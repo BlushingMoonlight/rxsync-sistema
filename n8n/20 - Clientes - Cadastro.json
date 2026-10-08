@@ -1,6 +1,6 @@
 {
   "id": "pQ3kqS4pCo4jZkRv",
-  "name": "1/9 - Onboarding - Cadastro",
+  "name": "20 - Clientes - Cadastro",
   "active": true,
   "nodes": [
     {
@@ -38,7 +38,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const dados = $('Preparar').first().json;\nconst linhas = $input.all().map(i => i.json);\n\nconst soDig = v => String(v || '').replace(/\\D/g, '');\nconst evento = dados._evento || 'aceite';\n\n// Procura uma linha existente: primeiro pelo cliente_id, depois pelo e-mail\nconst porId = dados.cliente_id\n  ? linhas.find(l => String(l.cliente_id || '').trim() === String(dados.cliente_id).trim())\n  : null;\nconst porEmail = linhas.find(l =>\n  String(l.email || '').trim().toLowerCase() === String(dados.email || '').trim().toLowerCase()\n  && String(l.email || '').trim() !== ''\n);\nconst existente = porId || porEmail;\n\n// Próximo cliente_id em sequência\nconst nums = linhas\n  .map(l => String(l.cliente_id || '').match(/CLI-(\\d+)/))\n  .filter(Boolean)\n  .map(m => parseInt(m[1], 10));\nconst proximo = 'CLI-' + String((nums.length ? Math.max(...nums) : 0) + 1).padStart(3, '0');\n\n// Preserva zeros à esquerda: o apóstrofo faz o Sheets tratar como texto\nconst comoTexto = {};\n['representante_cpf', 'cnpj', 'telefone'].forEach(k => {\n  if (dados[k]) comoTexto[k] = \"'\" + soDig(dados[k]);\n});\n\nconst acao = existente ? 'atualizar' : 'criar';\nconst id = existente ? existente.cliente_id : proximo;\nconst hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });\n\nconst saida = Object.assign({}, dados, comoTexto, {\n  cliente_id: id,\n  acao: acao,\n  evento: evento,\n  atualizado_em: hoje\n});\n\n// v4: a coluna \"endereco\" não existe mais na aba cadastro.\n// Sem esta linha, o endereço enviado pelo site some sem gerar erro nenhum.\nif (dados.endereco) {\n  saida.endereco_faturamento = dados.endereco;\n  delete saida.endereco;\n}\n\n// v4: a IA só lê linhas com ativo = SIM. Um contrato novo entra desligado\n// e só é ligado no go-live, depois do onboarding.\nif (!existente) {\n  saida.ativo = 'NAO';\n} else if (existente.ativo) {\n  saida.ativo = existente.ativo;\n}\n\n// Trial: a modalidade vem do botão que o cliente apertou no site ('teste' ou 'contratado').\n// Quem já passou da fase inicial (em teste, ativo, pago...) NÃO pode ter status nem modalidade\n// trocados por um novo envio do formulário: um reenvio derrubaria um cliente que já paga.\nconst ETAPAS_INICIAIS = ['', 'Lead sem aceite', 'Aceite registrado', 'Dados apagados'];   // 'Dados apagados': voltou a se cadastrar depois da exclusão\nconst jaAvancou = !!existente && !ETAPAS_INICIAIS.includes(String(existente.status || '').trim());\nconst modalidade = ['teste', 'contratado'].includes(String(dados.modalidade || '').trim().toLowerCase())\n  ? String(dados.modalidade).trim().toLowerCase() : '';\nif (evento === 'aceite') {\n  if (jaAvancou) {\n    saida.status = existente.status;\n    saida.modalidade = existente.modalidade || '';   // vazio não é gravado: a planilha mantém o que tem\n  } else {\n    saida.modalidade = modalidade;\n    if (modalidade === 'teste') saida.status = 'Em teste';\n  }\n} else {\n  saida.modalidade = '';\n}\n\n// Cláusula 4.13: um teste por cliente. Não dá para barrar no formulário, então avisa você\n// quando o mesmo CNPJ/CPF já tem outro cadastro que testou ou foi ao ar.\nif (evento === 'aceite' && modalidade === 'teste') {\n  const cnpjNovo = soDig(dados.cnpj), cpfNovo = soDig(dados.representante_cpf);\n  const outro = linhas.find(l => String(l.cliente_id || '').trim() !== String(id).trim()\n    && ((cnpjNovo.length === 14 && soDig(l.cnpj) === cnpjNovo) || (cpfNovo.length === 11 && soDig(l.representante_cpf) === cpfNovo))\n    && (String(l.modalidade || '').trim() === 'teste' || String(l.data_golive || '').trim() !== ''));\n  if (outro) saida._repetido_de = outro.cliente_id;      // começa com _ e não está na lista de colunas: só vai para o Telegram\n  // A mesma linha já teve teste antes (por exemplo, voltou depois de os dados serem apagados).\n  else if (existente && (String(existente.modalidade || '').trim() === 'teste' || String(existente.data_golive || '').trim() || String(existente.expurgo_em || '').trim()))\n    saida._repetido_de = existente.cliente_id + ', este mesmo cadastro';\n}\n\n// Cliente que já passou da fase inicial: um reenvio do formulário (ou um novo lead com o mesmo e-mail)\n// não pode trocar plano, valores, ciclo nem o registro do aceite original (cláusula 1.3).\n// O 9/9 levaria o valor novo para o Asaas no dia seguinte.\nif (jaAvancou) {\n  ['plano', 'valor_mensal', 'valor_setup', '_ciclo', '_forma_pagamento', 'observacoes', 'aprovacao_conteudo',\n   'data_aprovacao', 'produto', 'tipo_negocio', 'data_aceite', 'versao_termos', 'ip_aceite', 'aceite_dpa',\n   '_aceite_termos', 'status', 'modalidade'].forEach(k => { delete saida[k]; });\n  saida._ja_avancou = true;    // sem comprovante nem aviso de \"contratação nova\"\n}\n\n// No evento \"lead\" não sobrescreve dados do aceite que já existam\nif (evento === 'lead' && existente) {\n  saida.status = existente.status || 'Lead sem aceite';\n}\n\n// Textos de valor para o comprovante e o Telegram (não vão para a planilha).\nconst anual = String(dados._ciclo || '').toLowerCase() === 'anual';\nconst avista = String(dados._forma_pagamento || '').toLowerCase() === 'avista';\nconst setupNum = Number(String(dados.valor_setup || '').replace(/[^\\d,]/g, '').replace(',', '.')) || 0;\nsaida._rotulo_valor = !anual ? 'Mensalidade' : (avista ? 'Valor anual, à vista' : 'Parcela mensal (12x)');\nsaida._sufixo_valor = avista ? '/ano' : '/mês';\nsaida._implantacao_txt = setupNum > 0 ? 'R$ ' + dados.valor_setup + ', uma única vez' : 'Isenta';\nsaida._link_termos = 'https://rxsync.com.br/termos/' + String(dados.versao_termos || '').trim() + '.html';\n\nreturn [{ json: saida }];"
+        "jsCode": "const dados = $('Preparar').first().json;\nconst linhas = $input.all().map(i => i.json);\n\nconst soDig = v => String(v || '').replace(/\\D/g, '');\nconst evento = dados._evento || 'aceite';\n\n// Procura uma linha existente: primeiro pelo cliente_id, depois pelo e-mail\nconst porId = dados.cliente_id\n  ? linhas.find(l => String(l.cliente_id || '').trim() === String(dados.cliente_id).trim())\n  : null;\nconst porEmail = linhas.find(l =>\n  String(l.email || '').trim().toLowerCase() === String(dados.email || '').trim().toLowerCase()\n  && String(l.email || '').trim() !== ''\n);\nconst existente = porId || porEmail;\n\n// Próximo cliente_id em sequência\nconst nums = linhas\n  .map(l => String(l.cliente_id || '').match(/CLI-(\\d+)/))\n  .filter(Boolean)\n  .map(m => parseInt(m[1], 10));\nconst proximo = 'CLI-' + String((nums.length ? Math.max(...nums) : 0) + 1).padStart(3, '0');\n\n// Guarda só os dígitos (preserva zeros à esquerda)\nconst comoTexto = {};\n['representante_cpf', 'cnpj', 'telefone'].forEach(k => {\n  if (dados[k]) comoTexto[k] = soDig(dados[k]);\n});\n\nconst acao = existente ? 'atualizar' : 'criar';\nconst id = existente ? existente.cliente_id : proximo;\nconst hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });\n\nconst saida = Object.assign({}, dados, comoTexto, {\n  cliente_id: id,\n  acao: acao,\n  evento: evento,\n  atualizado_em: hoje\n});\n\n// v4: a coluna \"endereco\" não existe na tabela cadastro.\n// Sem esta linha, o endereço enviado pelo site some sem gerar erro nenhum.\nif (dados.endereco) {\n  saida.endereco_faturamento = dados.endereco;\n  delete saida.endereco;\n}\n\n// v4: a IA só lê linhas com ativo = SIM. Um contrato novo entra desligado\n// e só é ligado no go-live, depois do onboarding.\nif (!existente) {\n  saida.ativo = 'NAO';\n} else if (existente.ativo) {\n  saida.ativo = existente.ativo;\n}\n\n// Trial: a modalidade vem do botão que o cliente apertou no site ('teste' ou 'contratado').\n// Quem já passou da fase inicial (em teste, ativo, pago...) NÃO pode ter status nem modalidade\n// trocados por um novo envio do formulário: um reenvio derrubaria um cliente que já paga.\nconst ETAPAS_INICIAIS = ['', 'Lead sem aceite', 'Aceite registrado', 'Dados apagados'];   // 'Dados apagados': voltou a se cadastrar depois da exclusão\nconst jaAvancou = !!existente && !ETAPAS_INICIAIS.includes(String(existente.status || '').trim());\nconst modalidade = ['teste', 'contratado'].includes(String(dados.modalidade || '').trim().toLowerCase())\n  ? String(dados.modalidade).trim().toLowerCase() : '';\nif (evento === 'aceite') {\n  if (jaAvancou) {\n    saida.status = existente.status;\n    saida.modalidade = existente.modalidade || '';   // vazio não é gravado: o cadastro mantém o que tem\n  } else {\n    saida.modalidade = modalidade;\n    if (modalidade === 'teste') saida.status = 'Em teste';\n  }\n} else {\n  saida.modalidade = '';\n}\n\n// Cláusula 4.13: um teste por cliente. Não dá para barrar no formulário, então avisa você\n// quando o mesmo CNPJ/CPF já tem outro cadastro que testou ou foi ao ar.\nif (evento === 'aceite' && modalidade === 'teste') {\n  const cnpjNovo = soDig(dados.cnpj), cpfNovo = soDig(dados.representante_cpf);\n  const outro = linhas.find(l => String(l.cliente_id || '').trim() !== String(id).trim()\n    && ((cnpjNovo.length === 14 && soDig(l.cnpj) === cnpjNovo) || (cpfNovo.length === 11 && soDig(l.representante_cpf) === cpfNovo))\n    && (String(l.modalidade || '').trim() === 'teste' || String(l.data_golive || '').trim() !== ''));\n  if (outro) saida._repetido_de = outro.cliente_id;      // começa com _ e não está na lista de colunas: só vai para o Telegram\n  // A mesma linha já teve teste antes (por exemplo, voltou depois de os dados serem apagados).\n  else if (existente && (String(existente.modalidade || '').trim() === 'teste' || String(existente.data_golive || '').trim() || String(existente.expurgo_em || '').trim()))\n    saida._repetido_de = existente.cliente_id + ', este mesmo cadastro';\n}\n\n// Cliente que já passou da fase inicial: um reenvio do formulário (ou um novo lead com o mesmo e-mail)\n// não pode trocar plano, valores, ciclo nem o registro do aceite original (cláusula 1.3).\n// O workflow 31 levaria o valor novo para o Asaas no dia seguinte.\nif (jaAvancou) {\n  ['plano', 'valor_mensal', 'valor_setup', '_ciclo', '_forma_pagamento', 'observacoes', 'aprovacao_conteudo',\n   'data_aprovacao', 'produto', 'tipo_negocio', 'data_aceite', 'versao_termos', 'ip_aceite', 'aceite_dpa',\n   '_aceite_termos', 'status', 'modalidade'].forEach(k => { delete saida[k]; });\n  saida._ja_avancou = true;    // sem comprovante nem aviso de \"contratação nova\"\n}\n\n// No evento \"lead\" não sobrescreve dados do aceite que já existam\nif (evento === 'lead' && existente) {\n  saida.status = existente.status || 'Lead sem aceite';\n}\n\n// Textos de valor para o comprovante e o Telegram (não vão para o cadastro).\nconst anual = String(dados._ciclo || '').toLowerCase() === 'anual';\nconst avista = String(dados._forma_pagamento || '').toLowerCase() === 'avista';\nconst setupNum = Number(String(dados.valor_setup || '').replace(/[^\\d,]/g, '').replace(',', '.')) || 0;\nsaida._rotulo_valor = !anual ? 'Mensalidade' : (avista ? 'Valor anual, à vista' : 'Parcela mensal (12x)');\nsaida._sufixo_valor = avista ? '/ano' : '/mês';\nsaida._implantacao_txt = setupNum > 0 ? 'R$ ' + dados.valor_setup + ', uma única vez' : 'Isenta';\nsaida._link_termos = 'https://rxsync.com.br/termos/' + String(dados.versao_termos || '').trim() + '.html';\n\nreturn [{ json: saida }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -95,12 +95,12 @@
         96
       ],
       "id": "6a1d6cf9-acd6-4907-9231-09847a7b466e",
-      "name": "Respond to Webhook"
+      "name": "Responder"
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
         "options": {
           "queryBatching": "independently",
           "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
@@ -123,12 +123,12 @@
           "name": "Postgres RXSync"
         }
       },
-      "notes": "Se o 'Column to match on' vier vazio depois de importar, selecione cliente_id na mão."
+      "notes": "Grava pela função rx_tabela_atualizar: só mexe nas colunas que existem no cadastro."
     },
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "\n// Passa adiante só o que veio preenchido, mais o cliente_id que casa a linha.\n// Sem isto, o payload do aceite (que manda inbox_id, numero_whatsapp e\n// website_token vazios) apaga esses campos de quem já está conectado.\nconst item = $input.item.json;\nconst anterior = $('Montar linha').first().json;\n\n// Só grava em colunas que existem na aba cadastro (acao, evento, _evento etc. ficam só em memória).\nconst COLUNAS = new Set([\"cliente_id\", \"inbox_id\", \"status\", \"plano\", \"razao_social\", \"cnpj\", \"endereco_faturamento\", \"representante_nome\", \"representante_cpf\", \"email\", \"telefone\", \"data_aceite\", \"versao_termos\", \"ip_aceite\", \"aceite_dpa\", \"valor_mensal\", \"valor_setup\", \"data_golive\", \"resp_tecnico_nome\", \"resp_tecnico_conselho\", \"numero_whatsapp\", \"numero_reserva\", \"sistema_gestao\", \"usuarios_painel\", \"website_token\", \"aprovacao_conteudo\", \"data_aprovacao\", \"observacoes\", \"endereco_atendimento\", \"ativo\", \"atualizado_em\", \"nome_exibicao\", \"tipo_negocio\", \"descricao_curta\", \"servicos\", \"nao_oferecemos\", \"profissionais\", \"como_chegar\", \"horario_funcionamento\", \"horario_humano\", \"formas_pagamento\", \"convenios_parcerias\", \"politica_agendamento\", \"politica_precos\", \"tom_de_voz\", \"saudacao\", \"restricoes\", \"nunca_dizer\", \"gatilhos_escalonamento\", \"gatilhos_urgencia\", \"resposta_urgencia\", \"mensagem_fora_horario\", \"telefone_urgencia\", \"whatsapp_alerta\", \"termo_profissional\", \"catalogo_de_vendas\", \"dados_obrigatorios_agendamento\", \"_tipo_pessoa\", \"_ciclo\", \"_forma_pagamento\", \"_nome_fantasia\", \"_cep\", \"_logradouro\", \"_numero\", \"_complemento\", \"_bairro\", \"_cidade\", \"_uf\", \"_aceite_termos\", \"_origem\", \"_user_agent\", \"duracao_padrao_min\", \"antecedencia_minima_h\", \"janela_agendamento_dias\", \"buffer_min\", \"token_conexao\", \"instancia_evolution\", \"produto\", \"token_onboarding\", \"onboarding_status\", \"onboarding_expira\", \"numeros_sem_ia\", \"token_autoedicao\", \"inbox_id_whatsapp\", \"inbox_id_teste\", \"modalidade\", \"trial_fim\", \"trial_aviso\"]);\nconst limpo = {};\nfor (const [k, v] of Object.entries(item)) {\n  if (!COLUNAS.has(k)) continue;\n  if (v === null || v === undefined) continue;\n  if (typeof v === 'string' && v.trim() === '') continue;\n  limpo[k] = v;\n}\nlimpo.cliente_id = item.cliente_id || anterior.cliente_id;\nreturn { json: limpo };\n"
+        "jsCode": "\n// Passa adiante só o que veio preenchido, mais o cliente_id que casa a linha.\n// Sem isto, o payload do aceite (que manda inbox_id, numero_whatsapp e\n// website_token vazios) apaga esses campos de quem já está conectado.\nconst item = $input.item.json;\nconst anterior = $('Montar linha').first().json;\n\n// Só grava em colunas que existem na tabela cadastro (acao, evento, _evento etc. ficam só em memória).\nconst COLUNAS = new Set([\"cliente_id\", \"inbox_id\", \"status\", \"plano\", \"razao_social\", \"cnpj\", \"endereco_faturamento\", \"representante_nome\", \"representante_cpf\", \"email\", \"telefone\", \"data_aceite\", \"versao_termos\", \"ip_aceite\", \"aceite_dpa\", \"valor_mensal\", \"valor_setup\", \"data_golive\", \"resp_tecnico_nome\", \"resp_tecnico_conselho\", \"numero_whatsapp\", \"numero_reserva\", \"sistema_gestao\", \"usuarios_painel\", \"website_token\", \"aprovacao_conteudo\", \"data_aprovacao\", \"observacoes\", \"endereco_atendimento\", \"ativo\", \"atualizado_em\", \"nome_exibicao\", \"tipo_negocio\", \"descricao_curta\", \"servicos\", \"nao_oferecemos\", \"profissionais\", \"como_chegar\", \"horario_funcionamento\", \"horario_humano\", \"formas_pagamento\", \"convenios_parcerias\", \"politica_agendamento\", \"politica_precos\", \"tom_de_voz\", \"saudacao\", \"restricoes\", \"nunca_dizer\", \"gatilhos_escalonamento\", \"gatilhos_urgencia\", \"resposta_urgencia\", \"mensagem_fora_horario\", \"telefone_urgencia\", \"whatsapp_alerta\", \"termo_profissional\", \"catalogo_de_vendas\", \"dados_obrigatorios_agendamento\", \"_tipo_pessoa\", \"_ciclo\", \"_forma_pagamento\", \"_nome_fantasia\", \"_cep\", \"_logradouro\", \"_numero\", \"_complemento\", \"_bairro\", \"_cidade\", \"_uf\", \"_aceite_termos\", \"_origem\", \"_user_agent\", \"duracao_padrao_min\", \"antecedencia_minima_h\", \"janela_agendamento_dias\", \"buffer_min\", \"token_conexao\", \"instancia_evolution\", \"produto\", \"token_onboarding\", \"onboarding_status\", \"onboarding_expira\", \"numeros_sem_ia\", \"token_autoedicao\", \"inbox_id_whatsapp\", \"inbox_id_teste\", \"modalidade\", \"trial_fim\", \"trial_aviso\"]);\nconst limpo = {};\nfor (const [k, v] of Object.entries(item)) {\n  if (!COLUNAS.has(k)) continue;\n  if (v === null || v === undefined) continue;\n  if (typeof v === 'string' && v.trim() === '') continue;\n  limpo[k] = v;\n}\nlimpo.cliente_id = item.cliente_id || anterior.cliente_id;\nreturn { json: limpo };\n"
       },
       "id": "a9f089e4-c5f5-4043-a877-eae9d70b88c0",
       "name": "Só o que veio preenchido",
@@ -219,7 +219,7 @@
             },
             {
               "name": "texto",
-              "value": "={{ $('Montar linha').first().json.modalidade === 'teste' ? '🧪 Teste novo (7 dias grátis)' : '🎉 Contratação nova' }}\n\n{{ $('Montar linha').first().json._nome_fantasia || $('Montar linha').first().json.razao_social }}\nCliente: {{ $('Montar linha').first().json.cliente_id }}\nProduto: {{ $('Montar linha').first().json.produto }} — plano {{ $('Montar linha').first().json.plano }}\n\nR$ {{ $('Montar linha').first().json.valor_mensal }}{{ $('Montar linha').first().json._sufixo_valor }} · implantação: {{ $('Montar linha').first().json._implantacao_txt }}{{ $('Montar linha').first().json.modalidade === 'teste' ? ' (depois do teste)' : '' }}\n\n{{ $('Montar linha').first().json.representante_nome }}\n{{ $('Montar linha').first().json.email }}\n{{ $('Montar linha').first().json.telefone }}\n{{ $('Montar linha').first().json._cidade }}/{{ $('Montar linha').first().json._uf }}\n\nTermos {{ $('Montar linha').first().json.versao_termos }} aceitos em {{ $('Montar linha').first().json.data_aceite }}\n\n{{ $('Montar linha').first().json.modalidade === 'teste' ? 'Próximo passo: nenhum. Status Em teste, o onboarding dispara sozinho. Os 7 dias contam a partir do go-live. Nada a cobrar agora.' : 'Próximo passo: nenhum. O 8/9 cria a cobrança no Asaas e manda o link por e-mail; quando o pagamento cair, o status vira Pago e o onboarding dispara sozinho.' }}\n\n{{ $('Montar linha').first().json._repetido_de ? '⚠️ Possível teste repetido: mesmo CNPJ/CPF do ' + $('Montar linha').first().json._repetido_de + ' (cláusula 4.13). O link de onboarding sai em até 10 minutos; para barrar, mude o status desta linha agora.' : '' }}"
+              "value": "={{ $('Montar linha').first().json.modalidade === 'teste' ? '🧪 Teste novo (7 dias grátis)' : '🎉 Contratação nova' }}\n\n{{ $('Montar linha').first().json._nome_fantasia || $('Montar linha').first().json.razao_social }}\nCliente: {{ $('Montar linha').first().json.cliente_id }}\nProduto: {{ $('Montar linha').first().json.produto }} — plano {{ $('Montar linha').first().json.plano }}\n\nR$ {{ $('Montar linha').first().json.valor_mensal }}{{ $('Montar linha').first().json._sufixo_valor }} · implantação: {{ $('Montar linha').first().json._implantacao_txt }}{{ $('Montar linha').first().json.modalidade === 'teste' ? ' (depois do teste)' : '' }}\n\n{{ $('Montar linha').first().json.representante_nome }}\n{{ $('Montar linha').first().json.email }}\n{{ $('Montar linha').first().json.telefone }}\n{{ $('Montar linha').first().json._cidade }}/{{ $('Montar linha').first().json._uf }}\n\nTermos {{ $('Montar linha').first().json.versao_termos }} aceitos em {{ $('Montar linha').first().json.data_aceite }}\n\n{{ $('Montar linha').first().json.modalidade === 'teste' ? 'Próximo passo: nenhum. Status Em teste, o onboarding dispara sozinho. Os 7 dias contam a partir do go-live. Nada a cobrar agora.' : 'Próximo passo: nenhum. O workflow 30 cria a cobrança no Asaas e manda o link por e-mail; quando o pagamento cair, o status vira Pago e o onboarding dispara sozinho.' }}\n\n{{ $('Montar linha').first().json._repetido_de ? '⚠️ Possível teste repetido: mesmo CNPJ/CPF do ' + $('Montar linha').first().json._repetido_de + ' (cláusula 4.13). O link de onboarding sai em até 10 minutos; para barrar, mude o status desta linha agora.' : '' }}"
             }
           ]
         },
@@ -234,7 +234,7 @@
         288
       ],
       "id": "f7fe83f2-9c3d-4b28-a1fe-c4c8b9463c6e",
-      "name": "Avisar no Telegram",
+      "name": "Notificar (cadastro)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -374,7 +374,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT rx_planilha_inserir('cadastro', $1::jsonb) AS linhas;",
+        "query": "SELECT rx_tabela_inserir('cadastro', $1::jsonb) AS linhas;",
         "options": {
           "queryBatching": "independently",
           "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
@@ -387,7 +387,7 @@
         48
       ],
       "id": "cc70d1f8-6b0d-4485-a0fc-fa2e045f8e27",
-      "name": "Append row in sheet",
+      "name": "Inserir cadastro",
       "retryOnFail": true,
       "credentials": {
         "postgres": {
@@ -398,10 +398,10 @@
     },
     {
       "parameters": {
-        "jsCode": "// Só grava em colunas que existem na aba cadastro (acao, evento, _evento etc. ficam só em memória).\nconst COLUNAS = new Set([\"cliente_id\", \"inbox_id\", \"status\", \"plano\", \"razao_social\", \"cnpj\", \"endereco_faturamento\", \"representante_nome\", \"representante_cpf\", \"email\", \"telefone\", \"data_aceite\", \"versao_termos\", \"ip_aceite\", \"aceite_dpa\", \"valor_mensal\", \"valor_setup\", \"data_golive\", \"resp_tecnico_nome\", \"resp_tecnico_conselho\", \"numero_whatsapp\", \"numero_reserva\", \"sistema_gestao\", \"usuarios_painel\", \"website_token\", \"aprovacao_conteudo\", \"data_aprovacao\", \"observacoes\", \"endereco_atendimento\", \"ativo\", \"atualizado_em\", \"nome_exibicao\", \"tipo_negocio\", \"descricao_curta\", \"servicos\", \"nao_oferecemos\", \"profissionais\", \"como_chegar\", \"horario_funcionamento\", \"horario_humano\", \"formas_pagamento\", \"convenios_parcerias\", \"politica_agendamento\", \"politica_precos\", \"tom_de_voz\", \"saudacao\", \"restricoes\", \"nunca_dizer\", \"gatilhos_escalonamento\", \"gatilhos_urgencia\", \"resposta_urgencia\", \"mensagem_fora_horario\", \"telefone_urgencia\", \"whatsapp_alerta\", \"termo_profissional\", \"catalogo_de_vendas\", \"dados_obrigatorios_agendamento\", \"_tipo_pessoa\", \"_ciclo\", \"_forma_pagamento\", \"_nome_fantasia\", \"_cep\", \"_logradouro\", \"_numero\", \"_complemento\", \"_bairro\", \"_cidade\", \"_uf\", \"_aceite_termos\", \"_origem\", \"_user_agent\", \"duracao_padrao_min\", \"antecedencia_minima_h\", \"janela_agendamento_dias\", \"buffer_min\", \"token_conexao\", \"instancia_evolution\", \"produto\", \"token_onboarding\", \"onboarding_status\", \"onboarding_expira\", \"numeros_sem_ia\", \"token_autoedicao\", \"inbox_id_whatsapp\", \"inbox_id_teste\", \"modalidade\", \"trial_fim\", \"trial_aviso\"]);\nconst item = $input.item.json;\nconst saida = {};\nfor (const k of Object.keys(item)) if (COLUNAS.has(k)) saida[k] = item[k];\nreturn { json: saida };"
+        "jsCode": "// Só grava em colunas que existem na tabela cadastro (acao, evento, _evento etc. ficam só em memória).\nconst COLUNAS = new Set([\"cliente_id\", \"inbox_id\", \"status\", \"plano\", \"razao_social\", \"cnpj\", \"endereco_faturamento\", \"representante_nome\", \"representante_cpf\", \"email\", \"telefone\", \"data_aceite\", \"versao_termos\", \"ip_aceite\", \"aceite_dpa\", \"valor_mensal\", \"valor_setup\", \"data_golive\", \"resp_tecnico_nome\", \"resp_tecnico_conselho\", \"numero_whatsapp\", \"numero_reserva\", \"sistema_gestao\", \"usuarios_painel\", \"website_token\", \"aprovacao_conteudo\", \"data_aprovacao\", \"observacoes\", \"endereco_atendimento\", \"ativo\", \"atualizado_em\", \"nome_exibicao\", \"tipo_negocio\", \"descricao_curta\", \"servicos\", \"nao_oferecemos\", \"profissionais\", \"como_chegar\", \"horario_funcionamento\", \"horario_humano\", \"formas_pagamento\", \"convenios_parcerias\", \"politica_agendamento\", \"politica_precos\", \"tom_de_voz\", \"saudacao\", \"restricoes\", \"nunca_dizer\", \"gatilhos_escalonamento\", \"gatilhos_urgencia\", \"resposta_urgencia\", \"mensagem_fora_horario\", \"telefone_urgencia\", \"whatsapp_alerta\", \"termo_profissional\", \"catalogo_de_vendas\", \"dados_obrigatorios_agendamento\", \"_tipo_pessoa\", \"_ciclo\", \"_forma_pagamento\", \"_nome_fantasia\", \"_cep\", \"_logradouro\", \"_numero\", \"_complemento\", \"_bairro\", \"_cidade\", \"_uf\", \"_aceite_termos\", \"_origem\", \"_user_agent\", \"duracao_padrao_min\", \"antecedencia_minima_h\", \"janela_agendamento_dias\", \"buffer_min\", \"token_conexao\", \"instancia_evolution\", \"produto\", \"token_onboarding\", \"onboarding_status\", \"onboarding_expira\", \"numeros_sem_ia\", \"token_autoedicao\", \"inbox_id_whatsapp\", \"inbox_id_teste\", \"modalidade\", \"trial_fim\", \"trial_aviso\"]);\nconst item = $input.item.json;\nconst saida = {};\nfor (const k of Object.keys(item)) if (COLUNAS.has(k)) saida[k] = item[k];\nreturn { json: saida };"
       },
       "id": "62728387-6260-4e49-8af3-0316c25066d3",
-      "name": "Só colunas da planilha",
+      "name": "Só colunas do cadastro",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
@@ -506,7 +506,7 @@
       "main": [
         [
           {
-            "node": "Só colunas da planilha",
+            "node": "Só colunas do cadastro",
             "type": "main",
             "index": 0
           }
@@ -524,7 +524,7 @@
       "main": [
         [
           {
-            "node": "Respond to Webhook",
+            "node": "Responder",
             "type": "main",
             "index": 0
           },
@@ -573,7 +573,7 @@
       "main": [
         [
           {
-            "node": "Avisar no Telegram",
+            "node": "Notificar (cadastro)",
             "type": "main",
             "index": 0
           }
@@ -631,11 +631,11 @@
         ]
       ]
     },
-    "Append row in sheet": {
+    "Inserir cadastro": {
       "main": [
         [
           {
-            "node": "Respond to Webhook",
+            "node": "Responder",
             "type": "main",
             "index": 0
           },
@@ -647,11 +647,11 @@
         ]
       ]
     },
-    "Só colunas da planilha": {
+    "Só colunas do cadastro": {
       "main": [
         [
           {
-            "node": "Append row in sheet",
+            "node": "Inserir cadastro",
             "type": "main",
             "index": 0
           }

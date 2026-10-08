@@ -1,6 +1,6 @@
 {
   "id": "TLSo52Co5RbwJDRG",
-  "name": "Email e formulário no Telegram",
+  "name": "41 - Site - E-mail e formulário",
   "active": true,
   "nodes": [
     {
@@ -98,7 +98,7 @@
         0
       ],
       "id": "cc1816a3-cb9e-47af-9b1b-becaa3ee24b0",
-      "name": "Avisar no Telegram",
+      "name": "Notificar (e-mail recebido)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -219,7 +219,7 @@
         240
       ],
       "id": "432b0bbb-180d-4df9-ac89-ceb63608d87b",
-      "name": "Avisar pedido no Telegram",
+      "name": "Notificar (pedido de demonstração)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -299,14 +299,14 @@
       "main": [
         [
           {
-            "node": "Avisar no Telegram",
+            "node": "Notificar (e-mail recebido)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Avisar no Telegram": {
+    "Notificar (e-mail recebido)": {
       "main": [
         [
           {
@@ -343,7 +343,7 @@
       "main": [
         [
           {
-            "node": "Avisar pedido no Telegram",
+            "node": "Notificar (pedido de demonstração)",
             "type": "main",
             "index": 0
           }
@@ -357,7 +357,7 @@
         ]
       ]
     },
-    "Avisar pedido no Telegram": {
+    "Notificar (pedido de demonstração)": {
       "main": [
         [
           {

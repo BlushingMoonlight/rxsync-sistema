@@ -1,11 +1,11 @@
 {
   "id": "9n2DQYA6MQc5ZTLA",
-  "name": "11 - Mini teste do site",
+  "name": "40 - Site - Mini teste",
   "active": true,
   "nodes": [
     {
       "parameters": {
-        "content": "## 11 - Mini teste do site\n\nSeção **Teste a assistente agora** do index. O visitante escolhe a especialidade, informa clínica, quem atende e WhatsApp, e conversa com a assistente (5 mensagens) numa agenda de exemplo.\n\n1. **/mini-teste-iniciar** cria o teste na tabela `mini_teste` e avisa no Telegram com os dados do lead.\n2. **/mini-teste-mensagem** gasta uma das 5 mensagens, chama a IA e, se ela marcar, devolve o agendamento para a agenda do site. Na 5ª mensagem manda o resumo no Telegram.\n\nLimites: 5 mensagens por teste, 3 testes por WhatsApp e 8 por IP em 24h, 300 testes por dia no total. Testes com mais de 90 dias são apagados sozinhos.\n\nAntes de ativar: rodar `mini_teste.sql` no Postgres.",
+        "content": "## 40 - Site - Mini teste\n\nSeção **Teste a assistente agora** do index. O visitante escolhe a especialidade, informa clínica, quem atende e WhatsApp, e conversa com a assistente (5 mensagens) numa agenda de exemplo.\n\n1. **/mini-teste-iniciar** cria o teste na tabela `mini_teste` e avisa no Telegram com os dados do lead.\n2. **/mini-teste-mensagem** gasta uma das 5 mensagens, chama a IA e, se ela marcar, devolve o agendamento para a agenda do site. Na 5ª mensagem manda o resumo no Telegram.\n\nLimites: 5 mensagens por teste, 3 testes por WhatsApp e 8 por IP em 24h, 300 testes por dia no total. Testes com mais de 90 dias são apagados sozinhos.\n\nAntes de ativar: rodar `mini_teste.sql` no Postgres.",
         "height": 380,
         "width": 640,
         "color": 4
@@ -232,7 +232,7 @@
         224
       ],
       "id": "6514863d-af07-4684-bf5d-ed1ac3d72848",
-      "name": "Telegram (teste começou)",
+      "name": "Notificar (teste começou)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -645,7 +645,7 @@
         544
       ],
       "id": "326313ca-84fb-4552-b66f-f6e78ae2e763",
-      "name": "Telegram (teste terminou)",
+      "name": "Notificar (teste terminou)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -740,7 +740,7 @@
       "main": [
         [
           {
-            "node": "Telegram (teste começou)",
+            "node": "Notificar (teste começou)",
             "type": "main",
             "index": 0
           }
@@ -915,7 +915,7 @@
       "main": [
         [
           {
-            "node": "Telegram (teste terminou)",
+            "node": "Notificar (teste terminou)",
             "type": "main",
             "index": 0
           }

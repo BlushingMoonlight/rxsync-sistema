@@ -1,6 +1,6 @@
 {
   "id": "BgN1B7MALKygp6tn",
-  "name": "3/9 - Onboarding - Receber",
+  "name": "22 - Clientes - Receber onboarding",
   "active": true,
   "nodes": [
     {
@@ -25,7 +25,7 @@
     },
     {
       "parameters": {
-        "jsCode": "\n// Primeira barreira. Roda ANTES de qualquer leitura de planilha.\nconst b = $json.body || {};\nconst origem = $json.headers?.['x-rxsync-origem'] || '';\n\nconst acao = String(b.acao || '').trim();          // 'abrir' ou 'salvar'\nconst token = String(b.token || '').trim();\n\nif (origem !== 'rxsync-site-2026')\n  return [{ json: { ok: false, mensagem: 'Requisição não reconhecida.', _parar: true } }];\n\nif (!['abrir', 'salvar'].includes(acao))\n  return [{ json: { ok: false, mensagem: 'Ação inválida.', _parar: true } }];\n\n// 28 caracteres. Formato errado nem chega a consultar a planilha.\nif (!/^[A-Za-z0-9]{28}$/.test(token))\n  return [{ json: { ok: false, mensagem: 'Este link está incompleto. Use o link exato que enviamos, sem cortar nenhuma parte.', _parar: true } }];\n\nreturn [{ json: { ok: true, acao, token, dados: b.dados || {}, _parar: false } }];\n"
+        "jsCode": "\n// Primeira barreira. Roda ANTES de qualquer leitura do cadastro.\nconst b = $json.body || {};\nconst origem = $json.headers?.['x-rxsync-origem'] || '';\n\nconst acao = String(b.acao || '').trim();          // 'abrir' ou 'salvar'\nconst token = String(b.token || '').trim();\n\nif (origem !== 'rxsync-site-2026')\n  return [{ json: { ok: false, mensagem: 'Requisição não reconhecida.', _parar: true } }];\n\nif (!['abrir', 'salvar'].includes(acao))\n  return [{ json: { ok: false, mensagem: 'Ação inválida.', _parar: true } }];\n\n// 28 caracteres. Formato errado nem chega a consultar o cadastro.\nif (!/^[A-Za-z0-9]{28}$/.test(token))\n  return [{ json: { ok: false, mensagem: 'Este link está incompleto. Use o link exato que enviamos, sem cortar nenhuma parte.', _parar: true } }];\n\nreturn [{ json: { ok: true, acao, token, dados: b.dados || {}, _parar: false } }];\n"
       },
       "id": "350a50e5-ea0b-4fff-a3c1-4b01c944a525",
       "name": "Porteiro",
@@ -35,7 +35,7 @@
         -1216,
         1120
       ],
-      "notes": "Valida origem, ação e formato do token antes de tocar na planilha."
+      "notes": "Valida origem, ação e formato do token antes de tocar no cadastro."
     },
     {
       "parameters": {
@@ -239,7 +239,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
         "options": {
           "queryBatching": "independently",
           "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
@@ -267,7 +267,7 @@
     },
     {
       "parameters": {
-        "jsCode": "\nconst p = $('Montar linha').first().json;\n\n// ------------------------------------------------------------------\n// A inbox não existe ainda: ela nasce quando a Evolution cria a\n// instância. Então as perguntas entram DESLIGADAS, e o workflow\n// 'Onboarding - Go-live' preenche o inbox_id e liga depois.\n//\n// A categoria carrega um marcador único por linha, porque é por ele\n// que o go-live vai encontrar cada uma para atualizar. A aba faq não\n// tem coluna de id.\n// ------------------------------------------------------------------\nconst linhas = (p.faq || [])\n  .filter(f => f && String(f.pergunta || '').trim() && String(f.resposta || '').trim())\n  .map((f, i) => ({ json: {\n    inbox_id: '',\n    ativo: 'NAO',\n    pergunta: String(f.pergunta).trim(),\n    resposta: String(f.resposta).trim(),\n    categoria: `onb-${p.cliente_id}-${i + 1}`\n  }}));\n\nif (linhas.length === 0) return [{ json: { _semfaq: true } }];\nreturn linhas;\n"
+        "jsCode": "\nconst p = $('Montar linha').first().json;\n\n// ------------------------------------------------------------------\n// A inbox não existe ainda: ela nasce quando a Evolution cria a\n// instância. Então as perguntas entram DESLIGADAS, e o workflow\n// 'Onboarding - Go-live' preenche o inbox_id e liga depois.\n//\n// A categoria carrega um marcador único por linha, porque é por ele\n// que o go-live vai encontrar cada uma para atualizar. A tabela faq não\n// tem coluna de id.\n// ------------------------------------------------------------------\nconst linhas = (p.faq || [])\n  .filter(f => f && String(f.pergunta || '').trim() && String(f.resposta || '').trim())\n  .map((f, i) => ({ json: {\n    inbox_id: '',\n    ativo: 'NAO',\n    pergunta: String(f.pergunta).trim(),\n    resposta: String(f.resposta).trim(),\n    categoria: `onb-${p.cliente_id}-${i + 1}`\n  }}));\n\nif (linhas.length === 0) return [{ json: { _semfaq: true } }];\nreturn linhas;\n"
       },
       "id": "f53ae026-5a73-4912-9a07-3a0f41335afe",
       "name": "Montar FAQ",
@@ -316,7 +316,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT rx_planilha_inserir('faq', $1::jsonb) AS linhas;",
+        "query": "SELECT rx_tabela_inserir('faq', $1::jsonb) AS linhas;",
         "options": {
           "queryBatching": "independently",
           "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
@@ -356,7 +356,7 @@
             },
             {
               "name": "texto",
-              "value": "=✅ Onboarding concluído\n\n{{ $('Montar linha').first().json.nome_exibicao }}\nCliente: {{ $('Montar linha').first().json.cliente_id }}\n\nResponsável técnico aprovou o conteúdo: {{ $('Montar linha').first().json.linha.resp_tecnico_nome }} ({{ $('Montar linha').first().json.linha.resp_tecnico_conselho }}).\nStatus mudou para Em implantação. Quando o WhatsApp conectar, o 4/9 liga o cliente e a FAQ sozinho.\nNada a fazer agora, só conferir o conteúdo no cadastro se quiser."
+              "value": "=✅ Onboarding concluído\n\n{{ $('Montar linha').first().json.nome_exibicao }}\nCliente: {{ $('Montar linha').first().json.cliente_id }}\n\nResponsável técnico aprovou o conteúdo: {{ $('Montar linha').first().json.linha.resp_tecnico_nome }} ({{ $('Montar linha').first().json.linha.resp_tecnico_conselho }}).\nStatus mudou para Em implantação. Quando o WhatsApp conectar, o workflow 23 liga o cliente e a FAQ sozinho.\nNada a fazer agora, só conferir o conteúdo no cadastro se quiser."
             }
           ]
         },
@@ -371,7 +371,7 @@
         1088
       ],
       "id": "d1157d33-588b-4a2a-96f2-b886e2161f24",
-      "name": "Avisar no Telegram",
+      "name": "Notificar (onboarding concluído)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -465,7 +465,7 @@
     },
     {
       "parameters": {
-        "jsCode": "\n// O 'Montar linha' devolve um embrulho: { linha, faq, email, link_conectar }.\n// O nó de planilha usa mapeamento automático, que só lê o primeiro nível,\n// e por isso ignorava tudo que estava dentro de 'linha'.\n// Aqui a linha é desembrulhada. Os outros campos continuam acessíveis\n// pelos nós seguintes via $('Montar linha').\nreturn [{ json: $('Montar linha').first().json.linha }];\n"
+        "jsCode": "\n// O 'Montar linha' devolve um embrulho: { linha, faq, email, link_conectar }.\n// O nó que grava usa mapeamento automático, que só lê o primeiro nível,\n// e por isso ignorava tudo que estava dentro de 'linha'.\n// Aqui a linha é desembrulhada. Os outros campos continuam acessíveis\n// pelos nós seguintes via $('Montar linha').\nreturn [{ json: $('Montar linha').first().json.linha }];\n"
       },
       "id": "9d304d4c-3b00-4894-b16a-d59cff436625",
       "name": "Só a linha",
@@ -646,7 +646,7 @@
         ],
         [
           {
-            "node": "Avisar no Telegram",
+            "node": "Notificar (onboarding concluído)",
             "type": "main",
             "index": 0
           }
@@ -657,14 +657,14 @@
       "main": [
         [
           {
-            "node": "Avisar no Telegram",
+            "node": "Notificar (onboarding concluído)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Avisar no Telegram": {
+    "Notificar (onboarding concluído)": {
       "main": [
         [
           {

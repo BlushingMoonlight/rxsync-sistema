@@ -1,6 +1,6 @@
 {
   "id": "QvEtvbLJpyX29Asj",
-  "name": "4/9 - Onboarding - Conexão e Go-live",
+  "name": "23 - Clientes - Conexão e go-live",
   "active": true,
   "nodes": [
     {
@@ -590,7 +590,7 @@
     },
     {
       "parameters": {
-        "jsCode": "\nconst c = $('Um de cada vez').first().json;\n\n// ---------- a instância está mesmo conectada? ----------\nlet conectado = false;\ntry {\n  const r = $('Estado da instância').first().json;\n  const est = String(r?.instance?.state || r?.state || '').toLowerCase();\n  conectado = est === 'open';\n} catch (e) { conectado = false; }\n\nif (!conectado) {\n  return [{ json: { pronto: false, motivo: 'instancia ainda nao conectada', ...c } }];\n}\n\n// ---------- número, pela Evolution ----------\nlet numero = '';\ntry {\n  const r = $('Buscar instância').first().json;\n  const inst = Array.isArray(r) ? r[0] : (r.instance || r);\n  const jid = inst.ownerJid || inst.owner || '';\n  numero = String(jid).split('@')[0].replace(/\\D/g, '');\n} catch (e) { numero = ''; }\n\n// ---------- inbox, pelo Chatwoot ----------\nconst norm = s => String(s || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')\n                  .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();\n\nlet lista = [];\nlet falhaApi = '';\ntry {\n  const r = $('Buscar inboxes').first().json;\n  if (r && (r.error || r.message) && !r.payload && !r.data) {\n    falhaApi = String(r.error || r.message).slice(0, 160);\n  }\n  const c0 = r?.body ?? r;\n  const bruto = c0?.payload ?? c0?.data?.payload ?? c0?.data ?? c0;\n  lista = Array.isArray(bruto) ? bruto : [];\n} catch (e) {\n  falhaApi = 'resposta do Chatwoot ilegível';\n}\n\n// Nomes que a inbox pode ter. O 'Conectar WhatsApp' cria com o\n// nome_exibicao da época, que pode ter sido o cliente_id se a linha\n// ainda estava incompleta. O Chatwoot também acrescenta sufixo quando\n// já existe outra com o mesmo nome.\nconst candidatos = [c.nome_exibicao, c.instancia, c.cliente_id].filter(Boolean).map(norm);\n\n// 1º: pela instância. A Evolution cria a inbox com o webhook terminando no nome da instância\n// (…/chatwoot/webhook/cli-123), que é único por cliente. Não confunde clínicas de nomes parecidos.\nconst inst = String(c.instancia || '').trim().toLowerCase();\nconst fimWebhook = i => decodeURIComponent(String(i.webhook_url || '').trim().replace(/\\/+$/, '')).toLowerCase();\nlet achou = inst ? lista.find(i => fimWebhook(i).endsWith('/' + inst)) : null;\n\n// 2º: nome exatamente igual (sem acento e sem pontuação).\nif (!achou) {\n  const iguais = lista.filter(i => candidatos.includes(norm(i.name)));\n  if (iguais.length === 1) achou = iguais[0];\n}\n\n// 3º: nome que comece com um dos candidatos (sufixo tipo \"Clínica Vida 1\"), só se houver UMA\n// inbox de WhatsApp assim. Com duas ou mais (\"Clínica Vida\" e \"Clínica Vida Plena\") não escolhe.\nif (!achou) {\n  const parecidas = lista.filter(i => String(i.channel_type || '') !== 'Channel::WebWidget'\n    && candidatos.some(cand => cand && norm(i.name).startsWith(cand)));\n  if (parecidas.length === 1) achou = parecidas[0];\n}\n\nconst inboxFinal = (achou ? String(achou.id) : '') || c.inbox_id_atual;\n\nif (!inboxFinal) {\n  // Não grava nada e tenta de novo no próximo ciclo.\n  // O motivo carrega o que foi visto, para não precisar abrir o nó anterior.\n  const vistos = lista.map(i => `${i.id}:${i.name}`).join(' | ') || '(lista vazia)';\n  return [{ json: {\n    pronto: false,\n    motivo: falhaApi\n      ? 'Chatwoot recusou: ' + falhaApi\n      : `inbox nao encontrada. Procurei por [${candidatos.join(', ')}]. Inboxes existentes: ${vistos}`,\n    ...c\n  }}];\n}\n\nconst agora = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });   // AAAA-MM-DD, igual às outras datas da planilha\n\n\nconst ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';\nfunction gerarTokenAutoedicao() {\n  let s = '';\n  for (let i = 0; i < 28; i++) s += ALFABETO[Math.floor(Math.random() * ALFABETO.length)];\n  return s;\n}\n\nconst tokenAutoedicao = c.token_autoedicao || gerarTokenAutoedicao();\n\n// Trial: os 7 dias contam a partir do go-live (agora), não do cadastro.\n// trial_fim = último dia de uso (AAAA-MM-DD, horário de Brasília). Só para quem está em teste.\nlet trialFim = '';\nif (c.modalidade === 'teste') {\n  const hojeSP = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });\n  const dt = new Date(hojeSP + 'T12:00:00Z');\n  dt.setUTCDate(dt.getUTCDate() + 7);\n  trialFim = dt.toISOString().slice(0, 10);\n}\n\nreturn [{ json: {\n  pronto: true,\n  cliente_id: c.cliente_id,\n  inbox_id: inboxFinal,\n  inbox_nome: achou ? achou.name : '(mantido o que já estava na planilha)',\n  numero_whatsapp: numero ? \"'\" + numero : '',\n  nome_exibicao: c.nome_exibicao,\n  email: c.email,\n  representante_nome: c.representante_nome,\n  produto: c.produto,\n  instancia: c.instancia,\n  data_golive: agora,\n  token_autoedicao: tokenAutoedicao,\n  modalidade: c.modalidade || '',\n  trial_fim: trialFim,\n  trial_fim_br: trialFim ? trialFim.split('-').reverse().join('/') : ''\n}}];\n"
+        "jsCode": "\nconst c = $('Um de cada vez').first().json;\n\n// ---------- a instância está mesmo conectada? ----------\nlet conectado = false;\ntry {\n  const r = $('Estado da instância').first().json;\n  const est = String(r?.instance?.state || r?.state || '').toLowerCase();\n  conectado = est === 'open';\n} catch (e) { conectado = false; }\n\nif (!conectado) {\n  return [{ json: { pronto: false, motivo: 'instancia ainda nao conectada', ...c } }];\n}\n\n// ---------- número, pela Evolution ----------\nlet numero = '';\ntry {\n  const r = $('Buscar instância').first().json;\n  const inst = Array.isArray(r) ? r[0] : (r.instance || r);\n  const jid = inst.ownerJid || inst.owner || '';\n  numero = String(jid).split('@')[0].replace(/\\D/g, '');\n} catch (e) { numero = ''; }\n\n// ---------- inbox, pelo Chatwoot ----------\nconst norm = s => String(s || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')\n                  .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();\n\nlet lista = [];\nlet falhaApi = '';\ntry {\n  const r = $('Buscar inboxes').first().json;\n  if (r && (r.error || r.message) && !r.payload && !r.data) {\n    falhaApi = String(r.error || r.message).slice(0, 160);\n  }\n  const c0 = r?.body ?? r;\n  const bruto = c0?.payload ?? c0?.data?.payload ?? c0?.data ?? c0;\n  lista = Array.isArray(bruto) ? bruto : [];\n} catch (e) {\n  falhaApi = 'resposta do Chatwoot ilegível';\n}\n\n// Nomes que a inbox pode ter. O 'Conectar WhatsApp' cria com o\n// nome_exibicao da época, que pode ter sido o cliente_id se a linha\n// ainda estava incompleta. O Chatwoot também acrescenta sufixo quando\n// já existe outra com o mesmo nome.\nconst candidatos = [c.nome_exibicao, c.instancia, c.cliente_id].filter(Boolean).map(norm);\n\n// 1º: pela instância. A Evolution cria a inbox com o webhook terminando no nome da instância\n// (…/chatwoot/webhook/cli-123), que é único por cliente. Não confunde clínicas de nomes parecidos.\nconst inst = String(c.instancia || '').trim().toLowerCase();\nconst fimWebhook = i => decodeURIComponent(String(i.webhook_url || '').trim().replace(/\\/+$/, '')).toLowerCase();\nlet achou = inst ? lista.find(i => fimWebhook(i).endsWith('/' + inst)) : null;\n\n// 2º: nome exatamente igual (sem acento e sem pontuação).\nif (!achou) {\n  const iguais = lista.filter(i => candidatos.includes(norm(i.name)));\n  if (iguais.length === 1) achou = iguais[0];\n}\n\n// 3º: nome que comece com um dos candidatos (sufixo tipo \"Clínica Vida 1\"), só se houver UMA\n// inbox de WhatsApp assim. Com duas ou mais (\"Clínica Vida\" e \"Clínica Vida Plena\") não escolhe.\nif (!achou) {\n  const parecidas = lista.filter(i => String(i.channel_type || '') !== 'Channel::WebWidget'\n    && candidatos.some(cand => cand && norm(i.name).startsWith(cand)));\n  if (parecidas.length === 1) achou = parecidas[0];\n}\n\nconst inboxFinal = (achou ? String(achou.id) : '') || c.inbox_id_atual;\n\nif (!inboxFinal) {\n  // Não grava nada e tenta de novo no próximo ciclo.\n  // O motivo carrega o que foi visto, para não precisar abrir o nó anterior.\n  const vistos = lista.map(i => `${i.id}:${i.name}`).join(' | ') || '(lista vazia)';\n  return [{ json: {\n    pronto: false,\n    motivo: falhaApi\n      ? 'Chatwoot recusou: ' + falhaApi\n      : `inbox nao encontrada. Procurei por [${candidatos.join(', ')}]. Inboxes existentes: ${vistos}`,\n    ...c\n  }}];\n}\n\nconst agora = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });   // AAAA-MM-DD, igual às outras datas do cadastro\n\n\nconst ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';\nfunction gerarTokenAutoedicao() {\n  let s = '';\n  for (let i = 0; i < 28; i++) s += ALFABETO[Math.floor(Math.random() * ALFABETO.length)];\n  return s;\n}\n\nconst tokenAutoedicao = c.token_autoedicao || gerarTokenAutoedicao();\n\n// Trial: os 7 dias contam a partir do go-live (agora), não do cadastro.\n// trial_fim = último dia de uso (AAAA-MM-DD, horário de Brasília). Só para quem está em teste.\nlet trialFim = '';\nif (c.modalidade === 'teste') {\n  const hojeSP = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });\n  const dt = new Date(hojeSP + 'T12:00:00Z');\n  dt.setUTCDate(dt.getUTCDate() + 7);\n  trialFim = dt.toISOString().slice(0, 10);\n}\n\nreturn [{ json: {\n  pronto: true,\n  cliente_id: c.cliente_id,\n  inbox_id: inboxFinal,\n  inbox_nome: achou ? achou.name : '(mantido o que já estava no cadastro)',\n  numero_whatsapp: numero || '',\n  nome_exibicao: c.nome_exibicao,\n  email: c.email,\n  representante_nome: c.representante_nome,\n  produto: c.produto,\n  instancia: c.instancia,\n  data_golive: agora,\n  token_autoedicao: tokenAutoedicao,\n  modalidade: c.modalidade || '',\n  trial_fim: trialFim,\n  trial_fim_br: trialFim ? trialFim.split('-').reverse().join('/') : ''\n}}];\n"
       },
       "id": "c388054b-1480-4809-a5ba-6b3e49adb4ec",
       "name": "Resolver inbox",
@@ -639,7 +639,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
         "options": {
           "queryBatching": "independently",
           "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($json.cliente_id)), \"inbox_id\": (v => v == null ? '' : v)(($json.inbox_id)), \"numero_whatsapp\": (v => v == null ? '' : v)(($json.numero_whatsapp)), \"ativo\": (v => v == null ? '' : v)(\"SIM\"), \"status\": (v => v == null ? '' : v)(\"Ativo\"), \"data_golive\": (v => v == null ? '' : v)(($json.data_golive)), \"atualizado_em\": (v => v == null ? '' : v)(($json.data_golive)), \"token_autoedicao\": (v => v == null ? '' : v)(($json.token_autoedicao)), \"inbox_id_whatsapp\": (v => v == null ? '' : v)(($json.inbox_id)), \"trial_fim\": (v => v == null ? '' : v)(($json.trial_fim)) }) ] }}"
@@ -662,7 +662,7 @@
           "name": "Postgres RXSync"
         }
       },
-      "notes": "Se 'data_golive' não existir na sua planilha, remova essa linha do mapeamento. Trial: grava trial_fim (go-live + 7 dias) quando modalidade = teste; vazio para os demais."
+      "notes": "Trial: grava trial_fim (go-live + 7 dias) quando modalidade = teste; vazio para os demais."
     },
     {
       "parameters": {
@@ -740,7 +740,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT rx_planilha_atualizar('faq', 'categoria', $1::jsonb) AS linhas;",
+        "query": "SELECT rx_tabela_atualizar('faq', 'categoria', $1::jsonb) AS linhas;",
         "options": {
           "queryBatching": "independently",
           "queryReplacement": "={{ [ JSON.stringify({ \"categoria\": (v => v == null ? '' : v)(($json.categoria)), \"inbox_id\": (v => v == null ? '' : v)(($json.inbox_id)), \"ativo\": (v => v == null ? '' : v)(($json.ativo)) }) ] }}"
@@ -833,7 +833,7 @@
             },
             {
               "name": "texto",
-              "value": "=🚀 No ar\n\n{{ $('Resolver inbox').first().json.nome_exibicao }}\nCliente: {{ $('Resolver inbox').first().json.cliente_id }}\nInbox: {{ $('Resolver inbox').first().json.inbox_id }}\nInstância: {{ $('Resolver inbox').first().json.instancia }}\nWhatsApp: {{ $('Resolver inbox').first().json.numero_whatsapp }}\n\nCadastro e FAQ ligados. A assistente já está respondendo.{{ $('Resolver inbox').first().json.modalidade === 'teste' ? '\\n\\n⏳ Teste grátis até ' + $('Resolver inbox').first().json.trial_fim_br + ' (o 6/9 suspende depois)' : '' }}"
+              "value": "=🚀 No ar\n\n{{ $('Resolver inbox').first().json.nome_exibicao }}\nCliente: {{ $('Resolver inbox').first().json.cliente_id }}\nInbox: {{ $('Resolver inbox').first().json.inbox_id }}\nInstância: {{ $('Resolver inbox').first().json.instancia }}\nWhatsApp: {{ $('Resolver inbox').first().json.numero_whatsapp }}\n\nCadastro e FAQ ligados. A assistente já está respondendo.{{ $('Resolver inbox').first().json.modalidade === 'teste' ? '\\n\\n⏳ Teste grátis até ' + $('Resolver inbox').first().json.trial_fim_br + ' (o workflow 25 suspende depois)' : '' }}"
             }
           ]
         },
@@ -848,7 +848,7 @@
         240
       ],
       "id": "c4e6e400-5bc6-43d6-9c09-d415df8bd348",
-      "name": "Avisar no Telegram",
+      "name": "Notificar (no ar)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -949,7 +949,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
         "options": {
           "queryBatching": "independently",
           "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($json.cliente_id)), \"inbox_id\": (v => v == null ? '' : v)(($json.inbox_id)), \"website_token\": (v => v == null ? '' : v)(($json.website_token)), \"ativo\": (v => v == null ? '' : v)(\"SIM\"), \"token_autoedicao\": (v => v == null ? '' : v)(($json.token_autoedicao)), \"inbox_id_teste\": (v => v == null ? '' : v)(($json.inbox_id_teste)), \"inbox_id_whatsapp\": (v => v == null ? '' : v)(($json.inbox_id_whatsapp)) }) ] }}"
@@ -962,7 +962,7 @@
         1136
       ],
       "id": "bedf4a7f-daf7-438e-8959-baa38d20e611",
-      "name": "Gravar inbox na planilha",
+      "name": "Gravar inbox no cadastro",
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -1049,7 +1049,7 @@
         1136
       ],
       "id": "9d6c9ac6-ce51-4bef-8f9e-b03a91ad3bdb",
-      "name": "Avisar no Telegram (teste)",
+      "name": "Notificar (teste criado)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -1279,7 +1279,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
         "options": {
           "queryBatching": "independently",
           "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($('Achar cliente').first().json.cliente_id)), \"inbox_id\": (v => v == null ? '' : v)(($('Achar cliente').first().json.inbox_id_whatsapp)) }) ] }}"
@@ -1524,7 +1524,7 @@
         2208
       ],
       "id": "45529cce-57aa-404a-80e1-ea8891fc430d",
-      "name": "Telegram (conexão)",
+      "name": "Notificar (conexão)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -1925,14 +1925,14 @@
       "main": [
         [
           {
-            "node": "Avisar no Telegram",
+            "node": "Notificar (no ar)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Avisar no Telegram": {
+    "Notificar (no ar)": {
       "main": [
         [
           {
@@ -1980,14 +1980,14 @@
       "main": [
         [
           {
-            "node": "Gravar inbox na planilha",
+            "node": "Gravar inbox no cadastro",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Gravar inbox na planilha": {
+    "Gravar inbox no cadastro": {
       "main": [
         [
           {
@@ -2013,14 +2013,14 @@
       "main": [
         [
           {
-            "node": "Avisar no Telegram (teste)",
+            "node": "Notificar (teste criado)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Avisar no Telegram (teste)": {
+    "Notificar (teste criado)": {
       "main": [
         [
           {
@@ -2224,7 +2224,7 @@
       "main": [
         [
           {
-            "node": "Telegram (conexão)",
+            "node": "Notificar (conexão)",
             "type": "main",
             "index": 0
           }

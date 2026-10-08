@@ -1,6 +1,6 @@
 {
   "id": "xr4Qf6NZk5cg33TI",
-  "name": "2/9 - Onboarding - Liberar",
+  "name": "21 - Clientes - Liberar onboarding",
   "active": true,
   "nodes": [
     {
@@ -22,7 +22,7 @@
         -1120,
         96
       ],
-      "notes": "Roda sozinho. Gatilho: status Pago (o 8/8 marca quando o Asaas confirma; ou você, à mão) ou Em teste (o 1/5 grava ao receber o aceite do teste)."
+      "notes": "Roda sozinho. Gatilho: status Pago (o workflow 30 marca quando o Asaas confirma; ou você, à mão) ou Em teste (o workflow 20 grava ao receber o aceite do teste)."
     },
     {
       "parameters": {
@@ -51,7 +51,7 @@
     },
     {
       "parameters": {
-        "jsCode": "\n// Quem entra aqui: linha marcada como Pago OU Em teste que ainda não recebeu o link.\n// 'Em teste' é gravado sozinho pelo 1/9 (botão de 7 dias grátis). 'Pago' continua sendo\n// o gesto manual de quem contrata sem teste.\nconst linhas = $input.all().map(i => i.json).filter(l => l && l.cliente_id);\n\nconst pendentes = linhas.filter(l => {\n  const status = String(l.status || '').trim();\n  const onb = String(l.onboarding_status || '').trim();\n  const jaTemToken = String(l.token_onboarding || '').trim().length > 0;\n  return (status === 'Pago' || status === 'Em teste') && !jaTemToken && (onb === '' || onb === 'Nao enviado');\n});\n\nif (pendentes.length === 0) return [];\n\n// 28 caracteres aleatórios, mesma medida do token_conexao.\n// NUNCA derivar do cliente_id: quem adivinhasse CLI-002 preencheria\n// o onboarding de outro cliente.\nconst ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';\nfunction token() {\n  let s = '';\n  for (let i = 0; i < 28; i++) s += ALFABETO[Math.floor(Math.random() * ALFABETO.length)];\n  return s;\n}\n\nconst fmt = d => d.toLocaleString('pt-BR', {\n  timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit',\n  year: 'numeric', hour: '2-digit', minute: '2-digit'\n});\n\nconst agora = new Date();\nconst expira = new Date(agora.getTime() + 7 * 24 * 60 * 60 * 1000);\n\nconst dominio = () => 'https://rxsync.com.br';\n\nreturn pendentes.map(l => {\n  const t = token();\n  return { json: {\n    cliente_id: l.cliente_id,\n    status_origem: String(l.status || '').trim(),   // 'Pago' ou 'Em teste': define o texto do e-mail\n    email: l.email,\n    representante_nome: l.representante_nome,\n    nome_exibicao: l.nome_exibicao || l._nome_fantasia || l.razao_social,\n    plano: l.plano,\n    produto: l.produto,\n    token_onboarding: t,\n    onboarding_status: 'Enviado',\n    onboarding_expira: fmt(expira),\n    link: `${dominio(l)}/onboarding.html?t=${t}`\n  }};\n});\n"
+        "jsCode": "\n// Quem entra aqui: linha marcada como Pago OU Em teste que ainda não recebeu o link.\n// 'Em teste' é gravado sozinho pelo workflow 20 (botão de 7 dias grátis). 'Pago' continua sendo\n// o gesto manual de quem contrata sem teste.\nconst linhas = $input.all().map(i => i.json).filter(l => l && l.cliente_id);\n\nconst pendentes = linhas.filter(l => {\n  const status = String(l.status || '').trim();\n  const onb = String(l.onboarding_status || '').trim();\n  const jaTemToken = String(l.token_onboarding || '').trim().length > 0;\n  return (status === 'Pago' || status === 'Em teste') && !jaTemToken && (onb === '' || onb === 'Nao enviado');\n});\n\nif (pendentes.length === 0) return [];\n\n// 28 caracteres aleatórios, mesma medida do token_conexao.\n// NUNCA derivar do cliente_id: quem adivinhasse CLI-002 preencheria\n// o onboarding de outro cliente.\nconst ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';\nfunction token() {\n  let s = '';\n  for (let i = 0; i < 28; i++) s += ALFABETO[Math.floor(Math.random() * ALFABETO.length)];\n  return s;\n}\n\nconst fmt = d => d.toLocaleString('pt-BR', {\n  timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit',\n  year: 'numeric', hour: '2-digit', minute: '2-digit'\n});\n\nconst agora = new Date();\nconst expira = new Date(agora.getTime() + 7 * 24 * 60 * 60 * 1000);\n\nconst dominio = () => 'https://rxsync.com.br';\n\nreturn pendentes.map(l => {\n  const t = token();\n  return { json: {\n    cliente_id: l.cliente_id,\n    status_origem: String(l.status || '').trim(),   // 'Pago' ou 'Em teste': define o texto do e-mail\n    email: l.email,\n    representante_nome: l.representante_nome,\n    nome_exibicao: l.nome_exibicao || l._nome_fantasia || l.razao_social,\n    plano: l.plano,\n    produto: l.produto,\n    token_onboarding: t,\n    onboarding_status: 'Enviado',\n    onboarding_expira: fmt(expira),\n    link: `${dominio(l)}/onboarding.html?t=${t}`\n  }};\n});\n"
       },
       "id": "46cb903b-f4be-4a56-93c1-2f01fac0f508",
       "name": "Achar quem pagou",
@@ -65,7 +65,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
         "options": {
           "queryBatching": "independently",
           "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($json.cliente_id)), \"token_onboarding\": (v => v == null ? '' : v)(($json.token_onboarding)), \"onboarding_status\": (v => v == null ? '' : v)(($json.onboarding_status)), \"onboarding_expira\": (v => v == null ? '' : v)(($json.onboarding_expira)), \"status\": (v => v == null ? '' : v)(\"Aguardando dados\") }) ] }}"
@@ -121,7 +121,7 @@
         96
       ],
       "id": "8242c7b9-6ebb-45cd-8a24-2a1d2401c1fc",
-      "name": "Avisar no Telegram",
+      "name": "Notificar (link de onboarding)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -291,7 +291,7 @@
       "main": [
         [
           {
-            "node": "Avisar no Telegram",
+            "node": "Notificar (link de onboarding)",
             "type": "main",
             "index": 0
           }

@@ -1,6 +1,6 @@
 {
   "id": "StNMIaFCMLq9KHJM",
-  "name": "5/9 - Autoedição",
+  "name": "24 - Clientes - Painel do cliente",
   "active": true,
   "nodes": [
     {
@@ -243,7 +243,7 @@
     },
     {
       "parameters": {
-        "jsCode": "\nconst ctx = $('Porteiro').first().json;\nconst linhas = $input.all().map(i => i.json).filter(l => l && l.cliente_id);\nconst cliente = linhas.find(l => String(l.token_autoedicao || '').trim() === ctx.token);\n\nif (!cliente)\n  return [{ json: { ok: false, mensagem: 'Link não encontrado. Confere se copiou o link certo, ou peça outro pelo e-mail cadastrado.', _parar: true } }];\n\nconst LIMITES = { Essencial: 500, Gestao: 2000, Enterprise: 10000 };\nconst limiteCatalogo = LIMITES[cliente.plano] || 500;\n\nconst EDITAVEIS = [\"email\", \"telefone\", \"numero_reserva\", \"resp_tecnico_nome\", \"resp_tecnico_conselho\", \"sistema_gestao\", \"usuarios_painel\", \"nome_exibicao\", \"descricao_curta\", \"servicos\", \"nao_oferecemos\", \"profissionais\", \"como_chegar\", \"endereco_atendimento\", \"horario_funcionamento\", \"horario_humano\", \"pausa_humano_horas\", \"formas_pagamento\", \"convenios_parcerias\", \"politica_agendamento\", \"politica_precos\", \"tom_de_voz\", \"saudacao\", \"restricoes\", \"nunca_dizer\", \"gatilhos_escalonamento\", \"gatilhos_urgencia\", \"resposta_urgencia\", \"mensagem_fora_horario\", \"telefone_urgencia\", \"whatsapp_alerta\", \"fuso_horario\", \"duracao_padrao_min\", \"antecedencia_minima_h\", \"janela_agendamento_dias\", \"buffer_min\", \"catalogo_de_vendas\", \"numeros_sem_ia\", \"lembrete_horarios\", \"followup_horas\", \"link_privacidade\", \"pesquisa_ativa\", \"pesquisa_horas\", \"pesquisa_nota_minima\", \"link_avaliacao_google\", \"assistente_dono_ativa\", \"dono_whatsapp\", \"dono_pode_editar\", \"briefing_horario\", \"briefing_dias\", \"link_agendamento_ativo\", \"link_agendamento\"];\nconst READONLY  = [\"razao_social\", \"cnpj\", \"representante_nome\", \"representante_cpf\", \"endereco_faturamento\", \"plano\", \"valor_mensal\", \"numero_whatsapp\"];\n\nconst editaveis = {};\nfor (const k of EDITAVEIS) editaveis[k] = cliente[k] ?? '';\nconst somenteLeitura = {};\nfor (const k of READONLY) somenteLeitura[k] = cliente[k] ?? '';\n// Plano e valor em texto legível (a planilha guarda \"Gestao\" e só o número).\nconst NOMES_PLANO = { essencial: 'Essencial', gestao: 'Gestão Inteligente', enterprise: 'Enterprise' };\nconst pTxt = String(cliente.plano || '').trim();\nsomenteLeitura.plano = NOMES_PLANO[pTxt.toLowerCase().replace('ã', 'a')] || pTxt;\nconst vTxt = String(cliente.valor_mensal || '').trim();\nconst cicloAnual = String(cliente._ciclo || '').trim().toLowerCase() === 'anual';\nconst aVista = cicloAnual && String(cliente._forma_pagamento || '').trim().toLowerCase() === 'avista';\nsomenteLeitura.valor_mensal = vTxt ? `R$ ${vTxt}${aVista ? ' por ano (à vista)' : (cicloAnual ? '/mês (anual em 12x)' : '/mês')}` : '';\n\n// Situação da conta para o banner do painel: teste em andamento, teste encerrado ou nada (cliente normal).\nconst diaIso = x => {\n  const t = String(x || '').trim();\n  let m = t.match(/^(\\d{4})-(\\d{2})-(\\d{2})/);\n  if (m) return `${m[1]}-${m[2]}-${m[3]}`;\n  m = t.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/);\n  return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : '';\n};\nconst hojeSP = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });\nconst fimIso = diaIso(cliente.trial_fim);\nconst emTeste = String(cliente.modalidade || '').trim().toLowerCase() === 'teste';\nlet situacao = '';\nlet diasRestantes = null;\nif (emTeste) {\n  const st = String(cliente.status || '').trim();\n  if (st === 'Teste encerrado') situacao = 'teste_encerrado';\n  else if (fimIso) {\n    diasRestantes = Math.round((new Date(fimIso + 'T12:00:00Z') - new Date(hojeSP + 'T12:00:00Z')) / 86400000);\n    situacao = diasRestantes < 0 ? 'teste_encerrado' : 'em_teste';\n  } else situacao = 'teste_aguardando';   // ainda não foi ao ar: os 7 dias não começaram\n}\nif (String(cliente.status || '').trim() === 'Suspenso') situacao = 'suspenso';\n// Dados da assinatura, só para uso no servidor (Conta › Plano e pagamento). Nunca vão inteiros para o navegador.\n// ASAAS — endereço da API. Sandbox: https://api-sandbox.asaas.com/v3 · Produção: https://api.asaas.com/v3\n// Para ir para produção, troque nos 5 lugares da nota \"Sair do sandbox\" (workflow 8/9).\nconst assin = { api: 'https://api-sandbox.asaas.com/v3' };\nfor (const k of ['plano', 'status', 'modalidade', 'ativo', '_ciclo', '_forma_pagamento', 'valor_mensal', 'asaas_cliente_id', 'asaas_assinatura_id', 'asaas_taxa_id', 'asaas_cobranca_em', 'asaas_link', 'cancelar_em', 'suspenso_em', 'trial_fim', 'trial_aviso', 'data_golive', 'email', 'representante_nome', 'nome_exibicao']) assin[k] = cliente[k] ?? '';\nconst conta = {\n  situacao,\n  trial_fim_br: fimIso ? fimIso.split('-').reverse().join('/') : '',\n  dias_restantes: diasRestantes,\n  no_ar: !!String(cliente.data_golive || '').trim()   // a tela Hoje mostra 'Falta conectar o WhatsApp' enquanto for false\n};\n\n// Caixa do Chatwoot usada nos indicadores. Depois do go-live, a do WhatsApp (pacientes de verdade),\n// mesmo que no momento o cadastro aponte para o ambiente de teste. Antes do go-live, a que está em uso\n// (normalmente a de teste): a do WhatsApp ainda não existe ou pode ser de uma conexão antiga já apagada.\nconst jaNoAr = !!String(cliente.data_golive || '').trim();\nconst inboxIndicadores = String((jaNoAr ? (cliente.inbox_id_whatsapp || cliente.inbox_id) : cliente.inbox_id) || '').trim();\n\nreturn [{ json: {\n  ok: true, _parar: false, acao: ctx.acao, dados: ctx.dados,\n  cliente_id: cliente.cliente_id, inbox_id: inboxIndicadores, plano: String(cliente.plano || '').trim(), limite_catalogo: limiteCatalogo,\n  // franquia de mensagens do mês (Anexo I; vazio = 5.000) e se a limitação da cláusula 11.4 está ligada\n  franquia: Number(String(cliente.franquia_mensagens || '').replace(/\\D/g, '')) || 5000,\n  limitar_franquia: String(cliente.limitar_franquia || '').trim().toUpperCase() === 'SIM',\n  dono_limite: Number(String(cliente.dono_limite_dia || '').replace(/\\D/g, '')) || 60,\n  token_conexao: cliente.token_conexao || '',\n  editaveis, somenteLeitura, conta, assin\n}}];\n"
+        "jsCode": "\nconst ctx = $('Porteiro').first().json;\nconst linhas = $input.all().map(i => i.json).filter(l => l && l.cliente_id);\nconst cliente = linhas.find(l => String(l.token_autoedicao || '').trim() === ctx.token);\n\nif (!cliente)\n  return [{ json: { ok: false, mensagem: 'Link não encontrado. Confere se copiou o link certo, ou peça outro pelo e-mail cadastrado.', _parar: true } }];\n\nconst LIMITES = { Essencial: 500, Gestao: 2000, Enterprise: 10000 };\nconst limiteCatalogo = LIMITES[cliente.plano] || 500;\n\nconst EDITAVEIS = [\"email\", \"telefone\", \"numero_reserva\", \"resp_tecnico_nome\", \"resp_tecnico_conselho\", \"sistema_gestao\", \"usuarios_painel\", \"nome_exibicao\", \"descricao_curta\", \"servicos\", \"nao_oferecemos\", \"profissionais\", \"como_chegar\", \"endereco_atendimento\", \"horario_funcionamento\", \"horario_humano\", \"pausa_humano_horas\", \"formas_pagamento\", \"convenios_parcerias\", \"politica_agendamento\", \"politica_precos\", \"tom_de_voz\", \"saudacao\", \"restricoes\", \"nunca_dizer\", \"gatilhos_escalonamento\", \"gatilhos_urgencia\", \"resposta_urgencia\", \"mensagem_fora_horario\", \"telefone_urgencia\", \"whatsapp_alerta\", \"fuso_horario\", \"duracao_padrao_min\", \"antecedencia_minima_h\", \"janela_agendamento_dias\", \"buffer_min\", \"catalogo_de_vendas\", \"numeros_sem_ia\", \"lembrete_horarios\", \"followup_horas\", \"link_privacidade\", \"pesquisa_ativa\", \"pesquisa_horas\", \"pesquisa_nota_minima\", \"link_avaliacao_google\", \"assistente_dono_ativa\", \"dono_whatsapp\", \"dono_pode_editar\", \"briefing_horario\", \"briefing_dias\", \"link_agendamento_ativo\", \"link_agendamento\"];\nconst READONLY  = [\"razao_social\", \"cnpj\", \"representante_nome\", \"representante_cpf\", \"endereco_faturamento\", \"plano\", \"valor_mensal\", \"numero_whatsapp\"];\n\nconst editaveis = {};\nfor (const k of EDITAVEIS) editaveis[k] = cliente[k] ?? '';\nconst somenteLeitura = {};\nfor (const k of READONLY) somenteLeitura[k] = cliente[k] ?? '';\n// Plano e valor em texto legível (o cadastro guarda \"Gestao\" e só o número).\nconst NOMES_PLANO = { essencial: 'Essencial', gestao: 'Gestão Inteligente', enterprise: 'Enterprise' };\nconst pTxt = String(cliente.plano || '').trim();\nsomenteLeitura.plano = NOMES_PLANO[pTxt.toLowerCase().replace('ã', 'a')] || pTxt;\nconst vTxt = String(cliente.valor_mensal || '').trim();\nconst cicloAnual = String(cliente._ciclo || '').trim().toLowerCase() === 'anual';\nconst aVista = cicloAnual && String(cliente._forma_pagamento || '').trim().toLowerCase() === 'avista';\nsomenteLeitura.valor_mensal = vTxt ? `R$ ${vTxt}${aVista ? ' por ano (à vista)' : (cicloAnual ? '/mês (anual em 12x)' : '/mês')}` : '';\n\n// Situação da conta para o banner do painel: teste em andamento, teste encerrado ou nada (cliente normal).\nconst diaIso = x => {\n  const t = String(x || '').trim();\n  let m = t.match(/^(\\d{4})-(\\d{2})-(\\d{2})/);\n  if (m) return `${m[1]}-${m[2]}-${m[3]}`;\n  m = t.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/);\n  return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : '';\n};\nconst hojeSP = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });\nconst fimIso = diaIso(cliente.trial_fim);\nconst emTeste = String(cliente.modalidade || '').trim().toLowerCase() === 'teste';\nlet situacao = '';\nlet diasRestantes = null;\nif (emTeste) {\n  const st = String(cliente.status || '').trim();\n  if (st === 'Teste encerrado') situacao = 'teste_encerrado';\n  else if (fimIso) {\n    diasRestantes = Math.round((new Date(fimIso + 'T12:00:00Z') - new Date(hojeSP + 'T12:00:00Z')) / 86400000);\n    situacao = diasRestantes < 0 ? 'teste_encerrado' : 'em_teste';\n  } else situacao = 'teste_aguardando';   // ainda não foi ao ar: os 7 dias não começaram\n}\nif (String(cliente.status || '').trim() === 'Suspenso') situacao = 'suspenso';\n// Dados da assinatura, só para uso no servidor (Conta › Plano e pagamento). Nunca vão inteiros para o navegador.\n// ASAAS — endereço da API. Sandbox: https://api-sandbox.asaas.com/v3 · Produção: https://api.asaas.com/v3\n// Para ir para produção, troque nos 5 lugares da nota \"Sair do sandbox\" (workflow 30).\nconst assin = { api: 'https://api-sandbox.asaas.com/v3' };\nfor (const k of ['plano', 'status', 'modalidade', 'ativo', '_ciclo', '_forma_pagamento', 'valor_mensal', 'asaas_cliente_id', 'asaas_assinatura_id', 'asaas_taxa_id', 'asaas_cobranca_em', 'asaas_link', 'cancelar_em', 'suspenso_em', 'trial_fim', 'trial_aviso', 'data_golive', 'email', 'representante_nome', 'nome_exibicao']) assin[k] = cliente[k] ?? '';\nconst conta = {\n  situacao,\n  trial_fim_br: fimIso ? fimIso.split('-').reverse().join('/') : '',\n  dias_restantes: diasRestantes,\n  no_ar: !!String(cliente.data_golive || '').trim()   // a tela Hoje mostra 'Falta conectar o WhatsApp' enquanto for false\n};\n\n// Caixa do Chatwoot usada nos indicadores. Depois do go-live, a do WhatsApp (pacientes de verdade),\n// mesmo que no momento o cadastro aponte para o ambiente de teste. Antes do go-live, a que está em uso\n// (normalmente a de teste): a do WhatsApp ainda não existe ou pode ser de uma conexão antiga já apagada.\nconst jaNoAr = !!String(cliente.data_golive || '').trim();\nconst inboxIndicadores = String((jaNoAr ? (cliente.inbox_id_whatsapp || cliente.inbox_id) : cliente.inbox_id) || '').trim();\n\nreturn [{ json: {\n  ok: true, _parar: false, acao: ctx.acao, dados: ctx.dados,\n  cliente_id: cliente.cliente_id, inbox_id: inboxIndicadores, plano: String(cliente.plano || '').trim(), limite_catalogo: limiteCatalogo,\n  // franquia de mensagens do mês (Anexo I; vazio = 5.000) e se a limitação da cláusula 11.4 está ligada\n  franquia: Number(String(cliente.franquia_mensagens || '').replace(/\\D/g, '')) || 5000,\n  limitar_franquia: String(cliente.limitar_franquia || '').trim().toUpperCase() === 'SIM',\n  dono_limite: Number(String(cliente.dono_limite_dia || '').replace(/\\D/g, '')) || 60,\n  token_conexao: cliente.token_conexao || '',\n  editaveis, somenteLeitura, conta, assin\n}}];\n"
       },
       "id": "3b70fdfe-727f-463e-be10-68a4a5cc9730",
       "name": "Achar pelo token",
@@ -496,7 +496,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
         "options": {
           "queryBatching": "independently",
           "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
@@ -582,7 +582,7 @@
         224
       ],
       "id": "d76077a9-f82c-45ba-a0fb-7b08ade4035f",
-      "name": "Avisar no Telegram",
+      "name": "Notificar (ajuda com agenda)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -722,7 +722,7 @@
         1136
       ],
       "id": "1b9b53b7-cf8d-48ec-88ed-a30b7d9f17f2",
-      "name": "Chatwoot resumo",
+      "name": "Ler resumo no Chatwoot",
       "credentials": {
         "httpHeaderAuth": {
           "id": "B9FHiff3DGB4kklv",
@@ -761,7 +761,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Ações da aba \"Assinatura\" do painel. cliente_id e dados vêm do token já validado, nunca do navegador.\nconst c = $('Achar pelo token').first().json;\nconst a = c.acao, d = c.dados || {}, s = c.assin || {};\nconst API = s.api;   // definido no nó \"Achar pelo token\"\n\nconst norm = v => String(v == null ? '' : v).trim();\nconst hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });\nconst maisDias = (iso, n) => { const x = new Date(iso + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };\nconst br = iso => String(iso || '').slice(0, 10).split('-').reverse().join('/');\nconst diaIso = x => { const t = norm(x); let m = t.match(/^(\\d{4})-(\\d{2})-(\\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`; m = t.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : ''; };\n\nconst PRECOS = {\n  essencial: { nome: 'Essencial', mensal: '299', parcelado: '269,10', avista: '2.990,00' },\n  gestao: { nome: 'Gestão Inteligente', mensal: '599', parcelado: '539,10', avista: '5.990,00' }\n};\nconst chavePlano = p => { const t = norm(p).toLowerCase(); return t.startsWith('ess') ? 'essencial' : (t.startsWith('ges') ? 'gestao' : (t.startsWith('ent') ? 'enterprise' : '')); };\nconst planoAtual = chavePlano(s.plano);\nconst modalidade = norm(s.modalidade).toLowerCase();\nconst ciclo = norm(s._ciclo).toLowerCase() === 'anual' ? 'anual' : 'mensal';\nconst forma = ciclo === 'mensal' ? 'mensal' : (norm(s._forma_pagamento).toLowerCase() === 'avista' ? 'avista' : 'parcelado');\nconst status = norm(s.status);\nconst cancelarEm = diaIso(s.cancelar_em);\nconst base = {\n  api: API, cliente_id: c.cliente_id, asaas_cliente_id: norm(s.asaas_cliente_id), asaas_assinatura_id: norm(s.asaas_assinatura_id),\n  email: norm(s.email), representante: norm(s.representante_nome) || norm(s.nome_exibicao), nome_exibicao: norm(s.nome_exibicao),\n  plano_atual: planoAtual, ciclo, forma, modalidade, status, hoje\n};\nconst erro = msg => [{ json: { ...base, op: 'erro', resposta: { ok: false, mensagem: msg } } }];\nconst valorTxt = (k, f) => PRECOS[k][f];\nconst valorNum = t => Number(String(t).replace(/\\./g, '').replace(',', '.'));\nconst descForma = f => f === 'mensal' ? 'mensal' : (f === 'avista' ? 'anual à vista' : 'anual em 12x');\n\nif (a === 'assinatura_ver') return [{ json: { ...base, op: 'ver', cobranca_gerada: !!norm(s.asaas_cobranca_em), golive: diaIso(s.data_golive), suspenso_em: diaIso(s.suspenso_em), cancelar_em: cancelarEm, trial_fim: diaIso(s.trial_fim), valor_mensal: norm(s.valor_mensal), plano_nome: (PRECOS[planoAtual] || {}).nome || norm(s.plano) } }];\n\nif (a === 'assinatura_trocar_plano') {\n  const novo = chavePlano(d.plano);\n  if (!PRECOS[novo]) return erro('Plano inválido.');\n  if (!PRECOS[planoAtual]) return erro('O seu plano é personalizado. Fale com a nossa equipe para mudar.');\n  if (novo === planoAtual) return erro('Você já está nesse plano.');\n  if (['Suspenso', 'Cancelado', 'Dados apagados', 'Teste encerrado'].includes(status) || cancelarEm) return erro('Não é possível mudar de plano agora. Fale com a nossa equipe.');\n  if (ciclo === 'anual' && novo === 'essencial') return erro('No plano anual, a troca para um plano menor só vale na renovação. Use \"Pedir mudança de ciclo ou plano\" que a nossa equipe ajusta.');\n  const novoValor = valorTxt(novo, forma);\n  const mexeAsaas = !!base.asaas_assinatura_id;\n  const nome = PRECOS[novo].nome;\n  return [{ json: { ...base, op: 'atualizar',\n    linha: { cliente_id: c.cliente_id, plano: novo === 'gestao' ? 'Gestao' : 'Essencial', valor_mensal: novoValor, ...(mexeAsaas ? { asaas_valor: String(valorNum(novoValor)) } : {}) },\n    asaas: mexeAsaas ? { url: `${API}/subscriptions/${base.asaas_assinatura_id}`, body: { value: valorNum(novoValor), updatePendingPayments: true } } : null,\n    assunto: `Seu plano mudou para ${nome} — RXSync`,\n    texto: `<p>Conforme você pediu no painel em ${br(hoje)}, o plano da RXSync de ${base.nome_exibicao} mudou de <strong>${PRECOS[planoAtual].nome}</strong> para <strong>${nome}</strong> (${descForma(forma)}).</p><p>Novo valor: <strong>R$ ${novoValor}${forma === 'avista' ? '' : '/mês'}</strong>${mexeAsaas ? ', já a partir da próxima cobrança em aberto' : ''}. Não há nova taxa de implantação (cláusula 4.5 dos Termos).</p>${novo === 'gestao' ? '<p>Os recursos do Gestão Inteligente (lista de espera e instruções extras de até 2.000 caracteres) já estão liberados.</p>' : '<p>Os recursos exclusivos do Gestão Inteligente foram desligados.</p>'}<p>Este e-mail é o registro da alteração. Se não foi você, responda este e-mail.</p>`,\n    telegram: `🔁 Troca de plano pelo painel\\n\\n${base.nome_exibicao} (${c.cliente_id})\\n${PRECOS[planoAtual].nome} → ${nome} (${descForma(forma)})\\nNovo valor: R$ ${novoValor}${mexeAsaas ? '\\nAssinatura no Asaas atualizada.' : '\\nSem assinatura no Asaas ainda: vale na primeira cobrança.'}`,\n    resposta: { ok: true, mensagem: `Pronto! Seu plano agora é ${nome}.` }\n  } }];\n}\n\nif (a === 'assinatura_cancelar') {\n  if (cancelarEm) return erro(`O cancelamento já está agendado para ${br(cancelarEm)}.`);\n  if (['Cancelado', 'Dados apagados'].includes(status)) return erro('Esta assinatura já está encerrada.');\n  if (modalidade === 'teste' && status === 'Pago')\n    return erro('Seu pagamento acabou de ser confirmado. Atualize a página em alguns minutos para ver as opções da sua assinatura.');\n  if (modalidade === 'teste') {\n    return [{ json: { ...base, op: 'atualizar',\n      linha: { cliente_id: c.cliente_id, status: 'Teste encerrado', ativo: 'NAO', trial_fim: hoje, ...(norm(s.asaas_cobranca_em) ? {} : { asaas_cobranca_em: 'teste encerrado pelo cliente' }) },\n      asaas: null,\n      // Se o cliente já tinha gerado o pagamento, a assinatura e a taxa em aberto são canceladas no Asaas.\n      asaas_cancelar: (norm(s.asaas_assinatura_id) || norm(s.asaas_taxa_id)) ? { sub: norm(s.asaas_assinatura_id), taxa: norm(s.asaas_taxa_id) } : null,\n      assunto: 'Seu teste foi encerrado — RXSync',\n      texto: `<p>Conforme você pediu no painel, encerramos o teste grátis de ${base.nome_exibicao} e a assistente foi desligada. Nada será cobrado.</p><p>Os dados ficam guardados por 15 dias, caso você mude de ideia (cláusula 4.12). Depois disso são apagados.</p>`,\n      telegram: `👋 Teste encerrado pelo cliente no painel\\n\\n${base.nome_exibicao} (${c.cliente_id})\\nAssistente desligada. Nada será cobrado.${(norm(s.asaas_assinatura_id) || norm(s.asaas_taxa_id)) ? '\\nCobranças em aberto no Asaas: canceladas automaticamente (confira no Asaas).' : ''}`,\n      resposta: { ok: true, mensagem: 'Teste encerrado. A assistente foi desligada e nada será cobrado.' }\n    } }];\n  }\n  if (ciclo === 'anual') {\n    return [{ json: { ...base, op: 'pedido',\n      telegram: `🚨 Pedido de cancelamento (plano ANUAL) pelo painel\\n\\n${base.nome_exibicao} (${c.cliente_id})\\nForma: ${descForma(forma)}\\n\\nPlano anual tem permanência: confira a recomposição da cláusula 18.4 com o cliente. Depois de combinar, escreva a data final em cancelar_em.`,\n      resposta: { ok: true, mensagem: 'Pedido enviado. Como o seu plano é anual, a nossa equipe vai falar com você sobre as condições do cancelamento.' }\n    } }];\n  }\n  const fim = maisDias(hoje, 30);\n  return [{ json: { ...base, op: 'atualizar',\n    linha: { cliente_id: c.cliente_id, cancelar_em: fim },\n    asaas: null,\n    assunto: `Cancelamento agendado para ${br(fim)} — RXSync`,\n    texto: `<p>Recebemos o seu pedido de cancelamento da RXSync de ${base.nome_exibicao}, feito no painel em ${br(hoje)}.</p><p>Como prevê a cláusula 18.1 dos Termos (aviso de 30 dias), a assistente continua funcionando até <strong>${br(fim)}</strong>. Nesse dia ela é desligada e a assinatura é encerrada, sem novas cobranças. Cobranças que vencerem até lá continuam devidas.</p><p>Mudou de ideia? É só abrir o painel e clicar em \"Desistir do cancelamento\" antes dessa data.</p><p>Este e-mail confirma o recebimento do seu pedido (cláusula 21.4).</p>`,\n    telegram: `👋 Cancelamento agendado pelo cliente no painel\\n\\n${base.nome_exibicao} (${c.cliente_id})\\nEncerra em ${br(fim)} (cancelar_em preenchido; o 9/9 executa).`,\n    resposta: { ok: true, mensagem: `Cancelamento agendado para ${br(fim)}. Enviamos a confirmação por e-mail.` }\n  } }];\n}\n\nif (a === 'assinatura_desistir') {\n  if (!cancelarEm) return erro('Não há cancelamento agendado.');\n  if (cancelarEm <= hoje) return erro('O cancelamento já foi processado. Fale com a nossa equipe.');\n  return [{ json: { ...base, op: 'atualizar',\n    linha: { cliente_id: c.cliente_id, cancelar_em: '' },\n    asaas: null,\n    assunto: 'Cancelamento desfeito — RXSync',\n    texto: `<p>Que bom que você fica! O cancelamento agendado para ${br(cancelarEm)} foi desfeito, e a assinatura de ${base.nome_exibicao} segue normalmente.</p>`,\n    telegram: `🎉 Cliente desistiu do cancelamento\\n\\n${base.nome_exibicao} (${c.cliente_id})\\ncancelar_em apagado.`,\n    resposta: { ok: true, mensagem: 'Cancelamento desfeito. Sua assinatura segue normalmente.' }\n  } }];\n}\n\nif (a === 'assinatura_pagar_teste') {\n  if (modalidade !== 'teste') return erro('Esta opção é só para o teste grátis.');\n  if (norm(s.asaas_cobranca_em)) return erro('O pagamento já foi gerado. Atualize a página para ver o link.');\n  if (['Dados apagados', 'Pago'].includes(status)) return erro('Não é possível gerar o pagamento agora. Fale com a nossa equipe.');\n  return [{ json: { ...base, op: 'cobrar_teste',\n    linha: { cliente_id: c.cliente_id, trial_aviso: 'painel ' + new Date().toISOString() },   // o 8/9 agendado espera 10 min por este; quem cobra é o disparo abaixo\n    telegram: `💳 Cliente em teste pediu para pagar e continuar\\n\\n${base.nome_exibicao} (${c.cliente_id})\\nO 8/9 está gerando a cobrança agora.`,\n    resposta: { ok: true, mensagem: 'Gerando o seu pagamento...', recarregar_assinatura: true }\n  } }];\n}\n\nif (a === 'assinatura_pedido') {\n  const texto = norm(d.texto).slice(0, 500);\n  return [{ json: { ...base, op: 'pedido',\n    telegram: `🔁 Pedido sobre a assinatura pelo painel\\n\\n${base.nome_exibicao} (${c.cliente_id})\\nAtual: ${(PRECOS[planoAtual] || {}).nome || s.plano} (${descForma(forma)})\\nPedido: ${texto || '(sem texto)'}\\n\\nEntrar em contato com o cliente.`,\n    resposta: { ok: true, mensagem: 'Pedido enviado! A nossa equipe vai falar com você.' }\n  } }];\n}\nreturn erro('Ação inválida.');\n"
+        "jsCode": "// Ações da aba \"Assinatura\" do painel. cliente_id e dados vêm do token já validado, nunca do navegador.\nconst c = $('Achar pelo token').first().json;\nconst a = c.acao, d = c.dados || {}, s = c.assin || {};\nconst API = s.api;   // definido no nó \"Achar pelo token\"\n\nconst norm = v => String(v == null ? '' : v).trim();\nconst hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });\nconst maisDias = (iso, n) => { const x = new Date(iso + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };\nconst br = iso => String(iso || '').slice(0, 10).split('-').reverse().join('/');\nconst diaIso = x => { const t = norm(x); let m = t.match(/^(\\d{4})-(\\d{2})-(\\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`; m = t.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : ''; };\n\nconst PRECOS = {\n  essencial: { nome: 'Essencial', mensal: '299', parcelado: '269,10', avista: '2.990,00' },\n  gestao: { nome: 'Gestão Inteligente', mensal: '599', parcelado: '539,10', avista: '5.990,00' }\n};\nconst chavePlano = p => { const t = norm(p).toLowerCase(); return t.startsWith('ess') ? 'essencial' : (t.startsWith('ges') ? 'gestao' : (t.startsWith('ent') ? 'enterprise' : '')); };\nconst planoAtual = chavePlano(s.plano);\nconst modalidade = norm(s.modalidade).toLowerCase();\nconst ciclo = norm(s._ciclo).toLowerCase() === 'anual' ? 'anual' : 'mensal';\nconst forma = ciclo === 'mensal' ? 'mensal' : (norm(s._forma_pagamento).toLowerCase() === 'avista' ? 'avista' : 'parcelado');\nconst status = norm(s.status);\nconst cancelarEm = diaIso(s.cancelar_em);\nconst base = {\n  api: API, cliente_id: c.cliente_id, asaas_cliente_id: norm(s.asaas_cliente_id), asaas_assinatura_id: norm(s.asaas_assinatura_id),\n  email: norm(s.email), representante: norm(s.representante_nome) || norm(s.nome_exibicao), nome_exibicao: norm(s.nome_exibicao),\n  plano_atual: planoAtual, ciclo, forma, modalidade, status, hoje\n};\nconst erro = msg => [{ json: { ...base, op: 'erro', resposta: { ok: false, mensagem: msg } } }];\nconst valorTxt = (k, f) => PRECOS[k][f];\nconst valorNum = t => Number(String(t).replace(/\\./g, '').replace(',', '.'));\nconst descForma = f => f === 'mensal' ? 'mensal' : (f === 'avista' ? 'anual à vista' : 'anual em 12x');\n\nif (a === 'assinatura_ver') return [{ json: { ...base, op: 'ver', cobranca_gerada: !!norm(s.asaas_cobranca_em), golive: diaIso(s.data_golive), suspenso_em: diaIso(s.suspenso_em), cancelar_em: cancelarEm, trial_fim: diaIso(s.trial_fim), valor_mensal: norm(s.valor_mensal), plano_nome: (PRECOS[planoAtual] || {}).nome || norm(s.plano) } }];\n\nif (a === 'assinatura_trocar_plano') {\n  const novo = chavePlano(d.plano);\n  if (!PRECOS[novo]) return erro('Plano inválido.');\n  if (!PRECOS[planoAtual]) return erro('O seu plano é personalizado. Fale com a nossa equipe para mudar.');\n  if (novo === planoAtual) return erro('Você já está nesse plano.');\n  if (['Suspenso', 'Cancelado', 'Dados apagados', 'Teste encerrado'].includes(status) || cancelarEm) return erro('Não é possível mudar de plano agora. Fale com a nossa equipe.');\n  if (ciclo === 'anual' && novo === 'essencial') return erro('No plano anual, a troca para um plano menor só vale na renovação. Use \"Pedir mudança de ciclo ou plano\" que a nossa equipe ajusta.');\n  const novoValor = valorTxt(novo, forma);\n  const mexeAsaas = !!base.asaas_assinatura_id;\n  const nome = PRECOS[novo].nome;\n  return [{ json: { ...base, op: 'atualizar',\n    linha: { cliente_id: c.cliente_id, plano: novo === 'gestao' ? 'Gestao' : 'Essencial', valor_mensal: novoValor, ...(mexeAsaas ? { asaas_valor: String(valorNum(novoValor)) } : {}) },\n    asaas: mexeAsaas ? { url: `${API}/subscriptions/${base.asaas_assinatura_id}`, body: { value: valorNum(novoValor), updatePendingPayments: true } } : null,\n    assunto: `Seu plano mudou para ${nome} — RXSync`,\n    texto: `<p>Conforme você pediu no painel em ${br(hoje)}, o plano da RXSync de ${base.nome_exibicao} mudou de <strong>${PRECOS[planoAtual].nome}</strong> para <strong>${nome}</strong> (${descForma(forma)}).</p><p>Novo valor: <strong>R$ ${novoValor}${forma === 'avista' ? '' : '/mês'}</strong>${mexeAsaas ? ', já a partir da próxima cobrança em aberto' : ''}. Não há nova taxa de implantação (cláusula 4.5 dos Termos).</p>${novo === 'gestao' ? '<p>Os recursos do Gestão Inteligente (lista de espera e instruções extras de até 2.000 caracteres) já estão liberados.</p>' : '<p>Os recursos exclusivos do Gestão Inteligente foram desligados.</p>'}<p>Este e-mail é o registro da alteração. Se não foi você, responda este e-mail.</p>`,\n    telegram: `🔁 Troca de plano pelo painel\\n\\n${base.nome_exibicao} (${c.cliente_id})\\n${PRECOS[planoAtual].nome} → ${nome} (${descForma(forma)})\\nNovo valor: R$ ${novoValor}${mexeAsaas ? '\\nAssinatura no Asaas atualizada.' : '\\nSem assinatura no Asaas ainda: vale na primeira cobrança.'}`,\n    resposta: { ok: true, mensagem: `Pronto! Seu plano agora é ${nome}.` }\n  } }];\n}\n\nif (a === 'assinatura_cancelar') {\n  if (cancelarEm) return erro(`O cancelamento já está agendado para ${br(cancelarEm)}.`);\n  if (['Cancelado', 'Dados apagados'].includes(status)) return erro('Esta assinatura já está encerrada.');\n  if (modalidade === 'teste' && status === 'Pago')\n    return erro('Seu pagamento acabou de ser confirmado. Atualize a página em alguns minutos para ver as opções da sua assinatura.');\n  if (modalidade === 'teste') {\n    return [{ json: { ...base, op: 'atualizar',\n      linha: { cliente_id: c.cliente_id, status: 'Teste encerrado', ativo: 'NAO', trial_fim: hoje, ...(norm(s.asaas_cobranca_em) ? {} : { asaas_cobranca_em: 'teste encerrado pelo cliente' }) },\n      asaas: null,\n      // Se o cliente já tinha gerado o pagamento, a assinatura e a taxa em aberto são canceladas no Asaas.\n      asaas_cancelar: (norm(s.asaas_assinatura_id) || norm(s.asaas_taxa_id)) ? { sub: norm(s.asaas_assinatura_id), taxa: norm(s.asaas_taxa_id) } : null,\n      assunto: 'Seu teste foi encerrado — RXSync',\n      texto: `<p>Conforme você pediu no painel, encerramos o teste grátis de ${base.nome_exibicao} e a assistente foi desligada. Nada será cobrado.</p><p>Os dados ficam guardados por 15 dias, caso você mude de ideia (cláusula 4.12). Depois disso são apagados.</p>`,\n      telegram: `👋 Teste encerrado pelo cliente no painel\\n\\n${base.nome_exibicao} (${c.cliente_id})\\nAssistente desligada. Nada será cobrado.${(norm(s.asaas_assinatura_id) || norm(s.asaas_taxa_id)) ? '\\nCobranças em aberto no Asaas: canceladas automaticamente (confira no Asaas).' : ''}`,\n      resposta: { ok: true, mensagem: 'Teste encerrado. A assistente foi desligada e nada será cobrado.' }\n    } }];\n  }\n  if (ciclo === 'anual') {\n    return [{ json: { ...base, op: 'pedido',\n      telegram: `🚨 Pedido de cancelamento (plano ANUAL) pelo painel\\n\\n${base.nome_exibicao} (${c.cliente_id})\\nForma: ${descForma(forma)}\\n\\nPlano anual tem permanência: confira a recomposição da cláusula 18.4 com o cliente. Depois de combinar, escreva a data final em cancelar_em.`,\n      resposta: { ok: true, mensagem: 'Pedido enviado. Como o seu plano é anual, a nossa equipe vai falar com você sobre as condições do cancelamento.' }\n    } }];\n  }\n  const fim = maisDias(hoje, 30);\n  return [{ json: { ...base, op: 'atualizar',\n    linha: { cliente_id: c.cliente_id, cancelar_em: fim },\n    asaas: null,\n    assunto: `Cancelamento agendado para ${br(fim)} — RXSync`,\n    texto: `<p>Recebemos o seu pedido de cancelamento da RXSync de ${base.nome_exibicao}, feito no painel em ${br(hoje)}.</p><p>Como prevê a cláusula 18.1 dos Termos (aviso de 30 dias), a assistente continua funcionando até <strong>${br(fim)}</strong>. Nesse dia ela é desligada e a assinatura é encerrada, sem novas cobranças. Cobranças que vencerem até lá continuam devidas.</p><p>Mudou de ideia? É só abrir o painel e clicar em \"Desistir do cancelamento\" antes dessa data.</p><p>Este e-mail confirma o recebimento do seu pedido (cláusula 21.4).</p>`,\n    telegram: `👋 Cancelamento agendado pelo cliente no painel\\n\\n${base.nome_exibicao} (${c.cliente_id})\\nEncerra em ${br(fim)} (cancelar_em preenchido; o workflow 31 executa).`,\n    resposta: { ok: true, mensagem: `Cancelamento agendado para ${br(fim)}. Enviamos a confirmação por e-mail.` }\n  } }];\n}\n\nif (a === 'assinatura_desistir') {\n  if (!cancelarEm) return erro('Não há cancelamento agendado.');\n  if (cancelarEm <= hoje) return erro('O cancelamento já foi processado. Fale com a nossa equipe.');\n  return [{ json: { ...base, op: 'atualizar',\n    linha: { cliente_id: c.cliente_id, cancelar_em: '' },\n    asaas: null,\n    assunto: 'Cancelamento desfeito — RXSync',\n    texto: `<p>Que bom que você fica! O cancelamento agendado para ${br(cancelarEm)} foi desfeito, e a assinatura de ${base.nome_exibicao} segue normalmente.</p>`,\n    telegram: `🎉 Cliente desistiu do cancelamento\\n\\n${base.nome_exibicao} (${c.cliente_id})\\ncancelar_em apagado.`,\n    resposta: { ok: true, mensagem: 'Cancelamento desfeito. Sua assinatura segue normalmente.' }\n  } }];\n}\n\nif (a === 'assinatura_pagar_teste') {\n  if (modalidade !== 'teste') return erro('Esta opção é só para o teste grátis.');\n  if (norm(s.asaas_cobranca_em)) return erro('O pagamento já foi gerado. Atualize a página para ver o link.');\n  if (['Dados apagados', 'Pago'].includes(status)) return erro('Não é possível gerar o pagamento agora. Fale com a nossa equipe.');\n  return [{ json: { ...base, op: 'cobrar_teste',\n    linha: { cliente_id: c.cliente_id, trial_aviso: 'painel ' + new Date().toISOString() },   // o workflow 30 agendado espera 10 min por este; quem cobra é o disparo abaixo\n    telegram: `💳 Cliente em teste pediu para pagar e continuar\\n\\n${base.nome_exibicao} (${c.cliente_id})\\nO workflow 30 está gerando a cobrança agora.`,\n    resposta: { ok: true, mensagem: 'Gerando o seu pagamento...', recarregar_assinatura: true }\n  } }];\n}\n\nif (a === 'assinatura_pedido') {\n  const texto = norm(d.texto).slice(0, 500);\n  return [{ json: { ...base, op: 'pedido',\n    telegram: `🔁 Pedido sobre a assinatura pelo painel\\n\\n${base.nome_exibicao} (${c.cliente_id})\\nAtual: ${(PRECOS[planoAtual] || {}).nome || s.plano} (${descForma(forma)})\\nPedido: ${texto || '(sem texto)'}\\n\\nEntrar em contato com o cliente.`,\n    resposta: { ok: true, mensagem: 'Pedido enviado! A nossa equipe vai falar com você.' }\n  } }];\n}\nreturn erro('Ação inválida.');\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1001,7 +1001,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
         "options": {
           "queryBatching": "independently",
           "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
@@ -1158,7 +1158,7 @@
         1584
       ],
       "id": "12a783d7-9271-4ebc-b544-1932c33f1a9d",
-      "name": "Telegram (assinatura)",
+      "name": "Notificar (assinatura)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -1212,7 +1212,7 @@
         1776
       ],
       "id": "42760d2d-60cc-408f-b8d1-2bf80129c8fc",
-      "name": "Telegram (pedido de assinatura)",
+      "name": "Notificar (pedido de assinatura)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -1329,7 +1329,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
         "options": {
           "queryBatching": "independently",
           "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
@@ -1371,7 +1371,7 @@
         2160
       ],
       "id": "be76973b-0d43-4e6a-b353-4b950ae7d8d2",
-      "name": "Pedir cobrança ao 8/8",
+      "name": "Pedir cobrança ao workflow 30",
       "onError": "continueRegularOutput"
     },
     {
@@ -1404,7 +1404,7 @@
         2160
       ],
       "id": "603d9403-d85d-44cb-a590-7961dc125355",
-      "name": "Telegram (teste quer pagar)",
+      "name": "Notificar (teste quer pagar)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -1572,7 +1572,7 @@
         96
       ],
       "id": "600a3304-de60-4aa4-beff-d97e611112eb",
-      "name": "Telegram (acesso)",
+      "name": "Notificar (acesso)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -1625,7 +1625,7 @@
         560
       ],
       "id": "cae2af69-df84-488f-96da-df5e8a80ac03",
-      "name": "Telegram (alteração)",
+      "name": "Notificar (alteração)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -1678,7 +1678,7 @@
         800
       ],
       "id": "1dd7c8ac-96e3-45e9-ba68-bb3250bd01a5",
-      "name": "Telegram (agenda)",
+      "name": "Notificar (agenda)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -1947,7 +1947,7 @@
       "main": [
         [
           {
-            "node": "Avisar no Telegram",
+            "node": "Notificar (ajuda com agenda)",
             "type": "main",
             "index": 0
           }
@@ -1961,7 +1961,7 @@
         ]
       ]
     },
-    "Avisar no Telegram": {
+    "Notificar (ajuda com agenda)": {
       "main": [
         [
           {
@@ -2014,14 +2014,14 @@
       "main": [
         [
           {
-            "node": "Chatwoot resumo",
+            "node": "Ler resumo no Chatwoot",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Chatwoot resumo": {
+    "Ler resumo no Chatwoot": {
       "main": [
         [
           {
@@ -2072,7 +2072,7 @@
         ],
         [
           {
-            "node": "Telegram (pedido de assinatura)",
+            "node": "Notificar (pedido de assinatura)",
             "type": "main",
             "index": 0
           }
@@ -2192,14 +2192,14 @@
       "main": [
         [
           {
-            "node": "Telegram (assinatura)",
+            "node": "Notificar (assinatura)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Telegram (assinatura)": {
+    "Notificar (assinatura)": {
       "main": [
         [
           {
@@ -2210,7 +2210,7 @@
         ]
       ]
     },
-    "Telegram (pedido de assinatura)": {
+    "Notificar (pedido de assinatura)": {
       "main": [
         [
           {
@@ -2247,25 +2247,25 @@
       "main": [
         [
           {
-            "node": "Pedir cobrança ao 8/8",
+            "node": "Pedir cobrança ao workflow 30",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Pedir cobrança ao 8/8": {
+    "Pedir cobrança ao workflow 30": {
       "main": [
         [
           {
-            "node": "Telegram (teste quer pagar)",
+            "node": "Notificar (teste quer pagar)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Telegram (teste quer pagar)": {
+    "Notificar (teste quer pagar)": {
       "main": [
         [
           {
@@ -2320,7 +2320,7 @@
       "main": [
         [
           {
-            "node": "Telegram (acesso)",
+            "node": "Notificar (acesso)",
             "type": "main",
             "index": 0
           }
@@ -2331,7 +2331,7 @@
       "main": [
         [
           {
-            "node": "Telegram (alteração)",
+            "node": "Notificar (alteração)",
             "type": "main",
             "index": 0
           }
@@ -2342,7 +2342,7 @@
       "main": [
         [
           {
-            "node": "Telegram (agenda)",
+            "node": "Notificar (agenda)",
             "type": "main",
             "index": 0
           }
