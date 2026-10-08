@@ -1,0 +1,934 @@
+{
+  "id": "9n2DQYA6MQc5ZTLA",
+  "name": "11 - Mini teste do site",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 11 - Mini teste do site\n\nSeção **Teste a assistente agora** do index. O visitante escolhe a especialidade, informa clínica, quem atende e WhatsApp, e conversa com a assistente (5 mensagens) numa agenda de exemplo.\n\n1. **/mini-teste-iniciar** cria o teste na tabela `mini_teste` e avisa no Telegram com os dados do lead.\n2. **/mini-teste-mensagem** gasta uma das 5 mensagens, chama a IA e, se ela marcar, devolve o agendamento para a agenda do site. Na 5ª mensagem manda o resumo no Telegram.\n\nLimites: 5 mensagens por teste, 3 testes por WhatsApp e 8 por IP em 24h, 300 testes por dia no total. Testes com mais de 90 dias são apagados sozinhos.\n\nAntes de ativar: rodar `mini_teste.sql` no Postgres.",
+        "height": 380,
+        "width": 640,
+        "color": 4
+      },
+      "id": "88911433-0013-4fce-8ad8-c1e2fb59340b",
+      "name": "Nota: Mini teste",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "mini-teste-iniciar",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "c38d96a7-0e1d-4421-b749-9dd47d562a31",
+      "name": "Webhook (iniciar)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        432
+      ],
+      "webhookId": "ebb12e79-f352-4d70-b26f-8a25779aa172"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Mini teste do site: valida o que o visitante preencheu e monta a clínica de exemplo e a agenda do teste.\nconst h = $json.headers || {};\nconst b = $json.body || {};\nconst recusa = mensagem => [{ json: { ok: false, resposta: { ok: false, mensagem } } }];\nconst t = v => String(v == null ? '' : v).replace(/[\\u0000-\\u001f<>]/g, ' ').replace(/\\s+/g, ' ').trim();\n\nif (h['x-rxsync-origem'] !== 'rxsync-site-2026') return recusa('Pedido não reconhecido.');\nif (t(b.empresa_site)) return recusa('Não foi possível começar o teste agora.'); // robô\n\n// Modelos pré-configurados por especialidade. Valores e convênios são de exemplo.\nconst MODELOS = {\n  clinica_geral: { rotulo: 'Clínica geral', principal: 'Consulta clínica geral', servicos: ['Consulta clínica geral: R$ 250 (30 min)', 'Retorno em até 30 dias: sem custo', 'Check-up com pedido de exames: R$ 300'], convenios: ['Unimed', 'Bradesco Saúde', 'SulAmérica'] },\n  pediatria: { rotulo: 'Pediatria', principal: 'Consulta pediátrica', servicos: ['Consulta pediátrica: R$ 320 (40 min)', 'Puericultura (acompanhamento do bebê): R$ 320', 'Retorno em até 15 dias: sem custo'], convenios: ['Unimed', 'Amil'] },\n  cardiologia: { rotulo: 'Cardiologia', principal: 'Consulta cardiológica', servicos: ['Consulta cardiológica: R$ 400 (40 min)', 'Eletrocardiograma: R$ 120', 'Ecocardiograma: R$ 380', 'Teste ergométrico: R$ 350'], convenios: ['Unimed', 'Bradesco Saúde', 'SulAmérica', 'Cassi'] },\n  dermatologia: { rotulo: 'Dermatologia', principal: 'Consulta dermatológica', servicos: ['Consulta dermatológica: R$ 380 (30 min)', 'Mapeamento de pintas: R$ 450', 'Avaliação para toxina botulínica: R$ 200 (abatido no procedimento)', 'Peeling: a partir de R$ 400'], convenios: ['Unimed (só consulta)'] },\n  ginecologia: { rotulo: 'Ginecologia e obstetrícia', principal: 'Consulta ginecológica', servicos: ['Consulta ginecológica: R$ 350 (40 min)', 'Preventivo (papanicolau) junto com a consulta: + R$ 150', 'Consulta de pré-natal: R$ 350', 'Avaliação para DIU: R$ 350'], convenios: ['Unimed', 'Amil', 'Bradesco Saúde'] },\n  ortopedia: { rotulo: 'Ortopedia', principal: 'Consulta ortopédica', servicos: ['Consulta ortopédica: R$ 380 (30 min)', 'Retorno com exames em até 30 dias: sem custo', 'Infiltração: valor passado após avaliação'], convenios: ['Unimed', 'SulAmérica'] },\n  odontologia: { rotulo: 'Odontologia', principal: 'Avaliação odontológica', servicos: ['Avaliação odontológica: gratuita (30 min)', 'Limpeza: R$ 200', 'Restauração: a partir de R$ 180', 'Clareamento: R$ 900', 'Implante: valor passado após avaliação'], convenios: ['OdontoPrev', 'Amil Dental'] },\n  oftalmologia: { rotulo: 'Oftalmologia', principal: 'Consulta oftalmológica', servicos: ['Consulta com exame de vista: R$ 300 (30 min)', 'Mapeamento de retina: R$ 250', 'Adaptação de lente de contato: R$ 150'], convenios: ['Unimed', 'Bradesco Saúde'] },\n  psicologia: { rotulo: 'Psicologia', principal: 'Sessão de psicoterapia', servicos: ['Sessão de psicoterapia: R$ 200 (50 min), presencial ou online', 'Pacote mensal com 4 sessões: R$ 720'], convenios: ['Particular, com recibo para reembolso do plano'] },\n  psiquiatria: { rotulo: 'Psiquiatria', principal: 'Consulta psiquiátrica', servicos: ['Consulta psiquiátrica: R$ 550 (50 min), presencial ou online', 'Retorno: R$ 400'], convenios: ['Particular, com nota para reembolso do plano'] },\n  nutricao: { rotulo: 'Nutrição', principal: 'Consulta nutricional', servicos: ['Consulta nutricional com plano alimentar: R$ 280 (60 min)', 'Retorno: R$ 180', 'Bioimpedância: R$ 80'], convenios: ['Particular'] },\n  endocrinologia: { rotulo: 'Endocrinologia', principal: 'Consulta endocrinológica', servicos: ['Consulta endocrinológica: R$ 420 (40 min)', 'Retorno com exames em até 30 dias: sem custo'], convenios: ['Unimed', 'SulAmérica'] },\n  estetica: { rotulo: 'Estética', principal: 'Avaliação estética', servicos: ['Avaliação estética: gratuita (30 min)', 'Limpeza de pele: R$ 180', 'Toxina botulínica: a partir de R$ 1.100', 'Preenchimento labial: a partir de R$ 1.400', 'Bioestimulador de colágeno: a partir de R$ 2.000'], convenios: ['Particular, em até 10x no cartão'] },\n  fisioterapia: { rotulo: 'Fisioterapia', principal: 'Avaliação fisioterapêutica', servicos: ['Avaliação fisioterapêutica: R$ 150 (50 min)', 'Sessão de fisioterapia: R$ 120', 'Pacote de 10 sessões: R$ 1.000', 'Pilates clínico: R$ 90 a aula'], convenios: ['Unimed (com guia autorizada)'] },\n};\n\nconst esp = t(b.especialidade);\nconst modelo = MODELOS[esp];\nif (!modelo) return recusa('Escolha a especialidade da clínica.');\n\nconst clinica = t(b.clinica).slice(0, 80);\nif (clinica.length < 2) return recusa('Informe o nome da clínica.');\n\nconst profissionais = t(b.profissionais).split(/\\s*(?:,|;|\\/|\\be\\b)\\s*/i)\n  .map(p => p.trim().slice(0, 40)).filter(p => p.length >= 2).slice(0, 3);\nif (!profissionais.length) return recusa('Informe o nome de quem atende, por exemplo: Dra. Ana Souza.');\n\nlet fone = String(b.telefone || '').replace(/\\D/g, '');\nif (fone.length === 10 || fone.length === 11) fone = '55' + fone;\nif (!/^55\\d{10,11}$/.test(fone)) return recusa('Confira o WhatsApp: informe o DDD e o número.');\n\nconst pagina = String(b.pagina || '').slice(0, 300);\nconst ip = String(h['x-forwarded-for'] || h['x-real-ip'] || '').split(',')[0].trim().slice(0, 60);\n\n// Agenda de exemplo: próximos 5 dias úteis, a partir de amanhã, no horário de Brasília.\nconst DIAS_SEM = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];\nconst DIAS_LONGO = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];\nconst hojeSP = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());\nconst [ay, am, ad] = hojeSP.split('-').map(Number);\nconst dias = [];\nfor (let k = 1; dias.length < 5 && k < 15; k++) {\n  const d = new Date(Date.UTC(ay, am - 1, ad + k));\n  const sem = d.getUTCDay();\n  if (sem === 0 || sem === 6) continue;\n  const dd = d.getUTCDate(), mm = d.getUTCMonth() + 1;\n  dias.push({ id: 'd' + (dias.length + 1), data: d.toISOString().slice(0, 10), rotulo: `${DIAS_SEM[sem]}, ${dd}/${mm}`, longo: `${DIAS_LONGO[sem]}, ${String(dd).padStart(2, '0')}/${String(mm).padStart(2, '0')}` });\n}\nconst horas = ['08:00', '09:00', '10:00', '11:00', '14:00', '15:00', '16:00', '17:00'];\n// Cerca de metade dos horários ocupados, deixando pelo menos 3 livres por profissional em cada dia.\nconst ocupados = [];\nfor (const d of dias) {\n  profissionais.forEach((_, p) => {\n    const livresDia = [];\n    const marcados = horas.filter(() => Math.random() < 0.5);\n    for (const hr of horas) (marcados.includes(hr) ? ocupados : livresDia).push(`${d.id}|${hr}|${p}`);\n    while (livresDia.length < 3) {\n      const i = ocupados.findIndex(o => o.startsWith(`${d.id}|`) && o.endsWith(`|${p}`));\n      if (i < 0) break;\n      livresDia.push(ocupados.splice(i, 1)[0]);\n    }\n  });\n}\nconst agenda = { dias, horas, ocupados };\nconst config = { ...modelo, chave: esp, endereco: 'Rua das Flores, 120, sala 304, Centro (endereço de exemplo)', horario: 'segunda a sexta, das 8h às 18h', pagamento: 'Pix, cartão de débito e crédito' };\n\nreturn [{ json: {\n  ok: true,\n  dados: { clinica, especialidade: esp, rotulo: modelo.rotulo, profissionais, telefone: fone, pagina, ip },\n  agenda, config,\n  params: [fone, clinica, esp, JSON.stringify(profissionais), JSON.stringify(config), JSON.stringify(agenda), pagina, ip],\n} }];\n"
+      },
+      "id": "cefc730b-bc79-41a6-8fce-4542dc336385",
+      "name": "Validar cadastro",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1a56ad6d-596d-42e0-b8fa-c4800ddced34",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "4d0a9d36-1293-4f88-8d1c-4417cf675387",
+      "name": "Cadastro válido?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH lim AS (\n  SELECT\n    (SELECT count(*) FROM mini_teste WHERE telefone = $1::text AND criado_em > now() - interval '24 hours')::int AS por_telefone,\n    (SELECT count(*) FROM mini_teste WHERE ip_hash = md5($8::text || ':rxsync') AND $8::text <> '' AND criado_em > now() - interval '24 hours')::int AS por_ip,\n    (SELECT count(*) FROM mini_teste WHERE criado_em > now() - interval '24 hours')::int AS total\n), limpeza AS (\n  DELETE FROM mini_teste WHERE criado_em < now() - interval '90 days'\n), novo AS (\n  INSERT INTO mini_teste (telefone, clinica, especialidade, profissionais, config, agenda, origem, ip_hash)\n  SELECT $1::text, $2::text, $3::text, $4::jsonb, $5::jsonb, $6::jsonb, $7::text, md5($8::text || ':rxsync')\n  FROM lim WHERE lim.por_telefone < 3 AND lim.por_ip < 8 AND lim.total < 300\n  RETURNING id\n)\nSELECT (SELECT id::text FROM novo) AS id, lim.por_telefone, lim.por_ip, lim.total FROM lim;",
+        "options": {
+          "queryReplacement": "={{ $json.params }}"
+        }
+      },
+      "id": "978314c6-8c24-4f87-802a-d36cee41ae77",
+      "name": "Criar teste",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        672,
+        320
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.resposta) }}",
+        "options": {}
+      },
+      "id": "4d86ea38-3b09-4afe-8852-c69636d521c7",
+      "name": "Responder recusa (cadastro)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        672,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Resposta ao site e aviso no Telegram quando o mini teste começa.\nconst r = $json;\nconst v = $('Validar cadastro').first().json;\nconst d = v.dados;\nif (!r.id) {\n  const msg = r.por_telefone >= 3\n    ? 'Esse WhatsApp já fez 3 testes hoje. Para continuar testando, comece os 7 dias grátis no WhatsApp da sua clínica.'\n    : 'O teste está com muita procura agora. Tente de novo mais tarde ou comece os 7 dias grátis.';\n  return [{ json: { ok: false, resposta: { ok: false, limite: true, mensagem: msg } } }];\n}\nconst f = d.telefone;\nconst foneFmt = `+${f.slice(0, 2)} (${f.slice(2, 4)}) ${f.slice(4, -4)}-${f.slice(-4)}`;\nlet origem = '';\ntry {\n  const u = new URL(d.pagina);\n  const utm = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'gclid'].filter(k => u.searchParams.get(k)).map(k => `${k}=${u.searchParams.get(k)}`.slice(0, 80));\n  origem = utm.length ? utm.join(' · ') : u.pathname;\n} catch (e) { origem = d.pagina || '(não informado)'; }\nconst telegram = `🧪 Mini teste começou no site\\n\\n`\n  + `Clínica: ${d.clinica}\\nEspecialidade: ${d.rotulo}\\nQuem atende: ${d.profissionais.join(', ')}\\n`\n  + `WhatsApp: ${foneFmt}\\nhttps://wa.me/${f}\\n\\nOrigem: ${origem}`\n  + (r.por_telefone > 0 ? `\\nTestes desse número nas últimas 24h: ${r.por_telefone + 1}` : '');\nreturn [{ json: { ok: true, telegram, resposta: {\n  ok: true, sessao: r.id, restantes: 5,\n  clinica: d.clinica, especialidade: d.rotulo, profissionais: d.profissionais,\n  agenda: { dias: v.agenda.dias.map(x => ({ id: x.id, rotulo: x.rotulo })), horas: v.agenda.horas, ocupados: v.agenda.ocupados },\n} } }];\n"
+      },
+      "id": "d1ce1d99-0724-4923-bb8b-d6f80b9b04ec",
+      "name": "Montar início",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "069cf751-5599-4d41-8d89-1201072ca487",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "991aa632-6026-49e0-8642-6ccb9f6feb6b",
+      "name": "Teste criado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1104,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.resposta) }}",
+        "options": {}
+      },
+      "id": "794fbbb1-d2e6-46bb-bc90-216c38335874",
+      "name": "Responder início",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1328,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.resposta) }}",
+        "options": {}
+      },
+      "id": "6cd25700-533c-48e9-b338-59c4810d9bb9",
+      "name": "Responder limite (início)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1328,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "vendas"
+            },
+            {
+              "name": "texto",
+              "value": "={{ $('Montar início').first().json.telegram }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1552,
+        224
+      ],
+      "id": "6514863d-af07-4684-bf5d-ed1ac3d72848",
+      "name": "Telegram (teste começou)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "mini-teste-mensagem",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "c5c84a18-fb5f-4871-9a63-5c8660bcae40",
+      "name": "Webhook (mensagem)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        928
+      ],
+      "webhookId": "e4b744d5-167a-4948-b8a7-3fbf6efee80b"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Mini teste do site: valida a mensagem do visitante antes de gastar uma das 5 mensagens.\nconst h = $json.headers || {};\nconst b = $json.body || {};\nconst recusa = mensagem => [{ json: { ok: false, resposta: { ok: false, mensagem } } }];\nif (h['x-rxsync-origem'] !== 'rxsync-site-2026') return recusa('Pedido não reconhecido.');\nconst sessao = String(b.sessao || '').trim().toLowerCase();\nif (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(sessao)) return recusa('Teste não encontrado. Recarregue a página e comece de novo.');\nconst mensagem = String(b.mensagem || '').replace(/[\\u0000-\\u0008\\u000b-\\u001f]/g, ' ').trim().slice(0, 500);\nif (!mensagem) return recusa('Escreva uma mensagem.');\nreturn [{ json: { ok: true, sessao, mensagem } }];\n"
+      },
+      "id": "8722c9d2-e5a7-47f7-9285-5586c4958a37",
+      "name": "Validar mensagem",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        928
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "754cc026-da3b-4d3f-9f03-2f82bbb9c25f",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "c03ede52-4ec5-4fa4-917b-c00f9517a1de",
+      "name": "Mensagem válida?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        928
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH reserva AS (\n  UPDATE mini_teste SET n_msgs = n_msgs + 1, atualizado_em = now()\n  WHERE id = $1::uuid AND n_msgs < 5 AND criado_em > now() - interval '6 hours'\n  RETURNING id::text, n_msgs, clinica, especialidade, profissionais, config, agenda, historico, agendamento, telefone\n)\nSELECT (SELECT row_to_json(reserva) FROM reserva) AS sessao,\n       (SELECT n_msgs FROM mini_teste WHERE id = $1::uuid) AS n_antes;",
+        "options": {
+          "queryReplacement": "={{ [ $json.sessao ] }}"
+        }
+      },
+      "id": "44396b35-5782-44c0-ac8c-62e6044d9260",
+      "name": "Reservar mensagem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        672,
+        832
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.resposta) }}",
+        "options": {}
+      },
+      "id": "846294d9-333c-4cba-997b-b3b39cd48358",
+      "name": "Responder recusa (mensagem)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        672,
+        1040
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Confere se ainda há mensagens no teste e monta o pedido para o modelo de IA.\nconst r = $json;\nconst s = r.sessao;\nif (!s) {\n  const limite = Number(r.n_antes) >= 5;\n  return [{ json: { ok: false, resposta: limite\n    ? { ok: false, limite: true, restantes: 0, mensagem: 'Suas 5 mensagens do teste acabaram.' }\n    : { ok: false, expirou: true, mensagem: 'Esse teste expirou. Recarregue a página para começar outro.' } } }];\n}\nconst v = $('Validar mensagem').first().json;\nconst c = s.config || {};\nconst ag = s.agenda || { dias: [], horas: [], ocupados: [] };\nconst profs = s.profissionais || [];\nconst ocup = new Set(ag.ocupados || []);\nconst livres = [];\nfor (const d of ag.dias) for (const hr of ag.horas) profs.forEach((p, i) => {\n  const ja = s.agendamento && s.agendamento.dia === d.id && s.agendamento.hora === hr && Number(s.agendamento.prof) === i;\n  if (!ja && !ocup.has(`${d.id}|${hr}|${i}`)) livres.push(`${d.id}-${hr.replace(':', '')}-${i}: ${d.longo} às ${hr.replace(':00', 'h')}, com ${p}`);\n});\nconst agora = new Date();\nconst hojeTxt = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(agora);\nconst marcado = s.agendamento ? `JÁ MARCADO NESTA CONVERSA: ${s.agendamento.servico} para ${s.agendamento.paciente}, ${s.agendamento.quando}, com ${s.agendamento.profissional}. Se a pessoa pedir para remarcar, marque o novo horário (ele substitui o anterior).` : '';\nconst ultima = s.n_msgs >= 5 ? 'Esta é a última mensagem que a pessoa pode mandar neste teste: se faltar só o nome ou o horário para marcar, peça os dois de uma vez.' : '';\n\nconst sistema = [\n  `Você é a assistente virtual da ${s.clinica}, uma clínica de ${String(c.rotulo || '').toLowerCase()}, e atende pelo WhatsApp.`,\n  `ESTE É UM TESTE no site da RXSync: quem escreve provavelmente é o médico ou alguém da clínica experimentando. Trate a pessoa como paciente e mostre como seria o atendimento de verdade.`,\n  `AGORA: ${hojeTxt} (horário de Brasília).`,\n  `PROFISSIONAIS: ${profs.join('; ')}.`,\n  `SERVIÇOS E VALORES:\\n- ${(c.servicos || []).join('\\n- ')}`,\n  `CONVÊNIOS: ${(c.convenios || []).join(', ')}. Outros planos: diga que não atende pelo plano, mas que pode ser particular.`,\n  `ENDEREÇO: ${c.endereco}. HORÁRIO: ${c.horario}. PAGAMENTO: ${c.pagamento}.`,\n  `REGRAS:\n- Na sua primeira resposta, diga que é a assistente virtual da ${s.clinica}.\n- Português do Brasil, tom acolhedor e direto, no máximo 3 frases curtas ou uma lista curta com \"•\". Sem markdown, sem negrito.\n- Só atendimento administrativo: não dê orientação médica, não sugira diagnóstico, remédio ou exame e não interprete resultados. Nesses casos, diga que vai passar para o profissional responder.\n- Sinal de urgência (dor no peito, falta de ar, sangramento forte, desmaio, ideias de se machucar etc.): oriente procurar o pronto-socorro ou ligar 192 agora e diga que avisou a equipe. Não ofereça horário nesse caso.\n- Não invente serviços, valores, convênios ou profissionais fora da lista. Se não souber, diga que vai confirmar com a equipe.\n- Se perguntarem sobre a RXSync, sobre preço da RXSync ou se isto é um teste: diga em uma frase que este é um teste da assistente da RXSync, que dá para testar 7 dias grátis no WhatsApp da clínica pelo site, e volte ao atendimento.\n- AGENDAR: use só os horários da lista LIVRES. Ofereça no máximo 3 opções, as mais próximas do que a pessoa pediu. Para marcar, basta o nome do paciente e o horário escolhido; o serviço é \"${c.principal}\" se a pessoa não disser outro da lista. Assim que tiver nome e horário escolhido, MARQUE na hora, sem pedir nova confirmação, e confirme dia, hora e profissional, avisando que manda lembrete na véspera. Se ainda faltar o nome, peça junto com a escolha do horário.`,\n  marcado, ultima,\n  `LIVRES (código: horário):\\n${livres.join('\\n')}`,\n  `RESPONDA SOMENTE com um JSON neste formato: {\"resposta\": \"texto para o paciente\", \"agendar\": null}. Quando for marcar: {\"resposta\": \"texto confirmando\", \"agendar\": {\"codigo\": \"<código da lista LIVRES>\", \"paciente\": \"<nome do paciente>\", \"servico\": \"<serviço>\"}}.`,\n].filter(Boolean).join('\\n\\n');\n\nconst hist = (Array.isArray(s.historico) ? s.historico : []).slice(-12)\n  .map(m => ({ role: m.r === 'a' ? 'assistant' : 'user', content: String(m.t || '').slice(0, 1200) }));\nconst corpo = {\n  model: 'gpt-5.6-luna',\n  reasoning_effort: 'low',\n  response_format: { type: 'json_object' },\n  max_completion_tokens: 900,\n  messages: [{ role: 'system', content: sistema }, ...hist, { role: 'user', content: v.mensagem }],\n};\nreturn [{ json: { ok: true, sessao: s, mensagem: v.mensagem, corpo } }];\n"
+      },
+      "id": "9ce6543b-68f9-45c5-871b-71c0bc6297cc",
+      "name": "Montar conversa",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        832
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a7908f22-483c-4ecc-89e2-547805cd603f",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "002e8773-39e9-4edc-84f2-4c4a353b83ae",
+      "name": "Pode responder?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1104,
+        832
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.corpo) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 45000
+        }
+      },
+      "id": "5725d555-f0ec-4489-9d87-66049115292e",
+      "name": "OpenAI (mini teste)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1328,
+        720
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "k67qvlMn7T67gGpV",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.resposta) }}",
+        "options": {}
+      },
+      "id": "3ecefd90-af8c-494a-8e4b-4824753d2b39",
+      "name": "Responder sem mensagens",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1328,
+        944
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Lê a resposta do modelo, confere o horário escolhido e monta o agendamento do teste.\nconst ctx = $('Montar conversa').first().json;\nconst s = ctx.sessao;\nconst api = $json || {};\nconst bruto = api.choices && api.choices[0] && api.choices[0].message && api.choices[0].message.content;\nif (!bruto) return [{ json: { ok: false, sessao_id: s.id, resposta: { ok: false, mensagem: 'A assistente demorou para responder. Tente mandar de novo.' } } }];\nlet o;\ntry { o = JSON.parse(bruto); } catch (e) { o = { resposta: String(bruto) }; }\nlet texto = String(o.resposta || '').replace(/\\*\\*/g, '').trim().slice(0, 1200);\nif (!texto) return [{ json: { ok: false, sessao_id: s.id, resposta: { ok: false, mensagem: 'A assistente demorou para responder. Tente mandar de novo.' } } }];\n\nlet agendamento = null;\nconst a = o.agendar;\nif (a && typeof a === 'object') {\n  const m = String(a.codigo || a.slot || '').trim().match(/^(d[1-5])-(\\d{2})(\\d{2})-([0-2])$/);\n  const ag = s.agenda || {};\n  const profs = s.profissionais || [];\n  if (m) {\n    const dia = (ag.dias || []).find(d => d.id === m[1]);\n    const hora = `${m[2]}:${m[3]}`;\n    const p = Number(m[4]);\n    const livre = dia && (ag.horas || []).includes(hora) && profs[p] && !(ag.ocupados || []).includes(`${dia.id}|${hora}|${p}`);\n    if (livre) agendamento = {\n      dia: dia.id, hora, prof: p, profissional: profs[p],\n      paciente: String(a.paciente || 'Paciente').replace(/[<>]/g, '').trim().slice(0, 40) || 'Paciente',\n      servico: String(a.servico || (s.config || {}).principal || 'Consulta').replace(/[<>]/g, '').trim().slice(0, 60),\n      quando: `${dia.longo} às ${hora.replace(':00', 'h')}`, rotulo_dia: dia.rotulo,\n    };\n  }\n}\nconst novos = [{ r: 'u', t: ctx.mensagem }, { r: 'a', t: texto }];\nreturn [{ json: { ok: true, sessao_id: s.id, texto, agendamento,\n  params: [s.id, JSON.stringify(novos), agendamento ? JSON.stringify(agendamento) : ''] } }];\n"
+      },
+      "id": "b2721358-fb04-438d-9192-3fa86f48bd66",
+      "name": "Ler resposta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1552,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "31399ac9-4013-4936-94b1-50acd43fe5db",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "34e1c93f-d043-4444-9283-a9a0290caa78",
+      "name": "Resposta ok?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1760,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE mini_teste\nSET historico = historico || $2::jsonb,\n    agendamento = COALESCE(NULLIF($3::text, '')::jsonb, agendamento),\n    atualizado_em = now()\nWHERE id = $1::uuid\nRETURNING n_msgs, agendamento;",
+        "options": {
+          "queryReplacement": "={{ $json.params }}"
+        }
+      },
+      "id": "c6d17e8e-b42c-4ee9-b9fe-e550181c6b97",
+      "name": "Salvar conversa",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1984,
+        624
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE mini_teste SET n_msgs = GREATEST(n_msgs - 1, 0), atualizado_em = now() WHERE id = $1::uuid RETURNING n_msgs;",
+        "options": {
+          "queryReplacement": "={{ [ $json.sessao_id ] }}"
+        }
+      },
+      "id": "13cf9805-8f04-4662-ac5a-2cc2ccd22fb1",
+      "name": "Devolver mensagem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1984,
+        848
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($('Ler resposta').first().json.resposta) }}",
+        "options": {}
+      },
+      "id": "858b07fa-66f5-44a4-9809-613b24256e23",
+      "name": "Responder falha da IA",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2208,
+        848
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Devolve a resposta ao site e prepara o resumo do Telegram quando o teste termina.\nconst l = $('Ler resposta').first().json;\nconst ctx = $('Montar conversa').first().json;\nconst s = ctx.sessao;\nconst n = Number($json.n_msgs || s.n_msgs);\nconst restantes = Math.max(0, 5 - n);\nconst ag = $json.agendamento || l.agendamento || null;\nconst resposta = { ok: true, resposta: l.texto, restantes, agendamento: ag, novo_agendamento: !!l.agendamento };\n\nlet telegram = '';\nif (restantes === 0) {\n  const f = String(s.telefone || '');\n  const hist = [...(Array.isArray(s.historico) ? s.historico : []), { r: 'u', t: ctx.mensagem }, { r: 'a', t: l.texto }];\n  const conversa = hist.map(m => `${m.r === 'a' ? '🤖' : '👤'} ${String(m.t).replace(/\\s+/g, ' ').slice(0, 220)}`).join('\\n').slice(0, 2800);\n  telegram = `🧪 Mini teste terminou (5 de 5 mensagens)\\n\\n`\n    + `Clínica: ${s.clinica} (${(s.config || {}).rotulo || s.especialidade})\\n`\n    + `WhatsApp: https://wa.me/${f}\\n`\n    + (ag ? `Agendou no teste: ✅ ${ag.servico}, ${ag.quando}, com ${ag.profissional}\\n` : 'Agendou no teste: não\\n')\n    + `\\nConversa:\\n${conversa}`;\n}\nreturn [{ json: { resposta, telegram, terminou: restantes === 0 } }];\n"
+      },
+      "id": "dc6b5a5f-5141-4252-9894-e6227ebefe48",
+      "name": "Montar retorno",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2208,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.resposta) }}",
+        "options": {}
+      },
+      "id": "4bdf2e84-57b8-4820-b6ed-a74b4837dd9c",
+      "name": "Responder mensagem",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2432,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "dbbbd063-1229-43c9-ab20-552e809f5d21",
+              "leftValue": "={{ $('Montar retorno').first().json.terminou }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "3395a95f-abe1-4399-a9f8-09e4f8e01e0d",
+      "name": "Terminou?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2640,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "vendas"
+            },
+            {
+              "name": "texto",
+              "value": "={{ $('Montar retorno').first().json.telegram }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2864,
+        544
+      ],
+      "id": "326313ca-84fb-4552-b66f-f6e78ae2e763",
+      "name": "Telegram (teste terminou)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Webhook (iniciar)": {
+      "main": [
+        [
+          {
+            "node": "Validar cadastro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar cadastro": {
+      "main": [
+        [
+          {
+            "node": "Cadastro válido?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cadastro válido?": {
+      "main": [
+        [
+          {
+            "node": "Criar teste",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder recusa (cadastro)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar teste": {
+      "main": [
+        [
+          {
+            "node": "Montar início",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar início": {
+      "main": [
+        [
+          {
+            "node": "Teste criado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Teste criado?": {
+      "main": [
+        [
+          {
+            "node": "Responder início",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder limite (início)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder início": {
+      "main": [
+        [
+          {
+            "node": "Telegram (teste começou)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook (mensagem)": {
+      "main": [
+        [
+          {
+            "node": "Validar mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar mensagem": {
+      "main": [
+        [
+          {
+            "node": "Mensagem válida?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mensagem válida?": {
+      "main": [
+        [
+          {
+            "node": "Reservar mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder recusa (mensagem)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reservar mensagem": {
+      "main": [
+        [
+          {
+            "node": "Montar conversa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar conversa": {
+      "main": [
+        [
+          {
+            "node": "Pode responder?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pode responder?": {
+      "main": [
+        [
+          {
+            "node": "OpenAI (mini teste)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder sem mensagens",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI (mini teste)": {
+      "main": [
+        [
+          {
+            "node": "Ler resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler resposta": {
+      "main": [
+        [
+          {
+            "node": "Resposta ok?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resposta ok?": {
+      "main": [
+        [
+          {
+            "node": "Salvar conversa",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Devolver mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Devolver mensagem": {
+      "main": [
+        [
+          {
+            "node": "Responder falha da IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Salvar conversa": {
+      "main": [
+        [
+          {
+            "node": "Montar retorno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar retorno": {
+      "main": [
+        [
+          {
+            "node": "Responder mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder mensagem": {
+      "main": [
+        [
+          {
+            "node": "Terminou?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Terminou?": {
+      "main": [
+        [
+          {
+            "node": "Telegram (teste terminou)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}

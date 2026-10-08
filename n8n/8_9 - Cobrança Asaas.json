@@ -1,0 +1,2330 @@
+{
+  "id": "veCCSllVe0DOZuNg",
+  "name": "8/9 - Cobrança Asaas",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        528,
+        256
+      ],
+      "id": "06b11159-b456-4ae0-aec9-d5ca4343f266",
+      "name": "A cada 15 minutos"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM cadastro ORDER BY row_number;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        752,
+        352
+      ],
+      "id": "686d15a7-5324-4a73-945c-e955f2872147",
+      "name": "Ler cadastros",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cobrar-agora",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        528,
+        448
+      ],
+      "id": "1ccdab4f-bb36-4e4d-b65a-addbe4bf4cbb",
+      "name": "Cobrar agora",
+      "webhookId": "c9dcc2cd-c64b-44cd-b5a6-4f27b079c7de"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Decide quem precisa de cobrança no Asaas agora. Roda a cada 15 minutos.\n// ASAAS — endereço da API. Sandbox: https://api-sandbox.asaas.com/v3 · Produção: https://api.asaas.com/v3\n// Para ir para produção, troque nos 5 lugares da nota \"Sair do sandbox\" (workflow 8/9).\nconst API = 'https://api-sandbox.asaas.com/v3';\n// Nota fiscal (NFS-e) automática pelo Asaas. Deixe ativo: false até configurar as notas fiscais na sua conta Asaas\n// e confirmar com o seu contador o código do serviço e os impostos. Mantenha igual nos nós \"Quem cobrar\" e \"Entender evento\".\nconst NFSE = {\n  ativo: false,\n  municipalServiceCode: '',              // código do serviço na sua prefeitura (o contador informa)\n  municipalServiceName: 'Licenciamento e suporte de software de atendimento automatizado',\n  observations: 'Serviço RXSync de atendimento automatizado.',\n  taxes: { retainIss: false, iss: 0, cofins: 0, csll: 0, inss: 0, ir: 0, pis: 0 }\n};\n\nconst norm = v => String(v == null ? '' : v).trim();\nconst dig = v => norm(v).replace(/\\D/g, '');\nconst valorBR = v => {                       // \"269,10\" -> 269.1 ; \"2.990,00\" -> 2990 ; \"299\" -> 299\n  let s = norm(v).replace(/[^\\d.,]/g, '');\n  if (s.includes(',')) s = s.replace(/\\./g, '').replace(',', '.');\n  const n = Number(s);\n  return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0;\n};\nconst hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });   // AAAA-MM-DD\nconst maisDias = (iso, d) => { const x = new Date(iso + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + d); return x.toISOString().slice(0, 10); };\nconst diaIso = x => {\n  const t = norm(x);\n  let m = t.match(/^(\\d{4})-(\\d{2})-(\\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`;\n  m = t.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : '';\n};\nconst INICIAIS = ['', 'Lead sem aceite', 'Aceite registrado'];\nconst agoraMs = Date.now();\n\n// Quem chamou: o 1/9 logo depois de um aceite (só aquele cliente) ou o agendamento de 15 em 15 min (todos).\nlet soCliente = '';\ntry { soCliente = norm(($('Cobrar agora').first().json.body || {}).cliente_id); } catch (e) { soCliente = ''; }\n// \"06/10/2026, 19:30:12\" (horário de Brasília) -> ms\nconst aceiteMs = t => { const m = norm(t).match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4}),?\\s+(\\d{1,2}):(\\d{2})/); return m ? Date.UTC(+m[3], +m[2] - 1, +m[1], +m[4] + 3, +m[5]) : 0; };\n\nconst saida = [];\nfor (const it of $input.all()) {\n  const l = it.json;\n  if (!l || !l.cliente_id) continue;\n  if (soCliente && norm(l.cliente_id) !== soCliente) continue;\n  const status = norm(l.status), modalidade = norm(l.modalidade).toLowerCase();\n  if (status === 'Dados apagados') continue;\n  const ciclo = norm(l._ciclo).toLowerCase() === 'anual' ? 'anual' : 'mensal';\n  const forma = norm(l._forma_pagamento).toLowerCase();\n  const valor = valorBR(l.valor_mensal);\n  const setup = ciclo === 'mensal' ? valorBR(l.valor_setup) : 0;\n  const doc = dig(l.cnpj).length === 14 ? dig(l.cnpj) : dig(l.representante_cpf);\n  const nome = norm(l.razao_social) || norm(l.representante_nome) || norm(l.nome_exibicao);\n  const email = norm(l.email);\n\n  // Cobrança começada e não terminada (falha no meio): avisa uma vez, entre 60 e 75 min depois.\n  const comecou = norm(l.asaas_cobranca_em);\n  if (comecou && !norm(l.asaas_assinatura_id)) {\n    const min = (agoraMs - new Date(comecou).getTime()) / 60000;\n    if (min >= 60 && min < 75) saida.push({ json: { tipo: 'incompleta', cliente_id: l.cliente_id, nome_exibicao: norm(l.nome_exibicao) || nome } });\n    continue;\n  }\n\n  let tipo = '';\n  if (!comecou && valor > 0) {\n    // Contrato novo: quem cobra é o disparo do 1/9. O agendamento só pega se passou de 10 min (o disparo falhou),\n    // para os dois nunca criarem a mesma cobrança ao mesmo tempo.\n    const recente = !soCliente && aceiteMs(l.data_aceite) && (agoraMs - aceiteMs(l.data_aceite)) < 10 * 60000;\n    if (modalidade === 'contratado' && norm(l.data_aceite) && INICIAIS.includes(status) && !recente) tipo = 'contrato';\n    // Teste: cobra a partir do aviso de fim (6/9). Teste encerrado há mais de 15 dias não é cobrado (dados já vão ser apagados).\n    const fimT = diaIso(l.trial_fim);\n    const velho = status === 'Teste encerrado' && fimT && maisDias(fimT, 15) < hoje;\n    // Pedido feito no painel (\"painel <data ISO>\"): quem cobra é o disparo do 5/9; o agendamento só pega depois de 10 min.\n    const pedidoPainel = norm(l.trial_aviso).match(/^painel (.+)$/);\n    const painelRecente = !soCliente && pedidoPainel && (agoraMs - new Date(pedidoPainel[1]).getTime()) < 10 * 60000;\n    if (modalidade === 'teste' && status !== 'Pago' && !velho && !painelRecente && (status === 'Teste encerrado' || norm(l.trial_aviso))) tipo = 'teste';\n  }\n  // Taxa de implantação do contrato mensal: 7 dias depois do go-live (Cláusula 11.1).\n  const golive = diaIso(l.data_golive);\n  if (!tipo && modalidade === 'contratado' && ciclo === 'mensal' && setup > 0 && golive\n      && maisDias(golive, 7) <= hoje && !norm(l.asaas_taxa_em) && norm(l.asaas_cliente_id)\n      && status !== 'Cancelado' && !norm(l.cancelar_em)) tipo = 'taxa';   // desistiu antes da aprovação: nada é devido (cl. 11.1)\n  if (!tipo) continue;\n\n  if (!doc || !email || !nome) {\n    saida.push({ json: { tipo: 'faltam_dados', cliente_id: l.cliente_id, nome_exibicao: norm(l.nome_exibicao) || nome, falta: [!doc && 'CNPJ/CPF', !email && 'e-mail', !nome && 'nome'].filter(Boolean).join(', ') } });\n    continue;\n  }\n\n  const NOMES = { essencial: 'Essencial', gestao: 'Gestão Inteligente', 'gestão': 'Gestão Inteligente', enterprise: 'Enterprise' };\n  const plano = NOMES[norm(l.plano).toLowerCase()] || norm(l.plano) || 'RXSync';\n  let ciclo_asaas = 'MONTHLY', descricao_ciclo = 'mensal';\n  if (ciclo === 'anual' && forma === 'avista') { ciclo_asaas = 'YEARLY'; descricao_ciclo = 'anual à vista'; }\n  else if (ciclo === 'anual') descricao_ciclo = 'anual em 12x';\n\n  let vencimento = maisDias(hoje, 2);\n  const fimTeste = diaIso(l.trial_fim);\n  if (tipo === 'teste' && fimTeste && fimTeste > vencimento) vencimento = fimTeste;\n\n  saida.push({ json: {\n    api: API, nfse: NFSE, tipo, cliente_id: l.cliente_id,\n    nome_exibicao: norm(l.nome_exibicao) || nome, email, nome,\n    representante: norm(l.representante_nome) || nome,\n    plano, descricao_ciclo, ciclo_asaas, valor,\n    taxa_valor: (tipo === 'teste' || tipo === 'taxa') ? setup : 0,\n    vencimento: tipo === 'taxa' ? maisDias(hoje, 7) : vencimento,\n    asaas_cliente_id: norm(l.asaas_cliente_id), asaas_assinatura_id: norm(l.asaas_assinatura_id),\n    asaas_taxa_id: norm(l.asaas_taxa_id), asaas_link: norm(l.asaas_link), asaas_valor: norm(l.asaas_valor),\n    asaas_cobranca_em: comecou, asaas_taxa_em: norm(l.asaas_taxa_em),\n    marca: new Date().toISOString(),\n    cliente_payload: { name: nome.slice(0, 120), cpfCnpj: doc, email, mobilePhone: dig(l.telefone).slice(-11) || undefined, externalReference: l.cliente_id, notificationDisabled: false },\n    assinatura_payload: { billingType: 'UNDEFINED', value: valor, nextDueDate: vencimento, cycle: ciclo_asaas, description: `RXSync — Plano ${plano} (${descricao_ciclo})`, externalReference: l.cliente_id },\n    taxa_payload: { billingType: 'UNDEFINED', value: setup, dueDate: tipo === 'taxa' ? maisDias(hoje, 7) : vencimento, description: `RXSync — Taxa de implantação (uma única vez), Plano ${plano}`, externalReference: 'taxa:' + l.cliente_id }\n  } });\n}\nreturn saida;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        976,
+        352
+      ],
+      "id": "abebefc6-3423-4971-98f3-5307e6a3eda2",
+      "name": "Quem cobrar"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "fd20fd69-0d02-4bdd-8528-37945ef25e68",
+                    "leftValue": "={{ ['contrato','teste','taxa'].includes($json.tipo) }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "cobrar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "1458ad00-d80e-4f55-aa6c-e1a6ede92532",
+                    "leftValue": "={{ $json.tipo === 'faltam_dados' }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "faltam dados"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "983261be-3da3-41c7-8e0f-08653c3ab244",
+                    "leftValue": "={{ $json.tipo === 'incompleta' }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "incompleta"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1200,
+        336
+      ],
+      "id": "1464ee82-9930-4515-80e1-c73718d51dca",
+      "name": "O que fazer?"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($json.cliente_id)), \"asaas_cobranca_em\": (v => v == null ? '' : v)(($json.tipo === 'taxa' ? $json.asaas_cobranca_em : $json.marca)), \"asaas_taxa_em\": (v => v == null ? '' : v)((($json.tipo === 'taxa' || $json.taxa_valor > 0) ? $json.marca : $json.asaas_taxa_em)) }) ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1424,
+        160
+      ],
+      "id": "11c658cf-bf82-4424-b6c9-02185340723a",
+      "name": "Marcar início",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "notes": "Grava ANTES de criar no Asaas: se algo falhar no meio, a próxima rodada não cobra de novo (e você recebe um aviso no Telegram)."
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Quem cobrar').item.json.api }}/customers?cpfCnpj={{ $('Quem cobrar').item.json.cliente_payload.cpfCnpj }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1648,
+        160
+      ],
+      "id": "e4ead28c-91d4-4d00-91e1-3510d0dac930",
+      "name": "Procurar cliente",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "tpM6JdCUzx0Nx4Js",
+          "name": "Asaas Sandbox"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const S = { ...$('Quem cobrar').item.json };\nconst lista = ($json && $json.data) || [];\nS.asaas_cliente_id = (lista[0] && lista[0].id) || S.asaas_cliente_id || '';\nreturn { json: S };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1872,
+        160
+      ],
+      "id": "f22f7d42-9883-49af-b185-8190c834c25e",
+      "name": "Achou cliente?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0c13a786-70bc-46ff-869b-5328d3d1d4f5",
+              "leftValue": "={{ !!$json.asaas_cliente_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2096,
+        160
+      ],
+      "id": "f167f41f-a7e7-4716-9adc-fc103eecbaf5",
+      "name": "Já existe no Asaas?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.api }}/customers",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.cliente_payload) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2320,
+        96
+      ],
+      "id": "1a3fd076-6617-4ae0-8f8e-ee7c8cfe2e98",
+      "name": "Criar cliente",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "tpM6JdCUzx0Nx4Js",
+          "name": "Asaas Sandbox"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const S = { ...$('Achou cliente?').item.json };\nS.asaas_cliente_id = $json.id;\nreturn { json: S };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2544,
+        96
+      ],
+      "id": "a6f59cb3-04e1-4b96-ac71-d485c4eeb0e1",
+      "name": "Cliente criado"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2a5bd124-ba21-4b9d-935c-d5f4a1de7b96",
+              "leftValue": "={{ $json.tipo === 'taxa' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2768,
+        160
+      ],
+      "id": "936358a5-b355-49ae-81cd-e45581cf6d5c",
+      "name": "É taxa avulsa?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.api }}/payments",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ ...$json.taxa_payload, customer: $json.asaas_cliente_id }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4784,
+        16
+      ],
+      "id": "5d3484df-845a-478d-ace7-4a54d2035ad0",
+      "name": "Criar taxa avulsa",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "tpM6JdCUzx0Nx4Js",
+          "name": "Asaas Sandbox"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const S = { ...$('É taxa avulsa?').item.json };\nS.asaas_taxa_id = $json.id; S.link_taxa = $json.invoiceUrl || '';\nreturn { json: S };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5008,
+        16
+      ],
+      "id": "cfc223ab-ea36-4b8b-9d60-1fdfbd5ce236",
+      "name": "Taxa avulsa criada"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.api }}/subscriptions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ ...$json.assinatura_payload, customer: $json.asaas_cliente_id }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2992,
+        240
+      ],
+      "id": "8cda05a7-13aa-4afe-8801-610842fbd21b",
+      "name": "Criar assinatura",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "tpM6JdCUzx0Nx4Js",
+          "name": "Asaas Sandbox"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const S = { ...$('É taxa avulsa?').item.json };\nS.asaas_assinatura_id = $json.id;\nreturn { json: S };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3216,
+        240
+      ],
+      "id": "9531ebed-912a-409f-907e-f463ce4b1100",
+      "name": "Assinatura criada"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.api }}/subscriptions/{{ $json.asaas_assinatura_id }}/payments",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3440,
+        240
+      ],
+      "id": "660ad133-6e6e-4253-9d32-85c355ec0358",
+      "name": "Primeira cobrança",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "tpM6JdCUzx0Nx4Js",
+          "name": "Asaas Sandbox"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const S = { ...$('Assinatura criada').item.json };\nconst lista = (($json && $json.data) || []).slice().sort((a, b) => String(a.dueDate).localeCompare(String(b.dueDate)));\nS.asaas_link = (lista[0] && lista[0].invoiceUrl) || '';\nreturn { json: S };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3664,
+        240
+      ],
+      "id": "93c6e968-e02d-4709-bff1-bcf1901107d1",
+      "name": "Link da assinatura"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3ce268e4-268f-48e7-8f38-474082d969d9",
+              "leftValue": "={{ Number($json.taxa_valor) > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4560,
+        240
+      ],
+      "id": "5e6ea5e9-4eba-4118-b429-9e0ea18d3776",
+      "name": "Taxa junto?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.api }}/payments",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ ...$json.taxa_payload, customer: $json.asaas_cliente_id }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4784,
+        304
+      ],
+      "id": "d73aebd1-ce7f-4766-9e1a-4f1f8aae3cfa",
+      "name": "Criar taxa",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "tpM6JdCUzx0Nx4Js",
+          "name": "Asaas Sandbox"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const S = { ...$('Taxa junto?').item.json };\nS.asaas_taxa_id = $json.id; S.link_taxa = $json.invoiceUrl || '';\nreturn { json: S };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5008,
+        304
+      ],
+      "id": "53915e99-3af9-4fa2-81f2-98b9a2996b0f",
+      "name": "Taxa criada"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Monta o e-mail com o(s) link(s) de pagamento. Roda para cada cliente cobrado.\nconst S = $json;\nconst esc = v => String(v == null ? '' : v).replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst brl = n => 'R$ ' + Number(n || 0).toFixed(2).replace('.', ',').replace(/\\B(?=(\\d{3})+(?!\\d))/g, '.');\nconst br = iso => String(iso || '').split('-').reverse().join('/');\nconst botao = (url, txt) => url ? `<p style=\"margin:18px 0\"><a href=\"${esc(url)}\" style=\"background:#047857;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:600;display:inline-block\">${esc(txt)}</a></p>` : '';\nconst nome = esc(String(S.representante || S.nome || '').split(' ')[0]);\nconst clinica = esc(S.nome_exibicao);\nconst rodape = '<hr style=\"border:none;border-top:1px solid #e2e8f0;margin:28px 0\"><p style=\"font-size:13px;color:#94a3b8;margin:0\">RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78</p>';\nconst formas = '<p style=\"font-size:14px;color:#64748b\">No link você escolhe Pix, boleto ou cartão.</p>';\nlet assunto, corpo;\n\nif (S.tipo === 'taxa') {\n  assunto = 'Taxa de implantação — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>A assistente de ${clinica} está no ar há 7 dias. Como previsto na contratação, segue a taxa de implantação, cobrada uma única vez:</p>\n<p><strong>${brl(S.taxa_valor)}</strong> · vencimento ${br(S.vencimento)}</p>${botao(S.link_taxa, 'Pagar taxa de implantação')}${formas}\n<p>Se algo não estiver funcionando como deveria, responda este e-mail antes do vencimento que resolvemos primeiro.</p>`;\n} else if (S.tipo === 'teste') {\n  assunto = 'Continue com a RXSync — seu link de pagamento';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Para a assistente de ${clinica} continuar atendendo depois do teste, é só confirmar a assinatura:</p>\n<p><strong>Plano ${esc(S.plano)} (${esc(S.descricao_ciclo)})</strong>: ${brl(S.valor)}${S.ciclo_asaas === 'YEARLY' ? ' por ano' : ' por mês'} · primeiro vencimento ${br(S.vencimento)}</p>${botao(S.asaas_link, 'Pagar assinatura')}\n${S.taxa_valor > 0 ? `<p><strong>Taxa de implantação</strong>, uma única vez: ${brl(S.taxa_valor)} · vencimento ${br(S.vencimento)}</p>${botao(S.link_taxa, 'Pagar taxa de implantação')}` : ''}\n${formas}<p>Assim que o pagamento for confirmado, a assistente segue no ar (ou volta, se já tiver sido pausada). As próximas mensalidades chegam por e-mail, enviadas pelo Asaas.</p>`;\n} else {\n  assunto = 'Primeira mensalidade da RXSync — seu link de pagamento';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}. Obrigado por contratar a RXSync!</strong></p>\n<p>Para começarmos a implantação da assistente de ${clinica}, pague a primeira mensalidade:</p>\n<p><strong>Plano ${esc(S.plano)} (${esc(S.descricao_ciclo)})</strong>: ${brl(S.valor)}${S.ciclo_asaas === 'YEARLY' ? ' por ano' : ' por mês'} · vencimento ${br(S.vencimento)}</p>${botao(S.asaas_link, 'Pagar primeira mensalidade')}${formas}\n<p>Assim que o pagamento cair, você recebe o link do formulário de implantação.${S.taxa_valor === 0 && S.descricao_ciclo === 'mensal' ? ' A taxa de implantação só é cobrada depois que a assistente estiver no ar.' : ''} As próximas cobranças chegam por e-mail, enviadas pelo Asaas.</p>`;\n}\ncorpo = `<div style=\"font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;color:#334155;line-height:1.6\">${corpo}${rodape}</div>`;\nreturn { json: { ...S, assunto, corpo } };\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5232,
+        160
+      ],
+      "id": "cb25098b-c15a-4604-b2fc-338b740b246d",
+      "name": "Montar e-mail"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($('Montar e-mail').item.json.cliente_id)), \"asaas_cliente_id\": (v => v == null ? '' : v)(($('Montar e-mail').item.json.asaas_cliente_id)), \"asaas_assinatura_id\": (v => v == null ? '' : v)(($('Montar e-mail').item.json.asaas_assinatura_id)), \"asaas_taxa_id\": (v => v == null ? '' : v)(($('Montar e-mail').item.json.asaas_taxa_id)), \"asaas_link\": (v => v == null ? '' : v)(($('Montar e-mail').item.json.asaas_link)), \"asaas_valor\": (v => v == null ? '' : v)(($('Montar e-mail').item.json.tipo === 'taxa' ? $('Montar e-mail').item.json.asaas_valor : $('Montar e-mail').item.json.valor)) }) ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        5456,
+        160
+      ],
+      "id": "463367fe-d3fc-4423-b259-a07c01c584fd",
+      "name": "Gravar cobrança",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$('Montar e-mail').item.json.email], reply_to: 'contato@rxsync.com.br', subject: $('Montar e-mail').item.json.assunto, html: $('Montar e-mail').item.json.corpo }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5680,
+        160
+      ],
+      "id": "3f5204ba-1ffb-4578-93c1-4dc357e76bac",
+      "name": "Enviar e-mail",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "go96Vh6kalFyVktS",
+          "name": "Resend"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "financeiro"
+            },
+            {
+              "name": "texto",
+              "value": "=💳 Cobrança criada no Asaas\n\n{{ $('Montar e-mail').item.json.nome_exibicao }}\nCliente: {{ $('Montar e-mail').item.json.cliente_id }}\nTipo: {{ $('Montar e-mail').item.json.tipo === 'taxa' ? 'taxa de implantação' : ($('Montar e-mail').item.json.tipo === 'teste' ? 'fim do teste' : 'contrato novo') }}\n{{ $('Montar e-mail').item.json.tipo === 'taxa' ? '' : 'Plano ' + $('Montar e-mail').item.json.plano + ' (' + $('Montar e-mail').item.json.descricao_ciclo + '): R$ ' + $('Montar e-mail').item.json.valor + '\\n' }}{{ Number($('Montar e-mail').item.json.taxa_valor) > 0 ? 'Taxa de implantação: R$ ' + $('Montar e-mail').item.json.taxa_valor + '\\n' : '' }}Vencimento: {{ $('Montar e-mail').item.json.vencimento }}\n\nLink enviado por e-mail. Quando pagar, o status vira Pago sozinho."
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5904,
+        160
+      ],
+      "id": "7d216998-54c9-445d-abdd-e45a4ea81d88",
+      "name": "Telegram (cobrança criada)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($json.cliente_id)), \"asaas_cobranca_em\": (v => v == null ? '' : v)((\"faltam dados: \" + String(($json.falta) ?? ''))) }) ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1424,
+        352
+      ],
+      "id": "2200db46-c40e-4bc9-8b22-a51200ce359d",
+      "name": "Marcar falta de dados",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "financeiro"
+            },
+            {
+              "name": "texto",
+              "value": "=⚠️ Não consegui cobrar pelo Asaas\n\n{{ $('O que fazer?').item.json.nome_exibicao }}\nCliente: {{ $('O que fazer?').item.json.cliente_id }}\nFalta no cadastro: {{ $('O que fazer?').item.json.falta }}\n\nCorrija na planilha e apague a célula asaas_cobranca_em para tentar de novo."
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1648,
+        352
+      ],
+      "id": "8e12ae4b-a978-4ac9-a93a-ba4bddc2c847",
+      "name": "Telegram (faltam dados)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "financeiro"
+            },
+            {
+              "name": "texto",
+              "value": "=⚠️ Cobrança no Asaas ficou pela metade\n\n{{ $json.nome_exibicao }}\nCliente: {{ $json.cliente_id }}\n\nComeçou há mais de 1 hora e não terminou. Confira no Asaas o que foi criado. Para tentar de novo, apague a célula asaas_cobranca_em (e asaas_taxa_em, se for o caso)."
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1424,
+        544
+      ],
+      "id": "11d2239a-f8ac-454f-b33f-26977dbe5829",
+      "name": "Telegram (cobrança incompleta)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "86368cf0-d2e9-4ffc-a95a-962327194b12",
+              "leftValue": "={{ !!($json.nfse && $json.nfse.ativo) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3888,
+        240
+      ],
+      "id": "2fb8c4a3-74a2-45c7-be2f-e8973fe0e198",
+      "name": "Emitir nota?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.api }}/subscriptions/{{ $json.asaas_assinatura_id }}/invoiceSettings",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ municipalServiceCode: $json.nfse.municipalServiceCode, municipalServiceName: $json.nfse.municipalServiceName, effectiveDatePeriod: 'ON_PAYMENT_CONFIRMATION', observations: $json.nfse.observations, taxes: $json.nfse.taxes }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4112,
+        160
+      ],
+      "id": "8172f918-b60b-4c0d-a9bb-ce447695c698",
+      "name": "Configurar nota da assinatura",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "tpM6JdCUzx0Nx4Js",
+          "name": "Asaas Sandbox"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const S = { ...$('Emitir nota?').item.json };\nS.nfse_erro = ($json && $json.errors) ? JSON.stringify($json.errors).slice(0, 300) : '';\nreturn { json: S };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4336,
+        160
+      ],
+      "id": "274a3562-a4be-40b6-b88f-fa187f06fbf3",
+      "name": "Nota configurada"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "link-pagamento",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        528,
+        2144
+      ],
+      "id": "8ec82250-2495-46b9-8801-d1f1774f4940",
+      "name": "Link de pagamento",
+      "webhookId": "6ca3b81b-4467-4c97-896e-2ed7c89e60b9"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM cadastro ORDER BY row_number;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        752,
+        2144
+      ],
+      "id": "cbe0029d-b02a-4d11-a1f7-4f8460053426",
+      "name": "Ler cadastros (link)",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Responde ao contratar.html se o link de pagamento já está pronto. Exige cliente_id + e-mail do cadastro.\nconst h = $('Link de pagamento').first().json;\nconst b = h.body || {};\nconst norm = v => String(v == null ? '' : v).trim();\nif ((h.headers || {})['x-rxsync-origem'] !== 'rxsync-site-2026') return [{ json: { pronto: false } }];\nconst cid = norm(b.cliente_id), email = norm(b.email).toLowerCase();\nconst l = $input.all().map(i => i.json).find(x => norm(x.cliente_id) === cid && norm(x.email).toLowerCase() === email);\nif (!cid || !email || !l) return [{ json: { pronto: false } }];\nconst status = norm(l.status);\nif (['Pago', 'Aguardando dados', 'Em implantação', 'Ativo'].includes(status)) return [{ json: { pronto: false, pago: true } }];\nconst marca = norm(l.asaas_cobranca_em);\nif (marca.startsWith('faltam dados')) return [{ json: { pronto: false, erro: 'Faltam dados no cadastro para gerar a cobrança (' + marca.replace('faltam dados: ', '') + '). A nossa equipe vai falar com você.' } }];\nconst link = norm(l.asaas_link);\nif (!link) return [{ json: { pronto: false } }];\nconst NOMES = { essencial: 'Essencial', gestao: 'Gestão Inteligente', 'gestão': 'Gestão Inteligente', enterprise: 'Enterprise' };\nconst plano = NOMES[norm(l.plano).toLowerCase()] || norm(l.plano);\nconst anual = norm(l._ciclo).toLowerCase() === 'anual';\nconst avista = norm(l._forma_pagamento).toLowerCase() === 'avista';\nconst resumo = `Plano ${plano}${anual ? (avista ? ' anual à vista' : ' anual em 12x') : ' mensal'}: R$ ${norm(l.valor_mensal)}${avista ? '' : '/mês'}`;\nreturn [{ json: { pronto: true, link, resumo } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        976,
+        2144
+      ],
+      "id": "5db229ee-647c-460e-88c8-6b7e6e021679",
+      "name": "Achar link"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1200,
+        2144
+      ],
+      "id": "1fc9daba-fb70-4176-b86c-8bd13d4ebd9f",
+      "name": "Responder link"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "asaas",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        528,
+        1344
+      ],
+      "id": "a37ade5b-32ce-40f2-aeac-4477d3e9ec46",
+      "name": "Webhook Asaas",
+      "webhookId": "112bf0d6-673b-4f53-8994-4acb7a94b431",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "WqPtNS6y5MDxG3js",
+          "name": "Asaas webhook"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM cadastro ORDER BY row_number;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        752,
+        1344
+      ],
+      "id": "76bc7cae-f039-4d43-ad94-f9ed00ced73a",
+      "name": "Ler cadastros (pagamento)",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Webhook do Asaas: entende o evento e decide o que fazer. O token já foi conferido pelo nó Webhook.\n// ASAAS — endereço da API. Sandbox: https://api-sandbox.asaas.com/v3 · Produção: https://api.asaas.com/v3\n// Para ir para produção, troque nos 5 lugares da nota \"Sair do sandbox\" (workflow 8/9).\nconst API = 'https://api-sandbox.asaas.com/v3';\n// Nota fiscal (NFS-e) automática pelo Asaas. Deixe ativo: false até configurar as notas fiscais na sua conta Asaas\n// e confirmar com o seu contador o código do serviço e os impostos. Mantenha igual nos nós \"Quem cobrar\" e \"Entender evento\".\nconst NFSE = {\n  ativo: false,\n  municipalServiceCode: '',              // código do serviço na sua prefeitura (o contador informa)\n  municipalServiceName: 'Licenciamento e suporte de software de atendimento automatizado',\n  observations: 'Serviço RXSync de atendimento automatizado.',\n  taxes: { retainIss: false, iss: 0, cofins: 0, csll: 0, inss: 0, ir: 0, pis: 0 }\n};\nconst b = $('Webhook Asaas').first().json.body || {};\nconst ev = String(b.event || '');\nconst p = b.payment || {};\nconst PAGO = ['PAYMENT_CONFIRMED', 'PAYMENT_RECEIVED'];\n// Nota fiscal com erro: avisa você.\nif (ev === 'INVOICE_ERROR') {\n  const inv = b.invoice || {};\n  return [{ json: { acao: 'nota_erro', cliente_id: String(inv.customer || ''), nome_exibicao: '', valor: String(inv.value || ''), erro: String(inv.statusDescription || inv.status || 'erro na emissão') } }];\n}\n// Cartão manda CONFIRMED e, semanas depois, RECEIVED: conta só o CONFIRMED.\nif (ev === 'PAYMENT_RECEIVED' && p.billingType === 'CREDIT_CARD') return [];\nif (!PAGO.includes(ev) && ev !== 'PAYMENT_OVERDUE') return [];\n\nconst norm = v => String(v == null ? '' : v).trim();\nconst ref = norm(p.externalReference);\nconst ehTaxa = ref.startsWith('taxa:');\nconst linhas = $input.all().map(i => i.json);\nconst l = linhas.find(x => norm(x.asaas_cliente_id) && norm(x.asaas_cliente_id) === norm(p.customer))\n       || linhas.find(x => norm(x.cliente_id) && norm(x.cliente_id) === ref.replace(/^taxa:/, ''));\nconst hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });\nconst valor = Number(p.value || 0).toFixed(2).replace('.', ',');\nconst base = { api: API, nfse: NFSE, valor_num: Number(p.value || 0), evento: ev, pagamento_id: norm(p.id), valor, vencimento: norm(p.dueDate), forma: norm(p.billingType), link: norm(p.invoiceUrl), hoje };\n\nif (!l) return [{ json: { ...base, acao: 'desconhecido', cliente_id: ref || norm(p.customer), nome_exibicao: '(não achei na planilha)' } }];\nconst status = norm(l.status), modalidade = norm(l.modalidade).toLowerCase();\nconst comum = { ...base, cliente_id: l.cliente_id, nome_exibicao: norm(l.nome_exibicao) || norm(l.razao_social), status_atual: status,\n  email: norm(l.email), representante: norm(l.representante_nome) || norm(l.nome_exibicao), modalidade };\n\nif (ev === 'PAYMENT_OVERDUE') return [{ json: { ...comum, acao: 'atrasado', o_que: ehTaxa ? 'taxa de implantação' : 'mensalidade' } }];\nif (ehTaxa) return [{ json: { ...comum, acao: 'taxa_paga' } }];\n\n// Estava suspenso por atraso (9/9): pagou, volta ao ar.\nif (norm(l.suspenso_em) && status === 'Suspenso') return [{ json: { ...comum, acao: 'reativar' } }];\n\n// Primeiro pagamento: marca Pago e os workflows de sempre seguem (2/9 libera o onboarding; 6/9 religa o teste).\nconst INICIAIS = ['', 'Lead sem aceite', 'Aceite registrado'];\nconst primeiro = (modalidade === 'teste' && status !== 'Pago' && status !== 'Dados apagados')\n              || (modalidade === 'contratado' && INICIAIS.includes(status));\nreturn [{ json: { ...comum, acao: primeiro ? 'marcar_pago' : 'mensalidade_paga' } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        976,
+        1344
+      ],
+      "id": "a925a6c8-045a-4b58-881a-899cda489b3e",
+      "name": "Entender evento"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c4baed48-5f55-4c0c-935b-db0876d37b3b",
+                    "leftValue": "={{ $json.acao === 'marcar_pago' }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "primeiro pagamento"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "284cdc4e-9c3f-44e5-a037-ae061e67b902",
+                    "leftValue": "={{ $json.acao === 'mensalidade_paga' }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "mensalidade"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "2032e6b3-3365-4f1d-99f7-ee0396b7b8b3",
+                    "leftValue": "={{ $json.acao === 'taxa_paga' }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "taxa"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "2b31bd79-4bc8-4a0d-889a-8850be4378c4",
+                    "leftValue": "={{ $json.acao === 'atrasado' }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "atrasado"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "9bac6d2d-4579-415a-9bb5-25060d5d7332",
+                    "leftValue": "={{ $json.acao === 'desconhecido' }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "desconhecido"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "d627de57-1d21-4d1e-b5b0-536c9a4d66eb",
+                    "leftValue": "={{ $json.acao === 'reativar' }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "reativar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "b165969a-3a26-4ef0-baab-3cc159a6835a",
+                    "leftValue": "={{ $json.acao === 'nota_erro' }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "nota com erro"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1200,
+        1264
+      ],
+      "id": "34ad8d65-c4df-4d72-bca5-a218a636e207",
+      "name": "Ação"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($json.cliente_id)), \"status\": (v => v == null ? '' : v)(\"Pago\"), \"asaas_ultimo_pagamento\": (v => v == null ? '' : v)(($json.hoje)) }) ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1424,
+        768
+      ],
+      "id": "3cc9452e-2667-4f17-8b13-87826954c9d8",
+      "name": "Marcar Pago",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "financeiro"
+            },
+            {
+              "name": "texto",
+              "value": "=✅ Pagamento confirmado pelo Asaas\n\n{{ $('Entender evento').item.json.nome_exibicao }}\nCliente: {{ $('Entender evento').item.json.cliente_id }}\nValor: R$ {{ $('Entender evento').item.json.valor }} ({{ $('Entender evento').item.json.forma }})\n\nStatus marcado como Pago. {{ $('Entender evento').item.json.status_atual === 'Teste encerrado' || $('Entender evento').item.json.status_atual === 'Ativo' ? 'O 6/9 religa ou mantém a assistente no ar sozinho.' : 'O onboarding segue sozinho.' }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1648,
+        768
+      ],
+      "id": "13db7fb4-ead5-4eae-aa7d-3a9f24fc202b",
+      "name": "Telegram (pago)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($json.cliente_id)), \"asaas_ultimo_pagamento\": (v => v == null ? '' : v)(($json.hoje)), \"inadimplencia_aviso\": (v => v == null ? '' : v)(\"\") }) ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1424,
+        960
+      ],
+      "id": "2460eb40-ab08-42e5-ac03-b7c01989d350",
+      "name": "Registrar pagamento",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "financeiro"
+            },
+            {
+              "name": "texto",
+              "value": "=💰 Mensalidade recebida\n\n{{ $('Entender evento').item.json.nome_exibicao }} ({{ $('Entender evento').item.json.cliente_id }})\nR$ {{ $('Entender evento').item.json.valor }} ({{ $('Entender evento').item.json.forma }})"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1648,
+        960
+      ],
+      "id": "556c3265-6567-42da-9018-2032f6c9a7ac",
+      "name": "Telegram (mensalidade)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "financeiro"
+            },
+            {
+              "name": "texto",
+              "value": "=💰 Taxa de implantação recebida\n\n{{ $json.nome_exibicao }} ({{ $json.cliente_id }})\nR$ {{ $json.valor }} ({{ $json.forma }})"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1424,
+        1152
+      ],
+      "id": "18ca4105-3bb2-47f8-aa7c-a1b4f39bf729",
+      "name": "Telegram (taxa paga)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "financeiro"
+            },
+            {
+              "name": "texto",
+              "value": "=⏰ Pagamento atrasado\n\n{{ $json.nome_exibicao }} ({{ $json.cliente_id }})\n{{ $json.o_que }} de R$ {{ $json.valor }}, vencida em {{ $json.vencimento }}\nLink: {{ $json.link }}\n\nO Asaas já manda lembretes ao cliente. Se passar de 10 dias, a cláusula 11.7 permite suspender (com aviso de 5 dias)."
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1424,
+        1344
+      ],
+      "id": "65654960-22e8-40cb-aa22-8d205544dfc0",
+      "name": "Telegram (atrasado)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "financeiro"
+            },
+            {
+              "name": "texto",
+              "value": "=❓ Pagamento de cliente que não achei na planilha\n\nAsaas: {{ $json.cliente_id }}\nR$ {{ $json.valor }} ({{ $json.evento }})\n\nConfira no Asaas a quem pertence e preencha asaas_cliente_id na planilha."
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1424,
+        1536
+      ],
+      "id": "06d578a2-d602-46bb-ae26-281d2686586e",
+      "name": "Telegram (não identificado)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// E-mail \"pagamento confirmado\" no primeiro pagamento de um contrato (no teste, quem manda é o 6/9).\nconst S = $('Entender evento').item.json;\nconst esc = v => String(v == null ? '' : v).replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst nome = esc(String(S.representante || '').split(' ')[0]);\nconst corpo = `<div style=\"font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;color:#334155;line-height:1.6\">\n<p style=\"font-size:18px;color:#0f172a\"><strong>Pagamento confirmado, ${nome}!</strong></p>\n<p>Recebemos R$ ${esc(S.valor)} referente à RXSync. Obrigado!</p>\n<p><strong>Próximo passo:</strong> em alguns minutos você recebe outro e-mail com o link para configurar a assistente de ${esc(S.nome_exibicao)} (informações da clínica e conexão do WhatsApp). Leva uns 15 minutos.</p>\n<p>As próximas cobranças chegam por e-mail, enviadas pelo Asaas, com o link para pagar.</p>\n<hr style=\"border:none;border-top:1px solid #e2e8f0;margin:28px 0\"><p style=\"font-size:13px;color:#94a3b8;margin:0\">RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78</p></div>`;\nreturn { json: { ...S, assunto: 'Pagamento confirmado — próximos passos da RXSync', corpo, enviar: S.modalidade === 'contratado' } };\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1872,
+        768
+      ],
+      "id": "c8a1c9ad-4cfd-4ebe-bec9-283a6e6d111d",
+      "name": "E-mail de pagamento confirmado"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "77f53aeb-f5af-4224-8c66-382eba6e629d",
+              "leftValue": "={{ $json.enviar === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2096,
+        768
+      ],
+      "id": "31c39bf4-4c5e-47ac-8f50-d847976b4a4a",
+      "name": "É contrato?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$json.email], reply_to: 'contato@rxsync.com.br', subject: $json.assunto, html: $json.corpo }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2320,
+        768
+      ],
+      "id": "7e2e2a5a-5612-424a-99e9-d0065a13051e",
+      "name": "Enviar confirmação de pagamento",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "go96Vh6kalFyVktS",
+          "name": "Resend"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f0f604dc-ebf0-488f-8f27-97bf93f0045e",
+              "leftValue": "={{ !!($('Entender evento').item.json.nfse && $('Entender evento').item.json.nfse.ativo) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1648,
+        1152
+      ],
+      "id": "c2a4e6f2-1181-470c-bac9-0521b3557a6c",
+      "name": "Emitir nota da taxa?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Entender evento').item.json.api }}/invoices",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ payment: $('Entender evento').item.json.pagamento_id, serviceDescription: 'Taxa de implantação RXSync (uma única vez)', observations: $('Entender evento').item.json.nfse.observations, value: $('Entender evento').item.json.valor_num, deductions: 0, effectiveDate: $('Entender evento').item.json.hoje, municipalServiceCode: $('Entender evento').item.json.nfse.municipalServiceCode, municipalServiceName: $('Entender evento').item.json.nfse.municipalServiceName, taxes: $('Entender evento').item.json.nfse.taxes }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1872,
+        1152
+      ],
+      "id": "5b10f7aa-663a-4d69-9b25-18991ff4d3b0",
+      "name": "Emitir nota da taxa",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "tpM6JdCUzx0Nx4Js",
+          "name": "Asaas Sandbox"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "financeiro"
+            },
+            {
+              "name": "texto",
+              "value": "=🧾 Erro ao emitir nota fiscal no Asaas\n\nCliente Asaas: {{ $json.cliente_id }}\nValor: R$ {{ $json.valor }}\nMotivo: {{ $json.erro }}\n\nAbra a nota no Asaas para corrigir e emitir de novo."
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1424,
+        1728
+      ],
+      "id": "10ec87c8-95fc-4d24-aba9-d5759de872c3",
+      "name": "Telegram (nota com erro)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($json.cliente_id)), \"ativo\": (v => v == null ? '' : v)(\"SIM\"), \"status\": (v => v == null ? '' : v)(\"Ativo\"), \"suspenso_em\": (v => v == null ? '' : v)(\"\"), \"inadimplencia_aviso\": (v => v == null ? '' : v)(\"\"), \"asaas_ultimo_pagamento\": (v => v == null ? '' : v)(($json.hoje)) }) ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1424,
+        1920
+      ],
+      "id": "a5efd364-3a65-4446-a62d-1e0bcbf5ae96",
+      "name": "Reativar após atraso",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// E-mails ao cliente sobre a assinatura (atraso, suspensão, reativação, cancelamento).\nconst S = $('Entender evento').item.json;\nconst esc = v => String(v == null ? '' : v).replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst nome = esc(String(S.representante || '').split(' ')[0]);\nconst clinica = esc(S.nome_exibicao);\nconst botao = (url, txt) => url ? `<p style=\"margin:18px 0\"><a href=\"${esc(url)}\" style=\"background:#047857;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:600;display:inline-block\">${esc(txt)}</a></p>` : '';\nconst br = iso => String(iso || '').split('-').reverse().join('/');\nlet assunto = '', corpo = '';\nif (S.acao === 'avisar_suspensao') {\n  assunto = 'Pagamento em atraso — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Não identificamos o pagamento da RXSync com vencimento em ${br(S.vencimento)} (R$ ${esc(S.total)} em aberto).</p>\n<p>Se o pagamento não for feito até <strong>${esc(S.suspende_em)}</strong>, a assistente de ${clinica} será suspensa e o atendimento passa a ser só da sua equipe, como prevê a cláusula 11.7 do contrato.</p>${botao(S.link, 'Pagar agora')}\n<p>Se já pagou, desconsidere. Qualquer dúvida, é só responder este e-mail.</p>`;\n} else if (S.acao === 'suspender') {\n  assunto = 'Assistente suspensa por falta de pagamento — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Como o pagamento de R$ ${esc(S.total)} (vencido em ${br(S.vencimento)}) não foi identificado, a assistente de ${clinica} foi suspensa hoje. As mensagens continuam chegando normalmente para a sua equipe, só que sem a assistente responder.</p>${botao(S.link, 'Pagar e reativar')}\n<p>Assim que o pagamento for confirmado, ela volta ao ar sozinha, sem precisar falar com a gente.</p>`;\n} else if (S.acao === 'reativar') {\n  assunto = 'Pagamento confirmado — sua assistente voltou ao ar';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Tudo certo, ${nome}!</strong></p>\n<p>Recebemos o pagamento e a assistente de ${clinica} voltou a atender. Obrigado!</p>`;\n} else if (S.acao === 'cancelar') {\n  assunto = 'Cancelamento concluído — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Conforme combinado, o contrato da RXSync com ${clinica} foi encerrado hoje: a assistente foi desligada e não haverá novas cobranças.</p>\n<p>Se quiser uma cópia do histórico de conversas e contatos, responda este e-mail em até 15 dias (cláusula 19.2). Depois disso, os dados são apagados.</p>\n<p>Obrigado por ter sido nosso cliente. Se um dia quiser voltar, é só chamar.</p>`;\n}\ncorpo = `<div style=\"font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;color:#334155;line-height:1.6\">${corpo}<hr style=\"border:none;border-top:1px solid #e2e8f0;margin:28px 0\"><p style=\"font-size:13px;color:#94a3b8;margin:0\">RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78</p></div>`;\nreturn { json: { ...S, assunto, corpo } };\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1648,
+        1920
+      ],
+      "id": "f49547ea-e52d-4bc8-912e-605494465587",
+      "name": "E-mail de reativação"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$('E-mail de reativação').item.json.email], reply_to: 'contato@rxsync.com.br', subject: $('E-mail de reativação').item.json.assunto, html: $('E-mail de reativação').item.json.corpo }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1872,
+        1920
+      ],
+      "id": "ad560748-ce36-4e84-b863-7a22e76f77de",
+      "name": "Enviar reativação",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "go96Vh6kalFyVktS",
+          "name": "Resend"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "financeiro"
+            },
+            {
+              "name": "texto",
+              "value": "=✅ Pagou o atraso, assistente de volta ao ar\n\n{{ $('Entender evento').item.json.nome_exibicao }} ({{ $('Entender evento').item.json.cliente_id }})\nR$ {{ $('Entender evento').item.json.valor }} ({{ $('Entender evento').item.json.forma }})"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2096,
+        1920
+      ],
+      "id": "5dd32b85-7d2e-4d43-8715-4a414ee5c9b5",
+      "name": "Telegram (reativado)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "content": "## 1. Gerar cobranças\nCria cliente, assinatura e taxa no Asaas e manda o link por e-mail. Roda a cada 15 min e na hora em que alguém contrata (gatilho Cobrar agora, chamado pelo 1/9).",
+        "height": 672,
+        "width": 6540,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "a1b6c18b-590d-4989-865f-8b686fc598c7",
+      "name": "Nota: 1. Gerar cobranças"
+    },
+    {
+      "parameters": {
+        "content": "## 2. Receber pagamentos\nO Asaas avisa aqui quando um pagamento é confirmado, atrasa ou a nota fiscal dá erro. URL para colar no Asaas: /webhook/asaas",
+        "height": 1380,
+        "width": 2380,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        288,
+        704
+      ],
+      "id": "0b14a6b9-34e8-4156-bddc-8d08f5017104",
+      "name": "Nota: 2. Receber pagamentos"
+    },
+    {
+      "parameters": {
+        "content": "## 3. Link para a página de contratação\nO contratar.html pergunta aqui se o link de pagamento já ficou pronto, para mostrar o botão Pagar agora.",
+        "height": 300,
+        "width": 1080,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        368,
+        2000
+      ],
+      "id": "a1c1de56-0618-445d-9467-57812e06fde1",
+      "name": "Nota: 3. Link para a página de contratação"
+    },
+    {
+      "parameters": {
+        "content": "## Sair do sandbox do Asaas (lista completa)\n\n**1. Endereço da API — 5 lugares** (trocar `https://api-sandbox.asaas.com/v3` por `https://api.asaas.com/v3`):\n- 8/9 → nó **Quem cobrar**\n- 8/9 → nó **Entender evento**\n- 9/9 → nó **Config**\n- 5/9 → nó **Achar pelo token**\n- 6/9 → nó **Classificar**\n\n**2. Chave:** abra a credencial **Asaas Sandbox** (Credentials) e cole a chave de PRODUÇÃO no lugar da atual. Todos os nós que falam com o Asaas (19, em 4 workflows) usam essa credencial, então não precisa mexer neles. Se quiser, renomeie a credencial para \"Asaas\".\n\n**3. Webhook:** na conta de produção do Asaas, cadastre o webhook apontando para o nó **Webhook Asaas** deste workflow, com o mesmo token de acesso que ele confere.\n\n**4. Nota fiscal:** se for emitir, ligue `NFSE.ativo` nos nós Quem cobrar e Entender evento (com o código de serviço do contador).\n\n**5. Planilha:** clientes de teste com `asaas_cliente_id` do sandbox não existem na produção. Limpe as colunas asaas_* dessas linhas.",
+        "height": 620,
+        "width": 760,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1568,
+        2000
+      ],
+      "id": "82c7c616-5a23-41a4-a69b-0549347a4d3d",
+      "name": "Nota: Sair do sandbox"
+    }
+  ],
+  "connections": {
+    "Cobrar agora": {
+      "main": [
+        [
+          {
+            "node": "Ler cadastros",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A cada 15 minutos": {
+      "main": [
+        [
+          {
+            "node": "Ler cadastros",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler cadastros": {
+      "main": [
+        [
+          {
+            "node": "Quem cobrar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quem cobrar": {
+      "main": [
+        [
+          {
+            "node": "O que fazer?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "O que fazer?": {
+      "main": [
+        [
+          {
+            "node": "Marcar início",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Marcar falta de dados",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram (cobrança incompleta)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar falta de dados": {
+      "main": [
+        [
+          {
+            "node": "Telegram (faltam dados)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar início": {
+      "main": [
+        [
+          {
+            "node": "Procurar cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Procurar cliente": {
+      "main": [
+        [
+          {
+            "node": "Achou cliente?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Achou cliente?": {
+      "main": [
+        [
+          {
+            "node": "Já existe no Asaas?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Já existe no Asaas?": {
+      "main": [
+        [
+          {
+            "node": "É taxa avulsa?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Criar cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar cliente": {
+      "main": [
+        [
+          {
+            "node": "Cliente criado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cliente criado": {
+      "main": [
+        [
+          {
+            "node": "É taxa avulsa?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É taxa avulsa?": {
+      "main": [
+        [
+          {
+            "node": "Criar taxa avulsa",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Criar assinatura",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar taxa avulsa": {
+      "main": [
+        [
+          {
+            "node": "Taxa avulsa criada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Taxa avulsa criada": {
+      "main": [
+        [
+          {
+            "node": "Montar e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar assinatura": {
+      "main": [
+        [
+          {
+            "node": "Assinatura criada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assinatura criada": {
+      "main": [
+        [
+          {
+            "node": "Primeira cobrança",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Primeira cobrança": {
+      "main": [
+        [
+          {
+            "node": "Link da assinatura",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Link da assinatura": {
+      "main": [
+        [
+          {
+            "node": "Emitir nota?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Emitir nota?": {
+      "main": [
+        [
+          {
+            "node": "Configurar nota da assinatura",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Taxa junto?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configurar nota da assinatura": {
+      "main": [
+        [
+          {
+            "node": "Nota configurada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nota configurada": {
+      "main": [
+        [
+          {
+            "node": "Taxa junto?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Taxa junto?": {
+      "main": [
+        [
+          {
+            "node": "Criar taxa",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Montar e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar taxa": {
+      "main": [
+        [
+          {
+            "node": "Taxa criada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Taxa criada": {
+      "main": [
+        [
+          {
+            "node": "Montar e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar e-mail": {
+      "main": [
+        [
+          {
+            "node": "Gravar cobrança",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar cobrança": {
+      "main": [
+        [
+          {
+            "node": "Enviar e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar e-mail": {
+      "main": [
+        [
+          {
+            "node": "Telegram (cobrança criada)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Link de pagamento": {
+      "main": [
+        [
+          {
+            "node": "Ler cadastros (link)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler cadastros (link)": {
+      "main": [
+        [
+          {
+            "node": "Achar link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Achar link": {
+      "main": [
+        [
+          {
+            "node": "Responder link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Asaas": {
+      "main": [
+        [
+          {
+            "node": "Ler cadastros (pagamento)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler cadastros (pagamento)": {
+      "main": [
+        [
+          {
+            "node": "Entender evento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Entender evento": {
+      "main": [
+        [
+          {
+            "node": "Ação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ação": {
+      "main": [
+        [
+          {
+            "node": "Marcar Pago",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Registrar pagamento",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram (taxa paga)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram (atrasado)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram (não identificado)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reativar após atraso",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram (nota com erro)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar Pago": {
+      "main": [
+        [
+          {
+            "node": "Telegram (pago)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar pagamento": {
+      "main": [
+        [
+          {
+            "node": "Telegram (mensalidade)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram (pago)": {
+      "main": [
+        [
+          {
+            "node": "E-mail de pagamento confirmado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "E-mail de pagamento confirmado": {
+      "main": [
+        [
+          {
+            "node": "É contrato?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É contrato?": {
+      "main": [
+        [
+          {
+            "node": "Enviar confirmação de pagamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram (taxa paga)": {
+      "main": [
+        [
+          {
+            "node": "Emitir nota da taxa?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Emitir nota da taxa?": {
+      "main": [
+        [
+          {
+            "node": "Emitir nota da taxa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reativar após atraso": {
+      "main": [
+        [
+          {
+            "node": "E-mail de reativação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "E-mail de reativação": {
+      "main": [
+        [
+          {
+            "node": "Enviar reativação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar reativação": {
+      "main": [
+        [
+          {
+            "node": "Telegram (reativado)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}

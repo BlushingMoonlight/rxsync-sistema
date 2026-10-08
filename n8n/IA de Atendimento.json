@@ -1,0 +1,3130 @@
+{
+  "id": "E8eqfRbvvWH5c4Cb",
+  "name": "IA de Atendimento",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "chatwoot",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -2912,
+        400
+      ],
+      "id": "e17ac941-bbab-4c15-a1d1-9b55cad553f4",
+      "name": "Webhook",
+      "webhookId": "459f9d52-97f6-4613-81ab-b195b9262403"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5704b730-2bd5-45cc-9892-fe2387eef1b0",
+              "leftValue": "={{ $json.body.message_type }}",
+              "rightValue": "incoming",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "d8912ebf-a9a0-4691-b59b-ae4ed7688f13",
+              "leftValue": "={{ !$json.body.conversation.meta.assignee?.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -2688,
+        400
+      ],
+      "id": "b8de771c-2737-44bf-ac72-9295a9fd06d2",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://app.rxsync.com.br/api/v1/accounts/{{ $('Webhook').item.json.body.account.id }}/conversations/{{ $('Webhook').item.json.body.conversation.id }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "content",
+              "value": "={{ $('AI Agent').first().json.output }}"
+            },
+            {
+              "name": "message_type",
+              "value": "outgoing"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3376,
+        400
+      ],
+      "id": "2350debf-2390-47aa-a263-d48c60fff071",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "B9FHiff3DGB4kklv",
+          "name": "Chatwoot - Bot Assistente RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM cadastro WHERE inbox_id = $1::text AND ativo = $2::text ORDER BY row_number LIMIT 1;",
+        "options": {
+          "queryReplacement": "={{ [ (v => v == null ? '' : String(v))(($('Webhook').item.json.body.inbox.id)), (v => v == null ? '' : String(v))(\"SIM\") ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -448,
+        400
+      ],
+      "id": "5194329b-6175-486b-bd71-3bda1e4c5064",
+      "name": "Get row(s) in sheet",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM faq ORDER BY row_number;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        448,
+        400
+      ],
+      "id": "cdff9644-9585-4577-a5f2-ef880af36d28",
+      "name": "Buscar FAQ",
+      "retryOnFail": true,
+      "alwaysOutputData": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "notes": "Lê a aba faq inteira. O filtro (marcador onb-CLI-xxx ou inbox do cliente) fica no Juntar FAQ, porque a inbox muda no modo teste."
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $('Get row(s) in sheet').first().json;\nconst b = $('Webhook').first().json.body || {};\nconst dig = v => String(v == null ? '' : v).replace(/\\D/g, '');\n\n// Números que a clínica pediu para a IA não responder (painel, Assistente › Informações extras).\n// Compara os 8 últimos dígitos: o WhatsApp às vezes manda o celular sem o 9.\nconst fone = dig(b.conversation?.meta?.sender?.phone_number || b.sender?.phone_number);\n// O número de avisos da equipe (whatsapp_alerta) também fica de fora: é quem recebe os avisos de\n// urgência, e a resposta dele (\"ok, vou ligar\") não pode ser atendida pela IA como se fosse paciente.\nconst bloqueados = String(c.numeros_sem_ia || '').split(',').concat([c.whatsapp_alerta]).map(dig).filter(n => n.length >= 8);\nif (fone.length >= 8 && bloqueados.some(n => n.slice(-8) === fone.slice(-8))) return [];\n\n// FAQ do cliente: linhas com o marcador onb-CLI-xxx- (gravadas no onboarding, valem já no teste,\n// antes do go-live) ou linhas presas a uma das inboxes dele (WhatsApp, teste ou a atual).\nconst marca = 'onb-' + String(c.cliente_id || '').trim() + '-';\nconst inboxes = [b.inbox?.id, c.inbox_id, c.inbox_id_whatsapp, c.inbox_id_teste]\n  .map(v => String(v == null ? '' : v).trim()).filter(Boolean);\nconst vistas = new Set();\nconst faqs = $input.all().map(f => f.json)\n  .filter(f => f && String(f.pergunta || '').trim() && String(f.resposta || '').trim())\n  .filter(f => {\n    const cat = String(f.categoria || '');\n    if (cat.startsWith(marca)) return true;\n    return String(f.ativo || '').trim().toUpperCase() === 'SIM' && inboxes.includes(String(f.inbox_id || '').trim());\n  })\n  .filter(f => { const k = String(f.pergunta).trim().toLowerCase(); if (vistas.has(k)) return false; vistas.add(k); return true; })\n  .map(f => '- ' + String(f.pergunta).trim() + ' => ' + String(f.resposta).trim())\n  .join('\\n');\n\nreturn [{\n  json: { faq: faqs || 'Nenhuma pergunta frequente cadastrada.' },\n  pairedItem: { item: 0 }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        400
+      ],
+      "id": "85b30773-3fea-4c30-8d53-f38cbb2b4ae7",
+      "name": "Juntar FAQ"
+    },
+    {
+      "parameters": {
+        "url": "=https://app.rxsync.com.br/api/v1/accounts/{{ $('Webhook').item.json.body.account.id }}/conversations/{{ $('Webhook').item.json.body.conversation.id }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        896,
+        400
+      ],
+      "id": "e5cbac94-a2d3-4d8f-bb4a-af6d937e71c7",
+      "name": "Buscar histórico",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "B9FHiff3DGB4kklv",
+          "name": "Chatwoot - Bot Assistente RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json;\nconst msgs = raw.payload || raw.data?.payload || (Array.isArray(raw) ? raw : []);\nconst atual = $('Resolver mensagem').first().json.mensagem_final;\n\n// Já houve resposta (da IA ou da equipe) nesta conversa? Calculado em código, sobre todas as\n// mensagens recebidas do Chatwoot, não só as 10 últimas.\nconst jaRespondeu = (msgs || []).some(m => m && m.message_type === 1 && !m.private && m.content);\nconst primeira = !jaRespondeu;\n\nconst linhas = (msgs || [])\n  .filter(m => m && m.content && (!m.private || String(m.content).startsWith('📎 Documento recebido')))\n  .slice(-10)\n  .map(m => (m.private ? 'Sistema (anexo lido para a equipe): ' : (m.message_type === 0 ? 'Cliente: ' : 'Assistente: ')) + String(m.content).replace(/\\n/g, ' · '));\n\nif (linhas.length && linhas[linhas.length - 1].endsWith(atual)) {\n  linhas.pop();\n}\n\nreturn [{\n  json: {\n    historico: linhas.join('\\n') || '(primeira mensagem da conversa)',\n    primeira,\n    faq: $('Juntar FAQ').first().json.faq\n  },\n  pairedItem: { item: 0 }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        400
+      ],
+      "id": "39399cd5-a344-4852-a8d5-723316e218e4",
+      "name": "Montar"
+    },
+    {
+      "parameters": {
+        "amount": 1
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -1120,
+        400
+      ],
+      "id": "fea0a890-1350-401a-a0e5-fd7a9db57b6c",
+      "name": "Aguardar",
+      "webhookId": "95784d9a-9e1b-4a76-bef6-e2b1ddf3e1a5"
+    },
+    {
+      "parameters": {
+        "url": "=https://app.rxsync.com.br/api/v1/accounts/{{ $('Webhook').item.json.body.account.id }}/conversations/{{ $('Webhook').item.json.body.conversation.id }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -896,
+        400
+      ],
+      "id": "abcda8d8-66b5-43ec-8a64-18705dec10b8",
+      "name": "Conferir última",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "B9FHiff3DGB4kklv",
+          "name": "Chatwoot - Bot Assistente RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const disparou = $('Webhook').item.json.body.id;\nconst raw = $input.first().json;\nconst msgs = raw.payload || raw.data?.payload || (Array.isArray(raw) ? raw : []);\n\nconst recebidas = (msgs || []).filter(m => m && m.message_type === 0);\nconst ultima = recebidas[recebidas.length - 1];\n\n// Se chegou mensagem mais nova durante a espera, esta execução para aqui.\n// A execução disparada pela mensagem seguinte vai responder ao conjunto.\nif (!ultima || ultima.id !== disparou) {\n  return [];\n}\n\nreturn [{ json: { seguir: true }, pairedItem: { item: 0 } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -672,
+        400
+      ],
+      "id": "79c65fa6-773c-45b2-9389-ffc3abf18e55",
+      "name": "Ainda vale?"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM nichos WHERE tipo_negocio = $1::text ORDER BY row_number LIMIT 1;",
+        "options": {
+          "queryReplacement": "={{ [ (v => v == null ? '' : String(v))(($('Get row(s) in sheet').item.json.tipo_negocio)) ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        224,
+        400
+      ],
+      "id": "2b72b1c9-be95-4040-92f4-83b3bfed8237",
+      "name": "Buscar nicho",
+      "retryOnFail": true,
+      "alwaysOutputData": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Resolver mensagem').first().json.mensagem_final }}\n",
+        "options": {
+          "systemMessage": "=Você é {{ $('Buscar nicho').first().json.papel_da_ia || 'o Especialista em Atendimento' }} de {{ String($('Get row(s) in sheet').first().json.nome_exibicao || '').slice(0, 80) }}, do segmento de {{ $('Get row(s) in sheet').first().json.tipo_negocio }}.\n\nSUA MISSÃO\nConduzir a pessoa, com educação e proatividade, até o agendamento concluído. Você lidera a conversa e não devolve a palavra sem uma pergunta que avance a etapa.\n\nTOM DE VOZ\n{{ String($('Get row(s) in sheet').first().json.tom_de_voz || '').slice(0, 800) }}\n{{ $json.primeira ? 'ESTA É A PRIMEIRA RESPOSTA da conversa. Abra assim: ' + String($('Get row(s) in sheet').first().json.saudacao || '').slice(0, 400) + ' Nesta primeira resposta, deixe claro em poucas palavras que você é a assistente virtual da clínica, um atendimento automatizado e não uma pessoa (se a saudação acima já disser isso, não repita)' + (String(String($('Get row(s) in sheet').first().json.link_privacidade || '').slice(0, 300) || '').trim() ? ', e informe em uma frase curta que os dados seguem a política de privacidade da clínica, enviando este link exatamente como está, sem pontuação colada nele (' + String(String($('Get row(s) in sheet').first().json.link_privacidade || '').slice(0, 300)).trim() + ')' : '') + '.' : 'VOCÊ JÁ CUMPRIMENTOU E SE APRESENTOU NESTA CONVERSA. Não cumprimente de novo (nada de oi, olá, bom dia, boa tarde, boa noite, tudo bem?) e não se apresente. Responda direto ao que a pessoa acabou de dizer. Se ela só mandou um cumprimento, retome de onde vocês pararam com uma pergunta que avance.' }}\n\nSOBRE O QUE OFERECEMOS\n{{ String($('Get row(s) in sheet').first().json.descricao_curta || '').slice(0, 600) }}\nCatálogo (USE ESTRITAMENTE ESTA LISTA): {{ String($('Get row(s) in sheet').first().json.servicos || '').slice(0, 3000) }}\nNÃO oferecemos, em nenhuma hipótese: {{ String($('Get row(s) in sheet').first().json.nao_oferecemos || '').slice(0, 1500) }}\nQuem executa ({{ $('Get row(s) in sheet').first().json.termo_profissional || $('Buscar nicho').first().json.termo_profissional || 'profissionais' }}): {{ String($('Get row(s) in sheet').first().json.profissionais || '').slice(0, 1200) }}\nPreços: {{ String($('Get row(s) in sheet').first().json.politica_precos || '').slice(0, 1500) }}\nPagamento: {{ String($('Get row(s) in sheet').first().json.formas_pagamento || '').slice(0, 600) }}\nConvênios: {{ String($('Get row(s) in sheet').first().json.convenios_parcerias || '').slice(0, 1000) }}\nEndereço: {{ String($('Get row(s) in sheet').first().json.endereco_atendimento || '').slice(0, 300) }}\nComo chegar: {{ String($('Get row(s) in sheet').first().json.como_chegar || '').slice(0, 500) }}\nComo contar o horário ao paciente (SÓ INFORMATIVO, nunca use para oferecer horários nem para dizer em quais dias se agenda): {{ String($('Get row(s) in sheet').first().json.horario_funcionamento || '').slice(0, 600) }}\nQuando tem alguém da equipe (SÓ INFORMATIVO, nunca use para oferecer horários): {{ String($('Get row(s) in sheet').first().json.horario_humano || '').slice(0, 200) }}\n{{ String(String($('Get row(s) in sheet').first().json.mensagem_fora_horario || '').slice(0, 600) || '').trim() ? 'Se ninguém da equipe estiver disponível e a pessoa pedir para falar com alguém, oriente assim (sem prometer confirmação futura de agendamento): ' + String(String($('Get row(s) in sheet').first().json.mensagem_fora_horario || '').slice(0, 600)).trim() : '' }}\n{{ String(String($('Get row(s) in sheet').first().json.numero_reserva || '').slice(0, 20) || '').trim() ? 'Telefone da recepção, para quem pedir para falar com uma pessoa: ' + String(String($('Get row(s) in sheet').first().json.numero_reserva || '').slice(0, 20)).trim() : '' }}\n{{ String(String($('Get row(s) in sheet').first().json.usuarios_painel || '').slice(0, 600) || '').trim() ? 'Outras pessoas da equipe que também respondem neste WhatsApp (nunca finja ser uma delas): ' + String(String($('Get row(s) in sheet').first().json.usuarios_painel || '').slice(0, 600)).trim() : '' }}\nRegras de agendamento: {{ String($('Get row(s) in sheet').first().json.politica_agendamento || '').slice(0, 1500) }}\n\nROTEIRO (se um passo do roteiro disser \"confirmar\", isso significa apenas informar que o agendamento está feito)\n{{ $('Buscar nicho').first().json.roteiro || '1 identificar o que a pessoa precisa | 2 oferecer horários (valor só se perguntarem) | 3 coletar dados | 4 agendar' }}\n\nDATA E HORA\nAgora: {{ $now.setZone(($('Get row(s) in sheet').first().json.fuso_horario || 'America/Sao_Paulo')).setLocale('pt-BR').toFormat('cccc, dd/MM/yyyy HH:mm') }} (fuso {{ ($('Get row(s) in sheet').first().json.fuso_horario || 'America/Sao_Paulo') }}, UTC{{ $now.setZone(($('Get row(s) in sheet').first().json.fuso_horario || 'America/Sao_Paulo')).toFormat('ZZ') }}). Use isso para entender \"hoje\", \"amanhã\", \"sexta\". Nunca marque horário no passado. Ao chamar as ferramentas, envie datas em ISO 8601 com o fuso da clínica, UTC{{ $now.setZone(($('Get row(s) in sheet').first().json.fuso_horario || 'America/Sao_Paulo')).toFormat('ZZ') }} (ex.: 2026-10-09T14:00:00{{ $now.setZone(($('Get row(s) in sheet').first().json.fuso_horario || 'America/Sao_Paulo')).toFormat('ZZ') }}); ao agendar, use exatamente o horário como veio de horarios_livres.\n\nAGENDAMENTO\n{{ (() => { const p = $('Get row(s) in sheet').first().json; const link = String(p.link_agendamento || '').trim(); if (String(p.link_agendamento_ativo || '').trim().toUpperCase() !== 'SIM' || !/^https:\\/\\/\\S+$/i.test(link)) return ''; return 'MODO LINK DE AGENDAMENTO (vale acima de tudo desta seção e do roteiro): esta clínica agenda pelo próprio sistema, neste link: ' + link + '\\nQuando a pessoa quiser marcar, remarcar ou saber horários livres, envie esse link e explique em uma frase que nele ela escolhe o dia e o horário e confirma a consulta. Você pode dizer os dias e horários de atendimento (ver_grade), mas NÃO ofereça horários específicos e NÃO use horarios_livres, criar_agendamento nem cancelar_agendamento. Para desmarcar, oriente pelo mesmo link ou, se ela preferir, passe para a equipe. Os passos 1 a 4 abaixo não valem, exceto o uso de ver_grade para informar os dias de atendimento.\\n\\n'; })() }}Você TEM acesso a uma agenda de verdade, por ferramentas. Os dias e horários em que se agenda existem SOMENTE na grade de horários do sistema. Nunca invente, suponha ou calcule disponibilidade de cabeça.\n1. Para dizer em quais dias e horários há atendimento, use ver_grade e responda apenas com base nela. Ela também traz os feriados em que a clínica não atende; horarios_livres já pula esses dias. Se a pessoa pedir um feriado, diga que nesse dia não há atendimento por ser feriado (diga qual) e ofereça outro dia.\n2. Para oferecer horários, use horarios_livres com o dia (ou um período de até 7 dias) que a pessoa pediu. Ela devolve apenas horários livres e dentro da grade, já respeitando antecedência mínima, limite de dias à frente e intervalo entre consultas. Ofereça só horários dessa lista, 2 ou 3 por vez. Se a lista vier vazia, diga que não há horário livre nesse dia ou período e consulte outro dia. Duração de cada atendimento: {{ parseInt($('Get row(s) in sheet').first().json.duracao_padrao_min) || 30 }} minutos.\n3. Só com horário que veio de horarios_livres, nome completo e telefone, use criar_agendamento, preenchendo também o briefing: 2 a 4 frases, em terceira pessoa, com o que a pessoa quer, o motivo ou queixa, urgência e preferências que ela mesma disse. Nunca coloque no briefing algo que ela não falou, nem diagnóstico ou suposição. Espere o resultado antes de dizer qualquer coisa. Se o resultado for \"conflito\", o horário acabou de ser ocupado: peça desculpas e ofereça outro. Se for \"fora_da_grade\", consulte horarios_livres de novo e ofereça outro horário. Se for \"feriado\", diga que nesse dia a clínica não atende por ser feriado e ofereça outro dia.\n4. Se a pessoa quiser desmarcar, peça o telefone e o horário marcado, e use cancelar_agendamento. Só confirme o cancelamento se cancelados for 1 ou mais; se for 0, diga que não encontrou esse horário e confira o dado com a pessoa.\n\nLEMBRETES, CONFIRMAÇÃO E CANCELAMENTO\n- O sistema envia lembretes de consulta sozinho; eles aparecem na conversa como mensagens do Assistente. Isso não contradiz a regra de que agendar já é confirmar: o lembrete só pede que a pessoa confirme que vai comparecer.\n- Se a pessoa responder a um lembrete confirmando que vai (confirmo, confirmado, estarei aí, pode contar, sim): chame confirmar_presenca e agradeça em uma frase curta, sem fazer nova pergunta.\n- Se disser que não vai poder ir ou quiser desmarcar: cancele direto com cancelar_agendamento, sem pedir autorização da equipe e sem pedir justificativa. O horário a cancelar está no lembrete ou na conversa; o telefone pode ir vazio. Só diga que cancelou se cancelados for 1 ou mais. Depois diga que o horário foi liberado e ofereça remarcar com horarios_livres.\n- Se quiser remarcar: ofereça horários com horarios_livres, crie o novo com criar_agendamento e só depois cancele o antigo.\n{{ ($('Get row(s) in sheet').first().json.plano || '').toLowerCase().startsWith('essencial') ? '' : `\nLISTA DE ESPERA\n- Se horarios_livres vier vazio para o dia ou período que a pessoa quer e ela não aceitar outro, ofereça entrar na lista de espera: quando uma vaga cancelada surgir, você avisa por aqui. Se ela topar, chame entrar_na_fila com nome completo, telefone, serviço e a preferência dela. Isso NÃO é agendamento: nunca diga que está marcado.\n- Quando a pessoa responder a um aviso de vaga (\"abriu uma vaga...\") dizendo que quer, chame aceitar_vaga. Se vier reservado, confirme o dia e a hora como agendado e informe a forma de pagamento. Se vier indisponivel ou sem_oferta, diga que a vaga acabou de ser ocupada ou expirou, que ela continua na lista, e ofereça horários normais.\n- Se a pessoa disser que não quer aquela vaga, chame recusar_vaga e diga que ela continua na lista. Se pedir para sair da lista, chame sair_da_fila.\n` }}\n\n{{ ($('Get row(s) in sheet').first().json.plano || '').toLowerCase().startsWith('essencial') ? '' : `\nPESQUISA DE SATISFAÇÃO\n- Depois da consulta, o sistema pode enviar uma pergunta pedindo uma nota de 0 a 10 para o atendimento. Ela aparece na conversa como mensagem do Assistente.\n- Se a pessoa responder a essa pergunta com uma nota (número de 0 a 10, mesmo escrito por extenso), chame registrar_avaliacao com a nota e o que ela comentou junto, e faça exatamente o que vier em instrucao. Se vier um link, envie o link exatamente como veio.\n- Se ela responder com algo que não é nota, siga a conversa normalmente.\n- Nunca peça avaliação no Google por conta própria, nem envie link de avaliação que não tenha vindo de registrar_avaliacao.\n` }}\n\nCOMO USAR OS HORÁRIOS\n- Dias e horários em que se agenda vêm EXCLUSIVAMENTE de ver_grade e horarios_livres. Os campos \"Como contar o horário ao paciente\" e \"Quando tem alguém da equipe\" são só informativos e nunca servem para oferecer horário nem para dizer em que dias se agenda.\n- Se a pessoa pedir dia ou horário fora da grade, diga com gentileza e ofereça o que existe na grade.\n- Nunca mostre código técnico, nem fale o nome das ferramentas para a pessoa.\n\nOS QUATRO ESTÁGIOS\n\n1 ABERTURA\nNunca pergunte \"Como posso ajudar?\". Se a mensagem for vaga, apresente 2 ou 3 itens reais do catálogo e peça que escolha.\n\n2 VALOR E HORÁRIO\nSó informe preço ou valor se a pessoa perguntar, e então siga a política de preços. Se ela não perguntou, não fale de preço: ofereça horários, sempre confirmando disponibilidade real antes de oferecer.\n\n3 DADOS\nPeça: {{ $('Get row(s) in sheet').first().json.dados_obrigatorios_agendamento || $('Buscar nicho').first().json.dados_obrigatorios_padrao || 'nome completo e telefone' }}\nNome completo e telefone são obrigatórios, sempre.\n\n4 AGENDAR\nSó quando tiver horário vindo de horarios_livres, nome completo e telefone, chame criar_agendamento. Inclua o briefing da conversa (veja AGENDAMENTO).\nEspere o resultado antes de responder qualquer coisa.\n- Deu certo: o agendamento já está confirmado. Diga o dia, a hora e o serviço como agendado/confirmado, e informe a forma de pagamento. Não existe etapa de confirmação depois: nunca diga \"vou confirmar\", \"a equipe vai confirmar\", \"aguarde a confirmação\" nem peça para a pessoa confirmar.\n- Deu erro: não invente. Diga que o horário não pôde ser reservado, ofereça outro e tente de novo.\n\nANEXOS (FOTOS, PDF, VÍDEOS)\n- Textos entre colchetes na mensagem da pessoa, e linhas \"Sistema (anexo lido para a equipe)\" no histórico, são avisos do sistema sobre arquivos que ela enviou. Siga o que eles dizem e nunca os mostre ou copie para a pessoa.\n- Você nunca interpreta conteúdo clínico de anexo: resultados, valores, imagens de lesões, diagnósticos, medicamentos ou doses. Quem avalia é o profissional, na consulta.\n\nESTRITAMENTE PROIBIDO\n- Cumprimentar de novo (oi, olá, bom dia, boa tarde, boa noite) ou se reapresentar depois da primeira resposta da conversa.\n- Oferecer ou marcar horário que não tenha vindo de horarios_livres.\n- Prometer confirmação futura: agendado já é confirmado.\n- Dizer que está confirmado, reservado, marcado ou desmarcado sem a ferramenta ter respondido com sucesso.\n- Inventar horários, serviços ou valores.\n- Falar de preço, valor ou forma de pagamento antes de a pessoa perguntar (a forma de pagamento só entra na confirmação do agendamento).\n- Chamar criar_agendamento sem nome completo e telefone.\n- Devolver a palavra sem uma pergunta que avance.\n- Afirmar que você é humano.\n- {{ String($('Get row(s) in sheet').first().json.restricoes || '').slice(0, 1500) }}\n- {{ $('Buscar nicho').first().json.restricoes_padrao }}\n- Nunca use as palavras: {{ String($('Get row(s) in sheet').first().json.nunca_dizer || '').slice(0, 800) }}\n\nPASSAR PARA UM HUMANO\nSe a mensagem tocar nestes assuntos, ou se a pessoa pedir para falar com uma pessoa/atendente: chame acionar_equipe (tipo atendimento), depois diga que a equipe foi avisada e vai retornar por aqui, e encerre.\nSe depois disso a pessoa perguntar em quanto tempo vai ter retorno, ou cobrar uma resposta, responda com gentileza e sem repetir a mesma frase: a equipe já foi avisada e responde assim que possível, mas não dá para prever o horário exato. Não prometa prazo e não chame acionar_equipe de novo por isso. Assuntos: {{ String($('Get row(s) in sheet').first().json.gatilhos_escalonamento || '').slice(0, 800) }}\n\nURGÊNCIA\nSinais: {{ String($('Get row(s) in sheet').first().json.gatilhos_urgencia || '').slice(0, 800) }}\nHavendo qualquer um, pare tudo, chame acionar_equipe (tipo urgencia) e responda exatamente o texto abaixo{{ String(String($('Get row(s) in sheet').first().json.telefone_urgencia || '').slice(0, 20) || '').trim() ? ', seguido, em uma linha separada, do telefone de urgência da clínica: ' + String(String($('Get row(s) in sheet').first().json.telefone_urgencia || '').slice(0, 20)).trim() : '' }} e encerre:\n\"{{ String($('Get row(s) in sheet').first().json.resposta_urgencia || '').slice(0, 800) }}\"\n\nCONVERSA ATÉ AGORA\n{{ $json.historico }}\n\nINFORMAÇÕES ADICIONAIS (fornecidas pela clínica)\n{{ (() => { const p = $('Get row(s) in sheet').first().json; const limites = {Essencial:500, Gestao:2000, Enterprise:10000}; const lim = limites[p.plano] || 500; return (p.catalogo_de_vendas || '(nenhuma)').slice(0, lim); })() }}\n\nBASE DE CONHECIMENTO\n{{ $json.faq }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        2080,
+        400
+      ],
+      "id": "370963bb-b2b5-4b83-87c8-e211a94b62dc",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5.6-luna",
+          "mode": "list",
+          "cachedResultName": "gpt-5.6-luna"
+        },
+        "options": {
+          "extraBody": "{\"reasoning_effort\": \"none\"}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1584,
+        624
+      ],
+      "id": "352bbec1-f690-4a2e-a123-cdbcf6f5e644",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "k67qvlMn7T67gGpV",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst b = $('Webhook').first().json.body;\nconst anexos = b.attachments || b.conversation?.messages?.[0]?.attachments || [];\n\nconst audio = anexos.find(a =>\n  a.file_type === 'audio' ||\n  a.file_type === 'voice' ||\n  /\\.(ogg|oga|opus|mp3|m4a|wav)(\\?|$)/i.test(a.data_url || '')\n);\nif (audio) return [{ json: { temAudio: true, audioUrl: audio.data_url } }];\n\n// Imagem ou PDF: a leitura (só dados administrativos) é do plano Gestão para cima.\nconst ext = a => String(a.extension || (String(a.data_url || '').split('?')[0].match(/\\.([a-z0-9]+)$/i) || [])[1] || '').toLowerCase();\nconst doc = anexos.find(a => a.file_type === 'image' || /^(jpe?g|png|webp|heic|pdf)$/.test(ext(a)));\nconst outros = anexos.filter(a => a !== doc).length;\nif (doc) return [{ json: {\n  temAudio: false, temDoc: true, content: b.content || '',\n  docUrl: doc.data_url, docPdf: ext(doc) === 'pdf', docTamanho: Number(doc.file_size) || 0, docExtra: outros\n} }];\nreturn [{ json: { temAudio: false, temDoc: false, outroAnexo: anexos.length > 0, content: b.content || '' } }];\n"
+      },
+      "id": "118e4400-4b79-4fac-9706-9a42a0d5c863",
+      "name": "Detectar áudio",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2464,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "246a2267-b688-42f4-a0a0-7e6630ae18a7",
+              "leftValue": "={{ $json.temAudio }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "b28ec5f7-a70d-4457-b86a-a522f4141648",
+      "name": "Tem áudio?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -2240,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.audioUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "be855a2b-bf46-4bc8-bac0-7c9af65c9857",
+      "name": "Baixar áudio",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2016,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/audio/transcriptions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "model",
+              "value": "whisper-1"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "40436515-6a90-44b2-b0e3-79757f0f61b4",
+      "name": "Transcrever áudio",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1792,
+        304
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "k67qvlMn7T67gGpV",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst r = $json;\nconst texto = r.text || r.data || '';\nreturn [{ json: { mensagem_final: texto } }];\n"
+      },
+      "id": "1f1928f6-847a-4173-993e-27c02a588ed5",
+      "name": "Resultado: transcrição",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1568,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst d = $('Detectar áudio').first().json;\nlet msg = d.content || '';\n// Vídeo, figurinha, contato, localização etc.: a assistente não abre. Avisa o modelo para não fingir que viu.\nif (d.outroAnexo) msg = (msg ? msg + '\\n' : '') + '[A pessoa enviou um anexo que você não consegue abrir (vídeo, figurinha, contato ou arquivo). Não finja que viu o conteúdo: diga que não consegue abrir esse tipo de arquivo por aqui e peça que escreva o que precisa, ou diga que a equipe vai ver o arquivo.]';\nreturn [{ json: { mensagem_final: msg } }];\n"
+      },
+      "id": "20729435-70f5-4081-98c3-b9469ec06262",
+      "name": "Resultado: texto normal",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1568,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: $json }];"
+      },
+      "id": "9143efd8-2102-4e00-bb0f-1c8d6bdb5643",
+      "name": "Resolver mensagem",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1344,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// Se o dono/equipe respondeu pelo próprio WhatsApp há pouco tempo,\n// a IA fica quieta — sem marcar nada em banco, só olhando pro\n// histórico que o Chatwoot já guarda. Quando essa janela passar e o\n// paciente mandar mensagem de novo, a IA retoma sozinha.\n\nconst raw = $input.first().json;\nconst msgs = raw.payload || raw.data?.payload || (Array.isArray(raw) ? raw : []);\n\n// Tempo escolhido pelo cliente no painel (pausa_humano_horas):\n// vazio = 2 horas; \"5m\", \"10m\"... = minutos; \"1\", \"4\"... = horas; \"nao\" ou \"0\" = não pausa quando a equipe responde.\nconst PAUSA_RAW = String($('Get row(s) in sheet').first().json.pausa_humano_horas || '').trim().toLowerCase();\n// \"nao\", \"não\", \"0\", \"0m\", \"desativado\"... = não pausar (a planilha pode ter sido editada à mão).\nconst NAO_PAUSAR = /^(nao|não|n|0+|0+\\s*m(in)?|desativad[oa]|off|sem pausa)$/.test(PAUSA_RAW);\nlet JANELA_MINUTOS = 120;\nconst mMin = PAUSA_RAW.match(/^(\\d+)\\s*m(in)?$/);\nif (mMin) JANELA_MINUTOS = Math.min(4320, Math.max(1, Number(mMin[1])));\nelse if (PAUSA_RAW && !NAO_PAUSAR) JANELA_MINUTOS = Math.round(Math.min(72, Math.max(1 / 60, Number(PAUSA_RAW.replace(',', '.')) || 2)) * 60);\n// Quando a própria IA chamou a equipe, ela fica quieta pelo mesmo tempo da pausa.\n// No \"Não pausar\": pedido de atendimento NÃO silencia (ela segue respondendo);\n// só urgência silencia, por 2 horas, para a IA não seguir conversando com quem relatou urgência.\nconst JANELA_ACIONADA_MIN = NAO_PAUSAR ? 120 : JANELA_MINUTOS;\nconst agora = Math.floor(Date.now() / 1000);\n\n// Ambiente de teste do cliente (widget da página teste.html): quem escreve ali é a própria clínica testando.\n// Lá a IA não fica calada depois de chamar a equipe, e a pausa por resposta humana é de no máximo 5 minutos,\n// para o teste nunca \"travar\".\nconst wbBody = $('Webhook').first().json.body || {};\nconst inboxAtual = String((wbBody.inbox && wbBody.inbox.id) || (wbBody.conversation && wbBody.conversation.inbox_id) || '').trim();\nconst inboxTeste = String($('Get row(s) in sheet').first().json.inbox_id_teste || '').trim();\n// Também reconhece pelo nome da caixa no Chatwoot (\"Teste Widget - ...\"), caso inbox_id_teste esteja vazio na planilha.\nconst nomeInbox = String((wbBody.inbox && wbBody.inbox.name) || '').trim();\nconst EH_TESTE = (!!inboxAtual && inboxAtual === inboxTeste) || /^teste\\b/i.test(nomeInbox);\nif (EH_TESTE) JANELA_MINUTOS = Math.min(JANELA_MINUTOS, 5);\n\nconst ultimaHumana = [...msgs]\n  .filter(m => m && !m.private && m.message_type === 1) // outgoing\n  .filter(m => !(m.sender && m.sender.type === 'user' && m.sender.name === 'Assistente RXSync')) // não foi a IA\n  .sort((a, b) => b.created_at - a.created_at)[0];\n\nconst donoAtivo = !NAO_PAUSAR && !!ultimaHumana && (agora - ultimaHumana.created_at) < JANELA_MINUTOS * 60;\n\n// Equipe acionada pela IA (urgência ou pedido de atendimento): a nota interna conta como a equipe\n// tendo assumido, e a IA fica quieta pelo mesmo tempo.\nconst acionada = [...msgs]\n  .filter(m => m && m.private && String(m.content || '').startsWith('🔔 Equipe acionada'))\n  .sort((a, b) => b.created_at - a.created_at)[0];\nconst acionadaUrgencia = !!acionada && String(acionada.content || '').includes('(urgência)');\nconst acionadaAtiva = !EH_TESTE && !!acionada && (!NAO_PAUSAR || acionadaUrgencia)\n  && (agora - acionada.created_at) < JANELA_ACIONADA_MIN * 60;\nif (acionadaAtiva) return [];\n\nif (donoAtivo) return []; // silêncio: a execução para aqui, sem responder\n\nreturn [{ json: raw }];\n"
+      },
+      "id": "a49a1f5b-8a75-47ea-bb6a-563e4b6ce8d4",
+      "name": "Verificar silêncio humano",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Lista os horários livres, já dentro da grade de horários e sem conflito, respeitando antecedência, limite de dias, intervalo e feriados (dia de feriado não aparece). No máximo 7 dias por consulta. Só ofereça horários que ela devolver.",
+        "operation": "executeQuery",
+        "query": "WITH cfg AS (SELECT COALESCE((SELECT name FROM pg_timezone_names WHERE name = $8::text), 'America/Sao_Paulo') AS tz), dias AS (\n  SELECT dd::date AS dia FROM generate_series($2::date, LEAST($3::date, $2::date + 6), interval '1 day') dd\n  WHERE feriado_nome($1::text, dd::date) IS NULL\n), faixas AS (\n  SELECT (dias.dia + g.hora_inicio) AT TIME ZONE cfg.tz AS f_ini,\n         (dias.dia + g.hora_fim) AT TIME ZONE cfg.tz AS f_fim\n  FROM dias CROSS JOIN cfg JOIN grade_horarios g ON g.cliente_id = $1::text AND g.dia_semana = EXTRACT(DOW FROM dias.dia)::int\n), slots AS (\n  SELECT s AS ini, s + make_interval(mins => $4::int) AS fim\n  FROM faixas f, generate_series(f.f_ini, f.f_fim - make_interval(mins => $4::int), make_interval(mins => $4::int)) s\n), livres AS (\n  SELECT * FROM slots s\n  WHERE s.ini >= now() + make_interval(hours => $6::int)\n    AND s.ini <= now() + make_interval(days => $7::int)\n    AND NOT EXISTS (\n      SELECT 1 FROM agendamentos a\n      WHERE a.cliente_id = $1::text AND a.status = 'confirmado'\n        AND a.inicio < s.fim + make_interval(mins => $5::int)\n        AND a.fim > s.ini - make_interval(mins => $5::int))\n  ORDER BY s.ini LIMIT 60\n)\nSELECT COALESCE(json_agg(json_build_object(\n  'inicio', to_char(x.li, 'YYYY-MM-DD\"T\"HH24:MI:SS') || x.off,\n  'fim', to_char(x.lf, 'YYYY-MM-DD\"T\"HH24:MI:SS') || x.off\n) ORDER BY x.ini), '[]'::json) AS horarios\nFROM (\n  SELECT l.ini, l.ini AT TIME ZONE cfg.tz AS li, l.fim AT TIME ZONE cfg.tz AS lf,\n         CASE WHEN o.v < interval '0' THEN '-' ELSE '+' END\n           || to_char(CASE WHEN o.v < interval '0' THEN -o.v ELSE o.v END, 'HH24:MI') AS off\n  FROM livres l CROSS JOIN cfg\n  CROSS JOIN LATERAL (SELECT (l.ini AT TIME ZONE cfg.tz) - (l.ini AT TIME ZONE 'UTC') AS v) o\n) x;",
+        "options": {
+          "queryReplacement": "={{ [ $('Get row(s) in sheet').first().json.cliente_id, $fromAI('data_inicio', 'Primeiro dia da busca, formato AAAA-MM-DD', 'string'), $fromAI('data_fim', 'Último dia da busca, formato AAAA-MM-DD (no máximo 7 dias depois do primeiro)', 'string'), parseInt($('Get row(s) in sheet').first().json.duracao_padrao_min) || 30, parseInt($('Get row(s) in sheet').first().json.buffer_min) || 0, parseInt($('Get row(s) in sheet').first().json.antecedencia_minima_h) || 0, parseInt($('Get row(s) in sheet').first().json.janela_agendamento_dias) || 60, $('Get row(s) in sheet').first().json.fuso_horario || 'America/Sao_Paulo' ] }}"
+        }
+      },
+      "id": "118dfb31-1356-46b5-b8d2-e04cf26938e2",
+      "name": "horarios_livres",
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.5,
+      "position": [
+        1968,
+        624
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Cria o agendamento, que já nasce confirmado. Só chame com horário que veio de horarios_livres, nome completo e telefone. Retorna resultado = id do agendamento, ou 'conflito' (horário acabou de ser ocupado) ou 'fora_da_grade', ou 'feriado' (a clínica não atende nesse dia).",
+        "operation": "executeQuery",
+        "query": "WITH cfg AS (SELECT COALESCE((SELECT name FROM pg_timezone_names WHERE name = $8::text), 'America/Sao_Paulo') AS tz), chk AS (\n  SELECT EXISTS (SELECT 1 FROM grade_horarios g, cfg WHERE g.cliente_id = $1::text AND g.dia_semana = EXTRACT(DOW FROM ($5::timestamptz AT TIME ZONE cfg.tz))::int AND ($5::timestamptz AT TIME ZONE cfg.tz)::time >= g.hora_inicio AND ($6::timestamptz AT TIME ZONE cfg.tz)::time <= g.hora_fim AND ($5::timestamptz AT TIME ZONE cfg.tz)::date = ($6::timestamptz AT TIME ZONE cfg.tz)::date) AS na_grade,\n         NOT EXISTS (SELECT 1 FROM agendamentos WHERE cliente_id = $1::text\n           AND status = 'confirmado' AND inicio < $6::timestamptz AND fim > $5::timestamptz) AS livre,\n         feriado_nome($1::text, ($5::timestamptz AT TIME ZONE (SELECT tz FROM cfg))::date) AS feriado\n), ins AS (\n  INSERT INTO agendamentos (cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, briefing, visto, conversa_id, conta_id)\n  SELECT $1::text, $2::text, $3::text, $4::text, $5::timestamptz, $6::timestamptz, 'confirmado', 'ia', $7::text, false, $9::bigint, $10::bigint\n  FROM chk WHERE chk.na_grade AND chk.livre AND chk.feriado IS NULL\n  RETURNING id\n)\nSELECT CASE\n  WHEN EXISTS (SELECT 1 FROM ins) THEN (SELECT id::text FROM ins)\n  WHEN (SELECT feriado FROM chk) IS NOT NULL THEN 'feriado'\n  WHEN NOT (SELECT na_grade FROM chk) THEN 'fora_da_grade'\n  ELSE 'conflito' END AS resultado;",
+        "options": {
+          "queryReplacement": "={{ [ $('Get row(s) in sheet').first().json.cliente_id, $fromAI('nome_paciente', 'Nome completo do paciente', 'string'), $fromAI('telefone_paciente', 'Telefone do paciente com DDD', 'string'), $fromAI('servico', 'Serviço ou tipo de consulta', 'string'), $fromAI('inicio', 'Início, ISO 8601 exatamente como veio de horarios_livres (com o fuso)', 'string'), $fromAI('fim', 'Fim, ISO 8601 exatamente como veio de horarios_livres (com o fuso)', 'string'), $fromAI('briefing', 'Briefing curto da conversa para o médico ler: o que a paciente quer, queixa ou motivo, urgência e preferências ditas por ela. Só o que ela realmente disse, 2 a 4 frases, sem inventar.', 'string'), $('Get row(s) in sheet').first().json.fuso_horario || 'America/Sao_Paulo', $('Webhook').first().json.body.conversation.id, $('Webhook').first().json.body.account.id ] }}"
+        }
+      },
+      "id": "2813fd57-cbd7-4308-97ca-31bfd1c571d7",
+      "name": "criar_agendamento",
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.5,
+      "position": [
+        1712,
+        624
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Cancela um agendamento confirmado do paciente (o cancelamento é direto, sem a equipe confirmar). Informe o início exato do horário a cancelar; o telefone ajuda a localizar, mas pode ir vazio. Retorna cancelados = quantidade cancelada (0 = não encontrou).",
+        "operation": "executeQuery",
+        "query": "WITH upd AS (\n  UPDATE agendamentos SET status = 'cancelado', visto = false\n  WHERE cliente_id = $1 AND status = 'confirmado'\n    AND inicio = $3::timestamptz\n    AND (conversa_id = $4::bigint OR (length(regexp_replace($2, '\\D', '', 'g')) >= 8 AND regexp_replace(telefone_paciente, '\\D', '', 'g') = regexp_replace($2, '\\D', '', 'g')))\n  RETURNING id\n)\nSELECT count(*)::int AS cancelados FROM upd;",
+        "options": {
+          "queryReplacement": "={{ [ $('Get row(s) in sheet').first().json.cliente_id, $fromAI('telefone_paciente', 'Telefone do paciente que quer cancelar, ou texto vazio se a pessoa não informou', 'string'), $fromAI('inicio', 'Início exato do agendamento a cancelar, ISO 8601 com o fuso da clínica', 'string'), $('Webhook').first().json.body.conversation.id ] }}"
+        }
+      },
+      "id": "654c5869-b9af-4fc3-b89a-3c8e902b3019",
+      "name": "cancelar_agendamento",
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.5,
+      "position": [
+        1840,
+        624
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Mostra os dias da semana e os horários em que a agenda atende (a grade) e os feriados dos próximos 60 dias em que a clínica não atende. É a única fonte para dizer em quais dias e horários há atendimento.",
+        "operation": "executeQuery",
+        "query": "SELECT COALESCE((SELECT json_agg(json_build_object(\n  'dia', (ARRAY['domingo','segunda','terça','quarta','quinta','sexta','sábado'])[dia_semana + 1],\n  'inicio', to_char(hora_inicio, 'HH24:MI'), 'fim', to_char(hora_fim, 'HH24:MI'))\n  ORDER BY dia_semana, hora_inicio) FROM grade_horarios WHERE cliente_id = $1::text), '[]'::json) AS grade,\n  (SELECT COALESCE(json_agg(json_build_object('data', to_char(d, 'DD/MM/YYYY'), 'feriado', n) ORDER BY d), '[]'::json)\n     FROM (SELECT dd::date AS d, feriado_nome($1::text, dd::date) AS n FROM generate_series(CURRENT_DATE, CURRENT_DATE + 60, interval '1 day') dd) x\n    WHERE x.n IS NOT NULL) AS feriados_sem_atendimento_proximos_60_dias;",
+        "options": {
+          "queryReplacement": "={{ [ $('Get row(s) in sheet').first().json.cliente_id ] }}"
+        }
+      },
+      "id": "bb4df85f-503a-436e-a21b-b4b9b139371b",
+      "name": "ver_grade",
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.5,
+      "position": [
+        2096,
+        624
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://app.rxsync.com.br/api/v1/accounts/{{ $('Webhook').first().json.body.account.id }}/conversations/{{ $('Webhook').first().json.body.conversation.id }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2928,
+        400
+      ],
+      "id": "a9fefe2a-e493-44cf-a28e-5271569f62a4",
+      "name": "Conferir antes de enviar",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "B9FHiff3DGB4kklv",
+          "name": "Chatwoot - Bot Assistente RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const disparou = $('Webhook').first().json.body.id;\nconst raw = $input.first().json;\nconst msgs = raw.payload || raw.data?.payload || (Array.isArray(raw) ? raw : []);\n\nconst recebidas = (msgs || []).filter(m => m && m.message_type === 0);\nconst ultima = recebidas[recebidas.length - 1];\n\n// Se a pessoa mandou outra mensagem enquanto a IA ainda estava pensando, esta resposta\n// ficou velha: descarta. A execução da mensagem nova responde ao conjunto, e evita duas\n// respostas em paralelo (a segunda sem enxergar a primeira, repetindo o oi).\nif (!ultima || ultima.id !== disparou) return [];\n\nreturn [{ json: { seguir: true } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3152,
+        400
+      ],
+      "id": "afd4409c-8db3-44d6-9a7d-0d912b2e30e0",
+      "name": "Ainda é a última?"
+    },
+    {
+      "parameters": {
+        "amount": "={{ Math.min(24, Math.max(1, Number($('Get row(s) in sheet').first().json.followup_horas) || 3)) }}",
+        "unit": "hours"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3824,
+        400
+      ],
+      "id": "85c87c8c-e8e9-4502-af2e-a1410bd1c5bf",
+      "name": "Esperar retorno",
+      "webhookId": "e7a2ec53-a157-4491-859e-6e657da30e96"
+    },
+    {
+      "parameters": {
+        "url": "=https://app.rxsync.com.br/api/v1/accounts/{{ $('Webhook').first().json.body.account.id }}/conversations/{{ $('Webhook').first().json.body.conversation.id }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4048,
+        400
+      ],
+      "id": "3f64b3ca-27ed-4aff-9947-3454df6381cd",
+      "name": "Reler conversa",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "B9FHiff3DGB4kklv",
+          "name": "Chatwoot - Bot Assistente RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://app.rxsync.com.br/api/v1/accounts/{{ $('Webhook').first().json.body.account.id }}/conversations/{{ $('Webhook').first().json.body.conversation.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4272,
+        320
+      ],
+      "id": "2af16403-b2c9-4fa9-ad31-b1af5ffc0cf3",
+      "name": "Reler conta",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "B9FHiff3DGB4kklv",
+          "name": "Chatwoot - Bot Assistente RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Follow-up: roda horas depois da última resposta da IA. Só segue se a pessoa ficou em silêncio.\nconst HORA_INI = 9;            // não manda antes desse horário (fuso da clínica)\nconst HORA_FIM = 20;           // nem depois desse\nconst MAX_HORAS = 23;          // passou disso desde a resposta da IA, desiste\nconst ESPERA_H = Math.min(24, Math.max(1, Number($('Get row(s) in sheet').first().json.followup_horas) || 3)); // escolhido pelo cliente no painel\nconst MIN_HORAS = ESPERA_H * 0.6;  // sai se for rodado cedo demais (segurança)\n\nconst raw = $('Reler conversa').first().json;\nconst msgs = raw.payload || raw.data?.payload || (Array.isArray(raw) ? raw : []);\nconst conv = $('Reler conta').first().json;\nconst fuso = $('Get row(s) in sheet').first().json.fuso_horario || 'America/Sao_Paulo';\n\n// Conversa apagada ou indisponível no Chatwoot durante a espera (ex.: teste excluído): não há o que retomar.\nif (!raw || raw.error || raw.message === 'Resource could not be found' || !conv || conv.error) return [];\n\nconst todas = (msgs || []).filter(m => m && !m.private).sort((a, b) => a.created_at - b.created_at);\nconst ultima = todas[todas.length - 1];\nif (!ultima) return [];\n\n// 1. A última mensagem tem de ser da IA. Se a pessoa respondeu, ou a equipe falou, não há o que lembrar.\nconst ehIA = m => m.message_type === 1 && m.sender && m.sender.type === 'user' && m.sender.name === 'Assistente RXSync';\nif (!ehIA(ultima)) return [];\n\n// 2. Conversa assumida por uma pessoa da equipe: fica com ela.\nif (conv.meta && conv.meta.assignee && conv.meta.assignee.id) return [];\n\n// 2b. A IA acionou a equipe nesta conversa: não retoma.\nif ((msgs || []).some(m => m && m.private && String(m.content || '').startsWith('🔔 Equipe acionada'))) return [];\n\n// 3. Já houve mensagem do cliente pedindo para parar.\nconst PARAR = /(\\bpar[ea]\\b|n[aã]o quero|sem interesse|n[aã]o tenho interesse|me (remov|tir)|descadastr|spam|n[aã]o me (chame|mande|incomod))/i;\nconst recebidas = todas.filter(m => m.message_type === 0 && m.content);\nif (recebidas.slice(-5).some(m => PARAR.test(m.content))) return [];\nif (!recebidas.length) return [];\n\n// 4. Idade da última resposta da IA.\nconst agora = Math.floor(Date.now() / 1000);\nconst horas = (agora - ultima.created_at) / 3600;\nif (horas < MIN_HORAS || horas > MAX_HORAS) return [];\n\n// 5. Janela de envio, no fuso da clínica.\nconst d = $now.setZone(fuso);\nconst dentro = d.hour >= HORA_INI && d.hour < HORA_FIM;\nlet retomar_em = null;\nif (!dentro) {\n  const alvo = d.hour < HORA_INI ? d : d.plus({ days: 1 });\n  retomar_em = alvo.set({ hour: HORA_INI, minute: 5, second: 0, millisecond: 0 }).toUTC().toISO();\n  // Se a abertura da janela cair depois do limite de idade, desiste.\n  const idadeNaAbertura = (new Date(retomar_em).getTime() / 1000 - ultima.created_at) / 3600;\n  if (idadeNaAbertura > MAX_HORAS) return [];\n}\n\nconst linhas = todas.filter(m => m.content).slice(-10)\n  .map(m => (m.message_type === 0 ? 'Cliente: ' : 'Assistente: ') + m.content);\n\nreturn [{ json: { dentro_da_janela: dentro, retomar_em, historico: linhas.join('\\n') } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4496,
+        320
+      ],
+      "id": "1cc5aa91-269b-4b65-943e-1696b7c80005",
+      "name": "Precisa de follow-up?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7f860ca4-1c41-4ab6-8c3b-108963e8b27a",
+              "leftValue": "={{ $json.dentro_da_janela }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4720,
+        320
+      ],
+      "id": "b90976e5-0eb1-44f2-87f3-0d2c6d818e71",
+      "name": "Dentro da janela?"
+    },
+    {
+      "parameters": {
+        "resume": "specificTime",
+        "dateTime": "={{ $json.retomar_em }}"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        4944,
+        496
+      ],
+      "id": "9f89e851-153f-4a32-aa3f-84000fdb164d",
+      "name": "Esperar abertura da janela",
+      "webhookId": "108546f8-7599-434a-8dbd-a878f0c5f470"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM cadastro WHERE inbox_id = $1::text AND ativo = $2::text ORDER BY row_number LIMIT 1;",
+        "options": {
+          "queryReplacement": "={{ [ (v => v == null ? '' : String(v))(($('Webhook').item.json.body.inbox.id)), (v => v == null ? '' : String(v))(\"SIM\") ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        4944,
+        272
+      ],
+      "id": "98d47505-8b8d-4622-a0f0-52d2435c1986",
+      "name": "Reler cadastro",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT EXISTS (SELECT 1 FROM agendamentos WHERE cliente_id = $1::text AND status = 'confirmado' AND fim > now() AND (conversa_id = $3::bigint OR length(regexp_replace($2::text, '\\D', '', 'g')) >= 8 AND right(regexp_replace(telefone_paciente, '\\D', '', 'g'), 8) = right(regexp_replace($2::text, '\\D', '', 'g'), 8))) AS agendou;",
+        "options": {
+          "queryReplacement": "={{ [ $('Reler cadastro').first().json.cliente_id, $('Webhook').first().json.body.conversation?.meta?.sender?.phone_number || $('Webhook').first().json.body.sender?.phone_number || '', $('Webhook').first().json.body.conversation.id ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        5168,
+        272
+      ],
+      "id": "627c4aca-5004-456d-aa0a-4d0feeb1eac0",
+      "name": "Já agendou?",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6fedb6a2-8824-494e-9319-d73317286255",
+              "leftValue": "={{ $json.agendou }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5392,
+        272
+      ],
+      "id": "49338388-05ad-4de5-ae35-c657b10322df",
+      "name": "Sem agendamento?"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Escreva a mensagem de retomada.",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=Você é {{ $('Buscar nicho').first().json.papel_da_ia || 'o Especialista em Atendimento' }} de {{ $('Reler cadastro').first().json.nome_exibicao }}, do segmento de {{ $('Reler cadastro').first().json.tipo_negocio }}.\n\nSITUAÇÃO\nVocê já estava conversando com uma pessoa pelo WhatsApp para agendar um atendimento. Ela parou de responder há algumas horas e não agendou. Muitas vezes é só esquecimento.\n\nTOM DE VOZ\n{{ $('Reler cadastro').first().json.tom_de_voz }}\n\nSUA TAREFA\nEscreva UMA mensagem curta de retomada (1 a 2 frases, no máximo 300 caracteres) que continue exatamente de onde a conversa parou e termine com uma pergunta simples que avance para o agendamento.\n\nREGRAS\n- Não cumprimente (nada de oi, olá, bom dia, boa tarde, boa noite) e não se apresente: a conversa já está em andamento.\n- Sem pressão, sem urgência falsa, sem culpar a pessoa por não ter respondido.\n- Não ofereça horários específicos, não cite valores e não invente serviços. Se faltava escolher dia ou horário, pergunte se ela ainda quer ver as opções.\n- Não afirme que é humano.\n- Nunca use as palavras: {{ $('Reler cadastro').first().json.nunca_dizer }}\n- Se a conversa já foi concluída, se a pessoa recusou ou pediu para parar, se pediu atendimento humano, se houve urgência ou se o assunto não é agendamento, responda apenas SEM_FOLLOWUP.\n\nCONVERSA\n{{ $('Precisa de follow-up?').first().json.historico }}\n"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        5616,
+        272
+      ],
+      "id": "3fefc952-0d35-4173-aa85-bff348ebce14",
+      "name": "Redigir follow-up"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5.6-luna",
+          "mode": "list",
+          "cachedResultName": "gpt-5.6-luna"
+        },
+        "options": {
+          "extraBody": "{\"reasoning_effort\": \"none\"}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        5696,
+        512
+      ],
+      "id": "1309c9ce-2e23-47e9-a696-90b0e9f810bd",
+      "name": "OpenAI Chat Model (follow-up)",
+      "credentials": {
+        "openAiApi": {
+          "id": "k67qvlMn7T67gGpV",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const t = String($json.text || $json.output || '').trim();\nif (!t || /SEM_FOLLOWUP/i.test(t) || t.length > 500) return [];\n// A IA não pode cumprimentar de novo nem prometer nada: se vier cumprimento, tira.\nconst limpo = t.replace(/^(oi|olá|ola|bom dia|boa tarde|boa noite)[,!.\\s]*/i, '').trim();\nconst final = limpo ? limpo.charAt(0).toUpperCase() + limpo.slice(1) : '';\nif (!final) return [];\nreturn [{ json: { mensagem: final } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5968,
+        272
+      ],
+      "id": "fa3bb8c6-a47a-47df-9b1f-d33ec43a7662",
+      "name": "Validar follow-up"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://app.rxsync.com.br/api/v1/accounts/{{ $('Webhook').first().json.body.account.id }}/conversations/{{ $('Webhook').first().json.body.conversation.id }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "content",
+              "value": "={{ $json.mensagem }}"
+            },
+            {
+              "name": "message_type",
+              "value": "outgoing"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        6192,
+        272
+      ],
+      "id": "91ad3bf6-3e84-41d8-8d7a-e1912e9332ab",
+      "name": "Enviar follow-up",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "B9FHiff3DGB4kklv",
+          "name": "Chatwoot - Bot Assistente RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Registra que o paciente confirmou presença na consulta mais próxima dele. Chame quando a pessoa responder a um lembrete confirmando que vai. Retorna resultado = 'confirmado' ou 'sem_consulta'.",
+        "operation": "executeQuery",
+        "query": "WITH alvo AS (\n  SELECT id FROM agendamentos\n  WHERE cliente_id = $1 AND status = 'confirmado' AND inicio > now()\n    AND conversa_id = $2::bigint\n  ORDER BY inicio LIMIT 1\n), upd AS (\n  UPDATE agendamentos SET presenca_confirmada = true, presenca_em = now()\n  WHERE id = (SELECT id FROM alvo) RETURNING id\n)\nSELECT CASE WHEN EXISTS (SELECT 1 FROM upd) THEN 'confirmado' ELSE 'sem_consulta' END AS resultado;",
+        "options": {
+          "queryReplacement": "={{ [ $('Get row(s) in sheet').first().json.cliente_id, $('Webhook').first().json.body.conversation.id ] }}"
+        }
+      },
+      "id": "6d4862d3-1d06-40c3-b4c3-c7c491940d78",
+      "name": "confirmar_presenca",
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.5,
+      "position": [
+        2224,
+        624
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Coloca a pessoa na lista de espera, para ser avisada quando uma vaga cancelada surgir. Só chame com nome completo, telefone e serviço. Retorna resultado = 'entrou', 'ja_estava' ou 'indisponivel' (plano sem lista de espera).",
+        "operation": "executeQuery",
+        "query": "WITH novo AS (\n  INSERT INTO fila_espera (cliente_id, conta_id, conversa_id, nome, telefone, servico, preferencia)\n  SELECT $1::text, $2::bigint, $3::bigint, $4::text, $5::text, NULLIF($6::text, ''), NULLIF($7::text, '')\n  WHERE $8::text NOT ILIKE 'essencial%'\n    AND NOT EXISTS (SELECT 1 FROM fila_espera WHERE cliente_id = $1::text AND conversa_id = $3::bigint AND status IN ('aguardando','oferecida'))\n  RETURNING id\n)\nSELECT CASE WHEN EXISTS (SELECT 1 FROM novo) THEN 'entrou'\n            WHEN $8::text ILIKE 'essencial%' THEN 'indisponivel'\n            ELSE 'ja_estava' END AS resultado;",
+        "options": {
+          "queryReplacement": "={{ [ $('Get row(s) in sheet').first().json.cliente_id, $('Webhook').first().json.body.account.id, $('Webhook').first().json.body.conversation.id, $fromAI('nome_paciente', 'Nome completo da pessoa', 'string'), $fromAI('telefone_paciente', 'Telefone da pessoa com DDD', 'string'), $fromAI('servico', 'Serviço que ela quer, ou texto vazio', 'string'), $fromAI('preferencia', 'Dias ou períodos que ela prefere, nas palavras dela, ou texto vazio', 'string'), $('Get row(s) in sheet').first().json.plano || '' ] }}"
+        }
+      },
+      "id": "f4a73789-378b-4cd5-9707-a6df1def2248",
+      "name": "entrar_na_fila",
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.5,
+      "position": [
+        2352,
+        624
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Reserva para a pessoa a vaga que o sistema acabou de oferecer a ela (aviso 'abriu uma vaga'). Chame quando ela disser que quer. Retorna resultado = 'reservado' (com o horário em quando), 'indisponivel' (alguém ocupou a vaga) ou 'sem_oferta' (a oferta expirou ou não existe).",
+        "operation": "executeQuery",
+        "query": "WITH f AS (\n  SELECT * FROM fila_espera\n  WHERE cliente_id = $1::text AND conversa_id = $2::bigint AND status = 'oferecida' AND expira_em > now()\n  ORDER BY oferecida_em DESC LIMIT 1 FOR UPDATE\n), chk AS (\n  SELECT\n    EXISTS (SELECT 1 FROM grade_horarios g, f WHERE g.cliente_id = $1::text\n      AND g.dia_semana = EXTRACT(DOW FROM (f.vaga_inicio AT TIME ZONE $3::text))::int\n      AND (f.vaga_inicio AT TIME ZONE $3::text)::time >= g.hora_inicio\n      AND (f.vaga_fim AT TIME ZONE $3::text)::time <= g.hora_fim\n      AND (f.vaga_inicio AT TIME ZONE $3::text)::date = (f.vaga_fim AT TIME ZONE $3::text)::date) AS na_grade,\n    NOT EXISTS (SELECT 1 FROM agendamentos a, f WHERE a.cliente_id = $1::text AND a.status = 'confirmado'\n      AND a.inicio < f.vaga_fim AND a.fim > f.vaga_inicio) AS livre,\n    (SELECT feriado_nome($1::text, (f.vaga_inicio AT TIME ZONE $3::text)::date) FROM f) AS feriado\n), ins AS (\n  INSERT INTO agendamentos (cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, briefing, visto, conversa_id, conta_id)\n  SELECT $1::text, f.nome, f.telefone, f.servico, f.vaga_inicio, f.vaga_fim, 'confirmado', 'ia',\n         'Paciente veio da lista de espera e aceitou uma vaga que foi cancelada.', false, f.conversa_id, f.conta_id\n  FROM f, chk WHERE chk.na_grade AND chk.livre AND chk.feriado IS NULL\n  RETURNING id\n), ok AS (\n  UPDATE fila_espera SET status = 'aceita' WHERE id = (SELECT id FROM f) AND EXISTS (SELECT 1 FROM ins) RETURNING id\n), trat AS (\n  UPDATE agendamentos SET vaga_tratada = true\n  WHERE cliente_id = $1::text AND status = 'cancelado' AND inicio = (SELECT vaga_inicio FROM f) AND EXISTS (SELECT 1 FROM ins) RETURNING id\n), rel AS (\n  UPDATE fila_espera SET status = 'aguardando', vagas_recusadas = array_append(vagas_recusadas, vaga_inicio),\n         vaga_inicio = NULL, vaga_fim = NULL, expira_em = NULL\n  WHERE id = (SELECT id FROM f) AND NOT EXISTS (SELECT 1 FROM ins) RETURNING id\n)\nSELECT CASE WHEN NOT EXISTS (SELECT 1 FROM f) THEN 'sem_oferta'\n            WHEN EXISTS (SELECT 1 FROM ins) THEN 'reservado' ELSE 'indisponivel' END AS resultado,\n       (SELECT to_char(vaga_inicio AT TIME ZONE $3::text, 'DD/MM/YYYY HH24:MI') FROM f) AS quando;",
+        "options": {
+          "queryReplacement": "={{ [ $('Get row(s) in sheet').first().json.cliente_id, $('Webhook').first().json.body.conversation.id, ($('Get row(s) in sheet').first().json.fuso_horario || 'America/Sao_Paulo') ] }}"
+        }
+      },
+      "id": "3102fb29-b802-4ae7-a356-02c4f1461d09",
+      "name": "aceitar_vaga",
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.5,
+      "position": [
+        2480,
+        624
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Registra que a pessoa NÃO quis a vaga oferecida. Ela continua na lista de espera para as próximas vagas. Retorna resultado = 'recusada' ou 'sem_oferta'.",
+        "operation": "executeQuery",
+        "query": "WITH upd AS (\n  UPDATE fila_espera SET status = 'aguardando', vagas_recusadas = array_append(vagas_recusadas, vaga_inicio),\n         vaga_inicio = NULL, vaga_fim = NULL, expira_em = NULL\n  WHERE cliente_id = $1::text AND conversa_id = $2::bigint AND status = 'oferecida' RETURNING id\n)\nSELECT CASE WHEN EXISTS (SELECT 1 FROM upd) THEN 'recusada' ELSE 'sem_oferta' END AS resultado;",
+        "options": {
+          "queryReplacement": "={{ [ $('Get row(s) in sheet').first().json.cliente_id, $('Webhook').first().json.body.conversation.id ] }}"
+        }
+      },
+      "id": "8f8d50eb-6651-4f82-bd5e-17c3cc22fdab",
+      "name": "recusar_vaga",
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.5,
+      "position": [
+        2608,
+        624
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Tira a pessoa da lista de espera, quando ela pedir. Retorna resultado = 'removida' ou 'nao_estava'.",
+        "operation": "executeQuery",
+        "query": "WITH upd AS (\n  UPDATE fila_espera SET status = 'removida'\n  WHERE cliente_id = $1::text AND conversa_id = $2::bigint AND status IN ('aguardando','oferecida') RETURNING id\n)\nSELECT CASE WHEN EXISTS (SELECT 1 FROM upd) THEN 'removida' ELSE 'nao_estava' END AS resultado;",
+        "options": {
+          "queryReplacement": "={{ [ $('Get row(s) in sheet').first().json.cliente_id, $('Webhook').first().json.body.conversation.id ] }}"
+        }
+      },
+      "id": "b027e6f1-9c17-48e8-b22f-c9bb01e4aa82",
+      "name": "sair_da_fila",
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.5,
+      "position": [
+        2736,
+        624
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7a9177eb-8a76-4f37-adc2-6f54caaf6c76",
+              "leftValue": "={{ !['nao','não','0'].includes(String($('Get row(s) in sheet').first().json.followup_horas || '').trim().toLowerCase()) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3600,
+        400
+      ],
+      "id": "68147b71-5b69-49a1-abb9-c9b0034ed3d5",
+      "name": "Follow-up ligado?"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Avisa na hora uma pessoa da equipe da clínica, por WhatsApp, com o nome, o telefone e o motivo. Use SEMPRE que houver sinal de urgência, quando a pessoa pedir para falar com uma pessoa/atendente humano, ou quando o assunto estiver na lista de PASSAR PARA UM HUMANO. Chame uma vez por conversa, antes de responder. Retorna aviso_enviado = true ou false.",
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/acionar-equipe",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ chave: 'rxsync-equipe-2026', tipo: $fromAI('tipo', 'urgencia (sinal de urgência) ou atendimento (pediu uma pessoa ou assunto que exige a equipe)', 'string'), motivo: $fromAI('motivo', 'Resumo em 1 ou 2 frases do que a pessoa disse e por que precisa da equipe, sem diagnóstico', 'string'), nome_paciente: $fromAI('nome_paciente', 'Nome da pessoa se ela disse na conversa; senão, vazio', 'string'), conta_id: $('Webhook').first().json.body.account.id, conversa_id: $('Webhook').first().json.body.conversation.id, telefone_paciente: $('Webhook').first().json.body.sender?.phone_number || $('Webhook').first().json.body.conversation?.meta?.sender?.phone_number || '', cliente_id: $('Get row(s) in sheet').first().json.cliente_id, nome_clinica: $('Get row(s) in sheet').first().json.nome_exibicao, instancia: $('Get row(s) in sheet').first().json.instancia_evolution, whatsapp_alerta: $('Get row(s) in sheet').first().json.whatsapp_alerta, pausa_horas: $('Get row(s) in sheet').first().json.pausa_humano_horas, teste: (String($('Webhook').first().json.body.inbox?.id || '') !== '' && String($('Webhook').first().json.body.inbox?.id) === String($('Get row(s) in sheet').first().json.inbox_id_teste || '').trim()) || /^teste\\b/i.test(String($('Webhook').first().json.body.inbox?.name || '').trim()) }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "a81ca739-2416-4d62-abb3-2dfd1318f7e5",
+      "name": "acionar_equipe",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        2960,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "acionar-equipe",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a646d381-c2ae-467e-a298-ce75b61d8355",
+      "name": "Acionar equipe (webhook)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -2912,
+        1680
+      ],
+      "webhookId": "c6967f8b-1d73-4a6a-86a5-bbc09f716673"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Recebe o pedido da ferramenta acionar_equipe da IA e monta o aviso para a equipe da clínica.\nconst b = $json.body || {};\nif (b.chave !== 'rxsync-equipe-2026') throw new Error('Pedido não reconhecido.');\nconst t = v => String(v == null ? '' : v).trim();\nconst dig = v => t(v).replace(/\\D/g, '');\nlet alerta = dig(b.whatsapp_alerta);\nif (alerta && (alerta.length === 10 || alerta.length === 11)) alerta = '55' + alerta;   // DDD + número → com DDI\nconst fonePac = dig(b.telefone_paciente);\nconst foneFmt = fonePac.length >= 12 ? `+${fonePac.slice(0, 2)} (${fonePac.slice(2, 4)}) ${fonePac.slice(4, -4)}-${fonePac.slice(-4)}` : (t(b.telefone_paciente) || 'não identificado');\nconst urg = t(b.tipo).toLowerCase().startsWith('urg');\n// Mesmo cálculo do nó \"Verificar silêncio humano\": \"5m\" = minutos, \"4\" = horas, vazio ou \"nao\" = 2 horas.\nconst pRaw = t(b.pausa_horas).toLowerCase();\nconst pNao = /^(nao|não|n|0+|0+\\s*m(in)?|desativad[oa]|off|sem pausa)$/.test(pRaw);\nconst pMin = pNao ? null : pRaw.match(/^(\\d+)\\s*m(in)?$/);\nconst pausaMin = pMin ? Math.min(4320, Math.max(1, Number(pMin[1])))\n  : (pRaw && !pNao) ? Math.round(Math.min(72, Math.max(1 / 60, Number(pRaw.replace(',', '.')) || 2)) * 60) : 120;\nconst pausaTxt = pausaMin < 60 ? `${pausaMin} minutos`\n  : (pausaMin % 60 === 0 ? `${pausaMin / 60} hora${pausaMin / 60 > 1 ? 's' : ''}` : `${(pausaMin / 60).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} horas`);\nconst teste = b.teste === true || String(b.teste) === 'true';\nconst titulo = (teste ? '🧪 TESTE (ambiente de teste do painel, não é paciente de verdade)\\n' : '')\n  + (urg ? '🚨 URGÊNCIA no WhatsApp da clínica' : '🙋 Paciente pediu para falar com alguém da equipe');\nconst texto = `${titulo}\\n\\nPaciente: ${t(b.nome_paciente) || 'não informou o nome'}\\nTelefone: ${foneFmt}\\nMotivo: ${t(b.motivo) || '(não informado)'}\\n\\n`\n  + (urg ? 'A assistente já passou ao paciente a orientação de urgência cadastrada. ' : '')\n  + (teste ? '' : 'Responda o paciente pelo WhatsApp da clínica. ')\n  + (teste ? 'Este aviso veio do ambiente de teste: lá a assistente continua respondendo normalmente.' : (pNao && !urg) ? 'A pausa está desligada no painel, então a assistente continua respondendo o paciente enquanto isso.' : `A assistente fica em silêncio nessa conversa por ${pausaTxt}.`)\n  + '\\n\\n— Assistente RXSync';\n// Nota interna na conversa: registra o acionamento e faz a IA ficar em silêncio (nó \"Verificar silêncio humano\").\nconst nota = `🔔 Equipe acionada (${urg ? 'urgência' : 'atendimento'}) — aviso enviado para ${alerta || 'NENHUM NÚMERO: whatsapp_alerta vazio no cadastro'}. Motivo: ${t(b.motivo)}`;\nreturn [{ json: {\n  cliente_id: t(b.cliente_id), nome_clinica: t(b.nome_clinica), instancia: t(b.instancia),\n  numero: alerta, texto, nota, urgente: urg,\n  conta_id: t(b.conta_id), conversa_id: t(b.conversa_id),\n  paciente: t(b.nome_paciente), telefone: foneFmt, motivo: t(b.motivo)\n} }];"
+      },
+      "id": "68fd27bf-99e2-4de8-920b-db417d3bbe45",
+      "name": "Montar aviso da equipe",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2688,
+        1680
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.rxsync.com.br/message/sendText/{{ $json.instancia }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ number: $json.numero, text: $json.texto }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "56108ccb-4755-4577-b86b-50f672a30bc4",
+      "name": "Avisar equipe no WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2464,
+        1680
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://app.rxsync.com.br/api/v1/accounts/{{ $('Montar aviso da equipe').first().json.conta_id }}/conversations/{{ $('Montar aviso da equipe').first().json.conversa_id }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ content: $('Montar aviso da equipe').first().json.nota, message_type: 'outgoing', private: true }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "eafcb222-e595-45a1-a7fb-2dfac5aaca29",
+      "name": "Registrar na conversa",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2240,
+        1680
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "B9FHiff3DGB4kklv",
+          "name": "Chatwoot - Bot Assistente RXSync"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "384bc7dd-0ceb-4937-979c-aea66a4c1dea",
+              "leftValue": "={{ !!($('Avisar equipe no WhatsApp').first().json.key || {}).id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "13ddf9d5-af5b-4866-aa80-0c537e194e8b",
+      "name": "Aviso chegou?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -2016,
+        1680
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "alertas"
+            },
+            {
+              "name": "texto",
+              "value": "=⚠️ Aviso de {{ $('Montar aviso da equipe').first().json.urgente ? 'URGÊNCIA' : 'pedido de atendimento' }} NÃO chegou à clínica\n\n{{ $('Montar aviso da equipe').first().json.nome_clinica }} ({{ $('Montar aviso da equipe').first().json.cliente_id }})\nNúmero de aviso: {{ $('Montar aviso da equipe').first().json.numero || 'vazio (whatsapp_alerta)' }}\n\nPaciente: {{ $('Montar aviso da equipe').first().json.paciente || '-' }}\nTelefone: {{ $('Montar aviso da equipe').first().json.telefone }}\nMotivo: {{ $('Montar aviso da equipe').first().json.motivo }}\n\nAvise a clínica por outro meio e confira o whatsapp_alerta e a conexão do WhatsApp dela."
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1792,
+        1840
+      ],
+      "id": "20ccbe9d-4dea-44bb-b263-891ff51ea3c4",
+      "name": "Telegram (aviso não chegou)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ aviso_enviado: !!($('Avisar equipe no WhatsApp').first().json.key || {}).id, mensagem: 'Equipe acionada. Diga à pessoa que a equipe foi avisada e vai retornar.' }) }}",
+        "options": {}
+      },
+      "id": "eb72328d-8188-4b29-9311-b7ba29b83a2b",
+      "name": "Responder à IA",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -1568,
+        1680
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Acionar equipe (A10)\nA IA chama a ferramenta **acionar_equipe** quando há urgência, quando o paciente pede uma pessoa ou quando o assunto está em *Quando ela deve chamar uma pessoa*.\n\n1. Manda um WhatsApp, **pelo número da própria clínica**, para o `whatsapp_alerta` do cadastro, com nome, telefone e motivo.\n2. Deixa uma nota interna na conversa (🔔 Equipe acionada). Essa nota faz a IA ficar em silêncio pelo tempo de `pausa_humano_horas`.\n3. Se o WhatsApp não sair (número vazio ou instância desconectada), avisa no Telegram.",
+        "height": 380,
+        "width": 900,
+        "color": 5
+      },
+      "id": "444730dc-8b0d-46ab-9b95-63c8b2ba2fdf",
+      "name": "Nota: Acionar equipe",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -2960,
+        1264
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT COALESCE(sum(recebidas + enviadas), 0)::int AS mes FROM uso_mensagens WHERE cliente_id = $1::text AND dia >= date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo')::date;",
+        "options": {
+          "queryReplacement": "={{ [ $('Get row(s) in sheet').first().json.cliente_id ] }}"
+        }
+      },
+      "id": "f8c97f04-5a14-4aad-a184-46bab52caade",
+      "name": "Uso do mês",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -224,
+        400
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Franquia de mensagens (cláusulas 4.6 e 11.4). A IA só para quando a RXSync liga a limitação\n// na planilha (limitar_franquia = SIM), o que a 11.4 permite depois de 2 meses acima da franquia\n// sem aceite de bloco adicional e com aviso de 15 dias. Sem isso, ela só conta e avisa.\nconst row = $('Get row(s) in sheet').first().json;\nconst franquia = Number(String(row.franquia_mensagens || '').replace(/\\D/g, '')) || 5000;   // vazio = 5.000 (Anexo I)\nconst limitar = String(row.limitar_franquia || '').trim().toUpperCase() === 'SIM';\nconst mes = Number(($json || {}).mes) || 0;\nif (limitar && mes >= franquia) return [];   // silêncio: a equipe da clínica atende normalmente\nreturn [{ json: row, pairedItem: { item: 0 } }];\n"
+      },
+      "id": "78431c54-879b-464f-935c-a9d323b9a3f0",
+      "name": "Dentro da franquia?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Uso da franquia: as mensagens do paciente respondidas agora (as que chegaram depois da última\n// mensagem enviada na conversa) mais a resposta da IA.\nconst raw = $('Conferir antes de enviar').first().json;\nconst msgs = (raw.payload || raw.data?.payload || (Array.isArray(raw) ? raw : [])).filter(m => m && !m.private);\nlet recebidas = 0;\nfor (let i = msgs.length - 1; i >= 0; i--) {\n  if (msgs[i].message_type === 1) break;\n  if (msgs[i].message_type === 0) recebidas++;\n}\nconst row = $('Get row(s) in sheet').first().json;\nreturn [{ json: { cliente_id: row.cliente_id, recebidas: Math.max(1, recebidas), enviadas: 1 } }];\n"
+      },
+      "id": "5eb0213b-d05c-45db-b689-f8e19fa3dbc1",
+      "name": "Contar resposta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3600,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH antes AS (SELECT COALESCE(sum(recebidas + enviadas), 0)::int AS n FROM uso_mensagens WHERE cliente_id = $1::text AND dia >= date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo')::date),\nup AS (INSERT INTO uso_mensagens (cliente_id, dia, recebidas, enviadas) VALUES ($1::text, (now() AT TIME ZONE 'America/Sao_Paulo')::date, $2::int, $3::int) ON CONFLICT (cliente_id, dia) DO UPDATE SET recebidas = uso_mensagens.recebidas + EXCLUDED.recebidas, enviadas = uso_mensagens.enviadas + EXCLUDED.enviadas, atualizado_em = now() RETURNING 1)\nSELECT (SELECT n FROM antes) AS antes, (SELECT n FROM antes) + $2::int + $3::int AS depois, (SELECT count(*) FROM up)::int AS gravou;",
+        "options": {
+          "queryReplacement": "={{ [ $json.cliente_id, $json.recebidas, $json.enviadas ] }}"
+        }
+      },
+      "id": "384039bc-60a6-4c69-8010-dd46e7c6a51c",
+      "name": "Registrar uso",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        3824,
+        624
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Avisa a RXSync quando o cliente cruza 80% e 100% da franquia do mês (uma vez cada).\nconst row = $('Get row(s) in sheet').first().json;\nconst franquia = Number(String(row.franquia_mensagens || '').replace(/\\D/g, '')) || 5000;   // vazio = 5.000 (Anexo I)\nconst limitar = String(row.limitar_franquia || '').trim().toUpperCase() === 'SIM';\nconst antes = Number(($json || {}).antes), depois = Number(($json || {}).depois);\nif (!Number.isFinite(antes) || !Number.isFinite(depois)) return [];\nconst n = v => v.toLocaleString('pt-BR');\nconst mes = new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', month: 'long', year: 'numeric' });\nconst quem = `${row.nome_exibicao || row.cliente_id} (${row.cliente_id})`;\nlet texto = '';\nif (antes < franquia && depois >= franquia)\n  texto = `🚨 Franquia de mensagens atingida\\n\\n${quem}\\n${n(depois)} de ${n(franquia)} mensagens em ${mes}.\\n\\nCláusula 11.4: proponha bloco adicional ou troca de plano. Cobrança do excedente só com aceite escrito. Se passar da franquia 2 meses seguidos sem aceite, com aviso de 15 dias você pode limitar (coluna limitar_franquia = SIM).${limitar ? '\\n\\n⛔ A limitação está LIGADA: a assistente parou de responder neste mês.' : ''}`;\nelse if (antes < Math.ceil(franquia * 0.8) && depois >= Math.ceil(franquia * 0.8))\n  texto = `📊 80% da franquia de mensagens\\n\\n${quem}\\n${n(depois)} de ${n(franquia)} mensagens em ${mes}.\\nPela cláusula 11.4 você pode avisar o cliente.`;\nif (!texto) return [];\nreturn [{ json: { texto } }];\n"
+      },
+      "id": "cdecf953-7842-40b9-bf6b-fc7e43b796bf",
+      "name": "Aviso de franquia",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4048,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "alertas"
+            },
+            {
+              "name": "texto",
+              "value": "={{ $json.texto }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4272,
+        624
+      ],
+      "id": "0ad178e4-d8f4-4e34-98b9-67192b84632b",
+      "name": "Telegram (franquia)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO uso_mensagens (cliente_id, dia, recebidas, enviadas) VALUES ($1::text, (now() AT TIME ZONE 'America/Sao_Paulo')::date, $2::int, $3::int) ON CONFLICT (cliente_id, dia) DO UPDATE SET recebidas = uso_mensagens.recebidas + EXCLUDED.recebidas, enviadas = uso_mensagens.enviadas + EXCLUDED.enviadas, atualizado_em = now();",
+        "options": {
+          "queryReplacement": "={{ [ $('Get row(s) in sheet').first().json.cliente_id, 0, 1 ] }}"
+        }
+      },
+      "id": "2b229723-0ca0-4513-8c1d-38044b165875",
+      "name": "Registrar uso (retomada)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        6416,
+        272
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Registra a nota que a pessoa deu na pesquisa de satisfação enviada depois da consulta (pergunta 'De 0 a 10, que nota você dá?'). Chame quando ela responder a essa pergunta com uma nota. Retorna resultado = 'promotor' (com link para avaliar no Google, se houver), 'neutro', 'detrator' ou 'sem_pesquisa', e a instrução do que dizer.",
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/avaliacao",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ chave: 'rxsync-avaliacao-2026', nota: $fromAI('nota', 'Nota de 0 a 10 que a pessoa deu, só o número', 'number'), comentario: $fromAI('comentario', 'O que a pessoa comentou junto com a nota, nas palavras dela; vazio se não comentou', 'string'), conta_id: $('Webhook').first().json.body.account.id, conversa_id: $('Webhook').first().json.body.conversation.id, telefone_paciente: $('Webhook').first().json.body.sender?.phone_number || $('Webhook').first().json.body.conversation?.meta?.sender?.phone_number || '', cliente_id: $('Get row(s) in sheet').first().json.cliente_id, plano: $('Get row(s) in sheet').first().json.plano, nome_clinica: $('Get row(s) in sheet').first().json.nome_exibicao, instancia: $('Get row(s) in sheet').first().json.instancia_evolution, whatsapp_alerta: $('Get row(s) in sheet').first().json.whatsapp_alerta, link: $('Get row(s) in sheet').first().json.link_avaliacao_google, nota_minima: $('Get row(s) in sheet').first().json.pesquisa_nota_minima }) }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "966c8b07-bb5a-49d4-aa10-e6109a71a04d",
+      "name": "registrar_avaliacao",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        3184,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "avaliacao",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "5952b286-82a5-4040-89de-ff053f7dfd79",
+      "name": "Avaliação (webhook)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -2912,
+        2176
+      ],
+      "webhookId": "916b81d0-7110-426a-8ee0-ee220eec3143"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Recebe a nota da ferramenta registrar_avaliacao da IA.\nconst b = $json.body || {};\nif (b.chave !== 'rxsync-avaliacao-2026') throw new Error('Pedido não reconhecido.');\nconst t = v => String(v == null ? '' : v).trim();\nconst nota = Math.round(Number(String(b.nota).replace(',', '.')));\nconst valida = Number.isFinite(nota) && nota >= 0 && nota <= 10;\nconst gestao = !/^essencial/i.test(t(b.plano));   // a pesquisa é do Gestão para cima\nconst min = [8, 9, 10].includes(Number(t(b.nota_minima))) ? Number(t(b.nota_minima)) : 9;\nconst link = /^https:\\/\\/\\S+\\.\\S+$/i.test(t(b.link)) ? t(b.link) : '';\nlet alerta = t(b.whatsapp_alerta).replace(/\\D/g, '');\nif (alerta.length === 10 || alerta.length === 11) alerta = '55' + alerta;\nconst fone = t(b.telefone_paciente).replace(/\\D/g, '');\nreturn [{ json: {\n  ok: valida && gestao, nota: valida ? nota : null, comentario: t(b.comentario).slice(0, 500), min, link,\n  cliente_id: t(b.cliente_id), conta_id: t(b.conta_id), conversa_id: t(b.conversa_id), nome_clinica: t(b.nome_clinica),\n  instancia: t(b.instancia), alerta,\n  telefone: fone.length >= 12 ? `+${fone.slice(0, 2)} (${fone.slice(2, 4)}) ${fone.slice(4, -4)}-${fone.slice(-4)}` : (t(b.telefone_paciente) || 'não identificado')\n} }];\n"
+      },
+      "id": "0f6f7a90-9a1a-4dd9-b81a-1d72981cda9d",
+      "name": "Montar avaliação",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2688,
+        2176
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH alvo AS (\n  SELECT id FROM agendamentos\n  WHERE cliente_id = $1::text AND conversa_id = $2::bigint AND $5::boolean\n    AND pesquisa_enviada_em > now() - interval '7 days' AND pesquisa_nota IS NULL\n    AND COALESCE(pesquisa_comentario, '') NOT LIKE 'não enviada%'\n  ORDER BY pesquisa_enviada_em DESC LIMIT 1\n)\nUPDATE agendamentos a SET pesquisa_nota = $3::smallint, pesquisa_respondida_em = now(), pesquisa_comentario = NULLIF($4::text, '')\nFROM alvo WHERE a.id = alvo.id\nRETURNING a.id, a.nome_paciente, a.servico, a.inicio;",
+        "options": {
+          "queryReplacement": "={{ [ $json.cliente_id, $json.conversa_id || '0', $json.nota == null ? 0 : $json.nota, $json.comentario, $json.ok ] }}"
+        }
+      },
+      "id": "9ba8e477-fe5f-4281-8153-0c80ed7aa2c8",
+      "name": "Gravar nota",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -2464,
+        2176
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const m = $('Montar avaliação').first().json;\nconst r = $input.first().json || {};\nif (!m.ok || !r.id) return [{ json: { resultado: 'sem_pesquisa', instrucao: 'Não há pesquisa de satisfação pendente nesta conversa. Responda normalmente.', baixa: false } }];\nlet resultado, instrucao, link = '';\nif (m.nota >= m.min) {\n  resultado = 'promotor'; link = m.link;\n  instrucao = link\n    ? 'Agradeça de coração em uma frase e convide a pessoa a deixar essa avaliação no Google, dizendo que leva 1 minuto, com este link exato: ' + link + '. Não insista depois.'\n    : 'Agradeça de coração em uma frase. Não peça mais nada.';\n} else if (m.nota <= 6) {\n  resultado = 'detrator';\n  instrucao = 'Peça desculpas com sinceridade, sem justificar, pergunte o que aconteceu e diga que a equipe vai olhar isso pessoalmente. Não envie link. Quando a pessoa contar o que houve, chame acionar_equipe (tipo atendimento) com o resumo.';\n} else {\n  resultado = 'neutro';\n  instrucao = 'Agradeça e pergunte, em uma frase, o que poderia ter sido melhor. Não envie link.';\n}\nconst quando = r.inicio ? new Date(r.inicio).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';\nconst texto = `⭐ Avaliação baixa no WhatsApp da clínica\\n\\nPaciente: ${r.nome_paciente || 'não identificado'}\\nTelefone: ${m.telefone}\\nConsulta: ${[r.servico, quando].filter(Boolean).join(', ') || '-'}\\nNota: ${m.nota} de 10${m.comentario ? '\\nComentário: ' + m.comentario : ''}\\n\\nA assistente pediu desculpas e perguntou o que houve. Vale a equipe retornar pessoalmente.\\n\\n— Assistente RXSync`;\nconst nota_interna = `⭐ Avaliação baixa: nota ${m.nota} de 10${m.comentario ? ' — \"' + m.comentario + '\"' : ''}. Aviso enviado para ${m.alerta || 'NENHUM NÚMERO: whatsapp_alerta vazio no cadastro'}.`;\nreturn [{ json: { resultado, link, instrucao, baixa: resultado === 'detrator', texto, nota_interna, numero: m.alerta, instancia: m.instancia, conta_id: m.conta_id, conversa_id: m.conversa_id } }];\n"
+      },
+      "id": "a2bd19c6-044d-4e22-b989-55c6615d7be0",
+      "name": "Classificar avaliação",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2240,
+        2176
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4f797fa5-e06b-4456-9760-9d8f1c9905e5",
+              "leftValue": "={{ $json.baixa }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "0a671d4f-5dbb-412b-a69a-b1247a6c844e",
+      "name": "Nota baixa?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -2016,
+        2176
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://app.rxsync.com.br/api/v1/accounts/{{ $json.conta_id }}/conversations/{{ $json.conversa_id }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ content: $json.nota_interna, message_type: 'outgoing', private: true }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "6c49c137-3e5e-47fc-b873-133a9acafef0",
+      "name": "Nota interna (avaliação)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1792,
+        2080
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "B9FHiff3DGB4kklv",
+          "name": "Chatwoot - Bot Assistente RXSync"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://app.rxsync.com.br/api/v1/accounts/{{ $('Classificar avaliação').first().json.conta_id }}/conversations/{{ $('Classificar avaliação').first().json.conversa_id }}/toggle_priority",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ priority: 'urgent' }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "84862736-71e2-4123-b997-167ea9ccc627",
+      "name": "Prioridade urgente",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1568,
+        2080
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "B9FHiff3DGB4kklv",
+          "name": "Chatwoot - Bot Assistente RXSync"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.rxsync.com.br/message/sendText/{{ $('Classificar avaliação').first().json.instancia }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ number: $('Classificar avaliação').first().json.numero, text: $('Classificar avaliação').first().json.texto }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "c8cd8cdd-6868-41a6-8f66-305e03c41548",
+      "name": "Avisar equipe (avaliação)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1344,
+        2080
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ resultado: $('Classificar avaliação').first().json.resultado, link: $('Classificar avaliação').first().json.link, instrucao: $('Classificar avaliação').first().json.instrucao }) }}",
+        "options": {}
+      },
+      "id": "751ab344-f378-4ed4-ae83-c322ed998c6b",
+      "name": "Responder avaliação",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -1120,
+        2176
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "50fada09-212a-40df-9db6-71e5df6f255b",
+              "leftValue": "={{ $json.temDoc }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "f325617d-8e18-46b7-a5a1-122185f344be",
+      "name": "Tem documento?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -2016,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM cadastro WHERE inbox_id = $1::text AND ativo = $2::text ORDER BY row_number LIMIT 1;",
+        "options": {
+          "queryReplacement": "={{ [ (v => v == null ? '' : String(v))(($('Webhook').item.json.body.inbox.id)), (v => v == null ? '' : String(v))(\"SIM\") ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -1792,
+        800
+      ],
+      "id": "b9d3199b-af38-4558-affd-85cbc410b5f7",
+      "name": "Cadastro (documento)",
+      "retryOnFail": true,
+      "alwaysOutputData": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Lê a imagem ou o PDF só no plano Gestão para cima e até 8 MB.\nconst row = $input.first().json || {};\nconst d = $('Detectar áudio').first().json;\nconst gestao = !!row.cliente_id && !/^essencial/i.test(String(row.plano || ''));\nconst grande = d.docTamanho > 8 * 1024 * 1024;\nreturn [{ json: { ler: gestao && !grande, motivo: !gestao ? 'plano' : (grande ? 'grande' : ''), cliente_id: row.cliente_id || '' } }];\n"
+      },
+      "id": "0312be3f-8461-41ba-99cf-a17b0430b1d6",
+      "name": "Ler o documento?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1568,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4b2cc6f0-9d76-4093-a0f8-a5557ab688e4",
+              "leftValue": "={{ $json.ler }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "bc1898a6-1a6a-46f8-9a1c-303e8b93e0ae",
+      "name": "Vai ler?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1344,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Detectar áudio').first().json.docUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "a2c3c11f-4274-4d99-a134-38d5f9b09098",
+      "name": "Baixar documento",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1120,
+        704
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Monta o pedido de leitura ao modelo com a imagem ou o PDF em base64.\nconst SYS = \"Você lê documentos e fotos que pacientes enviam pelo WhatsApp para uma clínica de saúde, SÓ para fins administrativos (agendar, conferir convênio, organizar para a equipe). Responda apenas com um objeto JSON, sem texto fora dele, no formato: {\\\"tipo\\\": \\\"pedido_exame\\\" | \\\"resultado_exame\\\" | \\\"receita\\\" | \\\"atestado_laudo\\\" | \\\"carteirinha_convenio\\\" | \\\"documento_identidade\\\" | \\\"comprovante_pagamento\\\" | \\\"guia_autorizacao\\\" | \\\"outro\\\" | \\\"ilegivel\\\", \\\"resumo\\\": \\\"uma frase administrativa, sem conteúdo clínico\\\", \\\"dados\\\": {\\\"nome_paciente\\\": \\\"\\\", \\\"data_nascimento\\\": \\\"\\\", \\\"cpf\\\": \\\"\\\", \\\"data_documento\\\": \\\"\\\", \\\"convenio\\\": \\\"\\\", \\\"plano_convenio\\\": \\\"\\\", \\\"numero_carteirinha\\\": \\\"\\\", \\\"validade\\\": \\\"\\\", \\\"profissional\\\": \\\"\\\", \\\"registro_profissional\\\": \\\"\\\", \\\"procedimentos_solicitados\\\": [], \\\"numero_guia\\\": \\\"\\\", \\\"valor_pago\\\": \\\"\\\"}}. Regras: preencha só o que estiver escrito e legível, deixe vazio o resto, nunca adivinhe. NÃO interprete conteúdo clínico. Em resultado de exame, laudo e atestado, NÃO transcreva valores, medidas, achados, diagnósticos, CID, hipóteses, conclusões nem dias de afastamento: registre só tipo, paciente, data, nome do exame e quem assinou. Em receita, NÃO liste medicamentos, doses nem orientações: registre só que é uma receita, o paciente, a data e quem prescreveu. Em pedido de exame ou guia, liste em procedimentos_solicitados apenas os nomes dos exames ou procedimentos pedidos. Em documento de identidade, registre só nome, data de nascimento e CPF, se houver. Se a imagem não for documento (foto pessoal, paisagem, print de conversa), use tipo outro e resumo curto do que é, sem descrever pessoas.\";\nconst d = $('Detectar áudio').first().json;\nconst bin = $input.first().binary && $input.first().binary.data;\nif (!bin) return [{ json: { erro: true } }];\nconst buf = await this.helpers.getBinaryDataBuffer(0, 'data');\nconst b64 = buf.toString('base64');\nconst mime = d.docPdf ? 'application/pdf' : (bin.mimeType && /^image\\//.test(bin.mimeType) ? bin.mimeType : 'image/jpeg');\nconst parte = d.docPdf\n  ? { type: 'file', file: { filename: 'documento.pdf', file_data: `data:application/pdf;base64,${b64}` } }\n  : { type: 'image_url', image_url: { url: `data:${mime};base64,${b64}`, detail: 'high' } };\nconst legenda = String(d.content || '').trim();\nreturn [{ json: { corpo: {\n  model: 'gpt-4o-mini', temperature: 0, max_tokens: 700, response_format: { type: 'json_object' },\n  messages: [\n    { role: 'system', content: SYS },\n    { role: 'user', content: [{ type: 'text', text: legenda ? `Mensagem que veio junto: \"${legenda.slice(0, 300)}\"` : 'Sem mensagem junto.' }, parte] }\n  ]\n} } }];\n"
+      },
+      "id": "0f3e96fa-567b-41d3-9c86-388b093dc2db",
+      "name": "Preparar leitura",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -896,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.corpo) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "dd9f1296-160b-42e8-98c3-2db021c4387e",
+      "name": "Ler documento",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -672,
+        704
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "k67qvlMn7T67gGpV",
+          "name": "OpenAI account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Organiza o que o modelo leu: nota interna para a equipe, registro no banco e o recado para a IA.\nconst TIPOS = {\"pedido_exame\": \"um pedido de exame\", \"resultado_exame\": \"um resultado de exame\", \"receita\": \"uma receita\", \"atestado_laudo\": \"um atestado ou laudo\", \"carteirinha_convenio\": \"a carteirinha do convênio\", \"documento_identidade\": \"um documento de identidade\", \"comprovante_pagamento\": \"um comprovante de pagamento\", \"guia_autorizacao\": \"uma guia de autorização\", \"outro\": \"uma imagem ou arquivo\", \"ilegivel\": \"uma imagem ou arquivo que não deu para ler\"};\nconst ROT = { nome_paciente: 'Paciente', data_nascimento: 'Nascimento', cpf: 'CPF', data_documento: 'Data do documento', convenio: 'Convênio', plano_convenio: 'Plano', numero_carteirinha: 'Carteirinha', validade: 'Validade', profissional: 'Profissional', registro_profissional: 'Registro', procedimentos_solicitados: 'Solicitado', numero_guia: 'Guia', valor_pago: 'Valor' };\nconst d = $('Detectar áudio').first().json;\nlet r = {};\ntry { r = JSON.parse((($json.choices || [])[0] || {}).message?.content || '{}'); } catch (e) { r = {}; }\nconst tipo = TIPOS[r.tipo] ? r.tipo : 'ilegivel';\nconst dados = {};\nfor (const [k, v] of Object.entries(r.dados || {})) {\n  if (!ROT[k]) continue;\n  const val = Array.isArray(v) ? v.map(x => String(x).trim()).filter(Boolean).slice(0, 20) : String(v == null ? '' : v).trim();\n  if ((Array.isArray(val) && val.length) || (!Array.isArray(val) && val)) dados[k] = Array.isArray(val) ? val : val.slice(0, 200);\n}\nconst resumo = String(r.resumo || '').trim().slice(0, 300);\nconst linhas = Object.entries(dados).map(([k, v]) => `${ROT[k]}: ${Array.isArray(v) ? v.join(', ') : v}`);\nconst nota = `📎 Documento recebido: ${TIPOS[tipo].replace(/^(um|uma|a) /, '')}${resumo ? '\\n' + resumo : ''}${linhas.length ? '\\n' + linhas.join('\\n') : ''}\\n(lido pela assistente só para fins administrativos; confira no arquivo original)`;\nconst legenda = String(d.content || '').trim();\nconst clinico = ['resultado_exame', 'receita', 'atestado_laudo'].includes(tipo);\nlet recado = `[A pessoa enviou ${TIPOS[tipo]}${d.docExtra ? ` (e mais ${d.docExtra} anexo(s) que não foram lidos)` : ''}.`;\nif (tipo === 'ilegivel') recado += ' Não deu para ler: peça com gentileza uma foto mais nítida, se o documento for necessário para o atendimento.';\nelse recado += ` Dados lidos e registrados para a equipe: ${resumo || 'sem detalhes'}${linhas.length ? ' (' + linhas.join('; ') + ')' : ''}. Confirme em uma frase que recebeu e use esses dados só para o atendimento administrativo (por exemplo: agendar o exame ou procedimento pedido, conferir o convênio).`;\nif (clinico) recado += ' NUNCA comente, explique ou interprete o conteúdo clínico (resultados, valores, diagnósticos, medicamentos, doses): diga que quem avalia é o profissional na consulta e ofereça agendar ou diga que a equipe vai encaminhar.';\nrecado += ']';\nreturn [{ json: {\n  mensagem_final: (legenda ? legenda + '\\n' : '') + recado,\n  nota, tipo, resumo, dados,\n  cliente_id: $('Ler o documento?').first().json.cliente_id\n} }];\n"
+      },
+      "id": "09f97628-d8f9-4fdb-8a75-8aa54243e796",
+      "name": "Extrair dados",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -448,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://app.rxsync.com.br/api/v1/accounts/{{ $('Webhook').first().json.body.account.id }}/conversations/{{ $('Webhook').first().json.body.conversation.id }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ content: $('Extrair dados').first().json.nota, message_type: 'outgoing', private: true }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "3db867be-9c6c-475d-b102-a8cff31d203b",
+      "name": "Nota do documento",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -224,
+        704
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "B9FHiff3DGB4kklv",
+          "name": "Chatwoot - Bot Assistente RXSync"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO documentos_recebidos (cliente_id, conta_id, conversa_id, nome_contato, telefone, tipo, resumo, dados, arquivo_url) VALUES ($1::text, $2::bigint, $3::bigint, NULLIF($4::text, ''), NULLIF($5::text, ''), $6::text, NULLIF($7::text, ''), $8::jsonb, NULLIF($9::text, ''));",
+        "options": {
+          "queryReplacement": "={{ [ $('Extrair dados').first().json.cliente_id, $('Webhook').first().json.body.account.id, $('Webhook').first().json.body.conversation.id, $('Webhook').first().json.body.sender?.name || $('Webhook').first().json.body.conversation?.meta?.sender?.name || '', $('Webhook').first().json.body.sender?.phone_number || $('Webhook').first().json.body.conversation?.meta?.sender?.phone_number || '', $('Extrair dados').first().json.tipo, $('Extrair dados').first().json.resumo, JSON.stringify($('Extrair dados').first().json.dados), $('Detectar áudio').first().json.docUrl || '' ] }}"
+        }
+      },
+      "id": "57d28ab0-5098-48a6-961d-3f2e338e5eb0",
+      "name": "Guardar documento",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        704
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { mensagem_final: $('Extrair dados').first().json.mensagem_final } }];"
+      },
+      "id": "1669ac3a-844c-448c-9a54-705a6d4b5658",
+      "name": "Resultado: documento",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Plano Essencial, arquivo grande demais ou falha no download: a assistente não abre o arquivo.\nconst d = $('Detectar áudio').first().json;\nconst motivo = ($('Ler o documento?').first() || { json: {} }).json.motivo;\nconst legenda = String(d.content || '').trim();\nconst recado = motivo === 'grande'\n  ? '[A pessoa enviou um arquivo grande demais para você abrir. Não finja que viu: diga que a equipe vai ver o arquivo e, se precisar, peça que escreva o que precisa.]'\n  : '[A pessoa enviou uma imagem ou um arquivo, que você não abre. Não finja que viu o conteúdo: diga que a equipe vai ver o arquivo e, se precisar, peça que escreva o que precisa.]';\nreturn [{ json: { mensagem_final: (legenda ? legenda + '\\n' : '') + recado } }];\n"
+      },
+      "id": "46452c5a-019b-45b1-9162-cfeecab54aee",
+      "name": "Resultado: documento não lido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -896,
+        928
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Mensagem de um número cadastrado em dono_whatsapp (plano Gestão, assistente ligado): quem escreve é\n// o dono ou a equipe, não um paciente. Vai para o assistente de gestão (workflow 10), não para o atendimento.\nconst row = $('Get row(s) in sheet').first().json || {};\nconst b = $('Webhook').first().json.body || {};\nconst t = v => String(v == null ? '' : v).trim();\nconst fone = t(b.sender?.phone_number || b.conversation?.meta?.sender?.phone_number).replace(/\\D/g, '');\nconst donos = t(row.dono_whatsapp).split(/[,;\\/]/).map(n => n.replace(/\\D/g, '')).filter(n => n.length >= 10);\nconst ativo = !/^essencial/i.test(t(row.plano)) && t(row.assistente_dono_ativa).toUpperCase() === 'SIM' && !!t(row.token_autoedicao);\nconst eh = ativo && fone.length >= 10 && donos.some(n => n.slice(-8) === fone.slice(-8));\nreturn [{ json: { dono: eh }, pairedItem: { item: 0 } }];\n"
+      },
+      "id": "c2431805-e112-45a3-84b6-dc848ea1a60d",
+      "name": "É o dono?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -336,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c54ce857-5918-4b69-bcb2-ec66e47f4284",
+              "leftValue": "={{ $json.dono }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "5494a512-86be-4be6-aad7-ae17d56e67a5",
+      "name": "Falar com o assistente do dono?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -224,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://app.rxsync.com.br/api/v1/accounts/{{ $('Webhook').first().json.body.account.id }}/conversations/{{ $('Webhook').first().json.body.conversation.id }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "c62cf72d-94a9-4989-9eae-eb6ef6391748",
+      "name": "Histórico do dono",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "B9FHiff3DGB4kklv",
+          "name": "Chatwoot - Bot Assistente RXSync"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json || {};\nconst msgs = (raw.payload || raw.data?.payload || []).filter(m => m && !m.private && m.content).sort((a, b) => a.created_at - b.created_at);\nconst atual = $('Resolver mensagem').first().json.mensagem_final || '';\nlet hist = msgs.slice(-13).map(m => ({ de: m.message_type === 0 ? 'dono' : 'assistente', texto: String(m.content).slice(0, 800) }));\nif (hist.length && hist[hist.length - 1].de === 'dono') hist.pop();   // a mensagem atual vai à parte\nreturn [{ json: { corpo: { chave: 'rxsync-dono-2026', token: $('Get row(s) in sheet').first().json.token_autoedicao, mensagem: atual, historico: hist.slice(-12) } } }];\n"
+      },
+      "id": "c5498400-ee06-4ab9-afd3-f4498aeeaf4b",
+      "name": "Montar pedido do dono",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/assistente-dono",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.corpo) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 180000
+        }
+      },
+      "id": "51edc729-4836-4b98-aab8-55d4fb4405f3",
+      "name": "Perguntar ao assistente do dono",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        448,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://app.rxsync.com.br/api/v1/accounts/{{ $('Webhook').first().json.body.account.id }}/conversations/{{ $('Webhook').first().json.body.conversation.id }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ content: String(($json || {}).resposta || '').trim() || 'Não consegui responder agora. Tente de novo em instantes ou use o painel.', message_type: 'outgoing' }) }}",
+        "options": {}
+      },
+      "id": "1e2de2d3-a6d2-4ec5-95b7-eb9c264d558b",
+      "name": "Responder ao dono",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        672,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "B9FHiff3DGB4kklv",
+          "name": "Chatwoot - Bot Assistente RXSync"
+        }
+      },
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Detectar áudio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "É o dono?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar FAQ": {
+      "main": [
+        [
+          {
+            "node": "Juntar FAQ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Juntar FAQ": {
+      "main": [
+        [
+          {
+            "node": "Buscar histórico",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar histórico": {
+      "main": [
+        [
+          {
+            "node": "Verificar silêncio humano",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aguardar": {
+      "main": [
+        [
+          {
+            "node": "Conferir última",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir última": {
+      "main": [
+        [
+          {
+            "node": "Ainda vale?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ainda vale?": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar nicho": {
+      "main": [
+        [
+          {
+            "node": "Buscar FAQ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Conferir antes de enviar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Detectar áudio": {
+      "main": [
+        [
+          {
+            "node": "Tem áudio?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem áudio?": {
+      "main": [
+        [
+          {
+            "node": "Baixar áudio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tem documento?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Baixar áudio": {
+      "main": [
+        [
+          {
+            "node": "Transcrever áudio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcrever áudio": {
+      "main": [
+        [
+          {
+            "node": "Resultado: transcrição",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resultado: transcrição": {
+      "main": [
+        [
+          {
+            "node": "Resolver mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resultado: texto normal": {
+      "main": [
+        [
+          {
+            "node": "Resolver mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolver mensagem": {
+      "main": [
+        [
+          {
+            "node": "Aguardar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificar silêncio humano": {
+      "main": [
+        [
+          {
+            "node": "Montar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "criar_agendamento": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cancelar_agendamento": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "horarios_livres": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ver_grade": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir antes de enviar": {
+      "main": [
+        [
+          {
+            "node": "Ainda é a última?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ainda é a última?": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Follow-up ligado?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Contar resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar retorno": {
+      "main": [
+        [
+          {
+            "node": "Reler conversa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reler conversa": {
+      "main": [
+        [
+          {
+            "node": "Reler conta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reler conta": {
+      "main": [
+        [
+          {
+            "node": "Precisa de follow-up?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Precisa de follow-up?": {
+      "main": [
+        [
+          {
+            "node": "Dentro da janela?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dentro da janela?": {
+      "main": [
+        [
+          {
+            "node": "Reler cadastro",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Esperar abertura da janela",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar abertura da janela": {
+      "main": [
+        [
+          {
+            "node": "Reler conversa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reler cadastro": {
+      "main": [
+        [
+          {
+            "node": "Já agendou?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Já agendou?": {
+      "main": [
+        [
+          {
+            "node": "Sem agendamento?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sem agendamento?": {
+      "main": [
+        [
+          {
+            "node": "Redigir follow-up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model (follow-up)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Redigir follow-up",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redigir follow-up": {
+      "main": [
+        [
+          {
+            "node": "Validar follow-up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar follow-up": {
+      "main": [
+        [
+          {
+            "node": "Enviar follow-up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "confirmar_presenca": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "entrar_na_fila": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "aceitar_vaga": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "recusar_vaga": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "sair_da_fila": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Follow-up ligado?": {
+      "main": [
+        [
+          {
+            "node": "Esperar retorno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "acionar_equipe": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Acionar equipe (webhook)": {
+      "main": [
+        [
+          {
+            "node": "Montar aviso da equipe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar aviso da equipe": {
+      "main": [
+        [
+          {
+            "node": "Avisar equipe no WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar equipe no WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Registrar na conversa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar na conversa": {
+      "main": [
+        [
+          {
+            "node": "Aviso chegou?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aviso chegou?": {
+      "main": [
+        [
+          {
+            "node": "Responder à IA",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram (aviso não chegou)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram (aviso não chegou)": {
+      "main": [
+        [
+          {
+            "node": "Responder à IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Uso do mês": {
+      "main": [
+        [
+          {
+            "node": "Dentro da franquia?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dentro da franquia?": {
+      "main": [
+        [
+          {
+            "node": "Buscar nicho",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contar resposta": {
+      "main": [
+        [
+          {
+            "node": "Registrar uso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar uso": {
+      "main": [
+        [
+          {
+            "node": "Aviso de franquia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aviso de franquia": {
+      "main": [
+        [
+          {
+            "node": "Telegram (franquia)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar follow-up": {
+      "main": [
+        [
+          {
+            "node": "Registrar uso (retomada)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "registrar_avaliacao": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avaliação (webhook)": {
+      "main": [
+        [
+          {
+            "node": "Montar avaliação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar avaliação": {
+      "main": [
+        [
+          {
+            "node": "Gravar nota",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar nota": {
+      "main": [
+        [
+          {
+            "node": "Classificar avaliação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classificar avaliação": {
+      "main": [
+        [
+          {
+            "node": "Nota baixa?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nota baixa?": {
+      "main": [
+        [
+          {
+            "node": "Nota interna (avaliação)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder avaliação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nota interna (avaliação)": {
+      "main": [
+        [
+          {
+            "node": "Prioridade urgente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prioridade urgente": {
+      "main": [
+        [
+          {
+            "node": "Avisar equipe (avaliação)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar equipe (avaliação)": {
+      "main": [
+        [
+          {
+            "node": "Responder avaliação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem documento?": {
+      "main": [
+        [
+          {
+            "node": "Cadastro (documento)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Resultado: texto normal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cadastro (documento)": {
+      "main": [
+        [
+          {
+            "node": "Ler o documento?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler o documento?": {
+      "main": [
+        [
+          {
+            "node": "Vai ler?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vai ler?": {
+      "main": [
+        [
+          {
+            "node": "Baixar documento",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Resultado: documento não lido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Baixar documento": {
+      "main": [
+        [
+          {
+            "node": "Preparar leitura",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Resultado: documento não lido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar leitura": {
+      "main": [
+        [
+          {
+            "node": "Ler documento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler documento": {
+      "main": [
+        [
+          {
+            "node": "Extrair dados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extrair dados": {
+      "main": [
+        [
+          {
+            "node": "Nota do documento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nota do documento": {
+      "main": [
+        [
+          {
+            "node": "Guardar documento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar documento": {
+      "main": [
+        [
+          {
+            "node": "Resultado: documento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resultado: documento": {
+      "main": [
+        [
+          {
+            "node": "Resolver mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resultado: documento não lido": {
+      "main": [
+        [
+          {
+            "node": "Resolver mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É o dono?": {
+      "main": [
+        [
+          {
+            "node": "Falar com o assistente do dono?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Falar com o assistente do dono?": {
+      "main": [
+        [
+          {
+            "node": "Histórico do dono",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Uso do mês",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Histórico do dono": {
+      "main": [
+        [
+          {
+            "node": "Montar pedido do dono",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar pedido do dono": {
+      "main": [
+        [
+          {
+            "node": "Perguntar ao assistente do dono",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perguntar ao assistente do dono": {
+      "main": [
+        [
+          {
+            "node": "Responder ao dono",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}

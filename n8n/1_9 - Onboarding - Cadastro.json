@@ -1,0 +1,699 @@
+{
+  "id": "pQ3kqS4pCo4jZkRv",
+  "name": "1/9 - Onboarding - Cadastro",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cadastro",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -448,
+        96
+      ],
+      "id": "0b868042-5360-4482-873d-829ba065cc13",
+      "name": "Webhook",
+      "webhookId": "9c43e724-64ac-4c50-9c02-b30aea2142b0",
+      "notes": "allowedOrigins é obrigatório: a página manda o cabeçalho x-rxsync-origem, o que dispara verificação prévia do navegador. Sem isso o POST nem sai."
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body || {};\nconst h = $input.first().json.headers || {};\n\n// Descarta chamadas que não vieram do site\nif (h['x-rxsync-origem'] !== 'rxsync-site-2026') {\n  throw new Error('Origem não autorizada');\n}\n\n// A armadilha invisível vale sempre: humano nenhum preenche esse campo\nif (b._armadilha) {\n  throw new Error('Armadilha preenchida');\n}\n\n// O tempo mínimo só vale no aceite. O lead é enviado logo após a etapa 1,\n// então ele não tem esse campo e seria barrado indevidamente.\nif (b._evento !== 'lead' && (b._tempo_preenchimento_s || 0) < 15) {\n  throw new Error('Preenchimento rápido demais');\n}\n\nconst ip = (h['x-forwarded-for'] || h['x-real-ip'] || '').split(',')[0].trim();\n\nreturn [{\n  json: Object.assign({}, b, {\n    ip_aceite: ip,\n    data_aceite: new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })\n  })\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        192
+      ],
+      "id": "e936ac82-cba1-44fb-b1f3-c7a1e7939c19",
+      "name": "Preparar"
+    },
+    {
+      "parameters": {
+        "jsCode": "const dados = $('Preparar').first().json;\nconst linhas = $input.all().map(i => i.json);\n\nconst soDig = v => String(v || '').replace(/\\D/g, '');\nconst evento = dados._evento || 'aceite';\n\n// Procura uma linha existente: primeiro pelo cliente_id, depois pelo e-mail\nconst porId = dados.cliente_id\n  ? linhas.find(l => String(l.cliente_id || '').trim() === String(dados.cliente_id).trim())\n  : null;\nconst porEmail = linhas.find(l =>\n  String(l.email || '').trim().toLowerCase() === String(dados.email || '').trim().toLowerCase()\n  && String(l.email || '').trim() !== ''\n);\nconst existente = porId || porEmail;\n\n// Próximo cliente_id em sequência\nconst nums = linhas\n  .map(l => String(l.cliente_id || '').match(/CLI-(\\d+)/))\n  .filter(Boolean)\n  .map(m => parseInt(m[1], 10));\nconst proximo = 'CLI-' + String((nums.length ? Math.max(...nums) : 0) + 1).padStart(3, '0');\n\n// Preserva zeros à esquerda: o apóstrofo faz o Sheets tratar como texto\nconst comoTexto = {};\n['representante_cpf', 'cnpj', 'telefone'].forEach(k => {\n  if (dados[k]) comoTexto[k] = \"'\" + soDig(dados[k]);\n});\n\nconst acao = existente ? 'atualizar' : 'criar';\nconst id = existente ? existente.cliente_id : proximo;\nconst hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });\n\nconst saida = Object.assign({}, dados, comoTexto, {\n  cliente_id: id,\n  acao: acao,\n  evento: evento,\n  atualizado_em: hoje\n});\n\n// v4: a coluna \"endereco\" não existe mais na aba cadastro.\n// Sem esta linha, o endereço enviado pelo site some sem gerar erro nenhum.\nif (dados.endereco) {\n  saida.endereco_faturamento = dados.endereco;\n  delete saida.endereco;\n}\n\n// v4: a IA só lê linhas com ativo = SIM. Um contrato novo entra desligado\n// e só é ligado no go-live, depois do onboarding.\nif (!existente) {\n  saida.ativo = 'NAO';\n} else if (existente.ativo) {\n  saida.ativo = existente.ativo;\n}\n\n// Trial: a modalidade vem do botão que o cliente apertou no site ('teste' ou 'contratado').\n// Quem já passou da fase inicial (em teste, ativo, pago...) NÃO pode ter status nem modalidade\n// trocados por um novo envio do formulário: um reenvio derrubaria um cliente que já paga.\nconst ETAPAS_INICIAIS = ['', 'Lead sem aceite', 'Aceite registrado', 'Dados apagados'];   // 'Dados apagados': voltou a se cadastrar depois da exclusão\nconst jaAvancou = !!existente && !ETAPAS_INICIAIS.includes(String(existente.status || '').trim());\nconst modalidade = ['teste', 'contratado'].includes(String(dados.modalidade || '').trim().toLowerCase())\n  ? String(dados.modalidade).trim().toLowerCase() : '';\nif (evento === 'aceite') {\n  if (jaAvancou) {\n    saida.status = existente.status;\n    saida.modalidade = existente.modalidade || '';   // vazio não é gravado: a planilha mantém o que tem\n  } else {\n    saida.modalidade = modalidade;\n    if (modalidade === 'teste') saida.status = 'Em teste';\n  }\n} else {\n  saida.modalidade = '';\n}\n\n// Cláusula 4.13: um teste por cliente. Não dá para barrar no formulário, então avisa você\n// quando o mesmo CNPJ/CPF já tem outro cadastro que testou ou foi ao ar.\nif (evento === 'aceite' && modalidade === 'teste') {\n  const cnpjNovo = soDig(dados.cnpj), cpfNovo = soDig(dados.representante_cpf);\n  const outro = linhas.find(l => String(l.cliente_id || '').trim() !== String(id).trim()\n    && ((cnpjNovo.length === 14 && soDig(l.cnpj) === cnpjNovo) || (cpfNovo.length === 11 && soDig(l.representante_cpf) === cpfNovo))\n    && (String(l.modalidade || '').trim() === 'teste' || String(l.data_golive || '').trim() !== ''));\n  if (outro) saida._repetido_de = outro.cliente_id;      // começa com _ e não está na lista de colunas: só vai para o Telegram\n  // A mesma linha já teve teste antes (por exemplo, voltou depois de os dados serem apagados).\n  else if (existente && (String(existente.modalidade || '').trim() === 'teste' || String(existente.data_golive || '').trim() || String(existente.expurgo_em || '').trim()))\n    saida._repetido_de = existente.cliente_id + ', este mesmo cadastro';\n}\n\n// Cliente que já passou da fase inicial: um reenvio do formulário (ou um novo lead com o mesmo e-mail)\n// não pode trocar plano, valores, ciclo nem o registro do aceite original (cláusula 1.3).\n// O 9/9 levaria o valor novo para o Asaas no dia seguinte.\nif (jaAvancou) {\n  ['plano', 'valor_mensal', 'valor_setup', '_ciclo', '_forma_pagamento', 'observacoes', 'aprovacao_conteudo',\n   'data_aprovacao', 'produto', 'tipo_negocio', 'data_aceite', 'versao_termos', 'ip_aceite', 'aceite_dpa',\n   '_aceite_termos', 'status', 'modalidade'].forEach(k => { delete saida[k]; });\n  saida._ja_avancou = true;    // sem comprovante nem aviso de \"contratação nova\"\n}\n\n// No evento \"lead\" não sobrescreve dados do aceite que já existam\nif (evento === 'lead' && existente) {\n  saida.status = existente.status || 'Lead sem aceite';\n}\n\n// Textos de valor para o comprovante e o Telegram (não vão para a planilha).\nconst anual = String(dados._ciclo || '').toLowerCase() === 'anual';\nconst avista = String(dados._forma_pagamento || '').toLowerCase() === 'avista';\nconst setupNum = Number(String(dados.valor_setup || '').replace(/[^\\d,]/g, '').replace(',', '.')) || 0;\nsaida._rotulo_valor = !anual ? 'Mensalidade' : (avista ? 'Valor anual, à vista' : 'Parcela mensal (12x)');\nsaida._sufixo_valor = avista ? '/ano' : '/mês';\nsaida._implantacao_txt = setupNum > 0 ? 'R$ ' + dados.valor_setup + ', uma única vez' : 'Isenta';\nsaida._link_termos = 'https://rxsync.com.br/termos/' + String(dados.versao_termos || '').trim() + '.html';\n\nreturn [{ json: saida }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        192
+      ],
+      "id": "7bc66b22-7458-47a5-9f91-19424311288b",
+      "name": "Montar linha"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b5a3c50c-3edf-4bc6-907e-9227a6709c77",
+              "leftValue": "={{ $json.acao }}",
+              "rightValue": "criar",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        192
+      ],
+      "id": "a3caceb4-d724-465b-903e-b8d5116e57ea",
+      "name": "É novo?"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, cliente_id: $('Montar linha').item.json.cliente_id }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1344,
+        96
+      ],
+      "id": "6a1d6cf9-acd6-4907-9231-09847a7b466e",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1120,
+        336
+      ],
+      "id": "acc9a255-bb13-435f-a2d0-56138a52b887",
+      "name": "Atualizar cadastro",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "notes": "Se o 'Column to match on' vier vazio depois de importar, selecione cliente_id na mão."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "\n// Passa adiante só o que veio preenchido, mais o cliente_id que casa a linha.\n// Sem isto, o payload do aceite (que manda inbox_id, numero_whatsapp e\n// website_token vazios) apaga esses campos de quem já está conectado.\nconst item = $input.item.json;\nconst anterior = $('Montar linha').first().json;\n\n// Só grava em colunas que existem na aba cadastro (acao, evento, _evento etc. ficam só em memória).\nconst COLUNAS = new Set([\"cliente_id\", \"inbox_id\", \"status\", \"plano\", \"razao_social\", \"cnpj\", \"endereco_faturamento\", \"representante_nome\", \"representante_cpf\", \"email\", \"telefone\", \"data_aceite\", \"versao_termos\", \"ip_aceite\", \"aceite_dpa\", \"valor_mensal\", \"valor_setup\", \"data_golive\", \"resp_tecnico_nome\", \"resp_tecnico_conselho\", \"numero_whatsapp\", \"numero_reserva\", \"sistema_gestao\", \"usuarios_painel\", \"website_token\", \"aprovacao_conteudo\", \"data_aprovacao\", \"observacoes\", \"endereco_atendimento\", \"ativo\", \"atualizado_em\", \"nome_exibicao\", \"tipo_negocio\", \"descricao_curta\", \"servicos\", \"nao_oferecemos\", \"profissionais\", \"como_chegar\", \"horario_funcionamento\", \"horario_humano\", \"formas_pagamento\", \"convenios_parcerias\", \"politica_agendamento\", \"politica_precos\", \"tom_de_voz\", \"saudacao\", \"restricoes\", \"nunca_dizer\", \"gatilhos_escalonamento\", \"gatilhos_urgencia\", \"resposta_urgencia\", \"mensagem_fora_horario\", \"telefone_urgencia\", \"whatsapp_alerta\", \"termo_profissional\", \"catalogo_de_vendas\", \"dados_obrigatorios_agendamento\", \"_tipo_pessoa\", \"_ciclo\", \"_forma_pagamento\", \"_nome_fantasia\", \"_cep\", \"_logradouro\", \"_numero\", \"_complemento\", \"_bairro\", \"_cidade\", \"_uf\", \"_aceite_termos\", \"_origem\", \"_user_agent\", \"duracao_padrao_min\", \"antecedencia_minima_h\", \"janela_agendamento_dias\", \"buffer_min\", \"token_conexao\", \"instancia_evolution\", \"produto\", \"token_onboarding\", \"onboarding_status\", \"onboarding_expira\", \"numeros_sem_ia\", \"token_autoedicao\", \"inbox_id_whatsapp\", \"inbox_id_teste\", \"modalidade\", \"trial_fim\", \"trial_aviso\"]);\nconst limpo = {};\nfor (const [k, v] of Object.entries(item)) {\n  if (!COLUNAS.has(k)) continue;\n  if (v === null || v === undefined) continue;\n  if (typeof v === 'string' && v.trim() === '') continue;\n  limpo[k] = v;\n}\nlimpo.cliente_id = item.cliente_id || anterior.cliente_id;\nreturn { json: limpo };\n"
+      },
+      "id": "a9f089e4-c5f5-4043-a877-eae9d70b88c0",
+      "name": "Só o que veio preenchido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e-aceite",
+              "leftValue": "={{ $('Montar linha').first().json.evento === 'aceite' && !$('Montar linha').first().json._ja_avancou ? 'aceite' : 'nao' }}",
+              "rightValue": "aceite",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "34e47885-a060-41e6-a9b8-cc765061d90e",
+      "name": "É aceite?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1344,
+        288
+      ],
+      "notes": "O formulário dispara duas vezes: 'lead' na etapa 1 e 'aceite' no fim. Só o aceite gera comprovante, e só para quem ainda está na fase inicial (reenvio de cliente existente não gera)."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$('Montar linha').first().json.email], reply_to: 'contato@rxsync.com.br', subject: ($('Montar linha').first().json.modalidade === 'teste' ? 'Seu teste grátis de 7 dias foi registrado — RXSync' : 'Sua contratação foi registrada — RXSync'), html: $json.corpo }) }}",
+        "options": {}
+      },
+      "id": "e0cfce3c-8824-49ec-ad9b-e08d8f11955b",
+      "name": "Enviar comprovante",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2016,
+        288
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "go96Vh6kalFyVktS",
+          "name": "Resend"
+        }
+      },
+      "notes": "API HTTP do Resend, com a chave na credencial \"Resend\" (Header Auth)."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "vendas"
+            },
+            {
+              "name": "texto",
+              "value": "={{ $('Montar linha').first().json.modalidade === 'teste' ? '🧪 Teste novo (7 dias grátis)' : '🎉 Contratação nova' }}\n\n{{ $('Montar linha').first().json._nome_fantasia || $('Montar linha').first().json.razao_social }}\nCliente: {{ $('Montar linha').first().json.cliente_id }}\nProduto: {{ $('Montar linha').first().json.produto }} — plano {{ $('Montar linha').first().json.plano }}\n\nR$ {{ $('Montar linha').first().json.valor_mensal }}{{ $('Montar linha').first().json._sufixo_valor }} · implantação: {{ $('Montar linha').first().json._implantacao_txt }}{{ $('Montar linha').first().json.modalidade === 'teste' ? ' (depois do teste)' : '' }}\n\n{{ $('Montar linha').first().json.representante_nome }}\n{{ $('Montar linha').first().json.email }}\n{{ $('Montar linha').first().json.telefone }}\n{{ $('Montar linha').first().json._cidade }}/{{ $('Montar linha').first().json._uf }}\n\nTermos {{ $('Montar linha').first().json.versao_termos }} aceitos em {{ $('Montar linha').first().json.data_aceite }}\n\n{{ $('Montar linha').first().json.modalidade === 'teste' ? 'Próximo passo: nenhum. Status Em teste, o onboarding dispara sozinho. Os 7 dias contam a partir do go-live. Nada a cobrar agora.' : 'Próximo passo: nenhum. O 8/9 cria a cobrança no Asaas e manda o link por e-mail; quando o pagamento cair, o status vira Pago e o onboarding dispara sozinho.' }}\n\n{{ $('Montar linha').first().json._repetido_de ? '⚠️ Possível teste repetido: mesmo CNPJ/CPF do ' + $('Montar linha').first().json._repetido_de + ' (cláusula 4.13). O link de onboarding sai em até 10 minutos; para barrar, mude o status desta linha agora.' : '' }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2240,
+        288
+      ],
+      "id": "f7fe83f2-9c3d-4b28-a1fe-c4c8b9463c6e",
+      "name": "Avisar no Telegram",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "corpo",
+              "name": "corpo",
+              "value": "=<div style=\"font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;color:#334155;line-height:1.6\">\n\n<p style=\"font-size:18px;color:#0f172a;margin:0 0 20px\"><strong>Contratação registrada, {{ $('Montar linha').first().json.representante_nome }}.</strong></p>\n\n<p>Recebemos sua contratação da RXSync. Guarde este e-mail: ele é o comprovante do que foi acordado.</p>\n\n<table style=\"width:100%;border-collapse:collapse;margin:24px 0;font-size:15px\">\n  <tr><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;color:#64748b\">Plano</td><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;text-align:right\"><strong>{{ $('Montar linha').first().json.plano }}</strong></td></tr>\n  <tr><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;color:#64748b\">{{ $('Montar linha').first().json._rotulo_valor }}</td><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;text-align:right\"><strong>R$ {{ $('Montar linha').first().json.valor_mensal }}</strong></td></tr>\n  <tr><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;color:#64748b\">Implantação</td><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;text-align:right\"><strong>{{ $('Montar linha').first().json._implantacao_txt }}</strong></td></tr>\n  <tr><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;color:#64748b\">Termos aceitos</td><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;text-align:right\"><a href=\"{{ $('Montar linha').first().json._link_termos }}\" style=\"color:#059669\">versão {{ $('Montar linha').first().json.versao_termos }}</a></td></tr>\n  <tr><td style=\"padding:8px 0;color:#64748b\">Seu código</td><td style=\"padding:8px 0;text-align:right\">{{ $('Montar linha').first().json.cliente_id }}</td></tr>\n</table>\n\n<p style=\"font-size:17px;color:#0f172a;margin:28px 0 8px\"><strong>O que acontece agora</strong></p>\n<p>Assim que o pagamento for confirmado, você recebe um link para nos contar como o seu negócio funciona: serviços, preços, horários e o jeito de atender. É o que ensina a assistente a falar como você.</p>\n<p>Depois disso, mandamos um segundo link para conectar o WhatsApp. Aí ela entra no ar.</p>\n\n<div style=\"background:#f8fafc;border-left:3px solid #7c3aed;padding:14px 18px;margin:28px 0;font-size:14px\">\n  <strong style=\"color:#0f172a\">Você tem 7 dias para desistir.</strong><br>\n  Se mudar de ideia em até 7 dias corridos a partir de hoje, devolvemos tudo, sem custo e sem precisar explicar. É só responder este e-mail.\n</div>\n\n<p>Qualquer dúvida, responda aqui mesmo. Uma pessoa lê.</p>\n\n<p style=\"margin-top:28px\">Luan<br><span style=\"color:#64748b\">RXSync</span></p>\n\n<p style=\"font-size:12px;color:#94a3b8;margin-top:32px;border-top:1px solid #e2e8f0;padding-top:16px\">\nRXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78<br>\n<a href=\"{{ $('Montar linha').first().json._link_termos }}\" style=\"color:#94a3b8\">Termos de Uso versão {{ $('Montar linha').first().json.versao_termos }}</a>, aceitos em {{ $('Montar linha').first().json.data_aceite }}\n</p>\n\n</div>",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2cbedde6-dd98-4f40-b64b-bebd97e770d6",
+      "name": "Montar corpo do e-mail",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1792,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a92c843b-b58b-41f4-a3ef-bcefe6a98a44",
+              "leftValue": "={{ $json.body.acao }}",
+              "rightValue": "checar_email",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "c600c440-ed07-4bfd-a67e-68862036b788",
+      "name": "É checagem de e-mail?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -224,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM cadastro ORDER BY row_number;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "7a93c8ec-70b8-4e00-96d5-560484b30a89",
+      "name": "Ler cadastros (checagem)",
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst email = String($('Webhook').first().json.body.email || '').trim().toLowerCase();\nconst linhas = $input.all().map(i => i.json);\nconst existe = !!email && linhas.some(l =>\n  String(l.email || '').trim().toLowerCase() === email && String(l.email || '').trim() !== ''\n);\nreturn [{ json: { existe } }];\n"
+      },
+      "id": "1534623b-c506-475e-959a-6d6ab5354285",
+      "name": "Achar por e-mail",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ existe: $json.existe }) }}",
+        "options": {}
+      },
+      "id": "ecb27906-673f-4ca9-9bd8-4dd1ed7b058a",
+      "name": "Responder checagem",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        448,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM cadastro ORDER BY row_number;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        224,
+        192
+      ],
+      "id": "e8fe3e1d-0d65-47de-b102-11d5d19def02",
+      "name": "Ler cadastros",
+      "retryOnFail": true,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT rx_planilha_inserir('cadastro', $1::jsonb) AS linhas;",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1120,
+        48
+      ],
+      "id": "cc70d1f8-6b0d-4485-a0fc-fa2e045f8e27",
+      "name": "Append row in sheet",
+      "retryOnFail": true,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Só grava em colunas que existem na aba cadastro (acao, evento, _evento etc. ficam só em memória).\nconst COLUNAS = new Set([\"cliente_id\", \"inbox_id\", \"status\", \"plano\", \"razao_social\", \"cnpj\", \"endereco_faturamento\", \"representante_nome\", \"representante_cpf\", \"email\", \"telefone\", \"data_aceite\", \"versao_termos\", \"ip_aceite\", \"aceite_dpa\", \"valor_mensal\", \"valor_setup\", \"data_golive\", \"resp_tecnico_nome\", \"resp_tecnico_conselho\", \"numero_whatsapp\", \"numero_reserva\", \"sistema_gestao\", \"usuarios_painel\", \"website_token\", \"aprovacao_conteudo\", \"data_aprovacao\", \"observacoes\", \"endereco_atendimento\", \"ativo\", \"atualizado_em\", \"nome_exibicao\", \"tipo_negocio\", \"descricao_curta\", \"servicos\", \"nao_oferecemos\", \"profissionais\", \"como_chegar\", \"horario_funcionamento\", \"horario_humano\", \"formas_pagamento\", \"convenios_parcerias\", \"politica_agendamento\", \"politica_precos\", \"tom_de_voz\", \"saudacao\", \"restricoes\", \"nunca_dizer\", \"gatilhos_escalonamento\", \"gatilhos_urgencia\", \"resposta_urgencia\", \"mensagem_fora_horario\", \"telefone_urgencia\", \"whatsapp_alerta\", \"termo_profissional\", \"catalogo_de_vendas\", \"dados_obrigatorios_agendamento\", \"_tipo_pessoa\", \"_ciclo\", \"_forma_pagamento\", \"_nome_fantasia\", \"_cep\", \"_logradouro\", \"_numero\", \"_complemento\", \"_bairro\", \"_cidade\", \"_uf\", \"_aceite_termos\", \"_origem\", \"_user_agent\", \"duracao_padrao_min\", \"antecedencia_minima_h\", \"janela_agendamento_dias\", \"buffer_min\", \"token_conexao\", \"instancia_evolution\", \"produto\", \"token_onboarding\", \"onboarding_status\", \"onboarding_expira\", \"numeros_sem_ia\", \"token_autoedicao\", \"inbox_id_whatsapp\", \"inbox_id_teste\", \"modalidade\", \"trial_fim\", \"trial_aviso\"]);\nconst item = $input.item.json;\nconst saida = {};\nfor (const k of Object.keys(item)) if (COLUNAS.has(k)) saida[k] = item[k];\nreturn { json: saida };"
+      },
+      "id": "62728387-6260-4e49-8af3-0316c25066d3",
+      "name": "Só colunas da planilha",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "fb57cb56-97a9-4442-b936-ec6de5d30b34",
+              "leftValue": "={{ $('Montar linha').first().json.modalidade }}",
+              "rightValue": "teste",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "409c22ed-3c07-4a16-986f-8ae8851f0b46",
+      "name": "É teste?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1568,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6520175f-b716-460c-bdb8-22410920ae47",
+              "name": "corpo",
+              "value": "=<div style=\"font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;color:#334155;line-height:1.6\">\n\n<p style=\"font-size:18px;color:#0f172a;margin:0 0 20px\"><strong>Teste grátis registrado, {{ $('Montar linha').first().json.representante_nome }}.</strong></p>\n\n<p>Recebemos seu cadastro. Você vai testar a assistente do {{ $('Montar linha').first().json._nome_fantasia || $('Montar linha').first().json.razao_social }} por 7 dias, sem pagar nada agora. Guarde este e-mail: ele registra o que foi acordado.</p>\n\n<table style=\"width:100%;border-collapse:collapse;margin:24px 0;font-size:15px\">\n  <tr><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;color:#64748b\">Plano escolhido</td><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;text-align:right\"><strong>{{ $('Montar linha').first().json.plano }}</strong></td></tr>\n  <tr><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;color:#64748b\">{{ $('Montar linha').first().json._rotulo_valor }}, se continuar</td><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;text-align:right\"><strong>R$ {{ $('Montar linha').first().json.valor_mensal }}</strong></td></tr>\n  <tr><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;color:#64748b\">Implantação, se continuar</td><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;text-align:right\"><strong>{{ $('Montar linha').first().json._implantacao_txt }}</strong></td></tr>\n  <tr><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;color:#64748b\">Termos aceitos</td><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;text-align:right\"><a href=\"{{ $('Montar linha').first().json._link_termos }}\" style=\"color:#059669\">versão {{ $('Montar linha').first().json.versao_termos }}</a></td></tr>\n  <tr><td style=\"padding:8px 0;color:#64748b\">Seu código</td><td style=\"padding:8px 0;text-align:right\">{{ $('Montar linha').first().json.cliente_id }}</td></tr>\n</table>\n\n<p style=\"font-size:17px;color:#0f172a;margin:28px 0 8px\"><strong>O que acontece agora</strong></p>\n<p>Em poucos minutos você recebe um link para nos contar como o seu negócio funciona: serviços, preços, horários e o jeito de atender. É o que ensina a assistente a falar como você.</p>\n<p>Depois, mandamos um segundo link para conectar o WhatsApp. Os 7 dias começam a contar quando ela entrar no ar.</p>\n\n<div style=\"background:#f8fafc;border-left:3px solid #7c3aed;padding:14px 18px;margin:28px 0;font-size:14px\">\n  <strong style=\"color:#0f172a\">Sem cartão e sem cobrança automática.</strong><br>\n  Antes de o teste acabar, avisamos. Se quiser continuar, enviamos as instruções de pagamento. Se não quiser, a assistente é pausada e nada é cobrado.\n</div>\n\n<p>Qualquer dúvida, responda aqui mesmo. Uma pessoa lê.</p>\n\n<p style=\"margin-top:28px\">Luan<br><span style=\"color:#64748b\">RXSync</span></p>\n\n<p style=\"font-size:12px;color:#94a3b8;margin-top:32px;border-top:1px solid #e2e8f0;padding-top:16px\">\nRXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78<br>\n<a href=\"{{ $('Montar linha').first().json._link_termos }}\" style=\"color:#94a3b8\">Termos de Uso versão {{ $('Montar linha').first().json.versao_termos }}</a>, aceitos em {{ $('Montar linha').first().json.data_aceite }}\n</p>\n\n</div>",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c16372b1-8b8b-43e4-927c-7ad06ed11ec3",
+      "name": "Montar e-mail de teste",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1792,
+        192
+      ],
+      "notes": "Comprovante do teste grátis. O e-mail de contratação paga continua no nó abaixo."
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "É checagem de e-mail?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar": {
+      "main": [
+        [
+          {
+            "node": "Ler cadastros",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar linha": {
+      "main": [
+        [
+          {
+            "node": "É novo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É novo?": {
+      "main": [
+        [
+          {
+            "node": "Só colunas da planilha",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Só o que veio preenchido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualizar cadastro": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "É aceite?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Só o que veio preenchido": {
+      "main": [
+        [
+          {
+            "node": "Atualizar cadastro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É aceite?": {
+      "main": [
+        [
+          {
+            "node": "É teste?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar corpo do e-mail": {
+      "main": [
+        [
+          {
+            "node": "Enviar comprovante",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar comprovante": {
+      "main": [
+        [
+          {
+            "node": "Avisar no Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É checagem de e-mail?": {
+      "main": [
+        [
+          {
+            "node": "Ler cadastros (checagem)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler cadastros (checagem)": {
+      "main": [
+        [
+          {
+            "node": "Achar por e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Achar por e-mail": {
+      "main": [
+        [
+          {
+            "node": "Responder checagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler cadastros": {
+      "main": [
+        [
+          {
+            "node": "Montar linha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "É aceite?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Só colunas da planilha": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É teste?": {
+      "main": [
+        [
+          {
+            "node": "Montar e-mail de teste",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Montar corpo do e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar e-mail de teste": {
+      "main": [
+        [
+          {
+            "node": "Enviar comprovante",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}

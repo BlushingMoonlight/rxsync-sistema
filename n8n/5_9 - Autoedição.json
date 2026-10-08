@@ -1,0 +1,2361 @@
+{
+  "id": "StNMIaFCMLq9KHJM",
+  "name": "5/9 - Autoedição",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "autoedicao",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "d93d28da-4a8f-48ad-bbf6-00e690cb9495",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -1568,
+        416
+      ],
+      "webhookId": "c6b20506-7bd6-4d6b-8999-991156a93df5"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst b = $json.body || {};\nconst origem = $json.headers?.['x-rxsync-origem'] || '';\nconst acao = String(b.acao || '').trim();\n\nif (origem !== 'rxsync-site-2026')\n  return [{ json: { ok: false, mensagem: 'Requisição não reconhecida.', _parar: true } }];\n\nif (!['abrir', 'salvar', 'reenviar', 'agenda_listar', 'agenda_criar', 'agenda_editar', 'agenda_cancelar', 'agenda_excluir', 'agenda_excluir_cancelados', 'agenda_documentos', 'agenda_documento_excluir', 'agenda_fila', 'agenda_avaliacoes', 'agenda_visto', 'agenda_grade_listar', 'agenda_grade_salvar', 'agenda_feriados_ver', 'agenda_feriados_salvar', 'indicadores', 'assinatura_ver', 'assinatura_trocar_plano', 'assinatura_cancelar', 'assinatura_desistir', 'assinatura_pedido', 'assinatura_pagar_teste'].includes(acao))\n  return [{ json: { ok: false, mensagem: 'Ação inválida.', _parar: true } }];\n\nif (acao === 'reenviar') {\n  const email = String(b.email || '').trim().toLowerCase();\n  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))\n    return [{ json: { ok: false, mensagem: 'Digite um e-mail válido.', _parar: true } }];\n  return [{ json: { ok: true, acao, email, _parar: false } }];\n}\n\nconst token = String(b.token || '').trim();\nif (!/^[A-Za-z0-9]{28}$/.test(token))\n  return [{ json: { ok: false, mensagem: 'Este link está incompleto. Use o link exato que você salvou, sem cortar nenhuma parte.', _parar: true } }];\n\nreturn [{ json: { ok: true, acao, token, dados: b.dados || {}, _parar: false } }];\n"
+      },
+      "id": "f4be7c6a-4128-4bc4-9a12-efdcac27f9c3",
+      "name": "Porteiro",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1344,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "p1",
+              "leftValue": "={{ $json._parar }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "77d89023-847f-4a4b-bfcd-b46ea1b09f8d",
+      "name": "Passou no porteiro?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1120,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM cadastro ORDER BY row_number;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -896,
+        336
+      ],
+      "id": "3100242f-ba67-41a5-8639-8db46c8b8d0d",
+      "name": "Ler cadastros",
+      "retryOnFail": true,
+      "alwaysOutputData": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "r1",
+              "leftValue": "={{ $('Porteiro').first().json.acao }}",
+              "rightValue": "reenviar",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "f2730eb3-beaa-4928-a21d-790ae57ed766",
+      "name": "É reenvio?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -672,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst ctx = $('Porteiro').first().json;\nconst linhas = $input.all().map(i => i.json).filter(l => l && l.cliente_id);\nconst cliente = linhas.find(l => String(l.email || '').trim().toLowerCase() === ctx.email && l.token_autoedicao);\nif (!cliente) return [{ json: { encontrado: false } }];\nconst BASE_SITE = 'https://rxsync.com.br/autoedicao.html'; // ajuste se o link final ficar em outro endereço\nreturn [{ json: {\n  encontrado: true, email: cliente.email,\n  nome_exibicao: cliente.nome_exibicao || cliente._nome_fantasia || cliente.razao_social,\n  link: BASE_SITE + '?t=' + cliente.token_autoedicao\n}}];\n"
+      },
+      "id": "1cfff613-0c12-4c11-8e94-58a056a2a5e1",
+      "name": "Achar por email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -448,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e1",
+              "leftValue": "={{ $json.encontrado }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "2cc2bff4-a65a-4fc6-8cf8-9b8d601a9a5f",
+      "name": "Encontrou?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -224,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "corpo",
+              "name": "corpo",
+              "type": "string",
+              "value": "=<div style=\"font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;color:#334155;line-height:1.6\">\n<p style=\"font-size:18px;color:#0f172a;margin:0 0 20px\"><strong>Aqui está seu link, {{ $json.nome_exibicao }}.</strong></p>\n<p>Use-o sempre que quiser atualizar as informações da sua assistente.</p>\n<p style=\"margin:32px 0\"><a href=\"{{ $json.link }}\" style=\"background:#059669;color:#fff;padding:14px 28px;border-radius:8px;text-decoration:none;font-weight:600;display:inline-block\">Editar minhas informações</a></p>\n<p style=\"font-size:13px;color:#94a3b8\">Guarde este e-mail — é o mesmo link sempre, não precisa pedir de novo (mas pode pedir quantas vezes quiser, se perder).</p>\n\n<p style=\"font-size:12px;color:#94a3b8;margin-top:32px;border-top:1px solid #e2e8f0;padding-top:16px\">\nRXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78\n</p>\n</div>\n"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d32e0d19-a94f-45fc-a0e9-ef6910ea459a",
+      "name": "Montar e-mail de recuperação",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$('Achar por email').first().json.email], reply_to: 'contato@rxsync.com.br', subject: 'Seu link para editar as informações da assistente', html: $json.corpo }) }}",
+        "options": {}
+      },
+      "id": "04fc1fb5-e5be-4d28-a6a7-9a6ceaea22d2",
+      "name": "Enviar e-mail de recuperação",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        224,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "go96Vh6kalFyVktS",
+          "name": "Resend"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, mensagem: 'Se esse e-mail estiver cadastrado, você vai receber o link em instantes.' }) }}",
+        "options": {}
+      },
+      "id": "98ec007c-48e5-4cb4-8718-ae5d5c2f003e",
+      "name": "Responder recuperação",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        448,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst ctx = $('Porteiro').first().json;\nconst linhas = $input.all().map(i => i.json).filter(l => l && l.cliente_id);\nconst cliente = linhas.find(l => String(l.token_autoedicao || '').trim() === ctx.token);\n\nif (!cliente)\n  return [{ json: { ok: false, mensagem: 'Link não encontrado. Confere se copiou o link certo, ou peça outro pelo e-mail cadastrado.', _parar: true } }];\n\nconst LIMITES = { Essencial: 500, Gestao: 2000, Enterprise: 10000 };\nconst limiteCatalogo = LIMITES[cliente.plano] || 500;\n\nconst EDITAVEIS = [\"email\", \"telefone\", \"numero_reserva\", \"resp_tecnico_nome\", \"resp_tecnico_conselho\", \"sistema_gestao\", \"usuarios_painel\", \"nome_exibicao\", \"descricao_curta\", \"servicos\", \"nao_oferecemos\", \"profissionais\", \"como_chegar\", \"endereco_atendimento\", \"horario_funcionamento\", \"horario_humano\", \"pausa_humano_horas\", \"formas_pagamento\", \"convenios_parcerias\", \"politica_agendamento\", \"politica_precos\", \"tom_de_voz\", \"saudacao\", \"restricoes\", \"nunca_dizer\", \"gatilhos_escalonamento\", \"gatilhos_urgencia\", \"resposta_urgencia\", \"mensagem_fora_horario\", \"telefone_urgencia\", \"whatsapp_alerta\", \"fuso_horario\", \"duracao_padrao_min\", \"antecedencia_minima_h\", \"janela_agendamento_dias\", \"buffer_min\", \"catalogo_de_vendas\", \"numeros_sem_ia\", \"lembrete_horarios\", \"followup_horas\", \"link_privacidade\", \"pesquisa_ativa\", \"pesquisa_horas\", \"pesquisa_nota_minima\", \"link_avaliacao_google\", \"assistente_dono_ativa\", \"dono_whatsapp\", \"dono_pode_editar\", \"briefing_horario\", \"briefing_dias\", \"link_agendamento_ativo\", \"link_agendamento\"];\nconst READONLY  = [\"razao_social\", \"cnpj\", \"representante_nome\", \"representante_cpf\", \"endereco_faturamento\", \"plano\", \"valor_mensal\", \"numero_whatsapp\"];\n\nconst editaveis = {};\nfor (const k of EDITAVEIS) editaveis[k] = cliente[k] ?? '';\nconst somenteLeitura = {};\nfor (const k of READONLY) somenteLeitura[k] = cliente[k] ?? '';\n// Plano e valor em texto legível (a planilha guarda \"Gestao\" e só o número).\nconst NOMES_PLANO = { essencial: 'Essencial', gestao: 'Gestão Inteligente', enterprise: 'Enterprise' };\nconst pTxt = String(cliente.plano || '').trim();\nsomenteLeitura.plano = NOMES_PLANO[pTxt.toLowerCase().replace('ã', 'a')] || pTxt;\nconst vTxt = String(cliente.valor_mensal || '').trim();\nconst cicloAnual = String(cliente._ciclo || '').trim().toLowerCase() === 'anual';\nconst aVista = cicloAnual && String(cliente._forma_pagamento || '').trim().toLowerCase() === 'avista';\nsomenteLeitura.valor_mensal = vTxt ? `R$ ${vTxt}${aVista ? ' por ano (à vista)' : (cicloAnual ? '/mês (anual em 12x)' : '/mês')}` : '';\n\n// Situação da conta para o banner do painel: teste em andamento, teste encerrado ou nada (cliente normal).\nconst diaIso = x => {\n  const t = String(x || '').trim();\n  let m = t.match(/^(\\d{4})-(\\d{2})-(\\d{2})/);\n  if (m) return `${m[1]}-${m[2]}-${m[3]}`;\n  m = t.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/);\n  return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : '';\n};\nconst hojeSP = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });\nconst fimIso = diaIso(cliente.trial_fim);\nconst emTeste = String(cliente.modalidade || '').trim().toLowerCase() === 'teste';\nlet situacao = '';\nlet diasRestantes = null;\nif (emTeste) {\n  const st = String(cliente.status || '').trim();\n  if (st === 'Teste encerrado') situacao = 'teste_encerrado';\n  else if (fimIso) {\n    diasRestantes = Math.round((new Date(fimIso + 'T12:00:00Z') - new Date(hojeSP + 'T12:00:00Z')) / 86400000);\n    situacao = diasRestantes < 0 ? 'teste_encerrado' : 'em_teste';\n  } else situacao = 'teste_aguardando';   // ainda não foi ao ar: os 7 dias não começaram\n}\nif (String(cliente.status || '').trim() === 'Suspenso') situacao = 'suspenso';\n// Dados da assinatura, só para uso no servidor (Conta › Plano e pagamento). Nunca vão inteiros para o navegador.\n// ASAAS — endereço da API. Sandbox: https://api-sandbox.asaas.com/v3 · Produção: https://api.asaas.com/v3\n// Para ir para produção, troque nos 5 lugares da nota \"Sair do sandbox\" (workflow 8/9).\nconst assin = { api: 'https://api-sandbox.asaas.com/v3' };\nfor (const k of ['plano', 'status', 'modalidade', 'ativo', '_ciclo', '_forma_pagamento', 'valor_mensal', 'asaas_cliente_id', 'asaas_assinatura_id', 'asaas_taxa_id', 'asaas_cobranca_em', 'asaas_link', 'cancelar_em', 'suspenso_em', 'trial_fim', 'trial_aviso', 'data_golive', 'email', 'representante_nome', 'nome_exibicao']) assin[k] = cliente[k] ?? '';\nconst conta = {\n  situacao,\n  trial_fim_br: fimIso ? fimIso.split('-').reverse().join('/') : '',\n  dias_restantes: diasRestantes,\n  no_ar: !!String(cliente.data_golive || '').trim()   // a tela Hoje mostra 'Falta conectar o WhatsApp' enquanto for false\n};\n\n// Caixa do Chatwoot usada nos indicadores. Depois do go-live, a do WhatsApp (pacientes de verdade),\n// mesmo que no momento o cadastro aponte para o ambiente de teste. Antes do go-live, a que está em uso\n// (normalmente a de teste): a do WhatsApp ainda não existe ou pode ser de uma conexão antiga já apagada.\nconst jaNoAr = !!String(cliente.data_golive || '').trim();\nconst inboxIndicadores = String((jaNoAr ? (cliente.inbox_id_whatsapp || cliente.inbox_id) : cliente.inbox_id) || '').trim();\n\nreturn [{ json: {\n  ok: true, _parar: false, acao: ctx.acao, dados: ctx.dados,\n  cliente_id: cliente.cliente_id, inbox_id: inboxIndicadores, plano: String(cliente.plano || '').trim(), limite_catalogo: limiteCatalogo,\n  // franquia de mensagens do mês (Anexo I; vazio = 5.000) e se a limitação da cláusula 11.4 está ligada\n  franquia: Number(String(cliente.franquia_mensagens || '').replace(/\\D/g, '')) || 5000,\n  limitar_franquia: String(cliente.limitar_franquia || '').trim().toUpperCase() === 'SIM',\n  dono_limite: Number(String(cliente.dono_limite_dia || '').replace(/\\D/g, '')) || 60,\n  token_conexao: cliente.token_conexao || '',\n  editaveis, somenteLeitura, conta, assin\n}}];\n"
+      },
+      "id": "3b70fdfe-727f-463e-be10-68a4a5cc9730",
+      "name": "Achar pelo token",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -448,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "p2",
+              "leftValue": "={{ $json._parar }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "343e4bd1-6c0c-4398-87c5-fc797f21e20f",
+      "name": "Token vale?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -224,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a1",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "abrir",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a2",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "salvar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a3",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "agenda_",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a4",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "indicadores",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a5",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "assinatura_",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "19286c9e-732c-47ee-b2f2-a2f0e2a3e1fb",
+      "name": "Abrir ou salvar?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        0,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, limite_catalogo: $json.limite_catalogo, token_conexao: $json.token_conexao, editaveis: $json.editaveis, somenteLeitura: $json.somenteLeitura, conta: $json.conta }) }}",
+        "options": {}
+      },
+      "id": "ea486277-68a3-43d1-a972-7fce9c2c0bb3",
+      "name": "Responder abertura",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        224,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst c = $('Achar pelo token').first().json;\nconst d = c.dados || {};\nconst txt = v => String(v == null ? '' : v).trim();\n\n// Só estes campos podem ser gravados pelo painel. O resto que vier do navegador é ignorado\n// (plano, valor_mensal, numero_whatsapp, ativo, inbox_id, tokens etc. nunca podem ser alterados por aqui).\nconst EDITAVEIS = [\"email\", \"telefone\", \"numero_reserva\", \"resp_tecnico_nome\", \"resp_tecnico_conselho\", \"sistema_gestao\", \"usuarios_painel\", \"nome_exibicao\", \"descricao_curta\", \"servicos\", \"nao_oferecemos\", \"profissionais\", \"como_chegar\", \"endereco_atendimento\", \"horario_funcionamento\", \"horario_humano\", \"pausa_humano_horas\", \"formas_pagamento\", \"convenios_parcerias\", \"politica_agendamento\", \"politica_precos\", \"tom_de_voz\", \"saudacao\", \"restricoes\", \"nunca_dizer\", \"gatilhos_escalonamento\", \"gatilhos_urgencia\", \"resposta_urgencia\", \"mensagem_fora_horario\", \"telefone_urgencia\", \"whatsapp_alerta\", \"fuso_horario\", \"duracao_padrao_min\", \"antecedencia_minima_h\", \"janela_agendamento_dias\", \"buffer_min\", \"catalogo_de_vendas\", \"numeros_sem_ia\", \"lembrete_horarios\", \"followup_horas\", \"link_privacidade\", \"pesquisa_ativa\", \"pesquisa_horas\", \"pesquisa_nota_minima\", \"link_avaliacao_google\", \"assistente_dono_ativa\", \"dono_whatsapp\", \"dono_pode_editar\", \"briefing_horario\", \"briefing_dias\", \"link_agendamento_ativo\", \"link_agendamento\"];\nconst LIMITES_CAMPOS = {\"nome_exibicao\": 80, \"descricao_curta\": 600, \"servicos\": 3000, \"nao_oferecemos\": 1500, \"profissionais\": 1200, \"endereco_atendimento\": 300, \"como_chegar\": 500, \"saudacao\": 400, \"tom_de_voz\": 800, \"horario_funcionamento\": 600, \"horario_humano\": 200, \"mensagem_fora_horario\": 600, \"link_privacidade\": 300, \"politica_precos\": 1500, \"formas_pagamento\": 600, \"convenios_parcerias\": 1000, \"politica_agendamento\": 1500, \"gatilhos_urgencia\": 800, \"resposta_urgencia\": 800, \"telefone_urgencia\": 20, \"gatilhos_escalonamento\": 800, \"whatsapp_alerta\": 20, \"restricoes\": 1500, \"nunca_dizer\": 800, \"numeros_sem_ia\": 300, \"link_avaliacao_google\": 300, \"link_agendamento\": 400, \"email\": 160, \"telefone\": 20, \"numero_reserva\": 20, \"resp_tecnico_nome\": 120, \"resp_tecnico_conselho\": 60, \"usuarios_painel\": 600, \"sistema_gestao\": 200, \"dono_whatsapp\": 60};\nconst ROTULOS_CAMPOS = {\"nome_exibicao\": \"Nome da clínica\", \"descricao_curta\": \"Apresentação\", \"servicos\": \"Serviços e consultas\", \"nao_oferecemos\": \"O que vocês não fazem\", \"profissionais\": \"Profissionais\", \"endereco_atendimento\": \"Endereço\", \"como_chegar\": \"Como chegar\", \"saudacao\": \"Primeira mensagem\", \"tom_de_voz\": \"Tom de voz\", \"horario_funcionamento\": \"Horário de funcionamento\", \"horario_humano\": \"Horário da equipe\", \"mensagem_fora_horario\": \"Fora do horário da equipe\", \"link_privacidade\": \"Política de privacidade da clínica\", \"politica_precos\": \"Preços\", \"formas_pagamento\": \"Formas de pagamento\", \"convenios_parcerias\": \"Convênios\", \"politica_agendamento\": \"Regras de agendamento\", \"gatilhos_urgencia\": \"O que é urgência\", \"resposta_urgencia\": \"Resposta de urgência\", \"telefone_urgencia\": \"Telefone de urgência\", \"gatilhos_escalonamento\": \"Quando chamar alguém da equipe\", \"whatsapp_alerta\": \"WhatsApp que recebe os avisos\", \"link_avaliacao_google\": \"Link de avaliação no Google\", \"restricoes\": \"Assuntos que ela evita\", \"nunca_dizer\": \"Palavras proibidas\", \"numeros_sem_ia\": \"Números que ela não responde\", \"link_agendamento\": \"Link de agendamento\", \"email\": \"E-mail da conta\", \"telefone\": \"Telefone do responsável\", \"numero_reserva\": \"Telefone da recepção\", \"resp_tecnico_nome\": \"Responsável técnico\", \"resp_tecnico_conselho\": \"Registro no conselho\", \"usuarios_painel\": \"Quem atende no WhatsApp\", \"sistema_gestao\": \"Sistema de gestão que vocês usam\", \"dono_whatsapp\": \"Números autorizados\"};\nconst linha = { cliente_id: c.cliente_id };\nlet pedirAjuda = false;\n\nif (d.pedir_ajuda_agendamento) pedirAjuda = true;\n\nfor (const chave of Object.keys(d)) {\n  if (chave === 'pedir_ajuda_agendamento') continue;\n  if (!EDITAVEIS.includes(chave)) continue;\n\n\n  // Limite de caracteres. Texto antigo que já passava do limite e não foi mexido continua aceito.\n  if (LIMITES_CAMPOS[chave]) {\n    const v = txt(d[chave]);\n    if (v.length > LIMITES_CAMPOS[chave] && v !== txt((c.editaveis || {})[chave]))\n      return [{ json: { ok: false, _parar: true, mensagem: `\"${ROTULOS_CAMPOS[chave] || chave}\" tem ${v.length} caracteres e o limite é ${LIMITES_CAMPOS[chave]}. Encurte um pouco e salve de novo.` } }];\n  }\n\n  if (chave === 'catalogo_de_vendas') {\n    const valor = txt(d[chave]);\n    if (valor.length > c.limite_catalogo) {\n      return [{ json: {\n        ok: false, _parar: true,\n        mensagem: `O campo de informações extras tem ${valor.length} caracteres, e o limite do plano é ${c.limite_catalogo}. Encurta um pouco e tenta de novo.`\n      }}];\n    }\n    linha.catalogo_de_vendas = valor;\n    continue;\n  }\n\n  if (chave === 'numeros_sem_ia') {\n    linha.numeros_sem_ia = txt(d[chave]).split(',').map(n => n.replace(/\\D/g, '')).filter(Boolean).join(',');\n    continue;\n  }\n\n  if (chave === 'whatsapp_alerta') {\n    const d8 = v => txt(v).replace(/\\D/g, '').slice(-8);\n    const atende = (c.somenteLeitura || {}).numero_whatsapp;\n    if (d8(d[chave]) && d8(d[chave]) === d8(atende))\n      return [{ json: { ok: false, _parar: true, mensagem: 'Esse é o mesmo número que a assistente atende. Use outro (por exemplo, o celular do médico ou da secretária), senão os avisos de urgência não chegam a ninguém.' } }];\n  }\n\n  if (['telefone_urgencia','whatsapp_alerta','numero_reserva'].includes(chave)) {\n    linha[chave] = txt(d[chave]);\n    continue;\n  }\n\n  if (chave === 'fuso_horario') {\n    const FUSOS = ['America/Sao_Paulo', 'America/Cuiaba', 'America/Manaus', 'America/Rio_Branco', 'America/Noronha'];\n    const v = txt(d[chave]);\n    if (!FUSOS.includes(v)) return [{ json: { ok: false, _parar: true, mensagem: 'Fuso horário inválido. Escolha uma das opções da lista.' } }];\n    linha.fuso_horario = v;\n    continue;\n  }\n\n  if (chave === 'lembrete_horarios') {\n    // Lista separada por vírgula: horas antes da consulta (1 a 72) e/ou M (manhã do dia). Vazio = padrão (24 e 2). \"nao\" = desligado.\n    const bruto = txt(d[chave]).toLowerCase();\n    if (!bruto) { linha.lembrete_horarios = ''; continue; }\n    if (['nao', 'não', '0'].includes(bruto)) { linha.lembrete_horarios = 'nao'; continue; }\n    const itens = [...new Set(bruto.split(',').map(s => s.trim().toUpperCase()).filter(Boolean))];\n    if (itens.some(s => !(s === 'M' || (/^\\d{1,2}$/.test(s) && +s >= 1 && +s <= 72))) || itens.length > 5)\n      return [{ json: { ok: false, _parar: true, mensagem: 'Horários de lembrete inválidos. Escolha até 5 opções da lista.' } }];\n    linha.lembrete_horarios = itens.sort((a, b) => (a === 'M') - (b === 'M') || (+b - +a)).join(',');\n    continue;\n  }\n\n  if (chave === 'link_privacidade') {\n    const v = txt(d[chave]);\n    if (v && !/^https?:\\/\\/[^\\s]+\\.[^\\s]+$/i.test(v))\n      return [{ json: { ok: false, _parar: true, mensagem: 'O link da política de privacidade precisa começar com https:// e ser um endereço completo.' } }];\n    linha.link_privacidade = v.slice(0, 300);\n    continue;\n  }\n\n  if (chave === 'pausa_humano_horas') {\n    const v = txt(d[chave]);\n    if (!['', '5m', '10m', '15m', '30m', '45m', '1', '2', '4', '8', '12', '24', '48', 'nao'].includes(v))\n      return [{ json: { ok: false, _parar: true, mensagem: 'Tempo de pausa inválido. Escolha uma das opções da lista.' } }];\n    linha.pausa_humano_horas = v;\n    continue;\n  }\n\n  if (chave === 'followup_horas') {\n    const v = txt(d[chave]).toLowerCase();\n    if (!['', 'nao', '1', '2', '3', '4', '6', '12', '24'].includes(v))\n      return [{ json: { ok: false, _parar: true, mensagem: 'Tempo de retomada inválido. Escolha uma das opções da lista.' } }];\n    linha.followup_horas = v;\n    continue;\n  }\n\n  // Pesquisa de satisfação (Assistente › Mensagens automáticas): só do Gestão Inteligente para cima.\n  if (chave === 'pesquisa_ativa') {\n    const v = txt(d[chave]).toUpperCase();\n    if (!['', 'SIM'].includes(v)) return [{ json: { ok: false, _parar: true, mensagem: 'Opção inválida.' } }];\n    if (v === 'SIM' && /^essencial/i.test(String(c.plano || '')))\n      return [{ json: { ok: false, _parar: true, mensagem: 'A pesquisa de satisfação faz parte do plano Gestão Inteligente. Você pode mudar de plano em Conta › Plano e pagamento.' } }];\n    linha.pesquisa_ativa = v;\n    continue;\n  }\n  if (chave === 'pesquisa_horas') {\n    const v = txt(d[chave]);\n    if (!['', '1', '2', '6', '12', '24'].includes(v)) return [{ json: { ok: false, _parar: true, mensagem: 'Tempo da pesquisa inválido. Escolha uma das opções da lista.' } }];\n    linha.pesquisa_horas = v;\n    continue;\n  }\n  if (chave === 'pesquisa_nota_minima') {\n    const v = txt(d[chave]);\n    if (!['', '8', '10'].includes(v)) return [{ json: { ok: false, _parar: true, mensagem: 'Opção inválida. Escolha uma das opções da lista.' } }];\n    linha.pesquisa_nota_minima = v;\n    continue;\n  }\n  // Link de agendamento do sistema da clínica (iClinic, Doctoralia...): quando ligado, a IA envia o link em vez de marcar.\n  if (chave === 'link_agendamento_ativo') {\n    const v = txt(d[chave]).toUpperCase();\n    if (!['', 'SIM'].includes(v)) return [{ json: { ok: false, _parar: true, mensagem: 'Opção inválida.' } }];\n    linha.link_agendamento_ativo = v;\n    continue;\n  }\n  if (chave === 'link_agendamento') {\n    const v = txt(d[chave]);\n    if (v && !/^https:\\/\\/\\S+\\.\\S+$/i.test(v))\n      return [{ json: { ok: false, _parar: true, mensagem: 'O link de agendamento precisa começar com https:// e ser um endereço completo (copie o link que o paciente usa para agendar).' } }];\n    linha.link_agendamento = v.slice(0, 400);\n    continue;\n  }\n  if (chave === 'link_avaliacao_google') {\n    const v = txt(d[chave]);\n    if (v && !/^https:\\/\\/\\S+\\.\\S+$/i.test(v))\n      return [{ json: { ok: false, _parar: true, mensagem: 'O link de avaliação precisa começar com https:// e ser um endereço completo (copie o link \"Pedir avaliações\" do seu Perfil da Empresa no Google).' } }];\n    linha.link_avaliacao_google = v.slice(0, 300);\n    continue;\n  }\n\n  // Assistente do dono (Conta › Assistente de gestão): só do Gestão Inteligente para cima.\n  if (chave === 'assistente_dono_ativa' || chave === 'dono_pode_editar') {\n    const v = txt(d[chave]).toUpperCase();\n    if (!['', 'SIM'].includes(v)) return [{ json: { ok: false, _parar: true, mensagem: 'Opção inválida.' } }];\n    if (v === 'SIM' && /^essencial/i.test(String(c.plano || '')))\n      return [{ json: { ok: false, _parar: true, mensagem: 'O assistente de gestão faz parte do plano Gestão Inteligente. Você pode mudar de plano em Conta › Plano e pagamento.' } }];\n    linha[chave] = v;\n    continue;\n  }\n  if (chave === 'dono_whatsapp') {\n    const lista = [...new Set(txt(d[chave]).split(/[,;\\/]/).map(n => n.replace(/\\D/g, '')).filter(Boolean))];\n    if (lista.length > 3) return [{ json: { ok: false, _parar: true, mensagem: 'Coloque no máximo 3 números.' } }];\n    if (lista.some(n => n.length < 10 || n.length > 13)) return [{ json: { ok: false, _parar: true, mensagem: 'Confira os números: cada um com DDD, separados por vírgula.' } }];\n    const atende = String((c.somenteLeitura || {}).numero_whatsapp || '').replace(/\\D/g, '').slice(-8);\n    if (atende && lista.some(n => n.slice(-8) === atende))\n      return [{ json: { ok: false, _parar: true, mensagem: 'Um desses é o próprio número que a assistente atende. Use o celular do médico ou de quem administra a clínica.' } }];\n    linha.dono_whatsapp = lista.join(', ');\n    continue;\n  }\n  if (chave === 'briefing_horario') {\n    const v = txt(d[chave]);\n    if (!['', '6', '7', '8', '9', '10', '12', '18', '19', '20', '21'].includes(v)) return [{ json: { ok: false, _parar: true, mensagem: 'Horário inválido. Escolha uma das opções da lista.' } }];\n    linha.briefing_horario = v;\n    continue;\n  }\n  if (chave === 'briefing_dias') {\n    const v = txt(d[chave]);\n    if (!['', 'uteis', 'todos', 'com_consulta'].includes(v)) return [{ json: { ok: false, _parar: true, mensagem: 'Opção inválida.' } }];\n    linha.briefing_dias = v;\n    continue;\n  }\n\n  // qualquer outro campo de texto simples da lista de editáveis\n  linha[chave] = txt(d[chave]);\n}\n\nreturn [{ json: { ok: true, _parar: false, linha, pedirAjuda } }];\n"
+      },
+      "id": "412ea17b-c67d-4561-8354-c1318b36e058",
+      "name": "Validar e montar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "p3",
+              "leftValue": "={{ $json._parar }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "a0b78936-bc76-4e51-952e-655ea781ccb8",
+      "name": "Salvou?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: $('Validar e montar').first().json.linha }];"
+      },
+      "id": "223bb9bb-15db-4413-83b5-b0497dc31a94",
+      "name": "Só a linha",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        896,
+        384
+      ],
+      "id": "f0bb80e8-71ce-409b-a499-d1c762f5bdc2",
+      "name": "Atualizar cadastro",
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "pa1",
+              "leftValue": "={{ $('Validar e montar').first().json.pedirAjuda }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "1d677f34-d548-4264-8da5-f918c3e31a5e",
+      "name": "Pediu ajuda com agenda?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "suporte"
+            },
+            {
+              "name": "texto",
+              "value": "=🗓️ Pedido de ajuda com agendamento automático\n\nCliente: {{ $('Validar e montar').first().json.linha.cliente_id }}\n\nEntrar em contato pra configurar a integração da agenda."
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1344,
+        224
+      ],
+      "id": "d76077a9-f82c-45ba-a0fb-7b08ade4035f",
+      "name": "Avisar no Telegram",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, mensagem: 'Salvo!' }) }}",
+        "options": {}
+      },
+      "id": "08790b6c-ffc0-498e-8bcf-4b141dfe5c94",
+      "name": "Responder sucesso",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1568,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, mensagem: $json.mensagem || 'Não consegui completar isso.' }) }}",
+        "options": {}
+      },
+      "id": "b41d8165-655d-4151-9073-3b06ce171f7e",
+      "name": "Responder recusa",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        672,
+        752
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Monta UMA consulta parametrizada por ação. cliente_id vem do token já validado, nunca do navegador.\nconst c = $input.first().json, a = c.acao, d = c.dados || {}, cid = c.cliente_id;\nconst iso = v => { const s = String(v || ''); return /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2})?([+-]\\d{2}:\\d{2}|Z)$/.test(s) ? s : null; };\nconst t = (v, m) => String(v == null ? '' : v).trim().slice(0, m);\nconst id = /^\\d+$/.test(String(d.id || '')) ? String(d.id) : null;\n// fuso da clínica (cadastro); só valores da lista entram no SQL\nconst FUSOS = ['America/Sao_Paulo', 'America/Cuiaba', 'America/Manaus', 'America/Rio_Branco', 'America/Noronha'];\nconst fz = String((c.editaveis && c.editaveis.fuso_horario) || '');\nconst TZ = \"'\" + (FUSOS.includes(fz) ? fz : 'America/Sao_Paulo') + \"'\";\nconst loc = x => `(${x}::timestamptz AT TIME ZONE ${TZ})`;\n// o horário [i, f] cabe inteiro dentro de uma faixa da grade deste cliente, no mesmo dia\nconst naGrade = (i, f) => `EXISTS (SELECT 1 FROM grade_horarios g WHERE g.cliente_id=$1::text AND g.dia_semana=EXTRACT(DOW FROM ${loc(i)})::int AND ${loc(i)}::time >= g.hora_inicio AND ${loc(f)}::time <= g.hora_fim AND ${loc(i)}::date = ${loc(f)}::date)`;\nconst RES = \"json_build_object('ok',EXISTS(SELECT 1 FROM r),'erro',CASE WHEN EXISTS(SELECT 1 FROM r) THEN NULL WHEN NOT (SELECT na_grade FROM chk) THEN 'fora_da_grade' ELSE 'conflito' END)\";\nlet query = \"SELECT json_build_object('ok',false,'erro','dados') AS data;\", params = [];\nconst dados = () => ({ nome: t(d.nome_paciente, 120), tel: t(d.telefone_paciente, 30), serv: t(d.servico, 120), ini: iso(d.inicio), fim: iso(d.fim), obs: t(d.observacoes, 500), forcar: d.forcar === true });\nconst COLS = \"a.id,a.nome_paciente,a.telefone_paciente,a.servico,a.inicio,a.fim,a.status,a.criado_por,a.briefing,a.observacoes,a.visto,a.presenca_confirmada,a.origem_externa,a.externo_plataforma,(a.externo_id IS NOT NULL) AS no_externo\";\n\nif (a === 'agenda_listar') {\n  const de = iso(d.de), ate = iso(d.ate);\n  if (de && ate) {\n    query = `SELECT COALESCE(json_agg(t ORDER BY t.inicio),'[]'::json) AS data FROM (SELECT ${COLS} FROM agendamentos a WHERE a.cliente_id=$1::text AND a.inicio >= $2::timestamptz AND a.inicio < $3::timestamptz ORDER BY a.inicio LIMIT 2000) t;`;\n    params = [cid, de, ate];\n  } else {\n    query = `SELECT COALESCE(json_agg(t ORDER BY t.inicio),'[]'::json) AS data FROM (SELECT ${COLS} FROM agendamentos a WHERE a.cliente_id=$1::text AND a.inicio >= now() - interval '90 days' ORDER BY a.inicio LIMIT 500) t;`;\n    params = [cid];\n  }\n} else if (a === 'agenda_visto' && id) {\n  query = \"WITH u AS (UPDATE agendamentos SET visto=true WHERE cliente_id=$1::text AND id=$2::bigint RETURNING id) SELECT json_build_object('ok',true) AS data;\"; params = [cid, id];\n} else if (a === 'agenda_cancelar' && id) {\n  query = \"WITH u AS (UPDATE agendamentos SET status='cancelado', visto=true WHERE cliente_id=$1::text AND id=$2::bigint RETURNING id) SELECT json_build_object('ok',EXISTS(SELECT 1 FROM u)) AS data;\"; params = [cid, id];\n} else if (a === 'agenda_excluir' && id) {\n  // Só apaga o que já está cancelado. Consulta ativa precisa ser cancelada antes.\n  query = \"WITH d AS (DELETE FROM agendamentos WHERE cliente_id=$1::text AND id=$2::bigint AND status='cancelado' RETURNING id) SELECT json_build_object('ok',EXISTS(SELECT 1 FROM d),'n',(SELECT count(*) FROM d)) AS data;\"; params = [cid, id];\n} else if (a === 'agenda_excluir_cancelados') {\n  query = \"WITH d AS (DELETE FROM agendamentos WHERE cliente_id=$1::text AND status='cancelado' RETURNING id) SELECT json_build_object('ok',true,'n',(SELECT count(*) FROM d)) AS data;\"; params = [cid];\n} else if (a === 'agenda_documentos') {\n  // Documentos e fotos que os pacientes mandaram e a assistente leu (plano Gestão para cima).\n  query = \"SELECT COALESCE(json_agg(t ORDER BY t.recebido_em DESC),'[]'::json) AS data FROM (SELECT id, nome_contato, telefone, tipo, resumo, dados, arquivo_url, recebido_em FROM documentos_recebidos WHERE cliente_id=$1::text ORDER BY recebido_em DESC LIMIT 200) t;\"; params = [cid];\n} else if (a === 'agenda_fila') {\n  query = \"SELECT COALESCE(json_agg(t ORDER BY t.criado_em),'[]'::json) AS data FROM (SELECT nome, servico, preferencia, status, criado_em, vaga_inicio FROM fila_espera WHERE cliente_id=$1::text AND status IN ('aguardando','oferecida') ORDER BY criado_em LIMIT 100) t;\"; params = [cid];\n} else if (a === 'agenda_avaliacoes') {\n  query = \"SELECT COALESCE(json_agg(t ORDER BY t.pesquisa_respondida_em DESC),'[]'::json) AS data FROM (SELECT nome_paciente, servico, inicio, pesquisa_nota, pesquisa_comentario, pesquisa_respondida_em FROM agendamentos WHERE cliente_id=$1::text AND pesquisa_nota IS NOT NULL ORDER BY pesquisa_respondida_em DESC LIMIT 50) t;\"; params = [cid];\n} else if (a === 'agenda_documento_excluir' && id) {\n  query = \"WITH d AS (DELETE FROM documentos_recebidos WHERE cliente_id=$1::text AND id=$2::bigint RETURNING id) SELECT json_build_object('ok',EXISTS(SELECT 1 FROM d)) AS data;\"; params = [cid, id];\n} else if (a === 'agenda_criar') {\n  const x = dados();\n  if (x.nome && x.tel && x.ini && x.fim && x.fim > x.ini) {\n    query = `WITH chk AS (SELECT ${naGrade('$5','$6')} AS na_grade, NOT EXISTS (SELECT 1 FROM agendamentos WHERE cliente_id=$1::text AND status='confirmado' AND inicio<$6::timestamptz AND fim>$5::timestamptz) AS livre), r AS (INSERT INTO agendamentos (cliente_id,nome_paciente,telefone_paciente,servico,inicio,fim,status,criado_por,observacoes,visto) SELECT $1::text,$2::text,$3::text,$4::text,$5::timestamptz,$6::timestamptz,'confirmado','manual',$7::text,true FROM chk WHERE $8::boolean OR (chk.na_grade AND chk.livre) RETURNING id) SELECT ${RES} AS data;`;\n    params = [cid, x.nome, x.tel, x.serv, x.ini, x.fim, x.obs, x.forcar];\n  }\n} else if (a === 'agenda_editar' && id) {\n  const x = dados();\n  if (x.nome && x.tel && x.ini && x.fim && x.fim > x.ini) {\n    query = `WITH chk AS (SELECT ${naGrade('$6','$7')} AS na_grade, NOT EXISTS (SELECT 1 FROM agendamentos y WHERE y.cliente_id=$1::text AND y.id<>$2::bigint AND y.status='confirmado' AND y.inicio<$7::timestamptz AND y.fim>$6::timestamptz) AS livre), r AS (UPDATE agendamentos SET nome_paciente=$3::text,telefone_paciente=$4::text,servico=$5::text,inicio=$6::timestamptz,fim=$7::timestamptz,observacoes=$8::text,visto=true FROM chk WHERE agendamentos.cliente_id=$1::text AND agendamentos.id=$2::bigint AND ($9::boolean OR (chk.na_grade AND chk.livre)) RETURNING agendamentos.id) SELECT ${RES} AS data;`;\n    params = [cid, id, x.nome, x.tel, x.serv, x.ini, x.fim, x.obs, x.forcar];\n  }\n} else if (a === 'agenda_feriados_ver') {\n  query = `WITH cfg AS (SELECT * FROM feriados_config WHERE cliente_id = $1::text),\nr AS (SELECT r.* FROM feriados_regras r LEFT JOIN cfg c ON true\n      WHERE r.tipo = 'nacional' OR (r.tipo = 'estadual' AND r.uf = c.uf) OR (r.tipo = 'municipal' AND r.codigo_ibge = c.codigo_ibge)\n         OR (r.tipo = 'facultativo' AND r.chave = ANY(COALESCE(c.facultativos, '{}'::text[])))),\ndias AS (SELECT dd::date AS d FROM generate_series(CURRENT_DATE, CURRENT_DATE + 365, interval '1 day') dd),\nhit AS (SELECT DISTINCT ON (dias.d) dias.d, r.nome FROM dias JOIN r ON ((r.pascoa IS NULL AND r.mes = EXTRACT(MONTH FROM dias.d) AND r.dia = EXTRACT(DAY FROM dias.d))\n          OR (r.pascoa IS NOT NULL AND dias.d = pascoa(EXTRACT(YEAR FROM dias.d)::int) + r.pascoa))\n        ORDER BY dias.d, CASE r.tipo WHEN 'nacional' THEN 1 WHEN 'estadual' THEN 2 WHEN 'municipal' THEN 3 ELSE 4 END)\nSELECT json_build_object(\n  'config', (SELECT json_build_object('ativo', ativo, 'uf', uf, 'codigo_ibge', codigo_ibge, 'cidade', cidade, 'facultativos', facultativos) FROM cfg),\n  'proximos', COALESCE((SELECT json_agg(json_build_object('data', to_char(h.d, 'YYYY-MM-DD'), 'nome', h.nome,\n      'atende', h.d = ANY(COALESCE((SELECT atende_em FROM cfg), '{}'::date[]))) ORDER BY h.d) FROM hit h), '[]'::json)) AS data;`;\n  params = [cid];\n} else if (a === 'agenda_feriados_salvar') {\n  const UFS = { AC: 12, AL: 27, AP: 16, AM: 13, BA: 29, CE: 23, DF: 53, ES: 32, GO: 52, MA: 21, MT: 51, MS: 50, MG: 31, PA: 15, PB: 25, PR: 41, PE: 26, PI: 22, RJ: 33, RN: 24, RS: 43, RO: 11, RR: 14, SC: 42, SP: 35, SE: 28, TO: 17 };\n  const FAC = ['carnaval', 'cinzas', 'quinta_santa', 'corpus_christi', 'vespera_natal', 'vespera_ano_novo'];\n  const uf = String(d.uf || '').trim().toUpperCase();\n  const ibge = String(d.codigo_ibge || '').trim();\n  const fac = Array.isArray(d.facultativos) ? d.facultativos.map(String).filter(x => FAC.includes(x)) : [];\n  const atende = Array.isArray(d.atende_em) ? d.atende_em.map(String).filter(x => /^\\d{4}-\\d{2}-\\d{2}$/.test(x)).slice(0, 80) : [];\n  const ufOk = !uf || UFS[uf];\n  const ibgeOk = !ibge || (/^\\d{7}$/.test(ibge) && uf && ibge.slice(0, 2) === String(UFS[uf]));\n  if (ufOk && ibgeOk) {\n    query = `INSERT INTO feriados_config (cliente_id, ativo, uf, codigo_ibge, cidade, facultativos, atende_em, atualizado_em)\nVALUES ($1::text, $2::boolean, NULLIF($3::text, ''), NULLIF($4::text, '')::int, NULLIF($5::text, ''), $6::text[], $7::date[], now())\nON CONFLICT (cliente_id) DO UPDATE SET ativo = EXCLUDED.ativo, uf = EXCLUDED.uf, codigo_ibge = EXCLUDED.codigo_ibge, cidade = EXCLUDED.cidade,\n  facultativos = EXCLUDED.facultativos, atende_em = EXCLUDED.atende_em, atualizado_em = now()\nRETURNING json_build_object('ok', true) AS data;`;\n    params = [cid, d.ativo === false ? 'false' : 'true', uf, ibge, t(d.cidade, 80), '{' + fac.join(',') + '}', '{' + atende.join(',') + '}'];\n  }\n} else if (a === 'agenda_grade_listar') {\n  query = \"SELECT COALESCE(json_agg(json_build_object('dia',dia_semana,'inicio',to_char(hora_inicio,'HH24:MI'),'fim',to_char(hora_fim,'HH24:MI')) ORDER BY dia_semana,hora_inicio),'[]'::json) AS data FROM grade_horarios WHERE cliente_id=$1::text;\";\n  params = [cid];\n} else if (a === 'agenda_grade_salvar') {\n  const hh = /^([01]\\d|2[0-3]):[0-5]\\d$/;\n  let ok = Array.isArray(d.grade) && d.grade.length <= 70;\n  const grade = [];\n  if (ok) for (const g of d.grade) {\n    const dia = Number(g && g.dia), ini = String((g && g.inicio) || ''), fim = String((g && g.fim) || '');\n    if (!Number.isInteger(dia) || dia < 0 || dia > 6 || !hh.test(ini) || !hh.test(fim) || fim <= ini) { ok = false; break; }\n    grade.push({ dia, inicio: ini, fim });\n  }\n  if (ok) for (let i = 0; i < grade.length && ok; i++) for (let j = i + 1; j < grade.length; j++)\n    if (grade[i].dia === grade[j].dia && grade[i].inicio < grade[j].fim && grade[j].inicio < grade[i].fim) { ok = false; break; }\n  if (ok) {\n    query = \"WITH del AS (DELETE FROM grade_horarios WHERE cliente_id=$1::text), ins AS (INSERT INTO grade_horarios (cliente_id,dia_semana,hora_inicio,hora_fim) SELECT $1::text,(x->>'dia')::smallint,(x->>'inicio')::time,(x->>'fim')::time FROM json_array_elements($2::text::json) x RETURNING 1) SELECT json_build_object('ok',true) AS data;\";\n    params = [cid, JSON.stringify(grade)];\n  }\n}\nreturn [{ json: { query, params } }];\n"
+      },
+      "id": "eea2059c-bd5b-4a39-aff8-2aec101352f2",
+      "name": "Montar consulta agenda",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "{{ $json.query }}",
+        "options": {
+          "queryReplacement": "={{ $json.params }}"
+        }
+      },
+      "id": "3aa02f7a-849a-4c83-8c25-6dd797778ebf",
+      "name": "Agenda Postgres",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        448,
+        704
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, data: $json.data }) }}",
+        "options": {}
+      },
+      "id": "ec4cf2ad-1af9-46e6-98e4-0a11791a8399",
+      "name": "Responder agenda",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        672,
+        944
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Período dos indicadores. cliente_id vem do token já validado, nunca do navegador.\n// Resultados completos para todos os planos. A lista de espera só existe do Gestão para cima.\nconst c = $input.first().json;\nconst d = c.dados || {};\nconst dias = [7, 30, 90].includes(Number(d.dias)) ? Number(d.dias) : 30;\nconst ate = Math.floor(Date.now() / 1000);\nconst desde = ate - dias * 86400;\nconst antes = desde - dias * 86400;   // período anterior, do mesmo tamanho, para comparar\nconst FUSOS = ['America/Sao_Paulo', 'America/Cuiaba', 'America/Manaus', 'America/Rio_Branco', 'America/Noronha'];\nconst fz = String((c.editaveis && c.editaveis.fuso_horario) || '');\nreturn [{ json: {\n  cliente_id: c.cliente_id, inbox_id: c.inbox_id, plano: c.plano, dias,\n  completo: true,\n  franquia: c.franquia || 5000, limitar_franquia: !!c.limitar_franquia, dono_limite: c.dono_limite || 60,\n  tem_fila: !/^essencial/i.test(String(c.plano || '')),\n  tz: FUSOS.includes(fz) ? fz : 'America/Sao_Paulo',\n  since: desde, until: ate,\n  desde_iso: new Date(desde * 1000).toISOString(), ate_iso: new Date(ate * 1000).toISOString(),\n  antes_iso: new Date(antes * 1000).toISOString()\n} }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        896
+      ],
+      "id": "e4752d63-1e6b-4c65-b276-dea2241decc9",
+      "name": "Montar indicadores"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH p AS (SELECT $1::text AS cid, $2::timestamptz AS de, $3::timestamptz AS ate, $4::timestamptz AS de0, $5::text AS tz)\nSELECT json_build_object(\n  'atual', json_build_object(\n    'agendadas_ia', (SELECT count(*) FROM agendamentos WHERE cliente_id = p.cid AND COALESCE(servico, '') <> 'BLOQUEIO' AND criado_por = 'ia' AND criado_em >= p.de AND criado_em < p.ate),\n    'agendadas_manual', (SELECT count(*) FROM agendamentos WHERE cliente_id = p.cid AND COALESCE(servico, '') <> 'BLOQUEIO' AND criado_por = 'manual' AND criado_em >= p.de AND criado_em < p.ate),\n    'canceladas', (SELECT count(*) FROM agendamentos WHERE cliente_id = p.cid AND COALESCE(servico, '') <> 'BLOQUEIO' AND status = 'cancelado' AND inicio >= p.de AND inicio < p.ate),\n    'com_lembrete', (SELECT count(*) FROM agendamentos WHERE cliente_id = p.cid AND COALESCE(servico, '') <> 'BLOQUEIO' AND status = 'confirmado' AND inicio >= p.de AND inicio < LEAST(p.ate, now()) AND COALESCE(lembretes_enviados, '') <> ''),\n    'presenca_confirmada', (SELECT count(*) FROM agendamentos WHERE cliente_id = p.cid AND COALESCE(servico, '') <> 'BLOQUEIO' AND status = 'confirmado' AND inicio >= p.de AND inicio < LEAST(p.ate, now()) AND COALESCE(lembretes_enviados, '') <> '' AND presenca_confirmada),\n    'fila_entradas', (SELECT count(*) FROM fila_espera WHERE cliente_id = p.cid AND criado_em >= p.de AND criado_em < p.ate),\n    'vagas_repostas', (SELECT count(*) FROM fila_espera WHERE cliente_id = p.cid AND status = 'aceita' AND oferecida_em >= p.de AND oferecida_em < p.ate)\n  ),\n  'anterior', json_build_object(\n    'agendadas_ia', (SELECT count(*) FROM agendamentos WHERE cliente_id = p.cid AND COALESCE(servico, '') <> 'BLOQUEIO' AND criado_por = 'ia' AND criado_em >= p.de0 AND criado_em < p.de),\n    'agendadas_manual', (SELECT count(*) FROM agendamentos WHERE cliente_id = p.cid AND COALESCE(servico, '') <> 'BLOQUEIO' AND criado_por = 'manual' AND criado_em >= p.de0 AND criado_em < p.de),\n    'canceladas', (SELECT count(*) FROM agendamentos WHERE cliente_id = p.cid AND COALESCE(servico, '') <> 'BLOQUEIO' AND status = 'cancelado' AND inicio >= p.de0 AND inicio < p.de),\n    'com_lembrete', (SELECT count(*) FROM agendamentos WHERE cliente_id = p.cid AND COALESCE(servico, '') <> 'BLOQUEIO' AND status = 'confirmado' AND inicio >= p.de0 AND inicio < LEAST(p.de, now()) AND COALESCE(lembretes_enviados, '') <> ''),\n    'presenca_confirmada', (SELECT count(*) FROM agendamentos WHERE cliente_id = p.cid AND COALESCE(servico, '') <> 'BLOQUEIO' AND status = 'confirmado' AND inicio >= p.de0 AND inicio < LEAST(p.de, now()) AND COALESCE(lembretes_enviados, '') <> '' AND presenca_confirmada),\n    'fila_entradas', (SELECT count(*) FROM fila_espera WHERE cliente_id = p.cid AND criado_em >= p.de0 AND criado_em < p.de),\n    'vagas_repostas', (SELECT count(*) FROM fila_espera WHERE cliente_id = p.cid AND status = 'aceita' AND oferecida_em >= p.de0 AND oferecida_em < p.de)\n  ),\n  'serie', (SELECT COALESCE(json_agg(json_build_object('dia', s.dia, 'ia', s.ia, 'manual', s.manual) ORDER BY s.dia), '[]'::json) FROM (\n      SELECT to_char(a.criado_em AT TIME ZONE p.tz, 'YYYY-MM-DD') AS dia,\n             count(*) FILTER (WHERE a.criado_por = 'ia') AS ia, count(*) FILTER (WHERE a.criado_por = 'manual') AS manual\n      FROM agendamentos a WHERE a.cliente_id = p.cid AND COALESCE(a.servico, '') <> 'BLOQUEIO' AND a.criado_em >= p.de AND a.criado_em < p.ate GROUP BY 1) s),\n  'semana', (SELECT COALESCE(json_object_agg(s.k, s.n), '{}'::json) FROM (\n      SELECT EXTRACT(DOW FROM a.inicio AT TIME ZONE p.tz)::int AS k, count(*) AS n\n      FROM agendamentos a WHERE a.cliente_id = p.cid AND COALESCE(a.servico, '') <> 'BLOQUEIO' AND a.status = 'confirmado' AND a.inicio >= p.de AND a.inicio < p.ate GROUP BY 1) s),\n  'hora', (SELECT COALESCE(json_object_agg(s.k, s.n), '{}'::json) FROM (\n      SELECT EXTRACT(HOUR FROM a.inicio AT TIME ZONE p.tz)::int AS k, count(*) AS n\n      FROM agendamentos a WHERE a.cliente_id = p.cid AND COALESCE(a.servico, '') <> 'BLOQUEIO' AND a.status = 'confirmado' AND a.inicio >= p.de AND a.inicio < p.ate GROUP BY 1) s),\n  'pesquisa', (SELECT json_build_object('enviadas', count(*), 'respondidas', count(pesquisa_nota), 'media', round(avg(pesquisa_nota)::numeric, 1),\n      'promotores', count(*) FILTER (WHERE pesquisa_nota >= 9), 'detratores', count(*) FILTER (WHERE pesquisa_nota <= 6))\n    FROM agendamentos WHERE cliente_id = p.cid AND COALESCE(servico, '') <> 'BLOQUEIO' AND pesquisa_enviada_em >= p.de AND pesquisa_enviada_em < p.ate\n      AND COALESCE(pesquisa_comentario, '') NOT LIKE 'não enviada%'),\n  'uso', json_build_object(\n    'hoje', (SELECT COALESCE(sum(recebidas + enviadas), 0) FROM uso_mensagens WHERE cliente_id = p.cid AND dia = (now() AT TIME ZONE 'America/Sao_Paulo')::date),\n    'mes', (SELECT COALESCE(sum(recebidas + enviadas), 0) FROM uso_mensagens WHERE cliente_id = p.cid AND dia >= date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo')::date)::date),\n    'mes_anterior', (SELECT COALESCE(sum(recebidas + enviadas), 0) FROM uso_mensagens WHERE cliente_id = p.cid AND dia >= (date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo')::date) - interval '1 month')::date AND dia < date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo')::date)::date),\n    'ano', (SELECT COALESCE(sum(recebidas + enviadas), 0) FROM uso_mensagens WHERE cliente_id = p.cid AND dia >= date_trunc('year', (now() AT TIME ZONE 'America/Sao_Paulo')::date)::date),\n    'total', (SELECT COALESCE(sum(recebidas + enviadas), 0) FROM uso_mensagens WHERE cliente_id = p.cid),\n    'dono_hoje', (SELECT COALESCE(sum(dono), 0) FROM uso_mensagens WHERE cliente_id = p.cid AND dia = (now() AT TIME ZONE 'America/Sao_Paulo')::date),\n    'desde', (SELECT to_char(min(dia), 'YYYY-MM-DD') FROM uso_mensagens WHERE cliente_id = p.cid)\n  ),\n  'totais', json_build_object(\n    'ia', (SELECT count(*) FROM agendamentos WHERE cliente_id = p.cid AND COALESCE(servico, '') <> 'BLOQUEIO' AND criado_por = 'ia'),\n    'manual', (SELECT count(*) FROM agendamentos WHERE cliente_id = p.cid AND COALESCE(servico, '') <> 'BLOQUEIO' AND criado_por = 'manual'),\n    'presenca', (SELECT count(*) FROM agendamentos WHERE cliente_id = p.cid AND COALESCE(servico, '') <> 'BLOQUEIO' AND presenca_confirmada),\n    'vagas', (SELECT count(*) FROM fila_espera WHERE cliente_id = p.cid AND status = 'aceita'),\n    'desde', (SELECT to_char(min(criado_em) AT TIME ZONE p.tz, 'YYYY-MM-DD') FROM agendamentos WHERE cliente_id = p.cid)\n  )\n) AS data FROM p;",
+        "options": {
+          "queryReplacement": "={{ [ $json.cliente_id, $json.desde_iso, $json.ate_iso, $json.antes_iso, $json.tz ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        448,
+        896
+      ],
+      "id": "c8dbe1a7-6462-4fa6-ab82-6f4c44439ff6",
+      "name": "Indicadores Postgres",
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://app.rxsync.com.br/api/v2/accounts/1/reports/summary?type=inbox&id={{ $('Montar indicadores').first().json.inbox_id }}&since={{ $('Montar indicadores').first().json.since }}&until={{ $('Montar indicadores').first().json.until }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        672,
+        1136
+      ],
+      "id": "1b9b53b7-cf8d-48ec-88ed-a30b7d9f17f2",
+      "name": "Chatwoot resumo",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "B9FHiff3DGB4kklv",
+          "name": "Chatwoot - Bot Assistente RXSync"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const base = $('Montar indicadores').first().json;\nconst pg = ($('Indicadores Postgres').first().json || {}).data || {};\nconst cw = $json || {};\nconst num = v => { const n = Number(v); return Number.isFinite(n) ? n : null; };\nconst ant = (cw.previous && typeof cw.previous === 'object') ? cw.previous : {};\n\nfunction bloco(m, conversas, tempo, mensagens) {\n  m = m || {};\n  const ia = num(m.agendadas_ia) || 0;\n  const o = {\n    conversas, mensagens, agendadas_ia: ia,\n    agendadas_manual: num(m.agendadas_manual) || 0,\n    taxa_agendamento: conversas && conversas > 0 ? Math.min(100, Math.round((ia / conversas) * 1000) / 10) : null,\n    tempo_resposta_seg: tempo,\n    canceladas: num(m.canceladas) || 0,\n    com_lembrete: num(m.com_lembrete) || 0,\n    presenca_confirmada: num(m.presenca_confirmada) || 0\n  };\n  if (base.tem_fila) { o.fila_entradas = num(m.fila_entradas) || 0; o.vagas_repostas = num(m.vagas_repostas) || 0; }\n  return o;\n}\nconst atual = bloco(pg.atual, num(cw.conversations_count), num(cw.avg_first_response_time), num(cw.incoming_messages_count));\nconst anterior = bloco(pg.anterior, num(ant.conversations_count), num(ant.avg_first_response_time), num(ant.incoming_messages_count));\n\n// Série diária completa (dias sem agendamento entram com zero), no fuso da clínica.\nconst porDia = {};\nfor (const s of (pg.serie || [])) porDia[s.dia] = s;\nconst serie = [];\nconst fmt = new Intl.DateTimeFormat('sv-SE', { timeZone: base.tz });\nfor (let i = base.dias; i >= 0; i--)   // inclui o dia (parcial) em que o período começa\n {\n  const dia = fmt.format(new Date((base.until - i * 86400) * 1000));\n  if (serie.length && serie[serie.length - 1].dia === dia) continue;\n  const s = porDia[dia] || {};\n  serie.push({ dia, ia: num(s.ia) || 0, manual: num(s.manual) || 0 });\n}\nconst semana = [0, 1, 2, 3, 4, 5, 6].map(k => num((pg.semana || {})[k]) || 0);\nconst hora = Array.from({ length: 24 }, (_, k) => num((pg.hora || {})[k]) || 0);\nconst t = pg.totais || {};\nconst totais = { ia: num(t.ia) || 0, manual: num(t.manual) || 0, presenca: num(t.presenca) || 0, vagas: num(t.vagas) || 0, desde: t.desde || null };\n\n// Pesquisa de satisfação (Gestão para cima). NPS = % de notas 9-10 menos % de notas 0-6.\nconst ps = pg.pesquisa || {};\nconst pesquisa = base.tem_fila ? {\n  enviadas: num(ps.enviadas) || 0, respondidas: num(ps.respondidas) || 0, media: num(ps.media),\n  promotores: num(ps.promotores) || 0, detratores: num(ps.detratores) || 0\n} : null;\nif (pesquisa) pesquisa.nps = pesquisa.respondidas ? Math.round(((pesquisa.promotores - pesquisa.detratores) / pesquisa.respondidas) * 100) : null;\n\n// Consumo de mensagens (franquia do Anexo I: recebidas + enviadas pela assistente).\nconst u = pg.uso || {};\nconst uso = {\n  hoje: num(u.hoje) || 0, mes: num(u.mes) || 0, mes_anterior: num(u.mes_anterior) || 0, ano: num(u.ano) || 0, total: num(u.total) || 0,\n  desde: u.desde || null, franquia: base.franquia || 5000, limitada: !!base.limitar_franquia,\n  dono_hoje: num(u.dono_hoje) || 0, dono_limite: base.dono_limite || 60\n};\n\n// Campos antigos no topo continuam saindo, para o painel antigo seguir funcionando durante a troca.\nreturn [{ json: { data: Object.assign({}, atual, {\n  completo: true, tem_fila: base.tem_fila, dias: base.dias,\n  atual, anterior, serie, semana, hora, totais, uso, pesquisa\n}) } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        1136
+      ],
+      "id": "8018eb1a-b15b-4243-8b61-e11b88895a37",
+      "name": "Juntar indicadores"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, data: $json.data }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        1136
+      ],
+      "id": "6434dce9-9ddb-44ac-8bee-f134451847cc",
+      "name": "Responder indicadores"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Ações da aba \"Assinatura\" do painel. cliente_id e dados vêm do token já validado, nunca do navegador.\nconst c = $('Achar pelo token').first().json;\nconst a = c.acao, d = c.dados || {}, s = c.assin || {};\nconst API = s.api;   // definido no nó \"Achar pelo token\"\n\nconst norm = v => String(v == null ? '' : v).trim();\nconst hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });\nconst maisDias = (iso, n) => { const x = new Date(iso + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };\nconst br = iso => String(iso || '').slice(0, 10).split('-').reverse().join('/');\nconst diaIso = x => { const t = norm(x); let m = t.match(/^(\\d{4})-(\\d{2})-(\\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`; m = t.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : ''; };\n\nconst PRECOS = {\n  essencial: { nome: 'Essencial', mensal: '299', parcelado: '269,10', avista: '2.990,00' },\n  gestao: { nome: 'Gestão Inteligente', mensal: '599', parcelado: '539,10', avista: '5.990,00' }\n};\nconst chavePlano = p => { const t = norm(p).toLowerCase(); return t.startsWith('ess') ? 'essencial' : (t.startsWith('ges') ? 'gestao' : (t.startsWith('ent') ? 'enterprise' : '')); };\nconst planoAtual = chavePlano(s.plano);\nconst modalidade = norm(s.modalidade).toLowerCase();\nconst ciclo = norm(s._ciclo).toLowerCase() === 'anual' ? 'anual' : 'mensal';\nconst forma = ciclo === 'mensal' ? 'mensal' : (norm(s._forma_pagamento).toLowerCase() === 'avista' ? 'avista' : 'parcelado');\nconst status = norm(s.status);\nconst cancelarEm = diaIso(s.cancelar_em);\nconst base = {\n  api: API, cliente_id: c.cliente_id, asaas_cliente_id: norm(s.asaas_cliente_id), asaas_assinatura_id: norm(s.asaas_assinatura_id),\n  email: norm(s.email), representante: norm(s.representante_nome) || norm(s.nome_exibicao), nome_exibicao: norm(s.nome_exibicao),\n  plano_atual: planoAtual, ciclo, forma, modalidade, status, hoje\n};\nconst erro = msg => [{ json: { ...base, op: 'erro', resposta: { ok: false, mensagem: msg } } }];\nconst valorTxt = (k, f) => PRECOS[k][f];\nconst valorNum = t => Number(String(t).replace(/\\./g, '').replace(',', '.'));\nconst descForma = f => f === 'mensal' ? 'mensal' : (f === 'avista' ? 'anual à vista' : 'anual em 12x');\n\nif (a === 'assinatura_ver') return [{ json: { ...base, op: 'ver', cobranca_gerada: !!norm(s.asaas_cobranca_em), golive: diaIso(s.data_golive), suspenso_em: diaIso(s.suspenso_em), cancelar_em: cancelarEm, trial_fim: diaIso(s.trial_fim), valor_mensal: norm(s.valor_mensal), plano_nome: (PRECOS[planoAtual] || {}).nome || norm(s.plano) } }];\n\nif (a === 'assinatura_trocar_plano') {\n  const novo = chavePlano(d.plano);\n  if (!PRECOS[novo]) return erro('Plano inválido.');\n  if (!PRECOS[planoAtual]) return erro('O seu plano é personalizado. Fale com a nossa equipe para mudar.');\n  if (novo === planoAtual) return erro('Você já está nesse plano.');\n  if (['Suspenso', 'Cancelado', 'Dados apagados', 'Teste encerrado'].includes(status) || cancelarEm) return erro('Não é possível mudar de plano agora. Fale com a nossa equipe.');\n  if (ciclo === 'anual' && novo === 'essencial') return erro('No plano anual, a troca para um plano menor só vale na renovação. Use \"Pedir mudança de ciclo ou plano\" que a nossa equipe ajusta.');\n  const novoValor = valorTxt(novo, forma);\n  const mexeAsaas = !!base.asaas_assinatura_id;\n  const nome = PRECOS[novo].nome;\n  return [{ json: { ...base, op: 'atualizar',\n    linha: { cliente_id: c.cliente_id, plano: novo === 'gestao' ? 'Gestao' : 'Essencial', valor_mensal: novoValor, ...(mexeAsaas ? { asaas_valor: String(valorNum(novoValor)) } : {}) },\n    asaas: mexeAsaas ? { url: `${API}/subscriptions/${base.asaas_assinatura_id}`, body: { value: valorNum(novoValor), updatePendingPayments: true } } : null,\n    assunto: `Seu plano mudou para ${nome} — RXSync`,\n    texto: `<p>Conforme você pediu no painel em ${br(hoje)}, o plano da RXSync de ${base.nome_exibicao} mudou de <strong>${PRECOS[planoAtual].nome}</strong> para <strong>${nome}</strong> (${descForma(forma)}).</p><p>Novo valor: <strong>R$ ${novoValor}${forma === 'avista' ? '' : '/mês'}</strong>${mexeAsaas ? ', já a partir da próxima cobrança em aberto' : ''}. Não há nova taxa de implantação (cláusula 4.5 dos Termos).</p>${novo === 'gestao' ? '<p>Os recursos do Gestão Inteligente (lista de espera e instruções extras de até 2.000 caracteres) já estão liberados.</p>' : '<p>Os recursos exclusivos do Gestão Inteligente foram desligados.</p>'}<p>Este e-mail é o registro da alteração. Se não foi você, responda este e-mail.</p>`,\n    telegram: `🔁 Troca de plano pelo painel\\n\\n${base.nome_exibicao} (${c.cliente_id})\\n${PRECOS[planoAtual].nome} → ${nome} (${descForma(forma)})\\nNovo valor: R$ ${novoValor}${mexeAsaas ? '\\nAssinatura no Asaas atualizada.' : '\\nSem assinatura no Asaas ainda: vale na primeira cobrança.'}`,\n    resposta: { ok: true, mensagem: `Pronto! Seu plano agora é ${nome}.` }\n  } }];\n}\n\nif (a === 'assinatura_cancelar') {\n  if (cancelarEm) return erro(`O cancelamento já está agendado para ${br(cancelarEm)}.`);\n  if (['Cancelado', 'Dados apagados'].includes(status)) return erro('Esta assinatura já está encerrada.');\n  if (modalidade === 'teste' && status === 'Pago')\n    return erro('Seu pagamento acabou de ser confirmado. Atualize a página em alguns minutos para ver as opções da sua assinatura.');\n  if (modalidade === 'teste') {\n    return [{ json: { ...base, op: 'atualizar',\n      linha: { cliente_id: c.cliente_id, status: 'Teste encerrado', ativo: 'NAO', trial_fim: hoje, ...(norm(s.asaas_cobranca_em) ? {} : { asaas_cobranca_em: 'teste encerrado pelo cliente' }) },\n      asaas: null,\n      // Se o cliente já tinha gerado o pagamento, a assinatura e a taxa em aberto são canceladas no Asaas.\n      asaas_cancelar: (norm(s.asaas_assinatura_id) || norm(s.asaas_taxa_id)) ? { sub: norm(s.asaas_assinatura_id), taxa: norm(s.asaas_taxa_id) } : null,\n      assunto: 'Seu teste foi encerrado — RXSync',\n      texto: `<p>Conforme você pediu no painel, encerramos o teste grátis de ${base.nome_exibicao} e a assistente foi desligada. Nada será cobrado.</p><p>Os dados ficam guardados por 15 dias, caso você mude de ideia (cláusula 4.12). Depois disso são apagados.</p>`,\n      telegram: `👋 Teste encerrado pelo cliente no painel\\n\\n${base.nome_exibicao} (${c.cliente_id})\\nAssistente desligada. Nada será cobrado.${(norm(s.asaas_assinatura_id) || norm(s.asaas_taxa_id)) ? '\\nCobranças em aberto no Asaas: canceladas automaticamente (confira no Asaas).' : ''}`,\n      resposta: { ok: true, mensagem: 'Teste encerrado. A assistente foi desligada e nada será cobrado.' }\n    } }];\n  }\n  if (ciclo === 'anual') {\n    return [{ json: { ...base, op: 'pedido',\n      telegram: `🚨 Pedido de cancelamento (plano ANUAL) pelo painel\\n\\n${base.nome_exibicao} (${c.cliente_id})\\nForma: ${descForma(forma)}\\n\\nPlano anual tem permanência: confira a recomposição da cláusula 18.4 com o cliente. Depois de combinar, escreva a data final em cancelar_em.`,\n      resposta: { ok: true, mensagem: 'Pedido enviado. Como o seu plano é anual, a nossa equipe vai falar com você sobre as condições do cancelamento.' }\n    } }];\n  }\n  const fim = maisDias(hoje, 30);\n  return [{ json: { ...base, op: 'atualizar',\n    linha: { cliente_id: c.cliente_id, cancelar_em: fim },\n    asaas: null,\n    assunto: `Cancelamento agendado para ${br(fim)} — RXSync`,\n    texto: `<p>Recebemos o seu pedido de cancelamento da RXSync de ${base.nome_exibicao}, feito no painel em ${br(hoje)}.</p><p>Como prevê a cláusula 18.1 dos Termos (aviso de 30 dias), a assistente continua funcionando até <strong>${br(fim)}</strong>. Nesse dia ela é desligada e a assinatura é encerrada, sem novas cobranças. Cobranças que vencerem até lá continuam devidas.</p><p>Mudou de ideia? É só abrir o painel e clicar em \"Desistir do cancelamento\" antes dessa data.</p><p>Este e-mail confirma o recebimento do seu pedido (cláusula 21.4).</p>`,\n    telegram: `👋 Cancelamento agendado pelo cliente no painel\\n\\n${base.nome_exibicao} (${c.cliente_id})\\nEncerra em ${br(fim)} (cancelar_em preenchido; o 9/9 executa).`,\n    resposta: { ok: true, mensagem: `Cancelamento agendado para ${br(fim)}. Enviamos a confirmação por e-mail.` }\n  } }];\n}\n\nif (a === 'assinatura_desistir') {\n  if (!cancelarEm) return erro('Não há cancelamento agendado.');\n  if (cancelarEm <= hoje) return erro('O cancelamento já foi processado. Fale com a nossa equipe.');\n  return [{ json: { ...base, op: 'atualizar',\n    linha: { cliente_id: c.cliente_id, cancelar_em: '' },\n    asaas: null,\n    assunto: 'Cancelamento desfeito — RXSync',\n    texto: `<p>Que bom que você fica! O cancelamento agendado para ${br(cancelarEm)} foi desfeito, e a assinatura de ${base.nome_exibicao} segue normalmente.</p>`,\n    telegram: `🎉 Cliente desistiu do cancelamento\\n\\n${base.nome_exibicao} (${c.cliente_id})\\ncancelar_em apagado.`,\n    resposta: { ok: true, mensagem: 'Cancelamento desfeito. Sua assinatura segue normalmente.' }\n  } }];\n}\n\nif (a === 'assinatura_pagar_teste') {\n  if (modalidade !== 'teste') return erro('Esta opção é só para o teste grátis.');\n  if (norm(s.asaas_cobranca_em)) return erro('O pagamento já foi gerado. Atualize a página para ver o link.');\n  if (['Dados apagados', 'Pago'].includes(status)) return erro('Não é possível gerar o pagamento agora. Fale com a nossa equipe.');\n  return [{ json: { ...base, op: 'cobrar_teste',\n    linha: { cliente_id: c.cliente_id, trial_aviso: 'painel ' + new Date().toISOString() },   // o 8/9 agendado espera 10 min por este; quem cobra é o disparo abaixo\n    telegram: `💳 Cliente em teste pediu para pagar e continuar\\n\\n${base.nome_exibicao} (${c.cliente_id})\\nO 8/9 está gerando a cobrança agora.`,\n    resposta: { ok: true, mensagem: 'Gerando o seu pagamento...', recarregar_assinatura: true }\n  } }];\n}\n\nif (a === 'assinatura_pedido') {\n  const texto = norm(d.texto).slice(0, 500);\n  return [{ json: { ...base, op: 'pedido',\n    telegram: `🔁 Pedido sobre a assinatura pelo painel\\n\\n${base.nome_exibicao} (${c.cliente_id})\\nAtual: ${(PRECOS[planoAtual] || {}).nome || s.plano} (${descForma(forma)})\\nPedido: ${texto || '(sem texto)'}\\n\\nEntrar em contato com o cliente.`,\n    resposta: { ok: true, mensagem: 'Pedido enviado! A nossa equipe vai falar com você.' }\n  } }];\n}\nreturn erro('Ação inválida.');\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        1440
+      ],
+      "id": "c10df1e4-f130-4fe8-b7c8-498ab1207c04",
+      "name": "Preparar assinatura"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "7b11d379-4bec-4710-bef6-6be523204f91",
+                    "leftValue": "={{ $json.op }}",
+                    "rightValue": "ver",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ver"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "07fc1a4d-6be0-4d44-ac54-1e46aae58cd4",
+                    "leftValue": "={{ $json.op }}",
+                    "rightValue": "atualizar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "atualizar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "31edcc0d-224b-40d9-9a40-c7c3713a9fe2",
+                    "leftValue": "={{ $json.op }}",
+                    "rightValue": "pedido",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "pedido"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ab8d382d-3ee8-4af0-92c2-943e7a0c6229",
+                    "leftValue": "={{ $json.op }}",
+                    "rightValue": "erro",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "erro"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "17df22ed-0f7e-4fed-947c-5792358bdeed",
+                    "leftValue": "={{ $json.op }}",
+                    "rightValue": "cobrar_teste",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "cobrar_teste"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        448,
+        1392
+      ],
+      "id": "ceeb67d2-cd52-4674-9f38-9d0215593af3",
+      "name": "Operação da assinatura"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Preparar assinatura').first().json.api }}/payments?customer={{ $('Preparar assinatura').first().json.asaas_cliente_id || 'nenhum' }}&limit=20",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        672,
+        1328
+      ],
+      "id": "79d63ae6-27a8-4cee-af73-d79c5182f5ad",
+      "name": "Cobranças do cliente",
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "tpM6JdCUzx0Nx4Js",
+          "name": "Asaas Sandbox"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Preparar assinatura').first().json.api }}/subscriptions/{{ $('Preparar assinatura').first().json.asaas_assinatura_id || 'nenhuma' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        896,
+        1328
+      ],
+      "id": "8de43f8a-b4be-495c-859b-cfd04ad72dfb",
+      "name": "Assinatura no Asaas",
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "tpM6JdCUzx0Nx4Js",
+          "name": "Asaas Sandbox"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Monta a situação da assinatura para o painel, com as cobranças do Asaas.\nconst P = $('Preparar assinatura').first().json;\nconst resp = $('Cobranças do cliente').first().json || {};\nconst sub = $('Assinatura no Asaas').first().json || {};\nconst lista = Array.isArray(resp.data) ? resp.data : [];\nconst br = iso => String(iso || '').slice(0, 10).split('-').reverse().join('/');\nconst hoje = P.hoje;\nconst ROT = { PENDING: 'Em aberto', OVERDUE: 'Vencida', RECEIVED: 'Paga', CONFIRMED: 'Paga', RECEIVED_IN_CASH: 'Paga', REFUNDED: 'Estornada', REFUND_REQUESTED: 'Estorno pedido', CHARGEBACK_REQUESTED: 'Contestada', AWAITING_RISK_ANALYSIS: 'Em análise' };\nconst cobrancas = lista\n  .filter(p => !p.deleted)\n  .map(p => ({ id: p.id, vencimento: br(p.dueDate), venc_iso: p.dueDate, valor: Number(p.value || 0).toFixed(2).replace('.', ','),\n    status: ROT[p.status] || p.status, aberta: ['PENDING', 'OVERDUE'].includes(p.status), vencida: p.status === 'OVERDUE',\n    pago_em: br(p.paymentDate || p.clientPaymentDate || ''), descricao: String(p.description || '').replace(/^RXSync — /, ''), link: p.invoiceUrl || '' }))\n  .sort((a, b) => String(b.venc_iso).localeCompare(String(a.venc_iso)));\nconst abertas = cobrancas.filter(c => c.aberta).sort((a, b) => String(a.venc_iso).localeCompare(String(b.venc_iso)));\nlet situacao = 'em_dia';\nif (P.modalidade === 'teste' && P.status !== 'Pago') situacao = P.status === 'Teste encerrado' ? 'teste_encerrado' : 'teste';\nif (abertas.some(c => c.vencida)) situacao = 'atrasada';\nif (P.suspenso_em || P.status === 'Suspenso') situacao = 'suspensa';\nif (P.status === 'Cancelado') situacao = 'cancelada';\nconst assinatura = {\n  plano: P.plano_nome, plano_chave: P.plano_atual, ciclo: P.ciclo, forma: P.forma,\n  valor: P.valor_mensal, situacao, cancelar_em: br(P.cancelar_em), trial_fim: br(P.trial_fim),\n  proxima: abertas[0] || null,\n  abertas,\n  cobranca_gerada: !!P.cobranca_gerada, em_teste_no_ar: P.modalidade === 'teste' && !!P.golive,\n  proximo_vencimento: abertas[0] ? abertas[0].vencimento : (sub && sub.nextDueDate && sub.status === 'ACTIVE' ? br(sub.nextDueDate) : ''),\n  historico: cobrancas.slice(0, 12),\n  asaas_ok: !resp.error && !resp.errors\n};\nreturn [{ json: { resposta: { ok: true, assinatura } } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        1328
+      ],
+      "id": "07be90a4-82d6-4349-b6c9-a9e8790756ee",
+      "name": "Resumo da assinatura"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.resposta) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1344,
+        1328
+      ],
+      "id": "b78b46ec-5b2c-4ba1-8b36-08fc950c2dba",
+      "name": "Responder assinatura"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: $json.linha }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        1584
+      ],
+      "id": "ec242330-ca8b-4b61-8e62-7c312737bd49",
+      "name": "Linha da assinatura"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        896,
+        1584
+      ],
+      "id": "1859aefc-d1e1-41cb-9ccb-6044760e0b0d",
+      "name": "Gravar assinatura",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e886a32c-71d4-439a-8437-74993552def0",
+              "leftValue": "={{ !!$('Preparar assinatura').first().json.asaas }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        1584
+      ],
+      "id": "9d699867-db24-4db7-9a0e-2674a71344b0",
+      "name": "Atualiza o Asaas?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Preparar assinatura').first().json.asaas.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Preparar assinatura').first().json.asaas.body) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1344,
+        1520
+      ],
+      "id": "eb06e253-9a85-4503-aed3-529bb2c017fd",
+      "name": "Atualizar assinatura no Asaas",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "tpM6JdCUzx0Nx4Js",
+          "name": "Asaas Sandbox"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const P = $('Preparar assinatura').first().json;\nconst esc = v => String(v == null ? '' : v).replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst nome = esc(String(P.representante || '').split(' ')[0]);\nconst corpo = `<div style=\"font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;color:#334155;line-height:1.6\"><p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>${P.texto}<hr style=\"border:none;border-top:1px solid #e2e8f0;margin:28px 0\"><p style=\"font-size:13px;color:#94a3b8;margin:0\">RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78</p></div>`;\nreturn [{ json: { email: P.email, assunto: P.assunto, corpo } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2016,
+        1584
+      ],
+      "id": "a1deeb69-1f62-49ad-9944-2be1651bafb2",
+      "name": "E-mail da assinatura"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$json.email], reply_to: 'contato@rxsync.com.br', subject: $json.assunto, html: $json.corpo }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2240,
+        1584
+      ],
+      "id": "f87807d4-c6a9-4a79-a26d-77ef9c386360",
+      "name": "Enviar e-mail da assinatura",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "go96Vh6kalFyVktS",
+          "name": "Resend"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "financeiro"
+            },
+            {
+              "name": "texto",
+              "value": "={{ $('Preparar assinatura').first().json.telegram }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2464,
+        1584
+      ],
+      "id": "12a783d7-9271-4ebc-b544-1932c33f1a9d",
+      "name": "Telegram (assinatura)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($('Preparar assinatura').first().json.resposta) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        2688,
+        1584
+      ],
+      "id": "c03db31a-cb73-4545-b2ae-e2063a08171f",
+      "name": "Responder alteração"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "financeiro"
+            },
+            {
+              "name": "texto",
+              "value": "={{ $json.telegram }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        672,
+        1776
+      ],
+      "id": "42760d2d-60cc-408f-b8d1-2bf80129c8fc",
+      "name": "Telegram (pedido de assinatura)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($('Preparar assinatura').first().json.resposta) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        896,
+        1776
+      ],
+      "id": "77feff23-9c37-49a0-935f-82644479c7c0",
+      "name": "Responder pedido"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.resposta) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        672,
+        1968
+      ],
+      "id": "7f28c1f1-fdd7-4a83-92d8-f140a2bb717c",
+      "name": "Responder erro da assinatura"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b8ae1c88-357b-497f-a0e1-1cf1db31155b",
+              "leftValue": "={{ (() => { const n = String(($('Validar e montar').first().json.linha || {}).email || '').trim(); const a = $('Achar pelo token').first().json.assin || {}; return !!n && !!String(a.asaas_cliente_id || '').trim() && n.toLowerCase() !== String(a.email || '').trim().toLowerCase(); })() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        576
+      ],
+      "id": "77589dec-ab05-44e1-9ecd-23e2a4021c91",
+      "name": "Mudou o e-mail de cobrança?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Achar pelo token').first().json.assin.api }}/customers/{{ $('Achar pelo token').first().json.assin.asaas_cliente_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ email: String($('Validar e montar').first().json.linha.email).trim() }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1344,
+        576
+      ],
+      "id": "81fe9481-763e-47a5-b7d1-071d3162d65d",
+      "name": "Atualizar e-mail no Asaas",
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "tpM6JdCUzx0Nx4Js",
+          "name": "Asaas Sandbox"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: $json.linha }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        2160
+      ],
+      "id": "15548f69-4a92-4a3b-877d-9e3cbfc7332f",
+      "name": "Linha do pedido de pagamento"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        896,
+        2160
+      ],
+      "id": "2b8f4d0e-9fe0-4bd5-8da7-e68df67e14a7",
+      "name": "Gravar pedido de pagamento",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/cobrar-agora",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ cliente_id: $('Preparar assinatura').first().json.cliente_id }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        2160
+      ],
+      "id": "be76973b-0d43-4e6a-b353-4b950ae7d8d2",
+      "name": "Pedir cobrança ao 8/8",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "financeiro"
+            },
+            {
+              "name": "texto",
+              "value": "={{ $('Preparar assinatura').first().json.telegram }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1344,
+        2160
+      ],
+      "id": "603d9403-d85d-44cb-a590-7961dc125355",
+      "name": "Telegram (teste quer pagar)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($('Preparar assinatura').first().json.resposta) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1568,
+        2160
+      ],
+      "id": "311428f9-5e61-4147-91b2-c2aa1811ed50",
+      "name": "Responder pedido de pagamento"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e9496b73-905c-409b-a481-693d728b04a7",
+              "leftValue": "={{ !!$('Preparar assinatura').first().json.asaas_cancelar }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1344,
+        1776
+      ],
+      "id": "6e41324d-c032-45ba-9652-53040d9ae151",
+      "name": "Cancela no Asaas?"
+    },
+    {
+      "parameters": {
+        "method": "DELETE",
+        "url": "={{ $('Preparar assinatura').first().json.api }}/subscriptions/{{ $('Preparar assinatura').first().json.asaas_cancelar.sub || 'nenhuma' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1568,
+        1776
+      ],
+      "id": "d6d15230-ad53-43d7-9971-072a26926c42",
+      "name": "Cancelar assinatura no Asaas (teste)",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "tpM6JdCUzx0Nx4Js",
+          "name": "Asaas Sandbox"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "DELETE",
+        "url": "={{ $('Preparar assinatura').first().json.api }}/payments/{{ $('Preparar assinatura').first().json.asaas_cancelar.taxa || 'nenhuma' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1792,
+        1776
+      ],
+      "id": "98dd253f-f181-4fe5-b1a9-078745896ea0",
+      "name": "Cancelar taxa no Asaas (teste)",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "tpM6JdCUzx0Nx4Js",
+          "name": "Asaas Sandbox"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Aviso interno de movimentação do cliente no painel. Provisório: tirar quando lançar a versão final.\n// Só vai nome da clínica, cliente e o que mudou. Nada de dado de paciente.\nconst c = $('Achar pelo token').first().json;\nconst a = c.assin || {};\nconst nome = a.nome_exibicao || (c.editaveis || {}).nome_exibicao || c.cliente_id;\nconst quem = `${nome} (${c.cliente_id})`;\nconst sd = $getWorkflowStaticData('global');\nconst agora = Date.now();\n// No máximo um aviso de acesso por cliente a cada 2 horas.\nsd.acessos = sd.acessos || {};\nfor (const k of Object.keys(sd.acessos)) if (agora - sd.acessos[k] > 7 * 86400000) delete sd.acessos[k];\nif (sd.acessos[c.cliente_id] && agora - sd.acessos[c.cliente_id] < 2 * 3600000) return [];\nsd.acessos[c.cliente_id] = agora;\nconst SIT = { em_teste: 'em teste', teste_aguardando: 'em teste, ainda não foi ao ar', teste_encerrado: 'teste encerrado', suspenso: 'suspenso' };\nconst sit = SIT[(c.conta || {}).situacao] || '';\nconst dias = (c.conta || {}).dias_restantes;\nconst hora = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });\nconst texto = `👀 Painel aberto\\n\\n${quem}\\nResponsável: ${a.representante_nome || '-'}\\nPlano: ${(c.somenteLeitura || {}).plano || '-'}${sit ? ' · ' + sit : ''}${sit === 'em teste' && dias != null ? ` (${dias} dia(s) restante(s))` : ''}\\nQuando: ${hora}`;\nreturn [{ json: { texto } }];\n"
+      },
+      "id": "e501666f-13e7-46c1-b60b-cf42a39cb496",
+      "name": "Aviso de acesso",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        96
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "painel"
+            },
+            {
+              "name": "texto",
+              "value": "={{ $json.texto }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        448,
+        96
+      ],
+      "id": "600a3304-de60-4aa4-beff-d97e611112eb",
+      "name": "Telegram (acesso)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Aviso interno de movimentação do cliente no painel. Provisório: tirar quando lançar a versão final.\n// Só vai nome da clínica, cliente e o que mudou. Nada de dado de paciente.\nconst c = $('Achar pelo token').first().json;\nconst a = c.assin || {};\nconst nome = a.nome_exibicao || (c.editaveis || {}).nome_exibicao || c.cliente_id;\nconst quem = `${nome} (${c.cliente_id})`;\nconst sd = $getWorkflowStaticData('global');\nconst agora = Date.now();\nconst ROTULOS = {\"email\": \"E-mail de contato\", \"telefone\": \"Telefone\", \"numero_reserva\": \"Telefone da recepção\", \"resp_tecnico_nome\": \"Responsável técnico\", \"resp_tecnico_conselho\": \"Registro no conselho\", \"sistema_gestao\": \"Sistema que vocês usam hoje\", \"usuarios_painel\": \"Quem mais atende\", \"nome_exibicao\": \"Nome da clínica\", \"descricao_curta\": \"Em duas linhas, o que vocês fazem\", \"servicos\": \"O que vocês atendem\", \"nao_oferecemos\": \"O que vocês NÃO fazem\", \"profissionais\": \"Quem atende\", \"como_chegar\": \"Como chegar\", \"endereco_atendimento\": \"Endereço do atendimento\", \"horario_funcionamento\": \"Horário de funcionamento\", \"horario_humano\": \"Quando tem alguém da equipe disponível\", \"pausa_humano_horas\": \"Pausa da IA quando a equipe responde\", \"link_agendamento_ativo\": \"Enviar link de agendamento\", \"link_agendamento\": \"Link de agendamento\", \"formas_pagamento\": \"Formas de pagamento\", \"convenios_parcerias\": \"Convênios aceitos\", \"tom_de_voz\": \"Como ela deve falar\", \"saudacao\": \"Primeira frase da conversa\", \"link_privacidade\": \"Link da política de privacidade\", \"restricoes\": \"Limites do que ela pode responder\", \"nunca_dizer\": \"Palavras e frases proibidas\", \"gatilhos_escalonamento\": \"Quando ela deve chamar uma pessoa\", \"gatilhos_urgencia\": \"O que é urgência\", \"resposta_urgencia\": \"O que ela responde na urgência\", \"mensagem_fora_horario\": \"O que ela diz fora do horário\", \"telefone_urgencia\": \"Telefone para urgência\", \"whatsapp_alerta\": \"WhatsApp dos avisos de urgência\", \"politica_agendamento\": \"Regras de agendamento\", \"politica_precos\": \"Preços\", \"fuso_horario\": \"Fuso horário da clínica\", \"duracao_padrao_min\": \"Duração da consulta (minutos)\", \"antecedencia_minima_h\": \"Antecedência mínima (horas)\", \"janela_agendamento_dias\": \"Até quantos dias à frente\", \"buffer_min\": \"Intervalo entre consultas (minutos)\", \"lembrete_horarios\": \"Horários dos lembretes\", \"followup_horas\": \"Retomada de conversa\", \"catalogo_de_vendas\": \"Informações extras\", \"numeros_sem_ia\": \"Números sem IA\", \"pesquisa_ativa\": \"Pesquisa de satisfação (ligar/desligar)\", \"pesquisa_horas\": \"Tempo da pesquisa\", \"pesquisa_nota_minima\": \"Nota para o convite do Google\", \"link_avaliacao_google\": \"Link de avaliação no Google\", \"assistente_dono_ativa\": \"Assistente do dono (ligar/desligar)\", \"dono_whatsapp\": \"Números do dono\", \"dono_pode_editar\": \"Assistente pode alterar\", \"briefing_horario\": \"Horário do resumo do dia\", \"briefing_dias\": \"Dias do resumo\"};\n// O painel manda todos os campos a cada salvamento; só conta o que mudou de verdade.\nconst v = $('Validar e montar').first().json;\nconst antes = c.editaveis || {};\nconst mudou = Object.keys(v.linha || {}).filter(k => k !== 'cliente_id' && String(antes[k] ?? '').trim() !== String(v.linha[k] ?? '').trim());\n// O mesmo campo do mesmo cliente avisa no máximo uma vez a cada 30 minutos.\nsd.alteracoes = sd.alteracoes || {};\nfor (const k of Object.keys(sd.alteracoes)) if (agora - sd.alteracoes[k] > 86400000) delete sd.alteracoes[k];\nconst novos = mudou.filter(k => !(sd.alteracoes[c.cliente_id + '|' + k] && agora - sd.alteracoes[c.cliente_id + '|' + k] < 1800000));\nif (!novos.length) return [];\nfor (const k of novos) sd.alteracoes[c.cliente_id + '|' + k] = agora;\nconst texto = `✏️ Alteração no painel\\n\\n${quem}\\nMudou: ${novos.map(k => ROTULOS[k] || k).join('; ')}`;\nreturn [{ json: { texto } }];\n"
+      },
+      "id": "03f8374c-0611-4235-95d3-0a6336f8e5be",
+      "name": "Aviso de alteração",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        560
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "painel"
+            },
+            {
+              "name": "texto",
+              "value": "={{ $json.texto }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1344,
+        560
+      ],
+      "id": "cae2af69-df84-488f-96da-df5e8a80ac03",
+      "name": "Telegram (alteração)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Aviso interno de movimentação do cliente no painel. Provisório: tirar quando lançar a versão final.\n// Só vai nome da clínica, cliente e o que mudou. Nada de dado de paciente.\nconst c = $('Achar pelo token').first().json;\nconst a = c.assin || {};\nconst nome = a.nome_exibicao || (c.editaveis || {}).nome_exibicao || c.cliente_id;\nconst quem = `${nome} (${c.cliente_id})`;\nconst sd = $getWorkflowStaticData('global');\nconst agora = Date.now();\nconst acao = c.acao, d = c.dados || {};\nconst r = ($json && $json.data) || {};\nconst FUSOS = ['America/Sao_Paulo', 'America/Cuiaba', 'America/Manaus', 'America/Rio_Branco', 'America/Noronha'];\nconst fz = String((c.editaveis || {}).fuso_horario || '');\nconst quando = iso => { const t = new Date(iso); return isNaN(t) ? '' : t.toLocaleString('pt-BR', { timeZone: FUSOS.includes(fz) ? fz : 'America/Sao_Paulo', weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); };\nlet o = '';\nif (acao === 'agenda_criar' && r.ok) o = d.servico === 'BLOQUEIO' ? `⛔ Horário bloqueado: ${quando(d.inicio)} a ${quando(d.fim)}` : `➕ Consulta lançada pela equipe: ${quando(d.inicio)}`;\nelse if (acao === 'agenda_editar' && r.ok) o = `✏️ Consulta editada pela equipe: ${quando(d.inicio)}`;\nelse if (acao === 'agenda_cancelar' && r.ok) o = '❌ Consulta cancelada pela equipe';\nelse if (acao === 'agenda_excluir' && r.ok) o = '🗑️ Consulta cancelada excluída';\nelse if (acao === 'agenda_excluir_cancelados' && r.n > 0) o = `🗑️ Excluiu ${r.n} consulta(s) cancelada(s)`;\nelse if (acao === 'agenda_grade_salvar' && r.ok) o = '🗓️ Grade de horários alterada';\nif (!o) return [];\nreturn [{ json: { texto: `${o}\\n\\n${quem}` } }];\n"
+      },
+      "id": "30810691-6236-4c1f-a5ad-0afd2502f635",
+      "name": "Aviso de agenda",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        800
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "painel"
+            },
+            {
+              "name": "texto",
+              "value": "={{ $json.texto }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        896,
+        800
+      ],
+      "id": "1dd7c8ac-96e3-45e9-ba68-bb3250bd01a5",
+      "name": "Telegram (agenda)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Porteiro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Porteiro": {
+      "main": [
+        [
+          {
+            "node": "Passou no porteiro?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Passou no porteiro?": {
+      "main": [
+        [
+          {
+            "node": "Ler cadastros",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder recusa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler cadastros": {
+      "main": [
+        [
+          {
+            "node": "É reenvio?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É reenvio?": {
+      "main": [
+        [
+          {
+            "node": "Achar por email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Achar pelo token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Achar por email": {
+      "main": [
+        [
+          {
+            "node": "Encontrou?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Encontrou?": {
+      "main": [
+        [
+          {
+            "node": "Montar e-mail de recuperação",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder recuperação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar e-mail de recuperação": {
+      "main": [
+        [
+          {
+            "node": "Enviar e-mail de recuperação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar e-mail de recuperação": {
+      "main": [
+        [
+          {
+            "node": "Responder recuperação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Achar pelo token": {
+      "main": [
+        [
+          {
+            "node": "Token vale?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Token vale?": {
+      "main": [
+        [
+          {
+            "node": "Abrir ou salvar?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder recusa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Abrir ou salvar?": {
+      "main": [
+        [
+          {
+            "node": "Responder abertura",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Aviso de acesso",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Validar e montar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Montar consulta agenda",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Montar indicadores",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar assinatura",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar e montar": {
+      "main": [
+        [
+          {
+            "node": "Salvou?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Salvou?": {
+      "main": [
+        [
+          {
+            "node": "Só a linha",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder recusa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Só a linha": {
+      "main": [
+        [
+          {
+            "node": "Atualizar cadastro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualizar cadastro": {
+      "main": [
+        [
+          {
+            "node": "Pediu ajuda com agenda?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Mudou o e-mail de cobrança?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Aviso de alteração",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pediu ajuda com agenda?": {
+      "main": [
+        [
+          {
+            "node": "Avisar no Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder sucesso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar no Telegram": {
+      "main": [
+        [
+          {
+            "node": "Responder sucesso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar consulta agenda": {
+      "main": [
+        [
+          {
+            "node": "Agenda Postgres",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agenda Postgres": {
+      "main": [
+        [
+          {
+            "node": "Responder agenda",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Aviso de agenda",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar indicadores": {
+      "main": [
+        [
+          {
+            "node": "Indicadores Postgres",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Indicadores Postgres": {
+      "main": [
+        [
+          {
+            "node": "Chatwoot resumo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chatwoot resumo": {
+      "main": [
+        [
+          {
+            "node": "Juntar indicadores",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Juntar indicadores": {
+      "main": [
+        [
+          {
+            "node": "Responder indicadores",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar assinatura": {
+      "main": [
+        [
+          {
+            "node": "Operação da assinatura",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Operação da assinatura": {
+      "main": [
+        [
+          {
+            "node": "Cobranças do cliente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Linha da assinatura",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram (pedido de assinatura)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder erro da assinatura",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Linha do pedido de pagamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cobranças do cliente": {
+      "main": [
+        [
+          {
+            "node": "Assinatura no Asaas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assinatura no Asaas": {
+      "main": [
+        [
+          {
+            "node": "Resumo da assinatura",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resumo da assinatura": {
+      "main": [
+        [
+          {
+            "node": "Responder assinatura",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Linha da assinatura": {
+      "main": [
+        [
+          {
+            "node": "Gravar assinatura",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar assinatura": {
+      "main": [
+        [
+          {
+            "node": "Atualiza o Asaas?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualiza o Asaas?": {
+      "main": [
+        [
+          {
+            "node": "Atualizar assinatura no Asaas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Cancela no Asaas?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualizar assinatura no Asaas": {
+      "main": [
+        [
+          {
+            "node": "E-mail da assinatura",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "E-mail da assinatura": {
+      "main": [
+        [
+          {
+            "node": "Enviar e-mail da assinatura",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar e-mail da assinatura": {
+      "main": [
+        [
+          {
+            "node": "Telegram (assinatura)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram (assinatura)": {
+      "main": [
+        [
+          {
+            "node": "Responder alteração",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram (pedido de assinatura)": {
+      "main": [
+        [
+          {
+            "node": "Responder pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mudou o e-mail de cobrança?": {
+      "main": [
+        [
+          {
+            "node": "Atualizar e-mail no Asaas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Linha do pedido de pagamento": {
+      "main": [
+        [
+          {
+            "node": "Gravar pedido de pagamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar pedido de pagamento": {
+      "main": [
+        [
+          {
+            "node": "Pedir cobrança ao 8/8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir cobrança ao 8/8": {
+      "main": [
+        [
+          {
+            "node": "Telegram (teste quer pagar)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram (teste quer pagar)": {
+      "main": [
+        [
+          {
+            "node": "Responder pedido de pagamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cancela no Asaas?": {
+      "main": [
+        [
+          {
+            "node": "Cancelar assinatura no Asaas (teste)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "E-mail da assinatura",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cancelar assinatura no Asaas (teste)": {
+      "main": [
+        [
+          {
+            "node": "Cancelar taxa no Asaas (teste)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cancelar taxa no Asaas (teste)": {
+      "main": [
+        [
+          {
+            "node": "E-mail da assinatura",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aviso de acesso": {
+      "main": [
+        [
+          {
+            "node": "Telegram (acesso)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aviso de alteração": {
+      "main": [
+        [
+          {
+            "node": "Telegram (alteração)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aviso de agenda": {
+      "main": [
+        [
+          {
+            "node": "Telegram (agenda)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}

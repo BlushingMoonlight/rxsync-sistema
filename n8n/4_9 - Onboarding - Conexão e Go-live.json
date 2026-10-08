@@ -1,0 +1,2243 @@
+{
+  "id": "QvEtvbLJpyX29Asj",
+  "name": "4/9 - Onboarding - Conexão e Go-live",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "conectar",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -4480,
+        1344
+      ],
+      "id": "d37dfcd3-af6f-4489-88bf-cbeb518d8b16",
+      "name": "Webhook",
+      "webhookId": "7a534f75-a48d-487a-848f-cbf881515f29"
+    },
+    {
+      "parameters": {
+        "jsCode": "const req  = $input.first().json;\nconst body = req.body || {};\n\nif ((req.headers['x-rxsync-origem'] || '') !== 'rxsync-site-2026') {\n  throw new Error('Origem não autorizada');\n}\n\nconst token = String(body.token || '').trim();\nconst acao  = String(body.acao  || 'qr').trim();\n\nif (!token || token.length < 12) throw new Error('Token ausente ou inválido');\nif (!['qr', 'status', 'testar', 'whatsapp'].includes(acao)) throw new Error('Ação desconhecida');\n\nreturn [{ json: { token, acao, confirmar: body.confirmar === true } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -4256,
+        1344
+      ],
+      "id": "c9241d7c-3835-4ac4-ac28-dd35701f91e9",
+      "name": "Porteiro"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM cadastro ORDER BY row_number;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -4032,
+        1344
+      ],
+      "id": "7d420a5d-f98a-4f3f-96a7-2cb53d9321d4",
+      "name": "Ler cadastros (link)",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const { token, acao, confirmar } = $('Porteiro').first().json;\nconst linhas = $input.all().map(i => i.json);\n\nconst cliente = linhas.find(l =>\n  String(l.token_conexao || '').trim() === token && String(l.token_conexao || '').trim() !== ''\n);\n\nif (!cliente) {\n  // Resposta amigável, sem revelar se o token existe ou não.\n  return [{ json: {\n    erro: true,\n    mensagem: 'Este link não é mais válido. Responda o e-mail que enviamos e mandamos outro.'\n  }}];\n}\n\n// Nome da instância: usa o que já estiver gravado, senão deriva do cliente_id.\nconst instancia = String(cliente.instancia_evolution || '').trim()\n  || String(cliente.cliente_id || '').trim().toLowerCase();\n\nif (!instancia) {\n  return [{ json: { erro: true, mensagem: 'Cadastro incompleto. Responda o e-mail que enviamos e a gente resolve.' } }];\n}\n\n// O ambiente de teste liga a IA (ativo = SIM). Só vale para quem está em implantação ou no ar:\n// suspenso, teste encerrado, cancelado ou com dados apagados não pode se religar por aqui.\nconst statusAtual = String(cliente.status || '').trim();\nif (acao === 'testar' && !['Em implantação', 'Ativo'].includes(statusAtual)) {\n  return [{ json: { erro: true, mensagem: 'O ambiente de teste não está disponível agora. Confira a aba Assinatura do seu painel ou responda o e-mail que enviamos.' } }];\n}\n\nreturn [{ json: {\n  erro: false,\n  status: statusAtual,\n  acao,\n  confirmar,\n  inbox_id: String(cliente.inbox_id || '').trim(),\n  inbox_id_whatsapp: String(cliente.inbox_id_whatsapp || '').trim(),\n  inbox_id_teste: String(cliente.inbox_id_teste || '').trim(),\n  website_token: String(cliente.website_token || '').trim(),\n  instancia,\n  cliente_id: cliente.cliente_id,\n  email: cliente.email || '',\n  token_autoedicao: cliente.token_autoedicao || '',\n  nome_exibicao: cliente.nome_exibicao || cliente.cliente_id\n}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3808,
+        1344
+      ],
+      "id": "166a8a87-6716-453e-8eb8-1951cda5c82b",
+      "name": "Achar cliente"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e1fdb373-3199-4230-84cb-fcfe824935b2",
+              "leftValue": "={{ $json.erro }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -3584,
+        1344
+      ],
+      "id": "d1d7f68d-2b31-4298-884b-574c8e9713c3",
+      "name": "Token vale?"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, mensagem: $json.mensagem }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -3360,
+        1456
+      ],
+      "id": "ac30741d-62b0-4ba7-aee2-584211cb716e",
+      "name": "Responder erro"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "qr",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "010e4126-769c-43d1-bd3e-1ca9a7ae472f"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "qr"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "d97fe3a3-81ce-42a9-b88a-8977a85b52fa",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "status",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "status"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "d1370a8b-ba91-4f5d-9487-ae28d6627f9c",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "testar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "testar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "e4a1b2c3-0000-4000-8000-000000000004",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "whatsapp",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "whatsapp"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -3360,
+        1200
+      ],
+      "id": "ec8cfbe2-6ab3-459c-933a-3eca4295ec8b",
+      "name": "Qual ação?"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.rxsync.com.br/instance/connectionState/{{ $json.instancia }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -3136,
+        640
+      ],
+      "id": "788c8cde-e1ee-4d87-a459-7136f0d96f75",
+      "name": "Estado (link)",
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d387e201-8552-453a-b21d-926cfd8e9618",
+              "leftValue": "={{ $json.instance?.state === 'open' }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -2912,
+        640
+      ],
+      "id": "db224e02-47d4-455f-ad67-0965d59e6bd9",
+      "name": "Já conectado?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "3254fea4-0dd9-4412-aafa-7135a3c187d9",
+              "leftValue": "={{ !!$json.instance }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -2688,
+        704
+      ],
+      "id": "1602798a-e4c5-4469-90dd-9876509a81c6",
+      "name": "Existe instância?"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.rxsync.com.br/instance/connect/{{ $('Achar cliente').first().json.instancia }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -2464,
+        528
+      ],
+      "id": "05221280-25e8-48ca-954f-06d3774ff644",
+      "name": "Pegar QR",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.rxsync.com.br/instance/create",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  instanceName: $('Achar cliente').first().json.instancia,\n  qrcode: true,\n  integration: \"WHATSAPP-BAILEYS\",\n  chatwootAccountId: \"1\",\n  chatwootToken: \"KTswAdRq6n27RJHzJbLBZnED\",\n  chatwootUrl: \"https://app.rxsync.com.br\",\n  chatwootSignMsg: false,\n  chatwootReopenConversation: true,\n  chatwootConversationPending: false,\n  chatwootImportContacts: false,\n  chatwootImportMessages: false,\n  chatwootNameInbox: $('Achar cliente').first().json.nome_exibicao,\n  chatwootAutoCreate: true\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -2464,
+        720
+      ],
+      "id": "af5b81b8-a1ad-4692-9fcf-ae03c204f7d3",
+      "name": "Criar instância ⚠️ expõe token Chatwoot no corpo",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "notes": "chatwootAutoCreate: true faz a Evolution criar a inbox. Sem isso ela guarda a configuração e não cria nada."
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify(\n  $json.status === 'conectado'\n    ? { ok: true, status: 'conectado' }\n    : { ok: true, status: 'pendente',\n        qr: ($json.base64 || ($json.qrcode && $json.qrcode.base64) || '') }\n) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -2240,
+        624
+      ],
+      "id": "176ddb24-afaf-4cf3-925e-b07f3bc55212",
+      "name": "Responder"
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $('Achar cliente').first().json;\nreturn [{ json: {\n  ok: true,\n  status: 'conectado',\n  cliente_id: c.cliente_id,\n  instancia: c.instancia\n}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2688,
+        368
+      ],
+      "id": "35a07fd7-b978-4366-858c-98e868648ea0",
+      "name": "Conectou"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes"
+            }
+          ]
+        }
+      },
+      "id": "1a06c66d-a01a-4968-80c1-e4a94e4bf2cf",
+      "name": "De 5 em 5 minutos",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -3136,
+        1728
+      ],
+      "notes": "Roda em ciclo. Se a inbox ainda não apareceu, tenta de novo na próxima."
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM cadastro ORDER BY row_number;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -2912,
+        1728
+      ],
+      "id": "6f835f34-25f8-4724-8340-c957927cea71",
+      "name": "Ler cadastros (ciclo)",
+      "retryOnFail": true,
+      "alwaysOutputData": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// Candidatos ao go-live: já preencheram o onboarding, já têm instância,\n// e ainda não estão no ar.\nconst linhas = $input.all().map(i => i.json).filter(l => l && l.cliente_id);\n\nconst fila = linhas.filter(l => {\n  const status = String(l.status || '').trim();\n  const inst   = String(l.instancia_evolution || '').trim();\n  const ativo  = String(l.ativo || '').trim().toUpperCase();\n  return status === 'Em implantação' && inst !== '';\n});\n\nreturn fila.map(l => ({ json: {\n  cliente_id: l.cliente_id,\n  instancia: String(l.instancia_evolution).trim(),\n  nome_exibicao: String(l.nome_exibicao || l.cliente_id).trim(),\n  inbox_id_atual: String(l.inbox_id || '').trim(),\n  email: l.email,\n  representante_nome: l.representante_nome,\n  produto: l.produto,\n  modalidade: String(l.modalidade || '').trim().toLowerCase(),   // 'teste' define o trial_fim no go-live\n  token_autoedicao: String(l.token_autoedicao || '').trim()      // mantém o link do painel que o cliente já tem\n}}));\n"
+      },
+      "id": "9a0b9a60-332c-4c75-8282-2b136f4d8d46",
+      "name": "Quem espera go-live",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2688,
+        1728
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// Vem do link de conexão: um cliente só, que acabou de parear.\n// Puxa a linha inteira da leitura que já foi feita, senão o trecho\n// comum ficaria sem email, nome do responsável e produto — e o\n// e-mail de \"sua assistente está no ar\" sairia sem destinatário.\nconst c = $('Achar cliente').first().json;\nconst linhas = $('Ler cadastros (link)').all().map(i => i.json);\nconst linha = linhas.find(l => String(l.cliente_id).trim() === String(c.cliente_id).trim()) || {};\n\n// Go-live só para quem ainda está em implantação (o mesmo filtro do ciclo de 5 minutos).\n// Sem isso, abrir o conectar.html com o WhatsApp já conectado (inclusive pelo \"Reconectar\"\n// do painel) religava cliente suspenso, apagava o trial_fim e reenviava o e-mail \"está no ar\".\nif (String(linha.status || '').trim() !== 'Em implantação') return [];\n\nreturn [{ json: {\n  cliente_id: c.cliente_id,\n  instancia: c.instancia,\n  nome_exibicao: c.nome_exibicao,\n  inbox_id_atual: String(linha.inbox_id || '').trim(),\n  email: linha.email || '',\n  representante_nome: linha.representante_nome || '',\n  produto: linha.produto || '',\n  modalidade: String(linha.modalidade || '').trim().toLowerCase(),   // 'teste' define o trial_fim no go-live\n  token_autoedicao: String(linha.token_autoedicao || '').trim(),    // mantém o link do painel que o cliente já tem\n  origem: 'link'\n}}];\n"
+      },
+      "id": "077590d2-7b78-4e19-9739-56f3e75ac6df",
+      "name": "Preparar (link)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2464,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// Vem do ciclo: já chega no formato certo, só marca a origem.\nreturn $input.all().map(i => ({ json: { ...i.json, origem: 'ciclo' } }));\n"
+      },
+      "id": "4111771b-80b0-4e22-bd8c-61dbfc82229e",
+      "name": "Preparar (ciclo)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2464,
+        1728
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "78b34111-0576-49eb-ac75-afbeb06f7a9d",
+      "name": "Um de cada vez",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -2240,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.rxsync.com.br/instance/connectionState/{{ $json.instancia }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "7a3fdab7-e76d-4964-aa72-c022d6e8cc1e",
+      "name": "Estado da instância",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2016,
+        176
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.rxsync.com.br/instance/fetchInstances?instanceName={{ $('Um de cada vez').first().json.instancia }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "bde8d598-e2d5-4a6d-9327-a9e0da3d02ec",
+      "name": "Buscar instância",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1792,
+        176
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://app.rxsync.com.br/api/v1/accounts/1/inboxes",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "3e844673-e819-45f9-8ecd-634c0638e0dc",
+      "name": "Buscar inboxes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1568,
+        176
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "t707J3WHA1vwSsiD",
+          "name": "Chatwoot - Admin"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst c = $('Um de cada vez').first().json;\n\n// ---------- a instância está mesmo conectada? ----------\nlet conectado = false;\ntry {\n  const r = $('Estado da instância').first().json;\n  const est = String(r?.instance?.state || r?.state || '').toLowerCase();\n  conectado = est === 'open';\n} catch (e) { conectado = false; }\n\nif (!conectado) {\n  return [{ json: { pronto: false, motivo: 'instancia ainda nao conectada', ...c } }];\n}\n\n// ---------- número, pela Evolution ----------\nlet numero = '';\ntry {\n  const r = $('Buscar instância').first().json;\n  const inst = Array.isArray(r) ? r[0] : (r.instance || r);\n  const jid = inst.ownerJid || inst.owner || '';\n  numero = String(jid).split('@')[0].replace(/\\D/g, '');\n} catch (e) { numero = ''; }\n\n// ---------- inbox, pelo Chatwoot ----------\nconst norm = s => String(s || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')\n                  .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();\n\nlet lista = [];\nlet falhaApi = '';\ntry {\n  const r = $('Buscar inboxes').first().json;\n  if (r && (r.error || r.message) && !r.payload && !r.data) {\n    falhaApi = String(r.error || r.message).slice(0, 160);\n  }\n  const c0 = r?.body ?? r;\n  const bruto = c0?.payload ?? c0?.data?.payload ?? c0?.data ?? c0;\n  lista = Array.isArray(bruto) ? bruto : [];\n} catch (e) {\n  falhaApi = 'resposta do Chatwoot ilegível';\n}\n\n// Nomes que a inbox pode ter. O 'Conectar WhatsApp' cria com o\n// nome_exibicao da época, que pode ter sido o cliente_id se a linha\n// ainda estava incompleta. O Chatwoot também acrescenta sufixo quando\n// já existe outra com o mesmo nome.\nconst candidatos = [c.nome_exibicao, c.instancia, c.cliente_id].filter(Boolean).map(norm);\n\n// 1º: pela instância. A Evolution cria a inbox com o webhook terminando no nome da instância\n// (…/chatwoot/webhook/cli-123), que é único por cliente. Não confunde clínicas de nomes parecidos.\nconst inst = String(c.instancia || '').trim().toLowerCase();\nconst fimWebhook = i => decodeURIComponent(String(i.webhook_url || '').trim().replace(/\\/+$/, '')).toLowerCase();\nlet achou = inst ? lista.find(i => fimWebhook(i).endsWith('/' + inst)) : null;\n\n// 2º: nome exatamente igual (sem acento e sem pontuação).\nif (!achou) {\n  const iguais = lista.filter(i => candidatos.includes(norm(i.name)));\n  if (iguais.length === 1) achou = iguais[0];\n}\n\n// 3º: nome que comece com um dos candidatos (sufixo tipo \"Clínica Vida 1\"), só se houver UMA\n// inbox de WhatsApp assim. Com duas ou mais (\"Clínica Vida\" e \"Clínica Vida Plena\") não escolhe.\nif (!achou) {\n  const parecidas = lista.filter(i => String(i.channel_type || '') !== 'Channel::WebWidget'\n    && candidatos.some(cand => cand && norm(i.name).startsWith(cand)));\n  if (parecidas.length === 1) achou = parecidas[0];\n}\n\nconst inboxFinal = (achou ? String(achou.id) : '') || c.inbox_id_atual;\n\nif (!inboxFinal) {\n  // Não grava nada e tenta de novo no próximo ciclo.\n  // O motivo carrega o que foi visto, para não precisar abrir o nó anterior.\n  const vistos = lista.map(i => `${i.id}:${i.name}`).join(' | ') || '(lista vazia)';\n  return [{ json: {\n    pronto: false,\n    motivo: falhaApi\n      ? 'Chatwoot recusou: ' + falhaApi\n      : `inbox nao encontrada. Procurei por [${candidatos.join(', ')}]. Inboxes existentes: ${vistos}`,\n    ...c\n  }}];\n}\n\nconst agora = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });   // AAAA-MM-DD, igual às outras datas da planilha\n\n\nconst ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';\nfunction gerarTokenAutoedicao() {\n  let s = '';\n  for (let i = 0; i < 28; i++) s += ALFABETO[Math.floor(Math.random() * ALFABETO.length)];\n  return s;\n}\n\nconst tokenAutoedicao = c.token_autoedicao || gerarTokenAutoedicao();\n\n// Trial: os 7 dias contam a partir do go-live (agora), não do cadastro.\n// trial_fim = último dia de uso (AAAA-MM-DD, horário de Brasília). Só para quem está em teste.\nlet trialFim = '';\nif (c.modalidade === 'teste') {\n  const hojeSP = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });\n  const dt = new Date(hojeSP + 'T12:00:00Z');\n  dt.setUTCDate(dt.getUTCDate() + 7);\n  trialFim = dt.toISOString().slice(0, 10);\n}\n\nreturn [{ json: {\n  pronto: true,\n  cliente_id: c.cliente_id,\n  inbox_id: inboxFinal,\n  inbox_nome: achou ? achou.name : '(mantido o que já estava na planilha)',\n  numero_whatsapp: numero ? \"'\" + numero : '',\n  nome_exibicao: c.nome_exibicao,\n  email: c.email,\n  representante_nome: c.representante_nome,\n  produto: c.produto,\n  instancia: c.instancia,\n  data_golive: agora,\n  token_autoedicao: tokenAutoedicao,\n  modalidade: c.modalidade || '',\n  trial_fim: trialFim,\n  trial_fim_br: trialFim ? trialFim.split('-').reverse().join('/') : ''\n}}];\n"
+      },
+      "id": "c388054b-1480-4809-a5ba-6b3e49adb4ec",
+      "name": "Resolver inbox",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1344,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "pr",
+              "leftValue": "={{ $json.pronto }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "b0f3492f-1438-4cb6-991c-58ce681cc7d9",
+      "name": "Dá para ligar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1120,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($json.cliente_id)), \"inbox_id\": (v => v == null ? '' : v)(($json.inbox_id)), \"numero_whatsapp\": (v => v == null ? '' : v)(($json.numero_whatsapp)), \"ativo\": (v => v == null ? '' : v)(\"SIM\"), \"status\": (v => v == null ? '' : v)(\"Ativo\"), \"data_golive\": (v => v == null ? '' : v)(($json.data_golive)), \"atualizado_em\": (v => v == null ? '' : v)(($json.data_golive)), \"token_autoedicao\": (v => v == null ? '' : v)(($json.token_autoedicao)), \"inbox_id_whatsapp\": (v => v == null ? '' : v)(($json.inbox_id)), \"trial_fim\": (v => v == null ? '' : v)(($json.trial_fim)) }) ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -896,
+        80
+      ],
+      "id": "722b7381-1f9f-4e14-8294-243e8aa73af7",
+      "name": "Ligar o cliente",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "notes": "Se 'data_golive' não existir na sua planilha, remova essa linha do mapeamento. Trial: grava trial_fim (go-live + 7 dias) quando modalidade = teste; vazio para os demais."
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM faq ORDER BY row_number;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -672,
+        80
+      ],
+      "id": "2a4e20ca-b403-4cda-b9ce-8d2eb0d0e616",
+      "name": "Ler FAQ",
+      "retryOnFail": true,
+      "alwaysOutputData": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst c = $('Resolver inbox').first().json;\nconst linhas = $input.all().map(i => i.json).filter(l => l && l.categoria);\n\n// As linhas gravadas no onboarding carregam o marcador onb-CLI-XXX-N.\nconst marca = 'onb-' + c.cliente_id + '-';\nconst minhas = linhas.filter(l => String(l.categoria).startsWith(marca));\n\nif (minhas.length === 0) return [{ json: { _semfaq: true } }];\n\nreturn minhas.map(l => ({ json: {\n  categoria: l.categoria,      // é por aqui que a linha é encontrada\n  inbox_id: c.inbox_id,\n  ativo: 'SIM'\n}}));\n"
+      },
+      "id": "dc070903-2375-4791-bffc-7812bb2e7fad",
+      "name": "Achar FAQ do cliente",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -448,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "tf",
+              "leftValue": "={{ $json._semfaq }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "notExists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "934f2d90-574d-487e-999a-bae49fd06021",
+      "name": "Tem FAQ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -224,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT rx_planilha_atualizar('faq', 'categoria', $1::jsonb) AS linhas;",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ JSON.stringify({ \"categoria\": (v => v == null ? '' : v)(($json.categoria)), \"inbox_id\": (v => v == null ? '' : v)(($json.inbox_id)), \"ativo\": (v => v == null ? '' : v)(($json.ativo)) }) ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "6507003b-67f0-43c6-a881-8524162e9c92",
+      "name": "Ligar a FAQ",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "notes": "Casa pela categoria, que carrega o marcador onb-CLI-XXX-N gravado no onboarding."
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "corpo",
+              "name": "corpo",
+              "type": "string",
+              "value": "=<div style=\"font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;color:#334155;line-height:1.6\">\n\n<p style=\"font-size:18px;color:#0f172a;margin:0 0 20px\"><strong>Sua assistente está no ar, {{ $('Resolver inbox').first().json.representante_nome }}.</strong></p>\n\n<p>A partir de agora ela responde sozinha as mensagens que chegarem no WhatsApp do {{ $('Resolver inbox').first().json.nome_exibicao }}, a qualquer hora.</p>\n\n{{ $('Resolver inbox').first().json.modalidade === 'teste' ? '<p style=\"background:#f8fafc;border-left:3px solid #7c3aed;padding:14px 18px;font-size:14px\"><strong>Seu teste grátis começa hoje e vai até ' + $('Resolver inbox').first().json.trial_fim_br + '.</strong><br>Antes de acabar, avisamos por e-mail e mandamos o link de pagamento. Se quiser garantir a continuidade antes disso, use a aba Assinatura do seu painel.</p>' : '' }}\n\n<p>Mande uma mensagem para o próprio número, de outro celular, e veja como ela responde. Se algo soar diferente do que vocês falariam, é só avisar que a gente ajusta.</p>\n\n<p style=\"font-size:17px;color:#0f172a;margin:28px 0 8px\"><strong>Duas coisas para lembrar</strong></p>\n<p>Mantenha o celular com internet e não desconecte o aparelho do WhatsApp Web. Se a conexão cair, a assistente para de responder até você reconectar pelo link “Reconectar ou trocar este WhatsApp”, no seu painel.</p>\n<p>Quando quiser assumir uma conversa, é só responder pelo WhatsApp normalmente. A assistente fica em silêncio naquela conversa por 2 horas desde a sua última mensagem e depois volta a atender se o paciente escrever de novo. Esse tempo você muda no painel.</p>\n\n<p style=\"margin-top:28px\">Para atualizar as informações da sua assistente (horários, preços, avisos) sempre que quiser, use seu painel: <a href=\"https://rxsync.com.br/autoedicao.html?t={{ $('Resolver inbox').first().json.token_autoedicao }}\" style=\"color:#059669;font-weight:600\">acessar meu painel</a>.</p>\n\n<p style=\"margin-top:28px\">Qualquer coisa, responda este e-mail. Uma pessoa lê.</p>\n\n<p style=\"margin-top:28px\">Luan<br><span style=\"color:#64748b\">RXSync</span></p>\n\n<p style=\"font-size:12px;color:#94a3b8;margin-top:32px;border-top:1px solid #e2e8f0;padding-top:16px\">\nRXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78\n</p>\n</div>"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8c8573d4-6cd4-4190-80e6-6c11556a7d2a",
+      "name": "Montar corpo do e-mail",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$('Resolver inbox').first().json.email], reply_to: 'contato@rxsync.com.br', subject: 'Sua assistente está no ar — ' + $('Resolver inbox').first().json.nome_exibicao, html: $json.corpo }) }}",
+        "options": {}
+      },
+      "id": "3f1ef6fb-b626-44c2-9393-71893cc31a64",
+      "name": "Avisar o cliente",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        448,
+        80
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "go96Vh6kalFyVktS",
+          "name": "Resend"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "clientes"
+            },
+            {
+              "name": "texto",
+              "value": "=🚀 No ar\n\n{{ $('Resolver inbox').first().json.nome_exibicao }}\nCliente: {{ $('Resolver inbox').first().json.cliente_id }}\nInbox: {{ $('Resolver inbox').first().json.inbox_id }}\nInstância: {{ $('Resolver inbox').first().json.instancia }}\nWhatsApp: {{ $('Resolver inbox').first().json.numero_whatsapp }}\n\nCadastro e FAQ ligados. A assistente já está respondendo.{{ $('Resolver inbox').first().json.modalidade === 'teste' ? '\\n\\n⏳ Teste grátis até ' + $('Resolver inbox').first().json.trial_fim_br + ' (o 6/9 suspende depois)' : '' }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        672,
+        240
+      ],
+      "id": "c4e6e400-5bc6-43d6-9c09-d415df8bd348",
+      "name": "Avisar no Telegram",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {},
+      "id": "3f610495-13e6-4d7e-a046-7d4c0602c5dc",
+      "name": "Ainda não, tenta depois",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -896,
+        272
+      ],
+      "notes": "O campo 'motivo' na saída do 'Resolver inbox' diz exatamente o que faltou, incluindo os nomes de inbox que existem hoje no Chatwoot."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://app.rxsync.com.br/api/v1/accounts/1/inboxes",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ name: 'Teste Widget - ' + $('Achar cliente').first().json.nome_exibicao, channel: { type: 'web_widget', website_url: 'https://rxsync.com.br', pre_chat_form_enabled: false } }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "4b129a8c-e899-4083-b736-1668642ce8b4",
+      "name": "Criar inbox de teste",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1792,
+        1040
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "t707J3WHA1vwSsiD",
+          "name": "Chatwoot - Admin"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://app.rxsync.com.br/api/v1/accounts/1/inboxes/{{ $json.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ enable_auto_assignment: false, pre_chat_form_enabled: false, channel: { pre_chat_form_enabled: false } }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "53a06793-03ef-4f0a-8544-419883fe5c0d",
+      "name": "Ajustar inbox de teste",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1568,
+        1040
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "t707J3WHA1vwSsiD",
+          "name": "Chatwoot - Admin"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';\nfunction gerarTokenAutoedicao() {\n  let s = '';\n  for (let i = 0; i < 28; i++) s += ALFABETO[Math.floor(Math.random() * ALFABETO.length)];\n  return s;\n}\n\n// Junta o que a inbox nova devolveu com o que já sabíamos do cliente.\n// website_token: nome de campo conferido na v3 do Chatwoot; se a API\n// devolver diferente, ajustar aqui (o Telegram avisa se vier vazio).\nconst cliente = $('Achar cliente').first().json;\nlet inbox = {}, criada = false;\ntry { inbox = $('Criar inbox de teste').first().json; criada = !!(inbox && inbox.id); } catch (e) { inbox = {}; }\n// Inbox de teste existente, conferida agora no Chatwoot (só vale se ainda existir).\nlet atual = {};\ntry { atual = $('Conferir inbox de teste').first().json; } catch (e) { atual = {}; }\nconst velhaTeste = String(cliente.inbox_id_teste || '');\n\n// Se acabou de criar uma inbox, usa ela; senão reaproveita a que o Chatwoot confirmou que existe.\nconst inboxTeste = criada ? String(inbox.id) : velhaTeste;\nconst websiteToken = criada\n  ? (inbox.website_token || inbox?.channel?.website_token || '')\n  : (atual.website_token || atual?.channel?.website_token || cliente.website_token || '');\n// Guarda a inbox que atendia no WhatsApp antes de trocar para a de teste\n// (nunca confunde com uma inbox de teste antiga, mesmo que já apagada).\nconst inboxWhats = (cliente.inbox_id && cliente.inbox_id !== inboxTeste && cliente.inbox_id !== velhaTeste)\n  ? cliente.inbox_id : (cliente.inbox_id_whatsapp || '');\nconst tokenAutoedicao = cliente.token_autoedicao || gerarTokenAutoedicao();\n\nreturn [{ json: {\n  cliente_id: cliente.cliente_id,\n  email: cliente.email,\n  nome_exibicao: cliente.nome_exibicao,\n  inbox_id: inboxTeste,\n  inbox_id_teste: inboxTeste,\n  inbox_id_whatsapp: inboxWhats,\n  website_token: websiteToken,\n  token_autoedicao: tokenAutoedicao,\n  link_teste: 'https://rxsync.com.br/teste.html?token=' + websiteToken,\n  link_painel: 'https://rxsync.com.br/autoedicao.html?t=' + tokenAutoedicao\n}}];\n"
+      },
+      "id": "921b00ef-80ff-4b19-8cb9-484596f26100",
+      "name": "Montar dados do teste",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1344,
+        1136
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($json.cliente_id)), \"inbox_id\": (v => v == null ? '' : v)(($json.inbox_id)), \"website_token\": (v => v == null ? '' : v)(($json.website_token)), \"ativo\": (v => v == null ? '' : v)(\"SIM\"), \"token_autoedicao\": (v => v == null ? '' : v)(($json.token_autoedicao)), \"inbox_id_teste\": (v => v == null ? '' : v)(($json.inbox_id_teste)), \"inbox_id_whatsapp\": (v => v == null ? '' : v)(($json.inbox_id_whatsapp)) }) ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -1120,
+        1136
+      ],
+      "id": "bedf4a7f-daf7-438e-8959-baa38d20e611",
+      "name": "Gravar inbox na planilha",
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "corpo",
+              "name": "corpo",
+              "type": "string",
+              "value": "=<div style=\"font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;color:#334155;line-height:1.6\">\n<p style=\"font-size:18px;color:#0f172a;margin:0 0 20px\"><strong>Seu ambiente de teste está pronto, {{ $('Montar dados do teste').first().json.nome_exibicao }}.</strong></p>\n<p>Você pode conversar com a assistente por esse link, sem nenhum risco: nenhuma mensagem aqui chega ao WhatsApp de verdade.</p>\n<p style=\"margin:32px 0\"><a href=\"{{ $('Montar dados do teste').first().json.link_teste }}\" style=\"background:#059669;color:#fff;padding:14px 28px;border-radius:8px;text-decoration:none;font-weight:600;display:inline-block\">Testar minha assistente</a></p>\n<p style=\"font-size:13px;color:#94a3b8\">O link para conectar o WhatsApp de verdade continua o mesmo de sempre, e não expira — você pode conectar quando quiser, mesmo depois de testar.</p>\n<p style=\"margin-top:28px\">Para atualizar as informações da sua assistente sempre que quiser, use seu painel: <a href=\"{{ $('Montar dados do teste').first().json.link_painel }}\" style=\"color:#059669;font-weight:600\">acessar meu painel</a>.</p>\n\n<p style=\"font-size:12px;color:#94a3b8;margin-top:32px;border-top:1px solid #e2e8f0;padding-top:16px\">\nRXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78\n</p>\n</div>\n"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0fb9b960-32f0-473c-a695-99603bb583c3",
+      "name": "Montar e-mail de teste",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -896,
+        1136
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$('Montar dados do teste').first().json.email], reply_to: 'contato@rxsync.com.br', subject: 'Seu ambiente de teste está pronto — ' + $('Montar dados do teste').first().json.nome_exibicao, html: $json.corpo }) }}",
+        "options": {}
+      },
+      "id": "acb69711-ff32-4944-be0f-0bc9df262874",
+      "name": "Enviar e-mail de teste",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -672,
+        1136
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "go96Vh6kalFyVktS",
+          "name": "Resend"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "clientes"
+            },
+            {
+              "name": "texto",
+              "value": "=🧪 Ambiente de teste criado automaticamente\n\n{{ $('Montar dados do teste').first().json.nome_exibicao }}\nCliente: {{ $('Montar dados do teste').first().json.cliente_id }}\nInbox: {{ $('Montar dados do teste').first().json.inbox_id }}\nwebsite_token vazio? {{ $('Montar dados do teste').first().json.website_token ? 'não' : 'SIM — conferir resposta do Chatwoot' }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -448,
+        1136
+      ],
+      "id": "9d6c9ac6-ce51-4bef-8f9e-b03a91ad3bdb",
+      "name": "Avisar no Telegram (teste)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, mensagem: 'Prontinho! Também te mandamos por e-mail.', link: $('Montar dados do teste').first().json.link_teste }) }}",
+        "options": {}
+      },
+      "id": "3afe4740-5cac-4bc3-b030-d8911c9309d0",
+      "name": "Responder (teste)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -224,
+        1136
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.rxsync.com.br/instance/connectionState/{{ $('Achar cliente').first().json.instancia }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "0befc80d-d1f7-406c-b768-0d0ad659edcf",
+      "name": "Checar conexão real",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -3136,
+        1136
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "09cb2033-af03-41c6-ade5-09993360dcf3",
+              "leftValue": "={{ $json.instance?.state === 'open' }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "efae75f3-4319-45ed-98ce-ebe54393f9e7",
+      "name": "Já está no ar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -2912,
+        1136
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, precisa_confirmar: true, mensagem: 'Seu WhatsApp está conectado. Ao ativar o teste, a assistente para de responder no WhatsApp até você reconectar.' }) }}",
+        "options": {}
+      },
+      "id": "b7f87410-bc30-422c-9e1f-7780c3864154",
+      "name": "Bloquear teste",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -2464,
+        912
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "t-conf-c",
+              "leftValue": "={{ $('Achar cliente').first().json.confirmar === true }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "22322e15-8bd6-434d-a71d-63d4916f93de",
+      "name": "Confirmou?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -2688,
+        992
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "t-tem-c",
+              "leftValue": "={{ !!$('Achar cliente').first().json.inbox_id_teste }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "67f6a353-b3af-4ac6-841a-8272de13a174",
+      "name": "Tem inbox de teste?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -2464,
+        1136
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.rxsync.com.br/instance/connectionState/{{ $('Achar cliente').first().json.instancia }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "1051d537-ab71-41a2-9442-e22b0becf17a",
+      "name": "Estado p/ voltar ao WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -3136,
+        1520
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "v-ok-c",
+              "leftValue": "={{ $json.instance?.state === 'open' && !!$('Achar cliente').first().json.inbox_id_whatsapp }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "689ab213-3aae-4d8d-94bc-c80b37df50b1",
+      "name": "Pode voltar ao WhatsApp?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -2912,
+        1520
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($('Achar cliente').first().json.cliente_id)), \"inbox_id\": (v => v == null ? '' : v)(($('Achar cliente').first().json.inbox_id_whatsapp)) }) ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -2688,
+        1344
+      ],
+      "id": "3f091c2b-86f1-4bac-8843-bd396dca2190",
+      "name": "Voltar inbox ao WhatsApp",
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, mensagem: 'Pronto! A assistente voltou a atender no WhatsApp da clínica.' }) }}",
+        "options": {}
+      },
+      "id": "fee9b7b1-2721-466b-a9a3-1cbbd1dab9df",
+      "name": "Responder (voltou)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -2464,
+        1344
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, mensagem: 'Não consegui voltar ao WhatsApp: ele não está conectado ou não há um WhatsApp anterior. Use o link Reconectar na aba Contato para conectar de novo.' }) }}",
+        "options": {}
+      },
+      "id": "fbd3a304-0d93-479d-9abc-746e70bb09c1",
+      "name": "Responder (não voltou)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -2688,
+        1536
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://app.rxsync.com.br/api/v1/accounts/1/inboxes/{{ $('Achar cliente').first().json.inbox_id_teste }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "8546d5cb-7a6f-49f6-a234-73859a08c596",
+      "name": "Conferir inbox de teste",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2240,
+        1200
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "t707J3WHA1vwSsiD",
+          "name": "Chatwoot - Admin"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "8c8e54b6-d0e1-447d-b639-511bf694d593",
+              "leftValue": "={{ String($json.id || '') === String($('Achar cliente').first().json.inbox_id_teste) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "74450599-0e52-4db5-b4ba-4400de54e1c0",
+      "name": "Inbox de teste existe?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -2016,
+        1200
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 10
+            }
+          ]
+        }
+      },
+      "id": "773eb4f1-e85b-49e0-b5ca-0f87606804d6",
+      "name": "De 10 em 10 minutos (vigiar conexão)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -3136,
+        2208
+      ],
+      "notes": "Roda em ciclo. Se a inbox ainda não apareceu, tenta de novo na próxima."
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM cadastro ORDER BY row_number;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -2912,
+        2208
+      ],
+      "id": "80bc6fb6-2d11-4599-bfd1-cee455f724ed",
+      "name": "Ler cadastros (vigia)",
+      "retryOnFail": true,
+      "alwaysOutputData": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Quem vigiar: cliente no ar, com a assistente ligada e atendendo pelo WhatsApp\n// (não vigia quem está no ambiente de teste do site, onde a instância pode estar desligada de propósito).\nconst t = v => String(v == null ? '' : v).trim();\nreturn $input.all().map(i => i.json)\n  .filter(l => l && l.cliente_id && t(l.ativo).toUpperCase() === 'SIM' && t(l.data_golive) && t(l.instancia_evolution)\n    && ['Ativo', 'Em teste'].includes(t(l.status))\n    && (!t(l.inbox_id_whatsapp) || t(l.inbox_id) === t(l.inbox_id_whatsapp)))\n  .map(l => ({ json: { cliente_id: t(l.cliente_id), nome: t(l.nome_exibicao) || t(l.cliente_id), instancia: t(l.instancia_evolution),\n                       numero: t(l.numero_whatsapp), email: t(l.email), alerta: t(l.whatsapp_alerta) } }));"
+      },
+      "id": "3c3af53f-a68d-48fc-afbc-84b256345a6e",
+      "name": "Quem vigiar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2688,
+        2208
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.rxsync.com.br/instance/connectionState/{{ $json.instancia }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 10000
+        }
+      },
+      "id": "199d6db7-f4e5-495e-beb0-d29ee68c6f7a",
+      "name": "Estado (vigia)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2464,
+        2208
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Compara com a última checagem (memória do próprio workflow) e só avisa quando o estado MUDA.\n// Caiu: depois de 2 checagens seguidas fora do ar (20 min), para não avisar por oscilação. Voltou: na hora.\n// A memória só é guardada em execução de produção (workflow ativo), não em teste manual.\nconst mem = $getWorkflowStaticData('global');\nmem.conexao = mem.conexao || {};\nconst clientes = $('Quem vigiar').all().map(i => i.json);\nconst estados = $input.all().map(i => i.json);\nconst agoraBR = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });\nconst vivos = new Set();\nconst saida = [];\nclientes.forEach((c, k) => {\n  vivos.add(c.cliente_id);\n  const r = estados[k] || {};\n  const estado = String(r?.instance?.state || r?.state || (r?.error ? 'erro' : '') || 'desconhecido').toLowerCase();\n  const s = mem.conexao[c.cliente_id] || { falhas: 0, avisado: false, desde: '' };\n  if (estado === 'open') {\n    if (s.avisado) saida.push({ json: { ...c, evento: 'voltou', estado, desde: s.desde, agora: agoraBR } });\n    mem.conexao[c.cliente_id] = { falhas: 0, avisado: false, desde: '' };\n    return;\n  }\n  s.falhas += 1;\n  if (!s.desde) s.desde = agoraBR;\n  if (s.falhas >= 2 && !s.avisado) { s.avisado = true; saida.push({ json: { ...c, evento: 'caiu', estado, desde: s.desde, agora: agoraBR } }); }\n  mem.conexao[c.cliente_id] = s;\n});\nfor (const id of Object.keys(mem.conexao)) if (!vivos.has(id)) delete mem.conexao[id];   // saiu do ar de propósito\nreturn saida;"
+      },
+      "id": "925447fd-7b25-4f66-9bc7-bedfaf89bfec",
+      "name": "Mudou a conexão?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2240,
+        2208
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "alertas"
+            },
+            {
+              "name": "texto",
+              "value": "={{ $json.evento === 'caiu' ? '📵 WhatsApp DESCONECTADO' : '✅ WhatsApp reconectado' }}\n\n{{ $json.nome }} ({{ $json.cliente_id }})\nInstância: {{ $json.instancia }}\nWhatsApp: {{ $json.numero || '-' }}\n\n{{ $json.evento === 'caiu' ? 'Fora do ar desde ' + $json.desde + ' (estado: ' + $json.estado + '). A assistente não está recebendo mensagens. Peça para a clínica reconectar pelo link \"Reconectar ou trocar este WhatsApp\", no painel.\\nContato: ' + ($json.alerta || $json.email || '-') : 'Voltou ao ar em ' + $json.agora + ' (estava fora desde ' + $json.desde + ').' }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2016,
+        2208
+      ],
+      "id": "45529cce-57aa-404a-80e1-ea8891fc430d",
+      "name": "Telegram (conexão)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "content": "## Vigiar conexão (F2)\nA cada 10 minutos confere o WhatsApp de cada cliente no ar. Se ficar desconectado em 2 checagens seguidas, avisa no Telegram; quando voltar, avisa de novo. Só avisa na mudança, nunca repete.\n\nA memória fica no próprio workflow e só funciona com ele **ativo** (em teste manual não guarda).",
+        "height": 300,
+        "width": 760,
+        "color": 5
+      },
+      "id": "7fb1ecf8-dfba-4747-a26f-5fb4d92cafee",
+      "name": "Nota: Vigiar conexão",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -3184,
+        1872
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Porteiro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Porteiro": {
+      "main": [
+        [
+          {
+            "node": "Ler cadastros (link)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler cadastros (link)": {
+      "main": [
+        [
+          {
+            "node": "Achar cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Achar cliente": {
+      "main": [
+        [
+          {
+            "node": "Token vale?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Token vale?": {
+      "main": [
+        [
+          {
+            "node": "Qual ação?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qual ação?": {
+      "main": [
+        [
+          {
+            "node": "Estado (link)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Estado (link)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Checar conexão real",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Estado p/ voltar ao WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Estado (link)": {
+      "main": [
+        [
+          {
+            "node": "Já conectado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Já conectado?": {
+      "main": [
+        [
+          {
+            "node": "Conectou",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Existe instância?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Existe instância?": {
+      "main": [
+        [
+          {
+            "node": "Pegar QR",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Criar instância ⚠️ expõe token Chatwoot no corpo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pegar QR": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conectou": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Preparar (link)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar (link)": {
+      "main": [
+        [
+          {
+            "node": "Um de cada vez",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "De 5 em 5 minutos": {
+      "main": [
+        [
+          {
+            "node": "Ler cadastros (ciclo)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler cadastros (ciclo)": {
+      "main": [
+        [
+          {
+            "node": "Quem espera go-live",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quem espera go-live": {
+      "main": [
+        [
+          {
+            "node": "Preparar (ciclo)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar (ciclo)": {
+      "main": [
+        [
+          {
+            "node": "Um de cada vez",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Um de cada vez": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Estado da instância",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Estado da instância": {
+      "main": [
+        [
+          {
+            "node": "Buscar instância",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar instância": {
+      "main": [
+        [
+          {
+            "node": "Buscar inboxes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar inboxes": {
+      "main": [
+        [
+          {
+            "node": "Resolver inbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolver inbox": {
+      "main": [
+        [
+          {
+            "node": "Dá para ligar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dá para ligar?": {
+      "main": [
+        [
+          {
+            "node": "Ligar o cliente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ainda não, tenta depois",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ligar o cliente": {
+      "main": [
+        [
+          {
+            "node": "Ler FAQ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler FAQ": {
+      "main": [
+        [
+          {
+            "node": "Achar FAQ do cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Achar FAQ do cliente": {
+      "main": [
+        [
+          {
+            "node": "Tem FAQ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem FAQ?": {
+      "main": [
+        [
+          {
+            "node": "Ligar a FAQ",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Montar corpo do e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ligar a FAQ": {
+      "main": [
+        [
+          {
+            "node": "Montar corpo do e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar corpo do e-mail": {
+      "main": [
+        [
+          {
+            "node": "Avisar o cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar o cliente": {
+      "main": [
+        [
+          {
+            "node": "Avisar no Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar no Telegram": {
+      "main": [
+        [
+          {
+            "node": "Um de cada vez",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ainda não, tenta depois": {
+      "main": [
+        [
+          {
+            "node": "Um de cada vez",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar inbox de teste": {
+      "main": [
+        [
+          {
+            "node": "Ajustar inbox de teste",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ajustar inbox de teste": {
+      "main": [
+        [
+          {
+            "node": "Montar dados do teste",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar dados do teste": {
+      "main": [
+        [
+          {
+            "node": "Gravar inbox na planilha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar inbox na planilha": {
+      "main": [
+        [
+          {
+            "node": "Montar e-mail de teste",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar e-mail de teste": {
+      "main": [
+        [
+          {
+            "node": "Enviar e-mail de teste",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar e-mail de teste": {
+      "main": [
+        [
+          {
+            "node": "Avisar no Telegram (teste)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar no Telegram (teste)": {
+      "main": [
+        [
+          {
+            "node": "Responder (teste)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Checar conexão real": {
+      "main": [
+        [
+          {
+            "node": "Já está no ar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Já está no ar?": {
+      "main": [
+        [
+          {
+            "node": "Confirmou?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tem inbox de teste?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar instância ⚠️ expõe token Chatwoot no corpo": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirmou?": {
+      "main": [
+        [
+          {
+            "node": "Tem inbox de teste?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Bloquear teste",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem inbox de teste?": {
+      "main": [
+        [
+          {
+            "node": "Conferir inbox de teste",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Criar inbox de teste",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Estado p/ voltar ao WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Pode voltar ao WhatsApp?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pode voltar ao WhatsApp?": {
+      "main": [
+        [
+          {
+            "node": "Voltar inbox ao WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder (não voltou)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Voltar inbox ao WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Responder (voltou)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir inbox de teste": {
+      "main": [
+        [
+          {
+            "node": "Inbox de teste existe?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inbox de teste existe?": {
+      "main": [
+        [
+          {
+            "node": "Montar dados do teste",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Criar inbox de teste",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "De 10 em 10 minutos (vigiar conexão)": {
+      "main": [
+        [
+          {
+            "node": "Ler cadastros (vigia)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler cadastros (vigia)": {
+      "main": [
+        [
+          {
+            "node": "Quem vigiar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quem vigiar": {
+      "main": [
+        [
+          {
+            "node": "Estado (vigia)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Estado (vigia)": {
+      "main": [
+        [
+          {
+            "node": "Mudou a conexão?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mudou a conexão?": {
+      "main": [
+        [
+          {
+            "node": "Telegram (conexão)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}

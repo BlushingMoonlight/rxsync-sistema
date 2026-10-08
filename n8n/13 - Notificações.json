@@ -1,0 +1,609 @@
+{
+  "id": "h3mha5Vz9UKKlWZM",
+  "name": "13 - Notificações",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "notificar",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -720,
+        400
+      ],
+      "id": "c910b2c9-c93c-4201-af76-749c3703bcb1",
+      "name": "Receber aviso",
+      "webhookId": "b288e028-9315-44f8-8d85-7a8679250656",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Cada workflow manda { categoria, texto }. Categoria desconhecida vai para Sistema.\nconst CATS = [\"vendas\", \"clientes\", \"financeiro\", \"alertas\", \"suporte\", \"painel\", \"sistema\"];\nreturn $input.all().map(i => {\n  const b = i.json.body || {};\n  let c = String(b.categoria || '').toLowerCase().trim();\n  if (!CATS.includes(c)) c = 'sistema';\n  let t = String(b.texto == null ? '' : b.texto).trim() || '(aviso sem texto)';\n  if (t.length > 4000) t = t.slice(0, 4000) + '… (cortado)';\n  return { json: { categoria: c, texto: t } };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -496,
+        400
+      ],
+      "id": "398be927-7eb9-4f44-8581-e5aba392debe",
+      "name": "Conferir aviso"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "f881b7e2-865a-4f02-a092-df953606b56a",
+                    "leftValue": "={{ $json.categoria }}",
+                    "rightValue": "vendas",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Vendas"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "ff0c9b33-bbca-493a-a5b1-9af62ac7791d",
+                    "leftValue": "={{ $json.categoria }}",
+                    "rightValue": "clientes",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Clientes"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "b8eb882d-7e93-4de5-9056-4cd8816e91eb",
+                    "leftValue": "={{ $json.categoria }}",
+                    "rightValue": "financeiro",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Financeiro"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "b381b772-6b28-4e72-888c-a1267174a0ca",
+                    "leftValue": "={{ $json.categoria }}",
+                    "rightValue": "alertas",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Alertas"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "cd3b2545-1598-4258-8613-3f5cedbe086d",
+                    "leftValue": "={{ $json.categoria }}",
+                    "rightValue": "suporte",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Suporte"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "17435852-b99b-4fa3-b29b-c536c70cfaef",
+                    "leftValue": "={{ $json.categoria }}",
+                    "rightValue": "painel",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Painel"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "2ed7e657-f987-4747-aa72-c908c9ea9d08",
+                    "leftValue": "={{ $json.categoria }}",
+                    "rightValue": "sistema",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Sistema"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -288,
+        400
+      ],
+      "id": "b380b627-03d1-4313-8898-358c6b55e149",
+      "name": "Qual bot?"
+    },
+    {
+      "parameters": {
+        "chatId": "8929477057",
+        "text": "={{ $json.texto }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "3b42dd44-d477-40c1-bf55-72c1c5d82241",
+      "name": "Bot Vendas",
+      "webhookId": "dadd6f28-9e9e-47dc-afd5-b00e22c9ca99",
+      "credentials": {
+        "telegramApi": {
+          "id": "026qX9DKqtKWxMML",
+          "name": "Telegram account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "8929477057",
+        "text": "={{ $json.texto }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        160
+      ],
+      "id": "c1c2d1df-12a3-4968-89a6-7edf2abbb0f3",
+      "name": "Bot Clientes",
+      "webhookId": "339f3500-62be-4f80-a7b6-ae5fc39a3986",
+      "credentials": {
+        "telegramApi": {
+          "id": "026qX9DKqtKWxMML",
+          "name": "Telegram account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "8929477057",
+        "text": "={{ $json.texto }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        320
+      ],
+      "id": "f6d0b988-d967-4f33-9778-bc335a55b0be",
+      "name": "Bot Financeiro",
+      "webhookId": "9e03804e-b7df-45fb-b1ac-15dbdcb77509",
+      "credentials": {
+        "telegramApi": {
+          "id": "026qX9DKqtKWxMML",
+          "name": "Telegram account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "8929477057",
+        "text": "={{ $json.texto }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        480
+      ],
+      "id": "90a074a2-7ac4-48a9-a05c-c39aa45416d2",
+      "name": "Bot Alertas",
+      "webhookId": "79e28fb0-6502-46bc-a27f-a9ca14e092e3",
+      "credentials": {
+        "telegramApi": {
+          "id": "026qX9DKqtKWxMML",
+          "name": "Telegram account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "8929477057",
+        "text": "={{ $json.texto }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        640
+      ],
+      "id": "69bdb66d-d255-43ac-a761-0b560db9766f",
+      "name": "Bot Suporte",
+      "webhookId": "b110022d-fb02-4b06-a65e-81bdac01b873",
+      "credentials": {
+        "telegramApi": {
+          "id": "026qX9DKqtKWxMML",
+          "name": "Telegram account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "8929477057",
+        "text": "={{ $json.texto }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        800
+      ],
+      "id": "4226e633-b1e4-4987-9f27-3090ec4e4efe",
+      "name": "Bot Painel",
+      "webhookId": "456981aa-19c8-4f76-83f6-38bf367b48ba",
+      "credentials": {
+        "telegramApi": {
+          "id": "026qX9DKqtKWxMML",
+          "name": "Telegram account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "8929477057",
+        "text": "={{ $json.texto }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        960
+      ],
+      "id": "9b8792e2-b692-4235-a648-c381c38ff110",
+      "name": "Bot Sistema",
+      "webhookId": "b2aa17b3-c24b-4fff-82bc-4d25f73d949a",
+      "credentials": {
+        "telegramApi": {
+          "id": "026qX9DKqtKWxMML",
+          "name": "Telegram account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "8929477057",
+        "text": "=⚠️ O bot de {{ $('Conferir aviso').item.json.categoria }} não conseguiu enviar (você já mandou /start nele?). Segue o aviso:\n\n{{ $('Conferir aviso').item.json.texto }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        288,
+        480
+      ],
+      "id": "1cf1edac-6a05-4c83-8379-9281e0f9da07",
+      "name": "Bot reserva",
+      "webhookId": "603f1489-d629-47ad-b6c4-585cc8daed2f",
+      "credentials": {
+        "telegramApi": {
+          "id": "026qX9DKqtKWxMML",
+          "name": "Telegram account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "content": "## Avisos separados por bot\n\nTodos os workflows mandam os avisos para cá, com uma categoria. Cada nó \"Bot ...\" é um bot do Telegram.\n\n**Para trocar o bot de uma categoria:** abra o nó, em Credential crie um novo Telegram API com o token do BotFather e salve. Antes, mande /start para o bot novo no Telegram.\n\nEnquanto um nó estiver com a credencial antiga, aquela categoria continua chegando no bot de sempre. Se um bot falhar, o aviso vai pelo **Bot reserva** (o antigo).\n\n- 🎯 **Vendas**\n- 🚀 **Clientes**\n- 💰 **Financeiro**\n- 🚨 **Alertas**\n- 📧 **Suporte**\n- 🖥️ **Painel**\n- ⚙️ **Sistema**",
+        "height": 520,
+        "width": 420,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1200,
+        128
+      ],
+      "id": "cdc1be11-49b4-45e8-a79d-367c9329d662",
+      "name": "Leia-me"
+    }
+  ],
+  "connections": {
+    "Receber aviso": {
+      "main": [
+        [
+          {
+            "node": "Conferir aviso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir aviso": {
+      "main": [
+        [
+          {
+            "node": "Qual bot?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qual bot?": {
+      "main": [
+        [
+          {
+            "node": "Bot Vendas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Bot Clientes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Bot Financeiro",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Bot Alertas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Bot Suporte",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Bot Painel",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Bot Sistema",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bot Vendas": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Bot reserva",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bot Clientes": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Bot reserva",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bot Financeiro": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Bot reserva",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bot Alertas": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Bot reserva",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bot Suporte": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Bot reserva",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bot Painel": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Bot reserva",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bot Sistema": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Bot reserva",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  }
+}

@@ -1,0 +1,1591 @@
+{
+  "id": "eqPdMwnFUPvwpkcm",
+  "name": "6/9 - Controle de trial",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "id": "c460dc67-84fa-41d7-8062-18634dd16ca8",
+      "name": "De hora em hora",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -896,
+        672
+      ],
+      "notes": "Aviso e suspensão só saem a partir das 8h (horário de Brasília). Reativação por Pago roda a qualquer hora."
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM cadastro ORDER BY row_number;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -672,
+        672
+      ],
+      "id": "827c8b4e-06c8-40dc-9050-7a3182246d68",
+      "name": "Ler cadastros",
+      "retryOnFail": true,
+      "alwaysOutputData": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// 6/9 - Controle de trial. Decide, para cada cliente em teste, o que fazer AGORA.\n// Cliente sem modalidade 'teste' (todos os atuais) é ignorado: nada muda para quem já paga.\nconst TZ = 'America/Sao_Paulo';\nconst agora = new Date();\nconst hoje = agora.toLocaleDateString('sv-SE', { timeZone: TZ });          // AAAA-MM-DD\nconst hora = parseInt(new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', hourCycle: 'h23' }).format(agora), 10);\n// E-mail e suspensão só a partir das 8h: ninguém recebe cobrança de madrugada.\nconst noHorario = hora >= 8;\n\n// Aceita AAAA-MM-DD e DD/MM/AAAA (o Sheets pode devolver a data formatada).\nconst dia = s => {\n  const t = String(s || '').trim();\n  let m = t.match(/^(\\d{4})-(\\d{2})-(\\d{2})/);\n  if (m) return `${m[1]}-${m[2]}-${m[3]}`;\n  m = t.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/);\n  if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;\n  return '';\n};\nconst somar = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\nconst diff = (a, b) => Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 86400000);\nconst br = iso => iso.split('-').reverse().join('/');\nconst esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\n\nconst linhas = $input.all().map(i => i.json).filter(l => l && l.cliente_id);\nconst saida = [];\n\nfor (const l of linhas) {\n  if (String(l.modalidade || '').trim().toLowerCase() !== 'teste') continue;\n\n  const status = String(l.status || '').trim();\n  const ativo = String(l.ativo || '').trim().toUpperCase();\n  const fim = dia(l.trial_fim);\n  const jaFoiAoAr = String(l.data_golive || '').trim() !== '';\n  const temToken = String(l.token_onboarding || '').trim() !== '';\n\n  const aceite = dia(l.data_aceite);\n  const expEm = dia(l.expurgo_em);\n  const expAviso = dia(l.expurgo_aviso);\n  const reaceitou = !!expEm && !!aceite && aceite > expEm;           // voltou a se cadastrar depois de ter os dados apagados\n  const avisoValido = !!expAviso && (!aceite || expAviso >= aceite);\n  const etapaAbandono = ['Em teste', 'Aguardando dados', 'Em implantação'].includes(status);\n\n  // Motivo para apagar os dados: teste terminou há mais de 15 dias, ou o cliente sumiu antes de conectar.\n  let motivo = '';\n  if (status === 'Teste encerrado' && fim && hoje > somar(fim, 15)) motivo = 'teste_encerrado';\n  else if (etapaAbandono && !jaFoiAoAr && aceite && hoje > somar(aceite, 30) && (!expEm || reaceitou)) motivo = 'abandono';\n\n  let acao = null;\n  let status_novo = '';\n\n  if (expEm && !reaceitou && status !== 'Dados apagados' && status !== 'Pago') {\n    // Pagou depois de os dados terem sido apagados e o 2/9 já mandou novo onboarding: só acerta a modalidade.\n    acao = 'converter'; status_novo = status;\n  } else if (status === 'Pago' && expEm && !reaceitou) {\n    acao = 'converter'; status_novo = 'Pago';                  // o 2/9 manda um novo link de onboarding\n  } else if (status === 'Pago') {\n    // Você marcou Pago: o teste virou contrato.\n    if (jaFoiAoAr) {\n      acao = 'reativar';            // já esteve no ar: liga de novo\n    } else {\n      acao = 'converter';           // ainda em implantação: só troca a modalidade\n      // Marcar Pago apaga o status da etapa. Se o 2/9 ainda não mandou o link, deixa Pago\n      // para ele mandar. Se já mandou, devolve a etapa em que o cliente estava.\n      status_novo = !temToken ? 'Pago'\n        : (String(l.onboarding_status || '').trim() === 'Concluido' ? 'Em implantação' : 'Aguardando dados');\n    }\n  } else if (status === 'Ativo' && ativo === 'SIM' && fim && noHorario) {\n    if (hoje > fim) acao = 'encerrar';                                            // passou do último dia\n    else if (hoje >= somar(fim, -2) && !String(l.trial_aviso || '').trim()) acao = 'avisar';   // faltam até 2 dias\n  }\n  // Exclusão de dados: aviso um dia antes, apaga no ciclo seguinte (a não ser que você adie).\n  if (!acao && motivo && noHorario) {\n    if (!avisoValido) acao = 'avisar_expurgo';\n    else if (expAviso < hoje) acao = 'expurgar';\n  }\n  // Teste parado: cadastrou, mas 3 dias depois ainda não foi ao ar. É hora de você chamar.\n  if (!acao && !motivo && etapaAbandono && !jaFoiAoAr && aceite && noHorario && hoje >= somar(aceite, 3)) {\n    const pAv = dia(l.parado_aviso);\n    if (!(pAv && pAv >= aceite)) acao = 'parado';\n  }\n  if (!acao) continue;\n\n  const ciclo = String(l._ciclo || '').toLowerCase() === 'anual'\n    ? 'Anual (' + (String(l._forma_pagamento || '').toLowerCase() === 'avista' ? 'à vista' : 'parcelado em 12x') + ')'\n    : 'Mensal';\n  const linha = (k, v) => `<tr><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;color:#64748b\">${k}</td><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;text-align:right\"><strong>${v}</strong></td></tr>`;\n  const forma = String(l._forma_pagamento || '').toLowerCase();\n  const anual = String(l._ciclo || '').toLowerCase() === 'anual';\n  const rotuloValor = !anual ? 'Mensalidade' : (forma === 'avista' ? 'Valor anual, à vista' : 'Parcela mensal (12x)');\n  const temSetup = Number(String(l.valor_setup || '').replace(/[^\\d,]/g, '').replace(',', '.')) > 0;\n  const resumo = '<table style=\"width:100%;border-collapse:collapse;margin:24px 0;font-size:15px\">'\n    + linha('Plano', esc(l.plano))\n    + linha('Ciclo', esc(ciclo))\n    + linha(rotuloValor, 'R$ ' + esc(l.valor_mensal))\n    + (temSetup ? linha('Implantação', 'R$ ' + esc(l.valor_setup) + ', uma única vez, não cobrada durante o teste e devida agora, junto com a primeira mensalidade') : linha('Implantação', 'Isenta'))\n    + '</table>';\n\n  const nome = l.nome_exibicao || l._nome_fantasia || l.razao_social || l.cliente_id;\n  saida.push({ json: {\n    acao,\n    cliente_id: l.cliente_id,\n    email: l.email,\n    produto: l.produto,\n    representante_nome: l.representante_nome,\n    nome_exibicao: nome,\n    plano: l.plano,\n    valor_mensal: l.valor_mensal,\n    valor_setup: l.valor_setup,\n    status_novo,\n    hoje,\n    trial_fim_br: fim ? br(fim) : '',\n    dias_restantes: fim ? diff(hoje, fim) : '',\n    nome_html: esc(String(l.representante_nome || '').split(' ')[0] || 'olá'),\n    clinica_html: esc(nome),\n    resumo_html: resumo,\n    motivo,\n    status_atual: status,\n    dias_desde_aceite: aceite ? diff(aceite, hoje) : '',\n    telefone: l.telefone,\n    estava_pausado: ativo !== 'SIM',          // na reativação: a assistente estava pausada (teste encerrado) ou seguia no ar\n    // ASAAS — endereço da API. Sandbox: https://api-sandbox.asaas.com/v3 · Produção: https://api.asaas.com/v3\n// Para ir para produção, troque nos 5 lugares da nota \"Sair do sandbox\" (workflow 8/9).\n    asaas_api: 'https://api-sandbox.asaas.com/v3',\n    asaas_assinatura_id: String(l.asaas_assinatura_id || '').trim(),\n    asaas_taxa_id: String(l.asaas_taxa_id || '').trim(),\n    instancia: String(l.instancia_evolution || '').trim(),\n    inbox_whatsapp: String(l.inbox_id_whatsapp || l.inbox_id || '').trim(),\n    inbox_teste: String(l.inbox_id_teste || '').trim()\n  }});\n}\n\nreturn saida;\n"
+      },
+      "id": "5fa225b0-e4b4-4b08-af32-d96da46bacde",
+      "name": "Classificar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -448,
+        672
+      ],
+      "notes": "Só olha linhas com modalidade = teste. Saídas: avisar, encerrar, reativar, converter, avisar_expurgo, expurgar, parado."
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "158c8f99-4549-459c-80fd-b9467bc0af64",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "avisar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "avisar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "abecd396-65fd-4d22-b692-b7ca1e334bec",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "encerrar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "encerrar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8dae5de2-aad6-49db-954a-f0ffd33bb932",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "reativar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "reativar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a4549b76-6910-4b62-bef6-f83f89aaf215",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "converter",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "converter"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "2796f6eb-ab6a-4ca1-a042-7c4ff2ae9521",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "avisar_expurgo",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "avisar_expurgo"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a7fc3afc-7ebf-4f84-bb77-6a23cb67e80b",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "expurgar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "expurgar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "042ed148-b524-4066-a62b-0b3b73be47d9",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "parado",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "parado"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b224d8d9-b448-423a-bf59-31900e0659ed",
+      "name": "O que fazer?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -224,
+        592
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($('Classificar').item.json.cliente_id)), \"trial_aviso\": (v => v == null ? '' : v)(($('Classificar').item.json.hoje)) }) ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f4fe056a-554a-489a-8d1c-ff8c24a84a78",
+      "name": "Gravar aviso",
+      "retryOnFail": true,
+      "alwaysOutputData": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "notes": "Grava ANTES do e-mail: se o e-mail falhar, o erro avisa no Telegram, mas o cliente não recebe o mesmo aviso toda hora."
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "931ff20c-69c8-4075-a9c3-af2089bb9fd0",
+              "name": "corpo",
+              "value": "=<div style=\"font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;color:#334155;line-height:1.6\">\n\n<p style=\"font-size:18px;color:#0f172a;margin:0 0 20px\"><strong>Seu teste termina em {{ $('Classificar').item.json.trial_fim_br }}, {{ $('Classificar').item.json.nome_html }}.</strong></p>\n\n<p>Até lá a assistente do {{ $('Classificar').item.json.clinica_html }} continua atendendo normalmente. No dia seguinte ela é pausada, a não ser que a assinatura esteja confirmada.</p>\n\n<p>Este é o plano que você escolheu na contratação:</p>\n\n{{ $('Classificar').item.json.resumo_html }}\n\n<p>Para continuar sem interrupção, use o <strong>link de pagamento</strong> que chega em outro e-mail nos próximos minutos (Pix, boleto ou cartão). Se não encontrar, confira o spam ou responda este e-mail.</p>\n\n<hr style=\"border:none;border-top:1px solid #e2e8f0;margin:28px 0\">\n<p style=\"font-size:13px;color:#94a3b8;margin:0\">RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78</p>\n</div>",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7cd59365-8c58-47a9-b86b-caae0c07959c",
+      "name": "Montar e-mail de aviso",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$('Classificar').item.json.email], reply_to: 'contato@rxsync.com.br', subject: 'Seu teste grátis vai até ' + $('Classificar').item.json.trial_fim_br + ' — RXSync', html: $json.corpo }) }}",
+        "options": {}
+      },
+      "id": "994dfa8b-8daf-412e-bce4-687fc27186b4",
+      "name": "Enviar aviso",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        448,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "go96Vh6kalFyVktS",
+          "name": "Resend"
+        }
+      },
+      "notes": "Resposta do cliente a este e-mail cai no Telegram pelo workflow Email no Telegram."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "clientes"
+            },
+            {
+              "name": "texto",
+              "value": "=⏳ Teste chegando ao fim\n\n{{ $('Classificar').item.json.nome_exibicao }}\nCliente: {{ $('Classificar').item.json.cliente_id }}\nÚltimo dia: {{ $('Classificar').item.json.trial_fim_br }}\nPlano: {{ $('Classificar').item.json.plano }}\n\nAviso enviado por e-mail."
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "cd662569-70d6-4ba4-8075-56c9a388e762",
+      "name": "Telegram (aviso)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($('Classificar').item.json.cliente_id)), \"ativo\": (v => v == null ? '' : v)(\"NAO\"), \"status\": (v => v == null ? '' : v)(\"Teste encerrado\"), \"atualizado_em\": (v => v == null ? '' : v)(($('Classificar').item.json.hoje)) }) ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        192
+      ],
+      "id": "e65e66f4-2fe3-4577-b4ae-8fa7f388b16a",
+      "name": "Suspender",
+      "retryOnFail": true,
+      "alwaysOutputData": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "notes": "ativo = NAO é o bloqueio: a IA de Atendimento só responde linhas com ativo = SIM."
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3e6b9897-46e2-47e5-889e-7f77d56614a5",
+              "name": "corpo",
+              "value": "=<div style=\"font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;color:#334155;line-height:1.6\">\n\n<p style=\"font-size:18px;color:#0f172a;margin:0 0 20px\"><strong>Seu teste terminou, {{ $('Classificar').item.json.nome_html }}.</strong></p>\n\n<p>A assistente do {{ $('Classificar').item.json.clinica_html }} foi pausada. As mensagens continuam chegando normalmente para a sua equipe, só que sem a assistente respondendo.</p>\n\n<p>Para retomar, este é o plano que você escolheu:</p>\n\n{{ $('Classificar').item.json.resumo_html }}\n\n<p>Use o <strong>link de pagamento</strong> que enviamos por e-mail (Pix, boleto ou cartão). Assim que o pagamento for confirmado, a assistente volta ao ar sozinha. Se não encontrar o link, confira o spam ou responda este e-mail.</p>\n\n<hr style=\"border:none;border-top:1px solid #e2e8f0;margin:28px 0\">\n<p style=\"font-size:13px;color:#94a3b8;margin:0\">RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78</p>\n</div>",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5dc70a87-b022-4893-a977-b852c48602b9",
+      "name": "Montar e-mail de cobrança",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$('Classificar').item.json.email], reply_to: 'contato@rxsync.com.br', subject: 'Seu teste terminou, ' + $('Classificar').item.json.nome_html + ' — como continuar', html: $json.corpo }) }}",
+        "options": {}
+      },
+      "id": "856f0a4a-91d5-41ac-a012-058876a94390",
+      "name": "Enviar cobrança",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        448,
+        192
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "go96Vh6kalFyVktS",
+          "name": "Resend"
+        }
+      },
+      "notes": "Resposta do cliente a este e-mail cai no Telegram pelo workflow Email no Telegram."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "clientes"
+            },
+            {
+              "name": "texto",
+              "value": "=🔒 Teste encerrado, assistente pausada\n\n{{ $('Classificar').item.json.nome_exibicao }}\nCliente: {{ $('Classificar').item.json.cliente_id }}\nPlano: {{ $('Classificar').item.json.plano }} — R$ {{ $('Classificar').item.json.valor_mensal }}/mês\n\nLink de pagamento enviado pelo Asaas (8/9). Quando pagar, o status vira Pago sozinho e o 6/9 religa sozinho."
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        672,
+        192
+      ],
+      "id": "258301e8-302a-4be5-8ce8-cbc563857a6b",
+      "name": "Telegram (encerrado)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($('Classificar').item.json.cliente_id)), \"ativo\": (v => v == null ? '' : v)(\"SIM\"), \"status\": (v => v == null ? '' : v)(\"Ativo\"), \"modalidade\": (v => v == null ? '' : v)(\"contratado\"), \"trial_fim\": (v => v == null ? '' : v)(\"\"), \"atualizado_em\": (v => v == null ? '' : v)(($('Classificar').item.json.hoje)) }) ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        384
+      ],
+      "id": "d684b7e1-6fd2-473e-aa36-2cee9e178a9f",
+      "name": "Reativar",
+      "retryOnFail": true,
+      "alwaysOutputData": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9e695928-4d5b-494e-b4b1-c54e7068f160",
+              "name": "corpo",
+              "value": "=<div style=\"font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;color:#334155;line-height:1.6\">\n\n<p style=\"font-size:18px;color:#0f172a;margin:0 0 20px\"><strong>Pagamento confirmado, {{ $('Classificar').item.json.nome_html }}.</strong></p>\n\n<p>{{ $('Classificar').item.json.estava_pausado ? 'A assistente do ' + $('Classificar').item.json.clinica_html + ' voltou ao ar e já está respondendo seus pacientes.' : 'A assistente do ' + $('Classificar').item.json.clinica_html + ' continua no ar, sem nenhuma mudança para você.' }} Obrigado por confiar na RXSync.</p>\n\n<hr style=\"border:none;border-top:1px solid #e2e8f0;margin:28px 0\">\n<p style=\"font-size:13px;color:#94a3b8;margin:0\">RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78</p>\n</div>",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f34981fa-e635-4861-96e3-7d94211820dc",
+      "name": "Montar e-mail de pagamento",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$('Classificar').item.json.email], reply_to: 'contato@rxsync.com.br', subject: 'Pagamento confirmado — sua assistente ' + ($('Classificar').item.json.estava_pausado ? 'voltou ao ar' : 'continua no ar'), html: $json.corpo }) }}",
+        "options": {}
+      },
+      "id": "e767e096-9ae4-4b6a-8b52-fc29ee697b0d",
+      "name": "Enviar confirmação",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        448,
+        384
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "go96Vh6kalFyVktS",
+          "name": "Resend"
+        }
+      },
+      "notes": "Resposta do cliente a este e-mail cai no Telegram pelo workflow Email no Telegram."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "clientes"
+            },
+            {
+              "name": "texto",
+              "value": "=✅ Teste virou contrato\n\n{{ $('Classificar').item.json.nome_exibicao }}\nCliente: {{ $('Classificar').item.json.cliente_id }}\nAssistente no ar. Modalidade: contratado."
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        672,
+        384
+      ],
+      "id": "37d3c789-128b-4d7f-9871-26e3228d383c",
+      "name": "Telegram (reativado)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($('Classificar').item.json.cliente_id)), \"modalidade\": (v => v == null ? '' : v)(\"contratado\"), \"trial_fim\": (v => v == null ? '' : v)(\"\"), \"status\": (v => v == null ? '' : v)(($('Classificar').item.json.status_novo)), \"atualizado_em\": (v => v == null ? '' : v)(($('Classificar').item.json.hoje)) }) ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        576
+      ],
+      "id": "08aa74c1-a10b-403f-a588-f8ecef95e736",
+      "name": "Converter em contrato",
+      "retryOnFail": true,
+      "alwaysOutputData": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "notes": "Pago antes do go-live: só troca a modalidade e devolve a etapa do onboarding (o Pago sobrescreveu o status)."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "clientes"
+            },
+            {
+              "name": "texto",
+              "value": "=✅ Pago durante a implantação\n\n{{ $('Classificar').item.json.nome_exibicao }}\nCliente: {{ $('Classificar').item.json.cliente_id }}\nModalidade: contratado. Etapa do onboarding: {{ $('Classificar').item.json.status_novo }}."
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        224,
+        576
+      ],
+      "id": "847486a9-718c-4cf0-b2d6-bacb4cbe88bb",
+      "name": "Telegram (convertido)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "content": "## 6/9 - Controle de trial\n\n**Colunas novas na aba cadastro:** `modalidade` (teste | contratado), `trial_fim` (AAAA-MM-DD), `trial_aviso`.\n\n**Regra:** só mexe em linhas com modalidade = teste. Quem já é cliente (modalidade vazia) nunca é tocado.\n\n- **Aviso:** status Ativo, até 2 dias antes do `trial_fim`, 1 vez.\n- **Suspensão:** depois do `trial_fim`, a partir das 8h: ativo = NAO, status Teste encerrado, e-mail de cobrança.\n- **Pago:** o 8/9 marca Pago quando o Asaas confirma o pagamento (ou você marca à mão) e este fluxo religa (ou só converte, se ainda não foi ao ar).\n\n`trial_fim` é gravado pelo 4/9 no go-live (go-live + 7 dias). O cliente usa até o fim desse dia.\n\n**Colunas novas também:** `parado_aviso`, `expurgo_aviso`, `expurgo_em`.\n\n**Exclusão de dados:** teste encerrado há mais de 15 dias, ou cadastro parado 30 dias sem conectar. Avisa no Telegram, espera até o ciclo seguinte (depois das 8h) e então apaga: assinatura e taxa no Asaas, instância Evolution, inboxes do Chatwoot, agenda e horários no Postgres, FAQ e configuração na planilha. Para adiar: data futura em `expurgo_aviso`.\n\n**Teste parado:** 3 dias depois do cadastro sem ir ao ar, avisa no Telegram uma vez.",
+        "height": 720,
+        "width": 420
+      },
+      "id": "090c7ccc-0627-4da3-82fd-d58f4779fd0b",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -944,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($('Classificar').item.json.cliente_id)), \"expurgo_aviso\": (v => v == null ? '' : v)(($('Classificar').item.json.hoje)) }) ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        768
+      ],
+      "id": "0984890d-a37e-425f-9a04-1bdd84d6df5f",
+      "name": "Gravar aviso de exclusão",
+      "retryOnFail": true,
+      "alwaysOutputData": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "notes": "Grava ANTES do Telegram. A exclusão só acontece em um ciclo posterior ao dia desta data."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "sistema"
+            },
+            {
+              "name": "texto",
+              "value": "=🗑️ Dados serão apagados amanhã\n\n{{ $('Classificar').item.json.nome_exibicao }}\nCliente: {{ $('Classificar').item.json.cliente_id }}\nMotivo: {{ $('Classificar').item.json.motivo === 'abandono' ? 'abandonou o cadastro (sem conectar o WhatsApp há mais de 30 dias)' : 'teste encerrado sem pagamento há mais de 15 dias' }}\nContato: {{ $('Classificar').item.json.email }} / {{ $('Classificar').item.json.telefone }}\n\nPara SEGURAR: escreva uma data futura (AAAA-MM-DD) na coluna expurgo_aviso desta linha.\nSe ele fechou: marque status = Pago.\nSem ação, apago no primeiro ciclo depois das 8h de amanhã."
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        224,
+        768
+      ],
+      "id": "4967034e-6c42-450e-a08c-fd03ee7a3ed5",
+      "name": "Telegram (aviso de exclusão)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($('Classificar').item.json.cliente_id)), \"parado_aviso\": (v => v == null ? '' : v)(($('Classificar').item.json.hoje)) }) ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        960
+      ],
+      "id": "5a3716b8-0141-4ff4-9f50-5ab82122bad9",
+      "name": "Gravar aviso de parado",
+      "retryOnFail": true,
+      "alwaysOutputData": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "clientes"
+            },
+            {
+              "name": "texto",
+              "value": "=🐌 Teste parado\n\n{{ $('Classificar').item.json.nome_exibicao }}\nCliente: {{ $('Classificar').item.json.cliente_id }}\nCadastrou há {{ $('Classificar').item.json.dias_desde_aceite }} dias e ainda não foi ao ar. Etapa: {{ $('Classificar').item.json.status_atual }}.\nContato: {{ $('Classificar').item.json.email }} / {{ $('Classificar').item.json.telefone }}\n\nVale uma mensagem pessoal para destravar. Se ficar 30 dias parado, os dados são apagados."
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        224,
+        960
+      ],
+      "id": "48b956ca-5e6c-4017-89ef-2e110d220533",
+      "name": "Telegram (teste parado)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "DELETE",
+        "url": "=https://api.rxsync.com.br/instance/delete/{{ $('Classificar').item.json.instancia || 'sem-instancia' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "0c9715a8-a829-4c4f-88b7-fb98f7a9d08b",
+      "name": "Apagar instância Evolution",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        1152
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "DELETE",
+        "url": "=https://app.rxsync.com.br/api/v1/accounts/1/inboxes/{{ /^\\d+$/.test($('Classificar').item.json.inbox_whatsapp) ? $('Classificar').item.json.inbox_whatsapp : '0' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "324e546a-9613-4dec-bffb-9b8fb22cc454",
+      "name": "Apagar inbox WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        224,
+        1152
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "t707J3WHA1vwSsiD",
+          "name": "Chatwoot - Admin"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "DELETE",
+        "url": "=https://app.rxsync.com.br/api/v1/accounts/1/inboxes/{{ /^\\d+$/.test($('Classificar').item.json.inbox_teste) ? $('Classificar').item.json.inbox_teste : '0' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "f1e855a5-cddf-45d3-85e5-4f686ad21ffd",
+      "name": "Apagar inbox de teste",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        448,
+        1152
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "t707J3WHA1vwSsiD",
+          "name": "Chatwoot - Admin"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH a AS (DELETE FROM agendamentos WHERE cliente_id = $1::text RETURNING 1), g AS (DELETE FROM grade_horarios WHERE cliente_id = $1::text RETURNING 1), f AS (DELETE FROM fila_espera WHERE cliente_id = $1::text RETURNING 1), dc AS (DELETE FROM documentos_recebidos WHERE cliente_id = $1::text RETURNING 1), u AS (DELETE FROM uso_mensagens WHERE cliente_id = $1::text RETURNING 1), ig AS (DELETE FROM integracoes_agenda WHERE cliente_id = $1::text RETURNING 1), fc AS (DELETE FROM feriados_config WHERE cliente_id = $1::text RETURNING 1) SELECT (SELECT count(*) FROM a) AS agendamentos, (SELECT count(*) FROM g) AS grade, (SELECT count(*) FROM f) AS fila, (SELECT count(*) FROM dc) AS documentos, (SELECT count(*) FROM u) AS uso, (SELECT count(*) FROM ig) AS integracao;",
+        "options": {
+          "queryReplacement": "={{ $('Classificar').item.json.cliente_id }}"
+        }
+      },
+      "id": "83bfdb56-6bf0-47ae-8cb4-decf535dcceb",
+      "name": "Apagar agenda no Postgres",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1120,
+        1152
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// Confere se cada apagamento deu certo. 404 conta como certo: já não existia.\nconst c = $('Classificar').item.json;\nconst cod = n => { try { const r = $(n).item.json; return Number(r.statusCode); } catch (e) { return NaN; } };\nconst bom = x => (x >= 200 && x < 300) || x === 404;\nconst pg = (() => { try { const r = $('Apagar agenda no Postgres').item.json; return !r.error; } catch (e) { return false; } })();\nconst pgInfo = (() => { try { const r = $('Apagar agenda no Postgres').item.json; return r.error ? 'erro' : `${r.agendamentos ?? 0} agendamentos, ${r.grade ?? 0} faixas de horário`; } catch (e) { return 'erro'; } })();\nconst r1 = cod('Apagar instância Evolution'), r2 = cod('Apagar inbox WhatsApp'), r3 = cod('Apagar inbox de teste');\nconst r4 = cod('Cancelar assinatura no Asaas'), r5 = cod('Cancelar taxa no Asaas');\nconst ok = bom(r1) && bom(r2) && bom(r3) && bom(r4) && bom(r5) && pg;\nreturn [{ json: { ok, evolution: r1, inbox_whatsapp: r2, inbox_teste: r3, asaas_assinatura: r4, asaas_taxa: r5, postgres: pgInfo } }];\n"
+      },
+      "id": "becc7516-fd4f-4fc6-bec7-3731259b259a",
+      "name": "Conferir exclusão",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        1152
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a48ecea9-3f10-434e-b9f7-f8bf7bec05c7",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "b0395755-6e93-4b9e-8696-ac7effac378e",
+      "name": "Apagou tudo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1568,
+        1152
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($('Classificar').item.json.cliente_id)), \"status\": (v => v == null ? '' : v)(\"Dados apagados\"), \"ativo\": (v => v == null ? '' : v)(\"NAO\"), \"onboarding_status\": (v => v == null ? '' : v)(\"Nao enviado\"), \"expurgo_em\": (v => v == null ? '' : v)(($('Classificar').item.json.hoje)), \"atualizado_em\": (v => v == null ? '' : v)(($('Classificar').item.json.hoje)), \"inbox_id\": (v => v == null ? '' : v)(\"\"), \"numero_whatsapp\": (v => v == null ? '' : v)(\"\"), \"numero_reserva\": (v => v == null ? '' : v)(\"\"), \"sistema_gestao\": (v => v == null ? '' : v)(\"\"), \"usuarios_painel\": (v => v == null ? '' : v)(\"\"), \"website_token\": (v => v == null ? '' : v)(\"\"), \"aprovacao_conteudo\": (v => v == null ? '' : v)(\"\"), \"data_aprovacao\": (v => v == null ? '' : v)(\"\"), \"resp_tecnico_nome\": (v => v == null ? '' : v)(\"\"), \"resp_tecnico_conselho\": (v => v == null ? '' : v)(\"\"), \"endereco_atendimento\": (v => v == null ? '' : v)(\"\"), \"nome_exibicao\": (v => v == null ? '' : v)(\"\"), \"tipo_negocio\": (v => v == null ? '' : v)(\"\"), \"descricao_curta\": (v => v == null ? '' : v)(\"\"), \"servicos\": (v => v == null ? '' : v)(\"\"), \"nao_oferecemos\": (v => v == null ? '' : v)(\"\"), \"profissionais\": (v => v == null ? '' : v)(\"\"), \"como_chegar\": (v => v == null ? '' : v)(\"\"), \"horario_funcionamento\": (v => v == null ? '' : v)(\"\"), \"horario_humano\": (v => v == null ? '' : v)(\"\"), \"formas_pagamento\": (v => v == null ? '' : v)(\"\"), \"convenios_parcerias\": (v => v == null ? '' : v)(\"\"), \"politica_agendamento\": (v => v == null ? '' : v)(\"\"), \"politica_precos\": (v => v == null ? '' : v)(\"\"), \"tom_de_voz\": (v => v == null ? '' : v)(\"\"), \"saudacao\": (v => v == null ? '' : v)(\"\"), \"restricoes\": (v => v == null ? '' : v)(\"\"), \"nunca_dizer\": (v => v == null ? '' : v)(\"\"), \"gatilhos_escalonamento\": (v => v == null ? '' : v)(\"\"), \"gatilhos_urgencia\": (v => v == null ? '' : v)(\"\"), \"resposta_urgencia\": (v => v == null ? '' : v)(\"\"), \"mensagem_fora_horario\": (v => v == null ? '' : v)(\"\"), \"telefone_urgencia\": (v => v == null ? '' : v)(\"\"), \"whatsapp_alerta\": (v => v == null ? '' : v)(\"\"), \"termo_profissional\": (v => v == null ? '' : v)(\"\"), \"catalogo_de_vendas\": (v => v == null ? '' : v)(\"\"), \"dados_obrigatorios_agendamento\": (v => v == null ? '' : v)(\"\"), \"duracao_padrao_min\": (v => v == null ? '' : v)(\"\"), \"antecedencia_minima_h\": (v => v == null ? '' : v)(\"\"), \"janela_agendamento_dias\": (v => v == null ? '' : v)(\"\"), \"buffer_min\": (v => v == null ? '' : v)(\"\"), \"token_conexao\": (v => v == null ? '' : v)(\"\"), \"instancia_evolution\": (v => v == null ? '' : v)(\"\"), \"token_onboarding\": (v => v == null ? '' : v)(\"\"), \"onboarding_expira\": (v => v == null ? '' : v)(\"\"), \"numeros_sem_ia\": (v => v == null ? '' : v)(\"\"), \"token_autoedicao\": (v => v == null ? '' : v)(\"\"), \"inbox_id_whatsapp\": (v => v == null ? '' : v)(\"\"), \"inbox_id_teste\": (v => v == null ? '' : v)(\"\"), \"fuso_horario\": (v => v == null ? '' : v)(\"\"), \"lembrete_horarios\": (v => v == null ? '' : v)(\"\"), \"followup_horas\": (v => v == null ? '' : v)(\"\"), \"link_privacidade\": (v => v == null ? '' : v)(\"\"), \"cancelar_em\": (v => v == null ? '' : v)(\"\"), \"trial_aviso\": (v => v == null ? '' : v)(\"\"), \"parado_aviso\": (v => v == null ? '' : v)(\"\"), \"asaas_assinatura_id\": (v => v == null ? '' : v)(\"\"), \"asaas_taxa_id\": (v => v == null ? '' : v)(\"\"), \"asaas_link\": (v => v == null ? '' : v)(\"\"), \"asaas_valor\": (v => v == null ? '' : v)(\"\"), \"asaas_cobranca_em\": (v => v == null ? '' : v)(\"\"), \"asaas_taxa_em\": (v => v == null ? '' : v)(\"\"), \"pausa_humano_horas\": (v => v == null ? '' : v)(\"\"), \"aprovacao_registro\": (v => v == null ? '' : v)(\"\"), \"link_agendamento_ativo\": (v => v == null ? '' : v)(\"\"), \"link_agendamento\": (v => v == null ? '' : v)(\"\") }) ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1792,
+        1056
+      ],
+      "id": "a18c36d1-90d6-416e-8d19-9569235e8deb",
+      "name": "Limpar cadastro",
+      "retryOnFail": true,
+      "alwaysOutputData": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "notes": "Mantém o registro do aceite e do faturamento (cláusula 1.3: 5 anos) e o asaas_cliente_id. Apaga a configuração, os tokens, as conexões e a cobrança do teste."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "sistema"
+            },
+            {
+              "name": "texto",
+              "value": "=🧹 Dados apagados\n\n{{ $('Classificar').item.json.nome_exibicao }}\nCliente: {{ $('Classificar').item.json.cliente_id }}\nMotivo: {{ $('Classificar').item.json.motivo === 'abandono' ? 'abandonou o cadastro (sem conectar o WhatsApp há mais de 30 dias)' : 'teste encerrado sem pagamento há mais de 15 dias' }}\n\nEvolution: {{ $('Conferir exclusão').item.json.evolution }} · Inbox WhatsApp: {{ $('Conferir exclusão').item.json.inbox_whatsapp }} · Inbox teste: {{ $('Conferir exclusão').item.json.inbox_teste }}\nAsaas, assinatura: {{ $('Conferir exclusão').item.json.asaas_assinatura }} · taxa: {{ $('Conferir exclusão').item.json.asaas_taxa }}\nPostgres: {{ $('Conferir exclusão').item.json.postgres }}\n\nFaltou só o que não fica no sistema: se ele pediu exportação, ela já deveria ter ido antes."
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2016,
+        1056
+      ],
+      "id": "fa595822-76cf-423f-a9c1-786a4feade00",
+      "name": "Telegram (dados apagados)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "sistema"
+            },
+            {
+              "name": "texto",
+              "value": "=⚠️ Falha ao apagar dados\n\n{{ $('Classificar').item.json.nome_exibicao }}\nCliente: {{ $('Classificar').item.json.cliente_id }}\nEvolution: {{ $json.evolution }} · Inbox WhatsApp: {{ $json.inbox_whatsapp }} · Inbox teste: {{ $json.inbox_teste }}\nAsaas, assinatura: {{ $json.asaas_assinatura }} · taxa: {{ $json.asaas_taxa }} · Postgres: {{ $json.postgres }}\n\nNada foi marcado como apagado. Vou tentar de novo no próximo ciclo; se persistir, apague na mão."
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1792,
+        1248
+      ],
+      "id": "758062e2-a5ef-417a-a2c1-6c1173bac50d",
+      "name": "Telegram (falha na exclusão)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM faq ORDER BY row_number;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        1344
+      ],
+      "id": "3c62254e-f57c-4372-8efb-6d0e048b7164",
+      "name": "Ler FAQ (exclusão)",
+      "retryOnFail": true,
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// Pega as perguntas da FAQ de cada cliente que está sendo apagado (marcador onb-CLI-XXX-N).\nconst alvos = $('Classificar').all().map(i => i.json).filter(j => j.acao === 'expurgar').map(j => 'onb-' + j.cliente_id + '-');\nconst linhas = $input.all().map(i => i.json).filter(l => l && l.categoria);\nconst minhas = linhas.filter(l => alvos.some(m => String(l.categoria).startsWith(m)));\nreturn minhas.map(l => ({ json: { categoria: l.categoria } }));\n"
+      },
+      "id": "0dfa1d9e-ffaf-4ea6-b854-320aa24d8157",
+      "name": "Achar FAQ para apagar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        1344
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT rx_planilha_atualizar('faq', 'categoria', $1::jsonb) AS linhas;",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ JSON.stringify({ \"categoria\": (v => v == null ? '' : v)(($json.categoria)), \"ativo\": (v => v == null ? '' : v)(\"NAO\"), \"pergunta\": (v => v == null ? '' : v)(\"\"), \"resposta\": (v => v == null ? '' : v)(\"\"), \"inbox_id\": (v => v == null ? '' : v)(\"\") }) ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        448,
+        1344
+      ],
+      "id": "2973304e-58d8-49dc-b576-4cdb6c6a6299",
+      "name": "Apagar FAQ",
+      "retryOnFail": true,
+      "alwaysOutputData": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "notes": "A aba faq não tem id de cliente: a linha é achada pelo marcador da categoria. As linhas ficam vazias e desligadas."
+    },
+    {
+      "parameters": {
+        "method": "DELETE",
+        "url": "={{ $('Classificar').item.json.asaas_api }}/subscriptions/{{ $('Classificar').item.json.asaas_assinatura_id || 'sem-assinatura' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "6911a97a-57bd-4bfa-9c97-930b7c665ac6",
+      "name": "Cancelar assinatura no Asaas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        672,
+        1152
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "tpM6JdCUzx0Nx4Js",
+          "name": "Asaas Sandbox"
+        }
+      },
+      "notes": "Teste sem pagamento: a assinatura criada no aviso de fim de teste continuaria gerando cobrança todo mês."
+    },
+    {
+      "parameters": {
+        "method": "DELETE",
+        "url": "={{ $('Classificar').item.json.asaas_api }}/payments/{{ $('Classificar').item.json.asaas_taxa_id || 'sem-taxa' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "9f865249-adb4-4dd5-b0aa-76ebf665b837",
+      "name": "Cancelar taxa no Asaas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        896,
+        1152
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "tpM6JdCUzx0Nx4Js",
+          "name": "Asaas Sandbox"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "De hora em hora": {
+      "main": [
+        [
+          {
+            "node": "Ler cadastros",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler cadastros": {
+      "main": [
+        [
+          {
+            "node": "Classificar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classificar": {
+      "main": [
+        [
+          {
+            "node": "O que fazer?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar aviso": {
+      "main": [
+        [
+          {
+            "node": "Montar e-mail de aviso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar e-mail de aviso": {
+      "main": [
+        [
+          {
+            "node": "Enviar aviso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar aviso": {
+      "main": [
+        [
+          {
+            "node": "Telegram (aviso)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Suspender": {
+      "main": [
+        [
+          {
+            "node": "Montar e-mail de cobrança",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar e-mail de cobrança": {
+      "main": [
+        [
+          {
+            "node": "Enviar cobrança",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar cobrança": {
+      "main": [
+        [
+          {
+            "node": "Telegram (encerrado)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reativar": {
+      "main": [
+        [
+          {
+            "node": "Montar e-mail de pagamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar e-mail de pagamento": {
+      "main": [
+        [
+          {
+            "node": "Enviar confirmação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar confirmação": {
+      "main": [
+        [
+          {
+            "node": "Telegram (reativado)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Converter em contrato": {
+      "main": [
+        [
+          {
+            "node": "Telegram (convertido)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "O que fazer?": {
+      "main": [
+        [
+          {
+            "node": "Gravar aviso",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Suspender",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reativar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Converter em contrato",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gravar aviso de exclusão",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Apagar instância Evolution",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Ler FAQ (exclusão)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gravar aviso de parado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar aviso de exclusão": {
+      "main": [
+        [
+          {
+            "node": "Telegram (aviso de exclusão)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar aviso de parado": {
+      "main": [
+        [
+          {
+            "node": "Telegram (teste parado)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apagar instância Evolution": {
+      "main": [
+        [
+          {
+            "node": "Apagar inbox WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apagar inbox WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Apagar inbox de teste",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apagar inbox de teste": {
+      "main": [
+        [
+          {
+            "node": "Cancelar assinatura no Asaas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apagar agenda no Postgres": {
+      "main": [
+        [
+          {
+            "node": "Conferir exclusão",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir exclusão": {
+      "main": [
+        [
+          {
+            "node": "Apagou tudo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apagou tudo?": {
+      "main": [
+        [
+          {
+            "node": "Limpar cadastro",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram (falha na exclusão)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limpar cadastro": {
+      "main": [
+        [
+          {
+            "node": "Telegram (dados apagados)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler FAQ (exclusão)": {
+      "main": [
+        [
+          {
+            "node": "Achar FAQ para apagar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Achar FAQ para apagar": {
+      "main": [
+        [
+          {
+            "node": "Apagar FAQ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cancelar assinatura no Asaas": {
+      "main": [
+        [
+          {
+            "node": "Cancelar taxa no Asaas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cancelar taxa no Asaas": {
+      "main": [
+        [
+          {
+            "node": "Apagar agenda no Postgres",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}

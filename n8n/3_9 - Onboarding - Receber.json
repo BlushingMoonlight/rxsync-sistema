@@ -1,0 +1,731 @@
+{
+  "id": "BgN1B7MALKygp6tn",
+  "name": "3/9 - Onboarding - Receber",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "onboarding",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "cfc09837-bdd2-4f47-a2ff-0a50fda7dad1",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -1440,
+        1120
+      ],
+      "webhookId": "d9b34a71-6c02-4e18-bf53-1a7e9d20c845",
+      "notes": "allowedOrigins é obrigatório: a página manda o cabeçalho x-rxsync-origem, o que dispara verificação prévia do navegador. Sem isso o POST nem sai."
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// Primeira barreira. Roda ANTES de qualquer leitura de planilha.\nconst b = $json.body || {};\nconst origem = $json.headers?.['x-rxsync-origem'] || '';\n\nconst acao = String(b.acao || '').trim();          // 'abrir' ou 'salvar'\nconst token = String(b.token || '').trim();\n\nif (origem !== 'rxsync-site-2026')\n  return [{ json: { ok: false, mensagem: 'Requisição não reconhecida.', _parar: true } }];\n\nif (!['abrir', 'salvar'].includes(acao))\n  return [{ json: { ok: false, mensagem: 'Ação inválida.', _parar: true } }];\n\n// 28 caracteres. Formato errado nem chega a consultar a planilha.\nif (!/^[A-Za-z0-9]{28}$/.test(token))\n  return [{ json: { ok: false, mensagem: 'Este link está incompleto. Use o link exato que enviamos, sem cortar nenhuma parte.', _parar: true } }];\n\nreturn [{ json: { ok: true, acao, token, dados: b.dados || {}, _parar: false } }];\n"
+      },
+      "id": "350a50e5-ea0b-4fff-a3c1-4b01c944a525",
+      "name": "Porteiro",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1216,
+        1120
+      ],
+      "notes": "Valida origem, ação e formato do token antes de tocar na planilha."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "p1",
+              "leftValue": "={{ $json._parar }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "3716826a-2a48-47e3-9f85-94e5093c3854",
+      "name": "Passou no porteiro?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -992,
+        1120
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM cadastro ORDER BY row_number;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -768,
+        1040
+      ],
+      "id": "7ec10d2f-1c36-42fd-afda-0ead70e9213b",
+      "name": "Ler cadastros",
+      "retryOnFail": true,
+      "alwaysOutputData": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst ctx = $('Porteiro').first().json;\nconst linhas = $input.all().map(i => i.json).filter(l => l && l.cliente_id);\n\nconst cliente = linhas.find(l => String(l.token_onboarding || '').trim() === ctx.token);\n\nif (!cliente)\n  return [{ json: { ok: false, mensagem: 'Este link não vale mais. Se você já preencheu, está tudo certo. Se não, responda o e-mail que mandamos outro.', _parar: true } }];\n\nconst onb = String(cliente.onboarding_status || '').trim();\nif (onb === 'Concluido')\n  return [{ json: { ok: false, mensagem: 'Este formulário já foi preenchido. Se precisar mudar alguma coisa, é só falar com a gente.', _parar: true } }];\n\n// Validade. A data está gravada como texto dd/mm/aaaa hh:mm.\nconst partes = String(cliente.onboarding_expira || '').match(/(\\d{2})\\/(\\d{2})\\/(\\d{4})[,\\s]+(\\d{2}):(\\d{2})/);\nif (partes) {\n  const [, d, m, a, hh, mm] = partes;\n  const limite = new Date(`${a}-${m}-${d}T${hh}:${mm}:00-03:00`);\n  if (new Date() > limite)\n    return [{ json: { ok: false, mensagem: 'Este link venceu. Responda o e-mail que a gente manda outro na hora.', _parar: true } }];\n}\n\n// No envio, confere o que os Termos exigem antes de gravar (cláusula 9.2).\nif (ctx.acao === 'salvar') {\n  const d = ctx.dados || {};\n  const t = v => String(v == null ? '' : v).trim();\n  if (!t(d.resp_tecnico_nome) || !t(d.resp_tecnico_conselho))\n    return [{ json: { ok: false, mensagem: 'Informe o nome e o registro no conselho do responsável técnico (etapa 5).', _parar: true } }];\n  if (d.declaracao_rt !== true)\n    return [{ json: { ok: false, mensagem: 'Para enviar, o responsável técnico precisa aprovar o conteúdo (caixa no fim do formulário).', _parar: true } }];\n  const d8 = v => t(v).replace(/\\D/g, '').slice(-8);\n  if (d8(d.whatsapp_alerta) && d8(d.whatsapp_alerta) === d8(d.numero_whatsapp))\n    return [{ json: { ok: false, mensagem: 'O WhatsApp que recebe os avisos de urgência precisa ser diferente do WhatsApp que a assistente vai atender (etapa 5).', _parar: true } }];\n  const lp = t(d.link_privacidade);\n  if (lp && !/^https?:\\/\\/[^\\s]+\\.[^\\s]+$/i.test(lp))\n    return [{ json: { ok: false, mensagem: 'O link da política de privacidade precisa começar com https:// e ser um endereço completo.', _parar: true } }];\n}\n\nreturn [{ json: {\n  ok: true,\n  _parar: false,\n  acao: ctx.acao,\n  dados: ctx.dados,\n  cliente_id: cliente.cliente_id,\n  nome_exibicao: cliente.nome_exibicao || cliente._nome_fantasia || cliente.razao_social,\n  representante_nome: cliente.representante_nome,\n  email: cliente.email,\n  produto: cliente.produto,\n  tipo_negocio: cliente.tipo_negocio,\n  plano: cliente.plano,\n  onboarding_expira: cliente.onboarding_expira\n}}];\n"
+      },
+      "id": "83c26740-2211-4702-8377-de4d4a398f65",
+      "name": "Achar pelo token",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -544,
+        1040
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "p2",
+              "leftValue": "={{ $json._parar }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "3273a177-4095-4ce3-b311-5684fd6708e5",
+      "name": "Token vale?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -320,
+        1040
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a1",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "abrir",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a2",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "salvar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "3d08a402-637f-424d-be75-3a31d5fce231",
+      "name": "Abrir ou salvar?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -96,
+        992
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, nome_exibicao: $json.nome_exibicao, representante_nome: $json.representante_nome, tipo_negocio: $json.tipo_negocio, plano: $json.plano, expira: $json.onboarding_expira }) }}",
+        "options": {}
+      },
+      "id": "186c3992-4847-4736-aef6-e7bc9247246b",
+      "name": "Responder abertura",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        128,
+        896
+      ],
+      "notes": "Devolve só o nome para a página saudar. Nunca CNPJ, valor ou dado sensível."
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst c = $('Achar pelo token').first().json;\nconst d = c.dados || {};\n\nconst txt = v => String(v == null ? '' : v).trim();\n\n// ------------------------------------------------------------------\n// Só campo preenchido entra no objeto final.\n// O 'Atualizar cadastro' do fluxo de contratação sobrescreve com vazio\n// e apaga inbox_id e numero_whatsapp de quem já estava conectado.\n// Aqui isso não pode acontecer.\n// ------------------------------------------------------------------\nconst bruto = {\n  resp_tecnico_nome: txt(d.resp_tecnico_nome),\n  resp_tecnico_conselho: txt(d.resp_tecnico_conselho),\n  numero_whatsapp: txt(d.numero_whatsapp).replace(/\\D/g, ''),\n  numero_reserva: txt(d.numero_reserva).replace(/\\D/g, ''),\n  sistema_gestao: txt(d.sistema_gestao),\n  usuarios_painel: txt(d.usuarios_painel),\n  endereco_atendimento: txt(d.endereco_atendimento),\n\n  nome_exibicao: txt(d.nome_exibicao),\n  descricao_curta: txt(d.descricao_curta),\n  servicos: txt(d.servicos),\n  nao_oferecemos: txt(d.nao_oferecemos),\n  profissionais: txt(d.profissionais),\n  como_chegar: txt(d.como_chegar),\n  horario_funcionamento: txt(d.horario_funcionamento),\n  horario_humano: txt(d.horario_humano),\n  formas_pagamento: txt(d.formas_pagamento),\n  convenios_parcerias: txt(d.convenios_parcerias),\n  politica_agendamento: txt(d.politica_agendamento),\n  politica_precos: txt(d.politica_precos),\n  tom_de_voz: txt(d.tom_de_voz),\n  saudacao: txt(d.saudacao),\n  restricoes: txt(d.restricoes),\n  nunca_dizer: txt(d.nunca_dizer),\n  gatilhos_escalonamento: txt(d.gatilhos_escalonamento),\n  gatilhos_urgencia: txt(d.gatilhos_urgencia),\n  resposta_urgencia: txt(d.resposta_urgencia),\n  mensagem_fora_horario: txt(d.mensagem_fora_horario),\n  telefone_urgencia: txt(d.telefone_urgencia),\n  whatsapp_alerta: txt(d.whatsapp_alerta).replace(/\\D/g, ''),\n  link_privacidade: txt(d.link_privacidade).slice(0, 300),\n\n  fuso_horario: ['America/Sao_Paulo', 'America/Cuiaba', 'America/Manaus', 'America/Rio_Branco', 'America/Noronha'].includes(txt(d.fuso_horario)) ? txt(d.fuso_horario) : '',\n  duracao_padrao_min: txt(d.duracao_padrao_min),\n  antecedencia_minima_h: txt(d.antecedencia_minima_h),\n  janela_agendamento_dias: txt(d.janela_agendamento_dias),\n  buffer_min: txt(d.buffer_min)\n};\n\n// Mesmo limite de caracteres do painel (o formulário já limita; isto é a garantia do lado do servidor).\nconst LIMITES_CAMPOS = {\"nome_exibicao\": 80, \"descricao_curta\": 600, \"servicos\": 3000, \"nao_oferecemos\": 1500, \"profissionais\": 1200, \"endereco_atendimento\": 300, \"como_chegar\": 500, \"saudacao\": 400, \"tom_de_voz\": 800, \"horario_funcionamento\": 600, \"horario_humano\": 200, \"mensagem_fora_horario\": 600, \"link_privacidade\": 300, \"politica_precos\": 1500, \"formas_pagamento\": 600, \"convenios_parcerias\": 1000, \"politica_agendamento\": 1500, \"gatilhos_urgencia\": 800, \"resposta_urgencia\": 800, \"telefone_urgencia\": 20, \"gatilhos_escalonamento\": 800, \"whatsapp_alerta\": 20, \"restricoes\": 1500, \"nunca_dizer\": 800, \"numeros_sem_ia\": 300, \"link_avaliacao_google\": 300, \"link_agendamento\": 400, \"email\": 160, \"telefone\": 20, \"numero_reserva\": 20, \"resp_tecnico_nome\": 120, \"resp_tecnico_conselho\": 60, \"usuarios_painel\": 600, \"sistema_gestao\": 200, \"dono_whatsapp\": 60};\nfor (const [k, n] of Object.entries(LIMITES_CAMPOS)) if (typeof bruto[k] === 'string') bruto[k] = bruto[k].slice(0, n).trim();\n\nconst linha = { cliente_id: c.cliente_id };\nfor (const [k, v] of Object.entries(bruto)) if (v !== '') linha[k] = v;\n\n// ------------------------------------------------------------------\n// Grade de horários: o formulário manda, por dia, uma LISTA de faixas\n// [{abre, fecha}] (ex.: manhã e tarde, com a pausa no meio). Aceita também\n// o formato antigo, uma faixa só. Vai para o Postgres (tabela grade_horarios)\n// pelo nó 'Gravar grade'. Faixa inválida ou sobreposta é descartada.\n// Se o formulário não mandou horários, grade fica vazia e a grade atual\n// do cliente no banco NÃO é mexida.\n// ------------------------------------------------------------------\nlet grade = '';\nif (d.horarios && typeof d.horarios === 'object') {\n  const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];\n  const hh = /^([01]\\d|2[0-3]):[0-5]\\d$/;\n  const g = {};\n  for (const dia of DIAS) {\n    const bruto = d.horarios[dia];\n    const lista = Array.isArray(bruto) ? bruto : (bruto ? [bruto] : []);\n    const ok = [];\n    const validas = lista\n      .map(x => ({ abre: txt(x && x.abre), fecha: txt(x && x.fecha) }))\n      .filter(x => hh.test(x.abre) && hh.test(x.fecha) && x.fecha > x.abre)\n      .sort((p, q) => (p.abre < q.abre ? -1 : 1));\n    for (const f of validas) {\n      if (ok.length && f.abre < ok[ok.length - 1].fecha) continue;   // sobreposição\n      ok.push(f);\n    }\n    g[dia] = ok.length ? ok : null;   // null = fechado\n  }\n  grade = JSON.stringify(g);\n}\n\n// ------------------------------------------------------------------\n// Instância e token de conexão. A instância NÃO pode colidir com a\n// prospecção, que usa 'rxsync-comercial' fora do padrão cli-.\n// ------------------------------------------------------------------\nconst ALF = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';\nlet tc = '';\nfor (let i = 0; i < 28; i++) tc += ALF[Math.floor(Math.random() * ALF.length)];\n\nlinha.instancia_evolution = String(c.cliente_id).toLowerCase().replace(/[^a-z0-9]/g, '-');\nlinha.token_conexao = tc;\n\n// Fecha o onboarding. Token queimado, uso único.\nlinha.token_onboarding = '';\nlinha.onboarding_status = 'Concluido';\nlinha.status = 'Em implantação';\nlinha.aprovacao_conteudo = 'SIM';\nlinha.data_aprovacao = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });\nlinha.atualizado_em = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });   // AAAA-MM-DD\n// data_aprovacao fica com data e hora (dd/mm/aaaa, hh:mm:ss): é o registro da aprovação (cláusula 9.2).\n// Registro da aprovação do responsável técnico (cláusula 9.2): quem, inscrição, quando e qual versão do conteúdo.\n// A versão é uma impressão digital curta de tudo o que foi enviado (campos, grade e FAQ): qualquer mudança gera outra.\nconst conteudo = JSON.stringify({ campos: bruto, horarios: d.horarios || null, faq: Array.isArray(d.faq) ? d.faq : [] });\nlet hsh = 2166136261;\nfor (let i = 0; i < conteudo.length; i++) { hsh ^= conteudo.charCodeAt(i); hsh = Math.imul(hsh, 16777619) >>> 0; }\nconst versaoConteudo = hsh.toString(16).padStart(8, '0');\nlinha.aprovacao_registro = `Declaração do responsável técnico no formulário de implantação: ${bruto.resp_tecnico_nome} (${bruto.resp_tecnico_conselho}), em ${linha.data_aprovacao}, versão do conteúdo ${versaoConteudo}.`;\n\nconst dominio = 'https://rxsync.com.br';\n\nreturn [{ json: {\n  linha,\n  faq: Array.isArray(d.faq) ? d.faq : [],\n  cliente_id: c.cliente_id,\n  grade,\n  nome_exibicao: linha.nome_exibicao || c.nome_exibicao,\n  representante_nome: c.representante_nome,\n  email: c.email,\n  link_conectar: `${dominio}/conectar.html?t=${tc}`\n}}];\n"
+      },
+      "id": "a19bf161-0681-4e58-9e72-b1db5278ec2d",
+      "name": "Montar linha",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        128,
+        1088
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        800,
+        1088
+      ],
+      "id": "03898f3d-a995-4a73-89a2-7e518d48ee44",
+      "name": "Atualizar cadastro",
+      "retryOnFail": true,
+      "alwaysOutputData": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "notes": "Recebe só campo preenchido. Nada é sobrescrito com vazio."
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst p = $('Montar linha').first().json;\n\n// ------------------------------------------------------------------\n// A inbox não existe ainda: ela nasce quando a Evolution cria a\n// instância. Então as perguntas entram DESLIGADAS, e o workflow\n// 'Onboarding - Go-live' preenche o inbox_id e liga depois.\n//\n// A categoria carrega um marcador único por linha, porque é por ele\n// que o go-live vai encontrar cada uma para atualizar. A aba faq não\n// tem coluna de id.\n// ------------------------------------------------------------------\nconst linhas = (p.faq || [])\n  .filter(f => f && String(f.pergunta || '').trim() && String(f.resposta || '').trim())\n  .map((f, i) => ({ json: {\n    inbox_id: '',\n    ativo: 'NAO',\n    pergunta: String(f.pergunta).trim(),\n    resposta: String(f.resposta).trim(),\n    categoria: `onb-${p.cliente_id}-${i + 1}`\n  }}));\n\nif (linhas.length === 0) return [{ json: { _semfaq: true } }];\nreturn linhas;\n"
+      },
+      "id": "f53ae026-5a73-4912-9a07-3a0f41335afe",
+      "name": "Montar FAQ",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1024,
+        1088
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f1",
+              "leftValue": "={{ $json._semfaq }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "notExists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "8f2daa65-e42c-4a30-a7b4-ea06a90af771",
+      "name": "Tem FAQ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1248,
+        1088
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT rx_planilha_inserir('faq', $1::jsonb) AS linhas;",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1472,
+        1024
+      ],
+      "id": "69f97fcd-e0c1-46a5-b0cf-b32b62e7cd8c",
+      "name": "Gravar FAQ",
+      "retryOnFail": true,
+      "alwaysOutputData": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "clientes"
+            },
+            {
+              "name": "texto",
+              "value": "=✅ Onboarding concluído\n\n{{ $('Montar linha').first().json.nome_exibicao }}\nCliente: {{ $('Montar linha').first().json.cliente_id }}\n\nResponsável técnico aprovou o conteúdo: {{ $('Montar linha').first().json.linha.resp_tecnico_nome }} ({{ $('Montar linha').first().json.linha.resp_tecnico_conselho }}).\nStatus mudou para Em implantação. Quando o WhatsApp conectar, o 4/9 liga o cliente e a FAQ sozinho.\nNada a fazer agora, só conferir o conteúdo no cadastro se quiser."
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1696,
+        1088
+      ],
+      "id": "d1157d33-588b-4a2a-96f2-b886e2161f24",
+      "name": "Avisar no Telegram",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, link_conectar: $('Montar linha').first().json.link_conectar }) }}",
+        "options": {}
+      },
+      "id": "8e000b0b-e9f2-4967-8e5a-93068bb683bc",
+      "name": "Responder sucesso",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        2368,
+        1088
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, mensagem: $json.mensagem || 'Não consegui abrir este formulário.' }) }}",
+        "options": {}
+      },
+      "id": "7a1d9c95-1cc1-4d96-b080-c24d32da23e4",
+      "name": "Responder recusa",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        1216
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "corpo",
+              "name": "corpo",
+              "value": "=<div style=\"font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;color:#334155;line-height:1.6\">\n\n<p style=\"font-size:18px;color:#0f172a;margin:0 0 20px\"><strong>Recebemos tudo, {{ $('Montar linha').first().json.representante_nome }}.</strong></p>\n\n<p>Falta só conectar o WhatsApp. É rápido, você lê um código com o celular do {{ $('Montar linha').first().json.nome_exibicao }}.</p>\n\n<p style=\"margin:32px 0\"><a href=\"{{ $('Montar linha').first().json.link_conectar }}\" style=\"background:#059669;color:#fff;padding:14px 28px;border-radius:8px;text-decoration:none;font-weight:600;display:inline-block\">Conectar o WhatsApp</a></p>\n\n<p style=\"font-size:14px;color:#64748b\">Abra este link no computador, fica bem mais fácil ler o código. Ele é individual, não repasse.</p>\n\n<p style=\"font-size:14px;color:#64748b\">Assim que o WhatsApp conectar, a assistente entra no ar sozinha e você recebe um e-mail avisando.</p>\n\n<hr style=\"border:none;border-top:1px solid #e2e8f0;margin:28px 0\">\n<p style=\"font-size:13px;color:#94a3b8;margin:0\">RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78</p>\n</div>",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8fcea973-1021-40c2-9778-a30376cb6870",
+      "name": "Montar corpo do e-mail",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1920,
+        1088
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$('Montar linha').first().json.email], reply_to: 'contato@rxsync.com.br', subject: 'Último passo — conectar o WhatsApp do ' + $('Montar linha').first().json.nome_exibicao, html: $json.corpo }) }}",
+        "options": {}
+      },
+      "id": "0ea48ce9-7a47-484c-b596-87127651e498",
+      "name": "Enviar link de conexão",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2144,
+        1088
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "go96Vh6kalFyVktS",
+          "name": "Resend"
+        }
+      },
+      "notes": "API HTTP do Resend, com a chave na credencial \"Resend\" (Header Auth)."
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// O 'Montar linha' devolve um embrulho: { linha, faq, email, link_conectar }.\n// O nó de planilha usa mapeamento automático, que só lê o primeiro nível,\n// e por isso ignorava tudo que estava dentro de 'linha'.\n// Aqui a linha é desembrulhada. Os outros campos continuam acessíveis\n// pelos nós seguintes via $('Montar linha').\nreturn [{ json: $('Montar linha').first().json.linha }];\n"
+      },
+      "id": "9d304d4c-3b00-4894-b16a-d59cff436625",
+      "name": "Só a linha",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        576,
+        1088
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH del AS (\n  DELETE FROM grade_horarios WHERE cliente_id = $1::text AND $2::text <> ''\n), ins AS (\n  INSERT INTO grade_horarios (cliente_id, dia_semana, hora_inicio, hora_fim)\n  SELECT $1::text,\n         CASE e.key WHEN 'dom' THEN 0 WHEN 'seg' THEN 1 WHEN 'ter' THEN 2 WHEN 'qua' THEN 3\n                    WHEN 'qui' THEN 4 WHEN 'sex' THEN 5 WHEN 'sab' THEN 6 END,\n         (f->>'abre')::time, (f->>'fecha')::time\n  FROM jsonb_each(NULLIF($2::text, '')::jsonb) e,\n       jsonb_array_elements(CASE jsonb_typeof(e.value) WHEN 'array' THEN e.value ELSE '[]'::jsonb END) f\n  WHERE e.key IN ('dom','seg','ter','qua','qui','sex','sab')\n  RETURNING 1\n)\nSELECT (SELECT count(*) FROM ins) AS faixas_gravadas;",
+        "options": {
+          "queryReplacement": "={{ [ $('Montar linha').first().json.cliente_id, $('Montar linha').first().json.grade ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        352,
+        1088
+      ],
+      "id": "5f1a0a73-8568-491c-97f4-d85b2976a4a5",
+      "name": "Gravar grade",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Porteiro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Porteiro": {
+      "main": [
+        [
+          {
+            "node": "Passou no porteiro?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Passou no porteiro?": {
+      "main": [
+        [
+          {
+            "node": "Ler cadastros",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder recusa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler cadastros": {
+      "main": [
+        [
+          {
+            "node": "Achar pelo token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Achar pelo token": {
+      "main": [
+        [
+          {
+            "node": "Token vale?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Token vale?": {
+      "main": [
+        [
+          {
+            "node": "Abrir ou salvar?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder recusa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Abrir ou salvar?": {
+      "main": [
+        [
+          {
+            "node": "Responder abertura",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Montar linha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar linha": {
+      "main": [
+        [
+          {
+            "node": "Gravar grade",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualizar cadastro": {
+      "main": [
+        [
+          {
+            "node": "Montar FAQ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar FAQ": {
+      "main": [
+        [
+          {
+            "node": "Tem FAQ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem FAQ?": {
+      "main": [
+        [
+          {
+            "node": "Gravar FAQ",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar no Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar FAQ": {
+      "main": [
+        [
+          {
+            "node": "Avisar no Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar no Telegram": {
+      "main": [
+        [
+          {
+            "node": "Montar corpo do e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar link de conexão": {
+      "main": [
+        [
+          {
+            "node": "Responder sucesso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar corpo do e-mail": {
+      "main": [
+        [
+          {
+            "node": "Enviar link de conexão",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Só a linha": {
+      "main": [
+        [
+          {
+            "node": "Atualizar cadastro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar grade": {
+      "main": [
+        [
+          {
+            "node": "Só a linha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}
