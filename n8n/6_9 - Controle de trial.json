@@ -1,6 +1,6 @@
 {
   "id": "eqPdMwnFUPvwpkcm",
-  "name": "25 - Clientes - Controle do teste grátis",
+  "name": "6/9 - Controle de trial",
   "active": true,
   "nodes": [
     {
@@ -50,7 +50,7 @@
     },
     {
       "parameters": {
-        "jsCode": "\n// 25 - Clientes - Controle do teste grátis. Decide, para cada cliente em teste, o que fazer AGORA.\n// Cliente sem modalidade 'teste' (todos os atuais) é ignorado: nada muda para quem já paga.\nconst TZ = 'America/Sao_Paulo';\nconst agora = new Date();\nconst hoje = agora.toLocaleDateString('sv-SE', { timeZone: TZ });          // AAAA-MM-DD\nconst hora = parseInt(new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', hourCycle: 'h23' }).format(agora), 10);\n// E-mail e suspensão só a partir das 8h: ninguém recebe cobrança de madrugada.\nconst noHorario = hora >= 8;\n\n// Aceita AAAA-MM-DD e DD/MM/AAAA (cadastros antigos podem ter a data formatada).\nconst dia = s => {\n  const t = String(s || '').trim();\n  let m = t.match(/^(\\d{4})-(\\d{2})-(\\d{2})/);\n  if (m) return `${m[1]}-${m[2]}-${m[3]}`;\n  m = t.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/);\n  if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;\n  return '';\n};\nconst somar = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\nconst diff = (a, b) => Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 86400000);\nconst br = iso => iso.split('-').reverse().join('/');\nconst esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\n\nconst linhas = $input.all().map(i => i.json).filter(l => l && l.cliente_id);\nconst saida = [];\n\nfor (const l of linhas) {\n  if (String(l.modalidade || '').trim().toLowerCase() !== 'teste') continue;\n\n  const status = String(l.status || '').trim();\n  const ativo = String(l.ativo || '').trim().toUpperCase();\n  const fim = dia(l.trial_fim);\n  const jaFoiAoAr = String(l.data_golive || '').trim() !== '';\n  const temToken = String(l.token_onboarding || '').trim() !== '';\n\n  const aceite = dia(l.data_aceite);\n  const expEm = dia(l.expurgo_em);\n  const expAviso = dia(l.expurgo_aviso);\n  const reaceitou = !!expEm && !!aceite && aceite > expEm;           // voltou a se cadastrar depois de ter os dados apagados\n  const avisoValido = !!expAviso && (!aceite || expAviso >= aceite);\n  const etapaAbandono = ['Em teste', 'Aguardando dados', 'Em implantação'].includes(status);\n\n  // Motivo para apagar os dados: teste terminou há mais de 15 dias, ou o cliente sumiu antes de conectar.\n  let motivo = '';\n  if (status === 'Teste encerrado' && fim && hoje > somar(fim, 15)) motivo = 'teste_encerrado';\n  else if (etapaAbandono && !jaFoiAoAr && aceite && hoje > somar(aceite, 30) && (!expEm || reaceitou)) motivo = 'abandono';\n\n  let acao = null;\n  let status_novo = '';\n\n  if (expEm && !reaceitou && status !== 'Dados apagados' && status !== 'Pago') {\n    // Pagou depois de os dados terem sido apagados e o workflow 21 já mandou novo onboarding: só acerta a modalidade.\n    acao = 'converter'; status_novo = status;\n  } else if (status === 'Pago' && expEm && !reaceitou) {\n    acao = 'converter'; status_novo = 'Pago';                  // o workflow 21 manda um novo link de onboarding\n  } else if (status === 'Pago') {\n    // Você marcou Pago: o teste virou contrato.\n    if (jaFoiAoAr) {\n      acao = 'reativar';            // já esteve no ar: liga de novo\n    } else {\n      acao = 'converter';           // ainda em implantação: só troca a modalidade\n      // Marcar Pago apaga o status da etapa. Se o workflow 21 ainda não mandou o link, deixa Pago\n      // para ele mandar. Se já mandou, devolve a etapa em que o cliente estava.\n      status_novo = !temToken ? 'Pago'\n        : (String(l.onboarding_status || '').trim() === 'Concluido' ? 'Em implantação' : 'Aguardando dados');\n    }\n  } else if (status === 'Ativo' && ativo === 'SIM' && fim && noHorario) {\n    if (hoje > fim) acao = 'encerrar';                                            // passou do último dia\n    else if (hoje >= somar(fim, -2) && !String(l.trial_aviso || '').trim()) acao = 'avisar';   // faltam até 2 dias\n  }\n  // Exclusão de dados: aviso um dia antes, apaga no ciclo seguinte (a não ser que você adie).\n  if (!acao && motivo && noHorario) {\n    if (!avisoValido) acao = 'avisar_expurgo';\n    else if (expAviso < hoje) acao = 'expurgar';\n  }\n  // Teste parado: cadastrou, mas 3 dias depois ainda não foi ao ar. É hora de você chamar.\n  if (!acao && !motivo && etapaAbandono && !jaFoiAoAr && aceite && noHorario && hoje >= somar(aceite, 3)) {\n    const pAv = dia(l.parado_aviso);\n    if (!(pAv && pAv >= aceite)) acao = 'parado';\n  }\n  if (!acao) continue;\n\n  const ciclo = String(l._ciclo || '').toLowerCase() === 'anual'\n    ? 'Anual (' + (String(l._forma_pagamento || '').toLowerCase() === 'avista' ? 'à vista' : 'parcelado em 12x') + ')'\n    : 'Mensal';\n  const linha = (k, v) => `<tr><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;color:#64748b\">${k}</td><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;text-align:right\"><strong>${v}</strong></td></tr>`;\n  const forma = String(l._forma_pagamento || '').toLowerCase();\n  const anual = String(l._ciclo || '').toLowerCase() === 'anual';\n  const rotuloValor = !anual ? 'Mensalidade' : (forma === 'avista' ? 'Valor anual, à vista' : 'Parcela mensal (12x)');\n  const temSetup = Number(String(l.valor_setup || '').replace(/[^\\d,]/g, '').replace(',', '.')) > 0;\n  const resumo = '<table style=\"width:100%;border-collapse:collapse;margin:24px 0;font-size:15px\">'\n    + linha('Plano', esc(l.plano))\n    + linha('Ciclo', esc(ciclo))\n    + linha(rotuloValor, 'R$ ' + esc(l.valor_mensal))\n    + (temSetup ? linha('Implantação', 'R$ ' + esc(l.valor_setup) + ', uma única vez, não cobrada durante o teste e devida agora, junto com a primeira mensalidade') : linha('Implantação', 'Isenta'))\n    + '</table>';\n\n  const nome = l.nome_exibicao || l._nome_fantasia || l.razao_social || l.cliente_id;\n  saida.push({ json: {\n    acao,\n    cliente_id: l.cliente_id,\n    email: l.email,\n    produto: l.produto,\n    representante_nome: l.representante_nome,\n    nome_exibicao: nome,\n    plano: l.plano,\n    valor_mensal: l.valor_mensal,\n    valor_setup: l.valor_setup,\n    status_novo,\n    hoje,\n    trial_fim_br: fim ? br(fim) : '',\n    dias_restantes: fim ? diff(hoje, fim) : '',\n    nome_html: esc(String(l.representante_nome || '').split(' ')[0] || 'olá'),\n    clinica_html: esc(nome),\n    resumo_html: resumo,\n    motivo,\n    status_atual: status,\n    dias_desde_aceite: aceite ? diff(aceite, hoje) : '',\n    telefone: l.telefone,\n    estava_pausado: ativo !== 'SIM',          // na reativação: a assistente estava pausada (teste encerrado) ou seguia no ar\n    // ASAAS — endereço da API. Sandbox: https://api-sandbox.asaas.com/v3 · Produção: https://api.asaas.com/v3\n// Para ir para produção, troque nos 5 lugares da nota \"Sair do sandbox\" (workflow 30).\n    asaas_api: 'https://api-sandbox.asaas.com/v3',\n    asaas_assinatura_id: String(l.asaas_assinatura_id || '').trim(),\n    asaas_taxa_id: String(l.asaas_taxa_id || '').trim(),\n    instancia: String(l.instancia_evolution || '').trim(),\n    inbox_whatsapp: String(l.inbox_id_whatsapp || l.inbox_id || '').trim(),\n    inbox_teste: String(l.inbox_id_teste || '').trim()\n  }});\n}\n\nreturn saida;\n"
+        "jsCode": "\n// 6/9 - Controle de trial. Decide, para cada cliente em teste, o que fazer AGORA.\n// Cliente sem modalidade 'teste' (todos os atuais) é ignorado: nada muda para quem já paga.\nconst TZ = 'America/Sao_Paulo';\nconst agora = new Date();\nconst hoje = agora.toLocaleDateString('sv-SE', { timeZone: TZ });          // AAAA-MM-DD\nconst hora = parseInt(new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', hourCycle: 'h23' }).format(agora), 10);\n// E-mail e suspensão só a partir das 8h: ninguém recebe cobrança de madrugada.\nconst noHorario = hora >= 8;\n\n// Aceita AAAA-MM-DD e DD/MM/AAAA (o Sheets pode devolver a data formatada).\nconst dia = s => {\n  const t = String(s || '').trim();\n  let m = t.match(/^(\\d{4})-(\\d{2})-(\\d{2})/);\n  if (m) return `${m[1]}-${m[2]}-${m[3]}`;\n  m = t.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/);\n  if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;\n  return '';\n};\nconst somar = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\nconst diff = (a, b) => Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 86400000);\nconst br = iso => iso.split('-').reverse().join('/');\nconst esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\n\nconst linhas = $input.all().map(i => i.json).filter(l => l && l.cliente_id);\nconst saida = [];\n\nfor (const l of linhas) {\n  if (String(l.modalidade || '').trim().toLowerCase() !== 'teste') continue;\n\n  const status = String(l.status || '').trim();\n  const ativo = String(l.ativo || '').trim().toUpperCase();\n  const fim = dia(l.trial_fim);\n  const jaFoiAoAr = String(l.data_golive || '').trim() !== '';\n  const temToken = String(l.token_onboarding || '').trim() !== '';\n\n  const aceite = dia(l.data_aceite);\n  const expEm = dia(l.expurgo_em);\n  const expAviso = dia(l.expurgo_aviso);\n  const reaceitou = !!expEm && !!aceite && aceite > expEm;           // voltou a se cadastrar depois de ter os dados apagados\n  const avisoValido = !!expAviso && (!aceite || expAviso >= aceite);\n  const etapaAbandono = ['Em teste', 'Aguardando dados', 'Em implantação'].includes(status);\n\n  // Motivo para apagar os dados: teste terminou há mais de 15 dias, ou o cliente sumiu antes de conectar.\n  let motivo = '';\n  if (status === 'Teste encerrado' && fim && hoje > somar(fim, 15)) motivo = 'teste_encerrado';\n  else if (etapaAbandono && !jaFoiAoAr && aceite && hoje > somar(aceite, 30) && (!expEm || reaceitou)) motivo = 'abandono';\n\n  let acao = null;\n  let status_novo = '';\n\n  if (expEm && !reaceitou && status !== 'Dados apagados' && status !== 'Pago') {\n    // Pagou depois de os dados terem sido apagados e o 2/9 já mandou novo onboarding: só acerta a modalidade.\n    acao = 'converter'; status_novo = status;\n  } else if (status === 'Pago' && expEm && !reaceitou) {\n    acao = 'converter'; status_novo = 'Pago';                  // o 2/9 manda um novo link de onboarding\n  } else if (status === 'Pago') {\n    // Você marcou Pago: o teste virou contrato.\n    if (jaFoiAoAr) {\n      acao = 'reativar';            // já esteve no ar: liga de novo\n    } else {\n      acao = 'converter';           // ainda em implantação: só troca a modalidade\n      // Marcar Pago apaga o status da etapa. Se o 2/9 ainda não mandou o link, deixa Pago\n      // para ele mandar. Se já mandou, devolve a etapa em que o cliente estava.\n      status_novo = !temToken ? 'Pago'\n        : (String(l.onboarding_status || '').trim() === 'Concluido' ? 'Em implantação' : 'Aguardando dados');\n    }\n  } else if (status === 'Ativo' && ativo === 'SIM' && fim && noHorario) {\n    if (hoje > fim) acao = 'encerrar';                                            // passou do último dia\n    else if (hoje >= somar(fim, -2) && !String(l.trial_aviso || '').trim()) acao = 'avisar';   // faltam até 2 dias\n  }\n  // Exclusão de dados: aviso um dia antes, apaga no ciclo seguinte (a não ser que você adie).\n  if (!acao && motivo && noHorario) {\n    if (!avisoValido) acao = 'avisar_expurgo';\n    else if (expAviso < hoje) acao = 'expurgar';\n  }\n  // Teste parado: cadastrou, mas 3 dias depois ainda não foi ao ar. É hora de você chamar.\n  if (!acao && !motivo && etapaAbandono && !jaFoiAoAr && aceite && noHorario && hoje >= somar(aceite, 3)) {\n    const pAv = dia(l.parado_aviso);\n    if (!(pAv && pAv >= aceite)) acao = 'parado';\n  }\n  if (!acao) continue;\n\n  const ciclo = String(l._ciclo || '').toLowerCase() === 'anual'\n    ? 'Anual (' + (String(l._forma_pagamento || '').toLowerCase() === 'avista' ? 'à vista' : 'parcelado em 12x') + ')'\n    : 'Mensal';\n  const linha = (k, v) => `<tr><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;color:#64748b\">${k}</td><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;text-align:right\"><strong>${v}</strong></td></tr>`;\n  const forma = String(l._forma_pagamento || '').toLowerCase();\n  const anual = String(l._ciclo || '').toLowerCase() === 'anual';\n  const rotuloValor = !anual ? 'Mensalidade' : (forma === 'avista' ? 'Valor anual, à vista' : 'Parcela mensal (12x)');\n  const temSetup = Number(String(l.valor_setup || '').replace(/[^\\d,]/g, '').replace(',', '.')) > 0;\n  const resumo = '<table style=\"width:100%;border-collapse:collapse;margin:24px 0;font-size:15px\">'\n    + linha('Plano', esc(l.plano))\n    + linha('Ciclo', esc(ciclo))\n    + linha(rotuloValor, 'R$ ' + esc(l.valor_mensal))\n    + (temSetup ? linha('Implantação', 'R$ ' + esc(l.valor_setup) + ', uma única vez, não cobrada durante o teste e devida agora, junto com a primeira mensalidade') : linha('Implantação', 'Isenta'))\n    + '</table>';\n\n  const nome = l.nome_exibicao || l._nome_fantasia || l.razao_social || l.cliente_id;\n  saida.push({ json: {\n    acao,\n    cliente_id: l.cliente_id,\n    email: l.email,\n    produto: l.produto,\n    representante_nome: l.representante_nome,\n    nome_exibicao: nome,\n    plano: l.plano,\n    valor_mensal: l.valor_mensal,\n    valor_setup: l.valor_setup,\n    status_novo,\n    hoje,\n    trial_fim_br: fim ? br(fim) : '',\n    dias_restantes: fim ? diff(hoje, fim) : '',\n    nome_html: esc(String(l.representante_nome || '').split(' ')[0] || 'olá'),\n    clinica_html: esc(nome),\n    resumo_html: resumo,\n    motivo,\n    status_atual: status,\n    dias_desde_aceite: aceite ? diff(aceite, hoje) : '',\n    telefone: l.telefone,\n    estava_pausado: ativo !== 'SIM',          // na reativação: a assistente estava pausada (teste encerrado) ou seguia no ar\n    // ASAAS — endereço da API. Sandbox: https://api-sandbox.asaas.com/v3 · Produção: https://api.asaas.com/v3\n// Para ir para produção, troque nos 5 lugares da nota \"Sair do sandbox\" (workflow 8/9).\n    asaas_api: 'https://api-sandbox.asaas.com/v3',\n    asaas_assinatura_id: String(l.asaas_assinatura_id || '').trim(),\n    asaas_taxa_id: String(l.asaas_taxa_id || '').trim(),\n    instancia: String(l.instancia_evolution || '').trim(),\n    inbox_whatsapp: String(l.inbox_id_whatsapp || l.inbox_id || '').trim(),\n    inbox_teste: String(l.inbox_id_teste || '').trim()\n  }});\n}\n\nreturn saida;\n"
       },
       "id": "5fa225b0-e4b4-4b08-af32-d96da46bacde",
       "name": "Classificar",
@@ -250,7 +250,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
         "options": {
           "queryBatching": "independently",
           "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($('Classificar').item.json.cliente_id)), \"trial_aviso\": (v => v == null ? '' : v)(($('Classificar').item.json.hoje)) }) ] }}"
@@ -327,7 +327,7 @@
           "name": "Resend"
         }
       },
-      "notes": "Resposta do cliente a este e-mail cai no Telegram pelo workflow 41 (E-mail e formulário)."
+      "notes": "Resposta do cliente a este e-mail cai no Telegram pelo workflow Email no Telegram."
     },
     {
       "parameters": {
@@ -359,7 +359,7 @@
         0
       ],
       "id": "cd662569-70d6-4ba4-8075-56c9a388e762",
-      "name": "Notificar (aviso)",
+      "name": "Telegram (aviso)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -371,7 +371,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
         "options": {
           "queryBatching": "independently",
           "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($('Classificar').item.json.cliente_id)), \"ativo\": (v => v == null ? '' : v)(\"NAO\"), \"status\": (v => v == null ? '' : v)(\"Teste encerrado\"), \"atualizado_em\": (v => v == null ? '' : v)(($('Classificar').item.json.hoje)) }) ] }}"
@@ -448,7 +448,7 @@
           "name": "Resend"
         }
       },
-      "notes": "Resposta do cliente a este e-mail cai no Telegram pelo workflow 41 (E-mail e formulário)."
+      "notes": "Resposta do cliente a este e-mail cai no Telegram pelo workflow Email no Telegram."
     },
     {
       "parameters": {
@@ -465,7 +465,7 @@
             },
             {
               "name": "texto",
-              "value": "=🔒 Teste encerrado, assistente pausada\n\n{{ $('Classificar').item.json.nome_exibicao }}\nCliente: {{ $('Classificar').item.json.cliente_id }}\nPlano: {{ $('Classificar').item.json.plano }} — R$ {{ $('Classificar').item.json.valor_mensal }}/mês\n\nLink de pagamento enviado pelo Asaas (workflow 30). Quando pagar, o status vira Pago sozinho e o workflow 25 religa sozinho."
+              "value": "=🔒 Teste encerrado, assistente pausada\n\n{{ $('Classificar').item.json.nome_exibicao }}\nCliente: {{ $('Classificar').item.json.cliente_id }}\nPlano: {{ $('Classificar').item.json.plano }} — R$ {{ $('Classificar').item.json.valor_mensal }}/mês\n\nLink de pagamento enviado pelo Asaas (8/9). Quando pagar, o status vira Pago sozinho e o 6/9 religa sozinho."
             }
           ]
         },
@@ -480,7 +480,7 @@
         192
       ],
       "id": "258301e8-302a-4be5-8ce8-cbc563857a6b",
-      "name": "Notificar (encerrado)",
+      "name": "Telegram (encerrado)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -492,7 +492,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
         "options": {
           "queryBatching": "independently",
           "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($('Classificar').item.json.cliente_id)), \"ativo\": (v => v == null ? '' : v)(\"SIM\"), \"status\": (v => v == null ? '' : v)(\"Ativo\"), \"modalidade\": (v => v == null ? '' : v)(\"contratado\"), \"trial_fim\": (v => v == null ? '' : v)(\"\"), \"atualizado_em\": (v => v == null ? '' : v)(($('Classificar').item.json.hoje)) }) ] }}"
@@ -568,7 +568,7 @@
           "name": "Resend"
         }
       },
-      "notes": "Resposta do cliente a este e-mail cai no Telegram pelo workflow 41 (E-mail e formulário)."
+      "notes": "Resposta do cliente a este e-mail cai no Telegram pelo workflow Email no Telegram."
     },
     {
       "parameters": {
@@ -600,7 +600,7 @@
         384
       ],
       "id": "37d3c789-128b-4d7f-9871-26e3228d383c",
-      "name": "Notificar (reativado)",
+      "name": "Telegram (reativado)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -612,7 +612,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
         "options": {
           "queryBatching": "independently",
           "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($('Classificar').item.json.cliente_id)), \"modalidade\": (v => v == null ? '' : v)(\"contratado\"), \"trial_fim\": (v => v == null ? '' : v)(\"\"), \"status\": (v => v == null ? '' : v)(($('Classificar').item.json.status_novo)), \"atualizado_em\": (v => v == null ? '' : v)(($('Classificar').item.json.hoje)) }) ] }}"
@@ -668,7 +668,7 @@
         576
       ],
       "id": "847486a9-718c-4cf0-b2d6-bacb4cbe88bb",
-      "name": "Notificar (convertido)",
+      "name": "Telegram (convertido)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -679,7 +679,7 @@
     },
     {
       "parameters": {
-        "content": "## 25 - Clientes - Controle do teste grátis\n\n**Colunas na tabela cadastro:** `modalidade` (teste | contratado), `trial_fim` (AAAA-MM-DD), `trial_aviso`.\n\n**Regra:** só mexe em linhas com modalidade = teste. Quem já é cliente (modalidade vazia) nunca é tocado.\n\n- **Aviso:** status Ativo, até 2 dias antes do `trial_fim`, 1 vez.\n- **Suspensão:** depois do `trial_fim`, a partir das 8h: ativo = NAO, status Teste encerrado, e-mail de cobrança.\n- **Pago:** o workflow 30 marca Pago quando o Asaas confirma o pagamento (ou você marca à mão) e este fluxo religa (ou só converte, se ainda não foi ao ar).\n\n`trial_fim` é gravado pelo workflow 23 no go-live (go-live + 7 dias). O cliente usa até o fim desse dia.\n\n**Colunas novas também:** `parado_aviso`, `expurgo_aviso`, `expurgo_em`.\n\n**Exclusão de dados:** teste encerrado há mais de 15 dias, ou cadastro parado 30 dias sem conectar. Avisa no Telegram, espera até o ciclo seguinte (depois das 8h) e então apaga: assinatura e taxa no Asaas, instância Evolution, inboxes do Chatwoot, agenda e horários no Postgres, FAQ e configuração nas tabelas faq e cadastro. Para adiar: data futura em `expurgo_aviso`.\n\n**Teste parado:** 3 dias depois do cadastro sem ir ao ar, avisa no Telegram uma vez.",
+        "content": "## 6/9 - Controle de trial\n\n**Colunas novas na aba cadastro:** `modalidade` (teste | contratado), `trial_fim` (AAAA-MM-DD), `trial_aviso`.\n\n**Regra:** só mexe em linhas com modalidade = teste. Quem já é cliente (modalidade vazia) nunca é tocado.\n\n- **Aviso:** status Ativo, até 2 dias antes do `trial_fim`, 1 vez.\n- **Suspensão:** depois do `trial_fim`, a partir das 8h: ativo = NAO, status Teste encerrado, e-mail de cobrança.\n- **Pago:** o 8/9 marca Pago quando o Asaas confirma o pagamento (ou você marca à mão) e este fluxo religa (ou só converte, se ainda não foi ao ar).\n\n`trial_fim` é gravado pelo 4/9 no go-live (go-live + 7 dias). O cliente usa até o fim desse dia.\n\n**Colunas novas também:** `parado_aviso`, `expurgo_aviso`, `expurgo_em`.\n\n**Exclusão de dados:** teste encerrado há mais de 15 dias, ou cadastro parado 30 dias sem conectar. Avisa no Telegram, espera até o ciclo seguinte (depois das 8h) e então apaga: assinatura e taxa no Asaas, instância Evolution, inboxes do Chatwoot, agenda e horários no Postgres, FAQ e configuração na planilha. Para adiar: data futura em `expurgo_aviso`.\n\n**Teste parado:** 3 dias depois do cadastro sem ir ao ar, avisa no Telegram uma vez.",
         "height": 720,
         "width": 420
       },
@@ -695,7 +695,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
         "options": {
           "queryBatching": "independently",
           "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($('Classificar').item.json.cliente_id)), \"expurgo_aviso\": (v => v == null ? '' : v)(($('Classificar').item.json.hoje)) }) ] }}"
@@ -751,7 +751,7 @@
         768
       ],
       "id": "4967034e-6c42-450e-a08c-fd03ee7a3ed5",
-      "name": "Notificar (aviso de exclusão)",
+      "name": "Telegram (aviso de exclusão)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -763,7 +763,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
         "options": {
           "queryBatching": "independently",
           "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($('Classificar').item.json.cliente_id)), \"parado_aviso\": (v => v == null ? '' : v)(($('Classificar').item.json.hoje)) }) ] }}"
@@ -818,7 +818,7 @@
         960
       ],
       "id": "48b956ca-5e6c-4017-89ef-2e110d220533",
-      "name": "Notificar (teste parado)",
+      "name": "Telegram (teste parado)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -993,7 +993,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
         "options": {
           "queryBatching": "independently",
           "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($('Classificar').item.json.cliente_id)), \"status\": (v => v == null ? '' : v)(\"Dados apagados\"), \"ativo\": (v => v == null ? '' : v)(\"NAO\"), \"onboarding_status\": (v => v == null ? '' : v)(\"Nao enviado\"), \"expurgo_em\": (v => v == null ? '' : v)(($('Classificar').item.json.hoje)), \"atualizado_em\": (v => v == null ? '' : v)(($('Classificar').item.json.hoje)), \"inbox_id\": (v => v == null ? '' : v)(\"\"), \"numero_whatsapp\": (v => v == null ? '' : v)(\"\"), \"numero_reserva\": (v => v == null ? '' : v)(\"\"), \"sistema_gestao\": (v => v == null ? '' : v)(\"\"), \"usuarios_painel\": (v => v == null ? '' : v)(\"\"), \"website_token\": (v => v == null ? '' : v)(\"\"), \"aprovacao_conteudo\": (v => v == null ? '' : v)(\"\"), \"data_aprovacao\": (v => v == null ? '' : v)(\"\"), \"resp_tecnico_nome\": (v => v == null ? '' : v)(\"\"), \"resp_tecnico_conselho\": (v => v == null ? '' : v)(\"\"), \"endereco_atendimento\": (v => v == null ? '' : v)(\"\"), \"nome_exibicao\": (v => v == null ? '' : v)(\"\"), \"tipo_negocio\": (v => v == null ? '' : v)(\"\"), \"descricao_curta\": (v => v == null ? '' : v)(\"\"), \"servicos\": (v => v == null ? '' : v)(\"\"), \"nao_oferecemos\": (v => v == null ? '' : v)(\"\"), \"profissionais\": (v => v == null ? '' : v)(\"\"), \"como_chegar\": (v => v == null ? '' : v)(\"\"), \"horario_funcionamento\": (v => v == null ? '' : v)(\"\"), \"horario_humano\": (v => v == null ? '' : v)(\"\"), \"formas_pagamento\": (v => v == null ? '' : v)(\"\"), \"convenios_parcerias\": (v => v == null ? '' : v)(\"\"), \"politica_agendamento\": (v => v == null ? '' : v)(\"\"), \"politica_precos\": (v => v == null ? '' : v)(\"\"), \"tom_de_voz\": (v => v == null ? '' : v)(\"\"), \"saudacao\": (v => v == null ? '' : v)(\"\"), \"restricoes\": (v => v == null ? '' : v)(\"\"), \"nunca_dizer\": (v => v == null ? '' : v)(\"\"), \"gatilhos_escalonamento\": (v => v == null ? '' : v)(\"\"), \"gatilhos_urgencia\": (v => v == null ? '' : v)(\"\"), \"resposta_urgencia\": (v => v == null ? '' : v)(\"\"), \"mensagem_fora_horario\": (v => v == null ? '' : v)(\"\"), \"telefone_urgencia\": (v => v == null ? '' : v)(\"\"), \"whatsapp_alerta\": (v => v == null ? '' : v)(\"\"), \"termo_profissional\": (v => v == null ? '' : v)(\"\"), \"catalogo_de_vendas\": (v => v == null ? '' : v)(\"\"), \"dados_obrigatorios_agendamento\": (v => v == null ? '' : v)(\"\"), \"duracao_padrao_min\": (v => v == null ? '' : v)(\"\"), \"antecedencia_minima_h\": (v => v == null ? '' : v)(\"\"), \"janela_agendamento_dias\": (v => v == null ? '' : v)(\"\"), \"buffer_min\": (v => v == null ? '' : v)(\"\"), \"token_conexao\": (v => v == null ? '' : v)(\"\"), \"instancia_evolution\": (v => v == null ? '' : v)(\"\"), \"token_onboarding\": (v => v == null ? '' : v)(\"\"), \"onboarding_expira\": (v => v == null ? '' : v)(\"\"), \"numeros_sem_ia\": (v => v == null ? '' : v)(\"\"), \"token_autoedicao\": (v => v == null ? '' : v)(\"\"), \"inbox_id_whatsapp\": (v => v == null ? '' : v)(\"\"), \"inbox_id_teste\": (v => v == null ? '' : v)(\"\"), \"fuso_horario\": (v => v == null ? '' : v)(\"\"), \"lembrete_horarios\": (v => v == null ? '' : v)(\"\"), \"followup_horas\": (v => v == null ? '' : v)(\"\"), \"link_privacidade\": (v => v == null ? '' : v)(\"\"), \"cancelar_em\": (v => v == null ? '' : v)(\"\"), \"trial_aviso\": (v => v == null ? '' : v)(\"\"), \"parado_aviso\": (v => v == null ? '' : v)(\"\"), \"asaas_assinatura_id\": (v => v == null ? '' : v)(\"\"), \"asaas_taxa_id\": (v => v == null ? '' : v)(\"\"), \"asaas_link\": (v => v == null ? '' : v)(\"\"), \"asaas_valor\": (v => v == null ? '' : v)(\"\"), \"asaas_cobranca_em\": (v => v == null ? '' : v)(\"\"), \"asaas_taxa_em\": (v => v == null ? '' : v)(\"\"), \"pausa_humano_horas\": (v => v == null ? '' : v)(\"\"), \"aprovacao_registro\": (v => v == null ? '' : v)(\"\"), \"link_agendamento_ativo\": (v => v == null ? '' : v)(\"\"), \"link_agendamento\": (v => v == null ? '' : v)(\"\") }) ] }}"
@@ -1049,7 +1049,7 @@
         1056
       ],
       "id": "fa595822-76cf-423f-a9c1-786a4feade00",
-      "name": "Notificar (dados apagados)",
+      "name": "Telegram (dados apagados)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -1088,7 +1088,7 @@
         1248
       ],
       "id": "758062e2-a5ef-417a-a2c1-6c1173bac50d",
-      "name": "Notificar (falha na exclusão)",
+      "name": "Telegram (falha na exclusão)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -1139,7 +1139,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT rx_tabela_atualizar('faq', 'categoria', $1::jsonb) AS linhas;",
+        "query": "SELECT rx_planilha_atualizar('faq', 'categoria', $1::jsonb) AS linhas;",
         "options": {
           "queryBatching": "independently",
           "queryReplacement": "={{ [ JSON.stringify({ \"categoria\": (v => v == null ? '' : v)(($json.categoria)), \"ativo\": (v => v == null ? '' : v)(\"NAO\"), \"pergunta\": (v => v == null ? '' : v)(\"\"), \"resposta\": (v => v == null ? '' : v)(\"\"), \"inbox_id\": (v => v == null ? '' : v)(\"\") }) ] }}"
@@ -1163,7 +1163,7 @@
           "name": "Postgres RXSync"
         }
       },
-      "notes": "A tabela faq não tem id de cliente: a linha é achada pelo marcador da categoria. As linhas ficam vazias e desligadas."
+      "notes": "A aba faq não tem id de cliente: a linha é achada pelo marcador da categoria. As linhas ficam vazias e desligadas."
     },
     {
       "parameters": {
@@ -1287,7 +1287,7 @@
       "main": [
         [
           {
-            "node": "Notificar (aviso)",
+            "node": "Telegram (aviso)",
             "type": "main",
             "index": 0
           }
@@ -1320,7 +1320,7 @@
       "main": [
         [
           {
-            "node": "Notificar (encerrado)",
+            "node": "Telegram (encerrado)",
             "type": "main",
             "index": 0
           }
@@ -1353,7 +1353,7 @@
       "main": [
         [
           {
-            "node": "Notificar (reativado)",
+            "node": "Telegram (reativado)",
             "type": "main",
             "index": 0
           }
@@ -1364,7 +1364,7 @@
       "main": [
         [
           {
-            "node": "Notificar (convertido)",
+            "node": "Telegram (convertido)",
             "type": "main",
             "index": 0
           }
@@ -1433,7 +1433,7 @@
       "main": [
         [
           {
-            "node": "Notificar (aviso de exclusão)",
+            "node": "Telegram (aviso de exclusão)",
             "type": "main",
             "index": 0
           }
@@ -1444,7 +1444,7 @@
       "main": [
         [
           {
-            "node": "Notificar (teste parado)",
+            "node": "Telegram (teste parado)",
             "type": "main",
             "index": 0
           }
@@ -1517,7 +1517,7 @@
         ],
         [
           {
-            "node": "Notificar (falha na exclusão)",
+            "node": "Telegram (falha na exclusão)",
             "type": "main",
             "index": 0
           }
@@ -1528,7 +1528,7 @@
       "main": [
         [
           {
-            "node": "Notificar (dados apagados)",
+            "node": "Telegram (dados apagados)",
             "type": "main",
             "index": 0
           }

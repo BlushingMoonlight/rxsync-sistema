@@ -4,6 +4,16 @@
   "active": true,
   "nodes": [
     {
+      "id": "0b868042-5360-4482-873d-829ba065cc13",
+      "name": "Webhook",
+      "webhookId": "9c43e724-64ac-4c50-9c02-b30aea2142b0",
+      "notes": "allowedOrigins é obrigatório: a página manda o cabeçalho x-rxsync-origem, o que dispara verificação prévia do navegador. Sem isso o POST nem sai.",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -448,
+        96
+      ],
       "parameters": {
         "httpMethod": "POST",
         "path": "cadastro",
@@ -11,45 +21,43 @@
         "options": {
           "allowedOrigins": "*"
         }
-      },
-      "type": "n8n-nodes-base.webhook",
-      "typeVersion": 2,
-      "position": [
-        -448,
-        96
-      ],
-      "id": "0b868042-5360-4482-873d-829ba065cc13",
-      "name": "Webhook",
-      "webhookId": "9c43e724-64ac-4c50-9c02-b30aea2142b0",
-      "notes": "allowedOrigins é obrigatório: a página manda o cabeçalho x-rxsync-origem, o que dispara verificação prévia do navegador. Sem isso o POST nem sai."
+      }
     },
     {
-      "parameters": {
-        "jsCode": "const b = $input.first().json.body || {};\nconst h = $input.first().json.headers || {};\n\n// Descarta chamadas que não vieram do site\nif (h['x-rxsync-origem'] !== 'rxsync-site-2026') {\n  throw new Error('Origem não autorizada');\n}\n\n// A armadilha invisível vale sempre: humano nenhum preenche esse campo\nif (b._armadilha) {\n  throw new Error('Armadilha preenchida');\n}\n\n// O tempo mínimo só vale no aceite. O lead é enviado logo após a etapa 1,\n// então ele não tem esse campo e seria barrado indevidamente.\nif (b._evento !== 'lead' && (b._tempo_preenchimento_s || 0) < 15) {\n  throw new Error('Preenchimento rápido demais');\n}\n\nconst ip = (h['x-forwarded-for'] || h['x-real-ip'] || '').split(',')[0].trim();\n\nreturn [{\n  json: Object.assign({}, b, {\n    ip_aceite: ip,\n    data_aceite: new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })\n  })\n}];"
-      },
+      "id": "e936ac82-cba1-44fb-b1f3-c7a1e7939c19",
+      "name": "Preparar",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         0,
         192
       ],
-      "id": "e936ac82-cba1-44fb-b1f3-c7a1e7939c19",
-      "name": "Preparar"
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body || {};\nconst h = $input.first().json.headers || {};\n\n// Descarta chamadas que não vieram do site\nif (h['x-rxsync-origem'] !== 'rxsync-site-2026') {\n  throw new Error('Origem não autorizada');\n}\n\n// A armadilha invisível vale sempre: humano nenhum preenche esse campo\nif (b._armadilha) {\n  throw new Error('Armadilha preenchida');\n}\n\n// O tempo mínimo só vale no aceite. O lead é enviado logo após a etapa 1,\n// então ele não tem esse campo e seria barrado indevidamente.\nif (b._evento !== 'lead' && (b._tempo_preenchimento_s || 0) < 15) {\n  throw new Error('Preenchimento rápido demais');\n}\n\nconst ip = (h['x-forwarded-for'] || h['x-real-ip'] || '').split(',')[0].trim();\n\nreturn [{\n  json: Object.assign({}, b, {\n    ip_aceite: ip,\n    data_aceite: new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })\n  })\n}];"
+      }
     },
     {
-      "parameters": {
-        "jsCode": "const dados = $('Preparar').first().json;\nconst linhas = $input.all().map(i => i.json);\n\nconst soDig = v => String(v || '').replace(/\\D/g, '');\nconst evento = dados._evento || 'aceite';\n\n// Procura uma linha existente: primeiro pelo cliente_id, depois pelo e-mail\nconst porId = dados.cliente_id\n  ? linhas.find(l => String(l.cliente_id || '').trim() === String(dados.cliente_id).trim())\n  : null;\nconst porEmail = linhas.find(l =>\n  String(l.email || '').trim().toLowerCase() === String(dados.email || '').trim().toLowerCase()\n  && String(l.email || '').trim() !== ''\n);\nconst existente = porId || porEmail;\n\n// Próximo cliente_id em sequência\nconst nums = linhas\n  .map(l => String(l.cliente_id || '').match(/CLI-(\\d+)/))\n  .filter(Boolean)\n  .map(m => parseInt(m[1], 10));\nconst proximo = 'CLI-' + String((nums.length ? Math.max(...nums) : 0) + 1).padStart(3, '0');\n\n// Guarda só os dígitos (preserva zeros à esquerda)\nconst comoTexto = {};\n['representante_cpf', 'cnpj', 'telefone'].forEach(k => {\n  if (dados[k]) comoTexto[k] = soDig(dados[k]);\n});\n\nconst acao = existente ? 'atualizar' : 'criar';\nconst id = existente ? existente.cliente_id : proximo;\nconst hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });\n\nconst saida = Object.assign({}, dados, comoTexto, {\n  cliente_id: id,\n  acao: acao,\n  evento: evento,\n  atualizado_em: hoje\n});\n\n// v4: a coluna \"endereco\" não existe na tabela cadastro.\n// Sem esta linha, o endereço enviado pelo site some sem gerar erro nenhum.\nif (dados.endereco) {\n  saida.endereco_faturamento = dados.endereco;\n  delete saida.endereco;\n}\n\n// v4: a IA só lê linhas com ativo = SIM. Um contrato novo entra desligado\n// e só é ligado no go-live, depois do onboarding.\nif (!existente) {\n  saida.ativo = 'NAO';\n} else if (existente.ativo) {\n  saida.ativo = existente.ativo;\n}\n\n// Trial: a modalidade vem do botão que o cliente apertou no site ('teste' ou 'contratado').\n// Quem já passou da fase inicial (em teste, ativo, pago...) NÃO pode ter status nem modalidade\n// trocados por um novo envio do formulário: um reenvio derrubaria um cliente que já paga.\nconst ETAPAS_INICIAIS = ['', 'Lead sem aceite', 'Aceite registrado', 'Dados apagados'];   // 'Dados apagados': voltou a se cadastrar depois da exclusão\nconst jaAvancou = !!existente && !ETAPAS_INICIAIS.includes(String(existente.status || '').trim());\nconst modalidade = ['teste', 'contratado'].includes(String(dados.modalidade || '').trim().toLowerCase())\n  ? String(dados.modalidade).trim().toLowerCase() : '';\nif (evento === 'aceite') {\n  if (jaAvancou) {\n    saida.status = existente.status;\n    saida.modalidade = existente.modalidade || '';   // vazio não é gravado: o cadastro mantém o que tem\n  } else {\n    saida.modalidade = modalidade;\n    if (modalidade === 'teste') saida.status = 'Em teste';\n  }\n} else {\n  saida.modalidade = '';\n}\n\n// Cláusula 4.13: um teste por cliente. Não dá para barrar no formulário, então avisa você\n// quando o mesmo CNPJ/CPF já tem outro cadastro que testou ou foi ao ar.\nif (evento === 'aceite' && modalidade === 'teste') {\n  const cnpjNovo = soDig(dados.cnpj), cpfNovo = soDig(dados.representante_cpf);\n  const outro = linhas.find(l => String(l.cliente_id || '').trim() !== String(id).trim()\n    && ((cnpjNovo.length === 14 && soDig(l.cnpj) === cnpjNovo) || (cpfNovo.length === 11 && soDig(l.representante_cpf) === cpfNovo))\n    && (String(l.modalidade || '').trim() === 'teste' || String(l.data_golive || '').trim() !== ''));\n  if (outro) saida._repetido_de = outro.cliente_id;      // começa com _ e não está na lista de colunas: só vai para o Telegram\n  // A mesma linha já teve teste antes (por exemplo, voltou depois de os dados serem apagados).\n  else if (existente && (String(existente.modalidade || '').trim() === 'teste' || String(existente.data_golive || '').trim() || String(existente.expurgo_em || '').trim()))\n    saida._repetido_de = existente.cliente_id + ', este mesmo cadastro';\n}\n\n// Cliente que já passou da fase inicial: um reenvio do formulário (ou um novo lead com o mesmo e-mail)\n// não pode trocar plano, valores, ciclo nem o registro do aceite original (cláusula 1.3).\n// O workflow 31 levaria o valor novo para o Asaas no dia seguinte.\nif (jaAvancou) {\n  ['plano', 'valor_mensal', 'valor_setup', '_ciclo', '_forma_pagamento', 'observacoes', 'aprovacao_conteudo',\n   'data_aprovacao', 'produto', 'tipo_negocio', 'data_aceite', 'versao_termos', 'ip_aceite', 'aceite_dpa',\n   '_aceite_termos', 'status', 'modalidade'].forEach(k => { delete saida[k]; });\n  saida._ja_avancou = true;    // sem comprovante nem aviso de \"contratação nova\"\n}\n\n// No evento \"lead\" não sobrescreve dados do aceite que já existam\nif (evento === 'lead' && existente) {\n  saida.status = existente.status || 'Lead sem aceite';\n}\n\n// Textos de valor para o comprovante e o Telegram (não vão para o cadastro).\nconst anual = String(dados._ciclo || '').toLowerCase() === 'anual';\nconst avista = String(dados._forma_pagamento || '').toLowerCase() === 'avista';\nconst setupNum = Number(String(dados.valor_setup || '').replace(/[^\\d,]/g, '').replace(',', '.')) || 0;\nsaida._rotulo_valor = !anual ? 'Mensalidade' : (avista ? 'Valor anual, à vista' : 'Parcela mensal (12x)');\nsaida._sufixo_valor = avista ? '/ano' : '/mês';\nsaida._implantacao_txt = setupNum > 0 ? 'R$ ' + dados.valor_setup + ', uma única vez' : 'Isenta';\nsaida._link_termos = 'https://rxsync.com.br/termos/' + String(dados.versao_termos || '').trim() + '.html';\n\nreturn [{ json: saida }];"
-      },
+      "id": "7bc66b22-7458-47a5-9f91-19424311288b",
+      "name": "Montar linha",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         448,
         192
       ],
-      "id": "7bc66b22-7458-47a5-9f91-19424311288b",
-      "name": "Montar linha"
+      "parameters": {
+        "jsCode": "const dados = $('Preparar').first().json;\nconst linhas = $input.all().map(i => i.json);\n\nconst soDig = v => String(v || '').replace(/\\D/g, '');\nconst evento = dados._evento || 'aceite';\n\n// Procura uma linha existente: primeiro pelo cliente_id, depois pelo e-mail\nconst porId = dados.cliente_id\n  ? linhas.find(l => String(l.cliente_id || '').trim() === String(dados.cliente_id).trim())\n  : null;\nconst porEmail = linhas.find(l =>\n  String(l.email || '').trim().toLowerCase() === String(dados.email || '').trim().toLowerCase()\n  && String(l.email || '').trim() !== ''\n);\nconst existente = porId || porEmail;\n\n// Próximo cliente_id em sequência\nconst nums = linhas\n  .map(l => String(l.cliente_id || '').match(/CLI-(\\d+)/))\n  .filter(Boolean)\n  .map(m => parseInt(m[1], 10));\nconst proximo = 'CLI-' + String((nums.length ? Math.max(...nums) : 0) + 1).padStart(3, '0');\n\n// Guarda só os dígitos (preserva zeros à esquerda)\nconst comoTexto = {};\n['representante_cpf', 'cnpj', 'telefone'].forEach(k => {\n  if (dados[k]) comoTexto[k] = soDig(dados[k]);\n});\n\nconst acao = existente ? 'atualizar' : 'criar';\nconst id = existente ? existente.cliente_id : proximo;\nconst hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });\n\nconst saida = Object.assign({}, dados, comoTexto, {\n  cliente_id: id,\n  acao: acao,\n  evento: evento,\n  atualizado_em: hoje\n});\n\n// v4: a coluna \"endereco\" não existe na tabela cadastro.\n// Sem esta linha, o endereço enviado pelo site some sem gerar erro nenhum.\nif (dados.endereco) {\n  saida.endereco_faturamento = dados.endereco;\n  delete saida.endereco;\n}\n\n// v4: a IA só lê linhas com ativo = SIM. Um contrato novo entra desligado\n// e só é ligado no go-live, depois do onboarding.\nif (!existente) {\n  saida.ativo = 'NAO';\n} else if (existente.ativo) {\n  saida.ativo = existente.ativo;\n}\n\n// Trial: a modalidade vem do botão que o cliente apertou no site ('teste' ou 'contratado').\n// Quem já passou da fase inicial (em teste, ativo, pago...) NÃO pode ter status nem modalidade\n// trocados por um novo envio do formulário: um reenvio derrubaria um cliente que já paga.\nconst ETAPAS_INICIAIS = ['', 'Lead sem aceite', 'Aceite registrado', 'Dados apagados'];   // 'Dados apagados': voltou a se cadastrar depois da exclusão\nconst jaAvancou = !!existente && !ETAPAS_INICIAIS.includes(String(existente.status || '').trim());\nconst modalidade = ['teste', 'contratado'].includes(String(dados.modalidade || '').trim().toLowerCase())\n  ? String(dados.modalidade).trim().toLowerCase() : '';\nif (evento === 'aceite') {\n  if (jaAvancou) {\n    saida.status = existente.status;\n    saida.modalidade = existente.modalidade || '';   // vazio não é gravado: o cadastro mantém o que tem\n  } else {\n    saida.modalidade = modalidade;\n    if (modalidade === 'teste') saida.status = 'Em teste';\n  }\n} else {\n  saida.modalidade = '';\n}\n\n// Cláusula 4.13: um teste por cliente. Não dá para barrar no formulário, então avisa você\n// quando o mesmo CNPJ/CPF já tem outro cadastro que testou ou foi ao ar.\nif (evento === 'aceite' && modalidade === 'teste') {\n  const cnpjNovo = soDig(dados.cnpj), cpfNovo = soDig(dados.representante_cpf);\n  const outro = linhas.find(l => String(l.cliente_id || '').trim() !== String(id).trim()\n    && ((cnpjNovo.length === 14 && soDig(l.cnpj) === cnpjNovo) || (cpfNovo.length === 11 && soDig(l.representante_cpf) === cpfNovo))\n    && (String(l.modalidade || '').trim() === 'teste' || String(l.data_golive || '').trim() !== ''));\n  if (outro) saida._repetido_de = outro.cliente_id;      // começa com _ e não está na lista de colunas: só vai para o Telegram\n  // A mesma linha já teve teste antes (por exemplo, voltou depois de os dados serem apagados).\n  else if (existente && (String(existente.modalidade || '').trim() === 'teste' || String(existente.data_golive || '').trim() || String(existente.expurgo_em || '').trim()))\n    saida._repetido_de = existente.cliente_id + ', este mesmo cadastro';\n}\n\n// Cliente que já passou da fase inicial: um reenvio do formulário (ou um novo lead com o mesmo e-mail)\n// não pode trocar plano, valores, ciclo nem o registro do aceite original (cláusula 1.3).\n// O workflow 31 levaria o valor novo para o Asaas no dia seguinte.\nif (jaAvancou) {\n  ['plano', 'valor_mensal', 'valor_setup', '_ciclo', '_forma_pagamento', 'observacoes', 'aprovacao_conteudo',\n   'data_aprovacao', 'produto', 'tipo_negocio', 'data_aceite', 'versao_termos', 'ip_aceite', 'aceite_dpa',\n   '_aceite_termos', 'status', 'modalidade'].forEach(k => { delete saida[k]; });\n  saida._ja_avancou = true;    // sem comprovante nem aviso de \"contratação nova\"\n}\n\n// No evento \"lead\" não sobrescreve dados do aceite que já existam\nif (evento === 'lead' && existente) {\n  saida.status = existente.status || 'Lead sem aceite';\n}\n\n// Textos de valor para o comprovante e o Telegram (não vão para o cadastro).\nconst anual = String(dados._ciclo || '').toLowerCase() === 'anual';\nconst avista = String(dados._forma_pagamento || '').toLowerCase() === 'avista';\nconst setupNum = Number(String(dados.valor_setup || '').replace(/[^\\d,]/g, '').replace(',', '.')) || 0;\nsaida._rotulo_valor = !anual ? 'Mensalidade' : (avista ? 'Valor anual, à vista' : 'Parcela mensal (12x)');\nsaida._sufixo_valor = avista ? '/ano' : '/mês';\nsaida._implantacao_txt = setupNum > 0 ? 'R$ ' + dados.valor_setup + ', uma única vez' : 'Isenta';\nsaida._link_termos = 'https://rxsync.com.br/termos/' + String(dados.versao_termos || '').trim() + '.html';\n\nreturn [{ json: saida }];"
+      }
     },
     {
+      "id": "a3caceb4-d724-465b-903e-b8d5116e57ea",
+      "name": "É novo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        192
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -72,32 +80,36 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        672,
-        192
-      ],
-      "id": "a3caceb4-d724-465b-903e-b8d5116e57ea",
-      "name": "É novo?"
+      }
     },
     {
-      "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ ok: true, cliente_id: $('Montar linha').item.json.cliente_id }) }}",
-        "options": {}
-      },
+      "id": "6a1d6cf9-acd6-4907-9231-09847a7b466e",
+      "name": "Responder",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.4,
       "position": [
         1344,
         96
       ],
-      "id": "6a1d6cf9-acd6-4907-9231-09847a7b466e",
-      "name": "Responder"
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, cliente_id: $('Montar linha').item.json.cliente_id }) }}",
+        "options": {}
+      }
     },
     {
+      "id": "acc9a255-bb13-435f-a2d0-56138a52b887",
+      "name": "Atualizar cadastro",
+      "notes": "Grava pela função rx_tabela_atualizar: só mexe nas colunas que existem no cadastro.",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "position": [
+        1120,
+        336
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
@@ -106,30 +118,14 @@
           "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
         }
       },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        1120,
-        336
-      ],
-      "id": "acc9a255-bb13-435f-a2d0-56138a52b887",
-      "name": "Atualizar cadastro",
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 2000,
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "notes": "Grava pela função rx_tabela_atualizar: só mexe nas colunas que existem no cadastro."
+      }
     },
     {
-      "parameters": {
-        "mode": "runOnceForEachItem",
-        "jsCode": "\n// Passa adiante só o que veio preenchido, mais o cliente_id que casa a linha.\n// Sem isto, o payload do aceite (que manda inbox_id, numero_whatsapp e\n// website_token vazios) apaga esses campos de quem já está conectado.\nconst item = $input.item.json;\nconst anterior = $('Montar linha').first().json;\n\n// Só grava em colunas que existem na tabela cadastro (acao, evento, _evento etc. ficam só em memória).\nconst COLUNAS = new Set([\"cliente_id\", \"inbox_id\", \"status\", \"plano\", \"razao_social\", \"cnpj\", \"endereco_faturamento\", \"representante_nome\", \"representante_cpf\", \"email\", \"telefone\", \"data_aceite\", \"versao_termos\", \"ip_aceite\", \"aceite_dpa\", \"valor_mensal\", \"valor_setup\", \"data_golive\", \"resp_tecnico_nome\", \"resp_tecnico_conselho\", \"numero_whatsapp\", \"numero_reserva\", \"sistema_gestao\", \"usuarios_painel\", \"website_token\", \"aprovacao_conteudo\", \"data_aprovacao\", \"observacoes\", \"endereco_atendimento\", \"ativo\", \"atualizado_em\", \"nome_exibicao\", \"tipo_negocio\", \"descricao_curta\", \"servicos\", \"nao_oferecemos\", \"profissionais\", \"como_chegar\", \"horario_funcionamento\", \"horario_humano\", \"formas_pagamento\", \"convenios_parcerias\", \"politica_agendamento\", \"politica_precos\", \"tom_de_voz\", \"saudacao\", \"restricoes\", \"nunca_dizer\", \"gatilhos_escalonamento\", \"gatilhos_urgencia\", \"resposta_urgencia\", \"mensagem_fora_horario\", \"telefone_urgencia\", \"whatsapp_alerta\", \"termo_profissional\", \"catalogo_de_vendas\", \"dados_obrigatorios_agendamento\", \"_tipo_pessoa\", \"_ciclo\", \"_forma_pagamento\", \"_nome_fantasia\", \"_cep\", \"_logradouro\", \"_numero\", \"_complemento\", \"_bairro\", \"_cidade\", \"_uf\", \"_aceite_termos\", \"_origem\", \"_user_agent\", \"duracao_padrao_min\", \"antecedencia_minima_h\", \"janela_agendamento_dias\", \"buffer_min\", \"token_conexao\", \"instancia_evolution\", \"produto\", \"token_onboarding\", \"onboarding_status\", \"onboarding_expira\", \"numeros_sem_ia\", \"token_autoedicao\", \"inbox_id_whatsapp\", \"inbox_id_teste\", \"modalidade\", \"trial_fim\", \"trial_aviso\"]);\nconst limpo = {};\nfor (const [k, v] of Object.entries(item)) {\n  if (!COLUNAS.has(k)) continue;\n  if (v === null || v === undefined) continue;\n  if (typeof v === 'string' && v.trim() === '') continue;\n  limpo[k] = v;\n}\nlimpo.cliente_id = item.cliente_id || anterior.cliente_id;\nreturn { json: limpo };\n"
-      },
       "id": "a9f089e4-c5f5-4043-a877-eae9d70b88c0",
       "name": "Só o que veio preenchido",
       "type": "n8n-nodes-base.code",
@@ -137,9 +133,22 @@
       "position": [
         896,
         336
-      ]
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "\n// Passa adiante só o que veio preenchido, mais o cliente_id que casa a linha.\n// Sem isto, o payload do aceite (que manda inbox_id, numero_whatsapp e\n// website_token vazios) apaga esses campos de quem já está conectado.\nconst item = $input.item.json;\nconst anterior = $('Montar linha').first().json;\n\n// Só grava em colunas que existem na tabela cadastro (acao, evento, _evento etc. ficam só em memória).\nconst COLUNAS = new Set([\"cliente_id\", \"inbox_id\", \"status\", \"plano\", \"razao_social\", \"cnpj\", \"endereco_faturamento\", \"representante_nome\", \"representante_cpf\", \"email\", \"telefone\", \"data_aceite\", \"versao_termos\", \"ip_aceite\", \"aceite_dpa\", \"valor_mensal\", \"valor_setup\", \"data_golive\", \"resp_tecnico_nome\", \"resp_tecnico_conselho\", \"numero_whatsapp\", \"numero_reserva\", \"sistema_gestao\", \"usuarios_painel\", \"website_token\", \"aprovacao_conteudo\", \"data_aprovacao\", \"observacoes\", \"endereco_atendimento\", \"ativo\", \"atualizado_em\", \"nome_exibicao\", \"tipo_negocio\", \"descricao_curta\", \"servicos\", \"nao_oferecemos\", \"profissionais\", \"como_chegar\", \"horario_funcionamento\", \"horario_humano\", \"formas_pagamento\", \"convenios_parcerias\", \"politica_agendamento\", \"politica_precos\", \"tom_de_voz\", \"saudacao\", \"restricoes\", \"nunca_dizer\", \"gatilhos_escalonamento\", \"gatilhos_urgencia\", \"resposta_urgencia\", \"mensagem_fora_horario\", \"telefone_urgencia\", \"whatsapp_alerta\", \"termo_profissional\", \"catalogo_de_vendas\", \"dados_obrigatorios_agendamento\", \"_tipo_pessoa\", \"_ciclo\", \"_forma_pagamento\", \"_nome_fantasia\", \"_cep\", \"_logradouro\", \"_numero\", \"_complemento\", \"_bairro\", \"_cidade\", \"_uf\", \"_aceite_termos\", \"_origem\", \"_user_agent\", \"duracao_padrao_min\", \"antecedencia_minima_h\", \"janela_agendamento_dias\", \"buffer_min\", \"token_conexao\", \"instancia_evolution\", \"produto\", \"token_onboarding\", \"onboarding_status\", \"onboarding_expira\", \"numeros_sem_ia\", \"token_autoedicao\", \"inbox_id_whatsapp\", \"inbox_id_teste\", \"modalidade\", \"trial_fim\", \"trial_aviso\"]);\nconst limpo = {};\nfor (const [k, v] of Object.entries(item)) {\n  if (!COLUNAS.has(k)) continue;\n  if (v === null || v === undefined) continue;\n  if (typeof v === 'string' && v.trim() === '') continue;\n  limpo[k] = v;\n}\nlimpo.cliente_id = item.cliente_id || anterior.cliente_id;\nreturn { json: limpo };\n"
+      }
     },
     {
+      "id": "34e47885-a060-41e6-a9b8-cc765061d90e",
+      "name": "É aceite?",
+      "notes": "O formulário dispara duas vezes: 'lead' na etapa 1 e 'aceite' no fim. Só o aceite gera comprovante, e só para quem ainda está na fase inicial (reenvio de cliente existente não gera).",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1344,
+        288
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -163,18 +172,21 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "id": "34e47885-a060-41e6-a9b8-cc765061d90e",
-      "name": "É aceite?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        1344,
-        288
-      ],
-      "notes": "O formulário dispara duas vezes: 'lead' na etapa 1 e 'aceite' no fim. Só o aceite gera comprovante, e só para quem ainda está na fase inicial (reenvio de cliente existente não gera)."
+      }
     },
     {
+      "id": "e0cfce3c-8824-49ec-ad9b-e08d8f11955b",
+      "name": "Enviar comprovante",
+      "notes": "API HTTP do Resend, com a chave na credencial \"Resend\" (Header Auth).",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "position": [
+        2016,
+        288
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://api.resend.com/emails",
@@ -185,26 +197,23 @@
         "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$('Montar linha').first().json.email], reply_to: 'contato@rxsync.com.br', subject: ($('Montar linha').first().json.modalidade === 'teste' ? 'Seu teste grátis de 7 dias foi registrado — RXSync' : 'Sua contratação foi registrada — RXSync'), html: $json.corpo }) }}",
         "options": {}
       },
-      "id": "e0cfce3c-8824-49ec-ad9b-e08d8f11955b",
-      "name": "Enviar comprovante",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        2016,
-        288
-      ],
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 3000,
       "credentials": {
         "httpHeaderAuth": {
           "id": "go96Vh6kalFyVktS",
           "name": "Resend"
         }
-      },
-      "notes": "API HTTP do Resend, com a chave na credencial \"Resend\" (Header Auth)."
+      }
     },
     {
+      "id": "f7fe83f2-9c3d-4b28-a1fe-c4c8b9463c6e",
+      "name": "Notificar (cadastro)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        2240,
+        288
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
@@ -227,23 +236,22 @@
           "timeout": 15000
         }
       },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        2240,
-        288
-      ],
-      "id": "f7fe83f2-9c3d-4b28-a1fe-c4c8b9463c6e",
-      "name": "Notificar (cadastro)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
           "name": "Evolution API"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
+      "id": "2cbedde6-dd98-4f40-b64b-bebd97e770d6",
+      "name": "Montar corpo do e-mail",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1792,
+        384
+      ],
       "parameters": {
         "assignments": {
           "assignments": [
@@ -256,17 +264,17 @@
           ]
         },
         "options": {}
-      },
-      "id": "2cbedde6-dd98-4f40-b64b-bebd97e770d6",
-      "name": "Montar corpo do e-mail",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        1792,
-        384
-      ]
+      }
     },
     {
+      "id": "c600c440-ed07-4bfd-a67e-68862036b788",
+      "name": "É checagem de e-mail?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -224,
+        96
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -290,30 +298,22 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "id": "c600c440-ed07-4bfd-a67e-68862036b788",
-      "name": "É checagem de e-mail?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        -224,
-        96
-      ]
+      }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "SELECT * FROM cadastro ORDER BY row_number;",
-        "options": {}
-      },
+      "id": "7a93c8ec-70b8-4e00-96d5-560484b30a89",
+      "name": "Ler cadastros (checagem)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
       "position": [
         0,
         0
       ],
-      "id": "7a93c8ec-70b8-4e00-96d5-560484b30a89",
-      "name": "Ler cadastros (checagem)",
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM cadastro ORDER BY row_number;",
+        "options": {}
+      },
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -322,9 +322,6 @@
       }
     },
     {
-      "parameters": {
-        "jsCode": "\nconst email = String($('Webhook').first().json.body.email || '').trim().toLowerCase();\nconst linhas = $input.all().map(i => i.json);\nconst existe = !!email && linhas.some(l =>\n  String(l.email || '').trim().toLowerCase() === email && String(l.email || '').trim() !== ''\n);\nreturn [{ json: { existe } }];\n"
-      },
       "id": "1534623b-c506-475e-959a-6d6ab5354285",
       "name": "Achar por e-mail",
       "type": "n8n-nodes-base.code",
@@ -332,14 +329,12 @@
       "position": [
         224,
         0
-      ]
+      ],
+      "parameters": {
+        "jsCode": "\nconst email = String($('Webhook').first().json.body.email || '').trim().toLowerCase();\nconst linhas = $input.all().map(i => i.json);\nconst existe = !!email && linhas.some(l =>\n  String(l.email || '').trim().toLowerCase() === email && String(l.email || '').trim() !== ''\n);\nreturn [{ json: { existe } }];\n"
+      }
     },
     {
-      "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ existe: $json.existe }) }}",
-        "options": {}
-      },
       "id": "ecb27906-673f-4ca9-9bd8-4dd1ed7b058a",
       "name": "Responder checagem",
       "type": "n8n-nodes-base.respondToWebhook",
@@ -347,23 +342,28 @@
       "position": [
         448,
         0
-      ]
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ existe: $json.existe }) }}",
+        "options": {}
+      }
     },
     {
+      "id": "e8fe3e1d-0d65-47de-b102-11d5d19def02",
+      "name": "Ler cadastros",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "retryOnFail": true,
+      "position": [
+        224,
+        192
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "SELECT * FROM cadastro ORDER BY row_number;",
         "options": {}
       },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        224,
-        192
-      ],
-      "id": "e8fe3e1d-0d65-47de-b102-11d5d19def02",
-      "name": "Ler cadastros",
-      "retryOnFail": true,
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -372,6 +372,15 @@
       }
     },
     {
+      "id": "cc70d1f8-6b0d-4485-a0fc-fa2e045f8e27",
+      "name": "Inserir cadastro",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "retryOnFail": true,
+      "position": [
+        1120,
+        48
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "SELECT rx_tabela_inserir('cadastro', $1::jsonb) AS linhas;",
@@ -380,15 +389,6 @@
           "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
         }
       },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        1120,
-        48
-      ],
-      "id": "cc70d1f8-6b0d-4485-a0fc-fa2e045f8e27",
-      "name": "Inserir cadastro",
-      "retryOnFail": true,
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -397,9 +397,6 @@
       }
     },
     {
-      "parameters": {
-        "jsCode": "// Só grava em colunas que existem na tabela cadastro (acao, evento, _evento etc. ficam só em memória).\nconst COLUNAS = new Set([\"cliente_id\", \"inbox_id\", \"status\", \"plano\", \"razao_social\", \"cnpj\", \"endereco_faturamento\", \"representante_nome\", \"representante_cpf\", \"email\", \"telefone\", \"data_aceite\", \"versao_termos\", \"ip_aceite\", \"aceite_dpa\", \"valor_mensal\", \"valor_setup\", \"data_golive\", \"resp_tecnico_nome\", \"resp_tecnico_conselho\", \"numero_whatsapp\", \"numero_reserva\", \"sistema_gestao\", \"usuarios_painel\", \"website_token\", \"aprovacao_conteudo\", \"data_aprovacao\", \"observacoes\", \"endereco_atendimento\", \"ativo\", \"atualizado_em\", \"nome_exibicao\", \"tipo_negocio\", \"descricao_curta\", \"servicos\", \"nao_oferecemos\", \"profissionais\", \"como_chegar\", \"horario_funcionamento\", \"horario_humano\", \"formas_pagamento\", \"convenios_parcerias\", \"politica_agendamento\", \"politica_precos\", \"tom_de_voz\", \"saudacao\", \"restricoes\", \"nunca_dizer\", \"gatilhos_escalonamento\", \"gatilhos_urgencia\", \"resposta_urgencia\", \"mensagem_fora_horario\", \"telefone_urgencia\", \"whatsapp_alerta\", \"termo_profissional\", \"catalogo_de_vendas\", \"dados_obrigatorios_agendamento\", \"_tipo_pessoa\", \"_ciclo\", \"_forma_pagamento\", \"_nome_fantasia\", \"_cep\", \"_logradouro\", \"_numero\", \"_complemento\", \"_bairro\", \"_cidade\", \"_uf\", \"_aceite_termos\", \"_origem\", \"_user_agent\", \"duracao_padrao_min\", \"antecedencia_minima_h\", \"janela_agendamento_dias\", \"buffer_min\", \"token_conexao\", \"instancia_evolution\", \"produto\", \"token_onboarding\", \"onboarding_status\", \"onboarding_expira\", \"numeros_sem_ia\", \"token_autoedicao\", \"inbox_id_whatsapp\", \"inbox_id_teste\", \"modalidade\", \"trial_fim\", \"trial_aviso\"]);\nconst item = $input.item.json;\nconst saida = {};\nfor (const k of Object.keys(item)) if (COLUNAS.has(k)) saida[k] = item[k];\nreturn { json: saida };"
-      },
       "id": "62728387-6260-4e49-8af3-0316c25066d3",
       "name": "Só colunas do cadastro",
       "type": "n8n-nodes-base.code",
@@ -407,9 +404,20 @@
       "position": [
         896,
         48
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// Só grava em colunas que existem na tabela cadastro (acao, evento, _evento etc. ficam só em memória).\nconst COLUNAS = new Set([\"cliente_id\", \"inbox_id\", \"status\", \"plano\", \"razao_social\", \"cnpj\", \"endereco_faturamento\", \"representante_nome\", \"representante_cpf\", \"email\", \"telefone\", \"data_aceite\", \"versao_termos\", \"ip_aceite\", \"aceite_dpa\", \"valor_mensal\", \"valor_setup\", \"data_golive\", \"resp_tecnico_nome\", \"resp_tecnico_conselho\", \"numero_whatsapp\", \"numero_reserva\", \"sistema_gestao\", \"usuarios_painel\", \"website_token\", \"aprovacao_conteudo\", \"data_aprovacao\", \"observacoes\", \"endereco_atendimento\", \"ativo\", \"atualizado_em\", \"nome_exibicao\", \"tipo_negocio\", \"descricao_curta\", \"servicos\", \"nao_oferecemos\", \"profissionais\", \"como_chegar\", \"horario_funcionamento\", \"horario_humano\", \"formas_pagamento\", \"convenios_parcerias\", \"politica_agendamento\", \"politica_precos\", \"tom_de_voz\", \"saudacao\", \"restricoes\", \"nunca_dizer\", \"gatilhos_escalonamento\", \"gatilhos_urgencia\", \"resposta_urgencia\", \"mensagem_fora_horario\", \"telefone_urgencia\", \"whatsapp_alerta\", \"termo_profissional\", \"catalogo_de_vendas\", \"dados_obrigatorios_agendamento\", \"_tipo_pessoa\", \"_ciclo\", \"_forma_pagamento\", \"_nome_fantasia\", \"_cep\", \"_logradouro\", \"_numero\", \"_complemento\", \"_bairro\", \"_cidade\", \"_uf\", \"_aceite_termos\", \"_origem\", \"_user_agent\", \"duracao_padrao_min\", \"antecedencia_minima_h\", \"janela_agendamento_dias\", \"buffer_min\", \"token_conexao\", \"instancia_evolution\", \"produto\", \"token_onboarding\", \"onboarding_status\", \"onboarding_expira\", \"numeros_sem_ia\", \"token_autoedicao\", \"inbox_id_whatsapp\", \"inbox_id_teste\", \"modalidade\", \"trial_fim\", \"trial_aviso\"]);\nconst item = $input.item.json;\nconst saida = {};\nfor (const k of Object.keys(item)) if (COLUNAS.has(k)) saida[k] = item[k];\nreturn { json: saida };"
+      }
     },
     {
+      "id": "409c22ed-3c07-4a16-986f-8ae8851f0b46",
+      "name": "É teste?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1568,
+        288
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -433,17 +441,18 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "id": "409c22ed-3c07-4a16-986f-8ae8851f0b46",
-      "name": "É teste?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        1568,
-        288
-      ]
+      }
     },
     {
+      "id": "c16372b1-8b8b-43e4-927c-7ad06ed11ec3",
+      "name": "Montar e-mail de teste",
+      "notes": "Comprovante do teste grátis. O e-mail de contratação paga continua no nó abaixo.",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1792,
+        192
+      ],
       "parameters": {
         "assignments": {
           "assignments": [
@@ -456,16 +465,7 @@
           ]
         },
         "options": {}
-      },
-      "id": "c16372b1-8b8b-43e4-927c-7ad06ed11ec3",
-      "name": "Montar e-mail de teste",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        1792,
-        192
-      ],
-      "notes": "Comprovante do teste grátis. O e-mail de contratação paga continua no nó abaixo."
+      }
     }
   ],
   "connections": {

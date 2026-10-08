@@ -4,6 +4,15 @@
   "active": true,
   "nodes": [
     {
+      "id": "76095d96-cd19-4603-a01d-88c4fdb9dc57",
+      "name": "De 10 em 10 minutos",
+      "notes": "Roda sozinho. Gatilho: status Pago (o workflow 30 marca quando o Asaas confirma; ou você, à mão) ou Em teste (o workflow 20 grava ao receber o aceite do teste).",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1120,
+        96
+      ],
       "parameters": {
         "rule": {
           "interval": [
@@ -13,35 +22,26 @@
             }
           ]
         }
-      },
-      "id": "76095d96-cd19-4603-a01d-88c4fdb9dc57",
-      "name": "De 10 em 10 minutos",
-      "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.2,
-      "position": [
-        -1120,
-        96
-      ],
-      "notes": "Roda sozinho. Gatilho: status Pago (o workflow 30 marca quando o Asaas confirma; ou você, à mão) ou Em teste (o workflow 20 grava ao receber o aceite do teste)."
+      }
     },
     {
+      "id": "251a64f9-5f80-426f-9e8c-03c10d2341a3",
+      "name": "Ler cadastros",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "position": [
+        -896,
+        96
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "SELECT * FROM cadastro ORDER BY row_number;",
         "options": {}
       },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        -896,
-        96
-      ],
-      "id": "251a64f9-5f80-426f-9e8c-03c10d2341a3",
-      "name": "Ler cadastros",
-      "retryOnFail": true,
-      "alwaysOutputData": true,
-      "maxTries": 3,
-      "waitBetweenTries": 2000,
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -50,9 +50,6 @@
       }
     },
     {
-      "parameters": {
-        "jsCode": "\n// Quem entra aqui: linha marcada como Pago OU Em teste que ainda não recebeu o link.\n// 'Em teste' é gravado sozinho pelo workflow 20 (botão de 7 dias grátis). 'Pago' continua sendo\n// o gesto manual de quem contrata sem teste.\nconst linhas = $input.all().map(i => i.json).filter(l => l && l.cliente_id);\n\nconst pendentes = linhas.filter(l => {\n  const status = String(l.status || '').trim();\n  const onb = String(l.onboarding_status || '').trim();\n  const jaTemToken = String(l.token_onboarding || '').trim().length > 0;\n  return (status === 'Pago' || status === 'Em teste') && !jaTemToken && (onb === '' || onb === 'Nao enviado');\n});\n\nif (pendentes.length === 0) return [];\n\n// 28 caracteres aleatórios, mesma medida do token_conexao.\n// NUNCA derivar do cliente_id: quem adivinhasse CLI-002 preencheria\n// o onboarding de outro cliente.\nconst ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';\nfunction token() {\n  let s = '';\n  for (let i = 0; i < 28; i++) s += ALFABETO[Math.floor(Math.random() * ALFABETO.length)];\n  return s;\n}\n\nconst fmt = d => d.toLocaleString('pt-BR', {\n  timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit',\n  year: 'numeric', hour: '2-digit', minute: '2-digit'\n});\n\nconst agora = new Date();\nconst expira = new Date(agora.getTime() + 7 * 24 * 60 * 60 * 1000);\n\nconst dominio = () => 'https://rxsync.com.br';\n\nreturn pendentes.map(l => {\n  const t = token();\n  return { json: {\n    cliente_id: l.cliente_id,\n    status_origem: String(l.status || '').trim(),   // 'Pago' ou 'Em teste': define o texto do e-mail\n    email: l.email,\n    representante_nome: l.representante_nome,\n    nome_exibicao: l.nome_exibicao || l._nome_fantasia || l.razao_social,\n    plano: l.plano,\n    produto: l.produto,\n    token_onboarding: t,\n    onboarding_status: 'Enviado',\n    onboarding_expira: fmt(expira),\n    link: `${dominio(l)}/onboarding.html?t=${t}`\n  }};\n});\n"
-      },
       "id": "46cb903b-f4be-4a56-93c1-2f01fac0f508",
       "name": "Achar quem pagou",
       "type": "n8n-nodes-base.code",
@@ -60,9 +57,25 @@
       "position": [
         -672,
         96
-      ]
+      ],
+      "parameters": {
+        "jsCode": "\n// Quem entra aqui: linha marcada como Pago OU Em teste que ainda não recebeu o link.\n// 'Em teste' é gravado sozinho pelo workflow 20 (botão de 7 dias grátis). 'Pago' continua sendo\n// o gesto manual de quem contrata sem teste.\nconst linhas = $input.all().map(i => i.json).filter(l => l && l.cliente_id);\n\nconst pendentes = linhas.filter(l => {\n  const status = String(l.status || '').trim();\n  const onb = String(l.onboarding_status || '').trim();\n  const jaTemToken = String(l.token_onboarding || '').trim().length > 0;\n  return (status === 'Pago' || status === 'Em teste') && !jaTemToken && (onb === '' || onb === 'Nao enviado');\n});\n\nif (pendentes.length === 0) return [];\n\n// 28 caracteres aleatórios, mesma medida do token_conexao.\n// NUNCA derivar do cliente_id: quem adivinhasse CLI-002 preencheria\n// o onboarding de outro cliente.\nconst ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';\nfunction token() {\n  let s = '';\n  for (let i = 0; i < 28; i++) s += ALFABETO[Math.floor(Math.random() * ALFABETO.length)];\n  return s;\n}\n\nconst fmt = d => d.toLocaleString('pt-BR', {\n  timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit',\n  year: 'numeric', hour: '2-digit', minute: '2-digit'\n});\n\nconst agora = new Date();\nconst expira = new Date(agora.getTime() + 7 * 24 * 60 * 60 * 1000);\n\nconst dominio = () => 'https://rxsync.com.br';\n\nreturn pendentes.map(l => {\n  const t = token();\n  return { json: {\n    cliente_id: l.cliente_id,\n    status_origem: String(l.status || '').trim(),   // 'Pago' ou 'Em teste': define o texto do e-mail\n    email: l.email,\n    representante_nome: l.representante_nome,\n    nome_exibicao: l.nome_exibicao || l._nome_fantasia || l.razao_social,\n    plano: l.plano,\n    produto: l.produto,\n    token_onboarding: t,\n    onboarding_status: 'Enviado',\n    onboarding_expira: fmt(expira),\n    link: `${dominio(l)}/onboarding.html?t=${t}`\n  }};\n});\n"
+      }
     },
     {
+      "id": "e6d6476b-83d7-45b4-86da-47c2c29940a4",
+      "name": "Gravar token",
+      "notes": "Grava o token ANTES de mandar o e-mail. Se o e-mail falhar, o token existe e dá para reenviar.",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "position": [
+        -448,
+        96
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
@@ -71,27 +84,23 @@
           "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($json.cliente_id)), \"token_onboarding\": (v => v == null ? '' : v)(($json.token_onboarding)), \"onboarding_status\": (v => v == null ? '' : v)(($json.onboarding_status)), \"onboarding_expira\": (v => v == null ? '' : v)(($json.onboarding_expira)), \"status\": (v => v == null ? '' : v)(\"Aguardando dados\") }) ] }}"
         }
       },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        -448,
-        96
-      ],
-      "id": "e6d6476b-83d7-45b4-86da-47c2c29940a4",
-      "name": "Gravar token",
-      "retryOnFail": true,
-      "alwaysOutputData": true,
-      "maxTries": 3,
-      "waitBetweenTries": 2000,
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "notes": "Grava o token ANTES de mandar o e-mail. Se o e-mail falhar, o token existe e dá para reenviar."
+      }
     },
     {
+      "id": "8242c7b9-6ebb-45cd-8a24-2a1d2401c1fc",
+      "name": "Notificar (link de onboarding)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        448,
+        96
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
@@ -114,23 +123,22 @@
           "timeout": 15000
         }
       },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        448,
-        96
-      ],
-      "id": "8242c7b9-6ebb-45cd-8a24-2a1d2401c1fc",
-      "name": "Notificar (link de onboarding)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
           "name": "Evolution API"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
+      "id": "d65d448c-6c6e-4afd-98f2-9462bbcb21b2",
+      "name": "Montar corpo do e-mail",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        192
+      ],
       "parameters": {
         "assignments": {
           "assignments": [
@@ -143,17 +151,21 @@
           ]
         },
         "options": {}
-      },
-      "id": "d65d448c-6c6e-4afd-98f2-9462bbcb21b2",
-      "name": "Montar corpo do e-mail",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        0,
-        192
-      ]
+      }
     },
     {
+      "id": "f50ba193-0857-40cc-84ca-21f8c1af744e",
+      "name": "Enviar link por e-mail",
+      "notes": "API HTTP do Resend, com a chave na credencial \"Resend\" (Header Auth).",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "position": [
+        224,
+        96
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://api.resend.com/emails",
@@ -164,26 +176,22 @@
         "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$('Achar quem pagou').item.json.email], reply_to: 'contato@rxsync.com.br', subject: 'Falta pouco, ' + $('Achar quem pagou').item.json.representante_nome + ' — configure sua assistente', html: $json.corpo }) }}",
         "options": {}
       },
-      "id": "f50ba193-0857-40cc-84ca-21f8c1af744e",
-      "name": "Enviar link por e-mail",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        224,
-        96
-      ],
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 3000,
       "credentials": {
         "httpHeaderAuth": {
           "id": "go96Vh6kalFyVktS",
           "name": "Resend"
         }
-      },
-      "notes": "API HTTP do Resend, com a chave na credencial \"Resend\" (Header Auth)."
+      }
     },
     {
+      "id": "af62dc8f-30cd-43bc-ac06-78f25e3c53bc",
+      "name": "É teste?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -224,
+        96
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -207,17 +215,18 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "id": "af62dc8f-30cd-43bc-ac06-78f25e3c53bc",
-      "name": "É teste?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        -224,
-        96
-      ]
+      }
     },
     {
+      "id": "6acc0b87-c191-41e3-9e2b-c9fff43aa95a",
+      "name": "Montar e-mail de teste",
+      "notes": "Mesmo link de onboarding, texto de teste. O e-mail de contratação paga fica no nó abaixo.",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        0
+      ],
       "parameters": {
         "assignments": {
           "assignments": [
@@ -230,16 +239,7 @@
           ]
         },
         "options": {}
-      },
-      "id": "6acc0b87-c191-41e3-9e2b-c9fff43aa95a",
-      "name": "Montar e-mail de teste",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        0,
-        0
-      ],
-      "notes": "Mesmo link de onboarding, texto de teste. O e-mail de contratação paga fica no nó abaixo."
+      }
     }
   ],
   "connections": {

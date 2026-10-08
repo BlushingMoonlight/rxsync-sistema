@@ -4,6 +4,14 @@
   "active": true,
   "nodes": [
     {
+      "id": "8f713dd6-74fe-43a9-bf1a-74d3aafbe6c0",
+      "name": "A cada 10 minutos",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -3136,
+        720
+      ],
       "parameters": {
         "rule": {
           "interval": [
@@ -13,33 +21,25 @@
             }
           ]
         }
-      },
-      "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.2,
-      "position": [
-        -3136,
-        720
-      ],
-      "id": "8f713dd6-74fe-43a9-bf1a-74d3aafbe6c0",
-      "name": "A cada 10 minutos"
+      }
     },
     {
+      "id": "80cbd6f1-c399-488d-9150-ed511cbb00cc",
+      "name": "Ler cadastros",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "position": [
+        -2912,
+        720
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "SELECT * FROM cadastro ORDER BY row_number;",
         "options": {}
       },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        -2912,
-        720
-      ],
-      "id": "80cbd6f1-c399-488d-9150-ed511cbb00cc",
-      "name": "Ler cadastros",
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 2000,
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -48,19 +48,27 @@
       }
     },
     {
-      "parameters": {
-        "jsCode": "const norm = v => String(v == null ? '' : v).trim();\nconst FUSOS = ['America/Sao_Paulo', 'America/Cuiaba', 'America/Manaus', 'America/Rio_Branco', 'America/Noronha'];\nconst clientes = [];\nfor (const it of $input.all()) {\n  const r = it.json;\n  if (!r || !r.cliente_id) continue;\n  if (norm(r.ativo).toUpperCase() !== 'SIM') continue;     // teste suspenso ou cliente pausado: sem mensagens\n  const raw = norm(r.lembrete_horarios).toLowerCase();\n  let offsets;\n  if (!raw) offsets = ['24', '2'];                          // padrão: véspera e 2h antes\n  else if (['nao', 'não', '0'].includes(raw)) offsets = [];\n  else offsets = [...new Set(raw.split(',').map(s => s.trim().toUpperCase()).filter(s => s === 'M' || (/^\\d{1,2}$/.test(s) && +s >= 1 && +s <= 72)))];\n  const fz = norm(r.fuso_horario);\n  const fuso = FUSOS.includes(fz) ? fz : 'America/Sao_Paulo';\n  // Oferta da fila só das 8h às 19h no fuso da clínica: a vaga fica guardada 1 hora, então a resposta cabe antes das 20h.\n  const hora = parseInt(new Intl.DateTimeFormat('en-GB', { timeZone: fuso, hour: '2-digit', hourCycle: 'h23' }).format(new Date()), 10);\n  clientes.push({\n    cliente_id: norm(r.cliente_id),\n    inbox_id: norm(r.inbox_id_whatsapp) || norm(r.inbox_id),   // no modo teste, inbox_id aponta para o widget; o paciente está na do WhatsApp\n    nome_exibicao: norm(r.nome_exibicao) || 'nossa clínica',\n    plano: norm(r.plano), fuso,\n    offsets, fila: !/^essencial/i.test(norm(r.plano)) && hora >= 8 && hora < 19,     // lista de espera: Gestão e Enterprise, em horário comercial\n    // Pesquisa de satisfação: Gestão e Enterprise, ligada no painel, das 8h às 20h no fuso da clínica.\n    pesquisa: !/^essencial/i.test(norm(r.plano)) && norm(r.pesquisa_ativa).toUpperCase() === 'SIM' && hora >= 8 && hora < 20,\n    pesquisa_horas: [1, 2, 3, 6, 12, 24].includes(Number(norm(r.pesquisa_horas))) ? Number(norm(r.pesquisa_horas)) : 3\n  });\n}\nreturn [{ json: {\n  clientes,\n  ids_lembrete: clientes.filter(c => c.offsets.length).map(c => c.cliente_id),\n  ids_fila: clientes.filter(c => c.fila).map(c => c.cliente_id),\n  ids_pesquisa: clientes.filter(c => c.pesquisa).map(c => c.cliente_id)\n} }];\n"
-      },
+      "id": "980cf643-5a5a-4a90-b30e-9d7059407a43",
+      "name": "Preparar clientes",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         -2688,
         720
       ],
-      "id": "980cf643-5a5a-4a90-b30e-9d7059407a43",
-      "name": "Preparar clientes"
+      "parameters": {
+        "jsCode": "const norm = v => String(v == null ? '' : v).trim();\nconst FUSOS = ['America/Sao_Paulo', 'America/Cuiaba', 'America/Manaus', 'America/Rio_Branco', 'America/Noronha'];\nconst clientes = [];\nfor (const it of $input.all()) {\n  const r = it.json;\n  if (!r || !r.cliente_id) continue;\n  if (norm(r.ativo).toUpperCase() !== 'SIM') continue;     // teste suspenso ou cliente pausado: sem mensagens\n  const raw = norm(r.lembrete_horarios).toLowerCase();\n  let offsets;\n  if (!raw) offsets = ['24', '2'];                          // padrão: véspera e 2h antes\n  else if (['nao', 'não', '0'].includes(raw)) offsets = [];\n  else offsets = [...new Set(raw.split(',').map(s => s.trim().toUpperCase()).filter(s => s === 'M' || (/^\\d{1,2}$/.test(s) && +s >= 1 && +s <= 72)))];\n  const fz = norm(r.fuso_horario);\n  const fuso = FUSOS.includes(fz) ? fz : 'America/Sao_Paulo';\n  // Oferta da fila só das 8h às 19h no fuso da clínica: a vaga fica guardada 1 hora, então a resposta cabe antes das 20h.\n  const hora = parseInt(new Intl.DateTimeFormat('en-GB', { timeZone: fuso, hour: '2-digit', hourCycle: 'h23' }).format(new Date()), 10);\n  clientes.push({\n    cliente_id: norm(r.cliente_id),\n    inbox_id: norm(r.inbox_id_whatsapp) || norm(r.inbox_id),   // no modo teste, inbox_id aponta para o widget; o paciente está na do WhatsApp\n    nome_exibicao: norm(r.nome_exibicao) || 'nossa clínica',\n    plano: norm(r.plano), fuso,\n    offsets, fila: !/^essencial/i.test(norm(r.plano)) && hora >= 8 && hora < 19,     // lista de espera: Gestão e Enterprise, em horário comercial\n    // Pesquisa de satisfação: Gestão e Enterprise, ligada no painel, das 8h às 20h no fuso da clínica.\n    pesquisa: !/^essencial/i.test(norm(r.plano)) && norm(r.pesquisa_ativa).toUpperCase() === 'SIM' && hora >= 8 && hora < 20,\n    pesquisa_horas: [1, 2, 3, 6, 12, 24].includes(Number(norm(r.pesquisa_horas))) ? Number(norm(r.pesquisa_horas)) : 3\n  });\n}\nreturn [{ json: {\n  clientes,\n  ids_lembrete: clientes.filter(c => c.offsets.length).map(c => c.cliente_id),\n  ids_fila: clientes.filter(c => c.fila).map(c => c.cliente_id),\n  ids_pesquisa: clientes.filter(c => c.pesquisa).map(c => c.cliente_id)\n} }];\n"
+      }
     },
     {
+      "id": "fd98237d-a043-4e54-aff5-fa65179b4f6d",
+      "name": "Consultas a lembrar",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -2464,
+        400
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "SELECT a.id, a.cliente_id, a.nome_paciente, a.telefone_paciente, a.servico, a.inicio, a.criado_em, a.conversa_id, a.conta_id,\n       a.lembretes_enviados, a.presenca_confirmada\nFROM agendamentos a\nWHERE a.status = 'confirmado' AND COALESCE(a.servico, '') <> 'BLOQUEIO' AND a.inicio > now() AND a.inicio < now() + interval '75 hours'\n  AND a.cliente_id = ANY($1::text[])\nORDER BY a.inicio LIMIT 1000;",
@@ -68,14 +76,6 @@
           "queryReplacement": "={{ [ $json.ids_lembrete ] }}"
         }
       },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        -2464,
-        400
-      ],
-      "id": "fd98237d-a043-4e54-aff5-fa65179b4f6d",
-      "name": "Consultas a lembrar",
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -84,19 +84,27 @@
       }
     },
     {
-      "parameters": {
-        "jsCode": "// Decide quais consultas recebem lembrete agora. Roda a cada 10 minutos.\nconst base = $('Preparar clientes').first().json;\nconst cmap = {};\nfor (const c of base.clientes) cmap[c.cliente_id] = c;\nconst agora = Date.now();\n\nconst HORA_INI = 8;                    // não manda lembrete antes desta hora (fuso da clínica)\nconst HORA_FIM = 20;                   // nem a partir desta\nconst MIN_ANTES_MS = 30 * 60 * 1000;   // faltando menos que isso, não adianta lembrar\n\nconst pad = n => String(n).padStart(2, '0');\nfunction partes(ms, tz) {\n  const f = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });\n  const o = {};\n  for (const p of f.formatToParts(new Date(ms))) o[p.type] = p.value;\n  return { y: +o.year, m: +o.month, d: +o.day, h: +o.hour, mi: +o.minute, s: +o.second };\n}\nfunction offsetMs(ms, tz) {\n  const p = partes(ms, tz);\n  return Date.UTC(p.y, p.m - 1, p.d, p.h, p.mi, p.s) - Math.floor(ms / 1000) * 1000;\n}\nfunction localParaMs(y, m, d, h, mi, tz) {\n  const g = Date.UTC(y, m - 1, d, h, mi);\n  let ms = g - offsetMs(g, tz);\n  ms = g - offsetMs(ms, tz);\n  return ms;\n}\nconst DIAS = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];\n\nconst saida = [];\n$input.all().forEach((it, idx) => {\n  const r = it.json;\n  if (!r || !r.id) return;\n  const c = cmap[r.cliente_id];\n  if (!c) return;\n  const tz = c.fuso;\n  const ini = new Date(r.inicio).getTime();\n  const criado = r.criado_em ? new Date(r.criado_em).getTime() : 0;\n  const enviados = new Set(String(r.lembretes_enviados || '').split(',').map(s => s.trim()).filter(Boolean));\n  const pi = partes(ini, tz);\n\n  // Quais lembretes da cadência já passaram da hora e ainda não foram tratados.\n  const vencidos = [];\n  for (const o of c.offsets) {\n    if (enviados.has(o)) continue;\n    let quando;\n    if (o === 'M') {\n      if (pi.h < 10) continue;                       // consulta cedo: \"manhã do dia\" não faz sentido\n      quando = localParaMs(pi.y, pi.m, pi.d, 8, 0, tz);\n    } else quando = ini - Number(o) * 3600e3;\n    if (quando <= agora) vencidos.push({ chave: o, quando });\n  }\n  if (!vencidos.length) return;\n\n  const marcar = [...new Set([...enviados, ...vencidos.map(v => v.chave)])].join(',');\n  // Só vale lembrar o que venceu DEPOIS de o paciente agendar. Se agendou em cima da hora, pula em silêncio.\n  const validos = vencidos.filter(v => criado <= v.quando);\n  const faltam = ini - agora;\n  let escolhido = null;\n  if (!r.presenca_confirmada && faltam >= MIN_ANTES_MS && validos.length) {\n    escolhido = validos.reduce((a, b) => (b.quando > a.quando ? b : a));   // só o mais recente; os outros viram \"tratados\"\n  }\n\n  const pn = partes(agora, tz);\n  const dentro = pn.h >= HORA_INI && pn.h < HORA_FIM;\n  if (escolhido && !dentro) return;                  // espera a janela abrir (não marca nada)\n\n  if (!escolhido) {\n    saida.push({ json: { acao: 'marcar', id: r.id, marcar, conversa_id: r.conversa_id || null, conta_id: r.conta_id || 1 }, pairedItem: { item: idx } });\n    return;\n  }\n\n  const diaIni = Date.UTC(pi.y, pi.m - 1, pi.d), diaHoje = Date.UTC(pn.y, pn.m - 1, pn.d);\n  const dd = Math.round((diaIni - diaHoje) / 864e5);\n  const quando = dd === 0 ? 'hoje' : dd === 1 ? 'amanhã' : `${DIAS[new Date(diaIni).getUTCDay()]}, dia ${pad(pi.d)}/${pad(pi.m)}`;\n  const hora = `${pad(pi.h)}:${pad(pi.mi)}`;\n  let primeiro = String(r.nome_paciente || '').trim().split(/\\s+/)[0] || '';\n  primeiro = primeiro.charAt(0).toUpperCase() + primeiro.slice(1).toLowerCase();\n  const serv = String(r.servico || '').trim();\n  const proximo = escolhido.chave === 'M' || Number(escolhido.chave) <= 3;\n  const oi = primeiro ? `Olá, ${primeiro}!` : 'Olá!';\n  // A assistente se apresenta: para quem foi agendado pela equipe, o lembrete é a primeira mensagem dela (cláusula 6.3).\n  const quem = `${oi} Aqui é a assistente virtual de ${c.nome_exibicao}.`;\n  const mensagem = proximo\n    ? `${quem} Lembrete: sua consulta${serv ? ' de ' + serv : ''} é ${quando}, às ${hora}. Te esperamos! Se não puder vir, me avise por aqui para liberarmos o horário.`\n    : `${quem} Passando para lembrar da sua consulta${serv ? ' de ' + serv : ''} ${quando}, às ${hora}. Você consegue comparecer? Se sim, é só responder *confirmo*. Se precisar desmarcar ou remarcar, me avise por aqui.`;\n\n  const digitos = String(r.telefone_paciente || '').replace(/\\D/g, '');\n  saida.push({ json: {\n    acao: 'enviar', id: r.id, marcar, mensagem,\n    conversa_id: r.conversa_id || null, conta_id: r.conta_id || 1,\n    telefone_busca: digitos.slice(-9), inbox_id: c.inbox_id, cliente_id: r.cliente_id\n  }, pairedItem: { item: idx } });\n});\nreturn saida;\n"
-      },
+      "id": "6f31afdc-9092-4c0c-8d50-ee99e3a8a888",
+      "name": "Decidir lembretes",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         -2240,
         400
       ],
-      "id": "6f31afdc-9092-4c0c-8d50-ee99e3a8a888",
-      "name": "Decidir lembretes"
+      "parameters": {
+        "jsCode": "// Decide quais consultas recebem lembrete agora. Roda a cada 10 minutos.\nconst base = $('Preparar clientes').first().json;\nconst cmap = {};\nfor (const c of base.clientes) cmap[c.cliente_id] = c;\nconst agora = Date.now();\n\nconst HORA_INI = 8;                    // não manda lembrete antes desta hora (fuso da clínica)\nconst HORA_FIM = 20;                   // nem a partir desta\nconst MIN_ANTES_MS = 30 * 60 * 1000;   // faltando menos que isso, não adianta lembrar\n\nconst pad = n => String(n).padStart(2, '0');\nfunction partes(ms, tz) {\n  const f = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });\n  const o = {};\n  for (const p of f.formatToParts(new Date(ms))) o[p.type] = p.value;\n  return { y: +o.year, m: +o.month, d: +o.day, h: +o.hour, mi: +o.minute, s: +o.second };\n}\nfunction offsetMs(ms, tz) {\n  const p = partes(ms, tz);\n  return Date.UTC(p.y, p.m - 1, p.d, p.h, p.mi, p.s) - Math.floor(ms / 1000) * 1000;\n}\nfunction localParaMs(y, m, d, h, mi, tz) {\n  const g = Date.UTC(y, m - 1, d, h, mi);\n  let ms = g - offsetMs(g, tz);\n  ms = g - offsetMs(ms, tz);\n  return ms;\n}\nconst DIAS = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];\n\nconst saida = [];\n$input.all().forEach((it, idx) => {\n  const r = it.json;\n  if (!r || !r.id) return;\n  const c = cmap[r.cliente_id];\n  if (!c) return;\n  const tz = c.fuso;\n  const ini = new Date(r.inicio).getTime();\n  const criado = r.criado_em ? new Date(r.criado_em).getTime() : 0;\n  const enviados = new Set(String(r.lembretes_enviados || '').split(',').map(s => s.trim()).filter(Boolean));\n  const pi = partes(ini, tz);\n\n  // Quais lembretes da cadência já passaram da hora e ainda não foram tratados.\n  const vencidos = [];\n  for (const o of c.offsets) {\n    if (enviados.has(o)) continue;\n    let quando;\n    if (o === 'M') {\n      if (pi.h < 10) continue;                       // consulta cedo: \"manhã do dia\" não faz sentido\n      quando = localParaMs(pi.y, pi.m, pi.d, 8, 0, tz);\n    } else quando = ini - Number(o) * 3600e3;\n    if (quando <= agora) vencidos.push({ chave: o, quando });\n  }\n  if (!vencidos.length) return;\n\n  const marcar = [...new Set([...enviados, ...vencidos.map(v => v.chave)])].join(',');\n  // Só vale lembrar o que venceu DEPOIS de o paciente agendar. Se agendou em cima da hora, pula em silêncio.\n  const validos = vencidos.filter(v => criado <= v.quando);\n  const faltam = ini - agora;\n  let escolhido = null;\n  if (!r.presenca_confirmada && faltam >= MIN_ANTES_MS && validos.length) {\n    escolhido = validos.reduce((a, b) => (b.quando > a.quando ? b : a));   // só o mais recente; os outros viram \"tratados\"\n  }\n\n  const pn = partes(agora, tz);\n  const dentro = pn.h >= HORA_INI && pn.h < HORA_FIM;\n  if (escolhido && !dentro) return;                  // espera a janela abrir (não marca nada)\n\n  if (!escolhido) {\n    saida.push({ json: { acao: 'marcar', id: r.id, marcar, conversa_id: r.conversa_id || null, conta_id: r.conta_id || 1 }, pairedItem: { item: idx } });\n    return;\n  }\n\n  const diaIni = Date.UTC(pi.y, pi.m - 1, pi.d), diaHoje = Date.UTC(pn.y, pn.m - 1, pn.d);\n  const dd = Math.round((diaIni - diaHoje) / 864e5);\n  const quando = dd === 0 ? 'hoje' : dd === 1 ? 'amanhã' : `${DIAS[new Date(diaIni).getUTCDay()]}, dia ${pad(pi.d)}/${pad(pi.m)}`;\n  const hora = `${pad(pi.h)}:${pad(pi.mi)}`;\n  let primeiro = String(r.nome_paciente || '').trim().split(/\\s+/)[0] || '';\n  primeiro = primeiro.charAt(0).toUpperCase() + primeiro.slice(1).toLowerCase();\n  const serv = String(r.servico || '').trim();\n  const proximo = escolhido.chave === 'M' || Number(escolhido.chave) <= 3;\n  const oi = primeiro ? `Olá, ${primeiro}!` : 'Olá!';\n  // A assistente se apresenta: para quem foi agendado pela equipe, o lembrete é a primeira mensagem dela (cláusula 6.3).\n  const quem = `${oi} Aqui é a assistente virtual de ${c.nome_exibicao}.`;\n  const mensagem = proximo\n    ? `${quem} Lembrete: sua consulta${serv ? ' de ' + serv : ''} é ${quando}, às ${hora}. Te esperamos! Se não puder vir, me avise por aqui para liberarmos o horário.`\n    : `${quem} Passando para lembrar da sua consulta${serv ? ' de ' + serv : ''} ${quando}, às ${hora}. Você consegue comparecer? Se sim, é só responder *confirmo*. Se precisar desmarcar ou remarcar, me avise por aqui.`;\n\n  const digitos = String(r.telefone_paciente || '').replace(/\\D/g, '');\n  saida.push({ json: {\n    acao: 'enviar', id: r.id, marcar, mensagem,\n    conversa_id: r.conversa_id || null, conta_id: r.conta_id || 1,\n    telefone_busca: digitos.slice(-9), inbox_id: c.inbox_id, cliente_id: r.cliente_id\n  }, pairedItem: { item: idx } });\n});\nreturn saida;\n"
+      }
     },
     {
+      "id": "0cd43ea2-f197-497c-9819-4a5e4dc26dc2",
+      "name": "Vai enviar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -2016,
+        400
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -120,17 +128,17 @@
           "combinator": "and"
         },
         "options": {}
-      },
+      }
+    },
+    {
+      "id": "d2fe9dba-a7bb-4914-b319-f0bbae8aa542",
+      "name": "Tem conversa?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        -2016,
-        400
+        -1792,
+        336
       ],
-      "id": "0cd43ea2-f197-497c-9819-4a5e4dc26dc2",
-      "name": "Vai enviar?"
-    },
-    {
       "parameters": {
         "conditions": {
           "options": {
@@ -154,17 +162,18 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        -1792,
-        336
-      ],
-      "id": "d2fe9dba-a7bb-4914-b319-f0bbae8aa542",
-      "name": "Tem conversa?"
+      }
     },
     {
+      "id": "5bd37118-0630-4c40-8e60-4aaa55ca1be6",
+      "name": "Enviar lembrete",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueErrorOutput",
+      "position": [
+        -224,
+        160
+      ],
       "parameters": {
         "method": "POST",
         "url": "=https://app.rxsync.com.br/api/v1/accounts/{{ $json.conta_id }}/conversations/{{ $json.conversa_id }}/messages",
@@ -185,40 +194,6 @@
         },
         "options": {}
       },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        -224,
-        160
-      ],
-      "id": "5bd37118-0630-4c40-8e60-4aaa55ca1be6",
-      "name": "Enviar lembrete",
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "B9FHiff3DGB4kklv",
-          "name": "Chatwoot - Bot Assistente RXSync"
-        }
-      },
-      "onError": "continueErrorOutput"
-    },
-    {
-      "parameters": {
-        "url": "=https://app.rxsync.com.br/api/v1/accounts/1/contacts/search?q={{ $json.telefone_busca }}",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        -1568,
-        400
-      ],
-      "id": "6860ac28-1d49-4887-bb9d-3d3a2306240b",
-      "name": "Buscar contato",
-      "retryOnFail": true,
-      "maxTries": 2,
-      "waitBetweenTries": 2000,
       "credentials": {
         "httpHeaderAuth": {
           "id": "B9FHiff3DGB4kklv",
@@ -227,20 +202,53 @@
       }
     },
     {
+      "id": "6860ac28-1d49-4887-bb9d-3d3a2306240b",
+      "name": "Buscar contato",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "position": [
+        -1568,
+        400
+      ],
       "parameters": {
-        "mode": "runOnceForEachItem",
-        "jsCode": "const base = $('Tem conversa?').item.json;\nconst resp = $json || {};\nconst lista = resp.payload || resp.data?.payload || [];\nconst contato = Array.isArray(lista) ? lista[0] : null;\nreturn { json: { ...base, contato_id: contato && contato.id ? contato.id : null } };"
+        "url": "=https://app.rxsync.com.br/api/v1/accounts/1/contacts/search?q={{ $json.telefone_busca }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
       },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "B9FHiff3DGB4kklv",
+          "name": "Chatwoot - Bot Assistente RXSync"
+        }
+      }
+    },
+    {
+      "id": "66548784-d760-4354-9b87-a0aec1ea7d90",
+      "name": "Pegar contato",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         -1344,
         400
       ],
-      "id": "66548784-d760-4354-9b87-a0aec1ea7d90",
-      "name": "Pegar contato"
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const base = $('Tem conversa?').item.json;\nconst resp = $json || {};\nconst lista = resp.payload || resp.data?.payload || [];\nconst contato = Array.isArray(lista) ? lista[0] : null;\nreturn { json: { ...base, contato_id: contato && contato.id ? contato.id : null } };"
+      }
     },
     {
+      "id": "d2bffd3b-ff19-48d6-8365-92e090e33d1e",
+      "name": "Achou contato?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1120,
+        400
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -264,34 +272,26 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        -1120,
-        400
-      ],
-      "id": "d2bffd3b-ff19-48d6-8365-92e090e33d1e",
-      "name": "Achou contato?"
+      }
     },
     {
+      "id": "c1e37df6-2802-497e-a7ec-5295673923ef",
+      "name": "Buscar conversas do contato",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "position": [
+        -896,
+        480
+      ],
       "parameters": {
         "url": "=https://app.rxsync.com.br/api/v1/accounts/1/contacts/{{ $json.contato_id }}/conversations",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "options": {}
       },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        -896,
-        480
-      ],
-      "id": "c1e37df6-2802-497e-a7ec-5295673923ef",
-      "name": "Buscar conversas do contato",
-      "retryOnFail": true,
-      "maxTries": 2,
-      "waitBetweenTries": 2000,
       "credentials": {
         "httpHeaderAuth": {
           "id": "B9FHiff3DGB4kklv",
@@ -300,20 +300,28 @@
       }
     },
     {
-      "parameters": {
-        "mode": "runOnceForEachItem",
-        "jsCode": "const base = $('Pegar contato').item.json;\nconst resp = $json || {};\nconst lista = resp.payload || resp.data?.payload || [];\nconst doInbox = (Array.isArray(lista) ? lista : []).filter(c => String(c.inbox_id) === String(base.inbox_id));\ndoInbox.sort((a, b) => b.id - a.id);\nreturn { json: { ...base, conversa_id: doInbox.length ? doInbox[0].id : null } };"
-      },
+      "id": "a1e91384-4837-4ae8-9631-4847a73450d8",
+      "name": "Escolher conversa",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         -672,
         480
       ],
-      "id": "a1e91384-4837-4ae8-9631-4847a73450d8",
-      "name": "Escolher conversa"
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const base = $('Pegar contato').item.json;\nconst resp = $json || {};\nconst lista = resp.payload || resp.data?.payload || [];\nconst doInbox = (Array.isArray(lista) ? lista : []).filter(c => String(c.inbox_id) === String(base.inbox_id));\ndoInbox.sort((a, b) => b.id - a.id);\nreturn { json: { ...base, conversa_id: doInbox.length ? doInbox[0].id : null } };"
+      }
     },
     {
+      "id": "0010d476-294e-4592-88fb-53110139ac3c",
+      "name": "Achou conversa?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -448,
+        480
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -337,17 +345,17 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        -448,
-        480
-      ],
-      "id": "0010d476-294e-4592-88fb-53110139ac3c",
-      "name": "Achou conversa?"
+      }
     },
     {
+      "id": "69d99b1d-59ab-4807-b981-be8a4277a6ad",
+      "name": "Marcar lembrete",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        400
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "UPDATE agendamentos SET lembretes_enviados = $2::text,\n  conversa_id = COALESCE(conversa_id, $3::bigint), conta_id = COALESCE(conta_id, 1)\nWHERE id = $1::bigint;",
@@ -355,14 +363,6 @@
           "queryReplacement": "={{ [ $('Decidir lembretes').item.json.id, $('Decidir lembretes').item.json.marcar, $json.conversation_id || $json.conversa_id || $('Decidir lembretes').item.json.conversa_id || null ] }}"
         }
       },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        0,
-        400
-      ],
-      "id": "69d99b1d-59ab-4807-b981-be8a4277a6ad",
-      "name": "Marcar lembrete",
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -371,6 +371,14 @@
       }
     },
     {
+      "id": "6f209c15-5a68-429a-915c-a4d654d9a582",
+      "name": "Expirar ofertas",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -2464,
+        720
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "WITH velhas AS (\n  UPDATE fila_espera SET status = 'expirada' WHERE status = 'aguardando' AND criado_em < now() - interval '30 days' RETURNING id\n), exp AS (\n  UPDATE fila_espera SET status = 'aguardando', vagas_recusadas = array_append(vagas_recusadas, vaga_inicio),\n         vaga_inicio = NULL, vaga_fim = NULL, expira_em = NULL\n  WHERE status = 'oferecida' AND expira_em < now()\n  RETURNING id, cliente_id, conta_id, conversa_id\n)\nSELECT id, cliente_id, conta_id, conversa_id,\n  'Como não tive retorno, passei aquela vaga para a próxima pessoa. Você continua na lista de espera e, se surgir outra vaga, eu aviso por aqui.' AS mensagem\nFROM exp;",
@@ -378,14 +386,6 @@
           "queryReplacement": "={{ [] }}"
         }
       },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        -2464,
-        720
-      ],
-      "id": "6f209c15-5a68-429a-915c-a4d654d9a582",
-      "name": "Expirar ofertas",
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -394,6 +394,15 @@
       }
     },
     {
+      "id": "79fa730d-9e16-4ac4-8f5c-0c037a8c4b37",
+      "name": "Avisar vaga repassada",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        -2240,
+        720
+      ],
       "parameters": {
         "method": "POST",
         "url": "=https://app.rxsync.com.br/api/v1/accounts/{{ $json.conta_id }}/conversations/{{ $json.conversa_id }}/messages",
@@ -414,23 +423,22 @@
         },
         "options": {}
       },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        -2240,
-        720
-      ],
-      "id": "79fa730d-9e16-4ac4-8f5c-0c037a8c4b37",
-      "name": "Avisar vaga repassada",
       "credentials": {
         "httpHeaderAuth": {
           "id": "B9FHiff3DGB4kklv",
           "name": "Chatwoot - Bot Assistente RXSync"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
+      "id": "d1538f3f-7b7c-4be1-8e89-478db885477d",
+      "name": "Oferecer vagas",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -2464,
+        912
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "WITH limpa AS (\n  UPDATE agendamentos SET vaga_tratada = true\n  WHERE status = 'cancelado' AND vaga_tratada = false AND inicio <= now() + interval '2 hours' RETURNING id\n),\nvagas AS (\n  SELECT DISTINCT ON (a.cliente_id, a.inicio) a.id, a.cliente_id, a.inicio, a.fim, a.servico\n  FROM agendamentos a\n  WHERE a.status = 'cancelado' AND a.vaga_tratada = false\n    AND a.inicio > now() + interval '2 hours' AND a.inicio < now() + interval '7 days'\n    AND a.cliente_id = ANY($1::text[])\n    AND NOT EXISTS (SELECT 1 FROM agendamentos c WHERE c.cliente_id = a.cliente_id AND c.status = 'confirmado' AND c.inicio < a.fim AND c.fim > a.inicio)\n    AND NOT EXISTS (SELECT 1 FROM fila_espera o WHERE o.cliente_id = a.cliente_id AND o.status = 'oferecida' AND o.vaga_inicio = a.inicio)\n  ORDER BY a.cliente_id, a.inicio, a.id\n),\npor_vaga AS (\n  SELECT DISTINCT ON (v.cliente_id, v.inicio) v.inicio, v.fim, f.id AS fila_id\n  FROM vagas v\n  JOIN fila_espera f ON f.cliente_id = v.cliente_id AND f.status = 'aguardando' AND NOT (v.inicio = ANY (f.vagas_recusadas))\n    AND (f.servico IS NULL OR v.servico IS NULL OR trim(f.servico) = '' OR trim(v.servico) = ''\n         OR position(lower(trim(f.servico)) in lower(v.servico)) > 0 OR position(lower(trim(v.servico)) in lower(f.servico)) > 0)\n    AND NOT EXISTS (SELECT 1 FROM fila_espera o WHERE o.cliente_id = f.cliente_id AND o.conversa_id = f.conversa_id AND o.status = 'oferecida')\n  ORDER BY v.cliente_id, v.inicio, f.criado_em\n),\npor_pessoa AS (\n  SELECT DISTINCT ON (fila_id) fila_id, inicio, fim FROM por_vaga ORDER BY fila_id, inicio\n),\nupd AS (\n  UPDATE fila_espera f SET status = 'oferecida', vaga_inicio = p.inicio, vaga_fim = p.fim, oferecida_em = now(),\n         expira_em = LEAST(now() + interval '60 minutes', p.inicio - interval '1 hour')\n  FROM por_pessoa p WHERE f.id = p.fila_id\n  RETURNING f.id, f.cliente_id, f.conta_id, f.conversa_id, f.nome, f.servico, f.vaga_inicio, f.expira_em\n)\nSELECT id, cliente_id, conta_id, conversa_id, nome, servico, vaga_inicio, expira_em FROM upd;",
@@ -438,14 +446,6 @@
           "queryReplacement": "={{ [ $json.ids_fila ] }}"
         }
       },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        -2464,
-        912
-      ],
-      "id": "d1538f3f-7b7c-4be1-8e89-478db885477d",
-      "name": "Oferecer vagas",
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -454,20 +454,29 @@
       }
     },
     {
-      "parameters": {
-        "mode": "runOnceForEachItem",
-        "jsCode": "const base = $('Preparar clientes').first().json;\nconst c = (base.clientes || []).find(x => x.cliente_id === $json.cliente_id) || { fuso: 'America/Sao_Paulo', nome_exibicao: 'nossa clínica' };\nconst ini = new Date($json.vaga_inicio);\nconst fmt = (o) => new Intl.DateTimeFormat('pt-BR', Object.assign({ timeZone: c.fuso }, o)).format(ini);\nconst dia = fmt({ weekday: 'long', day: '2-digit', month: '2-digit' });          // ex.: quinta-feira, 08/10\nconst hora = fmt({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });\nconst primeiro = String($json.nome || '').trim().split(/\\s+/)[0] || '';\nconst nome = primeiro ? primeiro.charAt(0).toUpperCase() + primeiro.slice(1).toLowerCase() : '';\nconst serv = String($json.servico || '').trim();\nconst mensagem = `Boa notícia${nome ? ', ' + nome : ''}! Aqui é a assistente virtual de ${c.nome_exibicao}. Abriu uma vaga${serv ? ' para ' + serv : ''}: ${dia}, às ${hora}. Quer ficar com ela? É só responder *sim* que eu reservo para você agora. Guardo a vaga por 1 hora; depois disso passo para a próxima pessoa da lista.`;\nreturn { json: { fila_id: $json.id, cliente_id: $json.cliente_id, conta_id: $json.conta_id, conversa_id: $json.conversa_id, mensagem } };"
-      },
+      "id": "dc56a174-1f03-4c3e-a802-dd7172bc0acb",
+      "name": "Montar oferta",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         -2240,
         912
       ],
-      "id": "dc56a174-1f03-4c3e-a802-dd7172bc0acb",
-      "name": "Montar oferta"
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const base = $('Preparar clientes').first().json;\nconst c = (base.clientes || []).find(x => x.cliente_id === $json.cliente_id) || { fuso: 'America/Sao_Paulo', nome_exibicao: 'nossa clínica' };\nconst ini = new Date($json.vaga_inicio);\nconst fmt = (o) => new Intl.DateTimeFormat('pt-BR', Object.assign({ timeZone: c.fuso }, o)).format(ini);\nconst dia = fmt({ weekday: 'long', day: '2-digit', month: '2-digit' });          // ex.: quinta-feira, 08/10\nconst hora = fmt({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });\nconst primeiro = String($json.nome || '').trim().split(/\\s+/)[0] || '';\nconst nome = primeiro ? primeiro.charAt(0).toUpperCase() + primeiro.slice(1).toLowerCase() : '';\nconst serv = String($json.servico || '').trim();\nconst mensagem = `Boa notícia${nome ? ', ' + nome : ''}! Aqui é a assistente virtual de ${c.nome_exibicao}. Abriu uma vaga${serv ? ' para ' + serv : ''}: ${dia}, às ${hora}. Quer ficar com ela? É só responder *sim* que eu reservo para você agora. Guardo a vaga por 1 hora; depois disso passo para a próxima pessoa da lista.`;\nreturn { json: { fila_id: $json.id, cliente_id: $json.cliente_id, conta_id: $json.conta_id, conversa_id: $json.conversa_id, mensagem } };"
+      }
     },
     {
+      "id": "7392d36e-4c38-419b-8432-d29876a5f9f1",
+      "name": "Enviar oferta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueErrorOutput",
+      "position": [
+        -2016,
+        912
+      ],
       "parameters": {
         "method": "POST",
         "url": "=https://app.rxsync.com.br/api/v1/accounts/{{ $json.conta_id }}/conversations/{{ $json.conversa_id }}/messages",
@@ -488,23 +497,22 @@
         },
         "options": {}
       },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        -2016,
-        912
-      ],
-      "id": "7392d36e-4c38-419b-8432-d29876a5f9f1",
-      "name": "Enviar oferta",
       "credentials": {
         "httpHeaderAuth": {
           "id": "B9FHiff3DGB4kklv",
           "name": "Chatwoot - Bot Assistente RXSync"
         }
-      },
-      "onError": "continueErrorOutput"
+      }
     },
     {
+      "id": "5e055c1a-817b-4bcb-a383-66ed52407acb",
+      "name": "Devolver à fila",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -1792,
+        912
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "UPDATE fila_espera SET status = 'aguardando', vaga_inicio = NULL, vaga_fim = NULL, expira_em = NULL\nWHERE id = $1::bigint AND status = 'oferecida';",
@@ -512,14 +520,6 @@
           "queryReplacement": "={{ [ $('Montar oferta').item.json.fila_id ] }}"
         }
       },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        -1792,
-        912
-      ],
-      "id": "5e055c1a-817b-4bcb-a383-66ed52407acb",
-      "name": "Devolver à fila",
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -528,6 +528,15 @@
       }
     },
     {
+      "id": "108628d7-d154-4a34-8fd8-4a8783a57519",
+      "name": "Contar lembrete",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        0,
+        0
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "INSERT INTO uso_mensagens (cliente_id, dia, recebidas, enviadas) VALUES ($1::text, (now() AT TIME ZONE 'America/Sao_Paulo')::date, $2::int, $3::int) ON CONFLICT (cliente_id, dia) DO UPDATE SET recebidas = uso_mensagens.recebidas + EXCLUDED.recebidas, enviadas = uso_mensagens.enviadas + EXCLUDED.enviadas, atualizado_em = now();",
@@ -535,23 +544,23 @@
           "queryReplacement": "={{ [ $('Decidir lembretes').item.json.cliente_id, 0, 1 ] }}"
         }
       },
-      "id": "108628d7-d154-4a34-8fd8-4a8783a57519",
-      "name": "Contar lembrete",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        0,
-        0
-      ],
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
+      "id": "5f884066-33d3-4a1d-a211-0e661f915f30",
+      "name": "Contar oferta",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        -1792,
+        752
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "INSERT INTO uso_mensagens (cliente_id, dia, recebidas, enviadas) VALUES ($1::text, (now() AT TIME ZONE 'America/Sao_Paulo')::date, $2::int, $3::int) ON CONFLICT (cliente_id, dia) DO UPDATE SET recebidas = uso_mensagens.recebidas + EXCLUDED.recebidas, enviadas = uso_mensagens.enviadas + EXCLUDED.enviadas, atualizado_em = now();",
@@ -559,23 +568,23 @@
           "queryReplacement": "={{ [ $('Montar oferta').item.json.cliente_id, 0, 1 ] }}"
         }
       },
-      "id": "5f884066-33d3-4a1d-a211-0e661f915f30",
-      "name": "Contar oferta",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        -1792,
-        752
-      ],
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
+      "id": "01fee6a0-cc45-4750-92ae-e0708dc32b35",
+      "name": "Contar aviso de vaga",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        -2016,
+        720
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "INSERT INTO uso_mensagens (cliente_id, dia, recebidas, enviadas) SELECT $1::text, (now() AT TIME ZONE 'America/Sao_Paulo')::date, 0, 1 WHERE $2::boolean ON CONFLICT (cliente_id, dia) DO UPDATE SET enviadas = uso_mensagens.enviadas + 1, atualizado_em = now();",
@@ -583,23 +592,23 @@
           "queryReplacement": "={{ [ $('Expirar ofertas').item.json.cliente_id, !!$json.id && !$json.error ] }}"
         }
       },
-      "id": "01fee6a0-cc45-4750-92ae-e0708dc32b35",
-      "name": "Contar aviso de vaga",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        -2016,
-        720
-      ],
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
+      "id": "3209d29e-3c5d-430c-afab-853457f6b450",
+      "name": "Pesquisas a enviar",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        -2464,
+        1168
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "SELECT a.id, a.cliente_id, a.nome_paciente, a.servico, a.inicio, a.fim, a.conversa_id, COALESCE(a.conta_id, 1) AS conta_id\nFROM agendamentos a\nWHERE a.status = 'confirmado' AND COALESCE(a.servico, '') <> 'BLOQUEIO' AND a.pesquisa_enviada_em IS NULL AND a.conversa_id IS NOT NULL\n  AND a.fim < now() AND a.fim > now() - interval '3 days'\n  AND a.cliente_id = ANY($1::text[])\nORDER BY a.fim LIMIT 200;",
@@ -607,26 +616,14 @@
           "queryReplacement": "={{ [ $json.ids_pesquisa ] }}"
         }
       },
-      "id": "3209d29e-3c5d-430c-afab-853457f6b450",
-      "name": "Pesquisas a enviar",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        -2464,
-        1168
-      ],
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// Escolhe quem recebe a pesquisa agora: passou o tempo escolhido pela clínica depois do fim da consulta,\n// sem passar de 30 horas desse ponto (senão perde o sentido). Uma por conversa por rodada.\nconst base = $('Preparar clientes').first().json;\nconst agora = Date.now();\nconst vistos = new Set();\nconst saida = [];\nfor (const it of $input.all()) {\n  const r = it.json;\n  if (!r || !r.id || !r.conversa_id) continue;\n  const c = (base.clientes || []).find(x => x.cliente_id === r.cliente_id);\n  if (!c || !c.pesquisa) continue;\n  const alvo = new Date(r.fim).getTime() + c.pesquisa_horas * 3600000;\n  if (agora < alvo || agora > alvo + 30 * 3600000) continue;\n  const chave = r.cliente_id + '|' + r.conversa_id;\n  if (vistos.has(chave)) continue;\n  vistos.add(chave);\n  const dia = d => new Intl.DateTimeFormat('sv-SE', { timeZone: c.fuso }).format(d);\n  const hoje = dia(new Date()), ontem = dia(new Date(agora - 86400000)), diaConsulta = dia(new Date(r.inicio));\n  const quando = diaConsulta === hoje ? 'de hoje' : (diaConsulta === ontem ? 'de ontem' : 'do dia ' + diaConsulta.split('-').reverse().slice(0, 2).join('/'));\n  const primeiro = String(r.nome_paciente || '').trim().split(/\\s+/)[0] || '';\n  const nome = primeiro ? primeiro.charAt(0).toUpperCase() + primeiro.slice(1).toLowerCase() : '';\n  const serv = String(r.servico || '').trim();\n  const mensagem = `Olá${nome ? ', ' + nome : ''}! Aqui é a assistente virtual de ${c.nome_exibicao}. Queremos saber como foi o seu atendimento ${quando}${serv ? ' (' + serv + ')' : ''}. De 0 a 10, que nota você dá? É só responder com o número.`;\n  saida.push({ json: { id: r.id, cliente_id: r.cliente_id, conta_id: r.conta_id, conversa_id: r.conversa_id, mensagem } });\n}\nreturn saida;\n"
-      },
       "id": "924c33e2-f621-4a7d-af9a-2f60c51ebbe9",
       "name": "Montar pesquisas",
       "type": "n8n-nodes-base.code",
@@ -634,9 +631,21 @@
       "position": [
         -2240,
         1168
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// Escolhe quem recebe a pesquisa agora: passou o tempo escolhido pela clínica depois do fim da consulta,\n// sem passar de 30 horas desse ponto (senão perde o sentido). Uma por conversa por rodada.\nconst base = $('Preparar clientes').first().json;\nconst agora = Date.now();\nconst vistos = new Set();\nconst saida = [];\nfor (const it of $input.all()) {\n  const r = it.json;\n  if (!r || !r.id || !r.conversa_id) continue;\n  const c = (base.clientes || []).find(x => x.cliente_id === r.cliente_id);\n  if (!c || !c.pesquisa) continue;\n  const alvo = new Date(r.fim).getTime() + c.pesquisa_horas * 3600000;\n  if (agora < alvo || agora > alvo + 30 * 3600000) continue;\n  const chave = r.cliente_id + '|' + r.conversa_id;\n  if (vistos.has(chave)) continue;\n  vistos.add(chave);\n  const dia = d => new Intl.DateTimeFormat('sv-SE', { timeZone: c.fuso }).format(d);\n  const hoje = dia(new Date()), ontem = dia(new Date(agora - 86400000)), diaConsulta = dia(new Date(r.inicio));\n  const quando = diaConsulta === hoje ? 'de hoje' : (diaConsulta === ontem ? 'de ontem' : 'do dia ' + diaConsulta.split('-').reverse().slice(0, 2).join('/'));\n  const primeiro = String(r.nome_paciente || '').trim().split(/\\s+/)[0] || '';\n  const nome = primeiro ? primeiro.charAt(0).toUpperCase() + primeiro.slice(1).toLowerCase() : '';\n  const serv = String(r.servico || '').trim();\n  const mensagem = `Olá${nome ? ', ' + nome : ''}! Aqui é a assistente virtual de ${c.nome_exibicao}. Queremos saber como foi o seu atendimento ${quando}${serv ? ' (' + serv + ')' : ''}. De 0 a 10, que nota você dá? É só responder com o número.`;\n  saida.push({ json: { id: r.id, cliente_id: r.cliente_id, conta_id: r.conta_id, conversa_id: r.conversa_id, mensagem } });\n}\nreturn saida;\n"
+      }
     },
     {
+      "id": "31a06606-43e6-4af3-92ab-20a3bb7ca435",
+      "name": "Ler conversa (pesquisa)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        -2016,
+        1168
+      ],
       "parameters": {
         "url": "=https://app.rxsync.com.br/api/v1/accounts/{{ $json.conta_id }}/conversations/{{ $json.conversa_id }}/messages",
         "authentication": "genericCredentialType",
@@ -650,26 +659,14 @@
           "timeout": 15000
         }
       },
-      "id": "31a06606-43e6-4af3-92ab-20a3bb7ca435",
-      "name": "Ler conversa (pesquisa)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        -2016,
-        1168
-      ],
       "credentials": {
         "httpHeaderAuth": {
           "id": "B9FHiff3DGB4kklv",
           "name": "Chatwoot - Bot Assistente RXSync"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// Não manda para quem pediu para não receber mensagens, e espera se a conversa está acontecendo agora.\nconst PARAR = /(\\bpar[ea]\\b|n[aã]o quero|sem interesse|n[aã]o tenho interesse|me (remov|tir)|descadastr|spam|n[aã]o me (chame|mande|incomod))/i;\nconst base = $('Montar pesquisas').all();\nconst agora = Math.floor(Date.now() / 1000);\nconst saida = [];\n$input.all().forEach((it, i) => {\n  const b = (base[i] || {}).json;\n  if (!b) return;\n  const raw = it.json || {};\n  const msgs = (raw.payload || raw.data?.payload || []).filter(m => m && !m.private && m.content).sort((x, y) => x.created_at - y.created_at);\n  const recebidas = msgs.filter(m => m.message_type === 0);\n  if (recebidas.slice(-5).some(m => PARAR.test(m.content))) { saida.push({ json: { ...b, enviar: false, motivo: 'pediu para não receber mensagens' }, pairedItem: { item: i } }); return; }\n  const ultima = msgs[msgs.length - 1];\n  if (ultima && agora - ultima.created_at < 2 * 3600) return;   // conversa ativa: tenta na próxima rodada\n  saida.push({ json: { ...b, enviar: true }, pairedItem: { item: i } });\n});\nreturn saida;\n"
-      },
       "id": "b7549757-5667-476a-87f0-aec0a937d1ce",
       "name": "Pode enviar a pesquisa?",
       "type": "n8n-nodes-base.code",
@@ -677,9 +674,20 @@
       "position": [
         -1792,
         1168
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// Não manda para quem pediu para não receber mensagens, e espera se a conversa está acontecendo agora.\nconst PARAR = /(\\bpar[ea]\\b|n[aã]o quero|sem interesse|n[aã]o tenho interesse|me (remov|tir)|descadastr|spam|n[aã]o me (chame|mande|incomod))/i;\nconst base = $('Montar pesquisas').all();\nconst agora = Math.floor(Date.now() / 1000);\nconst saida = [];\n$input.all().forEach((it, i) => {\n  const b = (base[i] || {}).json;\n  if (!b) return;\n  const raw = it.json || {};\n  const msgs = (raw.payload || raw.data?.payload || []).filter(m => m && !m.private && m.content).sort((x, y) => x.created_at - y.created_at);\n  const recebidas = msgs.filter(m => m.message_type === 0);\n  if (recebidas.slice(-5).some(m => PARAR.test(m.content))) { saida.push({ json: { ...b, enviar: false, motivo: 'pediu para não receber mensagens' }, pairedItem: { item: i } }); return; }\n  const ultima = msgs[msgs.length - 1];\n  if (ultima && agora - ultima.created_at < 2 * 3600) return;   // conversa ativa: tenta na próxima rodada\n  saida.push({ json: { ...b, enviar: true }, pairedItem: { item: i } });\n});\nreturn saida;\n"
+      }
     },
     {
+      "id": "f1233a8c-65da-428b-96b3-f21c37dccbca",
+      "name": "Enviar a pesquisa?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1568,
+        1168
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -704,17 +712,18 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "id": "f1233a8c-65da-428b-96b3-f21c37dccbca",
-      "name": "Enviar a pesquisa?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        -1568,
-        1168
-      ]
+      }
     },
     {
+      "id": "78f14631-1519-4240-afd1-1c4966a1d88e",
+      "name": "Enviar pesquisa",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueErrorOutput",
+      "position": [
+        -1344,
+        1072
+      ],
       "parameters": {
         "method": "POST",
         "url": "=https://app.rxsync.com.br/api/v1/accounts/{{ $json.conta_id }}/conversations/{{ $json.conversa_id }}/messages",
@@ -735,23 +744,23 @@
         },
         "options": {}
       },
-      "id": "78f14631-1519-4240-afd1-1c4966a1d88e",
-      "name": "Enviar pesquisa",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        -1344,
-        1072
-      ],
       "credentials": {
         "httpHeaderAuth": {
           "id": "B9FHiff3DGB4kklv",
           "name": "Chatwoot - Bot Assistente RXSync"
         }
-      },
-      "onError": "continueErrorOutput"
+      }
     },
     {
+      "id": "b9d89223-921b-4040-876a-6042a5a6a9f8",
+      "name": "Marcar pesquisa",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        -1120,
+        1264
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "UPDATE agendamentos SET pesquisa_enviada_em = now(), pesquisa_comentario = NULLIF($2::text, '') WHERE id = $1::bigint;",
@@ -759,23 +768,23 @@
           "queryReplacement": "={{ [ $('Pode enviar a pesquisa?').item.json.id, !$('Pode enviar a pesquisa?').item.json.enviar ? 'não enviada: ' + $('Pode enviar a pesquisa?').item.json.motivo : ($json.error ? 'não enviada: erro no envio' : '') ] }}"
         }
       },
-      "id": "b9d89223-921b-4040-876a-6042a5a6a9f8",
-      "name": "Marcar pesquisa",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        -1120,
-        1264
-      ],
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
+      "id": "1781f1b8-23d0-44f1-a090-f267cce1df74",
+      "name": "Contar pesquisa",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        -1120,
+        976
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "INSERT INTO uso_mensagens (cliente_id, dia, recebidas, enviadas) VALUES ($1::text, (now() AT TIME ZONE 'America/Sao_Paulo')::date, $2::int, $3::int) ON CONFLICT (cliente_id, dia) DO UPDATE SET recebidas = uso_mensagens.recebidas + EXCLUDED.recebidas, enviadas = uso_mensagens.enviadas + EXCLUDED.enviadas, atualizado_em = now();",
@@ -783,28 +792,14 @@
           "queryReplacement": "={{ [ $('Pode enviar a pesquisa?').item.json.cliente_id, 0, 1 ] }}"
         }
       },
-      "id": "1781f1b8-23d0-44f1-a090-f267cce1df74",
-      "name": "Contar pesquisa",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        -1120,
-        976
-      ],
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
-      "parameters": {
-        "content": "## Pesquisa de satisfação (Gestão e Enterprise)\nLigada no painel (aba Avaliações). Vai X horas depois do FIM da consulta, das 8h às 20h, uma vez por consulta, só em conversa que já existe. A resposta (nota) é tratada pela IA de Atendimento (ferramenta registrar_avaliacao).",
-        "height": 180,
-        "width": 420
-      },
       "id": "882d8617-1846-4598-a527-840c4a27ea23",
       "name": "Nota: pesquisa de satisfação",
       "type": "n8n-nodes-base.stickyNote",
@@ -812,7 +807,12 @@
       "position": [
         -2496,
         960
-      ]
+      ],
+      "parameters": {
+        "content": "## Pesquisa de satisfação (Gestão e Enterprise)\nLigada no painel (aba Avaliações). Vai X horas depois do FIM da consulta, das 8h às 20h, uma vez por consulta, só em conversa que já existe. A resposta (nota) é tratada pela IA de Atendimento (ferramenta registrar_avaliacao).",
+        "height": 180,
+        "width": 420
+      }
     }
   ],
   "connections": {

@@ -4,17 +4,27 @@
   "active": true,
   "nodes": [
     {
-      "parameters": {},
+      "id": "a67fb54c-422f-41bd-a566-0ab429bc93c2",
+      "name": "Falha em workflow",
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
       "position": [
         448,
         128
       ],
-      "id": "a67fb54c-422f-41bd-a566-0ab429bc93c2",
-      "name": "Falha em workflow"
+      "parameters": {}
     },
     {
+      "id": "67a90f19-5644-49f5-ab0c-eb331db4a859",
+      "name": "Bot Sistema",
+      "webhookId": "5c0100c2-88b6-4590-a0a2-552f162b05db",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "onError": "continueErrorOutput",
+      "position": [
+        672,
+        128
+      ],
       "parameters": {
         "chatId": "8929477057",
         "text": "=🔴 Falha no n8n\n\nWorkflow: {{ $json.workflow.name }}\nNó: {{ $json.execution.lastNodeExecuted }}\nErro: {{ $json.execution.error.message }}\n\n{{ $json.execution.url }}",
@@ -22,40 +32,6 @@
           "appendAttribution": false
         }
       },
-      "type": "n8n-nodes-base.telegram",
-      "typeVersion": 1.2,
-      "position": [
-        672,
-        128
-      ],
-      "id": "67a90f19-5644-49f5-ab0c-eb331db4a859",
-      "name": "Bot Sistema",
-      "webhookId": "5c0100c2-88b6-4590-a0a2-552f162b05db",
-      "credentials": {
-        "telegramApi": {
-          "id": "026qX9DKqtKWxMML",
-          "name": "Telegram account"
-        }
-      },
-      "onError": "continueErrorOutput"
-    },
-    {
-      "parameters": {
-        "chatId": "8929477057",
-        "text": "=⚠️ O bot Sistema não conseguiu enviar (você já mandou /start nele?). Segue a falha:\n\n🔴 Falha no n8n\n\nWorkflow: {{ $('Falha em workflow').item.json.workflow.name }}\nNó: {{ $('Falha em workflow').item.json.execution.lastNodeExecuted }}\nErro: {{ $('Falha em workflow').item.json.execution.error.message }}\n\n{{ $('Falha em workflow').item.json.execution.url }}",
-        "additionalFields": {
-          "appendAttribution": false
-        }
-      },
-      "type": "n8n-nodes-base.telegram",
-      "typeVersion": 1.2,
-      "position": [
-        928,
-        240
-      ],
-      "id": "2bb827c8-cef7-40b8-b41a-e3d1edd8eade",
-      "name": "Bot reserva",
-      "webhookId": "2f6d9a40-1c3b-4e7a-8f52-6b0e9d4c7a13",
       "credentials": {
         "telegramApi": {
           "id": "026qX9DKqtKWxMML",
@@ -64,19 +40,43 @@
       }
     },
     {
+      "id": "2bb827c8-cef7-40b8-b41a-e3d1edd8eade",
+      "name": "Bot reserva",
+      "webhookId": "2f6d9a40-1c3b-4e7a-8f52-6b0e9d4c7a13",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        928,
+        240
+      ],
       "parameters": {
-        "content": "## Falhas do n8n\n\nTodos os workflows mandam as falhas para cá. Não passa pelo 02 - Sistema - Notificações no Telegram de propósito: se ele quebrar, as falhas continuam chegando.\n\n**Para usar o bot Sistema:** abra o nó **Bot Sistema** e troque a credencial pela do bot novo (a mesma do nó Bot Sistema do 13). Se ele falhar, a falha chega pelo **Bot reserva** (o bot antigo).",
-        "height": 300,
-        "width": 380
+        "chatId": "8929477057",
+        "text": "=⚠️ O bot Sistema não conseguiu enviar (você já mandou /start nele?). Segue a falha:\n\n🔴 Falha no n8n\n\nWorkflow: {{ $('Falha em workflow').item.json.workflow.name }}\nNó: {{ $('Falha em workflow').item.json.execution.lastNodeExecuted }}\nErro: {{ $('Falha em workflow').item.json.execution.error.message }}\n\n{{ $('Falha em workflow').item.json.execution.url }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
       },
+      "credentials": {
+        "telegramApi": {
+          "id": "026qX9DKqtKWxMML",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "id": "7e42e6a6-e05c-4f24-b415-206b62aefbcd",
+      "name": "Leia-me",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         32,
         0
       ],
-      "id": "7e42e6a6-e05c-4f24-b415-206b62aefbcd",
-      "name": "Leia-me"
+      "parameters": {
+        "content": "## Falhas do n8n\n\nTodos os workflows mandam as falhas para cá. Não passa pelo 02 - Sistema - Notificações no Telegram de propósito: se ele quebrar, as falhas continuam chegando.\n\n**Para usar o bot Sistema:** abra o nó **Bot Sistema** e troque a credencial pela do bot novo (a mesma do nó Bot Sistema do 13). Se ele falhar, a falha chega pelo **Bot reserva** (o bot antigo).",
+        "height": 300,
+        "width": 380
+      }
     }
   ],
   "connections": {

@@ -1,6 +1,6 @@
 {
   "id": "h3mha5Vz9UKKlWZM",
-  "name": "02 - Sistema - Notificações no Telegram",
+  "name": "13 - Notificações",
   "active": true,
   "nodes": [
     {
@@ -604,7 +604,6 @@
   },
   "settings": {
     "executionOrder": "v1",
-    "binaryMode": "separate",
-    "errorWorkflow": "lOXNywTs0XXrWmuu"
+    "binaryMode": "separate"
   }
 }
