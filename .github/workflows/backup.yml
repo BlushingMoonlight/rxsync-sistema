@@ -4,6 +4,10 @@ on:
   schedule:
     - cron: '0 9 * * *'   # 6h da manhã (Brasília)
   workflow_dispatch:
+  # O Claude pede uma cópia na hora mudando este arquivo (antes de editar um workflow).
+  push:
+    branches: [main]
+    paths: ['.github/backup-agora']
 
 permissions:
   contents: write
