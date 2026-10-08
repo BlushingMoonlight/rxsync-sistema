@@ -33,16 +33,20 @@ jobs:
           node-version: 22
       - name: Conferir arquivos
         run: node scripts/verificar.mjs
-      - name: 1. Aplicar SQL novos no banco
-        run: node scripts/aplicar_sql.mjs
-      - name: 2. Publicar workflows alterados no n8n
+      - name: Listar workflows alterados
+        id: lista
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            if [ "${{ inputs.todos }}" = "true" ]; then node scripts/publicar_n8n.mjs --todos; else echo "Nada a publicar (marque 'todos' para publicar tudo)."; fi
-            exit 0
+            if [ "${{ inputs.todos }}" = "true" ]; then ls n8n/*.json > /tmp/alterados.txt; else : > /tmp/alterados.txt; fi
+          else
+            ANTES="${{ github.event.before }}"
+            if [ -z "$ANTES" ] || echo "$ANTES" | grep -qE '^0+$'; then : > /tmp/alterados.txt
+            else git diff --name-only --diff-filter=AM "$ANTES" "${{ github.sha }}" -- n8n/ > /tmp/alterados.txt; fi
           fi
-          ANTES="${{ github.event.before }}"
-          if [ -z "$ANTES" ] || echo "$ANTES" | grep -qE '^0+$'; then echo "Primeiro envio: nenhum workflow publicado."; exit 0; fi
-          git diff --name-only --diff-filter=AM "$ANTES" "${{ github.sha }}" -- n8n/ > /tmp/alterados.txt
           echo "Alterados:"; cat /tmp/alterados.txt
-          node scripts/publicar_n8n.mjs --lista /tmp/alterados.txt
+      - name: 1. Publicar o workflow que recebe os SQL (se mudou)
+        run: node scripts/publicar_n8n.mjs --lista /tmp/alterados.txt --infra
+      - name: 2. Aplicar SQL novos no banco
+        run: node scripts/aplicar_sql.mjs
+      - name: 3. Publicar os outros workflows alterados
+        run: node scripts/publicar_n8n.mjs --lista /tmp/alterados.txt --resto

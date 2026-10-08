@@ -1,5 +1,6 @@
 {
   "name": "00 - Aplicar SQL (GitHub)",
+  "active": true,
   "nodes": [
     {
       "parameters": {
@@ -124,6 +125,5 @@
   "settings": {
     "executionOrder": "v1",
     "errorWorkflow": "lOXNywTs0XXrWmuu"
-  },
-  "pinData": {}
+  }
 }

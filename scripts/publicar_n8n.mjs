@@ -10,6 +10,10 @@ const args = process.argv.slice(2);
 let arquivos = [];
 if (args[0] === '--todos') arquivos = fs.readdirSync('n8n').filter(f => f.endsWith('.json')).map(f => path.join('n8n', f));
 else if (args[0] === '--lista') arquivos = fs.readFileSync(args[1], 'utf8').split('\n').map(s => s.trim()).filter(f => f.startsWith('n8n/') && f.endsWith('.json') && fs.existsSync(f));
+// --infra: só os workflows "00 - ..." (o que recebe os SQL), que vão antes do SQL. --resto: todos os outros.
+const filtro = args.includes('--infra') ? 'infra' : (args.includes('--resto') ? 'resto' : '');
+const ehInfra = f => /^00 - /.test(path.basename(f));
+if (filtro) arquivos = arquivos.filter(f => (filtro === 'infra') === ehInfra(f));
 if (!arquivos.length) { console.log('Nenhum workflow para publicar.'); process.exit(0); }
 
 const vivos = await listarWorkflows();
