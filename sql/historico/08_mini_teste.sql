@@ -1,7 +1,8 @@
--- Mini teste do site (index.html, seção "Teste a assistente agora")
--- Rodar uma vez no Postgres da RXSync, antes de ativar o workflow "11 - Mini teste do site".
+-- RXSync: mini teste da assistente na página inicial do site.
 -- Guarda cada teste: dados que o visitante preencheu, a agenda de exemplo, a conversa e o agendamento.
 -- O próprio workflow apaga testes com mais de 90 dias (prazo informado na Política de Privacidade).
+-- Usada pelo workflow 40.
+-- Pode rodar de novo sem problema: não apaga nada.
 
 CREATE TABLE IF NOT EXISTS mini_teste (
   id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),

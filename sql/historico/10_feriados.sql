@@ -1,7 +1,7 @@
--- Feriados na agenda da RXSync
--- Rodar uma vez no Postgres da RXSync (pode rodar de novo: recria só as regras de feriados).
--- Regras de feriados nacionais, estaduais e municipais (5.570 municípios, fonte: github.com/joaopbini/feriados-brasil, licença MIT)
--- e pontos facultativos. Datas móveis (Carnaval, Sexta-feira Santa, Corpus Christi...) são calculadas pela Páscoa de cada ano.
+-- RXSync: feriados nacionais, estaduais e municipais na agenda (5.570 municípios, fonte: github.com/joaopbini/feriados-brasil, licença MIT) e pontos facultativos.
+-- Datas móveis (Carnaval, Sexta-feira Santa, Corpus Christi...) são calculadas pela Páscoa de cada ano.
+-- Usada pelos workflows 10, 24, 25 e 31.
+-- Pode rodar de novo sem problema: recria só as regras de feriados.
 
 CREATE TABLE IF NOT EXISTS feriados_regras (
   id          serial PRIMARY KEY,

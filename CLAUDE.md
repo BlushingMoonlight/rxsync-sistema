@@ -9,6 +9,7 @@
 - Renomear nó exige atualizar as ligações e todas as referências `$('Nome')`. O `verificar.mjs` acusa referência quebrada.
 - `n8n/`: formato da cópia (`id`, `name`, `active`, `nodes`, `connections`, `settings`). Mantenha o `id`. Nunca troque credenciais sem pedido.
 - `sql/`: próximo número (`003_assunto.sql`). Um arquivo aplicado nunca é editado; para corrigir, crie outro. Sem `BEGIN/COMMIT` (o arquivo inteiro já roda numa transação). Evite `CREATE INDEX CONCURRENTLY`.
+- `sql/historico/`: estrutura do banco até a criação do repositório, idêntica à produção (conferido em 08/10/2026). Ordem e origem de cada tabela no `LEIA-ME.md`. Novos arquivos `sql/` seguem o mesmo modelo: cabeçalho (o que é, quem usa, pode rodar de novo), `IF NOT EXISTS` e um comentário por coluna.
 - Banco (Postgres). Tabelas: `cadastro` (antes a planilha), `faq`, `nichos`, `agendamentos`, `grade_horarios`, `fila_espera`, `uso_mensagens`, `integracoes_agenda`, `feriados_regras`, `feriados_config`, `mini_teste`, `config_segredos`, `deploy_sql`. Gravação em `cadastro`/`faq`/`nichos`: `rx_tabela_atualizar(tabela, chave, dados)` e `rx_tabela_inserir(tabela, dados)`. As antigas `rx_planilha_*` estão aposentadas e podem sair num SQL futuro.
 - Guarde CPF, CNPJ e telefones só com dígitos (o apóstrofo era coisa da planilha).
 - Antes de abrir o PR: `node scripts/verificar.mjs`.

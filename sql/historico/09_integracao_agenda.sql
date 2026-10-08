@@ -1,5 +1,6 @@
--- Integração de agenda com plataformas externas (por enquanto: Reservio)
--- Rodar uma vez no Postgres da RXSync, antes de importar o workflow "12 - Integração de agenda".
+-- RXSync: integração da agenda com plataformas externas (por enquanto, Reservio) e chave de criptografia dos tokens.
+-- Usada pelos workflows 12, 24, 25 e 31. Depende de 01_agendamentos.sql.
+-- Pode rodar de novo sem problema: não apaga nada.
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
@@ -33,16 +34,13 @@ CREATE TABLE IF NOT EXISTS integracoes_agenda (
   ultima_sync    timestamptz,
   status         text NOT NULL DEFAULT 'novo',   -- novo | ok | erro
   ultimo_erro    text,
-  importar_horarios boolean NOT NULL DEFAULT true, -- usar os horários de atendimento da plataforma na grade da RXSync
-  horarios       jsonb,                          -- última grade importada
-  horarios_em    timestamptz,
   conectado_em   timestamptz NOT NULL DEFAULT now(),
   atualizado_em  timestamptz NOT NULL DEFAULT now()
 );
 
--- (se a tabela já existia de uma versão anterior deste arquivo)
-ALTER TABLE integracoes_agenda ADD COLUMN IF NOT EXISTS importar_horarios boolean NOT NULL DEFAULT true;
-ALTER TABLE integracoes_agenda ADD COLUMN IF NOT EXISTS horarios jsonb;
+-- Horários de atendimento importados da plataforma (acrescentados depois da primeira versão)
+ALTER TABLE integracoes_agenda ADD COLUMN IF NOT EXISTS importar_horarios boolean NOT NULL DEFAULT true; -- usar os horários da plataforma na grade da RXSync
+ALTER TABLE integracoes_agenda ADD COLUMN IF NOT EXISTS horarios jsonb;                                  -- última grade importada
 ALTER TABLE integracoes_agenda ADD COLUMN IF NOT EXISTS horarios_em timestamptz;
 
 -- Vínculo de cada consulta com a plataforma externa

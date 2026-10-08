@@ -1,6 +1,7 @@
--- RXSync: contador de mensagens por cliente (franquia do Anexo I, cláusulas 4.6 e 11.4).
--- Rodar UMA vez no Postgres RXSync ANTES de subir os workflows do Lote 13.
+-- RXSync: contador de mensagens por cliente e dia (franquia do Anexo I, cláusulas 4.6 e 11.4).
+-- Usada pelos workflows 10, 11, 13, 24, 25 e 31.
 -- Pode rodar de novo sem problema: não apaga nada.
+
 CREATE TABLE IF NOT EXISTS uso_mensagens (
     cliente_id    text        NOT NULL,
     dia           date        NOT NULL,              -- dia no horário de Brasília
