@@ -42,7 +42,7 @@ Nos textos, um workflow é citado pelo número ("o workflow 30").
 |---|---|---|
 | `n8n/` | um arquivo por workflow | o workflow é atualizado no n8n e religado |
 | `sql/` | mudanças do banco, numeradas (`001_assunto.sql`) | cada arquivo roda **uma vez**, em ordem, inteiro ou nada |
-| `sql/historico/` | SQL rodados à mão antes deste repositório | nada (só registro) |
+| `sql/historico/` | a estrutura do banco até a criação do repositório, um arquivo por assunto (`01_…` a `11_…`), no mesmo modelo dos novos | nada (registro e instalação do zero) |
 | `instalacao/` | o que foi configurado uma única vez | nada |
 | `scripts/` | publicação, cópia diária e conferência | — |
 

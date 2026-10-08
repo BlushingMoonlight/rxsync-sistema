@@ -1,5 +1,7 @@
--- RXSync: registro das fotos e PDFs que a assistente leu (Lote 15, plano Gestão).
--- Rodar UMA vez no Postgres RXSync ANTES de subir os workflows. Pode rodar de novo: não apaga nada.
+-- RXSync: fotos e PDFs que a assistente leu (plano Gestão).
+-- Usada pelos workflows 10, 13, 24, 25 e 31.
+-- Pode rodar de novo sem problema: não apaga nada.
+
 CREATE TABLE IF NOT EXISTS documentos_recebidos (
     id           bigserial   PRIMARY KEY,
     cliente_id   text        NOT NULL,

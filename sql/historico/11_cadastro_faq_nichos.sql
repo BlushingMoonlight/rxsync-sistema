@@ -1,8 +1,9 @@
--- RXSync: a planilha Base_RXSync passa a morar no Postgres.
--- Cria as tabelas cadastro, faq e nichos com as mesmas colunas das abas, e as funções que os workflows usam para gravar.
+-- RXSync: tabelas cadastro, faq e nichos (vieram das abas da antiga planilha Base_RXSync) e as funções de gravação.
+-- Todas as colunas são texto, como na planilha (vazio = ''). row_number guarda a ordem das linhas.
+-- As funções rx_planilha_* foram trocadas por rx_tabela_* em sql/002 e ficam aqui só como registro.
+-- Usada por quase todos os workflows.
+-- Pode rodar de novo sem problema: não apaga nada.
 SET client_min_messages = warning;
--- Pode rodar mais de uma vez: não apaga nem duplica nada.
--- Todas as colunas são texto, como na planilha (vazio = ''). row_number guarda a ordem das linhas, como o Google Sheets.
 
 CREATE TABLE IF NOT EXISTS cadastro (
   row_number serial,
