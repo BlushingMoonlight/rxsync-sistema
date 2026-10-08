@@ -1,4 +1,4 @@
-name: Cópia diária do n8n
+name: Cópia diária do n8n e do banco
 
 on:
   schedule:
@@ -22,6 +22,7 @@ jobs:
     env:
       N8N_URL: ${{ secrets.N8N_URL }}
       N8N_API_KEY: ${{ secrets.N8N_API_KEY }}
+      DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -29,11 +30,13 @@ jobs:
           node-version: 22
       - name: Copiar workflows do n8n
         run: node scripts/backup_n8n.mjs
+      - name: Copiar a estrutura do banco (sem dados)
+        run: node scripts/estrutura_banco.mjs
       - name: Guardar no repositório
         run: |
           git config user.name "rxsync-backup"
           git config user.email "backup@rxsync.com.br"
-          git add -A n8n
-          if git diff --cached --quiet; then echo "Nada mudou no n8n."; exit 0; fi
-          git commit -m "[backup] cópia do n8n $(TZ=America/Sao_Paulo date '+%d/%m/%Y %H:%M')"
+          git add -A n8n banco
+          if git diff --cached --quiet; then echo "Nada mudou no n8n nem no banco."; exit 0; fi
+          git commit -m "[backup] cópia do n8n e do banco $(TZ=America/Sao_Paulo date '+%d/%m/%Y %H:%M')"
           git push

@@ -13,6 +13,7 @@ Nome sempre no formato **`NN - Área - Nome`**. O número diz a área:
 | 00 | Sistema - Aplicar SQL (GitHub) | recebe do GitHub os arquivos de `sql/` e roda no banco |
 | 01 | Sistema - Alerta de erro | avisa no Telegram quando qualquer workflow falha |
 | 02 | Sistema - Notificações no Telegram | distribui os avisos internos entre os bots do Telegram |
+| 03 | Sistema - Estrutura do banco (GitHub) | entrega ao GitHub a estrutura do Postgres (sem dados) |
 | **10–19 · Atendimento** | | |
 | 10 | Atendimento - IA de atendimento | a assistente que conversa com os pacientes no WhatsApp |
 | 11 | Atendimento - Lembretes e fila de espera | lembretes de consulta e vagas da lista de espera |
@@ -41,6 +42,7 @@ Nos textos, um workflow é citado pelo número ("o workflow 30").
 | Pasta | O que tem | O que acontece quando muda na `main` |
 |---|---|---|
 | `n8n/` | um arquivo por workflow | o workflow é atualizado no n8n e religado |
+| `banco/` | `estrutura.sql`: retrato diário da estrutura do Postgres (tabelas, colunas, índices, funções), **sem dados** | nada (só leitura) |
 | `sql/` | mudanças do banco, numeradas (`001_assunto.sql`) | cada arquivo roda **uma vez**, em ordem, inteiro ou nada |
 | `sql/historico/` | SQL rodados à mão antes deste repositório | nada (só registro) |
 | `instalacao/` | o que foi configurado uma única vez | nada |
@@ -48,7 +50,7 @@ Nos textos, um workflow é citado pelo número ("o workflow 30").
 
 Ordem da publicação: o workflow 00 (se mudou), depois o SQL, depois os outros workflows. Se o SQL falhar, nenhum workflow é publicado.
 
-**Todo dia às 6h** o GitHub copia os workflows do n8n para a pasta `n8n/` (commits `[backup]`).
+**Todo dia às 6h** o GitHub copia os workflows do n8n para a pasta `n8n/` e a estrutura do banco para `banco/estrutura.sql` (commits `[backup]`).
 Assim, o que for mudado direto na tela do n8n também fica guardado aqui.
 
 ## No dia a dia

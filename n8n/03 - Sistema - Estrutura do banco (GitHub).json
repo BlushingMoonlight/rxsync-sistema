@@ -1,0 +1,129 @@
+{
+  "name": "03 - Sistema - Estrutura do banco (GitHub)",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "estrutura-banco",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c581588b-c55a-42db-8d33-968acae24602",
+      "name": "Webhook",
+      "webhookId": "231db67c-868b-4014-bbf8-d927fc82eb0e"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT rx_estrutura_banco($1) AS estrutura;",
+        "options": {
+          "queryReplacement": "={{ [ String($json.headers['x-deploy-token'] || '') ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        240,
+        0
+      ],
+      "id": "f840a5e4-c8cd-4cec-af6e-7a90c5a52eb1",
+      "name": "Ler estrutura do banco",
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, estrutura: $json.estrutura }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        500,
+        -100
+      ],
+      "id": "81f5fdb7-06ea-4f3a-bc4f-23182d5c42dd",
+      "name": "Responder estrutura"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, erro: String(($json.error && ($json.error.message || $json.error)) || $json.message || 'erro desconhecido') }) }}",
+        "options": {
+          "responseCode": 403
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        500,
+        100
+      ],
+      "id": "44a6f98c-3789-4828-aab2-f38180547404",
+      "name": "Responder erro"
+    },
+    {
+      "parameters": {
+        "content": "## Estrutura do banco (para o GitHub)\n\nTodo dia, junto com a cópia do n8n, o GitHub pede aqui a **estrutura** do Postgres (tabelas, colunas, índices e funções) e guarda em `banco/estrutura.sql`.\n\nSó estrutura: **nenhum dado** de cliente ou paciente sai daqui. Protegido pelo mesmo token da publicação (config_segredos › deploy_token).",
+        "height": 260,
+        "width": 400
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        -140
+      ],
+      "id": "63e3dbf7-1b4c-4902-96be-44a842178f8a",
+      "name": "Leia-me"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Ler estrutura do banco",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler estrutura do banco": {
+      "main": [
+        [
+          {
+            "node": "Responder estrutura",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "lOXNywTs0XXrWmuu"
+  }
+}
