@@ -1,0 +1,48 @@
+name: Publicar no banco e no n8n
+
+on:
+  push:
+    branches: [main]
+    paths: ['n8n/**', 'sql/**']
+  workflow_dispatch:
+    inputs:
+      todos:
+        description: 'Publicar TODOS os workflows (não só os alterados)'
+        type: boolean
+        default: false
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    # Cópias automáticas do n8n ([backup]) não precisam ser publicadas de volta.
+    if: ${{ !contains(github.event.head_commit.message, '[backup]') }}
+    runs-on: ubuntu-latest
+    env:
+      N8N_URL: ${{ secrets.N8N_URL }}
+      N8N_API_KEY: ${{ secrets.N8N_API_KEY }}
+      DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Conferir arquivos
+        run: node scripts/verificar.mjs
+      - name: 1. Aplicar SQL novos no banco
+        run: node scripts/aplicar_sql.mjs
+      - name: 2. Publicar workflows alterados no n8n
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            if [ "${{ inputs.todos }}" = "true" ]; then node scripts/publicar_n8n.mjs --todos; else echo "Nada a publicar (marque 'todos' para publicar tudo)."; fi
+            exit 0
+          fi
+          ANTES="${{ github.event.before }}"
+          if [ -z "$ANTES" ] || echo "$ANTES" | grep -qE '^0+$'; then echo "Primeiro envio: nenhum workflow publicado."; exit 0; fi
+          git diff --name-only --diff-filter=AM "$ANTES" "${{ github.sha }}" -- n8n/ > /tmp/alterados.txt
+          echo "Alterados:"; cat /tmp/alterados.txt
+          node scripts/publicar_n8n.mjs --lista /tmp/alterados.txt

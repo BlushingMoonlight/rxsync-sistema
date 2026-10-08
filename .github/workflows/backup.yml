@@ -1,0 +1,35 @@
+name: Cópia diária do n8n
+
+on:
+  schedule:
+    - cron: '0 9 * * *'   # 6h da manhã (Brasília)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  copiar:
+    runs-on: ubuntu-latest
+    env:
+      N8N_URL: ${{ secrets.N8N_URL }}
+      N8N_API_KEY: ${{ secrets.N8N_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Copiar workflows do n8n
+        run: node scripts/backup_n8n.mjs
+      - name: Guardar no repositório
+        run: |
+          git config user.name "rxsync-backup"
+          git config user.email "backup@rxsync.com.br"
+          git add -A n8n
+          if git diff --cached --quiet; then echo "Nada mudou no n8n."; exit 0; fi
+          git commit -m "[backup] cópia do n8n $(TZ=America/Sao_Paulo date '+%d/%m/%Y %H:%M')"
+          git push
