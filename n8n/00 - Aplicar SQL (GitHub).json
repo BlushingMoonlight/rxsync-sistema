@@ -1,0 +1,129 @@
+{
+  "name": "00 - Aplicar SQL (GitHub)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "aplicar-sql",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "1f8bfddb-9a33-4f2c-adc7-cdb64e2ef182",
+      "name": "Receber do GitHub",
+      "webhookId": "356652bc-fb36-4da1-b561-30bb5cfe1025"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT rx_aplicar_sql($1, $2, $3) AS resultado;",
+        "options": {
+          "queryReplacement": "={{ [ String($json.headers['x-deploy-token'] || ''), String($json.body.arquivo || ''), String($json.body.sql || '') ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        240,
+        0
+      ],
+      "id": "1ce7cea9-35a0-4c20-b663-352abd921a97",
+      "name": "Aplicar no banco",
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, resultado: $json.resultado }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        500,
+        -100
+      ],
+      "id": "6df4dbe3-610d-413c-8f76-090914990427",
+      "name": "Responder ok"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, erro: String(($json.error && ($json.error.message || $json.error)) || $json.message || 'erro desconhecido') }) }}",
+        "options": {
+          "responseCode": 500
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        500,
+        100
+      ],
+      "id": "875ef72b-b0de-4765-ba14-f9a43239cc78",
+      "name": "Responder erro"
+    },
+    {
+      "parameters": {
+        "content": "## Aplicar SQL (vem do GitHub)\n\nQuando um arquivo novo entra na pasta **sql/** do repositório rxsync-sistema, o GitHub manda para cá e ele roda no Postgres **uma única vez**, inteiro ou nada.\n\nSó aceita pedidos com o token guardado em config_segredos (deploy_token), o mesmo do secret DEPLOY_TOKEN do GitHub. Deixe sempre **ativo**.",
+        "height": 260,
+        "width": 380
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -140
+      ],
+      "id": "b2b3665c-6065-43de-b84d-b43fc3e9aa8b",
+      "name": "Leia-me"
+    }
+  ],
+  "connections": {
+    "Receber do GitHub": {
+      "main": [
+        [
+          {
+            "node": "Aplicar no banco",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aplicar no banco": {
+      "main": [
+        [
+          {
+            "node": "Responder ok",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "lOXNywTs0XXrWmuu"
+  },
+  "pinData": {}
+}
