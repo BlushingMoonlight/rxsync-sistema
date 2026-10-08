@@ -8,6 +8,12 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   if (nomes.has(w.name)) erro(`"${w.name}" aparece em ${nomes.get(w.name)} e em ${f}`); nomes.set(w.name, f);
   const nos = new Set(w.nodes.map(n => n.name));
   if (nos.size !== w.nodes.length) erro(`${f}: dois nós com o mesmo nome`);
+  // Toda referência $('Nó') precisa apontar para um nó que existe neste workflow.
+  const textos = []; (function junta(o) { if (typeof o === 'string') textos.push(o); else if (o && typeof o === 'object') Object.values(o).forEach(junta); })(w.nodes.map(n => n.parameters));
+  for (const t of textos) for (const m of t.matchAll(/\$\(\s*(['"])(.+?)\1\s*\)/g)) if (!nos.has(m[2])) erro(`${f}: referência ao nó "${m[2]}", que não existe`);
+  // Padrão do nome: "NN - Área - Nome" e arquivo com o mesmo nome.
+  if (!/^\d{2} - (Sistema|Atendimento|Clientes|Financeiro|Site) - \S/.test(w.name)) erro(`${f}: nome fora do padrão "NN - Área - Nome" ("${w.name}")`);
+  if (f !== w.name.replace(/[\/\\:*?"<>|]/g, '_') + '.json') erro(`${f}: o arquivo deveria se chamar "${w.name}.json"`);
   for (const [de, saidas] of Object.entries(w.connections || {})) {
     if (!nos.has(de)) erro(`${f}: ligação sai de um nó que não existe ("${de}")`);
     for (const lista of Object.values(saidas)) for (const s of lista || []) for (const c of s || []) if (!nos.has(c.node)) erro(`${f}: ligação para nó inexistente ("${c.node}")`);

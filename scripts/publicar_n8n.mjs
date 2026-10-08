@@ -4,7 +4,7 @@
 // Acha o workflow pelo id do arquivo; se não achar, pelo nome; se não existir, cria.
 // Se o arquivo diz "active": true, o workflow fica ativo (e é religado para valer a versão nova).
 import fs from 'node:fs'; import path from 'node:path';
-import { api, listarWorkflows, corpoWorkflow, exigirConfig } from './n8n_api.mjs';
+import { api, listarWorkflows, corpoWorkflow, SETTINGS_BASICAS, exigirConfig } from './n8n_api.mjs';
 exigirConfig();
 const args = process.argv.slice(2);
 let arquivos = [];
@@ -27,14 +27,19 @@ for (const arq of arquivos) {
       if (mesmos.length > 1) throw new Error(`existem ${mesmos.length} workflows chamados "${w.name}" no n8n. Apague as cópias e rode de novo.`);
       alvo = mesmos[0];
     }
-    const corpo = corpoWorkflow(w);
+    // Manda as configurações completas; se esta versão do n8n recusar alguma, manda só as básicas.
+    const enviar = async (metodo, caminho) => {
+      try { return await api(metodo, caminho, corpoWorkflow(w)); }
+      catch (e) { if (!/HTTP 400/.test(e.message) || !/propert/i.test(e.message)) throw e; return await api(metodo, caminho, corpoWorkflow(w, SETTINGS_BASICAS)); }
+    };
     let id, estavaAtivo = false;
     if (alvo) {
       id = alvo.id; estavaAtivo = !!alvo.active;
       if (estavaAtivo) await api('POST', `/workflows/${id}/deactivate`);
-      await api('PUT', `/workflows/${id}`, corpo);
+      try { await enviar('PUT', `/workflows/${id}`); }
+      catch (e) { if (estavaAtivo) await api('POST', `/workflows/${id}/activate`).catch(() => {}); throw e; }  // falhou: religa a versão que estava no ar
     } else {
-      const novo = await api('POST', '/workflows', corpo);
+      const novo = await enviar('POST', '/workflows');
       id = novo.id;
     }
     const ativar = w.active === undefined ? estavaAtivo : !!w.active;

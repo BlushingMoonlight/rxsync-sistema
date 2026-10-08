@@ -1,11 +1,11 @@
 {
   "id": "nzHXgz3qLs7oKgV4",
-  "name": "10 - Assistente do dono",
+  "name": "13 - Atendimento - Assistente do dono",
   "active": true,
   "nodes": [
     {
       "parameters": {
-        "content": "## Assistente do dono (plano Gestão)\nConversa com o dono/equipe pelo **painel** (Conta › Assistente de gestão) e pelo **WhatsApp da clínica** (o IA de Atendimento desvia para cá quando a mensagem vem de um número em `dono_whatsapp`).\nConsultas vão direto ao 5/9 (webhook autoedicao). Alterações passam pelo webhook interno `assistente-dono-acao`, que confere se `dono_pode_editar = SIM`.\nLimite diário: coluna `dono_limite_dia` (vazio = 60 perguntas).",
+        "content": "## Assistente do dono (plano Gestão)\nConversa com o dono/equipe pelo **painel** (Conta › Assistente de gestão) e pelo **WhatsApp da clínica** (o IA de Atendimento desvia para cá quando a mensagem vem de um número em `dono_whatsapp`).\nConsultas vão direto ao workflow 24 (webhook autoedicao). Alterações passam pelo webhook interno `assistente-dono-acao`, que confere se `dono_pode_editar = SIM`.\nLimite diário: coluna `dono_limite_dia` (vazio = 60 perguntas).",
         "height": 240,
         "width": 560
       },
@@ -220,7 +220,7 @@
         }
       },
       "id": "b02e279f-bdf5-40e6-a5bc-bb753b638abc",
-      "name": "AI Agent (dono)",
+      "name": "Agente IA (dono)",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 2.1,
       "position": [
@@ -242,7 +242,7 @@
         }
       },
       "id": "3fb6b9b3-3aa4-40c5-ae08-ba4e6cd69112",
-      "name": "OpenAI Chat Model (dono)",
+      "name": "Modelo OpenAI (dono)",
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.2,
       "position": [
@@ -640,7 +640,7 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ ok: true, resposta: String(($('AI Agent (dono)').first().json || {}).output || '').trim() || 'Não consegui responder agora. Tente de novo em instantes.' }) }}",
+        "responseBody": "={{ JSON.stringify({ ok: true, resposta: String(($('Agente IA (dono)').first().json || {}).output || '').trim() || 'Não consegui responder agora. Tente de novo em instantes.' }) }}",
         "options": {}
       },
       "id": "b6e97643-d51a-492f-aadf-a206083d48a7",
@@ -654,7 +654,7 @@
     },
     {
       "parameters": {
-        "content": "## Ações do assistente\nTodas as alterações passam por aqui. Confere a chave interna e `dono_pode_editar`, e repassa ao 5/9 (mesmas validações do painel: grade, conflito de horário, campos permitidos). Recado a paciente vai pelo Chatwoot, só para consultas da própria clínica.",
+        "content": "## Ações do assistente\nTodas as alterações passam por aqui. Confere a chave interna e `dono_pode_editar`, e repassa ao workflow 24 (mesmas validações do painel: grade, conflito de horário, campos permitidos). Recado a paciente vai pelo Chatwoot, só para consultas da própria clínica.",
         "height": 200,
         "width": 520
       },
@@ -1164,11 +1164,11 @@
     }
   ],
   "connections": {
-    "OpenAI Chat Model (dono)": {
+    "Modelo OpenAI (dono)": {
       "ai_languageModel": [
         [
           {
-            "node": "AI Agent (dono)",
+            "node": "Agente IA (dono)",
             "type": "ai_languageModel",
             "index": 0
           }
@@ -1179,7 +1179,7 @@
       "ai_tool": [
         [
           {
-            "node": "AI Agent (dono)",
+            "node": "Agente IA (dono)",
             "type": "ai_tool",
             "index": 0
           }
@@ -1190,7 +1190,7 @@
       "ai_tool": [
         [
           {
-            "node": "AI Agent (dono)",
+            "node": "Agente IA (dono)",
             "type": "ai_tool",
             "index": 0
           }
@@ -1201,7 +1201,7 @@
       "ai_tool": [
         [
           {
-            "node": "AI Agent (dono)",
+            "node": "Agente IA (dono)",
             "type": "ai_tool",
             "index": 0
           }
@@ -1212,7 +1212,7 @@
       "ai_tool": [
         [
           {
-            "node": "AI Agent (dono)",
+            "node": "Agente IA (dono)",
             "type": "ai_tool",
             "index": 0
           }
@@ -1223,7 +1223,7 @@
       "ai_tool": [
         [
           {
-            "node": "AI Agent (dono)",
+            "node": "Agente IA (dono)",
             "type": "ai_tool",
             "index": 0
           }
@@ -1234,7 +1234,7 @@
       "ai_tool": [
         [
           {
-            "node": "AI Agent (dono)",
+            "node": "Agente IA (dono)",
             "type": "ai_tool",
             "index": 0
           }
@@ -1245,7 +1245,7 @@
       "ai_tool": [
         [
           {
-            "node": "AI Agent (dono)",
+            "node": "Agente IA (dono)",
             "type": "ai_tool",
             "index": 0
           }
@@ -1256,7 +1256,7 @@
       "ai_tool": [
         [
           {
-            "node": "AI Agent (dono)",
+            "node": "Agente IA (dono)",
             "type": "ai_tool",
             "index": 0
           }
@@ -1267,7 +1267,7 @@
       "ai_tool": [
         [
           {
-            "node": "AI Agent (dono)",
+            "node": "Agente IA (dono)",
             "type": "ai_tool",
             "index": 0
           }
@@ -1278,7 +1278,7 @@
       "ai_tool": [
         [
           {
-            "node": "AI Agent (dono)",
+            "node": "Agente IA (dono)",
             "type": "ai_tool",
             "index": 0
           }
@@ -1289,7 +1289,7 @@
       "ai_tool": [
         [
           {
-            "node": "AI Agent (dono)",
+            "node": "Agente IA (dono)",
             "type": "ai_tool",
             "index": 0
           }
@@ -1300,7 +1300,7 @@
       "ai_tool": [
         [
           {
-            "node": "AI Agent (dono)",
+            "node": "Agente IA (dono)",
             "type": "ai_tool",
             "index": 0
           }
@@ -1311,7 +1311,7 @@
       "ai_tool": [
         [
           {
-            "node": "AI Agent (dono)",
+            "node": "Agente IA (dono)",
             "type": "ai_tool",
             "index": 0
           }
@@ -1322,7 +1322,7 @@
       "ai_tool": [
         [
           {
-            "node": "AI Agent (dono)",
+            "node": "Agente IA (dono)",
             "type": "ai_tool",
             "index": 0
           }
@@ -1406,7 +1406,7 @@
       "main": [
         [
           {
-            "node": "AI Agent (dono)",
+            "node": "Agente IA (dono)",
             "type": "main",
             "index": 0
           }
@@ -1420,7 +1420,7 @@
         ]
       ]
     },
-    "AI Agent (dono)": {
+    "Agente IA (dono)": {
       "main": [
         [
           {

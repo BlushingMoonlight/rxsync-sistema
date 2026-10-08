@@ -1,6 +1,6 @@
 {
   "id": "lOXNywTs0XXrWmuu",
-  "name": "Alerta de Erro",
+  "name": "01 - Sistema - Alerta de erro",
   "active": true,
   "nodes": [
     {
@@ -12,7 +12,7 @@
         128
       ],
       "id": "a67fb54c-422f-41bd-a566-0ab429bc93c2",
-      "name": "Error Trigger"
+      "name": "Falha em workflow"
     },
     {
       "parameters": {
@@ -42,7 +42,7 @@
     {
       "parameters": {
         "chatId": "8929477057",
-        "text": "=⚠️ O bot Sistema não conseguiu enviar (você já mandou /start nele?). Segue a falha:\n\n🔴 Falha no n8n\n\nWorkflow: {{ $('Error Trigger').item.json.workflow.name }}\nNó: {{ $('Error Trigger').item.json.execution.lastNodeExecuted }}\nErro: {{ $('Error Trigger').item.json.execution.error.message }}\n\n{{ $('Error Trigger').item.json.execution.url }}",
+        "text": "=⚠️ O bot Sistema não conseguiu enviar (você já mandou /start nele?). Segue a falha:\n\n🔴 Falha no n8n\n\nWorkflow: {{ $('Falha em workflow').item.json.workflow.name }}\nNó: {{ $('Falha em workflow').item.json.execution.lastNodeExecuted }}\nErro: {{ $('Falha em workflow').item.json.execution.error.message }}\n\n{{ $('Falha em workflow').item.json.execution.url }}",
         "additionalFields": {
           "appendAttribution": false
         }
@@ -65,7 +65,7 @@
     },
     {
       "parameters": {
-        "content": "## Falhas do n8n\n\nTodos os workflows mandam as falhas para cá. Não passa pelo 13 - Notificações de propósito: se ele quebrar, as falhas continuam chegando.\n\n**Para usar o bot Sistema:** abra o nó **Bot Sistema** e troque a credencial pela do bot novo (a mesma do nó Bot Sistema do 13). Se ele falhar, a falha chega pelo **Bot reserva** (o bot antigo).",
+        "content": "## Falhas do n8n\n\nTodos os workflows mandam as falhas para cá. Não passa pelo 02 - Sistema - Notificações no Telegram de propósito: se ele quebrar, as falhas continuam chegando.\n\n**Para usar o bot Sistema:** abra o nó **Bot Sistema** e troque a credencial pela do bot novo (a mesma do nó Bot Sistema do 13). Se ele falhar, a falha chega pelo **Bot reserva** (o bot antigo).",
         "height": 300,
         "width": 380
       },
@@ -80,7 +80,7 @@
     }
   ],
   "connections": {
-    "Error Trigger": {
+    "Falha em workflow": {
       "main": [
         [
           {

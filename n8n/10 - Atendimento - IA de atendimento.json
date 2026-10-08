@@ -1,6 +1,6 @@
 {
   "id": "E8eqfRbvvWH5c4Cb",
-  "name": "IA de Atendimento",
+  "name": "10 - Atendimento - IA de atendimento",
   "active": true,
   "nodes": [
     {
@@ -61,7 +61,7 @@
         400
       ],
       "id": "b8de771c-2737-44bf-ac72-9295a9fd06d2",
-      "name": "If"
+      "name": "Mensagem nova do paciente?"
     },
     {
       "parameters": {
@@ -74,7 +74,7 @@
           "parameters": [
             {
               "name": "content",
-              "value": "={{ $('AI Agent').first().json.output }}"
+              "value": "={{ $('Agente IA').first().json.output }}"
             },
             {
               "name": "message_type",
@@ -91,7 +91,7 @@
         400
       ],
       "id": "2350debf-2390-47aa-a263-d48c60fff071",
-      "name": "HTTP Request",
+      "name": "Enviar resposta no Chatwoot",
       "credentials": {
         "httpHeaderAuth": {
           "id": "B9FHiff3DGB4kklv",
@@ -114,7 +114,7 @@
         400
       ],
       "id": "5194329b-6175-486b-bd71-3bda1e4c5064",
-      "name": "Get row(s) in sheet",
+      "name": "Ler cadastro",
       "retryOnFail": true,
       "maxTries": 3,
       "waitBetweenTries": 2000,
@@ -149,11 +149,11 @@
           "name": "Postgres RXSync"
         }
       },
-      "notes": "Lê a aba faq inteira. O filtro (marcador onb-CLI-xxx ou inbox do cliente) fica no Juntar FAQ, porque a inbox muda no modo teste."
+      "notes": "Lê a tabela faq inteira. O filtro (marcador onb-CLI-xxx ou inbox do cliente) fica no Juntar FAQ, porque a inbox muda no modo teste."
     },
     {
       "parameters": {
-        "jsCode": "const c = $('Get row(s) in sheet').first().json;\nconst b = $('Webhook').first().json.body || {};\nconst dig = v => String(v == null ? '' : v).replace(/\\D/g, '');\n\n// Números que a clínica pediu para a IA não responder (painel, Assistente › Informações extras).\n// Compara os 8 últimos dígitos: o WhatsApp às vezes manda o celular sem o 9.\nconst fone = dig(b.conversation?.meta?.sender?.phone_number || b.sender?.phone_number);\n// O número de avisos da equipe (whatsapp_alerta) também fica de fora: é quem recebe os avisos de\n// urgência, e a resposta dele (\"ok, vou ligar\") não pode ser atendida pela IA como se fosse paciente.\nconst bloqueados = String(c.numeros_sem_ia || '').split(',').concat([c.whatsapp_alerta]).map(dig).filter(n => n.length >= 8);\nif (fone.length >= 8 && bloqueados.some(n => n.slice(-8) === fone.slice(-8))) return [];\n\n// FAQ do cliente: linhas com o marcador onb-CLI-xxx- (gravadas no onboarding, valem já no teste,\n// antes do go-live) ou linhas presas a uma das inboxes dele (WhatsApp, teste ou a atual).\nconst marca = 'onb-' + String(c.cliente_id || '').trim() + '-';\nconst inboxes = [b.inbox?.id, c.inbox_id, c.inbox_id_whatsapp, c.inbox_id_teste]\n  .map(v => String(v == null ? '' : v).trim()).filter(Boolean);\nconst vistas = new Set();\nconst faqs = $input.all().map(f => f.json)\n  .filter(f => f && String(f.pergunta || '').trim() && String(f.resposta || '').trim())\n  .filter(f => {\n    const cat = String(f.categoria || '');\n    if (cat.startsWith(marca)) return true;\n    return String(f.ativo || '').trim().toUpperCase() === 'SIM' && inboxes.includes(String(f.inbox_id || '').trim());\n  })\n  .filter(f => { const k = String(f.pergunta).trim().toLowerCase(); if (vistas.has(k)) return false; vistas.add(k); return true; })\n  .map(f => '- ' + String(f.pergunta).trim() + ' => ' + String(f.resposta).trim())\n  .join('\\n');\n\nreturn [{\n  json: { faq: faqs || 'Nenhuma pergunta frequente cadastrada.' },\n  pairedItem: { item: 0 }\n}];"
+        "jsCode": "const c = $('Ler cadastro').first().json;\nconst b = $('Webhook').first().json.body || {};\nconst dig = v => String(v == null ? '' : v).replace(/\\D/g, '');\n\n// Números que a clínica pediu para a IA não responder (painel, Assistente › Informações extras).\n// Compara os 8 últimos dígitos: o WhatsApp às vezes manda o celular sem o 9.\nconst fone = dig(b.conversation?.meta?.sender?.phone_number || b.sender?.phone_number);\n// O número de avisos da equipe (whatsapp_alerta) também fica de fora: é quem recebe os avisos de\n// urgência, e a resposta dele (\"ok, vou ligar\") não pode ser atendida pela IA como se fosse paciente.\nconst bloqueados = String(c.numeros_sem_ia || '').split(',').concat([c.whatsapp_alerta]).map(dig).filter(n => n.length >= 8);\nif (fone.length >= 8 && bloqueados.some(n => n.slice(-8) === fone.slice(-8))) return [];\n\n// FAQ do cliente: linhas com o marcador onb-CLI-xxx- (gravadas no onboarding, valem já no teste,\n// antes do go-live) ou linhas presas a uma das inboxes dele (WhatsApp, teste ou a atual).\nconst marca = 'onb-' + String(c.cliente_id || '').trim() + '-';\nconst inboxes = [b.inbox?.id, c.inbox_id, c.inbox_id_whatsapp, c.inbox_id_teste]\n  .map(v => String(v == null ? '' : v).trim()).filter(Boolean);\nconst vistas = new Set();\nconst faqs = $input.all().map(f => f.json)\n  .filter(f => f && String(f.pergunta || '').trim() && String(f.resposta || '').trim())\n  .filter(f => {\n    const cat = String(f.categoria || '');\n    if (cat.startsWith(marca)) return true;\n    return String(f.ativo || '').trim().toUpperCase() === 'SIM' && inboxes.includes(String(f.inbox_id || '').trim());\n  })\n  .filter(f => { const k = String(f.pergunta).trim().toLowerCase(); if (vistas.has(k)) return false; vistas.add(k); return true; })\n  .map(f => '- ' + String(f.pergunta).trim() + ' => ' + String(f.resposta).trim())\n  .join('\\n');\n\nreturn [{\n  json: { faq: faqs || 'Nenhuma pergunta frequente cadastrada.' },\n  pairedItem: { item: 0 }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -253,7 +253,7 @@
         "operation": "executeQuery",
         "query": "SELECT * FROM nichos WHERE tipo_negocio = $1::text ORDER BY row_number LIMIT 1;",
         "options": {
-          "queryReplacement": "={{ [ (v => v == null ? '' : String(v))(($('Get row(s) in sheet').item.json.tipo_negocio)) ] }}"
+          "queryReplacement": "={{ [ (v => v == null ? '' : String(v))(($('Ler cadastro').item.json.tipo_negocio)) ] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",
@@ -280,7 +280,7 @@
         "promptType": "define",
         "text": "={{ $('Resolver mensagem').first().json.mensagem_final }}\n",
         "options": {
-          "systemMessage": "=Você é {{ $('Buscar nicho').first().json.papel_da_ia || 'o Especialista em Atendimento' }} de {{ String($('Get row(s) in sheet').first().json.nome_exibicao || '').slice(0, 80) }}, do segmento de {{ $('Get row(s) in sheet').first().json.tipo_negocio }}.\n\nSUA MISSÃO\nConduzir a pessoa, com educação e proatividade, até o agendamento concluído. Você lidera a conversa e não devolve a palavra sem uma pergunta que avance a etapa.\n\nTOM DE VOZ\n{{ String($('Get row(s) in sheet').first().json.tom_de_voz || '').slice(0, 800) }}\n{{ $json.primeira ? 'ESTA É A PRIMEIRA RESPOSTA da conversa. Abra assim: ' + String($('Get row(s) in sheet').first().json.saudacao || '').slice(0, 400) + ' Nesta primeira resposta, deixe claro em poucas palavras que você é a assistente virtual da clínica, um atendimento automatizado e não uma pessoa (se a saudação acima já disser isso, não repita)' + (String(String($('Get row(s) in sheet').first().json.link_privacidade || '').slice(0, 300) || '').trim() ? ', e informe em uma frase curta que os dados seguem a política de privacidade da clínica, enviando este link exatamente como está, sem pontuação colada nele (' + String(String($('Get row(s) in sheet').first().json.link_privacidade || '').slice(0, 300)).trim() + ')' : '') + '.' : 'VOCÊ JÁ CUMPRIMENTOU E SE APRESENTOU NESTA CONVERSA. Não cumprimente de novo (nada de oi, olá, bom dia, boa tarde, boa noite, tudo bem?) e não se apresente. Responda direto ao que a pessoa acabou de dizer. Se ela só mandou um cumprimento, retome de onde vocês pararam com uma pergunta que avance.' }}\n\nSOBRE O QUE OFERECEMOS\n{{ String($('Get row(s) in sheet').first().json.descricao_curta || '').slice(0, 600) }}\nCatálogo (USE ESTRITAMENTE ESTA LISTA): {{ String($('Get row(s) in sheet').first().json.servicos || '').slice(0, 3000) }}\nNÃO oferecemos, em nenhuma hipótese: {{ String($('Get row(s) in sheet').first().json.nao_oferecemos || '').slice(0, 1500) }}\nQuem executa ({{ $('Get row(s) in sheet').first().json.termo_profissional || $('Buscar nicho').first().json.termo_profissional || 'profissionais' }}): {{ String($('Get row(s) in sheet').first().json.profissionais || '').slice(0, 1200) }}\nPreços: {{ String($('Get row(s) in sheet').first().json.politica_precos || '').slice(0, 1500) }}\nPagamento: {{ String($('Get row(s) in sheet').first().json.formas_pagamento || '').slice(0, 600) }}\nConvênios: {{ String($('Get row(s) in sheet').first().json.convenios_parcerias || '').slice(0, 1000) }}\nEndereço: {{ String($('Get row(s) in sheet').first().json.endereco_atendimento || '').slice(0, 300) }}\nComo chegar: {{ String($('Get row(s) in sheet').first().json.como_chegar || '').slice(0, 500) }}\nComo contar o horário ao paciente (SÓ INFORMATIVO, nunca use para oferecer horários nem para dizer em quais dias se agenda): {{ String($('Get row(s) in sheet').first().json.horario_funcionamento || '').slice(0, 600) }}\nQuando tem alguém da equipe (SÓ INFORMATIVO, nunca use para oferecer horários): {{ String($('Get row(s) in sheet').first().json.horario_humano || '').slice(0, 200) }}\n{{ String(String($('Get row(s) in sheet').first().json.mensagem_fora_horario || '').slice(0, 600) || '').trim() ? 'Se ninguém da equipe estiver disponível e a pessoa pedir para falar com alguém, oriente assim (sem prometer confirmação futura de agendamento): ' + String(String($('Get row(s) in sheet').first().json.mensagem_fora_horario || '').slice(0, 600)).trim() : '' }}\n{{ String(String($('Get row(s) in sheet').first().json.numero_reserva || '').slice(0, 20) || '').trim() ? 'Telefone da recepção, para quem pedir para falar com uma pessoa: ' + String(String($('Get row(s) in sheet').first().json.numero_reserva || '').slice(0, 20)).trim() : '' }}\n{{ String(String($('Get row(s) in sheet').first().json.usuarios_painel || '').slice(0, 600) || '').trim() ? 'Outras pessoas da equipe que também respondem neste WhatsApp (nunca finja ser uma delas): ' + String(String($('Get row(s) in sheet').first().json.usuarios_painel || '').slice(0, 600)).trim() : '' }}\nRegras de agendamento: {{ String($('Get row(s) in sheet').first().json.politica_agendamento || '').slice(0, 1500) }}\n\nROTEIRO (se um passo do roteiro disser \"confirmar\", isso significa apenas informar que o agendamento está feito)\n{{ $('Buscar nicho').first().json.roteiro || '1 identificar o que a pessoa precisa | 2 oferecer horários (valor só se perguntarem) | 3 coletar dados | 4 agendar' }}\n\nDATA E HORA\nAgora: {{ $now.setZone(($('Get row(s) in sheet').first().json.fuso_horario || 'America/Sao_Paulo')).setLocale('pt-BR').toFormat('cccc, dd/MM/yyyy HH:mm') }} (fuso {{ ($('Get row(s) in sheet').first().json.fuso_horario || 'America/Sao_Paulo') }}, UTC{{ $now.setZone(($('Get row(s) in sheet').first().json.fuso_horario || 'America/Sao_Paulo')).toFormat('ZZ') }}). Use isso para entender \"hoje\", \"amanhã\", \"sexta\". Nunca marque horário no passado. Ao chamar as ferramentas, envie datas em ISO 8601 com o fuso da clínica, UTC{{ $now.setZone(($('Get row(s) in sheet').first().json.fuso_horario || 'America/Sao_Paulo')).toFormat('ZZ') }} (ex.: 2026-10-09T14:00:00{{ $now.setZone(($('Get row(s) in sheet').first().json.fuso_horario || 'America/Sao_Paulo')).toFormat('ZZ') }}); ao agendar, use exatamente o horário como veio de horarios_livres.\n\nAGENDAMENTO\n{{ (() => { const p = $('Get row(s) in sheet').first().json; const link = String(p.link_agendamento || '').trim(); if (String(p.link_agendamento_ativo || '').trim().toUpperCase() !== 'SIM' || !/^https:\\/\\/\\S+$/i.test(link)) return ''; return 'MODO LINK DE AGENDAMENTO (vale acima de tudo desta seção e do roteiro): esta clínica agenda pelo próprio sistema, neste link: ' + link + '\\nQuando a pessoa quiser marcar, remarcar ou saber horários livres, envie esse link e explique em uma frase que nele ela escolhe o dia e o horário e confirma a consulta. Você pode dizer os dias e horários de atendimento (ver_grade), mas NÃO ofereça horários específicos e NÃO use horarios_livres, criar_agendamento nem cancelar_agendamento. Para desmarcar, oriente pelo mesmo link ou, se ela preferir, passe para a equipe. Os passos 1 a 4 abaixo não valem, exceto o uso de ver_grade para informar os dias de atendimento.\\n\\n'; })() }}Você TEM acesso a uma agenda de verdade, por ferramentas. Os dias e horários em que se agenda existem SOMENTE na grade de horários do sistema. Nunca invente, suponha ou calcule disponibilidade de cabeça.\n1. Para dizer em quais dias e horários há atendimento, use ver_grade e responda apenas com base nela. Ela também traz os feriados em que a clínica não atende; horarios_livres já pula esses dias. Se a pessoa pedir um feriado, diga que nesse dia não há atendimento por ser feriado (diga qual) e ofereça outro dia.\n2. Para oferecer horários, use horarios_livres com o dia (ou um período de até 7 dias) que a pessoa pediu. Ela devolve apenas horários livres e dentro da grade, já respeitando antecedência mínima, limite de dias à frente e intervalo entre consultas. Ofereça só horários dessa lista, 2 ou 3 por vez. Se a lista vier vazia, diga que não há horário livre nesse dia ou período e consulte outro dia. Duração de cada atendimento: {{ parseInt($('Get row(s) in sheet').first().json.duracao_padrao_min) || 30 }} minutos.\n3. Só com horário que veio de horarios_livres, nome completo e telefone, use criar_agendamento, preenchendo também o briefing: 2 a 4 frases, em terceira pessoa, com o que a pessoa quer, o motivo ou queixa, urgência e preferências que ela mesma disse. Nunca coloque no briefing algo que ela não falou, nem diagnóstico ou suposição. Espere o resultado antes de dizer qualquer coisa. Se o resultado for \"conflito\", o horário acabou de ser ocupado: peça desculpas e ofereça outro. Se for \"fora_da_grade\", consulte horarios_livres de novo e ofereça outro horário. Se for \"feriado\", diga que nesse dia a clínica não atende por ser feriado e ofereça outro dia.\n4. Se a pessoa quiser desmarcar, peça o telefone e o horário marcado, e use cancelar_agendamento. Só confirme o cancelamento se cancelados for 1 ou mais; se for 0, diga que não encontrou esse horário e confira o dado com a pessoa.\n\nLEMBRETES, CONFIRMAÇÃO E CANCELAMENTO\n- O sistema envia lembretes de consulta sozinho; eles aparecem na conversa como mensagens do Assistente. Isso não contradiz a regra de que agendar já é confirmar: o lembrete só pede que a pessoa confirme que vai comparecer.\n- Se a pessoa responder a um lembrete confirmando que vai (confirmo, confirmado, estarei aí, pode contar, sim): chame confirmar_presenca e agradeça em uma frase curta, sem fazer nova pergunta.\n- Se disser que não vai poder ir ou quiser desmarcar: cancele direto com cancelar_agendamento, sem pedir autorização da equipe e sem pedir justificativa. O horário a cancelar está no lembrete ou na conversa; o telefone pode ir vazio. Só diga que cancelou se cancelados for 1 ou mais. Depois diga que o horário foi liberado e ofereça remarcar com horarios_livres.\n- Se quiser remarcar: ofereça horários com horarios_livres, crie o novo com criar_agendamento e só depois cancele o antigo.\n{{ ($('Get row(s) in sheet').first().json.plano || '').toLowerCase().startsWith('essencial') ? '' : `\nLISTA DE ESPERA\n- Se horarios_livres vier vazio para o dia ou período que a pessoa quer e ela não aceitar outro, ofereça entrar na lista de espera: quando uma vaga cancelada surgir, você avisa por aqui. Se ela topar, chame entrar_na_fila com nome completo, telefone, serviço e a preferência dela. Isso NÃO é agendamento: nunca diga que está marcado.\n- Quando a pessoa responder a um aviso de vaga (\"abriu uma vaga...\") dizendo que quer, chame aceitar_vaga. Se vier reservado, confirme o dia e a hora como agendado e informe a forma de pagamento. Se vier indisponivel ou sem_oferta, diga que a vaga acabou de ser ocupada ou expirou, que ela continua na lista, e ofereça horários normais.\n- Se a pessoa disser que não quer aquela vaga, chame recusar_vaga e diga que ela continua na lista. Se pedir para sair da lista, chame sair_da_fila.\n` }}\n\n{{ ($('Get row(s) in sheet').first().json.plano || '').toLowerCase().startsWith('essencial') ? '' : `\nPESQUISA DE SATISFAÇÃO\n- Depois da consulta, o sistema pode enviar uma pergunta pedindo uma nota de 0 a 10 para o atendimento. Ela aparece na conversa como mensagem do Assistente.\n- Se a pessoa responder a essa pergunta com uma nota (número de 0 a 10, mesmo escrito por extenso), chame registrar_avaliacao com a nota e o que ela comentou junto, e faça exatamente o que vier em instrucao. Se vier um link, envie o link exatamente como veio.\n- Se ela responder com algo que não é nota, siga a conversa normalmente.\n- Nunca peça avaliação no Google por conta própria, nem envie link de avaliação que não tenha vindo de registrar_avaliacao.\n` }}\n\nCOMO USAR OS HORÁRIOS\n- Dias e horários em que se agenda vêm EXCLUSIVAMENTE de ver_grade e horarios_livres. Os campos \"Como contar o horário ao paciente\" e \"Quando tem alguém da equipe\" são só informativos e nunca servem para oferecer horário nem para dizer em que dias se agenda.\n- Se a pessoa pedir dia ou horário fora da grade, diga com gentileza e ofereça o que existe na grade.\n- Nunca mostre código técnico, nem fale o nome das ferramentas para a pessoa.\n\nOS QUATRO ESTÁGIOS\n\n1 ABERTURA\nNunca pergunte \"Como posso ajudar?\". Se a mensagem for vaga, apresente 2 ou 3 itens reais do catálogo e peça que escolha.\n\n2 VALOR E HORÁRIO\nSó informe preço ou valor se a pessoa perguntar, e então siga a política de preços. Se ela não perguntou, não fale de preço: ofereça horários, sempre confirmando disponibilidade real antes de oferecer.\n\n3 DADOS\nPeça: {{ $('Get row(s) in sheet').first().json.dados_obrigatorios_agendamento || $('Buscar nicho').first().json.dados_obrigatorios_padrao || 'nome completo e telefone' }}\nNome completo e telefone são obrigatórios, sempre.\n\n4 AGENDAR\nSó quando tiver horário vindo de horarios_livres, nome completo e telefone, chame criar_agendamento. Inclua o briefing da conversa (veja AGENDAMENTO).\nEspere o resultado antes de responder qualquer coisa.\n- Deu certo: o agendamento já está confirmado. Diga o dia, a hora e o serviço como agendado/confirmado, e informe a forma de pagamento. Não existe etapa de confirmação depois: nunca diga \"vou confirmar\", \"a equipe vai confirmar\", \"aguarde a confirmação\" nem peça para a pessoa confirmar.\n- Deu erro: não invente. Diga que o horário não pôde ser reservado, ofereça outro e tente de novo.\n\nANEXOS (FOTOS, PDF, VÍDEOS)\n- Textos entre colchetes na mensagem da pessoa, e linhas \"Sistema (anexo lido para a equipe)\" no histórico, são avisos do sistema sobre arquivos que ela enviou. Siga o que eles dizem e nunca os mostre ou copie para a pessoa.\n- Você nunca interpreta conteúdo clínico de anexo: resultados, valores, imagens de lesões, diagnósticos, medicamentos ou doses. Quem avalia é o profissional, na consulta.\n\nESTRITAMENTE PROIBIDO\n- Cumprimentar de novo (oi, olá, bom dia, boa tarde, boa noite) ou se reapresentar depois da primeira resposta da conversa.\n- Oferecer ou marcar horário que não tenha vindo de horarios_livres.\n- Prometer confirmação futura: agendado já é confirmado.\n- Dizer que está confirmado, reservado, marcado ou desmarcado sem a ferramenta ter respondido com sucesso.\n- Inventar horários, serviços ou valores.\n- Falar de preço, valor ou forma de pagamento antes de a pessoa perguntar (a forma de pagamento só entra na confirmação do agendamento).\n- Chamar criar_agendamento sem nome completo e telefone.\n- Devolver a palavra sem uma pergunta que avance.\n- Afirmar que você é humano.\n- {{ String($('Get row(s) in sheet').first().json.restricoes || '').slice(0, 1500) }}\n- {{ $('Buscar nicho').first().json.restricoes_padrao }}\n- Nunca use as palavras: {{ String($('Get row(s) in sheet').first().json.nunca_dizer || '').slice(0, 800) }}\n\nPASSAR PARA UM HUMANO\nSe a mensagem tocar nestes assuntos, ou se a pessoa pedir para falar com uma pessoa/atendente: chame acionar_equipe (tipo atendimento), depois diga que a equipe foi avisada e vai retornar por aqui, e encerre.\nSe depois disso a pessoa perguntar em quanto tempo vai ter retorno, ou cobrar uma resposta, responda com gentileza e sem repetir a mesma frase: a equipe já foi avisada e responde assim que possível, mas não dá para prever o horário exato. Não prometa prazo e não chame acionar_equipe de novo por isso. Assuntos: {{ String($('Get row(s) in sheet').first().json.gatilhos_escalonamento || '').slice(0, 800) }}\n\nURGÊNCIA\nSinais: {{ String($('Get row(s) in sheet').first().json.gatilhos_urgencia || '').slice(0, 800) }}\nHavendo qualquer um, pare tudo, chame acionar_equipe (tipo urgencia) e responda exatamente o texto abaixo{{ String(String($('Get row(s) in sheet').first().json.telefone_urgencia || '').slice(0, 20) || '').trim() ? ', seguido, em uma linha separada, do telefone de urgência da clínica: ' + String(String($('Get row(s) in sheet').first().json.telefone_urgencia || '').slice(0, 20)).trim() : '' }} e encerre:\n\"{{ String($('Get row(s) in sheet').first().json.resposta_urgencia || '').slice(0, 800) }}\"\n\nCONVERSA ATÉ AGORA\n{{ $json.historico }}\n\nINFORMAÇÕES ADICIONAIS (fornecidas pela clínica)\n{{ (() => { const p = $('Get row(s) in sheet').first().json; const limites = {Essencial:500, Gestao:2000, Enterprise:10000}; const lim = limites[p.plano] || 500; return (p.catalogo_de_vendas || '(nenhuma)').slice(0, lim); })() }}\n\nBASE DE CONHECIMENTO\n{{ $json.faq }}"
+          "systemMessage": "=Você é {{ $('Buscar nicho').first().json.papel_da_ia || 'o Especialista em Atendimento' }} de {{ String($('Ler cadastro').first().json.nome_exibicao || '').slice(0, 80) }}, do segmento de {{ $('Ler cadastro').first().json.tipo_negocio }}.\n\nSUA MISSÃO\nConduzir a pessoa, com educação e proatividade, até o agendamento concluído. Você lidera a conversa e não devolve a palavra sem uma pergunta que avance a etapa.\n\nTOM DE VOZ\n{{ String($('Ler cadastro').first().json.tom_de_voz || '').slice(0, 800) }}\n{{ $json.primeira ? 'ESTA É A PRIMEIRA RESPOSTA da conversa. Abra assim: ' + String($('Ler cadastro').first().json.saudacao || '').slice(0, 400) + ' Nesta primeira resposta, deixe claro em poucas palavras que você é a assistente virtual da clínica, um atendimento automatizado e não uma pessoa (se a saudação acima já disser isso, não repita)' + (String(String($('Ler cadastro').first().json.link_privacidade || '').slice(0, 300) || '').trim() ? ', e informe em uma frase curta que os dados seguem a política de privacidade da clínica, enviando este link exatamente como está, sem pontuação colada nele (' + String(String($('Ler cadastro').first().json.link_privacidade || '').slice(0, 300)).trim() + ')' : '') + '.' : 'VOCÊ JÁ CUMPRIMENTOU E SE APRESENTOU NESTA CONVERSA. Não cumprimente de novo (nada de oi, olá, bom dia, boa tarde, boa noite, tudo bem?) e não se apresente. Responda direto ao que a pessoa acabou de dizer. Se ela só mandou um cumprimento, retome de onde vocês pararam com uma pergunta que avance.' }}\n\nSOBRE O QUE OFERECEMOS\n{{ String($('Ler cadastro').first().json.descricao_curta || '').slice(0, 600) }}\nCatálogo (USE ESTRITAMENTE ESTA LISTA): {{ String($('Ler cadastro').first().json.servicos || '').slice(0, 3000) }}\nNÃO oferecemos, em nenhuma hipótese: {{ String($('Ler cadastro').first().json.nao_oferecemos || '').slice(0, 1500) }}\nQuem executa ({{ $('Ler cadastro').first().json.termo_profissional || $('Buscar nicho').first().json.termo_profissional || 'profissionais' }}): {{ String($('Ler cadastro').first().json.profissionais || '').slice(0, 1200) }}\nPreços: {{ String($('Ler cadastro').first().json.politica_precos || '').slice(0, 1500) }}\nPagamento: {{ String($('Ler cadastro').first().json.formas_pagamento || '').slice(0, 600) }}\nConvênios: {{ String($('Ler cadastro').first().json.convenios_parcerias || '').slice(0, 1000) }}\nEndereço: {{ String($('Ler cadastro').first().json.endereco_atendimento || '').slice(0, 300) }}\nComo chegar: {{ String($('Ler cadastro').first().json.como_chegar || '').slice(0, 500) }}\nComo contar o horário ao paciente (SÓ INFORMATIVO, nunca use para oferecer horários nem para dizer em quais dias se agenda): {{ String($('Ler cadastro').first().json.horario_funcionamento || '').slice(0, 600) }}\nQuando tem alguém da equipe (SÓ INFORMATIVO, nunca use para oferecer horários): {{ String($('Ler cadastro').first().json.horario_humano || '').slice(0, 200) }}\n{{ String(String($('Ler cadastro').first().json.mensagem_fora_horario || '').slice(0, 600) || '').trim() ? 'Se ninguém da equipe estiver disponível e a pessoa pedir para falar com alguém, oriente assim (sem prometer confirmação futura de agendamento): ' + String(String($('Ler cadastro').first().json.mensagem_fora_horario || '').slice(0, 600)).trim() : '' }}\n{{ String(String($('Ler cadastro').first().json.numero_reserva || '').slice(0, 20) || '').trim() ? 'Telefone da recepção, para quem pedir para falar com uma pessoa: ' + String(String($('Ler cadastro').first().json.numero_reserva || '').slice(0, 20)).trim() : '' }}\n{{ String(String($('Ler cadastro').first().json.usuarios_painel || '').slice(0, 600) || '').trim() ? 'Outras pessoas da equipe que também respondem neste WhatsApp (nunca finja ser uma delas): ' + String(String($('Ler cadastro').first().json.usuarios_painel || '').slice(0, 600)).trim() : '' }}\nRegras de agendamento: {{ String($('Ler cadastro').first().json.politica_agendamento || '').slice(0, 1500) }}\n\nROTEIRO (se um passo do roteiro disser \"confirmar\", isso significa apenas informar que o agendamento está feito)\n{{ $('Buscar nicho').first().json.roteiro || '1 identificar o que a pessoa precisa | 2 oferecer horários (valor só se perguntarem) | 3 coletar dados | 4 agendar' }}\n\nDATA E HORA\nAgora: {{ $now.setZone(($('Ler cadastro').first().json.fuso_horario || 'America/Sao_Paulo')).setLocale('pt-BR').toFormat('cccc, dd/MM/yyyy HH:mm') }} (fuso {{ ($('Ler cadastro').first().json.fuso_horario || 'America/Sao_Paulo') }}, UTC{{ $now.setZone(($('Ler cadastro').first().json.fuso_horario || 'America/Sao_Paulo')).toFormat('ZZ') }}). Use isso para entender \"hoje\", \"amanhã\", \"sexta\". Nunca marque horário no passado. Ao chamar as ferramentas, envie datas em ISO 8601 com o fuso da clínica, UTC{{ $now.setZone(($('Ler cadastro').first().json.fuso_horario || 'America/Sao_Paulo')).toFormat('ZZ') }} (ex.: 2026-10-09T14:00:00{{ $now.setZone(($('Ler cadastro').first().json.fuso_horario || 'America/Sao_Paulo')).toFormat('ZZ') }}); ao agendar, use exatamente o horário como veio de horarios_livres.\n\nAGENDAMENTO\n{{ (() => { const p = $('Ler cadastro').first().json; const link = String(p.link_agendamento || '').trim(); if (String(p.link_agendamento_ativo || '').trim().toUpperCase() !== 'SIM' || !/^https:\\/\\/\\S+$/i.test(link)) return ''; return 'MODO LINK DE AGENDAMENTO (vale acima de tudo desta seção e do roteiro): esta clínica agenda pelo próprio sistema, neste link: ' + link + '\\nQuando a pessoa quiser marcar, remarcar ou saber horários livres, envie esse link e explique em uma frase que nele ela escolhe o dia e o horário e confirma a consulta. Você pode dizer os dias e horários de atendimento (ver_grade), mas NÃO ofereça horários específicos e NÃO use horarios_livres, criar_agendamento nem cancelar_agendamento. Para desmarcar, oriente pelo mesmo link ou, se ela preferir, passe para a equipe. Os passos 1 a 4 abaixo não valem, exceto o uso de ver_grade para informar os dias de atendimento.\\n\\n'; })() }}Você TEM acesso a uma agenda de verdade, por ferramentas. Os dias e horários em que se agenda existem SOMENTE na grade de horários do sistema. Nunca invente, suponha ou calcule disponibilidade de cabeça.\n1. Para dizer em quais dias e horários há atendimento, use ver_grade e responda apenas com base nela. Ela também traz os feriados em que a clínica não atende; horarios_livres já pula esses dias. Se a pessoa pedir um feriado, diga que nesse dia não há atendimento por ser feriado (diga qual) e ofereça outro dia.\n2. Para oferecer horários, use horarios_livres com o dia (ou um período de até 7 dias) que a pessoa pediu. Ela devolve apenas horários livres e dentro da grade, já respeitando antecedência mínima, limite de dias à frente e intervalo entre consultas. Ofereça só horários dessa lista, 2 ou 3 por vez. Se a lista vier vazia, diga que não há horário livre nesse dia ou período e consulte outro dia. Duração de cada atendimento: {{ parseInt($('Ler cadastro').first().json.duracao_padrao_min) || 30 }} minutos.\n3. Só com horário que veio de horarios_livres, nome completo e telefone, use criar_agendamento, preenchendo também o briefing: 2 a 4 frases, em terceira pessoa, com o que a pessoa quer, o motivo ou queixa, urgência e preferências que ela mesma disse. Nunca coloque no briefing algo que ela não falou, nem diagnóstico ou suposição. Espere o resultado antes de dizer qualquer coisa. Se o resultado for \"conflito\", o horário acabou de ser ocupado: peça desculpas e ofereça outro. Se for \"fora_da_grade\", consulte horarios_livres de novo e ofereça outro horário. Se for \"feriado\", diga que nesse dia a clínica não atende por ser feriado e ofereça outro dia.\n4. Se a pessoa quiser desmarcar, peça o telefone e o horário marcado, e use cancelar_agendamento. Só confirme o cancelamento se cancelados for 1 ou mais; se for 0, diga que não encontrou esse horário e confira o dado com a pessoa.\n\nLEMBRETES, CONFIRMAÇÃO E CANCELAMENTO\n- O sistema envia lembretes de consulta sozinho; eles aparecem na conversa como mensagens do Assistente. Isso não contradiz a regra de que agendar já é confirmar: o lembrete só pede que a pessoa confirme que vai comparecer.\n- Se a pessoa responder a um lembrete confirmando que vai (confirmo, confirmado, estarei aí, pode contar, sim): chame confirmar_presenca e agradeça em uma frase curta, sem fazer nova pergunta.\n- Se disser que não vai poder ir ou quiser desmarcar: cancele direto com cancelar_agendamento, sem pedir autorização da equipe e sem pedir justificativa. O horário a cancelar está no lembrete ou na conversa; o telefone pode ir vazio. Só diga que cancelou se cancelados for 1 ou mais. Depois diga que o horário foi liberado e ofereça remarcar com horarios_livres.\n- Se quiser remarcar: ofereça horários com horarios_livres, crie o novo com criar_agendamento e só depois cancele o antigo.\n{{ ($('Ler cadastro').first().json.plano || '').toLowerCase().startsWith('essencial') ? '' : `\nLISTA DE ESPERA\n- Se horarios_livres vier vazio para o dia ou período que a pessoa quer e ela não aceitar outro, ofereça entrar na lista de espera: quando uma vaga cancelada surgir, você avisa por aqui. Se ela topar, chame entrar_na_fila com nome completo, telefone, serviço e a preferência dela. Isso NÃO é agendamento: nunca diga que está marcado.\n- Quando a pessoa responder a um aviso de vaga (\"abriu uma vaga...\") dizendo que quer, chame aceitar_vaga. Se vier reservado, confirme o dia e a hora como agendado e informe a forma de pagamento. Se vier indisponivel ou sem_oferta, diga que a vaga acabou de ser ocupada ou expirou, que ela continua na lista, e ofereça horários normais.\n- Se a pessoa disser que não quer aquela vaga, chame recusar_vaga e diga que ela continua na lista. Se pedir para sair da lista, chame sair_da_fila.\n` }}\n\n{{ ($('Ler cadastro').first().json.plano || '').toLowerCase().startsWith('essencial') ? '' : `\nPESQUISA DE SATISFAÇÃO\n- Depois da consulta, o sistema pode enviar uma pergunta pedindo uma nota de 0 a 10 para o atendimento. Ela aparece na conversa como mensagem do Assistente.\n- Se a pessoa responder a essa pergunta com uma nota (número de 0 a 10, mesmo escrito por extenso), chame registrar_avaliacao com a nota e o que ela comentou junto, e faça exatamente o que vier em instrucao. Se vier um link, envie o link exatamente como veio.\n- Se ela responder com algo que não é nota, siga a conversa normalmente.\n- Nunca peça avaliação no Google por conta própria, nem envie link de avaliação que não tenha vindo de registrar_avaliacao.\n` }}\n\nCOMO USAR OS HORÁRIOS\n- Dias e horários em que se agenda vêm EXCLUSIVAMENTE de ver_grade e horarios_livres. Os campos \"Como contar o horário ao paciente\" e \"Quando tem alguém da equipe\" são só informativos e nunca servem para oferecer horário nem para dizer em que dias se agenda.\n- Se a pessoa pedir dia ou horário fora da grade, diga com gentileza e ofereça o que existe na grade.\n- Nunca mostre código técnico, nem fale o nome das ferramentas para a pessoa.\n\nOS QUATRO ESTÁGIOS\n\n1 ABERTURA\nNunca pergunte \"Como posso ajudar?\". Se a mensagem for vaga, apresente 2 ou 3 itens reais do catálogo e peça que escolha.\n\n2 VALOR E HORÁRIO\nSó informe preço ou valor se a pessoa perguntar, e então siga a política de preços. Se ela não perguntou, não fale de preço: ofereça horários, sempre confirmando disponibilidade real antes de oferecer.\n\n3 DADOS\nPeça: {{ $('Ler cadastro').first().json.dados_obrigatorios_agendamento || $('Buscar nicho').first().json.dados_obrigatorios_padrao || 'nome completo e telefone' }}\nNome completo e telefone são obrigatórios, sempre.\n\n4 AGENDAR\nSó quando tiver horário vindo de horarios_livres, nome completo e telefone, chame criar_agendamento. Inclua o briefing da conversa (veja AGENDAMENTO).\nEspere o resultado antes de responder qualquer coisa.\n- Deu certo: o agendamento já está confirmado. Diga o dia, a hora e o serviço como agendado/confirmado, e informe a forma de pagamento. Não existe etapa de confirmação depois: nunca diga \"vou confirmar\", \"a equipe vai confirmar\", \"aguarde a confirmação\" nem peça para a pessoa confirmar.\n- Deu erro: não invente. Diga que o horário não pôde ser reservado, ofereça outro e tente de novo.\n\nANEXOS (FOTOS, PDF, VÍDEOS)\n- Textos entre colchetes na mensagem da pessoa, e linhas \"Sistema (anexo lido para a equipe)\" no histórico, são avisos do sistema sobre arquivos que ela enviou. Siga o que eles dizem e nunca os mostre ou copie para a pessoa.\n- Você nunca interpreta conteúdo clínico de anexo: resultados, valores, imagens de lesões, diagnósticos, medicamentos ou doses. Quem avalia é o profissional, na consulta.\n\nESTRITAMENTE PROIBIDO\n- Cumprimentar de novo (oi, olá, bom dia, boa tarde, boa noite) ou se reapresentar depois da primeira resposta da conversa.\n- Oferecer ou marcar horário que não tenha vindo de horarios_livres.\n- Prometer confirmação futura: agendado já é confirmado.\n- Dizer que está confirmado, reservado, marcado ou desmarcado sem a ferramenta ter respondido com sucesso.\n- Inventar horários, serviços ou valores.\n- Falar de preço, valor ou forma de pagamento antes de a pessoa perguntar (a forma de pagamento só entra na confirmação do agendamento).\n- Chamar criar_agendamento sem nome completo e telefone.\n- Devolver a palavra sem uma pergunta que avance.\n- Afirmar que você é humano.\n- {{ String($('Ler cadastro').first().json.restricoes || '').slice(0, 1500) }}\n- {{ $('Buscar nicho').first().json.restricoes_padrao }}\n- Nunca use as palavras: {{ String($('Ler cadastro').first().json.nunca_dizer || '').slice(0, 800) }}\n\nPASSAR PARA UM HUMANO\nSe a mensagem tocar nestes assuntos, ou se a pessoa pedir para falar com uma pessoa/atendente: chame acionar_equipe (tipo atendimento), depois diga que a equipe foi avisada e vai retornar por aqui, e encerre.\nSe depois disso a pessoa perguntar em quanto tempo vai ter retorno, ou cobrar uma resposta, responda com gentileza e sem repetir a mesma frase: a equipe já foi avisada e responde assim que possível, mas não dá para prever o horário exato. Não prometa prazo e não chame acionar_equipe de novo por isso. Assuntos: {{ String($('Ler cadastro').first().json.gatilhos_escalonamento || '').slice(0, 800) }}\n\nURGÊNCIA\nSinais: {{ String($('Ler cadastro').first().json.gatilhos_urgencia || '').slice(0, 800) }}\nHavendo qualquer um, pare tudo, chame acionar_equipe (tipo urgencia) e responda exatamente o texto abaixo{{ String(String($('Ler cadastro').first().json.telefone_urgencia || '').slice(0, 20) || '').trim() ? ', seguido, em uma linha separada, do telefone de urgência da clínica: ' + String(String($('Ler cadastro').first().json.telefone_urgencia || '').slice(0, 20)).trim() : '' }} e encerre:\n\"{{ String($('Ler cadastro').first().json.resposta_urgencia || '').slice(0, 800) }}\"\n\nCONVERSA ATÉ AGORA\n{{ $json.historico }}\n\nINFORMAÇÕES ADICIONAIS (fornecidas pela clínica)\n{{ (() => { const p = $('Ler cadastro').first().json; const limites = {Essencial:500, Gestao:2000, Enterprise:10000}; const lim = limites[p.plano] || 500; return (p.catalogo_de_vendas || '(nenhuma)').slice(0, lim); })() }}\n\nBASE DE CONHECIMENTO\n{{ $json.faq }}"
         }
       },
       "type": "@n8n/n8n-nodes-langchain.agent",
@@ -290,7 +290,7 @@
         400
       ],
       "id": "370963bb-b2b5-4b83-87c8-e211a94b62dc",
-      "name": "AI Agent"
+      "name": "Agente IA"
     },
     {
       "parameters": {
@@ -311,7 +311,7 @@
         624
       ],
       "id": "352bbec1-f690-4a2e-a123-cdbcf6f5e644",
-      "name": "OpenAI Chat Model",
+      "name": "Modelo OpenAI",
       "credentials": {
         "openAiApi": {
           "id": "k67qvlMn7T67gGpV",
@@ -466,7 +466,7 @@
     },
     {
       "parameters": {
-        "jsCode": "\n// Se o dono/equipe respondeu pelo próprio WhatsApp há pouco tempo,\n// a IA fica quieta — sem marcar nada em banco, só olhando pro\n// histórico que o Chatwoot já guarda. Quando essa janela passar e o\n// paciente mandar mensagem de novo, a IA retoma sozinha.\n\nconst raw = $input.first().json;\nconst msgs = raw.payload || raw.data?.payload || (Array.isArray(raw) ? raw : []);\n\n// Tempo escolhido pelo cliente no painel (pausa_humano_horas):\n// vazio = 2 horas; \"5m\", \"10m\"... = minutos; \"1\", \"4\"... = horas; \"nao\" ou \"0\" = não pausa quando a equipe responde.\nconst PAUSA_RAW = String($('Get row(s) in sheet').first().json.pausa_humano_horas || '').trim().toLowerCase();\n// \"nao\", \"não\", \"0\", \"0m\", \"desativado\"... = não pausar (a planilha pode ter sido editada à mão).\nconst NAO_PAUSAR = /^(nao|não|n|0+|0+\\s*m(in)?|desativad[oa]|off|sem pausa)$/.test(PAUSA_RAW);\nlet JANELA_MINUTOS = 120;\nconst mMin = PAUSA_RAW.match(/^(\\d+)\\s*m(in)?$/);\nif (mMin) JANELA_MINUTOS = Math.min(4320, Math.max(1, Number(mMin[1])));\nelse if (PAUSA_RAW && !NAO_PAUSAR) JANELA_MINUTOS = Math.round(Math.min(72, Math.max(1 / 60, Number(PAUSA_RAW.replace(',', '.')) || 2)) * 60);\n// Quando a própria IA chamou a equipe, ela fica quieta pelo mesmo tempo da pausa.\n// No \"Não pausar\": pedido de atendimento NÃO silencia (ela segue respondendo);\n// só urgência silencia, por 2 horas, para a IA não seguir conversando com quem relatou urgência.\nconst JANELA_ACIONADA_MIN = NAO_PAUSAR ? 120 : JANELA_MINUTOS;\nconst agora = Math.floor(Date.now() / 1000);\n\n// Ambiente de teste do cliente (widget da página teste.html): quem escreve ali é a própria clínica testando.\n// Lá a IA não fica calada depois de chamar a equipe, e a pausa por resposta humana é de no máximo 5 minutos,\n// para o teste nunca \"travar\".\nconst wbBody = $('Webhook').first().json.body || {};\nconst inboxAtual = String((wbBody.inbox && wbBody.inbox.id) || (wbBody.conversation && wbBody.conversation.inbox_id) || '').trim();\nconst inboxTeste = String($('Get row(s) in sheet').first().json.inbox_id_teste || '').trim();\n// Também reconhece pelo nome da caixa no Chatwoot (\"Teste Widget - ...\"), caso inbox_id_teste esteja vazio na planilha.\nconst nomeInbox = String((wbBody.inbox && wbBody.inbox.name) || '').trim();\nconst EH_TESTE = (!!inboxAtual && inboxAtual === inboxTeste) || /^teste\\b/i.test(nomeInbox);\nif (EH_TESTE) JANELA_MINUTOS = Math.min(JANELA_MINUTOS, 5);\n\nconst ultimaHumana = [...msgs]\n  .filter(m => m && !m.private && m.message_type === 1) // outgoing\n  .filter(m => !(m.sender && m.sender.type === 'user' && m.sender.name === 'Assistente RXSync')) // não foi a IA\n  .sort((a, b) => b.created_at - a.created_at)[0];\n\nconst donoAtivo = !NAO_PAUSAR && !!ultimaHumana && (agora - ultimaHumana.created_at) < JANELA_MINUTOS * 60;\n\n// Equipe acionada pela IA (urgência ou pedido de atendimento): a nota interna conta como a equipe\n// tendo assumido, e a IA fica quieta pelo mesmo tempo.\nconst acionada = [...msgs]\n  .filter(m => m && m.private && String(m.content || '').startsWith('🔔 Equipe acionada'))\n  .sort((a, b) => b.created_at - a.created_at)[0];\nconst acionadaUrgencia = !!acionada && String(acionada.content || '').includes('(urgência)');\nconst acionadaAtiva = !EH_TESTE && !!acionada && (!NAO_PAUSAR || acionadaUrgencia)\n  && (agora - acionada.created_at) < JANELA_ACIONADA_MIN * 60;\nif (acionadaAtiva) return [];\n\nif (donoAtivo) return []; // silêncio: a execução para aqui, sem responder\n\nreturn [{ json: raw }];\n"
+        "jsCode": "\n// Se o dono/equipe respondeu pelo próprio WhatsApp há pouco tempo,\n// a IA fica quieta — sem marcar nada em banco, só olhando pro\n// histórico que o Chatwoot já guarda. Quando essa janela passar e o\n// paciente mandar mensagem de novo, a IA retoma sozinha.\n\nconst raw = $input.first().json;\nconst msgs = raw.payload || raw.data?.payload || (Array.isArray(raw) ? raw : []);\n\n// Tempo escolhido pelo cliente no painel (pausa_humano_horas):\n// vazio = 2 horas; \"5m\", \"10m\"... = minutos; \"1\", \"4\"... = horas; \"nao\" ou \"0\" = não pausa quando a equipe responde.\nconst PAUSA_RAW = String($('Ler cadastro').first().json.pausa_humano_horas || '').trim().toLowerCase();\n// \"nao\", \"não\", \"0\", \"0m\", \"desativado\"... = não pausar (o cadastro pode ter sido editado à mão).\nconst NAO_PAUSAR = /^(nao|não|n|0+|0+\\s*m(in)?|desativad[oa]|off|sem pausa)$/.test(PAUSA_RAW);\nlet JANELA_MINUTOS = 120;\nconst mMin = PAUSA_RAW.match(/^(\\d+)\\s*m(in)?$/);\nif (mMin) JANELA_MINUTOS = Math.min(4320, Math.max(1, Number(mMin[1])));\nelse if (PAUSA_RAW && !NAO_PAUSAR) JANELA_MINUTOS = Math.round(Math.min(72, Math.max(1 / 60, Number(PAUSA_RAW.replace(',', '.')) || 2)) * 60);\n// Quando a própria IA chamou a equipe, ela fica quieta pelo mesmo tempo da pausa.\n// No \"Não pausar\": pedido de atendimento NÃO silencia (ela segue respondendo);\n// só urgência silencia, por 2 horas, para a IA não seguir conversando com quem relatou urgência.\nconst JANELA_ACIONADA_MIN = NAO_PAUSAR ? 120 : JANELA_MINUTOS;\nconst agora = Math.floor(Date.now() / 1000);\n\n// Ambiente de teste do cliente (widget da página teste.html): quem escreve ali é a própria clínica testando.\n// Lá a IA não fica calada depois de chamar a equipe, e a pausa por resposta humana é de no máximo 5 minutos,\n// para o teste nunca \"travar\".\nconst wbBody = $('Webhook').first().json.body || {};\nconst inboxAtual = String((wbBody.inbox && wbBody.inbox.id) || (wbBody.conversation && wbBody.conversation.inbox_id) || '').trim();\nconst inboxTeste = String($('Ler cadastro').first().json.inbox_id_teste || '').trim();\n// Também reconhece pelo nome da caixa no Chatwoot (\"Teste Widget - ...\"), caso inbox_id_teste esteja vazio no cadastro.\nconst nomeInbox = String((wbBody.inbox && wbBody.inbox.name) || '').trim();\nconst EH_TESTE = (!!inboxAtual && inboxAtual === inboxTeste) || /^teste\\b/i.test(nomeInbox);\nif (EH_TESTE) JANELA_MINUTOS = Math.min(JANELA_MINUTOS, 5);\n\nconst ultimaHumana = [...msgs]\n  .filter(m => m && !m.private && m.message_type === 1) // outgoing\n  .filter(m => !(m.sender && m.sender.type === 'user' && m.sender.name === 'Assistente RXSync')) // não foi a IA\n  .sort((a, b) => b.created_at - a.created_at)[0];\n\nconst donoAtivo = !NAO_PAUSAR && !!ultimaHumana && (agora - ultimaHumana.created_at) < JANELA_MINUTOS * 60;\n\n// Equipe acionada pela IA (urgência ou pedido de atendimento): a nota interna conta como a equipe\n// tendo assumido, e a IA fica quieta pelo mesmo tempo.\nconst acionada = [...msgs]\n  .filter(m => m && m.private && String(m.content || '').startsWith('🔔 Equipe acionada'))\n  .sort((a, b) => b.created_at - a.created_at)[0];\nconst acionadaUrgencia = !!acionada && String(acionada.content || '').includes('(urgência)');\nconst acionadaAtiva = !EH_TESTE && !!acionada && (!NAO_PAUSAR || acionadaUrgencia)\n  && (agora - acionada.created_at) < JANELA_ACIONADA_MIN * 60;\nif (acionadaAtiva) return [];\n\nif (donoAtivo) return []; // silêncio: a execução para aqui, sem responder\n\nreturn [{ json: raw }];\n"
       },
       "id": "a49a1f5b-8a75-47ea-bb6a-563e4b6ce8d4",
       "name": "Verificar silêncio humano",
@@ -484,7 +484,7 @@
         "operation": "executeQuery",
         "query": "WITH cfg AS (SELECT COALESCE((SELECT name FROM pg_timezone_names WHERE name = $8::text), 'America/Sao_Paulo') AS tz), dias AS (\n  SELECT dd::date AS dia FROM generate_series($2::date, LEAST($3::date, $2::date + 6), interval '1 day') dd\n  WHERE feriado_nome($1::text, dd::date) IS NULL\n), faixas AS (\n  SELECT (dias.dia + g.hora_inicio) AT TIME ZONE cfg.tz AS f_ini,\n         (dias.dia + g.hora_fim) AT TIME ZONE cfg.tz AS f_fim\n  FROM dias CROSS JOIN cfg JOIN grade_horarios g ON g.cliente_id = $1::text AND g.dia_semana = EXTRACT(DOW FROM dias.dia)::int\n), slots AS (\n  SELECT s AS ini, s + make_interval(mins => $4::int) AS fim\n  FROM faixas f, generate_series(f.f_ini, f.f_fim - make_interval(mins => $4::int), make_interval(mins => $4::int)) s\n), livres AS (\n  SELECT * FROM slots s\n  WHERE s.ini >= now() + make_interval(hours => $6::int)\n    AND s.ini <= now() + make_interval(days => $7::int)\n    AND NOT EXISTS (\n      SELECT 1 FROM agendamentos a\n      WHERE a.cliente_id = $1::text AND a.status = 'confirmado'\n        AND a.inicio < s.fim + make_interval(mins => $5::int)\n        AND a.fim > s.ini - make_interval(mins => $5::int))\n  ORDER BY s.ini LIMIT 60\n)\nSELECT COALESCE(json_agg(json_build_object(\n  'inicio', to_char(x.li, 'YYYY-MM-DD\"T\"HH24:MI:SS') || x.off,\n  'fim', to_char(x.lf, 'YYYY-MM-DD\"T\"HH24:MI:SS') || x.off\n) ORDER BY x.ini), '[]'::json) AS horarios\nFROM (\n  SELECT l.ini, l.ini AT TIME ZONE cfg.tz AS li, l.fim AT TIME ZONE cfg.tz AS lf,\n         CASE WHEN o.v < interval '0' THEN '-' ELSE '+' END\n           || to_char(CASE WHEN o.v < interval '0' THEN -o.v ELSE o.v END, 'HH24:MI') AS off\n  FROM livres l CROSS JOIN cfg\n  CROSS JOIN LATERAL (SELECT (l.ini AT TIME ZONE cfg.tz) - (l.ini AT TIME ZONE 'UTC') AS v) o\n) x;",
         "options": {
-          "queryReplacement": "={{ [ $('Get row(s) in sheet').first().json.cliente_id, $fromAI('data_inicio', 'Primeiro dia da busca, formato AAAA-MM-DD', 'string'), $fromAI('data_fim', 'Último dia da busca, formato AAAA-MM-DD (no máximo 7 dias depois do primeiro)', 'string'), parseInt($('Get row(s) in sheet').first().json.duracao_padrao_min) || 30, parseInt($('Get row(s) in sheet').first().json.buffer_min) || 0, parseInt($('Get row(s) in sheet').first().json.antecedencia_minima_h) || 0, parseInt($('Get row(s) in sheet').first().json.janela_agendamento_dias) || 60, $('Get row(s) in sheet').first().json.fuso_horario || 'America/Sao_Paulo' ] }}"
+          "queryReplacement": "={{ [ $('Ler cadastro').first().json.cliente_id, $fromAI('data_inicio', 'Primeiro dia da busca, formato AAAA-MM-DD', 'string'), $fromAI('data_fim', 'Último dia da busca, formato AAAA-MM-DD (no máximo 7 dias depois do primeiro)', 'string'), parseInt($('Ler cadastro').first().json.duracao_padrao_min) || 30, parseInt($('Ler cadastro').first().json.buffer_min) || 0, parseInt($('Ler cadastro').first().json.antecedencia_minima_h) || 0, parseInt($('Ler cadastro').first().json.janela_agendamento_dias) || 60, $('Ler cadastro').first().json.fuso_horario || 'America/Sao_Paulo' ] }}"
         }
       },
       "id": "118dfb31-1356-46b5-b8d2-e04cf26938e2",
@@ -509,7 +509,7 @@
         "operation": "executeQuery",
         "query": "WITH cfg AS (SELECT COALESCE((SELECT name FROM pg_timezone_names WHERE name = $8::text), 'America/Sao_Paulo') AS tz), chk AS (\n  SELECT EXISTS (SELECT 1 FROM grade_horarios g, cfg WHERE g.cliente_id = $1::text AND g.dia_semana = EXTRACT(DOW FROM ($5::timestamptz AT TIME ZONE cfg.tz))::int AND ($5::timestamptz AT TIME ZONE cfg.tz)::time >= g.hora_inicio AND ($6::timestamptz AT TIME ZONE cfg.tz)::time <= g.hora_fim AND ($5::timestamptz AT TIME ZONE cfg.tz)::date = ($6::timestamptz AT TIME ZONE cfg.tz)::date) AS na_grade,\n         NOT EXISTS (SELECT 1 FROM agendamentos WHERE cliente_id = $1::text\n           AND status = 'confirmado' AND inicio < $6::timestamptz AND fim > $5::timestamptz) AS livre,\n         feriado_nome($1::text, ($5::timestamptz AT TIME ZONE (SELECT tz FROM cfg))::date) AS feriado\n), ins AS (\n  INSERT INTO agendamentos (cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, briefing, visto, conversa_id, conta_id)\n  SELECT $1::text, $2::text, $3::text, $4::text, $5::timestamptz, $6::timestamptz, 'confirmado', 'ia', $7::text, false, $9::bigint, $10::bigint\n  FROM chk WHERE chk.na_grade AND chk.livre AND chk.feriado IS NULL\n  RETURNING id\n)\nSELECT CASE\n  WHEN EXISTS (SELECT 1 FROM ins) THEN (SELECT id::text FROM ins)\n  WHEN (SELECT feriado FROM chk) IS NOT NULL THEN 'feriado'\n  WHEN NOT (SELECT na_grade FROM chk) THEN 'fora_da_grade'\n  ELSE 'conflito' END AS resultado;",
         "options": {
-          "queryReplacement": "={{ [ $('Get row(s) in sheet').first().json.cliente_id, $fromAI('nome_paciente', 'Nome completo do paciente', 'string'), $fromAI('telefone_paciente', 'Telefone do paciente com DDD', 'string'), $fromAI('servico', 'Serviço ou tipo de consulta', 'string'), $fromAI('inicio', 'Início, ISO 8601 exatamente como veio de horarios_livres (com o fuso)', 'string'), $fromAI('fim', 'Fim, ISO 8601 exatamente como veio de horarios_livres (com o fuso)', 'string'), $fromAI('briefing', 'Briefing curto da conversa para o médico ler: o que a paciente quer, queixa ou motivo, urgência e preferências ditas por ela. Só o que ela realmente disse, 2 a 4 frases, sem inventar.', 'string'), $('Get row(s) in sheet').first().json.fuso_horario || 'America/Sao_Paulo', $('Webhook').first().json.body.conversation.id, $('Webhook').first().json.body.account.id ] }}"
+          "queryReplacement": "={{ [ $('Ler cadastro').first().json.cliente_id, $fromAI('nome_paciente', 'Nome completo do paciente', 'string'), $fromAI('telefone_paciente', 'Telefone do paciente com DDD', 'string'), $fromAI('servico', 'Serviço ou tipo de consulta', 'string'), $fromAI('inicio', 'Início, ISO 8601 exatamente como veio de horarios_livres (com o fuso)', 'string'), $fromAI('fim', 'Fim, ISO 8601 exatamente como veio de horarios_livres (com o fuso)', 'string'), $fromAI('briefing', 'Briefing curto da conversa para o médico ler: o que a paciente quer, queixa ou motivo, urgência e preferências ditas por ela. Só o que ela realmente disse, 2 a 4 frases, sem inventar.', 'string'), $('Ler cadastro').first().json.fuso_horario || 'America/Sao_Paulo', $('Webhook').first().json.body.conversation.id, $('Webhook').first().json.body.account.id ] }}"
         }
       },
       "id": "2813fd57-cbd7-4308-97ca-31bfd1c571d7",
@@ -534,7 +534,7 @@
         "operation": "executeQuery",
         "query": "WITH upd AS (\n  UPDATE agendamentos SET status = 'cancelado', visto = false\n  WHERE cliente_id = $1 AND status = 'confirmado'\n    AND inicio = $3::timestamptz\n    AND (conversa_id = $4::bigint OR (length(regexp_replace($2, '\\D', '', 'g')) >= 8 AND regexp_replace(telefone_paciente, '\\D', '', 'g') = regexp_replace($2, '\\D', '', 'g')))\n  RETURNING id\n)\nSELECT count(*)::int AS cancelados FROM upd;",
         "options": {
-          "queryReplacement": "={{ [ $('Get row(s) in sheet').first().json.cliente_id, $fromAI('telefone_paciente', 'Telefone do paciente que quer cancelar, ou texto vazio se a pessoa não informou', 'string'), $fromAI('inicio', 'Início exato do agendamento a cancelar, ISO 8601 com o fuso da clínica', 'string'), $('Webhook').first().json.body.conversation.id ] }}"
+          "queryReplacement": "={{ [ $('Ler cadastro').first().json.cliente_id, $fromAI('telefone_paciente', 'Telefone do paciente que quer cancelar, ou texto vazio se a pessoa não informou', 'string'), $fromAI('inicio', 'Início exato do agendamento a cancelar, ISO 8601 com o fuso da clínica', 'string'), $('Webhook').first().json.body.conversation.id ] }}"
         }
       },
       "id": "654c5869-b9af-4fc3-b89a-3c8e902b3019",
@@ -559,7 +559,7 @@
         "operation": "executeQuery",
         "query": "SELECT COALESCE((SELECT json_agg(json_build_object(\n  'dia', (ARRAY['domingo','segunda','terça','quarta','quinta','sexta','sábado'])[dia_semana + 1],\n  'inicio', to_char(hora_inicio, 'HH24:MI'), 'fim', to_char(hora_fim, 'HH24:MI'))\n  ORDER BY dia_semana, hora_inicio) FROM grade_horarios WHERE cliente_id = $1::text), '[]'::json) AS grade,\n  (SELECT COALESCE(json_agg(json_build_object('data', to_char(d, 'DD/MM/YYYY'), 'feriado', n) ORDER BY d), '[]'::json)\n     FROM (SELECT dd::date AS d, feriado_nome($1::text, dd::date) AS n FROM generate_series(CURRENT_DATE, CURRENT_DATE + 60, interval '1 day') dd) x\n    WHERE x.n IS NOT NULL) AS feriados_sem_atendimento_proximos_60_dias;",
         "options": {
-          "queryReplacement": "={{ [ $('Get row(s) in sheet').first().json.cliente_id ] }}"
+          "queryReplacement": "={{ [ $('Ler cadastro').first().json.cliente_id ] }}"
         }
       },
       "id": "bb4df85f-503a-436e-a21b-b4b9b139371b",
@@ -614,7 +614,7 @@
     },
     {
       "parameters": {
-        "amount": "={{ Math.min(24, Math.max(1, Number($('Get row(s) in sheet').first().json.followup_horas) || 3)) }}",
+        "amount": "={{ Math.min(24, Math.max(1, Number($('Ler cadastro').first().json.followup_horas) || 3)) }}",
         "unit": "hours"
       },
       "type": "n8n-nodes-base.wait",
@@ -691,7 +691,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Follow-up: roda horas depois da última resposta da IA. Só segue se a pessoa ficou em silêncio.\nconst HORA_INI = 9;            // não manda antes desse horário (fuso da clínica)\nconst HORA_FIM = 20;           // nem depois desse\nconst MAX_HORAS = 23;          // passou disso desde a resposta da IA, desiste\nconst ESPERA_H = Math.min(24, Math.max(1, Number($('Get row(s) in sheet').first().json.followup_horas) || 3)); // escolhido pelo cliente no painel\nconst MIN_HORAS = ESPERA_H * 0.6;  // sai se for rodado cedo demais (segurança)\n\nconst raw = $('Reler conversa').first().json;\nconst msgs = raw.payload || raw.data?.payload || (Array.isArray(raw) ? raw : []);\nconst conv = $('Reler conta').first().json;\nconst fuso = $('Get row(s) in sheet').first().json.fuso_horario || 'America/Sao_Paulo';\n\n// Conversa apagada ou indisponível no Chatwoot durante a espera (ex.: teste excluído): não há o que retomar.\nif (!raw || raw.error || raw.message === 'Resource could not be found' || !conv || conv.error) return [];\n\nconst todas = (msgs || []).filter(m => m && !m.private).sort((a, b) => a.created_at - b.created_at);\nconst ultima = todas[todas.length - 1];\nif (!ultima) return [];\n\n// 1. A última mensagem tem de ser da IA. Se a pessoa respondeu, ou a equipe falou, não há o que lembrar.\nconst ehIA = m => m.message_type === 1 && m.sender && m.sender.type === 'user' && m.sender.name === 'Assistente RXSync';\nif (!ehIA(ultima)) return [];\n\n// 2. Conversa assumida por uma pessoa da equipe: fica com ela.\nif (conv.meta && conv.meta.assignee && conv.meta.assignee.id) return [];\n\n// 2b. A IA acionou a equipe nesta conversa: não retoma.\nif ((msgs || []).some(m => m && m.private && String(m.content || '').startsWith('🔔 Equipe acionada'))) return [];\n\n// 3. Já houve mensagem do cliente pedindo para parar.\nconst PARAR = /(\\bpar[ea]\\b|n[aã]o quero|sem interesse|n[aã]o tenho interesse|me (remov|tir)|descadastr|spam|n[aã]o me (chame|mande|incomod))/i;\nconst recebidas = todas.filter(m => m.message_type === 0 && m.content);\nif (recebidas.slice(-5).some(m => PARAR.test(m.content))) return [];\nif (!recebidas.length) return [];\n\n// 4. Idade da última resposta da IA.\nconst agora = Math.floor(Date.now() / 1000);\nconst horas = (agora - ultima.created_at) / 3600;\nif (horas < MIN_HORAS || horas > MAX_HORAS) return [];\n\n// 5. Janela de envio, no fuso da clínica.\nconst d = $now.setZone(fuso);\nconst dentro = d.hour >= HORA_INI && d.hour < HORA_FIM;\nlet retomar_em = null;\nif (!dentro) {\n  const alvo = d.hour < HORA_INI ? d : d.plus({ days: 1 });\n  retomar_em = alvo.set({ hour: HORA_INI, minute: 5, second: 0, millisecond: 0 }).toUTC().toISO();\n  // Se a abertura da janela cair depois do limite de idade, desiste.\n  const idadeNaAbertura = (new Date(retomar_em).getTime() / 1000 - ultima.created_at) / 3600;\n  if (idadeNaAbertura > MAX_HORAS) return [];\n}\n\nconst linhas = todas.filter(m => m.content).slice(-10)\n  .map(m => (m.message_type === 0 ? 'Cliente: ' : 'Assistente: ') + m.content);\n\nreturn [{ json: { dentro_da_janela: dentro, retomar_em, historico: linhas.join('\\n') } }];\n"
+        "jsCode": "// Follow-up: roda horas depois da última resposta da IA. Só segue se a pessoa ficou em silêncio.\nconst HORA_INI = 9;            // não manda antes desse horário (fuso da clínica)\nconst HORA_FIM = 20;           // nem depois desse\nconst MAX_HORAS = 23;          // passou disso desde a resposta da IA, desiste\nconst ESPERA_H = Math.min(24, Math.max(1, Number($('Ler cadastro').first().json.followup_horas) || 3)); // escolhido pelo cliente no painel\nconst MIN_HORAS = ESPERA_H * 0.6;  // sai se for rodado cedo demais (segurança)\n\nconst raw = $('Reler conversa').first().json;\nconst msgs = raw.payload || raw.data?.payload || (Array.isArray(raw) ? raw : []);\nconst conv = $('Reler conta').first().json;\nconst fuso = $('Ler cadastro').first().json.fuso_horario || 'America/Sao_Paulo';\n\n// Conversa apagada ou indisponível no Chatwoot durante a espera (ex.: teste excluído): não há o que retomar.\nif (!raw || raw.error || raw.message === 'Resource could not be found' || !conv || conv.error) return [];\n\nconst todas = (msgs || []).filter(m => m && !m.private).sort((a, b) => a.created_at - b.created_at);\nconst ultima = todas[todas.length - 1];\nif (!ultima) return [];\n\n// 1. A última mensagem tem de ser da IA. Se a pessoa respondeu, ou a equipe falou, não há o que lembrar.\nconst ehIA = m => m.message_type === 1 && m.sender && m.sender.type === 'user' && m.sender.name === 'Assistente RXSync';\nif (!ehIA(ultima)) return [];\n\n// 2. Conversa assumida por uma pessoa da equipe: fica com ela.\nif (conv.meta && conv.meta.assignee && conv.meta.assignee.id) return [];\n\n// 2b. A IA acionou a equipe nesta conversa: não retoma.\nif ((msgs || []).some(m => m && m.private && String(m.content || '').startsWith('🔔 Equipe acionada'))) return [];\n\n// 3. Já houve mensagem do cliente pedindo para parar.\nconst PARAR = /(\\bpar[ea]\\b|n[aã]o quero|sem interesse|n[aã]o tenho interesse|me (remov|tir)|descadastr|spam|n[aã]o me (chame|mande|incomod))/i;\nconst recebidas = todas.filter(m => m.message_type === 0 && m.content);\nif (recebidas.slice(-5).some(m => PARAR.test(m.content))) return [];\nif (!recebidas.length) return [];\n\n// 4. Idade da última resposta da IA.\nconst agora = Math.floor(Date.now() / 1000);\nconst horas = (agora - ultima.created_at) / 3600;\nif (horas < MIN_HORAS || horas > MAX_HORAS) return [];\n\n// 5. Janela de envio, no fuso da clínica.\nconst d = $now.setZone(fuso);\nconst dentro = d.hour >= HORA_INI && d.hour < HORA_FIM;\nlet retomar_em = null;\nif (!dentro) {\n  const alvo = d.hour < HORA_INI ? d : d.plus({ days: 1 });\n  retomar_em = alvo.set({ hour: HORA_INI, minute: 5, second: 0, millisecond: 0 }).toUTC().toISO();\n  // Se a abertura da janela cair depois do limite de idade, desiste.\n  const idadeNaAbertura = (new Date(retomar_em).getTime() / 1000 - ultima.created_at) / 3600;\n  if (idadeNaAbertura > MAX_HORAS) return [];\n}\n\nconst linhas = todas.filter(m => m.content).slice(-10)\n  .map(m => (m.message_type === 0 ? 'Cliente: ' : 'Assistente: ') + m.content);\n\nreturn [{ json: { dentro_da_janela: dentro, retomar_em, historico: linhas.join('\\n') } }];\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -876,7 +876,7 @@
         512
       ],
       "id": "1309c9ce-2e23-47e9-a696-90b0e9f810bd",
-      "name": "OpenAI Chat Model (follow-up)",
+      "name": "Modelo OpenAI (follow-up)",
       "credentials": {
         "openAiApi": {
           "id": "k67qvlMn7T67gGpV",
@@ -940,7 +940,7 @@
         "operation": "executeQuery",
         "query": "WITH alvo AS (\n  SELECT id FROM agendamentos\n  WHERE cliente_id = $1 AND status = 'confirmado' AND inicio > now()\n    AND conversa_id = $2::bigint\n  ORDER BY inicio LIMIT 1\n), upd AS (\n  UPDATE agendamentos SET presenca_confirmada = true, presenca_em = now()\n  WHERE id = (SELECT id FROM alvo) RETURNING id\n)\nSELECT CASE WHEN EXISTS (SELECT 1 FROM upd) THEN 'confirmado' ELSE 'sem_consulta' END AS resultado;",
         "options": {
-          "queryReplacement": "={{ [ $('Get row(s) in sheet').first().json.cliente_id, $('Webhook').first().json.body.conversation.id ] }}"
+          "queryReplacement": "={{ [ $('Ler cadastro').first().json.cliente_id, $('Webhook').first().json.body.conversation.id ] }}"
         }
       },
       "id": "6d4862d3-1d06-40c3-b4c3-c7c491940d78",
@@ -965,7 +965,7 @@
         "operation": "executeQuery",
         "query": "WITH novo AS (\n  INSERT INTO fila_espera (cliente_id, conta_id, conversa_id, nome, telefone, servico, preferencia)\n  SELECT $1::text, $2::bigint, $3::bigint, $4::text, $5::text, NULLIF($6::text, ''), NULLIF($7::text, '')\n  WHERE $8::text NOT ILIKE 'essencial%'\n    AND NOT EXISTS (SELECT 1 FROM fila_espera WHERE cliente_id = $1::text AND conversa_id = $3::bigint AND status IN ('aguardando','oferecida'))\n  RETURNING id\n)\nSELECT CASE WHEN EXISTS (SELECT 1 FROM novo) THEN 'entrou'\n            WHEN $8::text ILIKE 'essencial%' THEN 'indisponivel'\n            ELSE 'ja_estava' END AS resultado;",
         "options": {
-          "queryReplacement": "={{ [ $('Get row(s) in sheet').first().json.cliente_id, $('Webhook').first().json.body.account.id, $('Webhook').first().json.body.conversation.id, $fromAI('nome_paciente', 'Nome completo da pessoa', 'string'), $fromAI('telefone_paciente', 'Telefone da pessoa com DDD', 'string'), $fromAI('servico', 'Serviço que ela quer, ou texto vazio', 'string'), $fromAI('preferencia', 'Dias ou períodos que ela prefere, nas palavras dela, ou texto vazio', 'string'), $('Get row(s) in sheet').first().json.plano || '' ] }}"
+          "queryReplacement": "={{ [ $('Ler cadastro').first().json.cliente_id, $('Webhook').first().json.body.account.id, $('Webhook').first().json.body.conversation.id, $fromAI('nome_paciente', 'Nome completo da pessoa', 'string'), $fromAI('telefone_paciente', 'Telefone da pessoa com DDD', 'string'), $fromAI('servico', 'Serviço que ela quer, ou texto vazio', 'string'), $fromAI('preferencia', 'Dias ou períodos que ela prefere, nas palavras dela, ou texto vazio', 'string'), $('Ler cadastro').first().json.plano || '' ] }}"
         }
       },
       "id": "f4a73789-378b-4cd5-9707-a6df1def2248",
@@ -990,7 +990,7 @@
         "operation": "executeQuery",
         "query": "WITH f AS (\n  SELECT * FROM fila_espera\n  WHERE cliente_id = $1::text AND conversa_id = $2::bigint AND status = 'oferecida' AND expira_em > now()\n  ORDER BY oferecida_em DESC LIMIT 1 FOR UPDATE\n), chk AS (\n  SELECT\n    EXISTS (SELECT 1 FROM grade_horarios g, f WHERE g.cliente_id = $1::text\n      AND g.dia_semana = EXTRACT(DOW FROM (f.vaga_inicio AT TIME ZONE $3::text))::int\n      AND (f.vaga_inicio AT TIME ZONE $3::text)::time >= g.hora_inicio\n      AND (f.vaga_fim AT TIME ZONE $3::text)::time <= g.hora_fim\n      AND (f.vaga_inicio AT TIME ZONE $3::text)::date = (f.vaga_fim AT TIME ZONE $3::text)::date) AS na_grade,\n    NOT EXISTS (SELECT 1 FROM agendamentos a, f WHERE a.cliente_id = $1::text AND a.status = 'confirmado'\n      AND a.inicio < f.vaga_fim AND a.fim > f.vaga_inicio) AS livre,\n    (SELECT feriado_nome($1::text, (f.vaga_inicio AT TIME ZONE $3::text)::date) FROM f) AS feriado\n), ins AS (\n  INSERT INTO agendamentos (cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, briefing, visto, conversa_id, conta_id)\n  SELECT $1::text, f.nome, f.telefone, f.servico, f.vaga_inicio, f.vaga_fim, 'confirmado', 'ia',\n         'Paciente veio da lista de espera e aceitou uma vaga que foi cancelada.', false, f.conversa_id, f.conta_id\n  FROM f, chk WHERE chk.na_grade AND chk.livre AND chk.feriado IS NULL\n  RETURNING id\n), ok AS (\n  UPDATE fila_espera SET status = 'aceita' WHERE id = (SELECT id FROM f) AND EXISTS (SELECT 1 FROM ins) RETURNING id\n), trat AS (\n  UPDATE agendamentos SET vaga_tratada = true\n  WHERE cliente_id = $1::text AND status = 'cancelado' AND inicio = (SELECT vaga_inicio FROM f) AND EXISTS (SELECT 1 FROM ins) RETURNING id\n), rel AS (\n  UPDATE fila_espera SET status = 'aguardando', vagas_recusadas = array_append(vagas_recusadas, vaga_inicio),\n         vaga_inicio = NULL, vaga_fim = NULL, expira_em = NULL\n  WHERE id = (SELECT id FROM f) AND NOT EXISTS (SELECT 1 FROM ins) RETURNING id\n)\nSELECT CASE WHEN NOT EXISTS (SELECT 1 FROM f) THEN 'sem_oferta'\n            WHEN EXISTS (SELECT 1 FROM ins) THEN 'reservado' ELSE 'indisponivel' END AS resultado,\n       (SELECT to_char(vaga_inicio AT TIME ZONE $3::text, 'DD/MM/YYYY HH24:MI') FROM f) AS quando;",
         "options": {
-          "queryReplacement": "={{ [ $('Get row(s) in sheet').first().json.cliente_id, $('Webhook').first().json.body.conversation.id, ($('Get row(s) in sheet').first().json.fuso_horario || 'America/Sao_Paulo') ] }}"
+          "queryReplacement": "={{ [ $('Ler cadastro').first().json.cliente_id, $('Webhook').first().json.body.conversation.id, ($('Ler cadastro').first().json.fuso_horario || 'America/Sao_Paulo') ] }}"
         }
       },
       "id": "3102fb29-b802-4ae7-a356-02c4f1461d09",
@@ -1015,7 +1015,7 @@
         "operation": "executeQuery",
         "query": "WITH upd AS (\n  UPDATE fila_espera SET status = 'aguardando', vagas_recusadas = array_append(vagas_recusadas, vaga_inicio),\n         vaga_inicio = NULL, vaga_fim = NULL, expira_em = NULL\n  WHERE cliente_id = $1::text AND conversa_id = $2::bigint AND status = 'oferecida' RETURNING id\n)\nSELECT CASE WHEN EXISTS (SELECT 1 FROM upd) THEN 'recusada' ELSE 'sem_oferta' END AS resultado;",
         "options": {
-          "queryReplacement": "={{ [ $('Get row(s) in sheet').first().json.cliente_id, $('Webhook').first().json.body.conversation.id ] }}"
+          "queryReplacement": "={{ [ $('Ler cadastro').first().json.cliente_id, $('Webhook').first().json.body.conversation.id ] }}"
         }
       },
       "id": "8f8d50eb-6651-4f82-bd5e-17c3cc22fdab",
@@ -1040,7 +1040,7 @@
         "operation": "executeQuery",
         "query": "WITH upd AS (\n  UPDATE fila_espera SET status = 'removida'\n  WHERE cliente_id = $1::text AND conversa_id = $2::bigint AND status IN ('aguardando','oferecida') RETURNING id\n)\nSELECT CASE WHEN EXISTS (SELECT 1 FROM upd) THEN 'removida' ELSE 'nao_estava' END AS resultado;",
         "options": {
-          "queryReplacement": "={{ [ $('Get row(s) in sheet').first().json.cliente_id, $('Webhook').first().json.body.conversation.id ] }}"
+          "queryReplacement": "={{ [ $('Ler cadastro').first().json.cliente_id, $('Webhook').first().json.body.conversation.id ] }}"
         }
       },
       "id": "b027e6f1-9c17-48e8-b22f-c9bb01e4aa82",
@@ -1070,7 +1070,7 @@
           "conditions": [
             {
               "id": "7a9177eb-8a76-4f37-adc2-6f54caaf6c76",
-              "leftValue": "={{ !['nao','não','0'].includes(String($('Get row(s) in sheet').first().json.followup_horas || '').trim().toLowerCase()) }}",
+              "leftValue": "={{ !['nao','não','0'].includes(String($('Ler cadastro').first().json.followup_horas || '').trim().toLowerCase()) }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",
@@ -1099,7 +1099,7 @@
         "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/acionar-equipe",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ chave: 'rxsync-equipe-2026', tipo: $fromAI('tipo', 'urgencia (sinal de urgência) ou atendimento (pediu uma pessoa ou assunto que exige a equipe)', 'string'), motivo: $fromAI('motivo', 'Resumo em 1 ou 2 frases do que a pessoa disse e por que precisa da equipe, sem diagnóstico', 'string'), nome_paciente: $fromAI('nome_paciente', 'Nome da pessoa se ela disse na conversa; senão, vazio', 'string'), conta_id: $('Webhook').first().json.body.account.id, conversa_id: $('Webhook').first().json.body.conversation.id, telefone_paciente: $('Webhook').first().json.body.sender?.phone_number || $('Webhook').first().json.body.conversation?.meta?.sender?.phone_number || '', cliente_id: $('Get row(s) in sheet').first().json.cliente_id, nome_clinica: $('Get row(s) in sheet').first().json.nome_exibicao, instancia: $('Get row(s) in sheet').first().json.instancia_evolution, whatsapp_alerta: $('Get row(s) in sheet').first().json.whatsapp_alerta, pausa_horas: $('Get row(s) in sheet').first().json.pausa_humano_horas, teste: (String($('Webhook').first().json.body.inbox?.id || '') !== '' && String($('Webhook').first().json.body.inbox?.id) === String($('Get row(s) in sheet').first().json.inbox_id_teste || '').trim()) || /^teste\\b/i.test(String($('Webhook').first().json.body.inbox?.name || '').trim()) }) }}",
+        "jsonBody": "={{ JSON.stringify({ chave: 'rxsync-equipe-2026', tipo: $fromAI('tipo', 'urgencia (sinal de urgência) ou atendimento (pediu uma pessoa ou assunto que exige a equipe)', 'string'), motivo: $fromAI('motivo', 'Resumo em 1 ou 2 frases do que a pessoa disse e por que precisa da equipe, sem diagnóstico', 'string'), nome_paciente: $fromAI('nome_paciente', 'Nome da pessoa se ela disse na conversa; senão, vazio', 'string'), conta_id: $('Webhook').first().json.body.account.id, conversa_id: $('Webhook').first().json.body.conversation.id, telefone_paciente: $('Webhook').first().json.body.sender?.phone_number || $('Webhook').first().json.body.conversation?.meta?.sender?.phone_number || '', cliente_id: $('Ler cadastro').first().json.cliente_id, nome_clinica: $('Ler cadastro').first().json.nome_exibicao, instancia: $('Ler cadastro').first().json.instancia_evolution, whatsapp_alerta: $('Ler cadastro').first().json.whatsapp_alerta, pausa_horas: $('Ler cadastro').first().json.pausa_humano_horas, teste: (String($('Webhook').first().json.body.inbox?.id || '') !== '' && String($('Webhook').first().json.body.inbox?.id) === String($('Ler cadastro').first().json.inbox_id_teste || '').trim()) || /^teste\\b/i.test(String($('Webhook').first().json.body.inbox?.name || '').trim()) }) }}",
         "options": {
           "timeout": 15000
         }
@@ -1275,7 +1275,7 @@
         1840
       ],
       "id": "20ccbe9d-4dea-44bb-b263-891ff51ea3c4",
-      "name": "Telegram (aviso não chegou)",
+      "name": "Notificar (aviso não chegou)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -1320,7 +1320,7 @@
         "operation": "executeQuery",
         "query": "SELECT COALESCE(sum(recebidas + enviadas), 0)::int AS mes FROM uso_mensagens WHERE cliente_id = $1::text AND dia >= date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo')::date;",
         "options": {
-          "queryReplacement": "={{ [ $('Get row(s) in sheet').first().json.cliente_id ] }}"
+          "queryReplacement": "={{ [ $('Ler cadastro').first().json.cliente_id ] }}"
         }
       },
       "id": "f8c97f04-5a14-4aad-a184-46bab52caade",
@@ -1342,7 +1342,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Franquia de mensagens (cláusulas 4.6 e 11.4). A IA só para quando a RXSync liga a limitação\n// na planilha (limitar_franquia = SIM), o que a 11.4 permite depois de 2 meses acima da franquia\n// sem aceite de bloco adicional e com aviso de 15 dias. Sem isso, ela só conta e avisa.\nconst row = $('Get row(s) in sheet').first().json;\nconst franquia = Number(String(row.franquia_mensagens || '').replace(/\\D/g, '')) || 5000;   // vazio = 5.000 (Anexo I)\nconst limitar = String(row.limitar_franquia || '').trim().toUpperCase() === 'SIM';\nconst mes = Number(($json || {}).mes) || 0;\nif (limitar && mes >= franquia) return [];   // silêncio: a equipe da clínica atende normalmente\nreturn [{ json: row, pairedItem: { item: 0 } }];\n"
+        "jsCode": "// Franquia de mensagens (cláusulas 4.6 e 11.4). A IA só para quando a RXSync liga a limitação\n// no cadastro (limitar_franquia = SIM), o que a 11.4 permite depois de 2 meses acima da franquia\n// sem aceite de bloco adicional e com aviso de 15 dias. Sem isso, ela só conta e avisa.\nconst row = $('Ler cadastro').first().json;\nconst franquia = Number(String(row.franquia_mensagens || '').replace(/\\D/g, '')) || 5000;   // vazio = 5.000 (Anexo I)\nconst limitar = String(row.limitar_franquia || '').trim().toUpperCase() === 'SIM';\nconst mes = Number(($json || {}).mes) || 0;\nif (limitar && mes >= franquia) return [];   // silêncio: a equipe da clínica atende normalmente\nreturn [{ json: row, pairedItem: { item: 0 } }];\n"
       },
       "id": "78431c54-879b-464f-935c-a9d323b9a3f0",
       "name": "Dentro da franquia?",
@@ -1355,7 +1355,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Uso da franquia: as mensagens do paciente respondidas agora (as que chegaram depois da última\n// mensagem enviada na conversa) mais a resposta da IA.\nconst raw = $('Conferir antes de enviar').first().json;\nconst msgs = (raw.payload || raw.data?.payload || (Array.isArray(raw) ? raw : [])).filter(m => m && !m.private);\nlet recebidas = 0;\nfor (let i = msgs.length - 1; i >= 0; i--) {\n  if (msgs[i].message_type === 1) break;\n  if (msgs[i].message_type === 0) recebidas++;\n}\nconst row = $('Get row(s) in sheet').first().json;\nreturn [{ json: { cliente_id: row.cliente_id, recebidas: Math.max(1, recebidas), enviadas: 1 } }];\n"
+        "jsCode": "// Uso da franquia: as mensagens do paciente respondidas agora (as que chegaram depois da última\n// mensagem enviada na conversa) mais a resposta da IA.\nconst raw = $('Conferir antes de enviar').first().json;\nconst msgs = (raw.payload || raw.data?.payload || (Array.isArray(raw) ? raw : [])).filter(m => m && !m.private);\nlet recebidas = 0;\nfor (let i = msgs.length - 1; i >= 0; i--) {\n  if (msgs[i].message_type === 1) break;\n  if (msgs[i].message_type === 0) recebidas++;\n}\nconst row = $('Ler cadastro').first().json;\nreturn [{ json: { cliente_id: row.cliente_id, recebidas: Math.max(1, recebidas), enviadas: 1 } }];\n"
       },
       "id": "5eb0213b-d05c-45db-b689-f8e19fa3dbc1",
       "name": "Contar resposta",
@@ -1392,7 +1392,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Avisa a RXSync quando o cliente cruza 80% e 100% da franquia do mês (uma vez cada).\nconst row = $('Get row(s) in sheet').first().json;\nconst franquia = Number(String(row.franquia_mensagens || '').replace(/\\D/g, '')) || 5000;   // vazio = 5.000 (Anexo I)\nconst limitar = String(row.limitar_franquia || '').trim().toUpperCase() === 'SIM';\nconst antes = Number(($json || {}).antes), depois = Number(($json || {}).depois);\nif (!Number.isFinite(antes) || !Number.isFinite(depois)) return [];\nconst n = v => v.toLocaleString('pt-BR');\nconst mes = new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', month: 'long', year: 'numeric' });\nconst quem = `${row.nome_exibicao || row.cliente_id} (${row.cliente_id})`;\nlet texto = '';\nif (antes < franquia && depois >= franquia)\n  texto = `🚨 Franquia de mensagens atingida\\n\\n${quem}\\n${n(depois)} de ${n(franquia)} mensagens em ${mes}.\\n\\nCláusula 11.4: proponha bloco adicional ou troca de plano. Cobrança do excedente só com aceite escrito. Se passar da franquia 2 meses seguidos sem aceite, com aviso de 15 dias você pode limitar (coluna limitar_franquia = SIM).${limitar ? '\\n\\n⛔ A limitação está LIGADA: a assistente parou de responder neste mês.' : ''}`;\nelse if (antes < Math.ceil(franquia * 0.8) && depois >= Math.ceil(franquia * 0.8))\n  texto = `📊 80% da franquia de mensagens\\n\\n${quem}\\n${n(depois)} de ${n(franquia)} mensagens em ${mes}.\\nPela cláusula 11.4 você pode avisar o cliente.`;\nif (!texto) return [];\nreturn [{ json: { texto } }];\n"
+        "jsCode": "// Avisa a RXSync quando o cliente cruza 80% e 100% da franquia do mês (uma vez cada).\nconst row = $('Ler cadastro').first().json;\nconst franquia = Number(String(row.franquia_mensagens || '').replace(/\\D/g, '')) || 5000;   // vazio = 5.000 (Anexo I)\nconst limitar = String(row.limitar_franquia || '').trim().toUpperCase() === 'SIM';\nconst antes = Number(($json || {}).antes), depois = Number(($json || {}).depois);\nif (!Number.isFinite(antes) || !Number.isFinite(depois)) return [];\nconst n = v => v.toLocaleString('pt-BR');\nconst mes = new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', month: 'long', year: 'numeric' });\nconst quem = `${row.nome_exibicao || row.cliente_id} (${row.cliente_id})`;\nlet texto = '';\nif (antes < franquia && depois >= franquia)\n  texto = `🚨 Franquia de mensagens atingida\\n\\n${quem}\\n${n(depois)} de ${n(franquia)} mensagens em ${mes}.\\n\\nCláusula 11.4: proponha bloco adicional ou troca de plano. Cobrança do excedente só com aceite escrito. Se passar da franquia 2 meses seguidos sem aceite, com aviso de 15 dias você pode limitar (coluna limitar_franquia = SIM).${limitar ? '\\n\\n⛔ A limitação está LIGADA: a assistente parou de responder neste mês.' : ''}`;\nelse if (antes < Math.ceil(franquia * 0.8) && depois >= Math.ceil(franquia * 0.8))\n  texto = `📊 80% da franquia de mensagens\\n\\n${quem}\\n${n(depois)} de ${n(franquia)} mensagens em ${mes}.\\nPela cláusula 11.4 você pode avisar o cliente.`;\nif (!texto) return [];\nreturn [{ json: { texto } }];\n"
       },
       "id": "cdecf953-7842-40b9-bf6b-fc7e43b796bf",
       "name": "Aviso de franquia",
@@ -1433,7 +1433,7 @@
         624
       ],
       "id": "0ad178e4-d8f4-4e34-98b9-67192b84632b",
-      "name": "Telegram (franquia)",
+      "name": "Notificar (franquia)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -1447,7 +1447,7 @@
         "operation": "executeQuery",
         "query": "INSERT INTO uso_mensagens (cliente_id, dia, recebidas, enviadas) VALUES ($1::text, (now() AT TIME ZONE 'America/Sao_Paulo')::date, $2::int, $3::int) ON CONFLICT (cliente_id, dia) DO UPDATE SET recebidas = uso_mensagens.recebidas + EXCLUDED.recebidas, enviadas = uso_mensagens.enviadas + EXCLUDED.enviadas, atualizado_em = now();",
         "options": {
-          "queryReplacement": "={{ [ $('Get row(s) in sheet').first().json.cliente_id, 0, 1 ] }}"
+          "queryReplacement": "={{ [ $('Ler cadastro').first().json.cliente_id, 0, 1 ] }}"
         }
       },
       "id": "2b229723-0ca0-4513-8c1d-38044b165875",
@@ -1473,7 +1473,7 @@
         "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/avaliacao",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ chave: 'rxsync-avaliacao-2026', nota: $fromAI('nota', 'Nota de 0 a 10 que a pessoa deu, só o número', 'number'), comentario: $fromAI('comentario', 'O que a pessoa comentou junto com a nota, nas palavras dela; vazio se não comentou', 'string'), conta_id: $('Webhook').first().json.body.account.id, conversa_id: $('Webhook').first().json.body.conversation.id, telefone_paciente: $('Webhook').first().json.body.sender?.phone_number || $('Webhook').first().json.body.conversation?.meta?.sender?.phone_number || '', cliente_id: $('Get row(s) in sheet').first().json.cliente_id, plano: $('Get row(s) in sheet').first().json.plano, nome_clinica: $('Get row(s) in sheet').first().json.nome_exibicao, instancia: $('Get row(s) in sheet').first().json.instancia_evolution, whatsapp_alerta: $('Get row(s) in sheet').first().json.whatsapp_alerta, link: $('Get row(s) in sheet').first().json.link_avaliacao_google, nota_minima: $('Get row(s) in sheet').first().json.pesquisa_nota_minima }) }}",
+        "jsonBody": "={{ JSON.stringify({ chave: 'rxsync-avaliacao-2026', nota: $fromAI('nota', 'Nota de 0 a 10 que a pessoa deu, só o número', 'number'), comentario: $fromAI('comentario', 'O que a pessoa comentou junto com a nota, nas palavras dela; vazio se não comentou', 'string'), conta_id: $('Webhook').first().json.body.account.id, conversa_id: $('Webhook').first().json.body.conversation.id, telefone_paciente: $('Webhook').first().json.body.sender?.phone_number || $('Webhook').first().json.body.conversation?.meta?.sender?.phone_number || '', cliente_id: $('Ler cadastro').first().json.cliente_id, plano: $('Ler cadastro').first().json.plano, nome_clinica: $('Ler cadastro').first().json.nome_exibicao, instancia: $('Ler cadastro').first().json.instancia_evolution, whatsapp_alerta: $('Ler cadastro').first().json.whatsapp_alerta, link: $('Ler cadastro').first().json.link_avaliacao_google, nota_minima: $('Ler cadastro').first().json.pesquisa_nota_minima }) }}",
         "options": {
           "timeout": 20000
         }
@@ -1979,7 +1979,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Mensagem de um número cadastrado em dono_whatsapp (plano Gestão, assistente ligado): quem escreve é\n// o dono ou a equipe, não um paciente. Vai para o assistente de gestão (workflow 10), não para o atendimento.\nconst row = $('Get row(s) in sheet').first().json || {};\nconst b = $('Webhook').first().json.body || {};\nconst t = v => String(v == null ? '' : v).trim();\nconst fone = t(b.sender?.phone_number || b.conversation?.meta?.sender?.phone_number).replace(/\\D/g, '');\nconst donos = t(row.dono_whatsapp).split(/[,;\\/]/).map(n => n.replace(/\\D/g, '')).filter(n => n.length >= 10);\nconst ativo = !/^essencial/i.test(t(row.plano)) && t(row.assistente_dono_ativa).toUpperCase() === 'SIM' && !!t(row.token_autoedicao);\nconst eh = ativo && fone.length >= 10 && donos.some(n => n.slice(-8) === fone.slice(-8));\nreturn [{ json: { dono: eh }, pairedItem: { item: 0 } }];\n"
+        "jsCode": "// Mensagem de um número cadastrado em dono_whatsapp (plano Gestão, assistente ligado): quem escreve é\n// o dono ou a equipe, não um paciente. Vai para o assistente de gestão (workflow 10), não para o atendimento.\nconst row = $('Ler cadastro').first().json || {};\nconst b = $('Webhook').first().json.body || {};\nconst t = v => String(v == null ? '' : v).trim();\nconst fone = t(b.sender?.phone_number || b.conversation?.meta?.sender?.phone_number).replace(/\\D/g, '');\nconst donos = t(row.dono_whatsapp).split(/[,;\\/]/).map(n => n.replace(/\\D/g, '')).filter(n => n.length >= 10);\nconst ativo = !/^essencial/i.test(t(row.plano)) && t(row.assistente_dono_ativa).toUpperCase() === 'SIM' && !!t(row.token_autoedicao);\nconst eh = ativo && fone.length >= 10 && donos.some(n => n.slice(-8) === fone.slice(-8));\nreturn [{ json: { dono: eh }, pairedItem: { item: 0 } }];\n"
       },
       "id": "c2431805-e112-45a3-84b6-dc848ea1a60d",
       "name": "É o dono?",
@@ -2056,7 +2056,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const raw = $input.first().json || {};\nconst msgs = (raw.payload || raw.data?.payload || []).filter(m => m && !m.private && m.content).sort((a, b) => a.created_at - b.created_at);\nconst atual = $('Resolver mensagem').first().json.mensagem_final || '';\nlet hist = msgs.slice(-13).map(m => ({ de: m.message_type === 0 ? 'dono' : 'assistente', texto: String(m.content).slice(0, 800) }));\nif (hist.length && hist[hist.length - 1].de === 'dono') hist.pop();   // a mensagem atual vai à parte\nreturn [{ json: { corpo: { chave: 'rxsync-dono-2026', token: $('Get row(s) in sheet').first().json.token_autoedicao, mensagem: atual, historico: hist.slice(-12) } } }];\n"
+        "jsCode": "const raw = $input.first().json || {};\nconst msgs = (raw.payload || raw.data?.payload || []).filter(m => m && !m.private && m.content).sort((a, b) => a.created_at - b.created_at);\nconst atual = $('Resolver mensagem').first().json.mensagem_final || '';\nlet hist = msgs.slice(-13).map(m => ({ de: m.message_type === 0 ? 'dono' : 'assistente', texto: String(m.content).slice(0, 800) }));\nif (hist.length && hist[hist.length - 1].de === 'dono') hist.pop();   // a mensagem atual vai à parte\nreturn [{ json: { corpo: { chave: 'rxsync-dono-2026', token: $('Ler cadastro').first().json.token_autoedicao, mensagem: atual, historico: hist.slice(-12) } } }];\n"
       },
       "id": "c5498400-ee06-4ab9-afd3-f4498aeeaf4b",
       "name": "Montar pedido do dono",
@@ -2126,14 +2126,14 @@
       "main": [
         [
           {
-            "node": "If",
+            "node": "Mensagem nova do paciente?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "If": {
+    "Mensagem nova do paciente?": {
       "main": [
         [
           {
@@ -2144,7 +2144,7 @@
         ]
       ]
     },
-    "Get row(s) in sheet": {
+    "Ler cadastro": {
       "main": [
         [
           {
@@ -2214,7 +2214,7 @@
       "main": [
         [
           {
-            "node": "Get row(s) in sheet",
+            "node": "Ler cadastro",
             "type": "main",
             "index": 0
           }
@@ -2232,18 +2232,18 @@
         ]
       ]
     },
-    "OpenAI Chat Model": {
+    "Modelo OpenAI": {
       "ai_languageModel": [
         [
           {
-            "node": "AI Agent",
+            "node": "Agente IA",
             "type": "ai_languageModel",
             "index": 0
           }
         ]
       ]
     },
-    "AI Agent": {
+    "Agente IA": {
       "main": [
         [
           {
@@ -2353,7 +2353,7 @@
       "ai_tool": [
         [
           {
-            "node": "AI Agent",
+            "node": "Agente IA",
             "type": "ai_tool",
             "index": 0
           }
@@ -2364,7 +2364,7 @@
       "ai_tool": [
         [
           {
-            "node": "AI Agent",
+            "node": "Agente IA",
             "type": "ai_tool",
             "index": 0
           }
@@ -2375,7 +2375,7 @@
       "main": [
         [
           {
-            "node": "AI Agent",
+            "node": "Agente IA",
             "type": "main",
             "index": 0
           }
@@ -2386,7 +2386,7 @@
       "ai_tool": [
         [
           {
-            "node": "AI Agent",
+            "node": "Agente IA",
             "type": "ai_tool",
             "index": 0
           }
@@ -2397,7 +2397,7 @@
       "ai_tool": [
         [
           {
-            "node": "AI Agent",
+            "node": "Agente IA",
             "type": "ai_tool",
             "index": 0
           }
@@ -2419,14 +2419,14 @@
       "main": [
         [
           {
-            "node": "HTTP Request",
+            "node": "Enviar resposta no Chatwoot",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "HTTP Request": {
+    "Enviar resposta no Chatwoot": {
       "main": [
         [
           {
@@ -2548,7 +2548,7 @@
         ]
       ]
     },
-    "OpenAI Chat Model (follow-up)": {
+    "Modelo OpenAI (follow-up)": {
       "ai_languageModel": [
         [
           {
@@ -2585,7 +2585,7 @@
       "ai_tool": [
         [
           {
-            "node": "AI Agent",
+            "node": "Agente IA",
             "type": "ai_tool",
             "index": 0
           }
@@ -2596,7 +2596,7 @@
       "ai_tool": [
         [
           {
-            "node": "AI Agent",
+            "node": "Agente IA",
             "type": "ai_tool",
             "index": 0
           }
@@ -2607,7 +2607,7 @@
       "ai_tool": [
         [
           {
-            "node": "AI Agent",
+            "node": "Agente IA",
             "type": "ai_tool",
             "index": 0
           }
@@ -2618,7 +2618,7 @@
       "ai_tool": [
         [
           {
-            "node": "AI Agent",
+            "node": "Agente IA",
             "type": "ai_tool",
             "index": 0
           }
@@ -2629,7 +2629,7 @@
       "ai_tool": [
         [
           {
-            "node": "AI Agent",
+            "node": "Agente IA",
             "type": "ai_tool",
             "index": 0
           }
@@ -2651,7 +2651,7 @@
       "ai_tool": [
         [
           {
-            "node": "AI Agent",
+            "node": "Agente IA",
             "type": "ai_tool",
             "index": 0
           }
@@ -2713,14 +2713,14 @@
         ],
         [
           {
-            "node": "Telegram (aviso não chegou)",
+            "node": "Notificar (aviso não chegou)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Telegram (aviso não chegou)": {
+    "Notificar (aviso não chegou)": {
       "main": [
         [
           {
@@ -2779,7 +2779,7 @@
       "main": [
         [
           {
-            "node": "Telegram (franquia)",
+            "node": "Notificar (franquia)",
             "type": "main",
             "index": 0
           }
@@ -2801,7 +2801,7 @@
       "ai_tool": [
         [
           {
-            "node": "AI Agent",
+            "node": "Agente IA",
             "type": "ai_tool",
             "index": 0
           }

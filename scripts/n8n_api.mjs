@@ -30,12 +30,16 @@ export async function listarWorkflows() {
   return out.filter(w => !w.isArchived);
 }
 
-// Só estas chaves de "settings" são aceitas pela API; o resto ela recusa.
+// Chaves de "settings" que a API do n8n aceita (versões novas). Se a versão instalada recusar alguma,
+// a publicação tenta de novo só com as básicas (SETTINGS_BASICAS).
 const SETTINGS_OK = ['saveExecutionProgress', 'saveManualExecutions', 'saveDataErrorExecution', 'saveDataSuccessExecution',
+  'executionTimeout', 'errorWorkflow', 'timezone', 'executionOrder', 'binaryMode', 'callerPolicy', 'callerIds',
+  'timeSavedMode', 'timeSavedPerExecution', 'redactionPolicy', 'availableInMCP', 'customTelemetryTags'];
+export const SETTINGS_BASICAS = ['saveExecutionProgress', 'saveManualExecutions', 'saveDataErrorExecution', 'saveDataSuccessExecution',
   'executionTimeout', 'errorWorkflow', 'timezone', 'executionOrder', 'callerPolicy', 'callerIds'];
-export function corpoWorkflow(w) {
+export function corpoWorkflow(w, chaves = SETTINGS_OK) {
   const settings = {};
-  for (const k of SETTINGS_OK) if (w.settings && w.settings[k] !== undefined) settings[k] = w.settings[k];
+  for (const k of chaves) if (w.settings && w.settings[k] !== undefined) settings[k] = w.settings[k];
   return { name: w.name, nodes: w.nodes, connections: w.connections || {}, settings };
 }
 

@@ -41,7 +41,7 @@ jobs:
           else
             ANTES="${{ github.event.before }}"
             if [ -z "$ANTES" ] || echo "$ANTES" | grep -qE '^0+$'; then : > /tmp/alterados.txt
-            else git diff --name-only --diff-filter=AM "$ANTES" "${{ github.sha }}" -- n8n/ > /tmp/alterados.txt; fi
+            else git diff --no-renames --name-only --diff-filter=AM "$ANTES" "${{ github.sha }}" -- n8n/ > /tmp/alterados.txt; fi
           fi
           echo "Alterados:"; cat /tmp/alterados.txt
       - name: 1. Publicar o workflow que recebe os SQL (se mudou)

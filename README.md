@@ -3,16 +3,50 @@
 Tudo o que roda por trás da RXSync: os workflows do n8n e as mudanças do banco (Postgres).
 O site fica no repositório `rxsync` (público, por causa do GitHub Pages).
 
-## Como funciona
+## Workflows
+
+Nome sempre no formato **`NN - Área - Nome`**. O número diz a área:
+
+| Nº | Workflow | O que faz |
+|---|---|---|
+| **00–09 · Sistema** | | |
+| 00 | Sistema - Aplicar SQL (GitHub) | recebe do GitHub os arquivos de `sql/` e roda no banco |
+| 01 | Sistema - Alerta de erro | avisa no Telegram quando qualquer workflow falha |
+| 02 | Sistema - Notificações no Telegram | distribui os avisos internos entre os bots do Telegram |
+| **10–19 · Atendimento** | | |
+| 10 | Atendimento - IA de atendimento | a assistente que conversa com os pacientes no WhatsApp |
+| 11 | Atendimento - Lembretes e fila de espera | lembretes de consulta e vagas da lista de espera |
+| 12 | Atendimento - Integração de agenda | sincroniza a agenda com a Reservio |
+| 13 | Atendimento - Assistente do dono | assistente de gestão do médico (painel e WhatsApp) |
+| **20–29 · Clientes** | | |
+| 20 | Clientes - Cadastro | contratação e teste grátis vindos do site |
+| 21 | Clientes - Liberar onboarding | manda o link do formulário de implantação |
+| 22 | Clientes - Receber onboarding | recebe o formulário de implantação |
+| 23 | Clientes - Conexão e go-live | conecta o WhatsApp da clínica e coloca no ar |
+| 24 | Clientes - Painel do cliente | o painel de autoedição do cliente |
+| 25 | Clientes - Controle do teste grátis | avisos, fim e conversão do teste de 7 dias |
+| **30–39 · Financeiro** | | |
+| 30 | Financeiro - Cobrança Asaas | cria cobranças e recebe os pagamentos do Asaas |
+| 31 | Financeiro - Gestão de assinantes | atrasos, suspensão, cancelamento e resumo do dia |
+| **40–49 · Site** | | |
+| 40 | Site - Mini teste | o teste da assistente na página inicial |
+| 41 | Site - E-mail e formulário | e-mails de contato e pedidos de demonstração |
+
+Dentro dos workflows, os nós seguem o mesmo jeito: em português, começando pelo que fazem
+("Ler cadastro", "Enviar resposta no Chatwoot"). Os avisos internos se chamam **Notificar (assunto)**.
+Nos textos, um workflow é citado pelo número ("o workflow 30").
+
+## Pastas
 
 | Pasta | O que tem | O que acontece quando muda na `main` |
 |---|---|---|
 | `n8n/` | um arquivo por workflow | o workflow é atualizado no n8n e religado |
 | `sql/` | mudanças do banco, numeradas (`001_assunto.sql`) | cada arquivo roda **uma vez**, em ordem, inteiro ou nada |
-| `sql/historico/` | SQL que já foram rodados à mão antes deste repositório | nada (só registro) |
+| `sql/historico/` | SQL rodados à mão antes deste repositório | nada (só registro) |
 | `instalacao/` | o que foi configurado uma única vez | nada |
+| `scripts/` | publicação, cópia diária e conferência | — |
 
-Ordem da publicação: primeiro o SQL, depois os workflows. Se o SQL falhar, nada é publicado.
+Ordem da publicação: o workflow 00 (se mudou), depois o SQL, depois os outros workflows. Se o SQL falhar, nenhum workflow é publicado.
 
 **Todo dia às 6h** o GitHub copia os workflows do n8n para a pasta `n8n/` (commits `[backup]`).
 Assim, o que for mudado direto na tela do n8n também fica guardado aqui.
@@ -20,14 +54,14 @@ Assim, o que for mudado direto na tela do n8n também fica guardado aqui.
 ## No dia a dia
 
 1. O Claude abre um **pull request** com as mudanças e a explicação.
-2. O GitHub confere os arquivos (✓ verde no pull request).
+2. O GitHub confere os arquivos (✓ verde no pull request): JSON válido, nomes no padrão, ligações e referências entre nós, nomes dos SQL.
 3. Você revisa e clica em **Merge**.
-4. Em 1 ou 2 minutos está no ar. O resultado aparece na aba **Actions**.
+4. Em 1 ou 2 minutos está no ar. O resultado aparece na aba **Actions** e na página do commit.
 
 Para desfazer: no pull request, botão **Revert**, e depois Merge do pull request de reversão.
 
 ## Regras
 
-- Não renomeie workflows no n8n sem renomear o arquivo aqui (a publicação procura pelo id e pelo nome).
-- Um SQL já aplicado não roda de novo. Para mudar o banco outra vez, crie um arquivo novo com o próximo número.
 - Não deixe dois workflows com o mesmo nome no n8n.
+- Um SQL já aplicado não roda de novo. Para mudar o banco outra vez, crie um arquivo novo com o próximo número.
+- Mudou algo direto na tela do n8n? Avise o Claude antes de pedir mudança no mesmo workflow.
