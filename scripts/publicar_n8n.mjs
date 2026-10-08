@@ -35,10 +35,10 @@ for (const arq of arquivos) {
     }
     const ativar = w.active === undefined ? estavaAtivo : !!w.active;
     if (ativar) await api('POST', `/workflows/${id}/activate`);
-    console.log(`✅ ${w.name} (${alvo ? 'atualizado' : 'criado'}${ativar ? ', ativo' : ', inativo'})`);
+    console.log(`::notice title=n8n::${w.name} (${alvo ? 'atualizado' : 'criado'}${ativar ? ', ativo' : ', inativo'})`);
   } catch (e) {
     falhas++;
-    console.log(`❌ ${arq}: ${e.message}`);
+    console.log(`::error title=n8n ${arq}::${String(e.message).replace(/\n/g, ' ')}`);
   }
 }
 if (falhas) { console.log(`${falhas} workflow(s) com problema.`); process.exit(1); }

@@ -25,12 +25,12 @@ jobs:
       N8N_API_KEY: ${{ secrets.N8N_API_KEY }}
       DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 22
       - name: Conferir arquivos
         run: node scripts/verificar.mjs
       - name: 1. Aplicar SQL novos no banco

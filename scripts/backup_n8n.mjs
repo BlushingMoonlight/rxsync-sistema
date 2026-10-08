@@ -17,4 +17,4 @@ for (const w of lista) {
 }
 // Workflow apagado no n8n: tira o arquivo daqui também (fica no histórico do Git).
 for (const f of fs.readdirSync(PASTA)) if (f.endsWith('.json') && !usados.has(f)) { fs.unlinkSync(path.join(PASTA, f)); console.log('removido do repositório (não existe mais no n8n):', f); }
-console.log(`${lista.length} workflows copiados.`);
+console.log(`::notice title=Cópia::${lista.length} workflows copiados.`);
