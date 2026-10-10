@@ -69,7 +69,7 @@
         272
       ],
       "parameters": {
-        "jsCode": "// Valida o pedido e prepara o contexto do assistente. O cliente vem do token, nunca de dado solto do navegador.\nconst w = $('Webhook (assistente)').first().json;\nconst b = w.body || {};\nconst t = v => String(v == null ? '' : v).trim();\nconst canal = b.chave === 'rxsync-dono-2026' ? 'whatsapp' : 'painel';\nconst parar = msg => [{ json: { ok: false, resposta: msg } }];\nif (canal === 'painel' && (w.headers || {})['x-rxsync-origem'] !== 'rxsync-site-2026') return parar('Requisição não reconhecida.');\nconst token = t(b.token);\nif (!/^[A-Za-z0-9]{28}$/.test(token)) return parar('Link de acesso inválido. Abra o painel pelo link que você recebeu.');\nconst row = $input.all().map(i => i.json).find(l => l && t(l.token_autoedicao) === token);\nif (!row) return parar('Link de acesso não encontrado.');\nif (/^essencial/i.test(t(row.plano))) return parar('O assistente de gestão faz parte do plano Gestão Inteligente. Você pode mudar de plano em Conta › Plano e pagamento, no painel.');\nif (t(row.assistente_dono_ativa).toUpperCase() !== 'SIM') return parar('O assistente está desligado. Ligue em Conta › Assistente de gestão, no painel.');\nif (['Suspenso', 'Teste encerrado', 'Cancelado'].includes(t(row.status))) return parar('A conta está pausada no momento. Veja a Conta › Plano e pagamento do painel.');\nconst mensagem = t(b.mensagem).slice(0, 2000);\nif (!mensagem) return parar('Escreva sua pergunta.');\nconst FUSOS = ['America/Sao_Paulo', 'America/Cuiaba', 'America/Manaus', 'America/Rio_Branco', 'America/Noronha'];\nconst tz = FUSOS.includes(t(row.fuso_horario)) ? t(row.fuso_horario) : 'America/Sao_Paulo';\nconst agora = new Date();\nconst p = {}; new Intl.DateTimeFormat('en-CA', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(agora).forEach(x => p[x.type] = x.value);\nconst local = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute);\nconst offMin = Math.round((local - Math.floor(agora.getTime() / 60000) * 60000) / 60000);\nconst offset = (offMin < 0 ? '-' : '+') + String(Math.floor(Math.abs(offMin) / 60)).padStart(2, '0') + ':' + String(Math.abs(offMin) % 60).padStart(2, '0');\nconst agora_txt = agora.toLocaleString('pt-BR', { timeZone: tz, weekday: 'long', day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });\nconst ROT = {\"servicos\": \"O que atendem\", \"nao_oferecemos\": \"O que NÃO fazem\", \"profissionais\": \"Quem atende\", \"horario_funcionamento\": \"Horário que a assistente informa\", \"horario_humano\": \"Quando a equipe está disponível\", \"formas_pagamento\": \"Formas de pagamento\", \"convenios_parcerias\": \"Convênios\", \"politica_agendamento\": \"Regras de agendamento\", \"politica_precos\": \"Preços\", \"mensagem_fora_horario\": \"Mensagem fora do horário\", \"catalogo_de_vendas\": \"Informações extras\", \"como_chegar\": \"Como chegar\", \"endereco_atendimento\": \"Endereço\"};\nconst info_txt = Object.entries(ROT).map(([k, r]) => `- ${r}: ${t(row[k]).replace(/\\s+/g, ' ').slice(0, 600) || '(vazio)'}`).join('\\n');\nconst hist = (Array.isArray(b.historico) ? b.historico : []).slice(-12)\n  .map(h => `${h && h.de === 'assistente' ? 'Assistente' : 'Dono/equipe'}: ${t(h && h.texto).slice(0, 800)}`).filter(x => !/:\\s*$/.test(x));\nreturn [{ json: {\n  ok: true, canal, token, cliente_id: t(row.cliente_id), nome: t(row.nome_exibicao) || t(row.cliente_id),\n  plano: t(row.plano), tem_fila: true,\n  pode_editar: t(row.dono_pode_editar).toUpperCase() === 'SIM',\n  limite: Number(t(row.dono_limite_dia).replace(/\\D/g, '')) || 60,\n  tz, offset, agora_txt, hoje_iso: `${p.year}-${p.month}-${p.day}`, info_txt,\n  historico_txt: hist.join('\\n') || '(sem conversa anterior)', mensagem\n} }];\n"
+        "jsCode": "// Valida o pedido e prepara o contexto do assistente. O cliente vem do token, nunca de dado solto do navegador.\nconst w = $('Webhook (assistente)').first().json;\nconst b = w.body || {};\nconst t = v => String(v == null ? '' : v).trim();\nconst canal = (w.headers || {})['x-rxsync-origem'] === 'rxsync-site-2026' ? 'painel' : 'whatsapp';\nconst parar = msg => [{ json: { ok: false, resposta: msg } }];\nconst token = t(b.token);\nif (!/^[A-Za-z0-9]{28}$/.test(token)) return parar('Link de acesso inválido. Abra o painel pelo link que você recebeu.');\nconst row = $input.all().map(i => i.json).find(l => l && t(l.token_autoedicao) === token);\nif (!row) return parar('Link de acesso não encontrado.');\nif (/^essencial/i.test(t(row.plano))) return parar('O assistente de gestão faz parte do plano Gestão Inteligente. Você pode mudar de plano em Conta › Plano e pagamento, no painel.');\nif (t(row.assistente_dono_ativa).toUpperCase() !== 'SIM') return parar('O assistente está desligado. Ligue em Conta › Assistente de gestão, no painel.');\nif (['Suspenso', 'Teste encerrado', 'Cancelado'].includes(t(row.status))) return parar('A conta está pausada no momento. Veja a Conta › Plano e pagamento do painel.');\nconst mensagem = t(b.mensagem).slice(0, 2000);\nif (!mensagem) return parar('Escreva sua pergunta.');\nconst FUSOS = ['America/Sao_Paulo', 'America/Cuiaba', 'America/Manaus', 'America/Rio_Branco', 'America/Noronha'];\nconst tz = FUSOS.includes(t(row.fuso_horario)) ? t(row.fuso_horario) : 'America/Sao_Paulo';\nconst agora = new Date();\nconst p = {}; new Intl.DateTimeFormat('en-CA', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(agora).forEach(x => p[x.type] = x.value);\nconst local = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute);\nconst offMin = Math.round((local - Math.floor(agora.getTime() / 60000) * 60000) / 60000);\nconst offset = (offMin < 0 ? '-' : '+') + String(Math.floor(Math.abs(offMin) / 60)).padStart(2, '0') + ':' + String(Math.abs(offMin) % 60).padStart(2, '0');\nconst agora_txt = agora.toLocaleString('pt-BR', { timeZone: tz, weekday: 'long', day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });\nconst ROT = {\"servicos\": \"O que atendem\", \"nao_oferecemos\": \"O que NÃO fazem\", \"profissionais\": \"Quem atende\", \"horario_funcionamento\": \"Horário que a assistente informa\", \"horario_humano\": \"Quando a equipe está disponível\", \"formas_pagamento\": \"Formas de pagamento\", \"convenios_parcerias\": \"Convênios\", \"politica_agendamento\": \"Regras de agendamento\", \"politica_precos\": \"Preços\", \"mensagem_fora_horario\": \"Mensagem fora do horário\", \"catalogo_de_vendas\": \"Informações extras\", \"como_chegar\": \"Como chegar\", \"endereco_atendimento\": \"Endereço\"};\nconst info_txt = Object.entries(ROT).map(([k, r]) => `- ${r}: ${t(row[k]).replace(/\\s+/g, ' ').slice(0, 600) || '(vazio)'}`).join('\\n');\nconst hist = (Array.isArray(b.historico) ? b.historico : []).slice(-12)\n  .map(h => `${h && h.de === 'assistente' ? 'Assistente' : 'Dono/equipe'}: ${t(h && h.texto).slice(0, 800)}`).filter(x => !/:\\s*$/.test(x));\nreturn [{ json: {\n  ok: true, canal, token, cliente_id: t(row.cliente_id), nome: t(row.nome_exibicao) || t(row.cliente_id),\n  plano: t(row.plano), tem_fila: true,\n  pode_editar: t(row.dono_pode_editar).toUpperCase() === 'SIM',\n  limite: Number(t(row.dono_limite_dia).replace(/\\D/g, '')) || 60,\n  tz, offset, agora_txt, hoje_iso: `${p.year}-${p.month}-${p.day}`, info_txt,\n  historico_txt: hist.join('\\n') || '(sem conversa anterior)', mensagem\n} }];\n"
       }
     },
     {
@@ -481,9 +481,17 @@
         "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/assistente-dono-acao",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ chave: 'rxsync-dono-acao-2026', token: $('Achar cliente').first().json.token, cliente_id: $('Achar cliente').first().json.cliente_id, pode: $('Achar cliente').first().json.pode_editar, acao: 'criar', dados: { nome: $fromAI('nome', 'Nome completo do paciente', 'string'), telefone: $fromAI('telefone', 'Telefone do paciente com DDD', 'string'), servico: $fromAI('servico', 'Serviço ou tipo de consulta', 'string'), inicio: $fromAI('inicio', 'Início, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), fim: $fromAI('fim', 'Fim, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), observacoes: $fromAI('observacoes', 'Observações; vazio se não houver', 'string'), encaixe: $fromAI('encaixe', 'true para marcar mesmo fora da grade ou em horário ocupado, só se a pessoa pediu encaixe', 'boolean') } }) }}",
+        "jsonBody": "={{ JSON.stringify({ token: $('Achar cliente').first().json.token, cliente_id: $('Achar cliente').first().json.cliente_id, pode: $('Achar cliente').first().json.pode_editar, acao: 'criar', dados: { nome: $fromAI('nome', 'Nome completo do paciente', 'string'), telefone: $fromAI('telefone', 'Telefone do paciente com DDD', 'string'), servico: $fromAI('servico', 'Serviço ou tipo de consulta', 'string'), inicio: $fromAI('inicio', 'Início, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), fim: $fromAI('fim', 'Fim, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), observacoes: $fromAI('observacoes', 'Observações; vazio se não houver', 'string'), encaixe: $fromAI('encaixe', 'true para marcar mesmo fora da grade ou em horário ocupado, só se a pessoa pediu encaixe', 'boolean') } }) }}",
         "options": {
           "timeout": 30000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
         }
       }
     },
@@ -502,9 +510,17 @@
         "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/assistente-dono-acao",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ chave: 'rxsync-dono-acao-2026', token: $('Achar cliente').first().json.token, cliente_id: $('Achar cliente').first().json.cliente_id, pode: $('Achar cliente').first().json.pode_editar, acao: 'editar', dados: { id: $fromAI('id', 'id da consulta, vindo de ver_agenda', 'number'), nome: $fromAI('nome', 'Nome do paciente', 'string'), telefone: $fromAI('telefone', 'Telefone do paciente', 'string'), servico: $fromAI('servico', 'Serviço', 'string'), inicio: $fromAI('inicio', 'Novo início, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), fim: $fromAI('fim', 'Novo fim, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), observacoes: $fromAI('observacoes', 'Observações', 'string'), encaixe: $fromAI('encaixe', 'true só se a pessoa pediu encaixe', 'boolean') } }) }}",
+        "jsonBody": "={{ JSON.stringify({ token: $('Achar cliente').first().json.token, cliente_id: $('Achar cliente').first().json.cliente_id, pode: $('Achar cliente').first().json.pode_editar, acao: 'editar', dados: { id: $fromAI('id', 'id da consulta, vindo de ver_agenda', 'number'), nome: $fromAI('nome', 'Nome do paciente', 'string'), telefone: $fromAI('telefone', 'Telefone do paciente', 'string'), servico: $fromAI('servico', 'Serviço', 'string'), inicio: $fromAI('inicio', 'Novo início, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), fim: $fromAI('fim', 'Novo fim, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), observacoes: $fromAI('observacoes', 'Observações', 'string'), encaixe: $fromAI('encaixe', 'true só se a pessoa pediu encaixe', 'boolean') } }) }}",
         "options": {
           "timeout": 30000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
         }
       }
     },
@@ -523,9 +539,17 @@
         "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/assistente-dono-acao",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ chave: 'rxsync-dono-acao-2026', token: $('Achar cliente').first().json.token, cliente_id: $('Achar cliente').first().json.cliente_id, pode: $('Achar cliente').first().json.pode_editar, acao: 'cancelar', dados: { id: $fromAI('id', 'id da consulta, vindo de ver_agenda', 'number') } }) }}",
+        "jsonBody": "={{ JSON.stringify({ token: $('Achar cliente').first().json.token, cliente_id: $('Achar cliente').first().json.cliente_id, pode: $('Achar cliente').first().json.pode_editar, acao: 'cancelar', dados: { id: $fromAI('id', 'id da consulta, vindo de ver_agenda', 'number') } }) }}",
         "options": {
           "timeout": 30000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
         }
       }
     },
@@ -544,9 +568,17 @@
         "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/assistente-dono-acao",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ chave: 'rxsync-dono-acao-2026', token: $('Achar cliente').first().json.token, cliente_id: $('Achar cliente').first().json.cliente_id, pode: $('Achar cliente').first().json.pode_editar, acao: 'bloquear', dados: { inicio: $fromAI('inicio', 'Início do bloqueio, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), fim: $fromAI('fim', 'Fim do bloqueio, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), motivo: $fromAI('motivo', 'Motivo curto, ex.: viagem, congresso', 'string') } }) }}",
+        "jsonBody": "={{ JSON.stringify({ token: $('Achar cliente').first().json.token, cliente_id: $('Achar cliente').first().json.cliente_id, pode: $('Achar cliente').first().json.pode_editar, acao: 'bloquear', dados: { inicio: $fromAI('inicio', 'Início do bloqueio, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), fim: $fromAI('fim', 'Fim do bloqueio, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), motivo: $fromAI('motivo', 'Motivo curto, ex.: viagem, congresso', 'string') } }) }}",
         "options": {
           "timeout": 30000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
         }
       }
     },
@@ -565,9 +597,17 @@
         "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/assistente-dono-acao",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ chave: 'rxsync-dono-acao-2026', token: $('Achar cliente').first().json.token, cliente_id: $('Achar cliente').first().json.cliente_id, pode: $('Achar cliente').first().json.pode_editar, acao: 'grade', dados: { grade: $fromAI('grade', 'Grade completa em JSON: lista de objetos {dia, inicio, fim}, dia de 0 (domingo) a 6 (sábado), horas HH:MM. Inclua todos os dias que atendem, não só o alterado.', 'string') } }) }}",
+        "jsonBody": "={{ JSON.stringify({ token: $('Achar cliente').first().json.token, cliente_id: $('Achar cliente').first().json.cliente_id, pode: $('Achar cliente').first().json.pode_editar, acao: 'grade', dados: { grade: $fromAI('grade', 'Grade completa em JSON: lista de objetos {dia, inicio, fim}, dia de 0 (domingo) a 6 (sábado), horas HH:MM. Inclua todos os dias que atendem, não só o alterado.', 'string') } }) }}",
         "options": {
           "timeout": 30000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
         }
       }
     },
@@ -586,9 +626,17 @@
         "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/assistente-dono-acao",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ chave: 'rxsync-dono-acao-2026', token: $('Achar cliente').first().json.token, cliente_id: $('Achar cliente').first().json.cliente_id, pode: $('Achar cliente').first().json.pode_editar, acao: 'informacao', dados: { campo: $fromAI('campo', 'Nome do campo, um da lista', 'string'), valor: $fromAI('valor', 'Texto completo novo do campo', 'string') } }) }}",
+        "jsonBody": "={{ JSON.stringify({ token: $('Achar cliente').first().json.token, cliente_id: $('Achar cliente').first().json.cliente_id, pode: $('Achar cliente').first().json.pode_editar, acao: 'informacao', dados: { campo: $fromAI('campo', 'Nome do campo, um da lista', 'string'), valor: $fromAI('valor', 'Texto completo novo do campo', 'string') } }) }}",
         "options": {
           "timeout": 30000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
         }
       }
     },
@@ -607,9 +655,17 @@
         "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/assistente-dono-acao",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ chave: 'rxsync-dono-acao-2026', token: $('Achar cliente').first().json.token, cliente_id: $('Achar cliente').first().json.cliente_id, pode: $('Achar cliente').first().json.pode_editar, acao: 'avisar', dados: { ids: $fromAI('ids', 'ids das consultas, vindos de ver_agenda, separados por vírgula', 'string'), texto: $fromAI('texto', 'Texto do recado, curto, começando com a identificação da assistente da clínica', 'string') } }) }}",
+        "jsonBody": "={{ JSON.stringify({ token: $('Achar cliente').first().json.token, cliente_id: $('Achar cliente').first().json.cliente_id, pode: $('Achar cliente').first().json.pode_editar, acao: 'avisar', dados: { ids: $fromAI('ids', 'ids das consultas, vindos de ver_agenda, separados por vírgula', 'string'), texto: $fromAI('texto', 'Texto do recado, curto, começando com a identificação da assistente da clínica', 'string') } }) }}",
         "options": {
           "timeout": 30000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
         }
       }
     },
@@ -681,7 +737,14 @@
         "httpMethod": "POST",
         "path": "assistente-dono-acao",
         "responseMode": "responseNode",
-        "options": {}
+        "options": {},
+        "authentication": "headerAuth"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
       }
     },
     {
@@ -694,7 +757,7 @@
         1168
       ],
       "parameters": {
-        "jsCode": "const b = $json.body || {};\nconst t = v => String(v == null ? '' : v).trim();\nconst erro = m => [{ json: { tipo: 'erro', resposta: { ok: false, mensagem: m } } }];\nif (b.chave !== 'rxsync-dono-acao-2026') return erro('Pedido não reconhecido.');\nconst token = t(b.token);\nif (!/^[A-Za-z0-9]{28}$/.test(token)) return erro('Acesso inválido.');\nif (b.pode !== true) return erro('Alterações pelo assistente estão desligadas. Ligue \"O assistente pode fazer alterações\" em Conta › Assistente de gestão, no painel.');\nconst d = b.dados || {};\nconst id = /^\\d+$/.test(t(d.id)) ? t(d.id) : null;\nconst auto = (acao, dados) => [{ json: { tipo: 'autoedicao', corpo: { acao, token, dados } } }];\nconst consulta = () => ({ nome_paciente: t(d.nome).slice(0, 120), telefone_paciente: t(d.telefone).slice(0, 30), servico: t(d.servico).slice(0, 120), inicio: t(d.inicio), fim: t(d.fim), observacoes: t(d.observacoes).slice(0, 500), forcar: d.encaixe === true || t(d.encaixe) === 'true' });\nswitch (t(b.acao)) {\n  case 'criar': return auto('agenda_criar', consulta());\n  case 'editar': if (!id) return erro('Consulta não identificada.'); return auto('agenda_editar', Object.assign(consulta(), { id }));\n  case 'cancelar': if (!id) return erro('Consulta não identificada.'); return auto('agenda_cancelar', { id });\n  case 'bloquear': return auto('agenda_criar', { nome_paciente: 'Horário bloqueado', telefone_paciente: '-', servico: 'BLOQUEIO', inicio: t(d.inicio), fim: t(d.fim), observacoes: t(d.motivo).slice(0, 200), forcar: true });\n  case 'grade': {\n    let g; try { g = JSON.parse(t(d.grade)); } catch (e) { return erro('Grade em formato inválido.'); }\n    if (g && !Array.isArray(g) && Array.isArray(g.grade)) g = g.grade;\n    if (!Array.isArray(g)) return erro('Grade em formato inválido.');\n    const grade = g.map(x => ({ dia: Number(x && x.dia), inicio: t(x && x.inicio).slice(0, 5), fim: t(x && x.fim).slice(0, 5) }));\n    return auto('agenda_grade_salvar', { grade });\n  }\n  case 'informacao': {\n    const CAMPOS = [\"servicos\", \"nao_oferecemos\", \"profissionais\", \"horario_funcionamento\", \"horario_humano\", \"formas_pagamento\", \"convenios_parcerias\", \"politica_agendamento\", \"politica_precos\", \"mensagem_fora_horario\", \"catalogo_de_vendas\", \"como_chegar\", \"endereco_atendimento\"];\n    const campo = t(d.campo);\n    if (!CAMPOS.includes(campo)) return erro('Esse campo não pode ser alterado pelo assistente. Use o painel.');\n    const o = {}; o[campo] = String(d.valor == null ? '' : d.valor).trim();\n    return auto('salvar', o);\n  }\n  case 'avisar': {\n    const ids = [...new Set(t(d.ids).split(/[^0-9]+/).filter(Boolean))].slice(0, 30);\n    const texto = t(d.texto).slice(0, 700);\n    if (!ids.length || !texto) return erro('Faltou dizer quem avisar ou o texto.');\n    return [{ json: { tipo: 'avisar', cliente_id: t(b.cliente_id), ids, texto } }];\n  }\n}\nreturn erro('Ação desconhecida.');\n"
+        "jsCode": "// Confere a ação do assistente do dono. O cliente e a permissão vêm do CADASTRO\n// (lidos pelo token em \"Ler cadastro (ação)\"), nunca do corpo (auditoria #4 e #5).\nconst b = (($('Webhook (ações)').first().json) || {}).body || {};\nconst reg = $('Ler cadastro (ação)').first().json || {};\nconst t = v => String(v == null ? '' : v).trim();\nconst erro = m => [{ json: { tipo: 'erro', resposta: { ok: false, mensagem: m } } }];\nconst token = t(b.token);\nif (!/^[A-Za-z0-9]{28}$/.test(token)) return erro('Acesso inválido.');\nconst cliente_id = t(reg.cliente_id);\nif (!cliente_id) return erro('Link de acesso não encontrado.');\nif (t(reg.dono_pode_editar).toUpperCase() !== 'SIM') return erro('Alterações pelo assistente estão desligadas. Ligue \"O assistente pode fazer alterações\" em Conta › Assistente de gestão, no painel.');\nconst d = b.dados || {};\nconst id = /^\\d+$/.test(t(d.id)) ? t(d.id) : null;\nconst auto = (acao, dados) => [{ json: { tipo: 'autoedicao', corpo: { acao, token, dados } } }];\nconst consulta = () => ({ nome_paciente: t(d.nome).slice(0, 120), telefone_paciente: t(d.telefone).slice(0, 30), servico: t(d.servico).slice(0, 120), inicio: t(d.inicio), fim: t(d.fim), observacoes: t(d.observacoes).slice(0, 500), forcar: d.encaixe === true || t(d.encaixe) === 'true' });\nswitch (t(b.acao)) {\n  case 'criar': return auto('agenda_criar', consulta());\n  case 'editar': if (!id) return erro('Consulta não identificada.'); return auto('agenda_editar', Object.assign(consulta(), { id }));\n  case 'cancelar': if (!id) return erro('Consulta não identificada.'); return auto('agenda_cancelar', { id });\n  case 'bloquear': return auto('agenda_criar', { nome_paciente: 'Horário bloqueado', telefone_paciente: '-', servico: 'BLOQUEIO', inicio: t(d.inicio), fim: t(d.fim), observacoes: t(d.motivo).slice(0, 200), forcar: true });\n  case 'grade': {\n    let g; try { g = JSON.parse(t(d.grade)); } catch (e) { return erro('Grade em formato inválido.'); }\n    if (g && !Array.isArray(g) && Array.isArray(g.grade)) g = g.grade;\n    if (!Array.isArray(g)) return erro('Grade em formato inválido.');\n    const grade = g.map(x => ({ dia: Number(x && x.dia), inicio: t(x && x.inicio).slice(0, 5), fim: t(x && x.fim).slice(0, 5) }));\n    return auto('agenda_grade_salvar', { grade });\n  }\n  case 'informacao': {\n    const CAMPOS = [\"servicos\", \"nao_oferecemos\", \"profissionais\", \"horario_funcionamento\", \"horario_humano\", \"formas_pagamento\", \"convenios_parcerias\", \"politica_agendamento\", \"politica_precos\", \"mensagem_fora_horario\", \"catalogo_de_vendas\", \"como_chegar\", \"endereco_atendimento\"];\n    const campo = t(d.campo);\n    if (!CAMPOS.includes(campo)) return erro('Esse campo não pode ser alterado pelo assistente. Use o painel.');\n    const o = {}; o[campo] = String(d.valor == null ? '' : d.valor).trim();\n    return auto('salvar', o);\n  }\n  case 'avisar': {\n    const ids = [...new Set(t(d.ids).split(/[^0-9]+/).filter(Boolean))].slice(0, 30);\n    const texto = t(d.texto).slice(0, 700);\n    if (!ids.length || !texto) return erro('Faltou dizer quem avisar ou o texto.');\n    return [{ json: { tipo: 'avisar', cliente_id: cliente_id, ids, texto } }];\n  }\n}\nreturn erro('Ação desconhecida.');\n"
       }
     },
     {
@@ -1161,6 +1224,29 @@
           "name": "Evolution API"
         }
       }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT c.cliente_id AS cliente_id, c.dono_pode_editar AS dono_pode_editar\nFROM (SELECT $1::text AS tok) q\nLEFT JOIN cadastro c ON c.token_autoedicao = q.tok AND q.tok <> ''\nORDER BY c.row_number LIMIT 1;",
+        "options": {
+          "queryReplacement": "={{ [ String(($('Webhook (ações)').first().json.body || {}).token || '') ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        112,
+        1312
+      ],
+      "id": "4368cff3-7b86-48c8-8059-568ecea7b54c",
+      "name": "Ler cadastro (ação)",
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
     }
   ],
   "connections": {
@@ -1446,7 +1532,7 @@
       "main": [
         [
           {
-            "node": "Validar ação",
+            "node": "Ler cadastro (ação)",
             "type": "main",
             "index": 0
           }
@@ -1622,6 +1708,17 @@
         [
           {
             "node": "Enviar briefing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler cadastro (ação)": {
+      "main": [
+        [
+          {
+            "node": "Validar ação",
             "type": "main",
             "index": 0
           }

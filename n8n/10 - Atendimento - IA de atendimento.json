@@ -1107,9 +1107,17 @@
         "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/acionar-equipe",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ chave: 'rxsync-equipe-2026', tipo: $fromAI('tipo', 'urgencia (sinal de urgência) ou atendimento (pediu uma pessoa ou assunto que exige a equipe)', 'string'), motivo: $fromAI('motivo', 'Resumo em 1 ou 2 frases do que a pessoa disse e por que precisa da equipe, sem diagnóstico', 'string'), nome_paciente: $fromAI('nome_paciente', 'Nome da pessoa se ela disse na conversa; senão, vazio', 'string'), conta_id: $('Webhook').first().json.body.account.id, conversa_id: $('Webhook').first().json.body.conversation.id, telefone_paciente: $('Webhook').first().json.body.sender?.phone_number || $('Webhook').first().json.body.conversation?.meta?.sender?.phone_number || '', cliente_id: $('Ler cadastro').first().json.cliente_id, nome_clinica: $('Ler cadastro').first().json.nome_exibicao, instancia: $('Ler cadastro').first().json.instancia_evolution, whatsapp_alerta: $('Ler cadastro').first().json.whatsapp_alerta, pausa_horas: $('Ler cadastro').first().json.pausa_humano_horas, teste: (String($('Webhook').first().json.body.inbox?.id || '') !== '' && String($('Webhook').first().json.body.inbox?.id) === String($('Ler cadastro').first().json.inbox_id_teste || '').trim()) || /^teste\\b/i.test(String($('Webhook').first().json.body.inbox?.name || '').trim()) }) }}",
+        "jsonBody": "={{ JSON.stringify({ tipo: $fromAI('tipo', 'urgencia (sinal de urgência) ou atendimento (pediu uma pessoa ou assunto que exige a equipe)', 'string'), motivo: $fromAI('motivo', 'Resumo em 1 ou 2 frases do que a pessoa disse e por que precisa da equipe, sem diagnóstico', 'string'), nome_paciente: $fromAI('nome_paciente', 'Nome da pessoa se ela disse na conversa; senão, vazio', 'string'), conta_id: $('Webhook').first().json.body.account.id, conversa_id: $('Webhook').first().json.body.conversation.id, telefone_paciente: $('Webhook').first().json.body.sender?.phone_number || $('Webhook').first().json.body.conversation?.meta?.sender?.phone_number || '', cliente_id: $('Ler cadastro').first().json.cliente_id, nome_clinica: $('Ler cadastro').first().json.nome_exibicao, instancia: $('Ler cadastro').first().json.instancia_evolution, whatsapp_alerta: $('Ler cadastro').first().json.whatsapp_alerta, pausa_horas: $('Ler cadastro').first().json.pausa_humano_horas, teste: (String($('Webhook').first().json.body.inbox?.id || '') !== '' && String($('Webhook').first().json.body.inbox?.id) === String($('Ler cadastro').first().json.inbox_id_teste || '').trim()) || /^teste\\b/i.test(String($('Webhook').first().json.body.inbox?.name || '').trim()) }) }}",
         "options": {
           "timeout": 15000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
         }
       }
     },
@@ -1127,7 +1135,14 @@
         "httpMethod": "POST",
         "path": "acionar-equipe",
         "responseMode": "responseNode",
-        "options": {}
+        "options": {},
+        "authentication": "headerAuth"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
       }
     },
     {
@@ -1140,7 +1155,7 @@
         1680
       ],
       "parameters": {
-        "jsCode": "// Recebe o pedido da ferramenta acionar_equipe da IA e monta o aviso para a equipe da clínica.\nconst b = $json.body || {};\nif (b.chave !== 'rxsync-equipe-2026') throw new Error('Pedido não reconhecido.');\nconst t = v => String(v == null ? '' : v).trim();\nconst dig = v => t(v).replace(/\\D/g, '');\nlet alerta = dig(b.whatsapp_alerta);\nif (alerta && (alerta.length === 10 || alerta.length === 11)) alerta = '55' + alerta;   // DDD + número → com DDI\nconst fonePac = dig(b.telefone_paciente);\nconst foneFmt = fonePac.length >= 12 ? `+${fonePac.slice(0, 2)} (${fonePac.slice(2, 4)}) ${fonePac.slice(4, -4)}-${fonePac.slice(-4)}` : (t(b.telefone_paciente) || 'não identificado');\nconst urg = t(b.tipo).toLowerCase().startsWith('urg');\n// Mesmo cálculo do nó \"Verificar silêncio humano\": \"5m\" = minutos, \"4\" = horas, vazio ou \"nao\" = 2 horas.\nconst pRaw = t(b.pausa_horas).toLowerCase();\nconst pNao = /^(nao|não|n|0+|0+\\s*m(in)?|desativad[oa]|off|sem pausa)$/.test(pRaw);\nconst pMin = pNao ? null : pRaw.match(/^(\\d+)\\s*m(in)?$/);\nconst pausaMin = pMin ? Math.min(4320, Math.max(1, Number(pMin[1])))\n  : (pRaw && !pNao) ? Math.round(Math.min(72, Math.max(1 / 60, Number(pRaw.replace(',', '.')) || 2)) * 60) : 120;\nconst pausaTxt = pausaMin < 60 ? `${pausaMin} minutos`\n  : (pausaMin % 60 === 0 ? `${pausaMin / 60} hora${pausaMin / 60 > 1 ? 's' : ''}` : `${(pausaMin / 60).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} horas`);\nconst teste = b.teste === true || String(b.teste) === 'true';\nconst titulo = (teste ? '🧪 TESTE (ambiente de teste do painel, não é paciente de verdade)\\n' : '')\n  + (urg ? '🚨 URGÊNCIA no WhatsApp da clínica' : '🙋 Paciente pediu para falar com alguém da equipe');\nconst texto = `${titulo}\\n\\nPaciente: ${t(b.nome_paciente) || 'não informou o nome'}\\nTelefone: ${foneFmt}\\nMotivo: ${t(b.motivo) || '(não informado)'}\\n\\n`\n  + (urg ? 'A assistente já passou ao paciente a orientação de urgência cadastrada. ' : '')\n  + (teste ? '' : 'Responda o paciente pelo WhatsApp da clínica. ')\n  + (teste ? 'Este aviso veio do ambiente de teste: lá a assistente continua respondendo normalmente.' : (pNao && !urg) ? 'A pausa está desligada no painel, então a assistente continua respondendo o paciente enquanto isso.' : `A assistente fica em silêncio nessa conversa por ${pausaTxt}.`)\n  + '\\n\\n— Assistente RXSync';\n// Nota interna na conversa: registra o acionamento e faz a IA ficar em silêncio (nó \"Verificar silêncio humano\").\nconst nota = `🔔 Equipe acionada (${urg ? 'urgência' : 'atendimento'}) — aviso enviado para ${alerta || 'NENHUM NÚMERO: whatsapp_alerta vazio no cadastro'}. Motivo: ${t(b.motivo)}`;\nreturn [{ json: {\n  cliente_id: t(b.cliente_id), nome_clinica: t(b.nome_clinica), instancia: t(b.instancia),\n  numero: alerta, texto, nota, urgente: urg,\n  conta_id: t(b.conta_id), conversa_id: t(b.conversa_id),\n  paciente: t(b.nome_paciente), telefone: foneFmt, motivo: t(b.motivo)\n} }];"
+        "jsCode": "// Recebe o pedido da ferramenta acionar_equipe da IA e monta o aviso para a equipe da clínica.\nconst b = $json.body || {};\nconst t = v => String(v == null ? '' : v).trim();\nconst dig = v => t(v).replace(/\\D/g, '');\nlet alerta = dig(b.whatsapp_alerta);\nif (alerta && (alerta.length === 10 || alerta.length === 11)) alerta = '55' + alerta;   // DDD + número → com DDI\nconst fonePac = dig(b.telefone_paciente);\nconst foneFmt = fonePac.length >= 12 ? `+${fonePac.slice(0, 2)} (${fonePac.slice(2, 4)}) ${fonePac.slice(4, -4)}-${fonePac.slice(-4)}` : (t(b.telefone_paciente) || 'não identificado');\nconst urg = t(b.tipo).toLowerCase().startsWith('urg');\n// Mesmo cálculo do nó \"Verificar silêncio humano\": \"5m\" = minutos, \"4\" = horas, vazio ou \"nao\" = 2 horas.\nconst pRaw = t(b.pausa_horas).toLowerCase();\nconst pNao = /^(nao|não|n|0+|0+\\s*m(in)?|desativad[oa]|off|sem pausa)$/.test(pRaw);\nconst pMin = pNao ? null : pRaw.match(/^(\\d+)\\s*m(in)?$/);\nconst pausaMin = pMin ? Math.min(4320, Math.max(1, Number(pMin[1])))\n  : (pRaw && !pNao) ? Math.round(Math.min(72, Math.max(1 / 60, Number(pRaw.replace(',', '.')) || 2)) * 60) : 120;\nconst pausaTxt = pausaMin < 60 ? `${pausaMin} minutos`\n  : (pausaMin % 60 === 0 ? `${pausaMin / 60} hora${pausaMin / 60 > 1 ? 's' : ''}` : `${(pausaMin / 60).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} horas`);\nconst teste = b.teste === true || String(b.teste) === 'true';\nconst titulo = (teste ? '🧪 TESTE (ambiente de teste do painel, não é paciente de verdade)\\n' : '')\n  + (urg ? '🚨 URGÊNCIA no WhatsApp da clínica' : '🙋 Paciente pediu para falar com alguém da equipe');\nconst texto = `${titulo}\\n\\nPaciente: ${t(b.nome_paciente) || 'não informou o nome'}\\nTelefone: ${foneFmt}\\nMotivo: ${t(b.motivo) || '(não informado)'}\\n\\n`\n  + (urg ? 'A assistente já passou ao paciente a orientação de urgência cadastrada. ' : '')\n  + (teste ? '' : 'Responda o paciente pelo WhatsApp da clínica. ')\n  + (teste ? 'Este aviso veio do ambiente de teste: lá a assistente continua respondendo normalmente.' : (pNao && !urg) ? 'A pausa está desligada no painel, então a assistente continua respondendo o paciente enquanto isso.' : `A assistente fica em silêncio nessa conversa por ${pausaTxt}.`)\n  + '\\n\\n— Assistente RXSync';\n// Nota interna na conversa: registra o acionamento e faz a IA ficar em silêncio (nó \"Verificar silêncio humano\").\nconst nota = `🔔 Equipe acionada (${urg ? 'urgência' : 'atendimento'}) — aviso enviado para ${alerta || 'NENHUM NÚMERO: whatsapp_alerta vazio no cadastro'}. Motivo: ${t(b.motivo)}`;\nreturn [{ json: {\n  cliente_id: t(b.cliente_id), nome_clinica: t(b.nome_clinica), instancia: t(b.instancia),\n  numero: alerta, texto, nota, urgente: urg,\n  conta_id: t(b.conta_id), conversa_id: t(b.conversa_id),\n  paciente: t(b.nome_paciente), telefone: foneFmt, motivo: t(b.motivo)\n} }];"
       }
     },
     {
@@ -1481,9 +1496,17 @@
         "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/avaliacao",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ chave: 'rxsync-avaliacao-2026', nota: $fromAI('nota', 'Nota de 0 a 10 que a pessoa deu, só o número', 'number'), comentario: $fromAI('comentario', 'O que a pessoa comentou junto com a nota, nas palavras dela; vazio se não comentou', 'string'), conta_id: $('Webhook').first().json.body.account.id, conversa_id: $('Webhook').first().json.body.conversation.id, telefone_paciente: $('Webhook').first().json.body.sender?.phone_number || $('Webhook').first().json.body.conversation?.meta?.sender?.phone_number || '', cliente_id: $('Ler cadastro').first().json.cliente_id, plano: $('Ler cadastro').first().json.plano, nome_clinica: $('Ler cadastro').first().json.nome_exibicao, instancia: $('Ler cadastro').first().json.instancia_evolution, whatsapp_alerta: $('Ler cadastro').first().json.whatsapp_alerta, link: $('Ler cadastro').first().json.link_avaliacao_google, nota_minima: $('Ler cadastro').first().json.pesquisa_nota_minima }) }}",
+        "jsonBody": "={{ JSON.stringify({ nota: $fromAI('nota', 'Nota de 0 a 10 que a pessoa deu, só o número', 'number'), comentario: $fromAI('comentario', 'O que a pessoa comentou junto com a nota, nas palavras dela; vazio se não comentou', 'string'), conta_id: $('Webhook').first().json.body.account.id, conversa_id: $('Webhook').first().json.body.conversation.id, telefone_paciente: $('Webhook').first().json.body.sender?.phone_number || $('Webhook').first().json.body.conversation?.meta?.sender?.phone_number || '', cliente_id: $('Ler cadastro').first().json.cliente_id, plano: $('Ler cadastro').first().json.plano, nome_clinica: $('Ler cadastro').first().json.nome_exibicao, instancia: $('Ler cadastro').first().json.instancia_evolution, whatsapp_alerta: $('Ler cadastro').first().json.whatsapp_alerta, link: $('Ler cadastro').first().json.link_avaliacao_google, nota_minima: $('Ler cadastro').first().json.pesquisa_nota_minima }) }}",
         "options": {
           "timeout": 20000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
         }
       }
     },
@@ -1501,7 +1524,14 @@
         "httpMethod": "POST",
         "path": "avaliacao",
         "responseMode": "responseNode",
-        "options": {}
+        "options": {},
+        "authentication": "headerAuth"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
       }
     },
     {
@@ -1514,7 +1544,7 @@
         2176
       ],
       "parameters": {
-        "jsCode": "// Recebe a nota da ferramenta registrar_avaliacao da IA.\nconst b = $json.body || {};\nif (b.chave !== 'rxsync-avaliacao-2026') throw new Error('Pedido não reconhecido.');\nconst t = v => String(v == null ? '' : v).trim();\nconst nota = Math.round(Number(String(b.nota).replace(',', '.')));\nconst valida = Number.isFinite(nota) && nota >= 0 && nota <= 10;\nconst gestao = !/^essencial/i.test(t(b.plano));   // a pesquisa é do Gestão para cima\nconst min = [8, 9, 10].includes(Number(t(b.nota_minima))) ? Number(t(b.nota_minima)) : 9;\nconst link = /^https:\\/\\/\\S+\\.\\S+$/i.test(t(b.link)) ? t(b.link) : '';\nlet alerta = t(b.whatsapp_alerta).replace(/\\D/g, '');\nif (alerta.length === 10 || alerta.length === 11) alerta = '55' + alerta;\nconst fone = t(b.telefone_paciente).replace(/\\D/g, '');\nreturn [{ json: {\n  ok: valida && gestao, nota: valida ? nota : null, comentario: t(b.comentario).slice(0, 500), min, link,\n  cliente_id: t(b.cliente_id), conta_id: t(b.conta_id), conversa_id: t(b.conversa_id), nome_clinica: t(b.nome_clinica),\n  instancia: t(b.instancia), alerta,\n  telefone: fone.length >= 12 ? `+${fone.slice(0, 2)} (${fone.slice(2, 4)}) ${fone.slice(4, -4)}-${fone.slice(-4)}` : (t(b.telefone_paciente) || 'não identificado')\n} }];\n"
+        "jsCode": "// Recebe a nota da ferramenta registrar_avaliacao da IA.\nconst b = $json.body || {};\nconst t = v => String(v == null ? '' : v).trim();\nconst nota = Math.round(Number(String(b.nota).replace(',', '.')));\nconst valida = Number.isFinite(nota) && nota >= 0 && nota <= 10;\nconst gestao = !/^essencial/i.test(t(b.plano));   // a pesquisa é do Gestão para cima\nconst min = [8, 9, 10].includes(Number(t(b.nota_minima))) ? Number(t(b.nota_minima)) : 9;\nconst link = /^https:\\/\\/\\S+\\.\\S+$/i.test(t(b.link)) ? t(b.link) : '';\nlet alerta = t(b.whatsapp_alerta).replace(/\\D/g, '');\nif (alerta.length === 10 || alerta.length === 11) alerta = '55' + alerta;\nconst fone = t(b.telefone_paciente).replace(/\\D/g, '');\nreturn [{ json: {\n  ok: valida && gestao, nota: valida ? nota : null, comentario: t(b.comentario).slice(0, 500), min, link,\n  cliente_id: t(b.cliente_id), conta_id: t(b.conta_id), conversa_id: t(b.conversa_id), nome_clinica: t(b.nome_clinica),\n  instancia: t(b.instancia), alerta,\n  telefone: fone.length >= 12 ? `+${fone.slice(0, 2)} (${fone.slice(2, 4)}) ${fone.slice(4, -4)}-${fone.slice(-4)}` : (t(b.telefone_paciente) || 'não identificado')\n} }];\n"
       }
     },
     {
@@ -2064,7 +2094,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "const raw = $input.first().json || {};\nconst msgs = (raw.payload || raw.data?.payload || []).filter(m => m && !m.private && m.content).sort((a, b) => a.created_at - b.created_at);\nconst atual = $('Resolver mensagem').first().json.mensagem_final || '';\nlet hist = msgs.slice(-13).map(m => ({ de: m.message_type === 0 ? 'dono' : 'assistente', texto: String(m.content).slice(0, 800) }));\nif (hist.length && hist[hist.length - 1].de === 'dono') hist.pop();   // a mensagem atual vai à parte\nreturn [{ json: { corpo: { chave: 'rxsync-dono-2026', token: $('Ler cadastro').first().json.token_autoedicao, mensagem: atual, historico: hist.slice(-12) } } }];\n"
+        "jsCode": "const raw = $input.first().json || {};\nconst msgs = (raw.payload || raw.data?.payload || []).filter(m => m && !m.private && m.content).sort((a, b) => a.created_at - b.created_at);\nconst atual = $('Resolver mensagem').first().json.mensagem_final || '';\nlet hist = msgs.slice(-13).map(m => ({ de: m.message_type === 0 ? 'dono' : 'assistente', texto: String(m.content).slice(0, 800) }));\nif (hist.length && hist[hist.length - 1].de === 'dono') hist.pop();   // a mensagem atual vai à parte\nreturn [{ json: { corpo: { token: $('Ler cadastro').first().json.token_autoedicao, mensagem: atual, historico: hist.slice(-12) } } }];\n"
       }
     },
     {
