@@ -1763,6 +1763,14 @@
       }
     },
     {
+      "id": "fc56607d-00b3-4fba-96a1-155f75342a04",
+      "name": "Começou agora?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1584,
+        160
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -1787,17 +1795,18 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        1584,
-        160
-      ],
-      "id": "fc56607d-00b3-4fba-96a1-155f75342a04",
-      "name": "Começou agora?"
+      }
     },
     {
+      "id": "09515297-64e6-4594-88bd-41cb5957b190",
+      "name": "Notificar (valor divergente)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1424,
+        1680
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
@@ -1820,15 +1829,6 @@
           "timeout": 15000
         }
       },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        1424,
-        1680
-      ],
-      "id": "09515297-64e6-4594-88bd-41cb5957b190",
-      "name": "Notificar (valor divergente)",
-      "onError": "continueRegularOutput",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
