@@ -237,6 +237,9 @@
       "name": "Modelo OpenAI (dono)",
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.2,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
       "position": [
         1408,
         512
@@ -257,10 +260,7 @@
           "id": "k67qvlMn7T67gGpV",
           "name": "OpenAI account"
         }
-      },
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 2000
+      }
     },
     {
       "id": "0bf0d021-7d23-4aa9-8cc3-ab35077a37ad",
