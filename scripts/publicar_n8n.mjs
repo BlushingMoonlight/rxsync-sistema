@@ -5,13 +5,28 @@
 // Se o arquivo diz "active": true, o workflow fica ativo (e é religado para valer a versão nova).
 import fs from 'node:fs'; import path from 'node:path';
 import { api, listarWorkflows, corpoWorkflow, SETTINGS_BASICAS, exigirConfig } from './n8n_api.mjs';
+
+// O git escreve nomes com acento entre aspas e com códigos ("n8n/30 - Financeiro - Cobran\303\247a Asaas.json").
+// Isto volta ao nome normal. Sem isso, os workflows com acento no nome eram pulados sem aviso.
+function desfazerAspasDoGit(s) {
+  if (!(s.length > 1 && s.startsWith('"') && s.endsWith('"'))) return s;
+  const t = s.slice(1, -1); const bytes = [];
+  const ESC = { n: 10, t: 9, '"': 34, '\\': 92, a: 7, b: 8, f: 12, r: 13, v: 11 };
+  for (let i = 0; i < t.length; i++) {
+    if (t[i] !== '\\') { bytes.push(...Buffer.from(t[i], 'utf8')); continue; }
+    const n = t[i + 1];
+    if (/[0-7]/.test(n)) { bytes.push(parseInt(t.substr(i + 1, 3), 8)); i += 3; }
+    else { bytes.push(ESC[n] ?? n.charCodeAt(0)); i += 1; }
+  }
+  return Buffer.from(bytes).toString('utf8');
+}
+
 const args = process.argv.slice(2);
 let arquivos = [];
 if (args[0] === '--todos') arquivos = fs.readdirSync('n8n').filter(f => f.endsWith('.json')).map(f => path.join('n8n', f));
 else if (args[0] === '--lista') {
-  const linhas = fs.readFileSync(args[1], 'utf8').split('\n').map(s => s.trim()).filter(Boolean);
-  // Toda linha da lista precisa ser um arquivo que existe. Antes, uma linha que não batia era pulada em silêncio
-  // (foi assim que os workflows com acento no nome deixaram de ser publicados). Agora para tudo, antes de publicar qualquer coisa.
+  const linhas = fs.readFileSync(args[1], 'utf8').split('\n').map(s => s.trim()).filter(Boolean).map(desfazerAspasDoGit);
+  // Toda linha da lista precisa ser um arquivo que existe. Se alguma não bater, para tudo antes de publicar qualquer coisa.
   const perdidos = linhas.filter(f => !fs.existsSync(f));
   if (perdidos.length) {
     for (const f of perdidos) console.log(`::error title=Publicação::Arquivo da lista não encontrado: ${f}`);
