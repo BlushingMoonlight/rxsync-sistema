@@ -75,7 +75,7 @@
         352
       ],
       "parameters": {
-        "jsCode": "// Decide quem precisa de cobrança no Asaas agora. Roda a cada 15 minutos.\n// ASAAS — endereço da API. Sandbox: https://api-sandbox.asaas.com/v3 · Produção: https://api.asaas.com/v3\n// Para ir para produção, troque nos 5 lugares da nota \"Sair do sandbox\" (workflow 30).\nconst API = 'https://api-sandbox.asaas.com/v3';\n// Nota fiscal (NFS-e) automática pelo Asaas. Deixe ativo: false até configurar as notas fiscais na sua conta Asaas\n// e confirmar com o seu contador o código do serviço e os impostos. Mantenha igual nos nós \"Quem cobrar\" e \"Entender evento\".\nconst NFSE = {\n  ativo: false,\n  municipalServiceCode: '',              // código do serviço na sua prefeitura (o contador informa)\n  municipalServiceName: 'Licenciamento e suporte de software de atendimento automatizado',\n  observations: 'Serviço RXSync de atendimento automatizado.',\n  taxes: { retainIss: false, iss: 0, cofins: 0, csll: 0, inss: 0, ir: 0, pis: 0 }\n};\n\nconst norm = v => String(v == null ? '' : v).trim();\nconst dig = v => norm(v).replace(/\\D/g, '');\nconst valorBR = v => {                       // \"269,10\" -> 269.1 ; \"2.990,00\" -> 2990 ; \"299\" -> 299\n  let s = norm(v).replace(/[^\\d.,]/g, '');\n  if (s.includes(',')) s = s.replace(/\\./g, '').replace(',', '.');\n  const n = Number(s);\n  return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0;\n};\nconst hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });   // AAAA-MM-DD\nconst maisDias = (iso, d) => { const x = new Date(iso + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + d); return x.toISOString().slice(0, 10); };\nconst diaIso = x => {\n  const t = norm(x);\n  let m = t.match(/^(\\d{4})-(\\d{2})-(\\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`;\n  m = t.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : '';\n};\nconst INICIAIS = ['', 'Lead sem aceite', 'Aceite registrado'];\nconst agoraMs = Date.now();\n\n// Quem chamou: o workflow 20 logo depois de um aceite (só aquele cliente) ou o agendamento de 15 em 15 min (todos).\nlet soCliente = '';\ntry { soCliente = norm(($('Cobrar agora').first().json.body || {}).cliente_id); } catch (e) { soCliente = ''; }\n// \"06/10/2026, 19:30:12\" (horário de Brasília) -> ms\nconst aceiteMs = t => { const m = norm(t).match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4}),?\\s+(\\d{1,2}):(\\d{2})/); return m ? Date.UTC(+m[3], +m[2] - 1, +m[1], +m[4] + 3, +m[5]) : 0; };\n\nconst saida = [];\nfor (const it of $input.all()) {\n  const l = it.json;\n  if (!l || !l.cliente_id) continue;\n  if (soCliente && norm(l.cliente_id) !== soCliente) continue;\n  const status = norm(l.status), modalidade = norm(l.modalidade).toLowerCase();\n  if (status === 'Dados apagados') continue;\n  const ciclo = norm(l._ciclo).toLowerCase() === 'anual' ? 'anual' : 'mensal';\n  const forma = norm(l._forma_pagamento).toLowerCase();\n  const valor = valorBR(l.valor_mensal);\n  const setup = ciclo === 'mensal' ? valorBR(l.valor_setup) : 0;\n  const doc = dig(l.cnpj).length === 14 ? dig(l.cnpj) : dig(l.representante_cpf);\n  const nome = norm(l.razao_social) || norm(l.representante_nome) || norm(l.nome_exibicao);\n  const email = norm(l.email);\n\n  // Cobrança começada e não terminada (falha no meio): avisa uma vez, entre 60 e 75 min depois.\n  const comecou = norm(l.asaas_cobranca_em);\n  if (comecou && !norm(l.asaas_assinatura_id)) {\n    const min = (agoraMs - new Date(comecou).getTime()) / 60000;\n    if (min >= 60 && min < 75) saida.push({ json: { tipo: 'incompleta', cliente_id: l.cliente_id, nome_exibicao: norm(l.nome_exibicao) || nome } });\n    continue;\n  }\n\n  let tipo = '';\n  if (!comecou && valor > 0) {\n    // Contrato novo: quem cobra é o disparo do workflow 20. O agendamento só pega se passou de 10 min (o disparo falhou),\n    // para os dois nunca criarem a mesma cobrança ao mesmo tempo.\n    const recente = !soCliente && aceiteMs(l.data_aceite) && (agoraMs - aceiteMs(l.data_aceite)) < 10 * 60000;\n    if (modalidade === 'contratado' && norm(l.data_aceite) && INICIAIS.includes(status) && !recente) tipo = 'contrato';\n    // Teste: cobra a partir do aviso de fim (workflow 25). Teste encerrado há mais de 15 dias não é cobrado (dados já vão ser apagados).\n    const fimT = diaIso(l.trial_fim);\n    const velho = status === 'Teste encerrado' && fimT && maisDias(fimT, 15) < hoje;\n    // Pedido feito no painel (\"painel <data ISO>\"): quem cobra é o disparo do workflow 24; o agendamento só pega depois de 10 min.\n    const pedidoPainel = norm(l.trial_aviso).match(/^painel (.+)$/);\n    const painelRecente = !soCliente && pedidoPainel && (agoraMs - new Date(pedidoPainel[1]).getTime()) < 10 * 60000;\n    if (modalidade === 'teste' && status !== 'Pago' && !velho && !painelRecente && (status === 'Teste encerrado' || norm(l.trial_aviso))) tipo = 'teste';\n  }\n  // Taxa de implantação do contrato mensal: 7 dias depois do go-live (Cláusula 11.1).\n  const golive = diaIso(l.data_golive);\n  if (!tipo && modalidade === 'contratado' && ciclo === 'mensal' && setup > 0 && golive\n      && maisDias(golive, 7) <= hoje && !norm(l.asaas_taxa_em) && norm(l.asaas_cliente_id)\n      && status !== 'Cancelado' && !norm(l.cancelar_em)) tipo = 'taxa';   // desistiu antes da aprovação: nada é devido (cl. 11.1)\n  if (!tipo) continue;\n\n  if (!doc || !email || !nome) {\n    saida.push({ json: { tipo: 'faltam_dados', cliente_id: l.cliente_id, nome_exibicao: norm(l.nome_exibicao) || nome, falta: [!doc && 'CNPJ/CPF', !email && 'e-mail', !nome && 'nome'].filter(Boolean).join(', ') } });\n    continue;\n  }\n\n  const NOMES = { essencial: 'Essencial', gestao: 'Gestão Inteligente', 'gestão': 'Gestão Inteligente', enterprise: 'Enterprise' };\n  const plano = NOMES[norm(l.plano).toLowerCase()] || norm(l.plano) || 'RXSync';\n  let ciclo_asaas = 'MONTHLY', descricao_ciclo = 'mensal';\n  if (ciclo === 'anual' && forma === 'avista') { ciclo_asaas = 'YEARLY'; descricao_ciclo = 'anual à vista'; }\n  else if (ciclo === 'anual') descricao_ciclo = 'anual em 12x';\n\n  let vencimento = maisDias(hoje, 2);\n  const fimTeste = diaIso(l.trial_fim);\n  if (tipo === 'teste' && fimTeste && fimTeste > vencimento) vencimento = fimTeste;\n\n  saida.push({ json: {\n    api: API, nfse: NFSE, tipo, cliente_id: l.cliente_id,\n    nome_exibicao: norm(l.nome_exibicao) || nome, email, nome,\n    representante: norm(l.representante_nome) || nome,\n    plano, descricao_ciclo, ciclo_asaas, valor,\n    taxa_valor: (tipo === 'teste' || tipo === 'taxa') ? setup : 0,\n    vencimento: tipo === 'taxa' ? maisDias(hoje, 7) : vencimento,\n    asaas_cliente_id: norm(l.asaas_cliente_id), asaas_assinatura_id: norm(l.asaas_assinatura_id),\n    asaas_taxa_id: norm(l.asaas_taxa_id), asaas_link: norm(l.asaas_link), asaas_valor: norm(l.asaas_valor),\n    asaas_cobranca_em: comecou, asaas_taxa_em: norm(l.asaas_taxa_em),\n    marca: new Date().toISOString(),\n    cliente_payload: { name: nome.slice(0, 120), cpfCnpj: doc, email, mobilePhone: dig(l.telefone).slice(-11) || undefined, externalReference: l.cliente_id, notificationDisabled: false },\n    assinatura_payload: { billingType: 'UNDEFINED', value: valor, nextDueDate: vencimento, cycle: ciclo_asaas, description: `RXSync — Plano ${plano} (${descricao_ciclo})`, externalReference: l.cliente_id },\n    taxa_payload: { billingType: 'UNDEFINED', value: setup, dueDate: tipo === 'taxa' ? maisDias(hoje, 7) : vencimento, description: `RXSync — Taxa de implantação (uma única vez), Plano ${plano}`, externalReference: 'taxa:' + l.cliente_id }\n  } });\n}\nreturn saida;\n"
+        "jsCode": "// Decide quem precisa de cobrança no Asaas agora. Roda a cada 15 minutos.\n// ASAAS — endereço da API. Sandbox: https://api-sandbox.asaas.com/v3 · Produção: https://api.asaas.com/v3\n// Para ir para produção, troque nos 5 lugares da nota \"Sair do sandbox\" (workflow 30).\nconst API = 'https://api-sandbox.asaas.com/v3';\n// Nota fiscal (NFS-e) automática pelo Asaas. Deixe ativo: false até configurar as notas fiscais na sua conta Asaas\n// e confirmar com o seu contador o código do serviço e os impostos. Mantenha igual nos nós \"Quem cobrar\" e \"Entender evento\".\nconst NFSE = {\n  ativo: false,\n  municipalServiceCode: '',              // código do serviço na sua prefeitura (o contador informa)\n  municipalServiceName: 'Licenciamento e suporte de software de atendimento automatizado',\n  observations: 'Serviço RXSync de atendimento automatizado.',\n  taxes: { retainIss: false, iss: 0, cofins: 0, csll: 0, inss: 0, ir: 0, pis: 0 }\n};\n\nconst norm = v => String(v == null ? '' : v).trim();\nconst dig = v => norm(v).replace(/\\D/g, '');\nconst valorBR = v => {                       // \"269,10\" -> 269.1 ; \"2.990,00\" -> 2990 ; \"299\" -> 299\n  let s = norm(v).replace(/[^\\d.,]/g, '');\n  if (s.includes(',')) s = s.replace(/\\./g, '').replace(',', '.');\n  const n = Number(s);\n  return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0;\n};\nconst hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });   // AAAA-MM-DD\nconst maisDias = (iso, d) => { const x = new Date(iso + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + d); return x.toISOString().slice(0, 10); };\nconst diaIso = x => {\n  const t = norm(x);\n  let m = t.match(/^(\\d{4})-(\\d{2})-(\\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`;\n  m = t.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : '';\n};\nconst INICIAIS = ['', 'Lead sem aceite', 'Aceite registrado'];\nconst agoraMs = Date.now();\n\n// Quem chamou: o workflow 20 logo depois de um aceite (só aquele cliente) ou o agendamento de 15 em 15 min (todos).\nlet soCliente = '';\ntry { soCliente = norm(($('Cobrar agora').first().json.body || {}).cliente_id); } catch (e) { soCliente = ''; }\n// \"06/10/2026, 19:30:12\" (horário de Brasília) -> ms\nconst aceiteMs = t => { const m = norm(t).match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4}),?\\s+(\\d{1,2}):(\\d{2})/); return m ? Date.UTC(+m[3], +m[2] - 1, +m[1], +m[4] + 3, +m[5]) : 0; };\n\nconst saida = [];\nfor (const it of $input.all()) {\n  const l = it.json;\n  if (!l || !l.cliente_id) continue;\n  if (soCliente && norm(l.cliente_id) !== soCliente) continue;\n  const status = norm(l.status), modalidade = norm(l.modalidade).toLowerCase();\n  if (status === 'Dados apagados') continue;\n  const ciclo = norm(l._ciclo).toLowerCase() === 'anual' ? 'anual' : 'mensal';\n  const forma = norm(l._forma_pagamento).toLowerCase();\n  const valor = valorBR(l.valor_mensal);\n  const setup = ciclo === 'mensal' ? valorBR(l.valor_setup) : 0;\n  const doc = dig(l.cnpj).length === 14 ? dig(l.cnpj) : dig(l.representante_cpf);\n  const nome = norm(l.razao_social) || norm(l.representante_nome) || norm(l.nome_exibicao);\n  const email = norm(l.email);\n\n  // Cobrança começada e não terminada (falha no meio): avisa uma vez, entre 60 e 75 min depois.\n  const comecou = norm(l.asaas_cobranca_em);\n  if (comecou && !norm(l.asaas_assinatura_id)) {\n    const min = (agoraMs - new Date(comecou).getTime()) / 60000;\n    if (min >= 60 && min < 75) saida.push({ json: { tipo: 'incompleta', cliente_id: l.cliente_id, nome_exibicao: norm(l.nome_exibicao) || nome } });\n    continue;\n  }\n\n  let tipo = '';\n  if (!comecou && valor > 0) {\n    // Contrato novo: quem cobra é o disparo do workflow 20. O agendamento só pega se passou de 10 min (o disparo falhou),\n    // para os dois nunca criarem a mesma cobrança ao mesmo tempo.\n    const recente = !soCliente && aceiteMs(l.data_aceite) && (agoraMs - aceiteMs(l.data_aceite)) < 10 * 60000;\n    if (modalidade === 'contratado' && norm(l.data_aceite) && INICIAIS.includes(status) && !recente) tipo = 'contrato';\n    // Teste: cobra a partir do aviso de fim (workflow 25). Teste encerrado há mais de 15 dias não é cobrado (dados já vão ser apagados).\n    const fimT = diaIso(l.trial_fim);\n    const velho = status === 'Teste encerrado' && fimT && maisDias(fimT, 15) < hoje;\n    // Pedido feito no painel (\"painel <data ISO>\"): quem cobra é o disparo do workflow 24; o agendamento só pega depois de 10 min.\n    const pedidoPainel = norm(l.trial_aviso).match(/^painel (.+)$/);\n    const painelRecente = !soCliente && pedidoPainel && (agoraMs - new Date(pedidoPainel[1]).getTime()) < 10 * 60000;\n    if (modalidade === 'teste' && status !== 'Pago' && !velho && !painelRecente && (status === 'Teste encerrado' || norm(l.trial_aviso))) tipo = 'teste';\n  }\n  // Taxa de implantação do contrato mensal: 7 dias depois do go-live (Cláusula 11.1).\n  // Não cobra dentro dos 7 dias de arrependimento (contados do aceite) nem se o\n  // cliente está cancelando/desistindo/suspenso (auditoria #16).\n  const golive = diaIso(l.data_golive);\n  const aceiteDia = diaIso(l.data_aceite);\n  const emArrependimento = aceiteDia && maisDias(aceiteDia, 7) > hoje;\n  const cancelandoTaxa = ['Cancelado', 'Suspenso', 'Teste encerrado', 'Dados apagados'].includes(status) || norm(l.cancelar_em);\n  if (!tipo && modalidade === 'contratado' && ciclo === 'mensal' && setup > 0 && golive\n      && maisDias(golive, 7) <= hoje && !norm(l.asaas_taxa_em) && norm(l.asaas_cliente_id)\n      && !emArrependimento && !cancelandoTaxa) tipo = 'taxa';\n  if (!tipo) continue;\n\n  if (!doc || !email || !nome) {\n    saida.push({ json: { tipo: 'faltam_dados', cliente_id: l.cliente_id, nome_exibicao: norm(l.nome_exibicao) || nome, falta: [!doc && 'CNPJ/CPF', !email && 'e-mail', !nome && 'nome'].filter(Boolean).join(', ') } });\n    continue;\n  }\n\n  const NOMES = { essencial: 'Essencial', gestao: 'Gestão Inteligente', 'gestão': 'Gestão Inteligente', enterprise: 'Enterprise' };\n  const plano = NOMES[norm(l.plano).toLowerCase()] || norm(l.plano) || 'RXSync';\n  let ciclo_asaas = 'MONTHLY', descricao_ciclo = 'mensal';\n  if (ciclo === 'anual' && forma === 'avista') { ciclo_asaas = 'YEARLY'; descricao_ciclo = 'anual à vista'; }\n  else if (ciclo === 'anual') descricao_ciclo = 'anual em 12x';\n\n  let vencimento = maisDias(hoje, 2);\n  const fimTeste = diaIso(l.trial_fim);\n  if (tipo === 'teste' && fimTeste && fimTeste > vencimento) vencimento = fimTeste;\n\n  saida.push({ json: {\n    api: API, nfse: NFSE, tipo, cliente_id: l.cliente_id,\n    nome_exibicao: norm(l.nome_exibicao) || nome, email, nome,\n    representante: norm(l.representante_nome) || nome,\n    plano, descricao_ciclo, ciclo_asaas, valor,\n    taxa_valor: (tipo === 'teste' || tipo === 'taxa') ? setup : 0,\n    vencimento: tipo === 'taxa' ? maisDias(hoje, 7) : vencimento,\n    asaas_cliente_id: norm(l.asaas_cliente_id), asaas_assinatura_id: norm(l.asaas_assinatura_id),\n    asaas_taxa_id: norm(l.asaas_taxa_id), asaas_link: norm(l.asaas_link), asaas_valor: norm(l.asaas_valor),\n    asaas_cobranca_em: comecou, asaas_taxa_em: norm(l.asaas_taxa_em),\n    marca: new Date().toISOString(),\n    cliente_payload: { name: nome.slice(0, 120), cpfCnpj: doc, email, mobilePhone: dig(l.telefone).slice(-11) || undefined, externalReference: l.cliente_id, notificationDisabled: false },\n    assinatura_payload: { billingType: 'UNDEFINED', value: valor, nextDueDate: vencimento, cycle: ciclo_asaas, description: `RXSync — Plano ${plano} (${descricao_ciclo})`, externalReference: l.cliente_id },\n    taxa_payload: { billingType: 'UNDEFINED', value: setup, dueDate: tipo === 'taxa' ? maisDias(hoje, 7) : vencimento, description: `RXSync — Taxa de implantação (uma única vez), Plano ${plano}`, externalReference: 'taxa:' + l.cliente_id }\n  } });\n}\nreturn saida;\n"
       }
     },
     {
@@ -185,10 +185,10 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "query": "WITH upd AS (\n  UPDATE cadastro SET\n    asaas_cobranca_em = CASE WHEN $2::text = 'taxa' THEN asaas_cobranca_em ELSE $3::text END,\n    asaas_taxa_em = CASE WHEN ($2::text = 'taxa' OR $4::boolean) THEN $3::text ELSE asaas_taxa_em END\n  WHERE cliente_id = $1::text\n    AND CASE WHEN $2::text = 'taxa' THEN COALESCE(asaas_taxa_em, '') = '' ELSE COALESCE(asaas_cobranca_em, '') = '' END\n  RETURNING cliente_id\n)\nSELECT $1::text AS cliente_id, EXISTS (SELECT 1 FROM upd) AS marcou;",
         "options": {
           "queryBatching": "independently",
-          "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($json.cliente_id)), \"asaas_cobranca_em\": (v => v == null ? '' : v)(($json.tipo === 'taxa' ? $json.asaas_cobranca_em : $json.marca)), \"asaas_taxa_em\": (v => v == null ? '' : v)((($json.tipo === 'taxa' || $json.taxa_valor > 0) ? $json.marca : $json.asaas_taxa_em)) }) ] }}"
+          "queryReplacement": "={{ [ $json.cliente_id, $json.tipo, $json.marca, ($json.tipo === 'taxa' || Number($json.taxa_valor) > 0) ] }}"
         }
       },
       "credentials": {
@@ -947,7 +947,7 @@
         1344
       ],
       "parameters": {
-        "jsCode": "// Webhook do Asaas: entende o evento e decide o que fazer. O token já foi conferido pelo nó Webhook.\n// ASAAS — endereço da API. Sandbox: https://api-sandbox.asaas.com/v3 · Produção: https://api.asaas.com/v3\n// Para ir para produção, troque nos 5 lugares da nota \"Sair do sandbox\" (workflow 30).\nconst API = 'https://api-sandbox.asaas.com/v3';\n// Nota fiscal (NFS-e) automática pelo Asaas. Deixe ativo: false até configurar as notas fiscais na sua conta Asaas\n// e confirmar com o seu contador o código do serviço e os impostos. Mantenha igual nos nós \"Quem cobrar\" e \"Entender evento\".\nconst NFSE = {\n  ativo: false,\n  municipalServiceCode: '',              // código do serviço na sua prefeitura (o contador informa)\n  municipalServiceName: 'Licenciamento e suporte de software de atendimento automatizado',\n  observations: 'Serviço RXSync de atendimento automatizado.',\n  taxes: { retainIss: false, iss: 0, cofins: 0, csll: 0, inss: 0, ir: 0, pis: 0 }\n};\nconst b = $('Webhook (Asaas)').first().json.body || {};\nconst ev = String(b.event || '');\nconst p = b.payment || {};\nconst PAGO = ['PAYMENT_CONFIRMED', 'PAYMENT_RECEIVED'];\n// Nota fiscal com erro: avisa você.\nif (ev === 'INVOICE_ERROR') {\n  const inv = b.invoice || {};\n  return [{ json: { acao: 'nota_erro', cliente_id: String(inv.customer || ''), nome_exibicao: '', valor: String(inv.value || ''), erro: String(inv.statusDescription || inv.status || 'erro na emissão') } }];\n}\n// Cartão manda CONFIRMED e, semanas depois, RECEIVED: conta só o CONFIRMED.\nif (ev === 'PAYMENT_RECEIVED' && p.billingType === 'CREDIT_CARD') return [];\nif (!PAGO.includes(ev) && ev !== 'PAYMENT_OVERDUE') return [];\n\nconst norm = v => String(v == null ? '' : v).trim();\nconst ref = norm(p.externalReference);\nconst ehTaxa = ref.startsWith('taxa:');\nconst linhas = $input.all().map(i => i.json);\nconst l = linhas.find(x => norm(x.asaas_cliente_id) && norm(x.asaas_cliente_id) === norm(p.customer))\n       || linhas.find(x => norm(x.cliente_id) && norm(x.cliente_id) === ref.replace(/^taxa:/, ''));\nconst hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });\nconst valor = Number(p.value || 0).toFixed(2).replace('.', ',');\nconst base = { api: API, nfse: NFSE, valor_num: Number(p.value || 0), evento: ev, pagamento_id: norm(p.id), valor, vencimento: norm(p.dueDate), forma: norm(p.billingType), link: norm(p.invoiceUrl), hoje };\n\nif (!l) return [{ json: { ...base, acao: 'desconhecido', cliente_id: ref || norm(p.customer), nome_exibicao: '(não achei no cadastro)' } }];\nconst status = norm(l.status), modalidade = norm(l.modalidade).toLowerCase();\nconst comum = { ...base, cliente_id: l.cliente_id, nome_exibicao: norm(l.nome_exibicao) || norm(l.razao_social), status_atual: status,\n  email: norm(l.email), representante: norm(l.representante_nome) || norm(l.nome_exibicao), modalidade };\n\nif (ev === 'PAYMENT_OVERDUE') return [{ json: { ...comum, acao: 'atrasado', o_que: ehTaxa ? 'taxa de implantação' : 'mensalidade' } }];\nif (ehTaxa) return [{ json: { ...comum, acao: 'taxa_paga' } }];\n\n// Estava suspenso por atraso (workflow 31): pagou, volta ao ar.\nif (norm(l.suspenso_em) && status === 'Suspenso') return [{ json: { ...comum, acao: 'reativar' } }];\n\n// Primeiro pagamento: marca Pago e os workflows de sempre seguem (workflow 21 libera o onboarding; workflow 25 religa o teste).\nconst INICIAIS = ['', 'Lead sem aceite', 'Aceite registrado'];\nconst primeiro = (modalidade === 'teste' && status !== 'Pago' && status !== 'Dados apagados')\n              || (modalidade === 'contratado' && INICIAIS.includes(status));\nreturn [{ json: { ...comum, acao: primeiro ? 'marcar_pago' : 'mensalidade_paga' } }];\n"
+        "jsCode": "// Webhook do Asaas: entende o evento e decide o que fazer. O token já foi conferido pelo nó Webhook.\n// ASAAS — endereço da API. Sandbox: https://api-sandbox.asaas.com/v3 · Produção: https://api.asaas.com/v3\n// Para ir para produção, troque nos 5 lugares da nota \"Sair do sandbox\" (workflow 30).\nconst API = 'https://api-sandbox.asaas.com/v3';\n// Nota fiscal (NFS-e) automática pelo Asaas. Deixe ativo: false até configurar as notas fiscais na sua conta Asaas\n// e confirmar com o seu contador o código do serviço e os impostos. Mantenha igual nos nós \"Quem cobrar\" e \"Entender evento\".\nconst NFSE = {\n  ativo: false,\n  municipalServiceCode: '',              // código do serviço na sua prefeitura (o contador informa)\n  municipalServiceName: 'Licenciamento e suporte de software de atendimento automatizado',\n  observations: 'Serviço RXSync de atendimento automatizado.',\n  taxes: { retainIss: false, iss: 0, cofins: 0, csll: 0, inss: 0, ir: 0, pis: 0 }\n};\nconst b = $('Webhook (Asaas)').first().json.body || {};\nconst ev = String(b.event || '');\nconst p = b.payment || {};\nconst PAGO = ['PAYMENT_CONFIRMED', 'PAYMENT_RECEIVED'];\n// Nota fiscal com erro: avisa você.\nif (ev === 'INVOICE_ERROR') {\n  const inv = b.invoice || {};\n  return [{ json: { acao: 'nota_erro', cliente_id: String(inv.customer || ''), nome_exibicao: '', valor: String(inv.value || ''), erro: String(inv.statusDescription || inv.status || 'erro na emissão') } }];\n}\n// Cartão manda CONFIRMED e, semanas depois, RECEIVED: conta só o CONFIRMED.\nif (ev === 'PAYMENT_RECEIVED' && p.billingType === 'CREDIT_CARD') return [];\nif (!PAGO.includes(ev) && ev !== 'PAYMENT_OVERDUE') return [];\n\nconst norm = v => String(v == null ? '' : v).trim();\nconst ref = norm(p.externalReference);\nconst ehTaxa = ref.startsWith('taxa:');\nconst linhas = $input.all().map(i => i.json);\n// Acha a linha PRIMEIRO pela externalReference (o cliente_id, tirando o 'taxa:' da frente),\n// que é por cobrança; o asaas_cliente_id é só reserva, pois é compartilhado entre linhas\n// com o mesmo CNPJ/CPF (o Asaas reaproveita o cliente pelo documento). Auditoria #15.\nconst refCliente = ref.replace(/^taxa:/, '');\nconst l = (refCliente && linhas.find(x => norm(x.cliente_id) && norm(x.cliente_id) === refCliente))\n       || linhas.find(x => norm(x.asaas_cliente_id) && norm(x.asaas_cliente_id) === norm(p.customer));\nconst hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });\nconst valor = Number(p.value || 0).toFixed(2).replace('.', ',');\nconst base = { api: API, nfse: NFSE, valor_num: Number(p.value || 0), evento: ev, pagamento_id: norm(p.id), valor, vencimento: norm(p.dueDate), forma: norm(p.billingType), link: norm(p.invoiceUrl), hoje };\n\nif (!l) return [{ json: { ...base, acao: 'desconhecido', cliente_id: ref || norm(p.customer), nome_exibicao: '(não achei no cadastro)' } }];\nconst status = norm(l.status), modalidade = norm(l.modalidade).toLowerCase();\nconst comum = { ...base, cliente_id: l.cliente_id, nome_exibicao: norm(l.nome_exibicao) || norm(l.razao_social), status_atual: status,\n  email: norm(l.email), representante: norm(l.representante_nome) || norm(l.nome_exibicao), modalidade };\n\nif (ev === 'PAYMENT_OVERDUE') return [{ json: { ...comum, acao: 'atrasado', o_que: ehTaxa ? 'taxa de implantação' : 'mensalidade' } }];\nif (ehTaxa) return [{ json: { ...comum, acao: 'taxa_paga' } }];\n\n// Estava suspenso por atraso (workflow 31): pagou, volta ao ar.\nif (norm(l.suspenso_em) && status === 'Suspenso') return [{ json: { ...comum, acao: 'reativar' } }];\n\n// Primeiro pagamento: marca Pago e os workflows de sempre seguem (workflow 21 libera o onboarding; workflow 25 religa o teste).\nconst INICIAIS = ['', 'Lead sem aceite', 'Aceite registrado'];\nconst primeiro = (modalidade === 'teste' && status !== 'Pago' && status !== 'Dados apagados')\n              || (modalidade === 'contratado' && INICIAIS.includes(status));\n// Confere o valor antes de marcar Pago (auditoria #15). Multa, juros e desconto mudam o\n// p.value; por isso compara com o valor original da cobrança (p.originalValue) quando existir.\nconst num = s => { let x = String(s == null ? '' : s).replace(/[^\\d,.-]/g, ''); if (x.includes(',')) x = x.replace(/\\./g, '').replace(',', '.'); const n = Number(x); return Number.isFinite(n) ? n : 0; };\nconst esperado = num(l.asaas_valor) || num(l.valor_mensal);\nconst temOrig = p.originalValue != null && String(p.originalValue) !== '';\nconst baseValor = Number((temOrig ? p.originalValue : p.value) || 0);\nconst tol = Math.max(0.05, esperado * 0.01);\nif (primeiro && esperado > 0 && Math.abs(baseValor - esperado) > tol)\n  return [{ json: { ...comum, acao: 'pago_verificar', esperado: esperado.toFixed(2).replace('.', ','), valor_original: temOrig ? Number(p.originalValue).toFixed(2).replace('.', ',') : '' } }];\nreturn [{ json: { ...comum, acao: primeiro ? 'marcar_pago' : 'mensalidade_paga' } }];\n"
       }
     },
     {
@@ -1136,6 +1136,31 @@
               },
               "renameOutput": true,
               "outputKey": "nota com erro"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "afcc1efa-4ff3-4ae1-a69c-427530291b5a",
+                    "leftValue": "={{ $json.acao === 'pago_verificar' }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "valor divergente"
             }
           ]
         },
@@ -1736,6 +1761,80 @@
         "width": 760,
         "color": 3
       }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "marcou-1",
+              "leftValue": "={{ $json.marcou }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1584,
+        160
+      ],
+      "id": "fc56607d-00b3-4fba-96a1-155f75342a04",
+      "name": "Começou agora?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "financeiro"
+            },
+            {
+              "name": "texto",
+              "value": "=⚠️ Pagamento com valor diferente do esperado — confira antes de liberar\n\n{{ $json.nome_exibicao }} ({{ $json.cliente_id }})\nRecebido: R$ {{ $json.valor }} ({{ $json.forma }}){{ $json.valor_original ? '\\nValor da cobrança: R$ ' + $json.valor_original : '' }}\nEsperado: R$ {{ $json.esperado }}\n\nNÃO marquei como Pago sozinho. Pode ser pagamento parcial/ajuste, ou um asaas_cliente_id apontando para o cliente errado. Confira no Asaas e, se estiver certo, marque o status à mão."
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1424,
+        1680
+      ],
+      "id": "09515297-64e6-4594-88bd-41cb5957b190",
+      "name": "Notificar (valor divergente)",
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
     }
   ],
   "connections": {
@@ -1823,7 +1922,7 @@
       "main": [
         [
           {
-            "node": "Procurar cliente",
+            "node": "Começou agora?",
             "type": "main",
             "index": 0
           }
@@ -2205,6 +2304,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Notificar (valor divergente)",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -2312,6 +2418,17 @@
         [
           {
             "node": "Notificar (reativado)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Começou agora?": {
+      "main": [
+        [
+          {
+            "node": "Procurar cliente",
             "type": "main",
             "index": 0
           }
