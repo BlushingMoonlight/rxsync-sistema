@@ -17,6 +17,18 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     const codigo = n.parameters?.[campo]; if (typeof codigo !== 'string') continue;
     try { new AsyncFunction(codigo); } catch (e) { erro(`${f}: o código do nó "${n.name}" não compila (${e.message})`); }
   }
+  // Workflow 24: toda ação do painel tratada no "Montar consulta agenda" precisa estar na lista do "Porteiro";
+  // senão o Porteiro responde "Ação inválida" antes de a ação chegar à consulta.
+  if (/^24 - /.test(w.name)) {
+    const cod = nome => (w.nodes.find(n => n.name === nome) || {}).parameters?.jsCode || '';
+    const lista = (cod('Porteiro').match(/\[([^\]]*)\]\.includes\(acao\)/) || [])[1];
+    if (!lista) erro(`${f}: não achei a lista de ações aceitas no nó "Porteiro"`);
+    else {
+      const aceitas = new Set([...lista.matchAll(/'([a-z_]+)'/g)].map(m => m[1]));
+      const tratadas = new Set([...cod('Montar consulta agenda').matchAll(/'(agenda_[a-z_]+)'/g)].map(m => m[1]));
+      for (const a of tratadas) if (!aceitas.has(a)) erro(`${f}: a ação "${a}" é tratada no "Montar consulta agenda" mas falta na lista do "Porteiro"`);
+    }
+  }
   // Padrão do nome: "NN - Área - Nome" e arquivo com o mesmo nome.
   if (!/^\d{2} - (Sistema|Atendimento|Clientes|Financeiro|Site) - \S/.test(w.name)) erro(`${f}: nome fora do padrão "NN - Área - Nome" ("${w.name}")`);
   if (f !== w.name.replace(/[\/\\:*?"<>|]/g, '_') + '.json') erro(`${f}: o arquivo deveria se chamar "${w.name}.json"`);
