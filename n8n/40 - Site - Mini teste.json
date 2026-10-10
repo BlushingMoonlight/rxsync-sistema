@@ -320,7 +320,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "WITH reserva AS (\n  UPDATE mini_teste SET n_msgs = n_msgs + 1, atualizado_em = now()\n  WHERE id = $1::uuid AND n_msgs < 5 AND criado_em > now() - interval '6 hours'\n    AND atualizado_em < now() - interval '2 seconds'\n  RETURNING id::text, n_msgs, clinica, especialidade, profissionais, config, agenda, historico, agendamento, telefone\n)\nSELECT (SELECT row_to_json(reserva) FROM reserva) AS sessao,\n       (SELECT n_msgs FROM mini_teste WHERE id = $1::uuid) AS n_antes,\n       (SELECT (criado_em > now() - interval '6 hours') FROM mini_teste WHERE id = $1::uuid) AS viva;",
+        "query": "WITH reserva AS (\n  UPDATE mini_teste SET n_msgs = n_msgs + 1, atualizado_em = now()\n  WHERE id = $1::uuid AND n_msgs < 5 AND criado_em > now() - interval '6 hours'\n    AND (n_msgs = 0 OR atualizado_em < now() - interval '2 seconds')\n  RETURNING id::text, n_msgs, clinica, especialidade, profissionais, config, agenda, historico, agendamento, telefone\n)\nSELECT (SELECT row_to_json(reserva) FROM reserva) AS sessao,\n       (SELECT n_msgs FROM mini_teste WHERE id = $1::uuid) AS n_antes,\n       (SELECT (criado_em > now() - interval '6 hours') FROM mini_teste WHERE id = $1::uuid) AS viva;",
         "options": {
           "queryReplacement": "={{ [ $json.sessao ] }}"
         }
