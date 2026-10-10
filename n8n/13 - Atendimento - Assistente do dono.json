@@ -218,7 +218,7 @@
       "name": "Agente IA (dono)",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 2.1,
-      "onError": "continueRegularOutput",
+      "onError": "continueErrorOutput",
       "position": [
         1552,
         272
@@ -257,7 +257,10 @@
           "id": "k67qvlMn7T67gGpV",
           "name": "OpenAI account"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "id": "0bf0d021-7d23-4aa9-8cc3-ab35077a37ad",
@@ -1251,6 +1254,60 @@
           "name": "Postgres RXSync"
         }
       }
+    },
+    {
+      "id": "8d096ffe-6fbd-4bb9-868c-f098bbeb56d1",
+      "name": "Notificar (erro do assistente)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1732,
+        492
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "alertas"
+            },
+            {
+              "name": "texto",
+              "value": "=⚠️ Assistente do dono (painel) falhou\n\nNó: Agente IA (dono)\nErro: {{ ( ($json.error && ($json.error.message || $json.error.description)) || (typeof $json.error === 'string' ? $json.error : '') || 'sem detalhe (ver execução no n8n)' ).toString().slice(0, 500) }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "id": "7b9e6ebd-d599-46ef-8df6-ed2815d95864",
+      "name": "Responder erro do assistente",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1952,
+        492
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, resposta: 'O assistente teve um probleminha para responder agora e já avisei a equipe da RXSync. Tente de novo em instantes.' }) }}",
+        "options": {}
+      }
     }
   ],
   "connections": {
@@ -1518,6 +1575,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Notificar (erro do assistente)",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -1723,6 +1787,17 @@
         [
           {
             "node": "Validar ação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notificar (erro do assistente)": {
+      "main": [
+        [
+          {
+            "node": "Responder erro do assistente",
             "type": "main",
             "index": 0
           }
