@@ -4,6 +4,14 @@
   "active": true,
   "nodes": [
     {
+      "id": "74c6979f-b836-49e4-a519-93b360a1aeba",
+      "name": "Todo dia às 8h10",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        288,
+        976
+      ],
       "parameters": {
         "rule": {
           "interval": [
@@ -13,34 +21,26 @@
             }
           ]
         }
-      },
-      "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.2,
-      "position": [
-        288,
-        976
-      ],
-      "id": "74c6979f-b836-49e4-a519-93b360a1aeba",
-      "name": "Todo dia às 8h10"
+      }
     },
     {
+      "id": "1ecfd9ba-4bfa-4dc4-a280-bf82e5bf4e56",
+      "name": "Ler cadastros",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "executeOnce": false,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "position": [
+        512,
+        976
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "SELECT * FROM cadastro ORDER BY row_number;",
         "options": {}
       },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        512,
-        976
-      ],
-      "id": "1ecfd9ba-4bfa-4dc4-a280-bf82e5bf4e56",
-      "name": "Ler cadastros",
-      "retryOnFail": true,
-      "executeOnce": false,
-      "maxTries": 3,
-      "waitBetweenTries": 2000,
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -49,37 +49,37 @@
       }
     },
     {
-      "parameters": {
-        "jsCode": "// ASAAS — endereço da API. Sandbox: https://api-sandbox.asaas.com/v3 · Produção: https://api.asaas.com/v3\n// Para ir para produção, troque nos 5 lugares da nota \"Sair do sandbox\" (workflow 30).\nreturn [{ json: { api: 'https://api-sandbox.asaas.com/v3' } }];"
-      },
+      "id": "87595f79-f02e-47af-86f0-af4f8d6d8802",
+      "name": "Config",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
+      "executeOnce": true,
       "position": [
         736,
         976
       ],
-      "id": "87595f79-f02e-47af-86f0-af4f8d6d8802",
-      "name": "Config",
-      "executeOnce": true
+      "parameters": {
+        "jsCode": "// ASAAS — endereço da API. Sandbox: https://api-sandbox.asaas.com/v3 · Produção: https://api.asaas.com/v3\n// Para ir para produção, troque nos 5 lugares da nota \"Sair do sandbox\" (workflow 30).\nreturn [{ json: { api: 'https://api-sandbox.asaas.com/v3' } }];"
+      }
     },
     {
+      "id": "b43f5920-eace-4c74-bb5a-aab423690a3e",
+      "name": "Cobranças vencidas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "position": [
+        960,
+        976
+      ],
       "parameters": {
         "url": "={{ $json.api }}/payments?status=OVERDUE&limit=100",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "options": {}
       },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        960,
-        976
-      ],
-      "id": "b43f5920-eace-4c74-bb5a-aab423690a3e",
-      "name": "Cobranças vencidas",
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000,
       "credentials": {
         "httpHeaderAuth": {
           "id": "tpM6JdCUzx0Nx4Js",
@@ -88,19 +88,27 @@
       }
     },
     {
-      "parameters": {
-        "jsCode": "// Gestão diária dos assinantes: atraso, suspensão, reativação, cancelamento agendado, troca de valor e resumo.\n// Regras da Cláusula 11.7: aviso com 5 dias de antecedência e suspensão a partir de 10 dias de atraso.\nconst norm = v => String(v == null ? '' : v).trim();\nconst valorBR = v => { let s = norm(v).replace(/[^\\d.,]/g, ''); if (s.includes(',')) s = s.replace(/\\./g, '').replace(',', '.'); const n = Number(s); return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0; };\nconst hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });\nconst diaIso = x => { const t = norm(x); let m = t.match(/^(\\d{4})-(\\d{2})-(\\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`; m = t.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : ''; };\nconst dias = (a, b) => Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 86400000);   // b - a\nconst maisDias = (iso, d) => { const x = new Date(iso + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + d); return x.toISOString().slice(0, 10); };\nconst br = iso => String(iso || '').split('-').reverse().join('/');\n\nconst cfg = $('Config').first().json;\nconst resp = $('Cobranças vencidas').first().json || {};\nconst vencidas = resp.data || [];\nconst porCliente = {};\nfor (const p of vencidas) (porCliente[p.customer] = porCliente[p.customer] || []).push(p);\n\nconst linhas = $('Ler cadastros').all().map(i => i.json).filter(l => l && l.cliente_id);\nconst saida = [];\nconst resumo = { ativos: 0, mrr: 0, teste: 0, implantacao: 0, atrasados: [], suspensos: [], cancelamentos: [] };\n\nfor (const l of linhas) {\n  const status = norm(l.status), modalidade = norm(l.modalidade).toLowerCase(), ativo = norm(l.ativo).toUpperCase() === 'SIM';\n  if (status === 'Dados apagados' || status === 'Cancelado') {\n    const ce = diaIso(l.cancelar_em);\n    // 15 dias depois do encerramento (cláusula 19.3): apaga os dados de atendimento. \">= 15\" e não \"=== 15\":\n    // se o workflow falhar num dia, apaga no seguinte. Depois disso o status vira \"Dados apagados\" e não repete.\n    if (status === 'Cancelado' && ce && dias(ce, hoje) >= 15)\n      saida.push({ json: { acao: 'lembrar_exclusao', cliente_id: l.cliente_id, nome_exibicao: norm(l.nome_exibicao), hoje,\n        instancia: norm(l.instancia_evolution), inbox_whatsapp: norm(l.inbox_id_whatsapp) || norm(l.inbox_id), inbox_teste: norm(l.inbox_id_teste) } });\n    continue;\n  }\n  const nome = norm(l.nome_exibicao) || norm(l.razao_social);\n  const base = { cliente_id: l.cliente_id, nome_exibicao: nome, email: norm(l.email), representante: norm(l.representante_nome) || nome, api: cfg.api, hoje };\n\n  // resumo\n  if (modalidade === 'teste' && ativo) resumo.teste++;\n  if (modalidade === 'contratado' && ativo) {\n    resumo.ativos++;\n    const v = valorBR(l.valor_mensal);\n    resumo.mrr += norm(l._forma_pagamento).toLowerCase() === 'avista' ? v / 12 : v;\n  }\n  if (modalidade === 'contratado' && !norm(l.data_golive) && ['Pago', 'Aguardando dados', 'Em implantação'].includes(status)) resumo.implantacao++;\n\n  // cancelamento agendado (você escreve a data em cancelar_em depois de confirmar o pedido)\n  const cancelarEm = diaIso(l.cancelar_em);\n  if (cancelarEm) resumo.cancelamentos.push(`${nome} em ${br(cancelarEm)}`);\n  if (cancelarEm && cancelarEm <= hoje) {\n    saida.push({ json: { ...base, acao: 'cancelar', asaas_assinatura_id: norm(l.asaas_assinatura_id), cancelar_em: cancelarEm, instancia: norm(l.instancia_evolution), apagar_em: br(maisDias(hoje, 15)) } });\n    continue;\n  }\n\n  // troca de plano: valor do cadastro diferente do valor da assinatura no Asaas\n  const assinatura = norm(l.asaas_assinatura_id), valor = valorBR(l.valor_mensal), valorAsaas = valorBR(l.asaas_valor);\n  if (assinatura && valor > 0) {\n    if (!norm(l.asaas_valor)) saida.push({ json: { ...base, acao: 'iniciar_valor', valor } });\n    else if (valor !== valorAsaas) saida.push({ json: { ...base, acao: 'atualizar_valor', asaas_assinatura_id: assinatura, valor, valor_antigo: valorAsaas } });\n  }\n\n  // atraso\n  const minhas = (porCliente[norm(l.asaas_cliente_id)] || []).slice().sort((a, b) => String(a.dueDate).localeCompare(String(b.dueDate)));\n  const aviso = diaIso(l.inadimplencia_aviso), suspenso = diaIso(l.suspenso_em);\n  if (!minhas.length) {\n    if (suspenso) saida.push({ json: { ...base, acao: 'reativar' } });            // pagou e o webhook não pegou\n    else if (aviso) saida.push({ json: { ...base, acao: 'limpar_aviso' } });       // pagou dentro do prazo\n    continue;\n  }\n  const maisAntiga = minhas[0];\n  const atraso = dias(maisAntiga.dueDate, hoje);\n  const total = minhas.reduce((s, p) => s + Number(p.value || 0), 0);\n  const info = { ...base, atraso, vencimento: maisAntiga.dueDate, total: total.toFixed(2).replace('.', ','), link: maisAntiga.invoiceUrl || '', qtd: minhas.length };\n  resumo.atrasados.push(`${nome}: ${atraso} dia(s), R$ ${info.total}`);\n  if (suspenso) {\n    resumo.suspensos.push(`${nome} desde ${br(suspenso)}`);\n    if (atraso === 30) saida.push({ json: { ...info, acao: 'alerta_encerrar' } });\n    continue;\n  }\n  const podeSuspender = modalidade === 'contratado' && ativo && status === 'Ativo';\n  if (!aviso && atraso >= 5) {\n    if (podeSuspender) saida.push({ json: { ...info, acao: 'avisar_suspensao', suspende_em: br(maisDias(hoje, 5)) } });\n    else if (atraso === 5) saida.push({ json: { ...info, acao: 'alerta_atraso' } });   // em implantação etc.: só avisa você, uma vez\n  }\n  else if (aviso && podeSuspender && atraso >= 10 && dias(aviso, hoje) >= 5) saida.push({ json: { ...info, acao: 'suspender' } });\n}\n\nif (resp.hasMore) resumo.atrasados.push('⚠️ Há mais de 100 cobranças vencidas no Asaas; só as 100 primeiras foram analisadas.');\nsaida.push({ json: { acao: 'resumo', hoje, ...resumo, mrr: resumo.mrr.toFixed(2).replace('.', ',') } });\nreturn saida;\n"
-      },
+      "id": "e3ffef6f-29d1-4d2a-81d9-7bf8b274af36",
+      "name": "Decidir",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         1184,
         976
       ],
-      "id": "e3ffef6f-29d1-4d2a-81d9-7bf8b274af36",
-      "name": "Decidir"
+      "parameters": {
+        "jsCode": "// Gestão diária dos assinantes: atraso, suspensão, reativação, cancelamento agendado, troca de valor e resumo.\n// Regras da Cláusula 11.7: aviso com 5 dias de antecedência e suspensão a partir de 10 dias de atraso.\nconst norm = v => String(v == null ? '' : v).trim();\nconst valorBR = v => { let s = norm(v).replace(/[^\\d.,]/g, ''); if (s.includes(',')) s = s.replace(/\\./g, '').replace(',', '.'); const n = Number(s); return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0; };\nconst hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });\nconst diaIso = x => { const t = norm(x); let m = t.match(/^(\\d{4})-(\\d{2})-(\\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`; m = t.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : ''; };\nconst dias = (a, b) => Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 86400000);   // b - a\nconst maisDias = (iso, d) => { const x = new Date(iso + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + d); return x.toISOString().slice(0, 10); };\nconst br = iso => String(iso || '').split('-').reverse().join('/');\n\nconst cfg = $('Config').first().json;\nconst resp = $('Cobranças vencidas').first().json || {};\nconst vencidas = resp.data || [];\nconst porCliente = {};\nfor (const p of vencidas) (porCliente[p.customer] = porCliente[p.customer] || []).push(p);\n\nconst linhas = $('Ler cadastros').all().map(i => i.json).filter(l => l && l.cliente_id);\nconst saida = [];\nconst resumo = { ativos: 0, mrr: 0, teste: 0, implantacao: 0, atrasados: [], suspensos: [], cancelamentos: [] };\n\nfor (const l of linhas) {\n  const status = norm(l.status), modalidade = norm(l.modalidade).toLowerCase(), ativo = norm(l.ativo).toUpperCase() === 'SIM';\n  if (status === 'Dados apagados' || status === 'Cancelado') {\n    const ce = diaIso(l.cancelar_em);\n    // 15 dias depois do encerramento (cláusula 19.3): apaga os dados de atendimento. \">= 15\" e não \"=== 15\":\n    // se o workflow falhar num dia, apaga no seguinte. Depois disso o status vira \"Dados apagados\" e não repete.\n    if (status === 'Cancelado' && ce && dias(ce, hoje) >= 15)\n      saida.push({ json: { acao: 'lembrar_exclusao', cliente_id: l.cliente_id, nome_exibicao: norm(l.nome_exibicao), hoje,\n        instancia: norm(l.instancia_evolution), inbox_whatsapp: norm(l.inbox_id_whatsapp) || norm(l.inbox_id), inbox_teste: norm(l.inbox_id_teste) } });\n    continue;\n  }\n  const nome = norm(l.nome_exibicao) || norm(l.razao_social);\n  const base = { cliente_id: l.cliente_id, nome_exibicao: nome, email: norm(l.email), representante: norm(l.representante_nome) || nome, api: cfg.api, hoje };\n\n  // resumo\n  if (modalidade === 'teste' && ativo) resumo.teste++;\n  if (modalidade === 'contratado' && ativo) {\n    resumo.ativos++;\n    const v = valorBR(l.valor_mensal);\n    resumo.mrr += norm(l._forma_pagamento).toLowerCase() === 'avista' ? v / 12 : v;\n  }\n  if (modalidade === 'contratado' && !norm(l.data_golive) && ['Pago', 'Aguardando dados', 'Em implantação'].includes(status)) resumo.implantacao++;\n\n  // cancelamento agendado (você escreve a data em cancelar_em depois de confirmar o pedido)\n  const cancelarEm = diaIso(l.cancelar_em);\n  if (cancelarEm) resumo.cancelamentos.push(`${nome} em ${br(cancelarEm)}`);\n  if (cancelarEm && cancelarEm <= hoje) {\n    saida.push({ json: { ...base, acao: 'cancelar', asaas_assinatura_id: norm(l.asaas_assinatura_id), cancelar_em: cancelarEm, instancia: norm(l.instancia_evolution), apagar_em: br(maisDias(hoje, 15)) } });\n    continue;\n  }\n\n  // troca de plano: valor do cadastro diferente do valor da assinatura no Asaas\n  const assinatura = norm(l.asaas_assinatura_id), valor = valorBR(l.valor_mensal), valorAsaas = valorBR(l.asaas_valor);\n  if (assinatura && valor > 0) {\n    if (!norm(l.asaas_valor)) saida.push({ json: { ...base, acao: 'iniciar_valor', valor } });\n    else if (valor !== valorAsaas) saida.push({ json: { ...base, acao: 'atualizar_valor', asaas_assinatura_id: assinatura, valor, valor_antigo: valorAsaas } });\n  }\n\n  // atraso\n  const minhas = (porCliente[norm(l.asaas_cliente_id)] || []).slice().sort((a, b) => String(a.dueDate).localeCompare(String(b.dueDate)));\n  const aviso = diaIso(l.inadimplencia_aviso), suspenso = diaIso(l.suspenso_em);\n  if (!minhas.length) {\n    if (suspenso) saida.push({ json: { ...base, acao: 'reativar' } });            // pagou e o webhook não pegou\n    else if (aviso) saida.push({ json: { ...base, acao: 'limpar_aviso' } });       // pagou dentro do prazo\n    continue;\n  }\n  const maisAntiga = minhas[0];\n  const atraso = dias(maisAntiga.dueDate, hoje);\n  const total = minhas.reduce((s, p) => s + Number(p.value || 0), 0);\n  const info = { ...base, atraso, vencimento: maisAntiga.dueDate, total: total.toFixed(2).replace('.', ','), link: maisAntiga.invoiceUrl || '', qtd: minhas.length };\n  resumo.atrasados.push(`${nome}: ${atraso} dia(s), R$ ${info.total}`);\n  if (suspenso) {\n    resumo.suspensos.push(`${nome} desde ${br(suspenso)}`);\n    if (atraso === 30) saida.push({ json: { ...info, acao: 'alerta_encerrar' } });\n    continue;\n  }\n  const podeSuspender = modalidade === 'contratado' && ativo && status === 'Ativo';\n  if (!aviso && atraso >= 5) {\n    if (podeSuspender) saida.push({ json: { ...info, acao: 'avisar_suspensao', suspende_em: br(maisDias(hoje, 5)) } });\n    else if (atraso === 5) saida.push({ json: { ...info, acao: 'alerta_atraso' } });   // em implantação etc.: só avisa você, uma vez\n  }\n  else if (aviso && podeSuspender && atraso >= 10 && dias(aviso, hoje) >= 5) saida.push({ json: { ...info, acao: 'suspender' } });\n}\n\nif (resp.hasMore) resumo.atrasados.push('⚠️ Há mais de 100 cobranças vencidas no Asaas; só as 100 primeiras foram analisadas.');\nsaida.push({ json: { acao: 'resumo', hoje, ...resumo, mrr: resumo.mrr.toFixed(2).replace('.', ',') } });\nreturn saida;\n"
+      }
     },
     {
+      "id": "b4f1a577-8b3c-4a91-aa01-7df5bf5cda57",
+      "name": "O que fazer?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1408,
+        832
+      ],
       "parameters": {
         "rules": {
           "values": [
@@ -371,17 +379,20 @@
           ]
         },
         "options": {}
-      },
-      "type": "n8n-nodes-base.switch",
-      "typeVersion": 3.2,
-      "position": [
-        1408,
-        832
-      ],
-      "id": "b4f1a577-8b3c-4a91-aa01-7df5bf5cda57",
-      "name": "O que fazer?"
+      }
     },
     {
+      "id": "92e5dd63-0b39-4aaf-b198-4aa4fb6f6c2c",
+      "name": "Gravar aviso de atraso",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "position": [
+        1632,
+        16
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
@@ -390,17 +401,6 @@
           "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($json.cliente_id)), \"inadimplencia_aviso\": (v => v == null ? '' : v)(($json.hoje)) }) ] }}"
         }
       },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        1632,
-        16
-      ],
-      "id": "92e5dd63-0b39-4aaf-b198-4aa4fb6f6c2c",
-      "name": "Gravar aviso de atraso",
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 2000,
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -409,20 +409,29 @@
       }
     },
     {
-      "parameters": {
-        "mode": "runOnceForEachItem",
-        "jsCode": "// E-mails ao cliente sobre a assinatura (atraso, suspensão, reativação, cancelamento).\nconst S = $('O que fazer?').item.json;\nconst esc = v => String(v == null ? '' : v).replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst nome = esc(String(S.representante || '').split(' ')[0]);\nconst clinica = esc(S.nome_exibicao);\nconst botao = (url, txt) => url ? `<p style=\"margin:18px 0\"><a href=\"${esc(url)}\" style=\"background:#047857;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:600;display:inline-block\">${esc(txt)}</a></p>` : '';\nconst br = iso => String(iso || '').split('-').reverse().join('/');\nlet assunto = '', corpo = '';\nif (S.acao === 'avisar_suspensao') {\n  assunto = 'Pagamento em atraso — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Não identificamos o pagamento da RXSync com vencimento em ${br(S.vencimento)} (R$ ${esc(S.total)} em aberto).</p>\n<p>Se o pagamento não for feito até <strong>${esc(S.suspende_em)}</strong>, a assistente de ${clinica} será suspensa e o atendimento passa a ser só da sua equipe, como prevê a cláusula 11.7 do contrato.</p>${botao(S.link, 'Pagar agora')}\n<p>Se já pagou, desconsidere. Qualquer dúvida, é só responder este e-mail.</p>`;\n} else if (S.acao === 'suspender') {\n  assunto = 'Assistente suspensa por falta de pagamento — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Como o pagamento de R$ ${esc(S.total)} (vencido em ${br(S.vencimento)}) não foi identificado, a assistente de ${clinica} foi suspensa hoje. As mensagens continuam chegando normalmente para a sua equipe, só que sem a assistente responder.</p>${botao(S.link, 'Pagar e reativar')}\n<p>Assim que o pagamento for confirmado, ela volta ao ar sozinha, sem precisar falar com a gente.</p>`;\n} else if (S.acao === 'reativar') {\n  assunto = 'Pagamento confirmado — sua assistente voltou ao ar';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Tudo certo, ${nome}!</strong></p>\n<p>Recebemos o pagamento e a assistente de ${clinica} voltou a atender. Obrigado!</p>`;\n} else if (S.acao === 'cancelar') {\n  assunto = 'Cancelamento concluído — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Conforme combinado, o contrato da RXSync com ${clinica} foi encerrado hoje: a assistente foi desligada e não haverá novas cobranças.</p>\n<p>Se quiser uma cópia do histórico de conversas e contatos, responda este e-mail em até 15 dias (cláusula 19.2). Depois disso, os dados são apagados.</p>\n<p>Obrigado por ter sido nosso cliente. Se um dia quiser voltar, é só chamar.</p>`;\n}\ncorpo = `<div style=\"font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;color:#334155;line-height:1.6\">${corpo}<hr style=\"border:none;border-top:1px solid #e2e8f0;margin:28px 0\"><p style=\"font-size:13px;color:#94a3b8;margin:0\">RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78</p></div>`;\nreturn { json: { ...S, assunto, corpo } };\n"
-      },
+      "id": "0a5226bc-8680-49a0-8993-0ede3acad207",
+      "name": "E-mail de aviso de atraso",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         1856,
         16
       ],
-      "id": "0a5226bc-8680-49a0-8993-0ede3acad207",
-      "name": "E-mail de aviso de atraso"
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// E-mails ao cliente sobre a assinatura (atraso, suspensão, reativação, cancelamento).\nconst S = $('O que fazer?').item.json;\nconst esc = v => String(v == null ? '' : v).replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst nome = esc(String(S.representante || '').split(' ')[0]);\nconst clinica = esc(S.nome_exibicao);\nconst botao = (url, txt) => url ? `<p style=\"margin:18px 0\"><a href=\"${esc(url)}\" style=\"background:#047857;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:600;display:inline-block\">${esc(txt)}</a></p>` : '';\nconst br = iso => String(iso || '').split('-').reverse().join('/');\nlet assunto = '', corpo = '';\nif (S.acao === 'avisar_suspensao') {\n  assunto = 'Pagamento em atraso — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Não identificamos o pagamento da RXSync com vencimento em ${br(S.vencimento)} (R$ ${esc(S.total)} em aberto).</p>\n<p>Se o pagamento não for feito até <strong>${esc(S.suspende_em)}</strong>, a assistente de ${clinica} será suspensa e o atendimento passa a ser só da sua equipe, como prevê a cláusula 11.7 do contrato.</p>${botao(S.link, 'Pagar agora')}\n<p>Se já pagou, desconsidere. Qualquer dúvida, é só responder este e-mail.</p>`;\n} else if (S.acao === 'suspender') {\n  assunto = 'Assistente suspensa por falta de pagamento — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Como o pagamento de R$ ${esc(S.total)} (vencido em ${br(S.vencimento)}) não foi identificado, a assistente de ${clinica} foi suspensa hoje. As mensagens continuam chegando normalmente para a sua equipe, só que sem a assistente responder.</p>${botao(S.link, 'Pagar e reativar')}\n<p>Assim que o pagamento for confirmado, ela volta ao ar sozinha, sem precisar falar com a gente.</p>`;\n} else if (S.acao === 'reativar') {\n  assunto = 'Pagamento confirmado — sua assistente voltou ao ar';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Tudo certo, ${nome}!</strong></p>\n<p>Recebemos o pagamento e a assistente de ${clinica} voltou a atender. Obrigado!</p>`;\n} else if (S.acao === 'cancelar') {\n  assunto = 'Cancelamento concluído — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Conforme combinado, o contrato da RXSync com ${clinica} foi encerrado hoje: a assistente foi desligada e não haverá novas cobranças.</p>\n<p>Se quiser uma cópia do histórico de conversas e contatos, responda este e-mail em até 15 dias (cláusula 19.2). Depois disso, os dados são apagados.</p>\n<p>Obrigado por ter sido nosso cliente. Se um dia quiser voltar, é só chamar.</p>`;\n}\ncorpo = `<div style=\"font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;color:#334155;line-height:1.6\">${corpo}<hr style=\"border:none;border-top:1px solid #e2e8f0;margin:28px 0\"><p style=\"font-size:13px;color:#94a3b8;margin:0\">RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78</p></div>`;\nreturn { json: { ...S, assunto, corpo } };\n"
+      }
     },
     {
+      "id": "2ea933a0-4208-41c2-93d5-f5d5b6e7631a",
+      "name": "Enviar aviso de atraso",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        2080,
+        16
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://api.resend.com/emails",
@@ -433,23 +442,23 @@
         "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$('E-mail de aviso de atraso').item.json.email], reply_to: 'contato@rxsync.com.br', subject: $('E-mail de aviso de atraso').item.json.assunto, html: $('E-mail de aviso de atraso').item.json.corpo }) }}",
         "options": {}
       },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        2080,
-        16
-      ],
-      "id": "2ea933a0-4208-41c2-93d5-f5d5b6e7631a",
-      "name": "Enviar aviso de atraso",
       "credentials": {
         "httpHeaderAuth": {
           "id": "go96Vh6kalFyVktS",
           "name": "Resend"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
+      "id": "7da6acf1-ff59-47e1-b8b6-7197ce7303de",
+      "name": "Notificar (aviso de atraso)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        2304,
+        16
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
@@ -472,23 +481,25 @@
           "timeout": 15000
         }
       },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        2304,
-        16
-      ],
-      "id": "7da6acf1-ff59-47e1-b8b6-7197ce7303de",
-      "name": "Notificar (aviso de atraso)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
           "name": "Evolution API"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
+      "id": "2d438f0a-8d55-4e2a-8da0-6472273f0b5c",
+      "name": "Suspender",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "position": [
+        1632,
+        208
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
@@ -497,17 +508,6 @@
           "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($json.cliente_id)), \"ativo\": (v => v == null ? '' : v)(\"NAO\"), \"status\": (v => v == null ? '' : v)(\"Suspenso\"), \"suspenso_em\": (v => v == null ? '' : v)(($json.hoje)) }) ] }}"
         }
       },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        1632,
-        208
-      ],
-      "id": "2d438f0a-8d55-4e2a-8da0-6472273f0b5c",
-      "name": "Suspender",
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 2000,
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -516,20 +516,29 @@
       }
     },
     {
-      "parameters": {
-        "mode": "runOnceForEachItem",
-        "jsCode": "// E-mails ao cliente sobre a assinatura (atraso, suspensão, reativação, cancelamento).\nconst S = $('O que fazer?').item.json;\nconst esc = v => String(v == null ? '' : v).replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst nome = esc(String(S.representante || '').split(' ')[0]);\nconst clinica = esc(S.nome_exibicao);\nconst botao = (url, txt) => url ? `<p style=\"margin:18px 0\"><a href=\"${esc(url)}\" style=\"background:#047857;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:600;display:inline-block\">${esc(txt)}</a></p>` : '';\nconst br = iso => String(iso || '').split('-').reverse().join('/');\nlet assunto = '', corpo = '';\nif (S.acao === 'avisar_suspensao') {\n  assunto = 'Pagamento em atraso — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Não identificamos o pagamento da RXSync com vencimento em ${br(S.vencimento)} (R$ ${esc(S.total)} em aberto).</p>\n<p>Se o pagamento não for feito até <strong>${esc(S.suspende_em)}</strong>, a assistente de ${clinica} será suspensa e o atendimento passa a ser só da sua equipe, como prevê a cláusula 11.7 do contrato.</p>${botao(S.link, 'Pagar agora')}\n<p>Se já pagou, desconsidere. Qualquer dúvida, é só responder este e-mail.</p>`;\n} else if (S.acao === 'suspender') {\n  assunto = 'Assistente suspensa por falta de pagamento — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Como o pagamento de R$ ${esc(S.total)} (vencido em ${br(S.vencimento)}) não foi identificado, a assistente de ${clinica} foi suspensa hoje. As mensagens continuam chegando normalmente para a sua equipe, só que sem a assistente responder.</p>${botao(S.link, 'Pagar e reativar')}\n<p>Assim que o pagamento for confirmado, ela volta ao ar sozinha, sem precisar falar com a gente.</p>`;\n} else if (S.acao === 'reativar') {\n  assunto = 'Pagamento confirmado — sua assistente voltou ao ar';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Tudo certo, ${nome}!</strong></p>\n<p>Recebemos o pagamento e a assistente de ${clinica} voltou a atender. Obrigado!</p>`;\n} else if (S.acao === 'cancelar') {\n  assunto = 'Cancelamento concluído — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Conforme combinado, o contrato da RXSync com ${clinica} foi encerrado hoje: a assistente foi desligada e não haverá novas cobranças.</p>\n<p>Se quiser uma cópia do histórico de conversas e contatos, responda este e-mail em até 15 dias (cláusula 19.2). Depois disso, os dados são apagados.</p>\n<p>Obrigado por ter sido nosso cliente. Se um dia quiser voltar, é só chamar.</p>`;\n}\ncorpo = `<div style=\"font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;color:#334155;line-height:1.6\">${corpo}<hr style=\"border:none;border-top:1px solid #e2e8f0;margin:28px 0\"><p style=\"font-size:13px;color:#94a3b8;margin:0\">RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78</p></div>`;\nreturn { json: { ...S, assunto, corpo } };\n"
-      },
+      "id": "33609479-88f1-4bcc-82ca-40e0b1af30e8",
+      "name": "E-mail de suspensão",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         1856,
         208
       ],
-      "id": "33609479-88f1-4bcc-82ca-40e0b1af30e8",
-      "name": "E-mail de suspensão"
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// E-mails ao cliente sobre a assinatura (atraso, suspensão, reativação, cancelamento).\nconst S = $('O que fazer?').item.json;\nconst esc = v => String(v == null ? '' : v).replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst nome = esc(String(S.representante || '').split(' ')[0]);\nconst clinica = esc(S.nome_exibicao);\nconst botao = (url, txt) => url ? `<p style=\"margin:18px 0\"><a href=\"${esc(url)}\" style=\"background:#047857;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:600;display:inline-block\">${esc(txt)}</a></p>` : '';\nconst br = iso => String(iso || '').split('-').reverse().join('/');\nlet assunto = '', corpo = '';\nif (S.acao === 'avisar_suspensao') {\n  assunto = 'Pagamento em atraso — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Não identificamos o pagamento da RXSync com vencimento em ${br(S.vencimento)} (R$ ${esc(S.total)} em aberto).</p>\n<p>Se o pagamento não for feito até <strong>${esc(S.suspende_em)}</strong>, a assistente de ${clinica} será suspensa e o atendimento passa a ser só da sua equipe, como prevê a cláusula 11.7 do contrato.</p>${botao(S.link, 'Pagar agora')}\n<p>Se já pagou, desconsidere. Qualquer dúvida, é só responder este e-mail.</p>`;\n} else if (S.acao === 'suspender') {\n  assunto = 'Assistente suspensa por falta de pagamento — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Como o pagamento de R$ ${esc(S.total)} (vencido em ${br(S.vencimento)}) não foi identificado, a assistente de ${clinica} foi suspensa hoje. As mensagens continuam chegando normalmente para a sua equipe, só que sem a assistente responder.</p>${botao(S.link, 'Pagar e reativar')}\n<p>Assim que o pagamento for confirmado, ela volta ao ar sozinha, sem precisar falar com a gente.</p>`;\n} else if (S.acao === 'reativar') {\n  assunto = 'Pagamento confirmado — sua assistente voltou ao ar';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Tudo certo, ${nome}!</strong></p>\n<p>Recebemos o pagamento e a assistente de ${clinica} voltou a atender. Obrigado!</p>`;\n} else if (S.acao === 'cancelar') {\n  assunto = 'Cancelamento concluído — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Conforme combinado, o contrato da RXSync com ${clinica} foi encerrado hoje: a assistente foi desligada e não haverá novas cobranças.</p>\n<p>Se quiser uma cópia do histórico de conversas e contatos, responda este e-mail em até 15 dias (cláusula 19.2). Depois disso, os dados são apagados.</p>\n<p>Obrigado por ter sido nosso cliente. Se um dia quiser voltar, é só chamar.</p>`;\n}\ncorpo = `<div style=\"font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;color:#334155;line-height:1.6\">${corpo}<hr style=\"border:none;border-top:1px solid #e2e8f0;margin:28px 0\"><p style=\"font-size:13px;color:#94a3b8;margin:0\">RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78</p></div>`;\nreturn { json: { ...S, assunto, corpo } };\n"
+      }
     },
     {
+      "id": "1e018368-72ae-46e5-802f-de771f0785c3",
+      "name": "Enviar suspensão",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        2080,
+        208
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://api.resend.com/emails",
@@ -540,23 +549,23 @@
         "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$('E-mail de suspensão').item.json.email], reply_to: 'contato@rxsync.com.br', subject: $('E-mail de suspensão').item.json.assunto, html: $('E-mail de suspensão').item.json.corpo }) }}",
         "options": {}
       },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        2080,
-        208
-      ],
-      "id": "1e018368-72ae-46e5-802f-de771f0785c3",
-      "name": "Enviar suspensão",
       "credentials": {
         "httpHeaderAuth": {
           "id": "go96Vh6kalFyVktS",
           "name": "Resend"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
+      "id": "d70b6081-7baf-4a7b-82b8-dd766b1a8c18",
+      "name": "Notificar (suspenso)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        2304,
+        208
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
@@ -579,23 +588,25 @@
           "timeout": 15000
         }
       },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        2304,
-        208
-      ],
-      "id": "d70b6081-7baf-4a7b-82b8-dd766b1a8c18",
-      "name": "Notificar (suspenso)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
           "name": "Evolution API"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
+      "id": "a20a26e0-ac00-4c1f-b59f-7575ee326979",
+      "name": "Reativar",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "position": [
+        1632,
+        400
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
@@ -604,17 +615,6 @@
           "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($json.cliente_id)), \"ativo\": (v => v == null ? '' : v)(\"SIM\"), \"status\": (v => v == null ? '' : v)(\"Ativo\"), \"suspenso_em\": (v => v == null ? '' : v)(\"\"), \"inadimplencia_aviso\": (v => v == null ? '' : v)(\"\") }) ] }}"
         }
       },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        1632,
-        400
-      ],
-      "id": "a20a26e0-ac00-4c1f-b59f-7575ee326979",
-      "name": "Reativar",
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 2000,
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -623,20 +623,29 @@
       }
     },
     {
-      "parameters": {
-        "mode": "runOnceForEachItem",
-        "jsCode": "// E-mails ao cliente sobre a assinatura (atraso, suspensão, reativação, cancelamento).\nconst S = $('O que fazer?').item.json;\nconst esc = v => String(v == null ? '' : v).replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst nome = esc(String(S.representante || '').split(' ')[0]);\nconst clinica = esc(S.nome_exibicao);\nconst botao = (url, txt) => url ? `<p style=\"margin:18px 0\"><a href=\"${esc(url)}\" style=\"background:#047857;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:600;display:inline-block\">${esc(txt)}</a></p>` : '';\nconst br = iso => String(iso || '').split('-').reverse().join('/');\nlet assunto = '', corpo = '';\nif (S.acao === 'avisar_suspensao') {\n  assunto = 'Pagamento em atraso — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Não identificamos o pagamento da RXSync com vencimento em ${br(S.vencimento)} (R$ ${esc(S.total)} em aberto).</p>\n<p>Se o pagamento não for feito até <strong>${esc(S.suspende_em)}</strong>, a assistente de ${clinica} será suspensa e o atendimento passa a ser só da sua equipe, como prevê a cláusula 11.7 do contrato.</p>${botao(S.link, 'Pagar agora')}\n<p>Se já pagou, desconsidere. Qualquer dúvida, é só responder este e-mail.</p>`;\n} else if (S.acao === 'suspender') {\n  assunto = 'Assistente suspensa por falta de pagamento — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Como o pagamento de R$ ${esc(S.total)} (vencido em ${br(S.vencimento)}) não foi identificado, a assistente de ${clinica} foi suspensa hoje. As mensagens continuam chegando normalmente para a sua equipe, só que sem a assistente responder.</p>${botao(S.link, 'Pagar e reativar')}\n<p>Assim que o pagamento for confirmado, ela volta ao ar sozinha, sem precisar falar com a gente.</p>`;\n} else if (S.acao === 'reativar') {\n  assunto = 'Pagamento confirmado — sua assistente voltou ao ar';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Tudo certo, ${nome}!</strong></p>\n<p>Recebemos o pagamento e a assistente de ${clinica} voltou a atender. Obrigado!</p>`;\n} else if (S.acao === 'cancelar') {\n  assunto = 'Cancelamento concluído — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Conforme combinado, o contrato da RXSync com ${clinica} foi encerrado hoje: a assistente foi desligada e não haverá novas cobranças.</p>\n<p>Se quiser uma cópia do histórico de conversas e contatos, responda este e-mail em até 15 dias (cláusula 19.2). Depois disso, os dados são apagados.</p>\n<p>Obrigado por ter sido nosso cliente. Se um dia quiser voltar, é só chamar.</p>`;\n}\ncorpo = `<div style=\"font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;color:#334155;line-height:1.6\">${corpo}<hr style=\"border:none;border-top:1px solid #e2e8f0;margin:28px 0\"><p style=\"font-size:13px;color:#94a3b8;margin:0\">RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78</p></div>`;\nreturn { json: { ...S, assunto, corpo } };\n"
-      },
+      "id": "96997181-6b72-4992-8ded-d4d8b54424b0",
+      "name": "E-mail de reativação",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         1856,
         400
       ],
-      "id": "96997181-6b72-4992-8ded-d4d8b54424b0",
-      "name": "E-mail de reativação"
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// E-mails ao cliente sobre a assinatura (atraso, suspensão, reativação, cancelamento).\nconst S = $('O que fazer?').item.json;\nconst esc = v => String(v == null ? '' : v).replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst nome = esc(String(S.representante || '').split(' ')[0]);\nconst clinica = esc(S.nome_exibicao);\nconst botao = (url, txt) => url ? `<p style=\"margin:18px 0\"><a href=\"${esc(url)}\" style=\"background:#047857;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:600;display:inline-block\">${esc(txt)}</a></p>` : '';\nconst br = iso => String(iso || '').split('-').reverse().join('/');\nlet assunto = '', corpo = '';\nif (S.acao === 'avisar_suspensao') {\n  assunto = 'Pagamento em atraso — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Não identificamos o pagamento da RXSync com vencimento em ${br(S.vencimento)} (R$ ${esc(S.total)} em aberto).</p>\n<p>Se o pagamento não for feito até <strong>${esc(S.suspende_em)}</strong>, a assistente de ${clinica} será suspensa e o atendimento passa a ser só da sua equipe, como prevê a cláusula 11.7 do contrato.</p>${botao(S.link, 'Pagar agora')}\n<p>Se já pagou, desconsidere. Qualquer dúvida, é só responder este e-mail.</p>`;\n} else if (S.acao === 'suspender') {\n  assunto = 'Assistente suspensa por falta de pagamento — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Como o pagamento de R$ ${esc(S.total)} (vencido em ${br(S.vencimento)}) não foi identificado, a assistente de ${clinica} foi suspensa hoje. As mensagens continuam chegando normalmente para a sua equipe, só que sem a assistente responder.</p>${botao(S.link, 'Pagar e reativar')}\n<p>Assim que o pagamento for confirmado, ela volta ao ar sozinha, sem precisar falar com a gente.</p>`;\n} else if (S.acao === 'reativar') {\n  assunto = 'Pagamento confirmado — sua assistente voltou ao ar';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Tudo certo, ${nome}!</strong></p>\n<p>Recebemos o pagamento e a assistente de ${clinica} voltou a atender. Obrigado!</p>`;\n} else if (S.acao === 'cancelar') {\n  assunto = 'Cancelamento concluído — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Conforme combinado, o contrato da RXSync com ${clinica} foi encerrado hoje: a assistente foi desligada e não haverá novas cobranças.</p>\n<p>Se quiser uma cópia do histórico de conversas e contatos, responda este e-mail em até 15 dias (cláusula 19.2). Depois disso, os dados são apagados.</p>\n<p>Obrigado por ter sido nosso cliente. Se um dia quiser voltar, é só chamar.</p>`;\n}\ncorpo = `<div style=\"font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;color:#334155;line-height:1.6\">${corpo}<hr style=\"border:none;border-top:1px solid #e2e8f0;margin:28px 0\"><p style=\"font-size:13px;color:#94a3b8;margin:0\">RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78</p></div>`;\nreturn { json: { ...S, assunto, corpo } };\n"
+      }
     },
     {
+      "id": "eee6b93f-3b95-4b2a-b490-732e2a316b93",
+      "name": "Enviar reativação",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        2080,
+        400
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://api.resend.com/emails",
@@ -647,23 +656,23 @@
         "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$('E-mail de reativação').item.json.email], reply_to: 'contato@rxsync.com.br', subject: $('E-mail de reativação').item.json.assunto, html: $('E-mail de reativação').item.json.corpo }) }}",
         "options": {}
       },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        2080,
-        400
-      ],
-      "id": "eee6b93f-3b95-4b2a-b490-732e2a316b93",
-      "name": "Enviar reativação",
       "credentials": {
         "httpHeaderAuth": {
           "id": "go96Vh6kalFyVktS",
           "name": "Resend"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
+      "id": "3dcad36e-8047-4fcf-a31c-8f2365875b1e",
+      "name": "Notificar (reativado)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        2304,
+        400
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
@@ -686,23 +695,25 @@
           "timeout": 15000
         }
       },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        2304,
-        400
-      ],
-      "id": "3dcad36e-8047-4fcf-a31c-8f2365875b1e",
-      "name": "Notificar (reativado)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
           "name": "Evolution API"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
+      "id": "16550aea-bb71-467b-a6ab-e1d6bc33142a",
+      "name": "Limpar aviso",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "position": [
+        1632,
+        592
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
@@ -711,17 +722,6 @@
           "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($json.cliente_id)), \"inadimplencia_aviso\": (v => v == null ? '' : v)(\"\") }) ] }}"
         }
       },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        1632,
-        592
-      ],
-      "id": "16550aea-bb71-467b-a6ab-e1d6bc33142a",
-      "name": "Limpar aviso",
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 2000,
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -730,6 +730,15 @@
       }
     },
     {
+      "id": "a7fafe87-0e5d-491f-8de9-114d0614d069",
+      "name": "Notificar (atraso na implantação)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1632,
+        784
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
@@ -752,23 +761,23 @@
           "timeout": 15000
         }
       },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        1632,
-        784
-      ],
-      "id": "a7fafe87-0e5d-491f-8de9-114d0614d069",
-      "name": "Notificar (atraso na implantação)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
           "name": "Evolution API"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
+      "id": "a51a8a6b-895c-4315-b8fe-6ddf491b1abe",
+      "name": "Notificar (30 dias)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1632,
+        976
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
@@ -791,23 +800,23 @@
           "timeout": 15000
         }
       },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        1632,
-        976
-      ],
-      "id": "a51a8a6b-895c-4315-b8fe-6ddf491b1abe",
-      "name": "Notificar (30 dias)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
           "name": "Evolution API"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
+      "id": "1de71443-260f-4235-9dde-a8485ea9d45e",
+      "name": "Cancelar assinatura no Asaas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1632,
+        1168
+      ],
       "parameters": {
         "method": "DELETE",
         "url": "={{ $json.api }}/subscriptions/{{ $json.asaas_assinatura_id || 'sem-assinatura' }}",
@@ -815,23 +824,25 @@
         "genericAuthType": "httpHeaderAuth",
         "options": {}
       },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        1632,
-        1168
-      ],
-      "id": "1de71443-260f-4235-9dde-a8485ea9d45e",
-      "name": "Cancelar assinatura no Asaas",
       "credentials": {
         "httpHeaderAuth": {
           "id": "tpM6JdCUzx0Nx4Js",
           "name": "Asaas Sandbox"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
+      "id": "af5a84c1-064f-4bbc-a84c-e62a9586de07",
+      "name": "Marcar cancelado",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "position": [
+        1856,
+        1168
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
@@ -840,17 +851,6 @@
           "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($('O que fazer?').item.json.cliente_id)), \"ativo\": (v => v == null ? '' : v)(\"NAO\"), \"status\": (v => v == null ? '' : v)(\"Cancelado\"), \"token_autoedicao\": (v => v == null ? '' : v)(\"\"), \"token_conexao\": (v => v == null ? '' : v)(\"\") }) ] }}"
         }
       },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        1856,
-        1168
-      ],
-      "id": "af5a84c1-064f-4bbc-a84c-e62a9586de07",
-      "name": "Marcar cancelado",
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 2000,
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -859,20 +859,29 @@
       }
     },
     {
-      "parameters": {
-        "mode": "runOnceForEachItem",
-        "jsCode": "// E-mails ao cliente sobre a assinatura (atraso, suspensão, reativação, cancelamento).\nconst S = $('O que fazer?').item.json;\nconst esc = v => String(v == null ? '' : v).replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst nome = esc(String(S.representante || '').split(' ')[0]);\nconst clinica = esc(S.nome_exibicao);\nconst botao = (url, txt) => url ? `<p style=\"margin:18px 0\"><a href=\"${esc(url)}\" style=\"background:#047857;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:600;display:inline-block\">${esc(txt)}</a></p>` : '';\nconst br = iso => String(iso || '').split('-').reverse().join('/');\nlet assunto = '', corpo = '';\nif (S.acao === 'avisar_suspensao') {\n  assunto = 'Pagamento em atraso — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Não identificamos o pagamento da RXSync com vencimento em ${br(S.vencimento)} (R$ ${esc(S.total)} em aberto).</p>\n<p>Se o pagamento não for feito até <strong>${esc(S.suspende_em)}</strong>, a assistente de ${clinica} será suspensa e o atendimento passa a ser só da sua equipe, como prevê a cláusula 11.7 do contrato.</p>${botao(S.link, 'Pagar agora')}\n<p>Se já pagou, desconsidere. Qualquer dúvida, é só responder este e-mail.</p>`;\n} else if (S.acao === 'suspender') {\n  assunto = 'Assistente suspensa por falta de pagamento — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Como o pagamento de R$ ${esc(S.total)} (vencido em ${br(S.vencimento)}) não foi identificado, a assistente de ${clinica} foi suspensa hoje. As mensagens continuam chegando normalmente para a sua equipe, só que sem a assistente responder.</p>${botao(S.link, 'Pagar e reativar')}\n<p>Assim que o pagamento for confirmado, ela volta ao ar sozinha, sem precisar falar com a gente.</p>`;\n} else if (S.acao === 'reativar') {\n  assunto = 'Pagamento confirmado — sua assistente voltou ao ar';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Tudo certo, ${nome}!</strong></p>\n<p>Recebemos o pagamento e a assistente de ${clinica} voltou a atender. Obrigado!</p>`;\n} else if (S.acao === 'cancelar') {\n  assunto = 'Cancelamento concluído — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Conforme combinado, o contrato da RXSync com ${clinica} foi encerrado hoje: a assistente foi desligada e não haverá novas cobranças.</p>\n<p>Se quiser uma cópia do histórico de conversas e contatos, responda este e-mail em até 15 dias (cláusula 19.2). Depois disso, os dados são apagados.</p>\n<p>Obrigado por ter sido nosso cliente. Se um dia quiser voltar, é só chamar.</p>`;\n}\ncorpo = `<div style=\"font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;color:#334155;line-height:1.6\">${corpo}<hr style=\"border:none;border-top:1px solid #e2e8f0;margin:28px 0\"><p style=\"font-size:13px;color:#94a3b8;margin:0\">RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78</p></div>`;\nreturn { json: { ...S, assunto, corpo } };\n"
-      },
+      "id": "06d82fd4-9c1b-4ae1-ba01-98d4f0420e90",
+      "name": "E-mail de cancelamento",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         2080,
         1168
       ],
-      "id": "06d82fd4-9c1b-4ae1-ba01-98d4f0420e90",
-      "name": "E-mail de cancelamento"
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// E-mails ao cliente sobre a assinatura (atraso, suspensão, reativação, cancelamento).\nconst S = $('O que fazer?').item.json;\nconst esc = v => String(v == null ? '' : v).replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst nome = esc(String(S.representante || '').split(' ')[0]);\nconst clinica = esc(S.nome_exibicao);\nconst botao = (url, txt) => url ? `<p style=\"margin:18px 0\"><a href=\"${esc(url)}\" style=\"background:#047857;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:600;display:inline-block\">${esc(txt)}</a></p>` : '';\nconst br = iso => String(iso || '').split('-').reverse().join('/');\nlet assunto = '', corpo = '';\nif (S.acao === 'avisar_suspensao') {\n  assunto = 'Pagamento em atraso — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Não identificamos o pagamento da RXSync com vencimento em ${br(S.vencimento)} (R$ ${esc(S.total)} em aberto).</p>\n<p>Se o pagamento não for feito até <strong>${esc(S.suspende_em)}</strong>, a assistente de ${clinica} será suspensa e o atendimento passa a ser só da sua equipe, como prevê a cláusula 11.7 do contrato.</p>${botao(S.link, 'Pagar agora')}\n<p>Se já pagou, desconsidere. Qualquer dúvida, é só responder este e-mail.</p>`;\n} else if (S.acao === 'suspender') {\n  assunto = 'Assistente suspensa por falta de pagamento — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Como o pagamento de R$ ${esc(S.total)} (vencido em ${br(S.vencimento)}) não foi identificado, a assistente de ${clinica} foi suspensa hoje. As mensagens continuam chegando normalmente para a sua equipe, só que sem a assistente responder.</p>${botao(S.link, 'Pagar e reativar')}\n<p>Assim que o pagamento for confirmado, ela volta ao ar sozinha, sem precisar falar com a gente.</p>`;\n} else if (S.acao === 'reativar') {\n  assunto = 'Pagamento confirmado — sua assistente voltou ao ar';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Tudo certo, ${nome}!</strong></p>\n<p>Recebemos o pagamento e a assistente de ${clinica} voltou a atender. Obrigado!</p>`;\n} else if (S.acao === 'cancelar') {\n  assunto = 'Cancelamento concluído — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Conforme combinado, o contrato da RXSync com ${clinica} foi encerrado hoje: a assistente foi desligada e não haverá novas cobranças.</p>\n<p>Se quiser uma cópia do histórico de conversas e contatos, responda este e-mail em até 15 dias (cláusula 19.2). Depois disso, os dados são apagados.</p>\n<p>Obrigado por ter sido nosso cliente. Se um dia quiser voltar, é só chamar.</p>`;\n}\ncorpo = `<div style=\"font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;color:#334155;line-height:1.6\">${corpo}<hr style=\"border:none;border-top:1px solid #e2e8f0;margin:28px 0\"><p style=\"font-size:13px;color:#94a3b8;margin:0\">RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78</p></div>`;\nreturn { json: { ...S, assunto, corpo } };\n"
+      }
     },
     {
+      "id": "3e8cbf70-ed2c-45df-88d7-0bef34ef3ea0",
+      "name": "Enviar cancelamento",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        2304,
+        1168
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://api.resend.com/emails",
@@ -883,23 +892,23 @@
         "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$('E-mail de cancelamento').item.json.email], reply_to: 'contato@rxsync.com.br', subject: $('E-mail de cancelamento').item.json.assunto, html: $('E-mail de cancelamento').item.json.corpo }) }}",
         "options": {}
       },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        2304,
-        1168
-      ],
-      "id": "3e8cbf70-ed2c-45df-88d7-0bef34ef3ea0",
-      "name": "Enviar cancelamento",
       "credentials": {
         "httpHeaderAuth": {
           "id": "go96Vh6kalFyVktS",
           "name": "Resend"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
+      "id": "1a5acb31-acea-42fc-b73c-a325036ca5cf",
+      "name": "Notificar (cancelado)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        2528,
+        1168
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
@@ -922,23 +931,22 @@
           "timeout": 15000
         }
       },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        2528,
-        1168
-      ],
-      "id": "1a5acb31-acea-42fc-b73c-a325036ca5cf",
-      "name": "Notificar (cancelado)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
           "name": "Evolution API"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
+      "id": "c071ae9a-82bb-4f7f-8d00-75b0432329a2",
+      "name": "Atualizar valor no Asaas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1632,
+        1552
+      ],
       "parameters": {
         "method": "POST",
         "url": "={{ $json.api }}/subscriptions/{{ $json.asaas_assinatura_id }}",
@@ -949,14 +957,6 @@
         "jsonBody": "={{ JSON.stringify({ value: $json.valor, updatePendingPayments: true }) }}",
         "options": {}
       },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        1632,
-        1552
-      ],
-      "id": "c071ae9a-82bb-4f7f-8d00-75b0432329a2",
-      "name": "Atualizar valor no Asaas",
       "credentials": {
         "httpHeaderAuth": {
           "id": "tpM6JdCUzx0Nx4Js",
@@ -965,6 +965,17 @@
       }
     },
     {
+      "id": "c7d6909b-005c-407d-8cc3-30f293af8ee6",
+      "name": "Gravar novo valor",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "position": [
+        1856,
+        1552
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
@@ -973,17 +984,6 @@
           "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($('O que fazer?').item.json.cliente_id)), \"asaas_valor\": (v => v == null ? '' : v)(($('O que fazer?').item.json.valor)) }) ] }}"
         }
       },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        1856,
-        1552
-      ],
-      "id": "c7d6909b-005c-407d-8cc3-30f293af8ee6",
-      "name": "Gravar novo valor",
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 2000,
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -992,6 +992,15 @@
       }
     },
     {
+      "id": "9e07a908-8fda-4b61-94ce-5fa559b6b058",
+      "name": "Notificar (valor atualizado)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        2080,
+        1552
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
@@ -1014,23 +1023,25 @@
           "timeout": 15000
         }
       },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        2080,
-        1552
-      ],
-      "id": "9e07a908-8fda-4b61-94ce-5fa559b6b058",
-      "name": "Notificar (valor atualizado)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
           "name": "Evolution API"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
+      "id": "56f5431b-168c-4386-a0b3-27b38f40622b",
+      "name": "Guardar valor atual",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "position": [
+        1632,
+        1744
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
@@ -1039,17 +1050,6 @@
           "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($json.cliente_id)), \"asaas_valor\": (v => v == null ? '' : v)(($json.valor)) }) ] }}"
         }
       },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        1632,
-        1744
-      ],
-      "id": "56f5431b-168c-4386-a0b3-27b38f40622b",
-      "name": "Guardar valor atual",
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 2000,
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -1058,6 +1058,15 @@
       }
     },
     {
+      "id": "d1d3c121-5286-4331-bc59-5c7eade3c4d7",
+      "name": "Notificar (resumo do dia)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1632,
+        1936
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
@@ -1080,39 +1089,39 @@
           "timeout": 15000
         }
       },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        1632,
-        1936
-      ],
-      "id": "d1d3c121-5286-4331-bc59-5c7eade3c4d7",
-      "name": "Notificar (resumo do dia)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
           "name": "Evolution API"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
-      "parameters": {
-        "content": "## Gestão diária de assinantes\nAtraso, aviso de suspensão, suspensão, reativação, cancelamento agendado, troca de valor e resumo no Telegram.",
-        "height": 2100,
-        "width": 2900,
-        "color": 7
-      },
+      "id": "6660aac7-9075-4339-9963-e584dabb68e2",
+      "name": "Nota: Gestão diária de assinantes",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         0,
         0
       ],
-      "id": "6660aac7-9075-4339-9963-e584dabb68e2",
-      "name": "Nota: Gestão diária de assinantes"
+      "parameters": {
+        "content": "## Gestão diária de assinantes\nAtraso, aviso de suspensão, suspensão, reativação, cancelamento agendado, troca de valor e resumo no Telegram.",
+        "height": 2100,
+        "width": 2900,
+        "color": 7
+      }
     },
     {
+      "id": "25b79995-f75e-4793-ae3f-d1896cb4957b",
+      "name": "Desconectar WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1744,
+        1008
+      ],
       "parameters": {
         "method": "DELETE",
         "url": "=https://api.rxsync.com.br/instance/logout/{{ $('O que fazer?').item.json.instancia || 'sem-instancia' }}",
@@ -1127,23 +1136,22 @@
           }
         }
       },
-      "id": "25b79995-f75e-4793-ae3f-d1896cb4957b",
-      "name": "Desconectar WhatsApp",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        1744,
-        1008
-      ],
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
           "name": "Evolution API"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
+      "id": "b737ff9d-c4d5-40e0-955a-1f41c848abf0",
+      "name": "Apagar instância Evolution",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1632,
+        1360
+      ],
       "parameters": {
         "method": "DELETE",
         "url": "=https://api.rxsync.com.br/instance/delete/{{ $('O que fazer?').item.json.instancia || 'sem-instancia' }}",
@@ -1158,14 +1166,6 @@
           }
         }
       },
-      "id": "b737ff9d-c4d5-40e0-955a-1f41c848abf0",
-      "name": "Apagar instância Evolution",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        1632,
-        1360
-      ],
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -1174,6 +1174,14 @@
       }
     },
     {
+      "id": "cd2e8daa-17f1-4bb9-9d86-ef71e709290d",
+      "name": "Apagar inbox WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1856,
+        1360
+      ],
       "parameters": {
         "method": "DELETE",
         "url": "=https://app.rxsync.com.br/api/v1/accounts/1/inboxes/{{ /^\\d+$/.test($('O que fazer?').item.json.inbox_whatsapp) ? $('O que fazer?').item.json.inbox_whatsapp : '0' }}",
@@ -1188,14 +1196,6 @@
           }
         }
       },
-      "id": "cd2e8daa-17f1-4bb9-9d86-ef71e709290d",
-      "name": "Apagar inbox WhatsApp",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        1856,
-        1360
-      ],
       "credentials": {
         "httpHeaderAuth": {
           "id": "t707J3WHA1vwSsiD",
@@ -1204,6 +1204,14 @@
       }
     },
     {
+      "id": "30fb4336-18df-4370-bf1d-c451b992ef61",
+      "name": "Apagar inbox de teste",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2080,
+        1360
+      ],
       "parameters": {
         "method": "DELETE",
         "url": "=https://app.rxsync.com.br/api/v1/accounts/1/inboxes/{{ /^\\d+$/.test($('O que fazer?').item.json.inbox_teste) ? $('O que fazer?').item.json.inbox_teste : '0' }}",
@@ -1218,14 +1226,6 @@
           }
         }
       },
-      "id": "30fb4336-18df-4370-bf1d-c451b992ef61",
-      "name": "Apagar inbox de teste",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        2080,
-        1360
-      ],
       "credentials": {
         "httpHeaderAuth": {
           "id": "t707J3WHA1vwSsiD",
@@ -1234,6 +1234,16 @@
       }
     },
     {
+      "id": "bbb076b5-c6f3-4f3a-8dd6-e268e3e12f9f",
+      "name": "Apagar agenda no Postgres",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        2304,
+        1360
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "WITH a AS (DELETE FROM agendamentos WHERE cliente_id = $1::text RETURNING 1), g AS (DELETE FROM grade_horarios WHERE cliente_id = $1::text RETURNING 1), f AS (DELETE FROM fila_espera WHERE cliente_id = $1::text RETURNING 1), dc AS (DELETE FROM documentos_recebidos WHERE cliente_id = $1::text RETURNING 1), u AS (DELETE FROM uso_mensagens WHERE cliente_id = $1::text RETURNING 1), ig AS (DELETE FROM integracoes_agenda WHERE cliente_id = $1::text RETURNING 1), fc AS (DELETE FROM feriados_config WHERE cliente_id = $1::text RETURNING 1) SELECT (SELECT count(*) FROM a) AS agendamentos, (SELECT count(*) FROM g) AS grade, (SELECT count(*) FROM f) AS fila, (SELECT count(*) FROM dc) AS documentos, (SELECT count(*) FROM u) AS uso, (SELECT count(*) FROM ig) AS integracao;",
@@ -1241,27 +1251,14 @@
           "queryReplacement": "={{ $('O que fazer?').item.json.cliente_id }}"
         }
       },
-      "id": "bbb076b5-c6f3-4f3a-8dd6-e268e3e12f9f",
-      "name": "Apagar agenda no Postgres",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        2304,
-        1360
-      ],
-      "alwaysOutputData": true,
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
-      "parameters": {
-        "jsCode": "\n// Confere se cada apagamento deu certo. 404 conta como certo: já não existia.\nconst cod = n => { try { const r = $(n).item.json; return Number(r.statusCode); } catch (e) { return NaN; } };\nconst bom = x => (x >= 200 && x < 300) || x === 404;\nconst pg = (() => { try { const r = $('Apagar agenda no Postgres').item.json; return !r.error; } catch (e) { return false; } })();\nconst pgInfo = (() => { try { const r = $('Apagar agenda no Postgres').item.json; return r.error ? 'erro' : `${r.agendamentos ?? 0} agendamentos, ${r.grade ?? 0} faixas de horário, ${r.fila ?? 0} na lista de espera`; } catch (e) { return 'erro'; } })();\nconst r1 = cod('Apagar instância Evolution'), r2 = cod('Apagar inbox WhatsApp'), r3 = cod('Apagar inbox de teste');\nconst ok = bom(r1) && bom(r2) && bom(r3) && pg;\nreturn [{ json: { ok, evolution: r1, inbox_whatsapp: r2, inbox_teste: r3, postgres: pgInfo } }];\n"
-      },
       "id": "8177e322-0601-4ddf-a3a9-45bafb7f2507",
       "name": "Conferir exclusão",
       "type": "n8n-nodes-base.code",
@@ -1269,9 +1266,20 @@
       "position": [
         2528,
         1360
-      ]
+      ],
+      "parameters": {
+        "jsCode": "\n// Confere se cada apagamento deu certo. 404 conta como certo: já não existia.\nconst cod = n => { try { const r = $(n).item.json; return Number(r.statusCode); } catch (e) { return NaN; } };\nconst bom = x => (x >= 200 && x < 300) || x === 404;\nconst pg = (() => { try { const r = $('Apagar agenda no Postgres').item.json; return !r.error; } catch (e) { return false; } })();\nconst pgInfo = (() => { try { const r = $('Apagar agenda no Postgres').item.json; return r.error ? 'erro' : `${r.agendamentos ?? 0} agendamentos, ${r.grade ?? 0} faixas de horário, ${r.fila ?? 0} na lista de espera`; } catch (e) { return 'erro'; } })();\nconst r1 = cod('Apagar instância Evolution'), r2 = cod('Apagar inbox WhatsApp'), r3 = cod('Apagar inbox de teste');\nconst ok = bom(r1) && bom(r2) && bom(r3) && pg;\nreturn [{ json: { ok, evolution: r1, inbox_whatsapp: r2, inbox_teste: r3, postgres: pgInfo } }];\n"
+      }
     },
     {
+      "id": "23f83dff-bf25-479c-ab0b-0b67b01934ed",
+      "name": "Apagou tudo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2752,
+        1360
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -1296,17 +1304,22 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "id": "23f83dff-bf25-479c-ab0b-0b67b01934ed",
-      "name": "Apagou tudo?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        2752,
-        1360
-      ]
+      }
     },
     {
+      "id": "3b1878bc-4e96-4771-b22b-b7e02252aad2",
+      "name": "Limpar cadastro",
+      "notes": "Mantém o registro do aceite e do faturamento (cláusula 1.3: 5 anos) e o asaas_cliente_id. Apaga a configuração, os tokens, as conexões e a cobrança do teste.",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "position": [
+        2976,
+        1360
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
@@ -1315,27 +1328,23 @@
           "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($('O que fazer?').item.json.cliente_id)), \"status\": (v => v == null ? '' : v)(\"Dados apagados\"), \"ativo\": (v => v == null ? '' : v)(\"NAO\"), \"expurgo_em\": (v => v == null ? '' : v)(($('O que fazer?').item.json.hoje)), \"atualizado_em\": (v => v == null ? '' : v)(($('O que fazer?').item.json.hoje)), \"inbox_id\": (v => v == null ? '' : v)(\"\"), \"numero_whatsapp\": (v => v == null ? '' : v)(\"\"), \"numero_reserva\": (v => v == null ? '' : v)(\"\"), \"sistema_gestao\": (v => v == null ? '' : v)(\"\"), \"usuarios_painel\": (v => v == null ? '' : v)(\"\"), \"website_token\": (v => v == null ? '' : v)(\"\"), \"aprovacao_conteudo\": (v => v == null ? '' : v)(\"\"), \"data_aprovacao\": (v => v == null ? '' : v)(\"\"), \"resp_tecnico_nome\": (v => v == null ? '' : v)(\"\"), \"resp_tecnico_conselho\": (v => v == null ? '' : v)(\"\"), \"endereco_atendimento\": (v => v == null ? '' : v)(\"\"), \"nome_exibicao\": (v => v == null ? '' : v)(\"\"), \"tipo_negocio\": (v => v == null ? '' : v)(\"\"), \"descricao_curta\": (v => v == null ? '' : v)(\"\"), \"servicos\": (v => v == null ? '' : v)(\"\"), \"nao_oferecemos\": (v => v == null ? '' : v)(\"\"), \"profissionais\": (v => v == null ? '' : v)(\"\"), \"como_chegar\": (v => v == null ? '' : v)(\"\"), \"horario_funcionamento\": (v => v == null ? '' : v)(\"\"), \"horario_humano\": (v => v == null ? '' : v)(\"\"), \"formas_pagamento\": (v => v == null ? '' : v)(\"\"), \"convenios_parcerias\": (v => v == null ? '' : v)(\"\"), \"politica_agendamento\": (v => v == null ? '' : v)(\"\"), \"politica_precos\": (v => v == null ? '' : v)(\"\"), \"tom_de_voz\": (v => v == null ? '' : v)(\"\"), \"saudacao\": (v => v == null ? '' : v)(\"\"), \"restricoes\": (v => v == null ? '' : v)(\"\"), \"nunca_dizer\": (v => v == null ? '' : v)(\"\"), \"gatilhos_escalonamento\": (v => v == null ? '' : v)(\"\"), \"gatilhos_urgencia\": (v => v == null ? '' : v)(\"\"), \"resposta_urgencia\": (v => v == null ? '' : v)(\"\"), \"mensagem_fora_horario\": (v => v == null ? '' : v)(\"\"), \"telefone_urgencia\": (v => v == null ? '' : v)(\"\"), \"whatsapp_alerta\": (v => v == null ? '' : v)(\"\"), \"termo_profissional\": (v => v == null ? '' : v)(\"\"), \"catalogo_de_vendas\": (v => v == null ? '' : v)(\"\"), \"dados_obrigatorios_agendamento\": (v => v == null ? '' : v)(\"\"), \"duracao_padrao_min\": (v => v == null ? '' : v)(\"\"), \"antecedencia_minima_h\": (v => v == null ? '' : v)(\"\"), \"janela_agendamento_dias\": (v => v == null ? '' : v)(\"\"), \"buffer_min\": (v => v == null ? '' : v)(\"\"), \"token_conexao\": (v => v == null ? '' : v)(\"\"), \"instancia_evolution\": (v => v == null ? '' : v)(\"\"), \"numeros_sem_ia\": (v => v == null ? '' : v)(\"\"), \"token_autoedicao\": (v => v == null ? '' : v)(\"\"), \"inbox_id_whatsapp\": (v => v == null ? '' : v)(\"\"), \"inbox_id_teste\": (v => v == null ? '' : v)(\"\"), \"fuso_horario\": (v => v == null ? '' : v)(\"\"), \"lembrete_horarios\": (v => v == null ? '' : v)(\"\"), \"followup_horas\": (v => v == null ? '' : v)(\"\"), \"link_privacidade\": (v => v == null ? '' : v)(\"\"), \"pausa_humano_horas\": (v => v == null ? '' : v)(\"\"), \"aprovacao_registro\": (v => v == null ? '' : v)(\"\"), \"link_agendamento_ativo\": (v => v == null ? '' : v)(\"\"), \"link_agendamento\": (v => v == null ? '' : v)(\"\") }) ] }}"
         }
       },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        2976,
-        1360
-      ],
-      "id": "3b1878bc-4e96-4771-b22b-b7e02252aad2",
-      "name": "Limpar cadastro",
-      "retryOnFail": true,
-      "alwaysOutputData": true,
-      "maxTries": 3,
-      "waitBetweenTries": 2000,
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "notes": "Mantém o registro do aceite e do faturamento (cláusula 1.3: 5 anos) e o asaas_cliente_id. Apaga a configuração, os tokens, as conexões e a cobrança do teste."
+      }
     },
     {
+      "id": "3d01bff1-773b-4cbd-8056-b8fd088d38b0",
+      "name": "Notificar (dados apagados)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        3200,
+        1280
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
@@ -1358,23 +1367,23 @@
           "timeout": 15000
         }
       },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        3200,
-        1280
-      ],
-      "id": "3d01bff1-773b-4cbd-8056-b8fd088d38b0",
-      "name": "Notificar (dados apagados)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
           "name": "Evolution API"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
+      "id": "ccf3c92b-13af-4586-a53a-d6b4e6aed401",
+      "name": "Notificar (falha na exclusão)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        3200,
+        1488
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
@@ -1397,41 +1406,32 @@
           "timeout": 15000
         }
       },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        3200,
-        1488
-      ],
-      "id": "ccf3c92b-13af-4586-a53a-d6b4e6aed401",
-      "name": "Notificar (falha na exclusão)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
           "name": "Evolution API"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
+      "id": "3bc8686f-da2e-403b-b91f-a2cf90674ac1",
+      "name": "Ler FAQ (exclusão)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "position": [
+        1632,
+        1664
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "SELECT * FROM faq ORDER BY row_number;",
         "options": {}
       },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        1632,
-        1664
-      ],
-      "id": "3bc8686f-da2e-403b-b91f-a2cf90674ac1",
-      "name": "Ler FAQ (exclusão)",
-      "retryOnFail": true,
-      "alwaysOutputData": true,
-      "executeOnce": true,
-      "maxTries": 3,
-      "waitBetweenTries": 2000,
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -1440,9 +1440,6 @@
       }
     },
     {
-      "parameters": {
-        "jsCode": "\n// Perguntas da FAQ de cada cliente que está sendo apagado (marcador onb-CLI-XXX-N), sem repetir.\nconst alvos = $('O que fazer?').all().map(i => i.json).filter(j => j.acao === 'lembrar_exclusao').map(j => 'onb-' + j.cliente_id + '-');\nconst vistas = new Set();\nreturn $input.all().map(i => i.json)\n  .filter(l => l && l.categoria && alvos.some(m => String(l.categoria).startsWith(m)))\n  .filter(l => !vistas.has(l.categoria) && vistas.add(l.categoria))\n  .map(l => ({ json: { categoria: l.categoria } }));\n"
-      },
       "id": "995acefd-6796-4d80-b74a-09d0acdedaa1",
       "name": "Achar FAQ para apagar",
       "type": "n8n-nodes-base.code",
@@ -1450,9 +1447,25 @@
       "position": [
         1856,
         1664
-      ]
+      ],
+      "parameters": {
+        "jsCode": "\n// Perguntas da FAQ de cada cliente que está sendo apagado (marcador onb-CLI-XXX-N), sem repetir.\nconst alvos = $('O que fazer?').all().map(i => i.json).filter(j => j.acao === 'lembrar_exclusao').map(j => 'onb-' + j.cliente_id + '-');\nconst vistas = new Set();\nreturn $input.all().map(i => i.json)\n  .filter(l => l && l.categoria && alvos.some(m => String(l.categoria).startsWith(m)))\n  .filter(l => !vistas.has(l.categoria) && vistas.add(l.categoria))\n  .map(l => ({ json: { categoria: l.categoria } }));\n"
+      }
     },
     {
+      "id": "f86aba69-7ac3-4dd8-8472-66b24768443e",
+      "name": "Apagar FAQ",
+      "notes": "A tabela faq não tem id de cliente: a linha é achada pelo marcador da categoria. As linhas ficam vazias e desligadas.",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "position": [
+        2080,
+        1664
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "SELECT rx_tabela_atualizar('faq', 'categoria', $1::jsonb) AS linhas;",
@@ -1461,25 +1474,12 @@
           "queryReplacement": "={{ [ JSON.stringify({ \"categoria\": (v => v == null ? '' : v)(($json.categoria)), \"ativo\": (v => v == null ? '' : v)(\"NAO\"), \"pergunta\": (v => v == null ? '' : v)(\"\"), \"resposta\": (v => v == null ? '' : v)(\"\"), \"inbox_id\": (v => v == null ? '' : v)(\"\") }) ] }}"
         }
       },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        2080,
-        1664
-      ],
-      "id": "f86aba69-7ac3-4dd8-8472-66b24768443e",
-      "name": "Apagar FAQ",
-      "retryOnFail": true,
-      "alwaysOutputData": true,
-      "maxTries": 3,
-      "waitBetweenTries": 2000,
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "notes": "A tabela faq não tem id de cliente: a linha é achada pelo marcador da categoria. As linhas ficam vazias e desligadas."
+      }
     }
   ],
   "connections": {

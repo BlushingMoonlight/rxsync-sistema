@@ -4,26 +4,23 @@
   "active": true,
   "nodes": [
     {
-      "parameters": {
-        "httpMethod": "POST",
-        "path": "email-recebido",
-        "responseMode": "responseNode",
-        "options": {}
-      },
       "id": "d61c8ea8-f265-42a8-a327-4d13099e07b9",
       "name": "Webhook",
+      "webhookId": "59070374-e79d-45c8-9941-4950cb5e0438",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
         0,
         0
       ],
-      "webhookId": "59070374-e79d-45c8-9941-4950cb5e0438"
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "email-recebido",
+        "responseMode": "responseNode",
+        "options": {}
+      }
     },
     {
-      "parameters": {
-        "jsCode": "const b = $json.body || {};\nconst dados = b.data || b;\n\nconst destinatarios = []\n  .concat(dados.to || [])\n  .map(d => (typeof d === 'string' ? d : d.email || '').toLowerCase());\n\nconst PERMITIDOS = ['contato@rxsync.com.br', 'jean@rxsync.com.br'];\nconst bateu = destinatarios.some(d => PERMITIDOS.includes(d));\n\n// Se não bater a caixa ou o Resend não mandar o email_id, cancela a execução\nif (!bateu || !dados.email_id) return [];\n\nreturn [{ json: { email_id: dados.email_id } }];"
-      },
       "id": "581939b7-cbce-40de-ab7f-063a94b2a771",
       "name": "Filtrar e Extrair ID",
       "type": "n8n-nodes-base.code",
@@ -31,15 +28,12 @@
       "position": [
         224,
         0
-      ]
+      ],
+      "parameters": {
+        "jsCode": "const b = $json.body || {};\nconst dados = b.data || b;\n\nconst destinatarios = []\n  .concat(dados.to || [])\n  .map(d => (typeof d === 'string' ? d : d.email || '').toLowerCase());\n\nconst PERMITIDOS = ['contato@rxsync.com.br', 'jean@rxsync.com.br'];\nconst bateu = destinatarios.some(d => PERMITIDOS.includes(d));\n\n// Se não bater a caixa ou o Resend não mandar o email_id, cancela a execução\nif (!bateu || !dados.email_id) return [];\n\nreturn [{ json: { email_id: dados.email_id } }];"
+      }
     },
     {
-      "parameters": {
-        "url": "=https://api.resend.com/emails/receiving/{{ $json.email_id }}",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "options": {}
-      },
       "id": "473c008a-ef9d-4cc3-bbff-add2a4dfc30e",
       "name": "Buscar E-mail Completo",
       "type": "n8n-nodes-base.httpRequest",
@@ -48,6 +42,12 @@
         448,
         0
       ],
+      "parameters": {
+        "url": "=https://api.resend.com/emails/receiving/{{ $json.email_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
       "credentials": {
         "httpHeaderAuth": {
           "id": "go96Vh6kalFyVktS",
@@ -56,9 +56,6 @@
       }
     },
     {
-      "parameters": {
-        "jsCode": "const d = $json;\n\nconst de = typeof d.from === 'string' ? d.from : (d.from?.email || '(desconhecido)');\nconst para = Array.isArray(d.to) ? d.to.join(', ') : (d.to || '(desconhecido)');\n\nlet corpo = d.text || '';\nif (!corpo && d.html) {\n  corpo = d.html.replace(/<[^>]+>/g, ' ');\n}\ncorpo = corpo.trim() || '(sem conteúdo de texto)';\n\nif (corpo.length > 3500) corpo = corpo.slice(0, 3500) + '... (cortado)';\n\nreturn [{ json: { mensagem:\n  `📧 E-mail recebido\\n\\n` +\n  `De: ${de}\\n` +\n  `Para: ${para}\\n` +\n  `Assunto: ${d.subject || '(sem assunto)'}\\n\\n` +\n  `${corpo}`\n}}];"
-      },
       "id": "8509d2eb-a01a-4307-b300-54c945f7c973",
       "name": "Montar mensagem",
       "type": "n8n-nodes-base.code",
@@ -66,9 +63,21 @@
       "position": [
         672,
         0
-      ]
+      ],
+      "parameters": {
+        "jsCode": "const d = $json;\n\nconst de = typeof d.from === 'string' ? d.from : (d.from?.email || '(desconhecido)');\nconst para = Array.isArray(d.to) ? d.to.join(', ') : (d.to || '(desconhecido)');\n\nlet corpo = d.text || '';\nif (!corpo && d.html) {\n  corpo = d.html.replace(/<[^>]+>/g, ' ');\n}\ncorpo = corpo.trim() || '(sem conteúdo de texto)';\n\nif (corpo.length > 3500) corpo = corpo.slice(0, 3500) + '... (cortado)';\n\nreturn [{ json: { mensagem:\n  `📧 E-mail recebido\\n\\n` +\n  `De: ${de}\\n` +\n  `Para: ${para}\\n` +\n  `Assunto: ${d.subject || '(sem assunto)'}\\n\\n` +\n  `${corpo}`\n}}];"
+      }
     },
     {
+      "id": "cc1816a3-cb9e-47af-9b1b-becaa3ee24b0",
+      "name": "Notificar (e-mail recebido)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        896,
+        0
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
@@ -91,28 +100,14 @@
           "timeout": 15000
         }
       },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        896,
-        0
-      ],
-      "id": "cc1816a3-cb9e-47af-9b1b-becaa3ee24b0",
-      "name": "Notificar (e-mail recebido)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
           "name": "Evolution API"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
-      "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ ok: true }) }}",
-        "options": {}
-      },
       "id": "0db8032f-a904-4d37-bafa-0a9bf7efb5bc",
       "name": "Responder",
       "type": "n8n-nodes-base.respondToWebhook",
@@ -120,9 +115,23 @@
       "position": [
         1120,
         0
-      ]
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true }) }}",
+        "options": {}
+      }
     },
     {
+      "id": "15e1bde2-e30b-4c65-b5f0-958295125f4f",
+      "name": "Formulário do site",
+      "webhookId": "e9dcfbef-1017-417b-9f49-19784bb4e0e7",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        320
+      ],
       "parameters": {
         "httpMethod": "POST",
         "path": "formulario-site",
@@ -130,21 +139,9 @@
         "options": {
           "allowedOrigins": "https://rxsync.com.br,https://www.rxsync.com.br"
         }
-      },
-      "id": "15e1bde2-e30b-4c65-b5f0-958295125f4f",
-      "name": "Formulário do site",
-      "type": "n8n-nodes-base.webhook",
-      "typeVersion": 2,
-      "position": [
-        0,
-        320
-      ],
-      "webhookId": "e9dcfbef-1017-417b-9f49-19784bb4e0e7"
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// Pedido de demonstração do formulário do index (antes ia para o Formspree).\nconst origem = $json.headers?.['x-rxsync-origem'] || '';\nconst b = $json.body || {};\nconst t = (v, max) => String(v == null ? '' : v).replace(/\\s+/g, ' ').trim().slice(0, max);\nconst nome = t(b.nome, 120), clinica = t(b.clinica, 120), email = t(b.email, 160).toLowerCase(), telefone = t(b.telefone, 30);\nif (origem !== 'rxsync-site-2026') return [{ json: { ok: false, mensagem: 'Requisição não reconhecida.', avisar: false } }];\nif (!nome || !clinica || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || telefone.replace(/\\D/g, '').length < 10)\n  return [{ json: { ok: false, mensagem: 'Confira nome, clínica, e-mail e WhatsApp.', avisar: false } }];\nconst dig = telefone.replace(/\\D/g, '');\nconst wa = 'https://wa.me/' + (dig.length <= 11 ? '55' + dig : dig);\nconst PLANOS = { '': 'Indeciso (quer recomendação)' };\nconst quando = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });\nreturn [{ json: { ok: true, avisar: true, mensagem:\n  `📝 Pedido de demonstração pelo site\\n\\n` +\n  `Nome: ${nome}\\nClínica: ${clinica}\\nE-mail: ${email}\\nWhatsApp: ${telefone}\\n` +\n  `Sistema atual: ${t(b.software_gestao, 60) || '-'}\\nPlano de interesse: ${PLANOS[t(b.plano_interesse, 60)] || t(b.plano_interesse, 60)}\\n\\n` +\n  `Chamar no WhatsApp: ${wa}\\nRecebido em ${quando}` } }];"
-      },
       "id": "f468a2f8-cbfb-4afd-8b17-691226ddc414",
       "name": "Montar pedido de demonstração",
       "type": "n8n-nodes-base.code",
@@ -152,9 +149,20 @@
       "position": [
         224,
         320
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// Pedido de demonstração do formulário do index (antes ia para o Formspree).\nconst origem = $json.headers?.['x-rxsync-origem'] || '';\nconst b = $json.body || {};\nconst t = (v, max) => String(v == null ? '' : v).replace(/\\s+/g, ' ').trim().slice(0, max);\nconst nome = t(b.nome, 120), clinica = t(b.clinica, 120), email = t(b.email, 160).toLowerCase(), telefone = t(b.telefone, 30);\nif (origem !== 'rxsync-site-2026') return [{ json: { ok: false, mensagem: 'Requisição não reconhecida.', avisar: false } }];\nif (!nome || !clinica || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || telefone.replace(/\\D/g, '').length < 10)\n  return [{ json: { ok: false, mensagem: 'Confira nome, clínica, e-mail e WhatsApp.', avisar: false } }];\nconst dig = telefone.replace(/\\D/g, '');\nconst wa = 'https://wa.me/' + (dig.length <= 11 ? '55' + dig : dig);\nconst PLANOS = { '': 'Indeciso (quer recomendação)' };\nconst quando = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });\nreturn [{ json: { ok: true, avisar: true, mensagem:\n  `📝 Pedido de demonstração pelo site\\n\\n` +\n  `Nome: ${nome}\\nClínica: ${clinica}\\nE-mail: ${email}\\nWhatsApp: ${telefone}\\n` +\n  `Sistema atual: ${t(b.software_gestao, 60) || '-'}\\nPlano de interesse: ${PLANOS[t(b.plano_interesse, 60)] || t(b.plano_interesse, 60)}\\n\\n` +\n  `Chamar no WhatsApp: ${wa}\\nRecebido em ${quando}` } }];"
+      }
     },
     {
+      "id": "27b35210-53a1-4c5e-aea6-ab3d21548999",
+      "name": "Pedido válido?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        320
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -179,17 +187,18 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "id": "27b35210-53a1-4c5e-aea6-ab3d21548999",
-      "name": "Pedido válido?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        448,
-        320
-      ]
+      }
     },
     {
+      "id": "432b0bbb-180d-4df9-ac89-ceb63608d87b",
+      "name": "Notificar (pedido de demonstração)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        672,
+        240
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
@@ -212,28 +221,14 @@
           "timeout": 15000
         }
       },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        672,
-        240
-      ],
-      "id": "432b0bbb-180d-4df9-ac89-ceb63608d87b",
-      "name": "Notificar (pedido de demonstração)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
           "name": "Evolution API"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
-      "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ ok: true }) }}",
-        "options": {}
-      },
       "id": "2e482711-eb93-4820-83a1-6a97cdd2d265",
       "name": "Responder formulário",
       "type": "n8n-nodes-base.respondToWebhook",
@@ -241,16 +236,14 @@
       "position": [
         896,
         240
-      ]
-    },
-    {
+      ],
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ ok: false, mensagem: $('Montar pedido de demonstração').first().json.mensagem }) }}",
-        "options": {
-          "responseCode": 400
-        }
-      },
+        "responseBody": "={{ JSON.stringify({ ok: true }) }}",
+        "options": {}
+      }
+    },
+    {
       "id": "e991a261-fa34-4871-a58d-005ff4f49f50",
       "name": "Recusar formulário",
       "type": "n8n-nodes-base.respondToWebhook",
@@ -258,7 +251,14 @@
       "position": [
         672,
         448
-      ]
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, mensagem: $('Montar pedido de demonstração').first().json.mensagem }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      }
     }
   ],
   "connections": {

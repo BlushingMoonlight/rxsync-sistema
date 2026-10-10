@@ -4,21 +4,21 @@
   "active": true,
   "nodes": [
     {
-      "parameters": {
-        "httpMethod": "POST",
-        "path": "notificar",
-        "authentication": "headerAuth",
-        "options": {}
-      },
+      "id": "c910b2c9-c93c-4201-af76-749c3703bcb1",
+      "name": "Receber aviso",
+      "webhookId": "b288e028-9315-44f8-8d85-7a8679250656",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
         -720,
         400
       ],
-      "id": "c910b2c9-c93c-4201-af76-749c3703bcb1",
-      "name": "Receber aviso",
-      "webhookId": "b288e028-9315-44f8-8d85-7a8679250656",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "notificar",
+        "authentication": "headerAuth",
+        "options": {}
+      },
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -27,19 +27,27 @@
       }
     },
     {
-      "parameters": {
-        "jsCode": "// Cada workflow manda { categoria, texto }. Categoria desconhecida vai para Sistema.\nconst CATS = [\"vendas\", \"clientes\", \"financeiro\", \"alertas\", \"suporte\", \"painel\", \"sistema\"];\nreturn $input.all().map(i => {\n  const b = i.json.body || {};\n  let c = String(b.categoria || '').toLowerCase().trim();\n  if (!CATS.includes(c)) c = 'sistema';\n  let t = String(b.texto == null ? '' : b.texto).trim() || '(aviso sem texto)';\n  if (t.length > 4000) t = t.slice(0, 4000) + '… (cortado)';\n  return { json: { categoria: c, texto: t } };\n});"
-      },
+      "id": "398be927-7eb9-4f44-8581-e5aba392debe",
+      "name": "Conferir aviso",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         -496,
         400
       ],
-      "id": "398be927-7eb9-4f44-8581-e5aba392debe",
-      "name": "Conferir aviso"
+      "parameters": {
+        "jsCode": "// Cada workflow manda { categoria, texto }. Categoria desconhecida vai para Sistema.\nconst CATS = [\"vendas\", \"clientes\", \"financeiro\", \"alertas\", \"suporte\", \"painel\", \"sistema\"];\nreturn $input.all().map(i => {\n  const b = i.json.body || {};\n  let c = String(b.categoria || '').toLowerCase().trim();\n  if (!CATS.includes(c)) c = 'sistema';\n  let t = String(b.texto == null ? '' : b.texto).trim() || '(aviso sem texto)';\n  if (t.length > 4000) t = t.slice(0, 4000) + '… (cortado)';\n  return { json: { categoria: c, texto: t } };\n});"
+      }
     },
     {
+      "id": "b380b627-03d1-4313-8898-358c6b55e149",
+      "name": "Qual bot?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -288,
+        400
+      ],
       "parameters": {
         "rules": {
           "values": [
@@ -214,42 +222,19 @@
           ]
         },
         "options": {}
-      },
-      "type": "n8n-nodes-base.switch",
-      "typeVersion": 3.2,
-      "position": [
-        -288,
-        400
-      ],
-      "id": "b380b627-03d1-4313-8898-358c6b55e149",
-      "name": "Qual bot?"
+      }
     },
     {
-      "parameters": {
-        "chatId": "8929477057",
-        "text": "={{ $json.texto }}",
-        "additionalFields": {
-          "appendAttribution": false
-        }
-      },
+      "id": "3b42dd44-d477-40c1-bf55-72c1c5d82241",
+      "name": "Bot Vendas",
+      "webhookId": "dadd6f28-9e9e-47dc-afd5-b00e22c9ca99",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
+      "onError": "continueErrorOutput",
       "position": [
         0,
         0
       ],
-      "id": "3b42dd44-d477-40c1-bf55-72c1c5d82241",
-      "name": "Bot Vendas",
-      "webhookId": "dadd6f28-9e9e-47dc-afd5-b00e22c9ca99",
-      "credentials": {
-        "telegramApi": {
-          "id": "026qX9DKqtKWxMML",
-          "name": "Telegram account"
-        }
-      },
-      "onError": "continueErrorOutput"
-    },
-    {
       "parameters": {
         "chatId": "8929477057",
         "text": "={{ $json.texto }}",
@@ -257,24 +242,24 @@
           "appendAttribution": false
         }
       },
+      "credentials": {
+        "telegramApi": {
+          "id": "026qX9DKqtKWxMML",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "id": "c1c2d1df-12a3-4968-89a6-7edf2abbb0f3",
+      "name": "Bot Clientes",
+      "webhookId": "339f3500-62be-4f80-a7b6-ae5fc39a3986",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
+      "onError": "continueErrorOutput",
       "position": [
         0,
         160
       ],
-      "id": "c1c2d1df-12a3-4968-89a6-7edf2abbb0f3",
-      "name": "Bot Clientes",
-      "webhookId": "339f3500-62be-4f80-a7b6-ae5fc39a3986",
-      "credentials": {
-        "telegramApi": {
-          "id": "026qX9DKqtKWxMML",
-          "name": "Telegram account"
-        }
-      },
-      "onError": "continueErrorOutput"
-    },
-    {
       "parameters": {
         "chatId": "8929477057",
         "text": "={{ $json.texto }}",
@@ -282,24 +267,24 @@
           "appendAttribution": false
         }
       },
+      "credentials": {
+        "telegramApi": {
+          "id": "026qX9DKqtKWxMML",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "id": "f6d0b988-d967-4f33-9778-bc335a55b0be",
+      "name": "Bot Financeiro",
+      "webhookId": "9e03804e-b7df-45fb-b1ac-15dbdcb77509",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
+      "onError": "continueErrorOutput",
       "position": [
         0,
         320
       ],
-      "id": "f6d0b988-d967-4f33-9778-bc335a55b0be",
-      "name": "Bot Financeiro",
-      "webhookId": "9e03804e-b7df-45fb-b1ac-15dbdcb77509",
-      "credentials": {
-        "telegramApi": {
-          "id": "026qX9DKqtKWxMML",
-          "name": "Telegram account"
-        }
-      },
-      "onError": "continueErrorOutput"
-    },
-    {
       "parameters": {
         "chatId": "8929477057",
         "text": "={{ $json.texto }}",
@@ -307,24 +292,24 @@
           "appendAttribution": false
         }
       },
+      "credentials": {
+        "telegramApi": {
+          "id": "026qX9DKqtKWxMML",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "id": "90a074a2-7ac4-48a9-a05c-c39aa45416d2",
+      "name": "Bot Alertas",
+      "webhookId": "79e28fb0-6502-46bc-a27f-a9ca14e092e3",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
+      "onError": "continueErrorOutput",
       "position": [
         0,
         480
       ],
-      "id": "90a074a2-7ac4-48a9-a05c-c39aa45416d2",
-      "name": "Bot Alertas",
-      "webhookId": "79e28fb0-6502-46bc-a27f-a9ca14e092e3",
-      "credentials": {
-        "telegramApi": {
-          "id": "026qX9DKqtKWxMML",
-          "name": "Telegram account"
-        }
-      },
-      "onError": "continueErrorOutput"
-    },
-    {
       "parameters": {
         "chatId": "8929477057",
         "text": "={{ $json.texto }}",
@@ -332,24 +317,24 @@
           "appendAttribution": false
         }
       },
+      "credentials": {
+        "telegramApi": {
+          "id": "026qX9DKqtKWxMML",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "id": "69bdb66d-d255-43ac-a761-0b560db9766f",
+      "name": "Bot Suporte",
+      "webhookId": "b110022d-fb02-4b06-a65e-81bdac01b873",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
+      "onError": "continueErrorOutput",
       "position": [
         0,
         640
       ],
-      "id": "69bdb66d-d255-43ac-a761-0b560db9766f",
-      "name": "Bot Suporte",
-      "webhookId": "b110022d-fb02-4b06-a65e-81bdac01b873",
-      "credentials": {
-        "telegramApi": {
-          "id": "026qX9DKqtKWxMML",
-          "name": "Telegram account"
-        }
-      },
-      "onError": "continueErrorOutput"
-    },
-    {
       "parameters": {
         "chatId": "8929477057",
         "text": "={{ $json.texto }}",
@@ -357,24 +342,24 @@
           "appendAttribution": false
         }
       },
+      "credentials": {
+        "telegramApi": {
+          "id": "026qX9DKqtKWxMML",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "id": "4226e633-b1e4-4987-9f27-3090ec4e4efe",
+      "name": "Bot Painel",
+      "webhookId": "456981aa-19c8-4f76-83f6-38bf367b48ba",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
+      "onError": "continueErrorOutput",
       "position": [
         0,
         800
       ],
-      "id": "4226e633-b1e4-4987-9f27-3090ec4e4efe",
-      "name": "Bot Painel",
-      "webhookId": "456981aa-19c8-4f76-83f6-38bf367b48ba",
-      "credentials": {
-        "telegramApi": {
-          "id": "026qX9DKqtKWxMML",
-          "name": "Telegram account"
-        }
-      },
-      "onError": "continueErrorOutput"
-    },
-    {
       "parameters": {
         "chatId": "8929477057",
         "text": "={{ $json.texto }}",
@@ -382,24 +367,49 @@
           "appendAttribution": false
         }
       },
-      "type": "n8n-nodes-base.telegram",
-      "typeVersion": 1.2,
-      "position": [
-        0,
-        960
-      ],
-      "id": "9b8792e2-b692-4235-a648-c381c38ff110",
-      "name": "Bot Sistema",
-      "webhookId": "b2aa17b3-c24b-4fff-82bc-4d25f73d949a",
       "credentials": {
         "telegramApi": {
           "id": "026qX9DKqtKWxMML",
           "name": "Telegram account"
         }
-      },
-      "onError": "continueErrorOutput"
+      }
     },
     {
+      "id": "9b8792e2-b692-4235-a648-c381c38ff110",
+      "name": "Bot Sistema",
+      "webhookId": "b2aa17b3-c24b-4fff-82bc-4d25f73d949a",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "onError": "continueErrorOutput",
+      "position": [
+        0,
+        960
+      ],
+      "parameters": {
+        "chatId": "8929477057",
+        "text": "={{ $json.texto }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "026qX9DKqtKWxMML",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "id": "1cf1edac-6a05-4c83-8379-9281e0f9da07",
+      "name": "Bot reserva",
+      "webhookId": "603f1489-d629-47ad-b6c4-585cc8daed2f",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        288,
+        480
+      ],
       "parameters": {
         "chatId": "8929477057",
         "text": "=⚠️ O bot de {{ $('Conferir aviso').item.json.categoria }} não conseguiu enviar (você já mandou /start nele?). Segue o aviso:\n\n{{ $('Conferir aviso').item.json.texto }}",
@@ -407,38 +417,28 @@
           "appendAttribution": false
         }
       },
-      "type": "n8n-nodes-base.telegram",
-      "typeVersion": 1.2,
-      "position": [
-        288,
-        480
-      ],
-      "id": "1cf1edac-6a05-4c83-8379-9281e0f9da07",
-      "name": "Bot reserva",
-      "webhookId": "603f1489-d629-47ad-b6c4-585cc8daed2f",
       "credentials": {
         "telegramApi": {
           "id": "026qX9DKqtKWxMML",
           "name": "Telegram account"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
-      "parameters": {
-        "content": "## Avisos separados por bot\n\nTodos os workflows mandam os avisos para cá, com uma categoria. Cada nó \"Bot ...\" é um bot do Telegram.\n\n**Para trocar o bot de uma categoria:** abra o nó, em Credential crie um novo Telegram API com o token do BotFather e salve. Antes, mande /start para o bot novo no Telegram.\n\nEnquanto um nó estiver com a credencial antiga, aquela categoria continua chegando no bot de sempre. Se um bot falhar, o aviso vai pelo **Bot reserva** (o antigo).\n\n- 🎯 **Vendas**\n- 🚀 **Clientes**\n- 💰 **Financeiro**\n- 🚨 **Alertas**\n- 📧 **Suporte**\n- 🖥️ **Painel**\n- ⚙️ **Sistema**",
-        "height": 520,
-        "width": 420,
-        "color": 4
-      },
+      "id": "cdc1be11-49b4-45e8-a79d-367c9329d662",
+      "name": "Leia-me",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         -1200,
         128
       ],
-      "id": "cdc1be11-49b4-45e8-a79d-367c9329d662",
-      "name": "Leia-me"
+      "parameters": {
+        "content": "## Avisos separados por bot\n\nTodos os workflows mandam os avisos para cá, com uma categoria. Cada nó \"Bot ...\" é um bot do Telegram.\n\n**Para trocar o bot de uma categoria:** abra o nó, em Credential crie um novo Telegram API com o token do BotFather e salve. Antes, mande /start para o bot novo no Telegram.\n\nEnquanto um nó estiver com a credencial antiga, aquela categoria continua chegando no bot de sempre. Se um bot falhar, o aviso vai pelo **Bot reserva** (o antigo).\n\n- 🎯 **Vendas**\n- 🚀 **Clientes**\n- 💰 **Financeiro**\n- 🚨 **Alertas**\n- 📧 **Suporte**\n- 🖥️ **Painel**\n- ⚙️ **Sistema**",
+        "height": 520,
+        "width": 420,
+        "color": 4
+      }
     }
   ],
   "connections": {
