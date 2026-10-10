@@ -49,8 +49,10 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT * FROM cadastro ORDER BY row_number;",
-        "options": {}
+        "query": "SELECT * FROM cadastro WHERE token_autoedicao = $1::text AND $1::text <> '' ORDER BY row_number;",
+        "options": {
+          "queryReplacement": "={{ [ (($('Webhook (assistente)').first().json.body || {}).token || '') ] }}"
+        }
       },
       "credentials": {
         "postgres": {
@@ -1732,6 +1734,7 @@
     "timeSavedMode": "fixed",
     "errorWorkflow": "lOXNywTs0XXrWmuu",
     "callerPolicy": "workflowsFromSameOwner",
-    "availableInMCP": false
+    "availableInMCP": false,
+    "saveDataSuccessExecution": "none"
   }
 }

@@ -85,8 +85,10 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT * FROM cadastro ORDER BY row_number;",
-        "options": {}
+        "query": "SELECT * FROM cadastro WHERE (token_autoedicao = $1::text AND $1::text <> '') OR (lower(email) = lower($2::text) AND $2::text <> '') ORDER BY row_number;",
+        "options": {
+          "queryReplacement": "={{ [ ($('Porteiro').first().json.token || ''), ($('Porteiro').first().json.email || '') ] }}"
+        }
       },
       "credentials": {
         "postgres": {
