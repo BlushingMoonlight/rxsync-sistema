@@ -87,8 +87,10 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT * FROM cadastro ORDER BY row_number;",
-        "options": {}
+        "query": "SELECT * FROM cadastro WHERE token_onboarding = $1::text AND $1::text <> '' ORDER BY row_number;",
+        "options": {
+          "queryReplacement": "={{ [ ($('Porteiro').first().json.token || '') ] }}"
+        }
       },
       "credentials": {
         "postgres": {

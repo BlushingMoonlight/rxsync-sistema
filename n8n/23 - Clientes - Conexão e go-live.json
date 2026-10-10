@@ -49,15 +49,18 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT * FROM cadastro ORDER BY row_number;",
-        "options": {}
+        "query": "SELECT * FROM cadastro WHERE token_conexao = $1::text AND $1::text <> '' ORDER BY row_number;",
+        "options": {
+          "queryReplacement": "={{ [ ($('Porteiro').first().json.token || '') ] }}"
+        }
       },
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      }
+      },
+      "alwaysOutputData": true
     },
     {
       "id": "166a8a87-6716-453e-8eb8-1951cda5c82b",
