@@ -37,7 +37,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT * FROM cadastro ORDER BY row_number;",
+        "query": "SELECT * FROM cadastro WHERE COALESCE(btrim(status), '') <> 'Dados apagados' AND (COALESCE(btrim(asaas_cobranca_em), '') <> '' OR lower(btrim(modalidade)) IN ('contratado', 'teste')) ORDER BY row_number;",
         "options": {}
       },
       "credentials": {

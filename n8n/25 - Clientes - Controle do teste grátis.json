@@ -38,7 +38,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT * FROM cadastro ORDER BY row_number;",
+        "query": "SELECT * FROM cadastro WHERE lower(btrim(modalidade)) = 'teste' ORDER BY row_number;",
         "options": {}
       },
       "credentials": {
