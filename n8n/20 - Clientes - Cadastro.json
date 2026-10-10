@@ -46,7 +46,7 @@
         192
       ],
       "parameters": {
-        "jsCode": "const dados = $('Preparar').first().json;\nconst linhas = $input.all().map(i => i.json);\n\nconst soDig = v => String(v || '').replace(/\\D/g, '');\nconst evento = dados._evento || 'aceite';\n\n// Procura uma linha existente: primeiro pelo cliente_id, depois pelo e-mail\nconst porId = dados.cliente_id\n  ? linhas.find(l => String(l.cliente_id || '').trim() === String(dados.cliente_id).trim())\n  : null;\nconst porEmail = linhas.find(l =>\n  String(l.email || '').trim().toLowerCase() === String(dados.email || '').trim().toLowerCase()\n  && String(l.email || '').trim() !== ''\n);\nconst existente = porId || porEmail;\n\n// Próximo cliente_id em sequência\nconst nums = linhas\n  .map(l => String(l.cliente_id || '').match(/CLI-(\\d+)/))\n  .filter(Boolean)\n  .map(m => parseInt(m[1], 10));\nconst proximo = 'CLI-' + String((nums.length ? Math.max(...nums) : 0) + 1).padStart(3, '0');\n\n// Guarda só os dígitos (preserva zeros à esquerda)\nconst comoTexto = {};\n['representante_cpf', 'cnpj', 'telefone'].forEach(k => {\n  if (dados[k]) comoTexto[k] = soDig(dados[k]);\n});\n\nconst acao = existente ? 'atualizar' : 'criar';\nconst id = existente ? existente.cliente_id : proximo;\nconst hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });\n\nconst saida = Object.assign({}, dados, comoTexto, {\n  cliente_id: id,\n  acao: acao,\n  evento: evento,\n  atualizado_em: hoje\n});\n\n// v4: a coluna \"endereco\" não existe na tabela cadastro.\n// Sem esta linha, o endereço enviado pelo site some sem gerar erro nenhum.\nif (dados.endereco) {\n  saida.endereco_faturamento = dados.endereco;\n  delete saida.endereco;\n}\n\n// v4: a IA só lê linhas com ativo = SIM. Um contrato novo entra desligado\n// e só é ligado no go-live, depois do onboarding.\nif (!existente) {\n  saida.ativo = 'NAO';\n} else if (existente.ativo) {\n  saida.ativo = existente.ativo;\n}\n\n// Trial: a modalidade vem do botão que o cliente apertou no site ('teste' ou 'contratado').\n// Quem já passou da fase inicial (em teste, ativo, pago...) NÃO pode ter status nem modalidade\n// trocados por um novo envio do formulário: um reenvio derrubaria um cliente que já paga.\nconst ETAPAS_INICIAIS = ['', 'Lead sem aceite', 'Aceite registrado', 'Dados apagados'];   // 'Dados apagados': voltou a se cadastrar depois da exclusão\nconst jaAvancou = !!existente && !ETAPAS_INICIAIS.includes(String(existente.status || '').trim());\nconst modalidade = ['teste', 'contratado'].includes(String(dados.modalidade || '').trim().toLowerCase())\n  ? String(dados.modalidade).trim().toLowerCase() : '';\nif (evento === 'aceite') {\n  if (jaAvancou) {\n    saida.status = existente.status;\n    saida.modalidade = existente.modalidade || '';   // vazio não é gravado: o cadastro mantém o que tem\n  } else {\n    saida.modalidade = modalidade;\n    if (modalidade === 'teste') saida.status = 'Em teste';\n  }\n} else {\n  saida.modalidade = '';\n}\n\n// Cláusula 4.13: um teste por cliente. Não dá para barrar no formulário, então avisa você\n// quando o mesmo CNPJ/CPF já tem outro cadastro que testou ou foi ao ar.\nif (evento === 'aceite' && modalidade === 'teste') {\n  const cnpjNovo = soDig(dados.cnpj), cpfNovo = soDig(dados.representante_cpf);\n  const outro = linhas.find(l => String(l.cliente_id || '').trim() !== String(id).trim()\n    && ((cnpjNovo.length === 14 && soDig(l.cnpj) === cnpjNovo) || (cpfNovo.length === 11 && soDig(l.representante_cpf) === cpfNovo))\n    && (String(l.modalidade || '').trim() === 'teste' || String(l.data_golive || '').trim() !== ''));\n  if (outro) saida._repetido_de = outro.cliente_id;      // começa com _ e não está na lista de colunas: só vai para o Telegram\n  // A mesma linha já teve teste antes (por exemplo, voltou depois de os dados serem apagados).\n  else if (existente && (String(existente.modalidade || '').trim() === 'teste' || String(existente.data_golive || '').trim() || String(existente.expurgo_em || '').trim()))\n    saida._repetido_de = existente.cliente_id + ', este mesmo cadastro';\n}\n\n// Cliente que já passou da fase inicial: um reenvio do formulário (ou um novo lead com o mesmo e-mail)\n// não pode trocar plano, valores, ciclo nem o registro do aceite original (cláusula 1.3).\n// O workflow 31 levaria o valor novo para o Asaas no dia seguinte.\nif (jaAvancou) {\n  ['plano', 'valor_mensal', 'valor_setup', '_ciclo', '_forma_pagamento', 'observacoes', 'aprovacao_conteudo',\n   'data_aprovacao', 'produto', 'tipo_negocio', 'data_aceite', 'versao_termos', 'ip_aceite', 'aceite_dpa',\n   '_aceite_termos', 'status', 'modalidade'].forEach(k => { delete saida[k]; });\n  saida._ja_avancou = true;    // sem comprovante nem aviso de \"contratação nova\"\n}\n\n// No evento \"lead\" não sobrescreve dados do aceite que já existam\nif (evento === 'lead' && existente) {\n  saida.status = existente.status || 'Lead sem aceite';\n}\n\n// Textos de valor para o comprovante e o Telegram (não vão para o cadastro).\nconst anual = String(dados._ciclo || '').toLowerCase() === 'anual';\nconst avista = String(dados._forma_pagamento || '').toLowerCase() === 'avista';\nconst setupNum = Number(String(dados.valor_setup || '').replace(/[^\\d,]/g, '').replace(',', '.')) || 0;\nsaida._rotulo_valor = !anual ? 'Mensalidade' : (avista ? 'Valor anual, à vista' : 'Parcela mensal (12x)');\nsaida._sufixo_valor = avista ? '/ano' : '/mês';\nsaida._implantacao_txt = setupNum > 0 ? 'R$ ' + dados.valor_setup + ', uma única vez' : 'Isenta';\nsaida._link_termos = 'https://rxsync.com.br/termos/' + String(dados.versao_termos || '').trim() + '.html';\n\nreturn [{ json: saida }];"
+        "jsCode": "const dados = $('Preparar').first().json;\nconst linhas = $input.all().map(i => i.json);\n\nconst soDig = v => String(v || '').replace(/\\D/g, '');\nconst evento = dados._evento || 'aceite';\n\n// Procura a linha existente. O e-mail é a chave principal. O cliente_id do corpo\n// só vale se o e-mail enviado for o MESMO da linha apontada (auditoria #1): sem isso,\n// como os IDs são sequenciais (CLI-001, CLI-002...), daria para apontar a linha de\n// outra clínica em fase inicial e trocar o e-mail dela, desviando os links de\n// pagamento e de onboarding. O fluxo normal (lead e depois aceite com o mesmo\n// e-mail) continua caindo na mesma linha.\nconst emailIn = String(dados.email || '').trim().toLowerCase();\nconst porEmail = emailIn\n  ? linhas.find(l => String(l.email || '').trim().toLowerCase() === emailIn && String(l.email || '').trim() !== '')\n  : null;\nconst porId = dados.cliente_id\n  ? linhas.find(l => String(l.cliente_id || '').trim() === String(dados.cliente_id).trim())\n  : null;\nconst existente = (porId && emailIn && String(porId.email || '').trim().toLowerCase() === emailIn)\n  ? porId\n  : porEmail;\n\n// Próximo cliente_id em sequência\nconst nums = linhas\n  .map(l => String(l.cliente_id || '').match(/CLI-(\\d+)/))\n  .filter(Boolean)\n  .map(m => parseInt(m[1], 10));\nconst proximo = 'CLI-' + String((nums.length ? Math.max(...nums) : 0) + 1).padStart(3, '0');\n\nconst acao = existente ? 'atualizar' : 'criar';\nconst id = existente ? existente.cliente_id : proximo;\nconst hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });\n\n// ------------------------------------------------------------------\n// SEGURANÇA (auditoria #1 e #2): este webhook é aberto (só confere o\n// cabeçalho x-rxsync-origem, que é público). Por isso ele NUNCA grava,\n// pelo corpo do navegador, campos sensíveis (token_*, inbox_*, numero_*,\n// website_token, instancia_evolution, ativo, status, modalidade,\n// valor_*, plano, asaas_*). Só os campos do formulário de contratação\n// entram; preço, plano e status são decididos aqui no servidor.\n// ------------------------------------------------------------------\nconst COLS_FORM = new Set([\n  'razao_social', 'cnpj', 'endereco_faturamento', 'representante_nome', 'representante_cpf',\n  'email', 'telefone', 'data_aceite', 'ip_aceite', 'versao_termos', 'aceite_dpa',\n  'produto', 'tipo_negocio', 'observacoes',\n  '_tipo_pessoa', '_ciclo', '_forma_pagamento', '_nome_fantasia', '_cep', '_logradouro',\n  '_numero', '_complemento', '_bairro', '_cidade', '_uf', '_origem', '_user_agent'\n]);\n\nconst saida = { cliente_id: id, acao: acao, evento: evento, atualizado_em: hoje };\nfor (const k of COLS_FORM) {\n  const v = dados[k];\n  if (v !== undefined && v !== null && String(v) !== '') saida[k] = v;\n}\n// CPF, CNPJ e telefone só com dígitos.\nif (dados.representante_cpf) saida.representante_cpf = soDig(dados.representante_cpf);\nif (dados.cnpj) saida.cnpj = soDig(dados.cnpj);\nif (dados.telefone) saida.telefone = soDig(dados.telefone);\n// A coluna é endereco_faturamento; o site manda \"endereco\".\nif (dados.endereco) saida.endereco_faturamento = dados.endereco;\n\n// Plano e preço: decididos SÓ pelo servidor (nunca vêm do navegador). Espelho do contratar.html.\nconst PRECOS = {\n  essencial: { nome: 'Essencial', mensal: '299', anual12: '269,10', avista: '2.990,00' },\n  gestao:    { nome: 'Gestao',    mensal: '599', anual12: '539,10', avista: '5.990,00' }\n};\nconst chavePlano = p => { const t = String(p == null ? '' : p).trim().toLowerCase(); return t.startsWith('ess') ? 'essencial' : (t.startsWith('ges') ? 'gestao' : ''); };\nconst ciclo = String(dados._ciclo || '').toLowerCase() === 'anual' ? 'anual' : 'mensal';\nconst formaPg = String(dados._forma_pagamento || '').toLowerCase() === 'avista' ? 'avista' : 'parcelado';\nconst pk = chavePlano(dados.plano);\nif (pk) {\n  saida.plano = PRECOS[pk].nome;\n  saida.valor_setup = ciclo === 'mensal' ? '999' : '0';\n  saida.valor_mensal = ciclo === 'mensal' ? PRECOS[pk].mensal : (formaPg === 'avista' ? PRECOS[pk].avista : PRECOS[pk].anual12);\n}\n\n// A IA só lê linhas com ativo = SIM. Contrato novo entra desligado; só liga no go-live.\nif (!existente) saida.ativo = 'NAO';\nelse if (existente.ativo) saida.ativo = existente.ativo;\n\n// Modalidade e status: SEMPRE definidos pelo servidor.\nconst ETAPAS_INICIAIS = ['', 'Lead sem aceite', 'Aceite registrado', 'Dados apagados'];\nconst jaAvancou = !!existente && !ETAPAS_INICIAIS.includes(String(existente.status || '').trim());\nconst modalidade = ['teste', 'contratado'].includes(String(dados.modalidade || '').trim().toLowerCase())\n  ? String(dados.modalidade).trim().toLowerCase() : '';\nif (evento === 'aceite') {\n  if (jaAvancou) {\n    saida.status = existente.status;\n    saida.modalidade = existente.modalidade || '';\n  } else {\n    saida.modalidade = modalidade;\n    saida.status = modalidade === 'teste' ? 'Em teste' : 'Aceite registrado';\n    saida._aceite_termos = 'SIM';\n  }\n} else {\n  saida.modalidade = '';\n  saida.status = (existente && existente.status) ? existente.status : 'Lead sem aceite';\n}\n\n// Cláusula 4.13: um teste por cliente. Avisa você quando o mesmo CNPJ/CPF já testou ou foi ao ar.\nif (evento === 'aceite' && modalidade === 'teste') {\n  const cnpjNovo = soDig(dados.cnpj), cpfNovo = soDig(dados.representante_cpf);\n  const outro = linhas.find(l => String(l.cliente_id || '').trim() !== String(id).trim()\n    && ((cnpjNovo.length === 14 && soDig(l.cnpj) === cnpjNovo) || (cpfNovo.length === 11 && soDig(l.representante_cpf) === cpfNovo))\n    && (String(l.modalidade || '').trim() === 'teste' || String(l.data_golive || '').trim() !== ''));\n  if (outro) saida._repetido_de = outro.cliente_id;\n  else if (existente && (String(existente.modalidade || '').trim() === 'teste' || String(existente.data_golive || '').trim() || String(existente.expurgo_em || '').trim()))\n    saida._repetido_de = existente.cliente_id + ', este mesmo cadastro';\n}\n\n// Textos de valor para o comprovante e o Telegram (não vão para o cadastro).\nconst anual = ciclo === 'anual';\nconst avista = formaPg === 'avista';\nconst setupNum = Number(String(saida.valor_setup || '').replace(/[^\\d,]/g, '').replace(',', '.')) || 0;\nsaida._rotulo_valor = !anual ? 'Mensalidade' : (avista ? 'Valor anual, à vista' : 'Parcela mensal (12x)');\nsaida._sufixo_valor = avista ? '/ano' : '/mês';\nsaida._implantacao_txt = setupNum > 0 ? 'R$ ' + saida.valor_setup + ', uma única vez' : 'Isenta';\nsaida._link_termos = 'https://rxsync.com.br/termos/' + String(dados.versao_termos || '').trim() + '.html';\n\n// Linha que já passou da fase inicial: o webhook de cadastro NUNCA a altera (auditoria #1).\n// Só o cliente_id e os textos de aviso seguem; nada é gravado no banco.\nif (jaAvancou) {\n  const manter = new Set(['cliente_id', 'acao', 'evento', '_ja_avancou', '_repetido_de', '_rotulo_valor', '_sufixo_valor', '_implantacao_txt', '_link_termos']);\n  for (const k of Object.keys(saida)) if (!manter.has(k)) delete saida[k];\n  saida._ja_avancou = true;\n}\n\nreturn [{ json: saida }];\n"
       }
     },
     {
@@ -466,6 +466,41 @@
         },
         "options": {}
       }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "jaav-1",
+              "leftValue": "={{ $json._ja_avancou === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        360
+      ],
+      "id": "56072f76-66b0-429f-90db-7233f59dd60d",
+      "name": "Já avançou?"
     }
   ],
   "connections": {
@@ -495,7 +530,7 @@
       "main": [
         [
           {
-            "node": "É novo?",
+            "node": "Já avançou?",
             "type": "main",
             "index": 0
           }
@@ -681,6 +716,24 @@
         [
           {
             "node": "Enviar comprovante",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Já avançou?": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "É novo?",
             "type": "main",
             "index": 0
           }
