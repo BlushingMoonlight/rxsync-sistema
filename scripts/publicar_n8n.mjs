@@ -5,16 +5,28 @@
 // Se o arquivo diz "active": true, o workflow fica ativo (e é religado para valer a versão nova).
 import fs from 'node:fs'; import path from 'node:path';
 import { api, listarWorkflows, corpoWorkflow, SETTINGS_BASICAS, exigirConfig } from './n8n_api.mjs';
-exigirConfig();
 const args = process.argv.slice(2);
 let arquivos = [];
 if (args[0] === '--todos') arquivos = fs.readdirSync('n8n').filter(f => f.endsWith('.json')).map(f => path.join('n8n', f));
-else if (args[0] === '--lista') arquivos = fs.readFileSync(args[1], 'utf8').split('\n').map(s => s.trim()).filter(f => f.startsWith('n8n/') && f.endsWith('.json') && fs.existsSync(f));
+else if (args[0] === '--lista') {
+  const linhas = fs.readFileSync(args[1], 'utf8').split('\n').map(s => s.trim()).filter(Boolean);
+  // Toda linha da lista precisa ser um arquivo que existe. Antes, uma linha que não batia era pulada em silêncio
+  // (foi assim que os workflows com acento no nome deixaram de ser publicados). Agora para tudo, antes de publicar qualquer coisa.
+  const perdidos = linhas.filter(f => !fs.existsSync(f));
+  if (perdidos.length) {
+    for (const f of perdidos) console.log(`::error title=Publicação::Arquivo da lista não encontrado: ${f}`);
+    console.log('Nada foi publicado. Confira os nomes acima.');
+    process.exit(1);
+  }
+  arquivos = linhas.filter(f => f.startsWith('n8n/') && f.endsWith('.json'));
+}
 // --infra: só os workflows "00 - ..." (o que recebe os SQL), que vão antes do SQL. --resto: todos os outros.
 const filtro = args.includes('--infra') ? 'infra' : (args.includes('--resto') ? 'resto' : '');
 const ehInfra = f => /^00 - /.test(path.basename(f));
 if (filtro) arquivos = arquivos.filter(f => (filtro === 'infra') === ehInfra(f));
 if (!arquivos.length) { console.log('Nenhum workflow para publicar.'); process.exit(0); }
+exigirConfig();
+console.log('Vou publicar:\n' + arquivos.join('\n'));
 
 const vivos = await listarWorkflows();
 let falhas = 0;
