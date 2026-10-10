@@ -1553,22 +1553,22 @@
       }
     },
     {
+      "id": "62e7f4c9-03c9-4524-851f-8d67e29e6ea7",
+      "name": "Ler token do Chatwoot",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "position": [
+        -2684,
+        720
+      ],
       "parameters": {
         "query": "SELECT valor FROM config_segredos WHERE nome = 'chatwoot_token';",
         "operation": "executeQuery",
         "options": {}
       },
-      "id": "62e7f4c9-03c9-4524-851f-8d67e29e6ea7",
-      "name": "Ler token do Chatwoot",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        -2684,
-        720
-      ],
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 2000,
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
