@@ -65,3 +65,4 @@ Para desfazer: no pull request, botão **Revert**, e depois Merge do pull reques
 - Não deixe dois workflows com o mesmo nome no n8n.
 - Um SQL já aplicado não roda de novo. Para mudar o banco outra vez, crie um arquivo novo com o próximo número.
 - Mudou algo direto na tela do n8n? Avise o Claude antes de pedir mudança no mesmo workflow.
+- **Preços dos planos ficam em dois lugares e precisam mudar juntos:** o `contratar.html` (no site `rxsync`) e o nó **Montar linha** do workflow 20. Na contratação, quem decide o valor é o servidor (o workflow 20); o navegador nunca manda preço. Se mudar um preço, mude nos dois.
