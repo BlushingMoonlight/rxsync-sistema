@@ -44,7 +44,7 @@ Nos textos, um workflow é citado pelo número ("o workflow 30").
 | `sql/` | mudanças do banco, numeradas (`001_assunto.sql`) | cada arquivo roda **uma vez**, em ordem, inteiro ou nada |
 | `sql/historico/` | a estrutura do banco até a criação do repositório, um arquivo por assunto (`01_…` a `11_…`), no mesmo modelo dos novos | nada (registro e instalação do zero) |
 | `instalacao/` | o que foi configurado uma única vez | nada |
-| `scripts/` | publicação, cópia diária e conferência | — |
+| `scripts/` | publicação, cópia diária, conferência e simulação local de workflow (`simular_workflow.mjs`, só em banco local) | — |
 
 Ordem da publicação: o workflow 00 (se mudou), depois o SQL, depois os outros workflows. Se o SQL falhar, nenhum workflow é publicado.
 
