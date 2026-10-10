@@ -39,7 +39,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT * FROM cadastro ORDER BY row_number;",
+        "query": "SELECT * FROM cadastro WHERE btrim(status) IN ('Pago', 'Em teste') AND COALESCE(btrim(token_onboarding), '') = '' AND COALESCE(btrim(onboarding_status), '') IN ('', 'Nao enviado') ORDER BY row_number;",
         "options": {}
       },
       "credentials": {

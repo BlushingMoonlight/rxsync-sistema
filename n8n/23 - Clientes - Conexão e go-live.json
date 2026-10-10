@@ -442,7 +442,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT * FROM cadastro ORDER BY row_number;",
+        "query": "SELECT * FROM cadastro WHERE btrim(status) = 'Em implantação' AND COALESCE(btrim(instancia_evolution), '') <> '' ORDER BY row_number;",
         "options": {}
       },
       "credentials": {
@@ -1431,7 +1431,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT * FROM cadastro ORDER BY row_number;",
+        "query": "SELECT * FROM cadastro WHERE upper(btrim(ativo)) = 'SIM' AND COALESCE(btrim(data_golive), '') <> '' AND COALESCE(btrim(instancia_evolution), '') <> '' AND btrim(status) IN ('Ativo', 'Em teste') AND (COALESCE(btrim(inbox_id_whatsapp), '') = '' OR btrim(inbox_id) = btrim(inbox_id_whatsapp)) ORDER BY row_number;",
         "options": {}
       },
       "credentials": {
