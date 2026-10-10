@@ -34,7 +34,7 @@
         "path": "integracao-agenda",
         "responseMode": "responseNode",
         "options": {
-          "allowedOrigins": "*"
+          "allowedOrigins": "https://rxsync.com.br,https://www.rxsync.com.br"
         }
       }
     },
