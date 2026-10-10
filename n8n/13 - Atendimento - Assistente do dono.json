@@ -1134,7 +1134,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT * FROM cadastro WHERE upper(btrim(ativo)) = 'SIM' AND COALESCE(lower(btrim(plano)), '') NOT LIKE 'essencial%' AND upper(btrim(assistente_dono_ativa)) = 'SIM' AND COALESCE(btrim(instancia_evolution), '') <> '' AND COALESCE(btrim(dono_whatsapp), '') <> '' ORDER BY row_number;",
+        "query": "SELECT * FROM cadastro WHERE upper(btrim(ativo)) = 'SIM' AND COALESCE(lower(btrim(plano)), '') NOT LIKE 'essencial%' AND upper(btrim(assistente_dono_ativa)) = 'SIM' AND COALESCE(btrim(instancia_evolution), '') <> '' AND COALESCE(btrim(dono_whatsapp), '') <> '' AND COALESCE(btrim(interna), '') <> 'SIM' ORDER BY row_number;",
         "options": {}
       },
       "credentials": {
