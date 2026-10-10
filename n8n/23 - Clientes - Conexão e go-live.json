@@ -354,7 +354,7 @@
     },
     {
       "id": "af5b81b8-a1ad-4692-9fcf-ae03c204f7d3",
-      "name": "Criar instância ⚠️ expõe token Chatwoot no corpo",
+      "name": "Criar instância",
       "notes": "chatwootAutoCreate: true faz a Evolution criar a inbox. Sem isso ela guarda a configuração e não cria nada.",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
@@ -369,7 +369,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({\n  instanceName: $('Achar cliente').first().json.instancia,\n  qrcode: true,\n  integration: \"WHATSAPP-BAILEYS\",\n  chatwootAccountId: \"1\",\n  chatwootToken: \"KTswAdRq6n27RJHzJbLBZnED\",\n  chatwootUrl: \"https://app.rxsync.com.br\",\n  chatwootSignMsg: false,\n  chatwootReopenConversation: true,\n  chatwootConversationPending: false,\n  chatwootImportContacts: false,\n  chatwootImportMessages: false,\n  chatwootNameInbox: $('Achar cliente').first().json.nome_exibicao,\n  chatwootAutoCreate: true\n}) }}",
+        "jsonBody": "={{ JSON.stringify({\n  instanceName: $('Achar cliente').first().json.instancia,\n  qrcode: true,\n  integration: \"WHATSAPP-BAILEYS\",\n  chatwootAccountId: \"1\",\n  chatwootToken: $('Ler token do Chatwoot').first().json.valor,\n  chatwootUrl: \"https://app.rxsync.com.br\",\n  chatwootSignMsg: false,\n  chatwootReopenConversation: true,\n  chatwootConversationPending: false,\n  chatwootImportContacts: false,\n  chatwootImportMessages: false,\n  chatwootNameInbox: $('Achar cliente').first().json.nome_exibicao,\n  chatwootAutoCreate: true\n}) }}",
         "options": {}
       },
       "credentials": {
@@ -1551,6 +1551,30 @@
         "width": 760,
         "color": 5
       }
+    },
+    {
+      "parameters": {
+        "query": "SELECT valor FROM config_segredos WHERE nome = 'chatwoot_token';",
+        "operation": "executeQuery",
+        "options": {}
+      },
+      "id": "62e7f4c9-03c9-4524-851f-8d67e29e6ea7",
+      "name": "Ler token do Chatwoot",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -2684,
+        720
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
     }
   ],
   "connections": {
@@ -1688,7 +1712,7 @@
         ],
         [
           {
-            "node": "Criar instância ⚠️ expõe token Chatwoot no corpo",
+            "node": "Ler token do Chatwoot",
             "type": "main",
             "index": 0
           }
@@ -2063,17 +2087,6 @@
         ]
       ]
     },
-    "Criar instância ⚠️ expõe token Chatwoot no corpo": {
-      "main": [
-        [
-          {
-            "node": "Responder",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Confirmou?": {
       "main": [
         [
@@ -2228,6 +2241,28 @@
         [
           {
             "node": "Notificar (conexão)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar instância": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler token do Chatwoot": {
+      "main": [
+        [
+          {
+            "node": "Criar instância",
             "type": "main",
             "index": 0
           }
