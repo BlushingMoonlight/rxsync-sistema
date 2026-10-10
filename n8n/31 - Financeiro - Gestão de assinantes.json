@@ -1,6 +1,6 @@
 {
   "id": "uJqOEwd5Xw7aeMVv",
-  "name": "9/9 - Gestão de assinantes",
+  "name": "31 - Financeiro - Gestão de assinantes",
   "active": true,
   "nodes": [
     {
@@ -50,7 +50,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// ASAAS — endereço da API. Sandbox: https://api-sandbox.asaas.com/v3 · Produção: https://api.asaas.com/v3\n// Para ir para produção, troque nos 5 lugares da nota \"Sair do sandbox\" (workflow 8/9).\nreturn [{ json: { api: 'https://api-sandbox.asaas.com/v3' } }];"
+        "jsCode": "// ASAAS — endereço da API. Sandbox: https://api-sandbox.asaas.com/v3 · Produção: https://api.asaas.com/v3\n// Para ir para produção, troque nos 5 lugares da nota \"Sair do sandbox\" (workflow 30).\nreturn [{ json: { api: 'https://api-sandbox.asaas.com/v3' } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -89,7 +89,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Gestão diária dos assinantes: atraso, suspensão, reativação, cancelamento agendado, troca de valor e resumo.\n// Regras da Cláusula 11.7: aviso com 5 dias de antecedência e suspensão a partir de 10 dias de atraso.\nconst norm = v => String(v == null ? '' : v).trim();\nconst valorBR = v => { let s = norm(v).replace(/[^\\d.,]/g, ''); if (s.includes(',')) s = s.replace(/\\./g, '').replace(',', '.'); const n = Number(s); return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0; };\nconst hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });\nconst diaIso = x => { const t = norm(x); let m = t.match(/^(\\d{4})-(\\d{2})-(\\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`; m = t.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : ''; };\nconst dias = (a, b) => Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 86400000);   // b - a\nconst maisDias = (iso, d) => { const x = new Date(iso + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + d); return x.toISOString().slice(0, 10); };\nconst br = iso => String(iso || '').split('-').reverse().join('/');\n\nconst cfg = $('Config').first().json;\nconst resp = $('Cobranças vencidas').first().json || {};\nconst vencidas = resp.data || [];\nconst porCliente = {};\nfor (const p of vencidas) (porCliente[p.customer] = porCliente[p.customer] || []).push(p);\n\nconst linhas = $('Ler cadastros').all().map(i => i.json).filter(l => l && l.cliente_id);\nconst saida = [];\nconst resumo = { ativos: 0, mrr: 0, teste: 0, implantacao: 0, atrasados: [], suspensos: [], cancelamentos: [] };\n\nfor (const l of linhas) {\n  const status = norm(l.status), modalidade = norm(l.modalidade).toLowerCase(), ativo = norm(l.ativo).toUpperCase() === 'SIM';\n  if (status === 'Dados apagados' || status === 'Cancelado') {\n    const ce = diaIso(l.cancelar_em);\n    // 15 dias depois do encerramento (cláusula 19.3): apaga os dados de atendimento. \">= 15\" e não \"=== 15\":\n    // se o workflow falhar num dia, apaga no seguinte. Depois disso o status vira \"Dados apagados\" e não repete.\n    if (status === 'Cancelado' && ce && dias(ce, hoje) >= 15)\n      saida.push({ json: { acao: 'lembrar_exclusao', cliente_id: l.cliente_id, nome_exibicao: norm(l.nome_exibicao), hoje,\n        instancia: norm(l.instancia_evolution), inbox_whatsapp: norm(l.inbox_id_whatsapp) || norm(l.inbox_id), inbox_teste: norm(l.inbox_id_teste) } });\n    continue;\n  }\n  const nome = norm(l.nome_exibicao) || norm(l.razao_social);\n  const base = { cliente_id: l.cliente_id, nome_exibicao: nome, email: norm(l.email), representante: norm(l.representante_nome) || nome, api: cfg.api, hoje };\n\n  // resumo\n  if (modalidade === 'teste' && ativo) resumo.teste++;\n  if (modalidade === 'contratado' && ativo) {\n    resumo.ativos++;\n    const v = valorBR(l.valor_mensal);\n    resumo.mrr += norm(l._forma_pagamento).toLowerCase() === 'avista' ? v / 12 : v;\n  }\n  if (modalidade === 'contratado' && !norm(l.data_golive) && ['Pago', 'Aguardando dados', 'Em implantação'].includes(status)) resumo.implantacao++;\n\n  // cancelamento agendado (você escreve a data em cancelar_em depois de confirmar o pedido)\n  const cancelarEm = diaIso(l.cancelar_em);\n  if (cancelarEm) resumo.cancelamentos.push(`${nome} em ${br(cancelarEm)}`);\n  if (cancelarEm && cancelarEm <= hoje) {\n    saida.push({ json: { ...base, acao: 'cancelar', asaas_assinatura_id: norm(l.asaas_assinatura_id), cancelar_em: cancelarEm, instancia: norm(l.instancia_evolution), apagar_em: br(maisDias(hoje, 15)) } });\n    continue;\n  }\n\n  // troca de plano: valor da planilha diferente do valor da assinatura no Asaas\n  const assinatura = norm(l.asaas_assinatura_id), valor = valorBR(l.valor_mensal), valorAsaas = valorBR(l.asaas_valor);\n  if (assinatura && valor > 0) {\n    if (!norm(l.asaas_valor)) saida.push({ json: { ...base, acao: 'iniciar_valor', valor } });\n    else if (valor !== valorAsaas) saida.push({ json: { ...base, acao: 'atualizar_valor', asaas_assinatura_id: assinatura, valor, valor_antigo: valorAsaas } });\n  }\n\n  // atraso\n  const minhas = (porCliente[norm(l.asaas_cliente_id)] || []).slice().sort((a, b) => String(a.dueDate).localeCompare(String(b.dueDate)));\n  const aviso = diaIso(l.inadimplencia_aviso), suspenso = diaIso(l.suspenso_em);\n  if (!minhas.length) {\n    if (suspenso) saida.push({ json: { ...base, acao: 'reativar' } });            // pagou e o webhook não pegou\n    else if (aviso) saida.push({ json: { ...base, acao: 'limpar_aviso' } });       // pagou dentro do prazo\n    continue;\n  }\n  const maisAntiga = minhas[0];\n  const atraso = dias(maisAntiga.dueDate, hoje);\n  const total = minhas.reduce((s, p) => s + Number(p.value || 0), 0);\n  const info = { ...base, atraso, vencimento: maisAntiga.dueDate, total: total.toFixed(2).replace('.', ','), link: maisAntiga.invoiceUrl || '', qtd: minhas.length };\n  resumo.atrasados.push(`${nome}: ${atraso} dia(s), R$ ${info.total}`);\n  if (suspenso) {\n    resumo.suspensos.push(`${nome} desde ${br(suspenso)}`);\n    if (atraso === 30) saida.push({ json: { ...info, acao: 'alerta_encerrar' } });\n    continue;\n  }\n  const podeSuspender = modalidade === 'contratado' && ativo && status === 'Ativo';\n  if (!aviso && atraso >= 5) {\n    if (podeSuspender) saida.push({ json: { ...info, acao: 'avisar_suspensao', suspende_em: br(maisDias(hoje, 5)) } });\n    else if (atraso === 5) saida.push({ json: { ...info, acao: 'alerta_atraso' } });   // em implantação etc.: só avisa você, uma vez\n  }\n  else if (aviso && podeSuspender && atraso >= 10 && dias(aviso, hoje) >= 5) saida.push({ json: { ...info, acao: 'suspender' } });\n}\n\nif (resp.hasMore) resumo.atrasados.push('⚠️ Há mais de 100 cobranças vencidas no Asaas; só as 100 primeiras foram analisadas.');\nsaida.push({ json: { acao: 'resumo', hoje, ...resumo, mrr: resumo.mrr.toFixed(2).replace('.', ',') } });\nreturn saida;\n"
+        "jsCode": "// Gestão diária dos assinantes: atraso, suspensão, reativação, cancelamento agendado, troca de valor e resumo.\n// Regras da Cláusula 11.7: aviso com 5 dias de antecedência e suspensão a partir de 10 dias de atraso.\nconst norm = v => String(v == null ? '' : v).trim();\nconst valorBR = v => { let s = norm(v).replace(/[^\\d.,]/g, ''); if (s.includes(',')) s = s.replace(/\\./g, '').replace(',', '.'); const n = Number(s); return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0; };\nconst hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });\nconst diaIso = x => { const t = norm(x); let m = t.match(/^(\\d{4})-(\\d{2})-(\\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`; m = t.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : ''; };\nconst dias = (a, b) => Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 86400000);   // b - a\nconst maisDias = (iso, d) => { const x = new Date(iso + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + d); return x.toISOString().slice(0, 10); };\nconst br = iso => String(iso || '').split('-').reverse().join('/');\n\nconst cfg = $('Config').first().json;\nconst resp = $('Cobranças vencidas').first().json || {};\nconst vencidas = resp.data || [];\nconst porCliente = {};\nfor (const p of vencidas) (porCliente[p.customer] = porCliente[p.customer] || []).push(p);\n\nconst linhas = $('Ler cadastros').all().map(i => i.json).filter(l => l && l.cliente_id);\nconst saida = [];\nconst resumo = { ativos: 0, mrr: 0, teste: 0, implantacao: 0, atrasados: [], suspensos: [], cancelamentos: [] };\n\nfor (const l of linhas) {\n  const status = norm(l.status), modalidade = norm(l.modalidade).toLowerCase(), ativo = norm(l.ativo).toUpperCase() === 'SIM';\n  if (status === 'Dados apagados' || status === 'Cancelado') {\n    const ce = diaIso(l.cancelar_em);\n    // 15 dias depois do encerramento (cláusula 19.3): apaga os dados de atendimento. \">= 15\" e não \"=== 15\":\n    // se o workflow falhar num dia, apaga no seguinte. Depois disso o status vira \"Dados apagados\" e não repete.\n    if (status === 'Cancelado' && ce && dias(ce, hoje) >= 15)\n      saida.push({ json: { acao: 'lembrar_exclusao', cliente_id: l.cliente_id, nome_exibicao: norm(l.nome_exibicao), hoje,\n        instancia: norm(l.instancia_evolution), inbox_whatsapp: norm(l.inbox_id_whatsapp) || norm(l.inbox_id), inbox_teste: norm(l.inbox_id_teste) } });\n    continue;\n  }\n  const nome = norm(l.nome_exibicao) || norm(l.razao_social);\n  const base = { cliente_id: l.cliente_id, nome_exibicao: nome, email: norm(l.email), representante: norm(l.representante_nome) || nome, api: cfg.api, hoje };\n\n  // resumo\n  if (modalidade === 'teste' && ativo) resumo.teste++;\n  if (modalidade === 'contratado' && ativo) {\n    resumo.ativos++;\n    const v = valorBR(l.valor_mensal);\n    resumo.mrr += norm(l._forma_pagamento).toLowerCase() === 'avista' ? v / 12 : v;\n  }\n  if (modalidade === 'contratado' && !norm(l.data_golive) && ['Pago', 'Aguardando dados', 'Em implantação'].includes(status)) resumo.implantacao++;\n\n  // cancelamento agendado (você escreve a data em cancelar_em depois de confirmar o pedido)\n  const cancelarEm = diaIso(l.cancelar_em);\n  if (cancelarEm) resumo.cancelamentos.push(`${nome} em ${br(cancelarEm)}`);\n  if (cancelarEm && cancelarEm <= hoje) {\n    saida.push({ json: { ...base, acao: 'cancelar', asaas_assinatura_id: norm(l.asaas_assinatura_id), cancelar_em: cancelarEm, instancia: norm(l.instancia_evolution), apagar_em: br(maisDias(hoje, 15)) } });\n    continue;\n  }\n\n  // troca de plano: valor do cadastro diferente do valor da assinatura no Asaas\n  const assinatura = norm(l.asaas_assinatura_id), valor = valorBR(l.valor_mensal), valorAsaas = valorBR(l.asaas_valor);\n  if (assinatura && valor > 0) {\n    if (!norm(l.asaas_valor)) saida.push({ json: { ...base, acao: 'iniciar_valor', valor } });\n    else if (valor !== valorAsaas) saida.push({ json: { ...base, acao: 'atualizar_valor', asaas_assinatura_id: assinatura, valor, valor_antigo: valorAsaas } });\n  }\n\n  // atraso\n  const minhas = (porCliente[norm(l.asaas_cliente_id)] || []).slice().sort((a, b) => String(a.dueDate).localeCompare(String(b.dueDate)));\n  const aviso = diaIso(l.inadimplencia_aviso), suspenso = diaIso(l.suspenso_em);\n  if (!minhas.length) {\n    if (suspenso) saida.push({ json: { ...base, acao: 'reativar' } });            // pagou e o webhook não pegou\n    else if (aviso) saida.push({ json: { ...base, acao: 'limpar_aviso' } });       // pagou dentro do prazo\n    continue;\n  }\n  const maisAntiga = minhas[0];\n  const atraso = dias(maisAntiga.dueDate, hoje);\n  const total = minhas.reduce((s, p) => s + Number(p.value || 0), 0);\n  const info = { ...base, atraso, vencimento: maisAntiga.dueDate, total: total.toFixed(2).replace('.', ','), link: maisAntiga.invoiceUrl || '', qtd: minhas.length };\n  resumo.atrasados.push(`${nome}: ${atraso} dia(s), R$ ${info.total}`);\n  if (suspenso) {\n    resumo.suspensos.push(`${nome} desde ${br(suspenso)}`);\n    if (atraso === 30) saida.push({ json: { ...info, acao: 'alerta_encerrar' } });\n    continue;\n  }\n  const podeSuspender = modalidade === 'contratado' && ativo && status === 'Ativo';\n  if (!aviso && atraso >= 5) {\n    if (podeSuspender) saida.push({ json: { ...info, acao: 'avisar_suspensao', suspende_em: br(maisDias(hoje, 5)) } });\n    else if (atraso === 5) saida.push({ json: { ...info, acao: 'alerta_atraso' } });   // em implantação etc.: só avisa você, uma vez\n  }\n  else if (aviso && podeSuspender && atraso >= 10 && dias(aviso, hoje) >= 5) saida.push({ json: { ...info, acao: 'suspender' } });\n}\n\nif (resp.hasMore) resumo.atrasados.push('⚠️ Há mais de 100 cobranças vencidas no Asaas; só as 100 primeiras foram analisadas.');\nsaida.push({ json: { acao: 'resumo', hoje, ...resumo, mrr: resumo.mrr.toFixed(2).replace('.', ',') } });\nreturn saida;\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -384,7 +384,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
         "options": {
           "queryBatching": "independently",
           "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($json.cliente_id)), \"inadimplencia_aviso\": (v => v == null ? '' : v)(($json.hoje)) }) ] }}"
@@ -479,7 +479,7 @@
         16
       ],
       "id": "7da6acf1-ff59-47e1-b8b6-7197ce7303de",
-      "name": "Telegram (aviso de atraso)",
+      "name": "Notificar (aviso de atraso)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -491,7 +491,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
         "options": {
           "queryBatching": "independently",
           "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($json.cliente_id)), \"ativo\": (v => v == null ? '' : v)(\"NAO\"), \"status\": (v => v == null ? '' : v)(\"Suspenso\"), \"suspenso_em\": (v => v == null ? '' : v)(($json.hoje)) }) ] }}"
@@ -586,7 +586,7 @@
         208
       ],
       "id": "d70b6081-7baf-4a7b-82b8-dd766b1a8c18",
-      "name": "Telegram (suspenso)",
+      "name": "Notificar (suspenso)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -598,7 +598,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
         "options": {
           "queryBatching": "independently",
           "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($json.cliente_id)), \"ativo\": (v => v == null ? '' : v)(\"SIM\"), \"status\": (v => v == null ? '' : v)(\"Ativo\"), \"suspenso_em\": (v => v == null ? '' : v)(\"\"), \"inadimplencia_aviso\": (v => v == null ? '' : v)(\"\") }) ] }}"
@@ -693,7 +693,7 @@
         400
       ],
       "id": "3dcad36e-8047-4fcf-a31c-8f2365875b1e",
-      "name": "Telegram (reativado)",
+      "name": "Notificar (reativado)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -705,7 +705,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
         "options": {
           "queryBatching": "independently",
           "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($json.cliente_id)), \"inadimplencia_aviso\": (v => v == null ? '' : v)(\"\") }) ] }}"
@@ -759,7 +759,7 @@
         784
       ],
       "id": "a7fafe87-0e5d-491f-8de9-114d0614d069",
-      "name": "Telegram (atraso na implantação)",
+      "name": "Notificar (atraso na implantação)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -783,7 +783,7 @@
             },
             {
               "name": "texto",
-              "value": "=🚨 30 dias sem pagamento\n\n{{ $json.nome_exibicao }} ({{ $json.cliente_id }})\nR$ {{ $json.total }} em aberto ({{ $json.qtd }} cobrança(s))\n\nPela cláusula 11.7 você já pode encerrar o contrato. Para encerrar, escreva a data de hoje em cancelar_em; amanhã o 9/9 cancela a assinatura no Asaas."
+              "value": "=🚨 30 dias sem pagamento\n\n{{ $json.nome_exibicao }} ({{ $json.cliente_id }})\nR$ {{ $json.total }} em aberto ({{ $json.qtd }} cobrança(s))\n\nPela cláusula 11.7 você já pode encerrar o contrato. Para encerrar, escreva a data de hoje em cancelar_em; amanhã o workflow 31 cancela a assinatura no Asaas."
             }
           ]
         },
@@ -798,7 +798,7 @@
         976
       ],
       "id": "a51a8a6b-895c-4315-b8fe-6ddf491b1abe",
-      "name": "Telegram (30 dias)",
+      "name": "Notificar (30 dias)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -834,7 +834,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
         "options": {
           "queryBatching": "independently",
           "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($('O que fazer?').item.json.cliente_id)), \"ativo\": (v => v == null ? '' : v)(\"NAO\"), \"status\": (v => v == null ? '' : v)(\"Cancelado\"), \"token_autoedicao\": (v => v == null ? '' : v)(\"\"), \"token_conexao\": (v => v == null ? '' : v)(\"\") }) ] }}"
@@ -929,7 +929,7 @@
         1168
       ],
       "id": "1a5acb31-acea-42fc-b73c-a325036ca5cf",
-      "name": "Telegram (cancelado)",
+      "name": "Notificar (cancelado)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -967,7 +967,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
         "options": {
           "queryBatching": "independently",
           "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($('O que fazer?').item.json.cliente_id)), \"asaas_valor\": (v => v == null ? '' : v)(($('O que fazer?').item.json.valor)) }) ] }}"
@@ -1021,7 +1021,7 @@
         1552
       ],
       "id": "9e07a908-8fda-4b61-94ce-5fa559b6b058",
-      "name": "Telegram (valor atualizado)",
+      "name": "Notificar (valor atualizado)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -1033,7 +1033,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
         "options": {
           "queryBatching": "independently",
           "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($json.cliente_id)), \"asaas_valor\": (v => v == null ? '' : v)(($json.valor)) }) ] }}"
@@ -1087,7 +1087,7 @@
         1936
       ],
       "id": "d1d3c121-5286-4331-bc59-5c7eade3c4d7",
-      "name": "Telegram (resumo do dia)",
+      "name": "Notificar (resumo do dia)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -1309,7 +1309,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT rx_planilha_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
         "options": {
           "queryBatching": "independently",
           "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($('O que fazer?').item.json.cliente_id)), \"status\": (v => v == null ? '' : v)(\"Dados apagados\"), \"ativo\": (v => v == null ? '' : v)(\"NAO\"), \"expurgo_em\": (v => v == null ? '' : v)(($('O que fazer?').item.json.hoje)), \"atualizado_em\": (v => v == null ? '' : v)(($('O que fazer?').item.json.hoje)), \"inbox_id\": (v => v == null ? '' : v)(\"\"), \"numero_whatsapp\": (v => v == null ? '' : v)(\"\"), \"numero_reserva\": (v => v == null ? '' : v)(\"\"), \"sistema_gestao\": (v => v == null ? '' : v)(\"\"), \"usuarios_painel\": (v => v == null ? '' : v)(\"\"), \"website_token\": (v => v == null ? '' : v)(\"\"), \"aprovacao_conteudo\": (v => v == null ? '' : v)(\"\"), \"data_aprovacao\": (v => v == null ? '' : v)(\"\"), \"resp_tecnico_nome\": (v => v == null ? '' : v)(\"\"), \"resp_tecnico_conselho\": (v => v == null ? '' : v)(\"\"), \"endereco_atendimento\": (v => v == null ? '' : v)(\"\"), \"nome_exibicao\": (v => v == null ? '' : v)(\"\"), \"tipo_negocio\": (v => v == null ? '' : v)(\"\"), \"descricao_curta\": (v => v == null ? '' : v)(\"\"), \"servicos\": (v => v == null ? '' : v)(\"\"), \"nao_oferecemos\": (v => v == null ? '' : v)(\"\"), \"profissionais\": (v => v == null ? '' : v)(\"\"), \"como_chegar\": (v => v == null ? '' : v)(\"\"), \"horario_funcionamento\": (v => v == null ? '' : v)(\"\"), \"horario_humano\": (v => v == null ? '' : v)(\"\"), \"formas_pagamento\": (v => v == null ? '' : v)(\"\"), \"convenios_parcerias\": (v => v == null ? '' : v)(\"\"), \"politica_agendamento\": (v => v == null ? '' : v)(\"\"), \"politica_precos\": (v => v == null ? '' : v)(\"\"), \"tom_de_voz\": (v => v == null ? '' : v)(\"\"), \"saudacao\": (v => v == null ? '' : v)(\"\"), \"restricoes\": (v => v == null ? '' : v)(\"\"), \"nunca_dizer\": (v => v == null ? '' : v)(\"\"), \"gatilhos_escalonamento\": (v => v == null ? '' : v)(\"\"), \"gatilhos_urgencia\": (v => v == null ? '' : v)(\"\"), \"resposta_urgencia\": (v => v == null ? '' : v)(\"\"), \"mensagem_fora_horario\": (v => v == null ? '' : v)(\"\"), \"telefone_urgencia\": (v => v == null ? '' : v)(\"\"), \"whatsapp_alerta\": (v => v == null ? '' : v)(\"\"), \"termo_profissional\": (v => v == null ? '' : v)(\"\"), \"catalogo_de_vendas\": (v => v == null ? '' : v)(\"\"), \"dados_obrigatorios_agendamento\": (v => v == null ? '' : v)(\"\"), \"duracao_padrao_min\": (v => v == null ? '' : v)(\"\"), \"antecedencia_minima_h\": (v => v == null ? '' : v)(\"\"), \"janela_agendamento_dias\": (v => v == null ? '' : v)(\"\"), \"buffer_min\": (v => v == null ? '' : v)(\"\"), \"token_conexao\": (v => v == null ? '' : v)(\"\"), \"instancia_evolution\": (v => v == null ? '' : v)(\"\"), \"numeros_sem_ia\": (v => v == null ? '' : v)(\"\"), \"token_autoedicao\": (v => v == null ? '' : v)(\"\"), \"inbox_id_whatsapp\": (v => v == null ? '' : v)(\"\"), \"inbox_id_teste\": (v => v == null ? '' : v)(\"\"), \"fuso_horario\": (v => v == null ? '' : v)(\"\"), \"lembrete_horarios\": (v => v == null ? '' : v)(\"\"), \"followup_horas\": (v => v == null ? '' : v)(\"\"), \"link_privacidade\": (v => v == null ? '' : v)(\"\"), \"pausa_humano_horas\": (v => v == null ? '' : v)(\"\"), \"aprovacao_registro\": (v => v == null ? '' : v)(\"\"), \"link_agendamento_ativo\": (v => v == null ? '' : v)(\"\"), \"link_agendamento\": (v => v == null ? '' : v)(\"\") }) ] }}"
@@ -1365,7 +1365,7 @@
         1280
       ],
       "id": "3d01bff1-773b-4cbd-8056-b8fd088d38b0",
-      "name": "Telegram (dados apagados)",
+      "name": "Notificar (dados apagados)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -1404,7 +1404,7 @@
         1488
       ],
       "id": "ccf3c92b-13af-4586-a53a-d6b4e6aed401",
-      "name": "Telegram (falha na exclusão)",
+      "name": "Notificar (falha na exclusão)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -1455,7 +1455,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT rx_planilha_atualizar('faq', 'categoria', $1::jsonb) AS linhas;",
+        "query": "SELECT rx_tabela_atualizar('faq', 'categoria', $1::jsonb) AS linhas;",
         "options": {
           "queryBatching": "independently",
           "queryReplacement": "={{ [ JSON.stringify({ \"categoria\": (v => v == null ? '' : v)(($json.categoria)), \"ativo\": (v => v == null ? '' : v)(\"NAO\"), \"pergunta\": (v => v == null ? '' : v)(\"\"), \"resposta\": (v => v == null ? '' : v)(\"\"), \"inbox_id\": (v => v == null ? '' : v)(\"\") }) ] }}"
@@ -1479,7 +1479,7 @@
           "name": "Postgres RXSync"
         }
       },
-      "notes": "A aba faq não tem id de cliente: a linha é achada pelo marcador da categoria. As linhas ficam vazias e desligadas."
+      "notes": "A tabela faq não tem id de cliente: a linha é achada pelo marcador da categoria. As linhas ficam vazias e desligadas."
     }
   ],
   "connections": {
@@ -1515,14 +1515,14 @@
         ],
         [
           {
-            "node": "Telegram (atraso na implantação)",
+            "node": "Notificar (atraso na implantação)",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Telegram (30 dias)",
+            "node": "Notificar (30 dias)",
             "type": "main",
             "index": 0
           }
@@ -1562,7 +1562,7 @@
         ],
         [
           {
-            "node": "Telegram (resumo do dia)",
+            "node": "Notificar (resumo do dia)",
             "type": "main",
             "index": 0
           }
@@ -1595,7 +1595,7 @@
       "main": [
         [
           {
-            "node": "Telegram (aviso de atraso)",
+            "node": "Notificar (aviso de atraso)",
             "type": "main",
             "index": 0
           }
@@ -1628,7 +1628,7 @@
       "main": [
         [
           {
-            "node": "Telegram (suspenso)",
+            "node": "Notificar (suspenso)",
             "type": "main",
             "index": 0
           }
@@ -1661,7 +1661,7 @@
       "main": [
         [
           {
-            "node": "Telegram (reativado)",
+            "node": "Notificar (reativado)",
             "type": "main",
             "index": 0
           }
@@ -1705,7 +1705,7 @@
       "main": [
         [
           {
-            "node": "Telegram (cancelado)",
+            "node": "Notificar (cancelado)",
             "type": "main",
             "index": 0
           }
@@ -1727,7 +1727,7 @@
       "main": [
         [
           {
-            "node": "Telegram (valor atualizado)",
+            "node": "Notificar (valor atualizado)",
             "type": "main",
             "index": 0
           }
@@ -1866,7 +1866,7 @@
         ],
         [
           {
-            "node": "Telegram (falha na exclusão)",
+            "node": "Notificar (falha na exclusão)",
             "type": "main",
             "index": 0
           }
@@ -1877,7 +1877,7 @@
       "main": [
         [
           {
-            "node": "Telegram (dados apagados)",
+            "node": "Notificar (dados apagados)",
             "type": "main",
             "index": 0
           }
