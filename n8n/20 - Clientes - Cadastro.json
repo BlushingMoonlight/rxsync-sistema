@@ -468,6 +468,14 @@
       }
     },
     {
+      "id": "56072f76-66b0-429f-90db-7233f59dd60d",
+      "name": "Já avançou?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        360
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -492,15 +500,7 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        560,
-        360
-      ],
-      "id": "56072f76-66b0-429f-90db-7233f59dd60d",
-      "name": "Já avançou?"
+      }
     }
   ],
   "connections": {

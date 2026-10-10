@@ -1226,6 +1226,14 @@
       }
     },
     {
+      "id": "4368cff3-7b86-48c8-8059-568ecea7b54c",
+      "name": "Ler cadastro (ação)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        112,
+        1312
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "SELECT c.cliente_id AS cliente_id, c.dono_pode_editar AS dono_pode_editar\nFROM (SELECT $1::text AS tok) q\nLEFT JOIN cadastro c ON c.token_autoedicao = q.tok AND q.tok <> ''\nORDER BY c.row_number LIMIT 1;",
@@ -1233,14 +1241,6 @@
           "queryReplacement": "={{ [ String(($('Webhook (ações)').first().json.body || {}).token || '') ] }}"
         }
       },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        112,
-        1312
-      ],
-      "id": "4368cff3-7b86-48c8-8059-568ecea7b54c",
-      "name": "Ler cadastro (ação)",
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
