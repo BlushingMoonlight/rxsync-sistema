@@ -1,0 +1,479 @@
+{
+  "name": "26 - Clientes - API para extensões",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "api",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "f36a66fe-a925-4401-abb5-d381ba4ef91a",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "f0d62ba5-62a8-43a1-ad62-c02caf1e45ba"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Porteiro da API (Lote 5, itens 33, 34 e 36): confere o formato da chave, a ação e os dados, antes do banco.\n// A chave vem no cabeçalho Authorization: Bearer rx_... (64 letras depois do rx_). Ela só é conferida no banco\n// (rx_api_autorizar), que guarda apenas a versão embaralhada.\nconst b = $json.body || {};\nconst h = $json.headers || {};\nconst recusa = (status, erro, mensagem) => [{ json: { _parar: true, status, resposta: { ok: false, erro, mensagem } } }];\nconst m = String(h.authorization || '').trim().match(/^Bearer\\s+(rx_[0-9a-f]{64})$/);\nif (!m) return recusa(401, 'chave', 'Chave ausente ou em formato errado. Use o cabeçalho Authorization: Bearer rx_...');\nconst acao = String(b.acao || '').trim();\nconst dados = b.dados && typeof b.dados === 'object' && !Array.isArray(b.dados) ? b.dados : {};\n// Ações de leitura do painel (workflow 24), chamadas por dentro com o mesmo Porteiro e as mesmas regras do painel.\n// Nenhuma ação que grava ou que mexe em conta, assinatura ou pagamento entra aqui.\nconst PAINEL = {\n  configuracoes_ver: 'abrir', agenda_listar: 'agenda_listar', agenda_grade_listar: 'agenda_grade_listar',\n  agenda_medicos_listar: 'agenda_medicos_listar', agenda_preconsulta_listar: 'agenda_preconsulta_listar',\n  agenda_feriados_ver: 'agenda_feriados_ver', agenda_fila: 'agenda_fila', agenda_avaliacoes: 'agenda_avaliacoes',\n  agenda_documentos: 'agenda_documentos', indicadores: 'indicadores'\n};\nif (acao === 'paciente_consultar') {\n  const pid = String(dados.paciente_id ?? '').trim().toUpperCase();\n  const tel = String(dados.telefone ?? '').replace(/\\D/g, '');\n  if (pid && !/^P-[A-Z0-9]{3,12}$/.test(pid)) return recusa(400, 'dados', 'paciente_id inválido (ex.: P-7KQ3A).');\n  if (!pid && (tel.length < 10 || tel.length > 13)) return recusa(400, 'dados', 'Informe paciente_id ou telefone com DDD (10 a 13 dígitos).');\n  return [{ json: { _parar: false, chave: m[1], acao, tipo: 'paciente', paciente_id: pid, telefone: pid ? '' : tel } }];\n}\nif (!Object.prototype.hasOwnProperty.call(PAINEL, acao)) return recusa(400, 'acao', 'Ação inválida.');\nreturn [{ json: { _parar: false, chave: m[1], acao, tipo: 'painel', acao_painel: PAINEL[acao], dados } }];"
+      },
+      "id": "db59e4e6-77e2-4414-b00f-1afad902227e",
+      "name": "Porteiro",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6469d6bd-f48f-4a87-a437-2f09cce08728",
+              "leftValue": "={{ $json._parar }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {},
+        "looseTypeValidation": true
+      },
+      "id": "f4aaf36a-68c4-476b-a9fd-90196ab6b64d",
+      "name": "Passou no porteiro?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT rx_api_autorizar($1::text, $2::text) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $('Porteiro').first().json.chave, $('Porteiro').first().json.acao ] }}"
+        }
+      },
+      "id": "6de3b529-77a6-4ffa-8f09-e0bac250d8ee",
+      "name": "Conferir chave",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        660,
+        200
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7246cfe2-d312-463a-9687-1f9bbcb9ad64",
+              "leftValue": "={{ $json.r && $json.r.ok === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {},
+        "looseTypeValidation": true
+      },
+      "id": "f22dd34b-0dfb-4841-958e-c59d73cc1111",
+      "name": "Chave vale?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Recusa da chave (rx_api_autorizar), com o código HTTP de cada caso.\nconst r = $json.r || {};\nconst MSG = {\n  chave: [401, 'Chave inválida ou revogada.'],\n  plano: [403, 'A API é só para clínicas do plano Enterprise com o cadastro ativo.'],\n  limite: [429, 'Limite de chamadas atingido. Tente de novo em instantes.'],\n  interno: [500, 'Não consegui conferir a chave agora. Tente de novo.']\n};\nconst [status, mensagem] = MSG[r.erro] || MSG.interno;\nreturn [{ json: { status, resposta: { ok: false, erro: r.erro || 'interno', mensagem } } }];"
+      },
+      "id": "14061371-42ad-4a12-b444-52bfd5fd49af",
+      "name": "Montar recusa",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "075831c8-ca70-44e9-8e8f-0e75e2abab7b",
+              "leftValue": "={{ $('Porteiro').first().json.tipo }}",
+              "rightValue": "paciente",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {},
+        "looseTypeValidation": true
+      },
+      "id": "3c064137-7711-4efa-9570-ef802f62e010",
+      "name": "É paciente?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Consulta de paciente (item 33): por código (P-...) ou por telefone (DDD + 8 finais, como em todo o sistema).\n-- Só pacientes da clínica da chave (o cliente vem do banco, nunca do pedido). Bloqueios não entram. Até 20\n-- pacientes e as 200 consultas mais recentes de cada um, com médico, tipo, resumo, pesquisa e pré-consulta.\nWITH alvo AS (\n  SELECT p.* FROM pacientes p\n  WHERE p.cliente_id = $1::text\n    AND ((btrim($2::text) <> '' AND p.paciente_id = btrim($2::text))\n      OR (btrim($2::text) = '' AND rx_tel_chave($3::text) IS NOT NULL AND rx_tel_chave(p.telefone) = rx_tel_chave($3::text)))\n  ORDER BY p.criado_em LIMIT 20\n)\nSELECT COALESCE(json_agg(json_build_object(\n  'paciente_id', p.paciente_id, 'nome', p.nome, 'telefone', p.telefone, 'criado_em', p.criado_em, 'ultima_consulta', p.ultima_consulta,\n  'consultas', (SELECT COALESCE(json_agg(json_build_object(\n      'id', a.id, 'inicio', a.inicio, 'fim', a.fim, 'status', a.status, 'servico', a.servico,\n      'medico_id', a.medico_id, 'medico', m.nome, 'tipo_consulta_id', a.tipo_consulta_id, 'tipo', t.nome,\n      'criado_por', a.criado_por, 'briefing', a.briefing, 'presenca_confirmada', a.presenca_confirmada,\n      'pesquisa_nota', a.pesquisa_nota, 'pesquisa_comentario', a.pesquisa_comentario,\n      'preconsulta', (SELECT COALESCE(json_agg(json_build_object('pergunta', r.pergunta_texto, 'resposta', r.resposta) ORDER BY r.id), '[]'::json)\n                      FROM respostas_preconsulta r WHERE r.agendamento_id = a.id)\n    ) ORDER BY a.inicio DESC), '[]'::json)\n    FROM (SELECT * FROM agendamentos x WHERE x.cliente_id = $1::text AND x.paciente_id = p.paciente_id\n            AND COALESCE(x.servico, '') <> 'BLOQUEIO' ORDER BY x.inicio DESC LIMIT 200) a\n    LEFT JOIN medicos m ON m.id = a.medico_id\n    LEFT JOIN tipos_consulta t ON t.id = a.tipo_consulta_id)\n) ORDER BY p.criado_em), '[]'::json) AS pacientes\nFROM alvo p;",
+        "options": {
+          "queryReplacement": "={{ [ $('Conferir chave').first().json.r.cliente_id, $('Porteiro').first().json.paciente_id, $('Porteiro').first().json.telefone ] }}"
+        }
+      },
+      "id": "b0677874-92bc-4ec6-9f45-063cf71c4dd6",
+      "name": "Consultar paciente",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1320,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { status: 200, resposta: { ok: true, pacientes: $json.pacientes || [] } } }];"
+      },
+      "id": "f10176cc-c9ef-4468-ae15-fd124e1d8901",
+      "name": "Montar resposta do paciente",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Token do painel da clínica da chave, para chamar o workflow 24 pelo mesmo caminho do painel e do assistente do dono.\nSELECT token_autoedicao FROM cadastro WHERE cliente_id = $1::text ORDER BY row_number LIMIT 1;",
+        "options": {
+          "queryReplacement": "={{ [ $('Conferir chave').first().json.r.cliente_id ] }}"
+        }
+      },
+      "id": "ef88b797-7645-4c4e-9015-240232fe6d2b",
+      "name": "Ler token do painel",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1320,
+        220
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/autoedicao",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-rxsync-origem",
+              "value": "rxsync-site-2026"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ acao: $('Porteiro').first().json.acao_painel, token: String($json.token_autoedicao || ''), dados: $('Porteiro').first().json.dados }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "5dd861fa-c18a-413e-927d-ebd68e0decd5",
+      "name": "Chamar o painel",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Resposta do painel (workflow 24), devolvida como veio. Em configuracoes_ver, só os campos editáveis e o plano:\n// o token de conexão, os dados de cobrança e a situação da conta nunca saem pela API.\nconst r = $json || {};\nconst acao = $('Porteiro').first().json.acao;\nif (acao === 'configuracoes_ver') {\n  if (r.ok !== true) return [{ json: { status: 200, resposta: { ok: false, erro: 'painel', mensagem: r.mensagem || 'Não consegui ler as configurações.' } } }];\n  return [{ json: { status: 200, resposta: { ok: true, plano: (r.somenteLeitura || {}).plano || '', configuracoes: r.editaveis || {} } } }];\n}\nif (r.ok === false) return [{ json: { status: 200, resposta: { ok: false, erro: 'painel', mensagem: r.mensagem || 'Não consegui completar isso.' } } }];\nif (r.ok !== true) return [{ json: { status: 502, resposta: { ok: false, erro: 'interno', mensagem: 'O painel não respondeu. Tente de novo.' } } }];\nreturn [{ json: { status: 200, resposta: r } }];"
+      },
+      "id": "c9e890b9-96b1-4189-8bf4-223f11403009",
+      "name": "Montar resposta do painel",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.resposta) }}",
+        "options": {
+          "responseCode": "={{ $json.status || 200 }}"
+        }
+      },
+      "id": "e4af41ef-b144-480b-875d-07202a06c6db",
+      "name": "Responder",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1980,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## API para extensões (Lote 5)\nPOST /webhook/api · cabeçalho Authorization: Bearer rx_... · corpo {acao, dados}.\n\n1. **Porteiro** confere formato da chave, ação (lista fechada) e dados.\n2. **Conferir chave** (rx_api_autorizar): chave ativa, plano Enterprise, cliente ativo, limites; registra o uso.\n3. paciente_consultar → consulta no banco, só da clínica da chave.\n4. Leituras da agenda/configurações → workflow 24 pelo endereço público, com o token do painel da clínica: passa pelo MESMO Porteiro e pela mesma conferência de token do painel.\n\nDocumentação: docs/api.md.",
+        "height": 340,
+        "width": 520
+      },
+      "id": "3cb25018-d17b-4d1b-a441-9c52c1bc0097",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -260
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Porteiro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Porteiro": {
+      "main": [
+        [
+          {
+            "node": "Passou no porteiro?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Passou no porteiro?": {
+      "main": [
+        [
+          {
+            "node": "Conferir chave",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir chave": {
+      "main": [
+        [
+          {
+            "node": "Chave vale?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chave vale?": {
+      "main": [
+        [
+          {
+            "node": "É paciente?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Montar recusa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar recusa": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É paciente?": {
+      "main": [
+        [
+          {
+            "node": "Consultar paciente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ler token do painel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar paciente": {
+      "main": [
+        [
+          {
+            "node": "Montar resposta do paciente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar resposta do paciente": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler token do painel": {
+      "main": [
+        [
+          {
+            "node": "Chamar o painel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chamar o painel": {
+      "main": [
+        [
+          {
+            "node": "Montar resposta do painel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar resposta do painel": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "callerPolicy": "workflowsFromSameOwner",
+    "saveDataSuccessExecution": "none"
+  }
+}
