@@ -124,26 +124,26 @@
       }
     },
     {
+      "id": "fdda4727-6eb8-4252-960e-fb026c927390",
+      "name": "Apagar pedidos de envio da API",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "executeOnce": true,
+      "position": [
+        224,
+        800
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- Pedidos de envio de mensagens pela API (item 32, workflow 28): apagados 90 dias depois do pedido (o texto já sai do\n-- banco quando o pedido termina).\nWITH apagados AS (DELETE FROM api_envios WHERE criado_em < now() - interval '90 days' AND status NOT IN ('na_fila', 'enviando') RETURNING 1)\nSELECT count(*) AS apagados FROM apagados;",
         "options": {}
       },
-      "id": "fdda4727-6eb8-4252-960e-fb026c927390",
-      "name": "Apagar pedidos de envio da API",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        224,
-        800
-      ],
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "executeOnce": true
+      }
     }
   ],
   "connections": {

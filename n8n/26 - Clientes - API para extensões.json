@@ -316,6 +316,14 @@
       }
     },
     {
+      "id": "18fba3f6-3b27-438c-90ae-5a3988ef9009",
+      "name": "É mensagem?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1210,
+        380
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -339,17 +347,20 @@
         },
         "options": {},
         "looseTypeValidation": true
-      },
-      "id": "18fba3f6-3b27-438c-90ae-5a3988ef9009",
-      "name": "É mensagem?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        1210,
-        380
-      ]
+      }
     },
     {
+      "id": "827d943b-a1e4-4966-9abf-a253002ecb82",
+      "name": "Pedir ou consultar mensagem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        1430,
+        320
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- Envio de mensagens (item 32): pedir (mensagem_enviar) ou consultar (mensagem_consultar). O cliente vem da chave.\nSELECT rx_api_mensagem($1::text, $2::text, $3::jsonb) AS r;",
@@ -357,28 +368,14 @@
           "queryReplacement": "={{ [ $('Conferir chave').first().json.r.cliente_id, $('Porteiro').first().json.acao, JSON.stringify($('Porteiro').first().json.dados || {}) ] }}"
         }
       },
-      "id": "827d943b-a1e4-4966-9abf-a253002ecb82",
-      "name": "Pedir ou consultar mensagem",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        1430,
-        320
-      ],
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "executeOnce": true,
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// Resposta do envio de mensagens, com o código HTTP que o banco decidiu. Falha do banco = 500.\nconst r = ($json || {}).r;\nif (!r || !r.resposta) return [{ json: { status: 500, resposta: { ok: false, erro: 'interno', mensagem: 'Não consegui registrar o pedido agora. Tente de novo.' } } }];\nreturn [{ json: { status: Number(r.status) || 200, resposta: r.resposta } }];"
-      },
       "id": "8bd62bef-c0fa-4cfd-8c8d-9dfb0052f803",
       "name": "Montar resposta da mensagem",
       "type": "n8n-nodes-base.code",
@@ -386,7 +383,10 @@
       "position": [
         1650,
         320
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// Resposta do envio de mensagens, com o código HTTP que o banco decidiu. Falha do banco = 500.\nconst r = ($json || {}).r;\nif (!r || !r.resposta) return [{ json: { status: 500, resposta: { ok: false, erro: 'interno', mensagem: 'Não consegui registrar o pedido agora. Tente de novo.' } } }];\nreturn [{ json: { status: Number(r.status) || 200, resposta: r.resposta } }];"
+      }
     }
   ],
   "connections": {
