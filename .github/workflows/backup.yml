@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: '0 9 * * *'   # 6h da manhã (Brasília)
   workflow_dispatch:
+    inputs:
+      ignorar_publicacao:
+        description: 'Copiar mesmo assim (pula a conferência das publicações; só depois de conferir que nada ficou fora do n8n)'
+        type: boolean
+        default: false
   # O Claude pede uma cópia na hora mudando este arquivo (antes de editar um workflow).
   push:
     branches: [main]
@@ -11,6 +16,7 @@ on:
 
 permissions:
   contents: write
+  actions: read   # para conferir as execuções de "Publicar no banco e no n8n"
 
 concurrency:
   group: publicar
@@ -27,6 +33,14 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+      # Se alguma publicação desde a última cópia não ficou verde, para aqui (sem commit) e avisa no Telegram.
+      # Sem isso, a cópia gravaria na main as versões antigas do n8n por cima do PR que não foi publicado.
+      - name: Conferir as publicações no n8n
+        env:
+          IGNORAR: ${{ inputs.ignorar_publicacao }}
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/conferir_publicacao.mjs
       - name: Copiar workflows do n8n
         run: node scripts/backup_n8n.mjs
       - name: Guardar no repositório
