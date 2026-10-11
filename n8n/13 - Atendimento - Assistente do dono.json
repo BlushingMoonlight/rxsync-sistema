@@ -874,7 +874,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify($json.corpo) }}",
+        "jsonBody": "={{ JSON.stringify(Object.assign({}, $json.corpo, { origem: 'assistente' })) }}",
         "options": {
           "response": {
             "response": {

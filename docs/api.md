@@ -3,8 +3,8 @@
 API da RXSync para os sistemas ligados a uma clínica **Enterprise** (hoje: o painel do Projeto 2 da Clínica Evoluir).
 O Enterprise **nunca** acessa o banco da RXSync: tudo passa por aqui. Workflow **26 - Clientes - API para extensões**.
 
-> Este documento descreve o **núcleo** (itens 33, 34, 35 e 36). Avisos de eventos (31) e envio de mensagens (32)
-> entram em PRs seguintes.
+> Este documento descreve o núcleo (itens 33, 34, 35 e 36) e os **avisos de eventos (31)**. O envio de mensagens (32)
+> entra no PR seguinte.
 
 ## Endereço e formato
 
@@ -111,3 +111,77 @@ Esses 12 só mudam no painel.
 Já existe para toda clínica: o campo **`numeros_sem_ia`** (números separados por vírgula, só dígitos). Mensagens desses
 números (e do `whatsapp_alerta`) **nunca** vão para a IA de pacientes. Os números de `dono_whatsapp` vão para o assistente
 do dono. Pela API: leia em `configuracoes_ver` e grave com `configuracoes_salvar` (`{"numeros_sem_ia": "11999990000,11988880000"}`).
+
+## Avisos de eventos (item 31)
+
+A RXSync **avisa o sistema da clínica** (um endereço `https` dele) quando algo acontece. Workflow **27 - Clientes - Avisos
+de eventos**. Só para clínica **Enterprise** ativa, com o endereço cadastrado pela equipe da RXSync.
+
+### Eventos
+
+| `evento` | Quando | `dados` |
+|---|---|---|
+| `agendou` | consulta nova confirmada (ou cancelada que voltou a confirmada) | `consulta` |
+| `remarcou` | consulta confirmada mudou de horário, de médico ou de tipo | `consulta` e `anterior` (`inicio`, `fim`, `medico_id`, `tipo_consulta_id`) |
+| `cancelou` | consulta confirmada foi cancelada | `consulta` |
+| `encaminhado` | a IA passou a conversa para a equipe | `conversa_id`, `tipo` (`urgencia` ou `atendimento`), `motivo` (resumo da IA), `paciente_ids` (códigos dos pacientes desse telefone) |
+| `mensagem_equipe` | chegou mensagem de um número da equipe (`numeros_sem_ia` ou `whatsapp_alerta`) | `conversa_id`, `telefone_equipe`, `texto` |
+
+- `consulta`: `id`, `paciente_id`, `inicio`, `fim` (ISO 8601 no fuso da clínica), `status`, `medico_id`, `medico`, `tipo_consulta_id`, `tipo`.
+  **Sem nome nem telefone do paciente**: busque com `paciente_consultar` (pelo `paciente_id`).
+- Bloqueios de horário não geram aviso. Consulta **apagada** (não cancelada) também não.
+- `origem` diz quem causou: `ia`, `painel`, `api` (esta API), `assistente` (assistente do dono), `reservio`, `equipe` ou `sistema`
+  (não identificado). O que o seu sistema fez pela API volta com `origem: "api"`: ignore se quiser.
+
+### O que chega
+
+```
+POST <endereço da clínica>
+Content-Type: application/json
+x-rxsync-aviso: av_<32 letras e números>
+x-rxsync-evento: agendou
+x-rxsync-assinatura: t=<momento em segundos>,v1=<assinatura>
+
+{"dados": {"consulta": {...}}, "evento": "agendou", "origem": "ia", "aviso_id": "av_...", "tentativa": 1, "ocorrido_em": "..."}
+```
+
+- **Responda 2xx** (qualquer corpo) em até 10 segundos. Outra resposta, ou nenhuma, = falha.
+- **Novas tentativas:** 1 min, 5 min, 30 min, 2 h, 6 h e 12 h depois de cada falha (6 novas tentativas, cerca de 21 horas). Depois
+  disso a RXSync desiste e a equipe da RXSync é avisada.
+- **Repetição:** o mesmo aviso pode chegar mais de uma vez (ex.: seu sistema gravou e demorou a responder). Use o **`aviso_id`**
+  para ignorar o repetido. A ordem de chegada não é garantida: use `ocorrido_em`.
+
+### Conferir a assinatura (obrigatório)
+
+`v1` = HMAC-SHA256, em hexadecimal, com o **segredo** da clínica, sobre `t + "." + corpo cru` (o texto exato que chegou, antes de
+ler como JSON). Recuse se não bater ou se `t` tiver mais de 5 minutos. Exemplo (Node.js):
+
+```js
+const crypto = require('crypto');
+function avisoValido(corpoCru, cabecalho, segredo) {
+  const p = Object.fromEntries(String(cabecalho || '').split(',').map(x => x.split('=')));
+  const esperado = crypto.createHmac('sha256', segredo).update(p.t + '.' + corpoCru).digest('hex');
+  return !!p.v1 && p.v1.length === esperado.length
+    && crypto.timingSafeEqual(Buffer.from(esperado), Buffer.from(p.v1))
+    && Math.abs(Date.now() / 1000 - Number(p.t)) <= 300;
+}
+```
+
+### Ligar, trocar e desligar (equipe da RXSync, no Adminer)
+
+```sql
+SELECT rx_aviso_destino_definir('CLIENTE-ID', 'https://sistema-da-clinica/avisos');  -- devolve o segredo (whsec_...), uma vez só
+SELECT rx_aviso_destino_desligar('CLIENTE-ID');                                    -- para de registrar e de enviar
+SELECT evento, origem, status, tentativas, ultimo_status, ultimo_erro, criado_em
+  FROM avisos_saida WHERE cliente_id = 'CLIENTE-ID' ORDER BY id DESC LIMIT 20;    -- o que saiu e o que falhou
+```
+
+- Só `https`, só clínica ativa do Enterprise (ou a clínica interna da RXSync). **Segredo vazado: defina de novo** (gera outro na
+  hora; o antigo deixa de valer no próximo aviso).
+- O endereço e o segredo **nunca** aparecem no painel nem nesta API.
+- A fila é apagada **30 dias** depois do evento (workflow 03).
+- **Receptor de teste** (só para a clínica interna, RX-TESTE-INTERNA):
+  `SELECT rx_aviso_destino_definir('RX-TESTE-INTERNA', 'https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/avisos-teste');`
+  Ele confere a assinatura e guarda o que chegou em `avisos_teste_recebidos` (`assinatura_ok`), apagado em 7 dias.
+- **À prova de falha:** o gatilho da agenda nunca impede gravar uma consulta. Se o registro do aviso falhar, a consulta é
+  gravada e o erro fica só no log do banco.
