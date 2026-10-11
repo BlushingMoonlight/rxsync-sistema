@@ -45,6 +45,27 @@
       }
     },
     {
+      "id": "743ae5be-3c0c-4885-88a3-209d38c79433",
+      "name": "Apagar registro de uso da API",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        224,
+        200
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Registro de uso da API (Lote 5, workflow 26): apagado 90 dias depois da chamada.\nWITH apagados AS (DELETE FROM api_uso WHERE criado_em < now() - interval '90 days' RETURNING id)\nSELECT count(*) AS usos_apagados FROM apagados;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
       "id": "4d8d356d-d801-45aa-845b-de690fc7241c",
       "name": "Leia-me",
       "type": "n8n-nodes-base.stickyNote",
@@ -54,7 +75,7 @@
         -300
       ],
       "parameters": {
-        "content": "## Limpeza de dados\nTodo dia às 3h13 (Brasília).\n\n**Pré-consulta (Lote 4):** 90 dias depois do início da consulta, apaga as respostas guardadas (`respostas_preconsulta`) e o trecho \"Pré-consulta: …\" do fim do briefing. Todas as clínicas. Prazo citado na `privacidade.html` (seção 8).\n\nSe falhar, o workflow 01 avisa no Telegram.",
+        "content": "## Limpeza de dados\nTodo dia às 3h13 (Brasília).\n\n**Pré-consulta (Lote 4):** 90 dias depois do início da consulta, apaga as respostas guardadas (`respostas_preconsulta`) e o trecho \"Pré-consulta: …\" do fim do briefing. Todas as clínicas. Prazo citado na `privacidade.html` (seção 8).\n\n**API (Lote 5):** apaga o registro de uso da API (`api_uso`) com mais de 90 dias.\n\nSe falhar, o workflow 01 avisa no Telegram.",
         "height": 260,
         "width": 420
       }
@@ -66,6 +87,11 @@
         [
           {
             "node": "Apagar respostas da pré-consulta",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Apagar registro de uso da API",
             "type": "main",
             "index": 0
           }

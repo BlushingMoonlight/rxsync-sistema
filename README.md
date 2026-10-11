@@ -13,7 +13,7 @@ Nome sempre no formato **`NN - Área - Nome`**. O número diz a área:
 | 00 | Sistema - Aplicar SQL (GitHub) | recebe do GitHub os arquivos de `sql/` e roda no banco |
 | 01 | Sistema - Alerta de erro | avisa no Telegram quando qualquer workflow falha |
 | 02 | Sistema - Notificações no Telegram | distribui os avisos internos entre os bots do Telegram |
-| 03 | Sistema - Limpeza de dados | todo dia às 3h13, apaga dados com prazo vencido (respostas da pré-consulta 90 dias depois da consulta) |
+| 03 | Sistema - Limpeza de dados | todo dia às 3h13, apaga dados com prazo vencido (respostas da pré-consulta 90 dias depois da consulta; registro de uso da API depois de 90 dias) |
 | **10–19 · Atendimento** | | |
 | 10 | Atendimento - IA de atendimento | a assistente que conversa com os pacientes no WhatsApp |
 | 11 | Atendimento - Lembretes e fila de espera | lembretes de consulta e vagas da lista de espera |
@@ -26,6 +26,7 @@ Nome sempre no formato **`NN - Área - Nome`**. O número diz a área:
 | 23 | Clientes - Conexão e go-live | conecta o WhatsApp da clínica e coloca no ar |
 | 24 | Clientes - Painel do cliente | o painel de autoedição do cliente |
 | 25 | Clientes - Controle do teste grátis | avisos, fim e conversão do teste de 7 dias |
+| 26 | Clientes - API para extensões | API das clínicas Enterprise (chave, paciente, leitura da agenda); ver `docs/api.md` |
 | **30–39 · Financeiro** | | |
 | 30 | Financeiro - Cobrança Asaas | cria cobranças e recebe os pagamentos do Asaas |
 | 31 | Financeiro - Gestão de assinantes | atrasos, suspensão, cancelamento e resumo do dia |

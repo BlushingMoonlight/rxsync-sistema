@@ -23,6 +23,7 @@
 // O banco vem das variáveis PGHOST, PGPORT, PGUSER e PGDATABASE. Por segurança, só aceita banco local
 // (localhost, 127.0.0.1 ou pasta de socket): nunca aponte para o banco de produção.
 // Cabeçalho enviado: x-rxsync-origem: rxsync-site-2026 (troque com --origem=...).
+// Outros cabeçalhos: --cabecalho=nome:valor (pode repetir; ex.: --cabecalho='authorization:Bearer rx_...').
 import fs from 'node:fs'; import path from 'node:path';
 
 const args = process.argv.slice(2);
@@ -52,6 +53,8 @@ if (!arquivo || (!corpo && !cenario)) {
   console.log('Uso: node scripts/simular_workflow.mjs "n8n/<arquivo>.json" \'<corpo JSON>\'  |  --cenario=<arquivo.json>  |  --preparar'); process.exit(1);
 }
 const origem = opcao('origem') || 'rxsync-site-2026';
+const cabecalhos = { 'x-rxsync-origem': origem };
+for (const a of args.filter(a => a.startsWith('--cabecalho='))) { const t = a.slice(12); const i = t.indexOf(':'); if (i > 0) cabecalhos[t.slice(0, i).trim().toLowerCase()] = t.slice(i + 1).trim(); }
 const w = JSON.parse(fs.readFileSync(arquivo, 'utf8'));
 const N = Object.fromEntries(w.nodes.map(n => [n.name, n]));
 const saidas = {}; const caminho = [];
@@ -133,7 +136,7 @@ try {
     fila = [[cenario.inicio, comoItens(cenario.itens || [{}])]];
   } else {
     const inicio = w.nodes.find(n => n.type.endsWith('.webhook'));
-    saidas[inicio.name] = [{ json: { body: JSON.parse(corpo), headers: { 'x-rxsync-origem': origem } } }];
+    saidas[inicio.name] = [{ json: { body: JSON.parse(corpo), headers: cabecalhos } }];
     caminho.push(inicio.name);
     fila = proximos(inicio.name, 0).map(c => [c.node, saidas[inicio.name]]);
   }
