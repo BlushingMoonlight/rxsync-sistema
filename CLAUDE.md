@@ -1,6 +1,6 @@
 # Instruções para o Claude neste repositório
 
-- O dono (Luan) trabalha só pelo iPad. Toda entrega é um **pull request** em português, com resumo do que muda e o que conferir. Nunca faça merge nem push direto na `main`, exceto o commit que muda `.github/backup-agora` (pede uma cópia nova do n8n) e os `[backup]` do GitHub Actions.
+- O dono (Jean) trabalha só pelo iPad. Toda entrega é um **pull request** em português, com resumo do que muda e o que conferir. Nunca faça merge nem push direto na `main`, exceto o commit que muda `.github/backup-agora` (pede uma cópia nova do n8n) e os `[backup]` do GitHub Actions.
 - Antes de editar um workflow, peça uma cópia nova do n8n (mude `.github/backup-agora` na `main`) e trabalhe em cima dela.
 - Padrão de nomes (o `verificar.mjs` confere):
   - workflow: `NN - Área - Nome` (00–09 Sistema, 10–19 Atendimento, 20–29 Clientes, 30–39 Financeiro, 40–49 Site); o arquivo tem o mesmo nome;
