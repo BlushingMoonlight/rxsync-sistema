@@ -461,11 +461,11 @@
       "name": "Conferir token do GitHub",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "alwaysOutputData": true,
       "position": [
         -976,
         640
       ],
-      "alwaysOutputData": true,
       "parameters": {
         "operation": "executeQuery",
         "query": "-- Aviso vindo do GitHub Actions (ex.: cópia do n8n parada). Só aceita o token guardado em config_segredos\n-- (deploy_token), o mesmo do secret DEPLOY_TOKEN do GitHub e do workflow 00.\nSELECT EXISTS (SELECT 1 FROM config_segredos WHERE nome = 'deploy_token' AND valor = $1::text AND $1::text <> '') AS ok;",
