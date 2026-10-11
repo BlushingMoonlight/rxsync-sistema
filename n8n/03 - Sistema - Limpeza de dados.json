@@ -102,26 +102,26 @@
       }
     },
     {
+      "id": "fde338a6-7cac-43a2-be06-ade129cdb748",
+      "name": "Apagar fila de avisos de eventos",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "executeOnce": true,
+      "position": [
+        224,
+        600
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- Avisos de eventos (item 31, workflow 27): a fila é apagada 30 dias depois do evento e os avisos recebidos pelo receptor\n-- de teste, 7 dias depois.\nWITH fila AS (DELETE FROM avisos_saida WHERE criado_em < now() - interval '30 days' RETURNING 1),\n     teste AS (DELETE FROM avisos_teste_recebidos WHERE recebido_em < now() - interval '7 days' RETURNING 1)\nSELECT (SELECT count(*) FROM fila) AS fila_apagados, (SELECT count(*) FROM teste) AS teste_apagados;",
         "options": {}
       },
-      "id": "fde338a6-7cac-43a2-be06-ade129cdb748",
-      "name": "Apagar fila de avisos de eventos",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        224,
-        600
-      ],
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "executeOnce": true
+      }
     }
   ],
   "connections": {
