@@ -1314,12 +1314,12 @@
       "name": "Ler médicos (dono)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "alwaysOutputData": true,
       "executeOnce": true,
-      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
       "retryOnFail": true,
       "maxTries": 3,
       "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput",
       "position": [
         1440,
         448
