@@ -64,7 +64,7 @@ as regras e o formato da resposta são os mesmos do painel.
 
 | Ação | `dados` | Devolve |
 |---|---|---|
-| `configuracoes_ver` | — | `{ ok, plano, configuracoes }`: só os campos editáveis do painel (sem tokens, cobrança ou situação da conta) |
+| `configuracoes_ver` | — | `{ ok, plano, configuracoes }`: os campos editáveis do painel **menos os protegidos** (sem tokens, cobrança ou situação da conta) |
 | `agenda_listar` | `de`, `ate` (ISO) | consultas e bloqueios do período (`data`) |
 | `agenda_grade_listar` | — | grade semanal da clínica |
 | `agenda_medicos_listar` | — | médicos, tipos de consulta e grades |
@@ -81,7 +81,7 @@ Uma recusa do painel volta como `{"ok": true, "data": {"ok": false, "erro": "...
 
 | Ação | O que faz |
 |---|---|
-| `configuracoes_salvar` | grava campos editáveis do painel (os mesmos de `configuracoes_ver`, inclusive os botões `func_*`); plano, valores, tokens e situação nunca mudam por aqui |
+| `configuracoes_salvar` | grava campos do painel de uma **lista fechada** (os mesmos que `configuracoes_ver` devolve, inclusive os botões `func_*`). Campo fora da lista = erro `dados` e **nada** é gravado |
 | `agenda_criar`, `agenda_editar`, `agenda_cancelar` | marcar, remarcar e cancelar (a edição leva os campos completos da consulta, como no painel) |
 | `agenda_excluir`, `agenda_excluir_cancelados` | excluir consulta cancelada (apaga as respostas da pré-consulta dela) |
 | `agenda_visto` | marcar como vistas as consultas novas marcadas pela IA |
@@ -92,6 +92,11 @@ Uma recusa do painel volta como `{"ok": true, "data": {"ok": false, "erro": "...
 | `agenda_pergunta_salvar`, `agenda_pergunta_ativo` | perguntas da pré-consulta |
 
 **Nunca passam pela API:** conta, assinatura, pagamento (`assinatura_*`) e o reenvio do link do painel.
+
+**Campos protegidos** (não saem em `configuracoes_ver` e são recusados em `configuracoes_salvar`), porque dão acesso ou
+desviam dados — uma chave vazada não pode virar acesso ao painel nem ao assistente do dono:
+`email` (recebe o link do painel), `telefone` (responsável), `dono_whatsapp`, `dono_pode_editar`, `assistente_dono_ativa`
+(assistente do dono) e `whatsapp_alerta` (recebe avisos com dados de pacientes). Esses só mudam no painel.
 
 ### Números da equipe (item 35)
 Já existe para toda clínica: o campo **`numeros_sem_ia`** (números separados por vírgula, só dígitos). Mensagens desses
