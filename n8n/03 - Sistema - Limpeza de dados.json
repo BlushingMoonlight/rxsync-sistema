@@ -66,6 +66,27 @@
       }
     },
     {
+      "id": "aa6c0f86-33a3-4892-b367-1540ff9b8b20",
+      "name": "Apagar registro de avisos",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        224,
+        400
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Registro dos avisos de retorno e convites (Lote 6, workflow 14): apagado 400 dias depois do envio\n-- (o convite olha até 365 dias para trás).\nWITH apagados AS (DELETE FROM relacionamento_envios WHERE enviado_em < now() - interval '400 days' RETURNING id)\nSELECT count(*) AS avisos_apagados FROM apagados;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
       "id": "4d8d356d-d801-45aa-845b-de690fc7241c",
       "name": "Leia-me",
       "type": "n8n-nodes-base.stickyNote",
@@ -75,7 +96,7 @@
         -300
       ],
       "parameters": {
-        "content": "## Limpeza de dados\nTodo dia às 3h13 (Brasília).\n\n**Pré-consulta (Lote 4):** 90 dias depois do início da consulta, apaga as respostas guardadas (`respostas_preconsulta`) e o trecho \"Pré-consulta: …\" do fim do briefing. Todas as clínicas. Prazo citado na `privacidade.html` (seção 8).\n\n**API (Lote 5):** apaga o registro de uso da API (`api_uso`) com mais de 90 dias.\n\nSe falhar, o workflow 01 avisa no Telegram.",
+        "content": "## Limpeza de dados\nTodo dia às 3h13 (Brasília).\n\n**Pré-consulta (Lote 4):** 90 dias depois do início da consulta, apaga as respostas guardadas (`respostas_preconsulta`) e o trecho \"Pré-consulta: …\" do fim do briefing. Todas as clínicas. Prazo citado na `privacidade.html` (seção 8).\n\n**API (Lote 5):** apaga o registro de uso da API (`api_uso`) com mais de 90 dias.\n\n**Avisos (Lote 6):** apaga o registro de avisos de retorno e convites (`relacionamento_envios`) com mais de 400 dias.\n\nSe falhar, o workflow 01 avisa no Telegram.",
         "height": 260,
         "width": 420
       }
@@ -92,6 +113,11 @@
           },
           {
             "node": "Apagar registro de uso da API",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Apagar registro de avisos",
             "type": "main",
             "index": 0
           }
