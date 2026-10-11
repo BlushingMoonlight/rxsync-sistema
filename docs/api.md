@@ -132,6 +132,9 @@ de eventos**. Só para clínica **Enterprise** ativa, com o endereço cadastrado
 - Bloqueios de horário não geram aviso. Consulta **apagada** (não cancelada) também não.
 - `origem` diz quem causou: `ia`, `painel`, `api` (esta API), `assistente` (assistente do dono), `reservio`, `equipe` ou `sistema`
   (não identificado). O que o seu sistema fez pela API volta com `origem: "api"`: ignore se quiser.
+- **A `origem` é só informativa. Não serve como garantia de segurança:** ela é um rótulo informado por quem gravou, não uma
+  verificação. Não use a `origem` para decidir permissão, autoria ou se um aviso é verdadeiro. **O que garante que o aviso veio
+  da RXSync é a assinatura** (abaixo); o resto (quem fez, se a consulta ainda vale) confira pela API.
 
 ### O que chega
 
