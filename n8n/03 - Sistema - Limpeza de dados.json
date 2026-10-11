@@ -1,8 +1,17 @@
 {
+  "id": "pubF4BPB0YOKTO9O",
   "name": "03 - Sistema - Limpeza de dados",
   "active": true,
   "nodes": [
     {
+      "id": "b2564a58-e70d-4b75-aa52-baf95d40e58d",
+      "name": "Todo dia às 3h13",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
       "parameters": {
         "rule": {
           "interval": [
@@ -12,22 +21,9 @@
             }
           ]
         }
-      },
-      "id": "b2564a58-e70d-4b75-aa52-baf95d40e58d",
-      "name": "Todo dia às 3h13",
-      "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.2,
-      "position": [
-        0,
-        0
-      ]
+      }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "-- Limpeza da pré-consulta (Lote 4): 90 dias depois do início da consulta, apaga as respostas guardadas e o trecho\n-- \"Pré-consulta: ...\" que criar_agendamento e aceitar_vaga (workflow 10) põem no fim do briefing. Vale para todas as\n-- clínicas, qualquer plano, com o botão ligado ou não. Só mexe nas consultas que têm respostas guardadas (as únicas\n-- que receberam o trecho). O corte começa na PRIMEIRA ocorrência de \"Pré-consulta: \" (no começo do briefing ou depois\n-- de um espaço) e vai até o fim; o que vem antes fica igual. Tudo numa operação só: rodar de novo não muda nada.\nWITH velhas AS (\n  SELECT DISTINCT r.agendamento_id AS id\n  FROM respostas_preconsulta r JOIN agendamentos a ON a.id = r.agendamento_id\n  WHERE a.inicio < now() - interval '90 days'\n), cortados AS (\n  UPDATE agendamentos a SET briefing = rtrim(regexp_replace(a.briefing, '(^|\\s)Pré-consulta: .*$', ''))\n  FROM velhas v\n  WHERE a.id = v.id AND a.briefing ~ '(^|\\s)Pré-consulta: '\n  RETURNING a.id\n), apagadas AS (\n  DELETE FROM respostas_preconsulta r\n  WHERE r.agendamento_id IN (SELECT id FROM velhas)\n     -- Resposta sem consulta ligada (não deveria existir): sai 90 dias depois de respondida.\n     OR (r.agendamento_id IS NULL AND r.respondido_em < now() - interval '90 days')\n  RETURNING r.id\n)\nSELECT (SELECT count(*) FROM velhas) AS consultas, (SELECT count(*) FROM cortados) AS resumos_cortados,\n       (SELECT count(*) FROM apagadas) AS respostas_apagadas;",
-        "options": {}
-      },
       "id": "46b3e375-f0e3-42e8-a1cd-2ea17b5b7dc5",
       "name": "Apagar respostas da pré-consulta",
       "type": "n8n-nodes-base.postgres",
@@ -36,6 +32,11 @@
         224,
         0
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Limpeza da pré-consulta (Lote 4): 90 dias depois do início da consulta, apaga as respostas guardadas e o trecho\n-- \"Pré-consulta: ...\" que criar_agendamento e aceitar_vaga (workflow 10) põem no fim do briefing. Vale para todas as\n-- clínicas, qualquer plano, com o botão ligado ou não. Só mexe nas consultas que têm respostas guardadas (as únicas\n-- que receberam o trecho). O corte começa na PRIMEIRA ocorrência de \"Pré-consulta: \" (no começo do briefing ou depois\n-- de um espaço) e vai até o fim; o que vem antes fica igual. Tudo numa operação só: rodar de novo não muda nada.\nWITH velhas AS (\n  SELECT DISTINCT r.agendamento_id AS id\n  FROM respostas_preconsulta r JOIN agendamentos a ON a.id = r.agendamento_id\n  WHERE a.inicio < now() - interval '90 days'\n), cortados AS (\n  UPDATE agendamentos a SET briefing = rtrim(regexp_replace(a.briefing, '(^|\\s)Pré-consulta: .*$', ''))\n  FROM velhas v\n  WHERE a.id = v.id AND a.briefing ~ '(^|\\s)Pré-consulta: '\n  RETURNING a.id\n), apagadas AS (\n  DELETE FROM respostas_preconsulta r\n  WHERE r.agendamento_id IN (SELECT id FROM velhas)\n     -- Resposta sem consulta ligada (não deveria existir): sai 90 dias depois de respondida.\n     OR (r.agendamento_id IS NULL AND r.respondido_em < now() - interval '90 days')\n  RETURNING r.id\n)\nSELECT (SELECT count(*) FROM velhas) AS consultas, (SELECT count(*) FROM cortados) AS resumos_cortados,\n       (SELECT count(*) FROM apagadas) AS respostas_apagadas;",
+        "options": {}
+      },
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -44,11 +45,6 @@
       }
     },
     {
-      "parameters": {
-        "content": "## Limpeza de dados\nTodo dia às 3h13 (Brasília).\n\n**Pré-consulta (Lote 4):** 90 dias depois do início da consulta, apaga as respostas guardadas (`respostas_preconsulta`) e o trecho \"Pré-consulta: …\" do fim do briefing. Todas as clínicas. Prazo citado na `privacidade.html` (seção 8).\n\nSe falhar, o workflow 01 avisa no Telegram.",
-        "height": 260,
-        "width": 420
-      },
       "id": "4d8d356d-d801-45aa-845b-de690fc7241c",
       "name": "Leia-me",
       "type": "n8n-nodes-base.stickyNote",
@@ -56,7 +52,12 @@
       "position": [
         -40,
         -300
-      ]
+      ],
+      "parameters": {
+        "content": "## Limpeza de dados\nTodo dia às 3h13 (Brasília).\n\n**Pré-consulta (Lote 4):** 90 dias depois do início da consulta, apaga as respostas guardadas (`respostas_preconsulta`) e o trecho \"Pré-consulta: …\" do fim do briefing. Todas as clínicas. Prazo citado na `privacidade.html` (seção 8).\n\nSe falhar, o workflow 01 avisa no Telegram.",
+        "height": 260,
+        "width": 420
+      }
     }
   ],
   "connections": {
@@ -73,9 +74,9 @@
     }
   },
   "settings": {
-    "executionOrder": "v1",
-    "timezone": "America/Sao_Paulo",
     "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
     "callerPolicy": "workflowsFromSameOwner"
   }
 }
