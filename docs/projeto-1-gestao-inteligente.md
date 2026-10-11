@@ -17,7 +17,7 @@ Este arquivo é a fonte da verdade do Projeto 1. Os Projetos 2 e 3 (Enterprise d
 
 ## Já funciona hoje (itens 1 a 12)
 
-Os itens configuráveis abaixo ainda não têm liga/desliga: isso entra junto com os lotes.
+Os itens configuráveis abaixo (3 a 9 e 11) têm liga/desliga por clínica na autoedição, em **Funções**, e vêm ligados. O 3 (fotos e PDFs) e o 7 (fila de espera) só funcionam no plano Gestão Inteligente; os itens com 🔒 ficam sempre ligados.
 
 - **1 · Atendimento por IA no WhatsApp** 🔒 — A IA responde os pacientes no número da clínica, a qualquer hora, de forma natural e no tom da clínica.
 - **2 · Respostas sobre a clínica** 🔒 — Preços, procedimentos, endereço e preparo para consultas, com base nas informações cadastradas pela clínica.
