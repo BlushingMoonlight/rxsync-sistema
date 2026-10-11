@@ -31,6 +31,10 @@ Content-Type: application/json
   ```
 - **Limites:** 60 chamadas aceitas por minuto e 5.000 por dia, por chave (colunas `limite_minuto` e `limite_dia` em `api_chaves`).
 - **Registro:** toda chamada (aceita ou recusada) fica em `api_uso` (chave, ação, resultado, data) por **90 dias** (workflow 03 apaga).
+- **Chave vazada (ou suspeita de vazamento): revogue na hora**, sem esperar: `SELECT rx_api_chave_revogar('rx_1234567');`
+  (o começo da chave aparece em `SELECT prefixo, nome, ultimo_uso_em FROM api_chaves WHERE revogada_em IS NULL;`).
+  A chave para de funcionar na chamada seguinte. Depois crie outra com `rx_api_chave_criar` e confira em `api_uso` o que
+  a chave vazada fez.
 
 ## Erros
 
@@ -95,8 +99,13 @@ Uma recusa do painel volta como `{"ok": true, "data": {"ok": false, "erro": "...
 
 **Campos protegidos** (não saem em `configuracoes_ver` e são recusados em `configuracoes_salvar`), porque dão acesso ou
 desviam dados — uma chave vazada não pode virar acesso ao painel nem ao assistente do dono:
-`email` (recebe o link do painel), `telefone` (responsável), `dono_whatsapp`, `dono_pode_editar`, `assistente_dono_ativa`
-(assistente do dono) e `whatsapp_alerta` (recebe avisos com dados de pacientes). Esses só mudam no painel.
+- **Acesso e dados:** `email` (recebe o link do painel), `telefone` (responsável), `dono_whatsapp`, `dono_pode_editar`,
+  `assistente_dono_ativa` (assistente do dono) e `whatsapp_alerta` (recebe avisos com dados de pacientes);
+- **Destinos externos dados ao paciente** (uma chave vazada não pode mandar pacientes para um site ou número falso):
+  `link_agendamento`, `link_agendamento_ativo`, `telefone_urgencia`, `numero_reserva`, `link_privacidade` e
+  `link_avaliacao_google`.
+
+Esses 12 só mudam no painel.
 
 ### Números da equipe (item 35)
 Já existe para toda clínica: o campo **`numeros_sem_ia`** (números separados por vírgula, só dígitos). Mensagens desses
