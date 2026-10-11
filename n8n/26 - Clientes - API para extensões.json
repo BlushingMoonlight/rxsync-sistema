@@ -259,7 +259,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ acao: $('Porteiro').first().json.acao_painel, token: String($json.token_autoedicao || ''), dados: $('Porteiro').first().json.dados }) }}",
+        "jsonBody": "={{ JSON.stringify({ acao: $('Porteiro').first().json.acao_painel, token: String($json.token_autoedicao || ''), dados: $('Porteiro').first().json.dados, origem: 'api' }) }}",
         "options": {
           "response": {
             "response": {

@@ -1,0 +1,410 @@
+{
+  "name": "27 - Clientes - Avisos de eventos",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "bb5136bd-4032-401b-9da3-cc6e4f267018",
+      "name": "A cada minuto",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Avisos de eventos (item 31): descarta os pendentes de clínica sem destino ligado (ou fora do Enterprise), pega até 20\n-- avisos vencidos e reserva cada um por 5 minutos (uma rodada demorada não manda o mesmo aviso duas vezes). Monta o corpo\n-- exato de cada aviso, guarda esse corpo e assina com o segredo da clínica, sem o segredo sair do banco:\n-- assinatura = HMAC-SHA256(segredo, momento + '.' + corpo).\nWITH descarte AS (\n  UPDATE avisos_saida SET status = 'descartado', ultimo_erro = 'destino desligado ou clínica fora do Enterprise'\n  WHERE status = 'pendente' AND NOT rx_aviso_ligado(cliente_id)\n  RETURNING 1\n), alvo AS (\n  SELECT s.id FROM avisos_saida s\n  WHERE s.status = 'pendente' AND s.proxima_em <= now() AND rx_aviso_ligado(s.cliente_id)\n  ORDER BY s.id LIMIT 20\n  FOR UPDATE SKIP LOCKED\n), corpo AS (\n  SELECT s.id, jsonb_build_object('aviso_id', s.aviso_id, 'evento', s.evento, 'origem', s.origem, 'ocorrido_em', s.criado_em,\n                                  'tentativa', s.tentativas + 1, 'dados', s.dados)::text AS c\n  FROM avisos_saida s JOIN alvo ON alvo.id = s.id\n), reserva AS (\n  UPDATE avisos_saida s SET proxima_em = now() + interval '5 minutes', ultimo_corpo = corpo.c\n  FROM corpo WHERE s.id = corpo.id\n  RETURNING s.id, s.aviso_id, s.evento, s.cliente_id, s.tentativas, corpo.c\n), momento AS (SELECT extract(epoch FROM now())::bigint::text AS t)\nSELECT r.id, r.aviso_id, r.evento, r.cliente_id, r.tentativas, d.url, r.c AS corpo, m.t AS momento,\n       rx_hmac_sha256(d.segredo, m.t || '.' || r.c) AS assinatura, (SELECT count(*) FROM descarte) AS descartados\nFROM reserva r JOIN avisos_destinos d ON d.cliente_id = r.cliente_id CROSS JOIN momento m\nORDER BY r.id;",
+        "options": {}
+      },
+      "id": "59a2e396-072a-40c0-ab9f-7c756697f015",
+      "name": "Pegar avisos a enviar",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        224,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-rxsync-assinatura",
+              "value": "={{ 't=' + $json.momento + ',v1=' + $json.assinatura }}"
+            },
+            {
+              "name": "x-rxsync-aviso",
+              "value": "={{ $json.aviso_id }}"
+            },
+            {
+              "name": "x-rxsync-evento",
+              "value": "={{ $json.evento }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ $json.corpo }}",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 10000
+        }
+      },
+      "id": "2b3858ab-7fb2-4a8a-a493-59b78b496a81",
+      "name": "Enviar aviso",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        448,
+        300
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Junta cada resposta ao seu aviso pela posição (o HTTP devolve 1 item por aviso, na mesma ordem).\n// Entregue = o destino respondeu 2xx. Sem resposta (tempo esgotado, endereço fora do ar) = falha, sem código.\nconst base = $('Pegar avisos a enviar').all();\nreturn $input.all().map((it, i) => {\n  const a = (base[i] || {}).json || {};\n  const r = it.json || {};\n  const cod = Number(r.statusCode || (r.error && r.error.httpCode) || 0) || 0;\n  const ok = cod >= 200 && cod < 300 && !r.error;\n  const erro = ok ? '' : (r.error ? String(r.error.message || r.error.description || r.error).slice(0, 300) : 'resposta ' + (cod || 'sem código'));\n  return { json: { id: a.id, aviso_id: a.aviso_id, evento: a.evento, cliente_id: a.cliente_id, ok, codigo: cod ? String(cod) : '', erro }, pairedItem: { item: i } };\n});"
+      },
+      "id": "9f960175-50e4-4854-abe8-80b6f84a596d",
+      "name": "Juntar resultado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Resultado do envio: 2xx = enviado. Senão, nova tentativa em 1 min, 5 min, 30 min, 2 h, 6 h e 12 h (6 novas tentativas,\n-- cerca de 21 horas); depois da 6ª nova tentativa sem sucesso, desiste (e o workflow avisa no Telegram).\nUPDATE avisos_saida SET\n  tentativas = tentativas + 1,\n  status = CASE WHEN $2::boolean THEN 'enviado' WHEN tentativas + 1 >= 7 THEN 'desistiu' ELSE 'pendente' END,\n  enviado_em = CASE WHEN $2::boolean THEN now() ELSE enviado_em END,\n  proxima_em = now() + CASE tentativas + 1 WHEN 1 THEN interval '1 minute' WHEN 2 THEN interval '5 minutes' WHEN 3 THEN interval '30 minutes'\n                              WHEN 4 THEN interval '2 hours' WHEN 5 THEN interval '6 hours' ELSE interval '12 hours' END,\n  ultimo_status = NULLIF($3::text, '')::int,\n  ultimo_erro = CASE WHEN $2::boolean THEN '' ELSE left($4::text, 300) END\nWHERE id = $1::bigint AND status = 'pendente'\nRETURNING id, aviso_id, cliente_id, evento, status, tentativas, ultimo_status, ultimo_erro;",
+        "options": {
+          "queryReplacement": "={{ [ String($json.id), $json.ok === true, $json.codigo || '', $json.erro || '' ] }}"
+        }
+      },
+      "id": "328af364-7aae-4879-ab2e-e54d63bf838a",
+      "name": "Registrar resultado",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        896,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f85a4d8a-f4ae-4f13-8a97-2fc6132dbe7e",
+              "leftValue": "={{ $json.status === 'desistiu' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "91fde41f-7fd5-4c36-b88a-27028d3c38b8",
+      "name": "Desistiu?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "alertas"
+            },
+            {
+              "name": "texto",
+              "value": "=⚠️ Aviso de evento NÃO entregue (7 tentativas em cerca de 21 horas)\n\nCliente: {{ $json.cliente_id }}\nEvento: {{ $json.evento }}\nAviso: {{ $json.aviso_id }}\nÚltima resposta: {{ $json.ultimo_status || 'sem resposta' }} {{ $json.ultimo_erro }}\n\nConfira o endereço do sistema da clínica (avisos_destinos) e fale com a clínica."
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "438d1df6-a372-4468-8799-99ad0d813e8e",
+      "name": "Notificar (aviso de evento não entregue)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1344,
+        220
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "avisos-teste",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "827db99e-1f40-423a-bc8e-63242571298a",
+      "name": "Webhook (teste de avisos)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        700
+      ],
+      "webhookId": "130818c7-fba6-4a5a-a5f8-6929bf869309"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Receptor de teste: separa a assinatura (t=momento,v1=assinatura) e o código do aviso. Quem confere é o banco.\nconst w = $input.first().json;\nconst h = w.headers || {};\nconst partes = Object.fromEntries(String(h['x-rxsync-assinatura'] || '').split(',').map(p => p.split('=')).filter(p => p.length === 2).map(p => [p[0].trim(), p[1].trim()]));\nconst corpo = w.body && typeof w.body === 'object' ? w.body : {};\nreturn [{ json: { aviso_id: String(h['x-rxsync-aviso'] || corpo.aviso_id || ''), momento: String(partes.t || ''), assinatura: String(partes.v1 || ''), corpo: JSON.stringify(corpo) }, pairedItem: { item: 0 } }];"
+      },
+      "id": "77f25223-bb2b-4f18-bf7f-879d427a046d",
+      "name": "Ler aviso de teste",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        700
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Receptor de teste (D15): só aceita aviso da clínica interna, com a assinatura certa sobre o corpo exato que foi enviado\n-- (o mesmo que chegou) e momento de até 5 minutos. Guarda o que chegou (apagado em 7 dias pelo workflow 03).\nWITH s AS (\n  SELECT s.aviso_id, s.evento, s.ultimo_corpo, d.segredo\n  FROM avisos_saida s\n  JOIN avisos_destinos d ON d.cliente_id = s.cliente_id\n  JOIN cadastro c ON c.cliente_id = s.cliente_id\n  WHERE s.aviso_id = $1::text AND btrim(COALESCE(c.interna, '')) = 'SIM' AND s.ultimo_corpo IS NOT NULL\n  LIMIT 1\n), chk AS (\n  SELECT s.aviso_id, s.evento,\n         ($2::text ~ '^[0-9]{9,12}$' AND abs(extract(epoch FROM now()) - $2::text::bigint) <= 300\n          AND rx_hmac_sha256(s.segredo, $2::text || '.' || s.ultimo_corpo) = $3::text\n          AND s.ultimo_corpo::jsonb = $4::jsonb) AS ok\n  FROM s\n), ins AS (\n  INSERT INTO avisos_teste_recebidos (aviso_id, evento, assinatura_ok, corpo)\n  SELECT chk.aviso_id, chk.evento, chk.ok, $4::jsonb FROM chk\n  RETURNING assinatura_ok\n)\nSELECT COALESCE((SELECT assinatura_ok FROM ins), false) AS ok;",
+        "options": {
+          "queryReplacement": "={{ [ $json.aviso_id, $json.momento, $json.assinatura, $json.corpo ] }}"
+        }
+      },
+      "id": "358af0a7-c301-463e-93ca-237024d2a6c4",
+      "name": "Conferir aviso de teste",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        448,
+        700
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: $json.ok === true }) }}",
+        "options": {
+          "responseCode": "={{ $json.ok === true ? 200 : 401 }}"
+        }
+      },
+      "id": "b95c0828-bfb2-4ec3-b5a9-8c136abe53b4",
+      "name": "Responder (teste de avisos)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        672,
+        700
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Avisos de eventos (item 31, Enterprise)\nA cada minuto, envia os avisos da fila `avisos_saida` (agendou, remarcou, cancelou — pelo gatilho da agenda; encaminhado e mensagem_equipe — pelo workflow 10) para o endereço da clínica (`avisos_destinos`).\n\n- Corpo assinado no banco: cabeçalho `x-rxsync-assinatura: t=<momento>,v1=<HMAC-SHA256(segredo, momento + '.' + corpo)>`; `x-rxsync-aviso` = código único (o destino ignora repetição).\n- 2xx = entregue. Senão, 6 novas tentativas (1 min, 5 min, 30 min, 2 h, 6 h, 12 h) e desiste com aviso no Telegram.\n- Destino só pela equipe RXSync: `SELECT rx_aviso_destino_definir('CLIENTE', 'https://...')` (devolve o segredo uma vez) e `rx_aviso_destino_desligar`.\n- Receptor de teste (`/webhook/avisos-teste`): só a clínica interna; guarda em `avisos_teste_recebidos` (7 dias).\n- Fila apagada em 30 dias (workflow 03).",
+        "height": 420,
+        "width": 640
+      },
+      "id": "e4097bc6-30be-466a-9350-8a1119f6162a",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -200
+      ]
+    }
+  ],
+  "connections": {
+    "A cada minuto": {
+      "main": [
+        [
+          {
+            "node": "Pegar avisos a enviar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pegar avisos a enviar": {
+      "main": [
+        [
+          {
+            "node": "Enviar aviso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar aviso": {
+      "main": [
+        [
+          {
+            "node": "Juntar resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Juntar resultado": {
+      "main": [
+        [
+          {
+            "node": "Registrar resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar resultado": {
+      "main": [
+        [
+          {
+            "node": "Desistiu?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Desistiu?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (aviso de evento não entregue)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Webhook (teste de avisos)": {
+      "main": [
+        [
+          {
+            "node": "Ler aviso de teste",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler aviso de teste": {
+      "main": [
+        [
+          {
+            "node": "Conferir aviso de teste",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir aviso de teste": {
+      "main": [
+        [
+          {
+            "node": "Responder (teste de avisos)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo",
+    "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "callerPolicy": "workflowsFromSameOwner",
+    "saveDataSuccessExecution": "none"
+  }
+}

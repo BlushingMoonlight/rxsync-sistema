@@ -96,10 +96,32 @@
         -300
       ],
       "parameters": {
-        "content": "## Limpeza de dados\nTodo dia às 3h13 (Brasília).\n\n**Pré-consulta (Lote 4):** 90 dias depois do início da consulta, apaga as respostas guardadas (`respostas_preconsulta`) e o trecho \"Pré-consulta: …\" do fim do briefing. Todas as clínicas. Prazo citado na `privacidade.html` (seção 8).\n\n**API (Lote 5):** apaga o registro de uso da API (`api_uso`) com mais de 90 dias.\n\n**Avisos (Lote 6):** apaga o registro de avisos de retorno e convites (`relacionamento_envios`) com mais de 400 dias.\n\nSe falhar, o workflow 01 avisa no Telegram.",
+        "content": "## Limpeza de dados\nTodo dia às 3h13 (Brasília).\n\n**Pré-consulta (Lote 4):** 90 dias depois do início da consulta, apaga as respostas guardadas (`respostas_preconsulta`) e o trecho \"Pré-consulta: …\" do fim do briefing. Todas as clínicas. Prazo citado na `privacidade.html` (seção 8).\n\n**API (Lote 5):** apaga o registro de uso da API (`api_uso`) com mais de 90 dias.\n\n**Avisos (Lote 6):** apaga o registro de avisos de retorno e convites (`relacionamento_envios`) com mais de 400 dias.\n\nSe falhar, o workflow 01 avisa no Telegram.\n- Fila de avisos de eventos (workflow 27): 30 dias. Avisos do receptor de teste: 7 dias.",
         "height": 260,
         "width": 420
       }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Avisos de eventos (item 31, workflow 27): a fila é apagada 30 dias depois do evento e os avisos recebidos pelo receptor\n-- de teste, 7 dias depois.\nWITH fila AS (DELETE FROM avisos_saida WHERE criado_em < now() - interval '30 days' RETURNING 1),\n     teste AS (DELETE FROM avisos_teste_recebidos WHERE recebido_em < now() - interval '7 days' RETURNING 1)\nSELECT (SELECT count(*) FROM fila) AS fila_apagados, (SELECT count(*) FROM teste) AS teste_apagados;",
+        "options": {}
+      },
+      "id": "fde338a6-7cac-43a2-be06-ade129cdb748",
+      "name": "Apagar fila de avisos de eventos",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        224,
+        600
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "executeOnce": true
     }
   ],
   "connections": {
@@ -118,6 +140,11 @@
           },
           {
             "node": "Apagar registro de avisos",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Apagar fila de avisos de eventos",
             "type": "main",
             "index": 0
           }
