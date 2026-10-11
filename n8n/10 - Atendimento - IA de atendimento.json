@@ -2283,6 +2283,17 @@
       }
     },
     {
+      "id": "9ac16385-3fdd-4c6f-9505-cd488c34621c",
+      "name": "Registrar convite (avaliação)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        -1232,
+        2336
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- Convite do Google dado na resposta da pesquisa (item 40): fica registrado para valer o limite de 1 convite a cada\n-- 365 dias por paciente. Status na_resposta: não é mensagem que a clínica inicia, então não conta nos limites do workflow 14.\nINSERT INTO relacionamento_envios (cliente_id, paciente_id, tipo, agendamento_id, status, motivo, conversa_id)\nSELECT $1::text, $2::text, 'google', NULLIF($3::text, '')::bigint, 'na_resposta', 'convite na resposta da pesquisa', NULLIF($4::text, '')::bigint\nWHERE $5::boolean AND $1::text <> '' AND $2::text <> '';",
@@ -2290,23 +2301,12 @@
           "queryReplacement": "={{ [ $('Classificar avaliação').first().json.cliente_id || '', $('Classificar avaliação').first().json.chave_paciente || '', String($('Classificar avaliação').first().json.agendamento_id ?? ''), String($('Classificar avaliação').first().json.conversa_id ?? ''), $('Classificar avaliação').first().json.convidar === true ] }}"
         }
       },
-      "id": "9ac16385-3fdd-4c6f-9505-cd488c34621c",
-      "name": "Registrar convite (avaliação)",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        -1232,
-        2336
-      ],
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "executeOnce": true,
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     }
   ],
   "connections": {
