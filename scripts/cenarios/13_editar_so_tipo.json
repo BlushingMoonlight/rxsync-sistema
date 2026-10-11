@@ -1,0 +1,9 @@
+{
+  "_sobre": "Workflow 13, tipo de consulta (item 24): \"Ler cadastro (ação)\" → \"Validar ação\" → \"Tipo de ação\" ao editar SÓ o tipo de uma consulta (banco: clínica 'mm' no modo médicos, token AAAAAAAAAAAAAAAAAAAAAAAAAAA4, dono_pode_editar = SIM; consulta 9002 da Dra. Ana, código 201, que tem os tipos 501 e 502). Esperado: o pedido ao painel (agenda_editar) leva tipo_consulta_id 501 E medico_id 201, lido da consulta no banco (o painel só aceita tipo junto com o médico). Depois, mande o corpo de saída ao workflow 24 para ver o fim recalculado pela duração do tipo.",
+  "inicio": "Ler cadastro (ação)",
+  "itens": [{}],
+  "ate": "Tipo de ação",
+  "fixos": {
+    "Webhook (ações)": [{ "body": { "token": "AAAAAAAAAAAAAAAAAAAAAAAAAAA4", "acao": "editar", "dados": { "id": 9002, "nome": "Paciente Retorno", "telefone": "11911110002", "servico": "Primeira consulta", "inicio": "2026-11-10T11:00:00-03:00", "fim": "2026-11-10T11:30:00-03:00", "observacoes": "", "encaixe": false, "medico_id": "", "tipo_consulta_id": "501" } } }]
+  }
+}
