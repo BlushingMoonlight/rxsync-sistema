@@ -1,0 +1,778 @@
+{
+  "name": "14 - Atendimento - Relacionamento",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 10
+            }
+          ]
+        }
+      },
+      "id": "cba4e282-1ece-451e-8b9e-55ce73c0c57e",
+      "name": "A cada 10 minutos",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "amount": "={{ 60 + Math.floor(Math.random() * 121) }}",
+        "unit": "seconds"
+      },
+      "id": "0809dbbd-be1a-49b9-a24a-ba07eeb2b6a0",
+      "name": "Esperar um pouco",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        300
+      ],
+      "webhookId": "fce43369-35cb-469b-8104-29b8a7f506b7"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Escolhe quem recebe aviso nesta rodada (Lote 6): 1 candidato por clínica, na ordem de preferência (retorno\n-- vencido antes do convite para quem sumiu). Quem for pulado fica registrado por 1 dia e a rodada seguinte escolhe outro.\n-- Clínica: ativa, fora do Essencial, com pelo menos um dos dois botões ligado, WhatsApp conectado e, no fuso dela,\n-- dia útil das 9h às 18h. Limites (só os enviados contam): por dia o da clínica (10 a 100; vazio = 30), mas no máximo\n-- 10 por dia nas 2 primeiras semanas de envio, e no máximo 5 por hora.\nWITH cli AS (\n  SELECT c.cliente_id, COALESCE(NULLIF(btrim(c.nome_exibicao), ''), c.cliente_id) AS nome_exibicao,\n         COALESCE((SELECT name FROM pg_timezone_names WHERE name = btrim(c.fuso_horario)), 'America/Sao_Paulo') AS tz,\n         upper(btrim(c.func_retorno)) = 'SIM' AS on_ret, upper(btrim(c.func_reativacao)) = 'SIM' AS on_reat,\n         CASE WHEN btrim(c.retorno_prazo_dias) ~ '^[0-9]{1,4}$' AND btrim(c.retorno_prazo_dias)::int > 0 THEN btrim(c.retorno_prazo_dias)::int END AS prazo_padrao,\n         CASE WHEN btrim(c.reativacao_dias) IN ('90', '180', '365') THEN btrim(c.reativacao_dias)::int ELSE 180 END AS dias_inativo,\n         CASE WHEN btrim(c.relac_limite_dia) ~ '^[0-9]{1,3}$' THEN least(100, greatest(10, btrim(c.relac_limite_dia)::int)) ELSE 30 END AS limite,\n         COALESCE(NULLIF(btrim(c.inbox_id_whatsapp), ''), NULLIF(btrim(c.inbox_id), '')) AS inbox_id\n  FROM cadastro c\n  WHERE upper(btrim(c.ativo)) = 'SIM' AND btrim(COALESCE(c.plano, '')) !~* '^essencial'\n    AND (upper(btrim(c.func_retorno)) = 'SIM' OR upper(btrim(c.func_reativacao)) = 'SIM')\n    AND COALESCE(btrim(c.instancia_evolution), '') <> ''\n), aberta AS (\n  SELECT cli.*,\n         (SELECT count(*) FROM relacionamento_envios e WHERE e.cliente_id = cli.cliente_id AND e.status = 'enviado'\n            AND (e.enviado_em AT TIME ZONE cli.tz)::date = (now() AT TIME ZONE cli.tz)::date) AS hoje,\n         (SELECT count(*) FROM relacionamento_envios e WHERE e.cliente_id = cli.cliente_id AND e.status = 'enviado'\n            AND e.enviado_em > now() - interval '1 hour') AS na_hora,\n         (SELECT min(e.enviado_em) FROM relacionamento_envios e WHERE e.cliente_id = cli.cliente_id AND e.status = 'enviado') AS primeiro\n  FROM cli\n  WHERE cli.inbox_id IS NOT NULL\n    AND EXTRACT(ISODOW FROM now() AT TIME ZONE cli.tz) BETWEEN 1 AND 5\n    AND EXTRACT(HOUR FROM now() AT TIME ZONE cli.tz) BETWEEN 9 AND 17\n), pode AS (\n  SELECT * FROM aberta\n  WHERE na_hora < 5\n    AND hoje < CASE WHEN primeiro IS NULL OR primeiro > now() - interval '14 days' THEN least(10, limite) ELSE limite END\n), pac AS (\n  -- Pacientes da clínica que podem receber (não pediram para parar), com a última consulta que JÁ aconteceu.\n  SELECT d.*, p.paciente_id, p.nome, p.telefone, u.id AS ult_id, u.inicio AS ult_inicio, u.medico_id AS ult_medico, u.tipo_consulta_id AS ult_tipo,\n         EXISTS (SELECT 1 FROM agendamentos f WHERE f.cliente_id = d.cliente_id AND f.paciente_id = p.paciente_id\n                   AND f.status = 'confirmado' AND f.inicio > now()) AS tem_futura,\n         (SELECT a.conversa_id FROM agendamentos a WHERE a.cliente_id = d.cliente_id AND a.paciente_id = p.paciente_id\n            AND a.conversa_id IS NOT NULL ORDER BY a.criado_em DESC LIMIT 1) AS conversa_id\n  FROM pode d\n  JOIN pacientes p ON p.cliente_id = d.cliente_id AND p.nao_contatar_em IS NULL AND rx_tel_chave(p.telefone) IS NOT NULL\n  JOIN LATERAL (SELECT a.id, a.inicio, a.medico_id, a.tipo_consulta_id FROM agendamentos a\n                WHERE a.cliente_id = d.cliente_id AND a.paciente_id = p.paciente_id AND a.status = 'confirmado'\n                  AND COALESCE(a.servico, '') <> 'BLOQUEIO' AND a.inicio < now()\n                ORDER BY a.inicio DESC LIMIT 1) u ON true\n), ret AS (\n  -- Retorno vencido (item 37): prazo do tipo da última consulta ou, sem tipo, o prazo padrão da clínica. Só avisa\n  -- retorno que venceu nos últimos 30 dias, e uma vez por consulta.\n  SELECT x.*, 'retorno'::text AS tipo, x.ult_id AS agendamento_id, 1 AS pref, x.vence AS ordem\n  FROM (SELECT pac.*, pac.ult_inicio + make_interval(days => COALESCE(NULLIF(t.prazo_retorno_dias, 0), pac.prazo_padrao)) AS vence\n        FROM pac LEFT JOIN tipos_consulta t ON t.id = pac.ult_tipo AND t.cliente_id = pac.cliente_id\n        WHERE pac.on_ret AND NOT pac.tem_futura) x\n  WHERE x.vence IS NOT NULL AND x.vence <= now() AND x.vence > now() - interval '30 days'\n    AND NOT EXISTS (SELECT 1 FROM relacionamento_envios e WHERE e.cliente_id = x.cliente_id AND e.paciente_id = x.paciente_id\n                      AND e.tipo = 'retorno' AND e.agendamento_id = x.ult_id\n                      AND (e.status IN ('enviado', 'parado') OR (e.status = 'pulado' AND e.enviado_em > now() - interval '1 day')))\n), reat AS (\n  -- Convite para quem sumiu (item 38): já consultou, a última consulta foi há mais de N dias, não tem consulta\n  -- futura nem marcação recente, não recebeu convite nesse período e não foi parado depois da última consulta.\n  SELECT pac.*, NULL::timestamptz AS vence, 'reativacao'::text AS tipo, pac.ult_id AS agendamento_id, 2 AS pref, pac.ult_inicio AS ordem\n  FROM pac\n  WHERE pac.on_reat AND NOT pac.tem_futura AND pac.ult_inicio < now() - make_interval(days => pac.dias_inativo)\n    AND NOT EXISTS (SELECT 1 FROM agendamentos a WHERE a.cliente_id = pac.cliente_id AND a.paciente_id = pac.paciente_id\n                      AND a.criado_em > now() - make_interval(days => pac.dias_inativo))\n    AND NOT EXISTS (SELECT 1 FROM relacionamento_envios e WHERE e.cliente_id = pac.cliente_id AND e.paciente_id = pac.paciente_id\n                      AND e.tipo = 'reativacao'\n                      AND ((e.status = 'enviado' AND e.enviado_em > now() - make_interval(days => pac.dias_inativo))\n                        OR (e.status = 'parado' AND e.enviado_em > pac.ult_inicio)\n                        OR (e.status = 'pulado' AND e.enviado_em > now() - interval '1 day')))\n    AND NOT EXISTS (SELECT 1 FROM ret WHERE ret.cliente_id = pac.cliente_id AND ret.paciente_id = pac.paciente_id)\n), todos AS (\n  SELECT * FROM ret UNION ALL SELECT * FROM reat\n), escolhidos AS (\n  SELECT t.*, row_number() OVER (PARTITION BY t.cliente_id ORDER BY t.pref, t.ordem, t.paciente_id) AS rn FROM todos t\n)\nSELECT e.cliente_id, e.nome_exibicao, e.tz, e.inbox_id, e.paciente_id, e.nome, e.telefone, e.tipo, e.agendamento_id, e.rn,\n       e.dias_inativo, e.conversa_id, 1 AS conta_id,\n       (SELECT m.nome FROM medicos m WHERE m.id = e.ult_medico AND m.cliente_id = e.cliente_id) AS medico_nome,\n       -- Convites já enviados depois da última consulta (para parar depois de 2 sem resposta).\n       COALESCE((SELECT json_agg(e2.enviado_em ORDER BY e2.enviado_em) FROM relacionamento_envios e2\n                 WHERE e2.cliente_id = e.cliente_id AND e2.paciente_id = e.paciente_id AND e2.tipo = 'reativacao'\n                   AND e2.status = 'enviado' AND e2.enviado_em > e.ult_inicio), '[]'::json) AS convites_anteriores\nFROM escolhidos e\nWHERE e.rn = 1\nORDER BY e.cliente_id, e.rn;\n",
+        "options": {}
+      },
+      "id": "8b0d41f9-5ef2-4afc-aadd-85377ccfad95",
+      "name": "Escolher envios",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        440,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "148598dc-f9fc-4fe8-8d38-c01a8166aa18",
+              "leftValue": "={{ !!$json.conversa_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "a7ebee3f-76ae-487b-b630-f3d7844062a8",
+      "name": "Tem conversa?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Só repassa os itens, para os próximos nós acharem cada um pela posição (o HTTP devolve 1 item por item recebido).\nreturn $input.all().map((it, i) => ({ json: it.json, pairedItem: { item: i } }));"
+      },
+      "id": "3d95b7f1-dfcb-494d-bbde-d39703db44f2",
+      "name": "Sem conversa",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://app.rxsync.com.br/api/v1/accounts/1/contacts/search?q={{ String($json.telefone || '').replace(/\\D/g, '').slice(-8) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "a162ea9e-8b2e-49ab-802b-08a262a67dc3",
+      "name": "Buscar contato",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        480
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "B9FHiff3DGB4kklv",
+          "name": "Chatwoot - Bot Assistente RXSync"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Contato do Chatwoot com o mesmo telefone (DDD + 8 finais, como em todo o sistema; auditoria #18).\nconst base = $('Sem conversa').all();\nconst dig = s => String(s == null ? '' : s).replace(/\\D/g, '');\nfunction par(s) { let d = dig(s); if (d.length >= 12 && d.startsWith('55')) d = d.slice(2); return d.length >= 10 ? d.slice(0, 2) + '|' + d.slice(-8) : null; }\nreturn $input.all().map((it, i) => {\n  const b = (base[i] || {}).json || {};\n  const r = it.json || {};\n  const lista = r.payload || r.data?.payload || [];\n  const alvo = par(b.telefone);\n  const ct = alvo ? (Array.isArray(lista) ? lista : []).find(c => par(c && c.phone_number) === alvo) : null;\n  return { json: { ...b, contato_id: ct && ct.id ? ct.id : null }, pairedItem: { item: i } };\n});"
+      },
+      "id": "9a583c39-e5e9-4567-9f77-3b49970f220b",
+      "name": "Pegar contato",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "bdfeb1eb-f6d6-4220-b717-2185951c5d99",
+              "leftValue": "={{ !!$json.contato_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "42e7bbda-704e-4241-bf93-5bd04aa630d0",
+      "name": "Achou contato?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1540,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Só repassa os itens, para os próximos nós acharem cada um pela posição (o HTTP devolve 1 item por item recebido).\nreturn $input.all().map((it, i) => ({ json: it.json, pairedItem: { item: i } }));"
+      },
+      "id": "a72039f8-150f-44fe-83fd-49e680249d67",
+      "name": "Com contato",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://app.rxsync.com.br/api/v1/accounts/1/contacts/{{ $json.contato_id }}/conversations",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "018e691f-c212-4225-a1ce-22a9d0423eca",
+      "name": "Buscar conversas do contato",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1980,
+        400
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "B9FHiff3DGB4kklv",
+          "name": "Chatwoot - Bot Assistente RXSync"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Conversa mais recente do contato na caixa do WhatsApp da clínica.\nconst base = $('Com contato').all();\nreturn $input.all().map((it, i) => {\n  const b = (base[i] || {}).json || {};\n  const r = it.json || {};\n  const lista = (r.payload || r.data?.payload || []).filter(c => String(c.inbox_id) === String(b.inbox_id)).sort((x, y) => y.id - x.id);\n  return { json: { ...b, conversa_id: lista.length ? lista[0].id : null }, pairedItem: { item: i } };\n});"
+      },
+      "id": "17a60e6c-8289-4ff2-9c3f-23dac105c967",
+      "name": "Escolher conversa",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "dd08a1bf-7466-4b91-aa87-58b5c6463c49",
+              "leftValue": "={{ !!$json.conversa_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "47992769-fa47-4ddc-8e59-46590011cb7d",
+      "name": "Achou conversa?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2420,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Sem conversa no WhatsApp da clínica: não dá para mandar agora (tenta de novo depois de 1 dia).\nreturn $input.all().map((it, i) => ({ json: { ...it.json, enviar: false, status: 'pulado', motivo: 'sem conversa no WhatsApp da clínica' }, pairedItem: { item: i } }));"
+      },
+      "id": "77faac99-b48c-4421-b056-cb2371023919",
+      "name": "Marcar sem conversa",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Só repassa os itens, para os próximos nós acharem cada um pela posição (o HTTP devolve 1 item por item recebido).\nreturn $input.all().map((it, i) => ({ json: it.json, pairedItem: { item: i } }));"
+      },
+      "id": "70501ec2-4591-4a35-96bb-ca498f133b96",
+      "name": "Preparar leitura",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://app.rxsync.com.br/api/v1/accounts/{{ $json.conta_id || 1 }}/conversations/{{ $json.conversa_id }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "3a676fd1-edf4-42f2-a8b7-4f4cd69f8802",
+      "name": "Ler conversa",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2860,
+        200
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "B9FHiff3DGB4kklv",
+          "name": "Chatwoot - Bot Assistente RXSync"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Decide, para cada candidato, se manda o aviso agora (Lote 6). Junta pela posição com \"Preparar leitura\".\n// Não manda: quem pediu para parar na conversa (fica parado), conversa acontecendo agora (tenta depois), convite para\n// quem conversou nos últimos N dias (tenta depois) e o 3º convite sem resposta (fica parado: 2 sem resposta e para).\n// Texto com o nome da pessoa, em uma de 3 versões sorteadas (W1), sempre com a opção de sair (B3).\nconst base = $('Preparar leitura').all();\nconst PARAR = /(\\bpar[ea]\\b|\\bsair\\b|n[aã]o quero|sem interesse|n[aã]o tenho interesse|me (remov|tir)|descadastr|spam|n[aã]o me (chame|mande|incomod))/i;\nconst agora = Math.floor(Date.now() / 1000);\nconst sorteia = l => l[Math.floor(Math.random() * l.length)];\nconst primeiroNome = n => { const p = String(n || '').trim().split(/\\s+/)[0] || ''; return p ? p.charAt(0).toUpperCase() + p.slice(1).toLowerCase() : ''; };\nconst SAIR = '\\n\\nSe não quiser mais receber esses avisos, responda SAIR.';\nreturn $input.all().map((it, i) => {\n  const b = (base[i] || {}).json || {};\n  const r = it.json || {};\n  const msgs = (r.payload || r.data?.payload || []).filter(m => m && !m.private && m.content).sort((x, y) => x.created_at - y.created_at);\n  const fim = (enviar, status, motivo, mensagem) => ({ json: { ...b, enviar, status, motivo, mensagem: mensagem || '' }, pairedItem: { item: i } });\n  if (r.error || !Array.isArray(r.payload || r.data?.payload)) return fim(false, 'pulado', 'conversa indisponível no Chatwoot');\n  const recebidas = msgs.filter(m => m.message_type === 0);\n  if (recebidas.slice(-5).some(m => PARAR.test(m.content))) return fim(false, 'parado', 'pediu para parar na conversa');\n  const ultima = msgs[msgs.length - 1];\n  if (ultima && agora - ultima.created_at < 2 * 3600) return fim(false, 'pulado', 'conversa em andamento');\n  const nome = primeiroNome(b.nome);\n  const oi = nome ? `Olá, ${nome}!` : 'Olá!';\n  const clinica = String(b.nome_exibicao || 'nossa clínica');\n  const comMedico = b.medico_nome ? ` com ${b.medico_nome}` : '';\n  if (b.tipo === 'reativacao') {\n    if (ultima && agora - ultima.created_at < Number(b.dias_inativo || 180) * 86400) return fim(false, 'pulado', 'conversou nos últimos dias');\n    const ultimaRecebida = recebidas.length ? recebidas[recebidas.length - 1].created_at : 0;\n    const semResposta = (b.convites_anteriores || []).filter(t => new Date(t).getTime() / 1000 > ultimaRecebida).length;\n    if (semResposta >= 2) return fim(false, 'parado', '2 convites sem resposta');\n    return fim(true, 'enviado', '', sorteia([\n      `${oi} Aqui é a assistente virtual de ${clinica}. Faz um tempo desde a sua última consulta com a gente. Se quiser marcar uma nova, é só responder por aqui que eu vejo os horários.`,\n      `${oi} Sou a assistente virtual de ${clinica}. Sentimos a sua falta por aqui! Quer que eu veja os horários disponíveis para uma nova consulta?`,\n      `${oi} Aqui é a assistente de ${clinica}. Já faz um tempinho desde a sua última consulta. Se quiser agendar, me responda que eu mostro os próximos horários.`\n    ]) + SAIR);\n  }\n  return fim(true, 'enviado', '', sorteia([\n    `${oi} Aqui é a assistente virtual de ${clinica}. Já está na hora do seu retorno${comMedico}. Quer que eu veja os horários disponíveis? É só responder por aqui.`,\n    `${oi} Sou a assistente virtual de ${clinica}. Pela sua última consulta${comMedico}, o seu retorno já pode ser marcado. Posso te mostrar os horários livres?`,\n    `${oi} Aqui é a assistente de ${clinica}. O prazo do seu retorno${comMedico} chegou. Se quiser, respondo com os próximos horários disponíveis.`\n  ]) + SAIR);\n});"
+      },
+      "id": "3a620583-c649-4aff-ba86-3104768e3e3d",
+      "name": "Decidir envio",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3080,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5d892413-8cd0-4a68-9f71-258bb8a38128",
+              "leftValue": "={{ $json.enviar === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "acf159ec-742f-4b59-8446-61ecb2f50076",
+      "name": "Vai enviar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3300,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://app.rxsync.com.br/api/v1/accounts/{{ $json.conta_id || 1 }}/conversations/{{ $json.conversa_id }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 15000
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "content",
+              "value": "={{ $json.mensagem }}"
+            },
+            {
+              "name": "message_type",
+              "value": "outgoing"
+            }
+          ]
+        }
+      },
+      "id": "b0b3cc1d-cd12-42cd-9471-94c859e7ab9c",
+      "name": "Enviar aviso",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3520,
+        100
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "B9FHiff3DGB4kklv",
+          "name": "Chatwoot - Bot Assistente RXSync"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Registro do aviso (Lote 6): enviado, com erro, pulado ou parado. Os limites e as regras do workflow 14 leem daqui.\nINSERT INTO relacionamento_envios (cliente_id, paciente_id, tipo, agendamento_id, status, motivo, conversa_id)\nVALUES ($1::text, $2::text, $3::text, NULLIF($4::text, '')::bigint, $5::text, left($6::text, 200), NULLIF($7::text, '')::bigint);",
+        "options": {
+          "queryReplacement": "={{ [ $('Decidir envio').item.json.cliente_id, $('Decidir envio').item.json.paciente_id, $('Decidir envio').item.json.tipo, String($('Decidir envio').item.json.agendamento_id ?? ''), 'enviado', '', String($('Decidir envio').item.json.conversa_id ?? '') ] }}"
+        }
+      },
+      "id": "dfb2d597-70a1-45d6-804d-a39aa3feec4c",
+      "name": "Registrar envio",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        3740,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO uso_mensagens (cliente_id, dia, recebidas, enviadas) VALUES ($1::text, (now() AT TIME ZONE 'America/Sao_Paulo')::date, $2::int, $3::int) ON CONFLICT (cliente_id, dia) DO UPDATE SET recebidas = uso_mensagens.recebidas + EXCLUDED.recebidas, enviadas = uso_mensagens.enviadas + EXCLUDED.enviadas, atualizado_em = now();",
+        "options": {
+          "queryReplacement": "={{ [ $('Decidir envio').item.json.cliente_id, 0, 1 ] }}"
+        }
+      },
+      "id": "4b6961d9-0291-4a4d-ac4a-4b30f0add21a",
+      "name": "Contar envio",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        3740,
+        160
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Registro do aviso (Lote 6): enviado, com erro, pulado ou parado. Os limites e as regras do workflow 14 leem daqui.\nINSERT INTO relacionamento_envios (cliente_id, paciente_id, tipo, agendamento_id, status, motivo, conversa_id)\nVALUES ($1::text, $2::text, $3::text, NULLIF($4::text, '')::bigint, $5::text, left($6::text, 200), NULLIF($7::text, '')::bigint);",
+        "options": {
+          "queryReplacement": "={{ [ $('Decidir envio').item.json.cliente_id, $('Decidir envio').item.json.paciente_id, $('Decidir envio').item.json.tipo, String($('Decidir envio').item.json.agendamento_id ?? ''), 'erro', 'falha ao enviar pelo Chatwoot', String($('Decidir envio').item.json.conversa_id ?? '') ] }}"
+        }
+      },
+      "id": "ca69c3aa-83e8-4bd5-b4dc-f52814ed7c6c",
+      "name": "Registrar erro",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        3740,
+        320
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Registro do aviso (Lote 6): enviado, com erro, pulado ou parado. Os limites e as regras do workflow 14 leem daqui.\nINSERT INTO relacionamento_envios (cliente_id, paciente_id, tipo, agendamento_id, status, motivo, conversa_id)\nVALUES ($1::text, $2::text, $3::text, NULLIF($4::text, '')::bigint, $5::text, left($6::text, 200), NULLIF($7::text, '')::bigint);",
+        "options": {
+          "queryReplacement": "={{ [ $json.cliente_id, $json.paciente_id, $json.tipo, String($json.agendamento_id ?? ''), $json.status, $json.motivo, String($json.conversa_id ?? '') ] }}"
+        }
+      },
+      "id": "1d0b36c9-db03-4864-b264-dd5cc0eddd40",
+      "name": "Registrar pulo",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        3520,
+        480
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Relacionamento (Lote 6, itens 37 e 38)\nA cada 10 minutos (depois de esperar 1 a 3 minutos, sorteado), escolhe **1 paciente por clínica**: retorno vencido (37) antes de convite para quem sumiu (38).\n\n- Só Gestão, com o botão ligado, WhatsApp conectado, dia útil das 9h às 18h (fuso da clínica).\n- Limites: o da clínica por dia (10–100; vazio = 30), **10/dia nas 2 primeiras semanas**, 5/hora.\n- Não manda: quem pediu para parar (SAIR / nao_contatar), conversa em andamento, convite para quem conversou há pouco, 3º convite sem resposta.\n- Texto sorteado entre 3 versões, sempre com \"responda SAIR\".\n- Registro em `relacionamento_envios` (apagado depois de 400 dias pelo workflow 03).",
+        "height": 360,
+        "width": 560
+      },
+      "id": "f5d5cdd8-cb2d-4cc0-aa11-9ce70f602808",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -160
+      ]
+    }
+  ],
+  "connections": {
+    "A cada 10 minutos": {
+      "main": [
+        [
+          {
+            "node": "Esperar um pouco",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar um pouco": {
+      "main": [
+        [
+          {
+            "node": "Escolher envios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escolher envios": {
+      "main": [
+        [
+          {
+            "node": "Tem conversa?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem conversa?": {
+      "main": [
+        [
+          {
+            "node": "Preparar leitura",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sem conversa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sem conversa": {
+      "main": [
+        [
+          {
+            "node": "Buscar contato",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar contato": {
+      "main": [
+        [
+          {
+            "node": "Pegar contato",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pegar contato": {
+      "main": [
+        [
+          {
+            "node": "Achou contato?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Achou contato?": {
+      "main": [
+        [
+          {
+            "node": "Com contato",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Marcar sem conversa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Com contato": {
+      "main": [
+        [
+          {
+            "node": "Buscar conversas do contato",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar conversas do contato": {
+      "main": [
+        [
+          {
+            "node": "Escolher conversa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escolher conversa": {
+      "main": [
+        [
+          {
+            "node": "Achou conversa?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Achou conversa?": {
+      "main": [
+        [
+          {
+            "node": "Preparar leitura",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Marcar sem conversa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar sem conversa": {
+      "main": [
+        [
+          {
+            "node": "Registrar pulo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar leitura": {
+      "main": [
+        [
+          {
+            "node": "Ler conversa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler conversa": {
+      "main": [
+        [
+          {
+            "node": "Decidir envio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decidir envio": {
+      "main": [
+        [
+          {
+            "node": "Vai enviar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vai enviar?": {
+      "main": [
+        [
+          {
+            "node": "Enviar aviso",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Registrar pulo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar aviso": {
+      "main": [
+        [
+          {
+            "node": "Registrar envio",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Contar envio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Registrar erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo",
+    "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "callerPolicy": "workflowsFromSameOwner",
+    "saveDataSuccessExecution": "none"
+  }
+}

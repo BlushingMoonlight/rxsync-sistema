@@ -13,12 +13,13 @@ Nome sempre no formato **`NN - Área - Nome`**. O número diz a área:
 | 00 | Sistema - Aplicar SQL (GitHub) | recebe do GitHub os arquivos de `sql/` e roda no banco |
 | 01 | Sistema - Alerta de erro | avisa no Telegram quando qualquer workflow falha |
 | 02 | Sistema - Notificações no Telegram | distribui os avisos internos entre os bots do Telegram |
-| 03 | Sistema - Limpeza de dados | todo dia às 3h13, apaga dados com prazo vencido (respostas da pré-consulta 90 dias depois da consulta; registro de uso da API depois de 90 dias) |
+| 03 | Sistema - Limpeza de dados | todo dia às 3h13, apaga dados com prazo vencido (respostas da pré-consulta 90 dias depois da consulta; registro de uso da API depois de 90 dias; registro de avisos depois de 400 dias) |
 | **10–19 · Atendimento** | | |
 | 10 | Atendimento - IA de atendimento | a assistente que conversa com os pacientes no WhatsApp |
 | 11 | Atendimento - Lembretes e fila de espera | lembretes de consulta e vagas da lista de espera |
 | 12 | Atendimento - Integração de agenda | sincroniza a agenda com a Reservio |
 | 13 | Atendimento - Assistente do dono | assistente de gestão do médico (painel e WhatsApp) |
+| 14 | Atendimento - Relacionamento | avisos de retorno vencido e convites para quem sumiu (Gestão, botões no painel) |
 | **20–29 · Clientes** | | |
 | 20 | Clientes - Cadastro | contratação e teste grátis vindos do site |
 | 21 | Clientes - Liberar onboarding | manda o link do formulário de implantação |
