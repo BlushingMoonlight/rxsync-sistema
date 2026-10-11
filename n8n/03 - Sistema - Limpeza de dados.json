@@ -96,7 +96,7 @@
         -300
       ],
       "parameters": {
-        "content": "## Limpeza de dados\nTodo dia às 3h13 (Brasília).\n\n**Pré-consulta (Lote 4):** 90 dias depois do início da consulta, apaga as respostas guardadas (`respostas_preconsulta`) e o trecho \"Pré-consulta: …\" do fim do briefing. Todas as clínicas. Prazo citado na `privacidade.html` (seção 8).\n\n**API (Lote 5):** apaga o registro de uso da API (`api_uso`) com mais de 90 dias.\n\n**Avisos (Lote 6):** apaga o registro de avisos de retorno e convites (`relacionamento_envios`) com mais de 400 dias.\n\nSe falhar, o workflow 01 avisa no Telegram.\n- Fila de avisos de eventos (workflow 27): 30 dias. Avisos do receptor de teste: 7 dias.",
+        "content": "## Limpeza de dados\nTodo dia às 3h13 (Brasília).\n\n**Pré-consulta (Lote 4):** 90 dias depois do início da consulta, apaga as respostas guardadas (`respostas_preconsulta`) e o trecho \"Pré-consulta: …\" do fim do briefing. Todas as clínicas. Prazo citado na `privacidade.html` (seção 8).\n\n**API (Lote 5):** apaga o registro de uso da API (`api_uso`) com mais de 90 dias.\n\n**Avisos (Lote 6):** apaga o registro de avisos de retorno e convites (`relacionamento_envios`) com mais de 400 dias.\n\nSe falhar, o workflow 01 avisa no Telegram.\n- Fila de avisos de eventos (workflow 27): 30 dias. Avisos do receptor de teste: 7 dias.\n- Pedidos de envio de mensagens pela API (workflow 28): 90 dias.",
         "height": 260,
         "width": 420
       }
@@ -122,6 +122,28 @@
           "name": "Postgres RXSync"
         }
       }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Pedidos de envio de mensagens pela API (item 32, workflow 28): apagados 90 dias depois do pedido (o texto já sai do\n-- banco quando o pedido termina).\nWITH apagados AS (DELETE FROM api_envios WHERE criado_em < now() - interval '90 days' AND status NOT IN ('na_fila', 'enviando') RETURNING 1)\nSELECT count(*) AS apagados FROM apagados;",
+        "options": {}
+      },
+      "id": "fdda4727-6eb8-4252-960e-fb026c927390",
+      "name": "Apagar pedidos de envio da API",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        224,
+        800
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "executeOnce": true
     }
   ],
   "connections": {
@@ -145,6 +167,11 @@
           },
           {
             "node": "Apagar fila de avisos de eventos",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Apagar pedidos de envio da API",
             "type": "main",
             "index": 0
           }

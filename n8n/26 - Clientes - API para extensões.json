@@ -30,7 +30,7 @@
         300
       ],
       "parameters": {
-        "jsCode": "// Porteiro da API (Lote 5, itens 33, 34 e 36): confere o formato da chave, a ação e os dados, antes do banco.\n// A chave vem no cabeçalho Authorization: Bearer rx_... (64 letras depois do rx_). Ela só é conferida no banco\n// (rx_api_autorizar), que guarda apenas a versão embaralhada.\nconst b = $json.body || {};\nconst h = $json.headers || {};\nconst recusa = (status, erro, mensagem) => [{ json: { _parar: true, status, resposta: { ok: false, erro, mensagem } } }];\nconst m = String(h.authorization || '').trim().match(/^Bearer\\s+(rx_[0-9a-f]{64})$/);\nif (!m) return recusa(401, 'chave', 'Chave ausente ou em formato errado. Use o cabeçalho Authorization: Bearer rx_...');\nconst acao = String(b.acao || '').trim();\nconst dados = b.dados && typeof b.dados === 'object' && !Array.isArray(b.dados) ? b.dados : {};\n// Ações do painel (workflow 24), chamadas por dentro com o mesmo Porteiro e as mesmas regras do painel.\n// Leitura (PR 1) e escrita na agenda e nas configurações (PR 2, item 34). Conta, assinatura, pagamento e\n// reenvio do link nunca entram aqui. Números da equipe (item 35) = campo numeros_sem_ia, em configuracoes_salvar.\nconst PAINEL = {\n  configuracoes_ver: 'abrir', agenda_listar: 'agenda_listar', agenda_grade_listar: 'agenda_grade_listar',\n  agenda_medicos_listar: 'agenda_medicos_listar', agenda_preconsulta_listar: 'agenda_preconsulta_listar',\n  agenda_feriados_ver: 'agenda_feriados_ver', agenda_fila: 'agenda_fila', agenda_avaliacoes: 'agenda_avaliacoes',\n  agenda_documentos: 'agenda_documentos', indicadores: 'indicadores',\n  configuracoes_salvar: 'salvar', agenda_criar: 'agenda_criar', agenda_editar: 'agenda_editar', agenda_cancelar: 'agenda_cancelar',\n  agenda_excluir: 'agenda_excluir', agenda_excluir_cancelados: 'agenda_excluir_cancelados', agenda_visto: 'agenda_visto',\n  agenda_documento_excluir: 'agenda_documento_excluir', agenda_grade_salvar: 'agenda_grade_salvar',\n  agenda_feriados_salvar: 'agenda_feriados_salvar', agenda_medico_salvar: 'agenda_medico_salvar',\n  agenda_medico_ativo: 'agenda_medico_ativo', agenda_tipo_salvar: 'agenda_tipo_salvar', agenda_tipo_ativo: 'agenda_tipo_ativo',\n  agenda_grade_medico_salvar: 'agenda_grade_medico_salvar', agenda_medico_funcao: 'agenda_medico_funcao',\n  agenda_pergunta_salvar: 'agenda_pergunta_salvar', agenda_pergunta_ativo: 'agenda_pergunta_ativo'\n};\nif (acao === 'paciente_consultar') {\n  const pid = String(dados.paciente_id ?? '').trim().toUpperCase();\n  const tel = String(dados.telefone ?? '').replace(/\\D/g, '');\n  if (pid && !/^P-[A-Z0-9]{3,12}$/.test(pid)) return recusa(400, 'dados', 'paciente_id inválido (ex.: P-7KQ3A).');\n  if (!pid && (tel.length < 10 || tel.length > 13)) return recusa(400, 'dados', 'Informe paciente_id ou telefone com DDD (10 a 13 dígitos).');\n  return [{ json: { _parar: false, chave: m[1], acao, tipo: 'paciente', paciente_id: pid, telefone: pid ? '' : tel } }];\n}\nif (!Object.prototype.hasOwnProperty.call(PAINEL, acao)) return recusa(400, 'acao', 'Ação inválida.');\n// configuracoes_salvar: só uma lista fechada de campos. Ficam de fora os que dão acesso ou desviam dados (e-mail que\n// recebe o link do painel, telefone do responsável, números e liga/desliga do assistente do dono e o WhatsApp que recebe\n// os avisos com dados de pacientes): uma chave vazada não pode virar acesso ao painel nem ao assistente do dono.\n// Também ficam de fora os destinos externos dados ao paciente (links de agendamento, privacidade e avaliação, telefone de\n// urgência e da recepção): uma chave vazada não pode mandar pacientes para um site ou número falso.\nconst CAMPOS_PERMITIDOS = [\"resp_tecnico_nome\", \"resp_tecnico_conselho\", \"sistema_gestao\", \"usuarios_painel\", \"nome_exibicao\", \"descricao_curta\", \"servicos\", \"nao_oferecemos\", \"profissionais\", \"como_chegar\", \"endereco_atendimento\", \"horario_funcionamento\", \"horario_humano\", \"pausa_humano_horas\", \"formas_pagamento\", \"convenios_parcerias\", \"politica_agendamento\", \"politica_precos\", \"tom_de_voz\", \"saudacao\", \"restricoes\", \"nunca_dizer\", \"gatilhos_escalonamento\", \"gatilhos_urgencia\", \"resposta_urgencia\", \"mensagem_fora_horario\", \"fuso_horario\", \"duracao_padrao_min\", \"antecedencia_minima_h\", \"janela_agendamento_dias\", \"buffer_min\", \"catalogo_de_vendas\", \"numeros_sem_ia\", \"lembrete_horarios\", \"followup_horas\", \"pesquisa_ativa\", \"pesquisa_horas\", \"pesquisa_nota_minima\", \"briefing_horario\", \"briefing_dias\", \"func_documentos\", \"func_agendamento\", \"func_briefing\", \"func_lembretes\", \"func_fila\", \"func_feriados\", \"func_reservio\", \"func_regras_linguagem\", \"func_reconhecer\", \"func_tipo_visita\", \"func_empilhamento\", \"func_medicos\", \"func_preconsulta\", \"func_retorno\", \"func_reativacao\", \"retorno_prazo_dias\", \"reativacao_dias\", \"relac_limite_dia\"];\nif (acao === 'configuracoes_salvar') {\n  const chaves = Object.keys(dados);\n  const proibidos = chaves.filter(k => !CAMPOS_PERMITIDOS.includes(k));\n  if (!chaves.length) return recusa(400, 'dados', 'Informe ao menos um campo para salvar.');\n  if (proibidos.length) return recusa(400, 'dados', 'Campo(s) que a API não pode alterar: ' + proibidos.slice(0, 10).join(', ') + '.');\n}\nreturn [{ json: { _parar: false, chave: m[1], acao, tipo: 'painel', acao_painel: PAINEL[acao], dados } }];"
+        "jsCode": "// Porteiro da API (Lote 5, itens 33, 34 e 36): confere o formato da chave, a ação e os dados, antes do banco.\n// A chave vem no cabeçalho Authorization: Bearer rx_... (64 letras depois do rx_). Ela só é conferida no banco\n// (rx_api_autorizar), que guarda apenas a versão embaralhada.\nconst b = $json.body || {};\nconst h = $json.headers || {};\nconst recusa = (status, erro, mensagem) => [{ json: { _parar: true, status, resposta: { ok: false, erro, mensagem } } }];\nconst m = String(h.authorization || '').trim().match(/^Bearer\\s+(rx_[0-9a-f]{64})$/);\nif (!m) return recusa(401, 'chave', 'Chave ausente ou em formato errado. Use o cabeçalho Authorization: Bearer rx_...');\nconst acao = String(b.acao || '').trim();\nconst dados = b.dados && typeof b.dados === 'object' && !Array.isArray(b.dados) ? b.dados : {};\n// Ações do painel (workflow 24), chamadas por dentro com o mesmo Porteiro e as mesmas regras do painel.\n// Leitura (PR 1) e escrita na agenda e nas configurações (PR 2, item 34). Conta, assinatura, pagamento e\n// reenvio do link nunca entram aqui. Números da equipe (item 35) = campo numeros_sem_ia, em configuracoes_salvar.\nconst PAINEL = {\n  configuracoes_ver: 'abrir', agenda_listar: 'agenda_listar', agenda_grade_listar: 'agenda_grade_listar',\n  agenda_medicos_listar: 'agenda_medicos_listar', agenda_preconsulta_listar: 'agenda_preconsulta_listar',\n  agenda_feriados_ver: 'agenda_feriados_ver', agenda_fila: 'agenda_fila', agenda_avaliacoes: 'agenda_avaliacoes',\n  agenda_documentos: 'agenda_documentos', indicadores: 'indicadores',\n  configuracoes_salvar: 'salvar', agenda_criar: 'agenda_criar', agenda_editar: 'agenda_editar', agenda_cancelar: 'agenda_cancelar',\n  agenda_excluir: 'agenda_excluir', agenda_excluir_cancelados: 'agenda_excluir_cancelados', agenda_visto: 'agenda_visto',\n  agenda_documento_excluir: 'agenda_documento_excluir', agenda_grade_salvar: 'agenda_grade_salvar',\n  agenda_feriados_salvar: 'agenda_feriados_salvar', agenda_medico_salvar: 'agenda_medico_salvar',\n  agenda_medico_ativo: 'agenda_medico_ativo', agenda_tipo_salvar: 'agenda_tipo_salvar', agenda_tipo_ativo: 'agenda_tipo_ativo',\n  agenda_grade_medico_salvar: 'agenda_grade_medico_salvar', agenda_medico_funcao: 'agenda_medico_funcao',\n  agenda_pergunta_salvar: 'agenda_pergunta_salvar', agenda_pergunta_ativo: 'agenda_pergunta_ativo'\n};\nif (acao === 'paciente_consultar') {\n  const pid = String(dados.paciente_id ?? '').trim().toUpperCase();\n  const tel = String(dados.telefone ?? '').replace(/\\D/g, '');\n  if (pid && !/^P-[A-Z0-9]{3,12}$/.test(pid)) return recusa(400, 'dados', 'paciente_id inválido (ex.: P-7KQ3A).');\n  if (!pid && (tel.length < 10 || tel.length > 13)) return recusa(400, 'dados', 'Informe paciente_id ou telefone com DDD (10 a 13 dígitos).');\n  return [{ json: { _parar: false, chave: m[1], acao, tipo: 'paciente', paciente_id: pid, telefone: pid ? '' : tel } }];\n}\n// Envio de mensagens (item 32): pedir e consultar. A conferência completa (texto, paciente, SAIR, limite) é no banco\n// (rx_api_mensagem), que recebe o cliente da chave, nunca do pedido.\nif (acao === 'mensagem_enviar' || acao === 'mensagem_consultar') return [{ json: { _parar: false, chave: m[1], acao, tipo: 'mensagem', dados } }];\nif (!Object.prototype.hasOwnProperty.call(PAINEL, acao)) return recusa(400, 'acao', 'Ação inválida.');\n// configuracoes_salvar: só uma lista fechada de campos. Ficam de fora os que dão acesso ou desviam dados (e-mail que\n// recebe o link do painel, telefone do responsável, números e liga/desliga do assistente do dono e o WhatsApp que recebe\n// os avisos com dados de pacientes): uma chave vazada não pode virar acesso ao painel nem ao assistente do dono.\n// Também ficam de fora os destinos externos dados ao paciente (links de agendamento, privacidade e avaliação, telefone de\n// urgência e da recepção): uma chave vazada não pode mandar pacientes para um site ou número falso.\nconst CAMPOS_PERMITIDOS = [\"resp_tecnico_nome\", \"resp_tecnico_conselho\", \"sistema_gestao\", \"usuarios_painel\", \"nome_exibicao\", \"descricao_curta\", \"servicos\", \"nao_oferecemos\", \"profissionais\", \"como_chegar\", \"endereco_atendimento\", \"horario_funcionamento\", \"horario_humano\", \"pausa_humano_horas\", \"formas_pagamento\", \"convenios_parcerias\", \"politica_agendamento\", \"politica_precos\", \"tom_de_voz\", \"saudacao\", \"restricoes\", \"nunca_dizer\", \"gatilhos_escalonamento\", \"gatilhos_urgencia\", \"resposta_urgencia\", \"mensagem_fora_horario\", \"fuso_horario\", \"duracao_padrao_min\", \"antecedencia_minima_h\", \"janela_agendamento_dias\", \"buffer_min\", \"catalogo_de_vendas\", \"numeros_sem_ia\", \"lembrete_horarios\", \"followup_horas\", \"pesquisa_ativa\", \"pesquisa_horas\", \"pesquisa_nota_minima\", \"briefing_horario\", \"briefing_dias\", \"func_documentos\", \"func_agendamento\", \"func_briefing\", \"func_lembretes\", \"func_fila\", \"func_feriados\", \"func_reservio\", \"func_regras_linguagem\", \"func_reconhecer\", \"func_tipo_visita\", \"func_empilhamento\", \"func_medicos\", \"func_preconsulta\", \"func_retorno\", \"func_reativacao\", \"retorno_prazo_dias\", \"reativacao_dias\", \"relac_limite_dia\"];\nif (acao === 'configuracoes_salvar') {\n  const chaves = Object.keys(dados);\n  const proibidos = chaves.filter(k => !CAMPOS_PERMITIDOS.includes(k));\n  if (!chaves.length) return recusa(400, 'dados', 'Informe ao menos um campo para salvar.');\n  if (proibidos.length) return recusa(400, 'dados', 'Campo(s) que a API não pode alterar: ' + proibidos.slice(0, 10).join(', ') + '.');\n}\nreturn [{ json: { _parar: false, chave: m[1], acao, tipo: 'painel', acao_painel: PAINEL[acao], dados } }];"
       }
     },
     {
@@ -310,10 +310,83 @@
         -260
       ],
       "parameters": {
-        "content": "## API para extensões (Lote 5)\nPOST /webhook/api · cabeçalho Authorization: Bearer rx_... · corpo {acao, dados}.\n\n1. **Porteiro** confere formato da chave, ação (lista fechada) e dados.\n2. **Conferir chave** (rx_api_autorizar): chave ativa, plano Enterprise, cliente ativo, limites; registra o uso.\n3. paciente_consultar → consulta no banco, só da clínica da chave.\n4. Agenda e configurações (leitura e escrita; nunca conta/assinatura/pagamento) → workflow 24 pelo endereço público, com o token do painel da clínica: passa pelo MESMO Porteiro e pela mesma conferência de token do painel.\n\nDocumentação: docs/api.md.",
+        "content": "## API para extensões (Lote 5)\nPOST /webhook/api · cabeçalho Authorization: Bearer rx_... · corpo {acao, dados}.\n\n1. **Porteiro** confere formato da chave, ação (lista fechada) e dados.\n2. **Conferir chave** (rx_api_autorizar): chave ativa, plano Enterprise, cliente ativo, limites; registra o uso.\n3. paciente_consultar → consulta no banco, só da clínica da chave.\n4. Agenda e configurações (leitura e escrita; nunca conta/assinatura/pagamento) → workflow 24 pelo endereço público, com o token do painel da clínica: passa pelo MESMO Porteiro e pela mesma conferência de token do painel.\n\nDocumentação: docs/api.md.\n- Envio de mensagens (item 32): `mensagem_enviar` e `mensagem_consultar` (banco: rx_api_mensagem; envio pelo workflow 28).",
         "height": 340,
         "width": 520
       }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "97944a2a-95ed-4a79-bdab-7fc47f4d65c9",
+              "leftValue": "={{ $('Porteiro').first().json.tipo }}",
+              "rightValue": "mensagem",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {},
+        "looseTypeValidation": true
+      },
+      "id": "18fba3f6-3b27-438c-90ae-5a3988ef9009",
+      "name": "É mensagem?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1210,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Envio de mensagens (item 32): pedir (mensagem_enviar) ou consultar (mensagem_consultar). O cliente vem da chave.\nSELECT rx_api_mensagem($1::text, $2::text, $3::jsonb) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $('Conferir chave').first().json.r.cliente_id, $('Porteiro').first().json.acao, JSON.stringify($('Porteiro').first().json.dados || {}) ] }}"
+        }
+      },
+      "id": "827d943b-a1e4-4966-9abf-a253002ecb82",
+      "name": "Pedir ou consultar mensagem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1430,
+        320
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Resposta do envio de mensagens, com o código HTTP que o banco decidiu. Falha do banco = 500.\nconst r = ($json || {}).r;\nif (!r || !r.resposta) return [{ json: { status: 500, resposta: { ok: false, erro: 'interno', mensagem: 'Não consegui registrar o pedido agora. Tente de novo.' } } }];\nreturn [{ json: { status: Number(r.status) || 200, resposta: r.resposta } }];"
+      },
+      "id": "8bd62bef-c0fa-4cfd-8c8d-9dfb0052f803",
+      "name": "Montar resposta da mensagem",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1650,
+        320
+      ]
     }
   ],
   "connections": {
@@ -408,7 +481,7 @@
         ],
         [
           {
-            "node": "Ler token do painel",
+            "node": "É mensagem?",
             "type": "main",
             "index": 0
           }
@@ -460,6 +533,46 @@
       ]
     },
     "Montar resposta do painel": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É mensagem?": {
+      "main": [
+        [
+          {
+            "node": "Pedir ou consultar mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ler token do painel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir ou consultar mensagem": {
+      "main": [
+        [
+          {
+            "node": "Montar resposta da mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar resposta da mensagem": {
       "main": [
         [
           {

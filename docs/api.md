@@ -3,8 +3,7 @@
 API da RXSync para os sistemas ligados a uma clínica **Enterprise** (hoje: o painel do Projeto 2 da Clínica Evoluir).
 O Enterprise **nunca** acessa o banco da RXSync: tudo passa por aqui. Workflow **26 - Clientes - API para extensões**.
 
-> Este documento descreve o núcleo (itens 33, 34, 35 e 36) e os **avisos de eventos (31)**. O envio de mensagens (32)
-> entra no PR seguinte.
+> Este documento descreve o núcleo (itens 33, 34, 35 e 36), os **avisos de eventos (31)** e o **envio de mensagens (32)**.
 
 ## Endereço e formato
 
@@ -126,6 +125,8 @@ de eventos**. Só para clínica **Enterprise** ativa, com o endereço cadastrado
 | `cancelou` | consulta confirmada foi cancelada | `consulta` |
 | `encaminhado` | a IA passou a conversa para a equipe | `conversa_id`, `tipo` (`urgencia` ou `atendimento`), `motivo` (resumo da IA), `paciente_ids` (códigos dos pacientes desse telefone) |
 | `mensagem_equipe` | chegou mensagem de um número da equipe (`numeros_sem_ia` ou `whatsapp_alerta`) | `conversa_id`, `telefone_equipe`, `texto` |
+| `mensagem_enviada` | uma mensagem pedida por `mensagem_enviar` saiu | `envio_id`, `chave`, `paciente_id`, `status`, `motivo` |
+| `mensagem_nao_enviada` | uma mensagem pedida por `mensagem_enviar` não saiu (erro, expirada, pediu SAIR ou sem conversa) | `envio_id`, `chave`, `paciente_id`, `status`, `motivo` |
 
 - `consulta`: `id`, `paciente_id`, `inicio`, `fim` (ISO 8601 no fuso da clínica), `status`, `medico_id`, `medico`, `tipo_consulta_id`, `tipo`.
   **Sem nome nem telefone do paciente**: busque com `paciente_consultar` (pelo `paciente_id`).
@@ -135,6 +136,9 @@ de eventos**. Só para clínica **Enterprise** ativa, com o endereço cadastrado
 - **A `origem` é só informativa. Não serve como garantia de segurança:** ela é um rótulo informado por quem gravou, não uma
   verificação. Não use a `origem` para decidir permissão, autoria ou se um aviso é verdadeiro. **O que garante que o aviso veio
   da RXSync é a assinatura** (abaixo); o resto (quem fez, se a consulta ainda vale) confira pela API.
+
+- **No plano Enterprise com avisos ligados, as mensagens dos números da equipe** (`numeros_sem_ia` e o `whatsapp_alerta`)
+  **vão para o sistema da clínica** (`mensagem_equipe`, com o texto). Cadastre nesses campos só números da equipe.
 
 ### O que chega
 
@@ -188,3 +192,42 @@ SELECT evento, origem, status, tentativas, ultimo_status, ultimo_erro, criado_em
   Ele confere a assinatura e guarda o que chegou em `avisos_teste_recebidos` (`assinatura_ok`), apagado em 7 dias.
 - **À prova de falha:** o gatilho da agenda nunca impede gravar uma consulta. Se o registro do aviso falhar, a consulta é
   gravada e o erro fica só no log do banco.
+
+## Envio de mensagens (item 32)
+
+O sistema da clínica pede, e a RXSync envia a mensagem pelo WhatsApp da clínica. Workflow **28 - Clientes - Envio de
+mensagens**.
+
+### `mensagem_enviar`
+```json
+{ "acao": "mensagem_enviar", "dados": { "paciente_id": "P-7KQ3A", "texto": "Seu exame chegou. Pode retirar na recepção.", "chave": "pedido-123" } }
+{ "acao": "mensagem_enviar", "dados": { "telefone": "11988887777", "texto": "..." } }
+```
+- `paciente_id` **ou** `telefone` (DDD + 8 finais, como no resto do sistema). `texto`: até **1.000 caracteres**, só texto, enviado
+  **exatamente** como veio (sem rodapé). `chave`: opcional (até 80 letras, números, `_ . : -`); **o mesmo `chave` em até 24 horas
+  não envia de novo** e devolve o mesmo envio, com `"repetido": true`.
+- Resposta: `{ "ok": true, "envio_id": "msg_...", "status": "na_fila" }`. A mensagem **entra numa fila**; não sai na hora.
+- Recusas: `400 dados` (texto, telefone ou chave); `404 paciente` (código que não é desta clínica); **`409 nao_contatar`**
+  (o paciente pediu para não receber mensagens, SAIR); **`429 limite`** (limite do dia, abaixo).
+
+### Regras do envio
+- **Só para quem já tem conversa** no WhatsApp da clínica. Sem conversa: `recusada`.
+- **Das 8h às 20h** no fuso da clínica, todos os dias (inclusive feriados). Fora disso, espera.
+- **Limite: 200 pedidos por dia** (50 por dia nas 2 primeiras semanas de uso), contados no pedido. **No máximo 30 envios por
+  hora**, e **1 a 3 minutos** entre as mensagens que a clínica inicia (somando os avisos automáticos de retorno e convites):
+  nunca duas com menos de 90 segundos.
+- **Quem pediu SAIR** é recusado no pedido e conferido de novo na hora de enviar.
+- **Erro no envio não tenta de novo** (a mensagem pode ter chegado; repetir mandaria duas vezes): fica `erro`. **O que não sai
+  em 24 horas** fica `expirada`.
+- Quando o paciente responde, **a assistente fica em pausa** naquela conversa pelo tempo de "Pausa quando a equipe responde"
+  do painel: a mensagem da API conta como mensagem da equipe.
+- Conta no uso de mensagens do mês. O texto é apagado do banco assim que o pedido termina; o pedido (sem o texto), em 90 dias.
+
+### `mensagem_consultar`
+```json
+{ "acao": "mensagem_consultar", "dados": { "envio_id": "msg_..." } }
+{ "acao": "mensagem_consultar", "dados": { "chave": "pedido-123" } }
+```
+Resposta: `{ "ok": true, "envio": { "envio_id", "chave", "paciente_id", "status", "motivo", "criado_em", "enviado_em" } }`, com
+`status` = `na_fila`, `enviando`, `enviada`, `erro`, `expirada` ou `recusada`. `404 envio` se não achar. O resultado também chega
+pelos avisos de eventos (`mensagem_enviada` / `mensagem_nao_enviada`), se a clínica tiver avisos ligados.
