@@ -2233,6 +2233,14 @@
       }
     },
     {
+      "id": "6e391ee8-36a3-4335-8e9c-0ce07e672910",
+      "name": "perguntas_vaga",
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.5,
+      "position": [
+        2160,
+        784
+      ],
       "parameters": {
         "descriptionType": "manual",
         "toolDescription": "Lista as perguntas que a clínica faz antes de aceitar a vaga oferecida pela lista de espera (PRÉ-CONSULTA), na ordem, com o código de cada uma e se é obrigatória. Só use se as instruções tiverem PRÉ-CONSULTA, quando a pessoa disser que quer a vaga. Retorna perguntas = lista (vazia = não há perguntas; chame aceitar_vaga direto), 'sem_oferta' (a oferta expirou ou não existe) ou 'desligado'.",
@@ -2242,14 +2250,6 @@
           "queryReplacement": "={{ [ $('Ler cadastro').first().json.cliente_id, $('Webhook').first().json.body.conversation.id, (!/^essencial/i.test(String($('Ler cadastro').first().json.plano || '')) && String($('Ler cadastro').first().json.func_preconsulta ?? '').trim().toUpperCase() === 'SIM' ? 'SIM' : 'NAO') ] }}"
         }
       },
-      "id": "6e391ee8-36a3-4335-8e9c-0ce07e672910",
-      "name": "perguntas_vaga",
-      "type": "n8n-nodes-base.postgresTool",
-      "typeVersion": 2.5,
-      "position": [
-        2160,
-        784
-      ],
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
