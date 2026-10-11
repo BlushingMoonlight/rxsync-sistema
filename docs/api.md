@@ -73,7 +73,7 @@ as regras e o formato da resposta são os mesmos do painel.
 | `agenda_medicos_listar` | — | médicos, tipos de consulta e grades |
 | `agenda_preconsulta_listar` | — | perguntas da pré-consulta |
 | `agenda_feriados_ver` | — | feriados e configuração |
-| `agenda_fila` | — | lista de espera |
+| `agenda_fila` | — | lista de espera (quem está aguardando ou recebeu oferta, até 100, da mais antiga para a mais nova): `nome`, `servico`, `preferencia`, `status` (`aguardando` ou `oferecida`), `criado_em`, `vaga_inicio` e os nomes `medico_preferido` (vazio = tanto faz; só aparece com agenda por médico e o médico ativo na agenda), `vaga_medico` e `vaga_tipo` (médico e tipo de consulta da vaga oferecida) |
 | `agenda_avaliacoes` | — | respostas da pesquisa de satisfação, com o código do paciente (`paciente_id`) e as notas anteriores dele (`anteriores`: até 5, `{nota, respondida_em}`) |
 | `agenda_documentos` | — | documentos lidos pela assistente |
 | `indicadores` | `dias` (7, 30 ou 90) | números do período |
