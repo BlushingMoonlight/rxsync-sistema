@@ -1,0 +1,48 @@
+{
+  "_sobre": "Workflow 10: \"Achar pacientes\" → \"Ler médicos\" → \"Montar\", para um telefone com dois pacientes e uma clínica com um médico só (banco: clínica 'um', médico 301, pacientes P-AAAA1 e P-BBBB2 no telefone 5511987654321). Esperado: \"Ler médicos\" roda uma vez e o Montar diz para usar o único médico sem perguntar.",
+  "inicio": "Achar pacientes",
+  "itens": [
+    {
+      "payload": []
+    }
+  ],
+  "ate": "Montar",
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "um",
+        "plano": "Gestao",
+        "func_empilhamento": ""
+      }
+    ],
+    "Webhook": [
+      {
+        "body": {
+          "conversation": {
+            "id": 1,
+            "meta": {
+              "sender": {
+                "phone_number": "+5511987654321"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "Verificar silêncio humano": [
+      {
+        "payload": []
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "Oi, quero marcar"
+      }
+    ],
+    "Juntar FAQ": [
+      {
+        "faq": ""
+      }
+    ]
+  }
+}

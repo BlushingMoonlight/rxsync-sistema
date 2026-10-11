@@ -2,15 +2,24 @@
 // Serve para testar uma ação nova pelo caminho inteiro (ex.: workflow 24: Porteiro → token → roteador →
 // consulta → resposta), e não só a consulta no banco.
 //
-// O que faz: começa no nó Webhook, segue as ligações do arquivo e roda de verdade os nós Code, IF, Switch
-// e Postgres (no banco local). Nós de aviso e chamadas externas (HTTP, e-mail, Telegram) NÃO rodam:
-// aparecem no caminho como "não simulado". Para no primeiro nó "Responder ...".
+// O que faz: segue as ligações do arquivo e roda de verdade os nós Code, IF, Switch e Postgres (no banco
+// local), item por item como o n8n:
+//   - Postgres roda uma vez POR ITEM recebido (com $json = aquele item), ou uma vez só se tiver executeOnce;
+//     "sempre devolver algo" (alwaysOutputData) devolve um item vazio quando nada volta;
+//   - Code roda uma vez para todos os itens (padrão) ou uma vez por item (modo runOnceForEachItem);
+//   - IF e Switch decidem item por item, e cada item segue pela sua saída.
+// Nós de aviso e chamadas externas (HTTP, e-mail, Telegram) NÃO rodam: aparecem no caminho como
+// "não simulado". Para no primeiro nó "Responder ...".
 //
 // Uso (precisa de um Postgres local e do pacote pg: `npm install --no-save pg`):
 //   node scripts/simular_workflow.mjs --preparar
 //       cria a estrutura no banco local: sql/historico/*.sql e depois sql/*.sql, em ordem
 //   node scripts/simular_workflow.mjs "n8n/24 - Clientes - Painel do cliente.json" '{"acao":"agenda_listar","token":"...","dados":{}}'
 //       simula a chamada; o segundo argumento é o corpo (body) que o site mandaria
+//   node scripts/simular_workflow.mjs "n8n/10 - ....json" --cenario=cenario.json
+//       começa no meio do workflow. cenario.json: {"inicio": "Nó", "itens": [{...}], "ate": "Nó",
+//       "fixos": {"Nó já rodado": [{...}]}}: "inicio" recebe "itens"; "fixos" são as saídas de nós de antes
+//       que o código consulta com $('Nó'); para depois de rodar "ate" e mostra a saída dele.
 // O banco vem das variáveis PGHOST, PGPORT, PGUSER e PGDATABASE. Por segurança, só aceita banco local
 // (localhost, 127.0.0.1 ou pasta de socket): nunca aponte para o banco de produção.
 // Cabeçalho enviado: x-rxsync-origem: rxsync-site-2026 (troque com --origem=...).
@@ -36,16 +45,20 @@ if (args[0] === '--preparar') {
   await db.end(); process.exit(0);
 }
 
+const opcao = nome => (args.find(a => a.startsWith(`--${nome}=`)) || '').slice(nome.length + 3);
 const [arquivo, corpo] = args.filter(a => !a.startsWith('--'));
-if (!arquivo || !corpo) { console.log('Uso: node scripts/simular_workflow.mjs "n8n/<arquivo>.json" \'<corpo JSON>\'  (ou --preparar)'); process.exit(1); }
-const origem = (args.find(a => a.startsWith('--origem=')) || '--origem=rxsync-site-2026').slice(9);
+const cenario = opcao('cenario') ? JSON.parse(fs.readFileSync(opcao('cenario'), 'utf8')) : null;
+if (!arquivo || (!corpo && !cenario)) {
+  console.log('Uso: node scripts/simular_workflow.mjs "n8n/<arquivo>.json" \'<corpo JSON>\'  |  --cenario=<arquivo.json>  |  --preparar'); process.exit(1);
+}
+const origem = opcao('origem') || 'rxsync-site-2026';
 const w = JSON.parse(fs.readFileSync(arquivo, 'utf8'));
 const N = Object.fromEntries(w.nodes.map(n => [n.name, n]));
 const saidas = {}; const caminho = [];
 const AF = (async () => {}).constructor;
 const $ = nome => {
   if (!saidas[nome]) throw new Error(`o nó "${nome}" ainda não rodou`);
-  return { first: () => saidas[nome][0] || { json: {} }, all: () => saidas[nome] };
+  return { first: () => saidas[nome][0] || { json: {} }, all: () => saidas[nome], item: saidas[nome][0] || { json: {} } };
 };
 // Expressões do n8n: "={{ ... }}" (valor) ou texto com {{ ... }} no meio.
 function avaliar(expr, json, input) {
@@ -70,36 +83,81 @@ function condicao(c, json, input) {
   throw new Error(`operação "${op}" não simulada`);
 }
 const proximos = (nome, saida) => ((w.connections[nome] || {}).main || [])[saida] || [];
+const comoItens = r => (Array.isArray(r) ? r : r == null ? [] : [r]).map(x => (x && typeof x === 'object' && 'json' in x ? x : { json: x }));
 
-let resposta, erro;
+// Roda um nó com os itens recebidos. Devolve { porSaida: [[itens da saída 0], [itens da saída 1], ...], vezes }.
+async function rodarNo(n, entrada) {
+  const tipo = n.type.split('.').pop();
+  const lista = n.executeOnce ? entrada.slice(0, 1) : entrada;
+  const inp = itens => ({ first: () => itens[0], all: () => itens, item: itens[0] });
+  if (tipo === 'code') {
+    const fn = new AF('$', '$input', '$json', '$getWorkflowStaticData', n.parameters.jsCode);
+    if (n.parameters.mode === 'runOnceForEachItem') {
+      let out = [];
+      for (const it of lista) out = out.concat(comoItens(await fn($, inp([it]), it.json, () => ({}))));
+      return { porSaida: [out], vezes: lista.length };
+    }
+    return { porSaida: [comoItens(await fn($, inp(lista), (lista[0] || {}).json || {}, () => ({})))], vezes: 1 };
+  }
+  if (tipo === 'if') {
+    const sim = [], nao = [];
+    for (const it of lista) (n.parameters.conditions.conditions.every(c => condicao(c, it.json, inp([it]))) ? sim : nao).push(it);
+    return { porSaida: [sim, nao], vezes: lista.length };
+  }
+  if (tipo === 'switch') {
+    const porSaida = [];
+    for (const it of lista) {
+      const i = n.parameters.rules.values.findIndex(r => r.conditions.conditions.every(c => condicao(c, it.json, inp([it]))));
+      if (i >= 0) (porSaida[i] = porSaida[i] || []).push(it);
+    }
+    return { porSaida, vezes: lista.length };
+  }
+  if (tipo === 'postgres') {
+    let out = [];
+    for (const it of lista) {
+      const q = avaliar(n.parameters.query, it.json, inp([it]));
+      const p = avaliar((n.parameters.options || {}).queryReplacement || '={{ [] }}', it.json, inp([it]));
+      out = out.concat((await db.query(q, p)).rows.map(x => ({ json: x })));
+    }
+    if (!out.length && n.alwaysOutputData) out = [{ json: {} }];
+    return { porSaida: [out], vezes: lista.length };
+  }
+  return null;
+}
+
+let resposta, erro, parada;
 try {
-  const inicio = w.nodes.find(n => n.type.endsWith('.webhook'));
-  saidas[inicio.name] = [{ json: { body: JSON.parse(corpo), headers: { 'x-rxsync-origem': origem } } }];
-  caminho.push(inicio.name);
-  const fila = proximos(inicio.name, 0).map(c => [c.node, saidas[inicio.name]]);
-  while (fila.length && resposta === undefined) {
-    const [nome, entrada] = fila.shift(); const n = N[nome]; const tipo = n.type.split('.').pop();
-    const json = (entrada[0] || {}).json || {}; const $input = { first: () => entrada[0], all: () => entrada };
-    let out = entrada, saida = 0;
-    if (tipo === 'code') out = await new AF('$', '$input', '$json', '$getWorkflowStaticData', n.parameters.jsCode)($, $input, json, () => ({}));
-    else if (tipo === 'if') saida = n.parameters.conditions.conditions.every(c => condicao(c, json, $input)) ? 0 : 1;
-    else if (tipo === 'switch') {
-      saida = n.parameters.rules.values.findIndex(r => r.conditions.conditions.every(c => condicao(c, json, $input)));
-      if (saida < 0) { caminho.push(nome + ' (nenhuma saída)'); break; }
-    } else if (tipo === 'postgres') {
-      const q = avaliar(n.parameters.query, json, $input);
-      const p = avaliar((n.parameters.options || {}).queryReplacement || '={{ [] }}', json, $input);
-      out = (await db.query(q, p)).rows.map(x => ({ json: x }));
-      if (!out.length && n.alwaysOutputData) out = [{ json: {} }];
-    } else if (tipo === 'respondToWebhook') {
-      const b = avaliar(n.parameters.responseBody, json, $input);
+  let fila;
+  if (cenario) {
+    for (const [nome, itens] of Object.entries(cenario.fixos || {})) saidas[nome] = comoItens(itens);
+    fila = [[cenario.inicio, comoItens(cenario.itens || [{}])]];
+  } else {
+    const inicio = w.nodes.find(n => n.type.endsWith('.webhook'));
+    saidas[inicio.name] = [{ json: { body: JSON.parse(corpo), headers: { 'x-rxsync-origem': origem } } }];
+    caminho.push(inicio.name);
+    fila = proximos(inicio.name, 0).map(c => [c.node, saidas[inicio.name]]);
+  }
+  while (fila.length && resposta === undefined && !parada) {
+    const [nome, entrada] = fila.shift(); const n = N[nome];
+    if (!n) throw new Error(`nó "${nome}" não existe`);
+    const tipo = n.type.split('.').pop();
+    if (tipo === 'respondToWebhook') {
+      const b = avaliar(n.parameters.responseBody, entrada[0].json, { first: () => entrada[0], all: () => entrada });
       resposta = typeof b === 'string' ? JSON.parse(b) : b; caminho.push(nome); break;
-    } else { caminho.push(nome + ' (não simulado)'); continue; }
-    saidas[nome] = out; caminho.push(nome + (tipo === 'if' || tipo === 'switch' ? ` [saída ${saida}]` : ''));
-    for (const c of proximos(nome, saida)) fila.push([c.node, out]);
+    }
+    const r = await rodarNo(n, entrada);
+    if (!r) { caminho.push(nome + ' (não simulado)'); continue; }
+    saidas[nome] = r.porSaida.flat().filter(Boolean);
+    const usadas = r.porSaida.map((x, i) => (x && x.length ? i : -1)).filter(i => i >= 0);
+    const info = `${r.vezes > 1 ? ` ×${r.vezes}` : ''}${tipo === 'if' || tipo === 'switch' ? ` [saída ${usadas.join(',') || 'nenhuma'}]` : ''}`;
+    caminho.push(nome + info);
+    if (cenario && nome === cenario.ate) { parada = nome; break; }
+    usadas.forEach(i => { for (const c of proximos(nome, i)) fila.push([c.node, r.porSaida[i]]); });
   }
 } catch (e) { erro = e.message; }
 await db.end();
 console.log('Caminho: ' + caminho.join(' → '));
-console.log(erro ? '❌ Erro: ' + erro : 'Resposta: ' + JSON.stringify(resposta));
+if (erro) console.log('❌ Erro: ' + erro);
+else if (parada) console.log(`Saída de "${parada}" (${saidas[parada].length} item(ns)): ` + JSON.stringify(saidas[parada].map(i => i.json)));
+else console.log('Resposta: ' + JSON.stringify(resposta));
 process.exit(erro ? 1 : 0);
