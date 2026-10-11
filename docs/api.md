@@ -75,7 +75,7 @@ as regras e o formato da resposta são os mesmos do painel.
 | `agenda_preconsulta_listar` | — | perguntas da pré-consulta |
 | `agenda_feriados_ver` | — | feriados e configuração |
 | `agenda_fila` | — | lista de espera |
-| `agenda_avaliacoes` | — | respostas da pesquisa de satisfação |
+| `agenda_avaliacoes` | — | respostas da pesquisa de satisfação, com o código do paciente (`paciente_id`) e as notas anteriores dele (`anteriores`: até 5, `{nota, respondida_em}`) |
 | `agenda_documentos` | — | documentos lidos pela assistente |
 | `indicadores` | `dias` (7, 30 ou 90) | números do período |
 
@@ -85,7 +85,7 @@ Uma recusa do painel volta como `{"ok": true, "data": {"ok": false, "erro": "...
 
 | Ação | O que faz |
 |---|---|
-| `configuracoes_salvar` | grava campos do painel de uma **lista fechada** (os mesmos que `configuracoes_ver` devolve, inclusive os botões `func_*`). Campo fora da lista = erro `dados` e **nada** é gravado |
+| `configuracoes_salvar` | grava campos do painel de uma **lista fechada** (os mesmos que `configuracoes_ver` devolve, inclusive os botões `func_*` e os ajustes do relacionamento: `retorno_prazo_dias`, `reativacao_dias`, `relac_limite_dia`). Campo fora da lista = erro `dados` e **nada** é gravado |
 | `agenda_criar`, `agenda_editar`, `agenda_cancelar` | marcar, remarcar e cancelar (a edição leva os campos completos da consulta, como no painel) |
 | `agenda_excluir`, `agenda_excluir_cancelados` | excluir consulta cancelada (apaga as respostas da pré-consulta dela) |
 | `agenda_visto` | marcar como vistas as consultas novas marcadas pela IA |

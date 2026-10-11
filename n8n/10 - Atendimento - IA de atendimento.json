@@ -1491,7 +1491,7 @@
         624
       ],
       "parameters": {
-        "toolDescription": "Registra a nota que a pessoa deu na pesquisa de satisfação enviada depois da consulta (pergunta 'De 0 a 10, que nota você dá?'). Chame quando ela responder a essa pergunta com uma nota. Retorna resultado = 'promotor' (com link para avaliar no Google, se houver), 'neutro', 'detrator' ou 'sem_pesquisa', e a instrução do que dizer.",
+        "toolDescription": "Registra a nota que a pessoa deu na pesquisa de satisfação enviada depois da consulta (pergunta 'De 0 a 10, que nota você dá?'). Chame quando ela responder a essa pergunta com uma nota. Retorna resultado = 'promotor', 'neutro', 'detrator' ou 'sem_pesquisa', o link para avaliar no Google (quando houver, para qualquer nota) e a instrução do que dizer.",
         "method": "POST",
         "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/avaliacao",
         "sendBody": true,
@@ -1560,7 +1560,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "WITH alvo AS (\n  SELECT id FROM agendamentos\n  WHERE cliente_id = $1::text AND conversa_id = $2::bigint AND $5::boolean\n    AND pesquisa_enviada_em > now() - interval '7 days' AND pesquisa_nota IS NULL\n    AND COALESCE(pesquisa_comentario, '') NOT LIKE 'não enviada%'\n  ORDER BY pesquisa_enviada_em DESC LIMIT 1\n)\nUPDATE agendamentos a SET pesquisa_nota = $3::smallint, pesquisa_respondida_em = now(), pesquisa_comentario = NULLIF($4::text, '')\nFROM alvo WHERE a.id = alvo.id\nRETURNING a.id, a.nome_paciente, a.servico, a.inicio;",
+        "query": "-- Grava a nota da pesquisa na consulta desta conversa e diz se o paciente pode receber o convite do Google (item 40):\n-- no máximo 1 convite a cada 365 dias por paciente (pelo código e pelo telefone, DDD + 8 finais) e nunca para quem pediu\n-- para não receber avisos (nao_contatar_em).\nWITH alvo AS (\n  SELECT id FROM agendamentos\n  WHERE cliente_id = $1::text AND conversa_id = $2::bigint AND $5::boolean\n    AND pesquisa_enviada_em > now() - interval '7 days' AND pesquisa_nota IS NULL\n    AND COALESCE(pesquisa_comentario, '') NOT LIKE 'não enviada%'\n  ORDER BY pesquisa_enviada_em DESC LIMIT 1\n), upd AS (\n  UPDATE agendamentos a SET pesquisa_nota = $3::smallint, pesquisa_respondida_em = now(), pesquisa_comentario = NULLIF($4::text, '')\n  FROM alvo WHERE a.id = alvo.id\n  RETURNING a.id, a.nome_paciente, a.servico, a.inicio, a.cliente_id, a.paciente_id, rx_tel_chave(a.telefone_paciente) AS tel\n)\nSELECT u.id, u.nome_paciente, u.servico, u.inicio,\n       COALESCE(u.paciente_id, 'tel:' || u.tel, '') AS chave_paciente,\n       NOT EXISTS (SELECT 1 FROM relacionamento_envios e WHERE e.cliente_id = u.cliente_id AND e.tipo = 'google'\n                     AND e.status IN ('enviado', 'erro', 'na_resposta') AND e.enviado_em > now() - interval '365 days'\n                     AND (e.paciente_id = u.paciente_id OR e.paciente_id = 'tel:' || u.tel\n                       OR e.paciente_id IN (SELECT p.paciente_id FROM pacientes p WHERE p.cliente_id = u.cliente_id AND rx_tel_chave(p.telefone) = u.tel)))\n       AND NOT EXISTS (SELECT 1 FROM pacientes p WHERE p.cliente_id = u.cliente_id AND p.nao_contatar_em IS NOT NULL\n                         AND (p.paciente_id = u.paciente_id OR rx_tel_chave(p.telefone) = u.tel)) AS pode_convidar\nFROM upd u;",
         "options": {
           "queryReplacement": "={{ [ $json.cliente_id, $json.conversa_id || '0', $json.nota == null ? 0 : $json.nota, $json.comentario, $json.ok ] }}"
         }
@@ -1582,7 +1582,7 @@
         2176
       ],
       "parameters": {
-        "jsCode": "const m = $('Montar avaliação').first().json;\nconst r = $input.first().json || {};\nif (!m.ok || !r.id) return [{ json: { resultado: 'sem_pesquisa', instrucao: 'Não há pesquisa de satisfação pendente nesta conversa. Responda normalmente.', baixa: false } }];\nlet resultado, instrucao, link = '';\nif (m.nota >= m.min) {\n  resultado = 'promotor'; link = m.link;\n  instrucao = link\n    ? 'Agradeça de coração em uma frase e convide a pessoa a deixar essa avaliação no Google, dizendo que leva 1 minuto, com este link exato: ' + link + '. Não insista depois.'\n    : 'Agradeça de coração em uma frase. Não peça mais nada.';\n} else if (m.nota <= 6) {\n  resultado = 'detrator';\n  instrucao = 'Peça desculpas com sinceridade, sem justificar, pergunte o que aconteceu e diga que a equipe vai olhar isso pessoalmente. Não envie link. Quando a pessoa contar o que houve, chame acionar_equipe (tipo atendimento) com o resumo.';\n} else {\n  resultado = 'neutro';\n  instrucao = 'Agradeça e pergunte, em uma frase, o que poderia ter sido melhor. Não envie link.';\n}\nconst quando = r.inicio ? new Date(r.inicio).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';\nconst texto = `⭐ Avaliação baixa no WhatsApp da clínica\\n\\nPaciente: ${r.nome_paciente || 'não identificado'}\\nTelefone: ${m.telefone}\\nConsulta: ${[r.servico, quando].filter(Boolean).join(', ') || '-'}\\nNota: ${m.nota} de 10${m.comentario ? '\\nComentário: ' + m.comentario : ''}\\n\\nA assistente pediu desculpas e perguntou o que houve. Vale a equipe retornar pessoalmente.\\n\\n— Assistente RXSync`;\nconst nota_interna = `⭐ Avaliação baixa: nota ${m.nota} de 10${m.comentario ? ' — \"' + m.comentario + '\"' : ''}. Aviso enviado para ${m.alerta || 'NENHUM NÚMERO: whatsapp_alerta vazio no cadastro'}.`;\nreturn [{ json: { resultado, link, instrucao, baixa: resultado === 'detrator', texto, nota_interna, numero: m.alerta, instancia: m.instancia, conta_id: m.conta_id, conversa_id: m.conversa_id } }];\n"
+        "jsCode": "const m = $('Montar avaliação').first().json;\nconst r = $input.first().json || {};\nif (!m.ok || !r.id) return [{ json: { resultado: 'sem_pesquisa', instrucao: 'Não há pesquisa de satisfação pendente nesta conversa. Responda normalmente.', baixa: false, convidar: false } }];\n// Convite do Google (item 40): para QUALQUER nota, com o mesmo texto neutro (regra do Google: não pode pedir avaliação só a\n// quem gostou). Só com o link cadastrado e se o \"Gravar nota\" liberou (1 a cada 365 dias por paciente; não para quem pediu\n// para não receber avisos).\nconst link = m.link && r.pode_convidar === true ? m.link : '';\nconst convite = link ? 'Se quiser, você também pode deixar sua opinião sobre a clínica no Google. Leva 1 minuto: ' + link : '';\nconst _fimConvite = convite ? ' Depois, escreva exatamente esta frase, sem mudar nada: \"' + convite + '\". Não insista depois.' : ' Não envie link.';\nlet resultado, instrucao;\nif (m.nota >= m.min) {\n  resultado = 'promotor';\n  instrucao = convite ? 'Agradeça de coração em uma frase.' + _fimConvite : 'Agradeça de coração em uma frase. Não peça mais nada.';\n} else if (m.nota <= 6) {\n  resultado = 'detrator';\n  instrucao = 'Peça desculpas com sinceridade, sem justificar, pergunte o que aconteceu e diga que a equipe vai olhar isso pessoalmente.' + _fimConvite + ' Quando a pessoa contar o que houve, chame acionar_equipe (tipo atendimento) com o resumo.';\n} else {\n  resultado = 'neutro';\n  instrucao = 'Agradeça e pergunte, em uma frase, o que poderia ter sido melhor.' + _fimConvite;\n}\nconst quando = r.inicio ? new Date(r.inicio).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';\nconst texto = `⭐ Avaliação baixa no WhatsApp da clínica\\n\\nPaciente: ${r.nome_paciente || 'não identificado'}\\nTelefone: ${m.telefone}\\nConsulta: ${[r.servico, quando].filter(Boolean).join(', ') || '-'}\\nNota: ${m.nota} de 10${m.comentario ? '\\nComentário: ' + m.comentario : ''}\\n\\nA assistente pediu desculpas e perguntou o que houve. Vale a equipe retornar pessoalmente.\\n\\n— Assistente RXSync`;\nconst nota_interna = `⭐ Avaliação baixa: nota ${m.nota} de 10${m.comentario ? ' — \"' + m.comentario + '\"' : ''}. Aviso enviado para ${m.alerta || 'NENHUM NÚMERO: whatsapp_alerta vazio no cadastro'}.`;\nreturn [{ json: { resultado, link, instrucao, baixa: resultado === 'detrator', texto, nota_interna, numero: m.alerta, instancia: m.instancia, conta_id: m.conta_id, conversa_id: m.conversa_id,\n  convidar: !!convite, cliente_id: m.cliente_id, chave_paciente: r.chave_paciente || '', agendamento_id: r.id } }];\n"
       }
     },
     {
@@ -2281,6 +2281,32 @@
           "name": "Postgres RXSync"
         }
       }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Convite do Google dado na resposta da pesquisa (item 40): fica registrado para valer o limite de 1 convite a cada\n-- 365 dias por paciente. Status na_resposta: não é mensagem que a clínica inicia, então não conta nos limites do workflow 14.\nINSERT INTO relacionamento_envios (cliente_id, paciente_id, tipo, agendamento_id, status, motivo, conversa_id)\nSELECT $1::text, $2::text, 'google', NULLIF($3::text, '')::bigint, 'na_resposta', 'convite na resposta da pesquisa', NULLIF($4::text, '')::bigint\nWHERE $5::boolean AND $1::text <> '' AND $2::text <> '';",
+        "options": {
+          "queryReplacement": "={{ [ $('Classificar avaliação').first().json.cliente_id || '', $('Classificar avaliação').first().json.chave_paciente || '', String($('Classificar avaliação').first().json.agendamento_id ?? ''), String($('Classificar avaliação').first().json.conversa_id ?? ''), $('Classificar avaliação').first().json.convidar === true ] }}"
+        }
+      },
+      "id": "9ac16385-3fdd-4c6f-9505-cd488c34621c",
+      "name": "Registrar convite (avaliação)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -1232,
+        2336
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -3025,7 +3051,7 @@
         ],
         [
           {
-            "node": "Responder avaliação",
+            "node": "Registrar convite (avaliação)",
             "type": "main",
             "index": 0
           }
@@ -3058,7 +3084,7 @@
       "main": [
         [
           {
-            "node": "Responder avaliação",
+            "node": "Registrar convite (avaliação)",
             "type": "main",
             "index": 0
           }
@@ -3330,6 +3356,17 @@
           {
             "node": "Agente IA",
             "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar convite (avaliação)": {
+      "main": [
+        [
+          {
+            "node": "Responder avaliação",
+            "type": "main",
             "index": 0
           }
         ]

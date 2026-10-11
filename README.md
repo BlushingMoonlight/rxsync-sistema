@@ -16,10 +16,10 @@ Nome sempre no formato **`NN - Área - Nome`**. O número diz a área:
 | 03 | Sistema - Limpeza de dados | todo dia às 3h13, apaga dados com prazo vencido (respostas da pré-consulta 90 dias depois da consulta; registro de uso da API depois de 90 dias; registro de avisos depois de 400 dias) |
 | **10–19 · Atendimento** | | |
 | 10 | Atendimento - IA de atendimento | a assistente que conversa com os pacientes no WhatsApp |
-| 11 | Atendimento - Lembretes e fila de espera | lembretes de consulta e vagas da lista de espera |
+| 11 | Atendimento - Lembretes e fila de espera | lembretes de consulta, vagas da lista de espera e pesquisa de satisfação (no máximo 1 a cada 30 dias por paciente) |
 | 12 | Atendimento - Integração de agenda | sincroniza a agenda com a Reservio |
 | 13 | Atendimento - Assistente do dono | assistente de gestão do médico (painel e WhatsApp) |
-| 14 | Atendimento - Relacionamento | avisos de retorno vencido e convites para quem sumiu (Gestão, botões no painel) |
+| 14 | Atendimento - Relacionamento | avisos de retorno vencido e convites para quem sumiu (Gestão, botões no painel) e convite do Google 2 dias depois da pesquisa sem resposta |
 | **20–29 · Clientes** | | |
 | 20 | Clientes - Cadastro | contratação e teste grátis vindos do site |
 | 21 | Clientes - Liberar onboarding | manda o link do formulário de implantação |
