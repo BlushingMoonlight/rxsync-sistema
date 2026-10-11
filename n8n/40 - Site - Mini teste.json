@@ -97,7 +97,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "WITH lim AS (\n  SELECT\n    (SELECT count(*) FROM mini_teste WHERE telefone = $1::text AND criado_em > now() - interval '24 hours')::int AS por_telefone,\n    (SELECT count(*) FROM mini_teste WHERE ip_hash = md5($8::text || ':rxsync') AND $8::text <> '' AND criado_em > now() - interval '24 hours')::int AS por_ip,\n    (SELECT count(*) FROM mini_teste WHERE criado_em > now() - interval '24 hours')::int AS total\n), limpeza AS (\n  DELETE FROM mini_teste WHERE criado_em < now() - interval '90 days'\n), novo AS (\n  INSERT INTO mini_teste (telefone, clinica, especialidade, profissionais, config, agenda, origem, ip_hash)\n  SELECT $1::text, $2::text, $3::text, $4::jsonb, $5::jsonb, $6::jsonb, $7::text, md5($8::text || ':rxsync')\n  FROM lim WHERE lim.por_telefone < 3 AND lim.por_ip < 8 AND lim.total < 300\n  RETURNING id\n)\nSELECT (SELECT id::text FROM novo) AS id, lim.por_telefone, lim.por_ip, lim.total FROM lim;",
+        "query": "WITH lim AS (\n  SELECT\n    (SELECT count(*) FROM mini_teste WHERE telefone = $1::text AND criado_em > now() - interval '24 hours')::int AS por_telefone,\n    (SELECT count(*) FROM mini_teste WHERE ip_hash = md5($8::text || ':rxsync') AND $8::text <> '' AND criado_em > now() - interval '24 hours')::int AS por_ip,\n    (SELECT count(*) FROM mini_teste WHERE criado_em > now() - interval '24 hours')::int AS total\n), limpeza AS (\n  DELETE FROM mini_teste WHERE criado_em < now() - interval '90 days'\n), novo AS (\n  INSERT INTO mini_teste (telefone, clinica, especialidade, profissionais, config, agenda, origem, ip_hash)\n  SELECT $1::text, $2::text, $3::text, $4::jsonb, $5::jsonb, $6::jsonb, $7::text, md5($8::text || ':rxsync')\n  FROM lim WHERE lim.por_telefone < 3 AND lim.por_ip < 8 AND lim.total < 300\n  RETURNING id\n), teto AS (\n  -- Teto de 300 testes em 24 horas: o primeiro pedido recusado do dia (horário de Brasília) avisa no Telegram (sql/024).\n  INSERT INTO avisos_internos_dia (assunto, dia)\n  SELECT 'mini_teste_teto', (now() AT TIME ZONE 'America/Sao_Paulo')::date FROM lim WHERE lim.total >= 300\n  ON CONFLICT (assunto, dia) DO NOTHING\n  RETURNING 1\n)\nSELECT (SELECT id::text FROM novo) AS id, lim.por_telefone, lim.por_ip, lim.total, EXISTS (SELECT 1 FROM teto) AS avisar_teto FROM lim;",
         "options": {
           "queryReplacement": "={{ $json.params }}"
         }
@@ -134,7 +134,7 @@
         320
       ],
       "parameters": {
-        "jsCode": "// Resposta ao site e aviso no Telegram quando o mini teste começa.\nconst r = $json;\nconst v = $('Validar cadastro').first().json;\nconst d = v.dados;\nif (!r.id) {\n  const msg = r.por_telefone >= 3\n    ? 'Esse WhatsApp já fez 3 testes hoje. Para continuar testando, comece os 7 dias grátis no WhatsApp da sua clínica.'\n    : 'O teste está com muita procura agora. Tente de novo mais tarde ou comece os 7 dias grátis.';\n  return [{ json: { ok: false, resposta: { ok: false, limite: true, mensagem: msg } } }];\n}\nconst f = d.telefone;\nconst foneFmt = `+${f.slice(0, 2)} (${f.slice(2, 4)}) ${f.slice(4, -4)}-${f.slice(-4)}`;\nlet origem = '';\ntry {\n  const u = new URL(d.pagina);\n  const utm = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'gclid'].filter(k => u.searchParams.get(k)).map(k => `${k}=${u.searchParams.get(k)}`.slice(0, 80));\n  origem = utm.length ? utm.join(' · ') : u.pathname;\n} catch (e) { origem = d.pagina || '(não informado)'; }\nconst telegram = `🧪 Mini teste começou no site\\n\\n`\n  + `Clínica: ${d.clinica}\\nEspecialidade: ${d.rotulo}\\nQuem atende: ${d.profissionais.join(', ')}\\n`\n  + `WhatsApp: ${foneFmt}\\nhttps://wa.me/${f}\\n\\nOrigem: ${origem}`\n  + (r.por_telefone > 0 ? `\\nTestes desse número nas últimas 24h: ${r.por_telefone + 1}` : '');\nreturn [{ json: { ok: true, telegram, resposta: {\n  ok: true, sessao: r.id, restantes: 5,\n  clinica: d.clinica, especialidade: d.rotulo, profissionais: d.profissionais,\n  agenda: { dias: v.agenda.dias.map(x => ({ id: x.id, rotulo: x.rotulo })), horas: v.agenda.horas, ocupados: v.agenda.ocupados },\n} } }];\n"
+        "jsCode": "// Resposta ao site e aviso no Telegram quando o mini teste começa.\nconst r = $json;\nconst v = $('Validar cadastro').first().json;\nconst d = v.dados;\nif (!r.id) {\n  const msg = r.por_telefone >= 3\n    ? 'Esse WhatsApp já fez 3 testes hoje. Para continuar testando, comece os 7 dias grátis no WhatsApp da sua clínica.'\n    : 'O teste está com muita procura agora. Tente de novo mais tarde ou comece os 7 dias grátis.';\n  // Teto geral (300 em 24 horas): aviso no Telegram só no primeiro pedido recusado do dia (o banco controla).\n  const teto = r.avisar_teto === true\n    ? `⚠️ Mini teste do site no teto\\n\\nO site já teve ${r.total} testes nas últimas 24 horas (o teto é 300). Novos visitantes estão vendo \"O teste está com muita procura agora\". O teste volta sozinho quando os mais antigos passam de 24 horas.\\n\\nEste aviso vem no máximo 1 vez por dia.`\n    : '';\n  return [{ json: { ok: false, teto, resposta: { ok: false, limite: true, mensagem: msg } } }];\n}\nconst f = d.telefone;\nconst foneFmt = `+${f.slice(0, 2)} (${f.slice(2, 4)}) ${f.slice(4, -4)}-${f.slice(-4)}`;\nlet origem = '';\ntry {\n  const u = new URL(d.pagina);\n  const utm = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'gclid'].filter(k => u.searchParams.get(k)).map(k => `${k}=${u.searchParams.get(k)}`.slice(0, 80));\n  origem = utm.length ? utm.join(' · ') : u.pathname;\n} catch (e) { origem = d.pagina || '(não informado)'; }\nconst telegram = `🧪 Mini teste começou no site\\n\\n`\n  + `Clínica: ${d.clinica}\\nEspecialidade: ${d.rotulo}\\nQuem atende: ${d.profissionais.join(', ')}\\n`\n  + `WhatsApp: ${foneFmt}\\nhttps://wa.me/${f}\\n\\nOrigem: ${origem}`\n  + (r.por_telefone > 0 ? `\\nTestes desse número nas últimas 24h: ${r.por_telefone + 1}` : '');\nreturn [{ json: { ok: true, telegram, resposta: {\n  ok: true, sessao: r.id, restantes: 5,\n  clinica: d.clinica, especialidade: d.rotulo, profissionais: d.profissionais,\n  agenda: { dias: v.agenda.dias.map(x => ({ id: x.id, rotulo: x.rotulo })), horas: v.agenda.horas, ocupados: v.agenda.ocupados },\n} } }];\n"
       }
     },
     {
@@ -200,6 +200,80 @@
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify($json.resposta) }}",
         "options": {}
+      }
+    },
+    {
+      "id": "2de0c71b-4377-4ab7-b4ea-9cc4353b6a84",
+      "name": "Avisar teto?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1552,
+        432
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "365843e0-4c82-44c7-ab50-428bb0bbc7ba",
+              "leftValue": "={{ $('Montar início').first().json.teto }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "65363977-e718-4c6d-8f29-5f9ea5d8eaa4",
+      "name": "Notificar (teto do mini teste)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1776,
+        432
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "alertas"
+            },
+            {
+              "name": "texto",
+              "value": "={{ $('Montar início').first().json.teto }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
       }
     },
     {
@@ -916,6 +990,28 @@
         [
           {
             "node": "Notificar (teste terminou)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder limite (início)": {
+      "main": [
+        [
+          {
+            "node": "Avisar teto?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar teto?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (teto do mini teste)",
             "type": "main",
             "index": 0
           }

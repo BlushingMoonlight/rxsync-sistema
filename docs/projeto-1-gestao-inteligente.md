@@ -1,6 +1,6 @@
 # Projeto 1 — RXSync Gestão Inteligente
 
-**Versão do escopo:** 2 · **Atualizado em:** 10/10/2026
+**Versão do escopo:** 3 · **Atualizado em:** 11/10/2026
 
 O atendimento por IA no WhatsApp que a RXSync já oferece, com os upgrades do plano Gestão Inteligente. **Vale para todos os clientes** cujo plano inclua cada upgrade.
 
@@ -13,7 +13,7 @@ Este arquivo é a fonte da verdade do Projeto 1. Os Projetos 2 e 3 (Enterprise d
 - **Tudo é configurável:** cada item liga e desliga por clínica e, quando fizer sentido, por médico. As exceções são marcadas com 🔒 (sempre ligado).
 - Toda função nova entra **desligada**. Para quem não liga, nada muda.
 - Cada upgrade só funciona se o **plano do cliente** o incluir.
-- Workflows novos da API: **26 - Clientes - API para extensões** e **27 - Clientes - Avisos de eventos**.
+- Workflows novos da API: **26 - Clientes - API para extensões**, **27 - Clientes - Avisos de eventos** e **28 - Clientes - Envio de mensagens**.
 
 ## Já funciona hoje (itens 1 a 12)
 
@@ -40,7 +40,7 @@ Os itens configuráveis abaixo (3 a 9 e 11) têm liga/desliga por clínica na au
 
 - **14 · ID único** 🔒 — Cada paciente ganha um número próprio no primeiro contato.
 - **15 · Reconhecimento de quem volta** — A IA reconhece o paciente pelo telefone, chama pelo nome e não pede os dados de novo.
-- **16 · Histórico ligado ao ID** 🔒 — Todas as consultas do paciente ficam reunidas num só lugar.
+- **16 · Histórico ligado ao ID** 🔒 — Todas as consultas do paciente ficam reunidas num só lugar, inclusive as importadas do Reservio.
 - **17 · Primeira consulta ou retorno** — O briefing indica automaticamente se o paciente é novo ou está voltando.
 
 ## Lote 2 — Empilhamento
@@ -57,7 +57,7 @@ Os itens configuráveis abaixo (3 a 9 e 11) têm liga/desliga por clínica na au
 - **24 · A IA identifica a consulta** — Ela entende qual consulta o paciente precisa e confirma com ele antes de agendar.
 - **25 · Agenda por médico** — Cada médico tem a própria grade de horários.
 - **26 · Empilhamento por médico** — O agrupamento funciona em cada agenda separadamente.
-- **27 · Reservio por médico** — Cada médico e cada consulta correspondem a um profissional e a um serviço do Reservio.
+- ~~**27 · Reservio por médico**~~ — **Fora do Projeto 1** (decisão de 11/10/2026): fica para quando um cliente pedir. Com o Reservio ligado, a agenda continua como hoje (sem agenda por médico). O número 27 não é reaproveitado.
 
 ## Lote 4 — Pré-consulta
 
@@ -87,5 +87,6 @@ Limite diário de envios e opção de o paciente sair da lista, para não arrisc
 
 ## Histórico
 
+- **Versão 3 (11/10/2026):** o item 27 (Reservio por médico) sai do Projeto 1 e fica para quando um cliente pedir. As consultas importadas do Reservio passam a ficar ligadas ao paciente (item 16). Workflow 28 (envio de mensagens, item 32) incluído na lista.
 - **Versão 2 (10/10/2026):** escopo sai do docx e vem para o repositório. Regra "tudo configurável" com 🔒 para o que fica sempre ligado; o item 23 ganha o prazo de retorno; o 34 inclui o liga/desliga; numeração da API definida (26 e 27).
 - **Versão 1 (08/10/2026):** docx "RXSync_Projeto_Clinica_Integrada".
