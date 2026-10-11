@@ -3,8 +3,8 @@
 API da RXSync para os sistemas ligados a uma clínica **Enterprise** (hoje: o painel do Projeto 2 da Clínica Evoluir).
 O Enterprise **nunca** acessa o banco da RXSync: tudo passa por aqui. Workflow **26 - Clientes - API para extensões**.
 
-> Este documento descreve o **núcleo** (itens 33, 34 em leitura e 36). Escrita na agenda e números da equipe (34 e 35),
-> avisos de eventos (31) e envio de mensagens (32) entram em PRs seguintes.
+> Este documento descreve o **núcleo** (itens 33, 34, 35 e 36). Avisos de eventos (31) e envio de mensagens (32)
+> entram em PRs seguintes.
 
 ## Endereço e formato
 
@@ -75,4 +75,25 @@ as regras e o formato da resposta são os mesmos do painel.
 | `agenda_documentos` | — | documentos lidos pela assistente |
 | `indicadores` | `dias` (7, 30 ou 90) | números do período |
 
-Nada que grava, nem conta, assinatura ou pagamento, passa pela API neste núcleo.
+### Escrita na agenda e nas configurações (item 34)
+Também pelo painel (workflow 24), com as **mesmas validações** da tela: os `dados` são os mesmos que o painel manda.
+Uma recusa do painel volta como `{"ok": true, "data": {"ok": false, "erro": "..."}}` (agenda) ou `{"ok": false, "erro": "painel", "mensagem": "..."}`.
+
+| Ação | O que faz |
+|---|---|
+| `configuracoes_salvar` | grava campos editáveis do painel (os mesmos de `configuracoes_ver`, inclusive os botões `func_*`); plano, valores, tokens e situação nunca mudam por aqui |
+| `agenda_criar`, `agenda_editar`, `agenda_cancelar` | marcar, remarcar e cancelar (a edição leva os campos completos da consulta, como no painel) |
+| `agenda_excluir`, `agenda_excluir_cancelados` | excluir consulta cancelada (apaga as respostas da pré-consulta dela) |
+| `agenda_visto` | marcar como vistas as consultas novas marcadas pela IA |
+| `agenda_documento_excluir` | excluir um documento lido pela assistente |
+| `agenda_grade_salvar`, `agenda_feriados_salvar` | grade da clínica e feriados |
+| `agenda_medico_salvar`, `agenda_medico_ativo`, `agenda_grade_medico_salvar`, `agenda_medico_funcao` | médicos, grade e liga/desliga por médico |
+| `agenda_tipo_salvar`, `agenda_tipo_ativo` | tipos de consulta |
+| `agenda_pergunta_salvar`, `agenda_pergunta_ativo` | perguntas da pré-consulta |
+
+**Nunca passam pela API:** conta, assinatura, pagamento (`assinatura_*`) e o reenvio do link do painel.
+
+### Números da equipe (item 35)
+Já existe para toda clínica: o campo **`numeros_sem_ia`** (números separados por vírgula, só dígitos). Mensagens desses
+números (e do `whatsapp_alerta`) **nunca** vão para a IA de pacientes. Os números de `dono_whatsapp` vão para o assistente
+do dono. Pela API: leia em `configuracoes_ver` e grave com `configuracoes_salvar` (`{"numeros_sem_ia": "11999990000,11988880000"}`).
