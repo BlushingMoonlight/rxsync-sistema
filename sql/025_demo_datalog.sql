@@ -13,7 +13,8 @@
 -- Pode rodar de novo sem problema: só CREATE ... IF NOT EXISTS, CREATE OR REPLACE e INSERT ... ON CONFLICT DO NOTHING;
 --   não apaga nada e não troca a chave.
 -- Para remover tudo depois (no Adminer, depois de desligar e apagar o workflow 42):
---   DROP FUNCTION IF EXISTS demo_gravar_eventos(jsonb, text, text), demo_salvar(jsonb, text, text), demo_ler(text);
+--   DROP FUNCTION IF EXISTS demo_gravar_eventos(jsonb, text, text), demo_salvar(jsonb, text, text), demo_ler(text),
+--     demo_texto(text, integer), demo_codigo(text), demo_usuario(text);
 --   DROP TABLE IF EXISTS demo_eventos, demo_dispositivos, demo_escopo, demo_respostas, demo_config;
 SET client_min_messages = warning;
 
