@@ -36,6 +36,7 @@ Nome sempre no formato **`NN - Área - Nome`**. O número diz a área:
 | **40–49 · Site** | | |
 | 40 | Site - Mini teste | o teste da assistente na página inicial |
 | 41 | Site - E-mail e formulário | e-mails de contato e pedidos de demonstração |
+| 42 | Site - Datalog da demo | registro de uso da demonstração do Dr. André, escopos salvos e questionário (temporário: tabelas `demo_*`, sql/025) |
 
 Dentro dos workflows, os nós seguem o mesmo jeito: em português, começando pelo que fazem
 ("Ler cadastro", "Enviar resposta no Chatwoot"). Os avisos internos se chamam **Notificar (assunto)**.
