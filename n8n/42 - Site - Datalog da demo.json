@@ -1,8 +1,10 @@
 {
+  "id": "AZlPi9nWTHRsgzsH",
   "name": "42 - Site - Datalog da demo",
   "active": true,
   "nodes": [
     {
+      "id": "14f4a801-4105-4178-882f-2ca5a3bebee6",
       "name": "Nota: Datalog da demo",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -14,18 +16,18 @@
         "width": 520,
         "height": 520,
         "content": "## 42 - Site - Datalog da demo\n\nRegistro de uso da demonstração do Dr. André (site, demo/drandrepontes/). Separado de tudo: não chama nenhum outro workflow.\n\n1. **POST /demo-log**: lotes de eventos (no máximo 50 por envio, até 64 mil letras). Grava com usuário, aparelho, sessão, IP (x-forwarded-for), navegador e horário (São Paulo).\n2. **POST /demo-salvar**: uma versão nova do escopo ou do questionário (até 100 mil letras). Nunca apaga a anterior.\n3. **GET /demo-log-ver**: tudo para a página do datalog, só com a chave de leitura no cabeçalho x-demo-chave. Sem a chave certa, não devolve nada.\n\nAceita só a origem https://rxsync.com.br. O envio ao sair da página (sendBeacon) chega como texto: o nó de leitura aceita JSON, texto e o corpo cru.\nBanco: sql/025 (tabelas demo_*). Chave: SELECT valor FROM demo_config WHERE chave = 'chave_leitura';\n\nPara remover depois: desligar e apagar este workflow e rodar no Adminer os DROP do cabeçalho do sql/025."
-      },
-      "id": "14f4a801-4105-4178-882f-2ca5a3bebee6"
+      }
     },
     {
+      "id": "d85ca4f8-06c5-40d1-86fe-4800e6769d9f",
       "name": "Webhook (eventos)",
+      "webhookId": "67bdcb6e-c1a1-40a0-8fdf-56bf8d8f82c1",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
         0,
         0
       ],
-      "webhookId": "67bdcb6e-c1a1-40a0-8fdf-56bf8d8f82c1",
       "parameters": {
         "httpMethod": "POST",
         "path": "demo-log",
@@ -34,25 +36,25 @@
           "allowedOrigins": "https://rxsync.com.br",
           "rawBody": true
         }
-      },
-      "id": "d85ca4f8-06c5-40d1-86fe-4800e6769d9f"
+      }
     },
     {
+      "id": "5e69408f-5d2f-47d3-8ba2-14ac559dc437",
       "name": "Ler lote de eventos",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         260,
         0
       ],
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true,
       "parameters": {
         "jsCode": "// Datalog da demo: confere a origem e o tamanho do lote de eventos e prepara a gravação.\nconst item = $input.first();\nconst h = item.json.headers || {};\nconst recusa = motivo => [{ json: { ok: false, resposta: { ok: false, motivo } } }];\nif (h.origin !== 'https://rxsync.com.br') return recusa('origem');\nlet b = item.json.body;\nif (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = null; } }\nif ((!b || typeof b !== 'object' || !Object.keys(b).length) && item.binary && item.binary.data) {\n  try { const buf = await this.helpers.getBinaryDataBuffer(0, 'data'); b = JSON.parse(buf.toString('utf8')); } catch (e) { b = null; }\n}\nif (!b || typeof b !== 'object' || Array.isArray(b)) return recusa('formato');\nconst texto = JSON.stringify(b);\nif (texto.length > 64000) return recusa('tamanho');\nconst ip = String(h['x-forwarded-for'] || h['x-real-ip'] || '').slice(0, 200);\nconst navegador = String(h['user-agent'] || '').slice(0, 300);\nif (!Array.isArray(b.eventos) || !b.eventos.length) return recusa('vazio');\nconst lote = { usuario: b.usuario, aparelho: b.aparelho, sessao: b.sessao, eventos: b.eventos.slice(0, 50) };\nreturn [{ json: { ok: true, params: [JSON.stringify(lote), ip, navegador] } }];"
-      },
-      "id": "5e69408f-5d2f-47d3-8ba2-14ac559dc437"
+      }
     },
     {
+      "id": "6dfc4ac0-f985-47df-8f4f-bf0f79d6ad91",
       "name": "Lote válido?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -84,25 +86,19 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "id": "6dfc4ac0-f985-47df-8f4f-bf0f79d6ad91"
+      }
     },
     {
+      "id": "24f0c60f-769a-4b2a-8dd8-035723fa4281",
       "name": "Gravar eventos",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         780,
         -80
       ],
-      "credentials": {
-        "postgres": {
-          "id": "y4Xsufqpm5xfLr96",
-          "name": "Postgres RXSync"
-        }
-      },
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true,
       "parameters": {
         "operation": "executeQuery",
         "query": "SELECT demo_gravar_eventos($1::jsonb, $2::text, $3::text) AS r;",
@@ -110,51 +106,57 @@
           "queryReplacement": "={{ $json.params }}"
         }
       },
-      "id": "24f0c60f-769a-4b2a-8dd8-035723fa4281"
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
     },
     {
+      "id": "d2337cc9-a2ff-4c3b-8f93-896cd3e1cbb2",
       "name": "Responder (eventos)",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         1040,
         -80
       ],
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true,
       "parameters": {
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify({ ok: !!($json.r && $json.r.ok), gravados: ($json.r && $json.r.gravados) || 0 }) }}",
         "options": {}
-      },
-      "id": "d2337cc9-a2ff-4c3b-8f93-896cd3e1cbb2"
+      }
     },
     {
+      "id": "523d6de5-45f3-4aac-8c4e-06656eea5882",
       "name": "Responder recusa (eventos)",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         780,
         80
       ],
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true,
       "parameters": {
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify($json.resposta || { ok: false }) }}",
         "options": {}
-      },
-      "id": "523d6de5-45f3-4aac-8c4e-06656eea5882"
+      }
     },
     {
+      "id": "022ce8b5-8bb8-4933-8d6e-66037cd4432c",
       "name": "Webhook (salvar)",
+      "webhookId": "a203b720-6c7e-42f1-8017-fc0b6fa3919e",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
         0,
         280
       ],
-      "webhookId": "a203b720-6c7e-42f1-8017-fc0b6fa3919e",
       "parameters": {
         "httpMethod": "POST",
         "path": "demo-salvar",
@@ -163,25 +165,25 @@
           "allowedOrigins": "https://rxsync.com.br",
           "rawBody": true
         }
-      },
-      "id": "022ce8b5-8bb8-4933-8d6e-66037cd4432c"
+      }
     },
     {
+      "id": "902f3b75-a1b6-4cb6-8e62-569f80c64891",
       "name": "Ler pedido de salvar",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         260,
         280
       ],
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true,
       "parameters": {
         "jsCode": "// Datalog da demo: confere a origem, o tipo (escopo ou questionário) e o tamanho antes de gravar a versão nova.\nconst item = $input.first();\nconst h = item.json.headers || {};\nconst recusa = motivo => [{ json: { ok: false, resposta: { ok: false, motivo } } }];\nif (h.origin !== 'https://rxsync.com.br') return recusa('origem');\nlet b = item.json.body;\nif (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = null; } }\nif ((!b || typeof b !== 'object' || !Object.keys(b).length) && item.binary && item.binary.data) {\n  try { const buf = await this.helpers.getBinaryDataBuffer(0, 'data'); b = JSON.parse(buf.toString('utf8')); } catch (e) { b = null; }\n}\nif (!b || typeof b !== 'object' || Array.isArray(b)) return recusa('formato');\nconst texto = JSON.stringify(b);\nif (texto.length > 100000) return recusa('tamanho');\nconst ip = String(h['x-forwarded-for'] || h['x-real-ip'] || '').slice(0, 200);\nconst navegador = String(h['user-agent'] || '').slice(0, 300);\nif (b.tipo !== 'escopo' && b.tipo !== 'questionario') return recusa('tipo');\nreturn [{ json: { ok: true, params: [texto, ip, navegador] } }];"
-      },
-      "id": "902f3b75-a1b6-4cb6-8e62-569f80c64891"
+      }
     },
     {
+      "id": "3dabddf7-fb31-4270-85bc-2121353c53d9",
       "name": "Pedido válido?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -213,25 +215,19 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "id": "3dabddf7-fb31-4270-85bc-2121353c53d9"
+      }
     },
     {
+      "id": "c9667dfd-6524-4752-8f28-1d6d6efafc82",
       "name": "Salvar versão",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         780,
         200
       ],
-      "credentials": {
-        "postgres": {
-          "id": "y4Xsufqpm5xfLr96",
-          "name": "Postgres RXSync"
-        }
-      },
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true,
       "parameters": {
         "operation": "executeQuery",
         "query": "SELECT demo_salvar($1::jsonb, $2::text, $3::text) AS r;",
@@ -239,51 +235,57 @@
           "queryReplacement": "={{ $json.params }}"
         }
       },
-      "id": "c9667dfd-6524-4752-8f28-1d6d6efafc82"
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
     },
     {
+      "id": "a3c583b1-b64d-4095-82dc-c5ace92b794e",
       "name": "Responder (salvar)",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         1040,
         200
       ],
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true,
       "parameters": {
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify($json.r || { ok: false, motivo: \"interno\" }) }}",
         "options": {}
-      },
-      "id": "a3c583b1-b64d-4095-82dc-c5ace92b794e"
+      }
     },
     {
+      "id": "b391a83c-0dd9-4029-8807-c5ba5ec5d951",
       "name": "Responder recusa (salvar)",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         780,
         360
       ],
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true,
       "parameters": {
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify($json.resposta || { ok: false }) }}",
         "options": {}
-      },
-      "id": "b391a83c-0dd9-4029-8807-c5ba5ec5d951"
+      }
     },
     {
+      "id": "0e0398eb-716a-4d72-8c21-fa0543d922f7",
       "name": "Webhook (ver)",
+      "webhookId": "34b20df9-7900-4beb-895d-2b8834e6b219",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
         0,
         560
       ],
-      "webhookId": "34b20df9-7900-4beb-895d-2b8834e6b219",
       "parameters": {
         "httpMethod": "GET",
         "path": "demo-log-ver",
@@ -291,25 +293,25 @@
         "options": {
           "allowedOrigins": "https://rxsync.com.br"
         }
-      },
-      "id": "0e0398eb-716a-4d72-8c21-fa0543d922f7"
+      }
     },
     {
+      "id": "85994e8e-cac3-4ebd-80e4-d686eba8efb8",
       "name": "Conferir chave",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         260,
         560
       ],
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true,
       "parameters": {
         "jsCode": "// Datalog da demo: só segue com uma chave no formato certo (quem confere se é a chave certa é o banco).\nconst h = $input.first().json.headers || {};\nconst chave = String(h['x-demo-chave'] || '').trim();\nif (!/^demo_[0-9a-f]{64}$/.test(chave)) return [{ json: { ok: false } }];\nreturn [{ json: { ok: true, chave } }];"
-      },
-      "id": "85994e8e-cac3-4ebd-80e4-d686eba8efb8"
+      }
     },
     {
+      "id": "76ed7320-95ce-49ea-891d-dd29dc7ae5c4",
       "name": "Chave no formato?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -341,25 +343,19 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "id": "76ed7320-95ce-49ea-891d-dd29dc7ae5c4"
+      }
     },
     {
+      "id": "c1c719c3-c52d-49c3-8801-50a5f415fef1",
       "name": "Ler datalog",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         780,
         480
       ],
-      "credentials": {
-        "postgres": {
-          "id": "y4Xsufqpm5xfLr96",
-          "name": "Postgres RXSync"
-        }
-      },
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true,
       "parameters": {
         "operation": "executeQuery",
         "query": "SELECT demo_ler($1::text) AS dados;",
@@ -367,41 +363,46 @@
           "queryReplacement": "={{ [ $json.chave ] }}"
         }
       },
-      "id": "c1c719c3-c52d-49c3-8801-50a5f415fef1"
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
     },
     {
+      "id": "19ff2601-b588-4ed7-80a6-f2b503dffb87",
       "name": "Responder (ver)",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         1040,
         480
       ],
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true,
       "parameters": {
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify($json.dados ? { ok: true, dados: $json.dados } : { ok: false }) }}",
         "options": {}
-      },
-      "id": "19ff2601-b588-4ed7-80a6-f2b503dffb87"
+      }
     },
     {
+      "id": "20ff820c-bb1f-40eb-8265-5874fbd6abea",
       "name": "Responder recusa (ver)",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         780,
         640
       ],
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true,
       "parameters": {
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify({ ok: false }) }}",
         "options": {}
-      },
-      "id": "20ff820c-bb1f-40eb-8265-5874fbd6abea"
+      }
     }
   ],
   "connections": {
@@ -560,10 +561,10 @@
     }
   },
   "settings": {
-    "executionOrder": "v1",
-    "timezone": "America/Sao_Paulo",
+    "saveDataSuccessExecution": "none",
     "errorWorkflow": "lOXNywTs0XXrWmuu",
-    "callerPolicy": "workflowsFromSameOwner",
-    "saveDataSuccessExecution": "none"
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner"
   }
 }
