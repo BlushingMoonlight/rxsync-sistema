@@ -192,3 +192,17 @@ Só anotações; nada foi corrigido.
 9. **Asaas no sandbox** em 24 e 25 (ver [README](README.md), ponto 3).
 10. **Plano Enterprise da RXSync:** hoje o único sistema ligado à API, segundo o `docs/api.md`, é o painel de um projeto
     Enterprise.
+
+## Decisões
+
+Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
+
+- [DEC-019](../decisoes.md#dec-019) · Qual credencial do Chatwoot envia cada mensagem
+- [DEC-020](../decisoes.md#dec-020) · Clínica de teste interna dentro da produção
+- [DEC-030](../decisoes.md#dec-030) · Campos do Lote 6 entram na API
+- [DEC-031](../decisoes.md#dec-031) · Núcleo da API: chave, limites, lista fechada
+- [DEC-032](../decisoes.md#dec-032) · Avisos de eventos para o sistema da clínica
+- [DEC-033](../decisoes.md#dec-033) · Envio de mensagens pedido pela API
+- [DEC-038](../decisoes.md#dec-038) · Fim do teste ou do contrato apaga todos os dados da clínica
+- [DEC-039](../decisoes.md#dec-039) · A API não avisa "paciente alterado"
+- [DEC-046](../decisoes.md#dec-046) · Token do Chatwoot guardado no banco

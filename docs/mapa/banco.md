@@ -336,9 +336,28 @@ Só anotações; nada foi corrigido.
    lembrar disso.
 10. **Cabeçalhos do `sql/historico` desatualizados.** "Usada pelos workflows ..." não inclui os workflows mais novos
     (ex.: `uso_mensagens` também é gravada pelo 14 e pelo 28; `agendamentos` também é lida pelo 03, 14 e 26).
-11. **Documentação lista menos tabelas do que existem.** O `CLAUDE.md` cita 13 tabelas e as `demo_*`; o banco tem 34 da
-    RXSync. O `sql/historico/10_feriados.sql` usa `BEGIN`/`COMMIT`, o que o `CLAUDE.md` pede para evitar (a pasta não
-    roda pela publicação, e o `aplicar_sql.mjs` tira essas linhas soltas).
+11. **`BEGIN`/`COMMIT` no histórico.** O `sql/historico/10_feriados.sql` usa `BEGIN`/`COMMIT`, o que o `CLAUDE.md` pede
+    para evitar (a pasta não roda pela publicação, e o `aplicar_sql.mjs` tira essas linhas soltas).
 12. **Só por um projeto Enterprise:** as tabelas `demo_config`, `demo_dispositivos`, `demo_escopo`, `demo_eventos` e
     `demo_respostas` e as funções `demo_gravar_eventos`, `demo_salvar`, `demo_ler`, `demo_texto`, `demo_codigo` e
     `demo_usuario` (`sql/025`, workflow 42). Não detalhadas.
+
+## Decisões
+
+Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
+
+- [DEC-014](../decisoes.md#dec-014) · Liga/desliga por clínica e por médico
+- [DEC-015](../decisoes.md#dec-015) · O banco só acrescenta; SQL aplicado nunca é editado
+- [DEC-016](../decisoes.md#dec-016) · Código do paciente curto e aleatório
+- [DEC-020](../decisoes.md#dec-020) · Clínica de teste interna dentro da produção
+- [DEC-024](../decisoes.md#dec-024) · SAIR e "não contatar"
+- [DEC-027](../decisoes.md#dec-027) · Mensagens de relacionamento só para quem já conversou
+- [DEC-032](../decisoes.md#dec-032) · Avisos de eventos para o sistema da clínica
+- [DEC-033](../decisoes.md#dec-033) · Envio de mensagens pedido pela API
+- [DEC-035](../decisoes.md#dec-035) · Nome com e sem acento
+- [DEC-036](../decisoes.md#dec-036) · Juntar e editar pacientes
+- [DEC-037](../decisoes.md#dec-037) · Excluir paciente a pedido
+- [DEC-038](../decisoes.md#dec-038) · Fim do teste ou do contrato apaga todos os dados da clínica
+- [DEC-045](../decisoes.md#dec-045) · Datas guardadas como texto: não migrar
+- [DEC-050](../decisoes.md#dec-050) · Datalog da demonstração: temporário e separado
+- [DEC-051](../decisoes.md#dec-051) · Prazos de guarda que o sistema aplica

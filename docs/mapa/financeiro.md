@@ -104,3 +104,10 @@ Só anotações; nada foi corrigido.
 5. **Leitura do cadastro inteiro.** `/link-pagamento` e o webhook do Asaas leem todas as linhas a cada chamada.
 6. **Nota fiscal desligada.** `NFSE.ativo` está desligado em "Quem cobrar" e "Entender evento"; ligar exige mexer nos
    dois.
+
+## Decisões
+
+Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
+
+- [DEC-038](../decisoes.md#dec-038) · Fim do teste ou do contrato apaga todos os dados da clínica
+- [DEC-048](../decisoes.md#dec-048) · Quem decide o preço é o servidor
