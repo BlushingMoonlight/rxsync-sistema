@@ -41,8 +41,12 @@ stateDiagram-v2
   Ativo --> Suspenso: 31 atraso
   Suspenso --> Ativo: pagou (30 ou 31)
   Ativo --> Cancelado: 31 cancelar_em
+  Suspenso --> Cancelado: 31 cancelar_em
   TesteEncerrado --> Apagado: 25 depois de 15 dias
   Cancelado --> Apagado: 31 depois de 15 dias
+  EmTeste --> Apagado: 25 parado 30 dias sem conectar
+  Aguardando --> Apagado: 25 parado 30 dias sem conectar
+  Implantacao --> Apagado: 25 parado 30 dias sem conectar
 ```
 
 | Origem | Destino | O que passa |
@@ -55,8 +59,8 @@ stateDiagram-v2
 | Ativo (teste) | Teste encerrado | 25: depois do `trial_fim`, a partir das 8h, `ativo = 'NAO'` e e-mail de cobrança. Aviso 2 dias antes. |
 | Teste encerrado | Ativo | 30 marca `Pago`; 25 religa (ou só converte em contrato, se não tinha ido ao ar). |
 | Ativo | Suspenso / Ativo | 31: aviso com 5 dias de antecedência e suspensão com 10 dias de atraso (cláusula 11.7); pagou, volta sozinha. |
-| Ativo | Cancelado | 31: no dia de `cancelar_em` cancela a assinatura no Asaas, desconecta o WhatsApp e limpa os tokens. |
-| Teste encerrado / Cancelado / parado | Dados apagados | 25 (teste encerrado há 15 dias ou cadastro parado 30 dias sem conectar) e 31 (15 dias depois do cancelamento): aviso no Telegram, depois apagam Asaas, instância, caixas do Chatwoot e todos os dados (`rx_clinica_apagar`). O `cadastro` fica. |
+| Ativo ou Suspenso | Cancelado | 31: no dia de `cancelar_em` (preenchido pelo painel ou à mão, inclusive depois de 30 dias de atraso) cancela a assinatura no Asaas, desconecta o WhatsApp e limpa os tokens. |
+| Teste encerrado / Cancelado / cadastro parado (Em teste, Aguardando dados ou Em implantação) | Dados apagados | 25 (teste encerrado há 15 dias, ou cadastro em teste parado 30 dias depois do aceite sem conectar o WhatsApp) e 31 (15 dias depois do cancelamento): aviso no Telegram, depois apagam Asaas, instância, caixas do Chatwoot e todos os dados (`rx_clinica_apagar`). O `cadastro` fica. |
 
 ## 20 a 23: do site ao WhatsApp no ar
 
