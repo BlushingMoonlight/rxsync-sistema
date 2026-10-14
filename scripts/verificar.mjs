@@ -35,6 +35,13 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       for (const a of aceitas) if (a.startsWith('paciente_') && !pac.has(a)) erro(`${f}: a ação "${a}" está no "Porteiro" mas não é tratada no "Montar consulta de pacientes"`);
     }
   }
+  // Workflow 13 (assistente de gestão): só lê pacientes. A ferramenta ver_paciente pode chamar paciente_listar e
+  // paciente_ver; nenhuma outra ação de paciente (salvar, juntar, excluir, não contatar, importar) pode aparecer aqui.
+  if (/^13 - /.test(w.name)) {
+    const acoesPac = new Set(textos.flatMap(t => [...t.matchAll(/\bpaciente_[a-z_]+/g)].map(m => m[0])).filter(a => a !== 'paciente_id'));
+    for (const a of acoesPac) if (!['paciente_listar', 'paciente_ver'].includes(a)) erro(`${f}: o assistente de gestão só pode ler pacientes, mas aparece a ação "${a}"`);
+    if (!w.nodes.some(n => n.name === 'ver_paciente')) erro(`${f}: falta a ferramenta "ver_paciente"`);
+  }
   // Padrão do nome: "NN - Área - Nome" e arquivo com o mesmo nome.
   if (!/^\d{2} - (Sistema|Atendimento|Clientes|Financeiro|Site) - \S/.test(w.name)) erro(`${f}: nome fora do padrão "NN - Área - Nome" ("${w.name}")`);
   if (f !== w.name.replace(/[\/\\:*?"<>|]/g, '_') + '.json') erro(`${f}: o arquivo deveria se chamar "${w.name}.json"`);

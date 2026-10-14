@@ -18,14 +18,14 @@ Nome sempre no formato **`NN - Área - Nome`**. O número diz a área:
 | 10 | Atendimento - IA de atendimento | a assistente que conversa com os pacientes no WhatsApp (e anota quem já conversou com a clínica) |
 | 11 | Atendimento - Lembretes e fila de espera | lembretes de consulta, vagas da lista de espera e pesquisa de satisfação (no máximo 1 a cada 30 dias por paciente) |
 | 12 | Atendimento - Integração de agenda | sincroniza a agenda com a Reservio |
-| 13 | Atendimento - Assistente do dono | assistente de gestão do médico (painel e WhatsApp) |
+| 13 | Atendimento - Assistente do dono | assistente de gestão do médico (painel e WhatsApp); consulta pacientes com `ver_paciente`, só leitura |
 | 14 | Atendimento - Relacionamento | avisos de retorno vencido e convites para quem sumiu (Gestão, botões no painel) e convite do Google 2 dias depois da pesquisa sem resposta, só para quem já conversou com a clínica |
 | **20–29 · Clientes** | | |
 | 20 | Clientes - Cadastro | contratação e teste grátis vindos do site |
 | 21 | Clientes - Liberar onboarding | manda o link do formulário de implantação |
 | 22 | Clientes - Receber onboarding | recebe o formulário de implantação |
 | 23 | Clientes - Conexão e go-live | conecta o WhatsApp da clínica e coloca no ar |
-| 24 | Clientes - Painel do cliente | o painel de autoedição do cliente (inclui a aba Pacientes do Gestão: busca, ficha, juntar, excluir e importação; regras em `rx_paciente_painel`, sql/026) |
+| 24 | Clientes - Painel do cliente | o painel de autoedição do cliente (inclui a aba Pacientes do Gestão: busca, ficha, juntar, excluir e importação por planilha em lotes de 500; regras em `rx_paciente_painel`, sql/026) |
 | 25 | Clientes - Controle do teste grátis | avisos, fim e conversão do teste de 7 dias (apaga todos os dados da clínica 15 dias depois do fim, `rx_clinica_apagar`) |
 | 26 | Clientes - API para extensões | API das clínicas Enterprise (chave, paciente, leitura da agenda); ver `docs/api.md` |
 | 27 | Clientes - Avisos de eventos | avisa o sistema da clínica Enterprise (agendou, remarcou, cancelou, encaminhado, mensagem da equipe), com assinatura e novas tentativas; ver `docs/api.md` |

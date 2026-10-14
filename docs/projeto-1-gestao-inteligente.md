@@ -1,6 +1,6 @@
 # Projeto 1 — RXSync Gestão Inteligente
 
-**Versão do escopo:** 4 · **Atualizado em:** 14/10/2026
+**Versão do escopo:** 5 · **Atualizado em:** 14/10/2026
 
 O atendimento por IA no WhatsApp que a RXSync já oferece, com os upgrades do plano Gestão Inteligente. **Vale para todos os clientes** cujo plano inclua cada upgrade.
 
@@ -89,11 +89,12 @@ Limite diário de envios e opção de o paciente sair da lista, para não arrisc
 
 Aba **Pacientes** no painel, para a clínica ver, organizar e trazer os pacientes de outro sistema. A numeração continua a do Enterprise (`rxsync-enterprise-evoluir`, `docs/escopo.md`): o próximo número livre era 210.
 
-- **210 · Cadastro de pacientes no painel** 🔒 — Aba própria, sempre disponível no Gestão Inteligente (no Essencial, só a vitrine do plano). Busca por nome (sem acento), telefone ou código P-, lista paginada, ficha com e-mail, nascimento, observação administrativa curta (nunca conteúdo clínico) e as consultas futuras e passadas. Criar, editar (as consultas futuras passam a usar o nome e o telefone novos), juntar duplicados (o código antigo continua levando ao que ficou), marcar "não contatar" e excluir a pedido do paciente (as consultas passadas ficam anonimizadas e fica um registro só com o código, a data e a origem).
-- **211 · Importação de pacientes** — Planilha CSV enviada pelo painel, com prévia antes de gravar (novos, já cadastrados, com erro) e sem duplicar; dá para desfazer em até 7 dias. Os clientes do Reservio entram num PR seguinte. Paciente importado não recebe aviso de retorno, convite para voltar nem convite do Google enquanto não conversar com a clínica no WhatsApp (vale para todos os pacientes: só recebe essas mensagens quem já conversou).
+- **210 · Cadastro de pacientes no painel** 🔒 — Aba própria, sempre disponível no Gestão Inteligente (no Essencial, só a vitrine do plano). Busca por nome (sem acento), telefone ou código P-, lista paginada, ficha com e-mail, nascimento, observação administrativa curta (nunca conteúdo clínico) e as consultas futuras e passadas. Criar, editar (as consultas futuras passam a usar o nome e o telefone novos), juntar duplicados (o código antigo continua levando ao que ficou), marcar "não contatar" e excluir a pedido do paciente (as consultas passadas ficam anonimizadas e fica um registro só com o código, a data e a origem). *Status:* no ar (servidor no sql/026 e no workflow 24; tela no site). O assistente de gestão consulta o cadastro com a ferramenta `ver_paciente` (workflow 13, só leitura).
+- **211 · Importação de pacientes** — Planilha CSV enviada pelo painel, com prévia antes de gravar (novos, já cadastrados, com erro) e sem duplicar; dá para desfazer em até 7 dias. Paciente importado não recebe aviso de retorno, convite para voltar nem convite do Google enquanto não conversar com a clínica no WhatsApp (vale para todos os pacientes: só recebe essas mensagens quem já conversou). *Status:* importação por planilha no ar (Pacientes › Importar e Importações; o arquivo é lido no aparelho e só nome, telefone, e-mail, nascimento e observação são enviados). Fica para depois: trazer os clientes direto da API do Reservio, que não tem lista de clientes (eles só aparecem dentro das consultas; quem nunca teve consulta lá precisa vir pela planilha).
 
 ## Histórico
 
+- **Versão 5 (14/10/2026):** status dos itens 210 e 211 (cadastro e importação por planilha no ar; assistente de gestão consulta pacientes, só leitura). Clientes direto da API do Reservio ficam para depois.
 - **Versão 4 (14/10/2026):** Lote 7, itens 210 (cadastro de pacientes) e 211 (importação). Mensagens de relacionamento (37, 38 e 40) passam a ir só para quem já conversou com a clínica (decisão do Jean). O fim do teste e do contrato passa a apagar todos os dados da clínica, inclusive pacientes, médicos e chaves da API.
 
 - **Versão 3 (11/10/2026):** o item 27 (Reservio por médico) sai do Projeto 1 e fica para quando um cliente pedir. As consultas importadas do Reservio passam a ficar ligadas ao paciente (item 16). Workflow 28 (envio de mensagens, item 32) incluído na lista.
