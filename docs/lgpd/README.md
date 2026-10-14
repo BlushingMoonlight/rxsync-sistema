@@ -35,9 +35,10 @@ Pontos em que o código trata dados de um jeito que a Política ou os Termos nã
 3. **Fornecedores fora da lista** (BrasilAPI, sslip.io, unpkg, Tailwind, Anthropic) e a Meta listada como suboperadora
    sem contrato, com WhatsApp não oficial (#104). O sslip.io fica como fornecedor com risco aceito pelo Jean
    (DEC-052: o n8n fica no `…sslip.io` em definitivo); a #104 continua aberta.
-4. **Pedidos de demonstração e chat do site.** A Política diz que são apagados ou anonimizados "depois de responder e
-   acompanhar o contato". Não há rotina: o pedido vai para o Telegram (workflow 41) e fica na execução do n8n; o chat
-   fica no Chatwoot.
+4. **Pedidos de demonstração e chat do site.** Desde a Política v9, o pedido tem prazo de 180 dias: fica só em
+   `pedidos_demonstracao` (Central RXSync), apagada nesse prazo pelo 03; o Telegram recebe só um aviso sem dados e o 41
+   não guarda execuções que dão certo (DEC-061). Continua sem rotina o chat no Chatwoot ("depois de responder e
+   acompanhar o contato").
 5. **Cadastro da clínica.** A Política diz "durante o contrato e, depois dele, pelo prazo necessário (em regra, 5
    anos)". O `cadastro` nunca é apagado por nenhuma rotina, nem depois desse prazo.
 6. **Ambiente de testes.** Os Termos prometem produção separada de testes; a clínica de teste e as tabelas da demo estão

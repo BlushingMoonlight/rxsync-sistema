@@ -1,0 +1,22 @@
+{
+  "_sobre": "Workflow 41 (DEC-061): pedido de demonstração com o banco fora. Esperado: Notificar (pedido de demonstração) roda antes, só com '📋 Novo pedido de demonstração, veja na Central › Funil' (sem nome, clínica, e-mail, WhatsApp nem wa.me); Gravar pedido falha; Notificar (pedido não gravado) avisa sem dados; o visitante recebe {ok: true}.",
+  "inicio": "Formulário do site",
+  "itens": [
+    {
+      "body": {
+        "nome": "Teste Central",
+        "clinica": "Clínica Exemplo",
+        "email": "teste@exemplo.com",
+        "telefone": "(48) 99999-0000",
+        "software_gestao": "Nenhum",
+        "plano_interesse": "Gestão"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "falhar": [
+    "Gravar pedido (central)"
+  ]
+}

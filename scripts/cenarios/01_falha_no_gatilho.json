@@ -1,0 +1,16 @@
+{
+  "_sobre": "Workflow 01: falha no gatilho do workflow (sem número de execução, segundo a documentação do n8n). Esperado: Telegram e depois uma linha em central_falhas com execucao_id vazio.",
+  "inicio": "Falha em workflow",
+  "itens": [
+    {
+      "workflow": {
+        "name": "23 - Clientes - Conexão e go-live"
+      },
+      "trigger": {
+        "error": {
+          "message": "x"
+        }
+      }
+    }
+  ]
+}

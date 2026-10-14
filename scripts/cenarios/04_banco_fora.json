@@ -1,0 +1,22 @@
+{
+  "_sobre": "Workflow 04: o banco não responde. Esperado: mensagem simples (sem o erro) e aviso no Telegram.",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "estado",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "falhar": [
+    "Executar ação"
+  ],
+  "seguir": true
+}

@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-053**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-062**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -85,6 +85,16 @@ correspondente.
 | [DEC-049](#dec-049) | Projeto 1: código fechado, testes pendentes | vigente | — |
 | [DEC-050](#dec-050) | Datalog da demonstração: temporário e separado | vigente | — |
 | [DEC-051](#dec-051) | Prazos de guarda que o sistema aplica | vigente | A5, D14 |
+| **Central RXSync** | | | |
+| [DEC-053](#dec-053) | Central RXSync: o que é, o que fica fora, fases e prazos | vigente | — |
+| [DEC-054](#dec-054) | Entrada na Central: senha + código do app Senhas, primeiro acesso pelo Telegram | vigente | — |
+| [DEC-055](#dec-055) | Avisos na Central sem o texto | vigente | — |
+| [DEC-056](#dec-056) | Falhas na Central sem a mensagem de erro; o 01 aceita falha no gatilho | vigente | — |
+| [DEC-057](#dec-057) | Agregados de pacientes desligados até a análise jurídica | vigente | — |
+| [DEC-058](#dec-058) | Bloqueio por tentativas erradas na Central | vigente | — |
+| [DEC-059](#dec-059) | Aviso de toda entrada na Central no Telegram | vigente | — |
+| [DEC-060](#dec-060) | Coleta da Central sem credencial nova (GitHub pela Action, WhatsApp pelo 05) | vigente | — |
+| [DEC-061](#dec-061) | Pedido de demonstração: Telegram sem dados; o 41 não guarda execuções que dão certo | vigente | — |
 
 ## Códigos antigos
 
@@ -876,6 +886,167 @@ Onde foi parar cada código usado antes deste registro.
 - **Código antigo:** A5, D14.
 - **Origem:** `README.md` (workflow 03); Política v7, seção 8; PRs #49, #50, #52, #54 e #56.
 - **Mapa:** [sistema](mapa/sistema.md), [banco](mapa/banco.md)
+
+## Central RXSync
+
+### DEC-053
+**Central RXSync: o que é, o que fica fora, fases e prazos**
+- **Data:** 14/10/2026.
+- **Decisão:**
+  - painel do administrador em `rxsync.com.br/central/`, nome "Central RXSync", mesmo visual do painel do cliente, feito
+    para iPad (em pé e deitado) e celular, sem nenhum script de terceiros;
+  - por dentro: workflow 04 (Central) e 05 (coleta), `sql/027_central.sql`, gravações nos workflows 01, 02 e 41 e limpeza
+    no 03; cada ação do 04 chama uma função fixa do banco (`rx_central*`), nunca SQL montado com o pedido;
+  - entregue em 3 PRs: Política v9 (rxsync#40), toda a parte de trás das fases 1, 2 e 3 num PR só (rxsync-sistema) e a
+    página inteira com a correção da #93 (rxsync);
+  - telas da fase 1 começam ligadas; telas da fase 2, todas as edições (fase 3) e a de agregados de pacientes começam
+    **desligadas** (`central_config`); o Jean liga cada uma depois de testar;
+  - prazos: registro de acessos e edições 12 meses; avisos e falhas 90 dias; pedidos de demonstração 180 dias (Política
+    v9, seção 8); indicadores diários 25 meses; sessão 8 horas ou 30 minutos sem uso;
+  - fica fora: conversas, nomes e telefones de pacientes; conteúdo das execuções do n8n; credenciais e segredos; SQL
+    livre; apagar clínica; ligar ou desligar workflow; modo suporte (ver dado de paciente); mudar plano Enterprise e
+    `cancelar_em` (só com aprovação do Jean à parte);
+  - reenviar onboarding = voltar a clínica em "Aguardando dados" ao estado que o 20 ou o 30 deixam ("Em teste" ou
+    "Pago", sem token), para o 21 mandar o link novo.
+- **Por quê:** acompanhar e, aos poucos, editar a RXSync num lugar só, pelo iPad, sem abrir o n8n ou o Adminer.
+- **Descartado:** domínio próprio antes da Central (DEC-052); um PR por fase (troca do Jean em 14/10/2026: no máximo 3
+  PRs); gravar o pedido de demonstração antes da Política v9.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** plano da Central aprovado pelo Jean em 14/10/2026 (segunda pesquisa e ajustes).
+- **Mapa:** [central](mapa/central.md), [sistema](mapa/sistema.md), [banco](mapa/banco.md), [site](mapa/site.md)
+
+### DEC-054
+**Entrada na Central: senha + código do app Senhas, primeiro acesso pelo Telegram**
+- **Data:** 14/10/2026.
+- **Decisão:**
+  - senha (bcrypt pelo `crypt` do pgcrypto, mínimo 12 caracteres) + código de 6 dígitos do app Senhas (TOTP); 10 códigos
+    de recuperação mostrados uma vez só; passkey só no futuro;
+  - o código é conferido pelo **nó TOTP do workflow 04**, com o segredo na **credencial "TOTP Central" do n8n**. O segredo
+    nunca entra no banco da RXSync nem no repositório: fica cifrado pelo n8n, com a chave do próprio n8n;
+  - o banco guarda o último intervalo de 30 s aceito (o mesmo código não vale duas vezes) e um desafio entre a senha e o
+    código (prova que a senha foi conferida antes);
+  - primeiro acesso: código de 8 dígitos pelo Telegram (10 minutos, uso único), senha nova, chave do autenticador
+    sorteada no próprio iPad (colada pelo Jean no app Senhas e na credencial do n8n), confirmação com o código; depois
+    disso ele se desliga e só volta por um SQL novo num PR (`SELECT rx_central_reiniciar();`, sem senha nem código no
+    arquivo);
+  - sessão sorteada no banco (`gen_random_bytes`), guardada só como SHA-256, mandada num cabeçalho (nunca no endereço);
+    na página, só na memória e no `sessionStorage` da aba.
+- **Por quê:** os Termos (Anexo II, item 7) prometem dois fatores e registro de acesso nos acessos administrativos.
+  Conferir o código no banco exigiria passar ao banco uma chave guardada fora dele; no n8n 2.0 o acesso a variáveis do
+  servidor vem bloqueado e liberar abriria todas as variáveis a todos os workflows. A credencial do n8n resolve sem isso
+  e não repete a #94.
+- **Descartado:** conferir o código no banco com pgcrypto e a chave numa variável do servidor; código pelo Telegram em
+  toda entrada; sessão no `localStorage`.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** plano da Central (seção 4); segunda pesquisa, 14/10/2026.
+- **Mapa:** [central](mapa/central.md)
+
+### DEC-055
+**Avisos na Central sem o texto**
+- **Data:** 14/10/2026.
+- **Decisão:** o 02 grava na Central só a categoria, o tipo (reconhecido pelo começo do aviso, numa lista fixa) e a
+  clínica (`CLI-...`). O texto do aviso fica só no Telegram. A gravação vem **depois** do Telegram, com "continuar se
+  falhar": se o banco falhar, o aviso já saiu.
+- **Por quê:** avisos do 10 e do 12 levam nome e telefone de paciente (o 12 já na primeira linha) e o 41 leva o corpo do
+  e-mail. Na Central, "houve falha no aviso de urgência da clínica X" basta.
+- **Descartado:** guardar o texto ou a primeira linha; mudar os 52 nós "Notificar" para mandarem o tipo.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** plano da Central (decisão 5); segunda pesquisa, 14/10/2026.
+- **Mapa:** [central](mapa/central.md), [sistema](mapa/sistema.md)
+
+### DEC-056
+**Falhas na Central sem a mensagem de erro; o 01 aceita falha no gatilho**
+- **Data:** 14/10/2026.
+- **Decisão:**
+  - o 01 grava na Central só o workflow, o último nó e o número da execução, depois do Telegram e com "continuar se
+    falhar";
+  - os textos dos dois bots do 01 passam a aceitar falha no gatilho do workflow (o n8n não manda os dados da execução
+    nesse caso; antes, os dois bots quebravam e o aviso sumia).
+- **Por quê:** a mensagem de erro pode trazer dado (por exemplo, de paciente). O defeito no gatilho apareceu no
+  simulador (cenário `01_falha_no_gatilho`, reproduzido também no 01 da `main`).
+- **Descartado:** guardar a mensagem de erro.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** segunda pesquisa da Central, 14/10/2026; #84.
+- **Mapa:** [central](mapa/central.md), [sistema](mapa/sistema.md)
+
+### DEC-057
+**Agregados de pacientes desligados até a análise jurídica**
+- **Data:** 14/10/2026.
+- **Decisão:** a tela de agregados de pacientes (contagens e médias por clínica: pacientes, consultas pela IA e pela
+  equipe, lista de espera, documentos, pré-consulta, nota média da pesquisa, mensagens de relacionamento) e o número de
+  pacientes na ficha da clínica ficam prontos e **desligados** (`tela_agregados_pacientes = NAO`). Essa chave não muda
+  pela Central: só por SQL num PR, depois da análise jurídica do Jean. Sem modo suporte.
+- **Por quê:** dado agregado de paciente para a gestão da RXSync pode ser tratamento de dado da clínica (controladora)
+  para finalidade própria. Pista: dado anonimizado, LGPD art. 12 (A CONFIRMAR).
+- **Descartado:** ligar já; poder ligar pela Central.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** plano da Central (decisões 7 e 8), 14/10/2026.
+- **Mapa:** [central](mapa/central.md)
+
+### DEC-058
+**Bloqueio por tentativas erradas na Central**
+- **Data:** 14/10/2026.
+- **Decisão:** 5 tentativas erradas (senha, código, código de recuperação ou código de primeiro acesso) do mesmo IP em
+  15 minutos bloqueiam esse IP por 15 minutos; 20 erradas no total em 1 hora bloqueiam todo mundo por 15 minutos. Um
+  aviso no Telegram por bloqueio.
+- **Por quê:** o plano pedia 5 tentativas e 15 minutos com aviso. Contar por IP evita que alguém de fora trave o Jean; o
+  limite geral segura tentativas espalhadas por muitos IPs.
+- **Descartado:** bloqueio só geral (qualquer um travaria o Jean); um aviso por tentativa (enche o Telegram).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** plano da Central (seção 4); segunda pesquisa, 14/10/2026.
+- **Mapa:** [central](mapa/central.md)
+
+### DEC-059
+**Aviso de toda entrada na Central no Telegram**
+- **Data:** 14/10/2026.
+- **Decisão:** toda entrada na Central avisa no Telegram (hora, aparelho e IP), direto pelo 04. Também avisam: bloqueio,
+  "Sair de todos os aparelhos", chave ligada ou desligada e cada edição.
+- **Por quê:** o nome do n8n fica no sslip.io (DEC-052): se alguém desviar esse DNS, pode capturar uma entrada. O aviso
+  mostra na hora uma entrada que não foi do Jean.
+- **Descartado:** —
+- **Situação:** vigente.
+- **Código antigo:** D15 do plano da Central.
+- **Origem:** aprovação do Jean em 14/10/2026.
+- **Mapa:** [central](mapa/central.md)
+
+### DEC-060
+**Coleta da Central sem credencial nova (GitHub pela Action, WhatsApp pelo 05)**
+- **Data:** 14/10/2026.
+- **Decisão:**
+  - os dados do GitHub (últimas execuções das Actions, Issues abertas por prioridade e PRs abertos) vêm da Action
+    `central.yml`, com o `GITHUB_TOKEN` da própria Action (só leitura) e o `DEPLOY_TOKEN` que já existe; nenhum token novo;
+  - as execuções com erro do n8n vêm da `central_falhas` (gravada pelo 01): sem a chave da API do n8n;
+  - o estado do WhatsApp vem do 05, que pergunta à Evolution (só leitura) a cada 10 minutos; o 23 não muda.
+- **Por quê:** menos credenciais para criar e guardar, e nenhum workflow de atendimento mexido.
+- **Descartado:** token do GitHub criado pelo Jean; chave da API do n8n dentro do n8n; o 23 gravar o estado.
+- **Situação:** vigente. O `DEPLOY_TOKEN` passa a ser usado em mais um lugar (#95).
+- **Código antigo:** —
+- **Origem:** segunda pesquisa da Central, 14/10/2026.
+- **Mapa:** [central](mapa/central.md), [sistema](mapa/sistema.md)
+
+### DEC-061
+**Pedido de demonstração: Telegram sem dados; o 41 não guarda execuções que dão certo**
+- **Data:** 14/10/2026.
+- **Decisão:**
+  - o aviso do pedido de demonstração no Telegram passa a ser só "📋 Novo pedido de demonstração, veja na Central ›
+    Funil", sem nome, clínica, e-mail, WhatsApp nem link `wa.me`; os dados ficam só em `pedidos_demonstracao` (180 dias);
+  - se a gravação falhar (banco fora ou mais de 30 pedidos na hora), sai um segundo aviso, também sem dados: "o pedido
+    de demonstração anterior não foi guardado";
+  - o workflow 41 deixa de guardar as execuções que dão certo (`saveDataSuccessExecution: none`, como o 24);
+  - os pedidos antigos que já estão no chat de Vendas do Telegram são apagados à mão pelo Jean, uma vez.
+- **Por quê:** a Política v9 (já no ar) promete apagar o pedido em 180 dias; no Telegram e nas execuções do n8n não há
+  como apagar no prazo (#98).
+- **Descartado:** manter os dados no Telegram; gravar antes do Telegram (a gravação nunca pode atrasar o aviso).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** pedido do Jean em 14/10/2026, antes do Merge do PR #115.
+- **Mapa:** [site](mapa/site.md), [central](mapa/central.md)
 
 ---
 

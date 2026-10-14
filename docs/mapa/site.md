@@ -24,7 +24,7 @@ flowchart LR
 | Página | Origem | Destino | O que passa |
 |---|---|---|---|
 | `index.html` | visitante | 40 (`/mini-teste-iniciar`, `/mini-teste-mensagem`) | Seção "Teste a assistente agora": especialidade, clínica, profissionais, WhatsApp e até 5 mensagens. |
-| `index.html` | visitante | 41 (`/formulario-site`) | Seção de contato: pedido de demonstração (vai para Vendas no Telegram). |
+| `index.html` | visitante | 41 (`/formulario-site`) | Seção de contato: pedido de demonstração (fica 180 dias em `pedidos_demonstracao`; Vendas no Telegram recebe só "Novo pedido, veja na Central"). |
 | `index.html` | visitante | `contratar.html?plano=...&ciclo=...` | Botões dos planos. Enterprise abre o formulário ("Falar com a equipe"). |
 | `contratar.html` | visitante | 20 (`/cadastro`) | Ao sair do campo e-mail: `checar_email`. Ao passar da etapa 1: o lead. No fim: o aceite, com `modalidade` teste (botão "7 dias grátis") ou contratado. |
 | `contratar.html` | visitante | BrasilAPI | Busca o endereço pelo CEP e a razão social pelo CNPJ. |
@@ -34,7 +34,8 @@ flowchart LR
 | `conectar.html` | clínica (link do e-mail do 22 ou do painel) | 23 (`/conectar`) | `status`, `qr` (mostra o QR até conectar) e `testar` (ambiente de teste), com o `token_conexao`. |
 | `teste.html` | clínica (link do e-mail do 23) | Chatwoot → 10 | Abre o chat do Chatwoot com o `website_token` da caixa de teste (`?token=`); a conversa cai no workflow 10 como uma mensagem de paciente. |
 | `autoedicao.html` | clínica (link do e-mail do 23 ou "reenviar") | 24, 13, 12, 23 | O painel. Ver [painel.md](painel.md). |
-| `privacidade.html`, `termos/2026-10-v1..v3.html` | — | — | Estáticas. Política na versão 2026-10-v8; os termos em uso são a v3 (as v1 e v2 ficam para quem aceitou antes). |
+| `privacidade.html`, `termos/2026-10-v1..v3.html` | — | — | Estáticas. Política na versão 2026-10-v9 (pedido de demonstração guardado por 180 dias, seção 8); os termos em uso são a v3 (as v1 e v2 ficam para quem aceitou antes). |
+| `central/` | Jean | 04 (`/central`) | Central RXSync, o painel do administrador (chega no PR do site). Ver [central.md](central.md). |
 | `index.html`, `onboarding.html`, `conectar.html` | visitante | Chatwoot | Chat de suporte da própria RXSync (widget do Chatwoot). |
 | `index.html`, `contratar.html`, `onboarding.html` | visitante | Google Analytics | Visitas e eventos (ex.: `teste_registrado`, `contratacao_registrada`, `link_pagamento_exibido`). |
 
@@ -48,7 +49,7 @@ request do site, o GitHub roda `scripts/verificar_site.mjs` (links internos, JSO
 | Nº | Workflow | Dispara | Lê | Grava | Chama | Serviços externos |
 |---|---|---|---|---|---|---|
 | 40 | Site - Mini teste | webhooks `POST /mini-teste-iniciar` e `POST /mini-teste-mensagem` (`index.html`) | `mini_teste`, `avisos_internos_dia` | `mini_teste`, `avisos_internos_dia` | 02 | OpenAI |
-| 41 | Site - E-mail e formulário | webhooks `POST /email-recebido` (Resend) e `POST /formulario-site` (`index.html`) | — | — | 02 | Resend |
+| 41 | Site - E-mail e formulário | webhooks `POST /email-recebido` (Resend) e `POST /formulario-site` (`index.html`) | — | `pedidos_demonstracao` (`rx_central_pedido_gravar`) | 02 | Resend |
 | 42 | Site - Datalog da demo | — | — | — | — | — |
 
 O 42 existe só por causa de um projeto Enterprise e não é detalhado (ver Pontos de atenção).
@@ -82,7 +83,9 @@ flowchart LR
   F --> B[Buscar o e-mail<br/>completo no Resend]
   B --> SUP[02 Suporte]
   IDX([index.html:<br/>formulário]) -->|/formulario-site| P[Montar pedido<br/>de demonstração]
-  P --> VEN[02 Vendas]
+  P --> VEN[02 Vendas<br/>só o aviso, sem dados]
+  VEN --> PD[(pedidos_demonstracao<br/>180 dias)]
+  PD -. não gravou .-> VEN2[02 Vendas<br/>pedido não guardado]
 ```
 
 | Origem | Destino | O que passa |
@@ -90,7 +93,10 @@ flowchart LR
 | Resend | 41 (`/email-recebido`) | Aviso de e-mail recebido. Segue só se o destinatário for uma das duas caixas da RXSync e vier o `email_id`. |
 | 41 | Resend → 02 | Busca o e-mail completo e manda remetente, assunto e texto para Suporte. |
 | `index.html` | 41 (`/formulario-site`) | Pedido de demonstração (plano escolhido, contato). Recusado sem o cabeçalho do site. |
-| 41 | 02 | O pedido, com um link `wa.me` para responder, em Vendas. Nada é gravado no banco. |
+| 41 | 02 | Só "📋 Novo pedido de demonstração, veja na Central › Funil", em Vendas: sem nome, clínica, e-mail, WhatsApp nem `wa.me` (DEC-061). |
+| 41 | `pedidos_demonstracao` | **Depois** do Telegram, com "continuar se falhar": nome, clínica, e-mail, WhatsApp (só dígitos), sistema e plano. No máximo 30 por hora. Apagado em 180 dias pelo 03 (Política v9, seção 8; DEC-053). Aparece na Central (Funil). |
+| 41 | 02 | Se a gravação falhou (banco fora ou mais de 30 na hora): "⚠️ O pedido de demonstração anterior não foi guardado", sem dados. |
+| 41 | execuções do n8n | O 41 não guarda execuções que dão certo (DEC-061); os pedidos e e-mails não ficam mais nelas. |
 
 ## Pontos de atenção
 
@@ -119,3 +125,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-042](../decisoes.md#dec-042) · Mini teste sem CAPTCHA, com limites
 - [DEC-047](../decisoes.md#dec-047) · Como mudar a Política e os Termos
 - [DEC-050](../decisoes.md#dec-050) · Datalog da demonstração: temporário e separado
+- [DEC-053](../decisoes.md#dec-053) · Central RXSync: o que é, o que fica fora, fases e prazos (pedido de demonstração 180 dias)
+- [DEC-061](../decisoes.md#dec-061) · Pedido de demonstração: Telegram sem dados; o 41 não guarda execuções que dão certo

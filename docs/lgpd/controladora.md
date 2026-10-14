@@ -37,16 +37,19 @@ Fornecedores comuns a várias operações:
 ## C2. Pedido de demonstração (formulário do site)
 
 - **Titulares:** quem pede demonstração (responsável pela clínica).
-- **Dados:** nome, clínica, e-mail, WhatsApp e, segundo a Política, sistema de gestão e plano de interesse.
+- **Dados:** nome, clínica, e-mail, WhatsApp, sistema de gestão e plano de interesse.
 - **Finalidade:** responder e apresentar a plataforma.
 - **Base legal (Política diz):** procedimentos preliminares a pedido do titular, art. 7º, V.
-- **Onde fica:** não vai para o banco. O workflow 41 manda o pedido ao Telegram (bot de vendas) e a execução do n8n
-  guarda uma cópia (o 41 grava as execuções que dão certo, #98).
-- **Prazo:** Política: "pelo tempo necessário para responder e acompanhar o contato; depois, apagamos ou anonimizamos".
-  Código: **nenhuma rotina**. Fica no Telegram e nas execuções do n8n.
-- **Compartilhamento:** Telegram.
-- **Fora do Brasil:** sim (Telegram).
-- **Medidas:** cabeçalho de origem; validação dos campos.
+- **Onde fica:** só a tabela `pedidos_demonstracao` (Postgres da RXSync), mostrada na tela Funil da Central RXSync. O
+  Telegram (bot de vendas) recebe só "📋 Novo pedido de demonstração, veja na Central › Funil", sem nenhum dado
+  (DEC-061). O workflow 41 não guarda as execuções que dão certo.
+- **Prazo:** Política v9 (seção 8): até 180 dias do pedido. Código: `pedidos_demonstracao` apagada em 180 dias pelo
+  workflow 03 (DEC-053). Pedidos antigos que já estavam no chat de Vendas do Telegram: apagados à mão pelo Jean, uma
+  vez (PR #115). Execução do 41 que der erro ainda é guardada pelo n8n, sem prazo (#98).
+- **Compartilhamento:** nenhum (o Telegram não recebe dados do pedido).
+- **Fora do Brasil:** não, para os dados do pedido (o aviso sem dados passa pelo Telegram).
+- **Medidas:** cabeçalho de origem; validação dos campos; no máximo 30 pedidos gravados por hora; aviso no Telegram
+  sem dados e antes da gravação (se o banco falhar, o aviso sai e um segundo aviso diz que o pedido não foi guardado).
 
 ## C3. E-mails recebidos
 
@@ -180,7 +183,8 @@ Fornecedores comuns a várias operações:
 - **Prazo:** o do Telegram (sem rotina).
 - **Compartilhamento:** Telegram.
 - **Fora do Brasil:** sim.
-- **Medidas:** os avisos do painel só levam contagens, nunca dados de paciente.
+- **Medidas:** os avisos do painel só levam contagens, nunca dados de paciente. Na Central RXSync, cada aviso fica só
+  como categoria, tipo e clínica, sem o texto (`central_avisos`, 90 dias, DEC-055).
 
 ## C13. Repositórios e ferramentas de desenvolvimento
 
@@ -194,3 +198,28 @@ Fornecedores comuns a várias operações:
 - **Compartilhamento:** GitHub, Anthropic (não estão na lista da Política como prestadores do desenvolvimento, #104).
 - **Fora do Brasil:** sim.
 - **Medidas:** um único colaborador; nenhum dado real de paciente no repositório.
+
+## C14. Central RXSync (painel do administrador)
+
+- **Titulares:** o administrador (Jean), as clínicas e seus representantes, e quem pede demonstração (C2).
+- **Dados:**
+  - do administrador: IP e aparelho resumido de cada entrada, tentativa errada, saída e edição (registro), senha e
+    códigos de recuperação só como resumo bcrypt;
+  - das clínicas: os mesmos do `cadastro` (sem CPF, CNPJ, tokens ou segredos), uso de mensagens, estado do WhatsApp,
+    avisos (só categoria, tipo e clínica) e falhas de workflow (sem a mensagem de erro);
+  - foto diária só com números (`indicadores_dia`).
+  - Nada de paciente: as telas de agregados de pacientes (só contagens e médias) ficam desligadas até a análise jurídica
+    (DEC-057; ver pontos jurídicos, 16).
+- **Finalidade:** acompanhar e administrar a operação da RXSync; segurança do acesso administrativo (dois fatores e
+  registro, Termos, Anexo II, item 7).
+- **Base legal:** a analisar (provavelmente execução de contrato e legítimo interesse, art. 7º, V e IX; para o registro
+  de acesso, também o Marco Civil, art. 15, se valer, ponto jurídico 11).
+- **Onde fica:** Postgres da RXSync (tabelas `central_*`, `pedidos_demonstracao`, `indicadores_dia`; `sql/027`); o
+  segredo do código de 6 dígitos só na credencial "TOTP Central" do n8n; avisos de entrada e de edição no Telegram.
+- **Prazo:** registro 12 meses; avisos e falhas 90 dias; pedidos de demonstração 180 dias; indicadores 25 meses;
+  sessões 30 dias depois do fim (workflow 03, DEC-053).
+- **Compartilhamento:** Telegram (avisos de entrada, bloqueio e edição).
+- **Fora do Brasil:** sim (Telegram; o site no GitHub Pages).
+- **Medidas:** dois fatores; sessão sorteada e guardada só como resumo; bloqueio por tentativas; registro de 12 meses;
+  o workflow 04 não guarda execuções; página sem scripts de terceiros; nenhuma tela mostra conversa, nome ou telefone de
+  paciente.

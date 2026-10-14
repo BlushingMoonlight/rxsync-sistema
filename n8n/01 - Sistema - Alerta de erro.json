@@ -27,7 +27,7 @@
       ],
       "parameters": {
         "chatId": "8929477057",
-        "text": "=🔴 Falha no n8n\n\nWorkflow: {{ $json.workflow.name }}\nNó: {{ $json.execution.lastNodeExecuted }}\nErro: {{ $json.execution.error.message }}\n\n{{ $json.execution.url }}",
+        "text": "=🔴 Falha no n8n\n\nWorkflow: {{ ($json.workflow || {}).name || \"?\" }}\nNó: {{ ($json.execution || {}).lastNodeExecuted || \"(gatilho do workflow)\" }}\nErro: {{ (($json.execution || {}).error || ($json.trigger || {}).error || {}).message || \"(sem mensagem)\" }}\n\n{{ ($json.execution || {}).url || \"\" }}",
         "additionalFields": {
           "appendAttribution": false
         }
@@ -51,7 +51,7 @@
       ],
       "parameters": {
         "chatId": "8929477057",
-        "text": "=⚠️ O bot Sistema não conseguiu enviar (você já mandou /start nele?). Segue a falha:\n\n🔴 Falha no n8n\n\nWorkflow: {{ $('Falha em workflow').item.json.workflow.name }}\nNó: {{ $('Falha em workflow').item.json.execution.lastNodeExecuted }}\nErro: {{ $('Falha em workflow').item.json.execution.error.message }}\n\n{{ $('Falha em workflow').item.json.execution.url }}",
+        "text": "=⚠️ O bot Sistema não conseguiu enviar (você já mandou /start nele?). Segue a falha:\n\n🔴 Falha no n8n\n\nWorkflow: {{ ($('Falha em workflow').item.json.workflow || {}).name || \"?\" }}\nNó: {{ ($('Falha em workflow').item.json.execution || {}).lastNodeExecuted || \"(gatilho do workflow)\" }}\nErro: {{ (($('Falha em workflow').item.json.execution || {}).error || ($('Falha em workflow').item.json.trigger || {}).error || {}).message || \"(sem mensagem)\" }}\n\n{{ ($('Falha em workflow').item.json.execution || {}).url || \"\" }}",
         "additionalFields": {
           "appendAttribution": false
         }
@@ -73,10 +73,34 @@
         0
       ],
       "parameters": {
-        "content": "## Falhas do n8n\n\nTodos os workflows mandam as falhas para cá. Não passa pelo 02 - Sistema - Notificações no Telegram de propósito: se ele quebrar, as falhas continuam chegando.\n\n**Para usar o bot Sistema:** abra o nó **Bot Sistema** e troque a credencial pela do bot novo (a mesma do nó Bot Sistema do 13). Se ele falhar, a falha chega pelo **Bot reserva** (o bot antigo).",
+        "content": "## Falhas do n8n\n\nTodos os workflows mandam as falhas para cá. Não passa pelo 02 - Sistema - Notificações no Telegram de propósito: se ele quebrar, as falhas continuam chegando.\n\n**Para usar o bot Sistema:** abra o nó **Bot Sistema** e troque a credencial pela do bot novo (a mesma do nó Bot Sistema do 13). Se ele falhar, a falha chega pelo **Bot reserva** (o bot antigo).\n\n**Central RXSync:** depois do Telegram, o nó **Gravar falha (central)** anota workflow, nó e número da execução (sem a mensagem de erro). Se o banco falhar, o aviso já saiu.\n\n**Falha no gatilho:** quando o erro é no gatilho de um workflow, o n8n não manda os dados da execução; os textos acima aceitam isso (antes, os dois bots quebravam e o aviso sumia).",
         "height": 300,
         "width": 380
       }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Central RXSync (sql/027): anota a falha DEPOIS do Telegram, sem a mensagem de erro. Se o banco falhar, o aviso já saiu\n-- e este nó só continua (DEC-056).\nSELECT rx_central_falha_gravar($1::text, $2::text, $3::text) AS ok;",
+        "options": {
+          "queryReplacement": "={{ [ String(($('Falha em workflow').first().json.workflow || {}).name || ''), String(($('Falha em workflow').first().json.execution || {}).lastNodeExecuted || ''), String(($('Falha em workflow').first().json.execution || {}).id || '') ] }}"
+        }
+      },
+      "id": "68742f10-dea3-4f8a-9558-2b045fc88c84",
+      "name": "Gravar falha (central)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        900,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -93,10 +117,27 @@
     },
     "Bot Sistema": {
       "main": [
-        [],
+        [
+          {
+            "node": "Gravar falha (central)",
+            "type": "main",
+            "index": 0
+          }
+        ],
         [
           {
             "node": "Bot reserva",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bot reserva": {
+      "main": [
+        [
+          {
+            "node": "Gravar falha (central)",
             "type": "main",
             "index": 0
           }

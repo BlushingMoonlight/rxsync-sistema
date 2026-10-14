@@ -1,0 +1,16 @@
+{
+  "_sobre": "Workflow 02 (DEC-055): aviso do 12 com nome de paciente e o banco fora. Esperado: Telegram (Bot Alertas) sai; Resumir aviso e Gravar aviso vêm depois; Gravar falha e a execução termina normalmente.",
+  "inicio": "Receber aviso",
+  "itens": [
+    {
+      "body": {
+        "categoria": "alertas",
+        "texto": "🔁 Integração (CLI-007): conflito ao enviar para o Reservio. Maria da Silva, seg 14/10 10:00."
+      },
+      "headers": {}
+    }
+  ],
+  "falhar": [
+    "Gravar aviso (central)"
+  ]
+}

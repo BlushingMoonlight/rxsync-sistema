@@ -3,7 +3,7 @@
 [← Mapa](README.md)
 
 Todas as tabelas e funções do Postgres da RXSync, de onde vem cada uma (`sql/historico/`, `instalacao/` e `sql/001` a
-`sql/026`), quem lê, quem grava e como elas se ligam.
+`sql/027`), quem lê, quem grava e como elas se ligam.
 
 **Como ler:**
 
@@ -34,13 +34,14 @@ flowchart LR
     T4[(Uso<br/>2 tabelas)]
     T5[(API e avisos<br/>6 tabelas)]
     T6[(Sistema e site<br/>5 tabelas)]
+    T7[(Central RXSync<br/>13 tabelas)]
   end
   AT --> T2 & T3 & T4
   CL --> T2 & T3 & T1
   FI --> T1
   API --> T4 & T5
   ADM --> T1 & T5
-  SI --> T6
+  SI --> T6 & T7
 ```
 
 | Origem | Destino | O que passa |
@@ -54,6 +55,7 @@ flowchart LR
 | API e envios (26 a 28) | Uso | O 28 soma as mensagens enviadas e marca a hora do último envio da clínica. |
 | Financeiro (30 e 31) | Clínica | Dados do Asaas, pagamentos, atraso, suspensão, reativação e cancelamento no `cadastro`. O 31 apaga tudo da clínica 15 dias depois do fim do contrato (`rx_clinica_apagar`). |
 | Sistema (00 a 03) e Site (40) | Sistema e site | O 00 roda os SQL novos e anota em `deploy_sql`. O 40 grava o mini teste do site em `mini_teste` e `avisos_internos_dia`. O 03 também apaga, todo dia, o que passou do prazo em Pacientes e em API e avisos (seção 10). |
+| Sistema (01 a 05) e Site (41) | Central RXSync | O 01 anota as falhas e o 02 os avisos (sem o texto), depois do Telegram; o 41 guarda os pedidos de demonstração; o 04 cuida da entrada, das sessões, do registro e das edições; o 05 tira a foto do dia e anota o WhatsApp e o GitHub. Detalhe em [central](central.md). |
 | Equipe RXSync (Adminer) | Clínica e API e avisos | Plano Enterprise, franquia, `nichos`, chaves da API (`rx_api_chave_criar`) e destino dos avisos (`rx_aviso_destino_definir`). |
 | Agenda | API e avisos | Não aparece no desenho: o gatilho de `agendamentos` põe na fila `avisos_saida` cada consulta marcada, remarcada ou cancelada (só clínica com destino ligado). |
 
@@ -247,6 +249,19 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `conferencias_sql` | Contagens de conferência | 023 | só os SQL 023 e 026 | ninguém (consulta à mão) | — |
 | `mini_teste` | Testes do site | historico/08 | 40 | 40 | 40 (90 dias, a cada teste novo) |
 | `avisos_internos_dia` | Aviso interno já mandado hoje | 024 | 40 | 40 | — |
+| `central_acesso` | Senha (bcrypt) e estado do primeiro acesso da Central (uma linha) | 027 | 04 | 04 | nunca; `rx_central_reiniciar` (SQL num PR) zera |
+| `central_primeiro_codigo` | Código de primeiro acesso mandado pelo Telegram (só o bcrypt) | 027 | 04 | 04 | 03 (1 dia depois de vencer) |
+| `central_desafios` | Desafio entre a senha e o código de 6 dígitos (só o SHA-256) | 027 | 04 | 04 | 03 (1 dia depois de vencer) |
+| `central_recuperacao` | Códigos de recuperação (só o bcrypt) | 027 | 04 | 04 | nunca (usados ficam marcados) |
+| `central_sessoes` | Sessões da Central (só o SHA-256, IP e aparelho) | 027 | 04 | 04 | 03 (30 dias depois do fim) |
+| `central_registro` | Entradas, tentativas, saídas, chaves e edições (antes e depois) | 027 | 04 | 04 | 03 (12 meses) |
+| `central_config` | Chaves de ligar e desligar telas e edições da Central | 027 | 04 (com o código); SQL num PR | 04 | — |
+| `central_avisos` | Avisos do 02: categoria, tipo e clínica, sem o texto | 027 | 02 | 04, 05 | 03 (90 dias) |
+| `central_falhas` | Falhas do 01: workflow, nó e número da execução, sem a mensagem | 027 | 01 | 04 | 03 (90 dias) |
+| `pedidos_demonstracao` | Pedidos de demonstração do formulário do site | 027 | 41 | 04 | 03 (180 dias, Política v9) |
+| `central_whatsapp` | Estado do WhatsApp de cada clínica no ar | 027 | 05 | 04, 05 | 05 (sai quem deixou de ser vigiado) |
+| `central_github` | Última foto das Actions e Issues (uma linha) | 027 | 05 | 04 | — |
+| `indicadores_dia` | Foto diária dos números (sem dado pessoal) | 027 | 05 | 04 | 03 (25 meses) |
 
 ## 9. Funções
 
@@ -288,6 +303,15 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `rx_paciente_excluir` | Exclui o paciente e anonimiza as consultas passadas | 026 | `rx_paciente_painel` |
 | `rx_paciente_painel` | Todas as ações da aba Pacientes | 026 | 24 (também pelo 13, `ver_paciente`) |
 | `rx_clinica_apagar` | Apaga todos os dados da clínica, menos o `cadastro` e a `faq` | 026 | 25, 31 |
+| `rx_central` | Todas as ações da Central sem o código de 6 dígitos (telas, edições, sair, primeiro acesso) | 027 | 04 |
+| `rx_central_preparar`, `rx_central_concluir` | Entrar, confirmar o primeiro acesso e ligar uma chave: senha, desafio, código, sessão | 027 | 04 |
+| `rx_central_tela_*` | Uma por tela (início, clientes, ficha, dinheiro, uso, sistema, avisos, funil, sessões, funil completo, registro, chaves da API, agregados) | 027 | `rx_central` |
+| `rx_central_editar` | Edições da fase 3 (limites, onboarding, chaves da API, avisos de eventos, desfazer) | 027 | `rx_central` |
+| `rx_central_aviso_gravar`, `rx_central_falha_gravar`, `rx_central_pedido_gravar` | Gravações do 02, do 01 e do 41 | 027 | 02, 01, 41 |
+| `rx_central_whatsapp_gravar`, `rx_central_github_gravar`, `rx_central_foto_dia` | Coleta | 027 | 05 |
+| `rx_central_limpar` | Prazos da Central | 027 | 03 |
+| `rx_central_reiniciar` | Desbloqueio de emergência (novo primeiro acesso) | 027 | só um SQL novo num PR |
+| `rx_central_dia`, `rx_central_valor`, `rx_central_nome` e outras de apoio | Data em dois formatos (#86), valor em reais, nome da clínica, sorteio, resumo, bloqueio, sessão | 027 | funções da Central |
 
 **Gatilhos:** `rx_aviso_agenda_insert` (depois de inserir em `agendamentos`) e `rx_aviso_agenda_update` (depois de mudar
 `status`, `inicio`, `fim`, `medico_id` ou `tipo_consulta_id`). Só registram algo para clínica com destino de avisos
@@ -305,6 +329,10 @@ ligado; qualquer erro dentro deles vira só um aviso no log, e a consulta é gra
 | Mini teste do site | 90 dias | 40, a cada teste novo |
 | Todos os dados de uma clínica (menos `cadastro` e `faq`) | Teste encerrado há 15 dias, cadastro parado 30 dias sem conectar, ou 15 dias depois do fim do contrato | 25 e 31 (`rx_clinica_apagar`), depois de um aviso no Telegram |
 | Um paciente | A pedido, na aba Pacientes | 24 (`rx_paciente_excluir`) |
+| Central: registro de acessos e edições | 12 meses | 03 (`rx_central_limpar`) |
+| Central: avisos e falhas (sem texto) | 90 dias | 03 |
+| Pedidos de demonstração | 180 dias (Política v9, seção 8) | 03 |
+| Indicadores diários da Central | 25 meses | 03 |
 | Sem limpeza automática | `uso_mensagens`, `documentos_recebidos` (enquanto durar o contrato), `avisos_internos_dia`, `conferencias_sql`, `deploy_sql` | — |
 
 ## Pontos de atenção
@@ -361,3 +389,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-045](../decisoes.md#dec-045) · Datas guardadas como texto: não migrar
 - [DEC-050](../decisoes.md#dec-050) · Datalog da demonstração: temporário e separado
 - [DEC-051](../decisoes.md#dec-051) · Prazos de guarda que o sistema aplica
+- [DEC-053](../decisoes.md#dec-053) · Central RXSync: o que é, o que fica fora, fases e prazos
+- [DEC-054](../decisoes.md#dec-054) · Entrada na Central: senha + código do app Senhas, primeiro acesso pelo Telegram

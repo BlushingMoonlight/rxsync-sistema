@@ -16,8 +16,8 @@ está a prova. O Anexo II, item 12, deixa a clínica pedir essas provas uma vez 
 | 4 | Bancos sem exposição à rede pública | Anexo II 7; Política 10 | ❓ | Postgres e Adminer: a conferir | #101, #105 |
 | 5 | Separação lógica por cliente | Anexo II 7; Política 10 | ✅ | O cliente vem sempre do token ou da chave, nunca do pedido (workflows 13, 24 e 26; #7, itens 1 e 5; DEC-031) | — |
 | 6 | Acesso individualizado e de menor privilégio | Anexo II 7; Política 10 | ❌ | Painel: um link para a clínica inteira | #92, #101 |
-| 7 | Dois fatores nos acessos administrativos | Anexo II 7 | ❓ | GitHub, Hostinger, Dokploy, n8n, Adminer, Chatwoot: a conferir | #101 |
-| 8 | Registro de acessos | Anexo II 7; Política 3 e 10 | ❌ | Painel sem registro | #102 |
+| 7 | Dois fatores nos acessos administrativos | Anexo II 7 | 🟡 | Central RXSync: senha + código do app Senhas (DEC-054, `sql/027`, workflow 04). GitHub, Hostinger, Dokploy, n8n, Adminer, Chatwoot: a conferir | #101 |
+| 8 | Registro de acessos | Anexo II 7; Política 3 e 10 | 🟡 | Central RXSync: `central_registro`, 12 meses (DEC-053). Painel do cliente sem registro | #102 |
 | 9 | Atualização periódica de imagens e dependências | Anexo II 7 | ❌ | Sem rotina escrita; bibliotecas do site sem versão fixa | #93, #101 |
 | 10 | Produção separada de testes | Anexo II 7; Política 10 | 🟡 | Há banco local para simulação (`scripts/simular_workflow.mjs`); mas a clínica de teste e as tabelas da demo estão na produção | #101 |
 | 11 | Termo de confidencialidade para quem trabalha com os dados | Anexo II 6(vii); Política 10 | ❓ | Sem registro | #101 |
@@ -44,11 +44,11 @@ está a prova. O Anexo II, item 12, deixa a clínica pedir essas provas uma vez 
 | 22 | Registro das mensagens de relacionamento | 400 dias | ✅ workflow 03 | — |
 | 23 | Avisos de eventos / pedidos de envio da API | 30 dias / texto ao terminar e registro em 90 dias | ✅ workflows 03 e 28 | — |
 | 24 | Mini teste | 90 dias | 🟡 só quando chega um teste novo | — |
-| 25 | Pedido de demonstração e chat do site | "apagamos ou anonimizamos" depois do contato | ❌ sem rotina (Telegram, execuções do n8n, Chatwoot) | #98 |
+| 25 | Pedido de demonstração e chat do site | pedido: 180 dias (Política v9); chat: "apagamos ou anonimizamos" depois do contato | 🟡 pedido: só em `pedidos_demonstracao`, apagada em 180 dias pelo 03; o Telegram não recebe dados e o 41 não guarda execuções que dão certo (DEC-061). Chat (Chatwoot): sem rotina | #98 |
 | 26 | Cadastro e aceite | durante o contrato + em regra 5 anos | 🟡 nunca é apagado | — |
 | 27 | Dados da clínica no fim do teste ou do contrato | eliminados 15 dias depois | ✅ `rx_clinica_apagar` (DEC-038); fora dele: execuções, Telegram, contatos do Chatwoot, backups | #98, #100 |
 | 28 | Exportação (CSV ou JSON) por 15 dias no fim do contrato | Política 8; cláusula 19 | ❌ não existe | #67 |
-| 29 | Registros de acesso | "prazo mínimo do Marco Civil" | ❌ não são guardados | #102 |
+| 29 | Registros de acesso | "prazo mínimo do Marco Civil" | 🟡 Central: 12 meses; painel do cliente: não são guardados | #102 |
 | 30 | Google Analytics | "em regra de poucos meses" | ❓ configuração da conta | — |
 
 ## Atendimento ao paciente (Política, seções 4 e 5)

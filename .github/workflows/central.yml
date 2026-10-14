@@ -1,0 +1,32 @@
+name: "Central: dados do GitHub"
+
+# Central RXSync (tela Sistema): a cada 3 horas e depois de cada publicação ou cópia, manda ao workflow 05 as últimas
+# execuções das Actions e a contagem de Issues e PRs abertos. Usa só o GITHUB_TOKEN (leitura) e os secrets que já existem.
+on:
+  schedule:
+    - cron: '23 */3 * * *'
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Publicar no banco e no n8n", "Cópia diária do n8n"]
+    types: [completed]
+
+permissions:
+  contents: read
+  actions: read
+  issues: read
+  pull-requests: read
+
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Mandar os dados à Central
+        run: node scripts/central_github.mjs
+        env:
+          N8N_URL: ${{ secrets.N8N_URL }}
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

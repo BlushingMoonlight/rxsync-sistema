@@ -15,15 +15,16 @@ e os planos. Serve para planejar coisas novas e achar bugs.
 flowchart TB
   PAC([Paciente no WhatsApp]) --> EVO[Evolution API<br/>WhatsApp da clínica]
   EVO <--> CW[Chatwoot<br/>conversas]
-  CW -->|mensagem nova| N8N{{n8n<br/>23 workflows}}
+  CW -->|mensagem nova| N8N{{n8n<br/>25 workflows}}
   N8N -->|resposta e avisos| CW
   SITE[Site e painel<br/>GitHub Pages] -->|webhooks| N8N
-  N8N <--> PG[(Postgres<br/>34 tabelas)]
+  N8N <--> PG[(Postgres<br/>47 tabelas)]
   N8N --> IA[OpenAI]
   N8N --> MAIL[Resend<br/>e-mail]
   N8N <--> ASA[Asaas<br/>cobrança]
   N8N <--> RES[Reservio<br/>agenda externa]
   N8N --> TG[Telegram<br/>avisos à equipe RXSync]
+  CEN[Central RXSync<br/>painel do administrador] -->|webhook /central| N8N
   GH[GitHub Actions] -->|publica SQL e workflows| N8N
   N8N <-->|API e avisos de eventos| ENT[Sistema da clínica<br/>plano Enterprise]
 ```
@@ -85,8 +86,9 @@ flowchart LR
 
 | Página | O que tem | Situação |
 |---|---|---|
-| [Banco](banco.md) | As 34 tabelas e as 41 funções do Postgres, quem lê e quem grava cada uma, as ligações entre elas e os prazos de guarda. | pronto |
-| [Sistema](sistema.md) | Workflows 00 a 03: publicação do SQL, alertas de falha, avisos no Telegram e limpeza diária. | pronto |
+| [Banco](banco.md) | As 47 tabelas e as 82 funções do Postgres, quem lê e quem grava cada uma, as ligações entre elas e os prazos de guarda. | pronto |
+| [Sistema](sistema.md) | Workflows 00 a 05: publicação do SQL, alertas de falha, avisos no Telegram e limpeza diária. | pronto |
+| [Central](central.md) | Central RXSync (workflows 04 e 05): entrada com dois fatores, telas, ações, chaves de ligar e desligar, tipos de aviso e prazos. | pronto (a página chega no PR do site) |
 | [Atendimento](atendimento.md) | Workflows 10 a 14: a assistente no WhatsApp, lembretes, fila de espera, pesquisa, agenda externa, assistente do dono e relacionamento. | pronto |
 | [Clientes](clientes.md) | Workflows 20 a 28: cadastro, onboarding, conexão e go-live, painel, teste grátis, API, avisos de eventos e envio de mensagens. | pronto |
 | [Financeiro](financeiro.md) | Workflows 30 e 31: cobrança no Asaas e gestão diária dos assinantes. | pronto |
@@ -99,9 +101,9 @@ flowchart LR
 
 | O quê | Quantos | Observação |
 |---|---|---|
-| Workflows no n8n | 23 | 22 da RXSync e 1 que existe só por um projeto Enterprise (o 42; ver Pontos de atenção). |
-| Tabelas no Postgres | 39 | 34 da RXSync e 5 temporárias de um projeto Enterprise (`demo_*`). |
-| Funções no Postgres | 47 | 41 da RXSync (2 delas aposentadas) e 6 `demo_*`. Mais 2 gatilhos na tabela `agendamentos`. |
+| Workflows no n8n | 25 | 24 da RXSync (com o 04 e o 05 da Central) e 1 que existe só por um projeto Enterprise (o 42; ver Pontos de atenção). |
+| Tabelas no Postgres | 52 | 47 da RXSync (13 da Central, `sql/027`) e 5 temporárias de um projeto Enterprise (`demo_*`). |
+| Funções no Postgres | 88 | 82 da RXSync (2 delas aposentadas; 41 da Central) e 6 `demo_*`. Mais 2 gatilhos na tabela `agendamentos`. |
 | Páginas do site | 10 | `index`, `contratar`, `teste`, `onboarding`, `conectar`, `autoedicao` (painel), `privacidade` e 3 versões de `termos/`. Mais 14 páginas em `demo/`, de um projeto Enterprise. |
 | Serviços externos | 9 | Evolution API, Chatwoot, OpenAI, Resend, Asaas, Reservio, Telegram, GitHub e BrasilAPI (CEP e CNPJ no `contratar.html`). |
 
@@ -128,3 +130,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-029](../decisoes.md#dec-029) · API oficial da Meta: decisão adiada
 - [DEC-044](../decisoes.md#dec-044) · Domínio próprio do n8n depois do Projeto 1 (substituída por DEC-052)
 - [DEC-052](../decisoes.md#dec-052) · n8n fica no sslip.io
+- [DEC-053](../decisoes.md#dec-053) · Central RXSync: o que é, o que fica fora, fases e prazos

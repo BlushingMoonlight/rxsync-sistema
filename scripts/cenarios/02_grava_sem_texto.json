@@ -1,0 +1,13 @@
+{
+  "_sobre": "Workflow 02 com o banco ligado: grava só categoria 'alertas', tipo 'integracao_agenda' e cliente 'CLI-007' (confira: SELECT * FROM central_avisos; o nome do paciente não aparece em lugar nenhum).",
+  "inicio": "Receber aviso",
+  "itens": [
+    {
+      "body": {
+        "categoria": "alertas",
+        "texto": "🔁 Integração (CLI-007): conflito ao enviar para o Reservio. Maria da Silva, seg 14/10 10:00."
+      },
+      "headers": {}
+    }
+  ]
+}
