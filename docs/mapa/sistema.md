@@ -14,6 +14,9 @@ Junto vem o caminho de publicação pelo GitHub Actions, que é o que leva este 
 
 Todos os workflows, menos o 01, têm o 01 como "workflow de erro": quando um nó falha, o n8n chama o 01.
 
+Os workflows chamam o 02 e uns aos outros pelo endereço público do n8n, `https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/...`
+(definitivo, DEC-052). A conferência (`verificar.mjs`) recusa workflow com `n8n.rxsync.com.br`, que é de um n8n antigo.
+
 ## Publicação: do GitHub ao n8n e ao banco
 
 ```mermaid
@@ -36,7 +39,7 @@ flowchart LR
 | Action de publicação | API do n8n | Atualiza os workflows alterados (achados pelo `id`, ou pelo nome) e religa os que estão ativos. |
 | Action "Cópia diária" | API do n8n → pasta `n8n/` | Às 6h, ou quando muda `.github/backup-agora`, copia todos os workflows para a `main` (commit `[backup]`). Apaga o arquivo de workflow que sumiu do n8n. |
 | Action "Cópia diária" | workflow 02 | Se alguma publicação desde a última cópia falhou ou não terminou, não copia (para não gravar a versão velha por cima) e avisa em Alertas (`/notificar-github`). |
-| Pull request | Action "Conferir pull request" | `scripts/verificar.mjs`: JSON válido, nomes únicos, ligações e referências `$('Nó')`, código que compila, ações do 24 e nomes dos SQL. |
+| Pull request | Action "Conferir pull request" | `scripts/verificar.mjs`: JSON válido, nomes únicos, ligações e referências `$('Nó')`, código que compila, ações do 24, nomes dos SQL e nenhum workflow apontando para o n8n antigo (`n8n.rxsync.com.br`). |
 
 ## 01 e 02: avisos no Telegram
 
@@ -115,3 +118,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-005](../decisoes.md#dec-005) · Cópia nova do n8n antes de editar, pedida pelo `backup-agora`
 - [DEC-015](../decisoes.md#dec-015) · O banco só acrescenta; SQL aplicado nunca é editado
 - [DEC-051](../decisoes.md#dec-051) · Prazos de guarda que o sistema aplica
+- [DEC-052](../decisoes.md#dec-052) · n8n fica no sslip.io

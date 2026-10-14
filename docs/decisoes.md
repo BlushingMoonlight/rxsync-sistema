@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-052**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-053**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -75,9 +75,10 @@ correspondente.
 | **Auditoria e segurança** | | | |
 | [DEC-042](#dec-042) | Mini teste sem CAPTCHA, com limites | vigente | P2 (pequenos), #7 item 7 |
 | [DEC-043](#dec-043) | Avisos do painel no Telegram | vigente | P3 (pequenos), #7 item 19 |
-| [DEC-044](#dec-044) | Domínio próprio do n8n depois do Projeto 1 | vigente | #7 item 22 |
+| [DEC-044](#dec-044) | Domínio próprio do n8n depois do Projeto 1 | substituída por DEC-052 | #7 item 22 |
 | [DEC-045](#dec-045) | Datas guardadas como texto: não migrar | vigente | #7 item 26 |
 | [DEC-046](#dec-046) | Token do Chatwoot guardado no banco | vigente | #7 item 6 |
+| [DEC-052](#dec-052) | n8n fica no sslip.io | vigente | — |
 | **Documentos legais, preços e projetos** | | | |
 | [DEC-047](#dec-047) | Como mudar a Política e os Termos | vigente | L1, L2, L3, A13 |
 | [DEC-048](#dec-048) | Quem decide o preço é o servidor | vigente | — |
@@ -753,7 +754,7 @@ Onde foi parar cada código usado antes deste registro.
 - **Decisão:** trocar o endereço do n8n por um domínio próprio, depois do Projeto 1, num pacote separado.
 - **Por quê:** não registrado.
 - **Descartado:** fazer dentro do Projeto 1.
-- **Situação:** vigente. O Projeto 1 fechou o código (DEC-049); a troca está na #90.
+- **Situação:** substituída por DEC-052 (14/10/2026): não haverá domínio próprio; o n8n fica no sslip.io.
 - **Código antigo:** #7, item 22.
 - **Origem:** comentários de 11/10 na #7 e na #15.
 - **Mapa:** [README do mapa](mapa/README.md)
@@ -780,6 +781,26 @@ Onde foi parar cada código usado antes deste registro.
 - **Código antigo:** #7, item 6.
 - **Origem:** #7; PR #14.
 - **Mapa:** [clientes](mapa/clientes.md)
+
+### DEC-052
+**n8n fica no sslip.io**
+- **Data:** 14/10/2026.
+- **Decisão:**
+  - o endereço definitivo do n8n é `https://rxsync-n8n-e38038-187-127-49-110.sslip.io`;
+  - `n8n.rxsync.com.br` é de um n8n **antigo** do Jean e é **proibido** em qualquer lugar (workflows, site, documentos,
+    segredos e webhooks de fora); a conferência (`verificar.mjs`) recusa workflow que use esse nome.
+- **Por quê:** decisão do Jean.
+- **Descartado:** domínio próprio para o n8n (DEC-044; PR #113, fechado sem Merge).
+- **Riscos aceitos pelo Jean:**
+  - o sslip.io é um serviço de terceiro, gratuito e sem contrato: se ele cair, o nome do n8n deixa de funcionar e o
+    sistema para (site, painel, avisos, cobrança e publicação);
+  - quem controlar o DNS do sslip.io pode apontar o nome para outro servidor, tirar um certificado válido e receber o que
+    o site e o GitHub mandam ao n8n (tokens do painel, cadastro, CPF/CNPJ, onboarding e o `DEPLOY_TOKEN`) (#90);
+  - LGPD: o sslip.io continua fora da lista de fornecedores (#104, que segue aberta).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** decisão do Jean em 14/10/2026; #90; PR #113 (fechado sem Merge).
+- **Mapa:** [README do mapa](mapa/README.md), [sistema](mapa/sistema.md)
 
 ## Documentos legais, preços e projetos
 

@@ -33,7 +33,8 @@ Pontos em que o código trata dados de um jeito que a Política ou os Termos nã
 2. **Execuções do n8n.** Guardam cópias de dados de clínicas e, quando há erro, de pacientes, sem prazo definido. Como
    operadora, guardar dado de paciente além do necessário vai além das instruções do Anexo II (#98).
 3. **Fornecedores fora da lista** (BrasilAPI, sslip.io, unpkg, Tailwind, Anthropic) e a Meta listada como suboperadora
-   sem contrato, com WhatsApp não oficial (#104).
+   sem contrato, com WhatsApp não oficial (#104). O sslip.io fica como fornecedor com risco aceito pelo Jean
+   (DEC-052: o n8n fica no `…sslip.io` em definitivo); a #104 continua aberta.
 4. **Pedidos de demonstração e chat do site.** A Política diz que são apagados ou anonimizados "depois de responder e
    acompanhar o contato". Não há rotina: o pedido vai para o Telegram (workflow 41) e fica na execução do n8n; o chat
    fica no Chatwoot.

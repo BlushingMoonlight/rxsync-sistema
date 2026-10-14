@@ -45,6 +45,11 @@ flowchart TB
 | GitHub Actions | n8n | Na `main`, publica os SQL novos e os workflows alterados. Todo dia às 6h copia os workflows do n8n de volta para a pasta `n8n/`. |
 | Sistema da clínica Enterprise | n8n | Usa a API (`/webhook/api`) para ler e mudar agenda e configurações e pedir mensagens. Recebe da RXSync os avisos de eventos, assinados. |
 
+**Endereço do n8n:** `https://rxsync-n8n-e38038-187-127-49-110.sslip.io`, em definitivo (DEC-052). Os webhooks ficam em `/webhook/...`. O nome
+`n8n.rxsync.com.br` é de um n8n antigo e não pode ser usado. Além do site e do GitHub, guardam esse endereço fora do
+repositório: o Chatwoot, o Asaas, o Resend, o segredo `N8N_URL` das Actions e o sistema do cliente Enterprise. Lista:
+[inventário](../inventario.md#quem-chama-o-n8n-de-fora).
+
 ## Repositórios
 
 Como os repositórios se ligam e como cada um vai para o ar. Detalhes (acessos, segredos, onde fica cada servidor) no
@@ -121,4 +126,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 
 - [DEC-008](../decisoes.md#dec-008) · Todo PR que muda um fluxo atualiza o mapa
 - [DEC-029](../decisoes.md#dec-029) · API oficial da Meta: decisão adiada
-- [DEC-044](../decisoes.md#dec-044) · Domínio próprio do n8n depois do Projeto 1
+- [DEC-044](../decisoes.md#dec-044) · Domínio próprio do n8n depois do Projeto 1 (substituída por DEC-052)
+- [DEC-052](../decisoes.md#dec-052) · n8n fica no sslip.io
