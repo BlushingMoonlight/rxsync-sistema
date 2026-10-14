@@ -1,9 +1,49 @@
-# Site (workflows 40 a 42)
+# Site (páginas e workflows 40 a 42)
 
 [← Mapa](README.md)
 
-Os workflows que atendem só o site público. As páginas do site e o que cada uma chama entram nesta mesma página no
-PR 3; o painel de autoedição terá página própria (`painel.md`).
+O site público (repositório `rxsync`, GitHub Pages, domínio do `CNAME`): cada página, o que ela chama no n8n, e os
+workflows que atendem só o site. O painel de autoedição (`autoedicao.html`) tem página própria: [painel.md](painel.md).
+
+## Páginas
+
+```mermaid
+flowchart LR
+  IDX[index.html] -->|mini teste| W40[40]
+  IDX -->|formulário| W41[41]
+  IDX -->|Contratar| CON[contratar.html]
+  CON -->|cadastro| W20[20]
+  CON -->|cobrança e link| W30[30]
+  CON -.->|termos v3| TER[termos/]
+  E1([e-mail do 21]) --> ONB[onboarding.html] -->|abrir e salvar| W22[22]
+  E2([e-mail do 22]) --> CNT[conectar.html] -->|QR, estado, testar| W23[23]
+  E3([e-mail do 23]) --> TST[teste.html] -->|chat de teste| CW[Chatwoot] --> W10[10]
+  E4([e-mail do 23]) --> PAI[autoedicao.html<br/>painel] --> PM[painel.md]
+```
+
+| Página | Origem | Destino | O que passa |
+|---|---|---|---|
+| `index.html` | visitante | 40 (`/mini-teste-iniciar`, `/mini-teste-mensagem`) | Seção "Teste a assistente agora": especialidade, clínica, profissionais, WhatsApp e até 5 mensagens. |
+| `index.html` | visitante | 41 (`/formulario-site`) | Seção de contato: pedido de demonstração (vai para Vendas no Telegram). |
+| `index.html` | visitante | `contratar.html?plano=...&ciclo=...` | Botões dos planos. Enterprise abre o formulário ("Falar com a equipe"). |
+| `contratar.html` | visitante | 20 (`/cadastro`) | Ao sair do campo e-mail: `checar_email`. Ao passar da etapa 1: o lead. No fim: o aceite, com `modalidade` teste (botão "7 dias grátis") ou contratado. |
+| `contratar.html` | visitante | BrasilAPI | Busca o endereço pelo CEP e a razão social pelo CNPJ. |
+| `contratar.html` | visitante | `termos/2026-10-v3.html` | Os termos aparecem num quadro, já preenchidos com os dados digitados (passados no endereço da página). A versão aceita (`2026-10-v3`) vai no aceite. |
+| `contratar.html` | visitante | 30 (`/cobrar-agora`, `/link-pagamento`) | Só na contratação paga: pede a cobrança na hora e pergunta pelo link do Asaas a cada 3 s, por até ~90 s, para mostrar "Pagar agora". |
+| `onboarding.html` | clínica (link do e-mail do 21) | 22 (`/onboarding`) | `abrir` e `salvar` com o `token_onboarding` do endereço (`?t=`). O Google Analytics recebe o endereço sem o token. |
+| `conectar.html` | clínica (link do e-mail do 22 ou do painel) | 23 (`/conectar`) | `status`, `qr` (mostra o QR até conectar) e `testar` (ambiente de teste), com o `token_conexao`. |
+| `teste.html` | clínica (link do e-mail do 23) | Chatwoot → 10 | Abre o chat do Chatwoot com o `website_token` da caixa de teste (`?token=`); a conversa cai no workflow 10 como uma mensagem de paciente. |
+| `autoedicao.html` | clínica (link do e-mail do 23 ou "reenviar") | 24, 13, 12, 23 | O painel. Ver [painel.md](painel.md). |
+| `privacidade.html`, `termos/2026-10-v1..v3.html` | — | — | Estáticas. Política na versão 2026-10-v7; os termos em uso são a v3 (as v1 e v2 ficam para quem aceitou antes). |
+| `index.html`, `onboarding.html`, `conectar.html` | visitante | Chatwoot | Chat de suporte da própria RXSync (widget do Chatwoot). |
+| `index.html`, `contratar.html`, `onboarding.html` | visitante | Google Analytics | Visitas e eventos (ex.: `teste_registrado`, `contratacao_registrada`, `link_pagamento_exibido`). |
+
+Todas as chamadas ao n8n mandam o cabeçalho `x-rxsync-origem: rxsync-site-2026` (menos o `/cobrar-agora`). Em todo pull
+request do site, o GitHub roda `scripts/verificar_site.mjs` (links internos, JSON, todas as páginas no mesmo n8n, nada de
+`localhost`). Também estão no site: `robots.txt`, `sitemap.xml` (só a página inicial e a política), os municípios por UF
+(`assets/municipios/`, usados no painel em Feriados) e a pasta `demo/` (projeto Enterprise, não detalhada).
+
+## Workflows do site
 
 | Nº | Workflow | Dispara | Lê | Grava | Chama | Serviços externos |
 |---|---|---|---|---|---|---|
@@ -56,9 +96,15 @@ flowchart LR
 
 Só anotações; nada foi corrigido.
 
-1. **Só por um projeto Enterprise:** o workflow **42 - Site - Datalog da demo** (webhooks `/demo-log`, `/demo-salvar` e
+1. **Só por um projeto Enterprise:** as 14 páginas da pasta `demo/` do site e o workflow **42 - Site - Datalog da demo** (webhooks `/demo-log`, `/demo-salvar` e
    `/demo-log-ver`, tabelas `demo_*` e funções `demo_*` do `sql/025`). Não detalhado.
 2. **`/email-recebido` sem autenticação.** Qualquer um pode chamar, mas o 41 só confia no que busca no próprio Resend
    pelo `email_id`.
 3. **Nota desatualizada no 40.** Manda rodar `mini_teste.sql` antes de ativar (hoje `sql/historico/08`).
 4. **A limpeza de 90 dias do mini teste depende de chegarem testes novos** (ver [sistema.md](sistema.md), ponto 3).
+5. **Comentários do site com a numeração antiga.** O `contratar.html` chama o workflow de cobrança de "8/9" (hoje 30).
+6. **Dados pessoais no endereço dos termos.** O quadro dos termos recebe CPF ou CNPJ, nome e endereço pela URL
+   (`termos/2026-10-v3.html?doc=...`). A página dos termos não tem Google Analytics, mas o dado passa pelo endereço.
+7. **`checar_email` é público** (ver [clientes.md](clientes.md), ponto 2).
+8. **O site promete o que o código só faz no Enterprise.** No card do Gestão Inteligente, "Em breve: agenda integrada ao
+   seu sistema de gestão (com API aberta)"; a API (workflow 26) só aceita o plano Enterprise. Ver [planos.md](planos.md).

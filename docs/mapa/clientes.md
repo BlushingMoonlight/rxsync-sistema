@@ -41,8 +41,12 @@ stateDiagram-v2
   Ativo --> Suspenso: 31 atraso
   Suspenso --> Ativo: pagou (30 ou 31)
   Ativo --> Cancelado: 31 cancelar_em
+  Suspenso --> Cancelado: 31 cancelar_em
   TesteEncerrado --> Apagado: 25 depois de 15 dias
   Cancelado --> Apagado: 31 depois de 15 dias
+  EmTeste --> Apagado: 25 parado 30 dias sem conectar
+  Aguardando --> Apagado: 25 parado 30 dias sem conectar
+  Implantacao --> Apagado: 25 parado 30 dias sem conectar
 ```
 
 | Origem | Destino | O que passa |
@@ -55,8 +59,8 @@ stateDiagram-v2
 | Ativo (teste) | Teste encerrado | 25: depois do `trial_fim`, a partir das 8h, `ativo = 'NAO'` e e-mail de cobrança. Aviso 2 dias antes. |
 | Teste encerrado | Ativo | 30 marca `Pago`; 25 religa (ou só converte em contrato, se não tinha ido ao ar). |
 | Ativo | Suspenso / Ativo | 31: aviso com 5 dias de antecedência e suspensão com 10 dias de atraso (cláusula 11.7); pagou, volta sozinha. |
-| Ativo | Cancelado | 31: no dia de `cancelar_em` cancela a assinatura no Asaas, desconecta o WhatsApp e limpa os tokens. |
-| Teste encerrado / Cancelado / parado | Dados apagados | 25 (teste encerrado há 15 dias ou cadastro parado 30 dias sem conectar) e 31 (15 dias depois do cancelamento): aviso no Telegram, depois apagam Asaas, instância, caixas do Chatwoot e todos os dados (`rx_clinica_apagar`). O `cadastro` fica. |
+| Ativo ou Suspenso | Cancelado | 31: no dia de `cancelar_em` (preenchido pelo painel ou à mão, inclusive depois de 30 dias de atraso) cancela a assinatura no Asaas, desconecta o WhatsApp e limpa os tokens. |
+| Teste encerrado / Cancelado / cadastro parado (Em teste, Aguardando dados ou Em implantação) | Dados apagados | 25 (teste encerrado há 15 dias, ou cadastro em teste parado 30 dias depois do aceite sem conectar o WhatsApp) e 31 (15 dias depois do cancelamento): aviso no Telegram, depois apagam Asaas, instância, caixas do Chatwoot e todos os dados (`rx_clinica_apagar`). O `cadastro` fica. |
 
 ## 20 a 23: do site ao WhatsApp no ar
 
@@ -111,7 +115,7 @@ flowchart LR
 | Painel, 13 e 26 | 24 (`/autoedicao`) | `{acao, token, dados}` com o cabeçalho `x-rxsync-origem`. O Porteiro aceita uma lista fechada de 45 ações e um token de 28 letras. A clínica vem do `token_autoedicao`, nunca do pedido. |
 | 24 (`reenviar`) | `cadastro`, Resend | Recuperar o link do painel pelo e-mail. |
 | 24 (`abrir`, `salvar`) | `cadastro` | Abre as configurações; salva só os 70 campos editáveis (conteúdo, regras da agenda, `func_*`, pesquisa, relacionamento, assistente do dono), com limite de tamanho e regras de plano. Mudou o e-mail: atualiza no Asaas. Pedido de ajuda com a agenda vai a Suporte. |
-| 24 (`agenda_*`) | `agendamentos`, `grade_horarios`, `grade_medicos`, `medicos`, `tipos_consulta`, `funcoes_medico`, `perguntas_preconsulta`, `feriados_config`, `documentos_recebidos`, `fila_espera` | 25 ações de agenda (detalhe por tela no `painel.md`, PR 3). Consultas novas ganham paciente; confere grade, conflito e médico com as mesmas funções da IA. Alterações vão a Painel. |
+| 24 (`agenda_*`) | `agendamentos`, `grade_horarios`, `grade_medicos`, `medicos`, `tipos_consulta`, `funcoes_medico`, `perguntas_preconsulta`, `feriados_config`, `documentos_recebidos`, `fila_espera` | 25 ações de agenda (detalhe por tela no [painel.md](painel.md)). Consultas novas ganham paciente; confere grade, conflito e médico com as mesmas funções da IA. Alterações vão a Painel. |
 | 24 (`paciente_*`) | `rx_paciente_painel` | 10 ações da aba Pacientes, só fora do Essencial. |
 | 24 (`indicadores`) | Postgres e Chatwoot | Números do período (consultas, cancelamentos, fila, pesquisa, uso) e o resumo de conversas do relatório do Chatwoot. |
 | 24 (`assinatura_*`) | Asaas, `cadastro`, Resend, 02 | Ver cobranças, trocar de plano (muda `plano`, `valor_mensal` e a assinatura), agendar e desistir do cancelamento (`cancelar_em`, aviso de 30 dias), pedidos à equipe e pagar o teste (chama o 30). |

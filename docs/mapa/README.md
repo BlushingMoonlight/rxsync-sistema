@@ -54,10 +54,10 @@ flowchart TB
 | [Atendimento](atendimento.md) | Workflows 10 a 14: a assistente no WhatsApp, lembretes, fila de espera, pesquisa, agenda externa, assistente do dono e relacionamento. | pronto |
 | [Clientes](clientes.md) | Workflows 20 a 28: cadastro, onboarding, conexão e go-live, painel, teste grátis, API, avisos de eventos e envio de mensagens. | pronto |
 | [Financeiro](financeiro.md) | Workflows 30 e 31: cobrança no Asaas e gestão diária dos assinantes. | pronto |
-| [Site](site.md) | Workflows 40 a 42 (pronto) e as páginas públicas do site (PR 3). | em parte |
-| Painel (`painel.md`) | Cada tela e cada ação do painel de autoedição e o endpoint que ela chama. | PR 3 |
-| Jornadas (`jornadas.md`) | As jornadas de ponta a ponta: do paciente à resposta, agenda, lembretes, contratação, cobrança, aceite, pacientes, assistentes. | PR 3 |
-| Planos (`planos.md`) | O que cada plano libera e onde o código confere isso. | PR 3 |
+| [Site](site.md) | As páginas públicas do site, o que cada uma chama, e os workflows 40 a 42. | pronto |
+| [Painel](painel.md) | Cada tela e cada ação do painel de autoedição e o endpoint que ela chama. | pronto |
+| [Jornadas](jornadas.md) | As jornadas de ponta a ponta: do paciente à resposta, agenda, lembretes, contratação, cobrança, aceite, pacientes, assistentes. | pronto |
+| [Planos](planos.md) | O que cada plano libera e onde o código confere isso. | pronto |
 
 ## Números (14/10/2026)
 
