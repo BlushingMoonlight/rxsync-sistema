@@ -18,6 +18,7 @@
   - sistema: `config_segredos`, `deploy_sql`, `conferencias_sql`.
 - Gravação em `cadastro`/`faq`/`nichos`: `rx_tabela_atualizar(tabela, chave, dados)` e `rx_tabela_inserir(tabela, dados)`. As antigas `rx_planilha_*` estão aposentadas e podem sair num SQL futuro.
 - Guarde CPF, CNPJ e telefones só com dígitos (o apóstrofo era coisa da planilha).
+- Mapa (DEC-008, #88): todo PR que mudar um fluxo (workflow, SQL, página do site ou do painel) atualiza no mesmo PR a página correspondente de `docs/mapa/` (diagrama, tabela de origem e destino, "Pontos de atenção" e "Decisões"). Se a mudança corrigir um ponto de atenção, tire o ponto da lista. Se o PR for no site (`rxsync`), atualize o mapa num PR aqui no `rxsync-sistema` e diga a ordem do Merge. O `verificar.mjs` avisa (sem bloquear) quando um workflow ou SQL muda sem a página dele.
 - Decisões: toda decisão nova entra em `docs/decisoes.md` (próximo `DEC-NNN` no topo do arquivo), no mesmo PR que a aplica. Issues e PRs citam o número. Decisão que muda outra marca a antiga como "substituída por DEC-NNN".
 - Issues: só neste repositório (o `rxsync` é público), no modelo `.github/ISSUE_TEMPLATE/pendencia.md` (o mesmo da #66), com uma etiqueta de prioridade (P1 a P4), uma de tipo e as de área. Toda Issue nova entra no índice da #89. As etiquetas mudam em `.github/etiquetas.json` e são aplicadas pela Action "Sincronizar etiquetas".
 - PR: use o modelo `.github/pull_request_template.md`.
