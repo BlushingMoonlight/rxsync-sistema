@@ -49,12 +49,12 @@ flowchart TB
 
 | Página | O que tem | Situação |
 |---|---|---|
-| [Banco](banco.md) | As 34 tabelas e as 41 funções do Postgres, quem lê e quem grava cada uma, as ligações entre elas e os prazos de guarda. | neste PR |
-| Sistema (`sistema.md`) | Workflows 00 a 03: publicação do SQL, alertas de falha, avisos no Telegram e limpeza diária. | PR 2 |
-| Atendimento (`atendimento.md`) | Workflows 10 a 14: a assistente no WhatsApp, lembretes, fila de espera, pesquisa, agenda externa, assistente do dono e relacionamento. | PR 2 |
-| Clientes (`clientes.md`) | Workflows 20 a 28: cadastro, onboarding, conexão e go-live, painel, teste grátis, API, avisos de eventos e envio de mensagens. | PR 2 |
-| Financeiro (`financeiro.md`) | Workflows 30 e 31: cobrança no Asaas e gestão diária dos assinantes. | PR 2 |
-| Site (`site.md`) | Workflows 40 a 42 e as páginas públicas do site. | PR 2 e PR 3 |
+| [Banco](banco.md) | As 34 tabelas e as 41 funções do Postgres, quem lê e quem grava cada uma, as ligações entre elas e os prazos de guarda. | pronto |
+| [Sistema](sistema.md) | Workflows 00 a 03: publicação do SQL, alertas de falha, avisos no Telegram e limpeza diária. | pronto |
+| [Atendimento](atendimento.md) | Workflows 10 a 14: a assistente no WhatsApp, lembretes, fila de espera, pesquisa, agenda externa, assistente do dono e relacionamento. | pronto |
+| [Clientes](clientes.md) | Workflows 20 a 28: cadastro, onboarding, conexão e go-live, painel, teste grátis, API, avisos de eventos e envio de mensagens. | pronto |
+| [Financeiro](financeiro.md) | Workflows 30 e 31: cobrança no Asaas e gestão diária dos assinantes. | pronto |
+| [Site](site.md) | Workflows 40 a 42 (pronto) e as páginas públicas do site (PR 3). | em parte |
 | Painel (`painel.md`) | Cada tela e cada ação do painel de autoedição e o endpoint que ela chama. | PR 3 |
 | Jornadas (`jornadas.md`) | As jornadas de ponta a ponta: do paciente à resposta, agenda, lembretes, contratação, cobrança, aceite, pacientes, assistentes. | PR 3 |
 | Planos (`planos.md`) | O que cada plano libera e onde o código confere isso. | PR 3 |
