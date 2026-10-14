@@ -1,0 +1,295 @@
+# Jornadas de ponta a ponta
+
+[← Mapa](README.md)
+
+As jornadas que cruzam vários workflows, do primeiro clique à última gravação. Os detalhes de cada workflow estão nas
+páginas por área ([atendimento](atendimento.md), [clientes](clientes.md), [financeiro](financeiro.md),
+[sistema](sistema.md), [site](site.md), [painel](painel.md)).
+
+**Índice:** 1. Paciente → resposta · 2. Agendar, remarcar e cancelar · 3. Lembretes, fila e mensagens automáticas ·
+4. Contratação e cobrança · 5. Teste grátis · 6. Aceite dos termos · 7. Pacientes: cadastro e importação ·
+8. Assistente de gestão · 9. Urgência · 10. Documento enviado pelo paciente · 11. Fim do teste ou do contrato ·
+12. Exclusão de um paciente · 13. Sistema da clínica Enterprise · 14. Visitante do site · 15. Mudança no código
+
+## 1. Paciente manda mensagem no WhatsApp até a resposta
+
+```mermaid
+sequenceDiagram
+  participant P as Paciente
+  participant E as Evolution + Chatwoot
+  participant W as Workflow 10
+  participant B as Postgres
+  participant O as OpenAI
+  P->>E: mensagem (texto, áudio, foto)
+  E->>W: webhook /chatwoot
+  W->>O: áudio vira texto · foto/PDF é lido
+  W->>B: cadastro pelo inbox, conversou, franquia
+  W->>E: relê a conversa (equipe falou há pouco?)
+  W->>O: agente com cadastro, FAQ, histórico e ferramentas
+  O->>B: ferramentas (horários, consulta, fila...)
+  W->>E: confere se ainda é a última e envia
+  E->>P: resposta
+  W->>B: soma o uso do mês
+```
+
+| Origem | Destino | O que passa |
+|---|---|---|
+| Paciente | Evolution API → Chatwoot | A mensagem entra na caixa (inbox) da clínica. |
+| Chatwoot | 10 | Webhook; segue só mensagem recebida em conversa sem atendente designado. |
+| 10 | OpenAI | Áudio (Whisper); foto ou PDF só fora do Essencial (nota interna e `documentos_recebidos`). |
+| 10 | Postgres | Clínica pelo `inbox_id` (precisa `ativo = 'SIM'`), `rx_marcar_conversou`, franquia do mês. Número do dono → [jornada 8](#8-assistente-de-gestão-assistente-do-dono); número da equipe → aviso `mensagem_equipe` e silêncio. |
+| 10 | Chatwoot | Silêncio se a equipe respondeu há menos de `pausa_humano_horas`; espera um instante para juntar mensagens seguidas. |
+| 10 | OpenAI e Postgres | O agente decide e usa as ferramentas ([lista](atendimento.md#10-ferramentas-da-ia)). |
+| 10 | Chatwoot → paciente | Confere de novo se chegou mensagem mais nova; envia; soma em `uso_mensagens`; agenda a retomada (follow-up) se a pessoa sumir. |
+
+## 2. Agendamento, remarcação e cancelamento
+
+```mermaid
+flowchart LR
+  IA[10 IA no WhatsApp] --> AG[(agendamentos)]
+  PAI[Painel] --> W24[24]
+  DONO[13 assistente] --> W24
+  API[26 API Enterprise] --> W24
+  W24 --> AG
+  RES[12 Reservio] <--> AG
+  AG -->|gatilho| AV[(avisos_saida)] --> W27[27 sistema da clínica]
+  AG -->|cancelada| W11[11 oferece a vaga]
+  AG -->|cancelada pela RXSync| W12[12 avisa a clínica<br/>para cancelar no Reservio]
+```
+
+| Origem | Destino | O que passa |
+|---|---|---|
+| IA (10) | `agendamentos`, `pacientes` | `horarios_livres` → a pessoa escolhe → `criar_agendamento` (confirmado na hora, `criado_por = 'ia'`, briefing, paciente achado ou criado, respostas da pré-consulta). Remarcar = criar a nova e depois cancelar a antiga. Cancelar = `cancelar_agendamento` pelo horário exato. |
+| Painel, assistente do dono, API | 24 → `agendamentos` | `agenda_criar`, `agenda_editar` (remarcar de verdade: muda o horário da mesma consulta), `agenda_cancelar`, `agenda_excluir`, bloqueios de horário. `alterado_por` = painel, assistente ou api. |
+| Reservio | 12 → `agendamentos` | A cada 2 min, o que mudou lá entra aqui (`origem_externa = 'reservio'`); o que a IA marcou vai para lá. |
+| `agendamentos` | `avisos_saida` → 27 | Gatilho: `agendou`, `remarcou`, `cancelou` (só para clínica Enterprise com destino ligado). |
+| Consulta cancelada | 11 → paciente da fila | Vira vaga oferecida a quem espera (fora do Essencial). |
+| Cancelamento pela RXSync numa clínica com Reservio | 12 → WhatsApp de alertas | A API do Reservio não cancela: a clínica é avisada para cancelar lá. |
+
+## 3. Lembretes, fila de espera e mensagens automáticas
+
+```mermaid
+flowchart LR
+  M([Consulta marcada]) --> L[11 lembretes<br/>ex.: 24 h e 2 h antes]
+  L --> CP[10 confirmar_presenca]
+  M --> C([Consulta])
+  C --> PS[11 pesquisa<br/>X horas depois]
+  PS --> NT[10 registrar_avaliacao<br/>e convite do Google]
+  PS -->|sem resposta 2 a 7 dias| GG[14 convite do Google]
+  C -->|prazo de retorno| RT[14 retorno vencido]
+  C -->|90, 180 ou 365 dias| RA[14 convite para voltar]
+  X([Consulta cancelada]) --> F[11 oferta para a fila] --> AV[10 aceitar ou recusar]
+  S([Paciente sumiu na conversa]) --> FU[10 retomada<br/>1 a 24 h depois]
+```
+
+| Origem | Destino | O que passa |
+|---|---|---|
+| 11 | Paciente | Lembretes nos horários de `lembrete_horarios`, das 8h às 20h. A resposta "vou" vira `confirmar_presenca` (10). |
+| 11 | Paciente | Pesquisa de satisfação (fora do Essencial, ligada no painel), 1 por paciente a cada 30 dias. A nota volta pelo 10; nota baixa avisa a equipe; convite do Google para qualquer nota (1 a cada 365 dias). |
+| 14 | Paciente | Só para quem já conversou com a clínica, fora do Essencial, dia útil das 9h às 18h, 1 por clínica a cada 10 min: convite do Google para quem não respondeu a pesquisa, retorno vencido e convite para quem sumiu. "SAIR" (ou o `nao_contatar` da IA) para tudo. |
+| 11 | Paciente da fila | Oferta da vaga com prazo; aceitou (`aceitar_vaga`) marca a consulta; recusou volta para a fila; venceu, a vaga vai para o próximo e a pessoa é avisada. |
+| 10 | Paciente | Retomada: se a pessoa parou de responder e não marcou nada, uma mensagem redigida pela IA depois de `followup_horas` (das 9h às 20h). |
+| Todos | `uso_mensagens` | Cada mensagem enviada conta na franquia do mês. |
+
+## 4. Contratação, onboarding, go-live e cobrança da clínica (contratado)
+
+```mermaid
+sequenceDiagram
+  participant S as Site
+  participant N as n8n
+  participant A as Asaas
+  participant C as Clínica (e-mail)
+  S->>N: 20 lead e aceite (contratado)
+  S->>N: 30 /cobrar-agora e /link-pagamento
+  N->>A: cliente e assinatura
+  N->>C: comprovante e link de pagamento
+  A->>N: 30 pagamento confirmado → Pago
+  N->>C: 21 link do onboarding
+  C->>N: 22 formulário → Em implantação
+  N->>C: link do conectar.html
+  C->>N: 23 QR → WhatsApp conectado → Ativo
+  N->>C: no ar + link do painel
+  N->>A: 30 taxa de implantação 7 dias depois do go-live (mensal)
+```
+
+| Origem | Destino | O que passa |
+|---|---|---|
+| `contratar.html` | 20 | Lead (etapa 1) e aceite (`modalidade = 'contratado'`, `status = 'Aceite registrado'`). Plano e preço decididos pelo servidor. |
+| `contratar.html` | 30 | Pede a cobrança na hora e espera o link para mostrar "Pagar agora" (o relógio de 15 min cobre se falhar). |
+| 30 | Asaas, e-mail | Cliente e assinatura (mensal ou anual); no mensal, a taxa de implantação sai 7 dias depois do go-live. |
+| Asaas | 30 | 1º pagamento confirmado (valor conferido) → `status = 'Pago'`. |
+| 21 → 22 → 23 | Clínica | Link do onboarding (7 dias), formulário (conteúdo, grade, FAQ, aprovação do responsável técnico), conexão do WhatsApp; no go-live, `ativo = 'SIM'`, `status = 'Ativo'` e o link do painel. |
+| 31 | Clínica | Todo dia: atraso (aviso, suspensão, reativação), troca de valor e cancelamento agendado ([financeiro](financeiro.md)). |
+
+## 5. Teste grátis de 7 dias
+
+```mermaid
+flowchart LR
+  A[20 aceite teste<br/>Em teste] --> B[21 link do onboarding]
+  B --> C[22 formulário]
+  C --> D[23 go-live<br/>trial_fim = +7 dias]
+  D --> E[25 aviso 2 dias antes<br/>30 cria a cobrança]
+  E --> F{Pagou?}
+  F -->|sim| G[30 Pago → 25 religa<br/>contratado]
+  F -->|não| H[25 Teste encerrado<br/>assistente pausada]
+  H -->|15 dias| I[25 apaga os dados]
+```
+
+| Origem | Destino | O que passa |
+|---|---|---|
+| `contratar.html` | 20 | Botão "7 dias grátis": `modalidade = 'teste'`, `status = 'Em teste'`. Avisa se o CPF/CNPJ já testou (cláusula 4.13). |
+| 21, 22, 23 | Clínica | Igual ao contratado, mas sem pagar antes. O teste conta a partir do go-live (`trial_fim`). |
+| Painel ou `conectar.html` | 23 `testar` | Antes ou durante o teste, dá para conversar com a assistente no site (`teste.html`). |
+| 25 | Clínica | Aviso 2 dias antes; no dia seguinte ao fim, a assistente para e vai o e-mail de cobrança (o 30 cria a cobrança a partir do aviso; no mensal, a implantação vai junto na primeira cobrança). |
+| Asaas → 30 → 25 | `cadastro` | Pagou: `Pago`, e o 25 religa e passa para `contratado`. Pode pagar antes pelo painel (`assinatura_pagar_teste`). |
+| 25 | Telegram | Teste parado 3 dias sem ir ao ar; exclusão de dados avisada um dia antes. |
+
+## 6. Aceite dos termos
+
+```mermaid
+flowchart LR
+  F[contratar.html<br/>etapa 3] -->|mostra preenchido| T[termos/2026-10-v3.html]
+  F -->|aceite| W20[20]
+  W20 --> CAD[(cadastro: versao_termos,<br/>data_aceite, ip_aceite,<br/>aceite_dpa, _aceite_termos)]
+  W20 --> MAIL[Comprovante com o link<br/>da versão aceita]
+  O[onboarding.html] -->|responsável técnico aprova| W22[22] --> AP[(aprovacao_conteudo,<br/>data_aprovacao)]
+```
+
+| Origem | Destino | O que passa |
+|---|---|---|
+| `contratar.html` | `termos/2026-10-v3.html` | Os termos aparecem preenchidos com os dados digitados. |
+| `contratar.html` | 20 | `versao_termos = '2026-10-v3'`, `aceite_dpa = 'SIM'`, `_aceite_termos`; o 20 grava a data (horário de Brasília) e o IP do cabeçalho. |
+| 20 | Clínica | E-mail-comprovante com o link da versão aceita. |
+| `onboarding.html` | 22 | Aprovação do conteúdo pelo responsável técnico (nome e conselho), com data e hora (cláusula 9.2). |
+
+## 7. Pacientes: cadastro e importação
+
+```mermaid
+flowchart LR
+  IA[10 IA ao marcar] --> P[(pacientes)]
+  AG[24 agenda do painel] --> P
+  RS[12 Reservio] --> P
+  AB[24 aba Pacientes<br/>criar e editar] --> P
+  IM[24 importação<br/>planilha, lotes de 500] --> P
+  P --> J[juntar]
+  P --> X[excluir]
+  P --> NC[não contatar]
+  W10[10 cada mensagem] -->|conversou_em| P
+```
+
+| Origem | Destino | O que passa |
+|---|---|---|
+| IA, agenda do painel, Reservio | `pacientes` | Paciente achado pela clínica + telefone (DDD + 8) + nome com acento, ou criado (`P-xxxxx`). |
+| Aba Pacientes (Gestão) | `rx_paciente_painel` | Criar e editar (duplicado = mesmo telefone + nome sem acento), ficha, juntar, excluir, não contatar. |
+| Importar (Gestão) | `rx_paciente_importar` | O CSV é lido no aparelho; prévia (novos, já cadastrados, parecidos, com erro) e gravação em lotes de 500; desfazer em até 7 dias. |
+| 10 | `pacientes.conversou_em` | Quem já conversou no WhatsApp. Paciente importado só recebe mensagens de relacionamento (14) depois de conversar. |
+| Assistente de gestão | aba Pacientes | `ver_paciente`, só leitura. |
+
+## 8. Assistente de gestão (assistente do dono)
+
+```mermaid
+flowchart LR
+  P[Painel: chat] --> W13[13]
+  WA[Dono no WhatsApp<br/>da clínica] --> W10[10 É o dono?] --> W13
+  W13 --> IA[Agente do dono]
+  IA -->|ler| W24[24]
+  IA -->|mudar, com dono_pode_editar| AC[13 ação] --> W24
+  IA -->|recado a pacientes| CW[Chatwoot]
+  T([Horário do resumo]) --> W13b[13 resumo do dia] --> WD[WhatsApp do dono]
+```
+
+| Origem | Destino | O que passa |
+|---|---|---|
+| Painel (chat) ou WhatsApp | 13 | Fora do Essencial e com o assistente ligado; até `dono_limite_dia` perguntas por dia (60). |
+| Agente do dono | 24 | Lê agenda, grade, resultados, documentos, fila, avaliações, assinatura e pacientes; muda consultas, bloqueios, grade e textos (se `dono_pode_editar`). |
+| Agente do dono | Chatwoot | Recado operacional para até 30 pacientes com conversa. |
+| 13 (a cada 15 min) | WhatsApp do dono | Resumo do dia no `briefing_horario`, nos dias de `briefing_dias`; às segundas, números da semana. |
+
+## 9. Urgência e pedido de atendente
+
+| Origem | Destino | O que passa |
+|---|---|---|
+| Paciente | 10 | Sinal de urgência, pedido de falar com uma pessoa ou assunto em `gatilhos_escalonamento`. |
+| IA (`acionar_equipe`) | 10 `/acionar-equipe` → Evolution API | WhatsApp para o `whatsapp_alerta`, pelo número da clínica (nome, telefone, motivo). |
+| 10 | Chatwoot | Nota interna "Equipe acionada": a IA fica em silêncio pelo `pausa_humano_horas`. |
+| 10 | Telegram (Alertas) | Se o WhatsApp não saiu. |
+| 10 | `avisos_saida` | Aviso `encaminhado` (Enterprise). |
+
+## 10. Documento enviado pelo paciente
+
+| Origem | Destino | O que passa |
+|---|---|---|
+| Paciente | 10 | Foto ou PDF (até 8 MB). |
+| 10 | OpenAI | Só fora do Essencial e com `func_documentos`: tipo, resumo administrativo e dados (sem conteúdo clínico). |
+| 10 | Chatwoot, `documentos_recebidos` | Nota interna para a equipe e registro; a IA responde sabendo o que é. Essencial ou arquivo grande: a IA diz que a equipe vai ver. |
+| Painel | 24 | Agenda › Documentos: ver e excluir. |
+
+## 11. Fim do teste ou do contrato e exclusão dos dados
+
+```mermaid
+flowchart LR
+  A[Teste encerrado há 15 dias<br/>ou parado 30 dias] --> W25[25]
+  B[Contrato cancelado há 15 dias] --> W31[31]
+  W25 & W31 --> AV[Aviso no Telegram<br/>um ciclo antes]
+  AV --> X[Asaas · Evolution · Chatwoot<br/>rx_clinica_apagar · FAQ]
+  X --> CAD[(cadastro fica:<br/>Dados apagados)]
+```
+
+| Origem | Destino | O que passa |
+|---|---|---|
+| 31 (cancelamento) | Asaas, Evolution, `cadastro` | No dia de `cancelar_em`: cancela a assinatura, desconecta o WhatsApp, `status = 'Cancelado'`, apaga os tokens do painel e da conexão. |
+| 25 e 31 | Telegram (Sistema) | Aviso de que os dados serão apagados; dá para adiar com `expurgo_aviso`. |
+| 25 e 31 | Asaas, Evolution API, Chatwoot, Postgres | Cancela cobranças, apaga a instância e as caixas, `rx_clinica_apagar` (todas as tabelas da clínica), esvazia a FAQ e limpa o cadastro. |
+
+## 12. Exclusão de um paciente (pedido do titular)
+
+| Origem | Destino | O que passa |
+|---|---|---|
+| Painel (aba Pacientes) | 24 → `rx_paciente_excluir` | Recusa se houver consulta futura. Anonimiza as consultas passadas; apaga respostas, registro de avisos, lugar na fila, códigos juntados e (se ninguém mais usa o telefone) os documentos. |
+| `rx_paciente_excluir` | `pacientes_exclusoes`, `avisos_saida` | Fica só o código, a data e a origem; aviso `paciente_excluido` (Enterprise). O Chatwoot e o WhatsApp da clínica não são mexidos. |
+
+## 13. Sistema da clínica Enterprise
+
+| Origem | Destino | O que passa |
+|---|---|---|
+| Equipe RXSync | Adminer | Cria a chave (`rx_api_chave_criar`) e liga o destino dos avisos (`rx_aviso_destino_definir`). |
+| Sistema da clínica | 26 | Consulta paciente; lê e muda agenda e configurações (pelo 24); pede mensagens. |
+| 28 | Paciente | Envia o que foi pedido, com limites e intervalo, só para quem já tem conversa. |
+| 27 | Sistema da clínica | Avisos assinados: agenda, encaminhado, mensagem da equipe, resultado dos envios, paciente juntado ou excluído. |
+
+## 14. Visitante do site
+
+| Origem | Destino | O que passa |
+|---|---|---|
+| `index.html` | 40 | Mini teste: 5 mensagens com uma agenda de exemplo; o lead vai para Vendas. |
+| `index.html` | 41 | Pedido de demonstração; vai para Vendas com link de WhatsApp. |
+| E-mail para a RXSync | Resend → 41 | Vai para Suporte. |
+| Painel sem link | 24 `reenviar` | A clínica digita o e-mail e recebe o link do painel. |
+
+## 15. Mudança no código (como algo chega ao ar)
+
+| Origem | Destino | O que passa |
+|---|---|---|
+| Claude | Pull request | Mudança em `n8n/`, `sql/` ou no site, com `verificar.mjs` (ou `verificar_site.mjs`) no GitHub. |
+| Jean | Merge | Publicação: workflow 00, SQL novos, workflows alterados ([sistema](sistema.md)); o site vai pelo GitHub Pages. |
+| n8n | `n8n/` na `main` | Cópia diária às 6h (ou pedida com `.github/backup-agora`). |
+| Qualquer falha | 01 → Telegram | Nome do workflow, nó e erro. |
+
+## Pontos de atenção
+
+Só anotações; nada foi corrigido.
+
+1. **Remarcar pela IA não é "remarcar".** Sem ferramenta própria, a IA cria uma consulta nova e cancela a antiga: o
+   sistema Enterprise recebe `agendou` + `cancelou`, e a vaga antiga pode ser oferecida à fila. Pelo painel é uma
+   remarcação de verdade (`remarcou`).
+2. **Exportação dos dados no fim do contrato.** O e-mail de cancelamento do 31 diz que os dados "ficam guardados 15
+   dias para exportação (cláusula 19.2)" e a política de privacidade fala em CSV ou JSON, mas não achei fluxo de
+   exportação no código; e o cancelamento apaga o `token_autoedicao`, então a clínica perde o painel no mesmo dia.
+3. **Nova versão dos termos.** Existem as versões v1, v2 e v3, mas o código só grava o aceite na contratação. Não há
+   fluxo para pedir e registrar o aceite de uma versão nova a quem já é cliente.
+4. **Quem cuida do que na cobrança do teste.** A cobrança do teste é criada pelo 30 a partir do aviso do 25, o pagamento
+   é marcado pelo 30 e a religação é do 25 (de hora em hora): entre pagar e voltar ao ar pode passar até 1 hora.
+5. **Duas formas de achar o paciente.** Agenda e IA (nome com acento) e aba Pacientes (sem acento) podem criar dois
+   cadastros para a mesma pessoa ([banco](banco.md), ponto 2).
+6. **Assistente de gestão no WhatsApp × equipe.** O número em `dono_whatsapp` vai para o assistente; o mesmo número em
+   `numeros_sem_ia` seria tratado como equipe. A ordem no 10 decide (dono primeiro), mas a configuração permite os dois.
