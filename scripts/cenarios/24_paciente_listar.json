@@ -1,0 +1,37 @@
+{
+  "_sobre": "Workflow 24, aba Pacientes (sql/026), ação paciente_listar: busca \"maria\" (sem acento) na clínica Gestão. Esperado: total 2 (Maria José P-TST01 e Maria Jose P-TST02), 50 por página, com última e próxima consulta calculadas. Antes de cada cenário, recrie os dados: psql -f scripts/cenarios/24_pacientes_dados.sql (clínica pac-ges no Gestão, pac-ess no Essencial).",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "paciente_listar",
+        "token": "PACGESTAOPACGESTAOPACGESTAO1",
+        "dados": {
+          "busca": "maria",
+          "pagina": 0
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Executar consulta de pacientes",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "paciente_listar",
+          "token": "PACGESTAOPACGESTAOPACGESTAO1",
+          "dados": {
+            "busca": "maria",
+            "pagina": 0
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026"
+        }
+      }
+    ]
+  }
+}

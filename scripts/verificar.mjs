@@ -27,6 +27,12 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       const aceitas = new Set([...lista.matchAll(/'([a-z_]+)'/g)].map(m => m[1]));
       const tratadas = new Set([...cod('Montar consulta agenda').matchAll(/'(agenda_[a-z_]+)'/g)].map(m => m[1]));
       for (const a of tratadas) if (!aceitas.has(a)) erro(`${f}: a ação "${a}" é tratada no "Montar consulta agenda" mas falta na lista do "Porteiro"`);
+      // Aba Pacientes (sql/026): as ações do objeto ACOES do "Montar consulta de pacientes" e as paciente_ do Porteiro
+      // precisam ser as mesmas (uma ação só de um lado ou é recusada no Porteiro, ou volta "acao" do banco).
+      const pac = new Set([...cod('Montar consulta de pacientes').matchAll(/\b(paciente_[a-z_]+):\s*'/g)].map(m => m[1]));
+      if (!pac.size) erro(`${f}: não achei as ações no nó "Montar consulta de pacientes"`);
+      for (const a of pac) if (!aceitas.has(a)) erro(`${f}: a ação "${a}" é tratada no "Montar consulta de pacientes" mas falta na lista do "Porteiro"`);
+      for (const a of aceitas) if (a.startsWith('paciente_') && !pac.has(a)) erro(`${f}: a ação "${a}" está no "Porteiro" mas não é tratada no "Montar consulta de pacientes"`);
     }
   }
   // Padrão do nome: "NN - Área - Nome" e arquivo com o mesmo nome.

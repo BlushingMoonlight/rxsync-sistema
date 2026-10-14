@@ -1,0 +1,31 @@
+{
+  "_sobre": "Workflow 24, aba Pacientes (sql/026), ação paciente_duplicados: lista de possíveis duplicados (mesma regra: nome sem acento). Esperado: 1 grupo, \"Maria José\" com P-TST01 e P-TST02, mesmo_telefone true. Antes de cada cenário, recrie os dados: psql -f scripts/cenarios/24_pacientes_dados.sql (clínica pac-ges no Gestão, pac-ess no Essencial).",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "paciente_duplicados",
+        "token": "PACGESTAOPACGESTAOPACGESTAO1",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Executar consulta de pacientes",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "paciente_duplicados",
+          "token": "PACGESTAOPACGESTAOPACGESTAO1",
+          "dados": {}
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026"
+        }
+      }
+    ]
+  }
+}

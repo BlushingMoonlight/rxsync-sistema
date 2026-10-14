@@ -1,0 +1,39 @@
+{
+  "_sobre": "Workflow 24, aba Pacientes (sql/026), ação paciente_salvar: corrige o nome da P-TST02 (decisão P4). Esperado: {ok:true, novo:false, consultas_futuras_atualizadas:1}: a consulta futura passa a \"Maria J. Silva\"; a passada fica como estava. Antes de cada cenário, recrie os dados: psql -f scripts/cenarios/24_pacientes_dados.sql (clínica pac-ges no Gestão, pac-ess no Essencial).",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "paciente_salvar",
+        "token": "PACGESTAOPACGESTAOPACGESTAO1",
+        "dados": {
+          "paciente_id": "P-TST02",
+          "nome": "Maria J. Silva",
+          "telefone": "11988880001"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Executar consulta de pacientes",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "paciente_salvar",
+          "token": "PACGESTAOPACGESTAOPACGESTAO1",
+          "dados": {
+            "paciente_id": "P-TST02",
+            "nome": "Maria J. Silva",
+            "telefone": "11988880001"
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026"
+        }
+      }
+    ]
+  }
+}
