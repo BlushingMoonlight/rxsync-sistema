@@ -1,0 +1,196 @@
+# Atendimento (workflows 10 a 14)
+
+[← Mapa](README.md)
+
+O que fala com o paciente e com o dono da clínica: a assistente no WhatsApp, os lembretes e a fila de espera, a agenda
+externa (Reservio), o assistente de gestão e as mensagens de relacionamento.
+
+| Nº | Workflow | Dispara | Lê | Grava | Chama | Serviços externos |
+|---|---|---|---|---|---|---|
+| 10 | Atendimento - IA de atendimento | webhook `POST /chatwoot` (mensagem nova no Chatwoot); `POST /acionar-equipe` e `POST /avaliacao` (ferramentas da própria IA) | `cadastro`, `faq`, `nichos`, `agendamentos`, `grade_horarios`, `grade_medicos`, `medicos`, `tipos_consulta`, `pacientes`, `perguntas_preconsulta`, `fila_espera`, `uso_mensagens`, `relacionamento_envios` | `agendamentos`, `pacientes`, `respostas_preconsulta`, `fila_espera`, `documentos_recebidos`, `uso_mensagens`, `relacionamento_envios`, `avisos_saida` (pela função) | 13 (`/assistente-dono`), 02 | Chatwoot, OpenAI (modelo, Whisper, leitura de documento), Evolution API |
+| 11 | Atendimento - Lembretes e fila de espera | a cada 10 minutos | `cadastro`, `agendamentos`, `fila_espera`, `medicos`, `tipos_consulta`, `perguntas_preconsulta`, `pacientes` | `agendamentos`, `fila_espera`, `uso_mensagens` | — | Chatwoot |
+| 12 | Atendimento - Integração de agenda | webhook `POST /integracao-agenda` (painel); a cada 2 minutos | `cadastro`, `integracoes_agenda`, `config_segredos`, `agendamentos`, `pacientes` | `agendamentos`, `grade_horarios`, `integracoes_agenda`, `pacientes` (pela função) | 02 | Reservio, Evolution API |
+| 13 | Atendimento - Assistente do dono | webhook `POST /assistente-dono` (painel e workflow 10); `POST /assistente-dono-acao` (ferramentas da própria IA); a cada 15 minutos (resumo do dia) | `cadastro`, `uso_mensagens`, `medicos`, `grade_medicos`, `tipos_consulta`, `agendamentos`, `documentos_recebidos`, `fila_espera` | `uso_mensagens` (o resto pelo workflow 24) | 24 (`/autoedicao`), 02 | OpenAI, Chatwoot, Evolution API |
+| 14 | Atendimento - Relacionamento | a cada 10 minutos (mais 1 a 3 minutos sorteados) | `cadastro`, `agendamentos`, `pacientes`, `medicos`, `tipos_consulta`, `relacionamento_envios` | `relacionamento_envios`, `uso_mensagens`, `clinica_ultimo_envio` (pela função) | — | Chatwoot |
+
+## 10: da mensagem do paciente à resposta
+
+```mermaid
+flowchart TB
+  CW([Chatwoot: mensagem nova]) --> F{Do paciente e<br/>sem atendente?}
+  F -->|sim| ANX[Áudio vira texto<br/>foto ou PDF é lido]
+  ANX --> ESP[Espera um instante<br/>e junta mensagens]
+  ESP --> CAD[Ler cadastro<br/>pela caixa do WhatsApp]
+  CAD --> DONO{Número do dono?}
+  DONO -->|sim| W13[Workflow 13]
+  DONO -->|não| CONV[Marcar que conversou]
+  CONV --> FR{Dentro da<br/>franquia?}
+  FR -->|sim| EQ{Número da equipe?}
+  EQ -->|sim| AV[Aviso mensagem_equipe]
+  EQ -->|não| SIL{Equipe falou<br/>há pouco?}
+  SIL -->|não| IA[Agente IA<br/>com ferramentas]
+  IA --> ENV[Enviar no Chatwoot<br/>e contar uso]
+  ENV --> FUP[Retomada horas depois<br/>se a pessoa sumiu]
+```
+
+| Origem | Destino | O que passa |
+|---|---|---|
+| Chatwoot | 10 | Webhook a cada mensagem. Segue só mensagem recebida (`incoming`) em conversa sem atendente humano designado. |
+| 10 | OpenAI | Áudio é transcrito (Whisper). Foto ou PDF de até 8 MB é lido só fora do Essencial e com `func_documentos` ligado; o resultado vira nota interna na conversa e linha em `documentos_recebidos`. |
+| 10 | Chatwoot | Relê a conversa depois de uma espera curta: se chegou mensagem mais nova, esta execução para e a próxima responde ao conjunto. |
+| 10 | `cadastro` | Acha a clínica pelo `inbox_id` da conversa com `ativo = 'SIM'`. Sem linha, a IA não responde. |
+| 10 | 13 | Mensagem de um número de `dono_whatsapp` (fora do Essencial, assistente ligado) vai ao assistente do dono com as últimas 12 mensagens; a resposta volta para a mesma conversa. |
+| 10 | `pacientes` | `rx_marcar_conversou`: todo paciente desse telefone ganha `conversou_em` (vale mesmo se a IA ficar quieta depois). |
+| 10 | `uso_mensagens` | Soma do mês contra `franquia_mensagens` (vazio = 5.000). A IA só para se `limitar_franquia = 'SIM'`; passa de 80% e de 100% avisa a RXSync (Alertas). |
+| 10 | `avisos_saida` | Mensagem de número em `numeros_sem_ia` ou do `whatsapp_alerta`: a IA não responde e registra `mensagem_equipe` (só clínica com destino de avisos ligado). |
+| 10 | Chatwoot | "Silêncio humano": se a equipe respondeu há menos de `pausa_humano_horas` (vazio = 2 h), a IA fica quieta. |
+| 10 | OpenAI | O agente recebe: cadastro, nicho, FAQ, histórico (10 últimas), pacientes do telefone, médicos e tipos, e decide usar as ferramentas abaixo. |
+| 10 | Chatwoot | Antes de enviar, confere de novo se ainda é a última mensagem; envia, soma o uso e, se `followup_horas` não for "não", agenda uma retomada (1 a 24 h, das 9h às 20h, só se a pessoa não marcou nada). |
+
+## 10: ferramentas da IA
+
+```mermaid
+flowchart LR
+  IA[Agente IA] --> AG[horarios_livres · ver_grade<br/>criar_agendamento · cancelar_agendamento<br/>confirmar_presenca]
+  IA --> FI[entrar_na_fila · aceitar_vaga<br/>recusar_vaga · sair_da_fila]
+  IA --> PQ[perguntas_preconsulta<br/>perguntas_vaga]
+  IA --> NC[nao_contatar]
+  IA --> EQ[acionar_equipe]
+  IA --> AVL[registrar_avaliacao]
+  AG --> T1[(agendamentos<br/>pacientes<br/>respostas_preconsulta)]
+  FI --> T2[(fila_espera<br/>agendamentos)]
+  PQ --> T3[(perguntas_preconsulta)]
+  NC --> T4[(pacientes)]
+  EQ --> WA[WhatsApp da equipe<br/>e nota no Chatwoot]
+  AVL --> T5[(agendamentos<br/>relacionamento_envios)]
+```
+
+| Origem | Destino | O que passa |
+|---|---|---|
+| `horarios_livres` | `agendamentos`, `grade_horarios` ou `grade_medicos`, `feriado_nome` | Horários livres (até 7 dias por vez) dentro da grade, sem conflito, com antecedência, janela, intervalo e feriados. Com `func_empilhamento` (fora do Essencial), primeiro os dias e horários colados às consultas marcadas. Com médicos, pede `medico_id` e `tipo_id`. |
+| `ver_grade` | `grade_horarios` ou `grade_medicos`, feriados | A grade da semana e os feriados dos próximos 60 dias. |
+| `criar_agendamento` | `agendamentos`, `pacientes`, `respostas_preconsulta` | Cria a consulta já confirmada (`criado_por = 'ia'`). Confere grade, conflito, feriado, médico e tipo. Acha ou cria o paciente (clínica + telefone + nome). Briefing para a equipe, com 1ª vez/retorno se `func_tipo_visita` e o trecho "Pré-consulta:" se houver respostas. Respostas: `conflito`, `fora_da_grade`, `feriado`, `medico_invalido`, `tipo_invalido`, `desligado`. |
+| `cancelar_agendamento` | `agendamentos` | Cancela pelo início exato (conversa ou telefone). Desligado se `func_agendamento` estiver desligado. |
+| Remarcar | `agendamentos` | Não há ferramenta própria: o roteiro manda criar a consulta nova e só depois cancelar a antiga. |
+| `confirmar_presenca` | `agendamentos` | Marca `presenca_confirmada` na próxima consulta da conversa. |
+| `entrar_na_fila` | `fila_espera` | Só fora do Essencial e com `func_fila`. Com médicos, guarda a preferência (`medico_pref_id`). |
+| `aceitar_vaga`, `recusar_vaga`, `sair_da_fila` | `fila_espera`, `agendamentos` | Aceitar marca a consulta da vaga oferecida (com o médico e o tipo da vaga); recusar devolve à fila e guarda a vaga recusada; sair marca `removida`. |
+| `perguntas_preconsulta`, `perguntas_vaga` | `perguntas_preconsulta` | Perguntas gerais e do tipo, só fora do Essencial e com `func_preconsulta`. |
+| `nao_contatar` | `pacientes` | Grava `nao_contatar_em` em todos os pacientes do telefone da conversa (fora do Essencial). Lembretes de consulta continuam. |
+| `acionar_equipe` | 10 (`/acionar-equipe`) → Evolution API e Chatwoot | WhatsApp para o `whatsapp_alerta`, pelo número da própria clínica, com nome, telefone e motivo; nota interna "Equipe acionada" (a IA fica em silêncio). Se não chegar, avisa a RXSync (Alertas). Registra o aviso `encaminhado`. |
+| `registrar_avaliacao` | 10 (`/avaliacao`) → `agendamentos`, `relacionamento_envios` | Grava a nota da pesquisa (até 7 dias depois do envio). Nota abaixo do mínimo (8, 9 ou 10; vazio = 9): nota interna, prioridade urgente e WhatsApp para a equipe. Convite do Google para qualquer nota, no máximo 1 por paciente a cada 365 dias. |
+
+## 11: lembretes, fila de espera e pesquisa
+
+```mermaid
+flowchart LR
+  T([A cada 10 min]) --> CAD[Clínicas ativas]
+  CAD --> L[Lembretes<br/>até 75 h antes]
+  CAD --> X[Expirar ofertas<br/>e filas de 30 dias]
+  CAD --> V[Oferecer vagas<br/>de consultas canceladas]
+  CAD --> P[Pesquisa de satisfação<br/>depois da consulta]
+  L & X & V & P --> CW[Chatwoot<br/>conversa do paciente]
+  L & V & P --> U[(uso_mensagens)]
+```
+
+| Origem | Destino | O que passa |
+|---|---|---|
+| 11 | `cadastro` | Clínicas com `ativo = 'SIM'`. A clínica interna só entra na oferta de vagas. |
+| 11 | `agendamentos` → Chatwoot | Lembretes nos horários de `lembrete_horarios`, das 8h às 20h no fuso da clínica, com `func_lembretes` ligado. Sem conversa gravada, procura o contato pelo telefone (DDD + 8) e a conversa mais recente da caixa da clínica. Marca `lembretes_enviados`. |
+| 11 | `fila_espera` → Chatwoot | Oferta vencida volta para a fila e a pessoa é avisada de que a vaga foi repassada; quem espera há mais de 30 dias expira. |
+| 11 | `agendamentos`, `fila_espera` → Chatwoot | Consulta cancelada vira vaga (fora do Essencial, `func_fila`, das 8h às 19h). No modo médicos, a vaga é do médico e do tipo da consulta cancelada; quem prefere outro médico é pulado sem perder a vez. |
+| 11 | `agendamentos` → Chatwoot | Pesquisa de satisfação `pesquisa_horas` depois do fim da consulta (fora do Essencial, `pesquisa_ativa`), das 8h às 20h, uma por paciente a cada 30 dias, nunca para quem pediu para não receber. A nota volta pela IA (`registrar_avaliacao`). |
+| 11 | `uso_mensagens` | Cada lembrete, oferta, aviso de vaga e pesquisa conta na franquia. |
+
+## 12: integração com o Reservio
+
+```mermaid
+flowchart LR
+  PAI([Painel: Agenda › Integração]) -->|conectar, configurar,<br/>sincronizar, desconectar| W12[12]
+  T([A cada 2 min]) --> W12
+  W12 <-->|token decifrado no banco| RES[Reservio API]
+  W12 --> AG[(agendamentos<br/>grade_horarios<br/>integracoes_agenda)]
+  W12 --> PAC[(pacientes)]
+  W12 -->|cancelar lá| EVO[WhatsApp de alertas<br/>da clínica]
+  W12 -->|erro| W02[02 Alertas]
+```
+
+| Origem | Destino | O que passa |
+|---|---|---|
+| Painel | 12 (`/integracao-agenda`) | `status`, `conectar` (token do Reservio), `configurar` (serviço e profissional), `atualizar_opcoes`, `sincronizar`, `desconectar`. A clínica vem do `token_autoedicao`. |
+| 12 | `integracoes_agenda` | O token é criptografado com `chave_integracao` (`config_segredos`) e nunca volta ao navegador. |
+| Reservio | 12 → `agendamentos`, `pacientes` | Consultas alteradas lá entram como `origem_externa = 'reservio'`, ligadas ao paciente por `rx_paciente_achar_criar`. Com `importar_horarios`, a grade da clínica é substituída pela do Reservio. |
+| 12 | Reservio | Consultas que a IA marcou são enviadas (antes confere se o horário está livre lá; se não, marca `conflito` e avisa a clínica). |
+| 12 | WhatsApp de alertas da clínica | A API do Reservio não cancela: quando a RXSync cancela, a clínica é avisada para cancelar lá. |
+| 12 | `cadastro` | A sincronização só roda para quem tem `func_reservio = 'SIM'`. Com Reservio ligado, o modo médicos não vale. |
+
+## 13: assistente do dono (assistente de gestão)
+
+```mermaid
+flowchart LR
+  PAI([Painel: Conta › Assistente]) --> W13[13 /assistente-dono]
+  W10([10: mensagem do dono<br/>no WhatsApp]) --> W13
+  W13 --> IA[Agente IA do dono]
+  IA -->|ver_*| W24[24 /autoedicao]
+  IA -->|criar, editar, cancelar,<br/>bloquear, grade, informação| ACAO[13 /assistente-dono-acao]
+  ACAO -->|confere dono_pode_editar| W24
+  ACAO -->|avisar_pacientes| CW[Chatwoot]
+  T([A cada 15 min]) --> BR[Resumo do dia] --> EVO[WhatsApp do dono]
+```
+
+| Origem | Destino | O que passa |
+|---|---|---|
+| Painel ou 10 | 13 (`/assistente-dono`) | `token_autoedicao`, a mensagem e o histórico. Recusa no Essencial, com o assistente desligado ou com a conta pausada (Suspenso, Teste encerrado, Cancelado). |
+| 13 | `uso_mensagens` | Limite diário de perguntas (`dono_limite_dia`, vazio = 60); cada resposta soma 1 na coluna `dono`. |
+| Agente do dono | 24 (`/autoedicao`) | Leitura: `ver_agenda`, `ver_grade`, `ver_resultados`, `ver_documentos`, `ver_lista_espera`, `ver_avaliacoes`, `ver_assinatura`, `ver_paciente` (só leitura). |
+| Agente do dono | 13 (`/assistente-dono-acao`) → 24 | Escrita: `criar_consulta`, `editar_consulta`, `cancelar_consulta`, `bloquear_horario`, `salvar_grade`, `alterar_informacao`. A permissão vem do cadastro (`dono_pode_editar`), nunca do pedido; o 24 recebe `origem: 'assistente'`. |
+| Agente do dono | Chatwoot | `avisar_pacientes`: recado operacional para até 30 consultas com conversa, contado como mensagem enviada. |
+| 13 (a cada 15 min) | Evolution API | No `briefing_horario` (fuso da clínica), a agenda do dia (ou de amanhã à noite) vai para os números de `dono_whatsapp`; às segundas, com os números da semana. Uma vez por dia (memória do workflow). Fica de fora a clínica interna. |
+
+## 14: relacionamento
+
+```mermaid
+flowchart LR
+  T([A cada 10 min<br/>+ 1 a 3 min]) --> ESC[Escolher 1 paciente<br/>por clínica]
+  ESC --> G[Convite do Google<br/>sem resposta à pesquisa]
+  ESC --> R[Retorno vencido]
+  ESC --> RE[Convite para quem sumiu]
+  G & R & RE --> DEC{Pode enviar agora?}
+  DEC -->|sim| CW[Chatwoot]
+  DEC --> REG[(relacionamento_envios)]
+  CW --> U[(uso_mensagens)]
+```
+
+| Origem | Destino | O que passa |
+|---|---|---|
+| 14 | `cadastro`, `agendamentos`, `pacientes` | Clínica ativa, fora do Essencial, com WhatsApp conectado; dia útil das 9h às 18h no fuso dela e fora de feriado. Só pacientes com `conversou_em` e sem `nao_contatar_em`. |
+| 14 | `relacionamento_envios` | Limites: o da clínica por dia (`relac_limite_dia`, 10 a 100; vazio = 30), 10 por dia nas 2 primeiras semanas, 5 por hora. Pulado ou erro = 1 dia de fora; 2 convites sem resposta = para. |
+| 14 | `clinica_ultimo_envio` | `rx_reservar_envio` com 90 s: duas mensagens iniciadas pela clínica (14 e 28) nunca saem coladas. |
+| 14 | Chatwoot | Lê a conversa antes (não manda se está acontecendo agora, nem para quem respondeu SAIR/PARAR depois do último aviso) e envia um texto sorteado entre 3, sempre com "responda SAIR". |
+
+## Pontos de atenção
+
+Só anotações; nada foi corrigido.
+
+1. **Comentário errado no 10.** O nó "É o dono?" diz que a mensagem do dono vai "para o assistente de gestão
+   (workflow 10)"; quem atende é o workflow 13.
+2. **A FAQ inteira é lida a cada mensagem.** O nó "Buscar FAQ" do 10 faz `SELECT * FROM faq` (todas as clínicas) e
+   filtra no código. Com muitas clínicas, cada mensagem fica mais lenta.
+3. **Limite de "informações extras" por nome exato do plano.** O 10 (e o 24) usam `{Essencial: 500, Gestao: 2000,
+   Enterprise: 10000}[plano] || 500`; o resto do sistema compara pelo começo do nome (`^essencial`, `^enterprise`). Um
+   plano gravado como "Gestão Inteligente" ou "Enterprise X" cai para 500 letras.
+4. **Oferta de vaga devolvida pela metade no 11.** "Expirar ofertas" e "Devolver à fila" voltam a pessoa para a fila sem
+   limpar `vaga_medico_id` e `vaga_tipo_id` (o `recusar_vaga` do 10 limpa). Não achei quem leia esses campos com a
+   oferta vencida, mas os dois caminhos fazem coisas diferentes.
+5. **A regra do "SAIR" está em dois lugares.** O 11 ("Pode enviar a pesquisa?") e o 14 ("Decidir envio") têm cada um a
+   sua lista de frases de "parar"; o próprio comentário do 11 diz "a mesma regra do workflow 14".
+6. **Código do Reservio duplicado no 12.** "Executar ação" (painel) e "Sincronizar" (a cada 2 min) têm cada um uma
+   cópia inteira do adaptador do Reservio (cerca de 30 mil letras cada). Uma correção num precisa ir no outro.
+7. **A sincronização do Reservio não olha se a clínica está ativa.** "Integrações ativas" do 12 confere só a integração
+   e `func_reservio`: clínica suspensa ou com contrato cancelado continua sincronizando até os dados serem apagados.
+8. **IA remarca como "cancelou" + "agendou".** Como não há ferramenta de remarcar, o sistema da clínica Enterprise recebe
+   dois avisos (`agendou` da nova e `cancelou` da antiga), não `remarcou`. O `docs/api.md` descreve `remarcou` como
+   "consulta confirmada mudou de horário".
+9. **Notas desatualizadas.** A nota do 12 manda rodar `integracao_agenda.sql` (hoje `sql/historico/09`).
+10. **Memória do resumo do dia.** O "uma vez por dia" do resumo do 13 fica só na memória do workflow (ver
+    [sistema.md](sistema.md), ponto 4).
