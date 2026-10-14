@@ -1,5 +1,5 @@
 // Conferência que roda em todo pull request: JSON válido, nomes únicos, ligações entre nós e nomes dos SQL.
-import fs from 'node:fs'; import path from 'node:path';
+import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
 let erros = 0; const erro = m => { erros++; console.log('❌ ' + m); };
 const nomes = new Map();
 const AsyncFunction = (async () => {}).constructor;
@@ -52,5 +52,26 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
 }
 for (const f of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => x.endsWith('.sql')) : [])
   if (!/^\d{3}_[a-z0-9_]+\.sql$/.test(f)) erro(`sql/${f}: o nome precisa ser 001_assunto.sql (minúsculas, sem acento)`);
+// Aviso do mapa (DEC-008, #88): num pull request, workflow ou SQL que mudou sem a página do mapa correspondente.
+// Só avisa (amarelo no PR); não conta como problema. Fora de PR (publicação na main, uso local) não roda.
+const MAPA = [[/^0\d /, ['sistema.md']], [/^1\d /, ['atendimento.md']], [/^24 /, ['clientes.md', 'painel.md']],
+  [/^2\d /, ['clientes.md']], [/^3\d /, ['financeiro.md']], [/^4\d /, ['site.md']]];
+const base = process.env.GITHUB_BASE_REF;
+if (base) {
+  let mudou = [];
+  try { mudou = execFileSync('git', ['diff', '--name-only', `origin/${base}...HEAD`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split('\n').filter(Boolean); }
+  catch (e) { console.log(`::warning title=Mapa::não consegui comparar com origin/${base}; aviso do mapa pulado.`); }
+  const paginasMudadas = new Set(mudou.filter(f => f.startsWith('docs/mapa/')).map(f => f.slice('docs/mapa/'.length)));
+  let avisos = 0;
+  for (const f of mudou) {
+    let paginas = null;
+    if (f.startsWith('n8n/') && f.endsWith('.json')) paginas = (MAPA.find(([re]) => re.test(f.slice(4))) || [])[1];
+    else if (/^sql\/\d{3}_[a-z0-9_]+\.sql$/.test(f)) paginas = ['banco.md'];
+    if (!paginas || paginas.some(p => paginasMudadas.has(p))) continue;
+    avisos++;
+    console.log(`::warning title=Mapa::${f} mudou, mas ${paginas.map(p => 'docs/mapa/' + p).join(' ou ')} não. Atualize o mapa no mesmo PR (DEC-008) ou diga no PR por que não precisa.`);
+  }
+  if (avisos) console.log(`⚠️ ${avisos} arquivo(s) mudaram sem a página do mapa (só aviso, não bloqueia).`);
+}
 console.log(erros ? `${erros} problema(s).` : `Tudo certo (${nomes.size} workflows).`);
 process.exit(erros ? 1 : 0);
