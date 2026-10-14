@@ -1,0 +1,29 @@
+name: Sincronizar etiquetas
+
+# Só roda pelo botão: Actions › Sincronizar etiquetas › Run workflow.
+# Aplica a lista de .github/etiquetas.json (cria, renomeia e acerta cores). Nunca apaga etiqueta.
+on:
+  workflow_dispatch:
+    inputs:
+      simular:
+        description: 'Só mostrar o que mudaria (não muda nada)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  etiquetas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Aplicar as etiquetas
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SIMULAR: ${{ inputs.simular }}
+        run: node scripts/etiquetas.mjs

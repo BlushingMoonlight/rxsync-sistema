@@ -1,0 +1,33 @@
+{
+  "_leia": "Etiquetas do rxsync-sistema (DEC-007). Mudou aqui? Depois do Merge: Actions › Sincronizar etiquetas › Run workflow. 'antes' = nomes antigos: a etiqueta é renomeada e as Issues continuam marcadas. Etiqueta que existe no GitHub e não está aqui não é apagada, só listada no fim da execução.",
+  "etiquetas": [
+    { "nome": "P1 crítica", "antes": ["P1 urgente"], "cor": "b60205", "descricao": "Prioridade 1 (crítica, como no Anexo III dos Termos): resolver antes de tudo." },
+    { "nome": "P2 alta", "antes": ["P2 LGPD e segurança"], "cor": "d93f0b", "descricao": "Prioridade 2 (alta)." },
+    { "nome": "P3 média", "antes": ["P3 importante"], "cor": "fbca04", "descricao": "Prioridade 3 (média)." },
+    { "nome": "P4 baixa", "antes": ["P4 manutenção"], "cor": "0e8a16", "descricao": "Prioridade 4 (baixa): manutenção e melhorias sem pressa." },
+
+    { "nome": "bug", "cor": "d73a4a", "descricao": "Tipo: algo não funciona como deveria." },
+    { "nome": "melhoria", "cor": "a2eeef", "descricao": "Tipo: algo que funciona e pode ficar melhor." },
+    { "nome": "documentação", "cor": "0075ca", "descricao": "Tipo: só documento (mapa, decisões, README, notas)." },
+    { "nome": "LGPD e segurança", "cor": "5319e7", "descricao": "Tipo: dados pessoais, segurança ou promessa da Política e dos Termos." },
+    { "nome": "teste do Jean", "cor": "1d76db", "descricao": "Tipo: teste que o Jean faz no iPad." },
+
+    { "nome": "decisão do Jean", "cor": "e99695", "descricao": "Situação: precisa de decisão do Jean antes de seguir." },
+    { "nome": "bloqueado", "cor": "333333", "descricao": "Situação: depende de outra coisa (escreva do quê na Issue)." },
+
+    { "nome": "sistema", "cor": "c5def5", "descricao": "Área: workflows 00 a 03, Actions, publicação e servidores." },
+    { "nome": "atendimento", "cor": "c5def5", "descricao": "Área: workflows 10 a 14 (IA, lembretes, agenda externa, assistente, relacionamento)." },
+    { "nome": "clientes", "cor": "c5def5", "descricao": "Área: workflows 20 a 25 (cadastro, onboarding, go-live, painel, teste grátis)." },
+    { "nome": "api", "cor": "c5def5", "descricao": "Área: workflows 26 a 28 (API, avisos de eventos e envio de mensagens do Enterprise)." },
+    { "nome": "financeiro", "cor": "c5def5", "descricao": "Área: workflows 30 e 31 (cobrança e assinantes)." },
+    { "nome": "site", "cor": "c5def5", "descricao": "Área: workflows 40 a 42 e as páginas do rxsync." },
+    { "nome": "painel", "cor": "c5def5", "descricao": "Área: o painel do cliente (autoedicao.html e workflow 24)." },
+    { "nome": "banco", "cor": "c5def5", "descricao": "Área: tabelas e funções do Postgres (sql/)." },
+    { "nome": "termos", "cor": "c5def5", "descricao": "Área: Política de Privacidade e Termos de Uso." }
+  ],
+  "acrescentar": [
+    { "_leia": "Antes de renomear o P2: quem tinha 'P2 LGPD e segurança' ganha o tipo 'LGPD e segurança'.", "etiqueta": "LGPD e segurança", "em_quem_tem": "P2 LGPD e segurança" },
+    { "_leia": "Issues de segurança abertas como P3 em 14/10/2026.", "etiqueta": "LGPD e segurança", "issues": [93, 94, 97, 102, 104, 105, 106] },
+    { "_leia": "Avisos de eventos do Enterprise (workflow 27).", "etiqueta": "api", "issues": [85] }
+  ]
+}
