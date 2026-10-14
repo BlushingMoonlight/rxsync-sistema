@@ -1,0 +1,51 @@
+# LGPD: registro das operações de tratamento (RASCUNHO)
+
+> **Rascunho para análise do Jean (encarregado).** Não é parecer jurídico e não decide nada. Foi montado a partir do
+> código, do mapa (`docs/mapa/`), da Política de Privacidade v7 e dos Termos de Uso v3, em 14/10/2026. Onde está
+> **"a analisar"**, a resposta é análise jurídica. Onde está **"a conferir"**, falta um dado de fora do repositório.
+
+## Por que existe
+
+- **LEI:** LGPD, art. 37 (controlador e operador mantêm registro das operações de tratamento). Conferir no texto
+  oficial, inclusive a regra simplificada para agente de pequeno porte (Resolução CD/ANPD nº 2/2022, A CONFIRMAR se vale
+  para quem trata dado de saúde).
+- **CONTRATO:** os Termos v3, Anexo II, item 6(iii), prometem às clínicas "manter registro das operações de tratamento".
+  O item 12 deixa a clínica pedir provas uma vez por ano.
+
+## Os dois papéis (já publicados; não se decide de novo aqui)
+
+Política v7, seção 2, e Termos v3, Anexo II, item 1:
+
+| Quem são os titulares | Papel da RXSync | Arquivo |
+|---|---|---|
+| Visitantes do site, quem pede demonstração ou faz o mini teste, clínicas e profissionais que contratam ou testam, seus representantes, responsáveis técnicos e usuários do painel | **controladora** | [controladora.md](controladora.md) |
+| Pacientes e potenciais pacientes das clínicas | **operadora** (a clínica é a controladora) | [operadora.md](operadora.md) |
+
+O que a RXSync promete e o que existe de prova: [promessas.md](promessas.md).
+O que precisa de análise jurídica: [pontos-juridicos.md](pontos-juridicos.md).
+
+## Onde o código foge do que foi publicado
+
+Pontos em que o código trata dados de um jeito que a Política ou os Termos não descrevem. Cada um tem Issue.
+
+1. **Registro de uso da demonstração (datalog).** A RXSync, como controladora, registra IP, aparelho, sessões, telas e
+   perguntas digitadas de uma pessoa identificada (o Dr. André). A Política não fala disso e não há prazo (#99).
+2. **Execuções do n8n.** Guardam cópias de dados de clínicas e, quando há erro, de pacientes, sem prazo definido. Como
+   operadora, guardar dado de paciente além do necessário vai além das instruções do Anexo II (#98).
+3. **Fornecedores fora da lista** (BrasilAPI, sslip.io, unpkg, Tailwind, Anthropic) e a Meta listada como suboperadora
+   sem contrato, com WhatsApp não oficial (#104).
+4. **Pedidos de demonstração e chat do site.** A Política diz que são apagados ou anonimizados "depois de responder e
+   acompanhar o contato". Não há rotina: o pedido vai para o Telegram (workflow 41) e fica na execução do n8n; o chat
+   fica no Chatwoot.
+5. **Cadastro da clínica.** A Política diz "durante o contrato e, depois dele, pelo prazo necessário (em regra, 5
+   anos)". O `cadastro` nunca é apagado por nenhuma rotina, nem depois desse prazo.
+6. **Ambiente de testes.** Os Termos prometem produção separada de testes; a clínica de teste e as tabelas da demo estão
+   no banco de produção (DEC-020, DEC-050, #101).
+
+## Como manter
+
+- Função nova que trata dado pessoal: o PR acrescenta a linha em `controladora.md` ou `operadora.md` (regra do mapa,
+  DEC-008).
+- Fornecedor novo: entra aqui, na Política (seção 6) e, se tratar dado de paciente, no Anexo II, item 9 (30 dias de aviso
+  às clínicas).
+- Revisão completa uma vez por ano, ou quando uma clínica pedir provas (Anexo II, item 12).
