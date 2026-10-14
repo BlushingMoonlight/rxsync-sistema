@@ -1,0 +1,88 @@
+# Mapa da RXSync
+
+O mapa de tudo o que acontece na RXSync: os workflows do n8n, o banco, o site e o painel, as jornadas de ponta a ponta
+e os planos. Serve para planejar coisas novas e achar bugs.
+
+- **Escopo:** só a RXSync, ou seja, este repositório (`rxsync-sistema`) e o site (`rxsync`). O que existe só por causa de
+  um projeto Enterprise aparece apenas pelo nome, em "Pontos de atenção".
+- **Base:** `main` de 14/10/2026 (merge do PR #62 no `rxsync-sistema` e do PR #38 no `rxsync`).
+- **Só documentação:** o mapa descreve o código; ele não muda nada. Quando o código e o mapa discordarem, vale o código.
+- **Diagramas:** o GitHub desenha sozinho. No iPad, toque no diagrama para abrir em tela cheia e aproximar com dois dedos.
+
+## Visão geral
+
+```mermaid
+flowchart TB
+  PAC([Paciente no WhatsApp]) --> EVO[Evolution API<br/>WhatsApp da clínica]
+  EVO <--> CW[Chatwoot<br/>conversas]
+  CW -->|mensagem nova| N8N{{n8n<br/>23 workflows}}
+  N8N -->|resposta e avisos| CW
+  SITE[Site e painel<br/>GitHub Pages] -->|webhooks| N8N
+  N8N <--> PG[(Postgres<br/>34 tabelas)]
+  N8N --> IA[OpenAI]
+  N8N --> MAIL[Resend<br/>e-mail]
+  N8N <--> ASA[Asaas<br/>cobrança]
+  N8N <--> RES[Reservio<br/>agenda externa]
+  N8N --> TG[Telegram<br/>avisos à equipe RXSync]
+  GH[GitHub Actions] -->|publica SQL e workflows| N8N
+  N8N <-->|API e avisos de eventos| ENT[Sistema da clínica<br/>plano Enterprise]
+```
+
+| Origem | Destino | O que passa |
+|---|---|---|
+| Paciente | Evolution API | Mensagens de WhatsApp para o número da clínica (texto, áudio, foto, PDF). |
+| Evolution API | Chatwoot | Cada número conectado vira uma caixa de entrada (inbox) no Chatwoot. As mensagens vão e voltam pelas duas. |
+| Chatwoot | n8n | Mensagem nova do paciente chega ao workflow 10 (`/webhook/chatwoot`). |
+| n8n | Chatwoot | Respostas da assistente, lembretes, ofertas de vaga, pesquisas, avisos de relacionamento, recados do dono e notas internas para a equipe. |
+| n8n | Evolution API | Avisos diretos pelo WhatsApp da clínica (urgência, resumo do dia, avisos da agenda externa), criação e conexão do WhatsApp (QR) e exclusão da instância. |
+| Site e painel | n8n | Contratação, teste grátis, onboarding, conexão do WhatsApp, painel de autoedição, assistente de gestão, integração de agenda, mini teste e formulário. |
+| n8n | Postgres | Toda a informação: cadastro das clínicas, agenda, pacientes, uso de mensagens, filas e registros. |
+| n8n | OpenAI | Respostas da assistente e do assistente de gestão, transcrição de áudio, leitura de fotos e PDFs e o mini teste do site. |
+| n8n | Resend | E-mails para a clínica (comprovante, links, avisos de teste e de cobrança). O Resend também avisa o n8n quando chega e-mail para a RXSync. |
+| n8n | Asaas | Cria cliente, assinatura e taxa; consulta, muda e cancela cobranças. O Asaas avisa o n8n quando um pagamento é confirmado ou atrasa. |
+| n8n | Reservio | A cada 2 minutos lê e grava consultas na agenda externa da clínica. |
+| n8n | Telegram | Avisos internos da RXSync, separados por bot (vendas, clientes, financeiro, alertas, suporte, painel, sistema) e falhas de workflow. |
+| GitHub Actions | n8n | Na `main`, publica os SQL novos e os workflows alterados. Todo dia às 6h copia os workflows do n8n de volta para a pasta `n8n/`. |
+| Sistema da clínica Enterprise | n8n | Usa a API (`/webhook/api`) para ler e mudar agenda e configurações e pedir mensagens. Recebe da RXSync os avisos de eventos, assinados. |
+
+## Índice
+
+| Página | O que tem | Situação |
+|---|---|---|
+| [Banco](banco.md) | As 34 tabelas e as 41 funções do Postgres, quem lê e quem grava cada uma, as ligações entre elas e os prazos de guarda. | neste PR |
+| Sistema (`sistema.md`) | Workflows 00 a 03: publicação do SQL, alertas de falha, avisos no Telegram e limpeza diária. | PR 2 |
+| Atendimento (`atendimento.md`) | Workflows 10 a 14: a assistente no WhatsApp, lembretes, fila de espera, pesquisa, agenda externa, assistente do dono e relacionamento. | PR 2 |
+| Clientes (`clientes.md`) | Workflows 20 a 28: cadastro, onboarding, conexão e go-live, painel, teste grátis, API, avisos de eventos e envio de mensagens. | PR 2 |
+| Financeiro (`financeiro.md`) | Workflows 30 e 31: cobrança no Asaas e gestão diária dos assinantes. | PR 2 |
+| Site (`site.md`) | Workflows 40 a 42 e as páginas públicas do site. | PR 2 e PR 3 |
+| Painel (`painel.md`) | Cada tela e cada ação do painel de autoedição e o endpoint que ela chama. | PR 3 |
+| Jornadas (`jornadas.md`) | As jornadas de ponta a ponta: do paciente à resposta, agenda, lembretes, contratação, cobrança, aceite, pacientes, assistentes. | PR 3 |
+| Planos (`planos.md`) | O que cada plano libera e onde o código confere isso. | PR 3 |
+
+## Números (14/10/2026)
+
+| O quê | Quantos | Observação |
+|---|---|---|
+| Workflows no n8n | 23 | 22 da RXSync e 1 que existe só por um projeto Enterprise (o 42; ver Pontos de atenção). |
+| Tabelas no Postgres | 39 | 34 da RXSync e 5 temporárias de um projeto Enterprise (`demo_*`). |
+| Funções no Postgres | 47 | 41 da RXSync (2 delas aposentadas) e 6 `demo_*`. Mais 2 gatilhos na tabela `agendamentos`. |
+| Páginas do site | 10 | `index`, `contratar`, `teste`, `onboarding`, `conectar`, `autoedicao` (painel), `privacidade` e 3 versões de `termos/`. Mais 14 páginas em `demo/`, de um projeto Enterprise. |
+| Serviços externos | 9 | Evolution API, Chatwoot, OpenAI, Resend, Asaas, Reservio, Telegram, GitHub e BrasilAPI (CEP e CNPJ no `contratar.html`). |
+
+## Pontos de atenção
+
+Só anotações; nada foi corrigido.
+
+1. **Itens que existem só por um projeto Enterprise** (não detalhados no mapa): o workflow **42 - Site - Datalog da demo**;
+   as tabelas `demo_config`, `demo_dispositivos`, `demo_escopo`, `demo_eventos` e `demo_respostas`; as funções
+   `demo_gravar_eventos`, `demo_salvar`, `demo_ler`, `demo_texto`, `demo_codigo` e `demo_usuario` (`sql/025`); e as
+   páginas da pasta `demo/` do site. O próprio `sql/025` diz que são temporários e como removê-los.
+2. **Plano Enterprise da RXSync × projeto Enterprise.** Os workflows 26, 27 e 28 (API, avisos de eventos e envio de
+   mensagens) e as tabelas `api_*`, `avisos_*` e `clinica_ultimo_envio` são do **plano** Enterprise da RXSync (Projeto 1,
+   itens 31 a 36) e estão mapeados por completo. Hoje, segundo o `docs/api.md`, o único sistema que usa essa API é o
+   painel de um projeto Enterprise.
+3. **O Asaas ainda está no sandbox.** O endereço `api-sandbox.asaas.com` está fixo em 5 nós (workflows 24, 25, 30 e 31)
+   e a credencial se chama "Asaas Sandbox". A lista do que trocar está na nota "Sair do sandbox" do workflow 30.
+4. **O `CLAUDE.md` deste repositório lista só 13 tabelas** (mais as `demo_*`). Faltam as 21 criadas em `sql/007` a
+   `sql/026` (pacientes, médicos, API, avisos e outras) e a `documentos_recebidos` (`sql/historico/06`). O mapa completo
+   está em [banco.md](banco.md).
