@@ -1,0 +1,39 @@
+{
+  "_sobre": "Workflow 24 recebendo exatamente o corpo da ferramenta ver_paciente do assistente de gestão (workflow 13, só leitura: paciente_listar ou paciente_ver): busca pelo telefone com máscara. Esperado: total 1 (P-TST03 João Souza). Antes, recrie os dados: psql -f scripts/cenarios/24_pacientes_dados.sql.",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "paciente_listar",
+        "token": "PACGESTAOPACGESTAOPACGESTAO1",
+        "dados": {
+          "busca": "(11) 97777-0002",
+          "filtro": "todos",
+          "pagina": 0
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Executar consulta de pacientes",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "paciente_listar",
+          "token": "PACGESTAOPACGESTAOPACGESTAO1",
+          "dados": {
+            "busca": "(11) 97777-0002",
+            "filtro": "todos",
+            "pagina": 0
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026"
+        }
+      }
+    ]
+  }
+}
