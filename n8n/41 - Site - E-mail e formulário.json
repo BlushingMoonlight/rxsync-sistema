@@ -151,7 +151,7 @@
         320
       ],
       "parameters": {
-        "jsCode": "// Pedido de demonstração do formulário do index (antes ia para o Formspree).\nconst origem = $json.headers?.['x-rxsync-origem'] || '';\nconst b = $json.body || {};\nconst t = (v, max) => String(v == null ? '' : v).replace(/\\s+/g, ' ').trim().slice(0, max);\nconst nome = t(b.nome, 120), clinica = t(b.clinica, 120), email = t(b.email, 160).toLowerCase(), telefone = t(b.telefone, 30);\nif (origem !== 'rxsync-site-2026') return [{ json: { ok: false, mensagem: 'Requisição não reconhecida.', avisar: false } }];\nif (!nome || !clinica || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || telefone.replace(/\\D/g, '').length < 10)\n  return [{ json: { ok: false, mensagem: 'Confira nome, clínica, e-mail e WhatsApp.', avisar: false } }];\nconst dig = telefone.replace(/\\D/g, '');\nconst wa = 'https://wa.me/' + (dig.length <= 11 ? '55' + dig : dig);\nconst PLANOS = { '': 'Indeciso (quer recomendação)' };\nconst quando = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });\n// Central RXSync (sql/027): os campos vão também separados, para o banco (180 dias, Política v9).\nconst pedido = { nome, clinica, email, telefone: dig, sistema_atual: t(b.software_gestao, 60), plano_interesse: t(b.plano_interesse, 60) };\nreturn [{ json: { ok: true, avisar: true, pedido, mensagem:\n  `📝 Pedido de demonstração pelo site\\n\\n` +\n  `Nome: ${nome}\\nClínica: ${clinica}\\nE-mail: ${email}\\nWhatsApp: ${telefone}\\n` +\n  `Sistema atual: ${t(b.software_gestao, 60) || '-'}\\nPlano de interesse: ${PLANOS[t(b.plano_interesse, 60)] || t(b.plano_interesse, 60)}\\n\\n` +\n  `Chamar no WhatsApp: ${wa}\\nRecebido em ${quando}` } }];"
+        "jsCode": "// Pedido de demonstração do formulário do index (antes ia para o Formspree).\nconst origem = $json.headers?.['x-rxsync-origem'] || '';\nconst b = $json.body || {};\nconst t = (v, max) => String(v == null ? '' : v).replace(/\\s+/g, ' ').trim().slice(0, max);\nconst nome = t(b.nome, 120), clinica = t(b.clinica, 120), email = t(b.email, 160).toLowerCase(), telefone = t(b.telefone, 30);\nif (origem !== 'rxsync-site-2026') return [{ json: { ok: false, mensagem: 'Requisição não reconhecida.', avisar: false } }];\nif (!nome || !clinica || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || telefone.replace(/\\D/g, '').length < 10)\n  return [{ json: { ok: false, mensagem: 'Confira nome, clínica, e-mail e WhatsApp.', avisar: false } }];\nconst dig = telefone.replace(/\\D/g, '');\n// Central RXSync (sql/027): os campos vão só para o banco (pedidos_demonstracao, 180 dias, Política v9).\nconst pedido = { nome, clinica, email, telefone: dig, sistema_atual: t(b.software_gestao, 60), plano_interesse: t(b.plano_interesse, 60) };\n// O Telegram leva só o aviso; os dados ficam só em pedidos_demonstracao (Central › Funil, 180 dias; DEC-061).\nreturn [{ json: { ok: true, avisar: true, pedido, mensagem: '📋 Novo pedido de demonstração, veja na Central › Funil' } }];"
       }
     },
     {
@@ -284,6 +284,80 @@
       },
       "onError": "continueRegularOutput",
       "alwaysOutputData": true
+    },
+    {
+      "id": "99369e2b-dba4-4434-ac53-55a170b2fd35",
+      "name": "Notificar (pedido não gravado)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1540,
+        560
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "vendas"
+            },
+            {
+              "name": "texto",
+              "value": "={{ $json.gravou === false ? '⚠️ O pedido de demonstração anterior não foi guardado: mais de 30 pedidos na última hora (pode ser abuso do formulário). Confira na Central › Funil.' : '⚠️ O pedido de demonstração anterior não foi guardado: o banco não respondeu. Ele não aparece na Central; peça que a pessoa envie de novo se ela entrar em contato.' }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "fc7ffe8d-cbc0-4641-99f3-b3cda7fdaf9f",
+              "leftValue": "={{ $json.gravou }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "8fae7c0f-3c4b-43d4-b46c-65b27a9d2581",
+      "name": "Gravou?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        400
+      ]
     }
   ],
   "connections": {
@@ -397,6 +471,35 @@
       "main": [
         [
           {
+            "node": "Gravou?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravou?": {
+      "main": [
+        [
+          {
+            "node": "Responder formulário",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notificar (pedido não gravado)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notificar (pedido não gravado)": {
+      "main": [
+        [
+          {
             "node": "Responder formulário",
             "type": "main",
             "index": 0
@@ -411,6 +514,7 @@
     "timeSavedMode": "fixed",
     "errorWorkflow": "lOXNywTs0XXrWmuu",
     "callerPolicy": "workflowsFromSameOwner",
-    "availableInMCP": false
+    "availableInMCP": false,
+    "saveDataSuccessExecution": "none"
   }
 }

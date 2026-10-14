@@ -40,14 +40,16 @@ Fornecedores comuns a várias operações:
 - **Dados:** nome, clínica, e-mail, WhatsApp, sistema de gestão e plano de interesse.
 - **Finalidade:** responder e apresentar a plataforma.
 - **Base legal (Política diz):** procedimentos preliminares a pedido do titular, art. 7º, V.
-- **Onde fica:** Telegram (bot de vendas, workflow 41 → 02); execução do n8n (o 41 grava as execuções que dão certo,
-  #98); e, a partir da Central RXSync, a tabela `pedidos_demonstracao` (mostrada na tela Funil da Central).
+- **Onde fica:** só a tabela `pedidos_demonstracao` (Postgres da RXSync), mostrada na tela Funil da Central RXSync. O
+  Telegram (bot de vendas) recebe só "📋 Novo pedido de demonstração, veja na Central › Funil", sem nenhum dado
+  (DEC-061). O workflow 41 não guarda as execuções que dão certo.
 - **Prazo:** Política v9 (seção 8): até 180 dias do pedido. Código: `pedidos_demonstracao` apagada em 180 dias pelo
-  workflow 03 (DEC-053). Telegram e execuções do n8n: sem rotina (#98).
-- **Compartilhamento:** Telegram.
-- **Fora do Brasil:** sim (Telegram).
-- **Medidas:** cabeçalho de origem; validação dos campos; no máximo 30 pedidos gravados por hora; gravação depois do
-  Telegram (se o banco falhar, o aviso sai do mesmo jeito).
+  workflow 03 (DEC-053). Pedidos antigos que já estavam no chat de Vendas do Telegram: apagados à mão pelo Jean, uma
+  vez (PR #115). Execução do 41 que der erro ainda é guardada pelo n8n, sem prazo (#98).
+- **Compartilhamento:** nenhum (o Telegram não recebe dados do pedido).
+- **Fora do Brasil:** não, para os dados do pedido (o aviso sem dados passa pelo Telegram).
+- **Medidas:** cabeçalho de origem; validação dos campos; no máximo 30 pedidos gravados por hora; aviso no Telegram
+  sem dados e antes da gravação (se o banco falhar, o aviso sai e um segundo aviso diz que o pedido não foi guardado).
 
 ## C3. E-mails recebidos
 

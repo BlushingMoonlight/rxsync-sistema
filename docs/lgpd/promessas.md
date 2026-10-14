@@ -44,7 +44,7 @@ está a prova. O Anexo II, item 12, deixa a clínica pedir essas provas uma vez 
 | 22 | Registro das mensagens de relacionamento | 400 dias | ✅ workflow 03 | — |
 | 23 | Avisos de eventos / pedidos de envio da API | 30 dias / texto ao terminar e registro em 90 dias | ✅ workflows 03 e 28 | — |
 | 24 | Mini teste | 90 dias | 🟡 só quando chega um teste novo | — |
-| 25 | Pedido de demonstração e chat do site | pedido: 180 dias (Política v9); chat: "apagamos ou anonimizamos" depois do contato | 🟡 pedido: `pedidos_demonstracao` apagada em 180 dias pelo 03; Telegram, execuções do n8n e chat (Chatwoot) sem rotina | #98 |
+| 25 | Pedido de demonstração e chat do site | pedido: 180 dias (Política v9); chat: "apagamos ou anonimizamos" depois do contato | 🟡 pedido: só em `pedidos_demonstracao`, apagada em 180 dias pelo 03; o Telegram não recebe dados e o 41 não guarda execuções que dão certo (DEC-061). Chat (Chatwoot): sem rotina | #98 |
 | 26 | Cadastro e aceite | durante o contrato + em regra 5 anos | 🟡 nunca é apagado | — |
 | 27 | Dados da clínica no fim do teste ou do contrato | eliminados 15 dias depois | ✅ `rx_clinica_apagar` (DEC-038); fora dele: execuções, Telegram, contatos do Chatwoot, backups | #98, #100 |
 | 28 | Exportação (CSV ou JSON) por 15 dias no fim do contrato | Política 8; cláusula 19 | ❌ não existe | #67 |

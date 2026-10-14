@@ -24,7 +24,7 @@ flowchart LR
 | Página | Origem | Destino | O que passa |
 |---|---|---|---|
 | `index.html` | visitante | 40 (`/mini-teste-iniciar`, `/mini-teste-mensagem`) | Seção "Teste a assistente agora": especialidade, clínica, profissionais, WhatsApp e até 5 mensagens. |
-| `index.html` | visitante | 41 (`/formulario-site`) | Seção de contato: pedido de demonstração (vai para Vendas no Telegram e fica 180 dias em `pedidos_demonstracao`). |
+| `index.html` | visitante | 41 (`/formulario-site`) | Seção de contato: pedido de demonstração (fica 180 dias em `pedidos_demonstracao`; Vendas no Telegram recebe só "Novo pedido, veja na Central"). |
 | `index.html` | visitante | `contratar.html?plano=...&ciclo=...` | Botões dos planos. Enterprise abre o formulário ("Falar com a equipe"). |
 | `contratar.html` | visitante | 20 (`/cadastro`) | Ao sair do campo e-mail: `checar_email`. Ao passar da etapa 1: o lead. No fim: o aceite, com `modalidade` teste (botão "7 dias grátis") ou contratado. |
 | `contratar.html` | visitante | BrasilAPI | Busca o endereço pelo CEP e a razão social pelo CNPJ. |
@@ -83,8 +83,9 @@ flowchart LR
   F --> B[Buscar o e-mail<br/>completo no Resend]
   B --> SUP[02 Suporte]
   IDX([index.html:<br/>formulário]) -->|/formulario-site| P[Montar pedido<br/>de demonstração]
-  P --> VEN[02 Vendas]
+  P --> VEN[02 Vendas<br/>só o aviso, sem dados]
   VEN --> PD[(pedidos_demonstracao<br/>180 dias)]
+  PD -. não gravou .-> VEN2[02 Vendas<br/>pedido não guardado]
 ```
 
 | Origem | Destino | O que passa |
@@ -92,8 +93,10 @@ flowchart LR
 | Resend | 41 (`/email-recebido`) | Aviso de e-mail recebido. Segue só se o destinatário for uma das duas caixas da RXSync e vier o `email_id`. |
 | 41 | Resend → 02 | Busca o e-mail completo e manda remetente, assunto e texto para Suporte. |
 | `index.html` | 41 (`/formulario-site`) | Pedido de demonstração (plano escolhido, contato). Recusado sem o cabeçalho do site. |
-| 41 | 02 | O pedido, com um link `wa.me` para responder, em Vendas. |
-| 41 | `pedidos_demonstracao` | **Depois** do Telegram, com "continuar se falhar": nome, clínica, e-mail, WhatsApp (só dígitos), sistema e plano. No máximo 30 por hora (o resto só vai ao Telegram). Apagado em 180 dias pelo 03 (Política v9, seção 8; DEC-053). Aparece na Central (Funil). |
+| 41 | 02 | Só "📋 Novo pedido de demonstração, veja na Central › Funil", em Vendas: sem nome, clínica, e-mail, WhatsApp nem `wa.me` (DEC-061). |
+| 41 | `pedidos_demonstracao` | **Depois** do Telegram, com "continuar se falhar": nome, clínica, e-mail, WhatsApp (só dígitos), sistema e plano. No máximo 30 por hora. Apagado em 180 dias pelo 03 (Política v9, seção 8; DEC-053). Aparece na Central (Funil). |
+| 41 | 02 | Se a gravação falhou (banco fora ou mais de 30 na hora): "⚠️ O pedido de demonstração anterior não foi guardado", sem dados. |
+| 41 | execuções do n8n | O 41 não guarda execuções que dão certo (DEC-061); os pedidos e e-mails não ficam mais nelas. |
 
 ## Pontos de atenção
 
@@ -123,3 +126,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-047](../decisoes.md#dec-047) · Como mudar a Política e os Termos
 - [DEC-050](../decisoes.md#dec-050) · Datalog da demonstração: temporário e separado
 - [DEC-053](../decisoes.md#dec-053) · Central RXSync: o que é, o que fica fora, fases e prazos (pedido de demonstração 180 dias)
+- [DEC-061](../decisoes.md#dec-061) · Pedido de demonstração: Telegram sem dados; o 41 não guarda execuções que dão certo

@@ -39,6 +39,7 @@ flowchart LR
 | 04 | banco | Uma função fixa por caminho: `rx_central` (telas, edições, sair, primeiro acesso), `rx_central_preparar` e `rx_central_concluir` (entrar, confirmar o primeiro acesso, ligar uma chave). Nunca SQL montado com o pedido. |
 | 04 | Telegram | O que a função devolver em `telegram`: aviso de toda entrada (DEC-059), bloqueio, código de primeiro acesso, edições, chave ligada, erro interno, banco fora. |
 | 04 | página | Só `resposta` (o `telegram` nunca volta para a página). Cabeçalho `Cache-Control: no-store`. |
+| 41 | Telegram e banco | O aviso de Vendas é só "📋 Novo pedido de demonstração, veja na Central › Funil"; os dados (nome, clínica, e-mail, WhatsApp, sistema, plano) ficam só em `pedidos_demonstracao` e aparecem no Funil. Se a gravação falhar, um segundo aviso sem dados diz que o pedido não foi guardado (DEC-061). |
 | 01, 02, 41 | banco | **Depois** do Telegram, com "continuar se falhar": se o banco falhar, o aviso já saiu (provado no simulador, `scripts/cenarios/01_*`, `02_*` e `41_*`; o `verificar.mjs` confere a ordem). |
 | 05 | Evolution | `GET /instance/connectionState/{instância}` das clínicas no ar, a cada 10 minutos (as mesmas que o 23 vigia). Só leitura; o 23 continua avisando quando cai. |
 | Action `central.yml` | 05 | A cada 3 horas e depois de cada publicação ou cópia: últimas execuções das Actions, Issues abertas por prioridade (títulos só das P1) e PRs abertos. Usa o `GITHUB_TOKEN` da própria Action (só leitura) e o `DEPLOY_TOKEN` (como o aviso do 02). |
@@ -129,7 +130,7 @@ O 02 reconhece o tipo pelo começo do aviso (lista fixa no nó **Resumir aviso (
 
 | Categoria | Tipos |
 |---|---|
-| vendas | `cadastro_teste`, `contratacao_nova`, `mini_teste_comecou`, `mini_teste_terminou`, `pedido_demonstracao` |
+| vendas | `cadastro_teste`, `contratacao_nova`, `mini_teste_comecou`, `mini_teste_terminou`, `pedido_demonstracao`, `pedido_demonstracao_nao_gravado` |
 | clientes | `onboarding_enviado`, `onboarding_concluido`, `no_ar`, `teste_ambiente_criado`, `teste_fim_proximo`, `teste_encerrado`, `teste_virou_contrato`, `pago_na_implantacao`, `teste_parado` |
 | alertas | `aviso_equipe_nao_chegou`, `franquia_100`, `franquia_80`, `integracao_agenda`, `assistente_dono_falhou`, `whatsapp_caiu`, `whatsapp_voltou`, `aviso_evento_nao_entregue`, `mini_teste_teto`, `copia_n8n_parada` |
 | financeiro | `cobranca_criada`, `cobranca_faltam_dados`, `cobranca_incompleta`, `pagamento_confirmado`, `mensalidade_recebida`, `taxa_recebida`, `atraso_na_implantacao`, `pagamento_atrasado`, `pagamento_nao_identificado`, `nota_fiscal_erro`, `reativado_apos_atraso`, `valor_divergente`, `aviso_suspensao`, `suspenso`, `reativado`, `atraso_30_dias`, `contrato_encerrado`, `valor_atualizado`, `resumo_do_dia`, `troca_de_plano`, `teste_encerrado_pelo_cliente`, `pedido_cancelamento`, `cancelamento_agendado`, `cancelamento_desfeito`, `teste_quer_pagar`, `pedido_assinatura` |
@@ -183,3 +184,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-058](../decisoes.md#dec-058) · Bloqueio por tentativas erradas na Central
 - [DEC-059](../decisoes.md#dec-059) · Aviso de toda entrada na Central no Telegram
 - [DEC-060](../decisoes.md#dec-060) · Coleta da Central sem credencial nova (GitHub pela Action, WhatsApp pelo 05)
+- [DEC-061](../decisoes.md#dec-061) · Pedido de demonstração: Telegram sem dados; o 41 não guarda execuções que dão certo

@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-061**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-062**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -94,6 +94,7 @@ correspondente.
 | [DEC-058](#dec-058) | Bloqueio por tentativas erradas na Central | vigente | — |
 | [DEC-059](#dec-059) | Aviso de toda entrada na Central no Telegram | vigente | — |
 | [DEC-060](#dec-060) | Coleta da Central sem credencial nova (GitHub pela Action, WhatsApp pelo 05) | vigente | — |
+| [DEC-061](#dec-061) | Pedido de demonstração: Telegram sem dados; o 41 não guarda execuções que dão certo | vigente | — |
 
 ## Códigos antigos
 
@@ -1028,6 +1029,24 @@ Onde foi parar cada código usado antes deste registro.
 - **Código antigo:** —
 - **Origem:** segunda pesquisa da Central, 14/10/2026.
 - **Mapa:** [central](mapa/central.md), [sistema](mapa/sistema.md)
+
+### DEC-061
+**Pedido de demonstração: Telegram sem dados; o 41 não guarda execuções que dão certo**
+- **Data:** 14/10/2026.
+- **Decisão:**
+  - o aviso do pedido de demonstração no Telegram passa a ser só "📋 Novo pedido de demonstração, veja na Central ›
+    Funil", sem nome, clínica, e-mail, WhatsApp nem link `wa.me`; os dados ficam só em `pedidos_demonstracao` (180 dias);
+  - se a gravação falhar (banco fora ou mais de 30 pedidos na hora), sai um segundo aviso, também sem dados: "o pedido
+    de demonstração anterior não foi guardado";
+  - o workflow 41 deixa de guardar as execuções que dão certo (`saveDataSuccessExecution: none`, como o 24);
+  - os pedidos antigos que já estão no chat de Vendas do Telegram são apagados à mão pelo Jean, uma vez.
+- **Por quê:** a Política v9 (já no ar) promete apagar o pedido em 180 dias; no Telegram e nas execuções do n8n não há
+  como apagar no prazo (#98).
+- **Descartado:** manter os dados no Telegram; gravar antes do Telegram (a gravação nunca pode atrasar o aviso).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** pedido do Jean em 14/10/2026, antes do Merge do PR #115.
+- **Mapa:** [site](mapa/site.md), [central](mapa/central.md)
 
 ---
 

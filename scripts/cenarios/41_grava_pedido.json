@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 41 com o banco ligado: Notificar, depois Gravar pedido (telefone só com dígitos) e a resposta {ok: true}. Confira: SELECT * FROM pedidos_demonstracao;",
+  "_sobre": "Workflow 41 com o banco ligado: Notificar (só o aviso, sem dados), depois Gravar pedido (telefone só com dígitos), Gravou? (sim) e a resposta {ok: true}. Confira: SELECT * FROM pedidos_demonstracao;",
   "inicio": "Formulário do site",
   "itens": [
     {
