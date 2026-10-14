@@ -1,0 +1,874 @@
+# Registro de decisões
+
+Todas as decisões da RXSync num lugar só. Antes estavam espalhadas pela #15 (e seus comentários), pela #7, pelo
+`sql/026`, pelo `docs/projeto-1-gestao-inteligente.md` e pela descrição dos PRs. A partir de agora, **decisão nova entra
+aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR só aponta para o número dela.
+
+**Como ler:**
+- Cada decisão tem um número **DEC-NNN** que nunca muda nem é reaproveitado.
+- Decisões parecidas foram **agrupadas por assunto** (decisão do Jean, 14/10/2026). A linha "Código antigo" diz quais
+  códigos de antes (D1, B3, P7…) estão dentro de cada uma.
+- **Situação:**
+  - **vigente**: vale hoje;
+  - **substituída por DEC-NNN**: valeu até outra decisão tomar o lugar;
+  - **cancelada**: não vale mais e nada tomou o lugar;
+  - **em conflito, decidir**: as fontes dizem coisas diferentes; o Jean decide.
+- "Por quê" e "Descartado" só trazem o que estava escrito nas fontes. Quando a fonte não diz, está escrito
+  "não registrado". Nada foi inventado.
+- Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
+  decisão (DEC-006).
+
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-052**),
+acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
+correspondente.
+
+## Índice
+
+| Nº | Assunto | Situação | Código antigo |
+|---|---|---|---|
+| **Jeito de trabalhar** | | | |
+| [DEC-001](#dec-001) | Toda entrega é um PR; o Jean faz o Merge | vigente | — |
+| [DEC-002](#dec-002) | Trabalho por pacote: perguntas no começo, um PR aberto por vez, roteiro único no fim | vigente | B11, B12 |
+| [DEC-003](#dec-003) | Mudança no site e no n8n: um PR em cada, n8n primeiro | vigente | — |
+| [DEC-004](#dec-004) | O dono é o Jean; o nome do CNPJ não muda | vigente | — |
+| [DEC-005](#dec-005) | Cópia nova do n8n antes de editar, pedida pelo `backup-agora` | vigente | — |
+| [DEC-006](#dec-006) | Um registro de decisões, um índice de Issues e um quadro | vigente | — |
+| [DEC-007](#dec-007) | Etiquetas: prioridade separada do assunto | vigente | — |
+| [DEC-008](#dec-008) | Todo PR que muda um fluxo atualiza o mapa | vigente | — |
+| [DEC-009](#dec-009) | A demonstração do Enterprise continua no site público | vigente | — |
+| [DEC-010](#dec-010) | O repositório `avxautomacao` fica fora da organização | vigente | — |
+| [DEC-011](#dec-011) | Política v8: só o link para os Termos | vigente | — |
+| **Regras do produto** | | | |
+| [DEC-012](#dec-012) | Tudo configurável; função nova entra desligada | vigente | — |
+| [DEC-013](#dec-013) | Que plano libera cada lote | vigente | — |
+| [DEC-014](#dec-014) | Liga/desliga por clínica e por médico | vigente | — |
+| [DEC-015](#dec-015) | O banco só acrescenta; SQL aplicado nunca é editado | vigente | — |
+| [DEC-016](#dec-016) | Código do paciente curto e aleatório | vigente | — |
+| [DEC-017](#dec-017) | Telefone é contato; como achar o paciente | vigente | — |
+| [DEC-018](#dec-018) | Regras de construção do workflow 10 | vigente | — |
+| [DEC-019](#dec-019) | Qual credencial do Chatwoot envia cada mensagem | vigente | E8 |
+| [DEC-020](#dec-020) | Clínica de teste interna dentro da produção | vigente | — |
+| [DEC-021](#dec-021) | Item 27 (Reservio por médico) | **em conflito, decidir** | P1 e P5 (pequenos) |
+| **Relacionamento (Lote 6)** | | | |
+| [DEC-022](#dec-022) | Workflow 14: avisos de retorno e convites, com limites | vigente | B1, B2, B4, B5, W1 |
+| [DEC-023](#dec-023) | Botões do Lote 6 desligados, só no Gestão, com aviso | vigente | B6, W2 |
+| [DEC-024](#dec-024) | SAIR e "não contatar" | vigente | B3, D6, D7, D21, E7, P8 (Pacientes) |
+| [DEC-025](#dec-025) | Pesquisa de satisfação | vigente | B7, D3, D8 |
+| [DEC-026](#dec-026) | Convite para avaliar no Google | vigente | B8, B9, D1, D2, D4, D5 |
+| [DEC-027](#dec-027) | Mensagens de relacionamento só para quem já conversou | vigente | P7 (Pacientes, parte) |
+| [DEC-028](#dec-028) | Workflow 14 não envia em feriado | vigente | — |
+| [DEC-029](#dec-029) | API oficial da Meta: decisão adiada | vigente | W3 |
+| [DEC-030](#dec-030) | Campos do Lote 6 entram na API | vigente | D9 |
+| **API para extensões (Lote 5, plano Enterprise)** | | | |
+| [DEC-031](#dec-031) | Núcleo da API: chave, limites, lista fechada | vigente | A1 a A13 |
+| [DEC-032](#dec-032) | Avisos de eventos para o sistema da clínica | vigente | D10 a D15 |
+| [DEC-033](#dec-033) | Envio de mensagens pedido pela API | vigente | D16 a D22, E1 a E11 |
+| [DEC-034](#dec-034) | Números da equipe | vigente | P4 (pequenos) |
+| **Pacientes (Lote 7)** | | | |
+| [DEC-035](#dec-035) | Nome com e sem acento | vigente | P5 (Pacientes) |
+| [DEC-036](#dec-036) | Juntar e editar pacientes | vigente | P4 (Pacientes) |
+| [DEC-037](#dec-037) | Excluir paciente a pedido | vigente | P3, P6 (Pacientes) |
+| [DEC-038](#dec-038) | Fim do teste ou do contrato apaga todos os dados da clínica | vigente | P7 (Pacientes, parte) |
+| [DEC-039](#dec-039) | A API não avisa "paciente alterado" | vigente | P11 (Pacientes) |
+| [DEC-040](#dec-040) | Importação de pacientes por planilha | vigente | — |
+| [DEC-041](#dec-041) | O assistente de gestão só lê pacientes | vigente | — |
+| **Auditoria e segurança** | | | |
+| [DEC-042](#dec-042) | Mini teste sem CAPTCHA, com limites | vigente | P2 (pequenos), #7 item 7 |
+| [DEC-043](#dec-043) | Avisos do painel no Telegram | vigente | P3 (pequenos), #7 item 19 |
+| [DEC-044](#dec-044) | Domínio próprio do n8n depois do Projeto 1 | vigente | #7 item 22 |
+| [DEC-045](#dec-045) | Datas guardadas como texto: não migrar | vigente | #7 item 26 |
+| [DEC-046](#dec-046) | Token do Chatwoot guardado no banco | vigente | #7 item 6 |
+| **Documentos legais, preços e projetos** | | | |
+| [DEC-047](#dec-047) | Como mudar a Política e os Termos | vigente | L1, L2, L3, A13 |
+| [DEC-048](#dec-048) | Quem decide o preço é o servidor | vigente | — |
+| [DEC-049](#dec-049) | Projeto 1: código fechado, testes pendentes | vigente | — |
+| [DEC-050](#dec-050) | Datalog da demonstração: temporário e separado | vigente | — |
+| [DEC-051](#dec-051) | Prazos de guarda que o sistema aplica | vigente | A5, D14 |
+
+## Códigos antigos
+
+Onde foi parar cada código usado antes deste registro.
+
+| Código | Onde aparecia | Agora |
+|---|---|---|
+| D1, D2, D4, D5 | #15 | DEC-026 |
+| D3, D8 | #15 | DEC-025 |
+| D6, D7, D21 | #15 | DEC-024 |
+| D9 | #15 | DEC-030 |
+| D10 a D15 | #15 | DEC-032 (D14 também em DEC-051) |
+| D16 a D20, D22 | #15 | DEC-033 |
+| A1 a A13 | #15 ("A1–A13 ok"), PR #50 | DEC-031 (A5 também em DEC-051; A13 em DEC-047) |
+| B1, B2, B4, B5 | #15 | DEC-022 |
+| B3 | #15 | DEC-024 |
+| B6 | #15 | DEC-023 |
+| B7 | #15 | DEC-025 |
+| B8, B9 | #15 | DEC-026 |
+| B10 | #15 (privacidade v5) | DEC-047 |
+| B11, B12 | #15 | DEC-002 |
+| W1 / W2 / W3 | #15 | DEC-022 / DEC-023 / DEC-029 |
+| E1 a E7, E9 a E11 | #15, comentário de 11/10 | DEC-033 (E7 também em DEC-024) |
+| E8 | #15, comentário de 11/10 | DEC-019 e DEC-033 |
+| L1 a L3 | #15, comentário de 11/10 | DEC-047 |
+| P1 a P5 **(pequenos, 11/10)** | #15, comentário de 11/10 | P1 e P5 → DEC-021; P2 → DEC-042; P3 → DEC-043; P4 → DEC-034 |
+| P3 a P8 e P11 **(aba Pacientes, 14/10)** | PR #60, `sql/026` | P3, P6 → DEC-037; P4 → DEC-036; P5 → DEC-035; P7 → DEC-027 e DEC-038; P8 → DEC-024; P11 → DEC-039 |
+
+**Atenção aos códigos repetidos:**
+- Existem **duas séries "P"** diferentes: os "pequenos" de 11/10 (P1 a P5, #15) e as decisões da aba Pacientes de 14/10
+  (P3 a P11, PR #60 e `sql/026`). Por isso a tabela diz de qual série é cada uma.
+- O **P7 da aba Pacientes** foi usado para duas coisas no PR #60 e no `sql/026`: "relacionamento só para quem conversou"
+  (com o preenchimento de `conversou_em`) e "fim do contrato apaga tudo". Aqui viraram DEC-027 e DEC-038.
+- **Não estão escritos em nenhum repositório:** o texto de cada A1 a A13 (a #15 só diz "A1–A13 ok"; o PR #50 cita A4 a
+  A7, A11 e A12), a pergunta E12 (a #15 cita E1–E12 e responde E1–E11) e os P1, P2, P9 e P10 da série da aba Pacientes.
+  Ficaram no chat em que foram decididos.
+
+---
+
+## Jeito de trabalhar
+
+### DEC-001
+**Toda entrega é um PR; o Jean faz o Merge**
+- **Data:** 08/10/2026 (criação do repositório).
+- **Decisão:** toda mudança entra por pull request em português, com o que muda e o que conferir. Nunca push direto na
+  `main`. Exceções: o commit que muda `.github/backup-agora` (DEC-005) e os commits `[backup]` da Action de cópia.
+- **Por quê:** o Jean trabalha só pelo iPad e confere cada mudança antes de ela ir para o ar.
+- **Descartado:** não registrado.
+- **Situação:** vigente.
+- **Origem:** `CLAUDE.md` (PR #1).
+- **Mapa:** —
+
+### DEC-002
+**Trabalho por pacote: perguntas no começo, um PR aberto por vez, roteiro único no fim**
+- **Data:** 11/10/2026.
+- **Decisão:**
+  - cada pedido é um pacote: todas as perguntas de uma vez, no começo, com uma recomendação em cada; depois das
+    respostas, os PRs saem em sequência sem parar para perguntar;
+  - um PR aberto por vez: o próximo só abre depois do Merge e da publicação verde do anterior (enquanto o revisor
+    confere um PR, o próximo já pode ser preparado);
+  - antes de cada PR, conferir e mostrar no PR as regras do `CLAUDE.md` e da #15;
+  - juntar no mesmo PR o que mexe no mesmo lugar e faz sentido junto;
+  - no fim de cada pacote, um roteiro de teste único na RX-TESTE-INTERNA;
+  - teste com consulta antiga pode ser montado pelo Adminer (B12);
+  - mensagem do Jean com campo entre colchetes sem preencher: conferir o fato no GitHub e pedir o resto; nunca supor
+    resultado de teste.
+- **Por quê:** não registrado.
+- **Descartado:** não registrado.
+- **Situação:** vigente.
+- **Código antigo:** B11, B12.
+- **Origem:** #15, "Jeito de trabalhar (decisão do Jean, 11/10)" e "Pacote 3".
+- **Mapa:** —
+
+### DEC-003
+**Mudança no site e no n8n: um PR em cada, n8n primeiro**
+- **Data:** 10/10/2026.
+- **Decisão:** quando uma mudança mexe no site e no n8n, abre-se um PR em cada repositório. O Merge é primeiro o do
+  n8n, que aceita o jeito novo e o antigo, e depois o do site.
+- **Por quê:** não registrado. A regra diz que o n8n entra primeiro aceitando o jeito novo e o antigo.
+- **Descartado:** não registrado.
+- **Situação:** vigente.
+- **Origem:** #7 ("Ordem de Merge"); #15 ("Site e n8n separados, n8n primeiro"); `CLAUDE.md` do `rxsync`.
+- **Mapa:** [site](mapa/site.md)
+
+### DEC-004
+**O dono é o Jean; o nome do CNPJ não muda**
+- **Data:** 11/10/2026; completada em 14/10/2026.
+- **Decisão:**
+  - quem decide e faz o Merge é o Jean (Jean Duarte Cavalheiro, também encarregado de dados);
+  - a razão social do CNPJ ("52.970.673 LUAN DUARTE CAVALHEIRO") continua como está na Política e nos Termos;
+  - em 14/10/2026: no texto da #7, "Luan" virou "Jean"; o nome do CNPJ na Política e nos Termos e o e-mail do
+    `sql/005` não mudam.
+- **Por quê:** não registrado. Observação: o `sql/005` já foi aplicado e, pela DEC-015, não é editado.
+- **Descartado:** trocar o nome do CNPJ nos documentos legais.
+- **Situação:** vigente.
+- **Origem:** #15 ("Dono = Jean… Razão social do CNPJ fica."); PR #37 e rxsync#11 (`CLAUDE.md`); decisão do Jean em
+  14/10/2026 (força-tarefa de organização).
+- **Mapa:** —
+
+### DEC-005
+**Cópia nova do n8n antes de editar, pedida pelo `backup-agora`**
+- **Data:** 08/10/2026; confirmada em 14/10/2026.
+- **Decisão:**
+  - antes de editar um workflow, pedir uma cópia nova do n8n mudando `.github/backup-agora` num commit direto na `main`;
+  - depois de cada Merge, esperar a publicação verde antes do `backup-agora`;
+  - nunca usar "Re-run jobs" numa publicação antiga (#34);
+  - 14/10/2026: **não** trocar o `backup-agora` pelo botão Actions › Cópia diária do n8n › Run workflow.
+- **Por quê:** o que foi mudado direto na tela do n8n não pode ser apagado por um PR feito em cima de uma cópia velha.
+- **Descartado:** o botão Run workflow no lugar do commit (14/10/2026). Consequência: a `main` deste repositório não
+  pode ter proteção que bloqueie esse commit. No plano gratuito do GitHub ela nem existe em repositório privado.
+- **Situação:** vigente.
+- **Origem:** `CLAUDE.md`; #15 ("Regras (decididas)"); PR #34; decisão do Jean em 14/10/2026.
+- **Mapa:** [sistema](mapa/sistema.md)
+
+### DEC-006
+**Um registro de decisões, um índice de Issues e um quadro**
+- **Data:** 14/10/2026.
+- **Decisão:**
+  - as decisões ficam só aqui, agrupadas por assunto, num arquivo só (pasta só depois de cerca de 50 decisões novas);
+  - as Issues ficam só no `rxsync-sistema` (no `rxsync`, público, as Issues são desligadas);
+  - a #89 é o índice por prioridade, sem caixinhas;
+  - o andamento fica no quadro do GitHub Projects (A fazer, Esperando decisão, Fazendo, Conferir, Feito), com no
+    máximo 3 em "Fazendo";
+  - rotina semanal de uns 20 minutos (README).
+- **Por quê:** as decisões estavam em 5 lugares, com contradições (DEC-021).
+- **Descartado:** um arquivo por decisão desde já.
+- **Situação:** vigente.
+- **Origem:** força-tarefa de organização, 14/10/2026 (plano aprovado pelo Jean).
+- **Mapa:** —
+
+### DEC-007
+**Etiquetas: prioridade separada do assunto**
+- **Data:** 14/10/2026.
+- **Decisão:**
+  - prioridade pura, P1 a P4, no mesmo sentido do Anexo III dos Termos (P1 crítica, P2 alta, P3 média, P4 baixa);
+  - "LGPD e segurança" vira etiqueta de tipo;
+  - entram as etiquetas "api" (workflows 26 a 28) e "bloqueado";
+  - "decisão do Jean" continua por enquanto, mesmo com a coluna "Esperando decisão" no quadro.
+- **Por quê:** "P2 LGPD e segurança" misturava prioridade com assunto, e uma Issue de segurança P3 ficava sem a marca.
+- **Descartado:** tirar "decisão do Jean" já.
+- **Situação:** vigente.
+- **Origem:** força-tarefa de organização, 14/10/2026. Lista em `.github/etiquetas.json`.
+- **Mapa:** —
+
+### DEC-008
+**Todo PR que muda um fluxo atualiza o mapa**
+- **Data:** 14/10/2026.
+- **Decisão:** todo PR que muda um fluxo (workflow, SQL, página do site ou do painel) atualiza no mesmo PR a página
+  correspondente de `docs/mapa/`. Se o PR for no site, o mapa é atualizado num PR aqui, com a ordem do Merge. O
+  `verificar.mjs` avisa quando um workflow muda sem a página dele (só avisa, não bloqueia).
+- **Por quê:** sem a regra, o mapa envelhece em poucas semanas, como as notas antigas dos workflows (#81).
+- **Descartado:** bloquear o PR quando o mapa não muda.
+- **Situação:** vigente.
+- **Origem:** #88; o Jean deixou o texto a critério do Claude ("o que for certo"), 14/10/2026.
+- **Mapa:** [README do mapa](mapa/README.md)
+
+### DEC-009
+**A demonstração do Enterprise continua no site público**
+- **Data:** 14/10/2026.
+- **Decisão:** a pasta `demo/drandrepontes/` do `rxsync` continua no ar.
+- **Por quê:** não registrado.
+- **Descartado:** tirar a demo do site público.
+- **Situação:** vigente. O que fica exposto está na #106; o registro de uso, na #99.
+- **Origem:** decisão do Jean em 14/10/2026.
+- **Mapa:** [site](mapa/site.md)
+
+### DEC-010
+**O repositório `avxautomacao` fica fora da organização**
+- **Data:** 14/10/2026.
+- **Decisão:** o `avxautomacao` (site de outra empresa) não é mexido. Ele aparece só no inventário.
+- **Por quê:** não registrado.
+- **Descartado:** padronizar o `avxautomacao` junto com os outros.
+- **Situação:** vigente.
+- **Origem:** decisão do Jean em 14/10/2026.
+- **Mapa:** —
+
+### DEC-011
+**Política v8: só o link para os Termos**
+- **Data:** 14/10/2026.
+- **Decisão:** a Política de Privacidade ganha a versão 2026-10-v8, que só corrige o link da seção 1 (levava aos Termos
+  v1) e o que toda versão nova exige (número, data e linha no histórico). Nenhuma outra mudança de texto.
+- **Por quê:** o link levava a uma versão antiga dos Termos (#103).
+- **Descartado:** aproveitar a versão nova para outras mudanças.
+- **Situação:** vigente.
+- **Origem:** #103; decisão do Jean em 14/10/2026.
+- **Mapa:** [site](mapa/site.md)
+
+## Regras do produto
+
+### DEC-012
+**Tudo configurável; função nova entra desligada**
+- **Data:** 10/10/2026.
+- **Decisão:**
+  - cada item liga e desliga por clínica e, quando faz sentido, por médico; os marcados 🔒 ficam sempre ligados;
+  - função nova entra **desligada**; função que já existia (itens 3 a 9 e 11) ganhou liga/desliga e entrou **ligada**;
+  - cada upgrade só funciona se o plano do cliente o incluir.
+- **Por quê:** para quem não liga, nada muda.
+- **Descartado:** não registrado.
+- **Situação:** vigente.
+- **Origem:** `docs/projeto-1-gestao-inteligente.md` (versão 2); #15, "Regras (decididas)".
+- **Mapa:** [planos](mapa/planos.md), [painel](mapa/painel.md)
+
+### DEC-013
+**Que plano libera cada lote**
+- **Data:** 10/10/2026; Lote 7 em 14/10/2026.
+- **Decisão:**
+  - Lotes 1, 2, 3a, 3b, 4 e 6 → Gestão Inteligente (plano `Gestao`);
+  - Lote 5 (API) → Enterprise, ligado à mão pela equipe;
+  - liga/desliga dos itens 3 a 9 e 11: todos os planos, ligado;
+  - paciente (itens 14 e 16, 🔒): todos os planos;
+  - Lote 7: cadastro de pacientes (210, 🔒) sempre disponível no Gestão; no Essencial só a vitrine.
+- **Por quê:** não registrado.
+- **Descartado:** não registrado.
+- **Situação:** vigente.
+- **Origem:** #15, "Planos por lote (DECIDIDO)"; `docs/projeto-1-gestao-inteligente.md` (versão 4).
+- **Mapa:** [planos](mapa/planos.md)
+
+### DEC-014
+**Liga/desliga por clínica e por médico**
+- **Data:** 10/10/2026.
+- **Decisão:** por clínica, colunas `func_*` no `cadastro` (`SIM` ou vazio). Por médico, a tabela `funcoes_medico`.
+- **Por quê:** não registrado.
+- **Descartado:** não registrado.
+- **Situação:** vigente.
+- **Origem:** #15, "Decisões de arquitetura".
+- **Mapa:** [banco](mapa/banco.md), [planos](mapa/planos.md)
+
+### DEC-015
+**O banco só acrescenta; SQL aplicado nunca é editado**
+- **Data:** 08/10/2026.
+- **Decisão:**
+  - mudança no banco só acrescenta (coluna ou tabela com `IF NOT EXISTS`); nada é apagado nem renomeado;
+  - SQL aplicado nunca é editado; para corrigir, cria-se outro com o próximo número;
+  - sem `BEGIN/COMMIT` (o arquivo inteiro já roda numa transação) e sem `CREATE INDEX CONCURRENTLY`;
+  - telefone, CPF e CNPJ só com dígitos.
+- **Por quê:** a publicação roda cada arquivo uma vez, em ordem; editar um arquivo aplicado não muda o banco.
+- **Descartado:** não registrado.
+- **Situação:** vigente.
+- **Origem:** `CLAUDE.md`; #15, "Regras (decididas)".
+- **Mapa:** [banco](mapa/banco.md), [sistema](mapa/sistema.md)
+
+### DEC-016
+**Código do paciente curto e aleatório**
+- **Data:** 10/10/2026.
+- **Decisão:** o ID do paciente é um código curto e aleatório (exemplo: `P-7KQ3`), único no sistema.
+- **Por quê:** não registrado.
+- **Descartado:** não registrado.
+- **Situação:** vigente.
+- **Origem:** #15, "Regras (decididas)"; itens 14 e 16 do Projeto 1.
+- **Mapa:** [banco](mapa/banco.md), [jornadas](mapa/jornadas.md)
+
+### DEC-017
+**Telefone é contato; como achar o paciente**
+- **Data:** 10/10/2026 a 11/10/2026.
+- **Decisão:**
+  - o telefone é o contato, não o paciente; a chave do telefone é DDD + 8 últimos dígitos (`rx_tel_chave`);
+  - achar o paciente = clínica + telefone + nome;
+  - o telefone da conversa no WhatsApp é o padrão (#46);
+  - o nome salvo manda;
+  - "já teve consulta" = só consulta confirmada que já aconteceu.
+- **Por quê:** mãe e filho podem usar o mesmo telefone; números com e sem o 9.
+- **Descartado:** não registrado.
+- **Situação:** vigente.
+- **Origem:** #15, "Decisões de arquitetura"; PR #46.
+- **Mapa:** [jornadas](mapa/jornadas.md), [atendimento](mapa/atendimento.md)
+
+### DEC-018
+**Regras de construção do workflow 10**
+- **Data:** 10/10/2026 a 11/10/2026.
+- **Decisão:**
+  - as ferramentas da IA ligam e desligam pelo `queryReplacement` calculado em "Ler cadastro", **nunca** por `$fromAI`;
+  - o telefone do contato vem do Webhook, nunca da IA;
+  - nó novo que roda em toda mensagem (workflows 10 e 13) tem `onError: continueRegularOutput` e `alwaysOutputData`
+    (e `executeOnce` quando é consulta ao banco);
+  - no nó "Montar", as variáveis nunca são declaradas de novo.
+- **Por quê:** não registrado.
+- **Descartado:** não registrado.
+- **Situação:** vigente.
+- **Origem:** #15, "Decisões de arquitetura".
+- **Mapa:** [atendimento](mapa/atendimento.md)
+
+### DEC-019
+**Qual credencial do Chatwoot envia cada mensagem**
+- **Data:** 11/10/2026.
+- **Decisão:**
+  - mensagens dos workflows 11 e 14 saem com a credencial "Assistente RXSync": o workflow 10 as trata como da IA (não
+    silencia);
+  - mensagens do workflow 28 (pedidas pela API) saem com "Chatwoot - Admin": o workflow 10 as trata como da equipe, e a
+    IA pausa quando o paciente responde (E8).
+- **Por quê:** a resposta do paciente a uma mensagem da API deve ir para a equipe, não para a IA.
+- **Descartado:** não registrado.
+- **Situação:** vigente.
+- **Código antigo:** E8.
+- **Origem:** #15 ("Decisões de arquitetura" e comentário de 11/10 com E1–E11).
+- **Mapa:** [atendimento](mapa/atendimento.md), [clientes](mapa/clientes.md)
+
+### DEC-020
+**Clínica de teste interna dentro da produção**
+- **Data:** 10/10/2026; ajustes em 11/10/2026.
+- **Decisão:**
+  - a clínica `RX-TESTE-INTERNA` (`interna = 'SIM'`) fica no banco de produção;
+  - cobrança, teste grátis, avisos de cobrança e resumo a ignoram; go-live e vigia de conexão valem;
+  - não recebe a pesquisa automática do workflow 11 (11/10);
+  - recebe a oferta da fila (#49) e é a única que pode usar o receptor de teste dos avisos de eventos (D15).
+- **Por quê:** testar o atendimento e os upgrades sem risco para os clientes.
+- **Descartado:** não registrado. Observação: os Termos prometem "ambiente de produção separado do de testes"
+  (Anexo II, item 7); ver #101.
+- **Situação:** vigente.
+- **Origem:** `sql/005`; PR #16; #15.
+- **Mapa:** [clientes](mapa/clientes.md), [banco](mapa/banco.md)
+
+### DEC-021
+**Item 27 (Reservio por médico)**
+- **Data:** 11/10/2026.
+- **Decisão (a mais nova nas fontes):**
+  - o item 27 sai do Projeto 1 e fica para quando um cliente pedir; o número 27 não é reaproveitado;
+  - mesmo assim, as consultas que vêm do Reservio passam a ganhar `paciente_id`, novas e antigas (P1 dos "pequenos");
+  - escopo do Projeto 1 versão 3 e um PR só de documentos no Enterprise (P5 dos "pequenos").
+- **Por quê:** o Dr. André não usa Reservio.
+- **Descartado:** fazer o item 27 agora.
+- **Situação:** **em conflito, decidir.** O corpo da #15 ainda diz "27 Reservio por médico ⏸️ em espera (Dr. André)"
+  e "Item 27 (Reservio por médico) só depois que o Jean confirmar com o Dr. André". O comentário de 11/10 (21:04) e o
+  `docs/projeto-1-gestao-inteligente.md` (versões 3 a 5) dizem que ele saiu. **Recomendação:** confirmar como vigente;
+  o corpo da #15 está desatualizado.
+- **Código antigo:** P1 e P5 (pequenos, 11/10).
+- **Origem:** #15 (corpo e comentário de 11/10); `docs/projeto-1-gestao-inteligente.md`, item 27 e histórico.
+- **Mapa:** [atendimento](mapa/atendimento.md) (workflow 12)
+
+## Relacionamento (Lote 6)
+
+### DEC-022
+**Workflow 14: avisos de retorno e convites, com limites**
+- **Data:** 11/10/2026.
+- **Decisão:**
+  - workflow novo **14 - Atendimento - Relacionamento** (B1);
+  - limite de 30 por dia e 5 por hora por clínica, configurável de 10 a 100 no painel (B2); nas 2 primeiras semanas, no
+    máximo 10 por dia, com intervalo aleatório e variação de texto (W1);
+  - retorno vencido: 1 aviso por consulta, só se venceu nos últimos 30 dias, com o prazo padrão da clínica quando não há
+    tipos; a IA oferece o tipo Retorno (B4);
+  - convite para quem sumiu: 90, 180 ou 365 dias (padrão 180), 1 por período, no máximo 2 sem resposta, só para quem já
+    consultou (B5);
+  - roda a cada 10 minutos, com espera sorteada de 1 a 3 minutos e no máximo 1 aviso por clínica por rodada; enviados e
+    erros contam no limite;
+  - ordem na rodada: Google → retorno → convite (aprovada pelo Jean em 11/10).
+- **Por quê:** mensagens iniciadas pela clínica aumentam o risco de o WhatsApp restringir o número (Evolution/Baileys,
+  não oficial).
+- **Descartado:** não registrado.
+- **Situação:** vigente.
+- **Código antigo:** B1, B2, B4, B5, W1.
+- **Origem:** #15 (Pacote 3); PRs #52 e #53; comentário de 11/10 na #15.
+- **Mapa:** [atendimento](mapa/atendimento.md), [jornadas](mapa/jornadas.md)
+
+### DEC-023
+**Botões do Lote 6 desligados, só no Gestão, com aviso**
+- **Data:** 11/10/2026.
+- **Decisão:** os botões do Lote 6 entram desligados, só para o Gestão, com o aviso: "Mensagens que a clínica inicia
+  podem aumentar o risco de o WhatsApp restringir o número; use com moderação" (W2).
+- **Por quê:** o mesmo risco de bloqueio da DEC-022.
+- **Descartado:** não registrado.
+- **Situação:** vigente.
+- **Código antigo:** B6, W2.
+- **Origem:** #15 (Pacote 3).
+- **Mapa:** [painel](mapa/painel.md), [planos](mapa/planos.md)
+
+### DEC-024
+**SAIR e "não contatar"**
+- **Data:** 11/10/2026; desmarcar em 14/10/2026.
+- **Decisão:**
+  - coluna `pacientes.nao_contatar_em`, frase "responda SAIR" nos avisos e ferramenta `nao_contatar` na IA (aparece
+    para todos, grava só no Gestão) (B3);
+  - a pesquisa e o convite do Google respeitam o SAIR (D6); o workflow 11 usa a mesma regra de PARAR do #52 (D7);
+  - o envio pedido pela API confere o SAIR no pedido e de novo no envio (E7) e vai sem o rodapé "responda SAIR" (D21);
+  - marcar ou desmarcar vale para todos os pacientes do mesmo telefone; desmarcar no painel só com a frase exata "O
+    paciente pediu para voltar a receber os avisos" (P8 da aba Pacientes);
+  - os lembretes das consultas já marcadas continuam.
+- **Por quê:** o paciente decide se quer receber mensagens que ele não pediu.
+- **Descartado:** não registrado.
+- **Situação:** vigente.
+- **Código antigo:** B3, D6, D7, D21, E7, P8 (Pacientes).
+- **Origem:** #15; PRs #52, #53, #56 e #60; `sql/026`.
+- **Mapa:** [atendimento](mapa/atendimento.md), [painel](mapa/painel.md), [banco](mapa/banco.md)
+
+### DEC-025
+**Pesquisa de satisfação**
+- **Data:** 11/10/2026.
+- **Decisão:**
+  - no máximo 1 pesquisa a cada 30 dias por paciente; o painel mostra o código do paciente e as notas anteriores (B7);
+  - paciente sem código: o limite de 30 dias é pelo telefone (D8);
+  - o campo "nota para o convite do Google" sai do painel; a coluna `pesquisa_nota_minima` fica e o valor gravado
+    continua valendo para separar promotor e neutro (D3).
+- **Por quê:** não registrado.
+- **Descartado:** não registrado.
+- **Situação:** vigente.
+- **Código antigo:** B7, D3, D8.
+- **Origem:** #15; PR #53; #89 ("Não virou Issue").
+- **Mapa:** [atendimento](mapa/atendimento.md), [painel](mapa/painel.md)
+
+### DEC-026
+**Convite para avaliar no Google**
+- **Data:** 11/10/2026.
+- **Decisão:**
+  - o convite vai para **todos**, qualquer que seja a nota (B8); nota baixa continua como antes, e o convite vai na
+    mesma resposta, depois das desculpas (B9, D1);
+  - texto: "Se quiser, você também pode deixar sua opinião sobre a clínica no Google. Leva 1 minuto: [link]" (D2);
+  - quem não respondeu à pesquisa recebe um convite 2 dias depois, pelo workflow 14 (9h–18h em dia útil, com limites,
+    SAIR e registro, só com link); nenhuma clínica que já recebia o convite pode deixar de receber por não ter os
+    botões do Lote 6 (D4);
+  - no máximo 1 convite a cada 365 dias por paciente, contando o da resposta (D5);
+  - o convite de 2 dias exige WhatsApp conectado, como os outros avisos (revisor do #53, 11/10).
+- **Por quê:** as regras do Google pedem o convite para todos os pacientes, independente da nota.
+- **Descartado:** convidar só quem deu nota alta.
+- **Situação:** vigente.
+- **Código antigo:** B8, B9, D1, D2, D4, D5.
+- **Origem:** #15 e comentário de 11/10; PR #53; `docs/projeto-1-gestao-inteligente.md`, item 40.
+- **Mapa:** [atendimento](mapa/atendimento.md), [jornadas](mapa/jornadas.md)
+
+### DEC-027
+**Mensagens de relacionamento só para quem já conversou**
+- **Data:** 14/10/2026.
+- **Decisão:** aviso de retorno, convite para voltar e convite do Google só vão a quem já conversou com a clínica pelo
+  WhatsApp (`pacientes.conversou_em`). Quem foi cadastrado ou importado e nunca escreveu não recebe. O `sql/026`
+  preencheu `conversou_em` dos pacientes que já existiam.
+- **Por quê:** não mandar mensagem a quem nunca falou com a clínica pelo WhatsApp.
+- **Descartado:** não registrado.
+- **Situação:** vigente.
+- **Código antigo:** P7 (Pacientes), na parte "relacionamento".
+- **Origem:** `docs/projeto-1-gestao-inteligente.md` (versão 4); PR #60; `sql/026`.
+- **Mapa:** [atendimento](mapa/atendimento.md), [banco](mapa/banco.md)
+
+### DEC-028
+**Workflow 14 não envia em feriado**
+- **Data:** 11/10/2026.
+- **Decisão:** o workflow 14 pula os feriados nacionais e os da cidade de cada clínica, com a mesma regra da agenda
+  (`feriado_nome`, respeitando `func_feriados` e os dias marcados como "atendo").
+- **Por quê:** 12/10 é feriado nacional, e o 14 mandaria avisos.
+- **Descartado:** não registrado.
+- **Situação:** vigente.
+- **Origem:** #15, comentário de 11/10; PR #55.
+- **Mapa:** [atendimento](mapa/atendimento.md)
+
+### DEC-029
+**API oficial da Meta: decisão adiada**
+- **Data:** 11/10/2026.
+- **Decisão:** a troca da Evolution API (`WHATSAPP-BAILEYS`, não oficial) pela API oficial da Meta fica só anotada,
+  como decisão futura.
+- **Por quê:** não registrado.
+- **Descartado:** não registrado.
+- **Situação:** vigente (adiada). Relacionada à #104 (Meta listada como suboperador).
+- **Código antigo:** W3.
+- **Origem:** #15 (Pacote 3).
+- **Mapa:** [README do mapa](mapa/README.md)
+
+### DEC-030
+**Campos do Lote 6 entram na API**
+- **Data:** 11/10/2026.
+- **Decisão:** os campos dos botões do Lote 6 entram na lista fechada de configurações da API (58 campos).
+- **Por quê:** não registrado.
+- **Descartado:** não registrado.
+- **Situação:** vigente.
+- **Código antigo:** D9.
+- **Origem:** #15; PR #53.
+- **Mapa:** [clientes](mapa/clientes.md)
+
+## API para extensões (Lote 5, plano Enterprise)
+
+### DEC-031
+**Núcleo da API: chave, limites, lista fechada**
+- **Data:** 11/10/2026.
+- **Decisão:**
+  - só para clínica Enterprise, com chave criada à mão pela equipe; no máximo 2 chaves ativas;
+  - a chave (`rx_` + 64 letras) aparece uma vez só; o banco guarda só o resumo SHA-256;
+  - limites de 60 chamadas por minuto e 5.000 por dia; registro de cada uso, apagado em 90 dias (A5);
+  - ações numa lista fechada; a leitura do painel passa pelo Porteiro do workflow 24, com o token da própria clínica,
+    e a ação mandada ao 24 nunca vem do pedido (A7);
+  - segredos e dados de cobrança nunca saem pela API; chave vazada = revogar na hora;
+  - documentos legais: a seção 6 da Política já cobre; Termos só quando o contrato Enterprise for assinado (A13).
+- **Por quê:** abrir dados para fora sem deixar uma clínica ver a outra.
+- **Descartado:** não registrado.
+- **Situação:** vigente.
+- **Código antigo:** A1 a A13. O texto de cada código não está nos repositórios (ver "Códigos antigos"); o PR #50 cita
+  A4 a A7, A11 e A12.
+- **Origem:** #15 ("A1–A13 ok"); PRs #50 e #51; `sql/019`; `docs/api.md`.
+- **Mapa:** [clientes](mapa/clientes.md)
+
+### DEC-032
+**Avisos de eventos para o sistema da clínica**
+- **Data:** 11/10/2026.
+- **Decisão:**
+  - 5 eventos: agendou, remarcou, cancelou, encaminhado para a equipe e mensagem da equipe (D10);
+  - todas as origens (IA, painel, API, Reservio), com o campo `origem` (D11); também `equipe` e `sistema`;
+  - aviso mínimo: tipo, códigos, horários, médico, tipo de consulta e origem; texto só na mensagem da equipe e no motivo
+    do encaminhamento (D12);
+  - endereço e segredo só pela equipe RXSync, no Adminer; segredo gerado no banco e mostrado uma vez; fora do painel e
+    da API (D13);
+  - 6 tentativas em cerca de 24 h (1 min, 5 min, 30 min, 2 h, 6 h, 12 h), depois desiste e avisa no Telegram; registro
+    apagado em 30 dias; cada aviso com código único (D14);
+  - receptor de teste no próprio n8n, só para a RX-TESTE-INTERNA e com limpeza (D15);
+  - consulta **apagada** não gera aviso, só a cancelada; a origem é só um rótulo; a garantia é a assinatura;
+  - a "mensagem da equipe" vale para os números de `numeros_sem_ia` e para o `whatsapp_alerta`;
+  - nenhuma clínica real recebe avisos antes da Política v6 (cumprido: rxsync#16).
+- **Por quê:** avisar o sistema da clínica Enterprise sem nunca impedir a gravação de uma consulta (gatilho à prova de
+  falha).
+- **Descartado:** não registrado.
+- **Situação:** vigente.
+- **Código antigo:** D10 a D15.
+- **Origem:** #15 e comentários de 11/10; PR #54; `sql/021`; `docs/api.md`.
+- **Mapa:** [clientes](mapa/clientes.md), [banco](mapa/banco.md)
+
+### DEC-033
+**Envio de mensagens pedido pela API**
+- **Data:** 11/10/2026.
+- **Decisão:**
+  - fila: o pedido responde "na fila" com um código; a situação sai pela API e pelos avisos (D16, E6);
+  - das 8h às 20h, todos os dias (inclusive feriados), no fuso da clínica (D17, E10);
+  - 30 por hora e 200 por dia; 50 por dia nas 2 primeiras semanas; o limite conta no pedido (D18, E2);
+  - limites separados dos do Lote 6, mas o intervalo entre mensagens que a clínica inicia vale para o workflow 14 e a
+    API somados (D19, E9);
+  - para qualquer conversa já existente no WhatsApp da clínica, pelo código ou pelo telefone (D20, E1);
+  - só texto, exatamente como a clínica escreveu, até 1.000 caracteres (D22);
+  - não enviado em 24 h vira "expirada" (E3); erro não tenta de novo (E4); chave opcional contra pedido repetido (E5);
+    conta no uso de mensagens (E11);
+  - o texto da mensagem é apagado do banco quando o pedido termina.
+- **Por quê:** não registrado.
+- **Descartado:** não registrado.
+- **Situação:** vigente. Atenção: o intervalo mínimo aparece com números diferentes. D19 diz "nunca menos de 1 minuto",
+  E9 diz "1 a 3 minutos" e o código do #56 usa 90 a 180 segundos. Ver [banco, ponto 5](mapa/banco.md#pontos-de-atenção)
+  e #82.
+- **Código antigo:** D16 a D22, E1 a E11 (E8 em DEC-019).
+- **Origem:** #15 e comentário de 11/10; PR #56; `sql/022`.
+- **Mapa:** [clientes](mapa/clientes.md), [banco](mapa/banco.md)
+
+### DEC-034
+**Números da equipe**
+- **Data:** 11/10/2026.
+- **Decisão:** os números em `numeros_sem_ia` são comparados por DDD + 8 últimos dígitos, sem zeros na frente.
+  Mensagens desses números nunca são tratadas como de paciente. O texto do campo no painel avisa que, no Enterprise com
+  avisos ligados, elas vão para o sistema da clínica (P4 dos "pequenos").
+- **Por quê:** a equipe da clínica não pode ser atendida pela IA como paciente.
+- **Descartado:** não registrado.
+- **Situação:** vigente.
+- **Código antigo:** P4 (pequenos, 11/10).
+- **Origem:** #15; PRs #51, #52 e #57.
+- **Mapa:** [atendimento](mapa/atendimento.md), [painel](mapa/painel.md)
+
+## Pacientes (Lote 7)
+
+### DEC-035
+**Nome com e sem acento**
+- **Data:** 14/10/2026.
+- **Decisão:** na aba Pacientes ("já cadastrado" na importação, "duplicado" ao salvar, possíveis duplicados), o nome é
+  comparado **sem acento**. Na IA, na agenda do painel e no Reservio, a busca **não muda** (com acento). Se nascer um
+  paciente duplicado, ele aparece em "possíveis duplicados" e a clínica junta.
+- **Por quê:** não registrado.
+- **Descartado:** mudar a busca da IA para sem acento.
+- **Situação:** vigente.
+- **Código antigo:** P5 (Pacientes).
+- **Origem:** PR #60; `sql/026` (cabeçalho).
+- **Mapa:** [banco](mapa/banco.md), [jornadas](mapa/jornadas.md)
+
+### DEC-036
+**Juntar e editar pacientes**
+- **Data:** 14/10/2026.
+- **Decisão:** ao editar ou juntar, as consultas **futuras** confirmadas passam a usar o nome e o telefone novos; as
+  passadas ficam como estão. O código do paciente que saiu continua levando ao que ficou. Com telefones diferentes, o do
+  paciente que saiu deixa de ser reconhecido.
+- **Por quê:** não registrado.
+- **Descartado:** não registrado.
+- **Situação:** vigente.
+- **Código antigo:** P4 (Pacientes).
+- **Origem:** PR #60; `sql/026` (`rx_paciente_juntar` e `rx_paciente_painel`).
+- **Mapa:** [painel](mapa/painel.md), [banco](mapa/banco.md)
+
+### DEC-037
+**Excluir paciente a pedido**
+- **Data:** 14/10/2026.
+- **Decisão:**
+  - a exclusão é recusada se houver consulta futura;
+  - as consultas passadas ficam na agenda sem nome, telefone, resumo nem comentário;
+  - fica um registro só com o código, a data e a origem da exclusão (P3);
+  - nada é apagado no Chatwoot nem no WhatsApp da clínica (P6).
+- **Por quê:** provar que o pedido do paciente foi atendido sem guardar os dados dele.
+- **Descartado:** não registrado.
+- **Situação:** vigente. Observação: o registro de exclusões some no fim do contrato (DEC-038; #86).
+- **Código antigo:** P3, P6 (Pacientes).
+- **Origem:** PR #60; `sql/026` (`rx_paciente_excluir`).
+- **Mapa:** [painel](mapa/painel.md), [banco](mapa/banco.md)
+
+### DEC-038
+**Fim do teste ou do contrato apaga todos os dados da clínica**
+- **Data:** 14/10/2026.
+- **Decisão:** 15 dias depois do fim do teste (workflow 25) ou do contrato (workflow 31), `rx_clinica_apagar` apaga
+  todos os dados da clínica: agenda, pacientes, médicos, tipos, grades, pré-consulta, fila, documentos, uso,
+  integração, feriados, chaves e registros da API, avisos, importações e exclusões. Ficam o cadastro (contrato e aceite)
+  e a FAQ, que os workflows apagam à parte.
+- **Por quê:** não registrado. A Política (seção 8) promete eliminação depois do prazo de exportação.
+- **Descartado:** apagar só a agenda (como era antes).
+- **Situação:** vigente. A exportação dos dados no fim do contrato ainda não existe (#67).
+- **Código antigo:** P7 (Pacientes), na parte "fim do contrato".
+- **Origem:** `docs/projeto-1-gestao-inteligente.md` (versão 4); PR #60; `sql/026`.
+- **Mapa:** [clientes](mapa/clientes.md), [financeiro](mapa/financeiro.md), [banco](mapa/banco.md)
+
+### DEC-039
+**A API não avisa "paciente alterado"**
+- **Data:** 14/10/2026.
+- **Decisão:** juntar e excluir paciente geram os avisos `paciente_juntado` e `paciente_excluido` (só com códigos).
+  Nada novo na API e nenhum aviso `paciente_alterado`.
+- **Por quê:** não registrado.
+- **Descartado:** aviso `paciente_alterado`.
+- **Situação:** vigente.
+- **Código antigo:** P11 (Pacientes).
+- **Origem:** PR #60.
+- **Mapa:** [clientes](mapa/clientes.md)
+
+### DEC-040
+**Importação de pacientes por planilha**
+- **Data:** 14/10/2026.
+- **Decisão:**
+  - planilha CSV lida no próprio aparelho; só nome, telefone, e-mail, nascimento e observação são enviados;
+  - lotes de até 500 linhas, prévia antes de gravar, sem duplicar, desfazer em até 7 dias;
+  - paciente importado só recebe mensagens de relacionamento depois de conversar (DEC-027);
+  - trazer os clientes direto da API do Reservio fica para depois (a API do Reservio não tem lista de clientes).
+- **Por quê:** não registrado.
+- **Descartado:** importar direto do Reservio agora.
+- **Situação:** vigente.
+- **Origem:** `docs/projeto-1-gestao-inteligente.md` (versões 4 e 5); PR #60.
+- **Mapa:** [painel](mapa/painel.md)
+
+### DEC-041
+**O assistente de gestão só lê pacientes**
+- **Data:** 14/10/2026.
+- **Decisão:** o assistente de gestão (workflow 13) consulta pacientes com a ferramenta `ver_paciente`, que só pode
+  usar `paciente_listar` e `paciente_ver`. O `verificar.mjs` recusa qualquer outra ação de paciente no 13.
+- **Por quê:** não registrado.
+- **Descartado:** o assistente salvar, juntar ou excluir pacientes.
+- **Situação:** vigente.
+- **Origem:** PR #62; `scripts/verificar.mjs`.
+- **Mapa:** [atendimento](mapa/atendimento.md)
+
+## Auditoria e segurança
+
+### DEC-042
+**Mini teste sem CAPTCHA, com limites**
+- **Data:** 11/10/2026.
+- **Decisão:** sem CAPTCHA. Continuam os limites de 3 testes por WhatsApp, 8 por IP e 300 no total, em 24 horas, com
+  aviso no Telegram no máximo 1 vez por dia quando bate o teto.
+- **Por quê:** não registrado.
+- **Descartado:** CAPTCHA.
+- **Situação:** vigente. A #109 foi aberta antes de esta decisão ser encontrada.
+- **Código antigo:** P2 (pequenos, 11/10); #7, item 7.
+- **Origem:** comentários de 11/10 na #7 e na #15; PR #57; `sql/024`.
+- **Mapa:** [site](mapa/site.md)
+
+### DEC-043
+**Avisos do painel no Telegram**
+- **Data:** 11/10/2026.
+- **Decisão:** sai o aviso "👀 Painel aberto"; continua o "✏️ Alteração no painel".
+- **Por quê:** não registrado.
+- **Descartado:** tirar todos os avisos do painel.
+- **Situação:** vigente. A #110 foi aberta antes de esta decisão ser encontrada.
+- **Código antigo:** P3 (pequenos, 11/10); #7, item 19.
+- **Origem:** comentários de 11/10 na #7 e na #15; PR #57.
+- **Mapa:** [painel](mapa/painel.md)
+
+### DEC-044
+**Domínio próprio do n8n depois do Projeto 1**
+- **Data:** 11/10/2026.
+- **Decisão:** trocar o endereço do n8n por um domínio próprio, depois do Projeto 1, num pacote separado.
+- **Por quê:** não registrado.
+- **Descartado:** fazer dentro do Projeto 1.
+- **Situação:** vigente. O Projeto 1 fechou o código (DEC-049); a troca está na #90.
+- **Código antigo:** #7, item 22.
+- **Origem:** comentários de 11/10 na #7 e na #15.
+- **Mapa:** [README do mapa](mapa/README.md)
+
+### DEC-045
+**Datas guardadas como texto: não migrar**
+- **Data:** 11/10/2026.
+- **Decisão:** não migrar as datas guardadas como texto para o tipo data.
+- **Por quê:** não registrado (a auditoria marcava "não urgente").
+- **Descartado:** a migração.
+- **Situação:** vigente. A #86 trata de outra coisa: datas gravadas em **dois formatos** diferentes.
+- **Código antigo:** #7, item 26.
+- **Origem:** comentários de 11/10 na #7 e na #15.
+- **Mapa:** [banco](mapa/banco.md)
+
+### DEC-046
+**Token do Chatwoot guardado no banco**
+- **Data:** 10/10/2026.
+- **Decisão:** o token do Chatwoot sai de dentro do workflow 23 e fica em `config_segredos` (`chatwoot_token`), inserido
+  pelo Jean no Adminer (opção b).
+- **Por quê:** o token aparecia nas cópias do n8n e nas execuções.
+- **Descartado:** não registrado.
+- **Situação:** vigente. O valor antigo ainda está no histórico; trocar o token no Chatwoot (#108).
+- **Código antigo:** #7, item 6.
+- **Origem:** #7; PR #14.
+- **Mapa:** [clientes](mapa/clientes.md)
+
+## Documentos legais, preços e projetos
+
+### DEC-047
+**Como mudar a Política e os Termos**
+- **Data:** 11/10/2026.
+- **Decisão:**
+  - documento legal novo = versão nova, com a data de vigência no topo e uma linha no histórico de versões; o PR
+    mostra o antes e o depois;
+  - os pequenos do site entram junto do PR legal (L1);
+  - Termos novos valem na hora para novas contratações e 30 dias depois do Merge para quem já é cliente (cláusula
+    20.2), com o texto do e-mail aos clientes no PR (L2);
+  - o Anexo II dos Termos sem o Google, com o Telegram e com o envio ao sistema indicado pela clínica Enterprise (L3);
+  - a Política é atualizada a cada função nova que trata dados de paciente (v3 a v7; v5 é a B10);
+  - API (A13): a seção 6 da Política já cobre; Termos do Enterprise só quando o contrato for assinado.
+- **Por quê:** a cláusula 20.2 dos Termos exige aviso de 30 dias.
+- **Descartado:** não registrado.
+- **Situação:** vigente. Não há fluxo de aceite da versão nova por quem já é cliente (#74).
+- **Código antigo:** L1, L2, L3, A13, B10.
+- **Origem:** #15 ("Regras (decididas)" e comentário de 11/10); `CLAUDE.md` do `rxsync`.
+- **Mapa:** [site](mapa/site.md), [jornadas](mapa/jornadas.md)
+
+### DEC-048
+**Quem decide o preço é o servidor**
+- **Data:** 10/10/2026.
+- **Decisão:** na contratação, quem decide o valor é o servidor (workflow 20). O navegador nunca manda preço. Mudou um
+  preço, muda em todos os lugares onde ele aparece.
+- **Por quê:** a auditoria achou status e valores aceitos do navegador (#7, itens 1 e 2).
+- **Descartado:** preço vindo da página.
+- **Situação:** vigente. O README diz "dois lugares"; a #79 achou quatro.
+- **Origem:** `README.md`; PR #9.
+- **Mapa:** [planos](mapa/planos.md), [financeiro](mapa/financeiro.md)
+
+### DEC-049
+**Projeto 1: código fechado, testes pendentes**
+- **Data:** 11/10/2026.
+- **Decisão:** o código do Projeto 1 está fechado sem o teste final. Ficam pendentes as Partes A e B do roteiro e, antes
+  delas, conectar um WhatsApp à clínica de teste.
+- **Por quê:** não registrado.
+- **Descartado:** esperar os testes para fechar.
+- **Situação:** vigente.
+- **Origem:** #15, comentário "Projeto 1: código fechado".
+- **Mapa:** —
+
+### DEC-050
+**Datalog da demonstração: temporário e separado**
+- **Data:** 12/10/2026.
+- **Decisão:**
+  - o registro de uso da demonstração do Dr. André fica em tabelas e funções com o prefixo `demo_` (`sql/025`) e num
+    workflow separado (42), sem tocar em nenhum outro;
+  - a chave de leitura é sorteada no banco; os webhooks só aceitam a origem `https://rxsync.com.br`;
+  - tudo pode ser removido de uma vez (passo a passo no PR #59).
+- **Por quê:** a demonstração é temporária e de outro projeto.
+- **Descartado:** não registrado.
+- **Situação:** vigente. Aviso a quem usa e prazo de guarda: #99.
+- **Origem:** PR #59; `sql/025`.
+- **Mapa:** [site](mapa/site.md), [banco](mapa/banco.md)
+
+### DEC-051
+**Prazos de guarda que o sistema aplica**
+- **Data:** 11/10/2026 a 14/10/2026.
+- **Decisão:**
+  - respostas da pré-consulta: 90 dias depois da consulta;
+  - registro de uso da API: 90 dias (A5);
+  - registro das mensagens de relacionamento: 400 dias;
+  - fila de avisos de eventos: 30 dias; avisos do receptor de teste: 7 dias (D14, D15);
+  - pedidos de envio da API: texto apagado quando o pedido termina; o registro, em 90 dias;
+  - mini teste: 90 dias (apagado pelo workflow 40 a cada teste novo);
+  - dados da clínica: 15 dias depois do fim do teste ou do contrato (DEC-038).
+- **Por quê:** a Política (seção 8) promete esses prazos.
+- **Descartado:** não registrado.
+- **Situação:** vigente. Sem prazo hoje: as execuções do n8n (#98) e o datalog da demo (#99).
+- **Código antigo:** A5, D14.
+- **Origem:** `README.md` (workflow 03); Política v7, seção 8; PRs #49, #50, #52, #54 e #56.
+- **Mapa:** [sistema](mapa/sistema.md), [banco](mapa/banco.md)
+
+---
+
+## Modelo para decisão nova
+
+```markdown
+### DEC-NNN
+**Título curto**
+- **Data:** dd/mm/aaaa.
+- **Decisão:** o que foi decidido, em uma ou mais linhas.
+- **Por quê:** o motivo (ou "não registrado").
+- **Descartado:** o que foi considerado e não escolhido (ou "não registrado").
+- **Situação:** vigente | substituída por DEC-NNN | cancelada | em conflito, decidir.
+- **Código antigo:** — (ou o código usado antes).
+- **Origem:** Issue, PR ou documento.
+- **Mapa:** [página](mapa/pagina.md) (ou —).
+```
