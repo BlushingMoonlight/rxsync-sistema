@@ -1,0 +1,99 @@
+# Inventário dos repositórios
+
+Todos os repositórios da conta **BlushingMoonlight** no GitHub, conferidos em 14/10/2026. Atualize esta página quando um
+repositório for criado, mudar de visibilidade, ganhar alguém com acesso ou mudar o jeito de ir para o ar.
+
+Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/README.md#repositórios).
+
+## Resumo
+
+| Repositório | Visibilidade | Para que serve | Situação | Wiki | Pages | Issues |
+|---|---|---|---|---|---|---|
+| `rxsync-sistema` | privado | n8n, banco, Actions, mapa, decisões e todas as Issues da RXSync | ativo | desligado | não | **ligadas** (é aqui que ficam) |
+| `rxsync` | **público** | site rxsync.com.br e painel do cliente | ativo | ligado (desligar) | **sim** | ligadas, nenhuma Issue (desligar) |
+| `rxsync-enterprise-evoluir` | privado | projeto Enterprise da Clínica Evoluir | ativo | — | — | — |
+| `avxautomacao` | **público** | site de outra empresa (fora da RXSync) | parado | ligado | sim | ligadas |
+
+## `rxsync-sistema` (este repositório)
+
+- **Para que serve:** tudo o que roda por trás da RXSync. Workflows do n8n, mudanças do banco (Postgres), scripts de
+  publicação, o mapa do sistema, o registro de decisões e todas as Issues (inclusive as que são corrigidas no site).
+- **Pastas principais:**
+  - `n8n/`: um arquivo por workflow (23);
+  - `sql/`: mudanças do banco numeradas (`001` a `026`);
+  - `sql/historico/`: a estrutura do banco até a criação do repositório;
+  - `instalacao/`: o que foi configurado uma vez;
+  - `scripts/`: publicação, cópia diária, conferência e simulador local;
+  - `docs/`: mapa, API, decisões, inventário, LGPD e o escopo do Projeto 1;
+  - `.github/`: Actions, modelos de PR e de Issue, etiquetas.
+- **Como vai para o ar:** Merge na `main` → Action **Publicar no banco e no n8n** (`publicar.yml`). Ela roda quando muda
+  `n8n/` ou `sql/`: primeiro o workflow 00 (se mudou), depois os SQL novos (pelo `/webhook/aplicar-sql`), depois os
+  outros workflows (pela API do n8n). Todo dia às 6h a Action **Cópia diária do n8n** (`backup.yml`) traz os workflows de
+  volta (commits `[backup]`). Documentos (`docs/`, `.github/`, `README.md`) não publicam nada.
+- **Dados que o repositório guarda:** só a estrutura do banco, código e dados de teste fictícios
+  (`scripts/cenarios/`). Exceções conhecidas:
+  - um e-mail pessoal em `sql/005_clinica_teste_interna.sql` (SQL já aplicado; não se edita);
+  - o valor antigo do token do Chatwoot no histórico do workflow 23 (#108: trocar o token).
+- **Dados que o sistema trata** (fora do repositório, no n8n e no Postgres): clínicas e seus representantes, pacientes
+  (inclusive dados de saúde que o paciente conta na conversa), leads do site e visitantes do mini teste. Detalhe em
+  [`docs/lgpd/`](lgpd/README.md).
+- **Quem tem acesso:**
+
+  | Quem | Tipo | O que pode |
+  |---|---|---|
+  | `BlushingMoonlight` (Jean) | pessoa | administrador; único colaborador |
+  | App do Claude no GitHub | app | ler, abrir branch e PR, criar e editar Issues |
+  | GitHub Actions (`GITHUB_TOKEN`) | robô | `backup.yml` grava na `main` como **rxsync-backup** (`backup@rxsync.com.br`); as outras Actions leem |
+  | Segredo `N8N_URL` | segredo das Actions | endereço do n8n |
+  | Segredo `N8N_API_KEY` | segredo das Actions | **controle total do n8n** (criar, mudar e ligar workflows; usa todas as credenciais) |
+  | Segredo `DEPLOY_TOKEN` | segredo das Actions | **roda qualquer SQL no banco** pelo `/webhook/aplicar-sql` e manda aviso pelo `/notificar-github` (#95) |
+
+- **Plano do GitHub: gratuito.** Num repositório privado, isso quer dizer que não há proteção da `main` nem busca
+  automática de segredos. As regras do `CLAUDE.md` (tudo por PR, Merge só do Jean) fazem esse papel.
+
+## `rxsync` (site, público)
+
+- **Para que serve:** o site rxsync.com.br (página inicial com o mini teste, contratação, onboarding, conexão do
+  WhatsApp, painel do cliente, Política de Privacidade e Termos de Uso) e a demonstração do projeto Enterprise
+  (`demo/drandrepontes/`, decisão de 14/10/2026: continua no ar).
+- **Pastas principais:** páginas `.html` na raiz, `termos/` (uma página por versão), `assets/`, `demo/`, `scripts/`
+  (`verificar_site.mjs`) e `.github/workflows/conferir.yml`.
+- **Como vai para o ar:** GitHub Pages publica a `main` inteira no domínio do `CNAME`. Atenção: o Pages publica **tudo**
+  o que está no repositório, inclusive `README.md` e `CLAUDE.md`.
+- **Dados que o repositório guarda:** nenhum dado de cliente ou paciente. O que é público de propósito: o código do
+  Google Analytics, o `websiteToken` do chat (#7, item 29), o cabeçalho `x-rxsync-origem` e o endereço do n8n.
+  O e-mail pessoal do autor aparece nos commits antigos (o Jean deixa o e-mail privado nas configurações do GitHub).
+- **Dados que as páginas recebem e mandam ao n8n:** cadastro e CPF/CNPJ (contratação), dados da clínica e do
+  responsável técnico (onboarding), dados de pacientes (painel), dados do visitante (mini teste e formulário),
+  uso da demonstração (datalog, #99).
+- **Quem tem acesso:** `BlushingMoonlight` (administrador, único colaborador); app do Claude; a Action de conferência
+  (sem segredos).
+- **Issues:** ligadas, mas sem nenhuma Issue. Desligar depois do PR de padronização do site (as Issues ficam no
+  `rxsync-sistema`, porque tudo no `rxsync` é público). **Wiki:** ligado; desligar.
+
+## `rxsync-enterprise-evoluir`
+
+Privado. "RXSync Enterprise da Clínica Evoluir: escopo do Projeto Clínica Integrada (gestão interna e app do paciente) e,
+depois, o código." Último envio em 14/10/2026. Os arquivos dele não fazem parte desta organização.
+
+## `avxautomacao`
+
+Público, com GitHub Pages (`avxautomacao.com.br`). Site de outra empresa (AVX, automação residencial). Último envio em
+08/09/2026. **Fora da organização da RXSync** (decisão do Jean, 14/10/2026): não se mexe nele. Na busca de 14/10/2026,
+o histórico não tinha segredos; o que aparece (formulário do Formspree, WhatsApp da AVX, código do Google Analytics)
+é público de propósito.
+
+## Onde fica cada serviço
+
+Segundo a Política de Privacidade (seção 6) e os Termos (cláusula 6.2), tudo fica na Hostinger, em São Paulo.
+**A conferir** serviço por serviço (#105).
+
+| Serviço | Endereço | Onde fica | Quem administra |
+|---|---|---|---|
+| n8n | `rxsync-n8n-e38038-187-127-49-110.sslip.io` (#90) | a conferir | Jean |
+| Postgres | sem endereço público no repositório | a conferir | Jean |
+| Chatwoot | `app.rxsync.com.br` | a conferir | Jean |
+| Evolution API | `api.rxsync.com.br` | a conferir | Jean |
+| Adminer | não está no repositório | a conferir | Jean |
+| Painel do servidor (Dokploy) | não está no repositório | a conferir | Jean |
+| Site | GitHub Pages, `rxsync.com.br` | GitHub (exterior) | Jean |
