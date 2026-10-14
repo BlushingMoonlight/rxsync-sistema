@@ -90,10 +90,28 @@ Segundo a Política de Privacidade (seção 6) e os Termos (cláusula 6.2), tudo
 
 | Serviço | Endereço | Onde fica | Quem administra |
 |---|---|---|---|
-| n8n | `rxsync-n8n-e38038-187-127-49-110.sslip.io` (#90) | a conferir | Jean |
+| n8n | `n8n.rxsync.com.br` (DEC-052; o nome antigo `…sslip.io` só até o fim da troca da #90) | a conferir | Jean |
 | Postgres | sem endereço público no repositório | a conferir | Jean |
 | Chatwoot | `app.rxsync.com.br` | a conferir | Jean |
 | Evolution API | `api.rxsync.com.br` | a conferir | Jean |
 | Adminer | não está no repositório | a conferir | Jean |
 | Painel do servidor (Dokploy) | não está no repositório | a conferir | Jean |
 | Site | GitHub Pages, `rxsync.com.br` | GitHub (exterior) | Jean |
+
+## Quem chama o n8n de fora
+
+O endereço do n8n fica guardado também fora dos repositórios. Quando ele mudar (DEC-052, #90), cada linha abaixo precisa
+ser editada à mão. **Edite o endereço; não crie um webhook novo ao lado** (o aviso chegaria duas vezes).
+
+| Onde | Caminho chamado | Workflow | Onde mudar |
+|---|---|---|---|
+| Segredo `N8N_URL` das Actions | API do n8n e `/webhook/aplicar-sql`, `/webhook/notificar-github` | 00, 02 e publicação | GitHub › `rxsync-sistema` › Settings › Secrets and variables › Actions |
+| Chatwoot (webhook da conta ou do robô) | `/webhook/chatwoot` | 10 | Chatwoot › Settings › Integrations › Webhooks (ou Agent Bots) |
+| Asaas (hoje o sandbox, #66) | `/webhook/asaas`, com o token no cabeçalho | 30 | Asaas › Integrações › Webhooks |
+| Resend (e-mail recebido) | `/webhook/email-recebido` | 41 | Resend › Webhooks |
+| Sistema do cliente Enterprise | `/webhook/api` | 26 | quem cuida daquele sistema (avisar) |
+| Receptor de teste dos avisos (só a clínica interna) | `/webhook/avisos-teste` | 27 | `avisos_destinos` (feito pelo `sql/027`) |
+| Variáveis do n8n no Dokploy (`WEBHOOK_URL`, `N8N_EDITOR_BASE_URL`) | link da execução nos alertas do 01 | 01 | Dokploy › serviço do n8n › Environment |
+
+O site (`rxsync`) chama o n8n direto das páginas; a conferência do site recusa outro endereço. Nenhum e-mail enviado
+aos clientes leva o endereço do n8n (os links vão para páginas do `rxsync.com.br`).

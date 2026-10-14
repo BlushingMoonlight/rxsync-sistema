@@ -274,7 +274,7 @@
       "parameters": {
         "toolDescription": "Lista as consultas (e horários bloqueados) entre duas datas, com id, paciente, telefone, serviço, início, fim, status (confirmado ou cancelado), quem marcou, resumo da conversa e se confirmou presença.",
         "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/autoedicao",
+        "url": "https://n8n.rxsync.com.br/webhook/autoedicao",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -304,7 +304,7 @@
       "parameters": {
         "toolDescription": "Mostra a grade semanal de atendimento: lista de faixas com dia (0 domingo a 6 sábado), início e fim (HH:MM). Dia sem faixa = não atende.",
         "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/autoedicao",
+        "url": "https://n8n.rxsync.com.br/webhook/autoedicao",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -334,7 +334,7 @@
       "parameters": {
         "toolDescription": "Números do período: conversas, consultas marcadas pela IA e pela equipe, taxa de agendamento, tempo de resposta, confirmações, cancelamentos, lista de espera, pesquisa de satisfação, consumo de mensagens do mês e totais desde o início.",
         "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/autoedicao",
+        "url": "https://n8n.rxsync.com.br/webhook/autoedicao",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -364,7 +364,7 @@
       "parameters": {
         "toolDescription": "Lista as fotos e PDFs que pacientes mandaram e a assistente leu (tipo, paciente, data, dados administrativos).",
         "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/autoedicao",
+        "url": "https://n8n.rxsync.com.br/webhook/autoedicao",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -394,7 +394,7 @@
       "parameters": {
         "toolDescription": "Lista quem está na lista de espera por vaga (nome, serviço, preferência, situação).",
         "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/autoedicao",
+        "url": "https://n8n.rxsync.com.br/webhook/autoedicao",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -424,7 +424,7 @@
       "parameters": {
         "toolDescription": "Lista as últimas respostas da pesquisa de satisfação (paciente, consulta, nota de 0 a 10, comentário).",
         "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/autoedicao",
+        "url": "https://n8n.rxsync.com.br/webhook/autoedicao",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -454,7 +454,7 @@
       "parameters": {
         "toolDescription": "Mostra plano, valor, situação da assinatura e cobranças.",
         "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/autoedicao",
+        "url": "https://n8n.rxsync.com.br/webhook/autoedicao",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -484,7 +484,7 @@
       "parameters": {
         "toolDescription": "Marca uma consulta na agenda. Só chame depois de a pessoa confirmar.",
         "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/assistente-dono-acao",
+        "url": "https://n8n.rxsync.com.br/webhook/assistente-dono-acao",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ token: $('Achar cliente').first().json.token, cliente_id: $('Achar cliente').first().json.cliente_id, pode: $('Achar cliente').first().json.pode_editar, acao: 'criar', dados: { nome: $fromAI('nome', 'Nome completo do paciente', 'string'), telefone: $fromAI('telefone', 'Telefone do paciente com DDD', 'string'), servico: $fromAI('servico', 'Serviço ou tipo de consulta', 'string'), inicio: $fromAI('inicio', 'Início, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), fim: $fromAI('fim', 'Fim, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), observacoes: $fromAI('observacoes', 'Observações; vazio se não houver', 'string'), encaixe: $fromAI('encaixe', 'true para marcar mesmo fora da grade ou em horário ocupado, só se a pessoa pediu encaixe', 'boolean'), medico_id: $fromAI('medico_id', 'Código (número) do médico, da lista MÉDICOS das instruções; vazio se não houver essa lista', 'string', ''), tipo_consulta_id: $fromAI('tipo_consulta_id', 'Código (número) do tipo de consulta, da lista de tipos do médico nas instruções; vazio se o médico não tiver tipos ou se não houver essa lista', 'string', '') } }) }}",
@@ -513,7 +513,7 @@
       "parameters": {
         "toolDescription": "Altera uma consulta existente (remarcar, trocar serviço etc.). Mande todos os dados, mudando só o pedido. Só chame depois de a pessoa confirmar.",
         "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/assistente-dono-acao",
+        "url": "https://n8n.rxsync.com.br/webhook/assistente-dono-acao",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ token: $('Achar cliente').first().json.token, cliente_id: $('Achar cliente').first().json.cliente_id, pode: $('Achar cliente').first().json.pode_editar, acao: 'editar', dados: { id: $fromAI('id', 'id da consulta, vindo de ver_agenda', 'number'), nome: $fromAI('nome', 'Nome do paciente', 'string'), telefone: $fromAI('telefone', 'Telefone do paciente', 'string'), servico: $fromAI('servico', 'Serviço', 'string'), inicio: $fromAI('inicio', 'Novo início, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), fim: $fromAI('fim', 'Novo fim, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), observacoes: $fromAI('observacoes', 'Observações', 'string'), encaixe: $fromAI('encaixe', 'true só se a pessoa pediu encaixe', 'boolean'), medico_id: $fromAI('medico_id', 'Código (número) do médico, da lista MÉDICOS das instruções; vazio se não houver essa lista', 'string', ''), tipo_consulta_id: $fromAI('tipo_consulta_id', 'Código (número) do tipo de consulta, da lista de tipos do médico nas instruções; vazio se o médico não tiver tipos ou se não houver essa lista; vazio para manter o tipo da consulta', 'string', '') } }) }}",
@@ -542,7 +542,7 @@
       "parameters": {
         "toolDescription": "Cancela uma consulta. O horário volta a ficar livre e, no plano Gestão, pode ser oferecido à lista de espera. Só chame depois de a pessoa confirmar.",
         "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/assistente-dono-acao",
+        "url": "https://n8n.rxsync.com.br/webhook/assistente-dono-acao",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ token: $('Achar cliente').first().json.token, cliente_id: $('Achar cliente').first().json.cliente_id, pode: $('Achar cliente').first().json.pode_editar, acao: 'cancelar', dados: { id: $fromAI('id', 'id da consulta, vindo de ver_agenda', 'number') } }) }}",
@@ -571,7 +571,7 @@
       "parameters": {
         "toolDescription": "Bloqueia um período pontual na agenda (férias, compromisso, imprevisto), para a assistente não marcar ninguém nele. Não mexe nas consultas já marcadas. Só chame depois de a pessoa confirmar. Na agenda por médico, medico_id vazio bloqueia todos os médicos.",
         "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/assistente-dono-acao",
+        "url": "https://n8n.rxsync.com.br/webhook/assistente-dono-acao",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ token: $('Achar cliente').first().json.token, cliente_id: $('Achar cliente').first().json.cliente_id, pode: $('Achar cliente').first().json.pode_editar, acao: 'bloquear', dados: { inicio: $fromAI('inicio', 'Início do bloqueio, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), fim: $fromAI('fim', 'Fim do bloqueio, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), motivo: $fromAI('motivo', 'Motivo curto, ex.: viagem, congresso', 'string'), medico_id: $fromAI('medico_id', 'Código (número) do médico, da lista MÉDICOS das instruções, para bloquear só aquele médico; vazio bloqueia todos', 'string', '') } }) }}",
@@ -600,7 +600,7 @@
       "parameters": {
         "toolDescription": "Substitui a grade semanal INTEIRA pela nova. Só chame depois de a pessoa confirmar.",
         "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/assistente-dono-acao",
+        "url": "https://n8n.rxsync.com.br/webhook/assistente-dono-acao",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ token: $('Achar cliente').first().json.token, cliente_id: $('Achar cliente').first().json.cliente_id, pode: $('Achar cliente').first().json.pode_editar, acao: 'grade', dados: { grade: $fromAI('grade', 'Grade completa em JSON: lista de objetos {dia, inicio, fim}, dia de 0 (domingo) a 6 (sábado), horas HH:MM. Inclua todos os dias que atendem, não só o alterado.', 'string') } }) }}",
@@ -629,7 +629,7 @@
       "parameters": {
         "toolDescription": "Troca o texto de uma informação que a assistente dos pacientes usa. Campos: servicos, nao_oferecemos, profissionais, horario_funcionamento, horario_humano, formas_pagamento, convenios_parcerias, politica_agendamento, politica_precos, mensagem_fora_horario, catalogo_de_vendas, como_chegar, endereco_atendimento. Só chame depois de a pessoa confirmar.",
         "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/assistente-dono-acao",
+        "url": "https://n8n.rxsync.com.br/webhook/assistente-dono-acao",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ token: $('Achar cliente').first().json.token, cliente_id: $('Achar cliente').first().json.cliente_id, pode: $('Achar cliente').first().json.pode_editar, acao: 'informacao', dados: { campo: $fromAI('campo', 'Nome do campo, um da lista', 'string'), valor: $fromAI('valor', 'Texto completo novo do campo', 'string') } }) }}",
@@ -658,7 +658,7 @@
       "parameters": {
         "toolDescription": "Manda um recado operacional pelo WhatsApp da clínica aos pacientes de consultas marcadas (atraso, remarcação, cancelamento). Até 30 por vez. Só chame depois de a pessoa confirmar.",
         "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/assistente-dono-acao",
+        "url": "https://n8n.rxsync.com.br/webhook/assistente-dono-acao",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ token: $('Achar cliente').first().json.token, cliente_id: $('Achar cliente').first().json.cliente_id, pode: $('Achar cliente').first().json.pode_editar, acao: 'avisar', dados: { ids: $fromAI('ids', 'ids das consultas, vindos de ver_agenda, separados por vírgula', 'string'), texto: $fromAI('texto', 'Texto do recado, curto, começando com a identificação da assistente da clínica', 'string') } }) }}",
@@ -862,7 +862,7 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/autoedicao",
+        "url": "https://n8n.rxsync.com.br/webhook/autoedicao",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -1267,7 +1267,7 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "url": "https://n8n.rxsync.com.br/webhook/notificar",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
@@ -1350,7 +1350,7 @@
       "parameters": {
         "toolDescription": "Consulta o cadastro de pacientes da clínica (só leitura). Com um nome ou telefone, devolve os pacientes encontrados (até 50: paciente_id, nome, telefone, última e próxima consulta, se conversou com a clínica e nao_contatar_em = pediu para não receber avisos). Com um código P-..., devolve a ficha completa: dados (telefone, e-mail, nascimento, observação administrativa), consultas futuras, consultas passadas (as 50 mais recentes), última consulta e possíveis duplicados. Para a ficha de quem veio na busca, chame de novo com o paciente_id dele. Não altera nada.",
         "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/autoedicao",
+        "url": "https://n8n.rxsync.com.br/webhook/autoedicao",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [

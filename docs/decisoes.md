@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-052**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-053**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -78,6 +78,7 @@ correspondente.
 | [DEC-044](#dec-044) | Domínio próprio do n8n depois do Projeto 1 | vigente | #7 item 22 |
 | [DEC-045](#dec-045) | Datas guardadas como texto: não migrar | vigente | #7 item 26 |
 | [DEC-046](#dec-046) | Token do Chatwoot guardado no banco | vigente | #7 item 6 |
+| [DEC-052](#dec-052) | Endereço do n8n: `n8n.rxsync.com.br`, com troca sem parar | vigente | — |
 | **Documentos legais, preços e projetos** | | | |
 | [DEC-047](#dec-047) | Como mudar a Política e os Termos | vigente | L1, L2, L3, A13 |
 | [DEC-048](#dec-048) | Quem decide o preço é o servidor | vigente | — |
@@ -753,7 +754,7 @@ Onde foi parar cada código usado antes deste registro.
 - **Decisão:** trocar o endereço do n8n por um domínio próprio, depois do Projeto 1, num pacote separado.
 - **Por quê:** não registrado.
 - **Descartado:** fazer dentro do Projeto 1.
-- **Situação:** vigente. O Projeto 1 fechou o código (DEC-049); a troca está na #90.
+- **Situação:** vigente. O Projeto 1 fechou o código (DEC-049); a troca está na #90. Nome e jeito de trocar: DEC-052.
 - **Código antigo:** #7, item 22.
 - **Origem:** comentários de 11/10 na #7 e na #15.
 - **Mapa:** [README do mapa](mapa/README.md)
@@ -780,6 +781,27 @@ Onde foi parar cada código usado antes deste registro.
 - **Código antigo:** #7, item 6.
 - **Origem:** #7; PR #14.
 - **Mapa:** [clientes](mapa/clientes.md)
+
+### DEC-052
+**Endereço do n8n: `n8n.rxsync.com.br`, com troca sem parar**
+- **Data:** 14/10/2026.
+- **Decisão:**
+  - o n8n passa a responder em `n8n.rxsync.com.br`, criado no mesmo lugar do DNS do `app` e do `api`;
+  - a troca não para nada: primeiro o n8n responde nos dois nomes (o novo e o `…sslip.io`); depois mudam o segredo
+    `N8N_URL`, os workflows (PR no `rxsync-sistema`), o site (PR no `rxsync`, depois do primeiro) e os webhooks
+    cadastrados fora do GitHub (Chatwoot, Asaas, Resend e o sistema do cliente Enterprise que usa a API);
+  - os webhooks de fora têm o endereço **editado**, nunca duplicado (dois webhooks do Asaas mandariam o mesmo pagamento
+    duas vezes);
+  - o nome antigo é desligado no Dokploy 7 dias depois, se nada falhar;
+  - a conferência dos dois repositórios (`verificar.mjs` e `verificar_site.mjs`) passa a recusar endereço `sslip.io`.
+- **Por quê:** o DNS do `sslip.io` é de um terceiro sem contrato; quem controlar esse DNS recebe o que o site e o GitHub
+  mandam ao n8n (#90). Os dois nomes juntos deixam desfazer qualquer passo sem parar o sistema.
+- **Descartado:** trocar tudo de uma vez (páginas abertas nos navegadores dos clientes continuariam no nome antigo);
+  criar um segundo webhook no Asaas no lugar de editar o atual.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** #90; plano da Central RXSync aprovado pelo Jean em 14/10/2026 (a Central só vai ao ar depois desta troca).
+- **Mapa:** [README do mapa](mapa/README.md), [sistema](mapa/sistema.md)
 
 ## Documentos legais, preços e projetos
 

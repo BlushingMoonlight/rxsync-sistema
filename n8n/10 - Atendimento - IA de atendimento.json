@@ -1104,7 +1104,7 @@
       "parameters": {
         "toolDescription": "Avisa na hora uma pessoa da equipe da clínica, por WhatsApp, com o nome, o telefone e o motivo. Use SEMPRE que houver sinal de urgência, quando a pessoa pedir para falar com uma pessoa/atendente humano, ou quando o assunto estiver na lista de PASSAR PARA UM HUMANO. Chame uma vez por conversa, antes de responder. Retorna aviso_enviado = true ou false.",
         "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/acionar-equipe",
+        "url": "https://n8n.rxsync.com.br/webhook/acionar-equipe",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ tipo: $fromAI('tipo', 'urgencia (sinal de urgência) ou atendimento (pediu uma pessoa ou assunto que exige a equipe)', 'string'), motivo: $fromAI('motivo', 'Resumo em 1 ou 2 frases do que a pessoa disse e por que precisa da equipe, sem diagnóstico', 'string'), nome_paciente: $fromAI('nome_paciente', 'Nome da pessoa se ela disse na conversa; senão, vazio', 'string'), conta_id: $('Webhook').first().json.body.account.id, conversa_id: $('Webhook').first().json.body.conversation.id, telefone_paciente: $('Webhook').first().json.body.sender?.phone_number || $('Webhook').first().json.body.conversation?.meta?.sender?.phone_number || '', cliente_id: $('Ler cadastro').first().json.cliente_id, nome_clinica: $('Ler cadastro').first().json.nome_exibicao, instancia: $('Ler cadastro').first().json.instancia_evolution, whatsapp_alerta: $('Ler cadastro').first().json.whatsapp_alerta, pausa_horas: $('Ler cadastro').first().json.pausa_humano_horas, teste: (String($('Webhook').first().json.body.inbox?.id || '') !== '' && String($('Webhook').first().json.body.inbox?.id) === String($('Ler cadastro').first().json.inbox_id_teste || '').trim()) || /^teste\\b/i.test(String($('Webhook').first().json.body.inbox?.name || '').trim()) }) }}",
@@ -1272,7 +1272,7 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "url": "https://n8n.rxsync.com.br/webhook/notificar",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
@@ -1430,7 +1430,7 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "url": "https://n8n.rxsync.com.br/webhook/notificar",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
@@ -1493,7 +1493,7 @@
       "parameters": {
         "toolDescription": "Registra a nota que a pessoa deu na pesquisa de satisfação enviada depois da consulta (pergunta 'De 0 a 10, que nota você dá?'). Chame quando ela responder a essa pergunta com uma nota. Retorna resultado = 'promotor', 'neutro', 'detrator' ou 'sem_pesquisa', o link para avaliar no Google (quando houver, para qualquer nota) e a instrução do que dizer.",
         "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/avaliacao",
+        "url": "https://n8n.rxsync.com.br/webhook/avaliacao",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ nota: $fromAI('nota', 'Nota de 0 a 10 que a pessoa deu, só o número', 'number'), comentario: $fromAI('comentario', 'O que a pessoa comentou junto com a nota, nas palavras dela; vazio se não comentou', 'string'), conta_id: $('Webhook').first().json.body.account.id, conversa_id: $('Webhook').first().json.body.conversation.id, telefone_paciente: $('Webhook').first().json.body.sender?.phone_number || $('Webhook').first().json.body.conversation?.meta?.sender?.phone_number || '', cliente_id: $('Ler cadastro').first().json.cliente_id, plano: $('Ler cadastro').first().json.plano, nome_clinica: $('Ler cadastro').first().json.nome_exibicao, instancia: $('Ler cadastro').first().json.instancia_evolution, whatsapp_alerta: $('Ler cadastro').first().json.whatsapp_alerta, link: $('Ler cadastro').first().json.link_avaliacao_google, nota_minima: $('Ler cadastro').first().json.pesquisa_nota_minima }) }}",
@@ -2109,7 +2109,7 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/assistente-dono",
+        "url": "https://n8n.rxsync.com.br/webhook/assistente-dono",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify($json.corpo) }}",

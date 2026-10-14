@@ -8,7 +8,7 @@ O Enterprise **nunca** acessa o banco da RXSync: tudo passa por aqui. Workflow *
 ## Endereço e formato
 
 ```
-POST https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/api
+POST https://n8n.rxsync.com.br/webhook/api
 Authorization: Bearer rx_<64 letras e números>
 Content-Type: application/json
 
@@ -17,6 +17,8 @@ Content-Type: application/json
 
 - A resposta é sempre JSON com `ok` (verdadeiro ou falso). Quando `ok` é falso, vêm também `erro` (código curto) e `mensagem` (texto em português).
 - Datas e horas em ISO 8601 com fuso (ex.: `2026-10-15T10:00:00-03:00`). Telefones só com dígitos.
+- Endereço novo desde a #90 (DEC-052). O antigo (`…sslip.io`) responde só durante a troca e depois é desligado: quem
+  integra com a API precisa usar `n8n.rxsync.com.br`.
 
 ## Chave de acesso (item 36)
 
@@ -188,7 +190,7 @@ SELECT evento, origem, status, tentativas, ultimo_status, ultimo_erro, criado_em
 - O endereço e o segredo **nunca** aparecem no painel nem nesta API.
 - A fila é apagada **30 dias** depois do evento (workflow 03).
 - **Receptor de teste** (só para a clínica interna, RX-TESTE-INTERNA):
-  `SELECT rx_aviso_destino_definir('RX-TESTE-INTERNA', 'https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/avisos-teste');`
+  `SELECT rx_aviso_destino_definir('RX-TESTE-INTERNA', 'https://n8n.rxsync.com.br/webhook/avisos-teste');`
   Ele confere a assinatura e guarda o que chegou em `avisos_teste_recebidos` (`assinatura_ok`), apagado em 7 dias.
 - **À prova de falha:** o gatilho da agenda nunca impede gravar uma consulta. Se o registro do aviso falhar, a consulta é
   gravada e o erro fica só no log do banco.

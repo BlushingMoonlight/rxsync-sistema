@@ -247,7 +247,7 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/autoedicao",
+        "url": "https://n8n.rxsync.com.br/webhook/autoedicao",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [

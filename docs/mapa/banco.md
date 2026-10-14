@@ -239,7 +239,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `api_chaves` | Chaves da API | 019 | Adminer; 26 (último uso) | 26 (`rx_api_autorizar`) | fim do teste ou do contrato |
 | `api_uso` | Registro de cada chamada da API | 019 | 26 | 26 (limites) | 03 (90 dias); fim do teste ou do contrato |
 | `api_envios` | Pedidos de mensagem pela API | 022 | 26 (pedido), 28 (resultado) | 26, 28 | 03 (90 dias); fim do teste ou do contrato |
-| `avisos_destinos` | Endereço e segredo dos avisos | 021 | Adminer | 27; `rx_aviso_ligado` | fim do teste ou do contrato |
+| `avisos_destinos` | Endereço e segredo dos avisos | 021 (027 troca o endereço antigo do n8n pelo novo, DEC-052) | Adminer | 27; `rx_aviso_ligado` | fim do teste ou do contrato |
 | `avisos_saida` | Fila dos avisos de eventos | 021 | gatilho da agenda; 10, 28 e 24 (pelas funções); 27 (resultado) | 27 | 03 (30 dias); fim do teste ou do contrato |
 | `avisos_teste_recebidos` | O que o receptor de teste recebeu | 021 | 27 | ninguém | 03 (7 dias) |
 | `config_segredos` | Segredos do sistema | historico/09 e `instalacao/` | ninguém (só SQL e Adminer) | 00 (pela função), 02, 12, 23 | — |
