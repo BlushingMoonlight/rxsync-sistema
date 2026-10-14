@@ -1,0 +1,344 @@
+# Banco (Postgres)
+
+[← Mapa](README.md)
+
+Todas as tabelas e funções do Postgres da RXSync, de onde vem cada uma (`sql/historico/`, `instalacao/` e `sql/001` a
+`sql/026`), quem lê, quem grava e como elas se ligam.
+
+**Como ler:**
+
+- Quase toda tabela tem `cliente_id` (texto, ex.: `CLI-001`), que é o código da clínica no `cadastro`.
+- **Linha cheia** nos diagramas = chave estrangeira de verdade (o banco não deixa apontar para o que não existe).
+  **Linha pontilhada** = ligação só pelo valor (mesmo `cliente_id`, código do paciente, telefone ou conversa), sem trava
+  no banco. A maior parte das ligações é deste segundo tipo.
+- "Workflow 24" quer dizer o painel; quando o assistente do dono (13) ou a API (26) mexem na agenda ou nas
+  configurações, eles passam pelo workflow 24.
+- Telefone é comparado pelo DDD + 8 últimos dígitos (`rx_tel_chave`), em todo o sistema.
+
+## 1. Visão geral: grupos de tabelas e quem grava
+
+```mermaid
+flowchart LR
+  subgraph W[Quem grava]
+    AT[Atendimento<br/>10 a 14]
+    CL[Clientes<br/>20 a 25]
+    FI[Financeiro<br/>30 e 31]
+    API[API e envios<br/>26 a 28]
+    ADM[Equipe RXSync<br/>no Adminer]
+    SI[Sistema 00 a 03<br/>e Site 40]
+  end
+  subgraph T[Grupos de tabelas]
+    T2[(Agenda<br/>10 tabelas)]
+    T3[(Pacientes<br/>8 tabelas)]
+    T1[(Clínica<br/>cadastro, faq, nichos)]
+    T4[(Uso<br/>2 tabelas)]
+    T5[(API e avisos<br/>6 tabelas)]
+    T6[(Sistema e site<br/>5 tabelas)]
+  end
+  AT --> T2 & T3 & T4
+  CL --> T2 & T3 & T1
+  FI --> T1
+  API --> T4 & T5
+  ADM --> T1 & T5
+  SI --> T6
+```
+
+| Origem | Destino | O que passa |
+|---|---|---|
+| Atendimento (10 a 14) | Agenda | A IA cria, cancela e confirma consultas; põe e tira da fila de espera; o 11 marca lembretes, ofertas e pesquisas; o 12 importa e exporta consultas e a grade do Reservio. |
+| Atendimento (10 a 14) | Pacientes | A IA cria o paciente ao marcar, grava respostas da pré-consulta, documentos lidos, "não contatar" e "já conversou"; o 14 e o 10 registram os avisos de relacionamento. |
+| Atendimento (10 a 14) | Uso | Cada mensagem respondida ou enviada é somada em `uso_mensagens` (franquia do mês); o 14 marca a hora do último envio da clínica. |
+| Clientes (20 a 25) | Clínica | O 20 cria e atualiza o cadastro; o 21, 22 e 23 avançam as etapas; o 24 grava o que a clínica edita no painel; o 25 controla o teste grátis. O 22 grava a FAQ e o 23 a liga. |
+| Clientes (20 a 25) | Agenda e Pacientes | O 22 grava a grade do onboarding; o 24 grava tudo o que a clínica muda na agenda, nos médicos e nos pacientes. O 25 apaga tudo da clínica no fim do teste (`rx_clinica_apagar`). |
+| API e envios (26 a 28) | API e avisos | O 26 confere a chave e registra o uso e os pedidos de mensagem; o 27 envia e marca os avisos; o 28 envia os pedidos e grava o resultado. |
+| API e envios (26 a 28) | Uso | O 28 soma as mensagens enviadas e marca a hora do último envio da clínica. |
+| Financeiro (30 e 31) | Clínica | Dados do Asaas, pagamentos, atraso, suspensão, reativação e cancelamento no `cadastro`. O 31 apaga tudo da clínica 15 dias depois do fim do contrato (`rx_clinica_apagar`). |
+| Sistema (00 a 03) e Site (40) | Sistema e site | O 00 roda os SQL novos e anota em `deploy_sql`. O 40 grava o mini teste do site em `mini_teste` e `avisos_internos_dia`. O 03 também apaga, todo dia, o que passou do prazo em Pacientes e em API e avisos (seção 10). |
+| Equipe RXSync (Adminer) | Clínica e API e avisos | Plano Enterprise, franquia, `nichos`, chaves da API (`rx_api_chave_criar`) e destino dos avisos (`rx_aviso_destino_definir`). |
+| Agenda | API e avisos | Não aparece no desenho: o gatilho de `agendamentos` põe na fila `avisos_saida` cada consulta marcada, remarcada ou cancelada (só clínica com destino ligado). |
+
+## 2. Agenda da clínica
+
+```mermaid
+erDiagram
+  cadastro ||..o{ agendamentos : "cliente_id"
+  cadastro ||..o{ grade_horarios : "cliente_id"
+  cadastro ||..o| feriados_config : "cliente_id"
+  feriados_regras }o..o{ feriados_config : "UF e código IBGE"
+  cadastro ||..o| integracoes_agenda : "cliente_id"
+  integracoes_agenda ||..o{ agendamentos : "externo_id"
+  cadastro ||..o{ fila_espera : "cliente_id"
+  agendamentos ||..o{ fila_espera : "vaga cancelada"
+```
+
+| Origem | Destino | O que passa |
+|---|---|---|
+| `cadastro` | `agendamentos` | Consultas e bloqueios da clínica (`servico = 'BLOQUEIO'`). Status só `confirmado` ou `cancelado`; `criado_por` só `ia` ou `manual`; `alterado_por` diz quem mexeu por último (ia, painel, api, assistente, reservio). |
+| `cadastro` | `grade_horarios` | A grade da clínica: uma linha por faixa (dia da semana, início e fim). Gravada no onboarding (22), no painel (24) e pelo Reservio (12). |
+| `cadastro` | `feriados_config` | Se a clínica fecha em feriado, a cidade (UF e código IBGE), os pontos facultativos em que fecha e os feriados em que decidiu atender. |
+| `feriados_regras` | `feriados_config` | Regras de feriado nacionais, estaduais, municipais (5.570 municípios) e facultativos, cruzadas com a cidade da clínica por `feriado_nome`. |
+| `cadastro` | `integracoes_agenda` | Uma integração por clínica (hoje só Reservio): token criptografado, serviço, profissional, cursor da leitura e situação. |
+| `integracoes_agenda` | `agendamentos` | Consultas importadas ou enviadas ao Reservio levam `externo_plataforma`, `externo_id`, `origem_externa` e `externo_aviso`. |
+| `cadastro` | `fila_espera` | Quem espera vaga: nome, telefone, serviço, preferência, situação (aguardando, oferecida, aceita, expirada, removida) e a vaga oferecida. |
+| `agendamentos` | `fila_espera` | A consulta cancelada vira vaga (`vaga_tratada` marca que já foi tratada) e é oferecida pelo horário; não há código da consulta na fila. |
+
+## 3. Médicos, tipos de consulta e pré-consulta
+
+```mermaid
+erDiagram
+  medicos ||--o{ tipos_consulta : "medico_id"
+  medicos ||--o{ grade_medicos : "medico_id"
+  medicos ||--o{ funcoes_medico : "medico_id"
+  medicos ||..o{ agendamentos : "medico_id"
+  tipos_consulta ||--o{ agendamentos : "tipo_consulta_id"
+  tipos_consulta |o--o{ perguntas_preconsulta : "tipo_consulta_id"
+  perguntas_preconsulta ||--o{ respostas_preconsulta : "pergunta_id"
+  agendamentos ||--o{ respostas_preconsulta : "agendamento_id"
+  medicos |o..o{ fila_espera : "vaga e preferência"
+```
+
+| Origem | Destino | O que passa |
+|---|---|---|
+| `medicos` | `tipos_consulta` | Tipos de consulta de cada médico: nome, duração (5 a 480 min) e prazo de retorno (1 a 730 dias). |
+| `medicos` | `grade_medicos` | A grade de cada médico. Grade vazia = sem atendimento (regra de 10/10/2026; o `sql/011` copiou a grade da clínica para quem já existia). |
+| `medicos` | `funcoes_medico` | Liga/desliga por médico. Hoje só `agendamento` (a IA marca com este médico); sem linha = ligado. |
+| `medicos` | `agendamentos` | De qual médico é a consulta ou o bloqueio. Vazio = da clínica inteira. Sem chave estrangeira. |
+| `tipos_consulta` | `agendamentos` | O tipo da consulta; a duração dele define o fim. |
+| `tipos_consulta` | `perguntas_preconsulta` | Perguntas de um tipo de consulta; sem tipo = pergunta geral da clínica. |
+| `perguntas_preconsulta` | `respostas_preconsulta` | A resposta guarda uma cópia do texto da pergunta. |
+| `agendamentos` | `respostas_preconsulta` | Respostas dadas antes de marcar. Apagar a consulta apaga as respostas junto. |
+| `medicos` | `fila_espera` | `vaga_medico_id` (médico da vaga oferecida) e `medico_pref_id` (médico preferido; vazio = tanto faz). Sem chave estrangeira. |
+
+O "modo médicos" só vale com plano fora do Essencial, pelo menos um médico ativo e Reservio desligado
+(`rx_modo_medicos`). Fora dele, a agenda é da clínica inteira.
+
+## 4. Pacientes
+
+```mermaid
+erDiagram
+  pacientes ||..o{ agendamentos : "paciente_id"
+  pacientes ||..o{ respostas_preconsulta : "paciente_id"
+  pacientes ||..o{ relacionamento_envios : "paciente_id"
+  pacientes ||..o{ api_envios : "paciente_id"
+  pacientes ||..o{ pacientes_juntados : "para_id"
+  importacoes_pacientes ||..o{ pacientes : "importacao_id"
+  pacientes }o..o{ fila_espera : "telefone"
+  pacientes }o..o{ documentos_recebidos : "telefone"
+  pacientes_exclusoes }o..|| cadastro : "cliente_id"
+```
+
+| Origem | Destino | O que passa |
+|---|---|---|
+| `pacientes` | `agendamentos` | Código do paciente (`P-` + 5 letras) em cada consulta. Achado ou criado pela clínica + telefone + nome. |
+| `pacientes` | `respostas_preconsulta` | O paciente que respondeu as perguntas antes de marcar. |
+| `pacientes` | `relacionamento_envios` | Registro de cada aviso de retorno, convite para voltar e convite do Google (enviado, erro, pulado, parado, na_resposta). |
+| `pacientes` | `api_envios` | Paciente de cada mensagem pedida pela API (plano Enterprise). |
+| `pacientes` | `pacientes_juntados` | Ao juntar dois pacientes, o código que saiu continua levando ao que ficou. |
+| `importacoes_pacientes` | `pacientes` | Paciente criado por uma importação de planilha (dá para desfazer em até 7 dias). |
+| `pacientes` | `fila_espera` | A fila não tem código de paciente: a ligação é pelo telefone (e, na exclusão, pelo nome sem acento). |
+| `pacientes` | `documentos_recebidos` | Fotos e PDFs lidos pela IA também ficam pelo telefone, não pelo código. |
+| `pacientes_exclusoes` | `cadastro` | Prova de que um pedido de exclusão foi atendido: só o código, a data e a origem (o paciente já foi apagado). |
+
+## 5. API e avisos de eventos (plano Enterprise)
+
+```mermaid
+erDiagram
+  cadastro ||..o{ api_chaves : "cliente_id"
+  api_chaves ||..o{ api_uso : "chave_id"
+  cadastro ||..o{ api_envios : "cliente_id"
+  cadastro ||..o| avisos_destinos : "cliente_id"
+  avisos_destinos ||..o{ avisos_saida : "cliente_id"
+  avisos_saida ||..o{ avisos_teste_recebidos : "aviso_id"
+  cadastro ||..o| clinica_ultimo_envio : "cliente_id"
+```
+
+| Origem | Destino | O que passa |
+|---|---|---|
+| `cadastro` | `api_chaves` | Até 2 chaves ativas por clínica Enterprise. O banco guarda só o SHA-256 e o começo da chave. Limites por minuto (60) e por dia (5.000). |
+| `api_chaves` | `api_uso` | Cada chamada à API, aceita ou recusada (ok, chave, plano, limite, interno). |
+| `cadastro` | `api_envios` | Pedidos de mensagem feitos pela API: na_fila, enviando, enviada, erro, expirada ou recusada. O texto sai do banco quando o pedido termina. |
+| `cadastro` | `avisos_destinos` | Endereço `https` que recebe os avisos e o segredo da assinatura. Só a equipe RXSync liga e desliga. |
+| `avisos_destinos` | `avisos_saida` | Fila dos avisos (agendou, remarcou, cancelou, encaminhado, mensagem_equipe, mensagem_enviada, mensagem_nao_enviada, paciente_juntado, paciente_excluido), com tentativas e o corpo assinado. |
+| `avisos_saida` | `avisos_teste_recebidos` | O receptor de teste (workflow 27) guarda o que chegou, só da clínica interna. |
+| `cadastro` | `clinica_ultimo_envio` | Hora da última mensagem que a clínica iniciou (avisos do 14 e envios do 28), para manter o intervalo entre elas. |
+
+## 6. Tabelas de apoio
+
+```mermaid
+erDiagram
+  cadastro ||..o{ faq : "inbox_id ou marcador onb"
+  nichos ||..o{ cadastro : "tipo_negocio"
+  cadastro ||..o{ uso_mensagens : "cliente_id"
+  cadastro ||..o{ documentos_recebidos : "cliente_id"
+  config_segredos
+  deploy_sql
+  conferencias_sql
+  mini_teste
+  avisos_internos_dia
+```
+
+| Origem | Destino | O que passa |
+|---|---|---|
+| `cadastro` | `faq` | Perguntas e respostas da clínica. Ligação pelo `inbox_id` ou pelo marcador `onb-CLI-xxx-N` na `categoria` (gravado no onboarding). |
+| `nichos` | `cadastro` | Roteiro e termos padrão por tipo de negócio, lidos pela IA (workflow 10) pelo `tipo_negocio` da clínica. |
+| `cadastro` | `uso_mensagens` | Uma linha por clínica por dia: mensagens recebidas, enviadas e perguntas ao assistente do dono (`dono`). |
+| `cadastro` | `documentos_recebidos` | Fotos e PDFs que a IA leu (só dados administrativos), com conversa e telefone. |
+| — | `config_segredos` | Segredos guardados só no banco: `deploy_token` (publicação), `chave_integracao` (criptografa o token do Reservio) e `chatwoot_token` (criar o WhatsApp no go-live). |
+| — | `deploy_sql` | Quais arquivos de `sql/` já rodaram e o hash de cada um. |
+| — | `conferencias_sql` | Contagens antes e depois de SQL que mexem em dados (hoje `023` e `026`), sem dado de paciente. |
+| — | `mini_teste` | Cada teste da assistente feito na página inicial do site. |
+| — | `avisos_internos_dia` | Marca "este aviso interno já foi mandado hoje" (hoje só o teto do mini teste). |
+
+## 7. As colunas do `cadastro`
+
+O `cadastro` veio da antiga planilha: todas as colunas são texto (vazio = `''`) e a chave é `cliente_id`. As gravações
+passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas colunas enviadas.
+
+| Grupo | Colunas (principais) | Quem grava |
+|---|---|---|
+| Contrato e aceite | `razao_social`, `cnpj`, `representante_nome`, `representante_cpf`, `email`, `telefone`, endereço (`_cep`, `_logradouro`...), `_ciclo`, `_forma_pagamento`, `data_aceite`, `versao_termos`, `ip_aceite`, `aceite_dpa`, `_aceite_termos` | 20 (site); `email` e `telefone` também no painel (24) |
+| Plano e valores | `plano` (`Essencial`, `Gestao` ou Enterprise à mão), `valor_mensal`, `valor_setup` | 20 (o servidor decide o preço); 24 (troca de plano) |
+| Etapa | `status`, `modalidade` (teste ou contratado), `ativo` (`SIM` = a IA atende), `onboarding_status`, `token_onboarding`, `onboarding_expira` | 20, 21, 22, 23, 25, 30, 31 |
+| WhatsApp e acesso | `instancia_evolution` e `token_conexao` (22); `inbox_id`, `inbox_id_whatsapp`, `inbox_id_teste`, `website_token`, `numero_whatsapp`, `data_golive`, `token_autoedicao`, `trial_fim` | 22, 23 (e limpos pelo 25 e 31 ao apagar os dados) |
+| Conteúdo da assistente | `nome_exibicao`, `servicos`, `profissionais`, `politica_*`, `tom_de_voz`, `restricoes`, `nunca_dizer`, `gatilhos_*`, `mensagem_fora_horario`, `whatsapp_alerta`, `numeros_sem_ia`, `catalogo_de_vendas`, `resp_tecnico_*`, `aprovacao_*` | 22 (onboarding); 24 (painel, inclusive pelo 13 e pelo 26) |
+| Regras da agenda | `fuso_horario`, `duracao_padrao_min`, `antecedencia_minima_h`, `janela_agendamento_dias`, `buffer_min`, `lembrete_horarios`, `followup_horas`, `pausa_humano_horas`, `link_agendamento*` | 22, 24 |
+| Liga/desliga das funções | 15 colunas `func_*`: documentos, agendamento, briefing, lembretes, fila, feriados, reservio, regras_linguagem (entram `SIM`); reconhecer, tipo_visita, empilhamento, medicos, preconsulta, retorno, reativacao (entram vazias) | 24 (criadas em `sql/006`, `008`, `009`, `010`, `017` e `020`) |
+| Pesquisa e relacionamento | `pesquisa_ativa`, `pesquisa_horas`, `pesquisa_nota_minima`, `link_avaliacao_google`, `retorno_prazo_dias`, `reativacao_dias`, `relac_limite_dia` | 24 |
+| Assistente do dono | `assistente_dono_ativa`, `dono_whatsapp`, `dono_pode_editar`, `briefing_horario`, `briefing_dias` | 24 |
+| Só a equipe RXSync | `dono_limite_dia` (vazio = 60), `franquia_mensagens` (vazio = 5.000), `limitar_franquia`, `interna` (`SIM` = clínica de teste interna, `sql/005`) | Adminer |
+| Cobrança | `asaas_cliente_id`, `asaas_assinatura_id`, `asaas_taxa_id`, `asaas_link`, `asaas_valor`, `asaas_cobranca_em`, `asaas_taxa_em`, `asaas_ultimo_pagamento`, `inadimplencia_aviso`, `suspenso_em`, `cancelar_em` | 30, 31; 24 (`cancelar_em` e troca de valor); 25 |
+| Teste e exclusão | `trial_aviso`, `parado_aviso`, `expurgo_em`, `expurgo_aviso` | 25, 31 |
+
+## 8. Todas as tabelas
+
+| Tabela | O que guarda | Criada em | Grava | Lê | Apagada |
+|---|---|---|---|---|---|
+| `cadastro` | Uma linha por clínica: contrato, etapa, configuração da assistente e cobrança | historico/11 (+ 005, 006, 008, 009, 010, 017, 020) | 20 a 25, 30, 31 | quase todos os workflows | nunca; no fim fica com `status = 'Dados apagados'` e os dados de operação limpos (25 e 31) |
+| `faq` | Perguntas e respostas da clínica | historico/11 | 22 (insere), 23 (liga), 25 e 31 (esvaziam) | 10, 23, 25, 31 | esvaziada no fim (25 e 31), a linha fica |
+| `nichos` | Roteiro e termos por tipo de negócio | historico/11 | ninguém (Adminer) | 10 | — |
+| `agendamentos` | Consultas e bloqueios | historico/01, 07, 09 (+ 007, 010, 013, 021) | 10, 11, 12, 24; 03 corta o trecho da pré-consulta do briefing | 03, 10, 11, 12, 13, 14, 24, 26 | fim do teste ou do contrato (`rx_clinica_apagar`); exclusão no painel |
+| `grade_horarios` | Grade da clínica | historico/02 | 12, 22, 24 | 10, 24; `rx_na_grade` | fim do teste ou do contrato |
+| `fila_espera` | Lista de espera | historico/03 (+ 010, 015, 016) | 10, 11 | 10, 11, 24 | fim do teste ou do contrato; exclusão do paciente |
+| `feriados_regras` | Regras de feriado | historico/10 | ninguém (só o próprio SQL) | 24; `feriado_nome` | — |
+| `feriados_config` | Feriados de cada clínica | historico/10 | 24 | 24; `feriado_nome` | fim do teste ou do contrato |
+| `integracoes_agenda` | Integração com o Reservio | historico/09 | 12 | 12, 24; `rx_modo_medicos` | fim do teste ou do contrato; desconectar no painel |
+| `medicos` | Médicos da clínica (remover = desativar) | 010 | 24 | 10, 11, 13, 14, 24, 26 | fim do teste ou do contrato |
+| `tipos_consulta` | Tipos de consulta por médico | 010 | 24 | 10, 11, 13, 14, 24, 26 | fim do teste ou do contrato |
+| `grade_medicos` | Grade de cada médico | 010 (+ cópia no 011) | 24 | 10, 13, 24; `rx_na_grade` | fim do teste ou do contrato |
+| `funcoes_medico` | Liga/desliga por médico | 010 | 24 | 24; `rx_medico_agenda` | fim do teste ou do contrato |
+| `perguntas_preconsulta` | Perguntas antes de agendar | 017 | 24 | 10, 11, 24 | fim do teste ou do contrato |
+| `respostas_preconsulta` | Respostas do paciente | 017 (+ 018) | 10 | 24, 26 | 03 (90 dias depois da consulta); junto com a consulta; fim do teste ou do contrato |
+| `pacientes` | Cadastro do paciente | 007 (+ 020, 026) | 10, 12, 24 | 10, 11, 14, 24, 26; funções da API | exclusão no painel; fim do teste ou do contrato |
+| `pacientes_juntados` | Código antigo → código que ficou | 026 | 24 (`rx_paciente_juntar`) | `rx_paciente_painel` | fim do teste ou do contrato |
+| `pacientes_exclusoes` | Prova da exclusão (só código, data e origem) | 026 | 24 (`rx_paciente_excluir`) | ninguém | fim do teste ou do contrato |
+| `importacoes_pacientes` | Contagens de cada importação | 026 | 24 (`rx_paciente_importar`) | 24 | fim do teste ou do contrato |
+| `documentos_recebidos` | Fotos e PDFs lidos pela IA | historico/06 | 10; 24 (excluir) | 13 (resumo do dia), 24 | no painel; exclusão do paciente; fim do teste ou do contrato |
+| `relacionamento_envios` | Registro dos avisos de relacionamento | 020 | 14; 10 (convite do Google na resposta) | 10, 14 | 03 (400 dias); fim do teste ou do contrato |
+| `uso_mensagens` | Mensagens por clínica e dia | historico/04, 05 | 10, 11, 13, 14, 28 | 10, 13, 24 | fim do teste ou do contrato |
+| `clinica_ultimo_envio` | Hora do último envio iniciado pela clínica | 022 | 14 e 28 (pelas funções) | as mesmas funções | fim do teste ou do contrato |
+| `api_chaves` | Chaves da API | 019 | Adminer; 26 (último uso) | 26 (`rx_api_autorizar`) | fim do teste ou do contrato |
+| `api_uso` | Registro de cada chamada da API | 019 | 26 | 26 (limites) | 03 (90 dias); fim do teste ou do contrato |
+| `api_envios` | Pedidos de mensagem pela API | 022 | 26 (pedido), 28 (resultado) | 26, 28 | 03 (90 dias); fim do teste ou do contrato |
+| `avisos_destinos` | Endereço e segredo dos avisos | 021 | Adminer | 27; `rx_aviso_ligado` | fim do teste ou do contrato |
+| `avisos_saida` | Fila dos avisos de eventos | 021 | gatilho da agenda; 10, 28 e 24 (pelas funções); 27 (resultado) | 27 | 03 (30 dias); fim do teste ou do contrato |
+| `avisos_teste_recebidos` | O que o receptor de teste recebeu | 021 | 27 | ninguém | 03 (7 dias) |
+| `config_segredos` | Segredos do sistema | historico/09 e `instalacao/` | ninguém (só SQL e Adminer) | 00 (pela função), 02, 12, 23 | — |
+| `deploy_sql` | SQL já aplicados | `instalacao/` | 00 (`rx_aplicar_sql`) | 00 | — |
+| `conferencias_sql` | Contagens de conferência | 023 | só os SQL 023 e 026 | ninguém (consulta à mão) | — |
+| `mini_teste` | Testes do site | historico/08 | 40 | 40 | 40 (90 dias, a cada teste novo) |
+| `avisos_internos_dia` | Aviso interno já mandado hoje | 024 | 40 | 40 | — |
+
+## 9. Funções
+
+| Função | O que faz | Criada em | Quem chama |
+|---|---|---|---|
+| `rx_texto` | Converte um valor JSON em texto (nulo vira vazio) | historico/11, 002 | `rx_tabela_*` |
+| `rx_tabela_atualizar` | Atualiza `cadastro`, `faq` ou `nichos` só nas colunas enviadas | 002 | 20, 21, 22, 23, 24, 25, 30, 31 |
+| `rx_tabela_inserir` | Insere (no `cadastro`, atualiza se o `cliente_id` já existe) | 002 | 20, 22 |
+| `rx_planilha_atualizar`, `rx_planilha_inserir` | As antigas, aposentadas | historico/11 | ninguém |
+| `rx_aplicar_sql` | Roda um arquivo de `sql/` uma vez, se o token vale | `instalacao/` | 00 |
+| `pascoa` | Data da Páscoa de um ano | historico/10 | `feriado_nome`; 24 |
+| `feriado_nome` | Nome do feriado em que a clínica não atende naquele dia | historico/10 | 10, 14 |
+| `rx_tel_chave` | Telefone em DDD + 8 finais | 007 | 10, 11, 12, 14, 24, 26 e várias funções |
+| `rx_novo_paciente_id` | Sorteia um código `P-xxxxx` livre | 007 | 10, 24; funções de paciente |
+| `rx_json_seguro` | Lê texto como JSON sem dar erro | 017 | 10 |
+| `rx_modo_medicos` | O modo médicos está valendo? | 012 | 10, 11, 13, 24 |
+| `rx_medico_agenda` | A IA pode marcar com este médico? | 012 | 10, 11, 24 |
+| `rx_na_grade` | O horário cabe na grade (da clínica ou do médico)? | 012 | 10, 24 |
+| `rx_ocupado` | Já existe consulta nesse horário? | 012 | 10, 11, 24 |
+| `rx_api_chave_criar`, `rx_api_chave_revogar` | Cria e revoga chave da API | 019 | equipe no Adminer |
+| `rx_api_autorizar` | Confere a chave, o plano e os limites e registra o uso | 019 | 26 |
+| `rx_hmac_sha256` | Assinatura HMAC-SHA256 sem extensão | 021 | 27 |
+| `rx_aviso_destino_definir`, `rx_aviso_destino_desligar` | Liga e desliga o destino dos avisos | 021 | equipe no Adminer |
+| `rx_aviso_ligado` | A clínica pode receber avisos agora? | 021 | 27; `rx_aviso_registrar`; gatilho |
+| `rx_aviso_registrar` | Põe um aviso na fila, nunca dá erro | 021 | 10, 28; `rx_paciente_juntar`, `rx_paciente_excluir` |
+| `rx_aviso_iso`, `rx_aviso_consulta` | Data no fuso da clínica e dados mínimos da consulta para o aviso | 021 | gatilho; `rx_api_mensagem` |
+| `rx_aviso_agenda` | Função do gatilho de `agendamentos` | 021 | gatilhos `rx_aviso_agenda_insert` e `rx_aviso_agenda_update` |
+| `rx_reservar_envio`, `rx_marcar_envio` | Intervalo mínimo entre mensagens que a clínica inicia | 022 | 14, 28 |
+| `rx_nao_contatar` | O telefone pediu SAIR? | 022 | 28; `rx_api_mensagem` |
+| `rx_api_mensagem` | Pede e consulta mensagem pela API (limite, SAIR, repetição) | 022 | 26 |
+| `rx_paciente_achar_criar` | Acha ou cria o paciente pela clínica + telefone + nome | 023, refeita no 026 | 12 |
+| `rx_texto_busca` | Nome sem acento, minúsculas e espaços simples | 026 | funções de paciente |
+| `rx_data_segura` | Lê `AAAA-MM-DD` sem dar erro | 026 | funções de paciente |
+| `rx_tel_conversou_em` | Quando o telefone conversou com a clínica pela primeira vez | 026 | 24; funções de paciente |
+| `rx_marcar_conversou` | Marca `conversou_em` em quem mandou mensagem | 026 | 10 |
+| `rx_paciente_importar` | Importa até 500 linhas (prévia ou gravação) | 026 | `rx_paciente_painel` |
+| `rx_importacao_desfazer` | Desfaz uma importação em até 7 dias | 026 | `rx_paciente_painel` |
+| `rx_paciente_juntar` | Junta dois pacientes | 026 | `rx_paciente_painel` |
+| `rx_paciente_excluir` | Exclui o paciente e anonimiza as consultas passadas | 026 | `rx_paciente_painel` |
+| `rx_paciente_painel` | Todas as ações da aba Pacientes | 026 | 24 (também pelo 13, `ver_paciente`) |
+| `rx_clinica_apagar` | Apaga todos os dados da clínica, menos o `cadastro` e a `faq` | 026 | 25, 31 |
+
+**Gatilhos:** `rx_aviso_agenda_insert` (depois de inserir em `agendamentos`) e `rx_aviso_agenda_update` (depois de mudar
+`status`, `inicio`, `fim`, `medico_id` ou `tipo_consulta_id`). Só registram algo para clínica com destino de avisos
+ligado; qualquer erro dentro deles vira só um aviso no log, e a consulta é gravada mesmo assim.
+
+## 10. Prazos de guarda e limpeza automática
+
+| Dado | Quando sai | Quem apaga |
+|---|---|---|
+| Respostas da pré-consulta e o trecho "Pré-consulta:" do briefing | 90 dias depois da consulta | 03, todo dia às 3h13 |
+| Registro de uso da API | 90 dias | 03 |
+| Registro dos avisos de relacionamento | 400 dias | 03 |
+| Fila de avisos de eventos / avisos do receptor de teste | 30 dias / 7 dias | 03 |
+| Pedidos de mensagem pela API | 90 dias (o texto sai assim que o pedido termina, no 28) | 03 e 28 |
+| Mini teste do site | 90 dias | 40, a cada teste novo |
+| Todos os dados de uma clínica (menos `cadastro` e `faq`) | Teste encerrado há 15 dias, cadastro parado 30 dias sem conectar, ou 15 dias depois do fim do contrato | 25 e 31 (`rx_clinica_apagar`), depois de um aviso no Telegram |
+| Um paciente | A pedido, na aba Pacientes | 24 (`rx_paciente_excluir`) |
+| Sem limpeza automática | `uso_mensagens`, `documentos_recebidos` (enquanto durar o contrato), `avisos_internos_dia`, `conferencias_sql`, `deploy_sql` | — |
+
+## Pontos de atenção
+
+Só anotações; nada foi corrigido.
+
+1. **Quase nada tem chave estrangeira.** `cliente_id`, `paciente_id`, `medico_id` em `agendamentos` e na fila,
+   `chave_id` em `api_uso` e todas as ligações com o `cadastro` são só pelo valor. Dá para gravar um código que não
+   existe; quem protege são os workflows e as funções.
+2. **Duas regras de nome de paciente.** A aba Pacientes compara nomes sem acento (`rx_texto_busca`); a IA (10), a agenda
+   do painel (24) e o Reservio (`rx_paciente_achar_criar`) comparam com acento (`lower(btrim)`). O `sql/026` diz que é de
+   propósito (decisão P5): "José" e "Jose" viram dois pacientes, e a clínica junta. Fica como regra que pode divergir.
+3. **A regra de feriado está em dois lugares.** O 24 (agenda › Feriados) refaz em SQL a mesma comparação do
+   `feriado_nome` (data fixa ou Páscoa, ordem nacional › estadual › municipal › facultativo). Se uma mudar, a outra
+   precisa acompanhar.
+4. **Eventos dos avisos documentados pela metade.** O comentário de `avisos_saida.evento` (`sql/021`) lista 5 eventos;
+   o banco também grava `mensagem_enviada` e `mensagem_nao_enviada` (28) e `paciente_juntado` e `paciente_excluido`
+   (`sql/026`). O `docs/api.md` não cita os dois de paciente.
+5. **Intervalo entre mensagens da clínica com três números.** O `sql/022` fala em "1,5 a 3 minutos" no cabeçalho e "menos
+   de 1 minuto" no comentário da tabela; a função aceita no mínimo 60 s; o 14 usa 90 s e o 28 usa de 90 a 180 s.
+6. **`pacientes_exclusoes` some no fim do contrato.** `rx_clinica_apagar` apaga a prova de que um pedido de exclusão
+   foi atendido junto com o resto. Combina com "apagar tudo" (decisão P7), mas a prova deixa de existir.
+7. **A FAQ não é apagada, só esvaziada.** No fim do teste ou do contrato, 25 e 31 deixam pergunta e resposta vazias e
+   `ativo = 'NAO'`; as linhas ficam. E só as linhas com o marcador `onb-CLI-xxx-` são esvaziadas.
+8. **Tabelas sem workflow que leia ou grave:** `nichos` (ninguém grava), `conferencias_sql` (só os SQL 023 e 026),
+   `pacientes_exclusoes` e `avisos_teste_recebidos` (ninguém lê). As funções `rx_planilha_*` continuam no banco sem uso.
+9. **Datas em texto e em formatos diferentes no `cadastro`.** `data_aceite` é gravada como `dd/mm/aaaa, hh:mm:ss` (20)
+   e `trial_fim`, `expurgo_em` etc. como `AAAA-MM-DD`; o 25 aceita os dois formatos, mas qualquer código novo precisa
+   lembrar disso.
+10. **Cabeçalhos do `sql/historico` desatualizados.** "Usada pelos workflows ..." não inclui os workflows mais novos
+    (ex.: `uso_mensagens` também é gravada pelo 14 e pelo 28; `agendamentos` também é lida pelo 03, 14 e 26).
+11. **Documentação lista menos tabelas do que existem.** O `CLAUDE.md` cita 13 tabelas e as `demo_*`; o banco tem 34 da
+    RXSync. O `sql/historico/10_feriados.sql` usa `BEGIN`/`COMMIT`, o que o `CLAUDE.md` pede para evitar (a pasta não
+    roda pela publicação, e o `aplicar_sql.mjs` tira essas linhas soltas).
+12. **Só por um projeto Enterprise:** as tabelas `demo_config`, `demo_dispositivos`, `demo_escopo`, `demo_eventos` e
+    `demo_respostas` e as funções `demo_gravar_eventos`, `demo_salvar`, `demo_ler`, `demo_texto`, `demo_codigo` e
+    `demo_usuario` (`sql/025`, workflow 42). Não detalhadas.
