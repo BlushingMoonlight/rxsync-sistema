@@ -15,24 +15,24 @@ Nome sempre no formato **`NN - Área - Nome`**. O número diz a área:
 | 02 | Sistema - Notificações no Telegram | distribui os avisos internos entre os bots do Telegram |
 | 03 | Sistema - Limpeza de dados | todo dia às 3h13, apaga dados com prazo vencido (respostas da pré-consulta 90 dias depois da consulta; registro de uso da API depois de 90 dias; registro de avisos depois de 400 dias; fila de avisos de eventos depois de 30 dias e avisos do receptor de teste depois de 7; pedidos de envio da API depois de 90 dias) |
 | **10–19 · Atendimento** | | |
-| 10 | Atendimento - IA de atendimento | a assistente que conversa com os pacientes no WhatsApp |
+| 10 | Atendimento - IA de atendimento | a assistente que conversa com os pacientes no WhatsApp (e anota quem já conversou com a clínica) |
 | 11 | Atendimento - Lembretes e fila de espera | lembretes de consulta, vagas da lista de espera e pesquisa de satisfação (no máximo 1 a cada 30 dias por paciente) |
 | 12 | Atendimento - Integração de agenda | sincroniza a agenda com a Reservio |
 | 13 | Atendimento - Assistente do dono | assistente de gestão do médico (painel e WhatsApp) |
-| 14 | Atendimento - Relacionamento | avisos de retorno vencido e convites para quem sumiu (Gestão, botões no painel) e convite do Google 2 dias depois da pesquisa sem resposta |
+| 14 | Atendimento - Relacionamento | avisos de retorno vencido e convites para quem sumiu (Gestão, botões no painel) e convite do Google 2 dias depois da pesquisa sem resposta, só para quem já conversou com a clínica |
 | **20–29 · Clientes** | | |
 | 20 | Clientes - Cadastro | contratação e teste grátis vindos do site |
 | 21 | Clientes - Liberar onboarding | manda o link do formulário de implantação |
 | 22 | Clientes - Receber onboarding | recebe o formulário de implantação |
 | 23 | Clientes - Conexão e go-live | conecta o WhatsApp da clínica e coloca no ar |
-| 24 | Clientes - Painel do cliente | o painel de autoedição do cliente |
-| 25 | Clientes - Controle do teste grátis | avisos, fim e conversão do teste de 7 dias |
+| 24 | Clientes - Painel do cliente | o painel de autoedição do cliente (inclui a aba Pacientes do Gestão: busca, ficha, juntar, excluir e importação; regras em `rx_paciente_painel`, sql/026) |
+| 25 | Clientes - Controle do teste grátis | avisos, fim e conversão do teste de 7 dias (apaga todos os dados da clínica 15 dias depois do fim, `rx_clinica_apagar`) |
 | 26 | Clientes - API para extensões | API das clínicas Enterprise (chave, paciente, leitura da agenda); ver `docs/api.md` |
 | 27 | Clientes - Avisos de eventos | avisa o sistema da clínica Enterprise (agendou, remarcou, cancelou, encaminhado, mensagem da equipe), com assinatura e novas tentativas; ver `docs/api.md` |
 | 28 | Clientes - Envio de mensagens | envia as mensagens pedidas pela API (`mensagem_enviar`) da clínica Enterprise, com fila, limites e intervalo entre mensagens; ver `docs/api.md` |
 | **30–39 · Financeiro** | | |
 | 30 | Financeiro - Cobrança Asaas | cria cobranças e recebe os pagamentos do Asaas |
-| 31 | Financeiro - Gestão de assinantes | atrasos, suspensão, cancelamento e resumo do dia |
+| 31 | Financeiro - Gestão de assinantes | atrasos, suspensão, cancelamento e resumo do dia (apaga todos os dados da clínica 15 dias depois do fim do contrato, `rx_clinica_apagar`) |
 | **40–49 · Site** | | |
 | 40 | Site - Mini teste | o teste da assistente na página inicial |
 | 41 | Site - E-mail e formulário | e-mails de contato e pedidos de demonstração |
@@ -50,7 +50,7 @@ Nos textos, um workflow é citado pelo número ("o workflow 30").
 | `sql/` | mudanças do banco, numeradas (`001_assunto.sql`) | cada arquivo roda **uma vez**, em ordem, inteiro ou nada |
 | `sql/historico/` | a estrutura do banco até a criação do repositório, um arquivo por assunto (`01_…` a `11_…`), no mesmo modelo dos novos | nada (registro e instalação do zero) |
 | `instalacao/` | o que foi configurado uma única vez | nada |
-| `scripts/` | publicação, cópia diária, conferência e simulação local de workflow (`simular_workflow.mjs`, só em banco local) | — |
+| `scripts/` | publicação, cópia diária, conferência e simulação local de workflow (`simular_workflow.mjs`, só em banco local; cenários em `scripts/cenarios/`, e os da aba Pacientes usam os dados de `24_pacientes_dados.sql`) | — |
 
 Ordem da publicação: o workflow 00 (se mudou), depois o SQL, depois os outros workflows. Se o SQL falhar, nenhum workflow é publicado.
 
