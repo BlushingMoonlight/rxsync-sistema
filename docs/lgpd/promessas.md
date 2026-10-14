@@ -12,7 +12,7 @@ está a prova. O Anexo II, item 12, deixa a clínica pedir essas provas uma vez 
 |---|---|---|---|---|---|
 | 1 | Backup diário das bases, com pelo menos 7 dias | Termos 6.5; Anexo II 7; Política 8 | ❓ | Nada no repositório; a cópia diária é só dos workflows | #100 |
 | 2 | Cópias de segurança cifradas e fora da produção | Anexo II 7; Política 10 | ❓ | Idem | #100 |
-| 3 | TLS 1.2 ou superior em todas as conexões externas | Anexo II 7; Política 10 | 🟡 | Todos os endereços usam `https`; versão do TLS a conferir; o n8n depende do DNS do sslip.io | #90 |
+| 3 | TLS 1.2 ou superior em todas as conexões externas | Anexo II 7; Política 10 | 🟡 | Todos os endereços usam `https`; versão do TLS a conferir; o n8n depende do DNS do sslip.io, risco aceito pelo Jean (DEC-052) | #90, #104 |
 | 4 | Bancos sem exposição à rede pública | Anexo II 7; Política 10 | ❓ | Postgres e Adminer: a conferir | #101, #105 |
 | 5 | Separação lógica por cliente | Anexo II 7; Política 10 | ✅ | O cliente vem sempre do token ou da chave, nunca do pedido (workflows 13, 24 e 26; #7, itens 1 e 5; DEC-031) | — |
 | 6 | Acesso individualizado e de menor privilégio | Anexo II 7; Política 10 | ❌ | Painel: um link para a clínica inteira | #92, #101 |
