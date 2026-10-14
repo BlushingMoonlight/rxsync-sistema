@@ -2403,12 +2403,12 @@
       "alwaysOutputData": true,
       "onError": "continueRegularOutput",
       "position": [
-        896,
+        -336,
         560
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Decisão do Jean (14/10/2026, P7): mensagens de relacionamento (workflow 14) só vão a quem já conversou com a clínica.\n-- Toda mensagem de paciente marca conversou_em em todos os pacientes deste telefone (DDD + 8 finais) que ainda não tinham.\n-- Roda antes do silêncio humano: mesmo quando a IA fica quieta, a pessoa conversou. Nunca dá erro (sql/026).\nSELECT rx_marcar_conversou($1::text, $2::text) AS marcados;",
+        "query": "-- Decisão do Jean (14/10/2026, P7): mensagens de relacionamento (workflow 14) só vão a quem já conversou com a clínica.\n-- Toda mensagem de paciente marca conversou_em em todos os pacientes deste telefone (DDD + 8 finais) que ainda não tinham.\n-- Roda logo depois de separar o dono e antes da franquia do mês e do silêncio humano: mesmo quando a IA fica quieta\n-- (clínica acima da franquia ou equipe na conversa), a pessoa conversou. Nunca dá erro (sql/026).\nSELECT rx_marcar_conversou($1::text, $2::text) AS marcados;",
         "options": {
           "queryReplacement": "={{ [ $('Ler cadastro').first().json.cliente_id, ($('Webhook').first().json.body.conversation?.meta?.sender?.phone_number || $('Webhook').first().json.body.sender?.phone_number || '') ] }}"
         }
@@ -3378,7 +3378,7 @@
         ],
         [
           {
-            "node": "Uso do mês",
+            "node": "Marcar que conversou",
             "type": "main",
             "index": 0
           }
@@ -3495,7 +3495,7 @@
         ],
         [
           {
-            "node": "Marcar que conversou",
+            "node": "Buscar histórico",
             "type": "main",
             "index": 0
           }
@@ -3517,7 +3517,7 @@
       "main": [
         [
           {
-            "node": "Buscar histórico",
+            "node": "Uso do mês",
             "type": "main",
             "index": 0
           }
