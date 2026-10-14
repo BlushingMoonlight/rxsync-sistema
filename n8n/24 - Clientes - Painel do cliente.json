@@ -1661,12 +1661,12 @@
     {
       "id": "19fc1d5f-b5e9-44b8-9f40-e76362c2955a",
       "name": "Montar consulta de pacientes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
       "position": [
         224,
         2400
       ],
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
       "parameters": {
         "jsCode": "// Aba Pacientes (Projeto 1, itens 210 e 211; plano Gestão Inteligente, sempre ligada nele). A regra fica no banco, em\n// rx_paciente_painel (sql/026): aqui só conferimos o plano, a ação e o formato, e mandamos ao banco apenas os campos\n// conhecidos de cada ação. cliente_id vem do token já validado, nunca do navegador.\nconst c = $input.first().json, a = c.acao, cid = c.cliente_id;\nconst d = c.dados && typeof c.dados === 'object' && !Array.isArray(c.dados) ? c.dados : {};\n// Quem fez (origem do aviso de evento do Enterprise): a API e o assistente do dono dizem no corpo; o resto é o painel.\nconst ORIGEM = ['api', 'assistente'].includes(String((($('Webhook').first().json || {}).body || {}).origem || '')) ? String($('Webhook').first().json.body.origem) : 'painel';\nconst ACOES = { paciente_listar: 'listar', paciente_ver: 'ver', paciente_salvar: 'salvar', paciente_duplicados: 'duplicados',\n  paciente_juntar: 'juntar', paciente_excluir: 'excluir', paciente_nao_contatar: 'nao_contatar', paciente_importar: 'importar',\n  paciente_importacao_desfazer: 'importacao_desfazer', paciente_importacoes: 'importacoes' };\nconst recusa = (erro, mensagem) => [{ json: { query: \"SELECT json_build_object('ok',false,'erro',$1::text,'mensagem',NULLIF($2::text,'')) AS data;\", params: [erro, mensagem || ''] } }];\nif (!Object.prototype.hasOwnProperty.call(ACOES, a)) return recusa('acao');\n// Plano: o cadastro de pacientes é só do Gestão Inteligente. O servidor recusa no Essencial, até a lista.\nif (/^essencial/i.test(String(c.plano || ''))) return recusa('plano', 'O cadastro de pacientes faz parte do plano Gestão Inteligente. Você pode mudar de plano em Conta › Plano e pagamento.');\nconst t = (v, m) => String(v == null ? '' : v).trim().slice(0, m);\nconst cod = v => { const x = t(v, 20).toUpperCase(); return /^P-[A-Z0-9]{3,12}$/.test(x) ? x : null; };\nconst num = v => /^\\d{1,15}$/.test(String(v == null ? '' : v)) ? String(v) : '';\nlet dados = null;\nif (a === 'paciente_listar') dados = { busca: t(d.busca, 80), filtro: t(d.filtro, 30), pagina: /^\\d{1,4}$/.test(String(d.pagina ?? '')) ? String(d.pagina) : '0' };\nelse if (['paciente_ver', 'paciente_excluir', 'paciente_nao_contatar'].includes(a)) {\n  if (!cod(d.paciente_id)) return recusa('dados');\n  dados = { paciente_id: cod(d.paciente_id) };\n  if (a === 'paciente_excluir') dados.confirmar = d.confirmar === true;\n  if (a === 'paciente_nao_contatar') { if (typeof d.marcar !== 'boolean') return recusa('dados'); dados.marcar = d.marcar; dados.frase = t(d.frase, 120); }\n} else if (a === 'paciente_salvar') {\n  if (d.paciente_id != null && d.paciente_id !== '' && !cod(d.paciente_id)) return recusa('dados');\n  // Os limites de verdade (nome 120, observação 300...) são conferidos no banco; aqui só cortamos o exagero.\n  dados = { paciente_id: cod(d.paciente_id) || '', nome: t(d.nome, 200), telefone: t(d.telefone, 40), email: t(d.email, 200),\n            data_nascimento: t(d.data_nascimento, 10), observacao: t(d.observacao, 1000) };\n} else if (a === 'paciente_juntar') {\n  if (!cod(d.fica) || !cod(d.sai)) return recusa('dados');\n  dados = { fica: cod(d.fica), sai: cod(d.sai) };\n} else if (a === 'paciente_importar') {\n  // Lotes de até 500 linhas; o painel manda vários lotes seguidos (importacao_id a partir do 2º). Só a planilha, por aqui.\n  if (t(d.origem, 20) !== 'planilha' || typeof d.gravar !== 'boolean' || !Array.isArray(d.linhas) || d.linhas.length > 500) return recusa('dados', 'Envie até 500 linhas por vez.');\n  dados = { origem: 'planilha', gravar: d.gravar, importacao_id: num(d.importacao_id),\n    linhas: d.linhas.map((l, i) => l && typeof l === 'object' && !Array.isArray(l)\n      ? { linha: t(l.linha ?? i + 1, 10), nome: t(l.nome, 200), telefone: t(l.telefone, 40), email: t(l.email, 200), nascimento: t(l.nascimento, 10), observacao: t(l.observacao, 1000) }\n      : { linha: String(i + 1) }) };\n} else if (a === 'paciente_importacao_desfazer') {\n  if (!num(d.importacao_id)) return recusa('dados');\n  dados = { importacao_id: num(d.importacao_id) };\n} else dados = {};\nreturn [{ json: { query: 'SELECT rx_paciente_painel($1::text, $2::text, $3::text::jsonb, $4::text) AS data;', params: [cid, ACOES[a], JSON.stringify(dados), ORIGEM] } }];\n"
       }
@@ -1674,12 +1674,12 @@
     {
       "id": "f3282e48-5e4d-4dee-8b85-e18d1857cfbb",
       "name": "Executar consulta de pacientes",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
       "position": [
         448,
         2400
       ],
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
       "parameters": {
         "operation": "executeQuery",
         "query": "{{ $json.query }}",
@@ -1697,12 +1697,12 @@
     {
       "id": "fbe73f34-969b-43cf-8123-2e90c93528c6",
       "name": "Responder pacientes",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
       "position": [
         672,
         2400
       ],
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1,
       "parameters": {
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify({ ok: true, data: $json.data }) }}",
@@ -1712,13 +1712,13 @@
     {
       "id": "c5fea521-c464-4955-a739-6ef0b67fa942",
       "name": "Aviso de pacientes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "onError": "continueRegularOutput",
       "position": [
         672,
         2560
       ],
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "onError": "continueRegularOutput",
       "parameters": {
         "jsCode": "// Aviso interno (Telegram) do que a clínica fez na aba Pacientes. Provisório, como os outros avisos do painel.\n// Só contagens: nunca nome, telefone nem código de paciente. Importação: só no 1º lote gravado (o painel manda vários).\nconst c = $('Achar pelo token').first().json;\nconst nome = (c.assin || {}).nome_exibicao || (c.editaveis || {}).nome_exibicao || c.cliente_id;\nconst quem = `${nome} (${c.cliente_id})`;\nconst a = c.acao, d = c.dados || {};\nconst r = ($json && $json.data) || {};\nlet o = '';\nif (!r.ok) return [];\nif (a === 'paciente_salvar' && r.novo) o = '👤 Paciente cadastrado à mão';\nelse if (a === 'paciente_juntar') o = `🔀 Dois pacientes juntados (${r.consultas || 0} consulta(s) passaram para o que ficou)`;\nelse if (a === 'paciente_excluir') o = `🗑️ Paciente excluído a pedido (${r.consultas_anonimizadas || 0} consulta(s) anonimizada(s))`;\nelse if (a === 'paciente_importar' && d.gravar === true && !d.importacao_id) o = `📥 Importação de pacientes começou (1º lote: ${r.novos || 0} novo(s), ${r.existentes || 0} já cadastrado(s), ${r.erros || 0} com erro)`;\nelse if (a === 'paciente_importacao_desfazer') o = `↩️ Importação de pacientes desfeita (${r.removidos || 0} removido(s), ${r.mantidos || 0} mantido(s))`;\nif (!o) return [];\nreturn [{ json: { texto: `${o}\\n\\n${quem}` } }];\n"
       }
@@ -1726,13 +1726,13 @@
     {
       "id": "dff1e35c-f7fe-4ad2-a802-1c8a4a504ed1",
       "name": "Notificar (pacientes)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
       "position": [
         896,
         2560
       ],
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "onError": "continueRegularOutput",
       "parameters": {
         "method": "POST",
         "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",

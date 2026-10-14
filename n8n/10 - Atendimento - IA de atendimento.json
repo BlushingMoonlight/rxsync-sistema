@@ -2400,12 +2400,12 @@
       "name": "Marcar que conversou",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         896,
         560
       ],
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput",
       "parameters": {
         "operation": "executeQuery",
         "query": "-- Decisão do Jean (14/10/2026, P7): mensagens de relacionamento (workflow 14) só vão a quem já conversou com a clínica.\n-- Toda mensagem de paciente marca conversou_em em todos os pacientes deste telefone (DDD + 8 finais) que ainda não tinham.\n-- Roda antes do silêncio humano: mesmo quando a IA fica quieta, a pessoa conversou. Nunca dá erro (sql/026).\nSELECT rx_marcar_conversou($1::text, $2::text) AS marcados;",
