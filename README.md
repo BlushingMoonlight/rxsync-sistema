@@ -13,7 +13,9 @@ Nome sempre no formato **`NN - Área - Nome`**. O número diz a área:
 | 00 | Sistema - Aplicar SQL (GitHub) | recebe do GitHub os arquivos de `sql/` e roda no banco |
 | 01 | Sistema - Alerta de erro | avisa no Telegram quando qualquer workflow falha |
 | 02 | Sistema - Notificações no Telegram | distribui os avisos internos entre os bots do Telegram |
-| 03 | Sistema - Limpeza de dados | todo dia às 3h13, apaga dados com prazo vencido (respostas da pré-consulta 90 dias depois da consulta; registro de uso da API depois de 90 dias; registro de avisos depois de 400 dias; fila de avisos de eventos depois de 30 dias e avisos do receptor de teste depois de 7; pedidos de envio da API depois de 90 dias) |
+| 03 | Sistema - Limpeza de dados | todo dia às 3h13, apaga dados com prazo vencido (respostas da pré-consulta 90 dias depois da consulta; registro de uso da API depois de 90 dias; registro de avisos depois de 400 dias; fila de avisos de eventos depois de 30 dias e avisos do receptor de teste depois de 7; pedidos de envio da API depois de 90 dias; Central: registro 12 meses, avisos e falhas 90 dias, pedidos de demonstração 180 dias, indicadores 25 meses) |
+| 04 | Sistema - Central do administrador | a Central RXSync (`rxsync.com.br/central/`): entrada com senha e código, telas e edições; não guarda execuções (`docs/mapa/central.md`) |
+| 05 | Sistema - Coleta da central | foto diária dos indicadores, estado do WhatsApp a cada 10 minutos e dados do GitHub (Action `central.yml`) |
 | **10–19 · Atendimento** | | |
 | 10 | Atendimento - IA de atendimento | a assistente que conversa com os pacientes no WhatsApp (e anota quem já conversou com a clínica) |
 | 11 | Atendimento - Lembretes e fila de espera | lembretes de consulta, vagas da lista de espera e pesquisa de satisfação (no máximo 1 a cada 30 dias por paciente) |
@@ -50,7 +52,7 @@ Nos textos, um workflow é citado pelo número ("o workflow 30").
 | `sql/` | mudanças do banco, numeradas (`001_assunto.sql`) | cada arquivo roda **uma vez**, em ordem, inteiro ou nada |
 | `sql/historico/` | a estrutura do banco até a criação do repositório, um arquivo por assunto (`01_…` a `11_…`), no mesmo modelo dos novos | nada (registro e instalação do zero) |
 | `instalacao/` | o que foi configurado uma única vez | nada |
-| `scripts/` | publicação, cópia diária, conferência e simulação local de workflow (`simular_workflow.mjs`, só em banco local; cenários em `scripts/cenarios/`, e os da aba Pacientes usam os dados de `24_pacientes_dados.sql`) | — |
+| `scripts/` | publicação, cópia diária, conferência e simulação local de workflow (`simular_workflow.mjs`, só em banco local; cenários em `scripts/cenarios/`, e os da aba Pacientes usam os dados de `24_pacientes_dados.sql`; os da Central usam `04_central_dados.sql`, e `--falhar="Nó"` prova o que acontece quando um nó falha) | — |
 
 Ordem da publicação: o workflow 00 (se mudou), depois o SQL, depois os outros workflows. Se o SQL falhar, nenhum workflow é publicado.
 

@@ -1,0 +1,17 @@
+{
+  "_sobre": "Workflow 02: o bot Alertas e o banco falham. Esperado: o aviso sai pelo Bot reserva; a gravação falha e a execução termina normalmente.",
+  "inicio": "Receber aviso",
+  "itens": [
+    {
+      "body": {
+        "categoria": "alertas",
+        "texto": "🔁 Integração (CLI-007): conflito ao enviar para o Reservio. Maria da Silva, seg 14/10 10:00."
+      },
+      "headers": {}
+    }
+  ],
+  "falhar": [
+    "Bot Alertas",
+    "Gravar aviso (central)"
+  ]
+}

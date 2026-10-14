@@ -19,8 +19,8 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
 - **Para que serve:** tudo o que roda por trás da RXSync. Workflows do n8n, mudanças do banco (Postgres), scripts de
   publicação, o mapa do sistema, o registro de decisões e todas as Issues (inclusive as que são corrigidas no site).
 - **Pastas principais:**
-  - `n8n/`: um arquivo por workflow (23);
-  - `sql/`: mudanças do banco numeradas (`001` a `026`);
+  - `n8n/`: um arquivo por workflow (25);
+  - `sql/`: mudanças do banco numeradas (`001` a `027`);
   - `sql/historico/`: a estrutura do banco até a criação do repositório;
   - `instalacao/`: o que foi configurado uma vez;
   - `scripts/`: publicação, cópia diária, conferência e simulador local;
@@ -46,8 +46,14 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
   | GitHub Actions (`GITHUB_TOKEN`) | robô | `backup.yml` grava na `main` como **rxsync-backup** (`backup@rxsync.com.br`); as outras Actions leem |
   | Segredo `N8N_URL` | segredo das Actions | endereço do n8n |
   | Segredo `N8N_API_KEY` | segredo das Actions | **controle total do n8n** (criar, mudar e ligar workflows; usa todas as credenciais) |
-  | Segredo `DEPLOY_TOKEN` | segredo das Actions | **roda qualquer SQL no banco** pelo `/webhook/aplicar-sql` e manda aviso pelo `/notificar-github` (#95) |
+  | Segredo `DEPLOY_TOKEN` | segredo das Actions | **roda qualquer SQL no banco** pelo `/webhook/aplicar-sql` e manda aviso pelo `/notificar-github` (#95); também manda os dados do GitHub à Central (`/webhook/central-github`, Action `central.yml`, DEC-060) |
 
+- **Central RXSync** (`rxsync.com.br/central/`, workflow 04, DEC-053 e DEC-054): acesso administrativo do Jean à
+  operação (clientes, dinheiro, uso, sistema, avisos e, com as chaves ligadas, edições de limites, onboarding, chaves da
+  API e avisos de eventos). Senha + código de 6 dígitos do app Senhas, códigos de recuperação, sessão de 8 horas ou 30
+  minutos sem uso, registro de 12 meses e aviso de toda entrada no Telegram. O segredo do código fica na credencial
+  **"TOTP Central"** do n8n (criada pelo Jean no primeiro acesso). Desbloqueio de emergência só por SQL num PR
+  (`rx_central_reiniciar`).
 - **Plano do GitHub: gratuito.** Num repositório privado, isso quer dizer que não há proteção da `main` nem busca
   automática de segredos. As regras do `CLAUDE.md` (tudo por PR, Merge só do Jean) fazem esse papel.
 
@@ -113,6 +119,7 @@ abaixo. Se algum dia precisar mudar, cada linha é editada à mão. **Edite o en
 | Sistema do cliente Enterprise | `/webhook/api` | 26 | quem cuida daquele sistema |
 | Receptor de teste dos avisos (só a clínica interna) | `/webhook/avisos-teste` | 27 | `avisos_destinos` (por SQL num PR) |
 | Variáveis do n8n no Dokploy (`WEBHOOK_URL`, `N8N_EDITOR_BASE_URL`) | link da execução nos alertas do 01 | 01 | Dokploy › serviço do n8n › Environment |
+| Action `central.yml` (GitHub) | `/webhook/central-github` | 05 | usa o segredo `N8N_URL` |
 
-O site (`rxsync`) chama o n8n direto das páginas; a conferência do site aceita só esse endereço. Nenhum e-mail enviado
+O site (`rxsync`) chama o n8n direto das páginas (a Central, `central/`, chama `/webhook/central`); a conferência do site aceita só esse endereço. Nenhum e-mail enviado
 aos clientes leva o endereço do n8n (os links vão para páginas do `rxsync.com.br`).

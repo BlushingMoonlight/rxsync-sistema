@@ -1,0 +1,19 @@
+{
+  "_sobre": "Workflow 04: ação fora da lista. Esperado: {ok: false, 'Ação inválida.'} sem tocar no banco.",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "apagar_tudo",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "seguir": true
+}

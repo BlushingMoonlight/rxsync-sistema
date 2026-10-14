@@ -1,0 +1,19 @@
+{
+  "_sobre": "Workflow 41 com o banco ligado: Notificar, depois Gravar pedido (telefone só com dígitos) e a resposta {ok: true}. Confira: SELECT * FROM pedidos_demonstracao;",
+  "inicio": "Formulário do site",
+  "itens": [
+    {
+      "body": {
+        "nome": "Teste Central",
+        "clinica": "Clínica Exemplo",
+        "email": "teste@exemplo.com",
+        "telefone": "(48) 99999-0000",
+        "software_gestao": "Nenhum",
+        "plano_interesse": "Gestão"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ]
+}

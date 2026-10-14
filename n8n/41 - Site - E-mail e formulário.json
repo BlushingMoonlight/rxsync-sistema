@@ -151,7 +151,7 @@
         320
       ],
       "parameters": {
-        "jsCode": "// Pedido de demonstração do formulário do index (antes ia para o Formspree).\nconst origem = $json.headers?.['x-rxsync-origem'] || '';\nconst b = $json.body || {};\nconst t = (v, max) => String(v == null ? '' : v).replace(/\\s+/g, ' ').trim().slice(0, max);\nconst nome = t(b.nome, 120), clinica = t(b.clinica, 120), email = t(b.email, 160).toLowerCase(), telefone = t(b.telefone, 30);\nif (origem !== 'rxsync-site-2026') return [{ json: { ok: false, mensagem: 'Requisição não reconhecida.', avisar: false } }];\nif (!nome || !clinica || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || telefone.replace(/\\D/g, '').length < 10)\n  return [{ json: { ok: false, mensagem: 'Confira nome, clínica, e-mail e WhatsApp.', avisar: false } }];\nconst dig = telefone.replace(/\\D/g, '');\nconst wa = 'https://wa.me/' + (dig.length <= 11 ? '55' + dig : dig);\nconst PLANOS = { '': 'Indeciso (quer recomendação)' };\nconst quando = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });\nreturn [{ json: { ok: true, avisar: true, mensagem:\n  `📝 Pedido de demonstração pelo site\\n\\n` +\n  `Nome: ${nome}\\nClínica: ${clinica}\\nE-mail: ${email}\\nWhatsApp: ${telefone}\\n` +\n  `Sistema atual: ${t(b.software_gestao, 60) || '-'}\\nPlano de interesse: ${PLANOS[t(b.plano_interesse, 60)] || t(b.plano_interesse, 60)}\\n\\n` +\n  `Chamar no WhatsApp: ${wa}\\nRecebido em ${quando}` } }];"
+        "jsCode": "// Pedido de demonstração do formulário do index (antes ia para o Formspree).\nconst origem = $json.headers?.['x-rxsync-origem'] || '';\nconst b = $json.body || {};\nconst t = (v, max) => String(v == null ? '' : v).replace(/\\s+/g, ' ').trim().slice(0, max);\nconst nome = t(b.nome, 120), clinica = t(b.clinica, 120), email = t(b.email, 160).toLowerCase(), telefone = t(b.telefone, 30);\nif (origem !== 'rxsync-site-2026') return [{ json: { ok: false, mensagem: 'Requisição não reconhecida.', avisar: false } }];\nif (!nome || !clinica || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || telefone.replace(/\\D/g, '').length < 10)\n  return [{ json: { ok: false, mensagem: 'Confira nome, clínica, e-mail e WhatsApp.', avisar: false } }];\nconst dig = telefone.replace(/\\D/g, '');\nconst wa = 'https://wa.me/' + (dig.length <= 11 ? '55' + dig : dig);\nconst PLANOS = { '': 'Indeciso (quer recomendação)' };\nconst quando = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });\n// Central RXSync (sql/027): os campos vão também separados, para o banco (180 dias, Política v9).\nconst pedido = { nome, clinica, email, telefone: dig, sistema_atual: t(b.software_gestao, 60), plano_interesse: t(b.plano_interesse, 60) };\nreturn [{ json: { ok: true, avisar: true, pedido, mensagem:\n  `📝 Pedido de demonstração pelo site\\n\\n` +\n  `Nome: ${nome}\\nClínica: ${clinica}\\nE-mail: ${email}\\nWhatsApp: ${telefone}\\n` +\n  `Sistema atual: ${t(b.software_gestao, 60) || '-'}\\nPlano de interesse: ${PLANOS[t(b.plano_interesse, 60)] || t(b.plano_interesse, 60)}\\n\\n` +\n  `Chamar no WhatsApp: ${wa}\\nRecebido em ${quando}` } }];"
       }
     },
     {
@@ -259,6 +259,31 @@
           "responseCode": 400
         }
       }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Central RXSync (sql/027): guarda o pedido DEPOIS do Telegram, por 180 dias (Política v9, seção 8). No máximo 30 por\n-- hora. Se o banco falhar, o aviso já saiu e o visitante recebe a resposta do mesmo jeito.\nSELECT rx_central_pedido_gravar($1::jsonb) AS gravou;",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($('Montar pedido de demonstração').first().json.pedido || {}) ] }}"
+        }
+      },
+      "id": "78342126-b884-40a0-aa65-40b95d2d9d80",
+      "name": "Gravar pedido (central)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1100,
+        400
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
     }
   ],
   "connections": {
@@ -358,6 +383,17 @@
       ]
     },
     "Notificar (pedido de demonstração)": {
+      "main": [
+        [
+          {
+            "node": "Gravar pedido (central)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar pedido (central)": {
       "main": [
         [
           {

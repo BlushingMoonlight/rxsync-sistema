@@ -1,18 +1,25 @@
-# Sistema (workflows 00 a 03)
+# Sistema (workflows 00 a 05)
 
 [← Mapa](README.md)
 
 Os workflows que sustentam os outros: publicação do SQL, alerta de falha, avisos internos no Telegram e limpeza diária.
+Os workflows 04 e 05 (Central RXSync, o painel do administrador) têm página própria: [central](central.md).
 Junto vem o caminho de publicação pelo GitHub Actions, que é o que leva este repositório para o n8n e o banco.
 
 | Nº | Workflow | Dispara | Banco | Chama | Serviços externos |
 |---|---|---|---|---|---|
 | 00 | Sistema - Aplicar SQL (GitHub) | webhook `POST /aplicar-sql` (GitHub Actions) | `rx_aplicar_sql` → `deploy_sql`, `config_segredos` | — | GitHub (quem chama) |
-| 01 | Sistema - Alerta de erro | falha em qualquer workflow (gatilho de erro do n8n) | — | — | Telegram |
-| 02 | Sistema - Notificações no Telegram | webhook `POST /notificar` (os workflows) e `POST /notificar-github` (GitHub Actions) | lê `config_segredos` (token do GitHub) | — | Telegram |
-| 03 | Sistema - Limpeza de dados | todo dia às 3h13 (Brasília) | apaga em `respostas_preconsulta`, `agendamentos` (corta o briefing), `api_uso`, `relacionamento_envios`, `avisos_saida`, `avisos_teste_recebidos`, `api_envios` | — | — |
+| 01 | Sistema - Alerta de erro | falha em qualquer workflow (gatilho de erro do n8n) | depois do Telegram: `rx_central_falha_gravar` → `central_falhas` | — | Telegram |
+| 02 | Sistema - Notificações no Telegram | webhook `POST /notificar` (os workflows) e `POST /notificar-github` (GitHub Actions) | lê `config_segredos` (token do GitHub); depois do Telegram: `rx_central_aviso_gravar` → `central_avisos` (sem o texto) | — | Telegram |
+| 03 | Sistema - Limpeza de dados | todo dia às 3h13 (Brasília) | apaga em `respostas_preconsulta`, `agendamentos` (corta o briefing), `api_uso`, `relacionamento_envios`, `avisos_saida`, `avisos_teste_recebidos`, `api_envios` e, pela `rx_central_limpar`, nas tabelas da Central | — | — |
+| 04 | Sistema - Central do administrador | webhook `POST /central` (página `central/`) | `rx_central*` (ver [central](central.md)) | — | Telegram |
+| 05 | Sistema - Coleta da central | todo dia às 23h50; a cada 10 minutos; webhook `POST /central-github` (Action) | `indicadores_dia`, `central_whatsapp`, `central_github` | — | Evolution API (leitura) |
 
 Todos os workflows, menos o 01, têm o 01 como "workflow de erro": quando um nó falha, o n8n chama o 01.
+
+**Central RXSync (DEC-055, DEC-056):** o 01 e o 02 gravam no banco **depois** do Telegram, com "continuar se falhar": se o
+banco falhar, o aviso já saiu. O `verificar.mjs` confere essa ordem, e o simulador prova
+(`scripts/cenarios/01_*` e `02_*`, com `--falhar`).
 
 Os workflows chamam o 02 e uns aos outros pelo endereço público do n8n, `https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/...`
 (definitivo, DEC-052). A conferência (`verificar.mjs`) recusa workflow com `n8n.rxsync.com.br`, que é de um n8n antigo.
@@ -39,7 +46,8 @@ flowchart LR
 | Action de publicação | API do n8n | Atualiza os workflows alterados (achados pelo `id`, ou pelo nome) e religa os que estão ativos. |
 | Action "Cópia diária" | API do n8n → pasta `n8n/` | Às 6h, ou quando muda `.github/backup-agora`, copia todos os workflows para a `main` (commit `[backup]`). Apaga o arquivo de workflow que sumiu do n8n. |
 | Action "Cópia diária" | workflow 02 | Se alguma publicação desde a última cópia falhou ou não terminou, não copia (para não gravar a versão velha por cima) e avisa em Alertas (`/notificar-github`). |
-| Pull request | Action "Conferir pull request" | `scripts/verificar.mjs`: JSON válido, nomes únicos, ligações e referências `$('Nó')`, código que compila, ações do 24, nomes dos SQL e nenhum workflow apontando para o n8n antigo (`n8n.rxsync.com.br`). |
+| Action "Central: dados do GitHub" (`central.yml`) | workflow 05 (`/central-github`) | A cada 3 horas e depois de cada publicação ou cópia: últimas execuções das Actions e Issues e PRs abertos, com o `GITHUB_TOKEN` (só leitura) e o `DEPLOY_TOKEN` (DEC-060). |
+| Pull request | Action "Conferir pull request" | `scripts/verificar.mjs`: JSON válido, nomes únicos, ligações e referências `$('Nó')`, código que compila, ações do 24, nomes dos SQL, nenhum workflow apontando para o n8n antigo (`n8n.rxsync.com.br`), gravações da Central depois do Telegram e ações do 04 que o banco trata. |
 
 ## 01 e 02: avisos no Telegram
 
@@ -56,11 +64,13 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| Qualquer workflow que falha | workflow 01 | Nome do workflow, nó e mensagem de erro, e o link da execução. Não passa pelo 02 de propósito: se o 02 quebrar, as falhas continuam chegando. |
+| Qualquer workflow que falha | workflow 01 | Nome do workflow, nó e mensagem de erro, e o link da execução. Não passa pelo 02 de propósito: se o 02 quebrar, as falhas continuam chegando. Falha no gatilho de um workflow (sem dados da execução) também chega ("Nó: (gatilho do workflow)"). |
+| workflow 01 | `central_falhas` | Depois do Telegram: workflow, último nó e número da execução, **sem a mensagem de erro**. |
 | workflow 01 | Telegram | Pelo bot Sistema; se ele falhar, pelo bot reserva. |
 | Workflows | workflow 02 (`/notificar`) | `{categoria, texto}` com o cabeçalho de autenticação. Categoria desconhecida vai para Sistema; texto com mais de 4.000 letras é cortado. |
 | GitHub Actions | workflow 02 (`/notificar-github`) | Só o texto. O token é conferido em `config_segredos` (`deploy_token`); a categoria é sempre Alertas. |
 | workflow 02 | Telegram | Um bot por categoria; se o bot falhar, vai pelo bot reserva. |
+| workflow 02 | `central_avisos` | Depois do Telegram (**Resumir aviso (central)** → **Gravar aviso (central)**): categoria, tipo (lista fixa) e clínica, **nunca o texto**. |
 
 **Quem manda em cada categoria:**
 
@@ -83,6 +93,7 @@ flowchart LR
   T --> C[Registro de avisos<br/>de relacionamento<br/>400 dias]
   T --> D[Fila de avisos de eventos 30 dias<br/>Receptor de teste 7 dias]
   T --> E[Pedidos de envio da API<br/>90 dias]
+  T --> F[Central: registro 12 meses<br/>avisos e falhas 90 dias<br/>pedidos de demonstração 180 dias<br/>indicadores 25 meses]
 ```
 
 | Origem | Destino | O que passa |
@@ -92,6 +103,7 @@ flowchart LR
 | workflow 03 | `relacionamento_envios` | Apaga o registro com mais de 400 dias (o convite para voltar olha até 365 dias para trás). |
 | workflow 03 | `avisos_saida` e `avisos_teste_recebidos` | Apaga a fila com mais de 30 dias e o que o receptor de teste recebeu há mais de 7. |
 | workflow 03 | `api_envios` | Apaga pedidos com mais de 90 dias que já terminaram. |
+| workflow 03 | tabelas da Central | `rx_central_limpar`: registro 12 meses; avisos e falhas 90 dias; pedidos de demonstração 180 dias; indicadores 25 meses; sessões 30 dias depois do fim (DEC-053). |
 
 ## Pontos de atenção
 
@@ -109,7 +121,10 @@ Só anotações; nada foi corrigido.
    publicação de uma versão nova a apaga (se apagar, o resumo do dia pode sair duas vezes e a vigia "esquece" quem
    estava fora do ar).
 5. **O `README.md` diz que o 01 "avisa no Telegram quando qualquer workflow falha".** O próprio 01 não tem workflow de
-   erro: se o Telegram falhar nos dois bots, a falha some sem aviso.
+   erro: se o Telegram falhar nos dois bots, a falha some sem aviso. (A falha no gatilho de um workflow, que também sumia,
+   foi corrigida com a Central, DEC-056.)
+6. **Limpezas do 03 em paralelo, sem "continuar se falhar".** Se uma das limpezas antigas falhar, as que vêm depois podem
+   não rodar. A da Central tem "continuar se falhar".
 
 ## Decisões
 
@@ -119,3 +134,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-015](../decisoes.md#dec-015) · O banco só acrescenta; SQL aplicado nunca é editado
 - [DEC-051](../decisoes.md#dec-051) · Prazos de guarda que o sistema aplica
 - [DEC-052](../decisoes.md#dec-052) · n8n fica no sslip.io
+- [DEC-053](../decisoes.md#dec-053) · Central RXSync: o que é, o que fica fora, fases e prazos
+- [DEC-055](../decisoes.md#dec-055) · Avisos na Central sem o texto
+- [DEC-056](../decisoes.md#dec-056) · Falhas na Central sem a mensagem de erro; o 01 aceita falha no gatilho
+- [DEC-060](../decisoes.md#dec-060) · Coleta da Central sem credencial nova

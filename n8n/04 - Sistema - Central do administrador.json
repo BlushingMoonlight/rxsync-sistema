@@ -1,0 +1,546 @@
+{
+  "name": "04 - Sistema - Central do administrador",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Central RXSync (rxsync.com.br/central/)\n\nPainel do administrador. Lista fechada de ações no **Porteiro**; cada ação chama uma função fixa do banco (`rx_central`, `rx_central_preparar`, `rx_central_concluir`; `sql/027`). Nunca SQL montado com o pedido.\n\n**Não guarda execuções** (nem as com erro): passam por aqui senha e códigos.\n\n**Código de 6 dígitos:** nó **Calcular código (TOTP)**, com a credencial **TOTP Central** (o segredo fica só nela, cifrado pelo n8n). No primeiro acesso, cole nela a mesma chave que a Central mostrar.\n\nDecisões: DEC-053 a DEC-060. Mapa: `docs/mapa/central.md`.",
+        "height": 420,
+        "width": 420,
+        "color": 4
+      },
+      "id": "2c64c62b-1439-42c9-b693-f2610bbfd561",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -300,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "central",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://rxsync.com.br,https://www.rxsync.com.br"
+        }
+      },
+      "id": "decef057-efc2-43b4-ad78-55a271f1ec60",
+      "name": "Webhook (central)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "fc2ed5b7-5d80-4e3d-b28d-e912e0a4292a"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Central RXSync (sql/027, DEC-053 a DEC-060). Lista FECHADA de ações; cada uma vira uma função fixa do banco.\n// A sessão vem no cabeçalho x-rxsync-sessao (nunca no endereço). Este workflow não guarda execuções (senha e códigos).\nconst h = $json.headers || {};\nconst b = $json.body || {};\nconst acao = String(b.acao || '').trim();\nconst COM_CODIGO = ['entrar', 'primeiro_confirmar', 'ligar_chave'];\nconst DIRETAS = ['estado', 'primeiro_pedir', 'primeiro_senha', 'config', 'sair', 'sair_todos', 'encerrar_sessao', 'inicio', 'clientes', 'cliente', 'dinheiro', 'uso', 'sistema', 'avisos', 'funil', 'sessoes', 'funil_completo', 'registro', 'chaves_api', 'agregados', 'editar_limites', 'reenviar_onboarding', 'chave_api_criar', 'chave_api_revogar', 'aviso_destino_definir', 'aviso_destino_desligar', 'desfazer'];\nconst recusa = m => [{ json: { caminho: 'recusar', r: { resposta: { ok: false, mensagem: m } } } }];\nif (h['x-rxsync-origem'] !== 'rxsync-site-2026') return recusa('Requisição não reconhecida.');\nif (![...COM_CODIGO, ...DIRETAS].includes(acao)) return recusa('Ação inválida.');\nconst dados = (b.dados && typeof b.dados === 'object' && !Array.isArray(b.dados)) ? b.dados : {};\nif (JSON.stringify(dados).length > 4000) return recusa('Pedido grande demais.');\nconst sessao = String(h['x-rxsync-sessao'] || '').trim().toLowerCase();\nif (sessao && !/^[0-9a-f]{64}$/.test(sessao)) return recusa('Sessão inválida. Entre de novo.');\n// IP de quem chamou (o proxy do servidor põe nos cabeçalhos) e aparelho resumido. O iPad se apresenta como Mac no\n// Safari; a página manda a dica x-rxsync-aparelho (iPad, iPhone, Mac...), conferida contra uma lista.\nconst ip = String(h['x-real-ip'] || String(h['x-forwarded-for'] || '').split(',')[0] || '').trim().slice(0, 45);\nconst ua = String(h['user-agent'] || '');\nconst dica = String(h['x-rxsync-aparelho'] || '');\nconst APARELHOS = ['iPad', 'iPhone', 'Mac', 'Android', 'Windows', 'Linux'];\nconst aparelho = APARELHOS.includes(dica) ? dica : /iPad/.test(ua) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android'\n  : /Macintosh/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : 'outro';\nconst nav = /CriOS|Chrome\\//.test(ua) ? 'Chrome' : /FxiOS|Firefox\\//.test(ua) ? 'Firefox' : /EdgiOS|Edg\\//.test(ua) ? 'Edge' : /Safari\\//.test(ua) ? 'Safari' : 'navegador ?';\nconst app = h['x-rxsync-app'] === 'sim' ? ' (app)' : '';\nreturn [{ json: { caminho: COM_CODIGO.includes(acao) ? 'codigo' : 'direto', acao, sessao, dados, ip, nav: aparelho + ' · ' + nav + app } }];"
+      },
+      "id": "bc6b4858-255b-4d12-a6ce-a2dd8157f4c8",
+      "name": "Porteiro",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "f952035c-bc52-4fef-a80c-d7b967499c7e",
+                    "leftValue": "={{ $json.caminho }}",
+                    "rightValue": "recusar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Recusar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "14933ef4-b204-487c-9a27-eec8284094e0",
+                    "leftValue": "={{ $json.caminho }}",
+                    "rightValue": "codigo",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Com código"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "9a751d6c-d959-4d8d-a774-5f083089bdec",
+                    "leftValue": "={{ $json.caminho }}",
+                    "rightValue": "direto",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Direto"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "056b1bcc-5765-45bc-8e4a-b70365d0e86b",
+      "name": "Qual caminho?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Ações sem o código de 6 dígitos (telas, edições, sair, primeiro acesso). Função fixa: rx_central (sql/027).\nSELECT rx_central($1::text, $2::text, $3::jsonb, $4::text, $5::text) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.acao, $json.sessao, JSON.stringify($json.dados), $json.ip, $json.nav ] }}"
+        }
+      },
+      "id": "a5eda7d9-f782-4162-a7b8-76d97e0e6691",
+      "name": "Executar ação",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        700,
+        200
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Entrar, confirmar o primeiro acesso e ligar uma chave: confere senha, sessão e bloqueio e cria o desafio (sql/027).\nSELECT rx_central_preparar($1::text, $2::text, $3::jsonb, $4::text, $5::text) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.acao, $json.sessao, JSON.stringify($json.dados), $json.ip, $json.nav ] }}"
+        }
+      },
+      "id": "4cb3def6-c6d3-4c4b-bc8c-96ab6593b03e",
+      "name": "Preparar (código)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        700,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cd09cfb8-7306-404c-a91a-28471c62f8ca",
+              "leftValue": "={{ $json.r && $json.r.precisa_totp }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "a2858e5d-ba03-494b-9140-229092859bf3",
+      "name": "Precisa do código?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        920,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "generateSecret",
+        "options": {}
+      },
+      "id": "db5fdd7a-3005-4db2-a4d5-38a45fd7f0b0",
+      "name": "Calcular código (TOTP)",
+      "type": "n8n-nodes-base.totp",
+      "typeVersion": 1,
+      "position": [
+        1140,
+        -100
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Compara o código digitado com o código do momento (nó TOTP, segredo na credencial \"TOTP Central\"; DEC-054).\n// O banco recusa o mesmo intervalo de 30 s duas vezes (rx_central_concluir). Se o nó TOTP falhou (credencial ausente ou\n// errada), manda vazio: o banco avisa e não conta como tentativa errada.\nconst p = $('Porteiro').first().json;\nconst t = $json || {};\nconst certo = String(t.token ?? t.code ?? t.otp ?? '').trim();\nconst digitado = String((p.dados || {}).codigo || '').replace(/\\D/g, '');\nconst calculou = /^\\d{6}$/.test(certo);\nconst d = p.dados || {};\nreturn [{ json: {\n  desafio: String($('Preparar (código)').first().json.r.desafio || ''),\n  ok: calculou ? String(digitado.length === 6 && digitado === certo) : '',\n  passo: String(Math.floor(Date.now() / 30000)),\n  dados: JSON.stringify({ chave: d.chave || '', valor: d.valor || '' })\n} }];"
+      },
+      "id": "e86b0696-5d4e-47ab-8640-feaffd89288f",
+      "name": "Conferir código",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1360,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Passo 2: grava o resultado da conferência do código e abre a sessão (ou liga a chave). Função fixa: rx_central_concluir.\nSELECT rx_central_concluir($1::text, $2::text, NULLIF($3::text, '')::boolean, $4::bigint, $5::jsonb, $6::text, $7::text) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $('Porteiro').first().json.acao, $json.desafio, $json.ok, $json.passo, $json.dados, $('Porteiro').first().json.ip, $('Porteiro').first().json.nav ] }}"
+        }
+      },
+      "id": "811bad5b-40aa-425a-a521-cfacf2519c46",
+      "name": "Concluir (código)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1580,
+        -100
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Uma resposta só para a página e, se houver, um aviso para o Telegram (entrada, bloqueio, código de primeiro acesso,\n// edições). Se o banco não respondeu, a página recebe uma mensagem simples (sem o erro) e o Telegram é avisado.\nconst r = $json.r || {};\nif ($json.error || !r.resposta) {\n  const acao = $('Porteiro').first().json.acao || '?';\n  return [{ json: { resposta: { ok: false, mensagem: 'O banco não respondeu. Tente de novo em instantes.' },\n    telegram: '⚠️ Central RXSync: o banco não respondeu (ação \"' + acao + '\").' } }];\n}\nreturn [{ json: { resposta: r.resposta, telegram: String(r.telegram || '') } }];"
+      },
+      "id": "6f3d3da9-9db4-4299-aa66-d7e4e6b1096d",
+      "name": "Juntar resposta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1800,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1787ce49-d223-4926-8f22-8f5e565a5da3",
+              "leftValue": "={{ $json.telegram }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "cc3f209d-29df-4f10-9120-abc01f7dc879",
+      "name": "Tem aviso?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2020,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "8929477057",
+        "text": "={{ $json.telegram }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "b4e908bb-91ca-4e2c-af9d-4a78d9c91230",
+      "name": "Avisar no Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2240,
+        0
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "026qX9DKqtKWxMML",
+          "name": "Telegram account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($('Juntar resposta').first().json.resposta) }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "id": "f554c272-bf5d-4002-85d2-e903009087d9",
+      "name": "Responder",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2460,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook (central)": {
+      "main": [
+        [
+          {
+            "node": "Porteiro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Porteiro": {
+      "main": [
+        [
+          {
+            "node": "Qual caminho?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qual caminho?": {
+      "main": [
+        [
+          {
+            "node": "Juntar resposta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar (código)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Executar ação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Executar ação": {
+      "main": [
+        [
+          {
+            "node": "Juntar resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar (código)": {
+      "main": [
+        [
+          {
+            "node": "Precisa do código?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Precisa do código?": {
+      "main": [
+        [
+          {
+            "node": "Calcular código (TOTP)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Juntar resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calcular código (TOTP)": {
+      "main": [
+        [
+          {
+            "node": "Conferir código",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir código": {
+      "main": [
+        [
+          {
+            "node": "Concluir (código)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Concluir (código)": {
+      "main": [
+        [
+          {
+            "node": "Juntar resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Juntar resposta": {
+      "main": [
+        [
+          {
+            "node": "Tem aviso?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem aviso?": {
+      "main": [
+        [
+          {
+            "node": "Avisar no Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar no Telegram": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false,
+    "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "callerPolicy": "workflowsFromSameOwner",
+    "timezone": "America/Sao_Paulo"
+  }
+}

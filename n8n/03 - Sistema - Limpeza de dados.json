@@ -96,7 +96,7 @@
         -300
       ],
       "parameters": {
-        "content": "## Limpeza de dados\nTodo dia às 3h13 (Brasília).\n\n**Pré-consulta (Lote 4):** 90 dias depois do início da consulta, apaga as respostas guardadas (`respostas_preconsulta`) e o trecho \"Pré-consulta: …\" do fim do briefing. Todas as clínicas. Prazo citado na `privacidade.html` (seção 8).\n\n**API (Lote 5):** apaga o registro de uso da API (`api_uso`) com mais de 90 dias.\n\n**Avisos (Lote 6):** apaga o registro de avisos de retorno e convites (`relacionamento_envios`) com mais de 400 dias.\n\nSe falhar, o workflow 01 avisa no Telegram.\n- Fila de avisos de eventos (workflow 27): 30 dias. Avisos do receptor de teste: 7 dias.\n- Pedidos de envio de mensagens pela API (workflow 28): 90 dias.",
+        "content": "## Limpeza de dados\nTodo dia às 3h13 (Brasília).\n\n**Pré-consulta (Lote 4):** 90 dias depois do início da consulta, apaga as respostas guardadas (`respostas_preconsulta`) e o trecho \"Pré-consulta: …\" do fim do briefing. Todas as clínicas. Prazo citado na `privacidade.html` (seção 8).\n\n**API (Lote 5):** apaga o registro de uso da API (`api_uso`) com mais de 90 dias.\n\n**Avisos (Lote 6):** apaga o registro de avisos de retorno e convites (`relacionamento_envios`) com mais de 400 dias.\n\nSe falhar, o workflow 01 avisa no Telegram.\n- Fila de avisos de eventos (workflow 27): 30 dias. Avisos do receptor de teste: 7 dias.\n- Pedidos de envio de mensagens pela API (workflow 28): 90 dias.\n\n**Central RXSync (sql/027):** registro de acessos 12 meses; avisos e falhas 90 dias; pedidos de demonstração 180 dias (Política v9, seção 8); indicadores 25 meses.",
         "height": 260,
         "width": 420
       }
@@ -144,6 +144,28 @@
           "name": "Postgres RXSync"
         }
       }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Central RXSync (sql/027, DEC-053): registro 12 meses, avisos e falhas 90 dias, pedidos de demonstração 180 dias,\n-- indicadores 25 meses, desafios e códigos vencidos, sessões 30 dias depois do fim.\nSELECT rx_central_limpar() AS apagados;",
+        "options": {}
+      },
+      "id": "d1229f5b-c909-43af-9b7e-1c84d75f143a",
+      "name": "Apagar dados da central",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        440,
+        700
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -172,6 +194,11 @@
           },
           {
             "node": "Apagar pedidos de envio da API",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Apagar dados da central",
             "type": "main",
             "index": 0
           }

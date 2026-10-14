@@ -8,18 +8,24 @@
 //     "sempre devolver algo" (alwaysOutputData) devolve um item vazio quando nada volta;
 //   - Code roda uma vez para todos os itens (padrão) ou uma vez por item (modo runOnceForEachItem);
 //   - IF e Switch decidem item por item, e cada item segue pela sua saída.
-// Nós de aviso e chamadas externas (HTTP, e-mail, Telegram) NÃO rodam: aparecem no caminho como
-// "não simulado". Para no primeiro nó "Responder ...".
+// Telegram, HTTP e TOTP não saem daqui: são SIMULADOS (dão certo e o caminho segue; o texto do Telegram aparece na lista
+// "Telegram simulado"). Outros tipos de nó aparecem como "não simulado" e param ali. Para no primeiro nó "Responder ...",
+// a não ser com --seguir (aí continua depois da resposta, como o n8n).
+// Falhas de propósito: --falhar="Nó" (pode repetir) faz aquele nó dar erro; o simulador segue a regra do nó no n8n
+// ("continuar" pela saída normal ou pela saída de erro; sem regra, a execução para). Serve para provar, por exemplo,
+// que o Telegram sai mesmo com o banco fora (scripts/cenarios/01_*, 02_* e 41_*). --totp=123456 é o código que o nó
+// TOTP "calcula".
 //
 // Uso (precisa de um Postgres local e do pacote pg: `npm install --no-save pg`):
 //   node scripts/simular_workflow.mjs --preparar
-//       cria a estrutura no banco local: sql/historico/*.sql e depois sql/*.sql, em ordem
+//       cria a estrutura no banco local: instalacao/*.sql, sql/historico/*.sql e depois sql/*.sql, em ordem
 //   node scripts/simular_workflow.mjs "n8n/24 - Clientes - Painel do cliente.json" '{"acao":"agenda_listar","token":"...","dados":{}}'
 //       simula a chamada; o segundo argumento é o corpo (body) que o site mandaria
 //   node scripts/simular_workflow.mjs "n8n/10 - ....json" --cenario=cenario.json
 //       começa no meio do workflow. cenario.json: {"inicio": "Nó", "itens": [{...}], "ate": "Nó",
 //       "fixos": {"Nó já rodado": [{...}]}}: "inicio" recebe "itens"; "fixos" são as saídas de nós de antes
-//       que o código consulta com $('Nó'); para depois de rodar "ate" e mostra a saída dele.
+//       que o código consulta com $('Nó'); para depois de rodar "ate" e mostra a saída dele. O cenário também aceita
+//       "falhar": ["Nó", ...], "seguir": true e "totp": "123456". "inicio" pode ser o próprio gatilho (webhook, erro, horário).
 // O banco vem das variáveis PGHOST, PGPORT, PGUSER e PGDATABASE. Por segurança, só aceita banco local
 // (localhost, 127.0.0.1 ou pasta de socket): nunca aponte para o banco de produção.
 // Cabeçalho enviado: x-rxsync-origem: rxsync-site-2026 (troque com --origem=...).
@@ -37,7 +43,8 @@ const db = new pg.Client({ host, port: Number(process.env.PGPORT || 5432), user:
 await db.connect();
 
 if (args[0] === '--preparar') {
-  const lista = [...fs.readdirSync('sql/historico').filter(f => f.endsWith('.sql')).sort().map(f => path.join('sql/historico', f)),
+  const lista = [...fs.readdirSync('instalacao').filter(f => f.endsWith('.sql')).sort().map(f => path.join('instalacao', f)),
+                 ...fs.readdirSync('sql/historico').filter(f => f.endsWith('.sql')).sort().map(f => path.join('sql/historico', f)),
                  ...fs.readdirSync('sql').filter(f => /^\d{3}_[a-z0-9_]+\.sql$/.test(f)).sort().map(f => path.join('sql', f))];
   for (const f of lista) {
     try { await db.query('BEGIN'); await db.query(fs.readFileSync(f, 'utf8')); await db.query('COMMIT'); console.log('✓ ' + f); }
@@ -53,6 +60,10 @@ if (!arquivo || (!corpo && !cenario)) {
   console.log('Uso: node scripts/simular_workflow.mjs "n8n/<arquivo>.json" \'<corpo JSON>\'  |  --cenario=<arquivo.json>  |  --preparar'); process.exit(1);
 }
 const origem = opcao('origem') || 'rxsync-site-2026';
+const falhas = new Set([...args.filter(a => a.startsWith('--falhar=')).map(a => a.slice(9)), ...((cenario || {}).falhar || [])]);
+const seguir = args.includes('--seguir') || !!(cenario || {}).seguir;
+const totp = opcao('totp') || (cenario || {}).totp || '';
+const telegramas = [];
 const cabecalhos = { 'x-rxsync-origem': origem };
 for (const a of args.filter(a => a.startsWith('--cabecalho='))) { const t = a.slice(12); const i = t.indexOf(':'); if (i > 0) cabecalhos[t.slice(0, i).trim().toLowerCase()] = t.slice(i + 1).trim(); }
 const w = JSON.parse(fs.readFileSync(arquivo, 'utf8'));
@@ -115,6 +126,14 @@ async function rodarNo(n, entrada) {
     }
     return { porSaida, vezes: lista.length };
   }
+  if (['webhook', 'errorTrigger', 'scheduleTrigger', 'manualTrigger'].includes(tipo)) return { porSaida: [lista], vezes: 1 };
+  if (tipo === 'telegram') {
+    // Como no n8n, um texto que não dá para montar (ex.: campo que não existe) faz o nó falhar.
+    for (const it of lista) { const t = avaliar(n.parameters.text, it.json, inp([it])); telegramas.push(`${n.name}: ${String(t).split('\n')[0]}`); }
+    return { porSaida: [lista.map(() => ({ json: { ok: true, simulado: 'telegram' } }))], vezes: lista.length, simulado: true };
+  }
+  if (tipo === 'httpRequest') return { porSaida: [lista.map(() => ({ json: { simulado: 'http' } }))], vezes: lista.length, simulado: true };
+  if (tipo === 'totp') return { porSaida: [lista.map(() => ({ json: { token: totp, simulado: 'totp' } }))], vezes: lista.length, simulado: true };
   if (tipo === 'postgres') {
     let out = [];
     for (const it of lista) {
@@ -140,26 +159,41 @@ try {
     caminho.push(inicio.name);
     fila = proximos(inicio.name, 0).map(c => [c.node, saidas[inicio.name]]);
   }
-  while (fila.length && resposta === undefined && !parada) {
+  while (fila.length && (seguir || resposta === undefined) && !parada) {
     const [nome, entrada] = fila.shift(); const n = N[nome];
     if (!n) throw new Error(`nó "${nome}" não existe`);
     const tipo = n.type.split('.').pop();
     if (tipo === 'respondToWebhook') {
       const b = avaliar(n.parameters.responseBody, entrada[0].json, { first: () => entrada[0], all: () => entrada });
-      resposta = typeof b === 'string' ? JSON.parse(b) : b; caminho.push(nome); break;
+      if (resposta === undefined) resposta = typeof b === 'string' ? JSON.parse(b) : b;
+      caminho.push(nome); saidas[nome] = entrada;
+      if (!seguir) break;
+      for (const c of proximos(nome, 0)) fila.push([c.node, entrada]);
+      continue;
     }
-    const r = await rodarNo(n, entrada);
+    let r, falhou = '';
+    try {
+      if (falhas.has(nome)) throw new Error('falha simulada (--falhar)');
+      r = await rodarNo(n, entrada);
+    } catch (e) {
+      // Regra do nó no n8n: continuar pela saída de erro, continuar pela saída normal, ou parar a execução.
+      falhou = e.message;
+      if (n.onError === 'continueErrorOutput') r = { porSaida: [[], entrada.map(i => ({ json: { ...i.json, error: e.message } }))], vezes: 1 };
+      else if (n.onError === 'continueRegularOutput') r = { porSaida: [entrada.map(() => ({ json: { error: e.message } }))], vezes: 1 };
+      else throw new Error(`o nó "${nome}" falhou (${e.message}) e não tem "continuar se falhar": a execução para aqui`);
+    }
     if (!r) { caminho.push(nome + ' (não simulado)'); continue; }
     saidas[nome] = r.porSaida.flat().filter(Boolean);
     const usadas = r.porSaida.map((x, i) => (x && x.length ? i : -1)).filter(i => i >= 0);
     const info = `${r.vezes > 1 ? ` ×${r.vezes}` : ''}${tipo === 'if' || tipo === 'switch' ? ` [saída ${usadas.join(',') || 'nenhuma'}]` : ''}`;
-    caminho.push(nome + info);
+    caminho.push(nome + info + (falhou ? ' ✗ FALHOU, seguiu' + (n.onError === 'continueErrorOutput' ? ' pela saída de erro' : '') : '') + (r.simulado ? ' (simulado)' : ''));
     if (cenario && nome === cenario.ate) { parada = nome; break; }
     usadas.forEach(i => { for (const c of proximos(nome, i)) fila.push([c.node, r.porSaida[i]]); });
   }
 } catch (e) { erro = e.message; }
 await db.end();
 console.log('Caminho: ' + caminho.join(' → '));
+if (telegramas.length) console.log('Telegram simulado (na ordem):\n' + telegramas.map(t => '  📨 ' + t).join('\n'));
 if (erro) console.log('❌ Erro: ' + erro);
 else if (parada) console.log(`Saída de "${parada}" (${saidas[parada].length} item(ns)): ` + JSON.stringify(saidas[parada].map(i => i.json)));
 else console.log('Resposta: ' + JSON.stringify(resposta));

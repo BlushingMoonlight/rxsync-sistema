@@ -40,3 +40,8 @@ Lista para o Jean analisar. **Nada aqui está decidido**, e nada é parecer. Art
     apaga o `cadastro`. Avaliar o prazo certo (fiscal e prescrição) e a rotina.
 15. **Exportação no fim do contrato.** Prometida (Política, seção 8; cláusula 19) e inexistente (#67). Avaliar o risco
     contratual e a portabilidade (art. 18, V).
+16. **Números agregados de pacientes na Central RXSync.** Contagens e médias por clínica (pacientes, consultas, lista
+    de espera, documentos, pré-consulta, nota da pesquisa, mensagens de relacionamento) para a gestão da própria RXSync.
+    Avaliar se isso é dado anonimizado (art. 12) ou tratamento de dado da clínica (controladora) para finalidade da
+    RXSync, que o Anexo II não prevê. A tela está pronta e **desligada** (DEC-057); só liga por SQL num PR depois desta
+    análise.

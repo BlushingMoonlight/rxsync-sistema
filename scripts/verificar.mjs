@@ -44,6 +44,43 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     for (const a of acoesPac) if (!['paciente_listar', 'paciente_ver'].includes(a)) erro(`${f}: o assistente de gestão só pode ler pacientes, mas aparece a ação "${a}"`);
     if (!w.nodes.some(n => n.name === 'ver_paciente')) erro(`${f}: falta a ferramenta "ver_paciente"`);
   }
+  // Central RXSync (DEC-055, DEC-056): nó de gravação da Central ("Gravar ... (central)" ou "Resumir ... (central)") só pode rodar DEPOIS do Telegram (nó de
+  // Telegram ou "Notificar ...") e precisa "continuar se falhar": gravar no banco nunca pode impedir o aviso.
+  const centrais = w.nodes.filter(n => /^(Gravar|Resumir) .*\(central\)$/.test(n.name));
+  if (centrais.length) {
+    const ehAviso = n => /telegram/i.test(n.type) || /^Notificar/.test(n.name);
+    const porNome = Object.fromEntries(w.nodes.map(n => [n.name, n]));
+    const fila = w.nodes.filter(n => /Trigger$|\.webhook$/.test(n.type)).map(n => n.name); const visto = new Set(fila);
+    while (fila.length) {
+      const atual = fila.shift();
+      for (const lista of Object.values((w.connections[atual] || {}))) for (const s of lista || []) for (const c of s || []) {
+        const prox = porNome[c.node]; if (!prox || visto.has(c.node) || ehAviso(prox)) continue;
+        visto.add(c.node); fila.push(c.node);
+      }
+    }
+    for (const n of centrais) {
+      if (n.onError !== 'continueRegularOutput') erro(`${f}: o nó "${n.name}" precisa de "continuar se falhar" (onError continueRegularOutput)`);
+      if (visto.has(n.name)) erro(`${f}: o nó "${n.name}" pode rodar antes do Telegram (ligue-o depois do nó de aviso)`);
+    }
+  }
+  // Workflow 04 (Central): não guarda execuções e o Porteiro só aceita ações que o banco trata (sql/027 ou SQL mais novo).
+  if (/^04 - /.test(w.name)) {
+    const st = w.settings || {};
+    if (st.saveDataSuccessExecution !== 'none' || st.saveDataErrorExecution !== 'none' || st.saveManualExecutions !== false)
+      erro(`${f}: o 04 não pode guardar execuções (saveDataSuccessExecution e saveDataErrorExecution "none", saveManualExecutions false)`);
+    const cod = (w.nodes.find(n => n.name === 'Porteiro') || {}).parameters?.jsCode || '';
+    const lista = nome => new Set([...((cod.match(new RegExp('const ' + nome + ' = \\[([^\\]]*)\\]')) || [])[1] || '').matchAll(/'([a-z_]+)'/g)].map(m => m[1]));
+    const comCodigo = lista('COM_CODIGO'), diretas = lista('DIRETAS');
+    if (!comCodigo.size || !diretas.size) erro(`${f}: não achei as listas COM_CODIGO e DIRETAS no nó "Porteiro"`);
+    const sqls = fs.readdirSync('sql').filter(x => /^\d{3}_.*\.sql$/.test(x)).sort().map(x => fs.readFileSync(path.join('sql', x), 'utf8'));
+    const corpo = nome => { let ultimo = ''; for (const t of sqls) { const i = t.lastIndexOf(`FUNCTION ${nome}(`); if (i >= 0) ultimo = t.slice(i, t.indexOf('$$;', t.indexOf('$$', i) + 2)); } return ultimo; };
+    const disp = corpo('rx_central'), prep = corpo('rx_central_preparar');
+    const tratadas = new Set([...disp.matchAll(/p_acao\s*=\s*'([a-z_]+)'/g), ...disp.matchAll(/WHEN '([a-z_]+)' THEN (?:'tela_|rx_central_tela_)/g)].map(m => m[1]));
+    for (const m of disp.matchAll(/p_acao IN \(([^)]*)\)/g)) for (const a of m[1].matchAll(/'([a-z_]+)'/g)) tratadas.add(a[1]);
+    const preparadas = new Set([...prep.matchAll(/p_acao\s*=\s*'([a-z_]+)'/g)].map(m => m[1]));
+    for (const a of diretas) if (!tratadas.has(a)) erro(`${f}: a ação "${a}" está no Porteiro, mas a função rx_central não a trata`);
+    for (const a of comCodigo) if (!preparadas.has(a)) erro(`${f}: a ação "${a}" pede código, mas rx_central_preparar não a trata`);
+  }
   // Padrão do nome: "NN - Área - Nome" e arquivo com o mesmo nome.
   if (!/^\d{2} - (Sistema|Atendimento|Clientes|Financeiro|Site) - \S/.test(w.name)) erro(`${f}: nome fora do padrão "NN - Área - Nome" ("${w.name}")`);
   if (f !== w.name.replace(/[\/\\:*?"<>|]/g, '_') + '.json') erro(`${f}: o arquivo deveria se chamar "${w.name}.json"`);
@@ -56,7 +93,7 @@ for (const f of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => x.endsW
   if (!/^\d{3}_[a-z0-9_]+\.sql$/.test(f)) erro(`sql/${f}: o nome precisa ser 001_assunto.sql (minúsculas, sem acento)`);
 // Aviso do mapa (DEC-008, #88): num pull request, workflow ou SQL que mudou sem a página do mapa correspondente.
 // Só avisa (amarelo no PR); não conta como problema. Fora de PR (publicação na main, uso local) não roda.
-const MAPA = [[/^0\d /, ['sistema.md']], [/^1\d /, ['atendimento.md']], [/^24 /, ['clientes.md', 'painel.md']],
+const MAPA = [[/^0[45] /, ['central.md']], [/^0\d /, ['sistema.md']], [/^1\d /, ['atendimento.md']], [/^24 /, ['clientes.md', 'painel.md']],
   [/^2\d /, ['clientes.md']], [/^3\d /, ['financeiro.md']], [/^4\d /, ['site.md']]];
 const base = process.env.GITHUB_BASE_REF;
 if (base) {
