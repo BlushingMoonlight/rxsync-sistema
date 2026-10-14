@@ -108,3 +108,14 @@ Só anotações; nada foi corrigido.
 7. **`checar_email` é público** (ver [clientes.md](clientes.md), ponto 2).
 8. **O site promete o que o código só faz no Enterprise.** No card do Gestão Inteligente, "Em breve: agenda integrada ao
    seu sistema de gestão (com API aberta)"; a API (workflow 26) só aceita o plano Enterprise. Ver [planos.md](planos.md).
+
+## Decisões
+
+Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
+
+- [DEC-003](../decisoes.md#dec-003) · Mudança no site e no n8n: um PR em cada, n8n primeiro
+- [DEC-009](../decisoes.md#dec-009) · A demonstração do Enterprise continua no site público
+- [DEC-011](../decisoes.md#dec-011) · Política v8: só o link para os Termos
+- [DEC-042](../decisoes.md#dec-042) · Mini teste sem CAPTCHA, com limites
+- [DEC-047](../decisoes.md#dec-047) · Como mudar a Política e os Termos
+- [DEC-050](../decisoes.md#dec-050) · Datalog da demonstração: temporário e separado

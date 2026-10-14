@@ -293,3 +293,14 @@ Só anotações; nada foi corrigido.
    cadastros para a mesma pessoa ([banco](banco.md), ponto 2).
 6. **Assistente de gestão no WhatsApp × equipe.** O número em `dono_whatsapp` vai para o assistente; o mesmo número em
    `numeros_sem_ia` seria tratado como equipe. A ordem no 10 decide (dono primeiro), mas a configuração permite os dois.
+
+## Decisões
+
+Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
+
+- [DEC-016](../decisoes.md#dec-016) · Código do paciente curto e aleatório
+- [DEC-017](../decisoes.md#dec-017) · Telefone é contato; como achar o paciente
+- [DEC-022](../decisoes.md#dec-022) · Workflow 14: avisos de retorno e convites, com limites
+- [DEC-026](../decisoes.md#dec-026) · Convite para avaliar no Google
+- [DEC-035](../decisoes.md#dec-035) · Nome com e sem acento
+- [DEC-047](../decisoes.md#dec-047) · Como mudar a Política e os Termos

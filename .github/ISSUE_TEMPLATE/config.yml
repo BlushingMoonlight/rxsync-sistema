@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Índice de pendências (#89)
+    url: https://github.com/BlushingMoonlight/rxsync-sistema/issues/89
+    about: Antes de criar, veja se a pendência já existe.
+  - name: Registro de decisões
+    url: https://github.com/BlushingMoonlight/rxsync-sistema/blob/main/docs/decisoes.md
+    about: Decisões já tomadas (DEC-001…).

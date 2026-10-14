@@ -1,0 +1,61 @@
+# Prometido × existe × prova (RASCUNHO)
+
+O que a Política de Privacidade (v7) e os Termos de Uso (v3) prometem sobre dados e segurança, se existe hoje e onde
+está a prova. O Anexo II, item 12, deixa a clínica pedir essas provas uma vez por ano. Conferido no código em
+14/10/2026; "a conferir" = depende de algo fora do repositório (servidores, contas, contratos).
+
+**Legenda:** ✅ existe, com prova no repositório · 🟡 em parte · ❌ não existe · ❓ a conferir fora do repositório.
+
+## Segurança (Anexo II, item 7; Política, seção 10)
+
+| # | Promessa | Onde | Hoje | Prova ou o que falta | Issue |
+|---|---|---|---|---|---|
+| 1 | Backup diário das bases, com pelo menos 7 dias | Termos 6.5; Anexo II 7; Política 8 | ❓ | Nada no repositório; a cópia diária é só dos workflows | #100 |
+| 2 | Cópias de segurança cifradas e fora da produção | Anexo II 7; Política 10 | ❓ | Idem | #100 |
+| 3 | TLS 1.2 ou superior em todas as conexões externas | Anexo II 7; Política 10 | 🟡 | Todos os endereços usam `https`; versão do TLS a conferir; o n8n depende do DNS do sslip.io | #90 |
+| 4 | Bancos sem exposição à rede pública | Anexo II 7; Política 10 | ❓ | Postgres e Adminer: a conferir | #101, #105 |
+| 5 | Separação lógica por cliente | Anexo II 7; Política 10 | ✅ | O cliente vem sempre do token ou da chave, nunca do pedido (workflows 13, 24 e 26; #7, itens 1 e 5; DEC-031) | — |
+| 6 | Acesso individualizado e de menor privilégio | Anexo II 7; Política 10 | ❌ | Painel: um link para a clínica inteira | #92, #101 |
+| 7 | Dois fatores nos acessos administrativos | Anexo II 7 | ❓ | GitHub, Hostinger, Dokploy, n8n, Adminer, Chatwoot: a conferir | #101 |
+| 8 | Registro de acessos | Anexo II 7; Política 3 e 10 | ❌ | Painel sem registro | #102 |
+| 9 | Atualização periódica de imagens e dependências | Anexo II 7 | ❌ | Sem rotina escrita; bibliotecas do site sem versão fixa | #93, #101 |
+| 10 | Produção separada de testes | Anexo II 7; Política 10 | 🟡 | Há banco local para simulação (`scripts/simular_workflow.mjs`); mas a clínica de teste e as tabelas da demo estão na produção | #101 |
+| 11 | Termo de confidencialidade para quem trabalha com os dados | Anexo II 6(vii); Política 10 | ❓ | Sem registro | #101 |
+| 12 | Chave do Reservio guardada "com criptografia" | aviso no painel | 🟡 | Cifrada, mas a chave está no mesmo banco | #94 |
+
+## Tratamento como operadora (Anexo II)
+
+| # | Promessa | Onde | Hoje | Prova ou o que falta | Issue |
+|---|---|---|---|---|---|
+| 13 | Manter registro das operações de tratamento | Anexo II 6(iii) | 🟡 | Este rascunho (`docs/lgpd/`) | — |
+| 14 | Não usar dados de pacientes para treinar modelos de terceiros | Anexo II 6(ii); Política 4.3 | ❓ | Depende do contrato e da configuração da conta da OpenAI (a conferir) | — |
+| 15 | Ajudar a clínica com pedidos de pacientes em até 5 dias úteis | Anexo II 6(iv) | ❌ | Sem rotina escrita para pedido que chegue à RXSync | pontos jurídicos, 9 |
+| 16 | Avisar a clínica em até 24 h de um incidente confirmado | Termos 13.4; Anexo II 11; Política 10 | ❌ | Sem plano de incidente escrito | pontos jurídicos, 8 |
+| 17 | Remover identificadores antes de usar histórico na base de conhecimento | Anexo II 8 | ❓ | Nenhum código faz isso; a conferir se essa base existe hoje | #101 |
+| 18 | Expurgar os dados de contexto em bases transitórias depois do atendimento | Anexo II 10; Política 8 | ❓ | A conferir (memória do workflow 13, #84; execuções do n8n, #98) | #98 |
+| 19 | Lista de suboperadores completa; novo suboperador avisado com 30 dias | Anexo II 9 | 🟡 | Faltam fornecedores; Meta sem contrato | #104 |
+| 20 | Hospedagem no Brasil | Termos 6.2; Política 6 | ❓ | A conferir serviço por serviço | #105 |
+
+## Prazos de guarda (Política, seção 8)
+
+| # | Dado | Prometido | Hoje | Issue |
+|---|---|---|---|---|
+| 21 | Respostas da pré-consulta | 90 dias depois da consulta | ✅ workflow 03 | — |
+| 22 | Registro das mensagens de relacionamento | 400 dias | ✅ workflow 03 | — |
+| 23 | Avisos de eventos / pedidos de envio da API | 30 dias / texto ao terminar e registro em 90 dias | ✅ workflows 03 e 28 | — |
+| 24 | Mini teste | 90 dias | 🟡 só quando chega um teste novo | — |
+| 25 | Pedido de demonstração e chat do site | "apagamos ou anonimizamos" depois do contato | ❌ sem rotina (Telegram, execuções do n8n, Chatwoot) | #98 |
+| 26 | Cadastro e aceite | durante o contrato + em regra 5 anos | 🟡 nunca é apagado | — |
+| 27 | Dados da clínica no fim do teste ou do contrato | eliminados 15 dias depois | ✅ `rx_clinica_apagar` (DEC-038); fora dele: execuções, Telegram, contatos do Chatwoot, backups | #98, #100 |
+| 28 | Exportação (CSV ou JSON) por 15 dias no fim do contrato | Política 8; cláusula 19 | ❌ não existe | #67 |
+| 29 | Registros de acesso | "prazo mínimo do Marco Civil" | ❌ não são guardados | #102 |
+| 30 | Google Analytics | "em regra de poucos meses" | ❓ configuração da conta | — |
+
+## Atendimento ao paciente (Política, seções 4 e 5)
+
+| # | Promessa | Hoje | Prova |
+|---|---|---|---|
+| 31 | A assistente se identifica como virtual na primeira interação | ✅ | Workflow 10, prompt da primeira resposta ("deixe claro… que você é a assistente virtual da clínica") |
+| 32 | O paciente recebe, na primeira mensagem, o link da política de privacidade da clínica | 🟡 | Só se a clínica preencheu `link_privacidade`; o campo é opcional (Anexo IV pede o link à clínica) |
+| 33 | A assistente não dá diagnóstico, prescrição nem interpreta exames | ✅ | Regras do prompt do workflow 10 (Termos 6.3) |
+| 34 | Quem responde SAIR deixa de receber as mensagens de relacionamento | ✅ | DEC-024 |

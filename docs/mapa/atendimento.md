@@ -194,3 +194,20 @@ Só anotações; nada foi corrigido.
 9. **Notas desatualizadas.** A nota do 12 manda rodar `integracao_agenda.sql` (hoje `sql/historico/09`).
 10. **Memória do resumo do dia.** O "uma vez por dia" do resumo do 13 fica só na memória do workflow (ver
     [sistema.md](sistema.md), ponto 4).
+
+## Decisões
+
+Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
+
+- [DEC-017](../decisoes.md#dec-017) · Telefone é contato; como achar o paciente
+- [DEC-018](../decisoes.md#dec-018) · Regras de construção do workflow 10
+- [DEC-019](../decisoes.md#dec-019) · Qual credencial do Chatwoot envia cada mensagem
+- [DEC-021](../decisoes.md#dec-021) · Item 27 (Reservio por médico)
+- [DEC-022](../decisoes.md#dec-022) · Workflow 14: avisos de retorno e convites, com limites
+- [DEC-024](../decisoes.md#dec-024) · SAIR e "não contatar"
+- [DEC-025](../decisoes.md#dec-025) · Pesquisa de satisfação
+- [DEC-026](../decisoes.md#dec-026) · Convite para avaliar no Google
+- [DEC-027](../decisoes.md#dec-027) · Mensagens de relacionamento só para quem já conversou
+- [DEC-028](../decisoes.md#dec-028) · Workflow 14 não envia em feriado
+- [DEC-034](../decisoes.md#dec-034) · Números da equipe
+- [DEC-041](../decisoes.md#dec-041) · O assistente de gestão só lê pacientes

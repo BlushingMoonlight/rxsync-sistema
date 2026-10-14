@@ -45,6 +45,37 @@ flowchart TB
 | GitHub Actions | n8n | Na `main`, publica os SQL novos e os workflows alterados. Todo dia às 6h copia os workflows do n8n de volta para a pasta `n8n/`. |
 | Sistema da clínica Enterprise | n8n | Usa a API (`/webhook/api`) para ler e mudar agenda e configurações e pedir mensagens. Recebe da RXSync os avisos de eventos, assinados. |
 
+## Repositórios
+
+Como os repositórios se ligam e como cada um vai para o ar. Detalhes (acessos, segredos, onde fica cada servidor) no
+[inventário](../inventario.md).
+
+```mermaid
+flowchart LR
+  JEAN([Jean, pelo iPad]) -->|revisa e faz o Merge| SIS
+  JEAN -->|revisa e faz o Merge| SITE
+  CC[Claude Code] -->|abre PR| SIS
+  CC -->|abre PR| SITE
+  subgraph SIS[rxsync-sistema · privado]
+    WF[n8n/ · sql/ · docs/ · Issues]
+  end
+  subgraph SITE[rxsync · público]
+    PG[páginas · termos/ · demo/]
+  end
+  SIS -->|Action Publicar: SQL pelo workflow 00| BD[(Postgres)]
+  SIS -->|Action Publicar: workflows| N8N{{n8n}}
+  N8N -->|Action Cópia diária, 6h| SIS
+  SITE -->|GitHub Pages| WEB[rxsync.com.br]
+  WEB -->|webhooks| N8N
+  ENT[rxsync-enterprise-evoluir · privado] -.->|a pasta demo/ do site é dele| SITE
+```
+
+- **`rxsync-sistema`:** um Merge que muda `n8n/` ou `sql/` publica sozinho (Action "Publicar no banco e no n8n").
+  Documentos (`docs/`, `.github/`) não publicam nada.
+- **`rxsync`:** um Merge atualiza o site em 1 ou 2 minutos (GitHub Pages).
+- **`rxsync-enterprise-evoluir`:** projeto Enterprise; os arquivos dele ficam fora deste mapa.
+- O `avxautomacao`, também na conta, é de outra empresa e não faz parte da RXSync (DEC-010).
+
 ## Índice
 
 | Página | O que tem | Situação |
@@ -83,6 +114,11 @@ Só anotações; nada foi corrigido.
    painel de um projeto Enterprise.
 3. **O Asaas ainda está no sandbox.** O endereço `api-sandbox.asaas.com` está fixo em 5 nós (workflows 24, 25, 30 e 31)
    e a credencial se chama "Asaas Sandbox". A lista do que trocar está na nota "Sair do sandbox" do workflow 30.
-4. **O `CLAUDE.md` deste repositório lista só 13 tabelas** (mais as `demo_*`). Faltam as 21 criadas em `sql/007` a
-   `sql/026` (pacientes, médicos, API, avisos e outras) e a `documentos_recebidos` (`sql/historico/06`). O mapa completo
-   está em [banco.md](banco.md).
+
+## Decisões
+
+Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
+
+- [DEC-008](../decisoes.md#dec-008) · Todo PR que muda um fluxo atualiza o mapa
+- [DEC-029](../decisoes.md#dec-029) · API oficial da Meta: decisão adiada
+- [DEC-044](../decisoes.md#dec-044) · Domínio próprio do n8n depois do Projeto 1

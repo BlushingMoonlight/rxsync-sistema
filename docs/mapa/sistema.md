@@ -107,3 +107,11 @@ Só anotações; nada foi corrigido.
    estava fora do ar).
 5. **O `README.md` diz que o 01 "avisa no Telegram quando qualquer workflow falha".** O próprio 01 não tem workflow de
    erro: se o Telegram falhar nos dois bots, a falha some sem aviso.
+
+## Decisões
+
+Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
+
+- [DEC-005](../decisoes.md#dec-005) · Cópia nova do n8n antes de editar, pedida pelo `backup-agora`
+- [DEC-015](../decisoes.md#dec-015) · O banco só acrescenta; SQL aplicado nunca é editado
+- [DEC-051](../decisoes.md#dec-051) · Prazos de guarda que o sistema aplica

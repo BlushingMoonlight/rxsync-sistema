@@ -146,3 +146,17 @@ Só anotações; nada foi corrigido.
    (`token_autoedicao` e `token_conexao`); quem mexe numa tela precisa saber qual workflow responde.
 5. **O assistente de gestão no Essencial** é barrado duas vezes: no navegador (aviso) e no 13 (recusa). O servidor é
    quem vale.
+
+## Decisões
+
+Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
+
+- [DEC-012](../decisoes.md#dec-012) · Tudo configurável; função nova entra desligada
+- [DEC-023](../decisoes.md#dec-023) · Botões do Lote 6 desligados, só no Gestão, com aviso
+- [DEC-024](../decisoes.md#dec-024) · SAIR e "não contatar"
+- [DEC-025](../decisoes.md#dec-025) · Pesquisa de satisfação
+- [DEC-034](../decisoes.md#dec-034) · Números da equipe
+- [DEC-036](../decisoes.md#dec-036) · Juntar e editar pacientes
+- [DEC-037](../decisoes.md#dec-037) · Excluir paciente a pedido
+- [DEC-040](../decisoes.md#dec-040) · Importação de pacientes por planilha
+- [DEC-043](../decisoes.md#dec-043) · Avisos do painel no Telegram

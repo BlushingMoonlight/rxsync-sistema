@@ -102,3 +102,13 @@ Só anotações; nada foi corrigido.
 7. **Botões que ficam ligados ao descer de plano.** O 24 deixa continuar `SIM` o que já estava ligado (pré-consulta,
    retorno, convite) quando a clínica vai para o Essencial; os workflows ignoram por causa do plano, mas o valor
    gravado continua `SIM` (não conferi como o painel mostra esse caso).
+
+## Decisões
+
+Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
+
+- [DEC-012](../decisoes.md#dec-012) · Tudo configurável; função nova entra desligada
+- [DEC-013](../decisoes.md#dec-013) · Que plano libera cada lote
+- [DEC-014](../decisoes.md#dec-014) · Liga/desliga por clínica e por médico
+- [DEC-023](../decisoes.md#dec-023) · Botões do Lote 6 desligados, só no Gestão, com aviso
+- [DEC-048](../decisoes.md#dec-048) · Quem decide o preço é o servidor
