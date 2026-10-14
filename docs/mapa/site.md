@@ -35,7 +35,7 @@ flowchart LR
 | `teste.html` | clínica (link do e-mail do 23) | Chatwoot → 10 | Abre o chat do Chatwoot com o `website_token` da caixa de teste (`?token=`); a conversa cai no workflow 10 como uma mensagem de paciente. |
 | `autoedicao.html` | clínica (link do e-mail do 23 ou "reenviar") | 24, 13, 12, 23 | O painel. Ver [painel.md](painel.md). |
 | `privacidade.html`, `termos/2026-10-v1..v3.html` | — | — | Estáticas. Política na versão 2026-10-v9 (pedido de demonstração guardado por 180 dias, seção 8); os termos em uso são a v3 (as v1 e v2 ficam para quem aceitou antes). |
-| `central/` | Jean | 04 (`/central`) | Central RXSync, o painel do administrador (chega no PR do site). Ver [central.md](central.md). |
+| `central/` | Jean | 04 (`/central`) | Central RXSync, o painel do administrador: uma página só, com o script e o estilo dentro dela, fonte Figtree guardada em `central/fontes/`, sem nada de fora; CSP com o resumo do script e do estilo (`scripts/central_csp.mjs`, conferida pelo `verificar_site.mjs`); noindex; ícone da Tela de Início (`central/manifest.webmanifest`). Ver [central.md](central.md). |
 | `index.html`, `onboarding.html`, `conectar.html` | visitante | Chatwoot | Chat de suporte da própria RXSync (widget do Chatwoot). |
 | `index.html`, `contratar.html`, `onboarding.html` | visitante | Google Analytics | Visitas e eventos (ex.: `teste_registrado`, `contratacao_registrada`, `link_pagamento_exibido`). |
 
@@ -101,6 +101,11 @@ flowchart LR
 ## Pontos de atenção
 
 Só anotações; nada foi corrigido.
+
+0. **Bibliotecas do site (#93, resolvido).** `conectar`, `contratar`, `onboarding`, `privacidade` e os termos usam o CSS
+   do Tailwind 3.4.17 gerado uma vez (`assets/css/`) e o Lucide 0.468.0 guardado no site (`assets/vendor/`); nenhuma
+   página carrega `cdn.tailwindcss.com` nem `unpkg.com`. Mudou uma classe do Tailwind numa dessas páginas: gere o CSS de
+   novo. Continuam de fora: Google Fonts e Google Analytics (index, contratar, onboarding) e o Chart.js do painel.
 
 1. **Só por um projeto Enterprise:** as 14 páginas da pasta `demo/` do site e o workflow **42 - Site - Datalog da demo** (webhooks `/demo-log`, `/demo-salvar` e
    `/demo-log-ver`, tabelas `demo_*` e funções `demo_*` do `sql/025`). Não detalhado.
