@@ -66,6 +66,38 @@ Assim, o que for mudado direto na tela do n8n também fica guardado aqui.
 
 Para desfazer: no pull request, botão **Revert**, e depois Merge do pull request de reversão.
 
+## Documentos
+
+| Documento | O que tem |
+|---|---|
+| [`docs/mapa/`](docs/mapa/README.md) | o mapa de tudo: workflows, banco, site, painel, jornadas e planos |
+| [`docs/decisoes.md`](docs/decisoes.md) | todas as decisões, numeradas (DEC-001…) |
+| [`docs/inventario.md`](docs/inventario.md) | os repositórios da conta, quem tem acesso e onde fica cada serviço |
+| [`docs/lgpd/`](docs/lgpd/README.md) | registro das operações de tratamento de dados (rascunho para análise do Jean) |
+| [`docs/api.md`](docs/api.md) | a API das clínicas Enterprise |
+| [`docs/projeto-1-gestao-inteligente.md`](docs/projeto-1-gestao-inteligente.md) | o escopo do Projeto 1 |
+
+## Pendências, decisões e andamento
+
+Cada coisa num lugar, sem repetir:
+
+- **Issue:** uma pendência (bug, melhoria, risco, decisão a tomar). Todas ficam **aqui**, inclusive as que são
+  corrigidas no site, porque tudo no `rxsync` é público. Modelo: **New issue › Pendência**.
+- **#89:** o índice de todas as Issues abertas, por prioridade. Sem caixinhas.
+- **Quadro (GitHub Projects):** o andamento de cada Issue, nas colunas A fazer, Esperando decisão, Fazendo (no máximo
+  3), Conferir e Feito.
+- **Etiquetas:** a natureza da Issue. Uma de prioridade (P1 a P4, no mesmo sentido do Anexo III dos Termos), uma de tipo
+  (bug, melhoria, documentação, LGPD e segurança, teste do Jean) e as de área (sistema, atendimento, clientes, painel,
+  banco, financeiro, site, termos, api). Mais "decisão do Jean" e "bloqueado" quando for o caso.
+- **`docs/decisoes.md`:** o que foi decidido e por quê. A Issue cita o número da decisão (DEC-NNN).
+
+## Rotina da semana (uns 20 minutos)
+
+1. **Conferir:** abra os PRs da coluna Conferir do quadro. Merge ou peça ajuste.
+2. **Esperando decisão:** responda pelo menos uma.
+3. **Fazendo:** puxe da coluna A fazer até ficar com no máximo 3.
+4. **P1:** veja se há alguma aberta.
+
 ## Regras
 
 - Não deixe dois workflows com o mesmo nome no n8n.
