@@ -34,7 +34,7 @@ flowchart LR
 | `conectar.html` | clínica (link do e-mail do 22 ou do painel) | 23 (`/conectar`) | `status`, `qr` (mostra o QR até conectar) e `testar` (ambiente de teste), com o `token_conexao`. |
 | `teste.html` | clínica (link do e-mail do 23) | Chatwoot → 10 | Abre o chat do Chatwoot com o `website_token` da caixa de teste (`?token=`); a conversa cai no workflow 10 como uma mensagem de paciente. |
 | `autoedicao.html` | clínica (link do e-mail do 23 ou "reenviar") | 24, 13, 12, 23 | O painel. Ver [painel.md](painel.md). |
-| `privacidade.html`, `termos/2026-10-v1..v3.html` | — | — | Estáticas. Política na versão 2026-10-v7; os termos em uso são a v3 (as v1 e v2 ficam para quem aceitou antes). |
+| `privacidade.html`, `termos/2026-10-v1..v3.html` | — | — | Estáticas. Política na versão 2026-10-v8; os termos em uso são a v3 (as v1 e v2 ficam para quem aceitou antes). |
 | `index.html`, `onboarding.html`, `conectar.html` | visitante | Chatwoot | Chat de suporte da própria RXSync (widget do Chatwoot). |
 | `index.html`, `contratar.html`, `onboarding.html` | visitante | Google Analytics | Visitas e eventos (ex.: `teste_registrado`, `contratacao_registrada`, `link_pagamento_exibido`). |
 

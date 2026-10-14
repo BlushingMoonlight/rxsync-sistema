@@ -48,7 +48,7 @@ correspondente.
 | [DEC-018](#dec-018) | Regras de construção do workflow 10 | vigente | — |
 | [DEC-019](#dec-019) | Qual credencial do Chatwoot envia cada mensagem | vigente | E8 |
 | [DEC-020](#dec-020) | Clínica de teste interna dentro da produção | vigente | — |
-| [DEC-021](#dec-021) | Item 27 (Reservio por médico) | **em conflito, decidir** | P1 e P5 (pequenos) |
+| [DEC-021](#dec-021) | Item 27 (Reservio por médico) fora do Projeto 1 | vigente | P1 e P5 (pequenos) |
 | **Relacionamento (Lote 6)** | | | |
 | [DEC-022](#dec-022) | Workflow 14: avisos de retorno e convites, com limites | vigente | B1, B2, B4, B5, W1 |
 | [DEC-023](#dec-023) | Botões do Lote 6 desligados, só no Gestão, com aviso | vigente | B6, W2 |
@@ -396,20 +396,20 @@ Onde foi parar cada código usado antes deste registro.
 - **Mapa:** [clientes](mapa/clientes.md), [banco](mapa/banco.md)
 
 ### DEC-021
-**Item 27 (Reservio por médico)**
-- **Data:** 11/10/2026.
-- **Decisão (a mais nova nas fontes):**
+**Item 27 (Reservio por médico) fora do Projeto 1**
+- **Data:** 11/10/2026; confirmada em 14/10/2026.
+- **Decisão:**
   - o item 27 sai do Projeto 1 e fica para quando um cliente pedir; o número 27 não é reaproveitado;
   - mesmo assim, as consultas que vêm do Reservio passam a ganhar `paciente_id`, novas e antigas (P1 dos "pequenos");
   - escopo do Projeto 1 versão 3 e um PR só de documentos no Enterprise (P5 dos "pequenos").
 - **Por quê:** o Dr. André não usa Reservio.
 - **Descartado:** fazer o item 27 agora.
-- **Situação:** **em conflito, decidir.** O corpo da #15 ainda diz "27 Reservio por médico ⏸️ em espera (Dr. André)"
-  e "Item 27 (Reservio por médico) só depois que o Jean confirmar com o Dr. André". O comentário de 11/10 (21:04) e o
-  `docs/projeto-1-gestao-inteligente.md` (versões 3 a 5) dizem que ele saiu. **Recomendação:** confirmar como vigente;
-  o corpo da #15 está desatualizado.
+- **Situação:** vigente. Confirmada pelo Jean em 14/10/2026. O conflito vinha do corpo da #15, desatualizado, que
+  ainda diz "27 Reservio por médico ⏸️ em espera (Dr. André)"; o comentário de 11/10 (21:04) e o
+  `docs/projeto-1-gestao-inteligente.md` (versões 3 a 5) já diziam que ele saiu.
 - **Código antigo:** P1 e P5 (pequenos, 11/10).
-- **Origem:** #15 (corpo e comentário de 11/10); `docs/projeto-1-gestao-inteligente.md`, item 27 e histórico.
+- **Origem:** #15 (corpo e comentário de 11/10); `docs/projeto-1-gestao-inteligente.md`, item 27 e histórico;
+  confirmação do Jean em 14/10/2026.
 - **Mapa:** [atendimento](mapa/atendimento.md) (workflow 12)
 
 ## Relacionamento (Lote 6)

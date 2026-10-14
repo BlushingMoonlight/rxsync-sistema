@@ -202,7 +202,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-017](../decisoes.md#dec-017) · Telefone é contato; como achar o paciente
 - [DEC-018](../decisoes.md#dec-018) · Regras de construção do workflow 10
 - [DEC-019](../decisoes.md#dec-019) · Qual credencial do Chatwoot envia cada mensagem
-- [DEC-021](../decisoes.md#dec-021) · Item 27 (Reservio por médico)
+- [DEC-021](../decisoes.md#dec-021) · Item 27 (Reservio por médico) fora do Projeto 1
 - [DEC-022](../decisoes.md#dec-022) · Workflow 14: avisos de retorno e convites, com limites
 - [DEC-024](../decisoes.md#dec-024) · SAIR e "não contatar"
 - [DEC-025](../decisoes.md#dec-025) · Pesquisa de satisfação
