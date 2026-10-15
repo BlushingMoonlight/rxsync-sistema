@@ -23,6 +23,8 @@ Política v7, seção 2, e Termos v3, Anexo II, item 1:
 
 O que a RXSync promete e o que existe de prova: [promessas.md](promessas.md).
 O que precisa de análise jurídica: [pontos-juridicos.md](pontos-juridicos.md).
+Prospecção ativa (rascunhos, DEC-072): [prospeccao-balanceamento.md](prospeccao-balanceamento.md) e
+[politica-v10-rascunho.md](politica-v10-rascunho.md).
 
 ## Onde o código foge do que foi publicado
 

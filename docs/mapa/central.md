@@ -3,7 +3,8 @@
 [← Mapa](README.md)
 
 Painel do administrador da RXSync em `rxsync.com.br/central/`: clientes, funil, dinheiro, uso, saúde do sistema,
-avisos e acessos num lugar só, com edições aos poucos. Só o Jean entra. Decisões: DEC-053 a DEC-068.
+avisos e acessos num lugar só, com edições aos poucos. Só o Jean entra. Decisões: DEC-053 a DEC-068 e, na seção
+Marketing (prospecção), DEC-069 a DEC-079 ([marketing](marketing.md)).
 
 - **Página:** `central/` no site (`rxsync`), sem nenhum script de terceiros. Entrada nova (DEC-062) e aba Clientes
   completa (fase 4, DEC-063 a DEC-065, PR #43 do site) publicadas. Na ficha, cada bloco só aparece com a sua chave
@@ -22,7 +23,7 @@ avisos e acessos num lugar só, com edições aos poucos. Só o Jean entra. Deci
 
 | Nº | Workflow | Dispara | Banco | Serviços externos |
 |---|---|---|---|---|
-| 04 | Sistema - Central do administrador | webhook `POST /central` (página da Central) | `rx_central`, `rx_central_preparar`, `rx_central_envio` | Telegram, chat particular do Jean (código de 6 dígitos, aviso de entrada, bloqueio, senha nova, chaves, edições); Resend (e-mail à clínica: links, suspensão, cancelamento) |
+| 04 | Sistema - Central do administrador | webhook `POST /central` (página da Central) | `rx_central`, `rx_central_preparar`, `rx_central_envio` | Telegram, chat particular do Jean (código de 6 dígitos, aviso de entrada, bloqueio, senha nova, chaves, edições); Resend (e-mail à clínica: links, suspensão, cancelamento); workflow 54 como sub-workflow (números de WhatsApp da prospecção: QR e situação) |
 | 05 | Sistema - Coleta da central | todo dia às 23h50 (foto); a cada 10 minutos (WhatsApp); webhook `POST /central-github` (Action) | `rx_central_foto_dia`, `rx_central_whatsapp_gravar`, `rx_central_github_gravar`, `config_segredos` (token de deploy) | Evolution API (só leitura do estado) |
 
 ## Como funciona
@@ -52,7 +53,8 @@ flowchart LR
 | 04 | Telegram (avisos) | O que a função devolver em `telegram`: aviso de toda entrada (DEC-059), bloqueio, senha criada ou trocada, chave ligada ou desligada, edições, código que não saiu, erro interno, banco fora. |
 | 04 | Resend (e-mail à clínica) | Nó **Mandar e-mail à clínica**: só quando o banco devolve `email_clinica` (link do painel, link da conexão, token novo, suspensão, cancelamento). O destino é sempre o e-mail do cadastro, lido no banco (`rx_central_email`), nunca da página (o `verificar.mjs` confere). Falhou: avisa no Telegram e a resposta diz que o e-mail não saiu. |
 | 04 (banco) | `central_pedidos_asaas` | Pedidos ao Asaas (DEC-064). A Central nunca chama o Asaas; o 31 executa a cada 15 minutos e avisa o resultado no Telegram (ver [financeiro](financeiro.md)). |
-| 04 | página | Só `resposta` (o `telegram`, o código, o token e o `email_clinica` nunca voltam para a página). Cabeçalho `Cache-Control: no-store`. |
+| 04 | 54 | Só quando o banco devolve `pedido_numero` (ações `prosp_numero_*`): nó **Chamar números (54)**, só com o número do pedido. O 54 é o único da prospecção com a chave geral da Evolution, faz 6 ações fixas e só em instâncias `prospec-` (DEC-071). O QR volta só na `resposta` (ver [marketing](marketing.md)). |
+| 04 | página | Só `resposta` (o `telegram`, o código, o token e o `email_clinica` nunca voltam para a página; o QR do número de prospecção, só nela). Cabeçalho `Cache-Control: no-store`. |
 | 41 | Telegram e banco | O aviso de Vendas é só "📋 Novo pedido de demonstração, veja na Central › Funil"; os dados (nome, clínica, e-mail, WhatsApp, sistema, plano) ficam só em `pedidos_demonstracao` e aparecem no Funil. Se a gravação falhar, um segundo aviso sem dados diz que o pedido não foi guardado (DEC-061). |
 | 01, 02, 41 | banco | **Depois** do Telegram, com "continuar se falhar": se o banco falhar, o aviso já saiu (provado no simulador, `scripts/cenarios/01_*`, `02_*` e `41_*`; o `verificar.mjs` confere a ordem). |
 | 05 | Evolution | `GET /instance/connectionState/{instância}` das clínicas no ar, a cada 10 minutos (as mesmas que o 23 vigia). Só leitura; o 23 continua avisando quando cai. |
@@ -172,7 +174,11 @@ O servidor confere o nível antes de qualquer edição (`rx_central_nivel` e `rx
 | 1 | só o botão Salvar | nada além da sessão | `cliente_editar_assistente`, `cliente_editar_configuracoes`, `cliente_editar_recursos`, `editar_limites`, `franquia_aviso_registrar`, `chave_api_limites`, `asaas_foto_atualizar` |
 | 2 | antes/depois e o botão Confirmar | `confirmacao = 'CONFIRMAR'` | `situacao_pausar`, `situacao_retomar`, `situacao_reativar`, `cancelamento_desfazer`, `link_painel_reenviar`, `link_conectar_reenviar`, `reenviar_onboarding`, `recurso_liberar`, `recurso_revogar`, `cliente_editar_empresa`, `chave_api_criar`, `aviso_destino_definir`, `aviso_destino_desligar`, `desfazer`; `editar_limites` com "limitar" = SIM; `cobranca_teste_definir` para limpar |
 | 3 | também o nome da clínica | `confirmacao_nome` igual ao nome (sem maiúsculas e acentos, `rx_texto_busca`) | `plano_trocar`, `situacao_suspender`, `cancelamento_agendar`, `preco_especial`, `cobranca_proxima_data`, `cobranca_vencimento`, `implantacao_isentar`, `pagamento_receber_dinheiro`, `teste_estender`, `link_painel_novo`, `chave_api_revogar` (nome da clínica dona da chave), `cobranca_teste_definir` |
-| — | toggle num toque, com "Desfazer" | sessão; chave "só por SQL" recusada | `ligar_chave` |
+| — | toggle num toque, com "Desfazer" | sessão; chave "só por SQL" recusada | `ligar_chave` (menos ligar `prosp_busca` e `prosp_ia`, nível 2, e `prosp_disparo`, nível 3, DEC-078) |
+
+**Prospecção (sql/031, DEC-078):** níveis de cada ação `prosp_*` na tabela de [marketing](marketing.md#central-ações-a-página-chega-no-pr-3).
+Desligar e pausar são sempre um toque; ativar campanha, ligar o disparo, apagar número, encerrar e trocar o número de um
+conjunto são nível 3, com o nome da campanha, do conjunto, da instância ou "Disparo de prospecção" (`rx_prosp_nome_nivel3`).
 
 Sem conferência no servidor: telas (leitura), entrada, `sair`, `sair_todos` (nível 2 só na página) e `encerrar_sessao`.
 
@@ -192,6 +198,10 @@ ele só liga o que estava desligado, uma vez só, e nunca desliga nada.
 | `tela_agregados_pacientes` | NAO | 2 | **não**: só por SQL num PR, depois da análise jurídica (DEC-057); a Central recusa (cenário `04_ligar_chave_agregados`) |
 | `cobranca_teste_cliente` | vazio | 4 | não pela "ligar_chave": só por `cobranca_teste_definir` |
 | `asaas_ambiente` | sandbox | — | não: muda no PR que sair do sandbox (#66) |
+| `tela_prospeccao`, `editar_prospeccao`, `editar_numeros_prospeccao` | NAO | 5 | sim (um toque) |
+| `prosp_busca`, `prosp_ia` | NAO | 5 | ligar = nível 2; desligar = um toque |
+| `prosp_disparo` | NAO | 5 | ligar = nível 3 ("Disparo de prospecção") e só com `prosp_politica_v10` e `prosp_balanceamento` = SIM (DEC-072); desligar = um toque |
+| `prosp_politica_v10`, `prosp_balanceamento` | NAO | 5 | **não**: só por SQL num PR, depois da Política v10 publicada e do teste de balanceamento |
 
 ## Tipos de aviso (`central_avisos.tipo`)
 
@@ -259,6 +269,8 @@ Só anotações; nada foi corrigido.
 14. **Clínica de teste sem a ficha completa.** As cobranças da foto do Asaas vêm dentro da ficha completa: para o teste
     no sandbox, as chaves de leitura `tela_cliente_completa` e `tela_cliente_asaas` precisam estar ligadas (as de
     cobrança, não). Sem elas, a ficha da clínica de teste mostra os botões, mas não a lista de cobranças.
+15. **A Central chama a Evolution na hora** (só o QR e a situação dos números `prospec-`, pelo 54). O resto continua sem
+    serviço de fora na hora do toque (Asaas pela fila, DEC-064).
 
 ## Decisões
 
@@ -281,3 +293,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-066](../decisoes.md#dec-066) · Central: liga/desliga num toque e confirmação em 3 níveis conferida no servidor
 - [DEC-067](../decisoes.md#dec-067) · Central: chaves padrão (telas de leitura e edições de baixo risco ligadas)
 - [DEC-068](../decisoes.md#dec-068) · Central redesenhada: seções, navegação, sistema de design "Âncora" e CSP
+- [DEC-071](../decisoes.md#dec-071) · Números de prospecção na mesma Evolution: só o 54 usa a chave geral; IP compartilhado (risco aceito)
+- [DEC-078](../decisoes.md#dec-078) · Central › Marketing: chaves desligadas e níveis (exceção à DEC-066)

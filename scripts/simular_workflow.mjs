@@ -24,7 +24,9 @@
 //       começa no meio do workflow. cenario.json: {"inicio": "Nó", "itens": [{...}], "ate": "Nó",
 //       "fixos": {"Nó já rodado": [{...}]}}: "inicio" recebe "itens"; "fixos" são as saídas de nós de antes
 //       que o código consulta com $('Nó'); para depois de rodar "ate" e mostra a saída dele. O cenário também aceita
-//       "falhar": ["Nó", ...] e "seguir": true. "inicio" pode ser o próprio gatilho (webhook, erro, horário).
+//       "falhar": ["Nó", ...] e "seguir": true. "inicio" pode ser o próprio gatilho (webhook, erro, horário, sub-workflow).
+//       "simular": {"Nó": [{...}]} dá a resposta de um nó HTTP ou de sub-workflow (que aqui não saem): por exemplo, o que
+//       a Evolution devolveria. Sem isso, o nó devolve {simulado: 'http'} (ou 'subworkflow').
 // O banco vem das variáveis PGHOST, PGPORT, PGUSER e PGDATABASE. Por segurança, só aceita banco local
 // (localhost, 127.0.0.1 ou pasta de socket): nunca aponte para o banco de produção.
 // Cabeçalho enviado: x-rxsync-origem: rxsync-site-2026 (troque com --origem=...).
@@ -124,7 +126,10 @@ async function rodarNo(n, entrada) {
     }
     return { porSaida, vezes: lista.length };
   }
-  if (['webhook', 'errorTrigger', 'scheduleTrigger', 'manualTrigger'].includes(tipo)) return { porSaida: [lista], vezes: 1 };
+  if (['webhook', 'errorTrigger', 'scheduleTrigger', 'manualTrigger', 'executeWorkflowTrigger'].includes(tipo)) return { porSaida: [lista], vezes: 1 };
+  const simulada = ((cenario || {}).simular || {})[n.name];
+  if (simulada && ['httpRequest', 'executeWorkflow'].includes(tipo)) return { porSaida: [comoItens(simulada).slice(0, Math.max(lista.length, 1))], vezes: lista.length, simulado: true };
+  if (tipo === 'executeWorkflow') return { porSaida: [lista.map(() => ({ json: { simulado: 'subworkflow' } }))], vezes: lista.length, simulado: true };
   if (tipo === 'telegram') {
     // Como no n8n, um texto que não dá para montar (ex.: campo que não existe) faz o nó falhar.
     for (const it of lista) { const t = avaliar(n.parameters.text, it.json, inp([it])); telegramas.push(`${n.name}: ${String(t).split('\n')[0]}`); }

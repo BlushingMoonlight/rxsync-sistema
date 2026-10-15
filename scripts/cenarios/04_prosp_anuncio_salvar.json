@@ -1,0 +1,37 @@
+{
+  "_sobre": "Workflow 04 · prospecção (sql/031) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql). Anúncio aprovado na revisão automática (nível 1, rascunho).",
+  "_espera": [
+    "\"id\":\"AN-0001\"",
+    "Salvo (versão 1)."
+  ],
+  "_nao_espera": [],
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "prosp_anuncio_salvar",
+        "dados": {
+          "nome": "B · Caso parecido",
+          "conjunto_id": "CJ-0901",
+          "config": {
+            "abordagem": "Olá! Sou a assistente virtual da {marca}. Vi a {nome} no Google Maps: ajudamos clínicas a responder pacientes no WhatsApp. Posso te contar?",
+            "followups": [
+              {
+                "dias_uteis": 3,
+                "texto": "Oi de novo! Ainda posso te mostrar como a {marca} responde pacientes à noite?"
+              }
+            ]
+          }
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true
+}

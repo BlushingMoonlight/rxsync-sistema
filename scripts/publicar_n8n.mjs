@@ -3,8 +3,9 @@
 //      node scripts/publicar_n8n.mjs --todos
 // Acha o workflow pelo id do arquivo; se não achar, pelo nome; se não existir, cria.
 // Se o arquivo diz "active": true, o workflow fica ativo (e é religado para valer a versão nova).
+// Sub-workflow chamado pelo nome ("nome:NN - Área - Nome") vira o código real; o chamado é publicado antes (n8n_api.mjs).
 import fs from 'node:fs'; import path from 'node:path';
-import { api, listarWorkflows, corpoWorkflow, SETTINGS_BASICAS, exigirConfig } from './n8n_api.mjs';
+import { api, listarWorkflows, corpoWorkflow, SETTINGS_BASICAS, exigirConfig, resolverSubworkflows, ordenarPorChamadas } from './n8n_api.mjs';
 
 // O git escreve nomes com acento entre aspas e com códigos ("n8n/30 - Financeiro - Cobran\303\247a Asaas.json").
 // Isto volta ao nome normal. Sem isso, os workflows com acento no nome eram pulados sem aviso.
@@ -45,9 +46,13 @@ console.log('Vou publicar:\n' + arquivos.join('\n'));
 
 const vivos = await listarWorkflows();
 let falhas = 0;
-for (const arq of arquivos) {
+// Quem é chamado como sub-workflow pelo nome vai antes de quem chama (ex.: o 54 antes do 04).
+let fila;
+try { fila = ordenarPorChamadas(arquivos.map(arq => ({ arq, w: JSON.parse(fs.readFileSync(arq, 'utf8')) }))); }
+catch (e) { console.log(`::error title=Publicação::${e.message}`); process.exit(1); }
+for (const { arq, w: lido } of fila) {
   try {
-    const w = JSON.parse(fs.readFileSync(arq, 'utf8'));
+    const w = resolverSubworkflows(lido, vivos);
     let alvo = w.id && vivos.find(v => v.id === w.id);
     if (!alvo) {
       const mesmos = vivos.filter(v => v.name === w.name);
@@ -68,6 +73,7 @@ for (const arq of arquivos) {
     } else {
       const novo = await enviar('POST', '/workflows');
       id = novo.id;
+      vivos.push({ id, name: w.name, active: false });   // um workflow chamado pelo nome já pode ser achado pelos seguintes
     }
     const ativar = w.active === undefined ? estavaAtivo : !!w.active;
     if (ativar) await api('POST', `/workflows/${id}/activate`);

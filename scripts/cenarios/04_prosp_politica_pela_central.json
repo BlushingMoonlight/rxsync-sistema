@@ -1,0 +1,27 @@
+{
+  "_sobre": "Workflow 04 · prospecção (sql/031) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql). As chaves que liberam o disparo só mudam por SQL num PR: a Central recusa.",
+  "_espera": [
+    "Esta chave só muda por SQL num pull request"
+  ],
+  "_nao_espera": [],
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "ligar_chave",
+        "dados": {
+          "chave": "prosp_politica_v10",
+          "valor": "SIM"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true
+}

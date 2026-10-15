@@ -1,0 +1,61 @@
+// Roda os cenários do simulador (scripts/cenarios/*.json) num Postgres LOCAL, cada um num banco novo.
+// Para cada cenário: copia o banco-modelo (criado uma vez com --modelo: instalacao, sql/historico e sql/, em ordem),
+// aplica os dados de teste que o "_sobre" pede ("antes: psql -f ... -c '...'"), roda o simulador e confere:
+//   "_espera": textos que precisam aparecer na saída; "_nao_espera": textos que não podem aparecer;
+//   "_depois_sql": consulta rodada no fim (o resultado entra na saída como "Banco depois: ...", para conferir o que ficou gravado).
+// Cenário sem "_espera" só mostra a saída (com --mostrar). Nunca roda fora de um banco local.
+// Uso: node scripts/rodar_cenarios.mjs --modelo            (recria o banco-modelo a partir dos SQL)
+//      node scripts/rodar_cenarios.mjs [prefixo] [--mostrar] [--saida=pasta]   (ex.: 54_ ou 04_prosp)
+import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
+const host = process.env.PGHOST || 'localhost';
+if (!/^(localhost|127\.0\.0\.1|::1|\/.*)$/.test(host)) { console.log(`Banco "${host}" recusado: só banco local.`); process.exit(1); }
+let pg; try { pg = (await import('pg')).default; } catch { console.log('Falta o pacote pg. Rode: npm install --no-save pg'); process.exit(1); }
+const MODELO = 'rx_modelo_cenarios', TESTE = 'rx_cenario';
+const conectar = async banco => { const c = new pg.Client({ host, port: Number(process.env.PGPORT || 5432), user: process.env.PGUSER || 'postgres', database: banco }); await c.connect(); return c; };
+const args = process.argv.slice(2);
+const admin = await conectar('postgres');
+const recriar = async (nome, modelo) => { await admin.query(`DROP DATABASE IF EXISTS ${nome} WITH (FORCE)`); await admin.query(`CREATE DATABASE ${nome}${modelo ? ' TEMPLATE ' + modelo : ''}`); };
+if (args.includes('--modelo')) {
+  await recriar(MODELO);
+  execFileSync('node', ['scripts/simular_workflow.mjs', '--preparar'], { env: { ...process.env, PGDATABASE: MODELO }, stdio: 'inherit' });
+  await admin.end(); process.exit(0);
+}
+const filtro = args.find(a => !a.startsWith('--')) || '';
+const pasta = (args.find(a => a.startsWith('--saida=')) || '').slice(8);
+if (pasta) fs.mkdirSync(pasta, { recursive: true });
+const arquivos = fs.readdirSync('scripts/cenarios').filter(f => f.endsWith('.json') && f.startsWith(filtro)).sort();
+let falhas = 0, conferidos = 0;
+for (const f of arquivos) {
+  const c = JSON.parse(fs.readFileSync(path.join('scripts/cenarios', f), 'utf8'));
+  const sobre = String(c._sobre || '');
+  const antes = (sobre.match(/\(antes: ([\s\S]*?)\)(?=[.\s]|$)/) || [])[1] || '';
+  // Workflow do cenário: pelo número no começo do nome do arquivo.
+  const num = f.slice(0, 2);
+  const wf = fs.readdirSync('n8n').find(x => x.startsWith(num + ' - '));
+  if (!wf) { console.log(`- ${f}: sem workflow ${num}`); continue; }
+  await recriar(TESTE, MODELO);
+  const db = await conectar(TESTE);
+  try {
+    for (const m of antes.matchAll(/-f (\S+\.sql)/g)) await db.query(fs.readFileSync(m[1], 'utf8'));
+    for (const m of antes.matchAll(/-c (?:\\?"([\s\S]*?)\\?"|'([^']*)')/g)) await db.query(m[1] || m[2]);
+  } finally { await db.end(); }
+  let saida;
+  try { saida = execFileSync('node', ['scripts/simular_workflow.mjs', path.join('n8n', wf), '--cenario=' + path.join('scripts/cenarios', f)], { env: { ...process.env, PGDATABASE: TESTE }, encoding: 'utf8' }); }
+  catch (e) { saida = String(e.stdout || '') + String(e.stderr || ''); }
+  if (c._depois_sql) {
+    const db2 = await conectar(TESTE);
+    try { saida += 'Banco depois: ' + JSON.stringify((await db2.query(c._depois_sql)).rows) + '\n'; } catch (e) { saida += 'Banco depois: erro ' + e.message + '\n'; }
+    finally { await db2.end(); }
+  }
+  if (pasta) fs.writeFileSync(path.join(pasta, f.replace(/\.json$/, '.txt')), saida);
+  const espera = [].concat(c._espera || []), nao = [].concat(c._nao_espera || []);
+  if (espera.length || nao.length) {
+    conferidos++;
+    const faltou = espera.filter(t => !saida.includes(t)), sobrou = nao.filter(t => saida.includes(t));
+    if (faltou.length || sobrou.length) { falhas++; console.log(`✗ ${f}\n${faltou.map(t => '    faltou: ' + t).join('\n')}${sobrou.map(t => '\n    não podia aparecer: ' + t).join('')}\n${saida.split('\n').map(l => '    | ' + l.slice(0, 400)).join('\n')}`); }
+    else console.log(`✓ ${f}`);
+  } else if (args.includes('--mostrar')) console.log(`· ${f}\n${saida.split('\n').map(l => '    | ' + l.slice(0, 300)).join('\n')}`);
+}
+await admin.query(`DROP DATABASE IF EXISTS ${TESTE} WITH (FORCE)`); await admin.end();
+console.log(`${arquivos.length} cenário(s); ${conferidos} com resultado esperado; ${falhas ? falhas + ' falha(s).' : 'nenhuma falha.'}`);
+process.exit(falhas ? 1 : 0);

@@ -235,3 +235,29 @@ Fornecedores comuns a várias operações:
   o workflow 04 não guarda execuções; página sem scripts de terceiros; nenhuma tela mostra conversa, nome ou telefone de
   paciente; dados sensíveis da clínica numa tela à parte com chave própria; cópia do aceite protegida por gatilho (não
   muda nem é apagada); a Central nunca chama o Asaas direto (fila).
+
+## C15. Prospecção ativa (Marketing)
+
+- **Titulares:** clínicas e profissionais de saúde encontrados no Google Maps (o telefone comercial muitas vezes é o
+  celular do profissional) e quem responde às mensagens.
+- **Dados:** do Google Maps, pelo SerpApi, só nome do negócio, telefone, cidade, bairro, nicho, nota, nº de avaliações,
+  categoria e `place_id` (DEC-077); a conversa pelo WhatsApp (texto), as datas do funil (entregue, lida, respondeu,
+  abriu o link, cadastrou, pagou); a classificação de cada conversa sem telefone, nome ou código (DEC-076); o "não
+  contatar" só como resumo HMAC do telefone (DEC-073). Números de WhatsApp da própria RXSync (instâncias `prospec-`),
+  com o token de cada instância guardado no banco.
+- **Finalidade:** oferecer a Plataforma; responder; cumprir o pedido de sair; medir e melhorar a abordagem.
+- **Base legal:** a analisar; proposta: legítimo interesse (art. 7º, IX, e art. 10), com o teste de balanceamento em
+  [prospeccao-balanceamento.md](prospeccao-balanceamento.md) (rascunho). O disparo só liga com o teste concluído e a
+  Política v10 publicada (DEC-072; rascunho em [politica-v10-rascunho.md](politica-v10-rascunho.md)).
+- **Onde fica:** Postgres da RXSync (tabelas `prosp_*`, `sql/031`); WhatsApp (Meta, pelo cliente não oficial Evolution,
+  no mesmo servidor e IP das clínicas, DEC-071); OpenAI (respostas da IA, PR 2); Telegram (só códigos).
+- **Prazo:** lead sem resposta 90 dias; que respondeu e não fechou 180 dias; que cadastrou 30 dias depois do cadastro;
+  linha das mensagens sem texto e sem contato e classificações 25 meses; "não contatar" permanente (só o resumo).
+  Limpeza pelo workflow 53 (PR 2).
+- **Compartilhamento:** SerpApi (busca), Meta/WhatsApp, OpenAI, Telegram (só códigos).
+- **Fora do Brasil:** sim (SerpApi, OpenAI, Meta, Telegram).
+- **Medidas:** travas no banco (DEC-072: teto do número, janela, SAIR fixo, frequência, parada automática); a Central
+  nunca vê instâncias das clínicas; QR só na tela; os workflows 50 a 54 não guardam execuções; avisos só com códigos;
+  exportação sem telefone; tudo começa desligado.
+- **Situação:** PR 1 (base: tabelas, números, Central) sem nenhum envio; o tratamento começa no PR 2, e o disparo só
+  depois do teste de balanceamento e da Política v10.

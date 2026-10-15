@@ -47,3 +47,38 @@ export function corpoWorkflow(w, chaves = SETTINGS_OK) {
 export function nomeArquivo(nome) {
   return String(nome).replace(/[\/\\:*?"<>|]/g, '_').replace(/\s+/g, ' ').trim() + '.json';
 }
+
+// Sub-workflow chamado pelo nome: no arquivo, o nó "Executar workflow" guarda "nome:NN - Área - Nome" no workflowId,
+// porque o n8n dá um código novo a cada workflow criado (o 04 não tem como saber de antemão o código do 54). Na
+// publicação, o nome vira o código real. Recusa quando o nome não existe ou existe mais de uma vez no n8n.
+export function nomesChamados(w) {
+  return [...JSON.stringify(w.nodes || []).matchAll(/"value":"nome:([^"]+)"/g)].map(m => m[1]);
+}
+export function resolverSubworkflows(w, vivos) {
+  const troca = o => {
+    if (Array.isArray(o)) return o.map(troca);
+    if (!o || typeof o !== 'object') return o;
+    if (o.__rl && typeof o.value === 'string' && o.value.startsWith('nome:')) {
+      const nome = o.value.slice(5), achados = vivos.filter(v => v.name === nome);
+      if (achados.length !== 1) throw new Error(`o sub-workflow "${nome}" ${achados.length ? 'existe ' + achados.length + ' vezes' : 'não existe'} no n8n`);
+      return { ...o, value: achados[0].id, mode: 'id', cachedResultName: nome };
+    }
+    return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, troca(v)]));
+  };
+  return { ...w, nodes: troca(w.nodes || []) };
+}
+// Ordem de publicação: quem é chamado por outro (pelo nome) vai antes de quem chama.
+export function ordenarPorChamadas(itens) {
+  const nomes = new Set(itens.map(i => i.w.name));
+  const chama = i => nomesChamados(i.w).filter(n => nomes.has(n) && n !== i.w.name);
+  const feito = new Set(), out = [];
+  const visita = (i, pilha = new Set()) => {
+    if (feito.has(i.w.name)) return;
+    if (pilha.has(i.w.name)) throw new Error(`chamada circular entre workflows ("${i.w.name}")`);
+    pilha.add(i.w.name);
+    for (const n of chama(i)) visita(itens.find(x => x.w.name === n), pilha);
+    feito.add(i.w.name); out.push(i);
+  };
+  itens.forEach(i => visita(i));
+  return out;
+}

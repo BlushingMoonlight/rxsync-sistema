@@ -45,3 +45,10 @@ Lista para o Jean analisar. **Nada aqui está decidido**, e nada é parecer. Art
     Avaliar se isso é dado anonimizado (art. 12) ou tratamento de dado da clínica (controladora) para finalidade da
     RXSync, que o Anexo II não prevê. A tela está pronta e **desligada** (DEC-057); só liga por SQL num PR depois desta
     análise.
+17. **Prospecção ativa pelo WhatsApp** (DEC-069 a DEC-079). Avaliar: o legítimo interesse (art. 7º, IX, e art. 10) e o
+    teste de balanceamento ([prospeccao-balanceamento.md](prospeccao-balanceamento.md)); o dado "tornado manifestamente
+    público" (art. 7º, § 4º) e a compatibilidade da finalidade; o texto da Política v10
+    ([politica-v10-rascunho.md](politica-v10-rascunho.md)); a classificação das conversas guardada 25 meses sem
+    telefone (pseudonimizada, não anônima); a IA analista da fase 2; o Código de Defesa do Consumidor e normas do setor
+    sobre oferta ativa; os Termos do WhatsApp (opt-in antes da mensagem da empresa; Evolution não oficial; mesmo IP das
+    clínicas, DEC-071) e os do Google (o SerpApi raspa o Google, DEC-077). O disparo só liga depois desta análise.

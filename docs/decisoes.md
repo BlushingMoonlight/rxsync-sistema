@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-069**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-080**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -102,6 +102,18 @@ correspondente.
 | [DEC-066](#dec-066) | Central: liga/desliga num toque e confirmação em 3 níveis conferida no servidor | vigente | — |
 | [DEC-067](#dec-067) | Central: chaves padrão (telas de leitura e edições de baixo risco ligadas) | vigente | — |
 | [DEC-068](#dec-068) | Central redesenhada: seções, navegação, sistema de design "Âncora" e CSP | vigente | — |
+| **Prospecção ativa (Marketing)** | | | |
+| [DEC-069](#dec-069) | Área 50–59 "Marketing" e os workflows 50 a 54 da prospecção | vigente | — |
+| [DEC-070](#dec-070) | Prospecção em Campanha › Conjunto › Anúncio, com versões imutáveis | vigente | — |
+| [DEC-071](#dec-071) | Números de prospecção na mesma Evolution: só o 54 usa a chave geral; IP compartilhado (risco aceito) | vigente | — |
+| [DEC-072](#dec-072) | Travas da prospecção; o disparo só liga com a Política v10 e o teste de balanceamento | vigente | — |
+| [DEC-073](#dec-073) | "Não contatar" da prospecção: permanente, para todas as campanhas, só o resumo | vigente | — |
+| [DEC-074](#dec-074) | Telefone do lead pelo número completo | vigente | — |
+| [DEC-075](#dec-075) | IA de resposta da prospecção: modelo do 10, prompt do banco versionado, memória no banco | vigente | — |
+| [DEC-076](#dec-076) | Medição da prospecção: o que cada mensagem guarda, funil e classificação sem telefone | vigente | — |
+| [DEC-077](#dec-077) | SerpAPI: só o mínimo, nunca o resultado cru (risco dos Termos do Google aceito) | vigente | — |
+| [DEC-078](#dec-078) | Central › Marketing: chaves desligadas e níveis (exceção à DEC-066) | vigente | — |
+| [DEC-079](#dec-079) | Prospecção: exportar sem telefone; avisos só com códigos, na categoria vendas | vigente | — |
 
 ## Códigos antigos
 
@@ -919,7 +931,7 @@ Onde foi parar cada código usado antes deste registro.
 - **Descartado:** domínio próprio antes da Central (DEC-052); um PR por fase (troca do Jean em 14/10/2026: no máximo 3
   PRs); gravar o pedido de demonstração antes da Política v9.
 - **Situação:** vigente. Em 15/10/2026, a DEC-064 liberou pela Central a troca de plano (inclusive Enterprise) e o
-  `cancelar_em` (decisão A do Jean); apagar clínica e ver dado de paciente continuam fora.
+  `cancelar_em` (decisão A do Jean); apagar clínica e ver dado de paciente continuam fora. Em 15/10/2026, a DEC-071 e a DEC-078 acrescentaram a seção Marketing (prospecção): a Central mostra as conversas dos leads (não de pacientes) e, só para o QR e a situação dos números `prospec-`, o 04 chama na hora o workflow 54, que fala com a Evolution.
 - **Código antigo:** —
 - **Origem:** plano da Central aprovado pelo Jean em 14/10/2026 (segunda pesquisa e ajustes).
 - **Mapa:** [central](mapa/central.md), [sistema](mapa/sistema.md), [banco](mapa/banco.md), [site](mapa/site.md)
@@ -1223,7 +1235,7 @@ Onde foi parar cada código usado antes deste registro.
   errado é pedir mais esforço só onde o erro custa caro, e o servidor precisa conferir isso, não só a página.
 - **Descartado:** CONFIRMAR digitado em tudo; conferir o nível só na página; aceitar o código da clínica no nível 3 até
   a página nova (pediria um terceiro PR para tirar).
-- **Situação:** vigente.
+- **Situação:** vigente. Em 15/10/2026, a DEC-078 abriu uma exceção para as chaves da prospecção: ligar o disparo é nível 3 (e só com a Política v10 e o balanceamento, DEC-072); ligar a busca e a IA, nível 2; desligar continua num toque.
 - **Código antigo:** —
 - **Origem:** redesenho da Central, aprovado pelo Jean e pelo revisor em 15/10/2026 (respostas 1, 3, 4, 5, 6 e 7).
 - **Mapa:** [central](mapa/central.md), [central-design](mapa/central-design.md), [banco](mapa/banco.md)
@@ -1276,6 +1288,220 @@ Onde foi parar cada código usado antes deste registro.
 - **Código antigo:** —
 - **Origem:** plano de redesenho aprovado pelo Jean e pelo revisor (15/10/2026, respostas 7 e 8 e a escolha da CSP).
 - **Mapa:** [central-design](mapa/central-design.md), [central](mapa/central.md), [site](mapa/site.md)
+
+## Prospecção ativa (Marketing)
+
+Plano v2 aprovado pelo Jean e pelo revisor em 15/10/2026 (respostas A a D, estrutura F, configurações G e medição E;
+respostas finais sobre os PRs, o rascunho da Política, o bairro e o `place_id`, o envio pelo token da instância e a
+credencial do SerpAPI). A prospecção chega em 4 PRs: 1) sistema: banco, workflow 54 e 04 (`sql/031`); 2) sistema: o
+motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política v10, depois da revisão do texto pelo Jean.
+
+### DEC-069
+**Área 50–59 "Marketing" e os workflows 50 a 54 da prospecção**
+- **Data:** 15/10/2026.
+- **Decisão:**
+  - área nova **50–59 · Marketing** no padrão `NN - Área - Nome` (o `verificar.mjs` aceita a área);
+  - 50 Busca de leads (SerpAPI), 51 Disparo, 52 Respostas e IA, 53 Rotinas e medição, 54 Números de WhatsApp;
+  - nenhum workflow da área guarda execuções (passam telefone, conversa ou QR) e nenhum lê uma tabela `prosp_*` inteira
+    (só funções fixas do banco); o `verificar.mjs` confere;
+  - todos chegam ao n8n **desligados** (`active: false`).
+- **Por quê:** a prospecção é uma área nova (vender a RXSync), separada do atendimento das clínicas.
+- **Descartado:** encaixar na área Site (40–49) ou em Análise.
+- **Situação:** vigente. O 54 entra no PR 1; o 50 a 53, no PR 2.
+- **Código antigo:** —
+- **Origem:** plano v2 da prospecção, aprovado em 15/10/2026.
+- **Mapa:** [marketing](mapa/marketing.md)
+
+### DEC-070
+**Prospecção em Campanha › Conjunto › Anúncio, com versões imutáveis**
+- **Data:** 15/10/2026.
+- **Decisão:**
+  - **campanha** (marca, produto, objetivo da otimização, links, IA de resposta, orçamento, datas, limite total),
+    **conjunto** (busca, qualificação, exclusões, número de WhatsApp, entrega, frequência por lead, fase de aprendizado)
+    e **anúncio** (abordagem, follow-ups, prompt próprio opcional);
+  - salvar cria a versão N+1 (`prosp_versoes`); nenhuma versão é editada (gatilho no banco). O texto de cada prompt da
+    IA também é imutável (`prosp_prompts`);
+  - cada lead novo é sorteado entre os anúncios ativos do conjunto e fica preso ao anúncio (follow-ups e conversa);
+  - vencedor só entre anúncios do mesmo conjunto (teste de verdade); entre conjuntos e campanhas, só lado a lado, com o
+    aviso de que não é teste controlado;
+  - pausar e ligar em qualquer nível; o teto do **número** vale acima de tudo; duplicar em qualquer nível (a cópia nasce
+    em rascunho, sem leads).
+- **Por quê:** o mesmo jeito do Gerenciador de Anúncios da Meta, que o Jean conhece; versões imutáveis deixam saber
+  qual configuração gerou cada mensagem.
+- **Descartado:** campanha única com tudo dentro (plano v1).
+- **Situação:** vigente. Estrutura e Central no PR 1 (`sql/031`); sorteio, envio e resultados no PR 2.
+- **Código antigo:** —
+- **Origem:** plano v2 (item F), aprovado em 15/10/2026.
+- **Mapa:** [marketing](mapa/marketing.md), [central](mapa/central.md), [banco](mapa/banco.md)
+
+### DEC-071
+**Números de prospecção na mesma Evolution: só o 54 usa a chave geral; IP compartilhado (risco aceito)**
+- **Data:** 15/10/2026.
+- **Decisão:**
+  - os números de prospecção ficam na **mesma** Evolution das clínicas (`api.rxsync.com.br`, credencial "Evolution
+    API"), em instâncias com o prefixo **`prospec-`**, criadas e conectadas pela Central (QR na tela);
+  - **só o workflow 54** usa a chave geral, com **6 ações fixas** (criar, QR, situação, desconectar, apagar,
+    configurar o webhook da própria instância) e **nunca** lista instâncias. O prefixo é conferido no banco (CHECK em
+    `prosp_numeros`, recusa de nome usado por clínica) e de novo no 54. O 54 não tem webhook: só o 04 o chama, como
+    sub-workflow (`callerPolicy` com o código do 04), passando só o número do pedido;
+  - a Central nunca lista, vê ou mexe em instâncias das clínicas (só nas linhas de `prosp_numeros`). Cenários
+    `04_prosp_numeros_so_prospec`, `04_prosp_numero_qr_instancia_da_pagina`, `54_banco_furado_instancia_de_clinica`,
+    `54_instancia_de_clinica` e `54_acao_desconhecida`, e as conferências do `verificar.mjs`, provam isso;
+  - o QR só aparece na tela: não vai para o banco, o registro nem o Telegram, e o 04 e o 54 não guardam execuções;
+  - o webhook de cada instância aponta para o workflow 52 (PR 2), com segredo próprio (o banco guarda só o resumo);
+  - teto diário e aquecimento **por número**, somando tudo o que usa o número; número desconectado ou banido pausa
+    sozinho todos os conjuntos que o usam e avisa no Telegram;
+  - para enviar, o 51 e o 52 (PR 2) usam o **token da própria instância** (guardado em `prosp_numeros_segredos`, nunca
+    na tela). O 54 testa o token numa leitura e mostra o resultado na Central; se a Evolution instalada recusar, o Jean
+    é avisado antes do PR 2 e a alternativa é o 54 ganhar "enviar" e "conferir número", só para `prospec-`;
+  - **o IP do servidor da Evolution é o mesmo das clínicas: risco aceito pelo Jean.**
+- **Por quê:** decisão do Jean (resposta A), para não manter outro servidor; as travas diminuem o risco de um erro na
+  prospecção mexer numa clínica.
+- **Riscos aceitos pelo Jean:** se o WhatsApp passar a desconfiar do IP por causa da prospecção, os números das clínicas
+  podem sofrer junto; a chave geral (a mesma que autentica o `/notificar`, ponto 2 do mapa do sistema) passa a ser usada
+  por mais um workflow.
+- **Descartado:** outro servidor ou outro serviço Evolution para a prospecção (plano v1).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** resposta A do Jean ao plano v1; plano v2; respostas finais de 15/10/2026.
+- **Mapa:** [marketing](mapa/marketing.md), [central](mapa/central.md), [sistema](mapa/sistema.md)
+
+### DEC-072
+**Travas da prospecção; o disparo só liga com a Política v10 e o teste de balanceamento**
+- **Data:** 15/10/2026.
+- **Decisão:** limites que a Central não deixa passar, num lugar só (`rx_prosp_travas`, `sql/031`):
+  - teto do número: **40 por dia** (aquecimento de 3 semanas: 10, 20, 30; recomeça se o número ficar 7 dias fora) e
+    10 por hora;
+  - janela dentro de **8h–18h, de segunda a sexta**, sem feriado; pausa sorteada de pelo menos 2 minutos; lote de até 3;
+  - **"SAIR" sempre presente** no fim de toda abordagem e follow-up; no máximo 2 follow-ups e 3 mensagens por lead, com
+    2 dias úteis entre elas; abordado por outra campanha há pelo menos 60 dias;
+  - IA: nunca entre 21h e 7h, até 15 mensagens por lead antes de passar para o Jean, resposta de até 600 letras;
+  - regras automáticas só pausam, reduzem ou avisam; as **fixas** não desligam ("pare" do anúncio acima de 5% depois de
+    20 envios; "pare" do número acima de 3% em 7 dias; número caiu; falhas seguidas); "pare" nunca configurável acima de
+    8%;
+  - **ligar o disparo é recusado pelo banco** enquanto `prosp_politica_v10` e `prosp_balanceamento` não forem SIM. Essas
+    duas chaves só mudam por SQL num PR, depois da Política v10 publicada e do teste de balanceamento escrito em
+    `docs/lgpd`.
+- **Por quê:** mensagem fria é a de maior risco no WhatsApp (DEC-022 e DEC-023 já falam do risco das mensagens que a
+  clínica inicia, para quem já conversou); a Política v9 não cobre a prospecção (resposta B).
+- **Descartado:** teto por campanha sem teto do número; deixar a trava só na página.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** plano v1 (limites) e v2; resposta B do Jean.
+- **Mapa:** [marketing](mapa/marketing.md)
+
+### DEC-073
+**"Não contatar" da prospecção: permanente, para todas as campanhas, só o resumo**
+- **Data:** 15/10/2026.
+- **Decisão:** quem pede para sair (ou é marcado na Central) entra em `prosp_nao_contatar` para sempre, valendo para
+  todas as campanhas e buscas futuras. Guarda só o resumo HMAC-SHA256 do telefone (chave `prosp_hmac` em
+  `config_segredos`, sorteada pelo `sql/031`), a data, a origem e o código da campanha. A Central não tira ninguém da
+  lista (só SQL num PR).
+- **Por quê:** quem pediu para sair nunca mais pode receber por engano; guardar o mínimo.
+- **Descartado:** resumo SHA-256 sem chave (com menos de 7 bilhões de celulares possíveis, um computador comum volta ao
+  número em minutos).
+- **Situação:** vigente. Observação: a chave fica no mesmo banco; quem leva o banco inteiro leva a chave junto.
+- **Código antigo:** —
+- **Origem:** plano v1 e v2.
+- **Mapa:** [marketing](mapa/marketing.md), [banco](mapa/banco.md)
+
+### DEC-074
+**Telefone do lead pelo número completo**
+- **Data:** 15/10/2026.
+- **Decisão:** o lead guarda o número completo, só dígitos (55 + DDD + 9 + 8), e o identificador exato do WhatsApp
+  devolvido no envio (`jid`). A resposta casa primeiro pelo `jid` e depois pelo número completo; nunca pelos 8 últimos
+  dígitos. A DEC-017 (chave de 8 dígitos) continua valendo para pacientes.
+- **Por quê:** dois números de DDDs diferentes com o mesmo final virariam o mesmo lead (defeito dos modelos).
+- **Descartado:** a chave `rx_tel_chave` da DEC-017 na prospecção.
+- **Situação:** vigente. Comportamento no PR 2 (workflow 52).
+- **Código antigo:** —
+- **Origem:** pedido do Jean (plano v1); plano v2.
+- **Mapa:** [marketing](mapa/marketing.md)
+
+### DEC-075
+**IA de resposta da prospecção: modelo do 10, prompt do banco versionado, memória no banco**
+- **Data:** 15/10/2026.
+- **Decisão:** o mesmo modelo e a mesma credencial do workflow 10 (não editáveis na Central); prompt montado no banco
+  com os campos da campanha (ou o prompt próprio do anúncio), os preços de `rx_preco_oficial` (DEC-048) e as últimas 20
+  mensagens do lead (`prosp_mensagens`), sem `cliente_id`, e-mail, agenda ou marca fixos no código; cada resposta grava a
+  versão do prompt; marcas `[HUMANO]`, `[FECHOU]`, `[RECUSOU]` e `[SAIR]`; sempre se apresenta como assistente virtual e
+  nunca diz que é pessoa; assumir a conversa para a IA naquele lead.
+- **Por quê:** os modelos usavam a memória do n8n (some ao reiniciar) e dados fixos no código.
+- **Descartado:** o nó de memória do n8n.
+- **Situação:** vigente. Tabelas no PR 1; comportamento no PR 2.
+- **Código antigo:** —
+- **Origem:** plano v1 e v2.
+- **Mapa:** [marketing](mapa/marketing.md)
+
+### DEC-076
+**Medição da prospecção: o que cada mensagem guarda, funil e classificação sem telefone**
+- **Data:** 15/10/2026.
+- **Decisão:**
+  - cada mensagem guarda campanha, conjunto, anúncio, versão da abordagem, versão do prompt, número, dia, hora, nicho e
+    cidade; o texto sai junto com o lead, e a linha sem texto e sem lead fica **25 meses** (relatórios);
+  - funil por lead com a data de cada etapa: enviada, entregue, lida (quando o WhatsApp informa), respondeu, resposta
+    positiva, pediu link ou humano, abriu o link (`?ref=`, sem dado pessoal), cadastrou (pelo `_origem` do workflow 20,
+    que não muda) e pagou;
+  - classificação de cada conversa encerrada (etapa, objeções e motivo da recusa, numa lista fixa), **sem telefone, nome
+    ou código do lead**, por 25 meses (pseudonimizada: nicho, cidade e dia podem apontar para um negócio);
+  - fase 2 (só descrita): IA analista semanal que propõe uma hipótese por vez para o Jean aprovar, e o envio
+    automático para o anúncio melhor.
+- **Por quê:** otimizar a abordagem com dados (item E do Jean).
+- **Descartado:** guardar a conversa inteira além do prazo do lead.
+- **Situação:** vigente. Tabelas no PR 1; gravação no PR 2. Entra na Política v10 e no teste de balanceamento.
+- **Código antigo:** —
+- **Origem:** plano v2 (item E).
+- **Mapa:** [marketing](mapa/marketing.md), [banco](mapa/banco.md)
+
+### DEC-077
+**SerpAPI: só o mínimo, nunca o resultado cru (risco dos Termos do Google aceito)**
+- **Data:** 15/10/2026.
+- **Decisão:** do SerpAPI (credencial "SerpAPI account" que já existe no n8n) guarda-se só nome, telefone, cidade,
+  bairro, nicho, nota, nº de avaliações, categoria e o `place_id` (para não duplicar o mesmo negócio). Nunca o resultado
+  cru, avaliações, fotos, horário, endereço completo ou site. As buscas guardam só contagens.
+- **Por quê:** resposta C do Jean; o bairro serve à mensagem e aos relatórios, o `place_id` evita duplicar (respostas
+  finais de 15/10/2026).
+- **Riscos aceitos pelo Jean:** o SerpAPI raspa o Google, cujos Termos proíbem acesso automatizado, e o Google processou
+  o SerpAPI em dezembro de 2025.
+- **Descartado:** API oficial do Google Places; lista comprada.
+- **Situação:** vigente. Comportamento no PR 2 (workflow 50).
+- **Código antigo:** —
+- **Origem:** resposta C do Jean; respostas finais de 15/10/2026.
+- **Mapa:** [marketing](mapa/marketing.md)
+
+### DEC-078
+**Central › Marketing: chaves desligadas e níveis (exceção à DEC-066)**
+- **Data:** 15/10/2026.
+- **Decisão:**
+  - seção nova **Marketing** na Central (Prospecção, Números de WhatsApp, Regras automáticas, Relatórios), no padrão
+    nativo da DEC-068;
+  - chaves novas, **todas desligadas**: `tela_prospeccao`, `editar_prospeccao`, `editar_numeros_prospeccao`,
+    `prosp_busca`, `prosp_ia`, `prosp_disparo`; e só por SQL: `prosp_politica_v10`, `prosp_balanceamento`;
+  - **desligar ou pausar é sempre um toque**; ligar a busca e a IA, conectar, desconectar e ligar conjunto, anúncio ou
+    número é nível 2; **ligar o disparo** (digitar "Disparo de prospecção"), **ativar campanha** (o nome dela),
+    **apagar número** (o nome da instância), encerrar e trocar o número de um conjunto são **nível 3**. Isso é uma
+    **exceção à DEC-066** (que liga e desliga todas as chaves num toque);
+  - salvar uma camada ativa sobe para o nível 2; tirar alguém do "não contatar" não existe na Central.
+- **Por quê:** ligar o disparo manda mensagem para quem não pediu; desligar é sempre seguro.
+- **Descartado:** um toque também para ligar o disparo.
+- **Situação:** vigente. Servidor no PR 1 (`sql/031`); página no PR 3.
+- **Código antigo:** —
+- **Origem:** resposta "Níveis" do Jean ao plano v1; plano v2.
+- **Mapa:** [central](mapa/central.md), [marketing](mapa/marketing.md)
+
+### DEC-079
+**Prospecção: exportar sem telefone; avisos só com códigos, na categoria vendas**
+- **Data:** 15/10/2026.
+- **Decisão:** o CSV de leads sai sem telefone; os avisos da prospecção no Telegram vão na categoria **vendas**, só com
+  códigos (`CMP-`, `CJ-`, `AN-`, `PX-`, `prospec-`), nunca nome nem telefone. Eles passam por uma fila no banco
+  (`prosp_avisos`) e quem manda ao 02 é o 54 (o único da prospecção com a credencial que autentica o `/notificar`).
+- **Por quê:** o 02 guarda execuções (DEC-061, #98); nada sensível no Telegram.
+- **Descartado:** aviso por e-mail com nome e telefone (modelo).
+- **Situação:** vigente. A lista de tipos do 02 entra no PR 2; até lá, os avisos da prospecção aparecem como "outro" na
+  Central › Avisos.
+- **Código antigo:** —
+- **Origem:** respostas do Jean ao plano v1 (Telegram, exportar).
+- **Mapa:** [marketing](mapa/marketing.md)
 
 ---
 

@@ -3,7 +3,7 @@
 [← Mapa](README.md)
 
 Todas as tabelas e funções do Postgres da RXSync, de onde vem cada uma (`sql/historico/`, `instalacao/` e `sql/001` a
-`sql/030`), quem lê, quem grava e como elas se ligam.
+`sql/031`), quem lê, quem grava e como elas se ligam.
 
 **Como ler:**
 
@@ -13,7 +13,8 @@ Todas as tabelas e funções do Postgres da RXSync, de onde vem cada uma (`sql/h
   no banco. A maior parte das ligações é deste segundo tipo.
 - "Workflow 24" quer dizer o painel; quando o assistente do dono (13) ou a API (26) mexem na agenda ou nas
   configurações, eles passam pelo workflow 24.
-- Telefone é comparado pelo DDD + 8 últimos dígitos (`rx_tel_chave`), em todo o sistema.
+- Telefone é comparado pelo DDD + 8 últimos dígitos (`rx_tel_chave`), em todo o sistema, menos na prospecção: lá vale
+  o número completo (DEC-074, [marketing](marketing.md)).
 
 ## 1. Visão geral: grupos de tabelas e quem grava
 
@@ -26,6 +27,7 @@ flowchart LR
     API[API e envios<br/>26 a 28]
     ADM[Equipe RXSync<br/>no Adminer]
     SI[Sistema 00 a 03<br/>e Site 40]
+    MK[Central 04 e<br/>Marketing 54]
   end
   subgraph T[Grupos de tabelas]
     T2[(Agenda<br/>10 tabelas)]
@@ -35,7 +37,9 @@ flowchart LR
     T5[(API e avisos<br/>6 tabelas)]
     T6[(Sistema e site<br/>5 tabelas)]
     T7[(Central RXSync<br/>16 tabelas)]
+    T8[(Prospecção<br/>20 tabelas prosp_*)]
   end
+  MK --> T8
   AT --> T2 & T3 & T4
   CL --> T2 & T3 & T1
   FI --> T1
@@ -265,6 +269,16 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `combinados_comerciais` | O que foi combinado com a clínica: troca de plano, preço especial, isenção, extensão do teste (motivo e combinado) | 029 | 04 | 04 | — (prova do contrato) |
 | `central_pedidos_asaas` | Fila de pedidos da Central ao Asaas (pendente, enviando, feito, falhou) e a resposta | 029 | 04 (pedido), 31 (resultado) | 31, 04 | 03 (12 meses) |
 | `asaas_fotos` | Foto diária das cobranças de cada clínica no Asaas (só leitura) | 029 | 31 | 04 | 03, quando a clínica fica com os dados apagados |
+| `prosp_numeros` | Números de WhatsApp da prospecção (só instâncias `prospec-…`, CHECK): situação, aquecimento, teto, token testado | 031 | 04 (Central), 54 | 04, 54; motor (PR 2) | — |
+| `prosp_numeros_segredos` | Token da instância e resumo do segredo do webhook (nunca saem em tela, registro ou aviso) | 031 | 54 | motor (PR 2) | junto com o número |
+| `prosp_numeros_pedidos` | Fila de pedidos da Central ao 54 (6 ações fixas; vale 2 minutos, uma vez) | 031 | 04 | 54 | 53 (PR 2, 12 meses) |
+| `prosp_campanhas`, `prosp_conjuntos`, `prosp_anuncios` | Campanha › Conjunto › Anúncio (DEC-070) | 031 | 04 | 04; motor (PR 2) | — |
+| `prosp_versoes`, `prosp_prompts` | Cada versão da configuração e cada texto de prompt da IA (imutáveis, gatilho) | 031 | 04 | 04; motor (PR 2) | só com a camada (apagar rascunho) |
+| `prosp_buscas`, `prosp_leads`, `prosp_mensagens`, `prosp_classificacoes`, `prosp_indicadores_dia` | Buscas (só contagens), leads (só o mínimo do SerpAPI), mensagens (com campanha, conjunto, anúncio, versões, número, dia, hora), classificação sem telefone, foto do dia | 031 | motor (PR 2) | 04; motor | 53 (PR 2): ver [marketing](marketing.md) |
+| `prosp_nao_contatar` | "Não contatar" permanente, para todas as campanhas: só o resumo HMAC do telefone (DEC-073) | 031 | motor (PR 2), 04 | motor | nunca |
+| `prosp_regras`, `prosp_regras_disparos` | Regras automáticas (4 fixas já gravadas) e cada vez que dispararam | 031 | 04, 54, motor | 04, motor | disparos: 53 (PR 2, 12 meses) |
+| `prosp_anotacoes`, `prosp_custos`, `prosp_relatorios` | Linha do tempo, custos informados pelo Jean e colunas salvas dos relatórios | 031 | 04 | 04, motor | anotações: 53 (PR 2, 25 meses) |
+| `prosp_avisos` | Fila de avisos da prospecção para o 02 (só códigos, categoria vendas) | 031 | funções `rx_prosp_*` | 54 | 53 (PR 2) |
 
 ## 9. Funções
 
@@ -325,7 +339,9 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `rx_central_cliente`, `rx_central_campos`, `rx_central_validar`, `rx_central_limite_campo`, `rx_central_pode_limitar`, `rx_central_mascara`, `rx_central_email`, `rx_central_linha_tempo`, `rx_central_ficha_completa`, `rx_central_ficha_sensivel`, `rx_central_desfaziveis` | Aba Clientes da Central (fase 4): edições, validação (as mesmas regras do 24), ficha completa e sensível, e-mail à clínica | 029 | `rx_central` |
 | `rx_central_dia`, `rx_central_valor`, `rx_central_nome` e outras de apoio | Data em dois formatos (#86), valor em reais, nome da clínica, sorteio, resumo, bloqueio, sessão | 027 | funções da Central |
 
-**Gatilhos:** `rx_aceite_imutavel` (antes de mudar ou apagar em `aceites_registro`: recusa sempre); `rx_aviso_agenda_insert` (depois de inserir em `agendamentos`) e `rx_aviso_agenda_update` (depois de mudar
+| `rx_central_prosp` e `rx_prosp_*` (32 funções) | Prospecção (DEC-069 a DEC-079): telas e edições da Central, travas (`rx_prosp_travas`), conferência e revisão automática (`rx_prosp_validar`), versões, números e a fila do 54, resumo HMAC do "não contatar". Lista em [marketing](marketing.md) | 031 | `rx_central`, 54 |
+
+**Gatilhos:** `rx_prosp_imutavel` (antes de mudar `prosp_versoes` ou `prosp_prompts`: recusa sempre); `rx_aceite_imutavel` (antes de mudar ou apagar em `aceites_registro`: recusa sempre); `rx_aviso_agenda_insert` (depois de inserir em `agendamentos`) e `rx_aviso_agenda_update` (depois de mudar
 `status`, `inicio`, `fim`, `medico_id` ou `tipo_consulta_id`). Só registram algo para clínica com destino de avisos
 ligado; qualquer erro dentro deles vira só um aviso no log, e a consulta é gravada mesmo assim.
 
@@ -347,6 +363,7 @@ ligado; qualquer erro dentro deles vira só um aviso no log, e a consulta é gra
 | Indicadores diários da Central | 25 meses | 03 |
 | Pedidos da Central ao Asaas | 12 meses | 03 |
 | Foto do Asaas e liberações de recurso | quando a clínica fica com os dados apagados | 03 |
+| Prospecção: leads, texto das mensagens, classificações, buscas | 90/180 dias (lead); 25 meses (o resto, sem texto) | 53 (PR 2), ver [marketing](marketing.md) |
 | Sem limpeza automática | `uso_mensagens`, `documentos_recebidos` (enquanto durar o contrato), `avisos_internos_dia`, `conferencias_sql`, `deploy_sql`, `aceites_registro` e `combinados_comerciais` (prova do contrato) | — |
 
 ## Pontos de atenção
@@ -388,6 +405,11 @@ Só anotações; nada foi corrigido.
     `rx_central_limpar` têm a versão valendo no `sql/029`, não no arquivo onde nasceram. Quem for mexer nelas parte do 029.
 14. **`rx_clinica_apagar` não conhece as tabelas novas.** A foto do Asaas e as liberações de recurso saem pelo 03
     (`rx_central_limpar`) quando a clínica fica com os dados apagados, não na hora da exclusão (até 1 dia depois).
+15. **`rx_central` e os níveis reescritos pelo `sql/031`.** `rx_central`, `rx_central_niveis`, `rx_central_nivel` e
+    `rx_central_conferir_nivel` têm a versão valendo no `sql/031` (cópia do `sql/030` com a prospecção). Quem for mexer
+    nelas parte do 031.
+16. **Prospecção sem limpeza até o PR 2.** `prosp_numeros_pedidos` e `prosp_avisos` crescem devagar (pedidos da Central e
+    avisos) até o 53 chegar.
 
 ## Decisões
 
@@ -414,3 +436,6 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-053](../decisoes.md#dec-053) · Central RXSync: o que é, o que fica fora, fases e prazos
 - [DEC-054](../decisoes.md#dec-054) · Entrada na Central: senha + código do app Senhas (substituída pela DEC-062)
 - [DEC-062](../decisoes.md#dec-062) · Entrada na Central simplificada: e-mail + senha + código no Telegram particular
+- [DEC-070](../decisoes.md#dec-070) · Prospecção em Campanha › Conjunto › Anúncio, com versões imutáveis
+- [DEC-073](../decisoes.md#dec-073) · "Não contatar" da prospecção: permanente, para todas as campanhas, só o resumo
+- [DEC-076](../decisoes.md#dec-076) · Medição da prospecção: o que cada mensagem guarda, funil e classificação sem telefone

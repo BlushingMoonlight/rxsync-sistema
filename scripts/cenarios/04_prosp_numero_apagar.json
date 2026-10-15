@@ -1,0 +1,38 @@
+{
+  "_sobre": "Workflow 04 · prospecção (sql/031) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql). Apagar número com o nome da instância: o 54 apaga na Evolution e o banco pausa o conjunto que usava o número e põe o aviso na fila.",
+  "_espera": [
+    "Chamar números (54) (simulado)",
+    "🗑️ Central RXSync: número prospec-01 apagado."
+  ],
+  "_nao_espera": [],
+  "simular": {
+    "Chamar números (54)": [
+      {
+        "ok": true,
+        "situacao": "apagado",
+        "qr": ""
+      }
+    ]
+  },
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "prosp_numero_apagar",
+        "dados": {
+          "id": "1",
+          "confirmacao": "CONFIRMAR",
+          "confirmacao_nome": "PROSPEC-01"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true
+}

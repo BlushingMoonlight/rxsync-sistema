@@ -1,0 +1,1167 @@
+{
+  "name": "54 - Marketing - Números de WhatsApp",
+  "active": false,
+  "nodes": [
+    {
+      "id": "16ff95d6-c920-400a-8c3a-e2dae6134994",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        -460
+      ],
+      "parameters": {
+        "width": 520,
+        "height": 520,
+        "color": 4,
+        "content": "## 54 · Números de WhatsApp da prospecção (DEC-071)\n\nO ÚNICO workflow de prospecção que usa a chave geral da Evolution (credencial \"Evolution API\", a mesma das clínicas).\n\n**Seis ações fixas, só instâncias \"prospec-…\":** criar (já com o webhook), QR, situação, desconectar, apagar e configurar o webhook. Nada de listar instâncias. O prefixo é conferido no banco (CHECK e `rx_prosp_numero_pedido_pegar`) e de novo aqui (\"Conferir pedido\"); o `verificar.mjs` confere os endereços.\n\n**Sem webhook:** só o workflow 04 chama (sub-workflow; `callerPolicy` com o código do 04), passando só o número do pedido. O pedido vem do banco (fila `prosp_numeros_pedidos`), nunca da página.\n\n**QR:** volta só para o 04 e dali para a tela. Nunca vai para o banco, o registro ou o Telegram. Este workflow não guarda execuções.\n\n**A cada 5 minutos:** situação de cada número (queda pausa os conjuntos no banco), teste do token da própria instância (PR 2 envia com ele) e os avisos da prospecção para o 02 (categoria vendas, só códigos).\n\nMapa: `docs/mapa/marketing.md`."
+      }
+    },
+    {
+      "id": "6e0cd8c4-a3a5-46bd-b56d-82f269c27b69",
+      "name": "Pedido da Central",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "f6ac571b-7516-431f-9453-0d89a6539a6a",
+      "name": "Pegar pedido",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O pedido vem do banco (fila prosp_numeros_pedidos, sql/031): vale uma vez, por 2 minutos, e só para \"prospec-…\".\nSELECT rx_prosp_numero_pedido_pegar($1::bigint) AS p;",
+        "options": {
+          "queryReplacement": "={{ [ String($json.pedido_id || '0').replace(/\\D/g, '') || '0' ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "15b6aecc-a819-4a5a-a769-4ddaeb0e3b6a",
+      "name": "Conferir pedido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Segunda conferência (a primeira é no banco): ação na lista fechada e instância com o prefixo da prospecção.\n// Qualquer outra coisa (instância de clínica, ação desconhecida, pedido vencido) não chega à Evolution.\nconst p = ($json && $json.p) || {};\nconst ACOES = ['criar', 'qr', 'situacao', 'desconectar', 'apagar', 'webhook'];\nconst instancia = String(p.instancia || '');\nif (p.ok !== true || !ACOES.includes(p.acao) || !/^prospec-[a-z0-9-]{2,30}$/.test(instancia)) {\n  return [{ json: { acao: 'recusar', pedido_id: p.pedido_id || null } }];\n}\nconst segredo = String(p.segredo || '');\nif (['criar', 'webhook'].includes(p.acao) && !/^[0-9a-f]{48}$/.test(segredo)) return [{ json: { acao: 'recusar', pedido_id: p.pedido_id } }];\nreturn [{ json: { acao: p.acao, pedido_id: p.pedido_id, instancia, webhook_url: String(p.webhook_url || ''), segredo } }];"
+      }
+    },
+    {
+      "id": "bb7656fc-8ecd-41fe-96cb-e3b588275f1d",
+      "name": "Qual ação?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "2ebf6daf-1b97-4218-8ccc-3238c57070e5",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "recusar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Recusar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "fc047f3b-8f97-46f8-b7a9-70ba7efe77a8",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "criar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Criar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "581de2ec-fcbb-4d4c-b407-fcd6e285869f",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "qr",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "QR"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "080644da-b101-473a-9448-4c2f2f600600",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "situacao",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Situação"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "b24ee0f1-f64b-418e-92ae-65986ef961e1",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "desconectar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Desconectar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "0144cf0b-c096-4df2-ba1a-eb18c9e813b9",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "apagar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Apagar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "dae751d5-63f2-4c1b-a80b-a6d38b4cf0b4",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "webhook",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Webhook"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "7bca9658-3294-4a66-8a00-8ffa95d44d31",
+      "name": "Devolver recusa",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        -360
+      ],
+      "parameters": {
+        "jsCode": "// Pedido recusado: nada foi feito na Evolution.\nreturn [{ json: { ok: false, mensagem: 'Pedido recusado ou vencido. Tente de novo pela Central.' } }];"
+      }
+    },
+    {
+      "id": "a723ef12-4ab9-4d67-a419-4303ed89fab4",
+      "name": "Criar instância",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        900,
+        -220
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.rxsync.com.br/instance/create",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ instanceName: $('Conferir pedido').first().json.instancia, integration: 'WHATSAPP-BAILEYS', qrcode: true, webhook: { enabled: true, url: $('Conferir pedido').first().json.webhook_url, byEvents: false, base64: false, headers: { 'x-rxsync-prospeccao': $('Conferir pedido').first().json.segredo }, events: ['MESSAGES_UPSERT', 'MESSAGES_UPDATE', 'CONNECTION_UPDATE'] } }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "id": "d0b7df29-4420-4f4d-a36b-f19014e66958",
+      "name": "Pegar QR",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        900,
+        -80
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.rxsync.com.br/instance/connect/{{ $('Conferir pedido').first().json.instancia }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "id": "783559af-9718-4a97-bef5-3d420b09df44",
+      "name": "Situação",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        900,
+        60
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.rxsync.com.br/instance/connectionState/{{ $('Conferir pedido').first().json.instancia }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "id": "35a28b52-6ff1-4792-a196-6f6d1b255045",
+      "name": "Desconectar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        900,
+        200
+      ],
+      "parameters": {
+        "method": "DELETE",
+        "url": "=https://api.rxsync.com.br/instance/logout/{{ $('Conferir pedido').first().json.instancia }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "id": "77da0fc5-7cf8-4292-866c-e2fd4e52dfff",
+      "name": "Apagar instância",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        900,
+        340
+      ],
+      "parameters": {
+        "method": "DELETE",
+        "url": "=https://api.rxsync.com.br/instance/delete/{{ $('Conferir pedido').first().json.instancia }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "id": "327bdc18-6185-4a38-a9ca-bf3ef327b7e0",
+      "name": "Configurar webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        900,
+        480
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.rxsync.com.br/webhook/set/{{ $('Conferir pedido').first().json.instancia }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ webhook: { enabled: true, url: $('Conferir pedido').first().json.webhook_url, byEvents: false, base64: false, headers: { 'x-rxsync-prospeccao': $('Conferir pedido').first().json.segredo }, events: ['MESSAGES_UPSERT', 'MESSAGES_UPDATE', 'CONNECTION_UPDATE'] } }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "id": "c9f2e85c-a0cf-43e3-ae95-b6b21da5793e",
+      "name": "Resumir resposta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1140,
+        60
+      ],
+      "parameters": {
+        "jsCode": "// Lê a resposta da Evolution. O QR (imagem) só segue para o 04; o token da instância (só ao criar) só vai para o banco.\nconst c = $('Conferir pedido').first().json;\nconst r = $json || {};\nconst falhou = !!r.error || (typeof r.status === 'number' && r.status >= 400) || r.simulado === 'http';\nconst qr = String((r.qrcode && r.qrcode.base64) || r.base64 || '');\nconst estado = String((r.instance && (r.instance.state || r.instance.status)) || r.state || '').toLowerCase();\nconst token = c.acao === 'criar' ? String(typeof r.hash === 'string' ? r.hash : ((r.hash && r.hash.apikey) || '')) : '';\nconst resumo = falhou ? 'falhou' + (typeof r.status === 'number' ? ' (HTTP ' + r.status + ')' : '') : 'ok' + (estado ? ' · ' + estado : '');\nreturn [{ json: { pedido_id: c.pedido_id, acao: c.acao, ok: !falhou, estado: c.acao === 'qr' && !estado && qr ? 'connecting' : estado,\n  token: /^[A-Za-z0-9_-]{8,200}$/.test(token) ? token : '', qr: /^data:image\\/png;base64,[A-Za-z0-9+/=]+$/.test(qr) ? qr : '', resumo } }];"
+      }
+    },
+    {
+      "id": "1b4699a7-dc3c-4c96-bf35-d129c987c9de",
+      "name": "Gravar resultado",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "position": [
+        1360,
+        60
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Resultado do pedido (sql/031). Sem o QR; o token vai para prosp_numeros_segredos e nunca volta.\nSELECT rx_prosp_numero_pedido_resultado($1::bigint, $2::boolean, $3::text, $4::text, $5::text) AS g;",
+        "options": {
+          "queryReplacement": "={{ [ $json.pedido_id, $json.ok ? 'true' : 'false', $json.estado, $json.token, $json.resumo ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "4faa233d-41e4-4af1-9670-f2c2baee9946",
+      "name": "Devolver ao 04",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1580,
+        60
+      ],
+      "parameters": {
+        "jsCode": "// O que volta para a Central (pelo 04): deu certo, a situação e, ao criar ou pedir o código, o QR. Nunca o token.\nconst s = $('Resumir resposta').first().json;\nconst g = ($json && $json.g) || {};\nreturn [{ json: { ok: s.ok === true, situacao: g.situacao || '', qr: s.ok ? s.qr : '',\n  mensagem: s.ok ? '' : 'A Evolution não respondeu como esperado. Tente de novo em instantes.' } }];"
+      }
+    },
+    {
+      "id": "86de079c-9654-4d69-bc8a-32cd3d3bee05",
+      "name": "A cada 5 minutos",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        800
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "668decfd-fc2f-45db-b25d-71cdf66e409e",
+      "name": "Quem vigiar (prospecção)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        220,
+        700
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Só as instâncias \"prospec-…\" que existem na Evolution (sql/031). Nunca as das clínicas.\nSELECT * FROM rx_prosp_numeros_vigiar();",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "57a1153a-ea97-4229-b8a9-04f9d2d165e8",
+      "name": "Separar números",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        700
+      ],
+      "parameters": {
+        "jsCode": "// Segunda conferência do prefixo antes de perguntar à Evolution.\nreturn $input.all().map(i => i.json).filter(n => n && /^prospec-[a-z0-9-]{2,30}$/.test(String(n.instancia || ''))).map(n => ({ json: { numero_id: n.numero_id, instancia: n.instancia } }));"
+      }
+    },
+    {
+      "id": "9f264de5-aee0-4713-80c6-864e1fed10ae",
+      "name": "Situação (vigia)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        660,
+        700
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.rxsync.com.br/instance/connectionState/{{ $json.instancia }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 10000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "id": "a3b31bb3-933d-4a0d-a29e-8ea6b2c633fe",
+      "name": "Montar situação",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        700
+      ],
+      "parameters": {
+        "jsCode": "// Junta cada número com a resposta da Evolution (mesma ordem) e manda a lista ao banco.\nconst numeros = $('Separar números').all().map(i => i.json);\nconst respostas = $input.all().map(i => i.json);\nconst lista = numeros.map((n, k) => { const r = respostas[k] || {};\n  return { numero_id: n.numero_id, estado: String((r.instance && r.instance.state) || r.state || (r.error ? 'erro' : '') || '').toLowerCase() }; });\nreturn [{ json: { lista: JSON.stringify(lista) } }];"
+      }
+    },
+    {
+      "id": "e9bf5039-9821-4d4d-848f-f8e93f8e768f",
+      "name": "Gravar situação",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        1100,
+        700
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Situação nova; queda pausa os conjuntos do número e põe o aviso na fila (sql/031).\nSELECT rx_prosp_numeros_estado($1::jsonb) AS n;",
+        "options": {
+          "queryReplacement": "={{ [ $json.lista ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "d0698e2d-e162-4dc3-9489-f6c755fac90f",
+      "name": "Tokens a testar",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        220,
+        900
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Números conectados com o token da instância ainda não testado (sql/031).\nSELECT * FROM rx_prosp_tokens_testar();",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "544bbbb5-2cab-4ab4-9f24-d0121042be0c",
+      "name": "Conferir instância (token)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        900
+      ],
+      "parameters": {
+        "jsCode": "// Prefixo de novo; o token segue só até o nó seguinte (este workflow não guarda execuções).\nreturn $input.all().map(i => i.json).filter(n => n && /^prospec-[a-z0-9-]{2,30}$/.test(String(n.instancia || '')) && /^[A-Za-z0-9_-]{8,200}$/.test(String(n.token || '')))\n  .map(n => ({ json: { numero_id: n.numero_id, instancia: n.instancia, token: n.token } }));"
+      }
+    },
+    {
+      "id": "a6ee15c4-363e-4043-91f7-e673058cee95",
+      "name": "Testar token da instância",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        660,
+        900
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.rxsync.com.br/instance/connectionState/{{ $json.instancia }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $json.token }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true,
+              "fullResponse": true
+            }
+          },
+          "timeout": 10000
+        }
+      }
+    },
+    {
+      "id": "41220339-9ef0-4d3b-b446-79851ab04542",
+      "name": "Montar teste do token",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        900
+      ],
+      "parameters": {
+        "jsCode": "// Aceito = a Evolution respondeu 200 com a situação da instância usando só o token dela.\nconst numeros = $('Conferir instância (token)').all().map(i => i.json);\nconst respostas = $input.all().map(i => i.json);\nconst lista = numeros.map((n, k) => { const r = respostas[k] || {}; const b = r.body || {};\n  return { numero_id: n.numero_id, ok: r.statusCode === 200 && !!(b.instance || b.state) }; });\nreturn [{ json: { lista: JSON.stringify(lista) } }];"
+      }
+    },
+    {
+      "id": "de0a8eae-6f9d-492c-9039-62fdc9748409",
+      "name": "Gravar teste do token",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        1100,
+        900
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Resultado do teste do token (sql/031): aparece na Central e vira aviso no Telegram.\nSELECT rx_prosp_tokens_resultado($1::jsonb) AS n;",
+        "options": {
+          "queryReplacement": "={{ [ $json.lista ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "e811b783-7cc7-4712-9355-496d72cb19e7",
+      "name": "Avisos a mandar",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        220,
+        1100
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Fila de avisos da prospecção (sql/031): só códigos, nunca telefone ou nome.\nSELECT * FROM rx_prosp_avisos_pegar();",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "a98e19bd-5f60-4424-994d-eded4f55f985",
+      "name": "Notificar (prospecção)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        440,
+        1100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "vendas"
+            },
+            {
+              "name": "texto",
+              "value": "={{ $json.texto }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "id": "2885e193-dbd3-4f42-a436-729c9207efa5",
+      "name": "Montar avisos enviados",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        1100
+      ],
+      "parameters": {
+        "jsCode": "// Marca como enviados os avisos que o 02 aceitou (os outros voltam na próxima rodada, até 5 tentativas).\nconst avisos = $('Avisos a mandar').all().map(i => i.json);\nconst r = $input.all().map(i => i.json);\nreturn [{ json: { lista: JSON.stringify(avisos.map((a, k) => ({ id: a.id, ok: !(r[k] && r[k].error) }))) } }];"
+      }
+    },
+    {
+      "id": "ca92261b-a19e-4cf8-a65e-622fbb78a080",
+      "name": "Gravar avisos enviados",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        880,
+        1100
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- sql/031\nSELECT rx_prosp_avisos_enviados($1::jsonb) AS n;",
+        "options": {
+          "queryReplacement": "={{ [ $json.lista ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Pedido da Central": {
+      "main": [
+        [
+          {
+            "node": "Pegar pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pegar pedido": {
+      "main": [
+        [
+          {
+            "node": "Conferir pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir pedido": {
+      "main": [
+        [
+          {
+            "node": "Qual ação?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qual ação?": {
+      "main": [
+        [
+          {
+            "node": "Devolver recusa",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Criar instância",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pegar QR",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Situação",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Desconectar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Apagar instância",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Configurar webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar instância": {
+      "main": [
+        [
+          {
+            "node": "Resumir resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pegar QR": {
+      "main": [
+        [
+          {
+            "node": "Resumir resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Situação": {
+      "main": [
+        [
+          {
+            "node": "Resumir resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Desconectar": {
+      "main": [
+        [
+          {
+            "node": "Resumir resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apagar instância": {
+      "main": [
+        [
+          {
+            "node": "Resumir resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configurar webhook": {
+      "main": [
+        [
+          {
+            "node": "Resumir resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resumir resposta": {
+      "main": [
+        [
+          {
+            "node": "Gravar resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar resultado": {
+      "main": [
+        [
+          {
+            "node": "Devolver ao 04",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A cada 5 minutos": {
+      "main": [
+        [
+          {
+            "node": "Quem vigiar (prospecção)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Tokens a testar",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Avisos a mandar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quem vigiar (prospecção)": {
+      "main": [
+        [
+          {
+            "node": "Separar números",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar números": {
+      "main": [
+        [
+          {
+            "node": "Situação (vigia)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Situação (vigia)": {
+      "main": [
+        [
+          {
+            "node": "Montar situação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar situação": {
+      "main": [
+        [
+          {
+            "node": "Gravar situação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tokens a testar": {
+      "main": [
+        [
+          {
+            "node": "Conferir instância (token)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir instância (token)": {
+      "main": [
+        [
+          {
+            "node": "Testar token da instância",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Testar token da instância": {
+      "main": [
+        [
+          {
+            "node": "Montar teste do token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar teste do token": {
+      "main": [
+        [
+          {
+            "node": "Gravar teste do token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisos a mandar": {
+      "main": [
+        [
+          {
+            "node": "Notificar (prospecção)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notificar (prospecção)": {
+      "main": [
+        [
+          {
+            "node": "Montar avisos enviados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar avisos enviados": {
+      "main": [
+        [
+          {
+            "node": "Gravar avisos enviados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromAList",
+    "callerIds": "FBKYcDZhT3BEROjR"
+  }
+}

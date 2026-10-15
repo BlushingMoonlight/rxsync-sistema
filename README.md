@@ -39,6 +39,8 @@ Nome sempre no formato **`NN - Área - Nome`**. O número diz a área:
 | 40 | Site - Mini teste | o teste da assistente na página inicial |
 | 41 | Site - E-mail e formulário | e-mails de contato e pedidos de demonstração |
 | 42 | Site - Datalog da demo | registro de uso da demonstração do Dr. André, escopos salvos e questionário (temporário: tabelas `demo_*`, sql/025) |
+| **50–59 · Marketing** | | |
+| 54 | Marketing - Números de WhatsApp | números de WhatsApp da prospecção ativa (só instâncias `prospec-`), chamado só pelo 04: criar, QR, situação, desconectar, apagar e webhook; vigia a cada 5 minutos e manda os avisos da prospecção ao 02 (`docs/mapa/marketing.md`, DEC-071). Os workflows 50 a 53 (busca, disparo, respostas e IA, rotinas) chegam no PR 2 |
 
 Dentro dos workflows, os nós seguem o mesmo jeito: em português, começando pelo que fazem
 ("Ler cadastro", "Enviar resposta no Chatwoot"). Os avisos internos se chamam **Notificar (assunto)**.
@@ -52,7 +54,7 @@ Nos textos, um workflow é citado pelo número ("o workflow 30").
 | `sql/` | mudanças do banco, numeradas (`001_assunto.sql`) | cada arquivo roda **uma vez**, em ordem, inteiro ou nada |
 | `sql/historico/` | a estrutura do banco até a criação do repositório, um arquivo por assunto (`01_…` a `11_…`), no mesmo modelo dos novos | nada (registro e instalação do zero) |
 | `instalacao/` | o que foi configurado uma única vez | nada |
-| `scripts/` | publicação, cópia diária, conferência e simulação local de workflow (`simular_workflow.mjs`, só em banco local; cenários em `scripts/cenarios/`, e os da aba Pacientes usam os dados de `24_pacientes_dados.sql`; os da Central usam `04_central_dados.sql`, e `--falhar="Nó"` prova o que acontece quando um nó falha) | — |
+| `scripts/` | publicação, cópia diária, conferência e simulação local de workflow (`simular_workflow.mjs`, só em banco local; cenários em `scripts/cenarios/`, e os da aba Pacientes usam os dados de `24_pacientes_dados.sql`; os da Central usam `04_central_dados.sql`; os da prospecção, `54_prospeccao_dados.sql`; `--falhar="Nó"` prova o que acontece quando um nó falha). `rodar_cenarios.mjs` roda os cenários, cada um num banco local novo, e confere o resultado esperado (`_espera`) | — |
 
 Ordem da publicação: o workflow 00 (se mudou), depois o SQL, depois os outros workflows. Se o SQL falhar, nenhum workflow é publicado.
 
