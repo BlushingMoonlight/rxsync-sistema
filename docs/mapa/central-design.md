@@ -20,12 +20,15 @@ flowchart TB
   C --> F[Financeiro]
   C --> S[Saúde do sistema]
   C --> A[Análise]
+  C --> MK[Marketing]
   C --> AD[Administração]
   CL --> L[Lista]
   CL --> FI[Ficha da clínica]
   FI --> F1[Visão geral] & F2[Cobrança] & F3[Plano e recursos] & F4[Cadastro] & F5[Histórico] & F6[Ações ▾]
   F4 --> DP[Dados protegidos<br/>chave própria]
   A --> A1[Crescimento] & A2[Uso e limites] & A3[Avisos] & A4[Agregados<br/>só por SQL]
+  MK --> P[Prospecção<br/>chave tela_prospeccao]
+  P --> P1[Campanhas] & P2[Números<br/>QR só na tela] & P3[Leads] & P4[Relatórios] & P5[Buscas] & P6[Regras] & P7[Custos]
   AD --> D1[Segurança<br/>Aparelhos e Registro] & D2[API Enterprise] & D3[Ajustes da Central]
 ```
 
@@ -45,6 +48,7 @@ flowchart TB
 | Análise › Uso e limites | mensagens × franquia por clínica, projeção | `uso` | Uso e limites |
 | Análise › Avisos | o que passou pelo Telegram, sem o texto | `avisos` | Avisos |
 | Análise › Agregados | contagens e médias (só com a chave ligada por SQL, DEC-057) | `agregados` | Agregados |
+| Marketing › Prospecção | 7 abas: Campanhas (chaves, 7 dias, atenção, árvore Campanha › Conjunto › Anúncio com interruptores e o editor de cada camada), Números (QR só na janela, nunca guardado), Leads (lista e conversa), Relatórios (± margem de erro, vencedor), Buscas, Regras, Custos. Só aparece com a chave `tela_prospeccao` | `prosp_*` (ver [marketing](marketing.md#central-página-e-ações)) | — (nova, PR 3) |
 | Administração › Segurança | abas Aparelhos e Registro (lista + detalhe) | `sessoes`, `registro` | Segurança |
 | Administração › API (Enterprise) | chaves, uso de 7 dias, limites, criar e revogar | `chaves_api` | Chaves da API |
 | Administração › Ajustes da Central | liga/desliga (num toque), Aparência, Sair | `config`, `ligar_chave` | Chaves |
@@ -161,6 +165,9 @@ A lista de ações por nível está em [central.md](central.md) (Níveis de conf
 2. **A busca usa a lista de clínicas da memória.** Uma clínica cadastrada depois de abrir a Central só aparece depois de
    "Atualizar".
 3. **Entre os Merges** do `sql/030` e da página nova, as ações de nível 3 da página antiga são recusadas (DEC-066).
+4. **Níveis da prospecção em três lugares.** O nível de cada `prosp_*` está no SQL (`sql/031`), na página (`nivelDe`,
+   para pedir a confirmação certa de primeira) e no `verificar_site.mjs` do site. Se o servidor pedir um nível maior, a
+   página pergunta de novo uma vez (não fica presa), mas a mudança de nível precisa ir nos três.
 
 ## Decisões
 
@@ -171,3 +178,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-066](../decisoes.md#dec-066) · Central: liga/desliga num toque e confirmação em 3 níveis conferida no servidor
 - [DEC-067](../decisoes.md#dec-067) · Central: chaves padrão (telas de leitura e edições de baixo risco ligadas)
 - [DEC-068](../decisoes.md#dec-068) · Central redesenhada: seções, navegação, sistema de design "Âncora" e CSP
+- [DEC-071](../decisoes.md#dec-071) · Números de prospecção na mesma Evolution: só o 54 usa a chave geral; IP compartilhado (risco aceito)
+- [DEC-078](../decisoes.md#dec-078) · Central › Marketing: chaves desligadas e níveis (exceção à DEC-066)

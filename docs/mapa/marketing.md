@@ -6,8 +6,9 @@ Prospecção ativa por campanhas, controlada pela Central: busca negócios no Go
 com números exclusivos de prospecção e uma IA responde e leva ao teste grátis. Decisões: DEC-069 a DEC-082.
 
 - **Situação (15/10/2026):** chega em 4 PRs (DEC-069). **PR 1 (#120 e a correção #121):** banco (`sql/031`), workflow
-  **54** e o caminho do 04 até ele. **PR 2 (este):** o motor (`sql/032`, workflows **50 a 53**, todos desligados, e os
-  tipos de aviso no 02). **PR 3:** a página da Central e o `contratar.html?ref=`. **PR 4:** Política v10, depois da revisão
+  **54** e o caminho do 04 até ele. **PR 2 (#122):** o motor (`sql/032`, workflows **50 a 53**, todos desligados, e os
+  tipos de aviso no 02). **PR 3 (este, e o do site):** a página Marketing › Prospecção da Central, o `contratar.html?ref=`
+  e o `sql/033` (custos na tela inicial). **PR 4:** Política v10, depois da revisão
   do texto pelo Jean.
 - **Tudo começa desligado:** as chaves da Central (`tela_prospeccao`, `editar_prospeccao`, `editar_numeros_prospeccao`,
   `prosp_busca`, `prosp_ia`, `prosp_disparo`), os workflows 50 a 53 (`active: false`) e o relógio do 54 (desativado; o
@@ -56,7 +57,8 @@ flowchart LR
   W52 -->|confere segredo,<br/>SAIR, situação| F
   W52 -->|espera 20 s; pedido do banco| OAI[OpenAI<br/>modelo do 10]
   W52 -->|resposta, token da instância| EVO
-  SITE[contratar.html?ref<br/>PR 3] -->|clique| W52
+  SITE[contratar.html?ref] -->|clique| W52
+  SITE -->|cadastro com _origem<br/>prospeccao PX-…| W20[20 Cadastro]
   T53([15 min · 3h40]) --> W53[53 Rotinas e medição]
   W53 -->|clientes, regras, foto do dia, prazos| F
   W53 -->|classificar sem telefone| OAI
@@ -76,7 +78,8 @@ flowchart LR
 | 52 | banco | `rx_prosp_recebida`: confere instância e segredo (sem isso, nada é gravado). Conexão (queda pausa conjuntos), entrega e leitura (funil), mensagem: só conversa individual de um lead deste número (jid exato ou número completo); estranhos e grupos são ignorados e não gravados. "SAIR" → "não contatar" para sempre e a confirmação; mensagem do Jean pelo celular → a conversa é dele; áudio, imagem → passa para o Jean; IA desligada → aviso. |
 | 52 | OpenAI | Depois de 20 s (mensagens seguidas viram uma resposta), `rx_prosp_ia_preparar` monta `{model, reasoning_effort, messages}`: o prompt (sem dado do lead, guardado em `prosp_prompts`) e, à parte, nome, nicho, cidade e o link `?ref=`; memória das últimas 20 mensagens. Fora do horário da IA, fica pendente e a rodada de 15 minutos responde depois. |
 | 52 | banco e Evolution | `rx_prosp_ia_resultado`: marcas `[INTERESSE]`, `[FECHOU]`, `[HUMANO]`, `[RECUSOU]`, `[SAIR]` (situação, funil e aviso), texto sem marca e sem link de fora, no tamanho da campanha; consumo de tokens na mensagem; o envio pelo token da instância. |
-| site (PR 3) | 52 | `/prospeccao-clique` `{ref}` com `x-rxsync-origem`: só a data em que abriu o link. |
+| site (`contratar.html`) | 52 | Com `?ref=PX-XXXXX` válido (mesmo alfabeto do banco): `POST /prospeccao-clique` `{ref}` com `x-rxsync-origem`, uma vez ao abrir; só a data em que abriu o link. Com o 52 desligado, a página ignora a falha. |
+| site (`contratar.html`) | 20 | O cadastro e o aceite levam `_origem: "prospeccao PX-XXXXX"` (no lugar do `document.referrer`); o 53 reconhece o lead pelo código no `_origem`. |
 | 53 | banco | A cada 15 minutos: `rx_prosp_marcar_clientes` (cadastro pelo número completo ou `?ref=` no `_origem`; pagamento pela foto do Asaas; cliente entra no "não contatar"), `rx_prosp_regras_rodar` (pausar, cortar, reduzir pela metade ou avisar; uma vez por dia por alvo), classificação. Às 3h40: `rx_prosp_rotina_dia` (foto de ontem, prazos, resumo de ontem). |
 | 53 | OpenAI | `rx_prosp_classificar_pendentes`: conversa terminada SEM telefone e com o nome trocado por "[negócio]"; volta só JSON das listas fixas. |
 | banco | 54 → 02 | Avisos com códigos na fila `prosp_avisos` (categoria vendas). Com o relógio do 54 desativado (DEC-080), esperam na fila e aparecem na tela inicial da Central ("avisos na fila"). |
@@ -122,7 +125,22 @@ regra até 8%). `rx_prosp_validar` confere cada configuração e faz a **revisã
 longo demais, campo que não existe, link fora do `rxsync.com.br`, palavra proibida, sem "assistente virtual" ou sem a
 marca = recusado).
 
-## Central (ações; a página chega no PR 3)
+## Central (página e ações)
+
+**Página (PR 3, site `central/fonte/08_prospeccao.js`):** seção **Marketing › Prospecção**, no padrão da Central (DEC-066 e
+DEC-068), com 7 abas: **Campanhas** (as chaves, 7 dias, o que pede atenção e a árvore Campanha › Conjunto › Anúncio com
+interruptores: pausar num toque com "Desfazer", ligar pelo nível), editor de cada camada (versões e antes/depois,
+prévia do anúncio, Duplicar, Apagar rascunho, Encerrar), **Números** (criar, mostrar o código QR, situação, teto,
+desconectar, webhook, apagar), **Leads** (filtros, aprovar, conversa em balões com o funil, assumir, devolver, "não
+contatar", exportar CSV sem telefone), **Relatórios** (7/30/90 dias, nível e detalhamento, colunas salvas no servidor,
+taxas com ± margem de erro, vencedor, classificações e anotações), **Buscas**, **Regras** e **Custos**. A chave
+`prosp_disparo` aparece travada (sem interruptor) enquanto `prosp_politica_v10` ou `prosp_balanceamento` não for SIM.
+
+**O QR só na tela (DEC-071):** vem na `resposta` de `prosp_numero_criar` ou `prosp_numero_qr` e vira só uma imagem dentro
+da janela; sai ao fechar a janela e quando a página fica escondida (trocar de app). Nunca vai para o `localStorage`, o
+`sessionStorage`, o endereço ou o registro. Com a janela aberta, a página pergunta a situação a cada 10 s (até 12
+vezes) e fecha sozinha quando o número conecta.
+
 
 As ações do motor ficam na `rx_central_prosp_motor` (`sql/032`); a `rx_central_prosp` foi copiada do `sql/031` com duas
 mudanças (o motor e os resultados da tela inicial). Um SQL futuro que mexer nela precisa partir do `sql/032`.
@@ -132,7 +150,7 @@ Todas pela `rx_central`. Chaves: telas → `tela_prospeccao`; números → `edit
 
 | Ação | Nível | O que faz |
 |---|---|---|
-| `prosp_inicio`, `prosp_objeto`, `prosp_historico`, `prosp_numeros`, `prosp_regras` | — (leitura) | Gerenciador (campanhas › conjuntos › anúncios, números, chaves, contagem do "não contatar", travas), uma camada com a configuração e as versões, o antes/depois de uma versão, os números (situação, aquecimento, teto de hoje, token testado, conjuntos que usam), as regras. Nunca token, segredo, telefone ou instância de clínica. |
+| `prosp_inicio`, `prosp_objeto`, `prosp_historico`, `prosp_numeros`, `prosp_regras` | — (leitura) | Gerenciador (campanhas › conjuntos › anúncios, números, chaves, contagem do "não contatar", travas, e os custos guardados, `sql/033`), uma camada com a configuração e as versões, o antes/depois de uma versão, os números (situação, aquecimento, teto de hoje, token testado, conjuntos que usam), as regras. Nunca token, segredo, telefone ou instância de clínica. |
 | `prosp_campanha_salvar`, `prosp_conjunto_salvar`, `prosp_anuncio_salvar` | 1; 2 se a camada está ativa; 3 para trocar o número de um conjunto (nome do conjunto) | Confere (`rx_prosp_validar`) e cria ou grava a versão N+1. |
 | `prosp_duplicar` | 1 | Cópia em rascunho (a campanha leva conjuntos e anúncios). |
 | `prosp_ligar` | desligar/pausar = 1 (um toque); ligar campanha = 3 (nome); ligar conjunto, anúncio ou número = 2 | Situação de uma camada ou `ligado` do número (só número conectado). |
@@ -171,7 +189,7 @@ Os prazos do lead e da conversa entram na Política v10 e no teste de balanceame
 
 ## Pontos de atenção
 
-Só anotações; nada foi corrigido.
+Só anotações. O PR 3 corrigiu dois pontos (os nomes dos avisos na Central e o `?ref=` no cadastro), que saíram da lista.
 
 1. **Mesmo IP das clínicas** (DEC-071, risco aceito pelo Jean): se o WhatsApp desconfiar do IP por causa da prospecção,
    as clínicas podem sofrer junto.
@@ -184,30 +202,31 @@ Só anotações; nada foi corrigido.
    código 403 (a conferir no primeiro número real). Outras quedas aparecem como "desconectado".
 5. **O webhook de cada número aponta para o 52, que está desligado.** Até ligar, a Evolution tenta entregar e não acha
    o endereço (nada se perde: com o 51 desligado, ninguém recebeu mensagem da prospecção).
-6. **Os tipos de aviso da prospecção entraram no 02** (`prosp_*`, categoria vendas), mas a Central › Avisos mostra o
-   código do tipo até o PR 3 pôr os nomes na página.
-7. **O 04 chama um serviço de fora na hora do toque** (QR e situação, pelo 54), diferente do Asaas (fila, DEC-064).
+6. **O 04 chama um serviço de fora na hora do toque** (QR e situação, pelo 54), diferente do Asaas (fila, DEC-064).
    O QR precisa ser na hora.
-8. **O código do 54 no 04 é resolvido na publicação** (`nome:54 - …` → código real). Depois da primeira cópia diária,
+7. **O código do 54 no 04 é resolvido na publicação** (`nome:54 - …` → código real). Depois da primeira cópia diária,
    o arquivo do 04 passa a ter o código; o `verificar.mjs` aceita os dois.
-9. **O 54 fica publicado, com o relógio desativado (DEC-080).** O n8n só deixa o 04 chamar um sub-workflow publicado: no
+8. **O 54 fica publicado, com o relógio desativado (DEC-080).** O n8n só deixa o 04 chamar um sub-workflow publicado: no
    Merge do #120, o 04 ficou desligado (Central fora do ar) até o Jean publicar o 54 e o 04 à mão. Agora o 54 fica
    publicado e só roda quando o 04 chama (QR e situação pela Central). A vigia de 5 minutos, o teste do token e os avisos
    só rodam quando um PR próprio reativar o nó "A cada 5 minutos" (o `verificar.mjs` recusa o relógio ativo até lá).
    Enquanto isso, um número conectado pelo QR só muda de situação quando a Central pede a situação.
-10. **`rx_central` copiada de novo** (como no `sql/029` e no `sql/030`): o `sql/031` traz a função inteira do `sql/030`
+9. **`rx_central` copiada de novo** (como no `sql/029` e no `sql/030`): o `sql/031` traz a função inteira do `sql/030`
     com as duas mudanças da prospecção. Um SQL futuro que mexer na `rx_central` precisa partir desta versão.
-11. **Avisos da prospecção esperam na fila.** Quem manda `prosp_avisos` ao Telegram é o 54, e o relógio dele está
+10. **Avisos da prospecção esperam na fila.** Quem manda `prosp_avisos` ao Telegram é o 54, e o relógio dele está
     desativado (DEC-080). Enquanto isso, os avisos ficam na fila e a tela inicial da Central mostra quantos estão
     esperando. O PR que religar o relógio do 54 manda os que estiverem na fila.
-12. **Formato dos eventos da Evolution e do SerpAPI a conferir no primeiro uso real.** O **Reduzir evento** do 52 lê os
+11. **Formato dos eventos da Evolution e do SerpAPI a conferir no primeiro uso real.** O **Reduzir evento** do 52 lê os
     campos da Evolution v2 (`key.remoteJid`, `remoteJidAlt`/`senderPn` para o "@lid", `keyId` e `status` na entrega) e o
     50 lê `local_results` do SerpAPI (paginação por `start` de 20 em 20). Se algum nome vier diferente, o lead não casa
     (fica de fora, nada vaza) e o ajuste é no nó Code.
-13. **Feriado municipal não conta.** `rx_prosp_dia_util` usa só os nacionais (o lead não tem o código IBGE da cidade).
-14. **Só um anúncio ativo = sem comparação.** O vencedor (DEC-082) só aparece com dois ou mais anúncios ativos no conjunto.
-15. **Cadastro pelo `?ref=` só depois do PR 3.** Até o `contratar.html` mandar o código no `_origem`, o cadastro é
-    reconhecido só pelo número completo (os cinco números do cadastro).
+12. **Feriado municipal não conta.** `rx_prosp_dia_util` usa só os nacionais (o lead não tem o código IBGE da cidade).
+13. **Só um anúncio ativo = sem comparação.** O vencedor (DEC-082) só aparece com dois ou mais anúncios ativos no conjunto.
+14. **Uma origem por lead em Análise › Crescimento.** O cadastro que veio da prospecção grava `_origem`
+    "prospeccao PX-XXXXX"; a contagem de cadastros por origem mostra uma linha para cada código. Se incomodar, a contagem
+    passa a juntar tudo que começa com "prospeccao" num SQL futuro.
+15. **Custos na tela só com o `sql/033`.** Entre o Merge do site e o do `sql/033`, a aba Custos mostra os campos vazios
+    (salvar funciona). Por isso o `sql/033` entra primeiro.
 
 ## Decisões
 
