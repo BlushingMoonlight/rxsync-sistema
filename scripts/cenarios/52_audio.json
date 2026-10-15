@@ -3,7 +3,7 @@
   "_espera": [
     "PX-EEEEE|com_voce",
     "entrou|lead|recebida|audio|[áudio]",
-    "mandou [áudio]"
+    "mandou um áudio"
   ],
   "_nao_espera": [
     "Esperar 20 segundos"

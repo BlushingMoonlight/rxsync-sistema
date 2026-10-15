@@ -1,16 +1,29 @@
-# Política de Privacidade v10: RASCUNHO para revisão do Jean
+# Política de Privacidade v10: registro do que foi publicado
 
-> **RASCUNHO. Não publicar.** Fica só aqui, no repositório privado (decisão do Jean, 15/10/2026). A `privacidade.html`
-> do site continua na v9 até o PR 4 (site), que só sai depois que o Jean revisar e aprovar este texto. Não é parecer
-> jurídico: os artigos citados de memória precisam ser conferidos no texto oficial.
->
-> **Por que existe:** a prospecção ativa (DEC-069 a DEC-079) trata dados de um grupo novo de titulares (negócios
-> encontrados em fontes públicas e as pessoas por trás deles) e contraria duas frases da v9 (seção 3). Pela DEC-072, o
-> disparo só liga depois que a v10 estiver publicada **e** o teste de balanceamento
-> ([prospeccao-balanceamento.md](prospeccao-balanceamento.md)) estiver escrito. Pela DEC-047, versão nova = número,
-> data no topo, linha no histórico e o antes/depois no PR.
+> **PUBLICADA em 15/10/2026** (`rxsync` #47, vigente a partir de 15/10/2026), com o escopo amplo e os ajustes da revisão
+> do Jean e do revisor (DEC-083). Revisão jurídica: não feita. O texto oficial é o da `privacidade.html` do site; este
+> arquivo guarda o que mudou e por quê. Abaixo, o rascunho de antes da revisão, como estava, com as diferenças em
+> "Revisão de 15/10/2026".
 
-## O que muda (antes → depois)
+## Revisão de 15/10/2026 (o que mudou do rascunho para o publicado)
+
+1. **Escopo amplo** em todas as seções (resumo, 2, 3, 3.1, 5 e 12, e o subtítulo da página): "empresas e profissionais
+   que atendem com hora marcada, como clínicas, consultórios e salões" no lugar de "clínicas e profissionais de saúde".
+2. **3.1:** "não usamos números de pacientes" virou "não usamos a base de pacientes das clínicas para prospecção: a
+   RXSync guarda esses dados só em nome das clínicas (seção 4), e o sistema de prospecção não os consulta".
+3. **3.1, frequência:** "no máximo três mensagens para cada contato (a primeira e até dois lembretes, com pelo menos
+   dois dias úteis entre elas), só de segunda a sexta, fora dos feriados nacionais, entre 8h e 18h no horário local da
+   região buscada" (o banco não conhece feriado municipal; o horário é o do fuso do conjunto).
+4. **3.1, IA:** "A assistente é programada para nunca dizer que é uma pessoa" (e o banco barra a resposta que diz).
+5. **6:** SerpApi, LLC (Texas, Estados Unidos, conferido na página legal deles); Telegram "sem nome, telefone nem o
+   texto das mensagens".
+6. **8:** três prazos que o banco já aplicava: quem pediu para sair (30 dias), quem já recebeu mensagem (13 meses, só o
+   resumo do número) e o achado que nunca recebeu mensagem (90 dias de quando foi achado).
+7. **Encarregado:** o mesmo da v9 (Jean Duarte Cavalheiro, contato@rxsync.com.br).
+
+## Rascunho de antes da revisão (histórico)
+
+### O que muda (antes → depois)
 
 Só o que está abaixo muda. O resto da v9 fica igual, palavra por palavra.
 

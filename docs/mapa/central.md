@@ -200,8 +200,8 @@ ele só liga o que estava desligado, uma vez só, e nunca desliga nada.
 | `asaas_ambiente` | sandbox | — | não: muda no PR que sair do sandbox (#66) |
 | `tela_prospeccao`, `editar_prospeccao`, `editar_numeros_prospeccao` | NAO | 5 | sim (um toque) |
 | `prosp_busca`, `prosp_ia` | NAO | 5 | ligar = nível 2; desligar = um toque |
-| `prosp_disparo` | NAO | 5 | ligar = nível 3 ("Disparo de prospecção") e só com `prosp_politica_v10` e `prosp_balanceamento` = SIM (DEC-072); desligar = um toque |
-| `prosp_politica_v10`, `prosp_balanceamento` | NAO | 5 | **não**: só por SQL num PR, depois da Política v10 publicada e do teste de balanceamento |
+| `prosp_disparo` | NAO | 5 | ligar = nível 3 ("Disparo de prospecção") e só com `prosp_politica_v10` e `prosp_balanceamento` = SIM (DEC-072); desligar = um toque. Ligado, só sai mensagem com o 52 e o 53 rodando (sinal de vida, DEC-083) |
+| `prosp_politica_v10`, `prosp_balanceamento` | **SIM** desde o `sql/034` (15/10/2026: Política v10 publicada e teste de balanceamento assinado, DEC-083) | 5 | **não**: só por SQL num PR |
 
 ## Tipos de aviso (`central_avisos.tipo`)
 
@@ -295,3 +295,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-068](../decisoes.md#dec-068) · Central redesenhada: seções, navegação, sistema de design "Âncora" e CSP
 - [DEC-071](../decisoes.md#dec-071) · Números de prospecção na mesma Evolution: só o 54 usa a chave geral; IP compartilhado (risco aceito)
 - [DEC-078](../decisoes.md#dec-078) · Central › Marketing: chaves desligadas e níveis (exceção à DEC-066)
+- [DEC-083](../decisoes.md#dec-083) · Política v10 publicada e balanceamento assinado: travas no banco e chaves liberadas; disparo desligado

@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-083**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-084**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -117,6 +117,7 @@ correspondente.
 | [DEC-080](#dec-080) | Sub-workflow fica publicado; o 54 publicado com o relógio desativado | vigente | — |
 | [DEC-081](#dec-081) | Disparo da prospecção: uma mensagem por número por rodada, sorteio do anúncio em partes iguais, token confirmado no envio | vigente | — |
 | [DEC-082](#dec-082) | Medição da prospecção: foto do dia, relatório com margem de erro, vencedor por teste e atribuição | vigente | — |
+| [DEC-083](#dec-083) | Política v10 publicada e balanceamento assinado: cada promessa vira trava no banco, escopo amplo, chaves liberadas e disparo desligado | vigente | — |
 
 ## Códigos antigos
 
@@ -1388,7 +1389,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Por quê:** mensagem fria é a de maior risco no WhatsApp (DEC-022 e DEC-023 já falam do risco das mensagens que a
   clínica inicia, para quem já conversou); a Política v9 não cobre a prospecção (resposta B).
 - **Descartado:** teto por campanha sem teto do número; deixar a trava só na página.
-- **Situação:** vigente.
+- **Situação:** vigente. Em 15/10/2026, a DEC-083 cumpriu as duas condições (Política v10 publicada e teste de balanceamento assinado) e ligou `prosp_politica_v10` e `prosp_balanceamento` (`sql/034`); o disparo continua desligado até o Jean ligar pela Central.
 - **Código antigo:** —
 - **Origem:** plano v1 (limites) e v2; resposta B do Jean.
 - **Mapa:** [marketing](mapa/marketing.md)
@@ -1578,6 +1579,45 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** plano v2 (item E) e pedido do Jean para o PR 2.
 - **Mapa:** [marketing](mapa/marketing.md), [banco](mapa/banco.md)
+
+### DEC-083
+**Política v10 publicada e balanceamento assinado: cada promessa vira trava no banco, escopo amplo, chaves liberadas e disparo desligado**
+- **Data:** 15/10/2026.
+- **Decisão:**
+  - a Política de Privacidade **v10** foi publicada no site (`rxsync` #47, vigente a partir de 15/10/2026), com o
+    escopo **amplo**: a prospecção procura "empresas e profissionais que atendem com hora marcada, como clínicas,
+    consultórios e salões" (resumo e seções 2, 3, 3.1, 5 e 12, o subtítulo da página e o teste de balanceamento). O
+    prompt da IA da prospecção usa o mesmo escopo;
+  - a prospecção **não usa a base de pacientes das clínicas** (a RXSync é operadora desses dados e não pode usá-los para
+    fim próprio): nenhuma função `rx_prosp_*` ou `rx_central_prosp*` e nenhum nó dos workflows 50 a 54 cita uma tabela de
+    pacientes (o `verificar.mjs` confere);
+  - toda promessa da v10 é trava no banco, e as que faltavam entraram no `sql/034`:
+    - **órgãos públicos**: lista fixa (`rx_prosp_orgao_publico`, nome e categoria do Maps), conferida em toda busca, que a
+      Central não tira; muda só por SQL;
+    - **a IA nunca diz ser uma pessoa**: a resposta que diz ou dá a entender (`rx_prosp_diz_ser_pessoa`) não sai e a
+      conversa passa para o Jean, com aviso só de códigos. A negação honesta ("não sou uma pessoa") passa;
+    - **sinal de vida** do 52 (rodada de 15 minutos: respostas, SAIR e IA) e do 53 (rotina do dia: prazos de guarda) em
+      `prosp_sinais`: sem sinal do 52 em 30 minutos ou do 53 em 48 horas, o disparo para sozinho (`rx_prosp_motor_vivo`
+      dentro de `rx_prosp_disparo_liberado`);
+    - **Telegram só com códigos**: o aviso de áudio, imagem ou documento diz só o tipo (a legenda e o nome do arquivo
+      ficam só na conversa);
+  - o texto da v10 foi ajustado onde o banco faz menos do que o rascunho dizia: dias úteis = segunda a sexta fora dos
+    feriados **nacionais**; 8h–18h no horário local da região buscada (fuso do conjunto); a assistente é "programada
+    para" nunca dizer que é pessoa; a seção 8 ganhou três prazos que o banco já aplicava (quem pediu para sair: 30 dias;
+    quem já recebeu mensagem: 13 meses, só o resumo do número; o lead nunca abordado: 90 dias de quando foi achado);
+  - o teste de balanceamento ([docs/lgpd/prospeccao-balanceamento.md](lgpd/prospeccao-balanceamento.md)) foi concluído e
+    assinado pelo Jean (encarregado) em 15/10/2026, com **revisão jurídica: não feita**;
+  - com as duas condições da DEC-072 cumpridas, o `sql/034` liga `prosp_politica_v10` e `prosp_balanceamento`. O
+    **disparo continua desligado**: só o Jean liga, pela Central (nível 3). Os workflows 50 a 53 continuam desligados.
+- **Por quê:** o Jean e o revisor pediram que nenhuma promessa da Política dependesse de configuração ou de um workflow
+  ligado, e que a base de pacientes ficasse de fora de forma verificável.
+- **Descartado:** escopo só de saúde, com uma lista fixa de nichos (o Jean escolheu o amplo); deixar os órgãos públicos
+  nas palavras editáveis do conjunto; confiar só no prompt para a IA não dizer que é pessoa; publicar sem a conferência
+  promessa por promessa.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** revisão da v10 pelo Jean e pelo revisor (15/10/2026); `rxsync` #47; PR B no `rxsync-sistema`.
+- **Mapa:** [marketing](mapa/marketing.md), [site](mapa/site.md), [central](mapa/central.md), [banco](mapa/banco.md)
 
 ---
 

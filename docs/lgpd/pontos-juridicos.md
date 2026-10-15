@@ -51,4 +51,7 @@ Lista para o Jean analisar. **Nada aqui está decidido**, e nada é parecer. Art
     ([politica-v10-rascunho.md](politica-v10-rascunho.md)); a classificação das conversas guardada 25 meses sem
     telefone (pseudonimizada, não anônima); a IA analista da fase 2; o Código de Defesa do Consumidor e normas do setor
     sobre oferta ativa; os Termos do WhatsApp (opt-in antes da mensagem da empresa; Evolution não oficial; mesmo IP das
-    clínicas, DEC-071) e os do Google (o SerpApi raspa o Google, DEC-077). O disparo só liga depois desta análise.
+    clínicas, DEC-071) e os do Google (o SerpApi raspa o Google, DEC-077); o escopo amplo (negócios que atendem com hora
+    marcada, inclusive fora da saúde). **Situação (15/10/2026):** a v10 foi publicada e o teste de balanceamento assinado
+    pelo Jean **sem a revisão jurídica** (DEC-083); as chaves da Política e do balanceamento estão ligadas e o disparo
+    só sai quando o Jean ligar pela Central. Esta análise continua pendente.

@@ -1,20 +1,22 @@
-# Prospecção ativa: teste de balanceamento do legítimo interesse (RASCUNHO)
+# Prospecção ativa: teste de balanceamento do legítimo interesse (CONCLUÍDO)
 
-> **Rascunho para análise do Jean (encarregado) e do jurídico.** Não é parecer. Montado a partir do plano v2 aprovado
-> (15/10/2026), do `sql/031` e do motor do `sql/032` (PR 2, desligado). Pela DEC-072, o disparo só liga depois que este teste estiver
-> **concluído e assinado** e a Política v10 publicada; aí um SQL num PR liga a chave `prosp_balanceamento`.
+> **Concluído e assinado pelo Jean (encarregado) em 15/10/2026. Revisão jurídica: não feita.** Não é parecer.
+> Montado a partir do plano v2 aprovado (15/10/2026), do `sql/031`, do motor do `sql/032` e das travas do `sql/034`
+> (DEC-083). Revisado com a Política de Privacidade v10, publicada em 15/10/2026 (`rxsync` #47). Pela DEC-072, o disparo
+> só podia liberar com este teste concluído e a v10 publicada; o `sql/034` ligou `prosp_balanceamento` e
+> `prosp_politica_v10`. O disparo continua desligado até o Jean ligar pela Central.
 > Base: LGPD, art. 7º, IX, e art. 10; guia da ANPD sobre legítimo interesse (**conferir a versão oficial**).
 
 ## 0. O tratamento em uma frase
 
-A RXSync busca no Google Maps (pelo fornecedor SerpApi) clínicas e profissionais de saúde que publicam um contato
-comercial, manda pelo WhatsApp uma mensagem apresentando a Plataforma, conversa por uma assistente virtual com quem
+A RXSync busca no Google Maps (pelo fornecedor SerpApi, LLC, Estados Unidos) empresas e profissionais que atendem com
+hora marcada, como clínicas, consultórios e salões, que publicam um contato comercial, manda pelo WhatsApp uma mensagem apresentando a Plataforma, conversa por uma assistente virtual com quem
 responde, guarda quem pediu para sair e mede os resultados para melhorar a abordagem.
 
 ## 1. Finalidade legítima
 
 - **Interesse da RXSync:** oferecer o próprio serviço a quem pode precisar dele (prospecção comercial entre empresas).
-- **É concreto e atual:** a Plataforma existe e é vendida a clínicas; o contato é com o canal comercial que o próprio
+- **É concreto e atual:** a Plataforma existe e é vendida a negócios que atendem com hora marcada; o contato é com o canal comercial que o próprio
   negócio publicou.
 - **É lícito:** não há proibição legal de contato comercial entre empresas. **A conferir:** regras do Código de Defesa do
   Consumidor e normas do setor sobre oferta ativa; as regras de mensagens do WhatsApp (que pedem consentimento antes da
@@ -39,8 +41,8 @@ responde, guarda quem pediu para sair e mede os resultados para melhorar a abord
 
 ## 3. Balanceamento (expectativa do titular, riscos e salvaguardas)
 
-**Quem é o titular:** muitas vezes uma empresa (o que não é dado pessoal), mas em clínica pequena o telefone costuma
-ser o celular do próprio profissional e o nome do negócio pode ser o nome dele. Por isso o teste trata tudo como dado
+**Quem é o titular:** muitas vezes uma empresa (o que não é dado pessoal), mas em clínica, consultório ou salão pequeno o
+telefone costuma ser o celular do próprio profissional e o nome do negócio pode ser o nome dele. Por isso o teste trata tudo como dado
 pessoal.
 
 **Expectativa razoável:** quem publica um telefone comercial no Google Maps espera ser procurado por clientes e, em
@@ -49,18 +51,22 @@ alguma medida, por fornecedores. Não espera mensagens repetidas, fora de hora o
 **Riscos para o titular:** incômodo; sensação de vigilância ("como conseguiram meu número?"); uso do número além do
 contato; conversa com uma IA sem saber que é IA; dado guardado tempo demais.
 
-**Salvaguardas (todas já travadas no banco, DEC-072, ou no texto da Política v10):**
+**Salvaguardas (todas travadas no banco, DEC-072 e DEC-083, e descritas na Política v10):**
 
 1. Transparência na primeira mensagem: marca, "assistente virtual" e de onde veio o contato (revisão automática
    recusa anúncio sem isso).
 2. Sair com uma palavra (SAIR, sempre no fim da mensagem, não removível); palavras de saída fixas; confirmação curta;
    "não contatar" permanente para todas as campanhas.
-3. Pouca frequência: no máximo 3 mensagens por número, 2 dias úteis entre elas, 60 dias entre campanhas; teto de 40 por
-   dia por número; só dias úteis, 8h–18h; a IA nunca responde de madrugada.
-4. Exclusões: clientes da RXSync, quem pediu demonstração, órgãos públicos, redes e concorrentes.
-5. IA que nunca diz ser pessoa; passa para o Jean quando pedido.
-6. Mínimo de dados (seção 2) e prazos curtos (90 e 180 dias; 25 meses só sem texto e sem contato).
-7. Nada sensível no Telegram (só códigos); os workflows não guardam execuções.
+3. Pouca frequência: no máximo 3 mensagens por contato, 2 dias úteis entre elas, 60 dias entre campanhas; teto de 40 por
+   dia por número; só de segunda a sexta, fora dos feriados nacionais, 8h–18h no horário local; a IA nunca responde de
+   madrugada. O disparo para sozinho se o 52 (respostas e SAIR) ou o 53 (prazos) pararem de rodar.
+4. Exclusões: a base de pacientes das clínicas nunca é usada (a RXSync é operadora desses dados; nenhuma função nem
+   workflow da prospecção a consulta, e o `verificar.mjs` confere); clientes da RXSync, quem pediu demonstração, órgãos
+   públicos (lista fixa, só por SQL), redes e concorrentes.
+5. IA que nunca diz ser pessoa (resposta que diz é barrada e a conversa passa para o Jean); passa para o Jean quando pedido.
+6. Mínimo de dados (seção 2) e prazos curtos, apagados sozinhos: 90 e 180 dias; 30 dias depois de sair ou contratar;
+   13 meses só o resumo do número de quem já recebeu; 25 meses só sem texto e sem contato.
+7. Nada sensível no Telegram (só códigos; nem a legenda de foto ou documento); os workflows não guardam execuções.
 8. Parada automática: "pare" ou recusa acima do limite pausa o anúncio, o conjunto ou o número.
 9. Canal do titular: contato@rxsync.com.br, assunto "Privacidade", também para saber de onde veio o contato.
 
@@ -68,10 +74,11 @@ contato; conversa com uma IA sem saber que é IA; dado guardado tempo demais.
 cidade e dia podem apontar para um negócio). O registro de 25 meses serve só para comparar campanhas. A IA analista da
 fase 2 lê conversas ainda dentro do prazo do contato e não guarda nada além das propostas que o Jean aprova.
 
-## 4. Conclusão (a preencher pelo Jean)
+## 4. Conclusão
 
-- [ ] O interesse é legítimo e não prevalecem os direitos do titular, com as salvaguardas acima.
-- [ ] Revisado pelo jurídico em ____/____/______.
-- [ ] Revisão a cada 12 meses ou quando a prospecção mudar (novo canal, nova fonte de dados, fase 2).
+- [x] O interesse é legítimo e não prevalecem os direitos do titular, com as salvaguardas acima.
+- [ ] Revisado pelo jurídico. **Revisão jurídica: não feita** (informado pelo Jean em 15/10/2026).
+- [x] Revisão a cada 12 meses (próxima até 15/10/2027) ou quando a prospecção mudar (novo canal, nova fonte de dados,
+      novo escopo, fase 2).
 
-Assinado: ______________________ (encarregado), ____/____/______.
+Assinado: **Jean Duarte Cavalheiro** (encarregado), 15/10/2026.
