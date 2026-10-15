@@ -1,0 +1,26 @@
+{
+  "_sobre": "Workflow 50 · busca (sql/032) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql). O SerpAPI respondeu erro: a busca fica \"falhou\" (o crédito conta) e o aviso vai para a fila. Nada do erro vai para o banco.",
+  "_espera": [
+    "\"situacao\":\"falhou\"",
+    "falhou no SerpAPI"
+  ],
+  "simular": {
+    "Buscar no Google Maps": [
+      {
+        "statusCode": 401,
+        "body": {
+          "error": "Invalid API key. Your API key should be here: chave-secreta"
+        }
+      }
+    ]
+  },
+  "_nao_espera": [
+    "chave-secreta"
+  ],
+  "_depois_sql": "SELECT (SELECT situacao FROM prosp_buscas ORDER BY id DESC LIMIT 1) AS situacao, (SELECT string_agg(texto, ' | ') FROM prosp_avisos) AS avisos, (SELECT string_agg(contagens::text, '') FROM prosp_buscas) AS contagens",
+  "inicio": "A cada 5 minutos",
+  "itens": [
+    {}
+  ],
+  "seguir": true
+}

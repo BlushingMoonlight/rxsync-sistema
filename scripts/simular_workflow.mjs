@@ -8,7 +8,7 @@
 //     "sempre devolver algo" (alwaysOutputData) devolve um item vazio quando nada volta;
 //   - Code roda uma vez para todos os itens (padrão) ou uma vez por item (modo runOnceForEachItem);
 //   - IF e Switch decidem item por item, e cada item segue pela sua saída.
-// Telegram e HTTP não saem daqui: são SIMULADOS (dão certo e o caminho segue; o texto do Telegram aparece na lista
+// Esperar (Wait) não espera: os itens seguem na hora. Telegram e HTTP não saem daqui: são SIMULADOS (dão certo e o caminho segue; o texto do Telegram aparece na lista
 // "Telegram simulado"). Outros tipos de nó aparecem como "não simulado" e param ali. Para no primeiro nó "Responder ...",
 // a não ser com --seguir (aí continua depois da resposta, como o n8n).
 // Falhas de propósito: --falhar="Nó" (pode repetir) faz aquele nó dar erro; o simulador segue a regra do nó no n8n
@@ -127,6 +127,8 @@ async function rodarNo(n, entrada) {
     return { porSaida, vezes: lista.length };
   }
   if (['webhook', 'errorTrigger', 'scheduleTrigger', 'manualTrigger', 'executeWorkflowTrigger'].includes(tipo)) return { porSaida: [lista], vezes: 1 };
+  // Esperar (Wait): aqui não espera; os itens seguem como no n8n depois do tempo (o 52 espera 20 s antes da IA).
+  if (tipo === 'wait') return { porSaida: [lista], vezes: 1 };
   const simulada = ((cenario || {}).simular || {})[n.name];
   if (simulada && ['httpRequest', 'executeWorkflow'].includes(tipo)) return { porSaida: [comoItens(simulada).slice(0, Math.max(lista.length, 1))], vezes: lista.length, simulado: true };
   if (tipo === 'executeWorkflow') return { porSaida: [lista.map(() => ({ json: { simulado: 'subworkflow' } }))], vezes: lista.length, simulado: true };

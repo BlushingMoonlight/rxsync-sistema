@@ -249,15 +249,17 @@ Fornecedores comuns a várias operações:
 - **Base legal:** a analisar; proposta: legítimo interesse (art. 7º, IX, e art. 10), com o teste de balanceamento em
   [prospeccao-balanceamento.md](prospeccao-balanceamento.md) (rascunho). O disparo só liga com o teste concluído e a
   Política v10 publicada (DEC-072; rascunho em [politica-v10-rascunho.md](politica-v10-rascunho.md)).
-- **Onde fica:** Postgres da RXSync (tabelas `prosp_*`, `sql/031`); WhatsApp (Meta, pelo cliente não oficial Evolution,
-  no mesmo servidor e IP das clínicas, DEC-071); OpenAI (respostas da IA, PR 2); Telegram (só códigos).
-- **Prazo:** lead sem resposta 90 dias; que respondeu e não fechou 180 dias; que cadastrou 30 dias depois do cadastro;
+- **Onde fica:** Postgres da RXSync (tabelas `prosp_*`, `sql/031` e `sql/032`); WhatsApp (Meta, pelo cliente não oficial Evolution,
+  no mesmo servidor e IP das clínicas, DEC-071); OpenAI (respostas da IA e classificação sem telefone nem nome, workflows 52 e 53); Telegram (só códigos).
+- **Prazo:** lead sem resposta 90 dias; que respondeu e não fechou 180 dias; que cadastrou ou pediu para sair, 30 dias;
   linha das mensagens sem texto e sem contato e classificações 25 meses; "não contatar" permanente (só o resumo).
-  Limpeza pelo workflow 53 (PR 2).
+  achado e nunca abordado 90 dias; "abordado" (só o resumo, para a regra de outra campanha) 400 dias. Limpeza pelo
+  workflow 53.
 - **Compartilhamento:** SerpApi (busca), Meta/WhatsApp, OpenAI, Telegram (só códigos).
 - **Fora do Brasil:** sim (SerpApi, OpenAI, Meta, Telegram).
 - **Medidas:** travas no banco (DEC-072: teto do número, janela, SAIR fixo, frequência, parada automática); a Central
   nunca vê instâncias das clínicas; QR só na tela; os workflows 50 a 54 não guardam execuções; avisos só com códigos;
   exportação sem telefone; tudo começa desligado.
-- **Situação:** PR 1 (base: tabelas, números, Central) sem nenhum envio; o tratamento começa no PR 2, e o disparo só
+- **Situação:** PR 1 (base) e PR 2 (motor: busca, disparo, respostas, IA, medição) no repositório, com os workflows 50 a
+  53 e as chaves desligados: nenhum dado tratado ainda. O tratamento começa quando o Jean ligar a busca, e o disparo só
   depois do teste de balanceamento e da Política v10.

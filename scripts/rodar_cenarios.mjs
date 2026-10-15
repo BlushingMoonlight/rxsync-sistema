@@ -28,7 +28,20 @@ let falhas = 0, conferidos = 0;
 for (const f of arquivos) {
   const c = JSON.parse(fs.readFileSync(path.join('scripts/cenarios', f), 'utf8'));
   const sobre = String(c._sobre || '');
-  const antes = (sobre.match(/\(antes: ([\s\S]*?)\)(?=[.\s]|$)/) || [])[1] || '';
+  // "(antes: psql -f a.sql -c "SQL" -c 'SQL')": lido token a token, para um ")" dentro do SQL entre aspas não cortar.
+  const preparo = { f: [], c: [] };
+  let pos = sobre.indexOf('(antes: ');
+  if (pos >= 0) {
+    pos += 8;
+    while (pos < sobre.length) {
+      const resto = sobre.slice(pos); let m;
+      if ((m = resto.match(/^\s+|^psql\b/))) pos += m[0].length;
+      else if ((m = resto.match(/^-f (\S+\.sql)/))) { preparo.f.push(m[1]); pos += m[0].length; }
+      else if ((m = resto.match(/^-c \\?"([\s\S]*?)\\?"(?=\s|\)|$)/)) || (m = resto.match(/^-c '([^']*)'/))) { preparo.c.push(m[1]); pos += m[0].length; }
+      else if (resto.startsWith(')')) break;
+      else pos += (resto.match(/^[^\s)]+/) || [' '])[0].length;   // palavras soltas ("e depois") são puladas
+    }
+  }
   // Workflow do cenário: pelo número no começo do nome do arquivo.
   const num = f.slice(0, 2);
   const wf = fs.readdirSync('n8n').find(x => x.startsWith(num + ' - '));
@@ -36,8 +49,8 @@ for (const f of arquivos) {
   await recriar(TESTE, MODELO);
   const db = await conectar(TESTE);
   try {
-    for (const m of antes.matchAll(/-f (\S+\.sql)/g)) await db.query(fs.readFileSync(m[1], 'utf8'));
-    for (const m of antes.matchAll(/-c (?:\\?"([\s\S]*?)\\?"|'([^']*)')/g)) await db.query(m[1] || m[2]);
+    for (const f of preparo.f) await db.query(fs.readFileSync(f, 'utf8'));
+    for (const c of preparo.c) await db.query(c);
   } finally { await db.end(); }
   let saida;
   try { saida = execFileSync('node', ['scripts/simular_workflow.mjs', path.join('n8n', wf), '--cenario=' + path.join('scripts/cenarios', f)], { env: { ...process.env, PGDATABASE: TESTE }, encoding: 'utf8' }); }

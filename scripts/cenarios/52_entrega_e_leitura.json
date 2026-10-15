@@ -1,0 +1,29 @@
+{
+  "_sobre": "Workflow 52 · respostas e IA (sql/032) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql). A Evolution avisa que a primeira mensagem do PX-DDDDD foi lida: a mensagem e o lead ganham entregue e lida (funil, E).",
+  "_espera": [
+    "\"entregue\":true",
+    "\"lida\":true"
+  ],
+  "_nao_espera": [
+    "Esperar 20 segundos"
+  ],
+  "_depois_sql": "SELECT row_to_json(x) AS r FROM (SELECT entregue_em IS NOT NULL AS entregue, lida_em IS NOT NULL AS lida FROM prosp_leads WHERE id = 'PX-DDDDD') x",
+  "inicio": "Webhook (WhatsApp)",
+  "itens": [
+    {
+      "body": {
+        "event": "messages.update",
+        "instance": "prospec-01",
+        "data": {
+          "keyId": "EVO-D1",
+          "remoteJid": "5541999990003@s.whatsapp.net",
+          "status": "READ"
+        }
+      },
+      "headers": {
+        "x-rxsync-prospeccao": "segredo-teste"
+      }
+    }
+  ],
+  "seguir": true
+}

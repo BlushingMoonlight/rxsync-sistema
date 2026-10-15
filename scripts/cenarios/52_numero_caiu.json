@@ -1,0 +1,28 @@
+{
+  "_sobre": "Workflow 52 · respostas e IA (sql/032) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql). O número caiu (connection.update \"close\"): o número fica desconectado, o conjunto que usa ele pausa sozinho e o aviso vai para a fila.",
+  "_espera": [
+    "\"numero\":\"desconectado\"",
+    "\"conjunto\":\"pausado\"",
+    "ficou desconectado"
+  ],
+  "_nao_espera": [],
+  "_depois_sql": "SELECT (SELECT situacao FROM prosp_numeros WHERE id = 1) AS numero, (SELECT situacao FROM prosp_conjuntos WHERE id = 'CJ-0901') AS conjunto, (SELECT string_agg(texto, ' | ') FROM prosp_avisos) AS avisos",
+  "inicio": "Webhook (WhatsApp)",
+  "itens": [
+    {
+      "body": {
+        "event": "connection.update",
+        "instance": "prospec-01",
+        "data": {
+          "instance": "prospec-01",
+          "state": "close",
+          "statusReason": 428
+        }
+      },
+      "headers": {
+        "x-rxsync-prospeccao": "segredo-teste"
+      }
+    }
+  ],
+  "seguir": true
+}

@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-081**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-083**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -115,6 +115,8 @@ correspondente.
 | [DEC-078](#dec-078) | Central › Marketing: chaves desligadas e níveis (exceção à DEC-066) | vigente | — |
 | [DEC-079](#dec-079) | Prospecção: exportar sem telefone; avisos só com códigos, na categoria vendas | vigente | — |
 | [DEC-080](#dec-080) | Sub-workflow fica publicado; o 54 publicado com o relógio desativado | vigente | — |
+| [DEC-081](#dec-081) | Disparo da prospecção: uma mensagem por número por rodada, sorteio do anúncio em partes iguais, token confirmado no envio | vigente | — |
+| [DEC-082](#dec-082) | Medição da prospecção: foto do dia, relatório com margem de erro, vencedor por teste e atribuição | vigente | — |
 
 ## Códigos antigos
 
@@ -1427,6 +1429,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   mensagens do lead (`prosp_mensagens`), sem `cliente_id`, e-mail, agenda ou marca fixos no código; cada resposta grava a
   versão do prompt; marcas `[HUMANO]`, `[FECHOU]`, `[RECUSOU]` e `[SAIR]`; sempre se apresenta como assistente virtual e
   nunca diz que é pessoa; assumir a conversa para a IA naquele lead.
+  (Acrescentada pela DEC-082: a marca `[INTERESSE]`, para a "resposta positiva" do funil.)
 - **Por quê:** os modelos usavam a memória do n8n (some ao reiniciar) e dados fixos no código.
 - **Descartado:** o nó de memória do n8n.
 - **Situação:** vigente. Tabelas no PR 1; comportamento no PR 2.
@@ -1523,6 +1526,58 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** falha da publicação do #120; escolha do Jean (opção A).
 - **Mapa:** [marketing](mapa/marketing.md), [sistema](mapa/sistema.md)
+
+### DEC-081
+**Disparo da prospecção: uma mensagem por número por rodada, sorteio do anúncio em partes iguais, token confirmado no envio**
+- **Data:** 15/10/2026.
+- **Decisão:**
+  - o banco monta o lote (`rx_prosp_lote`): no máximo uma mensagem por número a cada rodada do workflow 51 (2 minutos),
+    com todas as travas da DEC-072 conferidas lá, e reserva a mensagem antes de ela sair (linha "pendente");
+  - follow-up vencido sai antes de lead novo; follow-up usa o mesmo número, anúncio e versão do primeiro envio e para
+    quando o lead responde, sai, recusa ou o anúncio é pausado;
+  - na primeira mensagem de cada lead, o anúncio é **sorteado em partes iguais** entre os anúncios ATIVOS do conjunto, e o
+    lead fica preso a ele e à versão (follow-ups, IA e medição usam os mesmos). Não há redistribuição automática para o
+    anúncio que vai melhor: o Jean decide com o relatório (DEC-082) e as regras só cortam (DEC-072);
+  - antes do primeiro envio, o 51 confere o número no WhatsApp com o token da instância (jid exato, DEC-074);
+  - como o relógio do 54 está desativado (DEC-080), o teste do token da instância passa a ser o **primeiro envio**: deu
+    certo, o token fica aceito; a Evolution recusou (401/403), o número pausa, nada sai por ele e o aviso pede a decisão
+    (a alternativa da DEC-071: o 54 envia).
+- **Por quê:** partes iguais deixam a comparação entre anúncios justa; uma por número por rodada mais a pausa sorteada
+  imitam um envio humano; reservar antes de enviar evita mandar duas vezes se o 51 cair no meio.
+- **Descartado:** mandar mais para o anúncio que vai melhor desde o começo (a fase 2 da DEC-076 descreve isso, com
+  aprovação do Jean); pedir ao 54 para testar o token antes (o relógio dele está desativado).
+- **Situação:** vigente. No PR 2 (`sql/032`, workflow 51).
+- **Código antigo:** —
+- **Origem:** pedido do Jean para o PR 2 ("estrutura Campanha › Conjunto › Anúncio com sorteio dos leads entre anúncios").
+- **Mapa:** [marketing](mapa/marketing.md)
+
+### DEC-082
+**Medição da prospecção: foto do dia, relatório com margem de erro, vencedor por teste e atribuição**
+- **Data:** 15/10/2026.
+- **Decisão:**
+  - **foto do dia** (workflow 53, 3h40): as contagens de ontem por campanha, conjunto, anúncio e número, com
+    detalhamento por hora e dia da semana da primeira mensagem, nicho, cidade, faixa da nota e categoria
+    (`prosp_indicadores_dia`, 25 meses). Cada evento conta no dia em que aconteceu e vai para o anúncio do lead. O dia de
+    hoje (e dia sem foto) é contado na hora;
+  - **relatório** na Central: por campanha, conjunto, anúncio ou número, com período e detalhamento; taxas de entrega,
+    leitura, resposta, resposta positiva, cadastro, saída e recusa; **margem de erro** de 95% (Wilson) na resposta e na
+    positiva; custos (créditos do SerpAPI rateados pelos envios da campanha, tokens da IA e o fixo mensal rateado) e
+    custo por resposta, positiva e cadastro;
+  - **vencedor de cada conjunto**: o melhor anúncio contra o segundo, pelo objetivo da campanha, teste de duas proporções;
+    "aprendendo" até os dois terem a fase de aprendizado do conjunto, "vencedor" com p < 0,05, senão "empate" com
+    quantos envios faltam (95% de confiança, 80% de poder);
+  - **atribuição**: cadastro e pagamento só contam se vierem dentro da janela da campanha (dias depois da primeira
+    mensagem). O lead vira cadastro pelo número completo (os cinco números do cadastro) ou pelo código `?ref=` no
+    `_origem`, quando o site o mandar (PR 3); pagamento pela foto do Asaas;
+  - marca nova da IA: `[INTERESSE]` (resposta positiva). As outras continuam (DEC-075);
+  - classificação das conversas pela OpenAI só com as listas fixas (o que vier fora vira "outro") e só com a chave
+    `prosp_ia` ligada (gasta tokens).
+- **Por quê:** item E do Jean (medição completa): saber o que funciona sem se enganar com amostra pequena.
+- **Descartado:** taxa sem margem de erro; vencedor pela taxa simples; guardar a conversa para a medição.
+- **Situação:** vigente. No PR 2 (`sql/032`, workflows 52 e 53); as telas no PR 3.
+- **Código antigo:** —
+- **Origem:** plano v2 (item E) e pedido do Jean para o PR 2.
+- **Mapa:** [marketing](mapa/marketing.md), [banco](mapa/banco.md)
 
 ---
 

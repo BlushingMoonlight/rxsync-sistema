@@ -1,0 +1,27 @@
+{
+  "_sobre": "Workflow 51 · disparo (sql/032) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql). A Evolution recusou o token da instância (401): nada sai, o número pausa e o aviso pede a decisão (a alternativa da DEC-071).",
+  "_espera": [
+    "RECUSOU o token da instância prospec-01",
+    "\"ligado\":false",
+    "\"token_aceito\":false"
+  ],
+  "_nao_espera": [
+    "Enviar mensagem"
+  ],
+  "simular": {
+    "Conferir número no WhatsApp": [
+      {
+        "statusCode": 401,
+        "body": {
+          "error": "Unauthorized"
+        }
+      }
+    ]
+  },
+  "_depois_sql": "SELECT row_to_json(x) AS numero, (SELECT string_agg(texto, ' | ') FROM prosp_avisos) AS avisos FROM (SELECT ligado, token_aceito FROM prosp_numeros WHERE id = 1) x",
+  "inicio": "A cada 2 minutos",
+  "itens": [
+    {}
+  ],
+  "seguir": true
+}

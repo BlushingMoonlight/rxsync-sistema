@@ -3,7 +3,7 @@
 [← Mapa](README.md)
 
 Todas as tabelas e funções do Postgres da RXSync, de onde vem cada uma (`sql/historico/`, `instalacao/` e `sql/001` a
-`sql/031`), quem lê, quem grava e como elas se ligam.
+`sql/032`), quem lê, quem grava e como elas se ligam.
 
 **Como ler:**
 
@@ -37,7 +37,7 @@ flowchart LR
     T5[(API e avisos<br/>6 tabelas)]
     T6[(Sistema e site<br/>5 tabelas)]
     T7[(Central RXSync<br/>16 tabelas)]
-    T8[(Prospecção<br/>20 tabelas prosp_*)]
+    T8[(Prospecção<br/>21 tabelas prosp_*)]
   end
   MK --> T8
   AT --> T2 & T3 & T4
@@ -269,16 +269,17 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `combinados_comerciais` | O que foi combinado com a clínica: troca de plano, preço especial, isenção, extensão do teste (motivo e combinado) | 029 | 04 | 04 | — (prova do contrato) |
 | `central_pedidos_asaas` | Fila de pedidos da Central ao Asaas (pendente, enviando, feito, falhou) e a resposta | 029 | 04 (pedido), 31 (resultado) | 31, 04 | 03 (12 meses) |
 | `asaas_fotos` | Foto diária das cobranças de cada clínica no Asaas (só leitura) | 029 | 31 | 04 | 03, quando a clínica fica com os dados apagados |
-| `prosp_numeros` | Números de WhatsApp da prospecção (só instâncias `prospec-…`, CHECK): situação, aquecimento, teto, token testado | 031 | 04 (Central), 54 | 04, 54; motor (PR 2) | — |
-| `prosp_numeros_segredos` | Token da instância e resumo do segredo do webhook (nunca saem em tela, registro ou aviso) | 031 | 54 | motor (PR 2) | junto com o número |
-| `prosp_numeros_pedidos` | Fila de pedidos da Central ao 54 (6 ações fixas; vale 2 minutos, uma vez) | 031 | 04 | 54 | 53 (PR 2, 12 meses) |
-| `prosp_campanhas`, `prosp_conjuntos`, `prosp_anuncios` | Campanha › Conjunto › Anúncio (DEC-070) | 031 | 04 | 04; motor (PR 2) | — |
-| `prosp_versoes`, `prosp_prompts` | Cada versão da configuração e cada texto de prompt da IA (imutáveis, gatilho) | 031 | 04 | 04; motor (PR 2) | só com a camada (apagar rascunho) |
-| `prosp_buscas`, `prosp_leads`, `prosp_mensagens`, `prosp_classificacoes`, `prosp_indicadores_dia` | Buscas (só contagens), leads (só o mínimo do SerpAPI), mensagens (com campanha, conjunto, anúncio, versões, número, dia, hora), classificação sem telefone, foto do dia | 031 | motor (PR 2) | 04; motor | 53 (PR 2): ver [marketing](marketing.md) |
-| `prosp_nao_contatar` | "Não contatar" permanente, para todas as campanhas: só o resumo HMAC do telefone (DEC-073) | 031 | motor (PR 2), 04 | motor | nunca |
-| `prosp_regras`, `prosp_regras_disparos` | Regras automáticas (4 fixas já gravadas) e cada vez que dispararam | 031 | 04, 54, motor | 04, motor | disparos: 53 (PR 2, 12 meses) |
-| `prosp_anotacoes`, `prosp_custos`, `prosp_relatorios` | Linha do tempo, custos informados pelo Jean e colunas salvas dos relatórios | 031 | 04 | 04, motor | anotações: 53 (PR 2, 25 meses) |
-| `prosp_avisos` | Fila de avisos da prospecção para o 02 (só códigos, categoria vendas) | 031 | funções `rx_prosp_*` | 54 | 53 (PR 2) |
+| `prosp_numeros` | Números de WhatsApp da prospecção (só instâncias `prospec-…`, CHECK): situação, aquecimento, teto, token testado | 031 | 04 (Central), 54 | 04, 54, 51, 52 | — |
+| `prosp_numeros_segredos` | Token da instância e resumo do segredo do webhook (nunca saem em tela, registro ou aviso) | 031 | 54 | 51 e 52 (token no envio), 52 (resumo do segredo) | junto com o número |
+| `prosp_numeros_pedidos` | Fila de pedidos da Central ao 54 (6 ações fixas; vale 2 minutos, uma vez) | 031 | 04 | 54 | 53 (30 dias) |
+| `prosp_campanhas`, `prosp_conjuntos`, `prosp_anuncios` | Campanha › Conjunto › Anúncio (DEC-070) | 031 | 04; 53 (regras: pausar, cortar, reduzir) | 04; 50 a 53 | — |
+| `prosp_versoes`, `prosp_prompts` | Cada versão da configuração e cada texto de prompt da IA (imutáveis, gatilho) | 031 | 04; 52 (prompt de cada resposta) | 04; 50 a 53 | só com a camada (apagar rascunho) |
+| `prosp_buscas`, `prosp_leads`, `prosp_mensagens`, `prosp_classificacoes`, `prosp_indicadores_dia` | Buscas (só contagens), leads (só o mínimo do SerpAPI), mensagens (com campanha, conjunto, anúncio, versões, número, dia, hora), classificação sem telefone, foto do dia | 031 (colunas novas no 032) | 50 (buscas, leads), 51 e 52 (mensagens, funil), 53 (cadastro, pagamento, classificação, foto do dia) | 04; 50 a 53 | 53: ver [marketing](marketing.md) |
+| `prosp_nao_contatar` | "Não contatar" permanente, para todas as campanhas: só o resumo HMAC do telefone (DEC-073) | 031 | 52 (SAIR), 53 (cliente), 04 | 50, 51 | nunca |
+| `prosp_regras`, `prosp_regras_disparos` | Regras automáticas (4 fixas já gravadas) e cada vez que dispararam | 031 | 04, 54, 51 (falhas seguidas), 52 (número caiu), 53 | 04, 51, 53 | disparos: 53 (12 meses) |
+| `prosp_anotacoes`, `prosp_custos`, `prosp_relatorios` | Linha do tempo, custos informados pelo Jean e colunas salvas dos relatórios | 031 | 04 | 04 (relatório) | anotações: 53 (25 meses) |
+| `prosp_avisos` | Fila de avisos da prospecção para o 02 (só códigos, categoria vendas) | 031 | funções `rx_prosp_*` | 54; 04 (quantos na fila) | 53 (30 dias) |
+| `prosp_abordados` | Quem já foi abordado (só o resumo HMAC do telefone e o dia), para "abordado por outra campanha" valer depois que o lead sai | 032 | 51 | 50, 51 | 53 (400 dias) |
 
 ## 9. Funções
 
@@ -339,7 +340,8 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `rx_central_cliente`, `rx_central_campos`, `rx_central_validar`, `rx_central_limite_campo`, `rx_central_pode_limitar`, `rx_central_mascara`, `rx_central_email`, `rx_central_linha_tempo`, `rx_central_ficha_completa`, `rx_central_ficha_sensivel`, `rx_central_desfaziveis` | Aba Clientes da Central (fase 4): edições, validação (as mesmas regras do 24), ficha completa e sensível, e-mail à clínica | 029 | `rx_central` |
 | `rx_central_dia`, `rx_central_valor`, `rx_central_nome` e outras de apoio | Data em dois formatos (#86), valor em reais, nome da clínica, sorteio, resumo, bloqueio, sessão | 027 | funções da Central |
 
-| `rx_central_prosp` e `rx_prosp_*` (32 funções) | Prospecção (DEC-069 a DEC-079): telas e edições da Central, travas (`rx_prosp_travas`), conferência e revisão automática (`rx_prosp_validar`), versões, números e a fila do 54, resumo HMAC do "não contatar". Lista em [marketing](marketing.md) | 031 | `rx_central`, 54 |
+| `rx_central_prosp` e `rx_prosp_*` (32 funções) | Prospecção (DEC-069 a DEC-079): telas e edições da Central, travas (`rx_prosp_travas`), conferência e revisão automática (`rx_prosp_validar`), versões, números e a fila do 54, resumo HMAC do "não contatar". Lista em [marketing](marketing.md) | 031 (a `rx_central_prosp` vale a do 032) | `rx_central`, 54 |
+| `rx_central_prosp_motor` e mais 54 `rx_prosp_*` | Motor da prospecção (DEC-081 e DEC-082): busca (`rx_prosp_busca_proxima`, `rx_prosp_busca_gravar`), lote com as travas e o sorteio do anúncio (`rx_prosp_lote`), resultados, respostas e IA (`rx_prosp_recebida`, `rx_prosp_ia_*`, `rx_prosp_sair`), clientes, regras, classificação, contagens, foto do dia, relatório (margem de erro, teste do vencedor), prazos, telas do motor. Relógio `rx_prosp_agora` (produção: `now()`). Lista em [marketing](marketing.md) | 032 | 50 a 53, `rx_central_prosp` |
 
 **Gatilhos:** `rx_prosp_imutavel` (antes de mudar `prosp_versoes` ou `prosp_prompts`: recusa sempre); `rx_aceite_imutavel` (antes de mudar ou apagar em `aceites_registro`: recusa sempre); `rx_aviso_agenda_insert` (depois de inserir em `agendamentos`) e `rx_aviso_agenda_update` (depois de mudar
 `status`, `inicio`, `fim`, `medico_id` ou `tipo_consulta_id`). Só registram algo para clínica com destino de avisos
@@ -408,8 +410,9 @@ Só anotações; nada foi corrigido.
 15. **`rx_central` e os níveis reescritos pelo `sql/031`.** `rx_central`, `rx_central_niveis`, `rx_central_nivel` e
     `rx_central_conferir_nivel` têm a versão valendo no `sql/031` (cópia do `sql/030` com a prospecção). Quem for mexer
     nelas parte do 031.
-16. **Prospecção sem limpeza até o PR 2.** `prosp_numeros_pedidos` e `prosp_avisos` crescem devagar (pedidos da Central e
-    avisos) até o 53 chegar.
+16. **`rx_central_prosp` reescrita pelo `sql/032`** (cópia do 031 com o motor). Quem for mexer nela parte do 032.
+17. **Limpeza da prospecção só com o 53 ligado.** O 53 chega desligado: até ligar, `prosp_numeros_pedidos` e `prosp_avisos`
+    crescem devagar (pedidos da Central e avisos) e nenhum prazo de lead corre (não há leads com o motor desligado).
 
 ## Decisões
 

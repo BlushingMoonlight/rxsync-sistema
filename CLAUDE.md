@@ -10,14 +10,14 @@
 - `n8n/`: formato da cópia (`id`, `name`, `active`, `nodes`, `connections`, `settings`). Mantenha o `id`. Nunca troque credenciais sem pedido.
 - `sql/`: próximo número (`003_assunto.sql`). Um arquivo aplicado nunca é editado; para corrigir, crie outro. Sem `BEGIN/COMMIT` (o arquivo inteiro já roda numa transação). Evite `CREATE INDEX CONCURRENTLY`.
 - `sql/historico/`: estrutura do banco até a criação do repositório, idêntica à produção (conferido em 08/10/2026). Ordem e origem de cada tabela no `LEIA-ME.md`. Novos arquivos `sql/` seguem o mesmo modelo: cabeçalho (o que é, quem usa, pode rodar de novo), `IF NOT EXISTS` e um comentário por coluna.
-- Banco (Postgres): 70 tabelas da RXSync e as temporárias da demonstração do Dr. André, `demo_*` (sql/025, workflow 42). A lista completa, com quem lê e quem grava cada uma, está em `docs/mapa/banco.md` (seção 8).
+- Banco (Postgres): 71 tabelas da RXSync e as temporárias da demonstração do Dr. André, `demo_*` (sql/025, workflow 42). A lista completa, com quem lê e quem grava cada uma, está em `docs/mapa/banco.md` (seção 8).
   - clínica e site: `cadastro` (antes a planilha), `faq`, `nichos`, `uso_mensagens`, `documentos_recebidos`, `mini_teste`, `avisos_internos_dia`;
   - agenda: `agendamentos`, `grade_horarios`, `fila_espera`, `feriados_regras`, `feriados_config`, `integracoes_agenda`, `medicos`, `tipos_consulta`, `grade_medicos`, `funcoes_medico`, `perguntas_preconsulta`, `respostas_preconsulta`;
   - pacientes: `pacientes`, `pacientes_juntados`, `pacientes_exclusoes`, `importacoes_pacientes`, `relacionamento_envios`, `clinica_ultimo_envio`;
   - API e avisos (Enterprise): `api_chaves`, `api_uso`, `api_envios`, `avisos_destinos`, `avisos_saida`, `avisos_teste_recebidos`;
   - sistema: `config_segredos`, `deploy_sql`, `conferencias_sql`;
   - Central RXSync (sql/027 a 030, workflows 04 e 05, `docs/mapa/central.md`): `central_acesso`, `central_desafios`, `central_sessoes`, `central_registro`, `central_config`, `central_avisos`, `central_falhas`, `pedidos_demonstracao`, `central_whatsapp`, `central_github`, `indicadores_dia`, `recursos_liberados`, `aceites_registro`, `combinados_comerciais`, `central_pedidos_asaas`, `asaas_fotos`;
-  - prospecção ativa (sql/031, workflows 50 a 54, `docs/mapa/marketing.md`): as 20 tabelas `prosp_*`. Só o workflow 54 usa a chave geral da Evolution (credencial "Evolution API"), e só em instâncias `prospec-` (DEC-071; o `verificar.mjs` confere).
+  - prospecção ativa (sql/031 e sql/032, workflows 50 a 54, `docs/mapa/marketing.md`): as 21 tabelas `prosp_*`. Só o workflow 54 usa a chave geral da Evolution (credencial "Evolution API"), e só em instâncias `prospec-` (DEC-071; o `verificar.mjs` confere).
 - Recursos por plano (DEC-063): nunca confira o nome do plano num workflow; pergunte à `rx_recursos(c)` (ou `rx_plano_enterprise`). O `verificar.mjs` acusa.
 - Gravação em `cadastro`/`faq`/`nichos`: `rx_tabela_atualizar(tabela, chave, dados)` e `rx_tabela_inserir(tabela, dados)`. As antigas `rx_planilha_*` estão aposentadas e podem sair num SQL futuro.
 - Guarde CPF, CNPJ e telefones só com dígitos (o apóstrofo era coisa da planilha).

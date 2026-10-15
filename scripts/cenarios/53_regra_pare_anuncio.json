@@ -1,0 +1,15 @@
+{
+  "_sobre": "Workflow 53 · rotinas e medição (sql/032) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql -c \"INSERT INTO prosp_numeros (id, instancia, nome, situacao) VALUES (2, 'prospec-teste2', 'Outro', 'desconectado')\" -c \"INSERT INTO prosp_leads (id, campanha_id, conjunto_id, anuncio_id, anuncio_versao, numero_id, nome, telefone, situacao, enviada_em, saiu_em, criado_em) SELECT 'PX-' || substr('ACDEFGHJKMNPQRTUVWXY3479', 1 + g % 24, 1) || substr('ACDEFGHJKMNPQRTUVWXY3479', 1 + (g / 24) % 24, 1) || 'TTT', 'CMP-0901', 'CJ-0901', 'AN-0903', 1, 2, 'Teste ' || g, '55419800000' || lpad(g::text, 2, '0'), CASE WHEN g <= 2 THEN 'saiu' ELSE 'enviado' END, '2026-10-13 10:00-03', CASE WHEN g <= 2 THEN '2026-10-13 11:00-03'::timestamptz END, '2026-10-12 10:00-03' FROM generate_series(1, 25) g\"). Regra fixa (DEC-072): 25 envios pelo AN-0903 e 2 pedidos de \"pare\" (8%, acima de 5% depois de 20 envios): o anúncio é cortado sozinho, a regra registra e avisa. Regras nunca aumentam nada.",
+  "_espera": [
+    "\"anuncio\":\"cortado\"",
+    "regra 1 (fixa)",
+    "pausou AN-0903"
+  ],
+  "_nao_espera": [],
+  "_depois_sql": "SELECT (SELECT situacao FROM prosp_anuncios WHERE id = 'AN-0903') AS anuncio, (SELECT pausa_motivo FROM prosp_anuncios WHERE id = 'AN-0903') AS motivo, (SELECT string_agg(texto, ' | ') FROM prosp_avisos) AS avisos",
+  "inicio": "A cada 15 minutos",
+  "itens": [
+    {}
+  ],
+  "seguir": true
+}

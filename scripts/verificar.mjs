@@ -195,6 +195,67 @@ for (const { f, w } of lidos) for (const nome of nomesChamados(w)) {
   if (!chamado) erro(`${f}: chama o sub-workflow "${nome}", que não existe na pasta n8n/`);
   else if (chamado.w.active !== true) erro(`${chamado.f}: é chamado como sub-workflow por "${w.name}" e precisa estar "active": true (o n8n não liga quem chama um sub-workflow desligado)`);
 }
+// Lição do #120 (DEC-080), para os webhooks: um workflow ligado que chama um webhook nosso (/webhook/...) precisa de um
+// workflow LIGADO servindo aquele caminho; senão a chamada cai num 404 sem ninguém perceber.
+{
+  const servidos = new Map();
+  for (const { w } of lidos) for (const n of w.nodes) if (/\.webhook$/.test(n.type) && !n.disabled && n.parameters?.path) servidos.set(n.parameters.path, w);
+  for (const { f, w } of lidos) {
+    if (w.active !== true) continue;
+    for (const n of w.nodes.filter(n => !n.disabled)) for (const m of JSON.stringify(n.parameters || {}).matchAll(/rxsync-n8n-e38038-187-127-49-110\.sslip\.io\/webhook\/([a-z0-9-]+)/g)) {
+      const dono = servidos.get(m[1]);
+      if (!dono) erro(`${f}: o nó "${n.name}" chama /webhook/${m[1]}, que nenhum workflow serve`);
+      else if (dono.active !== true) erro(`${f}: o nó "${n.name}" chama /webhook/${m[1]}, servido pelo "${dono.name}", que está desligado`);
+    }
+  }
+}
+// Motor da prospecção (sql/032, workflows 50 a 53; DEC-071 e DEC-075):
+//   - o modelo da IA é o mesmo do workflow 10 (rx_prosp_modelo_ia na última versão do SQL) e nenhum nó escreve um modelo;
+//   - cada workflow só usa as credenciais do seu papel (SerpAPI só no 50; OpenAI só no 52 e no 53; Postgres em todos);
+//   - na Evolution, só enviar texto e conferir número, com o token da própria instância (cabeçalho apikey) e depois de um
+//     nó Code que confere o prefixo "prospec-"; nunca chamam sub-workflow; webhook só no 52, que passa o segredo ao banco.
+{
+  const sqls = fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}_.*\.sql$/.test(x)).sort() : [];
+  let modeloSql = '';
+  for (const x of sqls) for (const m of fs.readFileSync(path.join('sql', x), 'utf8').matchAll(/FUNCTION rx_prosp_modelo_ia\(\)[\s\S]*?SELECT '([^']+)'/g)) modeloSql = m[1];
+  const w10 = lidos.find(x => /^10 - /.test(x.w.name));
+  const modelos10 = w10 ? [...new Set(w10.w.nodes.filter(n => /lmChatOpenAi$/.test(n.type)).map(n => n.parameters?.model?.value || n.parameters?.model))] : [];
+  const motor = lidos.filter(x => /^5[0-3] - /.test(x.w.name));
+  if (motor.length && (!modeloSql || modelos10.length !== 1 || modelos10[0] !== modeloSql))
+    erro(`sql/: o modelo da IA da prospecção (rx_prosp_modelo_ia = "${modeloSql}") precisa ser o mesmo do workflow 10 (${modelos10.join(', ') || 'não achei'}) (DEC-075)`);
+  const CRED = { '50': ['postgres', 'serpApi'], '51': ['postgres'], '52': ['postgres', 'openAiApi'], '53': ['postgres', 'openAiApi'] };
+  const PREF = '/^prospec-[a-z0-9-]{2,30}$/.test(';
+  for (const { f, w } of motor) {
+    const num = w.name.slice(0, 2);
+    const antes = nome => Object.entries(w.connections || {}).filter(([, s]) => (s.main || []).some(l => (l || []).some(c => c.node === nome))).map(([de]) => w.nodes.find(n => n.name === de)).filter(Boolean);
+    for (const n of w.nodes) {
+      for (const tipo of Object.keys(n.credentials || {})) if (!CRED[num].includes(tipo)) erro(`${f}: o nó "${n.name}" usa a credencial ${tipo}; o ${num} só usa ${CRED[num].join(' e ')}`);
+      if (/executeWorkflow$/.test(n.type)) erro(`${f}: o motor não chama sub-workflow ("${n.name}"); o que ele precisa vem do banco (DEC-080)`);
+      if (/\.webhook$/.test(n.type) && num !== '52') erro(`${f}: só o 52 recebe webhook ("${n.name}")`);
+      if (/gpt-|o\d-mini|"model"\s*:/i.test(JSON.stringify(n.parameters || {}))) erro(`${f}: o nó "${n.name}" escreve um modelo de IA; o modelo vem do banco (rx_prosp_modelo_ia, o mesmo do 10)`);
+      if (!/httpRequest$/.test(n.type)) continue;
+      const url = String(n.parameters?.url || '');
+      if (/api\.rxsync\.com\.br/.test(url)) {
+        if (!/^=https:\/\/api\.rxsync\.com\.br\/(message\/sendText|chat\/whatsappNumbers)\/\{\{ \$json\.instancia \}\}$/.test(url)) erro(`${f}: o nó "${n.name}" chama a Evolution fora de "enviar texto" e "conferir número" (${url})`);
+        const h = (n.parameters?.headerParameters?.parameters || []);
+        if (n.credentials || n.parameters?.authentication || h.length !== 1 || h[0].name !== 'apikey' || h[0].value !== '={{ $json.token }}')
+          erro(`${f}: o nó "${n.name}" precisa enviar só com o token da própria instância (cabeçalho apikey = {{ $json.token }}, sem credencial; DEC-071)`);
+        let ok = false; const visto = new Set(); const fila = [n.name];
+        while (fila.length && !ok) { const atual = fila.shift(); for (const a of antes(atual)) { if (visto.has(a.name)) continue; visto.add(a.name);
+          if (/\.code$/.test(a.type) && String(a.parameters?.jsCode || '').includes(PREF)) ok = true; else fila.push(a.name); } }
+        if (!ok) erro(`${f}: antes do nó "${n.name}" precisa haver um nó Code que confere o prefixo "prospec-" (${PREF}…)`);
+      } else if (!/^(=?https:\/\/serpapi\.com\/search\.json\?engine=google_maps|https:\/\/api\.openai\.com\/v1\/chat\/completions$)/.test(url)) {
+        erro(`${f}: o nó "${n.name}" chama um endereço fora da prospecção (${url})`);
+      }
+    }
+    if (num === '52') {
+      const wh = w.nodes.find(n => n.name === 'Webhook (WhatsApp)');
+      const cod = w.nodes.filter(n => /\.code$/.test(n.type)).map(n => n.parameters?.jsCode || '').join('\n');
+      if (!wh || wh.parameters?.path !== 'prospeccao-whatsapp' || !cod.includes("'x-rxsync-prospeccao'") || !w.nodes.some(n => /rx_prosp_recebida\(\$1::jsonb\)/.test(String(n.parameters?.query || ''))))
+        erro(`${f}: o webhook da Evolution (/prospeccao-whatsapp) precisa passar o segredo do cabeçalho x-rxsync-prospeccao ao banco (rx_prosp_recebida), que confere antes de gravar`);
+    }
+  }
+}
 for (const f of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => x.endsWith('.sql')) : [])
   if (!/^\d{3}_[a-z0-9_]+\.sql$/.test(f)) erro(`sql/${f}: o nome precisa ser 001_assunto.sql (minúsculas, sem acento)`);
 // Aviso do mapa (DEC-008, #88): num pull request, workflow ou SQL que mudou sem a página do mapa correspondente.
