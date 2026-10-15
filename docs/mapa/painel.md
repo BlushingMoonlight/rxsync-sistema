@@ -31,7 +31,7 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| Abrir o painel | 24 `abrir` | Os campos editáveis, os dados só de leitura (plano, valor, contrato), o `token_conexao`, os limites do plano e `recursos` (o que vale para a clínica pela `rx_recursos`, com as liberações; DEC-063). |
+| Abrir o painel | 24 `abrir` | Os campos editáveis, os dados só de leitura (plano, valor, contrato), o `token_conexao`, os limites do plano e `recursos` (o que vale para a clínica pela `rx_recursos`, com as liberações; DEC-063). A página usa `recursos` para mostrar ou travar cada recurso do Gestão (vitrine, avisos, campos, médicos, pré-consulta, pacientes, assistente de gestão); sem `recursos`, volta à regra antiga pelo nome do plano. |
 | Sem token no endereço | 24 `reenviar` | O e-mail digitado; o 24 manda o link do painel para o e-mail do cadastro. |
 | Hoje, Agenda, Pacientes, Resultados, Conta | 24 | As ações abaixo. |
 | Agenda › Integração | 12 | `status`, `conectar`, `configurar`, `atualizar_opcoes`, `sincronizar`, `desconectar`. |
@@ -132,7 +132,8 @@ flowchart LR
 
 ## Pontos de atenção
 
-Só anotações; nada foi corrigido.
+Só anotações; nada foi corrigido. (O antigo ponto 6, "a página decide pelo nome do plano", saiu: desde o PR #43 do
+site, o `autoedicao.html` trava e destrava cada recurso pelo `recursos` do `abrir`, DEC-063.)
 
 1. **O botão "Agenda por médico" não existe e a coluna não é lida.** `func_medicos` foi criada no `sql/010` como
    "entra desligado, só vale no Gestão", e o 24 confere o plano ao salvar, mas nenhuma tela mostra o botão e nenhum
@@ -146,9 +147,6 @@ Só anotações; nada foi corrigido.
    (`token_autoedicao` e `token_conexao`); quem mexe numa tela precisa saber qual workflow responde.
 5. **O assistente de gestão no Essencial** é barrado duas vezes: no navegador (aviso) e no 13 (recusa). O servidor é
    quem vale.
-6. **A página do painel ainda decide pelo nome do plano.** O `autoedicao.html` mostra a vitrine ou o aviso "só no
-   Gestão" pelo `plano`; o 24 já devolve `recursos` no `abrir`, mas a página não usa ainda. Uma clínica com recurso
-   liberado pela Central funciona na assistente e nos lembretes, mas pode ver o aviso no painel até um PR do site.
 
 ## Decisões
 

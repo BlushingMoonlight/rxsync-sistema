@@ -5,9 +5,11 @@
 Painel do administrador da RXSync em `rxsync.com.br/central/`: clientes, funil, dinheiro, uso, saúde do sistema,
 avisos e acessos num lugar só, com edições aos poucos. Só o Jean entra. Decisões: DEC-053 a DEC-065.
 
-- **Página:** `central/` no site (`rxsync`), sem nenhum script de terceiros. Entrada nova (DEC-062) já publicada. A aba
-  Clientes completa (fase 4, DEC-063 a DEC-065) chega num PR do site depois do Merge e da publicação deste lado; até
-  lá, as ações novas existem no 04, mas todas as chaves da fase 4 estão **desligadas**.
+- **Página:** `central/` no site (`rxsync`), sem nenhum script de terceiros. Entrada nova (DEC-062) e aba Clientes
+  completa (fase 4, DEC-063 a DEC-065, PR #43 do site) publicadas. Na ficha, cada bloco só aparece com a sua chave
+  ligada (todas começam **desligadas**); os dados sensíveis ficam numa tela à parte (`#sensivel/...`), que some ao sair
+  dela ou quando a Central vai para o fundo. Na página, só a sessão vai para o `sessionStorage` (o `verificar_site.mjs`
+  confere).
 - **n8n:** workflow **04** (`POST /webhook/central`) e workflow **05** (coleta).
 - **Banco:** `sql/027_central.sql` (tabelas `central_*`, `pedidos_demonstracao`, `indicadores_dia` e as funções
   `rx_central_*`), `sql/028_central_entrada_telegram.sql` (entrada nova, DEC-062) e `sql/029_central_clientes.sql`
@@ -230,6 +232,9 @@ Só anotações; nada foi corrigido.
     15 dias da exclusão (prova do contrato); o prazo exato está no rascunho da LGPD (C14), a confirmar no jurídico.
 13. **Desfazer não desfaz o Asaas.** O que já foi pela fila (plano, preço, cobrança) não volta com "desfazer": é outra
     edição.
+14. **Clínica de teste sem a ficha completa.** As cobranças da foto do Asaas vêm dentro da ficha completa: para o teste
+    no sandbox, as chaves de leitura `tela_cliente_completa` e `tela_cliente_asaas` precisam estar ligadas (as de
+    cobrança, não). Sem elas, a ficha da clínica de teste mostra os botões, mas não a lista de cobranças.
 
 ## Decisões
 
