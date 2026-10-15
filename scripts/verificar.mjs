@@ -93,6 +93,17 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     const preparadas = new Set([...prep.matchAll(/p_acao\s*=\s*'([a-z_]+)'/g)].map(m => m[1]));
     for (const a of diretas) if (!tratadas.has(a)) erro(`${f}: a ação "${a}" está no Porteiro, mas a função rx_central não a trata`);
     for (const a of mandaCodigo) if (!preparadas.has(a)) erro(`${f}: a ação "${a}" manda código, mas rx_central_preparar não a trata`);
+    // Níveis de confirmação (DEC-066, sql/030): toda ação que muda algo tem um nível na rx_central_niveis. Só ficam sem
+    // nível as telas (leitura), a entrada e a sessão.
+    const niv = corpo('rx_central_niveis');
+    if (niv) {
+      const comNivel = new Set([...((niv.match(/'acoes',\s*'\{([\s\S]*?)\}'::jsonb/) || [])[1] || '').matchAll(/"([a-z_]+)":\s*[123]/g)].map(m => m[1]));
+      const SEM_NIVEL = new Set(['estado', 'entrar_codigo', 'senha_nova', 'config', 'ligar_chave', 'sair', 'sair_todos', 'encerrar_sessao', 'inicio', 'clientes',
+        'cliente', 'dinheiro', 'uso', 'sistema', 'avisos', 'funil', 'sessoes', 'funil_completo', 'registro', 'chaves_api', 'agregados', 'cliente_sensivel']);
+      for (const a of diretas) if (!SEM_NIVEL.has(a) && !comNivel.has(a)) erro(`${f}: a ação "${a}" muda algo, mas não tem nível de confirmação na rx_central_niveis (DEC-066)`);
+      for (const a of comNivel) if (!diretas.has(a)) erro(`rx_central_niveis: a ação "${a}" tem nível, mas não está no Porteiro do 04`);
+      if (!/v_nivel := rx_central_nivel\(p_acao, d\)/.test(disp)) erro('rx_central: o nível de confirmação precisa ser conferido antes das edições (DEC-066)');
+    }
     if (w.nodes.some(n => /\.totp$/i.test(n.type))) erro(`${f}: o 04 não usa mais nó TOTP (DEC-062)`);
     const mandar = no('Mandar código no Telegram'), aviso = no('Avisar no Telegram');
     if (!mandar.name) erro(`${f}: falta o nó "Mandar código no Telegram"`);

@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04 · Aba Clientes: Essencial → Gestão (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: ok; valor pela tabela (599); pedido atualizar_valor na fila; combinado gravado; e-mail à clínica pelo nó 'Mandar e-mail à clínica' (simulado) e aviso no Telegram; a resposta não tem o e-mail.",
+  "_sobre": "Workflow 04 · Aba Clientes: Essencial → Gestão (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: ok; valor pela tabela (599); pedido atualizar_valor na fila; combinado gravado; e-mail à clínica pelo nó 'Mandar e-mail à clínica' (simulado) e aviso no Telegram; a resposta não tem o e-mail. (Nível 3, DEC-066: manda também o nome da clínica.)",
   "inicio": "Webhook (central)",
   "itens": [
     {
@@ -9,7 +9,8 @@
           "cliente_id": "CLI-TESTE-ESS",
           "plano": "gestao",
           "motivo": "Clínica pediu por e-mail",
-          "confirmacao": "CONFIRMAR"
+          "confirmacao": "CONFIRMAR",
+          "confirmacao_nome": "Clínica Teste Essencial"
         }
       },
       "headers": {

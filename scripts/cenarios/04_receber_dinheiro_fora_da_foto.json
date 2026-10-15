@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04 · Aba Clientes: cobrança que não está na foto do Asaas (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: {ok: false, 'Cobrança não encontrada na foto do Asaas desta clínica. Atualize a foto.'}.",
+  "_sobre": "Workflow 04 · Aba Clientes: cobrança que não está na foto do Asaas (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: {ok: false, 'Cobrança não encontrada na foto do Asaas desta clínica. Atualize a foto.'}. (Nível 3, DEC-066: manda também o nome da clínica.)",
   "inicio": "Webhook (central)",
   "itens": [
     {
@@ -9,7 +9,8 @@
           "cliente_id": "CLI-TESTE-ESS",
           "cobranca_id": "pay_inventado",
           "motivo": "Pagou em dinheiro",
-          "confirmacao": "CONFIRMAR"
+          "confirmacao": "CONFIRMAR",
+          "confirmacao_nome": "Clínica Teste Essencial"
         }
       },
       "headers": {

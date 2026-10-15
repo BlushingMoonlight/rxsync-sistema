@@ -3,7 +3,7 @@
 [← Mapa](README.md)
 
 Todas as tabelas e funções do Postgres da RXSync, de onde vem cada uma (`sql/historico/`, `instalacao/` e `sql/001` a
-`sql/029`), quem lê, quem grava e como elas se ligam.
+`sql/030`), quem lê, quem grava e como elas se ligam.
 
 **Como ler:**
 
@@ -306,7 +306,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `rx_paciente_excluir` | Exclui o paciente e anonimiza as consultas passadas | 026 | `rx_paciente_painel` |
 | `rx_paciente_painel` | Todas as ações da aba Pacientes | 026 | 24 (também pelo 13, `ver_paciente`) |
 | `rx_clinica_apagar` | Apaga todos os dados da clínica, menos o `cadastro` e a `faq` | 026 | 25, 31 |
-| `rx_central` | Todas as ações da Central que não mandam código (código digitado, senha nova, chaves, telas, edições, sair) | 027 (+ 028) | 04 |
+| `rx_central` | Todas as ações da Central que não mandam código (código digitado, senha nova, chaves num toque, telas, edições com o nível de confirmação conferido, sair) | 027 (+ 028, 029, 030) | 04 |
 | `rx_central_preparar`, `rx_central_envio` | Entrar (e-mail + senha) e "Esqueci a senha": bloqueio, limites, sorteio do código; depois do Telegram, devolve o desafio ou cancela o código | 027 (+ 028) | 04 |
 | `rx_central_novo_codigo`, `rx_central_codigo_conferir`, `rx_central_senha_limite` | Sorteia e confere o código de 6 dígitos; limites de "Esqueci a senha" | 028 | funções da Central |
 | `rx_central_tela_*` | Uma por tela (início, clientes, ficha, dinheiro, uso, sistema, avisos, funil, sessões, funil completo, registro, chaves da API, agregados) | 027 (ficha + 029) | `rx_central` |
@@ -321,6 +321,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `rx_html`, `rx_valor_txt`, `rx_preco_oficial` | Texto seguro para e-mail, valor em reais e o preço oficial dos planos (troca pela Central) | 029 | funções da Central |
 | `rx_asaas_id_ok`, `rx_asaas_pedido_criar`, `rx_asaas_pedidos_pegar`, `rx_asaas_pedido_resultado`, `rx_asaas_foto_gravar` | Fila de pedidos ao Asaas e foto diária (DEC-064) | 029 | 04 (pedido), 31 |
 | `rx_aceite_imutavel` | Gatilho que impede mudar ou apagar `aceites_registro` | 029 | gatilho |
+| `rx_central_niveis`, `rx_central_nivel`, `rx_central_conferir_nivel` | Níveis de confirmação da Central (DEC-066): a tabela de níveis, o nível de uma ação e a conferência (Confirmar ou nome da clínica) | 030 | `rx_central` |
 | `rx_central_cliente`, `rx_central_campos`, `rx_central_validar`, `rx_central_limite_campo`, `rx_central_pode_limitar`, `rx_central_mascara`, `rx_central_email`, `rx_central_linha_tempo`, `rx_central_ficha_completa`, `rx_central_ficha_sensivel`, `rx_central_desfaziveis` | Aba Clientes da Central (fase 4): edições, validação (as mesmas regras do 24), ficha completa e sensível, e-mail à clínica | 029 | `rx_central` |
 | `rx_central_dia`, `rx_central_valor`, `rx_central_nome` e outras de apoio | Data em dois formatos (#86), valor em reais, nome da clínica, sorteio, resumo, bloqueio, sessão | 027 | funções da Central |
 

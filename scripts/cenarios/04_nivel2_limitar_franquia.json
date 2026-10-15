@@ -1,15 +1,15 @@
 {
-  "_sobre": "Workflow 04 · Aba Clientes: suspensão sem digitar o código da clínica (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: {ok: false, 'Para confirmar, digite o código da clínica (CLI-TESTE-ESS).'}.",
+  "_sobre": "Workflow 04 · níveis de confirmação (sql/030, DEC-066) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). \"Limitar na franquia\" = SIM sobe para o nível 2. Sem o Confirmar. Esperado: {ok: false, nivel: 2}.",
   "inicio": "Webhook (central)",
   "itens": [
     {
       "body": {
-        "acao": "situacao_suspender",
+        "acao": "editar_limites",
         "dados": {
           "cliente_id": "CLI-TESTE-ESS",
-          "suspensao_motivo": "equipe",
-          "motivo": "Uso indevido",
-          "confirmacao": "CONFIRMAR"
+          "campos": {
+            "limitar_franquia": "SIM"
+          }
         }
       },
       "headers": {

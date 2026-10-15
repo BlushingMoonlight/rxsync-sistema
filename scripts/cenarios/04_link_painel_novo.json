@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04 · Aba Clientes: token novo do painel (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: ok; o e-mail com o link vai pelo nó 'Mandar e-mail à clínica' (simulado); a resposta e o Telegram NÃO têm o token.",
+  "_sobre": "Workflow 04 · Aba Clientes: token novo do painel (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: ok; o e-mail com o link vai pelo nó 'Mandar e-mail à clínica' (simulado); a resposta e o Telegram NÃO têm o token. (Nível 3, DEC-066: manda também o nome da clínica.)",
   "inicio": "Webhook (central)",
   "itens": [
     {
@@ -7,7 +7,8 @@
         "acao": "link_painel_novo",
         "dados": {
           "cliente_id": "CLI-TESTE-ESS",
-          "confirmacao": "CONFIRMAR"
+          "confirmacao": "CONFIRMAR",
+          "confirmacao_nome": "Clínica Teste Essencial"
         }
       },
       "headers": {

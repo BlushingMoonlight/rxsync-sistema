@@ -86,9 +86,10 @@ flowchart LR
 
 | Página | O que tem | Situação |
 |---|---|---|
-| [Banco](banco.md) | As 50 tabelas e as 112 funções do Postgres, quem lê e quem grava cada uma, as ligações entre elas e os prazos de guarda. | pronto |
+| [Banco](banco.md) | As 50 tabelas e as 115 funções do Postgres, quem lê e quem grava cada uma, as ligações entre elas e os prazos de guarda. | pronto |
 | [Sistema](sistema.md) | Workflows 00 a 05: publicação do SQL, alertas de falha, avisos no Telegram e limpeza diária. | pronto |
-| [Central](central.md) | Central RXSync (workflows 04 e 05): entrada com dois fatores, telas, ações, chaves de ligar e desligar, tipos de aviso e prazos. | pronto (a página chega no PR do site) |
+| [Central](central.md) | Central RXSync (workflows 04 e 05): entrada com dois fatores, telas, ações, níveis de confirmação, chaves de ligar e desligar, tipos de aviso e prazos. | pronto |
+| [Central: sistema de design](central-design.md) | Seções, navegação, tokens, componentes, interação e acessibilidade da Central redesenhada (DEC-068). | plano aprovado (a página chega no PR do site) |
 | [Atendimento](atendimento.md) | Workflows 10 a 14: a assistente no WhatsApp, lembretes, fila de espera, pesquisa, agenda externa, assistente do dono e relacionamento. | pronto |
 | [Clientes](clientes.md) | Workflows 20 a 28: cadastro, onboarding, conexão e go-live, painel, teste grátis, API, avisos de eventos e envio de mensagens. | pronto |
 | [Financeiro](financeiro.md) | Workflows 30 e 31: cobrança no Asaas e gestão diária dos assinantes. | pronto |
@@ -103,7 +104,7 @@ flowchart LR
 |---|---|---|
 | Workflows no n8n | 25 | 24 da RXSync (com o 04 e o 05 da Central) e 1 que existe só por um projeto Enterprise (o 42; ver Pontos de atenção). |
 | Tabelas no Postgres | 55 | 50 da RXSync (16 da Central, `sql/027` a `sql/029`) e 5 temporárias de um projeto Enterprise (`demo_*`). |
-| Funções no Postgres | 118 | 112 da RXSync (2 delas aposentadas; 56 `rx_central_*`) e 6 `demo_*`. Mais 2 gatilhos na tabela `agendamentos` e 1 em `aceites_registro`. |
+| Funções no Postgres | 121 | 115 da RXSync (2 delas aposentadas; 59 `rx_central_*`) e 6 `demo_*`. Mais 2 gatilhos na tabela `agendamentos` e 1 em `aceites_registro`. |
 | Páginas do site | 11 | `index`, `contratar`, `teste`, `onboarding`, `conectar`, `autoedicao` (painel), `central/` (Central RXSync), `privacidade` e 3 versões de `termos/`. Mais 14 páginas em `demo/`, de um projeto Enterprise. |
 | Serviços externos | 9 | Evolution API, Chatwoot, OpenAI, Resend, Asaas, Reservio, Telegram, GitHub e BrasilAPI (CEP e CNPJ no `contratar.html`). |
 

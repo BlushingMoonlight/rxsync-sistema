@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04: ligar chave sem digitar CONFIRMAR (antes: psql -f scripts/cenarios/04_central_dados.sql). Esperado: {ok: false, 'Digite CONFIRMAR para confirmar.'} e a chave não muda.",
+  "_sobre": "Workflow 04: liga/desliga num toque, sem digitar CONFIRMAR (DEC-066) (antes: psql -f scripts/cenarios/04_central_dados.sql). Esperado: ok, a chave muda, fica no registro e o aviso vai para o Telegram.",
   "inicio": "Webhook (central)",
   "itens": [
     {

@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04 · Aba Clientes: suspensão pela equipe (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: ok; status Suspenso, ativo NAO, suspensao_motivo equipe; aviso no Telegram. O 31 não reativa sozinho (cenário 31_reativar_motivo).",
+  "_sobre": "Workflow 04 · Aba Clientes: suspensão pela equipe (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: ok; status Suspenso, ativo NAO, suspensao_motivo equipe; aviso no Telegram. O 31 não reativa sozinho (cenário 31_reativar_motivo). (Nível 3, DEC-066: manda também o nome da clínica.)",
   "inicio": "Webhook (central)",
   "itens": [
     {
@@ -10,7 +10,8 @@
           "suspensao_motivo": "equipe",
           "motivo": "Uso indevido",
           "confirmacao": "CONFIRMAR",
-          "confirmacao_cliente": "CLI-TESTE-ESS"
+          "confirmacao_cliente": "CLI-TESTE-ESS",
+          "confirmacao_nome": "Clínica Teste Essencial"
         }
       },
       "headers": {
