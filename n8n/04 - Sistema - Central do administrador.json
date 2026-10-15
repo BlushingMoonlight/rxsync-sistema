@@ -1,7 +1,7 @@
 {
   "id": "FBKYcDZhT3BEROjR",
   "name": "04 - Sistema - Central do administrador",
-  "active": false,
+  "active": true,
   "nodes": [
     {
       "id": "2c64c62b-1439-42c9-b693-f2610bbfd561",
@@ -226,6 +226,7 @@
     {
       "id": "e9b8702e-857d-4abc-a489-99f22ce04794",
       "name": "Mandar código no Telegram",
+      "webhookId": "9e3b10c1-f80d-4f3d-8064-4ebbb4bd970c",
       "notes": "Chat particular do Jean com o bot (o mesmo do aviso de entrada, DEC-059), fixo aqui. Nunca pelo 02, nunca vindo da página (DEC-062).",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
@@ -246,8 +247,7 @@
           "id": "026qX9DKqtKWxMML",
           "name": "Telegram account"
         }
-      },
-      "webhookId": "9e3b10c1-f80d-4f3d-8064-4ebbb4bd970c"
+      }
     },
     {
       "id": "3fa9fda0-54ef-4a6d-89be-de0802158ce1",
@@ -324,6 +324,7 @@
     {
       "id": "b4e908bb-91ca-4e2c-af9d-4a78d9c91230",
       "name": "Avisar no Telegram",
+      "webhookId": "33b53a94-7820-47ac-ba6b-c98caa603221",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "onError": "continueRegularOutput",
@@ -343,8 +344,7 @@
           "id": "026qX9DKqtKWxMML",
           "name": "Telegram account"
         }
-      },
-      "webhookId": "33b53a94-7820-47ac-ba6b-c98caa603221"
+      }
     },
     {
       "id": "f554c272-bf5d-4002-85d2-e903009087d9",
