@@ -203,8 +203,8 @@ Fornecedores comuns a várias operações:
 
 - **Titulares:** o administrador (Jean), as clínicas e seus representantes, e quem pede demonstração (C2).
 - **Dados:**
-  - do administrador: IP e aparelho resumido de cada entrada, tentativa errada, saída e edição (registro), senha e
-    códigos de recuperação só como resumo bcrypt;
+  - do administrador: e-mail (só como nome de usuário), IP e aparelho resumido de cada entrada, tentativa errada,
+    saída e edição (registro), senha e código de 6 dígitos só como resumo bcrypt (DEC-062);
   - das clínicas: os mesmos do `cadastro` (sem CPF, CNPJ, tokens ou segredos), uso de mensagens, estado do WhatsApp,
     avisos (só categoria, tipo e clínica) e falhas de workflow (sem a mensagem de erro);
   - foto diária só com números (`indicadores_dia`).
@@ -214,11 +214,12 @@ Fornecedores comuns a várias operações:
   registro, Termos, Anexo II, item 7).
 - **Base legal:** a analisar (provavelmente execução de contrato e legítimo interesse, art. 7º, V e IX; para o registro
   de acesso, também o Marco Civil, art. 15, se valer, ponto jurídico 11).
-- **Onde fica:** Postgres da RXSync (tabelas `central_*`, `pedidos_demonstracao`, `indicadores_dia`; `sql/027`); o
-  segredo do código de 6 dígitos só na credencial "TOTP Central" do n8n; avisos de entrada e de edição no Telegram.
+- **Onde fica:** Postgres da RXSync (tabelas `central_*`, `pedidos_demonstracao`, `indicadores_dia`; `sql/027` e
+  `sql/028`); o código de 6 dígitos vai só no chat particular do Jean no Telegram (direto pelo workflow 04, que não
+  guarda execuções); avisos de entrada e de edição no Telegram.
 - **Prazo:** registro 12 meses; avisos e falhas 90 dias; pedidos de demonstração 180 dias; indicadores 25 meses;
   sessões 30 dias depois do fim (workflow 03, DEC-053).
-- **Compartilhamento:** Telegram (avisos de entrada, bloqueio e edição).
+- **Compartilhamento:** Telegram (código de entrada e de troca de senha; avisos de entrada, bloqueio e edição).
 - **Fora do Brasil:** sim (Telegram; o site no GitHub Pages).
 - **Medidas:** dois fatores; sessão sorteada e guardada só como resumo; bloqueio por tentativas; registro de 12 meses;
   o workflow 04 não guarda execuções; página sem scripts de terceiros; nenhuma tela mostra conversa, nome ou telefone de

@@ -1,13 +1,13 @@
 {
-  "_sobre": "Workflow 04: código errado. Esperado: {ok: false, 'Senha ou código não conferem.'} e uma tentativa errada no registro.",
+  "_sobre": "Workflow 04: código errado (antes: psql -f scripts/cenarios/04_central_dados.sql). Esperado: {ok: false, 'E-mail, senha ou código não conferem.'}, uma tentativa errada e o código continua valendo (1 de 5 erros).",
   "inicio": "Webhook (central)",
   "itens": [
     {
       "body": {
-        "acao": "entrar",
+        "acao": "entrar_codigo",
         "dados": {
-          "senha": "senha-de-teste-123",
-          "codigo": "654321"
+          "desafio": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "codigo": "000000"
         }
       },
       "headers": {
@@ -18,6 +18,5 @@
       }
     }
   ],
-  "totp": "123456",
   "seguir": true
 }

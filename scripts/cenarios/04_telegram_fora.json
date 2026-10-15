@@ -1,0 +1,25 @@
+{
+  "_sobre": "Workflow 04: senha certa, mas o Telegram não aceita o código (antes: psql -f scripts/cenarios/04_central_dados.sql). Esperado: {ok: false, 'Não consegui mandar o código pelo Telegram...'}, o código é cancelado, NENHUMA tentativa errada e um aviso pelo 'Avisar no Telegram'.",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "entrar",
+        "dados": {
+          "email": "jean@rxsync.com.br",
+          "senha": "senha-de-teste-123"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "falhar": [
+    "Mandar código no Telegram"
+  ],
+  "seguir": true
+}

@@ -1,0 +1,22 @@
+{
+  "_sobre": "Workflow 04: e-mail (sem diferença de maiúsculas e espaços) e senha certos (antes: psql -f scripts/cenarios/04_central_dados.sql). Esperado: o código vai só pelo nó 'Mandar código no Telegram' (chat fixo) e a resposta à página é {ok: true, desafio, mensagem}, SEM o código.",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "entrar",
+        "dados": {
+          "email": " Jean@RXSync.com.br ",
+          "senha": "senha-de-teste-123"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "seguir": true
+}

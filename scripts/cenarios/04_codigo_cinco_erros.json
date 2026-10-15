@@ -1,0 +1,22 @@
+{
+  "_sobre": "Workflow 04: 5º código errado no mesmo desafio (antes: psql -f scripts/cenarios/04_central_dados.sql). Esperado: {ok: false, recomecar: true, 'Código errado 5 vezes. Peça um código novo.'}, 'codigo_perdido' no registro, e o código certo (123456) deixa de valer.",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "entrar_codigo",
+        "dados": {
+          "desafio": "a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3",
+          "codigo": "999999"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "seguir": true
+}

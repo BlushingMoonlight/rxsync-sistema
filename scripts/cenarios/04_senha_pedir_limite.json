@@ -1,0 +1,21 @@
+{
+  "_sobre": "Workflow 04: segundo pedido de 'Esqueci a senha' no mesmo minuto (rode logo depois do 04_senha_pedir, sem limpar). Esperado: {ok: false, 'Espere 1 minuto para pedir outro código.'} e nenhum código mandado.",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "senha_pedir",
+        "dados": {
+          "email": "jean@rxsync.com.br"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "seguir": true
+}

@@ -1,0 +1,22 @@
+{
+  "_sobre": "Workflow 04: código vencido (mais de 10 minutos) (antes: psql -f scripts/cenarios/04_central_dados.sql). Esperado: {ok: false, recomecar: true, 'Este código venceu ou já foi usado. Peça outro.'}.",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "entrar_codigo",
+        "dados": {
+          "desafio": "a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2",
+          "codigo": "123456"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "seguir": true
+}

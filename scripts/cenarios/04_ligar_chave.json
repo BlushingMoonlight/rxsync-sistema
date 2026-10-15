@@ -1,0 +1,24 @@
+{
+  "_sobre": "Workflow 04: ligar a chave tela_registro com CONFIRMAR, sem código (antes: psql -f scripts/cenarios/04_central_dados.sql). Esperado: {ok: true, chave, antes: 'NAO', depois: 'SIM'}, registro 'chave' e aviso no Telegram.",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "ligar_chave",
+        "dados": {
+          "chave": "tela_registro",
+          "valor": "SIM",
+          "confirmacao": "CONFIRMAR"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true
+}

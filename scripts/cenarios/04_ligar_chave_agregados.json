@@ -1,0 +1,24 @@
+{
+  "_sobre": "Workflow 04: tentar ligar tela_agregados_pacientes pela Central, mesmo com CONFIRMAR (antes: psql -f scripts/cenarios/04_central_dados.sql). Esperado: {ok: false, 'Esta chave só muda por SQL num pull request (DEC-057).'} e a chave continua NAO.",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "ligar_chave",
+        "dados": {
+          "chave": "tela_agregados_pacientes",
+          "valor": "SIM",
+          "confirmacao": "CONFIRMAR"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true
+}

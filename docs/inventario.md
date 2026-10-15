@@ -48,11 +48,11 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
   | Segredo `N8N_API_KEY` | segredo das Actions | **controle total do n8n** (criar, mudar e ligar workflows; usa todas as credenciais) |
   | Segredo `DEPLOY_TOKEN` | segredo das Actions | **roda qualquer SQL no banco** pelo `/webhook/aplicar-sql` e manda aviso pelo `/notificar-github` (#95); também manda os dados do GitHub à Central (`/webhook/central-github`, Action `central.yml`, DEC-060) |
 
-- **Central RXSync** (`rxsync.com.br/central/`, workflow 04, DEC-053 e DEC-054): acesso administrativo do Jean à
+- **Central RXSync** (`rxsync.com.br/central/`, workflow 04, DEC-053 e DEC-062): acesso administrativo do Jean à
   operação (clientes, dinheiro, uso, sistema, avisos e, com as chaves ligadas, edições de limites, onboarding, chaves da
-  API e avisos de eventos). Senha + código de 6 dígitos do app Senhas, códigos de recuperação, sessão de 8 horas ou 30
-  minutos sem uso, registro de 12 meses e aviso de toda entrada no Telegram. O segredo do código fica na credencial
-  **"TOTP Central"** do n8n (criada pelo Jean no primeiro acesso). Desbloqueio de emergência só por SQL num PR
+  API e avisos de eventos). E-mail (só o nome de usuário) + senha + código de 6 dígitos no Telegram particular, mandado
+  direto pelo 04 com a credencial "Telegram account"; sessão de 8 horas ou 30 minutos sem uso, registro de 12 meses e
+  aviso de toda entrada no Telegram. Sem credencial "TOTP Central". Desbloqueio de emergência só por SQL num PR
   (`rx_central_reiniciar`).
 - **Plano do GitHub: gratuito.** Num repositório privado, isso quer dizer que não há proteção da `main` nem busca
   automática de segredos. As regras do `CLAUDE.md` (tudo por PR, Merge só do Jean) fazem esse papel.

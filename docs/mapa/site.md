@@ -35,7 +35,7 @@ flowchart LR
 | `teste.html` | clínica (link do e-mail do 23) | Chatwoot → 10 | Abre o chat do Chatwoot com o `website_token` da caixa de teste (`?token=`); a conversa cai no workflow 10 como uma mensagem de paciente. |
 | `autoedicao.html` | clínica (link do e-mail do 23 ou "reenviar") | 24, 13, 12, 23 | O painel. Ver [painel.md](painel.md). |
 | `privacidade.html`, `termos/2026-10-v1..v3.html` | — | — | Estáticas. Política na versão 2026-10-v9 (pedido de demonstração guardado por 180 dias, seção 8); os termos em uso são a v3 (as v1 e v2 ficam para quem aceitou antes). |
-| `central/` | Jean | 04 (`/central`) | Central RXSync, o painel do administrador (chega no PR do site). Ver [central.md](central.md). |
+| `central/` | Jean | 04 (`/central`) | Central RXSync, o painel do administrador. Entrada: e-mail + senha + código no Telegram (DEC-062; a página nova chega no próximo PR do site). Ver [central.md](central.md). |
 | `index.html`, `onboarding.html`, `conectar.html` | visitante | Chatwoot | Chat de suporte da própria RXSync (widget do Chatwoot). |
 | `index.html`, `contratar.html`, `onboarding.html` | visitante | Google Analytics | Visitas e eventos (ex.: `teste_registrado`, `contratacao_registrada`, `link_pagamento_exibido`). |
 
