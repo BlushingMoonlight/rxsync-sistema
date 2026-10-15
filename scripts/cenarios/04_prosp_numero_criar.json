@@ -1,0 +1,42 @@
+{
+  "_sobre": "Workflow 04 · prospecção (sql/031) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql). Conectar número novo: o banco cria a instância com o próximo nome \"prospec-NN\" livre, pulando o que já é de clínica (prospec-02) e o que já existe, e o 04 chama o 54 só com o número do pedido. O QR volta na resposta e NÃO vai para o Telegram.",
+  "_espera": [
+    "\"instancia\":\"prospec-03\"",
+    "Chamar números (54) (simulado)",
+    "\"qr\":\"data:image/png;base64,",
+    "📨 Avisar no Telegram: 📱 Central RXSync: número de prospecção prospec-03 criado."
+  ],
+  "_nao_espera": [
+    "📨 Avisar no Telegram: data:image"
+  ],
+  "simular": {
+    "Chamar números (54)": [
+      {
+        "ok": true,
+        "situacao": "aguardando_qr",
+        "qr": "data:image/png;base64,iVBORw0KGgoiVBORw0KGgoiVBORw0KGgoiVBORw0KGgoiVBORw0KGgoiVBORw0KGgoiVBORw0KGgoiVBORw0KGgoiVBORw0KGgoiVBORw0KGgoiVBORw0KGgoiVBORw0KGgoiVBORw0KGgoiVBORw0KGgo"
+      }
+    ]
+  },
+  "_depois_sql": "SELECT instancia, situacao FROM prosp_numeros ORDER BY id",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "prosp_numero_criar",
+        "dados": {
+          "nome": "Prospecção 3",
+          "confirmacao": "CONFIRMAR"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true
+}

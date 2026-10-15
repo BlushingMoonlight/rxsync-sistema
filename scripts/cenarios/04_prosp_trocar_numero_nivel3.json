@@ -1,0 +1,39 @@
+{
+  "_sobre": "Workflow 04 · prospecção (sql/031) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql). Trocar o número de um conjunto é nível 3 (nome do conjunto).",
+  "_espera": [
+    "Para confirmar, digite o nome (Curitiba teste)."
+  ],
+  "_nao_espera": [],
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "prosp_conjunto_salvar",
+        "dados": {
+          "id": "CJ-0901",
+          "nome": "Curitiba teste",
+          "numero_id": "5",
+          "confirmacao": "CONFIRMAR",
+          "config": {
+            "busca": {
+              "termos": [
+                "dentista"
+              ],
+              "lugares": [
+                "Curitiba"
+              ]
+            }
+          }
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true
+}

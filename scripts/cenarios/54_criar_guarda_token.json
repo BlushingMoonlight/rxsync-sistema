@@ -1,0 +1,37 @@
+{
+  "_sobre": "Workflow 54 · números de WhatsApp da prospecção (sql/031, DEC-071) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql). Criar o prospec-05: o token da instância vai só para prosp_numeros_segredos; o segredo do webhook vira resumo e sai do pedido; o QR não é gravado.",
+  "_espera": [
+    "Criar instância (simulado)",
+    "\"ok\":true",
+    "\"tem_token\":true",
+    "\"tem_segredo\":true",
+    "\"segredo_apagado\":true"
+  ],
+  "_nao_espera": [
+    "tok_INSTANCIA_teste_123",
+    "Devolver recusa"
+  ],
+  "ate": "Devolver ao 04",
+  "simular": {
+    "Criar instância": [
+      {
+        "instance": {
+          "instanceName": "prospec-05",
+          "status": "connecting"
+        },
+        "hash": "tok_INSTANCIA_teste_123",
+        "qrcode": {
+          "base64": "data:image/png;base64,iVBORw0KGgoiVBORw0KGgoiVBORw0KGgoiVBORw0KGgoiVBORw0KGgoiVBORw0KGgoiVBORw0KGgoiVBORw0KGgoiVBORw0KGgoiVBORw0KGgoiVBORw0KGgoiVBORw0KGgoiVBORw0KGgoiVBORw0KGgo"
+        }
+      }
+    ]
+  },
+  "_depois_sql": "SELECT p.id, p.ok, p.resumo, (p.segredo IS NULL) AS segredo_apagado, n.instancia, n.situacao, (s.token <> '') AS tem_token, (s.webhook_segredo_hash <> '') AS tem_segredo FROM prosp_numeros_pedidos p JOIN prosp_numeros n ON n.id = p.numero_id LEFT JOIN prosp_numeros_segredos s ON s.numero_id = n.id WHERE p.id = 9004",
+  "inicio": "Pedido da Central",
+  "itens": [
+    {
+      "pedido_id": "9004"
+    }
+  ],
+  "seguir": true
+}

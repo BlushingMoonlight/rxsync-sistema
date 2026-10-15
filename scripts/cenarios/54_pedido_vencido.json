@@ -1,0 +1,18 @@
+{
+  "_sobre": "Workflow 54 · números de WhatsApp da prospecção (sql/031, DEC-071) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql). Pedido com mais de 2 minutos: recusado; nada chega à Evolution.",
+  "_espera": [
+    "Devolver recusa",
+    "Pedido recusado ou vencido"
+  ],
+  "_nao_espera": [
+    "(simulado)"
+  ],
+  "ate": "Devolver recusa",
+  "inicio": "Pedido da Central",
+  "itens": [
+    {
+      "pedido_id": "9002"
+    }
+  ],
+  "seguir": true
+}

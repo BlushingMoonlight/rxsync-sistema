@@ -1,0 +1,39 @@
+{
+  "_sobre": "Workflow 04 · prospecção (sql/031) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql). Mudar um conjunto ativo sobe para o nível 2: sem Confirmar, recusado.",
+  "_espera": [
+    "Toque em Confirmar para seguir."
+  ],
+  "_nao_espera": [],
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "prosp_conjunto_salvar",
+        "dados": {
+          "id": "CJ-0901",
+          "nome": "Curitiba teste",
+          "numero_id": "1",
+          "config": {
+            "busca": {
+              "termos": [
+                "dentista"
+              ],
+              "lugares": [
+                "Curitiba",
+                "Batel"
+              ]
+            }
+          }
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true
+}

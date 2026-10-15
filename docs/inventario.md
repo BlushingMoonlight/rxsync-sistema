@@ -19,8 +19,8 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
 - **Para que serve:** tudo o que roda por trás da RXSync. Workflows do n8n, mudanças do banco (Postgres), scripts de
   publicação, o mapa do sistema, o registro de decisões e todas as Issues (inclusive as que são corrigidas no site).
 - **Pastas principais:**
-  - `n8n/`: um arquivo por workflow (25);
-  - `sql/`: mudanças do banco numeradas (`001` a `027`);
+  - `n8n/`: um arquivo por workflow (26);
+  - `sql/`: mudanças do banco numeradas (`001` a `031`);
   - `sql/historico/`: a estrutura do banco até a criação do repositório;
   - `instalacao/`: o que foi configurado uma vez;
   - `scripts/`: publicação, cópia diária, conferência e simulador local;
@@ -56,6 +56,11 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
   (`rx_central_reiniciar`). Desde a DEC-064 e a DEC-065 (aba Clientes, chaves desligadas): o 04 também manda e-mail à
   clínica pela credencial do Resend que já existe (sempre para o e-mail do cadastro), e os pedidos ao Asaas vão para a
   fila `central_pedidos_asaas`, executada pelo 31 com a credencial "Asaas Sandbox" que já existe. Nenhuma credencial nova.
+- **Prospecção ativa** (workflows 50 a 54, DEC-069 a DEC-079): os números de WhatsApp de prospecção são instâncias
+  `prospec-…` na **mesma** Evolution das clínicas (`api.rxsync.com.br`, mesmo IP, risco aceito pelo Jean, DEC-071). Só o
+  workflow 54 usa a credencial "Evolution API" (a chave geral), com 6 ações fixas; o envio (PR 2) usa o token de cada
+  instância, guardado no banco (`prosp_numeros_segredos`). A busca no Google Maps (PR 2) usa a credencial "SerpAPI
+  account" que já existe no n8n (fornecedor novo, no exterior: entra na Política v10 e na #104). Nenhuma credencial nova.
 - **Plano do GitHub: gratuito.** Num repositório privado, isso quer dizer que não há proteção da `main` nem busca
   automática de segredos. As regras do `CLAUDE.md` (tudo por PR, Merge só do Jean) fazem esse papel.
 
@@ -101,7 +106,7 @@ Segundo a Política de Privacidade (seção 6) e os Termos (cláusula 6.2), tudo
 | n8n | `rxsync-n8n-e38038-187-127-49-110.sslip.io` (definitivo, DEC-052; `n8n.rxsync.com.br` é de um n8n antigo e não pode ser usado) | a conferir | Jean |
 | Postgres | sem endereço público no repositório | a conferir | Jean |
 | Chatwoot | `app.rxsync.com.br` | a conferir | Jean |
-| Evolution API | `api.rxsync.com.br` | a conferir | Jean |
+| Evolution API | `api.rxsync.com.br` (clínicas e, em instâncias `prospec-`, a prospecção) | a conferir | Jean |
 | Adminer | não está no repositório | a conferir | Jean |
 | Painel do servidor (Dokploy) | não está no repositório | a conferir | Jean |
 | Site | GitHub Pages, `rxsync.com.br` | GitHub (exterior) | Jean |

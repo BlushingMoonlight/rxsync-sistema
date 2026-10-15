@@ -1,0 +1,29 @@
+{
+  "_sobre": "Workflow 04 · prospecção (sql/031) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql). Conectar número é nível 2: sem o Confirmar, nada é criado.",
+  "_espera": [
+    "Toque em Confirmar para seguir."
+  ],
+  "_nao_espera": [
+    "Chamar números (54)"
+  ],
+  "_depois_sql": "SELECT count(*) AS numeros FROM prosp_numeros",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "prosp_numero_criar",
+        "dados": {
+          "nome": "Prospecção 3"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true
+}

@@ -1,0 +1,28 @@
+{
+  "_sobre": "Workflow 04 · prospecção (sql/031) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql). Duplicar a campanha leva o conjunto e o anúncio junto, tudo em rascunho.",
+  "_espera": [
+    "Cópia criada em rascunho: CMP-0001."
+  ],
+  "_nao_espera": [],
+  "_depois_sql": "SELECT 'campanha' AS t, id, situacao FROM prosp_campanhas WHERE duplicada_de <> '' UNION ALL SELECT 'conjunto', id, situacao FROM prosp_conjuntos WHERE duplicado_de <> '' UNION ALL SELECT 'anuncio', id, situacao FROM prosp_anuncios WHERE duplicado_de <> ''",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "prosp_duplicar",
+        "dados": {
+          "tipo": "campanha",
+          "id": "CMP-0901"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true
+}

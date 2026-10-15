@@ -15,16 +15,17 @@ e os planos. Serve para planejar coisas novas e achar bugs.
 flowchart TB
   PAC([Paciente no WhatsApp]) --> EVO[Evolution API<br/>WhatsApp da clínica]
   EVO <--> CW[Chatwoot<br/>conversas]
-  CW -->|mensagem nova| N8N{{n8n<br/>25 workflows}}
+  CW -->|mensagem nova| N8N{{n8n<br/>26 workflows}}
   N8N -->|resposta e avisos| CW
   SITE[Site e painel<br/>GitHub Pages] -->|webhooks| N8N
-  N8N <--> PG[(Postgres<br/>50 tabelas)]
+  N8N <--> PG[(Postgres<br/>70 tabelas)]
   N8N --> IA[OpenAI]
   N8N --> MAIL[Resend<br/>e-mail]
   N8N <--> ASA[Asaas<br/>cobrança]
   N8N <--> RES[Reservio<br/>agenda externa]
   N8N --> TG[Telegram<br/>avisos à equipe RXSync]
   CEN[Central RXSync<br/>painel do administrador] -->|webhook /central| N8N
+  N8N -->|só instâncias prospec-<br/>workflow 54| EVO
   GH[GitHub Actions] -->|publica SQL e workflows| N8N
   N8N <-->|API e avisos de eventos| ENT[Sistema da clínica<br/>plano Enterprise]
 ```
@@ -86,7 +87,7 @@ flowchart LR
 
 | Página | O que tem | Situação |
 |---|---|---|
-| [Banco](banco.md) | As 50 tabelas e as 115 funções do Postgres, quem lê e quem grava cada uma, as ligações entre elas e os prazos de guarda. | pronto |
+| [Banco](banco.md) | As 70 tabelas e as 147 funções do Postgres, quem lê e quem grava cada uma, as ligações entre elas e os prazos de guarda. | pronto |
 | [Sistema](sistema.md) | Workflows 00 a 05: publicação do SQL, alertas de falha, avisos no Telegram e limpeza diária. | pronto |
 | [Central](central.md) | Central RXSync (workflows 04 e 05): entrada com dois fatores, telas, ações, níveis de confirmação, chaves de ligar e desligar, tipos de aviso e prazos. | pronto |
 | [Central: sistema de design](central-design.md) | Seções, navegação, tokens, componentes, interação e acessibilidade da Central redesenhada (DEC-068). | plano aprovado (a página chega no PR do site) |
@@ -94,6 +95,7 @@ flowchart LR
 | [Clientes](clientes.md) | Workflows 20 a 28: cadastro, onboarding, conexão e go-live, painel, teste grátis, API, avisos de eventos e envio de mensagens. | pronto |
 | [Financeiro](financeiro.md) | Workflows 30 e 31: cobrança no Asaas e gestão diária dos assinantes. | pronto |
 | [Site](site.md) | As páginas públicas do site, o que cada uma chama, e os workflows 40 a 42. | pronto |
+| [Marketing](marketing.md) | Prospecção ativa (workflows 50 a 54): números de WhatsApp na Central, Campanha › Conjunto › Anúncio, travas, ações e níveis, prazos. | PR 1 de 4 (banco, 54 e 04); o motor chega no PR 2 |
 | [Painel](painel.md) | Cada tela e cada ação do painel de autoedição e o endpoint que ela chama. | pronto |
 | [Jornadas](jornadas.md) | As jornadas de ponta a ponta: do paciente à resposta, agenda, lembretes, contratação, cobrança, aceite, pacientes, assistentes. | pronto |
 | [Planos](planos.md) | O que cada plano libera e onde o código confere isso. | pronto |
@@ -102,11 +104,11 @@ flowchart LR
 
 | O quê | Quantos | Observação |
 |---|---|---|
-| Workflows no n8n | 25 | 24 da RXSync (com o 04 e o 05 da Central) e 1 que existe só por um projeto Enterprise (o 42; ver Pontos de atenção). |
-| Tabelas no Postgres | 55 | 50 da RXSync (16 da Central, `sql/027` a `sql/029`) e 5 temporárias de um projeto Enterprise (`demo_*`). |
-| Funções no Postgres | 121 | 115 da RXSync (2 delas aposentadas; 59 `rx_central_*`) e 6 `demo_*`. Mais 2 gatilhos na tabela `agendamentos` e 1 em `aceites_registro`. |
+| Workflows no n8n | 26 | 25 da RXSync (com o 04 e o 05 da Central e o 54 da prospecção) e 1 que existe só por um projeto Enterprise (o 42; ver Pontos de atenção). |
+| Tabelas no Postgres | 75 | 70 da RXSync (16 da Central, `sql/027` a `sql/029`; 20 da prospecção, `sql/031`) e 5 temporárias de um projeto Enterprise (`demo_*`). |
+| Funções no Postgres | 153 | 147 da RXSync (2 delas aposentadas; 60 `rx_central_*`; 31 `rx_prosp_*`) e 6 `demo_*`. Mais 2 gatilhos na tabela `agendamentos`, 1 em `aceites_registro` e 2 nas versões e prompts da prospecção. |
 | Páginas do site | 11 | `index`, `contratar`, `teste`, `onboarding`, `conectar`, `autoedicao` (painel), `central/` (Central RXSync), `privacidade` e 3 versões de `termos/`. Mais 14 páginas em `demo/`, de um projeto Enterprise. |
-| Serviços externos | 9 | Evolution API, Chatwoot, OpenAI, Resend, Asaas, Reservio, Telegram, GitHub e BrasilAPI (CEP e CNPJ no `contratar.html`). |
+| Serviços externos | 9 (10 com o PR 2) | Evolution API, Chatwoot, OpenAI, Resend, Asaas, Reservio, Telegram, GitHub e BrasilAPI (CEP e CNPJ no `contratar.html`). O SerpAPI (prospecção) entra com o workflow 50, no PR 2. |
 
 ## Pontos de atenção
 
@@ -132,3 +134,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-044](../decisoes.md#dec-044) · Domínio próprio do n8n depois do Projeto 1 (substituída por DEC-052)
 - [DEC-052](../decisoes.md#dec-052) · n8n fica no sslip.io
 - [DEC-053](../decisoes.md#dec-053) · Central RXSync: o que é, o que fica fora, fases e prazos
+- [DEC-069](../decisoes.md#dec-069) · Área 50–59 "Marketing" e os workflows 50 a 54 da prospecção

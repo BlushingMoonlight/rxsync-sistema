@@ -43,11 +43,11 @@ flowchart LR
 | Merge na `main` | Action "Publicar no banco e no n8n" | Roda quando muda algo em `n8n/` ou `sql/` (menos commits `[backup]`). |
 | Action de publicação | workflow 00 | Cada arquivo de `sql/` com o cabeçalho `X-Deploy-Token`. O banco roda só o que ainda não rodou; se um falhar, para tudo e nenhum workflow é publicado. |
 | workflow 00 | Postgres | `rx_aplicar_sql(token, arquivo, conteúdo)`: confere o token em `config_segredos`, roda o arquivo numa transação e anota em `deploy_sql` (devolve aplicado, já aplicado ou já aplicado com conteúdo diferente). |
-| Action de publicação | API do n8n | Atualiza os workflows alterados (achados pelo `id`, ou pelo nome) e religa os que estão ativos. |
+| Action de publicação | API do n8n | Atualiza os workflows alterados (achados pelo `id`, ou pelo nome) e religa os que estão ativos. Sub-workflow chamado pelo nome (`nome:NN - Área - Nome` no nó "Executar workflow", como o 54 no 04): o chamado é publicado antes e o nome vira o código real (`n8n_api.mjs`); se o nome não existir ou existir duas vezes no n8n, aquele workflow não é publicado. |
 | Action "Cópia diária" | API do n8n → pasta `n8n/` | Às 6h, ou quando muda `.github/backup-agora`, copia todos os workflows para a `main` (commit `[backup]`). Apaga o arquivo de workflow que sumiu do n8n. |
 | Action "Cópia diária" | workflow 02 | Se alguma publicação desde a última cópia falhou ou não terminou, não copia (para não gravar a versão velha por cima) e avisa em Alertas (`/notificar-github`). |
 | Action "Central: dados do GitHub" (`central.yml`) | workflow 05 (`/central-github`) | A cada 3 horas e depois de cada publicação ou cópia: últimas execuções das Actions e Issues e PRs abertos, com o `GITHUB_TOKEN` (só leitura) e o `DEPLOY_TOKEN` (DEC-060). |
-| Pull request | Action "Conferir pull request" | `scripts/verificar.mjs`: JSON válido, nomes únicos, ligações e referências `$('Nó')`, código que compila, ações do 24, nomes dos SQL, nenhum workflow apontando para o n8n antigo (`n8n.rxsync.com.br`), gravações da Central depois do Telegram e ações do 04 que o banco trata. |
+| Pull request | Action "Conferir pull request" | `scripts/verificar.mjs`: JSON válido, nomes únicos, ligações e referências `$('Nó')`, código que compila, ações do 24, nomes dos SQL, nenhum workflow apontando para o n8n antigo (`n8n.rxsync.com.br`), gravações da Central depois do Telegram, ações do 04 que o banco trata e as travas da prospecção (só o 54 com a chave da Evolution, 6 ações, prefixo `prospec-`, sem guardar execuções). Cenários do simulador: `scripts/rodar_cenarios.mjs` (banco local; cada cenário num banco novo, com o resultado esperado conferido). |
 
 ## 01 e 02: avisos no Telegram
 
@@ -138,3 +138,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-055](../decisoes.md#dec-055) · Avisos na Central sem o texto
 - [DEC-056](../decisoes.md#dec-056) · Falhas na Central sem a mensagem de erro; o 01 aceita falha no gatilho
 - [DEC-060](../decisoes.md#dec-060) · Coleta da Central sem credencial nova
+- [DEC-071](../decisoes.md#dec-071) · Números de prospecção na mesma Evolution: só o 54 usa a chave geral; IP compartilhado (risco aceito)

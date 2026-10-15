@@ -99,7 +99,9 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     if (niv) {
       const comNivel = new Set([...((niv.match(/'acoes',\s*'\{([\s\S]*?)\}'::jsonb/) || [])[1] || '').matchAll(/"([a-z_]+)":\s*[123]/g)].map(m => m[1]));
       const SEM_NIVEL = new Set(['estado', 'entrar_codigo', 'senha_nova', 'config', 'ligar_chave', 'sair', 'sair_todos', 'encerrar_sessao', 'inicio', 'clientes',
-        'cliente', 'dinheiro', 'uso', 'sistema', 'avisos', 'funil', 'sessoes', 'funil_completo', 'registro', 'chaves_api', 'agregados', 'cliente_sensivel']);
+        'cliente', 'dinheiro', 'uso', 'sistema', 'avisos', 'funil', 'sessoes', 'funil_completo', 'registro', 'chaves_api', 'agregados', 'cliente_sensivel',
+        // Marketing › Prospecção (sql/031): telas de leitura
+        'prosp_inicio', 'prosp_objeto', 'prosp_historico', 'prosp_numeros', 'prosp_regras', 'prosp_leads', 'prosp_lead', 'prosp_relatorio', 'prosp_buscas']);
       for (const a of diretas) if (!SEM_NIVEL.has(a) && !comNivel.has(a)) erro(`${f}: a ação "${a}" muda algo, mas não tem nível de confirmação na rx_central_niveis (DEC-066)`);
       for (const a of comNivel) if (!diretas.has(a)) erro(`rx_central_niveis: a ação "${a}" tem nível, mas não está no Porteiro do 04`);
       if (!/v_nivel := rx_central_nivel\(p_acao, d\)/.test(disp)) erro('rx_central: o nível de confirmação precisa ser conferido antes das edições (DEC-066)');
@@ -118,6 +120,19 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       erro(`${f}: o nó "Responder" só pode devolver a resposta do "Juntar resposta"`);
     if (/codigo_telegram/.test(no('Juntar resposta').parameters?.jsCode || '')) erro(`${f}: o código de 6 dígitos não pode passar pelo "Juntar resposta" (iria para a página)`);
     for (const n of w.nodes) if (/telegram/i.test(n.type) && !['Mandar código no Telegram', 'Avisar no Telegram'].includes(n.name)) erro(`${f}: nó de Telegram inesperado ("${n.name}")`);
+    // Números de WhatsApp da prospecção (sql/031, DEC-071): o 04 chama o 54 só com o número do pedido que o banco criou;
+    // o QR volta só para a página (nunca para o Telegram).
+    const chamar = no('Chamar números (54)');
+    if (chamar.name) {
+      const alvo = chamar.parameters?.workflowId || {};
+      if (alvo.value !== 'nome:54 - Marketing - Números de WhatsApp' && alvo.cachedResultName !== '54 - Marketing - Números de WhatsApp')
+        erro(`${f}: o nó "Chamar números (54)" só pode chamar o workflow 54`);
+      const montar = no('Montar pedido do número').parameters?.jsCode || '';
+      if (!/return \[\{ json: \{ pedido_id: [^}]*\} \}\];\s*$/.test(montar) || /\$\('Porteiro'\)|dados|instancia/.test(montar))
+        erro(`${f}: para o 54 só pode ir o número do pedido (pedido_id), nada da página`);
+      if (/qr/.test(no('Juntar resposta').parameters?.jsCode || '') || /telegram/.test(no('Depois do número').parameters?.jsCode || ''))
+        erro(`${f}: o QR do número de prospecção só pode ir para a resposta da página, nunca para o Telegram`);
+    }
     // E-mail à clínica (aba Clientes, sql/029): só para o e-mail do cadastro, montado pelo banco (nunca o da página).
     const email = no('Mandar e-mail à clínica');
     if (email.name) {
@@ -127,8 +142,40 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       if (/email_clinica/.test(no('Juntar resposta').parameters?.jsCode || '')) erro(`${f}: o e-mail (com o link) não pode passar pelo "Juntar resposta"`);
     }
   }
+  // Prospecção (área 50–59 "Marketing", DEC-069 e DEC-071): só o 54 usa a chave geral da Evolution (credencial "Evolution API",
+  // a mesma das clínicas), com 6 ações fixas e só instâncias "prospec-"; nenhum workflow de prospecção guarda execuções
+  // (passam telefone, conversa ou QR) e nenhum lê uma tabela prosp_* inteira.
+  if (/^5\d - /.test(w.name)) {
+    const st = w.settings || {};
+    if (st.saveDataSuccessExecution !== 'none' || st.saveDataErrorExecution !== 'none') erro(`${f}: workflow de prospecção não guarda execuções (saveDataSuccessExecution e saveDataErrorExecution "none")`);
+    const usaEvolution = n => n.credentials?.httpHeaderAuth && (n.credentials.httpHeaderAuth.id === '7RJK1QI2PSCAwlSg' || n.credentials.httpHeaderAuth.name === 'Evolution API');
+    if (!/^54 - /.test(w.name)) for (const n of w.nodes) if (usaEvolution(n)) erro(`${f}: o nó "${n.name}" usa a credencial "Evolution API"; na prospecção, só o workflow 54 usa (DEC-071)`);
+    for (const n of w.nodes) if (/SELECT\s+\*\s+FROM\s+prosp_\w+\s*(;|$)/i.test(String(n.parameters?.query || ''))) erro(`${f}: o nó "${n.name}" lê uma tabela prosp_* inteira; use uma função fixa do banco`);
+    if (/^54 - /.test(w.name)) {
+      if (w.nodes.some(n => /\.webhook$/.test(n.type))) erro(`${f}: o 54 não pode ter webhook (só o 04 o chama, como sub-workflow)`);
+      const id04 = (() => { try { return JSON.parse(fs.readFileSync(path.join('n8n', '04 - Sistema - Central do administrador.json'), 'utf8')).id; } catch { return ''; } })();
+      if (st.callerPolicy !== 'workflowsFromAList' || String(st.callerIds || '') !== id04) erro(`${f}: o 54 só pode ser chamado pelo 04 (callerPolicy workflowsFromAList e callerIds = ${id04})`);
+      if (textos.some(t => /fetchInstances|instance\/fetch/i.test(t))) erro(`${f}: o 54 não pode listar instâncias da Evolution`);
+      const INST = "\\{\\{ \\$\\('Conferir pedido'\\)\\.first\\(\\)\\.json\\.instancia \\}\\}";
+      const PERMITIDAS = [new RegExp('^=https://api\\.rxsync\\.com\\.br/instance/create$'),
+        ...['instance/connect/', 'instance/connectionState/', 'instance/logout/', 'instance/delete/', 'webhook/set/'].map(c => new RegExp('^=https://api\\.rxsync\\.com\\.br/' + c.replace(/\//g, '\\/') + INST + '$')),
+        /^=https:\/\/api\.rxsync\.com\.br\/instance\/connectionState\/\{\{ \$json\.instancia \}\}$/,
+        /^https:\/\/rxsync-n8n-e38038-187-127-49-110\.sslip\.io\/webhook\/notificar$/];
+      for (const n of w.nodes.filter(n => /httpRequest$/.test(n.type))) {
+        const url = String(n.parameters?.url || '');
+        if (!PERMITIDAS.some(r => r.test(url))) erro(`${f}: o nó "${n.name}" chama um endereço fora das 6 ações fixas da prospecção (${url})`);
+        if (!usaEvolution(n) && !/^=https:\/\/api\.rxsync\.com\.br\/instance\/connectionState\/\{\{ \$json\.instancia \}\}$/.test(url)) erro(`${f}: o nó "${n.name}" chama a Evolution sem credencial`);
+      }
+      for (const nome of ['Conferir pedido', 'Separar números', 'Conferir instância (token)']) {
+        const cod = w.nodes.find(n => n.name === nome)?.parameters?.jsCode || '';
+        if (!cod.includes('/^prospec-[a-z0-9-]{2,30}$/.test(')) erro(`${f}: o nó "${nome}" precisa conferir o prefixo "prospec-" (/^prospec-[a-z0-9-]{2,30}$/)`);
+      }
+      const ACOES = (w.nodes.find(n => n.name === 'Conferir pedido')?.parameters?.jsCode || '').match(/const ACOES = \[([^\]]*)\]/);
+      if (!ACOES || [...ACOES[1].matchAll(/'([a-z]+)'/g)].map(m => m[1]).join(',') !== 'criar,qr,situacao,desconectar,apagar,webhook') erro(`${f}: a lista de ações do 54 é fechada: criar, qr, situacao, desconectar, apagar, webhook`);
+    }
+  }
   // Padrão do nome: "NN - Área - Nome" e arquivo com o mesmo nome.
-  if (!/^\d{2} - (Sistema|Atendimento|Clientes|Financeiro|Site) - \S/.test(w.name)) erro(`${f}: nome fora do padrão "NN - Área - Nome" ("${w.name}")`);
+  if (!/^\d{2} - (Sistema|Atendimento|Clientes|Financeiro|Site|Marketing) - \S/.test(w.name)) erro(`${f}: nome fora do padrão "NN - Área - Nome" ("${w.name}")`);
   if (f !== w.name.replace(/[\/\\:*?"<>|]/g, '_') + '.json') erro(`${f}: o arquivo deveria se chamar "${w.name}.json"`);
   for (const [de, saidas] of Object.entries(w.connections || {})) {
     if (!nos.has(de)) erro(`${f}: ligação sai de um nó que não existe ("${de}")`);
@@ -140,7 +187,7 @@ for (const f of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => x.endsW
 // Aviso do mapa (DEC-008, #88): num pull request, workflow ou SQL que mudou sem a página do mapa correspondente.
 // Só avisa (amarelo no PR); não conta como problema. Fora de PR (publicação na main, uso local) não roda.
 const MAPA = [[/^0[45] /, ['central.md']], [/^0\d /, ['sistema.md']], [/^1\d /, ['atendimento.md']], [/^24 /, ['clientes.md', 'painel.md']],
-  [/^2\d /, ['clientes.md']], [/^3\d /, ['financeiro.md']], [/^4\d /, ['site.md']]];
+  [/^2\d /, ['clientes.md']], [/^3\d /, ['financeiro.md']], [/^4\d /, ['site.md']], [/^5\d /, ['marketing.md']]];
 const base = process.env.GITHUB_BASE_REF;
 if (base) {
   let mudou = [];

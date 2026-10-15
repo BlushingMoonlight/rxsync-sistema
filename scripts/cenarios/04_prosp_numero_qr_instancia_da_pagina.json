@@ -1,0 +1,41 @@
+{
+  "_sobre": "Workflow 04 · prospecção (sql/031) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql). A página não escolhe instância: o \"instancia\" mandado (de uma clínica) é ignorado; o pedido é do prospec-01, pelo id.",
+  "_espera": [
+    "\"instancia\":\"prospec-01\"",
+    "Chamar números (54) (simulado)"
+  ],
+  "_nao_espera": [
+    "cliteste1"
+  ],
+  "simular": {
+    "Chamar números (54)": [
+      {
+        "ok": true,
+        "situacao": "conectado",
+        "qr": ""
+      }
+    ]
+  },
+  "_depois_sql": "SELECT n.instancia, n.situacao, p.acao, p.ok, p.resumo, (p.segredo IS NULL) AS segredo_apagado FROM prosp_numeros_pedidos p JOIN prosp_numeros n ON n.id = p.numero_id WHERE p.id > 9004 ORDER BY p.id",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "prosp_numero_qr",
+        "dados": {
+          "id": "1",
+          "instancia": "cliteste1",
+          "confirmacao": "CONFIRMAR"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true
+}

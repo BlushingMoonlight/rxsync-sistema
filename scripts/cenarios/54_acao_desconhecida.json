@@ -1,0 +1,23 @@
+{
+  "_sobre": "Workflow 54 · números de WhatsApp da prospecção (sql/031, DEC-071) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql). Ação fora da lista fechada (ex.: listar instâncias): recusada.",
+  "_espera": [
+    "Qual ação? [saída 0]",
+    "Devolver recusa"
+  ],
+  "_nao_espera": [
+    "(simulado)"
+  ],
+  "ate": "Devolver recusa",
+  "inicio": "Conferir pedido",
+  "itens": [
+    {
+      "p": {
+        "ok": true,
+        "pedido_id": 1,
+        "acao": "listar",
+        "instancia": "prospec-01"
+      }
+    }
+  ],
+  "seguir": true
+}
