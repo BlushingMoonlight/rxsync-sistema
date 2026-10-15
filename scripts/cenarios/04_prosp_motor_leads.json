@@ -1,0 +1,31 @@
+{
+  "_sobre": "Workflow 04 · motor da prospecção (sql/032) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql). A lista de leads chegou com o motor: por situação e paginada, mas NUNCA com o telefone inteiro (só os 4 últimos dígitos).",
+  "_espera": [
+    "\"por_situacao\"",
+    "\"telefone_fim\":\"•••• 0001\"",
+    "\"total\":6"
+  ],
+  "_nao_espera": [
+    "5541999990001",
+    "s.whatsapp.net"
+  ],
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "prosp_leads",
+        "dados": {
+          "conjunto_id": "CJ-0901"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true
+}

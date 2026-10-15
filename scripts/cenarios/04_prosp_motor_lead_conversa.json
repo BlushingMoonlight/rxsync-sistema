@@ -1,0 +1,30 @@
+{
+  "_sobre": "Workflow 04 · motor da prospecção (sql/032) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql). A conversa de um lead: mensagens e funil, sem telefone inteiro nem jid.",
+  "_espera": [
+    "\"texto\":\"Quanto custa?\"",
+    "\"respondeu\":\"2026-10-13"
+  ],
+  "_nao_espera": [
+    "5541999990004",
+    "s.whatsapp.net"
+  ],
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "prosp_lead",
+        "dados": {
+          "id": "PX-EEEEE"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true
+}

@@ -1,0 +1,30 @@
+{
+  "_sobre": "Workflow 51 · disparo (sql/032) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql -c \"UPDATE prosp_leads SET proximo_envio_em = NULL WHERE id = 'PX-DDDDD'\" -c \"DELETE FROM prosp_leads WHERE id = 'PX-GGGGG'\"). O número do lead não tem WhatsApp: a mensagem não sai e o lead fica \"sem_whatsapp\" (não conta como falha do conjunto).",
+  "_espera": [
+    "PX-AAAAA|sem_whatsapp",
+    "disparo|falhou|sem_whatsapp"
+  ],
+  "_nao_espera": [
+    "Enviar mensagem"
+  ],
+  "simular": {
+    "Conferir número no WhatsApp": [
+      {
+        "statusCode": 200,
+        "body": [
+          {
+            "exists": false,
+            "jid": "",
+            "number": "5541999990001"
+          }
+        ]
+      }
+    ]
+  },
+  "_depois_sql": "SELECT string_agg(concat_ws('|', id, situacao, COALESCE(anuncio_id, '-'), motivo, mensagens_enviadas), ' ; ' ORDER BY id) AS leads, (SELECT string_agg(concat_ws('|', id, autor, situacao, erro, evolution_id), ' ; ' ORDER BY id) FROM prosp_mensagens WHERE id > 3) AS mensagens, (SELECT string_agg(texto, ' | ' ORDER BY id) FROM prosp_avisos) AS avisos FROM prosp_leads",
+  "inicio": "A cada 2 minutos",
+  "itens": [
+    {}
+  ],
+  "seguir": true
+}

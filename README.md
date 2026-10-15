@@ -40,7 +40,11 @@ Nome sempre no formato **`NN - Área - Nome`**. O número diz a área:
 | 41 | Site - E-mail e formulário | e-mails de contato e pedidos de demonstração |
 | 42 | Site - Datalog da demo | registro de uso da demonstração do Dr. André, escopos salvos e questionário (temporário: tabelas `demo_*`, sql/025) |
 | **50–59 · Marketing** | | |
-| 54 | Marketing - Números de WhatsApp | números de WhatsApp da prospecção ativa (só instâncias `prospec-`), chamado só pelo 04: criar, QR, situação, desconectar, apagar e webhook; vigia a cada 5 minutos e manda os avisos da prospecção ao 02 (`docs/mapa/marketing.md`, DEC-071). Os workflows 50 a 53 (busca, disparo, respostas e IA, rotinas) chegam no PR 2 |
+| 50 | Marketing - Busca de leads | busca no Google Maps (SerpAPI) uma página por rodada, só o mínimo de cada negócio, com filtros, exclusões e pontuação no banco (desligado; DEC-077) |
+| 51 | Marketing - Disparo | uma mensagem por número a cada 2 minutos, com todas as travas no banco e o sorteio do anúncio; envio pelo token da instância (desligado; DEC-081) |
+| 52 | Marketing - Respostas e IA | webhook dos números `prospec-` (segredo conferido no banco), SAIR, IA com o modelo do 10 e clique no link (desligado; DEC-073 a DEC-075) |
+| 53 | Marketing - Rotinas e medição | cadastro e pagamento, regras automáticas, classificação das conversas, foto do dia e prazos de guarda (desligado; DEC-082) |
+| 54 | Marketing - Números de WhatsApp | números de WhatsApp da prospecção ativa (só instâncias `prospec-`), chamado só pelo 04: criar, QR, situação, desconectar, apagar e webhook; vigia a cada 5 minutos e manda os avisos da prospecção ao 02 (`docs/mapa/marketing.md`, DEC-071). Publicado com o relógio desativado (DEC-080) |
 
 Dentro dos workflows, os nós seguem o mesmo jeito: em português, começando pelo que fazem
 ("Ler cadastro", "Enviar resposta no Chatwoot"). Os avisos internos se chamam **Notificar (assunto)**.

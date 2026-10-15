@@ -1,7 +1,7 @@
 # Prospecção ativa: teste de balanceamento do legítimo interesse (RASCUNHO)
 
 > **Rascunho para análise do Jean (encarregado) e do jurídico.** Não é parecer. Montado a partir do plano v2 aprovado
-> (15/10/2026), do `sql/031` e do que o PR 2 vai fazer. Pela DEC-072, o disparo só liga depois que este teste estiver
+> (15/10/2026), do `sql/031` e do motor do `sql/032` (PR 2, desligado). Pela DEC-072, o disparo só liga depois que este teste estiver
 > **concluído e assinado** e a Política v10 publicada; aí um SQL num PR liga a chave `prosp_balanceamento`.
 > Base: LGPD, art. 7º, IX, e art. 10; guia da ANPD sobre legítimo interesse (**conferir a versão oficial**).
 

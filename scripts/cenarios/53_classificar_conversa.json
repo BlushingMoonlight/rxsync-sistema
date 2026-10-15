@@ -1,0 +1,39 @@
+{
+  "_sobre": "Workflow 53 · rotinas e medição (sql/032) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql -c \"UPDATE prosp_leads SET situacao = 'recusou', recusou_em = '2026-10-13 10:25-03' WHERE id = 'PX-EEEEE'\"). O PX-EEEEE recusou: a conversa é classificada pela OpenAI SÓ com as listas fixas (o que vier fora vira \"outro\") e a linha não tem telefone, nome nem código do lead (DEC-076).",
+  "_espera": [
+    "Classificar com a IA (simulado)",
+    "recusou|{outro,preco}|preco|CMP-0901|CJ-0901|AN-0901|dentista|Curitiba|4,5–5,0",
+    "\"classificado\":true"
+  ],
+  "_nao_espera": [
+    "Orto Mais",
+    "PX-EEEEE|",
+    "5541999990004"
+  ],
+  "simular": {
+    "Classificar com a IA": [
+      {
+        "statusCode": 200,
+        "body": {
+          "choices": [
+            {
+              "message": {
+                "content": "{\"etapa\": \"recusou\", \"objecoes\": [\"preco\", \"inventada\"], \"motivo_recusa\": \"preco\"}"
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 950,
+            "completion_tokens": 70
+          }
+        }
+      }
+    ]
+  },
+  "_depois_sql": "SELECT (SELECT string_agg(concat_ws('|', etapa, objecoes::text, motivo_recusa, campanha_id, conjunto_id, anuncio_id, nicho, cidade, faixa_nota), ' ; ') FROM prosp_classificacoes) AS classificacoes, (SELECT row_to_json(c)::text FROM prosp_classificacoes c) AS linha, (SELECT classificado_em IS NOT NULL FROM prosp_leads WHERE id = 'PX-EEEEE') AS classificado",
+  "inicio": "A cada 15 minutos",
+  "itens": [
+    {}
+  ],
+  "seguir": true
+}

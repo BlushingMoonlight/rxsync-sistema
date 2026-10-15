@@ -1,0 +1,16 @@
+{
+  "_sobre": "Workflow 50 · busca (sql/032) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql -c \"UPDATE central_config SET valor = 'NAO' WHERE chave = 'prosp_busca'\"). Com a chave \"prosp_busca\" desligada, nada é agendado e o SerpAPI não é chamado (nenhum crédito gasto).",
+  "_espera": [
+    "Pegar página → Separar página"
+  ],
+  "_nao_espera": [
+    "Buscar no Google Maps",
+    "Gravar página"
+  ],
+  "_depois_sql": "SELECT count(*) AS buscas FROM prosp_buscas",
+  "inicio": "A cada 5 minutos",
+  "itens": [
+    {}
+  ],
+  "seguir": true
+}

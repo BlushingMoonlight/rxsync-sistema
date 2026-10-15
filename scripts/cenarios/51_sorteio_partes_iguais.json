@@ -1,0 +1,16 @@
+{
+  "_sobre": "Workflow 51 · disparo (sql/032) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql -c \"UPDATE central_config SET valor = 'NAO' WHERE chave = 'prosp_disparo'\" -c \"INSERT INTO prosp_anuncios (id, conjunto_id, nome, situacao) VALUES ('AN-0909', 'CJ-0901', 'D · Pausado', 'pausado')\"). Sorteio do anúncio (DEC-081): em 900 sorteios entre os três anúncios ativos, cada um fica entre 250 e 350; anúncio pausado nunca é sorteado.",
+  "_espera": [
+    "\"partes_iguais\":true",
+    "\"pausado_sorteado\":\"0\""
+  ],
+  "_nao_espera": [
+    "Enviar mensagem"
+  ],
+  "_depois_sql": "SELECT bool_and(q BETWEEN 250 AND 350) AND count(*) = 3 AS partes_iguais, (SELECT count(*) FROM generate_series(1, 300) g WHERE rx_prosp_sortear_anuncio('CJ-0901') = 'AN-0909') AS pausado_sorteado FROM (SELECT a, count(*) AS q FROM (SELECT rx_prosp_sortear_anuncio('CJ-0901') AS a FROM generate_series(1, 900)) s GROUP BY a) t",
+  "inicio": "A cada 2 minutos",
+  "itens": [
+    {}
+  ],
+  "seguir": true
+}

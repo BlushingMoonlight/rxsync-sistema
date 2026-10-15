@@ -47,7 +47,7 @@ flowchart LR
 | Action "Cópia diária" | API do n8n → pasta `n8n/` | Às 6h, ou quando muda `.github/backup-agora`, copia todos os workflows para a `main` (commit `[backup]`). Apaga o arquivo de workflow que sumiu do n8n. |
 | Action "Cópia diária" | workflow 02 | Se alguma publicação desde a última cópia falhou ou não terminou, não copia (para não gravar a versão velha por cima) e avisa em Alertas (`/notificar-github`). |
 | Action "Central: dados do GitHub" (`central.yml`) | workflow 05 (`/central-github`) | A cada 3 horas e depois de cada publicação ou cópia: últimas execuções das Actions e Issues e PRs abertos, com o `GITHUB_TOKEN` (só leitura) e o `DEPLOY_TOKEN` (DEC-060). |
-| Pull request | Action "Conferir pull request" | `scripts/verificar.mjs`: JSON válido, nomes únicos, ligações e referências `$('Nó')`, código que compila, ações do 24, nomes dos SQL, nenhum workflow apontando para o n8n antigo (`n8n.rxsync.com.br`), gravações da Central depois do Telegram, ações do 04 que o banco trata e as travas da prospecção (só o 54 com a chave da Evolution, 6 ações, prefixo `prospec-`, sem guardar execuções). Cenários do simulador: `scripts/rodar_cenarios.mjs` (banco local; cada cenário num banco novo, com o resultado esperado conferido). |
+| Pull request | Action "Conferir pull request" | `scripts/verificar.mjs`: JSON válido, nomes únicos, ligações e referências `$('Nó')`, código que compila, ações do 24, nomes dos SQL, nenhum workflow apontando para o n8n antigo (`n8n.rxsync.com.br`), gravações da Central depois do Telegram, ações do 04 que o banco trata e as travas da prospecção (só o 54 com a chave da Evolution, 6 ações, prefixo `prospec-`, sem guardar execuções; no motor: modelo da IA igual ao do 10, credencial certa em cada workflow, envio só pelo token da instância depois da conferência do prefixo, sem sub-workflow, segredo do webhook conferido no banco), sub-workflow desligado e workflow ligado que chama um webhook servido por um workflow desligado (DEC-080). Cenários do simulador: `scripts/rodar_cenarios.mjs` (banco local; cada cenário num banco novo, com o resultado esperado conferido; o preparo `(antes: …)` é lido comando a comando, para um `)` dentro do SQL não cortar). |
 
 ## 01 e 02: avisos no Telegram
 
@@ -70,7 +70,7 @@ flowchart LR
 | Workflows | workflow 02 (`/notificar`) | `{categoria, texto}` com o cabeçalho de autenticação. Categoria desconhecida vai para Sistema; texto com mais de 4.000 letras é cortado. |
 | GitHub Actions | workflow 02 (`/notificar-github`) | Só o texto. O token é conferido em `config_segredos` (`deploy_token`); a categoria é sempre Alertas. |
 | workflow 02 | Telegram | Um bot por categoria; se o bot falhar, vai pelo bot reserva. |
-| workflow 02 | `central_avisos` | Depois do Telegram (**Resumir aviso (central)** → **Gravar aviso (central)**): categoria, tipo (lista fixa) e clínica, **nunca o texto**. |
+| workflow 02 | `central_avisos` | Depois do Telegram (**Resumir aviso (central)** → **Gravar aviso (central)**): categoria, tipo (lista fixa) e clínica, **nunca o texto**. A lista ganhou os tipos da prospecção (`prosp_*`, categoria vendas; lista no [mapa da Central](central.md)). |
 
 **Quem manda em cada categoria:**
 

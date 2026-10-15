@@ -1,0 +1,16 @@
+{
+  "_sobre": "Workflow 50 · busca (sql/032) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql -c \"INSERT INTO prosp_buscas (conjunto_id, versao, termo, lugar, paginas, creditos, situacao, pedida_por, pedida_em) VALUES ('CJ-0901', 1, 'ortodontista', 'Curitiba', 6, 120, 'feita', 'central', '2026-10-05 10:00-03')\"). A campanha já gastou os 120 créditos do mês: o SerpAPI não é chamado e o aviso vai para a fila (só códigos).",
+  "_espera": [
+    "Pegar página → Separar página",
+    "limite de créditos do SerpAPI no mês"
+  ],
+  "_nao_espera": [
+    "Buscar no Google Maps"
+  ],
+  "_depois_sql": "SELECT (SELECT string_agg(texto, ' | ') FROM prosp_avisos) AS avisos",
+  "inicio": "A cada 5 minutos",
+  "itens": [
+    {}
+  ],
+  "seguir": true
+}
