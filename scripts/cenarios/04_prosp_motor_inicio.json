@@ -1,10 +1,11 @@
 {
-  "_sobre": "Workflow 04 · motor da prospecção (sql/032) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql). A tela inicial traz os resultados dos últimos 7 dias, o que pede atenção e se o disparo está liberado.",
+  "_sobre": "Workflow 04 · motor da prospecção (sql/032) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql -c \"INSERT INTO prosp_custos (tipo, valor, descricao) VALUES ('fixo_mensal', 60, 'chip')\"). A tela inicial traz os resultados dos últimos 7 dias, o que pede atenção e se o disparo está liberado; e os custos guardados (sql/033), para a tela Custos.",
   "_espera": [
     "\"ultimos_7_dias\"",
     "\"para_aprovar\":1",
     "\"disparo_liberado\":true",
-    "\"avisos_na_fila\""
+    "\"avisos_na_fila\"",
+    "\"fixo_mensal\":{\"valor\":60"
   ],
   "_nao_espera": [],
   "inicio": "Webhook (central)",

@@ -27,6 +27,7 @@ flowchart LR
 | `index.html` | visitante | 41 (`/formulario-site`) | Seção de contato: pedido de demonstração (fica 180 dias em `pedidos_demonstracao`; Vendas no Telegram recebe só "Novo pedido, veja na Central"). |
 | `index.html` | visitante | `contratar.html?plano=...&ciclo=...` | Botões dos planos. Enterprise abre o formulário ("Falar com a equipe"). |
 | `contratar.html` | visitante | 20 (`/cadastro`) | Ao sair do campo e-mail: `checar_email`. Ao passar da etapa 1: o lead. No fim: o aceite, com `modalidade` teste (botão "7 dias grátis") ou contratado. |
+| `contratar.html?ref=PX-XXXXX` | lead da prospecção | 52 (`/prospeccao-clique`), 20 | Com um código válido: avisa o clique (uma vez, falha ignorada enquanto o 52 está desligado) e o cadastro leva `_origem: "prospeccao PX-XXXXX"` no lugar do `document.referrer`. Ver [marketing](marketing.md). |
 | `contratar.html` | visitante | BrasilAPI | Busca o endereço pelo CEP e a razão social pelo CNPJ. |
 | `contratar.html` | visitante | `termos/2026-10-v3.html` | Os termos aparecem num quadro, já preenchidos com os dados digitados (passados no endereço da página). A versão aceita (`2026-10-v3`) vai no aceite. |
 | `contratar.html` | visitante | 30 (`/cobrar-agora`, `/link-pagamento`) | Só na contratação paga: pede a cobrança na hora e pergunta pelo link do Asaas a cada 3 s, por até ~90 s, para mostrar "Pagar agora". |
@@ -133,3 +134,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-062](../decisoes.md#dec-062) · Entrada na Central simplificada: e-mail + senha + código no Telegram particular
 - [DEC-063](../decisoes.md#dec-063) · Recursos por clínica: o plano + liberações (rx_recursos); Enterprise não se libera
 - [DEC-068](../decisoes.md#dec-068) · Central redesenhada: seções, navegação, sistema de design "Âncora" e CSP
+- [DEC-076](../decisoes.md#dec-076) · Medição da prospecção: o que cada mensagem guarda, funil e classificação sem telefone

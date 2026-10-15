@@ -176,7 +176,7 @@ O servidor confere o nível antes de qualquer edição (`rx_central_nivel` e `rx
 | 3 | também o nome da clínica | `confirmacao_nome` igual ao nome (sem maiúsculas e acentos, `rx_texto_busca`) | `plano_trocar`, `situacao_suspender`, `cancelamento_agendar`, `preco_especial`, `cobranca_proxima_data`, `cobranca_vencimento`, `implantacao_isentar`, `pagamento_receber_dinheiro`, `teste_estender`, `link_painel_novo`, `chave_api_revogar` (nome da clínica dona da chave), `cobranca_teste_definir` |
 | — | toggle num toque, com "Desfazer" | sessão; chave "só por SQL" recusada | `ligar_chave` (menos ligar `prosp_busca` e `prosp_ia`, nível 2, e `prosp_disparo`, nível 3, DEC-078) |
 
-**Prospecção (sql/031, DEC-078):** níveis de cada ação `prosp_*` na tabela de [marketing](marketing.md#central-ações-a-página-chega-no-pr-3).
+**Prospecção (sql/031, DEC-078):** níveis de cada ação `prosp_*` na tabela de [marketing](marketing.md#central-página-e-ações).
 Desligar e pausar são sempre um toque; ativar campanha, ligar o disparo, apagar número, encerrar e trocar o número de um
 conjunto são nível 3, com o nome da campanha, do conjunto, da instância ou "Disparo de prospecção" (`rx_prosp_nome_nivel3`).
 
@@ -210,7 +210,7 @@ O 02 reconhece o tipo pelo começo do aviso (lista fixa no nó **Resumir aviso (
 
 | Categoria | Tipos |
 |---|---|
-| vendas | `cadastro_teste`, `contratacao_nova`, `mini_teste_comecou`, `mini_teste_terminou`, `pedido_demonstracao`, `pedido_demonstracao_nao_gravado`; prospecção (`sql/032`, mandados pelo 54): `prosp_numero_caiu`, `prosp_numero_conectado`, `prosp_token_aceito`, `prosp_token_recusado`, `prosp_busca`, `prosp_conjunto_pausado`, `prosp_regra`, `prosp_saiu`, `prosp_interesse`, `prosp_quer_contratar`, `prosp_recusou`, `prosp_respondeu`, `prosp_cliente`, `prosp_cadastro`, `prosp_com_voce`, `prosp_resumo_do_dia` (os nomes na página chegam no PR 3) |
+| vendas | `cadastro_teste`, `contratacao_nova`, `mini_teste_comecou`, `mini_teste_terminou`, `pedido_demonstracao`, `pedido_demonstracao_nao_gravado`; prospecção (`sql/032`, mandados pelo 54): `prosp_numero_caiu`, `prosp_numero_conectado`, `prosp_token_aceito`, `prosp_token_recusado`, `prosp_busca`, `prosp_conjunto_pausado`, `prosp_regra`, `prosp_saiu`, `prosp_interesse`, `prosp_quer_contratar`, `prosp_recusou`, `prosp_respondeu`, `prosp_cliente`, `prosp_cadastro`, `prosp_com_voce`, `prosp_resumo_do_dia` (com nome em Análise › Avisos e em Hoje, PR 3) |
 | clientes | `onboarding_enviado`, `onboarding_concluido`, `no_ar`, `teste_ambiente_criado`, `teste_fim_proximo`, `teste_encerrado`, `teste_virou_contrato`, `pago_na_implantacao`, `teste_parado` |
 | alertas | `aviso_equipe_nao_chegou`, `franquia_100`, `franquia_80`, `integracao_agenda`, `assistente_dono_falhou`, `whatsapp_caiu`, `whatsapp_voltou`, `aviso_evento_nao_entregue`, `mini_teste_teto`, `copia_n8n_parada` |
 | financeiro | `cobranca_criada`, `cobranca_faltam_dados`, `cobranca_incompleta`, `pagamento_confirmado`, `mensalidade_recebida`, `taxa_recebida`, `atraso_na_implantacao`, `pagamento_atrasado`, `pagamento_nao_identificado`, `nota_fiscal_erro`, `reativado_apos_atraso`, `valor_divergente`, `aviso_suspensao`, `suspenso`, `reativado`, `atraso_30_dias`, `contrato_encerrado`, `valor_atualizado`, `resumo_do_dia`, `troca_de_plano`, `teste_encerrado_pelo_cliente`, `pedido_cancelamento`, `cancelamento_agendado`, `cancelamento_desfeito`, `teste_quer_pagar`, `pedido_assinatura` |
