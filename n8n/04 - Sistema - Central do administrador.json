@@ -13,7 +13,7 @@
         -300
       ],
       "parameters": {
-        "content": "## Central RXSync (rxsync.com.br/central/)\n\nPainel do administrador. Lista fechada de ações no **Porteiro**; cada ação chama uma função fixa do banco (`rx_central`, `rx_central_preparar`, `rx_central_envio`; `sql/027` e `sql/028`). Nunca SQL montado com o pedido.\n\n**Não guarda execuções** (nem as com erro): passam por aqui senha e códigos.\n\n**Entrada (DEC-062):** e-mail (só o nome de usuário, conferido no banco) + senha + código de 6 dígitos sorteado no banco e mandado pelo nó **Mandar código no Telegram**, DIRETO no chat particular do Jean com o bot (chat fixo no nó, nunca pelo 02 e nunca vindo da página). O código nunca volta para a página. Sem nó TOTP e sem credencial \"TOTP Central\".\n\nDecisões: DEC-053 a DEC-062. Mapa: `docs/mapa/central.md`.",
+        "content": "## Central RXSync (rxsync.com.br/central/)\n\nPainel do administrador. Lista fechada de ações no **Porteiro**; cada ação chama uma função fixa do banco (`rx_central`, `rx_central_preparar`, `rx_central_envio`; `sql/027` e `sql/028`). Nunca SQL montado com o pedido.\n\n**Não guarda execuções** (nem as com erro): passam por aqui senha e códigos.\n\n**Entrada (DEC-062):** e-mail (só o nome de usuário, conferido no banco) + senha + código de 6 dígitos sorteado no banco e mandado pelo nó **Mandar código no Telegram**, DIRETO no chat particular do Jean com o bot (chat fixo no nó, nunca pelo 02 e nunca vindo da página). O código nunca volta para a página. Sem nó TOTP e sem credencial \"TOTP Central\".\n\n**Aba Clientes (sql/029):** edições, recursos, plano, cobrança (pela fila do 31), situação e links. E-mails para a clínica saem pelo nó **Mandar e-mail à clínica** (Resend), sempre para o e-mail do cadastro.\n\nDecisões: DEC-053 a DEC-065. Mapa: `docs/mapa/central.md`.",
         "height": 420,
         "width": 420,
         "color": 4
@@ -48,7 +48,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "// Central RXSync (sql/027 e sql/028, DEC-053 a DEC-062). Lista FECHADA de ações; cada uma vira uma função fixa do banco.\n// A sessão vem no cabeçalho x-rxsync-sessao (nunca no endereço). Este workflow não guarda execuções (senha e códigos).\nconst h = $json.headers || {};\nconst b = $json.body || {};\nconst acao = String(b.acao || '').trim();\n// MANDA_CODIGO: o banco sorteia um código e o 04 o manda no Telegram (entrar = e-mail + senha; senha_pedir = criar ou\n// trocar a senha). As outras vão direto para rx_central.\nconst MANDA_CODIGO = ['entrar', 'senha_pedir'];\nconst DIRETAS = ['estado', 'entrar_codigo', 'senha_nova', 'config', 'ligar_chave', 'sair', 'sair_todos', 'encerrar_sessao', 'inicio', 'clientes', 'cliente', 'dinheiro', 'uso', 'sistema', 'avisos', 'funil', 'sessoes', 'funil_completo', 'registro', 'chaves_api', 'agregados', 'editar_limites', 'reenviar_onboarding', 'chave_api_criar', 'chave_api_revogar', 'aviso_destino_definir', 'aviso_destino_desligar', 'desfazer'];\nconst recusa = m => [{ json: { caminho: 'recusar', r: { resposta: { ok: false, mensagem: m } } } }];\nif (h['x-rxsync-origem'] !== 'rxsync-site-2026') return recusa('Requisição não reconhecida.');\nif (![...MANDA_CODIGO, ...DIRETAS].includes(acao)) return recusa('Ação inválida.');\nconst dados = (b.dados && typeof b.dados === 'object' && !Array.isArray(b.dados)) ? b.dados : {};\nif (JSON.stringify(dados).length > 4000) return recusa('Pedido grande demais.');\nconst sessao = String(h['x-rxsync-sessao'] || '').trim().toLowerCase();\nif (sessao && !/^[0-9a-f]{64}$/.test(sessao)) return recusa('Sessão inválida. Entre de novo.');\n// IP de quem chamou (o proxy do servidor põe nos cabeçalhos) e aparelho resumido. O iPad se apresenta como Mac no\n// Safari; a página manda a dica x-rxsync-aparelho (iPad, iPhone, Mac...), conferida contra uma lista.\nconst ip = String(h['x-real-ip'] || String(h['x-forwarded-for'] || '').split(',')[0] || '').trim().slice(0, 45);\nconst ua = String(h['user-agent'] || '');\nconst dica = String(h['x-rxsync-aparelho'] || '');\nconst APARELHOS = ['iPad', 'iPhone', 'Mac', 'Android', 'Windows', 'Linux'];\nconst aparelho = APARELHOS.includes(dica) ? dica : /iPad/.test(ua) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android'\n  : /Macintosh/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : 'outro';\nconst nav = /CriOS|Chrome\\//.test(ua) ? 'Chrome' : /FxiOS|Firefox\\//.test(ua) ? 'Firefox' : /EdgiOS|Edg\\//.test(ua) ? 'Edge' : /Safari\\//.test(ua) ? 'Safari' : 'navegador ?';\nconst app = h['x-rxsync-app'] === 'sim' ? ' (app)' : '';\nreturn [{ json: { caminho: MANDA_CODIGO.includes(acao) ? 'codigo' : 'direto', acao, sessao, dados, ip, nav: aparelho + ' · ' + nav + app } }];"
+        "jsCode": "// Central RXSync (sql/027 a sql/029, DEC-053 a DEC-065). Lista FECHADA de ações; cada uma vira uma função fixa do banco.\n// A sessão vem no cabeçalho x-rxsync-sessao (nunca no endereço). Este workflow não guarda execuções (senha e códigos).\nconst h = $json.headers || {};\nconst b = $json.body || {};\nconst acao = String(b.acao || '').trim();\n// MANDA_CODIGO: o banco sorteia um código e o 04 o manda no Telegram (entrar = e-mail + senha; senha_pedir = criar ou\n// trocar a senha). As outras vão direto para rx_central.\nconst MANDA_CODIGO = ['entrar', 'senha_pedir'];\nconst DIRETAS = ['estado', 'entrar_codigo', 'senha_nova', 'config', 'ligar_chave', 'sair', 'sair_todos', 'encerrar_sessao', 'inicio', 'clientes', 'cliente', 'dinheiro', 'uso', 'sistema', 'avisos', 'funil', 'sessoes', 'funil_completo', 'registro', 'chaves_api', 'agregados', 'editar_limites', 'reenviar_onboarding', 'chave_api_criar', 'chave_api_revogar', 'aviso_destino_definir', 'aviso_destino_desligar', 'desfazer',\n  // Aba Clientes (sql/029, DEC-063 a DEC-065)\n  'cliente_sensivel', 'cliente_editar_empresa', 'cliente_editar_assistente', 'cliente_editar_configuracoes', 'cliente_editar_recursos', 'franquia_aviso_registrar', 'recurso_liberar', 'recurso_revogar', 'plano_trocar', 'preco_especial', 'cobranca_proxima_data', 'cobranca_vencimento', 'implantacao_isentar', 'pagamento_receber_dinheiro', 'asaas_foto_atualizar', 'teste_estender', 'cobranca_teste_definir', 'situacao_suspender', 'situacao_reativar', 'situacao_pausar', 'situacao_retomar', 'cancelamento_agendar', 'cancelamento_desfazer', 'link_painel_reenviar', 'link_painel_novo', 'link_conectar_reenviar', 'chave_api_limites'];\nconst recusa = m => [{ json: { caminho: 'recusar', r: { resposta: { ok: false, mensagem: m } } } }];\nif (h['x-rxsync-origem'] !== 'rxsync-site-2026') return recusa('Requisição não reconhecida.');\nif (![...MANDA_CODIGO, ...DIRETAS].includes(acao)) return recusa('Ação inválida.');\nconst dados = (b.dados && typeof b.dados === 'object' && !Array.isArray(b.dados)) ? b.dados : {};\n// Edição da assistente pode levar textos grandes (informações extras até 20.000 letras).\nif (JSON.stringify(dados).length > 24000) return recusa('Pedido grande demais.');\nconst sessao = String(h['x-rxsync-sessao'] || '').trim().toLowerCase();\nif (sessao && !/^[0-9a-f]{64}$/.test(sessao)) return recusa('Sessão inválida. Entre de novo.');\n// IP de quem chamou (o proxy do servidor põe nos cabeçalhos) e aparelho resumido. O iPad se apresenta como Mac no\n// Safari; a página manda a dica x-rxsync-aparelho (iPad, iPhone, Mac...), conferida contra uma lista.\nconst ip = String(h['x-real-ip'] || String(h['x-forwarded-for'] || '').split(',')[0] || '').trim().slice(0, 45);\nconst ua = String(h['user-agent'] || '');\nconst dica = String(h['x-rxsync-aparelho'] || '');\nconst APARELHOS = ['iPad', 'iPhone', 'Mac', 'Android', 'Windows', 'Linux'];\nconst aparelho = APARELHOS.includes(dica) ? dica : /iPad/.test(ua) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android'\n  : /Macintosh/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : 'outro';\nconst nav = /CriOS|Chrome\\//.test(ua) ? 'Chrome' : /FxiOS|Firefox\\//.test(ua) ? 'Firefox' : /EdgiOS|Edg\\//.test(ua) ? 'Edge' : /Safari\\//.test(ua) ? 'Safari' : 'navegador ?';\nconst app = h['x-rxsync-app'] === 'sim' ? ' (app)' : '';\nreturn [{ json: { caminho: MANDA_CODIGO.includes(acao) ? 'codigo' : 'direto', acao, sessao, dados, ip, nav: aparelho + ' · ' + nav + app } }];"
       }
     },
     {
@@ -152,7 +152,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Ações que não mandam código (estado, código digitado, senha nova, telas, edições, chaves, sair). Função fixa: rx_central (sql/028).\nSELECT rx_central($1::text, $2::text, $3::jsonb, $4::text, $5::text) AS r;",
+        "query": "-- Ações que não mandam código (estado, código digitado, senha nova, telas, edições, chaves, sair, aba Clientes). Função fixa: rx_central (sql/029).\nSELECT rx_central($1::text, $2::text, $3::jsonb, $4::text, $5::text) AS r;",
         "options": {
           "queryReplacement": "={{ [ $json.acao, $json.sessao, JSON.stringify($json.dados), $json.ip, $json.nav ] }}"
         }
@@ -369,6 +369,82 @@
           }
         }
       }
+    },
+    {
+      "id": "7662331c-e8e7-4cc1-9b59-3f7b4becddfa",
+      "name": "Tem e-mail para a clínica?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        920,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0f1e2c96-a77b-4a40-81da-49dbfd65c78e",
+              "leftValue": "={{ ($json.r && $json.r.email_clinica && $json.r.email_clinica.para) || '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "ba054079-b81f-424d-a360-353ff0a4e490",
+      "name": "Mandar e-mail à clínica",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1140,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$json.r.email_clinica.para], reply_to: 'contato@rxsync.com.br', subject: $json.r.email_clinica.assunto, html: $json.r.email_clinica.html }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "go96Vh6kalFyVktS",
+          "name": "Resend"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "notes": "O destino é sempre o e-mail do cadastro, montado no banco (rx_central_email); nunca o que vem da página. O link com o token vai só aqui (o 04 não guarda execuções)."
+    },
+    {
+      "id": "d0d7b3eb-d552-4ac4-8a1e-0bb200440bc1",
+      "name": "Depois do e-mail",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1360,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Volta para a resposta do banco. Se o Resend falhou, avisa no Telegram e na página (sem o e-mail nem o link).\nconst r = { ...($('Executar ação').first().json.r || {}) };\nif ($json.error) {\n  r.telegram = (r.telegram ? r.telegram + '\\n' : '') + '⚠️ O e-mail para a clínica não saiu (Resend).';\n  r.resposta = { ...(r.resposta || {}), aviso_email: 'O e-mail para a clínica não saiu. Tente de novo.' };\n}\ndelete r.email_clinica;\nreturn [{ json: { r } }];"
+      }
     }
   ],
   "connections": {
@@ -423,7 +499,7 @@
       "main": [
         [
           {
-            "node": "Juntar resposta",
+            "node": "Tem e-mail para a clínica?",
             "type": "main",
             "index": 0
           }
@@ -511,6 +587,46 @@
       ]
     },
     "Registrar envio": {
+      "main": [
+        [
+          {
+            "node": "Juntar resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem e-mail para a clínica?": {
+      "main": [
+        [
+          {
+            "node": "Mandar e-mail à clínica",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Juntar resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mandar e-mail à clínica": {
+      "main": [
+        [
+          {
+            "node": "Depois do e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Depois do e-mail": {
       "main": [
         [
           {

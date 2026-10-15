@@ -1,0 +1,8 @@
+{
+  "_sobre": "Workflow 31: rodada de 15 minutos com a fila de pedidos VAZIA (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql e psql -c 'DELETE FROM central_pedidos_asaas'). Esperado: o caminho para em 'Pegar pedidos ao Asaas' (nenhuma linha): NENHUM nó 'Pedir ao Asaas' roda, nenhuma chamada ao Asaas.",
+  "inicio": "A cada 15 minutos (pedidos da Central)",
+  "itens": [
+    {}
+  ],
+  "seguir": true
+}

@@ -1,0 +1,35 @@
+{
+  "_sobre": "Workflow 30 (Entender evento): pagamento de clínica suspensa pelo 31 antes do sql/029 (suspensao_motivo vazio). Esperado: reativar (como hoje).",
+  "inicio": "Entender evento",
+  "ate": "Entender evento",
+  "itens": [
+    {
+      "cliente_id": "CLI-T30",
+      "status": "Suspenso",
+      "ativo": "NAO",
+      "modalidade": "contratado",
+      "nome_exibicao": "X",
+      "email": "x@exemplo.com",
+      "asaas_cliente_id": "cus_30",
+      "valor_mensal": "299",
+      "suspenso_em": "2026-10-01",
+      "suspensao_motivo": ""
+    }
+  ],
+  "fixos": {
+    "Webhook (Asaas)": [
+      {
+        "body": {
+          "event": "PAYMENT_CONFIRMED",
+          "payment": {
+            "id": "pay_1",
+            "customer": "cus_30",
+            "value": 299,
+            "billingType": "PIX",
+            "externalReference": "CLI-T30"
+          }
+        }
+      }
+    ]
+  }
+}

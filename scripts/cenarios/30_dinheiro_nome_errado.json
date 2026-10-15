@@ -1,0 +1,33 @@
+{
+  "_sobre": "Workflow 30 (Entender evento): aviso com nome parecido ('PAYMENT_RECEIVED_CASH'). Esperado: nada (nenhuma saída): nada é marcado como pago.",
+  "inicio": "Entender evento",
+  "ate": "Entender evento",
+  "itens": [
+    {
+      "cliente_id": "CLI-T30",
+      "status": "Ativo",
+      "ativo": "SIM",
+      "modalidade": "contratado",
+      "nome_exibicao": "X",
+      "email": "x@exemplo.com",
+      "asaas_cliente_id": "cus_30",
+      "valor_mensal": "299"
+    }
+  ],
+  "fixos": {
+    "Webhook (Asaas)": [
+      {
+        "body": {
+          "event": "PAYMENT_RECEIVED_CASH",
+          "payment": {
+            "id": "pay_1",
+            "customer": "cus_30",
+            "value": 299,
+            "billingType": "PIX",
+            "externalReference": "CLI-T30"
+          }
+        }
+      }
+    ]
+  }
+}

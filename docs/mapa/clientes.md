@@ -52,9 +52,9 @@ stateDiagram-v2
 | Origem | Destino | O que passa |
 |---|---|---|
 | Lead sem aceite | Aceite registrado / Em teste | 20: o aceite grava `_aceite_termos`, `versao_termos`, IP e data. `modalidade` = `contratado` ou `teste`. `ativo` começa `NAO`. |
-| Aceite registrado | Pago | 30: o Asaas confirma o primeiro pagamento (o valor é conferido). Também pode ser marcado à mão. |
+| Aceite registrado | Pago | 30: o Asaas confirma o primeiro pagamento (o valor é conferido). Pela Central, "recebido em dinheiro" vai ao Asaas (fila do 31) e o 30 marca quando o aviso chega (DEC-064). |
 | Pago / Em teste | Aguardando dados | 21: gera o `token_onboarding` (vale 7 dias) e manda o link do `onboarding.html` por e-mail. |
-| Aguardando dados | Em implantação | 22: grava o conteúdo da assistente, a grade e a FAQ, cria `instancia_evolution` e `token_conexao` e manda o link do `conectar.html`. |
+| Aguardando dados | Em implantação | 22: grava o conteúdo da assistente, a grade e a FAQ, cria `instancia_evolution` e `token_conexao` (28 caracteres sorteados no banco, nó "Sortear token de conexão", `rx_token_28`; antes `Math.random`) e manda o link do `conectar.html`. |
 | Em implantação | Ativo | 23: o WhatsApp conectou; grava `inbox_id`, `numero_whatsapp`, `data_golive`, `token_autoedicao`, `ativo = 'SIM'` e, no teste, `trial_fim` (go-live + 7 dias). Liga a FAQ e manda o e-mail com o link do painel. |
 | Ativo (teste) | Teste encerrado | 25: depois do `trial_fim`, a partir das 8h, `ativo = 'NAO'` e e-mail de cobrança. Aviso 2 dias antes. |
 | Teste encerrado | Ativo | 30 marca `Pago`; 25 religa (ou só converte em contrato, se não tinha ido ao ar). |
@@ -114,7 +114,7 @@ flowchart LR
 |---|---|---|
 | Painel, 13 e 26 | 24 (`/autoedicao`) | `{acao, token, dados}` com o cabeçalho `x-rxsync-origem`. O Porteiro aceita uma lista fechada de 45 ações e um token de 28 letras. A clínica vem do `token_autoedicao`, nunca do pedido. |
 | 24 (`reenviar`) | `cadastro`, Resend | Recuperar o link do painel pelo e-mail. |
-| 24 (`abrir`, `salvar`) | `cadastro` | Abre as configurações; salva só os 70 campos editáveis (conteúdo, regras da agenda, `func_*`, pesquisa, relacionamento, assistente do dono), com limite de tamanho e regras de plano. Mudou o e-mail: atualiza no Asaas. Pedido de ajuda com a agenda vai a Suporte. |
+| 24 (`abrir`, `salvar`) | `cadastro` | Abre as configurações; salva só os 70 campos editáveis (conteúdo, regras da agenda, `func_*`, pesquisa, relacionamento, assistente do dono), com limite de tamanho e regras de plano (pela `rx_recursos`, que já conta as liberações; a resposta do `abrir` traz `recursos`). Mudou o e-mail: atualiza no Asaas. Pedido de ajuda com a agenda vai a Suporte. |
 | 24 (`agenda_*`) | `agendamentos`, `grade_horarios`, `grade_medicos`, `medicos`, `tipos_consulta`, `funcoes_medico`, `perguntas_preconsulta`, `feriados_config`, `documentos_recebidos`, `fila_espera` | 25 ações de agenda (detalhe por tela no [painel.md](painel.md)). Consultas novas ganham paciente; confere grade, conflito e médico com as mesmas funções da IA. Alterações vão a Painel. |
 | 24 (`paciente_*`) | `rx_paciente_painel` | 10 ações da aba Pacientes, só fora do Essencial. |
 | 24 (`indicadores`) | Postgres e Chatwoot | Números do período (consultas, cancelamentos, fila, pesquisa, uso) e o resumo de conversas do relatório do Chatwoot. |
@@ -192,6 +192,10 @@ Só anotações; nada foi corrigido.
 9. **Asaas no sandbox** em 24 e 25 (ver [README](README.md), ponto 3).
 10. **Plano Enterprise da RXSync:** hoje o único sistema ligado à API, segundo o `docs/api.md`, é o painel de um projeto
     Enterprise.
+11. **Token do painel ainda com `Math.random`.** O 22 passou a sortear o `token_conexao` no banco (DEC-065), mas o 23
+    ainda gera o `token_autoedicao` com `Math.random`. O "token novo do painel" pela Central já usa o banco.
+12. **Regras de cada campo em dois lugares.** O 24 ("Validar e montar") e a `rx_central_validar` (`sql/029`, Central)
+    têm as mesmas regras; mudou uma, muda a outra (decisão I).
 
 ## Decisões
 
@@ -206,3 +210,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-038](../decisoes.md#dec-038) · Fim do teste ou do contrato apaga todos os dados da clínica
 - [DEC-039](../decisoes.md#dec-039) · A API não avisa "paciente alterado"
 - [DEC-046](../decisoes.md#dec-046) · Token do Chatwoot guardado no banco
+- [DEC-063](../decisoes.md#dec-063) · Recursos por clínica: o plano + liberações (rx_recursos); Enterprise não se libera
+- [DEC-065](../decisoes.md#dec-065) · Cadastro, situação e links pela Central: cópia fixa do aceite, dados sensíveis à parte, suspensão com motivo

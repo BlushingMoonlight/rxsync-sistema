@@ -59,7 +59,7 @@
         976
       ],
       "parameters": {
-        "jsCode": "// ASAAS — endereço da API. Sandbox: https://api-sandbox.asaas.com/v3 · Produção: https://api.asaas.com/v3\n// Para ir para produção, troque nos 5 lugares da nota \"Sair do sandbox\" (workflow 30).\nreturn [{ json: { api: 'https://api-sandbox.asaas.com/v3' } }];"
+        "jsCode": "// ASAAS — endereço da API. Sandbox: https://api-sandbox.asaas.com/v3 · Produção: https://api.asaas.com/v3\n// Para ir para produção, troque nos 6 lugares da nota \"Sair do sandbox\" (workflow 30).\nreturn [{ json: { api: 'https://api-sandbox.asaas.com/v3' } }];"
       }
     },
     {
@@ -97,7 +97,7 @@
         976
       ],
       "parameters": {
-        "jsCode": "// Gestão diária dos assinantes: atraso, suspensão, reativação, cancelamento agendado, troca de valor e resumo.\n// Regras da Cláusula 11.7: aviso com 5 dias de antecedência e suspensão a partir de 10 dias de atraso.\nconst norm = v => String(v == null ? '' : v).trim();\nconst valorBR = v => { let s = norm(v).replace(/[^\\d.,]/g, ''); if (s.includes(',')) s = s.replace(/\\./g, '').replace(',', '.'); const n = Number(s); return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0; };\nconst hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });\nconst diaIso = x => { const t = norm(x); let m = t.match(/^(\\d{4})-(\\d{2})-(\\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`; m = t.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : ''; };\nconst dias = (a, b) => Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 86400000);   // b - a\nconst maisDias = (iso, d) => { const x = new Date(iso + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + d); return x.toISOString().slice(0, 10); };\nconst br = iso => String(iso || '').split('-').reverse().join('/');\n\nconst cfg = $('Config').first().json;\nconst resp = $('Cobranças vencidas').first().json || {};\nconst vencidas = resp.data || [];\nconst porCliente = {};\nfor (const p of vencidas) (porCliente[p.customer] = porCliente[p.customer] || []).push(p);\n\nconst linhas = $('Ler cadastros').all().map(i => i.json).filter(l => l && l.cliente_id);\nconst saida = [];\nconst resumo = { ativos: 0, mrr: 0, teste: 0, implantacao: 0, atrasados: [], suspensos: [], cancelamentos: [] };\n\nfor (const l of linhas) {\n  const status = norm(l.status), modalidade = norm(l.modalidade).toLowerCase(), ativo = norm(l.ativo).toUpperCase() === 'SIM';\n  if (status === 'Dados apagados' || status === 'Cancelado') {\n    const ce = diaIso(l.cancelar_em);\n    // 15 dias depois do encerramento (cláusula 19.3): apaga os dados de atendimento. \">= 15\" e não \"=== 15\":\n    // se o workflow falhar num dia, apaga no seguinte. Depois disso o status vira \"Dados apagados\" e não repete.\n    if (status === 'Cancelado' && ce && dias(ce, hoje) >= 15)\n      saida.push({ json: { acao: 'lembrar_exclusao', cliente_id: l.cliente_id, nome_exibicao: norm(l.nome_exibicao), hoje,\n        instancia: norm(l.instancia_evolution), inbox_whatsapp: norm(l.inbox_id_whatsapp) || norm(l.inbox_id), inbox_teste: norm(l.inbox_id_teste) } });\n    continue;\n  }\n  const nome = norm(l.nome_exibicao) || norm(l.razao_social);\n  const base = { cliente_id: l.cliente_id, nome_exibicao: nome, email: norm(l.email), representante: norm(l.representante_nome) || nome, api: cfg.api, hoje };\n\n  // resumo\n  if (modalidade === 'teste' && ativo) resumo.teste++;\n  if (modalidade === 'contratado' && ativo) {\n    resumo.ativos++;\n    const v = valorBR(l.valor_mensal);\n    resumo.mrr += norm(l._forma_pagamento).toLowerCase() === 'avista' ? v / 12 : v;\n  }\n  if (modalidade === 'contratado' && !norm(l.data_golive) && ['Pago', 'Aguardando dados', 'Em implantação'].includes(status)) resumo.implantacao++;\n\n  // cancelamento agendado (você escreve a data em cancelar_em depois de confirmar o pedido)\n  const cancelarEm = diaIso(l.cancelar_em);\n  if (cancelarEm) resumo.cancelamentos.push(`${nome} em ${br(cancelarEm)}`);\n  if (cancelarEm && cancelarEm <= hoje) {\n    saida.push({ json: { ...base, acao: 'cancelar', asaas_assinatura_id: norm(l.asaas_assinatura_id), cancelar_em: cancelarEm, instancia: norm(l.instancia_evolution), apagar_em: br(maisDias(hoje, 15)) } });\n    continue;\n  }\n\n  // troca de plano: valor do cadastro diferente do valor da assinatura no Asaas\n  const assinatura = norm(l.asaas_assinatura_id), valor = valorBR(l.valor_mensal), valorAsaas = valorBR(l.asaas_valor);\n  if (assinatura && valor > 0) {\n    if (!norm(l.asaas_valor)) saida.push({ json: { ...base, acao: 'iniciar_valor', valor } });\n    else if (valor !== valorAsaas) saida.push({ json: { ...base, acao: 'atualizar_valor', asaas_assinatura_id: assinatura, valor, valor_antigo: valorAsaas } });\n  }\n\n  // atraso\n  const minhas = (porCliente[norm(l.asaas_cliente_id)] || []).slice().sort((a, b) => String(a.dueDate).localeCompare(String(b.dueDate)));\n  const aviso = diaIso(l.inadimplencia_aviso), suspenso = diaIso(l.suspenso_em);\n  if (!minhas.length) {\n    if (suspenso) saida.push({ json: { ...base, acao: 'reativar' } });            // pagou e o webhook não pegou\n    else if (aviso) saida.push({ json: { ...base, acao: 'limpar_aviso' } });       // pagou dentro do prazo\n    continue;\n  }\n  const maisAntiga = minhas[0];\n  const atraso = dias(maisAntiga.dueDate, hoje);\n  const total = minhas.reduce((s, p) => s + Number(p.value || 0), 0);\n  const info = { ...base, atraso, vencimento: maisAntiga.dueDate, total: total.toFixed(2).replace('.', ','), link: maisAntiga.invoiceUrl || '', qtd: minhas.length };\n  resumo.atrasados.push(`${nome}: ${atraso} dia(s), R$ ${info.total}`);\n  if (suspenso) {\n    resumo.suspensos.push(`${nome} desde ${br(suspenso)}`);\n    if (atraso === 30) saida.push({ json: { ...info, acao: 'alerta_encerrar' } });\n    continue;\n  }\n  const podeSuspender = modalidade === 'contratado' && ativo && status === 'Ativo';\n  if (!aviso && atraso >= 5) {\n    if (podeSuspender) saida.push({ json: { ...info, acao: 'avisar_suspensao', suspende_em: br(maisDias(hoje, 5)) } });\n    else if (atraso === 5) saida.push({ json: { ...info, acao: 'alerta_atraso' } });   // em implantação etc.: só avisa você, uma vez\n  }\n  else if (aviso && podeSuspender && atraso >= 10 && dias(aviso, hoje) >= 5) saida.push({ json: { ...info, acao: 'suspender' } });\n}\n\nif (resp.hasMore) resumo.atrasados.push('⚠️ Há mais de 100 cobranças vencidas no Asaas; só as 100 primeiras foram analisadas.');\nsaida.push({ json: { acao: 'resumo', hoje, ...resumo, mrr: resumo.mrr.toFixed(2).replace('.', ',') } });\nreturn saida;\n"
+        "jsCode": "// Gestão diária dos assinantes: atraso, suspensão, reativação, cancelamento agendado, troca de valor e resumo.\n// Regras da Cláusula 11.7: aviso com 5 dias de antecedência e suspensão a partir de 10 dias de atraso.\nconst norm = v => String(v == null ? '' : v).trim();\nconst valorBR = v => { let s = norm(v).replace(/[^\\d.,]/g, ''); if (s.includes(',')) s = s.replace(/\\./g, '').replace(',', '.'); const n = Number(s); return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0; };\nconst hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });\nconst diaIso = x => { const t = norm(x); let m = t.match(/^(\\d{4})-(\\d{2})-(\\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`; m = t.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : ''; };\nconst dias = (a, b) => Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 86400000);   // b - a\nconst maisDias = (iso, d) => { const x = new Date(iso + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + d); return x.toISOString().slice(0, 10); };\nconst br = iso => String(iso || '').split('-').reverse().join('/');\n\nconst cfg = $('Config').first().json;\nconst resp = $('Cobranças vencidas').first().json || {};\nconst vencidas = resp.data || [];\nconst porCliente = {};\nfor (const p of vencidas) (porCliente[p.customer] = porCliente[p.customer] || []).push(p);\n\nconst linhas = $('Ler cadastros').all().map(i => i.json).filter(l => l && l.cliente_id);\nconst saida = [];\nconst resumo = { ativos: 0, mrr: 0, teste: 0, implantacao: 0, atrasados: [], suspensos: [], cancelamentos: [] };\n\nfor (const l of linhas) {\n  const status = norm(l.status), modalidade = norm(l.modalidade).toLowerCase(), ativo = norm(l.ativo).toUpperCase() === 'SIM';\n  if (status === 'Dados apagados' || status === 'Cancelado') {\n    const ce = diaIso(l.cancelar_em);\n    // 15 dias depois do encerramento (cláusula 19.3): apaga os dados de atendimento. \">= 15\" e não \"=== 15\":\n    // se o workflow falhar num dia, apaga no seguinte. Depois disso o status vira \"Dados apagados\" e não repete.\n    if (status === 'Cancelado' && ce && dias(ce, hoje) >= 15)\n      saida.push({ json: { acao: 'lembrar_exclusao', cliente_id: l.cliente_id, nome_exibicao: norm(l.nome_exibicao), hoje,\n        instancia: norm(l.instancia_evolution), inbox_whatsapp: norm(l.inbox_id_whatsapp) || norm(l.inbox_id), inbox_teste: norm(l.inbox_id_teste) } });\n    continue;\n  }\n  const nome = norm(l.nome_exibicao) || norm(l.razao_social);\n  const base = { cliente_id: l.cliente_id, nome_exibicao: nome, email: norm(l.email), representante: norm(l.representante_nome) || nome, api: cfg.api, hoje };\n\n  // resumo\n  if (modalidade === 'teste' && ativo) resumo.teste++;\n  if (modalidade === 'contratado' && ativo) {\n    resumo.ativos++;\n    const v = valorBR(l.valor_mensal);\n    resumo.mrr += norm(l._forma_pagamento).toLowerCase() === 'avista' ? v / 12 : v;\n  }\n  if (modalidade === 'contratado' && !norm(l.data_golive) && ['Pago', 'Aguardando dados', 'Em implantação'].includes(status)) resumo.implantacao++;\n\n  // cancelamento agendado (você escreve a data em cancelar_em depois de confirmar o pedido)\n  const cancelarEm = diaIso(l.cancelar_em);\n  if (cancelarEm) resumo.cancelamentos.push(`${nome} em ${br(cancelarEm)}`);\n  if (cancelarEm && cancelarEm <= hoje) {\n    saida.push({ json: { ...base, acao: 'cancelar', asaas_assinatura_id: norm(l.asaas_assinatura_id), cancelar_em: cancelarEm, instancia: norm(l.instancia_evolution), apagar_em: br(maisDias(hoje, 15)) } });\n    continue;\n  }\n\n  // troca de plano: valor do cadastro diferente do valor da assinatura no Asaas\n  const assinatura = norm(l.asaas_assinatura_id), valor = valorBR(l.valor_mensal), valorAsaas = valorBR(l.asaas_valor);\n  if (assinatura && valor > 0) {\n    if (!norm(l.asaas_valor)) saida.push({ json: { ...base, acao: 'iniciar_valor', valor } });\n    else if (valor !== valorAsaas) saida.push({ json: { ...base, acao: 'atualizar_valor', asaas_assinatura_id: assinatura, valor, valor_antigo: valorAsaas } });\n  }\n\n  // atraso\n  const minhas = (porCliente[norm(l.asaas_cliente_id)] || []).slice().sort((a, b) => String(a.dueDate).localeCompare(String(b.dueDate)));\n  const aviso = diaIso(l.inadimplencia_aviso), suspenso = diaIso(l.suspenso_em);\n  const motivoSusp = norm(l.suspensao_motivo).toLowerCase(), reativaSozinho = !motivoSusp || motivoSusp === 'inadimplencia';\n  if (!minhas.length) {\n    // Suspensão à mão pela equipe (sql/029, suspensao_motivo = equipe) não volta sozinha. Vazio conta como inadimplência.\n    if (suspenso && reativaSozinho) saida.push({ json: { ...base, acao: 'reativar' } });            // pagou e o webhook não pegou\n    else if (aviso) saida.push({ json: { ...base, acao: 'limpar_aviso' } });       // pagou dentro do prazo\n    continue;\n  }\n  const maisAntiga = minhas[0];\n  const atraso = dias(maisAntiga.dueDate, hoje);\n  const total = minhas.reduce((s, p) => s + Number(p.value || 0), 0);\n  const info = { ...base, atraso, vencimento: maisAntiga.dueDate, total: total.toFixed(2).replace('.', ','), link: maisAntiga.invoiceUrl || '', qtd: minhas.length };\n  resumo.atrasados.push(`${nome}: ${atraso} dia(s), R$ ${info.total}`);\n  if (suspenso) {\n    resumo.suspensos.push(`${nome} desde ${br(suspenso)}${reativaSozinho ? '' : ' (pela equipe)'}`);\n    if (atraso === 30) saida.push({ json: { ...info, acao: 'alerta_encerrar' } });\n    continue;\n  }\n  const podeSuspender = modalidade === 'contratado' && ativo && status === 'Ativo';\n  if (!aviso && atraso >= 5) {\n    if (podeSuspender) saida.push({ json: { ...info, acao: 'avisar_suspensao', suspende_em: br(maisDias(hoje, 5)) } });\n    else if (atraso === 5) saida.push({ json: { ...info, acao: 'alerta_atraso' } });   // em implantação etc.: só avisa você, uma vez\n  }\n  else if (aviso && podeSuspender && atraso >= 10 && dias(aviso, hoje) >= 5) saida.push({ json: { ...info, acao: 'suspender' } });\n}\n\nif (resp.hasMore) resumo.atrasados.push('⚠️ Há mais de 100 cobranças vencidas no Asaas; só as 100 primeiras foram analisadas.');\nsaida.push({ json: { acao: 'resumo', hoje, ...resumo, mrr: resumo.mrr.toFixed(2).replace('.', ',') } });\nreturn saida;\n"
       }
     },
     {
@@ -505,7 +505,7 @@
         "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
         "options": {
           "queryBatching": "independently",
-          "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($json.cliente_id)), \"ativo\": (v => v == null ? '' : v)(\"NAO\"), \"status\": (v => v == null ? '' : v)(\"Suspenso\"), \"suspenso_em\": (v => v == null ? '' : v)(($json.hoje)) }) ] }}"
+          "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($json.cliente_id)), \"ativo\": (v => v == null ? '' : v)(\"NAO\"), \"status\": (v => v == null ? '' : v)(\"Suspenso\"), \"suspenso_em\": (v => v == null ? '' : v)(($json.hoje)), \"suspensao_motivo\": (v => v == null ? '' : v)(\"inadimplencia\") }) ] }}"
         }
       },
       "credentials": {
@@ -612,7 +612,7 @@
         "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
         "options": {
           "queryBatching": "independently",
-          "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($json.cliente_id)), \"ativo\": (v => v == null ? '' : v)(\"SIM\"), \"status\": (v => v == null ? '' : v)(\"Ativo\"), \"suspenso_em\": (v => v == null ? '' : v)(\"\"), \"inadimplencia_aviso\": (v => v == null ? '' : v)(\"\") }) ] }}"
+          "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($json.cliente_id)), \"ativo\": (v => v == null ? '' : v)(\"SIM\"), \"status\": (v => v == null ? '' : v)(\"Ativo\"), \"suspenso_em\": (v => v == null ? '' : v)(\"\"), \"inadimplencia_aviso\": (v => v == null ? '' : v)(\"\"), \"suspensao_motivo\": (v => v == null ? '' : v)(\"\") }) ] }}"
         }
       },
       "credentials": {
@@ -1106,7 +1106,7 @@
         0
       ],
       "parameters": {
-        "content": "## Gestão diária de assinantes\nAtraso, aviso de suspensão, suspensão, reativação, cancelamento agendado, troca de valor e resumo no Telegram.",
+        "content": "## Gestão diária de assinantes\nAtraso, aviso de suspensão, suspensão, reativação, cancelamento agendado, troca de valor e resumo no Telegram.\n\n**Central RXSync (sql/029):** às 8h10 também tira a foto das cobranças de cada clínica (só leitura). A cada 15 minutos executa os pedidos da Central ao Asaas (fila central_pedidos_asaas); fila vazia = nenhuma chamada. Suspensão com motivo \"equipe\" não é reativada sozinha (vazio = inadimplência).",
         "height": 2100,
         "width": 2900,
         "color": 7
@@ -1480,6 +1480,409 @@
           "name": "Postgres RXSync"
         }
       }
+    },
+    {
+      "id": "477c27ae-36bb-4a1d-b224-23dd465dc68d",
+      "name": "Quem fotografar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        2160
+      ],
+      "parameters": {
+        "jsCode": "// Foto diária das cobranças do Asaas para a Central (sql/029, DEC-064): só leitura (GET), uma por clínica com cliente no\n// Asaas, fora a interna e as com os dados apagados. As 20 cobranças mais novas de cada uma.\nconst api = $json.api;\nconst norm = v => String(v == null ? '' : v).trim();\nreturn $('Ler cadastros').all().map(i => i.json)\n  .filter(l => l && l.cliente_id && /^[A-Za-z0-9_-]{3,60}$/.test(norm(l.asaas_cliente_id)) && norm(l.interna) !== 'SIM' && norm(l.status) !== 'Dados apagados')\n  .map(l => ({ json: { cliente_id: l.cliente_id, url: `${api}/payments?customer=${norm(l.asaas_cliente_id)}&limit=20` } }));"
+      }
+    },
+    {
+      "id": "a1d8eaae-b2d8-41ca-bb93-bb3b2f0301b2",
+      "name": "Ler cobranças do Asaas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1184,
+        2160
+      ],
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "tpM6JdCUzx0Nx4Js",
+          "name": "Asaas Sandbox"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "672ceb0c-25d1-4ff9-acdb-b0e38afec11d",
+      "name": "Resumir foto",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1408,
+        2160
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Resume a resposta do Asaas (sem nome, e-mail ou documento) para a foto da Central.\nconst resumir = lista => (Array.isArray(lista) ? lista : []).slice(0, 20).map(p => ({\n  id: String(p.id || ''), status: String(p.status || ''), valor: Number(p.value || 0), vencimento: String(p.dueDate || ''),\n  pago_em: String(p.paymentDate || p.clientPaymentDate || ''), forma: String(p.billingType || ''), assinatura: String(p.subscription || ''),\n  taxa: String(p.externalReference || '').startsWith('taxa:'), descricao: String(p.description || '').slice(0, 80)\n}));\nconst q = $('Quem fotografar').item.json;\nconst r = $json || {};\nconst ok = !r.error && Array.isArray(r.data);\nreturn { json: { cliente_id: q.cliente_id, ok, cobrancas: JSON.stringify(ok ? resumir(r.data) : []) } };"
+      }
+    },
+    {
+      "id": "083539f6-a80a-4959-aabb-613e040905a1",
+      "name": "Gravar foto do Asaas",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1632,
+        2160
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Foto das cobranças da clínica para a Central (sql/029). Se o Asaas falhou, a foto anterior fica e marca o erro.\nSELECT rx_asaas_foto_gravar($1::text, $2::boolean, $3::jsonb) AS gravou;",
+        "options": {
+          "queryReplacement": "={{ [ $json.cliente_id, $json.ok, $json.cobrancas ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "b991833c-f18e-4dc0-bd13-c290da7a12e5",
+      "name": "A cada 15 minutos (pedidos da Central)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        288,
+        2400
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "6ba45177-5f8f-4c5e-837b-c9f764415cba",
+      "name": "Pegar pedidos ao Asaas",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        512,
+        2400
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Pedidos da Central ao Asaas (sql/029, DEC-064): até 10 pendentes, marcados \"enviando\". Fila vazia = nenhuma linha,\n-- e então nenhum nó depois deste roda (nenhuma chamada ao Asaas).\nSELECT * FROM rx_asaas_pedidos_pegar();",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "33225112-52a4-4a5e-ab51-50d4b4635b54",
+      "name": "Montar pedido (Asaas)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        736,
+        2400
+      ],
+      "parameters": {
+        "jsCode": "// ASAAS — endereço da API. Sandbox: https://api-sandbox.asaas.com/v3 · Produção: https://api.asaas.com/v3\n// Para ir para produção, troque nos 6 lugares da nota \"Sair do sandbox\" (workflow 30).\nconst API = 'https://api-sandbox.asaas.com/v3';\n// O caminho e o corpo vêm da fila (gravados pela Central com ids conferidos); só GET, POST e DELETE.\nreturn $input.all().map(i => i.json).filter(p => p && p.id && ['GET', 'POST', 'DELETE'].includes(p.metodo) && /^\\/[A-Za-z0-9_\\/?=&.-]+$/.test(p.caminho))\n  .map(p => ({ json: { ...p, url: API + p.caminho, corpo_txt: JSON.stringify(p.corpo || {}) } }));"
+      }
+    },
+    {
+      "id": "1323759a-dd5b-47a6-b04e-9723d62d2313",
+      "name": "Qual método?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        960,
+        2400
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ab470bf6-5d8b-4794-9e00-f8a1d6d8fafe",
+                    "leftValue": "={{ $json.metodo }}",
+                    "rightValue": "GET",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "GET"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "34891e4f-4053-4eda-9c64-14332a084f0c",
+                    "leftValue": "={{ $json.metodo }}",
+                    "rightValue": "POST",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "POST"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "cad59435-fdee-4b54-872a-ca7cc733153f",
+                    "leftValue": "={{ $json.metodo }}",
+                    "rightValue": "DELETE",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "DELETE"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a0d1fcbe-8afe-4712-ac46-284770659e2c",
+      "name": "Pedir ao Asaas (GET)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1184,
+        2240
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "tpM6JdCUzx0Nx4Js",
+          "name": "Asaas Sandbox"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "68650ba5-8385-47e9-8d53-97e367d96aa6",
+      "name": "Pedir ao Asaas (POST)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1184,
+        2400
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.corpo_txt }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "tpM6JdCUzx0Nx4Js",
+          "name": "Asaas Sandbox"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "6e182583-39ea-4189-b69c-e7151f8a103f",
+      "name": "Pedir ao Asaas (DELETE)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1184,
+        2560
+      ],
+      "parameters": {
+        "method": "DELETE",
+        "url": "={{ $json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "tpM6JdCUzx0Nx4Js",
+          "name": "Asaas Sandbox"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "881b6559-79cd-4d56-af41-0c5d51d2551b",
+      "name": "Resumir resposta (Asaas)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1408,
+        2400
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Resultado de um pedido: ok ou erro, e um resumo SEM dados pessoais (só status e id). Na foto, as cobranças resumidas.\nconst resumir = lista => (Array.isArray(lista) ? lista : []).slice(0, 20).map(p => ({\n  id: String(p.id || ''), status: String(p.status || ''), valor: Number(p.value || 0), vencimento: String(p.dueDate || ''),\n  pago_em: String(p.paymentDate || p.clientPaymentDate || ''), forma: String(p.billingType || ''), assinatura: String(p.subscription || ''),\n  taxa: String(p.externalReference || '').startsWith('taxa:'), descricao: String(p.description || '').slice(0, 80)\n}));\nconst p = $('Montar pedido (Asaas)').item.json;\nconst r = $json || {};\nconst erros = Array.isArray(r.errors) ? r.errors : [];\nconst ok = !r.error && !erros.length;\nconst motivoErro = String((r.error && (r.error.message || r.error.description)) || r.error || (erros[0] || {}).description || '').slice(0, 200);\nconst resumo = ok ? ['ok', r.status, r.id, r.deleted ? 'apagada' : ''].filter(Boolean).join(' ') : 'erro: ' + motivoErro;\nreturn { json: { id: p.id, ok, resumo, cobrancas: JSON.stringify(ok && p.tipo === 'foto' ? resumir(r.data) : []) } };"
+      }
+    },
+    {
+      "id": "747803a1-36f3-4acc-a847-93c25aee2cce",
+      "name": "Registrar resultado (Asaas)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1632,
+        2400
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Grava o resultado do pedido e aplica o efeito no cadastro se deu certo (sql/029). Devolve o aviso do Telegram.\nSELECT rx_asaas_pedido_resultado($1::bigint, $2::boolean, $3::text, $4::jsonb) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.id, $json.ok, $json.resumo, $json.cobrancas ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "144221b7-0eb9-4a61-ad98-fcf00583d39f",
+      "name": "Tem aviso? (pedidos)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1856,
+        2400
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "05d448b9-fd69-4da7-a692-9e7255988e9d",
+              "leftValue": "={{ ($json.r && $json.r.telegram) || '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "9e30f1ff-d211-4f78-84f2-89c3697c1edd",
+      "name": "Notificar (pedido ao Asaas)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        2080,
+        2400
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "financeiro"
+            },
+            {
+              "name": "texto",
+              "value": "={{ $json.r.telegram }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
     }
   ],
   "connections": {
@@ -1763,6 +2166,11 @@
             "node": "Cobranças vencidas",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Quem fotografar",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -1900,6 +2308,163 @@
         [
           {
             "node": "Apagar FAQ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quem fotografar": {
+      "main": [
+        [
+          {
+            "node": "Ler cobranças do Asaas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler cobranças do Asaas": {
+      "main": [
+        [
+          {
+            "node": "Resumir foto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resumir foto": {
+      "main": [
+        [
+          {
+            "node": "Gravar foto do Asaas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qual método?": {
+      "main": [
+        [
+          {
+            "node": "Pedir ao Asaas (GET)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pedir ao Asaas (POST)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pedir ao Asaas (DELETE)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir ao Asaas (GET)": {
+      "main": [
+        [
+          {
+            "node": "Resumir resposta (Asaas)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir ao Asaas (POST)": {
+      "main": [
+        [
+          {
+            "node": "Resumir resposta (Asaas)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir ao Asaas (DELETE)": {
+      "main": [
+        [
+          {
+            "node": "Resumir resposta (Asaas)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A cada 15 minutos (pedidos da Central)": {
+      "main": [
+        [
+          {
+            "node": "Pegar pedidos ao Asaas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pegar pedidos ao Asaas": {
+      "main": [
+        [
+          {
+            "node": "Montar pedido (Asaas)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar pedido (Asaas)": {
+      "main": [
+        [
+          {
+            "node": "Qual método?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resumir resposta (Asaas)": {
+      "main": [
+        [
+          {
+            "node": "Registrar resultado (Asaas)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar resultado (Asaas)": {
+      "main": [
+        [
+          {
+            "node": "Tem aviso? (pedidos)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem aviso? (pedidos)": {
+      "main": [
+        [
+          {
+            "node": "Notificar (pedido ao Asaas)",
             "type": "main",
             "index": 0
           }

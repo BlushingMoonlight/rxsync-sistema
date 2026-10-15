@@ -3,7 +3,7 @@
 [← Mapa](README.md)
 
 Todas as tabelas e funções do Postgres da RXSync, de onde vem cada uma (`sql/historico/`, `instalacao/` e `sql/001` a
-`sql/027`), quem lê, quem grava e como elas se ligam.
+`sql/029`), quem lê, quem grava e como elas se ligam.
 
 **Como ler:**
 
@@ -34,7 +34,7 @@ flowchart LR
     T4[(Uso<br/>2 tabelas)]
     T5[(API e avisos<br/>6 tabelas)]
     T6[(Sistema e site<br/>5 tabelas)]
-    T7[(Central RXSync<br/>11 tabelas)]
+    T7[(Central RXSync<br/>16 tabelas)]
   end
   AT --> T2 & T3 & T4
   CL --> T2 & T3 & T1
@@ -55,7 +55,7 @@ flowchart LR
 | API e envios (26 a 28) | Uso | O 28 soma as mensagens enviadas e marca a hora do último envio da clínica. |
 | Financeiro (30 e 31) | Clínica | Dados do Asaas, pagamentos, atraso, suspensão, reativação e cancelamento no `cadastro`. O 31 apaga tudo da clínica 15 dias depois do fim do contrato (`rx_clinica_apagar`). |
 | Sistema (00 a 03) e Site (40) | Sistema e site | O 00 roda os SQL novos e anota em `deploy_sql`. O 40 grava o mini teste do site em `mini_teste` e `avisos_internos_dia`. O 03 também apaga, todo dia, o que passou do prazo em Pacientes e em API e avisos (seção 10). |
-| Sistema (01 a 05) e Site (41) | Central RXSync | O 01 anota as falhas e o 02 os avisos (sem o texto), depois do Telegram; o 41 guarda os pedidos de demonstração; o 04 cuida da entrada, das sessões, do registro e das edições; o 05 tira a foto do dia e anota o WhatsApp e o GitHub. Detalhe em [central](central.md). |
+| Sistema (01 a 05) e Site (41) | Central RXSync | O 01 anota as falhas e o 02 os avisos (sem o texto), depois do Telegram; o 41 guarda os pedidos de demonstração; o 04 cuida da entrada, das sessões, do registro e das edições (inclusive as da aba Clientes, que gravam no `cadastro` pela `rx_tabela_atualizar`, em `recursos_liberados`, `aceites_registro`, `combinados_comerciais` e na fila `central_pedidos_asaas`); o 05 tira a foto do dia e anota o WhatsApp e o GitHub; o 31 executa a fila e grava `asaas_fotos`. Detalhe em [central](central.md). |
 | Equipe RXSync (Adminer) | Clínica e API e avisos | Plano Enterprise, franquia, `nichos`, chaves da API (`rx_api_chave_criar`) e destino dos avisos (`rx_aviso_destino_definir`). |
 | Agenda | API e avisos | Não aparece no desenho: o gatilho de `agendamentos` põe na fila `avisos_saida` cada consulta marcada, remarcada ou cancelada (só clínica com destino ligado). |
 
@@ -199,7 +199,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | Grupo | Colunas (principais) | Quem grava |
 |---|---|---|
 | Contrato e aceite | `razao_social`, `cnpj`, `representante_nome`, `representante_cpf`, `email`, `telefone`, endereço (`_cep`, `_logradouro`...), `_ciclo`, `_forma_pagamento`, `data_aceite`, `versao_termos`, `ip_aceite`, `aceite_dpa`, `_aceite_termos` | 20 (site); `email` e `telefone` também no painel (24) |
-| Plano e valores | `plano` (`Essencial`, `Gestao` ou Enterprise à mão), `valor_mensal`, `valor_setup` | 20 (o servidor decide o preço); 24 (troca de plano) |
+| Plano e valores | `plano` (`Essencial`, `Gestao` ou Enterprise), `valor_mensal`, `valor_setup` | 20 (o servidor decide o preço); 24 (troca de plano); Central (troca de plano e preço especial, DEC-064) |
 | Etapa | `status`, `modalidade` (teste ou contratado), `ativo` (`SIM` = a IA atende), `onboarding_status`, `token_onboarding`, `onboarding_expira` | 20, 21, 22, 23, 25, 30, 31 |
 | WhatsApp e acesso | `instancia_evolution` e `token_conexao` (22); `inbox_id`, `inbox_id_whatsapp`, `inbox_id_teste`, `website_token`, `numero_whatsapp`, `data_golive`, `token_autoedicao`, `trial_fim` | 22, 23 (e limpos pelo 25 e 31 ao apagar os dados) |
 | Conteúdo da assistente | `nome_exibicao`, `servicos`, `profissionais`, `politica_*`, `tom_de_voz`, `restricoes`, `nunca_dizer`, `gatilhos_*`, `mensagem_fora_horario`, `whatsapp_alerta`, `numeros_sem_ia`, `catalogo_de_vendas`, `resp_tecnico_*`, `aprovacao_*` | 22 (onboarding); 24 (painel, inclusive pelo 13 e pelo 26) |
@@ -207,8 +207,8 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | Liga/desliga das funções | 15 colunas `func_*`: documentos, agendamento, briefing, lembretes, fila, feriados, reservio, regras_linguagem (entram `SIM`); reconhecer, tipo_visita, empilhamento, medicos, preconsulta, retorno, reativacao (entram vazias) | 24 (criadas em `sql/006`, `008`, `009`, `010`, `017` e `020`) |
 | Pesquisa e relacionamento | `pesquisa_ativa`, `pesquisa_horas`, `pesquisa_nota_minima`, `link_avaliacao_google`, `retorno_prazo_dias`, `reativacao_dias`, `relac_limite_dia` | 24 |
 | Assistente do dono | `assistente_dono_ativa`, `dono_whatsapp`, `dono_pode_editar`, `briefing_horario`, `briefing_dias` | 24 |
-| Só a equipe RXSync | `dono_limite_dia` (vazio = 60), `franquia_mensagens` (vazio = 5.000), `limitar_franquia`, `interna` (`SIM` = clínica de teste interna, `sql/005`) | Adminer |
-| Cobrança | `asaas_cliente_id`, `asaas_assinatura_id`, `asaas_taxa_id`, `asaas_link`, `asaas_valor`, `asaas_cobranca_em`, `asaas_taxa_em`, `asaas_ultimo_pagamento`, `inadimplencia_aviso`, `suspenso_em`, `cancelar_em` | 30, 31; 24 (`cancelar_em` e troca de valor); 25 |
+| Só a equipe RXSync | `dono_limite_dia` (vazio = 60), `franquia_mensagens` (vazio = 5.000), `limitar_franquia`, `limite_info_extra` (vazio = pelo plano), `envio_limite_dia` (vazio = 50/200; `sql/029`), `interna` (`SIM` = clínica de teste interna, `sql/005`) | Central (04) ou Adminer |
+| Cobrança | `asaas_cliente_id`, `asaas_assinatura_id`, `asaas_taxa_id`, `asaas_link`, `asaas_valor`, `asaas_cobranca_em`, `asaas_taxa_em`, `asaas_ultimo_pagamento`, `inadimplencia_aviso`, `suspenso_em`, `suspensao_motivo` (`equipe`, `inadimplencia` ou vazio = inadimplência; `sql/029`), `cancelar_em` | 30, 31; 24 (`cancelar_em` e troca de valor); 25; Central (04) |
 | Teste e exclusão | `trial_aviso`, `parado_aviso`, `expurgo_em`, `expurgo_aviso` | 25, 31 |
 
 ## 8. Todas as tabelas
@@ -260,6 +260,11 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `central_whatsapp` | Estado do WhatsApp de cada clínica no ar | 027 | 05 | 04, 05 | 05 (sai quem deixou de ser vigiado) |
 | `central_github` | Última foto das Actions e Issues (uma linha) | 027 | 05 | 04 | — |
 | `indicadores_dia` | Foto diária dos números (sem dado pessoal) | 027 | 05 | 04 | 03 (25 meses) |
+| `recursos_liberados` | Recurso do Gestão liberado para uma clínica (motivo, quem, quando, fim opcional, revogação) | 029 | 04 | `rx_recursos` (10, 11, 13, 14, 24 e funções), 04 | 03, quando a clínica fica com os dados apagados |
+| `aceites_registro` | Cópia fixa do registro do aceite (data, IP, versão, acordo de tratamento); nunca editada nem apagada (gatilho) | 029 (cópia de todas as clínicas com aceite) | 029; 04 (antes da 1ª edição da empresa) | 04 (tela sensível) | nunca (prova do contrato; prazo na LGPD, C14) |
+| `combinados_comerciais` | O que foi combinado com a clínica: troca de plano, preço especial, isenção, extensão do teste (motivo e combinado) | 029 | 04 | 04 | — (prova do contrato) |
+| `central_pedidos_asaas` | Fila de pedidos da Central ao Asaas (pendente, enviando, feito, falhou) e a resposta | 029 | 04 (pedido), 31 (resultado) | 31, 04 | 03 (12 meses) |
+| `asaas_fotos` | Foto diária das cobranças de cada clínica no Asaas (só leitura) | 029 | 31 | 04 | 03, quando a clínica fica com os dados apagados |
 
 ## 9. Funções
 
@@ -275,21 +280,21 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `rx_tel_chave` | Telefone em DDD + 8 finais | 007 | 10, 11, 12, 14, 24, 26 e várias funções |
 | `rx_novo_paciente_id` | Sorteia um código `P-xxxxx` livre | 007 | 10, 24; funções de paciente |
 | `rx_json_seguro` | Lê texto como JSON sem dar erro | 017 | 10 |
-| `rx_modo_medicos` | O modo médicos está valendo? | 012 | 10, 11, 13, 24 |
+| `rx_modo_medicos` | O modo médicos está valendo? (desde o 029, pela `rx_recursos`) | 012 (+ 029) | 10, 11, 13, 24 |
 | `rx_medico_agenda` | A IA pode marcar com este médico? | 012 | 10, 11, 24 |
 | `rx_na_grade` | O horário cabe na grade (da clínica ou do médico)? | 012 | 10, 24 |
 | `rx_ocupado` | Já existe consulta nesse horário? | 012 | 10, 11, 24 |
-| `rx_api_chave_criar`, `rx_api_chave_revogar` | Cria e revoga chave da API | 019 | equipe no Adminer |
-| `rx_api_autorizar` | Confere a chave, o plano e os limites e registra o uso | 019 | 26 |
+| `rx_api_chave_criar`, `rx_api_chave_revogar` | Cria e revoga chave da API | 019 (+ 029: `rx_plano_enterprise`) | equipe no Adminer; Central |
+| `rx_api_autorizar` | Confere a chave, o plano e os limites e registra o uso | 019 (+ 029: `rx_plano_enterprise`) | 26 |
 | `rx_hmac_sha256` | Assinatura HMAC-SHA256 sem extensão | 021 | 27 |
 | `rx_aviso_destino_definir`, `rx_aviso_destino_desligar` | Liga e desliga o destino dos avisos | 021 | equipe no Adminer |
-| `rx_aviso_ligado` | A clínica pode receber avisos agora? | 021 | 27; `rx_aviso_registrar`; gatilho |
+| `rx_aviso_ligado` | A clínica pode receber avisos agora? | 021 (+ 029: `rx_plano_enterprise`) | 27; `rx_aviso_registrar`; gatilho |
 | `rx_aviso_registrar` | Põe um aviso na fila, nunca dá erro | 021 | 10, 28; `rx_paciente_juntar`, `rx_paciente_excluir` |
 | `rx_aviso_iso`, `rx_aviso_consulta` | Data no fuso da clínica e dados mínimos da consulta para o aviso | 021 | gatilho; `rx_api_mensagem` |
 | `rx_aviso_agenda` | Função do gatilho de `agendamentos` | 021 | gatilhos `rx_aviso_agenda_insert` e `rx_aviso_agenda_update` |
 | `rx_reservar_envio`, `rx_marcar_envio` | Intervalo mínimo entre mensagens que a clínica inicia | 022 | 14, 28 |
 | `rx_nao_contatar` | O telefone pediu SAIR? | 022 | 28; `rx_api_mensagem` |
-| `rx_api_mensagem` | Pede e consulta mensagem pela API (limite, SAIR, repetição) | 022 | 26 |
+| `rx_api_mensagem` | Pede e consulta mensagem pela API (limite, SAIR, repetição) | 022 (+ 029: `envio_limite_dia`) | 26 |
 | `rx_paciente_achar_criar` | Acha ou cria o paciente pela clínica + telefone + nome | 023, refeita no 026 | 12 |
 | `rx_texto_busca` | Nome sem acento, minúsculas e espaços simples | 026 | funções de paciente |
 | `rx_data_segura` | Lê `AAAA-MM-DD` sem dar erro | 026 | funções de paciente |
@@ -304,15 +309,22 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `rx_central` | Todas as ações da Central que não mandam código (código digitado, senha nova, chaves, telas, edições, sair) | 027 (+ 028) | 04 |
 | `rx_central_preparar`, `rx_central_envio` | Entrar (e-mail + senha) e "Esqueci a senha": bloqueio, limites, sorteio do código; depois do Telegram, devolve o desafio ou cancela o código | 027 (+ 028) | 04 |
 | `rx_central_novo_codigo`, `rx_central_codigo_conferir`, `rx_central_senha_limite` | Sorteia e confere o código de 6 dígitos; limites de "Esqueci a senha" | 028 | funções da Central |
-| `rx_central_tela_*` | Uma por tela (início, clientes, ficha, dinheiro, uso, sistema, avisos, funil, sessões, funil completo, registro, chaves da API, agregados) | 027 | `rx_central` |
+| `rx_central_tela_*` | Uma por tela (início, clientes, ficha, dinheiro, uso, sistema, avisos, funil, sessões, funil completo, registro, chaves da API, agregados) | 027 (ficha + 029) | `rx_central` |
 | `rx_central_editar` | Edições da fase 3 (limites, onboarding, chaves da API, avisos de eventos, desfazer) | 027 | `rx_central` |
 | `rx_central_aviso_gravar`, `rx_central_falha_gravar`, `rx_central_pedido_gravar` | Gravações do 02, do 01 e do 41 | 027 | 02, 01, 41 |
 | `rx_central_whatsapp_gravar`, `rx_central_github_gravar`, `rx_central_foto_dia` | Coleta | 027 | 05 |
-| `rx_central_limpar` | Prazos da Central | 027 (+ 028) | 03 |
+| `rx_central_limpar` | Prazos da Central | 027 (+ 028, 029) | 03 |
 | `rx_central_reiniciar` | Desbloqueio de emergência (apaga a senha; "Criar senha" de novo pelo Telegram) | 027 (+ 028) | só um SQL novo num PR |
+| `rx_plano_essencial`, `rx_plano_enterprise` | O plano começa com `essencial` / `enterprise`? (a regra de sempre, num lugar só) | 029 | `rx_recursos`; funções da API e dos avisos; 28 |
+| `rx_recursos`, `rx_recursos_cliente`, `rx_recursos_liberaveis` | Quais recursos valem para a clínica (plano + liberações) e quais podem ser liberados (DEC-063) | 029 | 10, 11, 13, 14, 24; `rx_modo_medicos`; Central |
+| `rx_token_28` | Sorteia o token de 28 caracteres do link de conexão (`gen_random_bytes`) | 029 | 22 |
+| `rx_html`, `rx_valor_txt`, `rx_preco_oficial` | Texto seguro para e-mail, valor em reais e o preço oficial dos planos (troca pela Central) | 029 | funções da Central |
+| `rx_asaas_id_ok`, `rx_asaas_pedido_criar`, `rx_asaas_pedidos_pegar`, `rx_asaas_pedido_resultado`, `rx_asaas_foto_gravar` | Fila de pedidos ao Asaas e foto diária (DEC-064) | 029 | 04 (pedido), 31 |
+| `rx_aceite_imutavel` | Gatilho que impede mudar ou apagar `aceites_registro` | 029 | gatilho |
+| `rx_central_cliente`, `rx_central_campos`, `rx_central_validar`, `rx_central_limite_campo`, `rx_central_pode_limitar`, `rx_central_mascara`, `rx_central_email`, `rx_central_linha_tempo`, `rx_central_ficha_completa`, `rx_central_ficha_sensivel`, `rx_central_desfaziveis` | Aba Clientes da Central (fase 4): edições, validação (as mesmas regras do 24), ficha completa e sensível, e-mail à clínica | 029 | `rx_central` |
 | `rx_central_dia`, `rx_central_valor`, `rx_central_nome` e outras de apoio | Data em dois formatos (#86), valor em reais, nome da clínica, sorteio, resumo, bloqueio, sessão | 027 | funções da Central |
 
-**Gatilhos:** `rx_aviso_agenda_insert` (depois de inserir em `agendamentos`) e `rx_aviso_agenda_update` (depois de mudar
+**Gatilhos:** `rx_aceite_imutavel` (antes de mudar ou apagar em `aceites_registro`: recusa sempre); `rx_aviso_agenda_insert` (depois de inserir em `agendamentos`) e `rx_aviso_agenda_update` (depois de mudar
 `status`, `inicio`, `fim`, `medico_id` ou `tipo_consulta_id`). Só registram algo para clínica com destino de avisos
 ligado; qualquer erro dentro deles vira só um aviso no log, e a consulta é gravada mesmo assim.
 
@@ -332,7 +344,9 @@ ligado; qualquer erro dentro deles vira só um aviso no log, e a consulta é gra
 | Central: avisos e falhas (sem texto) | 90 dias | 03 |
 | Pedidos de demonstração | 180 dias (Política v9, seção 8) | 03 |
 | Indicadores diários da Central | 25 meses | 03 |
-| Sem limpeza automática | `uso_mensagens`, `documentos_recebidos` (enquanto durar o contrato), `avisos_internos_dia`, `conferencias_sql`, `deploy_sql` | — |
+| Pedidos da Central ao Asaas | 12 meses | 03 |
+| Foto do Asaas e liberações de recurso | quando a clínica fica com os dados apagados | 03 |
+| Sem limpeza automática | `uso_mensagens`, `documentos_recebidos` (enquanto durar o contrato), `avisos_internos_dia`, `conferencias_sql`, `deploy_sql`, `aceites_registro` e `combinados_comerciais` (prova do contrato) | — |
 
 ## Pontos de atenção
 
@@ -368,6 +382,11 @@ Só anotações; nada foi corrigido.
 12. **Só por um projeto Enterprise:** as tabelas `demo_config`, `demo_dispositivos`, `demo_escopo`, `demo_eventos` e
     `demo_respostas` e as funções `demo_gravar_eventos`, `demo_salvar`, `demo_ler`, `demo_texto`, `demo_codigo` e
     `demo_usuario` (`sql/025`, workflow 42). Não detalhadas.
+13. **Funções reescritas pelo `sql/029`.** `rx_modo_medicos`, `rx_api_chave_criar`, `rx_api_autorizar`,
+    `rx_aviso_destino_definir`, `rx_aviso_ligado`, `rx_api_mensagem`, `rx_central`, `rx_central_tela_cliente` e
+    `rx_central_limpar` têm a versão valendo no `sql/029`, não no arquivo onde nasceram. Quem for mexer nelas parte do 029.
+14. **`rx_clinica_apagar` não conhece as tabelas novas.** A foto do Asaas e as liberações de recurso saem pelo 03
+    (`rx_central_limpar`) quando a clínica fica com os dados apagados, não na hora da exclusão (até 1 dia depois).
 
 ## Decisões
 
@@ -377,6 +396,9 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-015](../decisoes.md#dec-015) · O banco só acrescenta; SQL aplicado nunca é editado
 - [DEC-016](../decisoes.md#dec-016) · Código do paciente curto e aleatório
 - [DEC-020](../decisoes.md#dec-020) · Clínica de teste interna dentro da produção
+- [DEC-063](../decisoes.md#dec-063) · Recursos por clínica: o plano + liberações (rx_recursos); Enterprise não se libera
+- [DEC-064](../decisoes.md#dec-064) · Plano e cobrança pela Central: fila do Asaas, foto diária, preço especial com combinado
+- [DEC-065](../decisoes.md#dec-065) · Cadastro, situação e links pela Central: cópia fixa do aceite, dados sensíveis à parte, suspensão com motivo
 - [DEC-024](../decisoes.md#dec-024) · SAIR e "não contatar"
 - [DEC-027](../decisoes.md#dec-027) · Mensagens de relacionamento só para quem já conversou
 - [DEC-032](../decisoes.md#dec-032) · Avisos de eventos para o sistema da clínica

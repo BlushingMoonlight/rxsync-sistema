@@ -53,7 +53,9 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
   API e avisos de eventos). E-mail (só o nome de usuário) + senha + código de 6 dígitos no Telegram particular, mandado
   direto pelo 04 com a credencial "Telegram account"; sessão de 8 horas ou 30 minutos sem uso, registro de 12 meses e
   aviso de toda entrada no Telegram. Sem credencial "TOTP Central". Desbloqueio de emergência só por SQL num PR
-  (`rx_central_reiniciar`).
+  (`rx_central_reiniciar`). Desde a DEC-064 e a DEC-065 (aba Clientes, chaves desligadas): o 04 também manda e-mail à
+  clínica pela credencial do Resend que já existe (sempre para o e-mail do cadastro), e os pedidos ao Asaas vão para a
+  fila `central_pedidos_asaas`, executada pelo 31 com a credencial "Asaas Sandbox" que já existe. Nenhuma credencial nova.
 - **Plano do GitHub: gratuito.** Num repositório privado, isso quer dizer que não há proteção da `main` nem busca
   automática de segredos. As regras do `CLAUDE.md` (tudo por PR, Merge só do Jean) fazem esse papel.
 

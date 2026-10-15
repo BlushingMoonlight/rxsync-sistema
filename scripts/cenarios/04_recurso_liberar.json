@@ -1,0 +1,26 @@
+{
+  "_sobre": "Workflow 04 · Aba Clientes: liberar a fila de espera para uma clínica Essencial, com data de fim (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: ok, registro recurso_liberado e aviso no Telegram; rx_recursos da clínica passa a ter fila = true.",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "recurso_liberar",
+        "dados": {
+          "cliente_id": "CLI-TESTE-ESS",
+          "recurso": "fila",
+          "motivo": "Teste de 30 dias combinado",
+          "ate": "2026-12-31",
+          "confirmacao": "CONFIRMAR"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true
+}

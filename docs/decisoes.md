@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-063**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-066**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -96,6 +96,9 @@ correspondente.
 | [DEC-060](#dec-060) | Coleta da Central sem credencial nova (GitHub pela Action, WhatsApp pelo 05) | vigente | — |
 | [DEC-061](#dec-061) | Pedido de demonstração: Telegram sem dados; o 41 não guarda execuções que dão certo | vigente | — |
 | [DEC-062](#dec-062) | Entrada na Central simplificada: e-mail + senha + código no Telegram particular | vigente | — |
+| [DEC-063](#dec-063) | Recursos por clínica: o plano + liberações (rx_recursos); Enterprise não se libera | vigente | — |
+| [DEC-064](#dec-064) | Plano e cobrança pela Central: fila do Asaas, foto diária, preço especial com combinado | vigente | — |
+| [DEC-065](#dec-065) | Cadastro, situação e links pela Central: cópia fixa do aceite, dados sensíveis à parte, suspensão com motivo | vigente | — |
 
 ## Códigos antigos
 
@@ -912,7 +915,8 @@ Onde foi parar cada código usado antes deste registro.
 - **Por quê:** acompanhar e, aos poucos, editar a RXSync num lugar só, pelo iPad, sem abrir o n8n ou o Adminer.
 - **Descartado:** domínio próprio antes da Central (DEC-052); um PR por fase (troca do Jean em 14/10/2026: no máximo 3
   PRs); gravar o pedido de demonstração antes da Política v9.
-- **Situação:** vigente.
+- **Situação:** vigente. Em 15/10/2026, a DEC-064 liberou pela Central a troca de plano (inclusive Enterprise) e o
+  `cancelar_em` (decisão A do Jean); apagar clínica e ver dado de paciente continuam fora.
 - **Código antigo:** —
 - **Origem:** plano da Central aprovado pelo Jean em 14/10/2026 (segunda pesquisa e ajustes).
 - **Mapa:** [central](mapa/central.md), [sistema](mapa/sistema.md), [banco](mapa/banco.md), [site](mapa/site.md)
@@ -1091,6 +1095,101 @@ Onde foi parar cada código usado antes deste registro.
 - **Código antigo:** —
 - **Origem:** pedido do Jean e do revisor, 15/10/2026 (plano revisado, pontos A a H; acréscimo da chave de agregados).
 - **Mapa:** [central](mapa/central.md), [banco](mapa/banco.md)
+
+### DEC-063
+**Recursos por clínica: o plano + liberações (rx_recursos); Enterprise não se libera**
+- **Data:** 15/10/2026.
+- **Decisão:**
+  - o que o plano libera passa a vir de um lugar só, a função `rx_recursos` do banco (`sql/029`): cada recurso do
+    Gestão Inteligente (documentos, fila, pesquisa, reconhecer, tipo de visita, empilhamento, pré-consulta, médicos,
+    relacionamento, assistente de gestão, pacientes) vale quando o plano não é Essencial **ou** quando há uma
+    liberação em vigor para a clínica (tabela `recursos_liberados`, com motivo, quem e quando, e data de fim opcional);
+  - os 38 pontos que conferiam o nome do plano (33 nos workflows 10, 11, 13, 14, 24 e 28 e 5 nas funções
+    `rx_modo_medicos`, `rx_api_chave_criar`, `rx_api_autorizar`, `rx_aviso_destino_definir` e `rx_aviso_ligado`)
+    passam a perguntar à `rx_recursos` (ou à `rx_plano_enterprise`). **Sem liberação, nada muda para nenhuma
+    clínica**: provado por `scripts/cenarios/recursos_antes_depois.mjs` (22 clínicas de teste, versão antiga × nova);
+  - os recursos do Enterprise (API, avisos de eventos, envio de mensagens) **nunca** são liberados: para isso,
+    troca-se o plano (decisão D do Jean);
+  - o botão `func_*` de cada recurso continua valendo por cima (recurso liberado + botão ligado);
+  - o `verificar.mjs` passa a acusar qualquer workflow que confira o plano pelo nome;
+  - o tamanho das informações extras passa a ter limite por clínica (`limite_info_extra`; vazio = pelo plano, pelo
+    nome exato, como antes);
+  - o `sql/029` para se algum plano começar com espaço (a única forma de a regra antiga dos workflows, que não tirava o
+    espaço, e a do banco darem resultados diferentes).
+- **Por quê:** liberar um recurso para uma clínica específica (decisão B do Jean) só funciona se todos os lugares
+  perguntarem a mesma coisa; antes, cada workflow repetia a regra "não começa com essencial".
+- **Descartado:** liberar também os recursos do Enterprise; trocar o plano de mentira para liberar um recurso.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** pedido do Jean e do revisor, 15/10/2026 (aba Clientes, decisões B e D).
+- **Mapa:** [planos](mapa/planos.md), [central](mapa/central.md), [atendimento](mapa/atendimento.md), [clientes](mapa/clientes.md), [banco](mapa/banco.md)
+
+### DEC-064
+**Plano e cobrança pela Central: fila do Asaas, foto diária, preço especial com combinado**
+- **Data:** 15/10/2026.
+- **Decisão:**
+  - a Central **nunca** chama o Asaas: grava um pedido na fila `central_pedidos_asaas` e o workflow 31 o executa a cada
+    15 minutos, com a credencial que já existe (sem credencial nova, DEC-060). **Fila vazia = nenhuma chamada**;
+  - o 31 também tira todo dia, às 8h10, uma foto das cobranças de cada clínica (`asaas_fotos`, só leitura); a Central
+    só mexe em cobrança que está na foto;
+  - trocar o plano (Essencial, Gestão ou Enterprise; decisão A do Jean): no Essencial e no Gestão, o valor vem da
+    tabela oficial (`rx_preco_oficial`, o mesmo do site, do 20 e do 24); no Enterprise, o valor da proposta, com o
+    combinado obrigatório. A assinatura do Asaas é atualizada pela fila;
+  - preço especial: permitido, com motivo e registro do combinado com a clínica obrigatórios (decisão E do Jean);
+  - tudo o que muda o preço ou as condições fica em `combinados_comerciais` (troca de plano, preço especial, isenção da
+    implantação, extensão do teste), com motivo e combinado;
+  - data da próxima cobrança, vencimento de uma cobrança em aberto e isenção da implantação (com o cancelamento da taxa
+    no Asaas, se ainda estiver em aberto; taxa paga fica fora: estorno não entra na Central);
+  - "marcar pago" é feito pelo Asaas ("recebido em dinheiro", pela fila). O 30 aceita esse aviso **só pelo nome exato**
+    `PAYMENT_RECEIVED_IN_CASH`; outro nome não marca nada como pago (o teste no sandbox confirma o nome);
+  - estender o teste: até 30 dias a mais no total por clínica, com aviso no Telegram (decisão H do Jean); se a cobrança
+    do fim do teste já existe, o vencimento dela vai junto (pela fila);
+  - uma clínica de teste da cobrança (`cobranca_teste_cliente`, criada pelo Jean no `contratar.html` do sandbox) pode
+    usar essas edições mesmo com as chaves desligadas, para o teste no sandbox antes de ligar qualquer chave. Para
+    escolhê-la: "CONFIRMAR" e o nome da clínica digitado, com aviso no Telegram; só clínica **nova** de teste (nunca a
+    interna, nem a que já teve pagamento confirmado, nem a que está Ativo, Pago ou Suspenso como contratado), para um
+    toque errado não mexer na cobrança de um cliente de verdade (revisão do PR #117);
+  - a clínica interna (DEC-020) não tem edição de cobrança.
+- **Por quê:** a Central não pode ter credencial do Asaas nem chamar o Asaas na hora do toque; a fila deixa o registro
+  de cada pedido e o resultado, e a foto evita mexer numa cobrança que não existe.
+- **Descartado:** chamar o Asaas direto pelo 04; marcar "Pago" só no cadastro (a cobrança continuaria aberta no Asaas e
+  o 31 suspenderia a clínica depois); aceitar o aviso de dinheiro por um nome parecido.
+- **Situação:** vigente. Muda a DEC-053 no item "mudar plano Enterprise e `cancelar_em`", agora permitidos.
+- **Código antigo:** —
+- **Origem:** pedido do Jean e do revisor, 15/10/2026 (aba Clientes, decisões A, C, E e H).
+- **Mapa:** [central](mapa/central.md), [financeiro](mapa/financeiro.md), [planos](mapa/planos.md), [banco](mapa/banco.md)
+
+### DEC-065
+**Cadastro, situação e links pela Central: cópia fixa do aceite, dados sensíveis à parte, suspensão com motivo**
+- **Data:** 15/10/2026.
+- **Decisão:**
+  - edições do cadastro em grupos (empresa, assistente, configurações, recursos, limites), com as mesmas regras do
+    painel (workflow 24), pela `rx_tabela_atualizar` (decisão J); o registro do aceite (data, IP, versão, aceite do
+    acordo de tratamento) **nunca** é editável;
+  - antes da primeira edição dos dados da empresa, uma **cópia fixa do registro do aceite** (`aceites_registro`, nunca
+    editada nem apagada; Termos, cláusula 1.3). O `sql/029` já faz a cópia de todas as clínicas com aceite (decisão A);
+  - CPF, CNPJ, faturamento e IP do aceite aparecem só numa tela à parte, com chave própria desligada; no registro de
+    edições, CPF e CNPJ vão mascarados (decisão B);
+  - franquia abaixo de 5.000 é recusada (Anexo I); "limitar franquia" só depois de 2 meses seguidos acima da franquia
+    e de 15 dias do aviso registrado (cláusula 11.4) (decisão G);
+  - suspensão à mão com motivo (`suspensao_motivo`: equipe ou inadimplência). **Vazio conta como inadimplência**: as
+    clínicas já suspensas continuam sendo reativadas pelo 31 e pelo 30 quando pagarem; a de motivo "equipe" só volta
+    pela Central;
+  - pausa a pedido da clínica (cláusula 8.4) = o mesmo desligar de sempre (`ativo = NAO`), sem mudar o status nem a
+    cobrança (decisão F);
+  - cancelamento agendado e desfeito pela Central (decisão A), com e-mail à clínica;
+  - reenviar o link do painel e o da conexão e gerar um token novo do painel: o e-mail vai sempre para o e-mail do
+    cadastro, pelo workflow 04 (Resend, credencial que já existe); o token nunca volta para a página;
+  - o token do link de conexão (workflow 22) passa a ser sorteado no banco (`rx_token_28`, `gen_random_bytes`), no
+    lugar do `Math.random`;
+  - tudo novo começa **desligado** nas chaves da Central (`central_config`, fase 4).
+- **Por quê:** gerenciar cada clínica por completo pela Central sem perder a prova do aceite, sem expor CPF e CNPJ na
+  ficha comum e sem que a reativação automática desfaça uma suspensão da equipe.
+- **Descartado:** proibir editar os dados da empresa; pausa nova só da assistente; mostrar CPF e CNPJ na ficha comum.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** pedido do Jean e do revisor, 15/10/2026 (aba Clientes, decisões A, B, F, G e J e os acréscimos).
+- **Mapa:** [central](mapa/central.md), [clientes](mapa/clientes.md), [financeiro](mapa/financeiro.md), [banco](mapa/banco.md)
 
 ---
 

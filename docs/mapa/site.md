@@ -35,7 +35,7 @@ flowchart LR
 | `teste.html` | clínica (link do e-mail do 23) | Chatwoot → 10 | Abre o chat do Chatwoot com o `website_token` da caixa de teste (`?token=`); a conversa cai no workflow 10 como uma mensagem de paciente. |
 | `autoedicao.html` | clínica (link do e-mail do 23 ou "reenviar") | 24, 13, 12, 23 | O painel. Ver [painel.md](painel.md). |
 | `privacidade.html`, `termos/2026-10-v1..v3.html` | — | — | Estáticas. Política na versão 2026-10-v9 (pedido de demonstração guardado por 180 dias, seção 8); os termos em uso são a v3 (as v1 e v2 ficam para quem aceitou antes). |
-| `central/` | Jean | 04 (`/central`) | Central RXSync, o painel do administrador. Entrada: e-mail + senha + código no Telegram (DEC-062; a página nova chega no próximo PR do site). Ver [central.md](central.md). |
+| `central/` | Jean | 04 (`/central`) | Central RXSync, o painel do administrador: uma página só (`central/index.html`), com as fontes guardadas no próprio site (`central/fontes/`), o `manifest.webmanifest` (Tela de Início do iPad) e nenhum script de terceiros nem Google Analytics; a regra de segurança (`<meta>`) é conferida por `scripts/central_csp.mjs`. Entrada: e-mail + senha + código no Telegram particular (DEC-062, publicada). Telas: Início, Clientes, Dinheiro, Uso, Sistema, Avisos, Funil, Sessões e as da fase 2 e 3 (chaves desligadas). A aba Clientes completa (fase 4, DEC-063 a DEC-065) chega no próximo PR do site. Ver [central.md](central.md). |
 | `index.html`, `onboarding.html`, `conectar.html` | visitante | Chatwoot | Chat de suporte da própria RXSync (widget do Chatwoot). |
 | `index.html`, `contratar.html`, `onboarding.html` | visitante | Google Analytics | Visitas e eventos (ex.: `teste_registrado`, `contratacao_registrada`, `link_pagamento_exibido`). |
 
@@ -114,6 +114,9 @@ Só anotações; nada foi corrigido.
 7. **`checar_email` é público** (ver [clientes.md](clientes.md), ponto 2).
 8. **O site promete o que o código só faz no Enterprise.** No card do Gestão Inteligente, "Em breve: agenda integrada ao
    seu sistema de gestão (com API aberta)"; a API (workflow 26) só aceita o plano Enterprise. Ver [planos.md](planos.md).
+9. **Bibliotecas de fora resolvidas (#93).** O `conectar.html` e as outras páginas usam o CSS do Tailwind gerado e o
+   Lucide 0.468.0 guardados no próprio site (`assets/vendor/`); nenhuma página carrega script de outro endereço, a não
+   ser o Google Analytics e o chat do Chatwoot (index, contratar, onboarding, conectar).
 
 ## Decisões
 
@@ -127,3 +130,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-050](../decisoes.md#dec-050) · Datalog da demonstração: temporário e separado
 - [DEC-053](../decisoes.md#dec-053) · Central RXSync: o que é, o que fica fora, fases e prazos (pedido de demonstração 180 dias)
 - [DEC-061](../decisoes.md#dec-061) · Pedido de demonstração: Telegram sem dados; o 41 não guarda execuções que dão certo
+- [DEC-062](../decisoes.md#dec-062) · Entrada na Central simplificada: e-mail + senha + código no Telegram particular
+- [DEC-063](../decisoes.md#dec-063) · Recursos por clínica: o plano + liberações (rx_recursos); Enterprise não se libera

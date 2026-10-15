@@ -1,0 +1,25 @@
+{
+  "_sobre": "Workflow 04 · Aba Clientes: chave editar_plano DESLIGADA, mas a clínica é a de teste da cobrança (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql e depois psql -c \"UPDATE central_config SET valor='NAO' WHERE chave='editar_plano'; UPDATE central_config SET valor='CLI-TESTE-ESS' WHERE chave='cobranca_teste_cliente'\"). Esperado: ok (só para ela).",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "plano_trocar",
+        "dados": {
+          "cliente_id": "CLI-TESTE-ESS",
+          "plano": "gestao",
+          "motivo": "Teste no sandbox",
+          "confirmacao": "CONFIRMAR"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true
+}

@@ -1,0 +1,26 @@
+{
+  "_sobre": "Workflow 04 · Aba Clientes: tentar editar o registro do aceite (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: {ok: false, 'O campo \"data_aceite\" não é editável aqui.'}.",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "cliente_editar_empresa",
+        "dados": {
+          "cliente_id": "CLI-TESTE-ESS",
+          "campos": {
+            "data_aceite": "02/10/2026"
+          },
+          "confirmacao": "CONFIRMAR"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true
+}
