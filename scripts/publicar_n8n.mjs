@@ -3,9 +3,10 @@
 //      node scripts/publicar_n8n.mjs --todos
 // Acha o workflow pelo id do arquivo; se não achar, pelo nome; se não existir, cria.
 // Se o arquivo diz "active": true, o workflow fica ativo (e é religado para valer a versão nova).
-// Sub-workflow chamado pelo nome ("nome:NN - Área - Nome") vira o código real; o chamado é publicado antes (n8n_api.mjs).
+// Sub-workflow chamado pelo nome ("nome:NN - Área - Nome") vira o código real; o chamado é publicado e ligado antes, e
+// quem o chama é religado depois (n8n_api.mjs e o fim deste arquivo).
 import fs from 'node:fs'; import path from 'node:path';
-import { api, listarWorkflows, corpoWorkflow, SETTINGS_BASICAS, exigirConfig, resolverSubworkflows, ordenarPorChamadas } from './n8n_api.mjs';
+import { api, listarWorkflows, corpoWorkflow, SETTINGS_BASICAS, exigirConfig, resolverSubworkflows, ordenarPorChamadas, nomesChamados } from './n8n_api.mjs';
 
 // O git escreve nomes com acento entre aspas e com códigos ("n8n/30 - Financeiro - Cobran\303\247a Asaas.json").
 // Isto volta ao nome normal. Sem isso, os workflows com acento no nome eram pulados sem aviso.
@@ -46,12 +47,34 @@ console.log('Vou publicar:\n' + arquivos.join('\n'));
 
 const vivos = await listarWorkflows();
 let falhas = 0;
-// Quem é chamado como sub-workflow pelo nome vai antes de quem chama (ex.: o 54 antes do 04).
+const problema = (titulo, msg) => { falhas++; console.log(`::error title=${titulo}::${String(msg).replace(/\n/g, ' ')}`); };
+const ativar = async (id, nome) => {
+  try { await api('POST', `/workflows/${id}/activate`); }
+  catch (e) { throw new Error(`"${nome}" ficou DESLIGADO no n8n (o n8n recusou ligar: ${e.message})`); }
+  const v = vivos.find(x => x.id === id); if (v) v.active = true;
+};
+// Todos os arquivos da pasta n8n/ (não só os da lista): para saber quem chama quem, inclusive quem não mudou.
+const todos = fs.readdirSync('n8n').filter(f => f.endsWith('.json')).map(f => JSON.parse(fs.readFileSync(path.join('n8n', f), 'utf8')));
+const chamados = new Set(todos.flatMap(w => nomesChamados(w)));
+const acharVivo = w => (w.id && vivos.find(v => v.id === w.id)) || vivos.find(v => v.name === w.name);
+
+// O n8n só publica (liga) um workflow que chama um sub-workflow se o sub-workflow já estiver publicado (PR #120: o 04
+// ficou desligado porque o 54 ainda não estava). Por isso: (1) quem é chamado pelo nome vai antes de quem chama e é
+// sempre ligado; (2) se o chamado falhar, quem chama nem é mexido (fica com a versão que estava no ar); (3) no fim, quem
+// chama e não estava na lista, mas no arquivo está "active": true e no n8n está desligado, é religado.
 let fila;
 try { fila = ordenarPorChamadas(arquivos.map(arq => ({ arq, w: JSON.parse(fs.readFileSync(arq, 'utf8')) }))); }
 catch (e) { console.log(`::error title=Publicação::${e.message}`); process.exit(1); }
+const falhou = new Set();
 for (const { arq, w: lido } of fila) {
   try {
+    const travado = nomesChamados(lido).filter(n => falhou.has(n));
+    if (travado.length) throw new Error(`não publiquei "${lido.name}" porque o sub-workflow ${travado.map(n => `"${n}"`).join(', ')} falhou acima; ele continua com a versão que estava no ar`);
+    // Sub-workflow chamado que não está na lista, mas está desligado no n8n: liga antes (senão o n8n recusa quem chama).
+    for (const n of nomesChamados(lido)) {
+      const v = vivos.find(x => x.name === n);
+      if (v && !v.active && !fila.some(i => i.w.name === n)) { await ativar(v.id, n); console.log(`::notice title=n8n::${n} (sub-workflow, ligado antes de "${lido.name}")`); }
+    }
     const w = resolverSubworkflows(lido, vivos);
     let alvo = w.id && vivos.find(v => v.id === w.id);
     if (!alvo) {
@@ -67,20 +90,35 @@ for (const { arq, w: lido } of fila) {
     let id, estavaAtivo = false;
     if (alvo) {
       id = alvo.id; estavaAtivo = !!alvo.active;
-      if (estavaAtivo) await api('POST', `/workflows/${id}/deactivate`);
+      if (estavaAtivo) {
+        // Sub-workflow em uso por quem está ligado: se o n8n não deixar desligar, grava por cima e liga de novo abaixo.
+        try { await api('POST', `/workflows/${id}/deactivate`); }
+        catch (e) { if (!chamados.has(w.name)) throw e; console.log(`::notice title=n8n::${w.name}: o n8n não deixou desligar (sub-workflow em uso); gravo por cima e publico de novo.`); }
+      }
       try { await enviar('PUT', `/workflows/${id}`); }
       catch (e) { if (estavaAtivo) await api('POST', `/workflows/${id}/activate`).catch(() => {}); throw e; }  // falhou: religa a versão que estava no ar
+      alvo.active = false;
     } else {
       const novo = await enviar('POST', '/workflows');
       id = novo.id;
       vivos.push({ id, name: w.name, active: false });   // um workflow chamado pelo nome já pode ser achado pelos seguintes
     }
-    const ativar = w.active === undefined ? estavaAtivo : !!w.active;
-    if (ativar) await api('POST', `/workflows/${id}/activate`);
-    console.log(`::notice title=n8n::${w.name} (${alvo ? 'atualizado' : 'criado'}${ativar ? ', ativo' : ', inativo'})`);
+    // Sub-workflow chamado pelo nome é sempre ligado (o verificar.mjs também exige "active": true no arquivo).
+    const ligar = chamados.has(w.name) || (w.active === undefined ? estavaAtivo : !!w.active);
+    if (ligar) await ativar(id, w.name);
+    console.log(`::notice title=n8n::${w.name} (${alvo ? 'atualizado' : 'criado'}${ligar ? ', ativo' : ', inativo'})`);
   } catch (e) {
-    falhas++;
-    console.log(`::error title=n8n ${arq}::${String(e.message).replace(/\n/g, ' ')}`);
+    falhou.add(lido.name);
+    problema(`n8n ${arq}`, e.message);
   }
 }
-if (falhas) { console.log(`${falhas} workflow(s) com problema.`); process.exit(1); }
+// Religa quem chama um sub-workflow publicado agora e ficou desligado no n8n (ex.: o 04 depois do 54).
+const publicados = new Set(fila.map(i => i.w.name).filter(n => !falhou.has(n)));
+for (const w of todos) {
+  if (!w.active || fila.some(i => i.w.name === w.name) || !nomesChamados(w).some(n => publicados.has(n))) continue;
+  const v = acharVivo(w);
+  if (!v || v.active) continue;
+  try { await ativar(v.id, w.name); console.log(`::notice title=n8n::${w.name} (religado, chama um sub-workflow publicado agora)`); }
+  catch (e) { problema(`n8n ${w.name}`, e.message); }
+}
+if (falhas) { console.log(`${falhas} problema(s) na publicação. Veja as linhas vermelhas acima.`); process.exit(1); }

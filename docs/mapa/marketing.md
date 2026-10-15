@@ -20,7 +20,7 @@ com números exclusivos de prospecção e uma IA responde e leva ao teste gráti
 | 51 | Marketing - Disparo | PR 2 | `prosp_leads`, `prosp_mensagens` | Evolution (token da própria instância) |
 | 52 | Marketing - Respostas e IA | PR 2 (webhooks `/prospeccao-whatsapp` e `/prospeccao-clique`) | `prosp_mensagens`, `prosp_leads`, `prosp_nao_contatar` | Evolution (token da instância), OpenAI |
 | 53 | Marketing - Rotinas e medição | PR 2 | todas as `prosp_*` | OpenAI (classificação) |
-| 54 | Marketing - Números de WhatsApp | sub-workflow do 04 (sem webhook); a cada 5 minutos | `rx_prosp_numero_pedido_pegar`, `rx_prosp_numero_pedido_resultado`, `rx_prosp_numeros_vigiar`, `rx_prosp_numeros_estado`, `rx_prosp_tokens_testar`, `rx_prosp_tokens_resultado`, `rx_prosp_avisos_pegar`, `rx_prosp_avisos_enviados` | Evolution (chave geral, 6 ações fixas, só `prospec-`); 02 (avisos, categoria vendas) |
+| 54 | Marketing - Números de WhatsApp | sub-workflow do 04 (sem webhook), publicado; o relógio de 5 minutos está desativado (DEC-080) | `rx_prosp_numero_pedido_pegar`, `rx_prosp_numero_pedido_resultado`, `rx_prosp_numeros_vigiar`, `rx_prosp_numeros_estado`, `rx_prosp_tokens_testar`, `rx_prosp_tokens_resultado`, `rx_prosp_avisos_pegar`, `rx_prosp_avisos_enviados` | Evolution (chave geral, 6 ações fixas, só `prospec-`); 02 (avisos, categoria vendas) |
 
 ## Como funciona (PR 1)
 
@@ -33,7 +33,7 @@ flowchart LR
   W54 -->|pega o pedido e confere<br/>o prefixo prospec-| F
   W54 -->|chave geral, 6 ações| EVO[Evolution<br/>a mesma das clínicas]
   W54 -->|QR, só na resposta| W04
-  T([A cada 5 minutos]) --> W54
+  T([A cada 5 minutos<br/>desativado, DEC-080]) -.-> W54
   W54 -->|situação; queda pausa conjuntos| F
   W54 -->|avisos com códigos| W02[02 Telegram<br/>vendas]
   EVO -. PR 2: webhook com segredo .-> W52[52 Respostas e IA]
@@ -129,8 +129,11 @@ Só anotações; nada foi corrigido.
    O QR precisa ser na hora.
 8. **O código do 54 no 04 é resolvido na publicação** (`nome:54 - …` → código real). Depois da primeira cópia diária,
    o arquivo do 04 passa a ter o código; o `verificar.mjs` aceita os dois.
-9. **O 54 chega desligado no n8n.** Como sub-workflow, ele roda mesmo desligado (QR e situação pela Central funcionam);
-   a vigia de 5 minutos, o teste do token e os avisos só rodam depois que o Jean ligar o 54 no n8n.
+9. **O 54 fica publicado, com o relógio desativado (DEC-080).** O n8n só deixa o 04 chamar um sub-workflow publicado: no
+   Merge do #120, o 04 ficou desligado (Central fora do ar) até o Jean publicar o 54 e o 04 à mão. Agora o 54 fica
+   publicado e só roda quando o 04 chama (QR e situação pela Central). A vigia de 5 minutos, o teste do token e os avisos
+   só rodam quando um PR próprio reativar o nó "A cada 5 minutos" (o `verificar.mjs` recusa o relógio ativo até lá).
+   Enquanto isso, um número conectado pelo QR só muda de situação quando a Central pede a situação.
 10. **`rx_central` copiada de novo** (como no `sql/029` e no `sql/030`): o `sql/031` traz a função inteira do `sql/030`
     com as duas mudanças da prospecção. Um SQL futuro que mexer na `rx_central` precisa partir desta versão.
 
@@ -148,4 +151,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-076](../decisoes.md#dec-076) · Medição da prospecção: o que cada mensagem guarda, funil e classificação sem telefone
 - [DEC-077](../decisoes.md#dec-077) · SerpAPI: só o mínimo, nunca o resultado cru (risco dos Termos do Google aceito)
 - [DEC-078](../decisoes.md#dec-078) · Central › Marketing: chaves desligadas e níveis (exceção à DEC-066)
+- [DEC-080](../decisoes.md#dec-080) · Sub-workflow publicado; o 54 com o relógio desativado
 - [DEC-079](../decisoes.md#dec-079) · Prospecção: exportar sem telefone; avisos só com códigos, na categoria vendas

@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-080**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-081**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -114,6 +114,7 @@ correspondente.
 | [DEC-077](#dec-077) | SerpAPI: só o mínimo, nunca o resultado cru (risco dos Termos do Google aceito) | vigente | — |
 | [DEC-078](#dec-078) | Central › Marketing: chaves desligadas e níveis (exceção à DEC-066) | vigente | — |
 | [DEC-079](#dec-079) | Prospecção: exportar sem telefone; avisos só com códigos, na categoria vendas | vigente | — |
+| [DEC-080](#dec-080) | Sub-workflow fica publicado; o 54 publicado com o relógio desativado | vigente | — |
 
 ## Códigos antigos
 
@@ -1502,6 +1503,26 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** respostas do Jean ao plano v1 (Telegram, exportar).
 - **Mapa:** [marketing](mapa/marketing.md)
+
+### DEC-080
+**Sub-workflow fica publicado; o 54 publicado com o relógio desativado**
+- **Data:** 15/10/2026.
+- **Decisão:** todo workflow chamado por outro (nó "Executar workflow") fica publicado (`"active": true`). O 54 fica
+  publicado com o nó "A cada 5 minutos" desativado (`"disabled": true`): ele só roda quando o 04 chama, e o 04 só chama
+  com as chaves da prospecção ligadas na Central. A publicação pelo GitHub publica e liga o sub-workflow antes de quem
+  chama, não mexe em quem chama se o sub-workflow falhar e, no fim, religa quem chama e ficou desligado. O `verificar.mjs`
+  recusa sub-workflow com `"active": false` e o 54 com o relógio ativo; o PR que religar o relógio muda essa regra.
+- **Por quê:** no Merge do #120 (15/10/2026), a publicação desligou o 04 para gravar a versão nova e o n8n recusou
+  religá-lo, porque o 54 (chamado pelo 04) estava desligado: "Please publish all referenced sub-workflows first". A
+  Central ficou fora do ar até o Jean publicar o 54 e o 04 à mão (opção A). O ponto 9 do mapa (PR 1) dizia que o 54
+  rodaria desligado como sub-workflow; esta versão do n8n não aceita isso. A cópia diária travou junto, como deveria
+  (ela não copia enquanto houver publicação vermelha; `conferir_publicacao.mjs`).
+- **Descartado:** tirar do 04 o caminho para o 54 até a prospecção ligar (opção B: os botões de número não
+  funcionariam); deixar o relógio do 54 ativo (rodaria sozinho a cada 5 minutos com a prospecção desligada).
+- **Situação:** vigente. Substitui o ponto 9 do mapa de marketing (PR 1).
+- **Código antigo:** —
+- **Origem:** falha da publicação do #120; escolha do Jean (opção A).
+- **Mapa:** [marketing](mapa/marketing.md), [sistema](mapa/sistema.md)
 
 ---
 
