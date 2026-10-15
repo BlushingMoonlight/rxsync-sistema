@@ -1145,7 +1145,10 @@ Onde foi parar cada código usado antes deste registro.
   - estender o teste: até 30 dias a mais no total por clínica, com aviso no Telegram (decisão H do Jean); se a cobrança
     do fim do teste já existe, o vencimento dela vai junto (pela fila);
   - uma clínica de teste da cobrança (`cobranca_teste_cliente`, criada pelo Jean no `contratar.html` do sandbox) pode
-    usar essas edições mesmo com as chaves desligadas, para o teste no sandbox antes de ligar qualquer chave;
+    usar essas edições mesmo com as chaves desligadas, para o teste no sandbox antes de ligar qualquer chave. Para
+    escolhê-la: "CONFIRMAR" e o nome da clínica digitado, com aviso no Telegram; só clínica **nova** de teste (nunca a
+    interna, nem a que já teve pagamento confirmado, nem a que está Ativo, Pago ou Suspenso como contratado), para um
+    toque errado não mexer na cobrança de um cliente de verdade (revisão do PR #117);
   - a clínica interna (DEC-020) não tem edição de cobrança.
 - **Por quê:** a Central não pode ter credencial do Asaas nem chamar o Asaas na hora do toque; a fila deixa o registro
   de cada pedido e o resultado, e a foto evita mexer numa cobrança que não existe.

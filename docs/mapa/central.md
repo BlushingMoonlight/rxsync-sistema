@@ -154,7 +154,7 @@ depois; CPF e CNPJ mascarados) e avisa no Telegram. As de plano e cobrança vale
 | `situacao_pausar`, `situacao_retomar` | `editar_situacao` | Pausa a pedido da clínica (8.4): `ativo = NAO`, sem mudar status nem cobrança. |
 | `cancelamento_agendar`, `cancelamento_desfazer` | `editar_situacao` | Preenche ou limpa `cancelar_em` (o 31 cancela no dia), com e-mail à clínica. |
 | `link_painel_reenviar`, `link_painel_novo`, `link_conectar_reenviar` | `editar_links` | E-mail para o e-mail do cadastro; o token novo nunca volta para a página. |
-| `cobranca_teste_definir` | — (só a Central, com "CONFIRMAR") | Escolhe (ou limpa) a clínica de teste da cobrança. Recusa a clínica interna. |
+| `cobranca_teste_definir` | — (pede "CONFIRMAR" e o nome da clínica digitado, `confirmacao_nome`; limpar pede só "CONFIRMAR") | Escolhe (ou limpa) a clínica de teste da cobrança, com aviso no Telegram. Só aceita clínica **nova** de teste: recusa a interna, a que já teve pagamento confirmado (`asaas_ultimo_pagamento`) e a que está Ativo, Pago ou Suspenso com modalidade contratado (cenários `04_cobranca_teste_*`). |
 
 ## Chaves de ligar e desligar (`central_config`)
 
