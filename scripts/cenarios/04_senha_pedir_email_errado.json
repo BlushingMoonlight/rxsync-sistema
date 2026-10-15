@@ -1,0 +1,21 @@
+{
+  "_sobre": "Workflow 04: 'Esqueci a senha' com outro e-mail (antes: psql -f scripts/cenarios/04_central_dados.sql). Esperado: a MESMA resposta do e-mail certo ({ok: true, desafio, 'Se o e-mail estiver certo...'}), nenhum código mandado e uma tentativa errada (motivo email).",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "senha_pedir",
+        "dados": {
+          "email": "outra@exemplo.com"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "seguir": true
+}

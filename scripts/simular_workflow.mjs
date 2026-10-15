@@ -8,13 +8,12 @@
 //     "sempre devolver algo" (alwaysOutputData) devolve um item vazio quando nada volta;
 //   - Code roda uma vez para todos os itens (padrão) ou uma vez por item (modo runOnceForEachItem);
 //   - IF e Switch decidem item por item, e cada item segue pela sua saída.
-// Telegram, HTTP e TOTP não saem daqui: são SIMULADOS (dão certo e o caminho segue; o texto do Telegram aparece na lista
+// Telegram e HTTP não saem daqui: são SIMULADOS (dão certo e o caminho segue; o texto do Telegram aparece na lista
 // "Telegram simulado"). Outros tipos de nó aparecem como "não simulado" e param ali. Para no primeiro nó "Responder ...",
 // a não ser com --seguir (aí continua depois da resposta, como o n8n).
 // Falhas de propósito: --falhar="Nó" (pode repetir) faz aquele nó dar erro; o simulador segue a regra do nó no n8n
 // ("continuar" pela saída normal ou pela saída de erro; sem regra, a execução para). Serve para provar, por exemplo,
-// que o Telegram sai mesmo com o banco fora (scripts/cenarios/01_*, 02_* e 41_*). --totp=123456 é o código que o nó
-// TOTP "calcula".
+// que o Telegram sai mesmo com o banco fora (scripts/cenarios/01_*, 02_* e 41_*).
 //
 // Uso (precisa de um Postgres local e do pacote pg: `npm install --no-save pg`):
 //   node scripts/simular_workflow.mjs --preparar
@@ -25,7 +24,7 @@
 //       começa no meio do workflow. cenario.json: {"inicio": "Nó", "itens": [{...}], "ate": "Nó",
 //       "fixos": {"Nó já rodado": [{...}]}}: "inicio" recebe "itens"; "fixos" são as saídas de nós de antes
 //       que o código consulta com $('Nó'); para depois de rodar "ate" e mostra a saída dele. O cenário também aceita
-//       "falhar": ["Nó", ...], "seguir": true e "totp": "123456". "inicio" pode ser o próprio gatilho (webhook, erro, horário).
+//       "falhar": ["Nó", ...] e "seguir": true. "inicio" pode ser o próprio gatilho (webhook, erro, horário).
 // O banco vem das variáveis PGHOST, PGPORT, PGUSER e PGDATABASE. Por segurança, só aceita banco local
 // (localhost, 127.0.0.1 ou pasta de socket): nunca aponte para o banco de produção.
 // Cabeçalho enviado: x-rxsync-origem: rxsync-site-2026 (troque com --origem=...).
@@ -62,7 +61,6 @@ if (!arquivo || (!corpo && !cenario)) {
 const origem = opcao('origem') || 'rxsync-site-2026';
 const falhas = new Set([...args.filter(a => a.startsWith('--falhar=')).map(a => a.slice(9)), ...((cenario || {}).falhar || [])]);
 const seguir = args.includes('--seguir') || !!(cenario || {}).seguir;
-const totp = opcao('totp') || (cenario || {}).totp || '';
 const telegramas = [];
 const cabecalhos = { 'x-rxsync-origem': origem };
 for (const a of args.filter(a => a.startsWith('--cabecalho='))) { const t = a.slice(12); const i = t.indexOf(':'); if (i > 0) cabecalhos[t.slice(0, i).trim().toLowerCase()] = t.slice(i + 1).trim(); }
@@ -133,7 +131,6 @@ async function rodarNo(n, entrada) {
     return { porSaida: [lista.map(() => ({ json: { ok: true, simulado: 'telegram' } }))], vezes: lista.length, simulado: true };
   }
   if (tipo === 'httpRequest') return { porSaida: [lista.map(() => ({ json: { simulado: 'http' } }))], vezes: lista.length, simulado: true };
-  if (tipo === 'totp') return { porSaida: [lista.map(() => ({ json: { token: totp, simulado: 'totp' } }))], vezes: lista.length, simulado: true };
   if (tipo === 'postgres') {
     let out = [];
     for (const it of lista) {

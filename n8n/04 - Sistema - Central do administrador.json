@@ -13,7 +13,7 @@
         -300
       ],
       "parameters": {
-        "content": "## Central RXSync (rxsync.com.br/central/)\n\nPainel do administrador. Lista fechada de ações no **Porteiro**; cada ação chama uma função fixa do banco (`rx_central`, `rx_central_preparar`, `rx_central_concluir`; `sql/027`). Nunca SQL montado com o pedido.\n\n**Não guarda execuções** (nem as com erro): passam por aqui senha e códigos.\n\n**Código de 6 dígitos:** nó **Calcular código (TOTP)**, com a credencial **TOTP Central** (o segredo fica só nela, cifrado pelo n8n). No primeiro acesso, cole nela a mesma chave que a Central mostrar.\n\nDecisões: DEC-053 a DEC-060. Mapa: `docs/mapa/central.md`.",
+        "content": "## Central RXSync (rxsync.com.br/central/)\n\nPainel do administrador. Lista fechada de ações no **Porteiro**; cada ação chama uma função fixa do banco (`rx_central`, `rx_central_preparar`, `rx_central_envio`; `sql/027` e `sql/028`). Nunca SQL montado com o pedido.\n\n**Não guarda execuções** (nem as com erro): passam por aqui senha e códigos.\n\n**Entrada (DEC-062):** e-mail (só o nome de usuário, conferido no banco) + senha + código de 6 dígitos sorteado no banco e mandado pelo nó **Mandar código no Telegram**, DIRETO no chat particular do Jean com o bot (chat fixo no nó, nunca pelo 02 e nunca vindo da página). O código nunca volta para a página. Sem nó TOTP e sem credencial \"TOTP Central\".\n\nDecisões: DEC-053 a DEC-062. Mapa: `docs/mapa/central.md`.",
         "height": 420,
         "width": 420,
         "color": 4
@@ -48,7 +48,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "// Central RXSync (sql/027, DEC-053 a DEC-060). Lista FECHADA de ações; cada uma vira uma função fixa do banco.\n// A sessão vem no cabeçalho x-rxsync-sessao (nunca no endereço). Este workflow não guarda execuções (senha e códigos).\nconst h = $json.headers || {};\nconst b = $json.body || {};\nconst acao = String(b.acao || '').trim();\nconst COM_CODIGO = ['entrar', 'primeiro_confirmar', 'ligar_chave'];\nconst DIRETAS = ['estado', 'primeiro_pedir', 'primeiro_senha', 'config', 'sair', 'sair_todos', 'encerrar_sessao', 'inicio', 'clientes', 'cliente', 'dinheiro', 'uso', 'sistema', 'avisos', 'funil', 'sessoes', 'funil_completo', 'registro', 'chaves_api', 'agregados', 'editar_limites', 'reenviar_onboarding', 'chave_api_criar', 'chave_api_revogar', 'aviso_destino_definir', 'aviso_destino_desligar', 'desfazer'];\nconst recusa = m => [{ json: { caminho: 'recusar', r: { resposta: { ok: false, mensagem: m } } } }];\nif (h['x-rxsync-origem'] !== 'rxsync-site-2026') return recusa('Requisição não reconhecida.');\nif (![...COM_CODIGO, ...DIRETAS].includes(acao)) return recusa('Ação inválida.');\nconst dados = (b.dados && typeof b.dados === 'object' && !Array.isArray(b.dados)) ? b.dados : {};\nif (JSON.stringify(dados).length > 4000) return recusa('Pedido grande demais.');\nconst sessao = String(h['x-rxsync-sessao'] || '').trim().toLowerCase();\nif (sessao && !/^[0-9a-f]{64}$/.test(sessao)) return recusa('Sessão inválida. Entre de novo.');\n// IP de quem chamou (o proxy do servidor põe nos cabeçalhos) e aparelho resumido. O iPad se apresenta como Mac no\n// Safari; a página manda a dica x-rxsync-aparelho (iPad, iPhone, Mac...), conferida contra uma lista.\nconst ip = String(h['x-real-ip'] || String(h['x-forwarded-for'] || '').split(',')[0] || '').trim().slice(0, 45);\nconst ua = String(h['user-agent'] || '');\nconst dica = String(h['x-rxsync-aparelho'] || '');\nconst APARELHOS = ['iPad', 'iPhone', 'Mac', 'Android', 'Windows', 'Linux'];\nconst aparelho = APARELHOS.includes(dica) ? dica : /iPad/.test(ua) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android'\n  : /Macintosh/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : 'outro';\nconst nav = /CriOS|Chrome\\//.test(ua) ? 'Chrome' : /FxiOS|Firefox\\//.test(ua) ? 'Firefox' : /EdgiOS|Edg\\//.test(ua) ? 'Edge' : /Safari\\//.test(ua) ? 'Safari' : 'navegador ?';\nconst app = h['x-rxsync-app'] === 'sim' ? ' (app)' : '';\nreturn [{ json: { caminho: COM_CODIGO.includes(acao) ? 'codigo' : 'direto', acao, sessao, dados, ip, nav: aparelho + ' · ' + nav + app } }];"
+        "jsCode": "// Central RXSync (sql/027 e sql/028, DEC-053 a DEC-062). Lista FECHADA de ações; cada uma vira uma função fixa do banco.\n// A sessão vem no cabeçalho x-rxsync-sessao (nunca no endereço). Este workflow não guarda execuções (senha e códigos).\nconst h = $json.headers || {};\nconst b = $json.body || {};\nconst acao = String(b.acao || '').trim();\n// MANDA_CODIGO: o banco sorteia um código e o 04 o manda no Telegram (entrar = e-mail + senha; senha_pedir = criar ou\n// trocar a senha). As outras vão direto para rx_central.\nconst MANDA_CODIGO = ['entrar', 'senha_pedir'];\nconst DIRETAS = ['estado', 'entrar_codigo', 'senha_nova', 'config', 'ligar_chave', 'sair', 'sair_todos', 'encerrar_sessao', 'inicio', 'clientes', 'cliente', 'dinheiro', 'uso', 'sistema', 'avisos', 'funil', 'sessoes', 'funil_completo', 'registro', 'chaves_api', 'agregados', 'editar_limites', 'reenviar_onboarding', 'chave_api_criar', 'chave_api_revogar', 'aviso_destino_definir', 'aviso_destino_desligar', 'desfazer'];\nconst recusa = m => [{ json: { caminho: 'recusar', r: { resposta: { ok: false, mensagem: m } } } }];\nif (h['x-rxsync-origem'] !== 'rxsync-site-2026') return recusa('Requisição não reconhecida.');\nif (![...MANDA_CODIGO, ...DIRETAS].includes(acao)) return recusa('Ação inválida.');\nconst dados = (b.dados && typeof b.dados === 'object' && !Array.isArray(b.dados)) ? b.dados : {};\nif (JSON.stringify(dados).length > 4000) return recusa('Pedido grande demais.');\nconst sessao = String(h['x-rxsync-sessao'] || '').trim().toLowerCase();\nif (sessao && !/^[0-9a-f]{64}$/.test(sessao)) return recusa('Sessão inválida. Entre de novo.');\n// IP de quem chamou (o proxy do servidor põe nos cabeçalhos) e aparelho resumido. O iPad se apresenta como Mac no\n// Safari; a página manda a dica x-rxsync-aparelho (iPad, iPhone, Mac...), conferida contra uma lista.\nconst ip = String(h['x-real-ip'] || String(h['x-forwarded-for'] || '').split(',')[0] || '').trim().slice(0, 45);\nconst ua = String(h['user-agent'] || '');\nconst dica = String(h['x-rxsync-aparelho'] || '');\nconst APARELHOS = ['iPad', 'iPhone', 'Mac', 'Android', 'Windows', 'Linux'];\nconst aparelho = APARELHOS.includes(dica) ? dica : /iPad/.test(ua) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android'\n  : /Macintosh/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : 'outro';\nconst nav = /CriOS|Chrome\\//.test(ua) ? 'Chrome' : /FxiOS|Firefox\\//.test(ua) ? 'Firefox' : /EdgiOS|Edg\\//.test(ua) ? 'Edge' : /Safari\\//.test(ua) ? 'Safari' : 'navegador ?';\nconst app = h['x-rxsync-app'] === 'sim' ? ' (app)' : '';\nreturn [{ json: { caminho: MANDA_CODIGO.includes(acao) ? 'codigo' : 'direto', acao, sessao, dados, ip, nav: aparelho + ' · ' + nav + app } }];"
       }
     },
     {
@@ -109,7 +109,7 @@
                 "combinator": "and"
               },
               "renameOutput": true,
-              "outputKey": "Com código"
+              "outputKey": "Manda código"
             },
             {
               "conditions": {
@@ -152,7 +152,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Ações sem o código de 6 dígitos (telas, edições, sair, primeiro acesso). Função fixa: rx_central (sql/027).\nSELECT rx_central($1::text, $2::text, $3::jsonb, $4::text, $5::text) AS r;",
+        "query": "-- Ações que não mandam código (estado, código digitado, senha nova, telas, edições, chaves, sair). Função fixa: rx_central (sql/028).\nSELECT rx_central($1::text, $2::text, $3::jsonb, $4::text, $5::text) AS r;",
         "options": {
           "queryReplacement": "={{ [ $json.acao, $json.sessao, JSON.stringify($json.dados), $json.ip, $json.nav ] }}"
         }
@@ -176,7 +176,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Entrar, confirmar o primeiro acesso e ligar uma chave: confere senha, sessão e bloqueio e cria o desafio (sql/027).\nSELECT rx_central_preparar($1::text, $2::text, $3::jsonb, $4::text, $5::text) AS r;",
+        "query": "-- Entrar (e-mail + senha) e \"Esqueci a senha\": confere bloqueio, e-mail, senha e limites e sorteia o código (sql/028).\nSELECT rx_central_preparar($1::text, $2::text, $3::jsonb, $4::text, $5::text) AS r;",
         "options": {
           "queryReplacement": "={{ [ $json.acao, $json.sessao, JSON.stringify($json.dados), $json.ip, $json.nav ] }}"
         }
@@ -189,8 +189,8 @@
       }
     },
     {
-      "id": "a2858e5d-ba03-494b-9140-229092859bf3",
-      "name": "Precisa do código?",
+      "id": "0025c97a-ad16-4ec9-948a-c3ca38058ccd",
+      "name": "Tem código?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
@@ -207,12 +207,12 @@
           },
           "conditions": [
             {
-              "id": "cd09cfb8-7306-404c-a91a-28471c62f8ca",
-              "leftValue": "={{ $json.r && $json.r.precisa_totp }}",
+              "id": "2135149d-84cc-421b-bc29-9687662d3434",
+              "leftValue": "={{ ($json.r && $json.r.codigo_telegram) || '' }}",
               "rightValue": "",
               "operator": {
-                "type": "boolean",
-                "operation": "true",
+                "type": "string",
+                "operation": "notEmpty",
                 "singleValue": true
               }
             }
@@ -224,48 +224,46 @@
       }
     },
     {
-      "id": "db5fdd7a-3005-4db2-a4d5-38a45fd7f0b0",
-      "name": "Calcular código (TOTP)",
-      "type": "n8n-nodes-base.totp",
-      "typeVersion": 1,
+      "id": "e9b8702e-857d-4abc-a489-99f22ce04794",
+      "name": "Mandar código no Telegram",
+      "notes": "Chat particular do Jean com o bot (o mesmo do aviso de entrada, DEC-059), fixo aqui. Nunca pelo 02, nunca vindo da página (DEC-062).",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         1140,
         -100
       ],
       "parameters": {
-        "operation": "generateSecret",
-        "options": {}
-      }
+        "chatId": "8929477057",
+        "text": "={{ $json.r.codigo_telegram }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "026qX9DKqtKWxMML",
+          "name": "Telegram account"
+        }
+      },
+      "webhookId": "9e3b10c1-f80d-4f3d-8064-4ebbb4bd970c"
     },
     {
-      "id": "e86b0696-5d4e-47ab-8640-feaffd89288f",
-      "name": "Conferir código",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
+      "id": "3fa9fda0-54ef-4a6d-89be-de0802158ce1",
+      "name": "Registrar envio",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
       "position": [
         1360,
         -100
       ],
       "parameters": {
-        "jsCode": "// Compara o código digitado com o código do momento (nó TOTP, segredo na credencial \"TOTP Central\"; DEC-054).\n// O banco recusa o mesmo intervalo de 30 s duas vezes (rx_central_concluir). Se o nó TOTP falhou (credencial ausente ou\n// errada), manda vazio: o banco avisa e não conta como tentativa errada.\nconst p = $('Porteiro').first().json;\nconst t = $json || {};\nconst certo = String(t.token ?? t.code ?? t.otp ?? '').trim();\nconst digitado = String((p.dados || {}).codigo || '').replace(/\\D/g, '');\nconst calculou = /^\\d{6}$/.test(certo);\nconst d = p.dados || {};\nreturn [{ json: {\n  desafio: String($('Preparar (código)').first().json.r.desafio || ''),\n  ok: calculou ? String(digitado.length === 6 && digitado === certo) : '',\n  passo: String(Math.floor(Date.now() / 30000)),\n  dados: JSON.stringify({ chave: d.chave || '', valor: d.valor || '' })\n} }];"
-      }
-    },
-    {
-      "id": "811bad5b-40aa-425a-a521-cfacf2519c46",
-      "name": "Concluir (código)",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "onError": "continueRegularOutput",
-      "position": [
-        1580,
-        -100
-      ],
-      "parameters": {
         "operation": "executeQuery",
-        "query": "-- Passo 2: grava o resultado da conferência do código e abre a sessão (ou liga a chave). Função fixa: rx_central_concluir.\nSELECT rx_central_concluir($1::text, $2::text, NULLIF($3::text, '')::boolean, $4::bigint, $5::jsonb, $6::text, $7::text) AS r;",
+        "query": "-- Depois do Telegram: se o código saiu, devolve o desafio à página; se falhou, cancela o código (sem contar tentativa)\n-- e avisa. Função fixa: rx_central_envio (sql/028).\nSELECT rx_central_envio($1::text, $2::boolean, $3::text, $4::text) AS r;",
         "options": {
-          "queryReplacement": "={{ [ $('Porteiro').first().json.acao, $json.desafio, $json.ok, $json.passo, $json.dados, $('Porteiro').first().json.ip, $('Porteiro').first().json.nav ] }}"
+          "queryReplacement": "={{ [ $('Preparar (código)').first().json.r.desafio, $json.error ? 'false' : 'true', $('Porteiro').first().json.ip, $('Porteiro').first().json.nav ] }}"
         }
       },
       "credentials": {
@@ -285,7 +283,7 @@
         100
       ],
       "parameters": {
-        "jsCode": "// Uma resposta só para a página e, se houver, um aviso para o Telegram (entrada, bloqueio, código de primeiro acesso,\n// edições). Se o banco não respondeu, a página recebe uma mensagem simples (sem o erro) e o Telegram é avisado.\nconst r = $json.r || {};\nif ($json.error || !r.resposta) {\n  const acao = $('Porteiro').first().json.acao || '?';\n  return [{ json: { resposta: { ok: false, mensagem: 'O banco não respondeu. Tente de novo em instantes.' },\n    telegram: '⚠️ Central RXSync: o banco não respondeu (ação \"' + acao + '\").' } }];\n}\nreturn [{ json: { resposta: r.resposta, telegram: String(r.telegram || '') } }];"
+        "jsCode": "// Uma resposta só para a página e, se houver, um aviso para o Telegram (entrada, bloqueio, senha nova, chaves,\n// edições). O código de 6 dígitos NUNCA passa por aqui: ele só vai no nó \"Mandar código no Telegram\". Se o banco não respondeu, a página recebe uma mensagem simples (sem o erro) e o Telegram é avisado.\nconst r = $json.r || {};\nif ($json.error || !r.resposta) {\n  const acao = $('Porteiro').first().json.acao || '?';\n  return [{ json: { resposta: { ok: false, mensagem: 'O banco não respondeu. Tente de novo em instantes.' },\n    telegram: '⚠️ Central RXSync: o banco não respondeu (ação \"' + acao + '\").' } }];\n}\nreturn [{ json: { resposta: r.resposta, telegram: String(r.telegram || '') } }];"
       }
     },
     {
@@ -436,58 +434,7 @@
       "main": [
         [
           {
-            "node": "Precisa do código?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Precisa do código?": {
-      "main": [
-        [
-          {
-            "node": "Calcular código (TOTP)",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Juntar resposta",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Calcular código (TOTP)": {
-      "main": [
-        [
-          {
-            "node": "Conferir código",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Conferir código": {
-      "main": [
-        [
-          {
-            "node": "Concluir (código)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Concluir (código)": {
-      "main": [
-        [
-          {
-            "node": "Juntar resposta",
+            "node": "Tem código?",
             "type": "main",
             "index": 0
           }
@@ -528,6 +475,46 @@
         [
           {
             "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem código?": {
+      "main": [
+        [
+          {
+            "node": "Mandar código no Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Juntar resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mandar código no Telegram": {
+      "main": [
+        [
+          {
+            "node": "Registrar envio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar envio": {
+      "main": [
+        [
+          {
+            "node": "Juntar resposta",
             "type": "main",
             "index": 0
           }

@@ -64,14 +64,17 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     }
   }
   // Workflow 04 (Central): não guarda execuções e o Porteiro só aceita ações que o banco trata (sql/027 ou SQL mais novo).
+  // Entrada (DEC-062): sem nó TOTP; o código vai só pelo nó "Mandar código no Telegram", com o chat fixo (o mesmo do
+  // aviso de entrada, DEC-059), e nunca volta para a página.
   if (/^04 - /.test(w.name)) {
     const st = w.settings || {};
     if (st.saveDataSuccessExecution !== 'none' || st.saveDataErrorExecution !== 'none' || st.saveManualExecutions !== false)
       erro(`${f}: o 04 não pode guardar execuções (saveDataSuccessExecution e saveDataErrorExecution "none", saveManualExecutions false)`);
-    const cod = (w.nodes.find(n => n.name === 'Porteiro') || {}).parameters?.jsCode || '';
+    const no = nome => w.nodes.find(n => n.name === nome) || {};
+    const cod = no('Porteiro').parameters?.jsCode || '';
     const lista = nome => new Set([...((cod.match(new RegExp('const ' + nome + ' = \\[([^\\]]*)\\]')) || [])[1] || '').matchAll(/'([a-z_]+)'/g)].map(m => m[1]));
-    const comCodigo = lista('COM_CODIGO'), diretas = lista('DIRETAS');
-    if (!comCodigo.size || !diretas.size) erro(`${f}: não achei as listas COM_CODIGO e DIRETAS no nó "Porteiro"`);
+    const mandaCodigo = lista('MANDA_CODIGO'), diretas = lista('DIRETAS');
+    if (!mandaCodigo.size || !diretas.size) erro(`${f}: não achei as listas MANDA_CODIGO e DIRETAS no nó "Porteiro"`);
     const sqls = fs.readdirSync('sql').filter(x => /^\d{3}_.*\.sql$/.test(x)).sort().map(x => fs.readFileSync(path.join('sql', x), 'utf8'));
     const corpo = nome => { let ultimo = ''; for (const t of sqls) { const i = t.lastIndexOf(`FUNCTION ${nome}(`); if (i >= 0) ultimo = t.slice(i, t.indexOf('$$;', t.indexOf('$$', i) + 2)); } return ultimo; };
     const disp = corpo('rx_central'), prep = corpo('rx_central_preparar');
@@ -79,7 +82,21 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     for (const m of disp.matchAll(/p_acao IN \(([^)]*)\)/g)) for (const a of m[1].matchAll(/'([a-z_]+)'/g)) tratadas.add(a[1]);
     const preparadas = new Set([...prep.matchAll(/p_acao\s*=\s*'([a-z_]+)'/g)].map(m => m[1]));
     for (const a of diretas) if (!tratadas.has(a)) erro(`${f}: a ação "${a}" está no Porteiro, mas a função rx_central não a trata`);
-    for (const a of comCodigo) if (!preparadas.has(a)) erro(`${f}: a ação "${a}" pede código, mas rx_central_preparar não a trata`);
+    for (const a of mandaCodigo) if (!preparadas.has(a)) erro(`${f}: a ação "${a}" manda código, mas rx_central_preparar não a trata`);
+    if (w.nodes.some(n => /\.totp$/i.test(n.type))) erro(`${f}: o 04 não usa mais nó TOTP (DEC-062)`);
+    const mandar = no('Mandar código no Telegram'), aviso = no('Avisar no Telegram');
+    if (!mandar.name) erro(`${f}: falta o nó "Mandar código no Telegram"`);
+    else {
+      const chat = String(mandar.parameters?.chatId ?? '');
+      if (!/^\d+$/.test(chat)) erro(`${f}: o chat do nó "Mandar código no Telegram" tem de ser um número fixo de conversa particular (sem expressão, sem grupo)`);
+      if (chat !== String(aviso.parameters?.chatId ?? '')) erro(`${f}: o código tem de ir ao mesmo chat particular do aviso de entrada ("Avisar no Telegram")`);
+      if (mandar.parameters?.text !== '={{ $json.r.codigo_telegram }}') erro(`${f}: o texto do nó "Mandar código no Telegram" tem de ser só o que o banco devolveu ($json.r.codigo_telegram)`);
+      if (JSON.stringify(mandar.credentials) !== JSON.stringify(aviso.credentials)) erro(`${f}: o nó "Mandar código no Telegram" tem de usar a mesma credencial do aviso de entrada`);
+    }
+    if ((no('Responder').parameters?.responseBody || '') !== "={{ JSON.stringify($('Juntar resposta').first().json.resposta) }}")
+      erro(`${f}: o nó "Responder" só pode devolver a resposta do "Juntar resposta"`);
+    if (/codigo_telegram/.test(no('Juntar resposta').parameters?.jsCode || '')) erro(`${f}: o código de 6 dígitos não pode passar pelo "Juntar resposta" (iria para a página)`);
+    for (const n of w.nodes) if (/telegram/i.test(n.type) && !['Mandar código no Telegram', 'Avisar no Telegram'].includes(n.name)) erro(`${f}: nó de Telegram inesperado ("${n.name}")`);
   }
   // Padrão do nome: "NN - Área - Nome" e arquivo com o mesmo nome.
   if (!/^\d{2} - (Sistema|Atendimento|Clientes|Financeiro|Site) - \S/.test(w.name)) erro(`${f}: nome fora do padrão "NN - Área - Nome" ("${w.name}")`);

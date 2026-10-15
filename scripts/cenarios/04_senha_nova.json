@@ -1,0 +1,23 @@
+{
+  "_sobre": "Workflow 04: senha nova com o código certo (antes: psql -f scripts/cenarios/04_central_dados.sql). Esperado: {ok: true, sessao}, todas as outras sessões encerradas (motivo senha_nova), 'senha_trocada' no registro e o aviso 'Senha da Central trocada' no Telegram.",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "senha_nova",
+        "dados": {
+          "desafio": "b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1",
+          "codigo": "654321",
+          "senha": "uma-senha-nova-bem-longa"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "seguir": true
+}

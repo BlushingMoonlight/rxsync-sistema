@@ -1,0 +1,21 @@
+{
+  "_sobre": "Workflow 04: 'Esqueci a senha' com o e-mail certo (antes: psql -f scripts/cenarios/04_central_dados.sql). Esperado: o código vai pelo 'Mandar código no Telegram' ('código para trocar a senha') e a resposta é {ok: true, desafio, 'Se o e-mail estiver certo...'}, sem o código.",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "senha_pedir",
+        "dados": {
+          "email": "jean@rxsync.com.br"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "seguir": true
+}

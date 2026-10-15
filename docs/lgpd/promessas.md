@@ -16,7 +16,7 @@ está a prova. O Anexo II, item 12, deixa a clínica pedir essas provas uma vez 
 | 4 | Bancos sem exposição à rede pública | Anexo II 7; Política 10 | ❓ | Postgres e Adminer: a conferir | #101, #105 |
 | 5 | Separação lógica por cliente | Anexo II 7; Política 10 | ✅ | O cliente vem sempre do token ou da chave, nunca do pedido (workflows 13, 24 e 26; #7, itens 1 e 5; DEC-031) | — |
 | 6 | Acesso individualizado e de menor privilégio | Anexo II 7; Política 10 | ❌ | Painel: um link para a clínica inteira | #92, #101 |
-| 7 | Dois fatores nos acessos administrativos | Anexo II 7 | 🟡 | Central RXSync: senha + código do app Senhas (DEC-054, `sql/027`, workflow 04). GitHub, Hostinger, Dokploy, n8n, Adminer, Chatwoot: a conferir | #101 |
+| 7 | Dois fatores nos acessos administrativos | Anexo II 7 | 🟡 | Central RXSync: senha + código de 6 dígitos no Telegram particular (DEC-062, `sql/028`, workflow 04; na troca de senha o Telegram é um fator só). GitHub, Hostinger, Dokploy, n8n, Adminer, Chatwoot: a conferir | #101 |
 | 8 | Registro de acessos | Anexo II 7; Política 3 e 10 | 🟡 | Central RXSync: `central_registro`, 12 meses (DEC-053). Painel do cliente sem registro | #102 |
 | 9 | Atualização periódica de imagens e dependências | Anexo II 7 | ❌ | Sem rotina escrita; bibliotecas do site sem versão fixa | #93, #101 |
 | 10 | Produção separada de testes | Anexo II 7; Política 10 | 🟡 | Há banco local para simulação (`scripts/simular_workflow.mjs`); mas a clínica de teste e as tabelas da demo estão na produção | #101 |

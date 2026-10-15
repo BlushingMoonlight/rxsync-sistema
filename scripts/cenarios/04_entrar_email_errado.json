@@ -1,13 +1,13 @@
 {
-  "_sobre": "Workflow 04: o nó TOTP falha (credencial ausente). Esperado: mensagem sobre a credencial 'TOTP Central', aviso no Telegram e NENHUMA tentativa errada contada.",
+  "_sobre": "Workflow 04: e-mail que não é o do administrador (antes: psql -f scripts/cenarios/04_central_dados.sql). Esperado: {ok: false, 'E-mail, senha ou código não conferem.'}, nenhum código mandado e uma tentativa errada (motivo email) no registro.",
   "inicio": "Webhook (central)",
   "itens": [
     {
       "body": {
         "acao": "entrar",
         "dados": {
-          "senha": "senha-de-teste-123",
-          "codigo": "123456"
+          "email": "outra@exemplo.com",
+          "senha": "senha-de-teste-123"
         }
       },
       "headers": {
@@ -17,9 +17,6 @@
         "x-real-ip": "10.0.0.1"
       }
     }
-  ],
-  "falhar": [
-    "Calcular código (TOTP)"
   ],
   "seguir": true
 }

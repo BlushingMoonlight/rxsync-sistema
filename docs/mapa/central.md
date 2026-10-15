@@ -3,18 +3,19 @@
 [← Mapa](README.md)
 
 Painel do administrador da RXSync em `rxsync.com.br/central/`: clientes, funil, dinheiro, uso, saúde do sistema,
-avisos e acessos num lugar só, com edições aos poucos. Só o Jean entra. Decisões: DEC-053 a DEC-060.
+avisos e acessos num lugar só, com edições aos poucos. Só o Jean entra. Decisões: DEC-053 a DEC-062.
 
-- **Página:** `central/` no site (`rxsync`), sem nenhum script de terceiros (chega no PR do site).
+- **Página:** `central/` no site (`rxsync`), sem nenhum script de terceiros. A entrada nova (DEC-062) chega num PR do
+  site depois do Merge e da publicação deste lado; até lá o workflow 04 fica **desligado** (exceção à DEC-003).
 - **n8n:** workflow **04** (`POST /webhook/central`) e workflow **05** (coleta).
 - **Banco:** `sql/027_central.sql` (tabelas `central_*`, `pedidos_demonstracao`, `indicadores_dia` e as funções
-  `rx_central_*`).
+  `rx_central_*`) e `sql/028_central_entrada_telegram.sql` (entrada nova, DEC-062).
 - **Quem grava para a Central:** 01 (falhas), 02 (avisos), 41 (pedidos de demonstração), 05 (WhatsApp, GitHub, foto
   do dia); o 03 apaga no prazo.
 
 | Nº | Workflow | Dispara | Banco | Serviços externos |
 |---|---|---|---|---|
-| 04 | Sistema - Central do administrador | webhook `POST /central` (página da Central) | `rx_central`, `rx_central_preparar`, `rx_central_concluir` | Telegram (aviso de entrada, bloqueio, código de primeiro acesso, edições) |
+| 04 | Sistema - Central do administrador | webhook `POST /central` (página da Central) | `rx_central`, `rx_central_preparar`, `rx_central_envio` | Telegram, chat particular do Jean (código de 6 dígitos, aviso de entrada, bloqueio, senha nova, chaves, edições) |
 | 05 | Sistema - Coleta da central | todo dia às 23h50 (foto); a cada 10 minutos (WhatsApp); webhook `POST /central-github` (Action) | `rx_central_foto_dia`, `rx_central_whatsapp_gravar`, `rx_central_github_gravar`, `config_segredos` (token de deploy) | Evolution API (só leitura do estado) |
 
 ## Como funciona
@@ -23,7 +24,7 @@ avisos e acessos num lugar só, com edições aos poucos. Só o Jean entra. Deci
 flowchart LR
   PG_C[Página central/] -->|acao + sessão no cabeçalho| W04[04 Central]
   W04 -->|Porteiro: lista fechada| F[(rx_central*<br/>funções fixas)]
-  W04 -->|código de 6 dígitos| T[nó TOTP<br/>credencial TOTP Central]
+  W04 -->|código de 6 dígitos<br/>direto, chat fixo| T[Telegram particular<br/>do Jean com o bot]
   W04 -. entrada, bloqueio, edição .-> TG[Telegram]
   W01[01 Alerta de erro] -->|depois do Telegram| F
   W02[02 Notificações] -->|depois do Telegram:<br/>categoria, tipo, clínica| F
@@ -36,9 +37,10 @@ flowchart LR
 | Origem | Destino | O que passa |
 |---|---|---|
 | Página | 04 | `{acao, dados}` no corpo; a sessão no cabeçalho `x-rxsync-sessao` (nunca no endereço); `x-rxsync-origem: rxsync-site-2026`; dicas `x-rxsync-aparelho` (iPad, iPhone, Mac…) e `x-rxsync-app: sim` (aberta pela Tela de Início). |
-| 04 | banco | Uma função fixa por caminho: `rx_central` (telas, edições, sair, primeiro acesso), `rx_central_preparar` e `rx_central_concluir` (entrar, confirmar o primeiro acesso, ligar uma chave). Nunca SQL montado com o pedido. |
-| 04 | Telegram | O que a função devolver em `telegram`: aviso de toda entrada (DEC-059), bloqueio, código de primeiro acesso, edições, chave ligada, erro interno, banco fora. |
-| 04 | página | Só `resposta` (o `telegram` nunca volta para a página). Cabeçalho `Cache-Control: no-store`. |
+| 04 | banco | Uma função fixa por caminho: `rx_central_preparar` (entrar com e-mail + senha e "Esqueci a senha": sorteia o código), `rx_central_envio` (depois do Telegram: devolve o desafio ou cancela o código) e `rx_central` (todo o resto: código digitado, senha nova, chaves, telas, edições, sair). Nunca SQL montado com o pedido. |
+| 04 | Telegram (código) | Nó **Mandar código no Telegram**: só o `codigo_telegram` que o banco devolveu (código, aparelho e IP), direto no chat particular do Jean com o bot, com o chat fixo no nó (o mesmo do aviso de entrada; o `verificar.mjs` confere). Nunca pelo 02, nunca para um destino vindo da página (DEC-062). |
+| 04 | Telegram (avisos) | O que a função devolver em `telegram`: aviso de toda entrada (DEC-059), bloqueio, senha criada ou trocada, chave ligada ou desligada, edições, código que não saiu, erro interno, banco fora. |
+| 04 | página | Só `resposta` (o `telegram` e o código nunca voltam para a página). Cabeçalho `Cache-Control: no-store`. |
 | 41 | Telegram e banco | O aviso de Vendas é só "📋 Novo pedido de demonstração, veja na Central › Funil"; os dados (nome, clínica, e-mail, WhatsApp, sistema, plano) ficam só em `pedidos_demonstracao` e aparecem no Funil. Se a gravação falhar, um segundo aviso sem dados diz que o pedido não foi guardado (DEC-061). |
 | 01, 02, 41 | banco | **Depois** do Telegram, com "continuar se falhar": se o banco falhar, o aviso já saiu (provado no simulador, `scripts/cenarios/01_*`, `02_*` e `41_*`; o `verificar.mjs` confere a ordem). |
 | 05 | Evolution | `GET /instance/connectionState/{instância}` das clínicas no ar, a cada 10 minutos (as mesmas que o 23 vigia). Só leitura; o 23 continua avisando quando cai. |
@@ -46,31 +48,38 @@ flowchart LR
 
 ## Entrada e segurança
 
-- **Dois fatores** (Termos, Anexo II, item 7: CONTRATO): senha + código de 6 dígitos do app Senhas (TOTP, RFC 6238,
-  30 s, SHA-1, 6 dígitos).
-  - Senha: bcrypt (`crypt`, pgcrypto, custo 12), mínimo 12 caracteres.
-  - Código: conferido pelo **nó TOTP do 04**; o segredo fica só na **credencial "TOTP Central" do n8n** (cifrada pelo
-    n8n com a chave do próprio n8n, fora do banco da RXSync e fora do repositório; DEC-054). O banco guarda o último
-    intervalo aceito: o mesmo código não vale duas vezes.
-  - Entre a senha e o código existe um **desafio** (sorteado no banco, vale 2 minutos, uso único): prova, no banco, que a
-    senha foi conferida antes do código.
-  - 10 **códigos de recuperação** (`XXXX-XXXX`), mostrados uma vez só, guardados como bcrypt; cada um vale uma vez e
-    substitui o código de 6 dígitos.
-- **Primeiro acesso:** "estado" diz se está liberado → "primeiro_pedir" manda um código de 8 dígitos pelo Telegram
-  (10 minutos, uso único, no máximo 3 por hora) → "primeiro_senha" (código + senha nova) devolve um desafio de 30 minutos
-  → a página sorteia a chave do autenticador **no próprio iPad** e mostra a chave e o link `otpauth://` → o Jean adiciona
-  no app Senhas e cola a mesma chave na credencial "TOTP Central" do n8n → "primeiro_confirmar" (desafio + código)
-  devolve a sessão e os 10 códigos de recuperação. Depois disso o primeiro acesso fica desligado e **não volta pela
-  internet**; só um SQL novo num PR com `SELECT rx_central_reiniciar();` (sem senha nem código no arquivo) libera um
-  novo primeiro acesso.
+- **Dois fatores** (Termos, Anexo II, item 7: CONTRATO; DEC-062): senha + código de 6 dígitos no Telegram particular do
+  Jean.
+  - **E-mail:** só o nome de usuário. Aceita apenas o `central_acesso.usuario` (jean@rxsync.com.br, gravado pelo
+    `sql/028`; muda só por SQL num PR), sem diferença de maiúsculas e espaços. O e-mail da página nunca decide para onde
+    algo vai.
+  - **Senha:** bcrypt (`crypt`, pgcrypto, custo 12), mínimo 12 caracteres.
+  - **Código:** sorteado no banco (`gen_random_bytes`), guardado só como bcrypt, junto com um **desafio** (sorteado,
+    guardado só como SHA-256) que volta para a aba que pediu. Vale 10 minutos, uma vez só, 5 erros no máximo (no 5º ele
+    se perde); pedir outro cancela o anterior. Só funciona com o desafio daquela aba. Para entrar, ele só sai depois do
+    e-mail e da senha certos.
+  - **Envio:** o 04 manda o código **direto** (nó "Mandar código no Telegram", chat fixo, a mesma credencial e o mesmo
+    chat particular do aviso de entrada), nunca pelo 02. O 04 não guarda execuções. Se o Telegram falhar, o código é
+    cancelado (sem contar tentativa errada) e a página diz "Não consegui mandar o código".
+- **Entrar:** `entrar` (e-mail + senha) → o código vai ao Telegram e a página recebe só o desafio → `entrar_codigo`
+  (desafio + código) → sessão e aviso de entrada (DEC-059).
+- **Primeira senha e "Esqueci a senha"** (o mesmo caminho): `estado` diz se já existe senha → `senha_pedir` (e-mail) →
+  o código vai ao Telegram ("código para criar/trocar a senha") → `senha_nova` (desafio + código + senha nova) → avisa
+  no Telegram, encerra **todas** as sessões e já entra. **Nesse caminho o Telegram é um fator só** (DEC-062), por isso:
+  1 pedido por minuto, 3 por hora e 10 por dia; suspenso por 24 horas depois de 3 códigos perdidos em 24 horas.
+  `senha_pedir` com outro e-mail responde igual ao e-mail certo (com um desafio que não vale nada) e conta como
+  tentativa errada. Senha curta não gasta o código.
+- **Desbloqueio de emergência** (sem acesso ao Telegram): só um SQL novo num PR com `SELECT rx_central_reiniciar();`
+  (apaga a senha, cancela os códigos e encerra as sessões). Depois, "Criar senha" de novo, pelo Telegram.
 - **Sessão:** sorteada no banco (`gen_random_bytes(32)`), o banco guarda só o SHA-256; vale 8 horas no máximo e 30
   minutos sem uso. Lista de aparelhos, "encerrar" um e "Sair de todos os aparelhos" (avisa no Telegram).
-- **Bloqueio** (DEC-058): 5 tentativas erradas do mesmo IP em 15 minutos bloqueiam esse IP por 15 minutos; 20 erradas
-  no total em 1 hora bloqueiam todo mundo por 15 minutos. Um aviso no Telegram por bloqueio. O nó TOTP sem credencial
-  não conta como tentativa errada.
-- **Registro** (12 meses): entrada, entrada errada, bloqueio, saída, sessão encerrada, chave ligada ou desligada, cada
+- **Bloqueio** (DEC-058): 5 tentativas erradas (e-mail, senha ou código) do mesmo IP em 15 minutos bloqueiam esse IP
+  por 15 minutos; 20 erradas no total em 1 hora bloqueiam todo mundo por 15 minutos. Um aviso no Telegram por bloqueio.
+  Código que não saiu pelo Telegram não conta como tentativa errada.
+- **Registro** (12 meses): entrada, entrada errada (motivo: email, senha ou codigo), bloqueio, código pedido, código
+  perdido, código que não saiu, senha criada ou trocada, saída, sessão encerrada, chave ligada ou desligada, cada
   edição (antes e depois), desfazer, erro interno. IP e aparelho resumido. Nunca senha, código, chave ou segredo.
-- **O 04 não guarda execuções**, nem as com erro (passam senha e códigos). Erro inesperado no banco volta como
+- **O 04 não guarda execuções**, nem as com erro (passam senha e código). Erro inesperado no banco volta como
   "erro interno CÓDIGO" (sem o texto) e avisa no Telegram.
 - **Não entra na Central** (DEC-053): conversas, nomes e telefones de pacientes, conteúdo das execuções do n8n,
   credenciais e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte, plano Enterprise e
@@ -83,13 +92,13 @@ manda a página para a tela de entrada; `desligada: true` + `chave` dizem que a 
 
 | Ação | Sessão | Dados | Resposta (`ok: true`) |
 |---|---|---|---|
-| `estado` | não | — | `primeiro_acesso`, `falta_autenticador` |
-| `primeiro_pedir` | não | — | `mensagem` (o código vai só para o Telegram) |
-| `primeiro_senha` | não | `codigo` (8 dígitos), `senha` | `desafio` |
-| `primeiro_confirmar` | não | `desafio`, `codigo` (6) | `sessao`, `recuperacao` (10 códigos) |
-| `entrar` | não | `senha` e `codigo` (6) ou `recuperacao` | `sessao` (com recuperação: `recuperacao_restam`) |
-| `config` | sim | — | `chaves` (todas, com `valor`, `descricao`, `fase`, `so_por_sql`), `sessao`, `recuperacao_restam` |
-| `ligar_chave` | sim | `chave`, `valor` (SIM ou NAO), `codigo` (6) | `chave`, `antes`, `depois` |
+| `estado` | não | — | `tem_senha` |
+| `entrar` | não | `email`, `senha` | `desafio`, `mensagem` (o código vai só para o Telegram). Sem senha ainda: `ok: false, criar_senha: true` |
+| `entrar_codigo` | não | `desafio`, `codigo` (6) | `sessao` (`recomecar: true` quando o código venceu, já foi usado ou errou 5 vezes) |
+| `senha_pedir` | não | `email` | `desafio`, `mensagem` (a mesma com qualquer e-mail; o código vai só para o Telegram) |
+| `senha_nova` | não | `desafio`, `codigo` (6), `senha` (12 ou mais) | `sessao` (todas as outras sessões terminam) |
+| `config` | sim | — | `chaves` (todas, com `valor`, `descricao`, `fase`, `so_por_sql`), `sessao` |
+| `ligar_chave` | sim | `chave`, `valor` (SIM ou NAO), `confirmacao: "CONFIRMAR"` (sem código) | `chave`, `antes`, `depois` (chave "só por SQL" é recusada) |
 | `sair`, `sair_todos` | sim | — | `sair: true` |
 | `encerrar_sessao` | sim | `id` | — |
 | `inicio` | sim | — | `dados`: `pendencias`, `numeros`, `funil_30d`, `ultimos_avisos` |
@@ -100,7 +109,7 @@ manda a página para a tela de entrada; `desligada: true` + `chave` dizem que a 
 | `sistema` | sim | — | `dados` (falhas, SQL aplicados, último aviso, WhatsApp, integrações, avisos de eventos; `github` só com `tela_sistema_github`) |
 | `avisos` | sim | `categoria`?, `cliente_id`? | `dados.avisos` (200 últimos), `dados.por_categoria_7d` |
 | `funil` | sim | — | `dados` (30 dias por dia, totais e 50 últimos pedidos de demonstração) |
-| `sessoes` | sim | — | `dados.sessoes`, `dados.recuperacao_restam` |
+| `sessoes` | sim | — | `dados.sessoes`, `dados.senha_trocada_em` |
 | `funil_completo` | sim | — | `dados` (90 dias, origem e especialidade do mini teste, origem dos cadastros, conversão, tempo até o go-live, parados, onboarding vencido) |
 | `registro` | sim | — | `dados.registro` (300 últimos) |
 | `chaves_api` | sim | — | `dados.chaves` (com uso de 7 dias), `dados.chaves_desconhecidas_7d` |
@@ -117,10 +126,10 @@ manda a página para a tela de entrada; `desligada: true` + `chave` dizem que a 
 
 | Chave | Começa | Fase | Liga pela Central? |
 |---|---|---|---|
-| `tela_inicio`, `tela_clientes`, `tela_dinheiro`, `tela_uso`, `tela_sistema`, `tela_avisos`, `tela_funil`, `tela_sessoes` | SIM | 1 | sim (com o código de 6 dígitos) |
-| `tela_funil_completo`, `tela_sistema_github`, `tela_registro`, `tela_chaves_api` | NAO | 2 | sim (com o código) |
-| `tela_agregados_pacientes` | NAO | 2 | **não**: só por SQL num PR, depois da análise jurídica (DEC-057) |
-| `editar_limites`, `editar_onboarding`, `editar_chaves_api`, `editar_avisos_eventos` | NAO | 3 | sim (com o código) |
+| `tela_inicio`, `tela_clientes`, `tela_dinheiro`, `tela_uso`, `tela_sistema`, `tela_avisos`, `tela_funil`, `tela_sessoes` | SIM | 1 | sim (com "CONFIRMAR", DEC-062) |
+| `tela_funil_completo`, `tela_sistema_github`, `tela_registro`, `tela_chaves_api` | NAO | 2 | sim (com "CONFIRMAR") |
+| `tela_agregados_pacientes` | NAO | 2 | **não**: só por SQL num PR, depois da análise jurídica (DEC-057); a Central recusa mesmo com "CONFIRMAR" (cenário `04_ligar_chave_agregados`) |
+| `editar_limites`, `editar_onboarding`, `editar_chaves_api`, `editar_avisos_eventos` | NAO | 3 | sim (com "CONFIRMAR") |
 | `asaas_ambiente` | sandbox | — | não: muda no PR que sair do sandbox (#66) |
 
 ## Tipos de aviso (`central_avisos.tipo`)
@@ -147,7 +156,7 @@ O 02 reconhece o tipo pelo começo do aviso (lista fixa no nó **Resumir aviso (
 | `pedidos_demonstracao` | 180 dias (Política v9, seção 8) | 03 |
 | `indicadores_dia` | 25 meses | 03 |
 | `central_sessoes` | 30 dias depois do fim (entrada e saída ficam no registro) | 03 |
-| `central_desafios`, `central_primeiro_codigo` | 1 dia depois de vencer | 03 |
+| `central_desafios` (desafio + código) | 1 dia depois de vencer | 03 |
 
 ## Pontos de atenção
 
@@ -161,15 +170,21 @@ Só anotações; nada foi corrigido.
 3. **O nome do n8n é de terceiro** (sslip.io, DEC-052): quem desviar esse DNS pode capturar uma entrada na hora em que
    ela acontece. O aviso de toda entrada no Telegram (DEC-059) mostra isso na hora.
 4. **Quem tem o `DEPLOY_TOKEN` ou a `N8N_API_KEY`** já tem acesso a tudo (#95): pode rodar `rx_central_reiniciar` ou
-   mudar o 04. Mesmo assim, o novo primeiro acesso só termina com o código que vai para o Telegram do Jean. A Action
-   `central.yml` passa a usar o `DEPLOY_TOKEN` também.
+   mudar o 04 (por exemplo, o chat do nó do código). Mesmo assim, a senha nova só se cria com o código que vai para o
+   Telegram do Jean. A Action `central.yml` passa a usar o `DEPLOY_TOKEN` também.
 5. **Mesma credencial do Postgres de todos os workflows.** As funções `rx_central_*` podem ser chamadas por qualquer
    workflow. Um usuário próprio do banco para a Central seria mudança de credencial (fora deste pacote).
-6. **Código só do intervalo atual.** O nó TOTP calcula só o código de agora; digitado no fim dos 30 segundos, pode
-   chegar já vencido: é só digitar o próximo.
-7. **Regras de assinantes repetidas** (#82): a tela Dinheiro repete em SQL as regras do resumo do 31. Mudou uma,
+6. **Regras de assinantes repetidas** (#82): a tela Dinheiro repete em SQL as regras do resumo do 31. Mudou uma,
    muda a outra.
-8. **Saída do sandbox (#66):** o PR que sair do sandbox muda também `asaas_ambiente` para `producao`.
+7. **Saída do sandbox (#66):** o PR que sair do sandbox muda também `asaas_ambiente` para `producao`.
+8. **Na troca de senha, o Telegram é um fator só** (DEC-062): quem tem o Telegram do Jean (celular destravado ou sessão
+   do Telegram aberta em outro aparelho) consegue criar uma senha nova e entrar. Seguram: os limites de "Esqueci a
+   senha", o aviso no Telegram e o fim de todas as sessões.
+9. **O código chega no mesmo chat de todos os avisos** (01 e 02 usam o mesmo chat e a mesma credencial "Telegram
+   account"). O Telegram guarda a mensagem no histórico e pode mostrá-la na tela travada; o código não serve depois de
+   usado ou após 10 minutos. Se um dia cada bot do 02 ganhar a sua credencial, o 04 continua com a dele.
+10. **Senha certa avisa sem querer:** para entrar, o código só sai depois da senha certa; um código de entrada que o
+    Jean não pediu quer dizer que a senha vazou (a própria mensagem diz para trocar).
 
 ## Decisões
 
@@ -177,7 +192,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 
 - [DEC-052](../decisoes.md#dec-052) · n8n fica no sslip.io
 - [DEC-053](../decisoes.md#dec-053) · Central RXSync: o que é, o que fica fora, fases e prazos
-- [DEC-054](../decisoes.md#dec-054) · Entrada na Central: senha + código do app Senhas, primeiro acesso pelo Telegram
+- [DEC-054](../decisoes.md#dec-054) · Entrada na Central: senha + código do app Senhas (substituída pela DEC-062)
 - [DEC-055](../decisoes.md#dec-055) · Avisos na Central sem o texto
 - [DEC-056](../decisoes.md#dec-056) · Falhas na Central sem a mensagem de erro; o 01 aceita falha no gatilho
 - [DEC-057](../decisoes.md#dec-057) · Agregados de pacientes desligados até a análise jurídica
@@ -185,3 +200,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-059](../decisoes.md#dec-059) · Aviso de toda entrada na Central no Telegram
 - [DEC-060](../decisoes.md#dec-060) · Coleta da Central sem credencial nova (GitHub pela Action, WhatsApp pelo 05)
 - [DEC-061](../decisoes.md#dec-061) · Pedido de demonstração: Telegram sem dados; o 41 não guarda execuções que dão certo
+- [DEC-062](../decisoes.md#dec-062) · Entrada na Central simplificada: e-mail + senha + código no Telegram particular

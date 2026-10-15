@@ -1,0 +1,24 @@
+{
+  "_sobre": "Workflow 04: a página tenta mandar outro destino (chat, e-mail) junto com o pedido (antes: psql -f scripts/cenarios/04_central_dados.sql). Esperado: igual ao 04_senha_pedir; o código vai ao chat fixo do nó (o verificar.mjs garante que o chat é um número fixo, o mesmo do aviso de entrada) e os campos a mais são ignorados.",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "senha_pedir",
+        "dados": {
+          "email": "jean@rxsync.com.br",
+          "chat_id": "-1001234567890",
+          "para": "outra@exemplo.com",
+          "telegram": "123"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "seguir": true
+}

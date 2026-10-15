@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-062**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-063**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -87,7 +87,7 @@ correspondente.
 | [DEC-051](#dec-051) | Prazos de guarda que o sistema aplica | vigente | A5, D14 |
 | **Central RXSync** | | | |
 | [DEC-053](#dec-053) | Central RXSync: o que é, o que fica fora, fases e prazos | vigente | — |
-| [DEC-054](#dec-054) | Entrada na Central: senha + código do app Senhas, primeiro acesso pelo Telegram | vigente | — |
+| [DEC-054](#dec-054) | Entrada na Central: senha + código do app Senhas, primeiro acesso pelo Telegram | substituída por DEC-062 | — |
 | [DEC-055](#dec-055) | Avisos na Central sem o texto | vigente | — |
 | [DEC-056](#dec-056) | Falhas na Central sem a mensagem de erro; o 01 aceita falha no gatilho | vigente | — |
 | [DEC-057](#dec-057) | Agregados de pacientes desligados até a análise jurídica | vigente | — |
@@ -95,6 +95,7 @@ correspondente.
 | [DEC-059](#dec-059) | Aviso de toda entrada na Central no Telegram | vigente | — |
 | [DEC-060](#dec-060) | Coleta da Central sem credencial nova (GitHub pela Action, WhatsApp pelo 05) | vigente | — |
 | [DEC-061](#dec-061) | Pedido de demonstração: Telegram sem dados; o 41 não guarda execuções que dão certo | vigente | — |
+| [DEC-062](#dec-062) | Entrada na Central simplificada: e-mail + senha + código no Telegram particular | vigente | — |
 
 ## Códigos antigos
 
@@ -938,7 +939,8 @@ Onde foi parar cada código usado antes deste registro.
   e não repete a #94.
 - **Descartado:** conferir o código no banco com pgcrypto e a chave numa variável do servidor; código pelo Telegram em
   toda entrada; sessão no `localStorage`.
-- **Situação:** vigente.
+- **Situação:** substituída por DEC-062 (15/10/2026). A entrada da DEC-054 nunca foi usada: o workflow 04 ficou
+  desligado, sem senha nem sessão criada.
 - **Código antigo:** —
 - **Origem:** plano da Central (seção 4); segunda pesquisa, 14/10/2026.
 - **Mapa:** [central](mapa/central.md)
@@ -991,9 +993,9 @@ Onde foi parar cada código usado antes deste registro.
 ### DEC-058
 **Bloqueio por tentativas erradas na Central**
 - **Data:** 14/10/2026.
-- **Decisão:** 5 tentativas erradas (senha, código, código de recuperação ou código de primeiro acesso) do mesmo IP em
-  15 minutos bloqueiam esse IP por 15 minutos; 20 erradas no total em 1 hora bloqueiam todo mundo por 15 minutos. Um
-  aviso no Telegram por bloqueio.
+- **Decisão:** 5 tentativas erradas (e-mail, senha, código de entrada ou código de troca de senha; texto ajustado pela
+  DEC-062, que tirou os códigos de recuperação e o de primeiro acesso) do mesmo IP em 15 minutos bloqueiam esse IP
+  por 15 minutos; 20 erradas no total em 1 hora bloqueiam todo mundo por 15 minutos. Um aviso no Telegram por bloqueio.
 - **Por quê:** o plano pedia 5 tentativas e 15 minutos com aviso. Contar por IP evita que alguém de fora trave o Jean; o
   limite geral segura tentativas espalhadas por muitos IPs.
 - **Descartado:** bloqueio só geral (qualquer um travaria o Jean); um aviso por tentativa (enche o Telegram).
@@ -1047,6 +1049,48 @@ Onde foi parar cada código usado antes deste registro.
 - **Código antigo:** —
 - **Origem:** pedido do Jean em 14/10/2026, antes do Merge do PR #115.
 - **Mapa:** [site](mapa/site.md), [central](mapa/central.md)
+
+### DEC-062
+**Entrada na Central simplificada: e-mail + senha + código no Telegram particular**
+- **Data:** 15/10/2026.
+- **Decisão:**
+  - entrada: **e-mail + senha + código de 6 dígitos no Telegram**. O e-mail é só o nome de usuário: aceita apenas o
+    jean@rxsync.com.br, guardado e comparado no banco (`central_acesso.usuario`, muda só por SQL num PR); o e-mail da
+    página nunca decide para onde algo vai;
+  - o código é sorteado no banco (`gen_random_bytes`), guardado só como bcrypt e mandado pelo **workflow 04 direto** no
+    chat particular do Jean com o bot (o mesmo chat e a mesma credencial "Telegram account" do aviso de entrada,
+    DEC-059; chat fixo no nó), **nunca em grupo e nunca pelo 02** (que guarda execuções). O 04 continua sem guardar
+    execuções. O código nunca volta para a página;
+  - o código vale **10 minutos**, uma vez só, aceita **5 erros** (no 5º ele se perde) e só funciona junto com o desafio
+    que fica na aba que pediu; para entrar, ele só sai depois do e-mail e da senha certos. Código errado conta para o
+    bloqueio da DEC-058;
+  - **primeira senha e "Esqueci a senha"**: o mesmo código no Telegram + senha nova (bcrypt, mínimo 12 caracteres). Ao
+    salvar, avisa no Telegram, encerra **todas** as sessões e já entra. **Nesse caminho o Telegram vira um fator só**:
+    quem tem o Telegram do Jean troca a senha. Por isso valem os limites: 1 pedido por minuto, 3 por hora e 10 por dia;
+    suspenso por 24 horas depois de 3 códigos perdidos (5 erros cada) em 24 horas. "Esqueci a senha" com outro e-mail
+    responde igual ao e-mail certo e conta como tentativa errada;
+  - **ligar ou desligar uma chave**: só digitar "CONFIRMAR" (como nas edições), sem código, com aviso no Telegram. A
+    chave `tela_agregados_pacientes` (e qualquer chave "só por SQL") continua **recusada** pela Central (DEC-057);
+  - saem: nó TOTP do 04, credencial "TOTP Central", chave sorteada na página, link `otpauth`, os 10 códigos de
+    recuperação, o código de 8 dígitos do primeiro acesso e os textos sobre o app Senhas (`sql/028`: saem as tabelas
+    `central_primeiro_codigo` e `central_recuperacao`, vazias);
+  - ficam como estavam: sessão sorteada no banco, guardada só como SHA-256, mandada em cabeçalho e, na página, só na
+    memória e no `sessionStorage`; bloqueio (DEC-058); aviso de toda entrada (DEC-059); desbloqueio de emergência só por
+    SQL num PR (`rx_central_reiniciar`);
+  - **exceção à DEC-003**: o PR do n8n não aceita o jeito antigo junto com o novo. O jeito antigo sai de vez porque o
+    04 nunca foi usado (desligado, sem senha nem sessão); o 04 só é ligado depois do PR da página;
+  - os Termos não mudam: senha + código no Telegram são os dois fatores do Anexo II, item 7. A Política também não muda.
+- **Por quê:** a entrada da DEC-054 (app Senhas, credencial no n8n, chave colada à mão, códigos de recuperação) era
+  complicada demais para o Jean, que trabalha só pelo iPad. O "código pelo Telegram em toda entrada", descartado na
+  DEC-054, passa a ser aceito porque o Jean não tem caixa de e-mail fora do Telegram (o jean@ chega pelo Resend e o
+  workflow 41 encaminha ao Telegram) e quer uma entrada simples. O código vai direto pelo 04, e não pelo 02, para não
+  ficar guardado nas execuções do n8n.
+- **Descartado:** código por e-mail pelo Resend (na prática chegaria pelo Telegram, passando pelo 41 e pelo 02, que
+  guarda execuções); manter o app Senhas; pedir o código também para ligar chaves; troca de senha só por SQL num PR.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** pedido do Jean e do revisor, 15/10/2026 (plano revisado, pontos A a H; acréscimo da chave de agregados).
+- **Mapa:** [central](mapa/central.md), [banco](mapa/banco.md)
 
 ---
 
