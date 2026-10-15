@@ -1499,6 +1499,7 @@
       "name": "Ler cobranças do Asaas",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
       "position": [
         1184,
         2160
@@ -1514,8 +1515,7 @@
           "id": "tpM6JdCUzx0Nx4Js",
           "name": "Asaas Sandbox"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "672ceb0c-25d1-4ff9-acdb-b0e38afec11d",
@@ -1536,6 +1536,7 @@
       "name": "Gravar foto do Asaas",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
       "position": [
         1632,
         2160
@@ -1552,8 +1553,7 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "b991833c-f18e-4dc0-bd13-c290da7a12e5",
@@ -1703,6 +1703,7 @@
       "name": "Pedir ao Asaas (GET)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
       "position": [
         1184,
         2240
@@ -1719,14 +1720,14 @@
           "id": "tpM6JdCUzx0Nx4Js",
           "name": "Asaas Sandbox"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "68650ba5-8385-47e9-8d53-97e367d96aa6",
       "name": "Pedir ao Asaas (POST)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
       "position": [
         1184,
         2400
@@ -1746,14 +1747,14 @@
           "id": "tpM6JdCUzx0Nx4Js",
           "name": "Asaas Sandbox"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "6e182583-39ea-4189-b69c-e7151f8a103f",
       "name": "Pedir ao Asaas (DELETE)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
       "position": [
         1184,
         2560
@@ -1770,8 +1771,7 @@
           "id": "tpM6JdCUzx0Nx4Js",
           "name": "Asaas Sandbox"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "881b6559-79cd-4d56-af41-0c5d51d2551b",

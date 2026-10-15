@@ -408,8 +408,10 @@
     {
       "id": "ba054079-b81f-424d-a360-353ff0a4e490",
       "name": "Mandar e-mail à clínica",
+      "notes": "O destino é sempre o e-mail do cadastro, montado no banco (rx_central_email); nunca o que vem da página. O link com o token vai só aqui (o 04 não guarda execuções).",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
       "position": [
         1140,
         300
@@ -429,9 +431,7 @@
           "id": "go96Vh6kalFyVktS",
           "name": "Resend"
         }
-      },
-      "onError": "continueRegularOutput",
-      "notes": "O destino é sempre o e-mail do cadastro, montado no banco (rx_central_email); nunca o que vem da página. O link com o token vai só aqui (o 04 não guarda execuções)."
+      }
     },
     {
       "id": "d0d7b3eb-d552-4ac4-8a1e-0bb200440bc1",
