@@ -1,4 +1,5 @@
 {
+  "id": "ybTA6NmfN0AnTmTN",
   "name": "54 - Marketing - Números de WhatsApp",
   "active": true,
   "nodes": [
@@ -34,8 +35,8 @@
       "name": "Pegar pedido",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "onError": "continueRegularOutput",
       "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         220,
         0
@@ -475,8 +476,8 @@
       "name": "Gravar resultado",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "onError": "continueRegularOutput",
       "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         1360,
         60
@@ -511,13 +512,13 @@
     {
       "id": "86de079c-9654-4d69-bc8a-32cd3d3bee05",
       "name": "A cada 5 minutos",
+      "disabled": true,
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
         0,
         800
       ],
-      "disabled": true,
       "parameters": {
         "rule": {
           "interval": [
@@ -1163,6 +1164,7 @@
     "timezone": "America/Sao_Paulo",
     "executionOrder": "v1",
     "callerPolicy": "workflowsFromAList",
-    "callerIds": "FBKYcDZhT3BEROjR"
+    "callerIds": "FBKYcDZhT3BEROjR",
+    "binaryMode": "separate"
   }
 }
