@@ -1,0 +1,52 @@
+{
+  "_sobre": "Workflow 31 (Decidir): três clínicas suspensas sem cobrança vencida. Esperado: reativa a de motivo VAZIO (as que já estavam suspensas antes do sql/029) e a de 'inadimplencia'; NÃO reativa a de 'equipe'.",
+  "inicio": "Decidir",
+  "ate": "Decidir",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Config": [
+      {
+        "api": "https://api-sandbox.asaas.com/v3"
+      }
+    ],
+    "Cobranças vencidas": [
+      {
+        "data": []
+      }
+    ],
+    "Ler cadastros": [
+      {
+        "cliente_id": "SUS-VAZIO",
+        "status": "Suspenso",
+        "ativo": "NAO",
+        "modalidade": "contratado",
+        "nome_exibicao": "X",
+        "email": "x@exemplo.com",
+        "suspenso_em": "2026-10-01",
+        "suspensao_motivo": ""
+      },
+      {
+        "cliente_id": "SUS-INAD",
+        "status": "Suspenso",
+        "ativo": "NAO",
+        "modalidade": "contratado",
+        "nome_exibicao": "X",
+        "email": "x@exemplo.com",
+        "suspenso_em": "2026-10-01",
+        "suspensao_motivo": "inadimplencia"
+      },
+      {
+        "cliente_id": "SUS-EQUIPE",
+        "status": "Suspenso",
+        "ativo": "NAO",
+        "modalidade": "contratado",
+        "nome_exibicao": "X",
+        "email": "x@exemplo.com",
+        "suspenso_em": "2026-10-01",
+        "suspensao_motivo": "equipe"
+      }
+    ]
+  }
+}

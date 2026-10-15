@@ -1,0 +1,8 @@
+{
+  "_sobre": "Workflow 31: um pedido pendente (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/31_pedido_dados.sql). Esperado: 'Pedir ao Asaas (POST)' (simulado), 'Registrar resultado (Asaas)' grava feito e asaas_valor = 599, e 'Notificar (pedido ao Asaas)'.",
+  "inicio": "A cada 15 minutos (pedidos da Central)",
+  "itens": [
+    {}
+  ],
+  "seguir": true
+}

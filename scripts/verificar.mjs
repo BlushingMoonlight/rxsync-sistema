@@ -12,6 +12,16 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   // Toda referência $('Nó') precisa apontar para um nó que existe neste workflow.
   const textos = []; (function junta(o) { if (typeof o === 'string') textos.push(o); else if (o && typeof o === 'object') Object.values(o).forEach(junta); })(w.nodes.map(n => n.parameters));
   for (const t of textos) for (const m of t.matchAll(/\$\(\s*(['"])(.+?)\1\s*\)/g)) if (!nos.has(m[2])) erro(`${f}: referência ao nó "${m[2]}", que não existe`);
+  // Recursos por clínica (DEC-063, sql/029): o que o plano libera vem SEMPRE da rx_recursos (plano + liberações).
+  // Conferir o nome do plano direto num workflow ("começa com essencial/enterprise") ou o limite das informações extras
+  // por nome deixaria a liberação de fora.
+  const PLANO_DIRETO = [/\/\^essencial\/i\.test\(/i, /startsWith\(\s*['"]essencial['"]\s*\)/i, /I?LIKE\s+'essencial%'/i, /~\*\s*'\^essencial'/i,
+    /~\*\s*'\^enterprise'/i, /\/\^enterprise\/i\.test\(/i, /startsWith\(\s*['"]enterprise['"]\s*\)/i, /Essencial\s*:\s*500/];
+  for (const n of w.nodes) {
+    const t = JSON.stringify(n.parameters || {});
+    const p = PLANO_DIRETO.find(r => r.test(t));
+    if (p) erro(`${f}: o nó "${n.name}" confere o plano pelo nome (${p}); use os recursos da rx_recursos (sql/029, DEC-063)`);
+  }
   // n8n.rxsync.com.br é de um n8n antigo do Jean (DEC-052): nenhum workflow pode chamar esse servidor.
   for (const t of textos) if (/n8n\.rxsync\.com\.br/i.test(t)) { erro(`${f}: aponta para n8n.rxsync.com.br, o n8n antigo (DEC-052); use https://rxsync-n8n-e38038-187-127-49-110.sslip.io`); break; }
   // Todo nó Code precisa compilar: um erro de sintaxe (ex.: const repetido) faz o nó parar em toda execução.
@@ -97,6 +107,14 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       erro(`${f}: o nó "Responder" só pode devolver a resposta do "Juntar resposta"`);
     if (/codigo_telegram/.test(no('Juntar resposta').parameters?.jsCode || '')) erro(`${f}: o código de 6 dígitos não pode passar pelo "Juntar resposta" (iria para a página)`);
     for (const n of w.nodes) if (/telegram/i.test(n.type) && !['Mandar código no Telegram', 'Avisar no Telegram'].includes(n.name)) erro(`${f}: nó de Telegram inesperado ("${n.name}")`);
+    // E-mail à clínica (aba Clientes, sql/029): só para o e-mail do cadastro, montado pelo banco (nunca o da página).
+    const email = no('Mandar e-mail à clínica');
+    if (email.name) {
+      const corpo = String(email.parameters?.jsonBody || '');
+      if (!corpo.includes('to: [$json.r.email_clinica.para]') || /\$\('Porteiro'\)|\.body\b|dados/.test(corpo))
+        erro(`${f}: o e-mail à clínica só pode ir para $json.r.email_clinica.para (montado no banco)`);
+      if (/email_clinica/.test(no('Juntar resposta').parameters?.jsCode || '')) erro(`${f}: o e-mail (com o link) não pode passar pelo "Juntar resposta"`);
+    }
   }
   // Padrão do nome: "NN - Área - Nome" e arquivo com o mesmo nome.
   if (!/^\d{2} - (Sistema|Atendimento|Clientes|Financeiro|Site) - \S/.test(w.name)) erro(`${f}: nome fora do padrão "NN - Área - Nome" ("${w.name}")`);

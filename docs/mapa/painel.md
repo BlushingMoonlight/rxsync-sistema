@@ -31,7 +31,7 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| Abrir o painel | 24 `abrir` | Os campos editáveis, os dados só de leitura (plano, valor, contrato), o `token_conexao` e os limites do plano. |
+| Abrir o painel | 24 `abrir` | Os campos editáveis, os dados só de leitura (plano, valor, contrato), o `token_conexao`, os limites do plano e `recursos` (o que vale para a clínica pela `rx_recursos`, com as liberações; DEC-063). |
 | Sem token no endereço | 24 `reenviar` | O e-mail digitado; o 24 manda o link do painel para o e-mail do cadastro. |
 | Hoje, Agenda, Pacientes, Resultados, Conta | 24 | As ações abaixo. |
 | Agenda › Integração | 12 | `status`, `conectar`, `configurar`, `atualizar_opcoes`, `sincronizar`, `desconectar`. |
@@ -103,9 +103,9 @@ flowchart LR
 | Valores, convênios e regras | `politica_precos`, `formas_pagamento`, `convenios_parcerias`, `politica_agendamento` | `salvar` |
 | Urgência e equipe | `gatilhos_urgencia`, `resposta_urgencia`, `telefone_urgencia`, `gatilhos_escalonamento`, `whatsapp_alerta`, `pausa_humano_horas` | `salvar` |
 | Mensagens automáticas | `lembrete_horarios`, `followup_horas`, `pesquisa_ativa`, `pesquisa_horas`, `link_avaliacao_google` | `salvar` |
-| Funções da assistente | os `func_*` (menos `func_medicos` e `func_empilhamento`), `retorno_prazo_dias`, `reativacao_dias`, `relac_limite_dia` | `salvar` (o 24 recusa ligar no Essencial o que é do Gestão) |
+| Funções da assistente | os `func_*` (menos `func_medicos` e `func_empilhamento`), `retorno_prazo_dias`, `reativacao_dias`, `relac_limite_dia` | `salvar` (o 24 recusa ligar o que é do Gestão quando o recurso não vale para a clínica pela `rx_recursos`) |
 | Limites | `restricoes`, `nunca_dizer`, `numeros_sem_ia` | `salvar` |
-| Informações extras | `catalogo_de_vendas` (500 / 2.000 / 10.000 letras, pelo plano) | `salvar` |
+| Informações extras | `catalogo_de_vendas` (500 / 2.000 / 10.000 letras, pelo plano, ou o `limite_info_extra` da clínica) | `salvar` |
 | Testar a assistente | — | `salvar` (pendentes) e 23 `testar` |
 
 ## Resultados
@@ -146,6 +146,9 @@ Só anotações; nada foi corrigido.
    (`token_autoedicao` e `token_conexao`); quem mexe numa tela precisa saber qual workflow responde.
 5. **O assistente de gestão no Essencial** é barrado duas vezes: no navegador (aviso) e no 13 (recusa). O servidor é
    quem vale.
+6. **A página do painel ainda decide pelo nome do plano.** O `autoedicao.html` mostra a vitrine ou o aviso "só no
+   Gestão" pelo `plano`; o 24 já devolve `recursos` no `abrir`, mas a página não usa ainda. Uma clínica com recurso
+   liberado pela Central funciona na assistente e nos lembretes, mas pode ver o aviso no painel até um PR do site.
 
 ## Decisões
 
@@ -160,3 +163,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-037](../decisoes.md#dec-037) · Excluir paciente a pedido
 - [DEC-040](../decisoes.md#dec-040) · Importação de pacientes por planilha
 - [DEC-043](../decisoes.md#dec-043) · Avisos do painel no Telegram
+- [DEC-063](../decisoes.md#dec-063) · Recursos por clínica: o plano + liberações (rx_recursos); Enterprise não se libera

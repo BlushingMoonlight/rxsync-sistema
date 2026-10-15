@@ -14,7 +14,7 @@ Nome sempre no formato **`NN - Área - Nome`**. O número diz a área:
 | 01 | Sistema - Alerta de erro | avisa no Telegram quando qualquer workflow falha |
 | 02 | Sistema - Notificações no Telegram | distribui os avisos internos entre os bots do Telegram |
 | 03 | Sistema - Limpeza de dados | todo dia às 3h13, apaga dados com prazo vencido (respostas da pré-consulta 90 dias depois da consulta; registro de uso da API depois de 90 dias; registro de avisos depois de 400 dias; fila de avisos de eventos depois de 30 dias e avisos do receptor de teste depois de 7; pedidos de envio da API depois de 90 dias; Central: registro 12 meses, avisos e falhas 90 dias, pedidos de demonstração 180 dias, indicadores 25 meses) |
-| 04 | Sistema - Central do administrador | a Central RXSync (`rxsync.com.br/central/`): entrada com e-mail, senha e código no Telegram (DEC-062), telas e edições; não guarda execuções (`docs/mapa/central.md`) |
+| 04 | Sistema - Central do administrador | a Central RXSync (`rxsync.com.br/central/`): entrada com e-mail, senha e código no Telegram (DEC-062), telas e edições (aba Clientes, DEC-063 a DEC-065); não guarda execuções (`docs/mapa/central.md`) |
 | 05 | Sistema - Coleta da central | foto diária dos indicadores, estado do WhatsApp a cada 10 minutos e dados do GitHub (Action `central.yml`) |
 | **10–19 · Atendimento** | | |
 | 10 | Atendimento - IA de atendimento | a assistente que conversa com os pacientes no WhatsApp (e anota quem já conversou com a clínica) |
@@ -34,7 +34,7 @@ Nome sempre no formato **`NN - Área - Nome`**. O número diz a área:
 | 28 | Clientes - Envio de mensagens | envia as mensagens pedidas pela API (`mensagem_enviar`) da clínica Enterprise, com fila, limites e intervalo entre mensagens; ver `docs/api.md` |
 | **30–39 · Financeiro** | | |
 | 30 | Financeiro - Cobrança Asaas | cria cobranças e recebe os pagamentos do Asaas |
-| 31 | Financeiro - Gestão de assinantes | atrasos, suspensão, cancelamento e resumo do dia (apaga todos os dados da clínica 15 dias depois do fim do contrato, `rx_clinica_apagar`) |
+| 31 | Financeiro - Gestão de assinantes | atrasos, suspensão, cancelamento e resumo do dia (apaga todos os dados da clínica 15 dias depois do fim do contrato, `rx_clinica_apagar`); foto diária das cobranças e, a cada 15 minutos, os pedidos da Central ao Asaas (DEC-064) |
 | **40–49 · Site** | | |
 | 40 | Site - Mini teste | o teste da assistente na página inicial |
 | 41 | Site - E-mail e formulário | e-mails de contato e pedidos de demonstração |

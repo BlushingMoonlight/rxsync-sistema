@@ -1,0 +1,25 @@
+{
+  "_sobre": "Workflow 04 · Aba Clientes: preço especial sem dizer como foi combinado (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: {ok: false, 'Escreva como foi combinado com a clínica (obrigatório no preço especial).'}.",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "preco_especial",
+        "dados": {
+          "cliente_id": "CLI-TESTE-ESS",
+          "valor": "249",
+          "motivo": "Desconto de parceria",
+          "confirmacao": "CONFIRMAR"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true
+}

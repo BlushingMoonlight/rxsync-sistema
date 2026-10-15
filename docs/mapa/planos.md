@@ -5,12 +5,37 @@
 O que cada plano libera e onde o código confere isso. A coluna é `cadastro.plano`, em texto: o site grava `Essencial`
 ou `Gestao`; o Enterprise é gravado à mão pela equipe.
 
-**A regra quase sempre é pelo começo do nome:**
+**Desde a DEC-063, quem responde é o banco:** a função `rx_recursos(cadastro)` (`sql/029`) devolve, para cada
+clínica, quais recursos estão liberados. Os workflows e as funções do banco perguntam a ela (ou à `rx_plano_enterprise`)
+e não conferem mais o nome do plano; o `verificar.mjs` acusa um workflow que voltar a conferir o nome.
+
+Dentro da `rx_recursos`, a regra continua pelo começo do nome:
 
 - "É Essencial?" = o plano começa com `essencial` (sem diferença de maiúsculas). **Tudo o que não começa com
   `essencial` conta como Gestão Inteligente para cima**, inclusive o Enterprise.
 - "É Enterprise?" = o plano começa com `enterprise` (API, avisos de eventos, envio de mensagens).
-- Fora dessa regra: o limite de "informações extras", que usa o nome exato (ver Pontos de atenção).
+- Fora dessa regra: o limite de "informações extras", que usa o nome exato (ver Pontos de atenção), a não ser que a
+  clínica tenha um limite próprio (`limite_info_extra`, pela Central).
+- **Liberação por clínica:** um recurso do Gestão pode ser liberado para uma clínica do Essencial pela Central
+  (`recursos_liberados`, com motivo e data de fim opcional). Os do Enterprise (API, avisos de eventos, envio de
+  mensagens) **não se liberam**: troca-se o plano. O botão `func_*` de cada recurso continua valendo por cima.
+
+```mermaid
+flowchart LR
+  CAD[(cadastro.plano)] --> REC[rx_recursos]
+  LIB[(recursos_liberados<br/>em vigor)] --> REC
+  REC --> W[10, 11, 13, 14, 24]
+  ENT[rx_plano_enterprise] --> F[rx_api_*, rx_aviso_*, 28]
+  C04[Central 04<br/>recurso_liberar] --> LIB
+```
+
+| Origem | Destino | O que passa |
+|---|---|---|
+| `cadastro.plano` | `rx_recursos` | Se o plano não começa com `essencial`, todos os recursos do Gestão. |
+| `recursos_liberados` | `rx_recursos` | Os recursos liberados para a clínica, enquanto não passar a data de fim nem forem revogados. |
+| `rx_recursos` | 10, 11, 13, 14, 24 | Um `true`/`false` por recurso e o tamanho das informações extras (`info_extra`). |
+| `rx_plano_enterprise` | `rx_api_chave_criar`, `rx_api_autorizar`, `rx_aviso_*`, 28 | Se o plano começa com `enterprise`. |
+| Central (04) | `recursos_liberados` | Liberar ou revogar, com motivo, quem e quando (chave `liberar_recursos`, desligada). |
 
 ## O que cada plano soma
 
@@ -36,23 +61,23 @@ flowchart LR
 | Agendamento direto, briefing, lembretes, feriados, Reservio, regras de linguagem | sim (liga/desliga) | sim | sim | botões `func_*` no 10, 11 e 12 |
 | Retomada de conversa parada (follow-up) | sim | sim | sim | `followup_horas` no 10 |
 | Código do paciente e histórico | sim | sim | sim | 10, 12, 24 (sempre) |
-| Leitura de fotos e PDFs | não | sim | sim | 10 "Ler o documento?" |
-| Lista de espera | não | sim | sim | 10 `entrar_na_fila`; 11 "Preparar clientes"; 24 indicadores |
-| Pesquisa de satisfação e convite do Google | não | sim | sim | 11 "Preparar clientes"; 10 "Montar avaliação"; 14 "Escolher envios"; painel |
-| Reconhecer quem volta e 1ª vez/retorno | não | sim (botão) | sim | 10 "Montar" e `criar_agendamento` |
-| Empilhamento de horários | não | sim (botão) | sim | 10 `horarios_livres` |
-| Agenda por médico e tipos de consulta | não | sim | sim | `rx_modo_medicos` (`sql/012`); 24 "Validar e montar" e "Montar consulta agenda" |
-| Perguntas antes de agendar (pré-consulta) | não | sim (botão) | sim | 10 (`perguntas_*`, `criar_agendamento`, `aceitar_vaga`); 11; 24 |
-| "Não contatar" | não | sim | sim | 10 `nao_contatar` |
-| Aviso de retorno vencido e convite para quem sumiu | não | sim (botões) | sim | 14 "Escolher envios"; 24 "Validar e montar" |
-| Assistente de gestão (painel e WhatsApp) e resumo do dia | não | sim | sim | 10 "É o dono?"; 13 "Achar cliente" e "Ler cadastros (briefing)"; painel |
-| Aba Pacientes (cadastro e importação) | não (vitrine) | sim | sim | 24 "Montar consulta de pacientes" |
-| Informações extras para a assistente | 500 letras | 2.000 | 10.000 | 10 "Agente IA"; 24 "Achar pelo token" (pelo nome exato) |
+| Leitura de fotos e PDFs | não | sim | sim | `documentos`: 10 "Ler o documento?" |
+| Lista de espera | não | sim | sim | `fila`: 10 `entrar_na_fila`; 11 "Preparar clientes"; 24 indicadores |
+| Pesquisa de satisfação e convite do Google | não | sim | sim | `pesquisa`: 11 "Preparar clientes"; 10 "Montar avaliação"; 14 "Escolher envios"; painel |
+| Reconhecer quem volta e 1ª vez/retorno | não | sim (botão) | sim | `reconhecer`, `tipo_visita`: 10 "Montar" e `criar_agendamento` |
+| Empilhamento de horários | não | sim (botão) | sim | `empilhamento`: 10 `horarios_livres` |
+| Agenda por médico e tipos de consulta | não | sim | sim | `medicos`: `rx_modo_medicos` (`sql/029`); 24 "Validar e montar" e "Montar consulta agenda" |
+| Perguntas antes de agendar (pré-consulta) | não | sim (botão) | sim | `preconsulta`: 10 (`perguntas_*`, `criar_agendamento`, `aceitar_vaga`); 11; 24 |
+| "Não contatar" | não | sim | sim | `relacionamento`: 10 `nao_contatar` |
+| Aviso de retorno vencido e convite para quem sumiu | não | sim (botões) | sim | `relacionamento`: 14 "Escolher envios"; 24 "Validar e montar" |
+| Assistente de gestão (painel e WhatsApp) e resumo do dia | não | sim | sim | `assistente_dono`: 10 "É o dono?"; 13 "Achar cliente" e "Ler cadastros (briefing)"; painel |
+| Aba Pacientes (cadastro e importação) | não (vitrine) | sim | sim | `pacientes`: 24 "Montar consulta de pacientes" |
+| Informações extras para a assistente | 500 letras | 2.000 | 10.000 | `info_extra`: 10 "Agente IA"; 24 "Achar pelo token" (pelo nome exato, ou `limite_info_extra` da clínica) |
 | Mensagens por mês (franquia) | 5.000 | 5.000 | 5.000 | `cadastro.franquia_mensagens` (vazio = 5.000), por clínica, não por plano; 10 |
 | Perguntas ao assistente de gestão por dia | — | 60 | 60 | `cadastro.dono_limite_dia` (vazio = 60); 13 |
-| API para extensões | não | não | sim | `rx_api_chave_criar` e `rx_api_autorizar` (`sql/019`); 26 |
-| Avisos de eventos | não | não | sim (e a clínica interna) | `rx_aviso_destino_definir` e `rx_aviso_ligado` (`sql/021`); 27 |
-| Envio de mensagens pela API | não | não | sim | `rx_api_mensagem` (`sql/022`, pela chave); 28 "Pegar mensagens a enviar" |
+| API para extensões | não | não | sim (não se libera) | `rx_plano_enterprise`: `rx_api_chave_criar` e `rx_api_autorizar` (`sql/029`); 26 |
+| Avisos de eventos | não | não | sim (e a clínica interna; não se libera) | `rx_plano_enterprise`: `rx_aviso_destino_definir` e `rx_aviso_ligado` (`sql/029`); 27 |
+| Envio de mensagens pela API | não | não | sim (não se libera) | `rx_api_mensagem` (`sql/029`, pela chave; limite por dia em `envio_limite_dia`, vazio = 50/200); 28 "Pegar mensagens a enviar" (`rx_plano_enterprise`) |
 
 ## Preços e onde ficam
 
@@ -78,18 +103,21 @@ flowchart LR
 | 20 "Montar linha" | `cadastro` | Decide plano e valores pela escolha (plano, ciclo, forma) e grava `plano`, `valor_mensal`, `valor_setup`. |
 | 24 "Preparar assinatura" | `cadastro`, Asaas | Na troca de plano pelo painel, recalcula o valor com a sua própria tabela de preços. |
 | `cadastro` | 30 e 31 | O 30 cobra o que está no cadastro; o 31 atualiza a assinatura quando o valor muda. |
+| `rx_preco_oficial` (`sql/029`) | Central (04) | Na troca de plano pela Central (Essencial e Gestão), o valor oficial; no Enterprise, o valor da proposta (DEC-064). Preço especial, com motivo e combinado, fica em `combinados_comerciais`. |
 
 ## Pontos de atenção
 
-Só anotações; nada foi corrigido.
+Só anotações; os pontos 2 (em parte) e 6 mudaram com a DEC-063 e a DEC-064.
 
 1. **Plano vazio vale como Gestão.** Como a regra é "não começa com `essencial`", um cadastro com `plano` vazio ou com
    um nome inesperado ganha todos os recursos do Gestão (inclusive no `rx_modo_medicos`).
 2. **Limite de "informações extras" por nome exato.** O 10 e o 24 usam `{Essencial: 500, Gestao: 2000, Enterprise:
    10000}` com o nome exato do plano e 500 para qualquer outro. "Gestão Inteligente" (com acento) ou "Enterprise Rede"
-   ficariam com 500, ao contrário do resto do sistema.
-3. **Preços em quatro lugares.** `index.html`, `contratar.html`, nó "Montar linha" do 20 e nó "Preparar assinatura" do
-   24 (o `README.md` do repositório cita só dois). O `docs/projeto-1-gestao-inteligente.md` também repete o do Gestão.
+   ficariam com 500, ao contrário do resto do sistema. A regra agora fica só na `rx_recursos` (antes, no 10 e no 24), e
+   a Central pode dar um limite próprio à clínica (`limite_info_extra`); o nome exato continua valendo quando vazio.
+3. **Preços em cinco lugares.** `index.html`, `contratar.html`, nó "Montar linha" do 20, nó "Preparar assinatura" do
+   24 e a função `rx_preco_oficial` (`sql/029`, troca de plano pela Central) (o `README.md` do repositório cita só dois).
+   Mudou o preço, mudam os cinco ([#79](https://github.com/BlushingMoonlight/rxsync-sistema/issues/79)). O `docs/projeto-1-gestao-inteligente.md` também repete o do Gestão.
 4. **O site e o código não dizem a mesma coisa.**
    - O card do Gestão Inteligente diz "Em breve: agenda integrada ao seu sistema de gestão (com API aberta)"; a API só
      aceita o plano Enterprise.
@@ -98,7 +126,11 @@ Só anotações; nada foi corrigido.
 5. **A agenda por médico não tem botão.** `func_medicos` é conferida ao salvar, mas ninguém a lê; o modo liga sozinho
    ao cadastrar o primeiro médico (ver [painel.md](painel.md), ponto 1).
 6. **Enterprise fora do painel.** Contratação, troca de plano e preço do Enterprise são só com a equipe: o 24 responde
-   "plano personalizado" e o 20 nunca grava `Enterprise`.
+   "plano personalizado" e o 20 nunca grava `Enterprise`. Desde a DEC-064, a equipe troca pela Central (chave
+   `editar_plano`, desligada), com o valor da proposta e o combinado registrados.
+8. **Liberação não aparece no painel.** Um recurso liberado vale para a assistente e os lembretes, e o painel (24) já
+   lê a `rx_recursos`; mas o texto do painel que diz "disponível no Gestão Inteligente" pode aparecer para um recurso
+   liberado (não conferi cada aviso do painel).
 7. **Botões que ficam ligados ao descer de plano.** O 24 deixa continuar `SIM` o que já estava ligado (pré-consulta,
    retorno, convite) quando a clínica vai para o Essencial; os workflows ignoram por causa do plano, mas o valor
    gravado continua `SIM` (não conferi como o painel mostra esse caso).
@@ -112,3 +144,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-014](../decisoes.md#dec-014) · Liga/desliga por clínica e por médico
 - [DEC-023](../decisoes.md#dec-023) · Botões do Lote 6 desligados, só no Gestão, com aviso
 - [DEC-048](../decisoes.md#dec-048) · Quem decide o preço é o servidor
+- [DEC-063](../decisoes.md#dec-063) · Recursos por clínica: o plano + liberações (rx_recursos); Enterprise não se libera
+- [DEC-064](../decisoes.md#dec-064) · Plano e cobrança pela Central: fila do Asaas, foto diária, preço especial com combinado

@@ -3,19 +3,21 @@
 [← Mapa](README.md)
 
 Painel do administrador da RXSync em `rxsync.com.br/central/`: clientes, funil, dinheiro, uso, saúde do sistema,
-avisos e acessos num lugar só, com edições aos poucos. Só o Jean entra. Decisões: DEC-053 a DEC-062.
+avisos e acessos num lugar só, com edições aos poucos. Só o Jean entra. Decisões: DEC-053 a DEC-065.
 
-- **Página:** `central/` no site (`rxsync`), sem nenhum script de terceiros. A entrada nova (DEC-062) chega num PR do
-  site depois do Merge e da publicação deste lado; até lá o workflow 04 fica **desligado** (exceção à DEC-003).
+- **Página:** `central/` no site (`rxsync`), sem nenhum script de terceiros. Entrada nova (DEC-062) já publicada. A aba
+  Clientes completa (fase 4, DEC-063 a DEC-065) chega num PR do site depois do Merge e da publicação deste lado; até
+  lá, as ações novas existem no 04, mas todas as chaves da fase 4 estão **desligadas**.
 - **n8n:** workflow **04** (`POST /webhook/central`) e workflow **05** (coleta).
 - **Banco:** `sql/027_central.sql` (tabelas `central_*`, `pedidos_demonstracao`, `indicadores_dia` e as funções
-  `rx_central_*`) e `sql/028_central_entrada_telegram.sql` (entrada nova, DEC-062).
+  `rx_central_*`), `sql/028_central_entrada_telegram.sql` (entrada nova, DEC-062) e `sql/029_central_clientes.sql`
+  (aba Clientes: recursos, liberações, cópia fixa do aceite, combinados, fila e foto do Asaas).
 - **Quem grava para a Central:** 01 (falhas), 02 (avisos), 41 (pedidos de demonstração), 05 (WhatsApp, GitHub, foto
   do dia); o 03 apaga no prazo.
 
 | Nº | Workflow | Dispara | Banco | Serviços externos |
 |---|---|---|---|---|
-| 04 | Sistema - Central do administrador | webhook `POST /central` (página da Central) | `rx_central`, `rx_central_preparar`, `rx_central_envio` | Telegram, chat particular do Jean (código de 6 dígitos, aviso de entrada, bloqueio, senha nova, chaves, edições) |
+| 04 | Sistema - Central do administrador | webhook `POST /central` (página da Central) | `rx_central`, `rx_central_preparar`, `rx_central_envio` | Telegram, chat particular do Jean (código de 6 dígitos, aviso de entrada, bloqueio, senha nova, chaves, edições); Resend (e-mail à clínica: links, suspensão, cancelamento) |
 | 05 | Sistema - Coleta da central | todo dia às 23h50 (foto); a cada 10 minutos (WhatsApp); webhook `POST /central-github` (Action) | `rx_central_foto_dia`, `rx_central_whatsapp_gravar`, `rx_central_github_gravar`, `config_segredos` (token de deploy) | Evolution API (só leitura do estado) |
 
 ## Como funciona
@@ -32,6 +34,9 @@ flowchart LR
   W05[05 Coleta] -->|foto do dia, WhatsApp, GitHub| F
   GH[Action central.yml] -->|GITHUB_TOKEN só leitura| W05
   W03[03 Limpeza] -->|prazos| F
+  F -->|email_clinica: para = e-mail do cadastro| RS[Resend]
+  F -->|pedido| FILA[(central_pedidos_asaas)]
+  FILA -->|a cada 15 min| W31[31 Asaas]
 ```
 
 | Origem | Destino | O que passa |
@@ -40,7 +45,9 @@ flowchart LR
 | 04 | banco | Uma função fixa por caminho: `rx_central_preparar` (entrar com e-mail + senha e "Esqueci a senha": sorteia o código), `rx_central_envio` (depois do Telegram: devolve o desafio ou cancela o código) e `rx_central` (todo o resto: código digitado, senha nova, chaves, telas, edições, sair). Nunca SQL montado com o pedido. |
 | 04 | Telegram (código) | Nó **Mandar código no Telegram**: só o `codigo_telegram` que o banco devolveu (código, aparelho e IP), direto no chat particular do Jean com o bot, com o chat fixo no nó (o mesmo do aviso de entrada; o `verificar.mjs` confere). Nunca pelo 02, nunca para um destino vindo da página (DEC-062). |
 | 04 | Telegram (avisos) | O que a função devolver em `telegram`: aviso de toda entrada (DEC-059), bloqueio, senha criada ou trocada, chave ligada ou desligada, edições, código que não saiu, erro interno, banco fora. |
-| 04 | página | Só `resposta` (o `telegram` e o código nunca voltam para a página). Cabeçalho `Cache-Control: no-store`. |
+| 04 | Resend (e-mail à clínica) | Nó **Mandar e-mail à clínica**: só quando o banco devolve `email_clinica` (link do painel, link da conexão, token novo, suspensão, cancelamento). O destino é sempre o e-mail do cadastro, lido no banco (`rx_central_email`), nunca da página (o `verificar.mjs` confere). Falhou: avisa no Telegram e a resposta diz que o e-mail não saiu. |
+| 04 (banco) | `central_pedidos_asaas` | Pedidos ao Asaas (DEC-064). A Central nunca chama o Asaas; o 31 executa a cada 15 minutos e avisa o resultado no Telegram (ver [financeiro](financeiro.md)). |
+| 04 | página | Só `resposta` (o `telegram`, o código, o token e o `email_clinica` nunca voltam para a página). Cabeçalho `Cache-Control: no-store`. |
 | 41 | Telegram e banco | O aviso de Vendas é só "📋 Novo pedido de demonstração, veja na Central › Funil"; os dados (nome, clínica, e-mail, WhatsApp, sistema, plano) ficam só em `pedidos_demonstracao` e aparecem no Funil. Se a gravação falhar, um segundo aviso sem dados diz que o pedido não foi guardado (DEC-061). |
 | 01, 02, 41 | banco | **Depois** do Telegram, com "continuar se falhar": se o banco falhar, o aviso já saiu (provado no simulador, `scripts/cenarios/01_*`, `02_*` e `41_*`; o `verificar.mjs` confere a ordem). |
 | 05 | Evolution | `GET /instance/connectionState/{instância}` das clínicas no ar, a cada 10 minutos (as mesmas que o 23 vigia). Só leitura; o 23 continua avisando quando cai. |
@@ -82,8 +89,8 @@ flowchart LR
 - **O 04 não guarda execuções**, nem as com erro (passam senha e código). Erro inesperado no banco volta como
   "erro interno CÓDIGO" (sem o texto) e avisa no Telegram.
 - **Não entra na Central** (DEC-053): conversas, nomes e telefones de pacientes, conteúdo das execuções do n8n,
-  credenciais e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte, plano Enterprise e
-  `cancelar_em` (só com aprovação à parte).
+  credenciais e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte. (Plano Enterprise e
+  `cancelar_em` entraram com a DEC-064 e a DEC-065, com chave própria desligada.)
 
 ## Ações
 
@@ -120,7 +127,34 @@ manda a página para a tela de entrada; `desligada: true` + `chave` dizem que a 
 | `chave_api_revogar` | sim | `id`, `confirmacao` | `revogadas` |
 | `aviso_destino_definir` | sim | `cliente_id`, `url`, `confirmacao` | `segredo` (uma vez só), `antes`, `depois` |
 | `aviso_destino_desligar` | sim | `cliente_id`, `confirmacao` | — |
-| `desfazer` | sim | `registro_id`, `confirmacao` | — (desfaz `editar_limites` e `chave_api_criar`) |
+| `desfazer` | sim | `registro_id`, `confirmacao` | — (desfaz `editar_limites`, `chave_api_criar` e as edições de cadastro e liberações da fase 4) |
+
+### Aba Clientes (fase 4: DEC-063 a DEC-065)
+
+Toda ação abaixo pede `cliente_id` e `confirmacao: "CONFIRMAR"`; suspender e agendar cancelamento pedem também o
+código da clínica digitado de novo (`confirmacao_cliente` = o `cliente_id`), para não errar de clínica. Cada uma confere a sua chave (todas começam `NAO`), grava no registro (antes e
+depois; CPF e CNPJ mascarados) e avisa no Telegram. As de plano e cobrança valem também, com a chave desligada, para a
+**clínica de teste da cobrança** (`cobranca_teste_cliente`). A clínica interna não tem edição de cobrança.
+
+| Ação | Chave | O que faz |
+|---|---|---|
+| `cliente` (ficha) | `tela_cliente_completa`, `tela_cliente_asaas` | Ficha básica de antes; com a chave, a completa (assistente, configurações, recursos, liberações, linha do tempo, combinados, pedidos) e as cobranças da foto. |
+| `cliente_sensivel` | `tela_cliente_sensivel` | CPF, CNPJ, faturamento, IP e a cópia fixa do aceite (DEC-065). |
+| `cliente_editar_empresa`, `_assistente`, `_configuracoes`, `_recursos` | `editar_empresa`, `editar_assistente`, `editar_configuracoes`, `editar_recursos` | Os mesmos campos e regras do painel (24), pela `rx_tabela_atualizar`. Antes da 1ª edição da empresa, garante a cópia fixa do aceite. O registro do aceite nunca é editável. |
+| `editar_limites` (amplia) | `editar_limites` | Agora também `relac_limite_dia`, `limite_info_extra` e `envio_limite_dia`. Franquia abaixo de 5.000: recusada; limitar só depois de 2 meses acima e 15 dias do aviso. |
+| `franquia_aviso_registrar` | `editar_limites` | Registra a data do aviso de limitação (cláusula 11.4). |
+| `chave_api_limites` | `editar_chaves_api` | Limites por minuto e por dia de uma chave da API. |
+| `recurso_liberar`, `recurso_revogar` | `liberar_recursos` | Libera um recurso do Gestão (com motivo e data de fim opcional) ou revoga. Recursos do Enterprise: recusado. |
+| `plano_trocar` | `editar_plano` | Essencial ou Gestão pelo valor oficial; Enterprise com o valor da proposta e o combinado. A assinatura muda pela fila. |
+| `preco_especial` | `editar_preco` | Valor, motivo e combinado obrigatórios (`combinados_comerciais`). |
+| `cobranca_proxima_data`, `cobranca_vencimento`, `implantacao_isentar`, `pagamento_receber_dinheiro` | `editar_cobranca` | Pela fila do Asaas; só cobrança que está na foto. |
+| `asaas_foto_atualizar` | `tela_cliente_asaas` | Pede uma foto nova (pela fila). |
+| `teste_estender` | `editar_teste` | Até 30 dias a mais no total; reabre "Teste encerrado"; o vencimento da 1ª cobrança vai junto. |
+| `situacao_suspender`, `situacao_reativar` | `editar_situacao` | Suspender com motivo (`equipe` ou `inadimplencia`) e reativar. |
+| `situacao_pausar`, `situacao_retomar` | `editar_situacao` | Pausa a pedido da clínica (8.4): `ativo = NAO`, sem mudar status nem cobrança. |
+| `cancelamento_agendar`, `cancelamento_desfazer` | `editar_situacao` | Preenche ou limpa `cancelar_em` (o 31 cancela no dia), com e-mail à clínica. |
+| `link_painel_reenviar`, `link_painel_novo`, `link_conectar_reenviar` | `editar_links` | E-mail para o e-mail do cadastro; o token novo nunca volta para a página. |
+| `cobranca_teste_definir` | — (só a Central, com "CONFIRMAR") | Escolhe (ou limpa) a clínica de teste da cobrança. Recusa a clínica interna. |
 
 ## Chaves de ligar e desligar (`central_config`)
 
@@ -130,6 +164,8 @@ manda a página para a tela de entrada; `desligada: true` + `chave` dizem que a 
 | `tela_funil_completo`, `tela_sistema_github`, `tela_registro`, `tela_chaves_api` | NAO | 2 | sim (com "CONFIRMAR") |
 | `tela_agregados_pacientes` | NAO | 2 | **não**: só por SQL num PR, depois da análise jurídica (DEC-057); a Central recusa mesmo com "CONFIRMAR" (cenário `04_ligar_chave_agregados`) |
 | `editar_limites`, `editar_onboarding`, `editar_chaves_api`, `editar_avisos_eventos` | NAO | 3 | sim (com "CONFIRMAR") |
+| `tela_cliente_completa`, `tela_cliente_sensivel`, `tela_cliente_asaas`, `editar_empresa`, `editar_assistente`, `editar_configuracoes`, `editar_recursos`, `liberar_recursos`, `editar_plano`, `editar_preco`, `editar_cobranca`, `editar_teste`, `editar_situacao`, `editar_links` | NAO | 4 | sim (com "CONFIRMAR"); as de cobrança só depois do teste no sandbox |
+| `cobranca_teste_cliente` | vazio | 4 | não pela "ligar_chave": só por `cobranca_teste_definir` |
 | `asaas_ambiente` | sandbox | — | não: muda no PR que sair do sandbox (#66) |
 
 ## Tipos de aviso (`central_avisos.tipo`)
@@ -157,13 +193,16 @@ O 02 reconhece o tipo pelo começo do aviso (lista fixa no nó **Resumir aviso (
 | `indicadores_dia` | 25 meses | 03 |
 | `central_sessoes` | 30 dias depois do fim (entrada e saída ficam no registro) | 03 |
 | `central_desafios` (desafio + código) | 1 dia depois de vencer | 03 |
+| `central_pedidos_asaas` | 12 meses | 03 |
+| `asaas_fotos`, `recursos_liberados` | junto com a clínica (status "Dados apagados") | 03 |
+| `aceites_registro`, `combinados_comerciais` | enquanto durar o prazo legal do contrato (nunca pela Central) | — |
 
 ## Pontos de atenção
 
 Só anotações; nada foi corrigido.
 
 1. **Mesmo endereço do site público.** A Central fica em `rxsync.com.br`, com o Google Analytics (index, contratar,
-   onboarding) e as bibliotecas de fora do `conectar.html` (#93). A sessão fica só na memória da página e no
+   onboarding) no mesmo endereço; as bibliotecas de fora do `conectar.html` já saíram (#93). A sessão fica só na memória da página e no
    `sessionStorage` da aba (nunca no `localStorage`); aberta pela Tela de Início do iPad, ela fica separada do Safari.
 2. **Sem cabeçalhos de segurança.** O GitHub Pages não deixa mandar cabeçalhos: a regra de segurança da página vai em
    `<meta>`, onde `frame-ancestors` não vale. A página se recusa a abrir dentro de outra, e toda edição pede "CONFIRMAR".
@@ -185,6 +224,12 @@ Só anotações; nada foi corrigido.
    usado ou após 10 minutos. Se um dia cada bot do 02 ganhar a sua credencial, o 04 continua com a dele.
 10. **Senha certa avisa sem querer:** para entrar, o código só sai depois da senha certa; um código de entrada que o
     Jean não pediu quer dizer que a senha vazou (a própria mensagem diz para trocar).
+11. **Validação em dois lugares** (decisão I): as regras de cada campo estão no 24 (painel) e na `rx_central_validar`
+    (`sql/029`). Mudou uma, muda a outra.
+12. **Cópia do aceite e combinados sem prazo de apagar.** `aceites_registro` e `combinados_comerciais` ficam além dos
+    15 dias da exclusão (prova do contrato); o prazo exato está no rascunho da LGPD (C14), a confirmar no jurídico.
+13. **Desfazer não desfaz o Asaas.** O que já foi pela fila (plano, preço, cobrança) não volta com "desfazer": é outra
+    edição.
 
 ## Decisões
 
@@ -201,3 +246,6 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-060](../decisoes.md#dec-060) · Coleta da Central sem credencial nova (GitHub pela Action, WhatsApp pelo 05)
 - [DEC-061](../decisoes.md#dec-061) · Pedido de demonstração: Telegram sem dados; o 41 não guarda execuções que dão certo
 - [DEC-062](../decisoes.md#dec-062) · Entrada na Central simplificada: e-mail + senha + código no Telegram particular
+- [DEC-063](../decisoes.md#dec-063) · Recursos por clínica: o plano + liberações (rx_recursos); Enterprise não se libera
+- [DEC-064](../decisoes.md#dec-064) · Plano e cobrança pela Central: fila do Asaas, foto diária, preço especial com combinado
+- [DEC-065](../decisoes.md#dec-065) · Cadastro, situação e links pela Central: cópia fixa do aceite, dados sensíveis à parte, suspensão com motivo

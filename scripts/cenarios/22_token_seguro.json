@@ -1,0 +1,24 @@
+{
+  "_sobre": "Workflow 22: o token do link de conexão vem do banco (rx_token_28, sql/029), não mais do Math.random. Esperado: 'Montar linha' devolve link_conectar com 28 letras e números depois de 'Sortear token de conexão'.",
+  "inicio": "Sortear token de conexão",
+  "ate": "Montar linha",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Achar pelo token": [
+      {
+        "cliente_id": "CLI-T22",
+        "nome_exibicao": "Clínica 22",
+        "representante_nome": "Ana",
+        "email": "a@exemplo.com",
+        "dados": {
+          "nome_exibicao": "Clínica 22",
+          "resp_tecnico_nome": "Dra. Ana",
+          "resp_tecnico_conselho": "CRM 1",
+          "fuso_horario": "America/Sao_Paulo"
+        }
+      }
+    ]
+  }
+}

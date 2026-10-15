@@ -5,6 +5,10 @@
 O que fala com o paciente e com o dono da clínica: a assistente no WhatsApp, os lembretes e a fila de espera, a agenda
 externa (Reservio), o assistente de gestão e as mensagens de relacionamento.
 
+**"Fora do Essencial"** nesta página quer dizer: o recurso vale para a clínica pela `rx_recursos` (o plano não é
+Essencial **ou** o recurso foi liberado para ela pela Central; DEC-063). Os nós "Ler cadastro" (10), "Ler cadastros"
+(11 e 13) e "Escolher envios" (14) trazem `recursos` junto com o cadastro; nenhum workflow confere mais o nome do plano.
+
 | Nº | Workflow | Dispara | Lê | Grava | Chama | Serviços externos |
 |---|---|---|---|---|---|---|
 | 10 | Atendimento - IA de atendimento | webhook `POST /chatwoot` (mensagem nova no Chatwoot); `POST /acionar-equipe` e `POST /avaliacao` (ferramentas da própria IA) | `cadastro`, `faq`, `nichos`, `agendamentos`, `grade_horarios`, `grade_medicos`, `medicos`, `tipos_consulta`, `pacientes`, `perguntas_preconsulta`, `fila_espera`, `uso_mensagens`, `relacionamento_envios` | `agendamentos`, `pacientes`, `respostas_preconsulta`, `fila_espera`, `documentos_recebidos`, `uso_mensagens`, `relacionamento_envios`, `avisos_saida` (pela função) | 13 (`/assistente-dono`), 02 | Chatwoot, OpenAI (modelo, Whisper, leitura de documento), Evolution API |
@@ -176,9 +180,12 @@ Só anotações; nada foi corrigido.
    (workflow 10)"; quem atende é o workflow 13.
 2. **A FAQ inteira é lida a cada mensagem.** O nó "Buscar FAQ" do 10 faz `SELECT * FROM faq` (todas as clínicas) e
    filtra no código. Com muitas clínicas, cada mensagem fica mais lenta.
-3. **Limite de "informações extras" por nome exato do plano.** O 10 (e o 24) usam `{Essencial: 500, Gestao: 2000,
-   Enterprise: 10000}[plano] || 500`; o resto do sistema compara pelo começo do nome (`^essencial`, `^enterprise`). Um
-   plano gravado como "Gestão Inteligente" ou "Enterprise X" cai para 500 letras.
+3. **Limite de "informações extras" por nome exato do plano.** A `rx_recursos` (antes, o 10 e o 24) usa
+   `{Essencial: 500, Gestao: 2000, Enterprise: 10000}` pelo nome exato, e 500 para os outros; o resto do sistema compara
+   pelo começo do nome. Um plano gravado como "Gestão Inteligente" ou "Enterprise X" cai para 500 letras, a não ser que
+   a clínica tenha um `limite_info_extra` próprio (Central).
+11. **Uma leitura a mais por mensagem.** A `rx_recursos` roda junto com o "Ler cadastro" do 10 (uma consulta pequena
+    em `recursos_liberados`, pelo índice); não muda o número de chamadas ao banco.
 4. **Oferta de vaga devolvida pela metade no 11.** "Expirar ofertas" e "Devolver à fila" voltam a pessoa para a fila sem
    limpar `vaga_medico_id` e `vaga_tipo_id` (o `recusar_vaga` do 10 limpa). Não achei quem leia esses campos com a
    oferta vencida, mas os dois caminhos fazem coisas diferentes.
@@ -211,3 +218,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-028](../decisoes.md#dec-028) · Workflow 14 não envia em feriado
 - [DEC-034](../decisoes.md#dec-034) · Números da equipe
 - [DEC-041](../decisoes.md#dec-041) · O assistente de gestão só lê pacientes
+- [DEC-063](../decisoes.md#dec-063) · Recursos por clínica: o plano + liberações (rx_recursos); Enterprise não se libera
+- [DEC-065](../decisoes.md#dec-065) · Cadastro, situação e links pela Central: cópia fixa do aceite, dados sensíveis à parte, suspensão com motivo

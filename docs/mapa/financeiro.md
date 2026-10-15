@@ -8,7 +8,7 @@ reativação, cancelamento, troca de valor, resumo do dia e exclusão de dados d
 | Nº | Workflow | Dispara | Lê | Grava | Chama | Serviços externos |
 |---|---|---|---|---|---|---|
 | 30 | Financeiro - Cobrança Asaas | a cada 15 minutos; webhook `POST /cobrar-agora` (`contratar.html` e workflow 24); `POST /link-pagamento` (`contratar.html`); `POST /asaas` (Asaas, com autenticação no cabeçalho) | `cadastro` | `cadastro` | 02 | Asaas, Resend |
-| 31 | Financeiro - Gestão de assinantes | todo dia às 8h10 | `cadastro`, `faq` | `cadastro`, `faq`; apaga tudo da clínica (`rx_clinica_apagar`) | 02 | Asaas, Evolution API, Chatwoot, Resend |
+| 31 | Financeiro - Gestão de assinantes | todo dia às 8h10; a cada 15 minutos (pedidos da Central) | `cadastro`, `faq`, `central_pedidos_asaas` | `cadastro`, `faq`, `asaas_fotos`, `central_pedidos_asaas`; apaga tudo da clínica (`rx_clinica_apagar`) | 02 | Asaas, Evolution API, Chatwoot, Resend, Telegram (Notificar) |
 
 ## 30: gerar cobranças
 
@@ -48,8 +48,8 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| Asaas | 30 (`/asaas`) | `PAYMENT_CONFIRMED`, `PAYMENT_RECEIVED` (no cartão só conta o CONFIRMED), `PAYMENT_OVERDUE` e `INVOICE_ERROR`. A clínica é achada pela `externalReference` (`cliente_id` ou `taxa:cliente_id`) e, se não, pelo `asaas_cliente_id`. |
-| 30 | `cadastro` | Primeiro pagamento (valor conferido com o da cobrança; diferente → aviso "valor divergente"): `status = 'Pago'`. Mensalidade: `asaas_ultimo_pagamento` e limpa `inadimplencia_aviso`. Estava suspenso: religa (`ativo`, `status`, `suspenso_em`) e manda e-mail de reativação. |
+| Asaas | 30 (`/asaas`) | `PAYMENT_CONFIRMED`, `PAYMENT_RECEIVED` (no cartão só conta o CONFIRMED), `PAYMENT_RECEIVED_IN_CASH` (recebido em dinheiro, pedido pela Central; aceito **só por esse nome exato**, DEC-064), `PAYMENT_OVERDUE` e `INVOICE_ERROR`. A clínica é achada pela `externalReference` (`cliente_id` ou `taxa:cliente_id`) e, se não, pelo `asaas_cliente_id`. |
+| 30 | `cadastro` | Primeiro pagamento (valor conferido com o da cobrança; diferente → aviso "valor divergente"): `status = 'Pago'`. Mensalidade: `asaas_ultimo_pagamento` e limpa `inadimplencia_aviso`. Estava suspenso **por inadimplência** (`suspensao_motivo` vazio ou `inadimplencia`): religa (`ativo`, `status`, `suspenso_em`, limpa `suspensao_motivo`) e manda e-mail de reativação. Suspenso pela equipe: não religa (só a Central). |
 | 30 | 21 e 25 (pelo banco) | O `Pago` é o que o 21 (link do onboarding) e o 25 (fim do teste) procuram a cada rodada. |
 | 30 | Resend e 02 | Confirmação de pagamento por e-mail; avisos em Financeiro (pago, mensalidade, taxa, atrasado, não identificado, nota com erro, reativado). |
 
@@ -74,29 +74,54 @@ flowchart LR
 |---|---|---|
 | 31 | `cadastro`, Asaas | Cadastros que não estão com os dados apagados (menos a interna) e as cobranças vencidas no Asaas (`OVERDUE`). |
 | 31 (avisar suspensão, suspender) | `cadastro`, Resend, 02 | Cláusula 11.7: aviso com 5 dias de antecedência (`inadimplencia_aviso`) e suspensão a partir de 10 dias de atraso (`ativo = 'NAO'`, `status = 'Suspenso'`, `suspenso_em`). Cliente ainda não no ar: só alerta. 30 dias sem pagar: alerta para preencher `cancelar_em`. |
-| 31 (reativar, limpar aviso) | `cadastro`, Resend, 02 | Pagou: volta ao ar e limpa os avisos. |
+| 31 (reativar, limpar aviso) | `cadastro`, Resend, 02 | Pagou: volta ao ar e limpa os avisos, **só se** `suspensao_motivo` está vazio ou é `inadimplencia` (vazio conta como inadimplência: as clínicas já suspensas continuam voltando sozinhas). Suspensão pela equipe aparece no resumo como "(pela equipe)". O 31 grava `suspensao_motivo = 'inadimplencia'` ao suspender. |
 | 31 (cancelar) | Asaas, Evolution API, `cadastro`, Resend | No dia de `cancelar_em` (preenchido pelo painel ou à mão): cancela a assinatura, desconecta o WhatsApp, `ativo = 'NAO'`, `status = 'Cancelado'` e apaga os tokens do painel e da conexão. |
 | 31 (iniciar e atualizar valor) | Asaas, `cadastro` | Troca de plano: se `valor_mensal` mudou em relação a `asaas_valor`, atualiza a assinatura (inclusive cobranças em aberto). |
 | 31 (apagar dados) | Asaas, Evolution API, Chatwoot, Postgres | 15 dias depois do cancelamento (cláusula 19.3): apaga instância e caixas, roda `rx_clinica_apagar`, esvazia a FAQ e limpa o cadastro (`status = 'Dados apagados'`). |
 | 31 (resumo) | 02 | Pagantes no ar, receita mensal, em teste, em implantação e lista de atrasados, em Financeiro. |
+| 31 (foto do Asaas) | Asaas (só leitura), `asaas_fotos` | Todo dia, depois do "Config": para cada clínica com cliente no Asaas, lê as últimas 20 cobranças (`GET /payments`) e grava a foto (`rx_asaas_foto_gravar`). A Central só mexe em cobrança que está na foto. |
+
+## 31: pedidos da Central ao Asaas (DEC-064)
+
+```mermaid
+flowchart LR
+  C04[Central 04] -->|rx_asaas_pedido_criar| FILA[(central_pedidos_asaas<br/>pendente)]
+  T([A cada 15 min]) --> P[Pegar pedidos<br/>ao Asaas]
+  FILA --> P
+  P -->|nenhum| FIM([para: nenhuma chamada])
+  P -->|até 10| M[Montar pedido]
+  M --> ASA[Asaas: GET, POST<br/>ou DELETE]
+  ASA --> R[Registrar resultado]
+  R --> CAD[(cadastro, asaas_fotos,<br/>pedido feito/falhou)]
+  R --> TG[Notificar<br/>Telegram]
+```
+
+| Origem | Destino | O que passa |
+|---|---|---|
+| Central (04) | `central_pedidos_asaas` | Pedido com tipo (`assinatura_valor`, `assinatura_data`, `cobranca_vencimento`, `cobranca_cancelar`, `receber_dinheiro`, `cliente_email`, `foto`), o endereço do Asaas, o corpo e o efeito no cadastro depois do sucesso. A Central não chama o Asaas. |
+| 31 "Pegar pedidos ao Asaas" | 31 | Até 10 pedidos `pendente` passam a `enviando`; um `enviando` parado há mais de 30 minutos vira `falhou`. **Fila vazia: o workflow para ali, sem nenhuma chamada ao Asaas.** |
+| 31 "Pedir ao Asaas" | Asaas | A chamada pedida, com a credencial que já existe ("Asaas Sandbox"). |
+| 31 "Registrar resultado (Asaas)" | `cadastro`, `asaas_fotos`, `central_pedidos_asaas` | Deu certo: aplica o efeito (pela `rx_tabela_atualizar`) e marca `feito`; deu errado: `falhou`, com a resposta. Aviso no Telegram (Notificar) com o resultado. |
 
 ## Onde cada valor de dinheiro é decidido
 
 | Valor | Onde fica | Quem usa |
 |---|---|---|
-| Preço dos planos (mensal, anual em 12x, à vista) e implantação | `contratar.html` (mostra), nó "Montar linha" do 20 (decide), nó "Preparar assinatura" do 24 (troca de plano) | 20 grava `valor_mensal` e `valor_setup`; 24 regrava na troca |
+| Preço dos planos (mensal, anual em 12x, à vista) e implantação | `contratar.html` (mostra), nó "Montar linha" do 20 (decide), nó "Preparar assinatura" do 24 (troca de plano), `rx_preco_oficial` (troca pela Central) | 20 grava `valor_mensal` e `valor_setup`; 24 e a Central regravam na troca |
+| Preço especial e condições combinadas | `combinados_comerciais` (motivo e combinado obrigatórios) | Central (04); o valor vai para `valor_mensal` e o 31/fila atualiza o Asaas |
 | Valor cobrado | `cadastro.valor_mensal` / `valor_setup` | 30 cria a cobrança; 31 atualiza o Asaas quando muda |
 | Último valor enviado ao Asaas | `cadastro.asaas_valor` | 31 compara para saber se precisa atualizar |
 
 ## Pontos de atenção
 
-Só anotações; nada foi corrigido.
+Só anotações; nada foi corrigido (o ponto 2 cresceu com a DEC-064).
 
-1. **Ainda no sandbox do Asaas.** O endereço está fixo em 5 nós (30 "Quem cobrar" e "Entender evento", 31 "Config",
-   24 "Achar pelo token", 25 "Classificar") e a credencial se chama "Asaas Sandbox". A nota "Sair do sandbox" do 30
+1. **Ainda no sandbox do Asaas.** O endereço está fixo em 6 nós (30 "Quem cobrar" e "Entender evento", 31 "Config" e
+   "Montar pedido (Asaas)", 24 "Achar pelo token", 25 "Classificar") e a credencial se chama "Asaas Sandbox". A nota "Sair do sandbox" do 30
    tem a lista do que trocar.
-2. **Preços em três lugares.** O `README.md` do repositório diz que os preços ficam em dois lugares (`contratar.html` e o
-   nó "Montar linha" do 20), mas o 24 ("Preparar assinatura") tem uma terceira cópia para a troca de plano.
+2. **Preços em cinco lugares.** O `README.md` do repositório diz que os preços ficam em dois lugares (`contratar.html` e o
+   nó "Montar linha" do 20), mas o 24 ("Preparar assinatura") e a `rx_preco_oficial` (`sql/029`, Central) têm cópias
+   para a troca de plano, e o `index.html` também mostra ([#79](https://github.com/BlushingMoonlight/rxsync-sistema/issues/79)).
 3. **Comentários desatualizados no 30.** "Quem cobrar" e a nota "1. Gerar cobranças" dizem que o disparo imediato vem
    do workflow 20; ele vem do `contratar.html` (e do 24, ao pagar o teste).
 4. **`/cobrar-agora` aberto.** Sem autenticação e com qualquer origem permitida; só antecipa a rodada, mas qualquer um
@@ -104,6 +129,11 @@ Só anotações; nada foi corrigido.
 5. **Leitura do cadastro inteiro.** `/link-pagamento` e o webhook do Asaas leem todas as linhas a cada chamada.
 6. **Nota fiscal desligada.** `NFSE.ativo` está desligado em "Quem cobrar" e "Entender evento"; ligar exige mexer nos
    dois.
+7. **Nome do aviso de dinheiro ainda não visto.** O 30 aceita `PAYMENT_RECEIVED_IN_CASH` pelo nome exato; se o Asaas
+   mandar outro nome no teste do sandbox, nada é marcado como pago pelo aviso (o `PAYMENT_RECEIVED`, se vier, continua
+   marcando como antes). Conferir no teste antes de ligar `editar_cobranca`.
+8. **Foto de até 20 cobranças.** A foto lê as 20 últimas cobranças de cada clínica; cobrança mais antiga não aparece na
+   Central.
 
 ## Decisões
 
@@ -111,3 +141,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 
 - [DEC-038](../decisoes.md#dec-038) · Fim do teste ou do contrato apaga todos os dados da clínica
 - [DEC-048](../decisoes.md#dec-048) · Quem decide o preço é o servidor
+- [DEC-064](../decisoes.md#dec-064) · Plano e cobrança pela Central: fila do Asaas, foto diária, preço especial com combinado
+- [DEC-065](../decisoes.md#dec-065) · Cadastro, situação e links pela Central: cópia fixa do aceite, dados sensíveis à parte, suspensão com motivo
