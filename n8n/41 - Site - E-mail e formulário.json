@@ -261,6 +261,16 @@
       }
     },
     {
+      "id": "78342126-b884-40a0-aa65-40b95d2d9d80",
+      "name": "Gravar pedido (central)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        1100,
+        400
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- Central RXSync (sql/027): guarda o pedido DEPOIS do Telegram, por 180 dias (Política v9, seção 8). No máximo 30 por\n-- hora. Se o banco falhar, o aviso já saiu e o visitante recebe a resposta do mesmo jeito.\nSELECT rx_central_pedido_gravar($1::jsonb) AS gravou;",
@@ -268,22 +278,12 @@
           "queryReplacement": "={{ [ JSON.stringify($('Montar pedido de demonstração').first().json.pedido || {}) ] }}"
         }
       },
-      "id": "78342126-b884-40a0-aa65-40b95d2d9d80",
-      "name": "Gravar pedido (central)",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        1100,
-        400
-      ],
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "99369e2b-dba4-4434-ac53-55a170b2fd35",
@@ -325,6 +325,14 @@
       }
     },
     {
+      "id": "8fae7c0f-3c4b-43d4-b46c-65b27a9d2581",
+      "name": "Gravou?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        400
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -349,15 +357,7 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "id": "8fae7c0f-3c4b-43d4-b46c-65b27a9d2581",
-      "name": "Gravou?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        1320,
-        400
-      ]
+      }
     }
   ],
   "connections": {

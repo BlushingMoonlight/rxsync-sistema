@@ -79,6 +79,15 @@
       }
     },
     {
+      "id": "68742f10-dea3-4f8a-9558-2b045fc88c84",
+      "name": "Gravar falha (central)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        900,
+        0
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- Central RXSync (sql/027): anota a falha DEPOIS do Telegram, sem a mensagem de erro. Se o banco falhar, o aviso já saiu\n-- e este nó só continua (DEC-056).\nSELECT rx_central_falha_gravar($1::text, $2::text, $3::text) AS ok;",
@@ -86,21 +95,12 @@
           "queryReplacement": "={{ [ String(($('Falha em workflow').first().json.workflow || {}).name || ''), String(($('Falha em workflow').first().json.execution || {}).lastNodeExecuted || ''), String(($('Falha em workflow').first().json.execution || {}).id || '') ] }}"
         }
       },
-      "id": "68742f10-dea3-4f8a-9558-2b045fc88c84",
-      "name": "Gravar falha (central)",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        900,
-        0
-      ],
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     }
   ],
   "connections": {

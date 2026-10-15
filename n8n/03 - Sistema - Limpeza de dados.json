@@ -146,26 +146,26 @@
       }
     },
     {
+      "id": "d1229f5b-c909-43af-9b7e-1c84d75f143a",
+      "name": "Apagar dados da central",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        440,
+        700
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- Central RXSync (sql/027, DEC-053): registro 12 meses, avisos e falhas 90 dias, pedidos de demonstração 180 dias,\n-- indicadores 25 meses, desafios e códigos vencidos, sessões 30 dias depois do fim.\nSELECT rx_central_limpar() AS apagados;",
         "options": {}
       },
-      "id": "d1229f5b-c909-43af-9b7e-1c84d75f143a",
-      "name": "Apagar dados da central",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        440,
-        700
-      ],
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     }
   ],
   "connections": {

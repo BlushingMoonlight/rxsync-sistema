@@ -1,14 +1,9 @@
 {
+  "id": "HMbRgvxT6Ej7fgMt",
   "name": "05 - Sistema - Coleta da central",
   "active": true,
   "nodes": [
     {
-      "parameters": {
-        "content": "## Coleta da Central RXSync\n\n- **23h50:** foto diária dos indicadores (`rx_central_foto_dia`, 25 meses).\n- **A cada 10 minutos:** pergunta à Evolution o estado do WhatsApp de cada clínica no ar (só leitura; o 23 continua avisando quando cai).\n- **Webhook (GitHub):** a Action \"Central: dados do GitHub\" manda as últimas execuções e a contagem de Issues, com o token de deploy (o mesmo do 02).\n\nNão guarda execuções que deram certo.",
-        "height": 320,
-        "width": 380,
-        "color": 4
-      },
       "id": "0d42fd9b-cc83-4dc8-9e8e-b6b5a0620d24",
       "name": "Leia-me",
       "type": "n8n-nodes-base.stickyNote",
@@ -16,9 +11,23 @@
       "position": [
         -300,
         -300
-      ]
+      ],
+      "parameters": {
+        "content": "## Coleta da Central RXSync\n\n- **23h50:** foto diária dos indicadores (`rx_central_foto_dia`, 25 meses).\n- **A cada 10 minutos:** pergunta à Evolution o estado do WhatsApp de cada clínica no ar (só leitura; o 23 continua avisando quando cai).\n- **Webhook (GitHub):** a Action \"Central: dados do GitHub\" manda as últimas execuções e a contagem de Issues, com o token de deploy (o mesmo do 02).\n\nNão guarda execuções que deram certo.",
+        "height": 320,
+        "width": 380,
+        "color": 4
+      }
     },
     {
+      "id": "30b732c0-fb99-498f-86da-ae087019ff71",
+      "name": "Todo dia às 23h50",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
       "parameters": {
         "rule": {
           "interval": [
@@ -28,22 +37,9 @@
             }
           ]
         }
-      },
-      "id": "30b732c0-fb99-498f-86da-ae087019ff71",
-      "name": "Todo dia às 23h50",
-      "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.2,
-      "position": [
-        0,
-        0
-      ]
+      }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "-- Foto diária dos indicadores da Central (sql/027): só números, sem dado pessoal.\nSELECT rx_central_foto_dia() AS dia;",
-        "options": {}
-      },
       "id": "8df7f345-8bed-4179-a6a0-9358ff02efc0",
       "name": "Tirar foto do dia",
       "type": "n8n-nodes-base.postgres",
@@ -52,6 +48,11 @@
         220,
         0
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Foto diária dos indicadores da Central (sql/027): só números, sem dado pessoal.\nSELECT rx_central_foto_dia() AS dia;",
+        "options": {}
+      },
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -60,6 +61,14 @@
       }
     },
     {
+      "id": "001a26e2-9e64-4bf4-a7bc-6194009bdf64",
+      "name": "A cada 10 minutos",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        220
+      ],
       "parameters": {
         "rule": {
           "interval": [
@@ -69,22 +78,9 @@
             }
           ]
         }
-      },
-      "id": "001a26e2-9e64-4bf4-a7bc-6194009bdf64",
-      "name": "A cada 10 minutos",
-      "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.2,
-      "position": [
-        0,
-        220
-      ]
+      }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "-- As mesmas clínicas que o workflow 23 vigia: no ar, com WhatsApp conectado pela RXSync.\nSELECT cliente_id, btrim(instancia_evolution) AS instancia FROM cadastro WHERE upper(btrim(ativo)) = 'SIM' AND COALESCE(btrim(data_golive), '') <> '' AND COALESCE(btrim(instancia_evolution), '') <> '' AND btrim(status) IN ('Ativo', 'Em teste') AND (COALESCE(btrim(inbox_id_whatsapp), '') = '' OR btrim(inbox_id) = btrim(inbox_id_whatsapp)) ORDER BY row_number;",
-        "options": {}
-      },
       "id": "92f4fd70-66fe-4fe4-906c-2618558e6569",
       "name": "Quem vigiar",
       "type": "n8n-nodes-base.postgres",
@@ -93,6 +89,11 @@
         220,
         220
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- As mesmas clínicas que o workflow 23 vigia: no ar, com WhatsApp conectado pela RXSync.\nSELECT cliente_id, btrim(instancia_evolution) AS instancia FROM cadastro WHERE upper(btrim(ativo)) = 'SIM' AND COALESCE(btrim(data_golive), '') <> '' AND COALESCE(btrim(instancia_evolution), '') <> '' AND btrim(status) IN ('Ativo', 'Em teste') AND (COALESCE(btrim(inbox_id_whatsapp), '') = '' OR btrim(inbox_id) = btrim(inbox_id_whatsapp)) ORDER BY row_number;",
+        "options": {}
+      },
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -101,6 +102,15 @@
       }
     },
     {
+      "id": "912f9fd7-cdf8-4468-bc58-f6f5f4850bf9",
+      "name": "Estado do WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        440,
+        220
+      ],
       "parameters": {
         "url": "=https://api.rxsync.com.br/instance/connectionState/{{ $json.instancia }}",
         "authentication": "genericCredentialType",
@@ -114,26 +124,14 @@
           "timeout": 10000
         }
       },
-      "id": "912f9fd7-cdf8-4468-bc58-f6f5f4850bf9",
-      "name": "Estado do WhatsApp",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        440,
-        220
-      ],
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
           "name": "Evolution API"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// Junta cada clínica com a resposta da Evolution (mesma ordem; mesma leitura do workflow 23) e manda a lista ao banco.\nconst clientes = $('Quem vigiar').all().map(i => i.json);\nconst estados = $input.all().map(i => i.json);\nconst lista = clientes.map((c, k) => {\n  const r = estados[k] || {};\n  return { cliente_id: c.cliente_id, estado: String(r?.instance?.state || r?.state || (r?.error ? 'erro' : '') || 'desconhecido').toLowerCase() };\n});\nreturn [{ json: { lista: JSON.stringify(lista) } }];"
-      },
       "id": "ae4518a0-e792-4826-9231-9adda8ab9c3f",
       "name": "Montar lista",
       "type": "n8n-nodes-base.code",
@@ -141,16 +139,12 @@
       "position": [
         660,
         220
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// Junta cada clínica com a resposta da Evolution (mesma ordem; mesma leitura do workflow 23) e manda a lista ao banco.\nconst clientes = $('Quem vigiar').all().map(i => i.json);\nconst estados = $input.all().map(i => i.json);\nconst lista = clientes.map((c, k) => {\n  const r = estados[k] || {};\n  return { cliente_id: c.cliente_id, estado: String(r?.instance?.state || r?.state || (r?.error ? 'erro' : '') || 'desconhecido').toLowerCase() };\n});\nreturn [{ json: { lista: JSON.stringify(lista) } }];"
+      }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "-- Estado do WhatsApp de cada clínica para a Central (sql/027).\nSELECT rx_central_whatsapp_gravar($1::jsonb) AS clinicas;",
-        "options": {
-          "queryReplacement": "={{ [ $json.lista ] }}"
-        }
-      },
       "id": "49cbc720-9367-4ac0-9fcc-fcc747f0fc5b",
       "name": "Gravar estado do WhatsApp",
       "type": "n8n-nodes-base.postgres",
@@ -159,6 +153,13 @@
         880,
         220
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Estado do WhatsApp de cada clínica para a Central (sql/027).\nSELECT rx_central_whatsapp_gravar($1::jsonb) AS clinicas;",
+        "options": {
+          "queryReplacement": "={{ [ $json.lista ] }}"
+        }
+      },
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -167,29 +168,22 @@
       }
     },
     {
-      "parameters": {
-        "httpMethod": "POST",
-        "path": "central-github",
-        "options": {}
-      },
       "id": "6d547e43-2549-454d-b44f-d30a10acc6c6",
       "name": "Webhook (GitHub)",
+      "webhookId": "e2f4659a-a454-43ba-823a-8c190dd67167",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
         0,
         440
       ],
-      "webhookId": "e2f4659a-a454-43ba-823a-8c190dd67167"
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "central-github",
+        "options": {}
+      }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "-- Dados do GitHub para a Central (Action central.yml). Só aceita o token guardado em config_segredos (deploy_token),\n-- o mesmo do secret DEPLOY_TOKEN e do workflow 02.\nSELECT EXISTS (SELECT 1 FROM config_segredos WHERE nome = 'deploy_token' AND valor = $1::text AND $1::text <> '') AS ok;",
-        "options": {
-          "queryReplacement": "={{ [ String(($json.headers || {})['x-deploy-token'] || '') ] }}"
-        }
-      },
       "id": "d5a37d2c-504e-475d-8c88-51779c26d549",
       "name": "Conferir token do GitHub",
       "type": "n8n-nodes-base.postgres",
@@ -198,6 +192,13 @@
         220,
         440
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Dados do GitHub para a Central (Action central.yml). Só aceita o token guardado em config_segredos (deploy_token),\n-- o mesmo do secret DEPLOY_TOKEN e do workflow 02.\nSELECT EXISTS (SELECT 1 FROM config_segredos WHERE nome = 'deploy_token' AND valor = $1::text AND $1::text <> '') AS ok;",
+        "options": {
+          "queryReplacement": "={{ [ String(($json.headers || {})['x-deploy-token'] || '') ] }}"
+        }
+      },
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -206,6 +207,14 @@
       }
     },
     {
+      "id": "f2356ca4-5523-4301-b7af-07292d2bc105",
+      "name": "Token do GitHub vale?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        440
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -230,24 +239,9 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "id": "f2356ca4-5523-4301-b7af-07292d2bc105",
-      "name": "Token do GitHub vale?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        440,
-        440
-      ]
+      }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "-- Última foto do GitHub (Actions e Issues) para a tela Sistema (sql/027).\nSELECT rx_central_github_gravar($1::jsonb) AS ok;",
-        "options": {
-          "queryReplacement": "={{ [ JSON.stringify(($('Webhook (GitHub)').first().json.body || {}).dados || {}) ] }}"
-        }
-      },
       "id": "964cfee4-1db6-4e54-9eae-ffeb4acf226d",
       "name": "Gravar dados do GitHub",
       "type": "n8n-nodes-base.postgres",
@@ -256,6 +250,13 @@
         660,
         440
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Última foto do GitHub (Actions e Issues) para a tela Sistema (sql/027).\nSELECT rx_central_github_gravar($1::jsonb) AS ok;",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify(($('Webhook (GitHub)').first().json.body || {}).dados || {}) ] }}"
+        }
+      },
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -355,10 +356,10 @@
     }
   },
   "settings": {
-    "executionOrder": "v1",
     "saveDataSuccessExecution": "none",
     "errorWorkflow": "lOXNywTs0XXrWmuu",
-    "callerPolicy": "workflowsFromSameOwner",
-    "timezone": "America/Sao_Paulo"
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner"
   }
 }

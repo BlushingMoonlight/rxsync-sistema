@@ -528,20 +528,29 @@
       }
     },
     {
-      "parameters": {
-        "jsCode": "// Central RXSync (sql/027, DEC-055): depois do Telegram, só a categoria, o tipo e a clínica vão para o banco. O TEXTO do\n// aviso nunca sai daqui (pode ter dado de paciente, como no 10 e no 12). O tipo vem do começo do aviso (lista fixa abaixo);\n// aviso novo que não estiver na lista vira \"outro\" até entrar aqui.\nconst a = $('Conferir aviso').first().json;\nconst linha = String(a.texto || '').split('\\n')[0];\nconst TIPOS = [\n  [/Teste novo/, 'cadastro_teste'], [/Contratação nova/, 'contratacao_nova'], [/Mini teste começou/, 'mini_teste_comecou'],\n  [/Mini teste terminou/, 'mini_teste_terminou'], [/pedido de demonstração anterior não foi guardado/i, 'pedido_demonstracao_nao_gravado'], [/pedido de demonstração/i, 'pedido_demonstracao'],\n  [/Link de onboarding enviado/, 'onboarding_enviado'], [/Onboarding concluído/, 'onboarding_concluido'], [/^\\S*\\s*No ar\\s*$/, 'no_ar'],\n  [/Ambiente de teste criado/, 'teste_ambiente_criado'], [/Teste chegando ao fim/, 'teste_fim_proximo'],\n  [/Teste encerrado, assistente pausada/, 'teste_encerrado'], [/Teste virou contrato/, 'teste_virou_contrato'],\n  [/Pago durante a implantação/, 'pago_na_implantacao'], [/Teste parado/, 'teste_parado'],\n  [/NÃO chegou à clínica/, 'aviso_equipe_nao_chegou'], [/Franquia de mensagens atingida/, 'franquia_100'], [/80% da franquia/, 'franquia_80'],\n  [/Integração \\(/, 'integracao_agenda'], [/Assistente do dono \\(painel\\) falhou/, 'assistente_dono_falhou'],\n  [/WhatsApp DESCONECTADO/, 'whatsapp_caiu'], [/WhatsApp reconectado/, 'whatsapp_voltou'], [/Aviso de evento NÃO entregue/, 'aviso_evento_nao_entregue'],\n  [/Mini teste do site no teto/, 'mini_teste_teto'], [/Cópia do n8n parada/, 'copia_n8n_parada'],\n  [/Cobrança criada no Asaas/, 'cobranca_criada'], [/Não consegui cobrar/, 'cobranca_faltam_dados'], [/Cobrança no Asaas ficou pela metade/, 'cobranca_incompleta'],\n  [/Pagamento confirmado pelo Asaas/, 'pagamento_confirmado'], [/Mensalidade recebida/, 'mensalidade_recebida'], [/Taxa de implantação recebida/, 'taxa_recebida'],\n  [/Pagamento atrasado \\(cliente ainda não está no ar\\)/, 'atraso_na_implantacao'], [/Pagamento atrasado/, 'pagamento_atrasado'],\n  [/Pagamento de cliente que não achei/, 'pagamento_nao_identificado'], [/Erro ao emitir nota fiscal/, 'nota_fiscal_erro'],\n  [/Pagou o atraso/, 'reativado_apos_atraso'], [/Pagamento com valor diferente/, 'valor_divergente'], [/Aviso de suspensão enviado/, 'aviso_suspensao'],\n  [/Assistente suspensa/, 'suspenso'], [/Pagamento em dia/, 'reativado'], [/30 dias sem pagamento/, 'atraso_30_dias'],\n  [/Contrato encerrado/, 'contrato_encerrado'], [/Valor da assinatura atualizado/, 'valor_atualizado'], [/Assinantes RXSync/, 'resumo_do_dia'],\n  [/Troca de plano pelo painel/, 'troca_de_plano'], [/Teste encerrado pelo cliente/, 'teste_encerrado_pelo_cliente'],\n  [/Pedido de cancelamento/, 'pedido_cancelamento'], [/Cancelamento agendado/, 'cancelamento_agendado'], [/desistiu do cancelamento/, 'cancelamento_desfeito'],\n  [/teste pediu para pagar/, 'teste_quer_pagar'], [/Pedido sobre a assinatura/, 'pedido_assinatura'],\n  [/Pedido de ajuda com agendamento/, 'ajuda_agenda'], [/E-mail recebido/, 'email_recebido'],\n  [/Dados serão apagados amanhã/, 'exclusao_amanha'], [/Falha ao apagar dados/, 'exclusao_falhou'], [/Dados apagados/, 'dados_apagados'],\n];\nlet tipo = (TIPOS.find(([re]) => re.test(linha)) || [null, ''])[1];\nif (!tipo) tipo = a.categoria === 'painel' ? 'painel_movimento' : 'outro';\nconst m = String(a.texto || '').match(/\\b(CLI-[A-Za-z0-9_-]+|RX-TESTE-INTERNA)\\b/);\nreturn [{ json: { categoria: a.categoria, tipo, cliente_id: m ? m[1] : '' } }];"
-      },
       "id": "4a3045d6-d140-46ad-97b7-c51279af3d9f",
       "name": "Resumir aviso (central)",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
+      "onError": "continueRegularOutput",
       "position": [
         1300,
         300
       ],
-      "onError": "continueRegularOutput"
+      "parameters": {
+        "jsCode": "// Central RXSync (sql/027, DEC-055): depois do Telegram, só a categoria, o tipo e a clínica vão para o banco. O TEXTO do\n// aviso nunca sai daqui (pode ter dado de paciente, como no 10 e no 12). O tipo vem do começo do aviso (lista fixa abaixo);\n// aviso novo que não estiver na lista vira \"outro\" até entrar aqui.\nconst a = $('Conferir aviso').first().json;\nconst linha = String(a.texto || '').split('\\n')[0];\nconst TIPOS = [\n  [/Teste novo/, 'cadastro_teste'], [/Contratação nova/, 'contratacao_nova'], [/Mini teste começou/, 'mini_teste_comecou'],\n  [/Mini teste terminou/, 'mini_teste_terminou'], [/pedido de demonstração anterior não foi guardado/i, 'pedido_demonstracao_nao_gravado'], [/pedido de demonstração/i, 'pedido_demonstracao'],\n  [/Link de onboarding enviado/, 'onboarding_enviado'], [/Onboarding concluído/, 'onboarding_concluido'], [/^\\S*\\s*No ar\\s*$/, 'no_ar'],\n  [/Ambiente de teste criado/, 'teste_ambiente_criado'], [/Teste chegando ao fim/, 'teste_fim_proximo'],\n  [/Teste encerrado, assistente pausada/, 'teste_encerrado'], [/Teste virou contrato/, 'teste_virou_contrato'],\n  [/Pago durante a implantação/, 'pago_na_implantacao'], [/Teste parado/, 'teste_parado'],\n  [/NÃO chegou à clínica/, 'aviso_equipe_nao_chegou'], [/Franquia de mensagens atingida/, 'franquia_100'], [/80% da franquia/, 'franquia_80'],\n  [/Integração \\(/, 'integracao_agenda'], [/Assistente do dono \\(painel\\) falhou/, 'assistente_dono_falhou'],\n  [/WhatsApp DESCONECTADO/, 'whatsapp_caiu'], [/WhatsApp reconectado/, 'whatsapp_voltou'], [/Aviso de evento NÃO entregue/, 'aviso_evento_nao_entregue'],\n  [/Mini teste do site no teto/, 'mini_teste_teto'], [/Cópia do n8n parada/, 'copia_n8n_parada'],\n  [/Cobrança criada no Asaas/, 'cobranca_criada'], [/Não consegui cobrar/, 'cobranca_faltam_dados'], [/Cobrança no Asaas ficou pela metade/, 'cobranca_incompleta'],\n  [/Pagamento confirmado pelo Asaas/, 'pagamento_confirmado'], [/Mensalidade recebida/, 'mensalidade_recebida'], [/Taxa de implantação recebida/, 'taxa_recebida'],\n  [/Pagamento atrasado \\(cliente ainda não está no ar\\)/, 'atraso_na_implantacao'], [/Pagamento atrasado/, 'pagamento_atrasado'],\n  [/Pagamento de cliente que não achei/, 'pagamento_nao_identificado'], [/Erro ao emitir nota fiscal/, 'nota_fiscal_erro'],\n  [/Pagou o atraso/, 'reativado_apos_atraso'], [/Pagamento com valor diferente/, 'valor_divergente'], [/Aviso de suspensão enviado/, 'aviso_suspensao'],\n  [/Assistente suspensa/, 'suspenso'], [/Pagamento em dia/, 'reativado'], [/30 dias sem pagamento/, 'atraso_30_dias'],\n  [/Contrato encerrado/, 'contrato_encerrado'], [/Valor da assinatura atualizado/, 'valor_atualizado'], [/Assinantes RXSync/, 'resumo_do_dia'],\n  [/Troca de plano pelo painel/, 'troca_de_plano'], [/Teste encerrado pelo cliente/, 'teste_encerrado_pelo_cliente'],\n  [/Pedido de cancelamento/, 'pedido_cancelamento'], [/Cancelamento agendado/, 'cancelamento_agendado'], [/desistiu do cancelamento/, 'cancelamento_desfeito'],\n  [/teste pediu para pagar/, 'teste_quer_pagar'], [/Pedido sobre a assinatura/, 'pedido_assinatura'],\n  [/Pedido de ajuda com agendamento/, 'ajuda_agenda'], [/E-mail recebido/, 'email_recebido'],\n  [/Dados serão apagados amanhã/, 'exclusao_amanha'], [/Falha ao apagar dados/, 'exclusao_falhou'], [/Dados apagados/, 'dados_apagados'],\n];\nlet tipo = (TIPOS.find(([re]) => re.test(linha)) || [null, ''])[1];\nif (!tipo) tipo = a.categoria === 'painel' ? 'painel_movimento' : 'outro';\nconst m = String(a.texto || '').match(/\\b(CLI-[A-Za-z0-9_-]+|RX-TESTE-INTERNA)\\b/);\nreturn [{ json: { categoria: a.categoria, tipo, cliente_id: m ? m[1] : '' } }];"
+      }
     },
     {
+      "id": "7e7f70ea-8c84-4211-9037-a689117b429e",
+      "name": "Gravar aviso (central)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        1520,
+        300
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- Central RXSync (sql/027): anota categoria, tipo e clínica DEPOIS do Telegram. Se o banco falhar, o aviso já saiu.\nSELECT rx_central_aviso_gravar($1::text, $2::text, $3::text) AS ok;",
@@ -549,21 +558,12 @@
           "queryReplacement": "={{ [ $json.categoria || '', $json.tipo || '', $json.cliente_id || '' ] }}"
         }
       },
-      "id": "7e7f70ea-8c84-4211-9037-a689117b429e",
-      "name": "Gravar aviso (central)",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        1520,
-        300
-      ],
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     }
   ],
   "connections": {
