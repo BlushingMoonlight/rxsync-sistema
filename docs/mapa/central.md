@@ -3,7 +3,7 @@
 [← Mapa](README.md)
 
 Painel do administrador da RXSync em `rxsync.com.br/central/`: clientes, funil, dinheiro, uso, saúde do sistema,
-avisos e acessos num lugar só, com edições aos poucos. Só o Jean entra. Decisões: DEC-053 a DEC-065.
+avisos e acessos num lugar só, com edições aos poucos. Só o Jean entra. Decisões: DEC-053 a DEC-068.
 
 - **Página:** `central/` no site (`rxsync`), sem nenhum script de terceiros. Entrada nova (DEC-062) e aba Clientes
   completa (fase 4, DEC-063 a DEC-065, PR #43 do site) publicadas. Na ficha, cada bloco só aparece com a sua chave
@@ -13,7 +13,10 @@ avisos e acessos num lugar só, com edições aos poucos. Só o Jean entra. Deci
 - **n8n:** workflow **04** (`POST /webhook/central`) e workflow **05** (coleta).
 - **Banco:** `sql/027_central.sql` (tabelas `central_*`, `pedidos_demonstracao`, `indicadores_dia` e as funções
   `rx_central_*`), `sql/028_central_entrada_telegram.sql` (entrada nova, DEC-062) e `sql/029_central_clientes.sql`
-  (aba Clientes: recursos, liberações, cópia fixa do aceite, combinados, fila e foto do Asaas).
+  (aba Clientes: recursos, liberações, cópia fixa do aceite, combinados, fila e foto do Asaas) e `sql/030_central_niveis.sql`
+  (liga/desliga num toque, níveis de confirmação e chaves padrão, DEC-066 e DEC-067).
+- **Redesenho (DEC-068):** seções, navegação e o sistema de design "Âncora" estão em [central-design](central-design.md);
+  a página nova chega num PR do site depois do Merge e da publicação do `sql/030`.
 - **Quem grava para a Central:** 01 (falhas), 02 (avisos), 41 (pedidos de demonstração), 05 (WhatsApp, GitHub, foto
   do dia); o 03 apaga no prazo.
 
@@ -106,8 +109,8 @@ manda a página para a tela de entrada; `desligada: true` + `chave` dizem que a 
 | `entrar_codigo` | não | `desafio`, `codigo` (6) | `sessao` (`recomecar: true` quando o código venceu, já foi usado ou errou 5 vezes) |
 | `senha_pedir` | não | `email` | `desafio`, `mensagem` (a mesma com qualquer e-mail; o código vai só para o Telegram) |
 | `senha_nova` | não | `desafio`, `codigo` (6), `senha` (12 ou mais) | `sessao` (todas as outras sessões terminam) |
-| `config` | sim | — | `chaves` (todas, com `valor`, `descricao`, `fase`, `so_por_sql`), `sessao` |
-| `ligar_chave` | sim | `chave`, `valor` (SIM ou NAO), `confirmacao: "CONFIRMAR"` (sem código) | `chave`, `antes`, `depois` (chave "só por SQL" é recusada) |
+| `config` | sim | — | `chaves` (todas, com `valor`, `descricao`, `fase`, `so_por_sql`), `sessao` e `niveis` (a tabela de níveis de confirmação, DEC-066) |
+| `ligar_chave` | sim | `chave`, `valor` (SIM ou NAO); num toque, sem CONFIRMAR (DEC-066) | `chave`, `antes`, `depois` (chave "só por SQL" é recusada) |
 | `sair`, `sair_todos` | sim | — | `sair: true` |
 | `encerrar_sessao` | sim | `id` | — |
 | `inicio` | sim | — | `dados`: `pendencias`, `numeros`, `funil_30d`, `ultimos_avisos` |
@@ -123,7 +126,7 @@ manda a página para a tela de entrada; `desligada: true` + `chave` dizem que a 
 | `registro` | sim | — | `dados.registro` (300 últimos) |
 | `chaves_api` | sim | — | `dados.chaves` (com uso de 7 dias), `dados.chaves_desconhecidas_7d` |
 | `agregados` | sim | — | `dados.clinicas` (contagens e médias por clínica) |
-| `editar_limites` | sim | `cliente_id`, `franquia_mensagens`, `limitar_franquia`, `dono_limite_dia`, `confirmacao: "CONFIRMAR"` | `antes`, `depois`, `registro_id`, `pode_desfazer` |
+| `editar_limites` | sim | `cliente_id`, `campos` (`franquia_mensagens`, `limitar_franquia`, `dono_limite_dia`, `relac_limite_dia`, `limite_info_extra`, `envio_limite_dia`); nível 1, ou 2 com "limitar" = SIM | `antes`, `depois`, `registro_id`, `pode_desfazer` |
 | `reenviar_onboarding` | sim | `cliente_id`, `confirmacao` | `antes`, `depois` (o 21 manda o link novo em até 10 minutos) |
 | `chave_api_criar` | sim | `cliente_id`, `nome`, `confirmacao` | `chave` (mostrada uma vez só), `prefixo` |
 | `chave_api_revogar` | sim | `id`, `confirmacao` | `revogadas` |
@@ -133,8 +136,9 @@ manda a página para a tela de entrada; `desligada: true` + `chave` dizem que a 
 
 ### Aba Clientes (fase 4: DEC-063 a DEC-065)
 
-Toda ação abaixo pede `cliente_id` e `confirmacao: "CONFIRMAR"`; suspender e agendar cancelamento pedem também o
-código da clínica digitado de novo (`confirmacao_cliente` = o `cliente_id`), para não errar de clínica. Cada uma confere a sua chave (todas começam `NAO`), grava no registro (antes e
+Toda ação abaixo pede `cliente_id` e a confirmação do seu nível (ver "Níveis de confirmação" abaixo; DEC-066):
+nível 2 manda `confirmacao: "CONFIRMAR"` (o botão Confirmar), nível 3 manda também `confirmacao_nome` (o nome da
+clínica digitado). Cada uma confere a sua chave (todas começam `NAO`), grava no registro (antes e
 depois; CPF e CNPJ mascarados) e avisa no Telegram. As de plano e cobrança valem também, com a chave desligada, para a
 **clínica de teste da cobrança** (`cobranca_teste_cliente`). A clínica interna não tem edição de cobrança.
 
@@ -156,17 +160,36 @@ depois; CPF e CNPJ mascarados) e avisa no Telegram. As de plano e cobrança vale
 | `situacao_pausar`, `situacao_retomar` | `editar_situacao` | Pausa a pedido da clínica (8.4): `ativo = NAO`, sem mudar status nem cobrança. |
 | `cancelamento_agendar`, `cancelamento_desfazer` | `editar_situacao` | Preenche ou limpa `cancelar_em` (o 31 cancela no dia), com e-mail à clínica. |
 | `link_painel_reenviar`, `link_painel_novo`, `link_conectar_reenviar` | `editar_links` | E-mail para o e-mail do cadastro; o token novo nunca volta para a página. |
-| `cobranca_teste_definir` | — (pede "CONFIRMAR" e o nome da clínica digitado, `confirmacao_nome`; limpar pede só "CONFIRMAR") | Escolhe (ou limpa) a clínica de teste da cobrança, com aviso no Telegram. Só aceita clínica **nova** de teste: recusa a interna, a que já teve pagamento confirmado (`asaas_ultimo_pagamento`) e a que está Ativo, Pago ou Suspenso com modalidade contratado (cenários `04_cobranca_teste_*`). |
+| `cobranca_teste_definir` | — (nível 3: o nome da clínica digitado, `confirmacao_nome`; limpar é nível 2) | Escolhe (ou limpa) a clínica de teste da cobrança, com aviso no Telegram. Só aceita clínica **nova** de teste: recusa a interna, a que já teve pagamento confirmado (`asaas_ultimo_pagamento`) e a que está Ativo, Pago ou Suspenso com modalidade contratado (cenários `04_cobranca_teste_*`). |
+
+## Níveis de confirmação (DEC-066, `sql/030`)
+
+O servidor confere o nível antes de qualquer edição (`rx_central_nivel` e `rx_central_conferir_nivel`); a tabela é uma só
+(`rx_central_niveis`, devolvida pela ação `config`). O `verificar.mjs` acusa uma ação do 04 que mude algo sem nível.
+
+| Nível | O que a página pede | O servidor confere | Ações |
+|---|---|---|---|
+| 1 | só o botão Salvar | nada além da sessão | `cliente_editar_assistente`, `cliente_editar_configuracoes`, `cliente_editar_recursos`, `editar_limites`, `franquia_aviso_registrar`, `chave_api_limites`, `asaas_foto_atualizar` |
+| 2 | antes/depois e o botão Confirmar | `confirmacao = 'CONFIRMAR'` | `situacao_pausar`, `situacao_retomar`, `situacao_reativar`, `cancelamento_desfazer`, `link_painel_reenviar`, `link_conectar_reenviar`, `reenviar_onboarding`, `recurso_liberar`, `recurso_revogar`, `cliente_editar_empresa`, `chave_api_criar`, `aviso_destino_definir`, `aviso_destino_desligar`, `desfazer`; `editar_limites` com "limitar" = SIM; `cobranca_teste_definir` para limpar |
+| 3 | também o nome da clínica | `confirmacao_nome` igual ao nome (sem maiúsculas e acentos, `rx_texto_busca`) | `plano_trocar`, `situacao_suspender`, `cancelamento_agendar`, `preco_especial`, `cobranca_proxima_data`, `cobranca_vencimento`, `implantacao_isentar`, `pagamento_receber_dinheiro`, `teste_estender`, `link_painel_novo`, `chave_api_revogar` (nome da clínica dona da chave), `cobranca_teste_definir` |
+| — | toggle num toque, com "Desfazer" | sessão; chave "só por SQL" recusada | `ligar_chave` |
+
+Sem conferência no servidor: telas (leitura), entrada, `sair`, `sair_todos` (nível 2 só na página) e `encerrar_sessao`.
 
 ## Chaves de ligar e desligar (`central_config`)
 
-| Chave | Começa | Fase | Liga pela Central? |
+Todas mudam num toque pela Central (DEC-066), menos as "só por SQL". "Padrão" é o valor depois do `sql/030` (DEC-067):
+ele só liga o que estava desligado, uma vez só, e nunca desliga nada.
+
+| Chave | Padrão | Fase | Liga pela Central? |
 |---|---|---|---|
-| `tela_inicio`, `tela_clientes`, `tela_dinheiro`, `tela_uso`, `tela_sistema`, `tela_avisos`, `tela_funil`, `tela_sessoes` | SIM | 1 | sim (com "CONFIRMAR", DEC-062) |
-| `tela_funil_completo`, `tela_sistema_github`, `tela_registro`, `tela_chaves_api` | NAO | 2 | sim (com "CONFIRMAR") |
-| `tela_agregados_pacientes` | NAO | 2 | **não**: só por SQL num PR, depois da análise jurídica (DEC-057); a Central recusa mesmo com "CONFIRMAR" (cenário `04_ligar_chave_agregados`) |
-| `editar_limites`, `editar_onboarding`, `editar_chaves_api`, `editar_avisos_eventos` | NAO | 3 | sim (com "CONFIRMAR") |
-| `tela_cliente_completa`, `tela_cliente_sensivel`, `tela_cliente_asaas`, `editar_empresa`, `editar_assistente`, `editar_configuracoes`, `editar_recursos`, `liberar_recursos`, `editar_plano`, `editar_preco`, `editar_cobranca`, `editar_teste`, `editar_situacao`, `editar_links` | NAO | 4 | sim (com "CONFIRMAR"); as de cobrança só depois do teste no sandbox |
+| `tela_inicio`, `tela_clientes`, `tela_dinheiro`, `tela_uso`, `tela_sistema`, `tela_avisos`, `tela_funil`, `tela_sessoes` | SIM | 1 | sim (um toque) |
+| `tela_funil_completo`, `tela_sistema_github`, `tela_registro`, `tela_chaves_api`, `tela_cliente_completa`, `tela_cliente_asaas` | SIM (`sql/030`) | 2 e 4 | sim (um toque) |
+| `editar_assistente`, `editar_configuracoes`, `editar_recursos`, `editar_limites`, `editar_onboarding`, `editar_links`, `liberar_recursos` | SIM (`sql/030`) | 3 e 4 | sim (um toque) |
+| `tela_cliente_sensivel` | NAO | 4 | sim (um toque) |
+| `editar_plano`, `editar_preco`, `editar_cobranca`, `editar_teste`, `editar_situacao`, `editar_empresa` | NAO, até o teste no sandbox | 4 | sim (um toque) |
+| `editar_chaves_api`, `editar_avisos_eventos` | NAO | 3 | sim (um toque) |
+| `tela_agregados_pacientes` | NAO | 2 | **não**: só por SQL num PR, depois da análise jurídica (DEC-057); a Central recusa (cenário `04_ligar_chave_agregados`) |
 | `cobranca_teste_cliente` | vazio | 4 | não pela "ligar_chave": só por `cobranca_teste_definir` |
 | `asaas_ambiente` | sandbox | — | não: muda no PR que sair do sandbox (#66) |
 
@@ -207,7 +230,8 @@ Só anotações; nada foi corrigido.
    onboarding) no mesmo endereço; as bibliotecas de fora do `conectar.html` já saíram (#93). A sessão fica só na memória da página e no
    `sessionStorage` da aba (nunca no `localStorage`); aberta pela Tela de Início do iPad, ela fica separada do Safari.
 2. **Sem cabeçalhos de segurança.** O GitHub Pages não deixa mandar cabeçalhos: a regra de segurança da página vai em
-   `<meta>`, onde `frame-ancestors` não vale. A página se recusa a abrir dentro de outra, e toda edição pede "CONFIRMAR".
+   `<meta>`, onde `frame-ancestors` não vale. A página se recusa a abrir dentro de outra, e cada edição pede a
+   confirmação do seu nível (DEC-066).
 3. **O nome do n8n é de terceiro** (sslip.io, DEC-052): quem desviar esse DNS pode capturar uma entrada na hora em que
    ela acontece. O aviso de toda entrada no Telegram (DEC-059) mostra isso na hora.
 4. **Quem tem o `DEPLOY_TOKEN` ou a `N8N_API_KEY`** já tem acesso a tudo (#95): pode rodar `rx_central_reiniciar` ou
@@ -254,3 +278,6 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-063](../decisoes.md#dec-063) · Recursos por clínica: o plano + liberações (rx_recursos); Enterprise não se libera
 - [DEC-064](../decisoes.md#dec-064) · Plano e cobrança pela Central: fila do Asaas, foto diária, preço especial com combinado
 - [DEC-065](../decisoes.md#dec-065) · Cadastro, situação e links pela Central: cópia fixa do aceite, dados sensíveis à parte, suspensão com motivo
+- [DEC-066](../decisoes.md#dec-066) · Central: liga/desliga num toque e confirmação em 3 níveis conferida no servidor
+- [DEC-067](../decisoes.md#dec-067) · Central: chaves padrão (telas de leitura e edições de baixo risco ligadas)
+- [DEC-068](../decisoes.md#dec-068) · Central redesenhada: seções, navegação, sistema de design "Âncora" e CSP

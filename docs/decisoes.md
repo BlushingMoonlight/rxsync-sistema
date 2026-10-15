@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-066**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-069**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -99,6 +99,9 @@ correspondente.
 | [DEC-063](#dec-063) | Recursos por clínica: o plano + liberações (rx_recursos); Enterprise não se libera | vigente | — |
 | [DEC-064](#dec-064) | Plano e cobrança pela Central: fila do Asaas, foto diária, preço especial com combinado | vigente | — |
 | [DEC-065](#dec-065) | Cadastro, situação e links pela Central: cópia fixa do aceite, dados sensíveis à parte, suspensão com motivo | vigente | — |
+| [DEC-066](#dec-066) | Central: liga/desliga num toque e confirmação em 3 níveis conferida no servidor | vigente | — |
+| [DEC-067](#dec-067) | Central: chaves padrão (telas de leitura e edições de baixo risco ligadas) | vigente | — |
+| [DEC-068](#dec-068) | Central redesenhada: seções, navegação, sistema de design "Âncora" e CSP | vigente | — |
 
 ## Códigos antigos
 
@@ -1091,7 +1094,8 @@ Onde foi parar cada código usado antes deste registro.
   ficar guardado nas execuções do n8n.
 - **Descartado:** código por e-mail pelo Resend (na prática chegaria pelo Telegram, passando pelo 41 e pelo 02, que
   guarda execuções); manter o app Senhas; pedir o código também para ligar chaves; troca de senha só por SQL num PR.
-- **Situação:** vigente.
+- **Situação:** vigente. Em 15/10/2026, a DEC-066 substituiu o item "ligar ou desligar uma chave: digitar CONFIRMAR":
+  a chave muda num toque (com registro, aviso no Telegram e "Desfazer"). O resto da entrada não muda.
 - **Código antigo:** —
 - **Origem:** pedido do Jean e do revisor, 15/10/2026 (plano revisado, pontos A a H; acréscimo da chave de agregados).
 - **Mapa:** [central](mapa/central.md), [banco](mapa/banco.md)
@@ -1186,10 +1190,92 @@ Onde foi parar cada código usado antes deste registro.
 - **Por quê:** gerenciar cada clínica por completo pela Central sem perder a prova do aceite, sem expor CPF e CNPJ na
   ficha comum e sem que a reativação automática desfaça uma suspensão da equipe.
 - **Descartado:** proibir editar os dados da empresa; pausa nova só da assistente; mostrar CPF e CNPJ na ficha comum.
-- **Situação:** vigente.
+- **Situação:** vigente. Em 15/10/2026, a DEC-066 trocou o "código da clínica digitado" de suspender e agendar
+  cancelamento pelo nome da clínica (nível 3).
 - **Código antigo:** —
 - **Origem:** pedido do Jean e do revisor, 15/10/2026 (aba Clientes, decisões A, B, F, G e J e os acréscimos).
 - **Mapa:** [central](mapa/central.md), [clientes](mapa/clientes.md), [financeiro](mapa/financeiro.md), [banco](mapa/banco.md)
+
+### DEC-066
+**Central: liga/desliga num toque e confirmação em 3 níveis conferida no servidor**
+- **Data:** 15/10/2026.
+- **Decisão:**
+  - **liga/desliga num toque:** a ação `ligar_chave` deixa de pedir CONFIRMAR (substitui esse item da DEC-062). Continua
+    o registro e o aviso no Telegram; "Desfazer" é mudar de novo. As chaves "só por SQL" continuam recusadas (DEC-057);
+  - **confirmação em 3 níveis pelo risco**, conferida no servidor (`rx_central_nivel` e `rx_central_conferir_nivel`,
+    `sql/030`) antes de qualquer edição; a página só mostra:
+    - nível 1 (só o botão Salvar): assistente, configurações, botões dos recursos, limites, aviso de limitação, limites
+      da chave da API, atualizar a foto do Asaas;
+    - nível 2 (antes/depois e o botão Confirmar; a página manda `confirmacao = 'CONFIRMAR'` sem o Jean digitar): pausar,
+      retomar, reativar, desfazer cancelamento, reenviar links e onboarding, liberar e revogar recurso, dados da empresa,
+      criar chave da API, avisos de eventos, desfazer, limpar a clínica de teste da cobrança e "limitar na franquia" = SIM;
+    - nível 3 (além disso, o nome da clínica digitado, sem diferença de maiúsculas e acentos): trocar o plano (resposta 3
+      do Jean), suspender, agendar cancelamento, preço especial, datas e vencimento da cobrança, isentar a implantação,
+      recebido em dinheiro, estender o teste, link novo do painel, revogar chave da API (o nome da clínica dona da chave)
+      e escolher a clínica de teste da cobrança;
+  - a tabela de níveis é uma só (`rx_central_niveis`): a ação `config` a devolve para a página, e o `verificar.mjs`
+    acusa uma ação do 04 que mude algo sem nível;
+  - "Sair de todos os aparelhos" e "encerrar sessão" continuam sem conferência no servidor (sair é sempre seguro); na
+    página, sair de todos é nível 2;
+  - entre o Merge do `sql/030` e o da página nova, as ações de nível 3 da página antiga são recusadas (resposta 6 do
+    Jean; as chaves delas estão desligadas, menos para a clínica de teste).
+- **Por quê:** o CONFIRMAR digitado nunca foi uma senha (quem protege é a sessão com dois fatores); o que evita o toque
+  errado é pedir mais esforço só onde o erro custa caro, e o servidor precisa conferir isso, não só a página.
+- **Descartado:** CONFIRMAR digitado em tudo; conferir o nível só na página; aceitar o código da clínica no nível 3 até
+  a página nova (pediria um terceiro PR para tirar).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** redesenho da Central, aprovado pelo Jean e pelo revisor em 15/10/2026 (respostas 1, 3, 4, 5, 6 e 7).
+- **Mapa:** [central](mapa/central.md), [central-design](mapa/central-design.md), [banco](mapa/banco.md)
+
+### DEC-067
+**Central: chaves padrão (telas de leitura e edições de baixo risco ligadas)**
+- **Data:** 15/10/2026.
+- **Decisão:**
+  - o `sql/030` liga, se estiverem desligadas, as telas só de leitura (`tela_funil_completo`, `tela_sistema_github`,
+    `tela_registro`, `tela_chaves_api`, `tela_cliente_completa`, `tela_cliente_asaas` e as da fase 1) e as edições de
+    baixo risco (`editar_assistente`, `editar_configuracoes`, `editar_recursos`, `editar_limites`, `editar_onboarding`,
+    `editar_links`, `liberar_recursos`);
+  - ficam desligadas até o Jean ligar: `tela_cliente_sensivel`; `editar_plano`, `editar_preco`, `editar_cobranca`,
+    `editar_teste`, `editar_situacao`, `editar_empresa` (até o teste no sandbox); `editar_chaves_api` e
+    `editar_avisos_eventos` (resposta 5 do Jean);
+  - continuam só por SQL: `tela_agregados_pacientes` (DEC-057), `cobranca_teste_cliente`, `asaas_ambiente`;
+  - o SQL **só liga, nunca desliga**, e roda uma vez só (marca `chaves_padrao` no registro): rodar de novo não religa o
+    que o Jean desligou depois. Cada chave ligada fica no registro (como "sql/030").
+- **Por quê:** com o liga/desliga num toque e os níveis no servidor, deixar desligado o que só mostra dados ou se
+  desfaz sozinho só atrapalha. Muda a trava "tudo novo começa desligado" (DEC-065) para esses grupos.
+- **Descartado:** ligar tudo; ligar também os dados sensíveis; ligar as chaves de dinheiro antes do teste no sandbox.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** redesenho da Central, respostas 2 e 5 do Jean (15/10/2026).
+- **Mapa:** [central](mapa/central.md)
+
+### DEC-068
+**Central redesenhada: seções, navegação, sistema de design "Âncora" e CSP**
+- **Data:** 15/10/2026.
+- **Decisão:**
+  - seções: Hoje, Clientes (lista e ficha com 5 abas e o menu Ações), Financeiro, Saúde do sistema, Análise (Crescimento,
+    Uso e limites, Avisos, Agregados) e Administração (Segurança com Aparelhos e Registro, API, Ajustes da Central);
+  - navegação: barra de baixo no celular (Hoje, Clientes, Financeiro, Sistema, Mais), trilho no iPad em pé, menu lateral
+    recolhível no iPad deitado e no computador, com lista + detalhe em Clientes e no Registro; busca global (nome ou
+    código da clínica e telas) e o caminho de onde estou;
+  - sistema de design próprio ("Âncora", [central-design](mapa/central-design.md)): tokens de cor claro e escuro com
+    contraste AA medido, tipografia Figtree guardada no site, espaços em grade de 4 px, componentes e ícones desenhados
+    na página. Botão primário em `#047857` (o verde de hoje, `#059669`, reprova no AA com texto branco);
+  - acessibilidade WCAG 2.2 AA: foco visível, alvos de 44 px, leitor de tela, claro/escuro e "reduzir movimento";
+  - CSP: continua com o resumo sha256 do `<script>` e do `<style>` dentro da página (opção A). O código fica em partes
+    (`central/fonte/`), juntadas por `scripts/central_montar.mjs`, e o `verificar_site.mjs` confere que a página é a
+    junção exata das partes;
+  - só a aparência (claro, escuro ou automático) vai para o `localStorage`; a sessão continua só no `sessionStorage` e
+    nada sensível fica no navegador nem no endereço. A entrada (DEC-062) não muda.
+- **Por quê:** a Central cresceu tela por tela (11 telas e edições em "ganchos"); com a aba Clientes completa, ela
+  precisa de uma organização pensada para o celular e o iPad.
+- **Descartado:** JS e CSS em arquivos à parte com `script-src 'self'` (liberaria qualquer script publicado no site);
+  arquivos à parte com hash e `integrity` (suporte irregular no Safari).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** plano de redesenho aprovado pelo Jean e pelo revisor (15/10/2026, respostas 7 e 8 e a escolha da CSP).
+- **Mapa:** [central-design](mapa/central-design.md), [central](mapa/central.md), [site](mapa/site.md)
 
 ---
 

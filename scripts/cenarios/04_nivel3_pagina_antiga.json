@@ -1,0 +1,26 @@
+{
+  "_sobre": "Workflow 04 · níveis (sql/030, DEC-066) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Pedido da página ANTIGA (CONFIRMAR + código da clínica, sem o nome). Esperado: {ok: false, nivel: 3, \"Para confirmar, digite o nome da clínica (Clínica Teste Essencial).\"} e a clínica não é suspensa (decisão do Jean: nível 3 recusado entre os dois Merges).",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "situacao_suspender",
+        "dados": {
+          "cliente_id": "CLI-TESTE-ESS",
+          "suspensao_motivo": "equipe",
+          "motivo": "Uso indevido",
+          "confirmacao": "CONFIRMAR",
+          "confirmacao_cliente": "CLI-TESTE-ESS"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true
+}

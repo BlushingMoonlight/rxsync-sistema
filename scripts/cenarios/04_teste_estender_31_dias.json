@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04 · Aba Clientes: estender mais de 30 dias (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: {ok: false, 'Dias: de 1 a 30.'}.",
+  "_sobre": "Workflow 04 · Aba Clientes: estender mais de 30 dias (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: {ok: false, 'Dias: de 1 a 30.'}. (Nível 3, DEC-066: manda também o nome da clínica.)",
   "inicio": "Webhook (central)",
   "itens": [
     {
@@ -9,7 +9,8 @@
           "cliente_id": "CLI-TESTE-GES",
           "dias": "31",
           "motivo": "Muito tempo",
-          "confirmacao": "CONFIRMAR"
+          "confirmacao": "CONFIRMAR",
+          "confirmacao_nome": "Clínica Teste Gestão"
         }
       },
       "headers": {
