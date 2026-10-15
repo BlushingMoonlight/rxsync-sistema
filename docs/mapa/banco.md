@@ -37,7 +37,7 @@ flowchart LR
     T5[(API e avisos<br/>6 tabelas)]
     T6[(Sistema e site<br/>5 tabelas)]
     T7[(Central RXSync<br/>16 tabelas)]
-    T8[(Prospecção<br/>21 tabelas prosp_*)]
+    T8[(Prospecção<br/>22 tabelas prosp_*)]
   end
   MK --> T8
   AT --> T2 & T3 & T4
@@ -280,6 +280,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `prosp_anotacoes`, `prosp_custos`, `prosp_relatorios` | Linha do tempo, custos informados pelo Jean e colunas salvas dos relatórios | 031 | 04 | 04 (relatório) | anotações: 53 (25 meses) |
 | `prosp_avisos` | Fila de avisos da prospecção para o 02 (só códigos, categoria vendas) | 031 | funções `rx_prosp_*` | 54; 04 (quantos na fila) | 53 (30 dias) |
 | `prosp_abordados` | Quem já foi abordado (só o resumo HMAC do telefone e o dia), para "abordado por outra campanha" valer depois que o lead sai | 032 | 51 | 50, 51 | 53 (400 dias) |
+| `prosp_sinais` | Sinal de vida do 52 (rodada de 15 minutos) e do 53 (rotina do dia): sem sinal recente, o disparo para (DEC-083) | 034 | 52, 53 | 51 (`rx_prosp_disparo_liberado`), 04 (tela inicial) | — (duas linhas, atualizadas) |
 
 ## 9. Funções
 
@@ -341,7 +342,8 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `rx_central_dia`, `rx_central_valor`, `rx_central_nome` e outras de apoio | Data em dois formatos (#86), valor em reais, nome da clínica, sorteio, resumo, bloqueio, sessão | 027 | funções da Central |
 
 | `rx_central_prosp` e `rx_prosp_*` (32 funções) | Prospecção (DEC-069 a DEC-079): telas e edições da Central, travas (`rx_prosp_travas`), conferência e revisão automática (`rx_prosp_validar`), versões, números e a fila do 54, resumo HMAC do "não contatar". Lista em [marketing](marketing.md) | 031 (a `rx_central_prosp` vale a do 032) | `rx_central`, 54 |
-| `rx_central_prosp_motor` e mais 54 `rx_prosp_*` | Motor da prospecção (DEC-081 e DEC-082): busca (`rx_prosp_busca_proxima`, `rx_prosp_busca_gravar`), lote com as travas e o sorteio do anúncio (`rx_prosp_lote`), resultados, respostas e IA (`rx_prosp_recebida`, `rx_prosp_ia_*`, `rx_prosp_sair`), clientes, regras, classificação, contagens, foto do dia, relatório (margem de erro, teste do vencedor), prazos, telas do motor. Relógio `rx_prosp_agora` (produção: `now()`). Lista em [marketing](marketing.md) | 032 (a `rx_prosp_resumo_inicio` vale a do 033, com os custos) | 50 a 53, `rx_central_prosp` |
+| `rx_central_prosp_motor` e mais 54 `rx_prosp_*` | Motor da prospecção (DEC-081 e DEC-082): busca (`rx_prosp_busca_proxima`, `rx_prosp_busca_gravar`), lote com as travas e o sorteio do anúncio (`rx_prosp_lote`), resultados, respostas e IA (`rx_prosp_recebida`, `rx_prosp_ia_*`, `rx_prosp_sair`), clientes, regras, classificação, contagens, foto do dia, relatório (margem de erro, teste do vencedor), prazos, telas do motor. Relógio `rx_prosp_agora` (produção: `now()`). Lista em [marketing](marketing.md) | 032 (`rx_prosp_busca_gravar`, `rx_prosp_recebida`, `rx_prosp_prompt`, `rx_prosp_ia_resultado`, `rx_prosp_ia_pendentes`, `rx_prosp_rotina_dia`, `rx_prosp_disparo_liberado` e `rx_prosp_resumo_inicio` valem as do 034) |
+| `rx_prosp_sinal`, `rx_prosp_motor_vivo`, `rx_prosp_orgao_publico`, `rx_prosp_diz_ser_pessoa` | Travas da Política v10 (DEC-083): sinal de vida do 52 e do 53, lista fixa de órgãos públicos, resposta da IA que diz ser pessoa | 034 | 50, 51, 52, 53 | 50 a 53, `rx_central_prosp` |
 
 **Gatilhos:** `rx_prosp_imutavel` (antes de mudar `prosp_versoes` ou `prosp_prompts`: recusa sempre); `rx_aceite_imutavel` (antes de mudar ou apagar em `aceites_registro`: recusa sempre); `rx_aviso_agenda_insert` (depois de inserir em `agendamentos`) e `rx_aviso_agenda_update` (depois de mudar
 `status`, `inicio`, `fim`, `medico_id` ou `tipo_consulta_id`). Só registram algo para clínica com destino de avisos

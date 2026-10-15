@@ -18,7 +18,7 @@ flowchart TB
   CW -->|mensagem nova| N8N{{n8n<br/>30 workflows}}
   N8N -->|resposta e avisos| CW
   SITE[Site e painel<br/>GitHub Pages] -->|webhooks| N8N
-  N8N <--> PG[(Postgres<br/>71 tabelas)]
+  N8N <--> PG[(Postgres<br/>72 tabelas)]
   N8N --> IA[OpenAI]
   N8N --> MAIL[Resend<br/>e-mail]
   N8N <--> ASA[Asaas<br/>cobrança]
@@ -87,7 +87,7 @@ flowchart LR
 
 | Página | O que tem | Situação |
 |---|---|---|
-| [Banco](banco.md) | As 71 tabelas e as 202 funções do Postgres, quem lê e quem grava cada uma, as ligações entre elas e os prazos de guarda. | pronto |
+| [Banco](banco.md) | As 72 tabelas e as 206 funções do Postgres, quem lê e quem grava cada uma, as ligações entre elas e os prazos de guarda. | pronto |
 | [Sistema](sistema.md) | Workflows 00 a 05: publicação do SQL, alertas de falha, avisos no Telegram e limpeza diária. | pronto |
 | [Central](central.md) | Central RXSync (workflows 04 e 05): entrada com dois fatores, telas, ações, níveis de confirmação, chaves de ligar e desligar, tipos de aviso e prazos. | pronto |
 | [Central: sistema de design](central-design.md) | Seções, navegação, tokens, componentes, interação e acessibilidade da Central redesenhada (DEC-068). | plano aprovado (a página chega no PR do site) |
@@ -95,7 +95,7 @@ flowchart LR
 | [Clientes](clientes.md) | Workflows 20 a 28: cadastro, onboarding, conexão e go-live, painel, teste grátis, API, avisos de eventos e envio de mensagens. | pronto |
 | [Financeiro](financeiro.md) | Workflows 30 e 31: cobrança no Asaas e gestão diária dos assinantes. | pronto |
 | [Site](site.md) | As páginas públicas do site, o que cada uma chama, e os workflows 40 a 42. | pronto |
-| [Marketing](marketing.md) | Prospecção ativa (workflows 50 a 54): números de WhatsApp na Central, Campanha › Conjunto › Anúncio, busca, disparo com sorteio do anúncio, respostas e IA, medição, travas, ações e níveis, prazos. | PR 3 de 4: página Marketing › Prospecção da Central e `?ref=` no site; motor (50 a 53) ainda desligado |
+| [Marketing](marketing.md) | Prospecção ativa (workflows 50 a 54): números de WhatsApp na Central, Campanha › Conjunto › Anúncio, busca, disparo com sorteio do anúncio, respostas e IA, medição, travas, ações e níveis, prazos. | PR 4 de 4: Política v10 publicada, travas da v10 no banco (`sql/034`) e as chaves da Política e do balanceamento ligadas; motor (50 a 53) e disparo ainda desligados |
 | [Painel](painel.md) | Cada tela e cada ação do painel de autoedição e o endpoint que ela chama. | pronto |
 | [Jornadas](jornadas.md) | As jornadas de ponta a ponta: do paciente à resposta, agenda, lembretes, contratação, cobrança, aceite, pacientes, assistentes. | pronto |
 | [Planos](planos.md) | O que cada plano libera e onde o código confere isso. | pronto |

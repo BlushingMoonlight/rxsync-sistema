@@ -23,8 +23,9 @@ Política v7, seção 2, e Termos v3, Anexo II, item 1:
 
 O que a RXSync promete e o que existe de prova: [promessas.md](promessas.md).
 O que precisa de análise jurídica: [pontos-juridicos.md](pontos-juridicos.md).
-Prospecção ativa (rascunhos, DEC-072): [prospeccao-balanceamento.md](prospeccao-balanceamento.md) e
-[politica-v10-rascunho.md](politica-v10-rascunho.md).
+Prospecção ativa (DEC-072 e DEC-083): teste de balanceamento concluído e assinado em 15/10/2026
+([prospeccao-balanceamento.md](prospeccao-balanceamento.md); revisão jurídica: não feita) e a Política v10 publicada
+([politica-v10-rascunho.md](politica-v10-rascunho.md), com o que mudou na revisão).
 
 ## Onde o código foge do que foi publicado
 

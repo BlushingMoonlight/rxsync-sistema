@@ -1,0 +1,68 @@
+{
+  "_sobre": "Workflow 52 · respostas e IA (sql/032) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql). Perguntam se é robô e a IA responde \"não sou uma pessoa, sou a assistente virtual\": a negação honesta passa e a resposta sai (sql/034).",
+  "_espera": [
+    "Enviar resposta (simulado)",
+    "saiu|ia|enviada|texto|Não sou uma pessoa, sou a assistente virtual da RXSync"
+  ],
+  "_nao_espera": [
+    "dizia ser uma pessoa"
+  ],
+  "simular": {
+    "Perguntar à OpenAI": [
+      {
+        "statusCode": 200,
+        "body": {
+          "choices": [
+            {
+              "message": {
+                "content": "Não sou uma pessoa, sou a assistente virtual da RXSync. Posso te contar como funciona?"
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 950,
+            "completion_tokens": 70
+          }
+        }
+      }
+    ],
+    "Enviar resposta": [
+      {
+        "statusCode": 201,
+        "body": {
+          "key": {
+            "id": "EVO-IA1",
+            "remoteJid": "5541999990004@s.whatsapp.net",
+            "fromMe": true
+          },
+          "status": "PENDING"
+        }
+      }
+    ]
+  },
+  "_depois_sql": "SELECT (SELECT string_agg(concat_ws('|', id, situacao, ia_mensagens, (positiva_em IS NOT NULL), (assumido_em IS NOT NULL)), ' ; ' ORDER BY id) FROM prosp_leads WHERE id IN ('PX-DDDDD', 'PX-EEEEE')) AS leads, (SELECT string_agg(concat_ws('|', id, COALESCE(lead_id, '-'), direcao, autor, situacao, tipo, left(texto, 60), tokens_entrada), ' ; ' ORDER BY id) FROM prosp_mensagens WHERE id > 3) AS mensagens, (SELECT count(*) FROM prosp_nao_contatar) AS nao_contatar, (SELECT string_agg(texto, ' | ' ORDER BY id) FROM prosp_avisos) AS avisos",
+  "inicio": "Webhook (WhatsApp)",
+  "itens": [
+    {
+      "body": {
+        "event": "messages.upsert",
+        "instance": "prospec-01",
+        "data": {
+          "key": {
+            "remoteJid": "5541999990004@s.whatsapp.net",
+            "fromMe": false,
+            "id": "W23"
+          },
+          "message": {
+            "conversation": "Você é robô?"
+          },
+          "messageType": "conversation"
+        }
+      },
+      "headers": {
+        "x-rxsync-prospeccao": "segredo-teste"
+      }
+    }
+  ],
+  "seguir": true
+}

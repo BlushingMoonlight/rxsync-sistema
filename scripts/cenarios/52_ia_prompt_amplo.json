@@ -1,0 +1,66 @@
+{
+  "_sobre": "Workflow 52 · respostas e IA (sql/032) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql). O prompt da IA fala do escopo da Política v10 (empresas e profissionais que atendem com hora marcada; sql/034).",
+  "_espera": [
+    "Enviar resposta (simulado)",
+    "\"prompt_amplo\":true"
+  ],
+  "_nao_espera": [],
+  "simular": {
+    "Perguntar à OpenAI": [
+      {
+        "statusCode": 200,
+        "body": {
+          "choices": [
+            {
+              "message": {
+                "content": "Tem sim! São 7 dias grátis no link https://rxsync.com.br/contratar.html?ref=PX-EEEEE ou em http://golpe.com/x [INTERESSE]"
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 950,
+            "completion_tokens": 70
+          }
+        }
+      }
+    ],
+    "Enviar resposta": [
+      {
+        "statusCode": 201,
+        "body": {
+          "key": {
+            "id": "EVO-IA1",
+            "remoteJid": "5541999990004@s.whatsapp.net",
+            "fromMe": true
+          },
+          "status": "PENDING"
+        }
+      }
+    ]
+  },
+  "_depois_sql": "SELECT (SELECT bool_and(position('empresas e profissionais que atendem com hora marcada' IN texto) > 0 AND position('profissionais de saúde' IN texto) = 0) FROM prosp_prompts) AS prompt_amplo",
+  "inicio": "Webhook (WhatsApp)",
+  "itens": [
+    {
+      "body": {
+        "event": "messages.upsert",
+        "instance": "prospec-01",
+        "data": {
+          "key": {
+            "remoteJid": "5541999990004@s.whatsapp.net",
+            "fromMe": false,
+            "id": "W6"
+          },
+          "message": {
+            "conversation": "E tem teste grátis?"
+          },
+          "messageType": "conversation"
+        }
+      },
+      "headers": {
+        "x-rxsync-prospeccao": "segredo-teste"
+      }
+    }
+  ],
+  "seguir": true
+}

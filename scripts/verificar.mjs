@@ -256,6 +256,18 @@ for (const { f, w } of lidos) for (const nome of nomesChamados(w)) {
     }
   }
 }
+// Base de pacientes fora da prospecção (Política v10, seção 3.1; DEC-083): a RXSync é operadora desses dados e não os usa
+// para fim próprio. Nenhum nó dos workflows 50 a 54 e nenhuma função rx_prosp_* ou rx_central_prosp* cita uma tabela de pacientes.
+{
+  const PAC = /\b(pacientes|pacientes_juntados|pacientes_exclusoes|importacoes_pacientes|relacionamento_envios|clinica_ultimo_envio|agendamentos|fila_espera|respostas_preconsulta|documentos_recebidos)\b/;
+  for (const { f, w } of lidos.filter(x => /^5[0-4] - /.test(x.w.name)))
+    for (const n of w.nodes) { const m = JSON.stringify(n.parameters || {}).match(PAC); if (m) erro(`${f}: o nó "${n.name}" cita a tabela ${m[1]}; a prospecção não usa a base de pacientes (DEC-083)`); }
+  for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}_.*\.sql$/.test(x)) : [])
+    for (const m of fs.readFileSync(path.join('sql', x), 'utf8').matchAll(/FUNCTION (rx_(?:central_)?prosp\w*)\([\s\S]*?\$\$([\s\S]*?)\$\$/g)) {
+      const t = m[2].replace(/--[^\n]*/g, '').match(PAC);
+      if (t) erro(`sql/${x}: a função ${m[1]} cita a tabela ${t[1]}; a prospecção não usa a base de pacientes (DEC-083)`);
+    }
+}
 for (const f of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => x.endsWith('.sql')) : [])
   if (!/^\d{3}_[a-z0-9_]+\.sql$/.test(f)) erro(`sql/${f}: o nome precisa ser 001_assunto.sql (minúsculas, sem acento)`);
 // Aviso do mapa (DEC-008, #88): num pull request, workflow ou SQL que mudou sem a página do mapa correspondente.

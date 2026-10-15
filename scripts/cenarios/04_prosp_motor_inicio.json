@@ -5,7 +5,8 @@
     "\"para_aprovar\":1",
     "\"disparo_liberado\":true",
     "\"avisos_na_fila\"",
-    "\"fixo_mensal\":{\"valor\":60"
+    "\"fixo_mensal\":{\"valor\":60",
+    "\"motor\":{\"vivo\":true"
   ],
   "_nao_espera": [],
   "inicio": "Webhook (central)",

@@ -1,0 +1,14 @@
+{
+  "_sobre": "Workflow 53 · rotinas e medição (sql/034) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql -c \"DELETE FROM prosp_sinais\" -c \"ALTER DATABASE rx_cenario SET rx.agora = '2026-10-14 03:40:00-03'\"). A rotina do dia (limpeza dos prazos de guarda) deixa o sinal de vida do 53 (sql/034): sem ele por 48 horas, o disparo para.",
+  "_espera": [
+    "Foto do dia e limpeza",
+    "\"sinal_53\":true"
+  ],
+  "_nao_espera": [],
+  "_depois_sql": "SELECT EXISTS (SELECT 1 FROM prosp_sinais WHERE workflow = '53' AND em = rx_prosp_agora()) AS sinal_53",
+  "inicio": "Todo dia às 3h40",
+  "itens": [
+    {}
+  ],
+  "seguir": true
+}

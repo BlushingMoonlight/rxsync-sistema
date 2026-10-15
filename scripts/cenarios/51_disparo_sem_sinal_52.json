@@ -1,0 +1,44 @@
+{
+  "_sobre": "Workflow 51 · disparo (sql/032) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql -c \"DELETE FROM prosp_sinais WHERE workflow = '52'\"). Sem sinal do 52 (a rodada de 15 minutos não roda há mais de 30 minutos, então o SAIR não chegaria): o lote volta vazio e nada sai, mesmo com as três chaves ligadas (sql/034, DEC-083).",
+  "_espera": [
+    "Pegar lote",
+    "\"vivo\":false"
+  ],
+  "_nao_espera": [
+    "Enviar mensagem (simulado)",
+    "Conferir número no WhatsApp (simulado)"
+  ],
+  "simular": {
+    "Conferir número no WhatsApp": [
+      {
+        "statusCode": 200,
+        "body": [
+          {
+            "exists": true,
+            "jid": "5541999990003@s.whatsapp.net",
+            "number": "5541999990003"
+          }
+        ]
+      }
+    ],
+    "Enviar mensagem": [
+      {
+        "statusCode": 201,
+        "body": {
+          "key": {
+            "id": "EVO-NOVO",
+            "remoteJid": "5541999990004@s.whatsapp.net",
+            "fromMe": true
+          },
+          "status": "PENDING"
+        }
+      }
+    ]
+  },
+  "_depois_sql": "SELECT (SELECT count(*) FROM prosp_mensagens WHERE situacao = 'pendente') AS pendentes, rx_prosp_motor_vivo() AS vivo",
+  "inicio": "A cada 2 minutos",
+  "itens": [
+    {}
+  ],
+  "seguir": true
+}

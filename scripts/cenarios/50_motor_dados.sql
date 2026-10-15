@@ -5,7 +5,8 @@
 --   CMP-0901 ativa; CJ-0901 ativo (prospec-01) com três anúncios ativos (AN-0901, AN-0902 com um follow-up e AN-0903);
 --   o celular 41 99999-0009 na clínica CLI-TESTE-ESS (cliente: nunca pode ser abordado);
 --   leads: PX-AAAAA (fila, 80 pontos), PX-CCCCC (fila, 60), PX-DDDDD (enviado pelo AN-0902, follow-up vencido),
---   PX-EEEEE (respondeu, IA), PX-FFFFF (para aprovar), PX-GGGGG (fila, mas o telefone é da clínica).
+--   PX-EEEEE (respondeu, IA), PX-FFFFF (para aprovar), PX-GGGGG (fila, mas o telefone é da clínica);
+--   sinais de vida do 52 (há 5 minutos) e do 53 (rotina das 3h40 de hoje), sem os quais o disparo para (sql/034).
 ALTER DATABASE rx_cenario SET rx.agora = '2026-10-14 10:30:00-03';
 UPDATE central_config SET valor = 'SIM' WHERE chave IN ('prosp_busca', 'prosp_ia', 'prosp_disparo', 'prosp_politica_v10', 'prosp_balanceamento');
 UPDATE cadastro SET numero_whatsapp = '41999990009' WHERE cliente_id = 'CLI-TESTE-ESS';
@@ -30,3 +31,4 @@ INSERT INTO prosp_mensagens (lead_id, campanha_id, conjunto_id, anuncio_id, anun
   ('PX-DDDDD', 'CMP-0901', 'CJ-0901', 'AN-0902', 1, 1, 'saiu', 'disparo', '2026-10-12', 9, 'dentista', 'Curitiba', 'Olá, Dente Feliz! ...', 'enviada', 'EVO-D1', '2026-10-12 09:40-03'),
   ('PX-EEEEE', 'CMP-0901', 'CJ-0901', 'AN-0901', 1, 1, 'saiu', 'disparo', '2026-10-13', 10, 'dentista', 'Curitiba', 'Oi! Aqui é a assistente virtual da RXSync...', 'enviada', 'EVO-E1', '2026-10-13 10:00-03'),
   ('PX-EEEEE', 'CMP-0901', 'CJ-0901', 'AN-0901', 1, 1, 'entrou', 'lead', '2026-10-13', 10, 'dentista', 'Curitiba', 'Quanto custa?', 'recebida', 'EVO-E2', '2026-10-13 10:20-03');
+INSERT INTO prosp_sinais (workflow, em) VALUES ('52', '2026-10-14 10:25-03'), ('53', '2026-10-14 03:40-03') ON CONFLICT (workflow) DO UPDATE SET em = EXCLUDED.em;
