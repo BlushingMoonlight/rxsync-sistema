@@ -1,11 +1,13 @@
 // Conferência que roda em todo pull request: JSON válido, nomes únicos, ligações entre nós e nomes dos SQL.
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
+import { nomesChamados } from './n8n_api.mjs';
 let erros = 0; const erro = m => { erros++; console.log('❌ ' + m); };
-const nomes = new Map();
+const nomes = new Map(); const lidos = [];
 const AsyncFunction = (async () => {}).constructor;
 for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsWith('.json')) : []) {
   let w; try { w = JSON.parse(fs.readFileSync(path.join('n8n', f), 'utf8')); } catch (e) { erro(`${f}: JSON inválido (${e.message})`); continue; }
   if (!w.name || !Array.isArray(w.nodes)) { erro(`${f}: falta name ou nodes`); continue; }
+  lidos.push({ f, w });
   if (nomes.has(w.name)) erro(`"${w.name}" aparece em ${nomes.get(w.name)} e em ${f}`); nomes.set(w.name, f);
   const nos = new Set(w.nodes.map(n => n.name));
   if (nos.size !== w.nodes.length) erro(`${f}: dois nós com o mesmo nome`);
@@ -156,6 +158,10 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       const id04 = (() => { try { return JSON.parse(fs.readFileSync(path.join('n8n', '04 - Sistema - Central do administrador.json'), 'utf8')).id; } catch { return ''; } })();
       if (st.callerPolicy !== 'workflowsFromAList' || String(st.callerIds || '') !== id04) erro(`${f}: o 54 só pode ser chamado pelo 04 (callerPolicy workflowsFromAList e callerIds = ${id04})`);
       if (textos.some(t => /fetchInstances|instance\/fetch/i.test(t))) erro(`${f}: o 54 não pode listar instâncias da Evolution`);
+      // O 54 fica publicado (o 04 só chama sub-workflow publicado), então o relógio precisa ficar desativado: ele só roda
+      // quando o 04 chama, com as chaves da prospecção ligadas na Central. O PR que religar o relógio muda esta regra.
+      for (const n of w.nodes.filter(n => /\.(scheduleTrigger|cron|interval)$/.test(n.type) && !n.disabled))
+        erro(`${f}: o relógio "${n.name}" do 54 precisa estar desativado ("disabled": true) enquanto a prospecção estiver desligada; só um PR próprio religa`);
       const INST = "\\{\\{ \\$\\('Conferir pedido'\\)\\.first\\(\\)\\.json\\.instancia \\}\\}";
       const PERMITIDAS = [new RegExp('^=https://api\\.rxsync\\.com\\.br/instance/create$'),
         ...['instance/connect/', 'instance/connectionState/', 'instance/logout/', 'instance/delete/', 'webhook/set/'].map(c => new RegExp('^=https://api\\.rxsync\\.com\\.br/' + c.replace(/\//g, '\\/') + INST + '$')),
@@ -181,6 +187,13 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     if (!nos.has(de)) erro(`${f}: ligação sai de um nó que não existe ("${de}")`);
     for (const lista of Object.values(saidas)) for (const s of lista || []) for (const c of s || []) if (!nos.has(c.node)) erro(`${f}: ligação para nó inexistente ("${c.node}")`);
   }
+}
+// Sub-workflow chamado por outro (nó "Executar workflow") precisa estar "active": true: o n8n recusa ligar quem chama um
+// sub-workflow não publicado e quem chama fica DESLIGADO (PR #120: a Central ficou fora do ar).
+for (const { f, w } of lidos) for (const nome of nomesChamados(w)) {
+  const chamado = lidos.find(x => x.w.name === nome);
+  if (!chamado) erro(`${f}: chama o sub-workflow "${nome}", que não existe na pasta n8n/`);
+  else if (chamado.w.active !== true) erro(`${chamado.f}: é chamado como sub-workflow por "${w.name}" e precisa estar "active": true (o n8n não liga quem chama um sub-workflow desligado)`);
 }
 for (const f of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => x.endsWith('.sql')) : [])
   if (!/^\d{3}_[a-z0-9_]+\.sql$/.test(f)) erro(`sql/${f}: o nome precisa ser 001_assunto.sql (minúsculas, sem acento)`);

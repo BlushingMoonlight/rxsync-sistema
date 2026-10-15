@@ -51,8 +51,17 @@ export function nomeArquivo(nome) {
 // Sub-workflow chamado pelo nome: no arquivo, o nó "Executar workflow" guarda "nome:NN - Área - Nome" no workflowId,
 // porque o n8n dá um código novo a cada workflow criado (o 04 não tem como saber de antemão o código do 54). Na
 // publicação, o nome vira o código real. Recusa quando o nome não existe ou existe mais de uma vez no n8n.
+// nomesChamados: nomes dos sub-workflows que um workflow chama (nó "Executar workflow" ativo), pelo "nome:" do arquivo
+// ou, depois da cópia diária (o arquivo passa a ter o código), pelo nome guardado no próprio nó (cachedResultName).
 export function nomesChamados(w) {
-  return [...JSON.stringify(w.nodes || []).matchAll(/"value":"nome:([^"]+)"/g)].map(m => m[1]);
+  const out = [];
+  for (const n of w.nodes || []) {
+    if (!/\.executeWorkflow$/.test(n.type || '') || n.disabled) continue;
+    const alvo = n.parameters?.workflowId;
+    const nome = typeof alvo?.value === 'string' && alvo.value.startsWith('nome:') ? alvo.value.slice(5) : alvo?.cachedResultName;
+    if (nome && !out.includes(nome)) out.push(nome);
+  }
+  return out;
 }
 export function resolverSubworkflows(w, vivos) {
   const troca = o => {

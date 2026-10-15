@@ -1,6 +1,6 @@
 {
   "name": "54 - Marketing - Números de WhatsApp",
-  "active": false,
+  "active": true,
   "nodes": [
     {
       "id": "16ff95d6-c920-400a-8c3a-e2dae6134994",
@@ -15,7 +15,7 @@
         "width": 520,
         "height": 520,
         "color": 4,
-        "content": "## 54 · Números de WhatsApp da prospecção (DEC-071)\n\nO ÚNICO workflow de prospecção que usa a chave geral da Evolution (credencial \"Evolution API\", a mesma das clínicas).\n\n**Seis ações fixas, só instâncias \"prospec-…\":** criar (já com o webhook), QR, situação, desconectar, apagar e configurar o webhook. Nada de listar instâncias. O prefixo é conferido no banco (CHECK e `rx_prosp_numero_pedido_pegar`) e de novo aqui (\"Conferir pedido\"); o `verificar.mjs` confere os endereços.\n\n**Sem webhook:** só o workflow 04 chama (sub-workflow; `callerPolicy` com o código do 04), passando só o número do pedido. O pedido vem do banco (fila `prosp_numeros_pedidos`), nunca da página.\n\n**QR:** volta só para o 04 e dali para a tela. Nunca vai para o banco, o registro ou o Telegram. Este workflow não guarda execuções.\n\n**A cada 5 minutos:** situação de cada número (queda pausa os conjuntos no banco), teste do token da própria instância (PR 2 envia com ele) e os avisos da prospecção para o 02 (categoria vendas, só códigos).\n\nMapa: `docs/mapa/marketing.md`."
+        "content": "## 54 · Números de WhatsApp da prospecção (DEC-071)\n\nO ÚNICO workflow de prospecção que usa a chave geral da Evolution (credencial \"Evolution API\", a mesma das clínicas).\n\n**Seis ações fixas, só instâncias \"prospec-…\":** criar (já com o webhook), QR, situação, desconectar, apagar e configurar o webhook. Nada de listar instâncias. O prefixo é conferido no banco (CHECK e `rx_prosp_numero_pedido_pegar`) e de novo aqui (\"Conferir pedido\"); o `verificar.mjs` confere os endereços.\n\n**Sem webhook:** só o workflow 04 chama (sub-workflow; `callerPolicy` com o código do 04), passando só o número do pedido. O pedido vem do banco (fila `prosp_numeros_pedidos`), nunca da página.\n\n**QR:** volta só para o 04 e dali para a tela. Nunca vai para o banco, o registro ou o Telegram. Este workflow não guarda execuções.\n\n**Publicado, com o relógio desativado:** o n8n só deixa o 04 chamar um sub-workflow publicado, então o 54 fica publicado (`active: true`), mas o nó \"A cada 5 minutos\" fica desativado: o 54 só roda quando o 04 chama. O relógio só volta num PR próprio, que também muda a conferência do `verificar.mjs` (hoje ele recusa o 54 com o relógio ativo).\n\n**A cada 5 minutos (desativado por enquanto):** situação de cada número (queda pausa os conjuntos no banco), teste do token da própria instância (PR 2 envia com ele) e os avisos da prospecção para o 02 (categoria vendas, só códigos).\n\nMapa: `docs/mapa/marketing.md`."
       }
     },
     {
@@ -517,6 +517,7 @@
         0,
         800
       ],
+      "disabled": true,
       "parameters": {
         "rule": {
           "interval": [
