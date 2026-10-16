@@ -140,6 +140,9 @@ desconectar, webhook, apagar), **Leads** (filtros, aprovar, conversa em balões 
 contatar", exportar CSV sem telefone), **Relatórios** (7/30/90 dias, nível e detalhamento, colunas salvas no servidor,
 taxas com ± margem de erro, vencedor, classificações e anotações), **Buscas**, **Regras** e **Custos**. A chave
 `prosp_disparo` aparece travada (sem interruptor) enquanto `prosp_politica_v10` ou `prosp_balanceamento` não for SIM.
+Desde o `rxsync` #48 (DEC-087), a aba Campanhas e os Ajustes têm o cartão **Sinal de vida**: quando o 52 e o 53 rodaram
+pela última vez (rodando ou parado) e, com o disparo ligado mas segurado, o aviso "Disparo parado: o workflow 52 (…)
+não roda desde dd/mm, hh:mm", um item crítico em "Precisa da sua atenção" e a etiqueta "disparo parado".
 
 **O QR só na tela (DEC-071):** vem na `resposta` de `prosp_numero_criar` ou `prosp_numero_qr` e vira só uma imagem dentro
 da janela; sai ao fechar a janela e quando a página fica escondida (trocar de app). Nunca vai para o `localStorage`, o
@@ -210,7 +213,8 @@ Os prazos do lead e da conversa entram na Política v10 e no teste de balanceame
 ## Pontos de atenção
 
 Só anotações. Saíram da lista: os nomes dos avisos e o `?ref=` (PR 3), os custos (PR 4), e neste PR o webhook para o 52
-desligado, o relógio do 54 desativado, os avisos parados na fila e a origem por lead no Crescimento (DEC-084 e DEC-086).
+desligado, o relógio do 54 desativado, os avisos parados na fila e a origem por lead no Crescimento (DEC-084 e DEC-086),
+e depois o sinal de vida só no banco (a página mostra desde o `rxsync` #48, DEC-087).
 
 1. **Mesmo IP das clínicas** (DEC-071, risco aceito pelo Jean): se o WhatsApp desconfiar do IP por causa da prospecção,
    as clínicas podem sofrer junto.
@@ -237,11 +241,9 @@ desligado, o relógio do 54 desativado, os avisos parados na fila e a origem por
     ela; o ponto jurídico 17 continua aberto.
 12. **A barreira "diz ser pessoa" é por palavras.** Pega as formas comuns ("sou a Carla, da equipe", "não sou robô") e, na
     dúvida, barra (a conversa vai para o Jean); uma forma muito indireta pode passar. A regra fixa do prompt continua.
-13. **Sinal de vida só no banco até o PR do site.** O `sql/035` já devolve o `motor` (tela inicial) e o `prosp_motor`
-  (Ajustes), com o disparo segurado e quem parou (DEC-087); a página mostra no PR do site que vem depois deste.
-14. **Ligado sem chave, mas com a confirmação do SAIR.** Com as chaves desligadas, só a confirmação curta do SAIR sai pela
+13. **Ligado sem chave, mas com a confirmação do SAIR.** Com as chaves desligadas, só a confirmação curta do SAIR sai pela
   Evolution, e só para quem já recebeu mensagem (DEC-073 e DEC-084). Sem disparo, ninguém está nessa situação.
-15. **O 50 e o 51 rodam a cada 5 e 2 minutos mesmo sem chave** (uma consulta curta ao banco cada vez, que devolve vazio).
+14. **O 50 e o 51 rodam a cada 5 e 2 minutos mesmo sem chave** (uma consulta curta ao banco cada vez, que devolve vazio).
   Na aba Executions do n8n elas não aparecem, porque os workflows da prospecção não guardam execuções.
 
 ## Decisões
