@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 50 · busca (sql/032) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql -c \"DELETE FROM prosp_leads WHERE id = 'PX-GGGGG'\" -c \"INSERT INTO pedidos_demonstracao (nome, telefone) VALUES ('Teste', '41966665555')\" -c \"INSERT INTO prosp_nao_contatar (resumo, origem) VALUES (rx_prosp_tel_resumo('5541966664444'), 'pediu_na_conversa')\"). Uma página do Google Maps: entram só os 2 negócios bons (celular do Maps e o wa.me do fixo), com bairro e cidade; ficam de fora o fixo, o hospital (palavra), a clínica cliente, quem pediu demonstração e quem pediu para sair. Foto, horários e coordenadas nunca chegam ao banco (DEC-077). A conjunto pede revisão manual: os novos ficam \"para aprovar\".",
+  "_sobre": "Workflow 50 · busca (sql/032) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql -c \"DELETE FROM prosp_leads WHERE id = 'PX-GGGGG'\" -c \"INSERT INTO pedidos_demonstracao (nome, telefone) VALUES ('Teste', '41966665555')\" -c \"INSERT INTO prosp_nao_contatar (resumo, origem) VALUES (rx_prosp_tel_resumo('5541966664444'), 'pediu_na_conversa')\"). Uma página do Google Maps: entram só os 2 negócios bons (celular do Maps e o wa.me do fixo), com bairro e cidade; ficam de fora o fixo, o hospital (palavra), a clínica cliente, quem pediu demonstração e quem pediu para sair. Foto, horários e coordenadas nunca chegam ao banco (DEC-077). Um conjunto ativo usa o público: os contatos novos entram tirados (sql/036, DEC-088), para revisar antes de receberem mensagem.",
   "_espera": [
     "Buscar no Google Maps (simulado)",
     "\"novos\":2",
@@ -8,8 +8,8 @@
     "\"cliente\":1",
     "\"demonstracao\":1",
     "\"nao_contatar\":1",
-    "Clínica Nova|5541988881111|Curitiba|Batel|maps|para_aprovar",
-    "Fixo com Zap|5541977776666|Curitiba|Centro|wame|para_aprovar",
+    "Clínica Nova|5541988881111|Curitiba|Batel|maps|tirado|PB-0901",
+    "Fixo com Zap|5541977776666|Curitiba|Centro|wame|tirado|PB-0901",
     "\"situacao\":\"feita\""
   ],
   "_nao_espera": [
@@ -98,7 +98,7 @@
       }
     ]
   },
-  "_depois_sql": "SELECT (SELECT contagens FROM prosp_buscas ORDER BY id DESC LIMIT 1) AS contagens, (SELECT situacao FROM prosp_buscas ORDER BY id DESC LIMIT 1) AS situacao, (SELECT string_agg(concat_ws('|', nome, telefone, cidade, bairro, origem_telefone, situacao), ' ; ' ORDER BY nome) FROM prosp_leads WHERE busca_id IS NOT NULL) AS novos, (SELECT string_agg(row_to_json(l)::text, '') FROM prosp_leads l) AS tudo",
+  "_depois_sql": "SELECT (SELECT contagens FROM prosp_buscas ORDER BY id DESC LIMIT 1) AS contagens, (SELECT situacao FROM prosp_buscas ORDER BY id DESC LIMIT 1) AS situacao, (SELECT string_agg(concat_ws('|', c.nome, c.telefone, c.cidade, c.bairro, c.origem_telefone, CASE WHEN pc.selecionado THEN 'selecionado' ELSE 'tirado' END, pc.publico_id), ' ; ' ORDER BY c.nome) FROM prosp_contatos c JOIN prosp_publico_contatos pc ON pc.contato_id = c.id WHERE pc.busca_id IS NOT NULL) AS novos, (SELECT string_agg(row_to_json(l)::text, '') FROM prosp_leads l) || COALESCE((SELECT string_agg(row_to_json(c)::text, '') FROM prosp_contatos c), '') AS tudo",
   "inicio": "A cada 5 minutos",
   "itens": [
     {}

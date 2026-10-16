@@ -18,7 +18,7 @@ flowchart TB
   CW -->|mensagem nova| N8N{{n8n<br/>30 workflows}}
   N8N -->|resposta e avisos| CW
   SITE[Site e painel<br/>GitHub Pages] -->|webhooks| N8N
-  N8N <--> PG[(Postgres<br/>72 tabelas)]
+  N8N <--> PG[(Postgres<br/>76 tabelas)]
   N8N --> IA[OpenAI]
   N8N --> MAIL[Resend<br/>e-mail]
   N8N <--> ASA[Asaas<br/>cobrança]
@@ -87,7 +87,7 @@ flowchart LR
 
 | Página | O que tem | Situação |
 |---|---|---|
-| [Banco](banco.md) | As 72 tabelas e as 210 funções do Postgres, quem lê e quem grava cada uma, as ligações entre elas e os prazos de guarda. | pronto |
+| [Banco](banco.md) | As 76 tabelas e as 225 funções do Postgres, quem lê e quem grava cada uma, as ligações entre elas e os prazos de guarda. | pronto |
 | [Sistema](sistema.md) | Workflows 00 a 05: publicação do SQL, alertas de falha, avisos no Telegram e limpeza diária. | pronto |
 | [Central](central.md) | Central RXSync (workflows 04 e 05): entrada com dois fatores, telas, ações, níveis de confirmação, chaves de ligar e desligar, tipos de aviso e prazos. | pronto |
 | [Central: sistema de design](central-design.md) | Seções, navegação, tokens, componentes, interação e acessibilidade da Central redesenhada (DEC-068). | plano aprovado (a página chega no PR do site) |

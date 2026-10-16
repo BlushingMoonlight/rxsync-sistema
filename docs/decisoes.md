@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-088**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-089**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -104,7 +104,7 @@ correspondente.
 | [DEC-068](#dec-068) | Central redesenhada: seções, navegação, sistema de design "Âncora" e CSP | vigente | — |
 | **Prospecção ativa (Marketing)** | | | |
 | [DEC-069](#dec-069) | Área 50–59 "Marketing" e os workflows 50 a 54 da prospecção | vigente | — |
-| [DEC-070](#dec-070) | Prospecção em Campanha › Conjunto › Anúncio, com versões imutáveis | vigente | — |
+| [DEC-070](#dec-070) | Prospecção em Campanha › Conjunto › Anúncio, com versões imutáveis | vigente (complementada pela DEC-088: a busca foi para o Público) | — |
 | [DEC-071](#dec-071) | Números de prospecção na mesma Evolution: só o 54 usa a chave geral; IP compartilhado (risco aceito) | vigente | — |
 | [DEC-072](#dec-072) | Travas da prospecção; o disparo só liga com a Política v10 e o teste de balanceamento | vigente | — |
 | [DEC-073](#dec-073) | "Não contatar" da prospecção: permanente, para todas as campanhas, só o resumo | vigente | — |
@@ -122,6 +122,7 @@ correspondente.
 | [DEC-085](#dec-085) | Central: ação de edição sem nível é recusada | vigente | — |
 | [DEC-086](#dec-086) | Crescimento: as origens da prospecção numa linha só, "Prospecção" | vigente | — |
 | [DEC-087](#dec-087) | Central: sinal de vida do 52 e do 53 e o disparo segurado | vigente | — |
+| [DEC-088](#dec-088) | Públicos na prospecção: a busca e os contatos saem do conjunto, como no Meta Ads | vigente | — |
 
 ## Códigos antigos
 
@@ -1337,7 +1338,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Por quê:** o mesmo jeito do Gerenciador de Anúncios da Meta, que o Jean conhece; versões imutáveis deixam saber
   qual configuração gerou cada mensagem.
 - **Descartado:** campanha única com tudo dentro (plano v1).
-- **Situação:** vigente. Estrutura e Central no PR 1 (`sql/031`); sorteio, envio e resultados no PR 2.
+- **Situação:** vigente. Estrutura e Central no PR 1 (`sql/031`); sorteio, envio e resultados no PR 2. Em 16/10/2026, a DEC-088 tirou do conjunto a busca, a qualificação, as redes e os concorrentes: ficam no **Público**, que o conjunto escolhe (`sql/036`).
 - **Código antigo:** —
 - **Origem:** plano v2 (item F), aprovado em 15/10/2026.
 - **Mapa:** [marketing](mapa/marketing.md), [central](mapa/central.md), [banco](mapa/banco.md)
@@ -1689,6 +1690,43 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** pedido do Jean (16/10/2026).
 - **Mapa:** [central](mapa/central.md), [marketing](mapa/marketing.md)
+
+### DEC-088
+**Públicos na prospecção: a busca e os contatos saem do conjunto, como no Meta Ads**
+- **Data:** 16/10/2026.
+- **Decisão:**
+  - **Público** (`PB-NNNN`, `prosp_publicos`), independente da campanha: guarda a busca no Google Maps, os filtros, a
+    qualificação, as redes e os concorrentes (antes no conjunto), o fuso, os créditos do SerpAPI no mês e se os contatos
+    novos entram selecionados ou tirados. Salvar cria a versão N+1, como as outras camadas (DEC-070);
+  - **contato** (`prosp_contatos`): um por telefone, mesmo em vários públicos. Quem nunca recebeu mensagem é apagado 90
+    dias depois de **encontrado**, mesmo dentro de um público; achar de novo **não** reinicia a data (decisão 2 do plano);
+  - o **conjunto** escolhe até 10 públicos do **mesmo fuso** da entrega; o público tem um fuso só e só junta cidades dele
+    (opção A; o negócio de outro estado/fuso não entra). Conjunto sem público não liga;
+  - o **lead** nasce quando o conjunto pega o contato para mandar mensagem (`rx_prosp_lote`). O telefone continua único
+    nos leads: o mesmo contato nunca fica em dois conjuntos. No envio tudo é conferido de novo ("não contatar", clientes,
+    demonstração e mini teste, órgão público, 60 dias entre campanhas, prazo e fuso);
+  - só busca sozinho o público que um conjunto ativo (de campanha ativa) usa; os outros, quando o Jean pede;
+  - créditos: limite por público no mês **e** um teto geral do mês (`prosp_ajustes`, 300 no começo), editável na Central
+    em nível 2 (decisão 3);
+  - contatos novos: opção no público; entram **tirados** sempre que um conjunto ativo usa o público (decisão 4);
+  - níveis: tirar um contato é um toque; pôr de volta num público em uso, nível 2; selecionar todos, buscar e arquivar,
+    nível 2; **pôr um público num conjunto ativo, nível 3** (o nome do conjunto; decisão 5); arquivar um público que um
+    conjunto usa é recusado;
+  - medição por público (leads, mensagens, foto do dia e relatório);
+  - migração no `sql/036`: cada conjunto com busca ganha o público "<nome> (busca)" e uma versão nova sem a busca; os
+    leads que nunca receberam mensagem viram contatos com a mesma data e o mesmo prazo (na fila = selecionado; para
+    aprovar e descartado = tirado); nada é apagado; rodar de novo não faz nada;
+  - a página antiga da Central (conjunto com busca) é recusada ao salvar, até o PR do site.
+- **Por quê:** o Jean quer o mesmo jeito do Gerenciador de Anúncios da Meta: o público é reaproveitado entre campanhas e
+  conjuntos, e dá para ver e tirar contatos antes de receberem mensagem.
+- **Descartado:** público com vários fusos, e o conjunto entregando em cada fuso (opção B); reiniciar os 90 dias ao
+  achar de novo; tabela própria para a lista de públicos do conjunto (fica na versão do conjunto).
+- **Situação:** vigente. Banco e workflows no `sql/036`; a aba Públicos da Central no PR do site que vem depois. Não muda
+  a DEC-072 (as travas valem igual), a DEC-076 e a DEC-082 (a medição ganha o público) nem a DEC-083 (os dados e o canal
+  são os mesmos: o teste de balanceamento só ganha uma linha de revisão, sem assinatura nova, decisão 6).
+- **Código antigo:** —
+- **Origem:** pedido do Jean e plano "Plano: Públicos na prospecção", aprovado pelo Jean e pelo revisor (16/10/2026).
+- **Mapa:** [marketing](mapa/marketing.md), [central](mapa/central.md), [banco](mapa/banco.md)
 
 ---
 

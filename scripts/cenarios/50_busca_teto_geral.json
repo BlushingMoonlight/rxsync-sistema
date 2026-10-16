@@ -1,0 +1,17 @@
+{
+  "_sobre": "Workflow 50 · créditos (sql/036) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql -c \"UPDATE prosp_ajustes SET valor = 2 WHERE chave = 'creditos_mes_total'\" -c \"INSERT INTO prosp_buscas (publico_id, versao, termo, lugar, paginas, paginas_feitas, creditos, situacao, pedida_por, pedida_em, feita_em) VALUES ('PB-0901', 1, 'dentista', 'Curitiba', 2, 2, 2, 'feita', 'central teste', '2026-10-02 10:00-03', '2026-10-02 10:10-03')\"). O teto geral do mês (prosp_ajustes, 2 créditos) já foi gasto, embora o público ainda tenha créditos: a busca agendada do PB-0901 para sem chamar o SerpAPI e avisa.",
+  "_espera": [
+    "o teto geral de créditos do SerpAPI no mês foi atingido",
+    "\"sem_creditos\":1"
+  ],
+  "_nao_espera": [
+    "Buscar no Google Maps",
+    "limite de créditos do SerpAPI no mês"
+  ],
+  "_depois_sql": "SELECT (SELECT string_agg(texto, ' | ') FROM prosp_avisos) AS avisos, (SELECT contagens FROM prosp_buscas WHERE pedida_por = 'agenda') AS contagens",
+  "inicio": "A cada 5 minutos",
+  "itens": [
+    {}
+  ],
+  "seguir": true
+}

@@ -1,0 +1,39 @@
+{
+  "_sobre": "Workflow 04 · públicos da prospecção (sql/036) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql -f scripts/cenarios/54_publicos_dados.sql). Pôr um público num conjunto ativo muda quem vai receber mensagem: nível 3 (digitar o nome do conjunto). Só Confirmar não basta.",
+  "_espera": [
+    "Para confirmar, digite o nome (Curitiba teste).",
+    "publicos=1|PB-0901"
+  ],
+  "_nao_espera": [
+    "PB-0902"
+  ],
+  "_depois_sql": "SELECT 'publicos=' || jsonb_array_length(rx_prosp_config('conjunto', 'CJ-0901')->'publicos') || '|' || (rx_prosp_config('conjunto', 'CJ-0901')->'publicos'->>0) AS conjunto",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "prosp_conjunto_salvar",
+        "dados": {
+          "id": "CJ-0901",
+          "nome": "Curitiba teste",
+          "numero_id": "1",
+          "confirmacao": "CONFIRMAR",
+          "config": {
+            "publicos": [
+              "PB-0901",
+              "PB-0902"
+            ]
+          }
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true
+}

@@ -48,7 +48,7 @@ flowchart TB
 | Análise › Uso e limites | mensagens × franquia por clínica, projeção | `uso` | Uso e limites |
 | Análise › Avisos | o que passou pelo Telegram, sem o texto | `avisos` | Avisos |
 | Análise › Agregados | contagens e médias (só com a chave ligada por SQL, DEC-057) | `agregados` | Agregados |
-| Marketing › Prospecção | 7 abas: Campanhas (chaves, 7 dias, atenção, árvore Campanha › Conjunto › Anúncio com interruptores e o editor de cada camada), Números (QR só na janela, nunca guardado), Leads (lista e conversa), Relatórios (± margem de erro, vencedor), Buscas, Regras, Custos. Na aba Campanhas, o cartão Sinal de vida (52 e 53, disparo parado, DEC-087). Só aparece com a chave `tela_prospeccao` | `prosp_*` (ver [marketing](marketing.md#central-página-e-ações)) | — (nova, PR 3) |
+| Marketing › Prospecção | 7 abas: Campanhas (chaves, 7 dias, atenção, árvore Campanha › Conjunto › Anúncio com interruptores e o editor de cada camada), Números (QR só na janela, nunca guardado), Leads (lista e conversa), Relatórios (± margem de erro, vencedor), Buscas, Regras, Custos. Na aba Campanhas, o cartão Sinal de vida (52 e 53, disparo parado, DEC-087). A aba **Públicos** (DEC-088: lista, contatos, tirar e pôr de volta, buscar, créditos) vem no PR do site depois do `sql/036`; até lá, o editor do conjunto salva recusado. Só aparece com a chave `tela_prospeccao` | `prosp_*` (ver [marketing](marketing.md#central-página-e-ações)) | — (nova, PR 3) |
 | Administração › Segurança | abas Aparelhos e Registro (lista + detalhe) | `sessoes`, `registro` | Segurança |
 | Administração › API (Enterprise) | chaves, uso de 7 dias, limites, criar e revogar | `chaves_api` | Chaves da API |
 | Administração › Ajustes da Central | liga/desliga (num toque), o cartão Sinal de vida abaixo das chaves da prospecção (DEC-087), Aparência, Sair | `config` (com `prosp_motor`), `ligar_chave` | Chaves |
@@ -167,7 +167,8 @@ A lista de ações por nível está em [central.md](central.md) (Níveis de conf
 3. **Entre os Merges** do `sql/030` e da página nova, as ações de nível 3 da página antiga são recusadas (DEC-066).
 4. **Níveis da prospecção em três lugares.** O nível de cada `prosp_*` está no SQL (`sql/031`), na página (`nivelDe`,
    para pedir a confirmação certa de primeira) e no `verificar_site.mjs` do site. Se o servidor pedir um nível maior, a
-   página pergunta de novo uma vez (não fica presa), mas a mudança de nível precisa ir nos três.
+   página pergunta de novo uma vez (não fica presa), mas a mudança de nível precisa ir nos três. Os níveis dos
+   públicos (`sql/036`) já estão no SQL; a página e o `verificar_site.mjs` ganham os deles no PR do site.
 
 ## Decisões
 
@@ -180,3 +181,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-068](../decisoes.md#dec-068) · Central redesenhada: seções, navegação, sistema de design "Âncora" e CSP
 - [DEC-071](../decisoes.md#dec-071) · Números de prospecção na mesma Evolution: só o 54 usa a chave geral; IP compartilhado (risco aceito)
 - [DEC-078](../decisoes.md#dec-078) · Central › Marketing: chaves desligadas e níveis (exceção à DEC-066)
+- [DEC-088](../decisoes.md#dec-088) · Públicos na prospecção: a busca e os contatos saem do conjunto

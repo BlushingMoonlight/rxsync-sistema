@@ -3,7 +3,7 @@
 [← Mapa](README.md)
 
 Todas as tabelas e funções do Postgres da RXSync, de onde vem cada uma (`sql/historico/`, `instalacao/` e `sql/001` a
-`sql/032`), quem lê, quem grava e como elas se ligam.
+`sql/036`), quem lê, quem grava e como elas se ligam.
 
 **Como ler:**
 
@@ -37,7 +37,7 @@ flowchart LR
     T5[(API e avisos<br/>6 tabelas)]
     T6[(Sistema e site<br/>5 tabelas)]
     T7[(Central RXSync<br/>16 tabelas)]
-    T8[(Prospecção<br/>22 tabelas prosp_*)]
+    T8[(Prospecção<br/>26 tabelas prosp_*)]
   end
   MK --> T8
   AT --> T2 & T3 & T4
@@ -280,6 +280,9 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `prosp_anotacoes`, `prosp_custos`, `prosp_relatorios` | Linha do tempo, custos informados pelo Jean e colunas salvas dos relatórios | 031 | 04 | 04 (relatório) | anotações: 53 (25 meses) |
 | `prosp_avisos` | Fila de avisos da prospecção para o 02 (só códigos, categoria vendas) | 031 | funções `rx_prosp_*` | 54; 04 (quantos na fila) | 53 (30 dias) |
 | `prosp_abordados` | Quem já foi abordado (só o resumo HMAC do telefone e o dia), para "abordado por outra campanha" valer depois que o lead sai | 032 | 51 | 50, 51 | 53 (400 dias) |
+| `prosp_publicos`, `prosp_publico_contatos` | Públicos (DEC-088): a busca, os filtros e a qualificação (na versão, `prosp_versoes` tipo publico), e quem está em cada público (selecionado ou tirado à mão) | 036 | 04 (Central); 50 (contatos novos); 51 (tira o bloqueado para sempre) | 04; 50; 51 (de onde sai o lead) | o vínculo sai junto com o contato |
+| `prosp_contatos` | Negócio achado na busca, um por telefone (só o mínimo do SerpAPI; uma linha mesmo em vários públicos) | 036 | 50 | 04, 51 | 53: 90 dias depois de **encontrado**, se nunca virou lead (achar de novo não reinicia) |
+| `prosp_ajustes` | Teto geral de créditos do SerpAPI no mês (`creditos_mes_total`, 300 no começo) | 036 | 04 (nível 2) | 50 (`rx_prosp_busca_proxima`), 04 | — |
 | `prosp_sinais` | Sinal de vida do 52 (rodada de 15 minutos) e do 53 (rotina do dia): sem sinal recente, o disparo para (DEC-083) | 034 | 52, 53 | 51 (`rx_prosp_disparo_liberado`), 04 (tela inicial) | — (duas linhas, atualizadas) |
 
 ## 9. Funções
@@ -344,6 +347,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `rx_central_prosp` e `rx_prosp_*` (32 funções) | Prospecção (DEC-069 a DEC-079): telas e edições da Central, travas (`rx_prosp_travas`), conferência e revisão automática (`rx_prosp_validar`), versões, números e a fila do 54, resumo HMAC do "não contatar". Lista em [marketing](marketing.md) | 031 (a `rx_central_prosp` vale a do 032) | `rx_central`, 54 |
 | `rx_central_prosp_motor` e mais 54 `rx_prosp_*` | Motor da prospecção (DEC-081 e DEC-082): busca (`rx_prosp_busca_proxima`, `rx_prosp_busca_gravar`), lote com as travas e o sorteio do anúncio (`rx_prosp_lote`), resultados, respostas e IA (`rx_prosp_recebida`, `rx_prosp_ia_*`, `rx_prosp_sair`), clientes, regras, classificação, contagens, foto do dia, relatório (margem de erro, teste do vencedor), prazos, telas do motor. Relógio `rx_prosp_agora` (produção: `now()`). Lista em [marketing](marketing.md) | 032 (`rx_prosp_busca_gravar`, `rx_prosp_recebida`, `rx_prosp_prompt`, `rx_prosp_ia_resultado`, `rx_prosp_ia_pendentes`, `rx_prosp_rotina_dia`, `rx_prosp_disparo_liberado` e `rx_prosp_resumo_inicio` valem as do 034) |
 | `rx_prosp_sinal`, `rx_prosp_motor_vivo`, `rx_prosp_orgao_publico`, `rx_prosp_diz_ser_pessoa` | Travas da Política v10 (DEC-083): sinal de vida do 52 e do 53, lista fixa de órgãos públicos, resposta da IA que diz ser pessoa | 034 | 50, 51, 52, 53 |
+| `rx_central_prosp_publicos` e mais 14 `rx_prosp_*` | Públicos (DEC-088): telas e ações da aba Públicos; fuso (`rx_prosp_fuso_grupo`, `rx_prosp_uf_grupo`, `rx_prosp_fusos`), créditos por público e teto geral, situação e números de cada contato, conjuntos que usam o público, pedir buscas, gatilho que dá o público à mensagem e a migração (`rx_prosp_migrar_publicos`). Também valem as do 036: `rx_central`, `rx_central_prosp`, `rx_central_prosp_motor`, `rx_central_niveis`, `rx_central_nivel`, `rx_central_leituras`, `rx_prosp_padrao`, `rx_prosp_validar`, `rx_prosp_obj`, `rx_prosp_salvar`, `rx_prosp_duplicar`, `rx_prosp_buscas_agendar`, `rx_prosp_busca_proxima`, `rx_prosp_busca_gravar`, `rx_prosp_lote`, `rx_prosp_limpar`, `rx_prosp_contar`, `rx_prosp_foto_dia`, `rx_prosp_relatorio`, `rx_prosp_lead_tela` | 036 | 04, 50, 51, 53 | `rx_central_prosp`, 50, 51, 53 |
 | `rx_prosp_chaves_ligadas`, `rx_prosp_motor`, `rx_central_leituras`, `rx_central_origem_grupo` | Prospecção ligada (DEC-084 a DEC-087): o relógio do 54 só vigia com uma chave ligada; sinal de vida e disparo segurado para a Central; leituras que passam sem nível; "Prospecção" no Crescimento. Também valem as do 035: `rx_central`, `rx_prosp_numeros_vigiar`, `rx_prosp_tokens_testar`, `rx_prosp_resumo_inicio`, `rx_central_tela_funil_completo` | 035 | 04, 54 | 50 a 53, `rx_central_prosp` |
 
 **Gatilhos:** `rx_prosp_imutavel` (antes de mudar `prosp_versoes` ou `prosp_prompts`: recusa sempre); `rx_aceite_imutavel` (antes de mudar ou apagar em `aceites_registro`: recusa sempre); `rx_aviso_agenda_insert` (depois de inserir em `agendamentos`) e `rx_aviso_agenda_update` (depois de mudar
@@ -416,6 +420,7 @@ Só anotações; nada foi corrigido.
 16. **`rx_central_prosp` reescrita pelo `sql/032`** (cópia do 031 com o motor). Quem for mexer nela parte do 032.
 17. **Limpeza da prospecção só com o 53 ligado.** O 53 chega desligado: até ligar, `prosp_numeros_pedidos` e `prosp_avisos`
     crescem devagar (pedidos da Central e avisos) e nenhum prazo de lead corre (não há leads com o motor desligado).
+18. **Funções da prospecção reescritas pelo `sql/036`** (Públicos, DEC-088): as 20 da lista acima ("Também valem as do 036"). Quem for mexer nelas parte do 036.
 
 ## Decisões
 
