@@ -1716,12 +1716,12 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   - migração no `sql/036`: cada conjunto com busca ganha o público "<nome> (busca)" e uma versão nova sem a busca; os
     leads que nunca receberam mensagem viram contatos com a mesma data e o mesmo prazo (na fila = selecionado; para
     aprovar e descartado = tirado); nada é apagado; rodar de novo não faz nada;
-  - a página antiga da Central (conjunto com busca) é recusada ao salvar, até o PR do site.
+  - a página antiga da Central (conjunto com busca) é recusada ao salvar.
 - **Por quê:** o Jean quer o mesmo jeito do Gerenciador de Anúncios da Meta: o público é reaproveitado entre campanhas e
   conjuntos, e dá para ver e tirar contatos antes de receberem mensagem.
 - **Descartado:** público com vários fusos, e o conjunto entregando em cada fuso (opção B); reiniciar os 90 dias ao
   achar de novo; tabela própria para a lista de públicos do conjunto (fica na versão do conjunto).
-- **Situação:** vigente. Banco e workflows no `sql/036`; a aba Públicos da Central no PR do site que vem depois. Não muda
+- **Situação:** vigente. Banco e workflows no `sql/036` (#127); a aba Públicos da Central desde o `rxsync` #49 (16/10/2026). Não muda
   a DEC-072 (as travas valem igual), a DEC-076 e a DEC-082 (a medição ganha o público) nem a DEC-083 (os dados e o canal
   são os mesmos: o teste de balanceamento só ganha uma linha de revisão, sem assinatura nova, decisão 6).
 - **Código antigo:** —

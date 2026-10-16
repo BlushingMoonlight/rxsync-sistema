@@ -48,7 +48,7 @@ flowchart TB
 | Análise › Uso e limites | mensagens × franquia por clínica, projeção | `uso` | Uso e limites |
 | Análise › Avisos | o que passou pelo Telegram, sem o texto | `avisos` | Avisos |
 | Análise › Agregados | contagens e médias (só com a chave ligada por SQL, DEC-057) | `agregados` | Agregados |
-| Marketing › Prospecção | 7 abas: Campanhas (chaves, 7 dias, atenção, árvore Campanha › Conjunto › Anúncio com interruptores e o editor de cada camada), Números (QR só na janela, nunca guardado), Leads (lista e conversa), Relatórios (± margem de erro, vencedor), Buscas, Regras, Custos. Na aba Campanhas, o cartão Sinal de vida (52 e 53, disparo parado, DEC-087). A aba **Públicos** (DEC-088: lista, contatos, tirar e pôr de volta, buscar, créditos) vem no PR do site depois do `sql/036`; até lá, o editor do conjunto salva recusado. Só aparece com a chave `tela_prospeccao` | `prosp_*` (ver [marketing](marketing.md#central-página-e-ações)) | — (nova, PR 3) |
+| Marketing › Prospecção | 8 abas: Campanhas (chaves, 7 dias, atenção, árvore Campanha › Conjunto › Anúncio com interruptores e o editor de cada camada), Números (QR só na janela, nunca guardado), Leads (lista e conversa), Relatórios (± margem de erro, vencedor), Buscas, Regras, Custos. Na aba Campanhas, o cartão Sinal de vida (52 e 53, disparo parado, DEC-087). Públicos (DEC-088, `rxsync` #49: lista com o teto geral de créditos; cada público com Contatos, telefone só com os 4 últimos dígitos, e Configuração); o conjunto escolhe os públicos do fuso da entrega; Leads, Relatórios e Buscas filtram por público. Só aparece com a chave `tela_prospeccao` | `prosp_*` (ver [marketing](marketing.md#central-página-e-ações)) | — (nova, PR 3) |
 | Administração › Segurança | abas Aparelhos e Registro (lista + detalhe) | `sessoes`, `registro` | Segurança |
 | Administração › API (Enterprise) | chaves, uso de 7 dias, limites, criar e revogar | `chaves_api` | Chaves da API |
 | Administração › Ajustes da Central | liga/desliga (num toque), o cartão Sinal de vida abaixo das chaves da prospecção (DEC-087), Aparência, Sair | `config` (com `prosp_motor`), `ligar_chave` | Chaves |
@@ -168,7 +168,7 @@ A lista de ações por nível está em [central.md](central.md) (Níveis de conf
 4. **Níveis da prospecção em três lugares.** O nível de cada `prosp_*` está no SQL (`sql/031`), na página (`nivelDe`,
    para pedir a confirmação certa de primeira) e no `verificar_site.mjs` do site. Se o servidor pedir um nível maior, a
    página pergunta de novo uma vez (não fica presa), mas a mudança de nível precisa ir nos três. Os níveis dos
-   públicos (`sql/036`) já estão no SQL; a página e o `verificar_site.mjs` ganham os deles no PR do site.
+   públicos estão nos três desde o `rxsync` #49 (`sql/036`, DEC-088).
 
 ## Decisões
 
