@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-089**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-090**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -123,6 +123,7 @@ correspondente.
 | [DEC-086](#dec-086) | Crescimento: as origens da prospecção numa linha só, "Prospecção" | vigente | — |
 | [DEC-087](#dec-087) | Central: sinal de vida do 52 e do 53 e o disparo segurado | vigente | — |
 | [DEC-088](#dec-088) | Públicos na prospecção: a busca e os contatos saem do conjunto, como no Meta Ads | vigente | — |
+| [DEC-089](#dec-089) | Demonstração: Pacote V1 pós-reunião na página do escopo, sem mudar o escopo | vigente | — |
 
 ## Códigos antigos
 
@@ -1727,6 +1728,26 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** pedido do Jean e plano "Plano: Públicos na prospecção", aprovado pelo Jean e pelo revisor (16/10/2026).
 - **Mapa:** [marketing](mapa/marketing.md), [central](mapa/central.md), [banco](mapa/banco.md)
+
+### DEC-089
+**Demonstração: Pacote V1 pós-reunião na página do escopo, sem mudar o escopo**
+- **Data:** 16/10/2026.
+- **Decisão:**
+  - a página "Escopo do projeto" da demonstração do Dr. André ganha o botão "Aplicar Pacote V1 · pós-reunião", visível a
+    todos os usuários: deixa todos os itens em "incluir" e os 41 do pacote em "tirar" (caixinhas e anotações ficam), com o
+    motivo de cada corte, um aviso no topo ("com ajustes" quando ele muda alguma marcação) e o pacote no resumo copiado,
+    no resumo em PDF e no "Salvar e enviar". "Limpar marcações" volta ao escopo completo;
+  - o pacote é uma sugestão aplicada por cima: numeração, preços, lotes e a versão do escopo (8) não mudam. A lista e os
+    motivos vêm do projeto Enterprise (gerador do `dados.js`, sem valores); os valores seguem a cortina de sempre;
+  - o `/demo-salvar` (workflow 42) recebe o pacote dentro de `marcacoes` e de `total`, que a `demo_salvar` já guarda
+    inteiros: nenhuma mudança no 42 nem no SQL.
+- **Por quê:** mostrar ao Dr. André o pacote sugerido depois da reunião de 13/10/2026, com os valores recalculados, e
+  deixar comparar com o escopo completo.
+- **Descartado:** um campo `pacote` solto no envio (a `demo_salvar` não guarda campos fora dos quatro que conhece).
+- **Situação:** vigente. Site no PR do `rxsync` de 16/10/2026.
+- **Código antigo:** —
+- **Origem:** pedido do Jean (16/10/2026).
+- **Mapa:** [site](mapa/site.md)
 
 ---
 
