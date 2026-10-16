@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-084**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-088**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -114,10 +114,14 @@ correspondente.
 | [DEC-077](#dec-077) | SerpAPI: só o mínimo, nunca o resultado cru (risco dos Termos do Google aceito) | vigente | — |
 | [DEC-078](#dec-078) | Central › Marketing: chaves desligadas e níveis (exceção à DEC-066) | vigente | — |
 | [DEC-079](#dec-079) | Prospecção: exportar sem telefone; avisos só com códigos, na categoria vendas | vigente | — |
-| [DEC-080](#dec-080) | Sub-workflow fica publicado; o 54 publicado com o relógio desativado | vigente | — |
+| [DEC-080](#dec-080) | Sub-workflow fica publicado; o 54 publicado com o relógio desativado | vigente (a parte do relógio, substituída por DEC-084) | — |
 | [DEC-081](#dec-081) | Disparo da prospecção: uma mensagem por número por rodada, sorteio do anúncio em partes iguais, token confirmado no envio | vigente | — |
 | [DEC-082](#dec-082) | Medição da prospecção: foto do dia, relatório com margem de erro, vencedor por teste e atribuição | vigente | — |
 | [DEC-083](#dec-083) | Política v10 publicada e balanceamento assinado: cada promessa vira trava no banco, escopo amplo, chaves liberadas e disparo desligado | vigente | — |
+| [DEC-084](#dec-084) | Prospecção ligada: workflows 50 a 54 publicados e o relógio do 54 religado, com as chaves desligadas e sem chamada de fora | vigente | — |
+| [DEC-085](#dec-085) | Central: ação de edição sem nível é recusada | vigente | — |
+| [DEC-086](#dec-086) | Crescimento: as origens da prospecção numa linha só, "Prospecção" | vigente | — |
+| [DEC-087](#dec-087) | Central: sinal de vida do 52 e do 53 e o disparo segurado | vigente | — |
 
 ## Códigos antigos
 
@@ -1239,7 +1243,7 @@ Onde foi parar cada código usado antes deste registro.
   errado é pedir mais esforço só onde o erro custa caro, e o servidor precisa conferir isso, não só a página.
 - **Descartado:** CONFIRMAR digitado em tudo; conferir o nível só na página; aceitar o código da clínica no nível 3 até
   a página nova (pediria um terceiro PR para tirar).
-- **Situação:** vigente. Em 15/10/2026, a DEC-078 abriu uma exceção para as chaves da prospecção: ligar o disparo é nível 3 (e só com a Política v10 e o balanceamento, DEC-072); ligar a busca e a IA, nível 2; desligar continua num toque.
+- **Situação:** vigente. Em 15/10/2026, a DEC-078 abriu uma exceção para as chaves da prospecção: ligar o disparo é nível 3 (e só com a Política v10 e o balanceamento, DEC-072); ligar a busca e a IA, nível 2; desligar continua num toque. Em 16/10/2026, a DEC-085 fechou a brecha da ação sem nível: ela é recusada (antes seguia como nível 1).
 - **Código antigo:** —
 - **Origem:** redesenho da Central, aprovado pelo Jean e pelo revisor em 15/10/2026 (respostas 1, 3, 4, 5, 6 e 7).
 - **Mapa:** [central](mapa/central.md), [central-design](mapa/central-design.md), [banco](mapa/banco.md)
@@ -1523,7 +1527,8 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   (ela não copia enquanto houver publicação vermelha; `conferir_publicacao.mjs`).
 - **Descartado:** tirar do 04 o caminho para o 54 até a prospecção ligar (opção B: os botões de número não
   funcionariam); deixar o relógio do 54 ativo (rodaria sozinho a cada 5 minutos com a prospecção desligada).
-- **Situação:** vigente. Substitui o ponto 9 do mapa de marketing (PR 1).
+- **Situação:** vigente. Substitui o ponto 9 do mapa de marketing (PR 1). A parte do relógio do 54 (desativado e recusado
+  pelo `verificar.mjs`) foi **substituída por DEC-084** em 16/10/2026; a do sub-workflow publicado continua.
 - **Código antigo:** —
 - **Origem:** falha da publicação do #120; escolha do Jean (opção A).
 - **Mapa:** [marketing](mapa/marketing.md), [sistema](mapa/sistema.md)
@@ -1618,6 +1623,72 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** revisão da v10 pelo Jean e pelo revisor (15/10/2026); `rxsync` #47; PR B no `rxsync-sistema`.
 - **Mapa:** [marketing](mapa/marketing.md), [site](mapa/site.md), [central](mapa/central.md), [banco](mapa/banco.md)
+
+### DEC-084
+**Prospecção ligada: workflows 50 a 54 publicados e o relógio do 54 religado, com as chaves desligadas e sem chamada de fora**
+- **Data:** 16/10/2026.
+- **Decisão:**
+  - os workflows **50, 51, 52 e 53** ficam publicados (`"active": true`) e o nó "A cada 5 minutos" do **54** volta a ficar
+    ativo. As chaves `prosp_busca`, `prosp_ia` e `prosp_disparo` continuam **NAO**: o Jean liga pela Central;
+  - com as três chaves desligadas, nenhum workflow da prospecção chama o SerpAPI, a Evolution ou a OpenAI sozinho: a
+    busca (50), o lote (51), a IA pendente (52), a classificação (53) já esperavam a chave; agora a vigia e o teste do
+    token do 54 também (`rx_prosp_chaves_ligadas`, `sql/035`). Os avisos da fila vão para o 02 (Telegram, só códigos);
+  - exceção de propósito: um lead que já recebeu mensagem e responde SAIR recebe a confirmação curta pela Evolution,
+    com ou sem chave (DEC-073); sem disparo, não há lead nessa situação;
+  - o `verificar.mjs` troca a regra do relógio (DEC-080): o relógio do 54 pode ficar ativo, mas logo depois dele só pode vir
+    um nó Postgres com uma das três funções fixas (vigia, teste do token, avisos), e a vigia e o teste do token precisam
+    conferir as chaves na última versão do SQL;
+  - com o relógio ligado e uma chave ligada, o teste do token volta a ser feito pelo 54 antes do primeiro envio (a DEC-081
+    continua valendo como segunda conferência);
+  - a publicação foi simulada antes num n8n de mentira com o estado da `main` (o que recusa ligar quem chama sub-workflow
+    desligado e, num segundo modo, recusa desligar sub-workflow em uso): os 5 sobem ligados e o 04 não é mexido.
+- **Por quê:** fechar a parte de código: deixar o motor pronto para o Jean ligar pela Central, sem nada rodando à toa.
+- **Descartado:** ligar as chaves junto; deixar o relógio do 54 desativado (os avisos ficariam na fila e um número que
+  cai não pausaria os conjuntos sozinho).
+- **Situação:** vigente. Substitui a parte do relógio da DEC-080.
+- **Código antigo:** —
+- **Origem:** pedido do Jean (16/10/2026, "PR 1: ligar a prospecção, só os workflows").
+- **Mapa:** [marketing](mapa/marketing.md), [sistema](mapa/sistema.md)
+
+### DEC-085
+**Central: ação de edição sem nível é recusada**
+- **Data:** 16/10/2026.
+- **Decisão:** a `rx_central` recusa (`sem_nivel: true`) qualquer ação que não tenha nível em `rx_central_niveis()` e não
+  esteja na lista fixa de leituras (`rx_central_leituras()`: as telas, a ficha sensível e as leituras da prospecção). Antes,
+  uma edição sem nível seguia como nível 1 (sem confirmação). Uma ação nova de edição precisa de nível no SQL.
+- **Por quê:** o nível é a proteção da DEC-066; esquecer o nível de uma ação nova não pode virar "sem confirmação".
+- **Descartado:** tratar a ação sem nível como nível 3 (esconderia o esquecimento); conferir só no `verificar.mjs`.
+- **Situação:** vigente. Completa a DEC-066.
+- **Código antigo:** —
+- **Origem:** pedido do Jean (16/10/2026).
+- **Mapa:** [central](mapa/central.md)
+
+### DEC-086
+**Crescimento: as origens da prospecção numa linha só, "Prospecção"**
+- **Data:** 16/10/2026.
+- **Decisão:** em Análise › Crescimento (funil completo), toda origem que começa com "prospeccao" vira uma linha só,
+  "Prospecção" (`rx_central_origem_grupo`). O cadastro continua com o código no `_origem` ("prospeccao PX-XXXXX"),
+  usado pelo 53 para saber de qual lead veio.
+- **Por quê:** ponto de atenção do mapa de marketing: uma linha por lead deixaria a contagem ilegível.
+- **Descartado:** gravar só "prospeccao" no cadastro (o 53 perderia o lead).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** pedido do Jean (16/10/2026).
+- **Mapa:** [central](mapa/central.md), [marketing](mapa/marketing.md)
+
+### DEC-087
+**Central: sinal de vida do 52 e do 53 e o disparo segurado**
+- **Data:** 16/10/2026.
+- **Decisão:** a tela inicial da prospecção (`prosp_inicio`, em `resultados.motor`) e os Ajustes (`config`, em
+  `prosp_motor`) devolvem `rx_prosp_motor()`: quando o 52 e o 53 rodaram pela última vez, se o disparo está ligado (as
+  três chaves) e se está **segurado** por falta de sinal, com quem parou e desde quando (52: 30 minutos; 53: 48 horas,
+  como a DEC-083). A página mostra isso no PR do site que vem depois.
+- **Por quê:** com o disparo ligado e o 52 ou o 53 parados, a Central dizia "disparo ligado" e nada saía.
+- **Descartado:** avisar só no Telegram.
+- **Situação:** vigente. O site mostra no PR seguinte (DEC-003).
+- **Código antigo:** —
+- **Origem:** pedido do Jean (16/10/2026).
+- **Mapa:** [central](mapa/central.md), [marketing](mapa/marketing.md)
 
 ---
 

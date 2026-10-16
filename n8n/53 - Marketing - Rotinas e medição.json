@@ -1,7 +1,7 @@
 {
   "id": "Dst4mDafu3vRHmvj",
   "name": "53 - Marketing - Rotinas e medição",
-  "active": false,
+  "active": true,
   "nodes": [
     {
       "id": "efdb1e74-7045-4fe0-aa6d-09606b5de01a",
@@ -16,7 +16,7 @@
         "width": 560,
         "height": 560,
         "color": 4,
-        "content": "## 53 · Rotinas e medição da prospecção (item E: DEC-076 e DEC-082)\n\n**Desligado.**\n\n**A cada 15 minutos:** marca quem virou cadastro ou cliente (número completo ou ?ref=), roda as regras automáticas (pausar, reduzir, avisar; nunca aumentam) e classifica as conversas terminadas com a OpenAI (só com a chave `prosp_ia`). A classificação vai SEM telefone, nome ou código (listas fixas: etapa, objeções, motivo).\n\n**Todo dia às 3h40:** foto de ontem (prosp_indicadores_dia, com detalhamento por hora, dia da semana, nicho, cidade, faixa da nota e categoria), prazos de guarda (90, 180 e 30 dias; 25 meses só sem texto e sem contato) e o resumo de ontem no Telegram (vendas, só números).\n\nOs avisos vão para a fila `prosp_avisos`; quem manda ao Telegram é o 54 (com o relógio desativado, eles esperam na fila e aparecem na Central). Não guarda execuções. Mapa: `docs/mapa/marketing.md`."
+        "content": "## 53 · Rotinas e medição da prospecção (item E: DEC-076 e DEC-082)\n\n**Ligado (DEC-084).** A classificação só chama a OpenAI com a chave `prosp_ia`; a rotina do dia deixa o sinal de vida do 53 (DEC-083).\n\n**A cada 15 minutos:** marca quem virou cadastro ou cliente (número completo ou ?ref=), roda as regras automáticas (pausar, reduzir, avisar; nunca aumentam) e classifica as conversas terminadas com a OpenAI (só com a chave `prosp_ia`). A classificação vai SEM telefone, nome ou código (listas fixas: etapa, objeções, motivo).\n\n**Todo dia às 3h40:** foto de ontem (prosp_indicadores_dia, com detalhamento por hora, dia da semana, nicho, cidade, faixa da nota e categoria), prazos de guarda (90, 180 e 30 dias; 25 meses só sem texto e sem contato) e o resumo de ontem no Telegram (vendas, só números).\n\nOs avisos vão para a fila `prosp_avisos`; quem manda ao Telegram é o 54 (com o relógio desativado, eles esperam na fila e aparecem na Central). Não guarda execuções. Mapa: `docs/mapa/marketing.md`."
       }
     },
     {

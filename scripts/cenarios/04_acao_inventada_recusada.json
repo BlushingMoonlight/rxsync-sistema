@@ -1,0 +1,31 @@
+{
+  "_sobre": "Workflow 04 · ação inventada (sql/035, DEC-085) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Uma ação que não é leitura nem tem nível (\"cliente_apagar_tudo\") é recusada: o Porteiro do 04 já barra (lista fechada) e, se passasse, o banco também recusaria (sem nível e fora das leituras). Nada muda no cadastro.",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "cliente_apagar_tudo",
+        "dados": {
+          "cliente_id": "CLI-TESTE-ESS",
+          "confirmacao": "CONFIRMAR"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true,
+  "_espera": [
+    "Ação inválida.",
+    "\"existe\":true"
+  ],
+  "_nao_espera": [
+    "\"ok\":true"
+  ],
+  "_depois_sql": "SELECT EXISTS (SELECT 1 FROM cadastro WHERE cliente_id = 'CLI-TESTE-ESS') AS existe"
+}

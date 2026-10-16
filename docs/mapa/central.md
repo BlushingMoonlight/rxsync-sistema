@@ -111,7 +111,7 @@ manda a página para a tela de entrada; `desligada: true` + `chave` dizem que a 
 | `entrar_codigo` | não | `desafio`, `codigo` (6) | `sessao` (`recomecar: true` quando o código venceu, já foi usado ou errou 5 vezes) |
 | `senha_pedir` | não | `email` | `desafio`, `mensagem` (a mesma com qualquer e-mail; o código vai só para o Telegram) |
 | `senha_nova` | não | `desafio`, `codigo` (6), `senha` (12 ou mais) | `sessao` (todas as outras sessões terminam) |
-| `config` | sim | — | `chaves` (todas, com `valor`, `descricao`, `fase`, `so_por_sql`), `sessao` e `niveis` (a tabela de níveis de confirmação, DEC-066) |
+| `config` | sim | — | `chaves` (todas, com `valor`, `descricao`, `fase`, `so_por_sql`), `sessao`, `niveis` (a tabela de níveis de confirmação, DEC-066) e `prosp_motor` (sinal de vida do 52 e do 53 e o disparo segurado, `sql/035`, DEC-087) |
 | `ligar_chave` | sim | `chave`, `valor` (SIM ou NAO); num toque, sem CONFIRMAR (DEC-066) | `chave`, `antes`, `depois` (chave "só por SQL" é recusada) |
 | `sair`, `sair_todos` | sim | — | `sair: true` |
 | `encerrar_sessao` | sim | `id` | — |
@@ -124,7 +124,7 @@ manda a página para a tela de entrada; `desligada: true` + `chave` dizem que a 
 | `avisos` | sim | `categoria`?, `cliente_id`? | `dados.avisos` (200 últimos), `dados.por_categoria_7d` |
 | `funil` | sim | — | `dados` (30 dias por dia, totais e 50 últimos pedidos de demonstração) |
 | `sessoes` | sim | — | `dados.sessoes`, `dados.senha_trocada_em` |
-| `funil_completo` | sim | — | `dados` (90 dias, origem e especialidade do mini teste, origem dos cadastros, conversão, tempo até o go-live, parados, onboarding vencido) |
+| `funil_completo` | sim | — | `dados` (90 dias, origem e especialidade do mini teste, origem dos cadastros, com as da prospecção numa linha só, "Prospecção" (`rx_central_origem_grupo`, DEC-086), conversão, tempo até o go-live, parados, onboarding vencido) |
 | `registro` | sim | — | `dados.registro` (300 últimos) |
 | `chaves_api` | sim | — | `dados.chaves` (com uso de 7 dias), `dados.chaves_desconhecidas_7d` |
 | `agregados` | sim | — | `dados.clinicas` (contagens e médias por clínica) |
@@ -167,7 +167,9 @@ depois; CPF e CNPJ mascarados) e avisa no Telegram. As de plano e cobrança vale
 ## Níveis de confirmação (DEC-066, `sql/030`)
 
 O servidor confere o nível antes de qualquer edição (`rx_central_nivel` e `rx_central_conferir_nivel`); a tabela é uma só
-(`rx_central_niveis`, devolvida pela ação `config`). O `verificar.mjs` acusa uma ação do 04 que mude algo sem nível.
+(`rx_central_niveis`, devolvida pela ação `config`). O `verificar.mjs` acusa uma ação do 04 que mude algo sem nível, e,
+desde o `sql/035` (DEC-085), o banco **recusa** a ação sem nível que não está na lista fixa de leituras
+(`rx_central_leituras`: as telas, a ficha sensível e as leituras da prospecção). Antes, ela seguia como nível 1.
 
 | Nível | O que a página pede | O servidor confere | Ações |
 |---|---|---|---|
@@ -296,3 +298,6 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-071](../decisoes.md#dec-071) · Números de prospecção na mesma Evolution: só o 54 usa a chave geral; IP compartilhado (risco aceito)
 - [DEC-078](../decisoes.md#dec-078) · Central › Marketing: chaves desligadas e níveis (exceção à DEC-066)
 - [DEC-083](../decisoes.md#dec-083) · Política v10 publicada e balanceamento assinado: travas no banco e chaves liberadas; disparo desligado
+- [DEC-085](../decisoes.md#dec-085) · Central: ação de edição sem nível é recusada
+- [DEC-086](../decisoes.md#dec-086) · Crescimento: as origens da prospecção numa linha só
+- [DEC-087](../decisoes.md#dec-087) · Central: sinal de vida do 52 e do 53 e o disparo segurado

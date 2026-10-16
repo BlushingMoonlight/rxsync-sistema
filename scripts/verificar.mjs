@@ -158,10 +158,21 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       const id04 = (() => { try { return JSON.parse(fs.readFileSync(path.join('n8n', '04 - Sistema - Central do administrador.json'), 'utf8')).id; } catch { return ''; } })();
       if (st.callerPolicy !== 'workflowsFromAList' || String(st.callerIds || '') !== id04) erro(`${f}: o 54 só pode ser chamado pelo 04 (callerPolicy workflowsFromAList e callerIds = ${id04})`);
       if (textos.some(t => /fetchInstances|instance\/fetch/i.test(t))) erro(`${f}: o 54 não pode listar instâncias da Evolution`);
-      // O 54 fica publicado (o 04 só chama sub-workflow publicado), então o relógio precisa ficar desativado: ele só roda
-      // quando o 04 chama, com as chaves da prospecção ligadas na Central. O PR que religar o relógio muda esta regra.
-      for (const n of w.nodes.filter(n => /\.(scheduleTrigger|cron|interval)$/.test(n.type) && !n.disabled))
-        erro(`${f}: o relógio "${n.name}" do 54 precisa estar desativado ("disabled": true) enquanto a prospecção estiver desligada; só um PR próprio religa`);
+      // Relógio do 54 ligado (DEC-084, substitui a parte do relógio da DEC-080): o banco decide o que ele faz. Logo depois do
+      // relógio só pode vir um nó Postgres que pergunta a uma das três funções fixas (vigia, teste do token, avisos), e a
+      // vigia e o teste do token só devolvem números com uma chave da prospecção ligada (rx_prosp_chaves_ligadas na última
+      // versão do SQL). Assim, com prosp_busca, prosp_ia e prosp_disparo desligadas, o relógio não chama a Evolution.
+      const FIXAS = /^\s*(--[^\n]*\n\s*)*SELECT \* FROM rx_prosp_(numeros_vigiar|tokens_testar|avisos_pegar)\(\);?\s*$/;
+      for (const r of w.nodes.filter(n => /\.(scheduleTrigger|cron|interval)$/.test(n.type) && !n.disabled))
+        for (const lista of w.connections?.[r.name]?.main || []) for (const c of lista || []) {
+          const n = w.nodes.find(x => x.name === c.node);
+          if (!n || !/postgres$/.test(n.type) || !FIXAS.test(String(n.parameters?.query || '')))
+            erro(`${f}: depois do relógio "${r.name}" do 54 só pode vir um nó Postgres com rx_prosp_numeros_vigiar(), rx_prosp_tokens_testar() ou rx_prosp_avisos_pegar() ("${c.node}")`);
+        }
+      const ultimaVersao = nome => { let t = ''; for (const x of (fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}_.*\.sql$/.test(x)).sort() : []))
+        for (const m of fs.readFileSync(path.join('sql', x), 'utf8').matchAll(new RegExp('FUNCTION ' + nome + '\\(\\)[\\s\\S]*?\\$\\$([\\s\\S]*?)\\$\\$', 'g'))) t = m[1]; return t; };
+      for (const nome of ['rx_prosp_numeros_vigiar', 'rx_prosp_tokens_testar'])
+        if (!/rx_prosp_chaves_ligadas\(\)/.test(ultimaVersao(nome))) erro(`sql/: a ${nome} (última versão) precisa conferir rx_prosp_chaves_ligadas(): com as chaves desligadas, o relógio do 54 não chama a Evolution (DEC-084)`);
       const INST = "\\{\\{ \\$\\('Conferir pedido'\\)\\.first\\(\\)\\.json\\.instancia \\}\\}";
       const PERMITIDAS = [new RegExp('^=https://api\\.rxsync\\.com\\.br/instance/create$'),
         ...['instance/connect/', 'instance/connectionState/', 'instance/logout/', 'instance/delete/', 'webhook/set/'].map(c => new RegExp('^=https://api\\.rxsync\\.com\\.br/' + c.replace(/\//g, '\\/') + INST + '$')),

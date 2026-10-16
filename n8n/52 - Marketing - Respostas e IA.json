@@ -1,7 +1,7 @@
 {
   "id": "8fKRdzaA3d0x9If7",
   "name": "52 - Marketing - Respostas e IA",
-  "active": false,
+  "active": true,
   "nodes": [
     {
       "id": "9a5b7c60-32be-4da8-a1d2-fd315e4ff90c",
@@ -16,7 +16,7 @@
         "width": 560,
         "height": 560,
         "color": 4,
-        "content": "## 52 · Respostas e IA da prospecção (DEC-073, DEC-074, DEC-075)\n\n**Desligado.** A IA só responde com a chave `prosp_ia` (Central) e a da campanha.\n\n**Webhook (WhatsApp)** `/prospeccao-whatsapp`: a Evolution manda os eventos dos números \"prospec-\" (configurado pelo 54). O \"Reduzir evento\" fica só com o necessário; o banco confere a instância e o SEGREDO do cabeçalho `x-rxsync-prospeccao` (resumo guardado pelo 54) antes de gravar qualquer coisa. Remetente que não é lead: ignorado e não gravado. Grupos: ignorados.\n\n**SAIR** (e as palavras de saída): \"não contatar\" para sempre, em todas as campanhas, e uma confirmação curta.\n\n**IA:** espera 20 s (mensagens seguidas viram uma resposta só), monta o pedido no banco (prompt versionado, memória das últimas 20 mensagens, preços oficiais, link com ?ref=) e chama a OpenAI direto (modelo do workflow 10, credencial \"OpenAI account\"), para guardar o consumo. Marcas [INTERESSE] [FECHOU] [HUMANO] [RECUSOU] [SAIR] mudam a situação e avisam (vendas, só códigos). Fora do horário da IA, a rodada de 15 minutos responde depois.\n\n**Webhook (clique)** `/prospeccao-clique`: o site avisa quem abriu o link de contratação (?ref=PX-…).\n\nEnvio pelo token da própria instância. Não guarda execuções. Mapa: `docs/mapa/marketing.md`."
+        "content": "## 52 · Respostas e IA da prospecção (DEC-073, DEC-074, DEC-075)\n\n**Ligado (DEC-084).** A IA só responde com a chave `prosp_ia` (Central) e a da campanha. A rodada de 15 minutos deixa o sinal de vida do 52 (DEC-083).\n\n**Webhook (WhatsApp)** `/prospeccao-whatsapp`: a Evolution manda os eventos dos números \"prospec-\" (configurado pelo 54). O \"Reduzir evento\" fica só com o necessário; o banco confere a instância e o SEGREDO do cabeçalho `x-rxsync-prospeccao` (resumo guardado pelo 54) antes de gravar qualquer coisa. Remetente que não é lead: ignorado e não gravado. Grupos: ignorados.\n\n**SAIR** (e as palavras de saída): \"não contatar\" para sempre, em todas as campanhas, e uma confirmação curta.\n\n**IA:** espera 20 s (mensagens seguidas viram uma resposta só), monta o pedido no banco (prompt versionado, memória das últimas 20 mensagens, preços oficiais, link com ?ref=) e chama a OpenAI direto (modelo do workflow 10, credencial \"OpenAI account\"), para guardar o consumo. Marcas [INTERESSE] [FECHOU] [HUMANO] [RECUSOU] [SAIR] mudam a situação e avisam (vendas, só códigos). Fora do horário da IA, a rodada de 15 minutos responde depois.\n\n**Webhook (clique)** `/prospeccao-clique`: o site avisa quem abriu o link de contratação (?ref=PX-…).\n\nEnvio pelo token da própria instância. Não guarda execuções. Mapa: `docs/mapa/marketing.md`."
       }
     },
     {
