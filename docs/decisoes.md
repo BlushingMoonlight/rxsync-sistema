@@ -1685,7 +1685,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   como a DEC-083). A página mostra isso no PR do site que vem depois.
 - **Por quê:** com o disparo ligado e o 52 ou o 53 parados, a Central dizia "disparo ligado" e nada saía.
 - **Descartado:** avisar só no Telegram.
-- **Situação:** vigente. O site mostra no PR seguinte (DEC-003).
+- **Situação:** vigente. O site mostra desde o `rxsync` #48 (16/10/2026): cartão Sinal de vida na prospecção e nos Ajustes.
 - **Código antigo:** —
 - **Origem:** pedido do Jean (16/10/2026).
 - **Mapa:** [central](mapa/central.md), [marketing](mapa/marketing.md)
