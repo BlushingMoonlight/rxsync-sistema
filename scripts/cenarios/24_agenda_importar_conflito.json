@@ -1,0 +1,57 @@
+{
+  "_sobre": "Workflow 24, agenda_importar com horário em conflito (DEC-093): a pag-ess já tem uma consulta em 10/11/2026 das 09:00 às 09:30 (Brasília); a linha é às 09:10, outro paciente. Esperado: conflito na lista de erros (para o relatório em CSV), nada gravado. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"INSERT INTO agendamentos (cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por) VALUES ('pag-ess', 'Já marcada', '11900001111', 'Consulta', '2026-11-10 12:00+00', '2026-11-10 12:30+00', 'confirmado', 'manual')\")",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_importar",
+        "token": "PAGESSENCIALPAGESSENCIALPAG1",
+        "dados": {
+          "gravar": true,
+          "linhas": [
+            {
+              "linha": "2",
+              "inicio": "2026-11-10 09:10",
+              "nome": "Gil",
+              "telefone": "11933336666"
+            }
+          ]
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Agenda Postgres",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_importar",
+          "token": "PAGESSENCIALPAGESSENCIALPAG1",
+          "dados": {
+            "gravar": true,
+            "linhas": [
+              {
+                "linha": "2",
+                "inicio": "2026-11-10 09:10",
+                "nome": "Gil",
+                "telefone": "11933336666"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"conflitos\":1",
+    "conflito de horário com outra consulta",
+    "\"gravadas\":\"0\""
+  ],
+  "_depois_sql": "SELECT count(*) AS gravadas FROM agendamentos WHERE importacao_agenda_id IS NOT NULL"
+}

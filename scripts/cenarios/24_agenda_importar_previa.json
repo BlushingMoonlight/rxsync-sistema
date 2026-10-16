@@ -1,0 +1,124 @@
+{
+  "_sobre": "Workflow 24, agenda_importar prévia (DEC-093, sql/039), clínica do Essencial (vale para todos os planos): 5 linhas. Esperado: 2 novas (uma futura, uma passada cancelada como histórico), 1 repetida no lote, 2 erros (cancelada futura fica fora; data em formato errado), 1 paciente receberia lembrete; nada gravado. As colunas que não são da lista fechada (observação, CPF) não passam. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql)",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_importar",
+        "token": "PAGESSENCIALPAGESSENCIALPAG1",
+        "dados": {
+          "gravar": false,
+          "lembretes": false,
+          "linhas": [
+            {
+              "linha": "2",
+              "inicio": "2026-11-03 09:00",
+              "nome": "Ana Nova",
+              "telefone": "(11) 98888-1111",
+              "servico": "Consulta",
+              "observacao": "queixa: dor",
+              "cpf": "12345678900"
+            },
+            {
+              "linha": "3",
+              "inicio": "2026-11-03 09:00",
+              "nome": "Ana Nova",
+              "telefone": "11988881111"
+            },
+            {
+              "linha": "4",
+              "inicio": "2026-03-01 10:00",
+              "nome": "Bia Passada",
+              "telefone": "11977772222",
+              "cancelada": true
+            },
+            {
+              "linha": "5",
+              "inicio": "2026-12-01 10:00",
+              "nome": "Caio",
+              "telefone": "11966663333",
+              "cancelada": true
+            },
+            {
+              "linha": "6",
+              "inicio": "31/12/2026 10:00",
+              "nome": "Dani",
+              "telefone": "11955554444"
+            }
+          ]
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Agenda Postgres",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_importar",
+          "token": "PAGESSENCIALPAGESSENCIALPAG1",
+          "dados": {
+            "gravar": false,
+            "lembretes": false,
+            "linhas": [
+              {
+                "linha": "2",
+                "inicio": "2026-11-03 09:00",
+                "nome": "Ana Nova",
+                "telefone": "(11) 98888-1111",
+                "servico": "Consulta",
+                "observacao": "queixa: dor",
+                "cpf": "12345678900"
+              },
+              {
+                "linha": "3",
+                "inicio": "2026-11-03 09:00",
+                "nome": "Ana Nova",
+                "telefone": "11988881111"
+              },
+              {
+                "linha": "4",
+                "inicio": "2026-03-01 10:00",
+                "nome": "Bia Passada",
+                "telefone": "11977772222",
+                "cancelada": true
+              },
+              {
+                "linha": "5",
+                "inicio": "2026-12-01 10:00",
+                "nome": "Caio",
+                "telefone": "11966663333",
+                "cancelada": true
+              },
+              {
+                "linha": "6",
+                "inicio": "31/12/2026 10:00",
+                "nome": "Dani",
+                "telefone": "11955554444"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"novas\":2",
+    "\"repetidas\":1",
+    "\"erros\":2",
+    "\"pacientes_lembrete\":1",
+    "cancelada futura (fica fora)",
+    "\"gravadas\":\"0\""
+  ],
+  "_nao_espera": [
+    "queixa",
+    "12345678900"
+  ],
+  "_depois_sql": "SELECT count(*) AS gravadas FROM agendamentos WHERE importacao_agenda_id IS NOT NULL"
+}

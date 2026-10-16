@@ -1,0 +1,16 @@
+{
+  "_sobre": "Workflow 11, lembretes (DEC-093): a consulta 9601 foi importada sem lembrete (lembrete_desligado). Esperado: ela não entra em \"Consultas a lembrar\". (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE agendamentos SET lembrete_desligado = true, inicio = now() + interval '20 hours', fim = now() + interval '20 hours 30 min' WHERE id = 9601\")",
+  "inicio": "Consultas a lembrar",
+  "itens": [
+    {
+      "ids_lembrete": [
+        "pag-ess"
+      ]
+    }
+  ],
+  "ate": "Consultas a lembrar",
+  "fixos": {},
+  "_espera": [
+    "Saída de \"Consultas a lembrar\" (0 item(ns))"
+  ]
+}

@@ -3,7 +3,7 @@
 [← Mapa](README.md)
 
 Todas as tabelas e funções do Postgres da RXSync, de onde vem cada uma (`sql/historico/`, `instalacao/` e `sql/001` a
-`sql/038`), quem lê, quem grava e como elas se ligam.
+`sql/039`), quem lê, quem grava e como elas se ligam.
 
 **Como ler:**
 
@@ -223,11 +223,12 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `cadastro` | Uma linha por clínica: contrato, etapa, configuração da assistente e cobrança | historico/11 (+ 005, 006, 008, 009, 010, 017, 020) | 20 a 25, 30, 31 | quase todos os workflows | nunca; no fim fica com `status = 'Dados apagados'` e os dados de operação limpos (25 e 31) |
 | `faq` | Perguntas e respostas da clínica | historico/11 | 22 (insere), 23 (liga), 25 e 31 (esvaziam) | 10, 23, 25, 31 | esvaziada no fim (25 e 31), a linha fica |
 | `nichos` | Roteiro e termos por tipo de negócio | historico/11 | ninguém (Adminer) | 10 | — |
-| `agendamentos` | Consultas e bloqueios; desde o `sql/037`, também se está paga (`pago_em`, `pago_origem`, `pago_herdado_de`) e quando a IA mandou o link de pagamento | historico/01, 07, 09 (+ 007, 010, 013, 021, 037) | 10, 11, 12, 24; 03 corta o trecho da pré-consulta do briefing | 03, 10, 11, 12, 13, 14, 24, 26 | fim do teste ou do contrato (`rx_clinica_apagar`); exclusão no painel |
+| `agendamentos` | Consultas e bloqueios; desde o `sql/037`, também se está paga (`pago_em`, `pago_origem`, `pago_herdado_de`) e quando a IA mandou o link de pagamento; desde o `sql/039`, de qual importação veio e se o lembrete está desligado | historico/01, 07, 09 (+ 007, 010, 013, 021, 037, 039) | 10, 11, 12, 24; 03 corta o trecho da pré-consulta do briefing | 03, 10, 11, 12, 13, 14, 24, 26 | fim do teste ou do contrato (`rx_clinica_apagar`); exclusão no painel |
 | `grade_horarios` | Grade da clínica | historico/02 | 12, 22, 24 | 10, 24; `rx_na_grade` | fim do teste ou do contrato |
 | `fila_espera` | Lista de espera | historico/03 (+ 010, 015, 016) | 10, 11 | 10, 11, 24 | fim do teste ou do contrato; exclusão do paciente |
 | `feriados_regras` | Regras de feriado | historico/10 | ninguém (só o próprio SQL) | 24; `feriado_nome` | — |
 | `feriados_config` | Feriados de cada clínica | historico/10 | 24 | 24; `feriado_nome` | fim do teste ou do contrato |
+| `importacoes_agenda` | Importações da agenda por planilha (só contagens), com a escolha do lembrete e a importação de pacientes ligada | 039 | 24 (`rx_agenda_importar`) | 24 | fim do teste ou do contrato |
 | `integracoes_pagamento` | Asaas DA CLÍNICA (DEC-092): chave cifrada com `chave_integracao`, ambiente, nome da conta, código do aviso, código público e resumo sha256 do token | 038 | 32 (pelas funções) | 32 (pelas funções); `rx_pagamento_dados` | fim do teste ou do contrato; desconectar no painel |
 | `pagamentos_consulta` | Links de pagamento do Asaas da clínica, um por consulta (sem dado do paciente): código, endereço, valor, situação, cobrança paga | 038 | 32 (pelas funções) | 32; `rx_pagamento_dados` | fim do teste ou do contrato |
 | `aceites_documentos` | Aceites de documentos depois da contratação (ex.: Termos v4 ao conectar o Asaas), com IP e navegador; imutável (gatilho) | 038 | 32 (`rx_pagamento_asaas_conectar`) | — | nunca (prova do aceite, como o `aceites_registro`) |
@@ -312,6 +313,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `rx_pagamento_a_enviar` | Consultas que a IA marcou na conversa e que recebem o link agora (herda o "paga" na remarcação antes) | 037 | 10 |
 | `rx_pagamento_herdar` | Remarcação pela IA: a consulta nova herda o "paga" (só com um candidato de cada lado) | 037 | `rx_pagamento_a_enviar` |
 | `rx_agenda_pago` | Marca e desmarca a consulta como paga | 037 | 24 (`agenda_pago`); `rx_pagamento_asaas_confirmar` |
+| `rx_agenda_importar`, `rx_agenda_importacao_desfazer`, `rx_agenda_importacoes` | Importação da agenda (DEC-093): prévia e gravação de até 500 linhas, desfazer em 7 dias, lista | 039 | 24 |
 | `rx_pagamento_dados` | O que vale para o pagamento da consulta: `{modo: asaas \| fixo, link, valor}` (DEC-092); a `rx_pagamento_link` passa a ler dela | 038 | `rx_pagamento_link`, `rx_pagamento_a_enviar`, funções do 32 |
 | `rx_valor_dinheiro` | "350", "350,00" ou "350.00" para número, sem dar erro | 038 | `rx_pagamento_dados` |
 | `rx_pagamento_asaas_painel`, `rx_pagamento_asaas_situacao`, `rx_pagamento_asaas_conectar`, `rx_pagamento_asaas_desconectar`, `rx_pagamento_asaas_ambiente` | Painel do Asaas da clínica: achar pelo token, situação (sem a chave), conectar (chave cifrada + aceite), desconectar | 038 | 32 |
@@ -326,7 +328,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `rx_aviso_ligado` | A clínica pode receber avisos agora? | 021 (+ 029: `rx_plano_enterprise`) | 27; `rx_aviso_registrar`; gatilho |
 | `rx_aviso_registrar` | Põe um aviso na fila, nunca dá erro | 021 | 10, 28; `rx_paciente_juntar`, `rx_paciente_excluir` |
 | `rx_aviso_iso`, `rx_aviso_consulta` | Data no fuso da clínica e dados mínimos da consulta para o aviso | 021 | gatilho; `rx_api_mensagem` |
-| `rx_aviso_agenda` | Função do gatilho de `agendamentos` | 021 | gatilhos `rx_aviso_agenda_insert` e `rx_aviso_agenda_update` |
+| `rx_aviso_agenda` | Função do gatilho de `agendamentos` (desde o 039, ignora a consulta que entra por importação) | 021 (+ 039) | gatilhos `rx_aviso_agenda_insert` e `rx_aviso_agenda_update` |
 | `rx_reservar_envio`, `rx_marcar_envio` | Intervalo mínimo entre mensagens que a clínica inicia | 022 | 14, 28 |
 | `rx_nao_contatar` | O telefone pediu SAIR? | 022 | 28; `rx_api_mensagem` |
 | `rx_api_mensagem` | Pede e consulta mensagem pela API (limite, SAIR, repetição) | 022 (+ 029: `envio_limite_dia`) | 26 |
@@ -340,7 +342,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `rx_paciente_juntar` | Junta dois pacientes | 026 | `rx_paciente_painel` |
 | `rx_paciente_excluir` | Exclui o paciente e anonimiza as consultas passadas | 026 | `rx_paciente_painel` |
 | `rx_paciente_painel` | Todas as ações da aba Pacientes | 026 | 24 (também pelo 13, `ver_paciente`) |
-| `rx_clinica_apagar` | Apaga todos os dados da clínica, menos o `cadastro` e a `faq` (e as provas de aceite) | 026 (+ 038: chave e links do Asaas da clínica) | 25, 31 |
+| `rx_clinica_apagar` | Apaga todos os dados da clínica, menos o `cadastro` e a `faq` (e as provas de aceite) | 026 (+ 038: chave e links do Asaas da clínica; + 039: importações da agenda) | 25, 31 |
 | `rx_central` | Todas as ações da Central que não mandam código (código digitado, senha nova, chaves num toque, telas, edições com o nível de confirmação conferido, sair) | 027 (+ 028, 029, 030) | 04 |
 | `rx_central_preparar`, `rx_central_envio` | Entrar (e-mail + senha) e "Esqueci a senha": bloqueio, limites, sorteio do código; depois do Telegram, devolve o desafio ou cancela o código | 027 (+ 028) | 04 |
 | `rx_central_novo_codigo`, `rx_central_codigo_conferir`, `rx_central_senha_limite` | Sorteia e confere o código de 6 dígitos; limites de "Esqueci a senha" | 028 | funções da Central |
@@ -468,3 +470,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-076](../decisoes.md#dec-076) · Medição da prospecção: o que cada mensagem guarda, funil e classificação sem telefone
 - [DEC-091](../decisoes.md#dec-091) · Link de pagamento fixo, marcação de "paga" e filtro de não pagas
 - [DEC-092](../decisoes.md#dec-092) · Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31
+- [DEC-093](../decisoes.md#dec-093) · Importação da agenda por planilha, no molde da DEC-040

@@ -71,7 +71,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- link_pagamento (DEC-091, sql/037): o link da consulta ainda não paga, só se a clínica ligou \"mandar também no lembrete\";\n-- vazio = o lembrete sai como sempre. A regra fica na rx_pagamento_link (a mesma do workflow 10).\nSELECT a.id, a.cliente_id, a.nome_paciente, a.telefone_paciente, a.servico, a.inicio, a.criado_em, a.conversa_id, a.conta_id,\n       a.lembretes_enviados, a.presenca_confirmada, rx_pagamento_link(a.cliente_id, a.id, true) AS link_pagamento\nFROM agendamentos a\nWHERE a.status = 'confirmado' AND COALESCE(a.servico, '') <> 'BLOQUEIO' AND a.inicio > now() AND a.inicio < now() + interval '75 hours'\n  AND a.cliente_id = ANY($1::text[])\nORDER BY a.inicio LIMIT 1000;",
+        "query": "-- link_pagamento (DEC-091, sql/037): o link da consulta ainda não paga, só se a clínica ligou \"mandar também no lembrete\";\n-- vazio = o lembrete sai como sempre. A regra fica na rx_pagamento_link (a mesma do workflow 10).\nSELECT a.id, a.cliente_id, a.nome_paciente, a.telefone_paciente, a.servico, a.inicio, a.criado_em, a.conversa_id, a.conta_id,\n       a.lembretes_enviados, a.presenca_confirmada, rx_pagamento_link(a.cliente_id, a.id, true) AS link_pagamento\nFROM agendamentos a\nWHERE a.status = 'confirmado' AND COALESCE(a.servico, '') <> 'BLOQUEIO' AND a.inicio > now() AND a.inicio < now() + interval '75 hours'\n  AND NOT a.lembrete_desligado   -- importada sem lembrete (sql/039, DEC-093)\n  AND a.cliente_id = ANY($1::text[])\nORDER BY a.inicio LIMIT 1000;",
         "options": {
           "queryReplacement": "={{ [ $json.ids_lembrete ] }}"
         }
