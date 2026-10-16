@@ -1,0 +1,42 @@
+{
+  "_sobre": "Workflow 24, agenda_medico_funcao no Essencial (sem o recurso médicos): Esperado: recusa pelo plano (como as outras ações de médicos, DEC-063). (antes: psql -f scripts/cenarios/10_pagamento_dados.sql)",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_medico_funcao",
+        "token": "PAGESSENCIALPAGESSENCIALPAG1",
+        "dados": {
+          "medico_id": "9701",
+          "funcao": "paga_consultorio",
+          "ligado": true
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Agenda Postgres",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_medico_funcao",
+          "token": "PAGESSENCIALPAGESSENCIALPAG1",
+          "dados": {
+            "medico_id": "9701",
+            "funcao": "paga_consultorio",
+            "ligado": true
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"erro\":\"plano\""
+  ]
+}

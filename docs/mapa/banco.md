@@ -3,7 +3,7 @@
 [← Mapa](README.md)
 
 Todas as tabelas e funções do Postgres da RXSync, de onde vem cada uma (`sql/historico/`, `instalacao/` e `sql/001` a
-`sql/036`), quem lê, quem grava e como elas se ligam.
+`sql/037`), quem lê, quem grava e como elas se ligam.
 
 **Como ler:**
 
@@ -105,9 +105,9 @@ erDiagram
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| `medicos` | `tipos_consulta` | Tipos de consulta de cada médico: nome, duração (5 a 480 min) e prazo de retorno (1 a 730 dias). |
+| `medicos` | `tipos_consulta` | Tipos de consulta de cada médico: nome, duração (5 a 480 min), prazo de retorno (1 a 730 dias) e link de pagamento próprio (`sql/037`; vazio = link geral). |
 | `medicos` | `grade_medicos` | A grade de cada médico. Grade vazia = sem atendimento (regra de 10/10/2026; o `sql/011` copiou a grade da clínica para quem já existia). |
-| `medicos` | `funcoes_medico` | Liga/desliga por médico. Hoje só `agendamento` (a IA marca com este médico); sem linha = ligado. |
+| `medicos` | `funcoes_medico` | Liga/desliga por médico: `agendamento` (a IA marca com este médico; sem linha = ligado) e `paga_consultorio` (a IA não manda o link de pagamento das consultas deste médico; sem linha = desligado; `sql/037`, DEC-091). |
 | `medicos` | `agendamentos` | De qual médico é a consulta ou o bloqueio. Vazio = da clínica inteira. Sem chave estrangeira. |
 | `tipos_consulta` | `agendamentos` | O tipo da consulta; a duração dele define o fim. |
 | `tipos_consulta` | `perguntas_preconsulta` | Perguntas de um tipo de consulta; sem tipo = pergunta geral da clínica. |
@@ -208,7 +208,8 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | WhatsApp e acesso | `instancia_evolution` e `token_conexao` (22); `inbox_id`, `inbox_id_whatsapp`, `inbox_id_teste`, `website_token`, `numero_whatsapp`, `data_golive`, `token_autoedicao`, `trial_fim` | 22, 23 (e limpos pelo 25 e 31 ao apagar os dados) |
 | Conteúdo da assistente | `nome_exibicao`, `servicos`, `profissionais`, `politica_*`, `tom_de_voz`, `restricoes`, `nunca_dizer`, `gatilhos_*`, `mensagem_fora_horario`, `whatsapp_alerta`, `numeros_sem_ia`, `catalogo_de_vendas`, `resp_tecnico_*`, `aprovacao_*` | 22 (onboarding); 24 (painel, inclusive pelo 13 e pelo 26) |
 | Regras da agenda | `fuso_horario`, `duracao_padrao_min`, `antecedencia_minima_h`, `janela_agendamento_dias`, `buffer_min`, `lembrete_horarios`, `followup_horas`, `pausa_humano_horas`, `link_agendamento*` | 22, 24 |
-| Liga/desliga das funções | 15 colunas `func_*`: documentos, agendamento, briefing, lembretes, fila, feriados, reservio, regras_linguagem (entram `SIM`); reconhecer, tipo_visita, empilhamento, medicos, preconsulta, retorno, reativacao (entram vazias) | 24 (criadas em `sql/006`, `008`, `009`, `010`, `017` e `020`) |
+| Liga/desliga das funções | 16 colunas `func_*`: documentos, agendamento, briefing, lembretes, fila, feriados, reservio, regras_linguagem (entram `SIM`); reconhecer, tipo_visita, empilhamento, medicos, preconsulta, retorno, reativacao, pagamento_link (entram vazias) | 24 (criadas em `sql/006`, `008`, `009`, `010`, `017`, `020` e `037`) |
+| Link de pagamento (DEC-091) | `pagamento_link` (link geral, só https), `pagamento_texto` (frase que vai junto, até 300 letras), `pagamento_no_lembrete` (`SIM` = o lembrete leva o link) | 24 (`sql/037`) |
 | Pesquisa e relacionamento | `pesquisa_ativa`, `pesquisa_horas`, `pesquisa_nota_minima`, `link_avaliacao_google`, `retorno_prazo_dias`, `reativacao_dias`, `relac_limite_dia` | 24 |
 | Assistente do dono | `assistente_dono_ativa`, `dono_whatsapp`, `dono_pode_editar`, `briefing_horario`, `briefing_dias` | 24 |
 | Só a equipe RXSync | `dono_limite_dia` (vazio = 60), `franquia_mensagens` (vazio = 5.000), `limitar_franquia`, `limite_info_extra` (vazio = pelo plano), `envio_limite_dia` (vazio = 50/200; `sql/029`), `interna` (`SIM` = clínica de teste interna, `sql/005`) | Central (04) ou Adminer |
@@ -222,16 +223,16 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `cadastro` | Uma linha por clínica: contrato, etapa, configuração da assistente e cobrança | historico/11 (+ 005, 006, 008, 009, 010, 017, 020) | 20 a 25, 30, 31 | quase todos os workflows | nunca; no fim fica com `status = 'Dados apagados'` e os dados de operação limpos (25 e 31) |
 | `faq` | Perguntas e respostas da clínica | historico/11 | 22 (insere), 23 (liga), 25 e 31 (esvaziam) | 10, 23, 25, 31 | esvaziada no fim (25 e 31), a linha fica |
 | `nichos` | Roteiro e termos por tipo de negócio | historico/11 | ninguém (Adminer) | 10 | — |
-| `agendamentos` | Consultas e bloqueios | historico/01, 07, 09 (+ 007, 010, 013, 021) | 10, 11, 12, 24; 03 corta o trecho da pré-consulta do briefing | 03, 10, 11, 12, 13, 14, 24, 26 | fim do teste ou do contrato (`rx_clinica_apagar`); exclusão no painel |
+| `agendamentos` | Consultas e bloqueios; desde o `sql/037`, também se está paga (`pago_em`, `pago_origem`, `pago_herdado_de`) e quando a IA mandou o link de pagamento | historico/01, 07, 09 (+ 007, 010, 013, 021, 037) | 10, 11, 12, 24; 03 corta o trecho da pré-consulta do briefing | 03, 10, 11, 12, 13, 14, 24, 26 | fim do teste ou do contrato (`rx_clinica_apagar`); exclusão no painel |
 | `grade_horarios` | Grade da clínica | historico/02 | 12, 22, 24 | 10, 24; `rx_na_grade` | fim do teste ou do contrato |
 | `fila_espera` | Lista de espera | historico/03 (+ 010, 015, 016) | 10, 11 | 10, 11, 24 | fim do teste ou do contrato; exclusão do paciente |
 | `feriados_regras` | Regras de feriado | historico/10 | ninguém (só o próprio SQL) | 24; `feriado_nome` | — |
 | `feriados_config` | Feriados de cada clínica | historico/10 | 24 | 24; `feriado_nome` | fim do teste ou do contrato |
 | `integracoes_agenda` | Integração com o Reservio | historico/09 | 12 | 12, 24; `rx_modo_medicos` | fim do teste ou do contrato; desconectar no painel |
 | `medicos` | Médicos da clínica (remover = desativar) | 010 | 24 | 10, 11, 13, 14, 24, 26 | fim do teste ou do contrato |
-| `tipos_consulta` | Tipos de consulta por médico | 010 | 24 | 10, 11, 13, 14, 24, 26 | fim do teste ou do contrato |
+| `tipos_consulta` | Tipos de consulta por médico (+ link de pagamento, 037) | 010 (+ 037) | 24 | 10, 11, 13, 14, 24, 26 | fim do teste ou do contrato |
 | `grade_medicos` | Grade de cada médico | 010 (+ cópia no 011) | 24 | 10, 13, 24; `rx_na_grade` | fim do teste ou do contrato |
-| `funcoes_medico` | Liga/desliga por médico | 010 | 24 | 24; `rx_medico_agenda` | fim do teste ou do contrato |
+| `funcoes_medico` | Liga/desliga por médico | 010 | 24 | 24; `rx_medico_agenda`; `rx_pagamento_link` | fim do teste ou do contrato |
 | `perguntas_preconsulta` | Perguntas antes de agendar | 017 | 24 | 10, 11, 24 | fim do teste ou do contrato |
 | `respostas_preconsulta` | Respostas do paciente | 017 (+ 018) | 10 | 24, 26 | 03 (90 dias depois da consulta); junto com a consulta; fim do teste ou do contrato |
 | `pacientes` | Cadastro do paciente | 007 (+ 020, 026) | 10, 12, 24 | 10, 11, 14, 24, 26; funções da API | exclusão no painel; fim do teste ou do contrato |
@@ -303,6 +304,11 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `rx_medico_agenda` | A IA pode marcar com este médico? | 012 | 10, 11, 24 |
 | `rx_na_grade` | O horário cabe na grade (da clínica ou do médico)? | 012 | 10, 24 |
 | `rx_ocupado` | Já existe consulta nesse horário? | 012 | 10, 11, 24 |
+| `rx_link_https` | Link aceito (https, sem espaço nem aspas, até 500 letras) ou vazio | 037 | `rx_pagamento_link` |
+| `rx_pagamento_link` | O link de pagamento da consulta (geral, do tipo ou nenhum), pela regra da DEC-091 | 037 | 11; `rx_pagamento_a_enviar` |
+| `rx_pagamento_a_enviar` | Consultas que a IA marcou na conversa e que recebem o link agora (herda o "paga" na remarcação antes) | 037 | 10 |
+| `rx_pagamento_herdar` | Remarcação pela IA: a consulta nova herda o "paga" (só com um candidato de cada lado) | 037 | `rx_pagamento_a_enviar` |
+| `rx_agenda_pago` | Marca e desmarca a consulta como paga | 037 | 24 (`agenda_pago`) |
 | `rx_api_chave_criar`, `rx_api_chave_revogar` | Cria e revoga chave da API | 019 (+ 029: `rx_plano_enterprise`) | equipe no Adminer; Central |
 | `rx_api_autorizar` | Confere a chave, o plano e os limites e registra o uso | 019 (+ 029: `rx_plano_enterprise`) | 26 |
 | `rx_hmac_sha256` | Assinatura HMAC-SHA256 sem extensão | 021 | 27 |
@@ -450,3 +456,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-070](../decisoes.md#dec-070) · Prospecção em Campanha › Conjunto › Anúncio, com versões imutáveis
 - [DEC-073](../decisoes.md#dec-073) · "Não contatar" da prospecção: permanente, para todas as campanhas, só o resumo
 - [DEC-076](../decisoes.md#dec-076) · Medição da prospecção: o que cada mensagem guarda, funil e classificação sem telefone
+- [DEC-091](../decisoes.md#dec-091) · Link de pagamento fixo, marcação de "paga" e filtro de não pagas

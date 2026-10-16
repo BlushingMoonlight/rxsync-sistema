@@ -1,0 +1,48 @@
+{
+  "_sobre": "Workflow 24, agenda_tipo_salvar (DEC-091): a clínica Gestão põe um link no tipo 9801. Esperado: ok e o link novo gravado; a duração continua 30. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql)",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_tipo_salvar",
+        "token": "PAGGESTAOPAGGESTAOPAGGESTAO1",
+        "dados": {
+          "id": "9801",
+          "nome": "Primeira consulta",
+          "duracao_min": 30,
+          "prazo_retorno_dias": "",
+          "link_pagamento": "https://pague.exemplo.com/tipo-novo"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Agenda Postgres",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_tipo_salvar",
+          "token": "PAGGESTAOPAGGESTAOPAGGESTAO1",
+          "dados": {
+            "id": "9801",
+            "nome": "Primeira consulta",
+            "duracao_min": 30,
+            "prazo_retorno_dias": "",
+            "link_pagamento": "https://pague.exemplo.com/tipo-novo"
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "\"link_pagamento\":\"https://pague.exemplo.com/tipo-novo\",\"duracao_min\":30"
+  ],
+  "_depois_sql": "SELECT link_pagamento, duracao_min FROM tipos_consulta WHERE id = 9801"
+}

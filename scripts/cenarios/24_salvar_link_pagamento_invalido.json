@@ -1,0 +1,38 @@
+{
+  "_sobre": "Workflow 24, salvar (DEC-091): link de pagamento sem https://. Esperado: recusa com a mensagem do link de pagamento; nada gravado. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql)",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "salvar",
+        "token": "PAGESSENCIALPAGESSENCIALPAG1",
+        "dados": {
+          "pagamento_link": "http://pague.exemplo.com/x"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Validar e montar",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "salvar",
+          "token": "PAGESSENCIALPAGESSENCIALPAG1",
+          "dados": {
+            "pagamento_link": "http://pague.exemplo.com/x"
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "O link de pagamento precisa começar com https://"
+  ]
+}

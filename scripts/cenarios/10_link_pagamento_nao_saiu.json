@@ -1,0 +1,34 @@
+{
+  "_sobre": "Workflow 10, link de pagamento (DEC-091, sql/037): o Chatwoot não devolveu a mensagem (sem id). Esperado: a consulta 9601 NÃO fica marcada como enviada e nada conta na franquia. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql)",
+  "inicio": "Consultas para pagar",
+  "itens": [
+    {}
+  ],
+  "ate": "Marcar link enviado",
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "pag-ess",
+        "fuso_horario": "America/Sao_Paulo",
+        "pagamento_texto": "Aceitamos Pix ou cartão."
+      }
+    ],
+    "Webhook": [
+      {
+        "body": {
+          "account": {
+            "id": 1
+          },
+          "conversation": {
+            "id": 9501
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"enviado\":false,\"linhas_uso\":\"0\""
+  ],
+  "_nao_espera": [],
+  "_depois_sql": "SELECT id, pagamento_link_enviado_em IS NOT NULL AS enviado, (SELECT count(*) FROM uso_mensagens u WHERE u.cliente_id = 'pag-ess') AS linhas_uso FROM agendamentos WHERE id = 9601"
+}

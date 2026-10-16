@@ -1,0 +1,36 @@
+{
+  "_sobre": "Workflow 10, link de pagamento (DEC-091, sql/037): Gestão no modo médicos (pag-ges), conversa 9502 com duas consultas novas: 9602 com a Dra. Ana, tipo com link próprio, e 9605 com o Dr. Bruno, que recebe no consultório (paga_consultorio). Esperado: só uma mensagem, com o link do TIPO; a 9605 não recebe link. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql)",
+  "inicio": "Consultas para pagar",
+  "itens": [
+    {}
+  ],
+  "ate": "Montar mensagem de pagamento",
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "pag-ges",
+        "fuso_horario": "America/Sao_Paulo",
+        "pagamento_texto": ""
+      }
+    ],
+    "Webhook": [
+      {
+        "body": {
+          "account": {
+            "id": 1
+          },
+          "conversation": {
+            "id": 9502
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "https://pague.exemplo.com/tipo-primeira",
+    "Saída de \"Montar mensagem de pagamento\" (1 item(ns))"
+  ],
+  "_nao_espera": [
+    "geral-g"
+  ]
+}

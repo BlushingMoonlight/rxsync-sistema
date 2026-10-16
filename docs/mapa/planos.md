@@ -61,6 +61,8 @@ flowchart LR
 | Agendamento direto, briefing, lembretes, feriados, Reservio, regras de linguagem | sim (liga/desliga) | sim | sim | botões `func_*` no 10, 11 e 12 |
 | Retomada de conversa parada (follow-up) | sim | sim | sim | `followup_horas` no 10 |
 | Código do paciente e histórico | sim | sim | sim | 10, 12, 24 (sempre) |
+| Link de pagamento geral e marcação de "paga" (DEC-091) | sim (botão, desligado) | sim | sim | `func_pagamento_link`: `rx_pagamento_link` (`sql/037`), 10, 11, 24 |
+| Link de pagamento por tipo e "paga no consultório" por médico | não (só com médicos liberado) | sim (modo médicos, sem Reservio) | sim | `rx_modo_medicos` dentro da `rx_pagamento_link` |
 | Leitura de fotos e PDFs | não | sim | sim | `documentos`: 10 "Ler o documento?" |
 | Lista de espera | não | sim | sim | `fila`: 10 `entrar_na_fila`; 11 "Preparar clientes"; 24 indicadores |
 | Pesquisa de satisfação e convite do Google | não | sim | sim | `pesquisa`: 11 "Preparar clientes"; 10 "Montar avaliação"; 14 "Escolher envios"; painel |
@@ -146,3 +148,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-048](../decisoes.md#dec-048) · Quem decide o preço é o servidor
 - [DEC-063](../decisoes.md#dec-063) · Recursos por clínica: o plano + liberações (rx_recursos); Enterprise não se libera
 - [DEC-064](../decisoes.md#dec-064) · Plano e cobrança pela Central: fila do Asaas, foto diária, preço especial com combinado
+- [DEC-091](../decisoes.md#dec-091) · Link de pagamento fixo, marcação de "paga" e filtro de não pagas
