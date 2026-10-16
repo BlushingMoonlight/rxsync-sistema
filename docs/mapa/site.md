@@ -107,6 +107,9 @@ Só anotações; nada foi corrigido.
    `/demo-log-ver`, tabelas `demo_*` e funções `demo_*` do `sql/025`). Não detalhado. Desde 16/10/2026 (DEC-089), a
    página do escopo tem o botão "Aplicar Pacote V1 · pós-reunião"; o `/demo-salvar` passa a receber o pacote aplicado
    dentro de `marcacoes.pacote` e de `total.pacote`, que a `demo_salvar` já guarda inteiros (sem mudança no 42 nem no SQL).
+   Desde 16/10/2026 (DEC-090), a demonstração usa o nome **AG Melhor Versão** e a identidade visual do Dr. André (logo em
+   `demo/drandrepontes/comum/marca/`, ilustrações em `comum/ilustracoes.js`, app com as abas Início, Evolução e Equipe);
+   o 42 recebe os mesmos eventos (as telas do app mantêm os mesmos ids, mais `#alcool` e `#revista`, que são novas).
 2. **`/email-recebido` sem autenticação.** Qualquer um pode chamar, mas o 41 só confia no que busca no próprio Resend
    pelo `email_id`.
 3. **Nota desatualizada no 40.** Manda rodar `mini_teste.sql` antes de ativar (hoje `sql/historico/08`).
@@ -139,3 +142,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-076](../decisoes.md#dec-076) · Medição da prospecção: o que cada mensagem guarda, funil e classificação sem telefone
 - [DEC-083](../decisoes.md#dec-083) · Política v10 publicada e balanceamento assinado: travas no banco e chaves liberadas; disparo desligado
 - [DEC-089](../decisoes.md#dec-089) · Demonstração: Pacote V1 pós-reunião na página do escopo, sem mudar o escopo
+- [DEC-090](../decisoes.md#dec-090) · Demonstração do Dr. André: nome AG Melhor Versão e identidade visual dele

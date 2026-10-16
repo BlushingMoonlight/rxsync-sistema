@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-090**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-091**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -124,6 +124,7 @@ correspondente.
 | [DEC-087](#dec-087) | Central: sinal de vida do 52 e do 53 e o disparo segurado | vigente | — |
 | [DEC-088](#dec-088) | Públicos na prospecção: a busca e os contatos saem do conjunto, como no Meta Ads | vigente | — |
 | [DEC-089](#dec-089) | Demonstração: Pacote V1 pós-reunião na página do escopo, sem mudar o escopo | vigente | — |
+| [DEC-090](#dec-090) | Demonstração do Dr. André: nome AG Melhor Versão e identidade visual dele | vigente | — |
 
 ## Códigos antigos
 
@@ -1747,6 +1748,29 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente. Site no PR do `rxsync` de 16/10/2026.
 - **Código antigo:** —
 - **Origem:** pedido do Jean (16/10/2026).
+- **Mapa:** [site](mapa/site.md)
+
+### DEC-090
+**Demonstração do Dr. André: nome AG Melhor Versão e identidade visual dele**
+- **Data:** 16/10/2026.
+- **Decisão:**
+  - o cliente do projeto Enterprise passa a ser chamado **AG Melhor Versão** em todo texto atual (site, documentos do
+    `rxsync-enterprise-evoluir` e deste repositório). "Clínica Evoluir" só fica nas entradas antigas do histórico e em
+    nomes técnicos que quebrariam links ou dados salvos: o repositório `rxsync-enterprise-evoluir`, a pasta
+    `demo/drandrepontes`, as chaves de armazenamento, os webhooks e as tabelas `demo_*`;
+  - a demonstração inteira (app do paciente, painel, home, escopo, resumo em PDF, fluxo e questionário) segue a
+    identidade dos prints e do logo enviados pelo Dr. André: estilo padrão "AG claro" (id `clean-claro`) e "AG escuro"
+    (id `clean-escuro`), com Couro e Cyber como opção. Logo em `demo/drandrepontes/comum/marca/` e ilustrações próprias em
+    SVG em `comum/ilustracoes.js` (os desenhos dos prints não foram copiados);
+  - o app do paciente passa a ter 3 abas (Início, Evolução e Equipe); Picadinha e Perfil abrem pelo Início. As regras
+    fixas continuam: o app não calcula dose, o paciente registra só o peso, e os contatos levam ao WhatsApp da clínica
+    por área;
+  - nada muda no n8n nem no banco: o workflow 42 e as tabelas `demo_*` recebem os mesmos dados.
+- **Por quê:** pedido do Dr. André, para o sistema ficar com a cara da marca dele.
+- **Descartado:** renomear o repositório e a pasta do site (quebraria links e marcações salvas).
+- **Situação:** vigente. Site no PR do `rxsync` de 16/10/2026; documentos no PR do `rxsync-enterprise-evoluir`.
+- **Código antigo:** —
+- **Origem:** pedido do Dr. André, repassado pelo Jean (16/10/2026).
 - **Mapa:** [site](mapa/site.md)
 
 ---
