@@ -2425,22 +2425,22 @@
       "name": "Consultas para pagar",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
       "position": [
         3600,
         848
       ],
-      "credentials": {
-        "postgres": {
-          "id": "y4Xsufqpm5xfLr96",
-          "name": "Postgres RXSync"
-        }
-      },
-      "onError": "continueRegularOutput",
       "parameters": {
         "operation": "executeQuery",
         "query": "-- Link de pagamento (DEC-091, sql/037): consultas que a IA marcou NESTA conversa nos últimos 30 minutos e que ainda não\n-- receberam o link. A função herda o pagamento na remarcação e decide o link (geral, do tipo ou nenhum: médico que\n-- recebe no consultório, botão desligado, consulta já paga). O link vem do banco, nunca do Agente IA. Nunca dá erro.\nSELECT rx_pagamento_a_enviar($1::text, $2::bigint) AS lista;",
         "options": {
           "queryReplacement": "={{ [ $('Ler cadastro').first().json.cliente_id, $('Webhook').first().json.body.conversation.id ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
         }
       }
     },
@@ -2462,17 +2462,11 @@
       "name": "Enviar link de pagamento",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
       "position": [
         4048,
         848
       ],
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "B9FHiff3DGB4kklv",
-          "name": "Chatwoot - Bot Assistente RXSync"
-        }
-      },
-      "onError": "continueRegularOutput",
       "parameters": {
         "method": "POST",
         "url": "=https://app.rxsync.com.br/api/v1/accounts/{{ $('Webhook').first().json.body.account.id }}/conversations/{{ $('Webhook').first().json.body.conversation.id }}/messages",
@@ -2492,6 +2486,12 @@
           ]
         },
         "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "B9FHiff3DGB4kklv",
+          "name": "Chatwoot - Bot Assistente RXSync"
+        }
       }
     },
     {
@@ -2499,22 +2499,22 @@
       "name": "Marcar link enviado",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
       "position": [
         4272,
         848
       ],
-      "credentials": {
-        "postgres": {
-          "id": "y4Xsufqpm5xfLr96",
-          "name": "Postgres RXSync"
-        }
-      },
-      "onError": "continueRegularOutput",
       "parameters": {
         "operation": "executeQuery",
         "query": "-- Só marca o que saiu (o Chatwoot devolveu a mensagem com id). Conta 1 mensagem enviada na franquia, como a retomada.\nWITH m AS (\n  UPDATE agendamentos SET pagamento_link_enviado_em = now()\n  WHERE cliente_id = $1::text AND id = $2::bigint AND pagamento_link_enviado_em IS NULL AND $3::boolean\n  RETURNING 1\n)\nINSERT INTO uso_mensagens (cliente_id, dia, recebidas, enviadas)\nSELECT $1::text, (now() AT TIME ZONE 'America/Sao_Paulo')::date, 0, 1 FROM m\nON CONFLICT (cliente_id, dia) DO UPDATE SET enviadas = uso_mensagens.enviadas + 1, atualizado_em = now();",
         "options": {
           "queryReplacement": "={{ [ $('Ler cadastro').first().json.cliente_id, $('Montar mensagem de pagamento').item.json.id, !!($json.id && !$json.error) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
         }
       }
     }
