@@ -173,6 +173,7 @@
     {
       "id": "a09206af-69cc-4bf1-a96e-23172dabd3a5",
       "name": "Esperar 20 segundos",
+      "webhookId": "5dd8fa95-8ae3-4e51-ad8b-d9b7b511e1c5",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
@@ -181,8 +182,7 @@
       ],
       "parameters": {
         "amount": 20
-      },
-      "webhookId": "5dd8fa95-8ae3-4e51-ad8b-d9b7b511e1c5"
+      }
     },
     {
       "id": "f4a5c3a4-f233-4298-a06b-4d053cce3b42",
