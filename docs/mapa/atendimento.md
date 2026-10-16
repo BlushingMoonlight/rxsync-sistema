@@ -103,7 +103,7 @@ flowchart LR
 | Origem | Destino | O que passa |
 |---|---|---|
 | 11 | `cadastro` | Clínicas com `ativo = 'SIM'`. A clínica interna só entra na oferta de vagas. |
-| 11 | `agendamentos` → Chatwoot | Lembretes nos horários de `lembrete_horarios`, das 8h às 20h no fuso da clínica, com `func_lembretes` ligado. Sem conversa gravada, procura o contato pelo telefone (DDD + 8) e a conversa mais recente da caixa da clínica. Marca `lembretes_enviados`. Com `pagamento_no_lembrete` ligado, a consulta ainda não paga leva o link de pagamento no fim (`rx_pagamento_link`, a mesma regra do 10; DEC-091): é o único caminho do link para consulta marcada fora da conversa. |
+| 11 | `agendamentos` → Chatwoot | Lembretes nos horários de `lembrete_horarios`, das 8h às 20h no fuso da clínica, com `func_lembretes` ligado. Sem conversa gravada, procura o contato pelo telefone (DDD + 8) e a conversa mais recente da caixa da clínica. Marca `lembretes_enviados`. Consulta importada com o lembrete desligado (`lembrete_desligado`, DEC-093) fica de fora. Com `pagamento_no_lembrete` ligado, a consulta ainda não paga leva o link de pagamento no fim (`rx_pagamento_link`, a mesma regra do 10; DEC-091): é o único caminho do link para consulta marcada fora da conversa. |
 | 11 | `fila_espera` → Chatwoot | Oferta vencida volta para a fila e a pessoa é avisada de que a vaga foi repassada; quem espera há mais de 30 dias expira. |
 | 11 | `agendamentos`, `fila_espera` → Chatwoot | Consulta cancelada vira vaga (fora do Essencial, `func_fila`, das 8h às 19h). No modo médicos, a vaga é do médico e do tipo da consulta cancelada; quem prefere outro médico é pulado sem perder a vez. |
 | 11 | `agendamentos` → Chatwoot | Pesquisa de satisfação `pesquisa_horas` depois do fim da consulta (fora do Essencial, `pesquisa_ativa`), das 8h às 20h, uma por paciente a cada 30 dias, nunca para quem pediu para não receber. A nota volta pela IA (`registrar_avaliacao`). |
@@ -126,7 +126,7 @@ flowchart LR
 |---|---|---|
 | Painel | 12 (`/integracao-agenda`) | `status`, `conectar` (token do Reservio), `configurar` (serviço e profissional), `atualizar_opcoes`, `sincronizar`, `desconectar`. A clínica vem do `token_autoedicao`. |
 | 12 | `integracoes_agenda` | O token é criptografado com `chave_integracao` (`config_segredos`) e nunca volta ao navegador. |
-| Reservio | 12 → `agendamentos`, `pacientes` | Consultas alteradas lá entram como `origem_externa = 'reservio'`, ligadas ao paciente por `rx_paciente_achar_criar`. Com `importar_horarios`, a grade da clínica é substituída pela do Reservio. |
+| Reservio | 12 → `agendamentos`, `pacientes` | Consultas alteradas lá entram como `origem_externa = 'reservio'`, ligadas ao paciente por `rx_paciente_achar_criar`. Consulta nova de lá não é criada quando a RXSync já tem uma com o mesmo início e o mesmo telefone (ex.: importada pela planilha; DEC-093), nos dois lugares do adaptador ("Executar ação" e "Sincronizar"). Com `importar_horarios`, a grade da clínica é substituída pela do Reservio. |
 | 12 | Reservio | Consultas que a IA marcou são enviadas (antes confere se o horário está livre lá; se não, marca `conflito` e avisa a clínica). |
 | 12 | WhatsApp de alertas da clínica | A API do Reservio não cancela: quando a RXSync cancela, a clínica é avisada para cancelar lá. |
 | 12 | `cadastro` | A sincronização só roda para quem tem `func_reservio = 'SIM'`. Com Reservio ligado, o modo médicos não vale. |
@@ -225,3 +225,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-065](../decisoes.md#dec-065) · Cadastro, situação e links pela Central: cópia fixa do aceite, dados sensíveis à parte, suspensão com motivo
 - [DEC-091](../decisoes.md#dec-091) · Link de pagamento fixo, marcação de "paga" e filtro de não pagas
 - [DEC-092](../decisoes.md#dec-092) · Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31
+- [DEC-093](../decisoes.md#dec-093) · Importação da agenda por planilha, no molde da DEC-040

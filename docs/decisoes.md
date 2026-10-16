@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-093**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-094**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -128,6 +128,7 @@ correspondente.
 | **Pagamento das consultas** | | | |
 | [DEC-091](#dec-091) | Link de pagamento fixo, marcação de "paga" e filtro de não pagas | vigente | — |
 | [DEC-092](#dec-092) | Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31 | vigente | — |
+| [DEC-093](#dec-093) | Importação da agenda por planilha, no molde da DEC-040 | vigente | — |
 
 ## Códigos antigos
 
@@ -1855,6 +1856,48 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** decisões do Jean de 16/10/2026 (item B e respostas 4, 5, 11 e 12; ajustes A, B e C).
 - **Mapa:** [financeiro](mapa/financeiro.md), [atendimento](mapa/atendimento.md), [painel](mapa/painel.md), [planos](mapa/planos.md), [banco](mapa/banco.md), [site](mapa/site.md)
+
+### DEC-093
+**Importação da agenda por planilha, no molde da DEC-040**
+- **Data:** 16/10/2026.
+- **Decisão:**
+  - a clínica importa a agenda de qualquer sistema (Reservio, iClinic, planilha própria) em Agenda › Importar agenda,
+    em **todos os planos**. Entram consultas passadas, atuais e futuras, o que a clínica quiser;
+  - molde da DEC-040: o arquivo é lido no aparelho e a clínica escolhe as colunas; só saem do aparelho data, hora, fim
+    ou duração, nome, telefone, serviço, médico e tipo (escolhidos no aparelho, só no modo médicos), código no sistema
+    de origem, cancelada e paga. **Nada clínico**: anotações e observações do outro sistema não entram, e o 24 só passa
+    à função a lista fechada de colunas (o `verificar.mjs` confere). Prévia antes de gravar, lotes de até 500 linhas,
+    sem duplicar (mesmo início e mesmo telefone, ou o mesmo código de origem) e **desfazer em até 7 dias** (só o que
+    ninguém mexeu depois; os pacientes criados saem pela regra da DEC-040);
+  - o paciente é ligado por `rx_paciente_achar_criar`; os criados ficam numa importação de pacientes de origem `agenda`;
+  - horário em **conflito** com outra consulta fica fora e entra no relatório (CSV gerado no aparelho, com o motivo de
+    cada linha);
+  - consulta **futura cancelada fica fora**; consulta **passada cancelada entra como histórico**, já tratada para a
+    fila de espera (o workflow 11 só oferece vaga de consulta cancelada com mais de 2 horas pela frente; conferido, e
+    a importação ainda marca `vaga_tratada`) (ajuste E);
+  - **lembretes das futuras importadas:** a clínica escolhe na tela da importação, começando desligado
+    (`agendamentos.lembrete_desligado`; o 11 respeita). A prévia mostra quantos pacientes receberiam lembrete se a opção
+    for ligada (ajuste E);
+  - as importadas ficam **fora de Resultados**: não contam como marcadas no período, e as que já tinham passado na
+    importação ficam fora dos números por data (resposta 7);
+  - as passadas importadas **contam para o workflow 14** (aviso de retorno e convite). A importação **não muda a
+    DEC-027** (só recebe mensagem de relacionamento quem já conversou com a clínica) e o `relac_limite_dia` continua
+    valendo;
+  - a importação **não gera avisos de eventos** do Enterprise (o gatilho `rx_aviso_agenda` ignora a consulta que entra
+    por importação; o que mudar depois avisa normalmente) e nunca é enviada ao Reservio (o 12 só envia o que a IA marcou);
+  - **com o Reservio conectado** (resposta 13): a coluna "código no sistema de origem" é opcional. Sem ela, as futuras
+    não são recusadas: a prévia avisa do risco de duplicar, e o **workflow 12 não cria** a consulta quando a RXSync já tem
+    uma com o mesmo início e o mesmo telefone. Com o código e o sistema de origem "Reservio", a consulta importada fica
+    ligada à reserva e o 12 a atualiza no lugar.
+- **Por quê:** a cliente quer migrar a agenda do Reservio para a RXSync; a importação é genérica para servir a qualquer
+  sistema.
+- **Descartado:** depender do formato de um sistema; recusar as futuras sem código com o Reservio conectado; mandar
+  lembrete das importadas sem a clínica escolher.
+- **Situação:** vigente. Pacote "pagamento, agenda e exclusão" (PR 3 de 4). Ponto em aberto no PR: a consulta importada
+  sem código que o 12 deixou de criar não acompanha um cancelamento feito depois no Reservio.
+- **Código antigo:** —
+- **Origem:** decisões do Jean de 16/10/2026 (item C e respostas 7 e 13; ajuste E).
+- **Mapa:** [painel](mapa/painel.md), [atendimento](mapa/atendimento.md), [banco](mapa/banco.md), [site](mapa/site.md)
 
 ---
 

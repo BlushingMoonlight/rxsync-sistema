@@ -1,0 +1,63 @@
+{
+  "_sobre": "Workflow 24, agenda_importar com 'mandar lembrete' ligado (DEC-093). Esperado: a consulta futura importada fica com o lembrete ligado. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql)",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_importar",
+        "token": "PAGESSENCIALPAGESSENCIALPAG1",
+        "dados": {
+          "gravar": true,
+          "lembretes": true,
+          "linhas": [
+            {
+              "linha": "2",
+              "inicio": "2026-11-03 09:00",
+              "nome": "Ana Nova",
+              "telefone": "(11) 98888-1111",
+              "servico": "Consulta",
+              "observacao": "queixa: dor",
+              "cpf": "12345678900"
+            }
+          ]
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Agenda Postgres",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_importar",
+          "token": "PAGESSENCIALPAGESSENCIALPAG1",
+          "dados": {
+            "gravar": true,
+            "lembretes": true,
+            "linhas": [
+              {
+                "linha": "2",
+                "inicio": "2026-11-03 09:00",
+                "nome": "Ana Nova",
+                "telefone": "(11) 98888-1111",
+                "servico": "Consulta",
+                "observacao": "queixa: dor",
+                "cpf": "12345678900"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"lembrete_desligado\":false"
+  ],
+  "_depois_sql": "SELECT lembrete_desligado FROM agendamentos WHERE importacao_agenda_id IS NOT NULL"
+}

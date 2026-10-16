@@ -55,6 +55,7 @@ flowchart LR
   A --> E[Espera]
   A --> D[Documentos]
   A --> I[Integração]
+  A --> IM[Importar agenda]
   HO --> G[Grade]
   HO --> M[Médicos e tipos]
   HO --> Q[Perguntas antes<br/>de agendar]
@@ -86,6 +87,8 @@ flowchart LR
 | Horários › Link | Link de agendamento do sistema da clínica | `salvar` | `cadastro.link_agendamento*` (a IA passa a mandar o link em vez de marcar) |
 | Espera | Ver a lista de espera | `agenda_fila` | `fila_espera` |
 | Documentos | Ver e excluir documentos lidos | `agenda_documentos`, `agenda_documento_excluir` | `documentos_recebidos` |
+| Importar agenda | Prévia e gravação da planilha (lotes de 500), com a escolha do lembrete das futuras e o relatório de conflitos e erros em CSV gerado no aparelho (todos os planos; DEC-093) | `agenda_importar` | `rx_agenda_importar`: o arquivo é lido no aparelho; só data, hora, fim ou duração, nome, telefone, serviço, médico, tipo, código de origem, cancelada e paga são enviados |
+| Importações da agenda | Ver e desfazer (até 7 dias) | `agenda_importacoes`, `agenda_importacao_desfazer` | `importacoes_agenda`, `rx_agenda_importacao_desfazer` |
 | Integração | Conectar o Reservio e escolher serviço e profissional | 12: `status`, `conectar`, `configurar`, `atualizar_opcoes`, `sincronizar`, `desconectar` | `integracoes_agenda`, `agendamentos`, `grade_horarios` |
 
 ## Pacientes
@@ -120,7 +123,7 @@ flowchart LR
 
 | Ação na tela | Chama | O que faz |
 |---|---|---|
-| Abrir a área / trocar o período | `indicadores` (24) | Conversas (relatório do Chatwoot), consultas pela IA e pela equipe, taxa de agendamento, confirmações, cancelamentos, fila, uso do mês. |
+| Abrir a área / trocar o período | `indicadores` (24) | Conversas (relatório do Chatwoot), consultas pela IA e pela equipe, taxa de agendamento, confirmações, cancelamentos, fila, uso do mês. As consultas importadas não contam como marcadas no período, e as que já tinham passado na importação ficam fora (DEC-093). |
 | Avaliações | `agenda_avaliacoes` (24) | Notas e comentários da pesquisa de satisfação. |
 
 ## Conta
@@ -172,3 +175,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-063](../decisoes.md#dec-063) · Recursos por clínica: o plano + liberações (rx_recursos); Enterprise não se libera
 - [DEC-091](../decisoes.md#dec-091) · Link de pagamento fixo, marcação de "paga" e filtro de não pagas
 - [DEC-092](../decisoes.md#dec-092) · Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31
+- [DEC-093](../decisoes.md#dec-093) · Importação da agenda por planilha, no molde da DEC-040

@@ -1,0 +1,39 @@
+{
+  "_sobre": "Workflow 24, Resultados (DEC-093): 3 consultas passadas importadas hoje não contam como marcadas pela equipe no período nem entram nos números por data da consulta. Esperado: agendadas_manual 0 (só a 9601 da IA conta, como antes). (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"SELECT rx_agenda_importar('pag-ess', jsonb_build_array(jsonb_build_object('linha', '2', 'inicio', '2026-10-01 09:00', 'nome', 'P1', 'telefone', '11911112222'), jsonb_build_object('linha', '3', 'inicio', '2026-10-02 09:00', 'nome', 'P2', 'telefone', '11911113333'), jsonb_build_object('linha', '4', 'inicio', '2026-10-03 09:00', 'nome', 'P3', 'telefone', '11911114444')), true)\" -c \"UPDATE agendamentos SET criado_em = now() - interval '1 hour' WHERE cliente_id = 'pag-ess'\")",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "indicadores",
+        "token": "PAGESSENCIALPAGESSENCIALPAG1",
+        "dados": {
+          "dias": 30
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Indicadores Postgres",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "indicadores",
+          "token": "PAGESSENCIALPAGESSENCIALPAG1",
+          "dados": {
+            "dias": 30
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"atual\":{\"agendadas_ia\":1,\"agendadas_manual\":0,"
+  ],
+  "_depois_sql": "SELECT count(*) AS importadas FROM agendamentos WHERE importacao_agenda_id IS NOT NULL"
+}

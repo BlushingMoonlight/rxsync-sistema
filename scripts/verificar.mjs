@@ -79,6 +79,20 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       if (entramM !== 'Gerar cobranças no Asaas (32),Tem cobrança do Asaas?') erro(`${f}: o "Montar mensagem de pagamento" só recebe do "Tem cobrança do Asaas?" e do 32 (recebe de: ${entramM})`);
     }
   }
+  // Importação da agenda (DEC-093): a consulta importada sem lembrete não recebe lembrete (11); a consulta do Reservio
+  // não é criada quando já existe uma com o mesmo início e telefone (12, nos dois lugares do adaptador); o 24 só passa à
+  // função as colunas da lista fechada (nunca a linha inteira que veio do aparelho).
+  if (/^11 - /.test(w.name) && !/NOT a\.lembrete_desligado/.test(String(w.nodes.find(n => n.name === 'Consultas a lembrar')?.parameters?.query || '')))
+    erro(`${f}: o "Consultas a lembrar" precisa deixar de fora a consulta com lembrete_desligado (importada sem lembrete, DEC-093)`);
+  if (/^12 - /.test(w.name)) for (const k of ['Executar ação', 'Sincronizar'])
+    if (!/rx_tel_chave\(e\.telefone_paciente\) = rx_tel_chave\(d\.tel\)/.test(String(w.nodes.find(n => n.name === k)?.parameters?.jsCode || '')))
+      erro(`${f}: o "${k}" precisa conferir se já existe consulta com o mesmo início e telefone antes de criar a do Reservio (DEC-093)`);
+  if (/^24 - /.test(w.name)) {
+    const m = String(w.nodes.find(n => n.name === 'Montar consulta agenda')?.parameters?.jsCode || '');
+    const bloco = (m.match(/a === 'agenda_importar'\) \{([\s\S]*?)\} else if/) || [])[1] || '';
+    if (!bloco) erro(`${f}: não achei a ação agenda_importar no "Montar consulta agenda"`);
+    else if (/JSON\.stringify\(d\.linhas|\.\.\.l\b|Object\.assign/.test(bloco)) erro(`${f}: a agenda_importar só pode passar as colunas da lista fechada, nunca a linha inteira (DEC-093)`);
+  }
   // Asaas DA CLÍNICA (DEC-092): só o 32 fala com ele, num nó só ("Falar com o Asaas"), com a lista FECHADA de endereços
   // do ajuste A do Jean (links de pagamento, leitura de cobrança, avisos e o nome da conta; nada que mova dinheiro). O 32
   // não guarda execuções (a chave passa pelos nós), não usa as credenciais do Asaas da RXSync e confere o token do aviso
@@ -356,6 +370,13 @@ if (base) {
     console.log(`::warning title=Mapa::${f} mudou, mas ${paginas.map(p => 'docs/mapa/' + p).join(' ou ')} não. Atualize o mapa no mesmo PR (DEC-008) ou diga no PR por que não precisa.`);
   }
   if (avisos) console.log(`⚠️ ${avisos} arquivo(s) mudaram sem a página do mapa (só aviso, não bloqueia).`);
+}
+// Importação da agenda (DEC-093): a última versão do gatilho dos avisos (rx_aviso_agenda) ignora a consulta importada.
+{
+  let t = '';
+  for (const x of (fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}_.*\.sql$/.test(x)).sort() : []))
+    for (const m of fs.readFileSync(path.join('sql', x), 'utf8').matchAll(/FUNCTION rx_aviso_agenda\(\)[\s\S]*?\$\$([\s\S]*?)\$\$/g)) t = m[1];
+  if (t && !/NEW\.importacao_agenda_id IS NOT NULL THEN RETURN NULL/.test(t)) erro('sql/: a última rx_aviso_agenda precisa ignorar a consulta que entra por importação (DEC-093)');
 }
 console.log(erros ? `${erros} problema(s).` : `Tudo certo (${nomes.size} workflows).`);
 process.exit(erros ? 1 : 0);
