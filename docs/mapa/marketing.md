@@ -12,8 +12,8 @@ com números exclusivos de prospecção e uma IA responde e leva ao teste gráti
   (15/10/2026, escopo "empresas e profissionais que atendem com hora marcada"), o teste de balanceamento assinado
   (revisão jurídica: não feita) e o `sql/034`, com as travas que faltavam e as duas chaves ligadas (DEC-083).
   Depois, os workflows 50 a 54 ligados, com as chaves desligadas (DEC-084), e o `sql/035` (DEC-084 a DEC-087).
-  **Públicos (DEC-088):** o `sql/036` (este PR) tira a busca do conjunto e cria os Públicos; a aba Públicos da Central
-  vem no PR do site, depois do Merge deste e da publicação verde.
+  **Públicos (DEC-088):** o `sql/036` (#127) tira a busca do conjunto e cria os Públicos; a aba Públicos da Central
+  chegou no `rxsync` #49.
 - **Workflows ligados, chaves desligadas (DEC-084):** os workflows 50 a 54 estão publicados e o relógio do 54 está
   ligado. As chaves da Central (`tela_prospeccao`, `editar_prospeccao`, `editar_numeros_prospeccao`, `prosp_busca`,
   `prosp_ia`, `prosp_disparo`) continuam NAO: sem `prosp_busca`, `prosp_ia` e `prosp_disparo`, nada chama o SerpAPI, a
@@ -182,6 +182,13 @@ taxas com ± margem de erro, vencedor, classificações e anotações), **Buscas
 Desde o `rxsync` #48 (DEC-087), a aba Campanhas e os Ajustes têm o cartão **Sinal de vida**: quando o 52 e o 53 rodaram
 pela última vez (rodando ou parado) e, com o disparo ligado mas segurado, o aviso "Disparo parado: o workflow 52 (…)
 não roda desde dd/mm, hh:mm", um item crítico em "Precisa da sua atenção" e a etiqueta "disparo parado".
+Desde o `rxsync` #49 (DEC-088), a aba **Públicos** (depois de Campanhas): a lista, com os contatos disponíveis, os que
+saem em até 7 dias, quem usa cada público e os créditos do mês, e o teto geral do mês (nível 2); a tela de cada público
+com duas abas, **Contatos** (telefone só com os 4 últimos dígitos, filtros e busca, tirar num toque, pôr de volta em
+nível 2 com conjunto ativo, selecionar e tirar todos, buscar de novo, duplicar, arquivar) e **Configuração** (busca,
+filtros, fuso, créditos, contatos novos, qualificação, redes e versões; com o nome só trocado, renomeia sem versão nova).
+O editor do conjunto escolhe os públicos do fuso da entrega (os de outro fuso ficam travados; pôr um público num
+conjunto ativo pede o nível 3). Leads, Relatórios e Buscas ganharam o filtro (e o nível, nos Relatórios) por público.
 
 **O QR só na tela (DEC-071):** vem na `resposta` de `prosp_numero_criar` ou `prosp_numero_qr` e vira só uma imagem dentro
 da janela; sai ao fechar a janela e quando a página fica escondida (trocar de app). Nunca vai para o `localStorage`, o
@@ -258,7 +265,8 @@ Os prazos do lead e da conversa entram na Política v10 e no teste de balanceame
 
 Só anotações. Saíram da lista: os nomes dos avisos e o `?ref=` (PR 3), os custos (PR 4), e neste PR o webhook para o 52
 desligado, o relógio do 54 desativado, os avisos parados na fila e a origem por lead no Crescimento (DEC-084 e DEC-086),
-e depois o sinal de vida só no banco (a página mostra desde o `rxsync` #48, DEC-087).
+e depois o sinal de vida só no banco (a página mostra desde o `rxsync` #48, DEC-087) e a página de antes dos Públicos
+(a aba Públicos chegou no `rxsync` #49, DEC-088).
 
 1. **Mesmo IP das clínicas** (DEC-071, risco aceito pelo Jean): se o WhatsApp desconfiar do IP por causa da prospecção,
    as clínicas podem sofrer junto.
@@ -290,12 +298,9 @@ e depois o sinal de vida só no banco (a página mostra desde o `rxsync` #48, DE
   Evolution, e só para quem já recebeu mensagem (DEC-073 e DEC-084). Sem disparo, ninguém está nessa situação.
 14. **O 50 e o 51 rodam a cada 5 e 2 minutos mesmo sem chave** (uma consulta curta ao banco cada vez, que devolve vazio).
   Na aba Executions do n8n elas não aparecem, porque os workflows da prospecção não guardam execuções.
-15. **Página da Central de antes dos Públicos** (até o PR do site): o conjunto abre com a busca vazia e salvar é recusado
-  ("Esta página é de antes dos Públicos"). Os públicos já existem no banco, mas sem tela. Com as chaves desligadas, nada
-  roda nesse meio-tempo.
-16. **O fuso vem do estado no endereço do Maps.** Endereço sem estado entra (fica com o fuso do público); o Amazonas conta
+15. **O fuso vem do estado no endereço do Maps.** Endereço sem estado entra (fica com o fuso do público); o Amazonas conta
   como -4 (a pontinha a -5 não é separada).
-17. **A migração juntou os leads de cada conjunto no primeiro público dele.** Os que tinham sido aprovados à mão entram
+16. **A migração juntou os leads de cada conjunto no primeiro público dele.** Os que tinham sido aprovados à mão entram
   selecionados; os "para aprovar" entram tirados e precisam ser revistos na aba Públicos.
 
 ## Decisões
