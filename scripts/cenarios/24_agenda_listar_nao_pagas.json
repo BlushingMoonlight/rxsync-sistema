@@ -1,0 +1,43 @@
+{
+  "_sobre": "Workflow 24, agenda_listar com nao_pagas (DEC-091): filtro \"Só as não pagas\" da clínica Gestão. Esperado: as confirmadas sem pagamento (9602, 9604 e 9605 não: a 9604 continua sem pagamento até o 10 rodar), sem a 9603 (cancelada), com os campos pago_em e pagamento_link_enviado_em. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql)",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_listar",
+        "token": "PAGGESTAOPAGGESTAOPAGGESTAO1",
+        "dados": {
+          "nao_pagas": true
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Agenda Postgres",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_listar",
+          "token": "PAGGESTAOPAGGESTAOPAGGESTAO1",
+          "dados": {
+            "nao_pagas": true
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"id\":9602",
+    "\"id\":9605",
+    "\"pagamento_link_enviado_em\""
+  ],
+  "_nao_espera": [
+    "\"id\":9603"
+  ]
+}

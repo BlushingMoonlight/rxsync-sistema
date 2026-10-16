@@ -1,0 +1,43 @@
+{
+  "_sobre": "Workflow 10, link de pagamento (DEC-091, sql/037): remarcação pela IA na conversa 9503: a 9603 estava paga e a IA a cancelou há 5 minutos; a 9604 é a nova, do mesmo paciente. Esperado: a 9604 herda o pagamento (pago_origem remarcada, pago_herdado_de 9603) e nenhuma mensagem sai. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql)",
+  "inicio": "Consultas para pagar",
+  "itens": [
+    {}
+  ],
+  "ate": "Marcar link enviado",
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "pag-ges",
+        "fuso_horario": "America/Sao_Paulo",
+        "pagamento_texto": ""
+      }
+    ],
+    "Webhook": [
+      {
+        "body": {
+          "account": {
+            "id": 1
+          },
+          "conversation": {
+            "id": 9503
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"id\":\"9604\",\"pago_origem\":\"remarcada\",\"pago_herdado_de\":\"9603\",\"enviado\":false"
+  ],
+  "_nao_espera": [
+    "Enviar link de pagamento"
+  ],
+  "_depois_sql": "SELECT id, pago_origem, pago_herdado_de, pagamento_link_enviado_em IS NOT NULL AS enviado FROM agendamentos WHERE id IN (9603, 9604) ORDER BY id",
+  "simular": {
+    "Enviar link de pagamento": [
+      {
+        "id": 555
+      }
+    ]
+  }
+}

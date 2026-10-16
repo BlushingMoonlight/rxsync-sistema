@@ -1,0 +1,45 @@
+{
+  "_sobre": "Workflow 24, agenda_tipo_salvar sem o campo link_pagamento (tela antiga ou assistente do dono). Esperado: ok e o link do tipo continua o mesmo. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql)",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_tipo_salvar",
+        "token": "PAGGESTAOPAGGESTAOPAGGESTAO1",
+        "dados": {
+          "id": "9801",
+          "nome": "Primeira consulta",
+          "duracao_min": 40,
+          "prazo_retorno_dias": ""
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Agenda Postgres",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_tipo_salvar",
+          "token": "PAGGESTAOPAGGESTAOPAGGESTAO1",
+          "dados": {
+            "id": "9801",
+            "nome": "Primeira consulta",
+            "duracao_min": 40,
+            "prazo_retorno_dias": ""
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"link_pagamento\":\"https://pague.exemplo.com/tipo-primeira\",\"duracao_min\":40"
+  ],
+  "_depois_sql": "SELECT link_pagamento, duracao_min FROM tipos_consulta WHERE id = 9801"
+}

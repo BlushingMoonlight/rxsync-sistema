@@ -59,6 +59,7 @@ flowchart LR
   HO --> Q[Perguntas antes<br/>de agendar]
   HO --> F[Feriados]
   HO --> LK[Link de agendamento<br/>e regras]
+  HO --> PG[Pagamento]
 ```
 
 | Tela | Ação na tela | Chama (workflow 24, salvo indicação) | Tabelas e funções |
@@ -66,13 +67,16 @@ flowchart LR
 | Consultas | Ver lista e calendário | `agenda_listar` | `agendamentos`, `pacientes`, `respostas_preconsulta` |
 | Consultas | Nova consulta / editar | `agenda_criar`, `agenda_editar` | `agendamentos`, `pacientes` (acha ou cria), `rx_na_grade`, `rx_ocupado`, `rx_medico_agenda`, `rx_tel_conversou_em` |
 | Consultas | Marcar como visto | `agenda_visto` | `agendamentos.visto` |
+| Consultas | Marcar como paga / desmarcar (todos os planos, DEC-091) | `agenda_pago` | `rx_agenda_pago` (`agendamentos.pago_em`, `pago_origem` = painel). Só registro: nada cancela sozinho. A lista mostra "Paga", "Paga (remarcada)" ou "Não paga". |
+| Consultas | Filtro "Só as não pagas" | `agenda_listar` com `nao_pagas` | Confirmadas sem pagamento, passadas e futuras (sem período: dos últimos 180 dias em diante), sem bloqueios. |
 | Consultas | Cancelar | `agenda_cancelar` | `agendamentos` (vira vaga para a fila, no 11) |
 | Consultas | Excluir / excluir todas as canceladas | `agenda_excluir`, `agenda_excluir_cancelados` | `agendamentos` (apaga as respostas da pré-consulta junto) |
 | Consultas | Exportar para Google Agenda, Outlook ou iPhone | `agenda_listar` | O arquivo é montado no próprio navegador |
 | Horários › Grade | Ver e salvar a grade | `agenda_grade_listar`, `agenda_grade_salvar` | `grade_horarios` (com Reservio ligado e horários importados, mostra o aviso da integração) |
 | Horários › Regras | Duração, intervalo, antecedência, janela, fuso, empilhamento | `salvar` (campo a campo) | `cadastro` |
-| Horários › Médicos | Listar, adicionar, renomear, remover, liga/desliga por médico | `agenda_medicos_listar`, `agenda_medico_salvar`, `agenda_medico_ativo`, `agenda_medico_funcao` | `medicos`, `funcoes_medico`, `rx_modo_medicos` |
-| Horários › Médicos | Tipos de consulta e grade do médico | `agenda_tipo_salvar`, `agenda_tipo_ativo`, `agenda_grade_medico_salvar` | `tipos_consulta`, `grade_medicos` |
+| Horários › Médicos | Listar, adicionar, renomear, remover, liga/desliga por médico (`agendamento` e, desde a DEC-091, `paga_consultorio`: "paciente paga no consultório", não manda link) | `agenda_medicos_listar`, `agenda_medico_salvar`, `agenda_medico_ativo`, `agenda_medico_funcao` | `medicos`, `funcoes_medico`, `rx_modo_medicos` |
+| Horários › Médicos | Tipos de consulta (com o link de pagamento do tipo, opcional) e grade do médico | `agenda_tipo_salvar`, `agenda_tipo_ativo`, `agenda_grade_medico_salvar` | `tipos_consulta`, `grade_medicos` |
+| Horários › Pagamento | Mandar o link depois de marcar, link geral, frase que vai junto, mandar também no lembrete (todos os planos, tudo desligado por padrão; DEC-091) | `salvar` | `cadastro.func_pagamento_link`, `pagamento_link`, `pagamento_texto`, `pagamento_no_lembrete` |
 | Horários › Perguntas | Listar, criar, editar, ativar/desativar | `agenda_preconsulta_listar`, `agenda_pergunta_salvar`, `agenda_pergunta_ativo` | `perguntas_preconsulta` (só fora do Essencial) |
 | Horários › Feriados | Ver e salvar cidade, facultativos e exceções | `agenda_feriados_ver`, `agenda_feriados_salvar` | `feriados_config`, `feriados_regras`, `pascoa` (lista de municípios em `assets/municipios/`) |
 | Horários › Link | Link de agendamento do sistema da clínica | `salvar` | `cadastro.link_agendamento*` (a IA passa a mandar o link em vez de marcar) |
@@ -162,3 +166,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-040](../decisoes.md#dec-040) · Importação de pacientes por planilha
 - [DEC-043](../decisoes.md#dec-043) · Avisos do painel no Telegram
 - [DEC-063](../decisoes.md#dec-063) · Recursos por clínica: o plano + liberações (rx_recursos); Enterprise não se libera
+- [DEC-091](../decisoes.md#dec-091) · Link de pagamento fixo, marcação de "paga" e filtro de não pagas

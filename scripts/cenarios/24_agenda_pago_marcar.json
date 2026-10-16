@@ -1,0 +1,42 @@
+{
+  "_sobre": "Workflow 24, ação agenda_pago (DEC-091, sql/037): a secretária marca a consulta 9601 da clínica no Essencial como paga (vale para todos os planos). Esperado: {ok:true} e, no banco, pago_em preenchido com a origem painel. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql)",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_pago",
+        "token": "PAGESSENCIALPAGESSENCIALPAG1",
+        "dados": {
+          "id": "9601",
+          "pago": true
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Agenda Postgres",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_pago",
+          "token": "PAGESSENCIALPAGESSENCIALPAG1",
+          "dados": {
+            "id": "9601",
+            "pago": true
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "\"pago_origem\":\"painel\",\"pago\":true"
+  ],
+  "_depois_sql": "SELECT pago_origem, pago_em IS NOT NULL AS pago FROM agendamentos WHERE id = 9601"
+}

@@ -35,6 +35,7 @@ flowchart TB
   SIL -->|não| IA[Agente IA<br/>com ferramentas]
   IA --> ENV[Enviar no Chatwoot<br/>e contar uso]
   ENV --> FUP[Retomada horas depois<br/>se a pessoa sumiu]
+  ENV --> PAG[Link de pagamento<br/>das consultas marcadas]
 ```
 
 | Origem | Destino | O que passa |
@@ -50,6 +51,8 @@ flowchart TB
 | 10 | Chatwoot | "Silêncio humano": se a equipe respondeu há menos de `pausa_humano_horas` (vazio = 2 h), a IA fica quieta. |
 | 10 | OpenAI | O agente recebe: cadastro, nicho, FAQ, histórico (10 últimas), pacientes do telefone, médicos e tipos, e decide usar as ferramentas abaixo. |
 | 10 | Chatwoot | Antes de enviar, confere de novo se ainda é a última mensagem; envia, soma o uso e, se `followup_horas` não for "não", agenda uma retomada (1 a 24 h, das 9h às 20h, só se a pessoa não marcou nada). |
+| 10 "Consultas para pagar" | `agendamentos`, `cadastro`, `tipos_consulta`, `funcoes_medico` | Link de pagamento (DEC-091, todos os planos, `func_pagamento_link` desligado por padrão). Depois de enviar a resposta, `rx_pagamento_a_enviar` pega as consultas que a IA marcou nesta conversa nos últimos 30 minutos e que ainda não receberam o link; antes, herda o "paga" na remarcação (`rx_pagamento_herdar`: mesmo paciente, antiga cancelada pela IA na mesma conversa, um candidato de cada lado). O link é o do tipo (modo médicos), senão o geral; médico com "paga no consultório" não recebe. |
+| 10 "Montar mensagem de pagamento" → "Enviar link de pagamento" → "Marcar link enviado" | Chatwoot, `agendamentos`, `uso_mensagens` | Uma mensagem por consulta, com texto fixo (dia, hora, link e a frase `pagamento_texto`), feita só com o que veio do banco, nunca do Agente IA. Só marca `pagamento_link_enviado_em` (e conta 1 enviada) se o Chatwoot aceitou a mensagem. O prompt ganha a seção PAGAMENTO (não escrever link, valores nem dizer que recebeu) só com o botão ligado. |
 
 ## 10: ferramentas da IA
 
@@ -100,7 +103,7 @@ flowchart LR
 | Origem | Destino | O que passa |
 |---|---|---|
 | 11 | `cadastro` | Clínicas com `ativo = 'SIM'`. A clínica interna só entra na oferta de vagas. |
-| 11 | `agendamentos` → Chatwoot | Lembretes nos horários de `lembrete_horarios`, das 8h às 20h no fuso da clínica, com `func_lembretes` ligado. Sem conversa gravada, procura o contato pelo telefone (DDD + 8) e a conversa mais recente da caixa da clínica. Marca `lembretes_enviados`. |
+| 11 | `agendamentos` → Chatwoot | Lembretes nos horários de `lembrete_horarios`, das 8h às 20h no fuso da clínica, com `func_lembretes` ligado. Sem conversa gravada, procura o contato pelo telefone (DDD + 8) e a conversa mais recente da caixa da clínica. Marca `lembretes_enviados`. Com `pagamento_no_lembrete` ligado, a consulta ainda não paga leva o link de pagamento no fim (`rx_pagamento_link`, a mesma regra do 10; DEC-091): é o único caminho do link para consulta marcada fora da conversa. |
 | 11 | `fila_espera` → Chatwoot | Oferta vencida volta para a fila e a pessoa é avisada de que a vaga foi repassada; quem espera há mais de 30 dias expira. |
 | 11 | `agendamentos`, `fila_espera` → Chatwoot | Consulta cancelada vira vaga (fora do Essencial, `func_fila`, das 8h às 19h). No modo médicos, a vaga é do médico e do tipo da consulta cancelada; quem prefere outro médico é pulado sem perder a vez. |
 | 11 | `agendamentos` → Chatwoot | Pesquisa de satisfação `pesquisa_horas` depois do fim da consulta (fora do Essencial, `pesquisa_ativa`), das 8h às 20h, uma por paciente a cada 30 dias, nunca para quem pediu para não receber. A nota volta pela IA (`registrar_avaliacao`). |
@@ -220,3 +223,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-041](../decisoes.md#dec-041) · O assistente de gestão só lê pacientes
 - [DEC-063](../decisoes.md#dec-063) · Recursos por clínica: o plano + liberações (rx_recursos); Enterprise não se libera
 - [DEC-065](../decisoes.md#dec-065) · Cadastro, situação e links pela Central: cópia fixa do aceite, dados sensíveis à parte, suspensão com motivo
+- [DEC-091](../decisoes.md#dec-091) · Link de pagamento fixo, marcação de "paga" e filtro de não pagas

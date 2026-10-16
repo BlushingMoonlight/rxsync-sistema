@@ -56,6 +56,23 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     for (const a of acoesPac) if (!['paciente_listar', 'paciente_ver'].includes(a)) erro(`${f}: o assistente de gestão só pode ler pacientes, mas aparece a ação "${a}"`);
     if (!w.nodes.some(n => n.name === 'ver_paciente')) erro(`${f}: falta a ferramenta "ver_paciente"`);
   }
+  // Link de pagamento (DEC-091): o link e o texto saem do banco (rx_pagamento_a_enviar), nunca do Agente IA. O nó que
+  // envia só manda o texto montado no "Montar mensagem de pagamento", que só lê a lista do "Consultas para pagar".
+  if (/^10 - /.test(w.name)) {
+    const no = n => w.nodes.find(x => x.name === n) || {};
+    const ligados = de => ((w.connections[de] || {}).main || []).flat().filter(Boolean).map(c => c.node);
+    const envia = no('Enviar link de pagamento'), monta = no('Montar mensagem de pagamento'), le = no('Consultas para pagar');
+    if (!envia.name || !monta.name || !le.name) erro(`${f}: faltam os nós do link de pagamento ("Consultas para pagar", "Montar mensagem de pagamento", "Enviar link de pagamento")`);
+    else {
+      const corpo = (envia.parameters?.bodyParameters?.parameters || []).find(p => p.name === 'content');
+      if (!corpo || corpo.value !== '={{ $json.texto }}') erro(`${f}: o "Enviar link de pagamento" só pode mandar $json.texto (montado com o que veio do banco)`);
+      const entram = Object.keys(w.connections).filter(de => ligados(de).includes('Enviar link de pagamento'));
+      if (entram.join() !== 'Montar mensagem de pagamento') erro(`${f}: o "Enviar link de pagamento" só pode receber do "Montar mensagem de pagamento" (recebe de: ${entram.join(', ') || 'nenhum'})`);
+      if (/Agente IA|\$fromAI/.test(monta.parameters?.jsCode || '')) erro(`${f}: o "Montar mensagem de pagamento" não pode usar nada do Agente IA (DEC-091)`);
+      if (!/\brx_pagamento_a_enviar\(/.test(le.parameters?.query || '')) erro(`${f}: o "Consultas para pagar" precisa usar rx_pagamento_a_enviar (sql/037)`);
+      if (!ligados('Consultas para pagar').includes('Montar mensagem de pagamento')) erro(`${f}: o "Consultas para pagar" precisa ir para o "Montar mensagem de pagamento"`);
+    }
+  }
   // Central RXSync (DEC-055, DEC-056): nó de gravação da Central ("Gravar ... (central)" ou "Resumir ... (central)") só pode rodar DEPOIS do Telegram (nó de
   // Telegram ou "Notificar ...") e precisa "continuar se falhar": gravar no banco nunca pode impedir o aviso.
   const centrais = w.nodes.filter(n => /^(Gravar|Resumir) .*\(central\)$/.test(n.name));

@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-091**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-092**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -125,6 +125,8 @@ correspondente.
 | [DEC-088](#dec-088) | Públicos na prospecção: a busca e os contatos saem do conjunto, como no Meta Ads | vigente | — |
 | [DEC-089](#dec-089) | Demonstração: Pacote V1 pós-reunião na página do escopo, sem mudar o escopo | vigente | — |
 | [DEC-090](#dec-090) | Demonstração do Dr. André: nome AG Melhor Versão e identidade visual dele | vigente | — |
+| **Pagamento das consultas** | | | |
+| [DEC-091](#dec-091) | Link de pagamento fixo, marcação de "paga" e filtro de não pagas | vigente | — |
 
 ## Códigos antigos
 
@@ -1772,6 +1774,41 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** pedido do Dr. André, repassado pelo Jean (16/10/2026).
 - **Mapa:** [site](mapa/site.md)
+
+## Pagamento das consultas
+
+### DEC-091
+**Link de pagamento fixo, marcação de "paga" e filtro de não pagas**
+- **Data:** 16/10/2026.
+- **Decisão:**
+  - a IA (workflow 10) manda o link de pagamento da consulta logo **depois** de responder, numa mensagem própria, para
+    as consultas que ela marcou na conversa (inclusive pelo aceite de uma vaga). O link e o texto vêm do banco
+    (`rx_pagamento_a_enviar`), nunca do modelo; o texto é fixo (dia, hora, link) e a clínica pode pôr uma frase junto
+    (`pagamento_texto`, até 300 letras, sem link);
+  - vale para **todos os planos**, desligado por padrão (`func_pagamento_link`, DEC-012). Há um link geral da clínica e,
+    por cima, um link por tipo de consulta (`tipos_consulta.link_pagamento`) e o liga/desliga por médico "paciente paga
+    no consultório" (`funcoes_medico`, função `paga_consultorio`; sem linha = manda o link). Tipo e médico só valem no
+    **modo médicos** (`rx_modo_medicos`): no Essencial sem liberação de médicos e com o Reservio ligado, vale só o link
+    geral. Nenhuma regra olha o nome do plano (DEC-063). A regra fica num lugar só, a `rx_pagamento_link` (`sql/037`);
+  - a consulta ganha a marcação "paga" (`pago_em`, `pago_origem`), feita pela secretária no painel (`agenda_pago`), e o
+    filtro "Só as não pagas". **Nada cancela sozinho**; a RXSync não confere o pagamento feito pelo link fixo;
+  - o lembrete (workflow 11) leva o link da consulta ainda não paga só se a clínica ligar "mandar também no lembrete"
+    (`pagamento_no_lembrete`, desligado). É o único caminho do link para consulta marcada fora da conversa (painel,
+    Reservio, importação);
+  - remarcação pela IA (cria a nova e cancela a antiga): a nova herda o "paga" (`pago_origem = 'remarcada'`) só com o
+    mesmo `paciente_id`, a antiga cancelada pela IA na mesma conversa nos últimos 30 minutos e **exatamente um**
+    candidato de cada lado (`rx_pagamento_herdar`); senão, fica para a secretária. A ferramenta de remarcar (#85) fica
+    fora deste pacote;
+  - "paga" não entra na API nem nos avisos do Enterprise, por enquanto;
+  - a mensagem do link conta 1 mensagem enviada na franquia e só é marcada como enviada quando o Chatwoot a aceita.
+- **Por quê:** pedido de uma clínica do Essencial (Dra. Regina): a secretária gerava à mão um link da maquininha para
+  cada paciente.
+- **Descartado:** o link dentro da resposta da IA (o modelo poderia mudar o endereço); mandar o link para consultas
+  marcadas por fora sem a clínica pedir; cancelar sozinho consulta não paga.
+- **Situação:** vigente. Pacote "pagamento, agenda e exclusão" (PR 1 de 4; o Asaas da clínica vem no PR 2).
+- **Código antigo:** —
+- **Origem:** decisões do Jean de 16/10/2026 (itens A, 1, 2, 3 e 6 do plano do pacote e ajuste C).
+- **Mapa:** [atendimento](mapa/atendimento.md), [painel](mapa/painel.md), [planos](mapa/planos.md), [banco](mapa/banco.md)
 
 ---
 

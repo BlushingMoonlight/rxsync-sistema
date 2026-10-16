@@ -1,0 +1,47 @@
+{
+  "_sobre": "Workflow 24, salvar (DEC-091): liga o envio, grava o link e a frase. Esperado: a linha do cadastro com func_pagamento_link SIM, o link e a frase sem espaços repetidos. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql)",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "salvar",
+        "token": "PAGESSENCIALPAGESSENCIALPAG1",
+        "dados": {
+          "func_pagamento_link": "SIM",
+          "pagamento_link": "https://pague.exemplo.com/novo",
+          "pagamento_texto": "Pix   ou cartão",
+          "pagamento_no_lembrete": "SIM"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Validar e montar",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "salvar",
+          "token": "PAGESSENCIALPAGESSENCIALPAG1",
+          "dados": {
+            "func_pagamento_link": "SIM",
+            "pagamento_link": "https://pague.exemplo.com/novo",
+            "pagamento_texto": "Pix   ou cartão",
+            "pagamento_no_lembrete": "SIM"
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"func_pagamento_link\":\"SIM\"",
+    "\"pagamento_link\":\"https://pague.exemplo.com/novo\"",
+    "\"pagamento_texto\":\"Pix ou cartão\"",
+    "\"pagamento_no_lembrete\":\"SIM\""
+  ]
+}
