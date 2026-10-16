@@ -17,7 +17,7 @@
   - API e avisos (Enterprise): `api_chaves`, `api_uso`, `api_envios`, `avisos_destinos`, `avisos_saida`, `avisos_teste_recebidos`;
   - sistema: `config_segredos`, `deploy_sql`, `conferencias_sql`;
   - Central RXSync (sql/027 a 030, workflows 04 e 05, `docs/mapa/central.md`): `central_acesso`, `central_desafios`, `central_sessoes`, `central_registro`, `central_config`, `central_avisos`, `central_falhas`, `pedidos_demonstracao`, `central_whatsapp`, `central_github`, `indicadores_dia`, `recursos_liberados`, `aceites_registro`, `combinados_comerciais`, `central_pedidos_asaas`, `asaas_fotos`;
-  - prospecção ativa (sql/031 a sql/034, workflows 50 a 54, `docs/mapa/marketing.md`): as 22 tabelas `prosp_*`. A prospecção nunca cita uma tabela de pacientes (DEC-083; o `verificar.mjs` confere). Só o workflow 54 usa a chave geral da Evolution (credencial "Evolution API"), e só em instâncias `prospec-` (DEC-071; o `verificar.mjs` confere).
+  - prospecção ativa (sql/031 a sql/035, workflows 50 a 54, `docs/mapa/marketing.md`): as 22 tabelas `prosp_*`. A prospecção nunca cita uma tabela de pacientes (DEC-083; o `verificar.mjs` confere). Só o workflow 54 usa a chave geral da Evolution (credencial "Evolution API"), e só em instâncias `prospec-` (DEC-071; o `verificar.mjs` confere).
 - Recursos por plano (DEC-063): nunca confira o nome do plano num workflow; pergunte à `rx_recursos(c)` (ou `rx_plano_enterprise`). O `verificar.mjs` acusa.
 - Gravação em `cadastro`/`faq`/`nichos`: `rx_tabela_atualizar(tabela, chave, dados)` e `rx_tabela_inserir(tabela, dados)`. As antigas `rx_planilha_*` estão aposentadas e podem sair num SQL futuro.
 - Guarde CPF, CNPJ e telefones só com dígitos (o apóstrofo era coisa da planilha).

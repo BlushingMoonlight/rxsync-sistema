@@ -3,29 +3,31 @@
 [← Mapa](README.md)
 
 Prospecção ativa por campanhas, controlada pela Central: busca negócios no Google Maps (SerpAPI), aborda pelo WhatsApp
-com números exclusivos de prospecção e uma IA responde e leva ao teste grátis. Decisões: DEC-069 a DEC-083.
+com números exclusivos de prospecção e uma IA responde e leva ao teste grátis. Decisões: DEC-069 a DEC-087.
 
-- **Situação (15/10/2026):** chega em 4 PRs (DEC-069). **PR 1 (#120 e a correção #121):** banco (`sql/031`), workflow
+- **Situação (16/10/2026):** chegou em 4 PRs (DEC-069) e um quinto liga os workflows. **PR 1 (#120 e a correção #121):** banco (`sql/031`), workflow
   **54** e o caminho do 04 até ele. **PR 2 (#122):** o motor (`sql/032`, workflows **50 a 53**, todos desligados, e os
   tipos de aviso no 02). **PR 3 (#123 e `rxsync` #46):** a página Marketing › Prospecção da Central, o
   `contratar.html?ref=` e o `sql/033` (custos na tela inicial). **PR 4 (`rxsync` #47 e este):** a Política v10 publicada
   (15/10/2026, escopo "empresas e profissionais que atendem com hora marcada"), o teste de balanceamento assinado
   (revisão jurídica: não feita) e o `sql/034`, com as travas que faltavam e as duas chaves ligadas (DEC-083).
-- **Tudo começa desligado:** as chaves da Central (`tela_prospeccao`, `editar_prospeccao`, `editar_numeros_prospeccao`,
-  `prosp_busca`, `prosp_ia`, `prosp_disparo`), os workflows 50 a 53 (`active: false`) e o relógio do 54 (desativado; o
-  54 fica publicado só para o 04 poder chamar, DEC-080). Desde o `sql/034`, `prosp_politica_v10` e `prosp_balanceamento`
-  estão SIM (DEC-072 e DEC-083): o disparo só depende do Jean ligar `prosp_disparo` na Central (nível 3) e do motor
-  vivo (o 52 e o 53 rodando). Ligar os workflows 50 a 53 é outro passo.
+  **Este PR:** os workflows 50 a 54 ligados, com as chaves desligadas (DEC-084), e o `sql/035` (DEC-084 a DEC-087).
+- **Workflows ligados, chaves desligadas (DEC-084):** os workflows 50 a 54 estão publicados e o relógio do 54 está
+  ligado. As chaves da Central (`tela_prospeccao`, `editar_prospeccao`, `editar_numeros_prospeccao`, `prosp_busca`,
+  `prosp_ia`, `prosp_disparo`) continuam NAO: sem `prosp_busca`, `prosp_ia` e `prosp_disparo`, nada chama o SerpAPI, a
+  Evolution ou a OpenAI sozinho (só a confirmação do SAIR a quem já recebeu mensagem, DEC-073). Desde o `sql/034`,
+  `prosp_politica_v10` e `prosp_balanceamento` estão SIM (DEC-083): o disparo só depende do Jean ligar `prosp_disparo`
+  na Central (nível 3) e do motor vivo (o 52 e o 53 rodando, DEC-087).
 - **Regra de ouro:** o banco decide, o n8n executa. Travas, tetos, janelas e "não contatar" ficam em funções fixas do
   banco (`rx_prosp_*`); nenhum workflow lê uma tabela `prosp_*` inteira (o `verificar.mjs` confere).
 
 | Nº | Workflow | Dispara | Banco | Serviços externos |
 |---|---|---|---|---|
-| 50 | Marketing - Busca de leads | a cada 5 minutos (desligado) | `rx_prosp_busca_proxima` (agenda e créditos), `rx_prosp_busca_gravar` | SerpAPI ("SerpAPI account"), uma página por rodada |
-| 51 | Marketing - Disparo | a cada 2 minutos (desligado) | `rx_prosp_lote`, `rx_prosp_envio_resultados` | Evolution: conferir número e enviar texto, com o token da própria instância |
-| 52 | Marketing - Respostas e IA | webhooks `/prospeccao-whatsapp` e `/prospeccao-clique`; a cada 15 minutos (desligado) | `rx_prosp_recebida`, `rx_prosp_ia_preparar`, `rx_prosp_ia_pendentes`, `rx_prosp_ia_resultado`, `rx_prosp_envio_resultados`, `rx_prosp_clique` | Evolution (token da instância), OpenAI ("OpenAI account", modelo do 10) |
-| 53 | Marketing - Rotinas e medição | a cada 15 minutos; todo dia às 3h40 (desligado) | `rx_prosp_marcar_clientes`, `rx_prosp_regras_rodar`, `rx_prosp_classificar_pendentes`, `rx_prosp_classificacao_gravar`, `rx_prosp_rotina_dia` | OpenAI (classificação) |
-| 54 | Marketing - Números de WhatsApp | sub-workflow do 04 (sem webhook), publicado; o relógio de 5 minutos está desativado (DEC-080) | `rx_prosp_numero_pedido_pegar`, `rx_prosp_numero_pedido_resultado`, `rx_prosp_numeros_vigiar`, `rx_prosp_numeros_estado`, `rx_prosp_tokens_testar`, `rx_prosp_tokens_resultado`, `rx_prosp_avisos_pegar`, `rx_prosp_avisos_enviados` | Evolution (chave geral, 6 ações fixas, só `prospec-`); 02 (avisos, categoria vendas) |
+| 50 | Marketing - Busca de leads | a cada 5 minutos | `rx_prosp_busca_proxima` (agenda e créditos), `rx_prosp_busca_gravar` | SerpAPI ("SerpAPI account"), uma página por rodada |
+| 51 | Marketing - Disparo | a cada 2 minutos | `rx_prosp_lote`, `rx_prosp_envio_resultados` | Evolution: conferir número e enviar texto, com o token da própria instância |
+| 52 | Marketing - Respostas e IA | webhooks `/prospeccao-whatsapp` e `/prospeccao-clique`; a cada 15 minutos | `rx_prosp_recebida`, `rx_prosp_ia_preparar`, `rx_prosp_ia_pendentes`, `rx_prosp_ia_resultado`, `rx_prosp_envio_resultados`, `rx_prosp_clique` | Evolution (token da instância), OpenAI ("OpenAI account", modelo do 10) |
+| 53 | Marketing - Rotinas e medição | a cada 15 minutos; todo dia às 3h40 | `rx_prosp_marcar_clientes`, `rx_prosp_regras_rodar`, `rx_prosp_classificar_pendentes`, `rx_prosp_classificacao_gravar`, `rx_prosp_rotina_dia` | OpenAI (classificação) |
+| 54 | Marketing - Números de WhatsApp | sub-workflow do 04 (sem webhook), publicado; o relógio de 5 minutos está ligado, mas a vigia e o teste do token só devolvem números com uma chave da prospecção ligada (DEC-084) | `rx_prosp_numero_pedido_pegar`, `rx_prosp_numero_pedido_resultado`, `rx_prosp_numeros_vigiar`, `rx_prosp_numeros_estado`, `rx_prosp_tokens_testar`, `rx_prosp_tokens_resultado`, `rx_prosp_avisos_pegar`, `rx_prosp_avisos_enviados` | Evolution (chave geral, 6 ações fixas, só `prospec-`); 02 (avisos, categoria vendas) |
 
 ## Como funciona (PR 1)
 
@@ -38,7 +40,7 @@ flowchart LR
   W54 -->|pega o pedido e confere<br/>o prefixo prospec-| F
   W54 -->|chave geral, 6 ações| EVO[Evolution<br/>a mesma das clínicas]
   W54 -->|QR, só na resposta| W04
-  T([A cada 5 minutos<br/>desativado, DEC-080]) -.-> W54
+  T([A cada 5 minutos<br/>vigia só com uma chave ligada, DEC-084]) --> W54
   W54 -->|situação; queda pausa conjuntos| F
   W54 -->|avisos com códigos| W02[02 Telegram<br/>vendas]
   EVO -. webhook com segredo .-> W52[52 Respostas e IA]
@@ -64,7 +66,7 @@ flowchart LR
   T53([15 min · 3h40]) --> W53[53 Rotinas e medição]
   W53 -->|clientes, regras, foto do dia, prazos| F
   W53 -->|classificar sem telefone| OAI
-  F -->|avisos com códigos<br/>fila prosp_avisos| W54[54] -.relógio desativado.-> W02[02 Telegram]
+  F -->|avisos com códigos<br/>fila prosp_avisos| W54[54] -->|relógio de 5 minutos| W02[02 Telegram]
   F -->|telas e relatório| W04[04 Central]
 ```
 
@@ -80,11 +82,11 @@ flowchart LR
 | 52 | banco | `rx_prosp_recebida`: confere instância e segredo (sem isso, nada é gravado). Conexão (queda pausa conjuntos), entrega e leitura (funil), mensagem: só conversa individual de um lead deste número (jid exato ou número completo); estranhos e grupos são ignorados e não gravados. "SAIR" → "não contatar" para sempre e a confirmação; mensagem do Jean pelo celular → a conversa é dele; áudio, imagem → passa para o Jean; IA desligada → aviso. |
 | 52 | OpenAI | Depois de 20 s (mensagens seguidas viram uma resposta), `rx_prosp_ia_preparar` monta `{model, reasoning_effort, messages}`: o prompt (sem dado do lead, guardado em `prosp_prompts`) e, à parte, nome, nicho, cidade e o link `?ref=`; memória das últimas 20 mensagens. Fora do horário da IA, fica pendente e a rodada de 15 minutos responde depois. |
 | 52 | banco e Evolution | `rx_prosp_ia_resultado`: marcas `[INTERESSE]`, `[FECHOU]`, `[HUMANO]`, `[RECUSOU]`, `[SAIR]` (situação, funil e aviso), texto sem marca e sem link de fora, no tamanho da campanha; consumo de tokens na mensagem; o envio pelo token da instância. Resposta que diz ou dá a entender que é uma pessoa (`rx_prosp_diz_ser_pessoa`) não sai: a conversa passa para o Jean (DEC-083). |
-| site (`contratar.html`) | 52 | Com `?ref=PX-XXXXX` válido (mesmo alfabeto do banco): `POST /prospeccao-clique` `{ref}` com `x-rxsync-origem`, uma vez ao abrir; só a data em que abriu o link. Com o 52 desligado, a página ignora a falha. |
+| site (`contratar.html`) | 52 | Com `?ref=PX-XXXXX` válido (mesmo alfabeto do banco): `POST /prospeccao-clique` `{ref}` com `x-rxsync-origem`, uma vez ao abrir; só a data em que abriu o link. Se a chamada falhar, a página ignora. |
 | site (`contratar.html`) | 20 | O cadastro e o aceite levam `_origem: "prospeccao PX-XXXXX"` (no lugar do `document.referrer`); o 53 reconhece o lead pelo código no `_origem`. |
 | 53 | banco | A cada 15 minutos: `rx_prosp_marcar_clientes` (cadastro pelo número completo ou `?ref=` no `_origem`; pagamento pela foto do Asaas; cliente entra no "não contatar"), `rx_prosp_regras_rodar` (pausar, cortar, reduzir pela metade ou avisar; uma vez por dia por alvo), classificação. Às 3h40: `rx_prosp_rotina_dia` (foto de ontem, prazos, resumo de ontem). |
 | 53 | OpenAI | `rx_prosp_classificar_pendentes`: conversa terminada SEM telefone e com o nome trocado por "[negócio]"; volta só JSON das listas fixas. |
-| banco | 54 → 02 | Avisos com códigos na fila `prosp_avisos` (categoria vendas). Com o relógio do 54 desativado (DEC-080), esperam na fila e aparecem na tela inicial da Central ("avisos na fila"). |
+| banco | 54 → 02 | Avisos com códigos na fila `prosp_avisos` (categoria vendas). O relógio do 54 manda a cada 5 minutos (DEC-084); o que ainda espera aparece na tela inicial da Central ("avisos na fila"). |
 
 | Origem | Destino | O que passa |
 |---|---|---|
@@ -207,50 +209,40 @@ Os prazos do lead e da conversa entram na Política v10 e no teste de balanceame
 
 ## Pontos de atenção
 
-Só anotações. O PR 3 corrigiu dois pontos (os nomes dos avisos na Central e o `?ref=` no cadastro), e o PR 4 tirou o
-ponto dos custos (o `sql/033` e o site já estão no ar); saíram da lista.
+Só anotações. Saíram da lista: os nomes dos avisos e o `?ref=` (PR 3), os custos (PR 4), e neste PR o webhook para o 52
+desligado, o relógio do 54 desativado, os avisos parados na fila e a origem por lead no Crescimento (DEC-084 e DEC-086).
 
 1. **Mesmo IP das clínicas** (DEC-071, risco aceito pelo Jean): se o WhatsApp desconfiar do IP por causa da prospecção,
    as clínicas podem sofrer junto.
 2. **A chave geral da Evolution é a mesma que autentica o `/notificar`** (ponto 2 do mapa do sistema). O 54 é o único da
    prospecção que a usa; por isso os avisos da prospecção saem pela fila e pelo 54.
-3. **Token da instância a confirmar.** O envio usa o token da própria instância. Com o relógio do 54 desativado, a
-   confirmação é o primeiro envio (DEC-081): se a Evolution recusar, o número pausa e nada sai por ele até o Jean
+3. **Token da instância a confirmar.** O envio usa o token da própria instância. Com uma chave ligada, o relógio do 54
+   testa o token antes (DEC-084); o primeiro envio confere de novo (DEC-081): se a Evolution recusar, o número pausa e nada sai por ele até o Jean
    decidir a alternativa (o 54 ganha "enviar" e "conferir número", DEC-071).
 4. **"Banido" é provável, não certo.** O WhatsApp não avisa banimento; o 52 marca "banido" quando a conexão cai com o
    código 403 (a conferir no primeiro número real). Outras quedas aparecem como "desconectado".
-5. **O webhook de cada número aponta para o 52, que está desligado.** Até ligar, a Evolution tenta entregar e não acha
-   o endereço (nada se perde: com o 51 desligado, ninguém recebeu mensagem da prospecção).
-6. **O 04 chama um serviço de fora na hora do toque** (QR e situação, pelo 54), diferente do Asaas (fila, DEC-064).
+5. **O 04 chama um serviço de fora na hora do toque** (QR e situação, pelo 54), diferente do Asaas (fila, DEC-064).
    O QR precisa ser na hora.
-7. **O código do 54 no 04 é resolvido na publicação** (`nome:54 - …` → código real). Depois da primeira cópia diária,
+6. **O código do 54 no 04 é resolvido na publicação** (`nome:54 - …` → código real). Depois da primeira cópia diária,
    o arquivo do 04 passa a ter o código; o `verificar.mjs` aceita os dois.
-8. **O 54 fica publicado, com o relógio desativado (DEC-080).** O n8n só deixa o 04 chamar um sub-workflow publicado: no
-   Merge do #120, o 04 ficou desligado (Central fora do ar) até o Jean publicar o 54 e o 04 à mão. Agora o 54 fica
-   publicado e só roda quando o 04 chama (QR e situação pela Central). A vigia de 5 minutos, o teste do token e os avisos
-   só rodam quando um PR próprio reativar o nó "A cada 5 minutos" (o `verificar.mjs` recusa o relógio ativo até lá).
-   Enquanto isso, um número conectado pelo QR só muda de situação quando a Central pede a situação.
-9. **`rx_central` copiada de novo** (como no `sql/029` e no `sql/030`): o `sql/031` traz a função inteira do `sql/030`
-    com as duas mudanças da prospecção. Um SQL futuro que mexer na `rx_central` precisa partir desta versão.
-10. **Avisos da prospecção esperam na fila.** Quem manda `prosp_avisos` ao Telegram é o 54, e o relógio dele está
-    desativado (DEC-080). Enquanto isso, os avisos ficam na fila e a tela inicial da Central mostra quantos estão
-    esperando. O PR que religar o relógio do 54 manda os que estiverem na fila.
-11. **Formato dos eventos da Evolution e do SerpAPI a conferir no primeiro uso real.** O **Reduzir evento** do 52 lê os
+7. **`rx_central` copiada de novo** (como no `sql/029`, no `sql/030` e no `sql/031`): a versão em uso é a do `sql/035`
+   (edição sem nível recusada e o sinal de vida nos Ajustes). Um SQL futuro que mexer na `rx_central` precisa partir dela.
+8. **Formato dos eventos da Evolution e do SerpAPI a conferir no primeiro uso real.** O **Reduzir evento** do 52 lê os
     campos da Evolution v2 (`key.remoteJid`, `remoteJidAlt`/`senderPn` para o "@lid", `keyId` e `status` na entrega) e o
     50 lê `local_results` do SerpAPI (paginação por `start` de 20 em 20). Se algum nome vier diferente, o lead não casa
     (fica de fora, nada vaza) e o ajuste é no nó Code.
-12. **Feriado municipal não conta.** `rx_prosp_dia_util` usa só os nacionais (o lead não tem o código IBGE da cidade).
-13. **Só um anúncio ativo = sem comparação.** O vencedor (DEC-082) só aparece com dois ou mais anúncios ativos no conjunto.
-14. **Uma origem por lead em Análise › Crescimento.** O cadastro que veio da prospecção grava `_origem`
-    "prospeccao PX-XXXXX"; a contagem de cadastros por origem mostra uma linha para cada código. Se incomodar, a contagem
-    passa a juntar tudo que começa com "prospeccao" num SQL futuro.
-15. **A Central ainda não mostra o sinal de vida.** Com `prosp_disparo` ligado, a página diz "disparo ligado", mas o lote
-    só sai com o 52 e o 53 rodando. A tela inicial já recebe `motor` (`vivo`, `sinal_52`, `sinal_53`) e `disparo_liberado`;
-    mostrar isso na página é um PR do site.
-16. **Revisão jurídica não feita** (DEC-083). A Política v10 e o teste de balanceamento foram publicados e assinados sem
+9. **Feriado municipal não conta.** `rx_prosp_dia_util` usa só os nacionais (o lead não tem o código IBGE da cidade).
+10. **Só um anúncio ativo = sem comparação.** O vencedor (DEC-082) só aparece com dois ou mais anúncios ativos no conjunto.
+11. **Revisão jurídica não feita** (DEC-083). A Política v10 e o teste de balanceamento foram publicados e assinados sem
     ela; o ponto jurídico 17 continua aberto.
-17. **A barreira "diz ser pessoa" é por palavras.** Pega as formas comuns ("sou a Carla, da equipe", "não sou robô") e, na
+12. **A barreira "diz ser pessoa" é por palavras.** Pega as formas comuns ("sou a Carla, da equipe", "não sou robô") e, na
     dúvida, barra (a conversa vai para o Jean); uma forma muito indireta pode passar. A regra fixa do prompt continua.
+13. **Sinal de vida só no banco até o PR do site.** O `sql/035` já devolve o `motor` (tela inicial) e o `prosp_motor`
+  (Ajustes), com o disparo segurado e quem parou (DEC-087); a página mostra no PR do site que vem depois deste.
+14. **Ligado sem chave, mas com a confirmação do SAIR.** Com as chaves desligadas, só a confirmação curta do SAIR sai pela
+  Evolution, e só para quem já recebeu mensagem (DEC-073 e DEC-084). Sem disparo, ninguém está nessa situação.
+15. **O 50 e o 51 rodam a cada 5 e 2 minutos mesmo sem chave** (uma consulta curta ao banco cada vez, que devolve vazio).
+  Na aba Executions do n8n elas não aparecem, porque os workflows da prospecção não guardam execuções.
 
 ## Decisões
 
@@ -266,8 +258,11 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-076](../decisoes.md#dec-076) · Medição da prospecção: o que cada mensagem guarda, funil e classificação sem telefone
 - [DEC-077](../decisoes.md#dec-077) · SerpAPI: só o mínimo, nunca o resultado cru (risco dos Termos do Google aceito)
 - [DEC-078](../decisoes.md#dec-078) · Central › Marketing: chaves desligadas e níveis (exceção à DEC-066)
-- [DEC-080](../decisoes.md#dec-080) · Sub-workflow publicado; o 54 com o relógio desativado
+- [DEC-080](../decisoes.md#dec-080) · Sub-workflow publicado (a parte do relógio do 54, substituída pela DEC-084)
 - [DEC-079](../decisoes.md#dec-079) · Prospecção: exportar sem telefone; avisos só com códigos, na categoria vendas
 - [DEC-081](../decisoes.md#dec-081) · Disparo: uma por número por rodada, sorteio do anúncio em partes iguais, token confirmado no envio
 - [DEC-082](../decisoes.md#dec-082) · Medição: foto do dia, relatório com margem de erro, vencedor por teste e atribuição
 - [DEC-083](../decisoes.md#dec-083) · Política v10 publicada e balanceamento assinado: cada promessa vira trava, escopo amplo, chaves liberadas, disparo desligado
+- [DEC-084](../decisoes.md#dec-084) · Prospecção ligada: workflows 50 a 54 publicados e o relógio do 54 religado, com as chaves desligadas
+- [DEC-086](../decisoes.md#dec-086) · Crescimento: as origens da prospecção numa linha só
+- [DEC-087](../decisoes.md#dec-087) · Central: sinal de vida do 52 e do 53 e o disparo segurado

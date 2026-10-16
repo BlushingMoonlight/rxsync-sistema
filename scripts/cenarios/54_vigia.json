@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 54 · números de WhatsApp da prospecção (sql/031, DEC-071) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql). Vigia de 5 minutos: só os números \"prospec-\" vão à Evolution (as clínicas, não). O prospec-01 caiu: o conjunto CJ-0901 pausa sozinho e o aviso vai para a fila (sai na rodada seguinte). O token do prospec-01 é testado e aceito.",
+  "_sobre": "Workflow 54 · números de WhatsApp da prospecção (sql/031, DEC-071) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'prosp_busca'\"). Vigia de 5 minutos, com uma chave da prospecção ligada (a busca; sem nenhuma, a vigia não roda, DEC-084): só os números \"prospec-\" vão à Evolution (as clínicas, não). O prospec-01 caiu: o conjunto CJ-0901 pausa sozinho e o aviso vai para a fila (sai na rodada seguinte). O token do prospec-01 é testado e aceito.",
   "_espera": [
     "Situação (vigia) ×2 (simulado)",
     "Testar token da instância (simulado)",

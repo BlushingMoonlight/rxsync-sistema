@@ -1,7 +1,7 @@
 {
   "id": "PBT5iGLaKzB227bu",
   "name": "51 - Marketing - Disparo",
-  "active": false,
+  "active": true,
   "nodes": [
     {
       "id": "c0d3a969-0e98-40e8-a6f2-974f45e3c6f5",
@@ -16,7 +16,7 @@
         "width": 560,
         "height": 560,
         "color": 4,
-        "content": "## 51 · Disparo da prospecção (DEC-071, DEC-072, DEC-081)\n\n**Desligado.** E mesmo ligado, nada sai sem as três chaves: `prosp_disparo` (Central, nível 3) e as duas que só um SQL liga (`prosp_politica_v10` e `prosp_balanceamento`).\n\n**A cada 2 minutos:** o banco devolve no máximo UMA mensagem por número, já reservada, com todas as travas conferidas lá: janela e dias úteis (sem feriado nacional), teto do número (aquecimento 10/20/30/40, no máximo 10 por hora), teto do conjunto e da campanha, datas, pausa sorteada, frequência e intervalo entre mensagens ao mesmo lead, follow-ups, \"não contatar\", clientes e outra campanha. Na primeira mensagem, o banco sorteia o anúncio entre os ativos do conjunto e o lead fica preso a ele.\n\n**Envio pelo token da própria instância** (cabeçalho apikey), nunca pela chave geral da Evolution. Antes, confere o número no WhatsApp (jid exato). Token recusado (401/403): o número pausa e o Jean decide (DEC-071).\n\nNão guarda execuções. Mapa: `docs/mapa/marketing.md`."
+        "content": "## 51 · Disparo da prospecção (DEC-071, DEC-072, DEC-081)\n\n**Ligado (DEC-084).** Nada sai sem as três chaves e o sinal de vida do 52 e do 53 (DEC-083): `prosp_disparo` (Central, nível 3) e as duas que só um SQL liga (`prosp_politica_v10` e `prosp_balanceamento`).\n\n**A cada 2 minutos:** o banco devolve no máximo UMA mensagem por número, já reservada, com todas as travas conferidas lá: janela e dias úteis (sem feriado nacional), teto do número (aquecimento 10/20/30/40, no máximo 10 por hora), teto do conjunto e da campanha, datas, pausa sorteada, frequência e intervalo entre mensagens ao mesmo lead, follow-ups, \"não contatar\", clientes e outra campanha. Na primeira mensagem, o banco sorteia o anúncio entre os ativos do conjunto e o lead fica preso a ele.\n\n**Envio pelo token da própria instância** (cabeçalho apikey), nunca pela chave geral da Evolution. Antes, confere o número no WhatsApp (jid exato). Token recusado (401/403): o número pausa e o Jean decide (DEC-071).\n\nNão guarda execuções. Mapa: `docs/mapa/marketing.md`."
       }
     },
     {
