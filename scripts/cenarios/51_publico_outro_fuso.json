@@ -1,0 +1,17 @@
+{
+  "_sobre": "Workflow 51 · disparo dos públicos (sql/036) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql -f scripts/cenarios/54_publicos_dados.sql -c \"DELETE FROM prosp_leads WHERE situacao IN ('na_fila', 'para_aprovar')\" -c \"UPDATE prosp_leads SET proximo_envio_em = NULL WHERE id = 'PX-DDDDD'\" -c \"INSERT INTO prosp_versoes (tipo, objeto_id, versao, config) SELECT 'publico', 'PB-0901', 2, config || jsonb_build_object('fuso', 'America/Manaus') FROM prosp_versoes WHERE tipo = 'publico' AND objeto_id = 'PB-0901' AND versao = 1\" -c \"UPDATE prosp_publicos SET versao = 2 WHERE id = 'PB-0901'\"). O público passou a ser de outro fuso (Manaus, -4) e o conjunto entrega no horário de Brasília (-3): no envio o fuso é conferido de novo e nenhum contato dele recebe mensagem (DEC-088, opção A: um conjunto só usa públicos do fuso dele).",
+  "_espera": [
+    "Pegar lote",
+    "leads=0"
+  ],
+  "_nao_espera": [
+    "Enviar mensagem",
+    "Conferir número no WhatsApp"
+  ],
+  "_depois_sql": "SELECT 'leads=' || (SELECT count(*) FROM prosp_leads WHERE publico_id = 'PB-0901') AS leads",
+  "inicio": "A cada 2 minutos",
+  "itens": [
+    {}
+  ],
+  "seguir": true
+}

@@ -82,3 +82,9 @@ fase 2 lê conversas ainda dentro do prazo do contato e não guarda nada além d
       novo escopo, fase 2).
 
 Assinado: **Jean Duarte Cavalheiro** (encarregado), 15/10/2026.
+
+**Revisões:**
+- 16/10/2026 (DEC-088, `sql/036`): públicos: mesmos dados, mesmo canal. A busca e os contatos passam a ficar num
+  "público" que o conjunto escolhe, em vez de dentro do conjunto. Os dados coletados, a fonte (Google Maps pelo SerpApi),
+  o canal (WhatsApp), os prazos (90 dias para quem nunca recebeu mensagem, contados da primeira vez que foi encontrado) e
+  as salvaguardas são os mesmos; no envio, tudo continua conferido de novo. Não muda a conclusão; sem assinatura nova.

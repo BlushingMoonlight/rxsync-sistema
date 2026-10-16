@@ -3,7 +3,7 @@
 [← Mapa](README.md)
 
 Prospecção ativa por campanhas, controlada pela Central: busca negócios no Google Maps (SerpAPI), aborda pelo WhatsApp
-com números exclusivos de prospecção e uma IA responde e leva ao teste grátis. Decisões: DEC-069 a DEC-087.
+com números exclusivos de prospecção e uma IA responde e leva ao teste grátis. Decisões: DEC-069 a DEC-088.
 
 - **Situação (16/10/2026):** chegou em 4 PRs (DEC-069) e um quinto liga os workflows. **PR 1 (#120 e a correção #121):** banco (`sql/031`), workflow
   **54** e o caminho do 04 até ele. **PR 2 (#122):** o motor (`sql/032`, workflows **50 a 53**, todos desligados, e os
@@ -11,7 +11,9 @@ com números exclusivos de prospecção e uma IA responde e leva ao teste gráti
   `contratar.html?ref=` e o `sql/033` (custos na tela inicial). **PR 4 (`rxsync` #47 e este):** a Política v10 publicada
   (15/10/2026, escopo "empresas e profissionais que atendem com hora marcada"), o teste de balanceamento assinado
   (revisão jurídica: não feita) e o `sql/034`, com as travas que faltavam e as duas chaves ligadas (DEC-083).
-  **Este PR:** os workflows 50 a 54 ligados, com as chaves desligadas (DEC-084), e o `sql/035` (DEC-084 a DEC-087).
+  Depois, os workflows 50 a 54 ligados, com as chaves desligadas (DEC-084), e o `sql/035` (DEC-084 a DEC-087).
+  **Públicos (DEC-088):** o `sql/036` (este PR) tira a busca do conjunto e cria os Públicos; a aba Públicos da Central
+  vem no PR do site, depois do Merge deste e da publicação verde.
 - **Workflows ligados, chaves desligadas (DEC-084):** os workflows 50 a 54 estão publicados e o relógio do 54 está
   ligado. As chaves da Central (`tela_prospeccao`, `editar_prospeccao`, `editar_numeros_prospeccao`, `prosp_busca`,
   `prosp_ia`, `prosp_disparo`) continuam NAO: sem `prosp_busca`, `prosp_ia` e `prosp_disparo`, nada chama o SerpAPI, a
@@ -23,7 +25,7 @@ com números exclusivos de prospecção e uma IA responde e leva ao teste gráti
 
 | Nº | Workflow | Dispara | Banco | Serviços externos |
 |---|---|---|---|---|
-| 50 | Marketing - Busca de leads | a cada 5 minutos | `rx_prosp_busca_proxima` (agenda e créditos), `rx_prosp_busca_gravar` | SerpAPI ("SerpAPI account"), uma página por rodada |
+| 50 | Marketing - Busca de leads | a cada 5 minutos | `rx_prosp_busca_proxima` (agenda dos públicos em uso, créditos por público e teto geral), `rx_prosp_busca_gravar` (contatos do público) | SerpAPI ("SerpAPI account"), uma página por rodada |
 | 51 | Marketing - Disparo | a cada 2 minutos | `rx_prosp_lote`, `rx_prosp_envio_resultados` | Evolution: conferir número e enviar texto, com o token da própria instância |
 | 52 | Marketing - Respostas e IA | webhooks `/prospeccao-whatsapp` e `/prospeccao-clique`; a cada 15 minutos | `rx_prosp_recebida`, `rx_prosp_ia_preparar`, `rx_prosp_ia_pendentes`, `rx_prosp_ia_resultado`, `rx_prosp_envio_resultados`, `rx_prosp_clique` | Evolution (token da instância), OpenAI ("OpenAI account", modelo do 10) |
 | 53 | Marketing - Rotinas e medição | a cada 15 minutos; todo dia às 3h40 | `rx_prosp_marcar_clientes`, `rx_prosp_regras_rodar`, `rx_prosp_classificar_pendentes`, `rx_prosp_classificacao_gravar`, `rx_prosp_rotina_dia` | OpenAI (classificação) |
@@ -72,10 +74,10 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| 50 | banco | `rx_prosp_busca_proxima()`: agenda as buscas dos conjuntos ativos (uma vez ou toda semana, sem repetir antes de "não repetir"), confere os créditos (por busca e no mês da campanha) e devolve UMA página `{busca_id, q, start, hl, gl, ll}`. A página seguinte só sai se a anterior veio cheia (20). |
+| 50 | banco | `rx_prosp_busca_proxima()`: desde o `sql/036`, agenda as buscas dos **públicos** que um conjunto ativo de campanha ativa usa (uma vez ou toda semana, sem repetir antes de "não repetir"), confere os créditos (por busca, no mês do público e o teto geral do mês, `prosp_ajustes`) e devolve UMA página `{busca_id, q, start, hl, gl, ll}`. A página seguinte só sai se a anterior veio cheia (20). |
 | 50 | SerpAPI | `engine=google_maps`, credencial "SerpAPI account" (`qEGBVPGp08CfTyeu`). |
-| 50 | banco | O nó **Reduzir resultados** fica só com título, telefone, nota, avaliações, categoria, `place_id`, fechado e, de passagem, o site (link wa.me) e o endereço (bairro e cidade). `rx_prosp_busca_gravar` filtra (fixo, nota, avaliações, categoria, palavras, site, aberto), exclui (órgãos públicos por uma lista fixa de nomes e categorias, que a Central não tira, DEC-083; clientes pelos 5 números do cadastro, pedido de demonstração e mini teste, "não contatar", abordado por outra campanha, redes, concorrentes, já na base) e pontua; grava o lead com o número completo (DEC-074) em "para aprovar" (revisão manual) ou "na fila". O resultado cru nunca chega ao banco (DEC-077). |
-| 51 | banco | `rx_prosp_lote()`: só com as três chaves (`prosp_disparo`, `prosp_politica_v10`, `prosp_balanceamento`) e o motor vivo (sinal do 52 nos últimos 30 minutos e do 53 nas últimas 48 horas, `prosp_sinais`, DEC-083). Por número conectado e ligado: aquecimento e teto (10 por hora), conjunto e campanha ativos, datas, janela e dias úteis no fuso (feriado nacional não), teto do conjunto (ou o reduzido por regra), orçamento e limite da campanha, pausa sorteada, follow-up vencido antes de lead novo, "não contatar", cliente e outra campanha conferidos de novo; sorteio do anúncio na primeira mensagem (DEC-081). Devolve no máximo uma mensagem por número, já reservada ("pendente"). |
+| 50 | banco | O nó **Reduzir resultados** fica só com título, telefone, nota, avaliações, categoria, `place_id`, fechado e, de passagem, o site (link wa.me) e o endereço (bairro e cidade). `rx_prosp_busca_gravar` filtra (fixo, nota, avaliações, categoria, palavras, site, aberto), exclui (órgãos públicos por uma lista fixa de nomes e categorias, que a Central não tira, DEC-083; clientes pelos 5 números do cadastro, pedido de demonstração e mini teste, "não contatar", abordado por outra campanha, redes, concorrentes, já na base) e pontua. Desde o `sql/036` (DEC-088), grava o **contato** (um por telefone, número completo, DEC-074; achar de novo não muda a data nem o prazo) e o põe no público, selecionado ou tirado (tirado sempre que um conjunto ativo usa o público); o negócio de outro fuso (pelo estado do endereço) não entra. O lead só nasce no envio. O resultado cru nunca chega ao banco (DEC-077). |
+| 51 | banco | `rx_prosp_lote()`: só com as três chaves (`prosp_disparo`, `prosp_politica_v10`, `prosp_balanceamento`) e o motor vivo (sinal do 52 nos últimos 30 minutos e do 53 nas últimas 48 horas, `prosp_sinais`, DEC-083). Por número conectado e ligado: aquecimento e teto (10 por hora), conjunto e campanha ativos, datas, janela e dias úteis no fuso (feriado nacional não), teto do conjunto (ou o reduzido por regra), orçamento e limite da campanha, pausa sorteada, follow-up vencido antes de lead novo, "não contatar", cliente e outra campanha conferidos de novo; sorteio do anúncio na primeira mensagem (DEC-081). Desde o `sql/036`, sem lead na fila, pega um **contato selecionado** dos públicos do conjunto (mesmo fuso, dentro do prazo, sem lead em outro conjunto, pontuação ou sorteio), confere tudo de novo (inclusive órgão público e 60 dias) e cria o lead nessa hora. Devolve no máximo uma mensagem por número, já reservada ("pendente"). |
 | 51 | Evolution | `POST /chat/whatsappNumbers/{instância}` e `POST /message/sendText/{instância}`, cabeçalho `apikey` = token da própria instância (nunca a chave geral; o `verificar.mjs` confere). |
 | 51 | banco | `rx_prosp_envio_resultados`: enviada (com o id e o jid exato), sem WhatsApp, falhou (nova tentativa no dia útil seguinte) ou token recusado (401/403: número pausa e avisa). Falhas seguidas pausam o conjunto (regra fixa). O primeiro envio que dá certo marca o token como aceito (DEC-081). |
 | Evolution | 52 | `/prospeccao-whatsapp` com o cabeçalho `x-rxsync-prospeccao` (o segredo que o 54 configurou). O **Reduzir evento** fica só com o necessário; instância fora de `prospec-` para ali. |
@@ -100,6 +102,40 @@ flowchart LR
 | 54 (token) | Evolution e banco | Lê a situação com o **token da própria instância** (sem a chave geral), uma vez por número, para saber se a Evolution instalada aceita o token no envio (PR 2). O resultado aparece na Central e vira aviso. |
 | 54 (avisos) | 02 | Fila `prosp_avisos` (só códigos), categoria **vendas** (DEC-079). Até 5 tentativas. |
 
+## Públicos (`sql/036`, DEC-088)
+
+Como no Meta Ads: o **público** guarda quem pode receber mensagem; o conjunto escolhe um ou mais públicos do mesmo fuso
+e cuida da entrega e dos anúncios.
+
+```mermaid
+flowchart LR
+  PB[Público PB-NNNN<br/>busca, filtros, qualificação,<br/>fuso, créditos do mês] -->|agenda só se um conjunto<br/>ativo usa| W50[50 Busca]
+  W50 -->|uma página| SERP[SerpAPI]
+  W50 -->|contato: um por telefone<br/>90 dias da 1ª vez| CT[(prosp_contatos)]
+  CT --- PC[(prosp_publico_contatos<br/>selecionado ou tirado)]
+  PC --- PB
+  CJ[Conjunto<br/>até 10 públicos do mesmo fuso] -->|escolhe| PB
+  W51[51 Disparo] -->|lote: pega um contato<br/>selecionado e confere tudo| PC
+  W51 -->|lead nasce agora<br/>telefone único| LD[(prosp_leads<br/>com o público)]
+  C[Central › Públicos] -->|ver, tirar, pôr de volta,<br/>buscar, duplicar, arquivar| PB
+```
+
+| Origem | Destino | O que passa |
+|---|---|---|
+| Central | banco | `prosp_publico_salvar` (versão N+1, como as camadas), `prosp_publico_buscar` (pula termo e lugar buscados há menos de "não repetir"), `prosp_publico_contato_marcar` e `prosp_publico_contatos_lote` (tirar e pôr de volta; quem está bloqueado para sempre não volta), `prosp_publico_duplicar` (leva só os selecionados, sem buscar), `prosp_publico_arquivar`, `prosp_creditos_teto_salvar`. |
+| 50 | `prosp_contatos`, `prosp_publico_contatos` | Contatos novos (`novos`), achados de novo em outro público (`de_outro_publico`, sem mudar a data) e repetidos no mesmo (`ja_no_publico`); de outro fuso não entram (`outro_fuso`). |
+| 51 | `prosp_leads` | O contato vira lead com o público (`publico_id`); bloqueado para sempre sai da seleção do público. |
+| 53 | `prosp_contatos` | A limpeza apaga o contato que nunca virou lead 90 dias depois de encontrado (sai de todos os públicos). |
+| banco | Central | `prosp_publicos` e `prosp_publico`: tamanho, disponíveis, em conjuntos, tirados, quantos expiram em 7 dias, conjuntos que usam, créditos do mês. Telefone só com os 4 últimos dígitos. |
+
+Situação de cada contato num público (`rx_prosp_contato_situacao`, nesta ordem): bloqueado para sempre ("não contatar",
+cliente, demonstração, órgão público), tirado, em conjunto (já é lead), abordado (há menos de 60 dias), disponível.
+
+**Migração (`rx_prosp_migrar_publicos`, roda no fim do `sql/036`):** cada conjunto com busca ganha o público
+"<nome> (busca)" e uma versão nova sem a busca; os leads que nunca receberam mensagem viram contatos com a mesma data e
+o mesmo prazo (na fila = selecionado; para aprovar e descartado = tirado); os outros leads, as mensagens, a foto do dia
+e as buscas ganham o público. Nada é apagado; rodar de novo não faz nada.
+
 ## Banco (`sql/031`)
 
 | Tabela | Quem grava | Quem lê | Prazo |
@@ -115,6 +151,9 @@ flowchart LR
 | `prosp_anotacoes`, `prosp_custos`, `prosp_relatorios` | Central | Central | anotações 25 meses |
 | `prosp_avisos` | banco (funções da prospecção) | 54 | enviados ou desistidos: 30 dias |
 | `prosp_abordados` (`sql/032`) | 51 (primeiro envio) | 50 e 51 ("abordado por outra campanha") | 400 dias (só o resumo HMAC do telefone) |
+| `prosp_publicos`, `prosp_publico_contatos` (`sql/036`) | Central; 50 (contatos novos no público); 51 (tira da seleção quem está bloqueado) | Central, 50, 51 | enquanto existir; o vínculo sai com o contato |
+| `prosp_contatos` (`sql/036`) | 50 | Central, 51 | 90 dias da primeira vez que foi encontrado, se nunca virou lead |
+| `prosp_ajustes` (`sql/036`) | Central (teto geral de créditos do mês, nível 2) | 50 | — |
 | `prosp_sinais` (`sql/034`) | 52 (`rx_prosp_ia_pendentes`, a cada 15 minutos) e 53 (`rx_prosp_rotina_dia`) | 51 (`rx_prosp_disparo_liberado`), Central (tela inicial: `motor`) | duas linhas, sempre atualizadas |
 
 Colunas novas no `sql/032`: `prosp_mensagens` (`situacao`: pendente, enviada, falhou, recebida, interna; `erro`; `tipo`),
@@ -159,9 +198,9 @@ Todas pela `rx_central`. Chaves: telas → `tela_prospeccao`; números → `edit
 | Ação | Nível | O que faz |
 |---|---|---|
 | `prosp_inicio`, `prosp_objeto`, `prosp_historico`, `prosp_numeros`, `prosp_regras` | — (leitura) | Gerenciador (campanhas › conjuntos › anúncios, números, chaves, contagem do "não contatar", travas, e os custos guardados, `sql/033`), uma camada com a configuração e as versões, o antes/depois de uma versão, os números (situação, aquecimento, teto de hoje, token testado, conjuntos que usam), as regras. Nunca token, segredo, telefone ou instância de clínica. |
-| `prosp_campanha_salvar`, `prosp_conjunto_salvar`, `prosp_anuncio_salvar` | 1; 2 se a camada está ativa; 3 para trocar o número de um conjunto (nome do conjunto) | Confere (`rx_prosp_validar`) e cria ou grava a versão N+1. |
+| `prosp_campanha_salvar`, `prosp_conjunto_salvar`, `prosp_anuncio_salvar` | 1; 2 se a camada está ativa; 3 para trocar o número de um conjunto ou pôr um público num conjunto ativo (nome do conjunto, `sql/036`) | Confere (`rx_prosp_validar`) e cria ou grava a versão N+1. Desde o `sql/036`, o conjunto vindo da página antiga (com a busca) é recusado. |
 | `prosp_duplicar` | 1 | Cópia em rascunho (a campanha leva conjuntos e anúncios). |
-| `prosp_ligar` | desligar/pausar = 1 (um toque); ligar campanha = 3 (nome); ligar conjunto, anúncio ou número = 2 | Situação de uma camada ou `ligado` do número (só número conectado). |
+| `prosp_ligar` | desligar/pausar = 1 (um toque); ligar campanha = 3 (nome); ligar conjunto, anúncio ou número = 2 | Situação de uma camada ou `ligado` do número (só número conectado). Conjunto sem público não liga (`sql/036`). |
 | `prosp_encerrar` | 3 (nome) | Encerra (não volta; a campanha leva tudo junto). |
 | `prosp_apagar_rascunho` | 2 | Só rascunho sem nada ligado nem leads. |
 | `prosp_numero_criar` | 2 | Cria `prospec-NN` (pula nome usado por clínica) e o pedido "criar"; o 54 devolve o QR. No máximo 5 números. |
@@ -172,10 +211,15 @@ Todas pela `rx_central`. Chaves: telas → `tela_prospeccao`; números → `edit
 | `prosp_anotar`, `prosp_custos_salvar`, `prosp_relatorio_salvar` | 1 | Linha do tempo, custos e colunas salvas. |
 | `ligar_chave` (`prosp_busca`, `prosp_ia`, `prosp_disparo`) | desligar = um toque; ligar busca e IA = 2; ligar o disparo = 3 ("Disparo de prospecção") | O disparo é recusado sem `prosp_politica_v10` e `prosp_balanceamento` (só por SQL). |
 | `prosp_leads`, `prosp_lead` | — (leitura) | Lista (filtros, por situação, 50 por página) e a conversa com o funil. Telefone só com os 4 últimos dígitos; nunca o jid. |
-| `prosp_buscas` | — (leitura) | Últimas buscas com as contagens e os créditos do mês de cada campanha. |
+| `prosp_buscas` | — (leitura) | Últimas buscas com as contagens, os créditos do mês de cada público e o teto geral (`sql/036`). |
+| `prosp_publicos`, `prosp_publico` | — (leitura) | Lista dos públicos e um público com os contatos (50 por página, filtros e busca), versões e buscas (`sql/036`). |
+| `prosp_publico_salvar` | 1; 2 se um conjunto ativo usa o público | Confere e grava a versão N+1 do público. |
+| `prosp_publico_renomear`, `prosp_publico_duplicar` | 1 | Trocar o nome; copiar (só os contatos selecionados, sem buscar). |
+| `prosp_publico_contato_marcar` | tirar = 1 (um toque); pôr de volta = 2 se um conjunto ativo usa o público | Um contato; quem está bloqueado para sempre não volta. |
+| `prosp_publico_buscar`, `prosp_publico_contatos_lote`, `prosp_publico_arquivar`, `prosp_creditos_teto_salvar` | 2 | Buscar de novo (só com `prosp_busca`); tirar ou pôr de volta em lote (ou todos); arquivar (recusado se um conjunto usa; desarquivar com NAO); teto geral do mês (0 a 20.000). |
 | `prosp_relatorio` | — (leitura) | Relatório da DEC-082 (taxas, margem de erro, custos, vencedor por conjunto, classificações e anotações do período). A tela inicial (`prosp_inicio`) traz os últimos 7 dias. |
 | `prosp_lead_aprovar`, `prosp_lead_marcar`, `prosp_lead_assumir` | 1 | Aprovar ou descartar quem está "para aprovar"; marcar positivo, recusou, cadastrou ou com você; assumir a conversa (a IA e os follow-ups param). |
-| `prosp_buscar_agora`, `prosp_leads_aprovar_todos`, `prosp_lead_nao_contatar`, `prosp_lead_devolver`, `prosp_exportar` | 2 | Buscar agora (só com `prosp_busca`); aprovar todos do conjunto; "não contatar" para sempre; devolver à IA; exportar CSV **sem telefone** (DEC-079). |
+| `prosp_buscar_agora` (desde o `sql/036`, de um público ou de todos os públicos do conjunto), `prosp_leads_aprovar_todos`, `prosp_lead_nao_contatar`, `prosp_lead_devolver`, `prosp_exportar` | 2 | Buscar agora (só com `prosp_busca`); aprovar todos do conjunto; "não contatar" para sempre; devolver à IA; exportar CSV **sem telefone** (DEC-079). |
 
 ## Política v10: cada promessa e a trava que a segura (DEC-083)
 
@@ -183,8 +227,8 @@ Todas pela `rx_central`. Chaves: telas → `tela_prospeccao`; números → `edit
 |---|---|
 | Assistente virtual e de onde veio o contato (3.1) | `rx_prosp_validar`: abordagem sem "assistente virtual", sem a marca ou sem "Google/Maps" é recusada |
 | SAIR (3.1, 11) | texto de saída com SAIR obrigatório e sempre no fim; 6 palavras de saída fixas; "não contatar" permanente |
-| 3 mensagens por contato, 2 dias úteis, seg a sex fora dos feriados nacionais, 8h–18h no horário local (3.1) | `rx_prosp_travas` + `rx_prosp_validar` (frequência ≤ 3, follow-ups ≤ 2, janelas dentro de 8h–18h, só seg a sex) e `rx_prosp_na_janela` (feriado nacional) no envio |
-| 60 dias entre campanhas (3.1) | `outra_campanha_dias` ≥ 60 ao salvar; `prosp_abordados` conferido na busca e no envio |
+| 3 mensagens por contato, 2 dias úteis, seg a sex fora dos feriados nacionais, 8h–18h no horário local (3.1) | `rx_prosp_travas` + `rx_prosp_validar` (frequência ≤ 3, follow-ups ≤ 2, janelas dentro de 8h–18h, só seg a sex) e `rx_prosp_na_janela` (feriado nacional) no envio; o público tem um fuso só e o conjunto só usa públicos do fuso dele, conferido de novo no envio (`sql/036`) |
+| 60 dias entre campanhas (3.1) | `outra_campanha_dias` ≥ 60 ao salvar; `prosp_abordados` conferido na busca e no envio (também no contato do público, `sql/036`) |
 | Nunca diz ser pessoa (3.1) | prompt com a regra fixa e `rx_prosp_diz_ser_pessoa` na resposta (barrada → Jean) |
 | Base de pacientes fora (3.1) | nenhuma função `rx_prosp_*`/`rx_central_prosp*` nem nó dos 50 a 54 cita tabela de pacientes (`verificar.mjs`) |
 | Clientes, quem pediu demonstração e órgãos públicos fora (3.1) | `rx_prosp_tel_excluido` (cadastro, pedidos de demonstração, mini teste) e `rx_prosp_orgao_publico` (lista fixa) |
@@ -204,7 +248,7 @@ Todas pela `rx_central`. Chaves: telas → `tela_prospeccao`; números → `edit
 | Classificações, buscas, foto do dia, anotações | 25 meses | 53 |
 | Disparos de regras | 12 meses | 53 |
 | Pedidos ao 54, avisos enviados | 30 dias | 53 |
-| Achado e nunca abordado | 90 dias da captura | 53 |
+| Achado e nunca abordado (contato, mesmo dentro de um público) | 90 dias da primeira vez que foi encontrado (achar de novo não reinicia, DEC-088) | 53 |
 | "Abordado" (para a regra de outra campanha) | 400 dias (só o resumo) | 53 |
 | "Não contatar" | permanente (só o resumo HMAC) | — |
 
@@ -229,8 +273,9 @@ e depois o sinal de vida só no banco (a página mostra desde o `rxsync` #48, DE
    O QR precisa ser na hora.
 6. **O código do 54 no 04 é resolvido na publicação** (`nome:54 - …` → código real). Depois da primeira cópia diária,
    o arquivo do 04 passa a ter o código; o `verificar.mjs` aceita os dois.
-7. **`rx_central` copiada de novo** (como no `sql/029`, no `sql/030` e no `sql/031`): a versão em uso é a do `sql/035`
-   (edição sem nível recusada e o sinal de vida nos Ajustes). Um SQL futuro que mexer na `rx_central` precisa partir dela.
+7. **`rx_central` copiada de novo** (como no `sql/029`, no `sql/030`, no `sql/031` e no `sql/035`): a versão em uso é a do
+   `sql/036` (as ações dos públicos). Um SQL futuro que mexer na `rx_central`, na `rx_central_prosp`, na
+   `rx_central_prosp_motor` ou nas 17 `rx_prosp_*` copiadas no 036 precisa partir dele (lista no cabeçalho do 036).
 8. **Formato dos eventos da Evolution e do SerpAPI a conferir no primeiro uso real.** O **Reduzir evento** do 52 lê os
     campos da Evolution v2 (`key.remoteJid`, `remoteJidAlt`/`senderPn` para o "@lid", `keyId` e `status` na entrega) e o
     50 lê `local_results` do SerpAPI (paginação por `start` de 20 em 20). Se algum nome vier diferente, o lead não casa
@@ -245,6 +290,13 @@ e depois o sinal de vida só no banco (a página mostra desde o `rxsync` #48, DE
   Evolution, e só para quem já recebeu mensagem (DEC-073 e DEC-084). Sem disparo, ninguém está nessa situação.
 14. **O 50 e o 51 rodam a cada 5 e 2 minutos mesmo sem chave** (uma consulta curta ao banco cada vez, que devolve vazio).
   Na aba Executions do n8n elas não aparecem, porque os workflows da prospecção não guardam execuções.
+15. **Página da Central de antes dos Públicos** (até o PR do site): o conjunto abre com a busca vazia e salvar é recusado
+  ("Esta página é de antes dos Públicos"). Os públicos já existem no banco, mas sem tela. Com as chaves desligadas, nada
+  roda nesse meio-tempo.
+16. **O fuso vem do estado no endereço do Maps.** Endereço sem estado entra (fica com o fuso do público); o Amazonas conta
+  como -4 (a pontinha a -5 não é separada).
+17. **A migração juntou os leads de cada conjunto no primeiro público dele.** Os que tinham sido aprovados à mão entram
+  selecionados; os "para aprovar" entram tirados e precisam ser revistos na aba Públicos.
 
 ## Decisões
 
@@ -268,3 +320,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-084](../decisoes.md#dec-084) · Prospecção ligada: workflows 50 a 54 publicados e o relógio do 54 religado, com as chaves desligadas
 - [DEC-086](../decisoes.md#dec-086) · Crescimento: as origens da prospecção numa linha só
 - [DEC-087](../decisoes.md#dec-087) · Central: sinal de vida do 52 e do 53 e o disparo segurado
+- [DEC-088](../decisoes.md#dec-088) · Públicos na prospecção: a busca e os contatos saem do conjunto, como no Meta Ads

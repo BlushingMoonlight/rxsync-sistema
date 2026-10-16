@@ -1,0 +1,30 @@
+{
+  "_sobre": "Workflow 04 · públicos da prospecção (sql/036) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql). Arquivar um público que um conjunto usa é recusado: primeiro tire o público dos conjuntos.",
+  "_espera": [
+    "Um ou mais conjuntos usam este público",
+    "publico=ativo"
+  ],
+  "_nao_espera": [],
+  "_depois_sql": "SELECT 'publico=' || situacao AS publico FROM prosp_publicos WHERE id = 'PB-0901'",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "prosp_publico_arquivar",
+        "dados": {
+          "id": "PB-0901",
+          "valor": "SIM",
+          "confirmacao": "CONFIRMAR"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true
+}

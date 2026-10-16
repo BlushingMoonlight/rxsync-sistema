@@ -1,0 +1,30 @@
+{
+  "_sobre": "Workflow 04 · públicos da prospecção (sql/036) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql -f scripts/cenarios/54_publicos_dados.sql). A lista de públicos (leitura, sem nível): tamanho, disponíveis, tirados, quantos expiram em 7 dias (o prazo de 90 dias vale dentro do público), os conjuntos que usam cada um, e os créditos do mês (por público e o teto geral). Nunca o telefone.",
+  "_espera": [
+    "\"nome\":\"Dentistas Batel\"",
+    "\"expiram_7d\":2",
+    "\"conjuntos\":[]",
+    "\"teto\":300",
+    "\"nome\":\"Curitiba teste\""
+  ],
+  "_nao_espera": [
+    "98888"
+  ],
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "prosp_publicos",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true
+}

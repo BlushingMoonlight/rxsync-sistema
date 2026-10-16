@@ -1,0 +1,35 @@
+{
+  "_sobre": "Workflow 04 · públicos da prospecção (sql/036) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql -c \"INSERT INTO prosp_conjuntos (id, campanha_id, nome, situacao, numero_id) VALUES ('CJ-0902', 'CMP-0901', 'Londrina antigo', 'pausado', 1)\" -c \"INSERT INTO prosp_versoes (tipo, objeto_id, versao, config) SELECT 'conjunto', 'CJ-0902', 1, ((rx_prosp_validar('conjunto', jsonb_build_object('publicos', jsonb_build_array('PB-0901')))->'config') - 'publicos') || jsonb_build_object('busca', jsonb_build_object('termos', jsonb_build_array('dentista'), 'lugares', jsonb_build_array('Londrina'), 'paginas', 2), 'qualificacao', jsonb_build_object('revisao_manual', true, 'pontos_min', 40))\" -c \"INSERT INTO prosp_buscas (conjunto_id, versao, termo, lugar, paginas, pedida_por, pedida_em) VALUES ('CJ-0902', 1, 'dentista', 'Londrina', 2, 'agenda', '2026-10-14 08:00-03')\" -c \"INSERT INTO prosp_leads (id, campanha_id, conjunto_id, numero_id, nome, telefone, cidade, nicho, pontos, situacao, criado_em, apagar_em) VALUES ('PX-JJJJJ', 'CMP-0901', 'CJ-0902', 1, 'Fila Londrina', '5543988883001', 'Londrina', 'dentista', 70, 'na_fila', '2026-10-10 09:00-03', '2027-01-08'), ('PX-KKKKK', 'CMP-0901', 'CJ-0902', 1, 'Revisar Londrina', '5543988883002', 'Londrina', 'dentista', 50, 'para_aprovar', '2026-10-10 09:00-03', '2027-01-08')\" -c \"INSERT INTO prosp_leads (id, campanha_id, conjunto_id, anuncio_id, anuncio_versao, numero_id, nome, telefone, cidade, nicho, pontos, situacao, mensagens_enviadas, enviada_em, criado_em, apagar_em) VALUES ('PX-MMMMM', 'CMP-0901', 'CJ-0902', 'AN-0901', 1, 1, 'Enviado Londrina', '5543988883003', 'Londrina', 'dentista', 80, 'enviado', 1, '2026-10-11 10:00-03', '2026-10-10 09:00-03', '2027-01-08')\" -c \"SELECT rx_prosp_migrar_publicos()\"). Migração (DEC-088): o conjunto CJ-0902 ainda no formato antigo (com a busca e a revisão manual) ganha o público \"Londrina antigo (busca)\" com a busca, e uma versão 2 sem a busca, usando o público. O lead na fila vira contato selecionado e o \"para aprovar\" vira contato tirado, os dois com a mesma data e o mesmo prazo; o lead que já recebeu mensagem fica e ganha o público; a busca pendente passa a ser do público. Os leads na fila do CJ-0901 (que já usa o PB-0901) também viram contatos dele. Rodar de novo não faz nada.",
+  "_espera": [
+    "\"nome\":\"Londrina antigo (busca)\"",
+    "Fila Londrina|5543988883001|sel|2026-10-10|2027-01-08",
+    "Revisar Londrina|5543988883002|tirado|2026-10-10|2027-01-08",
+    "PX-MMMMM|enviado|PB-0001",
+    "2|f|PB-0001",
+    "PB-0001|1|pedida",
+    "novos_entram=tirados",
+    "de_novo=0/0/0"
+  ],
+  "_nao_espera": [
+    "PX-JJJJJ",
+    "PX-KKKKK"
+  ],
+  "_depois_sql": "SELECT (SELECT string_agg(concat_ws('|', id, situacao, publico_id), ' ; ' ORDER BY id) FROM prosp_leads WHERE conjunto_id = 'CJ-0902') AS leads, (SELECT string_agg(concat_ws('|', c.nome, c.telefone, CASE WHEN pc.selecionado THEN 'sel' ELSE 'tirado' END, (c.encontrado_em AT TIME ZONE 'America/Sao_Paulo')::date, c.apagar_em), ' ; ' ORDER BY c.telefone) FROM prosp_contatos c JOIN prosp_publico_contatos pc ON pc.contato_id = c.id) AS contatos, (SELECT concat_ws('|', versao, config ? 'busca', config->'publicos'->>0) FROM prosp_versoes WHERE tipo = 'conjunto' AND objeto_id = 'CJ-0902' ORDER BY versao DESC LIMIT 1) AS conjunto, (SELECT concat_ws('|', publico_id, versao, situacao) FROM prosp_buscas WHERE conjunto_id = 'CJ-0902') AS busca, (SELECT 'novos_entram=' || (config->>'novos_entram') FROM prosp_versoes WHERE tipo = 'publico' AND objeto_id = 'PB-0001') AS publico, (SELECT 'de_novo=' || concat_ws('/', m->>'publicos', m->>'contatos', m->>'leads') FROM rx_prosp_migrar_publicos() m) AS de_novo",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "prosp_publicos",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true
+}

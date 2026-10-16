@@ -4,7 +4,8 @@
 --   duas clínicas com WhatsApp na mesma Evolution: CLI-TESTE-ESS (instância "cliteste1") e CLI-TESTE-GES (instância
 --   "prospec-02", nome que a prospecção precisa pular);
 --   o número prospec-01 (conectado, com token e segredo de teste) e o prospec-05 (aguardando o QR);
---   a campanha CMP-0901 (rascunho) com o conjunto CJ-0901 (ativo, usa o prospec-01) e o anúncio AN-0901;
+--   o público PB-0901 (a busca: dentista em Curitiba; sql/036) e a campanha CMP-0901 (rascunho) com o conjunto CJ-0901
+--   (ativo, usa o prospec-01 e o público PB-0901) e o anúncio AN-0901;
 --   pedidos ao 54: 9001 (QR do prospec-01, novo), 9002 (vencido), 9003 (já pego), 9004 (criar o prospec-05, com segredo).
 UPDATE central_config SET valor = 'SIM' WHERE chave IN ('tela_prospeccao', 'editar_prospeccao', 'editar_numeros_prospeccao');
 UPDATE cadastro SET instancia_evolution = 'cliteste1' WHERE cliente_id = 'CLI-TESTE-ESS';
@@ -16,9 +17,12 @@ INSERT INTO prosp_numeros_segredos (numero_id, token, webhook_segredo_hash) VALU
 INSERT INTO prosp_campanhas (id, nome, situacao) VALUES ('CMP-0901', 'Odonto Teste', 'rascunho');
 INSERT INTO prosp_versoes (tipo, objeto_id, versao, config) VALUES ('campanha', 'CMP-0901', 1,
   (rx_prosp_validar('campanha', '{"marca": "RXSync", "produto": "Assistente virtual que atende pacientes no WhatsApp e marca consultas."}')->'config'));
+INSERT INTO prosp_publicos (id, nome) VALUES ('PB-0901', 'Dentistas Curitiba');
+INSERT INTO prosp_versoes (tipo, objeto_id, versao, config) VALUES ('publico', 'PB-0901', 1,
+  (rx_prosp_validar('publico', '{"busca": {"termos": ["dentista"], "lugares": ["Curitiba"]}}')->'config'));
 INSERT INTO prosp_conjuntos (id, campanha_id, nome, situacao, numero_id) VALUES ('CJ-0901', 'CMP-0901', 'Curitiba teste', 'ativo', 1);
 INSERT INTO prosp_versoes (tipo, objeto_id, versao, config) VALUES ('conjunto', 'CJ-0901', 1,
-  (rx_prosp_validar('conjunto', '{"busca": {"termos": ["dentista"], "lugares": ["Curitiba"]}}')->'config'));
+  (rx_prosp_validar('conjunto', '{"publicos": ["PB-0901"]}')->'config'));
 INSERT INTO prosp_anuncios (id, conjunto_id, nome, situacao) VALUES ('AN-0901', 'CJ-0901', 'A · Teste', 'rascunho');
 INSERT INTO prosp_versoes (tipo, objeto_id, versao, config) VALUES ('anuncio', 'AN-0901', 1,
   (rx_prosp_validar('anuncio', '{"abordagem": "Oi! Aqui é a assistente virtual da {marca}. Vi a {nome} no Google Maps. Posso te contar como funciona?"}', '{"marca": "RXSync"}')->'config'));

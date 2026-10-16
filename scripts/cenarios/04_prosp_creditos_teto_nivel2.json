@@ -1,0 +1,28 @@
+{
+  "_sobre": "Workflow 04 · públicos da prospecção (sql/036) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql). O teto geral de créditos do SerpAPI no mês (decisão 3 do plano) muda na Central em nível 2: sem Confirmar, recusado e o teto continua 300.",
+  "_espera": [
+    "Toque em Confirmar para seguir.",
+    "teto=300"
+  ],
+  "_nao_espera": [],
+  "_depois_sql": "SELECT 'teto=' || rx_prosp_creditos_teto() AS teto",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "prosp_creditos_teto_salvar",
+        "dados": {
+          "valor": 500
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true
+}

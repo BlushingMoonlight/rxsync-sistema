@@ -4,7 +4,7 @@
 
 Painel do administrador da RXSync em `rxsync.com.br/central/`: clientes, funil, dinheiro, uso, saúde do sistema,
 avisos e acessos num lugar só, com edições aos poucos. Só o Jean entra. Decisões: DEC-053 a DEC-068 e, na seção
-Marketing (prospecção), DEC-069 a DEC-079 ([marketing](marketing.md)).
+Marketing (prospecção), DEC-069 a DEC-079 e os Públicos, DEC-088 ([marketing](marketing.md)).
 
 - **Página:** `central/` no site (`rxsync`), sem nenhum script de terceiros. Entrada nova (DEC-062) e aba Clientes
   completa (fase 4, DEC-063 a DEC-065, PR #43 do site) publicadas. Na ficha, cada bloco só aparece com a sua chave
@@ -169,7 +169,8 @@ depois; CPF e CNPJ mascarados) e avisa no Telegram. As de plano e cobrança vale
 O servidor confere o nível antes de qualquer edição (`rx_central_nivel` e `rx_central_conferir_nivel`); a tabela é uma só
 (`rx_central_niveis`, devolvida pela ação `config`). O `verificar.mjs` acusa uma ação do 04 que mude algo sem nível, e,
 desde o `sql/035` (DEC-085), o banco **recusa** a ação sem nível que não está na lista fixa de leituras
-(`rx_central_leituras`: as telas, a ficha sensível e as leituras da prospecção). Antes, ela seguia como nível 1.
+(`rx_central_leituras`: as telas, a ficha sensível e as leituras da prospecção; desde o `sql/036`, também `prosp_publicos` e
+`prosp_publico`, e o `verificar.mjs` lê a lista dessa função). Antes, ela seguia como nível 1.
 
 | Nível | O que a página pede | O servidor confere | Ações |
 |---|---|---|---|
@@ -181,6 +182,8 @@ desde o `sql/035` (DEC-085), o banco **recusa** a ação sem nível que não est
 **Prospecção (sql/031, DEC-078):** níveis de cada ação `prosp_*` na tabela de [marketing](marketing.md#central-página-e-ações).
 Desligar e pausar são sempre um toque; ativar campanha, ligar o disparo, apagar número, encerrar e trocar o número de um
 conjunto são nível 3, com o nome da campanha, do conjunto, da instância ou "Disparo de prospecção" (`rx_prosp_nome_nivel3`).
+Desde o `sql/036` (DEC-088), pôr um público num conjunto ativo também é nível 3 (o nome do conjunto); salvar um público
+que um conjunto ativo usa, ou pôr um contato de volta nele, sobe para o nível 2; tirar um contato é um toque.
 
 Sem conferência no servidor: telas (leitura), entrada, `sair`, `sair_todos` (nível 2 só na página) e `encerrar_sessao`.
 
@@ -301,3 +304,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-085](../decisoes.md#dec-085) · Central: ação de edição sem nível é recusada
 - [DEC-086](../decisoes.md#dec-086) · Crescimento: as origens da prospecção numa linha só
 - [DEC-087](../decisoes.md#dec-087) · Central: sinal de vida do 52 e do 53 e o disparo segurado
+- [DEC-088](../decisoes.md#dec-088) · Públicos na prospecção: a busca e os contatos saem do conjunto

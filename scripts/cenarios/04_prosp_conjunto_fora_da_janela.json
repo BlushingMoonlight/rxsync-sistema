@@ -17,14 +17,6 @@
           "nome": "Teste",
           "campanha_id": "CMP-0901",
           "config": {
-            "busca": {
-              "termos": [
-                "dentista"
-              ],
-              "lugares": [
-                "Curitiba"
-              ]
-            },
             "entrega": {
               "dias": [
                 "sab"

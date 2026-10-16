@@ -1,0 +1,32 @@
+{
+  "_sobre": "Workflow 04 · públicos da prospecção (sql/036) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql -f scripts/cenarios/54_publicos_dados.sql). Selecionar todos (nível 2): os tirados voltam, menos quem está bloqueado para sempre (o \"Pediu para Sair\" está no \"não contatar\"); o aviso ao Telegram leva só números e códigos.",
+  "_espera": [
+    "1 contato(s) postos de volta.",
+    "Clínica Tirada|sel ; Pediu para Sair|tirado ; Sorriso Batel|sel",
+    "📨 Avisar no Telegram: ✅ Prospecção: 1 contato(s) postos de volta no público PB-0901."
+  ],
+  "_nao_espera": [],
+  "_depois_sql": "SELECT (SELECT string_agg(concat_ws('|', c.nome, CASE WHEN pc.selecionado THEN 'sel' ELSE 'tirado' END), ' ; ' ORDER BY c.nome) FROM prosp_publico_contatos pc JOIN prosp_contatos c ON c.id = pc.contato_id WHERE pc.publico_id = 'PB-0901') AS pb0901",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "prosp_publico_contatos_lote",
+        "dados": {
+          "id": "PB-0901",
+          "valor": "SIM",
+          "todos": true,
+          "confirmacao": "CONFIRMAR"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true
+}
