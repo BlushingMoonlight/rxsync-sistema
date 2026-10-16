@@ -1,4 +1,5 @@
 {
+  "id": "jNDrui3wkYexHmnv",
   "name": "32 - Financeiro - Pagamento das consultas",
   "active": true,
   "nodes": [
@@ -21,6 +22,7 @@
     {
       "id": "b7e1cd2e-5304-f3e8-0926-430d5b953f88",
       "name": "Webhook (painel)",
+      "webhookId": "dd41cb2f-9b69-4c12-139b-e5f313febe6c",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
@@ -34,8 +36,7 @@
         "options": {
           "allowedOrigins": "https://rxsync.com.br,https://www.rxsync.com.br"
         }
-      },
-      "webhookId": "dd41cb2f-9b69-4c12-139b-e5f313febe6c"
+      }
     },
     {
       "id": "622e6e42-e6c6-e77a-26b1-2742b2d75c3a",
@@ -170,6 +171,7 @@
     {
       "id": "8dc3ed64-7de9-7e78-ee41-8eb27af318c8",
       "name": "Webhook (Asaas da clínica)",
+      "webhookId": "02f6207a-f64a-5c18-e39a-7d1cce7cb070",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
@@ -181,8 +183,7 @@
         "path": "asaas-clinica",
         "responseMode": "responseNode",
         "options": {}
-      },
-      "webhookId": "02f6207a-f64a-5c18-e39a-7d1cce7cb070"
+      }
     },
     {
       "id": "be90eaae-0387-d8d7-574b-0b4bf3cf7556",
@@ -944,15 +945,14 @@
     }
   },
   "settings": {
-    "executionOrder": "v1",
     "saveExecutionProgress": false,
     "saveManualExecutions": false,
     "saveDataErrorExecution": "none",
     "saveDataSuccessExecution": "none",
     "errorWorkflow": "lOXNywTs0XXrWmuu",
     "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
     "callerPolicy": "workflowsFromAList",
-    "callerIds": "E8eqfRbvvWH5c4Cb",
-    "binaryMode": "separate"
+    "callerIds": "E8eqfRbvvWH5c4Cb"
   }
 }

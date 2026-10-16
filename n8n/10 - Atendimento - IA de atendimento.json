@@ -2557,17 +2557,17 @@
       "name": "Gerar cobranças no Asaas (32)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.1,
+      "onError": "continueRegularOutput",
       "position": [
         3824,
         1040
       ],
-      "onError": "continueRegularOutput",
       "parameters": {
         "source": "database",
         "workflowId": {
           "__rl": true,
           "mode": "id",
-          "value": "nome:32 - Financeiro - Pagamento das consultas",
+          "value": "jNDrui3wkYexHmnv",
           "cachedResultName": "32 - Financeiro - Pagamento das consultas"
         },
         "mode": "once",
