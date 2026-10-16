@@ -6,7 +6,7 @@ O atendimento por IA no WhatsApp que a RXSync já oferece, com os upgrades do pl
 
 **R$ 999 de implantação · R$ 599 por mês.** A IA de atendimento está **incluída** na mensalidade.
 
-Este arquivo é a fonte da verdade do Projeto 1. Os Projetos 2 e 3 (Enterprise da Clínica Evoluir) estão no repositório `rxsync-enterprise-evoluir`, em `docs/escopo.md`. A numeração dos itens é a mesma nos dois.
+Este arquivo é a fonte da verdade do Projeto 1. Os Projetos 2 e 3 (Enterprise da AG Melhor Versão, do Dr. André) estão no repositório `rxsync-enterprise-evoluir`, em `docs/escopo.md`. A numeração dos itens é a mesma nos dois.
 
 ## Regras de construção
 

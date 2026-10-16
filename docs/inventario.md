@@ -11,7 +11,7 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
 |---|---|---|---|---|---|---|
 | `rxsync-sistema` | privado | n8n, banco, Actions, mapa, decisões e todas as Issues da RXSync | ativo | desligado | não | **ligadas** (é aqui que ficam) |
 | `rxsync` | **público** | site rxsync.com.br e painel do cliente | ativo | ligado (desligar) | **sim** | ligadas, nenhuma Issue (desligar) |
-| `rxsync-enterprise-evoluir` | privado | projeto Enterprise da Clínica Evoluir | ativo | — | — | — |
+| `rxsync-enterprise-evoluir` | privado | projeto Enterprise da AG Melhor Versão (Dr. André) | ativo | — | — | — |
 | `avxautomacao` | **público** | site de outra empresa (fora da RXSync) | parado | ligado | sim | ligadas |
 
 ## `rxsync-sistema` (este repositório)
@@ -86,7 +86,7 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
 
 ## `rxsync-enterprise-evoluir`
 
-Privado. "RXSync Enterprise da Clínica Evoluir: escopo do Projeto Clínica Integrada (gestão interna e app do paciente) e,
+Privado. "RXSync Enterprise da AG Melhor Versão: escopo do Projeto Clínica Integrada (gestão interna e app do paciente) e,
 depois, o código." Último envio em 14/10/2026. Os arquivos dele não fazem parte desta organização.
 
 ## `avxautomacao`
