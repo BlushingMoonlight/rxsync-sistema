@@ -2432,7 +2432,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Link de pagamento (DEC-091, sql/037): consultas que a IA marcou NESTA conversa nos últimos 30 minutos e que ainda não\n-- receberam o link. A função herda o pagamento na remarcação e decide o link (geral, do tipo ou nenhum: médico que\n-- recebe no consultório, botão desligado, consulta já paga). O link vem do banco, nunca do Agente IA. Nunca dá erro.\nSELECT rx_pagamento_a_enviar($1::text, $2::bigint) AS lista;",
+        "query": "-- Link de pagamento (DEC-091, sql/037): consultas que a IA marcou NESTA conversa nos últimos 30 minutos e que ainda não\n-- receberam o link (no modo Asaas, DEC-092, as que ainda precisam de link vêm com link vazio e o 32 cria). A função herda o pagamento na remarcação e decide o link (geral, do tipo ou nenhum: médico que\n-- recebe no consultório, botão desligado, consulta já paga). O link vem do banco, nunca do Agente IA. Nunca dá erro.\nSELECT $1::text AS cliente_id, rx_pagamento_a_enviar($1::text, $2::bigint) AS lista;",
         "options": {
           "queryReplacement": "={{ [ $('Ler cadastro').first().json.cliente_id, $('Webhook').first().json.body.conversation.id ] }}"
         }
@@ -2454,7 +2454,7 @@
         848
       ],
       "parameters": {
-        "jsCode": "// Uma mensagem por consulta que tem link (lista vinda do banco, nó \"Consultas para pagar\"). O texto é fixo: dia, hora,\n// o link e a frase opcional da clínica (pagamento_texto, até 300 letras). Nada aqui vem do modelo de IA.\nconst row = $('Ler cadastro').first().json;\nconst FUSOS = ['America/Sao_Paulo', 'America/Cuiaba', 'America/Manaus', 'America/Rio_Branco', 'America/Noronha'];\nconst tz = FUSOS.includes(String(row.fuso_horario || '').trim()) ? String(row.fuso_horario).trim() : 'America/Sao_Paulo';\nconst lista = Array.isArray($json.lista) ? $json.lista : [];\nconst frase = String(row.pagamento_texto || '').replace(/\\s+/g, ' ').trim().slice(0, 300);\nconst saida = [];\nfor (const c of lista) {\n  const link = String((c && c.link) || '');\n  if (!c || !c.id || !/^https:\\/\\/\\S+$/.test(link)) continue;\n  const d = new Date(c.inicio);\n  if (isNaN(d)) continue;\n  const dia = d.toLocaleDateString('pt-BR', { timeZone: tz, weekday: 'long', day: '2-digit', month: '2-digit' });\n  const hora = d.toLocaleTimeString('pt-BR', { timeZone: tz, hour: '2-digit', minute: '2-digit' });\n  const texto = `💳 Pagamento da sua consulta de ${dia}, às ${hora}:\\n${link}` + (frase ? `\\n\\n${frase}` : '');\n  saida.push({ json: { id: String(c.id), texto } });\n}\nreturn saida;"
+        "jsCode": "// Uma mensagem por consulta que tem link (lista vinda do banco, nó \"Consultas para pagar\"; no modo Asaas, com o link que\n// o workflow 32 criou). O texto é fixo: dia, hora, o link, o valor (só no Asaas, vindo do banco) e a frase opcional da\n// clínica (pagamento_texto, até 300 letras). Nada aqui vem do modelo de IA. Se o 32 falhar, os links fixos saem assim mesmo.\nconst row = $('Ler cadastro').first().json;\nconst FUSOS = ['America/Sao_Paulo', 'America/Cuiaba', 'America/Manaus', 'America/Rio_Branco', 'America/Noronha'];\nconst tz = FUSOS.includes(String(row.fuso_horario || '').trim()) ? String(row.fuso_horario).trim() : 'America/Sao_Paulo';\nconst lista = Array.isArray($json.lista) ? $json.lista : ($('Consultas para pagar').first().json.lista || []);\nconst frase = String(row.pagamento_texto || '').replace(/\\s+/g, ' ').trim().slice(0, 300);\nconst saida = [];\nfor (const c of lista) {\n  const link = String((c && c.link) || '');\n  if (!c || !c.id || !/^https:\\/\\/\\S+$/.test(link)) continue;\n  const d = new Date(c.inicio);\n  if (isNaN(d)) continue;\n  const dia = d.toLocaleDateString('pt-BR', { timeZone: tz, weekday: 'long', day: '2-digit', month: '2-digit' });\n  const hora = d.toLocaleTimeString('pt-BR', { timeZone: tz, hour: '2-digit', minute: '2-digit' });\n  const valor = c.modo === 'asaas' && Number(c.valor) > 0 ? `\\nValor: R$ ${Number(c.valor).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '';\n  const texto = `💳 Pagamento da sua consulta de ${dia}, às ${hora}:\\n${link}${valor}` + (frase ? `\\n\\n${frase}` : '');\n  saida.push({ json: { id: String(c.id), texto } });\n}\nreturn saida;"
       }
     },
     {
@@ -2515,6 +2515,64 @@
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "a7971cd3-9146-4c1d-ace5-a24b3523c12f",
+      "name": "Tem cobrança do Asaas?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3712,
+        1040
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "13314af4-8807-4e59-9685-d1b29b7d648a",
+              "leftValue": "={{ (Array.isArray($json.lista) ? $json.lista : []).some(c => c && c.modo === 'asaas' && !c.link) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ce12a003-8abb-4acd-b980-a8668c7999ea",
+      "name": "Gerar cobranças no Asaas (32)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        3824,
+        1040
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "nome:32 - Financeiro - Pagamento das consultas",
+          "cachedResultName": "32 - Financeiro - Pagamento das consultas"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
         }
       }
     }
@@ -3631,7 +3689,7 @@
       "main": [
         [
           {
-            "node": "Montar mensagem de pagamento",
+            "node": "Tem cobrança do Asaas?",
             "type": "main",
             "index": 0
           }
@@ -3654,6 +3712,35 @@
         [
           {
             "node": "Marcar link enviado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem cobrança do Asaas?": {
+      "main": [
+        [
+          {
+            "node": "Gerar cobranças no Asaas (32)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Montar mensagem de pagamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerar cobranças no Asaas (32)": {
+      "main": [
+        [
+          {
+            "node": "Montar mensagem de pagamento",
             "type": "main",
             "index": 0
           }

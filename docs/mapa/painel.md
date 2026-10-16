@@ -11,6 +11,7 @@ chama. Quase tudo vai para o workflow 24 (`/autoedicao`), sempre com `{acao, tok
 | `/autoedicao` | 24 | Todas as telas (abrir, salvar, agenda, pacientes, resultados, assinatura, reenviar o link) |
 | `/assistente-dono` | 13 | O chat do assistente de gestão |
 | `/integracao-agenda` | 12 | Agenda › Integração |
+| `/pagamento-clinica` | 32 | Agenda › Horários › Pagamento › Asaas da clínica (situação, conectar, desconectar; DEC-092) |
 | `/conectar` | 23 | Assistente › Testar e Conta › WhatsApp (testar e voltar ao WhatsApp), com o `token_conexao` que vem no `abrir` |
 
 ## Áreas e endpoints
@@ -77,6 +78,9 @@ flowchart LR
 | Horários › Médicos | Listar, adicionar, renomear, remover, liga/desliga por médico (`agendamento` e, desde a DEC-091, `paga_consultorio`: "paciente paga no consultório", não manda link) | `agenda_medicos_listar`, `agenda_medico_salvar`, `agenda_medico_ativo`, `agenda_medico_funcao` | `medicos`, `funcoes_medico`, `rx_modo_medicos` |
 | Horários › Médicos | Tipos de consulta (com o link de pagamento do tipo, opcional) e grade do médico | `agenda_tipo_salvar`, `agenda_tipo_ativo`, `agenda_grade_medico_salvar` | `tipos_consulta`, `grade_medicos` |
 | Horários › Pagamento | Mandar o link depois de marcar, link geral, frase que vai junto, mandar também no lembrete (todos os planos, tudo desligado por padrão; DEC-091) | `salvar` | `cadastro.func_pagamento_link`, `pagamento_link`, `pagamento_texto`, `pagamento_no_lembrete` |
+| Horários › Pagamento | Valor padrão da consulta (DEC-092) | `salvar` | `cadastro.pagamento_valor_padrao` |
+| Horários › Pagamento | Asaas da clínica: situação, conectar (chave + "li e concordo" dos Termos v4) e desconectar (DEC-092) | 32: `situacao`, `conectar`, `desconectar` | `integracoes_pagamento`, `aceites_documentos` (a chave nunca volta ao navegador) |
+| Horários › Médicos | Valor de cada tipo de consulta (cobrado pelo Asaas; DEC-092) | `agenda_tipo_salvar` | `tipos_consulta.valor` |
 | Horários › Perguntas | Listar, criar, editar, ativar/desativar | `agenda_preconsulta_listar`, `agenda_pergunta_salvar`, `agenda_pergunta_ativo` | `perguntas_preconsulta` (só fora do Essencial) |
 | Horários › Feriados | Ver e salvar cidade, facultativos e exceções | `agenda_feriados_ver`, `agenda_feriados_salvar` | `feriados_config`, `feriados_regras`, `pascoa` (lista de municípios em `assets/municipios/`) |
 | Horários › Link | Link de agendamento do sistema da clínica | `salvar` | `cadastro.link_agendamento*` (a IA passa a mandar o link em vez de marcar) |
@@ -167,3 +171,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-043](../decisoes.md#dec-043) · Avisos do painel no Telegram
 - [DEC-063](../decisoes.md#dec-063) · Recursos por clínica: o plano + liberações (rx_recursos); Enterprise não se libera
 - [DEC-091](../decisoes.md#dec-091) · Link de pagamento fixo, marcação de "paga" e filtro de não pagas
+- [DEC-092](../decisoes.md#dec-092) · Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31

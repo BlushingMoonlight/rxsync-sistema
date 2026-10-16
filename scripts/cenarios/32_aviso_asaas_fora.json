@@ -1,0 +1,47 @@
+{
+  "_sobre": "Workflow 32, aviso válido, mas o Asaas não responde ao reler o pagamento. Esperado: código 503 (o Asaas manda de novo depois) e nada marcado. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -f scripts/cenarios/32_asaas_dados.sql)",
+  "inicio": "Webhook (Asaas da clínica)",
+  "itens": [
+    {
+      "query": {
+        "c": "PUBLICOGESTAOPUBLICOGESTAO12"
+      },
+      "headers": {
+        "asaas-access-token": "TOKENGESTAOCENARIOSTOKENGESTAOCENARIOS1234"
+      },
+      "body": {
+        "event": "PAYMENT_RECEIVED",
+        "payment": {
+          "id": "pay_cen1",
+          "paymentLink": "lnk_dados",
+          "value": 400
+        }
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook (Asaas da clínica)": [
+      {
+        "query": {
+          "c": "PUBLICOGESTAOPUBLICOGESTAO12"
+        },
+        "headers": {
+          "asaas-access-token": "TOKENGESTAOCENARIOSTOKENGESTAOCENARIOS1234"
+        },
+        "body": {
+          "event": "PAYMENT_RECEIVED",
+          "payment": {
+            "id": "pay_cen1",
+            "paymentLink": "lnk_dados",
+            "value": 400
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "Código da resposta: 503",
+    "\"pago\":false"
+  ],
+  "_depois_sql": "SELECT pago_em IS NOT NULL AS pago FROM agendamentos WHERE id = 9602"
+}

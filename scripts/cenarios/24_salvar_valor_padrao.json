@@ -1,0 +1,38 @@
+{
+  "_sobre": "Workflow 24, salvar o valor padrão da consulta (DEC-092): \"R$ 350,5\" vira 350.50. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -f scripts/cenarios/32_asaas_dados.sql)",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "salvar",
+        "token": "PAGESSENCIALPAGESSENCIALPAG1",
+        "dados": {
+          "pagamento_valor_padrao": "R$ 350,5"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Validar e montar",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "salvar",
+          "token": "PAGESSENCIALPAGESSENCIALPAG1",
+          "dados": {
+            "pagamento_valor_padrao": "R$ 350,5"
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"pagamento_valor_padrao\":\"350.50\""
+  ]
+}

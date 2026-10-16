@@ -1,0 +1,62 @@
+{
+  "_sobre": "Workflow 32, painel › desconectar (pag-ges). Esperado: apaga o aviso wh_dados e desativa os 2 links abertos no Asaas (simulado), apaga a chave e marca os links abertos como desativados. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -f scripts/cenarios/32_asaas_dados.sql)",
+  "inicio": "Webhook (painel)",
+  "itens": [
+    {
+      "body": {
+        "acao": "desconectar",
+        "token": "PAGGESTAOPAGGESTAOPAGGESTAO1",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-forwarded-for": "200.100.50.25, 10.0.0.1",
+        "user-agent": "Safari iPad"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook (painel)": [
+      {
+        "body": {
+          "acao": "desconectar",
+          "token": "PAGGESTAOPAGGESTAOPAGGESTAO1",
+          "dados": {}
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-forwarded-for": "200.100.50.25, 10.0.0.1",
+          "user-agent": "Safari iPad"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "Asaas desconectado",
+    "DELETE https://api-sandbox.asaas.com/v3/webhooks/wh_dados",
+    "DELETE https://api-sandbox.asaas.com/v3/paymentLinks/lnk_dados",
+    "\"ligacoes\":\"0\",\"abertos\":\"0\""
+  ],
+  "_nao_espera": [
+    "$aact_"
+  ],
+  "http": {
+    "DELETE /webhooks/wh_dados": {
+      "statusCode": 200,
+      "body": {
+        "deleted": true
+      }
+    },
+    "DELETE /paymentLinks/lnk_dados": {
+      "statusCode": 200,
+      "body": {
+        "deleted": true
+      }
+    },
+    "DELETE /paymentLinks/lnk_cancelada": {
+      "statusCode": 404,
+      "body": {}
+    }
+  },
+  "_depois_sql": "SELECT (SELECT count(*) FROM integracoes_pagamento WHERE cliente_id = 'pag-ges') AS ligacoes, (SELECT count(*) FROM pagamentos_consulta WHERE cliente_id = 'pag-ges' AND situacao = 'aberto') AS abertos"
+}

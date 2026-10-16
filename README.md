@@ -35,6 +35,7 @@ Nome sempre no formato **`NN - Área - Nome`**. O número diz a área:
 | **30–39 · Financeiro** | | |
 | 30 | Financeiro - Cobrança Asaas | cria cobranças e recebe os pagamentos do Asaas |
 | 31 | Financeiro - Gestão de assinantes | atrasos, suspensão, cancelamento e resumo do dia (apaga todos os dados da clínica 15 dias depois do fim do contrato, `rx_clinica_apagar`); foto diária das cobranças e, a cada 15 minutos, os pedidos da Central ao Asaas (DEC-064) |
+| 32 | Financeiro - Pagamento das consultas | o Asaas DA CLÍNICA (DEC-092): conectar a conta pelo painel, link de pagamento por consulta para a IA, aviso de pagamento conferido pelo token e rotina dos links; separado do Asaas da RXSync (30 e 31) |
 | **40–49 · Site** | | |
 | 40 | Site - Mini teste | o teste da assistente na página inicial |
 | 41 | Site - E-mail e formulário | e-mails de contato e pedidos de demonstração |

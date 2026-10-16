@@ -1,0 +1,958 @@
+{
+  "name": "32 - Financeiro - Pagamento das consultas",
+  "active": true,
+  "nodes": [
+    {
+      "id": "7f242c54-fba4-4520-bcba-986102d7da64",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        -40
+      ],
+      "parameters": {
+        "width": 560,
+        "height": 520,
+        "color": 4,
+        "content": "## 32 · Pagamento das consultas (Asaas DA CLÍNICA, DEC-092)\n\nNão tem nada a ver com o Asaas da RXSync (workflows 30 e 31).\n\n**Quatro entradas:**\n1. **Webhook (painel)** `/pagamento-clinica`: Agenda › Horários › Pagamento (situação, conectar, desconectar). A clínica vem do token do painel.\n2. **Pedido do workflow 10**: cria o link do Asaas das consultas que a IA acabou de marcar e devolve a lista com os links.\n3. **Webhook (Asaas da clínica)** `/asaas-clinica?c=...`: aviso de pagamento. O token é conferido no banco; aviso que não é de um link criado aqui é descartado sem gravar (responde 200).\n4. **A cada 15 minutos**: desativa links de consulta cancelada, paga ou passada e cria antes os links das consultas que vão receber lembrete.\n\n**Um nó só fala com o Asaas** (\"Falar com o Asaas\"), com lista FECHADA de endereços: links de pagamento, leitura de cobrança, avisos e o nome da conta. Nada que mova dinheiro. O verificar.mjs confere.\n\nA chave da clínica fica cifrada no banco e só passa pelos nós deste workflow, que **não guarda execuções**."
+      }
+    },
+    {
+      "id": "b7e1cd2e-5304-f3e8-0926-430d5b953f88",
+      "name": "Webhook (painel)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "pagamento-clinica",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://rxsync.com.br,https://www.rxsync.com.br"
+        }
+      },
+      "webhookId": "dd41cb2f-9b69-4c12-139b-e5f313febe6c"
+    },
+    {
+      "id": "622e6e42-e6c6-e77a-26b1-2742b2d75c3a",
+      "name": "Validar pedido (painel)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Pedido do painel (Agenda › Horários › Pagamento). A clínica vem do token do painel (no banco), nunca do navegador.\nconst w = $('Webhook (painel)').first().json;\nconst b = w.body || {}, h = w.headers || {};\nconst t = v => String(v == null ? '' : v).trim();\nconst parar = m => [{ json: { ok: false, resposta: { ok: false, mensagem: m } } }];\nif (h['x-rxsync-origem'] !== 'rxsync-site-2026') return parar('Requisição não reconhecida.');\nconst token = t(b.token), acao = t(b.acao), d = b.dados || {};\nif (!/^[A-Za-z0-9]{28}$/.test(token)) return parar('Link de acesso inválido. Abra o painel pelo link que você recebeu.');\nif (!['situacao', 'conectar', 'desconectar'].includes(acao)) return parar('Ação inválida.');\nconst VERSAO_TERMOS = '2026-10-v4';\nlet chave = '';\nif (acao === 'conectar') {\n  chave = t(d.chave);\n  if (!/^\\$aact_(prod|hmlg)_\\S{20,}$/.test(chave) || chave.length > 300) return parar('Essa não parece uma chave da API do Asaas. Ela começa com $aact_prod_ (ou $aact_hmlg_, na conta de testes). Copie em Asaas › Integrações › Chaves de API.');\n  if (d.aceite_termos !== true || t(d.versao_termos) !== VERSAO_TERMOS) return parar('Para conectar, marque que leu e concorda com os Termos de Uso (versão ' + VERSAO_TERMOS + ').');\n}\nconst ip = t(h['x-forwarded-for']).split(',')[0].trim() || t(h['x-real-ip']);\nreturn [{ json: { ok: true, acao, token, chave, versao_termos: VERSAO_TERMOS, ip: ip.slice(0, 60), user_agent: t(h['user-agent']).slice(0, 300) } }];"
+      }
+    },
+    {
+      "id": "3da18f72-573b-b279-02af-c36e838e74ec",
+      "name": "Pedido válido? (painel)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7258973e-7e29-75f9-dd54-d16647285bcb",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "5b19a773-04cf-b9ce-f636-1140d2a48f54",
+      "name": "Ler clínica (painel)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        672,
+        -96
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Acha a clínica pelo token do painel e prepara a ação (sql/038). A chave só vem no desconectar, para apagar o aviso\n-- e os links no Asaas; nunca volta ao navegador.\nSELECT rx_pagamento_asaas_painel($1::text, $2::text) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.token, $json.acao ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "a96d8d09-a811-982c-5b0a-5542db7b29b0",
+      "name": "Montar pedido ao Asaas (painel)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        -96
+      ],
+      "parameters": {
+        "jsCode": "// O que pedir ao Asaas da clínica. \"situacao\" não fala com o Asaas.\nconst v = $('Validar pedido (painel)').first().json, r = $json.r || {};\nconst MSG = { token: 'Link de acesso não encontrado.', ja_conectado: 'O Asaas já está conectado. Para trocar a chave, desconecte antes.', nao_conectado: 'O Asaas não está conectado.', dados: 'Pedido inválido.', interno: 'Não consegui agora. Tente de novo em instantes.' };\nif (!r.ok) return [{ json: { caminho: 'painel', acao: v.acao, pedidos: [], resposta: { ok: false, mensagem: MSG[r.erro] || MSG.interno, situacao: r.situacao || null } } }];\nif (v.acao === 'conectar') return [{ json: { caminho: 'painel', acao: 'conectar', cliente_id: r.cliente_id, chave: v.chave, parar_no_erro: true, publico: r.publico,\n  pedidos: [\n    { metodo: 'GET', rota: '/myAccount/commercialInfo/' },\n    { metodo: 'POST', rota: '/webhooks', corpo: { name: 'RXSync - pagamento das consultas', url: 'https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/asaas-clinica?c=' + r.publico,\n      email: r.email || undefined, enabled: true, interrupted: false, apiVersion: 3, authToken: r.token, sendType: 'SEQUENTIALLY',\n      events: ['PAYMENT_RECEIVED', 'PAYMENT_CONFIRMED', 'PAYMENT_REFUNDED'] } }\n  ] } }];\nif (v.acao === 'desconectar') {\n  const pedidos = [];\n  if (/^[A-Za-z0-9_-]{1,64}$/.test(String(r.webhook_id || ''))) pedidos.push({ metodo: 'DELETE', rota: '/webhooks/' + r.webhook_id });\n  for (const l of r.links_abertos || []) if (/^[A-Za-z0-9_-]{1,64}$/.test(String(l))) pedidos.push({ metodo: 'DELETE', rota: '/paymentLinks/' + l });\n  return [{ json: { caminho: 'painel', acao: 'desconectar', cliente_id: r.cliente_id, chave: r.chave, parar_no_erro: false, pedidos } }];\n}\nreturn [{ json: { caminho: 'painel', acao: 'situacao', cliente_id: r.cliente_id, pedidos: [], resposta: { ok: true, situacao: r.situacao } } }];"
+      }
+    },
+    {
+      "id": "b797ffe8-a824-5d32-865a-3b71557288be",
+      "name": "Pedido do workflow 10",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        400
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "8a473d95-18bb-c4f6-b5bf-ae0fa0792010",
+      "name": "Ler chave (cobrança)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        224,
+        400
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Confere de novo, no banco, cada consulta da lista do workflow 10 (o valor e o modo vêm daqui, não do 10).\nSELECT rx_pagamento_asaas_preparar($1::text, $2::jsonb) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ String($json.cliente_id || ''), JSON.stringify((Array.isArray($json.lista) ? $json.lista : []).filter(c => c && c.modo === 'asaas' && !c.link).map(c => String(c.id))) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "41cae7fd-cd40-ac06-fc4e-b269fd829dc6",
+      "name": "Montar links (cobrança)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        400
+      ],
+      "parameters": {
+        "jsCode": "// Link de pagamento do Asaas para uma consulta: valor, data e o código da consulta. Nunca vai nome, telefone ou CPF do\n// paciente: ele preenche os dados dele na própria página do Asaas.\nconst pedidoLink = (c, nomeClinica, tz) => {\n  const d = new Date(c.inicio);\n  const dia = d.toLocaleDateString('pt-BR', { timeZone: tz, day: '2-digit', month: '2-digit' });\n  const hora = d.toLocaleTimeString('pt-BR', { timeZone: tz, hour: '2-digit', minute: '2-digit' });\n  const fim = d.toLocaleDateString('sv-SE', { timeZone: tz });\n  return { metodo: 'POST', rota: '/paymentLinks', id: String(c.id), valor: Number(c.valor), corpo: {\n    name: `Consulta de ${dia} às ${hora}`.slice(0, 100), description: `Consulta em ${String(nomeClinica || 'nossa clínica')}`.slice(0, 200),\n    value: Number(c.valor), billingType: 'UNDEFINED', chargeType: 'DETACHED', endDate: fim, dueDateLimitDays: 1,\n    maxInstallmentCount: 1, externalReference: 'rx-ag-' + String(c.id), notificationEnabled: false, isAddressRequired: false } };\n};\nconst FUSOS = ['America/Sao_Paulo', 'America/Cuiaba', 'America/Manaus', 'America/Rio_Branco', 'America/Noronha'];\nconst fusoOk = f => FUSOS.includes(String(f || '')) ? String(f) : 'America/Sao_Paulo';\nconst r = $json.r || {}, ent = $('Pedido do workflow 10').first().json;\nconst tz = fusoOk(r.fuso);\nconst pedidos = r.ok ? (r.itens || []).map(c => pedidoLink(c, r.nome_exibicao, tz)) : [];\nreturn [{ json: { caminho: 'cobranca', cliente_id: String(ent.cliente_id || ''), chave: r.ok ? r.chave : '', parar_no_erro: false, pedidos } }];"
+      }
+    },
+    {
+      "id": "8dc3ed64-7de9-7e78-ee41-8eb27af318c8",
+      "name": "Webhook (Asaas da clínica)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        800
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "asaas-clinica",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "02f6207a-f64a-5c18-e39a-7d1cce7cb070"
+    },
+    {
+      "id": "be90eaae-0387-d8d7-574b-0b4bf3cf7556",
+      "name": "Conferir token",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        224,
+        800
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Ajuste B (DEC-092): o token do cabeçalho é conferido pelo resumo no banco; aviso que não é de pagamento de um link\n-- criado pela RXSync para esta clínica é descartado SEM GRAVAR. Esta função não grava nada.\nSELECT rx_pagamento_asaas_aviso($1::text, $2::text, $3::text, $4::text) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ String(($json.query || {}).c || ''), String(($json.headers || {})['asaas-access-token'] || ''), String(($json.body || {}).event || ''), String((($json.body || {}).payment || {}).paymentLink || '') ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "f0d31cdc-bbcc-0267-7f72-a5791d9c89e9",
+      "name": "É de um link nosso?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        800
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "21e86cfe-a35c-d478-94fd-0a96b2ef2304",
+              "leftValue": "={{ $json.r && $json.r.valido === true && $json.r.interessa === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "64ad65ef-4fa2-458f-d3a1-08db072f2fb1",
+      "name": "Responder ao Asaas (ignorado)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        912
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: $json.r && $json.r.valido === true, ignorado: true }) }}",
+        "options": {
+          "responseCode": "={{ $json.r && $json.r.valido === true ? 200 : 401 }}"
+        }
+      }
+    },
+    {
+      "id": "b45432c8-4bc4-3ab8-9ca8-782eff18d280",
+      "name": "Montar confirmação",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        704
+      ],
+      "parameters": {
+        "jsCode": "// Relê o pagamento no Asaas da clínica antes de marcar a consulta (o aviso sozinho não basta).\nconst r = $json.r || {}, p = (($('Webhook (Asaas da clínica)').first().json.body || {}).payment) || {};\nconst id = String(p.id || '');\nreturn [{ json: { caminho: 'aviso', cliente_id: r.cliente_id, pc_id: r.pc_id, chave: r.chave, parar_no_erro: true,\n  pedidos: /^pay_[A-Za-z0-9]{1,64}$/.test(id) ? [{ metodo: 'GET', rota: '/payments/' + id }] : [] } }];"
+      }
+    },
+    {
+      "id": "4aa219b6-819b-6f31-dc88-76b8b268fc9a",
+      "name": "A cada 15 minutos",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        1200
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "3569ee67-6c09-0c65-211f-c821f00c521f",
+      "name": "Ler rotina",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        224,
+        1200
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Por clínica com o Asaas ligado: links a desativar (consulta cancelada, paga por outro meio ou que já começou) e\n-- links a criar antes do lembrete (sql/038). Sem nada a fazer, a lista vem vazia e o workflow para.\nSELECT rx_pagamento_asaas_rotina() AS r;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "99457197-2b0b-2f84-eb38-14aeab1fd17d",
+      "name": "Montar pedidos (rotina)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        1200
+      ],
+      "parameters": {
+        "jsCode": "// Link de pagamento do Asaas para uma consulta: valor, data e o código da consulta. Nunca vai nome, telefone ou CPF do\n// paciente: ele preenche os dados dele na própria página do Asaas.\nconst pedidoLink = (c, nomeClinica, tz) => {\n  const d = new Date(c.inicio);\n  const dia = d.toLocaleDateString('pt-BR', { timeZone: tz, day: '2-digit', month: '2-digit' });\n  const hora = d.toLocaleTimeString('pt-BR', { timeZone: tz, hour: '2-digit', minute: '2-digit' });\n  const fim = d.toLocaleDateString('sv-SE', { timeZone: tz });\n  return { metodo: 'POST', rota: '/paymentLinks', id: String(c.id), valor: Number(c.valor), corpo: {\n    name: `Consulta de ${dia} às ${hora}`.slice(0, 100), description: `Consulta em ${String(nomeClinica || 'nossa clínica')}`.slice(0, 200),\n    value: Number(c.valor), billingType: 'UNDEFINED', chargeType: 'DETACHED', endDate: fim, dueDateLimitDays: 1,\n    maxInstallmentCount: 1, externalReference: 'rx-ag-' + String(c.id), notificationEnabled: false, isAddressRequired: false } };\n};\nconst FUSOS = ['America/Sao_Paulo', 'America/Cuiaba', 'America/Manaus', 'America/Rio_Branco', 'America/Noronha'];\nconst fusoOk = f => FUSOS.includes(String(f || '')) ? String(f) : 'America/Sao_Paulo';\nconst saida = [];\nfor (const c of (Array.isArray($json.r) ? $json.r : [])) {\n  const pedidos = [];\n  for (const x of c.desativar || []) if (/^[A-Za-z0-9_-]{1,64}$/.test(String(x.link_id || ''))) pedidos.push({ metodo: 'DELETE', rota: '/paymentLinks/' + x.link_id, pc_id: x.pc_id });\n  for (const g of c.gerar || []) pedidos.push(pedidoLink(g, c.nome_exibicao, fusoOk(c.fuso)));\n  if (pedidos.length) saida.push({ json: { caminho: 'rotina', cliente_id: c.cliente_id, chave: c.chave, parar_no_erro: false, pedidos } });\n}\nreturn saida;"
+      }
+    },
+    {
+      "id": "10dfa9dd-4653-f8c8-146f-214cc96c2dec",
+      "name": "Falar com o Asaas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        400
+      ],
+      "parameters": {
+        "jsCode": "// ÚNICO nó do workflow que fala com o Asaas DA CLÍNICA (ajuste A do Jean, DEC-092). Lista FECHADA de endereços:\n// links de pagamento (criar e desativar), leitura de uma cobrança, avisos (criar e apagar) e o nome da conta.\n// Nada que mova dinheiro (transferência, Pix, saque, antecipação). O verificar.mjs confere esta lista.\n// A chave sai daqui: os nós seguintes não a recebem. Da resposta do Asaas só seguem os campos abaixo.\nconst PERMITIDOS = [\n  ['GET', /^\\/myAccount\\/commercialInfo\\/?$/],\n  ['POST', /^\\/paymentLinks$/],\n  ['DELETE', /^\\/paymentLinks\\/[A-Za-z0-9_-]{1,64}$/],\n  ['GET', /^\\/payments\\/pay_[A-Za-z0-9]{1,64}$/],\n  ['POST', /^\\/webhooks$/],\n  ['DELETE', /^\\/webhooks\\/[A-Za-z0-9_-]{1,64}$/],\n];\nconst CAMPOS = ['id', 'url', 'status', 'value', 'paymentLink', 'name', 'companyName', 'tradingName', 'deleted'];\nconst base = k => /^\\$aact_prod_/.test(k) ? 'https://api.asaas.com/v3' : (/^\\$aact_hmlg_/.test(k) ? 'https://api-sandbox.asaas.com/v3' : null);\nconst http = this.helpers.httpRequest.bind(this.helpers);\nconst saida = [];\nlet idx = 0;\nfor (const it of $input.all()) {\n  const { chave, pedidos, parar_no_erro, ...resto } = it.json;\n  const k = String(chave || ''), b = base(k), respostas = [];\n  for (const p of Array.isArray(pedidos) ? pedidos : []) {\n    const { corpo, ...info } = p;\n    if (!b || !PERMITIDOS.some(([m, r]) => m === p.metodo && r.test(String(p.rota || '')))) {\n      respostas.push({ ...info, status: 0, erro: b ? 'endereço fora da lista' : 'chave inválida' });\n      if (parar_no_erro) break; else continue;\n    }\n    try {\n      const r = await http({ method: p.metodo, url: b + p.rota, headers: { access_token: k, 'Content-Type': 'application/json', 'User-Agent': 'RXSync' },\n        body: corpo, json: true, returnFullResponse: true, ignoreHttpStatusErrors: true, timeout: 20000 });\n      const c = r && r.body && typeof r.body === 'object' ? r.body : {};\n      const limpo = {};\n      for (const x of CAMPOS) if (c[x] !== undefined) limpo[x] = c[x];\n      const erro = Array.isArray(c.errors) && c.errors[0] ? String(c.errors[0].description || c.errors[0].code || '').slice(0, 200) : '';\n      respostas.push({ ...info, status: Number(r && r.statusCode) || 0, corpo: limpo, erro });\n      if (parar_no_erro && !(r.statusCode >= 200 && r.statusCode < 300)) break;\n    } catch (e) {\n      respostas.push({ ...info, status: 0, erro: 'sem resposta do Asaas' });\n      if (parar_no_erro) break;\n    }\n  }\n  saida.push({ json: { ...resto, respostas }, pairedItem: { item: idx++ } });\n}\nreturn saida;"
+      }
+    },
+    {
+      "id": "9494c3fd-0a66-88d7-20b4-bbe12c38b613",
+      "name": "Voltar para quem pediu",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1344,
+        400
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "painel",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "f97e63ce-1dcf-503e-65fe-f42e523f2421",
+                    "leftValue": "={{ $json.caminho }}",
+                    "rightValue": "painel",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "cobranca",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c17d3228-6de9-a40b-a807-a207c43843db",
+                    "leftValue": "={{ $json.caminho }}",
+                    "rightValue": "cobranca",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "aviso",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "0cbdcb4e-743b-0ba3-c204-cb8e74ac9581",
+                    "leftValue": "={{ $json.caminho }}",
+                    "rightValue": "aviso",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "rotina",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "4efc25d0-5ea1-673b-166f-016deb822d16",
+                    "leftValue": "={{ $json.caminho }}",
+                    "rightValue": "rotina",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "12056762-0f24-3102-aab2-d89bcaebec22",
+      "name": "Concluir (painel)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1568,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Resultado para o painel e o que gravar. A chave para gravar vem do pedido validado (não passou adiante).\nconst v = $('Validar pedido (painel)').first().json, j = $json, rs = j.respostas || [];\nconst ok = x => x && x.status >= 200 && x.status < 300;\nif (j.resposta) return [{ json: { query: \"SELECT jsonb_build_object('ok', true) AS r;\", params: [], resposta: j.resposta } }];\nif (j.acao === 'conectar') {\n  const conta = rs[0], aviso = rs[1];\n  if (!ok(conta)) return [{ json: { query: \"SELECT jsonb_build_object('ok', true) AS r;\", params: [], resposta: { ok: false,\n    mensagem: conta && conta.status === 401 ? 'O Asaas recusou essa chave. Confira se copiou a chave inteira, com o $ do começo.' : 'Não consegui falar com o Asaas agora. Tente de novo em instantes.' } } }];\n  if (!ok(aviso) || !/^[A-Za-z0-9_-]{1,64}$/.test(String((aviso.corpo || {}).id || ''))) return [{ json: { query: \"SELECT jsonb_build_object('ok', true) AS r;\", params: [], resposta: { ok: false,\n    mensagem: 'O Asaas aceitou a chave, mas não deixou criar o aviso de pagamento' + (aviso && aviso.erro ? ' (' + aviso.erro + ')' : '') + '. Confira se a conta pode ter avisos (webhooks) e tente de novo.' } } }];\n  const c = conta.corpo || {};\n  const nome = String(c.tradingName || c.companyName || c.name || '').slice(0, 120);\n  const pv = $('Ler clínica (painel)').first().json.r || {};\n  return [{ json: { query: 'SELECT rx_pagamento_asaas_conectar($1::text, $2::text, $3::text, $4::text, $5::text, $6::text, $7::text, $8::text, $9::text) AS r;',\n    params: [j.cliente_id, v.chave, nome, String(aviso.corpo.id), String(pv.publico || ''), String(pv.token || ''), v.versao_termos, v.ip, v.user_agent],\n    resposta: { ok: true, mensagem: 'Asaas conectado' + (nome ? ' à conta ' + nome : '') + '.' } } }];\n}\nif (j.acao === 'desconectar') {\n  const falhou = rs.filter(x => !ok(x) && x.status !== 404).length;\n  return [{ json: { query: 'SELECT rx_pagamento_asaas_desconectar($1::text) AS r;', params: [j.cliente_id], resposta: { ok: true,\n    mensagem: 'Asaas desconectado. A chave foi apagada da RXSync.' + (falhou ? ' Não consegui apagar ' + falhou + ' item(ns) no Asaas (aviso ou link): confira em Asaas › Integrações › Webhooks e em Links de pagamento.' : '') } } }];\n}\nreturn [{ json: { query: \"SELECT jsonb_build_object('ok', true) AS r;\", params: [], resposta: { ok: false, mensagem: 'Ação inválida.' } } }];"
+      }
+    },
+    {
+      "id": "80915c6e-e2be-4693-5290-47cde1ea412e",
+      "name": "Gravar (painel)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1792,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "{{ $json.query }}",
+        "options": {
+          "queryReplacement": "={{ $json.params }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "b9c8c283-719b-3f43-a06b-0bae683e94b6",
+      "name": "Montar resposta (painel)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2016,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// O que volta ao navegador: mensagem e situação (sem a chave).\nconst c = $('Concluir (painel)').first().json, r = $json.r || {};\nconst resp = { ...c.resposta };\nif (r && r.situacao) resp.situacao = r.situacao;\nif (r && r.ok === false) { resp.ok = false; resp.mensagem = r.erro === 'ja_conectado' ? 'O Asaas já está conectado. Para trocar a chave, desconecte antes.' : 'Não consegui gravar. Tente de novo.'; }\nreturn [{ json: { resposta: resp } }];"
+      }
+    },
+    {
+      "id": "53f93533-caa4-c81d-d5a6-e507fff10afe",
+      "name": "Responder painel",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2240,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.resposta) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "dec243d6-c81e-dd57-58e1-8fa28c6a4913",
+      "name": "Registrar links (cobrança)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1568,
+        400
+      ],
+      "parameters": {
+        "jsCode": "// Links criados (com código e endereço do Asaas) vão para o banco; erro do Asaas fica na integração (sem dado de paciente).\nconst j = $json, rs = j.respostas || [];\nconst links = rs.filter(x => x.status >= 200 && x.status < 300 && x.corpo && x.corpo.id && x.corpo.url)\n  .map(x => ({ id: Number(x.id), link_id: String(x.corpo.id), url: String(x.corpo.url), valor: Number(x.valor) }));\nconst erro = rs.filter(x => !(x.status >= 200 && x.status < 300)).map(x => x.erro || ('HTTP ' + x.status))[0] || '';\nreturn [{ json: { cliente_id: j.cliente_id, links, erro } }];"
+      }
+    },
+    {
+      "id": "c7feaf3b-95a1-381e-96de-34dd6f65e75b",
+      "name": "Gravar links (cobrança)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1792,
+        400
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Grava os links (sql/038) e, se o Asaas recusou algum, a mensagem dele na integração.\nSELECT rx_pagamento_asaas_links($1::text, $2::jsonb) AS gravados, CASE WHEN $3::text <> '' THEN rx_pagamento_asaas_erro($1::text, $3::text)::text END AS erro;",
+        "options": {
+          "queryReplacement": "={{ [ String($json.cliente_id || ''), JSON.stringify($json.links || []), String($json.erro || '') ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "c2677e95-96e9-0b1d-c00b-3d252639940e",
+      "name": "Devolver lista (cobrança)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2016,
+        400
+      ],
+      "parameters": {
+        "jsCode": "// Volta para o workflow 10 a mesma lista, com o link do Asaas nas consultas que ganharam link agora.\nconst ent = $('Pedido do workflow 10').first().json;\nconst links = $('Registrar links (cobrança)').first().json.links || [];\nconst porId = Object.fromEntries(links.map(l => [String(l.id), l.url]));\nconst lista = (Array.isArray(ent.lista) ? ent.lista : []).map(c => (c && c.modo === 'asaas' && !c.link && porId[String(c.id)]) ? { ...c, link: porId[String(c.id)] } : c);\nreturn [{ json: { lista } }];"
+      }
+    },
+    {
+      "id": "358346ba-f103-e135-42c2-8a0172c4ab06",
+      "name": "Marcar consulta paga",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1568,
+        800
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Só com o pagamento relido no Asaas (mesmo link): pago, valor diferente (não marca) ou estorno (sql/038).\nSELECT rx_pagamento_asaas_confirmar($1::text, $2::bigint, $3::jsonb) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ String($json.cliente_id || ''), String($json.pc_id || '0'), JSON.stringify((($json.respostas || [])[0] || {}).status === 200 ? (($json.respostas || [])[0].corpo || {}) : {}) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "98069c8e-1502-0bf7-9fad-71fe107be0e6",
+      "name": "Responder ao Asaas",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1792,
+        800
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, acao: ($json.r || {}).acao || '' }) }}",
+        "options": {
+          "responseCode": "={{ ((($('Falar com o Asaas').first().json.respostas || [])[0]) || {}).status === 200 ? 200 : 503 }}"
+        }
+      }
+    },
+    {
+      "id": "9375c733-334c-f978-4e33-b76afbf89a76",
+      "name": "Registrar rotina",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1568,
+        1200
+      ],
+      "parameters": {
+        "jsCode": "// Desativados (o Asaas confirmou ou o link já não existia lá: 404) e links criados antes do lembrete.\nconst j = $json, rs = j.respostas || [];\nconst des = rs.filter(x => x.metodo === 'DELETE' && (x.status === 200 || x.status === 404)).map(x => Number(x.pc_id)).filter(Boolean);\nconst links = rs.filter(x => x.metodo === 'POST' && x.status >= 200 && x.status < 300 && x.corpo && x.corpo.id && x.corpo.url)\n  .map(x => ({ id: Number(x.id), link_id: String(x.corpo.id), url: String(x.corpo.url), valor: Number(x.valor) }));\nconst erro = rs.filter(x => !(x.status >= 200 && x.status < 300) && x.status !== 404).map(x => x.erro || ('HTTP ' + x.status))[0] || '';\nreturn [{ json: { cliente_id: j.cliente_id, desativados: des, links, erro } }];"
+      }
+    },
+    {
+      "id": "06d829ab-add1-fb98-0087-82d0acbe18d4",
+      "name": "Gravar rotina",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1792,
+        1200
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT rx_pagamento_asaas_desativados($1::text, $2::jsonb) AS desativados, rx_pagamento_asaas_links($1::text, $3::jsonb) AS gravados,\n  CASE WHEN $4::text <> '' THEN rx_pagamento_asaas_erro($1::text, $4::text)::text END AS erro;",
+        "options": {
+          "queryReplacement": "={{ [ String($json.cliente_id || ''), JSON.stringify($json.desativados || []), JSON.stringify($json.links || []), String($json.erro || '') ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook (painel)": {
+      "main": [
+        [
+          {
+            "node": "Validar pedido (painel)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar pedido (painel)": {
+      "main": [
+        [
+          {
+            "node": "Pedido válido? (painel)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedido válido? (painel)": {
+      "main": [
+        [
+          {
+            "node": "Ler clínica (painel)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder painel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler clínica (painel)": {
+      "main": [
+        [
+          {
+            "node": "Montar pedido ao Asaas (painel)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar pedido ao Asaas (painel)": {
+      "main": [
+        [
+          {
+            "node": "Falar com o Asaas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedido do workflow 10": {
+      "main": [
+        [
+          {
+            "node": "Ler chave (cobrança)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler chave (cobrança)": {
+      "main": [
+        [
+          {
+            "node": "Montar links (cobrança)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar links (cobrança)": {
+      "main": [
+        [
+          {
+            "node": "Falar com o Asaas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook (Asaas da clínica)": {
+      "main": [
+        [
+          {
+            "node": "Conferir token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir token": {
+      "main": [
+        [
+          {
+            "node": "É de um link nosso?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É de um link nosso?": {
+      "main": [
+        [
+          {
+            "node": "Montar confirmação",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder ao Asaas (ignorado)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar confirmação": {
+      "main": [
+        [
+          {
+            "node": "Falar com o Asaas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A cada 15 minutos": {
+      "main": [
+        [
+          {
+            "node": "Ler rotina",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler rotina": {
+      "main": [
+        [
+          {
+            "node": "Montar pedidos (rotina)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar pedidos (rotina)": {
+      "main": [
+        [
+          {
+            "node": "Falar com o Asaas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Falar com o Asaas": {
+      "main": [
+        [
+          {
+            "node": "Voltar para quem pediu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Voltar para quem pediu": {
+      "main": [
+        [
+          {
+            "node": "Concluir (painel)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Registrar links (cobrança)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Marcar consulta paga",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Registrar rotina",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Concluir (painel)": {
+      "main": [
+        [
+          {
+            "node": "Gravar (painel)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar (painel)": {
+      "main": [
+        [
+          {
+            "node": "Montar resposta (painel)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar resposta (painel)": {
+      "main": [
+        [
+          {
+            "node": "Responder painel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar links (cobrança)": {
+      "main": [
+        [
+          {
+            "node": "Gravar links (cobrança)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar links (cobrança)": {
+      "main": [
+        [
+          {
+            "node": "Devolver lista (cobrança)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar consulta paga": {
+      "main": [
+        [
+          {
+            "node": "Responder ao Asaas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar rotina": {
+      "main": [
+        [
+          {
+            "node": "Gravar rotina",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "timezone": "America/Sao_Paulo",
+    "callerPolicy": "workflowsFromAList",
+    "callerIds": "E8eqfRbvvWH5c4Cb",
+    "binaryMode": "separate"
+  }
+}

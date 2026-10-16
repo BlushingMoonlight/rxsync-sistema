@@ -70,8 +70,44 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       if (entram.join() !== 'Montar mensagem de pagamento') erro(`${f}: o "Enviar link de pagamento" só pode receber do "Montar mensagem de pagamento" (recebe de: ${entram.join(', ') || 'nenhum'})`);
       if (/Agente IA|\$fromAI/.test(monta.parameters?.jsCode || '')) erro(`${f}: o "Montar mensagem de pagamento" não pode usar nada do Agente IA (DEC-091)`);
       if (!/\brx_pagamento_a_enviar\(/.test(le.parameters?.query || '')) erro(`${f}: o "Consultas para pagar" precisa usar rx_pagamento_a_enviar (sql/037)`);
-      if (!ligados('Consultas para pagar').includes('Montar mensagem de pagamento')) erro(`${f}: o "Consultas para pagar" precisa ir para o "Montar mensagem de pagamento"`);
+      // Desde a DEC-092: Consultas para pagar → "Tem cobrança do Asaas?" → (sim) 32 → Montar; (não) Montar.
+      const se = (w.connections['Tem cobrança do Asaas?'] || {}).main || [];
+      if (ligados('Consultas para pagar').join() !== 'Tem cobrança do Asaas?') erro(`${f}: o "Consultas para pagar" precisa ir só para o "Tem cobrança do Asaas?"`);
+      if ((se[0] || []).map(c => c.node).join() !== 'Gerar cobranças no Asaas (32)' || (se[1] || []).map(c => c.node).join() !== 'Montar mensagem de pagamento') erro(`${f}: o "Tem cobrança do Asaas?" vai ao 32 (sim) e ao "Montar mensagem de pagamento" (não)`);
+      if (ligados('Gerar cobranças no Asaas (32)').join() !== 'Montar mensagem de pagamento') erro(`${f}: o "Gerar cobranças no Asaas (32)" precisa ir para o "Montar mensagem de pagamento"`);
+      const entramM = Object.keys(w.connections).filter(de => ligados(de).includes('Montar mensagem de pagamento')).sort().join();
+      if (entramM !== 'Gerar cobranças no Asaas (32),Tem cobrança do Asaas?') erro(`${f}: o "Montar mensagem de pagamento" só recebe do "Tem cobrança do Asaas?" e do 32 (recebe de: ${entramM})`);
     }
+  }
+  // Asaas DA CLÍNICA (DEC-092): só o 32 fala com ele, num nó só ("Falar com o Asaas"), com a lista FECHADA de endereços
+  // do ajuste A do Jean (links de pagamento, leitura de cobrança, avisos e o nome da conta; nada que mova dinheiro). O 32
+  // não guarda execuções (a chave passa pelos nós), não usa as credenciais do Asaas da RXSync e confere o token do aviso
+  // logo depois do webhook. Nenhum outro workflow lê a chave nem as tabelas do Asaas da clínica.
+  if (/^32 - /.test(w.name)) {
+    const st = w.settings || {};
+    if (st.saveDataSuccessExecution !== 'none' || st.saveDataErrorExecution !== 'none' || st.saveManualExecutions !== false) erro(`${f}: o 32 não pode guardar execuções (a chave da clínica passa pelos nós)`);
+    if (st.callerPolicy !== 'workflowsFromAList' || String(st.callerIds || '') !== 'E8eqfRbvvWH5c4Cb') erro(`${f}: o 32 só pode ser chamado pelo workflow 10 (callerPolicy workflowsFromAList e callerIds = id do 10)`);
+    for (const n of w.nodes) {
+      if (/httpRequest/i.test(n.type)) erro(`${f}: o 32 não usa nó HTTP; só o "Falar com o Asaas" fala com o Asaas`);
+      if (Object.values(n.credentials || {}).some(c => /asaas/i.test(String(c.name || '')))) erro(`${f}: o nó "${n.name}" usa uma credencial do Asaas da RXSync; o 32 usa só a chave da clínica`);
+      const cod = String(n.parameters?.jsCode || '');
+      if (n.name !== 'Falar com o Asaas' && /helpers\.httpRequest|fetch\(|asaas\.com/.test(cod)) erro(`${f}: só o "Falar com o Asaas" pode chamar o Asaas (achei no "${n.name}")`);
+    }
+    const falar = w.nodes.find(n => n.name === 'Falar com o Asaas');
+    const cod = String(falar?.parameters?.jsCode || '');
+    const lista = (cod.match(/const PERMITIDOS = \[([\s\S]*?)\n\];/) || [])[1] || '';
+    const ESPERADO = ["['GET', /^\\/myAccount\\/commercialInfo\\/?$/]", "['POST', /^\\/paymentLinks$/]", "['DELETE', /^\\/paymentLinks\\/[A-Za-z0-9_-]{1,64}$/]",
+      "['GET', /^\\/payments\\/pay_[A-Za-z0-9]{1,64}$/]", "['POST', /^\\/webhooks$/]", "['DELETE', /^\\/webhooks\\/[A-Za-z0-9_-]{1,64}$/]"];
+    if (!falar) erro(`${f}: falta o nó "Falar com o Asaas"`);
+    else if (lista.split('\n').map(l => l.trim().replace(/,$/, '')).filter(Boolean).join('|') !== ESPERADO.join('|')) erro(`${f}: a lista PERMITIDOS do "Falar com o Asaas" mudou; ela é fechada (ajuste A, DEC-092)`);
+    if (/transfers|\/pix|withdraw|anticipation|bankAccount|subaccount|wallet/i.test(cod)) erro(`${f}: o "Falar com o Asaas" cita um endereço que move dinheiro`);
+    if (!/PERMITIDOS\.some\(/.test(cod)) erro(`${f}: o "Falar com o Asaas" precisa conferir cada pedido na lista PERMITIDOS`);
+    const ligados32 = de => ((w.connections[de] || {}).main || []).flat().filter(Boolean).map(c => c.node);
+    if (ligados32('Webhook (Asaas da clínica)').join() !== 'Conferir token') erro(`${f}: o "Webhook (Asaas da clínica)" precisa ir direto para o "Conferir token"`);
+    if (!/rx_pagamento_asaas_aviso\(/.test(String(w.nodes.find(n => n.name === 'Conferir token')?.parameters?.query || ''))) erro(`${f}: o "Conferir token" precisa usar rx_pagamento_asaas_aviso (sql/038)`);
+  } else {
+    for (const t of textos) if (/integracoes_pagamento|chave_cripto|rx_pagamento_asaas_/.test(t)) { erro(`${f}: só o workflow 32 lê o Asaas da clínica (integracoes_pagamento e rx_pagamento_asaas_*)`); break; }
+    if (/^3[01] - /.test(w.name)) for (const t of textos) if (/pagamentos_consulta|pagamento_valor_padrao/.test(t)) { erro(`${f}: o 30 e o 31 são o Asaas da RXSync; não misturam com o Asaas da clínica (DEC-092)`); break; }
   }
   // Central RXSync (DEC-055, DEC-056): nó de gravação da Central ("Gravar ... (central)" ou "Resumir ... (central)") só pode rodar DEPOIS do Telegram (nó de
   // Telegram ou "Notificar ...") e precisa "continuar se falhar": gravar no banco nunca pode impedir o aviso.
