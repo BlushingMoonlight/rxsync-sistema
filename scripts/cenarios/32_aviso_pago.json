@@ -1,0 +1,61 @@
+{
+  "_sobre": "Workflow 32, aviso de pagamento do link lnk_dados (consulta 9602). O 32 relê o pagamento no Asaas (simulado: RECEIVED, R$ 400). Esperado: código 200, consulta paga com origem asaas e o link como pago. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -f scripts/cenarios/32_asaas_dados.sql)",
+  "inicio": "Webhook (Asaas da clínica)",
+  "itens": [
+    {
+      "query": {
+        "c": "PUBLICOGESTAOPUBLICOGESTAO12"
+      },
+      "headers": {
+        "asaas-access-token": "TOKENGESTAOCENARIOSTOKENGESTAOCENARIOS1234"
+      },
+      "body": {
+        "event": "PAYMENT_RECEIVED",
+        "payment": {
+          "id": "pay_cen1",
+          "paymentLink": "lnk_dados",
+          "value": 400
+        }
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook (Asaas da clínica)": [
+      {
+        "query": {
+          "c": "PUBLICOGESTAOPUBLICOGESTAO12"
+        },
+        "headers": {
+          "asaas-access-token": "TOKENGESTAOCENARIOSTOKENGESTAOCENARIOS1234"
+        },
+        "body": {
+          "event": "PAYMENT_RECEIVED",
+          "payment": {
+            "id": "pay_cen1",
+            "paymentLink": "lnk_dados",
+            "value": 400
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "Código da resposta: 200",
+    "🌐 GET https://api-sandbox.asaas.com/v3/payments/pay_cen1",
+    "\"pago_origem\":\"asaas\",\"situacao\":\"pago\""
+  ],
+  "http": {
+    "GET /payments/pay_cen1": {
+      "statusCode": 200,
+      "body": {
+        "id": "pay_cen1",
+        "status": "RECEIVED",
+        "value": 400,
+        "paymentLink": "lnk_dados",
+        "customer": "cus_x",
+        "billingType": "PIX"
+      }
+    }
+  },
+  "_depois_sql": "SELECT a.pago_origem, p.situacao FROM agendamentos a JOIN pagamentos_consulta p ON p.agendamento_id = a.id WHERE a.id = 9602"
+}

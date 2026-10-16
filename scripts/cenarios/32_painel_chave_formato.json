@@ -1,0 +1,48 @@
+{
+  "_sobre": "Workflow 32, painel › conectar com algo que não é chave do Asaas. Esperado: recusa no 32, sem chamar o Asaas. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -f scripts/cenarios/32_asaas_dados.sql)",
+  "inicio": "Webhook (painel)",
+  "itens": [
+    {
+      "body": {
+        "acao": "conectar",
+        "token": "PAGESSENCIALPAGESSENCIALPAG1",
+        "dados": {
+          "chave": "minha-senha-123",
+          "aceite_termos": true,
+          "versao_termos": "2026-10-v4"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-forwarded-for": "200.100.50.25, 10.0.0.1",
+        "user-agent": "Safari iPad"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook (painel)": [
+      {
+        "body": {
+          "acao": "conectar",
+          "token": "PAGESSENCIALPAGESSENCIALPAG1",
+          "dados": {
+            "chave": "minha-senha-123",
+            "aceite_termos": true,
+            "versao_termos": "2026-10-v4"
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-forwarded-for": "200.100.50.25, 10.0.0.1",
+          "user-agent": "Safari iPad"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "Essa não parece uma chave da API do Asaas"
+  ],
+  "_nao_espera": [
+    "HTTP simulado"
+  ]
+}

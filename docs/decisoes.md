@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-092**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-093**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -127,6 +127,7 @@ correspondente.
 | [DEC-090](#dec-090) | Demonstração do Dr. André: nome AG Melhor Versão e identidade visual dele | vigente | — |
 | **Pagamento das consultas** | | | |
 | [DEC-091](#dec-091) | Link de pagamento fixo, marcação de "paga" e filtro de não pagas | vigente | — |
+| [DEC-092](#dec-092) | Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31 | vigente | — |
 
 ## Códigos antigos
 
@@ -1809,6 +1810,51 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** decisões do Jean de 16/10/2026 (itens A, 1, 2, 3 e 6 do plano do pacote e ajuste C).
 - **Mapa:** [atendimento](mapa/atendimento.md), [painel](mapa/painel.md), [planos](mapa/planos.md), [banco](mapa/banco.md)
+
+### DEC-092
+**Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31**
+- **Data:** 16/10/2026.
+- **Decisão:**
+  - a clínica pode conectar a conta Asaas **dela** no painel (Agenda › Horários › Pagamento), em qualquer plano. Com o
+    Asaas conectado e a consulta com valor (o do tipo, no modo médicos, senão o valor padrão da clínica), a IA manda um
+    **link de pagamento do Asaas por consulta**, criado na hora pelo workflow novo **32 - Financeiro - Pagamento das
+    consultas**; sem Asaas ou sem valor, vale o link fixo da DEC-091;
+  - é **link de pagamento**, não cobrança com cliente: o Asaas exige CPF para criar cliente, e a RXSync não pede CPF ao
+    paciente (resposta 4 do Jean). O link leva só valor, data e o código da consulta (`externalReference = rx-ag-<id>`);
+    o paciente preenche os dados dele na página do Asaas. O aviso de pagamento traz `payment.paymentLink`, e é por ele
+    que a consulta é achada;
+  - a chave da API fica **cifrada** (`pgp_sym_encrypt` com a mesma `chave_integracao` do Reservio) em
+    `integracoes_pagamento`, nunca volta ao navegador e só é lida pelo 32, que **não guarda execuções**. O ambiente
+    (produção ou sandbox) sai do começo da chave e só aparece como informação na tela: o código é o mesmo;
+  - o 32 fala com o Asaas num nó só ("Falar com o Asaas"), com uma **lista fechada** de endereços: criar e desativar link
+    de pagamento, ler uma cobrança, criar e apagar o aviso (webhook) e ler o nome da conta. Nada que mova dinheiro
+    (ajuste A do Jean). Da resposta do Asaas só seguem os campos necessários (o CPF/CNPJ da conta não passa adiante);
+  - o aviso do Asaas chega em `/asaas-clinica?c=<código público sorteado>` com o token sorteado na conexão, conferido
+    pelo resumo sha256 guardado no banco. Aviso que não é de pagamento de um link criado pela RXSync é **descartado sem
+    gravar** e responde 200 (ajuste B). Antes de marcar a consulta como paga (`pago_origem = 'asaas'`, a mesma marcação
+    da secretária), o 32 **relê o pagamento no Asaas**; valor menor que o cobrado não marca; estorno desmarca (só se a
+    origem era o Asaas). Nada cancela sozinho;
+  - a cada 15 minutos o 32 desativa os links de consulta cancelada, paga por outro meio ou que já começou, e cria antes
+    o link das consultas das próximas 75 horas que vão receber lembrete com link;
+  - na remarcação pela IA, o link pago passa para a consulta nova (regras da DEC-091, ajuste C);
+  - **não se mistura com o Asaas da RXSync** (workflows 30 e 31): o `verificar.mjs` recusa o 30 e o 31 citando as
+    tabelas do Asaas da clínica, e qualquer workflow que não seja o 32 lendo a chave;
+  - conectar exige o "li e concordo" dos **Termos v4** (Anexo II, item 9.2 novo: o Asaas da clínica é contratado e
+    controlado por ela e não é suboperador da RXSync). O aceite fica em `aceites_documentos` (tabela nova, imutável),
+    para quem já é cliente poder usar antes dos 30 dias da cláusula 20.2. **Diferença do pedido:** o Jean pediu o aceite
+    em `aceites_registro`, mas ela guarda a cópia fixa do aceite da contratação, uma linha por clínica e imutável
+    (DEC-065); por isso a tabela nova, com a mesma trava;
+  - `rx_clinica_apagar` passa a apagar a chave e os links; o aviso criado no Asaas da clínica fica lá, mas sem a chave e
+    a linha os avisos são recusados pelo token.
+- **Por quê:** a cliente quer que o pagamento seja conferido sozinho, consulta por consulta, sem a secretária casar o
+  pagamento pelo nome de quem pagou.
+- **Descartado:** cobrança com cliente no Asaas (exige o CPF do paciente); o link fixo casado pelo nome; usar a
+  credencial ou os workflows do Asaas da RXSync; mandar a chave ao chat para testar (o Jean conecta a chave sandbox pelo
+  painel depois da publicação; os testes daqui são simulados).
+- **Situação:** vigente. Pacote "pagamento, agenda e exclusão" (PR 2 de 4).
+- **Código antigo:** —
+- **Origem:** decisões do Jean de 16/10/2026 (item B e respostas 4, 5, 11 e 12; ajustes A, B e C).
+- **Mapa:** [financeiro](mapa/financeiro.md), [atendimento](mapa/atendimento.md), [painel](mapa/painel.md), [planos](mapa/planos.md), [banco](mapa/banco.md), [site](mapa/site.md)
 
 ---
 

@@ -1,13 +1,15 @@
-# Financeiro (workflows 30 e 31)
+# Financeiro (workflows 30 a 32)
 
 [← Mapa](README.md)
 
 Cobrança no Asaas (criar cobranças e receber os pagamentos) e a gestão diária dos assinantes (atraso, suspensão,
-reativação, cancelamento, troca de valor, resumo do dia e exclusão de dados depois do contrato).
+reativação, cancelamento, troca de valor, resumo do dia e exclusão de dados depois do contrato). O workflow 32 é outra
+coisa: o Asaas **da clínica**, para o paciente pagar a consulta (DEC-092); ele não usa nada do 30 e do 31.
 
 | Nº | Workflow | Dispara | Lê | Grava | Chama | Serviços externos |
 |---|---|---|---|---|---|---|
 | 30 | Financeiro - Cobrança Asaas | a cada 15 minutos; webhook `POST /cobrar-agora` (`contratar.html` e workflow 24); `POST /link-pagamento` (`contratar.html`); `POST /asaas` (Asaas, com autenticação no cabeçalho) | `cadastro` | `cadastro` | 02 | Asaas, Resend |
+| 32 | Financeiro - Pagamento das consultas | webhook `POST /pagamento-clinica` (painel, Agenda › Horários › Pagamento); `POST /asaas-clinica?c=` (Asaas da clínica, token conferido no banco); chamado pelo 10 (sub-workflow); a cada 15 minutos | `integracoes_pagamento`, `pagamentos_consulta`, `agendamentos`, `cadastro`, `tipos_consulta`, `config_segredos` (pelas funções) | `integracoes_pagamento`, `pagamentos_consulta`, `aceites_documentos`, `agendamentos.pago_em` (pelas funções `rx_pagamento_asaas_*`) | — | Asaas da clínica (lista fechada) |
 | 31 | Financeiro - Gestão de assinantes | todo dia às 8h10; a cada 15 minutos (pedidos da Central) | `cadastro`, `faq`, `central_pedidos_asaas` | `cadastro`, `faq`, `asaas_fotos`, `central_pedidos_asaas`; apaga tudo da clínica (`rx_clinica_apagar`) | 02 | Asaas, Evolution API, Chatwoot, Resend, Telegram (Notificar) |
 
 ## 30: gerar cobranças
@@ -103,6 +105,37 @@ flowchart LR
 | 31 "Pedir ao Asaas" | Asaas | A chamada pedida, com a credencial que já existe ("Asaas Sandbox"). |
 | 31 "Registrar resultado (Asaas)" | `cadastro`, `asaas_fotos`, `central_pedidos_asaas` | Deu certo: aplica o efeito (pela `rx_tabela_atualizar`) e marca `feito`; deu errado: `falhou`, com a resposta. Aviso no Telegram (Notificar) com o resultado. |
 
+## 32: pagamento das consultas pelo Asaas da clínica (DEC-092)
+
+```mermaid
+flowchart LR
+  P([Painel: Horários › Pagamento]) -->|/pagamento-clinica| V[Validar pedido]
+  W10([Workflow 10: consulta marcada]) -->|sub-workflow| C[Ler chave]
+  A([Asaas da clínica]) -->|/asaas-clinica?c=| T[Conferir token]
+  R([A cada 15 min]) --> RO[Ler rotina]
+  V --> L[Ler clínica] --> M1[Montar pedido]
+  C --> M2[Montar links]
+  T -->|link nosso| M3[Montar confirmação]
+  T -->|não| IG[200 sem gravar<br/>ou 401]
+  RO --> M4[Montar pedidos]
+  M1 & M2 & M3 & M4 --> F[Falar com o Asaas<br/>lista fechada]
+  F --> S{Voltar para<br/>quem pediu}
+  S --> G1[(integracoes_pagamento<br/>aceites_documentos)]
+  S --> G2[(pagamentos_consulta)<br/>lista volta ao 10]
+  S --> G3[(agendamentos.pago_em<br/>origem asaas)]
+  S --> G4[(links desativados<br/>e criados)]
+```
+
+| Origem | Destino | O que passa |
+|---|---|---|
+| Painel | 32 (`/pagamento-clinica`) | `situacao`, `conectar` (a chave, o "li e concordo" dos Termos v4 e a versão) e `desconectar`. A clínica vem do `token_autoedicao`, pela `rx_pagamento_asaas_painel`. A chave nunca volta ao navegador. |
+| 32 "Falar com o Asaas" | Asaas da clínica | O único nó que chama o Asaas, com a lista fechada: `GET /myAccount/commercialInfo/` (só o nome da conta segue), `POST /paymentLinks`, `DELETE /paymentLinks/{id}`, `GET /payments/{id}`, `POST /webhooks`, `DELETE /webhooks/{id}`. O endereço (produção ou sandbox) sai do começo da chave. |
+| 32 (conectar) | `integracoes_pagamento`, `aceites_documentos` | Chave cifrada (`chave_integracao`), nome da conta, código do aviso, código público sorteado e o resumo sha256 do token; o aceite dos Termos v4 com IP e navegador. |
+| 10 | 32 (sub-workflow) | A lista do "Consultas para pagar". O 32 confere de novo no banco quais consultas são do modo Asaas e o valor (`rx_pagamento_asaas_preparar`), cria os links e devolve a lista com eles; grava em `pagamentos_consulta` (sem nome, telefone nem CPF). |
+| Asaas da clínica | 32 (`/asaas-clinica?c=`) | O aviso. "Conferir token" (`rx_pagamento_asaas_aviso`) não grava nada: token errado = 401; evento que não é de pagamento de um link nosso = 200 e descartado. Link nosso: o 32 relê o pagamento no Asaas e `rx_pagamento_asaas_confirmar` marca a consulta como paga (`pago_origem = 'asaas'`), ou `valor_diferente`, ou desfaz no estorno. Asaas fora do ar ao reler = 503 (o Asaas manda de novo). |
+| Relógio (15 min) | 32, Asaas da clínica | `rx_pagamento_asaas_rotina`: desativa links de consulta cancelada, paga por outro meio ou que já começou; cria antes o link das consultas das próximas 75 h que vão receber lembrete com link. |
+| 25 e 31 | `rx_clinica_apagar` | Apaga a chave e os links junto com o resto da clínica. O aviso no Asaas da clínica fica lá e passa a ser recusado (sem a linha, o token não confere). |
+
 ## Onde cada valor de dinheiro é decidido
 
 | Valor | Onde fica | Quem usa |
@@ -111,6 +144,7 @@ flowchart LR
 | Preço especial e condições combinadas | `combinados_comerciais` (motivo e combinado obrigatórios) | Central (04); o valor vai para `valor_mensal` e o 31/fila atualiza o Asaas |
 | Valor cobrado | `cadastro.valor_mensal` / `valor_setup` | 30 cria a cobrança; 31 atualiza o Asaas quando muda |
 | Último valor enviado ao Asaas | `cadastro.asaas_valor` | 31 compara para saber se precisa atualizar |
+| Valor da consulta cobrado pelo Asaas da clínica (DEC-092) | `tipos_consulta.valor` (modo médicos) ou `cadastro.pagamento_valor_padrao` | 32 (`rx_pagamento_dados`); a clínica define no painel |
 
 ## Pontos de atenção
 
@@ -134,6 +168,12 @@ Só anotações; nada foi corrigido (o ponto 2 cresceu com a DEC-064).
    marcando como antes). Conferir no teste antes de ligar `editar_cobranca`.
 8. **Foto de até 20 cobranças.** A foto lê as 20 últimas cobranças de cada clínica; cobrança mais antiga não aparece na
    Central.
+9. **Aviso do Asaas da clínica fica lá depois do fim do contrato.** O `rx_clinica_apagar` apaga a chave; sem ela, o 32
+   não consegue apagar o aviso no Asaas da clínica. Os avisos que chegarem são recusados (401). A clínica pode apagar em
+   Asaas › Integrações › Webhooks.
+10. **Link do Asaas criado com o valor do momento.** Se a clínica muda o valor do tipo depois de o link ser criado, o
+    link antigo continua com o valor antigo até a rotina ou a próxima consulta (o `rx_pagamento_dados` só reaproveita o
+    link com o mesmo valor).
 
 ## Decisões
 
@@ -143,3 +183,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-048](../decisoes.md#dec-048) · Quem decide o preço é o servidor
 - [DEC-064](../decisoes.md#dec-064) · Plano e cobrança pela Central: fila do Asaas, foto diária, preço especial com combinado
 - [DEC-065](../decisoes.md#dec-065) · Cadastro, situação e links pela Central: cópia fixa do aceite, dados sensíveis à parte, suspensão com motivo
+- [DEC-092](../decisoes.md#dec-092) · Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31

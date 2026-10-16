@@ -27,6 +27,10 @@
 //       "falhar": ["Nó", ...] e "seguir": true. "inicio" pode ser o próprio gatilho (webhook, erro, horário, sub-workflow).
 //       "simular": {"Nó": [{...}]} dá a resposta de um nó HTTP ou de sub-workflow (que aqui não saem): por exemplo, o que
 //       a Evolution devolveria. Sem isso, o nó devolve {simulado: 'http'} (ou 'subworkflow').
+//       "http": {"POST /paymentLinks": {"statusCode": 200, "body": {...}}} responde as chamadas que um nó Code faz com
+//       this.helpers.httpRequest (como o 12 e o 32): a chave é o método + o caminho depois de /v3 (ou da URL toda), e um
+//       valor em lista responde uma chamada de cada vez. Nada sai daqui: cada chamada aparece em "HTTP simulado" (método
+//       e endereço, sem cabeçalhos). Sem resposta no cenário, a chamada devolve statusCode 599.
 // O banco vem das variáveis PGHOST, PGPORT, PGUSER e PGDATABASE. Por segurança, só aceita banco local
 // (localhost, 127.0.0.1 ou pasta de socket): nunca aponte para o banco de produção.
 // Cabeçalho enviado: x-rxsync-origem: rxsync-site-2026 (troque com --origem=...).
@@ -63,7 +67,16 @@ if (!arquivo || (!corpo && !cenario)) {
 const origem = opcao('origem') || 'rxsync-site-2026';
 const falhas = new Set([...args.filter(a => a.startsWith('--falhar=')).map(a => a.slice(9)), ...((cenario || {}).falhar || [])]);
 const seguir = args.includes('--seguir') || !!(cenario || {}).seguir;
-const telegramas = [];
+const telegramas = [], httpSimulado = [];
+// this.helpers.httpRequest dos nós Code: nunca sai para a internet (ver "http" no cenário).
+const ctxCode = { helpers: { httpRequest: async o => {
+  const url = String(o.url || ''), cam = url.replace(/^https?:\/\/[^/]+(\/v3)?/, '');
+  httpSimulado.push(`${o.method || 'GET'} ${url}`);
+  const mapa = (cenario || {}).http || {};
+  let r = mapa[`${o.method || 'GET'} ${cam}`] ?? mapa[`${o.method || 'GET'} ${url}`];
+  if (Array.isArray(r)) r = r.length ? r.shift() : undefined;
+  return r || { statusCode: 599, body: {} };
+} } };
 const cabecalhos = { 'x-rxsync-origem': origem };
 for (const a of args.filter(a => a.startsWith('--cabecalho='))) { const t = a.slice(12); const i = t.indexOf(':'); if (i > 0) cabecalhos[t.slice(0, i).trim().toLowerCase()] = t.slice(i + 1).trim(); }
 const w = JSON.parse(fs.readFileSync(arquivo, 'utf8'));
@@ -108,10 +121,10 @@ async function rodarNo(n, entrada) {
     const fn = new AF('$', '$input', '$json', '$getWorkflowStaticData', n.parameters.jsCode);
     if (n.parameters.mode === 'runOnceForEachItem') {
       let out = [];
-      for (const it of lista) out = out.concat(comoItens(await fn($, inp([it]), it.json, () => ({}))));
+      for (const it of lista) out = out.concat(comoItens(await fn.call(ctxCode, $, inp([it]), it.json, () => ({}))));
       return { porSaida: [out], vezes: lista.length };
     }
-    return { porSaida: [comoItens(await fn($, inp(lista), (lista[0] || {}).json || {}, () => ({})))], vezes: 1 };
+    return { porSaida: [comoItens(await fn.call(ctxCode, $, inp(lista), (lista[0] || {}).json || {}, () => ({})))], vezes: 1 };
   }
   if (tipo === 'if') {
     const sim = [], nao = [];
@@ -151,7 +164,7 @@ async function rodarNo(n, entrada) {
   return null;
 }
 
-let resposta, erro, parada;
+let resposta, erro, parada, codigoResposta;
 try {
   let fila;
   if (cenario) {
@@ -170,6 +183,7 @@ try {
     if (tipo === 'respondToWebhook') {
       const b = avaliar(n.parameters.responseBody, entrada[0].json, { first: () => entrada[0], all: () => entrada });
       if (resposta === undefined) resposta = typeof b === 'string' ? JSON.parse(b) : b;
+      if (codigoResposta === undefined && (n.parameters.options || {}).responseCode !== undefined) codigoResposta = avaliar(n.parameters.options.responseCode, entrada[0].json, { first: () => entrada[0], all: () => entrada });
       caminho.push(nome); saidas[nome] = entrada;
       if (!seguir) break;
       for (const c of proximos(nome, 0)) fila.push([c.node, entrada]);
@@ -198,7 +212,9 @@ try {
 await db.end();
 console.log('Caminho: ' + caminho.join(' → '));
 if (telegramas.length) console.log('Telegram simulado (na ordem):\n' + telegramas.map(t => '  📨 ' + t).join('\n'));
+if (httpSimulado.length) console.log('HTTP simulado (na ordem):\n' + httpSimulado.map(t => '  🌐 ' + t).join('\n'));
 if (erro) console.log('❌ Erro: ' + erro);
 else if (parada) console.log(`Saída de "${parada}" (${saidas[parada].length} item(ns)): ` + JSON.stringify(saidas[parada].map(i => i.json)));
 else console.log('Resposta: ' + JSON.stringify(resposta));
+if (codigoResposta !== undefined) console.log('Código da resposta: ' + codigoResposta);
 process.exit(erro ? 1 : 0);

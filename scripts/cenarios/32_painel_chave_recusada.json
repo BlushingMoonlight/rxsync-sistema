@@ -1,0 +1,63 @@
+{
+  "_sobre": "Workflow 32, painel › conectar com uma chave que o Asaas recusa (401 simulado). Esperado: mensagem \"O Asaas recusou essa chave\"; para na primeira chamada (não cria aviso); nada gravado. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -f scripts/cenarios/32_asaas_dados.sql)",
+  "inicio": "Webhook (painel)",
+  "itens": [
+    {
+      "body": {
+        "acao": "conectar",
+        "token": "PAGESSENCIALPAGESSENCIALPAG1",
+        "dados": {
+          "chave": "$aact_hmlg_SOMENTEFORMATODECENARIOyyyyyyyy",
+          "aceite_termos": true,
+          "versao_termos": "2026-10-v4"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-forwarded-for": "200.100.50.25, 10.0.0.1",
+        "user-agent": "Safari iPad"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook (painel)": [
+      {
+        "body": {
+          "acao": "conectar",
+          "token": "PAGESSENCIALPAGESSENCIALPAG1",
+          "dados": {
+            "chave": "$aact_hmlg_SOMENTEFORMATODECENARIOyyyyyyyy",
+            "aceite_termos": true,
+            "versao_termos": "2026-10-v4"
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-forwarded-for": "200.100.50.25, 10.0.0.1",
+          "user-agent": "Safari iPad"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "O Asaas recusou essa chave",
+    "\"ligacoes\":\"0\""
+  ],
+  "_nao_espera": [
+    "POST https://api-sandbox.asaas.com/v3/webhooks"
+  ],
+  "http": {
+    "GET /myAccount/commercialInfo/": {
+      "statusCode": 401,
+      "body": {
+        "errors": [
+          {
+            "code": "invalid_access_token",
+            "description": "A chave de API informada não pertence a este ambiente"
+          }
+        ]
+      }
+    }
+  },
+  "_depois_sql": "SELECT count(*) AS ligacoes FROM integracoes_pagamento WHERE cliente_id = 'pag-ess'"
+}

@@ -1,0 +1,47 @@
+{
+  "_sobre": "Workflow 24, agenda_tipo_salvar com valor (DEC-092): R$ 450,00 no tipo 9801; o link do tipo não muda (o pedido não traz o campo). (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -f scripts/cenarios/32_asaas_dados.sql)",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_tipo_salvar",
+        "token": "PAGGESTAOPAGGESTAOPAGGESTAO1",
+        "dados": {
+          "id": "9801",
+          "nome": "Primeira consulta",
+          "duracao_min": 30,
+          "prazo_retorno_dias": "",
+          "valor": "450,00"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Agenda Postgres",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_tipo_salvar",
+          "token": "PAGGESTAOPAGGESTAOPAGGESTAO1",
+          "dados": {
+            "id": "9801",
+            "nome": "Primeira consulta",
+            "duracao_min": 30,
+            "prazo_retorno_dias": "",
+            "valor": "450,00"
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"valor\":\"450.00\",\"link_pagamento\":\"https://pague.exemplo.com/tipo-primeira\""
+  ],
+  "_depois_sql": "SELECT valor, link_pagamento FROM tipos_consulta WHERE id = 9801"
+}
