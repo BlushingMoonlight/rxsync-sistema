@@ -1,0 +1,24 @@
+{
+  "_sobre": "Workflow 24 (PR 0.3, DEC-094): o \"abrir\" do painel não devolve mais o token da conexão. (antes: psql -f scripts/cenarios/23_conexao_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "abrir",
+        "token": "PnlVivoabcdefghijkmnopqrstuv",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "_espera": [
+    "\"ok\":true"
+  ],
+  "_nao_espera": [
+    "token_conexao",
+    "CnxVivoabcdefghijkmnopqrstuv"
+  ]
+}

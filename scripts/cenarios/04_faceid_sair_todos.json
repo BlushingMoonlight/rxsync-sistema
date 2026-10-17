@@ -1,0 +1,24 @@
+{
+  "_sobre": "Workflow 04 · Face ID (DEC-095): \"Sair de todos os aparelhos\" desativa também os aparelhos com Face ID. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_faceid_dados.sql)",
+  "_espera": [
+    "\"sair\":true"
+  ],
+  "_depois_sql": "SELECT motivo_fim FROM central_aparelhos",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "sair_todos",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true
+}

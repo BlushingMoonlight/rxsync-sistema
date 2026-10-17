@@ -1,0 +1,27 @@
+{
+  "_sobre": "Workflow 04 · Face ID (DEC-095): o n8n sem NODE_FUNCTION_ALLOW_BUILTIN=crypto (SIMULAR_SEM_CRYPTO). O estado diz face_id false, a Central segue com senha + código e sai um aviso no Telegram (um por dia). (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_faceid_dados.sql)",
+  "_ambiente": {
+    "SIMULAR_SEM_CRYPTO": "1"
+  },
+  "_espera": [
+    "\"face_id\":false",
+    "Face ID indisponível",
+    "NODE_FUNCTION_ALLOW_BUILTIN=crypto"
+  ],
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "estado",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "seguir": true
+}

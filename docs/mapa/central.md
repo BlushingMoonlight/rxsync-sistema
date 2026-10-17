@@ -10,7 +10,7 @@ Marketing (prospecção), DEC-069 a DEC-079 e os Públicos, DEC-088 ([marketing]
   completa (fase 4, DEC-063 a DEC-065, PR #43 do site) publicadas. Na ficha, cada bloco só aparece com a sua chave
   ligada (todas começam **desligadas**); os dados sensíveis ficam numa tela à parte (`#sensivel/...`), que some ao sair
   dela ou quando a Central vai para o fundo. Na página, só a sessão vai para o `sessionStorage` (o `verificar_site.mjs`
-  confere).
+  confere). Desde o `sql/041` (DEC-095), a entrada pode ser pelo **Face ID** (passkey), sem guardar nada no navegador.
 - **n8n:** workflow **04** (`POST /webhook/central`) e workflow **05** (coleta).
 - **Banco:** `sql/027_central.sql` (tabelas `central_*`, `pedidos_demonstracao`, `indicadores_dia` e as funções
   `rx_central_*`), `sql/028_central_entrada_telegram.sql` (entrada nova, DEC-062) e `sql/029_central_clientes.sql`
@@ -32,6 +32,8 @@ Marketing (prospecção), DEC-069 a DEC-079 e os Públicos, DEC-088 ([marketing]
 flowchart LR
   PG_C[Página central/] -->|acao + sessão no cabeçalho| W04[04 Central]
   W04 -->|Porteiro: lista fechada| F[(rx_central*<br/>funções fixas)]
+  W04 -->|Face ID: assinatura<br/>nó Conferir Face ID, crypto| F
+  W04 -->|Testar conversa:<br/>só o número do pedido| W52[52 Respostas e IA]
   W04 -->|código de 6 dígitos<br/>direto, chat fixo| T[Telegram particular<br/>do Jean com o bot]
   W04 -. entrada, bloqueio, edição .-> TG[Telegram]
   W01[01 Alerta de erro] -->|depois do Telegram| F
@@ -53,6 +55,8 @@ flowchart LR
 | 04 | Telegram (avisos) | O que a função devolver em `telegram`: aviso de toda entrada (DEC-059), bloqueio, senha criada ou trocada, chave ligada ou desligada, edições, código que não saiu, erro interno, banco fora. |
 | 04 | Resend (e-mail à clínica) | Nó **Mandar e-mail à clínica**: só quando o banco devolve `email_clinica` (link do painel, link da conexão, token novo, suspensão, cancelamento). O destino é sempre o e-mail do cadastro, lido no banco (`rx_central_email`), nunca da página (o `verificar.mjs` confere). Falhou: avisa no Telegram e a resposta diz que o e-mail não saiu. |
 | 04 (banco) | `central_pedidos_asaas` | Pedidos ao Asaas (DEC-064). A Central nunca chama o Asaas; o 31 executa a cada 15 minutos e avisa o resultado no Telegram (ver [financeiro](financeiro.md)). |
+| 04 (Face ID) | banco | `estado`, `retomar` e `aparelho_ativar` passam pelo nó **Conferir Face ID** (DEC-095): ele confere o tipo, o endereço `https://rxsync.com.br`, o domínio `rxsync.com.br`, a presença e o Face ID (flags UP e UV) e, ao entrar, a assinatura com a chave pública que o nó **Ler chave do aparelho** trouxe do banco; o banco recebe só o resultado (`_face_id`) e confere o desafio, o contador e os prazos. Em `estado`, o nó só diz se o `crypto` está liberado (`_crypto`). O Porteiro apaga de `dados` qualquer chave que comece com "_" vinda da página. |
+| 04 | 52 | Só quando o banco devolve `pedido_simulacao` (ação `prosp_simular`, DEC-096): nó **Chamar simulador (52)**, só com o número do pedido (`prosp_simulacoes`). O 52 pergunta à OpenAI com a mesma montagem da resposta de verdade e devolve só o texto, a marca e se seria barrada; nada vai ao Telegram. |
 | 04 | 54 | Só quando o banco devolve `pedido_numero` (ações `prosp_numero_*`): nó **Chamar números (54)**, só com o número do pedido. O 54 é o único da prospecção com a chave geral da Evolution, faz 6 ações fixas e só em instâncias `prospec-` (DEC-071). O QR volta só na `resposta` (ver [marketing](marketing.md)). |
 | 04 | página | Só `resposta` (o `telegram`, o código, o token e o `email_clinica` nunca voltam para a página; o QR do número de prospecção, só nela). Cabeçalho `Cache-Control: no-store`. |
 | 41 | Telegram e banco | O aviso de Vendas é só "📋 Novo pedido de demonstração, veja na Central › Funil"; os dados (nome, clínica, e-mail, WhatsApp, sistema, plano) ficam só em `pedidos_demonstracao` e aparecem no Funil. Se a gravação falhar, um segundo aviso sem dados diz que o pedido não foi guardado (DEC-061). |
@@ -63,7 +67,7 @@ flowchart LR
 ## Entrada e segurança
 
 - **Dois fatores** (Termos, Anexo II, item 7: CONTRATO; DEC-062): senha + código de 6 dígitos no Telegram particular do
-  Jean.
+  Jean; ou, depois de ativado, o **Face ID** (o aparelho e o rosto; DEC-095).
   - **E-mail:** só o nome de usuário. Aceita apenas o `central_acesso.usuario` (jean@rxsync.com.br, gravado pelo
     `sql/028`; muda só por SQL num PR), sem diferença de maiúsculas e espaços. O e-mail da página nunca decide para onde
     algo vai.
@@ -87,6 +91,24 @@ flowchart LR
   (apaga a senha, cancela os códigos e encerra as sessões). Depois, "Criar senha" de novo, pelo Telegram.
 - **Sessão:** sorteada no banco (`gen_random_bytes(32)`), o banco guarda só o SHA-256; vale 8 horas no máximo e 30
   minutos sem uso. Lista de aparelhos, "encerrar" um e "Sair de todos os aparelhos" (avisa no Telegram).
+- **Face ID** (passkey, WebAuthn; `sql/041`, DEC-095):
+  - **Ativar:** logo depois de entrar com senha + código (a senha das últimas 12 horas), "Ativar o Face ID neste
+    aparelho": `aparelho_desafio` (desafio de 2 minutos, preso à sessão) → o aparelho cria a passkey de `rxsync.com.br`
+    → `aparelho_ativar` (o 04 confere o endereço, o domínio e o Face ID; o banco guarda só a chave **pública**, em
+    `central_aparelhos`) → aviso no Telegram.
+  - **Entrar:** "Entrar com Face ID": `retomar_desafio` (2 minutos, uma vez só) → o aparelho assina com o rosto →
+    `retomar` (o 04 confere a assinatura; o banco confere o desafio, o contador e os prazos) → sessão nova, como a de
+    senha + código. Errou: conta para o bloqueio (DEC-058).
+  - **Prazos:** 30 dias sem uso ou 90 dias desde a ativação; depois, senha + código e ativar de novo. Contador que volta
+    (passkey copiada) desativa o aparelho e avisa.
+  - **Aviso no Telegram:** só quando o IP ou o aparelho mudam (a entrada com código avisa sempre).
+  - **Sair:** "Sair de todos", senha nova e `rx_central_reiniciar` desativam os aparelhos; em Segurança › Aparelhos,
+    "Esquecer" um.
+  - **Sem o `crypto`** no n8n (`NODE_FUNCTION_ALLOW_BUILTIN=crypto` no Dokploy; com task runner externo, também nele):
+    o Face ID some da tela, a Central segue com senha + código e sai um aviso no Telegram por dia.
+- **Nível 3 com senha de novo** (DEC-095): quando a última senha digitada (na sessão ou no aparelho) passou de 12 horas,
+  o nível 3 responde `pedir_senha` e a página pede só a senha (`senha_reconfirmar`; errada conta para o bloqueio). O Face
+  ID não conta como senha.
 - **Bloqueio** (DEC-058): 5 tentativas erradas (e-mail, senha ou código) do mesmo IP em 15 minutos bloqueiam esse IP
   por 15 minutos; 20 erradas no total em 1 hora bloqueiam todo mundo por 15 minutos. Um aviso no Telegram por bloqueio.
   Código que não saiu pelo Telegram não conta como tentativa errada.
@@ -106,14 +128,20 @@ manda a página para a tela de entrada; `desligada: true` + `chave` dizem que a 
 
 | Ação | Sessão | Dados | Resposta (`ok: true`) |
 |---|---|---|---|
-| `estado` | não | — | `tem_senha` |
+| `estado` | não | — | `tem_senha`, `face_id` (o `crypto` está liberado no n8n e já existe senha, DEC-095) |
+| `retomar_desafio` | não | — | `desafio` (2 minutos), `rp_id` |
+| `retomar` | não | `credencial_id`, `client_data`, `authenticator_data`, `assinatura` (conferidos no 04) | `sessao`; `sem_face_id: true` quando venceu, foi desativado ou o `crypto` falta |
 | `entrar` | não | `email`, `senha` | `desafio`, `mensagem` (o código vai só para o Telegram). Sem senha ainda: `ok: false, criar_senha: true` |
 | `entrar_codigo` | não | `desafio`, `codigo` (6) | `sessao` (`recomecar: true` quando o código venceu, já foi usado ou errou 5 vezes) |
 | `senha_pedir` | não | `email` | `desafio`, `mensagem` (a mesma com qualquer e-mail; o código vai só para o Telegram) |
 | `senha_nova` | não | `desafio`, `codigo` (6), `senha` (12 ou mais) | `sessao` (todas as outras sessões terminam) |
 | `config` | sim | — | `chaves` (todas, com `valor`, `descricao`, `fase`, `so_por_sql`), `sessao`, `niveis` (a tabela de níveis de confirmação, DEC-066) e `prosp_motor` (sinal de vida do 52 e do 53 e o disparo segurado, `sql/035`, DEC-087) |
 | `ligar_chave` | sim | `chave`, `valor` (SIM ou NAO); num toque, sem CONFIRMAR (DEC-066) | `chave`, `antes`, `depois` (chave "só por SQL" é recusada) |
-| `sair`, `sair_todos` | sim | — | `sair: true` |
+| `sair`, `sair_todos` | sim | — | `sair: true` (`sair_todos` desativa também os aparelhos com Face ID) |
+| `aparelho_desafio` | sim | — (pede a senha das últimas 12 horas) | `desafio`, `rp_id`, `rp_nome`, `usuario_id`, `usuario_nome`; sem a senha recente, `pedir_senha: true` |
+| `aparelho_ativar` | sim | `credencial_id`, `client_data`, `authenticator_data`, `chave_publica` (conferidos no 04) | — (aviso no Telegram) |
+| `aparelho_esquecer` | sim | `id` | — (aviso no Telegram) |
+| `senha_reconfirmar` | sim | `senha` | — (a senha passa a contar como digitada agora, para o nível 3) |
 | `encerrar_sessao` | sim | `id` | — |
 | `inicio` | sim | — | `dados`: `pendencias`, `numeros`, `funil_30d`, `ultimos_avisos` |
 | `clientes` | sim | — | `dados.clientes` |
@@ -123,7 +151,7 @@ manda a página para a tela de entrada; `desligada: true` + `chave` dizem que a 
 | `sistema` | sim | — | `dados` (falhas, SQL aplicados, último aviso, WhatsApp, integrações, avisos de eventos; `github` só com `tela_sistema_github`) |
 | `avisos` | sim | `categoria`?, `cliente_id`? | `dados.avisos` (200 últimos), `dados.por_categoria_7d` |
 | `funil` | sim | — | `dados` (30 dias por dia, totais e 50 últimos pedidos de demonstração) |
-| `sessoes` | sim | — | `dados.sessoes`, `dados.senha_trocada_em` |
+| `sessoes` | sim | — | `dados.sessoes`, `dados.senha_trocada_em`, `dados.aparelhos` (Face ID, sem a chave) e `dados.face_id_esta` |
 | `funil_completo` | sim | — | `dados` (90 dias, origem e especialidade do mini teste, origem dos cadastros, com as da prospecção numa linha só, "Prospecção" (`rx_central_origem_grupo`, DEC-086), conversão, tempo até o go-live, parados, onboarding vencido) |
 | `registro` | sim | — | `dados.registro` (300 últimos) |
 | `chaves_api` | sim | — | `dados.chaves` (com uso de 7 dias), `dados.chaves_desconhecidas_7d` |
@@ -176,7 +204,7 @@ desde o `sql/035` (DEC-085), o banco **recusa** a ação sem nível que não est
 |---|---|---|---|
 | 1 | só o botão Salvar | nada além da sessão | `cliente_editar_assistente`, `cliente_editar_configuracoes`, `cliente_editar_recursos`, `editar_limites`, `franquia_aviso_registrar`, `chave_api_limites`, `asaas_foto_atualizar` |
 | 2 | antes/depois e o botão Confirmar | `confirmacao = 'CONFIRMAR'` | `situacao_pausar`, `situacao_retomar`, `situacao_reativar`, `cancelamento_desfazer`, `link_painel_reenviar`, `link_conectar_reenviar`, `reenviar_onboarding`, `recurso_liberar`, `recurso_revogar`, `cliente_editar_empresa`, `chave_api_criar`, `aviso_destino_definir`, `aviso_destino_desligar`, `desfazer`; `editar_limites` com "limitar" = SIM; `cobranca_teste_definir` para limpar |
-| 3 | também o nome da clínica | `confirmacao_nome` igual ao nome (sem maiúsculas e acentos, `rx_texto_busca`) | `plano_trocar`, `situacao_suspender`, `cancelamento_agendar`, `preco_especial`, `cobranca_proxima_data`, `cobranca_vencimento`, `implantacao_isentar`, `pagamento_receber_dinheiro`, `teste_estender`, `link_painel_novo`, `chave_api_revogar` (nome da clínica dona da chave), `cobranca_teste_definir` |
+| 3 | também o nome da clínica; e a senha, se a última passou de 12 horas (DEC-095) | `confirmacao_nome` igual ao nome (sem maiúsculas e acentos, `rx_texto_busca`) e `rx_central_senha_recente` | `plano_trocar`, `situacao_suspender`, `cancelamento_agendar`, `preco_especial`, `cobranca_proxima_data`, `cobranca_vencimento`, `implantacao_isentar`, `pagamento_receber_dinheiro`, `teste_estender`, `link_painel_novo`, `chave_api_revogar` (nome da clínica dona da chave), `cobranca_teste_definir` |
 | — | toggle num toque, com "Desfazer" | sessão; chave "só por SQL" recusada | `ligar_chave` (menos ligar `prosp_busca` e `prosp_ia`, nível 2, e `prosp_disparo`, nível 3, DEC-078) |
 
 **Prospecção (sql/031, DEC-078):** níveis de cada ação `prosp_*` na tabela de [marketing](marketing.md#central-página-e-ações).
@@ -185,7 +213,8 @@ conjunto são nível 3, com o nome da campanha, do conjunto, da instância ou "D
 Desde o `sql/036` (DEC-088), pôr um público num conjunto ativo também é nível 3 (o nome do conjunto); salvar um público
 que um conjunto ativo usa, ou pôr um contato de volta nele, sobe para o nível 2; tirar um contato é um toque.
 
-Sem conferência no servidor: telas (leitura), entrada, `sair`, `sair_todos` (nível 2 só na página) e `encerrar_sessao`.
+Sem conferência no servidor: telas (leitura), entrada (inclusive pelo Face ID), `sair`, `sair_todos` (nível 2 só na página),
+`encerrar_sessao`, `aparelho_*` e `senha_reconfirmar`.
 
 ## Chaves de ligar e desligar (`central_config`)
 
@@ -232,7 +261,8 @@ O 02 reconhece o tipo pelo começo do aviso (lista fixa no nó **Resumir aviso (
 | `pedidos_demonstracao` | 180 dias (Política v9, seção 8) | 03 |
 | `indicadores_dia` | 25 meses | 03 |
 | `central_sessoes` | 30 dias depois do fim (entrada e saída ficam no registro) | 03 |
-| `central_desafios` (desafio + código) | 1 dia depois de vencer | 03 |
+| `central_desafios` (desafio + código; e os desafios do Face ID) | 1 dia depois de vencer | 03 |
+| `central_aparelhos` (Face ID, só a chave pública) | 30 dias depois de vencer ou ser desativado (o registro fica 12 meses) | 03 |
 | `central_pedidos_asaas` | 12 meses | 03 |
 | `asaas_fotos`, `recursos_liberados` | junto com a clínica (status "Dados apagados") | 03 |
 | `aceites_registro`, `combinados_comerciais` | enquanto durar o prazo legal do contrato (nunca pela Central) | — |
@@ -244,6 +274,9 @@ Só anotações; nada foi corrigido.
 1. **Mesmo endereço do site público.** A Central fica em `rxsync.com.br`, com o Google Analytics (index, contratar,
    onboarding) no mesmo endereço; as bibliotecas de fora do `conectar.html` já saíram (#93). A sessão fica só na memória da página e no
    `sessionStorage` da aba (nunca no `localStorage`); aberta pela Tela de Início do iPad, ela fica separada do Safari.
+   **Face ID (risco aceito, DEC-095):** a passkey é do domínio `rxsync.com.br` e o 04 confere o endereço
+   `https://rxsync.com.br`, mas o caminho `/central/` não vai na assinatura: um script de outra página do site poderia
+   abrir um pedido de Face ID. O pedido mostra "Central RXSync"; fora da Central, o Jean recusa.
 2. **Sem cabeçalhos de segurança.** O GitHub Pages não deixa mandar cabeçalhos: a regra de segurança da página vai em
    `<meta>`, onde `frame-ancestors` não vale. A página se recusa a abrir dentro de outra, e cada edição pede a
    confirmação do seu nível (DEC-066).
@@ -276,6 +309,13 @@ Só anotações; nada foi corrigido.
     cobrança, não). Sem elas, a ficha da clínica de teste mostra os botões, mas não a lista de cobranças.
 15. **A Central chama a Evolution na hora** (só o QR e a situação dos números `prospec-`, pelo 54). O resto continua sem
     serviço de fora na hora do toque (Asaas pela fila, DEC-064).
+16. **Face ID depende do `crypto` no n8n** (DEC-095). Sem `NODE_FUNCTION_ALLOW_BUILTIN=crypto` (e, com task runner
+    externo, a mesma variável no serviço dele), o Face ID some e a Central volta a pedir senha + código; o aviso no
+    Telegram sai uma vez por dia. As passkeys das Chaves do iCloud não contam (contador sempre 0): a cópia entre os
+    aparelhos Apple do Jean é esperada, e o contador só protege passkeys que contam.
+17. **iPad destravado nas mãos de outra pessoa:** pelo Face ID, ela só entra com o rosto do Jean. Numa sessão já aberta
+    (com a senha das últimas 12 horas), o nível 3 também passa. "Sair de todos" de outro aparelho (com senha + código)
+    desativa tudo.
 
 ## Decisões
 
@@ -306,3 +346,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-087](../decisoes.md#dec-087) · Central: sinal de vida do 52 e do 53 e o disparo segurado
 - [DEC-088](../decisoes.md#dec-088) · Públicos na prospecção: a busca e os contatos saem do conjunto
 - [DEC-094](../decisoes.md#dec-094) · Link de conexão do WhatsApp com prazo; limite no "reenviar" do painel
+- [DEC-095](../decisoes.md#dec-095) · Central com Face ID (passkey): dois fatores sem digitar, senha de novo no nível 3 depois de 12 horas
+- [DEC-096](../decisoes.md#dec-096) · Prompt da prospecção inteiro: ver, editar o texto da campanha, testar a conversa e trava de preço

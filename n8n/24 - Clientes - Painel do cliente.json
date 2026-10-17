@@ -253,7 +253,7 @@
         768
       ],
       "parameters": {
-        "jsCode": "\nconst ctx = $('Porteiro').first().json;\nconst linhas = $input.all().map(i => i.json).filter(l => l && l.cliente_id);\nconst cliente = linhas.find(l => String(l.token_autoedicao || '').trim() === ctx.token);\n\nif (!cliente)\n  return [{ json: { ok: false, mensagem: 'Link não encontrado. Confere se copiou o link certo, ou peça outro pelo e-mail cadastrado.', _parar: true } }];\n\n// Recursos da clínica (sql/029, rx_recursos: o plano + as liberações em vigor) e o tamanho das informações extras.\nconst recursos = cliente.recursos || {};\nconst limiteCatalogo = Number(recursos.info_extra) || 500;\n\nconst EDITAVEIS = [\"email\", \"telefone\", \"numero_reserva\", \"resp_tecnico_nome\", \"resp_tecnico_conselho\", \"sistema_gestao\", \"usuarios_painel\", \"nome_exibicao\", \"descricao_curta\", \"servicos\", \"nao_oferecemos\", \"profissionais\", \"como_chegar\", \"endereco_atendimento\", \"horario_funcionamento\", \"horario_humano\", \"pausa_humano_horas\", \"formas_pagamento\", \"convenios_parcerias\", \"politica_agendamento\", \"politica_precos\", \"tom_de_voz\", \"saudacao\", \"restricoes\", \"nunca_dizer\", \"gatilhos_escalonamento\", \"gatilhos_urgencia\", \"resposta_urgencia\", \"mensagem_fora_horario\", \"telefone_urgencia\", \"whatsapp_alerta\", \"fuso_horario\", \"duracao_padrao_min\", \"antecedencia_minima_h\", \"janela_agendamento_dias\", \"buffer_min\", \"catalogo_de_vendas\", \"numeros_sem_ia\", \"lembrete_horarios\", \"followup_horas\", \"link_privacidade\", \"pesquisa_ativa\", \"pesquisa_horas\", \"pesquisa_nota_minima\", \"link_avaliacao_google\", \"assistente_dono_ativa\", \"dono_whatsapp\", \"dono_pode_editar\", \"briefing_horario\", \"briefing_dias\", \"link_agendamento_ativo\", \"link_agendamento\", \"func_documentos\", \"func_agendamento\", \"func_briefing\", \"func_lembretes\", \"func_fila\", \"func_feriados\", \"func_reservio\", \"func_regras_linguagem\", \"func_reconhecer\", \"func_tipo_visita\", \"func_empilhamento\", \"func_medicos\", \"func_preconsulta\", \"func_retorno\", \"func_reativacao\", \"retorno_prazo_dias\", \"reativacao_dias\", \"relac_limite_dia\", \"func_pagamento_link\", \"pagamento_link\", \"pagamento_texto\", \"pagamento_no_lembrete\", \"pagamento_valor_padrao\"];\nconst READONLY  = [\"razao_social\", \"cnpj\", \"representante_nome\", \"representante_cpf\", \"endereco_faturamento\", \"plano\", \"valor_mensal\", \"numero_whatsapp\"];\n\nconst editaveis = {};\nfor (const k of EDITAVEIS) editaveis[k] = cliente[k] ?? '';\nconst somenteLeitura = {};\nfor (const k of READONLY) somenteLeitura[k] = cliente[k] ?? '';\n// Plano e valor em texto legível (o cadastro guarda \"Gestao\" e só o número).\nconst NOMES_PLANO = { essencial: 'Essencial', gestao: 'Gestão Inteligente', enterprise: 'Enterprise' };\nconst pTxt = String(cliente.plano || '').trim();\nsomenteLeitura.plano = NOMES_PLANO[pTxt.toLowerCase().replace('ã', 'a')] || pTxt;\nconst vTxt = String(cliente.valor_mensal || '').trim();\nconst cicloAnual = String(cliente._ciclo || '').trim().toLowerCase() === 'anual';\nconst aVista = cicloAnual && String(cliente._forma_pagamento || '').trim().toLowerCase() === 'avista';\nsomenteLeitura.valor_mensal = vTxt ? `R$ ${vTxt}${aVista ? ' por ano (à vista)' : (cicloAnual ? '/mês (anual em 12x)' : '/mês')}` : '';\n\n// Situação da conta para o banner do painel: teste em andamento, teste encerrado ou nada (cliente normal).\nconst diaIso = x => {\n  const t = String(x || '').trim();\n  let m = t.match(/^(\\d{4})-(\\d{2})-(\\d{2})/);\n  if (m) return `${m[1]}-${m[2]}-${m[3]}`;\n  m = t.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/);\n  return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : '';\n};\nconst hojeSP = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });\nconst fimIso = diaIso(cliente.trial_fim);\nconst emTeste = String(cliente.modalidade || '').trim().toLowerCase() === 'teste';\nlet situacao = '';\nlet diasRestantes = null;\nif (emTeste) {\n  const st = String(cliente.status || '').trim();\n  if (st === 'Teste encerrado') situacao = 'teste_encerrado';\n  else if (fimIso) {\n    diasRestantes = Math.round((new Date(fimIso + 'T12:00:00Z') - new Date(hojeSP + 'T12:00:00Z')) / 86400000);\n    situacao = diasRestantes < 0 ? 'teste_encerrado' : 'em_teste';\n  } else situacao = 'teste_aguardando';   // ainda não foi ao ar: os 7 dias não começaram\n}\nif (String(cliente.status || '').trim() === 'Suspenso') situacao = 'suspenso';\n// Dados da assinatura, só para uso no servidor (Conta › Plano e pagamento). Nunca vão inteiros para o navegador.\n// ASAAS — endereço da API. Sandbox: https://api-sandbox.asaas.com/v3 · Produção: https://api.asaas.com/v3\n// Para ir para produção, troque nos 6 lugares da nota \"Sair do sandbox\" (workflow 30).\nconst assin = { api: 'https://api-sandbox.asaas.com/v3' };\nfor (const k of ['plano', 'status', 'modalidade', 'ativo', '_ciclo', '_forma_pagamento', 'valor_mensal', 'asaas_cliente_id', 'asaas_assinatura_id', 'asaas_taxa_id', 'asaas_cobranca_em', 'asaas_link', 'cancelar_em', 'suspenso_em', 'trial_fim', 'trial_aviso', 'data_golive', 'email', 'representante_nome', 'nome_exibicao']) assin[k] = cliente[k] ?? '';\nconst conta = {\n  situacao,\n  trial_fim_br: fimIso ? fimIso.split('-').reverse().join('/') : '',\n  dias_restantes: diasRestantes,\n  no_ar: !!String(cliente.data_golive || '').trim()   // a tela Hoje mostra 'Falta conectar o WhatsApp' enquanto for false\n};\n\n// Caixa do Chatwoot usada nos indicadores. Depois do go-live, a do WhatsApp (pacientes de verdade),\n// mesmo que no momento o cadastro aponte para o ambiente de teste. Antes do go-live, a que está em uso\n// (normalmente a de teste): a do WhatsApp ainda não existe ou pode ser de uma conexão antiga já apagada.\nconst jaNoAr = !!String(cliente.data_golive || '').trim();\nconst inboxIndicadores = String((jaNoAr ? (cliente.inbox_id_whatsapp || cliente.inbox_id) : cliente.inbox_id) || '').trim();\n\nreturn [{ json: {\n  ok: true, _parar: false, acao: ctx.acao, dados: ctx.dados,\n  cliente_id: cliente.cliente_id, inbox_id: inboxIndicadores, plano: String(cliente.plano || '').trim(), limite_catalogo: limiteCatalogo, recursos,\n  // franquia de mensagens do mês (Anexo I; vazio = 5.000) e se a limitação da cláusula 11.4 está ligada\n  franquia: Number(String(cliente.franquia_mensagens || '').replace(/\\D/g, '')) || 5000,\n  limitar_franquia: String(cliente.limitar_franquia || '').trim().toUpperCase() === 'SIM',\n  dono_limite: Number(String(cliente.dono_limite_dia || '').replace(/\\D/g, '')) || 60,\n  token_conexao: cliente.token_conexao || '',\n  editaveis, somenteLeitura, conta, assin\n}}];\n"
+        "jsCode": "\nconst ctx = $('Porteiro').first().json;\nconst linhas = $input.all().map(i => i.json).filter(l => l && l.cliente_id);\nconst cliente = linhas.find(l => String(l.token_autoedicao || '').trim() === ctx.token);\n\nif (!cliente)\n  return [{ json: { ok: false, mensagem: 'Link não encontrado. Confere se copiou o link certo, ou peça outro pelo e-mail cadastrado.', _parar: true } }];\n\n// Recursos da clínica (sql/029, rx_recursos: o plano + as liberações em vigor) e o tamanho das informações extras.\nconst recursos = cliente.recursos || {};\nconst limiteCatalogo = Number(recursos.info_extra) || 500;\n\nconst EDITAVEIS = [\"email\", \"telefone\", \"numero_reserva\", \"resp_tecnico_nome\", \"resp_tecnico_conselho\", \"sistema_gestao\", \"usuarios_painel\", \"nome_exibicao\", \"descricao_curta\", \"servicos\", \"nao_oferecemos\", \"profissionais\", \"como_chegar\", \"endereco_atendimento\", \"horario_funcionamento\", \"horario_humano\", \"pausa_humano_horas\", \"formas_pagamento\", \"convenios_parcerias\", \"politica_agendamento\", \"politica_precos\", \"tom_de_voz\", \"saudacao\", \"restricoes\", \"nunca_dizer\", \"gatilhos_escalonamento\", \"gatilhos_urgencia\", \"resposta_urgencia\", \"mensagem_fora_horario\", \"telefone_urgencia\", \"whatsapp_alerta\", \"fuso_horario\", \"duracao_padrao_min\", \"antecedencia_minima_h\", \"janela_agendamento_dias\", \"buffer_min\", \"catalogo_de_vendas\", \"numeros_sem_ia\", \"lembrete_horarios\", \"followup_horas\", \"link_privacidade\", \"pesquisa_ativa\", \"pesquisa_horas\", \"pesquisa_nota_minima\", \"link_avaliacao_google\", \"assistente_dono_ativa\", \"dono_whatsapp\", \"dono_pode_editar\", \"briefing_horario\", \"briefing_dias\", \"link_agendamento_ativo\", \"link_agendamento\", \"func_documentos\", \"func_agendamento\", \"func_briefing\", \"func_lembretes\", \"func_fila\", \"func_feriados\", \"func_reservio\", \"func_regras_linguagem\", \"func_reconhecer\", \"func_tipo_visita\", \"func_empilhamento\", \"func_medicos\", \"func_preconsulta\", \"func_retorno\", \"func_reativacao\", \"retorno_prazo_dias\", \"reativacao_dias\", \"relac_limite_dia\", \"func_pagamento_link\", \"pagamento_link\", \"pagamento_texto\", \"pagamento_no_lembrete\", \"pagamento_valor_padrao\"];\nconst READONLY  = [\"razao_social\", \"cnpj\", \"representante_nome\", \"representante_cpf\", \"endereco_faturamento\", \"plano\", \"valor_mensal\", \"numero_whatsapp\"];\n\nconst editaveis = {};\nfor (const k of EDITAVEIS) editaveis[k] = cliente[k] ?? '';\nconst somenteLeitura = {};\nfor (const k of READONLY) somenteLeitura[k] = cliente[k] ?? '';\n// Plano e valor em texto legível (o cadastro guarda \"Gestao\" e só o número).\nconst NOMES_PLANO = { essencial: 'Essencial', gestao: 'Gestão Inteligente', enterprise: 'Enterprise' };\nconst pTxt = String(cliente.plano || '').trim();\nsomenteLeitura.plano = NOMES_PLANO[pTxt.toLowerCase().replace('ã', 'a')] || pTxt;\nconst vTxt = String(cliente.valor_mensal || '').trim();\nconst cicloAnual = String(cliente._ciclo || '').trim().toLowerCase() === 'anual';\nconst aVista = cicloAnual && String(cliente._forma_pagamento || '').trim().toLowerCase() === 'avista';\nsomenteLeitura.valor_mensal = vTxt ? `R$ ${vTxt}${aVista ? ' por ano (à vista)' : (cicloAnual ? '/mês (anual em 12x)' : '/mês')}` : '';\n\n// Situação da conta para o banner do painel: teste em andamento, teste encerrado ou nada (cliente normal).\nconst diaIso = x => {\n  const t = String(x || '').trim();\n  let m = t.match(/^(\\d{4})-(\\d{2})-(\\d{2})/);\n  if (m) return `${m[1]}-${m[2]}-${m[3]}`;\n  m = t.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/);\n  return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : '';\n};\nconst hojeSP = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });\nconst fimIso = diaIso(cliente.trial_fim);\nconst emTeste = String(cliente.modalidade || '').trim().toLowerCase() === 'teste';\nlet situacao = '';\nlet diasRestantes = null;\nif (emTeste) {\n  const st = String(cliente.status || '').trim();\n  if (st === 'Teste encerrado') situacao = 'teste_encerrado';\n  else if (fimIso) {\n    diasRestantes = Math.round((new Date(fimIso + 'T12:00:00Z') - new Date(hojeSP + 'T12:00:00Z')) / 86400000);\n    situacao = diasRestantes < 0 ? 'teste_encerrado' : 'em_teste';\n  } else situacao = 'teste_aguardando';   // ainda não foi ao ar: os 7 dias não começaram\n}\nif (String(cliente.status || '').trim() === 'Suspenso') situacao = 'suspenso';\n// Dados da assinatura, só para uso no servidor (Conta › Plano e pagamento). Nunca vão inteiros para o navegador.\n// ASAAS — endereço da API. Sandbox: https://api-sandbox.asaas.com/v3 · Produção: https://api.asaas.com/v3\n// Para ir para produção, troque nos 6 lugares da nota \"Sair do sandbox\" (workflow 30).\nconst assin = { api: 'https://api-sandbox.asaas.com/v3' };\nfor (const k of ['plano', 'status', 'modalidade', 'ativo', '_ciclo', '_forma_pagamento', 'valor_mensal', 'asaas_cliente_id', 'asaas_assinatura_id', 'asaas_taxa_id', 'asaas_cobranca_em', 'asaas_link', 'cancelar_em', 'suspenso_em', 'trial_fim', 'trial_aviso', 'data_golive', 'email', 'representante_nome', 'nome_exibicao']) assin[k] = cliente[k] ?? '';\nconst conta = {\n  situacao,\n  trial_fim_br: fimIso ? fimIso.split('-').reverse().join('/') : '',\n  dias_restantes: diasRestantes,\n  no_ar: !!String(cliente.data_golive || '').trim()   // a tela Hoje mostra 'Falta conectar o WhatsApp' enquanto for false\n};\n\n// Caixa do Chatwoot usada nos indicadores. Depois do go-live, a do WhatsApp (pacientes de verdade),\n// mesmo que no momento o cadastro aponte para o ambiente de teste. Antes do go-live, a que está em uso\n// (normalmente a de teste): a do WhatsApp ainda não existe ou pode ser de uma conexão antiga já apagada.\nconst jaNoAr = !!String(cliente.data_golive || '').trim();\nconst inboxIndicadores = String((jaNoAr ? (cliente.inbox_id_whatsapp || cliente.inbox_id) : cliente.inbox_id) || '').trim();\n\nreturn [{ json: {\n  ok: true, _parar: false, acao: ctx.acao, dados: ctx.dados,\n  cliente_id: cliente.cliente_id, inbox_id: inboxIndicadores, plano: String(cliente.plano || '').trim(), limite_catalogo: limiteCatalogo, recursos,\n  // franquia de mensagens do mês (Anexo I; vazio = 5.000) e se a limitação da cláusula 11.4 está ligada\n  franquia: Number(String(cliente.franquia_mensagens || '').replace(/\\D/g, '')) || 5000,\n  limitar_franquia: String(cliente.limitar_franquia || '').trim().toUpperCase() === 'SIM',\n  dono_limite: Number(String(cliente.dono_limite_dia || '').replace(/\\D/g, '')) || 60,\n  editaveis, somenteLeitura, conta, assin\n}}];\n"
       }
     },
     {
@@ -474,7 +474,7 @@
       ],
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ ok: true, limite_catalogo: $json.limite_catalogo, recursos: $json.recursos, token_conexao: $json.token_conexao, editaveis: $json.editaveis, somenteLeitura: $json.somenteLeitura, conta: $json.conta }) }}",
+        "responseBody": "={{ JSON.stringify({ ok: true, limite_catalogo: $json.limite_catalogo, recursos: $json.recursos, editaveis: $json.editaveis, somenteLeitura: $json.somenteLeitura, conta: $json.conta }) }}",
         "options": {}
       }
     },
@@ -1844,6 +1844,80 @@
         "responseBody": "={{ JSON.stringify($json.r || { ok: false, mensagem: 'Não consegui pedir o link agora.' }) }}",
         "options": {}
       }
+    },
+    {
+      "id": "d083afe0-2cf8-4851-894f-db88357894da",
+      "name": "Avisar reenvio sem IP?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -112,
+        -140
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "97deed63-58cb-439d-961f-938a825412b0",
+              "leftValue": "={{ (($json.r || {}).aviso_sem_ip) === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "4d6ac3b5-84d9-4eec-a061-d23439a8c021",
+      "name": "Notificar (reenvio sem IP)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        112,
+        -140
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "alertas"
+            },
+            {
+              "name": "texto",
+              "value": "⚠️ Painel: o \"reenviar o link\" chegou sem o IP de quem pediu (o proxy do servidor não mandou). Hoje o limite fica só por clínica. Confira o proxy do n8n (DEC-094)."
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -2550,6 +2624,11 @@
             "node": "Encontrou?",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Avisar reenvio sem IP?",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -2559,6 +2638,17 @@
         [
           {
             "node": "Responder link de conexão",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar reenvio sem IP?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (reenvio sem IP)",
             "type": "main",
             "index": 0
           }

@@ -230,6 +230,8 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `fila_espera` | Lista de espera | historico/03 (+ 010, 015, 016) | 10, 11 | 10, 11, 24 | fim do teste ou do contrato; exclusão do paciente |
 | `feriados_regras` | Regras de feriado | historico/10 | ninguém (só o próprio SQL) | 24; `feriado_nome` | — |
 | `feriados_config` | Feriados de cada clínica | historico/10 | 24 | 24; `feriado_nome` | fim do teste ou do contrato |
+| `central_aparelhos` | Aparelhos com Face ID na Central (DEC-095): só a chave pública da passkey, o contador, o último IP e aparelho, quando a senha foi digitada e os prazos | 041 | 04 (`rx_central`, `rx_central_retomar`) | 04 (`rx_central_aparelho_chave`, `rx_central_aparelhos_lista`) | 30 dias depois de vencer (30 dias sem uso ou 90 da ativação) ou ser desativado (03) |
+| `prosp_simulacoes` | Pedidos do "Testar conversa" da prospecção (DEC-096): só o pedido à OpenAI montado no banco, sem lead | 041 | 04 (`rx_central_prosp_prompt`) | 52 (`rx_prosp_simulacao_pegar`, `rx_prosp_simulacao_resultado`, que apaga) | quando o 52 responde, ou 1 hora (03) |
 | `painel_reenvios` | Pedidos do "reenviar o link do painel" (IP, clínica, se o e-mail saiu), para os limites (DEC-094) | 040 | 24 (`rx_painel_reenvio`) | 24 (`rx_painel_reenvio`) | 2 dias (a própria função) |
 | `importacoes_agenda` | Importações da agenda por planilha (só contagens), com a escolha do lembrete e a importação de pacientes ligada | 039 | 24 (`rx_agenda_importar`) | 24 | fim do teste ou do contrato |
 | `integracoes_pagamento` | Asaas DA CLÍNICA (DEC-092): chave cifrada com `chave_integracao`, ambiente, nome da conta, código do aviso, código público e resumo sha256 do token | 038 | 32 (pelas funções) | 32 (pelas funções); `rx_pagamento_dados` | fim do teste ou do contrato; desconectar no painel |
@@ -359,7 +361,11 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `rx_recursos`, `rx_recursos_cliente`, `rx_recursos_liberaveis` | Quais recursos valem para a clínica (plano + liberações) e quais podem ser liberados (DEC-063) | 029 | 10, 11, 13, 14, 24; `rx_modo_medicos`; Central |
 | `rx_token_28` | Sorteia o token de 28 caracteres do link de conexão (`gen_random_bytes`) | 029 | 22, `rx_conexao_pedir`, `rx_central_cliente` |
 | `rx_conexao_prazo` (gatilho do `cadastro`), `rx_conexao_achar`, `rx_conexao_pedir` | Link de conexão com prazo (DEC-094): token novo = 7 dias antes do go-live ou 4 horas depois; acha a clínica pelo token da conexão (com o prazo) ou do painel; pede um link novo | 040 | gatilho; 23; 24 |
-| `rx_painel_reenvio` | Limite do "reenviar o link do painel": 1 por minuto, 3 por hora e 10 por dia, por clínica e por IP (DEC-094) | 040 | 24 |
+| `rx_painel_reenvio` | Limite do "reenviar o link do painel": 1 por minuto, 3 por hora e 10 por dia, por clínica e por IP (DEC-094); sem o IP, só por clínica, com um aviso por dia (`sql/041`) | 040, 041 | 24 |
+| `rx_central_retomar`, `rx_central_faceid_desafio`, `rx_central_faceid_gastar`, `rx_central_aparelho_chave`, `rx_central_aparelhos_lista`, `rx_central_aparelhos_desativar`, `rx_central_senha_recente`, `rx_central_faceid_rp`, `rx_central_faceid_falta` | Face ID da Central (DEC-095): entrar, desafios de 2 minutos, chave pública para o 04, aparelhos, senha das últimas 12 horas para o nível 3, aviso diário sem o `crypto` | 041 | 04 (pela `rx_central`) |
+| `rx_prosp_prompt_montado`, `rx_prosp_prompt_base`, `rx_prosp_regras_fixas`, `rx_prosp_contato_texto`, `rx_prosp_ia_pedido`, `rx_prosp_ia_limpar` | Prompt da prospecção em partes e o pedido e a limpeza comuns à resposta de verdade e ao "Testar conversa" (DEC-096) | 041 | 52, 04 |
+| `rx_prosp_valor_reais`, `rx_prosp_precos_oficiais`, `rx_prosp_preco_fora`, `rx_prosp_prompt_conferir` | Trava de preço na resposta da IA e nos textos livres do prompt (DEC-096) | 041 | 52, 04 (`rx_prosp_validar`) |
+| `rx_central_prosp_prompt`, `rx_prosp_prompt_alvo`, `rx_prosp_simulacao_pegar`, `rx_prosp_simulacao_resultado` | Ver o prompt e Testar conversa (DEC-096) | 041 | 04, 52 |
 | `rx_html`, `rx_valor_txt`, `rx_preco_oficial` | Texto seguro para e-mail, valor em reais e o preço oficial dos planos (troca pela Central) | 029 | funções da Central |
 | `rx_asaas_id_ok`, `rx_asaas_pedido_criar`, `rx_asaas_pedidos_pegar`, `rx_asaas_pedido_resultado`, `rx_asaas_foto_gravar` | Fila de pedidos ao Asaas e foto diária (DEC-064) | 029 | 04 (pedido), 31 |
 | `rx_aceite_imutavel` | Gatilho que impede mudar ou apagar `aceites_registro` | 029 | gatilho |
@@ -388,6 +394,8 @@ ligado; qualquer erro dentro deles vira só um aviso no log, e a consulta é gra
 | Pedidos de mensagem pela API | 90 dias (o texto sai assim que o pedido termina, no 28) | 03 e 28 |
 | Mini teste do site | 90 dias | 40, a cada teste novo |
 | Pedidos do "reenviar o link do painel" (IP) | 2 dias | 24 (`rx_painel_reenvio`, a cada pedido) |
+| Central: aparelhos com Face ID (só a chave pública) | 30 dias depois de vencer ou ser desativado | 03 (`rx_central_limpar`) |
+| Prospecção: pedido do "Testar conversa" | quando o 52 responde, ou 1 hora | 52 e 03 |
 | Todos os dados de uma clínica (menos `cadastro` e `faq`) | Teste encerrado há 15 dias, cadastro parado 30 dias sem conectar, ou 15 dias depois do fim do contrato | 25 e 31 (`rx_clinica_apagar`), depois de um aviso no Telegram |
 | Um paciente | A pedido, na aba Pacientes | 24 (`rx_paciente_excluir`) |
 | Central: registro de acessos e edições | 12 meses | 03 (`rx_central_limpar`) |
@@ -477,3 +485,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-091](../decisoes.md#dec-091) · Link de pagamento fixo, marcação de "paga" e filtro de não pagas
 - [DEC-092](../decisoes.md#dec-092) · Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31
 - [DEC-093](../decisoes.md#dec-093) · Importação da agenda por planilha, no molde da DEC-040
+- [DEC-095](../decisoes.md#dec-095) · Central com Face ID (passkey): dois fatores sem digitar, senha de novo no nível 3 depois de 12 horas
+- [DEC-096](../decisoes.md#dec-096) · Prompt da prospecção inteiro: ver, editar o texto da campanha, testar a conversa e trava de preço

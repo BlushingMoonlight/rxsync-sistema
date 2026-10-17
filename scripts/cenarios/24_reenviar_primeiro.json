@@ -14,7 +14,8 @@
     }
   ],
   "_espera": [
-    "Encontrou? [saída 0] → Montar e-mail de recuperação",
+    "Encontrou? [saída 0]",
+    "Montar e-mail de recuperação",
     "\"enviou\":true"
   ],
   "_depois_sql": "SELECT ip, cliente_id, enviou FROM painel_reenvios ORDER BY id"

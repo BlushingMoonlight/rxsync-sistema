@@ -1,0 +1,28 @@
+{
+  "_sobre": "Workflow 04 · Face ID (DEC-095): a mesma passkey, de outro IP. Esperado: entra e sai o aviso \"IP novo\" no Telegram. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_faceid_dados.sql)",
+  "_espera": [
+    "\"sessao\":\"",
+    "pelo Face ID (IP novo)"
+  ],
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "retomar",
+        "dados": {
+          "credencial_id": "cred-teste-faceid-0001",
+          "client_data": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiZGVzYWZpby1yZXRvbWFyLXRlc3RlLTAwMDEiLCJvcmlnaW4iOiJodHRwczovL3J4c3luYy5jb20uYnIiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+          "authenticator_data": "B6AFpzN8Gh7eu-_FSdy_OSDkFreaQQ9Z1S_04ru0LdwFAAAAAA",
+          "assinatura": "MEUCIQCQff_uodc7vRo0qjJJmdZuLkyhrigRad14-NRK8LAOnQIgR9YTWcNHlGyLMzJ_sYqZG0kEb914F0FsFjtX-fQxgnc"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.9"
+      }
+    }
+  ],
+  "seguir": true
+}

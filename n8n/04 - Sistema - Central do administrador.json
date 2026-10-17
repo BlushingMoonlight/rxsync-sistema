@@ -48,7 +48,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "// Central RXSync (sql/027 a sql/031, DEC-053 a DEC-079). Lista FECHADA de ações; cada uma vira uma função fixa do banco.\n// A sessão vem no cabeçalho x-rxsync-sessao (nunca no endereço). Este workflow não guarda execuções (senha e códigos).\nconst h = $json.headers || {};\nconst b = $json.body || {};\nconst acao = String(b.acao || '').trim();\n// MANDA_CODIGO: o banco sorteia um código e o 04 o manda no Telegram (entrar = e-mail + senha; senha_pedir = criar ou\n// trocar a senha). As outras vão direto para rx_central.\nconst MANDA_CODIGO = ['entrar', 'senha_pedir'];\nconst DIRETAS = ['estado', 'entrar_codigo', 'senha_nova', 'config', 'ligar_chave', 'sair', 'sair_todos', 'encerrar_sessao', 'inicio', 'clientes', 'cliente', 'dinheiro', 'uso', 'sistema', 'avisos', 'funil', 'sessoes', 'funil_completo', 'registro', 'chaves_api', 'agregados', 'editar_limites', 'reenviar_onboarding', 'chave_api_criar', 'chave_api_revogar', 'aviso_destino_definir', 'aviso_destino_desligar', 'desfazer',\n  // Aba Clientes (sql/029, DEC-063 a DEC-065)\n  'cliente_sensivel', 'cliente_editar_empresa', 'cliente_editar_assistente', 'cliente_editar_configuracoes', 'cliente_editar_recursos', 'franquia_aviso_registrar', 'recurso_liberar', 'recurso_revogar', 'plano_trocar', 'preco_especial', 'cobranca_proxima_data', 'cobranca_vencimento', 'implantacao_isentar', 'pagamento_receber_dinheiro', 'asaas_foto_atualizar', 'teste_estender', 'cobranca_teste_definir', 'situacao_suspender', 'situacao_reativar', 'situacao_pausar', 'situacao_retomar', 'cancelamento_agendar', 'cancelamento_desfazer', 'link_painel_reenviar', 'link_painel_novo', 'link_conectar_reenviar', 'chave_api_limites',\n  // Marketing › Prospecção (sql/031, DEC-069 a DEC-079). As do motor (leads, buscas, relatório) respondem \"chega no próximo PR\" até o sql/032.\n  'prosp_inicio', 'prosp_objeto', 'prosp_historico', 'prosp_numeros', 'prosp_regras', 'prosp_leads', 'prosp_lead', 'prosp_relatorio', 'prosp_buscas', 'prosp_campanha_salvar', 'prosp_conjunto_salvar', 'prosp_anuncio_salvar', 'prosp_duplicar', 'prosp_ligar', 'prosp_encerrar', 'prosp_apagar_rascunho', 'prosp_numero_criar', 'prosp_numero_qr', 'prosp_numero_situacao', 'prosp_numero_desconectar', 'prosp_numero_apagar', 'prosp_numero_webhook', 'prosp_numero_teto', 'prosp_regra_salvar', 'prosp_regra_ligar', 'prosp_anotar', 'prosp_custos_salvar', 'prosp_relatorio_salvar', 'prosp_buscar_agora', 'prosp_lead_aprovar', 'prosp_leads_aprovar_todos', 'prosp_lead_marcar', 'prosp_lead_nao_contatar', 'prosp_lead_assumir', 'prosp_lead_devolver', 'prosp_exportar',\n  // Públicos da prospecção (sql/036, DEC-088).\n  'prosp_publicos', 'prosp_publico', 'prosp_publico_salvar', 'prosp_publico_renomear', 'prosp_publico_duplicar', 'prosp_publico_buscar', 'prosp_publico_contato_marcar', 'prosp_publico_contatos_lote', 'prosp_publico_arquivar', 'prosp_creditos_teto_salvar'];\nconst recusa = m => [{ json: { caminho: 'recusar', r: { resposta: { ok: false, mensagem: m } } } }];\nif (h['x-rxsync-origem'] !== 'rxsync-site-2026') return recusa('Requisição não reconhecida.');\nif (![...MANDA_CODIGO, ...DIRETAS].includes(acao)) return recusa('Ação inválida.');\nconst dados = (b.dados && typeof b.dados === 'object' && !Array.isArray(b.dados)) ? b.dados : {};\n// Edição da assistente pode levar textos grandes (informações extras até 20.000 letras).\nif (JSON.stringify(dados).length > 24000) return recusa('Pedido grande demais.');\nconst sessao = String(h['x-rxsync-sessao'] || '').trim().toLowerCase();\nif (sessao && !/^[0-9a-f]{64}$/.test(sessao)) return recusa('Sessão inválida. Entre de novo.');\n// IP de quem chamou (o proxy do servidor põe nos cabeçalhos) e aparelho resumido. O iPad se apresenta como Mac no\n// Safari; a página manda a dica x-rxsync-aparelho (iPad, iPhone, Mac...), conferida contra uma lista.\nconst ip = String(h['x-real-ip'] || String(h['x-forwarded-for'] || '').split(',')[0] || '').trim().slice(0, 45);\nconst ua = String(h['user-agent'] || '');\nconst dica = String(h['x-rxsync-aparelho'] || '');\nconst APARELHOS = ['iPad', 'iPhone', 'Mac', 'Android', 'Windows', 'Linux'];\nconst aparelho = APARELHOS.includes(dica) ? dica : /iPad/.test(ua) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android'\n  : /Macintosh/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : 'outro';\nconst nav = /CriOS|Chrome\\//.test(ua) ? 'Chrome' : /FxiOS|Firefox\\//.test(ua) ? 'Firefox' : /EdgiOS|Edg\\//.test(ua) ? 'Edge' : /Safari\\//.test(ua) ? 'Safari' : 'navegador ?';\nconst app = h['x-rxsync-app'] === 'sim' ? ' (app)' : '';\nreturn [{ json: { caminho: MANDA_CODIGO.includes(acao) ? 'codigo' : 'direto', acao, sessao, dados, ip, nav: aparelho + ' · ' + nav + app } }];"
+        "jsCode": "// Central RXSync (sql/027 a sql/031, DEC-053 a DEC-079). Lista FECHADA de ações; cada uma vira uma função fixa do banco.\n// A sessão vem no cabeçalho x-rxsync-sessao (nunca no endereço). Este workflow não guarda execuções (senha e códigos).\nconst h = $json.headers || {};\nconst b = $json.body || {};\nconst acao = String(b.acao || '').trim();\n// MANDA_CODIGO: o banco sorteia um código e o 04 o manda no Telegram (entrar = e-mail + senha; senha_pedir = criar ou\n// trocar a senha). As outras vão direto para rx_central.\nconst MANDA_CODIGO = ['entrar', 'senha_pedir'];\nconst DIRETAS = ['estado', 'entrar_codigo', 'senha_nova', 'config', 'ligar_chave', 'sair', 'sair_todos', 'encerrar_sessao', 'inicio', 'clientes', 'cliente', 'dinheiro', 'uso', 'sistema', 'avisos', 'funil', 'sessoes', 'funil_completo', 'registro', 'chaves_api', 'agregados', 'editar_limites', 'reenviar_onboarding', 'chave_api_criar', 'chave_api_revogar', 'aviso_destino_definir', 'aviso_destino_desligar', 'desfazer',\n  // Aba Clientes (sql/029, DEC-063 a DEC-065)\n  'cliente_sensivel', 'cliente_editar_empresa', 'cliente_editar_assistente', 'cliente_editar_configuracoes', 'cliente_editar_recursos', 'franquia_aviso_registrar', 'recurso_liberar', 'recurso_revogar', 'plano_trocar', 'preco_especial', 'cobranca_proxima_data', 'cobranca_vencimento', 'implantacao_isentar', 'pagamento_receber_dinheiro', 'asaas_foto_atualizar', 'teste_estender', 'cobranca_teste_definir', 'situacao_suspender', 'situacao_reativar', 'situacao_pausar', 'situacao_retomar', 'cancelamento_agendar', 'cancelamento_desfazer', 'link_painel_reenviar', 'link_painel_novo', 'link_conectar_reenviar', 'chave_api_limites',\n  // Marketing › Prospecção (sql/031, DEC-069 a DEC-079). As do motor (leads, buscas, relatório) respondem \"chega no próximo PR\" até o sql/032.\n  'prosp_inicio', 'prosp_objeto', 'prosp_historico', 'prosp_numeros', 'prosp_regras', 'prosp_leads', 'prosp_lead', 'prosp_relatorio', 'prosp_buscas', 'prosp_campanha_salvar', 'prosp_conjunto_salvar', 'prosp_anuncio_salvar', 'prosp_duplicar', 'prosp_ligar', 'prosp_encerrar', 'prosp_apagar_rascunho', 'prosp_numero_criar', 'prosp_numero_qr', 'prosp_numero_situacao', 'prosp_numero_desconectar', 'prosp_numero_apagar', 'prosp_numero_webhook', 'prosp_numero_teto', 'prosp_regra_salvar', 'prosp_regra_ligar', 'prosp_anotar', 'prosp_custos_salvar', 'prosp_relatorio_salvar', 'prosp_buscar_agora', 'prosp_lead_aprovar', 'prosp_leads_aprovar_todos', 'prosp_lead_marcar', 'prosp_lead_nao_contatar', 'prosp_lead_assumir', 'prosp_lead_devolver', 'prosp_exportar',\n  // Públicos da prospecção (sql/036, DEC-088).\n  'prosp_publicos', 'prosp_publico', 'prosp_publico_salvar', 'prosp_publico_renomear', 'prosp_publico_duplicar', 'prosp_publico_buscar', 'prosp_publico_contato_marcar', 'prosp_publico_contatos_lote', 'prosp_publico_arquivar', 'prosp_creditos_teto_salvar',\n  // Face ID e senha de novo no nível 3 (sql/041, DEC-095).\n  'retomar_desafio', 'retomar', 'aparelho_desafio', 'aparelho_ativar', 'aparelho_esquecer', 'senha_reconfirmar',\n  // Prompt da prospecção: ver e testar (sql/041, DEC-096).\n  'prosp_prompt_ver', 'prosp_prompt_texto', 'prosp_simular'];\nconst recusa = m => [{ json: { caminho: 'recusar', r: { resposta: { ok: false, mensagem: m } } } }];\nif (h['x-rxsync-origem'] !== 'rxsync-site-2026') return recusa('Requisição não reconhecida.');\nif (![...MANDA_CODIGO, ...DIRETAS].includes(acao)) return recusa('Ação inválida.');\nconst dados = (b.dados && typeof b.dados === 'object' && !Array.isArray(b.dados)) ? { ...b.dados } : {};\n// Chave que começa com \"_\" só o 04 põe (o resultado do nó \"Conferir Face ID\"); vinda da página, sai (DEC-095).\nfor (const k of Object.keys(dados)) if (k.startsWith('_')) delete dados[k];\n// Edição da assistente pode levar textos grandes (informações extras até 20.000 letras).\nif (JSON.stringify(dados).length > 24000) return recusa('Pedido grande demais.');\nconst sessao = String(h['x-rxsync-sessao'] || '').trim().toLowerCase();\nif (sessao && !/^[0-9a-f]{64}$/.test(sessao)) return recusa('Sessão inválida. Entre de novo.');\n// IP de quem chamou (o proxy do servidor põe nos cabeçalhos) e aparelho resumido. O iPad se apresenta como Mac no\n// Safari; a página manda a dica x-rxsync-aparelho (iPad, iPhone, Mac...), conferida contra uma lista.\nconst ip = String(h['x-real-ip'] || String(h['x-forwarded-for'] || '').split(',')[0] || '').trim().slice(0, 45);\nconst ua = String(h['user-agent'] || '');\nconst dica = String(h['x-rxsync-aparelho'] || '');\nconst APARELHOS = ['iPad', 'iPhone', 'Mac', 'Android', 'Windows', 'Linux'];\nconst aparelho = APARELHOS.includes(dica) ? dica : /iPad/.test(ua) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android'\n  : /Macintosh/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : 'outro';\nconst nav = /CriOS|Chrome\\//.test(ua) ? 'Chrome' : /FxiOS|Firefox\\//.test(ua) ? 'Firefox' : /EdgiOS|Edg\\//.test(ua) ? 'Edge' : /Safari\\//.test(ua) ? 'Safari' : 'navegador ?';\nconst app = h['x-rxsync-app'] === 'sim' ? ' (app)' : '';\nreturn [{ json: { caminho: MANDA_CODIGO.includes(acao) ? 'codigo' : 'direto', acao, sessao, dados, ip, nav: aparelho + ' · ' + nav + app } }];"
       }
     },
     {
@@ -147,7 +147,7 @@
       "typeVersion": 2.5,
       "onError": "continueRegularOutput",
       "position": [
-        700,
+        1240,
         200
       ],
       "parameters": {
@@ -194,7 +194,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        920,
+        1580,
         0
       ],
       "parameters": {
@@ -232,7 +232,7 @@
       "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
-        1140,
+        1800,
         -100
       ],
       "parameters": {
@@ -256,7 +256,7 @@
       "typeVersion": 2.5,
       "onError": "continueRegularOutput",
       "position": [
-        1360,
+        2020,
         -100
       ],
       "parameters": {
@@ -279,7 +279,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1800,
+        2460,
         100
       ],
       "parameters": {
@@ -292,7 +292,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        2020,
+        2680,
         100
       ],
       "parameters": {
@@ -329,7 +329,7 @@
       "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
-        2240,
+        2900,
         0
       ],
       "parameters": {
@@ -352,7 +352,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        2460,
+        3120,
         100
       ],
       "parameters": {
@@ -376,7 +376,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        920,
+        1580,
         300
       ],
       "parameters": {
@@ -413,7 +413,7 @@
       "typeVersion": 4.2,
       "onError": "continueRegularOutput",
       "position": [
-        1140,
+        1800,
         300
       ],
       "parameters": {
@@ -439,7 +439,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1360,
+        2020,
         300
       ],
       "parameters": {
@@ -452,7 +452,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        920,
+        1580,
         520
       ],
       "parameters": {
@@ -487,7 +487,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1140,
+        1800,
         520
       ],
       "parameters": {
@@ -501,7 +501,7 @@
       "typeVersion": 1.1,
       "onError": "continueRegularOutput",
       "position": [
-        1360,
+        2020,
         520
       ],
       "parameters": {
@@ -524,11 +524,166 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1580,
+        2240,
         520
       ],
       "parameters": {
         "jsCode": "// Volta para a resposta do banco com o que o 54 devolveu: a situação e, ao criar ou pedir o código, o QR (imagem).\n// O QR só vai para a página: nunca para o banco, o registro ou o Telegram. Token e segredo nunca chegam aqui.\nconst r = { ...($('Executar ação').first().json.r || {}) };\nconst s = $json || {};\ndelete r.pedido_numero;\nconst qr = /^data:image\\/png;base64,[A-Za-z0-9+/=]{100,30000}$/.test(String(s.qr || '')) ? s.qr : '';\nif (s.error || s.ok !== true) {\n  r.resposta = { ...(r.resposta || {}), ok: false, mensagem: s.mensagem || 'A Evolution não respondeu. Tente de novo em instantes.' };\n} else {\n  r.resposta = { ...(r.resposta || {}), situacao: String(s.situacao || ''), qr };\n}\nreturn [{ json: { r } }];"
+      }
+    },
+    {
+      "id": "b9c119f3-8aed-4d76-a549-986fc03288b9",
+      "name": "Precisa do Face ID?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        580,
+        260
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "59aae611-8854-459d-a6c7-737d246f13b7",
+              "leftValue": "={{ ['estado', 'retomar', 'aparelho_ativar'].includes($json.acao) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "0a8c748d-613f-41af-848f-7dde1b7229d6",
+      "name": "Ler chave do aparelho",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        800,
+        380
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Chave pública da passkey (só de aparelho ativo) para conferir a assinatura do Face ID (sql/041, DEC-095).\nSELECT rx_central_aparelho_chave($1::text) AS k;",
+        "options": {
+          "queryReplacement": "={{ [ $json.acao === 'retomar' ? String(($json.dados || {}).credencial_id || '').slice(0, 400) : '' ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "ed2a2a28-40ba-49c1-8aec-9786f4f636e6",
+      "name": "Conferir Face ID",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1020,
+        380
+      ],
+      "parameters": {
+        "jsCode": "// Face ID da Central (passkey, WebAuthn; sql/041, DEC-095). Confere aqui o que o banco não consegue: a assinatura.\n// Precisa do crypto do Node (no Dokploy, NODE_FUNCTION_ALLOW_BUILTIN=crypto; se o n8n roda os nós Code num serviço à\n// parte, a variável vai também nele). Sem ele, nada quebra: _crypto = false, o banco avisa no Telegram uma vez por dia\n// e a Central segue com senha + código.\n// Confere: tipo (entrar ou ativar), endereço https://rxsync.com.br, domínio da passkey rxsync.com.br, presença e Face ID\n// (flags UP e UV) e, ao entrar, a assinatura com a chave pública guardada no banco. O desafio, o contador e os prazos o\n// banco confere (rx_central_retomar e a ação aparelho_ativar). O caminho /central/ não vai na assinatura (risco aceito).\nconst it = $('Porteiro').first().json;\nconst d = { ...(it.dados || {}) };\nlet cr = null;\ntry { cr = require('crypto'); } catch (e) { cr = null; }\nd._crypto = !!(cr && typeof cr.verify === 'function' && typeof cr.createPublicKey === 'function');\nconst ORIGEM = 'https://rxsync.com.br', DOMINIO = 'rxsync.com.br';\nconst b64 = (s, max) => { const t = String(s || ''); if (!t || t.length > max || !/^[A-Za-z0-9_-]+={0,2}$/.test(t)) return null; return Buffer.from(t.replace(/-/g, '+').replace(/_/g, '/'), 'base64'); };\nconst falha = motivo => ({ ok: false, motivo });\nfunction conferir() {\n  if (!d._crypto) return falha('crypto');\n  const cdj = b64(d.client_data, 3000), ad = b64(d.authenticator_data, 2000);\n  if (!cdj || !ad || ad.length < 37) return falha('dados');\n  let cd; try { cd = JSON.parse(cdj.toString('utf8')); } catch (e) { return falha('dados'); }\n  if (cd.type !== (it.acao === 'retomar' ? 'webauthn.get' : 'webauthn.create')) return falha('tipo');\n  if (cd.origin !== ORIGEM || cd.crossOrigin === true) return falha('origem');\n  if (!ad.subarray(0, 32).equals(cr.createHash('sha256').update(DOMINIO).digest())) return falha('dominio');\n  if ((ad[32] & 0x01) === 0 || (ad[32] & 0x04) === 0) return falha('face_id');   // UP (presença) e UV (Face ID)\n  const credencial = String(d.credencial_id || '');\n  if (!/^[A-Za-z0-9_-]{16,400}$/.test(credencial)) return falha('dados');\n  let der;\n  if (it.acao === 'retomar') {\n    const k = ($('Ler chave do aparelho').first().json || {}).k || {};\n    der = Buffer.from(String(k.chave_publica || ''), 'base64');\n  } else der = b64(d.chave_publica, 600);\n  let chave;\n  try { chave = cr.createPublicKey({ key: der, format: 'der', type: 'spki' }); } catch (e) { return falha('chave'); }\n  if (chave.asymmetricKeyType !== 'ec' || (chave.asymmetricKeyDetails || {}).namedCurve !== 'prime256v1') return falha('chave');\n  if (it.acao === 'retomar') {\n    const ass = b64(d.assinatura, 300);\n    if (!ass) return falha('dados');\n    const assinado = Buffer.concat([ad, cr.createHash('sha256').update(cdj).digest()]);\n    let ok = false; try { ok = cr.verify('sha256', assinado, chave, ass); } catch (e) { ok = false; }\n    if (!ok) return falha('assinatura');\n  }\n  const r = { ok: true, desafio: String(cd.challenge || '').slice(0, 100), contador: ad.readUInt32BE(33), credencial_id: credencial };\n  if (it.acao === 'aparelho_ativar') r.chave_publica = chave.export({ format: 'der', type: 'spki' }).toString('base64');\n  return r;\n}\nif (it.acao !== 'estado') d._face_id = conferir();\n// Os dados brutos do Face ID não seguem para o banco (só o resultado da conferência).\nfor (const k of ['client_data', 'authenticator_data', 'assinatura', 'chave_publica', 'credencial_id']) delete d[k];\nreturn [{ json: { ...it, dados: d } }];\n"
+      }
+    },
+    {
+      "id": "92238268-7692-45eb-8090-68b25b1a40a4",
+      "name": "Tem simulação?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1460,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2faf593b-4eb7-4d2f-aab3-2972d740401c",
+              "leftValue": "={{ !!String(($json.r && $json.r.pedido_simulacao) || '') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "07a4ed6a-66d4-4e60-a32a-96adfdfdba6d",
+      "name": "Montar pedido da simulação",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        760
+      ],
+      "parameters": {
+        "jsCode": "// Prompt da prospecção (sql/041, DEC-096): para o 52 vai SÓ o número do pedido que o banco montou (a conversa de\n// teste fica no banco por poucos minutos e sai quando o 52 devolve a resposta).\nreturn [{ json: { simulacao_id: String($json.r.pedido_simulacao).replace(/\\D/g, '') } }];"
+      }
+    },
+    {
+      "id": "752cb1f5-29fd-4335-8400-ec0b2affb410",
+      "name": "Chamar simulador (52)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        1900,
+        760
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "8fKRdzaA3d0x9If7",
+          "cachedResultName": "52 - Marketing - Respostas e IA"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "060cd3c7-0289-4eef-b64c-62402d088dd9",
+      "name": "Depois da simulação",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2120,
+        760
+      ],
+      "parameters": {
+        "jsCode": "// Volta para a resposta do banco com o que o 52 devolveu: só o texto da resposta de teste, a marca e se seria barrada.\n// Nada disso vai para o Telegram ou fica guardado.\nconst r = { ...($('Executar ação').first().json.r || {}) };\nconst s = $json || {};\ndelete r.pedido_simulacao;\nif (s.error || s.ok !== true) r.resposta = { ...(r.resposta || {}), ok: false, mensagem: s.mensagem || 'A IA não respondeu. Tente de novo em instantes.' };\nelse r.resposta = { ...(r.resposta || {}), texto: String(s.texto || ''), marca: String(s.marca || ''), barrada: s.barrada || null,\n  tokens_entrada: Number(s.tokens_entrada) || 0, tokens_saida: Number(s.tokens_saida) || 0 };\nreturn [{ json: { r } }];"
       }
     }
   ],
@@ -573,7 +728,7 @@
         ],
         [
           {
-            "node": "Executar ação",
+            "node": "Precisa do Face ID?",
             "type": "main",
             "index": 0
           }
@@ -584,7 +739,7 @@
       "main": [
         [
           {
-            "node": "Tem pedido de número?",
+            "node": "Tem simulação?",
             "type": "main",
             "index": 0
           }
@@ -763,6 +918,97 @@
       ]
     },
     "Depois do número": {
+      "main": [
+        [
+          {
+            "node": "Tem e-mail para a clínica?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Precisa do Face ID?": {
+      "main": [
+        [
+          {
+            "node": "Ler chave do aparelho",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Executar ação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler chave do aparelho": {
+      "main": [
+        [
+          {
+            "node": "Conferir Face ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir Face ID": {
+      "main": [
+        [
+          {
+            "node": "Executar ação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem simulação?": {
+      "main": [
+        [
+          {
+            "node": "Montar pedido da simulação",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tem pedido de número?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar pedido da simulação": {
+      "main": [
+        [
+          {
+            "node": "Chamar simulador (52)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chamar simulador (52)": {
+      "main": [
+        [
+          {
+            "node": "Depois da simulação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Depois da simulação": {
       "main": [
         [
           {

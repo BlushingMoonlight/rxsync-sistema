@@ -10,6 +10,7 @@ INSERT INTO central_desafios (hash, finalidade, codigo_hash, expira_em, tentativ
   (rx_central_sha(repeat('a2', 24)), 'entrar', crypt('123456', gen_salt('bf', 4)), now() - interval '1 minute', 0),
   (rx_central_sha(repeat('a3', 24)), 'entrar', crypt('123456', gen_salt('bf', 4)), now() + interval '10 minutes', 4),
   (rx_central_sha(repeat('b1', 24)), 'senha', crypt('654321', gen_salt('bf', 4)), now() + interval '10 minutes', 0);
-INSERT INTO central_sessoes (token_hash, expira_em, ip, navegador, como)
-VALUES (rx_central_sha(repeat('1', 64)), now() + interval '8 hours', '10.0.0.1', 'iPad · Safari', 'telegram');
+-- senha_em (sql/041): a senha foi digitada agora; o nível 3 só pede a senha de novo depois de 12 horas (DEC-095).
+INSERT INTO central_sessoes (token_hash, expira_em, ip, navegador, como, senha_em)
+VALUES (rx_central_sha(repeat('1', 64)), now() + interval '8 hours', '10.0.0.1', 'iPad · Safari', 'telegram', now());
 UPDATE central_config SET valor = 'NAO' WHERE chave IN ('tela_registro', 'tela_agregados_pacientes');

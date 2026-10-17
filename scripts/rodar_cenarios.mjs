@@ -2,6 +2,7 @@
 // Para cada cenário: copia o banco-modelo (criado uma vez com --modelo: instalacao, sql/historico e sql/, em ordem),
 // aplica os dados de teste que o "_sobre" pede ("antes: psql -f ... -c '...'"), roda o simulador e confere:
 //   "_espera": textos que precisam aparecer na saída; "_nao_espera": textos que não podem aparecer;
+//   "_ambiente": variáveis só deste cenário (ex.: {"SIMULAR_SEM_CRYPTO": "1"}, o n8n sem o crypto);
 //   "_depois_sql": consulta rodada no fim (o resultado entra na saída como "Banco depois: ...", para conferir o que ficou gravado).
 // Cenário sem "_espera" só mostra a saída (com --mostrar). Nunca roda fora de um banco local.
 // Uso: node scripts/rodar_cenarios.mjs --modelo            (recria o banco-modelo a partir dos SQL)
@@ -53,7 +54,7 @@ for (const f of arquivos) {
     for (const c of preparo.c) await db.query(c);
   } finally { await db.end(); }
   let saida;
-  try { saida = execFileSync('node', ['scripts/simular_workflow.mjs', path.join('n8n', wf), '--cenario=' + path.join('scripts/cenarios', f)], { env: { ...process.env, PGDATABASE: TESTE }, encoding: 'utf8' }); }
+  try { saida = execFileSync('node', ['scripts/simular_workflow.mjs', path.join('n8n', wf), '--cenario=' + path.join('scripts/cenarios', f)], { env: { ...process.env, PGDATABASE: TESTE, ...(c._ambiente || {}) }, encoding: 'utf8' }); }
   catch (e) { saida = String(e.stdout || '') + String(e.stderr || ''); }
   if (c._depois_sql) {
     const db2 = await conectar(TESTE);

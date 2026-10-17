@@ -32,8 +32,8 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| Abrir o painel | 24 `abrir` | Os campos editáveis, os dados só de leitura (plano, valor, contrato), o `token_conexao`, os limites do plano e `recursos` (o que vale para a clínica pela `rx_recursos`, com as liberações; DEC-063). A página usa `recursos` para mostrar ou travar cada recurso do Gestão (vitrine, avisos, campos, médicos, pré-consulta, pacientes, assistente de gestão); sem `recursos`, volta à regra antiga pelo nome do plano. |
-| Sem token no endereço | 24 `reenviar` | O e-mail digitado; o 24 manda o link do painel para o e-mail do cadastro. Limite (DEC-094, `rx_painel_reenvio`): 1 por minuto, 3 por hora e 10 por dia, por clínica e por IP; passou do limite da clínica, a resposta é a mesma de sempre (o e-mail só não sai); passou do limite do IP, a página pede para esperar. |
+| Abrir o painel | 24 `abrir` | Os campos editáveis, os dados só de leitura (plano, valor, contrato), os limites do plano e `recursos` (o que vale para a clínica pela `rx_recursos`, com as liberações; DEC-063). A página usa `recursos` para mostrar ou travar cada recurso do Gestão (vitrine, avisos, campos, médicos, pré-consulta, pacientes, assistente de gestão); sem `recursos`, volta à regra antiga pelo nome do plano. |
+| Sem token no endereço | 24 `reenviar` | O e-mail digitado; o 24 manda o link do painel para o e-mail do cadastro. Limite (DEC-094, `rx_painel_reenvio`): 1 por minuto, 3 por hora e 10 por dia, por clínica e por IP; passou do limite da clínica, a resposta é a mesma de sempre (o e-mail só não sai); passou do limite do IP, a página pede para esperar. Sem o IP de quem pediu (`sql/041`), só o limite da clínica vale, e sai um aviso por dia em Alertas (nó **Notificar (reenvio sem IP)**). |
 | Hoje, Agenda, Pacientes, Resultados, Conta | 24 | As ações abaixo. |
 | Agenda › Integração | 12 | `status`, `conectar`, `configurar`, `atualizar_opcoes`, `sincronizar`, `desconectar`. |
 | Assistente › Testar e Conta › WhatsApp | 23 | `testar` (confirmação se o WhatsApp está no ar) e `whatsapp` (voltar a atender pelo WhatsApp). Antes de testar, salva o que estiver pendente. |
@@ -156,7 +156,7 @@ site, o `autoedicao.html` trava e destrava cada recurso pelo `recursos` do `abri
 3. **`func_empilhamento` fica em Horários, não em Funções.** É o único `func_*` fora da tela "Funções da assistente".
 4. **Uma tela, vários workflows.** O painel conversa com cinco endpoints (24, 13, 12, 23 e 32); quem mexe numa tela
    precisa saber qual workflow responde. Desde a DEC-094 todos usam o mesmo token (`token_autoedicao`); o `token_conexao`
-   só aparece no link de 4 horas que o "Reconectar" pede. Até o PR 0.3, o `abrir` ainda devolve o `token_conexao`.
+   só aparece no link de 4 horas que o "Reconectar" pede (desde o `sql/041`, o `abrir` não o devolve mais).
 5. **O assistente de gestão no Essencial** é barrado duas vezes: no navegador (aviso) e no 13 (recusa). O servidor é
    quem vale.
 
