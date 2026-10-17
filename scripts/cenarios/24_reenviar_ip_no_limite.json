@@ -1,0 +1,22 @@
+{
+  "_sobre": "Workflow 24 (DEC-094): o mesmo IP já pediu 3 vezes nesta hora (e-mails que não existem). Esperado: \"Muitos pedidos deste aparelho\" e nada de e-mail. (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"INSERT INTO painel_reenvios (ip, cliente_id, enviou, quando) SELECT '10.0.0.1', '', false, now() - (n || ' minutes')::interval FROM generate_series(5, 15, 5) n\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "reenviar",
+        "email": "viva@clinica.test"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "_espera": [
+    "Muitos pedidos deste aparelho"
+  ],
+  "_nao_espera": [
+    "Montar e-mail de recuperação"
+  ]
+}

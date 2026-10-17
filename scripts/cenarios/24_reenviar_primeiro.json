@@ -1,0 +1,21 @@
+{
+  "_sobre": "Workflow 24 (DEC-094): primeiro \"reenviar\" do dia. Esperado: segue pela saída 0 do \"Encontrou?\" para montar o e-mail (o nó Set não é simulado) e o pedido fica anotado como enviado. (antes: psql -f scripts/cenarios/23_conexao_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "reenviar",
+        "email": "viva@clinica.test"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "_espera": [
+    "Encontrou? [saída 0] → Montar e-mail de recuperação",
+    "\"enviou\":true"
+  ],
+  "_depois_sql": "SELECT ip, cliente_id, enviou FROM painel_reenvios ORDER BY id"
+}

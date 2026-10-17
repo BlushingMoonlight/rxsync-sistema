@@ -161,7 +161,7 @@ depois; CPF e CNPJ mascarados) e avisa no Telegram. As de plano e cobrança vale
 | `situacao_suspender`, `situacao_reativar` | `editar_situacao` | Suspender com motivo (`equipe` ou `inadimplencia`) e reativar. |
 | `situacao_pausar`, `situacao_retomar` | `editar_situacao` | Pausa a pedido da clínica (8.4): `ativo = NAO`, sem mudar status nem cobrança. |
 | `cancelamento_agendar`, `cancelamento_desfazer` | `editar_situacao` | Preenche ou limpa `cancelar_em` (o 31 cancela no dia), com e-mail à clínica. |
-| `link_painel_reenviar`, `link_painel_novo`, `link_conectar_reenviar` | `editar_links` | E-mail para o e-mail do cadastro; o token novo nunca volta para a página. |
+| `link_painel_reenviar`, `link_painel_novo`, `link_conectar_reenviar` | `editar_links` | E-mail para o e-mail do cadastro; o token novo nunca volta para a página. Desde o `sql/040` (DEC-094), `link_conectar_reenviar` sorteia um token de conexão novo (o link anterior para) e o e-mail diz até quando o link vale (7 dias antes do go-live, 4 horas depois). |
 | `cobranca_teste_definir` | — (nível 3: o nome da clínica digitado, `confirmacao_nome`; limpar é nível 2) | Escolhe (ou limpa) a clínica de teste da cobrança, com aviso no Telegram. Só aceita clínica **nova** de teste: recusa a interna, a que já teve pagamento confirmado (`asaas_ultimo_pagamento`) e a que está Ativo, Pago ou Suspenso com modalidade contratado (cenários `04_cobranca_teste_*`). |
 
 ## Níveis de confirmação (DEC-066, `sql/030`)
@@ -305,3 +305,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-086](../decisoes.md#dec-086) · Crescimento: as origens da prospecção numa linha só
 - [DEC-087](../decisoes.md#dec-087) · Central: sinal de vida do 52 e do 53 e o disparo segurado
 - [DEC-088](../decisoes.md#dec-088) · Públicos na prospecção: a busca e os contatos saem do conjunto
+- [DEC-094](../decisoes.md#dec-094) · Link de conexão do WhatsApp com prazo; limite no "reenviar" do painel

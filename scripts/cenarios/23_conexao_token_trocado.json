@@ -1,0 +1,32 @@
+{
+  "_sobre": "Workflow 23 (DEC-094): depois de um link novo (rx_conexao_pedir), o token antigo para na hora. Esperado: \"não é mais válido\". (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"SELECT rx_conexao_pedir('CLI-CNX-VIVO')\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "qr",
+        "token": "CnxVivoabcdefghijkmnopqrstuv"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "simular": {
+    "Estado (link)": [
+      {
+        "instance": {
+          "instanceName": "x",
+          "state": "close"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "não é mais válido"
+  ],
+  "_nao_espera": [
+    "Pegar QR"
+  ]
+}

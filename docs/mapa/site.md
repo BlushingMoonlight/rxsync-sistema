@@ -32,7 +32,7 @@ flowchart LR
 | `contratar.html` | visitante | `termos/2026-10-v3.html` | Os termos aparecem num quadro, já preenchidos com os dados digitados (passados no endereço da página). A versão aceita (`2026-10-v3`) vai no aceite. |
 | `contratar.html` | visitante | 30 (`/cobrar-agora`, `/link-pagamento`) | Só na contratação paga: pede a cobrança na hora e pergunta pelo link do Asaas a cada 3 s, por até ~90 s, para mostrar "Pagar agora". |
 | `onboarding.html` | clínica (link do e-mail do 21) | 22 (`/onboarding`) | `abrir` e `salvar` com o `token_onboarding` do endereço (`?t=`). O Google Analytics recebe o endereço sem o token. |
-| `conectar.html` | clínica (link do e-mail do 22 ou do painel) | 23 (`/conectar`) | `status`, `qr` (mostra o QR até conectar) e `testar` (ambiente de teste), com o `token_conexao`. |
+| `conectar.html` | clínica (link do e-mail do 22, que vale 7 dias, ou o link de 4 horas que o "Reconectar" do painel pede) | 23 (`/conectar`) | `status`, `qr` (mostra o QR até conectar, só com o WhatsApp desconectado) e `testar` (ambiente de teste), com o `token_conexao`. Link vencido: "Este link venceu. Peça um novo no seu painel, em Conta › WhatsApp" (DEC-094). |
 | `teste.html` | clínica (link do e-mail do 23) | Chatwoot → 10 | Abre o chat do Chatwoot com o `website_token` da caixa de teste (`?token=`); a conversa cai no workflow 10 como uma mensagem de paciente. |
 | `autoedicao.html` | clínica (link do e-mail do 23 ou "reenviar") | 24, 13, 12, 23 | O painel. Os recursos do Gestão valem pelo `recursos` que o 24 manda (DEC-063). Ver [painel.md](painel.md). |
 | `privacidade.html`, `termos/2026-10-v1..v4.html` | — | — | Estáticas. Política na versão 2026-10-v13 (DEC-093: agenda importada pela clínica, seções 4.1 e 8; a v12 trouxe o Asaas da clínica, DEC-092; a v11 trouxe o link de pagamento, DEC-091, e a v10 a prospecção, DEC-083); termos em uso: v4 (Anexo II, item 9.2: o Asaas da clínica), que vale na hora para novas contratações e 30 dias depois do Merge para quem já é cliente, ou antes, para quem aceita na tela de conectar o Asaas (`aceites_documentos`); as anteriores (v1 a v3) ficam para quem aceitou antes. |
@@ -146,3 +146,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-093](../decisoes.md#dec-093) · Importação da agenda por planilha, no molde da DEC-040
 - [DEC-089](../decisoes.md#dec-089) · Demonstração: Pacote V1 pós-reunião na página do escopo, sem mudar o escopo
 - [DEC-090](../decisoes.md#dec-090) · Demonstração do Dr. André: nome AG Melhor Versão e identidade visual dele
+- [DEC-094](../decisoes.md#dec-094) · Link de conexão do WhatsApp com prazo; limite no "reenviar" do painel

@@ -32,7 +32,7 @@
         416
       ],
       "parameters": {
-        "jsCode": "\nconst b = $json.body || {};\nconst origem = $json.headers?.['x-rxsync-origem'] || '';\nconst acao = String(b.acao || '').trim();\n\nif (origem !== 'rxsync-site-2026')\n  return [{ json: { ok: false, mensagem: 'Requisição não reconhecida.', _parar: true } }];\n\nif (!['abrir', 'salvar', 'reenviar', 'agenda_listar', 'agenda_criar', 'agenda_editar', 'agenda_cancelar', 'agenda_excluir', 'agenda_excluir_cancelados', 'agenda_documentos', 'agenda_documento_excluir', 'agenda_fila', 'agenda_avaliacoes', 'agenda_visto', 'agenda_pago', 'agenda_importar', 'agenda_importacoes', 'agenda_importacao_desfazer', 'agenda_grade_listar', 'agenda_grade_salvar', 'agenda_feriados_ver', 'agenda_feriados_salvar', 'agenda_medicos_listar', 'agenda_medico_salvar', 'agenda_medico_ativo', 'agenda_tipo_salvar', 'agenda_tipo_ativo', 'agenda_grade_medico_salvar', 'agenda_medico_funcao', 'agenda_preconsulta_listar', 'agenda_pergunta_salvar', 'agenda_pergunta_ativo', 'paciente_listar', 'paciente_ver', 'paciente_salvar', 'paciente_duplicados', 'paciente_juntar', 'paciente_excluir', 'paciente_nao_contatar', 'paciente_importar', 'paciente_importacao_desfazer', 'paciente_importacoes', 'indicadores', 'assinatura_ver', 'assinatura_trocar_plano', 'assinatura_cancelar', 'assinatura_desistir', 'assinatura_pedido', 'assinatura_pagar_teste'].includes(acao))\n  return [{ json: { ok: false, mensagem: 'Ação inválida.', _parar: true } }];\n\nif (acao === 'reenviar') {\n  const email = String(b.email || '').trim().toLowerCase();\n  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))\n    return [{ json: { ok: false, mensagem: 'Digite um e-mail válido.', _parar: true } }];\n  return [{ json: { ok: true, acao, email, _parar: false } }];\n}\n\nconst token = String(b.token || '').trim();\nif (!/^[A-Za-z0-9]{28}$/.test(token))\n  return [{ json: { ok: false, mensagem: 'Este link está incompleto. Use o link exato que você salvou, sem cortar nenhuma parte.', _parar: true } }];\n\nreturn [{ json: { ok: true, acao, token, dados: b.dados || {}, _parar: false } }];\n"
+        "jsCode": "\nconst b = $json.body || {};\nconst origem = $json.headers?.['x-rxsync-origem'] || '';\nconst acao = String(b.acao || '').trim();\n\nif (origem !== 'rxsync-site-2026')\n  return [{ json: { ok: false, mensagem: 'Requisição não reconhecida.', _parar: true } }];\n\nif (!['abrir', 'salvar', 'reenviar', 'agenda_listar', 'agenda_criar', 'agenda_editar', 'agenda_cancelar', 'agenda_excluir', 'agenda_excluir_cancelados', 'agenda_documentos', 'agenda_documento_excluir', 'agenda_fila', 'agenda_avaliacoes', 'agenda_visto', 'agenda_pago', 'agenda_importar', 'agenda_importacoes', 'agenda_importacao_desfazer', 'agenda_grade_listar', 'agenda_grade_salvar', 'agenda_feriados_ver', 'agenda_feriados_salvar', 'agenda_medicos_listar', 'agenda_medico_salvar', 'agenda_medico_ativo', 'agenda_tipo_salvar', 'agenda_tipo_ativo', 'agenda_grade_medico_salvar', 'agenda_medico_funcao', 'agenda_preconsulta_listar', 'agenda_pergunta_salvar', 'agenda_pergunta_ativo', 'paciente_listar', 'paciente_ver', 'paciente_salvar', 'paciente_duplicados', 'paciente_juntar', 'paciente_excluir', 'paciente_nao_contatar', 'paciente_importar', 'paciente_importacao_desfazer', 'paciente_importacoes', 'indicadores', 'assinatura_ver', 'assinatura_trocar_plano', 'assinatura_cancelar', 'assinatura_desistir', 'assinatura_pedido', 'assinatura_pagar_teste', 'conexao_pedir'].includes(acao))\n  return [{ json: { ok: false, mensagem: 'Ação inválida.', _parar: true } }];\n\nif (acao === 'reenviar') {\n  const email = String(b.email || '').trim().toLowerCase();\n  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))\n    return [{ json: { ok: false, mensagem: 'Digite um e-mail válido.', _parar: true } }];\n  // IP de quem pediu, para o limite do reenviar (DEC-094, rx_painel_reenvio).\n  const h = $json.headers || {};\n  const ip = String(h['x-real-ip'] || String(h['x-forwarded-for'] || '').split(',')[0] || '').trim().slice(0, 60);\n  return [{ json: { ok: true, acao, email, ip, _parar: false } }];\n}\n\nconst token = String(b.token || '').trim();\nif (!/^[A-Za-z0-9]{28}$/.test(token))\n  return [{ json: { ok: false, mensagem: 'Este link está incompleto. Use o link exato que você salvou, sem cortar nenhuma parte.', _parar: true } }];\n\nreturn [{ json: { ok: true, acao, token, dados: b.dados || {}, _parar: false } }];\n"
       }
     },
     {
@@ -141,7 +141,7 @@
         48
       ],
       "parameters": {
-        "jsCode": "\nconst ctx = $('Porteiro').first().json;\nconst linhas = $input.all().map(i => i.json).filter(l => l && l.cliente_id);\nconst cliente = linhas.find(l => String(l.email || '').trim().toLowerCase() === ctx.email && l.token_autoedicao);\nif (!cliente) return [{ json: { encontrado: false } }];\nconst BASE_SITE = 'https://rxsync.com.br/autoedicao.html'; // ajuste se o link final ficar em outro endereço\nreturn [{ json: {\n  encontrado: true, email: cliente.email,\n  nome_exibicao: cliente.nome_exibicao || cliente._nome_fantasia || cliente.razao_social,\n  link: BASE_SITE + '?t=' + cliente.token_autoedicao\n}}];\n"
+        "jsCode": "\nconst ctx = $('Porteiro').first().json;\nconst linhas = $input.all().map(i => i.json).filter(l => l && l.cliente_id);\nconst cliente = linhas.find(l => String(l.email || '').trim().toLowerCase() === ctx.email && l.token_autoedicao);\nif (!cliente) return [{ json: { encontrado: false } }];\nconst BASE_SITE = 'https://rxsync.com.br/autoedicao.html'; // ajuste se o link final ficar em outro endereço\nreturn [{ json: {\n  encontrado: true, email: cliente.email, cliente_id: cliente.cliente_id,\n  nome_exibicao: cliente.nome_exibicao || cliente._nome_fantasia || cliente.razao_social,\n  link: BASE_SITE + '?t=' + cliente.token_autoedicao\n}}];\n"
       }
     },
     {
@@ -150,7 +150,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        -224,
+        -112,
         48
       ],
       "parameters": {
@@ -164,7 +164,7 @@
           "conditions": [
             {
               "id": "e1",
-              "leftValue": "={{ $json.encontrado }}",
+              "leftValue": "={{ $('Achar por email').first().json.encontrado === true && (($json.r || {}).enviar === true) }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",
@@ -195,7 +195,7 @@
               "id": "corpo",
               "name": "corpo",
               "type": "string",
-              "value": "=<div style=\"font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;color:#334155;line-height:1.6\">\n<p style=\"font-size:18px;color:#0f172a;margin:0 0 20px\"><strong>Aqui está seu link, {{ $json.nome_exibicao }}.</strong></p>\n<p>Use-o sempre que quiser atualizar as informações da sua assistente.</p>\n<p style=\"margin:32px 0\"><a href=\"{{ $json.link }}\" style=\"background:#059669;color:#fff;padding:14px 28px;border-radius:8px;text-decoration:none;font-weight:600;display:inline-block\">Editar minhas informações</a></p>\n<p style=\"font-size:13px;color:#94a3b8\">Guarde este e-mail — é o mesmo link sempre, não precisa pedir de novo (mas pode pedir quantas vezes quiser, se perder).</p>\n\n<p style=\"font-size:12px;color:#94a3b8;margin-top:32px;border-top:1px solid #e2e8f0;padding-top:16px\">\nRXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78\n</p>\n</div>\n"
+              "value": "=<div style=\"font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;color:#334155;line-height:1.6\">\n<p style=\"font-size:18px;color:#0f172a;margin:0 0 20px\"><strong>Aqui está seu link, {{ $('Achar por email').first().json.nome_exibicao }}.</strong></p>\n<p>Use-o sempre que quiser atualizar as informações da sua assistente.</p>\n<p style=\"margin:32px 0\"><a href=\"{{ $('Achar por email').first().json.link }}\" style=\"background:#059669;color:#fff;padding:14px 28px;border-radius:8px;text-decoration:none;font-weight:600;display:inline-block\">Editar minhas informações</a></p>\n<p style=\"font-size:13px;color:#94a3b8\">Guarde este e-mail — é o mesmo link sempre, não precisa pedir de novo (mas pode pedir quantas vezes quiser, se perder).</p>\n\n<p style=\"font-size:12px;color:#94a3b8;margin-top:32px;border-top:1px solid #e2e8f0;padding-top:16px\">\nRXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78\n</p>\n</div>\n"
             }
           ]
         },
@@ -239,7 +239,7 @@
       ],
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ ok: true, mensagem: 'Se esse e-mail estiver cadastrado, você vai receber o link em instantes.' }) }}",
+        "responseBody": "={{ JSON.stringify((($('Conferir limite (reenvio)').first().json.r || {}).motivo === 'ip') ? { ok: false, mensagem: 'Muitos pedidos deste aparelho. Espere alguns minutos e tente de novo.' } : { ok: true, mensagem: 'Se esse e-mail estiver cadastrado, você vai receber o link em instantes.' }) }}",
         "options": {}
       }
     },
@@ -429,6 +429,28 @@
                     "operator": {
                       "type": "string",
                       "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a7",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "conexao_pedir",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
                     }
                   }
                 ],
@@ -1761,6 +1783,67 @@
           "name": "Evolution API"
         }
       }
+    },
+    {
+      "id": "4540a216-7fd6-47a6-a2df-4bab64c6a6ec",
+      "name": "Conferir limite (reenvio)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -336,
+        48
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-094 (sql/040): 1 por minuto, 3 por hora e 10 por dia, por clínica e por IP. Anota o pedido.\nSELECT rx_painel_reenvio($1::text, $2::text) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ ($json.encontrado ? String($json.cliente_id || '') : ''), String($('Porteiro').first().json.ip || '') ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "4a652352-40db-4a68-855f-fd54247b7c72",
+      "name": "Pedir link de conexão",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        224,
+        1168
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-094 (sql/040): token de conexão novo (o anterior para), válido por 4 horas depois do go-live.\nSELECT rx_conexao_pedir($1::text) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ String($json.cliente_id || '') ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "eaca9f57-c659-46d8-b5b0-3bf1c106ac01",
+      "name": "Responder link de conexão",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        448,
+        1168
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.r || { ok: false, mensagem: 'Não consegui pedir o link agora.' }) }}",
+        "options": {}
+      }
     }
   ],
   "connections": {
@@ -1837,7 +1920,7 @@
       "main": [
         [
           {
-            "node": "Encontrou?",
+            "node": "Conferir limite (reenvio)",
             "type": "main",
             "index": 0
           }
@@ -1953,6 +2036,13 @@
         [
           {
             "node": "Montar consulta de pacientes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pedir link de conexão",
             "type": "main",
             "index": 0
           }
@@ -2447,6 +2537,28 @@
         [
           {
             "node": "Notificar (pacientes)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir limite (reenvio)": {
+      "main": [
+        [
+          {
+            "node": "Encontrou?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir link de conexão": {
+      "main": [
+        [
+          {
+            "node": "Responder link de conexão",
             "type": "main",
             "index": 0
           }

@@ -1,0 +1,32 @@
+{
+  "_sobre": "Workflow 23 (DEC-094): clínica no ar, link pedido há 3 horas (falta 1 hora), WhatsApp desconectado. Esperado: chega ao \"Pegar QR\". (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"UPDATE cadastro SET conexao_link_ate = now() + interval '1 hour' WHERE cliente_id = 'CLI-CNX-VIVO'\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "qr",
+        "token": "CnxVivoabcdefghijkmnopqrstuv"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "simular": {
+    "Estado (link)": [
+      {
+        "instance": {
+          "instanceName": "x",
+          "state": "close"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "Pegar QR"
+  ],
+  "_nao_espera": [
+    "venceu"
+  ]
+}

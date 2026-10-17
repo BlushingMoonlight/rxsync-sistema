@@ -1,0 +1,33 @@
+{
+  "_sobre": "Workflow 23 (DEC-094): link no prazo, mas o WhatsApp está conectado. Esperado: só a situação \"conectado\", sem QR. (antes: psql -f scripts/cenarios/23_conexao_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "qr",
+        "token": "CnxVivoabcdefghijkmnopqrstuv"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "simular": {
+    "Estado (link)": [
+      {
+        "instance": {
+          "instanceName": "x",
+          "state": "open"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"status\":\"conectado\""
+  ],
+  "_nao_espera": [
+    "Pegar QR",
+    "\"qr\""
+  ]
+}

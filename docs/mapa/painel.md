@@ -12,7 +12,7 @@ chama. Quase tudo vai para o workflow 24 (`/autoedicao`), sempre com `{acao, tok
 | `/assistente-dono` | 13 | O chat do assistente de gestão |
 | `/integracao-agenda` | 12 | Agenda › Integração |
 | `/pagamento-clinica` | 32 | Agenda › Horários › Pagamento › Asaas da clínica (situação, conectar, desconectar; DEC-092) |
-| `/conectar` | 23 | Assistente › Testar e Conta › WhatsApp (testar e voltar ao WhatsApp), com o `token_conexao` que vem no `abrir` |
+| `/conectar` | 23 | Assistente › Testar e Conta › WhatsApp (testar e voltar ao WhatsApp), com o token do painel (DEC-094; antes, o `token_conexao` que vinha no `abrir`) |
 
 ## Áreas e endpoints
 
@@ -33,7 +33,7 @@ flowchart LR
 | Origem | Destino | O que passa |
 |---|---|---|
 | Abrir o painel | 24 `abrir` | Os campos editáveis, os dados só de leitura (plano, valor, contrato), o `token_conexao`, os limites do plano e `recursos` (o que vale para a clínica pela `rx_recursos`, com as liberações; DEC-063). A página usa `recursos` para mostrar ou travar cada recurso do Gestão (vitrine, avisos, campos, médicos, pré-consulta, pacientes, assistente de gestão); sem `recursos`, volta à regra antiga pelo nome do plano. |
-| Sem token no endereço | 24 `reenviar` | O e-mail digitado; o 24 manda o link do painel para o e-mail do cadastro. |
+| Sem token no endereço | 24 `reenviar` | O e-mail digitado; o 24 manda o link do painel para o e-mail do cadastro. Limite (DEC-094, `rx_painel_reenvio`): 1 por minuto, 3 por hora e 10 por dia, por clínica e por IP; passou do limite da clínica, a resposta é a mesma de sempre (o e-mail só não sai); passou do limite do IP, a página pede para esperar. |
 | Hoje, Agenda, Pacientes, Resultados, Conta | 24 | As ações abaixo. |
 | Agenda › Integração | 12 | `status`, `conectar`, `configurar`, `atualizar_opcoes`, `sincronizar`, `desconectar`. |
 | Assistente › Testar e Conta › WhatsApp | 23 | `testar` (confirmação se o WhatsApp está no ar) e `whatsapp` (voltar a atender pelo WhatsApp). Antes de testar, salva o que estiver pendente. |
@@ -135,8 +135,8 @@ flowchart LR
 | Plano e pagamento | Pagar o teste agora | `assinatura_pagar_teste` (24 → 30 `/cobrar-agora`) | Cria a cobrança na hora. |
 | Plano e pagamento | Pedir mudança de ciclo ou plano | `assinatura_pedido` (24) | Pedido para a equipe (Financeiro). |
 | Plano e pagamento | Cancelar / desistir do cancelamento | `assinatura_cancelar`, `assinatura_desistir` (24) | Mensal: `cancelar_em` com aviso de 30 dias (o 31 executa). Anual: vira pedido para a equipe. |
-| WhatsApp da clínica | Reconectar | link `conectar.html?t=<token_conexao>` | Abre a página de conexão (23). |
-| WhatsApp da clínica | Testar / voltar ao WhatsApp | 23 `testar`, `whatsapp` | Troca a caixa que a IA atende (teste no site ou WhatsApp). |
+| WhatsApp da clínica | Reconectar | `conexao_pedir` (24, `rx_conexao_pedir`) | Pede um link de conexão novo (o anterior para), que vale 4 horas, e abre o `conectar.html` com ele (23). O QR só aparece com o WhatsApp desconectado (DEC-094). |
+| WhatsApp da clínica | Testar / voltar ao WhatsApp | 23 `testar`, `whatsapp`, com o token do painel | Troca a caixa que a IA atende (teste no site ou WhatsApp). |
 | Contato e responsável técnico | `email`, `telefone`, `numero_reserva`, `resp_tecnico_*`, `usuarios_painel`, `sistema_gestao` | `salvar` (24) | Mudar o e-mail atualiza o cliente no Asaas. |
 | Assistente de gestão | `assistente_dono_ativa`, `dono_whatsapp`, `dono_pode_editar`, `briefing_horario`, `briefing_dias` | `salvar` (24) | Liga o assistente do dono e o resumo do dia (só fora do Essencial). |
 | Dados do contrato | — | (vem no `abrir`) | Só leitura. |
@@ -154,8 +154,9 @@ site, o `autoedicao.html` trava e destrava cada recurso pelo `recursos` do `abri
 2. **Nota mínima da pesquisa sem tela.** `pesquisa_nota_minima` (8, 9 ou 10) é lida pelo 10 e aceita pelo 24 e pela
    API, mas o painel não tem o campo: na prática fica sempre 9.
 3. **`func_empilhamento` fica em Horários, não em Funções.** É o único `func_*` fora da tela "Funções da assistente".
-4. **Uma tela, vários workflows.** O painel conversa com quatro endpoints (24, 13, 12 e 23), com tokens diferentes
-   (`token_autoedicao` e `token_conexao`); quem mexe numa tela precisa saber qual workflow responde.
+4. **Uma tela, vários workflows.** O painel conversa com cinco endpoints (24, 13, 12, 23 e 32); quem mexe numa tela
+   precisa saber qual workflow responde. Desde a DEC-094 todos usam o mesmo token (`token_autoedicao`); o `token_conexao`
+   só aparece no link de 4 horas que o "Reconectar" pede. Até o PR 0.3, o `abrir` ainda devolve o `token_conexao`.
 5. **O assistente de gestão no Essencial** é barrado duas vezes: no navegador (aviso) e no 13 (recusa). O servidor é
    quem vale.
 
@@ -176,3 +177,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-091](../decisoes.md#dec-091) · Link de pagamento fixo, marcação de "paga" e filtro de não pagas
 - [DEC-092](../decisoes.md#dec-092) · Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31
 - [DEC-093](../decisoes.md#dec-093) · Importação da agenda por planilha, no molde da DEC-040
+- [DEC-094](../decisoes.md#dec-094) · Link de conexão do WhatsApp com prazo; limite no "reenviar" do painel
