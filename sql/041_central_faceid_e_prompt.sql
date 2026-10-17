@@ -787,6 +787,10 @@ BEGIN
   ELSIF p_acao = 'retomar_desafio' THEN
     r := rx_central_resposta_bloqueio(v_ip);
     IF r IS NOT NULL THEN RETURN r; END IF;
+    -- Sem sessão, qualquer um pede: no máximo 30 desafios por minuto (o desafio sozinho não abre nada).
+    IF (SELECT count(*) FROM central_desafios WHERE finalidade = 'retomar' AND criado_em > now() - interval '1 minute') >= 30 THEN
+      RETURN jsonb_build_object('resposta', jsonb_build_object('ok', false, 'mensagem', 'Muitos pedidos de Face ID agora. Espere um minuto.'));
+    END IF;
     RETURN jsonb_build_object('resposta', jsonb_build_object('ok', true, 'desafio', rx_central_faceid_desafio('retomar', NULL), 'rp_id', v_rp->>'rp_id'));
   ELSIF p_acao = 'retomar' THEN
     RETURN rx_central_retomar(d, v_ip, v_nav);
