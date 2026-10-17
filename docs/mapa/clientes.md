@@ -54,7 +54,7 @@ stateDiagram-v2
 | Lead sem aceite | Aceite registrado / Em teste | 20: o aceite grava `_aceite_termos`, `versao_termos`, IP e data. `modalidade` = `contratado` ou `teste`. `ativo` começa `NAO`. |
 | Aceite registrado | Pago | 30: o Asaas confirma o primeiro pagamento (o valor é conferido). Pela Central, "recebido em dinheiro" vai ao Asaas (fila do 31) e o 30 marca quando o aviso chega (DEC-064). |
 | Pago / Em teste | Aguardando dados | 21: gera o `token_onboarding` (vale 7 dias) e manda o link do `onboarding.html` por e-mail. |
-| Aguardando dados | Em implantação | 22: grava o conteúdo da assistente, a grade e a FAQ, cria `instancia_evolution` e `token_conexao` (28 caracteres sorteados no banco, nó "Sortear token de conexão", `rx_token_28`; antes `Math.random`) e manda o link do `conectar.html`. |
+| Aguardando dados | Em implantação | 22: grava o conteúdo da assistente, a grade e a FAQ, cria `instancia_evolution` e `token_conexao` (28 caracteres sorteados no banco, nó "Sortear token de conexão", `rx_token_28`; antes `Math.random`) e manda o link do `conectar.html`, que vale **7 dias** (o gatilho `rx_conexao_prazo` do `sql/040` dá o prazo, DEC-094). |
 | Em implantação | Ativo | 23: o WhatsApp conectou; grava `inbox_id`, `numero_whatsapp`, `data_golive`, `token_autoedicao`, `ativo = 'SIM'` e, no teste, `trial_fim` (go-live + 7 dias). Liga a FAQ e manda o e-mail com o link do painel. |
 | Ativo (teste) | Teste encerrado | 25: depois do `trial_fim`, a partir das 8h, `ativo = 'NAO'` e e-mail de cobrança. Aviso 2 dias antes. |
 | Teste encerrado | Ativo | 30 marca `Pago`; 25 religa (ou só converte em contrato, se não tinha ido ao ar). |
@@ -86,7 +86,7 @@ flowchart LR
 | 21 | `cadastro` e Resend | Para `status` Pago ou Em teste, sem token: `token_onboarding`, `onboarding_status = 'Enviado'`, `onboarding_expira` (+7 dias), `status = 'Aguardando dados'` e e-mail. Pula a clínica interna. |
 | `onboarding.html` | 22 (`/onboarding`) | `abrir` devolve nome, tipo de negócio e plano; `salvar` manda o formulário. O token é de uso único. |
 | 22 | `cadastro`, `grade_horarios`, `faq` | Conteúdo da assistente e aprovação do responsável técnico; a grade (várias faixas por dia); a FAQ com o marcador `onb-CLI-xxx-N`. |
-| `conectar.html` e painel | 23 (`/conectar`) | `qr` e `status` (cria a instância na Evolution com o `chatwoot_token`, devolve o QR), `testar` (ambiente de teste no site) e `whatsapp` (volta a atender pelo WhatsApp). A clínica vem do `token_conexao`. |
+| `conectar.html` e painel | 23 (`/conectar`) | A clínica sai da `rx_conexao_achar` (`sql/040`, DEC-094): pelo `token_conexao`, só com o link no prazo (7 dias antes do go-live, 4 horas depois de pedido); pelo token do painel, só `testar` e `whatsapp` (até o PR do site, o token da conexão também vale nessas duas, a folga `TRANSICAO` do "Achar cliente"). `qr` e `status` (cria a instância na Evolution com o `chatwoot_token`, devolve o QR só com o WhatsApp desconectado), `testar` (ambiente de teste no site) e `whatsapp` (volta a atender pelo WhatsApp). O 23 não guarda as execuções que dão certo. A clínica vem do `token_conexao`. |
 | 23 (ciclo de 5 min) | Evolution API, Chatwoot, `cadastro`, `faq` | Para quem está "Em implantação" com instância: conectou → acha a caixa do Chatwoot, liga a clínica e a FAQ, e-mail e aviso em Clientes. |
 | 23 (`testar`) | Chatwoot, `cadastro` | Cria uma caixa "web widget" de teste e passa `inbox_id` para ela (a IA para de atender no WhatsApp até voltar); e-mail com o link do `teste.html`. |
 | 23 (vigia de 10 min) | Evolution API, 02 | WhatsApp de clínica no ar fora em 2 checagens seguidas → Alertas; voltou → Alertas. |
@@ -212,3 +212,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-046](../decisoes.md#dec-046) · Token do Chatwoot guardado no banco
 - [DEC-063](../decisoes.md#dec-063) · Recursos por clínica: o plano + liberações (rx_recursos); Enterprise não se libera
 - [DEC-065](../decisoes.md#dec-065) · Cadastro, situação e links pela Central: cópia fixa do aceite, dados sensíveis à parte, suspensão com motivo
+- [DEC-094](../decisoes.md#dec-094) · Link de conexão do WhatsApp com prazo; limite no "reenviar" do painel

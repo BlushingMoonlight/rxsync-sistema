@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-094**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-095**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -79,6 +79,7 @@ correspondente.
 | [DEC-045](#dec-045) | Datas guardadas como texto: não migrar | vigente | #7 item 26 |
 | [DEC-046](#dec-046) | Token do Chatwoot guardado no banco | vigente | #7 item 6 |
 | [DEC-052](#dec-052) | n8n fica no sslip.io | vigente | — |
+| [DEC-094](#dec-094) | Link de conexão do WhatsApp com prazo; limite no "reenviar" do painel | vigente | — |
 | **Documentos legais, preços e projetos** | | | |
 | [DEC-047](#dec-047) | Como mudar a Política e os Termos | vigente | L1, L2, L3, A13 |
 | [DEC-048](#dec-048) | Quem decide o preço é o servidor | vigente | — |
@@ -845,6 +846,38 @@ Onde foi parar cada código usado antes deste registro.
 - **Código antigo:** —
 - **Origem:** decisão do Jean em 14/10/2026; #90; PR #113 (fechado sem Merge).
 - **Mapa:** [README do mapa](mapa/README.md), [sistema](mapa/sistema.md)
+
+### DEC-094
+**Link de conexão do WhatsApp com prazo; limite no "reenviar" do painel**
+- **Data:** 17/10/2026.
+- **Decisão:**
+  - o link de conexão (`conectar.html?t=<token_conexao>`) passa a ter prazo (`cadastro.conexao_link_ate`, `sql/040`):
+    **7 dias** antes do go-live (o link do e-mail do fim do onboarding, workflow 22) e **4 horas** depois de pedido
+    para quem já está no ar. No go-live, o prazo que sobrava encolhe para no máximo 4 horas. Quem dá o prazo é um gatilho
+    no cadastro: todo token de conexão novo ganha o prazo certo, venha de onde vier;
+  - **cada pedido sorteia um token novo** e o link anterior para na hora. Pedem: o painel (Conta › WhatsApp ›
+    Reconectar, ação `conexao_pedir` do 24) e a Central (`link_conectar_reenviar`, que antes reenviava o mesmo token);
+  - o QR continua saindo **só com o WhatsApp desconectado** (o 23 já conferia) e agora só com o link no prazo
+    (`rx_conexao_achar`); o 23 deixa de guardar as execuções que dão certo (passam o QR e o token);
+  - "Testar" e "Voltar ao WhatsApp" do painel passam a usar o **token do painel**, como o 12, o 13 e o 32. Até o PR do
+    site, o 23 aceita também o token da conexão nessas duas ações (o PR 0.3 tira essa folga e o `token_conexao` sai do
+    `abrir` do 24);
+  - o "reenviar o link do painel" (24) ganha os limites de "Esqueci a senha" da Central (DEC-062): **1 por minuto, 3 por
+    hora e 10 por dia, por clínica e por IP** (`painel_reenvios`, que se apaga sozinha em 2 dias). Por IP conta todo
+    pedido (inclusive de e-mail que não existe); por clínica, só os e-mails que saíram. Passou do limite da clínica, a
+    resposta é a mesma de sempre (não revela se o e-mail é de cliente); passou do limite do IP, a página pede para esperar;
+  - migração: quem ainda não foi ao ar e já tem link ganha 7 dias a partir da publicação; os links antigos das clínicas
+    no ar param (o "Reconectar" do painel pede um novo).
+- **Por quê:** o link de conexão valia para sempre. Com o WhatsApp da clínica desconectado, quem tivesse o link (um
+  e-mail antigo encaminhado, por exemplo) podia ler o QR com outro celular e passar a receber as mensagens dos
+  pacientes. E o "reenviar" não tinha limite. É o PR 0 do plano de login (antes da entrada nova do painel e da Central).
+- **Descartado:** tirar o `conectar.html` depois do go-live já agora (fica para quando o "Reconectar" existir dentro do
+  painel, na entrada nova); prazo sem trocar o token (um link antigo voltaria a valer a cada pedido); contar no limite da
+  clínica os pedidos recusados (alguém de fora conseguiria segurar o e-mail da clínica).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** revisão do plano de login pelo Claude do chat e aprovação do Jean, 17/10/2026 (ajuste 3).
+- **Mapa:** [painel](mapa/painel.md), [site](mapa/site.md), [clientes](mapa/clientes.md), [central](mapa/central.md), [banco](mapa/banco.md)
 
 ## Documentos legais, preços e projetos
 

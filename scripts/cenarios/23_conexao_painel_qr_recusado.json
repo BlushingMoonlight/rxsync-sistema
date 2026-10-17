@@ -1,0 +1,32 @@
+{
+  "_sobre": "Workflow 23 (DEC-094): o token do painel não serve para pedir o QR. Esperado: \"não é mais válido\". (antes: psql -f scripts/cenarios/23_conexao_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "qr",
+        "token": "PnlVivoabcdefghijkmnopqrstuv"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "simular": {
+    "Estado (link)": [
+      {
+        "instance": {
+          "instanceName": "x",
+          "state": "close"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "não é mais válido"
+  ],
+  "_nao_espera": [
+    "Pegar QR"
+  ]
+}

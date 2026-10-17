@@ -181,6 +181,7 @@ erDiagram
   conferencias_sql
   mini_teste
   avisos_internos_dia
+  cadastro ||..o{ painel_reenvios : "cliente_id"
 ```
 
 | Origem | Destino | O que passa |
@@ -194,6 +195,7 @@ erDiagram
 | — | `conferencias_sql` | Contagens antes e depois de SQL que mexem em dados (hoje `023` e `026`), sem dado de paciente. |
 | — | `mini_teste` | Cada teste da assistente feito na página inicial do site. |
 | — | `avisos_internos_dia` | Marca "este aviso interno já foi mandado hoje" (hoje só o teto do mini teste). |
+| `cadastro` | `painel_reenvios` | Pedidos do "reenviar o link do painel" (IP, clínica, se o e-mail saiu), só para os limites da DEC-094; a própria `rx_painel_reenvio` apaga o que passou de 2 dias. |
 
 ## 7. As colunas do `cadastro`
 
@@ -205,7 +207,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | Contrato e aceite | `razao_social`, `cnpj`, `representante_nome`, `representante_cpf`, `email`, `telefone`, endereço (`_cep`, `_logradouro`...), `_ciclo`, `_forma_pagamento`, `data_aceite`, `versao_termos`, `ip_aceite`, `aceite_dpa`, `_aceite_termos` | 20 (site); `email` e `telefone` também no painel (24) |
 | Plano e valores | `plano` (`Essencial`, `Gestao` ou Enterprise), `valor_mensal`, `valor_setup` | 20 (o servidor decide o preço); 24 (troca de plano); Central (troca de plano e preço especial, DEC-064) |
 | Etapa | `status`, `modalidade` (teste ou contratado), `ativo` (`SIM` = a IA atende), `onboarding_status`, `token_onboarding`, `onboarding_expira` | 20, 21, 22, 23, 25, 30, 31 |
-| WhatsApp e acesso | `instancia_evolution` e `token_conexao` (22); `inbox_id`, `inbox_id_whatsapp`, `inbox_id_teste`, `website_token`, `numero_whatsapp`, `data_golive`, `token_autoedicao`, `trial_fim` | 22, 23 (e limpos pelo 25 e 31 ao apagar os dados) |
+| WhatsApp e acesso | `instancia_evolution` e `token_conexao` (22); `conexao_link_ate` (até quando o link de conexão vale, dado pelo gatilho `rx_conexao_prazo`, `sql/040`, DEC-094); `inbox_id`, `inbox_id_whatsapp`, `inbox_id_teste`, `website_token`, `numero_whatsapp`, `data_golive`, `token_autoedicao`, `trial_fim` | 22, 23 (e limpos pelo 25 e 31 ao apagar os dados) |
 | Conteúdo da assistente | `nome_exibicao`, `servicos`, `profissionais`, `politica_*`, `tom_de_voz`, `restricoes`, `nunca_dizer`, `gatilhos_*`, `mensagem_fora_horario`, `whatsapp_alerta`, `numeros_sem_ia`, `catalogo_de_vendas`, `resp_tecnico_*`, `aprovacao_*` | 22 (onboarding); 24 (painel, inclusive pelo 13 e pelo 26) |
 | Regras da agenda | `fuso_horario`, `duracao_padrao_min`, `antecedencia_minima_h`, `janela_agendamento_dias`, `buffer_min`, `lembrete_horarios`, `followup_horas`, `pausa_humano_horas`, `link_agendamento*` | 22, 24 |
 | Liga/desliga das funções | 16 colunas `func_*`: documentos, agendamento, briefing, lembretes, fila, feriados, reservio, regras_linguagem (entram `SIM`); reconhecer, tipo_visita, empilhamento, medicos, preconsulta, retorno, reativacao, pagamento_link (entram vazias) | 24 (criadas em `sql/006`, `008`, `009`, `010`, `017`, `020` e `037`) |
@@ -228,6 +230,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `fila_espera` | Lista de espera | historico/03 (+ 010, 015, 016) | 10, 11 | 10, 11, 24 | fim do teste ou do contrato; exclusão do paciente |
 | `feriados_regras` | Regras de feriado | historico/10 | ninguém (só o próprio SQL) | 24; `feriado_nome` | — |
 | `feriados_config` | Feriados de cada clínica | historico/10 | 24 | 24; `feriado_nome` | fim do teste ou do contrato |
+| `painel_reenvios` | Pedidos do "reenviar o link do painel" (IP, clínica, se o e-mail saiu), para os limites (DEC-094) | 040 | 24 (`rx_painel_reenvio`) | 24 (`rx_painel_reenvio`) | 2 dias (a própria função) |
 | `importacoes_agenda` | Importações da agenda por planilha (só contagens), com a escolha do lembrete e a importação de pacientes ligada | 039 | 24 (`rx_agenda_importar`) | 24 | fim do teste ou do contrato |
 | `integracoes_pagamento` | Asaas DA CLÍNICA (DEC-092): chave cifrada com `chave_integracao`, ambiente, nome da conta, código do aviso, código público e resumo sha256 do token | 038 | 32 (pelas funções) | 32 (pelas funções); `rx_pagamento_dados` | fim do teste ou do contrato; desconectar no painel |
 | `pagamentos_consulta` | Links de pagamento do Asaas da clínica, um por consulta (sem dado do paciente): código, endereço, valor, situação, cobrança paga | 038 | 32 (pelas funções) | 32; `rx_pagamento_dados` | fim do teste ou do contrato |
@@ -354,7 +357,9 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `rx_central_reiniciar` | Desbloqueio de emergência (apaga a senha; "Criar senha" de novo pelo Telegram) | 027 (+ 028) | só um SQL novo num PR |
 | `rx_plano_essencial`, `rx_plano_enterprise` | O plano começa com `essencial` / `enterprise`? (a regra de sempre, num lugar só) | 029 | `rx_recursos`; funções da API e dos avisos; 28 |
 | `rx_recursos`, `rx_recursos_cliente`, `rx_recursos_liberaveis` | Quais recursos valem para a clínica (plano + liberações) e quais podem ser liberados (DEC-063) | 029 | 10, 11, 13, 14, 24; `rx_modo_medicos`; Central |
-| `rx_token_28` | Sorteia o token de 28 caracteres do link de conexão (`gen_random_bytes`) | 029 | 22 |
+| `rx_token_28` | Sorteia o token de 28 caracteres do link de conexão (`gen_random_bytes`) | 029 | 22, `rx_conexao_pedir`, `rx_central_cliente` |
+| `rx_conexao_prazo` (gatilho do `cadastro`), `rx_conexao_achar`, `rx_conexao_pedir` | Link de conexão com prazo (DEC-094): token novo = 7 dias antes do go-live ou 4 horas depois; acha a clínica pelo token da conexão (com o prazo) ou do painel; pede um link novo | 040 | gatilho; 23; 24 |
+| `rx_painel_reenvio` | Limite do "reenviar o link do painel": 1 por minuto, 3 por hora e 10 por dia, por clínica e por IP (DEC-094) | 040 | 24 |
 | `rx_html`, `rx_valor_txt`, `rx_preco_oficial` | Texto seguro para e-mail, valor em reais e o preço oficial dos planos (troca pela Central) | 029 | funções da Central |
 | `rx_asaas_id_ok`, `rx_asaas_pedido_criar`, `rx_asaas_pedidos_pegar`, `rx_asaas_pedido_resultado`, `rx_asaas_foto_gravar` | Fila de pedidos ao Asaas e foto diária (DEC-064) | 029 | 04 (pedido), 31 |
 | `rx_aceite_imutavel` | Gatilho que impede mudar ou apagar `aceites_registro` | 029 | gatilho |
@@ -382,6 +387,7 @@ ligado; qualquer erro dentro deles vira só um aviso no log, e a consulta é gra
 | Fila de avisos de eventos / avisos do receptor de teste | 30 dias / 7 dias | 03 |
 | Pedidos de mensagem pela API | 90 dias (o texto sai assim que o pedido termina, no 28) | 03 e 28 |
 | Mini teste do site | 90 dias | 40, a cada teste novo |
+| Pedidos do "reenviar o link do painel" (IP) | 2 dias | 24 (`rx_painel_reenvio`, a cada pedido) |
 | Todos os dados de uma clínica (menos `cadastro` e `faq`) | Teste encerrado há 15 dias, cadastro parado 30 dias sem conectar, ou 15 dias depois do fim do contrato | 25 e 31 (`rx_clinica_apagar`), depois de um aviso no Telegram |
 | Um paciente | A pedido, na aba Pacientes | 24 (`rx_paciente_excluir`) |
 | Central: registro de acessos e edições | 12 meses | 03 (`rx_central_limpar`) |

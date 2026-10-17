@@ -1,0 +1,22 @@
+{
+  "_sobre": "Workflow 23 (DEC-094): o painel manda o token DELE no \"testar\". Esperado: aceito (segue para \"Checar conexão real\"). (antes: psql -f scripts/cenarios/23_conexao_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "testar",
+        "token": "PnlVivoabcdefghijkmnopqrstuv"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "_espera": [
+    "Checar conexão real"
+  ],
+  "_nao_espera": [
+    "não é mais válido"
+  ]
+}

@@ -49,6 +49,26 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       for (const a of aceitas) if (a.startsWith('paciente_') && !pac.has(a)) erro(`${f}: a ação "${a}" está no "Porteiro" mas não é tratada no "Montar consulta de pacientes"`);
     }
   }
+  // Link de conexão com prazo e limite no reenviar (DEC-094, sql/040). O 23 acha a clínica pela rx_conexao_achar (que dá o
+  // prazo) e o "Achar cliente" recusa o link vencido; o 23 não guarda as execuções que dão certo (passam o QR e o token).
+  // O reenviar do 24 passa pelo limite (rx_painel_reenvio) antes do "Encontrou?"; o link novo vem da rx_conexao_pedir.
+  // Só o 22 (fim do onboarding) monta o link conectar.html?t= num workflow; a Central monta no banco.
+  if (/^23 - /.test(w.name)) {
+    const n = nome => w.nodes.find(x => x.name === nome) || {};
+    if (!/rx_conexao_achar\(/.test(n('Ler cadastros (link)').parameters?.query || '')) erro(`${f}: o "Ler cadastros (link)" precisa achar a clínica pela rx_conexao_achar (DEC-094)`);
+    if (!/_prazo_ok/.test(n('Achar cliente').parameters?.jsCode || '')) erro(`${f}: o "Achar cliente" precisa recusar o link de conexão vencido (_prazo_ok, DEC-094)`);
+    if (w.settings?.saveDataSuccessExecution !== 'none') erro(`${f}: o 23 não pode guardar as execuções que dão certo (QR e token, DEC-094)`);
+  }
+  if (/^24 - /.test(w.name)) {
+    const n = nome => w.nodes.find(x => x.name === nome) || {};
+    const prox = nome => ((w.connections[nome]?.main || [])[0] || []).map(c => c.node);
+    if (!/rx_painel_reenvio\(/.test(n('Conferir limite (reenvio)').parameters?.query || '')) erro(`${f}: falta o nó "Conferir limite (reenvio)" com a rx_painel_reenvio (DEC-094)`);
+    if (prox('Achar por email').join() !== 'Conferir limite (reenvio)' || prox('Conferir limite (reenvio)').join() !== 'Encontrou?')
+      erro(`${f}: o reenviar precisa passar por "Achar por email" → "Conferir limite (reenvio)" → "Encontrou?" (DEC-094)`);
+    if (!/\.enviar === true/.test(JSON.stringify(n('Encontrou?').parameters || {}))) erro(`${f}: o "Encontrou?" precisa conferir o limite do reenviar (r.enviar, DEC-094)`);
+    if (!/rx_conexao_pedir\(/.test(n('Pedir link de conexão').parameters?.query || '')) erro(`${f}: o "Pedir link de conexão" precisa usar a rx_conexao_pedir (DEC-094)`);
+  }
+  if (!/^22 - /.test(w.name) && textos.some(t => /conectar\.html\?t=/.test(t))) erro(`${f}: só o 22 monta o link conectar.html?t= (o link novo sai da rx_conexao_pedir ou da Central, DEC-094)`);
   // Workflow 13 (assistente de gestão): só lê pacientes. A ferramenta ver_paciente pode chamar paciente_listar e
   // paciente_ver; nenhuma outra ação de paciente (salvar, juntar, excluir, não contatar, importar) pode aparecer aqui.
   if (/^13 - /.test(w.name)) {

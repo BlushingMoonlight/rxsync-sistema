@@ -10,8 +10,8 @@
 - `n8n/`: formato da cópia (`id`, `name`, `active`, `nodes`, `connections`, `settings`). Mantenha o `id`. Nunca troque credenciais sem pedido.
 - `sql/`: próximo número (`003_assunto.sql`). Um arquivo aplicado nunca é editado; para corrigir, crie outro. Sem `BEGIN/COMMIT` (o arquivo inteiro já roda numa transação). Evite `CREATE INDEX CONCURRENTLY`.
 - `sql/historico/`: estrutura do banco até a criação do repositório, idêntica à produção (conferido em 08/10/2026). Ordem e origem de cada tabela no `LEIA-ME.md`. Novos arquivos `sql/` seguem o mesmo modelo: cabeçalho (o que é, quem usa, pode rodar de novo), `IF NOT EXISTS` e um comentário por coluna.
-- Banco (Postgres): 76 tabelas da RXSync e as temporárias da demonstração do Dr. André, `demo_*` (sql/025, workflow 42). A lista completa, com quem lê e quem grava cada uma, está em `docs/mapa/banco.md` (seção 8).
-  - clínica e site: `cadastro` (antes a planilha), `faq`, `nichos`, `uso_mensagens`, `documentos_recebidos`, `mini_teste`, `avisos_internos_dia`;
+- Banco (Postgres): 77 tabelas da RXSync e as temporárias da demonstração do Dr. André, `demo_*` (sql/025, workflow 42). A lista completa, com quem lê e quem grava cada uma, está em `docs/mapa/banco.md` (seção 8).
+  - clínica e site: `cadastro` (antes a planilha), `faq`, `nichos`, `uso_mensagens`, `documentos_recebidos`, `mini_teste`, `avisos_internos_dia`, `painel_reenvios` (sql/040);
   - agenda: `agendamentos`, `grade_horarios`, `fila_espera`, `feriados_regras`, `feriados_config`, `integracoes_agenda`, `medicos`, `tipos_consulta`, `grade_medicos`, `funcoes_medico`, `perguntas_preconsulta`, `respostas_preconsulta`;
   - pacientes: `pacientes`, `pacientes_juntados`, `pacientes_exclusoes`, `importacoes_pacientes`, `relacionamento_envios`, `clinica_ultimo_envio`;
   - API e avisos (Enterprise): `api_chaves`, `api_uso`, `api_envios`, `avisos_destinos`, `avisos_saida`, `avisos_teste_recebidos`;

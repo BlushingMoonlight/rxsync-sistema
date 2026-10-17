@@ -1,0 +1,26 @@
+{
+  "_sobre": "Workflow 24 (DEC-094, sql/040): Conta › WhatsApp › Reconectar pede um link novo de conexão. Esperado: o link conectar.html com um token novo, que vale 4 horas (clínica no ar). (antes: psql -f scripts/cenarios/23_conexao_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "conexao_pedir",
+        "token": "PnlVivoabcdefghijkmnopqrstuv",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "_espera": [
+    "\"ok\":true",
+    "conectar.html?t=",
+    "\"token_novo\":true,\"quatro_horas\":true"
+  ],
+  "_nao_espera": [
+    "CnxVivoabcdefghijkmnopqrstuv"
+  ],
+  "_depois_sql": "SELECT token_conexao <> 'CnxVivoabcdefghijkmnopqrstuv' AS token_novo, conexao_link_ate BETWEEN now() + interval '3 hours 58 minutes' AND now() + interval '4 hours' AS quatro_horas FROM cadastro WHERE cliente_id = 'CLI-CNX-VIVO'"
+}
