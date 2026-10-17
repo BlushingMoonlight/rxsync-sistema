@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-095**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-097**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -103,6 +103,7 @@ correspondente.
 | [DEC-066](#dec-066) | Central: liga/desliga num toque e confirmação em 3 níveis conferida no servidor | vigente | — |
 | [DEC-067](#dec-067) | Central: chaves padrão (telas de leitura e edições de baixo risco ligadas) | vigente | — |
 | [DEC-068](#dec-068) | Central redesenhada: seções, navegação, sistema de design "Âncora" e CSP | vigente | — |
+| [DEC-095](#dec-095) | Central com Face ID (passkey): dois fatores sem digitar, senha de novo no nível 3 depois de 12 horas | vigente | — |
 | **Prospecção ativa (Marketing)** | | | |
 | [DEC-069](#dec-069) | Área 50–59 "Marketing" e os workflows 50 a 54 da prospecção | vigente | — |
 | [DEC-070](#dec-070) | Prospecção em Campanha › Conjunto › Anúncio, com versões imutáveis | vigente (complementada pela DEC-088: a busca foi para o Público) | — |
@@ -126,6 +127,7 @@ correspondente.
 | [DEC-088](#dec-088) | Públicos na prospecção: a busca e os contatos saem do conjunto, como no Meta Ads | vigente | — |
 | [DEC-089](#dec-089) | Demonstração: Pacote V1 pós-reunião na página do escopo, sem mudar o escopo | vigente | — |
 | [DEC-090](#dec-090) | Demonstração do Dr. André: nome AG Melhor Versão e identidade visual dele | vigente | — |
+| [DEC-096](#dec-096) | Prompt da prospecção inteiro: ver, editar o texto da campanha, testar a conversa e trava de preço | vigente | — |
 | **Pagamento das consultas** | | | |
 | [DEC-091](#dec-091) | Link de pagamento fixo, marcação de "paga" e filtro de não pagas | vigente | — |
 | [DEC-092](#dec-092) | Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31 | vigente | — |
@@ -860,8 +862,8 @@ Onde foi parar cada código usado antes deste registro.
   - o QR continua saindo **só com o WhatsApp desconectado** (o 23 já conferia) e agora só com o link no prazo
     (`rx_conexao_achar`); o 23 deixa de guardar as execuções que dão certo (passam o QR e o token);
   - "Testar" e "Voltar ao WhatsApp" do painel passam a usar o **token do painel**, como o 12, o 13 e o 32. Até o PR do
-    site, o 23 aceita também o token da conexão nessas duas ações (o PR 0.3 tira essa folga e o `token_conexao` sai do
-    `abrir` do 24);
+    site, o 23 aceitava também o token da conexão nessas duas ações; o `sql/041` (PR 0.3) tirou essa folga, o
+    `token_conexao` saiu do `abrir` do 24 e o 23 deixou de guardar também as execuções com erro;
   - o "reenviar o link do painel" (24) ganha os limites de "Esqueci a senha" da Central (DEC-062): **1 por minuto, 3 por
     hora e 10 por dia, por clínica e por IP** (`painel_reenvios`, que se apaga sozinha em 2 dias). Por IP conta todo
     pedido (inclusive de e-mail que não existe); por clínica, só os e-mails que saíram. Passou do limite da clínica, a
@@ -874,7 +876,8 @@ Onde foi parar cada código usado antes deste registro.
 - **Descartado:** tirar o `conectar.html` depois do go-live já agora (fica para quando o "Reconectar" existir dentro do
   painel, na entrada nova); prazo sem trocar o token (um link antigo voltaria a valer a cada pedido); contar no limite da
   clínica os pedidos recusados (alguém de fora conseguiria segurar o e-mail da clínica).
-- **Situação:** vigente.
+- **Situação:** vigente. Desde o `sql/041` (PR 0.3): sem o IP de quem pediu ("sem-ip"), o "reenviar" fica só com o limite
+  da clínica e sai um aviso por dia (Alertas).
 - **Código antigo:** —
 - **Origem:** revisão do plano de login pelo Claude do chat e aprovação do Jean, 17/10/2026 (ajuste 3).
 - **Mapa:** [painel](mapa/painel.md), [site](mapa/site.md), [clientes](mapa/clientes.md), [central](mapa/central.md), [banco](mapa/banco.md)
@@ -979,7 +982,7 @@ Onde foi parar cada código usado antes deste registro.
 - **Descartado:** domínio próprio antes da Central (DEC-052); um PR por fase (troca do Jean em 14/10/2026: no máximo 3
   PRs); gravar o pedido de demonstração antes da Política v9.
 - **Situação:** vigente. Em 15/10/2026, a DEC-064 liberou pela Central a troca de plano (inclusive Enterprise) e o
-  `cancelar_em` (decisão A do Jean); apagar clínica e ver dado de paciente continuam fora. Em 15/10/2026, a DEC-071 e a DEC-078 acrescentaram a seção Marketing (prospecção): a Central mostra as conversas dos leads (não de pacientes) e, só para o QR e a situação dos números `prospec-`, o 04 chama na hora o workflow 54, que fala com a Evolution.
+  `cancelar_em` (decisão A do Jean); apagar clínica e ver dado de paciente continuam fora. Em 17/10/2026, a DEC-095 acrescentou a entrada pelo Face ID; a sessão de 8 horas e 30 minutos sem uso continua (a entrada nova é sem digitar). Em 15/10/2026, a DEC-071 e a DEC-078 acrescentaram a seção Marketing (prospecção): a Central mostra as conversas dos leads (não de pacientes) e, só para o QR e a situação dos números `prospec-`, o 04 chama na hora o workflow 54, que fala com a Evolution.
 - **Código antigo:** —
 - **Origem:** plano da Central aprovado pelo Jean em 14/10/2026 (segunda pesquisa e ajustes).
 - **Mapa:** [central](mapa/central.md), [sistema](mapa/sistema.md), [banco](mapa/banco.md), [site](mapa/site.md)
@@ -1155,7 +1158,8 @@ Onde foi parar cada código usado antes deste registro.
 - **Descartado:** código por e-mail pelo Resend (na prática chegaria pelo Telegram, passando pelo 41 e pelo 02, que
   guarda execuções); manter o app Senhas; pedir o código também para ligar chaves; troca de senha só por SQL num PR.
 - **Situação:** vigente. Em 15/10/2026, a DEC-066 substituiu o item "ligar ou desligar uma chave: digitar CONFIRMAR":
-  a chave muda num toque (com registro, aviso no Telegram e "Desfazer"). O resto da entrada não muda.
+  a chave muda num toque (com registro, aviso no Telegram e "Desfazer"). O resto da entrada não muda. Em 17/10/2026, a DEC-095
+  acrescentou a entrada pelo Face ID (passkey), ativada depois de uma entrada com senha + código.
 - **Código antigo:** —
 - **Origem:** pedido do Jean e do revisor, 15/10/2026 (plano revisado, pontos A a H; acréscimo da chave de agregados).
 - **Mapa:** [central](mapa/central.md), [banco](mapa/banco.md)
@@ -1336,6 +1340,44 @@ Onde foi parar cada código usado antes deste registro.
 - **Código antigo:** —
 - **Origem:** plano de redesenho aprovado pelo Jean e pelo revisor (15/10/2026, respostas 7 e 8 e a escolha da CSP).
 - **Mapa:** [central-design](mapa/central-design.md), [central](mapa/central.md), [site](mapa/site.md)
+
+### DEC-095
+**Central com Face ID (passkey): dois fatores sem digitar, senha de novo no nível 3 depois de 12 horas**
+- **Data:** 17/10/2026.
+- **Decisão:**
+  - depois de entrar com **senha + código no Telegram** (DEC-062), o Jean pode **ativar o Face ID** no aparelho. É uma
+    passkey (WebAuthn) do domínio `rxsync.com.br`: a chave privada fica no chip do aparelho (e nas Chaves do iCloud do
+    Jean); o banco guarda só a chave **pública** (`central_aparelhos`, `sql/041`);
+  - daí em diante, abrir a Central pede **só o rosto**: o workflow 04 confere a assinatura no nó **"Conferir Face ID"**
+    (o `crypto` do Node, liberado por `NODE_FUNCTION_ALLOW_BUILTIN=crypto` no Dokploy) e o banco confere o desafio (2
+    minutos, uma vez só), o contador da passkey e os prazos: **30 dias sem uso** ou **90 dias desde a ativação**, depois
+    senha + código de novo. São dois fatores em toda entrada (o aparelho e o rosto), como pede o Anexo II, item 7, dos
+    Termos: **os Termos não mudam**;
+  - a Central continua em `rxsync.com.br/central/`. O 04 confere o endereço `https://rxsync.com.br` e o domínio
+    `rxsync.com.br`; o caminho `/central/` não vai na assinatura (o navegador não manda). **Risco aceito:** um script de
+    outra página do site poderia abrir um pedido de Face ID; o pedido mostra "Central RXSync" e o Jean recusa fora da
+    Central;
+  - sem o `crypto` no n8n, nada quebra: o Face ID some da tela, a Central segue com senha + código e sai um aviso no
+    Telegram por dia. Se o n8n roda os nós Code num serviço à parte (task runner externo), a variável vai também nele;
+  - **nível 3** pede a senha de novo (só a senha, `senha_reconfirmar`) quando a última senha digitada passou de **12
+    horas**; o Face ID não conta como senha. Ativar o Face ID também pede a senha das últimas 12 horas;
+  - aviso no Telegram da entrada pelo Face ID **só quando o IP ou o aparelho mudam** (a entrada com código avisa sempre,
+    DEC-059); ativar e esquecer um aparelho avisam;
+  - "Sair de todos os aparelhos", senha nova e `rx_central_reiniciar` desativam também os aparelhos com Face ID; a
+    tela Segurança lista os aparelhos e tem "Esquecer";
+  - o `localStorage` continua só com a aparência (DEC-068): a passkey é "descoberta" pelo próprio aparelho e nada do
+    Face ID fica no navegador; a sessão continua no `sessionStorage`.
+- **Por quê:** o Jean não aguentava fazer login a cada vez (a sessão caía com 30 minutos sem uso e o app da Tela de
+  Início apagava a sessão ao fechar). A lembrança do aparelho, que muda a cada uso, seria um fator só (fora do Anexo II).
+- **Descartado:** lembrança do aparelho no `localStorage` (um fator só; os Termos teriam de mudar); endereço próprio
+  `central.rxsync.com.br` num repositório à parte (mais trabalho manual: DNS e repositório; com a passkey, o
+  `localStorage` não guarda nada); conferir a assinatura no Postgres (não confere ECDSA); o nó "Crypto" do n8n (assina,
+  mas não confere).
+- **Situação:** vigente. Muda o prazo da sessão da DEC-053 só para quem entra pelo Face ID (a sessão de 8 horas e 30
+  minutos sem uso continua; a entrada nova é sem digitar) e acrescenta à DEC-062 a entrada pelo Face ID.
+- **Código antigo:** —
+- **Origem:** plano de login revisado pelo Claude do chat e aprovado pelo Jean, 17/10/2026 (Tarefa 1; ajustes 1, 2 e 4).
+- **Mapa:** [central](mapa/central.md), [banco](mapa/banco.md), [sistema](mapa/sistema.md)
 
 ## Prospecção ativa (Marketing)
 
@@ -1809,6 +1851,40 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** pedido do Dr. André, repassado pelo Jean (16/10/2026).
 - **Mapa:** [site](mapa/site.md)
+
+### DEC-096
+**Prompt da prospecção inteiro: ver, editar o texto da campanha, testar a conversa e trava de preço**
+- **Data:** 17/10/2026.
+- **Decisão:**
+  - o prompt passa a ser montado em partes (`sql/041`): a **parte editável** (nesta ordem: o prompt próprio do anúncio,
+    o **texto inteiro da campanha** `ia.prompt_texto`, que é novo, ou o texto montado pelos campos) mais as **regras que
+    nunca mudam** (Política v10). Para quem não mexeu, o texto é o mesmo, letra por letra (o resumo SHA não muda e a
+    medição por versão continua);
+  - **"Ver prompt completo"** na campanha e no anúncio (`prosp_prompt_ver`): o texto exato que vai para a OpenAI, com as
+    regras fixas marcadas e travadas, o modelo da 2ª mensagem ("Dados do contato", com marcas no lugar dos dados), o
+    modelo e a memória. Sem dado de lead. A conversa do lead mostra o prompt que cada resposta usou
+    (`prosp_prompt_texto`, pelo `prompt_id`);
+  - **editar o texto inteiro** na campanha, com versões imutáveis e antes/depois (DEC-070), no nível da DEC-078 (1 em
+    rascunho, **2 numa campanha ativa**). As regras fixas ficam fora do alcance da página (o banco põe sempre). O texto
+    da campanha e o prompt do anúncio não podem citar valor em reais nem link fora do `rxsync.com.br`;
+  - **"Testar conversa"** (`prosp_simular`, nível 1, chave `editar_prospeccao`, funciona com a IA desligada): o 04 chama o
+    workflow 52 como sub-workflow só com o número do pedido (`prosp_simulacoes`, apagado ao responder ou em 1 hora); a
+    montagem do pedido (`rx_prosp_ia_pedido`) e a limpeza da resposta (`rx_prosp_ia_limpar`) são **as mesmas** da
+    resposta de verdade. Sem WhatsApp, sem lead, sem gravar a conversa. Até **100 respostas por dia** e 15 mensagens do
+    contato por conversa;
+  - **trava de preço:** a resposta da IA que cita valor em reais fora dos preços oficiais (`rx_preco_oficial`) **não
+    sai**; a conversa passa para o Jean, como a que diz ser pessoa (DEC-083). No "Testar conversa", aparece "seria
+    barrada (preço)".
+- **Por quê:** o Jean quer ver e afiar o prompt inteiro antes de ligar o disparo; o simulador é o único jeito de testar
+  antes de existir conversa real.
+- **Descartado:** editar as regras fixas pela Central (são promessas da Política v10); um simulador com montagem própria
+  (poderia divergir da resposta de verdade); nível 3 para mudar o texto da campanha ativa.
+- **Situação:** vigente. Completa a DEC-075 (prompt do banco versionado). A IA analista ("Sugerir melhorias", a fase 2
+  da DEC-076) vem no Lote C, com a Política nova.
+- **Código antigo:** —
+- **Origem:** plano de login revisado pelo Claude do chat e aprovado pelo Jean, 17/10/2026 (Tarefa 3, itens a, b e c;
+  respostas 10, 11 e 13).
+- **Mapa:** [marketing](mapa/marketing.md), [central](mapa/central.md), [banco](mapa/banco.md)
 
 ## Pagamento das consultas
 

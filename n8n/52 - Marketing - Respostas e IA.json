@@ -486,6 +486,158 @@
         "responseBody": "={{ JSON.stringify({ ok: true }) }}",
         "options": {}
       }
+    },
+    {
+      "id": "fce9f2c7-09a5-4e79-9208-500eb822aa4e",
+      "name": "Pedido da Central (simulação)",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        800
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "94ad8b3d-492c-490b-b45d-8a726adc97d6",
+      "name": "Pegar simulação",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        220,
+        800
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- \"Testar conversa\" da Central (sql/041, DEC-096): o pedido que o banco montou, com a mesma montagem da resposta de verdade.\nSELECT rx_prosp_simulacao_pegar($1::bigint) AS pedido;",
+        "options": {
+          "queryReplacement": "={{ [ String($json.simulacao_id || '0').replace(/\\D/g, '') || '0' ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "292ad5e9-cf1b-462b-adf1-6222f1949637",
+      "name": "Tem pedido de simulação?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        800
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9a1c9cf4-02b7-46ac-8383-bb29685b2bbf",
+              "leftValue": "={{ !!$json.pedido }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "f33896e6-0d21-464a-9201-32ddcbda6261",
+      "name": "Perguntar à OpenAI (simulação)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        720
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.pedido }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true,
+              "fullResponse": true
+            }
+          },
+          "timeout": 60000
+        }
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "k67qvlMn7T67gGpV",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "id": "60725542-2f32-438f-b4ee-5aba0dd69bb5",
+      "name": "Montar resposta da simulação",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        800
+      ],
+      "parameters": {
+        "jsCode": "// Só o texto e o consumo vão ao banco, que limpa a resposta como na de verdade e apaga o pedido.\nconst id = String($('Pedido da Central (simulação)').first().json.simulacao_id || '0').replace(/\\D/g, '') || '0';\nconst r = $json || {}; const b = r.body || {}; const ok = r.statusCode === 200 && b.choices && b.choices[0];\nreturn [{ json: { simulacao_id: id, erro: ok ? '' : (r.pedido === null ? 'sem pedido' : 'openai ' + (r.statusCode || 'sem resposta')),\n  resposta: JSON.stringify(ok ? { choices: [{ message: { content: String((b.choices[0].message || {}).content || '') } }], usage: b.usage || {} } : {}) } }];"
+      }
+    },
+    {
+      "id": "6625245c-4be3-4203-98f6-66f81a793c77",
+      "name": "Gravar simulação",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1100,
+        800
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Limpeza da resposta (a mesma da de verdade), sem lead e sem WhatsApp; o pedido sai do banco (sql/041).\nSELECT rx_prosp_simulacao_resultado($1::bigint, $2::jsonb, $3) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.simulacao_id, $json.resposta, $json.erro ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "ca3088f8-eaca-4761-8cf8-6a212da53664",
+      "name": "Devolver à Central",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        800
+      ],
+      "parameters": {
+        "jsCode": "// O que volta para o 04 (e só para a página).\nreturn [{ json: $json.r || { ok: false, mensagem: 'A IA não respondeu.' } }];"
+      }
     }
   ],
   "connections": {
@@ -724,6 +876,79 @@
           }
         ]
       ]
+    },
+    "Pedido da Central (simulação)": {
+      "main": [
+        [
+          {
+            "node": "Pegar simulação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pegar simulação": {
+      "main": [
+        [
+          {
+            "node": "Tem pedido de simulação?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem pedido de simulação?": {
+      "main": [
+        [
+          {
+            "node": "Perguntar à OpenAI (simulação)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Montar resposta da simulação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perguntar à OpenAI (simulação)": {
+      "main": [
+        [
+          {
+            "node": "Montar resposta da simulação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar resposta da simulação": {
+      "main": [
+        [
+          {
+            "node": "Gravar simulação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar simulação": {
+      "main": [
+        [
+          {
+            "node": "Devolver à Central",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
@@ -733,6 +958,8 @@
     "saveDataSuccessExecution": "none",
     "errorWorkflow": "lOXNywTs0XXrWmuu",
     "timezone": "America/Sao_Paulo",
-    "executionOrder": "v1"
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromAList",
+    "callerIds": "FBKYcDZhT3BEROjR"
   }
 }

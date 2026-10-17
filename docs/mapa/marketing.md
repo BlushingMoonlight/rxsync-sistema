@@ -82,8 +82,8 @@ flowchart LR
 | 51 | banco | `rx_prosp_envio_resultados`: enviada (com o id e o jid exato), sem WhatsApp, falhou (nova tentativa no dia útil seguinte) ou token recusado (401/403: número pausa e avisa). Falhas seguidas pausam o conjunto (regra fixa). O primeiro envio que dá certo marca o token como aceito (DEC-081). |
 | Evolution | 52 | `/prospeccao-whatsapp` com o cabeçalho `x-rxsync-prospeccao` (o segredo que o 54 configurou). O **Reduzir evento** fica só com o necessário; instância fora de `prospec-` para ali. |
 | 52 | banco | `rx_prosp_recebida`: confere instância e segredo (sem isso, nada é gravado). Conexão (queda pausa conjuntos), entrega e leitura (funil), mensagem: só conversa individual de um lead deste número (jid exato ou número completo); estranhos e grupos são ignorados e não gravados. "SAIR" → "não contatar" para sempre e a confirmação; mensagem do Jean pelo celular → a conversa é dele; áudio, imagem → passa para o Jean; IA desligada → aviso. |
-| 52 | OpenAI | Depois de 20 s (mensagens seguidas viram uma resposta), `rx_prosp_ia_preparar` monta `{model, reasoning_effort, messages}`: o prompt (sem dado do lead, guardado em `prosp_prompts`) e, à parte, nome, nicho, cidade e o link `?ref=`; memória das últimas 20 mensagens. Fora do horário da IA, fica pendente e a rodada de 15 minutos responde depois. |
-| 52 | banco e Evolution | `rx_prosp_ia_resultado`: marcas `[INTERESSE]`, `[FECHOU]`, `[HUMANO]`, `[RECUSOU]`, `[SAIR]` (situação, funil e aviso), texto sem marca e sem link de fora, no tamanho da campanha; consumo de tokens na mensagem; o envio pelo token da instância. Resposta que diz ou dá a entender que é uma pessoa (`rx_prosp_diz_ser_pessoa`) não sai: a conversa passa para o Jean (DEC-083). |
+| 52 | OpenAI | Depois de 20 s (mensagens seguidas viram uma resposta), `rx_prosp_ia_preparar` monta `{model, reasoning_effort, messages}` (desde o `sql/041`, pela `rx_prosp_ia_pedido`, a mesma do "Testar conversa", DEC-096): o prompt (sem dado do lead, guardado em `prosp_prompts`; a parte editável, que é o prompt do anúncio, o texto da campanha `ia.prompt_texto` ou o texto montado pelos campos, mais as regras fixas, `rx_prosp_regras_fixas`) e, à parte, nome, nicho, cidade e o link `?ref=` (`rx_prosp_contato_texto`); memória das últimas 20 mensagens. Fora do horário da IA, fica pendente e a rodada de 15 minutos responde depois. |
+| 52 | banco e Evolution | `rx_prosp_ia_resultado`: marcas `[INTERESSE]`, `[FECHOU]`, `[HUMANO]`, `[RECUSOU]`, `[SAIR]` (situação, funil e aviso), texto sem marca e sem link de fora, no tamanho da campanha; consumo de tokens na mensagem; o envio pelo token da instância. Resposta que diz ou dá a entender que é uma pessoa (`rx_prosp_diz_ser_pessoa`) não sai: a conversa passa para o Jean (DEC-083). Desde o `sql/041` (DEC-096), a limpeza é a `rx_prosp_ia_limpar` (a mesma do "Testar conversa") e a resposta com valor em reais fora dos preços oficiais (`rx_prosp_preco_fora`) também não sai. |
 | site (`contratar.html`) | 52 | Com `?ref=PX-XXXXX` válido (mesmo alfabeto do banco): `POST /prospeccao-clique` `{ref}` com `x-rxsync-origem`, uma vez ao abrir; só a data em que abriu o link. Se a chamada falhar, a página ignora. |
 | site (`contratar.html`) | 20 | O cadastro e o aceite levam `_origem: "prospeccao PX-XXXXX"` (no lugar do `document.referrer`); o 53 reconhece o lead pelo código no `_origem`. |
 | 53 | banco | A cada 15 minutos: `rx_prosp_marcar_clientes` (cadastro pelo número completo ou `?ref=` no `_origem`; pagamento pela foto do Asaas; cliente entra no "não contatar"), `rx_prosp_regras_rodar` (pausar, cortar, reduzir pela metade ou avisar; uma vez por dia por alvo), classificação. Às 3h40: `rx_prosp_rotina_dia` (foto de ontem, prazos, resumo de ontem). |
@@ -94,6 +94,7 @@ flowchart LR
 |---|---|---|
 | Página | 04 | `{acao, dados}` como as outras ações da Central (sessão no cabeçalho). Ações `prosp_*` (lista fechada no Porteiro). |
 | 04 | banco | `rx_central`: confere a sessão e o nível (DEC-066 e DEC-078) e chama a `rx_central_prosp`, que confere a chave de cada parte. Para números, cria um pedido na fila `prosp_numeros_pedidos` e devolve `pedido_numero`. |
+| 04 | 52 | **Testar conversa** (DEC-096): nó **Chamar simulador (52)** (Executar workflow), só `{simulacao_id}`; o 52 ("Pedido da Central (simulação)", `callerPolicy` só o 04) pega o pedido (`rx_prosp_simulacao_pegar`), pergunta à OpenAI e grava o resultado (`rx_prosp_simulacao_resultado`: a mesma limpeza da resposta de verdade; o pedido sai do banco). Sem lead, sem WhatsApp, sem gravar a conversa. |
 | 04 | 54 | Nó **Chamar números (54)** (Executar workflow): só `{pedido_id}`. Ação, instância e segredo o 54 lê do banco. O arquivo do 04 guarda o 54 pelo nome (`nome:54 - …`) e a publicação troca pelo código real, criando o 54 antes (`n8n_api.mjs`). |
 | 54 | banco | `rx_prosp_numero_pedido_pegar`: o pedido vale uma vez, por 2 minutos, e só para instância `prospec-…` que não esteja no `cadastro` de nenhuma clínica. Depois, `rx_prosp_numero_pedido_resultado` grava o resultado **sem o QR**; o token da instância (só ao criar) vai para `prosp_numeros_segredos`; o segredo do webhook vira resumo SHA-256 e sai do pedido. |
 | 54 | Evolution | Chave geral ("Evolution API"). Só: `POST /instance/create` (já com o webhook e o segredo), `GET /instance/connect/{instância}` (QR), `GET /instance/connectionState/{instância}`, `DELETE /instance/logout/{instância}`, `DELETE /instance/delete/{instância}`, `POST /webhook/set/{instância}`. Nunca lista instâncias. O nó **Conferir pedido** confere o prefixo e a lista de 6 ações de novo. |
@@ -189,6 +190,11 @@ nível 2 com conjunto ativo, selecionar e tirar todos, buscar de novo, duplicar,
 filtros, fuso, créditos, contatos novos, qualificação, redes e versões; com o nome só trocado, renomeia sem versão nova).
 O editor do conjunto escolhe os públicos do fuso da entrega (os de outro fuso ficam travados; pôr um público num
 conjunto ativo pede o nível 3). Leads, Relatórios e Buscas ganharam o filtro (e o nível, nos Relatórios) por público.
+Desde o Lote A (DEC-096), o editor da **campanha** tem o campo **"Texto do prompt"** (o texto inteiro, com "Começar do
+texto atual"; vazio = o texto montado pelos campos), e a campanha e o anúncio têm **"Ver prompt completo"** (a parte
+editável e as regras fixas travadas, com o modelo da 2ª mensagem) e **"Testar conversa"** (contato de mentira, a
+conversa em balões e, em cada resposta, a marca e "seria barrada"). Na conversa do lead, cada resposta da IA tem "ver o
+prompt que ela usou".
 
 **O QR só na tela (DEC-071):** vem na `resposta` de `prosp_numero_criar` ou `prosp_numero_qr` e vira só uma imagem dentro
 da janela; sai ao fechar a janela e quando a página fica escondida (trocar de app). Nunca vai para o `localStorage`, o
@@ -224,6 +230,9 @@ Todas pela `rx_central`. Chaves: telas → `tela_prospeccao`; números → `edit
 | `prosp_publico_renomear`, `prosp_publico_duplicar` | 1 | Trocar o nome; copiar (só os contatos selecionados, sem buscar). |
 | `prosp_publico_contato_marcar` | tirar = 1 (um toque); pôr de volta = 2 se um conjunto ativo usa o público | Um contato; quem está bloqueado para sempre não volta. |
 | `prosp_publico_buscar`, `prosp_publico_contatos_lote`, `prosp_publico_arquivar`, `prosp_creditos_teto_salvar` | 2 | Buscar de novo (só com `prosp_busca`); tirar ou pôr de volta em lote (ou todos); arquivar (recusado se um conjunto usa; desarquivar com NAO); teto geral do mês (0 a 20.000). |
+| `prosp_prompt_ver` | — (leitura) | "Ver prompt completo" (DEC-096) de uma campanha (e de um anúncio), com o rascunho da tela por cima: a parte editável e de onde ela vem (anúncio, campanha ou montado), o texto montado pelos campos ("Começar do texto atual"), as regras fixas travadas, o texto completo, o modelo da 2ª mensagem com marcas no lugar dos dados, o modelo e a memória. Sem dado de lead. |
+| `prosp_prompt_texto` | — (leitura) | O prompt que uma resposta da IA usou (pelo `prompt_id` da mensagem). |
+| `prosp_simular` | 1 (chave `editar_prospeccao`; funciona com a IA desligada) | "Testar conversa" (DEC-096): contato de mentira (nome, nicho, cidade), a conversa de teste (até 15 mensagens do contato, 600 letras cada; a última é do contato) e o rascunho do prompt; até 100 respostas por dia (registro `prosp_simulacao`). Devolve o texto, a marca e se seria barrada (`diz_ser_pessoa` ou `preco`). |
 | `prosp_relatorio` | — (leitura) | Relatório da DEC-082 (taxas, margem de erro, custos, vencedor por conjunto, classificações e anotações do período). A tela inicial (`prosp_inicio`) traz os últimos 7 dias. |
 | `prosp_lead_aprovar`, `prosp_lead_marcar`, `prosp_lead_assumir` | 1 | Aprovar ou descartar quem está "para aprovar"; marcar positivo, recusou, cadastrou ou com você; assumir a conversa (a IA e os follow-ups param). |
 | `prosp_buscar_agora` (desde o `sql/036`, de um público ou de todos os públicos do conjunto), `prosp_leads_aprovar_todos`, `prosp_lead_nao_contatar`, `prosp_lead_devolver`, `prosp_exportar` | 2 | Buscar agora (só com `prosp_busca`); aprovar todos do conjunto; "não contatar" para sempre; devolver à IA; exportar CSV **sem telefone** (DEC-079). |
@@ -237,6 +246,7 @@ Todas pela `rx_central`. Chaves: telas → `tela_prospeccao`; números → `edit
 | 3 mensagens por contato, 2 dias úteis, seg a sex fora dos feriados nacionais, 8h–18h no horário local (3.1) | `rx_prosp_travas` + `rx_prosp_validar` (frequência ≤ 3, follow-ups ≤ 2, janelas dentro de 8h–18h, só seg a sex) e `rx_prosp_na_janela` (feriado nacional) no envio; o público tem um fuso só e o conjunto só usa públicos do fuso dele, conferido de novo no envio (`sql/036`) |
 | 60 dias entre campanhas (3.1) | `outra_campanha_dias` ≥ 60 ao salvar; `prosp_abordados` conferido na busca e no envio (também no contato do público, `sql/036`) |
 | Nunca diz ser pessoa (3.1) | prompt com a regra fixa e `rx_prosp_diz_ser_pessoa` na resposta (barrada → Jean) |
+| Preços oficiais, sem desconto nem condição (regra fixa do prompt) | `rx_prosp_preco_fora` na resposta (barrada → Jean, `sql/041`, DEC-096); o texto da campanha e o prompt do anúncio não aceitam valor em reais (`rx_prosp_prompt_conferir`) |
 | Base de pacientes fora (3.1) | nenhuma função `rx_prosp_*`/`rx_central_prosp*` nem nó dos 50 a 54 cita tabela de pacientes (`verificar.mjs`) |
 | Clientes, quem pediu demonstração e órgãos públicos fora (3.1) | `rx_prosp_tel_excluido` (cadastro, pedidos de demonstração, mini teste) e `rx_prosp_orgao_publico` (lista fixa) |
 | Prazos que apagam sozinhos (8) | `rx_prosp_limpar` na rotina do 53; sem a rotina em 48 horas, o disparo para |
@@ -252,6 +262,7 @@ Todas pela `rx_central`. Chaves: telas → `tela_prospeccao`; números → `edit
 | Lead que pediu para sair | 30 dias (o "não contatar" fica, só o resumo) | 53 |
 | Lead que cadastrou | 30 dias depois do cadastro (o cadastro tem o prazo dele) | 53 |
 | Texto das mensagens | junto com o lead; a linha sem texto e sem lead, 25 meses | 53 |
+| Pedido do "Testar conversa" (`prosp_simulacoes`) | quando o 52 responde, ou 1 hora | 52 e 03 (`rx_central_limpar`) |
 | Classificações, buscas, foto do dia, anotações | 25 meses | 53 |
 | Disparos de regras | 12 meses | 53 |
 | Pedidos ao 54, avisos enviados | 30 dias | 53 |
@@ -303,6 +314,13 @@ e depois o sinal de vida só no banco (a página mostra desde o `rxsync` #48, DE
 16. **A migração juntou os leads de cada conjunto no primeiro público dele.** Os que tinham sido aprovados à mão entram
   selecionados; os "para aprovar" entram tirados e precisam ser revistos na aba Públicos.
 
+17. **Texto livre do prompt pode contradizer as regras fixas** (DEC-096). As regras ficam sempre no fim do prompt e as
+    travas da resposta (diz ser pessoa, preço, links de fora, tamanho) continuam; o "Testar conversa" mostra o efeito antes.
+18. **"Testar conversa" gasta tokens** (até 100 respostas por dia) e o custo não entra na tela Custos: fica só no
+    registro da Central (`prosp_simulacao`).
+19. **A trava de preço é por palavras** ("R$ …" e "… reais"). Valor escrito de outro jeito ("duzentos") passa; na
+    dúvida, a resposta com um número em reais que não é preço oficial é barrada e vai para o Jean.
+
 ## Decisões
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
@@ -326,3 +344,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-086](../decisoes.md#dec-086) · Crescimento: as origens da prospecção numa linha só
 - [DEC-087](../decisoes.md#dec-087) · Central: sinal de vida do 52 e do 53 e o disparo segurado
 - [DEC-088](../decisoes.md#dec-088) · Públicos na prospecção: a busca e os contatos saem do conjunto, como no Meta Ads
+- [DEC-096](../decisoes.md#dec-096) · Prompt da prospecção inteiro: ver, editar o texto da campanha, testar a conversa e trava de preço

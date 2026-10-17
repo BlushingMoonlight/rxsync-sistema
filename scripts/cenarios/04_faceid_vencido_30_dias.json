@@ -1,0 +1,31 @@
+{
+  "_sobre": "Workflow 04 · Face ID (DEC-095): o aparelho ficou 31 dias sem uso. Esperado: \"venceu\", o aparelho é desativado e a página volta para senha + código. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_faceid_dados.sql -c \"UPDATE central_aparelhos SET ultimo_uso_em = now() - interval '31 days'\")",
+  "_espera": [
+    "venceu. Entre com a senha e o código"
+  ],
+  "_nao_espera": [
+    "\"sessao\":\""
+  ],
+  "_depois_sql": "SELECT motivo_fim FROM central_aparelhos",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "retomar",
+        "dados": {
+          "credencial_id": "cred-teste-faceid-0001",
+          "client_data": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiZGVzYWZpby1yZXRvbWFyLXRlc3RlLTAwMDEiLCJvcmlnaW4iOiJodHRwczovL3J4c3luYy5jb20uYnIiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+          "authenticator_data": "B6AFpzN8Gh7eu-_FSdy_OSDkFreaQQ9Z1S_04ru0LdwFAAAAAA",
+          "assinatura": "MEQCIAruWH_EPQi2f0QFaMf48pJNBeNRg8bhw9ubTsOPdCH8AiAo7xupXfV4DsQI06lPO9TTir9in_FHxD-DNd2Sq5lvTA"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "seguir": true
+}

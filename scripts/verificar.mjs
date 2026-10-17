@@ -26,6 +26,15 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   }
   // n8n.rxsync.com.br é de um n8n antigo do Jean (DEC-052): nenhum workflow pode chamar esse servidor.
   for (const t of textos) if (/n8n\.rxsync\.com\.br/i.test(t)) { erro(`${f}: aponta para n8n.rxsync.com.br, o n8n antigo (DEC-052); use https://rxsync-n8n-e38038-187-127-49-110.sslip.io`); break; }
+  // require no nó Code (DEC-095): o n8n só libera o 'crypto' (NODE_FUNCTION_ALLOW_BUILTIN=crypto), e só o "Conferir Face ID"
+  // do 04 usa, para conferir a assinatura do Face ID.
+  for (const n of w.nodes) {
+    const c = String(n.parameters?.jsCode || '');
+    const reqs = [...c.matchAll(/\brequire\s*\(\s*([^)]*)\)/g)].map(m => m[1].trim());
+    if (!reqs.length) continue;
+    if (!(/^04 - /.test(w.name) && n.name === 'Conferir Face ID')) erro(`${f}: o nó "${n.name}" usa require; só o "Conferir Face ID" do 04 pode (DEC-095)`);
+    else if (reqs.some(r => r !== "'crypto'")) erro(`${f}: o "Conferir Face ID" só pode usar require('crypto') (achei ${reqs.join(', ')})`);
+  }
   // Todo nó Code precisa compilar: um erro de sintaxe (ex.: const repetido) faz o nó parar em toda execução.
   for (const n of w.nodes) for (const campo of ['jsCode', 'functionCode']) {
     const codigo = n.parameters?.[campo]; if (typeof codigo !== 'string') continue;
@@ -57,16 +66,18 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     const n = nome => w.nodes.find(x => x.name === nome) || {};
     if (!/rx_conexao_achar\(/.test(n('Ler cadastros (link)').parameters?.query || '')) erro(`${f}: o "Ler cadastros (link)" precisa achar a clínica pela rx_conexao_achar (DEC-094)`);
     if (!/_prazo_ok/.test(n('Achar cliente').parameters?.jsCode || '')) erro(`${f}: o "Achar cliente" precisa recusar o link de conexão vencido (_prazo_ok, DEC-094)`);
-    if (w.settings?.saveDataSuccessExecution !== 'none') erro(`${f}: o 23 não pode guardar as execuções que dão certo (QR e token, DEC-094)`);
+    if (w.settings?.saveDataSuccessExecution !== 'none' || w.settings?.saveDataErrorExecution !== 'none') erro(`${f}: o 23 não pode guardar execuções (QR e token, DEC-094)`);
+    if (/TRANSICAO/.test(n('Achar cliente').parameters?.jsCode || '')) erro(`${f}: a transição do token da conexão no "testar" acabou (PR 0.3, DEC-094)`);
   }
   if (/^24 - /.test(w.name)) {
     const n = nome => w.nodes.find(x => x.name === nome) || {};
     const prox = nome => ((w.connections[nome]?.main || [])[0] || []).map(c => c.node);
     if (!/rx_painel_reenvio\(/.test(n('Conferir limite (reenvio)').parameters?.query || '')) erro(`${f}: falta o nó "Conferir limite (reenvio)" com a rx_painel_reenvio (DEC-094)`);
-    if (prox('Achar por email').join() !== 'Conferir limite (reenvio)' || prox('Conferir limite (reenvio)').join() !== 'Encontrou?')
+    if (prox('Achar por email').join() !== 'Conferir limite (reenvio)' || !prox('Conferir limite (reenvio)').includes('Encontrou?'))
       erro(`${f}: o reenviar precisa passar por "Achar por email" → "Conferir limite (reenvio)" → "Encontrou?" (DEC-094)`);
     if (!/\.enviar === true/.test(JSON.stringify(n('Encontrou?').parameters || {}))) erro(`${f}: o "Encontrou?" precisa conferir o limite do reenviar (r.enviar, DEC-094)`);
     if (!/rx_conexao_pedir\(/.test(n('Pedir link de conexão').parameters?.query || '')) erro(`${f}: o "Pedir link de conexão" precisa usar a rx_conexao_pedir (DEC-094)`);
+    if (/token_conexao/.test(n('Responder abertura').parameters?.responseBody || '')) erro(`${f}: o "abrir" não devolve mais o token da conexão (PR 0.3, DEC-094)`);
   }
   if (!/^22 - /.test(w.name) && textos.some(t => /conectar\.html\?t=/.test(t))) erro(`${f}: só o 22 monta o link conectar.html?t= (o link novo sai da rx_conexao_pedir ou da Central, DEC-094)`);
   // Workflow 13 (assistente de gestão): só lê pacientes. A ferramenta ver_paciente pode chamar paciente_listar e
@@ -188,6 +199,8 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     if (niv) {
       const comNivel = new Set([...((niv.match(/'acoes',\s*'\{([\s\S]*?)\}'::jsonb/) || [])[1] || '').matchAll(/"([a-z_]+)":\s*[123]/g)].map(m => m[1]));
       const SEM_NIVEL = new Set(['estado', 'entrar_codigo', 'senha_nova', 'config', 'ligar_chave', 'sair', 'sair_todos', 'encerrar_sessao', 'inicio', 'clientes',
+        // Entrada e sessão com Face ID (sql/041, DEC-095), como sair e encerrar_sessao
+        'retomar_desafio', 'retomar', 'aparelho_desafio', 'aparelho_ativar', 'aparelho_esquecer', 'senha_reconfirmar',
         'cliente', 'dinheiro', 'uso', 'sistema', 'avisos', 'funil', 'sessoes', 'funil_completo', 'registro', 'chaves_api', 'agregados', 'cliente_sensivel',
         // Marketing › Prospecção (sql/031): telas de leitura
         'prosp_inicio', 'prosp_objeto', 'prosp_historico', 'prosp_numeros', 'prosp_regras', 'prosp_leads', 'prosp_lead', 'prosp_relatorio', 'prosp_buscas']);
@@ -196,6 +209,27 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       for (const a of diretas) if (!SEM_NIVEL.has(a) && !comNivel.has(a)) erro(`${f}: a ação "${a}" muda algo, mas não tem nível de confirmação na rx_central_niveis (DEC-066)`);
       for (const a of comNivel) if (!diretas.has(a)) erro(`rx_central_niveis: a ação "${a}" tem nível, mas não está no Porteiro do 04`);
       if (!/v_nivel := rx_central_nivel\(p_acao, d\)/.test(disp)) erro('rx_central: o nível de confirmação precisa ser conferido antes das edições (DEC-066)');
+    }
+    // Face ID (sql/041, DEC-095): o "Conferir Face ID" fica entre a chave do aparelho e o banco, confere o endereço e o domínio
+    // da passkey, e o Porteiro tira da página qualquer chave que comece com "_" (só o 04 põe o resultado da conferência).
+    const cf = no('Conferir Face ID'), cfCod = cf.parameters?.jsCode || '';
+    if (!cf.name) erro(`${f}: falta o nó "Conferir Face ID" (DEC-095)`);
+    else {
+      if (!cfCod.includes("ORIGEM = 'https://rxsync.com.br'") || !cfCod.includes("DOMINIO = 'rxsync.com.br'")) erro(`${f}: o "Conferir Face ID" precisa conferir o endereço https://rxsync.com.br e o domínio rxsync.com.br`);
+      if (!/cr\.verify\('sha256'/.test(cfCod) || !/0x04/.test(cfCod)) erro(`${f}: o "Conferir Face ID" precisa conferir a assinatura e o Face ID (flag UV)`);
+      const de = Object.entries(w.connections).filter(([, v]) => (v.main || []).some(l => (l || []).some(c => c.node === 'Conferir Face ID'))).map(([k]) => k);
+      if (de.join() !== 'Ler chave do aparelho' || (((w.connections['Conferir Face ID'] || {}).main || [])[0] || []).map(c => c.node).join() !== 'Executar ação')
+        erro(`${f}: o "Conferir Face ID" fica entre o "Ler chave do aparelho" e o "Executar ação"`);
+    }
+    if (!/k\.startsWith\('_'\)\) delete dados\[k\]/.test(cod)) erro(`${f}: o Porteiro precisa apagar as chaves de "dados" que começam com "_" (só o 04 as põe, DEC-095)`);
+    // Testar conversa (sql/041, DEC-096): o 04 chama o 52 só com o número do pedido que o banco montou; nada vai ao Telegram.
+    const sim = no('Chamar simulador (52)');
+    if (sim.name) {
+      const alvo = sim.parameters?.workflowId || {};
+      if (alvo.cachedResultName !== '52 - Marketing - Respostas e IA') erro(`${f}: o nó "Chamar simulador (52)" só pode chamar o workflow 52`);
+      const montar = no('Montar pedido da simulação').parameters?.jsCode || '';
+      if (!/return \[\{ json: \{ simulacao_id: [^}]*\} \}\];\s*$/.test(montar) || /\$\('Porteiro'\)|dados/.test(montar)) erro(`${f}: para o 52 só pode ir o número do pedido de simulação (simulacao_id), nada da página`);
+      if (/\.telegram\b|telegram\s*:/.test(no('Depois da simulação').parameters?.jsCode || '')) erro(`${f}: a resposta de teste da IA só vai para a página, nunca para o Telegram`);
     }
     if (w.nodes.some(n => /\.totp$/i.test(n.type))) erro(`${f}: o 04 não usa mais nó TOTP (DEC-062)`);
     const mandar = no('Mandar código no Telegram'), aviso = no('Avisar no Telegram');

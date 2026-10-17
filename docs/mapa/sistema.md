@@ -12,7 +12,7 @@ Junto vem o caminho de publicação pelo GitHub Actions, que é o que leva este 
 | 01 | Sistema - Alerta de erro | falha em qualquer workflow (gatilho de erro do n8n) | depois do Telegram: `rx_central_falha_gravar` → `central_falhas` | — | Telegram |
 | 02 | Sistema - Notificações no Telegram | webhook `POST /notificar` (os workflows) e `POST /notificar-github` (GitHub Actions) | lê `config_segredos` (token do GitHub); depois do Telegram: `rx_central_aviso_gravar` → `central_avisos` (sem o texto) | — | Telegram |
 | 03 | Sistema - Limpeza de dados | todo dia às 3h13 (Brasília) | apaga em `respostas_preconsulta`, `agendamentos` (corta o briefing), `api_uso`, `relacionamento_envios`, `avisos_saida`, `avisos_teste_recebidos`, `api_envios` e, pela `rx_central_limpar`, nas tabelas da Central | — | — |
-| 04 | Sistema - Central do administrador | webhook `POST /central` (página `central/`) | `rx_central*` (ver [central](central.md)) | — | Telegram |
+| 04 | Sistema - Central do administrador | webhook `POST /central` (página `central/`) | `rx_central*` (ver [central](central.md)) | — | Telegram; o 52 como sub-workflow (Testar conversa, DEC-096); o nó Code "Conferir Face ID" usa o `crypto` do Node (`NODE_FUNCTION_ALLOW_BUILTIN=crypto`, DEC-095) |
 | 05 | Sistema - Coleta da central | todo dia às 23h50; a cada 10 minutos; webhook `POST /central-github` (Action) | `indicadores_dia`, `central_whatsapp`, `central_github` | — | Evolution API (leitura) |
 
 Todos os workflows, menos o 01, têm o 01 como "workflow de erro": quando um nó falha, o n8n chama o 01.
@@ -141,3 +141,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-071](../decisoes.md#dec-071) · Números de prospecção na mesma Evolution: só o 54 usa a chave geral; IP compartilhado (risco aceito)
 - [DEC-080](../decisoes.md#dec-080) · Sub-workflow fica publicado; quem chama é religado na publicação
 - [DEC-084](../decisoes.md#dec-084) · Prospecção ligada: workflows 50 a 54 publicados, relógio do 54 religado, chaves desligadas (publicação simulada antes)
+- [DEC-095](../decisoes.md#dec-095) · Central com Face ID (passkey): dois fatores sem digitar, senha de novo no nível 3 depois de 12 horas

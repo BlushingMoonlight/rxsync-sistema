@@ -1,0 +1,22 @@
+{
+  "_sobre": "Workflow 23 (PR 0.3, DEC-094): acabou a transição. O token da conexão vencido não serve mais nem para o \"testar\" (o painel usa o token dele). Esperado: \"Este link venceu\". (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"UPDATE cadastro SET conexao_link_ate = now() - interval '1 day' WHERE cliente_id = 'CLI-CNX-VIVO'\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "testar",
+        "token": "CnxVivoabcdefghijkmnopqrstuv"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "_espera": [
+    "Este link venceu"
+  ],
+  "_nao_espera": [
+    "Checar conexão real"
+  ]
+}

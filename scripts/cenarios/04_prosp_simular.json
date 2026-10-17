@@ -1,0 +1,38 @@
+{
+  "_sobre": "Workflow 04 · prospecção (DEC-096): \"Testar conversa\" na CMP-0901 com o AN-0901. Esperado: o banco monta o pedido (sem lead) e o 04 chama o 52 só com o número dele (o 52 é simulado aqui; a resposta está no cenário 52_simulacao_*). (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql)",
+  "_espera": [
+    "Chamar simulador (52)"
+  ],
+  "_depois_sql": "SELECT campanha_id, pedido->'messages'->1->>'content' AS contato, jsonb_array_length(pedido->'messages') AS mensagens FROM prosp_simulacoes",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "prosp_simular",
+        "dados": {
+          "campanha_id": "CMP-0901",
+          "anuncio_id": "AN-0901",
+          "contato": {
+            "nome": "Clínica Sorriso",
+            "nicho": "dentista",
+            "cidade": "Curitiba"
+          },
+          "historico": [
+            {
+              "role": "user",
+              "content": "Quanto custa?"
+            }
+          ]
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true
+}

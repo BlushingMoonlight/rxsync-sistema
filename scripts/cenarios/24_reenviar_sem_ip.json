@@ -1,0 +1,23 @@
+{
+  "_sobre": "Workflow 24 (PR 0.3, DEC-094): o \"reenviar\" chega sem o IP (o proxy não mandou) e o \"sem-ip\" já tem 5 pedidos nesta hora. Esperado: o limite por IP não vale (o e-mail sai) e sai o aviso diário \"sem o IP\". (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"INSERT INTO painel_reenvios (ip, cliente_id, enviou, quando) SELECT 'sem-ip', '', false, now() - (n || ' minutes')::interval FROM generate_series(5, 25, 5) n\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "reenviar",
+        "email": "viva@clinica.test"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "seguir": true,
+  "_espera": [
+    "Encontrou? [saída 0]",
+    "Notificar (reenvio sem IP)"
+  ],
+  "_nao_espera": [
+    "Muitos pedidos"
+  ]
+}
