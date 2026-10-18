@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-102**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-103**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -101,6 +101,7 @@ correspondente.
 | [DEC-061](#dec-061) | Pedido de demonstração: Telegram sem dados; o 41 não guarda execuções que dão certo | vigente | — |
 | [DEC-062](#dec-062) | Entrada na Central simplificada: e-mail + senha + código no Telegram particular | vigente | — |
 | [DEC-063](#dec-063) | Recursos por clínica: o plano + liberações (rx_recursos); Enterprise não se libera | vigente | — |
+| [DEC-102](#dec-102) | Plano numa regra só (rx_plano): vazio ou desconhecido é Essencial; descer desliga os botões do Gestão | vigente | #75 |
 | [DEC-064](#dec-064) | Plano e cobrança pela Central: fila do Asaas, foto diária, preço especial com combinado | vigente | — |
 | [DEC-065](#dec-065) | Cadastro, situação e links pela Central: cópia fixa do aceite, dados sensíveis à parte, suspensão com motivo | vigente | — |
 | [DEC-066](#dec-066) | Central: liga/desliga num toque e confirmação em 3 níveis conferida no servidor | vigente | — |
@@ -1255,6 +1256,26 @@ Onde foi parar cada código usado antes deste registro.
 - **Código antigo:** —
 - **Origem:** pedido do Jean e do revisor, 15/10/2026 (plano revisado, pontos A a H; acréscimo da chave de agregados).
 - **Mapa:** [central](mapa/central.md), [banco](mapa/banco.md)
+
+### DEC-102
+**Plano numa regra só (rx_plano): vazio ou desconhecido é Essencial; descer desliga os botões do Gestão**
+- **Data:** 18/10/2026.
+- **Decisão:**
+  - uma função no banco, `rx_plano`, diz o plano da clínica: `essencial`, `gestao` ou `enterprise` (pelo começo do nome
+    gravado). **Plano vazio ou desconhecido = Essencial**, o mais restrito. A `rx_recursos` (inclusive o limite das
+    informações extras), a `rx_plano_essencial`, a `rx_plano_enterprise`, a `rx_preco_oficial` e os workflows que
+    mostram o nome do plano (24 e 30) usam ela (`sql/046`);
+  - **ao descer para o Essencial** (pelo painel, pela Central ou à mão), os botões do Gestão são desligados na troca de
+    plano, pelo gatilho `rx_cadastro_plano_desce`, menos os de recurso liberado em vigor para a clínica.
+- **Por quê:** plano vazio (ex.: digitado à mão) ganhava de graça os recursos do Gestão; "Gestão Inteligente" ou
+  "Enterprise Rede" ficavam com 500 letras de informações extras; e os botões ligados continuavam `SIM` depois de
+  descer, enganando quem olha o cadastro.
+- **Descartado:** aceitar só os nomes exatos `Essencial`, `Gestao` e `Enterprise` (quebraria cadastros antigos com
+  acento ou sufixo); deixar os botões como estavam ao descer.
+- **Situação:** vigente. Completa a DEC-063 (recursos pela `rx_recursos`).
+- **Código antigo:** #75.
+- **Origem:** decisões do Jean de 18/10/2026 (itens 1 e 2 da #75).
+- **Mapa:** [planos](mapa/planos.md), [atendimento](mapa/atendimento.md), [painel](mapa/painel.md), [banco](mapa/banco.md)
 
 ### DEC-063
 **Recursos por clínica: o plano + liberações (rx_recursos); Enterprise não se libera**

@@ -167,6 +167,20 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   // do ajuste A do Jean (links de pagamento, leitura de cobrança, avisos e o nome da conta; nada que mova dinheiro). O 32
   // não guarda execuções (a chave passa pelos nós), não usa as credenciais do Asaas da RXSync e confere o token do aviso
   // logo depois do webhook. Nenhum outro workflow lê a chave nem as tabelas do Asaas da clínica.
+  // #83: a FAQ nunca é lida inteira (filtrar pela clínica no SQL), e o 20 e o 30 não leem o cadastro inteiro.
+  for (const n of w.nodes) {
+    const sq = String(n.parameters?.query || '');
+    if (/FROM\s+faq\s*(ORDER\s+BY|;|$)/i.test(sq)) erro(`${f}: o nó "${n.name}" lê a FAQ inteira; filtre pela clínica no SQL (#83)`);
+    if (/^(20|30) - /.test(w.name) && /FROM\s+cadastro\s*(ORDER\s+BY|;|$)/i.test(sq)) erro(`${f}: o nó "${n.name}" lê o cadastro inteiro; filtre no SQL (#83)`);
+  }
+  // #84: o 13 e o 23 guardam o que já fizeram no banco (estado_workflows), não na memória do workflow.
+  if (/^(13|23) - /.test(w.name) && w.nodes.some(n => /\$getWorkflowStaticData/.test(String(n.parameters?.jsCode || ''))))
+    erro(`${f}: guarde o estado na tabela estado_workflows (sql/046, #84), não na memória do workflow`);
+  // #84: se os dois bots do Telegram falharem, a falha sai por e-mail.
+  if (/^01 - /.test(w.name)) {
+    const br = w.nodes.find(n => n.name === 'Bot reserva');
+    if (!br || br.onError !== 'continueErrorOutput' || w.connections['Bot reserva']?.main?.[1]?.[0]?.node !== 'Avisar por e-mail (falha)') erro(`${f}: a saída de erro do "Bot reserva" precisa ir para o "Avisar por e-mail (falha)" (#84)`);
+  }
   if (/^32 - /.test(w.name)) {
     const st = w.settings || {};
     if (st.saveDataSuccessExecution !== 'none' || st.saveDataErrorExecution !== 'none' || st.saveManualExecutions !== false) erro(`${f}: o 32 não pode guardar execuções (a chave da clínica passa pelos nós)`);

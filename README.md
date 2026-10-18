@@ -11,7 +11,7 @@ Nome sempre no formato **`NN - Área - Nome`**. O número diz a área:
 |---|---|---|
 | **00–09 · Sistema** | | |
 | 00 | Sistema - Aplicar SQL (GitHub) | recebe do GitHub os arquivos de `sql/` e roda no banco |
-| 01 | Sistema - Alerta de erro | avisa no Telegram quando qualquer workflow falha |
+| 01 | Sistema - Alerta de erro | avisa no Telegram quando qualquer workflow falha (Bot Sistema e, se ele falhar, Bot reserva); se os dois falharem, manda e-mail pelo Resend para contato@rxsync.com.br. O próprio 01 não tem workflow de erro: se o e-mail também falhar, a falha fica só na lista de execuções do n8n |
 | 02 | Sistema - Notificações no Telegram | distribui os avisos internos entre os bots do Telegram |
 | 03 | Sistema - Limpeza de dados | todo dia às 3h13, apaga dados com prazo vencido (respostas da pré-consulta 90 dias depois da consulta; registro de uso da API depois de 90 dias; registro de avisos depois de 400 dias; fila de avisos de eventos depois de 30 dias e avisos do receptor de teste depois de 7; pedidos de envio da API depois de 90 dias; Central: registro 12 meses, avisos e falhas 90 dias, pedidos de demonstração 180 dias, indicadores 25 meses) |
 | 04 | Sistema - Central do administrador | a Central RXSync (`rxsync.com.br/central/`): entrada com e-mail, senha e código no Telegram (DEC-062), telas e edições (aba Clientes, DEC-063 a DEC-065); não guarda execuções (`docs/mapa/central.md`) |
@@ -112,4 +112,4 @@ Cada coisa num lugar, sem repetir:
 - Não deixe dois workflows com o mesmo nome no n8n.
 - Um SQL já aplicado não roda de novo. Para mudar o banco outra vez, crie um arquivo novo com o próximo número.
 - Mudou algo direto na tela do n8n? Avise o Claude antes de pedir mudança no mesmo workflow.
-- **Preços dos planos ficam em dois lugares e precisam mudar juntos:** o `contratar.html` (no site `rxsync`) e o nó **Montar linha** do workflow 20. Na contratação, quem decide o valor é o servidor (o workflow 20); o navegador nunca manda preço. Se mudar um preço, mude nos dois.
+- **Preços dos planos:** no servidor, num lugar só, a tabela `precos` do banco (`sql/046`), lida pelo workflow 20 (contratação), pelo 24 (troca de plano no painel), pela Central e pela trava de preço da prospecção. O site mostra os preços em três páginas (`index.html`, `contratar.html` e o painel `autoedicao.html`), conferidas pelo `verificar_site.mjs` do `rxsync` contra o `scripts/precos_oficiais.json` de lá. Para mudar um preço: um SQL novo que muda a tabela `precos` e, no mesmo dia, o `precos_oficiais.json` e as três páginas do site. Na contratação, quem decide o valor é o servidor; o navegador nunca manda preço.

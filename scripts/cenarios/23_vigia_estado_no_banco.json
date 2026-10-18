@@ -1,0 +1,38 @@
+{
+  "_sobre": "Workflow 23, vigia da conexão com o estado no banco (#84, sql/046): a pag-ess já tinha 1 checagem fora do ar (guardada na estado_workflows); nesta, continua fora: avisa \"caiu\" e grava falhas 2, avisado. A pag-ges, que saiu da vigia, tem o estado apagado. (antes: psql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_conexao', 'pag-ess', jsonb_build_object('falhas', 1, 'avisado', false, 'desde', '18/10/2026, 10:00:00')), ('23_conexao', 'pag-ges', jsonb_build_object('falhas', 3, 'avisado', true, 'desde', 'x'))\")",
+  "inicio": "Mudou a conexão?",
+  "itens": [
+    {
+      "instance": {
+        "state": "close"
+      }
+    }
+  ],
+  "fixos": {
+    "Quem vigiar": [
+      {
+        "cliente_id": "pag-ess",
+        "nome": "Clínica Pagamento Essencial",
+        "instancia": "pag-ess",
+        "numero": "",
+        "email": "",
+        "alerta": "",
+        "_conexao": {
+          "falhas": 1,
+          "avisado": false,
+          "desde": "18/10/2026, 10:00:00"
+        }
+      }
+    ]
+  },
+  "ate": "Separar avisos (conexão)",
+  "_espera": [
+    "\"evento\":\"caiu\"",
+    "\"desde\":\"18/10/2026, 10:00:00\"",
+    "[{\"chave\":\"pag-ess\",\"falhas\":\"2\",\"avisado\":\"true\"}]"
+  ],
+  "_nao_espera": [
+    "_conexao"
+  ],
+  "_depois_sql": "SELECT chave, valor->>'falhas' AS falhas, valor->>'avisado' AS avisado FROM estado_workflows WHERE workflow = '23_conexao' ORDER BY chave"
+}

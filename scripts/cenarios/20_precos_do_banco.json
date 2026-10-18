@@ -1,0 +1,23 @@
+{
+  "_sobre": "Workflow 20, preços da tabela precos (#79, sql/046): com a mensalidade do Gestão mudada no banco para 649 e a implantação para 1.099, o cadastro grava esses valores (o 20 não tem mais preço escrito no código). (antes: psql -c \"UPDATE precos SET valor = '649' WHERE plano = 'gestao' AND forma = 'mensal'; UPDATE precos SET valor = '1099' WHERE plano = 'implantacao'\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "_evento": "lead",
+        "email": "precos@clinica.test",
+        "razao_social": "Clínica Preço",
+        "plano": "gestao",
+        "_ciclo": "mensal"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Responder",
+  "_espera": [
+    "[{\"plano\":\"Gestao\",\"valor_mensal\":\"649\",\"valor_setup\":\"1099\"}]"
+  ],
+  "_depois_sql": "SELECT plano, valor_mensal, valor_setup FROM cadastro WHERE email = 'precos@clinica.test'"
+}

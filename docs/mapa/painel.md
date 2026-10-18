@@ -138,7 +138,7 @@ flowchart LR
 | Tela | Ação na tela | Chama | O que faz |
 |---|---|---|---|
 | Plano e pagamento | Abrir | `assinatura_ver` (24) | Plano, valor, situação, cobranças do Asaas. |
-| Plano e pagamento | Trocar de plano | `assinatura_trocar_plano` (24) | Muda `plano`, `valor_mensal` e a assinatura no Asaas; e-mail e aviso em Financeiro. |
+| Plano e pagamento | Trocar de plano | `assinatura_trocar_plano` (24) | Muda `plano`, `valor_mensal` (preços da tabela `precos`, #79) e a assinatura no Asaas; e-mail e aviso em Financeiro. Ao descer para o Essencial, o banco desliga os botões do Gestão (DEC-102). |
 | Plano e pagamento | Pagar o teste agora | `assinatura_pagar_teste` (24 → 30 `/cobrar-agora`) | Cria a cobrança na hora. |
 | Plano e pagamento | Pedir mudança de ciclo ou plano | `assinatura_pedido` (24) | Pedido para a equipe (Financeiro). |
 | Plano e pagamento | Cancelar / desistir do cancelamento | `assinatura_cancelar`, `assinatura_desistir` (24) | Mensal: `cancelar_em` com aviso de 30 dias (o 31 executa). Anual: vira pedido para a equipe. |
@@ -236,3 +236,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-099](../decisoes.md#dec-099) · Link de pagamento para a consulta marcada pela equipe, só quando ela pede
 - [DEC-094](../decisoes.md#dec-094) · Link de conexão do WhatsApp com prazo; limite no "reenviar" do painel
 - [DEC-097](../decisoes.md#dec-097) · Entrada do painel com e-mail e senha; o link antigo para quando a clínica cria a senha
+- [DEC-102](../decisoes.md#dec-102) · Plano numa regra só (rx_plano): vazio ou desconhecido é Essencial; descer desliga os botões do Gestão

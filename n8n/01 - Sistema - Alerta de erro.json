@@ -61,7 +61,8 @@
           "id": "026qX9DKqtKWxMML",
           "name": "Telegram account"
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "id": "7e42e6a6-e05c-4f24-b415-206b62aefbcd",
@@ -73,7 +74,7 @@
         0
       ],
       "parameters": {
-        "content": "## Falhas do n8n\n\nTodos os workflows mandam as falhas para cá. Não passa pelo 02 - Sistema - Notificações no Telegram de propósito: se ele quebrar, as falhas continuam chegando.\n\n**Para usar o bot Sistema:** abra o nó **Bot Sistema** e troque a credencial pela do bot novo (a mesma do nó Bot Sistema do 13). Se ele falhar, a falha chega pelo **Bot reserva** (o bot antigo).\n\n**Central RXSync:** depois do Telegram, o nó **Gravar falha (central)** anota workflow, nó e número da execução (sem a mensagem de erro). Se o banco falhar, o aviso já saiu.\n\n**Falha no gatilho:** quando o erro é no gatilho de um workflow, o n8n não manda os dados da execução; os textos acima aceitam isso (antes, os dois bots quebravam e o aviso sumia).",
+        "content": "## Falhas do n8n\n\nTodos os workflows mandam as falhas para cá. Não passa pelo 02 - Sistema - Notificações no Telegram de propósito: se ele quebrar, as falhas continuam chegando.\n\n**Para usar o bot Sistema:** abra o nó **Bot Sistema** e troque a credencial pela do bot novo (a mesma do nó Bot Sistema do 13). Se ele falhar, a falha chega pelo **Bot reserva** (o bot antigo); se os dois falharem, pelo nó **Avisar por e-mail (falha)** (Resend, para contato@rxsync.com.br; #84).\n\n**Central RXSync:** depois do Telegram, o nó **Gravar falha (central)** anota workflow, nó e número da execução (sem a mensagem de erro). Se o banco falhar, o aviso já saiu.\n\n**Falha no gatilho:** quando o erro é no gatilho de um workflow, o n8n não manda os dados da execução; os textos acima aceitam isso (antes, os dois bots quebravam e o aviso sumia).",
         "height": 300,
         "width": 380
       }
@@ -99,6 +100,34 @@
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "be58f8fa-1050-4ad2-a710-547bcefaa9a0",
+      "name": "Avisar por e-mail (falha)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1152,
+        352
+      ],
+      "onError": "continueRegularOutput",
+      "notes": "API HTTP do Resend, com a chave na credencial \"Resend\" (a mesma dos outros e-mails).",
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: ['contato@rxsync.com.br'], subject: 'Falha no n8n (o Telegram não respondeu)', text: 'Os dois bots do Telegram falharam, então esta falha veio por e-mail (#84).\\n\\nWorkflow: ' + (($('Falha em workflow').first().json.workflow || {}).name || '?') + '\\nNó: ' + (($('Falha em workflow').first().json.execution || {}).lastNodeExecuted || '(gatilho do workflow)') + '\\nErro: ' + (((($('Falha em workflow').first().json.execution || {}).error) || (($('Falha em workflow').first().json.trigger || {}).error) || {}).message || '(sem mensagem)') + '\\n\\n' + (($('Falha em workflow').first().json.execution || {}).url || '') }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "go96Vh6kalFyVktS",
+          "name": "Resend"
         }
       }
     }
@@ -134,6 +163,24 @@
       ]
     },
     "Bot reserva": {
+      "main": [
+        [
+          {
+            "node": "Gravar falha (central)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar por e-mail (falha)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar por e-mail (falha)": {
       "main": [
         [
           {

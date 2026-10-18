@@ -49,7 +49,7 @@ flowchart TB
 | 10 | `uso_mensagens` | Soma do mês contra `franquia_mensagens` (vazio = 5.000). A IA só para se `limitar_franquia = 'SIM'`; passa de 80% e de 100% avisa a RXSync (Alertas). |
 | 10 | `avisos_saida` | Mensagem de número em `numeros_sem_ia` ou do `whatsapp_alerta`: a IA não responde e registra `mensagem_equipe` (só clínica com destino de avisos ligado). |
 | 10 | Chatwoot | "Silêncio humano": se a equipe respondeu há menos de `pausa_humano_horas` (vazio = 2 h), a IA fica quieta. |
-| 10 | OpenAI | O agente recebe: cadastro, nicho, FAQ, histórico (10 últimas), pacientes do telefone, médicos e tipos, e decide usar as ferramentas abaixo. |
+| 10 | OpenAI | O agente recebe: cadastro, nicho, FAQ (só a da clínica, filtrada no banco pelo "Buscar FAQ": marcador `onb-<cliente>-` e caixas dela; #83), histórico (10 últimas), pacientes do telefone, médicos e tipos, e decide usar as ferramentas abaixo. |
 | 10 | Chatwoot | Antes de enviar, confere de novo se ainda é a última mensagem; envia, soma o uso e, se `followup_horas` não for "não", agenda uma retomada (1 a 24 h, das 9h às 20h, só se a pessoa não marcou nada). |
 | 10 "Consultas para pagar" | `agendamentos`, `cadastro`, `tipos_consulta`, `funcoes_medico` | Link de pagamento (DEC-091, todos os planos, `func_pagamento_link` desligado por padrão). Depois de enviar a resposta, `rx_pagamento_a_enviar` pega as consultas que a IA marcou nesta conversa nos últimos 30 minutos e que ainda não receberam o link; antes, herda o "paga" na remarcação (`rx_pagamento_herdar`: mesmo paciente, antiga cancelada pela IA na mesma conversa, um candidato de cada lado). O link é o do tipo (modo médicos), senão o geral; médico com "paga no consultório" não recebe. Com o Asaas da clínica conectado e a consulta com valor (DEC-092), a consulta vem no modo `asaas` e o "Tem cobrança do Asaas?" chama o workflow 32 ("Gerar cobranças no Asaas (32)"), que cria o link e devolve a lista; se o 32 falhar, os links fixos saem assim mesmo. |
 | 10 "Montar mensagem de pagamento" → "Enviar link de pagamento" → "Marcar link enviado" | Chatwoot, `agendamentos`, `uso_mensagens` | Uma mensagem por consulta, com texto fixo (dia, hora, link, o valor quando é do Asaas e a frase `pagamento_texto`), feita só com o que veio do banco, nunca do Agente IA. Só marca `pagamento_link_enviado_em` (e conta 1 enviada) se o Chatwoot aceitou a mensagem. O prompt ganha a seção PAGAMENTO (não escrever link, valores nem dizer que recebeu) só com o botão ligado. |
@@ -154,7 +154,7 @@ flowchart LR
 | Agente do dono | 13 (`/assistente-dono-acao`) → 24 | Escrita: `criar_consulta`, `editar_consulta`, `cancelar_consulta`, `bloquear_horario`, `salvar_grade`, `alterar_informacao`. A permissão vem do cadastro (`dono_pode_editar`), nunca do pedido; o 24 recebe `origem: 'assistente'`. |
 | Agente do dono | 13 → 24 → Chatwoot | Link de pagamento (DEC-099): com `func_pagamento_link` ligado, ao marcar a consulta o assistente pergunta, junto com o "Confirma?", se manda o link ao paciente; `enviar_link = true` só com o sim. O 24 decide no banco (`rx_pagamento_equipe`, as regras do 10), manda o texto fixo e devolve `pagamento.mensagem` (enviado ou o motivo), que o assistente conta ao dono. |
 | Agente do dono | Chatwoot | `avisar_pacientes`: recado operacional para até 30 consultas com conversa, contado como mensagem enviada. |
-| 13 (a cada 15 min) | Evolution API | No `briefing_horario` (fuso da clínica), a agenda do dia (ou de amanhã à noite) vai para os números de `dono_whatsapp`; às segundas, com os números da semana. Uma vez por dia (memória do workflow). Fica de fora a clínica interna. |
+| 13 (a cada 15 min) | Evolution API, `estado_workflows` | O "já enviado hoje" fica no banco (`estado_workflows`, #84), não na memória do workflow. No `briefing_horario` (fuso da clínica), a agenda do dia (ou de amanhã à noite) vai para os números de `dono_whatsapp`; às segundas, com os números da semana. Uma vez por dia (memória do workflow). Fica de fora a clínica interna. |
 
 ## 14: relacionamento
 
@@ -181,30 +181,19 @@ flowchart LR
 
 Só anotações; nada foi corrigido.
 
-1. **Comentário errado no 10.** O nó "É o dono?" diz que a mensagem do dono vai "para o assistente de gestão
-   (workflow 10)"; quem atende é o workflow 13.
-2. **A FAQ inteira é lida a cada mensagem.** O nó "Buscar FAQ" do 10 faz `SELECT * FROM faq` (todas as clínicas) e
-   filtra no código. Com muitas clínicas, cada mensagem fica mais lenta.
-3. **Limite de "informações extras" por nome exato do plano.** A `rx_recursos` (antes, o 10 e o 24) usa
-   `{Essencial: 500, Gestao: 2000, Enterprise: 10000}` pelo nome exato, e 500 para os outros; o resto do sistema compara
-   pelo começo do nome. Um plano gravado como "Gestão Inteligente" ou "Enterprise X" cai para 500 letras, a não ser que
-   a clínica tenha um `limite_info_extra` próprio (Central).
-4. **Uma leitura a mais por mensagem.** A `rx_recursos` roda junto com o "Ler cadastro" do 10 (uma consulta pequena
+1. 2. 3. 4. **Uma leitura a mais por mensagem.** A `rx_recursos` roda junto com o "Ler cadastro" do 10 (uma consulta pequena
     em `recursos_liberados`, pelo índice); não muda o número de chamadas ao banco.
-5. **Oferta de vaga devolvida pela metade no 11.** "Expirar ofertas" e "Devolver à fila" voltam a pessoa para a fila sem
+1. **Oferta de vaga devolvida pela metade no 11.** "Expirar ofertas" e "Devolver à fila" voltam a pessoa para a fila sem
    limpar `vaga_medico_id` e `vaga_tipo_id` (o `recusar_vaga` do 10 limpa). Não achei quem leia esses campos com a
    oferta vencida, mas os dois caminhos fazem coisas diferentes.
-6. **A regra do "SAIR" está em dois lugares.** O 11 ("Pode enviar a pesquisa?") e o 14 ("Decidir envio") têm cada um a
+2. **A regra do "SAIR" está em dois lugares.** O 11 ("Pode enviar a pesquisa?") e o 14 ("Decidir envio") têm cada um a
    sua lista de frases de "parar"; o próprio comentário do 11 diz "a mesma regra do workflow 14".
-7. **Código do Reservio duplicado no 12.** "Executar ação" (painel) e "Sincronizar" (a cada 2 min) têm cada um uma
+3. **Código do Reservio duplicado no 12.** "Executar ação" (painel) e "Sincronizar" (a cada 2 min) têm cada um uma
    cópia inteira do adaptador do Reservio (cerca de 30 mil letras cada). Uma correção num precisa ir no outro.
-8. **IA remarca como "cancelou" + "agendou".** Como não há ferramenta de remarcar, o sistema da clínica Enterprise recebe
+4. **IA remarca como "cancelou" + "agendou".** Como não há ferramenta de remarcar, o sistema da clínica Enterprise recebe
    dois avisos (`agendou` da nova e `cancelou` da antiga), não `remarcou`. O `docs/api.md` descreve `remarcou` como
    "consulta confirmada mudou de horário".
-9. **Notas desatualizadas.** A nota do 12 manda rodar `integracao_agenda.sql` (hoje `sql/historico/09`).
-10. **Memória do resumo do dia.** O "uma vez por dia" do resumo do 13 fica só na memória do workflow (ver
-    [sistema.md](sistema.md), ponto 4).
-
+9. 10. 
 ## Decisões
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
@@ -228,3 +217,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-099](../decisoes.md#dec-099) · Link de pagamento para a consulta marcada pela equipe, só quando ela pede
 - [DEC-093](../decisoes.md#dec-093) · Importação da agenda por planilha, no molde da DEC-040
 - [DEC-100](../decisoes.md#dec-100) · Reservio só sincroniza clínica ativa
+- [DEC-102](../decisoes.md#dec-102) · Plano numa regra só (rx_plano): vazio ou desconhecido é Essencial; descer desliga os botões do Gestão

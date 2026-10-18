@@ -20,6 +20,8 @@ Eles **não rodam sozinhos** (a publicação só roda a pasta `sql/`). Servem de
 
 Depois deles: `instalacao/preparar_banco.sql` (`deploy_sql`, token e `rx_aplicar_sql`) e `sql/001_…`, `sql/002_…` em diante.
 
+**Atenção aos cabeçalhos:** o "Usada pelos workflows…" de cada arquivo daqui conta só quem usava a tabela em 08/10/2026 (por exemplo, a `uso_mensagens` também é gravada pelo 14 e pelo 28; a `agendamentos` também é lida pelo 03, pelo 14 e pelo 26). Como arquivo aplicado não se edita, a lista atual de quem lê e quem grava cada tabela fica no [mapa do banco](../../docs/mapa/banco.md), seção 8.
+
 ## De onde vem cada tabela
 
 | Tabela | Arquivos |

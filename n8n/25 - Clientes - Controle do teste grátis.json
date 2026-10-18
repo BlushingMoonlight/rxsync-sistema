@@ -687,7 +687,7 @@
         112
       ],
       "parameters": {
-        "content": "## 25 - Clientes - Controle do teste grátis\n\n**Colunas na tabela cadastro:** `modalidade` (teste | contratado), `trial_fim` (AAAA-MM-DD), `trial_aviso`.\n\n**Regra:** só mexe em linhas com modalidade = teste. Quem já é cliente (modalidade vazia) nunca é tocado.\n\n- **Aviso:** status Ativo, até 2 dias antes do `trial_fim`, 1 vez.\n- **Suspensão:** depois do `trial_fim`, a partir das 8h: ativo = NAO, status Teste encerrado, e-mail de cobrança.\n- **Pago:** o workflow 30 marca Pago quando o Asaas confirma o pagamento (ou você marca à mão) e este fluxo religa (ou só converte, se ainda não foi ao ar).\n\n`trial_fim` é gravado pelo workflow 23 no go-live (go-live + 7 dias). O cliente usa até o fim desse dia.\n\n**Colunas novas também:** `parado_aviso`, `expurgo_aviso`, `expurgo_em`.\n\n**Exclusão de dados:** teste encerrado há mais de 15 dias, ou cadastro parado 30 dias sem conectar. Avisa no Telegram, espera até o ciclo seguinte (depois das 8h) e então apaga: assinatura e taxa no Asaas, instância Evolution, inboxes do Chatwoot, agenda e horários no Postgres, FAQ e configuração nas tabelas faq e cadastro. Para adiar: data futura em `expurgo_aviso`.\n\n**Teste parado:** 3 dias depois do cadastro sem ir ao ar, avisa no Telegram uma vez.",
+        "content": "## 25 - Clientes - Controle do teste grátis\n\n**Colunas na tabela cadastro:** `modalidade` (teste | contratado), `trial_fim` (AAAA-MM-DD), `trial_aviso`.\n\n**Regra:** só mexe em linhas com modalidade = teste. Quem já é cliente (modalidade vazia) nunca é tocado.\n\n- **Aviso:** status Ativo, até 2 dias antes do `trial_fim`, 1 vez.\n- **Suspensão:** depois do `trial_fim`, a partir das 8h: ativo = NAO, status Teste encerrado, e-mail de cobrança.\n- **Pago:** o workflow 30 marca Pago quando o Asaas confirma o pagamento (ou você marca à mão) e este fluxo religa (ou só converte, se ainda não foi ao ar).\n\n`trial_fim` é gravado pelo workflow 23 no go-live (go-live + 7 dias). O cliente usa até o fim desse dia.\n\n**Colunas novas também:** `parado_aviso`, `expurgo_aviso`, `expurgo_em`.\n\n**Exclusão de dados:** teste encerrado há mais de 15 dias, ou cadastro parado 30 dias sem conectar. Avisa no Telegram, espera até o ciclo seguinte (depois das 8h) e então apaga: assinatura e taxa no Asaas, instância Evolution, inboxes do Chatwoot, todos os dados da clínica no Postgres (rx_clinica_apagar, sql/026: agenda, pacientes, médicos, grades, uso, integração e o resto), FAQ e configuração nas tabelas faq e cadastro. Para adiar: data futura em `expurgo_aviso`.\n\n**Teste parado:** 3 dias depois do cadastro sem ir ao ar, avisa no Telegram uma vez.",
         "height": 720,
         "width": 420
       }
@@ -1113,8 +1113,10 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT * FROM faq ORDER BY row_number;",
-        "options": {}
+        "query": "-- #83: só as linhas do onboarding das clínicas que estão sendo apagadas (marcador onb-<cliente>-), em vez da tabela\n-- inteira. Volta sempre ao menos uma linha (vazia quando não há).\nSELECT f.* FROM (SELECT 1) AS um LEFT JOIN faq f ON EXISTS (SELECT 1 FROM jsonb_array_elements_text($1::jsonb) m(v) WHERE left(f.categoria, length(m.v)) = m.v AND m.v <> 'onb--')\nORDER BY f.row_number;",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($('Classificar').all().map(i => i.json).filter(j => j.acao === 'expurgar').map(j => 'onb-' + j.cliente_id + '-')) ] }}"
+        }
       },
       "credentials": {
         "postgres": {

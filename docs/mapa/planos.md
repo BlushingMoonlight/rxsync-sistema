@@ -9,20 +9,28 @@ ou `Gestao`; o Enterprise é gravado à mão pela equipe.
 clínica, quais recursos estão liberados. Os workflows e as funções do banco perguntam a ela (ou à `rx_plano_enterprise`)
 e não conferem mais o nome do plano; o `verificar.mjs` acusa um workflow que voltar a conferir o nome.
 
-Dentro da `rx_recursos`, a regra continua pelo começo do nome:
+**Desde a DEC-102 (#75, `sql/046`), o plano tem uma regra só, a `rx_plano`:** devolve `essencial`, `gestao` ou
+`enterprise` pelo começo do nome gravado (`gest…` = Gestão, `enterprise…` = Enterprise) e **qualquer outra coisa,
+inclusive plano vazio ou desconhecido, vale como Essencial** (o mais restrito). A `rx_plano_essencial`, a
+`rx_plano_enterprise`, a `rx_recursos`, a `rx_preco_oficial` e os workflows 24 e 30 (nome do plano na tela e nos
+e-mails) perguntam a ela.
 
-- "É Essencial?" = o plano começa com `essencial` (sem diferença de maiúsculas). **Tudo o que não começa com
-  `essencial` conta como Gestão Inteligente para cima**, inclusive o Enterprise.
-- "É Enterprise?" = o plano começa com `enterprise` (API, avisos de eventos, envio de mensagens).
-- Fora dessa regra: o limite de "informações extras", que usa o nome exato (ver Pontos de atenção), a não ser que a
-  clínica tenha um limite próprio (`limite_info_extra`, pela Central).
+- Gestão e Enterprise somam todos os recursos do Gestão; o Enterprise soma API, avisos de eventos e envio de mensagens.
+- O limite de "informações extras" segue a mesma regra (Essencial 500, Gestão 2.000, Enterprise 10.000 letras), a não
+  ser que a clínica tenha um limite próprio (`limite_info_extra`, pela Central).
+- **Ao descer para o Essencial** (painel, Central ou à mão), o gatilho `rx_cadastro_plano_desce` desliga os botões do
+  Gestão (`func_documentos`, `func_fila`, `pesquisa_ativa`, `func_reconhecer`, `func_tipo_visita`, `func_empilhamento`,
+  `func_preconsulta`, `func_medicos`, `func_retorno`, `func_reativacao` e `assistente_dono_ativa`), menos os de recurso
+  liberado em vigor.
 - **Liberação por clínica:** um recurso do Gestão pode ser liberado para uma clínica do Essencial pela Central
   (`recursos_liberados`, com motivo e data de fim opcional). Os do Enterprise (API, avisos de eventos, envio de
   mensagens) **não se liberam**: troca-se o plano. O botão `func_*` de cada recurso continua valendo por cima.
 
 ```mermaid
 flowchart LR
-  CAD[(cadastro.plano)] --> REC[rx_recursos]
+  CAD[(cadastro.plano)] --> PL[rx_plano<br/>vazio = essencial]
+  PL --> REC[rx_recursos]
+  PL --> DESCE[gatilho: desceu para o Essencial<br/>desliga os botões do Gestão]
   LIB[(recursos_liberados<br/>em vigor)] --> REC
   REC --> W[10, 11, 13, 14, 24]
   ENT[rx_plano_enterprise] --> F[rx_api_*, rx_aviso_*, 28]
@@ -31,10 +39,11 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| `cadastro.plano` | `rx_recursos` | Se o plano não começa com `essencial`, todos os recursos do Gestão. |
+| `cadastro.plano` | `rx_plano` → `rx_recursos` | Gestão ou Enterprise: todos os recursos do Gestão. Vazio ou desconhecido: Essencial. |
+| `cadastro.plano` (mudou para o Essencial) | `rx_cadastro_plano_desce` | Os botões do Gestão ficam vazios, menos os de recurso liberado. |
 | `recursos_liberados` | `rx_recursos` | Os recursos liberados para a clínica, enquanto não passar a data de fim nem forem revogados. |
 | `rx_recursos` | 10, 11, 13, 14, 24 | Um `true`/`false` por recurso e o tamanho das informações extras (`info_extra`). |
-| `rx_plano_enterprise` | `rx_api_chave_criar`, `rx_api_autorizar`, `rx_aviso_*`, 28 | Se o plano começa com `enterprise`. |
+| `rx_plano_enterprise` | `rx_api_chave_criar`, `rx_api_autorizar`, `rx_aviso_*`, 28 | Se a `rx_plano` diz `enterprise`. |
 | Central (04) | `recursos_liberados` | Liberar ou revogar, com motivo, quem e quando (chave `liberar_recursos`, desligada). |
 
 ## O que cada plano soma
@@ -90,11 +99,19 @@ flowchart LR
 | Anual em 12x | R$ 269,10/mês, implantação isenta | R$ 539,10/mês, isenta | — |
 | Anual à vista | R$ 2.990,00, isenta | R$ 5.990,00, isenta | — |
 
+Desde a #79 (`sql/046`), **o servidor tem os preços num lugar só: a tabela `precos`**, lida pela `rx_preco_oficial`,
+pela `rx_taxa_implantacao` e pela `rx_precos`. O 20, o 24, a Central (04) e a trava de preço da prospecção (52) leem
+dela. O site mostra os preços em três páginas (`index.html`, `contratar.html` e o painel `autoedicao.html`); o
+`verificar_site.mjs` do rxsync acusa quando uma delas difere da cópia oficial (`scripts/precos_oficiais.json` do site).
+Mudar um preço = um SQL novo que muda a `precos` + a cópia do site, no mesmo dia.
+
 ```mermaid
 flowchart LR
-  CON[contratar.html<br/>mostra] -.mesmo valor.- W20[20 Montar linha<br/>decide e grava]
-  W20 -.mesmo valor.- W24[24 Preparar assinatura<br/>troca de plano]
-  IDX[index.html<br/>vitrine] -.mesmo valor.- CON
+  P[(precos<br/>sql/046)] --> W20[20 Montar linha<br/>decide e grava]
+  P --> W24[24 Preparar assinatura<br/>troca de plano]
+  P --> C04[Central 04<br/>rx_preco_oficial]
+  P --> W52[52 trava de preço]
+  OF[site: precos_oficiais.json] -. verificar_site .- CON[contratar.html, index.html<br/>e autoedicao.html]
   W20 & W24 --> CAD[(cadastro<br/>valor_mensal e valor_setup)]
   CAD --> W30[30 cria a cobrança]
   CAD --> W31[31 atualiza o Asaas]
@@ -103,41 +120,29 @@ flowchart LR
 | Origem | Destino | O que passa |
 |---|---|---|
 | `index.html`, `contratar.html` | visitante | Mostram os preços. O navegador nunca manda o preço que vale. |
-| 20 "Montar linha" | `cadastro` | Decide plano e valores pela escolha (plano, ciclo, forma) e grava `plano`, `valor_mensal`, `valor_setup`. |
-| 24 "Preparar assinatura" | `cadastro`, Asaas | Na troca de plano pelo painel, recalcula o valor com a sua própria tabela de preços. |
+| `precos` (`rx_precos`) | 20 "Montar linha" → `cadastro` | Decide plano e valores pela escolha (plano, ciclo, forma) e grava `plano`, `valor_mensal`, `valor_setup`, com os valores da tabela. |
+| `precos` (`rx_precos`) | 24 "Preparar assinatura" → `cadastro`, Asaas | Na troca de plano pelo painel, recalcula o valor com os preços da tabela. |
 | `cadastro` | 30 e 31 | O 30 cobra o que está no cadastro; o 31 atualiza a assinatura quando o valor muda. |
-| `rx_preco_oficial` (`sql/029`) | Central (04) | Na troca de plano pela Central (Essencial e Gestão), o valor oficial; no Enterprise, o valor da proposta (DEC-064). Preço especial, com motivo e combinado, fica em `combinados_comerciais`. |
+| `rx_preco_oficial` (`sql/046`, lê a `precos`) | Central (04) | Na troca de plano pela Central (Essencial e Gestão), o valor oficial; no Enterprise, o valor da proposta (DEC-064). Preço especial, com motivo e combinado, fica em `combinados_comerciais`. |
 
 ## Pontos de atenção
 
-Só anotações; os pontos 2 (em parte) e 6 mudaram com a DEC-063 e a DEC-064.
+Só anotações. O plano vazio, o limite por nome exato, os botões ao descer de plano (DEC-102) e os preços em vários lugares (#79) saíram desta lista em 18/10/2026.
 
-1. **Plano vazio vale como Gestão.** Como a regra é "não começa com `essencial`", um cadastro com `plano` vazio ou com
-   um nome inesperado ganha todos os recursos do Gestão (inclusive no `rx_modo_medicos`).
-2. **Limite de "informações extras" por nome exato.** O 10 e o 24 usam `{Essencial: 500, Gestao: 2000, Enterprise:
-   10000}` com o nome exato do plano e 500 para qualquer outro. "Gestão Inteligente" (com acento) ou "Enterprise Rede"
-   ficariam com 500, ao contrário do resto do sistema. A regra agora fica só na `rx_recursos` (antes, no 10 e no 24), e
-   a Central pode dar um limite próprio à clínica (`limite_info_extra`); o nome exato continua valendo quando vazio.
-3. **Preços em cinco lugares.** `index.html`, `contratar.html`, nó "Montar linha" do 20, nó "Preparar assinatura" do
-   24 e a função `rx_preco_oficial` (`sql/029`, troca de plano pela Central) (o `README.md` do repositório cita só dois).
-   Mudou o preço, mudam os cinco ([#79](https://github.com/BlushingMoonlight/rxsync-sistema/issues/79)). O `docs/projeto-1-gestao-inteligente.md` também repete o do Gestão.
-4. **O site e o código não dizem a mesma coisa.**
+1. 2. 3. 4. **O site e o código não dizem a mesma coisa.**
    - O card do Gestão Inteligente diz "Em breve: agenda integrada ao seu sistema de gestão (com API aberta)"; a API só
      aceita o plano Enterprise.
    - O site não cita, no Gestão, recursos que o código já libera só nele: aviso de retorno, convite para quem sumiu,
      agenda por médico, perguntas antes de agendar, empilhamento e reconhecer quem volta.
-5. **A agenda por médico não tem botão.** `func_medicos` é conferida ao salvar, mas ninguém a lê; o modo liga sozinho
+1. **A agenda por médico não tem botão.** `func_medicos` é conferida ao salvar, mas ninguém a lê; o modo liga sozinho
    ao cadastrar o primeiro médico (ver [painel.md](painel.md), ponto 1).
-6. **Enterprise fora do painel.** Contratação, troca de plano e preço do Enterprise são só com a equipe: o 24 responde
+2. **Enterprise fora do painel.** Contratação, troca de plano e preço do Enterprise são só com a equipe: o 24 responde
    "plano personalizado" e o 20 nunca grava `Enterprise`. Desde a DEC-064, a equipe troca pela Central (chave
    `editar_plano`, desligada), com o valor da proposta e o combinado registrados.
-8. **Liberação não aparece no painel.** Um recurso liberado vale para a assistente e os lembretes, e o painel (24) já
+3. **Liberação não aparece no painel.** Um recurso liberado vale para a assistente e os lembretes, e o painel (24) já
    lê a `rx_recursos`; mas o texto do painel que diz "disponível no Gestão Inteligente" pode aparecer para um recurso
    liberado (não conferi cada aviso do painel).
-7. **Botões que ficam ligados ao descer de plano.** O 24 deixa continuar `SIM` o que já estava ligado (pré-consulta,
-   retorno, convite) quando a clínica vai para o Essencial; os workflows ignoram por causa do plano, mas o valor
-   gravado continua `SIM` (não conferi como o painel mostra esse caso).
-
+7. 
 ## Decisões
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
@@ -151,3 +156,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-064](../decisoes.md#dec-064) · Plano e cobrança pela Central: fila do Asaas, foto diária, preço especial com combinado
 - [DEC-091](../decisoes.md#dec-091) · Link de pagamento fixo, marcação de "paga" e filtro de não pagas
 - [DEC-092](../decisoes.md#dec-092) · Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31
+- [DEC-102](../decisoes.md#dec-102) · Plano numa regra só (rx_plano): vazio ou desconhecido é Essencial; descer desliga os botões do Gestão

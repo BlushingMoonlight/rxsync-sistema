@@ -141,8 +141,10 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT * FROM faq ORDER BY row_number;",
-        "options": {}
+        "query": "-- FAQ só da clínica (#83): as linhas com o marcador onb-<cliente>- (valem já no teste) e as ligadas de uma das caixas\n-- dela. O \"Juntar FAQ\" continua conferindo e tirando as perguntas repetidas; antes, este nó lia a tabela inteira.\nSELECT f.* FROM (SELECT 1) AS um LEFT JOIN faq f ON (left(f.categoria, length($1::text)) = $1::text AND $1::text <> 'onb--')\n  OR (upper(btrim(f.ativo)) = 'SIM' AND btrim(f.inbox_id) = ANY (string_to_array($2::text, ',')) AND $2::text <> '')\nORDER BY f.row_number;",
+        "options": {
+          "queryReplacement": "={{ [ 'onb-' + String($('Ler cadastro').first().json.cliente_id || '').trim() + '-', [(($('Webhook').first().json.body || {}).inbox || {}).id, $('Ler cadastro').first().json.inbox_id, $('Ler cadastro').first().json.inbox_id_whatsapp, $('Ler cadastro').first().json.inbox_id_teste].map(v => String(v == null ? '' : v).trim()).filter(Boolean).join(',') ] }}"
+        }
       },
       "credentials": {
         "postgres": {
@@ -2017,7 +2019,7 @@
         176
       ],
       "parameters": {
-        "jsCode": "// Mensagem de um número cadastrado em dono_whatsapp (plano Gestão, assistente ligado): quem escreve é\n// o dono ou a equipe, não um paciente. Vai para o assistente de gestão (workflow 10), não para o atendimento.\nconst row = $('Ler cadastro').first().json || {};\nconst b = $('Webhook').first().json.body || {};\nconst t = v => String(v == null ? '' : v).trim();\nconst fone = t(b.sender?.phone_number || b.conversation?.meta?.sender?.phone_number).replace(/\\D/g, '');\nconst donos = t(row.dono_whatsapp).split(/[,;\\/]/).map(n => n.replace(/\\D/g, '')).filter(n => n.length >= 10);\nconst ativo = (row.recursos || {}).assistente_dono === true && t(row.assistente_dono_ativa).toUpperCase() === 'SIM' && !!t(row.token_autoedicao);\nconst eh = ativo && fone.length >= 10 && donos.some(n => n.slice(-8) === fone.slice(-8));\nreturn [{ json: { dono: eh }, pairedItem: { item: 0 } }];\n"
+        "jsCode": "// Mensagem de um número cadastrado em dono_whatsapp (plano Gestão, assistente ligado): quem escreve é\n// o dono ou a equipe, não um paciente. Vai para o assistente de gestão (workflow 13), não para o atendimento.\nconst row = $('Ler cadastro').first().json || {};\nconst b = $('Webhook').first().json.body || {};\nconst t = v => String(v == null ? '' : v).trim();\nconst fone = t(b.sender?.phone_number || b.conversation?.meta?.sender?.phone_number).replace(/\\D/g, '');\nconst donos = t(row.dono_whatsapp).split(/[,;\\/]/).map(n => n.replace(/\\D/g, '')).filter(n => n.length >= 10);\nconst ativo = (row.recursos || {}).assistente_dono === true && t(row.assistente_dono_ativa).toUpperCase() === 'SIM' && !!t(row.token_autoedicao);\nconst eh = ativo && fone.length >= 10 && donos.some(n => n.slice(-8) === fone.slice(-8));\nreturn [{ json: { dono: eh }, pairedItem: { item: 0 } }];\n"
       }
     },
     {

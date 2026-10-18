@@ -9,7 +9,7 @@ Junto vem o caminho de publicação pelo GitHub Actions, que é o que leva este 
 | Nº | Workflow | Dispara | Banco | Chama | Serviços externos |
 |---|---|---|---|---|---|
 | 00 | Sistema - Aplicar SQL (GitHub) | webhook `POST /aplicar-sql` (GitHub Actions) | `rx_aplicar_sql` → `deploy_sql`, `config_segredos` | — | GitHub (quem chama) |
-| 01 | Sistema - Alerta de erro | falha em qualquer workflow (gatilho de erro do n8n) | depois do Telegram: `rx_central_falha_gravar` → `central_falhas` | — | Telegram |
+| 01 | Sistema - Alerta de erro | falha em qualquer workflow (gatilho de erro do n8n) | depois do Telegram: `rx_central_falha_gravar` → `central_falhas` | — | Telegram; se os dois bots falharem, e-mail pelo Resend para contato@rxsync.com.br (#84) |
 | 02 | Sistema - Notificações no Telegram | webhook `POST /notificar` (os workflows) e `POST /notificar-github` (GitHub Actions) | lê `config_segredos` (token do GitHub); depois do Telegram: `rx_central_aviso_gravar` → `central_avisos` (sem o texto) | — | Telegram |
 | 03 | Sistema - Limpeza de dados | todo dia às 3h13 (Brasília) | apaga em `respostas_preconsulta`, `agendamentos` (corta o briefing), `api_uso`, `relacionamento_envios`, `avisos_saida`, `avisos_teste_recebidos`, `api_envios` e, pela `rx_central_limpar` e pela `rx_painel_limpar`, nas tabelas da Central e da entrada do painel | — | — |
 | 04 | Sistema - Central do administrador | webhook `POST /central` (página `central/`) | `rx_central*` (ver [central](central.md)) | — | Telegram; o 52 como sub-workflow (Testar conversa, DEC-096); o nó Code "Conferir Face ID" usa o `crypto` do Node (`NODE_FUNCTION_ALLOW_BUILTIN=crypto`, DEC-095) |
@@ -56,6 +56,7 @@ flowchart LR
   ERR([Falha em qualquer workflow]) --> W01[01 Alerta de erro]
   W01 --> BS[Bot Sistema]
   BS -. falhou .-> BR[Bot reserva]
+  BR -. falhou .-> EM[E-mail pelo Resend<br/>contato@rxsync.com.br, #84]
   WF([Workflows 10 a 41]) -->|categoria e texto| W02[02 Notificações]
   GH([GitHub Actions]) -->|token de deploy| W02
   W02 --> BOTS[Bots: Vendas, Clientes,<br/>Financeiro, Alertas,<br/>Suporte, Painel, Sistema]
@@ -118,14 +119,7 @@ Só anotações; nada foi corrigido.
    (cabeçalho compartilhado), mas confunde quem procura onde a Evolution é usada.
 3. **Limpezas fora do 03.** O mini teste (90 dias) é apagado pelo próprio 40, a cada teste novo, e não pelo 03. Se o
    site parar de receber testes, os antigos não saem.
-4. **Memória que não está no repositório.** O 13 (resumo do dia, "uma vez por dia") e o 23 (vigia da conexão) guardam
-   estado na memória do próprio workflow no n8n. A cópia diária não guarda essa memória; não está claro se a
-   publicação de uma versão nova a apaga (se apagar, o resumo do dia pode sair duas vezes e a vigia "esquece" quem
-   estava fora do ar).
-5. **O `README.md` diz que o 01 "avisa no Telegram quando qualquer workflow falha".** O próprio 01 não tem workflow de
-   erro: se o Telegram falhar nos dois bots, a falha some sem aviso. (A falha no gatilho de um workflow, que também sumia,
-   foi corrigida com a Central, DEC-056.)
-6. **Limpezas do 03 em paralelo, sem "continuar se falhar".** Se uma das limpezas antigas falhar, as que vêm depois podem
+4. 5. 6. **Limpezas do 03 em paralelo, sem "continuar se falhar".** Se uma das limpezas antigas falhar, as que vêm depois podem
    não rodar. A da Central tem "continuar se falhar".
 
 ## Decisões

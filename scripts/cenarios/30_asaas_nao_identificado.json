@@ -1,0 +1,41 @@
+{
+  "_sobre": "Workflow 30, aviso do Asaas de uma cobrança que não é de nenhuma clínica (#83): a consulta filtrada não acha linha, mas o fluxo continua e o aviso vai para \"não identificado\", como antes.",
+  "inicio": "Ler cadastros (pagamento)",
+  "itens": [
+    {
+      "body": {
+        "event": "PAYMENT_CONFIRMED",
+        "payment": {
+          "id": "pay_x",
+          "externalReference": "CLI-NAO-EXISTE",
+          "customer": "cus_nada",
+          "value": 599,
+          "billingType": "PIX"
+        }
+      },
+      "headers": {}
+    }
+  ],
+  "fixos": {
+    "Webhook (Asaas)": [
+      {
+        "body": {
+          "event": "PAYMENT_CONFIRMED",
+          "payment": {
+            "id": "pay_x",
+            "externalReference": "CLI-NAO-EXISTE",
+            "customer": "cus_nada",
+            "value": 599,
+            "billingType": "PIX"
+          }
+        },
+        "headers": {}
+      }
+    ]
+  },
+  "ate": "Entender evento",
+  "_espera": [
+    "\"acao\":\"desconhecido\"",
+    "(não achei no cadastro)"
+  ]
+}

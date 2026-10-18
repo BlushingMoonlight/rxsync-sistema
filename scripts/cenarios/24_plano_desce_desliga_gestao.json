@@ -1,0 +1,18 @@
+{
+  "_sobre": "Workflow 24, troca de plano do Gestão para o Essencial (#75, DEC-102, sql/046): ao gravar plano = Essencial, o gatilho rx_cadastro_plano_desce desliga os botões do Gestão, menos o do recurso liberado em vigor (aqui, a fila de espera). (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE cadastro SET func_fila = 'SIM', func_documentos = 'SIM', pesquisa_ativa = 'SIM', func_retorno = 'SIM', assistente_dono_ativa = 'SIM' WHERE cliente_id = 'pag-ges'; INSERT INTO recursos_liberados (cliente_id, recurso, motivo) VALUES ('pag-ges', 'fila', 'cenário')\")",
+  "inicio": "Linha da assinatura",
+  "itens": [
+    {
+      "linha": {
+        "cliente_id": "pag-ges",
+        "plano": "Essencial",
+        "valor_mensal": "299"
+      }
+    }
+  ],
+  "ate": "Gravar assinatura",
+  "_espera": [
+    "[{\"plano\":\"Essencial\",\"func_fila\":\"SIM\",\"func_documentos\":\"\",\"pesquisa_ativa\":\"\",\"func_retorno\":\"\",\"assistente_dono_ativa\":\"\"}]"
+  ],
+  "_depois_sql": "SELECT plano, func_fila, func_documentos, pesquisa_ativa, func_retorno, assistente_dono_ativa FROM cadastro WHERE cliente_id = 'pag-ges'"
+}
