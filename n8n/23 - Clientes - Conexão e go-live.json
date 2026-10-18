@@ -1629,11 +1629,11 @@
       "name": "Registrar ação (painel)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
       "position": [
         -3360,
         1584
       ],
-      "onError": "continueRegularOutput",
       "parameters": {
         "operation": "executeQuery",
         "query": "-- Registro do painel (#102, sql/045): só o nome da ação, a clínica, a pessoa (pela sessão), por onde veio, o IP e o\n-- navegador. Nada do que foi visto ou digitado. Fica 12 meses (o 03 apaga depois).\nSELECT rx_painel_acao($1::text, $2::text, $3::text, $4::text, $5::text, $6::text);",
