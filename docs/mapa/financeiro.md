@@ -111,6 +111,7 @@ flowchart LR
 flowchart LR
   P([Painel: Horários › Pagamento]) -->|/pagamento-clinica| V[Validar pedido]
   W10([Workflow 10: consulta marcada]) -->|sub-workflow| C[Ler chave]
+  W24([Workflow 24: link pedido<br/>pela equipe, DEC-099]) -->|sub-workflow| C
   A([Asaas da clínica]) -->|/asaas-clinica?c=| T[Conferir token]
   R([A cada 15 min]) --> RO[Ler rotina]
   V --> L[Ler clínica] --> M1[Montar pedido]
@@ -131,6 +132,7 @@ flowchart LR
 | Painel | 32 (`/pagamento-clinica`) | `situacao`, `conectar` (a chave, o "li e concordo" dos Termos v4 e a versão) e `desconectar`. A clínica vem do `token_autoedicao`, pela `rx_pagamento_asaas_painel`. A chave nunca volta ao navegador. |
 | 32 "Falar com o Asaas" | Asaas da clínica | O único nó que chama o Asaas, com a lista fechada: `GET /myAccount/commercialInfo/` (só o nome da conta segue), `POST /paymentLinks`, `DELETE /paymentLinks/{id}`, `GET /payments/{id}`, `POST /webhooks`, `DELETE /webhooks/{id}`. O endereço (produção ou sandbox) sai do começo da chave. |
 | 32 (conectar) | `integracoes_pagamento`, `aceites_documentos` | Chave cifrada (`chave_integracao`), nome da conta, código do aviso, código público sorteado e o resumo sha256 do token; o aceite dos Termos v4 com IP e navegador. |
+| 24 | 32 (sub-workflow) | Desde a DEC-099, o link pedido pela equipe (nova consulta com a opção marcada, "Enviar link agora" ou o sim do dono ao assistente): o 24 manda `{cliente_id, lista: [{id, modo: 'asaas'}]}` pelo mesmo caminho do 10 e relê o link no banco (`rx_pagamento_equipe`). O 32 aceita só o 10 e o 24 (`callerIds`; o `verificar.mjs` confere). |
 | 10 | 32 (sub-workflow) | A lista do "Consultas para pagar". O 32 confere de novo no banco quais consultas são do modo Asaas e o valor (`rx_pagamento_asaas_preparar`), cria os links e devolve a lista com eles; grava em `pagamentos_consulta` (sem nome, telefone nem CPF). |
 | Asaas da clínica | 32 (`/asaas-clinica?c=`) | O aviso. "Conferir token" (`rx_pagamento_asaas_aviso`) não grava nada: token errado = 401; evento que não é de pagamento de um link nosso = 200 e descartado. Link nosso: o 32 relê o pagamento no Asaas e `rx_pagamento_asaas_confirmar` marca a consulta como paga (`pago_origem = 'asaas'`), ou `valor_diferente`, ou desfaz no estorno. Asaas fora do ar ao reler = 503 (o Asaas manda de novo). |
 | Relógio (15 min) | 32, Asaas da clínica | `rx_pagamento_asaas_rotina`: desativa links de consulta cancelada, paga por outro meio ou que já começou; cria antes o link das consultas das próximas 75 h que vão receber lembrete com link. |
@@ -184,3 +186,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-064](../decisoes.md#dec-064) · Plano e cobrança pela Central: fila do Asaas, foto diária, preço especial com combinado
 - [DEC-065](../decisoes.md#dec-065) · Cadastro, situação e links pela Central: cópia fixa do aceite, dados sensíveis à parte, suspensão com motivo
 - [DEC-092](../decisoes.md#dec-092) · Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31
+- [DEC-099](../decisoes.md#dec-099) · Link de pagamento para a consulta marcada pela equipe, só quando ela pede

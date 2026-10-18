@@ -1,0 +1,92 @@
+{
+  "_sobre": "Workflow 24, nova consulta com \"Enviar link de pagamento ao paciente\" marcada (DEC-099, sql/044): a clínica Essencial (pag-ess, link geral) lança uma consulta para a Paula, que não tem conversa na consulta nova. O 24 procura o contato pelo telefone (DDD + 8 finais, como o 11), acha a conversa na caixa 77 e manda o texto fixo do banco. Esperado: o link geral com a frase da clínica; no banco, pagamento_link_enviado_em marcado, a conversa guardada e 1 mensagem a mais na franquia. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE cadastro SET inbox_id_whatsapp = '77' WHERE cliente_id IN ('pag-ess', 'pag-ges')\")",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_criar",
+        "token": "PAGESSENCIALPAGESSENCIALPAG1",
+        "dados": {
+          "nome_paciente": "Paula Essencial",
+          "telefone_paciente": "(11) 97777-1001",
+          "servico": "Consulta",
+          "inicio": "2027-03-02T10:00:00-03:00",
+          "fim": "2027-03-02T10:30:00-03:00",
+          "observacoes": "",
+          "forcar": true,
+          "enviar_link": true
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Responder agenda (link)",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_criar",
+          "token": "PAGESSENCIALPAGESSENCIALPAG1",
+          "dados": {
+            "nome_paciente": "Paula Essencial",
+            "telefone_paciente": "(11) 97777-1001",
+            "servico": "Consulta",
+            "inicio": "2027-03-02T10:00:00-03:00",
+            "fim": "2027-03-02T10:30:00-03:00",
+            "observacoes": "",
+            "forcar": true,
+            "enviar_link": true
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026"
+        }
+      }
+    ]
+  },
+  "simular": {
+    "Buscar contato (equipe)": [
+      {
+        "payload": [
+          {
+            "id": 501,
+            "phone_number": "+5511977779999"
+          },
+          {
+            "id": 502,
+            "phone_number": "+5511977771001"
+          }
+        ]
+      }
+    ],
+    "Buscar conversas do contato (equipe)": [
+      {
+        "payload": [
+          {
+            "id": 9910,
+            "inbox_id": 12
+          },
+          {
+            "id": 9911,
+            "inbox_id": 77
+          }
+        ]
+      }
+    ],
+    "Enviar link (equipe)": [
+      {
+        "id": 4321
+      }
+    ]
+  },
+  "_espera": [
+    "Buscar contato (equipe) (simulado)",
+    "Enviar link (equipe) (simulado)",
+    "\"enviado\":true",
+    "Link de pagamento enviado ao paciente pelo WhatsApp.",
+    "{\"conversa_id\":\"9911\",\"conta_id\":\"1\",\"?column?\":true,\"enviadas\":1}"
+  ],
+  "_depois_sql": "SELECT g.conversa_id, g.conta_id, g.pagamento_link_enviado_em IS NOT NULL, u.enviadas FROM agendamentos g JOIN uso_mensagens u ON u.cliente_id = g.cliente_id WHERE g.cliente_id = 'pag-ess' AND g.inicio = '2027-03-02T10:00:00-03:00'"
+}

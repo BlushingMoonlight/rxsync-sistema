@@ -1,0 +1,71 @@
+{
+  "_sobre": "Workflow 24, nova consulta com o link marcado, mas o paciente não tem conversa no WhatsApp da clínica (DEC-099): a busca pelo telefone não acha o contato. Esperado: nada é enviado, a tela recebe \"não tem conversa no WhatsApp da clínica\" e a consulta continua sem pagamento_link_enviado_em. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE cadastro SET inbox_id_whatsapp = '77' WHERE cliente_id IN ('pag-ess', 'pag-ges')\")",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_criar",
+        "token": "PAGESSENCIALPAGESSENCIALPAG1",
+        "dados": {
+          "nome_paciente": "Paula Essencial",
+          "telefone_paciente": "(11) 97777-1001",
+          "servico": "Consulta",
+          "inicio": "2027-03-02T10:00:00-03:00",
+          "fim": "2027-03-02T10:30:00-03:00",
+          "observacoes": "",
+          "forcar": true,
+          "enviar_link": true
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Responder agenda (link)",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_criar",
+          "token": "PAGESSENCIALPAGESSENCIALPAG1",
+          "dados": {
+            "nome_paciente": "Paula Essencial",
+            "telefone_paciente": "(11) 97777-1001",
+            "servico": "Consulta",
+            "inicio": "2027-03-02T10:00:00-03:00",
+            "fim": "2027-03-02T10:30:00-03:00",
+            "observacoes": "",
+            "forcar": true,
+            "enviar_link": true
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026"
+        }
+      }
+    ]
+  },
+  "simular": {
+    "Buscar contato (equipe)": [
+      {
+        "payload": [
+          {
+            "id": 501,
+            "phone_number": "+5521977771001"
+          }
+        ]
+      }
+    ]
+  },
+  "_espera": [
+    "\"enviado\":false",
+    "não tem conversa no WhatsApp da clínica",
+    "[{\"?column?\":false,\"count\":\"0\"}]"
+  ],
+  "_nao_espera": [
+    "Enviar link (equipe)",
+    "Buscar conversas do contato (equipe)"
+  ],
+  "_depois_sql": "SELECT g.pagamento_link_enviado_em IS NOT NULL, (SELECT count(*) FROM uso_mensagens u WHERE u.cliente_id = 'pag-ess') FROM agendamentos g WHERE g.cliente_id = 'pag-ess' AND g.inicio = '2027-03-02T10:00:00-03:00'"
+}

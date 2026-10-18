@@ -3,7 +3,7 @@
 [← Mapa](README.md)
 
 Todas as tabelas e funções do Postgres da RXSync, de onde vem cada uma (`sql/historico/`, `instalacao/` e `sql/001` a
-`sql/043`), quem lê, quem grava e como elas se ligam.
+`sql/044`), quem lê, quem grava e como elas se ligam.
 
 **Como ler:**
 
@@ -335,6 +335,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `rx_agenda_pago` | Marca e desmarca a consulta como paga | 037 | 24 (`agenda_pago`); `rx_pagamento_asaas_confirmar` |
 | `rx_agenda_importar`, `rx_agenda_importacao_desfazer`, `rx_agenda_importacoes` | Importação da agenda (DEC-093): prévia e gravação de até 500 linhas, desfazer em 7 dias, lista | 039 | 24 |
 | `rx_pagamento_dados` | O que vale para o pagamento da consulta: `{modo: asaas \| fixo, link, valor}` (DEC-092); a `rx_pagamento_link` passa a ler dela | 038 | `rx_pagamento_link`, `rx_pagamento_a_enviar`, funções do 32 |
+| `rx_pagamento_equipe`, `rx_pagamento_mensagem`, `rx_pagamento_equipe_marcar` | Link de pagamento pedido pela equipe (DEC-099): se pode mandar agora (pela `rx_pagamento_dados`, com o motivo quando não pode), o texto fixo igual ao do 10 e onde mandar; depois do envio, marca `pagamento_link_enviado_em` só com o aceite do Chatwoot, guarda a conversa e conta 1 enviada em `uso_mensagens` | 044 | 24 (`agenda_criar` com `enviar_link`, `agenda_pagamento_enviar`) |
 | `rx_valor_dinheiro` | "350", "350,00" ou "350.00" para número, sem dar erro | 038 | `rx_pagamento_dados` |
 | `rx_pagamento_asaas_painel`, `rx_pagamento_asaas_situacao`, `rx_pagamento_asaas_conectar`, `rx_pagamento_asaas_desconectar`, `rx_pagamento_asaas_ambiente` | Painel do Asaas da clínica: achar pelo token, situação (sem a chave), conectar (chave cifrada + aceite), desconectar | 038 | 32 |
 | `rx_pagamento_asaas_preparar`, `rx_pagamento_asaas_links`, `rx_pagamento_asaas_erro` | Links das consultas pedidos pelo 10: confere o modo e o valor no banco, grava os links, guarda o erro do Asaas | 038 | 32 |
@@ -502,6 +503,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-076](../decisoes.md#dec-076) · Medição da prospecção: o que cada mensagem guarda, funil e classificação sem telefone
 - [DEC-091](../decisoes.md#dec-091) · Link de pagamento fixo, marcação de "paga" e filtro de não pagas
 - [DEC-092](../decisoes.md#dec-092) · Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31
+- [DEC-099](../decisoes.md#dec-099) · Link de pagamento para a consulta marcada pela equipe, só quando ela pede
 - [DEC-093](../decisoes.md#dec-093) · Importação da agenda por planilha, no molde da DEC-040
 - [DEC-095](../decisoes.md#dec-095) · Central com Face ID (passkey): dois fatores sem digitar, senha de novo no nível 3 depois de 12 horas
 - [DEC-096](../decisoes.md#dec-096) · Prompt da prospecção inteiro: ver, editar o texto da campanha, testar a conversa e trava de preço

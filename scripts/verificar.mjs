@@ -154,6 +154,12 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   if (/^24 - /.test(w.name)) {
     const m = String(w.nodes.find(n => n.name === 'Montar consulta agenda')?.parameters?.jsCode || '');
     const bloco = (m.match(/a === 'agenda_importar'\) \{([\s\S]*?)\} else if/) || [])[1] || '';
+    // Link de pagamento pedido pela equipe (DEC-099): o texto e o link vêm só do banco (rx_pagamento_equipe, sql/044),
+    // nunca da página; e a marcação só acontece depois do envio, com o aceite do Chatwoot.
+    const envio = String(w.nodes.find(n => n.name === 'Montar envio (equipe)')?.parameters?.jsCode || '');
+    if (!envio || /\$\('(Porteiro|Webhook|Achar pelo token|Montar consulta agenda)'\)|dados/.test(envio)) erro(`${f}: o "Montar envio (equipe)" só pode usar o que veio da rx_pagamento_equipe (DEC-099)`);
+    if (String(w.nodes.find(n => n.name === 'Enviar link (equipe)')?.parameters?.bodyParameters?.parameters?.[0]?.value || '') !== '={{ $json.texto }}') erro(`${f}: o "Enviar link (equipe)" manda só o texto do "Montar envio (equipe)" (DEC-099)`);
+    if (!/rx_pagamento_equipe_marcar/.test(String(w.nodes.find(n => n.name === 'Marcar link enviado (equipe)')?.parameters?.query || '')) || (w.connections['Enviar link (equipe)']?.main?.[0]?.[0]?.node) !== 'Marcar link enviado (equipe)') erro(`${f}: depois do "Enviar link (equipe)" vem o "Marcar link enviado (equipe)" com a rx_pagamento_equipe_marcar (DEC-099)`);
     if (!bloco) erro(`${f}: não achei a ação agenda_importar no "Montar consulta agenda"`);
     else if (/JSON\.stringify\(d\.linhas|\.\.\.l\b|Object\.assign/.test(bloco)) erro(`${f}: a agenda_importar só pode passar as colunas da lista fechada, nunca a linha inteira (DEC-093)`);
   }
@@ -164,7 +170,8 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   if (/^32 - /.test(w.name)) {
     const st = w.settings || {};
     if (st.saveDataSuccessExecution !== 'none' || st.saveDataErrorExecution !== 'none' || st.saveManualExecutions !== false) erro(`${f}: o 32 não pode guardar execuções (a chave da clínica passa pelos nós)`);
-    if (st.callerPolicy !== 'workflowsFromAList' || String(st.callerIds || '') !== 'E8eqfRbvvWH5c4Cb') erro(`${f}: o 32 só pode ser chamado pelo workflow 10 (callerPolicy workflowsFromAList e callerIds = id do 10)`);
+    // Quem chama o 32: o 10 (link da IA) e, desde a DEC-099, o 24 (link pedido pela equipe). Ninguém mais.
+    if (st.callerPolicy !== 'workflowsFromAList' || String(st.callerIds || '') !== 'E8eqfRbvvWH5c4Cb,StNMIaFCMLq9KHJM') erro(`${f}: o 32 só pode ser chamado pelos workflows 10 e 24 (callerPolicy workflowsFromAList e callerIds = ids do 10 e do 24)`);
     for (const n of w.nodes) {
       if (/httpRequest/i.test(n.type)) erro(`${f}: o 32 não usa nó HTTP; só o "Falar com o Asaas" fala com o Asaas`);
       if (Object.values(n.credentials || {}).some(c => /asaas/i.test(String(c.name || '')))) erro(`${f}: o nó "${n.name}" usa uma credencial do Asaas da RXSync; o 32 usa só a chave da clínica`);

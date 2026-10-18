@@ -32,7 +32,7 @@
         416
       ],
       "parameters": {
-        "jsCode": "\nconst b = $json.body || {};\nconst origem = $json.headers?.['x-rxsync-origem'] || '';\nconst acao = String(b.acao || '').trim();\n\nif (origem !== 'rxsync-site-2026')\n  return [{ json: { ok: false, mensagem: 'Requisição não reconhecida.', _parar: true } }];\n\nif (!['abrir', 'salvar', 'reenviar', 'agenda_listar', 'agenda_criar', 'agenda_editar', 'agenda_cancelar', 'agenda_excluir', 'agenda_excluir_cancelados', 'agenda_documentos', 'agenda_documento_excluir', 'agenda_fila', 'agenda_avaliacoes', 'agenda_visto', 'agenda_pago', 'agenda_importar', 'agenda_importacoes', 'agenda_importacao_desfazer', 'agenda_grade_listar', 'agenda_grade_salvar', 'agenda_feriados_ver', 'agenda_feriados_salvar', 'agenda_medicos_listar', 'agenda_medico_salvar', 'agenda_medico_ativo', 'agenda_tipo_salvar', 'agenda_tipo_ativo', 'agenda_grade_medico_salvar', 'agenda_medico_funcao', 'agenda_preconsulta_listar', 'agenda_pergunta_salvar', 'agenda_pergunta_ativo', 'paciente_listar', 'paciente_ver', 'paciente_salvar', 'paciente_duplicados', 'paciente_juntar', 'paciente_excluir', 'paciente_nao_contatar', 'paciente_importar', 'paciente_importacao_desfazer', 'paciente_importacoes', 'indicadores', 'assinatura_ver', 'assinatura_trocar_plano', 'assinatura_cancelar', 'assinatura_desistir', 'assinatura_pedido', 'assinatura_pagar_teste', 'conexao_pedir'].includes(acao))\n  return [{ json: { ok: false, mensagem: 'Ação inválida.', _parar: true } }];\n\nif (acao === 'reenviar') {\n  const email = String(b.email || '').trim().toLowerCase();\n  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))\n    return [{ json: { ok: false, mensagem: 'Digite um e-mail válido.', _parar: true } }];\n  // IP de quem pediu, para o limite do reenviar (DEC-094, rx_painel_reenvio).\n  const h = $json.headers || {};\n  const ip = String(h['x-real-ip'] || String(h['x-forwarded-for'] || '').split(',')[0] || '').trim().slice(0, 60);\n  return [{ json: { ok: true, acao, email, ip, _parar: false } }];\n}\n\n// DEC-097 (sql/042): a clínica vem da sessão do painel (cabeçalho x-rxsync-painel, depois de entrar com e-mail e senha)\n// ou do token do link antigo, enquanto ele valer (até a clínica criar a senha). Os workflows 10, 13 e 26 mandam o token\n// lido do banco. Quem confere os dois é a rx_painel_token, em \"Ler cadastros\".\nconst token = String(b.token || '').trim();\nconst sessao = String(($json.headers || {})['x-rxsync-painel'] || '').trim();\nif (!/^[0-9a-f]{64}$/.test(sessao) && !/^[A-Za-z0-9]{28}$/.test(token))\n  return [{ json: { ok: false, entrar: true, mensagem: 'Entre no painel com o seu e-mail e a senha.', _parar: true } }];\n\nreturn [{ json: { ok: true, acao, token, sessao, dados: b.dados || {}, _parar: false } }];\n"
+        "jsCode": "\nconst b = $json.body || {};\nconst origem = $json.headers?.['x-rxsync-origem'] || '';\nconst acao = String(b.acao || '').trim();\n\nif (origem !== 'rxsync-site-2026')\n  return [{ json: { ok: false, mensagem: 'Requisição não reconhecida.', _parar: true } }];\n\nif (!['abrir', 'salvar', 'reenviar', 'agenda_listar', 'agenda_criar', 'agenda_editar', 'agenda_cancelar', 'agenda_excluir', 'agenda_excluir_cancelados', 'agenda_documentos', 'agenda_documento_excluir', 'agenda_fila', 'agenda_avaliacoes', 'agenda_visto', 'agenda_pago', 'agenda_pagamento_enviar', 'agenda_importar', 'agenda_importacoes', 'agenda_importacao_desfazer', 'agenda_grade_listar', 'agenda_grade_salvar', 'agenda_feriados_ver', 'agenda_feriados_salvar', 'agenda_medicos_listar', 'agenda_medico_salvar', 'agenda_medico_ativo', 'agenda_tipo_salvar', 'agenda_tipo_ativo', 'agenda_grade_medico_salvar', 'agenda_medico_funcao', 'agenda_preconsulta_listar', 'agenda_pergunta_salvar', 'agenda_pergunta_ativo', 'paciente_listar', 'paciente_ver', 'paciente_salvar', 'paciente_duplicados', 'paciente_juntar', 'paciente_excluir', 'paciente_nao_contatar', 'paciente_importar', 'paciente_importacao_desfazer', 'paciente_importacoes', 'indicadores', 'assinatura_ver', 'assinatura_trocar_plano', 'assinatura_cancelar', 'assinatura_desistir', 'assinatura_pedido', 'assinatura_pagar_teste', 'conexao_pedir'].includes(acao))\n  return [{ json: { ok: false, mensagem: 'Ação inválida.', _parar: true } }];\n\nif (acao === 'reenviar') {\n  const email = String(b.email || '').trim().toLowerCase();\n  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))\n    return [{ json: { ok: false, mensagem: 'Digite um e-mail válido.', _parar: true } }];\n  // IP de quem pediu, para o limite do reenviar (DEC-094, rx_painel_reenvio).\n  const h = $json.headers || {};\n  const ip = String(h['x-real-ip'] || String(h['x-forwarded-for'] || '').split(',')[0] || '').trim().slice(0, 60);\n  return [{ json: { ok: true, acao, email, ip, _parar: false } }];\n}\n\n// DEC-097 (sql/042): a clínica vem da sessão do painel (cabeçalho x-rxsync-painel, depois de entrar com e-mail e senha)\n// ou do token do link antigo, enquanto ele valer (até a clínica criar a senha). Os workflows 10, 13 e 26 mandam o token\n// lido do banco. Quem confere os dois é a rx_painel_token, em \"Ler cadastros\".\nconst token = String(b.token || '').trim();\nconst sessao = String(($json.headers || {})['x-rxsync-painel'] || '').trim();\nif (!/^[0-9a-f]{64}$/.test(sessao) && !/^[A-Za-z0-9]{28}$/.test(token))\n  return [{ json: { ok: false, entrar: true, mensagem: 'Entre no painel com o seu e-mail e a senha.', _parar: true } }];\n\nreturn [{ json: { ok: true, acao, token, sessao, dados: b.dados || {}, _parar: false } }];\n"
       }
     },
     {
@@ -677,7 +677,7 @@
         704
       ],
       "parameters": {
-        "jsCode": "// Quem fez a alteração na agenda (origem do aviso de evento, item 31): a API (workflow 26) e o assistente do dono\n// (workflow 13) dizem no corpo; o resto é o painel. Só esses três valores, nunca texto livre.\nconst ORIGEM_AGENDA = ['api', 'assistente'].includes(String((($('Webhook').first().json || {}).body || {}).origem || '')) ? String($('Webhook').first().json.body.origem) : 'painel';\n// Monta UMA consulta parametrizada por ação. cliente_id vem do token já validado, nunca do navegador.\nconst c = $input.first().json, a = c.acao, d = c.dados || {}, cid = c.cliente_id;\nconst iso = v => { const s = String(v || ''); return /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2})?([+-]\\d{2}:\\d{2}|Z)$/.test(s) ? s : null; };\nconst t = (v, m) => String(v == null ? '' : v).trim().slice(0, m);\n// Código que cabe no bigint do banco (até 9223372036854775807). Maior que isso é id inválido (resposta \"dados\"), em vez de quebrar a consulta.\nconst id = /^\\d+$/.test(String(d.id || '')) && BigInt(String(d.id)) <= BigInt('9223372036854775807') ? String(d.id) : null;\n// fuso da clínica (cadastro); só valores da lista entram no SQL\nconst FUSOS = ['America/Sao_Paulo', 'America/Cuiaba', 'America/Manaus', 'America/Rio_Branco', 'America/Noronha'];\nconst fz = String((c.editaveis && c.editaveis.fuso_horario) || '');\nconst TZ = \"'\" + (FUSOS.includes(fz) ? fz : 'America/Sao_Paulo') + \"'\";\nconst loc = x => `(${x}::timestamptz AT TIME ZONE ${TZ})`;\n// o horário [i, f] cabe inteiro dentro de uma faixa da grade deste cliente, no mesmo dia\nconst naGrade = (i, f) => `EXISTS (SELECT 1 FROM grade_horarios g WHERE g.cliente_id=$1::text AND g.dia_semana=EXTRACT(DOW FROM ${loc(i)})::int AND ${loc(i)}::time >= g.hora_inicio AND ${loc(f)}::time <= g.hora_fim AND ${loc(i)}::date = ${loc(f)}::date)`;\nconst RES = \"json_build_object('ok',EXISTS(SELECT 1 FROM r),'erro',CASE WHEN EXISTS(SELECT 1 FROM r) THEN NULL WHEN NOT (SELECT na_grade FROM chk) THEN 'fora_da_grade' ELSE 'conflito' END)\";\nlet query = \"SELECT json_build_object('ok',false,'erro','dados') AS data;\", params = [];\nconst dados = () => ({ nome: t(d.nome_paciente, 120), tel: t(d.telefone_paciente, 30), serv: t(d.servico, 120), ini: iso(d.inicio), fim: iso(d.fim), obs: t(d.observacoes, 500), forcar: d.forcar === true });\n// Agenda por médico (Projeto 1, Lote 3a). Gravar médico, tipo de consulta, grade ou liga/desliga por médico\n// é só do Gestão Inteligente: o servidor recusa no Essencial, mesmo que o navegador mande.\nconst ess = (c.recursos || {}).medicos !== true;        // agenda por médico (rx_recursos, sql/029)\nconst essPre = (c.recursos || {}).preconsulta !== true; // perguntas antes de agendar (rx_recursos, sql/029)\nconst NEGA_PLANO = \"SELECT json_build_object('ok',false,'erro','plano','mensagem',$1::text) AS data;\";\nconst MSG_PLANO = 'A agenda por médico faz parte do plano Gestão Inteligente. Você pode mudar de plano em Conta › Plano e pagamento.';\n// Funções que ligam/desligam por médico e o padrão quando não há linha em funcoes_medico.\n// paga_consultorio (DEC-091): ligado = a IA não manda o link de pagamento para as consultas deste médico.\nconst FUNCOES_MEDICO = { agendamento: true, paga_consultorio: false };\nconst temMed = Object.prototype.hasOwnProperty.call(d, 'medico_id');\nconst medTxt = String(d.medico_id == null ? '' : d.medico_id).trim();\nconst mid = /^\\d{1,15}$/.test(medTxt) ? medTxt : '';\nconst medRuim = medTxt !== '' && !mid;\n// Tipo de consulta (Lote 3b, item 24): código de tipos_consulta, sempre de um médico. Com tipo, o fim é calculado\n// aqui no servidor pela duração do tipo (o fim enviado é ignorado). No modo médicos, médico com tipos exige o tipo\n// (menos BLOQUEIO) quando o pedido traz o campo do tipo (a tela sempre traz; o assistente do dono passa a trazer\n// no PR dele). Consultas antigas sem tipo continuam valendo.\nconst temTipo = Object.prototype.hasOwnProperty.call(d, 'tipo_consulta_id');\nconst tipoTxt = String(d.tipo_consulta_id == null ? '' : d.tipo_consulta_id).trim();\nconst tid = /^\\d{1,15}$/.test(tipoTxt) ? tipoTxt : '';\nconst tipoRuim = tipoTxt !== '' && !tid;\n// O médico tem tipos ativos? (n = número do parâmetro com o código do médico)\nconst temTipos = n => `EXISTS (SELECT 1 FROM tipos_consulta t WHERE t.cliente_id=$1::text AND t.medico_id=NULLIF($${n}::text,'')::bigint AND t.ativo)`;\n// Faixas da grade: dia 0–6, HH:MM, fim depois do início, sem sobreposição no mesmo dia. null = inválida.\nconst lerGrade = lista => {\n  const hh = /^([01]\\d|2[0-3]):[0-5]\\d$/;\n  if (!Array.isArray(lista) || lista.length > 70) return null;\n  const grade = [];\n  for (const g of lista) {\n    const dia = Number(g && g.dia), ini = String((g && g.inicio) || ''), fim = String((g && g.fim) || '');\n    if (!Number.isInteger(dia) || dia < 0 || dia > 6 || !hh.test(ini) || !hh.test(fim) || fim <= ini) return null;\n    grade.push({ dia, inicio: ini, fim });\n  }\n  for (let i = 0; i < grade.length; i++) for (let j = i + 1; j < grade.length; j++)\n    if (grade[i].dia === grade[j].dia && grade[i].inicio < grade[j].fim && grade[j].inicio < grade[i].fim) return null;\n  return grade;\n};\n// Médico ativo desta clínica (vazio = sem médico, vale para a clínica inteira).\nconst medOk = n => `($${n}::text = '' OR EXISTS (SELECT 1 FROM medicos m WHERE m.cliente_id=$1::text AND m.id=NULLIF($${n}::text,'')::bigint AND m.ativo))`;\n// Agenda por médico (PR 3): o modo é decidido no banco (rx_modo_medicos). No modo, consulta nova exige médico\n// (menos BLOQUEIO), a grade é a do médico (rx_na_grade) e só ocupa a consulta dele ou a sem médico (rx_ocupado).\nconst MODO = \"rx_modo_medicos($1::text)\";\nconst RESN = \"json_build_object('ok',EXISTS(SELECT 1 FROM r),'erro',CASE WHEN EXISTS(SELECT 1 FROM r) THEN NULL WHEN NOT (SELECT med_exigido FROM chk) THEN 'medico_obrigatorio' WHEN NOT (SELECT na_grade FROM chk) THEN 'fora_da_grade' ELSE 'conflito' END)\";\nconst RESM = \"json_build_object('ok',EXISTS(SELECT 1 FROM r),'erro',CASE WHEN EXISTS(SELECT 1 FROM r) THEN NULL WHEN NOT (SELECT med_ok FROM chk) THEN 'medico' WHEN NOT (SELECT tipo_ok FROM chk) THEN 'tipo' WHEN NOT (SELECT med_exigido FROM chk) THEN 'medico_obrigatorio' WHEN NOT (SELECT tipo_exigido FROM chk) THEN 'tipo_obrigatorio' WHEN NOT (SELECT na_grade FROM chk) THEN 'fora_da_grade' ELSE 'conflito' END)\";\n// Paciente (itens 14 e 16, sempre ligados, todos os planos): a consulta gravada pelo painel (e pelo assistente do\n// dono, que passa por aqui) fica ligada ao paciente, achado pela clínica + telefone (DDD + 8 finais, rx_tel_chave) +\n// nome, como na IA (wf10) e no sql/008; sem paciente igual, cria um. Bloqueio e telefone sem DDD não viram paciente.\n// pe = paciente existente; pn = paciente novo, criado só quando a consulta vai mesmo ser gravada (cond = a mesma\n// condição da gravação). A resposta do painel não muda. O paciente novo já nasce com conversou_em quando o telefone\n// já conversou com a clínica (rx_tel_conversou_em, sql/026): sem isso, o workflow 14 não manda aviso a ele.\nconst pacOk = (nome, tel, serv) => `${serv}::text <> 'BLOQUEIO' AND rx_tel_chave(${tel}::text) IS NOT NULL AND btrim(${nome}::text) <> ''`;\nconst pacCte = (nome, tel, serv, cond) => `pe AS (SELECT p.paciente_id FROM pacientes p WHERE p.cliente_id=$1::text AND ${pacOk(nome, tel, serv)} AND lower(btrim(p.nome))=lower(btrim(${nome}::text)) AND rx_tel_chave(p.telefone)=rx_tel_chave(${tel}::text) ORDER BY p.criado_em LIMIT 1), pn AS (INSERT INTO pacientes (paciente_id,cliente_id,telefone,nome,conversou_em) SELECT rx_novo_paciente_id(),$1::text,regexp_replace(${tel}::text,'\\\\D','','g'),btrim(${nome}::text),rx_tel_conversou_em($1::text,${tel}::text) FROM chk WHERE ${cond} AND ${pacOk(nome, tel, serv)} AND NOT EXISTS (SELECT 1 FROM pe) RETURNING paciente_id)`;\nconst PAC = \"COALESCE((SELECT paciente_id FROM pe),(SELECT paciente_id FROM pn))\";\n// Remarcar: só religa o paciente se o nome ou o telefone (DDD + 8 finais) mudarem; senão a consulta mantém o dela.\nconst MUD = \"mud AS (SELECT (lower(btrim(z.nome_paciente)) IS DISTINCT FROM lower(btrim($3::text)) OR rx_tel_chave(z.telefone_paciente) IS DISTINCT FROM rx_tel_chave($4::text)) AS v FROM agendamentos z WHERE z.cliente_id=$1::text AND z.id=$2::bigint)\";\nconst COLS = \"a.id,a.nome_paciente,a.telefone_paciente,a.servico,a.inicio,a.fim,a.status,a.criado_por,a.briefing,a.observacoes,a.visto,a.presenca_confirmada,a.origem_externa,a.externo_plataforma,(a.externo_id IS NOT NULL) AS no_externo,a.medico_id,a.tipo_consulta_id,a.pago_em,a.pago_origem,a.pagamento_link_enviado_em\";\n// Pré-consulta (Projeto 1, Lote 4, itens 28 a 30): a lista da agenda traz as respostas do paciente em \"preconsulta\"\n// ([{pergunta, resposta}]), SÓ na consulta que tem respostas. Sem respostas, a linha sai exatamente como antes.\nconst COLS_T = COLS.split(',').map(x => 't.' + (x.match(/ AS (\\w+)$/) || x.match(/^a\\.(\\w+)$/))[1]).join(',');\nconst PRE_COL = \"(SELECT json_agg(json_build_object('pergunta',rp.pergunta_texto,'resposta',rp.resposta) ORDER BY rp.id) FROM respostas_preconsulta rp WHERE rp.cliente_id=$1::text AND rp.agendamento_id=a.id) AS preconsulta\";\nconst LISTA = sub => `SELECT COALESCE(json_agg(CASE WHEN t.preconsulta IS NULL THEN (SELECT row_to_json(x) FROM (SELECT ${COLS_T}) x) ELSE row_to_json(t) END ORDER BY t.inicio),'[]'::json) AS data FROM (${sub}) t;`;\n// Perguntas antes de agendar: só do Gestão Inteligente (o servidor recusa no Essencial). Até PRE_LIMITE perguntas\n// ATIVAS por tipo de consulta (e até PRE_LIMITE gerais). Os limites de texto vão para a tela na lista.\nconst PRE_ACOES = ['agenda_preconsulta_listar', 'agenda_pergunta_salvar', 'agenda_pergunta_ativo'];\nconst MSG_PRE = 'As perguntas antes de agendar fazem parte do plano Gestão Inteligente. Você pode mudar de plano em Conta › Plano e pagamento.';\nconst PRE_LIMITE = 10, PRE_TEXTO = 300, PRE_RESPOSTA = 500;\n\nif (a === 'agenda_listar' && d.nao_pagas === true) {\n  // Filtro \"Só as não pagas\" (DEC-091): consultas confirmadas sem pagamento, passadas e futuras, sem bloqueios. Com\n  // período, só nele; sem período, dos últimos 180 dias em diante. Nada cancela sozinho: é só uma lista.\n  const de = iso(d.de), ate = iso(d.ate);\n  const NP = \"a.cliente_id=$1::text AND a.status='confirmado' AND a.pago_em IS NULL AND COALESCE(a.servico,'')<>'BLOQUEIO'\";\n  if (de && ate) {\n    query = LISTA(`SELECT ${COLS},${PRE_COL} FROM agendamentos a WHERE ${NP} AND a.inicio >= $2::timestamptz AND a.inicio < $3::timestamptz ORDER BY a.inicio LIMIT 2000`);\n    params = [cid, de, ate];\n  } else {\n    query = LISTA(`SELECT ${COLS},${PRE_COL} FROM agendamentos a WHERE ${NP} AND a.inicio >= now() - interval '180 days' ORDER BY a.inicio LIMIT 2000`);\n    params = [cid];\n  }\n} else if (a === 'agenda_importar') {\n  // Importação da agenda (DEC-093, sql/039): todos os planos. O arquivo é lido no aparelho; só chegam as colunas da lista\n  // fechada abaixo (nada clínico). Lotes de até 500 linhas; gravar = false é a prévia.\n  const linhas = Array.isArray(d.linhas) ? d.linhas.slice(0, 501).map(l => ({\n    linha: String((l || {}).linha || '').slice(0, 10), inicio: t((l || {}).inicio, 16), fim: t((l || {}).fim, 16),\n    duracao_min: t((l || {}).duracao_min, 3), nome: t((l || {}).nome, 120), telefone: t((l || {}).telefone, 30),\n    servico: t((l || {}).servico, 80), medico_id: t((l || {}).medico_id, 15), tipo_id: t((l || {}).tipo_id, 15),\n    codigo: t((l || {}).codigo, 80), cancelada: (l || {}).cancelada === true, paga: (l || {}).paga === true })) : null;\n  const imp = /^\\d{1,15}$/.test(String(d.importacao_id || '')) ? String(d.importacao_id) : null;\n  if (linhas && typeof d.gravar === 'boolean') {\n    query = \"SELECT rx_agenda_importar($1::text, $2::jsonb, $3::boolean, $4::bigint, $5::boolean, $6::text) AS data;\";\n    params = [cid, JSON.stringify(linhas), String(d.gravar), imp, String(d.lembretes === true), d.sistema === 'reservio' ? 'reservio' : 'outro'];\n  }\n} else if (a === 'agenda_importacoes') {\n  query = \"SELECT rx_agenda_importacoes($1::text) AS data;\"; params = [cid];\n} else if (a === 'agenda_importacao_desfazer' && id) {\n  query = \"SELECT rx_agenda_importacao_desfazer($1::text, $2::bigint) AS data;\"; params = [cid, id];\n} else if (a === 'agenda_pago' && id && typeof d.pago === 'boolean') {\n  // Marca ou desmarca a consulta como paga (DEC-091). É só um registro da clínica: nada cancela sozinho. A origem é\n  // sempre 'painel' (o assistente do dono e a API não marcam pagamento).\n  query = \"SELECT rx_agenda_pago($1::text,$2::bigint,$3::boolean,'painel') AS data;\"; params = [cid, id, String(d.pago)];\n} else if (a === 'agenda_listar') {\n  const de = iso(d.de), ate = iso(d.ate);\n  if (de && ate) {\n    query = LISTA(`SELECT ${COLS},${PRE_COL} FROM agendamentos a WHERE a.cliente_id=$1::text AND a.inicio >= $2::timestamptz AND a.inicio < $3::timestamptz ORDER BY a.inicio LIMIT 2000`);\n    params = [cid, de, ate];\n  } else {\n    query = LISTA(`SELECT ${COLS},${PRE_COL} FROM agendamentos a WHERE a.cliente_id=$1::text AND a.inicio >= now() - interval '90 days' ORDER BY a.inicio LIMIT 500`);\n    params = [cid];\n  }\n} else if (a === 'agenda_visto' && id) {\n  query = \"WITH u AS (UPDATE agendamentos SET visto=true WHERE cliente_id=$1::text AND id=$2::bigint RETURNING id) SELECT json_build_object('ok',true) AS data;\"; params = [cid, id];\n} else if (a === 'agenda_cancelar' && id) {\n  query = \"WITH u AS (UPDATE agendamentos SET status='cancelado', visto=true, alterado_por='\" + ORIGEM_AGENDA + \"', alterado_em=clock_timestamp() WHERE cliente_id=$1::text AND id=$2::bigint RETURNING id) SELECT json_build_object('ok',EXISTS(SELECT 1 FROM u)) AS data;\"; params = [cid, id];\n} else if (a === 'agenda_excluir' && id) {\n  // Só apaga o que já está cancelado. Consulta ativa precisa ser cancelada antes.\n  query = \"WITH d AS (DELETE FROM agendamentos WHERE cliente_id=$1::text AND id=$2::bigint AND status='cancelado' RETURNING id) SELECT json_build_object('ok',EXISTS(SELECT 1 FROM d),'n',(SELECT count(*) FROM d)) AS data;\"; params = [cid, id];\n} else if (a === 'agenda_excluir_cancelados') {\n  query = \"WITH d AS (DELETE FROM agendamentos WHERE cliente_id=$1::text AND status='cancelado' RETURNING id) SELECT json_build_object('ok',true,'n',(SELECT count(*) FROM d)) AS data;\"; params = [cid];\n} else if (a === 'agenda_documentos') {\n  // Documentos e fotos que os pacientes mandaram e a assistente leu (plano Gestão para cima).\n  query = \"SELECT COALESCE(json_agg(t ORDER BY t.recebido_em DESC),'[]'::json) AS data FROM (SELECT id, nome_contato, telefone, tipo, resumo, dados, arquivo_url, recebido_em FROM documentos_recebidos WHERE cliente_id=$1::text ORDER BY recebido_em DESC LIMIT 200) t;\"; params = [cid];\n} else if (a === 'agenda_fila') {\n  // Com o médico preferido (vazio = tanto faz; como no workflow 11, só vale no modo médicos e com o médico ativo na agenda) e, na vaga oferecida, o médico e o tipo de consulta dela (nomes, da mesma clínica).\n  query = \"SELECT COALESCE(json_agg(t ORDER BY t.criado_em),'[]'::json) AS data FROM (SELECT f.nome, f.servico, f.preferencia, f.status, f.criado_em, f.vaga_inicio, mp.nome AS medico_preferido, mv.nome AS vaga_medico, tv.nome AS vaga_tipo FROM fila_espera f CROSS JOIN (SELECT rx_modo_medicos($1::text) AS modo) mm LEFT JOIN medicos mp ON mp.id=f.medico_pref_id AND mp.cliente_id=f.cliente_id AND mm.modo AND rx_medico_agenda(f.cliente_id, f.medico_pref_id) LEFT JOIN medicos mv ON mv.id=f.vaga_medico_id AND mv.cliente_id=f.cliente_id LEFT JOIN tipos_consulta tv ON tv.id=f.vaga_tipo_id AND tv.cliente_id=f.cliente_id WHERE f.cliente_id=$1::text AND f.status IN ('aguardando','oferecida') ORDER BY f.criado_em LIMIT 100) t;\"; params = [cid];\n} else if (a === 'agenda_avaliacoes') {\n  // Item 39: com o código do paciente e as notas anteriores dele (até 5, da mais nova para a mais antiga).\n  query = \"SELECT COALESCE(json_agg(t ORDER BY t.pesquisa_respondida_em DESC),'[]'::json) AS data FROM (SELECT a.paciente_id, a.nome_paciente, a.servico, a.inicio, a.pesquisa_nota, a.pesquisa_comentario, a.pesquisa_respondida_em, COALESCE((SELECT json_agg(json_build_object('nota',b.pesquisa_nota,'respondida_em',b.pesquisa_respondida_em) ORDER BY b.pesquisa_respondida_em DESC) FROM (SELECT b.pesquisa_nota, b.pesquisa_respondida_em FROM agendamentos b WHERE b.cliente_id=a.cliente_id AND b.paciente_id=a.paciente_id AND b.id<>a.id AND b.pesquisa_nota IS NOT NULL AND b.pesquisa_respondida_em < a.pesquisa_respondida_em ORDER BY b.pesquisa_respondida_em DESC LIMIT 5) b),'[]'::json) AS anteriores FROM agendamentos a WHERE a.cliente_id=$1::text AND a.pesquisa_nota IS NOT NULL ORDER BY a.pesquisa_respondida_em DESC LIMIT 50) t;\"; params = [cid];\n} else if (a === 'agenda_documento_excluir' && id) {\n  query = \"WITH d AS (DELETE FROM documentos_recebidos WHERE cliente_id=$1::text AND id=$2::bigint RETURNING id) SELECT json_build_object('ok',EXISTS(SELECT 1 FROM d)) AS data;\"; params = [cid, id];\n} else if (a === 'agenda_criar' && (mid || tid) && ess) {\n  query = NEGA_PLANO; params = [MSG_PLANO];\n} else if (a === 'agenda_criar' && !medRuim && !tipoRuim) {\n  const x = dados();\n  if (x.nome && x.tel && x.ini && x.fim && x.fim > x.ini && !mid && !tid) {\n    // Sem médico: no modo médicos só vale para BLOQUEIO (vale para todos; não depende de grade).\n    query = `WITH chk AS (SELECT (${MODO} OR ${naGrade('$5','$6')}) AS na_grade, NOT EXISTS (SELECT 1 FROM agendamentos WHERE cliente_id=$1::text AND status='confirmado' AND inicio<$6::timestamptz AND fim>$5::timestamptz) AS livre, NOT (${MODO} AND $4::text <> 'BLOQUEIO') AS med_exigido), ${pacCte('$2', '$3', '$4', \"chk.med_exigido AND ($8::boolean OR (chk.na_grade AND chk.livre))\")}, r AS (INSERT INTO agendamentos (cliente_id,nome_paciente,telefone_paciente,servico,inicio,fim,status,criado_por,observacoes,visto,paciente_id,alterado_por,alterado_em) SELECT $1::text,$2::text,$3::text,$4::text,$5::timestamptz,$6::timestamptz,'confirmado','manual',$7::text,true,${PAC},'${ORIGEM_AGENDA}',clock_timestamp() FROM chk WHERE chk.med_exigido AND ($8::boolean OR (chk.na_grade AND chk.livre)) RETURNING id) SELECT ${RESN} AS data;`;\n    params = [cid, x.nome, x.tel, x.serv, x.ini, x.fim, x.obs, x.forcar];\n  } else if (x.nome && x.tel && x.ini && tid && !mid) {\n    // Tipo sem médico não existe: todo tipo é de um médico.\n    query = \"SELECT json_build_object('ok',false,'erro','tipo') AS data;\";\n  } else if (x.nome && x.tel && x.ini && ((x.fim && x.fim > x.ini) || tid)) {\n    // Com médico: grava medico_id. Com tipo (ativo e deste médico), grava o tipo e o fim sai da duração dele;\n    // grade e conflito usam esse fim. Serviço vazio vira o nome do tipo.\n    const fc = '(SELECT v FROM fc)';\n    query = `WITH tp AS (SELECT t.id, t.nome, t.duracao_min FROM tipos_consulta t WHERE t.cliente_id=$1::text AND t.medico_id=NULLIF($9::text,'')::bigint AND t.ativo AND t.id=NULLIF($10::text,'')::bigint), fc AS (SELECT CASE WHEN EXISTS (SELECT 1 FROM tp) THEN $5::timestamptz + make_interval(mins => (SELECT duracao_min FROM tp)) ELSE $6::timestamptz END AS v), chk AS (SELECT CASE WHEN ${MODO} THEN rx_na_grade($1::text,NULLIF($9::text,'')::bigint,$5::timestamptz,${fc},${TZ}) ELSE ${naGrade('$5', fc)} END AS na_grade, NOT rx_ocupado($1::text,NULLIF($9::text,'')::bigint,$5::timestamptz,${fc},NULL,${MODO}) AS livre, ${medOk(9)} AS med_ok, true AS med_exigido, ($10::text = '' OR EXISTS (SELECT 1 FROM tp)) AS tipo_ok, NOT ($11::boolean AND ${MODO} AND $10::text = '' AND $4::text <> 'BLOQUEIO' AND ${temTipos(9)}) AS tipo_exigido), ${pacCte('$2', '$3', '$4', \"chk.med_ok AND chk.tipo_ok AND chk.tipo_exigido AND ($8::boolean OR (chk.na_grade AND chk.livre))\")}, r AS (INSERT INTO agendamentos (cliente_id,nome_paciente,telefone_paciente,servico,inicio,fim,status,criado_por,observacoes,visto,medico_id,tipo_consulta_id,paciente_id,alterado_por,alterado_em) SELECT $1::text,$2::text,$3::text,COALESCE(NULLIF($4::text,''),(SELECT nome FROM tp),''),$5::timestamptz,${fc},'confirmado','manual',$7::text,true,NULLIF($9::text,'')::bigint,(SELECT id FROM tp),${PAC},'${ORIGEM_AGENDA}',clock_timestamp() FROM chk WHERE chk.med_ok AND chk.tipo_ok AND chk.tipo_exigido AND ($8::boolean OR (chk.na_grade AND chk.livre)) RETURNING id) SELECT ${RESM} AS data;`;\n    params = [cid, x.nome, x.tel, x.serv, x.ini, x.fim || x.ini, x.obs, x.forcar, mid, tid, String(temTipo)];\n  }\n} else if (a === 'agenda_editar' && id && temMed && !medRuim && !tipoRuim) {\n  // Edição que diz o médico (vazio = tira o médico). A checagem de conflito continua a de hoje.\n  // Manter o mesmo médico da consulta é sempre aceito, mesmo removido (ativo = false) ou no Essencial.\n  // Só médico novo ou trocado precisa estar ativo, e só no Gestão ($11 = o plano permite).\n  // Tipo (item 24): com o campo, vale o enviado (manter o mesmo tipo é sempre aceito; tipo novo precisa estar ativo,\n  // ser do médico e o plano permitir) e o fim sai da duração dele. Sem o campo, a consulta mantém o tipo que tem,\n  // se ele for do médico final. Campo vazio no modo médicos, com médico que tem tipos, pede o tipo (menos BLOQUEIO).\n  const x = dados();\n  if (x.nome && x.tel && x.ini && ((x.fim && x.fim > x.ini) || (temTipo && tid))) {\n    const medEd = `($10::text = '' OR EXISTS (SELECT 1 FROM agendamentos z WHERE z.cliente_id=$1::text AND z.id=$2::bigint AND z.medico_id=NULLIF($10::text,'')::bigint) OR ($11::boolean AND EXISTS (SELECT 1 FROM medicos m WHERE m.cliente_id=$1::text AND m.id=NULLIF($10::text,'')::bigint AND m.ativo)))`;\n    const RESE = \"json_build_object('ok',EXISTS(SELECT 1 FROM r),'erro',CASE WHEN EXISTS(SELECT 1 FROM r) THEN NULL WHEN NOT (SELECT med_ok FROM chk) THEN CASE WHEN $11::boolean THEN 'medico' ELSE 'plano' END WHEN NOT (SELECT tipo_ok FROM chk) THEN 'tipo' WHEN NOT (SELECT med_exigido FROM chk) THEN 'medico_obrigatorio' WHEN NOT (SELECT tipo_exigido FROM chk) THEN 'tipo_obrigatorio' WHEN NOT (SELECT na_grade FROM chk) THEN 'fora_da_grade' ELSE 'conflito' END,'mensagem',CASE WHEN NOT EXISTS(SELECT 1 FROM r) AND NOT (SELECT med_ok FROM chk) AND NOT $11::boolean THEN $12::text END)\";\n    const fc = '(SELECT v FROM fc)';\n    const tipoCte = `cur AS (SELECT z.tipo_consulta_id FROM agendamentos z WHERE z.cliente_id=$1::text AND z.id=$2::bigint), tp AS (SELECT t.id, t.duracao_min FROM tipos_consulta t WHERE t.cliente_id=$1::text AND t.medico_id=NULLIF($10::text,'')::bigint AND t.id=NULLIF($13::text,'')::bigint AND (t.id=(SELECT tipo_consulta_id FROM cur) OR ($11::boolean AND t.ativo))), tf AS (SELECT CASE WHEN $14::boolean THEN (SELECT id FROM tp) ELSE (SELECT t.id FROM tipos_consulta t WHERE t.cliente_id=$1::text AND t.id=(SELECT tipo_consulta_id FROM cur) AND t.medico_id=NULLIF($10::text,'')::bigint) END AS id), fc AS (SELECT CASE WHEN EXISTS (SELECT 1 FROM tp) THEN $6::timestamptz + make_interval(mins => (SELECT duracao_min FROM tp)) ELSE $7::timestamptz END AS v)`;\n    query = `WITH ${tipoCte}, chk AS (SELECT CASE WHEN ${MODO} AND $10::text <> '' THEN rx_na_grade($1::text,NULLIF($10::text,'')::bigint,$6::timestamptz,${fc},${TZ}) WHEN ${MODO} THEN true ELSE ${naGrade('$6', fc)} END AS na_grade, NOT rx_ocupado($1::text,NULLIF($10::text,'')::bigint,$6::timestamptz,${fc},$2::bigint,${MODO}) AS livre, ${medEd} AS med_ok, NOT (${MODO} AND $10::text = '' AND $5::text <> 'BLOQUEIO') AS med_exigido, (NOT $14::boolean OR $13::text = '' OR EXISTS (SELECT 1 FROM tp)) AS tipo_ok, NOT ($14::boolean AND ${MODO} AND $13::text = '' AND $5::text <> 'BLOQUEIO' AND ${temTipos(10)}) AS tipo_exigido), ${MUD}, ${pacCte('$3', '$4', '$5', \"(SELECT v FROM mud) AND chk.med_ok AND chk.med_exigido AND chk.tipo_ok AND chk.tipo_exigido AND ($9::boolean OR (chk.na_grade AND chk.livre))\")}, r AS (UPDATE agendamentos SET nome_paciente=$3::text,telefone_paciente=$4::text,servico=$5::text,inicio=$6::timestamptz,fim=${fc},observacoes=$8::text,visto=true,alterado_por='${ORIGEM_AGENDA}',alterado_em=clock_timestamp(),medico_id=NULLIF($10::text,'')::bigint,tipo_consulta_id=(SELECT id FROM tf),paciente_id=CASE WHEN (SELECT v FROM mud) THEN ${PAC} ELSE agendamentos.paciente_id END FROM chk WHERE agendamentos.cliente_id=$1::text AND agendamentos.id=$2::bigint AND chk.med_ok AND chk.med_exigido AND chk.tipo_ok AND chk.tipo_exigido AND ($9::boolean OR (chk.na_grade AND chk.livre)) RETURNING agendamentos.id) SELECT ${RESE} AS data;`;\n    params = [cid, id, x.nome, x.tel, x.serv, x.ini, x.fim || x.ini, x.obs, x.forcar, mid, String(!ess), MSG_PLANO, tid, String(temTipo)];\n  }\n} else if (a === 'agenda_editar' && id && !temMed) {\n  const x = dados();\n  if (x.nome && x.tel && x.ini && x.fim && x.fim > x.ini) {\n    // Sem o campo médico (ex.: assistente do dono), a consulta mantém o médico; no modo médicos, grade e\n    // conflito seguem o médico que ela já tem (sem médico = vale para todos, como sempre).\n    query = `WITH cur AS (SELECT z.medico_id FROM agendamentos z WHERE z.cliente_id=$1::text AND z.id=$2::bigint), chk AS (SELECT CASE WHEN ${MODO} AND (SELECT medico_id FROM cur) IS NOT NULL THEN rx_na_grade($1::text,(SELECT medico_id FROM cur),$6::timestamptz,$7::timestamptz,${TZ}) ELSE ${naGrade('$6','$7')} END AS na_grade, NOT rx_ocupado($1::text,(SELECT medico_id FROM cur),$6::timestamptz,$7::timestamptz,$2::bigint,${MODO}) AS livre), ${MUD}, ${pacCte('$3', '$4', '$5', \"(SELECT v FROM mud) AND ($9::boolean OR (chk.na_grade AND chk.livre))\")}, r AS (UPDATE agendamentos SET nome_paciente=$3::text,telefone_paciente=$4::text,servico=$5::text,inicio=$6::timestamptz,fim=$7::timestamptz,observacoes=$8::text,visto=true,alterado_por='${ORIGEM_AGENDA}',alterado_em=clock_timestamp(),paciente_id=CASE WHEN (SELECT v FROM mud) THEN ${PAC} ELSE agendamentos.paciente_id END FROM chk WHERE agendamentos.cliente_id=$1::text AND agendamentos.id=$2::bigint AND ($9::boolean OR (chk.na_grade AND chk.livre)) RETURNING agendamentos.id) SELECT ${RES} AS data;`;\n    params = [cid, id, x.nome, x.tel, x.serv, x.ini, x.fim, x.obs, x.forcar];\n  }\n} else if (a === 'agenda_feriados_ver') {\n  query = `WITH cfg AS (SELECT * FROM feriados_config WHERE cliente_id = $1::text),\nr AS (SELECT r.* FROM feriados_regras r LEFT JOIN cfg c ON true\n      WHERE r.tipo = 'nacional' OR (r.tipo = 'estadual' AND r.uf = c.uf) OR (r.tipo = 'municipal' AND r.codigo_ibge = c.codigo_ibge)\n         OR (r.tipo = 'facultativo' AND r.chave = ANY(COALESCE(c.facultativos, '{}'::text[])))),\ndias AS (SELECT dd::date AS d FROM generate_series(CURRENT_DATE, CURRENT_DATE + 365, interval '1 day') dd),\nhit AS (SELECT DISTINCT ON (dias.d) dias.d, r.nome FROM dias JOIN r ON ((r.pascoa IS NULL AND r.mes = EXTRACT(MONTH FROM dias.d) AND r.dia = EXTRACT(DAY FROM dias.d))\n          OR (r.pascoa IS NOT NULL AND dias.d = pascoa(EXTRACT(YEAR FROM dias.d)::int) + r.pascoa))\n        ORDER BY dias.d, CASE r.tipo WHEN 'nacional' THEN 1 WHEN 'estadual' THEN 2 WHEN 'municipal' THEN 3 ELSE 4 END)\nSELECT json_build_object(\n  'config', (SELECT json_build_object('ativo', ativo, 'uf', uf, 'codigo_ibge', codigo_ibge, 'cidade', cidade, 'facultativos', facultativos) FROM cfg),\n  'proximos', COALESCE((SELECT json_agg(json_build_object('data', to_char(h.d, 'YYYY-MM-DD'), 'nome', h.nome,\n      'atende', h.d = ANY(COALESCE((SELECT atende_em FROM cfg), '{}'::date[]))) ORDER BY h.d) FROM hit h), '[]'::json)) AS data;`;\n  params = [cid];\n} else if (a === 'agenda_feriados_salvar') {\n  const UFS = { AC: 12, AL: 27, AP: 16, AM: 13, BA: 29, CE: 23, DF: 53, ES: 32, GO: 52, MA: 21, MT: 51, MS: 50, MG: 31, PA: 15, PB: 25, PR: 41, PE: 26, PI: 22, RJ: 33, RN: 24, RS: 43, RO: 11, RR: 14, SC: 42, SP: 35, SE: 28, TO: 17 };\n  const FAC = ['carnaval', 'cinzas', 'quinta_santa', 'corpus_christi', 'vespera_natal', 'vespera_ano_novo'];\n  const uf = String(d.uf || '').trim().toUpperCase();\n  const ibge = String(d.codigo_ibge || '').trim();\n  const fac = Array.isArray(d.facultativos) ? d.facultativos.map(String).filter(x => FAC.includes(x)) : [];\n  const atende = Array.isArray(d.atende_em) ? d.atende_em.map(String).filter(x => /^\\d{4}-\\d{2}-\\d{2}$/.test(x)).slice(0, 80) : [];\n  const ufOk = !uf || UFS[uf];\n  const ibgeOk = !ibge || (/^\\d{7}$/.test(ibge) && uf && ibge.slice(0, 2) === String(UFS[uf]));\n  if (ufOk && ibgeOk) {\n    query = `INSERT INTO feriados_config (cliente_id, ativo, uf, codigo_ibge, cidade, facultativos, atende_em, atualizado_em)\nVALUES ($1::text, $2::boolean, NULLIF($3::text, ''), NULLIF($4::text, '')::int, NULLIF($5::text, ''), $6::text[], $7::date[], now())\nON CONFLICT (cliente_id) DO UPDATE SET ativo = EXCLUDED.ativo, uf = EXCLUDED.uf, codigo_ibge = EXCLUDED.codigo_ibge, cidade = EXCLUDED.cidade,\n  facultativos = EXCLUDED.facultativos, atende_em = EXCLUDED.atende_em, atualizado_em = now()\nRETURNING json_build_object('ok', true) AS data;`;\n    params = [cid, d.ativo === false ? 'false' : 'true', uf, ibge, t(d.cidade, 80), '{' + fac.join(',') + '}', '{' + atende.join(',') + '}'];\n  }\n} else if (a === 'agenda_grade_listar') {\n  query = \"SELECT COALESCE(json_agg(json_build_object('dia',dia_semana,'inicio',to_char(hora_inicio,'HH24:MI'),'fim',to_char(hora_fim,'HH24:MI')) ORDER BY dia_semana,hora_inicio),'[]'::json) AS data FROM grade_horarios WHERE cliente_id=$1::text;\";\n  params = [cid];\n} else if (a === 'agenda_grade_salvar') {\n  const grade = lerGrade(d.grade);\n  if (grade) {\n    query = \"WITH del AS (DELETE FROM grade_horarios WHERE cliente_id=$1::text), ins AS (INSERT INTO grade_horarios (cliente_id,dia_semana,hora_inicio,hora_fim) SELECT $1::text,(x->>'dia')::smallint,(x->>'inicio')::time,(x->>'fim')::time FROM json_array_elements($2::text::json) x RETURNING 1) SELECT json_build_object('ok',true) AS data;\";\n    params = [cid, JSON.stringify(grade)];\n  }\n} else if (a === 'agenda_medicos_listar') {\n  // Médicos (ativos e removidos), com tipos de consulta, grade própria, liga/desliga e consultas futuras.\n  // modo_medicos = plano Gestão + pelo menos um médico ativo + Reservio desligado, pela função rx_modo_medicos\n  // (sql/012), a MESMA que a IA (workflow 10) e a fila (workflow 11) usam. Com ele, a tela mostra só a grade\n  // de cada médico; sem ele, a grade da clínica.\n  query = `WITH rsv AS (SELECT EXISTS (SELECT 1 FROM integracoes_agenda i JOIN cadastro c ON c.cliente_id=i.cliente_id WHERE i.cliente_id=$1::text AND i.ativo AND i.token_cripto IS NOT NULL AND i.business_id IS NOT NULL AND upper(btrim(c.func_reservio))='SIM') AS ativo)\nSELECT json_build_object('ok',true,'plano_permite',$2::boolean,'funcoes_padrao',$3::text::json,\n  'reservio_ativo',(SELECT ativo FROM rsv),\n  'modo_medicos',rx_modo_medicos($1::text),\n  'medicos',COALESCE((SELECT json_agg(json_build_object(\n  'id',m.id,'nome',m.nome,'ativo',m.ativo,\n  'tipos',COALESCE((SELECT json_agg(json_build_object('id',t.id,'nome',t.nome,'duracao_min',t.duracao_min,'prazo_retorno_dias',t.prazo_retorno_dias,'link_pagamento',t.link_pagamento,'valor',t.valor,'ativo',t.ativo) ORDER BY t.ativo DESC,t.nome,t.id) FROM tipos_consulta t WHERE t.cliente_id=$1::text AND t.medico_id=m.id),'[]'::json),\n  'grade',COALESCE((SELECT json_agg(json_build_object('dia',g.dia_semana,'inicio',to_char(g.hora_inicio,'HH24:MI'),'fim',to_char(g.hora_fim,'HH24:MI')) ORDER BY g.dia_semana,g.hora_inicio) FROM grade_medicos g WHERE g.cliente_id=$1::text AND g.medico_id=m.id),'[]'::json),\n  'funcoes',COALESCE((SELECT json_object_agg(f.funcao,f.ligado) FROM funcoes_medico f WHERE f.cliente_id=$1::text AND f.medico_id=m.id),'{}'::json),\n  'consultas_futuras',(SELECT count(*) FROM agendamentos x WHERE x.cliente_id=$1::text AND x.medico_id=m.id AND x.status='confirmado' AND x.inicio>now() AND COALESCE(x.servico,'')<>'BLOQUEIO')\n) ORDER BY m.ativo DESC,m.nome,m.id) FROM medicos m WHERE m.cliente_id=$1::text),'[]'::json)) AS data;`;\n  params = [cid, String(!ess), JSON.stringify(FUNCOES_MEDICO)];\n} else if (['agenda_medico_salvar', 'agenda_medico_ativo', 'agenda_tipo_salvar', 'agenda_tipo_ativo', 'agenda_grade_medico_salvar', 'agenda_medico_funcao'].includes(a) && ess) {\n  query = NEGA_PLANO; params = [MSG_PLANO];\n} else if (a === 'agenda_medico_salvar') {\n  const nome = t(d.nome, 80);\n  if (nome && id) {\n    query = \"WITH r AS (UPDATE medicos SET nome=$3::text, atualizado_em=now() WHERE cliente_id=$1::text AND id=$2::bigint RETURNING id) SELECT json_build_object('ok',EXISTS(SELECT 1 FROM r),'id',(SELECT id FROM r)) AS data;\";\n    params = [cid, id, nome];\n  } else if (nome && !d.id) {\n    // Até 50 médicos por clínica. Todo médico novo já nasce com uma cópia da grade da clínica (grade_horarios),\n    // que a clínica ajusta depois. grade_horarios não muda.\n    query = \"WITH r AS (INSERT INTO medicos (cliente_id,nome) SELECT $1::text,$2::text WHERE (SELECT count(*) FROM medicos WHERE cliente_id=$1::text) < 50 RETURNING id), g AS (INSERT INTO grade_medicos (cliente_id,medico_id,dia_semana,hora_inicio,hora_fim) SELECT $1::text,r.id,h.dia_semana,h.hora_inicio,h.hora_fim FROM r JOIN grade_horarios h ON h.cliente_id=$1::text RETURNING 1) SELECT json_build_object('ok',EXISTS(SELECT 1 FROM r),'id',(SELECT id FROM r),'erro',CASE WHEN EXISTS(SELECT 1 FROM r) THEN NULL ELSE 'limite' END,'faixas_copiadas',(SELECT count(*) FROM g)) AS data;\";\n    params = [cid, nome];\n  }\n} else if (a === 'agenda_medico_ativo' && id && typeof d.ativo === 'boolean') {\n  // Remover = desativar. As consultas futuras continuam valendo; a resposta diz quantas são, para o painel avisar.\n  query = \"WITH r AS (UPDATE medicos SET ativo=$3::boolean, atualizado_em=now() WHERE cliente_id=$1::text AND id=$2::bigint RETURNING id) SELECT json_build_object('ok',EXISTS(SELECT 1 FROM r),'consultas_futuras',(SELECT count(*) FROM agendamentos x WHERE x.cliente_id=$1::text AND x.medico_id=$2::bigint AND x.status='confirmado' AND x.inicio>now() AND COALESCE(x.servico,'')<>'BLOQUEIO')) AS data;\";\n  params = [cid, id, String(d.ativo)];\n} else if (a === 'agenda_tipo_salvar') {\n  // Duração em minutos (5 a 480) e prazo de retorno em dias (vazio ou 1 a 730). A IA e o painel usam a duração (item 24).\n  const nome = t(d.nome, 80);\n  const dur = Number(d.duracao_min);\n  const pr = String(d.prazo_retorno_dias == null ? '' : d.prazo_retorno_dias).trim();\n  const durOk = Number.isInteger(dur) && dur >= 5 && dur <= 480;\n  const prOk = pr === '' || (/^\\d{1,3}$/.test(pr) && Number(pr) >= 1 && Number(pr) <= 730);\n  // Link de pagamento do tipo (DEC-091): vazio = link geral da clínica; só https://, até 500 letras. Pedido sem o\n  // campo (tela antiga ou assistente do dono) mantém o link que já estava.\n  const temLink = Object.prototype.hasOwnProperty.call(d, 'link_pagamento');\n  const lk = String(d.link_pagamento == null ? '' : d.link_pagamento).trim();\n  const lkOk = lk === '' || (/^https:\\/\\/[^\\s<>\"']+\\.[^\\s<>\"']+$/i.test(lk) && lk.length <= 500);\n  // Valor do tipo (DEC-092): cobrado pelo Asaas da clínica; vazio = valor padrão da clínica. Pedido sem o campo mantém o valor.\n  const temValor = Object.prototype.hasOwnProperty.call(d, 'valor');\n  const vl = String(d.valor == null ? '' : d.valor).trim().replace(/^R\\$\\s*/i, '');\n  const vlOk = vl === '' || (/^\\d{1,6}([.,]\\d{1,2})?$/.test(vl) && Number(vl.replace(',', '.')) > 0 && Number(vl.replace(',', '.')) <= 100000);\n  const vlNum = vl === '' ? '' : Number(vl.replace(',', '.')).toFixed(2);\n  if (temValor && !vlOk) {\n    query = \"SELECT json_build_object('ok',false,'erro','valor','mensagem','O valor precisa ser um número, como 350 ou 350,00.') AS data;\";\n  } else if (temLink && !lkOk) {\n    query = \"SELECT json_build_object('ok',false,'erro','link') AS data;\";\n  } else if (nome && durOk && prOk && id) {\n    query = \"WITH r AS (UPDATE tipos_consulta SET nome=$3::text, duracao_min=$4::int, prazo_retorno_dias=NULLIF($5::text,'')::int, link_pagamento=CASE WHEN $6::boolean THEN $7::text ELSE link_pagamento END, valor=CASE WHEN $8::boolean THEN NULLIF($9::text,'')::numeric ELSE valor END, atualizado_em=now() WHERE cliente_id=$1::text AND id=$2::bigint RETURNING id) SELECT json_build_object('ok',EXISTS(SELECT 1 FROM r),'id',(SELECT id FROM r)) AS data;\";\n    params = [cid, id, nome, String(dur), pr, String(temLink), lk, String(temValor), vlNum];\n  } else if (nome && durOk && prOk && !d.id && mid) {\n    // Só para médico desta clínica; até 30 tipos por médico.\n    query = \"WITH r AS (INSERT INTO tipos_consulta (cliente_id,medico_id,nome,duracao_min,prazo_retorno_dias,link_pagamento,valor) SELECT $1::text,m.id,$3::text,$4::int,NULLIF($5::text,'')::int,$6::text,NULLIF($7::text,'')::numeric FROM medicos m WHERE m.cliente_id=$1::text AND m.id=$2::bigint AND (SELECT count(*) FROM tipos_consulta WHERE cliente_id=$1::text AND medico_id=$2::bigint) < 30 RETURNING id) SELECT json_build_object('ok',EXISTS(SELECT 1 FROM r),'id',(SELECT id FROM r)) AS data;\";\n    params = [cid, mid, nome, String(dur), pr, lk, vlNum];\n  }\n} else if (a === 'agenda_tipo_ativo' && id && typeof d.ativo === 'boolean') {\n  query = \"WITH r AS (UPDATE tipos_consulta SET ativo=$3::boolean, atualizado_em=now() WHERE cliente_id=$1::text AND id=$2::bigint RETURNING id) SELECT json_build_object('ok',EXISTS(SELECT 1 FROM r)) AS data;\";\n  params = [cid, id, String(d.ativo)];\n} else if (a === 'agenda_grade_medico_salvar' && mid) {\n  // Grade própria do médico, em grade_medicos. Lista vazia = sem atendimento (a IA não oferece horários dele).\n  const grade = lerGrade(d.grade);\n  if (grade) {\n    query = \"WITH m AS (SELECT id FROM medicos WHERE cliente_id=$1::text AND id=$2::bigint), del AS (DELETE FROM grade_medicos WHERE cliente_id=$1::text AND medico_id=(SELECT id FROM m)), ins AS (INSERT INTO grade_medicos (cliente_id,medico_id,dia_semana,hora_inicio,hora_fim) SELECT $1::text,(SELECT id FROM m),(x->>'dia')::smallint,(x->>'inicio')::time,(x->>'fim')::time FROM json_array_elements($3::text::json) x WHERE EXISTS (SELECT 1 FROM m) RETURNING 1) SELECT json_build_object('ok',EXISTS(SELECT 1 FROM m)) AS data;\";\n    params = [cid, mid, JSON.stringify(grade)];\n  }\n} else if (a === 'agenda_medico_funcao' && mid && Object.prototype.hasOwnProperty.call(FUNCOES_MEDICO, String(d.funcao || '')) && typeof d.ligado === 'boolean') {\n  query = \"WITH r AS (INSERT INTO funcoes_medico (cliente_id,medico_id,funcao,ligado) SELECT $1::text,m.id,$3::text,$4::boolean FROM medicos m WHERE m.cliente_id=$1::text AND m.id=$2::bigint ON CONFLICT (cliente_id,medico_id,funcao) DO UPDATE SET ligado=EXCLUDED.ligado, atualizado_em=now() RETURNING 1) SELECT json_build_object('ok',EXISTS(SELECT 1 FROM r)) AS data;\";\n  params = [cid, mid, String(d.funcao), String(d.ligado)];\n} else if (PRE_ACOES.includes(a) && essPre) {\n  query = NEGA_PLANO; params = [MSG_PRE];\n} else if (a === 'agenda_preconsulta_listar') {\n  // Perguntas da clínica (ativas e removidas), com o nome do tipo e do médico, e o botão da função.\n  query = `SELECT json_build_object('ok',true,\n  'ligado',COALESCE((SELECT upper(btrim(c.func_preconsulta))='SIM' FROM cadastro c WHERE c.cliente_id=$1::text ORDER BY c.row_number LIMIT 1),false),\n  'limite_por_tipo',$2::int,'limite_texto',$3::int,'limite_resposta',$4::int,\n  'perguntas',COALESCE((SELECT json_agg(json_build_object('id',p.id,'tipo_consulta_id',p.tipo_consulta_id,'tipo_nome',t.nome,'medico_id',t.medico_id,'medico_nome',m.nome,\n      'texto',p.texto,'obrigatoria',p.obrigatoria,'ordem',p.ordem,'ativo',p.ativo)\n    ORDER BY p.ativo DESC,(p.tipo_consulta_id IS NOT NULL),m.nome,t.nome,p.tipo_consulta_id,p.ordem,p.id)\n    FROM perguntas_preconsulta p LEFT JOIN tipos_consulta t ON t.cliente_id=p.cliente_id AND t.id=p.tipo_consulta_id\n    LEFT JOIN medicos m ON m.cliente_id=p.cliente_id AND m.id=t.medico_id WHERE p.cliente_id=$1::text),'[]'::json)) AS data;`;\n  params = [cid, String(PRE_LIMITE), String(PRE_TEXTO), String(PRE_RESPOSTA)];\n} else if (a === 'agenda_pergunta_salvar') {\n  // Cria (sem id) ou edita (com id). Tipo vazio = pergunta geral da clínica; tipo novo precisa ser ativo e desta\n  // clínica (manter o mesmo tipo na edição é sempre aceito). Pergunta ativa só entra num grupo com vaga (PRE_LIMITE).\n  const texto = String(d.texto == null ? '' : d.texto).trim();\n  const ordemTxt = String(d.ordem == null ? '' : d.ordem).trim();\n  const ordem = ordemTxt === '' ? 0 : (/^\\d{1,2}$/.test(ordemTxt) ? Number(ordemTxt) : null);\n  if (!texto || texto.length > PRE_TEXTO) query = \"SELECT json_build_object('ok',false,'erro','texto') AS data;\";\n  else if (tipoRuim) query = \"SELECT json_build_object('ok',false,'erro','tipo') AS data;\";\n  else if (ordem === null || (d.obrigatoria != null && typeof d.obrigatoria !== 'boolean')) query = \"SELECT json_build_object('ok',false,'erro','dados') AS data;\";\n  else if (id) {\n    query = `WITH cur AS (SELECT p.id, p.tipo_consulta_id, p.ativo FROM perguntas_preconsulta p WHERE p.cliente_id=$1::text AND p.id=$7::bigint),\ntp AS (SELECT t.id FROM tipos_consulta t WHERE t.cliente_id=$1::text AND t.id=NULLIF($3::text,'')::bigint AND (t.ativo OR t.id=(SELECT tipo_consulta_id FROM cur))),\nchk AS (SELECT EXISTS (SELECT 1 FROM cur) AS existe, ($3::text = '' OR EXISTS (SELECT 1 FROM tp)) AS tipo_ok,\n  (NOT COALESCE((SELECT ativo FROM cur),false) OR (SELECT count(*) FROM perguntas_preconsulta p WHERE p.cliente_id=$1::text AND p.ativo AND p.id<>$7::bigint\n     AND p.tipo_consulta_id IS NOT DISTINCT FROM NULLIF($3::text,'')::bigint) < $6::int) AS cabe),\nr AS (UPDATE perguntas_preconsulta SET tipo_consulta_id=NULLIF($3::text,'')::bigint, texto=$2::text, obrigatoria=$4::boolean, ordem=$5::int, atualizado_em=now()\n  FROM chk WHERE perguntas_preconsulta.cliente_id=$1::text AND perguntas_preconsulta.id=$7::bigint AND chk.tipo_ok AND chk.cabe RETURNING perguntas_preconsulta.id)\nSELECT json_build_object('ok',EXISTS(SELECT 1 FROM r),'id',(SELECT id FROM r),'erro',CASE WHEN EXISTS(SELECT 1 FROM r) THEN NULL WHEN NOT (SELECT existe FROM chk) THEN 'nao_encontrada' WHEN NOT (SELECT tipo_ok FROM chk) THEN 'tipo' ELSE 'limite' END) AS data;`;\n    params = [cid, texto, tid, String(d.obrigatoria === true), String(ordem), String(PRE_LIMITE), id];\n  } else if (!d.id) {\n    query = `WITH tp AS (SELECT t.id FROM tipos_consulta t WHERE t.cliente_id=$1::text AND t.id=NULLIF($3::text,'')::bigint AND t.ativo),\nchk AS (SELECT ($3::text = '' OR EXISTS (SELECT 1 FROM tp)) AS tipo_ok,\n  (SELECT count(*) FROM perguntas_preconsulta p WHERE p.cliente_id=$1::text AND p.ativo AND p.tipo_consulta_id IS NOT DISTINCT FROM NULLIF($3::text,'')::bigint) < $6::int AS cabe),\nr AS (INSERT INTO perguntas_preconsulta (cliente_id,tipo_consulta_id,texto,obrigatoria,ordem) SELECT $1::text,NULLIF($3::text,'')::bigint,$2::text,$4::boolean,$5::int FROM chk WHERE chk.tipo_ok AND chk.cabe RETURNING id)\nSELECT json_build_object('ok',EXISTS(SELECT 1 FROM r),'id',(SELECT id FROM r),'erro',CASE WHEN EXISTS(SELECT 1 FROM r) THEN NULL WHEN NOT (SELECT tipo_ok FROM chk) THEN 'tipo' ELSE 'limite' END) AS data;`;\n    params = [cid, texto, tid, String(d.obrigatoria === true), String(ordem), String(PRE_LIMITE)];\n  }\n} else if (a === 'agenda_pergunta_ativo' && id && typeof d.ativo === 'boolean') {\n  // Remover = desativar (as respostas antigas guardam a cópia do texto). Reativar respeita o limite do grupo.\n  query = `WITH cur AS (SELECT p.id, p.tipo_consulta_id FROM perguntas_preconsulta p WHERE p.cliente_id=$1::text AND p.id=$2::bigint),\nchk AS (SELECT (NOT $3::boolean OR (SELECT count(*) FROM perguntas_preconsulta p WHERE p.cliente_id=$1::text AND p.ativo AND p.id<>$2::bigint\n  AND p.tipo_consulta_id IS NOT DISTINCT FROM (SELECT tipo_consulta_id FROM cur)) < $4::int) AS cabe),\nr AS (UPDATE perguntas_preconsulta SET ativo=$3::boolean, atualizado_em=now() FROM chk\n  WHERE perguntas_preconsulta.cliente_id=$1::text AND perguntas_preconsulta.id=$2::bigint AND chk.cabe RETURNING perguntas_preconsulta.id)\nSELECT json_build_object('ok',EXISTS(SELECT 1 FROM r),'erro',CASE WHEN EXISTS(SELECT 1 FROM r) THEN NULL WHEN NOT EXISTS (SELECT 1 FROM cur) THEN 'nao_encontrada' ELSE 'limite' END) AS data;`;\n  params = [cid, id, String(d.ativo), String(PRE_LIMITE)];\n}\nreturn [{ json: { query, params } }];\n"
+        "jsCode": "// Quem fez a alteração na agenda (origem do aviso de evento, item 31): a API (workflow 26) e o assistente do dono\n// (workflow 13) dizem no corpo; o resto é o painel. Só esses três valores, nunca texto livre.\nconst ORIGEM_AGENDA = ['api', 'assistente'].includes(String((($('Webhook').first().json || {}).body || {}).origem || '')) ? String($('Webhook').first().json.body.origem) : 'painel';\n// Monta UMA consulta parametrizada por ação. cliente_id vem do token já validado, nunca do navegador.\nconst c = $input.first().json, a = c.acao, d = c.dados || {}, cid = c.cliente_id;\nconst iso = v => { const s = String(v || ''); return /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2})?([+-]\\d{2}:\\d{2}|Z)$/.test(s) ? s : null; };\nconst t = (v, m) => String(v == null ? '' : v).trim().slice(0, m);\n// Código que cabe no bigint do banco (até 9223372036854775807). Maior que isso é id inválido (resposta \"dados\"), em vez de quebrar a consulta.\nconst id = /^\\d+$/.test(String(d.id || '')) && BigInt(String(d.id)) <= BigInt('9223372036854775807') ? String(d.id) : null;\n// fuso da clínica (cadastro); só valores da lista entram no SQL\nconst FUSOS = ['America/Sao_Paulo', 'America/Cuiaba', 'America/Manaus', 'America/Rio_Branco', 'America/Noronha'];\nconst fz = String((c.editaveis && c.editaveis.fuso_horario) || '');\nconst TZ = \"'\" + (FUSOS.includes(fz) ? fz : 'America/Sao_Paulo') + \"'\";\nconst loc = x => `(${x}::timestamptz AT TIME ZONE ${TZ})`;\n// o horário [i, f] cabe inteiro dentro de uma faixa da grade deste cliente, no mesmo dia\nconst naGrade = (i, f) => `EXISTS (SELECT 1 FROM grade_horarios g WHERE g.cliente_id=$1::text AND g.dia_semana=EXTRACT(DOW FROM ${loc(i)})::int AND ${loc(i)}::time >= g.hora_inicio AND ${loc(f)}::time <= g.hora_fim AND ${loc(i)}::date = ${loc(f)}::date)`;\nconst RES = \"json_build_object('ok',EXISTS(SELECT 1 FROM r),'erro',CASE WHEN EXISTS(SELECT 1 FROM r) THEN NULL WHEN NOT (SELECT na_grade FROM chk) THEN 'fora_da_grade' ELSE 'conflito' END)\";\nlet query = \"SELECT json_build_object('ok',false,'erro','dados') AS data;\", params = [];\nconst dados = () => ({ nome: t(d.nome_paciente, 120), tel: t(d.telefone_paciente, 30), serv: t(d.servico, 120), ini: iso(d.inicio), fim: iso(d.fim), obs: t(d.observacoes, 500), forcar: d.forcar === true });\n// Agenda por médico (Projeto 1, Lote 3a). Gravar médico, tipo de consulta, grade ou liga/desliga por médico\n// é só do Gestão Inteligente: o servidor recusa no Essencial, mesmo que o navegador mande.\nconst ess = (c.recursos || {}).medicos !== true;        // agenda por médico (rx_recursos, sql/029)\nconst essPre = (c.recursos || {}).preconsulta !== true; // perguntas antes de agendar (rx_recursos, sql/029)\nconst NEGA_PLANO = \"SELECT json_build_object('ok',false,'erro','plano','mensagem',$1::text) AS data;\";\nconst MSG_PLANO = 'A agenda por médico faz parte do plano Gestão Inteligente. Você pode mudar de plano em Conta › Plano e pagamento.';\n// Funções que ligam/desligam por médico e o padrão quando não há linha em funcoes_medico.\n// paga_consultorio (DEC-091): ligado = a IA não manda o link de pagamento para as consultas deste médico.\nconst FUNCOES_MEDICO = { agendamento: true, paga_consultorio: false };\nconst temMed = Object.prototype.hasOwnProperty.call(d, 'medico_id');\nconst medTxt = String(d.medico_id == null ? '' : d.medico_id).trim();\nconst mid = /^\\d{1,15}$/.test(medTxt) ? medTxt : '';\nconst medRuim = medTxt !== '' && !mid;\n// Tipo de consulta (Lote 3b, item 24): código de tipos_consulta, sempre de um médico. Com tipo, o fim é calculado\n// aqui no servidor pela duração do tipo (o fim enviado é ignorado). No modo médicos, médico com tipos exige o tipo\n// (menos BLOQUEIO) quando o pedido traz o campo do tipo (a tela sempre traz; o assistente do dono passa a trazer\n// no PR dele). Consultas antigas sem tipo continuam valendo.\nconst temTipo = Object.prototype.hasOwnProperty.call(d, 'tipo_consulta_id');\nconst tipoTxt = String(d.tipo_consulta_id == null ? '' : d.tipo_consulta_id).trim();\nconst tid = /^\\d{1,15}$/.test(tipoTxt) ? tipoTxt : '';\nconst tipoRuim = tipoTxt !== '' && !tid;\n// O médico tem tipos ativos? (n = número do parâmetro com o código do médico)\nconst temTipos = n => `EXISTS (SELECT 1 FROM tipos_consulta t WHERE t.cliente_id=$1::text AND t.medico_id=NULLIF($${n}::text,'')::bigint AND t.ativo)`;\n// Faixas da grade: dia 0–6, HH:MM, fim depois do início, sem sobreposição no mesmo dia. null = inválida.\nconst lerGrade = lista => {\n  const hh = /^([01]\\d|2[0-3]):[0-5]\\d$/;\n  if (!Array.isArray(lista) || lista.length > 70) return null;\n  const grade = [];\n  for (const g of lista) {\n    const dia = Number(g && g.dia), ini = String((g && g.inicio) || ''), fim = String((g && g.fim) || '');\n    if (!Number.isInteger(dia) || dia < 0 || dia > 6 || !hh.test(ini) || !hh.test(fim) || fim <= ini) return null;\n    grade.push({ dia, inicio: ini, fim });\n  }\n  for (let i = 0; i < grade.length; i++) for (let j = i + 1; j < grade.length; j++)\n    if (grade[i].dia === grade[j].dia && grade[i].inicio < grade[j].fim && grade[j].inicio < grade[i].fim) return null;\n  return grade;\n};\n// Médico ativo desta clínica (vazio = sem médico, vale para a clínica inteira).\nconst medOk = n => `($${n}::text = '' OR EXISTS (SELECT 1 FROM medicos m WHERE m.cliente_id=$1::text AND m.id=NULLIF($${n}::text,'')::bigint AND m.ativo))`;\n// Agenda por médico (PR 3): o modo é decidido no banco (rx_modo_medicos). No modo, consulta nova exige médico\n// (menos BLOQUEIO), a grade é a do médico (rx_na_grade) e só ocupa a consulta dele ou a sem médico (rx_ocupado).\nconst MODO = \"rx_modo_medicos($1::text)\";\nconst RESN = \"json_build_object('ok',EXISTS(SELECT 1 FROM r),'id',(SELECT id FROM r),'erro',CASE WHEN EXISTS(SELECT 1 FROM r) THEN NULL WHEN NOT (SELECT med_exigido FROM chk) THEN 'medico_obrigatorio' WHEN NOT (SELECT na_grade FROM chk) THEN 'fora_da_grade' ELSE 'conflito' END)\";\nconst RESM = \"json_build_object('ok',EXISTS(SELECT 1 FROM r),'id',(SELECT id FROM r),'erro',CASE WHEN EXISTS(SELECT 1 FROM r) THEN NULL WHEN NOT (SELECT med_ok FROM chk) THEN 'medico' WHEN NOT (SELECT tipo_ok FROM chk) THEN 'tipo' WHEN NOT (SELECT med_exigido FROM chk) THEN 'medico_obrigatorio' WHEN NOT (SELECT tipo_exigido FROM chk) THEN 'tipo_obrigatorio' WHEN NOT (SELECT na_grade FROM chk) THEN 'fora_da_grade' ELSE 'conflito' END)\";\n// Paciente (itens 14 e 16, sempre ligados, todos os planos): a consulta gravada pelo painel (e pelo assistente do\n// dono, que passa por aqui) fica ligada ao paciente, achado pela clínica + telefone (DDD + 8 finais, rx_tel_chave) +\n// nome, como na IA (wf10) e no sql/008; sem paciente igual, cria um. Bloqueio e telefone sem DDD não viram paciente.\n// pe = paciente existente; pn = paciente novo, criado só quando a consulta vai mesmo ser gravada (cond = a mesma\n// condição da gravação). A resposta do painel não muda. O paciente novo já nasce com conversou_em quando o telefone\n// já conversou com a clínica (rx_tel_conversou_em, sql/026): sem isso, o workflow 14 não manda aviso a ele.\nconst pacOk = (nome, tel, serv) => `${serv}::text <> 'BLOQUEIO' AND rx_tel_chave(${tel}::text) IS NOT NULL AND btrim(${nome}::text) <> ''`;\nconst pacCte = (nome, tel, serv, cond) => `pe AS (SELECT p.paciente_id FROM pacientes p WHERE p.cliente_id=$1::text AND ${pacOk(nome, tel, serv)} AND lower(btrim(p.nome))=lower(btrim(${nome}::text)) AND rx_tel_chave(p.telefone)=rx_tel_chave(${tel}::text) ORDER BY p.criado_em LIMIT 1), pn AS (INSERT INTO pacientes (paciente_id,cliente_id,telefone,nome,conversou_em) SELECT rx_novo_paciente_id(),$1::text,regexp_replace(${tel}::text,'\\\\D','','g'),btrim(${nome}::text),rx_tel_conversou_em($1::text,${tel}::text) FROM chk WHERE ${cond} AND ${pacOk(nome, tel, serv)} AND NOT EXISTS (SELECT 1 FROM pe) RETURNING paciente_id)`;\nconst PAC = \"COALESCE((SELECT paciente_id FROM pe),(SELECT paciente_id FROM pn))\";\n// Remarcar: só religa o paciente se o nome ou o telefone (DDD + 8 finais) mudarem; senão a consulta mantém o dela.\nconst MUD = \"mud AS (SELECT (lower(btrim(z.nome_paciente)) IS DISTINCT FROM lower(btrim($3::text)) OR rx_tel_chave(z.telefone_paciente) IS DISTINCT FROM rx_tel_chave($4::text)) AS v FROM agendamentos z WHERE z.cliente_id=$1::text AND z.id=$2::bigint)\";\nconst COLS = \"a.id,a.nome_paciente,a.telefone_paciente,a.servico,a.inicio,a.fim,a.status,a.criado_por,a.briefing,a.observacoes,a.visto,a.presenca_confirmada,a.origem_externa,a.externo_plataforma,(a.externo_id IS NOT NULL) AS no_externo,a.medico_id,a.tipo_consulta_id,a.pago_em,a.pago_origem,a.pagamento_link_enviado_em\";\n// Pré-consulta (Projeto 1, Lote 4, itens 28 a 30): a lista da agenda traz as respostas do paciente em \"preconsulta\"\n// ([{pergunta, resposta}]), SÓ na consulta que tem respostas. Sem respostas, a linha sai exatamente como antes.\nconst COLS_T = COLS.split(',').map(x => 't.' + (x.match(/ AS (\\w+)$/) || x.match(/^a\\.(\\w+)$/))[1]).join(',');\nconst PRE_COL = \"(SELECT json_agg(json_build_object('pergunta',rp.pergunta_texto,'resposta',rp.resposta) ORDER BY rp.id) FROM respostas_preconsulta rp WHERE rp.cliente_id=$1::text AND rp.agendamento_id=a.id) AS preconsulta\";\nconst LISTA = sub => `SELECT COALESCE(json_agg(CASE WHEN t.preconsulta IS NULL THEN (SELECT row_to_json(x) FROM (SELECT ${COLS_T}) x) ELSE row_to_json(t) END ORDER BY t.inicio),'[]'::json) AS data FROM (${sub}) t;`;\n// Perguntas antes de agendar: só do Gestão Inteligente (o servidor recusa no Essencial). Até PRE_LIMITE perguntas\n// ATIVAS por tipo de consulta (e até PRE_LIMITE gerais). Os limites de texto vão para a tela na lista.\nconst PRE_ACOES = ['agenda_preconsulta_listar', 'agenda_pergunta_salvar', 'agenda_pergunta_ativo'];\nconst MSG_PRE = 'As perguntas antes de agendar fazem parte do plano Gestão Inteligente. Você pode mudar de plano em Conta › Plano e pagamento.';\nconst PRE_LIMITE = 10, PRE_TEXTO = 300, PRE_RESPOSTA = 500;\n\nif (a === 'agenda_listar' && d.nao_pagas === true) {\n  // Filtro \"Só as não pagas\" (DEC-091): consultas confirmadas sem pagamento, passadas e futuras, sem bloqueios. Com\n  // período, só nele; sem período, dos últimos 180 dias em diante. Nada cancela sozinho: é só uma lista.\n  const de = iso(d.de), ate = iso(d.ate);\n  const NP = \"a.cliente_id=$1::text AND a.status='confirmado' AND a.pago_em IS NULL AND COALESCE(a.servico,'')<>'BLOQUEIO'\";\n  if (de && ate) {\n    query = LISTA(`SELECT ${COLS},${PRE_COL} FROM agendamentos a WHERE ${NP} AND a.inicio >= $2::timestamptz AND a.inicio < $3::timestamptz ORDER BY a.inicio LIMIT 2000`);\n    params = [cid, de, ate];\n  } else {\n    query = LISTA(`SELECT ${COLS},${PRE_COL} FROM agendamentos a WHERE ${NP} AND a.inicio >= now() - interval '180 days' ORDER BY a.inicio LIMIT 2000`);\n    params = [cid];\n  }\n} else if (a === 'agenda_importar') {\n  // Importação da agenda (DEC-093, sql/039): todos os planos. O arquivo é lido no aparelho; só chegam as colunas da lista\n  // fechada abaixo (nada clínico). Lotes de até 500 linhas; gravar = false é a prévia.\n  const linhas = Array.isArray(d.linhas) ? d.linhas.slice(0, 501).map(l => ({\n    linha: String((l || {}).linha || '').slice(0, 10), inicio: t((l || {}).inicio, 16), fim: t((l || {}).fim, 16),\n    duracao_min: t((l || {}).duracao_min, 3), nome: t((l || {}).nome, 120), telefone: t((l || {}).telefone, 30),\n    servico: t((l || {}).servico, 80), medico_id: t((l || {}).medico_id, 15), tipo_id: t((l || {}).tipo_id, 15),\n    codigo: t((l || {}).codigo, 80), cancelada: (l || {}).cancelada === true, paga: (l || {}).paga === true })) : null;\n  const imp = /^\\d{1,15}$/.test(String(d.importacao_id || '')) ? String(d.importacao_id) : null;\n  if (linhas && typeof d.gravar === 'boolean') {\n    query = \"SELECT rx_agenda_importar($1::text, $2::jsonb, $3::boolean, $4::bigint, $5::boolean, $6::text) AS data;\";\n    params = [cid, JSON.stringify(linhas), String(d.gravar), imp, String(d.lembretes === true), d.sistema === 'reservio' ? 'reservio' : 'outro'];\n  }\n} else if (a === 'agenda_importacoes') {\n  query = \"SELECT rx_agenda_importacoes($1::text) AS data;\"; params = [cid];\n} else if (a === 'agenda_importacao_desfazer' && id) {\n  query = \"SELECT rx_agenda_importacao_desfazer($1::text, $2::bigint) AS data;\"; params = [cid, id];\n} else if (a === 'agenda_pago' && id && typeof d.pago === 'boolean') {\n  // Marca ou desmarca a consulta como paga (DEC-091). É só um registro da clínica: nada cancela sozinho. A origem é\n  // sempre 'painel' (o assistente do dono e a API não marcam pagamento).\n  query = \"SELECT rx_agenda_pago($1::text,$2::bigint,$3::boolean,'painel') AS data;\"; params = [cid, id, String(d.pago)];\n} else if (a === 'agenda_pagamento_enviar' && id) {\n  // \"Enviar link agora\" (DEC-099): só confere que a consulta é desta clínica; quem decide se pode mandar (e o link, o texto\n  // e a conversa) é a rx_pagamento_equipe (sql/044), nos nós \"(equipe)\" depois do \"Agenda Postgres\". A API não manda link.\n  query = \"SELECT json_build_object('ok',EXISTS(SELECT 1 FROM agendamentos WHERE cliente_id=$1::text AND id=$2::bigint) AND $3::boolean,'id',$2::bigint,'erro',CASE WHEN NOT $3::boolean THEN 'acao' END) AS data;\";\n  params = [cid, id, String(ORIGEM_AGENDA !== 'api')];\n} else if (a === 'agenda_listar') {\n  const de = iso(d.de), ate = iso(d.ate);\n  if (de && ate) {\n    query = LISTA(`SELECT ${COLS},${PRE_COL} FROM agendamentos a WHERE a.cliente_id=$1::text AND a.inicio >= $2::timestamptz AND a.inicio < $3::timestamptz ORDER BY a.inicio LIMIT 2000`);\n    params = [cid, de, ate];\n  } else {\n    query = LISTA(`SELECT ${COLS},${PRE_COL} FROM agendamentos a WHERE a.cliente_id=$1::text AND a.inicio >= now() - interval '90 days' ORDER BY a.inicio LIMIT 500`);\n    params = [cid];\n  }\n} else if (a === 'agenda_visto' && id) {\n  query = \"WITH u AS (UPDATE agendamentos SET visto=true WHERE cliente_id=$1::text AND id=$2::bigint RETURNING id) SELECT json_build_object('ok',true) AS data;\"; params = [cid, id];\n} else if (a === 'agenda_cancelar' && id) {\n  query = \"WITH u AS (UPDATE agendamentos SET status='cancelado', visto=true, alterado_por='\" + ORIGEM_AGENDA + \"', alterado_em=clock_timestamp() WHERE cliente_id=$1::text AND id=$2::bigint RETURNING id) SELECT json_build_object('ok',EXISTS(SELECT 1 FROM u)) AS data;\"; params = [cid, id];\n} else if (a === 'agenda_excluir' && id) {\n  // Só apaga o que já está cancelado. Consulta ativa precisa ser cancelada antes.\n  query = \"WITH d AS (DELETE FROM agendamentos WHERE cliente_id=$1::text AND id=$2::bigint AND status='cancelado' RETURNING id) SELECT json_build_object('ok',EXISTS(SELECT 1 FROM d),'n',(SELECT count(*) FROM d)) AS data;\"; params = [cid, id];\n} else if (a === 'agenda_excluir_cancelados') {\n  query = \"WITH d AS (DELETE FROM agendamentos WHERE cliente_id=$1::text AND status='cancelado' RETURNING id) SELECT json_build_object('ok',true,'n',(SELECT count(*) FROM d)) AS data;\"; params = [cid];\n} else if (a === 'agenda_documentos') {\n  // Documentos e fotos que os pacientes mandaram e a assistente leu (plano Gestão para cima).\n  query = \"SELECT COALESCE(json_agg(t ORDER BY t.recebido_em DESC),'[]'::json) AS data FROM (SELECT id, nome_contato, telefone, tipo, resumo, dados, arquivo_url, recebido_em FROM documentos_recebidos WHERE cliente_id=$1::text ORDER BY recebido_em DESC LIMIT 200) t;\"; params = [cid];\n} else if (a === 'agenda_fila') {\n  // Com o médico preferido (vazio = tanto faz; como no workflow 11, só vale no modo médicos e com o médico ativo na agenda) e, na vaga oferecida, o médico e o tipo de consulta dela (nomes, da mesma clínica).\n  query = \"SELECT COALESCE(json_agg(t ORDER BY t.criado_em),'[]'::json) AS data FROM (SELECT f.nome, f.servico, f.preferencia, f.status, f.criado_em, f.vaga_inicio, mp.nome AS medico_preferido, mv.nome AS vaga_medico, tv.nome AS vaga_tipo FROM fila_espera f CROSS JOIN (SELECT rx_modo_medicos($1::text) AS modo) mm LEFT JOIN medicos mp ON mp.id=f.medico_pref_id AND mp.cliente_id=f.cliente_id AND mm.modo AND rx_medico_agenda(f.cliente_id, f.medico_pref_id) LEFT JOIN medicos mv ON mv.id=f.vaga_medico_id AND mv.cliente_id=f.cliente_id LEFT JOIN tipos_consulta tv ON tv.id=f.vaga_tipo_id AND tv.cliente_id=f.cliente_id WHERE f.cliente_id=$1::text AND f.status IN ('aguardando','oferecida') ORDER BY f.criado_em LIMIT 100) t;\"; params = [cid];\n} else if (a === 'agenda_avaliacoes') {\n  // Item 39: com o código do paciente e as notas anteriores dele (até 5, da mais nova para a mais antiga).\n  query = \"SELECT COALESCE(json_agg(t ORDER BY t.pesquisa_respondida_em DESC),'[]'::json) AS data FROM (SELECT a.paciente_id, a.nome_paciente, a.servico, a.inicio, a.pesquisa_nota, a.pesquisa_comentario, a.pesquisa_respondida_em, COALESCE((SELECT json_agg(json_build_object('nota',b.pesquisa_nota,'respondida_em',b.pesquisa_respondida_em) ORDER BY b.pesquisa_respondida_em DESC) FROM (SELECT b.pesquisa_nota, b.pesquisa_respondida_em FROM agendamentos b WHERE b.cliente_id=a.cliente_id AND b.paciente_id=a.paciente_id AND b.id<>a.id AND b.pesquisa_nota IS NOT NULL AND b.pesquisa_respondida_em < a.pesquisa_respondida_em ORDER BY b.pesquisa_respondida_em DESC LIMIT 5) b),'[]'::json) AS anteriores FROM agendamentos a WHERE a.cliente_id=$1::text AND a.pesquisa_nota IS NOT NULL ORDER BY a.pesquisa_respondida_em DESC LIMIT 50) t;\"; params = [cid];\n} else if (a === 'agenda_documento_excluir' && id) {\n  query = \"WITH d AS (DELETE FROM documentos_recebidos WHERE cliente_id=$1::text AND id=$2::bigint RETURNING id) SELECT json_build_object('ok',EXISTS(SELECT 1 FROM d)) AS data;\"; params = [cid, id];\n} else if (a === 'agenda_criar' && (mid || tid) && ess) {\n  query = NEGA_PLANO; params = [MSG_PLANO];\n} else if (a === 'agenda_criar' && !medRuim && !tipoRuim) {\n  const x = dados();\n  if (x.nome && x.tel && x.ini && x.fim && x.fim > x.ini && !mid && !tid) {\n    // Sem médico: no modo médicos só vale para BLOQUEIO (vale para todos; não depende de grade).\n    query = `WITH chk AS (SELECT (${MODO} OR ${naGrade('$5','$6')}) AS na_grade, NOT EXISTS (SELECT 1 FROM agendamentos WHERE cliente_id=$1::text AND status='confirmado' AND inicio<$6::timestamptz AND fim>$5::timestamptz) AS livre, NOT (${MODO} AND $4::text <> 'BLOQUEIO') AS med_exigido), ${pacCte('$2', '$3', '$4', \"chk.med_exigido AND ($8::boolean OR (chk.na_grade AND chk.livre))\")}, r AS (INSERT INTO agendamentos (cliente_id,nome_paciente,telefone_paciente,servico,inicio,fim,status,criado_por,observacoes,visto,paciente_id,alterado_por,alterado_em) SELECT $1::text,$2::text,$3::text,$4::text,$5::timestamptz,$6::timestamptz,'confirmado','manual',$7::text,true,${PAC},'${ORIGEM_AGENDA}',clock_timestamp() FROM chk WHERE chk.med_exigido AND ($8::boolean OR (chk.na_grade AND chk.livre)) RETURNING id) SELECT ${RESN} AS data;`;\n    params = [cid, x.nome, x.tel, x.serv, x.ini, x.fim, x.obs, x.forcar];\n  } else if (x.nome && x.tel && x.ini && tid && !mid) {\n    // Tipo sem médico não existe: todo tipo é de um médico.\n    query = \"SELECT json_build_object('ok',false,'erro','tipo') AS data;\";\n  } else if (x.nome && x.tel && x.ini && ((x.fim && x.fim > x.ini) || tid)) {\n    // Com médico: grava medico_id. Com tipo (ativo e deste médico), grava o tipo e o fim sai da duração dele;\n    // grade e conflito usam esse fim. Serviço vazio vira o nome do tipo.\n    const fc = '(SELECT v FROM fc)';\n    query = `WITH tp AS (SELECT t.id, t.nome, t.duracao_min FROM tipos_consulta t WHERE t.cliente_id=$1::text AND t.medico_id=NULLIF($9::text,'')::bigint AND t.ativo AND t.id=NULLIF($10::text,'')::bigint), fc AS (SELECT CASE WHEN EXISTS (SELECT 1 FROM tp) THEN $5::timestamptz + make_interval(mins => (SELECT duracao_min FROM tp)) ELSE $6::timestamptz END AS v), chk AS (SELECT CASE WHEN ${MODO} THEN rx_na_grade($1::text,NULLIF($9::text,'')::bigint,$5::timestamptz,${fc},${TZ}) ELSE ${naGrade('$5', fc)} END AS na_grade, NOT rx_ocupado($1::text,NULLIF($9::text,'')::bigint,$5::timestamptz,${fc},NULL,${MODO}) AS livre, ${medOk(9)} AS med_ok, true AS med_exigido, ($10::text = '' OR EXISTS (SELECT 1 FROM tp)) AS tipo_ok, NOT ($11::boolean AND ${MODO} AND $10::text = '' AND $4::text <> 'BLOQUEIO' AND ${temTipos(9)}) AS tipo_exigido), ${pacCte('$2', '$3', '$4', \"chk.med_ok AND chk.tipo_ok AND chk.tipo_exigido AND ($8::boolean OR (chk.na_grade AND chk.livre))\")}, r AS (INSERT INTO agendamentos (cliente_id,nome_paciente,telefone_paciente,servico,inicio,fim,status,criado_por,observacoes,visto,medico_id,tipo_consulta_id,paciente_id,alterado_por,alterado_em) SELECT $1::text,$2::text,$3::text,COALESCE(NULLIF($4::text,''),(SELECT nome FROM tp),''),$5::timestamptz,${fc},'confirmado','manual',$7::text,true,NULLIF($9::text,'')::bigint,(SELECT id FROM tp),${PAC},'${ORIGEM_AGENDA}',clock_timestamp() FROM chk WHERE chk.med_ok AND chk.tipo_ok AND chk.tipo_exigido AND ($8::boolean OR (chk.na_grade AND chk.livre)) RETURNING id) SELECT ${RESM} AS data;`;\n    params = [cid, x.nome, x.tel, x.serv, x.ini, x.fim || x.ini, x.obs, x.forcar, mid, tid, String(temTipo)];\n  }\n} else if (a === 'agenda_editar' && id && temMed && !medRuim && !tipoRuim) {\n  // Edição que diz o médico (vazio = tira o médico). A checagem de conflito continua a de hoje.\n  // Manter o mesmo médico da consulta é sempre aceito, mesmo removido (ativo = false) ou no Essencial.\n  // Só médico novo ou trocado precisa estar ativo, e só no Gestão ($11 = o plano permite).\n  // Tipo (item 24): com o campo, vale o enviado (manter o mesmo tipo é sempre aceito; tipo novo precisa estar ativo,\n  // ser do médico e o plano permitir) e o fim sai da duração dele. Sem o campo, a consulta mantém o tipo que tem,\n  // se ele for do médico final. Campo vazio no modo médicos, com médico que tem tipos, pede o tipo (menos BLOQUEIO).\n  const x = dados();\n  if (x.nome && x.tel && x.ini && ((x.fim && x.fim > x.ini) || (temTipo && tid))) {\n    const medEd = `($10::text = '' OR EXISTS (SELECT 1 FROM agendamentos z WHERE z.cliente_id=$1::text AND z.id=$2::bigint AND z.medico_id=NULLIF($10::text,'')::bigint) OR ($11::boolean AND EXISTS (SELECT 1 FROM medicos m WHERE m.cliente_id=$1::text AND m.id=NULLIF($10::text,'')::bigint AND m.ativo)))`;\n    const RESE = \"json_build_object('ok',EXISTS(SELECT 1 FROM r),'erro',CASE WHEN EXISTS(SELECT 1 FROM r) THEN NULL WHEN NOT (SELECT med_ok FROM chk) THEN CASE WHEN $11::boolean THEN 'medico' ELSE 'plano' END WHEN NOT (SELECT tipo_ok FROM chk) THEN 'tipo' WHEN NOT (SELECT med_exigido FROM chk) THEN 'medico_obrigatorio' WHEN NOT (SELECT tipo_exigido FROM chk) THEN 'tipo_obrigatorio' WHEN NOT (SELECT na_grade FROM chk) THEN 'fora_da_grade' ELSE 'conflito' END,'mensagem',CASE WHEN NOT EXISTS(SELECT 1 FROM r) AND NOT (SELECT med_ok FROM chk) AND NOT $11::boolean THEN $12::text END)\";\n    const fc = '(SELECT v FROM fc)';\n    const tipoCte = `cur AS (SELECT z.tipo_consulta_id FROM agendamentos z WHERE z.cliente_id=$1::text AND z.id=$2::bigint), tp AS (SELECT t.id, t.duracao_min FROM tipos_consulta t WHERE t.cliente_id=$1::text AND t.medico_id=NULLIF($10::text,'')::bigint AND t.id=NULLIF($13::text,'')::bigint AND (t.id=(SELECT tipo_consulta_id FROM cur) OR ($11::boolean AND t.ativo))), tf AS (SELECT CASE WHEN $14::boolean THEN (SELECT id FROM tp) ELSE (SELECT t.id FROM tipos_consulta t WHERE t.cliente_id=$1::text AND t.id=(SELECT tipo_consulta_id FROM cur) AND t.medico_id=NULLIF($10::text,'')::bigint) END AS id), fc AS (SELECT CASE WHEN EXISTS (SELECT 1 FROM tp) THEN $6::timestamptz + make_interval(mins => (SELECT duracao_min FROM tp)) ELSE $7::timestamptz END AS v)`;\n    query = `WITH ${tipoCte}, chk AS (SELECT CASE WHEN ${MODO} AND $10::text <> '' THEN rx_na_grade($1::text,NULLIF($10::text,'')::bigint,$6::timestamptz,${fc},${TZ}) WHEN ${MODO} THEN true ELSE ${naGrade('$6', fc)} END AS na_grade, NOT rx_ocupado($1::text,NULLIF($10::text,'')::bigint,$6::timestamptz,${fc},$2::bigint,${MODO}) AS livre, ${medEd} AS med_ok, NOT (${MODO} AND $10::text = '' AND $5::text <> 'BLOQUEIO') AS med_exigido, (NOT $14::boolean OR $13::text = '' OR EXISTS (SELECT 1 FROM tp)) AS tipo_ok, NOT ($14::boolean AND ${MODO} AND $13::text = '' AND $5::text <> 'BLOQUEIO' AND ${temTipos(10)}) AS tipo_exigido), ${MUD}, ${pacCte('$3', '$4', '$5', \"(SELECT v FROM mud) AND chk.med_ok AND chk.med_exigido AND chk.tipo_ok AND chk.tipo_exigido AND ($9::boolean OR (chk.na_grade AND chk.livre))\")}, r AS (UPDATE agendamentos SET nome_paciente=$3::text,telefone_paciente=$4::text,servico=$5::text,inicio=$6::timestamptz,fim=${fc},observacoes=$8::text,visto=true,alterado_por='${ORIGEM_AGENDA}',alterado_em=clock_timestamp(),medico_id=NULLIF($10::text,'')::bigint,tipo_consulta_id=(SELECT id FROM tf),paciente_id=CASE WHEN (SELECT v FROM mud) THEN ${PAC} ELSE agendamentos.paciente_id END FROM chk WHERE agendamentos.cliente_id=$1::text AND agendamentos.id=$2::bigint AND chk.med_ok AND chk.med_exigido AND chk.tipo_ok AND chk.tipo_exigido AND ($9::boolean OR (chk.na_grade AND chk.livre)) RETURNING agendamentos.id) SELECT ${RESE} AS data;`;\n    params = [cid, id, x.nome, x.tel, x.serv, x.ini, x.fim || x.ini, x.obs, x.forcar, mid, String(!ess), MSG_PLANO, tid, String(temTipo)];\n  }\n} else if (a === 'agenda_editar' && id && !temMed) {\n  const x = dados();\n  if (x.nome && x.tel && x.ini && x.fim && x.fim > x.ini) {\n    // Sem o campo médico (ex.: assistente do dono), a consulta mantém o médico; no modo médicos, grade e\n    // conflito seguem o médico que ela já tem (sem médico = vale para todos, como sempre).\n    query = `WITH cur AS (SELECT z.medico_id FROM agendamentos z WHERE z.cliente_id=$1::text AND z.id=$2::bigint), chk AS (SELECT CASE WHEN ${MODO} AND (SELECT medico_id FROM cur) IS NOT NULL THEN rx_na_grade($1::text,(SELECT medico_id FROM cur),$6::timestamptz,$7::timestamptz,${TZ}) ELSE ${naGrade('$6','$7')} END AS na_grade, NOT rx_ocupado($1::text,(SELECT medico_id FROM cur),$6::timestamptz,$7::timestamptz,$2::bigint,${MODO}) AS livre), ${MUD}, ${pacCte('$3', '$4', '$5', \"(SELECT v FROM mud) AND ($9::boolean OR (chk.na_grade AND chk.livre))\")}, r AS (UPDATE agendamentos SET nome_paciente=$3::text,telefone_paciente=$4::text,servico=$5::text,inicio=$6::timestamptz,fim=$7::timestamptz,observacoes=$8::text,visto=true,alterado_por='${ORIGEM_AGENDA}',alterado_em=clock_timestamp(),paciente_id=CASE WHEN (SELECT v FROM mud) THEN ${PAC} ELSE agendamentos.paciente_id END FROM chk WHERE agendamentos.cliente_id=$1::text AND agendamentos.id=$2::bigint AND ($9::boolean OR (chk.na_grade AND chk.livre)) RETURNING agendamentos.id) SELECT ${RES} AS data;`;\n    params = [cid, id, x.nome, x.tel, x.serv, x.ini, x.fim, x.obs, x.forcar];\n  }\n} else if (a === 'agenda_feriados_ver') {\n  query = `WITH cfg AS (SELECT * FROM feriados_config WHERE cliente_id = $1::text),\nr AS (SELECT r.* FROM feriados_regras r LEFT JOIN cfg c ON true\n      WHERE r.tipo = 'nacional' OR (r.tipo = 'estadual' AND r.uf = c.uf) OR (r.tipo = 'municipal' AND r.codigo_ibge = c.codigo_ibge)\n         OR (r.tipo = 'facultativo' AND r.chave = ANY(COALESCE(c.facultativos, '{}'::text[])))),\ndias AS (SELECT dd::date AS d FROM generate_series(CURRENT_DATE, CURRENT_DATE + 365, interval '1 day') dd),\nhit AS (SELECT DISTINCT ON (dias.d) dias.d, r.nome FROM dias JOIN r ON ((r.pascoa IS NULL AND r.mes = EXTRACT(MONTH FROM dias.d) AND r.dia = EXTRACT(DAY FROM dias.d))\n          OR (r.pascoa IS NOT NULL AND dias.d = pascoa(EXTRACT(YEAR FROM dias.d)::int) + r.pascoa))\n        ORDER BY dias.d, CASE r.tipo WHEN 'nacional' THEN 1 WHEN 'estadual' THEN 2 WHEN 'municipal' THEN 3 ELSE 4 END)\nSELECT json_build_object(\n  'config', (SELECT json_build_object('ativo', ativo, 'uf', uf, 'codigo_ibge', codigo_ibge, 'cidade', cidade, 'facultativos', facultativos) FROM cfg),\n  'proximos', COALESCE((SELECT json_agg(json_build_object('data', to_char(h.d, 'YYYY-MM-DD'), 'nome', h.nome,\n      'atende', h.d = ANY(COALESCE((SELECT atende_em FROM cfg), '{}'::date[]))) ORDER BY h.d) FROM hit h), '[]'::json)) AS data;`;\n  params = [cid];\n} else if (a === 'agenda_feriados_salvar') {\n  const UFS = { AC: 12, AL: 27, AP: 16, AM: 13, BA: 29, CE: 23, DF: 53, ES: 32, GO: 52, MA: 21, MT: 51, MS: 50, MG: 31, PA: 15, PB: 25, PR: 41, PE: 26, PI: 22, RJ: 33, RN: 24, RS: 43, RO: 11, RR: 14, SC: 42, SP: 35, SE: 28, TO: 17 };\n  const FAC = ['carnaval', 'cinzas', 'quinta_santa', 'corpus_christi', 'vespera_natal', 'vespera_ano_novo'];\n  const uf = String(d.uf || '').trim().toUpperCase();\n  const ibge = String(d.codigo_ibge || '').trim();\n  const fac = Array.isArray(d.facultativos) ? d.facultativos.map(String).filter(x => FAC.includes(x)) : [];\n  const atende = Array.isArray(d.atende_em) ? d.atende_em.map(String).filter(x => /^\\d{4}-\\d{2}-\\d{2}$/.test(x)).slice(0, 80) : [];\n  const ufOk = !uf || UFS[uf];\n  const ibgeOk = !ibge || (/^\\d{7}$/.test(ibge) && uf && ibge.slice(0, 2) === String(UFS[uf]));\n  if (ufOk && ibgeOk) {\n    query = `INSERT INTO feriados_config (cliente_id, ativo, uf, codigo_ibge, cidade, facultativos, atende_em, atualizado_em)\nVALUES ($1::text, $2::boolean, NULLIF($3::text, ''), NULLIF($4::text, '')::int, NULLIF($5::text, ''), $6::text[], $7::date[], now())\nON CONFLICT (cliente_id) DO UPDATE SET ativo = EXCLUDED.ativo, uf = EXCLUDED.uf, codigo_ibge = EXCLUDED.codigo_ibge, cidade = EXCLUDED.cidade,\n  facultativos = EXCLUDED.facultativos, atende_em = EXCLUDED.atende_em, atualizado_em = now()\nRETURNING json_build_object('ok', true) AS data;`;\n    params = [cid, d.ativo === false ? 'false' : 'true', uf, ibge, t(d.cidade, 80), '{' + fac.join(',') + '}', '{' + atende.join(',') + '}'];\n  }\n} else if (a === 'agenda_grade_listar') {\n  query = \"SELECT COALESCE(json_agg(json_build_object('dia',dia_semana,'inicio',to_char(hora_inicio,'HH24:MI'),'fim',to_char(hora_fim,'HH24:MI')) ORDER BY dia_semana,hora_inicio),'[]'::json) AS data FROM grade_horarios WHERE cliente_id=$1::text;\";\n  params = [cid];\n} else if (a === 'agenda_grade_salvar') {\n  const grade = lerGrade(d.grade);\n  if (grade) {\n    query = \"WITH del AS (DELETE FROM grade_horarios WHERE cliente_id=$1::text), ins AS (INSERT INTO grade_horarios (cliente_id,dia_semana,hora_inicio,hora_fim) SELECT $1::text,(x->>'dia')::smallint,(x->>'inicio')::time,(x->>'fim')::time FROM json_array_elements($2::text::json) x RETURNING 1) SELECT json_build_object('ok',true) AS data;\";\n    params = [cid, JSON.stringify(grade)];\n  }\n} else if (a === 'agenda_medicos_listar') {\n  // Médicos (ativos e removidos), com tipos de consulta, grade própria, liga/desliga e consultas futuras.\n  // modo_medicos = plano Gestão + pelo menos um médico ativo + Reservio desligado, pela função rx_modo_medicos\n  // (sql/012), a MESMA que a IA (workflow 10) e a fila (workflow 11) usam. Com ele, a tela mostra só a grade\n  // de cada médico; sem ele, a grade da clínica.\n  query = `WITH rsv AS (SELECT EXISTS (SELECT 1 FROM integracoes_agenda i JOIN cadastro c ON c.cliente_id=i.cliente_id WHERE i.cliente_id=$1::text AND i.ativo AND i.token_cripto IS NOT NULL AND i.business_id IS NOT NULL AND upper(btrim(c.func_reservio))='SIM') AS ativo)\nSELECT json_build_object('ok',true,'plano_permite',$2::boolean,'funcoes_padrao',$3::text::json,\n  'reservio_ativo',(SELECT ativo FROM rsv),\n  'modo_medicos',rx_modo_medicos($1::text),\n  'medicos',COALESCE((SELECT json_agg(json_build_object(\n  'id',m.id,'nome',m.nome,'ativo',m.ativo,\n  'tipos',COALESCE((SELECT json_agg(json_build_object('id',t.id,'nome',t.nome,'duracao_min',t.duracao_min,'prazo_retorno_dias',t.prazo_retorno_dias,'link_pagamento',t.link_pagamento,'valor',t.valor,'ativo',t.ativo) ORDER BY t.ativo DESC,t.nome,t.id) FROM tipos_consulta t WHERE t.cliente_id=$1::text AND t.medico_id=m.id),'[]'::json),\n  'grade',COALESCE((SELECT json_agg(json_build_object('dia',g.dia_semana,'inicio',to_char(g.hora_inicio,'HH24:MI'),'fim',to_char(g.hora_fim,'HH24:MI')) ORDER BY g.dia_semana,g.hora_inicio) FROM grade_medicos g WHERE g.cliente_id=$1::text AND g.medico_id=m.id),'[]'::json),\n  'funcoes',COALESCE((SELECT json_object_agg(f.funcao,f.ligado) FROM funcoes_medico f WHERE f.cliente_id=$1::text AND f.medico_id=m.id),'{}'::json),\n  'consultas_futuras',(SELECT count(*) FROM agendamentos x WHERE x.cliente_id=$1::text AND x.medico_id=m.id AND x.status='confirmado' AND x.inicio>now() AND COALESCE(x.servico,'')<>'BLOQUEIO')\n) ORDER BY m.ativo DESC,m.nome,m.id) FROM medicos m WHERE m.cliente_id=$1::text),'[]'::json)) AS data;`;\n  params = [cid, String(!ess), JSON.stringify(FUNCOES_MEDICO)];\n} else if (['agenda_medico_salvar', 'agenda_medico_ativo', 'agenda_tipo_salvar', 'agenda_tipo_ativo', 'agenda_grade_medico_salvar', 'agenda_medico_funcao'].includes(a) && ess) {\n  query = NEGA_PLANO; params = [MSG_PLANO];\n} else if (a === 'agenda_medico_salvar') {\n  const nome = t(d.nome, 80);\n  if (nome && id) {\n    query = \"WITH r AS (UPDATE medicos SET nome=$3::text, atualizado_em=now() WHERE cliente_id=$1::text AND id=$2::bigint RETURNING id) SELECT json_build_object('ok',EXISTS(SELECT 1 FROM r),'id',(SELECT id FROM r)) AS data;\";\n    params = [cid, id, nome];\n  } else if (nome && !d.id) {\n    // Até 50 médicos por clínica. Todo médico novo já nasce com uma cópia da grade da clínica (grade_horarios),\n    // que a clínica ajusta depois. grade_horarios não muda.\n    query = \"WITH r AS (INSERT INTO medicos (cliente_id,nome) SELECT $1::text,$2::text WHERE (SELECT count(*) FROM medicos WHERE cliente_id=$1::text) < 50 RETURNING id), g AS (INSERT INTO grade_medicos (cliente_id,medico_id,dia_semana,hora_inicio,hora_fim) SELECT $1::text,r.id,h.dia_semana,h.hora_inicio,h.hora_fim FROM r JOIN grade_horarios h ON h.cliente_id=$1::text RETURNING 1) SELECT json_build_object('ok',EXISTS(SELECT 1 FROM r),'id',(SELECT id FROM r),'erro',CASE WHEN EXISTS(SELECT 1 FROM r) THEN NULL ELSE 'limite' END,'faixas_copiadas',(SELECT count(*) FROM g)) AS data;\";\n    params = [cid, nome];\n  }\n} else if (a === 'agenda_medico_ativo' && id && typeof d.ativo === 'boolean') {\n  // Remover = desativar. As consultas futuras continuam valendo; a resposta diz quantas são, para o painel avisar.\n  query = \"WITH r AS (UPDATE medicos SET ativo=$3::boolean, atualizado_em=now() WHERE cliente_id=$1::text AND id=$2::bigint RETURNING id) SELECT json_build_object('ok',EXISTS(SELECT 1 FROM r),'consultas_futuras',(SELECT count(*) FROM agendamentos x WHERE x.cliente_id=$1::text AND x.medico_id=$2::bigint AND x.status='confirmado' AND x.inicio>now() AND COALESCE(x.servico,'')<>'BLOQUEIO')) AS data;\";\n  params = [cid, id, String(d.ativo)];\n} else if (a === 'agenda_tipo_salvar') {\n  // Duração em minutos (5 a 480) e prazo de retorno em dias (vazio ou 1 a 730). A IA e o painel usam a duração (item 24).\n  const nome = t(d.nome, 80);\n  const dur = Number(d.duracao_min);\n  const pr = String(d.prazo_retorno_dias == null ? '' : d.prazo_retorno_dias).trim();\n  const durOk = Number.isInteger(dur) && dur >= 5 && dur <= 480;\n  const prOk = pr === '' || (/^\\d{1,3}$/.test(pr) && Number(pr) >= 1 && Number(pr) <= 730);\n  // Link de pagamento do tipo (DEC-091): vazio = link geral da clínica; só https://, até 500 letras. Pedido sem o\n  // campo (tela antiga ou assistente do dono) mantém o link que já estava.\n  const temLink = Object.prototype.hasOwnProperty.call(d, 'link_pagamento');\n  const lk = String(d.link_pagamento == null ? '' : d.link_pagamento).trim();\n  const lkOk = lk === '' || (/^https:\\/\\/[^\\s<>\"']+\\.[^\\s<>\"']+$/i.test(lk) && lk.length <= 500);\n  // Valor do tipo (DEC-092): cobrado pelo Asaas da clínica; vazio = valor padrão da clínica. Pedido sem o campo mantém o valor.\n  const temValor = Object.prototype.hasOwnProperty.call(d, 'valor');\n  const vl = String(d.valor == null ? '' : d.valor).trim().replace(/^R\\$\\s*/i, '');\n  const vlOk = vl === '' || (/^\\d{1,6}([.,]\\d{1,2})?$/.test(vl) && Number(vl.replace(',', '.')) > 0 && Number(vl.replace(',', '.')) <= 100000);\n  const vlNum = vl === '' ? '' : Number(vl.replace(',', '.')).toFixed(2);\n  if (temValor && !vlOk) {\n    query = \"SELECT json_build_object('ok',false,'erro','valor','mensagem','O valor precisa ser um número, como 350 ou 350,00.') AS data;\";\n  } else if (temLink && !lkOk) {\n    query = \"SELECT json_build_object('ok',false,'erro','link') AS data;\";\n  } else if (nome && durOk && prOk && id) {\n    query = \"WITH r AS (UPDATE tipos_consulta SET nome=$3::text, duracao_min=$4::int, prazo_retorno_dias=NULLIF($5::text,'')::int, link_pagamento=CASE WHEN $6::boolean THEN $7::text ELSE link_pagamento END, valor=CASE WHEN $8::boolean THEN NULLIF($9::text,'')::numeric ELSE valor END, atualizado_em=now() WHERE cliente_id=$1::text AND id=$2::bigint RETURNING id) SELECT json_build_object('ok',EXISTS(SELECT 1 FROM r),'id',(SELECT id FROM r)) AS data;\";\n    params = [cid, id, nome, String(dur), pr, String(temLink), lk, String(temValor), vlNum];\n  } else if (nome && durOk && prOk && !d.id && mid) {\n    // Só para médico desta clínica; até 30 tipos por médico.\n    query = \"WITH r AS (INSERT INTO tipos_consulta (cliente_id,medico_id,nome,duracao_min,prazo_retorno_dias,link_pagamento,valor) SELECT $1::text,m.id,$3::text,$4::int,NULLIF($5::text,'')::int,$6::text,NULLIF($7::text,'')::numeric FROM medicos m WHERE m.cliente_id=$1::text AND m.id=$2::bigint AND (SELECT count(*) FROM tipos_consulta WHERE cliente_id=$1::text AND medico_id=$2::bigint) < 30 RETURNING id) SELECT json_build_object('ok',EXISTS(SELECT 1 FROM r),'id',(SELECT id FROM r)) AS data;\";\n    params = [cid, mid, nome, String(dur), pr, lk, vlNum];\n  }\n} else if (a === 'agenda_tipo_ativo' && id && typeof d.ativo === 'boolean') {\n  query = \"WITH r AS (UPDATE tipos_consulta SET ativo=$3::boolean, atualizado_em=now() WHERE cliente_id=$1::text AND id=$2::bigint RETURNING id) SELECT json_build_object('ok',EXISTS(SELECT 1 FROM r)) AS data;\";\n  params = [cid, id, String(d.ativo)];\n} else if (a === 'agenda_grade_medico_salvar' && mid) {\n  // Grade própria do médico, em grade_medicos. Lista vazia = sem atendimento (a IA não oferece horários dele).\n  const grade = lerGrade(d.grade);\n  if (grade) {\n    query = \"WITH m AS (SELECT id FROM medicos WHERE cliente_id=$1::text AND id=$2::bigint), del AS (DELETE FROM grade_medicos WHERE cliente_id=$1::text AND medico_id=(SELECT id FROM m)), ins AS (INSERT INTO grade_medicos (cliente_id,medico_id,dia_semana,hora_inicio,hora_fim) SELECT $1::text,(SELECT id FROM m),(x->>'dia')::smallint,(x->>'inicio')::time,(x->>'fim')::time FROM json_array_elements($3::text::json) x WHERE EXISTS (SELECT 1 FROM m) RETURNING 1) SELECT json_build_object('ok',EXISTS(SELECT 1 FROM m)) AS data;\";\n    params = [cid, mid, JSON.stringify(grade)];\n  }\n} else if (a === 'agenda_medico_funcao' && mid && Object.prototype.hasOwnProperty.call(FUNCOES_MEDICO, String(d.funcao || '')) && typeof d.ligado === 'boolean') {\n  query = \"WITH r AS (INSERT INTO funcoes_medico (cliente_id,medico_id,funcao,ligado) SELECT $1::text,m.id,$3::text,$4::boolean FROM medicos m WHERE m.cliente_id=$1::text AND m.id=$2::bigint ON CONFLICT (cliente_id,medico_id,funcao) DO UPDATE SET ligado=EXCLUDED.ligado, atualizado_em=now() RETURNING 1) SELECT json_build_object('ok',EXISTS(SELECT 1 FROM r)) AS data;\";\n  params = [cid, mid, String(d.funcao), String(d.ligado)];\n} else if (PRE_ACOES.includes(a) && essPre) {\n  query = NEGA_PLANO; params = [MSG_PRE];\n} else if (a === 'agenda_preconsulta_listar') {\n  // Perguntas da clínica (ativas e removidas), com o nome do tipo e do médico, e o botão da função.\n  query = `SELECT json_build_object('ok',true,\n  'ligado',COALESCE((SELECT upper(btrim(c.func_preconsulta))='SIM' FROM cadastro c WHERE c.cliente_id=$1::text ORDER BY c.row_number LIMIT 1),false),\n  'limite_por_tipo',$2::int,'limite_texto',$3::int,'limite_resposta',$4::int,\n  'perguntas',COALESCE((SELECT json_agg(json_build_object('id',p.id,'tipo_consulta_id',p.tipo_consulta_id,'tipo_nome',t.nome,'medico_id',t.medico_id,'medico_nome',m.nome,\n      'texto',p.texto,'obrigatoria',p.obrigatoria,'ordem',p.ordem,'ativo',p.ativo)\n    ORDER BY p.ativo DESC,(p.tipo_consulta_id IS NOT NULL),m.nome,t.nome,p.tipo_consulta_id,p.ordem,p.id)\n    FROM perguntas_preconsulta p LEFT JOIN tipos_consulta t ON t.cliente_id=p.cliente_id AND t.id=p.tipo_consulta_id\n    LEFT JOIN medicos m ON m.cliente_id=p.cliente_id AND m.id=t.medico_id WHERE p.cliente_id=$1::text),'[]'::json)) AS data;`;\n  params = [cid, String(PRE_LIMITE), String(PRE_TEXTO), String(PRE_RESPOSTA)];\n} else if (a === 'agenda_pergunta_salvar') {\n  // Cria (sem id) ou edita (com id). Tipo vazio = pergunta geral da clínica; tipo novo precisa ser ativo e desta\n  // clínica (manter o mesmo tipo na edição é sempre aceito). Pergunta ativa só entra num grupo com vaga (PRE_LIMITE).\n  const texto = String(d.texto == null ? '' : d.texto).trim();\n  const ordemTxt = String(d.ordem == null ? '' : d.ordem).trim();\n  const ordem = ordemTxt === '' ? 0 : (/^\\d{1,2}$/.test(ordemTxt) ? Number(ordemTxt) : null);\n  if (!texto || texto.length > PRE_TEXTO) query = \"SELECT json_build_object('ok',false,'erro','texto') AS data;\";\n  else if (tipoRuim) query = \"SELECT json_build_object('ok',false,'erro','tipo') AS data;\";\n  else if (ordem === null || (d.obrigatoria != null && typeof d.obrigatoria !== 'boolean')) query = \"SELECT json_build_object('ok',false,'erro','dados') AS data;\";\n  else if (id) {\n    query = `WITH cur AS (SELECT p.id, p.tipo_consulta_id, p.ativo FROM perguntas_preconsulta p WHERE p.cliente_id=$1::text AND p.id=$7::bigint),\ntp AS (SELECT t.id FROM tipos_consulta t WHERE t.cliente_id=$1::text AND t.id=NULLIF($3::text,'')::bigint AND (t.ativo OR t.id=(SELECT tipo_consulta_id FROM cur))),\nchk AS (SELECT EXISTS (SELECT 1 FROM cur) AS existe, ($3::text = '' OR EXISTS (SELECT 1 FROM tp)) AS tipo_ok,\n  (NOT COALESCE((SELECT ativo FROM cur),false) OR (SELECT count(*) FROM perguntas_preconsulta p WHERE p.cliente_id=$1::text AND p.ativo AND p.id<>$7::bigint\n     AND p.tipo_consulta_id IS NOT DISTINCT FROM NULLIF($3::text,'')::bigint) < $6::int) AS cabe),\nr AS (UPDATE perguntas_preconsulta SET tipo_consulta_id=NULLIF($3::text,'')::bigint, texto=$2::text, obrigatoria=$4::boolean, ordem=$5::int, atualizado_em=now()\n  FROM chk WHERE perguntas_preconsulta.cliente_id=$1::text AND perguntas_preconsulta.id=$7::bigint AND chk.tipo_ok AND chk.cabe RETURNING perguntas_preconsulta.id)\nSELECT json_build_object('ok',EXISTS(SELECT 1 FROM r),'id',(SELECT id FROM r),'erro',CASE WHEN EXISTS(SELECT 1 FROM r) THEN NULL WHEN NOT (SELECT existe FROM chk) THEN 'nao_encontrada' WHEN NOT (SELECT tipo_ok FROM chk) THEN 'tipo' ELSE 'limite' END) AS data;`;\n    params = [cid, texto, tid, String(d.obrigatoria === true), String(ordem), String(PRE_LIMITE), id];\n  } else if (!d.id) {\n    query = `WITH tp AS (SELECT t.id FROM tipos_consulta t WHERE t.cliente_id=$1::text AND t.id=NULLIF($3::text,'')::bigint AND t.ativo),\nchk AS (SELECT ($3::text = '' OR EXISTS (SELECT 1 FROM tp)) AS tipo_ok,\n  (SELECT count(*) FROM perguntas_preconsulta p WHERE p.cliente_id=$1::text AND p.ativo AND p.tipo_consulta_id IS NOT DISTINCT FROM NULLIF($3::text,'')::bigint) < $6::int AS cabe),\nr AS (INSERT INTO perguntas_preconsulta (cliente_id,tipo_consulta_id,texto,obrigatoria,ordem) SELECT $1::text,NULLIF($3::text,'')::bigint,$2::text,$4::boolean,$5::int FROM chk WHERE chk.tipo_ok AND chk.cabe RETURNING id)\nSELECT json_build_object('ok',EXISTS(SELECT 1 FROM r),'id',(SELECT id FROM r),'erro',CASE WHEN EXISTS(SELECT 1 FROM r) THEN NULL WHEN NOT (SELECT tipo_ok FROM chk) THEN 'tipo' ELSE 'limite' END) AS data;`;\n    params = [cid, texto, tid, String(d.obrigatoria === true), String(ordem), String(PRE_LIMITE)];\n  }\n} else if (a === 'agenda_pergunta_ativo' && id && typeof d.ativo === 'boolean') {\n  // Remover = desativar (as respostas antigas guardam a cópia do texto). Reativar respeita o limite do grupo.\n  query = `WITH cur AS (SELECT p.id, p.tipo_consulta_id FROM perguntas_preconsulta p WHERE p.cliente_id=$1::text AND p.id=$2::bigint),\nchk AS (SELECT (NOT $3::boolean OR (SELECT count(*) FROM perguntas_preconsulta p WHERE p.cliente_id=$1::text AND p.ativo AND p.id<>$2::bigint\n  AND p.tipo_consulta_id IS NOT DISTINCT FROM (SELECT tipo_consulta_id FROM cur)) < $4::int) AS cabe),\nr AS (UPDATE perguntas_preconsulta SET ativo=$3::boolean, atualizado_em=now() FROM chk\n  WHERE perguntas_preconsulta.cliente_id=$1::text AND perguntas_preconsulta.id=$2::bigint AND chk.cabe RETURNING perguntas_preconsulta.id)\nSELECT json_build_object('ok',EXISTS(SELECT 1 FROM r),'erro',CASE WHEN EXISTS(SELECT 1 FROM r) THEN NULL WHEN NOT EXISTS (SELECT 1 FROM cur) THEN 'nao_encontrada' ELSE 'limite' END) AS data;`;\n  params = [cid, id, String(d.ativo), String(PRE_LIMITE)];\n}\n// Link de pagamento pedido pela equipe (DEC-099): na nova consulta, só com a opção marcada (desmarcada por padrão) ou o\n// \"sim\" do dono ao assistente; no \"Enviar link agora\", sempre. Nunca pela API, nunca no bloqueio, nunca na importação.\nconst link = ORIGEM_AGENDA !== 'api' && ((a === 'agenda_criar' && d.enviar_link === true && t(d.servico, 120) !== 'BLOQUEIO') || (a === 'agenda_pagamento_enviar' && !!id));\nreturn [{ json: { query, params, link } }];\n"
       }
     },
     {
@@ -1918,6 +1918,455 @@
           "name": "Evolution API"
         }
       }
+    },
+    {
+      "id": "87893984-aa64-4d27-830c-fbf6c92f2fff",
+      "name": "Mandar link de pagamento?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        2800
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ad28e191-d891-486a-834e-46ac5e77b8f2",
+              "leftValue": "={{ $('Montar consulta agenda').first().json.link === true && !!($json.data && $json.data.ok && $json.data.id) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a45d1b0c-ad66-464b-84af-38e8f8c2163a",
+      "name": "Ler pagamento (equipe)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        896,
+        2800
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Link de pagamento pedido pela equipe (DEC-099, sql/044): as mesmas regras do workflow 10 (DEC-091 e DEC-092), decididas\n-- no banco: o link do tipo ou o geral, ou o do Asaas da clínica; o texto fixo já montado; a conversa da consulta ou o\n-- telefone para procurar o contato. Quando não pode mandar, vem ok = false com o motivo para a tela.\nSELECT $1::text AS cliente_id, x.*, jsonb_build_array(jsonb_build_object('id', x.id, 'modo', x.modo, 'link', x.link)) AS lista\nFROM jsonb_to_record(rx_pagamento_equipe($1::text, $2::bigint)) AS x(ok boolean, mensagem text, id bigint, inicio timestamptz,\n  modo text, link text, valor numeric, texto text, conversa_id bigint, conta_id bigint, inbox_id text, telefone_full text, telefone_busca text);",
+        "options": {
+          "queryReplacement": "={{ [ $('Achar pelo token').first().json.cliente_id, $('Agenda Postgres').first().json.data.id ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "d232bac8-5115-4f09-80ac-701a9acea8c0",
+      "name": "Precisa criar no Asaas?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        2800
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a181c4b9-0f72-4a0c-8573-f69aa8484ce5",
+              "leftValue": "={{ $json.ok === true && $json.modo === 'asaas' && !$json.link }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "af591538-6431-4d69-b7b9-950ccad188cf",
+      "name": "Criar link no Asaas (32)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        1344,
+        2640
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "jNDrui3wkYexHmnv",
+          "cachedResultName": "32 - Financeiro - Pagamento das consultas"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "25abc5f3-ae6e-40dd-97bd-8da805df0102",
+      "name": "Reler pagamento (equipe)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1568,
+        2640
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Depois do workflow 32: o link do Asaas já está no banco e o texto vem pronto. Mesma leitura do \"Ler pagamento (equipe)\": as mesmas regras do workflow 10 (DEC-091 e DEC-092), decididas\n-- no banco: o link do tipo ou o geral, ou o do Asaas da clínica; o texto fixo já montado; a conversa da consulta ou o\n-- telefone para procurar o contato. Quando não pode mandar, vem ok = false com o motivo para a tela.\nSELECT $1::text AS cliente_id, x.*, jsonb_build_array(jsonb_build_object('id', x.id, 'modo', x.modo, 'link', x.link)) AS lista\nFROM jsonb_to_record(rx_pagamento_equipe($1::text, $2::bigint)) AS x(ok boolean, mensagem text, id bigint, inicio timestamptz,\n  modo text, link text, valor numeric, texto text, conversa_id bigint, conta_id bigint, inbox_id text, telefone_full text, telefone_busca text);",
+        "options": {
+          "queryReplacement": "={{ [ $('Achar pelo token').first().json.cliente_id, $('Agenda Postgres').first().json.data.id ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "3de2ab20-ba85-4a78-bc47-847d8c36ce7c",
+      "name": "Tem link para mandar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1792,
+        2800
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0c71a005-c0a3-4a47-9867-7d6a5ae7115c",
+              "leftValue": "={{ $json.ok === true && !!$json.texto }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "685066a3-c77d-4653-a2dc-3c7820a72c12",
+      "name": "Tem conversa? (equipe)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2016,
+        2800
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0cc3e611-7ff9-4164-9878-c37fea011096",
+              "leftValue": "={{ !!$json.conversa_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "1d05020f-e4f7-4643-ab7a-050245154fa5",
+      "name": "Buscar contato (equipe)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2240,
+        2960
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "url": "=https://app.rxsync.com.br/api/v1/accounts/1/contacts/search?q={{ $json.telefone_busca }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "B9FHiff3DGB4kklv",
+          "name": "Chatwoot - Bot Assistente RXSync"
+        }
+      }
+    },
+    {
+      "id": "7f8f6a0c-cd6f-4af3-9beb-21f07213be9f",
+      "name": "Pegar contato (equipe)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2464,
+        2960
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Como o lembrete do workflow 11: só aceita o contato se o telefone bater no DDD + nos 8 dígitos finais.\nconst base = $('Tem conversa? (equipe)').item.json;\nconst resp = $json || {};\nconst lista = resp.payload || resp.data?.payload || [];\nconst dig = s => String(s == null ? '' : s).replace(/\\D/g, '');\nfunction par(s) {\n  let d = dig(s);\n  if (d.length >= 12 && d.startsWith('55')) d = d.slice(2);\n  return d.length >= 10 ? d.slice(0, 2) + '|' + d.slice(-8) : null;\n}\nconst alvo = par(base.telefone_full);\nconst contato = alvo ? (Array.isArray(lista) ? lista : []).find(ct => par(ct && ct.phone_number) === alvo) : null;\nreturn { json: { ...base, contato_id: contato && contato.id ? contato.id : null } };"
+      }
+    },
+    {
+      "id": "c38bd6cb-a540-4b3c-b675-46ed0b86edad",
+      "name": "Achou contato? (equipe)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2688,
+        2960
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "74ba5b05-976e-4dd0-8bf2-2943d547685b",
+              "leftValue": "={{ !!$json.contato_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "098a4d11-7e40-4890-91b1-f962d41b062a",
+      "name": "Buscar conversas do contato (equipe)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2912,
+        2960
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "url": "=https://app.rxsync.com.br/api/v1/accounts/1/contacts/{{ $json.contato_id }}/conversations",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "B9FHiff3DGB4kklv",
+          "name": "Chatwoot - Bot Assistente RXSync"
+        }
+      }
+    },
+    {
+      "id": "ce047692-4cba-4768-acef-b7514695299e",
+      "name": "Escolher conversa (equipe)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3136,
+        2960
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// A conversa mais nova do contato na caixa do WhatsApp da clínica (como o 11).\nconst base = $('Pegar contato (equipe)').item.json;\nconst resp = $json || {};\nconst lista = resp.payload || resp.data?.payload || [];\nconst doInbox = (Array.isArray(lista) ? lista : []).filter(c => base.inbox_id && String(c.inbox_id) === String(base.inbox_id));\ndoInbox.sort((a, b) => b.id - a.id);\nreturn { json: { ...base, conversa_id: doInbox.length ? doInbox[0].id : null, conta_id: 1 } };"
+      }
+    },
+    {
+      "id": "82f3806c-8d8f-4841-9eab-a03402a19119",
+      "name": "Achou conversa? (equipe)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3360,
+        2960
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1d78941a-9bb3-428c-9dcf-f31a66cd1bf1",
+              "leftValue": "={{ !!$json.conversa_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "b6041522-1669-4490-93f5-7ada086b7fa8",
+      "name": "Montar envio (equipe)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3584,
+        2800
+      ],
+      "parameters": {
+        "jsCode": "// Só o que o envio precisa: a consulta, onde mandar e o texto fixo que veio do banco (nada da página).\nconst j = $json;\nreturn [{ json: { cliente_id: String(j.cliente_id), id: String(j.id), conversa_id: String(j.conversa_id), conta_id: String(j.conta_id || 1), texto: String(j.texto) } }];"
+      }
+    },
+    {
+      "id": "7b2b9eb6-9359-459b-bfc9-a67c863cbc25",
+      "name": "Enviar link (equipe)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3808,
+        2800
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "=https://app.rxsync.com.br/api/v1/accounts/{{ $json.conta_id }}/conversations/{{ $json.conversa_id }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "content",
+              "value": "={{ $json.texto }}"
+            },
+            {
+              "name": "message_type",
+              "value": "outgoing"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "B9FHiff3DGB4kklv",
+          "name": "Chatwoot - Bot Assistente RXSync"
+        }
+      }
+    },
+    {
+      "id": "b43ec716-c7b9-46d5-8bc5-2e02e4336fdd",
+      "name": "Marcar link enviado (equipe)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        4032,
+        2800
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Só marca o que saiu (o Chatwoot devolveu a mensagem com id); guarda a conversa e conta 1 mensagem na franquia (sql/044).\nSELECT x.* FROM jsonb_to_record(rx_pagamento_equipe_marcar($1::text, $2::bigint, $3::boolean, $4::bigint, $5::bigint)) AS x(enviado boolean, mensagem text);",
+        "options": {
+          "queryReplacement": "={{ [ $('Montar envio (equipe)').item.json.cliente_id, $('Montar envio (equipe)').item.json.id, !!($json.id && !$json.error), $('Montar envio (equipe)').item.json.conversa_id, $('Montar envio (equipe)').item.json.conta_id ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "2a327eab-00d1-409e-86ca-08b75291ea86",
+      "name": "Resultado do link",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4256,
+        3120
+      ],
+      "parameters": {
+        "jsCode": "// O que a tela (ou o assistente do dono) mostra sobre o link: enviado ou o motivo de não ter ido.\nconst j = $json || {};\nlet r;\nif (typeof j.enviado === 'boolean') r = { enviado: j.enviado, mensagem: String(j.mensagem || '') };\nelse if (j.ok === false) r = { enviado: false, mensagem: String(j.mensagem || 'Não deu para enviar o link agora.') };\nelse if (j.ok === true && !j.texto) r = { enviado: false, mensagem: 'Não deu para criar o link no Asaas agora. Tente \"Enviar link agora\" na consulta daqui a pouco.' };\nelse r = { enviado: false, mensagem: 'Não deu para enviar o link: o paciente ainda não tem conversa no WhatsApp da clínica. Mande o link por outro meio ou use \"Enviar link agora\" depois que ele escrever.' };\nreturn [{ json: r }];"
+      }
+    },
+    {
+      "id": "fde747b2-bbf5-42ed-a079-b9814254cc14",
+      "name": "Responder agenda (link)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        4480,
+        3120
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, data: Object.assign({}, $('Agenda Postgres').first().json.data, { pagamento: { enviado: $json.enviado === true, mensagem: String($json.mensagem || '') } }) }) }}",
+        "options": {}
+      }
     }
   ],
   "connections": {
@@ -2228,7 +2677,7 @@
       "main": [
         [
           {
-            "node": "Responder agenda",
+            "node": "Mandar link de pagamento?",
             "type": "main",
             "index": 0
           },
@@ -2649,6 +3098,235 @@
         [
           {
             "node": "Notificar (reenvio sem IP)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mandar link de pagamento?": {
+      "main": [
+        [
+          {
+            "node": "Ler pagamento (equipe)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder agenda",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler pagamento (equipe)": {
+      "main": [
+        [
+          {
+            "node": "Precisa criar no Asaas?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Precisa criar no Asaas?": {
+      "main": [
+        [
+          {
+            "node": "Criar link no Asaas (32)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tem link para mandar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar link no Asaas (32)": {
+      "main": [
+        [
+          {
+            "node": "Reler pagamento (equipe)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reler pagamento (equipe)": {
+      "main": [
+        [
+          {
+            "node": "Tem link para mandar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem link para mandar?": {
+      "main": [
+        [
+          {
+            "node": "Tem conversa? (equipe)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Resultado do link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem conversa? (equipe)": {
+      "main": [
+        [
+          {
+            "node": "Montar envio (equipe)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Buscar contato (equipe)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar contato (equipe)": {
+      "main": [
+        [
+          {
+            "node": "Pegar contato (equipe)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pegar contato (equipe)": {
+      "main": [
+        [
+          {
+            "node": "Achou contato? (equipe)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Achou contato? (equipe)": {
+      "main": [
+        [
+          {
+            "node": "Buscar conversas do contato (equipe)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Resultado do link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar conversas do contato (equipe)": {
+      "main": [
+        [
+          {
+            "node": "Escolher conversa (equipe)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escolher conversa (equipe)": {
+      "main": [
+        [
+          {
+            "node": "Achou conversa? (equipe)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Achou conversa? (equipe)": {
+      "main": [
+        [
+          {
+            "node": "Montar envio (equipe)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Resultado do link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar envio (equipe)": {
+      "main": [
+        [
+          {
+            "node": "Enviar link (equipe)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar link (equipe)": {
+      "main": [
+        [
+          {
+            "node": "Marcar link enviado (equipe)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar link enviado (equipe)": {
+      "main": [
+        [
+          {
+            "node": "Resultado do link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resultado do link": {
+      "main": [
+        [
+          {
+            "node": "Responder agenda (link)",
             "type": "main",
             "index": 0
           }

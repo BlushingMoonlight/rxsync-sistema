@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-099**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-100**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -131,9 +131,10 @@ correspondente.
 | [DEC-096](#dec-096) | Prompt da prospecção inteiro: ver, editar o texto da campanha, testar a conversa e trava de preço | vigente | — |
 | [DEC-098](#dec-098) | Revisar conversas e "Sugerir melhorias" da prospecção, com a chave travada até o balanceamento assinado | vigente | — |
 | **Pagamento das consultas** | | | |
-| [DEC-091](#dec-091) | Link de pagamento fixo, marcação de "paga" e filtro de não pagas | vigente | — |
+| [DEC-091](#dec-091) | Link de pagamento fixo, marcação de "paga" e filtro de não pagas | vigente (completada pela DEC-099) | — |
 | [DEC-092](#dec-092) | Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31 | vigente | — |
 | [DEC-093](#dec-093) | Importação da agenda por planilha, no molde da DEC-040 | vigente | — |
+| [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
 
@@ -2012,7 +2013,9 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   cada paciente.
 - **Descartado:** o link dentro da resposta da IA (o modelo poderia mudar o endereço); mandar o link para consultas
   marcadas por fora sem a clínica pedir; cancelar sozinho consulta não paga.
-- **Situação:** vigente. Pacote "pagamento, agenda e exclusão" (PR 1 de 4; o Asaas da clínica vem no PR 2).
+- **Situação:** vigente. Pacote "pagamento, agenda e exclusão" (PR 1 de 4; o Asaas da clínica vem no PR 2). Em 18/10/2026,
+  a DEC-099 abriu um segundo caminho para a consulta marcada fora da conversa: a equipe pede o envio na hora (painel ou
+  assistente do dono); o lembrete continua como estava.
 - **Código antigo:** —
 - **Origem:** decisões do Jean de 16/10/2026 (itens A, 1, 2, 3 e 6 do plano do pacote e ajuste C).
 - **Mapa:** [atendimento](mapa/atendimento.md), [painel](mapa/painel.md), [planos](mapa/planos.md), [banco](mapa/banco.md)
@@ -2103,6 +2106,41 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** decisões do Jean de 16/10/2026 (item C e respostas 7 e 13; ajuste E).
 - **Mapa:** [painel](mapa/painel.md), [atendimento](mapa/atendimento.md), [banco](mapa/banco.md), [site](mapa/site.md)
+
+### DEC-099
+**Link de pagamento para a consulta marcada pela equipe, só quando ela pede**
+- **Data:** 18/10/2026.
+- **Decisão:**
+  - **painel, nova consulta** (`agenda_criar` do workflow 24): opção "Enviar link de pagamento ao paciente",
+    **desmarcada por padrão**. Só aparece com `func_pagamento_link` ligado e quando o médico escolhido não está como "paga
+    no consultório"; nunca no bloqueio;
+  - **painel, consulta já marcada:** botão "Enviar link agora" (`agenda_pagamento_enviar`, ação nova do 24) enquanto
+    `pagamento_link_enviado_em` estiver vazio e a consulta não estiver paga nem cancelada;
+  - **assistente do dono** (workflow 13): ao marcar a consulta, junto com o "Confirma?", pergunta se quer mandar o link;
+    `enviar_link` só vai ao painel com o sim. A resposta da ferramenta diz se o link foi ou por que não foi;
+  - **as mesmas regras do workflow 10** (DEC-091 e DEC-092), decididas no banco pela `rx_pagamento_equipe` (`sql/044`),
+    que usa a mesma `rx_pagamento_dados`: o link do tipo ou o geral; o do Asaas da clínica quando ela conectou e a consulta
+    tem valor (o 24 pede o link ao workflow 32, que passa a aceitar o 24 além do 10, e relê no banco); o texto fixo
+    montado no banco, igual ao do 10 (`rx_pagamento_mensagem`: dia, hora, link, o valor só no Asaas e a frase da clínica);
+    marca `pagamento_link_enviado_em` **só se o Chatwoot aceitar** e conta 1 mensagem na franquia
+    (`rx_pagamento_equipe_marcar`). Nada do texto ou do link vem da página;
+  - **paciente sem conversa no WhatsApp:** o 24 procura o contato pelo telefone (DDD + 8 finais) e a conversa mais nova
+    na caixa do WhatsApp da clínica, como o lembrete do workflow 11, e guarda a conversa achada na consulta. Se não achar,
+    nada sai e a tela avisa que não deu para enviar;
+  - a consulta continua criada mesmo quando o link não vai; o resultado volta em `pagamento: {enviado, mensagem}`;
+  - **a importação da agenda** (DEC-093) continua sem envio na hora; a API do Enterprise (origem `api`) não manda link;
+  - o lembrete (workflow 11, `pagamento_no_lembrete`) não muda: consulta que já recebeu o link pela equipe segue a regra
+    de hoje do lembrete.
+- **Por quê:** a secretária marca consultas pelo painel (telefone, balcão) e queria mandar o link sem copiar e colar,
+  com o mesmo texto e o mesmo controle do link que a IA manda.
+- **Descartado:** mandar sempre (o padrão é desmarcado: a clínica decide consulta por consulta); mandar na importação;
+  deixar o assistente do dono escrever o link (vem sempre do banco); abrir conversa nova no WhatsApp quando o paciente
+  nunca escreveu (fica o aviso na tela).
+- **Situação:** vigente. Completa a DEC-091 (o lembrete deixa de ser o único caminho do link para consulta marcada fora
+  da conversa) e a DEC-092 (o 32 passa a aceitar o 24).
+- **Código antigo:** —
+- **Origem:** pedido do Jean de 18/10/2026 (link de pagamento para a consulta marcada pela equipe).
+- **Mapa:** [painel](mapa/painel.md), [atendimento](mapa/atendimento.md), [financeiro](mapa/financeiro.md), [banco](mapa/banco.md)
 
 ---
 

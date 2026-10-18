@@ -1,0 +1,44 @@
+{
+  "_sobre": "Workflow 24, a API do Enterprise (origem api) tentando \"agenda_pagamento_enviar\" (DEC-099: a API não manda link). Esperado: ok false, erro acao, e nada do link roda. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql)",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_pagamento_enviar",
+        "token": "PAGESSENCIALPAGESSENCIALPAG1",
+        "dados": {
+          "id": "9601"
+        },
+        "origem": "api"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Responder agenda",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_pagamento_enviar",
+          "token": "PAGESSENCIALPAGESSENCIALPAG1",
+          "dados": {
+            "id": "9601"
+          },
+          "origem": "api"
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":false",
+    "\"erro\":\"acao\""
+  ],
+  "_nao_espera": [
+    "Ler pagamento (equipe)"
+  ]
+}

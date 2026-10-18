@@ -1,0 +1,50 @@
+{
+  "_sobre": "Workflow 24, \"Enviar link agora\" na consulta 9601 (pag-ess, conversa 9501), mas o Chatwoot recusa a mensagem (DEC-091: só marca o que saiu). Esperado: \"não aceitou\", sem marcar e sem contar na franquia. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql)",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_pagamento_enviar",
+        "token": "PAGESSENCIALPAGESSENCIALPAG1",
+        "dados": {
+          "id": "9601"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Responder agenda (link)",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_pagamento_enviar",
+          "token": "PAGESSENCIALPAGESSENCIALPAG1",
+          "dados": {
+            "id": "9601"
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026"
+        }
+      }
+    ]
+  },
+  "simular": {
+    "Enviar link (equipe)": [
+      {
+        "error": {
+          "message": "Bad Gateway"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"enviado\":false",
+    "não aceitou a mensagem",
+    "[{\"?column?\":false,\"count\":\"0\"}]"
+  ],
+  "_depois_sql": "SELECT g.pagamento_link_enviado_em IS NOT NULL, (SELECT count(*) FROM uso_mensagens u WHERE u.cliente_id = 'pag-ess') FROM agendamentos g WHERE g.id = 9601"
+}
