@@ -687,6 +687,14 @@
       }
     },
     {
+      "id": "b2d43000-0430-4098-8000-000000000001",
+      "name": "Tem sugestão?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1460,
+        960
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -711,20 +719,9 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "id": "b2d43000-0430-4098-8000-000000000001",
-      "name": "Tem sugestão?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        1460,
-        960
-      ]
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// Sugerir melhorias (sql/043, DEC-098): para o 53 vai SÓ o número do pedido que o banco montou (as conversas já limpas ficam\n// no banco por poucos minutos e saem quando o 53 devolve a resposta).\nreturn [{ json: { sugestao_id: String($json.r.pedido_sugestao).replace(/\\D/g, '') } }];"
-      },
       "id": "b2d43000-0430-4098-8000-000000000002",
       "name": "Montar pedido da sugestão",
       "type": "n8n-nodes-base.code",
@@ -732,9 +729,21 @@
       "position": [
         1680,
         980
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// Sugerir melhorias (sql/043, DEC-098): para o 53 vai SÓ o número do pedido que o banco montou (as conversas já limpas ficam\n// no banco por poucos minutos e saem quando o 53 devolve a resposta).\nreturn [{ json: { sugestao_id: String($json.r.pedido_sugestao).replace(/\\D/g, '') } }];"
+      }
     },
     {
+      "id": "b2d43000-0430-4098-8000-000000000003",
+      "name": "Chamar sugestões (53)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.1,
+      "onError": "continueRegularOutput",
+      "position": [
+        1900,
+        980
+      ],
       "parameters": {
         "source": "database",
         "workflowId": {
@@ -747,21 +756,9 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "id": "b2d43000-0430-4098-8000-000000000003",
-      "name": "Chamar sugestões (53)",
-      "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1.1,
-      "onError": "continueRegularOutput",
-      "position": [
-        1900,
-        980
-      ]
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// Volta para a resposta do banco com o que o 53 devolveu: o diagnóstico, as sugestões e o texto novo. Nada disso vai para o\n// Telegram ou fica guardado; o Jean revisa e, se quiser, salva no editor da campanha (versão nova).\nconst r = { ...($('Executar ação').first().json.r || {}) };\nconst s = $json || {};\ndelete r.pedido_sugestao;\nif (s.error || s.ok !== true) r.resposta = { ...(r.resposta || {}), ok: false, mensagem: s.mensagem || 'A IA não respondeu. Tente de novo em instantes.' };\nelse r.resposta = { ...(r.resposta || {}), diagnostico: String(s.diagnostico || ''), sugestoes: Array.isArray(s.sugestoes) ? s.sugestoes : [],\n  texto_novo: String(s.texto_novo || ''), aviso: s.aviso || null, conversas: Number(s.conversas) || 0 };\nreturn [{ json: { r } }];"
-      },
       "id": "b2d43000-0430-4098-8000-000000000004",
       "name": "Depois da sugestão",
       "type": "n8n-nodes-base.code",
@@ -769,7 +766,10 @@
       "position": [
         2120,
         980
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// Volta para a resposta do banco com o que o 53 devolveu: o diagnóstico, as sugestões e o texto novo. Nada disso vai para o\n// Telegram ou fica guardado; o Jean revisa e, se quiser, salva no editor da campanha (versão nova).\nconst r = { ...($('Executar ação').first().json.r || {}) };\nconst s = $json || {};\ndelete r.pedido_sugestao;\nif (s.error || s.ok !== true) r.resposta = { ...(r.resposta || {}), ok: false, mensagem: s.mensagem || 'A IA não respondeu. Tente de novo em instantes.' };\nelse r.resposta = { ...(r.resposta || {}), diagnostico: String(s.diagnostico || ''), sugestoes: Array.isArray(s.sugestoes) ? s.sugestoes : [],\n  texto_novo: String(s.texto_novo || ''), aviso: s.aviso || null, conversas: Number(s.conversas) || 0 };\nreturn [{ json: { r } }];"
+      }
     }
   ],
   "connections": {
