@@ -1,0 +1,55 @@
+{
+  "_sobre": "Workflow 24, nova consulta SEM a opção do link (desmarcada por padrão, DEC-099): a consulta é criada como sempre e nada do link roda. Esperado: a resposta com o id da consulta nova, sem \"pagamento\". (antes: psql -f scripts/cenarios/10_pagamento_dados.sql)",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_criar",
+        "token": "PAGESSENCIALPAGESSENCIALPAG1",
+        "dados": {
+          "nome_paciente": "Paula Essencial",
+          "telefone_paciente": "(11) 97777-1001",
+          "servico": "Consulta",
+          "inicio": "2027-03-02T10:00:00-03:00",
+          "fim": "2027-03-02T10:30:00-03:00",
+          "observacoes": "",
+          "forcar": true
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Responder agenda",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_criar",
+          "token": "PAGESSENCIALPAGESSENCIALPAG1",
+          "dados": {
+            "nome_paciente": "Paula Essencial",
+            "telefone_paciente": "(11) 97777-1001",
+            "servico": "Consulta",
+            "inicio": "2027-03-02T10:00:00-03:00",
+            "fim": "2027-03-02T10:30:00-03:00",
+            "observacoes": "",
+            "forcar": true
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "\"id\":"
+  ],
+  "_nao_espera": [
+    "Ler pagamento (equipe)",
+    "\"pagamento\""
+  ]
+}

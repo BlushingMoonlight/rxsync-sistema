@@ -1,0 +1,36 @@
+{
+  "_sobre": "Workflow 13, assistente do dono marcando uma consulta sem o sim do dono ao link (DEC-099): o pedido ao painel vai sem enviar_link, idêntico ao de antes. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE cadastro SET dono_pode_editar = 'SIM' WHERE cliente_id = 'pag-ess'\")",
+  "inicio": "Ler cadastro (ação)",
+  "itens": [
+    {}
+  ],
+  "ate": "Tipo de ação",
+  "fixos": {
+    "Webhook (ações)": [
+      {
+        "body": {
+          "token": "PAGESSENCIALPAGESSENCIALPAG1",
+          "acao": "criar",
+          "dados": {
+            "nome": "Paula Essencial",
+            "telefone": "11977771001",
+            "servico": "Consulta",
+            "inicio": "2027-03-02T10:00:00-03:00",
+            "fim": "2027-03-02T10:30:00-03:00",
+            "observacoes": "",
+            "encaixe": false,
+            "medico_id": "",
+            "tipo_consulta_id": "",
+            "enviar_link": false
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"acao\":\"agenda_criar\""
+  ],
+  "_nao_espera": [
+    "enviar_link"
+  ]
+}

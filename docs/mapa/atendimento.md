@@ -103,7 +103,7 @@ flowchart LR
 | Origem | Destino | O que passa |
 |---|---|---|
 | 11 | `cadastro` | Clínicas com `ativo = 'SIM'`. A clínica interna só entra na oferta de vagas. |
-| 11 | `agendamentos` → Chatwoot | Lembretes nos horários de `lembrete_horarios`, das 8h às 20h no fuso da clínica, com `func_lembretes` ligado. Sem conversa gravada, procura o contato pelo telefone (DDD + 8) e a conversa mais recente da caixa da clínica. Marca `lembretes_enviados`. Consulta importada com o lembrete desligado (`lembrete_desligado`, DEC-093) fica de fora. Com `pagamento_no_lembrete` ligado, a consulta ainda não paga leva o link de pagamento no fim (`rx_pagamento_link`, a mesma regra do 10; DEC-091): é o único caminho do link para consulta marcada fora da conversa. |
+| 11 | `agendamentos` → Chatwoot | Lembretes nos horários de `lembrete_horarios`, das 8h às 20h no fuso da clínica, com `func_lembretes` ligado. Sem conversa gravada, procura o contato pelo telefone (DDD + 8) e a conversa mais recente da caixa da clínica. Marca `lembretes_enviados`. Consulta importada com o lembrete desligado (`lembrete_desligado`, DEC-093) fica de fora. Com `pagamento_no_lembrete` ligado, a consulta ainda não paga leva o link de pagamento no fim (`rx_pagamento_link`, a mesma regra do 10; DEC-091). Desde a DEC-099, a equipe também pode mandar o link na hora pelo painel ou pelo assistente do dono (workflow 24, com a mesma busca pelo telefone). |
 | 11 | `fila_espera` → Chatwoot | Oferta vencida volta para a fila e a pessoa é avisada de que a vaga foi repassada; quem espera há mais de 30 dias expira. |
 | 11 | `agendamentos`, `fila_espera` → Chatwoot | Consulta cancelada vira vaga (fora do Essencial, `func_fila`, das 8h às 19h). No modo médicos, a vaga é do médico e do tipo da consulta cancelada; quem prefere outro médico é pulado sem perder a vez. |
 | 11 | `agendamentos` → Chatwoot | Pesquisa de satisfação `pesquisa_horas` depois do fim da consulta (fora do Essencial, `pesquisa_ativa`), das 8h às 20h, uma por paciente a cada 30 dias, nunca para quem pediu para não receber. A nota volta pela IA (`registrar_avaliacao`). |
@@ -141,6 +141,7 @@ flowchart LR
   IA -->|ver_*| W24[24 /autoedicao]
   IA -->|criar, editar, cancelar,<br/>bloquear, grade, informação| ACAO[13 /assistente-dono-acao]
   ACAO -->|confere dono_pode_editar| W24
+  W24 -->|enviar_link = sim do dono<br/>DEC-099| CW
   ACAO -->|avisar_pacientes| CW[Chatwoot]
   T([A cada 15 min]) --> BR[Resumo do dia] --> EVO[WhatsApp do dono]
 ```
@@ -151,6 +152,7 @@ flowchart LR
 | 13 | `uso_mensagens` | Limite diário de perguntas (`dono_limite_dia`, vazio = 60); cada resposta soma 1 na coluna `dono`. |
 | Agente do dono | 24 (`/autoedicao`) | Leitura: `ver_agenda`, `ver_grade`, `ver_resultados`, `ver_documentos`, `ver_lista_espera`, `ver_avaliacoes`, `ver_assinatura`, `ver_paciente` (só leitura). |
 | Agente do dono | 13 (`/assistente-dono-acao`) → 24 | Escrita: `criar_consulta`, `editar_consulta`, `cancelar_consulta`, `bloquear_horario`, `salvar_grade`, `alterar_informacao`. A permissão vem do cadastro (`dono_pode_editar`), nunca do pedido; o 24 recebe `origem: 'assistente'`. |
+| Agente do dono | 13 → 24 → Chatwoot | Link de pagamento (DEC-099): com `func_pagamento_link` ligado, ao marcar a consulta o assistente pergunta, junto com o "Confirma?", se manda o link ao paciente; `enviar_link = true` só com o sim. O 24 decide no banco (`rx_pagamento_equipe`, as regras do 10), manda o texto fixo e devolve `pagamento.mensagem` (enviado ou o motivo), que o assistente conta ao dono. |
 | Agente do dono | Chatwoot | `avisar_pacientes`: recado operacional para até 30 consultas com conversa, contado como mensagem enviada. |
 | 13 (a cada 15 min) | Evolution API | No `briefing_horario` (fuso da clínica), a agenda do dia (ou de amanhã à noite) vai para os números de `dono_whatsapp`; às segundas, com os números da semana. Uma vez por dia (memória do workflow). Fica de fora a clínica interna. |
 
@@ -225,4 +227,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-065](../decisoes.md#dec-065) · Cadastro, situação e links pela Central: cópia fixa do aceite, dados sensíveis à parte, suspensão com motivo
 - [DEC-091](../decisoes.md#dec-091) · Link de pagamento fixo, marcação de "paga" e filtro de não pagas
 - [DEC-092](../decisoes.md#dec-092) · Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31
+- [DEC-099](../decisoes.md#dec-099) · Link de pagamento para a consulta marcada pela equipe, só quando ela pede
 - [DEC-093](../decisoes.md#dec-093) · Importação da agenda por planilha, no molde da DEC-040

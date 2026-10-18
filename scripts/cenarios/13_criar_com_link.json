@@ -1,0 +1,34 @@
+{
+  "_sobre": "Workflow 13, assistente do dono marcando uma consulta depois de o dono dizer SIM ao link de pagamento (DEC-099): o \"Validar ação\" leva enviar_link = true ao painel (agenda_criar do 24), que decide no banco se pode mandar. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE cadastro SET dono_pode_editar = 'SIM' WHERE cliente_id = 'pag-ess'\")",
+  "inicio": "Ler cadastro (ação)",
+  "itens": [
+    {}
+  ],
+  "ate": "Tipo de ação",
+  "fixos": {
+    "Webhook (ações)": [
+      {
+        "body": {
+          "token": "PAGESSENCIALPAGESSENCIALPAG1",
+          "acao": "criar",
+          "dados": {
+            "nome": "Paula Essencial",
+            "telefone": "11977771001",
+            "servico": "Consulta",
+            "inicio": "2027-03-02T10:00:00-03:00",
+            "fim": "2027-03-02T10:30:00-03:00",
+            "observacoes": "",
+            "encaixe": false,
+            "medico_id": "",
+            "tipo_consulta_id": "",
+            "enviar_link": true
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"acao\":\"agenda_criar\"",
+    "\"enviar_link\":true"
+  ]
+}
