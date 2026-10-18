@@ -106,8 +106,8 @@ flowchart LR
   - **Aviso no Telegram:** só quando o IP ou o aparelho mudam (a entrada com código avisa sempre).
   - **Sair:** "Sair de todos", senha nova e `rx_central_reiniciar` desativam os aparelhos; em Segurança › Aparelhos,
     "Esquecer" um.
-  - **Sem o `crypto`** no n8n (`NODE_FUNCTION_ALLOW_BUILTIN=crypto` no Dokploy; com task runner externo, também nele):
-    o Face ID some da tela, a Central segue com senha + código e sai um aviso no Telegram por dia.
+  - **Sem o Web Crypto** no n8n (`globalThis.crypto.subtle`; desde a DEC-108 o nó não usa `require`, que o n8n não
+    libera): o Face ID some da tela, a Central segue com senha + código e sai um aviso no Telegram por dia.
 - **Nível 3 com senha de novo** (DEC-095): quando a última senha digitada (na sessão ou no aparelho) passou de 12 horas,
   o nível 3 responde `pedir_senha` e a página pede só a senha (`senha_reconfirmar`; errada conta para o bloqueio). O Face
   ID não conta como senha.
@@ -312,9 +312,10 @@ Só anotações; nada foi corrigido.
     cobrança, não). Sem elas, a ficha da clínica de teste mostra os botões, mas não a lista de cobranças.
 15. **A Central chama a Evolution na hora** (só o QR e a situação dos números `prospec-`, pelo 54). O resto continua sem
     serviço de fora na hora do toque (Asaas pela fila, DEC-064).
-16. **Face ID depende do `crypto` no n8n** (DEC-095). Sem `NODE_FUNCTION_ALLOW_BUILTIN=crypto` (e, com task runner
-    externo, a mesma variável no serviço dele), o Face ID some e a Central volta a pedir senha + código; o aviso no
-    Telegram sai uma vez por dia. As passkeys das Chaves do iCloud não contam (contador sempre 0): a cópia entre os
+16. **Face ID depende do Web Crypto no n8n** (DEC-095, DEC-108). O "Conferir Face ID" confere a assinatura ES256
+    (convertida de DER para r||s) e o SHA-256 pelo `globalThis.crypto.subtle`, sem `require` (o n8n recusou
+    `require('crypto')` mesmo com `NODE_FUNCTION_ALLOW_BUILTIN`). Sem o Web Crypto, o Face ID some e a Central volta a
+    pedir senha + código; o aviso no Telegram sai uma vez por dia. As passkeys das Chaves do iCloud não contam (contador sempre 0): a cópia entre os
     aparelhos Apple do Jean é esperada, e o contador só protege passkeys que contam.
 17. **iPad destravado nas mãos de outra pessoa:** pelo Face ID, ela só entra com o rosto do Jean. Numa sessão já aberta
     (com a senha das últimas 12 horas), o nível 3 também passa. "Sair de todos" de outro aparelho (com senha + código)
@@ -353,3 +354,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-098](../decisoes.md#dec-098) · Revisar conversas e "Sugerir melhorias" da prospecção, com a chave travada até o balanceamento assinado
 - [DEC-095](../decisoes.md#dec-095) · Central com Face ID (passkey): dois fatores sem digitar, senha de novo no nível 3 depois de 12 horas
 - [DEC-096](../decisoes.md#dec-096) · Prompt da prospecção inteiro: ver, editar o texto da campanha, testar a conversa e trava de preço
+- [DEC-108](../decisoes.md#dec-108) · Assinaturas no n8n pelo Web Crypto, sem require; sem ele, o 00 aceita só com o token e avisa

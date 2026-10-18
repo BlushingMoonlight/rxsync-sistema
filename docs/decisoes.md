@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-108**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-109**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -86,7 +86,8 @@ correspondente.
 | [DEC-097](#dec-097) | Entrada do painel com e-mail e senha; o link antigo para quando a clínica cria a senha | vigente | — |
 | [DEC-100](#dec-100) | Reservio só sincroniza clínica ativa | vigente | #68 |
 | [DEC-101](#dec-101) | Sem checagem pública de e-mail na contratação | vigente | #70 |
-| [DEC-106](#dec-106) | Aplicar SQL só da Action da main (prova OIDC do GitHub); aviso a cada token errado | vigente | #95 |
+| [DEC-106](#dec-106) | Aplicar SQL só da Action da main (prova OIDC do GitHub); aviso a cada token errado | vigente (completada pela DEC-108) | #95 |
+| [DEC-108](#dec-108) | Assinaturas no n8n pelo Web Crypto, sem require; sem ele, o 00 aceita só com o token e avisa | vigente | #95 |
 | **Documentos legais, preços e projetos** | | | |
 | [DEC-047](#dec-047) | Como mudar a Política e os Termos | vigente (completada pela DEC-107) | L1, L2, L3, A13 |
 | [DEC-107](#dec-107) | Termos novos para quem já é cliente: aceite no painel, com data e IP | vigente | #74 |
@@ -112,7 +113,7 @@ correspondente.
 | [DEC-066](#dec-066) | Central: liga/desliga num toque e confirmação em 3 níveis conferida no servidor | vigente | — |
 | [DEC-067](#dec-067) | Central: chaves padrão (telas de leitura e edições de baixo risco ligadas) | vigente | — |
 | [DEC-068](#dec-068) | Central redesenhada: seções, navegação, sistema de design "Âncora" e CSP | vigente | — |
-| [DEC-095](#dec-095) | Central com Face ID (passkey): dois fatores sem digitar, senha de novo no nível 3 depois de 12 horas | vigente | — |
+| [DEC-095](#dec-095) | Central com Face ID (passkey): dois fatores sem digitar, senha de novo no nível 3 depois de 12 horas | vigente (a assinatura pelo Web Crypto desde a DEC-108) | — |
 | **Prospecção ativa (Marketing)** | | | |
 | [DEC-069](#dec-069) | Área 50–59 "Marketing" e os workflows 50 a 54 da prospecção | vigente | — |
 | [DEC-070](#dec-070) | Prospecção em Campanha › Conjunto › Anúncio, com versões imutáveis | vigente (complementada pela DEC-088: a busca foi para o Público) | — |
@@ -2286,7 +2287,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   inteiro, sem ninguém saber.
 - **Descartado:** conferir o arquivo na API do GitHub pelo n8n (precisaria de credencial nova); restringir por IP no
   proxy (passo manual no servidor).
-- **Situação:** vigente.
+- **Situação:** vigente. A conferência da assinatura passou para o Web Crypto, com o caminho de reserva da DEC-108.
 - **Código antigo:** #95.
 - **Origem:** decisão do Jean de 18/10/2026 (#95, itens 2a e 2b).
 - **Mapa:** [sistema](mapa/sistema.md)
@@ -2315,6 +2316,29 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** #74.
 - **Origem:** decisão do Jean de 18/10/2026 (#74, opção b).
 - **Mapa:** [painel](mapa/painel.md), [jornadas](mapa/jornadas.md)
+
+### DEC-108
+**Assinaturas no n8n pelo Web Crypto, sem require; sem ele, o 00 aceita só com o token e avisa**
+- **Data:** 18/10/2026.
+- **Decisão:**
+  - nenhum nó Code usa `require` (o `verificar.mjs` acusa em todos). Assinaturas e resumos vão pelo Web Crypto
+    (`globalThis.crypto.subtle`): o "Conferir origem" do 00 confere o JWT RS256 do GitHub (`RSASSA-PKCS1-v1_5`, SHA-256,
+    chave JWK) e o "Conferir Face ID" do 04 confere o WebAuthn ES256 (ECDSA P-256, assinatura DER convertida para r||s,
+    SHA-256 também pelo `subtle`);
+  - **sem o Web Crypto no n8n, o 00 não trava a publicação:** aceita só com o `DEPLOY_TOKEN` (como antes do #142) e
+    avisa no Telegram uma vez por dia ("prova do GitHub não conferida: Web Crypto indisponível"; a marca do dia fica em
+    `estado_workflows`, `00_aviso`). O 04 segue como antes (senha + código e o aviso diário);
+  - o simulador passa a recusar `require` como o n8n, e `SIMULAR_SEM_CRYPTO=1` tira o Web Crypto;
+    `scripts/testar_assinaturas.mjs` roda o código dos dois nós num contexto sem `require`, com assinaturas de verdade.
+- **Por quê:** a publicação do #142 parou na etapa 2 com "Module 'crypto' is disallowed" no 00: o n8n não libera o
+  módulo (a variável `NODE_FUNCTION_ALLOW_BUILTIN` não chega ao executor dos nós Code). O 00 recusava todo SQL e o Face ID
+  da Central estava sempre desligado.
+- **Descartado:** pedir ao Jean para configurar o executor dos nós Code (passo manual); recusar todo SQL quando o Web
+  Crypto faltar (travaria a publicação de novo).
+- **Situação:** vigente. Completa a DEC-095 e a DEC-106.
+- **Código antigo:** #95.
+- **Origem:** pedido do Jean de 18/10/2026 (correção urgente da publicação do #142).
+- **Mapa:** [sistema](mapa/sistema.md), [central](mapa/central.md)
 
 ---
 

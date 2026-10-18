@@ -8,11 +8,11 @@ Junto vem o caminho de publicação pelo GitHub Actions, que é o que leva este 
 
 | Nº | Workflow | Dispara | Banco | Chama | Serviços externos |
 |---|---|---|---|---|---|
-| 00 | Sistema - Aplicar SQL (GitHub) | webhook `POST /aplicar-sql` (GitHub Actions) | `config_segredos` (token); chaves públicas do GitHub (`token.actions.githubusercontent.com`, sem credencial); `rx_aplicar_sql` → `deploy_sql` | — | GitHub (quem chama); Telegram (Alertas) a cada pedido recusado, pelo `/notificar` (DEC-106) |
+| 00 | Sistema - Aplicar SQL (GitHub) | webhook `POST /aplicar-sql` (GitHub Actions) | `config_segredos` (token); chaves públicas do GitHub (`token.actions.githubusercontent.com`, sem credencial; assinatura pelo Web Crypto, DEC-108); `rx_aplicar_sql` → `deploy_sql`; `estado_workflows` (aviso do dia sem Web Crypto) | — | GitHub (quem chama); Telegram (Alertas) a cada pedido recusado, pelo `/notificar` (DEC-106) |
 | 01 | Sistema - Alerta de erro | falha em qualquer workflow (gatilho de erro do n8n) | depois do Telegram: `rx_central_falha_gravar` → `central_falhas` | — | Telegram; se os dois bots falharem, e-mail pelo Resend para contato@rxsync.com.br (#84) |
 | 02 | Sistema - Notificações no Telegram | webhook `POST /notificar` (os workflows) e `POST /notificar-github` (GitHub Actions) | lê `config_segredos` (token do GitHub; token errado avisa em Alertas, DEC-106); depois do Telegram: `rx_central_aviso_gravar` → `central_avisos` (sem o texto) | — | Telegram |
 | 03 | Sistema - Limpeza de dados | todo dia às 3h13 (Brasília) | apaga em `respostas_preconsulta`, `agendamentos` (corta o briefing), `api_uso`, `relacionamento_envios`, `avisos_saida`, `avisos_teste_recebidos`, `api_envios` e, pela `rx_central_limpar` e pela `rx_painel_limpar`, nas tabelas da Central e da entrada do painel | — | — |
-| 04 | Sistema - Central do administrador | webhook `POST /central` (página `central/`) | `rx_central*` (ver [central](central.md)) | — | Telegram; o 52 como sub-workflow (Testar conversa, DEC-096); o nó Code "Conferir Face ID" usa o `crypto` do Node (`NODE_FUNCTION_ALLOW_BUILTIN=crypto`, DEC-095) |
+| 04 | Sistema - Central do administrador | webhook `POST /central` (página `central/`) | `rx_central*` (ver [central](central.md)) | — | Telegram; o 52 como sub-workflow (Testar conversa, DEC-096); o nó Code "Conferir Face ID" confere a assinatura pelo Web Crypto (`globalThis.crypto.subtle`, sem `require`, DEC-108) |
 | 05 | Sistema - Coleta da central | todo dia às 23h50; a cada 10 minutos; webhook `POST /central-github` (Action) | `indicadores_dia`, `central_whatsapp`, `central_github` | — | Evolution API (leitura) |
 
 Todos os workflows, menos o 01, têm o 01 como "workflow de erro": quando um nó falha, o n8n chama o 01.
@@ -124,8 +124,10 @@ Só anotações; nada foi corrigido.
 7. **O `aplicar-sql` e o `notificar-github` ainda usam o mesmo `DEPLOY_TOKEN`** (#95). Separar e trocar o token é passo
    manual do Jean (segredo no GitHub e `config_segredos` no banco), com o roteiro no README ("Trocar o DEPLOY_TOKEN").
    Até lá, quem tiver o token ainda não aplica SQL sem a prova do GitHub (DEC-106), e cada tentativa errada avisa.
-8. **O 00 depende do `crypto` no n8n** (o mesmo `NODE_FUNCTION_ALLOW_BUILTIN=crypto` do Face ID da Central). Sem ele, todo
-   SQL é recusado com o motivo "erro ao conferir a prova do GitHub", e o Telegram avisa.
+8. **A prova do GitHub depende do Web Crypto no n8n** (DEC-108). O n8n não libera `require('crypto')` (a publicação do
+   #142 parou por isso); o 00 confere a assinatura pelo `globalThis.crypto.subtle`. Se o Web Crypto faltar, o 00 **não
+   trava**: aceita só com o `DEPLOY_TOKEN` (como antes do #142) e o Telegram avisa uma vez por dia (marca em
+   `estado_workflows`, `00_aviso`).
 
 ## Decisões
 
@@ -145,3 +147,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-095](../decisoes.md#dec-095) · Central com Face ID (passkey): dois fatores sem digitar, senha de novo no nível 3 depois de 12 horas
 - [DEC-097](../decisoes.md#dec-097) · Entrada do painel com e-mail e senha; o link antigo para quando a clínica cria a senha
 - [DEC-106](../decisoes.md#dec-106) · Aplicar SQL só da Action da main (prova OIDC do GitHub); aviso a cada token errado
+- [DEC-108](../decisoes.md#dec-108) · Assinaturas no n8n pelo Web Crypto, sem require; sem ele, o 00 aceita só com o token e avisa

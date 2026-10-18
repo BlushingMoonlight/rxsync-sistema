@@ -29,16 +29,11 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   }
   // n8n.rxsync.com.br é de um n8n antigo do Jean (DEC-052): nenhum workflow pode chamar esse servidor.
   for (const t of textos) if (/n8n\.rxsync\.com\.br/i.test(t)) { erro(`${f}: aponta para n8n.rxsync.com.br, o n8n antigo (DEC-052); use https://rxsync-n8n-e38038-187-127-49-110.sslip.io`); break; }
-  // require no nó Code (DEC-095, DEC-106): o n8n só libera o 'crypto' (NODE_FUNCTION_ALLOW_BUILTIN=crypto), e só dois nós
-  // usam, para conferir assinaturas: o "Conferir Face ID" do 04 e o "Conferir origem" do 00 (prova do GitHub).
-  const COM_CRYPTO = { '04': 'Conferir Face ID', '00': 'Conferir origem' };
-  for (const n of w.nodes) {
-    const c = String(n.parameters?.jsCode || '');
-    const reqs = [...c.matchAll(/\brequire\s*\(\s*([^)]*)\)/g)].map(m => m[1].trim());
-    if (!reqs.length) continue;
-    if (COM_CRYPTO[w.name.slice(0, 2)] !== n.name) erro(`${f}: o nó "${n.name}" usa require; só o "Conferir Face ID" do 04 e o "Conferir origem" do 00 podem (DEC-095, DEC-106)`);
-    else if (reqs.some(r => r !== "'crypto'")) erro(`${f}: o "${n.name}" só pode usar require('crypto') (achei ${reqs.join(', ')})`);
-  }
+  // require no nó Code (DEC-108): o n8n não libera nenhum módulo (nem o 'crypto'; a publicação do #142 parou em
+  // "Module 'crypto' is disallowed"). Assinaturas e resumos vão pelo Web Crypto (globalThis.crypto.subtle).
+  for (const n of w.nodes)
+    if (/\brequire\s*\(/.test(String(n.parameters?.jsCode || '').replace(/\/\/.*$/gm, '')))
+      erro(`${f}: o nó "${n.name}" usa require; o n8n não libera módulos. Use o Web Crypto (globalThis.crypto.subtle) (DEC-108)`);
   // Tokens e códigos nunca com Math.random (#92): sorteio no banco (rx_token_28, gen_random_bytes) ou crypto.
   for (const n of w.nodes)
     for (const linha of String(n.parameters?.jsCode || '').split('\n'))
@@ -276,7 +271,7 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     if (!cf.name) erro(`${f}: falta o nó "Conferir Face ID" (DEC-095)`);
     else {
       if (!cfCod.includes("ORIGEM = 'https://rxsync.com.br'") || !cfCod.includes("DOMINIO = 'rxsync.com.br'")) erro(`${f}: o "Conferir Face ID" precisa conferir o endereço https://rxsync.com.br e o domínio rxsync.com.br`);
-      if (!/cr\.verify\('sha256'/.test(cfCod) || !/0x04/.test(cfCod)) erro(`${f}: o "Conferir Face ID" precisa conferir a assinatura e o Face ID (flag UV)`);
+      if (!/subtle\.verify\(\{ name: 'ECDSA', hash: 'SHA-256' \}/.test(cfCod) || !/0x04/.test(cfCod)) erro(`${f}: o "Conferir Face ID" precisa conferir a assinatura e o Face ID (flag UV)`);
       const de = Object.entries(w.connections).filter(([, v]) => (v.main || []).some(l => (l || []).some(c => c.node === 'Conferir Face ID'))).map(([k]) => k);
       if (de.join() !== 'Ler chave do aparelho' || (((w.connections['Conferir Face ID'] || {}).main || [])[0] || []).map(c => c.node).join() !== 'Executar ação')
         erro(`${f}: o "Conferir Face ID" fica entre o "Ler chave do aparelho" e o "Executar ação"`);
@@ -534,7 +529,7 @@ if (/DELETE FROM pacientes_exclusoes/.test(ultimaFuncao('rx_clinica_apagar'))) e
   if (z) {
     const origem = Object.entries(z.w.connections || {}).filter(([, v]) => JSON.stringify(v).includes('"node":"Aplicar no banco"')).map(([k, v]) => [k, v.main.findIndex(s => (s || []).some(c => c.node === 'Aplicar no banco'))]);
     const conf = z.w.nodes.find(n => n.name === 'Conferir origem');
-    if (JSON.stringify(origem) !== '[["Veio da main?",0]]' || !conf || !/refs\/heads\/main/.test(conf.parameters.jsCode) || !/publicar\.yml/.test(conf.parameters.jsCode) || !/crypto\.verify/.test(conf.parameters.jsCode))
+    if (JSON.stringify(origem) !== '[["Veio da main?",0]]' || !conf || !/refs\/heads\/main/.test(conf.parameters.jsCode) || !/publicar\.yml/.test(conf.parameters.jsCode) || !/subtle\.verify\(/.test(conf.parameters.jsCode))
       erro(`${z.f}: o "Aplicar no banco" só pode vir do "Veio da main?" (saída verdadeira), depois do "Conferir origem" com a assinatura do GitHub, a main e o publicar.yml (DEC-106)`);
   }
   const yml = fs.existsSync('.github/workflows/publicar.yml') ? fs.readFileSync('.github/workflows/publicar.yml', 'utf8') : '';
