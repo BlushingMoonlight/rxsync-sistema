@@ -1,0 +1,32 @@
+{
+  "_sobre": "Workflow 23 (DEC-097): o \"Reconectar\" com uma sessão que não existe. Esperado: \"Sua entrada no painel venceu\". (antes: psql -f scripts/cenarios/23_conexao_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "qr"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "simular": {
+    "Estado (link)": [
+      {
+        "instance": {
+          "instanceName": "x",
+          "state": "close"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "Sua entrada no painel venceu"
+  ],
+  "_nao_espera": [
+    "Pegar QR"
+  ]
+}

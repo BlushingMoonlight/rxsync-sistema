@@ -137,16 +137,23 @@ Fornecedores comuns a várias operações:
 
 ## C9. Uso do painel e suporte
 
-- **Titulares:** usuários do painel da clínica.
-- **Dados:** Política: "registros de acesso ao painel, ações realizadas, solicitações de suporte, avisos operacionais".
-  Código: **não há registro de acesso** (#102). Há avisos ao Telegram das alterações (DEC-043).
-- **Finalidade:** operar, proteger e dar suporte.
+- **Titulares:** usuários do painel da clínica (por enquanto, só o dono, DEC-097).
+- **Dados:** Política v13: e-mail de acesso, resumo da senha (bcrypt), códigos de confirmação (só bcrypt, 10 minutos),
+  sessões e aparelhos lembrados (só SHA-256), registro das entradas (entradas, erradas, bloqueios, IP, aparelho e
+  navegador), aceite dos Termos v5 ao criar a senha (IP e navegador), ações realizadas, solicitações de suporte, avisos
+  operacionais. Código: `painel_*` e `aceites_documentos` (`sql/042`, workflow 29); avisos ao Telegram das alterações
+  (DEC-043) e de "criou a senha".
+- **Finalidade:** dar acesso seguro ao painel, operar, proteger e dar suporte.
 - **Base legal (Política diz):** art. 7º, V; art. 7º, IX.
-- **Onde fica:** Telegram (avisos "Alteração no painel"); execuções do n8n com erro.
-- **Prazo:** não definido.
-- **Compartilhamento:** Telegram.
-- **Fora do Brasil:** sim (Telegram).
-- **Medidas:** link do painel (#92); cliente vem sempre do token, nunca do navegador.
+- **Onde fica:** Postgres (`painel_*`); no aparelho, só a sessão (sessionStorage) e a lembrança (localStorage); Telegram;
+  e-mails de código e de aviso (Resend).
+- **Prazo:** registro 12 meses; códigos 1 dia depois de vencer; sessões e aparelhos 30 dias depois do fim; e-mail e senha
+  até a clínica ter os dados apagados (03 e 29, `rx_painel_limpar`).
+- **Compartilhamento:** Telegram, Resend.
+- **Fora do Brasil:** sim (Telegram, Resend).
+- **Medidas:** e-mail + senha (10 caracteres) + código no e-mail; bloqueio por IP; o 29 não guarda execuções; sessão no
+  cabeçalho, nunca no endereço; a clínica vem do banco (`rx_painel_token`), nunca do navegador. Transição: o link antigo
+  (`?t=`) vale até a clínica criar a senha (#92).
 
 ## C10. Assistente de gestão (plano Gestão Inteligente)
 

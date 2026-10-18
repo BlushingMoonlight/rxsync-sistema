@@ -1,0 +1,44 @@
+{
+  "_sobre": "Workflow 29: \"Esqueci a senha\" com um e-mail que não é de nenhuma clínica. Esperado: a mesma resposta do e-mail certo (com um desafio que não vale), sem e-mail. (antes: psql -f scripts/cenarios/29_painel_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "senha_pedir",
+        "dados": {
+          "email": "ninguem@x.test"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.9"
+      }
+    }
+  ],
+  "simular": {
+    "Mandar código por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Mandar aviso por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Notificar (entrada do painel)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "Se o e-mail for de uma clínica com painel"
+  ],
+  "_nao_espera": [
+    "Mandar código por e-mail"
+  ]
+}

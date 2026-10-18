@@ -1,0 +1,34 @@
+{
+  "_sobre": "Workflow 04 · Aba Clientes: reenviar as instruções do painel (DEC-097, sql/042): o e-mail diz como entrar (e-mail e senha; \"Criar senha\" no primeiro acesso), sem o token, e nada muda. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: ok; o e-mail vai pelo nó 'Mandar e-mail à clínica' (simulado); nada leva o token.",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "link_painel_reenviar",
+        "dados": {
+          "cliente_id": "CLI-TESTE-ESS",
+          "confirmacao": "CONFIRMAR"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true,
+  "_espera": [
+    "\"ok\":true",
+    "Mandar e-mail à clínica",
+    "instruções do painel reenviadas",
+    "\"token_igual\":true"
+  ],
+  "_nao_espera": [
+    "TkTesteEssabcdefghijkmnopqrs",
+    "autoedicao.html?t="
+  ],
+  "_depois_sql": "SELECT token_autoedicao = 'TkTesteEssabcdefghijkmnopqrs' AS token_igual FROM cadastro WHERE cliente_id = 'CLI-TESTE-ESS'"
+}

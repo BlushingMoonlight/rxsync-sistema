@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04 · Aba Clientes: reenviar o link de conexão (DEC-094, sql/040). Agora sorteia um token NOVO (o anterior para) e o e-mail diz até quando vale. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: ok; o token mudou e ganhou prazo; a resposta e o Telegram NÃO têm o token.",
+  "_sobre": "Workflow 04 · Aba Clientes: reenviar o link de conexão DEPOIS do go-live (DEC-097, sql/042). Agora é recusado: a clínica reconecta pelo próprio painel. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: a mensagem do painel; o token não muda.",
   "inicio": "Webhook (central)",
   "itens": [
     {
@@ -21,9 +21,8 @@
   ],
   "seguir": true,
   "_espera": [
-    "o link vai para o e-mail do cadastro",
-    "link de conexão reenviado",
-    "\"token_novo\":true,\"tem_prazo\":true"
+    "Depois do go-live, a clínica reconecta pelo próprio painel",
+    "\"token_novo\":false"
   ],
   "_nao_espera": [
     "TcTesteEssabcdefghijkmnopqrs"

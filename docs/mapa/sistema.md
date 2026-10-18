@@ -11,7 +11,7 @@ Junto vem o caminho de publicação pelo GitHub Actions, que é o que leva este 
 | 00 | Sistema - Aplicar SQL (GitHub) | webhook `POST /aplicar-sql` (GitHub Actions) | `rx_aplicar_sql` → `deploy_sql`, `config_segredos` | — | GitHub (quem chama) |
 | 01 | Sistema - Alerta de erro | falha em qualquer workflow (gatilho de erro do n8n) | depois do Telegram: `rx_central_falha_gravar` → `central_falhas` | — | Telegram |
 | 02 | Sistema - Notificações no Telegram | webhook `POST /notificar` (os workflows) e `POST /notificar-github` (GitHub Actions) | lê `config_segredos` (token do GitHub); depois do Telegram: `rx_central_aviso_gravar` → `central_avisos` (sem o texto) | — | Telegram |
-| 03 | Sistema - Limpeza de dados | todo dia às 3h13 (Brasília) | apaga em `respostas_preconsulta`, `agendamentos` (corta o briefing), `api_uso`, `relacionamento_envios`, `avisos_saida`, `avisos_teste_recebidos`, `api_envios` e, pela `rx_central_limpar`, nas tabelas da Central | — | — |
+| 03 | Sistema - Limpeza de dados | todo dia às 3h13 (Brasília) | apaga em `respostas_preconsulta`, `agendamentos` (corta o briefing), `api_uso`, `relacionamento_envios`, `avisos_saida`, `avisos_teste_recebidos`, `api_envios` e, pela `rx_central_limpar` e pela `rx_painel_limpar`, nas tabelas da Central e da entrada do painel | — | — |
 | 04 | Sistema - Central do administrador | webhook `POST /central` (página `central/`) | `rx_central*` (ver [central](central.md)) | — | Telegram; o 52 como sub-workflow (Testar conversa, DEC-096); o nó Code "Conferir Face ID" usa o `crypto` do Node (`NODE_FUNCTION_ALLOW_BUILTIN=crypto`, DEC-095) |
 | 05 | Sistema - Coleta da central | todo dia às 23h50; a cada 10 minutos; webhook `POST /central-github` (Action) | `indicadores_dia`, `central_whatsapp`, `central_github` | — | Evolution API (leitura) |
 
@@ -94,6 +94,7 @@ flowchart LR
   T --> D[Fila de avisos de eventos 30 dias<br/>Receptor de teste 7 dias]
   T --> E[Pedidos de envio da API<br/>90 dias]
   T --> F[Central: registro 12 meses<br/>avisos e falhas 90 dias<br/>pedidos de demonstração 180 dias<br/>indicadores 25 meses]
+  T --> G[Entrada do painel: registro 12 meses<br/>sessões e aparelhos 30 dias depois do fim<br/>pessoas de clínica com dados apagados]
 ```
 
 | Origem | Destino | O que passa |
@@ -104,6 +105,7 @@ flowchart LR
 | workflow 03 | `avisos_saida` e `avisos_teste_recebidos` | Apaga a fila com mais de 30 dias e o que o receptor de teste recebeu há mais de 7. |
 | workflow 03 | `api_envios` | Apaga pedidos com mais de 90 dias que já terminaram. |
 | workflow 03 | tabelas da Central | `rx_central_limpar`: registro 12 meses; avisos e falhas 90 dias; pedidos de demonstração 180 dias; indicadores 25 meses; sessões 30 dias depois do fim (DEC-053). |
+| workflow 03 | tabelas `painel_*` | `rx_painel_limpar` (nó "Apagar dados do painel", `sql/042`, DEC-097): registro 12 meses; códigos 1 dia depois de vencer; sessões e aparelhos lembrados 30 dias depois do fim; as pessoas (e-mail e senha) das clínicas com os dados apagados, com tudo delas. A mesma função roda também a cada pedido de código do 29. |
 
 ## Pontos de atenção
 
@@ -142,3 +144,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-080](../decisoes.md#dec-080) · Sub-workflow fica publicado; quem chama é religado na publicação
 - [DEC-084](../decisoes.md#dec-084) · Prospecção ligada: workflows 50 a 54 publicados, relógio do 54 religado, chaves desligadas (publicação simulada antes)
 - [DEC-095](../decisoes.md#dec-095) · Central com Face ID (passkey): dois fatores sem digitar, senha de novo no nível 3 depois de 12 horas
+- [DEC-097](../decisoes.md#dec-097) · Entrada do painel com e-mail e senha; o link antigo para quando a clínica cria a senha

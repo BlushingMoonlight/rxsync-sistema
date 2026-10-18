@@ -18,5 +18,9 @@
     "Montar e-mail de recuperação",
     "\"enviou\":true"
   ],
-  "_depois_sql": "SELECT ip, cliente_id, enviou FROM painel_reenvios ORDER BY id"
+  "_depois_sql": "SELECT ip, cliente_id, enviou FROM painel_reenvios ORDER BY id",
+  "_nao_espera": [
+    "?t=",
+    "abcdefghijkmnopq"
+  ]
 }

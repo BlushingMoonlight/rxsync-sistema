@@ -1,0 +1,24 @@
+{
+  "_sobre": "Workflow 24 (DEC-097): depois que a clínica cria a senha (o token do painel muda), o link antigo para. (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"UPDATE cadastro SET token_autoedicao = 'PnlNovoabcdefghijkmnopqrstuv' WHERE cliente_id = 'CLI-CNX-VIVO'\"). Esperado: \"entrar\": true e a mensagem para entrar com e-mail e senha.",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "abrir",
+        "token": "PnlVivoabcdefghijkmnopqrstuv",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "_espera": [
+    "\"entrar\":true",
+    "Este link não vale mais"
+  ],
+  "_nao_espera": [
+    "Clínica Conexão Viva"
+  ]
+}

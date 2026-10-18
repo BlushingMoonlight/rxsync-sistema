@@ -1,0 +1,44 @@
+{
+  "_sobre": "Workflow 29: sair e esquecer o aparelho. Esperado: a sessão e a lembrança param. (antes: psql -f scripts/cenarios/29_painel_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "sair",
+        "dados": {
+          "esquecer": true,
+          "lembranca": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.9",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "simular": {
+    "Mandar código por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Mandar aviso por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Notificar (entrada do painel)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"sair\":true",
+    "\"sessao_vale\":null,\"aparelhos\":0"
+  ],
+  "_depois_sql": "SELECT rx_painel_sessao_cliente(repeat('ab', 32)) AS sessao_vale, (SELECT count(*)::int FROM painel_aparelhos WHERE desativado_em IS NULL) AS aparelhos"
+}

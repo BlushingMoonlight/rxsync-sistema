@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04 · Aba Clientes: token novo do painel (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: ok; o e-mail com o link vai pelo nó 'Mandar e-mail à clínica' (simulado); a resposta e o Telegram NÃO têm o token. (Nível 3, DEC-066: manda também o nome da clínica.)",
+  "_sobre": "Workflow 04 · Aba Clientes: \"link novo do painel\" (DEC-097, sql/042): troca o token e encerra as sessões e os aparelhos lembrados do painel; o e-mail diz como entrar, sem o token. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -c \"INSERT INTO painel_usuarios (cliente_id, email, senha_hash) VALUES ('CLI-TESTE-ESS', 'ess@clinica.test', 'x'); INSERT INTO painel_sessoes (token_hash, usuario_id, cliente_id, expira_em) SELECT rx_central_sha(repeat('ab', 32)), id, cliente_id, now() + interval '8 hours' FROM painel_usuarios WHERE cliente_id = 'CLI-TESTE-ESS'\"). Esperado: ok; o e-mail vai pelo nó 'Mandar e-mail à clínica' (simulado); a sessão do painel parou; nada leva o token. (Nível 3, DEC-066: manda também o nome da clínica.)",
   "inicio": "Webhook (central)",
   "itens": [
     {
@@ -20,5 +20,16 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "_espera": [
+    "\"ok\":true",
+    "Mandar e-mail à clínica",
+    "acessos do painel encerrados",
+    "\"token_novo\":true,\"sessao\":null"
+  ],
+  "_nao_espera": [
+    "TkTesteEssabcdefghijkmnopqrs",
+    "autoedicao.html?t="
+  ],
+  "_depois_sql": "SELECT token_autoedicao <> 'TkTesteEssabcdefghijkmnopqrs' AS token_novo, rx_painel_sessao_cliente(repeat('ab', 32)) AS sessao FROM cadastro WHERE cliente_id = 'CLI-TESTE-ESS'"
 }

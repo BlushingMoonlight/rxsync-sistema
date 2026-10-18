@@ -14,11 +14,12 @@ flowchart LR
   IDX -->|Contratar| CON[contratar.html]
   CON -->|cadastro| W20[20]
   CON -->|cobrança e link| W30[30]
-  CON -.->|termos v3| TER[termos/]
+  CON -.->|termos v5| TER[termos/]
   E1([e-mail do 21]) --> ONB[onboarding.html] -->|abrir e salvar| W22[22]
   E2([e-mail do 22]) --> CNT[conectar.html] -->|QR, estado, testar| W23[23]
   E3([e-mail do 23]) --> TST[teste.html] -->|chat de teste| CW[Chatwoot] --> W10[10]
   E4([e-mail do 23]) --> PAI[autoedicao.html<br/>painel] --> PM[painel.md]
+  PAI -->|entrar, senha, sair| W29[29]
 ```
 
 | Página | Origem | Destino | O que passa |
@@ -29,13 +30,13 @@ flowchart LR
 | `contratar.html` | visitante | 20 (`/cadastro`) | Ao sair do campo e-mail: `checar_email`. Ao passar da etapa 1: o lead. No fim: o aceite, com `modalidade` teste (botão "7 dias grátis") ou contratado. |
 | `contratar.html?ref=PX-XXXXX` | lead da prospecção | 52 (`/prospeccao-clique`), 20 | Com um código válido: avisa o clique (uma vez, falha ignorada enquanto o 52 está desligado) e o cadastro leva `_origem: "prospeccao PX-XXXXX"` no lugar do `document.referrer`. Ver [marketing](marketing.md). |
 | `contratar.html` | visitante | BrasilAPI | Busca o endereço pelo CEP e a razão social pelo CNPJ. |
-| `contratar.html` | visitante | `termos/2026-10-v3.html` | Os termos aparecem num quadro, já preenchidos com os dados digitados (passados no endereço da página). A versão aceita (`2026-10-v3`) vai no aceite. |
+| `contratar.html` | visitante | `termos/2026-10-v5.html` | Os termos aparecem num quadro, já preenchidos com os dados digitados (passados no endereço da página). A versão aceita (`2026-10-v5`, desde a DEC-097) vai no aceite. |
 | `contratar.html` | visitante | 30 (`/cobrar-agora`, `/link-pagamento`) | Só na contratação paga: pede a cobrança na hora e pergunta pelo link do Asaas a cada 3 s, por até ~90 s, para mostrar "Pagar agora". |
 | `onboarding.html` | clínica (link do e-mail do 21) | 22 (`/onboarding`) | `abrir` e `salvar` com o `token_onboarding` do endereço (`?t=`). O Google Analytics recebe o endereço sem o token. |
-| `conectar.html` | clínica (link do e-mail do 22, que vale 7 dias, ou o link de 4 horas que o "Reconectar" do painel pede) | 23 (`/conectar`) | `status`, `qr` (mostra o QR até conectar, só com o WhatsApp desconectado) e `testar` (ambiente de teste), com o `token_conexao`. Link vencido: "Este link venceu. Peça um novo no seu painel, em Conta › WhatsApp" (DEC-094). |
+| `conectar.html` | clínica (link do e-mail do 22, que vale 7 dias, só antes do go-live) | 23 (`/conectar`) | `status`, `qr` (mostra o QR até conectar, só com o WhatsApp desconectado) e `testar` (ambiente de teste), com o `token_conexao`. Link vencido: "Este link venceu" (DEC-094). Depois do go-live, o link só diz "conectado"; o código sai pelo "Reconectar" dentro do painel (DEC-097). |
 | `teste.html` | clínica (link do e-mail do 23) | Chatwoot → 10 | Abre o chat do Chatwoot com o `website_token` da caixa de teste (`?token=`); a conversa cai no workflow 10 como uma mensagem de paciente. |
-| `autoedicao.html` | clínica (link do e-mail do 23 ou "reenviar") | 24, 13, 12, 23 | O painel. Os recursos do Gestão valem pelo `recursos` que o 24 manda (DEC-063). Ver [painel.md](painel.md). |
-| `privacidade.html`, `termos/2026-10-v1..v4.html` | — | — | Estáticas. Política na versão 2026-10-v13 (DEC-093: agenda importada pela clínica, seções 4.1 e 8; a v12 trouxe o Asaas da clínica, DEC-092; a v11 trouxe o link de pagamento, DEC-091, e a v10 a prospecção, DEC-083); termos em uso: v4 (Anexo II, item 9.2: o Asaas da clínica), que vale na hora para novas contratações e 30 dias depois do Merge para quem já é cliente, ou antes, para quem aceita na tela de conectar o Asaas (`aceites_documentos`); as anteriores (v1 a v3) ficam para quem aceitou antes. |
+| `autoedicao.html` | clínica ("Entrar no painel" nos e-mails do 23, do 24 e da Central; na transição, o link antigo `?t=`) | 29, 24, 13, 12, 23, 32 | O painel. Entrada com e-mail, senha e código no e-mail (29, DEC-097); a sessão vai no cabeçalho `x-rxsync-painel`. No navegador ficam só a sessão (`sessionStorage`, `painel_sessao`) e, com "Lembrar este aparelho", a lembrança (`localStorage`, `painel_lembranca`); o `verificar_site.mjs` confere. Teste no Chromium: `scripts/painel_entrada.mjs`. Os recursos do Gestão valem pelo `recursos` que o 24 manda (DEC-063). Ver [painel.md](painel.md). |
+| `privacidade.html`, `termos/2026-10-v1..v5.html` | — | — | Estáticas. Política na versão 2026-10-v13 (DEC-097: entrada do painel com e-mail, senha e código, o armazenamento no aparelho e a análise das conversas da prospecção por IA, seções 3, 3.1, 6, 8, 9 e 10; a v12 trouxe o Asaas da clínica, DEC-092; a v11, o link de pagamento, DEC-091; a v10, a prospecção, DEC-083). Termos em uso: v5 (o painel abre com e-mail e senha: Cláusulas 1 e 7.8 e Anexo I), que vale na hora para novas contratações e, para quem já é cliente, 30 dias depois do Merge ou antes, no aceite ao criar a senha do painel ou ao conectar o Asaas (`aceites_documentos`); as anteriores (v1 a v4) ficam para quem aceitou antes. |
 | `central/` | Jean | 04 (`/central`) | Central RXSync, o painel do administrador: uma página só (`central/index.html`), com as fontes guardadas no próprio site (`central/fontes/`), o `manifest.webmanifest` (Tela de Início do iPad) e nenhum script de terceiros nem Google Analytics; a regra de segurança (`<meta>`) é conferida por `scripts/central_csp.mjs`. Entrada: e-mail + senha + código no Telegram particular (DEC-062, publicada). Telas: Início, Clientes, Dinheiro, Uso, Sistema, Avisos, Funil, Sessões e as das fases 2, 3 e 4. A aba Clientes completa (fase 4, DEC-063 a DEC-065, PR #43) está publicada: cada bloco da ficha só aparece com a sua chave ligada, e os dados sensíveis (CPF, CNPJ, faturamento, aceite) ficam numa tela à parte (`#sensivel/...`), nunca no armazenamento do navegador. Redesenho aprovado (DEC-068): seções, navegação e sistema de design em [central-design.md](central-design.md); a página nova chega no próximo PR do site, depois do `sql/030`. Ver [central.md](central.md). |
 | `index.html`, `onboarding.html`, `conectar.html` | visitante | Chatwoot | Chat de suporte da própria RXSync (widget do Chatwoot). |
 | `index.html`, `contratar.html`, `onboarding.html` | visitante | Google Analytics | Visitas e eventos (ex.: `teste_registrado`, `contratacao_registrada`, `link_pagamento_exibido`). |
@@ -123,6 +124,9 @@ Só anotações; nada foi corrigido.
 9. **Bibliotecas de fora resolvidas (#93).** O `conectar.html` e as outras páginas usam o CSS do Tailwind gerado e o
    Lucide 0.468.0 guardados no próprio site (`assets/vendor/`); nenhuma página carrega script de outro endereço, a não
    ser o Google Analytics e o chat do Chatwoot (index, contratar, onboarding, conectar).
+10. **A Política v13 da importação da agenda (DEC-093) não chegou ao site.** O ramo `ccr-59f92235-owfznj` do `rxsync`
+    tem a tela "Importar agenda" e uma Política "v13" que nunca viraram PR; a Política v13 publicada é a da DEC-097. Se
+    aquele trabalho voltar, a Política dele passa a ser a próxima versão (v14), sobre a v13 de agora.
 
 ## Decisões
 
@@ -147,3 +151,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-089](../decisoes.md#dec-089) · Demonstração: Pacote V1 pós-reunião na página do escopo, sem mudar o escopo
 - [DEC-090](../decisoes.md#dec-090) · Demonstração do Dr. André: nome AG Melhor Versão e identidade visual dele
 - [DEC-094](../decisoes.md#dec-094) · Link de conexão do WhatsApp com prazo; limite no "reenviar" do painel
+- [DEC-097](../decisoes.md#dec-097) · Entrada do painel com e-mail e senha; o link antigo para quando a clínica cria a senha
