@@ -1577,6 +1577,14 @@
       }
     },
     {
+      "id": "b2c3d4e5-0420-4097-8000-000000000097",
+      "name": "Pode mostrar o código?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -2802,
+        840
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -1599,22 +1607,9 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "b2c3d4e5-0420-4097-8000-000000000097",
-      "name": "Pode mostrar o código?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.3,
-      "position": [
-        -2802,
-        840
-      ]
+      }
     },
     {
-      "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ ok: false, mensagem: 'O WhatsApp não está conectado. Depois do go-live, a conexão é refeita pelo painel: entre e use Conta › WhatsApp › Reconectar.' }) }}",
-        "options": {}
-      },
       "id": "c3d4e5f6-0420-4097-8000-000000000097",
       "name": "Responder (só pelo painel)",
       "type": "n8n-nodes-base.respondToWebhook",
@@ -1622,7 +1617,12 @@
       "position": [
         -2582,
         960
-      ]
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, mensagem: 'O WhatsApp não está conectado. Depois do go-live, a conexão é refeita pelo painel: entre e use Conta › WhatsApp › Reconectar.' }) }}",
+        "options": {}
+      }
     }
   ],
   "connections": {
