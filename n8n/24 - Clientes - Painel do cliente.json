@@ -1885,6 +1885,7 @@
       "name": "Notificar (reenvio sem IP)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
       "position": [
         112,
         -140
@@ -1916,8 +1917,7 @@
           "id": "7RJK1QI2PSCAwlSg",
           "name": "Evolution API"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     }
   ],
   "connections": {
