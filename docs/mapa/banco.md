@@ -247,6 +247,8 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `painel_desafios` | Códigos de entrada e de senha: resumo do desafio, bcrypt do código, prazo de 10 minutos, tentativas | 042 | 29 | 29 | 1 dia depois de vencer (03 e 29) |
 | `painel_sessoes` | Sessões do painel (só o SHA-256), 8 horas, 2 sem uso, e como entraram | 042 | 29; Central (`link_painel_novo` encerra) | 12, 13, 23, 24, 32 (`rx_painel_token`) | 30 dias depois do fim (03 e 29) |
 | `painel_aparelhos` | "Lembrar este aparelho": SHA-256 da lembrança atual e da anterior (folga de 24 horas), tipo de aparelho, prazos e último IP | 042 | 29; Central (`link_painel_novo` desativa) | 29 | 30 dias depois de vencer ou ser desativado (03 e 29) |
+| `precos` | Os preços oficiais (#79): mensal, anual em 12x e à vista de cada plano e a taxa de implantação | 046 | SQL novo (mudança de preço) | 20, 24, Central e 52 (pelas funções) | — |
+| `estado_workflows` | O que o 13 (resumo do dia já enviado) e o 23 (estado da conexão de cada clínica) precisam lembrar entre uma rodada e outra (#84) | 046 | 13 e 23 | 13 e 23 | 13: 3 dias; 23: quem sai da vigia |
 | `painel_registro` | Registro das entradas no painel (entradas, erradas, bloqueios, códigos, senhas, aparelhos), sem senha, código ou lembrança; desde o `sql/045` (#102), também as ações do painel (`evento = 'acao'`: só o nome da ação, por onde veio, a pessoa, o IP e o navegador; nenhum dado de paciente) | 042 | 29; 24, 12, 23 e 32 (`rx_painel_acao`) | 29 (limites e bloqueio por IP) | 12 meses (03 e 29) |
 | `importacoes_agenda` | Importações da agenda por planilha (só contagens), com a escolha do lembrete e a importação de pacientes ligada | 039 | 24 (`rx_agenda_importar`) | 24 | fim do teste ou do contrato |
 | `integracoes_pagamento` | Asaas DA CLÍNICA (DEC-092): chave cifrada com `chave_integracao`, ambiente, nome da conta, código do aviso, código público e resumo sha256 do token | 038 | 32 (pelas funções) | 32 (pelas funções); `rx_pagamento_dados` | fim do teste ou do contrato; desconectar no painel |
@@ -376,7 +378,9 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `rx_central_whatsapp_gravar`, `rx_central_github_gravar`, `rx_central_foto_dia` | Coleta | 027 | 05 |
 | `rx_central_limpar` | Prazos da Central | 027 (+ 028, 029) | 03 |
 | `rx_central_reiniciar` | Desbloqueio de emergência (apaga a senha; "Criar senha" de novo pelo Telegram) | 027 (+ 028) | só um SQL novo num PR |
-| `rx_plano_essencial`, `rx_plano_enterprise` | O plano começa com `essencial` / `enterprise`? (a regra de sempre, num lugar só) | 029 | `rx_recursos`; funções da API e dos avisos; 28 |
+| `rx_plano` | O plano pela regra única (DEC-102, #75): `essencial`, `gestao` ou `enterprise`; vazio ou desconhecido = `essencial` | 046 | `rx_plano_essencial`, `rx_plano_enterprise`, `rx_recursos`, `rx_preco_oficial`; 24 e 30 |
+| `rx_plano_essencial`, `rx_plano_enterprise` | É Essencial / Enterprise? Desde o `sql/046`, pela `rx_plano` (antes, plano vazio contava como Gestão) | 029, 046 | `rx_recursos`; funções da API e dos avisos; 28 |
+| `rx_cadastro_plano_desce` | Gatilho do `cadastro`: desceu para o Essencial, os botões do Gestão ficam vazios (menos os de recurso liberado; DEC-102) | 046 | — (gatilho) |
 | `rx_recursos`, `rx_recursos_cliente`, `rx_recursos_liberaveis` | Quais recursos valem para a clínica (plano + liberações) e quais podem ser liberados (DEC-063) | 029 | 10, 11, 13, 14, 24; `rx_modo_medicos`; Central |
 | `rx_token_28` | Sorteia o token de 28 caracteres do link de conexão (`gen_random_bytes`) | 029 | 22, `rx_conexao_pedir`, `rx_central_cliente` |
 | `rx_conexao_prazo` (gatilho do `cadastro`), `rx_conexao_achar`, `rx_conexao_pedir` | Link de conexão com prazo (DEC-094): token novo = 7 dias antes do go-live ou 4 horas depois; acha a clínica pelo token da conexão (com o prazo) ou do painel; pede um link novo (desde o `sql/042`, só antes do go-live, DEC-097) | 040, 042 | gatilho; 23; 24 |
@@ -387,7 +391,8 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `rx_central_prosp_conversas`, `rx_prosp_conversas_filtro`, `rx_prosp_resultado`, `rx_prosp_texto_sem_dados`, `rx_prosp_sugestao_pegar`, `rx_prosp_sugestao_resultado` | "Revisar conversas" e "Sugerir melhorias" (DEC-098): o filtro e o resultado de cada conversa, a limpeza do texto (nome do negócio, telefones, e-mails, links e o código do contato) e o pedido e a resposta do 53 | 043 | 04 (pela `rx_central`), 53 |
 | `rx_prosp_valor_reais`, `rx_prosp_precos_oficiais`, `rx_prosp_preco_fora`, `rx_prosp_prompt_conferir` | Trava de preço na resposta da IA e nos textos livres do prompt (DEC-096) | 041 | 52, 04 (`rx_prosp_validar`) |
 | `rx_central_prosp_prompt`, `rx_prosp_prompt_alvo`, `rx_prosp_simulacao_pegar`, `rx_prosp_simulacao_resultado` | Ver o prompt e Testar conversa (DEC-096) | 041 | 04, 52 |
-| `rx_html`, `rx_valor_txt`, `rx_preco_oficial` | Texto seguro para e-mail, valor em reais e o preço oficial dos planos (troca pela Central) | 029 | funções da Central |
+| `rx_html`, `rx_valor_txt` | Texto seguro para e-mail e valor em reais | 029 | funções da Central |
+| `rx_preco_oficial`, `rx_taxa_implantacao`, `rx_precos` | Os preços oficiais, lidos da tabela `precos` (#79): um valor, a taxa de implantação e tudo junto | 029, 046 | 20 e 24 (`rx_precos`), Central, 52 (`rx_prosp_precos_oficiais`) |
 | `rx_asaas_id_ok`, `rx_asaas_pedido_criar`, `rx_asaas_pedidos_pegar`, `rx_asaas_pedido_resultado`, `rx_asaas_foto_gravar` | Fila de pedidos ao Asaas e foto diária (DEC-064) | 029 | 04 (pedido), 31 |
 | `rx_aceite_imutavel` | Gatilho que impede mudar ou apagar `aceites_registro` | 029 | gatilho |
 | `rx_central_niveis`, `rx_central_nivel`, `rx_central_conferir_nivel` | Níveis de confirmação da Central (DEC-066): a tabela de níveis, o nível de uma ação e a conferência (Confirmar ou nome da clínica) | 030 | `rx_central` |

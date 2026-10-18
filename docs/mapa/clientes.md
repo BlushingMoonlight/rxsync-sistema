@@ -90,7 +90,7 @@ flowchart LR
 | `conectar.html` e painel | 23 (`/conectar`) | A clínica sai da `rx_conexao_achar` (`sql/040`, DEC-094): pelo `token_conexao`, só com o link no prazo (7 dias antes do go-live, 4 horas depois de pedido); pelo token do painel, só `testar` e `whatsapp` (a folga da transição, que aceitava o token da conexão vencido nessas duas, saiu no `sql/041`). Desde a DEC-097: com a sessão do painel (cabeçalho `x-rxsync-painel`, `rx_painel_token`), valem também `qr` e `status` (o "Reconectar" dentro do painel); pelo link de conexão, **depois do go-live o código não sai** ("Pode mostrar o código?" → "Responder (só pelo painel)"), só o "conectado". `qr` e `status` (cria a instância na Evolution com o `chatwoot_token`, devolve o QR só com o WhatsApp desconectado), `testar` (ambiente de teste no site) e `whatsapp` (volta a atender pelo WhatsApp). O 23 não guarda execuções (nem as que dão certo, nem as com erro). A clínica vem do `token_conexao`. |
 | 23 (ciclo de 5 min) | Evolution API, Chatwoot, `cadastro`, `faq` | Para quem está "Em implantação" com instância: conectou → acha a caixa do Chatwoot, liga a clínica e a FAQ, e-mail e aviso em Clientes. |
 | 23 (`testar`) | Chatwoot, `cadastro` | Cria uma caixa "web widget" de teste e passa `inbox_id` para ela (a IA para de atender no WhatsApp até voltar); e-mail com o link do `teste.html`. |
-| 23 (vigia de 10 min) | Evolution API, 02 | WhatsApp de clínica no ar fora em 2 checagens seguidas → Alertas; voltou → Alertas. |
+| 23 (vigia de 10 min) | Evolution API, 02, `estado_workflows` | WhatsApp de clínica no ar fora em 2 checagens seguidas → Alertas; voltou → Alertas. O estado de cada clínica fica no banco (`estado_workflows`, #84), não na memória do workflow. |
 
 ## 24: painel do cliente
 
