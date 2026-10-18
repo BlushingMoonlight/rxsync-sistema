@@ -86,7 +86,7 @@
         -200
       ],
       "parameters": {
-        "content": "## Aplicar SQL (vem do GitHub)\n\nQuando um arquivo novo entra na pasta **sql/** do repositório rxsync-sistema, o GitHub manda para cá e ele roda no Postgres **uma única vez**, inteiro ou nada.\n\nSó aceita (DEC-106) o pedido com:\n1. o token guardado em config_segredos (deploy_token), o mesmo do secret DEPLOY_TOKEN do GitHub;\n2. a prova do GitHub (token OIDC) de que veio da Action \"Publicar no banco e no n8n\" rodando na **main**.\n\nPedido recusado não roda nada e avisa no Telegram (Alertas). Arquivo já aplicado não roda de novo. Deixe sempre **ativo**.",
+        "content": "## Aplicar SQL (vem do GitHub)\n\nQuando um arquivo novo entra na pasta **sql/** do repositório rxsync-sistema, o GitHub manda para cá e ele roda no Postgres **uma única vez**, inteiro ou nada.\n\nSó aceita (DEC-106) o pedido com:\n1. o token guardado em config_segredos (deploy_token), o mesmo do secret DEPLOY_TOKEN do GitHub;\n2. a prova do GitHub (token OIDC) de que veio da Action \"Publicar no banco e no n8n\" rodando na **main**.\n\nSe o n8n não tiver o Web Crypto, vale só o token e o Telegram avisa uma vez por dia (DEC-108).\n\nPedido recusado não roda nada e avisa no Telegram (Alertas). Arquivo já aplicado não roda de novo. Deixe sempre **ativo**.",
         "height": 340,
         "width": 380
       }
@@ -175,7 +175,7 @@
         -100
       ],
       "parameters": {
-        "jsCode": "// Só a Action \"Publicar no banco e no n8n\" (publicar.yml) rodando na main deste repositório aplica SQL (DEC-106, #95).\n// A prova é o token OIDC que o próprio GitHub assina para a Action (cabeçalho X-GitHub-OIDC, pedido pelo\n// scripts/aplicar_sql.mjs com permissions id-token: write). As chaves públicas do GitHub vêm do nó anterior: nada aqui é\n// segredo e não há credencial nova. Usa o crypto do Node (NODE_FUNCTION_ALLOW_BUILTIN=crypto, o mesmo do workflow 04).\n// Sem a prova, com a assinatura errada, fora da main, de outro repositório ou de outra Action: recusa e avisa.\nconst REPO = 'blushingmoonlight/rxsync-sistema';\nconst PUBLICAR = REPO + '/.github/workflows/publicar.yml@refs/heads/main';\nconst DESTINO = 'rxsync-aplicar-sql';\nconst EMISSOR = 'https://token.actions.githubusercontent.com';\nconst h = $('Receber do GitHub').first().json.headers || {};\nconst jwt = String(h['x-github-oidc'] || '').trim();\nconst b64 = s => Buffer.from(String(s).replace(/-/g, '+').replace(/_/g, '/'), 'base64');\nlet sha = '';\n\nfunction conferir() {\n  const partes = jwt.split('.');\n  if (partes.length !== 3 || partes.some(p => !/^[A-Za-z0-9_-]+$/.test(p))) return 'veio sem a prova do GitHub (X-GitHub-OIDC)';\n  let cab, cl;\n  try { cab = JSON.parse(b64(partes[0]).toString('utf8')); cl = JSON.parse(b64(partes[1]).toString('utf8')); }\n  catch (e) { return 'prova do GitHub ilegível'; }\n  if (!cab || cab.alg !== 'RS256') return 'prova com assinatura de tipo inesperado';\n  const jwks = $input.first().json || {};\n  const chaves = Array.isArray(jwks.keys) ? jwks.keys : [];\n  if (!chaves.length) return 'não deu para buscar as chaves públicas do GitHub';\n  const k = chaves.find(x => x && x.kty === 'RSA' && x.kid === cab.kid && x.n && x.e);\n  if (!k) return 'prova assinada com uma chave que o GitHub não publica';\n  const crypto = require('crypto');\n  const chave = crypto.createPublicKey({ key: { kty: 'RSA', n: k.n, e: k.e }, format: 'jwk' });\n  if (!crypto.verify('RSA-SHA256', Buffer.from(partes[0] + '.' + partes[1]), chave, b64(partes[2]))) return 'assinatura da prova não confere';\n  const agora = Math.floor(Date.now() / 1000);\n  if (cl.iss !== EMISSOR) return 'prova de outro emissor';\n  if (!(Array.isArray(cl.aud) ? cl.aud : [cl.aud]).includes(DESTINO)) return 'prova feita para outro destino';\n  if (!(Number(cl.exp) > agora - 60) || Number(cl.nbf || 0) > agora + 60) return 'prova vencida';\n  if (String(cl.repository || '').toLowerCase() !== REPO) return 'pedido de outro repositório';\n  if (cl.ref !== 'refs/heads/main') return 'pedido fora da main (' + String(cl.ref || '?').slice(0, 80) + ')';\n  if (String(cl.workflow_ref || '').toLowerCase() !== PUBLICAR) return 'pedido de outra Action';\n  sha = String(cl.sha || '').slice(0, 40);\n  return '';\n}\n\nlet motivo;\ntry { motivo = conferir(); } catch (e) { motivo = 'erro ao conferir a prova do GitHub: ' + String(e.message || e).slice(0, 200); }\nreturn [{ json: { ok: motivo === '', motivo, sha } }];"
+        "jsCode": "// Só a Action \"Publicar no banco e no n8n\" (publicar.yml) rodando na main deste repositório aplica SQL (DEC-106, #95).\n// A prova é o token OIDC que o próprio GitHub assina para a Action (cabeçalho X-GitHub-OIDC, pedido pelo\n// scripts/aplicar_sql.mjs com permissions id-token: write). As chaves públicas do GitHub vêm do nó anterior: nada aqui é\n// segredo e não há credencial nova. A assinatura (RS256) é conferida pelo Web Crypto (globalThis.crypto.subtle), sem\n// require: o n8n não libera o módulo crypto (DEC-108).\n// Sem a prova, com a assinatura errada, fora da main, de outro repositório ou de outra Action: recusa e avisa.\n// Sem o Web Crypto no n8n: NÃO trava a publicação. Vale só o DEPLOY_TOKEN (já conferido antes), como antes do #142, e\n// o Telegram avisa uma vez por dia (\"prova do GitHub não conferida: Web Crypto indisponível\").\nconst REPO = 'blushingmoonlight/rxsync-sistema';\nconst PUBLICAR = REPO + '/.github/workflows/publicar.yml@refs/heads/main';\nconst DESTINO = 'rxsync-aplicar-sql';\nconst EMISSOR = 'https://token.actions.githubusercontent.com';\nconst h = $('Receber do GitHub').first().json.headers || {};\nconst jwt = String(h['x-github-oidc'] || '').trim();\nconst b64 = s => Buffer.from(String(s).replace(/-/g, '+').replace(/_/g, '/'), 'base64');\nconst subtle = (globalThis.crypto && globalThis.crypto.subtle && typeof globalThis.crypto.subtle.verify === 'function') ? globalThis.crypto.subtle : null;\nlet sha = '';\n\nasync function conferir() {\n  const partes = jwt.split('.');\n  if (partes.length !== 3 || partes.some(p => !/^[A-Za-z0-9_-]+$/.test(p))) return 'veio sem a prova do GitHub (X-GitHub-OIDC)';\n  let cab, cl;\n  try { cab = JSON.parse(b64(partes[0]).toString('utf8')); cl = JSON.parse(b64(partes[1]).toString('utf8')); }\n  catch (e) { return 'prova do GitHub ilegível'; }\n  if (!cab || cab.alg !== 'RS256') return 'prova com assinatura de tipo inesperado';\n  const jwks = $input.first().json || {};\n  const chaves = Array.isArray(jwks.keys) ? jwks.keys : [];\n  if (!chaves.length) return 'não deu para buscar as chaves públicas do GitHub';\n  const k = chaves.find(x => x && x.kty === 'RSA' && x.kid === cab.kid && x.n && x.e);\n  if (!k) return 'prova assinada com uma chave que o GitHub não publica';\n  const RSA = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' };\n  let chave;\n  try { chave = await subtle.importKey('jwk', { kty: 'RSA', n: k.n, e: k.e, alg: 'RS256', ext: true }, RSA, false, ['verify']); }\n  catch (e) { return 'chave pública do GitHub ilegível'; }\n  if (!(await subtle.verify(RSA, chave, b64(partes[2]), Buffer.from(partes[0] + '.' + partes[1])))) return 'assinatura da prova não confere';\n  const agora = Math.floor(Date.now() / 1000);\n  if (cl.iss !== EMISSOR) return 'prova de outro emissor';\n  if (!(Array.isArray(cl.aud) ? cl.aud : [cl.aud]).includes(DESTINO)) return 'prova feita para outro destino';\n  if (!(Number(cl.exp) > agora - 60) || Number(cl.nbf || 0) > agora + 60) return 'prova vencida';\n  if (String(cl.repository || '').toLowerCase() !== REPO) return 'pedido de outro repositório';\n  if (cl.ref !== 'refs/heads/main') return 'pedido fora da main (' + String(cl.ref || '?').slice(0, 80) + ')';\n  if (String(cl.workflow_ref || '').toLowerCase() !== PUBLICAR) return 'pedido de outra Action';\n  sha = String(cl.sha || '').slice(0, 40);\n  return '';\n}\n\nif (!subtle) return [{ json: { ok: true, motivo: '', sha: '', sem_webcrypto: true } }];\nlet motivo;\ntry { motivo = await conferir(); } catch (e) { motivo = 'erro ao conferir a prova do GitHub: ' + String(e.message || e).slice(0, 200); }\nreturn [{ json: { ok: motivo === '', motivo, sha, sem_webcrypto: false } }];"
       }
     },
     {
@@ -280,6 +280,135 @@
           "responseCode": 403
         }
       }
+    },
+    {
+      "id": "3f9e0b4a-b9ed-477b-84dc-f5a9193740ea",
+      "name": "Sem Web Crypto?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        -300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8bcb0516-aa7b-451b-8cf6-66e2527fbfd4",
+              "leftValue": "={{ $json.sem_webcrypto }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c7ac8064-d814-4f2d-bd05-83041596ca16",
+      "name": "Avisar hoje?",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1200,
+        -300
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {},
+        "query": "-- Sem Web Crypto no n8n (DEC-108): o SQL entra só com o DEPLOY_TOKEN e o Telegram avisa UMA vez por dia (dia de Brasília).\n-- A marca do dia fica em estado_workflows ('00_aviso'); as de mais de 3 dias saem aqui mesmo. Sempre devolve uma linha.\nWITH limpa AS (\n  DELETE FROM estado_workflows WHERE workflow = '00_aviso' AND atualizado_em < now() - interval '3 days'\n), marca AS (\n  INSERT INTO estado_workflows (workflow, chave) VALUES ('00_aviso', 'sem_webcrypto|' || to_char(now() AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD'))\n  ON CONFLICT (workflow, chave) DO NOTHING RETURNING 1\n)\nSELECT EXISTS (SELECT 1 FROM marca) AS avisar;"
+      }
+    },
+    {
+      "id": "0d6824fb-44ab-4f27-93b6-19d2b7674e3b",
+      "name": "Primeiro aviso do dia?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        -300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cb0010c6-5082-44c4-8979-6809effa8ce9",
+              "leftValue": "={{ $json.avisar }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "20d0a576-53cb-4bb6-b705-e28cb0839874",
+      "name": "Notificar (Web Crypto indisponível)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1680,
+        -300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "alertas"
+            },
+            {
+              "name": "texto",
+              "value": "⚠️ Aplicar SQL (workflow 00): prova do GitHub não conferida: Web Crypto indisponível no n8n. Os SQL estão entrando só com o DEPLOY_TOKEN, como antes do #142 (DEC-108). Este aviso sai uma vez por dia."
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
     }
   ],
   "connections": {
@@ -339,6 +468,11 @@
         [
           {
             "node": "Veio da main?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Sem Web Crypto?",
             "type": "main",
             "index": 0
           }
@@ -401,6 +535,41 @@
             "index": 0
           }
         ]
+      ]
+    },
+    "Sem Web Crypto?": {
+      "main": [
+        [
+          {
+            "node": "Avisar hoje?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Avisar hoje?": {
+      "main": [
+        [
+          {
+            "node": "Primeiro aviso do dia?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Primeiro aviso do dia?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (Web Crypto indisponível)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
       ]
     }
   },

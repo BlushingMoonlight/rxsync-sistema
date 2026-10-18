@@ -36,11 +36,12 @@
 // Cabeçalho enviado: x-rxsync-origem: rxsync-site-2026 (troque com --origem=...).
 // Outros cabeçalhos: --cabecalho=nome:valor (pode repetir; ex.: --cabecalho='authorization:Bearer rx_...').
 import fs from 'node:fs'; import path from 'node:path';
-import { createRequire } from 'node:module';
-// Nó Code com require: como o n8n com NODE_FUNCTION_ALLOW_BUILTIN=crypto (DEC-095), só o 'crypto' carrega. Com
-// SIMULAR_SEM_CRYPTO=1, nem ele (como o n8n sem a variável): serve para provar que a Central cai para senha + código.
-const requireNode = createRequire(import.meta.url);
-const requireCode = m => { if (m === 'crypto' && process.env.SIMULAR_SEM_CRYPTO !== '1') return requireNode('crypto'); throw new Error(`Cannot find module '${m}'`); };
+// Nó Code como no n8n de produção (DEC-108): require de qualquer módulo é recusado ("Module 'crypto' is disallowed",
+// erro que parou a publicação do #142). Assinaturas e resumos vão pelo Web Crypto (globalThis.crypto.subtle). Com
+// SIMULAR_SEM_CRYPTO=1, o nó roda sem o Web Crypto: serve para provar que a Central cai para senha + código e que o
+// workflow 00 aceita só com o token e avisa.
+const requireCode = m => { throw new Error(`Module '${m}' is disallowed`); };
+const globalCode = () => process.env.SIMULAR_SEM_CRYPTO === '1' ? new Proxy(globalThis, { get: (t, k) => (k === 'crypto' ? undefined : t[k]) }) : globalThis;
 
 const args = process.argv.slice(2);
 const host = process.env.PGHOST || 'localhost';
@@ -123,13 +124,13 @@ async function rodarNo(n, entrada) {
   const lista = n.executeOnce ? entrada.slice(0, 1) : entrada;
   const inp = itens => ({ first: () => itens[0], all: () => itens, item: itens[0] });
   if (tipo === 'code') {
-    const fn = new AF('$', '$input', '$json', '$getWorkflowStaticData', 'require', n.parameters.jsCode);
+    const fn = new AF('$', '$input', '$json', '$getWorkflowStaticData', 'require', 'globalThis', n.parameters.jsCode);
     if (n.parameters.mode === 'runOnceForEachItem') {
       let out = [];
-      for (const it of lista) out = out.concat(comoItens(await fn.call(ctxCode, $, inp([it]), it.json, () => ({}), requireCode)));
+      for (const it of lista) out = out.concat(comoItens(await fn.call(ctxCode, $, inp([it]), it.json, () => ({}), requireCode, globalCode())));
       return { porSaida: [out], vezes: lista.length };
     }
-    return { porSaida: [comoItens(await fn.call(ctxCode, $, inp(lista), (lista[0] || {}).json || {}, () => ({}), requireCode))], vezes: 1 };
+    return { porSaida: [comoItens(await fn.call(ctxCode, $, inp(lista), (lista[0] || {}).json || {}, () => ({}), requireCode, globalCode()))], vezes: 1 };
   }
   if (tipo === 'if') {
     const sim = [], nao = [];

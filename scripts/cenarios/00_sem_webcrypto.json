@@ -1,0 +1,54 @@
+{
+  "_sobre": "Workflow 00 (DEC-108): n8n sem o Web Crypto, token certo e sem a prova do GitHub. Esperado: não trava; o SQL roda só com o token (como antes do #142) e o aviso \"Web Crypto indisponível\" sai, uma vez no dia. A assinatura é de uma chave de teste gerada para o cenário (a do GitHub vem do nó \"Buscar chaves do GitHub\", simulado aqui). (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('deploy_token', 'token-de-teste-dos-cenarios') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor\")",
+  "inicio": "Receber do GitHub",
+  "itens": [
+    {
+      "headers": {
+        "x-deploy-token": "token-de-teste-dos-cenarios",
+        "x-forwarded-for": "203.0.113.7"
+      },
+      "body": {
+        "arquivo": "990_cenario_origem.sql",
+        "sql": "CREATE TABLE IF NOT EXISTS cenario_origem (x int);"
+      }
+    }
+  ],
+  "simular": {
+    "Buscar chaves do GitHub": [
+      {
+        "keys": [
+          {
+            "kty": "RSA",
+            "kid": "chave-de-teste",
+            "alg": "RS256",
+            "use": "sig",
+            "n": "v5cH8FKQMA0QInlW13zcoYBomOaiUTI4JKjLhzgd4xRusb9ICkBjr4Ru_4pbPBH5mgEreoOFlGh4KWQWqwJNN4SA_pi-KbECDRSVh0D-ShLI3N-ixE7FE-5M_t55c50rQ26eGdfNZiZ4TaBZ9phoxUmoMZtq7M8ESggKji2ICwn_FW3tJ4chtsBgXNt3JWyrHbybxCTZRitESTp8oSBOKYHeP5cbajrvuvZK9uoRy9RMzRoyYYVVh7wF9vrvPqdDqGem4ygvgb8ITwIvuifynpD2rS19SfiyGs9vqr6RELHhUsUA30pb1-61MOrAeIsbo013IQu12yDf-zENUiQLhw",
+            "e": "AQAB"
+          }
+        ]
+      }
+    ],
+    "Notificar (pedido recusado)": [
+      {
+        "ok": true
+      }
+    ],
+    "Notificar (Web Crypto indisponível)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"resultado\":\"aplicado\"",
+    "Notificar (Web Crypto indisponível)"
+  ],
+  "_nao_espera": [
+    "Notificar (pedido recusado)"
+  ],
+  "_ambiente": {
+    "SIMULAR_SEM_CRYPTO": "1"
+  },
+  "_depois_sql": "SELECT workflow, left(chave, 14) AS chave FROM estado_workflows WHERE workflow = '00_aviso'",
+  "seguir": true
+}
