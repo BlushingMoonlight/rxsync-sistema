@@ -96,7 +96,7 @@
         -300
       ],
       "parameters": {
-        "content": "## Limpeza de dados\nTodo dia às 3h13 (Brasília).\n\n**Pré-consulta (Lote 4):** 90 dias depois do início da consulta, apaga as respostas guardadas (`respostas_preconsulta`) e o trecho \"Pré-consulta: …\" do fim do briefing. Todas as clínicas. Prazo citado na `privacidade.html` (seção 8).\n\n**API (Lote 5):** apaga o registro de uso da API (`api_uso`) com mais de 90 dias.\n\n**Avisos (Lote 6):** apaga o registro de avisos de retorno e convites (`relacionamento_envios`) com mais de 400 dias.\n\nSe falhar, o workflow 01 avisa no Telegram.\n- Fila de avisos de eventos (workflow 27): 30 dias. Avisos do receptor de teste: 7 dias.\n- Pedidos de envio de mensagens pela API (workflow 28): 90 dias.\n\n**Central RXSync (sql/027):** registro de acessos 12 meses; avisos e falhas 90 dias; pedidos de demonstração 180 dias (Política v9, seção 8); indicadores 25 meses.",
+        "content": "## Limpeza de dados\nTodo dia às 3h13 (Brasília).\n\n**Pré-consulta (Lote 4):** 90 dias depois do início da consulta, apaga as respostas guardadas (`respostas_preconsulta`) e o trecho \"Pré-consulta: …\" do fim do briefing. Todas as clínicas. Prazo citado na `privacidade.html` (seção 8).\n\n**API (Lote 5):** apaga o registro de uso da API (`api_uso`) com mais de 90 dias.\n\n**Avisos (Lote 6):** apaga o registro de avisos de retorno e convites (`relacionamento_envios`) com mais de 400 dias.\n\nSe falhar, o workflow 01 avisa no Telegram.\n- Fila de avisos de eventos (workflow 27): 30 dias. Avisos do receptor de teste: 7 dias.\n- Pedidos de envio de mensagens pela API (workflow 28): 90 dias.\n\n**Central RXSync (sql/027):** registro de acessos 12 meses; avisos e falhas 90 dias; pedidos de demonstração 180 dias (Política v9, seção 8); indicadores 25 meses.\n\n**Entrada do painel (sql/042, DEC-097):** registro 12 meses; códigos vencidos; sessões e aparelhos lembrados 30 dias depois do fim; as pessoas (e-mail e senha) das clínicas com os dados apagados.",
         "height": 260,
         "width": 420
       }
@@ -166,6 +166,28 @@
           "name": "Postgres RXSync"
         }
       }
+    },
+    {
+      "id": "e7a1c0de-0420-4097-8000-000000000003",
+      "name": "Apagar dados do painel",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        440,
+        860
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Entrada do painel (sql/042, DEC-097): registro 12 meses, códigos vencidos, sessões e aparelhos lembrados 30 dias depois\n-- do fim, e as pessoas (e-mail e senha) das clínicas com os dados apagados.\nSELECT rx_painel_limpar() AS apagados;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
     }
   ],
   "connections": {
@@ -199,6 +221,11 @@
           },
           {
             "node": "Apagar dados da central",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Apagar dados do painel",
             "type": "main",
             "index": 0
           }

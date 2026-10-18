@@ -1,0 +1,18 @@
+{
+  "_sobre": "Workflow 29: pedido sem o cabeçalho do site. Esperado: \"Requisição não reconhecida\". (antes: psql -f scripts/cenarios/29_painel_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "entrar",
+        "dados": {}
+      },
+      "headers": {
+        "x-real-ip": "10.0.0.9"
+      }
+    }
+  ],
+  "_espera": [
+    "Requisição não reconhecida."
+  ]
+}

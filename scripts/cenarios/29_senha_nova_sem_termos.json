@@ -1,0 +1,44 @@
+{
+  "_sobre": "Workflow 29: criar a senha sem marcar os Termos v5. Esperado: recusa com \"termos\": true; o código continua valendo e o token não muda. (antes: psql -f scripts/cenarios/29_painel_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "senha_nova",
+        "dados": {
+          "desafio": "fafafafafafafafafafafafafafafafafafafafafafafafa",
+          "codigo": "654321",
+          "senha": "uma-senha-boa-1"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.9"
+      }
+    }
+  ],
+  "simular": {
+    "Mandar código por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Mandar aviso por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Notificar (entrada do painel)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"termos\":true",
+    "\"token_igual\":true,\"codigo_aberto\":true"
+  ],
+  "_depois_sql": "SELECT (SELECT token_autoedicao = 'PnlNabcdefghijkmnopqrstuvwxy' FROM cadastro WHERE cliente_id = 'CLI-PNL-N') AS token_igual, (SELECT usado_em IS NULL FROM painel_desafios WHERE finalidade = 'senha') AS codigo_aberto"
+}

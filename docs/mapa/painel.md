@@ -2,23 +2,27 @@
 
 [← Mapa](README.md)
 
-O painel da clínica, no site (`autoedicao.html?t=<token_autoedicao>`). Cada tela, cada ação e o endpoint do n8n que ela
-chama. Quase tudo vai para o workflow 24 (`/autoedicao`), sempre com `{acao, token, dados}` e o cabeçalho
-`x-rxsync-origem`; a clínica é descoberta pelo token, nunca por um dado do navegador.
+O painel da clínica, no site (`autoedicao.html`). Cada tela, cada ação e o endpoint do n8n que ela chama. Desde a
+DEC-097, a entrada é com **e-mail + senha + código no e-mail** (workflow 29); a sessão vai no cabeçalho
+`x-rxsync-painel` de todos os pedidos. Quase tudo vai para o workflow 24 (`/autoedicao`), com `{acao, dados}` e o
+cabeçalho `x-rxsync-origem`; a clínica é descoberta pela sessão (ou, na transição, pelo token do link antigo
+`?t=<token_autoedicao>`) na `rx_painel_token`, nunca por um dado do navegador.
 
 | Endpoint | Workflow | Usado em |
 |---|---|---|
-| `/autoedicao` | 24 | Todas as telas (abrir, salvar, agenda, pacientes, resultados, assinatura, reenviar o link) |
+| `/painel-entrada` | 29 | A entrada: e-mail e senha, código, criar e trocar a senha, aparelho lembrado, sair (DEC-097) |
+| `/autoedicao` | 24 | Todas as telas (abrir, salvar, agenda, pacientes, resultados, assinatura) |
 | `/assistente-dono` | 13 | O chat do assistente de gestão |
 | `/integracao-agenda` | 12 | Agenda › Integração |
 | `/pagamento-clinica` | 32 | Agenda › Horários › Pagamento › Asaas da clínica (situação, conectar, desconectar; DEC-092) |
-| `/conectar` | 23 | Assistente › Testar e Conta › WhatsApp (testar e voltar ao WhatsApp), com o token do painel (DEC-094; antes, o `token_conexao` que vinha no `abrir`) |
+| `/conectar` | 23 | Assistente › Testar e Conta › WhatsApp (testar, voltar ao WhatsApp e, com a sessão, o "Reconectar" com o código na tela; DEC-094 e DEC-097) |
 
 ## Áreas e endpoints
 
 ```mermaid
 flowchart LR
-  P([autoedicao.html]) --> H[Hoje]
+  P([autoedicao.html]) -->|entrar, senha, sair| W29[29 /painel-entrada]
+  P --> H[Hoje]
   P --> A[Agenda]
   P --> PA[Pacientes]
   P --> AS[Assistente]
@@ -26,14 +30,15 @@ flowchart LR
   P --> C[Conta]
   H & A & PA & AS & R & C --> W24[24 /autoedicao]
   A -->|Integração| W12[12 /integracao-agenda]
-  AS & C -->|testar, WhatsApp| W23[23 /conectar]
+  AS & C -->|testar, WhatsApp, Reconectar| W23[23 /conectar]
   P -->|chat| W13[13 /assistente-dono]
 ```
 
 | Origem | Destino | O que passa |
 |---|---|---|
 | Abrir o painel | 24 `abrir` | Os campos editáveis, os dados só de leitura (plano, valor, contrato), os limites do plano e `recursos` (o que vale para a clínica pela `rx_recursos`, com as liberações; DEC-063). A página usa `recursos` para mostrar ou travar cada recurso do Gestão (vitrine, avisos, campos, médicos, pré-consulta, pacientes, assistente de gestão); sem `recursos`, volta à regra antiga pelo nome do plano. |
-| Sem token no endereço | 24 `reenviar` | O e-mail digitado; o 24 manda o link do painel para o e-mail do cadastro. Limite (DEC-094, `rx_painel_reenvio`): 1 por minuto, 3 por hora e 10 por dia, por clínica e por IP; passou do limite da clínica, a resposta é a mesma de sempre (o e-mail só não sai); passou do limite do IP, a página pede para esperar. Sem o IP de quem pediu (`sql/041`), só o limite da clínica vale, e sai um aviso por dia em Alertas (nó **Notificar (reenvio sem IP)**). |
+| Entrada (sem sessão) | 29 | Ver a seção **Entrada** abaixo. A página nova não chama mais o `reenviar` do 24; se alguém chamar, o e-mail leva só as instruções para entrar, sem o token (DEC-097), com os limites da DEC-094 (`rx_painel_reenvio`: 1 por minuto, 3 por hora e 10 por dia, por clínica e por IP; sem o IP, só o da clínica e um aviso por dia em Alertas). |
+| Resposta com `entrar: true` (12, 13, 23, 24, 32) | — | A sessão venceu ou o link antigo parou: a página apaga a sessão e volta para a entrada. |
 | Hoje, Agenda, Pacientes, Resultados, Conta | 24 | As ações abaixo. |
 | Agenda › Integração | 12 | `status`, `conectar`, `configurar`, `atualizar_opcoes`, `sincronizar`, `desconectar`. |
 | Assistente › Testar e Conta › WhatsApp | 23 | `testar` (confirmação se o WhatsApp está no ar) e `whatsapp` (voltar a atender pelo WhatsApp). Antes de testar, salva o que estiver pendente. |
@@ -80,7 +85,7 @@ flowchart LR
 | Horários › Médicos | Tipos de consulta (com o link de pagamento do tipo, opcional) e grade do médico | `agenda_tipo_salvar`, `agenda_tipo_ativo`, `agenda_grade_medico_salvar` | `tipos_consulta`, `grade_medicos` |
 | Horários › Pagamento | Mandar o link depois de marcar, link geral, frase que vai junto, mandar também no lembrete (todos os planos, tudo desligado por padrão; DEC-091) | `salvar` | `cadastro.func_pagamento_link`, `pagamento_link`, `pagamento_texto`, `pagamento_no_lembrete` |
 | Horários › Pagamento | Valor padrão da consulta (DEC-092) | `salvar` | `cadastro.pagamento_valor_padrao` |
-| Horários › Pagamento | Asaas da clínica: situação, conectar (chave + "li e concordo" dos Termos v4) e desconectar (DEC-092) | 32: `situacao`, `conectar`, `desconectar` | `integracoes_pagamento`, `aceites_documentos` (a chave nunca volta ao navegador) |
+| Horários › Pagamento | Asaas da clínica: situação, conectar (chave + "li e concordo" dos Termos v5; o 32 ainda aceita a v4) e desconectar (DEC-092, DEC-097) | 32: `situacao`, `conectar`, `desconectar` | `integracoes_pagamento`, `aceites_documentos` (a chave nunca volta ao navegador) |
 | Horários › Médicos | Valor de cada tipo de consulta (cobrado pelo Asaas; DEC-092) | `agenda_tipo_salvar` | `tipos_consulta.valor` |
 | Horários › Perguntas | Listar, criar, editar, ativar/desativar | `agenda_preconsulta_listar`, `agenda_pergunta_salvar`, `agenda_pergunta_ativo` | `perguntas_preconsulta` (só fora do Essencial) |
 | Horários › Feriados | Ver e salvar cidade, facultativos e exceções | `agenda_feriados_ver`, `agenda_feriados_salvar` | `feriados_config`, `feriados_regras`, `pascoa` (lista de municípios em `assets/municipios/`) |
@@ -135,11 +140,45 @@ flowchart LR
 | Plano e pagamento | Pagar o teste agora | `assinatura_pagar_teste` (24 → 30 `/cobrar-agora`) | Cria a cobrança na hora. |
 | Plano e pagamento | Pedir mudança de ciclo ou plano | `assinatura_pedido` (24) | Pedido para a equipe (Financeiro). |
 | Plano e pagamento | Cancelar / desistir do cancelamento | `assinatura_cancelar`, `assinatura_desistir` (24) | Mensal: `cancelar_em` com aviso de 30 dias (o 31 executa). Anual: vira pedido para a equipe. |
-| WhatsApp da clínica | Reconectar | `conexao_pedir` (24, `rx_conexao_pedir`) | Pede um link de conexão novo (o anterior para), que vale 4 horas, e abre o `conectar.html` com ele (23). O QR só aparece com o WhatsApp desconectado (DEC-094). |
+| WhatsApp da clínica | Reconectar | 23 `qr` e `status`, com a sessão (DEC-097) | O código aparece na própria tela, só com o WhatsApp desconectado; a página confere a situação a cada poucos segundos até conectar. Pelo link antigo (sem sessão), o 23 pede para criar a senha antes. O `conexao_pedir` do 24 (link `conectar.html` novo) só vale antes do go-live (`rx_conexao_pedir`, `sql/042`). |
 | WhatsApp da clínica | Testar / voltar ao WhatsApp | 23 `testar`, `whatsapp`, com o token do painel | Troca a caixa que a IA atende (teste no site ou WhatsApp). |
 | Contato e responsável técnico | `email`, `telefone`, `numero_reserva`, `resp_tecnico_*`, `usuarios_painel`, `sistema_gestao` | `salvar` (24) | Mudar o e-mail atualiza o cliente no Asaas. |
 | Assistente de gestão | `assistente_dono_ativa`, `dono_whatsapp`, `dono_pode_editar`, `briefing_horario`, `briefing_dias` | `salvar` (24) | Liga o assistente do dono e o resumo do dia (só fora do Essencial). |
 | Dados do contrato | — | (vem no `abrir`) | Só leitura. |
+| Sair | Sair (e "esquecer este aparelho") | 29 `sair` | Encerra a sessão; com "esquecer", desliga a lembrança do aparelho. |
+
+## Entrada (DEC-097, workflow 29, `sql/042`)
+
+```mermaid
+flowchart TD
+  A([autoedicao.html]) --> T{Tem ?t= no endereço?}
+  T -->|sim, transição| L[Painel pelo link antigo<br/>+ faixa Crie sua senha]
+  L -->|senha_pedir_link| C1[Código no e-mail do cadastro]
+  T -->|não| S{Sessão na aba?}
+  S -->|sim| P[Painel]
+  S -->|não| R{Aparelho lembrado?}
+  R -->|sim: retomar| P
+  R -->|não| E[E-mail + senha]
+  E -->|entrar| C2[Código no e-mail]
+  C2 -->|entrar_codigo| P
+  E -->|Criar senha / Esqueci| C3[Código no e-mail]
+  C1 & C3 -->|senha_nova + Termos v5| P
+```
+
+| Ação | Quem trata | O que faz |
+|---|---|---|
+| `entrar` | `rx_painel_preparar` | Confere e-mail (sem diferença de maiúsculas) e senha; manda o código de 6 dígitos (10 minutos, uma vez só) para o e-mail da pessoa. Errou: "E-mail, senha ou código não conferem" (não diz qual). |
+| `entrar_codigo` | `rx_painel` | Confere o código (5 erros e cai); abre a sessão (8 horas, 2 sem uso) e, com "Lembrar este aparelho", devolve a lembrança. E-mail "Novo acesso". |
+| `senha_pedir` | `rx_painel_preparar` | "Criar senha" e "Esqueci a senha" pelo e-mail digitado. Responde igual para e-mail que não existe (com um desafio que não vale). E-mail em duas clínicas: recusa com mensagem. |
+| `senha_pedir_link` | `rx_painel_preparar` | A faixa "Crie sua senha" do link antigo: o código vai para o e-mail do cadastro da clínica do link. |
+| `senha_nova` | `rx_painel` | Senha de 10 caracteres ou mais + o código. Sem os Termos v5 aceitos, pede o "li e aceito" antes de gastar o código; grava o aceite (IP e navegador). Encerra as outras sessões e lembranças. A primeira senha troca o token do painel (o link antigo para) e avisa o Jean no Telegram (Painel). |
+| `retomar` | `rx_painel` | Aparelho lembrado: entra sem senha e código e a lembrança muda. Folga de 24 horas, só do mesmo tipo de aparelho; fora disso é cópia (desliga e manda e-mail). Conta com 10 senhas erradas na última hora: pede o código. |
+| `lembranca_usada` | `rx_painel` | A página guardou a lembrança nova: a anterior deixa de valer. |
+| `sair` | `rx_painel` | Encerra a sessão; com `esquecer`, desliga a lembrança. |
+
+Limites: 5 tentativas erradas do mesmo IP em 15 minutos bloqueiam o IP por 15 minutos; códigos: 1 por minuto, 3 por hora
+e 10 por dia por pessoa, 10 por hora por IP. O 29 não guarda execuções; os e-mails vão só para o e-mail que está no banco.
+O navegador guarda a sessão só na aba (`sessionStorage`) e a lembrança no aparelho (`localStorage`), nada mais.
 
 ## Pontos de atenção
 
@@ -154,11 +193,17 @@ site, o `autoedicao.html` trava e destrava cada recurso pelo `recursos` do `abri
 2. **Nota mínima da pesquisa sem tela.** `pesquisa_nota_minima` (8, 9 ou 10) é lida pelo 10 e aceita pelo 24 e pela
    API, mas o painel não tem o campo: na prática fica sempre 9.
 3. **`func_empilhamento` fica em Horários, não em Funções.** É o único `func_*` fora da tela "Funções da assistente".
-4. **Uma tela, vários workflows.** O painel conversa com cinco endpoints (24, 13, 12, 23 e 32); quem mexe numa tela
-   precisa saber qual workflow responde. Desde a DEC-094 todos usam o mesmo token (`token_autoedicao`); o `token_conexao`
-   só aparece no link de 4 horas que o "Reconectar" pede (desde o `sql/041`, o `abrir` não o devolve mais).
+4. **Uma tela, vários workflows.** O painel conversa com seis endpoints (29, 24, 13, 12, 23 e 32); quem mexe numa tela
+   precisa saber qual workflow responde. Desde a DEC-097, todos (menos o 29) acham a clínica pela `rx_painel_token`
+   (a sessão do cabeçalho `x-rxsync-painel`, ou o token do link antigo); um endpoint novo do painel precisa fazer o mesmo
+   (o `verificar.mjs` confere os cinco de hoje).
 5. **O assistente de gestão no Essencial** é barrado duas vezes: no navegador (aviso) e no 13 (recusa). O servidor é
    quem vale.
+6. **O link antigo (`?t=`) ainda abre o painel** (transição da DEC-097): até a clínica criar a senha, quem tiver o link
+   entra. São só 2 clínicas, avisadas pelo Jean; o fim do `?t=` vem num PR pequeno quando as duas tiverem criado a senha
+   (o Telegram avisa "criou a senha").
+7. **Só o dono entra.** `painel_usuarios` já aceita mais de uma pessoa por clínica, mas não há tela para convidar; o
+   campo `usuarios_painel` da Conta continua só um texto.
 
 ## Decisões
 
@@ -178,3 +223,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-092](../decisoes.md#dec-092) · Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31
 - [DEC-093](../decisoes.md#dec-093) · Importação da agenda por planilha, no molde da DEC-040
 - [DEC-094](../decisoes.md#dec-094) · Link de conexão do WhatsApp com prazo; limite no "reenviar" do painel
+- [DEC-097](../decisoes.md#dec-097) · Entrada do painel com e-mail e senha; o link antigo para quando a clínica cria a senha

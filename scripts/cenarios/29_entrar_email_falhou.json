@@ -1,0 +1,38 @@
+{
+  "_sobre": "Workflow 29: o Resend não aceitou o e-mail do código. Esperado: a página recebe \"Não consegui mandar o código\" e o código é cancelado. (antes: psql -f scripts/cenarios/29_painel_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "entrar",
+        "dados": {
+          "email": "dono@clinica-a.test",
+          "senha": "senha-certa-123"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.9"
+      }
+    }
+  ],
+  "simular": {
+    "Mandar código por e-mail": [
+      {
+        "error": {
+          "message": "Resend fora"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "Não consegui mandar o código por e-mail",
+    "\"abertos\":1"
+  ],
+  "_nao_espera": [
+    "\"desafio\""
+  ],
+  "_depois_sql": "SELECT count(*)::int AS abertos FROM painel_desafios WHERE usado_em IS NULL"
+}

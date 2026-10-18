@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-097**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-098**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -79,7 +79,8 @@ correspondente.
 | [DEC-045](#dec-045) | Datas guardadas como texto: não migrar | vigente | #7 item 26 |
 | [DEC-046](#dec-046) | Token do Chatwoot guardado no banco | vigente | #7 item 6 |
 | [DEC-052](#dec-052) | n8n fica no sslip.io | vigente | — |
-| [DEC-094](#dec-094) | Link de conexão do WhatsApp com prazo; limite no "reenviar" do painel | vigente | — |
+| [DEC-094](#dec-094) | Link de conexão do WhatsApp com prazo; limite no "reenviar" do painel | vigente (completada pela DEC-097: o código só antes do go-live) | — |
+| [DEC-097](#dec-097) | Entrada do painel com e-mail e senha; o link antigo para quando a clínica cria a senha | vigente | — |
 | **Documentos legais, preços e projetos** | | | |
 | [DEC-047](#dec-047) | Como mudar a Política e os Termos | vigente | L1, L2, L3, A13 |
 | [DEC-048](#dec-048) | Quem decide o preço é o servidor | vigente | — |
@@ -878,9 +879,66 @@ Onde foi parar cada código usado antes deste registro.
   clínica os pedidos recusados (alguém de fora conseguiria segurar o e-mail da clínica).
 - **Situação:** vigente. Desde o `sql/041` (PR 0.3): sem o IP de quem pediu ("sem-ip"), o "reenviar" fica só com o limite
   da clínica e sai um aviso por dia (Alertas).
+  Desde o `sql/042` (DEC-097): depois do go-live, o link de conexão só diz se o WhatsApp está conectado (o código sai
+  pelo "Reconectar" dentro do painel), o painel e a Central não pedem mais link de conexão para quem está no ar e o
+  "reenviar" manda as instruções para entrar, sem o token.
 - **Código antigo:** —
 - **Origem:** revisão do plano de login pelo Claude do chat e aprovação do Jean, 17/10/2026 (ajuste 3).
 - **Mapa:** [painel](mapa/painel.md), [site](mapa/site.md), [clientes](mapa/clientes.md), [central](mapa/central.md), [banco](mapa/banco.md)
+
+### DEC-097
+**Entrada do painel com e-mail e senha; o link antigo para quando a clínica cria a senha**
+- **Data:** 18/10/2026.
+- **Decisão:**
+  - quem entra no painel é uma **pessoa** (`painel_usuarios`, `sql/042`), presa a uma clínica. Por enquanto só o dono,
+    com o e-mail do cadastro; convidar outras pessoas fica para depois, sem mudar o banco. O e-mail de entrada fica
+    separado do e-mail do cadastro (o da cobrança). O mesmo e-mail em duas clínicas é **recusado, com mensagem** ("fale
+    com a RXSync para separar"), sem tela de "escolha a clínica";
+  - **entrar = e-mail + senha + código de 6 dígitos no e-mail** (senha de 10 caracteres ou mais, guardada em bcrypt;
+    código de 10 minutos, uma vez só, 5 erros). "Criar senha" (primeiro acesso) e "Esqueci a senha" usam o mesmo código.
+    Quem atende é o workflow novo **29** (`/webhook/painel-entrada`), que não guarda execuções; o código vai só no
+    e-mail, sempre para o e-mail que está no banco;
+  - **"Lembrar este aparelho"**: o aparelho guarda uma lembrança que muda a cada uso (no banco, só o resumo SHA-256),
+    30 dias sem uso e 90 no máximo; com ela, o aparelho entra sem o código (e sem a senha). **Folga de 24 horas** para
+    falha de rede: enquanto a lembrança nova nunca foi usada, a anterior ainda vale, só do mesmo tipo de aparelho, e
+    devolve a mesma nova. Fora disso é cópia: o aparelho é desligado e o dono recebe um e-mail;
+  - **sessão** sorteada no banco, guardada só como SHA-256, 8 horas no máximo e 2 horas sem uso; vai no cabeçalho
+    `x-rxsync-painel`, nunca no endereço. Os workflows 12, 13, 23, 24 e 32 acham a clínica pela `rx_painel_token` (a
+    sessão, ou o token do link antigo enquanto ele valer). O token do painel continua existindo por dentro (os workflows
+    10, 13 e 26 o leem do banco);
+  - **limites**: 5 tentativas erradas do mesmo IP em 15 minutos bloqueiam o IP por 15 minutos; 10 senhas erradas numa
+    conta em 1 hora fazem o aparelho lembrado também pedir o código; códigos: 1 por minuto, 3 por hora e 10 por dia por
+    pessoa, e 10 por hora por IP. E-mail de aviso a cada entrada com código, senha criada ou trocada e aparelho
+    bloqueado;
+  - **transição** (são só 2 clínicas com painel, e o Jean avisa as duas pessoalmente): o link antigo (`?t=`) continua
+    abrindo, com a faixa **"Crie sua senha"**; ao criar a senha, o token do painel muda e o link daquela clínica para
+    na hora (o Telegram, em Painel, avisa "criou a senha"). Sem e-mail em massa, sem lembretes e sem corte por data. O
+    fim do `?t=` vem num PR pequeno quando o Jean disser que as duas criaram a senha;
+  - **Termos v5 aceitos na criação da senha** ("li e aceito", gravado em `aceites_documentos` com IP e navegador, contexto
+    `painel_senha`), em vez de esperar os 30 dias da DEC-047. Até o site publicar a v5, o aceite do Asaas da clínica
+    (32) aceita a v4 e a v5;
+  - **clínica nova**: os e-mails do ambiente de teste e do go-live (23), o "reenviar" do painel (24) e os da Central (04)
+    mandam "Entrar no painel" **sem token**; o primeiro acesso é "Criar senha", com o código no e-mail do cadastro e o
+    aceite dos Termos v5. Nenhum e-mail novo leva `autoedicao.html?t=` (o `verificar.mjs` confere nos workflows e nas
+    funções do banco). Na Central, "link novo do painel" passa a **encerrar os acessos** (token novo, e as sessões e os
+    aparelhos lembrados saem);
+  - **WhatsApp**: o link `conectar.html` só mostra o código **antes do go-live**; depois, só diz se o WhatsApp está
+    conectado. O **"Reconectar" fica dentro do painel** e mostra o código na própria tela, só com a sessão (pelo link
+    antigo, o painel pede para criar a senha antes). Para quem está no ar, nem o painel nem a Central pedem link de
+    conexão;
+  - **trava de preço da prospecção** (DEC-096): a taxa de implantação oficial (R$ 999, no plano mensal; zero no anual)
+    entra na lista de preços oficiais (`rx_prosp_precos_oficiais`).
+- **Por quê:** o link com o token era a única porta do painel e valia para sempre: um e-mail encaminhado ou um link
+  salvo num computador emprestado davam acesso a tudo (agenda, pacientes, assinatura). A conexão do WhatsApp pelo link,
+  depois do go-live, era o mesmo risco (DEC-094).
+- **Descartado:** e-mail em massa, lembretes de 30 e 45 dias e corte no dia 60 (são só 2 clínicas, avisadas
+  pessoalmente); a tela "escolha a clínica" para o e-mail repetido; senha sem código no aparelho novo; passkey no painel
+  (fica para depois; o Face ID é da Central, DEC-095); manter o `conectar.html` depois do go-live.
+- **Situação:** vigente. Completa a DEC-094 (o código só antes do go-live) e muda os links da DEC-065 (sem token).
+- **Código antigo:** —
+- **Origem:** plano de login revisado pelo Claude do chat e aprovado pelo Jean, 17/10/2026 (Tarefa 2; respostas 2, 7, 8
+  e 9), e o Lote B simplificado pelo Jean, 18/10/2026.
+- **Mapa:** [painel](mapa/painel.md), [clientes](mapa/clientes.md), [site](mapa/site.md), [central](mapa/central.md), [banco](mapa/banco.md), [marketing](mapa/marketing.md)
 
 ## Documentos legais, preços e projetos
 
@@ -1254,7 +1312,7 @@ Onde foi parar cada código usado antes deste registro.
 - **Por quê:** gerenciar cada clínica por completo pela Central sem perder a prova do aceite, sem expor CPF e CNPJ na
   ficha comum e sem que a reativação automática desfaça uma suspensão da equipe.
 - **Descartado:** proibir editar os dados da empresa; pausa nova só da assistente; mostrar CPF e CNPJ na ficha comum.
-- **Situação:** vigente. Em 15/10/2026, a DEC-066 trocou o "código da clínica digitado" de suspender e agendar
+- **Situação:** vigente. Em 18/10/2026, a DEC-097 tirou o token dos e-mails do painel: "reenviar" manda as instruções para entrar (e-mail e senha) e "link novo" encerra os acessos (token novo, sessões e aparelhos lembrados); o reenvio do link de conexão é recusado depois do go-live. Em 15/10/2026, a DEC-066 trocou o "código da clínica digitado" de suspender e agendar
   cancelamento pelo nome da clínica (nível 3).
 - **Código antigo:** —
 - **Origem:** pedido do Jean e do revisor, 15/10/2026 (aba Clientes, decisões A, B, F, G e J e os acréscimos).

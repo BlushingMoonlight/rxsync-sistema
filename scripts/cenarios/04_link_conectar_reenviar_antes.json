@@ -1,0 +1,32 @@
+{
+  "_sobre": "Workflow 04 · Aba Clientes: reenviar o link de conexão ANTES do go-live (DEC-094, sql/040 e 042). Sorteia um token NOVO (o anterior para) e o e-mail diz até quando vale. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -c \"UPDATE cadastro SET data_golive = '' WHERE cliente_id = 'CLI-TESTE-ESS'\"). Esperado: ok; o token mudou e ganhou prazo; a resposta e o Telegram NÃO têm o token.",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "link_conectar_reenviar",
+        "dados": {
+          "cliente_id": "CLI-TESTE-ESS",
+          "confirmacao": "CONFIRMAR"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true,
+  "_espera": [
+    "o link vai para o e-mail do cadastro",
+    "link de conexão reenviado",
+    "\"token_novo\":true,\"tem_prazo\":true"
+  ],
+  "_nao_espera": [
+    "TcTesteEssabcdefghijkmnopqrs"
+  ],
+  "_depois_sql": "SELECT token_conexao <> 'TcTesteEssabcdefghijkmnopqrs' AS token_novo, conexao_link_ate > now() AS tem_prazo FROM cadastro WHERE cliente_id = 'CLI-TESTE-ESS'"
+}

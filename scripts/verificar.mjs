@@ -4,6 +4,9 @@ import { nomesChamados } from './n8n_api.mjs';
 let erros = 0; const erro = m => { erros++; console.log('❌ ' + m); };
 const nomes = new Map(); const lidos = [];
 const AsyncFunction = (async () => {}).constructor;
+// Corpo da última versão de uma função do banco (o SQL de número mais alto que a cria).
+const ultimaFuncao = nome => { let t = ''; for (const x of (fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}_.*\.sql$/.test(x)).sort() : []))
+  for (const m of fs.readFileSync(path.join('sql', x), 'utf8').matchAll(new RegExp('FUNCTION ' + nome + '\\([\\s\\S]*?\\$\\$([\\s\\S]*?)\\$\\$', 'g'))) t = m[1]; return t; };
 for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsWith('.json')) : []) {
   let w; try { w = JSON.parse(fs.readFileSync(path.join('n8n', f), 'utf8')); } catch (e) { erro(`${f}: JSON inválido (${e.message})`); continue; }
   if (!w.name || !Array.isArray(w.nodes)) { erro(`${f}: falta name ou nodes`); continue; }
@@ -78,6 +81,36 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     if (!/\.enviar === true/.test(JSON.stringify(n('Encontrou?').parameters || {}))) erro(`${f}: o "Encontrou?" precisa conferir o limite do reenviar (r.enviar, DEC-094)`);
     if (!/rx_conexao_pedir\(/.test(n('Pedir link de conexão').parameters?.query || '')) erro(`${f}: o "Pedir link de conexão" precisa usar a rx_conexao_pedir (DEC-094)`);
     if (/token_conexao/.test(n('Responder abertura').parameters?.responseBody || '')) erro(`${f}: o "abrir" não devolve mais o token da conexão (PR 0.3, DEC-094)`);
+  }
+  // Entrada do painel com e-mail e senha (DEC-097, sql/042): nenhum e-mail novo leva o token do painel; os workflows que o
+  // painel chama acham a clínica pela rx_painel_token (sessão do cabeçalho x-rxsync-painel ou o token do link antigo).
+  // No 23, o código (QR) só sai pelo link de conexão antes do go-live ou pela sessão do painel ("Pode mostrar o código?").
+  if (textos.some(t => /autoedicao\.html\?t=/.test(t))) erro(`${f}: nenhum workflow monta mais o link autoedicao.html?t= (a entrada do painel é com e-mail e senha, DEC-097)`);
+  if (/^(12|13|23|24|32) - /.test(w.name) && !w.nodes.some(n => /postgres$/.test(n.type) && /rx_painel_token\(/.test(n.parameters?.query || '')))
+    erro(`${f}: o painel manda a sessão no cabeçalho x-rxsync-painel; a clínica precisa vir da rx_painel_token (DEC-097)`);
+  if (/^23 - /.test(w.name)) {
+    const prox = (nome, i) => ((w.connections[nome]?.main || [])[i] || []).map(c => c.node).join();
+    if (prox('Já conectado?', 1) !== 'Pode mostrar o código?' || prox('Pode mostrar o código?', 0) !== 'Existe instância?' || !/so_conectado/.test(JSON.stringify(w.nodes.find(x => x.name === 'Pode mostrar o código?')?.parameters || {})))
+      erro(`${f}: entre "Já conectado?" (não) e "Existe instância?" precisa ficar o "Pode mostrar o código?" (so_conectado: depois do go-live, o link não mostra o código, DEC-097)`);
+  }
+  if (/^29 - /.test(w.name)) {
+    const n = nome => w.nodes.find(x => x.name === nome) || {};
+    if (w.settings?.saveDataSuccessExecution !== 'none' || w.settings?.saveDataErrorExecution !== 'none' || w.settings?.saveManualExecutions !== false)
+      erro(`${f}: o 29 não pode guardar execuções (senha e códigos, DEC-097)`);
+    if (!/rx_painel_preparar\(/.test(n('Preparar (código)').parameters?.query || '') || !/rx_painel\(/.test(n('Executar ação').parameters?.query || '') || !/rx_painel_envio\(/.test(n('Registrar envio').parameters?.query || ''))
+      erro(`${f}: o 29 só fala com o banco pelas funções fixas rx_painel_preparar, rx_painel_envio e rx_painel (sql/042)`);
+    for (const [no, campo] of [['Mandar código por e-mail', 'email_codigo'], ['Mandar aviso por e-mail', 'email_aviso']]) {
+      const corpo = String(n(no).parameters?.jsonBody || '');
+      if (!corpo.includes(`to: [$json.r.${campo}.para]`) || /\$\('Porteiro'\)|\.body\b|dados/.test(corpo)) erro(`${f}: o "${no}" só pode mandar para $json.r.${campo}.para (o e-mail que está no banco, DEC-097)`);
+    }
+    if (/email_codigo|email_aviso|codigo/.test((n('Juntar resposta').parameters?.jsCode || '').replace(/\/\/[^\n]*/g, '').replace(/'Mandar aviso por e-mail'/g, '')))
+      erro(`${f}: o código e os e-mails não podem passar pelo "Juntar resposta" (só a resposta e o aviso do Telegram)`);
+    const cod = n('Porteiro').parameters?.jsCode || '';
+    if (!/k\.startsWith\('_'\)\) delete dados\[k\]/.test(cod)) erro(`${f}: o Porteiro precisa apagar as chaves de "dados" que começam com "_" (só o 29 põe o navegador do aceite)`);
+    const lista = nome => ((cod.match(new RegExp('const ' + nome + ' = \\[([^\\]]*)\\]')) || [])[1] || '').match(/'[a-z_]+'/g) || [];
+    const sql = ['rx_painel_preparar', 'rx_painel'].map(ultimaFuncao).join('\n');
+    for (const a of [...lista('MANDA_CODIGO'), ...lista('DIRETAS')]) if (!sql.includes(a)) erro(`${f}: a ação ${a} do Porteiro não é tratada pela rx_painel_preparar nem pela rx_painel`);
+    if (!lista('MANDA_CODIGO').length || !lista('DIRETAS').length) erro(`${f}: o Porteiro do 29 precisa das listas MANDA_CODIGO e DIRETAS`);
   }
   if (!/^22 - /.test(w.name) && textos.some(t => /conectar\.html\?t=/.test(t))) erro(`${f}: só o 22 monta o link conectar.html?t= (o link novo sai da rx_conexao_pedir ou da Central, DEC-094)`);
   // Workflow 13 (assistente de gestão): só lê pacientes. A ferramenta ver_paciente pode chamar paciente_listar e
@@ -432,5 +465,8 @@ if (base) {
     for (const m of fs.readFileSync(path.join('sql', x), 'utf8').matchAll(/FUNCTION rx_aviso_agenda\(\)[\s\S]*?\$\$([\s\S]*?)\$\$/g)) t = m[1];
   if (t && !/NEW\.importacao_agenda_id IS NOT NULL THEN RETURN NULL/.test(t)) erro('sql/: a última rx_aviso_agenda precisa ignorar a consulta que entra por importação (DEC-093)');
 }
+// Entrada do painel (DEC-097): nenhum e-mail montado pelo banco leva o token do painel (última versão das funções que mandam e-mail).
+for (const nome of ['rx_central_cliente', 'rx_painel_preparar', 'rx_painel'])
+  if (/autoedicao\.html\?t=/.test(ultimaFuncao(nome))) erro(`sql/: a última ${nome} ainda monta o link autoedicao.html?t= (a entrada é com e-mail e senha, DEC-097)`);
 console.log(erros ? `${erros} problema(s).` : `Tudo certo (${nomes.size} workflows).`);
 process.exit(erros ? 1 : 0);

@@ -1,0 +1,646 @@
+{
+  "name": "29 - Clientes - Entrada do painel",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "width": 620,
+        "height": 520,
+        "color": 4,
+        "content": "## 29 · Entrada do painel da clínica (DEC-097, sql/042)\n\nO painel (`autoedicao.html`) chama `/webhook/painel-entrada` para entrar, criar ou trocar a senha, usar o aparelho lembrado e sair.\n\n**Entrar** = e-mail + senha (10 caracteres ou mais) + código de 6 dígitos no e-mail (10 minutos, uma vez só). **Criar senha** e **Esqueci a senha** usam o mesmo código; criar a senha pede o aceite dos Termos v5 e troca o token do painel (o link antigo para na hora).\n\n**Lembrar este aparelho**: a lembrança muda a cada uso; folga de 24 horas para falha de rede (só do mesmo tipo de aparelho); fora disso é cópia: desliga e avisa por e-mail.\n\nA sessão volta para a página e vai no cabeçalho `x-rxsync-painel` para os workflows 12, 13, 23, 24 e 32 (rx_painel_token).\n\nOs e-mails vão só para o e-mail que está no banco (nunca o da página). Este workflow **não guarda execuções** (senha e códigos)."
+      },
+      "id": "507589ea-289c-4416-98a8-fe35a8ad571e",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -620
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "painel-entrada",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://rxsync.com.br,https://www.rxsync.com.br"
+        }
+      },
+      "id": "068644b9-59c2-4afc-b84d-17b9298fbf1f",
+      "name": "Webhook",
+      "webhookId": "a97423c7-9821-48af-8ee6-91d63c8c6732",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Entrada do painel da clínica (sql/042, DEC-097). Lista FECHADA de ações; cada uma vira uma função fixa do banco.\n// A sessão vem no cabeçalho x-rxsync-painel (nunca no endereço). Este workflow não guarda execuções (senha e códigos).\nconst h = $json.headers || {};\nconst b = $json.body || {};\nconst acao = String(b.acao || '').trim();\n// MANDA_CODIGO: o banco sorteia um código e o 29 o manda por e-mail (para o e-mail que está no banco, nunca o da página):\n// entrar = e-mail + senha; senha_pedir = criar ou trocar a senha pelo e-mail; senha_pedir_link = criar a senha pela faixa\n// do link antigo (o código vai para o e-mail do cadastro). As outras vão direto para rx_painel.\nconst MANDA_CODIGO = ['entrar', 'senha_pedir', 'senha_pedir_link'];\nconst DIRETAS = ['entrar_codigo', 'senha_nova', 'retomar', 'lembranca_usada', 'sair'];\nconst recusa = m => [{ json: { caminho: 'recusar', r: { resposta: { ok: false, mensagem: m } } } }];\nif (h['x-rxsync-origem'] !== 'rxsync-site-2026') return recusa('Requisição não reconhecida.');\nif (![...MANDA_CODIGO, ...DIRETAS].includes(acao)) return recusa('Ação inválida.');\nconst dados = (b.dados && typeof b.dados === 'object' && !Array.isArray(b.dados)) ? { ...b.dados } : {};\n// Chave que começa com \"_\" só o 29 põe (o navegador inteiro, para o aceite dos Termos); vinda da página, sai.\nfor (const k of Object.keys(dados)) if (k.startsWith('_')) delete dados[k];\nif (JSON.stringify(dados).length > 2000) return recusa('Pedido grande demais.');\nconst sessao = String(h['x-rxsync-painel'] || '').trim().toLowerCase();\nif (sessao && !/^[0-9a-f]{64}$/.test(sessao)) return recusa('Sessão inválida. Entre de novo.');\n// IP de quem chamou (o proxy do servidor põe nos cabeçalhos) e aparelho resumido. O iPad se apresenta como Mac no\n// Safari; a página manda a dica x-rxsync-aparelho (iPad, iPhone, Mac...), conferida contra uma lista. A folga do\n// \"Lembrar este aparelho\" só vale do mesmo tipo de aparelho (o começo de \"nav\").\nconst ip = String(h['x-real-ip'] || String(h['x-forwarded-for'] || '').split(',')[0] || '').trim().slice(0, 45);\nconst ua = String(h['user-agent'] || '');\nconst dica = String(h['x-rxsync-aparelho'] || '');\nconst APARELHOS = ['iPad', 'iPhone', 'Mac', 'Android', 'Windows', 'Linux'];\nconst aparelho = APARELHOS.includes(dica) ? dica : /iPad/.test(ua) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android'\n  : /Macintosh/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : 'outro';\nconst nav = /CriOS|Chrome\\//.test(ua) ? 'Chrome' : /FxiOS|Firefox\\//.test(ua) ? 'Firefox' : /EdgiOS|Edg\\//.test(ua) ? 'Edge' : /Safari\\//.test(ua) ? 'Safari' : 'navegador ?';\nconst app = h['x-rxsync-app'] === 'sim' ? ' (app)' : '';\nif (acao === 'senha_nova') dados._ua = ua.slice(0, 300);   // o aceite dos Termos v5 grava o navegador inteiro\nreturn [{ json: { caminho: MANDA_CODIGO.includes(acao) ? 'codigo' : 'direto', acao, sessao, dados, ip, nav: aparelho + ' · ' + nav + app } }];"
+      },
+      "id": "f36fcafb-a97c-4582-988a-7dd4770ed480",
+      "name": "Porteiro",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "f2275c0f-f5ce-4218-82b4-1b73e7a8e811",
+                    "leftValue": "={{ $json.caminho }}",
+                    "rightValue": "recusar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Recusar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "4c3bf3aa-bf0c-4dcc-8378-59c2adb0ab5e",
+                    "leftValue": "={{ $json.caminho }}",
+                    "rightValue": "codigo",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Manda código"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "f049a8c6-1171-46b1-b648-86100b0d96df",
+                    "leftValue": "={{ $json.caminho }}",
+                    "rightValue": "direto",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Direto"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ca2a73f8-e653-4799-84fd-f3e52b31446c",
+      "name": "Qual caminho?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Entrar (e-mail + senha), criar ou trocar a senha: o banco confere, sorteia o código e monta o e-mail (sql/042).\nSELECT rx_painel_preparar($1::text, $2::jsonb, $3::text, $4::text) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.acao, JSON.stringify($json.dados), $json.ip, $json.nav ] }}"
+        }
+      },
+      "id": "ca73194d-2966-42e6-a3ff-6c363625c8b1",
+      "name": "Preparar (código)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        680,
+        -160
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "78115b6c-cd82-47a5-9e30-ea17e192a8a4",
+              "leftValue": "={{ ($json.r && $json.r.email_codigo && $json.r.email_codigo.para) || '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "fdfbf63e-bd07-4553-ad45-a2f8ccdddfe2",
+      "name": "Tem código?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        900,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$json.r.email_codigo.para], reply_to: 'contato@rxsync.com.br', subject: $json.r.email_codigo.assunto, html: $json.r.email_codigo.html }) }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "ac52a5d4-8d73-4284-9213-722f547ed36b",
+      "name": "Mandar código por e-mail",
+      "notes": "O destino é sempre o e-mail que está no banco (rx_painel_email), nunca o que vem da página. O código vai só aqui (o 29 não guarda execuções).",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1120,
+        -260
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "go96Vh6kalFyVktS",
+          "name": "Resend"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O e-mail saiu? Se não, o código é cancelado e a página recebe uma mensagem (sql/042).\nSELECT rx_painel_envio($1::text, $2::boolean, $3::text) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ String(($('Preparar (código)').first().json.r || {}).desafio || ''), !$json.error, String(($('Preparar (código)').first().json.r || {}).mensagem || '') ] }}"
+        }
+      },
+      "id": "52844a18-9d4b-4464-9489-8a075bfd3ed1",
+      "name": "Registrar envio",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        1340,
+        -260
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Código digitado, senha nova (com o aceite dos Termos v5), aparelho lembrado e sair. Função fixa: rx_painel (sql/042).\nSELECT rx_painel($1::text, $2::text, $3::jsonb, $4::text, $5::text) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.acao, $json.sessao, JSON.stringify($json.dados), $json.ip, $json.nav ] }}"
+        }
+      },
+      "id": "32018999-cbb4-4939-84a8-928784b0060a",
+      "name": "Executar ação",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        680,
+        160
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "61dfa7a0-3317-4152-b87b-ec6c67206254",
+              "leftValue": "={{ ($json.r && $json.r.email_aviso && $json.r.email_aviso.para) || '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "b62186b6-cf66-4ea9-9854-e36952b3f602",
+      "name": "Tem aviso por e-mail?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        900,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$json.r.email_aviso.para], reply_to: 'contato@rxsync.com.br', subject: $json.r.email_aviso.assunto, html: $json.r.email_aviso.html }) }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "812a6fc6-10f1-44b5-8d12-a27fa9ea427f",
+      "name": "Mandar aviso por e-mail",
+      "notes": "Novo acesso, senha criada ou trocada, aparelho bloqueado. O destino é sempre o e-mail da pessoa, que está no banco.",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1120,
+        260
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "go96Vh6kalFyVktS",
+          "name": "Resend"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Uma resposta só para a página e, se houver, um aviso para o Telegram (a primeira senha de uma clínica). O código de 6\n// dígitos NUNCA passa por aqui: ele só vai no nó \"Mandar código por e-mail\". Se o banco não respondeu, a página recebe\n// uma mensagem simples (sem o erro) e o Telegram é avisado.\nconst pega = n => { try { const j = $(n).first().json; return j.error ? { erro: true } : (j.r || null); } catch (e) { return null; } };\nconst r = pega('Registrar envio') || pega('Executar ação') || pega('Preparar (código)') || $json.r || {};\nif (r.erro || !r.resposta) {\n  const acao = $('Porteiro').first().json.acao || '?';\n  return [{ json: { resposta: { ok: false, mensagem: 'O painel não respondeu. Tente de novo em instantes.' },\n    telegram: '⚠️ Painel: o banco não respondeu (entrada, ação \"' + acao + '\").' } }];\n}\nlet tg = String(r.telegram || '');\ntry { if ($('Mandar aviso por e-mail').first().json.error) tg = (tg ? tg + '\\n' : '') + '⚠️ Painel: o e-mail de aviso de acesso não saiu (Resend).'; } catch (e) {}\nreturn [{ json: { resposta: r.resposta, telegram: tg } }];"
+      },
+      "id": "d8028f82-5ff7-4493-9751-62cfe389fffa",
+      "name": "Juntar resposta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f0484ec4-a905-4bfb-bc03-569079570a9b",
+              "leftValue": "={{ $json.telegram }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "1a4d224d-697e-4ef6-beef-e96fb9806069",
+      "name": "Tem aviso?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1780,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "painel"
+            },
+            {
+              "name": "texto",
+              "value": "={{ $json.telegram }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "cdea3ed6-eb57-4d4e-aa6e-13154b986098",
+      "name": "Notificar (entrada do painel)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        2000,
+        -100
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($('Juntar resposta').first().json.resposta) }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "id": "1526ea3b-5490-44a8-a72b-9ed725624ddf",
+      "name": "Responder",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2220,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Porteiro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Porteiro": {
+      "main": [
+        [
+          {
+            "node": "Qual caminho?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qual caminho?": {
+      "main": [
+        [
+          {
+            "node": "Juntar resposta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar (código)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Executar ação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar (código)": {
+      "main": [
+        [
+          {
+            "node": "Tem código?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem código?": {
+      "main": [
+        [
+          {
+            "node": "Mandar código por e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Juntar resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mandar código por e-mail": {
+      "main": [
+        [
+          {
+            "node": "Registrar envio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar envio": {
+      "main": [
+        [
+          {
+            "node": "Juntar resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Executar ação": {
+      "main": [
+        [
+          {
+            "node": "Tem aviso por e-mail?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem aviso por e-mail?": {
+      "main": [
+        [
+          {
+            "node": "Mandar aviso por e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Juntar resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mandar aviso por e-mail": {
+      "main": [
+        [
+          {
+            "node": "Juntar resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Juntar resposta": {
+      "main": [
+        [
+          {
+            "node": "Tem aviso?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem aviso?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (entrada do painel)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notificar (entrada do painel)": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner"
+  }
+}

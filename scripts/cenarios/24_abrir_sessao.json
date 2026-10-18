@@ -1,0 +1,24 @@
+{
+  "_sobre": "Workflow 24 (DEC-097): o painel abre com a sessão (cabeçalho x-rxsync-painel), sem token. (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"INSERT INTO painel_usuarios (cliente_id, email, senha_hash) VALUES ('CLI-CNX-VIVO', 'viva@clinica.test', 'x'); INSERT INTO painel_sessoes (token_hash, usuario_id, cliente_id, expira_em) SELECT rx_central_sha(repeat('ab', 32)), id, cliente_id, now() + interval '8 hours' FROM painel_usuarios WHERE cliente_id = 'CLI-CNX-VIVO'\"). Esperado: ok com os dados da clínica.",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "abrir",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "_espera": [
+    "\"ok\":true",
+    "Clínica Conexão Viva"
+  ],
+  "_nao_espera": [
+    "entrar"
+  ]
+}

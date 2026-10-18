@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 23 (DEC-094): clínica no ar, link pedido há 3 horas (falta 1 hora), WhatsApp desconectado. Esperado: chega ao \"Pegar QR\". (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"UPDATE cadastro SET conexao_link_ate = now() + interval '1 hour' WHERE cliente_id = 'CLI-CNX-VIVO'\")",
+  "_sobre": "Workflow 23 (DEC-097): clínica no ar, link de conexão ainda no prazo (falta 1 hora), WhatsApp desconectado. Esperado: NÃO mostra o código (depois do go-live, só pelo \"Reconectar\" do painel). (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"UPDATE cadastro SET conexao_link_ate = now() + interval '1 hour' WHERE cliente_id = 'CLI-CNX-VIVO'\")",
   "inicio": "Webhook",
   "itens": [
     {
@@ -24,9 +24,11 @@
     ]
   },
   "_espera": [
-    "Pegar QR"
+    "Pode mostrar o código? [saída 1]",
+    "Reconectar"
   ],
   "_nao_espera": [
+    "Pegar QR",
     "venceu"
   ]
 }

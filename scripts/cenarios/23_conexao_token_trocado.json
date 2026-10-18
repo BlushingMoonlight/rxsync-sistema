@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 23 (DEC-094): depois de um link novo (rx_conexao_pedir), o token antigo para na hora. Esperado: \"não é mais válido\". (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"SELECT rx_conexao_pedir('CLI-CNX-VIVO')\")",
+  "_sobre": "Workflow 23 (DEC-094): antes do go-live, depois de um link novo (rx_conexao_pedir), o token antigo para na hora. Esperado: \"não é mais válido\". (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"UPDATE cadastro SET data_golive = '', status = 'Em implantação' WHERE cliente_id = 'CLI-CNX-VIVO'\" -c \"SELECT rx_conexao_pedir('CLI-CNX-VIVO')\")",
   "inicio": "Webhook",
   "itens": [
     {

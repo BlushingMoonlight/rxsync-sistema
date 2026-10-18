@@ -1,0 +1,26 @@
+{
+  "_sobre": "Workflow 24 (DEC-094, sql/040 e 042): antes do go-live (o painel nasce no ambiente de teste), o painel ainda pede um link novo de conexão. Esperado: o link conectar.html com um token novo, que vale 7 dias. (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"UPDATE cadastro SET data_golive = '', status = 'Em implantação' WHERE cliente_id = 'CLI-CNX-VIVO'\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "conexao_pedir",
+        "token": "PnlVivoabcdefghijkmnopqrstuv",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "_espera": [
+    "\"ok\":true",
+    "conectar.html?t=",
+    "\"token_novo\":true,\"sete_dias\":true"
+  ],
+  "_nao_espera": [
+    "CnxVivoabcdefghijkmnopqrstuv"
+  ],
+  "_depois_sql": "SELECT token_conexao <> 'CnxVivoabcdefghijkmnopqrstuv' AS token_novo, conexao_link_ate > now() + interval '6 days' AS sete_dias FROM cadastro WHERE cliente_id = 'CLI-CNX-VIVO'"
+}

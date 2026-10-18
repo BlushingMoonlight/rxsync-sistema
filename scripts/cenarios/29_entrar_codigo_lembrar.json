@@ -1,0 +1,50 @@
+{
+  "_sobre": "Workflow 29: código certo com \"Lembrar este aparelho\". Esperado: sessão e lembrança novas, e o e-mail de \"Novo acesso\" para o dono. (antes: psql -f scripts/cenarios/29_painel_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "entrar_codigo",
+        "dados": {
+          "desafio": "efefefefefefefefefefefefefefefefefefefefefefefef",
+          "codigo": "123 456",
+          "lembrar": true
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.9"
+      }
+    }
+  ],
+  "simular": {
+    "Mandar código por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Mandar aviso por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Notificar (entrada do painel)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "\"sessao\":\"",
+    "\"lembranca\":\"",
+    "Mandar aviso por e-mail",
+    "\"sessoes\":2,\"aparelhos\":2"
+  ],
+  "_nao_espera": [
+    "Notificar (entrada do painel)"
+  ],
+  "_depois_sql": "SELECT (SELECT count(*)::int FROM painel_sessoes WHERE encerrada_em IS NULL) AS sessoes, (SELECT count(*)::int FROM painel_aparelhos WHERE desativado_em IS NULL) AS aparelhos"
+}

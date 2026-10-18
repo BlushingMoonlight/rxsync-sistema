@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 23 (DEC-094): o token do painel não serve para pedir o QR. Esperado: \"não é mais válido\". (antes: psql -f scripts/cenarios/23_conexao_dados.sql)",
+  "_sobre": "Workflow 23 (DEC-094 e DEC-097): o token do link antigo do painel não serve para pedir o código. Esperado: a página pede para criar a senha. (antes: psql -f scripts/cenarios/23_conexao_dados.sql)",
   "inicio": "Webhook",
   "itens": [
     {
@@ -24,7 +24,7 @@
     ]
   },
   "_espera": [
-    "não é mais válido"
+    "crie a senha do painel"
   ],
   "_nao_espera": [
     "Pegar QR"

@@ -1,9 +1,9 @@
-# Clientes (workflows 20 a 28)
+# Clientes (workflows 20 a 29)
 
 [← Mapa](README.md)
 
-A vida da clínica como cliente da RXSync (cadastro, onboarding, conexão do WhatsApp, painel e teste grátis) e o plano
-Enterprise (API, avisos de eventos e envio de mensagens).
+A vida da clínica como cliente da RXSync (cadastro, onboarding, conexão do WhatsApp, painel, entrada do painel e teste
+grátis) e o plano Enterprise (API, avisos de eventos e envio de mensagens).
 
 | Nº | Workflow | Dispara | Lê | Grava | Chama | Serviços externos |
 |---|---|---|---|---|---|---|
@@ -16,6 +16,7 @@ Enterprise (API, avisos de eventos e envio de mensagens).
 | 26 | Clientes - API para extensões | webhook `POST /api` (sistema da clínica Enterprise) | `pacientes`, `agendamentos`, `medicos`, `tipos_consulta`, `respostas_preconsulta`, `cadastro` | `api_uso`, `api_chaves`, `api_envios` (pelas funções) | 24 (`/autoedicao`) | — |
 | 27 | Clientes - Avisos de eventos | a cada minuto; webhook `POST /avisos-teste` (receptor de teste) | `avisos_saida`, `avisos_destinos`, `cadastro` | `avisos_saida`, `avisos_teste_recebidos` | 02 | o endereço da clínica (HTTP) |
 | 28 | Clientes - Envio de mensagens | a cada minuto | `api_envios`, `cadastro` | `api_envios`, `uso_mensagens`, `clinica_ultimo_envio`, `avisos_saida` | — | Chatwoot |
+| 29 | Clientes - Entrada do painel | webhook `POST /painel-entrada` (painel) | `painel_*`, `cadastro`, `aceites_documentos` (pelas funções `rx_painel*`, `sql/042`) | `painel_usuarios`, `painel_desafios`, `painel_sessoes`, `painel_aparelhos`, `painel_registro`, `aceites_documentos`, `cadastro.token_autoedicao` (na primeira senha) | 02 | Resend |
 
 ## Ciclo de vida da clínica (`cadastro.status`)
 
@@ -55,7 +56,7 @@ stateDiagram-v2
 | Aceite registrado | Pago | 30: o Asaas confirma o primeiro pagamento (o valor é conferido). Pela Central, "recebido em dinheiro" vai ao Asaas (fila do 31) e o 30 marca quando o aviso chega (DEC-064). |
 | Pago / Em teste | Aguardando dados | 21: gera o `token_onboarding` (vale 7 dias) e manda o link do `onboarding.html` por e-mail. |
 | Aguardando dados | Em implantação | 22: grava o conteúdo da assistente, a grade e a FAQ, cria `instancia_evolution` e `token_conexao` (28 caracteres sorteados no banco, nó "Sortear token de conexão", `rx_token_28`; antes `Math.random`) e manda o link do `conectar.html`, que vale **7 dias** (o gatilho `rx_conexao_prazo` do `sql/040` dá o prazo, DEC-094). |
-| Em implantação | Ativo | 23: o WhatsApp conectou; grava `inbox_id`, `numero_whatsapp`, `data_golive`, `token_autoedicao`, `ativo = 'SIM'` e, no teste, `trial_fim` (go-live + 7 dias). Liga a FAQ e manda o e-mail com o link do painel. |
+| Em implantação | Ativo | 23: o WhatsApp conectou; grava `inbox_id`, `numero_whatsapp`, `data_golive`, `token_autoedicao`, `ativo = 'SIM'` e, no teste, `trial_fim` (go-live + 7 dias). Liga a FAQ e manda o e-mail "está no ar" com o botão "Entrar no painel" (sem token desde a DEC-097; o primeiro acesso é "Criar senha"). |
 | Ativo (teste) | Teste encerrado | 25: depois do `trial_fim`, a partir das 8h, `ativo = 'NAO'` e e-mail de cobrança. Aviso 2 dias antes. |
 | Teste encerrado | Ativo | 30 marca `Pago`; 25 religa (ou só converte em contrato, se não tinha ido ao ar). |
 | Ativo | Suspenso / Ativo | 31: aviso com 5 dias de antecedência e suspensão com 10 dias de atraso (cláusula 11.7); pagou, volta sozinha. |
@@ -86,7 +87,7 @@ flowchart LR
 | 21 | `cadastro` e Resend | Para `status` Pago ou Em teste, sem token: `token_onboarding`, `onboarding_status = 'Enviado'`, `onboarding_expira` (+7 dias), `status = 'Aguardando dados'` e e-mail. Pula a clínica interna. |
 | `onboarding.html` | 22 (`/onboarding`) | `abrir` devolve nome, tipo de negócio e plano; `salvar` manda o formulário. O token é de uso único. |
 | 22 | `cadastro`, `grade_horarios`, `faq` | Conteúdo da assistente e aprovação do responsável técnico; a grade (várias faixas por dia); a FAQ com o marcador `onb-CLI-xxx-N`. |
-| `conectar.html` e painel | 23 (`/conectar`) | A clínica sai da `rx_conexao_achar` (`sql/040`, DEC-094): pelo `token_conexao`, só com o link no prazo (7 dias antes do go-live, 4 horas depois de pedido); pelo token do painel, só `testar` e `whatsapp` (a folga da transição, que aceitava o token da conexão vencido nessas duas, saiu no `sql/041`). `qr` e `status` (cria a instância na Evolution com o `chatwoot_token`, devolve o QR só com o WhatsApp desconectado), `testar` (ambiente de teste no site) e `whatsapp` (volta a atender pelo WhatsApp). O 23 não guarda execuções (nem as que dão certo, nem as com erro). A clínica vem do `token_conexao`. |
+| `conectar.html` e painel | 23 (`/conectar`) | A clínica sai da `rx_conexao_achar` (`sql/040`, DEC-094): pelo `token_conexao`, só com o link no prazo (7 dias antes do go-live, 4 horas depois de pedido); pelo token do painel, só `testar` e `whatsapp` (a folga da transição, que aceitava o token da conexão vencido nessas duas, saiu no `sql/041`). Desde a DEC-097: com a sessão do painel (cabeçalho `x-rxsync-painel`, `rx_painel_token`), valem também `qr` e `status` (o "Reconectar" dentro do painel); pelo link de conexão, **depois do go-live o código não sai** ("Pode mostrar o código?" → "Responder (só pelo painel)"), só o "conectado". `qr` e `status` (cria a instância na Evolution com o `chatwoot_token`, devolve o QR só com o WhatsApp desconectado), `testar` (ambiente de teste no site) e `whatsapp` (volta a atender pelo WhatsApp). O 23 não guarda execuções (nem as que dão certo, nem as com erro). A clínica vem do `token_conexao`. |
 | 23 (ciclo de 5 min) | Evolution API, Chatwoot, `cadastro`, `faq` | Para quem está "Em implantação" com instância: conectou → acha a caixa do Chatwoot, liga a clínica e a FAQ, e-mail e aviso em Clientes. |
 | 23 (`testar`) | Chatwoot, `cadastro` | Cria uma caixa "web widget" de teste e passa `inbox_id` para ela (a IA para de atender no WhatsApp até voltar); e-mail com o link do `teste.html`. |
 | 23 (vigia de 10 min) | Evolution API, 02 | WhatsApp de clínica no ar fora em 2 checagens seguidas → Alertas; voltou → Alertas. |
@@ -112,8 +113,8 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| Painel, 13 e 26 | 24 (`/autoedicao`) | `{acao, token, dados}` com o cabeçalho `x-rxsync-origem`. O Porteiro aceita uma lista fechada de 45 ações e um token de 28 letras. A clínica vem do `token_autoedicao`, nunca do pedido. |
-| 24 (`reenviar`) | `cadastro`, Resend | Recuperar o link do painel pelo e-mail. |
+| Painel, 13 e 26 | 24 (`/autoedicao`) | `{acao, token, dados}` com o cabeçalho `x-rxsync-origem`. O Porteiro aceita uma lista fechada de ações e, desde a DEC-097, a sessão do painel (cabeçalho `x-rxsync-painel`) ou um token de 28 letras; o "Ler cadastros" pergunta à `rx_painel_token` qual é a clínica (o 13 e o 26 mandam o token lido do banco). Nada vale: `entrar: true`, e a página volta para a entrada. |
+| 24 (`reenviar`) | `cadastro`, Resend | "Como entrar no painel" pelo e-mail: só o endereço do painel e as instruções (e-mail e senha; "Criar senha" no primeiro acesso), sem o token (DEC-097). |
 | 24 (`abrir`, `salvar`) | `cadastro` | Abre as configurações; salva só os 70 campos editáveis (conteúdo, regras da agenda, `func_*`, pesquisa, relacionamento, assistente do dono), com limite de tamanho e regras de plano (pela `rx_recursos`, que já conta as liberações; a resposta do `abrir` traz `recursos`). Mudou o e-mail: atualiza no Asaas. Pedido de ajuda com a agenda vai a Suporte. |
 | 24 (`agenda_*`) | `agendamentos`, `grade_horarios`, `grade_medicos`, `medicos`, `tipos_consulta`, `funcoes_medico`, `perguntas_preconsulta`, `feriados_config`, `documentos_recebidos`, `fila_espera` | 25 ações de agenda (detalhe por tela no [painel.md](painel.md)). Consultas novas ganham paciente; confere grade, conflito e médico com as mesmas funções da IA. Alterações vão a Painel. |
 | 24 (`paciente_*`) | `rx_paciente_painel` | 10 ações da aba Pacientes, só fora do Essencial. |
@@ -166,6 +167,29 @@ flowchart LR
 | 27 | endereço da clínica | Até 20 avisos por minuto, corpo assinado no banco (HMAC-SHA256). 2xx = entregue; senão, novas tentativas em 1 min, 5 min, 30 min, 2 h, 6 h e 12 h e desiste com aviso em Alertas. |
 | 27 (`/avisos-teste`) | `avisos_teste_recebidos` | Receptor de teste: só aceita aviso da clínica interna, com a assinatura certa e até 5 minutos de diferença. |
 
+## Entrada do painel (workflow 29, DEC-097)
+
+```mermaid
+flowchart LR
+  PAI([autoedicao.html]) -->|entrar, senha, retomar, sair| W29[29 /painel-entrada]
+  W29 --> PO{Porteiro}
+  PO -->|entrar, senha_pedir, senha_pedir_link| PR[rx_painel_preparar]
+  PR -->|código| RE[Resend: código no e-mail do banco] --> EN[rx_painel_envio]
+  PO -->|entrar_codigo, senha_nova, retomar, lembranca_usada, sair| RP[rx_painel]
+  RP -->|aviso| RE2[Resend: novo acesso, senha, aparelho bloqueado]
+  RP -->|primeira senha| TG[02 Telegram: Painel]
+  RP -.sessão.-> PAI
+  PAI -.x-rxsync-painel.-> W12[12] & W13[13] & W23[23] & W24[24] & W32[32]
+```
+
+| Origem | Destino | O que passa |
+|---|---|---|
+| Painel | 29 (`/painel-entrada`) | `{acao, dados}` com `x-rxsync-origem` e, para sair, a sessão em `x-rxsync-painel`. Lista fechada de 8 ações. O Porteiro tira de `dados` as chaves que começam com "_" e põe o navegador inteiro (`_ua`) só no `senha_nova`, para o aceite. |
+| 29 | `rx_painel_preparar` | Confere e-mail e senha (ou o token do link antigo, na faixa "Crie sua senha"), os limites e devolve o desafio e o e-mail do código, montado no banco. |
+| 29 | Resend | O código e os avisos vão só para `$json.r.email_codigo.para` e `$json.r.email_aviso.para` (o e-mail que está no banco; o `verificar.mjs` confere). Se o código não saiu, `rx_painel_envio` o cancela. |
+| 29 | `rx_painel` | Código, senha nova (com os Termos v5), aparelho lembrado e sair. A primeira senha troca o `token_autoedicao` (o link antigo para) e manda "criou a senha" ao Telegram (categoria Painel). |
+| 12, 13, 23, 24, 32 | `rx_painel_token` | Sessão (ou token do link antigo) → o token da clínica. A sessão vale 8 horas, 2 sem uso, e cai quando a pessoa sai, troca a senha, a Central encerra os acessos ou o painel fecha (o 25 e o 31 apagam o token). |
+
 ## Pontos de atenção
 
 Só anotações; nada foi corrigido.
@@ -196,6 +220,8 @@ Só anotações; nada foi corrigido.
     ainda gera o `token_autoedicao` com `Math.random`. O "token novo do painel" pela Central já usa o banco.
 12. **Regras de cada campo em dois lugares.** O 24 ("Validar e montar") e a `rx_central_validar` (`sql/029`, Central)
     têm as mesmas regras; mudou uma, muda a outra (decisão I).
+13. **O link antigo do painel ainda abre** até a clínica criar a senha (transição da DEC-097, 2 clínicas). O fim do
+    `?t=` (o 24, o 12, o 13 e o 32 aceitando só a sessão do painel) vem num PR pequeno quando o Jean confirmar.
 
 ## Decisões
 
@@ -213,3 +239,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-063](../decisoes.md#dec-063) · Recursos por clínica: o plano + liberações (rx_recursos); Enterprise não se libera
 - [DEC-065](../decisoes.md#dec-065) · Cadastro, situação e links pela Central: cópia fixa do aceite, dados sensíveis à parte, suspensão com motivo
 - [DEC-094](../decisoes.md#dec-094) · Link de conexão do WhatsApp com prazo; limite no "reenviar" do painel
+- [DEC-097](../decisoes.md#dec-097) · Entrada do painel com e-mail e senha; o link antigo para quando a clínica cria a senha

@@ -1,0 +1,51 @@
+{
+  "_sobre": "Workflow 29 (DEC-097, sql/042): e-mail (em maiúsculas) e senha certos. Esperado: o código vai por e-mail para o e-mail do banco e a página recebe só o desafio. (antes: psql -f scripts/cenarios/29_painel_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "entrar",
+        "dados": {
+          "email": "DONO@clinica-a.test",
+          "senha": "senha-certa-123"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.9"
+      }
+    }
+  ],
+  "simular": {
+    "Mandar código por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Mandar aviso por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Notificar (entrada do painel)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "Mandar código por e-mail",
+    "Registrar envio",
+    "\"ok\":true",
+    "\"desafio\":\"",
+    "d•••@clinica-a.test",
+    "\"codigos\":2"
+  ],
+  "_nao_espera": [
+    "senha-certa-123",
+    "\"sessao\""
+  ],
+  "_depois_sql": "SELECT count(*)::int AS codigos FROM painel_desafios WHERE finalidade = 'entrar'"
+}

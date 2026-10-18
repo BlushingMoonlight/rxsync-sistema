@@ -1,0 +1,23 @@
+{
+  "_sobre": "Workflow 12 (DEC-097): sessão que não existe. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql). Esperado: \"entrar\": true.",
+  "inicio": "Webhook (painel)",
+  "itens": [
+    {
+      "body": {
+        "acao": "status",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "ate": "Validar pedido",
+  "_espera": [
+    "\"entrar\":true"
+  ],
+  "_nao_espera": [
+    "\"cliente_id\":\"pag-ges\""
+  ]
+}

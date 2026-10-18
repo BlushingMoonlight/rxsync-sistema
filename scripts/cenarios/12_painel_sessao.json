@@ -1,0 +1,21 @@
+{
+  "_sobre": "Workflow 12 (DEC-097): pedido do painel (Agenda › Integração) com a sessão, sem token. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"INSERT INTO painel_usuarios (cliente_id, email, senha_hash) VALUES ('pag-ges', 'ges@clinica.test', 'x'); INSERT INTO painel_sessoes (token_hash, usuario_id, cliente_id, expira_em) SELECT rx_central_sha(repeat('ab', 32)), id, cliente_id, now() + interval '8 hours' FROM painel_usuarios WHERE cliente_id = 'pag-ges'\"). Esperado: o pedido passa e a clínica vem da sessão.",
+  "inicio": "Webhook (painel)",
+  "itens": [
+    {
+      "body": {
+        "acao": "status",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "ate": "Validar pedido",
+  "_espera": [
+    "\"ok\":true",
+    "\"cliente_id\":\"pag-ges\""
+  ]
+}

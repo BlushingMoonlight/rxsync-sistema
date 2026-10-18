@@ -18,7 +18,7 @@ flowchart TB
   CW -->|mensagem nova| N8N{{n8n<br/>30 workflows}}
   N8N -->|resposta e avisos| CW
   SITE[Site e painel<br/>GitHub Pages] -->|webhooks| N8N
-  N8N <--> PG[(Postgres<br/>79 tabelas)]
+  N8N <--> PG[(Postgres<br/>89 tabelas)]
   N8N --> IA[OpenAI]
   N8N --> MAIL[Resend<br/>e-mail]
   N8N <--> ASA[Asaas<br/>cobrança]
@@ -87,12 +87,12 @@ flowchart LR
 
 | Página | O que tem | Situação |
 |---|---|---|
-| [Banco](banco.md) | As 79 tabelas e as 252 funções do Postgres, quem lê e quem grava cada uma, as ligações entre elas e os prazos de guarda. | pronto |
+| [Banco](banco.md) | As 84 tabelas e as 273 funções do Postgres, quem lê e quem grava cada uma, as ligações entre elas e os prazos de guarda. | pronto |
 | [Sistema](sistema.md) | Workflows 00 a 05: publicação do SQL, alertas de falha, avisos no Telegram e limpeza diária. | pronto |
 | [Central](central.md) | Central RXSync (workflows 04 e 05): entrada com dois fatores, telas, ações, níveis de confirmação, chaves de ligar e desligar, tipos de aviso e prazos. | pronto |
 | [Central: sistema de design](central-design.md) | Seções, navegação, tokens, componentes, interação e acessibilidade da Central redesenhada (DEC-068). | plano aprovado (a página chega no PR do site) |
 | [Atendimento](atendimento.md) | Workflows 10 a 14: a assistente no WhatsApp, lembretes, fila de espera, pesquisa, agenda externa, assistente do dono e relacionamento. | pronto |
-| [Clientes](clientes.md) | Workflows 20 a 28: cadastro, onboarding, conexão e go-live, painel, teste grátis, API, avisos de eventos e envio de mensagens. | pronto |
+| [Clientes](clientes.md) | Workflows 20 a 29: cadastro, onboarding, conexão e go-live, painel, teste grátis, API, avisos de eventos, envio de mensagens e a entrada do painel. | pronto |
 | [Financeiro](financeiro.md) | Workflows 30 e 31: cobrança no Asaas e gestão diária dos assinantes. Workflow 32: o Asaas da clínica (pagamento das consultas). | pronto |
 | [Site](site.md) | As páginas públicas do site, o que cada uma chama, e os workflows 40 a 42. | pronto |
 | [Marketing](marketing.md) | Prospecção ativa (workflows 50 a 54): números de WhatsApp na Central, Campanha › Conjunto › Anúncio, busca, disparo com sorteio do anúncio, respostas e IA, medição, travas, ações e níveis, prazos. | Workflows 50 a 54 ligados (DEC-084), chaves da busca, da IA e do disparo desligadas; Política v10 publicada e travas no banco (`sql/034` e `sql/035`) |
@@ -104,8 +104,8 @@ flowchart LR
 
 | O quê | Quantos | Observação |
 |---|---|---|
-| Workflows no n8n | 30 | 29 da RXSync (com o 04 e o 05 da Central e os 50 a 54 da prospecção; 50 a 53 desligados) e 1 que existe só por um projeto Enterprise (o 42; ver Pontos de atenção). |
-| Tabelas no Postgres | 79 | 74 da RXSync (16 da Central, `sql/027` a `sql/029`; 21 da prospecção, `sql/031` e `sql/032`) e 5 temporárias de um projeto Enterprise (`demo_*`). |
+| Workflows no n8n | 32 | 31 da RXSync (com o 04 e o 05 da Central, os 50 a 54 da prospecção e o 29 da entrada do painel, DEC-097) e 1 que existe só por um projeto Enterprise (o 42; ver Pontos de atenção). |
+| Tabelas no Postgres | 89 | 84 da RXSync (as da Central, `sql/027` a `sql/041`; as `prosp_*` da prospecção; 5 da entrada do painel, `sql/042`) e 5 temporárias de um projeto Enterprise (`demo_*`). |
 | Funções no Postgres | 208 | 202 da RXSync (2 delas aposentadas; 61 `rx_central_*`; 85 `rx_prosp_*`) e 6 `demo_*`. Mais 2 gatilhos na tabela `agendamentos`, 1 em `aceites_registro` e 2 nas versões e prompts da prospecção. |
 | Páginas do site | 11 | `index`, `contratar`, `teste`, `onboarding`, `conectar`, `autoedicao` (painel), `central/` (Central RXSync), `privacidade` e 3 versões de `termos/`. Mais 14 páginas em `demo/`, de um projeto Enterprise. |
 | Serviços externos | 10 | Evolution API, Chatwoot, OpenAI, Resend, Asaas, Reservio, Telegram, GitHub, BrasilAPI (CEP e CNPJ no `contratar.html`) e SerpAPI (busca no Google Maps da prospecção, workflow 50, desligado). |

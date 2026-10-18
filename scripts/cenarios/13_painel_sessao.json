@@ -1,0 +1,20 @@
+{
+  "_sobre": "Workflow 13 (DEC-097): o assistente de gestão pelo painel, com a sessão. As ferramentas usam o token da clínica lido do banco. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"INSERT INTO painel_usuarios (cliente_id, email, senha_hash) VALUES ('pag-ges', 'ges@clinica.test', 'x'); INSERT INTO painel_sessoes (token_hash, usuario_id, cliente_id, expira_em) SELECT rx_central_sha(repeat('ab', 32)), id, cliente_id, now() + interval '8 hours' FROM painel_usuarios WHERE cliente_id = 'pag-ges'\" -c \"UPDATE cadastro SET assistente_dono_ativa = 'SIM' WHERE cliente_id = 'pag-ges'\"). Esperado: ok, com o token da clínica.",
+  "inicio": "Webhook (assistente)",
+  "itens": [
+    {
+      "body": {
+        "mensagem": "Quantas consultas amanhã?"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "ate": "Achar cliente",
+  "_espera": [
+    "\"ok\":true",
+    "\"token\":\"PAGGESTAOPAGGESTAOPAGGESTAO1\""
+  ]
+}
