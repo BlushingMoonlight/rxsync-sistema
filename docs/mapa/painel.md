@@ -182,6 +182,15 @@ Limites: 5 tentativas erradas do mesmo IP em 15 minutos bloqueiam o IP por 15 mi
 e 10 por dia por pessoa, 10 por hora por IP. O 29 não guarda execuções; os e-mails vão só para o e-mail que está no banco.
 O navegador guarda a sessão só na aba (`sessionStorage`) e a lembrança no aparelho (`localStorage`), nada mais.
 
+**Registro das ações (#102, `sql/045`).** Além das entradas (29), cada ação do painel entra no `painel_registro` pela
+`rx_painel_acao`, num ramo à parte que não atrasa a resposta: no 24 (tudo o que abre, muda, exclui ou mostra um paciente;
+as listas da agenda, de pacientes, os indicadores e a assinatura não entram), no 12 (`integracao_conectar`,
+`integracao_configurar`, `integracao_sincronizar`…), no 23 (`conexao_qr`, `conexao_testar`, `conexao_whatsapp`, só pelo
+painel) e no 32 (`asaas_conectar`, `asaas_desconectar`). Fica a clínica, a pessoa (quando entrou com e-mail e senha), por
+onde veio (`sessao`, `link`, `assistente` ou `api`), o IP e o navegador. Só o nome da ação: nada do que foi visto ou
+digitado, nenhum dado de paciente. O 03 apaga depois de 12 meses (`rx_painel_limpar`). Hoje só a equipe RXSync vê (pelo
+banco); não há tela de "acessos recentes".
+
 ## Pontos de atenção
 
 Só anotações; nada foi corrigido. (O antigo ponto 6, "a página decide pelo nome do plano", saiu: desde o PR #43 do

@@ -81,8 +81,8 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| `contratar.html` | 20 (`/cadastro`) | `acao = 'checar_email'` (o e-mail já existe?), o lead (etapa 1) e o aceite (`_evento`). Precisa do cabeçalho `x-rxsync-origem`, do campo-armadilha vazio e de pelo menos 15 s de preenchimento no aceite. |
-| 20 | `cadastro` | A linha é achada pelo e-mail (o `cliente_id` do navegador só vale se o e-mail bater). Linha nova recebe `CLI-` + o próximo número. Plano e preço saem do servidor (`Essencial` 299 / `Gestao` 599 por mês; anual em 12x ou à vista; implantação 999 só no mensal). Campos sensíveis nunca vêm do navegador; linha que já passou da fase inicial não é alterada. |
+| `contratar.html` | 20 (`/cadastro`) | O lead (etapa 1) e o aceite (`_evento`). Desde a DEC-101 (#70), não há mais a checagem pública do e-mail: pedido com `acao` é recusado; o e-mail repetido é tratado no próprio cadastro. Precisa do cabeçalho `x-rxsync-origem`, do campo-armadilha vazio e de pelo menos 15 s de preenchimento no aceite. |
+| 20 | `cadastro` | A linha é achada pelo e-mail (o `cliente_id` do navegador só vale se o e-mail bater). Linha nova recebe `CLI-` + o próximo número, escolhido no banco com trava (`rx_cadastro_novo`, `sql/045`, #72): dois cadastros ao mesmo tempo recebem códigos diferentes e o INSERT nunca sobrescreve; o nó "Código da clínica" leva o código gravado para a resposta e os e-mails. Plano e preço saem do servidor (`Essencial` 299 / `Gestao` 599 por mês; anual em 12x ou à vista; implantação 999 só no mensal). Campos sensíveis nunca vêm do navegador; linha que já passou da fase inicial não é alterada. |
 | 20 | Resend e 02 | Comprovante da contratação ou do teste e aviso em Vendas (com alerta de CPF/CNPJ que já testou ou documento inválido). |
 | 21 | `cadastro` e Resend | Para `status` Pago ou Em teste, sem token: `token_onboarding`, `onboarding_status = 'Enviado'`, `onboarding_expira` (+7 dias), `status = 'Aguardando dados'` e e-mail. Pula a clínica interna. |
 | `onboarding.html` | 22 (`/onboarding`) | `abrir` devolve nome, tipo de negócio e plano; `salvar` manda o formulário. O token é de uso único. |
@@ -194,33 +194,25 @@ flowchart LR
 
 Só anotações; nada foi corrigido.
 
-1. **Dois cadastros ao mesmo tempo podem pegar o mesmo número.** O 20 lê o `cadastro` inteiro e usa o maior `CLI-` + 1.
-   Se dois leads chegarem juntos, os dois podem receber o mesmo `cliente_id`; como `rx_tabela_inserir` faz
-   `ON CONFLICT ... UPDATE`, o segundo sobrescreveria o primeiro. (Leitura do código; não testado.)
-2. **O site diz se um e-mail já é cliente.** `checar_email` do 20 responde `existe: true/false` para qualquer e-mail, a
-   quem mandar o cabeçalho público do site.
-3. **Leituras da tabela inteira.** 20 (cada chamada), 30 (`/link-pagamento` e webhook do Asaas) e 23 e 25 (FAQ) leem
+1. **Leituras da tabela inteira.** 20 (cada chamada), 30 (`/link-pagamento` e webhook do Asaas) e 23 e 25 (FAQ) leem
    todas as linhas e filtram no código. Funciona hoje; fica lento com muitas clínicas.
-4. **A versão dos termos vem do navegador.** O 20 grava `versao_termos` como veio e monta o link `termos/<versão>.html`
+2. **A versão dos termos vem do navegador.** O 20 grava `versao_termos` como veio e monta o link `termos/<versão>.html`
    sem conferir se o arquivo existe.
-5. **Nota errada no 30.** "Gerar cobranças" diz que o `/cobrar-agora` é chamado pelo workflow 20; quem chama é o
-   `contratar.html` (logo depois do aceite) e o 24 (pagar o teste). O webhook não tem autenticação e aceita qualquer
-   origem; ele só antecipa a rodada de cobrança.
-6. **Três listas de ações do painel.** O Porteiro do 24, o roteamento do 24 e o mapa `PAINEL` do 26 precisam andar
+3. **Três listas de ações do painel.** O Porteiro do 24, o roteamento do 24 e o mapa `PAINEL` do 26 precisam andar
    juntos. O `verificar.mjs` confere os dois primeiros; o do 26 não.
-7. **Nomes antigos e enganosos.** O "Montar FAQ" do 22 fala do workflow "Onboarding - Go-live" (hoje 23). No 31, a saída
+4. **Nomes antigos e enganosos.** O "Montar FAQ" do 22 fala do workflow "Onboarding - Go-live" (hoje 23). No 31, a saída
    que apaga os dados se chama `lembrar_exclusao`. A nota do 25 diz que a exclusão apaga "agenda e horários"; desde o
    `sql/026` apaga tudo da clínica.
-8. **Gatilhos sem intervalo escrito.** "De 5 em 5 minutos" (23) e "De hora em hora" (25) não têm o intervalo no
+5. **Gatilhos sem intervalo escrito.** "De 5 em 5 minutos" (23) e "De hora em hora" (25) não têm o intervalo no
    parâmetro e dependem do padrão do n8n.
-9. **Asaas no sandbox** em 24 e 25 (ver [README](README.md), ponto 3).
-10. **Plano Enterprise da RXSync:** hoje o único sistema ligado à API, segundo o `docs/api.md`, é o painel de um projeto
+6. **Asaas no sandbox** em 24 e 25 (ver [README](README.md), ponto 3).
+7. **Plano Enterprise da RXSync:** hoje o único sistema ligado à API, segundo o `docs/api.md`, é o painel de um projeto
     Enterprise.
-11. **Token do painel ainda com `Math.random`.** O 22 passou a sortear o `token_conexao` no banco (DEC-065), mas o 23
+8. **Token do painel ainda com `Math.random`.** O 22 passou a sortear o `token_conexao` no banco (DEC-065), mas o 23
     ainda gera o `token_autoedicao` com `Math.random`. O "token novo do painel" pela Central já usa o banco.
-12. **Regras de cada campo em dois lugares.** O 24 ("Validar e montar") e a `rx_central_validar` (`sql/029`, Central)
+9. **Regras de cada campo em dois lugares.** O 24 ("Validar e montar") e a `rx_central_validar` (`sql/029`, Central)
     têm as mesmas regras; mudou uma, muda a outra (decisão I).
-13. **O link antigo do painel ainda abre** até a clínica criar a senha (transição da DEC-097, 2 clínicas). O fim do
+10. **O link antigo do painel ainda abre** até a clínica criar a senha (transição da DEC-097, 2 clínicas). O fim do
     `?t=` (o 24, o 12, o 13 e o 32 aceitando só a sessão do painel) vem num PR pequeno quando o Jean confirmar.
 
 ## Decisões
@@ -240,3 +232,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-065](../decisoes.md#dec-065) · Cadastro, situação e links pela Central: cópia fixa do aceite, dados sensíveis à parte, suspensão com motivo
 - [DEC-094](../decisoes.md#dec-094) · Link de conexão do WhatsApp com prazo; limite no "reenviar" do painel
 - [DEC-097](../decisoes.md#dec-097) · Entrada do painel com e-mail e senha; o link antigo para quando a clínica cria a senha
+- [DEC-101](../decisoes.md#dec-101) · Sem checagem pública de e-mail na contratação

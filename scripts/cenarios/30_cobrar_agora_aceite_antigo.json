@@ -1,0 +1,19 @@
+{
+  "_sobre": "Workflow 30, /cobrar-agora para um aceite de 2 horas atrás (#71): recusado; o relógio de 15 minutos cobra no tempo dele. (antes: psql -c \"INSERT INTO cadastro (cliente_id, plano, ativo, email, status, modalidade, _aceite_termos, data_aceite) VALUES ('CLI-COB-2', 'Essencial', 'NAO', 'cli-cob-2@clinica.test', 'Aceite registrado', 'contratado', 'SIM', to_char((now() - interval '2 hours') AT TIME ZONE 'America/Sao_Paulo', 'DD/MM/YYYY, HH24:MI:SS'))\")",
+  "inicio": "Cobrar agora",
+  "itens": [
+    {
+      "body": {
+        "cliente_id": "CLI-COB-2"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-forwarded-for": "200.100.50.25"
+      }
+    }
+  ],
+  "ate": "Pode cobrar agora?",
+  "_espera": [
+    "Pode cobrar agora? [saída 1]"
+  ]
+}

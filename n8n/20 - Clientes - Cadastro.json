@@ -33,7 +33,7 @@
         192
       ],
       "parameters": {
-        "jsCode": "const b = $input.first().json.body || {};\nconst h = $input.first().json.headers || {};\n\n// Descarta chamadas que não vieram do site\nif (h['x-rxsync-origem'] !== 'rxsync-site-2026') {\n  throw new Error('Origem não autorizada');\n}\n\n// A armadilha invisível vale sempre: humano nenhum preenche esse campo\nif (b._armadilha) {\n  throw new Error('Armadilha preenchida');\n}\n\n// O tempo mínimo só vale no aceite. O lead é enviado logo após a etapa 1,\n// então ele não tem esse campo e seria barrado indevidamente.\nif (b._evento !== 'lead' && (b._tempo_preenchimento_s || 0) < 15) {\n  throw new Error('Preenchimento rápido demais');\n}\n\nconst ip = (h['x-forwarded-for'] || h['x-real-ip'] || '').split(',').pop().trim();\n\nreturn [{\n  json: Object.assign({}, b, {\n    ip_aceite: ip,\n    data_aceite: new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })\n  })\n}];"
+        "jsCode": "const b = $input.first().json.body || {};\nconst h = $input.first().json.headers || {};\n\n// Descarta chamadas que não vieram do site\nif (h['x-rxsync-origem'] !== 'rxsync-site-2026') {\n  throw new Error('Origem não autorizada');\n}\n\n// A checagem de e-mail (checar_email) saiu (#70, opção a do Jean): ela dizia a qualquer um se um e-mail já era cliente.\n// O e-mail repetido é tratado no próprio cadastro (\"Montar linha\" acha a linha pelo e-mail e não deixa sobrescrever\n// quem já avançou).\nif (b.acao) {\n  throw new Error('Ação não aceita');\n}\n\n// A armadilha invisível vale sempre: humano nenhum preenche esse campo\nif (b._armadilha) {\n  throw new Error('Armadilha preenchida');\n}\n\n// O tempo mínimo só vale no aceite. O lead é enviado logo após a etapa 1,\n// então ele não tem esse campo e seria barrado indevidamente.\nif (b._evento !== 'lead' && (b._tempo_preenchimento_s || 0) < 15) {\n  throw new Error('Preenchimento rápido demais');\n}\n\nconst ip = (h['x-forwarded-for'] || h['x-real-ip'] || '').split(',').pop().trim();\n\nreturn [{\n  json: Object.assign({}, b, {\n    ip_aceite: ip,\n    data_aceite: new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })\n  })\n}];"
       }
     },
     {
@@ -46,7 +46,7 @@
         192
       ],
       "parameters": {
-        "jsCode": "const dados = $('Preparar').first().json;\nconst linhas = $input.all().map(i => i.json);\n\nconst soDig = v => String(v || '').replace(/\\D/g, '');\n// Dígito verificador de CPF e CNPJ (auditoria #20).\nconst cpfOk = v => { const d = soDig(v); if (d.length !== 11 || /^(\\d)\\1{10}$/.test(d)) return false; let s = 0; for (let i = 0; i < 9; i++) s += +d[i] * (10 - i); let r = 11 - s % 11; if (r >= 10) r = 0; if (r !== +d[9]) return false; s = 0; for (let i = 0; i < 10; i++) s += +d[i] * (11 - i); r = 11 - s % 11; if (r >= 10) r = 0; return r === +d[10]; };\nconst cnpjOk = v => { const d = soDig(v); if (d.length !== 14 || /^(\\d)\\1{13}$/.test(d)) return false; const dv = b => { let t = b.length - 7, s = 0; for (let i = 0; i < b.length; i++) { s += +b[i] * t--; if (t < 2) t = 9; } const r = s % 11; return r < 2 ? 0 : 11 - r; }; if (dv(d.slice(0, 12)) !== +d[12]) return false; return dv(d.slice(0, 13)) === +d[13]; };\nconst evento = dados._evento || 'aceite';\n\n// Procura a linha existente. O e-mail é a chave principal. O cliente_id do corpo\n// só vale se o e-mail enviado for o MESMO da linha apontada (auditoria #1): sem isso,\n// como os IDs são sequenciais (CLI-001, CLI-002...), daria para apontar a linha de\n// outra clínica em fase inicial e trocar o e-mail dela, desviando os links de\n// pagamento e de onboarding. O fluxo normal (lead e depois aceite com o mesmo\n// e-mail) continua caindo na mesma linha.\nconst emailIn = String(dados.email || '').trim().toLowerCase();\nconst porEmail = emailIn\n  ? linhas.find(l => String(l.email || '').trim().toLowerCase() === emailIn && String(l.email || '').trim() !== '')\n  : null;\nconst porId = dados.cliente_id\n  ? linhas.find(l => String(l.cliente_id || '').trim() === String(dados.cliente_id).trim())\n  : null;\nconst existente = (porId && emailIn && String(porId.email || '').trim().toLowerCase() === emailIn)\n  ? porId\n  : porEmail;\n\n// Próximo cliente_id em sequência\nconst nums = linhas\n  .map(l => String(l.cliente_id || '').match(/CLI-(\\d+)/))\n  .filter(Boolean)\n  .map(m => parseInt(m[1], 10));\nconst proximo = 'CLI-' + String((nums.length ? Math.max(...nums) : 0) + 1).padStart(3, '0');\n\nconst acao = existente ? 'atualizar' : 'criar';\nconst id = existente ? existente.cliente_id : proximo;\nconst hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });\n\n// ------------------------------------------------------------------\n// SEGURANÇA (auditoria #1 e #2): este webhook é aberto (só confere o\n// cabeçalho x-rxsync-origem, que é público). Por isso ele NUNCA grava,\n// pelo corpo do navegador, campos sensíveis (token_*, inbox_*, numero_*,\n// website_token, instancia_evolution, ativo, status, modalidade,\n// valor_*, plano, asaas_*). Só os campos do formulário de contratação\n// entram; preço, plano e status são decididos aqui no servidor.\n// ------------------------------------------------------------------\nconst COLS_FORM = new Set([\n  'razao_social', 'cnpj', 'endereco_faturamento', 'representante_nome', 'representante_cpf',\n  'email', 'telefone', 'data_aceite', 'ip_aceite', 'versao_termos', 'aceite_dpa',\n  'produto', 'tipo_negocio', 'observacoes',\n  '_tipo_pessoa', '_ciclo', '_forma_pagamento', '_nome_fantasia', '_cep', '_logradouro',\n  '_numero', '_complemento', '_bairro', '_cidade', '_uf', '_origem', '_user_agent'\n]);\n\nconst saida = { cliente_id: id, acao: acao, evento: evento, atualizado_em: hoje };\nfor (const k of COLS_FORM) {\n  const v = dados[k];\n  if (v !== undefined && v !== null && String(v) !== '') saida[k] = v;\n}\n// CPF, CNPJ e telefone só com dígitos.\nif (dados.representante_cpf) saida.representante_cpf = soDig(dados.representante_cpf);\nif (dados.cnpj) saida.cnpj = soDig(dados.cnpj);\nif (dados.telefone) saida.telefone = soDig(dados.telefone);\n// A coluna é endereco_faturamento; o site manda \"endereco\".\nif (dados.endereco) saida.endereco_faturamento = dados.endereco;\n\n// Plano e preço: decididos SÓ pelo servidor (nunca vêm do navegador). Espelho do contratar.html.\nconst PRECOS = {\n  essencial: { nome: 'Essencial', mensal: '299', anual12: '269,10', avista: '2.990,00' },\n  gestao:    { nome: 'Gestao',    mensal: '599', anual12: '539,10', avista: '5.990,00' }\n};\nconst chavePlano = p => { const t = String(p == null ? '' : p).trim().toLowerCase(); return t.startsWith('ess') ? 'essencial' : (t.startsWith('ges') ? 'gestao' : ''); };\nconst ciclo = String(dados._ciclo || '').toLowerCase() === 'anual' ? 'anual' : 'mensal';\nconst formaPg = String(dados._forma_pagamento || '').toLowerCase() === 'avista' ? 'avista' : 'parcelado';\nconst pk = chavePlano(dados.plano);\nif (pk) {\n  saida.plano = PRECOS[pk].nome;\n  saida.valor_setup = ciclo === 'mensal' ? '999' : '0';\n  saida.valor_mensal = ciclo === 'mensal' ? PRECOS[pk].mensal : (formaPg === 'avista' ? PRECOS[pk].avista : PRECOS[pk].anual12);\n}\n\n// A IA só lê linhas com ativo = SIM. Contrato novo entra desligado; só liga no go-live.\nif (!existente) saida.ativo = 'NAO';\nelse if (existente.ativo) saida.ativo = existente.ativo;\n\n// Modalidade e status: SEMPRE definidos pelo servidor.\nconst ETAPAS_INICIAIS = ['', 'Lead sem aceite', 'Aceite registrado', 'Dados apagados'];\nconst jaAvancou = !!existente && !ETAPAS_INICIAIS.includes(String(existente.status || '').trim());\nconst modalidade = ['teste', 'contratado'].includes(String(dados.modalidade || '').trim().toLowerCase())\n  ? String(dados.modalidade).trim().toLowerCase() : '';\nif (evento === 'aceite') {\n  if (jaAvancou) {\n    saida.status = existente.status;\n    saida.modalidade = existente.modalidade || '';\n  } else {\n    saida.modalidade = modalidade;\n    saida.status = modalidade === 'teste' ? 'Em teste' : 'Aceite registrado';\n    saida._aceite_termos = 'SIM';\n  }\n} else {\n  saida.modalidade = '';\n  saida.status = (existente && existente.status) ? existente.status : 'Lead sem aceite';\n}\n\n// Cláusula 4.13: um teste por cliente. Avisa você quando o mesmo CNPJ/CPF já testou ou foi ao ar.\nif (evento === 'aceite' && modalidade === 'teste') {\n  const cnpjNovo = soDig(dados.cnpj), cpfNovo = soDig(dados.representante_cpf);\n  const outro = linhas.find(l => String(l.cliente_id || '').trim() !== String(id).trim()\n    && ((cnpjNovo.length === 14 && soDig(l.cnpj) === cnpjNovo) || (cpfNovo.length === 11 && soDig(l.representante_cpf) === cpfNovo))\n    && (String(l.modalidade || '').trim() === 'teste' || String(l.data_golive || '').trim() !== ''));\n  if (outro) saida._repetido_de = outro.cliente_id;\n  else if (existente && (String(existente.modalidade || '').trim() === 'teste' || String(existente.data_golive || '').trim() || String(existente.expurgo_em || '').trim()))\n    saida._repetido_de = existente.cliente_id + ', este mesmo cadastro';\n}\n\n// Dígito verificador do documento no aceite: não barra (o site bloqueia antes), mas avisa você.\nif (evento === 'aceite') {\n  const inval = [];\n  if (soDig(dados.representante_cpf) && !cpfOk(dados.representante_cpf)) inval.push('CPF');\n  if (soDig(dados.cnpj) && !cnpjOk(dados.cnpj)) inval.push('CNPJ');\n  if (inval.length) saida._doc_invalido = inval.join(' e ') + ' com dígito verificador inválido';\n}\n// Textos de valor para o comprovante e o Telegram (não vão para o cadastro).\nconst anual = ciclo === 'anual';\nconst avista = formaPg === 'avista';\nconst setupNum = Number(String(saida.valor_setup || '').replace(/[^\\d,]/g, '').replace(',', '.')) || 0;\nsaida._rotulo_valor = !anual ? 'Mensalidade' : (avista ? 'Valor anual, à vista' : 'Parcela mensal (12x)');\nsaida._sufixo_valor = avista ? '/ano' : '/mês';\nsaida._implantacao_txt = setupNum > 0 ? 'R$ ' + saida.valor_setup + ', uma única vez' : 'Isenta';\nsaida._link_termos = 'https://rxsync.com.br/termos/' + String(dados.versao_termos || '').trim() + '.html';\n\n// Linha que já passou da fase inicial: o webhook de cadastro NUNCA a altera (auditoria #1).\n// Só o cliente_id e os textos de aviso seguem; nada é gravado no banco.\nif (jaAvancou) {\n  const manter = new Set(['cliente_id', 'acao', 'evento', '_ja_avancou', '_repetido_de', '_rotulo_valor', '_sufixo_valor', '_implantacao_txt', '_link_termos']);\n  for (const k of Object.keys(saida)) if (!manter.has(k)) delete saida[k];\n  saida._ja_avancou = true;\n}\n\nreturn [{ json: saida }];\n"
+        "jsCode": "const dados = $('Preparar').first().json;\nconst linhas = $input.all().map(i => i.json);\n\nconst soDig = v => String(v || '').replace(/\\D/g, '');\n// Dígito verificador de CPF e CNPJ (auditoria #20).\nconst cpfOk = v => { const d = soDig(v); if (d.length !== 11 || /^(\\d)\\1{10}$/.test(d)) return false; let s = 0; for (let i = 0; i < 9; i++) s += +d[i] * (10 - i); let r = 11 - s % 11; if (r >= 10) r = 0; if (r !== +d[9]) return false; s = 0; for (let i = 0; i < 10; i++) s += +d[i] * (11 - i); r = 11 - s % 11; if (r >= 10) r = 0; return r === +d[10]; };\nconst cnpjOk = v => { const d = soDig(v); if (d.length !== 14 || /^(\\d)\\1{13}$/.test(d)) return false; const dv = b => { let t = b.length - 7, s = 0; for (let i = 0; i < b.length; i++) { s += +b[i] * t--; if (t < 2) t = 9; } const r = s % 11; return r < 2 ? 0 : 11 - r; }; if (dv(d.slice(0, 12)) !== +d[12]) return false; return dv(d.slice(0, 13)) === +d[13]; };\nconst evento = dados._evento || 'aceite';\n\n// Procura a linha existente. O e-mail é a chave principal. O cliente_id do corpo\n// só vale se o e-mail enviado for o MESMO da linha apontada (auditoria #1): sem isso,\n// como os IDs são sequenciais (CLI-001, CLI-002...), daria para apontar a linha de\n// outra clínica em fase inicial e trocar o e-mail dela, desviando os links de\n// pagamento e de onboarding. O fluxo normal (lead e depois aceite com o mesmo\n// e-mail) continua caindo na mesma linha.\nconst emailIn = String(dados.email || '').trim().toLowerCase();\nconst porEmail = emailIn\n  ? linhas.find(l => String(l.email || '').trim().toLowerCase() === emailIn && String(l.email || '').trim() !== '')\n  : null;\nconst porId = dados.cliente_id\n  ? linhas.find(l => String(l.cliente_id || '').trim() === String(dados.cliente_id).trim())\n  : null;\nconst existente = (porId && emailIn && String(porId.email || '').trim().toLowerCase() === emailIn)\n  ? porId\n  : porEmail;\n\n// Clínica nova: o código (CLI-NNN) é escolhido no banco, com trava, na hora de gravar (#72, rx_cadastro_novo, sql/045).\n// Aqui fica só a marca \"novo\"; o código de verdade sai do nó \"Inserir cadastro\".\nconst proximo = 'novo';\n\nconst acao = existente ? 'atualizar' : 'criar';\nconst id = existente ? existente.cliente_id : proximo;\nconst hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });\n\n// ------------------------------------------------------------------\n// SEGURANÇA (auditoria #1 e #2): este webhook é aberto (só confere o\n// cabeçalho x-rxsync-origem, que é público). Por isso ele NUNCA grava,\n// pelo corpo do navegador, campos sensíveis (token_*, inbox_*, numero_*,\n// website_token, instancia_evolution, ativo, status, modalidade,\n// valor_*, plano, asaas_*). Só os campos do formulário de contratação\n// entram; preço, plano e status são decididos aqui no servidor.\n// ------------------------------------------------------------------\nconst COLS_FORM = new Set([\n  'razao_social', 'cnpj', 'endereco_faturamento', 'representante_nome', 'representante_cpf',\n  'email', 'telefone', 'data_aceite', 'ip_aceite', 'versao_termos', 'aceite_dpa',\n  'produto', 'tipo_negocio', 'observacoes',\n  '_tipo_pessoa', '_ciclo', '_forma_pagamento', '_nome_fantasia', '_cep', '_logradouro',\n  '_numero', '_complemento', '_bairro', '_cidade', '_uf', '_origem', '_user_agent'\n]);\n\nconst saida = { cliente_id: id, acao: acao, evento: evento, atualizado_em: hoje };\nfor (const k of COLS_FORM) {\n  const v = dados[k];\n  if (v !== undefined && v !== null && String(v) !== '') saida[k] = v;\n}\n// CPF, CNPJ e telefone só com dígitos.\nif (dados.representante_cpf) saida.representante_cpf = soDig(dados.representante_cpf);\nif (dados.cnpj) saida.cnpj = soDig(dados.cnpj);\nif (dados.telefone) saida.telefone = soDig(dados.telefone);\n// A coluna é endereco_faturamento; o site manda \"endereco\".\nif (dados.endereco) saida.endereco_faturamento = dados.endereco;\n\n// Plano e preço: decididos SÓ pelo servidor (nunca vêm do navegador). Espelho do contratar.html.\nconst PRECOS = {\n  essencial: { nome: 'Essencial', mensal: '299', anual12: '269,10', avista: '2.990,00' },\n  gestao:    { nome: 'Gestao',    mensal: '599', anual12: '539,10', avista: '5.990,00' }\n};\nconst chavePlano = p => { const t = String(p == null ? '' : p).trim().toLowerCase(); return t.startsWith('ess') ? 'essencial' : (t.startsWith('ges') ? 'gestao' : ''); };\nconst ciclo = String(dados._ciclo || '').toLowerCase() === 'anual' ? 'anual' : 'mensal';\nconst formaPg = String(dados._forma_pagamento || '').toLowerCase() === 'avista' ? 'avista' : 'parcelado';\nconst pk = chavePlano(dados.plano);\nif (pk) {\n  saida.plano = PRECOS[pk].nome;\n  saida.valor_setup = ciclo === 'mensal' ? '999' : '0';\n  saida.valor_mensal = ciclo === 'mensal' ? PRECOS[pk].mensal : (formaPg === 'avista' ? PRECOS[pk].avista : PRECOS[pk].anual12);\n}\n\n// A IA só lê linhas com ativo = SIM. Contrato novo entra desligado; só liga no go-live.\nif (!existente) saida.ativo = 'NAO';\nelse if (existente.ativo) saida.ativo = existente.ativo;\n\n// Modalidade e status: SEMPRE definidos pelo servidor.\nconst ETAPAS_INICIAIS = ['', 'Lead sem aceite', 'Aceite registrado', 'Dados apagados'];\nconst jaAvancou = !!existente && !ETAPAS_INICIAIS.includes(String(existente.status || '').trim());\nconst modalidade = ['teste', 'contratado'].includes(String(dados.modalidade || '').trim().toLowerCase())\n  ? String(dados.modalidade).trim().toLowerCase() : '';\nif (evento === 'aceite') {\n  if (jaAvancou) {\n    saida.status = existente.status;\n    saida.modalidade = existente.modalidade || '';\n  } else {\n    saida.modalidade = modalidade;\n    saida.status = modalidade === 'teste' ? 'Em teste' : 'Aceite registrado';\n    saida._aceite_termos = 'SIM';\n  }\n} else {\n  saida.modalidade = '';\n  saida.status = (existente && existente.status) ? existente.status : 'Lead sem aceite';\n}\n\n// Cláusula 4.13: um teste por cliente. Avisa você quando o mesmo CNPJ/CPF já testou ou foi ao ar.\nif (evento === 'aceite' && modalidade === 'teste') {\n  const cnpjNovo = soDig(dados.cnpj), cpfNovo = soDig(dados.representante_cpf);\n  const outro = linhas.find(l => String(l.cliente_id || '').trim() !== String(id).trim()\n    && ((cnpjNovo.length === 14 && soDig(l.cnpj) === cnpjNovo) || (cpfNovo.length === 11 && soDig(l.representante_cpf) === cpfNovo))\n    && (String(l.modalidade || '').trim() === 'teste' || String(l.data_golive || '').trim() !== ''));\n  if (outro) saida._repetido_de = outro.cliente_id;\n  else if (existente && (String(existente.modalidade || '').trim() === 'teste' || String(existente.data_golive || '').trim() || String(existente.expurgo_em || '').trim()))\n    saida._repetido_de = existente.cliente_id + ', este mesmo cadastro';\n}\n\n// Dígito verificador do documento no aceite: não barra (o site bloqueia antes), mas avisa você.\nif (evento === 'aceite') {\n  const inval = [];\n  if (soDig(dados.representante_cpf) && !cpfOk(dados.representante_cpf)) inval.push('CPF');\n  if (soDig(dados.cnpj) && !cnpjOk(dados.cnpj)) inval.push('CNPJ');\n  if (inval.length) saida._doc_invalido = inval.join(' e ') + ' com dígito verificador inválido';\n}\n// Textos de valor para o comprovante e o Telegram (não vão para o cadastro).\nconst anual = ciclo === 'anual';\nconst avista = formaPg === 'avista';\nconst setupNum = Number(String(saida.valor_setup || '').replace(/[^\\d,]/g, '').replace(',', '.')) || 0;\nsaida._rotulo_valor = !anual ? 'Mensalidade' : (avista ? 'Valor anual, à vista' : 'Parcela mensal (12x)');\nsaida._sufixo_valor = avista ? '/ano' : '/mês';\nsaida._implantacao_txt = setupNum > 0 ? 'R$ ' + saida.valor_setup + ', uma única vez' : 'Isenta';\nsaida._link_termos = 'https://rxsync.com.br/termos/' + String(dados.versao_termos || '').trim() + '.html';\n\n// Linha que já passou da fase inicial: o webhook de cadastro NUNCA a altera (auditoria #1).\n// Só o cliente_id e os textos de aviso seguem; nada é gravado no banco.\nif (jaAvancou) {\n  const manter = new Set(['cliente_id', 'acao', 'evento', '_ja_avancou', '_repetido_de', '_rotulo_valor', '_sufixo_valor', '_implantacao_txt', '_link_termos']);\n  for (const k of Object.keys(saida)) if (!manter.has(k)) delete saida[k];\n  saida._ja_avancou = true;\n}\n\nreturn [{ json: saida }];\n"
       }
     },
     {
@@ -93,7 +93,7 @@
       ],
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ ok: true, cliente_id: $('Montar linha').item.json.cliente_id }) }}",
+        "responseBody": "={{ JSON.stringify({ ok: true, cliente_id: $json.cliente_id }) }}",
         "options": {}
       }
     },
@@ -112,7 +112,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas, $1::jsonb->>'cliente_id' AS cliente_id;",
         "options": {
           "queryBatching": "independently",
           "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
@@ -228,7 +228,7 @@
             },
             {
               "name": "texto",
-              "value": "={{ $('Montar linha').first().json.modalidade === 'teste' ? '🧪 Teste novo (7 dias grátis)' : '🎉 Contratação nova' }}\n\n{{ $('Montar linha').first().json._nome_fantasia || $('Montar linha').first().json.razao_social }}\nCliente: {{ $('Montar linha').first().json.cliente_id }}\nProduto: {{ $('Montar linha').first().json.produto }} — plano {{ $('Montar linha').first().json.plano }}\n\nR$ {{ $('Montar linha').first().json.valor_mensal }}{{ $('Montar linha').first().json._sufixo_valor }} · implantação: {{ $('Montar linha').first().json._implantacao_txt }}{{ $('Montar linha').first().json.modalidade === 'teste' ? ' (depois do teste)' : '' }}\n\n{{ $('Montar linha').first().json.representante_nome }}\n{{ $('Montar linha').first().json.email }}\n{{ $('Montar linha').first().json.telefone }}\n{{ $('Montar linha').first().json._cidade }}/{{ $('Montar linha').first().json._uf }}\n\nTermos {{ $('Montar linha').first().json.versao_termos }} aceitos em {{ $('Montar linha').first().json.data_aceite }}\n\n{{ $('Montar linha').first().json.modalidade === 'teste' ? 'Próximo passo: nenhum. Status Em teste, o onboarding dispara sozinho. Os 7 dias contam a partir do go-live. Nada a cobrar agora.' : 'Próximo passo: nenhum. O workflow 30 cria a cobrança no Asaas e manda o link por e-mail; quando o pagamento cair, o status vira Pago e o onboarding dispara sozinho.' }}\n\n{{ $('Montar linha').first().json._repetido_de ? '⚠️ Possível teste repetido: mesmo CNPJ/CPF do ' + $('Montar linha').first().json._repetido_de + ' (cláusula 4.13). O link de onboarding sai em até 10 minutos; para barrar, mude o status desta linha agora.' : '' }}{{ $('Montar linha').first().json._doc_invalido ? '\\n\\n⚠️ ' + $('Montar linha').first().json._doc_invalido + ' — confira o documento antes de cobrar.' : '' }}"
+              "value": "={{ $('Montar linha').first().json.modalidade === 'teste' ? '🧪 Teste novo (7 dias grátis)' : '🎉 Contratação nova' }}\n\n{{ $('Montar linha').first().json._nome_fantasia || $('Montar linha').first().json.razao_social }}\nCliente: {{ $('Código da clínica').first().json.cliente_id }}\nProduto: {{ $('Montar linha').first().json.produto }} — plano {{ $('Montar linha').first().json.plano }}\n\nR$ {{ $('Montar linha').first().json.valor_mensal }}{{ $('Montar linha').first().json._sufixo_valor }} · implantação: {{ $('Montar linha').first().json._implantacao_txt }}{{ $('Montar linha').first().json.modalidade === 'teste' ? ' (depois do teste)' : '' }}\n\n{{ $('Montar linha').first().json.representante_nome }}\n{{ $('Montar linha').first().json.email }}\n{{ $('Montar linha').first().json.telefone }}\n{{ $('Montar linha').first().json._cidade }}/{{ $('Montar linha').first().json._uf }}\n\nTermos {{ $('Montar linha').first().json.versao_termos }} aceitos em {{ $('Montar linha').first().json.data_aceite }}\n\n{{ $('Montar linha').first().json.modalidade === 'teste' ? 'Próximo passo: nenhum. Status Em teste, o onboarding dispara sozinho. Os 7 dias contam a partir do go-live. Nada a cobrar agora.' : 'Próximo passo: nenhum. O workflow 30 cria a cobrança no Asaas e manda o link por e-mail; quando o pagamento cair, o status vira Pago e o onboarding dispara sozinho.' }}\n\n{{ $('Montar linha').first().json._repetido_de ? '⚠️ Possível teste repetido: mesmo CNPJ/CPF do ' + $('Montar linha').first().json._repetido_de + ' (cláusula 4.13). O link de onboarding sai em até 10 minutos; para barrar, mude o status desta linha agora.' : '' }}{{ $('Montar linha').first().json._doc_invalido ? '\\n\\n⚠️ ' + $('Montar linha').first().json._doc_invalido + ' — confira o documento antes de cobrar.' : '' }}"
             }
           ]
         },
@@ -258,94 +258,11 @@
             {
               "id": "corpo",
               "name": "corpo",
-              "value": "=<div style=\"font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;color:#334155;line-height:1.6\">\n\n<p style=\"font-size:18px;color:#0f172a;margin:0 0 20px\"><strong>Contratação registrada, {{ $('Montar linha').first().json.representante_nome }}.</strong></p>\n\n<p>Recebemos sua contratação da RXSync. Guarde este e-mail: ele é o comprovante do que foi acordado.</p>\n\n<table style=\"width:100%;border-collapse:collapse;margin:24px 0;font-size:15px\">\n  <tr><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;color:#64748b\">Plano</td><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;text-align:right\"><strong>{{ $('Montar linha').first().json.plano }}</strong></td></tr>\n  <tr><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;color:#64748b\">{{ $('Montar linha').first().json._rotulo_valor }}</td><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;text-align:right\"><strong>R$ {{ $('Montar linha').first().json.valor_mensal }}</strong></td></tr>\n  <tr><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;color:#64748b\">Implantação</td><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;text-align:right\"><strong>{{ $('Montar linha').first().json._implantacao_txt }}</strong></td></tr>\n  <tr><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;color:#64748b\">Termos aceitos</td><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;text-align:right\"><a href=\"{{ $('Montar linha').first().json._link_termos }}\" style=\"color:#059669\">versão {{ $('Montar linha').first().json.versao_termos }}</a></td></tr>\n  <tr><td style=\"padding:8px 0;color:#64748b\">Seu código</td><td style=\"padding:8px 0;text-align:right\">{{ $('Montar linha').first().json.cliente_id }}</td></tr>\n</table>\n\n<p style=\"font-size:17px;color:#0f172a;margin:28px 0 8px\"><strong>O que acontece agora</strong></p>\n<p>Assim que o pagamento for confirmado, você recebe um link para nos contar como o seu negócio funciona: serviços, preços, horários e o jeito de atender. É o que ensina a assistente a falar como você.</p>\n<p>Depois disso, mandamos um segundo link para conectar o WhatsApp. Aí ela entra no ar.</p>\n\n<div style=\"background:#f8fafc;border-left:3px solid #7c3aed;padding:14px 18px;margin:28px 0;font-size:14px\">\n  <strong style=\"color:#0f172a\">Você tem 7 dias para desistir.</strong><br>\n  Se mudar de ideia em até 7 dias corridos a partir de hoje, devolvemos tudo, sem custo e sem precisar explicar. É só responder este e-mail.\n</div>\n\n<p>Qualquer dúvida, responda aqui mesmo. Uma pessoa lê.</p>\n\n<p style=\"margin-top:28px\">Equipe RXSync<br><a href=\"mailto:contato@rxsync.com.br\" style=\"color:#64748b\">contato@rxsync.com.br</a></p>\n\n<p style=\"font-size:12px;color:#94a3b8;margin-top:32px;border-top:1px solid #e2e8f0;padding-top:16px\">\nRXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78<br>\n<a href=\"{{ $('Montar linha').first().json._link_termos }}\" style=\"color:#94a3b8\">Termos de Uso versão {{ $('Montar linha').first().json.versao_termos }}</a>, aceitos em {{ $('Montar linha').first().json.data_aceite }}\n</p>\n\n</div>",
+              "value": "=<div style=\"font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;color:#334155;line-height:1.6\">\n\n<p style=\"font-size:18px;color:#0f172a;margin:0 0 20px\"><strong>Contratação registrada, {{ $('Montar linha').first().json.representante_nome }}.</strong></p>\n\n<p>Recebemos sua contratação da RXSync. Guarde este e-mail: ele é o comprovante do que foi acordado.</p>\n\n<table style=\"width:100%;border-collapse:collapse;margin:24px 0;font-size:15px\">\n  <tr><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;color:#64748b\">Plano</td><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;text-align:right\"><strong>{{ $('Montar linha').first().json.plano }}</strong></td></tr>\n  <tr><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;color:#64748b\">{{ $('Montar linha').first().json._rotulo_valor }}</td><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;text-align:right\"><strong>R$ {{ $('Montar linha').first().json.valor_mensal }}</strong></td></tr>\n  <tr><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;color:#64748b\">Implantação</td><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;text-align:right\"><strong>{{ $('Montar linha').first().json._implantacao_txt }}</strong></td></tr>\n  <tr><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;color:#64748b\">Termos aceitos</td><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;text-align:right\"><a href=\"{{ $('Montar linha').first().json._link_termos }}\" style=\"color:#059669\">versão {{ $('Montar linha').first().json.versao_termos }}</a></td></tr>\n  <tr><td style=\"padding:8px 0;color:#64748b\">Seu código</td><td style=\"padding:8px 0;text-align:right\">{{ $('Código da clínica').first().json.cliente_id }}</td></tr>\n</table>\n\n<p style=\"font-size:17px;color:#0f172a;margin:28px 0 8px\"><strong>O que acontece agora</strong></p>\n<p>Assim que o pagamento for confirmado, você recebe um link para nos contar como o seu negócio funciona: serviços, preços, horários e o jeito de atender. É o que ensina a assistente a falar como você.</p>\n<p>Depois disso, mandamos um segundo link para conectar o WhatsApp. Aí ela entra no ar.</p>\n\n<div style=\"background:#f8fafc;border-left:3px solid #7c3aed;padding:14px 18px;margin:28px 0;font-size:14px\">\n  <strong style=\"color:#0f172a\">Você tem 7 dias para desistir.</strong><br>\n  Se mudar de ideia em até 7 dias corridos a partir de hoje, devolvemos tudo, sem custo e sem precisar explicar. É só responder este e-mail.\n</div>\n\n<p>Qualquer dúvida, responda aqui mesmo. Uma pessoa lê.</p>\n\n<p style=\"margin-top:28px\">Equipe RXSync<br><a href=\"mailto:contato@rxsync.com.br\" style=\"color:#64748b\">contato@rxsync.com.br</a></p>\n\n<p style=\"font-size:12px;color:#94a3b8;margin-top:32px;border-top:1px solid #e2e8f0;padding-top:16px\">\nRXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78<br>\n<a href=\"{{ $('Montar linha').first().json._link_termos }}\" style=\"color:#94a3b8\">Termos de Uso versão {{ $('Montar linha').first().json.versao_termos }}</a>, aceitos em {{ $('Montar linha').first().json.data_aceite }}\n</p>\n\n</div>",
               "type": "string"
             }
           ]
         },
-        "options": {}
-      }
-    },
-    {
-      "id": "c600c440-ed07-4bfd-a67e-68862036b788",
-      "name": "É checagem de e-mail?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        -224,
-        96
-      ],
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "loose",
-            "version": 2
-          },
-          "conditions": [
-            {
-              "id": "a92c843b-b58b-41f4-a3ef-bcefe6a98a44",
-              "leftValue": "={{ $json.body.acao }}",
-              "rightValue": "checar_email",
-              "operator": {
-                "type": "string",
-                "operation": "equals"
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "looseTypeValidation": true,
-        "options": {}
-      }
-    },
-    {
-      "id": "7a93c8ec-70b8-4e00-96d5-560484b30a89",
-      "name": "Ler cadastros (checagem)",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        0,
-        0
-      ],
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "SELECT * FROM cadastro ORDER BY row_number;",
-        "options": {}
-      },
-      "credentials": {
-        "postgres": {
-          "id": "y4Xsufqpm5xfLr96",
-          "name": "Postgres RXSync"
-        }
-      }
-    },
-    {
-      "id": "1534623b-c506-475e-959a-6d6ab5354285",
-      "name": "Achar por e-mail",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        224,
-        0
-      ],
-      "parameters": {
-        "jsCode": "\nconst email = String($('Webhook').first().json.body.email || '').trim().toLowerCase();\nconst linhas = $input.all().map(i => i.json);\nconst existe = !!email && linhas.some(l =>\n  String(l.email || '').trim().toLowerCase() === email && String(l.email || '').trim() !== ''\n);\nreturn [{ json: { existe } }];\n"
-      }
-    },
-    {
-      "id": "ecb27906-673f-4ca9-9bd8-4dd1ed7b058a",
-      "name": "Responder checagem",
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.5,
-      "position": [
-        448,
-        0
-      ],
-      "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ existe: $json.existe }) }}",
         "options": {}
       }
     },
@@ -383,7 +300,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT rx_tabela_inserir('cadastro', $1::jsonb) AS linhas;",
+        "query": "-- Clínica nova (#72, sql/045): o código CLI- sai do banco, com trava (dois cadastros ao mesmo tempo recebem códigos\n-- diferentes), e o INSERT nunca sobrescreve outra clínica.\nSELECT r->>'cliente_id' AS cliente_id, (r->>'criado')::boolean AS criado FROM rx_cadastro_novo($1::jsonb) r;",
         "options": {
           "queryBatching": "independently",
           "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
@@ -459,7 +376,7 @@
             {
               "id": "6520175f-b716-460c-bdb8-22410920ae47",
               "name": "corpo",
-              "value": "=<div style=\"font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;color:#334155;line-height:1.6\">\n\n<p style=\"font-size:18px;color:#0f172a;margin:0 0 20px\"><strong>Teste grátis registrado, {{ $('Montar linha').first().json.representante_nome }}.</strong></p>\n\n<p>Recebemos seu cadastro. Você vai testar a assistente do {{ $('Montar linha').first().json._nome_fantasia || $('Montar linha').first().json.razao_social }} por 7 dias, sem pagar nada agora. Guarde este e-mail: ele registra o que foi acordado.</p>\n\n<table style=\"width:100%;border-collapse:collapse;margin:24px 0;font-size:15px\">\n  <tr><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;color:#64748b\">Plano escolhido</td><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;text-align:right\"><strong>{{ $('Montar linha').first().json.plano }}</strong></td></tr>\n  <tr><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;color:#64748b\">{{ $('Montar linha').first().json._rotulo_valor }}, se continuar</td><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;text-align:right\"><strong>R$ {{ $('Montar linha').first().json.valor_mensal }}</strong></td></tr>\n  <tr><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;color:#64748b\">Implantação, se continuar</td><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;text-align:right\"><strong>{{ $('Montar linha').first().json._implantacao_txt }}</strong></td></tr>\n  <tr><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;color:#64748b\">Termos aceitos</td><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;text-align:right\"><a href=\"{{ $('Montar linha').first().json._link_termos }}\" style=\"color:#059669\">versão {{ $('Montar linha').first().json.versao_termos }}</a></td></tr>\n  <tr><td style=\"padding:8px 0;color:#64748b\">Seu código</td><td style=\"padding:8px 0;text-align:right\">{{ $('Montar linha').first().json.cliente_id }}</td></tr>\n</table>\n\n<p style=\"font-size:17px;color:#0f172a;margin:28px 0 8px\"><strong>O que acontece agora</strong></p>\n<p>Em poucos minutos você recebe um link para nos contar como o seu negócio funciona: serviços, preços, horários e o jeito de atender. É o que ensina a assistente a falar como você.</p>\n<p>Depois, mandamos um segundo link para conectar o WhatsApp. Os 7 dias começam a contar quando ela entrar no ar.</p>\n\n<div style=\"background:#f8fafc;border-left:3px solid #7c3aed;padding:14px 18px;margin:28px 0;font-size:14px\">\n  <strong style=\"color:#0f172a\">Sem cartão e sem cobrança automática.</strong><br>\n  Antes de o teste acabar, avisamos. Se quiser continuar, enviamos as instruções de pagamento. Se não quiser, a assistente é pausada e nada é cobrado.\n</div>\n\n<p>Qualquer dúvida, responda aqui mesmo. Uma pessoa lê.</p>\n\n<p style=\"margin-top:28px\">Equipe RXSync<br><a href=\"mailto:contato@rxsync.com.br\" style=\"color:#64748b\">contato@rxsync.com.br</a></p>\n\n<p style=\"font-size:12px;color:#94a3b8;margin-top:32px;border-top:1px solid #e2e8f0;padding-top:16px\">\nRXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78<br>\n<a href=\"{{ $('Montar linha').first().json._link_termos }}\" style=\"color:#94a3b8\">Termos de Uso versão {{ $('Montar linha').first().json.versao_termos }}</a>, aceitos em {{ $('Montar linha').first().json.data_aceite }}\n</p>\n\n</div>",
+              "value": "=<div style=\"font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;color:#334155;line-height:1.6\">\n\n<p style=\"font-size:18px;color:#0f172a;margin:0 0 20px\"><strong>Teste grátis registrado, {{ $('Montar linha').first().json.representante_nome }}.</strong></p>\n\n<p>Recebemos seu cadastro. Você vai testar a assistente do {{ $('Montar linha').first().json._nome_fantasia || $('Montar linha').first().json.razao_social }} por 7 dias, sem pagar nada agora. Guarde este e-mail: ele registra o que foi acordado.</p>\n\n<table style=\"width:100%;border-collapse:collapse;margin:24px 0;font-size:15px\">\n  <tr><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;color:#64748b\">Plano escolhido</td><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;text-align:right\"><strong>{{ $('Montar linha').first().json.plano }}</strong></td></tr>\n  <tr><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;color:#64748b\">{{ $('Montar linha').first().json._rotulo_valor }}, se continuar</td><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;text-align:right\"><strong>R$ {{ $('Montar linha').first().json.valor_mensal }}</strong></td></tr>\n  <tr><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;color:#64748b\">Implantação, se continuar</td><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;text-align:right\"><strong>{{ $('Montar linha').first().json._implantacao_txt }}</strong></td></tr>\n  <tr><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;color:#64748b\">Termos aceitos</td><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;text-align:right\"><a href=\"{{ $('Montar linha').first().json._link_termos }}\" style=\"color:#059669\">versão {{ $('Montar linha').first().json.versao_termos }}</a></td></tr>\n  <tr><td style=\"padding:8px 0;color:#64748b\">Seu código</td><td style=\"padding:8px 0;text-align:right\">{{ $('Código da clínica').first().json.cliente_id }}</td></tr>\n</table>\n\n<p style=\"font-size:17px;color:#0f172a;margin:28px 0 8px\"><strong>O que acontece agora</strong></p>\n<p>Em poucos minutos você recebe um link para nos contar como o seu negócio funciona: serviços, preços, horários e o jeito de atender. É o que ensina a assistente a falar como você.</p>\n<p>Depois, mandamos um segundo link para conectar o WhatsApp. Os 7 dias começam a contar quando ela entrar no ar.</p>\n\n<div style=\"background:#f8fafc;border-left:3px solid #7c3aed;padding:14px 18px;margin:28px 0;font-size:14px\">\n  <strong style=\"color:#0f172a\">Sem cartão e sem cobrança automática.</strong><br>\n  Antes de o teste acabar, avisamos. Se quiser continuar, enviamos as instruções de pagamento. Se não quiser, a assistente é pausada e nada é cobrado.\n</div>\n\n<p>Qualquer dúvida, responda aqui mesmo. Uma pessoa lê.</p>\n\n<p style=\"margin-top:28px\">Equipe RXSync<br><a href=\"mailto:contato@rxsync.com.br\" style=\"color:#64748b\">contato@rxsync.com.br</a></p>\n\n<p style=\"font-size:12px;color:#94a3b8;margin-top:32px;border-top:1px solid #e2e8f0;padding-top:16px\">\nRXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78<br>\n<a href=\"{{ $('Montar linha').first().json._link_termos }}\" style=\"color:#94a3b8\">Termos de Uso versão {{ $('Montar linha').first().json.versao_termos }}</a>, aceitos em {{ $('Montar linha').first().json.data_aceite }}\n</p>\n\n</div>",
               "type": "string"
             }
           ]
@@ -501,6 +418,19 @@
         "looseTypeValidation": true,
         "options": {}
       }
+    },
+    {
+      "id": "1a6455b9-fd81-4fdd-8e92-c3369075fc65",
+      "name": "Código da clínica",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1232,
+        192
+      ],
+      "parameters": {
+        "jsCode": "// O código da clínica que foi gravado: o que o banco escolheu (clínica nova, #72) ou o da linha atualizada.\nreturn [{ json: { cliente_id: String($input.first().json.cliente_id || '') } }];"
+      }
     }
   ],
   "connections": {
@@ -508,7 +438,7 @@
       "main": [
         [
           {
-            "node": "É checagem de e-mail?",
+            "node": "Preparar",
             "type": "main",
             "index": 0
           }
@@ -559,12 +489,7 @@
       "main": [
         [
           {
-            "node": "Responder",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "É aceite?",
+            "node": "Código da clínica",
             "type": "main",
             "index": 0
           }
@@ -615,46 +540,6 @@
         ]
       ]
     },
-    "É checagem de e-mail?": {
-      "main": [
-        [
-          {
-            "node": "Ler cadastros (checagem)",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Preparar",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Ler cadastros (checagem)": {
-      "main": [
-        [
-          {
-            "node": "Achar por e-mail",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Achar por e-mail": {
-      "main": [
-        [
-          {
-            "node": "Responder checagem",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Ler cadastros": {
       "main": [
         [
@@ -670,12 +555,7 @@
       "main": [
         [
           {
-            "node": "Responder",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "É aceite?",
+            "node": "Código da clínica",
             "type": "main",
             "index": 0
           }
@@ -734,6 +614,22 @@
         [
           {
             "node": "É novo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Código da clínica": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "É aceite?",
             "type": "main",
             "index": 0
           }

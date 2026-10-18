@@ -1623,6 +1623,30 @@
         "responseBody": "={{ JSON.stringify({ ok: false, mensagem: 'O WhatsApp não está conectado. Depois do go-live, a conexão é refeita pelo painel: entre e use Conta › WhatsApp › Reconectar.' }) }}",
         "options": {}
       }
+    },
+    {
+      "id": "5ce4f1aa-1e24-4850-af22-5f672e0aa3a0",
+      "name": "Registrar ação (painel)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -3360,
+        1584
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Registro do painel (#102, sql/045): só o nome da ação, a clínica, a pessoa (pela sessão), por onde veio, o IP e o\n-- navegador. Nada do que foi visto ou digitado. Fica 12 meses (o 03 apaga depois).\nSELECT rx_painel_acao($1::text, $2::text, $3::text, $4::text, $5::text, $6::text);",
+        "options": {
+          "queryReplacement": "={{ [ $json.cliente_id, String($('Porteiro').first().json.sessao || ''), $('Ler cadastros (link)').first().json._via === 'painel' && $json.acao !== 'status' ? 'conexao_' + $json.acao : '', $('Porteiro').first().json.sessao ? 'sessao' : 'link', String((($('Webhook').first().json.headers) || {})['x-forwarded-for'] || (($('Webhook').first().json.headers) || {})['x-real-ip'] || '').split(',')[0].trim(), String((($('Webhook').first().json.headers) || {})['user-agent'] || '') ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
     }
   ],
   "connections": {
@@ -1675,6 +1699,11 @@
         [
           {
             "node": "Qual ação?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Registrar ação (painel)",
             "type": "main",
             "index": 0
           }

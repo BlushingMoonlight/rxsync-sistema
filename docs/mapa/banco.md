@@ -3,7 +3,7 @@
 [← Mapa](README.md)
 
 Todas as tabelas e funções do Postgres da RXSync, de onde vem cada uma (`sql/historico/`, `instalacao/` e `sql/001` a
-`sql/044`), quem lê, quem grava e como elas se ligam.
+`sql/045`), quem lê, quem grava e como elas se ligam.
 
 **Como ler:**
 
@@ -247,7 +247,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `painel_desafios` | Códigos de entrada e de senha: resumo do desafio, bcrypt do código, prazo de 10 minutos, tentativas | 042 | 29 | 29 | 1 dia depois de vencer (03 e 29) |
 | `painel_sessoes` | Sessões do painel (só o SHA-256), 8 horas, 2 sem uso, e como entraram | 042 | 29; Central (`link_painel_novo` encerra) | 12, 13, 23, 24, 32 (`rx_painel_token`) | 30 dias depois do fim (03 e 29) |
 | `painel_aparelhos` | "Lembrar este aparelho": SHA-256 da lembrança atual e da anterior (folga de 24 horas), tipo de aparelho, prazos e último IP | 042 | 29; Central (`link_painel_novo` desativa) | 29 | 30 dias depois de vencer ou ser desativado (03 e 29) |
-| `painel_registro` | Registro das entradas no painel (entradas, erradas, bloqueios, códigos, senhas, aparelhos), sem senha, código ou lembrança | 042 | 29 | 29 (limites e bloqueio por IP) | 12 meses (03 e 29) |
+| `painel_registro` | Registro das entradas no painel (entradas, erradas, bloqueios, códigos, senhas, aparelhos), sem senha, código ou lembrança; desde o `sql/045` (#102), também as ações do painel (`evento = 'acao'`: só o nome da ação, por onde veio, a pessoa, o IP e o navegador; nenhum dado de paciente) | 042 | 29; 24, 12, 23 e 32 (`rx_painel_acao`) | 29 (limites e bloqueio por IP) | 12 meses (03 e 29) |
 | `importacoes_agenda` | Importações da agenda por planilha (só contagens), com a escolha do lembrete e a importação de pacientes ligada | 039 | 24 (`rx_agenda_importar`) | 24 | fim do teste ou do contrato |
 | `integracoes_pagamento` | Asaas DA CLÍNICA (DEC-092): chave cifrada com `chave_integracao`, ambiente, nome da conta, código do aviso, código público e resumo sha256 do token | 038 | 32 (pelas funções) | 32 (pelas funções); `rx_pagamento_dados` | fim do teste ou do contrato; desconectar no painel |
 | `pagamentos_consulta` | Links de pagamento do Asaas da clínica, um por consulta (sem dado do paciente): código, endereço, valor, situação, cobrança paga | 038 | 32 (pelas funções) | 32; `rx_pagamento_dados` | fim do teste ou do contrato |
@@ -316,7 +316,10 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 |---|---|---|---|
 | `rx_texto` | Converte um valor JSON em texto (nulo vira vazio) | historico/11, 002 | `rx_tabela_*` |
 | `rx_tabela_atualizar` | Atualiza `cadastro`, `faq` ou `nichos` só nas colunas enviadas | 002 | 20, 21, 22, 23, 24, 25, 30, 31 |
-| `rx_tabela_inserir` | Insere (no `cadastro`, atualiza se o `cliente_id` já existe) | 002 | 20, 22 |
+| `rx_tabela_inserir` | Insere (no `cadastro`, atualiza se o `cliente_id` já existe) | 002 | 22 |
+| `rx_cadastro_novo` | Clínica nova do cadastro do site (#72): escolhe o próximo `CLI-` com a trava `pg_advisory_xact_lock` e insere sem sobrescrever (`ON CONFLICT DO NOTHING`); e-mail que já tem linha devolve a linha | 045 | 20 |
+| `rx_cobrar_agora_pode` | O `/cobrar-agora` vale para esta clínica? Aceite há até 15 minutos ou "pagar o teste" pelo painel há até 15 minutos (#71) | 045 | 30 |
+| `rx_painel_acao` | Grava a ação do painel no `painel_registro` (#102), sem dado de paciente | 045 | 24, 12, 23, 32 |
 | `rx_planilha_atualizar`, `rx_planilha_inserir` | As antigas, aposentadas | historico/11 | ninguém |
 | `rx_aplicar_sql` | Roda um arquivo de `sql/` uma vez, se o token vale | `instalacao/` | 00 |
 | `pascoa` | Data da Páscoa de um ano | historico/10 | `feriado_nome`; 24 |

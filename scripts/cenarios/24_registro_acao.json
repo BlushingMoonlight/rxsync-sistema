@@ -1,0 +1,23 @@
+{
+  "_sobre": "Workflow 24, registro do painel (#102, sql/045): a dona abre o painel pela sessão. Esperado: o painel_registro ganha a ação \"abrir\" com a pessoa, a clínica, \"sessao\", o IP e o navegador, e nada do conteúdo. (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"INSERT INTO painel_usuarios (cliente_id, email, senha_hash) VALUES ('CLI-CNX-VIVO', 'dono@clinica.test', 'x'); INSERT INTO painel_sessoes (token_hash, usuario_id, cliente_id, expira_em) SELECT rx_central_sha(repeat('ab', 32)), id, cliente_id, now() + interval '8 hours' FROM painel_usuarios WHERE cliente_id = 'CLI-CNX-VIVO'\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "abrir",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-forwarded-for": "200.100.50.25",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab",
+        "user-agent": "Safari iPad"
+      }
+    }
+  ],
+  "_espera": [
+    "\"ok\":true",
+    "[{\"evento\":\"acao\",\"detalhe\":{\"via\":\"sessao\",\"acao\":\"abrir\"},\"com_pessoa\":true,\"cliente_id\":\"CLI-CNX-VIVO\",\"ip\":\"200.100.50.25\",\"navegador\":\"Safari iPad\"}]"
+  ],
+  "_depois_sql": "SELECT evento, detalhe, usuario_id IS NOT NULL AS com_pessoa, cliente_id, ip, navegador FROM painel_registro WHERE evento = 'acao'"
+}
