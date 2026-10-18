@@ -1,0 +1,52 @@
+{
+  "_sobre": "Workflow 24, reserva velha (DEC-099): a consulta 9602 tem uma reserva de 3 minutos atrás (um pedido que caiu no meio). Passados 2 minutos, o \"Enviar link agora\" pode reservar de novo e manda; ao marcar, a reserva é limpa. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE agendamentos SET pagamento_link_reservado_em = now() - interval '3 minutes' WHERE id = 9602\")",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_pagamento_enviar",
+        "token": "PAGGESTAOPAGGESTAOPAGGESTAO1",
+        "dados": {
+          "id": "9602"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Responder agenda (link)",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_pagamento_enviar",
+          "token": "PAGGESTAOPAGGESTAOPAGGESTAO1",
+          "dados": {
+            "id": "9602"
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026"
+        }
+      }
+    ]
+  },
+  "simular": {
+    "Enviar link (equipe)": [
+      {
+        "id": 4322
+      }
+    ]
+  },
+  "_espera": [
+    "Enviar link (equipe) (simulado)",
+    "\"enviado\":true",
+    "[{\"reservado\":false,\"enviado\":true}]"
+  ],
+  "_nao_espera": [
+    "Buscar contato (equipe)",
+    "Criar link no Asaas (32)"
+  ],
+  "_depois_sql": "SELECT pagamento_link_reservado_em IS NOT NULL AS reservado, pagamento_link_enviado_em IS NOT NULL AS enviado FROM agendamentos WHERE id = 9602"
+}

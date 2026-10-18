@@ -6,14 +6,20 @@
 --      dia, hora, link, o valor só no Asaas e a frase da clínica, pagamento_texto) e onde mandar (a conversa que a
 --      consulta já tem ou, sem ela, o telefone para procurar o contato no Chatwoot, como o lembrete do workflow 11);
 --      quando não pode, devolve o motivo em palavras simples para a tela;
---   2) rx_pagamento_equipe_marcar: depois do envio, marca pagamento_link_enviado_em SÓ se o Chatwoot aceitou a mensagem,
---      guarda a conversa achada pelo telefone (como o 11) e conta 1 mensagem enviada na franquia (como o 10).
+--   2) trava contra envio duplo: antes de devolver ok, a rx_pagamento_equipe RESERVA o envio num UPDATE só
+--      (pagamento_link_reservado_em, coluna nova), e só consegue se o link não foi enviado e não há reserva, ou se a
+--      reserva tem mais de 2 minutos (pedido que caiu no meio). O segundo pedido recebe "já está sendo enviado";
+--   3) rx_pagamento_equipe_marcar: depois do envio, marca pagamento_link_enviado_em SÓ se o Chatwoot aceitou a mensagem,
+--      guarda a conversa achada pelo telefone (como o 11) e conta 1 mensagem enviada na franquia (como o 10). Se o
+--      WhatsApp não aceitou, limpa a reserva (dá para tentar de novo na hora).
 --   O envio é sempre pedido por alguém da equipe: a opção "Enviar link de pagamento ao paciente" da nova consulta
 --   (desmarcada por padrão), o botão "Enviar link agora" da consulta ou o "sim" do dono ao assistente. A importação da
 --   agenda (sql/039) continua sem envio na hora.
 -- Quem usa: workflow 24 (agenda_criar com enviar_link e agenda_pagamento_enviar; o 13 chega pelo 24).
--- Pode rodar de novo sem problema: só CREATE OR REPLACE FUNCTION; não cria tabela nem muda dado.
+-- Pode rodar de novo sem problema: só ADD COLUMN IF NOT EXISTS e CREATE OR REPLACE FUNCTION; não muda dado que já existe.
 SET client_min_messages = warning;
+
+ALTER TABLE agendamentos ADD COLUMN IF NOT EXISTS pagamento_link_reservado_em timestamptz; -- quando um pedido da equipe reservou o envio do link (trava contra envio duplo); vazio = sem envio em andamento
 
 -- Texto fixo da mensagem do link (o mesmo do nó "Montar mensagem de pagamento" do workflow 10). NULL sem link https.
 CREATE OR REPLACE FUNCTION rx_pagamento_mensagem(p_inicio timestamptz, p_fuso text, p_link text, p_valor numeric, p_frase text)
@@ -35,9 +41,11 @@ BEGIN
 END $$;
 
 -- Pode mandar o link desta consulta agora? {ok: false, mensagem} ou {ok: true, id, modo, link, valor, texto,
--- conversa_id, conta_id, inbox_id, telefone_full, telefone_busca}. Modo 'asaas' com link vazio = o workflow 24 pede o
--- link ao 32 e chama de novo (aí o texto vem pronto). Nunca dá erro.
-CREATE OR REPLACE FUNCTION rx_pagamento_equipe(p_cliente text, p_agendamento bigint) RETURNS jsonb LANGUAGE plpgsql AS $$
+-- conversa_id, conta_id, inbox_id, telefone_full, telefone_busca}. Com p_reservar (o padrão), só devolve ok depois de
+-- reservar o envio (trava contra envio duplo). Modo 'asaas' com link vazio = o workflow 24 pede o link ao 32 e chama de
+-- novo com p_reservar = false, porque a reserva já é dele (aí o texto vem pronto). Nunca dá erro.
+CREATE OR REPLACE FUNCTION rx_pagamento_equipe(p_cliente text, p_agendamento bigint, p_reservar boolean DEFAULT true)
+RETURNS jsonb LANGUAGE plpgsql AS $$
 DECLARE c record; a record; d jsonb; v_tel text;
 BEGIN
   SELECT x.func_pagamento_link, x.fuso_horario, x.pagamento_texto,
@@ -64,6 +72,12 @@ BEGIN
   IF d IS NULL OR (d ->> 'modo' = 'fixo' AND d ->> 'link' IS NULL) THEN
     RETURN jsonb_build_object('ok', false, 'mensagem', 'Esta consulta não tem link de pagamento: o médico está como "paga no consultório" ou não há link cadastrado.');
   END IF;
+  IF p_reservar THEN
+    UPDATE agendamentos SET pagamento_link_reservado_em = now()
+    WHERE cliente_id = p_cliente AND id = p_agendamento AND pagamento_link_enviado_em IS NULL
+      AND (pagamento_link_reservado_em IS NULL OR pagamento_link_reservado_em < now() - interval '2 minutes');
+    IF NOT FOUND THEN RETURN jsonb_build_object('ok', false, 'mensagem', 'O link desta consulta já está sendo enviado.'); END IF;
+  END IF;
   RETURN jsonb_build_object('ok', true, 'id', a.id, 'inicio', a.inicio, 'modo', d ->> 'modo', 'link', d ->> 'link',
     'valor', (d ->> 'valor')::numeric,
     'texto', rx_pagamento_mensagem(a.inicio, c.fuso_horario, d ->> 'link', CASE WHEN d ->> 'modo' = 'asaas' THEN (d ->> 'valor')::numeric END, c.pagamento_texto),
@@ -75,14 +89,17 @@ EXCEPTION WHEN others THEN
 END $$;
 
 -- Depois do envio: só marca o que saiu (o Chatwoot devolveu a mensagem com id). Guarda a conversa achada pelo telefone
--- (como o lembrete do 11) e conta 1 mensagem enviada na franquia (como o 10). Devolve {enviado, mensagem} para a tela.
+-- (como o lembrete do 11) e conta 1 mensagem enviada na franquia (como o 10). Não aceito: limpa a reserva, para dar
+-- para tentar de novo na hora. Devolve {enviado, mensagem} para a tela.
 CREATE OR REPLACE FUNCTION rx_pagamento_equipe_marcar(p_cliente text, p_agendamento bigint, p_aceito boolean,
   p_conversa bigint, p_conta bigint) RETURNS jsonb LANGUAGE plpgsql AS $$
 BEGIN
   IF NOT COALESCE(p_aceito, false) THEN
+    UPDATE agendamentos SET pagamento_link_reservado_em = NULL
+    WHERE cliente_id = p_cliente AND id = p_agendamento AND pagamento_link_enviado_em IS NULL;
     RETURN jsonb_build_object('enviado', false, 'mensagem', 'O WhatsApp não aceitou a mensagem agora. Tente "Enviar link agora" na consulta daqui a pouco.');
   END IF;
-  UPDATE agendamentos SET pagamento_link_enviado_em = now(),
+  UPDATE agendamentos SET pagamento_link_enviado_em = now(), pagamento_link_reservado_em = NULL,
          conversa_id = COALESCE(conversa_id, p_conversa), conta_id = COALESCE(conta_id, p_conta, 1)
   WHERE cliente_id = p_cliente AND id = p_agendamento AND pagamento_link_enviado_em IS NULL;
   IF FOUND THEN

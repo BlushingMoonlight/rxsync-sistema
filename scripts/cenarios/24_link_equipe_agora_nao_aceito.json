@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 24, \"Enviar link agora\" na consulta 9601 (pag-ess, conversa 9501), mas o Chatwoot recusa a mensagem (DEC-091: só marca o que saiu). Esperado: \"não aceitou\", sem marcar e sem contar na franquia. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql)",
+  "_sobre": "Workflow 24, \"Enviar link agora\" na consulta 9601 (pag-ess, conversa 9501), mas o Chatwoot recusa a mensagem (DEC-091: só marca o que saiu). Esperado: \"não aceitou\", sem marcar, sem contar na franquia e com a reserva limpa (dá para tentar de novo na hora). (antes: psql -f scripts/cenarios/10_pagamento_dados.sql)",
   "inicio": "Porteiro",
   "itens": [
     {
@@ -44,7 +44,7 @@
   "_espera": [
     "\"enviado\":false",
     "não aceitou a mensagem",
-    "[{\"?column?\":false,\"count\":\"0\"}]"
+    "[{\"enviado\":false,\"count\":\"0\",\"reservado\":false}]"
   ],
-  "_depois_sql": "SELECT g.pagamento_link_enviado_em IS NOT NULL, (SELECT count(*) FROM uso_mensagens u WHERE u.cliente_id = 'pag-ess') FROM agendamentos g WHERE g.id = 9601"
+  "_depois_sql": "SELECT g.pagamento_link_enviado_em IS NOT NULL AS enviado, (SELECT count(*) FROM uso_mensagens u WHERE u.cliente_id = 'pag-ess'), g.pagamento_link_reservado_em IS NOT NULL AS reservado FROM agendamentos g WHERE g.id = 9601"
 }

@@ -2127,6 +2127,10 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   - **paciente sem conversa no WhatsApp:** o 24 procura o contato pelo telefone (DDD + 8 finais) e a conversa mais nova
     na caixa do WhatsApp da clínica, como o lembrete do workflow 11, e guarda a conversa achada na consulta. Se não achar,
     nada sai e a tela avisa que não deu para enviar;
+  - **trava contra envio duplo:** antes de mandar, o banco reserva o envio num UPDATE só
+    (`agendamentos.pagamento_link_reservado_em`): só consegue se o link não foi enviado e não há reserva, ou se a reserva
+    tem mais de 2 minutos (pedido que caiu no meio). O segundo pedido recebe "O link desta consulta já está sendo
+    enviado." Se o WhatsApp não aceitar, a reserva é limpa e dá para tentar de novo na hora;
   - a consulta continua criada mesmo quando o link não vai; o resultado volta em `pagamento: {enviado, mensagem}`;
   - **a importação da agenda** (DEC-093) continua sem envio na hora; a API do Enterprise (origem `api`) não manda link;
   - o lembrete (workflow 11, `pagamento_no_lembrete`) não muda: consulta que já recebeu o link pela equipe segue a regra

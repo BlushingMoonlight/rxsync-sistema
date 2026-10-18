@@ -74,7 +74,7 @@ flowchart LR
 | Consultas | Ver lista e calendário | `agenda_listar` | `agendamentos`, `pacientes`, `respostas_preconsulta` |
 | Consultas | Nova consulta / editar | `agenda_criar`, `agenda_editar` | `agendamentos`, `pacientes` (acha ou cria), `rx_na_grade`, `rx_ocupado`, `rx_medico_agenda`, `rx_tel_conversou_em` |
 | Consultas | Nova consulta: "Enviar link de pagamento ao paciente" (desmarcada por padrão; só com `func_pagamento_link` ligado e médico que não está como "paga no consultório"; DEC-099) | `agenda_criar` com `enviar_link` | `rx_pagamento_equipe`, `rx_pagamento_mensagem`, `rx_pagamento_equipe_marcar` (`sql/044`); Chatwoot (a conversa da consulta ou a achada pelo telefone, como o 11); com o Asaas da clínica, o 32 cria o link. A consulta é criada mesmo se o link não for; a tela mostra `pagamento.mensagem`. |
-| Consultas | "Enviar link agora" (enquanto `pagamento_link_enviado_em` estiver vazio e a consulta não estiver paga nem cancelada; DEC-099) | `agenda_pagamento_enviar` | As mesmas funções e o mesmo caminho do envio da nova consulta. Sem conversa no WhatsApp da clínica, nada sai e a tela avisa. |
+| Consultas | "Enviar link agora" (enquanto `pagamento_link_enviado_em` estiver vazio e a consulta não estiver paga nem cancelada; DEC-099) | `agenda_pagamento_enviar` | As mesmas funções e o mesmo caminho do envio da nova consulta. Trava contra envio duplo: o banco reserva o envio (`pagamento_link_reservado_em`) e o segundo pedido recebe "já está sendo enviado". Sem conversa no WhatsApp da clínica, nada sai e a tela avisa. |
 | Consultas | Marcar como visto | `agenda_visto` | `agendamentos.visto` |
 | Consultas | Marcar como paga / desmarcar (todos os planos, DEC-091) | `agenda_pago` | `rx_agenda_pago` (`agendamentos.pago_em`, `pago_origem` = painel). Só registro: nada cancela sozinho. A lista mostra "Paga", "Paga (remarcada)" ou "Não paga". |
 | Consultas | Filtro "Só as não pagas" | `agenda_listar` com `nao_pagas` | Confirmadas sem pagamento, passadas e futuras (sem período: dos últimos 180 dias em diante), sem bloqueios. |
@@ -204,10 +204,7 @@ site, o `autoedicao.html` trava e destrava cada recurso pelo `recursos` do `abri
 6. **O link antigo (`?t=`) ainda abre o painel** (transição da DEC-097): até a clínica criar a senha, quem tiver o link
    entra. São só 2 clínicas, avisadas pelo Jean; o fim do `?t=` vem num PR pequeno quando as duas tiverem criado a senha
    (o Telegram avisa "criou a senha").
-7. **Envio do link pedido pela equipe sem trava de clique duplo no servidor** (DEC-099). A rx_pagamento_equipe recusa a
-   consulta que já tem `pagamento_link_enviado_em`, mas dois pedidos ao mesmo tempo (antes de o primeiro marcar) mandariam
-   duas mensagens. A tela desliga o botão enquanto envia; o assistente pede uma vez.
-8. **Só o dono entra.** `painel_usuarios` já aceita mais de uma pessoa por clínica, mas não há tela para convidar; o
+7. **Só o dono entra.** `painel_usuarios` já aceita mais de uma pessoa por clínica, mas não há tela para convidar; o
    campo `usuarios_painel` da Conta continua só um texto.
 
 ## Decisões
