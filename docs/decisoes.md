@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-098**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-099**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -129,6 +129,7 @@ correspondente.
 | [DEC-089](#dec-089) | Demonstração: Pacote V1 pós-reunião na página do escopo, sem mudar o escopo | vigente | — |
 | [DEC-090](#dec-090) | Demonstração do Dr. André: nome AG Melhor Versão e identidade visual dele | vigente | — |
 | [DEC-096](#dec-096) | Prompt da prospecção inteiro: ver, editar o texto da campanha, testar a conversa e trava de preço | vigente | — |
+| [DEC-098](#dec-098) | Revisar conversas e "Sugerir melhorias" da prospecção, com a chave travada até o balanceamento assinado | vigente | — |
 | **Pagamento das consultas** | | | |
 | [DEC-091](#dec-091) | Link de pagamento fixo, marcação de "paga" e filtro de não pagas | vigente | — |
 | [DEC-092](#dec-092) | Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31 | vigente | — |
@@ -1597,7 +1598,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     automático para o anúncio melhor.
 - **Por quê:** otimizar a abordagem com dados (item E do Jean).
 - **Descartado:** guardar a conversa inteira além do prazo do lead.
-- **Situação:** vigente. Tabelas no PR 1; gravação no PR 2. Entra na Política v10 e no teste de balanceamento.
+- **Situação:** vigente. Tabelas no PR 1; gravação no PR 2. Entra na Política v10 e no teste de balanceamento. Em 18/10/2026, a DEC-098 trouxe a IA analista da fase 2 sob demanda ("Sugerir melhorias", com a chave travada até o balanceamento revisado e assinado); a leitura automática da semana continua só descrita.
 - **Código antigo:** —
 - **Origem:** plano v2 (item E).
 - **Mapa:** [marketing](mapa/marketing.md), [banco](mapa/banco.md)
@@ -1942,6 +1943,43 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** plano de login revisado pelo Claude do chat e aprovado pelo Jean, 17/10/2026 (Tarefa 3, itens a, b e c;
   respostas 10, 11 e 13).
+- **Mapa:** [marketing](mapa/marketing.md), [central](mapa/central.md), [banco](mapa/banco.md)
+
+
+### DEC-098
+**Revisar conversas e "Sugerir melhorias" da prospecção, com a chave travada até o balanceamento assinado**
+- **Data:** 18/10/2026.
+- **Decisão:**
+  - **"Revisar conversas"** (Central › Marketing, `prosp_conversas`, leitura): as conversas que o contato respondeu, com
+    filtros por resultado (recusou, saiu, com você, cadastrou, parou = respondeu e ficou 7 dias sem mensagem), campanha,
+    conjunto, anúncio, período (7, 30 ou 90 dias) e versão do prompt. Cada conversa aparece inteira, com o resultado. O
+    telefone nunca vai para a página (o `verificar.mjs` confere);
+  - **"Sugerir melhorias"** (`prosp_sugerir`, nível 2, chave `editar_prospeccao`): as N últimas conversas encerradas do
+    filtro (10 por padrão, no máximo 20) vão para a IA **limpas** (`rx_prosp_texto_sem_dados`: o nome do negócio vira
+    `[negócio]`; telefones e sequências de 8 dígitos ou mais, `[número]`; e-mails, `[e-mail]`; links, `[link]`; o código
+    do contato, `[código]`) e sem o nome, o telefone, o código, o nicho ou a cidade do contato: só o texto e o resultado
+    de cada conversa, com a parte editável do prompt da campanha e as regras fixas como contexto. A IA devolve o
+    diagnóstico, até 8 sugestões (onde, antes, depois, por quê) e o texto novo. O 04 chama o 53 como sub-workflow só com
+    o número do pedido (como o 52 no "Testar conversa", DEC-096);
+  - **nada muda sozinho:** "Usar este texto" abre o editor da campanha com o texto novo; o Jean revisa e salva, e isso
+    vira uma versão nova (DEC-070), no nível de sempre (DEC-078). O texto novo passa pela mesma conferência do editor (sem
+    valor em reais, só links do `rxsync.com.br`); se não passar, a tela avisa;
+  - **nada da sugestão fica guardado:** o pedido (`prosp_sugestoes_pedidos`) sai do banco quando o 53 responde (ou em 1
+    hora); fica só a contagem no registro da Central e o consumo de tokens na campanha, sem texto. No máximo 20 pedidos
+    por dia;
+  - **chave travada:** "Sugerir melhorias" só funciona com `prosp_politica_sugestoes = SIM`, chave que só muda por SQL
+    (DEC-057), como a `prosp_politica_v10` (DEC-072). Entra em `NAO`. A Política v13 já cobre (seção 3.1 e a linha da
+    OpenAI); falta a revisão do teste de balanceamento (`docs/lgpd/prospeccao-balanceamento.md`, revisão de 18/10/2026)
+    assinada pelo Jean. Depois disso, um SQL pequeno liga a chave. "Revisar conversas" não depende dela.
+- **Por quê:** o Jean quer ver as conversas e afiar o prompt com elas (Tarefa 3d do plano de login). A análise usa só o
+  mínimo, e quem decide é sempre o Jean.
+- **Descartado:** guardar as sugestões (o balanceamento diz que só se guarda o que o Jean aprova); aplicar a sugestão
+  direto, sem passar pelo editor; mandar o nicho e a cidade (não melhoram a sugestão e ajudariam a identificar o negócio);
+  ligar já, antes da revisão assinada; revisão jurídica (o Jean dispensou, resposta 12 do plano).
+- **Situação:** vigente. Completa a DEC-076 (a "IA analista" da fase 2, agora sob demanda) e a DEC-096.
+- **Código antigo:** —
+- **Origem:** plano de login revisado pelo Claude do chat e aprovado pelo Jean, 17/10/2026 (Tarefa 3d; resposta 12), e o
+  Lote C, 18/10/2026.
 - **Mapa:** [marketing](mapa/marketing.md), [central](mapa/central.md), [banco](mapa/banco.md)
 
 ## Pagamento das consultas

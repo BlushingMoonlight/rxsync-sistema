@@ -1,0 +1,34 @@
+{
+  "_sobre": "Workflow 04 · prospecção (DEC-098): \"Revisar conversas\" da CMP-0901, todos os resultados. Esperado: as 4 conversas respondidas (recusou, saiu, parou e a em andamento), inteiras, com o resultado; o telefone do contato nunca vai para a página. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql -f scripts/cenarios/53_sugestoes_dados.sql)",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "prosp_conversas",
+        "dados": {
+          "campanha_id": "CMP-0901"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true,
+  "_espera": [
+    "\"total\":4",
+    "\"resultado\":\"recusou\"",
+    "\"resultado\":\"saiu\"",
+    "\"resultado\":\"parou\"",
+    "Liga no (41) 99999-0011"
+  ],
+  "_nao_espera": [
+    "5541999990011",
+    "5541999990012",
+    "s.whatsapp.net"
+  ]
+}

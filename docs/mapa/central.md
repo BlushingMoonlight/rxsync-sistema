@@ -34,6 +34,7 @@ flowchart LR
   W04 -->|Porteiro: lista fechada| F[(rx_central*<br/>funções fixas)]
   W04 -->|Face ID: assinatura<br/>nó Conferir Face ID, crypto| F
   W04 -->|Testar conversa:<br/>só o número do pedido| W52[52 Respostas e IA]
+  W04 -->|Sugerir melhorias:<br/>só o número do pedido| W53[53 Rotinas e medição]
   W04 -->|código de 6 dígitos<br/>direto, chat fixo| T[Telegram particular<br/>do Jean com o bot]
   W04 -. entrada, bloqueio, edição .-> TG[Telegram]
   W01[01 Alerta de erro] -->|depois do Telegram| F
@@ -56,6 +57,7 @@ flowchart LR
 | 04 | Resend (e-mail à clínica) | Nó **Mandar e-mail à clínica**: só quando o banco devolve `email_clinica` (como entrar no painel, link da conexão antes do go-live, acessos do painel encerrados, suspensão, cancelamento; sem o token do painel desde a DEC-097). O destino é sempre o e-mail do cadastro, lido no banco (`rx_central_email`), nunca da página (o `verificar.mjs` confere). Falhou: avisa no Telegram e a resposta diz que o e-mail não saiu. |
 | 04 (banco) | `central_pedidos_asaas` | Pedidos ao Asaas (DEC-064). A Central nunca chama o Asaas; o 31 executa a cada 15 minutos e avisa o resultado no Telegram (ver [financeiro](financeiro.md)). |
 | 04 (Face ID) | banco | `estado`, `retomar` e `aparelho_ativar` passam pelo nó **Conferir Face ID** (DEC-095): ele confere o tipo, o endereço `https://rxsync.com.br`, o domínio `rxsync.com.br`, a presença e o Face ID (flags UP e UV) e, ao entrar, a assinatura com a chave pública que o nó **Ler chave do aparelho** trouxe do banco; o banco recebe só o resultado (`_face_id`) e confere o desafio, o contador e os prazos. Em `estado`, o nó só diz se o `crypto` está liberado (`_crypto`). O Porteiro apaga de `dados` qualquer chave que comece com "_" vinda da página. |
+| 04 | 53 | Só quando o banco devolve `pedido_sugestao` (ação `prosp_sugerir`, DEC-098): nó **Chamar sugestões (53)**, só com o número do pedido (`prosp_sugestoes_pedidos`, com as conversas já limpas). O 53 pergunta à OpenAI e devolve o diagnóstico, as sugestões e o texto novo; nada vai ao Telegram nem fica guardado. |
 | 04 | 52 | Só quando o banco devolve `pedido_simulacao` (ação `prosp_simular`, DEC-096): nó **Chamar simulador (52)**, só com o número do pedido (`prosp_simulacoes`). O 52 pergunta à OpenAI com a mesma montagem da resposta de verdade e devolve só o texto, a marca e se seria barrada; nada vai ao Telegram. |
 | 04 | 54 | Só quando o banco devolve `pedido_numero` (ações `prosp_numero_*`): nó **Chamar números (54)**, só com o número do pedido. O 54 é o único da prospecção com a chave geral da Evolution, faz 6 ações fixas e só em instâncias `prospec-` (DEC-071). O QR volta só na `resposta` (ver [marketing](marketing.md)). |
 | 04 | página | Só `resposta` (o `telegram`, o código, o token e o `email_clinica` nunca voltam para a página; o QR do número de prospecção, só nela). Cabeçalho `Cache-Control: no-store`. |
@@ -236,6 +238,7 @@ ele só liga o que estava desligado, uma vez só, e nunca desliga nada.
 | `prosp_busca`, `prosp_ia` | NAO | 5 | ligar = nível 2; desligar = um toque |
 | `prosp_disparo` | NAO | 5 | ligar = nível 3 ("Disparo de prospecção") e só com `prosp_politica_v10` e `prosp_balanceamento` = SIM (DEC-072); desligar = um toque. Ligado, só sai mensagem com o 52 e o 53 rodando (sinal de vida, DEC-083) |
 | `prosp_politica_v10`, `prosp_balanceamento` | **SIM** desde o `sql/034` (15/10/2026: Política v10 publicada e teste de balanceamento assinado, DEC-083) | 5 | **não**: só por SQL num PR |
+| `prosp_politica_sugestoes` | NAO (`sql/043`) | 4 | **não**: só por SQL num PR, depois da revisão do balanceamento de 18/10/2026 assinada (DEC-098). Com NAO, "Sugerir melhorias" é recusado |
 
 ## Tipos de aviso (`central_avisos.tipo`)
 
@@ -347,5 +350,6 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-088](../decisoes.md#dec-088) · Públicos na prospecção: a busca e os contatos saem do conjunto
 - [DEC-094](../decisoes.md#dec-094) · Link de conexão do WhatsApp com prazo; limite no "reenviar" do painel
 - [DEC-097](../decisoes.md#dec-097) · Entrada do painel com e-mail e senha; o link antigo para quando a clínica cria a senha
+- [DEC-098](../decisoes.md#dec-098) · Revisar conversas e "Sugerir melhorias" da prospecção, com a chave travada até o balanceamento assinado
 - [DEC-095](../decisoes.md#dec-095) · Central com Face ID (passkey): dois fatores sem digitar, senha de novo no nível 3 depois de 12 horas
 - [DEC-096](../decisoes.md#dec-096) · Prompt da prospecção inteiro: ver, editar o texto da campanha, testar a conversa e trava de preço
