@@ -45,6 +45,7 @@
       "webhookId": "2f6d9a40-1c3b-4e7a-8f52-6b0e9d4c7a13",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
+      "onError": "continueErrorOutput",
       "position": [
         928,
         240
@@ -61,8 +62,7 @@
           "id": "026qX9DKqtKWxMML",
           "name": "Telegram account"
         }
-      },
-      "onError": "continueErrorOutput"
+      }
     },
     {
       "id": "7e42e6a6-e05c-4f24-b415-206b62aefbcd",
@@ -106,14 +106,14 @@
     {
       "id": "be58f8fa-1050-4ad2-a710-547bcefaa9a0",
       "name": "Avisar por e-mail (falha)",
+      "notes": "API HTTP do Resend, com a chave na credencial \"Resend\" (a mesma dos outros e-mails).",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
       "position": [
         1152,
         352
       ],
-      "onError": "continueRegularOutput",
-      "notes": "API HTTP do Resend, com a chave na credencial \"Resend\" (a mesma dos outros e-mails).",
       "parameters": {
         "method": "POST",
         "url": "https://api.resend.com/emails",

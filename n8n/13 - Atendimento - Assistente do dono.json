@@ -1373,11 +1373,11 @@
       "name": "Marcar resumo do dia",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
       "position": [
         672,
         2168
       ],
-      "onError": "continueRegularOutput",
       "parameters": {
         "operation": "executeQuery",
         "query": "-- #84 (sql/046): anota \"resumo de hoje já saiu\" (cliente|dia) antes de mandar, como a memória fazia; apaga as de mais de 3 dias.\nWITH v AS (DELETE FROM estado_workflows WHERE workflow = '13_resumo' AND atualizado_em < now() - interval '3 days' RETURNING 1)\nINSERT INTO estado_workflows (workflow, chave) VALUES ('13_resumo', $1::text) ON CONFLICT (workflow, chave) DO NOTHING;",
