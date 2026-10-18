@@ -381,7 +381,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "WITH velhas AS (\n  UPDATE fila_espera SET status = 'expirada' WHERE status = 'aguardando' AND criado_em < now() - interval '30 days' RETURNING id\n), exp AS (\n  UPDATE fila_espera SET status = 'aguardando', vagas_recusadas = array_append(vagas_recusadas, vaga_inicio),\n         vaga_inicio = NULL, vaga_fim = NULL, expira_em = NULL\n  WHERE status = 'oferecida' AND expira_em < now()\n  RETURNING id, cliente_id, conta_id, conversa_id\n)\nSELECT id, cliente_id, conta_id, conversa_id,\n  'Como não tive retorno, passei aquela vaga para a próxima pessoa. Você continua na lista de espera e, se surgir outra vaga, eu aviso por aqui.' AS mensagem\nFROM exp;",
+        "query": "WITH velhas AS (\n  UPDATE fila_espera SET status = 'expirada' WHERE status = 'aguardando' AND criado_em < now() - interval '30 days' RETURNING id\n), exp AS (\n  -- Limpa também o médico e o tipo da vaga (DEC-105, #86), como o recusar_vaga do workflow 10.\n  UPDATE fila_espera SET status = 'aguardando', vagas_recusadas = array_append(vagas_recusadas, vaga_inicio),\n         vaga_inicio = NULL, vaga_fim = NULL, expira_em = NULL, vaga_medico_id = NULL, vaga_tipo_id = NULL\n  WHERE status = 'oferecida' AND expira_em < now()\n  RETURNING id, cliente_id, conta_id, conversa_id\n)\nSELECT id, cliente_id, conta_id, conversa_id,\n  'Como não tive retorno, passei aquela vaga para a próxima pessoa. Você continua na lista de espera e, se surgir outra vaga, eu aviso por aqui.' AS mensagem\nFROM exp;",
         "options": {
           "queryReplacement": "={{ [] }}"
         }
@@ -515,7 +515,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "UPDATE fila_espera SET status = 'aguardando', vaga_inicio = NULL, vaga_fim = NULL, expira_em = NULL\nWHERE id = $1::bigint AND status = 'oferecida';",
+        "query": "-- Limpa também o médico e o tipo da vaga (DEC-105, #86), como o recusar_vaga do workflow 10.\nUPDATE fila_espera SET status = 'aguardando', vaga_inicio = NULL, vaga_fim = NULL, expira_em = NULL, vaga_medico_id = NULL, vaga_tipo_id = NULL\nWHERE id = $1::bigint AND status = 'oferecida';",
         "options": {
           "queryReplacement": "={{ [ $('Montar oferta').item.json.fila_id ] }}"
         }

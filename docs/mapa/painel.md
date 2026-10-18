@@ -196,11 +196,9 @@ banco); não há tela de "acessos recentes".
 Só anotações; nada foi corrigido. (O antigo ponto 6, "a página decide pelo nome do plano", saiu: desde o PR #43 do
 site, o `autoedicao.html` trava e destrava cada recurso pelo `recursos` do `abrir`, DEC-063.)
 
-1. **O botão "Agenda por médico" não existe e a coluna não é lida.** `func_medicos` foi criada no `sql/010` como
-   "entra desligado, só vale no Gestão", e o 24 confere o plano ao salvar, mas nenhuma tela mostra o botão e nenhum
-   workflow nem função lê a coluna. Desde o `sql/012`, o modo médicos liga sozinho quando a clínica (fora do Essencial e
-   sem Reservio) cadastra o primeiro médico. O `docs/projeto-1-gestao-inteligente.md` diz que "toda função nova entra
-   desligada" e "cada item liga e desliga".
+1. **Médico cadastrado não liga mais a agenda por médico** (DEC-103, #77). O botão "Agenda por médico" (`func_medicos`,
+   Funções da assistente, Gestão) é quem liga; com médico cadastrado e o botão desligado, o bloco Médicos avisa. As
+   clínicas que já usavam médicos foram ligadas pelo `sql/047`.
 2. **Nota mínima da pesquisa sem tela.** `pesquisa_nota_minima` (8, 9 ou 10) é lida pelo 10 e aceita pelo 24 e pela
    API, mas o painel não tem o campo: na prática fica sempre 9.
 3. **`func_empilhamento` fica em Horários, não em Funções.** É o único `func_*` fora da tela "Funções da assistente".
@@ -237,3 +235,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-094](../decisoes.md#dec-094) · Link de conexão do WhatsApp com prazo; limite no "reenviar" do painel
 - [DEC-097](../decisoes.md#dec-097) · Entrada do painel com e-mail e senha; o link antigo para quando a clínica cria a senha
 - [DEC-102](../decisoes.md#dec-102) · Plano numa regra só (rx_plano): vazio ou desconhecido é Essencial; descer desliga os botões do Gestão
+- [DEC-103](../decisoes.md#dec-103) · Botão "Agenda por médico": o modo médicos só liga com ele; quem já usava foi ligado
+- [DEC-107](../decisoes.md#dec-107) · Termos novos para quem já é cliente: aceite no painel, com data e IP

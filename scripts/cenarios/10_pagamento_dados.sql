@@ -9,6 +9,8 @@ INSERT INTO cadastro (cliente_id, plano, ativo, token_autoedicao, nome_exibicao,
   ('pag-ess', 'Essencial', 'SIM', 'PAGESSENCIALPAGESSENCIALPAG1', 'Clínica Pagamento Essencial', 'America/Sao_Paulo', 'SIM', 'https://pague.exemplo.com/geral', 'Aceitamos Pix ou cartão.'),
   ('pag-ges', 'Gestao',    'SIM', 'PAGGESTAOPAGGESTAOPAGGESTAO1', 'Clínica Pagamento Gestão',    'America/Sao_Paulo', 'SIM', 'https://pague.exemplo.com/geral-g', '');
 INSERT INTO medicos (id, cliente_id, nome) VALUES (9701, 'pag-ges', 'Dra. Ana'), (9702, 'pag-ges', 'Dr. Bruno');
+-- Agenda por médico ligada (DEC-103, sql/047): sem o botão, o modo médicos não liga.
+UPDATE cadastro SET func_medicos = 'SIM' WHERE cliente_id = 'pag-ges';
 INSERT INTO tipos_consulta (id, cliente_id, medico_id, nome, duracao_min, link_pagamento) VALUES
   (9801, 'pag-ges', 9701, 'Primeira consulta', 30, 'https://pague.exemplo.com/tipo-primeira');
 INSERT INTO funcoes_medico (cliente_id, medico_id, funcao, ligado) VALUES ('pag-ges', 9702, 'paga_consultorio', true);

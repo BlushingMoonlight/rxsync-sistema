@@ -279,14 +279,14 @@ flowchart LR
 
 Só anotações; nada foi corrigido.
 
-1. **Remarcar pela IA não é "remarcar".** Sem ferramenta própria, a IA cria uma consulta nova e cancela a antiga: o
-   sistema Enterprise recebe `agendou` + `cancelou`, e a vaga antiga pode ser oferecida à fila. Pelo painel é uma
-   remarcação de verdade (`remarcou`).
+1. **Remarcar pela IA não oferece o horário antigo à fila.** Desde a DEC-104, a IA remarca a mesma consulta
+   (`remarcou`, como o painel); a vaga antiga não vai para a fila de espera (só a de consulta cancelada vai).
 2. **Exportação dos dados no fim do contrato.** O e-mail de cancelamento do 31 diz que os dados "ficam guardados 15
    dias para exportação (cláusula 19.2)" e a política de privacidade fala em CSV ou JSON, mas não achei fluxo de
    exportação no código; e o cancelamento apaga o `token_autoedicao`, então a clínica perde o painel no mesmo dia.
-3. **Nova versão dos termos.** Existem as versões v1, v2 e v3, mas o código só grava o aceite na contratação. Não há
-   fluxo para pedir e registrar o aceite de uma versão nova a quem já é cliente.
+3. **Nova versão dos termos: a tela "Termos atualizados" ainda não existe.** O caminho está escrito (DEC-107): e-mail com
+   30 dias, aceite no painel com data e IP em `aceites_documentos` (como o da v5, na criação da senha). A tela é feita
+   junto da primeira versão nova (v6).
 4. **Quem cuida do que na cobrança do teste.** A cobrança do teste é criada pelo 30 a partir do aviso do 25, o pagamento
    é marcado pelo 30 e a religação é do 25 (de hora em hora): entre pagar e voltar ao ar pode passar até 1 hora.
 5. **Duas formas de achar o paciente.** Agenda e IA (nome com acento) e aba Pacientes (sem acento) podem criar dois
@@ -304,3 +304,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-026](../decisoes.md#dec-026) · Convite para avaliar no Google
 - [DEC-035](../decisoes.md#dec-035) · Nome com e sem acento
 - [DEC-047](../decisoes.md#dec-047) · Como mudar a Política e os Termos
+- [DEC-104](../decisoes.md#dec-104) · A IA dos pacientes remarca a mesma consulta (remarcar_agendamento)
+- [DEC-107](../decisoes.md#dec-107) · Termos novos para quem já é cliente: aceite no painel, com data e IP

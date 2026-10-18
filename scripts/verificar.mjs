@@ -29,15 +29,21 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   }
   // n8n.rxsync.com.br é de um n8n antigo do Jean (DEC-052): nenhum workflow pode chamar esse servidor.
   for (const t of textos) if (/n8n\.rxsync\.com\.br/i.test(t)) { erro(`${f}: aponta para n8n.rxsync.com.br, o n8n antigo (DEC-052); use https://rxsync-n8n-e38038-187-127-49-110.sslip.io`); break; }
-  // require no nó Code (DEC-095): o n8n só libera o 'crypto' (NODE_FUNCTION_ALLOW_BUILTIN=crypto), e só o "Conferir Face ID"
-  // do 04 usa, para conferir a assinatura do Face ID.
+  // require no nó Code (DEC-095, DEC-106): o n8n só libera o 'crypto' (NODE_FUNCTION_ALLOW_BUILTIN=crypto), e só dois nós
+  // usam, para conferir assinaturas: o "Conferir Face ID" do 04 e o "Conferir origem" do 00 (prova do GitHub).
+  const COM_CRYPTO = { '04': 'Conferir Face ID', '00': 'Conferir origem' };
   for (const n of w.nodes) {
     const c = String(n.parameters?.jsCode || '');
     const reqs = [...c.matchAll(/\brequire\s*\(\s*([^)]*)\)/g)].map(m => m[1].trim());
     if (!reqs.length) continue;
-    if (!(/^04 - /.test(w.name) && n.name === 'Conferir Face ID')) erro(`${f}: o nó "${n.name}" usa require; só o "Conferir Face ID" do 04 pode (DEC-095)`);
-    else if (reqs.some(r => r !== "'crypto'")) erro(`${f}: o "Conferir Face ID" só pode usar require('crypto') (achei ${reqs.join(', ')})`);
+    if (COM_CRYPTO[w.name.slice(0, 2)] !== n.name) erro(`${f}: o nó "${n.name}" usa require; só o "Conferir Face ID" do 04 e o "Conferir origem" do 00 podem (DEC-095, DEC-106)`);
+    else if (reqs.some(r => r !== "'crypto'")) erro(`${f}: o "${n.name}" só pode usar require('crypto') (achei ${reqs.join(', ')})`);
   }
+  // Tokens e códigos nunca com Math.random (#92): sorteio no banco (rx_token_28, gen_random_bytes) ou crypto.
+  for (const n of w.nodes)
+    for (const linha of String(n.parameters?.jsCode || '').split('\n'))
+      if (/Math\.random/.test(linha.replace(/\/\/.*$/, '')) && /ALFABETO|alfabeto|caracteres|toString\(36\)/i.test(linha.replace(/\/\/.*$/, '')))
+        erro(`${f}: o nó "${n.name}" sorteia token ou código com Math.random; use rx_token_28 no banco (sql/029, #92)`);
   // Todo nó Code precisa compilar: um erro de sintaxe (ex.: const repetido) faz o nó parar em toda execução.
   for (const n of w.nodes) for (const campo of ['jsCode', 'functionCode']) {
     const codigo = n.parameters?.[campo]; if (typeof codigo !== 'string') continue;
@@ -510,6 +516,29 @@ for (const nome of ['rx_central_cliente', 'rx_painel_preparar', 'rx_painel'])
       erro('sql/: o pedido de "Sugerir melhorias" só leva o texto limpo e o resultado das conversas (sem nome, telefone, código, nicho ou cidade do contato; DEC-098)');
     if (/telefone|\bjid\b/.test(t.slice(0, t.indexOf('-- prosp_sugerir')))) erro('sql/: "Revisar conversas" nunca devolve o telefone (DEC-098)');
   }
+}
+// Agenda por médico (DEC-103): o modo médicos só liga com o botão func_medicos.
+if (ultimaFuncao('rx_modo_medicos') && !/func_medicos/.test(ultimaFuncao('rx_modo_medicos'))) erro('sql/: a última rx_modo_medicos precisa exigir o botão func_medicos (DEC-103)');
+// Remarcação pela IA (DEC-104): muda a mesma consulta e nunca mexe no pagamento nem no link já enviado.
+{
+  const t = ultimaFuncao('rx_agenda_remarcar');
+  if (t && (/\b(pago_em|pago_origem|pagamento_link_enviado_em)\s*=/.test(t) || /INSERT INTO agendamentos/.test(t) || /status\s*=\s*'cancelado'/.test(t)))
+    erro('sql/: a última rx_agenda_remarcar muda a mesma consulta, sem cancelar, criar outra ou mexer no pagamento (DEC-104)');
+}
+// Exclusões do titular ficam depois do fim do contrato (DEC-105).
+if (/DELETE FROM pacientes_exclusoes/.test(ultimaFuncao('rx_clinica_apagar'))) erro('sql/: a última rx_clinica_apagar não apaga pacientes_exclusoes (DEC-105)');
+// Aplicar SQL (DEC-106, #95): o 00 só chega no "Aplicar no banco" pelo "Veio da main?" (token + prova do GitHub), e a Action
+// de publicação pede a prova (id-token: write).
+{
+  const z = lidos.find(x => /^00 - /.test(x.w.name));
+  if (z) {
+    const origem = Object.entries(z.w.connections || {}).filter(([, v]) => JSON.stringify(v).includes('"node":"Aplicar no banco"')).map(([k, v]) => [k, v.main.findIndex(s => (s || []).some(c => c.node === 'Aplicar no banco'))]);
+    const conf = z.w.nodes.find(n => n.name === 'Conferir origem');
+    if (JSON.stringify(origem) !== '[["Veio da main?",0]]' || !conf || !/refs\/heads\/main/.test(conf.parameters.jsCode) || !/publicar\.yml/.test(conf.parameters.jsCode) || !/crypto\.verify/.test(conf.parameters.jsCode))
+      erro(`${z.f}: o "Aplicar no banco" só pode vir do "Veio da main?" (saída verdadeira), depois do "Conferir origem" com a assinatura do GitHub, a main e o publicar.yml (DEC-106)`);
+  }
+  const yml = fs.existsSync('.github/workflows/publicar.yml') ? fs.readFileSync('.github/workflows/publicar.yml', 'utf8') : '';
+  if (yml && !/^\s*id-token:\s*write\s*$/m.test(yml)) erro('.github/workflows/publicar.yml: falta "id-token: write" (a prova do GitHub para o workflow 00, DEC-106)');
 }
 console.log(erros ? `${erros} problema(s).` : `Tudo certo (${nomes.size} workflows).`);
 process.exit(erros ? 1 : 0);

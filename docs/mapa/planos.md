@@ -127,15 +127,13 @@ flowchart LR
 
 ## Pontos de atenção
 
-Só anotações. O plano vazio, o limite por nome exato, os botões ao descer de plano (DEC-102) e os preços em vários lugares (#79) saíram desta lista em 18/10/2026.
+Só anotações. O plano vazio, o limite por nome exato, os botões ao descer de plano (DEC-102) e os preços em vários lugares (#79) saíram desta lista em 18/10/2026; a agenda por médico sem botão (DEC-103, #77) saiu no lote seguinte.
 
 1. 2. 3. 4. **O site e o código não dizem a mesma coisa.**
    - O card do Gestão Inteligente diz "Em breve: agenda integrada ao seu sistema de gestão (com API aberta)"; a API só
      aceita o plano Enterprise.
    - O site não cita, no Gestão, recursos que o código já libera só nele: aviso de retorno, convite para quem sumiu,
      agenda por médico, perguntas antes de agendar, empilhamento e reconhecer quem volta.
-1. **A agenda por médico não tem botão.** `func_medicos` é conferida ao salvar, mas ninguém a lê; o modo liga sozinho
-   ao cadastrar o primeiro médico (ver [painel.md](painel.md), ponto 1).
 2. **Enterprise fora do painel.** Contratação, troca de plano e preço do Enterprise são só com a equipe: o 24 responde
    "plano personalizado" e o 20 nunca grava `Enterprise`. Desde a DEC-064, a equipe troca pela Central (chave
    `editar_plano`, desligada), com o valor da proposta e o combinado registrados.
@@ -157,3 +155,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-091](../decisoes.md#dec-091) · Link de pagamento fixo, marcação de "paga" e filtro de não pagas
 - [DEC-092](../decisoes.md#dec-092) · Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31
 - [DEC-102](../decisoes.md#dec-102) · Plano numa regra só (rx_plano): vazio ou desconhecido é Essencial; descer desliga os botões do Gestão
+- [DEC-103](../decisoes.md#dec-103) · Botão "Agenda por médico": o modo médicos só liga com ele; quem já usava foi ligado

@@ -1,0 +1,24 @@
+{
+  "_sobre": "Workflow 02 (DEC-106, #95): /notificar-github com token errado. Esperado: aviso \"RECUSADO\" no bot de Alertas, sem o texto que veio no pedido.",
+  "inicio": "Webhook (GitHub)",
+  "itens": [
+    {
+      "headers": {
+        "x-deploy-token": "token-errado",
+        "x-forwarded-for": "203.0.113.7"
+      },
+      "body": {
+        "texto": "texto qualquer de quem tentou"
+      }
+    }
+  ],
+  "_espera": [
+    "Aviso do GitHub (/notificar-github) RECUSADO",
+    "Bot Alertas",
+    "github_recusado"
+  ],
+  "_nao_espera": [
+    "texto qualquer de quem tentou\\n"
+  ],
+  "_depois_sql": "SELECT categoria, tipo FROM central_avisos ORDER BY id DESC LIMIT 1"
+}

@@ -52,11 +52,11 @@ stateDiagram-v2
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| Lead sem aceite | Aceite registrado / Em teste | 20: o aceite grava `_aceite_termos`, `versao_termos`, IP e data. `modalidade` = `contratado` ou `teste`. `ativo` começa `NAO`. |
+| Lead sem aceite | Aceite registrado / Em teste | 20: o aceite grava `_aceite_termos`, `versao_termos`, IP e data (`data_aceite` como `AAAA-MM-DD HH:MM:SS`, Brasília, desde a DEC-105; e-mail e Telegram mostram `dd/mm/aaaa às hh:mm`). `modalidade` = `contratado` ou `teste`. `ativo` começa `NAO`. |
 | Aceite registrado | Pago | 30: o Asaas confirma o primeiro pagamento (o valor é conferido). Pela Central, "recebido em dinheiro" vai ao Asaas (fila do 31) e o 30 marca quando o aviso chega (DEC-064). |
-| Pago / Em teste | Aguardando dados | 21: gera o `token_onboarding` (vale 7 dias) e manda o link do `onboarding.html` por e-mail. |
+| Pago / Em teste | Aguardando dados | 21: gera o `token_onboarding` (28 caracteres sorteados no banco, `rx_token_28` no "Ler cadastros", #92; vale 7 dias) e manda o link do `onboarding.html` por e-mail. |
 | Aguardando dados | Em implantação | 22: grava o conteúdo da assistente, a grade e a FAQ, cria `instancia_evolution` e `token_conexao` (28 caracteres sorteados no banco, nó "Sortear token de conexão", `rx_token_28`; antes `Math.random`) e manda o link do `conectar.html`, que vale **7 dias** (o gatilho `rx_conexao_prazo` do `sql/040` dá o prazo, DEC-094). |
-| Em implantação | Ativo | 23: o WhatsApp conectou; grava `inbox_id`, `numero_whatsapp`, `data_golive`, `token_autoedicao`, `ativo = 'SIM'` e, no teste, `trial_fim` (go-live + 7 dias). Liga a FAQ e manda o e-mail "está no ar" com o botão "Entrar no painel" (sem token desde a DEC-097; o primeiro acesso é "Criar senha"). |
+| Em implantação | Ativo | 23: o WhatsApp conectou; grava `inbox_id`, `numero_whatsapp`, `data_golive`, `token_autoedicao` (se ainda não tem: sorteado no banco, `rx_token_28`, #92), `ativo = 'SIM'` e, no teste, `trial_fim` (go-live + 7 dias). Liga a FAQ e manda o e-mail "está no ar" com o botão "Entrar no painel" (sem token desde a DEC-097; o primeiro acesso é "Criar senha"). |
 | Ativo (teste) | Teste encerrado | 25: depois do `trial_fim`, a partir das 8h, `ativo = 'NAO'` e e-mail de cobrança. Aviso 2 dias antes. |
 | Teste encerrado | Ativo | 30 marca `Pago`; 25 religa (ou só converte em contrato, se não tinha ido ao ar). |
 | Ativo | Suspenso / Ativo | 31: aviso com 5 dias de antecedência e suspensão com 10 dias de atraso (cláusula 11.7); pagou, volta sozinha. |
@@ -203,8 +203,6 @@ Só anotações; nada foi corrigido.
 2. **Asaas no sandbox** em 24 e 25 (ver [README](README.md), ponto 3).
 3. **Plano Enterprise da RXSync:** hoje o único sistema ligado à API, segundo o `docs/api.md`, é o painel de um projeto
     Enterprise.
-4. **Token do painel ainda com `Math.random`.** O 22 passou a sortear o `token_conexao` no banco (DEC-065), mas o 23
-    ainda gera o `token_autoedicao` com `Math.random`. O "token novo do painel" pela Central já usa o banco.
 5. **Regras de cada campo em dois lugares.** O 24 ("Validar e montar") e a `rx_central_validar` (`sql/029`, Central)
     têm as mesmas regras; mudou uma, muda a outra (decisão I).
 6. **O link antigo do painel ainda abre** até a clínica criar a senha (transição da DEC-097, 2 clínicas). O fim do
@@ -228,3 +226,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-094](../decisoes.md#dec-094) · Link de conexão do WhatsApp com prazo; limite no "reenviar" do painel
 - [DEC-097](../decisoes.md#dec-097) · Entrada do painel com e-mail e senha; o link antigo para quando a clínica cria a senha
 - [DEC-101](../decisoes.md#dec-101) · Sem checagem pública de e-mail na contratação
+- [DEC-105](../decisoes.md#dec-105) · Exclusões do titular ficam no fim do contrato; data do aceite num formato só; vaga da fila limpa
+- [DEC-107](../decisoes.md#dec-107) · Termos novos para quem já é cliente: aceite no painel, com data e IP
