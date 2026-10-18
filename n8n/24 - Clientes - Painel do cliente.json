@@ -1417,6 +1417,15 @@
         "jsonBody": "={{ JSON.stringify({ cliente_id: $('Preparar assinatura').first().json.cliente_id }) }}",
         "options": {
           "timeout": 10000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-rxsync-origem",
+              "value": "rxsync-site-2026"
+            }
+          ]
         }
       }
     },
@@ -2367,6 +2376,30 @@
         "responseBody": "={{ JSON.stringify({ ok: true, data: Object.assign({}, $('Agenda Postgres').first().json.data, { pagamento: { enviado: $json.enviado === true, mensagem: String($json.mensagem || '') } }) }) }}",
         "options": {}
       }
+    },
+    {
+      "id": "0a26b9c2-ee60-4638-b3c2-a63e68e57185",
+      "name": "Registrar ação (painel)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        1008
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Registro do painel (#102, sql/045): só o nome da ação, a clínica, a pessoa (pela sessão), por onde veio, o IP e o\n-- navegador. As listas (agenda, pacientes, indicadores) não entram, só o que abre, muda, exclui ou mostra um paciente. Nada do que foi visto ou digitado. Fica 12 meses (o 03 apaga depois).\nSELECT rx_painel_acao($1::text, $2::text, $3::text, $4::text, $5::text, $6::text);",
+        "options": {
+          "queryReplacement": "={{ [ $json.cliente_id, String($('Porteiro').first().json.sessao || ''), [\"agenda_listar\",\"agenda_fila\",\"agenda_documentos\",\"agenda_avaliacoes\",\"agenda_importacoes\",\"agenda_grade_listar\",\"agenda_feriados_ver\",\"agenda_medicos_listar\",\"agenda_preconsulta_listar\",\"paciente_listar\",\"paciente_duplicados\",\"paciente_importacoes\",\"indicadores\",\"assinatura_ver\"].includes($('Porteiro').first().json.acao) ? '' : $('Porteiro').first().json.acao, ['api', 'assistente'].includes(String((($('Webhook').first().json || {}).body || {}).origem || '')) ? String($('Webhook').first().json.body.origem) : ($('Porteiro').first().json.sessao ? 'sessao' : 'link'), String((($('Webhook').first().json.headers) || {})['x-forwarded-for'] || (($('Webhook').first().json.headers) || {})['x-real-ip'] || '').split(',')[0].trim(), String((($('Webhook').first().json.headers) || {})['user-agent'] || '') ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
     }
   ],
   "connections": {
@@ -2506,6 +2539,11 @@
         [
           {
             "node": "Abrir ou salvar?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Registrar ação (painel)",
             "type": "main",
             "index": 0
           }

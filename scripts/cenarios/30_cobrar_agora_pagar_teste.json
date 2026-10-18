@@ -1,0 +1,18 @@
+{
+  "_sobre": "Workflow 30, /cobrar-agora pedido pelo 24 no \"pagar o teste\" (#71): o aceite é antigo, mas o trial_aviso \"painel <agora>\" vale por 15 minutos. (antes: psql -c \"INSERT INTO cadastro (cliente_id, plano, ativo, email, status, modalidade, _aceite_termos, data_aceite, trial_aviso) VALUES ('CLI-COB-4', 'Essencial', 'NAO', 'cli-cob-4@clinica.test', 'Aceite registrado', 'contratado', 'SIM', '01/09/2026, 10:00:00', 'painel ' || to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD') || 'T' || to_char(now() AT TIME ZONE 'UTC', 'HH24:MI:SS') || 'Z')\")",
+  "inicio": "Cobrar agora",
+  "itens": [
+    {
+      "body": {
+        "cliente_id": "CLI-COB-4"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Pode cobrar agora?",
+  "_espera": [
+    "Pode cobrar agora? [saída 0]"
+  ]
+}

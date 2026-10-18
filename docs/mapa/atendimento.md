@@ -129,7 +129,7 @@ flowchart LR
 | Reservio | 12 → `agendamentos`, `pacientes` | Consultas alteradas lá entram como `origem_externa = 'reservio'`, ligadas ao paciente por `rx_paciente_achar_criar`. Consulta nova de lá não é criada quando a RXSync já tem uma com o mesmo início e o mesmo telefone (ex.: importada pela planilha; DEC-093), nos dois lugares do adaptador ("Executar ação" e "Sincronizar"). Com `importar_horarios`, a grade da clínica é substituída pela do Reservio. |
 | 12 | Reservio | Consultas que a IA marcou são enviadas (antes confere se o horário está livre lá; se não, marca `conflito` e avisa a clínica). |
 | 12 | WhatsApp de alertas da clínica | A API do Reservio não cancela: quando a RXSync cancela, a clínica é avisada para cancelar lá. |
-| 12 | `cadastro` | A sincronização só roda para quem tem `func_reservio = 'SIM'`. Com Reservio ligado, o modo médicos não vale. |
+| 12 | `cadastro` | A sincronização só roda para quem tem `func_reservio = 'SIM'` e, desde a DEC-100 (#68), `ativo = 'SIM'` (o relógio de 2 minutos e o "Sincronizar agora" do painel; conectar e configurar continuam valendo antes do go-live). Com Reservio ligado, o modo médicos não vale. |
 
 ## 13: assistente do dono (assistente de gestão)
 
@@ -189,17 +189,15 @@ Só anotações; nada foi corrigido.
    `{Essencial: 500, Gestao: 2000, Enterprise: 10000}` pelo nome exato, e 500 para os outros; o resto do sistema compara
    pelo começo do nome. Um plano gravado como "Gestão Inteligente" ou "Enterprise X" cai para 500 letras, a não ser que
    a clínica tenha um `limite_info_extra` próprio (Central).
-11. **Uma leitura a mais por mensagem.** A `rx_recursos` roda junto com o "Ler cadastro" do 10 (uma consulta pequena
+4. **Uma leitura a mais por mensagem.** A `rx_recursos` roda junto com o "Ler cadastro" do 10 (uma consulta pequena
     em `recursos_liberados`, pelo índice); não muda o número de chamadas ao banco.
-4. **Oferta de vaga devolvida pela metade no 11.** "Expirar ofertas" e "Devolver à fila" voltam a pessoa para a fila sem
+5. **Oferta de vaga devolvida pela metade no 11.** "Expirar ofertas" e "Devolver à fila" voltam a pessoa para a fila sem
    limpar `vaga_medico_id` e `vaga_tipo_id` (o `recusar_vaga` do 10 limpa). Não achei quem leia esses campos com a
    oferta vencida, mas os dois caminhos fazem coisas diferentes.
-5. **A regra do "SAIR" está em dois lugares.** O 11 ("Pode enviar a pesquisa?") e o 14 ("Decidir envio") têm cada um a
+6. **A regra do "SAIR" está em dois lugares.** O 11 ("Pode enviar a pesquisa?") e o 14 ("Decidir envio") têm cada um a
    sua lista de frases de "parar"; o próprio comentário do 11 diz "a mesma regra do workflow 14".
-6. **Código do Reservio duplicado no 12.** "Executar ação" (painel) e "Sincronizar" (a cada 2 min) têm cada um uma
+7. **Código do Reservio duplicado no 12.** "Executar ação" (painel) e "Sincronizar" (a cada 2 min) têm cada um uma
    cópia inteira do adaptador do Reservio (cerca de 30 mil letras cada). Uma correção num precisa ir no outro.
-7. **A sincronização do Reservio não olha se a clínica está ativa.** "Integrações ativas" do 12 confere só a integração
-   e `func_reservio`: clínica suspensa ou com contrato cancelado continua sincronizando até os dados serem apagados.
 8. **IA remarca como "cancelou" + "agendou".** Como não há ferramenta de remarcar, o sistema da clínica Enterprise recebe
    dois avisos (`agendou` da nova e `cancelou` da antiga), não `remarcou`. O `docs/api.md` descreve `remarcou` como
    "consulta confirmada mudou de horário".
@@ -229,3 +227,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-092](../decisoes.md#dec-092) · Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31
 - [DEC-099](../decisoes.md#dec-099) · Link de pagamento para a consulta marcada pela equipe, só quando ela pede
 - [DEC-093](../decisoes.md#dec-093) · Importação da agenda por planilha, no molde da DEC-040
+- [DEC-100](../decisoes.md#dec-100) · Reservio só sincroniza clínica ativa

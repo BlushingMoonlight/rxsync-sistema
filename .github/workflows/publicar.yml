@@ -11,14 +11,19 @@ on:
         type: boolean
         default: false
 
+# Só lê o repositório (#97): a publicação fala com o n8n e com o banco pelos segredos, nunca escreve no GitHub.
+permissions:
+  contents: read
+
 concurrency:
   group: publicar
   cancel-in-progress: false
 
 jobs:
   publicar:
-    # Cópias automáticas do n8n ([backup]) não precisam ser publicadas de volta.
-    if: ${{ !contains(github.event.head_commit.message, '[backup]') }}
+    # Cópias automáticas do n8n não precisam ser publicadas de volta. Só pula o commit do robô da cópia (autor
+    # rxsync-backup) com a mensagem começando por [backup] (#96); um commit de pessoa com "[backup]" no texto é publicado.
+    if: ${{ !(github.event_name == 'push' && github.event.head_commit.author.name == 'rxsync-backup' && startsWith(github.event.head_commit.message, '[backup]')) }}
     runs-on: ubuntu-latest
     env:
       N8N_URL: ${{ secrets.N8N_URL }}

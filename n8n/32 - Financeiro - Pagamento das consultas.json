@@ -641,6 +641,30 @@
           "name": "Postgres RXSync"
         }
       }
+    },
+    {
+      "id": "0d3d4733-7e7c-4b5a-8d78-909d4a3bd8d2",
+      "name": "Registrar ação (painel)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        896,
+        -296
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Registro do painel (#102, sql/045): só o nome da ação, a clínica, a pessoa (pela sessão), por onde veio, o IP e o\n-- navegador. Nada do que foi visto ou digitado. Fica 12 meses (o 03 apaga depois).\nSELECT rx_painel_acao($1::text, $2::text, $3::text, $4::text, $5::text, $6::text);",
+        "options": {
+          "queryReplacement": "={{ [ String((($json.r || {}).cliente_id) || ''), String($('Validar pedido (painel)').first().json.sessao || ''), $('Validar pedido (painel)').first().json.acao === 'situacao' ? '' : 'asaas_' + $('Validar pedido (painel)').first().json.acao, $('Validar pedido (painel)').first().json.sessao ? 'sessao' : 'link', String($('Validar pedido (painel)').first().json.ip || ''), String($('Validar pedido (painel)').first().json.user_agent || '') ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
     }
   ],
   "connections": {
@@ -689,6 +713,11 @@
         [
           {
             "node": "Montar pedido ao Asaas (painel)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Registrar ação (painel)",
             "type": "main",
             "index": 0
           }

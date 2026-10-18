@@ -1,0 +1,26 @@
+{
+  "_sobre": "Workflow 20, lead com um e-mail que já tem cadastro (#72 e #70): a linha que já existe é achada pelo e-mail e atualizada (fase inicial), sem criar outra. (antes: psql -c \"SELECT rx_cadastro_novo(jsonb_build_object('email', 'segunda@clinica.test', 'razao_social', 'Nome Antigo', 'status', 'Lead sem aceite', 'ativo', 'NAO'))\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "_evento": "lead",
+        "email": "segunda@clinica.test",
+        "razao_social": "Segunda Clínica",
+        "telefone": "(41) 99999-0002",
+        "produto": "RXSync",
+        "plano": "essencial"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-forwarded-for": "200.100.50.25"
+      }
+    }
+  ],
+  "ate": "Responder",
+  "_espera": [
+    "\"cliente_id\":\"CLI-001\"",
+    "[{\"n\":\"1\",\"razao_social\":\"Segunda Clínica\"}]"
+  ],
+  "_depois_sql": "SELECT count(*) AS n, max(razao_social) AS razao_social FROM cadastro WHERE email = 'segunda@clinica.test'"
+}

@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-100**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-102**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -81,6 +81,8 @@ correspondente.
 | [DEC-052](#dec-052) | n8n fica no sslip.io | vigente | — |
 | [DEC-094](#dec-094) | Link de conexão do WhatsApp com prazo; limite no "reenviar" do painel | vigente (completada pela DEC-097: o código só antes do go-live) | — |
 | [DEC-097](#dec-097) | Entrada do painel com e-mail e senha; o link antigo para quando a clínica cria a senha | vigente | — |
+| [DEC-100](#dec-100) | Reservio só sincroniza clínica ativa | vigente | #68 |
+| [DEC-101](#dec-101) | Sem checagem pública de e-mail na contratação | vigente | #70 |
 | **Documentos legais, preços e projetos** | | | |
 | [DEC-047](#dec-047) | Como mudar a Política e os Termos | vigente | L1, L2, L3, A13 |
 | [DEC-048](#dec-048) | Quem decide o preço é o servidor | vigente | — |
@@ -941,6 +943,36 @@ Onde foi parar cada código usado antes deste registro.
 - **Origem:** plano de login revisado pelo Claude do chat e aprovado pelo Jean, 17/10/2026 (Tarefa 2; respostas 2, 7, 8
   e 9), e o Lote B simplificado pelo Jean, 18/10/2026.
 - **Mapa:** [painel](mapa/painel.md), [clientes](mapa/clientes.md), [site](mapa/site.md), [central](mapa/central.md), [banco](mapa/banco.md), [marketing](mapa/marketing.md)
+
+### DEC-100
+**Reservio só sincroniza clínica ativa**
+- **Data:** 18/10/2026.
+- **Decisão:** o workflow 12 só lê e grava consultas no Reservio (o relógio de 2 minutos e o "Sincronizar agora" do
+  painel) para clínica com `ativo = 'SIM'`. Clínica suspensa, com teste encerrado, com contrato cancelado ou ainda antes
+  do go-live não sincroniza. Conectar e configurar (token, serviço, profissional e horários) continuam valendo antes do
+  go-live, porque não trazem consulta nem paciente.
+- **Por quê:** não continuar coletando dados de pacientes de uma clínica sem contrato vigente ou suspensa (LGPD), nem
+  gastar chamadas ao Reservio sem motivo.
+- **Descartado:** opção b, sincronizar também durante a suspensão para a agenda estar certa quando a clínica pagar.
+- **Situação:** vigente.
+- **Código antigo:** #68.
+- **Origem:** decisão do Jean de 18/10/2026 (opção a da #68).
+- **Mapa:** [atendimento](mapa/atendimento.md)
+
+### DEC-101
+**Sem checagem pública de e-mail na contratação**
+- **Data:** 18/10/2026.
+- **Decisão:** sai a checagem do e-mail ao sair do campo na contratação (`checar_email` do workflow 20 e o aviso do
+  `contratar.html`). O e-mail repetido é tratado no próprio cadastro: o 20 acha a linha pelo e-mail e não deixa
+  sobrescrever quem já avançou. Pedido ao `/cadastro` com `acao` é recusado.
+- **Por quê:** a checagem respondia a qualquer um se um e-mail era (ou foi) cliente da RXSync, o que facilita golpes
+  direcionados.
+- **Descartado:** opção b, manter com limite por IP e resposta genérica; opção c, mandar o aviso por e-mail ao dono do
+  endereço.
+- **Situação:** vigente.
+- **Código antigo:** #70.
+- **Origem:** decisão do Jean de 18/10/2026 (opção a da #70).
+- **Mapa:** [clientes](mapa/clientes.md), [site](mapa/site.md)
 
 ## Documentos legais, preços e projetos
 
