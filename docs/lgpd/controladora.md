@@ -253,6 +253,10 @@ Fornecedores comuns a várias operações:
   contatar" só como resumo HMAC do telefone (DEC-073). Números de WhatsApp da própria RXSync (instâncias `prospec-`),
   com o token de cada instância guardado no banco.
 - **Finalidade:** oferecer a Plataforma; responder; cumprir o pedido de sair; medir e melhorar a abordagem.
+- **Análise sob demanda ("Sugerir melhorias", DEC-098, `sql/043`):** um conjunto de conversas encerradas (no máximo 20)
+  vai para a OpenAI só com o texto limpo (nome do negócio, telefones, e-mails, links e o código do contato trocados por
+  marcas) e o resultado de cada conversa; nada da sugestão fica guardado. Coberto pela Política v13 (seção 3.1 e
+  seção 6). Travado (`prosp_politica_sugestoes = NAO`) até a revisão do balanceamento de 18/10/2026 ser assinada.
 - **Base legal:** legítimo interesse (art. 7º, IX, e art. 10), como publicado na Política v10 (15/10/2026), com o teste
   de balanceamento concluído e assinado pelo Jean em 15/10/2026 ([prospeccao-balanceamento.md](prospeccao-balanceamento.md);
   revisão jurídica: não feita). Escopo: empresas e profissionais que atendem com hora marcada. A base de pacientes das

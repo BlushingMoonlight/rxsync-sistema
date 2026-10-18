@@ -264,6 +264,15 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       if (!/return \[\{ json: \{ simulacao_id: [^}]*\} \}\];\s*$/.test(montar) || /\$\('Porteiro'\)|dados/.test(montar)) erro(`${f}: para o 52 só pode ir o número do pedido de simulação (simulacao_id), nada da página`);
       if (/\.telegram\b|telegram\s*:/.test(no('Depois da simulação').parameters?.jsCode || '')) erro(`${f}: a resposta de teste da IA só vai para a página, nunca para o Telegram`);
     }
+    // Sugerir melhorias (sql/043, DEC-098): o 04 chama o 53 só com o número do pedido que o banco montou (com as conversas já
+    // limpas); a sugestão só vai para a página, nunca para o Telegram.
+    const sug = no('Chamar sugestões (53)');
+    if (sug.name) {
+      if ((sug.parameters?.workflowId || {}).cachedResultName !== '53 - Marketing - Rotinas e medição') erro(`${f}: o nó "Chamar sugestões (53)" só pode chamar o workflow 53`);
+      const montar = no('Montar pedido da sugestão').parameters?.jsCode || '';
+      if (!/return \[\{ json: \{ sugestao_id: [^}]*\} \}\];\s*$/.test(montar) || /\$\('Porteiro'\)|dados/.test(montar)) erro(`${f}: para o 53 só pode ir o número do pedido de sugestão (sugestao_id), nada da página`);
+      if (/\.telegram\b|telegram\s*:/.test(no('Depois da sugestão').parameters?.jsCode || '')) erro(`${f}: a sugestão da IA só vai para a página, nunca para o Telegram`);
+    }
     if (w.nodes.some(n => /\.totp$/i.test(n.type))) erro(`${f}: o 04 não usa mais nó TOTP (DEC-062)`);
     const mandar = no('Mandar código no Telegram'), aviso = no('Avisar no Telegram');
     if (!mandar.name) erro(`${f}: falta o nó "Mandar código no Telegram"`);
@@ -468,5 +477,18 @@ if (base) {
 // Entrada do painel (DEC-097): nenhum e-mail montado pelo banco leva o token do painel (última versão das funções que mandam e-mail).
 for (const nome of ['rx_central_cliente', 'rx_painel_preparar', 'rx_painel'])
   if (/autoedicao\.html\?t=/.test(ultimaFuncao(nome))) erro(`sql/: a última ${nome} ainda monta o link autoedicao.html?t= (a entrada é com e-mail e senha, DEC-097)`);
+// Sugerir melhorias (DEC-098, Política v13, seção 3.1): só com a chave prosp_politica_sugestoes; para a IA vão só o texto
+// limpo (rx_prosp_texto_sem_dados) e o resultado de cada conversa, nunca o nome, o telefone, o código, o nicho ou a cidade do
+// contato; e a tela "Revisar conversas" nunca devolve o telefone.
+{
+  const t = ultimaFuncao('rx_central_prosp_conversas');
+  if (t) {
+    const sugerir = t.slice(t.indexOf('-- prosp_sugerir'));
+    if (!/rx_central_cfg\('prosp_politica_sugestoes'\) <> 'SIM'/.test(sugerir)) erro('sql/: "Sugerir melhorias" precisa conferir a chave prosp_politica_sugestoes (DEC-098)');
+    if (!/rx_prosp_texto_sem_dados\(m\.texto, l\.nome\)/.test(sugerir) || /\bl\.(telefone|nome\s*\|\||cidade|nicho|id\s*\|\||jid)\b/.test(sugerir.replace(/rx_prosp_texto_sem_dados\(m\.texto, l\.nome\)/g, '')))
+      erro('sql/: o pedido de "Sugerir melhorias" só leva o texto limpo e o resultado das conversas (sem nome, telefone, código, nicho ou cidade do contato; DEC-098)');
+    if (/telefone|\bjid\b/.test(t.slice(0, t.indexOf('-- prosp_sugerir')))) erro('sql/: "Revisar conversas" nunca devolve o telefone (DEC-098)');
+  }
+}
 console.log(erros ? `${erros} problema(s).` : `Tudo certo (${nomes.size} workflows).`);
 process.exit(erros ? 1 : 0);

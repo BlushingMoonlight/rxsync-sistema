@@ -1,0 +1,35 @@
+{
+  "_sobre": "Workflow 53 (DEC-098): a IA responde texto solto (fora do JSON). Esperado: \"fora do formato\" e o pedido apagado. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql -f scripts/cenarios/53_sugestoes_dados.sql -c \"INSERT INTO prosp_sugestoes_pedidos (id, campanha_id, conversas, pedido) VALUES (1, 'CMP-0901', 3, jsonb_build_object('model', 'x', 'messages', '[]'::jsonb))\")",
+  "inicio": "Pedido da Central (sugestões)",
+  "itens": [
+    {
+      "sugestao_id": "1"
+    }
+  ],
+  "ate": "Devolver sugestões à Central",
+  "simular": {
+    "Pedir sugestões à OpenAI": [
+      {
+        "statusCode": 200,
+        "body": {
+          "choices": [
+            {
+              "message": {
+                "content": "Achei tudo ótimo!"
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 5
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "fora do formato",
+    "\"pedidos\":0"
+  ],
+  "_depois_sql": "SELECT count(*)::int AS pedidos FROM prosp_sugestoes_pedidos"
+}

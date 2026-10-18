@@ -18,7 +18,7 @@ flowchart TB
   CW -->|mensagem nova| N8N{{n8n<br/>30 workflows}}
   N8N -->|resposta e avisos| CW
   SITE[Site e painel<br/>GitHub Pages] -->|webhooks| N8N
-  N8N <--> PG[(Postgres<br/>89 tabelas)]
+  N8N <--> PG[(Postgres<br/>90 tabelas)]
   N8N --> IA[OpenAI]
   N8N --> MAIL[Resend<br/>e-mail]
   N8N <--> ASA[Asaas<br/>cobrança]
@@ -87,7 +87,7 @@ flowchart LR
 
 | Página | O que tem | Situação |
 |---|---|---|
-| [Banco](banco.md) | As 84 tabelas e as 273 funções do Postgres, quem lê e quem grava cada uma, as ligações entre elas e os prazos de guarda. | pronto |
+| [Banco](banco.md) | As 85 tabelas e as 279 funções do Postgres, quem lê e quem grava cada uma, as ligações entre elas e os prazos de guarda. | pronto |
 | [Sistema](sistema.md) | Workflows 00 a 05: publicação do SQL, alertas de falha, avisos no Telegram e limpeza diária. | pronto |
 | [Central](central.md) | Central RXSync (workflows 04 e 05): entrada com dois fatores, telas, ações, níveis de confirmação, chaves de ligar e desligar, tipos de aviso e prazos. | pronto |
 | [Central: sistema de design](central-design.md) | Seções, navegação, tokens, componentes, interação e acessibilidade da Central redesenhada (DEC-068). | plano aprovado (a página chega no PR do site) |
@@ -105,7 +105,7 @@ flowchart LR
 | O quê | Quantos | Observação |
 |---|---|---|
 | Workflows no n8n | 32 | 31 da RXSync (com o 04 e o 05 da Central, os 50 a 54 da prospecção e o 29 da entrada do painel, DEC-097) e 1 que existe só por um projeto Enterprise (o 42; ver Pontos de atenção). |
-| Tabelas no Postgres | 89 | 84 da RXSync (as da Central, `sql/027` a `sql/041`; as `prosp_*` da prospecção; 5 da entrada do painel, `sql/042`) e 5 temporárias de um projeto Enterprise (`demo_*`). |
+| Tabelas no Postgres | 90 | 85 da RXSync (as da Central, `sql/027` a `sql/041`; as `prosp_*` da prospecção; 5 da entrada do painel, `sql/042`) e 5 temporárias de um projeto Enterprise (`demo_*`). |
 | Funções no Postgres | 208 | 202 da RXSync (2 delas aposentadas; 61 `rx_central_*`; 85 `rx_prosp_*`) e 6 `demo_*`. Mais 2 gatilhos na tabela `agendamentos`, 1 em `aceites_registro` e 2 nas versões e prompts da prospecção. |
 | Páginas do site | 11 | `index`, `contratar`, `teste`, `onboarding`, `conectar`, `autoedicao` (painel), `central/` (Central RXSync), `privacidade` e 3 versões de `termos/`. Mais 14 páginas em `demo/`, de um projeto Enterprise. |
 | Serviços externos | 10 | Evolution API, Chatwoot, OpenAI, Resend, Asaas, Reservio, Telegram, GitHub, BrasilAPI (CEP e CNPJ no `contratar.html`) e SerpAPI (busca no Google Maps da prospecção, workflow 50, desligado). |

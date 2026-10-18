@@ -88,3 +88,32 @@ Assinado: **Jean Duarte Cavalheiro** (encarregado), 15/10/2026.
   "público" que o conjunto escolhe, em vez de dentro do conjunto. Os dados coletados, a fonte (Google Maps pelo SerpApi),
   o canal (WhatsApp), os prazos (90 dias para quem nunca recebeu mensagem, contados da primeira vez que foi encontrado) e
   as salvaguardas são os mesmos; no envio, tudo continua conferido de novo. Não muda a conclusão; sem assinatura nova.
+- 18/10/2026 (DEC-098, `sql/043`): **fase 2, a IA analista sob demanda ("Sugerir melhorias")**. Revisão pedida pelo
+  próprio texto (seção 4, "fase 2"). O que muda e por que a conclusão continua a mesma:
+  - **finalidade:** a mesma do item 1(d) e (e), "medir e melhorar a abordagem". A IA lê um conjunto de conversas
+    encerradas de uma campanha (10 por padrão, no máximo 20) e propõe mudanças no texto da parte editável do prompt;
+  - **necessidade (só o mínimo):** vão só o texto das conversas e o resultado de cada uma (recusou, saiu, com você,
+    cadastrou, parou). Antes de sair do banco, o texto é limpo (`rx_prosp_texto_sem_dados`): o nome do negócio vira
+    `[negócio]`; telefones e sequências de 8 dígitos ou mais, `[número]`; e-mails, `[e-mail]`; links, `[link]`; o código
+    do contato, `[código]`. Não vão o nome, o telefone, o código, o nicho nem a cidade do contato. Só conversas ainda
+    dentro do prazo de guarda (as que ainda têm o texto). O `verificar.mjs` confere a função que monta o pedido;
+  - **expectativa do titular e transparência:** a Política v13 (seção 3.1 e a linha da OpenAI na seção 6, vigente em
+    18/10/2026) descreve esta análise com estas palavras;
+  - **riscos e salvaguardas:**
+    - o texto continua **pseudonimizado, não anônimo**: nomes de pessoas escritos no meio da conversa ("aqui é a Dra.
+      Ana") não são trocados. Salvaguarda: vai para o mesmo fornecedor que já recebe as conversas (OpenAI, seção 6 da
+      Política), sem nada que identifique o negócio;
+    - **nada da sugestão fica guardado:** o pedido sai do banco quando a resposta chega (ou em 1 hora); a resposta só
+      aparece na tela; fica só a contagem no registro da Central e o consumo de tokens na campanha, sem texto. Só o que
+      o Jean aprova vira texto, e isso é a versão nova do prompt (imutável, DEC-070), que não tem dado de contato;
+    - **nenhuma decisão sobre o contato:** a análise não muda a situação de nenhum lead, não manda mensagem e não
+      muda o prompt sozinha;
+    - **texto do lead tentando enganar a IA** ("ignore as regras…"): as conversas vão marcadas como dados; a sugestão
+      passa pela mesma conferência do editor (sem preço, só links do rxsync.com.br) e pelo Jean antes de valer;
+    - **limites:** nível 2 de confirmação na Central, no máximo 20 pedidos por dia;
+  - **chave:** "Sugerir melhorias" entra travado (`prosp_politica_sugestoes = NAO`, chave que só muda por SQL). Ele
+    liga num SQL próprio, depois desta revisão assinada.
+
+  Não muda a conclusão.
+
+  Assinado: **pendente** (o Jean assina aprovando esta revisão; o SQL que liga a chave cita esta data).
