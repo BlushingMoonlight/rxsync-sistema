@@ -1,0 +1,21 @@
+{
+  "_sobre": "Workflow 30, /link-pagamento (#83): a linha é achada no banco pelo cliente_id e pelo e-mail (sem ler a tabela inteira) e o link volta pronto, com o nome do plano pela rx_plano. (antes: psql -c \"INSERT INTO cadastro (cliente_id, plano, ativo, email, status, _ciclo, valor_mensal, asaas_link) VALUES ('CLI-LNK-1', 'Gestao', 'NAO', 'link@clinica.test', 'Aceite registrado', 'mensal', '599', 'https://sandbox.asaas.com/c/teste')\")",
+  "inicio": "Link de pagamento",
+  "itens": [
+    {
+      "body": {
+        "cliente_id": "CLI-LNK-1",
+        "email": "link@clinica.test"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Responder link",
+  "_espera": [
+    "\"pronto\":true",
+    "https://sandbox.asaas.com/c/teste",
+    "Plano Gestão Inteligente mensal"
+  ]
+}

@@ -194,25 +194,20 @@ flowchart LR
 
 Só anotações; nada foi corrigido.
 
-1. **Leituras da tabela inteira.** 20 (cada chamada), 30 (`/link-pagamento` e webhook do Asaas) e 23 e 25 (FAQ) leem
-   todas as linhas e filtram no código. Funciona hoje; fica lento com muitas clínicas.
-2. **A versão dos termos vem do navegador.** O 20 grava `versao_termos` como veio e monta o link `termos/<versão>.html`
+1. 2. **A versão dos termos vem do navegador.** O 20 grava `versao_termos` como veio e monta o link `termos/<versão>.html`
    sem conferir se o arquivo existe.
-3. **Três listas de ações do painel.** O Porteiro do 24, o roteamento do 24 e o mapa `PAINEL` do 26 precisam andar
+1. **Três listas de ações do painel.** O Porteiro do 24, o roteamento do 24 e o mapa `PAINEL` do 26 precisam andar
    juntos. O `verificar.mjs` confere os dois primeiros; o do 26 não.
-4. **Nomes antigos e enganosos.** O "Montar FAQ" do 22 fala do workflow "Onboarding - Go-live" (hoje 23). No 31, a saída
-   que apaga os dados se chama `lembrar_exclusao`. A nota do 25 diz que a exclusão apaga "agenda e horários"; desde o
-   `sql/026` apaga tudo da clínica.
-5. **Gatilhos sem intervalo escrito.** "De 5 em 5 minutos" (23) e "De hora em hora" (25) não têm o intervalo no
+4. 5. **Gatilhos sem intervalo escrito.** "De 5 em 5 minutos" (23) e "De hora em hora" (25) não têm o intervalo no
    parâmetro e dependem do padrão do n8n.
-6. **Asaas no sandbox** em 24 e 25 (ver [README](README.md), ponto 3).
-7. **Plano Enterprise da RXSync:** hoje o único sistema ligado à API, segundo o `docs/api.md`, é o painel de um projeto
+2. **Asaas no sandbox** em 24 e 25 (ver [README](README.md), ponto 3).
+3. **Plano Enterprise da RXSync:** hoje o único sistema ligado à API, segundo o `docs/api.md`, é o painel de um projeto
     Enterprise.
-8. **Token do painel ainda com `Math.random`.** O 22 passou a sortear o `token_conexao` no banco (DEC-065), mas o 23
+4. **Token do painel ainda com `Math.random`.** O 22 passou a sortear o `token_conexao` no banco (DEC-065), mas o 23
     ainda gera o `token_autoedicao` com `Math.random`. O "token novo do painel" pela Central já usa o banco.
-9. **Regras de cada campo em dois lugares.** O 24 ("Validar e montar") e a `rx_central_validar` (`sql/029`, Central)
+5. **Regras de cada campo em dois lugares.** O 24 ("Validar e montar") e a `rx_central_validar` (`sql/029`, Central)
     têm as mesmas regras; mudou uma, muda a outra (decisão I).
-10. **O link antigo do painel ainda abre** até a clínica criar a senha (transição da DEC-097, 2 clínicas). O fim do
+6. **O link antigo do painel ainda abre** até a clínica criar a senha (transição da DEC-097, 2 clínicas). O fim do
     `?t=` (o 24, o 12, o 13 e o 32 aceitando só a sessão do painel) vem num PR pequeno quando o Jean confirmar.
 
 ## Decisões

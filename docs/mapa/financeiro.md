@@ -150,26 +150,22 @@ flowchart LR
 
 ## Pontos de atenção
 
-Só anotações; nada foi corrigido (o ponto 2 cresceu com a DEC-064).
+Só anotações; nada foi corrigido. Os preços em vários lugares (#79) e a leitura do cadastro inteiro (#83) saíram em 18/10/2026.
 
 1. **Ainda no sandbox do Asaas.** O endereço está fixo em 6 nós (30 "Quem cobrar" e "Entender evento", 31 "Config" e
    "Montar pedido (Asaas)", 24 "Achar pelo token", 25 "Classificar") e a credencial se chama "Asaas Sandbox". A nota "Sair do sandbox" do 30
    tem a lista do que trocar.
-2. **Preços em cinco lugares.** O `README.md` do repositório diz que os preços ficam em dois lugares (`contratar.html` e o
-   nó "Montar linha" do 20), mas o 24 ("Preparar assinatura") e a `rx_preco_oficial` (`sql/029`, Central) têm cópias
-   para a troca de plano, e o `index.html` também mostra ([#79](https://github.com/BlushingMoonlight/rxsync-sistema/issues/79)).
-3. **Leitura do cadastro inteiro.** `/link-pagamento` e o webhook do Asaas leem todas as linhas a cada chamada.
-4. **Nota fiscal desligada.** `NFSE.ativo` está desligado em "Quem cobrar" e "Entender evento"; ligar exige mexer nos
+2. 3. 4. **Nota fiscal desligada.** `NFSE.ativo` está desligado em "Quem cobrar" e "Entender evento"; ligar exige mexer nos
    dois.
-5. **Nome do aviso de dinheiro ainda não visto.** O 30 aceita `PAYMENT_RECEIVED_IN_CASH` pelo nome exato; se o Asaas
+2. **Nome do aviso de dinheiro ainda não visto.** O 30 aceita `PAYMENT_RECEIVED_IN_CASH` pelo nome exato; se o Asaas
    mandar outro nome no teste do sandbox, nada é marcado como pago pelo aviso (o `PAYMENT_RECEIVED`, se vier, continua
    marcando como antes). Conferir no teste antes de ligar `editar_cobranca`.
-6. **Foto de até 20 cobranças.** A foto lê as 20 últimas cobranças de cada clínica; cobrança mais antiga não aparece na
+3. **Foto de até 20 cobranças.** A foto lê as 20 últimas cobranças de cada clínica; cobrança mais antiga não aparece na
    Central.
-7. **Aviso do Asaas da clínica fica lá depois do fim do contrato.** O `rx_clinica_apagar` apaga a chave; sem ela, o 32
+4. **Aviso do Asaas da clínica fica lá depois do fim do contrato.** O `rx_clinica_apagar` apaga a chave; sem ela, o 32
    não consegue apagar o aviso no Asaas da clínica. Os avisos que chegarem são recusados (401). A clínica pode apagar em
    Asaas › Integrações › Webhooks.
-8. **Link do Asaas criado com o valor do momento.** Se a clínica muda o valor do tipo depois de o link ser criado, o
+5. **Link do Asaas criado com o valor do momento.** Se a clínica muda o valor do tipo depois de o link ser criado, o
     link antigo continua com o valor antigo até a rotina ou a próxima consulta (o `rx_pagamento_dados` só reaproveita o
     link com o mesmo valor).
 

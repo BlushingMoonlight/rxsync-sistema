@@ -1,0 +1,44 @@
+{
+  "_sobre": "Workflow 10, FAQ da clínica (#83): só as perguntas da clínica entram no prompt — as do marcador onb-<cliente>- (mesmo desligadas, como no teste) e as ligadas de uma das caixas dela (a da conversa, a atual, a do WhatsApp e a de teste), sem repetir a pergunta. A de outra clínica, a desligada da caixa e a repetida ficam de fora. Este cenário foi rodado antes e depois da mudança do \"Buscar FAQ\" (que passou a filtrar no banco) e a saída é a mesma. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"INSERT INTO faq (row_number, inbox_id, ativo, pergunta, resposta, categoria) VALUES (9001, '', 'NAO', 'Vocês atendem sábado?', 'Sim, das 8h às 12h.', 'onb-pag-ess-1'), (9002, '8', 'SIM', 'Tem estacionamento?', 'Sim, no subsolo.', 'geral'), (9003, '8', 'NAO', 'Pergunta desligada', 'Não deve aparecer.', 'geral'), (9004, '99', 'SIM', 'Pergunta de outra clínica', 'Não deve aparecer.', 'onb-pag-ges-1'), (9005, '7', 'SIM', 'tem estacionamento?', 'Repetida: não deve aparecer.', 'geral'), (9006, '7', 'SIM', 'Aceitam convênio?', 'Só particular.', 'geral')\")",
+  "inicio": "Buscar FAQ",
+  "itens": [
+    {}
+  ],
+  "ate": "Juntar FAQ",
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "pag-ess",
+        "inbox_id": "7",
+        "inbox_id_whatsapp": "8",
+        "inbox_id_teste": "",
+        "numeros_sem_ia": "",
+        "whatsapp_alerta": ""
+      }
+    ],
+    "Webhook": [
+      {
+        "body": {
+          "inbox": {
+            "id": 8
+          },
+          "conversation": {
+            "id": 1,
+            "meta": {
+              "sender": {
+                "phone_number": "+5511977771001"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"faq\":\"- Vocês atendem sábado? => Sim, das 8h às 12h.\\n- Tem estacionamento? => Sim, no subsolo.\\n- Aceitam convênio? => Só particular.\""
+  ],
+  "_nao_espera": [
+    "Não deve aparecer",
+    "Repetida"
+  ]
+}

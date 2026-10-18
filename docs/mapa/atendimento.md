@@ -181,30 +181,19 @@ flowchart LR
 
 Só anotações; nada foi corrigido.
 
-1. **Comentário errado no 10.** O nó "É o dono?" diz que a mensagem do dono vai "para o assistente de gestão
-   (workflow 10)"; quem atende é o workflow 13.
-2. **A FAQ inteira é lida a cada mensagem.** O nó "Buscar FAQ" do 10 faz `SELECT * FROM faq` (todas as clínicas) e
-   filtra no código. Com muitas clínicas, cada mensagem fica mais lenta.
-3. **Limite de "informações extras" por nome exato do plano.** A `rx_recursos` (antes, o 10 e o 24) usa
-   `{Essencial: 500, Gestao: 2000, Enterprise: 10000}` pelo nome exato, e 500 para os outros; o resto do sistema compara
-   pelo começo do nome. Um plano gravado como "Gestão Inteligente" ou "Enterprise X" cai para 500 letras, a não ser que
-   a clínica tenha um `limite_info_extra` próprio (Central).
-4. **Uma leitura a mais por mensagem.** A `rx_recursos` roda junto com o "Ler cadastro" do 10 (uma consulta pequena
+1. 2. 3. 4. **Uma leitura a mais por mensagem.** A `rx_recursos` roda junto com o "Ler cadastro" do 10 (uma consulta pequena
     em `recursos_liberados`, pelo índice); não muda o número de chamadas ao banco.
-5. **Oferta de vaga devolvida pela metade no 11.** "Expirar ofertas" e "Devolver à fila" voltam a pessoa para a fila sem
+1. **Oferta de vaga devolvida pela metade no 11.** "Expirar ofertas" e "Devolver à fila" voltam a pessoa para a fila sem
    limpar `vaga_medico_id` e `vaga_tipo_id` (o `recusar_vaga` do 10 limpa). Não achei quem leia esses campos com a
    oferta vencida, mas os dois caminhos fazem coisas diferentes.
-6. **A regra do "SAIR" está em dois lugares.** O 11 ("Pode enviar a pesquisa?") e o 14 ("Decidir envio") têm cada um a
+2. **A regra do "SAIR" está em dois lugares.** O 11 ("Pode enviar a pesquisa?") e o 14 ("Decidir envio") têm cada um a
    sua lista de frases de "parar"; o próprio comentário do 11 diz "a mesma regra do workflow 14".
-7. **Código do Reservio duplicado no 12.** "Executar ação" (painel) e "Sincronizar" (a cada 2 min) têm cada um uma
+3. **Código do Reservio duplicado no 12.** "Executar ação" (painel) e "Sincronizar" (a cada 2 min) têm cada um uma
    cópia inteira do adaptador do Reservio (cerca de 30 mil letras cada). Uma correção num precisa ir no outro.
-8. **IA remarca como "cancelou" + "agendou".** Como não há ferramenta de remarcar, o sistema da clínica Enterprise recebe
+4. **IA remarca como "cancelou" + "agendou".** Como não há ferramenta de remarcar, o sistema da clínica Enterprise recebe
    dois avisos (`agendou` da nova e `cancelou` da antiga), não `remarcou`. O `docs/api.md` descreve `remarcou` como
    "consulta confirmada mudou de horário".
-9. **Notas desatualizadas.** A nota do 12 manda rodar `integracao_agenda.sql` (hoje `sql/historico/09`).
-10. **Memória do resumo do dia.** O "uma vez por dia" do resumo do 13 fica só na memória do workflow (ver
-    [sistema.md](sistema.md), ponto 4).
-
+9. 10. 
 ## Decisões
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
@@ -228,3 +217,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-099](../decisoes.md#dec-099) · Link de pagamento para a consulta marcada pela equipe, só quando ela pede
 - [DEC-093](../decisoes.md#dec-093) · Importação da agenda por planilha, no molde da DEC-040
 - [DEC-100](../decisoes.md#dec-100) · Reservio só sincroniza clínica ativa
+- [DEC-102](../decisoes.md#dec-102) · Plano numa regra só (rx_plano): vazio ou desconhecido é Essencial; descer desliga os botões do Gestão

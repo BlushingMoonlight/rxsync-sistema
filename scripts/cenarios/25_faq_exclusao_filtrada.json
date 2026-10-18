@@ -1,0 +1,22 @@
+{
+  "_sobre": "Workflow 25, FAQ da clínica que está sendo apagada (#83): só as linhas do marcador onb-<cliente>- dela, sem ler a tabela inteira. (antes: psql -c \"INSERT INTO faq (row_number, inbox_id, ativo, pergunta, resposta, categoria) VALUES (9101, '', 'NAO', 'P1', 'R1', 'onb-pag-ess-1'), (9102, '', 'NAO', 'P2', 'R2', 'onb-pag-ges-1'), (9103, '', 'NAO', 'P3', 'R3', 'onb-pag-ess-2')\")",
+  "inicio": "Ler FAQ (exclusão)",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Classificar": [
+      {
+        "acao": "expurgar",
+        "cliente_id": "pag-ess"
+      }
+    ]
+  },
+  "ate": "Achar FAQ para apagar",
+  "_espera": [
+    "[{\"categoria\":\"onb-pag-ess-1\"},{\"categoria\":\"onb-pag-ess-2\"}]"
+  ],
+  "_nao_espera": [
+    "onb-pag-ges-1"
+  ]
+}

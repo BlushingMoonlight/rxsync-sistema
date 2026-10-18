@@ -1,0 +1,22 @@
+{
+  "_sobre": "Workflow 30, /link-pagamento com o e-mail errado (#83): nenhuma linha bate, mas a resposta sai (\"não pronto\") e nada do cadastro vaza. (antes: psql -c \"INSERT INTO cadastro (cliente_id, plano, ativo, email, status, _ciclo, valor_mensal, asaas_link) VALUES ('CLI-LNK-1', 'Gestao', 'NAO', 'link@clinica.test', 'Aceite registrado', 'mensal', '599', 'https://sandbox.asaas.com/c/teste')\")",
+  "inicio": "Link de pagamento",
+  "itens": [
+    {
+      "body": {
+        "cliente_id": "CLI-LNK-1",
+        "email": "outro@clinica.test"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Responder link",
+  "_espera": [
+    "\"pronto\":false"
+  ],
+  "_nao_espera": [
+    "sandbox.asaas.com"
+  ]
+}

@@ -113,12 +113,10 @@ Só anotações; nada foi corrigido.
    o 42 recebe os mesmos eventos (as telas do app mantêm os mesmos ids, mais `#alcool` e `#revista`, que são novas).
 2. **`/email-recebido` sem autenticação.** Qualquer um pode chamar, mas o 41 só confia no que busca no próprio Resend
    pelo `email_id`.
-3. **Nota desatualizada no 40.** Manda rodar `mini_teste.sql` antes de ativar (hoje `sql/historico/08`).
-4. **A limpeza de 90 dias do mini teste depende de chegarem testes novos** (ver [sistema.md](sistema.md), ponto 3).
-5. **Comentários do site com a numeração antiga.** O `contratar.html` chama o workflow de cobrança de "8/9" (hoje 30).
-6. **O site promete o que o código só faz no Enterprise.** No card do Gestão Inteligente, "Em breve: agenda integrada ao
+3. 4. **A limpeza de 90 dias do mini teste depende de chegarem testes novos** (ver [sistema.md](sistema.md), ponto 3).
+5. 6. **O site promete o que o código só faz no Enterprise.** No card do Gestão Inteligente, "Em breve: agenda integrada ao
    seu sistema de gestão (com API aberta)"; a API (workflow 26) só aceita o plano Enterprise. Ver [planos.md](planos.md).
-7. **Bibliotecas de fora resolvidas (#93).** O `conectar.html` e as outras páginas usam o CSS do Tailwind gerado e o
+3. **Bibliotecas de fora resolvidas (#93).** O `conectar.html` e as outras páginas usam o CSS do Tailwind gerado e o
    Lucide 0.468.0 guardados no próprio site (`assets/vendor/`); nenhuma página carrega script de outro endereço, a não
    ser o Google Analytics e o chat do Chatwoot (index, contratar, onboarding, conectar).
 

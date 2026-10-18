@@ -456,25 +456,23 @@ Só anotações; nada foi corrigido.
 9. **Datas em texto e em formatos diferentes no `cadastro`.** `data_aceite` é gravada como `dd/mm/aaaa, hh:mm:ss` (20)
    e `trial_fim`, `expurgo_em` etc. como `AAAA-MM-DD`; o 25 aceita os dois formatos, mas qualquer código novo precisa
    lembrar disso.
-10. **Cabeçalhos do `sql/historico` desatualizados.** "Usada pelos workflows ..." não inclui os workflows mais novos
-    (ex.: `uso_mensagens` também é gravada pelo 14 e pelo 28; `agendamentos` também é lida pelo 03, 14 e 26).
-11. **`BEGIN`/`COMMIT` no histórico.** O `sql/historico/10_feriados.sql` usa `BEGIN`/`COMMIT`, o que o `CLAUDE.md` pede
+10. 11. **`BEGIN`/`COMMIT` no histórico.** O `sql/historico/10_feriados.sql` usa `BEGIN`/`COMMIT`, o que o `CLAUDE.md` pede
     para evitar (a pasta não roda pela publicação, e o `aplicar_sql.mjs` tira essas linhas soltas).
-12. **Só por um projeto Enterprise:** as tabelas `demo_config`, `demo_dispositivos`, `demo_escopo`, `demo_eventos` e
+10. **Só por um projeto Enterprise:** as tabelas `demo_config`, `demo_dispositivos`, `demo_escopo`, `demo_eventos` e
     `demo_respostas` e as funções `demo_gravar_eventos`, `demo_salvar`, `demo_ler`, `demo_texto`, `demo_codigo` e
     `demo_usuario` (`sql/025`, workflow 42). Não detalhadas.
-13. **Funções reescritas pelo `sql/029`.** `rx_modo_medicos`, `rx_api_chave_criar`, `rx_api_autorizar`,
+11. **Funções reescritas pelo `sql/029`.** `rx_modo_medicos`, `rx_api_chave_criar`, `rx_api_autorizar`,
     `rx_aviso_destino_definir`, `rx_aviso_ligado`, `rx_api_mensagem`, `rx_central`, `rx_central_tela_cliente` e
     `rx_central_limpar` têm a versão valendo no `sql/029`, não no arquivo onde nasceram. Quem for mexer nelas parte do 029.
-14. **`rx_clinica_apagar` não conhece as tabelas novas.** A foto do Asaas e as liberações de recurso saem pelo 03
+12. **`rx_clinica_apagar` não conhece as tabelas novas.** A foto do Asaas e as liberações de recurso saem pelo 03
     (`rx_central_limpar`) quando a clínica fica com os dados apagados, não na hora da exclusão (até 1 dia depois).
-15. **`rx_central` e os níveis reescritos pelo `sql/031`.** `rx_central`, `rx_central_niveis`, `rx_central_nivel` e
+13. **`rx_central` e os níveis reescritos pelo `sql/031`.** `rx_central`, `rx_central_niveis`, `rx_central_nivel` e
     `rx_central_conferir_nivel` têm a versão valendo no `sql/031` (cópia do `sql/030` com a prospecção). Quem for mexer
     nelas parte do 031.
-16. **`rx_central_prosp` reescrita pelo `sql/032`** (cópia do 031 com o motor). Quem for mexer nela parte do 032.
-17. **Limpeza da prospecção só com o 53 ligado.** O 53 chega desligado: até ligar, `prosp_numeros_pedidos` e `prosp_avisos`
+14. **`rx_central_prosp` reescrita pelo `sql/032`** (cópia do 031 com o motor). Quem for mexer nela parte do 032.
+15. **Limpeza da prospecção só com o 53 ligado.** O 53 chega desligado: até ligar, `prosp_numeros_pedidos` e `prosp_avisos`
     crescem devagar (pedidos da Central e avisos) e nenhum prazo de lead corre (não há leads com o motor desligado).
-18. **Funções da prospecção reescritas pelo `sql/036`** (Públicos, DEC-088): as 20 da lista acima ("Também valem as do 036"). Quem for mexer nelas parte do 036.
+16. **Funções da prospecção reescritas pelo `sql/036`** (Públicos, DEC-088): as 20 da lista acima ("Também valem as do 036"). Quem for mexer nelas parte do 036.
 
 ## Decisões
 

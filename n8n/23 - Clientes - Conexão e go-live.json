@@ -682,8 +682,10 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT * FROM faq ORDER BY row_number;",
-        "options": {}
+        "query": "-- #83: só as linhas do onboarding desta clínica (marcador onb-<cliente>-), em vez da tabela inteira. Volta sempre ao\n-- menos uma linha (vazia quando não há FAQ; o \"Achar FAQ do cliente\" avisa).\nSELECT f.* FROM (SELECT 1) AS um LEFT JOIN faq f ON left(f.categoria, length($1::text)) = $1::text AND $1::text <> 'onb--'\nORDER BY f.row_number;",
+        "options": {
+          "queryReplacement": "={{ [ 'onb-' + String($('Resolver inbox').first().json.cliente_id || '').trim() + '-' ] }}"
+        }
       },
       "credentials": {
         "postgres": {
@@ -1431,7 +1433,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT * FROM cadastro WHERE upper(btrim(ativo)) = 'SIM' AND COALESCE(btrim(data_golive), '') <> '' AND COALESCE(btrim(instancia_evolution), '') <> '' AND btrim(status) IN ('Ativo', 'Em teste') AND (COALESCE(btrim(inbox_id_whatsapp), '') = '' OR btrim(inbox_id) = btrim(inbox_id_whatsapp)) ORDER BY row_number;",
+        "query": "-- #84 (sql/046): o estado da última checagem vem do banco (estado_workflows), não da memória do workflow.\nSELECT c.*, (SELECT e.valor FROM estado_workflows e WHERE e.workflow = '23_conexao' AND e.chave = c.cliente_id) AS _conexao FROM cadastro c WHERE upper(btrim(ativo)) = 'SIM' AND COALESCE(btrim(data_golive), '') <> '' AND COALESCE(btrim(instancia_evolution), '') <> '' AND btrim(status) IN ('Ativo', 'Em teste') AND (COALESCE(btrim(inbox_id_whatsapp), '') = '' OR btrim(inbox_id) = btrim(inbox_id_whatsapp)) ORDER BY row_number;",
         "options": {}
       },
       "credentials": {
@@ -1451,7 +1453,7 @@
         2208
       ],
       "parameters": {
-        "jsCode": "// Quem vigiar: cliente no ar, com a assistente ligada e atendendo pelo WhatsApp\n// (não vigia quem está no ambiente de teste do site, onde a instância pode estar desligada de propósito).\nconst t = v => String(v == null ? '' : v).trim();\nreturn $input.all().map(i => i.json)\n  .filter(l => l && l.cliente_id && t(l.ativo).toUpperCase() === 'SIM' && t(l.data_golive) && t(l.instancia_evolution)\n    && ['Ativo', 'Em teste'].includes(t(l.status))\n    && (!t(l.inbox_id_whatsapp) || t(l.inbox_id) === t(l.inbox_id_whatsapp)))\n  .map(l => ({ json: { cliente_id: t(l.cliente_id), nome: t(l.nome_exibicao) || t(l.cliente_id), instancia: t(l.instancia_evolution),\n                       numero: t(l.numero_whatsapp), email: t(l.email), alerta: t(l.whatsapp_alerta) } }));"
+        "jsCode": "// Quem vigiar: cliente no ar, com a assistente ligada e atendendo pelo WhatsApp\n// (não vigia quem está no ambiente de teste do site, onde a instância pode estar desligada de propósito).\nconst t = v => String(v == null ? '' : v).trim();\nreturn $input.all().map(i => i.json)\n  .filter(l => l && l.cliente_id && t(l.ativo).toUpperCase() === 'SIM' && t(l.data_golive) && t(l.instancia_evolution)\n    && ['Ativo', 'Em teste'].includes(t(l.status))\n    && (!t(l.inbox_id_whatsapp) || t(l.inbox_id) === t(l.inbox_id_whatsapp)))\n  .map(l => ({ json: { cliente_id: t(l.cliente_id), nome: t(l.nome_exibicao) || t(l.cliente_id), instancia: t(l.instancia_evolution),\n                       numero: t(l.numero_whatsapp), email: t(l.email), alerta: t(l.whatsapp_alerta),\n                       _conexao: l._conexao || null } }));"
       }
     },
     {
@@ -1494,7 +1496,7 @@
         2208
       ],
       "parameters": {
-        "jsCode": "// Compara com a última checagem (memória do próprio workflow) e só avisa quando o estado MUDA.\n// Caiu: depois de 2 checagens seguidas fora do ar (20 min), para não avisar por oscilação. Voltou: na hora.\n// A memória só é guardada em execução de produção (workflow ativo), não em teste manual.\nconst mem = $getWorkflowStaticData('global');\nmem.conexao = mem.conexao || {};\nconst clientes = $('Quem vigiar').all().map(i => i.json);\nconst estados = $input.all().map(i => i.json);\nconst agoraBR = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });\nconst vivos = new Set();\nconst saida = [];\nclientes.forEach((c, k) => {\n  vivos.add(c.cliente_id);\n  const r = estados[k] || {};\n  const estado = String(r?.instance?.state || r?.state || (r?.error ? 'erro' : '') || 'desconhecido').toLowerCase();\n  const s = mem.conexao[c.cliente_id] || { falhas: 0, avisado: false, desde: '' };\n  if (estado === 'open') {\n    if (s.avisado) saida.push({ json: { ...c, evento: 'voltou', estado, desde: s.desde, agora: agoraBR } });\n    mem.conexao[c.cliente_id] = { falhas: 0, avisado: false, desde: '' };\n    return;\n  }\n  s.falhas += 1;\n  if (!s.desde) s.desde = agoraBR;\n  if (s.falhas >= 2 && !s.avisado) { s.avisado = true; saida.push({ json: { ...c, evento: 'caiu', estado, desde: s.desde, agora: agoraBR } }); }\n  mem.conexao[c.cliente_id] = s;\n});\nfor (const id of Object.keys(mem.conexao)) if (!vivos.has(id)) delete mem.conexao[id];   // saiu do ar de propósito\nreturn saida;"
+        "jsCode": "// Compara com a última checagem e só avisa quando o estado MUDA. Caiu: depois de 2 checagens seguidas fora do ar (20 min),\n// para não avisar por oscilação. Voltou: na hora.\n// A última checagem vem do banco (#84, estado_workflows, lida no \"Ler cadastros (vigia)\") e o estado novo é gravado no\n// \"Gravar estado da conexão\": publicar o workflow de novo não faz a vigia \"esquecer\" quem estava fora do ar.\nconst clientes = $('Quem vigiar').all().map(i => i.json);\nconst estados = $input.all().map(i => i.json);\nconst agoraBR = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });\nconst novo = {};\nconst avisos = [];\nclientes.forEach((c, k) => {\n  const r = estados[k] || {};\n  const estado = String(r?.instance?.state || r?.state || (r?.error ? 'erro' : '') || 'desconhecido').toLowerCase();\n  const { _conexao, ...dados } = c;\n  const s = Object.assign({ falhas: 0, avisado: false, desde: '' }, _conexao || {});\n  if (estado === 'open') {\n    if (s.avisado) avisos.push({ ...dados, evento: 'voltou', estado, desde: s.desde, agora: agoraBR });\n    novo[c.cliente_id] = { falhas: 0, avisado: false, desde: '' };\n    return;\n  }\n  s.falhas += 1;\n  if (!s.desde) s.desde = agoraBR;\n  if (s.falhas >= 2 && !s.avisado) { s.avisado = true; avisos.push({ ...dados, evento: 'caiu', estado, desde: s.desde, agora: agoraBR }); }\n  novo[c.cliente_id] = s;\n});\nreturn [{ json: { estados: novo, avisos } }];"
       }
     },
     {
@@ -1504,7 +1506,7 @@
       "typeVersion": 4.2,
       "onError": "continueRegularOutput",
       "position": [
-        -2016,
+        -1568,
         2208
       ],
       "parameters": {
@@ -1546,7 +1548,7 @@
         1872
       ],
       "parameters": {
-        "content": "## Vigiar conexão (F2)\nA cada 10 minutos confere o WhatsApp de cada cliente no ar. Se ficar desconectado em 2 checagens seguidas, avisa no Telegram; quando voltar, avisa de novo. Só avisa na mudança, nunca repete.\n\nA memória fica no próprio workflow e só funciona com ele **ativo** (em teste manual não guarda).",
+        "content": "## Vigiar conexão (F2)\nA cada 10 minutos confere o WhatsApp de cada cliente no ar. Se ficar desconectado em 2 checagens seguidas, avisa no Telegram; quando voltar, avisa de novo. Só avisa na mudança, nunca repete.\n\nO estado de cada clínica fica no banco (tabela `estado_workflows`, #84): publicar o workflow de novo não apaga.",
         "height": 300,
         "width": 760,
         "color": 5
@@ -1646,6 +1648,42 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
+      }
+    },
+    {
+      "id": "49b370a0-1dff-44d3-a079-563bc3a3902c",
+      "name": "Gravar estado da conexão",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -2016,
+        2208
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- #84 (sql/046): grava o estado de cada clínica vigiada e apaga o de quem saiu da vigia (saiu do ar de propósito).\nWITH e AS (SELECT key AS chave, value AS valor FROM jsonb_each($1::jsonb)),\nd AS (DELETE FROM estado_workflows w WHERE w.workflow = '23_conexao' AND NOT EXISTS (SELECT 1 FROM e WHERE e.chave = w.chave) RETURNING 1),\nu AS (INSERT INTO estado_workflows (workflow, chave, valor, atualizado_em) SELECT '23_conexao', chave, valor, now() FROM e\n      ON CONFLICT (workflow, chave) DO UPDATE SET valor = EXCLUDED.valor, atualizado_em = now() RETURNING 1)\nSELECT (SELECT count(*) FROM u) AS gravados, (SELECT count(*) FROM d) AS apagados;",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json.estados || {}) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "8e0e0226-02ba-408d-9fc7-e003da161f7a",
+      "name": "Separar avisos (conexão)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1792,
+        2208
+      ],
+      "parameters": {
+        "jsCode": "// Um item por aviso (caiu ou voltou), para o \"Notificar (conexão)\".\nreturn ($('Mudou a conexão?').first().json.avisos || []).map(a => ({ json: a }));"
       }
     }
   ],
@@ -2317,7 +2355,7 @@
       "main": [
         [
           {
-            "node": "Notificar (conexão)",
+            "node": "Gravar estado da conexão",
             "type": "main",
             "index": 0
           }
@@ -2358,6 +2396,28 @@
         [
           {
             "node": "Responder (só pelo painel)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar estado da conexão": {
+      "main": [
+        [
+          {
+            "node": "Separar avisos (conexão)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar avisos (conexão)": {
+      "main": [
+        [
+          {
+            "node": "Notificar (conexão)",
             "type": "main",
             "index": 0
           }
