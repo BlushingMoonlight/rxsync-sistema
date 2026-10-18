@@ -2015,11 +2015,11 @@
       "name": "Criar link no Asaas (32)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.1,
+      "onError": "continueRegularOutput",
       "position": [
         1344,
         2640
       ],
-      "onError": "continueRegularOutput",
       "parameters": {
         "source": "database",
         "workflowId": {
@@ -2130,11 +2130,11 @@
       "name": "Buscar contato (equipe)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
       "position": [
         2240,
         2960
       ],
-      "onError": "continueRegularOutput",
       "parameters": {
         "url": "=https://app.rxsync.com.br/api/v1/accounts/1/contacts/search?q={{ $json.telefone_busca }}",
         "authentication": "genericCredentialType",
@@ -2201,11 +2201,11 @@
       "name": "Buscar conversas do contato (equipe)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
       "position": [
         2912,
         2960
       ],
-      "onError": "continueRegularOutput",
       "parameters": {
         "url": "=https://app.rxsync.com.br/api/v1/accounts/1/contacts/{{ $json.contato_id }}/conversations",
         "authentication": "genericCredentialType",
@@ -2285,11 +2285,11 @@
       "name": "Enviar link (equipe)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
       "position": [
         3808,
         2800
       ],
-      "onError": "continueRegularOutput",
       "parameters": {
         "method": "POST",
         "url": "=https://app.rxsync.com.br/api/v1/accounts/{{ $json.conta_id }}/conversations/{{ $json.conversa_id }}/messages",
