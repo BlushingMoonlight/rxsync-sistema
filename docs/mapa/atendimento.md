@@ -58,7 +58,7 @@ flowchart TB
 
 ```mermaid
 flowchart LR
-  IA[Agente IA] --> AG[horarios_livres · ver_grade<br/>criar_agendamento · cancelar_agendamento<br/>confirmar_presenca]
+  IA[Agente IA] --> AG[horarios_livres · ver_grade<br/>criar_agendamento · remarcar_agendamento<br/>cancelar_agendamento · confirmar_presenca]
   IA --> FI[entrar_na_fila · aceitar_vaga<br/>recusar_vaga · sair_da_fila]
   IA --> PQ[perguntas_preconsulta<br/>perguntas_vaga]
   IA --> NC[nao_contatar]
@@ -77,6 +77,7 @@ flowchart LR
 | `horarios_livres` | `agendamentos`, `grade_horarios` ou `grade_medicos`, `feriado_nome` | Horários livres (até 7 dias por vez) dentro da grade, sem conflito, com antecedência, janela, intervalo e feriados. Com `func_empilhamento` (fora do Essencial), primeiro os dias e horários colados às consultas marcadas. Com médicos, pede `medico_id` e `tipo_id`. |
 | `ver_grade` | `grade_horarios` ou `grade_medicos`, feriados | A grade da semana e os feriados dos próximos 60 dias. |
 | `criar_agendamento` | `agendamentos`, `pacientes`, `respostas_preconsulta` | Cria a consulta já confirmada (`criado_por = 'ia'`). Confere grade, conflito, feriado, médico e tipo. Acha ou cria o paciente (clínica + telefone + nome). Briefing para a equipe, com 1ª vez/retorno se `func_tipo_visita` e o trecho "Pré-consulta:" se houver respostas. Respostas: `conflito`, `fora_da_grade`, `feriado`, `medico_invalido`, `tipo_invalido`, `desligado`. |
+| `remarcar_agendamento` | `agendamentos` (pela `rx_agenda_remarcar`, `sql/047`) | Muda o horário da **mesma** consulta (DEC-104): acha pelo início exato (conversa ou telefone), confere grade, conflito e feriado como o criar, mantém médico, tipo, pagamento e link já enviado e zera lembretes e presença confirmada. O aviso `remarcou` sai pelo gatilho. Respostas: o número da consulta, `conflito`, `fora_da_grade`, `feriado`, `nao_encontrado`, `mais_de_uma`, `ja_passou`, `horario_passado`, `mesmo_horario`, `integracao` (Reservio: cancela e cria, como antes), `medico_invalido`, `desligado`. |
 | `cancelar_agendamento` | `agendamentos` | Cancela pelo início exato (conversa ou telefone). Desligado se `func_agendamento` estiver desligado. |
 | Remarcar | `agendamentos` | Não há ferramenta própria: o roteiro manda criar a consulta nova e só depois cancelar a antiga. |
 | `confirmar_presenca` | `agendamentos` | Marca `presenca_confirmada` na próxima consulta da conversa. |
@@ -183,16 +184,12 @@ Só anotações; nada foi corrigido.
 
 1. 2. 3. 4. **Uma leitura a mais por mensagem.** A `rx_recursos` roda junto com o "Ler cadastro" do 10 (uma consulta pequena
     em `recursos_liberados`, pelo índice); não muda o número de chamadas ao banco.
-1. **Oferta de vaga devolvida pela metade no 11.** "Expirar ofertas" e "Devolver à fila" voltam a pessoa para a fila sem
-   limpar `vaga_medico_id` e `vaga_tipo_id` (o `recusar_vaga` do 10 limpa). Não achei quem leia esses campos com a
-   oferta vencida, mas os dois caminhos fazem coisas diferentes.
+1. **Remarcar não oferece o horário antigo à fila** (DEC-104). A remarcação da IA muda a mesma consulta, e o 11 só
+   oferece vaga de consulta cancelada; é o mesmo que já acontece quando a equipe muda o horário pelo painel.
 2. **A regra do "SAIR" está em dois lugares.** O 11 ("Pode enviar a pesquisa?") e o 14 ("Decidir envio") têm cada um a
    sua lista de frases de "parar"; o próprio comentário do 11 diz "a mesma regra do workflow 14".
 3. **Código do Reservio duplicado no 12.** "Executar ação" (painel) e "Sincronizar" (a cada 2 min) têm cada um uma
    cópia inteira do adaptador do Reservio (cerca de 30 mil letras cada). Uma correção num precisa ir no outro.
-4. **IA remarca como "cancelou" + "agendou".** Como não há ferramenta de remarcar, o sistema da clínica Enterprise recebe
-   dois avisos (`agendou` da nova e `cancelou` da antiga), não `remarcou`. O `docs/api.md` descreve `remarcou` como
-   "consulta confirmada mudou de horário".
 9. 10. 
 ## Decisões
 
@@ -218,3 +215,6 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-093](../decisoes.md#dec-093) · Importação da agenda por planilha, no molde da DEC-040
 - [DEC-100](../decisoes.md#dec-100) · Reservio só sincroniza clínica ativa
 - [DEC-102](../decisoes.md#dec-102) · Plano numa regra só (rx_plano): vazio ou desconhecido é Essencial; descer desliga os botões do Gestão
+- [DEC-103](../decisoes.md#dec-103) · Botão "Agenda por médico": o modo médicos só liga com ele; quem já usava foi ligado
+- [DEC-104](../decisoes.md#dec-104) · A IA dos pacientes remarca a mesma consulta (remarcar_agendamento)
+- [DEC-105](../decisoes.md#dec-105) · Exclusões do titular ficam no fim do contrato; data do aceite num formato só; vaga da fila limpa

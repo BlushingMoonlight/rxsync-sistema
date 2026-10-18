@@ -46,7 +46,7 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
   | GitHub Actions (`GITHUB_TOKEN`) | robô | `backup.yml` grava na `main` como **rxsync-backup** (`backup@rxsync.com.br`); as outras Actions leem |
   | Segredo `N8N_URL` | segredo das Actions | endereço do n8n |
   | Segredo `N8N_API_KEY` | segredo das Actions | **controle total do n8n** (criar, mudar e ligar workflows; usa todas as credenciais) |
-  | Segredo `DEPLOY_TOKEN` | segredo das Actions | **roda qualquer SQL no banco** pelo `/webhook/aplicar-sql` e manda aviso pelo `/notificar-github` (#95); também manda os dados do GitHub à Central (`/webhook/central-github`, Action `central.yml`, DEC-060) |
+  | Segredo `DEPLOY_TOKEN` | segredo das Actions | aplica SQL no banco pelo `/webhook/aplicar-sql` **só junto da prova do GitHub** (token OIDC da Action `publicar.yml` na `main`, DEC-106) e manda aviso pelo `/notificar-github`; também manda os dados do GitHub à Central (`/webhook/central-github`, Action `central.yml`, DEC-060). Token errado avisa no Telegram. Troca: README, "Trocar o DEPLOY_TOKEN" (#95) |
 
 - **Central RXSync** (`rxsync.com.br/central/`, workflow 04, DEC-053 e DEC-062): acesso administrativo do Jean à
   operação (clientes, dinheiro, uso, sistema, avisos e, com as chaves ligadas, edições de limites, onboarding, chaves da

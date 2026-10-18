@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-103**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-108**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -49,6 +49,8 @@ correspondente.
 | [DEC-019](#dec-019) | Qual credencial do Chatwoot envia cada mensagem | vigente | E8 |
 | [DEC-020](#dec-020) | Clínica de teste interna dentro da produção | vigente | — |
 | [DEC-021](#dec-021) | Item 27 (Reservio por médico) fora do Projeto 1 | vigente | P1 e P5 (pequenos) |
+| [DEC-103](#dec-103) | Botão "Agenda por médico": o modo médicos só liga com ele; quem já usava foi ligado | vigente | #77 |
+| [DEC-104](#dec-104) | A IA dos pacientes remarca a mesma consulta (remarcar_agendamento) | vigente | #85 |
 | **Relacionamento (Lote 6)** | | | |
 | [DEC-022](#dec-022) | Workflow 14: avisos de retorno e convites, com limites | vigente | B1, B2, B4, B5, W1 |
 | [DEC-023](#dec-023) | Botões do Lote 6 desligados, só no Gestão, com aviso | vigente | B6, W2 |
@@ -68,10 +70,11 @@ correspondente.
 | [DEC-035](#dec-035) | Nome com e sem acento | vigente | P5 (Pacientes) |
 | [DEC-036](#dec-036) | Juntar e editar pacientes | vigente | P4 (Pacientes) |
 | [DEC-037](#dec-037) | Excluir paciente a pedido | vigente | P3, P6 (Pacientes) |
-| [DEC-038](#dec-038) | Fim do teste ou do contrato apaga todos os dados da clínica | vigente | P7 (Pacientes, parte) |
+| [DEC-038](#dec-038) | Fim do teste ou do contrato apaga todos os dados da clínica | vigente (as exclusões ficam, DEC-105) | P7 (Pacientes, parte) |
 | [DEC-039](#dec-039) | A API não avisa "paciente alterado" | vigente | P11 (Pacientes) |
 | [DEC-040](#dec-040) | Importação de pacientes por planilha | vigente | — |
 | [DEC-041](#dec-041) | O assistente de gestão só lê pacientes | vigente | — |
+| [DEC-105](#dec-105) | Exclusões do titular ficam no fim do contrato; data do aceite num formato só; vaga da fila limpa | vigente | #86 |
 | **Auditoria e segurança** | | | |
 | [DEC-042](#dec-042) | Mini teste sem CAPTCHA, com limites | vigente | P2 (pequenos), #7 item 7 |
 | [DEC-043](#dec-043) | Avisos do painel no Telegram | vigente | P3 (pequenos), #7 item 19 |
@@ -83,8 +86,10 @@ correspondente.
 | [DEC-097](#dec-097) | Entrada do painel com e-mail e senha; o link antigo para quando a clínica cria a senha | vigente | — |
 | [DEC-100](#dec-100) | Reservio só sincroniza clínica ativa | vigente | #68 |
 | [DEC-101](#dec-101) | Sem checagem pública de e-mail na contratação | vigente | #70 |
+| [DEC-106](#dec-106) | Aplicar SQL só da Action da main (prova OIDC do GitHub); aviso a cada token errado | vigente | #95 |
 | **Documentos legais, preços e projetos** | | | |
-| [DEC-047](#dec-047) | Como mudar a Política e os Termos | vigente | L1, L2, L3, A13 |
+| [DEC-047](#dec-047) | Como mudar a Política e os Termos | vigente (completada pela DEC-107) | L1, L2, L3, A13 |
+| [DEC-107](#dec-107) | Termos novos para quem já é cliente: aceite no painel, com data e IP | vigente | #74 |
 | [DEC-048](#dec-048) | Quem decide o preço é o servidor | vigente | — |
 | [DEC-049](#dec-049) | Projeto 1: código fechado, testes pendentes | vigente | — |
 | [DEC-050](#dec-050) | Datalog da demonstração: temporário e separado | vigente | — |
@@ -734,7 +739,8 @@ Onde foi parar cada código usado antes deste registro.
   e a FAQ, que os workflows apagam à parte.
 - **Por quê:** não registrado. A Política (seção 8) promete eliminação depois do prazo de exportação.
 - **Descartado:** apagar só a agenda (como era antes).
-- **Situação:** vigente. A exportação dos dados no fim do contrato ainda não existe (#67).
+- **Situação:** vigente, menos as exclusões: desde a DEC-105 (`sql/047`), `pacientes_exclusoes` fica (só o código, a
+  data e a origem). A exportação dos dados no fim do contrato ainda não existe (#67).
 - **Código antigo:** P7 (Pacientes), na parte "fim do contrato".
 - **Origem:** `docs/projeto-1-gestao-inteligente.md` (versão 4); PR #60; `sql/026`.
 - **Mapa:** [clientes](mapa/clientes.md), [financeiro](mapa/financeiro.md), [banco](mapa/banco.md)
@@ -818,7 +824,8 @@ Onde foi parar cada código usado antes deste registro.
 - **Decisão:** não migrar as datas guardadas como texto para o tipo data.
 - **Por quê:** não registrado (a auditoria marcava "não urgente").
 - **Descartado:** a migração.
-- **Situação:** vigente. A #86 trata de outra coisa: datas gravadas em **dois formatos** diferentes.
+- **Situação:** vigente. A #86 tratou de outra coisa, datas gravadas em **dois formatos**: a DEC-105 deixou a
+  `data_aceite` no formato das outras (`AAAA-MM-DD HH:MM:SS`), ainda como texto.
 - **Código antigo:** #7, item 26.
 - **Origem:** comentários de 11/10 na #7 e na #15.
 - **Mapa:** [banco](mapa/banco.md)
@@ -991,7 +998,7 @@ Onde foi parar cada código usado antes deste registro.
   - API (A13): a seção 6 da Política já cobre; Termos do Enterprise só quando o contrato for assinado.
 - **Por quê:** a cláusula 20.2 dos Termos exige aviso de 30 dias.
 - **Descartado:** não registrado.
-- **Situação:** vigente. Não há fluxo de aceite da versão nova por quem já é cliente (#74).
+- **Situação:** vigente. O aceite da versão nova por quem já é cliente segue a DEC-107 (#74).
 - **Código antigo:** L1, L2, L3, A13, B10.
 - **Origem:** #15 ("Regras (decididas)" e comentário de 11/10); `CLAUDE.md` do `rxsync`.
 - **Mapa:** [site](mapa/site.md), [jornadas](mapa/jornadas.md)
@@ -2198,6 +2205,116 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** pedido do Jean de 18/10/2026 (link de pagamento para a consulta marcada pela equipe).
 - **Mapa:** [painel](mapa/painel.md), [atendimento](mapa/atendimento.md), [financeiro](mapa/financeiro.md), [banco](mapa/banco.md)
+
+### DEC-103
+**Botão "Agenda por médico": o modo médicos só liga com ele; quem já usava foi ligado**
+- **Data:** 18/10/2026.
+- **Decisão:**
+  - o botão `func_medicos` ("Agenda por médico") entra em Funções da assistente no painel, só no Gestão e **desligado
+    por padrão**. A `rx_modo_medicos` passa a exigir `func_medicos = 'SIM'`, além do recurso "medicos", de um médico
+    ativo e do Reservio desligado (`sql/047`);
+  - no mesmo SQL, antes da troca, o botão foi ligado para as clínicas com o recurso "medicos" e pelo menos um médico
+    ativo, para nada mudar para elas (inclusive as com Reservio, em que o modo continua pausado como antes);
+  - no bloco Médicos (Agenda › Horários), um aviso diz quando há médico cadastrado com o botão desligado.
+- **Por quê:** cadastrar um médico "só para testar" mudava a agenda da IA na hora, contra a regra "função nova entra
+  desligada" (DEC-012); a coluna existia desde o `sql/010`, mas nada a lia.
+- **Descartado:** aceitar o comportamento de antes e tirar `func_medicos` do 24 e do 26 (opção b da #77).
+- **Situação:** vigente.
+- **Código antigo:** #77.
+- **Origem:** decisão do Jean de 18/10/2026 (opção a da #77).
+- **Mapa:** [painel](mapa/painel.md), [atendimento](mapa/atendimento.md), [planos](mapa/planos.md), [banco](mapa/banco.md)
+
+### DEC-104
+**A IA dos pacientes remarca a mesma consulta (remarcar_agendamento)**
+- **Data:** 18/10/2026.
+- **Decisão:**
+  - o workflow 10 ganha a ferramenta `remarcar_agendamento`, que chama a `rx_agenda_remarcar` (`sql/047`): muda o
+    horário da **mesma** consulta, sem cancelar e criar outra;
+  - confere o botão Agendamento, o feriado, a grade (a do médico no modo médicos) e o conflito como o
+    `criar_agendamento`; o médico e o tipo continuam os da consulta (com tipo, o fim sai da duração dele);
+  - mantém o pagamento (`pago_em`) e o link já enviado (`pagamento_link_enviado_em`); zera os lembretes enviados e a
+    presença confirmada (eram do horário antigo); o aviso "remarcou" (Enterprise) sai pelo gatilho de sempre;
+  - não remarca consulta que já passou, consulta ligada ao Reservio (a mudança não iria para lá) nem quando acha mais
+    de uma consulta no mesmo horário: nesses casos a IA segue o caminho de antes (criar e depois cancelar) ou confirma
+    com a pessoa;
+  - o roteiro do prompt troca "crie o novo e só depois cancele o antigo" pela ferramenta nova.
+- **Por quê:** cancelar e criar outra perdia o pagamento (só voltava pela herança de 30 minutos, DEC-091), gerava os
+  avisos "cancelou" e "agendou" no lugar de "remarcou" e não zerava os lembretes.
+- **Descartado:** continuar com cancelar + criar; mexer no Reservio por aqui.
+- **Situação:** vigente. A vaga do horário antigo não é oferecida à fila de espera (o 11 só oferece vaga de consulta
+  cancelada), como já acontece quando a equipe muda o horário pelo painel.
+- **Código antigo:** #85.
+- **Origem:** decisão do Jean de 18/10/2026 (#85).
+- **Mapa:** [atendimento](mapa/atendimento.md), [financeiro](mapa/financeiro.md), [banco](mapa/banco.md)
+
+### DEC-105
+**Exclusões do titular ficam no fim do contrato; data do aceite num formato só; vaga da fila limpa**
+- **Data:** 18/10/2026.
+- **Decisão:**
+  - `rx_clinica_apagar` deixa de apagar `pacientes_exclusoes` (`sql/047`): fica a prova de que o pedido do titular
+    foi atendido, só com o código do paciente, a data e a origem (nada que identifique a pessoa);
+  - `data_aceite` do cadastro passa a ser gravada pelo workflow 20 como `AAAA-MM-DD HH:MM:SS` (horário de Brasília),
+    como as outras datas; o `sql/047` converteu as linhas antigas (`dd/mm/aaaa, hh:mm:ss`); o 30 e a
+    `rx_cobrar_agora_pode` aceitam os dois; os e-mails e o Telegram do 20 mostram `dd/mm/aaaa às hh:mm`;
+  - o workflow 11 limpa `vaga_medico_id` e `vaga_tipo_id` ao expirar a oferta e ao devolver à fila, como o
+    `recusar_vaga` do 10;
+  - chaves estrangeiras ficam fora por enquanto (exigem limpar órfãos antes; anotado na #86).
+- **Por quê:** LGPD (prova do atendimento ao titular depois do fim do contrato); código novo errava ao ler a data em
+  dois formatos; os três caminhos da fila faziam coisas diferentes.
+- **Descartado:** apagar as exclusões como antes; migrar as datas para o tipo data (DEC-045 continua).
+- **Situação:** vigente. Muda a DEC-038 só na parte das exclusões.
+- **Código antigo:** #86.
+- **Origem:** decisão do Jean de 18/10/2026 (#86).
+- **Mapa:** [banco](mapa/banco.md), [clientes](mapa/clientes.md), [financeiro](mapa/financeiro.md), [atendimento](mapa/atendimento.md)
+
+### DEC-106
+**Aplicar SQL só da Action da main (prova OIDC do GitHub); aviso a cada token errado**
+- **Data:** 18/10/2026.
+- **Decisão:**
+  - o `/webhook/aplicar-sql` (workflow 00) só aplica SQL com o `DEPLOY_TOKEN` certo **e** a prova do GitHub (token OIDC
+    no cabeçalho `X-GitHub-OIDC`) de que o pedido vem da Action "Publicar no banco e no n8n" (`publicar.yml`) rodando
+    na `main` deste repositório. O nó "Conferir origem" confere a assinatura com as chaves públicas do GitHub, o
+    emissor, o destino (`rxsync-aplicar-sql`), o prazo, o repositório, o ramo e a Action. O `aplicar_sql.mjs` pede a
+    prova (`permissions: id-token: write`). Sem credencial nova: nada disso é segredo;
+  - arquivo já aplicado continua sem rodar de novo (`deploy_sql`, como antes);
+  - todo pedido recusado (token errado, sem prova, fora da main, outro repositório ou outra Action, assinatura falsa)
+    não roda nada, responde 403 e avisa no Telegram (Alertas), sem o token nem o SQL;
+  - o `/notificar-github` (workflow 02) também avisa no Telegram a cada token errado;
+  - o `DEPLOY_TOKEN` não foi trocado agora (passo manual do Jean, anotado na #95), e o `aplicar-sql` e o
+    `notificar-github` ainda usam o mesmo token.
+- **Por quê:** o `aplicar-sql` roda qualquer SQL no banco de produção; com o token sozinho, quem o tivesse teria o banco
+  inteiro, sem ninguém saber.
+- **Descartado:** conferir o arquivo na API do GitHub pelo n8n (precisaria de credencial nova); restringir por IP no
+  proxy (passo manual no servidor).
+- **Situação:** vigente.
+- **Código antigo:** #95.
+- **Origem:** decisão do Jean de 18/10/2026 (#95, itens 2a e 2b).
+- **Mapa:** [sistema](mapa/sistema.md)
+
+### DEC-107
+**Termos novos para quem já é cliente: aceite no painel, com data e IP**
+- **Data:** 18/10/2026.
+- **Decisão:** o caminho para as próximas versões dos Termos é o da v5 (DEC-097), que já registra o aceite explícito na
+  criação da senha do painel em `aceites_documentos` (documento, versão, onde, IP, navegador e data; a tabela não aceita
+  edição nem exclusão). Para uma versão nova (ex.: v6):
+  1. PR no `rxsync` com `termos/AAAA-MM-v6.html` e os links trocados (o `verificar_site.mjs` avisa página que ainda
+     cita a versão antiga), mais o texto do e-mail aos clientes (DEC-047);
+  2. e-mail a todas as clínicas com 30 dias de antecedência (cláusula 20.2), com o que muda e o link;
+  3. SQL novo que troca a versão exigida (hoje `2026-10-v5`, escrita na função de criar a senha, `sql/042`) e faz o
+     painel mostrar, na entrada, "Termos atualizados" com o "li e concordo" para quem ainda não tem o aceite daquela
+     versão em `aceites_documentos` (contexto `painel_nova_versao`, com IP e navegador);
+  4. quem não aceitar no prazo e continuar usando: aceite tácito da cláusula 20.4, registrado na mesma tabela
+     (contexto `uso_apos_vigencia`) no primeiro uso depois da vigência; quem recusar (20.3) fala com a RXSync, que
+     trata pelo cancelamento sem ônus;
+  5. a versão que vale para cada clínica é a última linha dela em `aceites_documentos` (a Central mostra).
+- **Por quê:** a cláusula 20 dos Termos exige aviso de 30 dias e registro do aceite; a v5 já tem o registro com data e
+  IP, só faltava o caminho escrito.
+- **Descartado:** coluna nova `versao_termos_vigente` no cadastro (opção a da #74): o cadastro guarda só o aceite da
+  contratação; o histórico fica em `aceites_documentos`.
+- **Situação:** vigente. A tela "Termos atualizados" do item 3 é feita junto da primeira versão nova (v6).
+- **Código antigo:** #74.
+- **Origem:** decisão do Jean de 18/10/2026 (#74, opção b).
+- **Mapa:** [painel](mapa/painel.md), [jornadas](mapa/jornadas.md)
 
 ---
 

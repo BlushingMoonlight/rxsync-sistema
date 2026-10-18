@@ -440,36 +440,32 @@ Só anotações; nada foi corrigido.
 
 1. **Quase nada tem chave estrangeira.** `cliente_id`, `paciente_id`, `medico_id` em `agendamentos` e na fila,
    `chave_id` em `api_uso` e todas as ligações com o `cadastro` são só pelo valor. Dá para gravar um código que não
-   existe; quem protege são os workflows e as funções.
+   existe; quem protege são os workflows e as funções. Fica assim por enquanto (DEC-105): pôr as chaves exige limpar os
+   órfãos antes (anotado na #86).
 2. **Duas regras de nome de paciente.** A aba Pacientes compara nomes sem acento (`rx_texto_busca`); a IA (10), a agenda
    do painel (24) e o Reservio (`rx_paciente_achar_criar`) comparam com acento (`lower(btrim)`). O `sql/026` diz que é de
    propósito (decisão P5): "José" e "Jose" viram dois pacientes, e a clínica junta. Fica como regra que pode divergir.
 3. **A regra de feriado está em dois lugares.** O 24 (agenda › Feriados) refaz em SQL a mesma comparação do
    `feriado_nome` (data fixa ou Páscoa, ordem nacional › estadual › municipal › facultativo). Se uma mudar, a outra
    precisa acompanhar.
-4. **Eventos dos avisos documentados pela metade.** O comentário de `avisos_saida.evento` (`sql/021`) lista 5 eventos;
-   o banco também grava `mensagem_enviada` e `mensagem_nao_enviada` (28) e `paciente_juntado` e `paciente_excluido`
-   (`sql/026`). O `docs/api.md` não cita os dois de paciente.
 5. **Intervalo entre mensagens da clínica com três números.** O `sql/022` fala em "1,5 a 3 minutos" no cabeçalho e "menos
    de 1 minuto" no comentário da tabela; a função aceita no mínimo 60 s; o 14 usa 90 s e o 28 usa de 90 a 180 s.
-6. **`pacientes_exclusoes` some no fim do contrato.** `rx_clinica_apagar` apaga a prova de que um pedido de exclusão
-   foi atendido junto com o resto. Combina com "apagar tudo" (decisão P7), mas a prova deixa de existir.
 7. **A FAQ não é apagada, só esvaziada.** No fim do teste ou do contrato, 25 e 31 deixam pergunta e resposta vazias e
    `ativo = 'NAO'`; as linhas ficam. E só as linhas com o marcador `onb-CLI-xxx-` são esvaziadas.
 8. **Tabelas sem workflow que leia ou grave:** `nichos` (ninguém grava), `conferencias_sql` (só os SQL 023 e 026),
    `pacientes_exclusoes` e `avisos_teste_recebidos` (ninguém lê). As funções `rx_planilha_*` continuam no banco sem uso.
-9. **Datas em texto e em formatos diferentes no `cadastro`.** `data_aceite` é gravada como `dd/mm/aaaa, hh:mm:ss` (20)
-   e `trial_fim`, `expurgo_em` etc. como `AAAA-MM-DD`; o 25 aceita os dois formatos, mas qualquer código novo precisa
-   lembrar disso.
+9. **Datas em texto no `cadastro`** (DEC-045). Desde o `sql/047` (DEC-105), todas no formato `AAAA-MM-DD` (a
+   `data_aceite` com a hora: `AAAA-MM-DD HH:MM:SS`, Brasília); quem lê a `data_aceite` (25, 30, `rx_central_dia`,
+   `rx_cobrar_agora_pode`) ainda aceita o formato antigo `dd/mm/aaaa, hh:mm:ss`.
 10. 11. **`BEGIN`/`COMMIT` no histórico.** O `sql/historico/10_feriados.sql` usa `BEGIN`/`COMMIT`, o que o `CLAUDE.md` pede
     para evitar (a pasta não roda pela publicação, e o `aplicar_sql.mjs` tira essas linhas soltas).
 10. **Só por um projeto Enterprise:** as tabelas `demo_config`, `demo_dispositivos`, `demo_escopo`, `demo_eventos` e
     `demo_respostas` e as funções `demo_gravar_eventos`, `demo_salvar`, `demo_ler`, `demo_texto`, `demo_codigo` e
     `demo_usuario` (`sql/025`, workflow 42). Não detalhadas.
-11. **Funções reescritas pelo `sql/029`.** `rx_modo_medicos`, `rx_api_chave_criar`, `rx_api_autorizar`,
+11. **Funções reescritas pelo `sql/029`.** `rx_modo_medicos` (depois de novo no `sql/047`, com o botão `func_medicos`), `rx_api_chave_criar`, `rx_api_autorizar`,
     `rx_aviso_destino_definir`, `rx_aviso_ligado`, `rx_api_mensagem`, `rx_central`, `rx_central_tela_cliente` e
     `rx_central_limpar` têm a versão valendo no `sql/029`, não no arquivo onde nasceram. Quem for mexer nelas parte do 029.
-12. **`rx_clinica_apagar` não conhece as tabelas novas.** A foto do Asaas e as liberações de recurso saem pelo 03
+12. **`rx_clinica_apagar` (última versão no `sql/047`, que guarda `pacientes_exclusoes`) não conhece as tabelas novas.** A foto do Asaas e as liberações de recurso saem pelo 03
     (`rx_central_limpar`) quando a clínica fica com os dados apagados, não na hora da exclusão (até 1 dia depois).
 13. **`rx_central` e os níveis reescritos pelo `sql/031`.** `rx_central`, `rx_central_niveis`, `rx_central_nivel` e
     `rx_central_conferir_nivel` têm a versão valendo no `sql/031` (cópia do `sql/030` com a prospecção). Quem for mexer
@@ -513,3 +509,6 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-093](../decisoes.md#dec-093) · Importação da agenda por planilha, no molde da DEC-040
 - [DEC-095](../decisoes.md#dec-095) · Central com Face ID (passkey): dois fatores sem digitar, senha de novo no nível 3 depois de 12 horas
 - [DEC-096](../decisoes.md#dec-096) · Prompt da prospecção inteiro: ver, editar o texto da campanha, testar a conversa e trava de preço
+- [DEC-103](../decisoes.md#dec-103) · Botão "Agenda por médico": o modo médicos só liga com ele; quem já usava foi ligado
+- [DEC-104](../decisoes.md#dec-104) · A IA dos pacientes remarca a mesma consulta (remarcar_agendamento)
+- [DEC-105](../decisoes.md#dec-105) · Exclusões do titular ficam no fim do contrato; data do aceite num formato só; vaga da fila limpa

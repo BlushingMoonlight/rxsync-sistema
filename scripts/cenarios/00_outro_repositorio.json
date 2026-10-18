@@ -1,0 +1,45 @@
+{
+  "_sobre": "Workflow 00 (DEC-106, #95): token certo e prova válida, mas de outro repositório. Esperado: recusa com \"pedido de outro repositório\". A assinatura é de uma chave de teste gerada para o cenário (a do GitHub vem do nó \"Buscar chaves do GitHub\", simulado aqui). (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('deploy_token', 'token-de-teste-dos-cenarios') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor\")",
+  "inicio": "Receber do GitHub",
+  "itens": [
+    {
+      "headers": {
+        "x-deploy-token": "token-de-teste-dos-cenarios",
+        "x-forwarded-for": "203.0.113.7",
+        "x-github-oidc": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImNoYXZlLWRlLXRlc3RlIn0.eyJpc3MiOiJodHRwczovL3Rva2VuLmFjdGlvbnMuZ2l0aHVidXNlcmNvbnRlbnQuY29tIiwiYXVkIjoicnhzeW5jLWFwbGljYXItc3FsIiwicmVwb3NpdG9yeSI6ImFsZ3VlbS9yeHN5bmMtc2lzdGVtYSIsInJlZiI6InJlZnMvaGVhZHMvbWFpbiIsInNoYSI6IjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1NjciLCJldmVudF9uYW1lIjoicHVzaCIsIndvcmtmbG93X3JlZiI6ImFsZ3VlbS9yeHN5bmMtc2lzdGVtYS8uZ2l0aHViL3dvcmtmbG93cy9wdWJsaWNhci55bWxAcmVmcy9oZWFkcy9tYWluIiwiaWF0IjoxNzYwMDAwMDAwLCJuYmYiOjE3NjAwMDAwMDAsImV4cCI6NDEwMjQ0NDgwMH0.fsiWhcdn4amWgLYQmD2W1dkrEU945kgc-dY0uljRX-u4WIzMrpi6VW-SLCVQdxDXyP_Andp8cak_68_jcA4vgAGJNPt-UseQ4yx6IzqVI09PmSYOdMTRAdONyMIWGr5I3ttwA7geXs_ZAXEryAqYGQF7__MNlH_cX3d8asAWlfYWbRVaxB89ImWDJjjHWzBYLiYmyjQZSO6chf2Uuyf_4YofTj4Ub51WxqJiix9CbLQoFyy_oCV_sxeQ7_kBhqWnFn4K4rcNxUxWXSARoxWDDalRl4sOYU_QTIR4TJ0MlNf165FcZeSIO07o9e1tk6jZeln3xL1haTNPAVWFyml0kQ"
+      },
+      "body": {
+        "arquivo": "990_cenario_origem.sql",
+        "sql": "CREATE TABLE IF NOT EXISTS cenario_origem (x int);"
+      }
+    }
+  ],
+  "simular": {
+    "Buscar chaves do GitHub": [
+      {
+        "keys": [
+          {
+            "kty": "RSA",
+            "kid": "chave-de-teste",
+            "alg": "RS256",
+            "use": "sig",
+            "n": "v5cH8FKQMA0QInlW13zcoYBomOaiUTI4JKjLhzgd4xRusb9ICkBjr4Ru_4pbPBH5mgEreoOFlGh4KWQWqwJNN4SA_pi-KbECDRSVh0D-ShLI3N-ixE7FE-5M_t55c50rQ26eGdfNZiZ4TaBZ9phoxUmoMZtq7M8ESggKji2ICwn_FW3tJ4chtsBgXNt3JWyrHbybxCTZRitESTp8oSBOKYHeP5cbajrvuvZK9uoRy9RMzRoyYYVVh7wF9vrvPqdDqGem4ygvgb8ITwIvuifynpD2rS19SfiyGs9vqr6RELHhUsUA30pb1-61MOrAeIsbo013IQu12yDf-zENUiQLhw",
+            "e": "AQAB"
+          }
+        ]
+      }
+    ],
+    "Notificar (pedido recusado)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "pedido de outro repositório",
+    "Notificar (pedido recusado)"
+  ],
+  "_nao_espera": [
+    "Aplicar no banco"
+  ]
+}

@@ -107,6 +107,21 @@ Cada coisa num lugar, sem repetir:
 3. **Fazendo:** puxe da coluna A fazer até ficar com no máximo 3.
 4. **P1:** veja se há alguma aberta.
 
+## Trocar o DEPLOY_TOKEN
+
+O `DEPLOY_TOKEN` é a senha que o GitHub usa para aplicar os SQL (workflow 00), mandar avisos (`/notificar-github`,
+workflow 02) e os dados da Central (`/central-github`). Desde a DEC-106, ele sozinho não aplica SQL (precisa também da
+prova do GitHub de que o pedido veio da Action da `main`), e cada tentativa com token errado avisa no Telegram (Alertas).
+Troque **a cada 6 meses** e **sempre que alguém com acesso sair** (#95):
+
+1. Gere um token novo com pelo menos 40 letras e números (o gerador de senhas do iPad serve).
+2. No Adminer, rode: `UPDATE config_segredos SET valor = 'TOKEN_NOVO' WHERE nome = 'deploy_token';`
+3. No GitHub: `rxsync-sistema` › Settings › Secrets and variables › Actions › `DEPLOY_TOKEN` › Update, com o mesmo valor.
+4. Confira: Actions › "Publicar no banco e no n8n" › Run workflow (sem marcar "todos"). Tem que ficar verde.
+
+Entre o passo 2 e o 3, uma publicação ou a cópia diária pode ser recusada com "token errado" (e o Telegram avisa): é
+esperado. Rode a publicação de novo depois do passo 3.
+
 ## Regras
 
 - Não deixe dois workflows com o mesmo nome no n8n.

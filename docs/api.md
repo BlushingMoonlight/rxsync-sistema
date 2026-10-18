@@ -121,12 +121,14 @@ de eventos**. Só para clínica **Enterprise** ativa, com o endereço cadastrado
 | `evento` | Quando | `dados` |
 |---|---|---|
 | `agendou` | consulta nova confirmada (ou cancelada que voltou a confirmada) | `consulta` |
-| `remarcou` | consulta confirmada mudou de horário, de médico ou de tipo | `consulta` e `anterior` (`inicio`, `fim`, `medico_id`, `tipo_consulta_id`) |
+| `remarcou` | consulta confirmada mudou de horário, de médico ou de tipo (pelo painel, pela API, pelo assistente do dono ou pela IA, que remarca a mesma consulta desde a DEC-104) | `consulta` e `anterior` (`inicio`, `fim`, `medico_id`, `tipo_consulta_id`) |
 | `cancelou` | consulta confirmada foi cancelada | `consulta` |
 | `encaminhado` | a IA passou a conversa para a equipe | `conversa_id`, `tipo` (`urgencia` ou `atendimento`), `motivo` (resumo da IA), `paciente_ids` (códigos dos pacientes desse telefone) |
 | `mensagem_equipe` | chegou mensagem de um número da equipe (`numeros_sem_ia` ou `whatsapp_alerta`) | `conversa_id`, `telefone_equipe`, `texto` |
 | `mensagem_enviada` | uma mensagem pedida por `mensagem_enviar` saiu | `envio_id`, `chave`, `paciente_id`, `status`, `motivo` |
 | `mensagem_nao_enviada` | uma mensagem pedida por `mensagem_enviar` não saiu (erro, expirada, pediu SAIR ou sem conversa) | `envio_id`, `chave`, `paciente_id`, `status`, `motivo` |
+| `paciente_juntado` | a clínica juntou dois cadastros do mesmo paciente (o de `juntado_de` deixou de existir) | `paciente_id` (o que ficou), `juntado_de` |
+| `paciente_excluido` | a clínica excluiu um paciente a pedido dele (LGPD) | `paciente_id` |
 
 - `consulta`: `id`, `paciente_id`, `inicio`, `fim` (ISO 8601 no fuso da clínica), `status`, `medico_id`, `medico`, `tipo_consulta_id`, `tipo`.
   **Sem nome nem telefone do paciente**: busque com `paciente_consultar` (pelo `paciente_id`).

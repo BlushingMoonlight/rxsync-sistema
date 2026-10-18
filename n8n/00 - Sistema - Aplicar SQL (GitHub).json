@@ -27,14 +27,14 @@
       "typeVersion": 2.5,
       "onError": "continueErrorOutput",
       "position": [
-        240,
+        960,
         0
       ],
       "parameters": {
         "operation": "executeQuery",
         "query": "SELECT rx_aplicar_sql($1, $2, $3) AS resultado;",
         "options": {
-          "queryReplacement": "={{ [ String($json.headers['x-deploy-token'] || ''), String($json.body.arquivo || ''), String($json.body.sql || '') ] }}"
+          "queryReplacement": "={{ [ String($('Receber do GitHub').first().json.headers['x-deploy-token'] || ''), String($('Receber do GitHub').first().json.body.arquivo || ''), String($('Receber do GitHub').first().json.body.sql || '') ] }}"
         }
       },
       "credentials": {
@@ -50,7 +50,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        500,
+        1200,
         -100
       ],
       "parameters": {
@@ -65,7 +65,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        500,
+        1200,
         100
       ],
       "parameters": {
@@ -83,12 +83,202 @@
       "typeVersion": 1,
       "position": [
         -460,
-        -140
+        -200
       ],
       "parameters": {
-        "content": "## Aplicar SQL (vem do GitHub)\n\nQuando um arquivo novo entra na pasta **sql/** do repositório rxsync-sistema, o GitHub manda para cá e ele roda no Postgres **uma única vez**, inteiro ou nada.\n\nSó aceita pedidos com o token guardado em config_segredos (deploy_token), o mesmo do secret DEPLOY_TOKEN do GitHub. Deixe sempre **ativo**.",
-        "height": 260,
+        "content": "## Aplicar SQL (vem do GitHub)\n\nQuando um arquivo novo entra na pasta **sql/** do repositório rxsync-sistema, o GitHub manda para cá e ele roda no Postgres **uma única vez**, inteiro ou nada.\n\nSó aceita (DEC-106) o pedido com:\n1. o token guardado em config_segredos (deploy_token), o mesmo do secret DEPLOY_TOKEN do GitHub;\n2. a prova do GitHub (token OIDC) de que veio da Action \"Publicar no banco e no n8n\" rodando na **main**.\n\nPedido recusado não roda nada e avisa no Telegram (Alertas). Arquivo já aplicado não roda de novo. Deixe sempre **ativo**.",
+        "height": 340,
         "width": 380
+      }
+    },
+    {
+      "id": "4dcf1df8-67ac-458a-9141-78c42953f796",
+      "name": "Conferir token",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        200,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Token do GitHub (config_segredos.deploy_token, o secret DEPLOY_TOKEN). Errado = aviso no Telegram e nada roda (DEC-106).\nSELECT EXISTS (SELECT 1 FROM config_segredos WHERE nome = 'deploy_token' AND valor = $1::text AND $1::text <> '') AS ok;",
+        "options": {
+          "queryReplacement": "={{ [ String(($json.headers || {})['x-deploy-token'] || '') ] }}"
+        }
+      }
+    },
+    {
+      "id": "2e04719b-df60-4943-956e-02138fb24c0c",
+      "name": "Token vale?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        400,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "17b9c5ae-94a3-492e-858b-2a894d4ceea3",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "cc9ee2d4-cc95-47bf-956d-95f2367c0659",
+      "name": "Buscar chaves do GitHub",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        600,
+        -100
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "url": "https://token.actions.githubusercontent.com/.well-known/jwks",
+        "options": {
+          "timeout": 15000
+        }
+      }
+    },
+    {
+      "id": "ff9c0f5a-9417-4f4d-99f9-1666f0d5ef26",
+      "name": "Conferir origem",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        -100
+      ],
+      "parameters": {
+        "jsCode": "// Só a Action \"Publicar no banco e no n8n\" (publicar.yml) rodando na main deste repositório aplica SQL (DEC-106, #95).\n// A prova é o token OIDC que o próprio GitHub assina para a Action (cabeçalho X-GitHub-OIDC, pedido pelo\n// scripts/aplicar_sql.mjs com permissions id-token: write). As chaves públicas do GitHub vêm do nó anterior: nada aqui é\n// segredo e não há credencial nova. Usa o crypto do Node (NODE_FUNCTION_ALLOW_BUILTIN=crypto, o mesmo do workflow 04).\n// Sem a prova, com a assinatura errada, fora da main, de outro repositório ou de outra Action: recusa e avisa.\nconst REPO = 'blushingmoonlight/rxsync-sistema';\nconst PUBLICAR = REPO + '/.github/workflows/publicar.yml@refs/heads/main';\nconst DESTINO = 'rxsync-aplicar-sql';\nconst EMISSOR = 'https://token.actions.githubusercontent.com';\nconst h = $('Receber do GitHub').first().json.headers || {};\nconst jwt = String(h['x-github-oidc'] || '').trim();\nconst b64 = s => Buffer.from(String(s).replace(/-/g, '+').replace(/_/g, '/'), 'base64');\nlet sha = '';\n\nfunction conferir() {\n  const partes = jwt.split('.');\n  if (partes.length !== 3 || partes.some(p => !/^[A-Za-z0-9_-]+$/.test(p))) return 'veio sem a prova do GitHub (X-GitHub-OIDC)';\n  let cab, cl;\n  try { cab = JSON.parse(b64(partes[0]).toString('utf8')); cl = JSON.parse(b64(partes[1]).toString('utf8')); }\n  catch (e) { return 'prova do GitHub ilegível'; }\n  if (!cab || cab.alg !== 'RS256') return 'prova com assinatura de tipo inesperado';\n  const jwks = $input.first().json || {};\n  const chaves = Array.isArray(jwks.keys) ? jwks.keys : [];\n  if (!chaves.length) return 'não deu para buscar as chaves públicas do GitHub';\n  const k = chaves.find(x => x && x.kty === 'RSA' && x.kid === cab.kid && x.n && x.e);\n  if (!k) return 'prova assinada com uma chave que o GitHub não publica';\n  const crypto = require('crypto');\n  const chave = crypto.createPublicKey({ key: { kty: 'RSA', n: k.n, e: k.e }, format: 'jwk' });\n  if (!crypto.verify('RSA-SHA256', Buffer.from(partes[0] + '.' + partes[1]), chave, b64(partes[2]))) return 'assinatura da prova não confere';\n  const agora = Math.floor(Date.now() / 1000);\n  if (cl.iss !== EMISSOR) return 'prova de outro emissor';\n  if (!(Array.isArray(cl.aud) ? cl.aud : [cl.aud]).includes(DESTINO)) return 'prova feita para outro destino';\n  if (!(Number(cl.exp) > agora - 60) || Number(cl.nbf || 0) > agora + 60) return 'prova vencida';\n  if (String(cl.repository || '').toLowerCase() !== REPO) return 'pedido de outro repositório';\n  if (cl.ref !== 'refs/heads/main') return 'pedido fora da main (' + String(cl.ref || '?').slice(0, 80) + ')';\n  if (String(cl.workflow_ref || '').toLowerCase() !== PUBLICAR) return 'pedido de outra Action';\n  sha = String(cl.sha || '').slice(0, 40);\n  return '';\n}\n\nlet motivo;\ntry { motivo = conferir(); } catch (e) { motivo = 'erro ao conferir a prova do GitHub: ' + String(e.message || e).slice(0, 200); }\nreturn [{ json: { ok: motivo === '', motivo, sha } }];"
+      }
+    },
+    {
+      "id": "7708d598-508a-4ed9-a58d-43be6aee564b",
+      "name": "Veio da main?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        -100
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "93c80bf1-511d-4d51-bc3e-ca611c50e4e3",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "3a11e04a-15c7-47b2-be10-eed169d5080b",
+      "name": "Montar aviso (pedido recusado)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        260
+      ],
+      "parameters": {
+        "jsCode": "// Aviso no Telegram a cada pedido recusado (DEC-106, #95): token errado ou sem a prova de que veio da Action da main.\n// Nunca manda o token nem o SQL; só o motivo, o arquivo pedido e de onde veio.\nconst r = $('Receber do GitHub').first().json;\nconst h = r.headers || {};\nlet motivo = 'token errado ou ausente';\ntry { const o = $('Conferir origem').first().json; if (o && o.motivo) motivo = o.motivo; } catch (e) { /* parou no token */ }\nconst ip = String(h['x-forwarded-for'] || h['x-real-ip'] || '?').split(',')[0].trim().slice(0, 60);\nconst arquivo = String((r.body || {}).arquivo || '?').replace(/[^\\w.-]/g, '').slice(0, 80) || '?';\nreturn [{ json: { motivo, texto: '⚠️ Aplicar SQL (workflow 00): pedido RECUSADO, nada rodou no banco.\\nMotivo: ' + motivo + '\\nArquivo pedido: ' + arquivo + '\\nDe onde veio: ' + ip + '\\nSe não foi uma publicação sua, avise: o token pode ter vazado (troca no README, \"Trocar o DEPLOY_TOKEN\").' } }];"
+      }
+    },
+    {
+      "id": "cc43345f-cc63-4372-94d2-86322da4f056",
+      "name": "Notificar (pedido recusado)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1200,
+        260
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "alertas"
+            },
+            {
+              "name": "texto",
+              "value": "={{ $json.texto }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "id": "7fd60a10-193d-46a9-98d7-101547c260e2",
+      "name": "Responder recusado",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1440,
+        260
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, erro: 'Pedido recusado: ' + $('Montar aviso (pedido recusado)').first().json.motivo + '. Nada rodou no banco.' }) }}",
+        "options": {
+          "responseCode": 403
+        }
       }
     }
   ],
@@ -97,7 +287,76 @@
       "main": [
         [
           {
+            "node": "Conferir token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir token": {
+      "main": [
+        [
+          {
+            "node": "Token vale?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Token vale?": {
+      "main": [
+        [
+          {
+            "node": "Buscar chaves do GitHub",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Montar aviso (pedido recusado)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar chaves do GitHub": {
+      "main": [
+        [
+          {
+            "node": "Conferir origem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir origem": {
+      "main": [
+        [
+          {
+            "node": "Veio da main?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Veio da main?": {
+      "main": [
+        [
+          {
             "node": "Aplicar no banco",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Montar aviso (pedido recusado)",
             "type": "main",
             "index": 0
           }
@@ -116,6 +375,28 @@
         [
           {
             "node": "Responder erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar aviso (pedido recusado)": {
+      "main": [
+        [
+          {
+            "node": "Notificar (pedido recusado)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notificar (pedido recusado)": {
+      "main": [
+        [
+          {
+            "node": "Responder recusado",
             "type": "main",
             "index": 0
           }

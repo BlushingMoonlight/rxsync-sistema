@@ -12,8 +12,11 @@ on:
         default: false
 
 # Só lê o repositório (#97): a publicação fala com o n8n e com o banco pelos segredos, nunca escreve no GitHub.
+# id-token: write (DEC-106, #95) só deixa a Action pedir ao GitHub a prova (token OIDC) de que ela roda na main; o
+# workflow 00 só aplica SQL com essa prova. Não dá nenhum acesso ao repositório.
 permissions:
   contents: read
+  id-token: write
 
 concurrency:
   group: publicar
