@@ -1,0 +1,27 @@
+{
+  "_sobre": "Workflow 04 · aparelho lembrado (sql/048, DEC-109): \"Sair\" com a lembrança deste aparelho: a sessão termina e só este aparelho é esquecido. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_lembranca_dados.sql)",
+  "_espera": [
+    "\"sair\":true"
+  ],
+  "_depois_sql": "SELECT motivo_fim, count(*) FROM central_lembrancas GROUP BY 1 ORDER BY 1",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "sair",
+        "dados": {
+          "esquecer": true,
+          "lembranca": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true
+}

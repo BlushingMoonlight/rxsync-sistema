@@ -48,7 +48,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "// Central RXSync (sql/027 a sql/031, DEC-053 a DEC-079). Lista FECHADA de ações; cada uma vira uma função fixa do banco.\n// A sessão vem no cabeçalho x-rxsync-sessao (nunca no endereço). Este workflow não guarda execuções (senha e códigos).\nconst h = $json.headers || {};\nconst b = $json.body || {};\nconst acao = String(b.acao || '').trim();\n// MANDA_CODIGO: o banco sorteia um código e o 04 o manda no Telegram (entrar = e-mail + senha; senha_pedir = criar ou\n// trocar a senha). As outras vão direto para rx_central.\nconst MANDA_CODIGO = ['entrar', 'senha_pedir'];\nconst DIRETAS = ['estado', 'entrar_codigo', 'senha_nova', 'config', 'ligar_chave', 'sair', 'sair_todos', 'encerrar_sessao', 'inicio', 'clientes', 'cliente', 'dinheiro', 'uso', 'sistema', 'avisos', 'funil', 'sessoes', 'funil_completo', 'registro', 'chaves_api', 'agregados', 'editar_limites', 'reenviar_onboarding', 'chave_api_criar', 'chave_api_revogar', 'aviso_destino_definir', 'aviso_destino_desligar', 'desfazer',\n  // Aba Clientes (sql/029, DEC-063 a DEC-065)\n  'cliente_sensivel', 'cliente_editar_empresa', 'cliente_editar_assistente', 'cliente_editar_configuracoes', 'cliente_editar_recursos', 'franquia_aviso_registrar', 'recurso_liberar', 'recurso_revogar', 'plano_trocar', 'preco_especial', 'cobranca_proxima_data', 'cobranca_vencimento', 'implantacao_isentar', 'pagamento_receber_dinheiro', 'asaas_foto_atualizar', 'teste_estender', 'cobranca_teste_definir', 'situacao_suspender', 'situacao_reativar', 'situacao_pausar', 'situacao_retomar', 'cancelamento_agendar', 'cancelamento_desfazer', 'link_painel_reenviar', 'link_painel_novo', 'link_conectar_reenviar', 'chave_api_limites',\n  // Marketing › Prospecção (sql/031, DEC-069 a DEC-079). As do motor (leads, buscas, relatório) respondem \"chega no próximo PR\" até o sql/032.\n  'prosp_inicio', 'prosp_objeto', 'prosp_historico', 'prosp_numeros', 'prosp_regras', 'prosp_leads', 'prosp_lead', 'prosp_relatorio', 'prosp_buscas', 'prosp_campanha_salvar', 'prosp_conjunto_salvar', 'prosp_anuncio_salvar', 'prosp_duplicar', 'prosp_ligar', 'prosp_encerrar', 'prosp_apagar_rascunho', 'prosp_numero_criar', 'prosp_numero_qr', 'prosp_numero_situacao', 'prosp_numero_desconectar', 'prosp_numero_apagar', 'prosp_numero_webhook', 'prosp_numero_teto', 'prosp_regra_salvar', 'prosp_regra_ligar', 'prosp_anotar', 'prosp_custos_salvar', 'prosp_relatorio_salvar', 'prosp_buscar_agora', 'prosp_lead_aprovar', 'prosp_leads_aprovar_todos', 'prosp_lead_marcar', 'prosp_lead_nao_contatar', 'prosp_lead_assumir', 'prosp_lead_devolver', 'prosp_exportar',\n  // Públicos da prospecção (sql/036, DEC-088).\n  'prosp_publicos', 'prosp_publico', 'prosp_publico_salvar', 'prosp_publico_renomear', 'prosp_publico_duplicar', 'prosp_publico_buscar', 'prosp_publico_contato_marcar', 'prosp_publico_contatos_lote', 'prosp_publico_arquivar', 'prosp_creditos_teto_salvar',\n  // Face ID e senha de novo no nível 3 (sql/041, DEC-095).\n  'retomar_desafio', 'retomar', 'aparelho_desafio', 'aparelho_ativar', 'aparelho_esquecer', 'senha_reconfirmar',\n  // Prompt da prospecção: ver e testar (sql/041, DEC-096).\n  'prosp_prompt_ver', 'prosp_prompt_texto', 'prosp_simular',\n  // Revisar conversas e Sugerir melhorias (sql/043, DEC-098).\n  'prosp_conversas', 'prosp_sugerir'];\nconst recusa = m => [{ json: { caminho: 'recusar', r: { resposta: { ok: false, mensagem: m } } } }];\nif (h['x-rxsync-origem'] !== 'rxsync-site-2026') return recusa('Requisição não reconhecida.');\nif (![...MANDA_CODIGO, ...DIRETAS].includes(acao)) return recusa('Ação inválida.');\nconst dados = (b.dados && typeof b.dados === 'object' && !Array.isArray(b.dados)) ? { ...b.dados } : {};\n// Chave que começa com \"_\" só o 04 põe (o resultado do nó \"Conferir Face ID\"); vinda da página, sai (DEC-095).\nfor (const k of Object.keys(dados)) if (k.startsWith('_')) delete dados[k];\n// Edição da assistente pode levar textos grandes (informações extras até 20.000 letras).\nif (JSON.stringify(dados).length > 24000) return recusa('Pedido grande demais.');\nconst sessao = String(h['x-rxsync-sessao'] || '').trim().toLowerCase();\nif (sessao && !/^[0-9a-f]{64}$/.test(sessao)) return recusa('Sessão inválida. Entre de novo.');\n// IP de quem chamou (o proxy do servidor põe nos cabeçalhos) e aparelho resumido. O iPad se apresenta como Mac no\n// Safari; a página manda a dica x-rxsync-aparelho (iPad, iPhone, Mac...), conferida contra uma lista.\nconst ip = String(h['x-real-ip'] || String(h['x-forwarded-for'] || '').split(',')[0] || '').trim().slice(0, 45);\nconst ua = String(h['user-agent'] || '');\nconst dica = String(h['x-rxsync-aparelho'] || '');\nconst APARELHOS = ['iPad', 'iPhone', 'Mac', 'Android', 'Windows', 'Linux'];\nconst aparelho = APARELHOS.includes(dica) ? dica : /iPad/.test(ua) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android'\n  : /Macintosh/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : 'outro';\nconst nav = /CriOS|Chrome\\//.test(ua) ? 'Chrome' : /FxiOS|Firefox\\//.test(ua) ? 'Firefox' : /EdgiOS|Edg\\//.test(ua) ? 'Edge' : /Safari\\//.test(ua) ? 'Safari' : 'navegador ?';\nconst app = h['x-rxsync-app'] === 'sim' ? ' (app)' : '';\nreturn [{ json: { caminho: MANDA_CODIGO.includes(acao) ? 'codigo' : 'direto', acao, sessao, dados, ip, nav: aparelho + ' · ' + nav + app } }];"
+        "jsCode": "// Central RXSync (sql/027 a sql/031, DEC-053 a DEC-079). Lista FECHADA de ações; cada uma vira uma função fixa do banco.\n// A sessão vem no cabeçalho x-rxsync-sessao (nunca no endereço). Este workflow não guarda execuções (senha e códigos).\nconst h = $json.headers || {};\nconst b = $json.body || {};\nconst acao = String(b.acao || '').trim();\n// MANDA_CODIGO: o banco sorteia um código e o 04 o manda no Telegram (entrar = e-mail + senha; senha_pedir = criar ou\n// trocar a senha). As outras vão direto para rx_central.\nconst MANDA_CODIGO = ['entrar', 'senha_pedir'];\nconst DIRETAS = ['estado', 'entrar_codigo', 'senha_nova', 'config', 'ligar_chave', 'sair', 'sair_todos', 'encerrar_sessao', 'inicio', 'clientes', 'cliente', 'dinheiro', 'uso', 'sistema', 'avisos', 'funil', 'sessoes', 'funil_completo', 'registro', 'chaves_api', 'agregados', 'editar_limites', 'reenviar_onboarding', 'chave_api_criar', 'chave_api_revogar', 'aviso_destino_definir', 'aviso_destino_desligar', 'desfazer',\n  // Aba Clientes (sql/029, DEC-063 a DEC-065)\n  'cliente_sensivel', 'cliente_editar_empresa', 'cliente_editar_assistente', 'cliente_editar_configuracoes', 'cliente_editar_recursos', 'franquia_aviso_registrar', 'recurso_liberar', 'recurso_revogar', 'plano_trocar', 'preco_especial', 'cobranca_proxima_data', 'cobranca_vencimento', 'implantacao_isentar', 'pagamento_receber_dinheiro', 'asaas_foto_atualizar', 'teste_estender', 'cobranca_teste_definir', 'situacao_suspender', 'situacao_reativar', 'situacao_pausar', 'situacao_retomar', 'cancelamento_agendar', 'cancelamento_desfazer', 'link_painel_reenviar', 'link_painel_novo', 'link_conectar_reenviar', 'chave_api_limites',\n  // Marketing › Prospecção (sql/031, DEC-069 a DEC-079). As do motor (leads, buscas, relatório) respondem \"chega no próximo PR\" até o sql/032.\n  'prosp_inicio', 'prosp_objeto', 'prosp_historico', 'prosp_numeros', 'prosp_regras', 'prosp_leads', 'prosp_lead', 'prosp_relatorio', 'prosp_buscas', 'prosp_campanha_salvar', 'prosp_conjunto_salvar', 'prosp_anuncio_salvar', 'prosp_duplicar', 'prosp_ligar', 'prosp_encerrar', 'prosp_apagar_rascunho', 'prosp_numero_criar', 'prosp_numero_qr', 'prosp_numero_situacao', 'prosp_numero_desconectar', 'prosp_numero_apagar', 'prosp_numero_webhook', 'prosp_numero_teto', 'prosp_regra_salvar', 'prosp_regra_ligar', 'prosp_anotar', 'prosp_custos_salvar', 'prosp_relatorio_salvar', 'prosp_buscar_agora', 'prosp_lead_aprovar', 'prosp_leads_aprovar_todos', 'prosp_lead_marcar', 'prosp_lead_nao_contatar', 'prosp_lead_assumir', 'prosp_lead_devolver', 'prosp_exportar',\n  // Públicos da prospecção (sql/036, DEC-088).\n  'prosp_publicos', 'prosp_publico', 'prosp_publico_salvar', 'prosp_publico_renomear', 'prosp_publico_duplicar', 'prosp_publico_buscar', 'prosp_publico_contato_marcar', 'prosp_publico_contatos_lote', 'prosp_publico_arquivar', 'prosp_creditos_teto_salvar',\n  // Aparelho lembrado (sql/048, DEC-109, no lugar do Face ID) e senha de novo no nível 3.\n  'retomar', 'lembranca_usada', 'aparelho_esquecer', 'senha_reconfirmar',\n  // Prompt da prospecção: ver e testar (sql/041, DEC-096).\n  'prosp_prompt_ver', 'prosp_prompt_texto', 'prosp_simular',\n  // Revisar conversas e Sugerir melhorias (sql/043, DEC-098).\n  'prosp_conversas', 'prosp_sugerir'];\nconst recusa = m => [{ json: { caminho: 'recusar', r: { resposta: { ok: false, mensagem: m } } } }];\nif (h['x-rxsync-origem'] !== 'rxsync-site-2026') return recusa('Requisição não reconhecida.');\nif (![...MANDA_CODIGO, ...DIRETAS].includes(acao)) return recusa('Ação inválida.');\nconst dados = (b.dados && typeof b.dados === 'object' && !Array.isArray(b.dados)) ? { ...b.dados } : {};\n// Chave que começa com \"_\" nunca vem da página: sai (DEC-095; hoje nenhum nó do 04 põe uma).\nfor (const k of Object.keys(dados)) if (k.startsWith('_')) delete dados[k];\n// Edição da assistente pode levar textos grandes (informações extras até 20.000 letras).\nif (JSON.stringify(dados).length > 24000) return recusa('Pedido grande demais.');\nconst sessao = String(h['x-rxsync-sessao'] || '').trim().toLowerCase();\nif (sessao && !/^[0-9a-f]{64}$/.test(sessao)) return recusa('Sessão inválida. Entre de novo.');\n// IP de quem chamou (o proxy do servidor põe nos cabeçalhos) e aparelho resumido. O iPad se apresenta como Mac no\n// Safari; a página manda a dica x-rxsync-aparelho (iPad, iPhone, Mac...), conferida contra uma lista.\nconst ip = String(h['x-real-ip'] || String(h['x-forwarded-for'] || '').split(',')[0] || '').trim().slice(0, 45);\nconst ua = String(h['user-agent'] || '');\nconst dica = String(h['x-rxsync-aparelho'] || '');\nconst APARELHOS = ['iPad', 'iPhone', 'Mac', 'Android', 'Windows', 'Linux'];\nconst aparelho = APARELHOS.includes(dica) ? dica : /iPad/.test(ua) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android'\n  : /Macintosh/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : 'outro';\nconst nav = /CriOS|Chrome\\//.test(ua) ? 'Chrome' : /FxiOS|Firefox\\//.test(ua) ? 'Firefox' : /EdgiOS|Edg\\//.test(ua) ? 'Edge' : /Safari\\//.test(ua) ? 'Safari' : 'navegador ?';\nconst app = h['x-rxsync-app'] === 'sim' ? ' (app)' : '';\nreturn [{ json: { caminho: MANDA_CODIGO.includes(acao) ? 'codigo' : 'direto', acao, sessao, dados, ip, nav: aparelho + ' · ' + nav + app } }];"
       }
     },
     {
@@ -532,77 +532,6 @@
       }
     },
     {
-      "id": "b9c119f3-8aed-4d76-a549-986fc03288b9",
-      "name": "Precisa do Face ID?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        580,
-        260
-      ],
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "loose",
-            "version": 2
-          },
-          "conditions": [
-            {
-              "id": "59aae611-8854-459d-a6c7-737d246f13b7",
-              "leftValue": "={{ ['estado', 'retomar', 'aparelho_ativar'].includes($json.acao) }}",
-              "rightValue": "",
-              "operator": {
-                "type": "boolean",
-                "operation": "true",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "looseTypeValidation": true,
-        "options": {}
-      }
-    },
-    {
-      "id": "0a8c748d-613f-41af-848f-7dde1b7229d6",
-      "name": "Ler chave do aparelho",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        800,
-        380
-      ],
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "-- Chave pública da passkey (só de aparelho ativo) para conferir a assinatura do Face ID (sql/041, DEC-095).\nSELECT rx_central_aparelho_chave($1::text) AS k;",
-        "options": {
-          "queryReplacement": "={{ [ $json.acao === 'retomar' ? String(($json.dados || {}).credencial_id || '').slice(0, 400) : '' ] }}"
-        }
-      },
-      "credentials": {
-        "postgres": {
-          "id": "y4Xsufqpm5xfLr96",
-          "name": "Postgres RXSync"
-        }
-      }
-    },
-    {
-      "id": "ed2a2a28-40ba-49c1-8aec-9786f4f636e6",
-      "name": "Conferir Face ID",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        1020,
-        380
-      ],
-      "parameters": {
-        "jsCode": "// Face ID da Central (passkey, WebAuthn; sql/041, DEC-095). Confere aqui o que o banco não consegue: a assinatura.\n// Usa o Web Crypto (globalThis.crypto.subtle: SHA-256 e ECDSA P-256), sem require: o n8n não libera o módulo crypto\n// (DEC-108). Sem o Web Crypto, nada quebra: _crypto = false, o banco avisa no Telegram uma vez por dia e a Central segue\n// com senha + código.\n// Confere: tipo (entrar ou ativar), endereço https://rxsync.com.br, domínio da passkey rxsync.com.br, presença e Face ID\n// (flags UP e UV) e, ao entrar, a assinatura com a chave pública guardada no banco. O desafio, o contador e os prazos o\n// banco confere (rx_central_retomar e a ação aparelho_ativar). O caminho /central/ não vai na assinatura (risco aceito).\nconst it = $('Porteiro').first().json;\nconst d = { ...(it.dados || {}) };\nconst subtle = (globalThis.crypto && globalThis.crypto.subtle && typeof globalThis.crypto.subtle.verify === 'function') ? globalThis.crypto.subtle : null;\nd._crypto = !!subtle;\nconst ORIGEM = 'https://rxsync.com.br', DOMINIO = 'rxsync.com.br';\nconst ECDSA = { name: 'ECDSA', namedCurve: 'P-256' };\nconst b64 = (s, max) => { const t = String(s || ''); if (!t || t.length > max || !/^[A-Za-z0-9_-]+={0,2}$/.test(t)) return null; return Buffer.from(t.replace(/-/g, '+').replace(/_/g, '/'), 'base64'); };\nconst sha256 = async dados => Buffer.from(await subtle.digest('SHA-256', dados));\n// A assinatura do WebAuthn vem em DER (SEQUENCE { INTEGER r, INTEGER s }); o Web Crypto quer r || s, 32 bytes cada.\nfunction derParaRS(der) {\n  if (!der || der.length < 8 || der[0] !== 0x30 || der[1] !== der.length - 2) return null;\n  let p = 2; const partes = [];\n  for (let i = 0; i < 2; i++) {\n    if (der[p] !== 0x02) return null;\n    const n = der[p + 1]; let v = der.subarray(p + 2, p + 2 + n);\n    if (n < 1 || v.length !== n) return null;\n    while (v.length > 32 && v[0] === 0) v = v.subarray(1);\n    if (v.length > 32) return null;\n    partes.push(Buffer.concat([Buffer.alloc(32 - v.length), v])); p += 2 + n;\n  }\n  return p === der.length ? Buffer.concat(partes) : null;\n}\nconst falha = motivo => ({ ok: false, motivo });\nasync function conferir() {\n  if (!d._crypto) return falha('crypto');\n  const cdj = b64(d.client_data, 3000), ad = b64(d.authenticator_data, 2000);\n  if (!cdj || !ad || ad.length < 37) return falha('dados');\n  let cd; try { cd = JSON.parse(cdj.toString('utf8')); } catch (e) { return falha('dados'); }\n  if (cd.type !== (it.acao === 'retomar' ? 'webauthn.get' : 'webauthn.create')) return falha('tipo');\n  if (cd.origin !== ORIGEM || cd.crossOrigin === true) return falha('origem');\n  if (!ad.subarray(0, 32).equals(await sha256(Buffer.from(DOMINIO)))) return falha('dominio');\n  if ((ad[32] & 0x01) === 0 || (ad[32] & 0x04) === 0) return falha('face_id');   // UP (presença) e UV (Face ID)\n  const credencial = String(d.credencial_id || '');\n  if (!/^[A-Za-z0-9_-]{16,400}$/.test(credencial)) return falha('dados');\n  let der;\n  if (it.acao === 'retomar') {\n    const k = ($('Ler chave do aparelho').first().json || {}).k || {};\n    der = Buffer.from(String(k.chave_publica || ''), 'base64');\n  } else der = b64(d.chave_publica, 600);\n  if (!der || !der.length) return falha('chave');\n  // Só chave EC P-256 (o importKey recusa outra curva ou outro tipo).\n  let chave;\n  try { chave = await subtle.importKey('spki', der, ECDSA, true, ['verify']); } catch (e) { return falha('chave'); }\n  if (it.acao === 'retomar') {\n    const rs = derParaRS(b64(d.assinatura, 300));\n    if (!rs) return falha('dados');\n    const assinado = Buffer.concat([ad, await sha256(cdj)]);\n    let ok = false; try { ok = await subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, chave, rs, assinado); } catch (e) { ok = false; }\n    if (!ok) return falha('assinatura');\n  }\n  const r = { ok: true, desafio: String(cd.challenge || '').slice(0, 100), contador: ad.readUInt32BE(33), credencial_id: credencial };\n  if (it.acao === 'aparelho_ativar') r.chave_publica = Buffer.from(await subtle.exportKey('spki', chave)).toString('base64');\n  return r;\n}\nif (it.acao !== 'estado') { try { d._face_id = await conferir(); } catch (e) { d._face_id = falha('erro'); } }\n// Os dados brutos do Face ID não seguem para o banco (só o resultado da conferência).\nfor (const k of ['client_data', 'authenticator_data', 'assinatura', 'chave_publica', 'credencial_id']) delete d[k];\nreturn [{ json: { ...it, dados: d } }];"
-      }
-    },
-    {
       "id": "92238268-7692-45eb-8090-68b25b1a40a4",
       "name": "Tem simulação?",
       "type": "n8n-nodes-base.if",
@@ -813,7 +742,7 @@
         ],
         [
           {
-            "node": "Precisa do Face ID?",
+            "node": "Executar ação",
             "type": "main",
             "index": 0
           }
@@ -1007,46 +936,6 @@
         [
           {
             "node": "Tem e-mail para a clínica?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Precisa do Face ID?": {
-      "main": [
-        [
-          {
-            "node": "Ler chave do aparelho",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Executar ação",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Ler chave do aparelho": {
-      "main": [
-        [
-          {
-            "node": "Conferir Face ID",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Conferir Face ID": {
-      "main": [
-        [
-          {
-            "node": "Executar ação",
             "type": "main",
             "index": 0
           }

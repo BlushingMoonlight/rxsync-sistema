@@ -1,9 +1,9 @@
 {
-  "_sobre": "Workflow 04 · Face ID (DEC-095): \"Sair de todos os aparelhos\" desativa também os aparelhos com Face ID. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_faceid_dados.sql)",
+  "_sobre": "Workflow 04 · aparelho lembrado (sql/048, DEC-109): \"Sair de todos os aparelhos\" esquece todos os aparelhos lembrados. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_lembranca_dados.sql)",
   "_espera": [
     "\"sair\":true"
   ],
-  "_depois_sql": "SELECT motivo_fim FROM central_aparelhos",
+  "_depois_sql": "SELECT motivo_fim, count(*) FROM central_lembrancas WHERE desativado_em IS NOT NULL GROUP BY 1 ORDER BY 1",
   "inicio": "Webhook (central)",
   "itens": [
     {

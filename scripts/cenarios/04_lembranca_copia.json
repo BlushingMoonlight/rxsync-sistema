@@ -1,0 +1,29 @@
+{
+  "_sobre": "Workflow 04 · aparelho lembrado (sql/048, DEC-109): a lembrança anterior aparece depois de a nova já ter sido usada (cópia). Esperado: não entra, a página esquece, o aparelho é esquecido (copia) e o Telegram avisa. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_lembranca_dados.sql)",
+  "_espera": [
+    "\"esquecer\":true",
+    "lembrança antiga"
+  ],
+  "_nao_espera": [
+    "\"sessao\":\""
+  ],
+  "_depois_sql": "SELECT motivo_fim FROM central_lembrancas WHERE anterior_hash = rx_central_sha(repeat('f', 64))",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "retomar",
+        "dados": {
+          "lembranca": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "seguir": true
+}

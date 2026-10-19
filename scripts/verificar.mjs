@@ -254,8 +254,8 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     if (niv) {
       const comNivel = new Set([...((niv.match(/'acoes',\s*'\{([\s\S]*?)\}'::jsonb/) || [])[1] || '').matchAll(/"([a-z_]+)":\s*[123]/g)].map(m => m[1]));
       const SEM_NIVEL = new Set(['estado', 'entrar_codigo', 'senha_nova', 'config', 'ligar_chave', 'sair', 'sair_todos', 'encerrar_sessao', 'inicio', 'clientes',
-        // Entrada e sessão com Face ID (sql/041, DEC-095), como sair e encerrar_sessao
-        'retomar_desafio', 'retomar', 'aparelho_desafio', 'aparelho_ativar', 'aparelho_esquecer', 'senha_reconfirmar',
+        // Aparelho lembrado e senha de novo no nível 3 (sql/048, DEC-109), como sair e encerrar_sessao
+        'retomar', 'lembranca_usada', 'aparelho_esquecer', 'senha_reconfirmar',
         'cliente', 'dinheiro', 'uso', 'sistema', 'avisos', 'funil', 'sessoes', 'funil_completo', 'registro', 'chaves_api', 'agregados', 'cliente_sensivel',
         // Marketing › Prospecção (sql/031): telas de leitura
         'prosp_inicio', 'prosp_objeto', 'prosp_historico', 'prosp_numeros', 'prosp_regras', 'prosp_leads', 'prosp_lead', 'prosp_relatorio', 'prosp_buscas']);
@@ -265,18 +265,14 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       for (const a of comNivel) if (!diretas.has(a)) erro(`rx_central_niveis: a ação "${a}" tem nível, mas não está no Porteiro do 04`);
       if (!/v_nivel := rx_central_nivel\(p_acao, d\)/.test(disp)) erro('rx_central: o nível de confirmação precisa ser conferido antes das edições (DEC-066)');
     }
-    // Face ID (sql/041, DEC-095): o "Conferir Face ID" fica entre a chave do aparelho e o banco, confere o endereço e o domínio
-    // da passkey, e o Porteiro tira da página qualquer chave que comece com "_" (só o 04 põe o resultado da conferência).
-    const cf = no('Conferir Face ID'), cfCod = cf.parameters?.jsCode || '';
-    if (!cf.name) erro(`${f}: falta o nó "Conferir Face ID" (DEC-095)`);
-    else {
-      if (!cfCod.includes("ORIGEM = 'https://rxsync.com.br'") || !cfCod.includes("DOMINIO = 'rxsync.com.br'")) erro(`${f}: o "Conferir Face ID" precisa conferir o endereço https://rxsync.com.br e o domínio rxsync.com.br`);
-      if (!/subtle\.verify\(\{ name: 'ECDSA', hash: 'SHA-256' \}/.test(cfCod) || !/0x04/.test(cfCod)) erro(`${f}: o "Conferir Face ID" precisa conferir a assinatura e o Face ID (flag UV)`);
-      const de = Object.entries(w.connections).filter(([, v]) => (v.main || []).some(l => (l || []).some(c => c.node === 'Conferir Face ID'))).map(([k]) => k);
-      if (de.join() !== 'Ler chave do aparelho' || (((w.connections['Conferir Face ID'] || {}).main || [])[0] || []).map(c => c.node).join() !== 'Executar ação')
-        erro(`${f}: o "Conferir Face ID" fica entre o "Ler chave do aparelho" e o "Executar ação"`);
-    }
-    if (!/k\.startsWith\('_'\)\) delete dados\[k\]/.test(cod)) erro(`${f}: o Porteiro precisa apagar as chaves de "dados" que começam com "_" (só o 04 as põe, DEC-095)`);
+    // Sem Face ID (DEC-109, substitui a DEC-095): nada de passkey no 04 nem na última rx_central; a entrada lembrada vai
+    // pela lembrança do aparelho (rx_central_retomar e lembranca_usada). O Porteiro continua tirando da página qualquer
+    // chave que comece com "_".
+    for (const n of w.nodes) if (n.type !== 'n8n-nodes-base.stickyNote' && /Conferir Face ID|_face_id|retomar_desafio|aparelho_desafio|aparelho_ativar|faceid/.test(JSON.stringify(n.parameters || {})))
+      erro(`${f}: o nó "${n.name}" ainda tem o Face ID; a Central lembra o aparelho (DEC-109)`);
+    if (/_face_id|rx_central_faceid|\bcentral_aparelhos\b/.test(disp)) erro('rx_central: a última versão ainda usa o Face ID (DEC-109)');
+    if (!diretas.has('lembranca_usada') || !/p_acao = 'lembranca_usada'/.test(disp)) erro(`${f}: falta a ação lembranca_usada (fim da folga da lembrança, DEC-109)`);
+    if (!/k\.startsWith\('_'\)\) delete dados\[k\]/.test(cod)) erro(`${f}: o Porteiro precisa apagar as chaves de "dados" que começam com "_" (nunca vêm da página)`);
     // Testar conversa (sql/041, DEC-096): o 04 chama o 52 só com o número do pedido que o banco montou; nada vai ao Telegram.
     const sim = no('Chamar simulador (52)');
     if (sim.name) {

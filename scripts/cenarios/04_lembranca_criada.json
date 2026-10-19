@@ -1,0 +1,28 @@
+{
+  "_sobre": "Workflow 04 · aparelho lembrado (sql/048, DEC-109): desafio + código certos lembram o aparelho sem perguntar. Esperado: sessão, lembrança (64 letras) e o aviso de entrada de sempre. (antes: psql -f scripts/cenarios/04_central_dados.sql)",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "entrar_codigo",
+        "dados": {
+          "desafio": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "codigo": "123456"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "seguir": true,
+  "_espera": [
+    "\"sessao\":\"",
+    "\"lembranca\":\"",
+    "Entrada na Central RXSync"
+  ],
+  "_depois_sql": "SELECT l.nome, l.vence_em > now() + interval '89 days' AS noventa_dias, l.senha_em IS NOT NULL AS com_senha, s.lembranca_id = l.id AS da_sessao FROM central_lembrancas l JOIN central_sessoes s ON s.lembranca_id = l.id"
+}

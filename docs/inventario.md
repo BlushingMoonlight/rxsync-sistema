@@ -126,7 +126,7 @@ abaixo. Se algum dia precisar mudar, cada linha é editada à mão. **Edite o en
 | Sistema do cliente Enterprise | `/webhook/api` | 26 | quem cuida daquele sistema |
 | Receptor de teste dos avisos (só a clínica interna) | `/webhook/avisos-teste` | 27 | `avisos_destinos` (por SQL num PR) |
 | Variáveis do n8n no Dokploy (`WEBHOOK_URL`, `N8N_EDITOR_BASE_URL`) | link da execução nos alertas do 01 | 01 | Dokploy › serviço do n8n › Environment |
-| Variável `NODE_FUNCTION_ALLOW_BUILTIN=crypto` no Dokploy (posta pelo Jean em 17/10/2026) | **não é mais usada** (DEC-108): o n8n recusou `require('crypto')` mesmo com ela, e o "Conferir Face ID" (04) e o "Conferir origem" (00) usam o Web Crypto (`globalThis.crypto.subtle`), sem variável. Pode ficar ou sair | 00, 04 | Dokploy › serviço do n8n › Environment |
+| Variável `NODE_FUNCTION_ALLOW_BUILTIN=crypto` no Dokploy (posta pelo Jean em 17/10/2026) | **não é mais usada** (DEC-108): o n8n recusou `require('crypto')` mesmo com ela, e o "Conferir origem" (00) usa o Web Crypto (`globalThis.crypto.subtle`), sem variável; o Face ID da Central saiu (DEC-109). Pode ficar ou sair | 00 | Dokploy › serviço do n8n › Environment |
 | Action `central.yml` (GitHub) | `/webhook/central-github` | 05 | usa o segredo `N8N_URL` |
 
 O site (`rxsync`) chama o n8n direto das páginas (a Central, `central/`, chama `/webhook/central`); a conferência do site aceita só esse endereço. Nenhum e-mail enviado
