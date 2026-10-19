@@ -1,10 +1,11 @@
 {
-  "_sobre": "Workflow 04 · Face ID (sql/041, DEC-095): com o crypto liberado no n8n, o estado diz que dá para entrar pelo Face ID. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_faceid_dados.sql)",
+  "_sobre": "Workflow 04 · aparelho lembrado (sql/048, DEC-109): a tela de entrada pergunta o estado. Esperado: só tem_senha (nada de Face ID). (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_lembranca_dados.sql)",
   "_espera": [
-    "\"face_id\":true"
+    "\"tem_senha\":true"
   ],
   "_nao_espera": [
-    "Face ID indisponível"
+    "face_id",
+    "Face ID"
   ],
   "inicio": "Webhook (central)",
   "itens": [

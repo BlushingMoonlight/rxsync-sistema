@@ -1,14 +1,12 @@
-// Teste das assinaturas conferidas no n8n sem require (DEC-108): roda o código dos nós "Conferir origem" (workflow 00,
-// JWT RS256 do GitHub) e "Conferir Face ID" (workflow 04, WebAuthn ES256) num contexto isolado (node:vm) que só tem o
-// que o nó Code do n8n tem: Buffer, $, $input e, quando disponível, globalThis.crypto (Web Crypto). Não há require.
-// As assinaturas são de verdade: chaves RSA 2048 e EC P-256 geradas aqui e assinadas como o GitHub (JWS RS256) e como o
-// autenticador (authenticatorData || SHA-256(clientDataJSON), assinatura DER). Também roda sem o Web Crypto.
+// Teste da assinatura conferida no n8n sem require (DEC-108): roda o código do nó "Conferir origem" (workflow 00, JWT
+// RS256 do GitHub) num contexto isolado (node:vm) que só tem o que o nó Code do n8n tem: Buffer, $, $input e, quando
+// disponível, globalThis.crypto (Web Crypto). Não há require. A assinatura é de verdade: chave RSA 2048 gerada aqui e
+// assinada como o GitHub (JWS RS256). Também roda sem o Web Crypto. (O Face ID do 04 saiu com a DEC-109.)
 // Uso: node scripts/testar_assinaturas.mjs
 import fs from 'node:fs'; import vm from 'node:vm'; import crypto from 'node:crypto';
 let falhas = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) falhas++; };
 const codigo = (arq, nome) => JSON.parse(fs.readFileSync('n8n/' + arq, 'utf8')).nodes.find(n => n.name === nome).parameters.jsCode;
 const ORIGEM = codigo('00 - Sistema - Aplicar SQL (GitHub).json', 'Conferir origem');
-const FACE = codigo('04 - Sistema - Central do administrador.json', 'Conferir Face ID');
 async function rodar(js, nos, entrada, comWebCrypto = true) {
   const g = { Buffer, console, Date, JSON, Math, Number, String, Array, Object, Promise, Error };
   if (comWebCrypto) g.crypto = crypto.webcrypto;
@@ -48,44 +46,5 @@ r = await o(jws(base, rsa.privateKey, 'kid-desconhecido')); ok(!r.ok && /não pu
 r = await o(null); ok(!r.ok && /sem a prova/.test(r.motivo), '00: pedido sem a prova é recusado');
 r = await o(t0, { wc: false }); ok(r.ok === true && r.sem_webcrypto === true, '00: sem o Web Crypto, não trava (vale o token; o aviso diário sai pelo ramo "Sem Web Crypto?")');
 
-// ---------------------------------------------------------------- 04: WebAuthn ES256
-const ec = crypto.generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
-const spki = ec.publicKey.export({ format: 'der', type: 'spki' });
-const ad = (flags = 0x05, contador = 7) => { const c = Buffer.alloc(4); c.writeUInt32BE(contador);
-  return Buffer.concat([crypto.createHash('sha256').update('rxsync.com.br').digest(), Buffer.from([flags]), c]); };
-const cdj = (type, origin = 'https://rxsync.com.br') => Buffer.from(JSON.stringify({ type, challenge: 'desafio-de-teste', origin, crossOrigin: false }));
-const assinar = (a, c, chave = ec.privateKey) => crypto.sign('sha256', Buffer.concat([a, crypto.createHash('sha256').update(c).digest()]), chave);   // DER, como o autenticador
-const credencial = 'credencial-de-teste-123';
-const face = (acao, dados, chaveBanco = spki, wc = true) => rodar(FACE, { Porteiro: { acao, dados: { credencial_id: credencial, ...dados } },
-  'Ler chave do aparelho': { k: { chave_publica: chaveBanco.toString('base64') } } }, {}, wc);
-const entrar = (a, c, s) => ({ client_data: c.toString('base64url'), authenticator_data: a.toString('base64url'), assinatura: s.toString('base64url') });
-{
-  const a = ad(), c = cdj('webauthn.get'), s = assinar(a, c);
-  ok(crypto.verify('sha256', Buffer.concat([a, crypto.createHash('sha256').update(c).digest()]), ec.publicKey, s), '04: a assinatura de teste é ES256 válida em DER (conferida pelo node:crypto)');
-  r = await face('retomar', entrar(a, c, s));
-  ok(r.dados._crypto === true && r.dados._face_id.ok === true && r.dados._face_id.contador === 7 && r.dados._face_id.desafio === 'desafio-de-teste', '04: entrar com Face ID válido (Web Crypto, DER → r||s)');
-  ok(!('assinatura' in r.dados) && !('client_data' in r.dados), '04: os dados brutos não seguem para o banco');
-  // Muitas assinaturas: cobre r e s com bit alto (33 bytes no DER) e com zeros à esquerda (menos de 32 bytes).
-  let todas = true;
-  for (let i = 0; i < 150; i++) { const ci = cdj('webauthn.get'), ai = ad(0x05, i), si = assinar(ai, ci); const x = await face('retomar', entrar(ai, ci, si)); if (x.dados._face_id.ok !== true) { todas = false; break; } }
-  ok(todas, '04: 150 assinaturas seguidas aceitas (todos os tamanhos de r e s no DER)');
-  const outraEc = crypto.generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
-  r = await face('retomar', entrar(a, c, assinar(a, c, outraEc.privateKey))); ok(r.dados._face_id.motivo === 'assinatura', '04: assinatura de outro aparelho é recusada');
-  r = await face('retomar', entrar(ad(0x05, 8), c, s)); ok(r.dados._face_id.motivo === 'assinatura', '04: dados trocados depois de assinados são recusados');
-  r = await face('retomar', entrar(ad(0x01), c, assinar(ad(0x01), c))); ok(r.dados._face_id.motivo === 'face_id', '04: sem a flag UV (Face ID) é recusado');
-  r = await face('retomar', entrar(a, cdj('webauthn.get', 'https://outro.com'), s)); ok(r.dados._face_id.motivo === 'origem', '04: outro endereço é recusado');
-  r = await face('retomar', entrar(a, c, Buffer.from('nao-e-der'))); ok(r.dados._face_id.motivo === 'dados', '04: assinatura que não é DER é recusada');
-}
-{
-  const a = ad(0x45), c = cdj('webauthn.create');
-  r = await face('aparelho_ativar', { client_data: c.toString('base64url'), authenticator_data: a.toString('base64url'), chave_publica: spki.toString('base64url') });
-  ok(r.dados._face_id.ok === true && r.dados._face_id.chave_publica === spki.toString('base64'), '04: ativar devolve a chave pública P-256 (SPKI) igual à enviada');
-  const p384 = crypto.generateKeyPairSync('ec', { namedCurve: 'secp384r1' }).publicKey.export({ format: 'der', type: 'spki' });
-  r = await face('aparelho_ativar', { client_data: c.toString('base64url'), authenticator_data: a.toString('base64url'), chave_publica: p384.toString('base64url') });
-  ok(r.dados._face_id.motivo === 'chave', '04: chave de outra curva (P-384) é recusada');
-  r = await face('retomar', entrar(ad(), cdj('webauthn.get'), assinar(ad(), cdj('webauthn.get'))), spki, false);
-  ok(r.dados._crypto === false && r.dados._face_id.motivo === 'crypto', '04: sem o Web Crypto, segue o caminho de hoje (_crypto = false, senha + código)');
-  r = await face('estado', {}, spki, true); ok(r.dados._crypto === true && !('_face_id' in r.dados), '04: estado só diz se o Web Crypto existe');
-}
-console.log(falhas ? `${falhas} falha(s).` : 'Tudo certo: as duas conferências funcionam sem require, com assinaturas de verdade.');
+console.log(falhas ? `${falhas} falha(s).` : 'Tudo certo: a conferência do 00 funciona sem require, com assinaturas de verdade.');
 process.exit(falhas ? 1 : 0);

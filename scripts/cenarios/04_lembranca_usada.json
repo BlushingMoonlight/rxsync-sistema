@@ -1,0 +1,25 @@
+{
+  "_sobre": "Workflow 04 · aparelho lembrado (sql/048, DEC-109): a página guardou a lembrança nova (\"d\"×64). Esperado: ok, e a anterior (\"c\"×64) deixa de valer. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_lembranca_dados.sql)",
+  "_espera": [
+    "\"ok\":true"
+  ],
+  "_depois_sql": "SELECT atual_pendente IS NULL AS sem_pendente, anterior_ate <= now() AS anterior_fechada FROM central_lembrancas WHERE atual_hash = rx_central_sha(repeat('d', 64))",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "lembranca_usada",
+        "dados": {
+          "lembranca": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "seguir": true
+}

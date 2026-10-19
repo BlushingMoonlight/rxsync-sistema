@@ -38,7 +38,7 @@
 import fs from 'node:fs'; import path from 'node:path';
 // Nó Code como no n8n de produção (DEC-108): require de qualquer módulo é recusado ("Module 'crypto' is disallowed",
 // erro que parou a publicação do #142). Assinaturas e resumos vão pelo Web Crypto (globalThis.crypto.subtle). Com
-// SIMULAR_SEM_CRYPTO=1, o nó roda sem o Web Crypto: serve para provar que a Central cai para senha + código e que o
+// SIMULAR_SEM_CRYPTO=1, o nó roda sem o Web Crypto: serve para provar que o
 // workflow 00 aceita só com o token e avisa.
 const requireCode = m => { throw new Error(`Module '${m}' is disallowed`); };
 const globalCode = () => process.env.SIMULAR_SEM_CRYPTO === '1' ? new Proxy(globalThis, { get: (t, k) => (k === 'crypto' ? undefined : t[k]) }) : globalThis;

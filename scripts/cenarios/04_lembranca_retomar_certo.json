@@ -1,0 +1,30 @@
+{
+  "_sobre": "Workflow 04 · aparelho lembrado (sql/048, DEC-109): abrir de novo no aparelho lembrado, do mesmo IP e do mesmo aparelho. Esperado: sessão nova (como lembranca, com a senha do aparelho), lembrança NOVA e nenhum aviso no Telegram. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_lembranca_dados.sql)",
+  "_espera": [
+    "\"sessao\":\"",
+    "\"lembranca\":\""
+  ],
+  "_nao_espera": [
+    "Entrada na Central RXSync",
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  ],
+  "_depois_sql": "SELECT s.como, s.lembranca_id IS NOT NULL AS com_aparelho, s.senha_em IS NOT NULL AS senha_do_aparelho, l.anterior_hash = rx_central_sha(repeat('b', 64)) AS girou FROM central_sessoes s JOIN central_lembrancas l ON l.id = s.lembranca_id WHERE s.como = 'lembranca'",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "retomar",
+        "dados": {
+          "lembranca": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "seguir": true
+}

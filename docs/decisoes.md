@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-109**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-110**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -87,7 +87,7 @@ correspondente.
 | [DEC-100](#dec-100) | Reservio só sincroniza clínica ativa | vigente | #68 |
 | [DEC-101](#dec-101) | Sem checagem pública de e-mail na contratação | vigente | #70 |
 | [DEC-106](#dec-106) | Aplicar SQL só da Action da main (prova OIDC do GitHub); aviso a cada token errado | vigente (completada pela DEC-108) | #95 |
-| [DEC-108](#dec-108) | Assinaturas no n8n pelo Web Crypto, sem require; sem ele, o 00 aceita só com o token e avisa | vigente | #95 |
+| [DEC-108](#dec-108) | Assinaturas no n8n pelo Web Crypto, sem require; sem ele, o 00 aceita só com o token e avisa | vigente (a parte do 04 saiu com a DEC-109) | #95 |
 | **Documentos legais, preços e projetos** | | | |
 | [DEC-047](#dec-047) | Como mudar a Política e os Termos | vigente (completada pela DEC-107) | L1, L2, L3, A13 |
 | [DEC-107](#dec-107) | Termos novos para quem já é cliente: aceite no painel, com data e IP | vigente | #74 |
@@ -113,7 +113,8 @@ correspondente.
 | [DEC-066](#dec-066) | Central: liga/desliga num toque e confirmação em 3 níveis conferida no servidor | vigente | — |
 | [DEC-067](#dec-067) | Central: chaves padrão (telas de leitura e edições de baixo risco ligadas) | vigente | — |
 | [DEC-068](#dec-068) | Central redesenhada: seções, navegação, sistema de design "Âncora" e CSP | vigente | — |
-| [DEC-095](#dec-095) | Central com Face ID (passkey): dois fatores sem digitar, senha de novo no nível 3 depois de 12 horas | vigente (a assinatura pelo Web Crypto desde a DEC-108) | — |
+| [DEC-095](#dec-095) | Central com Face ID (passkey): dois fatores sem digitar, senha de novo no nível 3 depois de 12 horas | substituída por DEC-109 | — |
+| [DEC-109](#dec-109) | Central sem Face ID: "Lembrar este aparelho" depois da senha + código, como no painel | vigente | — |
 | **Prospecção ativa (Marketing)** | | | |
 | [DEC-069](#dec-069) | Área 50–59 "Marketing" e os workflows 50 a 54 da prospecção | vigente | — |
 | [DEC-070](#dec-070) | Prospecção em Campanha › Conjunto › Anúncio, com versões imutáveis | vigente (complementada pela DEC-088: a busca foi para o Público) | — |
@@ -1494,8 +1495,7 @@ Onde foi parar cada código usado antes deste registro.
   `central.rxsync.com.br` num repositório à parte (mais trabalho manual: DNS e repositório; com a passkey, o
   `localStorage` não guarda nada); conferir a assinatura no Postgres (não confere ECDSA); o nó "Crypto" do n8n (assina,
   mas não confere).
-- **Situação:** vigente. Muda o prazo da sessão da DEC-053 só para quem entra pelo Face ID (a sessão de 8 horas e 30
-  minutos sem uso continua; a entrada nova é sem digitar) e acrescenta à DEC-062 a entrada pelo Face ID.
+- **Situação:** substituída por DEC-109 (18/10/2026): o Face ID saiu da Central.
 - **Código antigo:** —
 - **Origem:** plano de login revisado pelo Claude do chat e aprovado pelo Jean, 17/10/2026 (Tarefa 1; ajustes 1, 2 e 4).
 - **Mapa:** [central](mapa/central.md), [banco](mapa/banco.md), [sistema](mapa/sistema.md)
@@ -2335,10 +2335,37 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   da Central estava sempre desligado.
 - **Descartado:** pedir ao Jean para configurar o executor dos nós Code (passo manual); recusar todo SQL quando o Web
   Crypto faltar (travaria a publicação de novo).
-- **Situação:** vigente. Completa a DEC-095 e a DEC-106.
+- **Situação:** vigente para o 00. A parte do 04 (Face ID) saiu com a DEC-109. Completa a DEC-106.
 - **Código antigo:** #95.
 - **Origem:** pedido do Jean de 18/10/2026 (correção urgente da publicação do #142).
 - **Mapa:** [sistema](mapa/sistema.md), [central](mapa/central.md)
+
+### DEC-109
+**Central sem Face ID: "Lembrar este aparelho" depois da senha + código, como no painel**
+- **Data:** 18/10/2026.
+- **Decisão:**
+  - o Face ID (passkey) sai da Central inteiro: página, workflow 04 (nós "Precisa do Face ID?", "Ler chave do aparelho"
+    e "Conferir Face ID") e as ações `retomar_desafio`, `aparelho_desafio` e `aparelho_ativar`. Os aparelhos com Face ID
+    ativos foram desativados (`sql/048`);
+  - no lugar, "Lembrar este aparelho", no mesmo esquema do painel das clínicas (`sql/042`, DEC-097): a lembrança muda a
+    cada uso e o banco guarda só o SHA-256 (`central_lembrancas`); folga de 24 horas para falha de rede (só do mesmo
+    tipo de aparelho, devolvendo a mesma nova); lembrança antiga usada depois é cópia (esquece e avisa); 30 dias sem uso e
+    90 no máximo;
+  - a entrada com senha + código no Telegram (e a senha nova) continua e já lembra o aparelho, **sem perguntar**; abrir
+    a Central de novo nele entra direto;
+  - o nível 3 continua pedindo a senha depois de 12 horas; "Sair" esquece este aparelho; "Sair de todos", senha nova e
+    `rx_central_reiniciar` esquecem todos; aviso no Telegram só quando o IP ou o aparelho mudam;
+  - no navegador, o `localStorage` só guarda a aparência e a lembrança (o `verificar_site.mjs` confere);
+  - **riscos aceitos** (anotados no [mapa da Central](mapa/central.md), pontos 1 e 17): a lembrança fica no mesmo endereço
+    das páginas com o Google Analytics; e a entrada pelo aparelho lembrado é um fator só, contra o texto do Anexo II,
+    item 7, dos Termos, que será ajustado na próxima versão (anotado na #101).
+- **Por quê:** decisão do Jean: o Face ID dependia do Web Crypto no n8n (a publicação do #142 parou pelo `crypto`) e
+  pedia ativação em cada aparelho; o "Lembrar este aparelho" do painel já funciona, sem nada no n8n.
+- **Descartado:** manter o Face ID pelo Web Crypto (DEC-108); perguntar "lembrar este aparelho?" a cada entrada.
+- **Situação:** vigente. Substitui a DEC-095.
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 18/10/2026.
+- **Mapa:** [central](mapa/central.md), [sistema](mapa/sistema.md), [banco](mapa/banco.md)
 
 ---
 
