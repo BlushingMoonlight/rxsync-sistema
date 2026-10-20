@@ -112,6 +112,8 @@ flowchart LR
 
 ## Pontos de atenção
 
+Auditorias e o cruzamento com as Issues: [`docs/auditorias/`](../auditorias/LEIA-ME.md) (DEC-118). A de 19/10/2026 está nas #154 a #162.
+
 Só anotações; nada foi corrigido.
 
 1. **Itens que existem só por um projeto Enterprise** (não detalhados no mapa): o workflow **42 - Site - Datalog da demo**;

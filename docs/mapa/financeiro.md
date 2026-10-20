@@ -171,6 +171,17 @@ Só anotações; nada foi corrigido. Os preços em vários lugares (#79) e a lei
     link antigo continua com o valor antigo até a rotina ou a próxima consulta (o `rx_pagamento_dados` só reaproveita o
     link com o mesmo valor).
 
+**Auditoria "pente fino" de 19/10/2026** (cruzamento de 20/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118). Continuam abertos, na #154 (P1):
+- **F-01:** refazer o aceite com outro ciclo muda o valor no Asaas, mas não o ciclo (R$ 2.990 por mês numa assinatura mensal);
+- **F-02:** o 31 marca `Cancelado` mesmo quando o cancelamento falha no Asaas, e ninguém tenta de novo;
+- **F-03 a F-08:**
+  - atraso agrupado pelo cliente do Asaas (CPF/CNPJ);
+  - aviso do Asaas respondido antes de gravar;
+  - uma falha que para a rodada do 31;
+  - só 100 cobranças vencidas;
+  - dois links abertos para a mesma consulta;
+  - aviso repetido.
+
 ## Decisões
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).

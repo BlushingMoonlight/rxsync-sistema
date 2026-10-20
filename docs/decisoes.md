@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-118**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-119**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -38,6 +38,7 @@ correspondente.
 | [DEC-009](#dec-009) | A demonstração do Enterprise continua no site público | vigente | — |
 | [DEC-010](#dec-010) | O repositório `avxautomacao` fica fora da organização | vigente | — |
 | [DEC-011](#dec-011) | Política v8: só o link para os Termos | vigente | — |
+| [DEC-118](#dec-118) | Auditorias em `docs/auditorias/`, Issues por grupo e cruzamento depois de cada pacote | vigente | — |
 | **Regras do produto** | | | |
 | [DEC-012](#dec-012) | Tudo configurável; função nova entra desligada | vigente | — |
 | [DEC-013](#dec-013) | Que plano libera cada lote | vigente | — |
@@ -2603,6 +2604,36 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** pacote final de 20/10/2026 (perguntas 9 a 13; ajustes 4 e 5).
 - **Mapa:** [site](mapa/site.md), [planos](mapa/planos.md)
+
+### DEC-118
+**Auditorias em `docs/auditorias/`, Issues por grupo e cruzamento depois de cada pacote**
+- **Data:** 20/10/2026.
+- **Decisão:**
+  - **onde ficam:**
+    - cada auditoria entra em `docs/auditorias/AAAA-MM-DD-assunto.md` como veio, sem mudança (registro histórico);
+    - o `LEIA-ME.md` da pasta tem uma linha por auditoria: data, base (commits), achados, cruzamento e Issues.
+    - Nada da pasta vai para o `rxsync` (público);
+  - **como viram Issues:** os achados entram em Issues **por grupo** (área e correção juntas, no modelo
+    `pendencia.md`), não uma Issue por achado. Cada achado mantém o seu código (F-01, A-02…) no título ou no corpo, e cada
+    Issue nova entra no índice da #89. Achado que cabe numa Issue que já existe vira comentário nela;
+  - **cruzamento:** depois de cada pacote que mexe nas áreas auditadas, o cruzamento é refeito, num arquivo
+    `docs/auditorias/AAAA-MM-DD-cruzamento.md`. Ele diz, para cada achado:
+    - a situação (corrigido, em parte, continua, mudou ou não vale mais);
+    - a prova (o nó ou a função comparados, ou o reteste);
+    - se a gravidade mudou.
+
+    Achados novos ganham códigos `N-NN`. As Issues abertas são revistas ao mesmo tempo (continua, atualizar, fechar com
+    prova ou juntar);
+  - **mapa:** os pontos de atenção de cada página citam a Issue do grupo e apontam para `docs/auditorias/`.
+- **Por quê:** a auditoria "pente fino" de 19/10/2026 (59 achados) chegou no meio do pacote final. Sem um lugar e uma
+  regra, o que foi corrigido e o que continua se perde entre a auditoria, as Issues e o mapa.
+- **Descartado:**
+  - uma Issue por achado (59 Issues e um índice ilegível);
+  - guardar a auditoria só no PR ou fora do repositório.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** cruzamento de 20/10/2026 (pergunta 3, aprovada pelo Jean); Issues #154 a #162.
+- **Mapa:** [README](mapa/README.md) (pontos de atenção)
 
 ---
 
