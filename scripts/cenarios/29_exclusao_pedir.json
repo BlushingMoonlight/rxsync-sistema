@@ -1,0 +1,45 @@
+{
+  "_sobre": "Workflow 29 (sql/051): o dono pede a exclusão da conta (DEC-114). Esperado: ok; o link vai para o e-mail de entrada do dono (o do banco), um pedido novo, e os pedidos antigos da clínica (o em aberto e o vencido) são anulados. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "conta_exclusao_pedir",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.9",
+        "x-rxsync-painel": "e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1"
+      }
+    }
+  ],
+  "simular": {
+    "Mandar código por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Mandar aviso por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Notificar (entrada do painel)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "Mandamos um link para m•••@exc.test",
+    "\"para\":\"mensal@exc.test\"",
+    "conta-excluir.html#",
+    "\"abertos\":\"1\",\"anulados\":\"2\""
+  ],
+  "_depois_sql": "SELECT count(*) FILTER (WHERE anulado_em IS NULL AND expira_em > now())::text AS abertos, count(*) FILTER (WHERE anulado_em IS NOT NULL)::text AS anulados FROM conta_exclusoes WHERE cliente_id = 'CLI-EXC-M'",
+  "ate": "Executar ação"
+}

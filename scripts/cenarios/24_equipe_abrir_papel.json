@@ -1,0 +1,41 @@
+{
+  "_sobre": "Workflow 24 (sql/051, DEC-115): a pessoa da equipe abre o painel. Esperado: ok, com papel = equipe (o painel esconde o que é só do dono), e o registro guarda a pessoa e o papel. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "abrir",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.9",
+        "user-agent": "Safari iPad",
+        "x-rxsync-painel": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+      }
+    }
+  ],
+  "simular": {
+    "Notificar (alteração)": [
+      {
+        "ok": true
+      }
+    ],
+    "Notificar (ajuda com agenda)": [
+      {
+        "ok": true
+      }
+    ],
+    "Atualizar e-mail no Asaas": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "\"papel\":\"equipe\"",
+    "\"papel_registro\":\"equipe\",\"com_pessoa\":true"
+  ],
+  "_depois_sql": "SELECT detalhe->>'papel' AS papel_registro, usuario_id IS NOT NULL AS com_pessoa FROM painel_registro WHERE evento = 'acao'"
+}

@@ -1,0 +1,44 @@
+{
+  "_sobre": "Workflow 29 (sql/051): a pessoa convidada tenta criar a senha sem marcar os Termos. Esperado: recusa com \"termos\": true e o código continua valendo. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "senha_nova",
+        "dados": {
+          "desafio": "7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b",
+          "codigo": "222222",
+          "senha": "senha-da-nova-1"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.9"
+      }
+    }
+  ],
+  "simular": {
+    "Mandar código por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Mandar aviso por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Notificar (entrada do painel)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"termos\":true",
+    "\"codigo_aberto\":true"
+  ],
+  "_depois_sql": "SELECT (SELECT usado_em IS NULL FROM painel_desafios WHERE hash = rx_central_sha(repeat('7b', 24))) AS codigo_aberto"
+}

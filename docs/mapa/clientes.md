@@ -16,7 +16,7 @@ grátis) e o plano Enterprise (API, avisos de eventos e envio de mensagens).
 | 26 | Clientes - API para extensões | webhook `POST /api` (sistema da clínica Enterprise) | `pacientes`, `agendamentos`, `medicos`, `tipos_consulta`, `respostas_preconsulta`, `cadastro` | `api_uso`, `api_chaves`, `api_envios` (pelas funções) | 24 (`/autoedicao`) | — |
 | 27 | Clientes - Avisos de eventos | a cada minuto; webhook `POST /avisos-teste` (receptor de teste) | `avisos_saida`, `avisos_destinos`, `cadastro` | `avisos_saida`, `avisos_teste_recebidos` | 02 | o endereço da clínica (HTTP) |
 | 28 | Clientes - Envio de mensagens | a cada minuto | `api_envios`, `cadastro` | `api_envios`, `uso_mensagens`, `clinica_ultimo_envio`, `avisos_saida` | — | Chatwoot |
-| 29 | Clientes - Entrada do painel | webhook `POST /painel-entrada` (painel) | `painel_*`, `cadastro`, `aceites_documentos` (pelas funções `rx_painel*`, `sql/042`) | `painel_usuarios`, `painel_desafios`, `painel_sessoes`, `painel_aparelhos`, `painel_registro`, `aceites_documentos`, `cadastro.token_autoedicao` (na primeira senha) | 02 | Resend |
+| 29 | Clientes - Entrada do painel | webhook `POST /painel-entrada` (painel e `conta-excluir.html`) | `painel_*`, `cadastro`, `aceites_documentos`, `conta_exclusoes`, `agendamentos` e `pacientes` ("Baixar meus dados") (pelas funções `rx_painel*` e `rx_conta_exclusao_*`, `sql/042` e `sql/051`) | `painel_usuarios`, `painel_desafios`, `painel_sessoes`, `painel_aparelhos`, `painel_registro`, `aceites_documentos`, `cadastro.token_autoedicao` (na primeira senha do dono), `conta_exclusoes`, `cadastro` e `central_pedidos_asaas` (na confirmação da exclusão) | 02 | Resend |
 
 ## Ciclo de vida da clínica (`cadastro.status`)
 
@@ -38,11 +38,13 @@ stateDiagram-v2
   Aguardando --> Implantacao: 22 formulário
   Implantacao --> Ativo: 23 go-live
   Ativo --> TesteEncerrado: 25 fim do teste
+  Ativo --> TesteEncerrado: 29 exclusão confirmada (teste)
   TesteEncerrado --> Ativo: pagou (30 e 25)
   Ativo --> Suspenso: 31 atraso
   Suspenso --> Ativo: pagou (30 ou 31)
   Ativo --> Cancelado: 31 cancelar_em
   Suspenso --> Cancelado: 31 cancelar_em
+  Implantacao --> Cancelado: 31 cancelar_em = hoje (exclusão sem go-live)
   TesteEncerrado --> Apagado: 25 depois de 15 dias
   Cancelado --> Apagado: 31 depois de 15 dias
   EmTeste --> Apagado: 25 parado 30 dias sem conectar
@@ -60,7 +62,9 @@ stateDiagram-v2
 | Ativo (teste) | Teste encerrado | 25: depois do `trial_fim`, a partir das 8h, `ativo = 'NAO'` e e-mail de cobrança. Aviso 2 dias antes. |
 | Teste encerrado | Ativo | 30 marca `Pago`; 25 religa (ou só converte em contrato, se não tinha ido ao ar). |
 | Ativo | Suspenso / Ativo | 31: aviso com 5 dias de antecedência e suspensão com 10 dias de atraso (cláusula 11.7); pagou, volta sozinha. |
-| Ativo ou Suspenso | Cancelado | 31: no dia de `cancelar_em` (preenchido pelo painel ou à mão, inclusive depois de 30 dias de atraso) cancela a assinatura no Asaas, desconecta o WhatsApp e limpa os tokens. |
+| Ativo ou Suspenso | Cancelado | 31: no dia de `cancelar_em` (preenchido pela confirmação da exclusão da conta, DEC-114, ou à mão, inclusive depois de 30 dias de atraso) cancela a assinatura no Asaas, desconecta o WhatsApp e limpa os tokens. |
+| Pago, Aguardando dados ou Em implantação (contratado, sem go-live) | Cancelado | Desde o `sql/051` (DEC-114): a confirmação da exclusão grava `cancelar_em` = hoje e `ativo = 'NAO'` e põe o cancelamento da assinatura na fila do Asaas (o 31 faz em até 15 minutos); o 31 conclui na rodada das 8h10. |
+| Ativo (teste) | Teste encerrado | Desde o `sql/051` (DEC-114): a confirmação da exclusão encerra o teste no mesmo dia (`trial_fim` = hoje, `ativo = 'NAO'`), com o pagamento do teste em aberto na fila do Asaas; o 25 apaga os dados 15 dias depois. |
 | Teste encerrado / Cancelado / cadastro parado (Em teste, Aguardando dados ou Em implantação) | Dados apagados | 25 (teste encerrado há 15 dias, ou cadastro em teste parado 30 dias depois do aceite sem conectar o WhatsApp) e 31 (15 dias depois do cancelamento): aviso no Telegram, depois apagam Asaas, instância, caixas do Chatwoot e todos os dados (`rx_clinica_apagar`). O `cadastro` fica. |
 
 ## 20 a 23: do site ao WhatsApp no ar
@@ -115,11 +119,12 @@ flowchart LR
 |---|---|---|
 | Painel, 13 e 26 | 24 (`/autoedicao`) | `{acao, token, dados}` com o cabeçalho `x-rxsync-origem`. O Porteiro aceita uma lista fechada de ações e, desde a DEC-097, a sessão do painel (cabeçalho `x-rxsync-painel`) ou um token de 28 letras; o "Ler cadastros" pergunta à `rx_painel_token` qual é a clínica (o 13 e o 26 mandam o token lido do banco). Nada vale: `entrar: true`, e a página volta para a entrada. |
 | 24 (`reenviar`) | `cadastro`, Resend | "Como entrar no painel" pelo e-mail: só o endereço do painel e as instruções (e-mail e senha; "Criar senha" no primeiro acesso), sem o token (DEC-097). |
-| 24 (`abrir`, `salvar`) | `cadastro` | Abre as configurações; salva só os 70 campos editáveis (conteúdo, regras da agenda, `func_*`, pesquisa, relacionamento, assistente do dono), com limite de tamanho e regras de plano (pela `rx_recursos`, que já conta as liberações; a resposta do `abrir` traz `recursos`). Mudou o e-mail: atualiza no Asaas. Pedido de ajuda com a agenda vai a Suporte. |
+| 24 (`abrir`, `salvar`) | `cadastro` (pela `rx_painel_cadastro_gravar`, `sql/051`) | Abre as configurações (com `papel`: dono ou equipe, DEC-115); salva só os 70 campos editáveis (conteúdo, regras da agenda, `func_*`, pesquisa, relacionamento, assistente do dono), com limite de tamanho e regras de plano (pela `rx_recursos`, que já conta as liberações; a resposta do `abrir` traz `recursos`). Mudou o e-mail: atualiza no Asaas. Pedido de ajuda com a agenda vai a Suporte. |
 | 24 (`agenda_*`) | `agendamentos`, `grade_horarios`, `grade_medicos`, `medicos`, `tipos_consulta`, `funcoes_medico`, `perguntas_preconsulta`, `feriados_config`, `documentos_recebidos`, `fila_espera` | 25 ações de agenda (detalhe por tela no [painel.md](painel.md)). Consultas novas ganham paciente; confere grade, conflito e médico com as mesmas funções da IA. Alterações vão a Painel. |
 | 24 (`paciente_*`) | `rx_paciente_painel` | 10 ações da aba Pacientes, só fora do Essencial. |
 | 24 (`indicadores`) | Postgres e Chatwoot | Números do período (consultas, cancelamentos, fila, pesquisa, uso) e o resumo de conversas do relatório do Chatwoot. |
-| 24 (`assinatura_*`) | Asaas, `cadastro`, Resend, 02 | Ver cobranças, trocar de plano (muda `plano`, `valor_mensal` e a assinatura), agendar e desistir do cancelamento (`cancelar_em`, aviso de 30 dias), pedidos à equipe e pagar o teste (chama o 30). |
+| 24 (`assinatura_*`) | Asaas, `cadastro`, Resend, 02 | Só o dono (DEC-115). Ver cobranças, trocar de plano (muda `plano`, `valor_mensal` e a assinatura), desistir do cancelamento (`cancelar_em`), pedidos à equipe e pagar o teste (chama o 30). Cancelar é pelo link por e-mail desde o `sql/051` (DEC-114, workflow 29); o `assinatura_cancelar` só responde "atualize a página". |
+| 12, 23, 24, 32 | `rx_painel_pode` | Desde o `sql/051` (DEC-115): antes da ação, o banco diz se a pessoa pode (a equipe não faz o que `rx_painel_acao_nivel` marca como do dono, nem muda os campos de contato e do assistente de gestão no `salvar`). Recusa: a mensagem "Só o dono da conta…". O 24 grava o cadastro só pela `rx_painel_cadastro_gravar`, que confere de novo. |
 
 ## 25: controle do teste grátis
 
@@ -175,7 +180,9 @@ flowchart LR
   W29 --> PO{Porteiro}
   PO -->|entrar, senha_pedir, senha_pedir_link| PR[rx_painel_preparar]
   PR -->|código| RE[Resend: código no e-mail do banco] --> EN[rx_painel_envio]
-  PO -->|entrar_codigo, senha_nova, retomar, lembranca_usada, sair,<br/>termos_estado, termos_aceitar| RP[rx_painel]
+  PO -->|entrar_codigo, senha_nova, retomar, lembranca_usada, sair,<br/>termos_estado, termos_aceitar, equipe_*,<br/>conta_exclusao_*, dados_exportar| RP[rx_painel]
+  EX([conta-excluir.html]) -->|conta_exclusao_ver, conta_exclusao_confirmar| W29
+  RP -->|exclusão confirmada| TG2[02 Telegram: Clientes]
   RP -->|aviso| RE2[Resend: novo acesso, senha, aparelho bloqueado]
   RP -->|primeira senha| TG[02 Telegram: Painel]
   RP -.sessão.-> PAI
@@ -184,10 +191,10 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| Painel | 29 (`/painel-entrada`) | `{acao, dados}` com `x-rxsync-origem` e, para sair, a sessão em `x-rxsync-painel`. Lista fechada de 10 ações (desde o `sql/050`, DEC-113, `termos_estado` e `termos_aceitar`, com a sessão). O Porteiro tira de `dados` as chaves que começam com "_" e põe o navegador inteiro (`_ua`) no `senha_nova` e no `termos_aceitar`, para o aceite. |
+| Painel | 29 (`/painel-entrada`) | `{acao, dados}` com `x-rxsync-origem` e, para sair, a sessão em `x-rxsync-painel`. Lista fechada de 17 ações (desde o `sql/050`, DEC-113, `termos_estado` e `termos_aceitar`, com a sessão; desde o `sql/051`, `equipe_listar`, `equipe_convidar`, `equipe_remover`, `conta_exclusao_pedir` e `dados_exportar`, com a sessão do dono, e `conta_exclusao_ver` e `conta_exclusao_confirmar`, pelo link do e-mail). O Porteiro tira de `dados` as chaves que começam com "_" e põe o navegador inteiro (`_ua`) no `senha_nova`, no `termos_aceitar` e no `conta_exclusao_confirmar`. |
 | 29 | `rx_painel_preparar` | Confere e-mail e senha (ou o token do link antigo, na faixa "Crie sua senha"), os limites e devolve o desafio e o e-mail do código, montado no banco. |
 | 29 | Resend | O código e os avisos vão só para `$json.r.email_codigo.para` e `$json.r.email_aviso.para` (o e-mail que está no banco; o `verificar.mjs` confere). Se o código não saiu, `rx_painel_envio` o cancela. |
-| 29 | `rx_painel` | Código, senha nova (com os Termos vigentes, `rx_termos_vigente`, `sql/050`), aparelho lembrado, sair e os Termos novos para quem já é cliente (`termos_estado`, `termos_aceitar`, DEC-113). A primeira senha troca o `token_autoedicao` (o link antigo para) e manda "criou a senha" ao Telegram (categoria Painel). |
+| 29 | `rx_painel` | Código, senha nova (com os Termos vigentes, `rx_termos_vigente`, `sql/050`), aparelho lembrado, sair e os Termos novos para quem já é cliente (`termos_estado`, `termos_aceitar`, DEC-113). A primeira senha do dono troca o `token_autoedicao` (o link antigo para) e manda "criou a senha" ao Telegram (categoria Painel); a da pessoa da equipe não troca o token. Desde o `sql/051`: a equipe (DEC-115), o pedido e a confirmação da exclusão da conta (DEC-114; o aviso vai na categoria Clientes, pelo campo `categoria` da resposta) e "Baixar meus dados". Ver [painel.md](painel.md). |
 | 12, 13, 23, 24, 32 | `rx_painel_token` | Sessão (ou token do link antigo) → o token da clínica. A sessão vale 8 horas, 2 sem uso, e cai quando a pessoa sai, troca a senha, a Central encerra os acessos ou o painel fecha (o 25 e o 31 apagam o token). |
 
 ## Pontos de atenção
@@ -229,3 +236,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-105](../decisoes.md#dec-105) · Exclusões do titular ficam no fim do contrato; data do aceite num formato só; vaga da fila limpa
 - [DEC-107](../decisoes.md#dec-107) · Termos novos para quem já é cliente: aceite no painel, com data e IP
 - [DEC-113](../decisoes.md#dec-113) · Termos v6 e Política v15: equipe no mesmo número, aceite no painel e Google Analytics com aceite
+- [DEC-114](../decisoes.md#dec-114) · Exclusão da conta pelo painel: link por e-mail, confirmação, limites, prova e "Baixar meus dados"
+- [DEC-115](../decisoes.md#dec-115) · Equipe no painel: até 3 pessoas, e o que só o dono faz, conferido no banco

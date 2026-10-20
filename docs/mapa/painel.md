@@ -10,7 +10,7 @@ cabeçalho `x-rxsync-origem`; a clínica é descoberta pela sessão (ou, na tran
 
 | Endpoint | Workflow | Usado em |
 |---|---|---|
-| `/painel-entrada` | 29 | A entrada: e-mail e senha, código, criar e trocar a senha, aparelho lembrado, sair (DEC-097) |
+| `/painel-entrada` | 29 | A entrada: e-mail e senha, código, criar e trocar a senha, aparelho lembrado, sair (DEC-097); desde o `sql/051`, Conta › Equipe (DEC-115), o pedido de exclusão da conta e "Baixar meus dados" (DEC-114), e a página `conta-excluir.html` (o link do e-mail) |
 | `/autoedicao` | 24 | Todas as telas (abrir, salvar, agenda, pacientes, resultados, assinatura) |
 | `/assistente-dono` | 13 | O chat do assistente de gestão |
 | `/integracao-agenda` | 12 | Agenda › Integração |
@@ -141,12 +141,15 @@ flowchart LR
 | Plano e pagamento | Trocar de plano | `assinatura_trocar_plano` (24) | Muda `plano`, `valor_mensal` (preços da tabela `precos`, #79) e a assinatura no Asaas; e-mail e aviso em Financeiro. Ao descer para o Essencial, o banco desliga os botões do Gestão (DEC-102). |
 | Plano e pagamento | Pagar o teste agora | `assinatura_pagar_teste` (24 → 30 `/cobrar-agora`) | Cria a cobrança na hora. |
 | Plano e pagamento | Pedir mudança de ciclo ou plano | `assinatura_pedido` (24) | Pedido para a equipe (Financeiro). |
-| Plano e pagamento | Cancelar / desistir do cancelamento | `assinatura_cancelar`, `assinatura_desistir` (24) | Mensal: `cancelar_em` com aviso de 30 dias (o 31 executa). Anual: vira pedido para a equipe. |
+| Plano e pagamento | Cancelar e excluir a conta | 29 `conta_exclusao_pedir` (só o dono) | Desde o `sql/051` (DEC-114): o banco manda um link (24 horas, uma vez só) para o e-mail de entrada do dono. A confirmação é na página `conta-excluir.html` (ver **Exclusão da conta** abaixo). O `assinatura_cancelar` do 24 só responde "atualize a página" (para a página antiga). |
+| Plano e pagamento | Desistir do cancelamento | `assinatura_desistir` (24) | Mensal: apaga o `cancelar_em` até a data. |
 | WhatsApp da clínica | Reconectar | 23 `qr` e `status`, com a sessão (DEC-097) | O código aparece na própria tela, só com o WhatsApp desconectado; a página confere a situação a cada poucos segundos até conectar. Pelo link antigo (sem sessão), o 23 pede para criar a senha antes. O `conexao_pedir` do 24 (link `conectar.html` novo) só vale antes do go-live (`rx_conexao_pedir`, `sql/042`). |
 | WhatsApp da clínica | Testar / voltar ao WhatsApp | 23 `testar`, `whatsapp`, com o token do painel | Troca a caixa que a IA atende (teste no site ou WhatsApp). |
 | Contato e responsável técnico | `email`, `telefone`, `numero_reserva`, `resp_tecnico_*`, `usuarios_painel`, `sistema_gestao` | `salvar` (24) | Mudar o e-mail atualiza o cliente no Asaas. |
 | Assistente de gestão | `assistente_dono_ativa`, `dono_whatsapp`, `dono_pode_editar`, `briefing_horario`, `briefing_dias` | `salvar` (24) | Liga o assistente do dono e o resumo do dia (só fora do Essencial). |
 | Dados do contrato | — | (vem no `abrir`) | Só leitura. |
+| Equipe | Ver, convidar, remover | 29 `equipe_listar`, `equipe_convidar`, `equipe_remover` (só o dono) | Até 3 pessoas além do dono, em todos os planos (DEC-115). O convite vale 7 dias: a pessoa cria a senha pelo "Criar senha" com o e-mail dela. Remover encerra as sessões e esquece os aparelhos dela na hora. |
+| Baixar meus dados | Agenda, Pacientes | 29 `dados_exportar` (só o dono) | Páginas de 2.000 linhas (`rx_painel_dados_exportar`); o CSV é montado no aparelho. O histórico de conversas é a pedido (cláusula 19.2, DEC-114). |
 | Sair | Sair (e "esquecer este aparelho") | 29 `sair` | Encerra a sessão; com "esquecer", desliga a lembrança do aparelho. |
 
 ## Entrada (DEC-097, workflow 29, `sql/042`)
@@ -182,6 +185,16 @@ flowchart TD
 | `termos_estado` | `rx_painel` → `rx_painel_termos` | Desde o `sql/050` (DEC-113): o painel pergunta ao abrir se a clínica já aceitou os Termos vigentes (2026-10-v6). Se não, devolve `pendente`, o link e a data em que passam a valer para quem já é cliente (20/11/2026); depois dessa data, grava o aceite tácito (cláusula 20.4, `uso_apos_vigencia`) uma vez e não pergunta mais. |
 | `termos_aceitar` | `rx_painel` | "Li e aceito" da tela "Termos atualizados": grava a versão vigente em `aceites_documentos` (`painel_nova_versao`, IP e navegador inteiro) e no `painel_registro` (`termos_aceitos`). Recusa sem a caixa marcada ou com outra versão. |
 
+| `equipe_listar`, `equipe_convidar`, `equipe_remover` | `rx_painel` (só a sessão do dono) | Conta › Equipe (DEC-115, `sql/051`). O convite é recusado para e-mail que já entra em outra clínica ou está no cadastro de outra (uma pessoa, uma clínica), acima de 3 pessoas ou de 10 convites no dia. O e-mail do convite vai para a pessoa convidada. |
+| `conta_exclusao_pedir` | `rx_painel` → `rx_conta_exclusao_pedir` (só a sessão do dono) | Manda o link de exclusão (DEC-114). Limites: 3 por clínica e 3 por e-mail em 24 horas, 10 por IP em 1 hora; um pedido novo anula o anterior. |
+| `conta_exclusao_ver`, `conta_exclusao_confirmar` | `rx_painel` → `rx_conta_exclusao_ver` e `rx_conta_exclusao_confirmar` (sem sessão, pelo link) | A página `conta-excluir.html`. Ver não confirma; confirmar é uso único, até 24 horas. Link inventado conta como tentativa errada do IP. |
+| `dados_exportar` | `rx_painel` → `rx_painel_dados_exportar` (só a sessão do dono) | "Baixar meus dados": `parte` agenda ou pacientes, `pagina` de 2.000 linhas. Registro `dados_exportados` (sem o conteúdo). |
+
+Desde o `sql/051`, `senha_pedir` e `senha_nova` valem também para a pessoa da equipe: a primeira senha dela pede o "li os
+Termos" (fica no registro como `termos_ciente`, não em `aceites_documentos`, porque quem contrata é a clínica), não troca
+o token do painel e avisa no Telegram "uma pessoa da equipe criou a senha". Para a equipe, `termos_estado` não deixa
+nada pendente (nem grava o aceite tácito) e `termos_aceitar` é recusado.
+
 Limites: 5 tentativas erradas do mesmo IP em 15 minutos bloqueiam o IP por 15 minutos; códigos: 1 por minuto, 3 por hora
 e 10 por dia por pessoa, 10 por hora por IP. O 29 não guarda execuções; os e-mails vão só para o e-mail que está no banco.
 O navegador guarda a sessão só na aba (`sessionStorage`) e a lembrança no aparelho (`localStorage`), nada mais.
@@ -191,9 +204,54 @@ O navegador guarda a sessão só na aba (`sessionStorage`) e a lembrança no apa
 as listas da agenda, de pacientes, os indicadores e a assinatura não entram), no 12 (`integracao_conectar`,
 `integracao_configurar`, `integracao_sincronizar`…), no 23 (`conexao_qr`, `conexao_testar`, `conexao_whatsapp`, só pelo
 painel) e no 32 (`asaas_conectar`, `asaas_desconectar`). Fica a clínica, a pessoa (quando entrou com e-mail e senha), por
-onde veio (`sessao`, `link`, `assistente` ou `api`), o IP e o navegador. Só o nome da ação: nada do que foi visto ou
+onde veio (`sessao`, `link`, `assistente` ou `api`), o papel de quem fez (`dono` ou `equipe`; pelo link antigo, `dono`;
+desde o `sql/051`, ajuste 3 do Jean), o IP e o navegador. Só o nome da ação: nada do que foi visto ou
 digitado, nenhum dado de paciente. O 03 apaga depois de 12 meses (`rx_painel_limpar`). Hoje só a equipe RXSync vê (pelo
 banco); não há tela de "acessos recentes".
+
+## Equipe e o que só o dono faz (DEC-115, `sql/051`)
+
+```mermaid
+flowchart LR
+  E([pessoa da equipe]) --> W[12, 23, 24, 32]
+  W -->|rx_painel_pode| B{rx_painel_acao_nivel}
+  B -->|todos| OK[faz]
+  B -->|dono| NAO[recusa: só o dono]
+  W -->|24 salvar| G[rx_painel_cadastro_gravar]
+  G -->|campos do dono mudados| NAO
+  E --> W29[29] -->|equipe, exclusão, baixar dados, aceitar Termos| NAO
+```
+
+| Só o dono | Onde |
+|---|---|
+| Plano e pagamento (`assinatura_*`) e o link de conexão do WhatsApp (`conexao_pedir`) | 24 |
+| O código para conectar o WhatsApp (`conexao_qr`, pelo painel) | 23 |
+| Conectar e desconectar o Asaas da clínica (`asaas_conectar`, `asaas_desconectar`) | 32 |
+| Equipe, cancelar e excluir a conta, "Baixar meus dados", aceitar os Termos | 29 |
+| No "Salvar": Conta › Contato e responsável técnico (`email`, `telefone`, `numero_reserva`, `resp_tecnico_*`) e Conta › Assistente de gestão (`assistente_dono_ativa`, `dono_whatsapp`, `dono_pode_editar`, `briefing_*`) | 24 (`rx_painel_pode` e, de novo, `rx_painel_cadastro_gravar`) |
+
+Todo o resto (agenda, pacientes, configurações da assistente, resultados, integração da agenda, testar o WhatsApp, a
+situação do Asaas) a equipe pode. Vale para todos os planos (nunca pelo nome do plano, DEC-063). O `abrir` devolve
+`papel` (`dono` ou `equipe`) para a página esconder o que é só do dono; quem recusa é o banco. Ação nova do painel
+precisa entrar na lista `rx_painel_acao_nivel` (o `verificar.mjs` acusa; fora da lista = só o dono).
+
+## Exclusão da conta (DEC-114, `sql/051`)
+
+```mermaid
+flowchart TD
+  D([dono: Cancelar e excluir a conta]) -->|29 conta_exclusao_pedir| L[Link no e-mail do dono<br/>24 horas, uma vez só]
+  L --> V[conta-excluir.html<br/>conta_exclusao_ver: só mostra]
+  V -->|Confirmar: conta_exclusao_confirmar| K{caso}
+  K -->|mensal no ar| M[cancelar_em = hoje + 30<br/>o 31 encerra; dados em +15]
+  K -->|anual| A[pedido para a equipe<br/>cláusula 18.4]
+  K -->|sem go-live| S[encerra hoje; Asaas pela fila do 31<br/>até 7 dias do aceite: devolução]
+  K -->|teste| T[Teste encerrado hoje<br/>o 25 apaga em +15]
+  K -->|interna| I[simulado]
+```
+
+A prova (`conta_exclusoes`: quem pediu, para onde foi o link, IP e navegador do pedido e da confirmação, o caso e as
+datas) fica depois de os dados serem apagados e sai 5 anos depois do fim do contrato (`rx_painel_limpar`). O e-mail de
+confirmação vai para o e-mail do cadastro (cláusula 21.4); o aviso vai para o Telegram em Clientes.
 
 ## Pontos de atenção
 
@@ -215,8 +273,11 @@ site, o `autoedicao.html` trava e destrava cada recurso pelo `recursos` do `abri
 6. **O link antigo (`?t=`) ainda abre o painel** (transição da DEC-097): até a clínica criar a senha, quem tiver o link
    entra. São só 2 clínicas, avisadas pelo Jean; o fim do `?t=` vem num PR pequeno quando as duas tiverem criado a senha
    (o Telegram avisa "criou a senha").
-7. **Só o dono entra.** `painel_usuarios` já aceita mais de uma pessoa por clínica, mas não há tela para convidar; o
-   campo `usuarios_painel` da Conta continua só um texto.
+7. **Uma pessoa, uma clínica.** O e-mail de entrada é único em todo o sistema (DEC-115): quem trabalha em duas clínicas
+   precisa de um e-mail para cada. O campo `usuarios_painel` da Conta continua só um texto (não dá acesso a ninguém).
+8. **O chat do painel (13) age como dono.** O assistente de gestão chama o 24 com o token da clínica (origem
+   `assistente`), sem a pessoa: o papel é dono. Ele só muda campos informativos (a lista fechada do 13), nunca os do
+   dono, então a equipe não ganha nada por ele.
 
 ## Decisões
 
@@ -242,3 +303,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-103](../decisoes.md#dec-103) · Botão "Agenda por médico": o modo médicos só liga com ele; quem já usava foi ligado
 - [DEC-107](../decisoes.md#dec-107) · Termos novos para quem já é cliente: aceite no painel, com data e IP
 - [DEC-113](../decisoes.md#dec-113) · Termos v6 e Política v15: equipe no mesmo número, aceite no painel e Google Analytics com aceite
+- [DEC-114](../decisoes.md#dec-114) · Exclusão da conta pelo painel: link por e-mail, confirmação, limites, prova e "Baixar meus dados"
+- [DEC-115](../decisoes.md#dec-115) · Equipe no painel: até 3 pessoas, e o que só o dono faz, conferido no banco

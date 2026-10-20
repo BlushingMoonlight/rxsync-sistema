@@ -1,0 +1,42 @@
+{
+  "_sobre": "Workflow 29 (sql/051): o quarto pedido em 24 horas. Esperado: recusa; nenhum pedido novo. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql -c \"INSERT INTO conta_exclusoes (cliente_id, usuario_id, email, link_hash, expira_em) SELECT cliente_id, id, email, rx_central_sha(md5(g::text)), now() + interval '1 hour' FROM painel_usuarios, generate_series(1, 2) g WHERE email = 'mensal@exc.test'\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "conta_exclusao_pedir",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.9",
+        "x-rxsync-painel": "e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1"
+      }
+    }
+  ],
+  "simular": {
+    "Mandar código por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Mandar aviso por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Notificar (entrada do painel)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":false",
+    "Já foram pedidos 3 links nas últimas 24 horas",
+    "\"n\":\"3\""
+  ],
+  "_depois_sql": "SELECT count(*)::text AS n FROM conta_exclusoes WHERE cliente_id = 'CLI-EXC-M' AND pedido_em > now() - interval '24 hours'"
+}

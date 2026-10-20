@@ -20,6 +20,7 @@ flowchart LR
   E3([e-mail do 23]) --> TST[teste.html] -->|chat de teste| CW[Chatwoot] --> W10[10]
   E4([e-mail do 23]) --> PAI[autoedicao.html<br/>painel] --> PM[painel.md]
   PAI -->|entrar, senha, sair| W29[29]
+  E5([e-mail do 29: exclusão]) --> EXC[conta-excluir.html] -->|ver, confirmar| W29
 ```
 
 | Página | Origem | Destino | O que passa |
@@ -36,6 +37,7 @@ flowchart LR
 | `conectar.html` | clínica (link do e-mail do 22, que vale 7 dias, só antes do go-live) | 23 (`/conectar`) | `status`, `qr` (mostra o QR até conectar, só com o WhatsApp desconectado) e `testar` (ambiente de teste), com o `token_conexao`. Link vencido: "Este link venceu" (DEC-094). Depois do go-live, o link só diz "conectado"; o código sai pelo "Reconectar" dentro do painel (DEC-097). |
 | `teste.html` | clínica (link do e-mail do 23) | Chatwoot → 10 | Abre o chat do Chatwoot com o `website_token` da caixa de teste (`?token=`); a conversa cai no workflow 10 como uma mensagem de paciente. |
 | `autoedicao.html` | clínica ("Entrar no painel" nos e-mails do 23, do 24 e da Central; na transição, o link antigo `?t=`) | 29, 24, 13, 12, 23, 32 | O painel. Entrada com e-mail, senha e código no e-mail (29, DEC-097); a sessão vai no cabeçalho `x-rxsync-painel`. No navegador ficam só a sessão (`sessionStorage`, `painel_sessao`) e, com "Lembrar este aparelho", a lembrança (`localStorage`, `painel_lembranca`); o `verificar_site.mjs` confere. Testes no Chromium: `scripts/painel_entrada.mjs` e `scripts/painel_importar_agenda.mjs` (Agenda › Integração › Importar a agenda, DEC-093, no site desde o Lote C). Os recursos do Gestão valem pelo `recursos` que o 24 manda (DEC-063). Ver [painel.md](painel.md). |
+| `conta-excluir.html` (DEC-114; entra no ar com o PR do site, depois do `sql/051`) | dono (link do e-mail "Confirme o cancelamento e a exclusão da conta", que vale 24 horas) | 29 (`/painel-entrada`) | O link vem depois do `#` (não vai ao servidor do site nem a lugar nenhum além do 29). `conta_exclusao_ver` ao abrir (só mostra o que vai acontecer); `conta_exclusao_confirmar` no botão. `noindex`, sem Google Analytics nem chat. |
 | `privacidade.html`, `termos/2026-10-v1..v6.html` | — | — | Estáticas. Política na versão 2026-10-v15 (DEC-113: o Google Analytics só com o aceite do aviso de cookies e o chat só no toque, seções 3 e 9; a v14, DEC-093: a importação da agenda, seções 4.1 e 8, que estava num ramo antigo e entrou no Lote C; a v13, da DEC-097: entrada do painel com e-mail, senha e código, o armazenamento no aparelho e a análise das conversas da prospecção por IA, seções 3, 3.1, 6, 8, 9 e 10; a v12 trouxe o Asaas da clínica, DEC-092; a v11, o link de pagamento, DEC-091; a v10, a prospecção, DEC-083). Termos em uso: v6 (DEC-113: a equipe responde pelo mesmo número, Cláusula 10.3 e Anexo IV; importação de pacientes disponível, Anexo I; dois fatores como são hoje, Anexo II, item 7), que vale na hora para novas contratações e, para quem já é cliente, em 20/11/2026 ou antes, no aceite pela tela "Termos atualizados" do painel, na criação da senha ou ao conectar o Asaas (`aceites_documentos`); as anteriores (v1 a v5) ficam para quem aceitou antes. |
 | `central/` | Jean | 04 (`/central`) | Central RXSync, o painel do administrador: uma página só (`central/index.html`), com as fontes guardadas no próprio site (`central/fontes/`), o `manifest.webmanifest` (Tela de Início do iPad) e nenhum script de terceiros nem Google Analytics; a regra de segurança (`<meta>`) é conferida por `scripts/central_csp.mjs`. Entrada: e-mail + senha + código no Telegram particular (DEC-062, publicada). Telas: Início, Clientes, Dinheiro, Uso, Sistema, Avisos, Funil, Sessões e as das fases 2, 3 e 4. A aba Clientes completa (fase 4, DEC-063 a DEC-065, PR #43) está publicada: cada bloco da ficha só aparece com a sua chave ligada, e os dados sensíveis (CPF, CNPJ, faturamento, aceite) ficam numa tela à parte (`#sensivel/...`), nunca no armazenamento do navegador. Redesenho aprovado (DEC-068): seções, navegação e sistema de design em [central-design.md](central-design.md); a página nova chega no próximo PR do site, depois do `sql/030`. Ver [central.md](central.md). |
 | `index.html`, `contratar.html`, `onboarding.html`, `conectar.html` | visitante | Chatwoot | Chat de suporte da própria RXSync (widget do Chatwoot). Desde a DEC-112, o widget não carrega sozinho: um botão leve (`assets/consentimento.js`) carrega o chat só quando a pessoa toca nele ou quando abre o link de suporte (`?suporte=1`). |
@@ -44,7 +46,10 @@ flowchart LR
 
 Todas as chamadas ao n8n mandam o cabeçalho `x-rxsync-origem: rxsync-site-2026` (o `/cobrar-agora` também, desde a #71). Em todo pull
 request do site, o GitHub roda `scripts/verificar_site.mjs` (links internos, JSON, todas as páginas no mesmo n8n, nada de
-`localhost`). Também estão no site: `robots.txt`, `sitemap.xml` (só a página inicial e a política), os municípios por UF
+`localhost`). Com a DEC-117 (PR do site depois do `sql/051`): título, descrição e dados estruturados novos, `sitemap.xml`
+com as páginas públicas, `noindex` em `conectar.html` e `conta-excluir.html`, a meta do Search Console comentada até o
+Jean ter o código, e as fontes (Figtree e Inter) servidas do próprio site, sem o Google Fonts (nos Termos v1 a v6 só o
+`<head>` muda). Também estão no site: `robots.txt`, `sitemap.xml` (hoje só a página inicial e a política), os municípios por UF
 (`assets/municipios/`, usados no painel em Feriados) e a pasta `demo/` (projeto Enterprise, não detalhada).
 
 ## Workflows do site
@@ -154,3 +159,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-111](../decisoes.md#dec-111) · Página inicial só com promessas que têm prova (auditoria de 20/10/2026)
 - [DEC-112](../decisoes.md#dec-112) · Google Analytics e chat do site só depois do aceite
 - [DEC-113](../decisoes.md#dec-113) · Termos v6 e Política v15: equipe no mesmo número, aceite no painel e Google Analytics com aceite
+- [DEC-114](../decisoes.md#dec-114) · Exclusão da conta pelo painel: link por e-mail, confirmação, limites, prova e "Baixar meus dados"
+- [DEC-117](../decisoes.md#dec-117) · Site: SEO, fonte no próprio site, página inicial nova, cartões dos planos (#78) e Política v16

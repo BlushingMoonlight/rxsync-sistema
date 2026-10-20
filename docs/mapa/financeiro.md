@@ -77,7 +77,7 @@ flowchart LR
 | 31 | `cadastro`, Asaas | Cadastros que não estão com os dados apagados (menos a interna) e as cobranças vencidas no Asaas (`OVERDUE`). |
 | 31 (avisar suspensão, suspender) | `cadastro`, Resend, 02 | Cláusula 11.7: aviso com 5 dias de antecedência (`inadimplencia_aviso`) e suspensão a partir de 10 dias de atraso (`ativo = 'NAO'`, `status = 'Suspenso'`, `suspenso_em`). Cliente ainda não no ar: só alerta. 30 dias sem pagar: alerta para preencher `cancelar_em`. |
 | 31 (reativar, limpar aviso) | `cadastro`, Resend, 02 | Pagou: volta ao ar e limpa os avisos, **só se** `suspensao_motivo` está vazio ou é `inadimplencia` (vazio conta como inadimplência: as clínicas já suspensas continuam voltando sozinhas). Suspensão pela equipe aparece no resumo como "(pela equipe)". O 31 grava `suspensao_motivo = 'inadimplencia'` ao suspender. |
-| 31 (cancelar) | Asaas, Evolution API, `cadastro`, Resend | No dia de `cancelar_em` (preenchido pelo painel ou à mão): cancela a assinatura, desconecta o WhatsApp, `ativo = 'NAO'`, `status = 'Cancelado'` e apaga os tokens do painel e da conexão. |
+| 31 (cancelar) | Asaas, Evolution API, `cadastro`, Resend | No dia de `cancelar_em` (preenchido pela confirmação da exclusão da conta, DEC-114, ou à mão): cancela a assinatura, desconecta o WhatsApp, `ativo = 'NAO'`, `status = 'Cancelado'` e apaga os tokens do painel e da conexão. Contratado sem go-live que confirmou a exclusão: `cancelar_em` = hoje, e o 31 conclui na rodada das 8h10 (a assinatura já saiu pela fila). O e-mail de cancelamento oferece o histórico de conversas a pedido, em até 15 dias (cláusula 19.2); a agenda e os pacientes o dono baixa no painel antes de pedir (DEC-114). |
 | 31 (iniciar e atualizar valor) | Asaas, `cadastro` | Troca de plano: se `valor_mensal` mudou em relação a `asaas_valor`, atualiza a assinatura (inclusive cobranças em aberto). |
 | 31 (apagar dados) | Asaas, Evolution API, Chatwoot, Postgres | 15 dias depois do cancelamento (cláusula 19.3): apaga instância e caixas, roda `rx_clinica_apagar`, esvazia a FAQ e limpa o cadastro (`status = 'Dados apagados'`). |
 | 31 (resumo) | 02 | Pagantes no ar, receita mensal, em teste, em implantação e lista de atrasados, em Financeiro. |
@@ -88,6 +88,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   C04[Central 04] -->|rx_asaas_pedido_criar| FILA[(central_pedidos_asaas<br/>pendente)]
+  W29[29 exclusão da conta<br/>sem go-live ou teste] -->|rx_asaas_pedido_criar| FILA
   T([A cada 15 min]) --> P[Pegar pedidos<br/>ao Asaas]
   FILA --> P
   P -->|nenhum| FIM([para: nenhuma chamada])
@@ -101,6 +102,7 @@ flowchart LR
 | Origem | Destino | O que passa |
 |---|---|---|
 | Central (04) | `central_pedidos_asaas` | Pedido com tipo (`assinatura_valor`, `assinatura_data`, `cobranca_vencimento`, `cobranca_cancelar`, `receber_dinheiro`, `cliente_email`, `foto`), o endereço do Asaas, o corpo e o efeito no cadastro depois do sucesso. A Central não chama o Asaas. |
+| 29 (confirmação da exclusão da conta, `sql/051`) | `central_pedidos_asaas` | Desde a DEC-114: contratado sem go-live, `assinatura_cancelar` (`DELETE /subscriptions/…`); teste grátis com o pagamento gerado, `assinatura_cancelar` e `cobranca_cancelar` (`DELETE /payments/…` da taxa). Sem efeito no cadastro (a confirmação já gravou). |
 | 31 "Pegar pedidos ao Asaas" | 31 | Até 10 pedidos `pendente` passam a `enviando`; um `enviando` parado há mais de 30 minutos vira `falhou`. **Fila vazia: o workflow para ali, sem nenhuma chamada ao Asaas.** |
 | 31 "Pedir ao Asaas" | Asaas | A chamada pedida, com a credencial que já existe ("Asaas Sandbox"). |
 | 31 "Registrar resultado (Asaas)" | `cadastro`, `asaas_fotos`, `central_pedidos_asaas` | Deu certo: aplica o efeito (pela `rx_tabela_atualizar`) e marca `feito`; deu errado: `falhou`, com a resposta. Aviso no Telegram (Notificar) com o resultado. |
@@ -180,3 +182,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-092](../decisoes.md#dec-092) · Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31
 - [DEC-099](../decisoes.md#dec-099) · Link de pagamento para a consulta marcada pela equipe, só quando ela pede
 - [DEC-105](../decisoes.md#dec-105) · Exclusões do titular ficam no fim do contrato; data do aceite num formato só; vaga da fila limpa
+- [DEC-114](../decisoes.md#dec-114) · Exclusão da conta pelo painel: link por e-mail, confirmação, limites, prova e "Baixar meus dados"

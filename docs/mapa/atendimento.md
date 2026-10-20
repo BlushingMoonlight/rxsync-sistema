@@ -125,9 +125,9 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| Painel | 12 (`/integracao-agenda`) | `status`, `conectar` (token do Reservio), `configurar` (serviço e profissional), `atualizar_opcoes`, `sincronizar`, `desconectar`. A clínica vem do `token_autoedicao`. |
+| Painel | 12 (`/integracao-agenda`) | `status`, `conectar` (token do Reservio), `configurar` (serviço e profissional), `atualizar_opcoes`, `sincronizar`, `desconectar`. A clínica vem do `token_autoedicao`. Desde o `sql/051`, o "Ler cadastros" pergunta também à `rx_painel_pode` (DEC-115); hoje toda ação da integração vale para a equipe. |
 | 12 | `integracoes_agenda` | O token é criptografado com `chave_integracao` (`config_segredos`) e nunca volta ao navegador. |
-| Reservio | 12 → `agendamentos`, `pacientes` | Consultas alteradas lá entram como `origem_externa = 'reservio'`, ligadas ao paciente por `rx_paciente_achar_criar`. Consulta nova de lá não é criada quando a RXSync já tem uma com o mesmo início e o mesmo telefone (ex.: importada pela planilha; DEC-093), nos dois lugares do adaptador ("Executar ação" e "Sincronizar"). Com `importar_horarios`, a grade da clínica é substituída pela do Reservio. |
+| Reservio | 12 → `agendamentos`, `pacientes` | Consultas alteradas lá entram como `origem_externa = 'reservio'`, ligadas ao paciente por `rx_paciente_achar_criar`. Consulta nova de lá não é criada quando a RXSync já tem uma com o mesmo início e o mesmo telefone (ex.: importada pela planilha; DEC-093), nos dois lugares do adaptador ("Executar ação" e "Sincronizar"); desde o `sql/051` (DEC-116), a que já existia fica ligada à reserva (`rx_agenda_ligar_reserva`, no começo da mesma consulta SQL, só se ainda não tinha código), e cancelar ou remarcar no Reservio acompanha. Com `importar_horarios`, a grade da clínica é substituída pela do Reservio. |
 | 12 | Reservio | Consultas que a IA marcou são enviadas (antes confere se o horário está livre lá; se não, marca `conflito` e avisa a clínica). |
 | 12 | WhatsApp de alertas da clínica | A API do Reservio não cancela: quando a RXSync cancela, a clínica é avisada para cancelar lá. |
 | 12 | `cadastro` | A sincronização só roda para quem tem `func_reservio = 'SIM'` e, desde a DEC-100 (#68), `ativo = 'SIM'` (o relógio de 2 minutos e o "Sincronizar agora" do painel; conectar e configurar continuam valendo antes do go-live). Com Reservio ligado, o modo médicos não vale. |
@@ -214,6 +214,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-099](../decisoes.md#dec-099) · Link de pagamento para a consulta marcada pela equipe, só quando ela pede
 - [DEC-093](../decisoes.md#dec-093) · Importação da agenda por planilha, no molde da DEC-040
 - [DEC-100](../decisoes.md#dec-100) · Reservio só sincroniza clínica ativa
+- [DEC-116](../decisoes.md#dec-116) · Reservio: a consulta importada fica ligada à reserva
 - [DEC-102](../decisoes.md#dec-102) · Plano numa regra só (rx_plano): vazio ou desconhecido é Essencial; descer desliga os botões do Gestão
 - [DEC-103](../decisoes.md#dec-103) · Botão "Agenda por médico": o modo médicos só liga com ele; quem já usava foi ligado
 - [DEC-104](../decisoes.md#dec-104) · A IA dos pacientes remarca a mesma consulta (remarcar_agendamento)

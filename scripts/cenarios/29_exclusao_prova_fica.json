@@ -1,0 +1,41 @@
+{
+  "_sobre": "Workflow 29 (sql/051): depois de a clínica ter os dados apagados (rx_clinica_apagar e o rx_painel_limpar do 03), a prova do pedido continua. Esperado: a linha confirmada de conta_exclusoes fica (as pessoas do painel saem). (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql -c \"UPDATE conta_exclusoes SET confirmado_em = now() - interval '20 days', resultado = 'cancelar_em', fim_contrato = current_date - 16 WHERE link_hash = rx_central_sha(repeat('a1', 32)); SELECT rx_clinica_apagar('CLI-EXC-M'); UPDATE cadastro SET status = 'Dados apagados' WHERE cliente_id = 'CLI-EXC-M'; SELECT rx_painel_limpar()\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "conta_exclusao_ver",
+        "dados": {
+          "link": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.9"
+      }
+    }
+  ],
+  "simular": {
+    "Mandar código por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Mandar aviso por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Notificar (entrada do painel)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"prova\":\"1\",\"pessoas\":\"0\""
+  ],
+  "_depois_sql": "SELECT (SELECT count(*)::text FROM conta_exclusoes WHERE cliente_id = 'CLI-EXC-M' AND confirmado_em IS NOT NULL) AS prova, (SELECT count(*)::text FROM painel_usuarios WHERE cliente_id = 'CLI-EXC-M') AS pessoas"
+}
