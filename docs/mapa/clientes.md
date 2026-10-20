@@ -215,13 +215,8 @@ Só anotações; nada foi corrigido.
 6. **O link antigo do painel ainda abre** até a clínica criar a senha (transição da DEC-097, 2 clínicas). O fim do
     `?t=` (o 24, o 12, o 13 e o 32 aceitando só a sessão do painel) vem num PR pequeno quando o Jean confirmar.
 
-**Auditoria "pente fino" de 19/10/2026** (cruzamento de 20/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118):
-- **#159 (P2):** a linha "Dados apagados" fica com o `data_golive` antigo. A clínica que volta:
-  - não conecta o WhatsApp (C-01);
-  - não tem o teste repetido apagado por abandono (C-02);
-  - cai no caso "mensal no ar" ao pedir a exclusão antes do go-live (N-01).
+**Auditoria "pente fino" de 19/10/2026** (cruzamento de 20/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118). A clínica que volta (#159) e o contratado parado (#73) foram resolvidos pela DEC-121: a lista do contrato (`rx_cadastro_campos_contrato`) é zerada ao apagar e ao reaproveitar a linha; o contratado que não pagou recebe e-mail no dia 23 e é encerrado no dia 30 (depois de o 25 conferir no Asaas); quem pagou e parou só recebe avisos. Continua:
 - **#160 (P3):** avisos e e-mails repetidos uma vez por pergunta da FAQ (C-03, C-04), e-mails que falham sem aviso (C-06, C-07), validação do e-mail e dos telefones no painel (C-05), NPS pelo recurso errado (C-08) e IP lido de jeitos diferentes (C-10).
-- **#73 (P3):** desde a DEC-114, o contratado sem go-live que **pede** para sair é encerrado no mesmo dia. Continua sem destino o que **para** em Aceite registrado, Pago, Aguardando dados ou Em implantação sem pedir nada.
 
 ## Decisões
 
@@ -246,3 +241,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-113](../decisoes.md#dec-113) · Termos v6 e Política v15: equipe no mesmo número, aceite no painel e Google Analytics com aceite
 - [DEC-114](../decisoes.md#dec-114) · Exclusão da conta pelo painel: link por e-mail, confirmação, limites, prova e "Baixar meus dados"
 - [DEC-115](../decisoes.md#dec-115) · Equipe no painel: até 3 pessoas, e o que só o dono faz, conferido no banco
+- [DEC-121](../decisoes.md#dec-121) · A clínica que volta recomeça limpa; o contratado que para antes do go-live tem destino

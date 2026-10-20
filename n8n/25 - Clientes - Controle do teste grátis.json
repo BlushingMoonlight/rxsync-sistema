@@ -38,7 +38,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT * FROM cadastro WHERE lower(btrim(modalidade)) = 'teste' AND COALESCE(btrim(interna), '') <> 'SIM' ORDER BY row_number;",
+        "query": "-- #73 (DEC-121): também o contratado que ainda não foi ao ar (Aceite registrado, Pago, Aguardando dados, Em implantação).\nSELECT * FROM cadastro WHERE (lower(btrim(modalidade)) = 'teste'\n    OR (lower(btrim(modalidade)) = 'contratado' AND btrim(COALESCE(data_golive, '')) = ''\n        AND btrim(COALESCE(status, '')) IN ('Aceite registrado', 'Pago', 'Aguardando dados', 'Em implantação')))\n  AND COALESCE(btrim(interna), '') <> 'SIM' ORDER BY row_number;",
         "options": {}
       },
       "credentials": {
@@ -59,7 +59,7 @@
         672
       ],
       "parameters": {
-        "jsCode": "\n// 25 - Clientes - Controle do teste grátis. Decide, para cada cliente em teste, o que fazer AGORA.\n// Cliente sem modalidade 'teste' (todos os atuais) é ignorado: nada muda para quem já paga.\nconst TZ = 'America/Sao_Paulo';\nconst agora = new Date();\nconst hoje = agora.toLocaleDateString('sv-SE', { timeZone: TZ });          // AAAA-MM-DD\nconst hora = parseInt(new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', hourCycle: 'h23' }).format(agora), 10);\n// E-mail e suspensão só a partir das 8h: ninguém recebe cobrança de madrugada.\nconst noHorario = hora >= 8;\n\n// Aceita AAAA-MM-DD e DD/MM/AAAA (cadastros antigos podem ter a data formatada).\nconst dia = s => {\n  const t = String(s || '').trim();\n  let m = t.match(/^(\\d{4})-(\\d{2})-(\\d{2})/);\n  if (m) return `${m[1]}-${m[2]}-${m[3]}`;\n  m = t.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/);\n  if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;\n  return '';\n};\nconst somar = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\nconst diff = (a, b) => Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 86400000);\nconst br = iso => iso.split('-').reverse().join('/');\nconst esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\n\nconst linhas = $input.all().map(i => i.json).filter(l => l && l.cliente_id);\nconst saida = [];\n\nfor (const l of linhas) {\n  if (String(l.modalidade || '').trim().toLowerCase() !== 'teste') continue;\n\n  const status = String(l.status || '').trim();\n  const ativo = String(l.ativo || '').trim().toUpperCase();\n  const fim = dia(l.trial_fim);\n  const jaFoiAoAr = String(l.data_golive || '').trim() !== '';\n  const temToken = String(l.token_onboarding || '').trim() !== '';\n\n  const aceite = dia(l.data_aceite);\n  const expEm = dia(l.expurgo_em);\n  const expAviso = dia(l.expurgo_aviso);\n  const reaceitou = !!expEm && !!aceite && aceite > expEm;           // voltou a se cadastrar depois de ter os dados apagados\n  const avisoValido = !!expAviso && (!aceite || expAviso >= aceite);\n  const etapaAbandono = ['Em teste', 'Aguardando dados', 'Em implantação'].includes(status);\n\n  // Motivo para apagar os dados: teste terminou há mais de 15 dias, ou o cliente sumiu antes de conectar.\n  let motivo = '';\n  if (status === 'Teste encerrado' && fim && hoje > somar(fim, 15)) motivo = 'teste_encerrado';\n  else if (etapaAbandono && !jaFoiAoAr && aceite && hoje > somar(aceite, 30) && (!expEm || reaceitou)) motivo = 'abandono';\n\n  let acao = null;\n  let status_novo = '';\n\n  if (expEm && !reaceitou && status !== 'Dados apagados' && status !== 'Pago') {\n    // Pagou depois de os dados terem sido apagados e o workflow 21 já mandou novo onboarding: só acerta a modalidade.\n    acao = 'converter'; status_novo = status;\n  } else if (status === 'Pago' && expEm && !reaceitou) {\n    acao = 'converter'; status_novo = 'Pago';                  // o workflow 21 manda um novo link de onboarding\n  } else if (status === 'Pago') {\n    // Você marcou Pago: o teste virou contrato.\n    if (jaFoiAoAr) {\n      acao = 'reativar';            // já esteve no ar: liga de novo\n    } else {\n      acao = 'converter';           // ainda em implantação: só troca a modalidade\n      // Marcar Pago apaga o status da etapa. Se o workflow 21 ainda não mandou o link, deixa Pago\n      // para ele mandar. Se já mandou, devolve a etapa em que o cliente estava.\n      status_novo = !temToken ? 'Pago'\n        : (String(l.onboarding_status || '').trim() === 'Concluido' ? 'Em implantação' : 'Aguardando dados');\n    }\n  } else if (status === 'Ativo' && ativo === 'SIM' && fim && noHorario) {\n    if (hoje > fim) acao = 'encerrar';                                            // passou do último dia\n    else if (hoje >= somar(fim, -2) && !String(l.trial_aviso || '').trim()) acao = 'avisar';   // faltam até 2 dias\n  }\n  // Exclusão de dados: aviso um dia antes, apaga no ciclo seguinte (a não ser que você adie).\n  if (!acao && motivo && noHorario) {\n    if (!avisoValido) acao = 'avisar_expurgo';\n    else if (expAviso < hoje) acao = 'expurgar';\n  }\n  // Teste parado: cadastrou, mas 3 dias depois ainda não foi ao ar. É hora de você chamar.\n  if (!acao && !motivo && etapaAbandono && !jaFoiAoAr && aceite && noHorario && hoje >= somar(aceite, 3)) {\n    const pAv = dia(l.parado_aviso);\n    if (!(pAv && pAv >= aceite)) acao = 'parado';\n  }\n  if (!acao) continue;\n\n  const ciclo = String(l._ciclo || '').toLowerCase() === 'anual'\n    ? 'Anual (' + (String(l._forma_pagamento || '').toLowerCase() === 'avista' ? 'à vista' : 'parcelado em 12x') + ')'\n    : 'Mensal';\n  const linha = (k, v) => `<tr><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;color:#64748b\">${k}</td><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;text-align:right\"><strong>${v}</strong></td></tr>`;\n  const forma = String(l._forma_pagamento || '').toLowerCase();\n  const anual = String(l._ciclo || '').toLowerCase() === 'anual';\n  const rotuloValor = !anual ? 'Mensalidade' : (forma === 'avista' ? 'Valor anual, à vista' : 'Parcela mensal (12x)');\n  const temSetup = Number(String(l.valor_setup || '').replace(/[^\\d,]/g, '').replace(',', '.')) > 0;\n  const resumo = '<table style=\"width:100%;border-collapse:collapse;margin:24px 0;font-size:15px\">'\n    + linha('Plano', esc(l.plano))\n    + linha('Ciclo', esc(ciclo))\n    + linha(rotuloValor, 'R$ ' + esc(l.valor_mensal))\n    + (temSetup ? linha('Implantação', 'R$ ' + esc(l.valor_setup) + ', uma única vez, não cobrada durante o teste e devida agora, junto com a primeira mensalidade') : linha('Implantação', 'Isenta'))\n    + '</table>';\n\n  const nome = l.nome_exibicao || l._nome_fantasia || l.razao_social || l.cliente_id;\n  saida.push({ json: {\n    acao,\n    cliente_id: l.cliente_id,\n    email: l.email,\n    produto: l.produto,\n    representante_nome: l.representante_nome,\n    nome_exibicao: nome,\n    plano: l.plano,\n    valor_mensal: l.valor_mensal,\n    valor_setup: l.valor_setup,\n    status_novo,\n    hoje,\n    trial_fim_br: fim ? br(fim) : '',\n    dias_restantes: fim ? diff(hoje, fim) : '',\n    nome_html: esc(String(l.representante_nome || '').split(' ')[0] || 'olá'),\n    clinica_html: esc(nome),\n    resumo_html: resumo,\n    motivo,\n    status_atual: status,\n    dias_desde_aceite: aceite ? diff(aceite, hoje) : '',\n    telefone: l.telefone,\n    estava_pausado: ativo !== 'SIM',          // na reativação: a assistente estava pausada (teste encerrado) ou seguia no ar\n    // ASAAS — endereço da API. Sandbox: https://api-sandbox.asaas.com/v3 · Produção: https://api.asaas.com/v3\n// Para ir para produção, troque nos 6 lugares da nota \"Sair do sandbox\" (workflow 30).\n    asaas_api: 'https://api-sandbox.asaas.com/v3',\n    asaas_assinatura_id: String(l.asaas_assinatura_id || '').trim(),\n    asaas_taxa_id: String(l.asaas_taxa_id || '').trim(),\n    instancia: String(l.instancia_evolution || '').trim(),\n    inbox_whatsapp: String(l.inbox_id_whatsapp || l.inbox_id || '').trim(),\n    inbox_teste: String(l.inbox_id_teste || '').trim()\n  }});\n}\n\nreturn saida;\n"
+        "jsCode": "\n// 25 - Clientes - Controle do teste grátis. Decide, para cada cliente em teste, o que fazer AGORA.\n// Cliente sem modalidade 'teste' (todos os atuais) é ignorado: nada muda para quem já paga.\nconst TZ = 'America/Sao_Paulo';\nconst agora = new Date();\nconst hoje = agora.toLocaleDateString('sv-SE', { timeZone: TZ });          // AAAA-MM-DD\nconst hora = parseInt(new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', hourCycle: 'h23' }).format(agora), 10);\n// E-mail e suspensão só a partir das 8h: ninguém recebe cobrança de madrugada.\nconst noHorario = hora >= 8;\n\n// Aceita AAAA-MM-DD e DD/MM/AAAA (cadastros antigos podem ter a data formatada).\nconst dia = s => {\n  const t = String(s || '').trim();\n  let m = t.match(/^(\\d{4})-(\\d{2})-(\\d{2})/);\n  if (m) return `${m[1]}-${m[2]}-${m[3]}`;\n  m = t.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/);\n  if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;\n  return '';\n};\nconst somar = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\nconst diff = (a, b) => Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 86400000);\nconst br = iso => iso.split('-').reverse().join('/');\nconst esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\n\n// ASAAS — endereço da API. Sandbox: https://api-sandbox.asaas.com/v3 · Produção: https://api.asaas.com/v3\n// Para ir para produção, troque nos 6 lugares da nota \"Sair do sandbox\" (workflow 30).\nconst ASAAS_API = 'https://api-sandbox.asaas.com/v3';\nconst linhas = $input.all().map(i => i.json).filter(l => l && l.cliente_id);\nconst saida = [];\n\n// #73 (DEC-121): o contratado que ainda não foi ao ar. Não pagou: e-mail no dia 23 do aceite; no dia 30, confere no Asaas e\n// só encerra sem pagamento confirmado ou em compensação. Pagou e parou: e-mail aos 15 e aos 30 dias e aviso à equipe a\n// cada 30 dias; nunca encerra sozinho (o prazo final fica para a Política v17).\nconst ETAPA_TXT = { 'Pago': 'preencher o formulário de configuração (o link chegou por e-mail)', 'Aguardando dados': 'preencher o formulário de configuração (o link chegou por e-mail)', 'Em implantação': 'conectar o WhatsApp (o link chegou por e-mail)' };\nconst contrato = l => {\n  const status = String(l.status || '').trim();\n  const aceite = dia(l.data_aceite);\n  if (!aceite || !noHorario || dia(l.cancelar_em)) return null;\n  const dd = diff(aceite, hoje);\n  const pAv = dia(l.parado_aviso), avisou = !!pAv && pAv >= aceite;\n  const nome = l.nome_exibicao || l._nome_fantasia || l.razao_social || l.cliente_id;\n  const ola = esc(String(l.representante_nome || '').split(' ')[0] || 'olá');\n  const p = (t) => '<p>' + t + '</p>';\n  const caixa = h => '<div style=\"font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;color:#334155;line-height:1.6\">' + h + '<p>Qualquer dúvida, é só responder este e-mail.</p><p>Equipe RXSync</p></div>';\n  const base = { cliente_id: l.cliente_id, email: l.email, nome_exibicao: nome, hoje, status_atual: status, dias_desde_aceite: dd,\n    asaas_api: ASAAS_API, asaas_assinatura_id: String(l.asaas_assinatura_id || '').trim() };\n  if (status === 'Aceite registrado') {\n    if (dd >= 30 && (!pAv || pAv < hoje)) return { ...base, acao: 'contrato_conferir' };\n    if (dd >= 23 && !avisou) {\n      const fim = br(somar(aceite, 30));\n      return { ...base, acao: 'contrato_aviso', email_assunto: 'Seu pedido na RXSync é encerrado em ' + fim,\n        email_html: caixa('<p style=\"font-size:18px;color:#0f172a\"><strong>' + ola + ', o pagamento do seu pedido ainda não foi confirmado.</strong></p>'\n          + p('O contrato do ' + esc(nome) + ' foi aceito em ' + br(aceite) + '. Se o pagamento não for confirmado até ' + fim + ', o pedido é encerrado, a cobrança é cancelada e os dados preenchidos são apagados 15 dias depois.')\n          + p('Se você já pagou por boleto, a compensação pode levar até 3 dias úteis: não precisa fazer nada.')),\n        telegram: '⏳ Contrato sem pagamento\\n\\n' + nome + ' (' + l.cliente_id + ')\\nAceite em ' + br(aceite) + ', sem pagamento confirmado. E-mail enviado: encerra em ' + fim + ' se não pagar (DEC-121).' };\n    }\n    return null;\n  }\n  // Pagou e parou.\n  const etapa = ETAPA_TXT[status] || 'concluir a configuração';\n  if (!avisou && dd >= 15) {\n    const trinta = dd >= 30;\n    return { ...base, acao: 'contrato_parado', email_assunto: 'Falta pouco para a sua assistente ir ao ar',\n      email_html: caixa('<p style=\"font-size:18px;color:#0f172a\"><strong>' + ola + ', falta pouco para a assistente do ' + esc(nome) + ' ir ao ar.</strong></p>'\n        + p('O pagamento está confirmado. O próximo passo é ' + etapa + '. Se o link venceu ou se precisar de ajuda, responda este e-mail.')),\n      telegram: trinta ? '🐌 Contrato parado\\n\\n' + nome + ' (' + l.cliente_id + ')\\nPagou e está há ' + dd + ' dias sem ir ao ar. Etapa: ' + status + '. Vale uma mensagem pessoal (DEC-121).' : '' };\n  }\n  if (avisou && dd >= 30 && pAv < somar(aceite, 30)) {\n    return { ...base, acao: 'contrato_parado', email_assunto: 'Sua assistente ainda não foi ao ar',\n      email_html: caixa('<p style=\"font-size:18px;color:#0f172a\"><strong>' + ola + ', a assistente do ' + esc(nome) + ' ainda não foi ao ar.</strong></p>'\n        + p('Já faz ' + dd + ' dias do contrato. Falta ' + etapa + '. Se precisar de ajuda, responda este e-mail que a nossa equipe chama você.')),\n      telegram: '🐌 Contrato parado\\n\\n' + nome + ' (' + l.cliente_id + ')\\nPagou e está há ' + dd + ' dias sem ir ao ar. Etapa: ' + status + '. Vale uma mensagem pessoal (DEC-121).' };\n  }\n  if (avisou && pAv >= somar(aceite, 30) && diff(pAv, hoje) >= 30)\n    return { ...base, acao: 'contrato_parado', email_assunto: '', email_html: '',\n      telegram: '🐌 Contrato parado (lembrete)\\n\\n' + nome + ' (' + l.cliente_id + ')\\nPagou e está há ' + dd + ' dias sem ir ao ar. Etapa: ' + status + '. Decida pela Central (DEC-121).' };\n  return null;\n};\n\nfor (const l of linhas) {\n  if (String(l.modalidade || '').trim().toLowerCase() === 'contratado') { const r = contrato(l); if (r) saida.push({ json: r }); continue; }\n  if (String(l.modalidade || '').trim().toLowerCase() !== 'teste') continue;\n\n  const status = String(l.status || '').trim();\n  const ativo = String(l.ativo || '').trim().toUpperCase();\n  const fim = dia(l.trial_fim);\n  const jaFoiAoArBruto = String(l.data_golive || '').trim() !== '';\n  const temToken = String(l.token_onboarding || '').trim() !== '';\n\n  const aceite = dia(l.data_aceite);\n  const expEm = dia(l.expurgo_em);\n  const expAviso = dia(l.expurgo_aviso);\n  const reaceitou = !!expEm && !!aceite && aceite > expEm;           // voltou a se cadastrar depois de ter os dados apagados\n  // C-02 (DEC-121): o go-live de antes da exclusão não conta (linha reaproveitada antes do sql/053).\n  const jaFoiAoAr = jaFoiAoArBruto && !(reaceitou && dia(l.data_golive) <= expEm);\n  const avisoValido = !!expAviso && (!aceite || expAviso >= aceite);\n  const etapaAbandono = ['Em teste', 'Aguardando dados', 'Em implantação'].includes(status);\n\n  // Motivo para apagar os dados: teste terminou há mais de 15 dias, ou o cliente sumiu antes de conectar.\n  let motivo = '';\n  if (status === 'Teste encerrado' && fim && hoje > somar(fim, 15)) motivo = 'teste_encerrado';\n  else if (etapaAbandono && !jaFoiAoAr && aceite && hoje > somar(aceite, 30) && (!expEm || reaceitou)) motivo = 'abandono';\n\n  let acao = null;\n  let status_novo = '';\n\n  if (expEm && !reaceitou && status !== 'Dados apagados' && status !== 'Pago') {\n    // Pagou depois de os dados terem sido apagados e o workflow 21 já mandou novo onboarding: só acerta a modalidade.\n    acao = 'converter'; status_novo = status;\n  } else if (status === 'Pago' && expEm && !reaceitou) {\n    acao = 'converter'; status_novo = 'Pago';                  // o workflow 21 manda um novo link de onboarding\n  } else if (status === 'Pago') {\n    // Você marcou Pago: o teste virou contrato.\n    if (jaFoiAoAr) {\n      acao = 'reativar';            // já esteve no ar: liga de novo\n    } else {\n      acao = 'converter';           // ainda em implantação: só troca a modalidade\n      // Marcar Pago apaga o status da etapa. Se o workflow 21 ainda não mandou o link, deixa Pago\n      // para ele mandar. Se já mandou, devolve a etapa em que o cliente estava.\n      status_novo = !temToken ? 'Pago'\n        : (String(l.onboarding_status || '').trim() === 'Concluido' ? 'Em implantação' : 'Aguardando dados');\n    }\n  } else if (status === 'Ativo' && ativo === 'SIM' && fim && noHorario) {\n    if (hoje > fim) acao = 'encerrar';                                            // passou do último dia\n    else if (hoje >= somar(fim, -2) && !String(l.trial_aviso || '').trim()) acao = 'avisar';   // faltam até 2 dias\n  }\n  // Exclusão de dados: aviso um dia antes, apaga no ciclo seguinte (a não ser que você adie).\n  if (!acao && motivo && noHorario) {\n    if (!avisoValido) acao = 'avisar_expurgo';\n    else if (expAviso < hoje) acao = 'expurgar';\n  }\n  // Teste parado: cadastrou, mas 3 dias depois ainda não foi ao ar. É hora de você chamar.\n  if (!acao && !motivo && etapaAbandono && !jaFoiAoAr && aceite && noHorario && hoje >= somar(aceite, 3)) {\n    const pAv = dia(l.parado_aviso);\n    if (!(pAv && pAv >= aceite)) acao = 'parado';\n  }\n  if (!acao) continue;\n\n  const ciclo = String(l._ciclo || '').toLowerCase() === 'anual'\n    ? 'Anual (' + (String(l._forma_pagamento || '').toLowerCase() === 'avista' ? 'à vista' : 'parcelado em 12x') + ')'\n    : 'Mensal';\n  const linha = (k, v) => `<tr><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;color:#64748b\">${k}</td><td style=\"padding:8px 0;border-bottom:1px solid #e2e8f0;text-align:right\"><strong>${v}</strong></td></tr>`;\n  const forma = String(l._forma_pagamento || '').toLowerCase();\n  const anual = String(l._ciclo || '').toLowerCase() === 'anual';\n  const rotuloValor = !anual ? 'Mensalidade' : (forma === 'avista' ? 'Valor anual, à vista' : 'Parcela mensal (12x)');\n  const temSetup = Number(String(l.valor_setup || '').replace(/[^\\d,]/g, '').replace(',', '.')) > 0;\n  const resumo = '<table style=\"width:100%;border-collapse:collapse;margin:24px 0;font-size:15px\">'\n    + linha('Plano', esc(l.plano))\n    + linha('Ciclo', esc(ciclo))\n    + linha(rotuloValor, 'R$ ' + esc(l.valor_mensal))\n    + (temSetup ? linha('Implantação', 'R$ ' + esc(l.valor_setup) + ', uma única vez, não cobrada durante o teste e devida agora, junto com a primeira mensalidade') : linha('Implantação', 'Isenta'))\n    + '</table>';\n\n  const nome = l.nome_exibicao || l._nome_fantasia || l.razao_social || l.cliente_id;\n  saida.push({ json: {\n    acao,\n    cliente_id: l.cliente_id,\n    email: l.email,\n    produto: l.produto,\n    representante_nome: l.representante_nome,\n    nome_exibicao: nome,\n    plano: l.plano,\n    valor_mensal: l.valor_mensal,\n    valor_setup: l.valor_setup,\n    status_novo,\n    hoje,\n    trial_fim_br: fim ? br(fim) : '',\n    dias_restantes: fim ? diff(hoje, fim) : '',\n    nome_html: esc(String(l.representante_nome || '').split(' ')[0] || 'olá'),\n    clinica_html: esc(nome),\n    resumo_html: resumo,\n    motivo,\n    status_atual: status,\n    dias_desde_aceite: aceite ? diff(aceite, hoje) : '',\n    telefone: l.telefone,\n    estava_pausado: ativo !== 'SIM',          // na reativação: a assistente estava pausada (teste encerrado) ou seguia no ar\n    // ASAAS — endereço da API. Sandbox: https://api-sandbox.asaas.com/v3 · Produção: https://api.asaas.com/v3\n// Para ir para produção, troque nos 6 lugares da nota \"Sair do sandbox\" (workflow 30).\n    asaas_api: ASAAS_API,\n    asaas_assinatura_id: String(l.asaas_assinatura_id || '').trim(),\n    asaas_taxa_id: String(l.asaas_taxa_id || '').trim(),\n    instancia: String(l.instancia_evolution || '').trim(),\n    inbox_whatsapp: String(l.inbox_id_whatsapp || l.inbox_id || '').trim(),\n    inbox_teste: String(l.inbox_id_teste || '').trim()\n  }});\n}\n\nreturn saida;\n"
       }
     },
     {
@@ -241,6 +241,78 @@
               },
               "renameOutput": true,
               "outputKey": "parado"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ebc4adc3-6965-4251-b3bd-2acb3814e9df",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "contrato_aviso",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "contrato_aviso"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "506a6d5c-53ce-4e97-8cac-85acede700ea",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "contrato_parado",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "contrato_parado"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "7523662c-569f-4849-9cad-2fa628133efc",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "contrato_conferir",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "contrato_conferir"
             }
           ]
         },
@@ -1006,7 +1078,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "query": "-- DEC-121 (sql/053): junta a lista única do que é do contrato (rx_cadastro_campos_contrato), zerada; os campos deste nó valem por cima.\nSELECT rx_tabela_atualizar('cadastro', 'cliente_id', rx_cadastro_campos_contrato() || $1::jsonb) AS linhas;",
         "options": {
           "queryBatching": "independently",
           "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($('Classificar').item.json.cliente_id)), \"status\": (v => v == null ? '' : v)(\"Dados apagados\"), \"ativo\": (v => v == null ? '' : v)(\"NAO\"), \"onboarding_status\": (v => v == null ? '' : v)(\"Nao enviado\"), \"expurgo_em\": (v => v == null ? '' : v)(($('Classificar').item.json.hoje)), \"atualizado_em\": (v => v == null ? '' : v)(($('Classificar').item.json.hoje)), \"inbox_id\": (v => v == null ? '' : v)(\"\"), \"numero_whatsapp\": (v => v == null ? '' : v)(\"\"), \"numero_reserva\": (v => v == null ? '' : v)(\"\"), \"sistema_gestao\": (v => v == null ? '' : v)(\"\"), \"usuarios_painel\": (v => v == null ? '' : v)(\"\"), \"website_token\": (v => v == null ? '' : v)(\"\"), \"aprovacao_conteudo\": (v => v == null ? '' : v)(\"\"), \"data_aprovacao\": (v => v == null ? '' : v)(\"\"), \"resp_tecnico_nome\": (v => v == null ? '' : v)(\"\"), \"resp_tecnico_conselho\": (v => v == null ? '' : v)(\"\"), \"endereco_atendimento\": (v => v == null ? '' : v)(\"\"), \"nome_exibicao\": (v => v == null ? '' : v)(\"\"), \"tipo_negocio\": (v => v == null ? '' : v)(\"\"), \"descricao_curta\": (v => v == null ? '' : v)(\"\"), \"servicos\": (v => v == null ? '' : v)(\"\"), \"nao_oferecemos\": (v => v == null ? '' : v)(\"\"), \"profissionais\": (v => v == null ? '' : v)(\"\"), \"como_chegar\": (v => v == null ? '' : v)(\"\"), \"horario_funcionamento\": (v => v == null ? '' : v)(\"\"), \"horario_humano\": (v => v == null ? '' : v)(\"\"), \"formas_pagamento\": (v => v == null ? '' : v)(\"\"), \"convenios_parcerias\": (v => v == null ? '' : v)(\"\"), \"politica_agendamento\": (v => v == null ? '' : v)(\"\"), \"politica_precos\": (v => v == null ? '' : v)(\"\"), \"tom_de_voz\": (v => v == null ? '' : v)(\"\"), \"saudacao\": (v => v == null ? '' : v)(\"\"), \"restricoes\": (v => v == null ? '' : v)(\"\"), \"nunca_dizer\": (v => v == null ? '' : v)(\"\"), \"gatilhos_escalonamento\": (v => v == null ? '' : v)(\"\"), \"gatilhos_urgencia\": (v => v == null ? '' : v)(\"\"), \"resposta_urgencia\": (v => v == null ? '' : v)(\"\"), \"mensagem_fora_horario\": (v => v == null ? '' : v)(\"\"), \"telefone_urgencia\": (v => v == null ? '' : v)(\"\"), \"whatsapp_alerta\": (v => v == null ? '' : v)(\"\"), \"termo_profissional\": (v => v == null ? '' : v)(\"\"), \"catalogo_de_vendas\": (v => v == null ? '' : v)(\"\"), \"dados_obrigatorios_agendamento\": (v => v == null ? '' : v)(\"\"), \"duracao_padrao_min\": (v => v == null ? '' : v)(\"\"), \"antecedencia_minima_h\": (v => v == null ? '' : v)(\"\"), \"janela_agendamento_dias\": (v => v == null ? '' : v)(\"\"), \"buffer_min\": (v => v == null ? '' : v)(\"\"), \"token_conexao\": (v => v == null ? '' : v)(\"\"), \"instancia_evolution\": (v => v == null ? '' : v)(\"\"), \"token_onboarding\": (v => v == null ? '' : v)(\"\"), \"onboarding_expira\": (v => v == null ? '' : v)(\"\"), \"numeros_sem_ia\": (v => v == null ? '' : v)(\"\"), \"token_autoedicao\": (v => v == null ? '' : v)(\"\"), \"inbox_id_whatsapp\": (v => v == null ? '' : v)(\"\"), \"inbox_id_teste\": (v => v == null ? '' : v)(\"\"), \"fuso_horario\": (v => v == null ? '' : v)(\"\"), \"lembrete_horarios\": (v => v == null ? '' : v)(\"\"), \"followup_horas\": (v => v == null ? '' : v)(\"\"), \"link_privacidade\": (v => v == null ? '' : v)(\"\"), \"cancelar_em\": (v => v == null ? '' : v)(\"\"), \"trial_aviso\": (v => v == null ? '' : v)(\"\"), \"parado_aviso\": (v => v == null ? '' : v)(\"\"), \"asaas_assinatura_id\": (v => v == null ? '' : v)(\"\"), \"asaas_taxa_id\": (v => v == null ? '' : v)(\"\"), \"asaas_link\": (v => v == null ? '' : v)(\"\"), \"asaas_valor\": (v => v == null ? '' : v)(\"\"), \"asaas_cobranca_em\": (v => v == null ? '' : v)(\"\"), \"asaas_taxa_em\": (v => v == null ? '' : v)(\"\"), \"pausa_humano_horas\": (v => v == null ? '' : v)(\"\"), \"aprovacao_registro\": (v => v == null ? '' : v)(\"\"), \"link_agendamento_ativo\": (v => v == null ? '' : v)(\"\"), \"link_agendamento\": (v => v == null ? '' : v)(\"\") }) ] }}"
@@ -1227,6 +1299,370 @@
           "name": "Asaas Sandbox"
         }
       }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ JSON.stringify({ cliente_id: $('Classificar').item.json.cliente_id, parado_aviso: $('Classificar').item.json.hoje }) ] }}"
+        }
+      },
+      "id": "0bb4239d-f471-453b-96f3-c959ff2cb494",
+      "name": "Gravar aviso do contrato",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        1440
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "165a8cbf-f2d8-4c1a-acdc-15da3ae71b58",
+              "leftValue": "={{ !!$('Classificar').item.json.email_html && !!$('Classificar').item.json.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "d6971ee7-67d3-4c3f-9439-e2eb7d7fa90c",
+      "name": "Tem e-mail?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        1440
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$('Classificar').item.json.email], reply_to: 'contato@rxsync.com.br', subject: $('Classificar').item.json.email_assunto + ' — RXSync', html: $('Classificar').item.json.email_html }) }}",
+        "options": {}
+      },
+      "id": "45c93307-167c-49fc-9f6a-872e1684b8fb",
+      "name": "Enviar e-mail do contrato",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        448,
+        1440
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "go96Vh6kalFyVktS",
+          "name": "Resend"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0dee15f1-ae6f-41dd-9041-fa89af8ec76e",
+              "leftValue": "={{ !!$('Classificar').item.json.telegram }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "26e05dce-3be9-4b52-b7c4-3368e84a1811",
+      "name": "Tem aviso à equipe?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        1632
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "clientes"
+            },
+            {
+              "name": "texto",
+              "value": "={{ $('Classificar').item.json.telegram }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "92997c16-16d1-48f9-82e1-4c9a1e8bea57",
+      "name": "Notificar (contrato parado)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        448,
+        1632
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.asaas_api }}/payments?subscription={{ $json.asaas_assinatura_id || 'sem-assinatura' }}&limit=100",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "46f0bf32-2b33-408d-b1d9-5416e33c64bb",
+      "name": "Cobranças da assinatura",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        1824
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "tpM6JdCUzx0Nx4Js",
+          "name": "Asaas Sandbox"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// #73 (DEC-121, pedido do Jean): antes de encerrar no dia 30, confere no Asaas. Não encerra (avisa a equipe e espera, e\n// confere de novo amanhã) se houver pagamento confirmado, em análise, ou em aberto que possa estar em compensação (boleto\n// ou Pix: vencimento até 3 dias atrás ou no futuro). O Asaas não mostra \"pago e compensando\"; por isso a folga. Sem\n// assinatura no Asaas (a cobrança nem chegou a ser criada), encerra direto. Erro ao ler o Asaas: não encerra.\nconst o = $('Classificar').item.json;\nif (!o.asaas_assinatura_id) return { json: { encerrar: true, motivo: '' } };\nconst r = $json || {};\nconst s = Number(r.statusCode);\nif (!(s >= 200 && s < 300)) return { json: { encerrar: false, motivo: 'não deu para ler as cobranças no Asaas (código ' + (s || 'sem resposta') + ')' } };\nconst hoje = o.hoje;\nconst menos3 = (() => { const x = new Date(hoje + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() - 3); return x.toISOString().slice(0, 10); })();\nconst pg = ((r.body || {}).data || []);\nconst pago = pg.find(p => ['CONFIRMED', 'RECEIVED', 'RECEIVED_IN_CASH', 'AWAITING_RISK_ANALYSIS'].includes(String(p.status)));\nconst compensando = pg.find(p => String(p.status) === 'PENDING' && String(p.dueDate || '') >= menos3);\nif (pago) return { json: { encerrar: false, motivo: 'há pagamento ' + (pago.status === 'AWAITING_RISK_ANALYSIS' ? 'em análise' : 'confirmado') + ' no Asaas (' + pago.id + '), mas o cadastro não está como Pago' } };\nif (compensando) return { json: { encerrar: false, motivo: 'há cobrança em aberto com vencimento em ' + String(compensando.dueDate).split('-').reverse().join('/') + ' (pode estar em compensação)' } };\nreturn { json: { encerrar: true, motivo: '' } };\n"
+      },
+      "id": "4f34d7b7-9ca0-43e5-9a5c-e137e1ea3ac7",
+      "name": "Pode encerrar?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        1824
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "21d68f05-9f31-4ba1-8156-ae4798548942",
+              "leftValue": "={{ $json.encerrar }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "943dabfd-0ca1-4c53-883a-777074274ee1",
+      "name": "Encerrar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        1824
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- #73 (DEC-121, sql/053): cancelar_em = hoje (o 31 encerra às 8h10 e apaga 15 dias depois) e a assinatura cancelada pela fila do 31.\nSELECT rx_contrato_parado_encerrar($1::text) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $('Classificar').item.json.cliente_id ] }}"
+        }
+      },
+      "id": "28f2d19f-fc6c-47d7-96e2-7a26426cc494",
+      "name": "Encerrar contrato parado",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        672,
+        1728
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "clientes"
+            },
+            {
+              "name": "texto",
+              "value": "=🛑 Contrato encerrado por falta de pagamento\n\n{{ $('Classificar').item.json.nome_exibicao }} ({{ $('Classificar').item.json.cliente_id }})\n{{ $('Classificar').item.json.dias_desde_aceite }} dias do aceite, sem pagamento no Asaas. O 31 encerra na próxima rodada das 8h10 (e-mail de cancelamento à clínica), {{ ($json.r || {}).fila ? 'a assinatura é cancelada pela fila do Asaas' : 'não havia assinatura no Asaas' }} e os dados são apagados 15 dias depois (DEC-121)."
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "9774c36d-eeaf-431d-a2ca-3e5b85fcf416",
+      "name": "Notificar (contrato encerrado)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        896,
+        1728
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Confere de novo amanhã (parado_aviso = hoje).\nSELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ JSON.stringify({ cliente_id: $('Classificar').item.json.cliente_id, parado_aviso: $('Classificar').item.json.hoje }) ] }}"
+        }
+      },
+      "id": "5fd3c3e2-6760-4ae1-a397-d8d20cac2cce",
+      "name": "Adiar encerramento",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        672,
+        1920
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "clientes"
+            },
+            {
+              "name": "texto",
+              "value": "=⏸️ Contrato sem pagamento NÃO encerrado\n\n{{ $('Classificar').item.json.nome_exibicao }} ({{ $('Classificar').item.json.cliente_id }})\n{{ $('Classificar').item.json.dias_desde_aceite }} dias do aceite: {{ $('Pode encerrar?').item.json.motivo }}. Confira no Asaas; amanhã o 25 confere de novo (DEC-121)."
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "58cec9fa-d8c3-49cb-b4e2-a322a9a86748",
+      "name": "Notificar (encerramento adiado)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        896,
+        1920
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -1428,6 +1864,27 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Gravar aviso do contrato",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gravar aviso do contrato",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Cobranças da assinatura",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -1575,6 +2032,108 @@
         [
           {
             "node": "Apagar agenda no Postgres",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar aviso do contrato": {
+      "main": [
+        [
+          {
+            "node": "Tem e-mail?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Tem aviso à equipe?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem e-mail?": {
+      "main": [
+        [
+          {
+            "node": "Enviar e-mail do contrato",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Tem aviso à equipe?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (contrato parado)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Cobranças da assinatura": {
+      "main": [
+        [
+          {
+            "node": "Pode encerrar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pode encerrar?": {
+      "main": [
+        [
+          {
+            "node": "Encerrar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Encerrar?": {
+      "main": [
+        [
+          {
+            "node": "Encerrar contrato parado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Adiar encerramento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Encerrar contrato parado": {
+      "main": [
+        [
+          {
+            "node": "Notificar (contrato encerrado)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Adiar encerramento": {
+      "main": [
+        [
+          {
+            "node": "Notificar (encerramento adiado)",
             "type": "main",
             "index": 0
           }

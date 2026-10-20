@@ -1,0 +1,46 @@
+{
+  "_sobre": "Workflow 31 (F-02, DEC-120): clínica Cancelado com o cancelamento ainda pendente no Asaas, 20 dias depois. Esperado: tenta cancelar de novo (recancelar) e NÃO apaga os dados.",
+  "inicio": "Decidir",
+  "ate": "Decidir",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Config": [
+      {
+        "api": "https://api-sandbox.asaas.com/v3"
+      }
+    ],
+    "Cobranças vencidas": [
+      {
+        "data": [],
+        "hasMore": false
+      }
+    ],
+    "Ler cadastros": [
+      {
+        "cliente_id": "CLI-A",
+        "status": "Cancelado",
+        "ativo": "NAO",
+        "modalidade": "contratado",
+        "nome_exibicao": "Clínica A",
+        "email": "a@clinica.test",
+        "valor_mensal": "299",
+        "asaas_valor": "299",
+        "asaas_assinatura_id": "sub_a",
+        "asaas_cliente_id": "cus_x",
+        "_ciclo": "mensal",
+        "_forma_pagamento": "",
+        "cancelar_em": "2026-09-20",
+        "asaas_cancelar_falta": "2026-09-20"
+      }
+    ]
+  },
+  "_espera": [
+    "\"acao\":\"recancelar\"",
+    "\"falta_desde\":\"20/09/2026\""
+  ],
+  "_nao_espera": [
+    "apagar_dados"
+  ]
+}

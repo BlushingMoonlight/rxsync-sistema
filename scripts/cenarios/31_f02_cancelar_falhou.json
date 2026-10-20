@@ -1,0 +1,68 @@
+{
+  "_sobre": "Workflow 31 (F-02, DEC-120): o Asaas devolve 500 ao cancelar a assinatura. Esperado: a clínica fica Cancelado com asaas_cancelar_falta = hoje e o Telegram diz que o Asaas NÃO cancelou; a taxa em aberto só é avisada. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, status, ativo, asaas_assinatura_id, cancelar_em) VALUES ('CLI-K', 'k@clinica.test', 'Ativo', 'SIM', 'sub_k', '2026-10-20')\")",
+  "inicio": "Cancelar assinatura no Asaas",
+  "itens": [
+    {
+      "acao": "cancelar",
+      "cliente_id": "CLI-K",
+      "nome_exibicao": "Clínica K",
+      "api": "https://api-sandbox.asaas.com/v3",
+      "asaas_assinatura_id": "sub_k",
+      "asaas_taxa_id": "pay_taxa",
+      "hoje": "2026-10-20",
+      "instancia": "",
+      "apagar_em": "04/11/2026",
+      "cancelar_em": "2026-10-20",
+      "email": "k@clinica.test",
+      "representante": "K"
+    }
+  ],
+  "fixos": {
+    "O que fazer?": [
+      {
+        "acao": "cancelar",
+        "cliente_id": "CLI-K",
+        "nome_exibicao": "Clínica K",
+        "api": "https://api-sandbox.asaas.com/v3",
+        "asaas_assinatura_id": "sub_k",
+        "asaas_taxa_id": "pay_taxa",
+        "hoje": "2026-10-20",
+        "instancia": "",
+        "apagar_em": "04/11/2026",
+        "cancelar_em": "2026-10-20",
+        "email": "k@clinica.test",
+        "representante": "K"
+      }
+    ]
+  },
+  "simular": {
+    "Cancelar assinatura no Asaas": [
+      {
+        "statusCode": 500
+      }
+    ],
+    "Desconectar WhatsApp": [
+      {
+        "statusCode": 200
+      }
+    ],
+    "Enviar cancelamento": [
+      {
+        "id": "e1"
+      }
+    ],
+    "Notificar (cancelado)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "ate": "Notificar (cancelado)",
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "O Asaas NÃO cancelou a assinatura (código 500)",
+    "Há uma taxa de implantação no Asaas (pay_taxa)",
+    "\"status\":\"Cancelado\",\"asaas_cancelar_falta\":\"2026-10-20\""
+  ],
+  "_depois_sql": "SELECT status, asaas_cancelar_falta FROM cadastro WHERE cliente_id = 'CLI-K'"
+}

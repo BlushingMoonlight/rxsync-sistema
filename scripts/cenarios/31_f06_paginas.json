@@ -1,0 +1,83 @@
+{
+  "_sobre": "Workflow 31 (F-06, DEC-120): duas páginas de cobranças vencidas, e a última ainda diz que há mais. Esperado: a cobrança da segunda página conta (a C recebe o aviso); a suspensa sem cobrança lida NÃO é reativada hoje; o resumo avisa.",
+  "inicio": "Decidir",
+  "ate": "Decidir",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Config": [
+      {
+        "api": "https://api-sandbox.asaas.com/v3"
+      }
+    ],
+    "Cobranças vencidas": [
+      {
+        "data": [
+          {
+            "id": "pay_1",
+            "customer": "cus_o",
+            "externalReference": "CLI-OUTRA",
+            "dueDate": "2026-09-01",
+            "value": 299,
+            "invoiceUrl": "https://sandbox.asaas.com/i/pay_1"
+          }
+        ],
+        "hasMore": true
+      },
+      {
+        "data": [
+          {
+            "id": "pay_2",
+            "customer": "cus_x",
+            "externalReference": "CLI-C",
+            "dueDate": "2026-09-01",
+            "value": 299,
+            "invoiceUrl": "https://sandbox.asaas.com/i/pay_2"
+          }
+        ],
+        "hasMore": true
+      }
+    ],
+    "Ler cadastros": [
+      {
+        "cliente_id": "CLI-C",
+        "status": "Ativo",
+        "ativo": "SIM",
+        "modalidade": "contratado",
+        "nome_exibicao": "Clínica C",
+        "email": "a@clinica.test",
+        "valor_mensal": "299",
+        "asaas_valor": "299",
+        "asaas_assinatura_id": "sub_a",
+        "asaas_cliente_id": "cus_x",
+        "_ciclo": "mensal",
+        "_forma_pagamento": ""
+      },
+      {
+        "cliente_id": "CLI-S",
+        "status": "Suspenso",
+        "ativo": "NAO",
+        "modalidade": "contratado",
+        "nome_exibicao": "Clínica A",
+        "email": "a@clinica.test",
+        "valor_mensal": "299",
+        "asaas_valor": "299",
+        "asaas_assinatura_id": "sub_a",
+        "asaas_cliente_id": "cus_s",
+        "_ciclo": "mensal",
+        "_forma_pagamento": "",
+        "suspenso_em": "2026-10-01",
+        "suspensao_motivo": "inadimplencia"
+      }
+    ]
+  },
+  "_espera": [
+    "\"cliente_id\":\"CLI-C\"",
+    "avisar_suspensao",
+    "Há mais de 2.000 cobranças vencidas"
+  ],
+  "_nao_espera": [
+    "\"acao\":\"reativar\""
+  ]
+}

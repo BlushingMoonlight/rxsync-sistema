@@ -1,0 +1,47 @@
+{
+  "_sobre": "Workflow 30 (F-04, DEC-120): o banco falha ao gravar o pagamento. Esperado: a execução para antes de responder (o n8n devolve 500 e o Asaas manda o aviso de novo). (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, status, ativo, modalidade, valor_mensal, asaas_valor, asaas_cliente_id) VALUES ('CLI-P', 'p@clinica.test', 'Aceite registrado', 'NAO', 'contratado', '299', '299', 'cus_9')\")",
+  "inicio": "Ler cadastros (pagamento)",
+  "itens": [
+    {
+      "body": {
+        "event": "PAYMENT_RECEIVED",
+        "payment": {
+          "id": "pay_9",
+          "customer": "cus_9",
+          "value": 299,
+          "originalValue": 299,
+          "billingType": "PIX",
+          "externalReference": "CLI-P"
+        }
+      },
+      "headers": {}
+    }
+  ],
+  "fixos": {
+    "Webhook (Asaas)": [
+      {
+        "body": {
+          "event": "PAYMENT_RECEIVED",
+          "payment": {
+            "id": "pay_9",
+            "customer": "cus_9",
+            "value": 299,
+            "originalValue": 299,
+            "billingType": "PIX",
+            "externalReference": "CLI-P"
+          }
+        },
+        "headers": {}
+      }
+    ]
+  },
+  "falhar": [
+    "Marcar Pago"
+  ],
+  "_espera": [
+    "o nó \"Marcar Pago\" falhou"
+  ],
+  "_nao_espera": [
+    "Responder ao Asaas"
+  ]
+}

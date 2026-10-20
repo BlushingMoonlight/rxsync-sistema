@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-120**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-122**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -92,6 +92,8 @@ correspondente.
 | [DEC-106](#dec-106) | Aplicar SQL só da Action da main (prova OIDC do GitHub); aviso a cada token errado | vigente (completada pela DEC-108) | #95 |
 | [DEC-108](#dec-108) | Assinaturas no n8n pelo Web Crypto, sem require; sem ele, o 00 aceita só com o token e avisa | vigente (a parte do 04 saiu com a DEC-109) | #95 |
 | [DEC-119](#dec-119) | Webhook do Chatwoot assinado (observar → recusar), dono conferido no Chatwoot e chat do painel com a sessão de quem conversa | vigente | #91, #160 (N-02), #156 (A-08) |
+| [DEC-120](#dec-120) | Asaas da RXSync: ciclo mantido depois da cobrança, cancelamento conferido, atraso por clínica, aviso respondido depois de gravar | vigente | #154 |
+| [DEC-121](#dec-121) | A clínica que volta recomeça limpa; o contratado que para antes do go-live tem destino | vigente | #159, #73 |
 | **Documentos legais, preços e projetos** | | | |
 | [DEC-047](#dec-047) | Como mudar a Política e os Termos | vigente (completada pela DEC-107) | L1, L2, L3, A13 |
 | [DEC-107](#dec-107) | Termos novos para quem já é cliente: aceite no painel, com data e IP | vigente | #74 |
@@ -2675,6 +2677,66 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** plano do pacote 1 de 20/10/2026 (perguntas 1 a 5, aprovadas pelo Jean); #91, #160 (N-02), #156 (A-08).
 - **Mapa:** [atendimento](mapa/atendimento.md), [painel](mapa/painel.md), [sistema](mapa/sistema.md), [banco](mapa/banco.md)
+
+### DEC-120
+**Asaas da RXSync: o ciclo não muda depois da cobrança, cancelamento conferido, atraso por clínica e aviso respondido depois de gravar**
+- **Data:** 20/10/2026.
+- **Decisão:**
+  - **F-01 (pergunta 1, opção a):** depois de a cobrança ser criada no Asaas (status "Aceite registrado" com o
+    `asaas_cobranca_em`), um aceite novo **não troca** o plano, o ciclo nem a forma de pagamento. O e-mail de comprovante
+    explica: pague esta cobrança e troque pelo painel, ou responda o e-mail. O 31, antes de mudar o valor de uma assinatura,
+    lê a assinatura no Asaas e só muda se o ciclo for o do cadastro (mensal e anual em 12x = MONTHLY; anual à vista = YEARLY);
+    senão, não muda nada e avisa;
+  - **F-02 (pergunta 2):** o 31 confere a resposta do Asaas ao cancelar (2xx, ou 404 = já cancelada). Se falhar, a clínica
+    fica "Cancelado" (a assistente desliga e o e-mail sai) com `asaas_cancelar_falta`; o 31 tenta de novo todo dia, avisa, e
+    os dados só são apagados depois que o Asaas cancelar;
+  - **taxa de implantação em aberto no fim do contrato (pergunta 3):** só avisa no Telegram; não cancela sozinha;
+  - **F-03:** o atraso é de cada clínica pela referência da cobrança (`externalReference`), como o 30 já fazia; o cliente
+    do Asaas é só reserva;
+  - **F-04 (pergunta 4):** o aviso de pagamento do Asaas só recebe 200 depois de gravar; se o banco falhar, o n8n devolve
+    erro e o Asaas manda de novo. Se o Asaas pausar a fila de avisos depois de muitas falhas seguidas, o Jean reativa em
+    Integrações › Webhooks;
+  - **F-05:** uma falha ao trocar o valor de uma clínica não para a rodada do 31; vira aviso;
+  - **F-06:** o 31 lê até 20 páginas de cobranças vencidas; se ainda sobrar, ninguém é reativado nem tem o aviso limpo
+    naquele dia;
+  - **F-07:** a consulta é reservada enquanto o 32 cria o link (`pagamentos_reservas`, 10 minutos): um link por consulta.
+    Link pago de consulta já paga vira "duplicado" (aviso para a clínica devolver); o estorno só desmarca a consulta se
+    nenhum outro link dela estiver pago;
+  - **F-08:** o 30 guarda o pagamento já tratado (`asaas_eventos_vistos`, 30 dias, marcado junto com a gravação) e ignora a
+    repetição; o RECEIVED de cartão de débito é ignorado como o de crédito.
+- **Por quê:** auditoria "pente fino" de 19/10/2026 (#154: F-01 e F-02 eram P1). Precisa estar pronto antes de o Asaas
+  sair do sandbox (#66).
+- **Descartado:** trocar a cobrança quando a clínica refaz o aceite (opção b: risco de pagar duas cobranças); cancelar a
+  taxa em aberto sozinho; índice único em `pagamentos_consulta` (falharia se já houvesse links duplicados; a reserva resolve
+  sem isso).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** plano do pacote 2 de 20/10/2026 (perguntas 1 a 4, aprovadas pelo Jean); #154.
+- **Mapa:** [financeiro](mapa/financeiro.md), [banco](mapa/banco.md)
+
+### DEC-121
+**A clínica que volta recomeça limpa, e o contratado que para antes do go-live tem destino**
+- **Data:** 20/10/2026.
+- **Decisão:**
+  - **o que é do contrato (C-01, C-02, N-01, N-04):** `rx_cadastro_campos_contrato()` é a lista única (go-live, prazos,
+    avisos, cancelamento, suspensão e a cobrança no Asaas). O 25 e o 31 zeram essa lista ao apagar os dados; o 20, ao
+    reaproveitar uma linha "Dados apagados". O `asaas_cliente_id` e o `expurgo_em` ficam (a regra "um teste por cliente",
+    cláusula 4.13, passa a olhar também o `expurgo_em`). O `sql/053` corrigiu as linhas que já estavam assim. A exclusão
+    decide "sem go-live" pelo status;
+  - **contratado que não pagou (#73, pergunta 5):** e-mail à clínica no dia 23 do aceite; no dia 30, o 25 **confere no
+    Asaas** antes de encerrar (cuidado pedido pelo Jean): com pagamento confirmado, em análise, ou cobrança em aberto que
+    possa estar em compensação (vencimento até 3 dias atrás ou no futuro), não encerra, avisa a equipe e confere de novo no
+    dia seguinte. Sem nada disso, encerra como o "sem go-live" da exclusão (DEC-114): `cancelar_em` = hoje, a assinatura
+    cancelada pela fila do 31, os dados apagados 15 dias depois;
+  - **pagou e parou (#73, pergunta 6):** nunca encerra sozinho. E-mail à clínica aos 15 e aos 30 dias do aceite (com o
+    próximo passo) e aviso à equipe aos 30 dias e depois a cada 30. O prazo final fica para a Política v17 (pacote 4).
+- **Por quê:** auditoria "pente fino" de 19/10/2026 e o cruzamento de 20/10/2026 (#159, #73). A linha reaproveitada
+  levava o contrato antigo junto: a clínica que voltava não recebia cobrança nova e era cancelada de novo no dia seguinte.
+- **Descartado:** encerrar quem pagou e parou; encerrar no dia 30 sem conferir o Asaas.
+- **Situação:** vigente. Completa a DEC-114 (exclusão) e a DEC-038 (fim do teste ou do contrato).
+- **Código antigo:** —
+- **Origem:** plano do pacote 2 de 20/10/2026 (perguntas 5 e 6, aprovadas pelo Jean, com o cuidado da pergunta 5); #159 e #73.
+- **Mapa:** [clientes](mapa/clientes.md), [jornadas](mapa/jornadas.md), [financeiro](mapa/financeiro.md)
 
 ---
 

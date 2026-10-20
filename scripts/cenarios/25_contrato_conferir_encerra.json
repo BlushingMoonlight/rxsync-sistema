@@ -1,0 +1,51 @@
+{
+  "_sobre": "Workflow 25 (#73, DEC-121): dia 31, a única cobrança venceu há 20 dias e não foi paga. Esperado: encerra (cancelar_em = hoje), põe o cancelamento da assinatura na fila do Asaas e avisa. Depende da hora: o 25 só manda e-mail e encerra a partir das 8h (Brasília). (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, nome_exibicao, representante_nome, status, ativo, modalidade, data_aceite, asaas_assinatura_id, parado_aviso) VALUES ('CLI-EN', 'cli-en@clinica.test', 'Clínica CLI-EN', 'Ana Teste', 'Aceite registrado', 'NAO', 'contratado', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 31, 'YYYY-MM-DD'), 'sub_cli-en', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 8, 'YYYY-MM-DD'))\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "simular": {
+    "Enviar e-mail do contrato": [
+      {
+        "id": "e1"
+      }
+    ],
+    "Notificar (contrato parado)": [
+      {
+        "ok": true
+      }
+    ],
+    "Notificar (contrato encerrado)": [
+      {
+        "ok": true
+      }
+    ],
+    "Notificar (encerramento adiado)": [
+      {
+        "ok": true
+      }
+    ],
+    "Cobranças da assinatura": [
+      {
+        "statusCode": 200,
+        "body": {
+          "data": [
+            {
+              "id": "pay_3",
+              "status": "OVERDUE",
+              "dueDate": "2026-09-30"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Encerrar? [saída 0]",
+    "Contrato encerrado por falta de pagamento",
+    "\"encerra_hoje\":true,\"avisou_hoje\":true,\"fila\":\"1\""
+  ],
+  "_depois_sql": "SELECT cancelar_em = to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date, 'YYYY-MM-DD') AS encerra_hoje, parado_aviso = to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date, 'YYYY-MM-DD') AS avisou_hoje, (SELECT count(*) FROM central_pedidos_asaas WHERE tipo = 'assinatura_cancelar') AS fila FROM cadastro WHERE cliente_id = 'CLI-EN'"
+}

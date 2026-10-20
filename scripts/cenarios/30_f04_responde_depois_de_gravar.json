@@ -1,0 +1,44 @@
+{
+  "_sobre": "Workflow 30 (F-04 e F-08, DEC-120): primeiro pagamento. Esperado: grava Pago, marca o pagamento como tratado e SÓ ENTÃO responde 200 ao Asaas. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, status, ativo, modalidade, valor_mensal, asaas_valor, asaas_cliente_id) VALUES ('CLI-P', 'p@clinica.test', 'Aceite registrado', 'NAO', 'contratado', '299', '299', 'cus_9')\")",
+  "inicio": "Ler cadastros (pagamento)",
+  "itens": [
+    {
+      "body": {
+        "event": "PAYMENT_RECEIVED",
+        "payment": {
+          "id": "pay_9",
+          "customer": "cus_9",
+          "value": 299,
+          "originalValue": 299,
+          "billingType": "PIX",
+          "externalReference": "CLI-P"
+        }
+      },
+      "headers": {}
+    }
+  ],
+  "fixos": {
+    "Webhook (Asaas)": [
+      {
+        "body": {
+          "event": "PAYMENT_RECEIVED",
+          "payment": {
+            "id": "pay_9",
+            "customer": "cus_9",
+            "value": 299,
+            "originalValue": 299,
+            "billingType": "PIX",
+            "externalReference": "CLI-P"
+          }
+        },
+        "headers": {}
+      }
+    ]
+  },
+  "_espera": [
+    "Marcar Pago → Responder ao Asaas (marcar pago)",
+    "Código da resposta: 200",
+    "\"status\":\"Pago\",\"visto\":\"1\""
+  ],
+  "_depois_sql": "SELECT (SELECT status FROM cadastro WHERE cliente_id = 'CLI-P') AS status, (SELECT count(*) FROM asaas_eventos_vistos WHERE chave = 'pay_9|pago') AS visto"
+}

@@ -171,16 +171,14 @@ Só anotações; nada foi corrigido. Os preços em vários lugares (#79) e a lei
     link antigo continua com o valor antigo até a rotina ou a próxima consulta (o `rx_pagamento_dados` só reaproveita o
     link com o mesmo valor).
 
-**Auditoria "pente fino" de 19/10/2026** (cruzamento de 20/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118). Continuam abertos, na #154 (P1):
-- **F-01:** refazer o aceite com outro ciclo muda o valor no Asaas, mas não o ciclo (R$ 2.990 por mês numa assinatura mensal);
-- **F-02:** o 31 marca `Cancelado` mesmo quando o cancelamento falha no Asaas, e ninguém tenta de novo;
-- **F-03 a F-08:**
-  - atraso agrupado pelo cliente do Asaas (CPF/CNPJ);
-  - aviso do Asaas respondido antes de gravar;
-  - uma falha que para a rodada do 31;
-  - só 100 cobranças vencidas;
-  - dois links abertos para a mesma consulta;
-  - aviso repetido.
+**Auditoria "pente fino" de 19/10/2026:** os oito achados do Asaas da RXSync (#154, F-01 a F-08) foram corrigidos pela
+DEC-120 (`sql/053`), e a clínica que volta e o contratado parado (#159, #73), pela DEC-121. O que muda no dia a dia:
+- **o ciclo não muda depois da cobrança:** o 20 mantém o primeiro pedido; o 31 lê a assinatura no Asaas antes de trocar o
+  valor e só troca se o ciclo bater;
+- **cancelamento que falha no Asaas:** a clínica fica com "falta cancelar" (`asaas_cancelar_falta`), o 31 tenta de novo
+  todo dia e só apaga os dados depois;
+- **o 30 responde ao Asaas só depois de gravar** (erro no banco = o Asaas manda de novo). Se a fila de avisos do Asaas pausar
+  depois de muitas falhas seguidas, reative em Integrações › Webhooks.
 
 ## Decisões
 
@@ -194,3 +192,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-099](../decisoes.md#dec-099) · Link de pagamento para a consulta marcada pela equipe, só quando ela pede
 - [DEC-105](../decisoes.md#dec-105) · Exclusões do titular ficam no fim do contrato; data do aceite num formato só; vaga da fila limpa
 - [DEC-114](../decisoes.md#dec-114) · Exclusão da conta pelo painel: link por e-mail, confirmação, limites, prova e "Baixar meus dados"
+- [DEC-120](../decisoes.md#dec-120) · Asaas da RXSync: ciclo mantido depois da cobrança, cancelamento conferido, atraso por clínica, aviso respondido depois de gravar
+- [DEC-121](../decisoes.md#dec-121) · A clínica que volta recomeça limpa; o contratado que para antes do go-live tem destino

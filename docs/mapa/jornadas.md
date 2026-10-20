@@ -301,7 +301,7 @@ Só anotações; nada foi corrigido.
 6. **Assistente de gestão no WhatsApp × equipe.** O número em `dono_whatsapp` vai para o assistente; o mesmo número em
    `numeros_sem_ia` seria tratado como equipe. A ordem no 10 decide (dono primeiro), mas a configuração permite os dois.
 
-**Auditoria "pente fino" de 19/10/2026** (cruzamento de 20/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118): a exportação das conversas (ponto 2, #67) desceu para P2. A clínica que volta a contratar herda o `data_golive` e cai no caso errado da exclusão (#159).
+**Auditoria "pente fino" de 19/10/2026** (cruzamento de 20/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118): a exportação das conversas (ponto 2, #67) desceu para P2. A clínica que volta a contratar recomeça limpa desde a DEC-121 (`sql/053`).
 
 ## Decisões
 
@@ -317,3 +317,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-107](../decisoes.md#dec-107) · Termos novos para quem já é cliente: aceite no painel, com data e IP
 - [DEC-113](../decisoes.md#dec-113) · Termos v6 e Política v15: equipe no mesmo número, aceite no painel e Google Analytics com aceite
 - [DEC-114](../decisoes.md#dec-114) · Exclusão da conta pelo painel: link por e-mail, confirmação, limites, prova e "Baixar meus dados"
+- [DEC-121](../decisoes.md#dec-121) · A clínica que volta recomeça limpa; o contratado que para antes do go-live tem destino
