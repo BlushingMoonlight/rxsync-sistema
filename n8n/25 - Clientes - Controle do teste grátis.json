@@ -1301,14 +1301,6 @@
       }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
-        "options": {
-          "queryBatching": "independently",
-          "queryReplacement": "={{ [ JSON.stringify({ cliente_id: $('Classificar').item.json.cliente_id, parado_aviso: $('Classificar').item.json.hoje }) ] }}"
-        }
-      },
       "id": "0bb4239d-f471-453b-96f3-c959ff2cb494",
       "name": "Gravar aviso do contrato",
       "type": "n8n-nodes-base.postgres",
@@ -1317,6 +1309,14 @@
         0,
         1440
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ JSON.stringify({ cliente_id: $('Classificar').item.json.cliente_id, parado_aviso: $('Classificar').item.json.hoje }) ] }}"
+        }
+      },
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -1325,6 +1325,14 @@
       }
     },
     {
+      "id": "d6971ee7-67d3-4c3f-9439-e2eb7d7fa90c",
+      "name": "Tem e-mail?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        1440
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -1349,17 +1357,18 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "id": "d6971ee7-67d3-4c3f-9439-e2eb7d7fa90c",
-      "name": "Tem e-mail?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        224,
-        1440
-      ]
+      }
     },
     {
+      "id": "45c93307-167c-49fc-9f6a-872e1684b8fb",
+      "name": "Enviar e-mail do contrato",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        448,
+        1440
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://api.resend.com/emails",
@@ -1370,23 +1379,22 @@
         "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$('Classificar').item.json.email], reply_to: 'contato@rxsync.com.br', subject: $('Classificar').item.json.email_assunto + ' — RXSync', html: $('Classificar').item.json.email_html }) }}",
         "options": {}
       },
-      "id": "45c93307-167c-49fc-9f6a-872e1684b8fb",
-      "name": "Enviar e-mail do contrato",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        448,
-        1440
-      ],
       "credentials": {
         "httpHeaderAuth": {
           "id": "go96Vh6kalFyVktS",
           "name": "Resend"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
+      "id": "26e05dce-3be9-4b52-b7c4-3368e84a1811",
+      "name": "Tem aviso à equipe?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        1632
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -1411,17 +1419,18 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "id": "26e05dce-3be9-4b52-b7c4-3368e84a1811",
-      "name": "Tem aviso à equipe?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        224,
-        1632
-      ]
+      }
     },
     {
+      "id": "92997c16-16d1-48f9-82e1-4c9a1e8bea57",
+      "name": "Notificar (contrato parado)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        448,
+        1632
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
@@ -1444,23 +1453,23 @@
           "timeout": 15000
         }
       },
-      "id": "92997c16-16d1-48f9-82e1-4c9a1e8bea57",
-      "name": "Notificar (contrato parado)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        448,
-        1632
-      ],
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
           "name": "Evolution API"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
+      "id": "46f0bf32-2b33-408d-b1d9-5416e33c64bb",
+      "name": "Cobranças da assinatura",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        0,
+        1824
+      ],
       "parameters": {
         "url": "={{ $json.asaas_api }}/payments?subscription={{ $json.asaas_assinatura_id || 'sem-assinatura' }}&limit=100",
         "authentication": "genericCredentialType",
@@ -1474,27 +1483,14 @@
           }
         }
       },
-      "id": "46f0bf32-2b33-408d-b1d9-5416e33c64bb",
-      "name": "Cobranças da assinatura",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        0,
-        1824
-      ],
       "credentials": {
         "httpHeaderAuth": {
           "id": "tpM6JdCUzx0Nx4Js",
           "name": "Asaas Sandbox"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
-      "parameters": {
-        "mode": "runOnceForEachItem",
-        "jsCode": "// #73 (DEC-121, pedido do Jean): antes de encerrar no dia 30, confere no Asaas. Não encerra (avisa a equipe e espera, e\n// confere de novo amanhã) se houver pagamento confirmado, em análise, ou em aberto que possa estar em compensação (boleto\n// ou Pix: vencimento até 3 dias atrás ou no futuro). O Asaas não mostra \"pago e compensando\"; por isso a folga. Sem\n// assinatura no Asaas (a cobrança nem chegou a ser criada), encerra direto. Erro ao ler o Asaas: não encerra.\nconst o = $('Classificar').item.json;\nif (!o.asaas_assinatura_id) return { json: { encerrar: true, motivo: '' } };\nconst r = $json || {};\nconst s = Number(r.statusCode);\nif (!(s >= 200 && s < 300)) return { json: { encerrar: false, motivo: 'não deu para ler as cobranças no Asaas (código ' + (s || 'sem resposta') + ')' } };\nconst hoje = o.hoje;\nconst menos3 = (() => { const x = new Date(hoje + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() - 3); return x.toISOString().slice(0, 10); })();\nconst pg = ((r.body || {}).data || []);\nconst pago = pg.find(p => ['CONFIRMED', 'RECEIVED', 'RECEIVED_IN_CASH', 'AWAITING_RISK_ANALYSIS'].includes(String(p.status)));\nconst compensando = pg.find(p => String(p.status) === 'PENDING' && String(p.dueDate || '') >= menos3);\nif (pago) return { json: { encerrar: false, motivo: 'há pagamento ' + (pago.status === 'AWAITING_RISK_ANALYSIS' ? 'em análise' : 'confirmado') + ' no Asaas (' + pago.id + '), mas o cadastro não está como Pago' } };\nif (compensando) return { json: { encerrar: false, motivo: 'há cobrança em aberto com vencimento em ' + String(compensando.dueDate).split('-').reverse().join('/') + ' (pode estar em compensação)' } };\nreturn { json: { encerrar: true, motivo: '' } };\n"
-      },
       "id": "4f34d7b7-9ca0-43e5-9a5c-e137e1ea3ac7",
       "name": "Pode encerrar?",
       "type": "n8n-nodes-base.code",
@@ -1502,9 +1498,21 @@
       "position": [
         224,
         1824
-      ]
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// #73 (DEC-121, pedido do Jean): antes de encerrar no dia 30, confere no Asaas. Não encerra (avisa a equipe e espera, e\n// confere de novo amanhã) se houver pagamento confirmado, em análise, ou em aberto que possa estar em compensação (boleto\n// ou Pix: vencimento até 3 dias atrás ou no futuro). O Asaas não mostra \"pago e compensando\"; por isso a folga. Sem\n// assinatura no Asaas (a cobrança nem chegou a ser criada), encerra direto. Erro ao ler o Asaas: não encerra.\nconst o = $('Classificar').item.json;\nif (!o.asaas_assinatura_id) return { json: { encerrar: true, motivo: '' } };\nconst r = $json || {};\nconst s = Number(r.statusCode);\nif (!(s >= 200 && s < 300)) return { json: { encerrar: false, motivo: 'não deu para ler as cobranças no Asaas (código ' + (s || 'sem resposta') + ')' } };\nconst hoje = o.hoje;\nconst menos3 = (() => { const x = new Date(hoje + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() - 3); return x.toISOString().slice(0, 10); })();\nconst pg = ((r.body || {}).data || []);\nconst pago = pg.find(p => ['CONFIRMED', 'RECEIVED', 'RECEIVED_IN_CASH', 'AWAITING_RISK_ANALYSIS'].includes(String(p.status)));\nconst compensando = pg.find(p => String(p.status) === 'PENDING' && String(p.dueDate || '') >= menos3);\nif (pago) return { json: { encerrar: false, motivo: 'há pagamento ' + (pago.status === 'AWAITING_RISK_ANALYSIS' ? 'em análise' : 'confirmado') + ' no Asaas (' + pago.id + '), mas o cadastro não está como Pago' } };\nif (compensando) return { json: { encerrar: false, motivo: 'há cobrança em aberto com vencimento em ' + String(compensando.dueDate).split('-').reverse().join('/') + ' (pode estar em compensação)' } };\nreturn { json: { encerrar: true, motivo: '' } };\n"
+      }
     },
     {
+      "id": "943dabfd-0ca1-4c53-883a-777074274ee1",
+      "name": "Encerrar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        1824
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -1529,24 +1537,9 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "id": "943dabfd-0ca1-4c53-883a-777074274ee1",
-      "name": "Encerrar?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        448,
-        1824
-      ]
+      }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "-- #73 (DEC-121, sql/053): cancelar_em = hoje (o 31 encerra às 8h10 e apaga 15 dias depois) e a assinatura cancelada pela fila do 31.\nSELECT rx_contrato_parado_encerrar($1::text) AS r;",
-        "options": {
-          "queryReplacement": "={{ [ $('Classificar').item.json.cliente_id ] }}"
-        }
-      },
       "id": "28f2d19f-fc6c-47d7-96e2-7a26426cc494",
       "name": "Encerrar contrato parado",
       "type": "n8n-nodes-base.postgres",
@@ -1555,6 +1548,13 @@
         672,
         1728
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- #73 (DEC-121, sql/053): cancelar_em = hoje (o 31 encerra às 8h10 e apaga 15 dias depois) e a assinatura cancelada pela fila do 31.\nSELECT rx_contrato_parado_encerrar($1::text) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $('Classificar').item.json.cliente_id ] }}"
+        }
+      },
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -1563,6 +1563,15 @@
       }
     },
     {
+      "id": "9774c36d-eeaf-431d-a2ca-3e5b85fcf416",
+      "name": "Notificar (contrato encerrado)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        896,
+        1728
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
@@ -1585,31 +1594,14 @@
           "timeout": 15000
         }
       },
-      "id": "9774c36d-eeaf-431d-a2ca-3e5b85fcf416",
-      "name": "Notificar (contrato encerrado)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        896,
-        1728
-      ],
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
           "name": "Evolution API"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "-- Confere de novo amanhã (parado_aviso = hoje).\nSELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
-        "options": {
-          "queryBatching": "independently",
-          "queryReplacement": "={{ [ JSON.stringify({ cliente_id: $('Classificar').item.json.cliente_id, parado_aviso: $('Classificar').item.json.hoje }) ] }}"
-        }
-      },
       "id": "5fd3c3e2-6760-4ae1-a397-d8d20cac2cce",
       "name": "Adiar encerramento",
       "type": "n8n-nodes-base.postgres",
@@ -1618,6 +1610,14 @@
         672,
         1920
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Confere de novo amanhã (parado_aviso = hoje).\nSELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ JSON.stringify({ cliente_id: $('Classificar').item.json.cliente_id, parado_aviso: $('Classificar').item.json.hoje }) ] }}"
+        }
+      },
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -1626,6 +1626,15 @@
       }
     },
     {
+      "id": "58cec9fa-d8c3-49cb-b4e2-a322a9a86748",
+      "name": "Notificar (encerramento adiado)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        896,
+        1920
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
@@ -1648,21 +1657,12 @@
           "timeout": 15000
         }
       },
-      "id": "58cec9fa-d8c3-49cb-b4e2-a322a9a86748",
-      "name": "Notificar (encerramento adiado)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        896,
-        1920
-      ],
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
           "name": "Evolution API"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     }
   ],
   "connections": {

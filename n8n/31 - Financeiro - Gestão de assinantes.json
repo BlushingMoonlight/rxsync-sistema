@@ -992,6 +992,7 @@
       "name": "Atualizar valor no Asaas",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
       "position": [
         2080,
         1552
@@ -1018,8 +1019,7 @@
           "id": "tpM6JdCUzx0Nx4Js",
           "name": "Asaas Sandbox"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "c7d6909b-005c-407d-8cc3-30f293af8ee6",
@@ -1944,6 +1944,15 @@
       }
     },
     {
+      "id": "ea5dec96-6b30-43b1-8182-d789adc79295",
+      "name": "Recancelar no Asaas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1632,
+        2000
+      ],
       "parameters": {
         "method": "DELETE",
         "url": "={{ $json.api }}/subscriptions/{{ $json.asaas_assinatura_id || 'sem-assinatura' }}",
@@ -1958,31 +1967,14 @@
           }
         }
       },
-      "id": "ea5dec96-6b30-43b1-8182-d789adc79295",
-      "name": "Recancelar no Asaas",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        1632,
-        2000
-      ],
       "credentials": {
         "httpHeaderAuth": {
           "id": "tpM6JdCUzx0Nx4Js",
           "name": "Asaas Sandbox"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "-- F-02 (DEC-120): o Asaas cancelou (ou a assinatura já não existia): tira a marca, e os dados seguem para o prazo de 15 dias.\n-- Ainda falhando: a marca fica e o 31 tenta amanhã.\nSELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
-        "options": {
-          "queryBatching": "independently",
-          "queryReplacement": "={{ [ JSON.stringify(Object.assign({ cliente_id: $('O que fazer?').item.json.cliente_id }, (() => { const s = Number(($('Recancelar no Asaas').item.json || {}).statusCode); return !$('O que fazer?').item.json.asaas_assinatura_id || (s >= 200 && s < 300) || s === 404; })() ? { asaas_cancelar_falta: '' } : {})) ] }}"
-        }
-      },
       "id": "fd010c05-e2d0-488d-9c1a-abbfccce0944",
       "name": "Gravar recancelamento",
       "type": "n8n-nodes-base.postgres",
@@ -1991,6 +1983,14 @@
         1856,
         2000
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- F-02 (DEC-120): o Asaas cancelou (ou a assinatura já não existia): tira a marca, e os dados seguem para o prazo de 15 dias.\n-- Ainda falhando: a marca fica e o 31 tenta amanhã.\nSELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ JSON.stringify(Object.assign({ cliente_id: $('O que fazer?').item.json.cliente_id }, (() => { const s = Number(($('Recancelar no Asaas').item.json || {}).statusCode); return !$('O que fazer?').item.json.asaas_assinatura_id || (s >= 200 && s < 300) || s === 404; })() ? { asaas_cancelar_falta: '' } : {})) ] }}"
+        }
+      },
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -1999,6 +1999,15 @@
       }
     },
     {
+      "id": "50fef6c2-5a14-490e-9308-fbbeed7175b0",
+      "name": "Notificar (recancelamento)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        2080,
+        2000
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
@@ -2021,23 +2030,23 @@
           "timeout": 15000
         }
       },
-      "id": "50fef6c2-5a14-490e-9308-fbbeed7175b0",
-      "name": "Notificar (recancelamento)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        2080,
-        2000
-      ],
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
           "name": "Evolution API"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
+      "id": "1809347c-9208-4d7d-b677-bba7fb00ab82",
+      "name": "Ler assinatura no Asaas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1408,
+        1776
+      ],
       "parameters": {
         "url": "={{ $json.api }}/subscriptions/{{ $json.asaas_assinatura_id }}",
         "authentication": "genericCredentialType",
@@ -2051,27 +2060,14 @@
           }
         }
       },
-      "id": "1809347c-9208-4d7d-b677-bba7fb00ab82",
-      "name": "Ler assinatura no Asaas",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        1408,
-        1776
-      ],
       "credentials": {
         "httpHeaderAuth": {
           "id": "tpM6JdCUzx0Nx4Js",
           "name": "Asaas Sandbox"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
-      "parameters": {
-        "mode": "runOnceForEachItem",
-        "jsCode": "// F-01 (DEC-120): só muda o valor se a assinatura no Asaas tem o ciclo do cadastro (mensal e anual em 12x = MONTHLY; anual\n// à vista = YEARLY). Ciclo diferente (o cadastro mudou de ciclo depois da cobrança criada) ou erro ao ler: não muda nada e avisa.\nconst o = $('O que fazer?').item.json;\nconst r = $json || {};\nconst s = Number(r.statusCode);\nconst ciclo = String(((r.body || {}).cycle) || '');\nlet motivo = '';\nif (!(s >= 200 && s < 300)) motivo = 'não deu para ler a assinatura no Asaas (código ' + (s || 'sem resposta') + ')';\nelse if (ciclo !== o.ciclo_asaas) motivo = 'a assinatura no Asaas é ' + (ciclo || '?') + ' e o cadastro pede ' + o.ciclo_asaas + ' (mudou de ciclo depois da cobrança criada)';\nreturn { json: { pode: !motivo, motivo } };\n"
-      },
       "id": "80603381-9061-47c2-bfd7-ecebca087bf1",
       "name": "Pode atualizar?",
       "type": "n8n-nodes-base.code",
@@ -2079,9 +2075,21 @@
       "position": [
         1632,
         1776
-      ]
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// F-01 (DEC-120): só muda o valor se a assinatura no Asaas tem o ciclo do cadastro (mensal e anual em 12x = MONTHLY; anual\n// à vista = YEARLY). Ciclo diferente (o cadastro mudou de ciclo depois da cobrança criada) ou erro ao ler: não muda nada e avisa.\nconst o = $('O que fazer?').item.json;\nconst r = $json || {};\nconst s = Number(r.statusCode);\nconst ciclo = String(((r.body || {}).cycle) || '');\nlet motivo = '';\nif (!(s >= 200 && s < 300)) motivo = 'não deu para ler a assinatura no Asaas (código ' + (s || 'sem resposta') + ')';\nelse if (ciclo !== o.ciclo_asaas) motivo = 'a assinatura no Asaas é ' + (ciclo || '?') + ' e o cadastro pede ' + o.ciclo_asaas + ' (mudou de ciclo depois da cobrança criada)';\nreturn { json: { pode: !motivo, motivo } };\n"
+      }
     },
     {
+      "id": "e3061130-4409-4864-8a8d-71b462c5c674",
+      "name": "Ciclo confere?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1856,
+        1776
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -2106,17 +2114,17 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "id": "e3061130-4409-4864-8a8d-71b462c5c674",
-      "name": "Ciclo confere?",
+      }
+    },
+    {
+      "id": "55bf57cc-7a4a-41e5-ba30-e53fb990c673",
+      "name": "Valor atualizado?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1856,
-        1776
-      ]
-    },
-    {
+        2304,
+        1552
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -2141,17 +2149,18 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "id": "55bf57cc-7a4a-41e5-ba30-e53fb990c673",
-      "name": "Valor atualizado?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        2304,
-        1552
-      ]
+      }
     },
     {
+      "id": "58bfb243-036d-49c8-868d-0ae7613aecee",
+      "name": "Notificar (valor não atualizado)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        2528,
+        1776
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
@@ -2174,21 +2183,12 @@
           "timeout": 15000
         }
       },
-      "id": "58bfb243-036d-49c8-868d-0ae7613aecee",
-      "name": "Notificar (valor não atualizado)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        2528,
-        1776
-      ],
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
           "name": "Evolution API"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     }
   ],
   "connections": {

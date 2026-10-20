@@ -1899,12 +1899,6 @@
       }
     },
     {
-      "parameters": {
-        "respondWith": "noData",
-        "options": {
-          "responseCode": 200
-        }
-      },
       "id": "7b7fcc73-f630-43b5-a62c-1eb779b2e302",
       "name": "Responder ao Asaas (marcar pago)",
       "type": "n8n-nodes-base.respondToWebhook",
@@ -1912,15 +1906,15 @@
       "position": [
         1648,
         640
-      ]
-    },
-    {
+      ],
       "parameters": {
         "respondWith": "noData",
         "options": {
           "responseCode": 200
         }
-      },
+      }
+    },
+    {
       "id": "b08ff677-0e3e-4df4-aaea-9dd202539d4d",
       "name": "Responder ao Asaas (registrar pagamento)",
       "type": "n8n-nodes-base.respondToWebhook",
@@ -1928,15 +1922,15 @@
       "position": [
         1648,
         1088
-      ]
-    },
-    {
+      ],
       "parameters": {
         "respondWith": "noData",
         "options": {
           "responseCode": 200
         }
-      },
+      }
+    },
+    {
       "id": "061b6422-b6cb-4c68-9db7-d5f86c6756a3",
       "name": "Responder ao Asaas (reativar após atraso)",
       "type": "n8n-nodes-base.respondToWebhook",
@@ -1944,7 +1938,13 @@
       "position": [
         1648,
         2048
-      ]
+      ],
+      "parameters": {
+        "respondWith": "noData",
+        "options": {
+          "responseCode": 200
+        }
+      }
     }
   ],
   "connections": {
