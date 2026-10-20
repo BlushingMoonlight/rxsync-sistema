@@ -40,7 +40,7 @@ flowchart LR
 | `central/` | Jean | 04 (`/central`) | Central RXSync, o painel do administrador: uma página só (`central/index.html`), com as fontes guardadas no próprio site (`central/fontes/`), o `manifest.webmanifest` (Tela de Início do iPad) e nenhum script de terceiros nem Google Analytics; a regra de segurança (`<meta>`) é conferida por `scripts/central_csp.mjs`. Entrada: e-mail + senha + código no Telegram particular (DEC-062, publicada). Telas: Início, Clientes, Dinheiro, Uso, Sistema, Avisos, Funil, Sessões e as das fases 2, 3 e 4. A aba Clientes completa (fase 4, DEC-063 a DEC-065, PR #43) está publicada: cada bloco da ficha só aparece com a sua chave ligada, e os dados sensíveis (CPF, CNPJ, faturamento, aceite) ficam numa tela à parte (`#sensivel/...`), nunca no armazenamento do navegador. Redesenho aprovado (DEC-068): seções, navegação e sistema de design em [central-design.md](central-design.md); a página nova chega no próximo PR do site, depois do `sql/030`. Ver [central.md](central.md). |
 | `index.html`, `contratar.html`, `onboarding.html`, `conectar.html` | visitante | Chatwoot | Chat de suporte da própria RXSync (widget do Chatwoot). Desde a DEC-112, o widget não carrega sozinho: um botão leve (`assets/consentimento.js`) carrega o chat só quando a pessoa toca nele ou quando abre o link de suporte (`?suporte=1`). |
 | `index.html`, `contratar.html`, `onboarding.html` | visitante | Google Analytics | Visitas e eventos (ex.: `teste_registrado`, `contratacao_registrada`, `link_pagamento_exibido`). Desde a DEC-112, só depois de "Aceitar" no aviso de cookies (`assets/consentimento.js`, escolha em `localStorage`, `rx_cookies`); antes disso, ou com "Só os necessários", o script do Google não carrega e os eventos são descartados. "Preferências de cookies" no rodapé reabre o aviso. |
-| `index.html` | visitante | — | Desde a DEC-111: só promessas com prova (convite do Google para todos, DEC-026; ajustes como no Anexo I dos Termos; risco de bloqueio do WhatsApp como nos Termos 10.2, sem oferecer a API oficial; segurança só com o que o `docs/lgpd/promessas.md` comprova; números da Meta e do BMJ fiéis às fontes, sem o "7x"); rodapé com razão social, CNPJ e endereço do CNPJ (Decreto 7.962/2013). |
+| `index.html` | visitante | — | Desde a DEC-111: só promessas com prova (convite do Google para todos, DEC-026; ajustes como no Anexo I dos Termos; risco de bloqueio do WhatsApp como nos Termos 10.2, sem oferecer a API oficial; segurança só com o que o `docs/lgpd/promessas.md` comprova; números da Meta e do BMJ fiéis às fontes, sem o "7x"); rodapé com razão social, CNPJ, e-mail e "Florianópolis/SC", sem rua nem número (decisão do Jean; ver ponto de atenção 7). |
 
 Todas as chamadas ao n8n mandam o cabeçalho `x-rxsync-origem: rxsync-site-2026` (o `/cobrar-agora` também, desde a #71). Em todo pull
 request do site, o GitHub roda `scripts/verificar_site.mjs` (links internos, JSON, todas as páginas no mesmo n8n, nada de
@@ -120,8 +120,10 @@ Só anotações; nada foi corrigido.
 3. **Bibliotecas de fora resolvidas (#93).** O `conectar.html` e as outras páginas usam o CSS do Tailwind gerado e o
    Lucide 0.468.0 guardados no próprio site (`assets/vendor/`); nenhuma página carrega script de outro endereço, a não
    ser o Google Analytics e o chat do Chatwoot (index, contratar, onboarding, conectar), e os dois só depois do aceite ou do toque (DEC-112).
-7. **A sede não bate com o cadastro do CNPJ.** O site e a Política dizem "Florianópolis/SC"; o cadastro público do CNPJ
-   (consultado em 20/10/2026) diz Canoinhas/SC. A Política muda no PR dos Termos (DEC-111).
+7. **A sede não bate com o cadastro do CNPJ, e o rodapé não tem rua nem número.** O site, o JSON-LD e a Política dizem
+   "Florianópolis/SC"; o cadastro público do CNPJ (consultado em 20/10/2026) diz Canoinhas/SC e não mostra a rua (MEI).
+   O Decreto 7.962/2013 (art. 2º) pede endereço físico. Decisão do Jean (20/10/2026, DEC-111): fica "Florianópolis/SC",
+   sem rua nem número (risco aceito).
 8. **A prospecção aborda salões, mas a página inicial é só de saúde** (#149).
 
 ## Decisões

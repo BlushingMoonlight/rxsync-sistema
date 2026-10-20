@@ -1080,7 +1080,9 @@ Onde foi parar cada código usado antes deste registro.
   - **números:** sai o "7x" (HBR 2011, contexto distante e original não lido); ficam o "8 em cada 10 consumidores
     brasileiros" (Meta e BCG) e o "25% menos faltas" (BMJ Open 2016, lembretes por mensagem de texto, faltas de 21% para
     15%), com o texto fiel às fontes;
-  - **rodapé:** razão social, CNPJ e o endereço do CNPJ, como pede o Decreto 7.962/2013 (art. 2º);
+  - **rodapé:** razão social, CNPJ, e-mail e a cidade da sede como está hoje no site e na Política ("Florianópolis/SC"),
+    sem rua nem número (decisão do Jean). O Decreto 7.962/2013 (art. 2º) pede endereço físico; o cadastro público do CNPJ
+    diz Canoinhas/SC e não mostra a rua (MEI). Fica anotado no mapa do site como risco aceito;
   - **público:** a página inicial fica só na saúde; os salões que a prospecção aborda vão para a #149;
   - **origem da prospecção:** o código `?ref=PX-…` não se perde quando o lead volta do `contratar.html` para a página
     inicial ("Voltar aos planos") e segue de novo para o `contratar.html` (guardado só na aba, `sessionStorage`, sem dado
@@ -1093,8 +1095,8 @@ Onde foi parar cada código usado antes deste registro.
   obriga.
 - **Descartado:** mudar os Termos para "ajustes sem limite"; página própria para salões agora (#149); a avaliação de
   risco do CFM como serviço (#150); reescrever os cartões dos planos neste lote (#78 continua aberta).
-- **Situação:** vigente. Os Termos e a Política mudam no PR seguinte (o celular da clínica, o número dedicado, a cidade
-  da sede e o Google Analytics com aceite).
+- **Situação:** vigente. Os Termos e a Política mudam no PR seguinte (o celular da clínica, o número dedicado e o Google
+  Analytics com aceite). A cidade da sede continua "Florianópolis/SC" em todos eles.
 - **Código antigo:** —
 - **Origem:** auditoria da página inicial de 20/10/2026 e decisões do Jean do mesmo dia.
 - **Mapa:** [site](mapa/site.md)
