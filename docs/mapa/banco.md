@@ -199,7 +199,7 @@ erDiagram
 | `nichos` | `cadastro` | Roteiro e termos padrão por tipo de negócio, lidos pela IA (workflow 10) pelo `tipo_negocio` da clínica. |
 | `cadastro` | `uso_mensagens` | Uma linha por clínica por dia: mensagens recebidas, enviadas e perguntas ao assistente do dono (`dono`). |
 | `cadastro` | `documentos_recebidos` | Fotos e PDFs que a IA leu (só dados administrativos), com conversa e telefone. |
-| — | `config_segredos` | Segredos guardados só no banco: `deploy_token` (publicação), `chave_integracao` (criptografa o token do Reservio) e `chatwoot_token` (criar o WhatsApp no go-live). |
+| — | `config_segredos` | Segredos guardados só no banco: `deploy_token` (publicação), `chave_integracao` (criptografa o token do Reservio), `chatwoot_token` (criar o WhatsApp no go-live), `chatwoot_webhook_segredo` (confere a assinatura do webhook do Chatwoot no banco, sem sair dele; colado pelo Jean, DEC-119) e `chatwoot_webhook_modo` (`observar` ou `recusar`, `sql/052`). |
 | — | `deploy_sql` | Quais arquivos de `sql/` já rodaram e o hash de cada um. |
 | — | `conferencias_sql` | Contagens antes e depois de SQL que mexem em dados (hoje `023` e `026`), sem dado de paciente. |
 | — | `mini_teste` | Cada teste da assistente feito na página inicial do site. |
@@ -252,7 +252,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `painel_sessoes` | Sessões do painel (só o SHA-256), 8 horas, 2 sem uso, e como entraram | 042 | 29; Central (`link_painel_novo` encerra) | 12, 13, 23, 24, 32 (`rx_painel_token`) | 30 dias depois do fim (03 e 29) |
 | `painel_aparelhos` | "Lembrar este aparelho": SHA-256 da lembrança atual e da anterior (folga de 24 horas), tipo de aparelho, prazos e último IP | 042 | 29; Central (`link_painel_novo` desativa) | 29 | 30 dias depois de vencer ou ser desativado (03 e 29) |
 | `precos` | Os preços oficiais (#79): mensal, anual em 12x e à vista de cada plano e a taxa de implantação | 046 | SQL novo (mudança de preço) | 20, 24, Central e 52 (pelas funções) | — |
-| `estado_workflows` | O que o 13 (resumo do dia já enviado) e o 23 (estado da conexão de cada clínica) precisam lembrar entre uma rodada e outra (#84) | 046 | 13 e 23 | 13 e 23 | 13: 3 dias; 23: quem sai da vigia |
+| `estado_workflows` | O que o 13 (resumo do dia já enviado) e o 23 (estado da conexão de cada clínica) precisam lembrar entre uma rodada e outra (#84); e, desde o `sql/052`, a contagem do dia das assinaturas do webhook do Chatwoot (`10_assinatura`: ok e cada motivo, DEC-119) | 046 (+ 052) | 13, 23 e 10 (`rx_chatwoot_assinatura`) | 13, 23 e 10 | 13: 3 dias; 23: quem sai da vigia; 10: 30 dias |
 | `painel_registro` | Registro das entradas no painel (entradas, erradas, bloqueios, códigos, senhas, aparelhos), sem senha, código ou lembrança; desde o `sql/045` (#102), também as ações do painel (`evento = 'acao'`: só o nome da ação, por onde veio, a pessoa e, desde o `sql/051`, o papel dela, o IP e o navegador; nenhum dado de paciente); desde o `sql/051`, a equipe (`equipe_convite`, `equipe_removida`, `termos_ciente`), a exclusão da conta (`conta_exclusao_pedida`, `conta_exclusao_confirmada`) e `dados_exportados` | 042 | 29; 24, 12, 23 e 32 (`rx_painel_acao`) | 29 (limites e bloqueio por IP) | 12 meses (03 e 29) |
 | `importacoes_agenda` | Importações da agenda por planilha (só contagens), com a escolha do lembrete e a importação de pacientes ligada | 039 | 24 (`rx_agenda_importar`) | 24 | fim do teste ou do contrato |
 | `integracoes_pagamento` | Asaas DA CLÍNICA (DEC-092): chave cifrada com `chave_integracao`, ambiente, nome da conta, código do aviso, código público e resumo sha256 do token | 038 | 32 (pelas funções) | 32 (pelas funções); `rx_pagamento_dados` | fim do teste ou do contrato; desconectar no painel |
@@ -280,7 +280,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `avisos_destinos` | Endereço e segredo dos avisos | 021 | Adminer | 27; `rx_aviso_ligado` | fim do teste ou do contrato |
 | `avisos_saida` | Fila dos avisos de eventos | 021 | gatilho da agenda; 10, 28 e 24 (pelas funções); 27 (resultado) | 27 | 03 (30 dias); fim do teste ou do contrato |
 | `avisos_teste_recebidos` | O que o receptor de teste recebeu | 021 | 27 | ninguém | 03 (7 dias) |
-| `config_segredos` | Segredos do sistema | historico/09 e `instalacao/` | ninguém (só SQL e Adminer) | 00 (pela função), 02, 12, 23 | — |
+| `config_segredos` | Segredos do sistema | historico/09 e `instalacao/` | ninguém (só SQL e Adminer) | 00 (pela função), 02, 10 (`rx_chatwoot_assinatura`, sem devolver o segredo), 12, 23 | — |
 | `deploy_sql` | SQL já aplicados | `instalacao/` | 00 (`rx_aplicar_sql`) | 00 | — |
 | `conferencias_sql` | Contagens de conferência | 023 | só os SQL 023 e 026 | ninguém (consulta à mão) | — |
 | `mini_teste` | Testes do site | historico/08 | 40 | 40 | 40 (90 dias, a cada teste novo) |

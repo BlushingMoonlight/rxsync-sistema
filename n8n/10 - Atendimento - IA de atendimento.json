@@ -10,13 +10,15 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
-        -2912,
+        -3808,
         400
       ],
       "parameters": {
         "httpMethod": "POST",
         "path": "chatwoot",
-        "options": {}
+        "options": {
+          "rawBody": true
+        }
       }
     },
     {
@@ -39,7 +41,7 @@
           "conditions": [
             {
               "id": "5704b730-2bd5-45cc-9892-fe2387eef1b0",
-              "leftValue": "={{ $json.body.message_type }}",
+              "leftValue": "={{ $('Webhook').first().json.body.message_type }}",
               "rightValue": "incoming",
               "operator": {
                 "type": "string",
@@ -49,7 +51,7 @@
             },
             {
               "id": "d8912ebf-a9a0-4691-b59b-ae4ed7688f13",
-              "leftValue": "={{ !$json.body.conversation.meta.assignee?.id }}",
+              "leftValue": "={{ !$('Webhook').first().json.body.conversation?.meta?.assignee?.id }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",
@@ -2019,7 +2021,7 @@
         176
       ],
       "parameters": {
-        "jsCode": "// Mensagem de um número cadastrado em dono_whatsapp (plano Gestão, assistente ligado): quem escreve é\n// o dono ou a equipe, não um paciente. Vai para o assistente de gestão (workflow 13), não para o atendimento.\nconst row = $('Ler cadastro').first().json || {};\nconst b = $('Webhook').first().json.body || {};\nconst t = v => String(v == null ? '' : v).trim();\nconst fone = t(b.sender?.phone_number || b.conversation?.meta?.sender?.phone_number).replace(/\\D/g, '');\nconst donos = t(row.dono_whatsapp).split(/[,;\\/]/).map(n => n.replace(/\\D/g, '')).filter(n => n.length >= 10);\nconst ativo = (row.recursos || {}).assistente_dono === true && t(row.assistente_dono_ativa).toUpperCase() === 'SIM' && !!t(row.token_autoedicao);\nconst eh = ativo && fone.length >= 10 && donos.some(n => n.slice(-8) === fone.slice(-8));\nreturn [{ json: { dono: eh }, pairedItem: { item: 0 } }];\n"
+        "jsCode": "// Mensagem de um número cadastrado em dono_whatsapp (plano Gestão, assistente ligado): quem escreve é\n// o dono ou a equipe, não um paciente. Vai para o assistente de gestão (workflow 13), não para o atendimento.\n// A-08 (DEC-119): o número é comparado por DDD + 8 finais (a mesma chave da rx_tel_chave, DEC-034), não só pelos 8 finais.\n// O telefone do pedido só escolhe o caminho: o \"Dono confirmado?\" confere na conversa do Chatwoot antes do 13 (A-01).\nconst row = $('Ler cadastro').first().json || {};\nconst b = $('Webhook').first().json.body || {};\nconst t = v => String(v == null ? '' : v).trim();\nconst chave = v => { let d = String(v == null ? '' : v).replace(/\\D/g, ''); if (d.length >= 12 && d.startsWith('55')) d = d.slice(2); return d.length >= 10 ? d.slice(0, 2) + d.slice(-8) : ''; };\nconst fone = chave(b.sender?.phone_number || b.conversation?.meta?.sender?.phone_number);\nconst donos = t(row.dono_whatsapp).split(/[,;\\/]/).map(chave).filter(Boolean);\nconst ativo = (row.recursos || {}).assistente_dono === true && t(row.assistente_dono_ativa).toUpperCase() === 'SIM' && !!t(row.token_autoedicao);\nconst eh = ativo && !!fone && donos.includes(fone);\nreturn [{ json: { dono: eh }, pairedItem: { item: 0 } }];\n"
       }
     },
     {
@@ -2602,6 +2604,326 @@
           "name": "Postgres RXSync"
         }
       }
+    },
+    {
+      "parameters": {
+        "jsCode": "// #91 e A-01 (DEC-119, sql/052): o webhook da conta do Chatwoot assina cada pedido: X-Chatwoot-Timestamp e\n// X-Chatwoot-Signature (sha256= + HMAC-SHA256 de \"timestamp.corpo\"). A conta é feita no banco, sobre o corpo exatamente\n// como chegou (opção \"Raw Body\" do Webhook; o JSON montado de novo muda os bytes e não bate). O segredo fica em\n// config_segredos e nunca passa pelo n8n: aqui só se juntam a hora, a assinatura e o corpo cru (base64).\nconst h = $input.first().json.headers || {};\nlet corpo = '';\ntry { corpo = (await this.helpers.getBinaryDataBuffer(0, 'data')).toString('base64'); } catch (e) { corpo = ''; }\nreturn [{ json: { hora: String(h['x-chatwoot-timestamp'] || '').trim(), assinatura: String(h['x-chatwoot-signature'] || '').trim(), corpo }, pairedItem: { item: 0 } }];\n"
+      },
+      "id": "18d904e5-a5fe-4578-9d68-cf876840f4b7",
+      "name": "Conferir assinatura",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3584,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- #91 (DEC-119, sql/052): confere a assinatura no banco (o segredo não sai de lá). Modo observar: conta e segue;\n-- modo recusar: pedido sem assinatura certa (ou de mais de 5 minutos) para aqui. Devolve {seguir, motivo, modo, avisar, texto}.\nSELECT rx_chatwoot_assinatura($1::text, $2::text, $3::text) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.hora, $json.corpo, $json.assinatura ] }}"
+        }
+      },
+      "id": "9d7120d7-8836-4828-ba41-d5d26dd8b1a8",
+      "name": "Assinatura vale?",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -3360,
+        400
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "56cf0442-f46d-46ca-91d6-e6bf16850d12",
+              "leftValue": "={{ $json.r.seguir }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "a057fed3-fcd4-4e91-b630-1ffffed642ca",
+      "name": "Seguir?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -3136,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "eefcf2cc-8f82-46f2-a690-7e061ff4f3aa",
+              "leftValue": "={{ $json.r.avisar }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "e3120608-915a-4234-8708-ee6aead1bf28",
+      "name": "Avisar (assinatura)?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -3136,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "alertas"
+            },
+            {
+              "name": "texto",
+              "value": "={{ $json.r.texto }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "c2c58aa7-1384-4db8-9a34-448d1e305c1a",
+      "name": "Notificar (assinatura do Chatwoot)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2912,
+        624
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "=https://app.rxsync.com.br/api/v1/accounts/{{ $('Webhook').first().json.body.account.id }}/conversations/{{ $('Webhook').first().json.body.conversation.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "ed6d1e53-bad4-4b0e-8b9f-0b4fe729b23c",
+      "name": "Confirmar dono no Chatwoot",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -112,
+        -224
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "B9FHiff3DGB4kklv",
+          "name": "Chatwoot - Bot Assistente RXSync"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// A-01 (DEC-119): o pedido diz que quem escreve é o dono. Antes de abrir o assistente de gestão, o telefone é lido na\n// própria conversa do Chatwoot (com a credencial do bot), nunca só no pedido. Não bateu, ou não deu para ler: no modo\n// recusar, a mensagem segue como de paciente; no modo observar, segue para o assistente como antes e só avisa (1 vez por\n// dia). O modo é o mesmo da assinatura do webhook (config_segredos, chatwoot_webhook_modo; sql/052).\nconst t = v => String(v == null ? '' : v).trim();\nconst chave = v => { let d = String(v == null ? '' : v).replace(/\\D/g, ''); if (d.length >= 12 && d.startsWith('55')) d = d.slice(2); return d.length >= 10 ? d.slice(0, 2) + d.slice(-8) : ''; };\nconst row = $('Ler cadastro').first().json || {};\nconst conv = $input.first().json || {};\nconst lido = chave(conv.meta?.sender?.phone_number || conv.payload?.meta?.sender?.phone_number);\nconst donos = t(row.dono_whatsapp).split(/[,;\\/]/).map(chave).filter(Boolean);\nconst confirmado = !!lido && donos.includes(lido);\nconst modo = ((($('Assinatura vale?').first().json || {}).r || {}).modo) === 'recusar' ? 'recusar' : 'observar';\nconst texto = confirmado ? '' : `🔐 Workflow 10 (${t(row.cliente_id)}): chegou uma mensagem com o número do dono, mas ${lido ? 'a conversa no Chatwoot é de outro número' : 'não deu para ler a conversa no Chatwoot'}. ${modo === 'recusar' ? 'Seguiu como mensagem de paciente.' : 'Modo observar: seguiu para o assistente de gestão, como antes.'} Aviso 1 vez por dia.`;\nreturn [{ json: { dono: confirmado || modo === 'observar', avisar: !confirmado, texto }, pairedItem: { item: 0 } }];\n"
+      },
+      "id": "e101b290-3664-4470-b043-f2ec6e843bef",
+      "name": "Dono confirmado?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        112,
+        -224
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0596f6cb-1a60-4f44-bece-9b028b0a7c60",
+              "leftValue": "={{ $json.dono }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "4bf66953-4ec7-43de-8684-01851c7f76c4",
+      "name": "É mesmo o dono?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        336,
+        -224
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "dc3a8aa4-c6c1-4a62-a385-29b84965ac90",
+              "leftValue": "={{ $json.avisar }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "b5513f17-52c0-4aec-9c50-61864fc481d0",
+      "name": "Avisar (dono)?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        336,
+        -448
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Aviso do dono não confirmado no Chatwoot: 1 vez por dia (avisos_internos_dia). Sem linha = já avisou hoje.\nINSERT INTO avisos_internos_dia (assunto, dia) VALUES ('chatwoot_dono_nao_confirmado', rx_central_hoje()) ON CONFLICT DO NOTHING RETURNING true AS avisar;",
+        "options": {}
+      },
+      "id": "7111c724-b8d5-4d90-a319-2706a1719357",
+      "name": "Marcar aviso do dono",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        560,
+        -448
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "alertas"
+            },
+            {
+              "name": "texto",
+              "value": "={{ $('Dono confirmado?').first().json.texto }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "db540122-ef37-4968-b8be-2b757ce471b3",
+      "name": "Notificar (dono não confirmado)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        784,
+        -448
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -2609,7 +2931,7 @@
       "main": [
         [
           {
-            "node": "Mensagem nova do paciente?",
+            "node": "Conferir assinatura",
             "type": "main",
             "index": 0
           }
@@ -3559,7 +3881,7 @@
       "main": [
         [
           {
-            "node": "Histórico do dono",
+            "node": "Confirmar dono no Chatwoot",
             "type": "main",
             "index": 0
           }
@@ -3780,6 +4102,125 @@
           {
             "node": "Agente IA",
             "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir assinatura": {
+      "main": [
+        [
+          {
+            "node": "Assinatura vale?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assinatura vale?": {
+      "main": [
+        [
+          {
+            "node": "Seguir?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Avisar (assinatura)?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Seguir?": {
+      "main": [
+        [
+          {
+            "node": "Mensagem nova do paciente?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Avisar (assinatura)?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (assinatura do Chatwoot)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Confirmar dono no Chatwoot": {
+      "main": [
+        [
+          {
+            "node": "Dono confirmado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dono confirmado?": {
+      "main": [
+        [
+          {
+            "node": "É mesmo o dono?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Avisar (dono)?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É mesmo o dono?": {
+      "main": [
+        [
+          {
+            "node": "Histórico do dono",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Marcar que conversou",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar (dono)?": {
+      "main": [
+        [
+          {
+            "node": "Marcar aviso do dono",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Marcar aviso do dono": {
+      "main": [
+        [
+          {
+            "node": "Notificar (dono não confirmado)",
+            "type": "main",
             "index": 0
           }
         ]

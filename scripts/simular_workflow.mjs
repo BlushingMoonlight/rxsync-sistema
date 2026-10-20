@@ -31,11 +31,17 @@
 //       this.helpers.httpRequest (como o 12 e o 32): a chave é o método + o caminho depois de /v3 (ou da URL toda), e um
 //       valor em lista responde uma chamada de cada vez. Nada sai daqui: cada chamada aparece em "HTTP simulado" (método
 //       e endereço, sem cabeçalhos). Sem resposta no cenário, a chamada devolve statusCode 599.
+//       Nós HTTP (não Code) também aparecem em "HTTP simulado": método, endereço, os NOMES dos cabeçalhos ("(vazio)" quando
+//       o valor está vazio; o valor nunca aparece) e, com "mostrar_corpo_http": true no cenário, o corpo montado.
+//       Webhook com a opção "Raw Body" (o 10, DEC-119): o corpo cru vai como arquivo (binary.data), como no n8n, e os nós
+//       Code o leem com this.helpers.getBinaryDataBuffer. No cenário, "_corpo_cru" no item dá os bytes exatos (sem ele,
+//       vale o JSON do body). "_assinar": "<segredo>" monta X-Chatwoot-Timestamp/Signature como o Chatwoot (com
+//       "_assinar_desvio": segundos a somar na hora, para testar a assinatura vencida).
 // O banco vem das variáveis PGHOST, PGPORT, PGUSER e PGDATABASE. Por segurança, só aceita banco local
 // (localhost, 127.0.0.1 ou pasta de socket): nunca aponte para o banco de produção.
 // Cabeçalho enviado: x-rxsync-origem: rxsync-site-2026 (troque com --origem=...).
 // Outros cabeçalhos: --cabecalho=nome:valor (pode repetir; ex.: --cabecalho='authorization:Bearer rx_...').
-import fs from 'node:fs'; import path from 'node:path';
+import fs from 'node:fs'; import path from 'node:path'; import { createHmac } from 'node:crypto';
 // Nó Code como no n8n de produção (DEC-108): require de qualquer módulo é recusado ("Module 'crypto' is disallowed",
 // erro que parou a publicação do #142). Assinaturas e resumos vão pelo Web Crypto (globalThis.crypto.subtle). Com
 // SIMULAR_SEM_CRYPTO=1, o nó roda sem o Web Crypto: serve para provar que o
@@ -118,19 +124,47 @@ function condicao(c, json, input) {
 const proximos = (nome, saida) => ((w.connections[nome] || {}).main || [])[saida] || [];
 const comoItens = r => (Array.isArray(r) ? r : r == null ? [] : [r]).map(x => (x && typeof x === 'object' && 'json' in x ? x : { json: x }));
 
+// Nó HTTP simulado: anota o método, o endereço, os nomes dos cabeçalhos (sem o valor) e o corpo montado.
+function registrarHttp(n, lista, inp) {
+  const p = n.parameters || {};
+  for (const it of lista) {
+    const ev = v => { try { return avaliar(v, it.json, inp([it])); } catch (e) { return `(não montou: ${e.message})`; } };
+    const cab = ((p.headerParameters || {}).parameters || []).map(h => h.name + (String(ev(h.value) ?? '') === '' ? ' (vazio)' : ''));
+    const corpo = !(cenario || {}).mostrar_corpo_http ? '' : p.jsonBody ? ev(p.jsonBody) : (p.bodyParameters ? JSON.stringify(Object.fromEntries((p.bodyParameters.parameters || []).map(x => [x.name, ev(x.value)]))) : '');
+    httpSimulado.push(`${p.method || 'GET'} ${ev(p.url)}${cab.length ? ' · cabeçalhos: ' + cab.join(', ') : ''}${corpo ? ' · corpo: ' + corpo : ''}`);
+  }
+}
+// Webhook com "Raw Body": o corpo cru vai junto como arquivo (binary.data, base64), como no n8n.
+const comCorpoCru = (no, itens, cru) => (((no || {}).parameters || {}).options || {}).rawBody !== true ? itens : itens.map(i => {
+  const json = { ...i.json }; const bruto = cru ?? json._corpo_cru ?? JSON.stringify(json.body ?? {}); delete json._corpo_cru;
+  // "_assinar": "<segredo de teste>" assina como o Chatwoot (hora de agora + "_assinar_desvio" segundos), só no teste.
+  if (json._assinar) {
+    const hora = String(Math.floor(Date.now() / 1000) + Number(json._assinar_desvio || 0));
+    const sig = 'sha256=' + createHmac('sha256', String(json._assinar)).update(Buffer.concat([Buffer.from(hora + '.'), Buffer.from(String(bruto), 'utf8')])).digest('hex');
+    json.headers = { ...(json.headers || {}), 'x-chatwoot-timestamp': hora, 'x-chatwoot-signature': sig };
+  }
+  delete json._assinar; delete json._assinar_desvio;
+  return { ...i, json, binary: { data: { data: Buffer.from(String(bruto), 'utf8').toString('base64'), mimeType: 'application/json' } } };
+});
 // Roda um nó com os itens recebidos. Devolve { porSaida: [[itens da saída 0], [itens da saída 1], ...], vezes }.
 async function rodarNo(n, entrada) {
   const tipo = n.type.split('.').pop();
   const lista = n.executeOnce ? entrada.slice(0, 1) : entrada;
   const inp = itens => ({ first: () => itens[0], all: () => itens, item: itens[0] });
   if (tipo === 'code') {
+    // this.helpers do nó Code: httpRequest (simulado) e o arquivo do item (Raw Body do Webhook).
+    const ctx = { helpers: { ...ctxCode.helpers, getBinaryDataBuffer: async (i, prop) => {
+      const b = ((lista[i] || {}).binary || {})[prop];
+      if (!b) throw new Error(`o item ${i} não tem o arquivo "${prop}"`);
+      return Buffer.from(b.data, 'base64');
+    } } };
     const fn = new AF('$', '$input', '$json', '$getWorkflowStaticData', 'require', 'globalThis', n.parameters.jsCode);
     if (n.parameters.mode === 'runOnceForEachItem') {
       let out = [];
-      for (const it of lista) out = out.concat(comoItens(await fn.call(ctxCode, $, inp([it]), it.json, () => ({}), requireCode, globalCode())));
+      for (const it of lista) out = out.concat(comoItens(await fn.call(ctx, $, inp([it]), it.json, () => ({}), requireCode, globalCode())));
       return { porSaida: [out], vezes: lista.length };
     }
-    return { porSaida: [comoItens(await fn.call(ctxCode, $, inp(lista), (lista[0] || {}).json || {}, () => ({}), requireCode, globalCode()))], vezes: 1 };
+    return { porSaida: [comoItens(await fn.call(ctx, $, inp(lista), (lista[0] || {}).json || {}, () => ({}), requireCode, globalCode()))], vezes: 1 };
   }
   if (tipo === 'if') {
     const sim = [], nao = [];
@@ -149,6 +183,7 @@ async function rodarNo(n, entrada) {
   // Esperar (Wait): aqui não espera; os itens seguem como no n8n depois do tempo (o 52 espera 20 s antes da IA).
   if (tipo === 'wait') return { porSaida: [lista], vezes: 1 };
   const simulada = ((cenario || {}).simular || {})[n.name];
+  if (simulada && tipo === 'httpRequest') registrarHttp(n, lista, inp);
   if (simulada && ['httpRequest', 'executeWorkflow'].includes(tipo)) return { porSaida: [comoItens(simulada).slice(0, Math.max(lista.length, 1))], vezes: lista.length, simulado: true };
   if (tipo === 'executeWorkflow') return { porSaida: [lista.map(() => ({ json: { simulado: 'subworkflow' } }))], vezes: lista.length, simulado: true };
   if (tipo === 'telegram') {
@@ -156,7 +191,7 @@ async function rodarNo(n, entrada) {
     for (const it of lista) { const t = avaliar(n.parameters.text, it.json, inp([it])); telegramas.push(`${n.name}: ${String(t).split('\n')[0]}`); }
     return { porSaida: [lista.map(() => ({ json: { ok: true, simulado: 'telegram' } }))], vezes: lista.length, simulado: true };
   }
-  if (tipo === 'httpRequest') return { porSaida: [lista.map(() => ({ json: { simulado: 'http' } }))], vezes: lista.length, simulado: true };
+  if (tipo === 'httpRequest') { registrarHttp(n, lista, inp); return { porSaida: [lista.map(() => ({ json: { simulado: 'http' } }))], vezes: lista.length, simulado: true }; }
   if (tipo === 'postgres') {
     let out = [];
     for (const it of lista) {
@@ -175,10 +210,10 @@ try {
   let fila;
   if (cenario) {
     for (const [nome, itens] of Object.entries(cenario.fixos || {})) saidas[nome] = comoItens(itens);
-    fila = [[cenario.inicio, comoItens(cenario.itens || [{}])]];
+    fila = [[cenario.inicio, comCorpoCru(N[cenario.inicio], comoItens(cenario.itens || [{}]))]];
   } else {
     const inicio = w.nodes.find(n => n.type.endsWith('.webhook'));
-    saidas[inicio.name] = [{ json: { body: JSON.parse(corpo), headers: cabecalhos } }];
+    saidas[inicio.name] = comCorpoCru(inicio, [{ json: { body: JSON.parse(corpo), headers: cabecalhos } }], corpo);
     caminho.push(inicio.name);
     fila = proximos(inicio.name, 0).map(c => [c.node, saidas[inicio.name]]);
   }

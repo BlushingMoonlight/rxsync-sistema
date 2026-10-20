@@ -1,0 +1,28 @@
+{
+  "_sobre": "Workflow 13 (sql/052): depois do recado, o registro guarda a pessoa (pela sessão), via assistente e o papel. Esperado: painel_registro com assistente_recado, papel equipe e a pessoa. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql -c \"UPDATE cadastro SET plano = 'Gestao', assistente_dono_ativa = 'SIM', dono_pode_editar = 'SIM' WHERE cliente_id = 'CLI-PNL-A'\")",
+  "inicio": "Registrar recado (painel)",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Validar ação": [
+      {
+        "tipo": "avisar",
+        "cliente_id": "CLI-PNL-A",
+        "ids": [
+          "1"
+        ],
+        "texto": "x",
+        "sessao": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "token": "PnlAabcdefghijkmnopqrstuvwxy",
+        "ip": "10.0.0.9",
+        "nav": "Safari iPad"
+      }
+    ]
+  },
+  "ate": "Registrar recado (painel)",
+  "_espera": [
+    "\"acao\":\"assistente_recado\",\"via\":\"assistente\",\"papel\":\"equipe\",\"com_pessoa\":true"
+  ],
+  "_depois_sql": "SELECT detalhe->>'acao' AS acao, detalhe->>'via' AS via, detalhe->>'papel' AS papel, usuario_id IS NOT NULL AS com_pessoa FROM painel_registro WHERE evento = 'acao'"
+}

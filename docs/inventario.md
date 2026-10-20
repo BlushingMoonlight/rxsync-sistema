@@ -120,7 +120,7 @@ abaixo. Se algum dia precisar mudar, cada linha é editada à mão. **Edite o en
 | Onde | Caminho chamado | Workflow | Onde mudar |
 |---|---|---|---|
 | Segredo `N8N_URL` das Actions | API do n8n, `/webhook/aplicar-sql` e `/webhook/notificar-github` | 00, 02 e publicação | GitHub › `rxsync-sistema` › Settings › Secrets and variables › Actions |
-| Chatwoot (webhook da conta ou do robô) | `/webhook/chatwoot` | 10 | Chatwoot › Settings › Integrations › Webhooks (ou Agent Bots) |
+| Chatwoot (webhook da conta, assinado; DEC-119) | `/webhook/chatwoot` | 10 | Chatwoot › Settings › Integrations › Webhooks. O segredo do formulário fica em `config_segredos` (`chatwoot_webhook_segredo`), colado no Adminer (README, "Segredo do webhook do Chatwoot") |
 | Asaas (hoje o sandbox, #66) | `/webhook/asaas`, com o token no cabeçalho | 30 | Asaas › Integrações › Webhooks |
 | Resend (e-mail recebido) | `/webhook/email-recebido` | 41 | Resend › Webhooks |
 | Sistema do cliente Enterprise | `/webhook/api` | 26 | quem cuida daquele sistema |

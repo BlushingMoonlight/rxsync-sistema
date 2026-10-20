@@ -1,0 +1,48 @@
+{
+  "_sobre": "Workflow 10 (DEC-119): assinatura certa, mas de 10 minutos atrás (pedido repetido). Modo recusar. Esperado: para (mais de 5 minutos). (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('chatwoot_webhook_segredo', 'segredo-de-teste')\" -c \"UPDATE config_segredos SET valor = 'recusar' WHERE nome = 'chatwoot_webhook_modo'\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "event": "message_created",
+        "message_type": "incoming",
+        "id": 9001,
+        "content": "Olá, dá para marcar <amanhã> às 10h?",
+        "account": {
+          "id": 1
+        },
+        "inbox": {
+          "id": 77
+        },
+        "conversation": {
+          "id": 5001,
+          "meta": {
+            "assignee": null,
+            "sender": {
+              "phone_number": "+5541988887777"
+            }
+          }
+        },
+        "sender": {
+          "phone_number": "+5541988887777"
+        },
+        "attachments": []
+      },
+      "headers": {
+        "content-type": "application/json"
+      },
+      "_corpo_cru": "{\"event\":\"message_created\",\"message_type\":\"incoming\",\"id\":9001,\"content\":\"Ol\\u00e1, d\\u00e1 para marcar <amanh\\u00e3> \\u00e0s 10h?\",\"account\":{\"id\":1},\"inbox\":{\"id\":77},\"conversation\":{\"id\":5001,\"meta\":{\"assignee\":null,\"sender\":{\"phone_number\":\"+5541988887777\"}}},\"sender\":{\"phone_number\":\"+5541988887777\"},\"attachments\":[]}",
+      "_assinar": "segredo-de-teste",
+      "_assinar_desvio": -600
+    }
+  ],
+  "ate": "Notificar (assinatura do Chatwoot)",
+  "_espera": [
+    "Seguir? [saída 1]",
+    "assinatura de mais de 5 minutos"
+  ],
+  "_nao_espera": [
+    "Mensagem nova do paciente?"
+  ],
+  "mostrar_corpo_http": true
+}

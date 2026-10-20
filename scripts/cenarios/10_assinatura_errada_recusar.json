@@ -1,0 +1,50 @@
+{
+  "_sobre": "Workflow 10 (#91, A-01, DEC-119): pedido assinado com outro segredo (um pedido forjado). Modo recusar. Esperado: para no \"Seguir?\" (nada chega à IA) e avisa no Telegram (Alertas), 1 vez por dia. (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('chatwoot_webhook_segredo', 'segredo-de-teste')\" -c \"UPDATE config_segredos SET valor = 'recusar' WHERE nome = 'chatwoot_webhook_modo'\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "event": "message_created",
+        "message_type": "incoming",
+        "id": 9001,
+        "content": "Olá, dá para marcar <amanhã> às 10h?",
+        "account": {
+          "id": 1
+        },
+        "inbox": {
+          "id": 77
+        },
+        "conversation": {
+          "id": 5001,
+          "meta": {
+            "assignee": null,
+            "sender": {
+              "phone_number": "+5541988887777"
+            }
+          }
+        },
+        "sender": {
+          "phone_number": "+5541988887777"
+        },
+        "attachments": []
+      },
+      "headers": {
+        "content-type": "application/json"
+      },
+      "_corpo_cru": "{\"event\":\"message_created\",\"message_type\":\"incoming\",\"id\":9001,\"content\":\"Ol\\u00e1, d\\u00e1 para marcar <amanh\\u00e3> \\u00e0s 10h?\",\"account\":{\"id\":1},\"inbox\":{\"id\":77},\"conversation\":{\"id\":5001,\"meta\":{\"assignee\":null,\"sender\":{\"phone_number\":\"+5541988887777\"}}},\"sender\":{\"phone_number\":\"+5541988887777\"},\"attachments\":[]}",
+      "_assinar": "segredo-forjado"
+    }
+  ],
+  "ate": "Notificar (assinatura do Chatwoot)",
+  "_espera": [
+    "Seguir? [saída 1]",
+    "Notificar (assinatura do Chatwoot)",
+    "assinatura errada. Foi recusado",
+    "\"assinatura_errada\":1"
+  ],
+  "_nao_espera": [
+    "Mensagem nova do paciente?"
+  ],
+  "_depois_sql": "SELECT chave, valor FROM estado_workflows WHERE workflow = '10_assinatura'",
+  "mostrar_corpo_http": true
+}

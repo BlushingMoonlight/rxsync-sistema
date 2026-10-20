@@ -122,6 +122,25 @@ Troque **a cada 6 meses** e **sempre que alguém com acesso sair** (#95):
 Entre o passo 2 e o 3, uma publicação ou a cópia diária pode ser recusada com "token errado" (e o Telegram avisa): é
 esperado. Rode a publicação de novo depois do passo 3.
 
+## Segredo do webhook do Chatwoot
+
+O webhook da conta do Chatwoot assina cada mensagem que manda ao workflow 10 (DEC-119). O 10 confere a assinatura no
+banco, com o segredo guardado em `config_segredos`. O segredo **nunca** vai para o n8n, para o GitHub ou para o chat.
+
+1. No Chatwoot: Settings › Integrations › Webhooks › o webhook do `/webhook/chatwoot` › editar › copie o segredo.
+2. No Adminer, na aba SQL, cole o segredo no lugar de `COLE_AQUI` e rode:
+   `INSERT INTO config_segredos (nome, valor) VALUES ('chatwoot_webhook_segredo', 'COLE_AQUI') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor;`
+3. Confira, sem mostrar o segredo: `SELECT nome, length(valor) FROM config_segredos WHERE nome LIKE 'chatwoot_webhook%';`
+4. **Modo:** começa em `observar` (confere e conta, não recusa). Contagem do dia:
+   `SELECT chave, valor FROM estado_workflows WHERE workflow = '10_assinatura' ORDER BY chave DESC LIMIT 2;`
+   Com um dia de mensagens das clínicas, `ok` crescendo e nenhum outro motivo, ligue a recusa:
+   `UPDATE config_segredos SET valor = 'recusar' WHERE nome = 'chatwoot_webhook_modo';`
+   Para voltar: o mesmo comando com `'observar'`.
+
+**Trocar o segredo** (se vazar): se o formulário do Chatwoot não tiver como gerar outro, apague o webhook e crie de novo
+com o mesmo endereço e os mesmos eventos. Antes, volte o modo para `observar`; depois, refaça os passos 1 a 3 e espere
+um dia antes de voltar a `recusar`.
+
 ## Regras
 
 - Não deixe dois workflows com o mesmo nome no n8n.

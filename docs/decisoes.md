@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-119**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-120**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -91,6 +91,7 @@ correspondente.
 | [DEC-101](#dec-101) | Sem checagem pública de e-mail na contratação | vigente | #70 |
 | [DEC-106](#dec-106) | Aplicar SQL só da Action da main (prova OIDC do GitHub); aviso a cada token errado | vigente (completada pela DEC-108) | #95 |
 | [DEC-108](#dec-108) | Assinaturas no n8n pelo Web Crypto, sem require; sem ele, o 00 aceita só com o token e avisa | vigente (a parte do 04 saiu com a DEC-109) | #95 |
+| [DEC-119](#dec-119) | Webhook do Chatwoot assinado (observar → recusar), dono conferido no Chatwoot e chat do painel com a sessão de quem conversa | vigente | #91, #160 (N-02), #156 (A-08) |
 | **Documentos legais, preços e projetos** | | | |
 | [DEC-047](#dec-047) | Como mudar a Política e os Termos | vigente (completada pela DEC-107) | L1, L2, L3, A13 |
 | [DEC-107](#dec-107) | Termos novos para quem já é cliente: aceite no painel, com data e IP | vigente | #74 |
@@ -2634,6 +2635,46 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** cruzamento de 20/10/2026 (pergunta 3, aprovada pelo Jean); Issues #154 a #162.
 - **Mapa:** [README](mapa/README.md) (pontos de atenção)
+
+### DEC-119
+**Webhook do Chatwoot assinado (observar → recusar), dono conferido no Chatwoot e chat do painel com a sessão de quem conversa**
+- **Data:** 20/10/2026.
+- **Decisão:**
+  - **assinatura do webhook (#91):** o `/webhook/chatwoot` é o webhook da conta (Settings › Integrations › Webhooks,
+    conferido pelo Jean), que assina cada pedido: `X-Chatwoot-Timestamp` e `X-Chatwoot-Signature` (`sha256=` +
+    HMAC-SHA256 de `"timestamp.corpo cru"`). O workflow 10 recebe o corpo cru (opção "Raw Body" do Webhook) e a conta é
+    feita **no banco** (`rx_chatwoot_assinatura`, `sql/052`, pgcrypto): o segredo fica em `config_segredos`
+    (`chatwoot_webhook_segredo`), colado pelo Jean no Adminer, e nunca passa pelo n8n (nem pela cópia diária, nem pelas
+    execuções guardadas). Por isso não se usa o Web Crypto do n8n aqui (DEC-108): ele exigiria o segredo dentro do n8n;
+  - **duas etapas (pergunta 2):** `chatwoot_webhook_modo` começa em `observar` (confere e conta, não recusa nada; a
+    contagem do dia fica em `estado_workflows`, `10_assinatura`). Depois de 24 horas sem falha, o Jean muda para `recusar`
+    no Adminer: pedido sem assinatura, com assinatura errada ou de mais de 5 minutos para no primeiro nó. Sem o segredo
+    cadastrado, o 10 segue como antes e avisa. Voltar é uma linha no Adminer;
+  - **pedido recusado (pergunta 1):** o Chatwoot recebe **200**, como hoje (o Webhook responde na hora). Nada vai à IA e
+    quem forjou não fica sabendo;
+  - **aviso (pergunta 5):** no Telegram (Alertas), **1 vez por dia por motivo** (`avisos_internos_dia`);
+  - **dono conferido no Chatwoot (A-01):** quando o pedido diz que é o dono, o 10 lê a conversa no Chatwoot (com a
+    credencial do bot) e só abre o assistente de gestão se o telefone de lá for um dos `dono_whatsapp`. No modo recusar,
+    sem conferir segue como paciente; no modo observar, segue como antes e avisa;
+  - **DDD + 8 (A-08, pergunta 3):** o dono é reconhecido pelo DDD e os 8 finais, a mesma chave da `rx_tel_chave`
+    (DEC-034), não só pelos 8 finais;
+  - **chat do painel com a sessão (N-02):** o 13 passa ao 24 a sessão de quem conversa (cabeçalho `x-rxsync-painel`) e,
+    com ela, **não manda o token**: o banco aplica o papel da pessoa (`rx_painel_pode`, DEC-115), o registro grava a pessoa
+    (`via: assistente`), e uma sessão vencida dá "entre de novo", nunca "dono". Pelo WhatsApp (sem sessão), como antes;
+  - **recado aos pacientes pelo chat (pergunta 4):** a equipe pode (`assistente_recado`, nível "todos"), conferido pela
+    `rx_painel_pode` e registrado no `painel_registro` com a pessoa.
+- **Por quê:** auditoria "pente fino" de 19/10/2026 (A-01, P1; A-08) e o cruzamento de 20/10/2026 (N-02). O webhook sem
+  conferência deixava qualquer um inventar mensagens de paciente e, com o número do dono, falar com o assistente de gestão.
+- **Descartado:**
+  - responder 401 ao pedido recusado: o Chatwoot esperaria o 10 a cada mensagem, e o 401 avisa quem forja;
+  - recusar desde o Merge: é a primeira vez que o 10 usa o corpo cru, e um erro calaria todas as clínicas;
+  - segredo no endereço do webhook: o webhook da conta já assina;
+  - o segredo numa credencial ou num nó do n8n: um nó Code não lê credenciais, e um nó iria para a cópia diária no GitHub;
+  - tirar o chat da equipe.
+- **Situação:** vigente. Completa a DEC-115 (o chat do painel) e a DEC-034 (DDD + 8 no 10).
+- **Código antigo:** —
+- **Origem:** plano do pacote 1 de 20/10/2026 (perguntas 1 a 5, aprovadas pelo Jean); #91, #160 (N-02), #156 (A-08).
+- **Mapa:** [atendimento](mapa/atendimento.md), [painel](mapa/painel.md), [sistema](mapa/sistema.md), [banco](mapa/banco.md)
 
 ---
 

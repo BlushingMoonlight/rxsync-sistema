@@ -1,0 +1,45 @@
+{
+  "_sobre": "Workflow 10 (DEC-119): modo observar (o padrão depois do Merge). Pedido com a assinatura errada. Esperado: segue como antes e avisa no Telegram, dizendo para NÃO mudar para recusar. (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('chatwoot_webhook_segredo', 'segredo-de-teste')\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "event": "message_created",
+        "message_type": "incoming",
+        "id": 9001,
+        "content": "Olá, dá para marcar <amanhã> às 10h?",
+        "account": {
+          "id": 1
+        },
+        "inbox": {
+          "id": 77
+        },
+        "conversation": {
+          "id": 5001,
+          "meta": {
+            "assignee": null,
+            "sender": {
+              "phone_number": "+5541988887777"
+            }
+          }
+        },
+        "sender": {
+          "phone_number": "+5541988887777"
+        },
+        "attachments": []
+      },
+      "headers": {
+        "content-type": "application/json"
+      },
+      "_corpo_cru": "{\"event\":\"message_created\",\"message_type\":\"incoming\",\"id\":9001,\"content\":\"Ol\\u00e1, d\\u00e1 para marcar <amanh\\u00e3> \\u00e0s 10h?\",\"account\":{\"id\":1},\"inbox\":{\"id\":77},\"conversation\":{\"id\":5001,\"meta\":{\"assignee\":null,\"sender\":{\"phone_number\":\"+5541988887777\"}}},\"sender\":{\"phone_number\":\"+5541988887777\"},\"attachments\":[]}",
+      "_assinar": "segredo-forjado"
+    }
+  ],
+  "ate": "Notificar (assinatura do Chatwoot)",
+  "_espera": [
+    "Seguir? [saída 0]",
+    "Mensagem nova do paciente? [saída 0]",
+    "Modo observar: seguiu como antes"
+  ],
+  "mostrar_corpo_http": true
+}

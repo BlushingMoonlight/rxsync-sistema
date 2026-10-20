@@ -1,0 +1,92 @@
+{
+  "_sobre": "Workflow 10 (A-08, DEC-119): paciente de outro DDD com os mesmos 8 finais do dono (11 × 41). Esperado: não é o dono (DDD + 8, DEC-034); nem chega a consultar o Chatwoot.",
+  "inicio": "É o dono?",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "account": {
+            "id": 1
+          },
+          "conversation": {
+            "id": 5001,
+            "meta": {
+              "sender": {
+                "phone_number": "+5511999998888"
+              }
+            }
+          },
+          "sender": {
+            "phone_number": "+5511999998888"
+          },
+          "message_type": "incoming"
+        },
+        "headers": {}
+      }
+    ],
+    "Ler cadastro": [
+      {
+        "cliente_id": "CLI-DONO",
+        "dono_whatsapp": "41999998888",
+        "recursos": {
+          "assistente_dono": true
+        },
+        "assistente_dono_ativa": "SIM",
+        "token_autoedicao": "DonoAbcdefghijkmnopqrstuvwxy"
+      }
+    ],
+    "Assinatura vale?": [
+      {
+        "r": {
+          "modo": "recusar",
+          "seguir": true
+        }
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "Quantas consultas amanhã?"
+      }
+    ]
+  },
+  "simular": {
+    "Confirmar dono no Chatwoot": [
+      {
+        "id": 5001,
+        "meta": {
+          "sender": {
+            "phone_number": "+5511999998888"
+          }
+        }
+      }
+    ],
+    "Histórico do dono": [
+      {
+        "payload": []
+      }
+    ],
+    "Notificar (dono não confirmado)": [
+      {
+        "ok": true
+      }
+    ],
+    "Perguntar ao assistente do dono": [
+      {
+        "resposta": "ok"
+      }
+    ],
+    "Responder ao dono": [
+      {
+        "id": 1
+      }
+    ]
+  },
+  "ate": "Falar com o assistente do dono?",
+  "_espera": [
+    "Falar com o assistente do dono? [saída 1]",
+    "\"dono\":false"
+  ]
+}

@@ -328,20 +328,17 @@ São 9 Issues, como na auditoria, mas com C-01, C-02 e N-01 separados numa Issue
 
 ### 3.6 Ordem dos próximos pacotes
 
-| # | Pacote | Issues | Por quê nessa ordem |
-|---|---|---|---|
-| 0 | **Do Jean, fora do código** | #66 (Asaas em produção), #100 (backup) | São P1 e só o Jean faz. O pacote 1 pode correr junto, porque roda no sandbox |
-| 1 | **Financeiro P1** | #154 (F-01, F-02 primeiro; F-03 a F-08 no mesmo PR) | F-02 pesa mais com o cancelamento pelo dono. Precisa estar pronto **antes** de o Asaas ir para produção (#66) |
-| 2 | **Webhook do Chatwoot** | #91 + A-01 | P1 de segurança. Depende de saber se o Chatwoot manda um segredo no webhook (pergunta 2) |
-| 3 | **Volta da clínica** | #159 (C-01, C-02, N-01) | Pequeno e mexe na exclusão recém-publicada. Bom para logo depois do roteiro E |
-| 4 | **Exportação das conversas** | #67 | P2 com promessa nos Termos |
-| 5 | **IA** | #155, #156 | Agenda e avisos no 10 e 11; um PR só (o 10 inteiro) |
-| 6 | **Prospecção + LGPD + Política v17** | #157, #158, #162 | O SAIR é promessa da Política. Decisão do Jean: tudo o que muda a Política vai num pacote só (v17): S-07, N-03, S-06, M-02 e W-02. Um PR em cada repositório, sistema primeiro |
-| 7 | **Clientes e painel** | #160, #139 | Junto com o fim do `?t=`, que o N-02 e a equipe tornam mais urgente |
-| 8 | **Site** | #161, #71, #99 | Um PR em cada repositório |
-| 9 | **Miúdos e arrumação** | #148, #82, #107 | — |
+**Revista pelo Jean em 20/10/2026**, depois da aprovação deste cruzamento. Substitui a ordem proposta antes, e a #89
+mostra a mesma ordem.
 
-A ordem pedida (#66, #100, #67, F-01, F-02, A-01) muda num ponto: **F-01/F-02 e A-01 antes da #67**, porque são P1 e a #67 desce para P2. A #66 e a #100 ficam no topo, como "do Jean".
+| # | Pacote | Issues | Observação |
+|---|---|---|---|
+| 0 | **Do Jean, fora do código** | #66 (Asaas em produção), #100 (backup) | P1 que só o Jean faz |
+| 1 | **Webhook do Chatwoot e chat do painel com a sessão** | #91 (com o A-01), o N-02 da #160 e o A-08 da #156 | DEC-119, `sql/052`. Liga em modo observar; o Jean liga a recusa depois de 24 horas sem falha |
+| 2 | **Financeiro e clínica que volta** | #154 (F-01 a F-08), #159 (C-01, C-02, N-01) e #73 | Precisa estar pronto antes de o Asaas ir para produção (#66) |
+| 3 | **IA dos pacientes, sozinho** | #155 e #156 | O workflow 10 inteiro num PR |
+| 4 | **Dados pessoais, Política v17, prospecção e conversas** | #158, #157, #162, #67, #99 e #161 | Dois PRs: um no `rxsync-sistema` e outro no `rxsync`, com a Política v17. O do sistema entra primeiro |
+| 5 | **Clientes, painel e miúdos** | O resto da #160, mais #139, #71, #148, #82 e #107 | — |
 
 ---
 

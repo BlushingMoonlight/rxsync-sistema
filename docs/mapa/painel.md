@@ -42,7 +42,7 @@ flowchart LR
 | Hoje, Agenda, Pacientes, Resultados, Conta | 24 | As ações abaixo. |
 | Agenda › Integração | 12 | `status`, `conectar`, `configurar`, `atualizar_opcoes`, `sincronizar`, `desconectar`. |
 | Assistente › Testar e Conta › WhatsApp | 23 | `testar` (confirmação se o WhatsApp está no ar) e `whatsapp` (voltar a atender pelo WhatsApp). Antes de testar, salva o que estiver pendente. |
-| Chat (botão do assistente) | 13 | A mensagem e as 12 últimas do chat. Depois da resposta, o painel recarrega a agenda, a grade e os resultados. |
+| Chat (botão do assistente) | 13 | A mensagem e as 12 últimas do chat, com a sessão de quem conversa (cabeçalho `x-rxsync-painel`). O 13 repassa a sessão ao 24, sem o token (DEC-119): a pessoa da equipe tem no chat o mesmo papel que na tela ("só o dono" no Plano e pagamento e nos campos do dono), e o registro grava a pessoa (`via: assistente`). Depois da resposta, o painel recarrega a agenda, a grade e os resultados. |
 
 ## Hoje
 
@@ -256,7 +256,8 @@ confirmação vai para o e-mail do cadastro (cláusula 21.4); o aviso vai para o
 ## Pontos de atenção
 
 Só anotações; nada foi corrigido. (O antigo ponto 6, "a página decide pelo nome do plano", saiu: desde o PR #43 do
-site, o `autoedicao.html` trava e destrava cada recurso pelo `recursos` do `abrir`, DEC-063.)
+site, o `autoedicao.html` trava e destrava cada recurso pelo `recursos` do `abrir`, DEC-063. O antigo ponto 8, "o chat do
+painel age como dono", saiu com a DEC-119: o 13 passa ao 24 a sessão de quem conversa, sem o token.)
 
 1. **Médico cadastrado não liga mais a agenda por médico** (DEC-103, #77). O botão "Agenda por médico" (`func_medicos`,
    Funções da assistente, Gestão) é quem liga; com médico cadastrado e o botão desligado, o bloco Médicos avisa. As
@@ -275,14 +276,8 @@ site, o `autoedicao.html` trava e destrava cada recurso pelo `recursos` do `abri
    (o Telegram avisa "criou a senha").
 7. **Uma pessoa, uma clínica.** O e-mail de entrada é único em todo o sistema (DEC-115): quem trabalha em duas clínicas
    precisa de um e-mail para cada. O campo `usuarios_painel` da Conta continua só um texto (não dá acesso a ninguém).
-8. **O chat do painel (13) age como dono.** O assistente de gestão chama o 24 com o token da clínica (origem
-   `assistente`), sem a pessoa: o papel é dono. Ele só muda campos informativos (a lista fechada do 13), nunca os do
-   dono. Conferido em 20/10/2026 (cruzamento, seção 5.1): a equipe não muda o que é só do dono pelo chat, mas **vê**
-   Conta › Plano e pagamento (`ver_assinatura`), e sem a sessão a `rx_painel_pode` não confere o papel: a única barreira
-   é a lista do 13. Correção na #160 (o 13 passa a sessão ao 24).
 
 **Auditoria "pente fino" de 19/10/2026** (cruzamento de 20/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118):
-- **#160 (N-02):** as ações do chat do painel ficam no registro sem a pessoa que pediu. O banco não confere o papel pelo caminho do token (ver o ponto 8).
 - **#158 (N-03):** quem sai da equipe e os convites vencidos ficam em `painel_usuarios` sem prazo, com o e-mail e o `senha_hash`. Decisão do Jean (20/10/2026): apagar 30 dias depois da remoção, e o convite 7 dias depois de vencer, com a Política v17.
 - **#160 (C-05):** o "Salvar" grava qualquer texto como e-mail e os telefones com máscara.
 
@@ -312,3 +307,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-113](../decisoes.md#dec-113) · Termos v6 e Política v15: equipe no mesmo número, aceite no painel e Google Analytics com aceite
 - [DEC-114](../decisoes.md#dec-114) · Exclusão da conta pelo painel: link por e-mail, confirmação, limites, prova e "Baixar meus dados"
 - [DEC-115](../decisoes.md#dec-115) · Equipe no painel: até 3 pessoas, e o que só o dono faz, conferido no banco
+- [DEC-119](../decisoes.md#dec-119) · Webhook do Chatwoot assinado (observar → recusar), dono conferido no Chatwoot e chat do painel com a sessão de quem conversa

@@ -1,0 +1,43 @@
+{
+  "_sobre": "Workflow 24 (N-02, DEC-119): a sessão da secretária venceu no meio da conversa; o 13 manda só a sessão (sem o token). Esperado: recusado (entrar de novo), nunca tratado como dono. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "assinatura_ver",
+        "token": "",
+        "origem": "assistente",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "x-real-ip": "10.0.0.9"
+      }
+    }
+  ],
+  "simular": {
+    "Notificar (alteração)": [
+      {
+        "ok": true
+      }
+    ],
+    "Notificar (ajuda com agenda)": [
+      {
+        "ok": true
+      }
+    ],
+    "Atualizar e-mail no Asaas": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":false",
+    "Sua entrada no painel venceu"
+  ],
+  "_nao_espera": [
+    "\"plano\""
+  ]
+}
