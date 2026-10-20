@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-113**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-114**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -91,6 +91,7 @@ correspondente.
 | **Documentos legais, preços e projetos** | | | |
 | [DEC-047](#dec-047) | Como mudar a Política e os Termos | vigente (completada pela DEC-107) | L1, L2, L3, A13 |
 | [DEC-107](#dec-107) | Termos novos para quem já é cliente: aceite no painel, com data e IP | vigente | #74 |
+| [DEC-113](#dec-113) | Termos v6 e Política v15: equipe no mesmo número, aceite no painel e Google Analytics com aceite | vigente | — |
 | [DEC-048](#dec-048) | Quem decide o preço é o servidor | vigente | — |
 | [DEC-049](#dec-049) | Projeto 1: código fechado, testes pendentes | vigente | — |
 | [DEC-050](#dec-050) | Datalog da demonstração: temporário e separado | vigente | — |
@@ -1007,6 +1008,39 @@ Onde foi parar cada código usado antes deste registro.
 - **Código antigo:** L1, L2, L3, A13, B10.
 - **Origem:** #15 ("Regras (decididas)" e comentário de 11/10); `CLAUDE.md` do `rxsync`.
 - **Mapa:** [site](mapa/site.md), [jornadas](mapa/jornadas.md)
+
+### DEC-113
+**Termos v6 e Política v15: equipe no mesmo número, aceite no painel e Google Analytics com aceite**
+- **Data:** 20/10/2026.
+- **Decisão:**
+  - **Termos 2026-10-v6** (`termos/2026-10-v6.html`, PR do site): a Cláusula 10.3(iii) deixa de proibir o uso do aparelho
+    em paralelo: a equipe pode responder pelo mesmo número, e a assistente pausa naquela conversa pelo tempo do painel
+    (`pausa_humano_horas`, padrão 2 horas); o Anexo IV troca "número de WhatsApp dedicado" por "o número que a Plataforma
+    vai atender (pode ser o mesmo que a equipe usa)"; a importação de pacientes por planilha sai de "em implantação"
+    (Anexo I, item 3; a partir do Sistema de Gestão continua em implantação); o item 7 do Anexo II passa a descrever os
+    dois fatores como são hoje (no primeiro acesso de cada aparelho, que pode ser lembrado por tempo limitado; DEC-109);
+  - **Política 2026-10-v15:** o Google Analytics depende do aceite no aviso de cookies (base: consentimento) e o chat
+    só carrega no toque (DEC-112); a seção 9 deixa de citar Tailwind e Lucide (#148); a sede continua "Florianópolis/SC"
+    (DEC-111);
+  - **vigência:** a v6 vale no Merge para as novas contratações; para quem já é cliente, em **20/11/2026**, 30 dias
+    depois do e-mail (cláusula 20.2), ou antes, no aceite pelo painel;
+  - **aceite no painel (DEC-107, item 3), `sql/050`:** a versão vigente fica numa função só (`rx_termos_vigente`). O
+    painel pergunta ao abrir (`termos_estado`, workflow 29) e, se a clínica ainda não aceitou, mostra "Termos
+    atualizados" com o link, o que mudou e o "Li e aceito" (`termos_aceitar`, contexto `painel_nova_versao`, com IP e
+    navegador). Até a vigência dá para deixar para depois. A partir da vigência, quem ainda não aceitou e usa o painel
+    tem o aceite tácito da cláusula 20.4 gravado uma vez (contexto `uso_apos_vigencia`). Conta como aceita uma linha em
+    `aceites_documentos` ou o cadastro feito já na v6 (`cadastro.versao_termos`);
+  - a criação da senha e a conexão do Asaas da clínica (workflow 32) aceitam a v6 e a v5 enquanto o site troca de
+    versão, e gravam a versão que a pessoa viu;
+  - **e-mail aos clientes:** o texto vai no PR do site; o Jean manda no dia do Merge.
+- **Por quê:** decisões do Jean de 20/10/2026 sobre a auditoria da página inicial (a equipe responde pelo mesmo
+  número; GA e chat só com aceite) e os ajustes que a auditoria e a #101 apontaram nos Termos.
+- **Descartado:** obrigar o aceite antes da vigência (a cláusula 20.2 dá 30 dias); guardar a versão vigente numa coluna
+  do cadastro (DEC-107).
+- **Situação:** vigente. Completa a DEC-107.
+- **Código antigo:** —
+- **Origem:** decisões do Jean de 20/10/2026.
+- **Mapa:** [painel](mapa/painel.md), [clientes](mapa/clientes.md), [jornadas](mapa/jornadas.md), [site](mapa/site.md), [banco](mapa/banco.md)
 
 ### DEC-048
 **Quem decide o preço é o servidor**

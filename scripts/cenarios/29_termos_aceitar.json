@@ -1,0 +1,46 @@
+{
+  "_sobre": "Workflow 29 (sql/050, DEC-113): \"Li e aceito\" na tela Termos atualizados. Esperado: aceite da v6 gravado com contexto painel_nova_versao, IP e navegador inteiro; depois, o estado não está mais pendente. (antes: psql -f scripts/cenarios/29_painel_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "termos_aceitar",
+        "dados": {
+          "aceite_termos": true,
+          "versao_termos": "2026-10-v6",
+          "_ua": "falso"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.9",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "simular": {
+    "Mandar código por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Mandar aviso por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Notificar (entrada do painel)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "\"pendente\":false",
+    "\"contexto\":\"painel_nova_versao\",\"ip\":\"10.0.0.9\",\"navegador_inteiro\":true,\"pendente_depois\":false"
+  ],
+  "_depois_sql": "SELECT a.contexto, a.ip, a.user_agent LIKE 'Mozilla/5.0 (Macintosh%' AS navegador_inteiro, (rx_painel_termos('CLI-PNL-A', '', '')->>'pendente')::boolean AS pendente_depois FROM aceites_documentos a WHERE a.cliente_id = 'CLI-PNL-A' AND a.versao = '2026-10-v6'"
+}

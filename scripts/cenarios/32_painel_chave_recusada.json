@@ -9,7 +9,7 @@
         "dados": {
           "chave": "$aact_hmlg_SOMENTEFORMATODECENARIOyyyyyyyy",
           "aceite_termos": true,
-          "versao_termos": "2026-10-v4"
+          "versao_termos": "2026-10-v6"
         }
       },
       "headers": {
@@ -28,7 +28,7 @@
           "dados": {
             "chave": "$aact_hmlg_SOMENTEFORMATODECENARIOyyyyyyyy",
             "aceite_termos": true,
-            "versao_termos": "2026-10-v4"
+            "versao_termos": "2026-10-v6"
           }
         },
         "headers": {

@@ -1,0 +1,44 @@
+{
+  "_sobre": "Workflow 29 (sql/050, DEC-113): o painel pergunta se a clínica já aceitou os Termos vigentes. A CLI-PNL-A não tem aceite da v6. Esperado: pendente, com a versão, o link e a data em que passa a valer. (antes: psql -f scripts/cenarios/29_painel_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "termos_estado",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.9",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "simular": {
+    "Mandar código por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Mandar aviso por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Notificar (entrada do painel)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "\"pendente\":true",
+    "\"versao\":\"2026-10-v6\"",
+    "termos/2026-10-v6.html",
+    "20 de novembro de 2026"
+  ],
+  "_depois_sql": "SELECT count(*) AS aceites FROM aceites_documentos WHERE cliente_id = 'CLI-PNL-A'"
+}
