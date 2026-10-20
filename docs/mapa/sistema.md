@@ -129,6 +129,15 @@ Só anotações; nada foi corrigido.
    trava**: aceita só com o `DEPLOY_TOKEN` (como antes do #142) e o Telegram avisa uma vez por dia (marca em
    `estado_workflows`, `00_aviso`).
 
+**Auditoria "pente fino" de 19/10/2026** (cruzamento de 20/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118), na #158 (P2, com a Política v17):
+- o 12 manda o nome do paciente ao Telegram (S-01);
+- o mini teste vai inteiro ao Telegram de Vendas (W-02);
+- o 03 não avisa quando a `rx_central_limpar` ou a `rx_painel_limpar` falham (S-03);
+- `painel_reenvios` sem limpeza no 03 (S-09);
+- `prosp_abordados` com 400 dias × 13 meses (S-06);
+- `pacientes_exclusoes` e `conta_exclusoes` fora da Política (S-07);
+- e os menores: S-02, S-04, S-05 e S-08.
+
 ## Decisões
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).

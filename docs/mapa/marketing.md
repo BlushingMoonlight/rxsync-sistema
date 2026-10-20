@@ -331,6 +331,20 @@ e depois o sinal de vida só no banco (a página mostra desde o `rxsync` #48, DE
     `prosp_politica_sugestoes` (DEC-098). A limpeza não troca nomes de pessoas escritos no meio da conversa (o texto é
     pseudonimizado, não anônimo). O custo das sugestões entra na campanha (linha de sistema, sem texto).
 
+**Auditoria "pente fino" de 19/10/2026** (cruzamento de 20/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118):
+- **#157 (P2):** o SAIR nem sempre vale:
+  - a resposta da IA sai depois do SAIR (M-01);
+  - "qualquer palavra" só com a IA (M-02);
+  - lead apagado (M-03);
+  - "não quero" no meio da frase (M-04);
+  - prazo de 180 dias para quem saiu (M-06);
+  - envio repetido (M-08).
+- **#162 (P3):**
+  - a conversa vai à OpenAI com telefone, e-mail e `?ref=` (M-05);
+  - o prompt cita a implantação (sql/049), mas falta a permanência do anual (M-07);
+  - token travado por falha passageira (M-09);
+  - classificação falsa quando a OpenAI falha (M-10).
+
 ## Decisões
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).

@@ -131,6 +131,16 @@ Só anotações; nada foi corrigido.
    sem rua nem número (risco aceito).
 8. **A prospecção aborda salões, mas a página inicial é só de saúde** (#149).
 
+**Auditoria "pente fino" de 19/10/2026** (cruzamento de 20/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118):
+- **#161 (P3):**
+  - resposta vazia da OpenAI devolve a mensagem do mini teste (W-01, P2);
+  - qualquer um grava no datalog da demo (W-03);
+  - aviso do formulário antes do limite (W-04);
+  - limites sem trava (W-06);
+  - o cabeçalho `x-rxsync-origem` não prova nada (W-07);
+  - comentários com nomes velhos no `index.html` (W-08).
+- **#71:** o `email_id` do `/email-recebido` não é conferido (W-05; ponto 2).
+
 ## Decisões
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).

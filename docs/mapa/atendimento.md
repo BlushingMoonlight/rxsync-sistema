@@ -191,6 +191,12 @@ Só anotações; nada foi corrigido.
 3. **Código do Reservio duplicado no 12.** "Executar ação" (painel) e "Sincronizar" (a cada 2 min) têm cada um uma
    cópia inteira do adaptador do Reservio (cerca de 30 mil letras cada). Uma correção num precisa ir no outro.
 9. 10. 
+
+**Auditoria "pente fino" de 19/10/2026** (cruzamento de 20/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118):
+- **#91 (P1 desde 20/10/2026, com o A-01):** com o webhook forjado, o telefone do dono no pedido abre o assistente de gestão. O Chatwoot assina só o webhook da conta (`X-Chatwoot-Signature`), não o do Agent Bot; detalhes no cruzamento, seção 5.2.
+- **#155 (P2):** o banco não confere quem cancela ou remarca (o telefone vem da IA) nem as regras da grade ao criar; feriado, consulta passada e `confirmar_presenca` (A-02, A-04, A-06, A-10, A-13).
+- **#156 (P2):** "equipe acionada" sem o aviso ter saído (A-05), retomada em dobro às 9:05 (A-03), terceira lista de "parar" (A-07), dono pelos 8 dígitos (A-08), SAIR do convite do Google (A-09), falha do 12 sem registro (A-11) e envio do 11 repetido (A-12).
+
 ## Decisões
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).

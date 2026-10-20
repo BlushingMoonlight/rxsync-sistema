@@ -277,7 +277,14 @@ site, o `autoedicao.html` trava e destrava cada recurso pelo `recursos` do `abri
    precisa de um e-mail para cada. O campo `usuarios_painel` da Conta continua só um texto (não dá acesso a ninguém).
 8. **O chat do painel (13) age como dono.** O assistente de gestão chama o 24 com o token da clínica (origem
    `assistente`), sem a pessoa: o papel é dono. Ele só muda campos informativos (a lista fechada do 13), nunca os do
-   dono, então a equipe não ganha nada por ele.
+   dono. Conferido em 20/10/2026 (cruzamento, seção 5.1): a equipe não muda o que é só do dono pelo chat, mas **vê**
+   Conta › Plano e pagamento (`ver_assinatura`), e sem a sessão a `rx_painel_pode` não confere o papel: a única barreira
+   é a lista do 13. Correção na #160 (o 13 passa a sessão ao 24).
+
+**Auditoria "pente fino" de 19/10/2026** (cruzamento de 20/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118):
+- **#160 (N-02):** as ações do chat do painel ficam no registro sem a pessoa que pediu. O banco não confere o papel pelo caminho do token (ver o ponto 8).
+- **#158 (N-03):** quem sai da equipe e os convites vencidos ficam em `painel_usuarios` sem prazo, com o e-mail e o `senha_hash`. Decisão do Jean (20/10/2026): apagar 30 dias depois da remoção, e o convite 7 dias depois de vencer, com a Política v17.
+- **#160 (C-05):** o "Salvar" grava qualquer texto como e-mail e os telefones com máscara.
 
 ## Decisões
 
