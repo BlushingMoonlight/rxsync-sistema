@@ -1,0 +1,45 @@
+{
+  "_sobre": "Workflow 29 (sql/051): o dono remove a pessoa da equipe. Esperado: ok; ela sai da lista, a sessão dela acaba na hora e o e-mail fica livre. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "equipe_remover",
+        "dados": {
+          "pessoa": "3"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.9",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "simular": {
+    "Mandar código por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Mandar aviso por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Notificar (entrada do painel)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"mensagem\":\"sec@clinica-a.test saiu da equipe",
+    "\"ok\":true",
+    "saiu da equipe",
+    "\"sessao_aberta\":false,\"email_livre\":true,\"papel_sessao\":null"
+  ],
+  "_depois_sql": "SELECT (SELECT encerrada_em IS NULL FROM painel_sessoes WHERE token_hash = rx_central_sha(repeat('5e', 32))) AS sessao_aberta, NOT EXISTS (SELECT 1 FROM painel_usuarios WHERE email = 'sec@clinica-a.test') AS email_livre, rx_painel_papel(repeat('5e', 32), '') AS papel_sessao"
+}

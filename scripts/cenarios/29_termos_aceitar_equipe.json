@@ -1,0 +1,45 @@
+{
+  "_sobre": "Workflow 29 (sql/051): a pessoa da equipe tenta aceitar os Termos pela clínica. Esperado: recusa; nada gravado. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "termos_aceitar",
+        "dados": {
+          "aceite_termos": true,
+          "versao_termos": "2026-10-v6"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.9",
+        "x-rxsync-painel": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+      }
+    }
+  ],
+  "simular": {
+    "Mandar código por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Mandar aviso por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Notificar (entrada do painel)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":false",
+    "Só o dono da conta aceita os Termos",
+    "\"aceites\":\"0\""
+  ],
+  "_depois_sql": "SELECT count(*)::text AS aceites FROM aceites_documentos WHERE cliente_id = 'CLI-PNL-A'"
+}

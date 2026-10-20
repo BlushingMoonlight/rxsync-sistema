@@ -1,0 +1,32 @@
+{
+  "_sobre": "Workflow 24 (sql/051, DEC-115): a recusa também está na gravação. O cenário começa em \"Só a linha\", como se o fluxo tivesse deixado passar uma linha com o e-mail e o dono_whatsapp trocados pela sessão da equipe. Esperado: rx_painel_cadastro_gravar recusa (o nó falha) e o cadastro não muda. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "inicio": "Só a linha",
+  "fixos": {
+    "Porteiro": [
+      {
+        "acao": "salvar",
+        "sessao": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "token": ""
+      }
+    ],
+    "Validar e montar": [
+      {
+        "ok": true,
+        "linha": {
+          "cliente_id": "CLI-PNL-A",
+          "email": "sec@clinica-a.test",
+          "dono_whatsapp": "48999990000"
+        }
+      }
+    ]
+  },
+  "itens": [
+    {}
+  ],
+  "ate": "Atualizar cadastro",
+  "_espera": [
+    "Só o dono da conta pode mudar",
+    "\"email\":\"dono@clinica-a.test\",\"telefone\":\"\",\"dono_whatsapp\":\"\""
+  ],
+  "_depois_sql": "SELECT email, telefone, dono_whatsapp, servicos FROM cadastro WHERE cliente_id = 'CLI-PNL-A'"
+}

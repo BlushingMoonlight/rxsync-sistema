@@ -1,0 +1,41 @@
+{
+  "_sobre": "Workflow 24 (sql/051, DEC-115): a página antiga ainda chama \"assinatura_cancelar\" (DEC-114: agora é pelo link por e-mail). Esperado: recusa com a orientação, e cancelar_em continua vazio. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "assinatura_cancelar",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.9",
+        "user-agent": "Safari iPad",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "simular": {
+    "Notificar (alteração)": [
+      {
+        "ok": true
+      }
+    ],
+    "Notificar (ajuda com agenda)": [
+      {
+        "ok": true
+      }
+    ],
+    "Atualizar e-mail no Asaas": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":false",
+    "Atualize a página e use",
+    "\"cancelar_em\":\"\""
+  ],
+  "_depois_sql": "SELECT COALESCE(cancelar_em, '') AS cancelar_em FROM cadastro WHERE cliente_id = 'CLI-PNL-A'"
+}

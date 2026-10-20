@@ -1,0 +1,45 @@
+{
+  "_sobre": "Workflow 29 (sql/051): confirmar o link (contratado sem go-live, aceite há 3 dias; a #73 no caso \"pediu para sair\"). Esperado: encerra hoje (cancelar_em = hoje, ativo NAO), a assinatura no Asaas entra na fila do 31 e o aviso diz devolução integral (cláusula 4.8). (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "conta_exclusao_confirmar",
+        "dados": {
+          "link": "a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.9"
+      }
+    }
+  ],
+  "simular": {
+    "Mandar código por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Mandar aviso por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Notificar (entrada do painel)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "\"resultado\":\"encerrado_agora\"",
+    "devolução INTEGRAL",
+    "\"hoje\":true,\"ativo\":\"NAO\",\"fila\":\"DELETE /subscriptions/sub_exc_s\""
+  ],
+  "_depois_sql": "SELECT (SELECT cancelar_em = to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date, 'YYYY-MM-DD') FROM cadastro WHERE cliente_id = 'CLI-EXC-S') AS hoje, (SELECT ativo FROM cadastro WHERE cliente_id = 'CLI-EXC-S') AS ativo, (SELECT string_agg(metodo || ' ' || caminho, '; ') FROM central_pedidos_asaas WHERE cliente_id = 'CLI-EXC-S') AS fila",
+  "ate": "Juntar resposta"
+}

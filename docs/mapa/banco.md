@@ -3,7 +3,7 @@
 [← Mapa](README.md)
 
 Todas as tabelas e funções do Postgres da RXSync, de onde vem cada uma (`sql/historico/`, `instalacao/` e `sql/001` a
-`sql/045`), quem lê, quem grava e como elas se ligam.
+`sql/051`), quem lê, quem grava e como elas se ligam.
 
 **Como ler:**
 
@@ -189,6 +189,8 @@ erDiagram
   painel_usuarios ||..o{ painel_sessoes : "usuario_id"
   painel_usuarios ||..o{ painel_aparelhos : "usuario_id"
   painel_usuarios ||..o{ painel_registro : "usuario_id"
+  cadastro ||..o{ conta_exclusoes : "cliente_id"
+  painel_usuarios ||..o{ conta_exclusoes : "usuario_id (o dono)"
 ```
 
 | Origem | Destino | O que passa |
@@ -203,7 +205,8 @@ erDiagram
 | — | `mini_teste` | Cada teste da assistente feito na página inicial do site. |
 | — | `avisos_internos_dia` | Marca "este aviso interno já foi mandado hoje" (hoje só o teto do mini teste). |
 | `cadastro` | `painel_reenvios` | Pedidos do "reenviar o link do painel" (IP, clínica, se o e-mail saiu), só para os limites da DEC-094; a própria `rx_painel_reenvio` apaga o que passou de 2 dias. |
-| `cadastro` | `painel_usuarios` | Quem entra no painel (DEC-097, `sql/042`): uma pessoa por e-mail, presa a uma clínica (por enquanto só o dono, com o e-mail do cadastro). Mesmo e-mail em duas clínicas é recusado. |
+| `cadastro` | `painel_usuarios` | Quem entra no painel (DEC-097, `sql/042`): uma pessoa por e-mail, presa a uma clínica: o dono (com o e-mail do cadastro) e, desde o `sql/051` (DEC-115), até 3 pessoas da equipe convidadas por ele (`papel = 'equipe'`, `convidado_por`). Mesmo e-mail em duas clínicas é recusado. |
+| `cadastro`, `painel_usuarios` | `conta_exclusoes` | Pedidos de exclusão da conta (DEC-114, `sql/051`): a prova do pedido e da confirmação (o link só como SHA-256). Fica depois de os dados da clínica serem apagados. |
 | `painel_usuarios` | `painel_desafios`, `painel_sessoes`, `painel_aparelhos`, `painel_registro` | Códigos de 6 dígitos (só bcrypt, 10 minutos), sessões (só SHA-256, 8 horas, 2 sem uso), aparelhos lembrados (só SHA-256 da lembrança atual e da anterior, folga de 24 horas) e o registro das entradas (12 meses). Tudo pelas funções `rx_painel*` (workflow 29); o 03 limpa todo dia. |
 
 ## 7. As colunas do `cadastro`
@@ -244,13 +247,13 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `prosp_simulacoes` | Pedidos do "Testar conversa" da prospecção (DEC-096): só o pedido à OpenAI montado no banco, sem lead | 041 | 04 (`rx_central_prosp_prompt`) | 52 (`rx_prosp_simulacao_pegar`, `rx_prosp_simulacao_resultado`, que apaga) | quando o 52 responde, ou 1 hora (03) |
 | `prosp_sugestoes_pedidos` | Pedidos de "Sugerir melhorias" (DEC-098): só o pedido à OpenAI, com as conversas já limpas (sem nome, telefone, código, nicho ou cidade do contato) e a contagem | 043 | 04 (`rx_central_prosp_conversas`) | 53 (`rx_prosp_sugestao_pegar`, `rx_prosp_sugestao_resultado`) | quando o 53 responde, ou 1 hora (no pedido seguinte) |
 | `painel_reenvios` | Pedidos do "reenviar o link do painel" (IP, clínica, se o e-mail saiu), para os limites (DEC-094) | 040 | 24 (`rx_painel_reenvio`) | 24 (`rx_painel_reenvio`) | 2 dias (a própria função) |
-| `painel_usuarios` | Quem entra no painel (DEC-097): clínica, e-mail de entrada, papel (dono), bcrypt da senha e quando ela foi criada | 042 | 29 (`rx_painel_dono`, `rx_painel`) | 29; `rx_painel_token` (12, 13, 23, 24, 32) | 03 e 29 (`rx_painel_limpar`): quando a clínica tem os dados apagados |
+| `painel_usuarios` | Quem entra no painel (DEC-097): clínica, e-mail de entrada, papel (dono ou, desde o `sql/051`, equipe, DEC-115), quem convidou, bcrypt da senha e quando ela foi criada | 042 (+ 051) | 29 (`rx_painel_dono`, `rx_painel`, `rx_painel_equipe_convidar`, `rx_painel_equipe_remover`) | 29; `rx_painel_token` (12, 13, 23, 24, 32) | 03 e 29 (`rx_painel_limpar`): quando a clínica tem os dados apagados |
 | `painel_desafios` | Códigos de entrada e de senha: resumo do desafio, bcrypt do código, prazo de 10 minutos, tentativas | 042 | 29 | 29 | 1 dia depois de vencer (03 e 29) |
 | `painel_sessoes` | Sessões do painel (só o SHA-256), 8 horas, 2 sem uso, e como entraram | 042 | 29; Central (`link_painel_novo` encerra) | 12, 13, 23, 24, 32 (`rx_painel_token`) | 30 dias depois do fim (03 e 29) |
 | `painel_aparelhos` | "Lembrar este aparelho": SHA-256 da lembrança atual e da anterior (folga de 24 horas), tipo de aparelho, prazos e último IP | 042 | 29; Central (`link_painel_novo` desativa) | 29 | 30 dias depois de vencer ou ser desativado (03 e 29) |
 | `precos` | Os preços oficiais (#79): mensal, anual em 12x e à vista de cada plano e a taxa de implantação | 046 | SQL novo (mudança de preço) | 20, 24, Central e 52 (pelas funções) | — |
 | `estado_workflows` | O que o 13 (resumo do dia já enviado) e o 23 (estado da conexão de cada clínica) precisam lembrar entre uma rodada e outra (#84) | 046 | 13 e 23 | 13 e 23 | 13: 3 dias; 23: quem sai da vigia |
-| `painel_registro` | Registro das entradas no painel (entradas, erradas, bloqueios, códigos, senhas, aparelhos), sem senha, código ou lembrança; desde o `sql/045` (#102), também as ações do painel (`evento = 'acao'`: só o nome da ação, por onde veio, a pessoa, o IP e o navegador; nenhum dado de paciente) | 042 | 29; 24, 12, 23 e 32 (`rx_painel_acao`) | 29 (limites e bloqueio por IP) | 12 meses (03 e 29) |
+| `painel_registro` | Registro das entradas no painel (entradas, erradas, bloqueios, códigos, senhas, aparelhos), sem senha, código ou lembrança; desde o `sql/045` (#102), também as ações do painel (`evento = 'acao'`: só o nome da ação, por onde veio, a pessoa e, desde o `sql/051`, o papel dela, o IP e o navegador; nenhum dado de paciente); desde o `sql/051`, a equipe (`equipe_convite`, `equipe_removida`, `termos_ciente`), a exclusão da conta (`conta_exclusao_pedida`, `conta_exclusao_confirmada`) e `dados_exportados` | 042 | 29; 24, 12, 23 e 32 (`rx_painel_acao`) | 29 (limites e bloqueio por IP) | 12 meses (03 e 29) |
 | `importacoes_agenda` | Importações da agenda por planilha (só contagens), com a escolha do lembrete e a importação de pacientes ligada | 039 | 24 (`rx_agenda_importar`) | 24 | fim do teste ou do contrato |
 | `integracoes_pagamento` | Asaas DA CLÍNICA (DEC-092): chave cifrada com `chave_integracao`, ambiente, nome da conta, código do aviso, código público e resumo sha256 do token | 038 | 32 (pelas funções) | 32 (pelas funções); `rx_pagamento_dados` | fim do teste ou do contrato; desconectar no painel |
 | `pagamentos_consulta` | Links de pagamento do Asaas da clínica, um por consulta (sem dado do paciente): código, endereço, valor, situação, cobrança paga | 038 | 32 (pelas funções) | 32; `rx_pagamento_dados` | fim do teste ou do contrato |
@@ -265,6 +268,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `pacientes` | Cadastro do paciente | 007 (+ 020, 026) | 10, 12, 24 | 10, 11, 14, 24, 26; funções da API | exclusão no painel; fim do teste ou do contrato |
 | `pacientes_juntados` | Código antigo → código que ficou | 026 | 24 (`rx_paciente_juntar`) | `rx_paciente_painel` | fim do teste ou do contrato |
 | `pacientes_exclusoes` | Prova da exclusão (só código, data e origem) | 026 | 24 (`rx_paciente_excluir`) | ninguém | fim do teste ou do contrato |
+| `conta_exclusoes` | Pedidos de exclusão da conta pelo painel (DEC-114): clínica, quem pediu, para onde foi o link (só o SHA-256 do link), IP e navegador do pedido e da confirmação, o caso, o resultado e as datas | 051 | 29 (`rx_conta_exclusao_pedir`, `rx_conta_exclusao_ver`, `rx_conta_exclusao_confirmar`) | 29 (limites, link) | sem confirmação: 12 meses; confirmado: 5 anos depois do fim do contrato, com a clínica já encerrada (03 e 29, `rx_painel_limpar`); fica fora do `rx_clinica_apagar` |
 | `importacoes_pacientes` | Contagens de cada importação | 026 | 24 (`rx_paciente_importar`) | 24 | fim do teste ou do contrato |
 | `documentos_recebidos` | Fotos e PDFs lidos pela IA | historico/06 | 10; 24 (excluir) | 13 (resumo do dia), 24 | no painel; exclusão do paciente; fim do teste ou do contrato |
 | `relacionamento_envios` | Registro dos avisos de relacionamento | 020 | 14; 10 (convite do Google na resposta) | 10, 14 | 03 (400 dias); fim do teste ou do contrato |
@@ -322,7 +326,16 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `rx_tabela_inserir` | Insere (no `cadastro`, atualiza se o `cliente_id` já existe) | 002 | 22 |
 | `rx_cadastro_novo` | Clínica nova do cadastro do site (#72): escolhe o próximo `CLI-` com a trava `pg_advisory_xact_lock` e insere sem sobrescrever (`ON CONFLICT DO NOTHING`); e-mail que já tem linha devolve a linha | 045 | 20 |
 | `rx_cobrar_agora_pode` | O `/cobrar-agora` vale para esta clínica? Aceite há até 15 minutos ou "pagar o teste" pelo painel há até 15 minutos (#71) | 045 | 30 |
-| `rx_painel_acao` | Grava a ação do painel no `painel_registro` (#102), sem dado de paciente | 045 | 24, 12, 23, 32 |
+| `rx_painel_acao` | Grava a ação do painel no `painel_registro` (#102), sem dado de paciente; desde o `sql/051`, com o papel de quem fez | 045 (+ 051) | 24, 12, 23, 32 |
+| `rx_painel_acao_nivel` | Lista fechada das ações do painel: "todos" (dono e equipe) ou "dono"; fora da lista = dono (DEC-115) | 051 | `rx_painel_pode`, `rx_painel`; o `verificar.mjs` confere |
+| `rx_painel_campos_so_dono`, `rx_painel_campo_norm` | Os campos da Conta que só o dono muda (contato, responsável técnico e assistente de gestão) e o valor comparável de cada um | 051 | `rx_painel_pode`, `rx_painel_cadastro_gravar` |
+| `rx_painel_pessoa`, `rx_painel_papel` | A pessoa da sessão (sem anotar uso) e o papel de quem pede (pelo link antigo, dono) | 051 | 24 e as funções do painel |
+| `rx_painel_pode` | A equipe pode fazer esta ação (e, no `salvar`, mudar estes campos)? NULL = pode; senão, a recusa | 051 | 12, 23, 24, 32 |
+| `rx_painel_cadastro_gravar` | Grava o cadastro pelo painel conferindo de novo quem pede e a clínica da sessão; a equipe nunca grava os campos do dono | 051 | 24 |
+| `rx_painel_equipe_listar`, `rx_painel_equipe_convidar`, `rx_painel_equipe_remover`, `rx_painel_equipe_situacao` | Conta › Equipe (DEC-115) | 051 | 29 (`rx_painel`) |
+| `rx_conta_exclusao_caso`, `rx_conta_exclusao_pedir`, `rx_conta_exclusao_achar`, `rx_conta_exclusao_ver`, `rx_conta_exclusao_confirmar` | Exclusão da conta pelo painel (DEC-114) | 051 | 29 (`rx_painel`) |
+| `rx_painel_dados_exportar` | "Baixar meus dados": agenda ou pacientes, em páginas de 2.000 linhas | 051 | 29 (`rx_painel`) |
+| `rx_agenda_ligar_reserva` | Liga à reserva do Reservio a consulta igual (início e telefone) que ainda não tem código (DEC-116) | 051 | 12 |
 | `rx_planilha_atualizar`, `rx_planilha_inserir` | As antigas, aposentadas | historico/11 | ninguém |
 | `rx_aplicar_sql` | Roda um arquivo de `sql/` uma vez, se o token vale | `instalacao/` | 00 |
 | `pascoa` | Data da Páscoa de um ano | historico/10 | `feriado_nome`; 24 |
@@ -424,6 +437,7 @@ ligado; qualquer erro dentro deles vira só um aviso no log, e a consulta é gra
 | Mini teste do site | 90 dias | 40, a cada teste novo |
 | Pedidos do "reenviar o link do painel" (IP) | 2 dias | 24 (`rx_painel_reenvio`, a cada pedido) |
 | Entrada do painel: registro / códigos / sessões e aparelhos / pessoas | 12 meses / 1 dia depois de vencer / 30 dias depois do fim / quando a clínica tem os dados apagados | 03 e 29 (`rx_painel_limpar`) |
+| Pedidos de exclusão da conta (prova) | sem confirmação: 12 meses; confirmados: 5 anos depois do fim do contrato (DEC-114) | 03 e 29 (`rx_painel_limpar`) |
 | Central: aparelhos lembrados (só o SHA-256 da lembrança) | 30 dias depois de vencer ou ser esquecido | 03 (`rx_central_limpar`) |
 | Central: aparelhos com Face ID (sem uso desde o `sql/048`) | 30 dias depois de desativado | 03 (`rx_central_limpar`) |
 | Prospecção: pedido do "Testar conversa" | quando o 52 responde, ou 1 hora | 52 e 03 |

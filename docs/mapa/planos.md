@@ -129,7 +129,8 @@ flowchart LR
 
 Só anotações. O plano vazio, o limite por nome exato, os botões ao descer de plano (DEC-102) e os preços em vários lugares (#79) saíram desta lista em 18/10/2026; a agenda por médico sem botão (DEC-103, #77) saiu no lote seguinte.
 
-1. 2. 3. 4. **O site e o código não dizem a mesma coisa.**
+1. 2. 3. 4. **O site e o código não dizem a mesma coisa.** (Sai com a DEC-117, #78: os cartões novos entram no PR do site
+   que vem depois do `sql/051`; até lá, vale o que está abaixo.)
    - O card do Gestão Inteligente diz "Em breve: agenda integrada ao seu sistema de gestão (com API aberta)"; a API só
      aceita o plano Enterprise.
    - O site não cita, no Gestão, recursos que o código já libera só nele: aviso de retorno, convite para quem sumiu,
@@ -156,3 +157,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-092](../decisoes.md#dec-092) · Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31
 - [DEC-102](../decisoes.md#dec-102) · Plano numa regra só (rx_plano): vazio ou desconhecido é Essencial; descer desliga os botões do Gestão
 - [DEC-103](../decisoes.md#dec-103) · Botão "Agenda por médico": o modo médicos só liga com ele; quem já usava foi ligado
+- [DEC-115](../decisoes.md#dec-115) · Equipe no painel: até 3 pessoas, e o que só o dono faz, conferido no banco (todos os planos)
+- [DEC-117](../decisoes.md#dec-117) · Site: SEO, fonte no próprio site, página inicial nova, cartões dos planos (#78) e Política v16

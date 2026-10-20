@@ -17,7 +17,7 @@
   ],
   "_espera": [
     "\"ok\":true",
-    "[{\"evento\":\"acao\",\"detalhe\":{\"via\":\"sessao\",\"acao\":\"abrir\"},\"com_pessoa\":true,\"cliente_id\":\"CLI-CNX-VIVO\",\"ip\":\"200.100.50.25\",\"navegador\":\"Safari iPad\"}]"
+    "[{\"evento\":\"acao\",\"detalhe\":{\"via\":\"sessao\",\"acao\":\"abrir\",\"papel\":\"dono\"},\"com_pessoa\":true,\"cliente_id\":\"CLI-CNX-VIVO\",\"ip\":\"200.100.50.25\",\"navegador\":\"Safari iPad\"}]"
   ],
   "_depois_sql": "SELECT evento, detalhe, usuario_id IS NOT NULL AS com_pessoa, cliente_id, ip, navegador FROM painel_registro WHERE evento = 'acao'"
 }

@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-114**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-118**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -70,7 +70,8 @@ correspondente.
 | [DEC-035](#dec-035) | Nome com e sem acento | vigente | P5 (Pacientes) |
 | [DEC-036](#dec-036) | Juntar e editar pacientes | vigente | P4 (Pacientes) |
 | [DEC-037](#dec-037) | Excluir paciente a pedido | vigente | P3, P6 (Pacientes) |
-| [DEC-038](#dec-038) | Fim do teste ou do contrato apaga todos os dados da clínica | vigente (as exclusões ficam, DEC-105) | P7 (Pacientes, parte) |
+| [DEC-038](#dec-038) | Fim do teste ou do contrato apaga todos os dados da clínica | vigente (as exclusões ficam, DEC-105; pedido pelo painel, DEC-114) | P7 (Pacientes, parte) |
+| [DEC-114](#dec-114) | Exclusão da conta pelo painel: link por e-mail, confirmação, limites, prova e "Baixar meus dados" | vigente | #67 (parte), #73 (parte) |
 | [DEC-039](#dec-039) | A API não avisa "paciente alterado" | vigente | P11 (Pacientes) |
 | [DEC-040](#dec-040) | Importação de pacientes por planilha | vigente | — |
 | [DEC-041](#dec-041) | O assistente de gestão só lê pacientes | vigente | — |
@@ -83,7 +84,8 @@ correspondente.
 | [DEC-046](#dec-046) | Token do Chatwoot guardado no banco | vigente | #7 item 6 |
 | [DEC-052](#dec-052) | n8n fica no sslip.io | vigente | — |
 | [DEC-094](#dec-094) | Link de conexão do WhatsApp com prazo; limite no "reenviar" do painel | vigente (completada pela DEC-097: o código só antes do go-live) | — |
-| [DEC-097](#dec-097) | Entrada do painel com e-mail e senha; o link antigo para quando a clínica cria a senha | vigente | — |
+| [DEC-097](#dec-097) | Entrada do painel com e-mail e senha; o link antigo para quando a clínica cria a senha | vigente (a equipe entra pela DEC-115) | — |
+| [DEC-115](#dec-115) | Equipe no painel: até 3 pessoas, e o que só o dono faz, conferido no banco | vigente | — |
 | [DEC-100](#dec-100) | Reservio só sincroniza clínica ativa | vigente | #68 |
 | [DEC-101](#dec-101) | Sem checagem pública de e-mail na contratação | vigente | #70 |
 | [DEC-106](#dec-106) | Aplicar SQL só da Action da main (prova OIDC do GitHub); aviso a cada token errado | vigente (completada pela DEC-108) | #95 |
@@ -98,6 +100,7 @@ correspondente.
 | [DEC-051](#dec-051) | Prazos de guarda que o sistema aplica | vigente | A5, D14 |
 | [DEC-111](#dec-111) | Página inicial só com promessas que têm prova (auditoria de 20/10/2026) | vigente | — |
 | [DEC-112](#dec-112) | Google Analytics e chat do site só depois do aceite | vigente | — |
+| [DEC-117](#dec-117) | Site: SEO, fonte no próprio site, página inicial nova, cartões dos planos (#78) e Política v16 | vigente (entra no ar com o PR do site) | #78 |
 | **Central RXSync** | | | |
 | [DEC-053](#dec-053) | Central RXSync: o que é, o que fica fora, fases e prazos | vigente | — |
 | [DEC-054](#dec-054) | Entrada na Central: senha + código do app Senhas, primeiro acesso pelo Telegram | substituída por DEC-062 | — |
@@ -147,7 +150,8 @@ correspondente.
 | **Pagamento das consultas** | | | |
 | [DEC-091](#dec-091) | Link de pagamento fixo, marcação de "paga" e filtro de não pagas | vigente (completada pela DEC-099) | — |
 | [DEC-092](#dec-092) | Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31 | vigente | — |
-| [DEC-093](#dec-093) | Importação da agenda por planilha, no molde da DEC-040 | vigente | — |
+| [DEC-093](#dec-093) | Importação da agenda por planilha, no molde da DEC-040 | vigente (o ponto em aberto fechou na DEC-116) | — |
+| [DEC-116](#dec-116) | Reservio: a consulta importada fica ligada à reserva | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -2278,8 +2282,8 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   sistema.
 - **Descartado:** depender do formato de um sistema; recusar as futuras sem código com o Reservio conectado; mandar
   lembrete das importadas sem a clínica escolher.
-- **Situação:** vigente. Pacote "pagamento, agenda e exclusão" (PR 3 de 4). Ponto em aberto no PR: a consulta importada
-  sem código que o 12 deixou de criar não acompanha um cancelamento feito depois no Reservio.
+- **Situação:** vigente. Pacote "pagamento, agenda e exclusão" (PR 3 de 4). O ponto em aberto (a consulta importada sem
+  código que o 12 deixou de criar não acompanhava um cancelamento feito depois no Reservio) fechou na DEC-116.
 - **Código antigo:** —
 - **Origem:** decisões do Jean de 16/10/2026 (item C e respostas 7 e 13; ajuste E).
 - **Mapa:** [painel](mapa/painel.md), [atendimento](mapa/atendimento.md), [banco](mapa/banco.md), [site](mapa/site.md)
@@ -2482,6 +2486,123 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 18/10/2026.
 - **Mapa:** [central](mapa/central.md), [sistema](mapa/sistema.md), [banco](mapa/banco.md)
+
+### DEC-114
+**Exclusão da conta pelo painel: link por e-mail, confirmação, limites, prova e "Baixar meus dados"**
+- **Data:** 20/10/2026.
+- **Decisão:**
+  - **um caminho só** (pergunta 1): Conta › Plano e pagamento › "Cancelar e excluir a conta" substitui o "Cancelar a
+    assinatura". O dono pede no painel; o banco manda um link para o e-mail de entrada do dono (o do banco, nunca um da
+    página). O link vale **24 horas, uma vez só**; abrir o link (página `conta-excluir.html`) só mostra o que vai
+    acontecer, e **confirmar é outro pedido** (POST). "Desistir do cancelamento" continua no mensal;
+  - **só o dono** pede (DEC-115). **Limites:** 3 pedidos por clínica e 3 por e-mail em 24 horas, 10 por IP em 1 hora; um
+    pedido novo anula o anterior; link inventado conta como tentativa errada do IP (o bloqueio do painel, DEC-097);
+  - **o que a confirmação faz** (decidido no banco na hora de confirmar, `rx_conta_exclusao_caso`):
+    - **mensal no ar:** `cancelar_em` = hoje + 30 dias (cláusula 18.1); o 31 encerra e apaga os dados 15 dias depois, como
+      já fazia;
+    - **anual:** pedido para a equipe (cláusula 18.4), como antes;
+    - **contratado sem go-live** (pergunta 3; a #73 no caso "pediu para sair"): encerra hoje (`cancelar_em` = hoje e a
+      assistente desligada). A assinatura no Asaas é cancelada pela fila do 31 (em até 15 minutos) e o 31 conclui na
+      rodada das 8h10. Até 7 dias do aceite, devolução integral (cláusula 4.8, a equipe estorna no Asaas); depois, a
+      equipe decide caso a caso (aviso no Telegram). Dados apagados 15 dias depois;
+    - **teste grátis** (pergunta 4): encerra hoje (cláusula 4.11), com o pagamento do teste em aberto cancelado pela fila
+      do Asaas; o 25 apaga os dados 15 dias depois;
+    - **clínica interna** (pergunta 14, DEC-020): só registra e responde "simulado"; nada é cancelado;
+  - **os Termos não mudam** (pergunta 2): o painel continua sendo o lugar do pedido (cláusula 18.1) e o clique no link é
+    a confirmação; o e-mail de confirmação vai para o e-mail do cadastro (cláusula 21.4);
+  - **prova do pedido** (`conta_exclusoes`, pergunta 5): quem pediu, para onde foi o link, IP e navegador do pedido e da
+    confirmação, o caso e as datas (o link não é guardado, só o SHA-256). Fica fora do `rx_clinica_apagar` (como a
+    `pacientes_exclusoes`, DEC-105) e sai **5 anos depois do fim do contrato** (`rx_painel_limpar`, workflow 03); pedido
+    nunca confirmado sai em 12 meses;
+  - **"Baixar meus dados"** (pergunta 6, opção a): Conta › Baixar meus dados, só o dono, em todos os planos: a agenda
+    (todas as consultas, com situação e "paga") e os pacientes, em páginas de 2.000 linhas, CSV montado no aparelho. O
+    histórico de conversas continua **a pedido**, em até 15 dias do encerramento (cláusula 19.2), gerado pela equipe; a
+    #67 fica aberta só para a ferramenta das conversas.
+- **Por quê:** pedido da Dra. Regina (exclusão pelo painel) e o pacote final de 20/10/2026: confirmar por e-mail evita o
+  cancelamento sem querer ou por quem não é o dono, e deixa prova do pedido.
+- **Descartado:** cancelar direto no botão, como antes; mudar a cláusula 18.1 (v7 dos Termos logo depois da v6);
+  exportar as conversas do Chatwoot neste pacote (opção b da pergunta 6); guardar a prova "pelo prazo do cadastro", que
+  não tem fim.
+- **Situação:** vigente. Completa a DEC-038 e a DEC-105.
+- **Código antigo:** —
+- **Origem:** pacote final de 20/10/2026 (plano aprovado pelo Jean, perguntas 1 a 6 e 14).
+- **Mapa:** [painel](mapa/painel.md), [clientes](mapa/clientes.md), [financeiro](mapa/financeiro.md), [jornadas](mapa/jornadas.md), [banco](mapa/banco.md), [site](mapa/site.md)
+
+### DEC-115
+**Equipe no painel: até 3 pessoas, e o que só o dono faz, conferido no banco**
+- **Data:** 20/10/2026.
+- **Decisão:**
+  - **em todos os planos** (ajuste 2 do Jean; a Dra. Regina está no Essencial): o dono convida **até 3 pessoas** (papel
+    `equipe`) em Conta › Equipe (pergunta 8). O convite é a pessoa na lista, ainda sem senha, por **7 dias**: ela cria a
+    senha pelo "Criar senha" do painel, com o código no e-mail dela (o mesmo caminho do dono), e marca que leu os Termos
+    (registro `termos_ciente`; não é o aceite da clínica, que é do dono). O dono remove: as sessões e os aparelhos
+    lembrados dela acabam na hora;
+  - **o e-mail continua único em todo o sistema** (uma pessoa, uma clínica): convite para e-mail que já entra em outra
+    clínica, ou que está no cadastro de outra, é recusado;
+  - **o que só o dono faz** (pergunta 7 e ajuste 1): Conta › Plano e pagamento; cancelar e excluir a conta; Equipe;
+    "Baixar meus dados"; conectar ou desconectar o Asaas; o código para conectar o WhatsApp e o link de conexão; aceitar
+    os Termos; e, no "Salvar", os campos de **Conta › Contato e responsável técnico** (`email`, `telefone`,
+    `numero_reserva`, `resp_tecnico_*`) e de **Conta › Assistente de gestão** (`assistente_dono_ativa`,
+    `dono_whatsapp`, `dono_pode_editar`, `briefing_*`): trocar o e-mail do cadastro ou o `dono_whatsapp` daria a conta à
+    pessoa da equipe. O resto (agenda, pacientes, configurações da assistente, resultados, integração da agenda) a equipe
+    pode;
+  - **o banco recusa, não só a tela:** `rx_painel_acao_nivel` é a lista fechada das ações do painel (12, 23, 24, 29 e
+    32), cada uma "todos" ou "dono" (ação fora da lista = só o dono; o `verificar.mjs` acusa ação sem classificação);
+    `rx_painel_pode` decide antes da ação; `rx_painel_cadastro_gravar` recusa de novo na gravação do cadastro (o 24 não
+    grava mais o cadastro direto). **Nunca pelo nome do plano** (DEC-063);
+  - **registro por pessoa** (ajuste 3): cada ação do painel grava a pessoa (`usuario_id`) e o papel (dono ou equipe) no
+    `painel_registro`. Pelo link antigo, o papel é dono (o link só vale antes da primeira senha do dono, e só o dono
+    convida);
+  - o assistente de gestão pelo WhatsApp continua só nos números autorizados (`dono_whatsapp`, que só o dono muda).
+- **Por quê:** a secretária da Dra. Regina precisa do painel sem usar a senha do dono; a lista fechada no banco segue o
+  molde dos níveis da Central (DEC-066, DEC-085).
+- **Descartado:** uma pessoa em mais de uma clínica (exige escolher a clínica na entrada; fica para quando houver o
+  caso); conferir só na tela; liberar a Equipe só a partir de um plano.
+- **Situação:** vigente. Completa a DEC-097.
+- **Código antigo:** —
+- **Origem:** pacote final de 20/10/2026 (perguntas 7 e 8; ajustes 1 a 3 do Jean).
+- **Mapa:** [painel](mapa/painel.md), [clientes](mapa/clientes.md), [banco](mapa/banco.md)
+
+### DEC-116
+**Reservio: a consulta importada fica ligada à reserva**
+- **Data:** 20/10/2026.
+- **Decisão:** quando o workflow 12 deixa de criar uma consulta do Reservio porque a RXSync já tem uma com o mesmo início e
+  o mesmo telefone (DDD + 8) e sem código de plataforma (importada, marcada pelo painel ou pela IA), ele grava nela o
+  código da reserva (`rx_agenda_ligar_reserva`, só se ainda estiver vazio; uma reserva para uma consulta). Daí em diante,
+  cancelar ou remarcar no Reservio acompanha. Vale nas duas cópias do adaptador (rodada automática e "Sincronizar
+  agora").
+- **Por quê:** fecha o ponto em aberto da DEC-093.
+- **Descartado:** criar a consulta do Reservio de novo (duplicaria); trocar o nome e o telefone da consulta pelos do
+  Reservio (a consulta continua com os da RXSync).
+- **Situação:** vigente. Completa a DEC-093.
+- **Código antigo:** —
+- **Origem:** pacote final de 20/10/2026.
+- **Mapa:** [atendimento](mapa/atendimento.md), [banco](mapa/banco.md)
+
+### DEC-117
+**Site: SEO, fonte no próprio site, página inicial nova, cartões dos planos (#78) e Política v16**
+- **Data:** 20/10/2026.
+- **Decisão:**
+  - **SEO:** título e descrição novos, dados estruturados com `SoftwareApplication`, `sitemap.xml` com as páginas
+    públicas, `noindex` em `conectar.html` e `conta-excluir.html`. A meta do Search Console fica **comentada** até o
+    Jean ter o código (ajuste 5);
+  - **fonte no próprio site:** Figtree e Inter servidas do `rxsync.com.br` (`.woff2`), sem `fonts.googleapis.com` nem
+    `fonts.gstatic.com`. Nos Termos v1 a v6 só o `<head>` muda (pergunta 9): o texto não muda e **não é versão nova**;
+  - **página inicial:** a ordem e o texto da seção 3 da auditoria de 20/10/2026, com as decisões já tomadas (pergunta
+    13), medida 4 semanas antes e depois;
+  - **cartões dos planos (#78):** o Reservio em todos os planos (pergunta 10); "acompanhamento de orçamentos" como "em
+    implantação", igual ao Anexo I (pergunta 11); o Enterprise com API, avisos de eventos e envio de mensagens, sem
+    "atendimento distribuído entre unidades" e "gerente de conta" (pergunta 12);
+  - **Política v16:** as fontes deixam de ir ao Google; a equipe no painel (DEC-115), a exclusão da conta pelo painel e o
+    "Baixar meus dados" (DEC-114). O Jean manda o e-mail curto aos clientes junto com a Política v16 (ajuste 4);
+  - página nova `conta-excluir.html` (sem Google Analytics nem chat), a do link da DEC-114.
+- **Por quê:** auditoria da página inicial de 20/10/2026 e o pacote final.
+- **Descartado:** tirar "acompanhamento de orçamentos" do site e manter nos Termos (criaria outra diferença); manter
+  os Termos antigos com o Google Fonts.
+- **Situação:** vigente; entra no ar com o PR do site, depois deste.
+- **Código antigo:** —
+- **Origem:** pacote final de 20/10/2026 (perguntas 9 a 13; ajustes 4 e 5).
+- **Mapa:** [site](mapa/site.md), [planos](mapa/planos.md)
 
 ---
 

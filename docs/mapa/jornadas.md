@@ -228,6 +228,10 @@ flowchart LR
 
 ```mermaid
 flowchart LR
+  D([dono: Cancelar e excluir a conta]) -->|29: link por e-mail,<br/>confirmar em conta-excluir.html| K{caso}
+  K -->|teste| A
+  K -->|mensal: +30 dias<br/>sem go-live: hoje| B
+  K -->|anual| EQ[pedido para a equipe]
   A[Teste encerrado há 15 dias<br/>ou parado 30 dias] --> W25[25]
   B[Contrato cancelado há 15 dias] --> W31[31]
   W25 & W31 --> AV[Aviso no Telegram<br/>um ciclo antes]
@@ -237,6 +241,7 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
+| Painel (Conta › Plano e pagamento) | 29 → `conta_exclusoes` | Desde o `sql/051` (DEC-114): o dono pede; o link vai para o e-mail dele (24 horas, uma vez só); confirmar em `conta-excluir.html` grava `cancelar_em` (mensal: hoje + 30; sem go-live: hoje), encerra o teste no mesmo dia ou vira pedido para a equipe (anual). A prova do pedido fica 5 anos depois do fim do contrato. Antes de pedir, o dono baixa a agenda e os pacientes em Conta › Baixar meus dados. |
 | 31 (cancelamento) | Asaas, Evolution, `cadastro` | No dia de `cancelar_em`: cancela a assinatura, desconecta o WhatsApp, `status = 'Cancelado'`, apaga os tokens do painel e da conexão. |
 | 25 e 31 | Telegram (Sistema) | Aviso de que os dados serão apagados; dá para adiar com `expurgo_aviso`. |
 | 25 e 31 | Asaas, Evolution API, Chatwoot, Postgres | Cancela cobranças, apaga a instância e as caixas, `rx_clinica_apagar` (todas as tabelas da clínica), esvazia a FAQ e limpa o cadastro. |
@@ -281,9 +286,10 @@ Só anotações; nada foi corrigido.
 
 1. **Remarcar pela IA não oferece o horário antigo à fila.** Desde a DEC-104, a IA remarca a mesma consulta
    (`remarcou`, como o painel); a vaga antiga não vai para a fila de espera (só a de consulta cancelada vai).
-2. **Exportação dos dados no fim do contrato.** O e-mail de cancelamento do 31 diz que os dados "ficam guardados 15
-   dias para exportação (cláusula 19.2)" e a política de privacidade fala em CSV ou JSON, mas não achei fluxo de
-   exportação no código; e o cancelamento apaga o `token_autoedicao`, então a clínica perde o painel no mesmo dia.
+2. **Conversas ainda sem exportação.** Desde a DEC-114, o dono baixa a agenda e os pacientes no painel (CSV) antes de
+   pedir a exclusão. O histórico de conversas (cláusula 19.2) continua a pedido, em até 15 dias do encerramento, gerado
+   pela equipe à mão (a #67 fica aberta para a ferramenta). O cancelamento apaga o `token_autoedicao`, então o painel
+   fecha no dia do encerramento.
 3. **Termos atualizados (DEC-113, `sql/050`).** Desde a v6, o painel pergunta ao abrir (`termos_estado`) e mostra "Termos
    atualizados" a quem ainda não aceitou; o aceite vai para `aceites_documentos` com data, IP e navegador. Antes da
    vigência (20/11/2026) dá para deixar para depois; depois dela, o uso grava o aceite tácito (cláusula 20.4). Quem não
@@ -308,3 +314,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-104](../decisoes.md#dec-104) · A IA dos pacientes remarca a mesma consulta (remarcar_agendamento)
 - [DEC-107](../decisoes.md#dec-107) · Termos novos para quem já é cliente: aceite no painel, com data e IP
 - [DEC-113](../decisoes.md#dec-113) · Termos v6 e Política v15: equipe no mesmo número, aceite no painel e Google Analytics com aceite
+- [DEC-114](../decisoes.md#dec-114) · Exclusão da conta pelo painel: link por e-mail, confirmação, limites, prova e "Baixar meus dados"

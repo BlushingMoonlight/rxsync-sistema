@@ -113,6 +113,39 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     for (const a of [...lista('MANDA_CODIGO'), ...lista('DIRETAS')]) if (!sql.includes(a)) erro(`${f}: a ação ${a} do Porteiro não é tratada pela rx_painel_preparar nem pela rx_painel`);
     if (!lista('MANDA_CODIGO').length || !lista('DIRETAS').length) erro(`${f}: o Porteiro do 29 precisa das listas MANDA_CODIGO e DIRETAS`);
   }
+  // Equipe no painel (DEC-115, sql/051): toda ação do painel nos workflows 12, 23, 24, 29 (com sessão) e 32 está na lista
+  // fechada rx_painel_acao_nivel ("todos" ou "dono"), e o workflow pergunta ao banco (rx_painel_pode) antes de fazer. No 24,
+  // o cadastro só é gravado pela rx_painel_cadastro_gravar (que recusa de novo). Vale para todos os planos (DEC-063).
+  {
+    const ACOES_PAINEL = { '12': ['Validar pedido', 'integracao_'], '23': ['Porteiro', 'conexao_'], '24': ['Porteiro', ''], '32': ['Validar pedido (painel)', 'asaas_'] };
+    const num = (w.name.match(/^(\d\d) - /) || [])[1];
+    const nivel = ultimaFuncao('rx_painel_acao_nivel');
+    const [todos, dono] = [...nivel.matchAll(/ARRAY\[([\s\S]*?)\]\)/g)].map(m => new Set([...m[1].replace(/--[^\n]*/g, '').matchAll(/'([a-z_]+)'/g)].map(x => x[1])));
+    const classificar = (acoes, onde) => {
+      if (!todos || !dono) { erro('rx_painel_acao_nivel: não achei as listas "todos" e "dono" (sql/051)'); return; }
+      for (const a of acoes) {
+        if (!todos.has(a) && !dono.has(a)) erro(`${f}: a ação "${a}" (${onde}) não está na lista rx_painel_acao_nivel ("todos" ou "dono", DEC-115)`);
+        if (todos.has(a) && dono.has(a)) erro(`rx_painel_acao_nivel: a ação "${a}" está nas duas listas`);
+      }
+    };
+    if (ACOES_PAINEL[num]) {
+      const [no, prefixo] = ACOES_PAINEL[num];
+      const cod = (w.nodes.find(x => x.name === no) || {}).parameters?.jsCode || '';
+      const m = cod.match(/if \(!\[([^\]]*)\]\.includes\(acao\)\)/);
+      if (!m) erro(`${f}: não achei a lista de ações do painel no nó "${no}"`);
+      else classificar([...m[1].matchAll(/'([a-z_]+)'/g)].map(x => prefixo + x[1]), no);
+      if (!w.nodes.some(n => /postgres$/.test(n.type) && /rx_painel_pode\(/.test(n.parameters?.query || '')))
+        erro(`${f}: o painel precisa perguntar ao banco o que a equipe pode fazer (rx_painel_pode, DEC-115)`);
+    }
+    if (num === '24') for (const n of w.nodes) if (/rx_tabela_atualizar\(/.test(n.parameters?.query || ''))
+      erro(`${f}: o nó "${n.name}" grava o cadastro sem a rx_painel_cadastro_gravar (a equipe não muda o que só o dono muda, DEC-115)`);
+    if (num === '29') {
+      const cod = (w.nodes.find(x => x.name === 'Porteiro') || {}).parameters?.jsCode || '';
+      const diretas = ((cod.match(/const DIRETAS = \[([^\]]*)\]/) || [])[1] || '').match(/'[a-z_]+'/g) || [];
+      const SEM_SESSAO = ['entrar_codigo', 'senha_nova', 'retomar', 'lembranca_usada', 'sair', 'conta_exclusao_ver', 'conta_exclusao_confirmar'];
+      classificar(diretas.map(x => x.slice(1, -1)).filter(a => !SEM_SESSAO.includes(a)), 'Porteiro');
+    }
+  }
   if (!/^22 - /.test(w.name) && textos.some(t => /conectar\.html\?t=/.test(t))) erro(`${f}: só o 22 monta o link conectar.html?t= (o link novo sai da rx_conexao_pedir ou da Central, DEC-094)`);
   // Workflow 13 (assistente de gestão): só lê pacientes. A ferramenta ver_paciente pode chamar paciente_listar e
   // paciente_ver; nenhuma outra ação de paciente (salvar, juntar, excluir, não contatar, importar) pode aparecer aqui.

@@ -1,0 +1,52 @@
+{
+  "_sobre": "Workflow 29 (sql/051): a pessoa convidada cria a senha pelo código, marcando que leu os Termos v6. Esperado: ok com sessão; o token do painel NÃO muda (só a primeira senha do dono troca); o aceite não entra em aceites_documentos (quem contrata é a clínica), entra no registro como termos_ciente. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "senha_nova",
+        "dados": {
+          "desafio": "7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b",
+          "codigo": "222222",
+          "senha": "senha-da-nova-1",
+          "aceite_termos": true,
+          "versao_termos": "2026-10-v6"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.9"
+      }
+    }
+  ],
+  "simular": {
+    "Mandar código por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Mandar aviso por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Notificar (entrada do painel)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "\"primeira\":true",
+    "\"token_igual\":true,\"aceites\":\"0\",\"ciente\":\"1\"",
+    "criou a senha"
+  ],
+  "_nao_espera": [
+    "o link antigo parou"
+  ],
+  "_depois_sql": "SELECT (SELECT token_autoedicao = 'PnlAabcdefghijkmnopqrstuvwxy' FROM cadastro WHERE cliente_id = 'CLI-PNL-A') AS token_igual, (SELECT count(*) FROM aceites_documentos WHERE cliente_id = 'CLI-PNL-A')::text AS aceites, (SELECT count(*) FROM painel_registro WHERE evento = 'termos_ciente')::text AS ciente",
+  "ate": "Juntar resposta"
+}

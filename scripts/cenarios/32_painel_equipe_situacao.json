@@ -1,0 +1,24 @@
+{
+  "_sobre": "Workflow 32 (sql/051): a pessoa da equipe vê a situação do Asaas (vale para todos). (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "inicio": "Webhook (painel)",
+  "itens": [
+    {
+      "body": {
+        "acao": "situacao",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.9",
+        "user-agent": "Safari iPad",
+        "x-rxsync-painel": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+      }
+    }
+  ],
+  "_espera": [
+    "\"ok\":true"
+  ],
+  "_nao_espera": [
+    "Só o dono"
+  ]
+}
