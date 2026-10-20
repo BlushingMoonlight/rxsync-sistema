@@ -1429,13 +1429,6 @@
       }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "-- Recado aos pacientes pelo assistente (sql/052, 'assistente_recado'): o banco decide se quem conversa pode (DEC-115).\n-- Pelo WhatsApp (sem sessão) é o dono. Devolve a mensagem de recusa, ou NULL.\nSELECT rx_painel_pode($1::text, $2::text, 'assistente_recado', '{}'::jsonb) AS recusa;",
-        "options": {
-          "queryReplacement": "={{ [ $json.sessao, $json.token ] }}"
-        }
-      },
       "id": "3f689fa1-61cd-4391-b24b-65a670e79f08",
       "name": "Pode mandar recado?",
       "type": "n8n-nodes-base.postgres",
@@ -1444,6 +1437,13 @@
         672,
         1232
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Recado aos pacientes pelo assistente (sql/052, 'assistente_recado'): o banco decide se quem conversa pode (DEC-115).\n-- Pelo WhatsApp (sem sessão) é o dono. Devolve a mensagem de recusa, ou NULL.\nSELECT rx_painel_pode($1::text, $2::text, 'assistente_recado', '{}'::jsonb) AS recusa;",
+        "options": {
+          "queryReplacement": "={{ [ $json.sessao, $json.token ] }}"
+        }
+      },
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -1452,6 +1452,14 @@
       }
     },
     {
+      "id": "6e05ebae-a40e-4737-b213-1912c4540419",
+      "name": "Recado permitido?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        1232
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -1476,22 +1484,9 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "id": "6e05ebae-a40e-4737-b213-1912c4540419",
-      "name": "Recado permitido?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        896,
-        1232
-      ]
+      }
     },
     {
-      "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ ok: false, mensagem: String($json.recusa) }) }}",
-        "options": {}
-      },
       "id": "042aed21-223f-4253-b3c3-019e299f3f38",
       "name": "Responder recado recusado",
       "type": "n8n-nodes-base.respondToWebhook",
@@ -1499,9 +1494,23 @@
       "position": [
         1120,
         1408
-      ]
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, mensagem: String($json.recusa) }) }}",
+        "options": {}
+      }
     },
     {
+      "id": "f657bc5a-cc6f-4b48-a83f-5945e033ee67",
+      "name": "Registrar recado (painel)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        1984,
+        1360
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- Registro do recado (sql/052): a clínica, a pessoa (pela sessão; pelo WhatsApp fica só a clínica), via assistente, IP e\n-- navegador. Nada do texto nem dos pacientes. Nunca dá erro (rx_painel_acao).\nSELECT rx_painel_acao($1::text, $2::text, 'assistente_recado', 'assistente', $3::text, $4::text);",
@@ -1509,21 +1518,12 @@
           "queryReplacement": "={{ [ $('Validar ação').first().json.cliente_id, $('Validar ação').first().json.sessao, $('Validar ação').first().json.ip, $('Validar ação').first().json.nav ] }}"
         }
       },
-      "id": "f657bc5a-cc6f-4b48-a83f-5945e033ee67",
-      "name": "Registrar recado (painel)",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        1984,
-        1360
-      ],
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     }
   ],
   "connections": {

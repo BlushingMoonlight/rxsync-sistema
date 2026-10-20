@@ -2606,9 +2606,6 @@
       }
     },
     {
-      "parameters": {
-        "jsCode": "// #91 e A-01 (DEC-119, sql/052): o webhook da conta do Chatwoot assina cada pedido: X-Chatwoot-Timestamp e\n// X-Chatwoot-Signature (sha256= + HMAC-SHA256 de \"timestamp.corpo\"). A conta é feita no banco, sobre o corpo exatamente\n// como chegou (opção \"Raw Body\" do Webhook; o JSON montado de novo muda os bytes e não bate). O segredo fica em\n// config_segredos e nunca passa pelo n8n: aqui só se juntam a hora, a assinatura e o corpo cru (base64).\nconst h = $input.first().json.headers || {};\nlet corpo = '';\ntry { corpo = (await this.helpers.getBinaryDataBuffer(0, 'data')).toString('base64'); } catch (e) { corpo = ''; }\nreturn [{ json: { hora: String(h['x-chatwoot-timestamp'] || '').trim(), assinatura: String(h['x-chatwoot-signature'] || '').trim(), corpo }, pairedItem: { item: 0 } }];\n"
-      },
       "id": "18d904e5-a5fe-4578-9d68-cf876840f4b7",
       "name": "Conferir assinatura",
       "type": "n8n-nodes-base.code",
@@ -2616,9 +2613,21 @@
       "position": [
         -3584,
         400
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// #91 e A-01 (DEC-119, sql/052): o webhook da conta do Chatwoot assina cada pedido: X-Chatwoot-Timestamp e\n// X-Chatwoot-Signature (sha256= + HMAC-SHA256 de \"timestamp.corpo\"). A conta é feita no banco, sobre o corpo exatamente\n// como chegou (opção \"Raw Body\" do Webhook; o JSON montado de novo muda os bytes e não bate). O segredo fica em\n// config_segredos e nunca passa pelo n8n: aqui só se juntam a hora, a assinatura e o corpo cru (base64).\nconst h = $input.first().json.headers || {};\nlet corpo = '';\ntry { corpo = (await this.helpers.getBinaryDataBuffer(0, 'data')).toString('base64'); } catch (e) { corpo = ''; }\nreturn [{ json: { hora: String(h['x-chatwoot-timestamp'] || '').trim(), assinatura: String(h['x-chatwoot-signature'] || '').trim(), corpo }, pairedItem: { item: 0 } }];\n"
+      }
     },
     {
+      "id": "9d7120d7-8836-4828-ba41-d5d26dd8b1a8",
+      "name": "Assinatura vale?",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "retryOnFail": true,
+      "position": [
+        -3360,
+        400
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- #91 (DEC-119, sql/052): confere a assinatura no banco (o segredo não sai de lá). Modo observar: conta e segue;\n-- modo recusar: pedido sem assinatura certa (ou de mais de 5 minutos) para aqui. Devolve {seguir, motivo, modo, avisar, texto}.\nSELECT rx_chatwoot_assinatura($1::text, $2::text, $3::text) AS r;",
@@ -2626,23 +2635,22 @@
           "queryReplacement": "={{ [ $json.hora, $json.corpo, $json.assinatura ] }}"
         }
       },
-      "id": "9d7120d7-8836-4828-ba41-d5d26dd8b1a8",
-      "name": "Assinatura vale?",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        -3360,
-        400
-      ],
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "retryOnFail": true
+      }
     },
     {
+      "id": "a057fed3-fcd4-4e91-b630-1ffffed642ca",
+      "name": "Seguir?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -3136,
+        304
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -2667,17 +2675,17 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "id": "a057fed3-fcd4-4e91-b630-1ffffed642ca",
-      "name": "Seguir?",
+      }
+    },
+    {
+      "id": "e3120608-915a-4234-8708-ee6aead1bf28",
+      "name": "Avisar (assinatura)?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
         -3136,
-        304
-      ]
-    },
-    {
+        560
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -2702,17 +2710,18 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "id": "e3120608-915a-4234-8708-ee6aead1bf28",
-      "name": "Avisar (assinatura)?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        -3136,
-        560
-      ]
+      }
     },
     {
+      "id": "c2c58aa7-1384-4db8-9a34-448d1e305c1a",
+      "name": "Notificar (assinatura do Chatwoot)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        -2912,
+        624
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
@@ -2735,23 +2744,23 @@
           "timeout": 15000
         }
       },
-      "id": "c2c58aa7-1384-4db8-9a34-448d1e305c1a",
-      "name": "Notificar (assinatura do Chatwoot)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        -2912,
-        624
-      ],
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
           "name": "Evolution API"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
+      "id": "ed6d1e53-bad4-4b0e-8b9f-0b4fe729b23c",
+      "name": "Confirmar dono no Chatwoot",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        -112,
+        -224
+      ],
       "parameters": {
         "url": "=https://app.rxsync.com.br/api/v1/accounts/{{ $('Webhook').first().json.body.account.id }}/conversations/{{ $('Webhook').first().json.body.conversation.id }}",
         "authentication": "genericCredentialType",
@@ -2765,26 +2774,14 @@
           "timeout": 15000
         }
       },
-      "id": "ed6d1e53-bad4-4b0e-8b9f-0b4fe729b23c",
-      "name": "Confirmar dono no Chatwoot",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        -112,
-        -224
-      ],
       "credentials": {
         "httpHeaderAuth": {
           "id": "B9FHiff3DGB4kklv",
           "name": "Chatwoot - Bot Assistente RXSync"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// A-01 (DEC-119): o pedido diz que quem escreve é o dono. Antes de abrir o assistente de gestão, o telefone é lido na\n// própria conversa do Chatwoot (com a credencial do bot), nunca só no pedido. Não bateu, ou não deu para ler: no modo\n// recusar, a mensagem segue como de paciente; no modo observar, segue para o assistente como antes e só avisa (1 vez por\n// dia). O modo é o mesmo da assinatura do webhook (config_segredos, chatwoot_webhook_modo; sql/052).\nconst t = v => String(v == null ? '' : v).trim();\nconst chave = v => { let d = String(v == null ? '' : v).replace(/\\D/g, ''); if (d.length >= 12 && d.startsWith('55')) d = d.slice(2); return d.length >= 10 ? d.slice(0, 2) + d.slice(-8) : ''; };\nconst row = $('Ler cadastro').first().json || {};\nconst conv = $input.first().json || {};\nconst lido = chave(conv.meta?.sender?.phone_number || conv.payload?.meta?.sender?.phone_number);\nconst donos = t(row.dono_whatsapp).split(/[,;\\/]/).map(chave).filter(Boolean);\nconst confirmado = !!lido && donos.includes(lido);\nconst modo = ((($('Assinatura vale?').first().json || {}).r || {}).modo) === 'recusar' ? 'recusar' : 'observar';\nconst texto = confirmado ? '' : `🔐 Workflow 10 (${t(row.cliente_id)}): chegou uma mensagem com o número do dono, mas ${lido ? 'a conversa no Chatwoot é de outro número' : 'não deu para ler a conversa no Chatwoot'}. ${modo === 'recusar' ? 'Seguiu como mensagem de paciente.' : 'Modo observar: seguiu para o assistente de gestão, como antes.'} Aviso 1 vez por dia.`;\nreturn [{ json: { dono: confirmado || modo === 'observar', avisar: !confirmado, texto }, pairedItem: { item: 0 } }];\n"
-      },
       "id": "e101b290-3664-4470-b043-f2ec6e843bef",
       "name": "Dono confirmado?",
       "type": "n8n-nodes-base.code",
@@ -2792,9 +2789,20 @@
       "position": [
         112,
         -224
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// A-01 (DEC-119): o pedido diz que quem escreve é o dono. Antes de abrir o assistente de gestão, o telefone é lido na\n// própria conversa do Chatwoot (com a credencial do bot), nunca só no pedido. Não bateu, ou não deu para ler: no modo\n// recusar, a mensagem segue como de paciente; no modo observar, segue para o assistente como antes e só avisa (1 vez por\n// dia). O modo é o mesmo da assinatura do webhook (config_segredos, chatwoot_webhook_modo; sql/052).\nconst t = v => String(v == null ? '' : v).trim();\nconst chave = v => { let d = String(v == null ? '' : v).replace(/\\D/g, ''); if (d.length >= 12 && d.startsWith('55')) d = d.slice(2); return d.length >= 10 ? d.slice(0, 2) + d.slice(-8) : ''; };\nconst row = $('Ler cadastro').first().json || {};\nconst conv = $input.first().json || {};\nconst lido = chave(conv.meta?.sender?.phone_number || conv.payload?.meta?.sender?.phone_number);\nconst donos = t(row.dono_whatsapp).split(/[,;\\/]/).map(chave).filter(Boolean);\nconst confirmado = !!lido && donos.includes(lido);\nconst modo = ((($('Assinatura vale?').first().json || {}).r || {}).modo) === 'recusar' ? 'recusar' : 'observar';\nconst texto = confirmado ? '' : `🔐 Workflow 10 (${t(row.cliente_id)}): chegou uma mensagem com o número do dono, mas ${lido ? 'a conversa no Chatwoot é de outro número' : 'não deu para ler a conversa no Chatwoot'}. ${modo === 'recusar' ? 'Seguiu como mensagem de paciente.' : 'Modo observar: seguiu para o assistente de gestão, como antes.'} Aviso 1 vez por dia.`;\nreturn [{ json: { dono: confirmado || modo === 'observar', avisar: !confirmado, texto }, pairedItem: { item: 0 } }];\n"
+      }
     },
     {
+      "id": "4bf66953-4ec7-43de-8684-01851c7f76c4",
+      "name": "É mesmo o dono?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        336,
+        -224
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -2819,17 +2827,17 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "id": "4bf66953-4ec7-43de-8684-01851c7f76c4",
-      "name": "É mesmo o dono?",
+      }
+    },
+    {
+      "id": "b5513f17-52c0-4aec-9c50-61864fc481d0",
+      "name": "Avisar (dono)?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
         336,
-        -224
-      ]
-    },
-    {
+        -448
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -2854,39 +2862,40 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "id": "b5513f17-52c0-4aec-9c50-61864fc481d0",
-      "name": "Avisar (dono)?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        336,
-        -448
-      ]
+      }
     },
     {
+      "id": "7111c724-b8d5-4d90-a319-2706a1719357",
+      "name": "Marcar aviso do dono",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        560,
+        -448
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- Aviso do dono não confirmado no Chatwoot: 1 vez por dia (avisos_internos_dia). Sem linha = já avisou hoje.\nINSERT INTO avisos_internos_dia (assunto, dia) VALUES ('chatwoot_dono_nao_confirmado', rx_central_hoje()) ON CONFLICT DO NOTHING RETURNING true AS avisar;",
         "options": {}
       },
-      "id": "7111c724-b8d5-4d90-a319-2706a1719357",
-      "name": "Marcar aviso do dono",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        560,
-        -448
-      ],
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
+      "id": "db540122-ef37-4968-b8be-2b757ce471b3",
+      "name": "Notificar (dono não confirmado)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        784,
+        -448
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
@@ -2909,21 +2918,12 @@
           "timeout": 15000
         }
       },
-      "id": "db540122-ef37-4968-b8be-2b757ce471b3",
-      "name": "Notificar (dono não confirmado)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        784,
-        -448
-      ],
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
           "name": "Evolution API"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     }
   ],
   "connections": {
