@@ -1,9 +1,11 @@
 {
-  "_sobre": "Workflow 04 · prospecção (sql/041, DEC-096): \"Ver prompt\" da campanha CMP-0901 com o anúncio AN-0901. Esperado: a parte editável (montada pelos campos), as regras fixas com os preços oficiais e o modelo da 2ª mensagem, sem dado de lead. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql)",
+  "_sobre": "Workflow 04 · prospecção (sql/041, DEC-096): \"Ver prompt\" da campanha CMP-0901 com o anúncio AN-0901. Esperado: a parte editável (montada pelos campos), as regras fixas com os preços oficiais, a implantação e o teste grátis (sql/049, DEC-110) e o modelo da 2ª mensagem, sem dado de lead. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql)",
   "_espera": [
     "\"origem\":\"montado\"",
     "REGRAS QUE NUNCA MUDAM",
     "Essencial R$ 299/mês",
+    "Implantação: no plano mensal, R$ 999",
+    "Teste grátis: 7 dias, sem cartão",
     "[negócio]"
   ],
   "_nao_espera": [

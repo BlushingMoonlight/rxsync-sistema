@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-110**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-113**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -95,6 +95,8 @@ correspondente.
 | [DEC-049](#dec-049) | Projeto 1: código fechado, testes pendentes | vigente | — |
 | [DEC-050](#dec-050) | Datalog da demonstração: temporário e separado | vigente | — |
 | [DEC-051](#dec-051) | Prazos de guarda que o sistema aplica | vigente | A5, D14 |
+| [DEC-111](#dec-111) | Página inicial só com promessas que têm prova (auditoria de 20/10/2026) | vigente | — |
+| [DEC-112](#dec-112) | Google Analytics e chat do site só depois do aceite | vigente | — |
 | **Central RXSync** | | | |
 | [DEC-053](#dec-053) | Central RXSync: o que é, o que fica fora, fases e prazos | vigente | — |
 | [DEC-054](#dec-054) | Entrada na Central: senha + código do app Senhas, primeiro acesso pelo Telegram | substituída por DEC-062 | — |
@@ -140,6 +142,7 @@ correspondente.
 | [DEC-090](#dec-090) | Demonstração do Dr. André: nome AG Melhor Versão e identidade visual dele | vigente | — |
 | [DEC-096](#dec-096) | Prompt da prospecção inteiro: ver, editar o texto da campanha, testar a conversa e trava de preço | vigente | — |
 | [DEC-098](#dec-098) | Revisar conversas e "Sugerir melhorias" da prospecção, com a chave travada até o balanceamento assinado | vigente | — |
+| [DEC-110](#dec-110) | Prompt da prospecção com a implantação de R$ 999 e a regra do teste grátis | vigente | — |
 | **Pagamento das consultas** | | | |
 | [DEC-091](#dec-091) | Link de pagamento fixo, marcação de "paga" e filtro de não pagas | vigente (completada pela DEC-099) | — |
 | [DEC-092](#dec-092) | Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31 | vigente | — |
@@ -1058,6 +1061,64 @@ Onde foi parar cada código usado antes deste registro.
 - **Código antigo:** A5, D14.
 - **Origem:** `README.md` (workflow 03); Política v7, seção 8; PRs #49, #50, #52, #54 e #56.
 - **Mapa:** [sistema](mapa/sistema.md), [banco](mapa/banco.md)
+
+### DEC-111
+**Página inicial só com promessas que têm prova (auditoria de 20/10/2026)**
+- **Data:** 20/10/2026.
+- **Decisão:**
+  - **convite do Google:** a página diz que o convite vai para todos, qualquer que seja a nota (DEC-026), e não "para
+    quem dá nota alta";
+  - **ajustes:** a página segue os Termos (Anexo I, item 1): uma rodada de ajustes com a equipe no 1º mês; depois, a
+    clínica ajusta pelo painel. Os Termos não mudam nisso; sai o "ajustes sem limite";
+  - **WhatsApp:** a página não diz nem dá a entender que a conexão é a oficial e não oferece migração para a API oficial
+    (adiada, DEC-029); o risco de bloqueio é explicado como nos Termos (10.2 e Anexo III, item 7: a reconexão do número
+    reserva **começa** em até 1 dia útil depois do acesso ao aparelho);
+  - **segurança:** nada é afirmado como fato sem prova. O que o `docs/lgpd/promessas.md` marca "a conferir" ou "em
+    parte" (hospedagem no Brasil, banco sem exposição, dois fatores, cópias cifradas, provedor de IA sem treino,
+    cláusulas-padrão da ANPD nos contratos) sai da página ou fica dito como está nos Termos e na Política, até a prova
+    (#100, #101, #105);
+  - **números:** sai o "7x" (HBR 2011, contexto distante e original não lido); ficam o "8 em cada 10 consumidores
+    brasileiros" (Meta e BCG) e o "25% menos faltas" (BMJ Open 2016, lembretes por mensagem de texto, faltas de 21% para
+    15%), com o texto fiel às fontes;
+  - **rodapé:** razão social, CNPJ e o endereço do CNPJ, como pede o Decreto 7.962/2013 (art. 2º);
+  - **público:** a página inicial fica só na saúde; os salões que a prospecção aborda vão para a #149;
+  - **origem da prospecção:** o código `?ref=PX-…` não se perde quando o lead volta do `contratar.html` para a página
+    inicial ("Voltar aos planos") e segue de novo para o `contratar.html` (guardado só na aba, `sessionStorage`, sem dado
+    pessoal);
+  - **anual:** "12 meses pelo preço de 10" no `contratar.html` (a frase estava invertida; Termos 4.3);
+  - **acessibilidade e desempenho:** "Pular para o conteúdo" visível no foco, botão verde com contraste de pelo menos
+    4,5:1, ícone da aba leve e o chat carregado só quando a pessoa pede (DEC-112).
+- **Por quê:** a auditoria da página inicial (20/10/2026) achou frases que contradiziam as decisões e os Termos e
+  garantias que o registro interno ainda não comprova; pelo Código de Defesa do Consumidor (art. 30), a oferta publicada
+  obriga.
+- **Descartado:** mudar os Termos para "ajustes sem limite"; página própria para salões agora (#149); a avaliação de
+  risco do CFM como serviço (#150); reescrever os cartões dos planos neste lote (#78 continua aberta).
+- **Situação:** vigente. Os Termos e a Política mudam no PR seguinte (o celular da clínica, o número dedicado, a cidade
+  da sede e o Google Analytics com aceite).
+- **Código antigo:** —
+- **Origem:** auditoria da página inicial de 20/10/2026 e decisões do Jean do mesmo dia.
+- **Mapa:** [site](mapa/site.md)
+
+### DEC-112
+**Google Analytics e chat do site só depois do aceite**
+- **Data:** 20/10/2026.
+- **Decisão:**
+  - as páginas públicas que carregam o Google Analytics ou o chat da RXSync (`index.html`, `contratar.html`,
+    `onboarding.html` e `conectar.html`) mostram um aviso de cookies com **Aceitar** e **Só os necessários**;
+  - o Google Analytics só carrega depois de "Aceitar"; sem escolha ou com "Só os necessários", nenhum script do Google
+    roda e nenhum cookie `_ga` é gravado;
+  - o chat (Chatwoot) não carrega sozinho: aparece um botão leve, e o widget só carrega quando a pessoa toca nele (o
+    toque é o pedido do chat) ou quando abre o link de suporte (`?suporte=1`);
+  - a escolha fica no aparelho (`localStorage`, `rx_cookies`), e o rodapé tem "Preferências de cookies" para mudar;
+  - a Política de Privacidade (seção 9) passa a dizer isso na versão seguinte, no PR dos Termos.
+- **Por quê:** a auditoria (achado L-07) viu cookies do Google Analytics e do chat gravados ao abrir a página, sem aviso;
+  ponto jurídico 12. Decisão do Jean: Google Analytics e chat só depois do aceite.
+- **Descartado:** manter o Google Analytics por legítimo interesse sem aviso; carregar o chat ao abrir a página.
+- **Situação:** vigente. Até a versão nova da Política, ela diz "legítimo interesse" para a medição; o site passa a pedir
+  o aceite, que protege mais do que a Política promete.
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 20/10/2026 sobre a auditoria da página inicial.
+- **Mapa:** [site](mapa/site.md)
 
 ## Central RXSync
 
@@ -2043,6 +2104,25 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Origem:** plano de login revisado pelo Claude do chat e aprovado pelo Jean, 17/10/2026 (Tarefa 3d; resposta 12), e o
   Lote C, 18/10/2026.
 - **Mapa:** [marketing](mapa/marketing.md), [central](mapa/central.md), [banco](mapa/banco.md)
+
+### DEC-110
+**Prompt da prospecção com a implantação de R$ 999 e a regra do teste grátis**
+- **Data:** 20/10/2026.
+- **Decisão:**
+  - as regras que nunca mudam do prompt da prospecção (`rx_prosp_regras_fixas`, `sql/049`) passam a dizer a
+    implantação do plano mensal (R$ 999, lida de `rx_taxa_implantacao()`, uma vez só; quem começa pelo teste só paga se
+    continuar, junto com a primeira mensalidade; no anual não há) e a regra do teste (7 dias, sem cartão, contados a
+    partir do go-live; nada é cobrado sem o cliente confirmar), e mandam citar a implantação junto do preço mensal;
+  - o texto muda para todas as campanhas: o resumo (sha) do prompt muda e as respostas novas gravam o prompt novo em
+    `prosp_prompts`. As versões das campanhas e dos anúncios não mudam.
+- **Por quê:** a auditoria da página inicial (20/10/2026, achado L-06) viu que a IA só conhecia as mensalidades: o lead
+  conversava sobre R$ 299 e encontrava "+ R$ 999" no site. A trava de preço já aceitava os R$ 999 desde o `sql/042`.
+- **Descartado:** deixar a implantação só para o site; escrever o valor fixo no prompt (o preço fica só na tabela
+  `precos`, DEC-048).
+- **Situação:** vigente. Completa a DEC-096.
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 20/10/2026 sobre a auditoria da página inicial.
+- **Mapa:** [marketing](mapa/marketing.md)
 
 ## Pagamento das consultas
 
