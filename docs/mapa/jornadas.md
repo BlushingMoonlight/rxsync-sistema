@@ -59,7 +59,7 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| IA (10) | `agendamentos`, `pacientes` | `horarios_livres` → a pessoa escolhe → `criar_agendamento` (confirmado na hora, `criado_por = 'ia'`, briefing, paciente achado ou criado, respostas da pré-consulta). Remarcar = criar a nova e depois cancelar a antiga. Cancelar = `cancelar_agendamento` pelo horário exato. |
+| IA (10) | `agendamentos`, `pacientes` | `horarios_livres` → a pessoa escolhe → `criar_agendamento` (confirmado na hora, `criado_por = 'ia'`, briefing, paciente achado ou criado, respostas da pré-consulta). Regras da grade conferidas no banco (`rx_agenda_regras`: passado, antecedência, limite de dias, conflito, intervalo; duração do tipo ou a padrão). Remarcar = `remarcar_agendamento` (a mesma consulta, DEC-104). Cancelar = `cancelar_agendamento` pelo horário exato, só consulta futura. Remarcar, cancelar e confirmar só mexem na consulta desta conversa ou deste número de WhatsApp; a de outra pessoa fica com a equipe (DEC-122). |
 | Painel, assistente do dono, API | 24 → `agendamentos` | `agenda_criar`, `agenda_editar` (remarcar de verdade: muda o horário da mesma consulta), `agenda_cancelar`, `agenda_excluir`, bloqueios de horário. `alterado_por` = painel, assistente ou api. |
 | Reservio | 12 → `agendamentos` | A cada 2 min, o que mudou lá entra aqui (`origem_externa = 'reservio'`); o que a IA marcou vai para lá. |
 | `agendamentos` | `avisos_saida` → 27 | Gatilho: `agendou`, `remarcou`, `cancelou` (só para clínica Enterprise com destino ligado). |
@@ -84,11 +84,11 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| 11 | Paciente | Lembretes nos horários de `lembrete_horarios`, das 8h às 20h. A resposta "vou" vira `confirmar_presenca` (10). |
+| 11 | Paciente | Lembretes nos horários de `lembrete_horarios`, das 8h às 20h. A resposta "vou" vira `confirmar_presenca` (10), na consulta do lembrete (com mais de uma, a IA pergunta qual). O lembrete que o Chatwoot recusa tem até 3 tentativas; depois a RXSync é avisada (DEC-123). |
 | 11 | Paciente | Pesquisa de satisfação (fora do Essencial, ligada no painel), 1 por paciente a cada 30 dias. A nota volta pelo 10; nota baixa avisa a equipe; convite do Google para qualquer nota (1 a cada 365 dias). |
 | 14 | Paciente | Só para quem já conversou com a clínica, fora do Essencial, dia útil das 9h às 18h, 1 por clínica a cada 10 min: convite do Google para quem não respondeu a pesquisa, retorno vencido e convite para quem sumiu. "SAIR" (ou o `nao_contatar` da IA) para tudo. |
-| 11 | Paciente da fila | Oferta da vaga com prazo; aceitou (`aceitar_vaga`) marca a consulta; recusou volta para a fila; venceu, a vaga vai para o próximo e a pessoa é avisada. |
-| 10 | Paciente | Retomada: se a pessoa parou de responder e não marcou nada, uma mensagem redigida pela IA depois de `followup_horas` (das 9h às 20h). |
+| 11 | Paciente da fila | Oferta da vaga com prazo; aceitou (`aceitar_vaga`) marca a consulta; recusou volta para a fila; venceu, a vaga vai para o próximo e a pessoa é avisada; a oferta que não saiu também passa ao próximo (DEC-123). |
+| 10 | Paciente | Retomada: se a pessoa parou de responder e não marcou nada, uma mensagem redigida pela IA depois de `followup_horas` (das 9h às 20h); uma só por mensagem da IA, mesmo com várias retomadas acordando juntas (DEC-123). |
 | Todos | `uso_mensagens` | Cada mensagem enviada conta na franquia do mês. |
 
 ## 4. Contratação, onboarding, go-live e cobrança da clínica (contratado)
@@ -210,7 +210,7 @@ flowchart LR
 | Origem | Destino | O que passa |
 |---|---|---|
 | Paciente | 10 | Sinal de urgência, pedido de falar com uma pessoa ou assunto em `gatilhos_escalonamento`. |
-| IA (`acionar_equipe`) | 10 `/acionar-equipe` → Evolution API | WhatsApp para o `whatsapp_alerta`, pelo número da clínica (nome, telefone, motivo). |
+| IA (`acionar_equipe`) | 10 `/acionar-equipe` → Evolution API | WhatsApp para o `whatsapp_alerta`, pelo número da clínica (nome, telefone, motivo). Se não chegar, a IA não diz que avisou: passa o telefone da recepção (e o de urgência) e continua respondendo (DEC-123). |
 | 10 | Chatwoot | Nota interna "Equipe acionada": a IA fica em silêncio pelo `pausa_humano_horas`. |
 | 10 | Telegram (Alertas) | Se o WhatsApp não saiu. |
 | 10 | `avisos_saida` | Aviso `encaminhado` (Enterprise). |
@@ -318,3 +318,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-113](../decisoes.md#dec-113) · Termos v6 e Política v15: equipe no mesmo número, aceite no painel e Google Analytics com aceite
 - [DEC-114](../decisoes.md#dec-114) · Exclusão da conta pelo painel: link por e-mail, confirmação, limites, prova e "Baixar meus dados"
 - [DEC-121](../decisoes.md#dec-121) · A clínica que volta recomeça limpa; o contratado que para antes do go-live tem destino
+- [DEC-122](../decisoes.md#dec-122) · IA da agenda: só a própria consulta, as regras da grade no banco; SQL novo falha rápido (lock_timeout)
+- [DEC-123](../decisoes.md#dec-123) · Aviso à equipe que não saiu, uma retomada por mensagem, lembrete com 3 tentativas e a mesma regra do "parar"

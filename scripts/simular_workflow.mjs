@@ -37,6 +37,8 @@
 //       Code o leem com this.helpers.getBinaryDataBuffer. No cenário, "_corpo_cru" no item dá os bytes exatos (sem ele,
 //       vale o JSON do body). "_assinar": "<segredo>" monta X-Chatwoot-Timestamp/Signature como o Chatwoot (com
 //       "_assinar_desvio": segundos a somar na hora, para testar a assinatura vencida).
+//       Ferramenta da IA em Postgres (postgresTool, como o criar_agendamento do 10): "inicio" e "ate" no próprio nó, e
+//       "ia": {"inicio": "...", ...} dá o que a IA preencheria em cada $fromAI (sem ele, vale o padrão da ferramenta).
 // O banco vem das variáveis PGHOST, PGPORT, PGUSER e PGDATABASE. Por segurança, só aceita banco local
 // (localhost, 127.0.0.1 ou pasta de socket): nunca aponte para o banco de produção.
 // Cabeçalho enviado: x-rxsync-origem: rxsync-site-2026 (troque com --origem=...).
@@ -99,11 +101,19 @@ const $ = nome => {
   if (!saidas[nome]) throw new Error(`o nó "${nome}" ainda não rodou`);
   return { first: () => saidas[nome][0] || { json: {} }, all: () => saidas[nome], item: saidas[nome][0] || { json: {} } };
 };
+// $fromAI das ferramentas da IA (nós "...Tool", rodados como um nó comum): o valor vem de "ia" no cenário; sem ele, vale o
+// padrão da ferramenta; sem padrão, o nó falha (a IA teria de preencher).
+const $fromAI = (nome, _descricao, _tipo, padrao) => {
+  const ia = (cenario || {}).ia || {};
+  if (Object.prototype.hasOwnProperty.call(ia, nome)) return ia[nome];
+  if (padrao !== undefined) return padrao;
+  throw new Error(`a IA não preencheu "${nome}" (ponha em "ia" no cenário)`);
+};
 // Expressões do n8n: "={{ ... }}" (valor) ou texto com {{ ... }} no meio.
 function avaliar(expr, json, input) {
   if (typeof expr !== 'string') return expr;
   const s = expr.startsWith('=') ? expr.slice(1) : expr;
-  const roda = c => new Function('$', '$json', '$input', 'return (' + c + ');')($, json, input);
+  const roda = c => new Function('$', '$json', '$input', '$fromAI', 'return (' + c + ');')($, json, input, $fromAI);
   const m = s.match(/^\{\{([\s\S]*)\}\}$/);
   return m ? roda(m[1]) : s.replace(/\{\{([\s\S]*?)\}\}/g, (_, c) => String(roda(c)));
 }
@@ -192,7 +202,7 @@ async function rodarNo(n, entrada) {
     return { porSaida: [lista.map(() => ({ json: { ok: true, simulado: 'telegram' } }))], vezes: lista.length, simulado: true };
   }
   if (tipo === 'httpRequest') { registrarHttp(n, lista, inp); return { porSaida: [lista.map(() => ({ json: { simulado: 'http' } }))], vezes: lista.length, simulado: true }; }
-  if (tipo === 'postgres') {
+  if (tipo === 'postgres' || tipo === 'postgresTool') {
     let out = [];
     for (const it of lista) {
       const q = avaliar(n.parameters.query, it.json, inp([it]));

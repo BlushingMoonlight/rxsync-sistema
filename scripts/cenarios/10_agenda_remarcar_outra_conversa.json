@@ -1,0 +1,47 @@
+{
+  "_sobre": "Workflow 10, remarcar_agendamento (A-02, DEC-122): a conversa 5009, com outro número, tenta remarcar a consulta da Bia. Esperado: nao_encontrado, e a 9701 fica no horário. (antes: psql -f scripts/cenarios/10_agenda_dados.sql)",
+  "inicio": "remarcar_agendamento",
+  "itens": [
+    {}
+  ],
+  "ate": "remarcar_agendamento",
+  "ia": {
+    "inicio_atual": "2030-01-15T10:00:00-03:00",
+    "inicio": "2030-01-15T14:00:00-03:00",
+    "fim": "2030-01-15T14:30:00-03:00"
+  },
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "ag",
+        "fuso_horario": "America/Sao_Paulo",
+        "func_agendamento": "SIM",
+        "func_feriados": "NAO",
+        "func_briefing": "SIM",
+        "recursos": {}
+      }
+    ],
+    "Webhook": [
+      {
+        "body": {
+          "account": {
+            "id": 1
+          },
+          "conversation": {
+            "id": 5009,
+            "meta": {
+              "sender": {
+                "phone_number": "+5511900001111"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"resultado\":\"nao_encontrado\"",
+    "Banco depois: [{\"inicio\":\"2030-01-15T13:00:00.000Z\"}]"
+  ],
+  "_depois_sql": "SELECT inicio FROM agendamentos WHERE id = 9701"
+}

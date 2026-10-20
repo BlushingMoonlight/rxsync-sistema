@@ -358,7 +358,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "UPDATE agendamentos SET lembretes_enviados = $2::text,\n  conversa_id = COALESCE(conversa_id, $3::bigint), conta_id = COALESCE(conta_id, 1)\nWHERE id = $1::bigint;",
+        "query": "-- lembrete_tentativas (sql/054, DEC-123): o envio que deu certo (ou o lembrete dado como tratado) zera a contagem de falhas.\nUPDATE agendamentos SET lembretes_enviados = $2::text, lembrete_tentativas = 0,\n  conversa_id = COALESCE(conversa_id, $3::bigint), conta_id = COALESCE(conta_id, 1)\nWHERE id = $1::bigint;",
         "options": {
           "queryReplacement": "={{ [ $('Decidir lembretes').item.json.id, $('Decidir lembretes').item.json.marcar, $json.conversation_id || $json.conversa_id || $('Decidir lembretes').item.json.conversa_id || null ] }}"
         }
@@ -515,7 +515,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Limpa também o médico e o tipo da vaga (DEC-105, #86), como o recusar_vaga do workflow 10.\nUPDATE fila_espera SET status = 'aguardando', vaga_inicio = NULL, vaga_fim = NULL, expira_em = NULL, vaga_medico_id = NULL, vaga_tipo_id = NULL\nWHERE id = $1::bigint AND status = 'oferecida';",
+        "query": "-- Limpa também o médico e o tipo da vaga (DEC-105, #86), como o recusar_vaga do workflow 10.\n-- A-12 (DEC-123): a vaga que não saiu entra em vagas_recusadas desta pessoa, e a próxima rodada oferece à próxima da fila\n-- (antes voltava à mesma pessoa a cada 10 minutos).\nUPDATE fila_espera SET status = 'aguardando', vagas_recusadas = array_append(vagas_recusadas, vaga_inicio), vaga_inicio = NULL, vaga_fim = NULL, expira_em = NULL, vaga_medico_id = NULL, vaga_tipo_id = NULL\nWHERE id = $1::bigint AND status = 'oferecida';",
         "options": {
           "queryReplacement": "={{ [ $('Montar oferta').item.json.fila_id ] }}"
         }
@@ -813,6 +813,104 @@
         "height": 180,
         "width": 420
       }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- A-12 (sql/054, DEC-123): o Chatwoot recusou o lembrete. Antes ele era tentado de novo a cada 10 minutos, sem fim. Agora\n-- conta a falha; na 3ª, o lembrete é dado como tratado (a mesma lista do \"Marcar lembrete\") e avisa 1 vez por dia por clínica.\nSELECT (r->>'desistiu')::boolean AS desistiu, (r->>'avisar')::boolean AS avisar, (r->>'tentativas')::int AS tentativas,\n       $3::text AS cliente_id, $1::bigint AS id\nFROM (SELECT rx_lembrete_falhou($1::bigint, $2::text) AS r) x;",
+        "options": {
+          "queryReplacement": "={{ [ $('Decidir lembretes').item.json.id, $('Decidir lembretes').item.json.marcar, $('Decidir lembretes').item.json.cliente_id ] }}"
+        }
+      },
+      "id": "0e76ff24-7e2f-4b1d-a65b-32054945e458",
+      "name": "Contar falha do lembrete",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        640
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c10b1a95-707c-44dd-af58-9a48404ea1f4",
+              "leftValue": "={{ $json.avisar }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "f9bc135d-3540-43dd-9b17-cb531a1aaae2",
+      "name": "Avisar (lembrete)?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        640
+      ]
+    },
+    {
+      "id": "274b48aa-b8ff-4235-bd4d-58e63e1e1a47",
+      "name": "Notificar (lembrete não saiu)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        448,
+        640
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "alertas"
+            },
+            {
+              "name": "texto",
+              "value": "=⚠️ Lembrete de consulta não saiu\n\nClínica: {{ $json.cliente_id }}\nConsulta nº {{ $json.id }}: o Chatwoot recusou o lembrete 3 vezes seguidas (uma a cada 10 minutos) e ele foi dado como tratado.\n\nConfira a conexão do WhatsApp da clínica. Aviso 1 vez por dia por clínica; as outras consultas com o mesmo problema não avisam de novo hoje."
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
     }
   ],
   "connections": {
@@ -932,6 +1030,13 @@
           },
           {
             "node": "Contar lembrete",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Contar falha do lembrete",
             "type": "main",
             "index": 0
           }
@@ -1163,6 +1268,29 @@
             "index": 0
           }
         ]
+      ]
+    },
+    "Contar falha do lembrete": {
+      "main": [
+        [
+          {
+            "node": "Avisar (lembrete)?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar (lembrete)?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (lembrete não saiu)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
       ]
     }
   },

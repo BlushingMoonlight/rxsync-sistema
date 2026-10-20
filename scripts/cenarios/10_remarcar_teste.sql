@@ -9,6 +9,9 @@ SET client_min_messages = notice;
 INSERT INTO cadastro (cliente_id, plano, ativo, fuso_horario, func_medicos) VALUES
   ('rm', 'Gestão', 'SIM', 'America/Sao_Paulo', ''), ('rmm', 'Gestão', 'SIM', 'America/Sao_Paulo', 'SIM'),
   ('rmx', 'Gestão', 'SIM', 'America/Sao_Paulo', '');
+-- Desde o sql/054 (DEC-122), o remarcar respeita o limite de dias da clínica (vazio = 60): a rm ganha um limite grande para o
+-- teste 6 (o Natal do ano que vem) continuar conferindo o feriado.
+UPDATE cadastro SET janela_agendamento_dias = '9999' WHERE cliente_id = 'rm';
 INSERT INTO grade_horarios (cliente_id, dia_semana, hora_inicio, hora_fim)
   SELECT c, d, '08:00', '18:00' FROM unnest(ARRAY['rm', 'rmm', 'rmx']) c, generate_series(0, 6) d;
 INSERT INTO medicos (id, cliente_id, nome, ativo) VALUES (94701, 'rmm', 'Dra. Teste', true), (94702, 'rmx', 'Dr. Sem Botão', true);

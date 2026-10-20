@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-122**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-124**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -52,6 +52,8 @@ correspondente.
 | [DEC-021](#dec-021) | Item 27 (Reservio por médico) fora do Projeto 1 | vigente | P1 e P5 (pequenos) |
 | [DEC-103](#dec-103) | Botão "Agenda por médico": o modo médicos só liga com ele; quem já usava foi ligado | vigente | #77 |
 | [DEC-104](#dec-104) | A IA dos pacientes remarca a mesma consulta (remarcar_agendamento) | vigente | #85 |
+| [DEC-122](#dec-122) | IA da agenda: só a própria consulta, as regras da grade no banco; SQL novo falha rápido (lock_timeout) | vigente | #155 |
+| [DEC-123](#dec-123) | Aviso à equipe que não saiu, uma retomada por mensagem, lembrete com 3 tentativas e a mesma regra do "parar" | vigente | #156 |
 | **Relacionamento (Lote 6)** | | | |
 | [DEC-022](#dec-022) | Workflow 14: avisos de retorno e convites, com limites | vigente | B1, B2, B4, B5, W1 |
 | [DEC-023](#dec-023) | Botões do Lote 6 desligados, só no Gestão, com aviso | vigente | B6, W2 |
@@ -2737,6 +2739,74 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** plano do pacote 2 de 20/10/2026 (perguntas 5 e 6, aprovadas pelo Jean, com o cuidado da pergunta 5); #159 e #73.
 - **Mapa:** [clientes](mapa/clientes.md), [jornadas](mapa/jornadas.md), [financeiro](mapa/financeiro.md)
+
+### DEC-122
+**IA da agenda: só a própria consulta, as regras da grade no banco, e o SQL novo falha rápido em vez de travar**
+- **Data:** 20/10/2026.
+- **Decisão:**
+  - **só a própria consulta (A-02, A-10, pergunta 2):** `cancelar_agendamento`, `remarcar_agendamento` e
+    `confirmar_presenca` acham a consulta só pela conversa ou pelo número deste WhatsApp (o do Webhook, DDD + 8 com a
+    `rx_tel_chave`), nunca pelo telefone que a IA escreveu, como já valia no criar (DEC-018). O cancelar só cancela consulta
+    futura. A consulta de outra pessoa com outro número (um familiar) fica com a equipe: a IA aciona a equipe;
+  - **regras da grade no banco (A-04, pergunta 3):** `rx_agenda_regras` (`sql/054`) aplica no criar e no remarcar as regras
+    do `horarios_livres`: não no passado, antecedência mínima, limite de dias, conflito e intervalo entre consultas. A duração
+    sai do tipo de consulta ou da duração padrão; na remarcação sem tipo, a da própria consulta (encaixe que a equipe marcou
+    continua do mesmo tamanho). O fim mandado pela IA é ignorado. Encaixe e duração diferente continuam pelo painel;
+  - **feriados (A-06):** o `ver_grade` e o `aceitar_vaga` seguem o botão `func_feriados`, e o `ver_grade` conta os 60 dias a
+    partir de hoje no fuso da clínica;
+  - **qual consulta (A-13, pergunta 4):** o `confirmar_presenca` recebe o início da consulta; com mais de uma consulta
+    futura e sem o início, devolve a lista e a IA pergunta qual. Com uma só, confirma direto, como antes;
+  - **SQL novo falha rápido (pedido do Jean de 20/10/2026, depois do #165):** do `sql/054` em diante, os dois primeiros
+    comandos de cada arquivo são `SET LOCAL lock_timeout = '5s';` e `SET LOCAL statement_timeout = '60s';` (até 5 minutos).
+    Se outra transação segurar uma tabela que o arquivo muda, o arquivo falha em 5 segundos e a publicação fica vermelha
+    (é só rodar de novo), em vez de deixar o cadastro ou a agenda esperando. `SET LOCAL` porque o arquivo roda dentro da
+    transação do `rx_aplicar_sql`: o valor vale só até o fim dela. Limite do Postgres: dentro do `rx_aplicar_sql`, o
+    `statement_timeout` não corta o comando que já está rodando (ele vale quando o arquivo roda direto, no `psql`); quem
+    protege a agenda é o `lock_timeout`, conferido num banco local (o `ALTER TABLE` esperou 3 segundos e falhou). O
+    `verificar.mjs` confere as duas linhas;
+  - **o que segurava a tabela no #165:** nada. A publicação levou 4 min 42 s porque o `scripts/aplicar_sql.mjs` manda ao
+    n8n, um por um, todos os SQL de 001 a 053 (cada "já estava aplicado" levou de 2 a 21 segundos); o `sql/053` aplicou em
+    cerca de 4 segundos. Melhoria possível (pacote 5): mandar só os arquivos que ainda não estão no `deploy_sql`.
+- **Por quê:** auditoria "pente fino" de 19/10/2026 (#155: A-02 e A-04 eram P2). Quem sabia o telefone e o horário de
+  outro paciente cancelava ou remarcava a consulta dele, e o banco aceitava marcar no passado, colado em outra consulta e
+  com qualquer duração.
+- **Descartado:** aceitar o telefone escrito pela IA quando a pessoa diz que a consulta é de outra pessoa (qualquer um
+  mexeria na consulta de qualquer um); a duração da IA; `SET` sem `LOCAL` (ficaria valendo na conexão do n8n depois do
+  arquivo).
+- **Situação:** vigente. Completa a DEC-018 (o telefone vem do WhatsApp) e a DEC-104 (remarcação).
+- **Código antigo:** —
+- **Origem:** plano do pacote 3 de 20/10/2026 (perguntas 2 a 4, aprovadas pelo Jean); #155; pedido do Jean sobre o #165.
+- **Mapa:** [atendimento](mapa/atendimento.md), [jornadas](mapa/jornadas.md), [sistema](mapa/sistema.md)
+
+### DEC-123
+**Aviso à equipe que não saiu, uma retomada por mensagem, lembrete com 3 tentativas e a mesma regra do "parar"**
+- **Data:** 20/10/2026.
+- **Decisão:**
+  - **aviso que não saiu (A-05, pergunta 1):** quando o WhatsApp de aviso da clínica não recebe, a IA **não** diz que a
+    equipe foi avisada: passa o telefone da recepção (`numero_reserva`, o mesmo que o prompt já usa para "falar com uma
+    pessoa") e, na urgência, também o de urgência, e continua respondendo. Sem nenhum dos dois, diz que a equipe vai ver a
+    conversa, sem prazo. A nota na conversa diz que o aviso não saiu (e não cala a IA), e o Telegram avisa, como antes.
+    Usamos o `numero_reserva` e não o `telefone` do cadastro, que é o contato do contrato;
+  - **uma retomada por mensagem (A-03):** antes de redigir, a retomada reserva a conversa e a última mensagem da IA no banco
+    (`rx_retomada_reservar`, `estado_workflows` `10_retomada`, 3 dias): só a primeira segue. Antes de enviar, confere de novo
+    que a última mensagem ainda é a mesma;
+  - **lembrete (A-12, pergunta 5):** até 3 tentativas (uma por rodada de 10 minutos, `agendamentos.lembrete_tentativas`); na
+    3ª, o lembrete é dado como tratado e o Telegram avisa, 1 vez por dia por clínica. A oferta de vaga que não sai entra em
+    `vagas_recusadas` da pessoa e vai para a próxima da fila;
+  - **a mesma regra do "parar" (A-07, pergunta 6):** a retomada do 10 usa a regra do 11 e do 14 (palavra solta só como
+    mensagem curta; "marcar para sexta" não para). O `verificar.mjs` confere que as três são iguais e testa frases dos dois
+    lados (parte da #82);
+  - **SAIR com só a pesquisa (A-09):** a instrução do SAIR entra no prompt sempre que o 14 pode mandar algo (retorno,
+    reativação ou o convite do Google), e o `nao_contatar` grava também com só o recurso de pesquisa;
+  - **erro interno do Reservio (A-11):** a falha interna da rodada do 12 fica gravada na integração (`status` e
+    `ultimo_erro`, que o painel mostra) e avisa o Telegram quando a integração passa a "erro", como os outros erros.
+- **Por quê:** auditoria "pente fino" de 19/10/2026 (#156: A-05 e A-03 eram P2). A IA dizia "a equipe foi avisada" com o
+  aviso perdido e ficava muda; retomadas repetidas à noite chegavam juntas às 9:05.
+- **Descartado:** o `telefone` do cadastro como telefone da clínica (é o do contrato); tentar o lembrete sem fim.
+- **Situação:** vigente. Completa a DEC-018.
+- **Código antigo:** —
+- **Origem:** plano do pacote 3 de 20/10/2026 (perguntas 1, 5 e 6, aprovadas pelo Jean); #156.
+- **Mapa:** [atendimento](mapa/atendimento.md), [jornadas](mapa/jornadas.md)
 
 ---
 
