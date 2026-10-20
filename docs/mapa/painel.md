@@ -87,7 +87,7 @@ flowchart LR
 | Horários › Médicos | Tipos de consulta (com o link de pagamento do tipo, opcional) e grade do médico | `agenda_tipo_salvar`, `agenda_tipo_ativo`, `agenda_grade_medico_salvar` | `tipos_consulta`, `grade_medicos` |
 | Horários › Pagamento | Mandar o link depois de marcar, link geral, frase que vai junto, mandar também no lembrete (todos os planos, tudo desligado por padrão; DEC-091) | `salvar` | `cadastro.func_pagamento_link`, `pagamento_link`, `pagamento_texto`, `pagamento_no_lembrete` |
 | Horários › Pagamento | Valor padrão da consulta (DEC-092) | `salvar` | `cadastro.pagamento_valor_padrao` |
-| Horários › Pagamento | Asaas da clínica: situação, conectar (chave + "li e concordo" dos Termos v5; o 32 ainda aceita a v4) e desconectar (DEC-092, DEC-097) | 32: `situacao`, `conectar`, `desconectar` | `integracoes_pagamento`, `aceites_documentos` (a chave nunca volta ao navegador) |
+| Horários › Pagamento | Asaas da clínica: situação, conectar (chave + "li e concordo" dos Termos v6; o 32 ainda aceita a v5, DEC-113) e desconectar (DEC-092, DEC-097) | 32: `situacao`, `conectar`, `desconectar` | `integracoes_pagamento`, `aceites_documentos` (a chave nunca volta ao navegador) |
 | Horários › Médicos | Valor de cada tipo de consulta (cobrado pelo Asaas; DEC-092) | `agenda_tipo_salvar` | `tipos_consulta.valor` |
 | Horários › Perguntas | Listar, criar, editar, ativar/desativar | `agenda_preconsulta_listar`, `agenda_pergunta_salvar`, `agenda_pergunta_ativo` | `perguntas_preconsulta` (só fora do Essencial) |
 | Horários › Feriados | Ver e salvar cidade, facultativos e exceções | `agenda_feriados_ver`, `agenda_feriados_salvar` | `feriados_config`, `feriados_regras`, `pascoa` (lista de municípios em `assets/municipios/`) |
@@ -164,7 +164,9 @@ flowchart TD
   E -->|entrar| C2[Código no e-mail]
   C2 -->|entrar_codigo| P
   E -->|Criar senha / Esqueci| C3[Código no e-mail]
-  C1 & C3 -->|senha_nova + Termos v5| P
+  C1 & C3 -->|senha_nova + Termos v6| P
+  P -->|termos_estado| TA{Termos vigentes aceitos?}
+  TA -->|não| TT[Termos atualizados:<br/>Li e aceito ou Depois] -->|termos_aceitar| P
 ```
 
 | Ação | Quem trata | O que faz |
@@ -173,10 +175,12 @@ flowchart TD
 | `entrar_codigo` | `rx_painel` | Confere o código (5 erros e cai); abre a sessão (8 horas, 2 sem uso) e, com "Lembrar este aparelho", devolve a lembrança. E-mail "Novo acesso". |
 | `senha_pedir` | `rx_painel_preparar` | "Criar senha" e "Esqueci a senha" pelo e-mail digitado. Responde igual para e-mail que não existe (com um desafio que não vale). E-mail em duas clínicas: recusa com mensagem. |
 | `senha_pedir_link` | `rx_painel_preparar` | A faixa "Crie sua senha" do link antigo: o código vai para o e-mail do cadastro da clínica do link. |
-| `senha_nova` | `rx_painel` | Senha de 10 caracteres ou mais + o código. Sem os Termos v5 aceitos, pede o "li e aceito" antes de gastar o código; grava o aceite (IP e navegador). Encerra as outras sessões e lembranças. A primeira senha troca o token do painel (o link antigo para) e avisa o Jean no Telegram (Painel). |
+| `senha_nova` | `rx_painel` | Senha de 10 caracteres ou mais + o código. Sem os Termos vigentes (ou a versão anterior que a página ainda mostra, `rx_termos_vigente`, `sql/050`) aceitos, pede o "li e aceito" antes de gastar o código; grava o aceite (IP e navegador). Encerra as outras sessões e lembranças. A primeira senha troca o token do painel (o link antigo para) e avisa o Jean no Telegram (Painel). |
 | `retomar` | `rx_painel` | Aparelho lembrado: entra sem senha e código e a lembrança muda. Folga de 24 horas, só do mesmo tipo de aparelho; fora disso é cópia (desliga e manda e-mail). Conta com 10 senhas erradas na última hora: pede o código. |
 | `lembranca_usada` | `rx_painel` | A página guardou a lembrança nova: a anterior deixa de valer. |
 | `sair` | `rx_painel` | Encerra a sessão; com `esquecer`, desliga a lembrança. |
+| `termos_estado` | `rx_painel` → `rx_painel_termos` | Desde o `sql/050` (DEC-113): o painel pergunta ao abrir se a clínica já aceitou os Termos vigentes (2026-10-v6). Se não, devolve `pendente`, o link e a data em que passam a valer para quem já é cliente (20/11/2026); depois dessa data, grava o aceite tácito (cláusula 20.4, `uso_apos_vigencia`) uma vez e não pergunta mais. |
+| `termos_aceitar` | `rx_painel` | "Li e aceito" da tela "Termos atualizados": grava a versão vigente em `aceites_documentos` (`painel_nova_versao`, IP e navegador inteiro) e no `painel_registro` (`termos_aceitos`). Recusa sem a caixa marcada ou com outra versão. |
 
 Limites: 5 tentativas erradas do mesmo IP em 15 minutos bloqueiam o IP por 15 minutos; códigos: 1 por minuto, 3 por hora
 e 10 por dia por pessoa, 10 por hora por IP. O 29 não guarda execuções; os e-mails vão só para o e-mail que está no banco.
@@ -237,3 +241,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-102](../decisoes.md#dec-102) · Plano numa regra só (rx_plano): vazio ou desconhecido é Essencial; descer desliga os botões do Gestão
 - [DEC-103](../decisoes.md#dec-103) · Botão "Agenda por médico": o modo médicos só liga com ele; quem já usava foi ligado
 - [DEC-107](../decisoes.md#dec-107) · Termos novos para quem já é cliente: aceite no painel, com data e IP
+- [DEC-113](../decisoes.md#dec-113) · Termos v6 e Política v15: equipe no mesmo número, aceite no painel e Google Analytics com aceite

@@ -175,7 +175,7 @@ flowchart LR
   W29 --> PO{Porteiro}
   PO -->|entrar, senha_pedir, senha_pedir_link| PR[rx_painel_preparar]
   PR -->|código| RE[Resend: código no e-mail do banco] --> EN[rx_painel_envio]
-  PO -->|entrar_codigo, senha_nova, retomar, lembranca_usada, sair| RP[rx_painel]
+  PO -->|entrar_codigo, senha_nova, retomar, lembranca_usada, sair,<br/>termos_estado, termos_aceitar| RP[rx_painel]
   RP -->|aviso| RE2[Resend: novo acesso, senha, aparelho bloqueado]
   RP -->|primeira senha| TG[02 Telegram: Painel]
   RP -.sessão.-> PAI
@@ -184,10 +184,10 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| Painel | 29 (`/painel-entrada`) | `{acao, dados}` com `x-rxsync-origem` e, para sair, a sessão em `x-rxsync-painel`. Lista fechada de 8 ações. O Porteiro tira de `dados` as chaves que começam com "_" e põe o navegador inteiro (`_ua`) só no `senha_nova`, para o aceite. |
+| Painel | 29 (`/painel-entrada`) | `{acao, dados}` com `x-rxsync-origem` e, para sair, a sessão em `x-rxsync-painel`. Lista fechada de 10 ações (desde o `sql/050`, DEC-113, `termos_estado` e `termos_aceitar`, com a sessão). O Porteiro tira de `dados` as chaves que começam com "_" e põe o navegador inteiro (`_ua`) no `senha_nova` e no `termos_aceitar`, para o aceite. |
 | 29 | `rx_painel_preparar` | Confere e-mail e senha (ou o token do link antigo, na faixa "Crie sua senha"), os limites e devolve o desafio e o e-mail do código, montado no banco. |
 | 29 | Resend | O código e os avisos vão só para `$json.r.email_codigo.para` e `$json.r.email_aviso.para` (o e-mail que está no banco; o `verificar.mjs` confere). Se o código não saiu, `rx_painel_envio` o cancela. |
-| 29 | `rx_painel` | Código, senha nova (com os Termos v5), aparelho lembrado e sair. A primeira senha troca o `token_autoedicao` (o link antigo para) e manda "criou a senha" ao Telegram (categoria Painel). |
+| 29 | `rx_painel` | Código, senha nova (com os Termos vigentes, `rx_termos_vigente`, `sql/050`), aparelho lembrado, sair e os Termos novos para quem já é cliente (`termos_estado`, `termos_aceitar`, DEC-113). A primeira senha troca o `token_autoedicao` (o link antigo para) e manda "criou a senha" ao Telegram (categoria Painel). |
 | 12, 13, 23, 24, 32 | `rx_painel_token` | Sessão (ou token do link antigo) → o token da clínica. A sessão vale 8 horas, 2 sem uso, e cai quando a pessoa sai, troca a senha, a Central encerra os acessos ou o painel fecha (o 25 e o 31 apagam o token). |
 
 ## Pontos de atenção
@@ -228,3 +228,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-101](../decisoes.md#dec-101) · Sem checagem pública de e-mail na contratação
 - [DEC-105](../decisoes.md#dec-105) · Exclusões do titular ficam no fim do contrato; data do aceite num formato só; vaga da fila limpa
 - [DEC-107](../decisoes.md#dec-107) · Termos novos para quem já é cliente: aceite no painel, com data e IP
+- [DEC-113](../decisoes.md#dec-113) · Termos v6 e Política v15: equipe no mesmo número, aceite no painel e Google Analytics com aceite

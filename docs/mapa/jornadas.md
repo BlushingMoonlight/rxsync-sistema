@@ -284,9 +284,10 @@ Só anotações; nada foi corrigido.
 2. **Exportação dos dados no fim do contrato.** O e-mail de cancelamento do 31 diz que os dados "ficam guardados 15
    dias para exportação (cláusula 19.2)" e a política de privacidade fala em CSV ou JSON, mas não achei fluxo de
    exportação no código; e o cancelamento apaga o `token_autoedicao`, então a clínica perde o painel no mesmo dia.
-3. **Nova versão dos termos: a tela "Termos atualizados" ainda não existe.** O caminho está escrito (DEC-107): e-mail com
-   30 dias, aceite no painel com data e IP em `aceites_documentos` (como o da v5, na criação da senha). A tela é feita
-   junto da primeira versão nova (v6).
+3. **Termos atualizados (DEC-113, `sql/050`).** Desde a v6, o painel pergunta ao abrir (`termos_estado`) e mostra "Termos
+   atualizados" a quem ainda não aceitou; o aceite vai para `aceites_documentos` com data, IP e navegador. Antes da
+   vigência (20/11/2026) dá para deixar para depois; depois dela, o uso grava o aceite tácito (cláusula 20.4). Quem não
+   abre o painel só tem o aceite tácito registrado quando abrir: o e-mail do Jean continua sendo o aviso de 30 dias.
 4. **Quem cuida do que na cobrança do teste.** A cobrança do teste é criada pelo 30 a partir do aviso do 25, o pagamento
    é marcado pelo 30 e a religação é do 25 (de hora em hora): entre pagar e voltar ao ar pode passar até 1 hora.
 5. **Duas formas de achar o paciente.** Agenda e IA (nome com acento) e aba Pacientes (sem acento) podem criar dois
@@ -306,3 +307,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-047](../decisoes.md#dec-047) · Como mudar a Política e os Termos
 - [DEC-104](../decisoes.md#dec-104) · A IA dos pacientes remarca a mesma consulta (remarcar_agendamento)
 - [DEC-107](../decisoes.md#dec-107) · Termos novos para quem já é cliente: aceite no painel, com data e IP
+- [DEC-113](../decisoes.md#dec-113) · Termos v6 e Política v15: equipe no mesmo número, aceite no painel e Google Analytics com aceite

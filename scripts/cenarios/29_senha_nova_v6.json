@@ -1,0 +1,53 @@
+{
+  "_sobre": "Workflow 29: a clínica cria a senha (aceitando os Termos v6, sql/050). Esperado: sessão aberta, aceite gravado com IP e navegador, token do painel trocado (o link antigo para), e-mail de \"Senha criada\" e o aviso no Telegram. (antes: psql -f scripts/cenarios/29_painel_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "senha_nova",
+        "dados": {
+          "desafio": "fafafafafafafafafafafafafafafafafafafafafafafafa",
+          "codigo": "654321",
+          "senha": "uma-senha-boa-1",
+          "aceite_termos": true,
+          "versao_termos": "2026-10-v6",
+          "_ua": "falso"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.9"
+      }
+    }
+  ],
+  "simular": {
+    "Mandar código por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Mandar aviso por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Notificar (entrada do painel)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "\"primeira\":true",
+    "Mandar aviso por e-mail",
+    "Notificar (entrada do painel)",
+    "\"token_novo\":true,\"aceite\":\"painel_senha\",\"ip\":\"10.0.0.9\",\"navegador_inteiro\":true,\"link_antigo\":null"
+  ],
+  "_nao_espera": [
+    "uma-senha-boa-1"
+  ],
+  "_depois_sql": "SELECT (SELECT token_autoedicao <> 'PnlNabcdefghijkmnopqrstuvwxy' FROM cadastro WHERE cliente_id = 'CLI-PNL-N') AS token_novo, a.contexto AS aceite, a.ip, a.user_agent LIKE 'Mozilla/5.0 (Macintosh%' AS navegador_inteiro, rx_painel_token(NULL, 'PnlNabcdefghijkmnopqrstuvwxy') AS link_antigo FROM aceites_documentos a WHERE a.cliente_id = 'CLI-PNL-N' AND a.versao = '2026-10-v6'"
+}
