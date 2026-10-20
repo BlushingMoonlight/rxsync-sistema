@@ -2579,6 +2579,14 @@
       }
     },
     {
+      "id": "1c79191d-d30a-4803-bc93-26f92198f6ea",
+      "name": "remarcar_agendamento",
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.5,
+      "position": [
+        1952,
+        720
+      ],
       "parameters": {
         "descriptionType": "manual",
         "toolDescription": "Remarca uma consulta confirmada do paciente: muda o horário da MESMA consulta (o pagamento e o link já enviado continuam valendo, e os lembretes recomeçam). Informe o início exato da consulta atual (do lembrete ou da conversa) e o novo horário, que veio de horarios_livres. O telefone ajuda a localizar, mas pode ir vazio. O médico e o tipo de consulta continuam os mesmos. Retorna resultado = número da consulta (remarcada), ou 'conflito', 'fora_da_grade', 'feriado', 'nao_encontrado', 'mais_de_uma' (há mais de uma consulta nesse horário), 'ja_passou', 'horario_passado', 'mesmo_horario', 'integracao' (use criar_agendamento e cancelar_agendamento), 'medico_invalido' ou 'desligado'.",
@@ -2588,14 +2596,6 @@
           "queryReplacement": "={{ [ $('Ler cadastro').first().json.cliente_id, $fromAI('telefone_paciente', 'Telefone do paciente que quer remarcar, ou texto vazio se a pessoa não informou', 'string', ''), $('Webhook').first().json.body.conversation.id, $fromAI('inicio_atual', 'Início exato da consulta que vai mudar, ISO 8601 com o fuso da clínica', 'string'), $fromAI('inicio', 'Novo início, ISO 8601 exatamente como veio de horarios_livres (com o fuso)', 'string'), $fromAI('fim', 'Novo fim, ISO 8601 exatamente como veio de horarios_livres (com o fuso)', 'string', ''), $('Ler cadastro').first().json.fuso_horario || 'America/Sao_Paulo', ($('Ler cadastro').first().json.func_feriados ?? 'SIM'), ($('Ler cadastro').first().json.func_agendamento ?? 'SIM') ] }}"
         }
       },
-      "id": "1c79191d-d30a-4803-bc93-26f92198f6ea",
-      "name": "remarcar_agendamento",
-      "type": "n8n-nodes-base.postgresTool",
-      "typeVersion": 2.5,
-      "position": [
-        1952,
-        720
-      ],
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",

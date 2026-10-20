@@ -100,17 +100,17 @@
         200,
         0
       ],
-      "credentials": {
-        "postgres": {
-          "id": "y4Xsufqpm5xfLr96",
-          "name": "Postgres RXSync"
-        }
-      },
       "parameters": {
         "operation": "executeQuery",
         "query": "-- Token do GitHub (config_segredos.deploy_token, o secret DEPLOY_TOKEN). Errado = aviso no Telegram e nada roda (DEC-106).\nSELECT EXISTS (SELECT 1 FROM config_segredos WHERE nome = 'deploy_token' AND valor = $1::text AND $1::text <> '') AS ok;",
         "options": {
           "queryReplacement": "={{ [ String(($json.headers || {})['x-deploy-token'] || '') ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
         }
       }
     },
@@ -153,11 +153,11 @@
       "name": "Buscar chaves do GitHub",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
       "position": [
         600,
         -100
       ],
-      "onError": "continueRegularOutput",
       "parameters": {
         "url": "https://token.actions.githubusercontent.com/.well-known/jwks",
         "options": {
@@ -320,21 +320,21 @@
       "name": "Avisar hoje?",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
       "position": [
         1200,
         -300
       ],
-      "onError": "continueRegularOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {},
+        "query": "-- Sem Web Crypto no n8n (DEC-108): o SQL entra só com o DEPLOY_TOKEN e o Telegram avisa UMA vez por dia (dia de Brasília).\n-- A marca do dia fica em estado_workflows ('00_aviso'); as de mais de 3 dias saem aqui mesmo. Sempre devolve uma linha.\nWITH limpa AS (\n  DELETE FROM estado_workflows WHERE workflow = '00_aviso' AND atualizado_em < now() - interval '3 days'\n), marca AS (\n  INSERT INTO estado_workflows (workflow, chave) VALUES ('00_aviso', 'sem_webcrypto|' || to_char(now() AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD'))\n  ON CONFLICT (workflow, chave) DO NOTHING RETURNING 1\n)\nSELECT EXISTS (SELECT 1 FROM marca) AS avisar;"
+      },
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "parameters": {
-        "operation": "executeQuery",
-        "options": {},
-        "query": "-- Sem Web Crypto no n8n (DEC-108): o SQL entra só com o DEPLOY_TOKEN e o Telegram avisa UMA vez por dia (dia de Brasília).\n-- A marca do dia fica em estado_workflows ('00_aviso'); as de mais de 3 dias saem aqui mesmo. Sempre devolve uma linha.\nWITH limpa AS (\n  DELETE FROM estado_workflows WHERE workflow = '00_aviso' AND atualizado_em < now() - interval '3 days'\n), marca AS (\n  INSERT INTO estado_workflows (workflow, chave) VALUES ('00_aviso', 'sem_webcrypto|' || to_char(now() AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD'))\n  ON CONFLICT (workflow, chave) DO NOTHING RETURNING 1\n)\nSELECT EXISTS (SELECT 1 FROM marca) AS avisar;"
       }
     },
     {
