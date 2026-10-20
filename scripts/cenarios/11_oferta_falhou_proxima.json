@@ -1,0 +1,21 @@
+{
+  "_sobre": "Workflow 11, oferta de vaga (A-12, DEC-123): a oferta ao Caio (fila 9711) não saiu. Esperado: ele volta a aguardar com a vaga em vagas_recusadas, e a próxima rodada oferece à próxima pessoa. (antes: psql -f scripts/cenarios/10_agenda_dados.sql)",
+  "inicio": "Devolver à fila",
+  "itens": [
+    {
+      "error": "falhou"
+    }
+  ],
+  "ate": "Devolver à fila",
+  "fixos": {
+    "Montar oferta": [
+      {
+        "fila_id": 9711
+      }
+    ]
+  },
+  "_espera": [
+    "Banco depois: [{\"status\":\"aguardando\",\"recusadas\":1}]"
+  ],
+  "_depois_sql": "SELECT status, cardinality(vagas_recusadas) AS recusadas FROM fila_espera WHERE id = 9711"
+}

@@ -602,5 +602,47 @@ if (/DELETE FROM pacientes_exclusoes/.test(ultimaFuncao('rx_clinica_apagar'))) e
   const yml = fs.existsSync('.github/workflows/publicar.yml') ? fs.readFileSync('.github/workflows/publicar.yml', 'utf8') : '';
   if (yml && !/^\s*id-token:\s*write\s*$/m.test(yml)) erro('.github/workflows/publicar.yml: falta "id-token: write" (a prova do GitHub para o workflow 00, DEC-106)');
 }
+// IA da agenda (DEC-122, #155): as ferramentas do 10 que acham uma consulta usam o telefone do WhatsApp (Webhook), nunca um
+// telefone escrito pela IA ($fromAI); o criar e o remarcar passam pelas regras da agenda no banco (rx_agenda_regras).
+{
+  const dez = lidos.find(x => /^10 - /.test(x.w.name));
+  if (dez) {
+    const no = nome => dez.w.nodes.find(n => n.name === nome);
+    for (const nome of ['cancelar_agendamento', 'remarcar_agendamento', 'confirmar_presenca']) {
+      const n = no(nome);
+      if (n && /\$fromAI\(\s*'telefone/.test(JSON.stringify(n.parameters))) erro(`${dez.f}: "${nome}" acha a consulta pelo telefone do WhatsApp (Webhook), nunca pelo que a IA escreveu (DEC-122)`);
+    }
+    if (no('criar_agendamento') && !/rx_agenda_regras\(/.test(no('criar_agendamento').parameters.query || '')) erro(`${dez.f}: o criar_agendamento passa pela rx_agenda_regras (DEC-122)`);
+    if (ultimaFuncao('rx_agenda_remarcar') && fs.existsSync('sql/054_ia_agenda_regras.sql') && !/rx_agenda_regras\(/.test(ultimaFuncao('rx_agenda_remarcar'))) erro('sql/: a última rx_agenda_remarcar passa pela rx_agenda_regras (DEC-122)');
+  }
+}
+// Regra do "parar" (DEC-123, #82): a mesma nos workflows 10 (retomada), 11 (pesquisa) e 14 (avisos), com as frases de prova.
+{
+  const blocos = [];
+  for (const num of ['10', '11', '14']) {
+    const x = lidos.find(y => y.w.name.startsWith(num + ' - '));
+    if (!x) continue;
+    const cod = x.w.nodes.map(n => n.parameters?.jsCode || '').find(c => c.includes('const PARAR_SO'));
+    const linhas = cod ? cod.split('\n').filter(l => /^const (_txt|PARAR_SO|PARAR_FRASE|_pediuParar) =/.test(l)) : [];
+    if (linhas.length !== 4) { erro(`${x.f}: falta a regra do "parar" (_txt, PARAR_SO, PARAR_FRASE e _pediuParar; DEC-123)`); continue; }
+    blocos.push([x.f, linhas.join('\n')]);
+  }
+  if (new Set(blocos.map(b => b[1])).size > 1) erro(`a regra do "parar" é diferente em: ${blocos.map(b => b[0]).join(', ')} (tem de ser igual nos três; DEC-123)`);
+  if (blocos.length) {
+    const pediu = new Function(blocos[0][1] + '\nreturn _pediuParar;')();
+    for (const t of ['SAIR', 'Pare', 'quero sair por favor', 'pare de me mandar mensagem', 'Não quero mais receber', 'me tire da lista'])
+      if (!pediu(t)) erro(`regra do "parar": "${t}" tinha de parar (DEC-123)`);
+    for (const t of ['pode marcar para sexta?', 'não quero esse horário', 'consulta para minha mãe', 'quero entrar na lista de espera', 'para quando tem horário?'])
+      if (pediu(t)) erro(`regra do "parar": "${t}" não pode parar (DEC-123)`);
+  }
+}
+// SQL novo falha rápido em vez de travar a agenda (DEC-122, decisão do Jean de 20/10/2026): do sql/054 em diante, os
+// primeiros comandos são SET LOCAL lock_timeout = '5s' e SET LOCAL statement_timeout (até 5 minutos).
+for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}_.*\.sql$/.test(x) && Number(x.slice(0, 3)) >= 54) : []) {
+  const cmds = fs.readFileSync(path.join('sql', x), 'utf8').split('\n').filter(l => l.trim() && !l.trim().startsWith('--'));
+  const st = (cmds[1] || '').match(/^SET LOCAL statement_timeout = '(\d+)(s|min)';$/);
+  if (cmds[0] !== "SET LOCAL lock_timeout = '5s';" || !st || Number(st[1]) * (st[2] === 'min' ? 60 : 1) > 300)
+    erro(`sql/${x}: os dois primeiros comandos são SET LOCAL lock_timeout = '5s'; e SET LOCAL statement_timeout = '60s'; (até 5 minutos; DEC-122)`);
+}
 console.log(erros ? `${erros} problema(s).` : `Tudo certo (${nomes.size} workflows).`);
 process.exit(erros ? 1 : 0);

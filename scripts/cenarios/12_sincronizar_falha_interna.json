@@ -1,0 +1,38 @@
+{
+  "_sobre": "Workflow 12, rodada automática (A-11, DEC-123): o Reservio devolve uma consulta vazia e o código quebra no meio (falha interna). Esperado: a integração fica com status erro e o ultimo_erro gravado, e o Telegram é avisado (a integração passou de ok a erro). (antes: psql -f scripts/cenarios/10_agenda_dados.sql)",
+  "inicio": "Sincronizar",
+  "itens": [
+    {
+      "cliente_id": "ag",
+      "plataforma": "reservio",
+      "business_id": "b1",
+      "token": "t",
+      "status": "ok",
+      "fuso": "America/Sao_Paulo",
+      "ordem": "-updatedAt"
+    }
+  ],
+  "seguir": true,
+  "simular": {
+    "Notificar (integração)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "http": {
+    "GET https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          null
+        ]
+      }
+    }
+  },
+  "_espera": [
+    "Notificar (integração)",
+    "Banco depois: [{\"status\":\"erro\",\"interna\":true}]"
+  ],
+  "_depois_sql": "SELECT status, ultimo_erro LIKE 'falha interna:%' AS interna FROM integracoes_agenda WHERE cliente_id = 'ag'"
+}

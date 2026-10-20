@@ -1,0 +1,52 @@
+{
+  "_sobre": "Workflow 10, acionar_equipe (A-05, DEC-123): o WhatsApp de aviso da clínica não recebeu (a Evolution não devolveu o id). Esperado: a IA ouve que o aviso NÃO saiu e recebe o telefone da recepção; a nota na conversa não começa com \"🔔 Equipe acionada\" (a IA não fica em silêncio); o Telegram é avisado.",
+  "inicio": "Montar aviso da equipe",
+  "itens": [
+    {
+      "body": {
+        "tipo": "atendimento",
+        "motivo": "Quer falar com a recepção",
+        "nome_paciente": "Bia",
+        "conta_id": 1,
+        "conversa_id": 5002,
+        "telefone_paciente": "+5511987654321",
+        "cliente_id": "ag",
+        "nome_clinica": "Clínica Teste",
+        "instancia": "ag",
+        "whatsapp_alerta": "11988887777",
+        "pausa_horas": "",
+        "telefone_clinica": "(11) 3333-4444",
+        "telefone_urgencia": "192",
+        "teste": false
+      }
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Avisar equipe no WhatsApp": [
+      {
+        "error": "falhou"
+      }
+    ],
+    "Registrar na conversa": [
+      {
+        "id": 1
+      }
+    ],
+    "Notificar (aviso não chegou)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"aviso_enviado\":false",
+    "telefone da recepção: (11) 3333-4444",
+    "⚠️ Aviso à equipe NÃO saiu",
+    "webhook/notificar"
+  ],
+  "_nao_espera": [
+    "🔔 Equipe acionada",
+    "\"aviso_enviado\":true"
+  ]
+}

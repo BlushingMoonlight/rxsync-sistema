@@ -1,0 +1,52 @@
+{
+  "_sobre": "Workflow 10, acionar_equipe: o aviso chegou à equipe (a Evolution devolveu o id). Esperado: aviso_enviado true e a nota \"🔔 Equipe acionada\" (a IA fica em silêncio pela pausa), sem Telegram.",
+  "inicio": "Montar aviso da equipe",
+  "itens": [
+    {
+      "body": {
+        "tipo": "atendimento",
+        "motivo": "Quer falar com a recepção",
+        "nome_paciente": "Bia",
+        "conta_id": 1,
+        "conversa_id": 5002,
+        "telefone_paciente": "+5511987654321",
+        "cliente_id": "ag",
+        "nome_clinica": "Clínica Teste",
+        "instancia": "ag",
+        "whatsapp_alerta": "11988887777",
+        "pausa_horas": "",
+        "telefone_clinica": "(11) 3333-4444",
+        "telefone_urgencia": "192",
+        "teste": false
+      }
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Avisar equipe no WhatsApp": [
+      {
+        "key": {
+          "id": "ABC"
+        }
+      }
+    ],
+    "Registrar na conversa": [
+      {
+        "id": 1
+      }
+    ],
+    "Notificar (aviso não chegou)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"aviso_enviado\":true",
+    "🔔 Equipe acionada"
+  ],
+  "_nao_espera": [
+    "webhook/notificar",
+    "NÃO saiu"
+  ]
+}
