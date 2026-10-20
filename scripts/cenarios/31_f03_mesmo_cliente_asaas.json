@@ -1,0 +1,67 @@
+{
+  "_sobre": "Workflow 31 (F-03, DEC-120): duas clínicas com o mesmo cliente do Asaas (mesmo CPF/CNPJ); só a A tem cobrança vencida (externalReference CLI-A). Esperado: só a A recebe o aviso de atraso; a B não.",
+  "inicio": "Decidir",
+  "ate": "Decidir",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Config": [
+      {
+        "api": "https://api-sandbox.asaas.com/v3"
+      }
+    ],
+    "Cobranças vencidas": [
+      {
+        "data": [
+          {
+            "id": "pay_a1",
+            "customer": "cus_x",
+            "externalReference": "CLI-A",
+            "dueDate": "2026-09-01",
+            "value": 299,
+            "invoiceUrl": "https://sandbox.asaas.com/i/pay_a1"
+          }
+        ],
+        "hasMore": false
+      }
+    ],
+    "Ler cadastros": [
+      {
+        "cliente_id": "CLI-A",
+        "status": "Ativo",
+        "ativo": "SIM",
+        "modalidade": "contratado",
+        "nome_exibicao": "Clínica A",
+        "email": "a@clinica.test",
+        "valor_mensal": "299",
+        "asaas_valor": "299",
+        "asaas_assinatura_id": "sub_a",
+        "asaas_cliente_id": "cus_x",
+        "_ciclo": "mensal",
+        "_forma_pagamento": ""
+      },
+      {
+        "cliente_id": "CLI-B",
+        "status": "Ativo",
+        "ativo": "SIM",
+        "modalidade": "contratado",
+        "nome_exibicao": "Clínica B",
+        "email": "a@clinica.test",
+        "valor_mensal": "299",
+        "asaas_valor": "299",
+        "asaas_assinatura_id": "sub_b",
+        "asaas_cliente_id": "cus_x",
+        "_ciclo": "mensal",
+        "_forma_pagamento": ""
+      }
+    ]
+  },
+  "_espera": [
+    "\"cliente_id\":\"CLI-A\"",
+    "\"acao\":\"avisar_suspensao\""
+  ],
+  "_nao_espera": [
+    "\"cliente_id\":\"CLI-B\",\"nome_exibicao\":\"Clínica B\",\"email\":\"a@clinica.test\",\"representante\":\"Clínica B\",\"api\":\"https://api-sandbox.asaas.com/v3\",\"hoje\":\"20"
+  ]
+}

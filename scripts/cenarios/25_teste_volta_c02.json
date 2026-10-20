@@ -1,0 +1,12 @@
+{
+  "_sobre": "Workflow 25 (C-02, DEC-121): teste repetido depois de \"Dados apagados\", numa linha reaproveitada antes do sql/053 (ainda com o go-live antigo). Esperado: o go-live de antes da exclusão não conta; 35 dias do aceite sem ir ao ar = aviso de exclusão por abandono. Depende da hora: só a partir das 8h (Brasília). (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, nome_exibicao, status, ativo, modalidade, data_aceite, data_golive, expurgo_em) VALUES ('CLI-TV', 'tv@clinica.test', 'Clínica TV', 'Em teste', 'NAO', 'teste', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 35, 'YYYY-MM-DD'), '2026-06-01 10:00:00', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 40, 'YYYY-MM-DD'))\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "ate": "Classificar",
+  "_espera": [
+    "\"acao\":\"avisar_expurgo\"",
+    "\"motivo\":\"abandono\""
+  ]
+}

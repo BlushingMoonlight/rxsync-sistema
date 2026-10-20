@@ -169,6 +169,20 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     if (entram('Mensagem nova do paciente?').join() !== 'Seguir?' || saem('Seguir?')[0] !== 'Mensagem nova do paciente?') erro(`${f}: a mensagem só segue pelo "Seguir?" (saída verdadeira) depois da assinatura (DEC-119)`);
     if (entram('Histórico do dono').join() !== 'É mesmo o dono?' || saem('Falar com o assistente do dono?')[0] !== 'Confirmar dono no Chatwoot') erro(`${f}: o assistente de gestão só abre depois do "Confirmar dono no Chatwoot" e do "É mesmo o dono?" (A-01, DEC-119)`);
   }
+  // Pacote 2 (DEC-120 e DEC-121, sql/053): o 25 e o 31 zeram a lista do contrato ao apagar; o 31 confere a resposta do
+  // Asaas ao cancelar e ao trocar o valor (sem parar a rodada); o 30 só responde ao Asaas depois de gravar.
+  {
+    const num = (w.name.match(/^(\d\d) - /) || [])[1];
+    const no = n => w.nodes.find(x => x.name === n) || {};
+    if (['25', '31'].includes(num) && !/rx_cadastro_campos_contrato\(\)/.test(no('Limpar cadastro').parameters?.query || ''))
+      erro(`${f}: o "Limpar cadastro" precisa zerar a lista do contrato (rx_cadastro_campos_contrato, DEC-121)`);
+    if (num === '31') {
+      if (!/asaas_cancelar_falta/.test(no('Marcar cancelado').parameters?.options?.queryReplacement || '')) erro(`${f}: o "Marcar cancelado" precisa gravar o asaas_cancelar_falta quando o Asaas não cancelou (F-02, DEC-120)`);
+      if (no('Atualizar valor no Asaas').onError !== 'continueRegularOutput') erro(`${f}: o "Atualizar valor no Asaas" precisa de "continuar se falhar" (F-05, DEC-120)`);
+      if (!((w.connections['Ler assinatura no Asaas'] || {}).main || []).flat().some(c => c && c.node === 'Pode atualizar?')) erro(`${f}: o valor só muda depois do "Ler assinatura no Asaas" e do "Pode atualizar?" (F-01, DEC-120)`);
+    }
+    if (num === '30' && no('Webhook (Asaas)').parameters?.responseMode !== 'responseNode') erro(`${f}: o "Webhook (Asaas)" só responde depois de gravar (responseNode, F-04, DEC-120)`);
+  }
   // Chat do painel com a sessão de quem conversa (N-02, DEC-119): todo pedido do 13 ao 24 leva o cabeçalho x-rxsync-painel
   // e só manda o token quando não há sessão (pelo WhatsApp). Assim o 24 aplica o papel da pessoa (rx_painel_pode).
   if (/^13 - /.test(w.name)) {
@@ -243,7 +257,9 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     // Quem chama o 32: o 10 (link da IA) e, desde a DEC-099, o 24 (link pedido pela equipe). Ninguém mais.
     if (st.callerPolicy !== 'workflowsFromAList' || String(st.callerIds || '') !== 'E8eqfRbvvWH5c4Cb,StNMIaFCMLq9KHJM') erro(`${f}: o 32 só pode ser chamado pelos workflows 10 e 24 (callerPolicy workflowsFromAList e callerIds = ids do 10 e do 24)`);
     for (const n of w.nodes) {
-      if (/httpRequest/i.test(n.type)) erro(`${f}: o 32 não usa nó HTTP; só o "Falar com o Asaas" fala com o Asaas`);
+      // Única exceção (sql/053, F-07): o aviso interno de pagamento em dobro, pelo /notificar (sem a chave nem dado do paciente).
+      if (/httpRequest/i.test(n.type) && !(n.name === 'Notificar (pago em dobro)' && /\/webhook\/notificar$/.test(n.parameters?.url || '') && !/chave/.test(JSON.stringify(n.parameters))))
+        erro(`${f}: o 32 não usa nó HTTP; só o "Falar com o Asaas" fala com o Asaas (e o "Notificar (pago em dobro)" avisa pelo /notificar)`);
       if (Object.values(n.credentials || {}).some(c => /asaas/i.test(String(c.name || '')))) erro(`${f}: o nó "${n.name}" usa uma credencial do Asaas da RXSync; o 32 usa só a chave da clínica`);
       const cod = String(n.parameters?.jsCode || '');
       if (n.name !== 'Falar com o Asaas' && /helpers\.httpRequest|fetch\(|asaas\.com/.test(cod)) erro(`${f}: só o "Falar com o Asaas" pode chamar o Asaas (achei no "${n.name}")`);

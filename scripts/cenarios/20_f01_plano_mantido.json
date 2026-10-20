@@ -1,0 +1,44 @@
+{
+  "_sobre": "Workflow 20 (F-01, DEC-120): a clínica aceitou no mensal, a cobrança já foi criada no Asaas, e ela aceita de novo no anual à vista antes de pagar. Esperado: o cadastro continua mensal (299); o texto do e-mail (\"Montar corpo do e-mail\", nó Set) não roda no simulador. (antes: psql -c \"SELECT rx_cadastro_novo(jsonb_build_object('email', 'ciclo@clinica.test', 'razao_social', 'Clínica Ciclo', 'status', 'Aceite registrado', 'ativo', 'NAO', 'modalidade', 'contratado', 'plano', 'Essencial', '_ciclo', 'mensal', '_forma_pagamento', 'parcelado', 'valor_mensal', '299', 'asaas_cobranca_em', '2026-10-19', 'asaas_assinatura_id', 'sub_c', 'asaas_valor', '299'))\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "_evento": "aceite",
+        "modalidade": "contratado",
+        "email": "ciclo@clinica.test",
+        "razao_social": "Clínica Volta",
+        "representante_nome": "Ana Volta",
+        "telefone": "41999990000",
+        "plano": "essencial",
+        "_ciclo": "anual",
+        "_forma_pagamento": "avista",
+        "cnpj": "11222333000181",
+        "versao_termos": "2026-10-v6",
+        "aceite_dpa": "SIM",
+        "_tempo_preenchimento_s": 120
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-forwarded-for": "200.100.50.25"
+      }
+    }
+  ],
+  "simular": {
+    "Enviar comprovante": [
+      {
+        "id": "e1"
+      }
+    ],
+    "Notificar (cadastro)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "seguir": true,
+  "_espera": [
+    "\"_ciclo\":\"mensal\",\"valor_mensal\":\"299\""
+  ],
+  "_depois_sql": "SELECT _ciclo, valor_mensal FROM cadastro WHERE email = 'ciclo@clinica.test'"
+}

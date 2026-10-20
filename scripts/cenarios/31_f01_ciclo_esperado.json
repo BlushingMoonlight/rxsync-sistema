@@ -1,0 +1,41 @@
+{
+  "_sobre": "Workflow 31 (F-01, DEC-120): cadastro anual à vista (2.990) com o Asaas em 299. Esperado: atualizar_valor com o ciclo que a assinatura precisa ter (YEARLY), para o \"Pode atualizar?\" conferir no Asaas antes.",
+  "inicio": "Decidir",
+  "ate": "Decidir",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Config": [
+      {
+        "api": "https://api-sandbox.asaas.com/v3"
+      }
+    ],
+    "Cobranças vencidas": [
+      {
+        "data": [],
+        "hasMore": false
+      }
+    ],
+    "Ler cadastros": [
+      {
+        "cliente_id": "CLI-A",
+        "status": "Ativo",
+        "ativo": "SIM",
+        "modalidade": "contratado",
+        "nome_exibicao": "Clínica A",
+        "email": "a@clinica.test",
+        "valor_mensal": "2.990,00",
+        "asaas_valor": "299",
+        "asaas_assinatura_id": "sub_a",
+        "asaas_cliente_id": "cus_x",
+        "_ciclo": "anual",
+        "_forma_pagamento": "avista"
+      }
+    ]
+  },
+  "_espera": [
+    "\"acao\":\"atualizar_valor\"",
+    "\"ciclo_asaas\":\"YEARLY\""
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "_sobre": "Workflow 31 (F-02, DEC-120): a assinatura já não existia no Asaas (404, ex.: cancelada pela fila da exclusão). Esperado: conta como cancelada, sem marca pendente. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, status, ativo, asaas_assinatura_id, cancelar_em) VALUES ('CLI-K', 'k@clinica.test', 'Ativo', 'SIM', 'sub_k', '2026-10-20')\")",
+  "inicio": "Cancelar assinatura no Asaas",
+  "itens": [
+    {
+      "acao": "cancelar",
+      "cliente_id": "CLI-K",
+      "nome_exibicao": "Clínica K",
+      "api": "https://api-sandbox.asaas.com/v3",
+      "asaas_assinatura_id": "sub_k",
+      "asaas_taxa_id": "pay_taxa",
+      "hoje": "2026-10-20",
+      "instancia": "",
+      "apagar_em": "04/11/2026",
+      "cancelar_em": "2026-10-20",
+      "email": "k@clinica.test",
+      "representante": "K"
+    }
+  ],
+  "fixos": {
+    "O que fazer?": [
+      {
+        "acao": "cancelar",
+        "cliente_id": "CLI-K",
+        "nome_exibicao": "Clínica K",
+        "api": "https://api-sandbox.asaas.com/v3",
+        "asaas_assinatura_id": "sub_k",
+        "asaas_taxa_id": "pay_taxa",
+        "hoje": "2026-10-20",
+        "instancia": "",
+        "apagar_em": "04/11/2026",
+        "cancelar_em": "2026-10-20",
+        "email": "k@clinica.test",
+        "representante": "K"
+      }
+    ]
+  },
+  "simular": {
+    "Cancelar assinatura no Asaas": [
+      {
+        "statusCode": 404
+      }
+    ],
+    "Desconectar WhatsApp": [
+      {
+        "statusCode": 200
+      }
+    ],
+    "Enviar cancelamento": [
+      {
+        "id": "e1"
+      }
+    ],
+    "Notificar (cancelado)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "ate": "Notificar (cancelado)",
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Assinatura cancelada no Asaas e assistente desligada.",
+    "\"status\":\"Cancelado\",\"asaas_cancelar_falta\":\"\""
+  ],
+  "_depois_sql": "SELECT status, asaas_cancelar_falta FROM cadastro WHERE cliente_id = 'CLI-K'",
+  "_nao_espera": [
+    "NÃO cancelou"
+  ]
+}

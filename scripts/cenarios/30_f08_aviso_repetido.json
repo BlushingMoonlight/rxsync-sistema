@@ -1,0 +1,42 @@
+{
+  "_sobre": "Workflow 30 (F-08, DEC-120): o mesmo pagamento chega de novo (já tratado). Esperado: o \"Entender evento\" ignora (nada é gravado nem avisado). (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, status, ativo, modalidade, valor_mensal, asaas_valor, asaas_cliente_id) VALUES ('CLI-P', 'p@clinica.test', 'Aceite registrado', 'NAO', 'contratado', '299', '299', 'cus_9')\" -c \"INSERT INTO asaas_eventos_vistos (chave) VALUES ('pay_9|pago')\")",
+  "inicio": "Ler cadastros (pagamento)",
+  "itens": [
+    {
+      "body": {
+        "event": "PAYMENT_RECEIVED",
+        "payment": {
+          "id": "pay_9",
+          "customer": "cus_9",
+          "value": 299,
+          "originalValue": 299,
+          "billingType": "PIX",
+          "externalReference": "CLI-P"
+        }
+      },
+      "headers": {}
+    }
+  ],
+  "fixos": {
+    "Webhook (Asaas)": [
+      {
+        "body": {
+          "event": "PAYMENT_RECEIVED",
+          "payment": {
+            "id": "pay_9",
+            "customer": "cus_9",
+            "value": 299,
+            "originalValue": 299,
+            "billingType": "PIX",
+            "externalReference": "CLI-P"
+          }
+        },
+        "headers": {}
+      }
+    ]
+  },
+  "ate": "Entender evento",
+  "_espera": [
+    "Saída de \"Entender evento\" (0 item(ns))"
+  ]
+}

@@ -665,6 +665,80 @@
           "name": "Postgres RXSync"
         }
       }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8a9ba248-7653-441c-bcb1-b7e94a97efe7",
+              "leftValue": "={{ ($json.r || {}).acao === 'duplicado' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "32045ad0-0f55-4208-84ba-cd79909d2558",
+      "name": "Pago em dobro?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1792,
+        992
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "financeiro"
+            },
+            {
+              "name": "texto",
+              "value": "=⚠️ Consulta paga duas vezes pelo Asaas da clínica (F-07, DEC-120)\n\nClínica: {{ $('Voltar para quem pediu').first().json.cliente_id || '?' }}\nO segundo pagamento ficou como \"duplicado\" e não muda a consulta. Avise a clínica para devolver ao paciente pelo Asaas dela."
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "3512dd92-69ef-46ac-a9f9-58fa1b04e571",
+      "name": "Notificar (pago em dobro)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2016,
+        992
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -957,6 +1031,11 @@
             "node": "Responder ao Asaas",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Pago em dobro?",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -970,6 +1049,18 @@
             "index": 0
           }
         ]
+      ]
+    },
+    "Pago em dobro?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (pago em dobro)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
       ]
     }
   },
