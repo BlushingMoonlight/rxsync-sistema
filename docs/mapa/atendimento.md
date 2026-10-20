@@ -21,12 +21,16 @@ Essencial **ou** o recurso foi liberado para ela pela Central; DEC-063). Os nós
 
 ```mermaid
 flowchart TB
-  CW([Chatwoot: mensagem nova]) --> F{Do paciente e<br/>sem atendente?}
+  CW([Chatwoot: mensagem nova]) --> ASS{Assinatura do<br/>Chatwoot vale?<br/>DEC-119}
+  ASS -->|sim, ou modo observar| F{Do paciente e<br/>sem atendente?}
+  ASS -->|não, modo recusar| PARA[Para aqui<br/>e avisa 1 vez por dia]
   F -->|sim| ANX[Áudio vira texto<br/>foto ou PDF é lido]
   ANX --> ESP[Espera um instante<br/>e junta mensagens]
   ESP --> CAD[Ler cadastro<br/>pela caixa do WhatsApp]
   CAD --> DONO{Número do dono?}
-  DONO -->|sim| W13[Workflow 13]
+  DONO -->|sim, DDD + 8| CONF{Telefone confere<br/>na conversa do Chatwoot?}
+  CONF -->|sim| W13[Workflow 13]
+  CONF -->|não, modo recusar| CONV
   DONO -->|não| CONV[Marcar que conversou]
   CONV --> FR{Dentro da<br/>franquia?}
   FR -->|sim| EQ{Número da equipe?}
@@ -40,7 +44,8 @@ flowchart TB
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| Chatwoot | 10 | Webhook a cada mensagem. Segue só mensagem recebida (`incoming`) em conversa sem atendente humano designado. |
+| Chatwoot | 10 | Webhook da conta, assinado (DEC-119): o "Conferir assinatura" manda ao banco a hora, a assinatura e o corpo cru ("Raw Body"), e a `rx_chatwoot_assinatura` (`sql/052`) confere com o segredo de `config_segredos`, que nunca passa pelo n8n. Modo `observar` (padrão): conta (`estado_workflows`, `10_assinatura`) e segue; modo `recusar`: sem assinatura certa ou com mais de 5 minutos, para aqui (o Chatwoot recebe 200). Aviso no Telegram 1 vez por dia por motivo. Depois, segue só mensagem recebida (`incoming`) em conversa sem atendente humano designado. |
+| 10 | Chatwoot | Mensagem do número do dono (DDD + 8, DEC-034): antes do 13, o "Confirmar dono no Chatwoot" lê a conversa (credencial do bot) e confere o telefone de lá com o `dono_whatsapp` (A-01). Não bateu: no modo recusar, segue como paciente; no modo observar, segue para o 13 e avisa (1 vez por dia). |
 | 10 | OpenAI | Áudio é transcrito (Whisper). Foto ou PDF de até 8 MB é lido só fora do Essencial e com `func_documentos` ligado; o resultado vira nota interna na conversa e linha em `documentos_recebidos`. |
 | 10 | Chatwoot | Relê a conversa depois de uma espera curta: se chegou mensagem mais nova, esta execução para e a próxima responde ao conjunto. |
 | 10 | `cadastro` | Acha a clínica pelo `inbox_id` da conversa com `ativo = 'SIM'`. Sem linha, a IA não responde. |
@@ -149,12 +154,12 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| Painel ou 10 | 13 (`/assistente-dono`) | `token_autoedicao`, a mensagem e o histórico. Recusa no Essencial, com o assistente desligado ou com a conta pausada (Suspenso, Teste encerrado, Cancelado). |
+| Painel ou 10 | 13 (`/assistente-dono`) | Pelo painel, a sessão de quem conversa (cabeçalho `x-rxsync-painel`); pelo 10, o `token_autoedicao`. Mais a mensagem e o histórico. Recusa no Essencial, com o assistente desligado ou com a conta pausada (Suspenso, Teste encerrado, Cancelado). |
 | 13 | `uso_mensagens` | Limite diário de perguntas (`dono_limite_dia`, vazio = 60); cada resposta soma 1 na coluna `dono`. |
-| Agente do dono | 24 (`/autoedicao`) | Leitura: `ver_agenda`, `ver_grade`, `ver_resultados`, `ver_documentos`, `ver_lista_espera`, `ver_avaliacoes`, `ver_assinatura`, `ver_paciente` (só leitura). |
+| Agente do dono | 24 (`/autoedicao`) | Pelo painel, com a sessão de quem conversa e **sem o token** (DEC-119): o 24 aplica o papel da pessoa (`rx_painel_pode`) e o registro grava a pessoa (`via: assistente`); a equipe recebe "só o dono" no `ver_assinatura`. Pelo WhatsApp, com o token, como antes. Leitura: `ver_agenda`, `ver_grade`, `ver_resultados`, `ver_documentos`, `ver_lista_espera`, `ver_avaliacoes`, `ver_assinatura`, `ver_paciente` (só leitura). |
 | Agente do dono | 13 (`/assistente-dono-acao`) → 24 | Escrita: `criar_consulta`, `editar_consulta`, `cancelar_consulta`, `bloquear_horario`, `salvar_grade`, `alterar_informacao`. A permissão vem do cadastro (`dono_pode_editar`), nunca do pedido; o 24 recebe `origem: 'assistente'`. |
 | Agente do dono | 13 → 24 → Chatwoot | Link de pagamento (DEC-099): com `func_pagamento_link` ligado, ao marcar a consulta o assistente pergunta, junto com o "Confirma?", se manda o link ao paciente; `enviar_link = true` só com o sim. O 24 decide no banco (`rx_pagamento_equipe`, as regras do 10), manda o texto fixo e devolve `pagamento.mensagem` (enviado ou o motivo), que o assistente conta ao dono. |
-| Agente do dono | Chatwoot | `avisar_pacientes`: recado operacional para até 30 consultas com conversa, contado como mensagem enviada. |
+| Agente do dono | Chatwoot | `avisar_pacientes`: recado operacional para até 30 consultas com conversa, contado como mensagem enviada. Antes, a `rx_painel_pode` (`assistente_recado`, "todos": a equipe pode, DEC-119); depois, o `painel_registro` com a pessoa. |
 | 13 (a cada 15 min) | Evolution API, `estado_workflows` | O "já enviado hoje" fica no banco (`estado_workflows`, #84), não na memória do workflow. No `briefing_horario` (fuso da clínica), a agenda do dia (ou de amanhã à noite) vai para os números de `dono_whatsapp`; às segundas, com os números da semana. Uma vez por dia (memória do workflow). Fica de fora a clínica interna. |
 
 ## 14: relacionamento
@@ -193,9 +198,8 @@ Só anotações; nada foi corrigido.
 9. 10. 
 
 **Auditoria "pente fino" de 19/10/2026** (cruzamento de 20/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118):
-- **#91 (P1 desde 20/10/2026, com o A-01):** com o webhook forjado, o telefone do dono no pedido abre o assistente de gestão. O Chatwoot assina só o webhook da conta (`X-Chatwoot-Signature`), não o do Agent Bot; detalhes no cruzamento, seção 5.2.
 - **#155 (P2):** o banco não confere quem cancela ou remarca (o telefone vem da IA) nem as regras da grade ao criar; feriado, consulta passada e `confirmar_presenca` (A-02, A-04, A-06, A-10, A-13).
-- **#156 (P2):** "equipe acionada" sem o aviso ter saído (A-05), retomada em dobro às 9:05 (A-03), terceira lista de "parar" (A-07), dono pelos 8 dígitos (A-08), SAIR do convite do Google (A-09), falha do 12 sem registro (A-11) e envio do 11 repetido (A-12).
+- **#156 (P2):** "equipe acionada" sem o aviso ter saído (A-05), retomada em dobro às 9:05 (A-03), terceira lista de "parar" (A-07), SAIR do convite do Google (A-09), falha do 12 sem registro (A-11) e envio do 11 repetido (A-12).
 
 ## Decisões
 
@@ -221,6 +225,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-093](../decisoes.md#dec-093) · Importação da agenda por planilha, no molde da DEC-040
 - [DEC-100](../decisoes.md#dec-100) · Reservio só sincroniza clínica ativa
 - [DEC-116](../decisoes.md#dec-116) · Reservio: a consulta importada fica ligada à reserva
+- [DEC-119](../decisoes.md#dec-119) · Webhook do Chatwoot assinado (observar → recusar), dono conferido no Chatwoot e chat do painel com a sessão de quem conversa
 - [DEC-102](../decisoes.md#dec-102) · Plano numa regra só (rx_plano): vazio ou desconhecido é Essencial; descer desliga os botões do Gestão
 - [DEC-103](../decisoes.md#dec-103) · Botão "Agenda por médico": o modo médicos só liga com ele; quem já usava foi ligado
 - [DEC-104](../decisoes.md#dec-104) · A IA dos pacientes remarca a mesma consulta (remarcar_agendamento)

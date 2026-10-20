@@ -1,0 +1,43 @@
+{
+  "_sobre": "Workflow 24 (N-02, DEC-119): o assistente do painel muda uma informação da assistente (servicos) em nome da secretária. Esperado: grava (é de todos), e o registro guarda via assistente, papel equipe e a pessoa. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "salvar",
+        "token": "",
+        "origem": "assistente",
+        "dados": {
+          "servicos": "Consultas e retornos"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "x-real-ip": "10.0.0.9"
+      }
+    }
+  ],
+  "simular": {
+    "Notificar (alteração)": [
+      {
+        "ok": true
+      }
+    ],
+    "Notificar (ajuda com agenda)": [
+      {
+        "ok": true
+      }
+    ],
+    "Atualizar e-mail no Asaas": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "\"via\":\"assistente\",\"papel\":\"equipe\",\"com_pessoa\":true"
+  ],
+  "_depois_sql": "SELECT detalhe->>'via' AS via, detalhe->>'papel' AS papel, usuario_id IS NOT NULL AS com_pessoa FROM painel_registro WHERE evento = 'acao'"
+}

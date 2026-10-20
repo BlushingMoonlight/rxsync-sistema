@@ -156,6 +156,28 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   }
   // Link de pagamento (DEC-091): o link e o texto saem do banco (rx_pagamento_a_enviar), nunca do Agente IA. O nó que
   // envia só manda o texto montado no "Montar mensagem de pagamento", que só lê a lista do "Consultas para pagar".
+  // Webhook do Chatwoot assinado (#91, A-01 e A-08, DEC-119, sql/052): o Webhook do 10 entrega o corpo cru e vai só para
+  // a conferência da assinatura (feita no banco, rx_chatwoot_assinatura); a mensagem só segue pelo "Seguir?". O assistente
+  // de gestão só abre depois de o telefone do dono ser conferido na conversa do Chatwoot ("Dono confirmado?").
+  if (/^10 - /.test(w.name)) {
+    const no = n => w.nodes.find(x => x.name === n) || {};
+    const saem = de => ((w.connections[de] || {}).main || []).map(o => (o || []).map(c => c.node).join());
+    const entram = para => Object.keys(w.connections).filter(de => ((w.connections[de] || {}).main || []).flat().filter(Boolean).some(c => c.node === para));
+    if ((no('Webhook').parameters?.options || {}).rawBody !== true) erro(`${f}: o Webhook do 10 precisa da opção "Raw Body" (a assinatura do Chatwoot é sobre o corpo cru, DEC-119)`);
+    if (saem('Webhook').join('|') !== 'Conferir assinatura') erro(`${f}: o Webhook do 10 só pode ir para o "Conferir assinatura" (DEC-119)`);
+    if (!/\brx_chatwoot_assinatura\(/.test(no('Assinatura vale?').parameters?.query || '')) erro(`${f}: o "Assinatura vale?" precisa usar rx_chatwoot_assinatura (sql/052)`);
+    if (entram('Mensagem nova do paciente?').join() !== 'Seguir?' || saem('Seguir?')[0] !== 'Mensagem nova do paciente?') erro(`${f}: a mensagem só segue pelo "Seguir?" (saída verdadeira) depois da assinatura (DEC-119)`);
+    if (entram('Histórico do dono').join() !== 'É mesmo o dono?' || saem('Falar com o assistente do dono?')[0] !== 'Confirmar dono no Chatwoot') erro(`${f}: o assistente de gestão só abre depois do "Confirmar dono no Chatwoot" e do "É mesmo o dono?" (A-01, DEC-119)`);
+  }
+  // Chat do painel com a sessão de quem conversa (N-02, DEC-119): todo pedido do 13 ao 24 leva o cabeçalho x-rxsync-painel
+  // e só manda o token quando não há sessão (pelo WhatsApp). Assim o 24 aplica o papel da pessoa (rx_painel_pode).
+  if (/^13 - /.test(w.name)) {
+    for (const n of w.nodes.filter(x => /httpRequest(Tool)?$/.test(x.type) && /\/webhook\/autoedicao$/.test(x.parameters?.url || ''))) {
+      const cab = ((n.parameters.headerParameters || {}).parameters || []).map(h => h.name);
+      if (!cab.includes('x-rxsync-painel')) erro(`${f}: o "${n.name}" chama o 24 sem o cabeçalho x-rxsync-painel (a sessão de quem conversa, DEC-119)`);
+      if (n.name !== 'Executar no painel' && !/token: \$\('Achar cliente'\)\.first\(\)\.json\.sessao \? '' :/.test(n.parameters.jsonBody || '')) erro(`${f}: o "${n.name}" só pode mandar o token quando não há sessão (DEC-119)`);
+    }
+  }
   if (/^10 - /.test(w.name)) {
     const no = n => w.nodes.find(x => x.name === n) || {};
     const ligados = de => ((w.connections[de] || {}).main || []).flat().filter(Boolean).map(c => c.node);
