@@ -2909,7 +2909,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   um do outro. Separar o manual no servidor exigiria um SQL novo só para o registro de uso.
 - **Descartado:** biblioteca de diagramas (peso e CDN); guardar o "já viu" no navegador (a Política v17 lista o que fica
   no aparelho); uma página nova no servidor para o manual.
-- **Situação:** vigente. No `rxsync` #NN; o mapa neste PR.
+- **Situação:** vigente. No `rxsync` #73; o mapa neste PR.
 - **Código antigo:** —
 - **Origem:** pedido do Jean em 21/10/2026 ("Próxima fase da demo", PR 1).
 - **Mapa:** [site](mapa/site.md), [demonstração: dados](mapa/demonstracao-dados.md)
