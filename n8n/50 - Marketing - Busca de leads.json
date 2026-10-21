@@ -16,12 +16,12 @@
         "width": 560,
         "height": 560,
         "color": 4,
-        "content": "## 50 · Busca de leads no Google Maps (DEC-077)\n\n**Ligado (DEC-084).** Nada chama o SerpAPI sem a chave `prosp_busca` (Central › Ajustes): sem ela, o banco não devolve busca.\n\n**Públicos (DEC-088, sql/036):** a busca é de um PÚBLICO, não do conjunto. O banco só agenda sozinho o público que um conjunto ativo usa; créditos por público no mês e um teto geral do mês. A página vira contatos do público (não lead).\n\n**A cada 5 minutos:** o banco agenda as buscas dos conjuntos ativos (uma vez ou toda semana) e devolve UMA página (20 negócios) por rodada. A página seguinte só é pedida se a anterior veio cheia: nenhum crédito vai para página vazia. Os créditos por busca e por mês da campanha são conferidos no banco.\n\n**SerpAPI** (credencial \"SerpAPI account\"). O resultado cru NUNCA vai para o banco: o \"Reduzir resultados\" fica só com nome, telefone, nota, avaliações, categoria, place_id e, de passagem, o site (link wa.me) e o endereço (bairro e cidade). O banco filtra, exclui (clientes, demonstração, \"não contatar\", outra campanha, redes, concorrentes), pontua e grava sem duplicar.\n\nNão guarda execuções. Mapa: `docs/mapa/marketing.md`."
+        "content": "## 50 · Busca de leads no Google Maps (DEC-077)\n\n**Ligado (DEC-084).** Nada chama o SerpAPI sem a chave `prosp_busca` (Central › Ajustes): sem ela, o banco não devolve busca.\n\n**Públicos (DEC-088, sql/036):** a busca é de um PÚBLICO, não do conjunto. O banco só agenda sozinho o público que um conjunto ativo usa; créditos por público no mês e um teto geral do mês. A página vira contatos do público (não lead).\n\n**A cada 30 segundos (DEC-124):** o banco agenda as buscas dos conjuntos ativos (uma vez ou toda semana) e devolve UMA página (20 negócios) por rodada. A página seguinte só é pedida se a anterior veio cheia: nenhum crédito vai para página vazia. Os créditos por busca e por mês da campanha são conferidos no banco.\n\n**SerpAPI** (credencial \"SerpAPI account\"). O resultado cru NUNCA vai para o banco: o \"Reduzir resultados\" fica só com nome, telefone, nota, avaliações, categoria, place_id e, de passagem, o site (link wa.me) e o endereço (bairro e cidade). O banco filtra, exclui (clientes, demonstração, \"não contatar\", outra campanha, redes, concorrentes), pontua e grava sem duplicar.\n\n**Banco fora do ar:** \"Pegar página\" e \"Gravar página\" seguem pela saída de erro até o \"Limitar alerta (banco)\": no máximo 1 alerta por hora (pelo workflow 01, com o \"Parar com alerta (banco)\"); as outras falhas só são contadas, na memória do workflow (o banco é o que está fora).\n\nNão guarda execuções. Mapa: `docs/mapa/marketing.md`."
       }
     },
     {
       "id": "1054e67b-4e02-4880-aae6-99277d49f2b6",
-      "name": "A cada 5 minutos",
+      "name": "A cada 30 segundos",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
@@ -32,8 +32,8 @@
         "rule": {
           "interval": [
             {
-              "field": "minutes",
-              "minutesInterval": 5
+              "field": "seconds",
+              "secondsInterval": 30
             }
           ]
         }
@@ -58,7 +58,8 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "id": "11e8193f-777d-48e9-a530-c134926040a4",
@@ -139,26 +140,49 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// DEC-124: o banco falhou no \"Pegar página\" ou no \"Gravar página\". Com o 50 a cada 30 segundos, o alerta do workflow 01\n// sairia até 120 vezes por hora com o banco fora do ar. Aqui sai no máximo 1 por hora; as outras falhas só são contadas.\n// A contagem fica na memória do workflow, e não em estado_workflows (#84), porque o banco é justamente o que está fora.\n// Se o n8n reiniciar ou o 50 for publicado de novo, a memória zera: no pior caso, sai um alerta a mais.\nconst sd = $getWorkflowStaticData('global');\nconst agora = Date.now();\nconst HORA = 3600e3;\nsd.falhas_banco = (Number(sd.falhas_banco) || 0) + 1;\nif (sd.ultimo_alerta_banco && agora - Number(sd.ultimo_alerta_banco) < HORA) return [];\nconst falhas = sd.falhas_banco;\nsd.ultimo_alerta_banco = agora;\nsd.falhas_banco = 0;\nconst e = ($input.first() || {}).json || {};\nconst erro = String((e.error && (e.error.message || e.error)) || 'erro do banco').replace(/\\s+/g, ' ').slice(0, 300);\nreturn [{ json: { mensagem: `Banco fora do ar? O workflow 50 (busca de leads) não conseguiu falar com o Postgres: ${erro}. ${falhas} falha(s) desde o último alerta. O 50 continua tentando a cada 30 segundos; se continuar, o próximo alerta sai daqui a 1 hora.` } }];"
+      },
+      "id": "f9868504-381d-4dc4-9c63-0d31174d1aa6",
+      "name": "Limitar alerta (banco)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1324,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ $json.mensagem }}"
+      },
+      "id": "75023089-768d-4ed7-883f-5b3c906e72d6",
+      "name": "Parar com alerta (banco)",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1548,
+        208
+      ]
     }
   ],
   "connections": {
-    "A cada 5 minutos": {
-      "main": [
-        [
-          {
-            "node": "Pegar página",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Pegar página": {
       "main": [
         [
           {
             "node": "Separar página",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Limitar alerta (banco)",
             "type": "main",
             "index": 0
           }
@@ -192,6 +216,40 @@
         [
           {
             "node": "Gravar página",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A cada 30 segundos": {
+      "main": [
+        [
+          {
+            "node": "Pegar página",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar página": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Limitar alerta (banco)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limitar alerta (banco)": {
+      "main": [
+        [
+          {
+            "node": "Parar com alerta (banco)",
             "type": "main",
             "index": 0
           }

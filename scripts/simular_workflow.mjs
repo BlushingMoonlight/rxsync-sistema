@@ -39,6 +39,8 @@
 //       "_assinar_desvio": segundos a somar na hora, para testar a assinatura vencida).
 //       Ferramenta da IA em Postgres (postgresTool, como o criar_agendamento do 10): "inicio" e "ate" no próprio nó, e
 //       "ia": {"inicio": "...", ...} dá o que a IA preencheria em cada $fromAI (sem ele, vale o padrão da ferramenta).
+//       "memoria": {...} é a memória do workflow ($getWorkflowStaticData) no começo; o nó "Parar com erro" termina a
+//       execução com a mensagem dele (no n8n, vai para o workflow de erro).
 // O banco vem das variáveis PGHOST, PGPORT, PGUSER e PGDATABASE. Por segurança, só aceita banco local
 // (localhost, 127.0.0.1 ou pasta de socket): nunca aponte para o banco de produção.
 // Cabeçalho enviado: x-rxsync-origem: rxsync-site-2026 (troque com --origem=...).
@@ -83,6 +85,8 @@ const falhas = new Set([...args.filter(a => a.startsWith('--falhar=')).map(a => 
 const seguir = args.includes('--seguir') || !!(cenario || {}).seguir;
 const telegramas = [], httpSimulado = [];
 // this.helpers.httpRequest dos nós Code: nunca sai para a internet (ver "http" no cenário).
+// Memória do workflow ($getWorkflowStaticData): começa com "memoria" do cenário e aparece no fim se não estiver vazia.
+const memoria = JSON.parse(JSON.stringify((cenario || {}).memoria || {}));
 const ctxCode = { helpers: { httpRequest: async o => {
   const url = String(o.url || ''), cam = url.replace(/^https?:\/\/[^/]+(\/v3)?/, '');
   httpSimulado.push(`${o.method || 'GET'} ${url}`);
@@ -171,10 +175,10 @@ async function rodarNo(n, entrada) {
     const fn = new AF('$', '$input', '$json', '$getWorkflowStaticData', 'require', 'globalThis', n.parameters.jsCode);
     if (n.parameters.mode === 'runOnceForEachItem') {
       let out = [];
-      for (const it of lista) out = out.concat(comoItens(await fn.call(ctx, $, inp([it]), it.json, () => ({}), requireCode, globalCode())));
+      for (const it of lista) out = out.concat(comoItens(await fn.call(ctx, $, inp([it]), it.json, () => memoria, requireCode, globalCode())));
       return { porSaida: [out], vezes: lista.length };
     }
-    return { porSaida: [comoItens(await fn.call(ctx, $, inp(lista), (lista[0] || {}).json || {}, () => ({}), requireCode, globalCode()))], vezes: 1 };
+    return { porSaida: [comoItens(await fn.call(ctx, $, inp(lista), (lista[0] || {}).json || {}, () => memoria, requireCode, globalCode()))], vezes: 1 };
   }
   if (tipo === 'if') {
     const sim = [], nao = [];
@@ -192,6 +196,8 @@ async function rodarNo(n, entrada) {
   if (['webhook', 'errorTrigger', 'scheduleTrigger', 'manualTrigger', 'executeWorkflowTrigger'].includes(tipo)) return { porSaida: [lista], vezes: 1 };
   // Esperar (Wait): aqui não espera; os itens seguem como no n8n depois do tempo (o 52 espera 20 s antes da IA).
   if (tipo === 'wait') return { porSaida: [lista], vezes: 1 };
+  // "Parar com erro" (Stop and Error): a execução termina com erro e o n8n chama o workflow de erro (01).
+  if (tipo === 'stopAndError') { const e = new Error('parou com erro, vai para o workflow de erro (01): ' + avaliar(n.parameters.errorMessage, lista[0].json, inp(lista))); e.paradaDeErro = true; throw e; }
   const simulada = ((cenario || {}).simular || {})[n.name];
   if (simulada && tipo === 'httpRequest') registrarHttp(n, lista, inp);
   if (simulada && ['httpRequest', 'executeWorkflow'].includes(tipo)) return { porSaida: [comoItens(simulada).slice(0, Math.max(lista.length, 1))], vezes: lista.length, simulado: true };
@@ -246,6 +252,7 @@ try {
       r = await rodarNo(n, entrada);
     } catch (e) {
       // Regra do nó no n8n: continuar pela saída de erro, continuar pela saída normal, ou parar a execução.
+      if (e.paradaDeErro) { caminho.push(nome); throw e; }
       falhou = e.message;
       if (n.onError === 'continueErrorOutput') r = { porSaida: [[], entrada.map(i => ({ json: { ...i.json, error: e.message } }))], vezes: 1 };
       else if (n.onError === 'continueRegularOutput') r = { porSaida: [entrada.map(() => ({ json: { error: e.message } }))], vezes: 1 };
@@ -262,6 +269,7 @@ try {
 } catch (e) { erro = e.message; }
 await db.end();
 console.log('Caminho: ' + caminho.join(' → '));
+if (Object.keys(memoria).length) console.log('Memória do workflow: ' + JSON.stringify(memoria));
 if (telegramas.length) console.log('Telegram simulado (na ordem):\n' + telegramas.map(t => '  📨 ' + t).join('\n'));
 if (httpSimulado.length) console.log('HTTP simulado (na ordem):\n' + httpSimulado.map(t => '  🌐 ' + t).join('\n'));
 if (erro) console.log('❌ Erro: ' + erro);

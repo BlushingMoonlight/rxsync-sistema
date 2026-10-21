@@ -70,7 +70,7 @@
     ]
   },
   "_depois_sql": "SELECT (SELECT contagens FROM prosp_buscas ORDER BY id DESC LIMIT 1) AS contagens, (SELECT situacao FROM prosp_buscas ORDER BY id DESC LIMIT 1) AS situacao, (SELECT string_agg(concat_ws('|', c.nome, c.telefone, c.cidade, c.bairro, c.origem_telefone, CASE WHEN pc.selecionado THEN 'selecionado' ELSE 'tirado' END, pc.publico_id), ' ; ' ORDER BY c.nome) FROM prosp_contatos c JOIN prosp_publico_contatos pc ON pc.contato_id = c.id WHERE pc.busca_id IS NOT NULL) AS novos, (SELECT string_agg(row_to_json(l)::text, '') FROM prosp_leads l) || COALESCE((SELECT string_agg(row_to_json(c)::text, '') FROM prosp_contatos c), '') AS tudo",
-  "inicio": "A cada 5 minutos",
+  "inicio": "A cada 30 segundos",
   "itens": [
     {}
   ],
