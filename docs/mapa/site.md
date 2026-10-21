@@ -1,4 +1,4 @@
-# Site (páginas e workflows 40 a 42)
+# Site (páginas e workflows 40 a 43)
 
 [← Mapa](README.md)
 
@@ -59,6 +59,7 @@ Jean ter o código, e as fontes (Figtree e Inter) servidas do próprio site, sem
 | 40 | Site - Mini teste | webhooks `POST /mini-teste-iniciar` e `POST /mini-teste-mensagem` (`index.html`) | `mini_teste`, `avisos_internos_dia` | `mini_teste`, `avisos_internos_dia` | 02 | OpenAI |
 | 41 | Site - E-mail e formulário | webhooks `POST /email-recebido` (Resend) e `POST /formulario-site` (`index.html`) | — | `pedidos_demonstracao` (`rx_central_pedido_gravar`) | 02 | Resend |
 | 42 | Site - Datalog da demo | — | — | — | — | — |
+| 43 | Site - Demonstração por link | webhook `POST /demonstracao` (`demo/clinica/`, a partir do PR 3a do `rxsync`) | `demonstracoes`, `demonstracao_visitas`, `estado_workflows` (`43_codigo`), `central_config` (`demo_links`) | `demonstracoes`, `demonstracao_visitas`, `demonstracao_eventos`, `demonstracao_escopo`, `demonstracao_envios`, `estado_workflows` (`rx_demonstracao_site`) | 02 | — |
 
 O 42 existe só por causa de um projeto Enterprise e não é detalhado (ver Pontos de atenção).
 
@@ -106,6 +107,31 @@ flowchart LR
 | 41 | 02 | Se a gravação falhou (banco fora ou mais de 30 na hora): "⚠️ O pedido de demonstração anterior não foi guardado", sem dados. |
 | 41 | execuções do n8n | O 41 não guarda execuções que dão certo (DEC-061); os pedidos e e-mails não ficam mais nelas. |
 
+## 43: demonstração por link
+
+Uma demonstração genérica do app e da central, com o nome e a cor da clínica, aberta por um link criado na Central ›
+Marketing › Demonstrações (DEC-125). Separada da demonstração do Dr. André (42). A página `demo/clinica/` chega nos PRs
+3a e 3b do `rxsync`; até lá, e com a chave `demo_links` desligada, o 43 responde "não está mais ativo" a qualquer link.
+
+```mermaid
+flowchart LR
+  PG([demo/clinica/#CODIGO]) -->|abrir, eventos,<br/>escopo, conversar| L[Ler pedido:<br/>origem, formato,<br/>código, 64 mil letras]
+  L -->|recusado| R1[Responder recusa]
+  L --> DB[rx_demonstracao_site]
+  DB --> D[(demonstracoes<br/>e o uso)]
+  DB --> R[Responder]
+  R -->|avisar| TG[02 Vendas:<br/>clínica e DEM-N]
+```
+
+| Origem | Destino | O que passa |
+|---|---|---|
+| `demo/clinica/` | 43 (`/demonstracao`) | `tipo` (abrir, eventos, escopo, conversar), o código do link (16 letras, depois do `#`), códigos aleatórios do aparelho e da aba e o resto do tipo. Aceita o cabeçalho `x-rxsync-origem` ou a origem `https://rxsync.com.br` (o envio ao sair da página, `sendBeacon`, chega como texto e sem cabeçalho). Até 64 mil letras. |
+| 43 | `rx_demonstracao_site` | O pedido, o IP (vira resumo md5 com sal antes de gravar) e o navegador (só a família e o tipo de aparelho ficam). |
+| `rx_demonstracao_site` | página | **abrir:** só clínica, "Dr./Dra.", médico, especialidade, cidade, cor e o escopo marcado (nunca a anotação, a mensagem, o lead nem o uso). Link inexistente, desativado, vencido ou com a `demo_links` desligada: a mesma resposta `{ok:false, inativo:true}`. **eventos:** quantos gravou. **escopo / conversar:** `ok`. |
+| `rx_demonstracao_site` | `demonstracao_*` | Visita por aba; eventos (até 50 por envio, 600 por visita, 5.000 por link por dia); escolhas do escopo (vale a última); envios ("Enviar para a RXSync", com a foto das escolhas, e "Quero conversar", com o texto). |
+| 43 | 02 (Vendas) | Só o `avisar` montado no banco: "🔗 Demonstração aberta" (1ª vez), "💬 Demonstração: quer conversar" (1 a cada 6 horas) e "📋 Demonstração: escopo enviado" (1 a cada 10 minutos), com a clínica e o DEM-N; nunca o médico, o código nem o texto (o `verificar.mjs` confere). Depois da resposta à página, com "continuar se falhar". |
+| 03 | `rx_demonstracao_limpar` | O uso sai 180 dias depois do último acesso; o link inteiro, quando também já venceu há 180 dias; os contadores de código errado em 2 horas. |
+
 ## Pontos de atenção
 
 Só anotações; nada foi corrigido.
@@ -130,6 +156,13 @@ Só anotações; nada foi corrigido.
    O Decreto 7.962/2013 (art. 2º) pede endereço físico. Decisão do Jean (20/10/2026, DEC-111): fica "Florianópolis/SC",
    sem rua nem número (risco aceito).
 8. **A prospecção aborda salões, mas a página inicial é só de saúde** (#149).
+9. **Demonstração por link (43, DEC-125): quem tem o link grava uso.** O código do link é o único segredo: quem o recebe
+   encaminhado abre a demonstração com o nome da clínica e grava visitas e eventos falsos, até os limites (50 visitas por
+   IP por dia, 600 eventos por visita, 5.000 por link por dia). A origem do navegador e o `x-rxsync-origem` não provam
+   nada (como o W-07). Na Central, desativar o link é um toque. A Central mostra por aparelho (código aleatório), não por
+   pessoa.
+10. **Os limites por IP do 43 juntam quem divide o IP** (rede da clínica, operadora do celular): 30 códigos errados numa
+    hora travam aquele IP por até 1 hora, inclusive para o link certo.
 
 **Auditoria "pente fino" de 19/10/2026** (cruzamento de 20/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118):
 - **#161 (P3):**
@@ -158,6 +191,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-068](../decisoes.md#dec-068) · Central redesenhada: seções, navegação, sistema de design "Âncora" e CSP
 - [DEC-076](../decisoes.md#dec-076) · Medição da prospecção: o que cada mensagem guarda, funil e classificação sem telefone
 - [DEC-083](../decisoes.md#dec-083) · Política v10 publicada e balanceamento assinado: travas no banco e chaves liberadas; disparo desligado
+- [DEC-125](../decisoes.md#dec-125) · Demonstração por link: uma demonstração genérica com o nome da clínica, o uso registrado e o Telegram com a clínica
 - [DEC-091](../decisoes.md#dec-091) · Link de pagamento fixo, marcação de "paga" e filtro de não pagas
 - [DEC-092](../decisoes.md#dec-092) · Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31
 - [DEC-093](../decisoes.md#dec-093) · Importação da agenda por planilha, no molde da DEC-040

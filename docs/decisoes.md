@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-125**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-126**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -154,6 +154,7 @@ correspondente.
 | [DEC-098](#dec-098) | Revisar conversas e "Sugerir melhorias" da prospecção, com a chave travada até o balanceamento assinado | vigente | — |
 | [DEC-110](#dec-110) | Prompt da prospecção com a implantação de R$ 999 e a regra do teste grátis | vigente | — |
 | [DEC-124](#dec-124) | Busca de leads a cada 30 segundos, uma rodada por vez e no máximo 1 alerta por hora com o banco fora | vigente | — |
+| [DEC-125](#dec-125) | Demonstração por link: uma demonstração genérica com o nome da clínica, o uso registrado e o Telegram com a clínica | vigente | — |
 | **Pagamento das consultas** | | | |
 | [DEC-091](#dec-091) | Link de pagamento fixo, marcação de "paga" e filtro de não pagas | vigente (completada pela DEC-099) | — |
 | [DEC-092](#dec-092) | Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31 | vigente | — |
@@ -2835,6 +2836,53 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** pedido do Jean de 21/10/2026; PR deste repositório e o PR do `rxsync` com o texto da Central.
 - **Mapa:** [marketing](mapa/marketing.md)
+
+### DEC-125
+**Demonstração por link: uma demonstração genérica com o nome da clínica, o uso registrado e o Telegram com a clínica**
+- **Data:** 21/10/2026.
+- **Decisão:**
+  - **o link:** `rxsync.com.br/demo/clinica/#CODIGO`, criado na Central › Marketing › Demonstrações. O código (16 letras
+    do alfabeto do PX-, `rx_demonstracao_codigo`) vai depois do `#`, então não chega ao servidor do site; a página o
+    manda ao workflow 43. Sem código: a página convida a pedir uma demonstração;
+  - **o que o link guarda** (`demonstracoes`, `sql/056`): clínica, "Dr./Dra.", médico, especialidade, cidade (opcional),
+    uma das 6 cores prontas, anotação e mensagem do WhatsApp (só a Central vê), o lead PX- (opcional) e a validade
+    (60 dias por padrão, até 365). Sem logo: só o nome e as iniciais na cor escolhida;
+  - **o que a demonstração mostra:** o app e a central de exemplo, com pacientes fictícios. Ficam de fora pagamentos,
+    comunidade, lojas, integrações, IA de verdade, relatório em PDF e agendamento pelo app. Sem preço, prazo nem valor;
+    sem botão de WhatsApp e sem telefone: o "Quero conversar" só avisa o Jean no Telegram e mostra ao médico "Pronto, o
+    Jean vai te chamar";
+  - **o uso registrado:** visitas (códigos aleatórios do aparelho e da aba, tipo de aparelho, família do navegador,
+    resumo do IP), eventos (telas, toques, perguntas nos chats), o escopo marcado e os envios ("Enviar para a RXSync" e
+    "Quero conversar"). Tudo pelo workflow 43 (`POST /demonstracao`, um só webhook, `rx_demonstracao_site`), que não
+    guarda execuções;
+  - **Telegram (vendas):** a primeira abertura, o "Quero conversar" (no máximo 1 a cada 6 horas) e o escopo enviado (1 a
+    cada 10 minutos), com o **nome da clínica** e o número do link (DEM-N), nunca o nome do médico, o código nem o texto
+    escrito. É uma exceção à DEC-061 (o pedido de demonstração do site continua sem dados no Telegram): aqui a clínica
+    foi escolhida pelo Jean, e o aviso sem ela não serviria para responder na hora. O `verificar.mjs` confere;
+  - **base legal e prazos:** legítimo interesse (LGPD, art. 7º, IX), com o teste de balanceamento em
+    [docs/lgpd/demonstracao-balanceamento.md](lgpd/demonstracao-balanceamento.md). O uso sai 180 dias depois do último
+    acesso; o link inteiro, quando também já venceu há 180 dias (workflow 03, `rx_demonstracao_limpar`). A Política v17
+    descreve só a demonstração (o pacote 4b passa a ser a v18);
+  - **chaves (começam desligadas, DEC-067):** `tela_demonstracoes`, `editar_demonstracoes` e `demo_links` (os links
+    abrem). Ligar a `demo_links` é nível 2 e só depois da `demo_politica_v17` = SIM, chave que só muda por SQL, depois
+    da Política v17 publicada e do teste de balanceamento assinado (como a prospecção, DEC-072). Com a `demo_links`
+    desligada, todo link mostra "não está mais ativo";
+  - **níveis:** criar, desativar, reativar e "Ver como o médico vê" = 1; editar = 2; apagar = 3 (o nome da clínica do
+    link), que apaga o link e todo o uso dele;
+  - **separada da demonstração do Dr. André** (DEC-050, DEC-089, DEC-090): o `sql/025`, as tabelas `demo_*` e o workflow
+    42 não mudam.
+- **Por quê:** pedido do Jean (21/10/2026): mandar a cada clínica uma demonstração com o nome dela e saber, sem
+  perguntar, se ela abriu e o que interessou.
+- **Descartado:** reaproveitar o datalog do Dr. André (temporário, de uma pessoa só e sem prazo, DEC-050); código no
+  endereço (`?c=`), que iria para os registros do servidor e para quem recebe o link encaminhado com a prévia do
+  WhatsApp; prévia do WhatsApp com o nome da clínica (o site é estático e não monta a prévia por link); o nome do médico
+  no Telegram; botão "Chamar no WhatsApp agora" na demonstração; logo da clínica; consentimento como base legal (o
+  médico ainda não é cliente e a demonstração não depende dele aceitar nada).
+- **Situação:** vigente. Banco e workflows no PR 1 (`sql/056`, workflow 43); Central, demonstração e Política v17 nos PRs
+  seguintes do `rxsync`; a `demo_politica_v17` liga num SQL próprio, depois da v17 no ar.
+- **Código antigo:** —
+- **Origem:** plano aprovado pelo Jean em 21/10/2026 (respostas 1 a 10 e ajustes A a C).
+- **Mapa:** [site](mapa/site.md), [central](mapa/central.md), [marketing](mapa/marketing.md), [banco](mapa/banco.md)
 
 ---
 

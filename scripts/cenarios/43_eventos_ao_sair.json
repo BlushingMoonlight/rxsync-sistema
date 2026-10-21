@@ -1,0 +1,22 @@
+{
+  "_sobre": "Workflow 43 (DEC-125): lote de eventos enviado ao sair da página (sendBeacon: chega como texto, sem o x-rxsync-origem, com a origem https://rxsync.com.br), na visita \"a…a\" do DEM-904. Esperado: grava os 2 eventos válidos e pula o de página desconhecida e o que não é objeto. (antes: psql -f scripts/cenarios/43_demonstracao_dados.sql)",
+  "_espera": [
+    "\"gravados\":2",
+    "\"eventos\":5"
+  ],
+  "_depois_sql": "SELECT eventos FROM demonstracao_visitas WHERE id = 9001",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": null,
+      "headers": {
+        "origin": "https://rxsync.com.br",
+        "content-type": "text/plain;charset=UTF-8",
+        "x-real-ip": "10.0.0.9"
+      },
+      "_corpo_cru": "{\"tipo\": \"eventos\", \"codigo\": \"CDEFGHJKMNPQRTUV\", \"aparelho\": \"bbbbbbbbbbbbbbbbbbbb\", \"sessao\": \"aaaaaaaaaaaaaaaaaaaa\", \"eventos\": [{\"pagina\": \"central\", \"tela\": \"pacientes\", \"acao\": \"abriu-tela\"}, {\"pagina\": \"central\", \"acao\": \"tocou\", \"detalhe\": {\"alvo\": \"Novo paciente\"}}, {\"pagina\": \"outra\", \"acao\": \"tocou\"}, \"lixo\"]}"
+    }
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true
+}

@@ -1,0 +1,27 @@
+{
+  "_sobre": "Workflow 04 · Marketing › Demonstrações (sql/056, DEC-125): desativar o DEM-901 (um toque). Esperado: link desativado e o registro. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/43_demonstracao_dados.sql)",
+  "_espera": [
+    "Link desativado",
+    "\"ativa\":false"
+  ],
+  "_depois_sql": "SELECT ativa AS \"ativa\" FROM demonstracoes WHERE id = 901",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "dem_desativar",
+        "dados": {
+          "id": "901"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true
+}

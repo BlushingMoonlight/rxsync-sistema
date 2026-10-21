@@ -26,6 +26,9 @@ O que precisa de análise jurídica: [pontos-juridicos.md](pontos-juridicos.md).
 Prospecção ativa (DEC-072 e DEC-083): teste de balanceamento concluído e assinado em 15/10/2026
 ([prospeccao-balanceamento.md](prospeccao-balanceamento.md); revisão jurídica: não feita) e a Política v10 publicada
 ([politica-v10-rascunho.md](politica-v10-rascunho.md), com o que mudou na revisão).
+Demonstração por link (DEC-125): teste de balanceamento do legítimo interesse em rascunho, assinatura pendente
+([demonstracao-balanceamento.md](demonstracao-balanceamento.md)); os links só abrem depois dele assinado e da Política v17
+publicada.
 
 ## Onde o código foge do que foi publicado
 

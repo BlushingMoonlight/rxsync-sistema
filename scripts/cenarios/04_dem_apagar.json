@@ -1,0 +1,30 @@
+{
+  "_sobre": "Workflow 04 · Marketing › Demonstrações (sql/056, DEC-125): apagar o DEM-904 com o nome certo (sem acento e em minúsculas vale). Esperado: o link e todo o uso dele (visita, eventos, escopo, envios) apagados; o registro fica. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/43_demonstracao_dados.sql)",
+  "_espera": [
+    "Link e todo o registro dele apagados",
+    "\"sobrou\":0",
+    "\"registro\":1"
+  ],
+  "_depois_sql": "SELECT ((SELECT count(*) FROM demonstracoes WHERE id = 904) + (SELECT count(*) FROM demonstracao_visitas WHERE demonstracao_id = 904) + (SELECT count(*) FROM demonstracao_eventos WHERE visita_id = 9001) + (SELECT count(*) FROM demonstracao_escopo WHERE demonstracao_id = 904) + (SELECT count(*) FROM demonstracao_envios WHERE demonstracao_id = 904))::int AS sobrou, (SELECT count(*)::int FROM central_registro WHERE evento = 'dem_apagar') AS registro",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "dem_apagar",
+        "dados": {
+          "id": "904",
+          "confirmacao": "CONFIRMAR",
+          "confirmacao_nome": "instituto bem estar"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true
+}
