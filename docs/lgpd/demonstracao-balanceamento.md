@@ -1,11 +1,11 @@
-# Demonstração por link: teste de balanceamento do legítimo interesse (RASCUNHO)
+# Demonstração por link: teste de balanceamento do legítimo interesse (APROVADO NO MERGE DO `sql/057`)
 
-> **Rascunho para o Jean (encarregado) revisar e assinar.** Não é parecer. Revisão jurídica: não feita.
+> **Aprovado pelo Jean (encarregado) ao fazer o Merge do PR do `sql/057`.** Não é parecer. Revisão jurídica: não feita.
 > Montado a partir do plano aprovado em 21/10/2026, do `sql/056` e do workflow 43 (DEC-125), no molde do
 > [teste da prospecção](prospeccao-balanceamento.md). Base: LGPD, art. 7º, IX, e art. 10; guia da ANPD sobre legítimo
 > interesse (**conferir a versão oficial**).
 > Os links só abrem com a chave `demo_links` ligada, e ela só liga depois da Política de Privacidade v17 publicada
-> (chave `demo_politica_v17`, só por SQL). O SQL que liga a `demo_politica_v17` cita a data da assinatura abaixo.
+> (chave `demo_politica_v17`, só por SQL), que o `sql/057` liga. A Política v17 (seção 3.2) descreve este tratamento.
 
 ## 0. O tratamento em uma frase
 
@@ -80,9 +80,9 @@ médico circular no Telegram.
 
 ## 4. Conclusão
 
-- [ ] O interesse é legítimo e não prevalecem os direitos do titular, com as salvaguardas acima.
+- [x] O interesse é legítimo e não prevalecem os direitos do titular, com as salvaguardas acima.
 - [ ] Revisado pelo jurídico. **Revisão jurídica: não feita.**
-- [ ] Revisão a cada 12 meses ou quando a demonstração mudar (novo dado, novo fornecedor, IA de verdade nos chats).
+- [x] Revisão a cada 12 meses ou quando a demonstração mudar (novo dado, novo fornecedor, IA de verdade nos chats).
 
-Assinado: **pendente** (o Jean assina aprovando este texto; depois disso e da Política v17 publicada, um SQL liga a
-`demo_politica_v17`, e a `demo_links` pode ser ligada pela Central).
+Assinado: **Jean Duarte Cavalheiro** (encarregado), ao fazer o Merge do PR do `sql/057` (a data é a do Merge). Depois
+disso, a `demo_links` pode ser ligada pela Central (nível 2).
