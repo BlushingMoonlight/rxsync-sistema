@@ -288,7 +288,7 @@ Os prazos do lead e da conversa entram na Política v10 e no teste de balanceame
 Na Central › Marketing › Demonstrações, o Jean cria um link por clínica (`rxsync.com.br/demo/clinica/#CODIGO`), manda
 pelo WhatsApp dele e acompanha o uso. O site chama o workflow 43 ([site](site.md#43-demonstração-por-link)); a Central, o
 04 (`rx_central` → `rx_central_demonstracoes`). Pode ser ligado a um lead da prospecção pelo código PX- (só o código; o
-telefone do lead nunca vai para a demonstração). A página da aba chega no PR 2 do `rxsync`.
+telefone do lead nunca vai para a demonstração). A página da aba: `rxsync` #68 (`central/fonte/09_demonstracoes.js`; lista, novo link, um link com o uso e a linha do tempo de cada visita).
 
 ```mermaid
 flowchart LR
