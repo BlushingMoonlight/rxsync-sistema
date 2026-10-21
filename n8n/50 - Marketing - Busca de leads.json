@@ -44,6 +44,7 @@
       "name": "Pegar página",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "onError": "continueErrorOutput",
       "position": [
         220,
         0
@@ -58,8 +59,7 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueErrorOutput"
+      }
     },
     {
       "id": "11e8193f-777d-48e9-a530-c134926040a4",
@@ -124,6 +124,7 @@
       "name": "Gravar página",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "onError": "continueErrorOutput",
       "position": [
         1100,
         0
@@ -140,13 +141,9 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueErrorOutput"
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// DEC-124: o banco falhou no \"Pegar página\" ou no \"Gravar página\". Com o 50 a cada 30 segundos, o alerta do workflow 01\n// sairia até 120 vezes por hora com o banco fora do ar. Aqui sai no máximo 1 por hora; as outras falhas só são contadas.\n// A contagem fica na memória do workflow, e não em estado_workflows (#84), porque o banco é justamente o que está fora.\n// Se o n8n reiniciar ou o 50 for publicado de novo, a memória zera: no pior caso, sai um alerta a mais.\nconst sd = $getWorkflowStaticData('global');\nconst agora = Date.now();\nconst HORA = 3600e3;\nsd.falhas_banco = (Number(sd.falhas_banco) || 0) + 1;\nif (sd.ultimo_alerta_banco && agora - Number(sd.ultimo_alerta_banco) < HORA) return [];\nconst falhas = sd.falhas_banco;\nsd.ultimo_alerta_banco = agora;\nsd.falhas_banco = 0;\nconst e = ($input.first() || {}).json || {};\nconst erro = String((e.error && (e.error.message || e.error)) || 'erro do banco').replace(/\\s+/g, ' ').slice(0, 300);\nreturn [{ json: { mensagem: `Banco fora do ar? O workflow 50 (busca de leads) não conseguiu falar com o Postgres: ${erro}. ${falhas} falha(s) desde o último alerta. O 50 continua tentando a cada 30 segundos; se continuar, o próximo alerta sai daqui a 1 hora.` } }];"
-      },
       "id": "f9868504-381d-4dc4-9c63-0d31174d1aa6",
       "name": "Limitar alerta (banco)",
       "type": "n8n-nodes-base.code",
@@ -154,12 +151,12 @@
       "position": [
         1324,
         208
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// DEC-124: o banco falhou no \"Pegar página\" ou no \"Gravar página\". Com o 50 a cada 30 segundos, o alerta do workflow 01\n// sairia até 120 vezes por hora com o banco fora do ar. Aqui sai no máximo 1 por hora; as outras falhas só são contadas.\n// A contagem fica na memória do workflow, e não em estado_workflows (#84), porque o banco é justamente o que está fora.\n// Se o n8n reiniciar ou o 50 for publicado de novo, a memória zera: no pior caso, sai um alerta a mais.\nconst sd = $getWorkflowStaticData('global');\nconst agora = Date.now();\nconst HORA = 3600e3;\nsd.falhas_banco = (Number(sd.falhas_banco) || 0) + 1;\nif (sd.ultimo_alerta_banco && agora - Number(sd.ultimo_alerta_banco) < HORA) return [];\nconst falhas = sd.falhas_banco;\nsd.ultimo_alerta_banco = agora;\nsd.falhas_banco = 0;\nconst e = ($input.first() || {}).json || {};\nconst erro = String((e.error && (e.error.message || e.error)) || 'erro do banco').replace(/\\s+/g, ' ').slice(0, 300);\nreturn [{ json: { mensagem: `Banco fora do ar? O workflow 50 (busca de leads) não conseguiu falar com o Postgres: ${erro}. ${falhas} falha(s) desde o último alerta. O 50 continua tentando a cada 30 segundos; se continuar, o próximo alerta sai daqui a 1 hora.` } }];"
+      }
     },
     {
-      "parameters": {
-        "errorMessage": "={{ $json.mensagem }}"
-      },
       "id": "75023089-768d-4ed7-883f-5b3c906e72d6",
       "name": "Parar com alerta (banco)",
       "type": "n8n-nodes-base.stopAndError",
@@ -167,7 +164,10 @@
       "position": [
         1548,
         208
-      ]
+      ],
+      "parameters": {
+        "errorMessage": "={{ $json.mensagem }}"
+      }
     }
   ],
   "connections": {
