@@ -315,7 +315,7 @@ flowchart LR
 
 Telas, chaves e prazos: [central](central.md) (chaves `tela_demonstracoes`, `editar_demonstracoes`, `demo_links` e
 `demo_politica_v17`) e [site](site.md#43-demonstração-por-link). Teste de balanceamento:
-[docs/lgpd/demonstracao-balanceamento.md](../lgpd/demonstracao-balanceamento.md) (rascunho, assinatura pendente).
+[docs/lgpd/demonstracao-balanceamento.md](../lgpd/demonstracao-balanceamento.md) (aprovado no Merge do `sql/057`).
 
 ## Pontos de atenção
 

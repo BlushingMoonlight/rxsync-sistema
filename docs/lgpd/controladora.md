@@ -287,7 +287,7 @@ Fornecedores comuns a várias operações:
 - **Finalidade:** mostrar a demonstração com o nome da clínica e saber se ela foi aberta e o que interessou, para o Jean
   continuar a conversa comercial.
 - **Base legal:** legítimo interesse (art. 7º, IX); teste de balanceamento em
-  [demonstracao-balanceamento.md](demonstracao-balanceamento.md) (rascunho, assinatura pendente).
+  [demonstracao-balanceamento.md](demonstracao-balanceamento.md) (aprovado no Merge do `sql/057`).
 - **Onde fica:** Postgres da RXSync (tabelas `demonstracao*`, `sql/056`, workflows 43 e 04); Telegram (só a clínica e
   o DEM-N, nunca o médico).
 - **Prazo:** o uso, 180 dias depois do último acesso; o link, quando o último acesso e o vencimento passaram de 180 dias
@@ -297,5 +297,5 @@ Fornecedores comuns a várias operações:
 - **Medidas:** código de 16 letras e limites contra quem tenta adivinhar; link desativado ou vencido não diz de quem é;
   o site recebe só o que aparece na tela; o 43 não guarda execuções; IP só como resumo; chaves desligadas até a
   Política v17 publicada e o teste assinado (`demo_politica_v17`, só por SQL).
-- **Situação:** banco e workflows no `sql/056`; a Central, a página da demonstração e a Política v17 nos PRs seguintes
-  do `rxsync`. Nenhum dado tratado ainda (as chaves estão desligadas).
+- **Situação:** banco e workflows no `sql/056`; a Central (`rxsync` #68), a demonstração e a Política v17 publicadas;
+  `demo_politica_v17` ligada no `sql/057`. O tratamento começa quando o Jean ligar a `demo_links` pela Central.

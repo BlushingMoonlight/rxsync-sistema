@@ -2881,8 +2881,9 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   WhatsApp; prévia do WhatsApp com o nome da clínica (o site é estático e não monta a prévia por link); o nome do médico
   no Telegram; botão "Chamar no WhatsApp agora" na demonstração; logo da clínica; consentimento como base legal (o
   médico ainda não é cliente e a demonstração não depende dele aceitar nada).
-- **Situação:** vigente. Banco e workflows no PR 1 (`sql/056`, workflow 43); Central, demonstração e Política v17 nos PRs
-  seguintes do `rxsync`; a `demo_politica_v17` liga num SQL próprio, depois da v17 no ar.
+- **Situação:** vigente. Banco e workflows no `sql/056` (workflow 43, #171); a aba da Central no `rxsync` #68; a demonstração
+  (`demo/clinica/`) e a Política v17 no `rxsync` #69; a `demo_politica_v17` liga no `sql/057`, depois da v17 no ar. A
+  `demo_links` continua desligada até o Jean ligar pela Central (nível 2).
 - **Código antigo:** —
 - **Origem:** plano aprovado pelo Jean em 21/10/2026 (respostas 1 a 10 e ajustes A a C).
 - **Mapa:** [site](mapa/site.md), [central](mapa/central.md), [marketing](mapa/marketing.md), [banco](mapa/banco.md)
