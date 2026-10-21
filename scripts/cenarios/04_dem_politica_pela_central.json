@@ -1,0 +1,30 @@
+{
+  "_sobre": "Workflow 04 · Marketing › Demonstrações (sql/056, DEC-125): tentar ligar a demo_politica_v17 pela Central. Esperado: recusado (só por SQL, DEC-057). (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/43_demonstracao_dados.sql -c \"UPDATE central_config SET valor = 'NAO' WHERE chave = 'demo_politica_v17'\")",
+  "_espera": [
+    "Esta chave só muda por SQL"
+  ],
+  "_nao_espera": [
+    "\"depois\":\"SIM\""
+  ],
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "ligar_chave",
+        "dados": {
+          "chave": "demo_politica_v17",
+          "valor": "SIM",
+          "confirmacao": "CONFIRMAR"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true
+}

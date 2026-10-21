@@ -1,0 +1,374 @@
+{
+  "name": "43 - Site - Demonstração por link",
+  "active": true,
+  "nodes": [
+    {
+      "id": "5cd63cab-46b3-436d-842c-115cdfbb5dca",
+      "name": "Nota: Demonstração por link",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -300,
+        -380
+      ],
+      "parameters": {
+        "content": "## 43 - Site - Demonstração por link\n\nDemonstração genérica do app e da central, aberta por um link com código (rxsync.com.br/demo/clinica/#CODIGO), criado na Central › Marketing › Demonstrações (DEC-125). Separada da demonstração do Dr. André (workflow 42).\n\n**POST /demonstracao**, um só webhook. O pedido diz o tipo:\n1. **abrir**: confere o link e devolve só o que aparece na tela (clínica, médico, especialidade, cidade, cor e o escopo marcado). Primeira abertura: aviso no Telegram.\n2. **eventos**: lotes de até 50 (telas, toques, perguntas nos chats).\n3. **escopo**: grava as escolhas; com \"enviar\", guarda a foto e avisa no Telegram.\n4. **conversar**: o \"Quero conversar\"; avisa no Telegram (no máximo 1 a cada 6 horas por link).\n\nLink desativado, vencido, inexistente ou com a chave demo_links desligada: a mesma resposta (\"não está mais ativo\").\nO aviso leva a clínica e o número do link (DEM-N), nunca o médico nem o código. Limites e prazos no banco (rx_demonstracao_site, sql/056).\nAceita o cabeçalho x-rxsync-origem ou a origem https://rxsync.com.br (o envio ao sair da página não manda cabeçalho).\nBanco fora do ar: o \"Atender pedido\" segue pela saída de erro, a página recebe na hora {ok:false, motivo:\"indisponivel\"} e o alerta do workflow 01 sai no máximo 1 vez por hora (memória do workflow, como no 50).",
+        "height": 440,
+        "width": 620,
+        "color": 4
+      }
+    },
+    {
+      "id": "ecb819c1-ae09-4706-be72-00aea5987a05",
+      "name": "Webhook",
+      "webhookId": "411ee077-8608-4bfd-836b-086fc09a0b33",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        160
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "demonstracao",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://rxsync.com.br,https://www.rxsync.com.br",
+          "rawBody": true
+        }
+      }
+    },
+    {
+      "id": "494f5240-3f05-43e3-8ac4-880eaee6c5ed",
+      "name": "Ler pedido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        224,
+        160
+      ],
+      "parameters": {
+        "jsCode": "// Demonstração por link (DEC-125): confere a origem, o formato e o tamanho do pedido e prepara a chamada ao banco.\n// O envio ao sair da página (sendBeacon) chega como texto e sem o cabeçalho x-rxsync-origem: vale a origem do navegador.\nconst item = $input.first();\nconst h = item.json.headers || {};\nconst recusa = motivo => [{ json: { ok: false, resposta: { ok: false, motivo } } }];\nconst ORIGENS = ['https://rxsync.com.br', 'https://www.rxsync.com.br'];\nif (h['x-rxsync-origem'] !== 'rxsync-site-2026' && !ORIGENS.includes(h.origin)) return recusa('origem');\nlet b = item.json.body;\nif (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = null; } }\nif ((!b || typeof b !== 'object' || !Object.keys(b).length) && item.binary && item.binary.data) {\n  try { const buf = await this.helpers.getBinaryDataBuffer(0, 'data'); b = JSON.parse(buf.toString('utf8')); } catch (e) { b = null; }\n}\nif (!b || typeof b !== 'object' || Array.isArray(b)) return recusa('formato');\nif (JSON.stringify(b).length > 64000) return recusa('tamanho');\nif (!['abrir', 'eventos', 'escopo', 'conversar'].includes(b.tipo)) return recusa('pedido');\n// Código do link: 16 letras e números do alfabeto do PX- (rx_demonstracao_codigo, sql/056).\nif (!/^[ACDEFGHJKMNPQRTUVWXY3479]{16}$/.test(String(b.codigo || '').toUpperCase())) return recusa('codigo');\nconst ip = String(h['x-real-ip'] || String(h['x-forwarded-for'] || '').split(',').pop()).trim().slice(0, 80);\nconst navegador = String(h['user-agent'] || '').slice(0, 300);\nreturn [{ json: { ok: true, params: [JSON.stringify(b), ip, navegador] } }];"
+      }
+    },
+    {
+      "id": "ec9f74f0-5149-4a1e-9067-085c16e29063",
+      "name": "Pedido válido?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        160
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b124408f-0744-4111-bb8f-a107105f39b2",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "72b3f70f-3c35-47d1-a436-efaab700459d",
+      "name": "Atender pedido",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        672,
+        64
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Demonstração por link (sql/056, DEC-125): tudo no banco; devolve {resposta, avisar}.\nSELECT rx_demonstracao_site($1::jsonb, $2::text, $3::text) AS r;",
+        "options": {
+          "queryReplacement": "={{ $json.params }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "12ea766c-d5ff-49e1-b1c6-f3352231fc7b",
+      "name": "Responder recusa",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        672,
+        448
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.resposta) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "2d1c8ba3-7316-4e07-97e5-e53bd2e427d8",
+      "name": "Responder",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        896,
+        64
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.r.resposta) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "0915fa9f-e243-46ea-b071-0610f038dc68",
+      "name": "Avisar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        64
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "adfb870a-acc9-4f8c-87b3-6d9193a3ddf5",
+              "leftValue": "={{ $('Atender pedido').first().json.r.avisar }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "a214fb0d-205f-4aeb-91bc-60e1ba56411b",
+      "name": "Notificar (demonstração)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1344,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "vendas"
+            },
+            {
+              "name": "texto",
+              "value": "={{ $('Atender pedido').first().json.r.avisar }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "id": "f322e6ac-293a-4461-99b1-fedd1bde2614",
+      "name": "Responder indisponível",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        896,
+        272
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, motivo: 'indisponivel' }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "894ee1de-fb26-41f5-ace3-6b7fd729163d",
+      "name": "Limitar alerta (banco)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        272
+      ],
+      "parameters": {
+        "jsCode": "// O banco falhou no \"Atender pedido\". Cada pedido da página (abrir, eventos, escopo) dispararia o alerta do workflow 01:\n// um médico navegando seriam dezenas por minuto. Aqui sai no máximo 1 por hora; as outras falhas só são contadas.\n// A contagem fica na memória do workflow, e não em estado_workflows (#84), porque o banco é justamente o que está fora.\n// Se o n8n reiniciar ou o 43 for publicado de novo, a memória zera: no pior caso, sai um alerta a mais.\nconst sd = $getWorkflowStaticData('global');\nconst agora = Date.now();\nconst HORA = 3600e3;\nsd.falhas_banco = (Number(sd.falhas_banco) || 0) + 1;\nif (sd.ultimo_alerta_banco && agora - Number(sd.ultimo_alerta_banco) < HORA) return [];\nconst falhas = sd.falhas_banco;\nsd.ultimo_alerta_banco = agora;\nsd.falhas_banco = 0;\nconst e = $('Atender pedido').first()?.json || {};\nconst erro = String((e.error && (e.error.message || e.error)) || 'erro do banco').replace(/\\s+/g, ' ').slice(0, 300);\nreturn [{ json: { mensagem: `Banco fora do ar? O workflow 43 (demonstração por link) não conseguiu falar com o Postgres: ${erro}. ${falhas} falha(s) desde o último alerta. A página mostra \"fora do ar por alguns minutos\"; se continuar, o próximo alerta sai daqui a 1 hora.` } }];"
+      }
+    },
+    {
+      "id": "477d3c7c-f347-45f5-9b8d-fc9ca42544ea",
+      "name": "Parar com alerta (banco)",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1344,
+        272
+      ],
+      "parameters": {
+        "errorMessage": "={{ $json.mensagem }}"
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Ler pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler pedido": {
+      "main": [
+        [
+          {
+            "node": "Pedido válido?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedido válido?": {
+      "main": [
+        [
+          {
+            "node": "Atender pedido",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder recusa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atender pedido": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder indisponível",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder": {
+      "main": [
+        [
+          {
+            "node": "Avisar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (demonstração)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Responder indisponível": {
+      "main": [
+        [
+          {
+            "node": "Limitar alerta (banco)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limitar alerta (banco)": {
+      "main": [
+        [
+          {
+            "node": "Parar com alerta (banco)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "timezone": "America/Sao_Paulo",
+    "callerPolicy": "workflowsFromSameOwner"
+  }
+}

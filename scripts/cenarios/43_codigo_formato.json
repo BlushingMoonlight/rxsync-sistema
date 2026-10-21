@@ -1,0 +1,28 @@
+{
+  "_sobre": "Workflow 43 (DEC-125): código fora do formato (minúsculas e letras que se confundem, como O e 0). Esperado: recusado no próprio n8n (motivo \"codigo\"), sem ir ao banco. (antes: psql -f scripts/cenarios/43_demonstracao_dados.sql)",
+  "_espera": [
+    "\"motivo\":\"codigo\"",
+    "Responder recusa"
+  ],
+  "_nao_espera": [
+    "Atender pedido"
+  ],
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "tipo": "abrir",
+        "codigo": "O0I1-abc",
+        "aparelho": "0123456789abcdef0123",
+        "sessao": "cccccccccccccccccccc"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1",
+        "x-real-ip": "10.0.0.7"
+      }
+    }
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true
+}

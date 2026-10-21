@@ -205,13 +205,17 @@ desde o `sql/035` (DEC-085), o banco **recusa** a ação sem nível que não est
 | 1 | só o botão Salvar | nada além da sessão | `cliente_editar_assistente`, `cliente_editar_configuracoes`, `cliente_editar_recursos`, `editar_limites`, `franquia_aviso_registrar`, `chave_api_limites`, `asaas_foto_atualizar` |
 | 2 | antes/depois e o botão Confirmar | `confirmacao = 'CONFIRMAR'` | `situacao_pausar`, `situacao_retomar`, `situacao_reativar`, `cancelamento_desfazer`, `link_painel_reenviar`, `link_conectar_reenviar`, `reenviar_onboarding`, `recurso_liberar`, `recurso_revogar`, `cliente_editar_empresa`, `chave_api_criar`, `aviso_destino_definir`, `aviso_destino_desligar`, `desfazer`; `editar_limites` com "limitar" = SIM; `cobranca_teste_definir` para limpar |
 | 3 | também o nome da clínica; e a senha, se a última passou de 12 horas (DEC-095) | `confirmacao_nome` igual ao nome (sem maiúsculas e acentos, `rx_texto_busca`) e `rx_central_senha_recente` | `plano_trocar`, `situacao_suspender`, `cancelamento_agendar`, `preco_especial`, `cobranca_proxima_data`, `cobranca_vencimento`, `implantacao_isentar`, `pagamento_receber_dinheiro`, `teste_estender`, `link_painel_novo`, `chave_api_revogar` (nome da clínica dona da chave), `cobranca_teste_definir` |
-| — | toggle num toque, com "Desfazer" | sessão; chave "só por SQL" recusada | `ligar_chave` (menos ligar `prosp_busca` e `prosp_ia`, nível 2, e `prosp_disparo`, nível 3, DEC-078) |
+| — | toggle num toque, com "Desfazer" | sessão; chave "só por SQL" recusada | `ligar_chave` (menos ligar `prosp_busca` e `prosp_ia`, nível 2, e `prosp_disparo`, nível 3, DEC-078; e ligar `demo_links`, nível 2 e só com `demo_politica_v17`, DEC-125) |
 
 **Prospecção (sql/031, DEC-078):** níveis de cada ação `prosp_*` na tabela de [marketing](marketing.md#central-página-e-ações).
 Desligar e pausar são sempre um toque; ativar campanha, ligar o disparo, apagar número, encerrar e trocar o número de um
 conjunto são nível 3, com o nome da campanha, do conjunto, da instância ou "Disparo de prospecção" (`rx_prosp_nome_nivel3`).
 Desde o `sql/036` (DEC-088), pôr um público num conjunto ativo também é nível 3 (o nome do conjunto); salvar um público
 que um conjunto ativo usa, ou pôr um contato de volta nele, sobe para o nível 2; tirar um contato é um toque.
+
+**Demonstrações (`sql/056`, DEC-125):** `dem_criar`, `dem_desativar`, `dem_reativar` e `dem_ver` = 1; `dem_editar` = 2;
+`dem_apagar` = 3, com o nome da clínica do link (não é cliente: a `rx_central_conferir_nivel` o lê em `demonstracoes`).
+`dem_lista`, `dem_link` e `dem_visita` são leituras. Ações e telas em [marketing](marketing.md#demonstrações-por-link-dec-125).
 
 Sem conferência no servidor: telas (leitura), entrada (inclusive pelo aparelho lembrado), `sair`, `sair_todos` (nível 2 só na página),
 `encerrar_sessao`, `aparelho_*` e `senha_reconfirmar`.
@@ -236,6 +240,9 @@ ele só liga o que estava desligado, uma vez só, e nunca desliga nada.
 | `prosp_busca`, `prosp_ia` | NAO | 5 | ligar = nível 2; desligar = um toque |
 | `prosp_disparo` | NAO | 5 | ligar = nível 3 ("Disparo de prospecção") e só com `prosp_politica_v10` e `prosp_balanceamento` = SIM (DEC-072); desligar = um toque. Ligado, só sai mensagem com o 52 e o 53 rodando (sinal de vida, DEC-083) |
 | `prosp_politica_v10`, `prosp_balanceamento` | **SIM** desde o `sql/034` (15/10/2026: Política v10 publicada e teste de balanceamento assinado, DEC-083) | 5 | **não**: só por SQL num PR |
+| `tela_demonstracoes`, `editar_demonstracoes` | NAO (`sql/056`) | 5 | sim (um toque) |
+| `demo_links` | NAO (`sql/056`) | 5 | ligar = nível 2 e só com `demo_politica_v17` = SIM (DEC-125); desligar = um toque. Desligada, todo link de demonstração mostra "não está mais ativo" |
+| `demo_politica_v17` | NAO (`sql/056`) | 5 | **não**: só por SQL num PR, depois da Política v17 publicada e do teste de balanceamento da demonstração assinado (DEC-125) |
 | `prosp_politica_sugestoes` | NAO (`sql/043`) | 4 | **não**: só por SQL num PR, depois da revisão do balanceamento de 18/10/2026 assinada (DEC-098). Com NAO, "Sugerir melhorias" é recusado |
 
 ## Tipos de aviso (`central_avisos.tipo`)
@@ -245,7 +252,7 @@ O 02 reconhece o tipo pelo começo do aviso (lista fixa no nó **Resumir aviso (
 
 | Categoria | Tipos |
 |---|---|
-| vendas | `cadastro_teste`, `contratacao_nova`, `mini_teste_comecou`, `mini_teste_terminou`, `pedido_demonstracao`, `pedido_demonstracao_nao_gravado`; prospecção (`sql/032`, mandados pelo 54): `prosp_numero_caiu`, `prosp_numero_conectado`, `prosp_token_aceito`, `prosp_token_recusado`, `prosp_busca`, `prosp_conjunto_pausado`, `prosp_regra`, `prosp_saiu`, `prosp_interesse`, `prosp_quer_contratar`, `prosp_recusou`, `prosp_respondeu`, `prosp_cliente`, `prosp_cadastro`, `prosp_com_voce`, `prosp_resumo_do_dia` (com nome em Análise › Avisos e em Hoje, PR 3) |
+| vendas | `cadastro_teste`, `contratacao_nova`, `mini_teste_comecou`, `mini_teste_terminou`, `pedido_demonstracao`, `pedido_demonstracao_nao_gravado`; demonstração por link (`sql/056`, mandados pelo 43, DEC-125, com a clínica e o DEM-N): `demo_aberta`, `demo_conversar`, `demo_escopo` (com nome em Análise › Avisos e em Hoje desde o `rxsync` #68); prospecção (`sql/032`, mandados pelo 54): `prosp_numero_caiu`, `prosp_numero_conectado`, `prosp_token_aceito`, `prosp_token_recusado`, `prosp_busca`, `prosp_conjunto_pausado`, `prosp_regra`, `prosp_saiu`, `prosp_interesse`, `prosp_quer_contratar`, `prosp_recusou`, `prosp_respondeu`, `prosp_cliente`, `prosp_cadastro`, `prosp_com_voce`, `prosp_resumo_do_dia` (com nome em Análise › Avisos e em Hoje, PR 3) |
 | clientes | `onboarding_enviado`, `onboarding_concluido`, `no_ar`, `teste_ambiente_criado`, `teste_fim_proximo`, `teste_encerrado`, `teste_virou_contrato`, `pago_na_implantacao`, `teste_parado` |
 | alertas | `aviso_equipe_nao_chegou`, `franquia_100`, `franquia_80`, `integracao_agenda`, `assistente_dono_falhou`, `whatsapp_caiu`, `whatsapp_voltou`, `aviso_evento_nao_entregue`, `mini_teste_teto`, `copia_n8n_parada` |
 | financeiro | `cobranca_criada`, `cobranca_faltam_dados`, `cobranca_incompleta`, `pagamento_confirmado`, `mensalidade_recebida`, `taxa_recebida`, `atraso_na_implantacao`, `pagamento_atrasado`, `pagamento_nao_identificado`, `nota_fiscal_erro`, `reativado_apos_atraso`, `valor_divergente`, `aviso_suspensao`, `suspenso`, `reativado`, `atraso_30_dias`, `contrato_encerrado`, `valor_atualizado`, `resumo_do_dia`, `troca_de_plano`, `teste_encerrado_pelo_cliente`, `pedido_cancelamento`, `cancelamento_agendado`, `cancelamento_desfeito`, `teste_quer_pagar`, `pedido_assinatura` |
@@ -267,6 +274,8 @@ O 02 reconhece o tipo pelo começo do aviso (lista fixa no nó **Resumir aviso (
 | `central_aparelhos` (Face ID, sem uso desde o `sql/048`) | 30 dias depois de desativado | 03 |
 | `central_pedidos_asaas` | 12 meses | 03 |
 | `asaas_fotos`, `recursos_liberados` | junto com a clínica (status "Dados apagados") | 03 |
+| `demonstracao_visitas`, `demonstracao_eventos`, `demonstracao_escopo`, `demonstracao_envios` (uso dos links de demonstração) | 180 dias depois do último acesso ao link (DEC-125) | 03 (`rx_demonstracao_limpar`, chamada pela `rx_central_limpar`) |
+| `demonstracoes` (o link: clínica, médico, anotação) | quando o último acesso **e** o vencimento passaram de 180 dias (ou a Central apaga, nível 3) | 03 |
 | `aceites_registro`, `combinados_comerciais` | enquanto durar o prazo legal do contrato (nunca pela Central) | — |
 
 ## Pontos de atenção
@@ -358,3 +367,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-096](../decisoes.md#dec-096) · Prompt da prospecção inteiro: ver, editar o texto da campanha, testar a conversa e trava de preço
 - [DEC-108](../decisoes.md#dec-108) · Assinaturas no n8n pelo Web Crypto, sem require; sem ele, o 00 aceita só com o token e avisa
 - [DEC-109](../decisoes.md#dec-109) · Central sem Face ID: "Lembrar este aparelho" depois da senha + código, como no painel
+- [DEC-125](../decisoes.md#dec-125) · Demonstração por link: uma demonstração genérica com o nome da clínica, o uso registrado e o Telegram com a clínica

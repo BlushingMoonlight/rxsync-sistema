@@ -1,0 +1,18 @@
+{
+  "_sobre": "Workflow 02 (DEC-125): aviso do workflow 43 (primeira abertura de um link de demonstração). Esperado: vai para o bot de Vendas e grava o tipo \"demo_aberta\", sem clínica de cliente.",
+  "_espera": [
+    "demo_aberta",
+    "\"categoria\":\"vendas\""
+  ],
+  "_depois_sql": "SELECT categoria, tipo, cliente_id FROM central_avisos ORDER BY id DESC LIMIT 1",
+  "inicio": "Receber aviso",
+  "itens": [
+    {
+      "body": {
+        "categoria": "vendas",
+        "texto": "🔗 Demonstração aberta: Clínica Vida Leve (DEM-901).\nVeja na Central › Marketing › Demonstrações."
+      },
+      "headers": {}
+    }
+  ]
+}
