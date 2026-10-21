@@ -2869,6 +2869,9 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     desligada, todo link mostra "não está mais ativo";
   - **níveis:** criar, desativar, reativar e "Ver como o médico vê" = 1; editar = 2; apagar = 3 (o nome da clínica do
     link), que apaga o link e todo o uso dele;
+  - **banco fora do ar:** o workflow 43 responde na hora `{ok:false, motivo:"indisponivel"}` (a página mostra "A demonstração
+    está fora do ar por alguns minutos. Tente de novo daqui a pouco.") e o alerta do workflow 01 sai no máximo 1 vez por
+    hora, com a contagem na memória do workflow (o mesmo limitador do 50, DEC-124). Pedido do Jean na revisão do PR 1;
   - **separada da demonstração do Dr. André** (DEC-050, DEC-089, DEC-090): o `sql/025`, as tabelas `demo_*` e o workflow
     42 não mudam.
 - **Por quê:** pedido do Jean (21/10/2026): mandar a cada clínica uma demonstração com o nome dela e saber, sem

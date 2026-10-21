@@ -1,0 +1,38 @@
+{
+  "_sobre": "Workflow 43 · banco fora do ar de novo, menos de 1 hora depois do último alerta (a memória tem ultimo_alerta_banco no ano 2999, sempre \"agora há pouco\") e 7 falhas contadas. Esperado: a página recebe \"indisponivel\" na hora; o \"Limitar alerta (banco)\" só conta a falha (8) e para, sem alerta.",
+  "_espera": [
+    "{\"ok\":false,\"motivo\":\"indisponivel\"}",
+    "Responder indisponível → Limitar alerta (banco)",
+    "\"falhas_banco\":8"
+  ],
+  "_nao_espera": [
+    "Parar com alerta (banco)",
+    "Banco fora do ar?",
+    "/webhook/notificar"
+  ],
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "tipo": "abrir",
+        "codigo": "ACDEFGHJKMNPQRTU",
+        "aparelho": "0123456789abcdef0123",
+        "sessao": "cccccccccccccccccccc",
+        "largura": 390
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1",
+        "x-real-ip": "10.0.0.7"
+      }
+    }
+  ],
+  "seguir": true,
+  "falhar": [
+    "Atender pedido"
+  ],
+  "memoria": {
+    "ultimo_alerta_banco": 32503680000000,
+    "falhas_banco": 7
+  }
+}

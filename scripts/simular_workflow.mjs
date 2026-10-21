@@ -272,6 +272,8 @@ console.log('Caminho: ' + caminho.join(' → '));
 if (Object.keys(memoria).length) console.log('Memória do workflow: ' + JSON.stringify(memoria));
 if (telegramas.length) console.log('Telegram simulado (na ordem):\n' + telegramas.map(t => '  📨 ' + t).join('\n'));
 if (httpSimulado.length) console.log('HTTP simulado (na ordem):\n' + httpSimulado.map(t => '  🌐 ' + t).join('\n'));
+// A página já recebeu a resposta antes do erro (ex.: o 43 responde "indisponivel" e só depois para com o alerta).
+if (erro && resposta !== undefined) console.log('Resposta (já enviada antes do erro): ' + JSON.stringify(resposta));
 if (erro) console.log('❌ Erro: ' + erro);
 else if (parada) console.log(`Saída de "${parada}" (${saidas[parada].length} item(ns)): ` + JSON.stringify(saidas[parada].map(i => i.json)));
 else console.log('Resposta: ' + JSON.stringify(resposta));

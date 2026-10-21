@@ -414,6 +414,11 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     if (st.saveDataSuccessExecution !== 'none' || st.saveDataErrorExecution !== 'none') erro(`${f}: o 43 não guarda execuções (saveDataSuccessExecution e saveDataErrorExecution "none")`);
     for (const n of w.nodes.filter(n => /\.postgres$/.test(n.type)))
       if (!/^\s*(--[^\n]*\n\s*)*SELECT rx_demonstracao_site\(\$1::jsonb, \$2::text, \$3::text\) AS r;?\s*$/.test(String(n.parameters?.query || ''))) erro(`${f}: o nó "${n.name}" só pode chamar rx_demonstracao_site($1::jsonb, $2::text, $3::text)`);
+    // Banco fora do ar: a página recebe "indisponivel" na hora e o alerta sai no máximo 1 vez por hora (como no 50).
+    const atender = w.nodes.find(n => n.name === 'Atender pedido');
+    const erroAtender = (((w.connections || {})['Atender pedido'] || {}).main || [])[1] || [];
+    if (!atender || atender.onError !== 'continueErrorOutput' || !erroAtender.some(l => l.node === 'Responder indisponível'))
+      erro(`${f}: o "Atender pedido" precisa da saída de erro para o "Responder indisponível" (banco fora do ar)`);
     for (const n of w.nodes.filter(n => /\.httpRequest$/.test(n.type))) {
       const ps = n.parameters?.bodyParameters?.parameters || [];
       const texto = (ps.find(x => x.name === 'texto') || {}).value;

@@ -121,6 +121,9 @@ flowchart LR
   DB --> D[(demonstracoes<br/>e o uso)]
   DB --> R[Responder]
   R -->|avisar| TG[02 Vendas:<br/>clínica e DEM-N]
+  DB -. banco fora .-> IND[Responder indisponível]
+  IND --> LIM["Limitar alerta (banco):<br/>1 por hora"]
+  LIM --> E01[01 Alerta de erro]
 ```
 
 | Origem | Destino | O que passa |
@@ -130,6 +133,7 @@ flowchart LR
 | `rx_demonstracao_site` | página | **abrir:** só clínica, "Dr./Dra.", médico, especialidade, cidade, cor e o escopo marcado (nunca a anotação, a mensagem, o lead nem o uso). Link inexistente, desativado, vencido ou com a `demo_links` desligada: a mesma resposta `{ok:false, inativo:true}`. **eventos:** quantos gravou. **escopo / conversar:** `ok`. |
 | `rx_demonstracao_site` | `demonstracao_*` | Visita por aba; eventos (até 50 por envio, 600 por visita, 5.000 por link por dia); escolhas do escopo (vale a última); envios ("Enviar para a RXSync", com a foto das escolhas, e "Quero conversar", com o texto). |
 | 43 | 02 (Vendas) | Só o `avisar` montado no banco: "🔗 Demonstração aberta" (1ª vez), "💬 Demonstração: quer conversar" (1 a cada 6 horas) e "📋 Demonstração: escopo enviado" (1 a cada 10 minutos), com a clínica e o DEM-N; nunca o médico, o código nem o texto (o `verificar.mjs` confere). Depois da resposta à página, com "continuar se falhar". |
+| 43 (banco fora do ar) | página e 01 | O "Atender pedido" segue pela saída de erro: a página recebe na hora `{ok:false, motivo:"indisponivel"}` (e mostra "A demonstração está fora do ar por alguns minutos. Tente de novo daqui a pouco.", PR 3 do `rxsync`); o "Limitar alerta (banco)" deixa sair no máximo 1 alerta por hora pelo "Parar com alerta (banco)" (workflow 01), com a contagem das falhas na memória do workflow, como no 50 (DEC-124). O `verificar.mjs` confere o caminho de erro. |
 | 03 | `rx_demonstracao_limpar` | O uso sai 180 dias depois do último acesso; o link inteiro, quando também já venceu há 180 dias; os contadores de código errado em 2 horas. |
 
 ## Pontos de atenção
