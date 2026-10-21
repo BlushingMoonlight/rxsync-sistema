@@ -95,6 +95,7 @@ flowchart LR
 | [Clientes](clientes.md) | Workflows 20 a 29: cadastro, onboarding, conexão e go-live, painel, teste grátis, API, avisos de eventos, envio de mensagens e a entrada do painel. | pronto |
 | [Financeiro](financeiro.md) | Workflows 30 e 31: cobrança no Asaas e gestão diária dos assinantes. Workflow 32: o Asaas da clínica (pagamento das consultas). | pronto |
 | [Site](site.md) | As páginas públicas do site, o que cada uma chama, e os workflows 40 a 42. | pronto |
+| [Demonstração: matriz de dados](demonstracao-dados.md) | Cada informação da demonstração por link: quem registra, onde aparece, quando, por quê e o que acontece do outro lado (app ↔ central). | pronto |
 | [Marketing](marketing.md) | Prospecção ativa (workflows 50 a 54): números de WhatsApp na Central, Campanha › Conjunto › Anúncio, busca, disparo com sorteio do anúncio, respostas e IA, medição, travas, ações e níveis, prazos. | Workflows 50 a 54 ligados (DEC-084), chaves da busca, da IA e do disparo desligadas; Política v10 publicada e travas no banco (`sql/034` e `sql/035`) |
 | [Painel](painel.md) | Cada tela e cada ação do painel de autoedição e o endpoint que ela chama. | pronto |
 | [Jornadas](jornadas.md) | As jornadas de ponta a ponta: do paciente à resposta, agenda, lembretes, contratação, cobrança, aceite, pacientes, assistentes. | pronto |
