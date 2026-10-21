@@ -313,7 +313,7 @@ CREATE OR REPLACE FUNCTION rx_demonstracao_link(dm demonstracoes) RETURNS text L
 $$;
 CREATE OR REPLACE FUNCTION rx_demonstracao_mensagem_pronta(dm demonstracoes) RETURNS text LANGUAGE sql IMMUTABLE AS $$
   SELECT 'Olá, ' || dm.tratamento || ' ' || split_part(btrim(dm.medico), ' ', 1) || '! Preparei uma demonstração do app de acompanhamento '
-    || 'com a marca da ' || dm.clinica || ': o app que o paciente usa e a central onde '
+    || 'com a marca ' || dm.clinica || ': o app que o paciente usa e a central onde '
     || CASE WHEN dm.tratamento = 'Dra.' THEN 'a senhora' ELSE 'o senhor' END || ' acompanha cada um. É só tocar: ' || rx_demonstracao_link(dm);
 $$;
 
