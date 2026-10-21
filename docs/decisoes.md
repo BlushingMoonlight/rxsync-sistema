@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-126**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-127**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -155,6 +155,7 @@ correspondente.
 | [DEC-110](#dec-110) | Prompt da prospecção com a implantação de R$ 999 e a regra do teste grátis | vigente | — |
 | [DEC-124](#dec-124) | Busca de leads a cada 30 segundos, uma rodada por vez e no máximo 1 alerta por hora com o banco fora | vigente | — |
 | [DEC-125](#dec-125) | Demonstração por link: uma demonstração genérica com o nome da clínica, o uso registrado e o Telegram com a clínica | vigente | — |
+| [DEC-126](#dec-126) | Demonstração: manual, fluxogramas e tutorial saem de uma fonte só (`manual.js`); o uso do manual vai como "escopo" | vigente | — |
 | **Pagamento das consultas** | | | |
 | [DEC-091](#dec-091) | Link de pagamento fixo, marcação de "paga" e filtro de não pagas | vigente (completada pela DEC-099) | — |
 | [DEC-092](#dec-092) | Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31 | vigente | — |
@@ -2887,6 +2888,31 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** plano aprovado pelo Jean em 21/10/2026 (respostas 1 a 10 e ajustes A a C).
 - **Mapa:** [site](mapa/site.md), [central](mapa/central.md), [marketing](mapa/marketing.md), [banco](mapa/banco.md)
+
+### DEC-126
+**Demonstração: manual, fluxogramas e tutorial saem de uma fonte só (`manual.js`); o uso do manual vai como "escopo"**
+- **Data:** 21/10/2026.
+- **Decisão:**
+  - **uma fonte só:** `demo/clinica/comum/manual.js` (no `rxsync`) é o mapa completo da demonstração: cada tela do app e
+    da central (o que é, para quem, o passo a passo, de onde vêm os dados, o que acontece do outro lado, os itens do
+    escopo, o porquê, os elementos e os estados), as regras, os fluxos e os passos do tutorial. Dele saem a página Manual
+    (ao lado do escopo), os fluxogramas em SVG (sem biblioteca) e o tutorial; o assistente do app responde dúvidas de
+    uso com os passos dele;
+  - **tutorial:** balões no primeiro acesso do app e da central, separados, com o "?" no topo do produto para ver de
+    novo. "Já viu" fica só na memória da página (nada no armazenamento do navegador, nada novo ao servidor). Não abre
+    sozinho quando o link já leva a uma tela;
+  - **registro de uso:** o manual vai como a página "escopo" (telas `manual-*`), porque o workflow 43 só aceita entrada,
+    app, central e escopo. Nada muda no servidor;
+  - **escopo:** itens 47 a 51 (manual de uso, fluxogramas, ajuda pela IA, primeiro acesso guiado no app e na central),
+    iguais na Central; o `verificar_site.mjs` passa a aceitar de 46 a 99 itens numerados sem buraco (o 43 aceita até 99).
+- **Por quê:** o Jean pediu o mapa completo, sem exceção, e um manual, os fluxogramas e o tutorial que não desatualizem
+  um do outro. Separar o manual no servidor exigiria um SQL novo só para o registro de uso.
+- **Descartado:** biblioteca de diagramas (peso e CDN); guardar o "já viu" no navegador (a Política v17 lista o que fica
+  no aparelho); uma página nova no servidor para o manual.
+- **Situação:** vigente. No `rxsync` #NN; o mapa neste PR.
+- **Código antigo:** —
+- **Origem:** pedido do Jean em 21/10/2026 ("Próxima fase da demo", PR 1).
+- **Mapa:** [site](mapa/site.md), [demonstração: dados](mapa/demonstracao-dados.md)
 
 ---
 

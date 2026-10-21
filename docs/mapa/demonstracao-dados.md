@@ -40,6 +40,9 @@ bioimpedância há 29 dias. Próximo retorno daqui a 6 dias, às 14h. Os outros 
 | Alertas (estado) | Calculado pela regra | Central: triagem, lista, ficha (com o porquê e "Como o estado é calculado") | Recalculado a cada mudança | Saber quem precisa de atenção hoje | Registros do app mudam o estado na hora |
 | Adesão (dias com registro) | Calculada dos registros | App: Hoje ("7 de 7 dias com registro"). Central: lista ("7/7 dias"), ficha, indicador "Registros" (média) | Os 7 dias completos anteriores a hoje | Medida simples e explicável de adesão | Mesma regra e número nos dois lados |
 | Pontos | Calculados dos registros de hoje | App: Hoje e Conquistas (com a regra: refeição 5, copo 2, outro registro 5, remédio 2) | Hoje | Motivação do paciente (não vai para a central) | Só no app |
+| Manual de uso e fluxogramas | Escritos à mão em `comum/manual.js` (não são dados do paciente) | Página Manual (`manual/`): App do paciente, Central da equipe e Fluxogramas; "Ver na tela" abre a tela | Sempre disponível | O médico entende cada tela, de onde vem cada dado e o que acontece do outro lado | O manual descreve os dois lados; o teste confere que cada tela citada existe |
+| Tutorial de primeiro acesso | — (só a página sabe se já mostrou) | App (depois do "Começar") e central (aba Hoje), em balões; o "?" no topo mostra de novo | Na 1ª vez em cada parte, nesta página | Mostrar as partes do produto em 6 passos | "Já viu" fica só na memória da página: nada no armazenamento do navegador, nada ao servidor (os toques contam como qualquer toque, "tocou") |
+| Dúvidas de uso ao assistente | Paciente (pergunta) | App: Assistente de dúvidas (resposta com o passo a passo do manual e o botão "Abrir …"; dose, diagnóstico e sintoma forte vão para a equipe) | Na hora | Ajuda sem esperar a equipe | A pergunta vai no registro de uso (evento "pergunta", como antes); a resposta é montada na página |
 
 **Regra do estado** (a mesma na triagem, na lista e na ficha):
 
@@ -112,4 +115,5 @@ bioimpedância há 29 dias. Próximo retorno daqui a 6 dias, às 14h. Os outros 
 ## Pontos de atenção
 
 - **Política:** o "Quero conversar" saiu da demonstração (`rxsync` #72). A Política v17 ainda cita o recado do "Quero conversar" como algo que pode ser enviado. Não há dado novo; a Política só descreve uma possibilidade a mais. Ajustar o texto na próxima versão da Política, com a sua aprovação.
+- **Manual no registro de uso:** o manual vai como a página "escopo", com as telas `manual-app`, `manual-central`, `manual-fluxos` e `manual-busca`, porque o servidor só conhece entrada, app, central e escopo. Na Central › Marketing › Demonstrações, o tempo no manual aparece junto do escopo. Se um dia quiser separar, é um SQL novo que aceita `manual` no `rx_demonstracao_site`.
 - **Recado em campo livre:** o recado digitado na central e as mensagens do chat aparecem no app só enquanto a página está aberta. Não vão ao servidor, exceto as perguntas do chat, que já iam no registro de uso.
