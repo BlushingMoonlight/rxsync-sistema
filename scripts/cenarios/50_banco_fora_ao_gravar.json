@@ -1,0 +1,97 @@
+{
+  "_sobre": "Workflow 50 · banco fora do ar no meio da rodada (DEC-124): a página veio do SerpAPI, mas o \"Gravar página\" falha. Esperado: segue pela saída de erro até o \"Limitar alerta (banco)\" e o \"Parar com alerta (banco)\" (1º alerta). A busca fica \"rodando\" e o sql/036 a fecha depois de 20 minutos. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql -c \"DELETE FROM prosp_leads WHERE id = 'PX-GGGGG'\" -c \"INSERT INTO pedidos_demonstracao (nome, telefone) VALUES ('Teste', '41966665555')\" -c \"INSERT INTO prosp_nao_contatar (resumo, origem) VALUES (rx_prosp_tel_resumo('5541966664444'), 'pediu_na_conversa')\"). Uma página do Google Maps: entram só os 2 negócios bons (celular do Maps e o wa.me do fixo), com bairro e cidade; ficam de fora o fixo, o hospital (palavra), a clínica cliente, quem pediu demonstração e quem pediu para sair. Foto, horários e coordenadas nunca chegam ao banco (DEC-077). Um conjunto ativo usa o público: os contatos novos entram tirados (sql/036, DEC-088), para revisar antes de receberem mensagem.",
+  "_espera": [
+    "Gravar página ✗ FALHOU, seguiu pela saída de erro → Limitar alerta (banco) → Parar com alerta (banco)",
+    "não conseguiu falar com o Postgres"
+  ],
+  "_nao_espera": [],
+  "simular": {
+    "Buscar no Google Maps": [
+      {
+        "statusCode": 200,
+        "body": {
+          "search_metadata": {
+            "status": "Success"
+          },
+          "local_results": [
+            {
+              "title": "Clínica Nova",
+              "phone": "(41) 98888-1111",
+              "rating": 4.7,
+              "reviews": 50,
+              "type": "Dentista",
+              "address": "R. X, 123 - Batel, Curitiba - PR, 80000-000",
+              "place_id": "P1",
+              "thumbnail": "https://lh5.googleusercontent.com/FOTO-QUE-NAO-PODE-FICAR",
+              "gps_coordinates": {
+                "latitude": -25.4,
+                "longitude": -49.2
+              },
+              "operating_hours": {
+                "segunda": "8–18"
+              }
+            },
+            {
+              "title": "Fixo Ltda",
+              "phone": "(41) 3333-1111",
+              "rating": 4.7,
+              "reviews": 50,
+              "type": "Dentista",
+              "place_id": "P2"
+            },
+            {
+              "title": "Fixo com Zap",
+              "phone": "(41) 3333-2222",
+              "website": "https://wa.me/5541977776666",
+              "rating": 4.5,
+              "reviews": 40,
+              "type": "Dentista",
+              "address": "Av. Y, 9 - Centro, Curitiba - PR",
+              "place_id": "P3"
+            },
+            {
+              "title": "Hospital do Dente",
+              "phone": "41 97777-0001",
+              "rating": 4.9,
+              "reviews": 500,
+              "type": "Hospital",
+              "place_id": "P5"
+            },
+            {
+              "title": "Já é Cliente 2",
+              "phone": "41 99999-0009",
+              "rating": 4.9,
+              "reviews": 200,
+              "type": "Dentista",
+              "place_id": "P8"
+            },
+            {
+              "title": "Pediu demonstração",
+              "phone": "41 96666-5555",
+              "rating": 4.9,
+              "reviews": 200,
+              "type": "Dentista",
+              "place_id": "P9"
+            },
+            {
+              "title": "Saiu antes",
+              "phone": "41 96666-4444",
+              "rating": 4.9,
+              "reviews": 200,
+              "type": "Dentista",
+              "place_id": "P10"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "inicio": "A cada 30 segundos",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "falhar": [
+    "Gravar página"
+  ]
+}

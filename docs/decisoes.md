@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-124**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-125**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -136,7 +136,7 @@ correspondente.
 | [DEC-074](#dec-074) | Telefone do lead pelo número completo | vigente | — |
 | [DEC-075](#dec-075) | IA de resposta da prospecção: modelo do 10, prompt do banco versionado, memória no banco | vigente | — |
 | [DEC-076](#dec-076) | Medição da prospecção: o que cada mensagem guarda, funil e classificação sem telefone | vigente | — |
-| [DEC-077](#dec-077) | SerpAPI: só o mínimo, nunca o resultado cru (risco dos Termos do Google aceito) | vigente | — |
+| [DEC-077](#dec-077) | SerpAPI: só o mínimo, nunca o resultado cru (risco dos Termos do Google aceito) | vigente (completada pela DEC-124) | — |
 | [DEC-078](#dec-078) | Central › Marketing: chaves desligadas e níveis (exceção à DEC-066) | vigente | — |
 | [DEC-079](#dec-079) | Prospecção: exportar sem telefone; avisos só com códigos, na categoria vendas | vigente | — |
 | [DEC-080](#dec-080) | Sub-workflow fica publicado; o 54 publicado com o relógio desativado | vigente (a parte do relógio, substituída por DEC-084) | — |
@@ -147,12 +147,13 @@ correspondente.
 | [DEC-085](#dec-085) | Central: ação de edição sem nível é recusada | vigente | — |
 | [DEC-086](#dec-086) | Crescimento: as origens da prospecção numa linha só, "Prospecção" | vigente | — |
 | [DEC-087](#dec-087) | Central: sinal de vida do 52 e do 53 e o disparo segurado | vigente | — |
-| [DEC-088](#dec-088) | Públicos na prospecção: a busca e os contatos saem do conjunto, como no Meta Ads | vigente | — |
+| [DEC-088](#dec-088) | Públicos na prospecção: a busca e os contatos saem do conjunto, como no Meta Ads | vigente (completada pela DEC-124) | — |
 | [DEC-089](#dec-089) | Demonstração: Pacote V1 pós-reunião na página do escopo, sem mudar o escopo | vigente | — |
 | [DEC-090](#dec-090) | Demonstração do Dr. André: nome AG Melhor Versão e identidade visual dele | vigente | — |
 | [DEC-096](#dec-096) | Prompt da prospecção inteiro: ver, editar o texto da campanha, testar a conversa e trava de preço | vigente | — |
 | [DEC-098](#dec-098) | Revisar conversas e "Sugerir melhorias" da prospecção, com a chave travada até o balanceamento assinado | vigente | — |
 | [DEC-110](#dec-110) | Prompt da prospecção com a implantação de R$ 999 e a regra do teste grátis | vigente | — |
+| [DEC-124](#dec-124) | Busca de leads a cada 30 segundos, uma rodada por vez e no máximo 1 alerta por hora com o banco fora | vigente | — |
 | **Pagamento das consultas** | | | |
 | [DEC-091](#dec-091) | Link de pagamento fixo, marcação de "paga" e filtro de não pagas | vigente (completada pela DEC-099) | — |
 | [DEC-092](#dec-092) | Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31 | vigente | — |
@@ -1783,7 +1784,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Riscos aceitos pelo Jean:** o SerpAPI raspa o Google, cujos Termos proíbem acesso automatizado, e o Google processou
   o SerpAPI em dezembro de 2025.
 - **Descartado:** API oficial do Google Places; lista comprada.
-- **Situação:** vigente. Comportamento no PR 2 (workflow 50).
+- **Situação:** vigente. Comportamento no PR 2 (workflow 50). Completada pela DEC-124 (a cada 30 segundos).
 - **Código antigo:** —
 - **Origem:** resposta C do Jean; respostas finais de 15/10/2026.
 - **Mapa:** [marketing](mapa/marketing.md)
@@ -2030,7 +2031,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   conjuntos, e dá para ver e tirar contatos antes de receberem mensagem.
 - **Descartado:** público com vários fusos, e o conjunto entregando em cada fuso (opção B); reiniciar os 90 dias ao
   achar de novo; tabela própria para a lista de públicos do conjunto (fica na versão do conjunto).
-- **Situação:** vigente. Banco e workflows no `sql/036` (#127); a aba Públicos da Central desde o `rxsync` #49 (16/10/2026). Não muda
+- **Situação:** vigente (completada pela DEC-124). Banco e workflows no `sql/036` (#127); a aba Públicos da Central desde o `rxsync` #49 (16/10/2026). Não muda
   a DEC-072 (as travas valem igual), a DEC-076 e a DEC-082 (a medição ganha o público) nem a DEC-083 (os dados e o canal
   são os mesmos: o teste de balanceamento só ganha uma linha de revisão, sem assinatura nova, decisão 6).
 - **Código antigo:** —
@@ -2807,6 +2808,33 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** plano do pacote 3 de 20/10/2026 (perguntas 1, 5 e 6, aprovadas pelo Jean); #156.
 - **Mapa:** [atendimento](mapa/atendimento.md), [jornadas](mapa/jornadas.md)
+
+
+### DEC-124
+**Busca de leads a cada 30 segundos, uma rodada por vez e no máximo 1 alerta por hora com o banco fora**
+- **Data:** 21/10/2026.
+- **Decisão:**
+  - **intervalo:** o workflow 50 (busca de leads no Google Maps) roda a cada **30 segundos** (antes, 5 minutos). Continua
+    trazendo uma página do SerpAPI por rodada, e só quando há busca na fila e créditos (do público no mês e o teto geral);
+  - **uma rodada por vez:** a `rx_prosp_busca_proxima` (`sql/055`) começa com `pg_advisory_xact_lock`. Duas rodadas ao mesmo
+    tempo (uma atrasada) agendam e pegam a busca uma depois da outra: a mesma busca termo × lugar não entra duas vezes na
+    fila (o que gastaria créditos em dobro; reproduzido num banco local sem a trava). A página em andamento já ficava de fora
+    (`rodando_desde` e `FOR UPDATE SKIP LOCKED`, `sql/036`) e o contato repetido já era recusado (índices únicos);
+  - **alertas:** com o banco fora do ar, o "Pegar página" e o "Gravar página" seguem pela saída de erro até o "Limitar
+    alerta (banco)", que deixa sair **no máximo 1 alerta por hora** (com a contagem das falhas) pelo "Parar com alerta
+    (banco)": o alerta vai pelo workflow 01, como qualquer falha. Sem isso, seriam até 120 por hora (Telegram e e-mail). A
+    contagem fica na memória do workflow (`$getWorkflowStaticData`), e não em `estado_workflows` (#84), porque o banco é
+    justamente o que está fora; republicar o 50 zera a memória (no pior caso, um alerta a mais). O 01 não muda;
+  - **texto da Central:** a mensagem do "Buscar agora" (`rx_central_prosp_publicos` e `rx_central_prosp_motor`, `sql/055`, e
+    a página da Central no `rxsync`) diz "traz uma página por rodada", sem o intervalo, para não precisar mudar de novo.
+- **Por quê:** pedido do Jean (21/10/2026): a busca responder mais rápido, principalmente o "Buscar agora" da Central.
+- **Descartado:** 1 minuto (metade do risco de sobreposição, quase o mesmo efeito; o Jean preferiu 30 segundos); mudar o
+  workflow 01 para limitar todos os alertas (o problema é só do 50); avisar pelo `/notificar` (o 50 não usa outra credencial
+  além do Postgres e do SerpAPI, DEC-075; o `verificar.mjs` confere); contar as falhas no banco (está fora).
+- **Situação:** vigente. Completa a DEC-077 (busca de leads) e a DEC-088 (públicos).
+- **Código antigo:** —
+- **Origem:** pedido do Jean de 21/10/2026; PR deste repositório e o PR do `rxsync` com o texto da Central.
+- **Mapa:** [marketing](mapa/marketing.md)
 
 ---
 

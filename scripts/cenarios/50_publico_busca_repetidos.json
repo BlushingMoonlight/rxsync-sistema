@@ -64,7 +64,7 @@
     ]
   },
   "_depois_sql": "SELECT (SELECT contagens FROM prosp_buscas WHERE publico_id = 'PB-0902') AS contagens, (SELECT string_agg(concat_ws('|', c.nome, CASE WHEN pc.selecionado THEN 'sel' ELSE 'tirado' END), ' ; ' ORDER BY c.nome) FROM prosp_publico_contatos pc JOIN prosp_contatos c ON c.id = pc.contato_id WHERE pc.publico_id = 'PB-0902') AS pb0902, (SELECT string_agg(concat_ws('|', c.nome, CASE WHEN pc.selecionado THEN 'sel' ELSE 'tirado' END), ' ; ' ORDER BY c.nome) FROM prosp_publico_contatos pc JOIN prosp_contatos c ON c.id = pc.contato_id WHERE pc.publico_id = 'PB-0901') AS pb0901, (SELECT string_agg(concat_ws('|', nome, (encontrado_em AT TIME ZONE 'America/Sao_Paulo')::date, apagar_em), ' ; ' ORDER BY nome) FROM prosp_contatos WHERE nome IN ('Clínica Tirada', 'Nova do Batel')) AS datas, (SELECT string_agg(nome, ' ; ') FROM prosp_contatos) AS todos",
-  "inicio": "A cada 5 minutos",
+  "inicio": "A cada 30 segundos",
   "itens": [
     {}
   ],

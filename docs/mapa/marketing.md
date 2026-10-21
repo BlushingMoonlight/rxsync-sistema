@@ -25,7 +25,7 @@ com números exclusivos de prospecção e uma IA responde e leva ao teste gráti
 
 | Nº | Workflow | Dispara | Banco | Serviços externos |
 |---|---|---|---|---|
-| 50 | Marketing - Busca de leads | a cada 5 minutos | `rx_prosp_busca_proxima` (agenda dos públicos em uso, créditos por público e teto geral), `rx_prosp_busca_gravar` (contatos do público) | SerpAPI ("SerpAPI account"), uma página por rodada |
+| 50 | Marketing - Busca de leads | a cada 30 segundos (DEC-124) | `rx_prosp_busca_proxima` (agenda dos públicos em uso, créditos por público e teto geral), `rx_prosp_busca_gravar` (contatos do público) | SerpAPI ("SerpAPI account"), uma página por rodada |
 | 51 | Marketing - Disparo | a cada 2 minutos | `rx_prosp_lote`, `rx_prosp_envio_resultados` | Evolution: conferir número e enviar texto, com o token da própria instância |
 | 52 | Marketing - Respostas e IA | webhooks `/prospeccao-whatsapp` e `/prospeccao-clique`; a cada 15 minutos | `rx_prosp_recebida`, `rx_prosp_ia_preparar`, `rx_prosp_ia_pendentes`, `rx_prosp_ia_resultado`, `rx_prosp_envio_resultados`, `rx_prosp_clique` | Evolution (token da instância), OpenAI ("OpenAI account", modelo do 10) |
 | 53 | Marketing - Rotinas e medição | a cada 15 minutos; todo dia às 3h40; sub-workflow do 04 ("Sugerir melhorias", só o 04 chama, DEC-098) | `rx_prosp_marcar_clientes`, `rx_prosp_regras_rodar`, `rx_prosp_classificar_pendentes`, `rx_prosp_classificacao_gravar`, `rx_prosp_rotina_dia`, `rx_prosp_sugestao_pegar`, `rx_prosp_sugestao_resultado` | OpenAI (classificação e sugestões) |
@@ -52,9 +52,10 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  T50([5 min]) --> W50[50 Busca]
+  T50([30 s]) --> W50[50 Busca]
   W50 -->|uma página por rodada| SERP[SerpAPI<br/>Google Maps]
   W50 -->|só o mínimo| F[(banco<br/>rx_prosp_*)]
+  W50 -.->|banco fora: no máximo<br/>1 alerta por hora| W01[01 Alerta de erro]
   T51([2 min]) --> W51[51 Disparo]
   F -->|lote: 1 por número,<br/>travas e sorteio do anúncio| W51
   W51 -->|conferir número e enviar,<br/>token da instância| EVO[Evolution]
@@ -75,7 +76,8 @@ flowchart LR
 | Origem | Destino | O que passa |
 |---|---|---|
 | 50 | banco | `rx_prosp_busca_proxima()`: desde o `sql/036`, agenda as buscas dos **públicos** que um conjunto ativo de campanha ativa usa (uma vez ou toda semana, sem repetir antes de "não repetir"), confere os créditos (por busca, no mês do público e o teto geral do mês, `prosp_ajustes`) e devolve UMA página `{busca_id, q, start, hl, gl, ll}`. A página seguinte só sai se a anterior veio cheia (20). |
-| 50 | SerpAPI | `engine=google_maps`, credencial "SerpAPI account" (`qEGBVPGp08CfTyeu`). |
+| 50 | SerpAPI | `engine=google_maps`, credencial "SerpAPI account" (`qEGBVPGp08CfTyeu`). No máximo uma chamada por rodada (até 120 por hora); a página vazia não gasta crédito, e os créditos do público e o teto geral do mês são conferidos antes de cada página. |
+| 50 | 01 (alerta de erro) | Desde a DEC-124: se o "Pegar página" ou o "Gravar página" falharem (banco fora do ar), a rodada segue pela saída de erro até o "Limitar alerta (banco)", que deixa sair **no máximo 1 alerta por hora** pelo "Parar com alerta (banco)" (o 01 manda o Telegram e o e-mail, como para qualquer falha). As outras falhas só são contadas, na memória do workflow (`falhas_banco`, `ultimo_alerta_banco`), porque o banco é o que está fora. Duas rodadas ao mesmo tempo agendam e pegam a busca uma depois da outra (`pg_advisory_xact_lock` na `rx_prosp_busca_proxima`, `sql/055`). |
 | 50 | banco | O nó **Reduzir resultados** fica só com título, telefone, nota, avaliações, categoria, `place_id`, fechado e, de passagem, o site (link wa.me) e o endereço (bairro e cidade). `rx_prosp_busca_gravar` filtra (fixo, nota, avaliações, categoria, palavras, site, aberto), exclui (órgãos públicos por uma lista fixa de nomes e categorias, que a Central não tira, DEC-083; clientes pelos 5 números do cadastro, pedido de demonstração e mini teste, "não contatar", abordado por outra campanha, redes, concorrentes, já na base) e pontua. Desde o `sql/036` (DEC-088), grava o **contato** (um por telefone, número completo, DEC-074; achar de novo não muda a data nem o prazo) e o põe no público, selecionado ou tirado (tirado sempre que um conjunto ativo usa o público); o negócio de outro fuso (pelo estado do endereço) não entra. O lead só nasce no envio. O resultado cru nunca chega ao banco (DEC-077). |
 | 51 | banco | `rx_prosp_lote()`: só com as três chaves (`prosp_disparo`, `prosp_politica_v10`, `prosp_balanceamento`) e o motor vivo (sinal do 52 nos últimos 30 minutos e do 53 nas últimas 48 horas, `prosp_sinais`, DEC-083). Por número conectado e ligado: aquecimento e teto (10 por hora), conjunto e campanha ativos, datas, janela e dias úteis no fuso (feriado nacional não), teto do conjunto (ou o reduzido por regra), orçamento e limite da campanha, pausa sorteada, follow-up vencido antes de lead novo, "não contatar", cliente e outra campanha conferidos de novo; sorteio do anúncio na primeira mensagem (DEC-081). Desde o `sql/036`, sem lead na fila, pega um **contato selecionado** dos públicos do conjunto (mesmo fuso, dentro do prazo, sem lead em outro conjunto, pontuação ou sorteio), confere tudo de novo (inclusive órgão público e 60 dias) e cria o lead nessa hora. Devolve no máximo uma mensagem por número, já reservada ("pendente"). |
 | 51 | Evolution | `POST /chat/whatsappNumbers/{instância}` e `POST /message/sendText/{instância}`, cabeçalho `apikey` = token da própria instância (nunca a chave geral; o `verificar.mjs` confere). |
@@ -241,7 +243,7 @@ Todas pela `rx_central`. Chaves: telas → `tela_prospeccao`; números → `edit
 | `prosp_simular` | 1 (chave `editar_prospeccao`; funciona com a IA desligada) | "Testar conversa" (DEC-096): contato de mentira (nome, nicho, cidade), a conversa de teste (até 15 mensagens do contato, 600 letras cada; a última é do contato) e o rascunho do prompt; até 100 respostas por dia (registro `prosp_simulacao`). Devolve o texto, a marca e se seria barrada (`diz_ser_pessoa` ou `preco`). |
 | `prosp_relatorio` | — (leitura) | Relatório da DEC-082 (taxas, margem de erro, custos, vencedor por conjunto, classificações e anotações do período). A tela inicial (`prosp_inicio`) traz os últimos 7 dias. |
 | `prosp_lead_aprovar`, `prosp_lead_marcar`, `prosp_lead_assumir` | 1 | Aprovar ou descartar quem está "para aprovar"; marcar positivo, recusou, cadastrou ou com você; assumir a conversa (a IA e os follow-ups param). |
-| `prosp_buscar_agora` (desde o `sql/036`, de um público ou de todos os públicos do conjunto), `prosp_leads_aprovar_todos`, `prosp_lead_nao_contatar`, `prosp_lead_devolver`, `prosp_exportar` | 2 | Buscar agora (só com `prosp_busca`); aprovar todos do conjunto; "não contatar" para sempre; devolver à IA; exportar CSV **sem telefone** (DEC-079). |
+| `prosp_buscar_agora` (desde o `sql/036`, de um público ou de todos os públicos do conjunto; a mensagem e o texto do botão dizem "traz uma página por rodada", sem o intervalo, desde o `sql/055` e o PR do `rxsync`, DEC-124), `prosp_leads_aprovar_todos`, `prosp_lead_nao_contatar`, `prosp_lead_devolver`, `prosp_exportar` | 2 | Buscar agora (só com `prosp_busca`); aprovar todos do conjunto; "não contatar" para sempre; devolver à IA; exportar CSV **sem telefone** (DEC-079). |
 
 ## Política v10: cada promessa e a trava que a segura (DEC-083)
 
@@ -301,7 +303,9 @@ e depois o sinal de vida só no banco (a página mostra desde o `rxsync` #48, DE
    o arquivo do 04 passa a ter o código; o `verificar.mjs` aceita os dois.
 7. **`rx_central` copiada de novo** (como no `sql/029`, no `sql/030`, no `sql/031` e no `sql/035`): a versão em uso é a do
    `sql/036` (as ações dos públicos). Um SQL futuro que mexer na `rx_central`, na `rx_central_prosp`, na
-   `rx_central_prosp_motor` ou nas 17 `rx_prosp_*` copiadas no 036 precisa partir dele (lista no cabeçalho do 036).
+   `rx_central_prosp_motor` ou nas 17 `rx_prosp_*` copiadas no 036 precisa partir dele (lista no cabeçalho do 036). Exceção:
+   a `rx_prosp_busca_proxima`, a `rx_central_prosp_publicos` e a `rx_central_prosp_motor` têm a versão em uso no `sql/055`
+   (DEC-124).
 8. **Formato dos eventos da Evolution e do SerpAPI a conferir no primeiro uso real.** O **Reduzir evento** do 52 lê os
     campos da Evolution v2 (`key.remoteJid`, `remoteJidAlt`/`senderPn` para o "@lid", `keyId` e `status` na entrega) e o
     50 lê `local_results` do SerpAPI (paginação por `start` de 20 em 20). Se algum nome vier diferente, o lead não casa
@@ -314,7 +318,8 @@ e depois o sinal de vida só no banco (a página mostra desde o `rxsync` #48, DE
     dúvida, barra (a conversa vai para o Jean); uma forma muito indireta pode passar. A regra fixa do prompt continua.
 13. **Ligado sem chave, mas com a confirmação do SAIR.** Com as chaves desligadas, só a confirmação curta do SAIR sai pela
   Evolution, e só para quem já recebeu mensagem (DEC-073 e DEC-084). Sem disparo, ninguém está nessa situação.
-14. **O 50 e o 51 rodam a cada 5 e 2 minutos mesmo sem chave** (uma consulta curta ao banco cada vez, que devolve vazio).
+14. **O 50 e o 51 rodam a cada 30 segundos e 2 minutos mesmo sem chave** (uma consulta curta ao banco cada vez, que devolve vazio;
+  no 50, são 2.880 rodadas por dia, DEC-124).
   Na aba Executions do n8n elas não aparecem, porque os workflows da prospecção não guardam execuções.
 15. **O fuso vem do estado no endereço do Maps.** Endereço sem estado entra (fica com o fuso do público); o Amazonas conta
   como -4 (a pontinha a -5 não é separada).
@@ -330,6 +335,12 @@ e depois o sinal de vida só no banco (a página mostra desde o `rxsync` #48, DE
 20. **"Sugerir melhorias" está travado** até a revisão do balanceamento de 18/10/2026 ser assinada e um SQL ligar a chave
     `prosp_politica_sugestoes` (DEC-098). A limpeza não troca nomes de pessoas escritos no meio da conversa (o texto é
     pseudonimizado, não anônimo). O custo das sugestões entra na campanha (linha de sistema, sem texto).
+21. **A memória do alerta do 50 zera ao republicar** (DEC-124). A contagem do "Limitar alerta (banco)" fica na memória do
+    workflow, porque o banco é o que está fora: se o n8n reiniciar ou o 50 for publicado de novo, sai, no pior caso, um
+    alerta a mais. Falha de outro nó (um nó Code, o SerpAPI tem "continuar se falhar") continua indo direto ao 01, sem limite.
+22. **O teto de créditos chega mais cedo no mês** (DEC-124). Com o 50 a cada 30 segundos, uma busca de 5 páginas termina em
+    cerca de 2,5 minutos (antes, 25). O gasto do mês continua limitado pelos créditos do público e pelo teto geral; o
+    limite de buscas por hora do plano do SerpAPI (até 120 chamadas por hora daqui) é a conferir na conta.
 
 **Auditoria "pente fino" de 19/10/2026** (cruzamento de 20/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118):
 - **#157 (P2):** o SAIR nem sempre vale:
@@ -371,4 +382,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-096](../decisoes.md#dec-096) · Prompt da prospecção inteiro: ver, editar o texto da campanha, testar a conversa e trava de preço
 - [DEC-097](../decisoes.md#dec-097) · Entrada do painel com e-mail e senha (e a taxa de implantação na trava de preço)
 - [DEC-098](../decisoes.md#dec-098) · Revisar conversas e "Sugerir melhorias" da prospecção, com a chave travada até o balanceamento assinado
+- [DEC-124](../decisoes.md#dec-124) · Busca de leads a cada 30 segundos, uma rodada por vez e no máximo 1 alerta por hora com o banco fora
 - [DEC-110](../decisoes.md#dec-110) · Prompt da prospecção com a implantação de R$ 999 e a regra do teste grátis

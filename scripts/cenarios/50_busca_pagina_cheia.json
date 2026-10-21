@@ -181,7 +181,7 @@
     ]
   },
   "_depois_sql": "SELECT (SELECT situacao FROM prosp_buscas ORDER BY id DESC LIMIT 1) AS situacao, (SELECT creditos FROM prosp_buscas ORDER BY id DESC LIMIT 1) AS creditos, rx_prosp_busca_proxima() AS proxima",
-  "inicio": "A cada 5 minutos",
+  "inicio": "A cada 30 segundos",
   "itens": [
     {}
   ],
