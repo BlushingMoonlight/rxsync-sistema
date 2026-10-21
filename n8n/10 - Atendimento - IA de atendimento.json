@@ -2926,13 +2926,6 @@
       }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "-- A-03 (sql/054, DEC-123): à noite, várias retomadas da mesma conversa acordam juntas às 9:05. Só a primeira reserva a\n-- conversa e a última mensagem da IA e segue; as outras param aqui.\nSELECT rx_retomada_reservar($1::bigint, $2::bigint) AS reservada;",
-        "options": {
-          "queryReplacement": "={{ [ $('Webhook').first().json.body.conversation.id, $('Precisa de follow-up?').first().json.ultima_id ] }}"
-        }
-      },
       "id": "9bc8d9b0-d9cd-403d-bbb0-bda4c723cc02",
       "name": "Reservar retomada",
       "type": "n8n-nodes-base.postgres",
@@ -2941,6 +2934,13 @@
         5392,
         448
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- A-03 (sql/054, DEC-123): à noite, várias retomadas da mesma conversa acordam juntas às 9:05. Só a primeira reserva a\n-- conversa e a última mensagem da IA e segue; as outras param aqui.\nSELECT rx_retomada_reservar($1::bigint, $2::bigint) AS reservada;",
+        "options": {
+          "queryReplacement": "={{ [ $('Webhook').first().json.body.conversation.id, $('Precisa de follow-up?').first().json.ultima_id ] }}"
+        }
+      },
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -2949,6 +2949,14 @@
       }
     },
     {
+      "id": "dcdd95b5-856e-4c45-a02a-2b50b9730bbb",
+      "name": "Retomada reservada?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5616,
+        448
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -2972,17 +2980,17 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "dcdd95b5-856e-4c45-a02a-2b50b9730bbb",
-      "name": "Retomada reservada?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        5616,
-        448
-      ]
+      }
     },
     {
+      "id": "e23447f2-54bb-448c-846a-499e94e1fc51",
+      "name": "Reler antes da retomada",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5968,
+        448
+      ],
       "parameters": {
         "url": "=https://app.rxsync.com.br/api/v1/accounts/{{ $('Webhook').first().json.body.account.id }}/conversations/{{ $('Webhook').first().json.body.conversation.id }}/messages",
         "authentication": "genericCredentialType",
@@ -2995,14 +3003,6 @@
           }
         }
       },
-      "id": "e23447f2-54bb-448c-846a-499e94e1fc51",
-      "name": "Reler antes da retomada",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        5968,
-        448
-      ],
       "credentials": {
         "httpHeaderAuth": {
           "id": "B9FHiff3DGB4kklv",
@@ -3011,9 +3011,6 @@
       }
     },
     {
-      "parameters": {
-        "jsCode": "// A-03 (DEC-123): enquanto a retomada era redigida, a pessoa (ou a equipe) pode ter escrito. Só envia se a última mensagem\n// visível ainda for a mesma mensagem da IA reservada no \"Reservar retomada\".\nconst raw = $input.first().json;\nconst msgs = raw.payload || raw.data?.payload || (Array.isArray(raw) ? raw : []);\nconst todas = (msgs || []).filter(m => m && !m.private).sort((a, b) => a.created_at - b.created_at);\nconst ultima = todas[todas.length - 1];\nif (!ultima || ultima.id !== $('Precisa de follow-up?').first().json.ultima_id) return [];\nreturn [{ json: { mensagem: $('Validar follow-up').first().json.mensagem } }];"
-      },
       "id": "4e423f12-d3d5-490f-b97a-8313d72e7894",
       "name": "Ainda sem resposta?",
       "type": "n8n-nodes-base.code",
@@ -3021,7 +3018,10 @@
       "position": [
         6192,
         448
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// A-03 (DEC-123): enquanto a retomada era redigida, a pessoa (ou a equipe) pode ter escrito. Só envia se a última mensagem\n// visível ainda for a mesma mensagem da IA reservada no \"Reservar retomada\".\nconst raw = $input.first().json;\nconst msgs = raw.payload || raw.data?.payload || (Array.isArray(raw) ? raw : []);\nconst todas = (msgs || []).filter(m => m && !m.private).sort((a, b) => a.created_at - b.created_at);\nconst ultima = todas[todas.length - 1];\nif (!ultima || ultima.id !== $('Precisa de follow-up?').first().json.ultima_id) return [];\nreturn [{ json: { mensagem: $('Validar follow-up').first().json.mensagem } }];"
+      }
     }
   ],
   "connections": {

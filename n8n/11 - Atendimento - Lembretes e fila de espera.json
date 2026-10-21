@@ -815,6 +815,15 @@
       }
     },
     {
+      "id": "0e76ff24-7e2f-4b1d-a65b-32054945e458",
+      "name": "Contar falha do lembrete",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        0,
+        640
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- A-12 (sql/054, DEC-123): o Chatwoot recusou o lembrete. Antes ele era tentado de novo a cada 10 minutos, sem fim. Agora\n-- conta a falha; na 3ª, o lembrete é dado como tratado (a mesma lista do \"Marcar lembrete\") e avisa 1 vez por dia por clínica.\nSELECT (r->>'desistiu')::boolean AS desistiu, (r->>'avisar')::boolean AS avisar, (r->>'tentativas')::int AS tentativas,\n       $3::text AS cliente_id, $1::bigint AS id\nFROM (SELECT rx_lembrete_falhou($1::bigint, $2::text) AS r) x;",
@@ -822,23 +831,22 @@
           "queryReplacement": "={{ [ $('Decidir lembretes').item.json.id, $('Decidir lembretes').item.json.marcar, $('Decidir lembretes').item.json.cliente_id ] }}"
         }
       },
-      "id": "0e76ff24-7e2f-4b1d-a65b-32054945e458",
-      "name": "Contar falha do lembrete",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        0,
-        640
-      ],
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
+      "id": "f9bc135d-3540-43dd-9b17-cb531a1aaae2",
+      "name": "Avisar (lembrete)?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        640
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -863,15 +871,7 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "id": "f9bc135d-3540-43dd-9b17-cb531a1aaae2",
-      "name": "Avisar (lembrete)?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        224,
-        640
-      ]
+      }
     },
     {
       "id": "274b48aa-b8ff-4235-bd4d-58e63e1e1a47",
