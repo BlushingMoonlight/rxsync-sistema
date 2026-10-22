@@ -6,8 +6,9 @@ Tudo o que a plataforma faz, separado pelo ambiente onde vive: o que é, onde es
 e as decisões e Issues ligadas. Depois, as comunicações entre os ambientes e o que está fora de ordem quando o catálogo é
 comparado com os Termos v6, a Política, o site, o mapa e as Issues.
 
-- **Base:** `rxsync-sistema` b319696 e `rxsync` ed9f3d7 (22/10/2026), aprovado pelo Jean em 22/10/2026. Os achados N-11 a
-  N-17 estão também no [cruzamento de 21/10](../auditorias/2026-10-21-cruzamento.md), seção 5.
+- **Base:** `rxsync-sistema` b319696 e `rxsync` ed9f3d7 (22/10/2026), aprovado pelo Jean em 22/10/2026, e atualizado no
+  PR 1 da ordem de 22/10 (pacotes 4a, 4b e 5: DEC-131 a DEC-143). Os achados N-11 a N-17 estão também no
+  [cruzamento de 21/10](../auditorias/2026-10-21-cruzamento.md), seção 5.
 - **Quando muda:** todo PR que acrescenta, tira ou muda uma funcionalidade (ou a situação dela) atualiza esta página no
   mesmo PR, como as outras páginas do mapa (DEC-008, DEC-130). Os detalhes de cada fluxo continuam nas páginas por área.
 - **IA da Central:** o plano aprovado em 22/10/2026 (workflow 06, ferramentas = as ações da Central, confirmação na tela)
@@ -152,7 +153,7 @@ Essencial (DEC-102).
 | 3.51 | Nota mínima da pesquisa | Coluna `pesquisa_nota_minima` (padrão 9) | — (sem campo) | — | Gestão | 🧩 (decisão D3) | painel.md ponto 2 |
 | 3.52 | Testar a assistente | Salva o pendente e abre o teste no site | 23 `testar` | dono, equipe | todos | ✅ | — |
 | 3.53 | Pausar a assistente | Anexo I, item 1: pausar e retomar pelo painel; o painel só retoma a pausa que ele fez | 29 `assistente_*` · `cadastro.ativo` | dono, equipe | todos | ✅ (a faixa na tela no PR 2) | DEC-136 |
-| 3.54 | Acessos recentes | O que aconteceu no painel (quem, quando, aparelho), sem o IP; a Central vê com o IP | 29 `acessos_recentes`; Central `cliente_painel_historico` · `painel_registro` | dono; Jean | todos | ✅ (a tela no PR 2) | DEC-136 |
+| 3.62 | Acessos recentes | O que aconteceu no painel (quem, quando, aparelho), sem o IP; a Central vê com o IP | 29 `acessos_recentes`; Central `cliente_painel_historico` · `painel_registro` | dono; Jean | todos | ✅ (a tela no PR 2) | DEC-136 |
 
 **Resultados e Conta**
 

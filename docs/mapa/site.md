@@ -151,6 +151,13 @@ flowchart LR
 
 Só anotações.
 
+**PR 2 da ordem de 22/10/2026 (`rxsync`, depois do Merge e da publicação verde do PR 1):** a Política v18 (DEC-143); os
+botões e telas que usam o que o PR 1 pôs no sistema: a faixa "Assistente pausada" e o botão em Assistente, Conta ›
+Acessos recentes, a tela do painel só para baixar nos 15 dias do fim do contrato, o "Enviar conversas" e o "Histórico
+do painel" na ficha da Central, a lista dos mini testes em Central › Funil, o nome da situação "fora da saúde" nos
+públicos, o aviso curto na demonstração do Dr. André e o tratamento do `ok: false` do registro dela; e os textos do
+W-07 e do W-08.
+
 1. **Só por um projeto Enterprise:** as 14 páginas da pasta `demo/` do site e o workflow **42 - Site - Datalog da demo** (webhooks `/demo-log`, `/demo-salvar` e
    `/demo-log-ver`, tabelas `demo_*` e funções `demo_*` do `sql/025`). Não detalhado. Desde 16/10/2026 (DEC-089), a
    página do escopo tem o botão "Aplicar Pacote V1 · pós-reunião"; o `/demo-salvar` passa a receber o pacote aplicado

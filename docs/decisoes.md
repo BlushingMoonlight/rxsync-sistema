@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-143**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-144**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -107,6 +107,7 @@ correspondente.
 | [DEC-140](#dec-140) | Regras repetidas: nome com acento continua (P5), intervalo de 90 s num lugar só e as cópias conferidas pelo `verificar.mjs` | vigente | #82 |
 | [DEC-141](#dec-141) | Publicação: o último commit publicado com sucesso no banco e só os SQL que faltam | vigente | #144 |
 | [DEC-142](#dec-142) | Miúdos: o 10 segue com o banco fora na assinatura, o "agora" fixo nos cenários do 25 e só a v6 dos Termos | vigente | #169 |
+| [DEC-143](#dec-143) | Política de Privacidade v18: o que muda (prospecção só na saúde, prazos novos, Telegram sem dados, fornecedores e só promessas com prova) e quando vale | vigente (aplicada no PR 2, `rxsync`) | #158, #149, #99, #98, #101 |
 | **Documentos legais, preços e projetos** | | | |
 | [DEC-047](#dec-047) | Como mudar a Política e os Termos | vigente (completada pela DEC-107) | L1, L2, L3, A13 |
 | [DEC-107](#dec-107) | Termos novos para quem já é cliente: aceite no painel, com data e IP | vigente (completada pela DEC-113) | #74 |
@@ -3324,6 +3325,37 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** #169. PR 1 de 22/10/2026.
 - **Mapa:** [atendimento](mapa/atendimento.md), [painel](mapa/painel.md)
+
+### DEC-143
+**Política de Privacidade v18: o que muda (prospecção só na saúde, prazos novos, Telegram sem dados, fornecedores e só promessas com prova) e quando vale**
+- **Data:** 22/10/2026.
+- **Decisão:** a Política v18 (`privacidade.html` do `rxsync`, PR 2 da ordem de 22/10/2026) diz o que o PR 1 aplicou e
+  corrige o que não tinha prova:
+  - **prospecção**: só clínicas, consultórios e profissionais de saúde (DEC-133); o SAIR vale por palavra solta ou por
+    frase de saída (DEC-132); "quem já recebeu": 13 meses;
+  - **prazos novos ou ajustados** (DEC-131, DEC-134): pedidos de exclusão do titular (`pacientes_exclusoes`) e da conta,
+    5 anos depois do fim do contrato; quem sai da equipe do painel, 30 dias; convite vencido, 7 dias; chat do site, 180
+    dias depois da última mensagem; registro da demonstração do Dr. André, 90 dias depois do último uso, com o IP só
+    resumido; execuções do n8n com erro, 7 dias (as que dão certo não ficam); conversas no fim do contrato, enviadas a
+    pedido ao e-mail do cadastro; painel aberto 15 dias depois do fim só para baixar os dados;
+  - **Telegram**: sem dado de paciente nem do mini teste (DEC-134);
+  - **contrato pago e parado**: a frase dos 30 dias vale só para o teste; quem pagou não é encerrado por prazo enquanto
+    o contrato estiver pago (DEC-121);
+  - **fornecedores** (seção 9): entram BrasilAPI (CEP e CNPJ), sslip.io (endereço do n8n) e Reservio (integração da
+    agenda, por escolha da clínica); o Chart.js passa a ser servido pelo próprio site (sai o Cloudflare); o WhatsApp é
+    "pela Evolution, conexão não oficial"; os quatro serviços (n8n, Postgres, Evolution e Chatwoot) na Hostinger, em
+    São Paulo (J-34 confere antes do Merge do PR 2);
+  - **só o que tem prova** (N-07): saem as promessas de cópia de segurança cifrada fora da produção, bases sem exposição
+    à rede pública, produção separada de testes e termo de confidencialidade; voltam quando existirem (#100, #101);
+  - sai o recado do "Quero conversar" da demonstração (N-13);
+  - **vigência**: no dia da publicação; e-mail curto às clínicas (J-35, o texto vem no PR 2). Os Termos continuam na v6.
+- **Por quê:** cada mudança do PR 1 que toca dado pessoal precisa estar na Política (DEC-083: cada promessa vira trava, e
+  cada trava nova vira texto).
+- **Descartado:** uma v18 só depois da IA da Central (os prazos novos já valem com o Merge do PR 1).
+- **Situação:** vigente; aplicada no PR 2 (`rxsync`). Ordem do Merge: PR 1 (`rxsync-sistema`), publicação verde, PR 2.
+- **Código antigo:** —
+- **Origem:** respostas do Jean de 22/10/2026 (perguntas 3, 8, 9, 10, 11, 12, 13 e 21); #158 (N-13), #149, #99, #98, #101.
+- **Mapa:** [site](mapa/site.md)
 
 ---
 
