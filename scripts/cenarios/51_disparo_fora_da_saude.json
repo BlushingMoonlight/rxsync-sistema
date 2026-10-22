@@ -1,0 +1,43 @@
+{
+  "_sobre": "Workflow 51 · disparo (sql/058) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql -c \"UPDATE prosp_leads SET proximo_envio_em = NULL WHERE id = 'PX-DDDDD'\" -c \"UPDATE prosp_leads SET nome = 'Barbearia do Zé', categoria = 'Barbearia' WHERE id = 'PX-AAAAA'\"). A prospecção é só da saúde (#149, DEC-133): o lead que é barbearia sai da fila (descartado, \"fora_da_saude\") mesmo já estando no conjunto; a clínica seguinte recebe.",
+  "_espera": [
+    "PX-AAAAA|descartado|-|fora_da_saude",
+    "PX-CCCCC|enviado"
+  ],
+  "_nao_espera": [
+    "PX-AAAAA|enviado"
+  ],
+  "simular": {
+    "Conferir número no WhatsApp": [
+      {
+        "statusCode": 200,
+        "body": [
+          {
+            "exists": true,
+            "jid": "5541999990002@s.whatsapp.net",
+            "number": "5541999990002"
+          }
+        ]
+      }
+    ],
+    "Enviar mensagem": [
+      {
+        "statusCode": 201,
+        "body": {
+          "key": {
+            "id": "EVO-NOVO",
+            "remoteJid": "5541999990004@s.whatsapp.net",
+            "fromMe": true
+          },
+          "status": "PENDING"
+        }
+      }
+    ]
+  },
+  "_depois_sql": "SELECT string_agg(concat_ws('|', id, situacao, COALESCE(anuncio_id, '-'), motivo, mensagens_enviadas), ' ; ' ORDER BY id) AS leads, (SELECT string_agg(concat_ws('|', id, autor, situacao, erro, evolution_id), ' ; ' ORDER BY id) FROM prosp_mensagens WHERE id > 3) AS mensagens, (SELECT string_agg(texto, ' | ' ORDER BY id) FROM prosp_avisos) AS avisos FROM prosp_leads",
+  "inicio": "A cada 2 minutos",
+  "itens": [
+    {}
+  ],
+  "seguir": true
+}

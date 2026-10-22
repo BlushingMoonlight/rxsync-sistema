@@ -150,7 +150,7 @@ manda a página para a tela de entrada; `desligada: true` + `chave` dizem que a 
 | `uso` | sim | — | `dados.clinicas`, `dados.total_30d` |
 | `sistema` | sim | — | `dados` (falhas, SQL aplicados, último aviso, WhatsApp, integrações, avisos de eventos; `github` só com `tela_sistema_github`) |
 | `avisos` | sim | `categoria`?, `cliente_id`? | `dados.avisos` (200 últimos), `dados.por_categoria_7d` |
-| `funil` | sim | — | `dados` (30 dias por dia, totais e 50 últimos pedidos de demonstração) |
+| `funil` | sim | — | `dados` (30 dias por dia, totais, 50 últimos pedidos de demonstração e, desde o `sql/059`, os 50 últimos mini testes de 90 dias, com a clínica, o WhatsApp e a conversa, que saíram do Telegram, DEC-134) |
 | `sessoes` | sim | — | `dados.sessoes`, `dados.senha_trocada_em`, `dados.aparelhos` (lembrados, sem a lembrança) e `dados.aparelho_esta` |
 | `funil_completo` | sim | — | `dados` (90 dias, origem e especialidade do mini teste, origem dos cadastros, com as da prospecção numa linha só, "Prospecção" (`rx_central_origem_grupo`, DEC-086), conversão, tempo até o go-live, parados, onboarding vencido) |
 | `registro` | sim | — | `dados.registro` (300 últimos) |
@@ -190,6 +190,8 @@ depois; CPF e CNPJ mascarados) e avisa no Telegram. As de plano e cobrança vale
 | `situacao_pausar`, `situacao_retomar` | `editar_situacao` | Pausa a pedido da clínica (8.4): `ativo = NAO`, sem mudar status nem cobrança. |
 | `cancelamento_agendar`, `cancelamento_desfazer` | `editar_situacao` | Preenche ou limpa `cancelar_em` (o 31 cancela no dia), com e-mail à clínica. |
 | `link_painel_reenviar`, `link_painel_novo`, `link_conectar_reenviar` | `editar_links` | E-mail para o e-mail do cadastro; o token novo nunca volta para a página. Desde o `sql/040` (DEC-094), `link_conectar_reenviar` sorteia um token de conexão novo (o link anterior para) e o e-mail diz até quando o link vale (7 dias). Desde o `sql/042` (DEC-097): nenhum e-mail leva o token do painel; `link_painel_reenviar` manda "Como entrar no Painel" (e-mail e senha; "Criar senha" no primeiro acesso); `link_painel_novo` **encerra os acessos** (token novo: o link antigo para; as sessões e os aparelhos lembrados do painel saem; a senha continua); `link_conectar_reenviar` é recusado depois do go-live (a clínica reconecta pelo próprio painel). |
+| `cliente_painel_historico` (`sql/060`, DEC-136) | `tela_cliente_completa` (leitura) | Ficha da clínica › Histórico do painel: os 100 eventos mais recentes do `painel_registro` (`rx_painel_acessos`), com quem fez (e-mail), o aparelho e o IP. |
+| `conversas_enviar` (`sql/059`, DEC-131) | — (nível 2) | Põe na fila (`conversas_envios`) o envio do histórico das conversas da clínica; o 31 monta o CSV (uma linha por mensagem, sem notas internas) a partir das caixas do Chatwoot e manda pelo Resend direto ao e-mail do cadastro. O arquivo nunca passa pela Central, pelo banco nem pelo Telegram (o aviso diz só a clínica e quantas mensagens). Um pedido aberto por clínica; recusado sem e-mail válido, sem caixa ou com os dados apagados. |
 | `cobranca_teste_definir` | — (nível 3: o nome da clínica digitado, `confirmacao_nome`; limpar é nível 2) | Escolhe (ou limpa) a clínica de teste da cobrança, com aviso no Telegram. Só aceita clínica **nova** de teste: recusa a interna, a que já teve pagamento confirmado (`asaas_ultimo_pagamento`) e a que está Ativo, Pago ou Suspenso com modalidade contratado (cenários `04_cobranca_teste_*`). |
 
 ## Níveis de confirmação (DEC-066, `sql/030`)
@@ -203,7 +205,7 @@ desde o `sql/035` (DEC-085), o banco **recusa** a ação sem nível que não est
 | Nível | O que a página pede | O servidor confere | Ações |
 |---|---|---|---|
 | 1 | só o botão Salvar | nada além da sessão | `cliente_editar_assistente`, `cliente_editar_configuracoes`, `cliente_editar_recursos`, `editar_limites`, `franquia_aviso_registrar`, `chave_api_limites`, `asaas_foto_atualizar` |
-| 2 | antes/depois e o botão Confirmar | `confirmacao = 'CONFIRMAR'` | `situacao_pausar`, `situacao_retomar`, `situacao_reativar`, `cancelamento_desfazer`, `link_painel_reenviar`, `link_conectar_reenviar`, `reenviar_onboarding`, `recurso_liberar`, `recurso_revogar`, `cliente_editar_empresa`, `chave_api_criar`, `aviso_destino_definir`, `aviso_destino_desligar`, `desfazer`; `editar_limites` com "limitar" = SIM; `cobranca_teste_definir` para limpar |
+| 2 | antes/depois e o botão Confirmar | `confirmacao = 'CONFIRMAR'` | `situacao_pausar`, `situacao_retomar`, `situacao_reativar`, `cancelamento_desfazer`, `link_painel_reenviar`, `link_conectar_reenviar`, `reenviar_onboarding`, `recurso_liberar`, `recurso_revogar`, `cliente_editar_empresa`, `chave_api_criar`, `aviso_destino_definir`, `aviso_destino_desligar`, `desfazer`, `conversas_enviar` (`sql/059`); `editar_limites` com "limitar" = SIM; `cobranca_teste_definir` para limpar |
 | 3 | também o nome da clínica; e a senha, se a última passou de 12 horas (DEC-095) | `confirmacao_nome` igual ao nome (sem maiúsculas e acentos, `rx_texto_busca`) e `rx_central_senha_recente` | `plano_trocar`, `situacao_suspender`, `cancelamento_agendar`, `preco_especial`, `cobranca_proxima_data`, `cobranca_vencimento`, `implantacao_isentar`, `pagamento_receber_dinheiro`, `teste_estender`, `link_painel_novo`, `chave_api_revogar` (nome da clínica dona da chave), `cobranca_teste_definir` |
 | — | toggle num toque, com "Desfazer" | sessão; chave "só por SQL" recusada | `ligar_chave` (menos ligar `prosp_busca` e `prosp_ia`, nível 2, e `prosp_disparo`, nível 3, DEC-078; e ligar `demo_links`, nível 2 e só com `demo_politica_v17`, DEC-125) |
 
@@ -241,6 +243,7 @@ ele só liga o que estava desligado, uma vez só, e nunca desliga nada.
 | `prosp_disparo` | NAO | 5 | ligar = nível 3 ("Disparo de prospecção") e só com `prosp_politica_v10` e `prosp_balanceamento` = SIM (DEC-072); desligar = um toque. Ligado, só sai mensagem com o 52 e o 53 rodando (sinal de vida, DEC-083) |
 | `prosp_politica_v10`, `prosp_balanceamento` | **SIM** desde o `sql/034` (15/10/2026: Política v10 publicada e teste de balanceamento assinado, DEC-083) | 5 | **não**: só por SQL num PR |
 | `tela_demonstracoes`, `editar_demonstracoes` | NAO (`sql/056`) | 5 | sim (um toque) |
+| `painel_link_antigo` | SIM (`sql/060`) | 2 | um toque (ligar e desligar). Desligada (DEC-137, #139), o link antigo do painel (`autoedicao.html?t=`) não abre mais: a `rx_painel_token` recusa o token do link e só a sessão (e-mail e senha) vale. Desligue quando as clínicas que ainda usam o link tiverem criado a senha (J-23) |
 | `demo_links` | NAO (`sql/056`) | 5 | ligar = nível 2 e só com `demo_politica_v17` = SIM (DEC-125); desligar = um toque. Desligada, todo link de demonstração mostra "não está mais ativo" |
 | `demo_politica_v17` | NAO (`sql/056`); **SIM** desde o `sql/057` (Política v17 publicada e teste de balanceamento aprovado, DEC-125) | 5 | **não**: só por SQL num PR |
 | `prosp_politica_sugestoes` | NAO (`sql/043`) | 4 | **não**: só por SQL num PR, depois da revisão do balanceamento de 18/10/2026 assinada (DEC-098). Com NAO, "Sugerir melhorias" é recusado |
@@ -265,6 +268,7 @@ O 02 reconhece o tipo pelo começo do aviso (lista fixa no nó **Resumir aviso (
 | Dado | Prazo | Quem apaga |
 |---|---|---|
 | `central_registro` | 12 meses | 03 (`rx_central_limpar`) |
+| `conversas_envios` (`sql/059`) | 12 meses (só a situação e a contagem) | 03 (`rx_limpeza_prazos`) |
 | `central_avisos`, `central_falhas` | 90 dias | 03 |
 | `pedidos_demonstracao` | 180 dias (Política v9, seção 8) | 03 |
 | `indicadores_dia` | 25 meses | 03 |
@@ -280,7 +284,7 @@ O 02 reconhece o tipo pelo começo do aviso (lista fixa no nó **Resumir aviso (
 
 ## Pontos de atenção
 
-Só anotações; nada foi corrigido.
+Só anotações.
 
 1. **Mesmo endereço do site público.** A Central fica em `rxsync.com.br`, com o Google Analytics (index, contratar,
    onboarding) no mesmo endereço; as bibliotecas de fora do `conectar.html` já saíram (#93). A sessão fica só na memória da página e no
@@ -297,9 +301,10 @@ Só anotações; nada foi corrigido.
    confirmação do seu nível (DEC-066).
 3. **O nome do n8n é de terceiro** (sslip.io, DEC-052): quem desviar esse DNS pode capturar uma entrada na hora em que
    ela acontece. O aviso de toda entrada no Telegram (DEC-059) mostra isso na hora.
-4. **Quem tem o `DEPLOY_TOKEN` ou a `N8N_API_KEY`** já tem acesso a tudo (#95): pode rodar `rx_central_reiniciar` ou
-   mudar o 04 (por exemplo, o chat do nó do código). Mesmo assim, a senha nova só se cria com o código que vai para o
-   Telegram do Jean. A Action `central.yml` passa a usar o `DEPLOY_TOKEN` também.
+4. **Quem tem a `N8N_API_KEY`** já tem acesso a tudo (#95): pode mudar o 04 (por exemplo, o chat do nó do código) ou
+   publicar um workflow que rode `rx_central_reiniciar`. O `DEPLOY_TOKEN` sozinho não aplica mais SQL: precisa da prova
+   do GitHub de que o pedido veio da Action da `main` (DEC-106). Mesmo assim, a senha nova só se cria com o código que vai
+   para o Telegram do Jean. A Action `central.yml` usa o `DEPLOY_TOKEN` só para mandar os dados do GitHub ao 05.
 5. **Mesma credencial do Postgres de todos os workflows.** As funções `rx_central_*` podem ser chamadas por qualquer
    workflow. Um usuário próprio do banco para a Central seria mudança de credencial (fora deste pacote).
 6. **Regras de assinantes repetidas** (#82): a tela Dinheiro repete em SQL as regras do resumo do 31. Mudou uma,

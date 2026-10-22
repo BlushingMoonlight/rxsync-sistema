@@ -1,0 +1,78 @@
+{
+  "_sobre": "Workflow 50 · busca (sql/058) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql -c \"DELETE FROM prosp_leads WHERE id = 'PX-GGGGG'\" -c \"INSERT INTO prosp_versoes (tipo, objeto_id, versao, config) SELECT tipo, objeto_id, 2, jsonb_set(config, '{busca,palavras_excluem}', '[]') FROM prosp_versoes WHERE tipo = 'conjunto' AND objeto_id = 'CJ-0901' AND versao = 1\" -c \"UPDATE prosp_conjuntos SET versao = 2 WHERE id = 'CJ-0901'\"). Só saúde (#149, DEC-133): salão de beleza, barbearia (pelo nome) e esmalteria (pela categoria do Maps) ficam de fora pela lista fixa, como os órgãos públicos. Só a clínica entra.",
+  "_espera": [
+    "Buscar no Google Maps (simulado)",
+    "\"novos\":1",
+    "\"fora_da_saude\":3",
+    "Clínica Nova|5541988881111"
+  ],
+  "_nao_espera": [
+    "Salão Bela Vida|",
+    "Barbearia do Centro|",
+    "Studio Unhas Lindas|"
+  ],
+  "simular": {
+    "Buscar no Google Maps": [
+      {
+        "statusCode": 200,
+        "body": {
+          "search_metadata": {
+            "status": "Success"
+          },
+          "local_results": [
+            {
+              "title": "Clínica Nova",
+              "phone": "(41) 98888-1111",
+              "rating": 4.7,
+              "reviews": 50,
+              "type": "Dentista",
+              "address": "R. X, 123 - Batel, Curitiba - PR, 80000-000",
+              "place_id": "P1",
+              "thumbnail": "https://lh5.googleusercontent.com/FOTO-QUE-NAO-PODE-FICAR",
+              "gps_coordinates": {
+                "latitude": -25.4,
+                "longitude": -49.2
+              },
+              "operating_hours": {
+                "segunda": "8–18"
+              }
+            },
+            {
+              "title": "Salão Bela Vida",
+              "phone": "(41) 98888-2001",
+              "rating": 4.6,
+              "reviews": 60,
+              "type": "Dentista",
+              "address": "R. Y, 10 - Centro, Curitiba - PR, 80000-000",
+              "place_id": "PO1"
+            },
+            {
+              "title": "Barbearia do Centro",
+              "phone": "(41) 98888-2002",
+              "rating": 4.6,
+              "reviews": 60,
+              "type": "Dentista",
+              "address": "R. Y, 10 - Centro, Curitiba - PR, 80000-000",
+              "place_id": "PO2"
+            },
+            {
+              "title": "Studio Unhas Lindas",
+              "phone": "(41) 98888-2003",
+              "rating": 4.6,
+              "reviews": 60,
+              "type": "Esmalteria",
+              "address": "R. Y, 10 - Centro, Curitiba - PR, 80000-000",
+              "place_id": "PO3"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "_depois_sql": "SELECT (SELECT contagens FROM prosp_buscas ORDER BY id DESC LIMIT 1) AS contagens, (SELECT situacao FROM prosp_buscas ORDER BY id DESC LIMIT 1) AS situacao, (SELECT string_agg(concat_ws('|', c.nome, c.telefone, c.cidade, c.bairro, c.origem_telefone, CASE WHEN pc.selecionado THEN 'selecionado' ELSE 'tirado' END, pc.publico_id), ' ; ' ORDER BY c.nome) FROM prosp_contatos c JOIN prosp_publico_contatos pc ON pc.contato_id = c.id WHERE pc.busca_id IS NOT NULL) AS novos, (SELECT string_agg(row_to_json(l)::text, '') FROM prosp_leads l) || COALESCE((SELECT string_agg(row_to_json(c)::text, '') FROM prosp_contatos c), '') AS tudo",
+  "inicio": "A cada 30 segundos",
+  "itens": [
+    {}
+  ],
+  "seguir": true
+}

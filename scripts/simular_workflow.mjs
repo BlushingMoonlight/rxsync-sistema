@@ -2,7 +2,7 @@
 // Serve para testar uma ação nova pelo caminho inteiro (ex.: workflow 24: Porteiro → token → roteador →
 // consulta → resposta), e não só a consulta no banco.
 //
-// O que faz: segue as ligações do arquivo e roda de verdade os nós Code, IF, Switch e Postgres (no banco
+// O que faz: segue as ligações do arquivo e roda de verdade os nós Code, IF, Switch, Set e Postgres (no banco
 // local), item por item como o n8n:
 //   - Postgres roda uma vez POR ITEM recebido (com $json = aquele item), ou uma vez só se tiver executeOnce;
 //     "sempre devolver algo" (alwaysOutputData) devolve um item vazio quando nada volta;
@@ -37,7 +37,8 @@
 //       Webhook com a opção "Raw Body" (o 10, DEC-119): o corpo cru vai como arquivo (binary.data), como no n8n, e os nós
 //       Code o leem com this.helpers.getBinaryDataBuffer. No cenário, "_corpo_cru" no item dá os bytes exatos (sem ele,
 //       vale o JSON do body). "_assinar": "<segredo>" monta X-Chatwoot-Timestamp/Signature como o Chatwoot (com
-//       "_assinar_desvio": segundos a somar na hora, para testar a assinatura vencida).
+//       "_assinar_desvio": segundos a somar na hora, para testar a assinatura vencida). "_assinar_svix": "whsec_<base64>"
+//       monta svix-id/svix-timestamp/svix-signature como o Resend (o 41, DEC-138).
 //       Ferramenta da IA em Postgres (postgresTool, como o criar_agendamento do 10): "inicio" e "ate" no próprio nó, e
 //       "ia": {"inicio": "...", ...} dá o que a IA preencheria em cada $fromAI (sem ele, vale o padrão da ferramenta).
 //       "memoria": {...} é a memória do workflow ($getWorkflowStaticData) no começo; o nó "Parar com erro" termina a
@@ -52,6 +53,17 @@ import fs from 'node:fs'; import path from 'node:path'; import { createHmac } fr
 // SIMULAR_SEM_CRYPTO=1, o nó roda sem o Web Crypto: serve para provar que o
 // workflow 00 aceita só com o token e avisa.
 const requireCode = m => { throw new Error(`Module '${m}' is disallowed`); };
+// SIMULAR_AGORA (só no teste, #169): a hora "agora" dos nós Code fica fixa. "HH:MM" = hoje, nessa hora de Brasília
+// (os cenários do 25, que só mandam e-mail a partir das 8h); ou uma data ISO completa. Sem a variável, o relógio de verdade.
+const agoraFixo = (() => {
+  const v = process.env.SIMULAR_AGORA || '';
+  if (/^\d{2}:\d{2}$/.test(v)) return Date.parse(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date()) + 'T' + v + ':00-03:00');
+  return v ? Date.parse(v) : NaN;
+})();
+const DataCode = Number.isNaN(agoraFixo) ? Date : class extends Date {
+  constructor(...a) { super(...(a.length ? a : [agoraFixo])); }
+  static now() { return agoraFixo; }
+};
 const globalCode = () => process.env.SIMULAR_SEM_CRYPTO === '1' ? new Proxy(globalThis, { get: (t, k) => (k === 'crypto' ? undefined : t[k]) }) : globalThis;
 
 const args = process.argv.slice(2);
@@ -158,7 +170,14 @@ const comCorpoCru = (no, itens, cru) => (((no || {}).parameters || {}).options |
     const sig = 'sha256=' + createHmac('sha256', String(json._assinar)).update(Buffer.concat([Buffer.from(hora + '.'), Buffer.from(String(bruto), 'utf8')])).digest('hex');
     json.headers = { ...(json.headers || {}), 'x-chatwoot-timestamp': hora, 'x-chatwoot-signature': sig };
   }
-  delete json._assinar; delete json._assinar_desvio;
+  // "_assinar_svix": "whsec_<base64>" assina como o Resend (svix-id, svix-timestamp e svix-signature "v1,<base64>"), só no teste.
+  if (json._assinar_svix) {
+    const id = 'msg_teste', hora = String(Math.floor(Date.now() / 1000) + Number(json._assinar_desvio || 0));
+    const chave = Buffer.from(String(json._assinar_svix).replace(/^whsec_/, ''), 'base64');
+    const sig = 'v1,' + createHmac('sha256', chave).update(Buffer.from(`${id}.${hora}.${bruto}`, 'utf8')).digest('base64');
+    json.headers = { ...(json.headers || {}), 'svix-id': id, 'svix-timestamp': hora, 'svix-signature': sig };
+  }
+  delete json._assinar; delete json._assinar_desvio; delete json._assinar_svix;
   return { ...i, json, binary: { data: { data: Buffer.from(String(bruto), 'utf8').toString('base64'), mimeType: 'application/json' } } };
 });
 // O que o Telegram recusa ("can't parse entities"), de forma simplificada; devolve o motivo ou ''.
@@ -188,13 +207,13 @@ async function rodarNo(n, entrada) {
       if (!b) throw new Error(`o item ${i} não tem o arquivo "${prop}"`);
       return Buffer.from(b.data, 'base64');
     } } };
-    const fn = new AF('$', '$input', '$json', '$getWorkflowStaticData', 'require', 'globalThis', n.parameters.jsCode);
+    const fn = new AF('$', '$input', '$json', '$getWorkflowStaticData', 'require', 'globalThis', 'Date', n.parameters.jsCode);
     if (n.parameters.mode === 'runOnceForEachItem') {
       let out = [];
-      for (const it of lista) out = out.concat(comoItens(await fn.call(ctx, $, inp([it]), it.json, () => memoria, requireCode, globalCode())));
+      for (const it of lista) out = out.concat(comoItens(await fn.call(ctx, $, inp([it]), it.json, () => memoria, requireCode, globalCode(), DataCode)));
       return { porSaida: [out], vezes: lista.length };
     }
-    return { porSaida: [comoItens(await fn.call(ctx, $, inp(lista), (lista[0] || {}).json || {}, () => memoria, requireCode, globalCode()))], vezes: 1 };
+    return { porSaida: [comoItens(await fn.call(ctx, $, inp(lista), (lista[0] || {}).json || {}, () => memoria, requireCode, globalCode(), DataCode))], vezes: 1 };
   }
   if (tipo === 'if') {
     const sim = [], nao = [];
@@ -212,6 +231,12 @@ async function rodarNo(n, entrada) {
   if (['webhook', 'errorTrigger', 'scheduleTrigger', 'manualTrigger', 'executeWorkflowTrigger'].includes(tipo)) return { porSaida: [lista], vezes: 1 };
   // Esperar (Wait): aqui não espera; os itens seguem como no n8n depois do tempo (o 52 espera 20 s antes da IA).
   if (tipo === 'wait') return { porSaida: [lista], vezes: 1 };
+  // Editar campos (Set, versão 3): cada atribuição vira um campo do item (com "incluir os outros campos" quando pedido).
+  if (tipo === 'set') {
+    const at = ((n.parameters.assignments || {}).assignments) || [];
+    return { porSaida: [lista.map(it => ({ json: { ...(n.parameters.includeOtherFields ? it.json : {}),
+      ...Object.fromEntries(at.map(a => [a.name, avaliar(a.value, it.json, inp([it]))])) } }))], vezes: lista.length };
+  }
   // "Parar com erro" (Stop and Error): a execução termina com erro e o n8n chama o workflow de erro (01).
   if (tipo === 'stopAndError') { const e = new Error('parou com erro, vai para o workflow de erro (01): ' + avaliar(n.parameters.errorMessage, lista[0].json, inp(lista))); e.paradaDeErro = true; throw e; }
   const simulada = ((cenario || {}).simular || {})[n.name];

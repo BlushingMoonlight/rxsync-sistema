@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 25 (#73, DEC-121): pagou e está parado há 70 dias; o último aviso foi há 31 dias (depois dos 30). Esperado: só o lembrete à equipe, sem e-mail. Depende da hora: o 25 só manda e-mail e encerra a partir das 8h (Brasília). (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, nome_exibicao, representante_nome, status, ativo, modalidade, data_aceite, asaas_assinatura_id, parado_aviso) VALUES ('CLI-LE', 'cli-le@clinica.test', 'Clínica CLI-LE', 'Ana Teste', 'Pago', 'NAO', 'contratado', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 70, 'YYYY-MM-DD'), 'sub_cli-le', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 31, 'YYYY-MM-DD'))\")",
+  "_sobre": "Workflow 25 (#73, DEC-121): pagou e está parado há 70 dias; o último aviso foi há 31 dias (depois dos 30). Esperado: só o lembrete à equipe, sem e-mail. O 25 só manda e-mail e encerra a partir das 8h (Brasília): o cenário roda ao meio-dia (SIMULAR_AGORA, #169). (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, nome_exibicao, representante_nome, status, ativo, modalidade, data_aceite, asaas_assinatura_id, parado_aviso) VALUES ('CLI-LE', 'cli-le@clinica.test', 'Clínica CLI-LE', 'Ana Teste', 'Pago', 'NAO', 'contratado', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 70, 'YYYY-MM-DD'), 'sub_cli-le', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 31, 'YYYY-MM-DD'))\")",
   "inicio": "Ler cadastros",
   "itens": [
     {}
@@ -35,5 +35,8 @@
   "_depois_sql": "SELECT cancelar_em = to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date, 'YYYY-MM-DD') AS encerra_hoje, parado_aviso = to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date, 'YYYY-MM-DD') AS avisou_hoje, (SELECT count(*) FROM central_pedidos_asaas WHERE tipo = 'assinatura_cancelar') AS fila FROM cadastro WHERE cliente_id = 'CLI-LE'",
   "_nao_espera": [
     "Enviar e-mail do contrato"
-  ]
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "12:00"
+  }
 }

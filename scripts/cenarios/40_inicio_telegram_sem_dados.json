@@ -1,0 +1,30 @@
+{
+  "_sobre": "Workflow 40 · mini teste (sql/059, DEC-134). O teste começa: o Telegram de Vendas recebe só a especialidade e a origem, sem a clínica, os nomes nem o WhatsApp (W-02, #158); esses dados ficam no banco (90 dias) e aparecem na Central › Funil. A clínica e os nomes voltam só para a tela do próprio visitante.",
+  "_espera": [
+    "\"texto\":\"🧪 Mini teste começou no site\\n\\nEspecialidade: Cardiologia\\nOrigem: utm_source=google\\n\\nA clínica e o WhatsApp estão na Central › Funil.\"}",
+    "\"na_central\":true"
+  ],
+  "_nao_espera": [
+    "98765-4321",
+    "wa.me"
+  ],
+  "mostrar_corpo_http": true,
+  "_depois_sql": "SELECT (rx_central_tela_funil()->'mini_testes'->0->>'telefone') = '5511987654321' AS na_central",
+  "inicio": "Webhook (iniciar)",
+  "itens": [
+    {
+      "body": {
+        "especialidade": "cardiologia",
+        "clinica": "Clínica Coração Feliz",
+        "profissionais": "Dra. Ana Souza",
+        "telefone": "(11) 98765-4321",
+        "pagina": "https://rxsync.com.br/?utm_source=google"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-forwarded-for": "200.1.2.3"
+      }
+    }
+  ],
+  "seguir": true
+}

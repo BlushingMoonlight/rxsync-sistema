@@ -16,8 +16,9 @@
       "parameters": {
         "httpMethod": "POST",
         "path": "email-recebido",
-        "responseMode": "responseNode",
-        "options": {}
+        "options": {
+          "rawBody": true
+        }
       }
     },
     {
@@ -26,11 +27,11 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        224,
-        0
+        820,
+        -80
       ],
       "parameters": {
-        "jsCode": "const b = $json.body || {};\nconst dados = b.data || b;\n\nconst destinatarios = []\n  .concat(dados.to || [])\n  .map(d => (typeof d === 'string' ? d : d.email || '').toLowerCase());\n\nconst PERMITIDOS = ['contato@rxsync.com.br', 'jean@rxsync.com.br'];\nconst bateu = destinatarios.some(d => PERMITIDOS.includes(d));\n\n// Se não bater a caixa ou o Resend não mandar o email_id, cancela a execução\nif (!bateu || !dados.email_id) return [];\n\nreturn [{ json: { email_id: dados.email_id } }];"
+        "jsCode": "// O corpo vem do Webhook (a assinatura já foi conferida no banco, sql/060).\nconst b = $('Webhook').first().json.body || {};\nconst dados = b.data || b;\n\nconst destinatarios = []\n  .concat(dados.to || [])\n  .map(d => (typeof d === 'string' ? d : d.email || '').toLowerCase());\n\nconst PERMITIDOS = ['contato@rxsync.com.br', 'jean@rxsync.com.br'];\nconst bateu = destinatarios.some(d => PERMITIDOS.includes(d));\n\n// Se não bater a caixa ou o Resend não mandar o email_id, cancela a execução\nif (!bateu || !dados.email_id) return [];\n\nreturn [{ json: { email_id: dados.email_id } }];"
       }
     },
     {
@@ -105,21 +106,6 @@
           "id": "7RJK1QI2PSCAwlSg",
           "name": "Evolution API"
         }
-      }
-    },
-    {
-      "id": "0db8032f-a904-4d37-bafa-0a9bf7efb5bc",
-      "name": "Responder",
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.5,
-      "position": [
-        1120,
-        0
-      ],
-      "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ ok: true }) }}",
-        "options": {}
       }
     },
     {
@@ -213,7 +199,7 @@
             },
             {
               "name": "texto",
-              "value": "={{ $json.mensagem }}"
+              "value": "={{ $('Montar pedido de demonstração').first().json.mensagem }}"
             }
           ]
         },
@@ -309,7 +295,7 @@
             },
             {
               "name": "texto",
-              "value": "={{ $json.gravou === false ? '⚠️ O pedido de demonstração anterior não foi guardado: mais de 30 pedidos na última hora (pode ser abuso do formulário). Confira na Central › Funil.' : '⚠️ O pedido de demonstração anterior não foi guardado: o banco não respondeu. Ele não aparece na Central; peça que a pessoa envie de novo se ela entrar em contato.' }}"
+              "value": "={{ $('Conferir limite de pedidos').first().json.dentro === false ? '⚠️ Pedido de demonstração não guardado: mais de 30 pedidos na última hora (pode ser abuso do formulário). Este aviso sai no máximo uma vez por hora. Confira na Central › Funil.' : '⚠️ O pedido de demonstração anterior não foi guardado: o banco não respondeu. Ele não aparece na Central; peça que a pessoa envie de novo se ela entrar em contato.' }}"
             }
           ]
         },
@@ -549,6 +535,244 @@
           "responseCode": 400
         }
       }
+    },
+    {
+      "id": "35d4574d-c774-4dbf-b504-50db1ca86e5d",
+      "name": "Conferir limite de pedidos",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        560,
+        240
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Antes do aviso (sql/059, W-04): dentro do limite de 30 pedidos por hora? Fora dele, o \"não foi guardado\" sai no\n-- máximo uma vez por hora. Se o banco estiver fora, esta consulta falha e o aviso sai do mesmo jeito.\nSELECT (r->>'dentro')::boolean AS dentro, (r->>'avisar')::boolean AS avisar FROM rx_central_pedido_conferir() r;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "b6665675-ec5c-4121-a1f9-a0cfae15201d",
+      "name": "Dentro do limite?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        780,
+        240
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "27bb7a3b-cb41-471d-a9e1-7dd4fb8e335d",
+              "leftValue": "={{ $json.dentro !== false }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "29c872d6-25e8-4ecd-b694-41d7f7c1da83",
+      "name": "Avisar agora?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1000,
+        560
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0ed966b5-e412-4a5c-b0bb-75d29290abef",
+              "leftValue": "={{ $('Conferir limite de pedidos').first().json.avisar !== false }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "0142aeb6-d317-4b41-b551-d9a98a53d039",
+      "name": "Conferir assinatura (Resend)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        200,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// #71 (DEC-138, sql/060): o Resend assina cada aviso (svix-id, svix-timestamp, svix-signature). A conta é feita no banco,\n// sobre o corpo exatamente como chegou (opção \"Raw Body\" do Webhook), como a do Chatwoot no 10 (DEC-119). O segredo fica em\n// config_segredos e nunca passa pelo n8n. O Webhook responde 200 na hora, sempre (o Resend não fica tentando de novo).\nconst h = $input.first().json.headers || {};\nlet corpo = '';\ntry { corpo = (await this.helpers.getBinaryDataBuffer(0, 'data')).toString('base64'); } catch (e) { corpo = ''; }\nreturn [{ json: { id: String(h['svix-id'] || '').trim(), hora: String(h['svix-timestamp'] || '').trim(),\n  assinatura: String(h['svix-signature'] || '').trim(), corpo }, pairedItem: { item: 0 } }];"
+      }
+    },
+    {
+      "id": "186e1448-ec5d-4349-b000-c05117be0915",
+      "name": "Assinatura vale? (Resend)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        400,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- #71 (DEC-138, sql/060): confere a assinatura no banco (o segredo não sai de lá). Modo observar: conta e segue;\n-- modo recusar: aviso sem assinatura certa (ou de mais de 5 minutos) para aqui. Devolve {seguir, motivo, modo, avisar, texto}.\nSELECT rx_resend_assinatura($1::text, $2::text, $3::text, $4::text) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.id, $json.hora, $json.corpo, $json.assinatura ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "42db4bf9-46d7-476f-80d4-81c2912900a6",
+      "name": "Seguir com o e-mail?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        600,
+        -80
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5edd22b1-5213-48c4-b5ee-7e88a1620ea5",
+              "leftValue": "={{ $json.r.seguir === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "5ce25be8-2136-45ac-ae22-56e030548535",
+      "name": "Avisar da assinatura?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        600,
+        120
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e416b0f1-7a08-44fb-a149-cc0c29ec59cf",
+              "leftValue": "={{ $json.r.avisar === true && !!$json.r.texto }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "a6de3e12-7bb7-47f4-8153-cc5cc8e2e82f",
+      "name": "Notificar (assinatura do Resend)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        820,
+        120
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "alertas"
+            },
+            {
+              "name": "texto",
+              "value": "={{ $json.r.texto }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
     }
   ],
   "connections": {
@@ -556,7 +780,7 @@
       "main": [
         [
           {
-            "node": "Filtrar e Extrair ID",
+            "node": "Conferir assinatura (Resend)",
             "type": "main",
             "index": 0
           }
@@ -596,17 +820,6 @@
         ]
       ]
     },
-    "Notificar (e-mail recebido)": {
-      "main": [
-        [
-          {
-            "node": "Responder",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Formulário do site": {
       "main": [
         [
@@ -633,7 +846,7 @@
       "main": [
         [
           {
-            "node": "Notificar (pedido de demonstração)",
+            "node": "Conferir limite de pedidos",
             "type": "main",
             "index": 0
           }
@@ -754,6 +967,104 @@
             "index": 0
           }
         ]
+      ]
+    },
+    "Conferir limite de pedidos": {
+      "main": [
+        [
+          {
+            "node": "Dentro do limite?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dentro do limite?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (pedido de demonstração)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar agora?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar agora?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (pedido não gravado)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder formulário",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir assinatura (Resend)": {
+      "main": [
+        [
+          {
+            "node": "Assinatura vale? (Resend)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assinatura vale? (Resend)": {
+      "main": [
+        [
+          {
+            "node": "Seguir com o e-mail?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Avisar da assinatura?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Seguir com o e-mail?": {
+      "main": [
+        [
+          {
+            "node": "Filtrar e Extrair ID",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Avisar da assinatura?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (assinatura do Resend)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
       ]
     }
   },

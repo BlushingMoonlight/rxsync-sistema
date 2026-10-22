@@ -257,7 +257,7 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| Equipe RXSync | Adminer | Cria a chave (`rx_api_chave_criar`) e liga o destino dos avisos (`rx_aviso_destino_definir`). |
+| Equipe RXSync | Central (ou o Adminer, com a chave da Central desligada) | Cria a chave (`chave_api_criar` → `rx_api_chave_criar`) e liga o destino dos avisos (`aviso_destino_definir` → `rx_aviso_destino_definir`), com a chave inteira e o segredo só na tela, uma vez (DEC-066). |
 | Sistema da clínica | 26 | Consulta paciente; lê e muda agenda e configurações (pelo 24); pede mensagens. |
 | 28 | Paciente | Envia o que foi pedido, com limites e intervalo, só para quem já tem conversa. |
 | 27 | Sistema da clínica | Avisos assinados: agenda, encaminhado, mensagem da equipe, resultado dos envios, paciente juntado ou excluído. |
@@ -282,14 +282,14 @@ flowchart LR
 
 ## Pontos de atenção
 
-Só anotações; nada foi corrigido.
+Só anotações.
 
 1. **Remarcar pela IA não oferece o horário antigo à fila.** Desde a DEC-104, a IA remarca a mesma consulta
    (`remarcou`, como o painel); a vaga antiga não vai para a fila de espera (só a de consulta cancelada vai).
-2. **Conversas ainda sem exportação.** Desde a DEC-114, o dono baixa a agenda e os pacientes no painel (CSV) antes de
-   pedir a exclusão. O histórico de conversas (cláusula 19.2) continua a pedido, em até 15 dias do encerramento, gerado
-   pela equipe à mão (a #67 fica aberta para a ferramenta). O cancelamento apaga o `token_autoedicao`, então o painel
-   fecha no dia do encerramento.
+2. **As conversas saem a pedido** (DEC-131). A agenda e os pacientes o dono baixa no painel (DEC-114), também nos 15
+   dias depois do fim do contrato ou do teste (o painel abre só para baixar e sair). As conversas (cláusula 19.2) saem
+   quando a clínica pede: o Jean toca em "Enviar conversas" na ficha da clínica (Central, nível 2) e o 31 manda o CSV
+   direto para o e-mail do cadastro. Se ninguém pedir em 15 dias, as caixas são apagadas com os dados.
 3. **Termos atualizados (DEC-113, `sql/050`).** Desde a v6, o painel pergunta ao abrir (`termos_estado`) e mostra "Termos
    atualizados" a quem ainda não aceitou; o aceite vai para `aceites_documentos` com data, IP e navegador. Antes da
    vigência (20/11/2026) dá para deixar para depois; depois dela, o uso grava o aceite tácito (cláusula 20.4). Quem não
@@ -300,8 +300,10 @@ Só anotações; nada foi corrigido.
    cadastros para a mesma pessoa ([banco](banco.md), ponto 2).
 6. **Assistente de gestão no WhatsApp × equipe.** O número em `dono_whatsapp` vai para o assistente; o mesmo número em
    `numeros_sem_ia` seria tratado como equipe. A ordem no 10 decide (dono primeiro), mas a configuração permite os dois.
+   Desde a DEC-119, o 10 só abre o assistente se o telefone da conversa no Chatwoot for mesmo um dos `dono_whatsapp`
+   (DDD + 8); no painel, o chat usa a sessão de quem conversa.
 
-**Auditoria "pente fino" de 19/10/2026** (cruzamento de 20/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118): a exportação das conversas (ponto 2, #67) desceu para P2. A clínica que volta a contratar recomeça limpa desde a DEC-121 (`sql/053`).
+**Auditoria "pente fino" de 19/10/2026** (cruzamentos de 20 e 21/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118): a exportação das conversas (#67) e o painel fechado no cancelamento (N-05) foram resolvidos pela DEC-131 (PR 1 de 22/10/2026). A clínica que volta a contratar recomeça limpa desde a DEC-121 (`sql/053`).
 
 ## Decisões
 

@@ -1,0 +1,61 @@
+{
+  "_sobre": "Workflow 22 (DEC-139, C-07): o Resend falha no e-mail do link de conexão: a página recebe a resposta (com o botão de conectar) e o Telegram avisa que o e-mail não saiu, sem o link.",
+  "inicio": "Montar FAQ",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Montar linha": [
+      {
+        "cliente_id": "CLI-T22",
+        "nome_exibicao": "Clínica 22",
+        "representante_nome": "Ana",
+        "email": "a@exemplo.com",
+        "link_conectar": "https://rxsync.com.br/conectar.html?t=Abcdefghijkmnopqrstuvwxyz23",
+        "linha": {
+          "resp_tecnico_nome": "Dra. Ana",
+          "resp_tecnico_conselho": "CRM 1"
+        },
+        "faq": [
+          {
+            "pergunta": "P1",
+            "resposta": "R1"
+          },
+          {
+            "pergunta": "P2",
+            "resposta": "R2"
+          },
+          {
+            "pergunta": "P3",
+            "resposta": "R3"
+          }
+        ]
+      }
+    ]
+  },
+  "seguir": true,
+  "simular": {
+    "Gravar FAQ": [
+      {
+        "linhas": 1
+      },
+      {
+        "linhas": 1
+      },
+      {
+        "linhas": 1
+      }
+    ]
+  },
+  "_espera": [
+    "Enviar link de conexão ✗ FALHOU, seguiu",
+    "Notificar (link de conexão não enviado) (simulado)",
+    "Responder sucesso"
+  ],
+  "_nao_espera": [
+    "conectar.html?t=Abcdefghijkmnopqrstuvwxyz23\\n"
+  ],
+  "falhar": [
+    "Enviar link de conexão"
+  ]
+}

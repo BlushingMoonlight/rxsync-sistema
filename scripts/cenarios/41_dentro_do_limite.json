@@ -1,0 +1,30 @@
+{
+  "_sobre": "Workflow 41 · formulário de demonstração (sql/059). Dentro do limite: confere, avisa (sem dados) e grava, nessa ordem (DEC-055, DEC-061).",
+  "inicio": "Formulário do site",
+  "itens": [
+    {
+      "body": {
+        "nome": "Teste Central",
+        "clinica": "Clínica Exemplo",
+        "email": "teste@exemplo.com",
+        "telefone": "(48) 99999-0000",
+        "software_gestao": "Nenhum",
+        "plano_interesse": "Gestão"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "_espera": [
+    "Conferir limite de pedidos → Dentro do limite? [saída 0] → Notificar (pedido de demonstração) (simulado) → Gravar pedido (central)",
+    "📋 Novo pedido de demonstração, veja na Central › Funil",
+    "\"pedidos\":\"1\""
+  ],
+  "_nao_espera": [
+    "não foi guardado"
+  ],
+  "mostrar_corpo_http": true,
+  "_depois_sql": "SELECT count(*) AS pedidos FROM pedidos_demonstracao",
+  "seguir": true
+}

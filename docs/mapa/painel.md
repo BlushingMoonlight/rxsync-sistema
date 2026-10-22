@@ -87,7 +87,7 @@ flowchart LR
 | Horários › Médicos | Tipos de consulta (com o link de pagamento do tipo, opcional) e grade do médico | `agenda_tipo_salvar`, `agenda_tipo_ativo`, `agenda_grade_medico_salvar` | `tipos_consulta`, `grade_medicos` |
 | Horários › Pagamento | Mandar o link depois de marcar, link geral, frase que vai junto, mandar também no lembrete (todos os planos, tudo desligado por padrão; DEC-091) | `salvar` | `cadastro.func_pagamento_link`, `pagamento_link`, `pagamento_texto`, `pagamento_no_lembrete` |
 | Horários › Pagamento | Valor padrão da consulta (DEC-092) | `salvar` | `cadastro.pagamento_valor_padrao` |
-| Horários › Pagamento | Asaas da clínica: situação, conectar (chave + "li e concordo" dos Termos v6; o 32 ainda aceita a v5, DEC-113) e desconectar (DEC-092, DEC-097) | 32: `situacao`, `conectar`, `desconectar` | `integracoes_pagamento`, `aceites_documentos` (a chave nunca volta ao navegador) |
+| Horários › Pagamento | Asaas da clínica: situação, conectar (chave + "li e concordo" dos Termos v6; só a v6 desde a DEC-142) e desconectar (DEC-092, DEC-097) | 32: `situacao`, `conectar`, `desconectar` | `integracoes_pagamento`, `aceites_documentos` (a chave nunca volta ao navegador) |
 | Horários › Médicos | Valor de cada tipo de consulta (cobrado pelo Asaas; DEC-092) | `agenda_tipo_salvar` | `tipos_consulta.valor` |
 | Horários › Perguntas | Listar, criar, editar, ativar/desativar | `agenda_preconsulta_listar`, `agenda_pergunta_salvar`, `agenda_pergunta_ativo` | `perguntas_preconsulta` (só fora do Essencial) |
 | Horários › Feriados | Ver e salvar cidade, facultativos e exceções | `agenda_feriados_ver`, `agenda_feriados_salvar` | `feriados_config`, `feriados_regras`, `pascoa` (lista de municípios em `assets/municipios/`) |
@@ -125,6 +125,7 @@ flowchart LR
 | Limites | `restricoes`, `nunca_dizer`, `numeros_sem_ia` | `salvar` |
 | Informações extras | `catalogo_de_vendas` (500 / 2.000 / 10.000 letras, pelo plano, ou o `limite_info_extra` da clínica) | `salvar` |
 | Testar a assistente | — | `salvar` (pendentes) e 23 `testar` |
+| Pausar a assistente (desde o PR 1 de 22/10/2026, DEC-136) | — | 29 `assistente_estado`, `assistente_pausar`, `assistente_retomar` (dono e equipe). Pausar = `ativo` NAO, como a pausa da Central (cláusula 8.4): a IA, os lembretes (11) e o relacionamento (14) param; as mensagens chegam à equipe. Grava quem pausou (`pausa_painel_em`, `pausa_painel_por`), o registro (`assistente_pausada`, `assistente_retomada`, com a pessoa) e o Telegram (Painel, só o papel). O painel só retoma a pausa que ele mesmo fez (o gatilho `cadastro_pausa_limpar` apaga a marca sempre que a assistente volta); pausa e suspensão da Central só a Central desfaz. A faixa "Assistente pausada" no topo vem no PR 2 (site). |
 
 ## Resultados
 
@@ -149,7 +150,8 @@ flowchart LR
 | Assistente de gestão | `assistente_dono_ativa`, `dono_whatsapp`, `dono_pode_editar`, `briefing_horario`, `briefing_dias` | `salvar` (24) | Liga o assistente do dono e o resumo do dia (só fora do Essencial). |
 | Dados do contrato | — | (vem no `abrir`) | Só leitura. |
 | Equipe | Ver, convidar, remover | 29 `equipe_listar`, `equipe_convidar`, `equipe_remover` (só o dono) | Até 3 pessoas além do dono, em todos os planos (DEC-115). O convite vale 7 dias: a pessoa cria a senha pelo "Criar senha" com o e-mail dela. Remover encerra as sessões e esquece os aparelhos dela na hora. |
-| Baixar meus dados | Agenda, Pacientes | 29 `dados_exportar` (só o dono) | Páginas de 2.000 linhas (`rx_painel_dados_exportar`); o CSV é montado no aparelho. O histórico de conversas é a pedido (cláusula 19.2, DEC-114). |
+| Baixar meus dados | Agenda, Pacientes | 29 `dados_exportar` (só o dono) | Páginas de 2.000 linhas (`rx_painel_dados_exportar`); o CSV é montado no aparelho. O histórico de conversas é a pedido: a Central manda ao e-mail do cadastro (DEC-131). Nos 15 dias do fim do contrato, é a única coisa que o painel faz. |
+| Acessos recentes (desde o PR 1 de 22/10/2026, DEC-136) | — | 29 `acessos_recentes` (só o dono) | Os 100 eventos mais recentes do `painel_registro` (`rx_painel_acessos`): quando, o quê, quem (papel e e-mail mascarado) e o aparelho, **sem o IP**. A Central vê o mesmo, com o IP, na ficha da clínica › Histórico do painel. A tela vem no PR 2 (site). |
 | Sair | Sair (e "esquecer este aparelho") | 29 `sair` | Encerra a sessão; com "esquecer", desliga a lembrança do aparelho. |
 
 ## Entrada (DEC-097, workflow 29, `sql/042`)
@@ -255,7 +257,7 @@ confirmação vai para o e-mail do cadastro (cláusula 21.4); o aviso vai para o
 
 ## Pontos de atenção
 
-Só anotações; nada foi corrigido. (O antigo ponto 6, "a página decide pelo nome do plano", saiu: desde o PR #43 do
+Só anotações. (O antigo ponto 6, "a página decide pelo nome do plano", saiu: desde o PR #43 do
 site, o `autoedicao.html` trava e destrava cada recurso pelo `recursos` do `abrir`, DEC-063. O antigo ponto 8, "o chat do
 painel age como dono", saiu com a DEC-119: o 13 passa ao 24 a sessão de quem conversa, sem o token.)
 
@@ -271,15 +273,17 @@ painel age como dono", saiu com a DEC-119: o 13 passa ao 24 a sessão de quem co
    (o `verificar.mjs` confere os cinco de hoje).
 5. **O assistente de gestão no Essencial** é barrado duas vezes: no navegador (aviso) e no 13 (recusa). O servidor é
    quem vale.
-6. **O link antigo (`?t=`) ainda abre o painel** (transição da DEC-097): até a clínica criar a senha, quem tiver o link
-   entra. São só 2 clínicas, avisadas pelo Jean; o fim do `?t=` vem num PR pequeno quando as duas tiverem criado a senha
-   (o Telegram avisa "criou a senha").
+6. **O link antigo (`?t=`) ainda abre o painel** (transição da DEC-097) enquanto a chave `painel_link_antigo` estiver
+   SIM (DEC-137, `sql/060`). Quando as clínicas que ainda usam o link tiverem criado a senha (o Telegram avisa "criou a
+   senha"), o Jean desliga a chave na Central (J-23) e só a sessão abre. A faixa "Crie sua senha" da página sai no PR do
+   site seguinte; a reserva do link de pagamento (item 2 da #139) continua na Issue.
 7. **Uma pessoa, uma clínica.** O e-mail de entrada é único em todo o sistema (DEC-115): quem trabalha em duas clínicas
    precisa de um e-mail para cada. O campo `usuarios_painel` da Conta continua só um texto (não dá acesso a ninguém).
 
 **Auditoria "pente fino" de 19/10/2026** (cruzamento de 20/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118):
-- **#158 (N-03):** quem sai da equipe e os convites vencidos ficam em `painel_usuarios` sem prazo, com o e-mail e o `senha_hash`. Decisão do Jean (20/10/2026): apagar 30 dias depois da remoção, e o convite 7 dias depois de vencer, com a Política v17.
-- **#160 (C-05):** o "Salvar" grava qualquer texto como e-mail e os telefones com máscara.
+- Saíram em 22/10/2026 (DEC-136): o painel sem botão de pausar (N-11, #183) e o registro sem tela (N-14, #184).
+- Desde o `sql/059` (N-03, DEC-134), o 03 apaga quem saiu da equipe 30 dias depois da remoção e o convite 7 dias depois de vencer (com sessões, lembranças e desafios); o `painel_registro` guarda só o número da pessoa.
+- Desde o PR 1 de 22/10/2026 (C-05, DEC-139), o "Salvar" recusa e-mail inválido e grava os telefones só com dígitos, como a Central.
 
 ## Decisões
 

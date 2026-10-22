@@ -11,7 +11,7 @@ Junto vem o caminho de publicação pelo GitHub Actions, que é o que leva este 
 | 00 | Sistema - Aplicar SQL (GitHub) | webhook `POST /aplicar-sql` (GitHub Actions) | `config_segredos` (token); chaves públicas do GitHub (`token.actions.githubusercontent.com`, sem credencial; assinatura pelo Web Crypto, DEC-108); `rx_aplicar_sql` → `deploy_sql`; `estado_workflows` (aviso do dia sem Web Crypto) | — | GitHub (quem chama); Telegram (Alertas) a cada pedido recusado, pelo `/notificar` (DEC-106) |
 | 01 | Sistema - Alerta de erro | falha em qualquer workflow (gatilho de erro do n8n) | depois do Telegram: `rx_central_falha_gravar` → `central_falhas` | — | Telegram; se os dois bots falharem, e-mail pelo Resend para contato@rxsync.com.br (#84) |
 | 02 | Sistema - Notificações no Telegram | webhook `POST /notificar` (os workflows) e `POST /notificar-github` (GitHub Actions) | lê `config_segredos` (token do GitHub; token errado avisa em Alertas, DEC-106); depois do Telegram: `rx_central_aviso_gravar` → `central_avisos` (sem o texto) | — | Telegram |
-| 03 | Sistema - Limpeza de dados | todo dia às 3h13 (Brasília) | apaga em `respostas_preconsulta`, `agendamentos` (corta o briefing), `api_uso`, `relacionamento_envios`, `avisos_saida`, `avisos_teste_recebidos`, `api_envios` e, pela `rx_central_limpar` e pela `rx_painel_limpar`, nas tabelas da Central e da entrada do painel | — | — |
+| 03 | Sistema - Limpeza de dados | todo dia às 3h13 (Brasília) | apaga em `respostas_preconsulta`, `agendamentos` (corta o briefing), `api_uso`, `relacionamento_envios`, `avisos_saida`, `avisos_teste_recebidos`, `api_envios` e, pela `rx_central_limpar` e pela `rx_painel_limpar`, nas tabelas da Central e da entrada do painel (desde o `sql/059`, também a equipe removida, os convites vencidos e `painel_reenvios`); pela `rx_limpeza_prazos`, `pacientes_exclusoes` (5 anos) e o registro da demonstração (`demo_*`, 90 dias); e o chat do site no Chatwoot (180 dias, nó "Apagar chat do site", `chatwoot_token`). Etapa que falha avisa em Alertas ("Notificar (limpeza falhou)", DEC-134) | `config_segredos` (`chatwoot_token`) | Chatwoot (só a caixa do site) |
 | 04 | Sistema - Central do administrador | webhook `POST /central` (página `central/`) | `rx_central*` (ver [central](central.md)) | — | Telegram; o 52 como sub-workflow (Testar conversa, DEC-096); sem Face ID desde a DEC-109: a entrada lembrada vai pela lembrança do aparelho, conferida no banco |
 | 05 | Sistema - Coleta da central | todo dia às 23h50; a cada 10 minutos; webhook `POST /central-github` (Action) | `indicadores_dia`, `central_whatsapp`, `central_github` | — | Evolution API (leitura) |
 
@@ -41,7 +41,7 @@ flowchart LR
 | Origem | Destino | O que passa |
 |---|---|---|
 | Merge na `main` | Action "Publicar no banco e no n8n" | Roda quando muda algo em `n8n/` ou `sql/`. Pula só a cópia do robô (autor `rxsync-backup` e mensagem começando por `[backup]`, #96); um commit de pessoa com "[backup]" no texto é publicado. Só lê o repositório (`permissions: contents: read`, #97). |
-| Action de publicação | workflow 00 | Cada arquivo de `sql/` com o cabeçalho `X-Deploy-Token`. O banco roda só o que ainda não rodou; se um falhar, para tudo e nenhum workflow é publicado. |
+| Action de publicação | workflow 00 | Desde o PR 1 de 22/10/2026 (#144, DEC-141): primeiro o pedido `estado` (`scripts/publicacao.mjs`), que devolve o último commit publicado com sucesso e os SQL já aplicados (`rx_publicacao`); a lista de workflows compara com aquele commit (o que ficou para trás numa publicação que falhou entra na seguinte; o "Run workflow" sem "todos" também), e só os SQL que faltam vão ao 00, cada um com o cabeçalho `X-Deploy-Token` e a prova do GitHub. O banco roda só o que ainda não rodou; se um falhar, para tudo e nenhum workflow é publicado. No fim, a etapa 4 grava o commit (pedido `publicado`, em `estado_workflows`, `00_publicacao`). Sem o estado (00 antigo ou fora do ar), faz como antes: o push atual e todos os SQL. Teste: `node scripts/testar_publicacao.mjs`. |
 | workflow 00 | Postgres | `rx_aplicar_sql(token, arquivo, conteúdo)`: confere o token em `config_segredos`, roda o arquivo numa transação e anota em `deploy_sql` (devolve aplicado, já aplicado ou já aplicado com conteúdo diferente). Do `sql/054` em diante, o arquivo começa com `SET LOCAL lock_timeout = '5s'`: se outra transação segurar uma tabela dele, falha em 5 segundos (a publicação fica vermelha; é só rodar de novo) em vez de travar a agenda ou o cadastro (DEC-122). |
 | Action de publicação | API do n8n | Atualiza os workflows alterados (achados pelo `id`, ou pelo nome) e religa os que estão ativos. Sub-workflow chamado pelo nome (`nome:NN - Área - Nome` no nó "Executar workflow", como o 54 no 04): o chamado é publicado **e ligado** antes e o nome vira o código real (`n8n_api.mjs`); se o nome não existir ou existir duas vezes no n8n, aquele workflow não é publicado. Se o sub-workflow falhar, quem o chama não é mexido (fica com a versão do ar); no fim, quem chama e ficou desligado no n8n é religado. Se o n8n recusar ligar, a mensagem diz que o workflow ficou DESLIGADO (DEC-080). |
 | Action "Cópia diária" | API do n8n → pasta `n8n/` | Às 6h, ou quando muda `.github/backup-agora`, copia todos os workflows para a `main` (commit `[backup]`). Apaga o arquivo de workflow que sumiu do n8n. |
@@ -74,7 +74,7 @@ flowchart LR
 | GitHub Actions | workflow 02 (`/notificar-github`) | Só o texto. O token é conferido em `config_segredos` (`deploy_token`); a categoria é sempre Alertas. |
 | workflow 02 | Telegram | Um bot por categoria; se o bot falhar, vai pelo bot reserva. Todos em HTML com o texto escapado (`&`, `<` e `>`) e cortado em 4.000 letras, como o Bot AVX: um `_` ou `*` no texto não derruba mais o aviso (DEC-129, #179). O `verificar.mjs` confere todo nó Telegram. |
 | workflow 02 | Telegram (categoria `avx`, DEC-128) | Contato do site da AVX (41): **Bot AVX**, em HTML com `&`, `<` e `>` escapados e o texto cortado em 4.000; se falhar, **Bot reserva (AVX)**, também em HTML. Mesmo chat e mesma credencial dos outros por enquanto (para um bot só da AVX, troque a credencial do nó). **Não passa** pelo Resumir/Gravar aviso (central): nada da AVX entra em `central_avisos`. O `verificar.mjs` confere. |
-| workflow 02 | execuções do n8n | O 02 **não guarda as execuções que dão certo** (DEC-129, como o 41 na DEC-061): o texto dos avisos não fica no histórico do n8n. As com erro continuam guardadas pelo prazo do servidor (#98). O `verificar.mjs` acusa se o 02 ou o 41 voltarem a guardar. |
+| todos os workflows | execuções do n8n | Desde o PR 1 de 22/10/2026 (DEC-134, #98), **nenhum workflow guarda as execuções que dão certo** (o 02 e o 41 já não guardavam, DEC-129 e DEC-061; entraram o 00, 01, 03, 20, 21, 22, 25, 30 e 31). As com erro continuam guardadas, pelo prazo do servidor: 7 dias, com `EXECUTIONS_DATA_PRUNE=true` e `EXECUTIONS_DATA_MAX_AGE=168` no serviço do n8n (J-39). O `verificar.mjs` acusa o workflow que voltar a guardar. |
 | workflow 02 | `central_avisos` | Menos a categoria `avx`. Depois do Telegram (**Resumir aviso (central)** → **Gravar aviso (central)**): categoria, tipo (lista fixa) e clínica, **nunca o texto**. A lista ganhou os tipos da prospecção (`prosp_*`, categoria vendas; lista no [mapa da Central](central.md)). |
 
 **Quem manda em cada categoria:**
@@ -115,37 +115,38 @@ flowchart LR
 
 ## Pontos de atenção
 
-Só anotações; nada foi corrigido.
+Só anotações.
 
 1. **Todos os bots do Telegram mandam para o mesmo chat.** Os 10 nós "Bot ..." do 02 e os 2 do 01 usam o mesmo destino
    e, hoje, a mesma credencial "Telegram account". A separação por bot só vale depois que cada nó receber a credencial
    do bot novo (está explicado na nota do 02).
-2. **O 02 usa a credencial chamada "Evolution API" para autenticar o `/notificar`.** É só o nome da credencial
-   (cabeçalho compartilhado), mas confunde quem procura onde a Evolution é usada.
+2. **A credencial "Evolution API" é também a senha do `/notificar` e dos webhooks internos** (#146). Está em 104 nós de
+   21 workflows; os que chamam a Evolution de verdade são o 05, 10, 12, 13, 23, 25, 31 e 54 (N-09). Na prospecção, só o
+   54 usa a chave geral (DEC-071).
 3. **Limpezas fora do 03.** O mini teste (90 dias) é apagado pelo próprio 40, a cada teste novo, e não pelo 03. Se o
-   site parar de receber testes, os antigos não saem.
-4. 5. 6. **Limpezas do 03 em paralelo, sem "continuar se falhar".** Se uma das limpezas antigas falhar, as que vêm depois podem
-   não rodar. A da Central tem "continuar se falhar".
-7. **O `aplicar-sql` e o `notificar-github` ainda usam o mesmo `DEPLOY_TOKEN`** (#95). Separar e trocar o token é passo
+   site parar de receber testes, os antigos não saem. (Desde o PR 1 de 22/10/2026, toda etapa do 03 que falha avisa em
+   Alertas e as outras seguem, DEC-134.)
+4. **O `aplicar-sql` e o `notificar-github` ainda usam o mesmo `DEPLOY_TOKEN`** (#95). Separar e trocar o token é passo
    manual do Jean (segredo no GitHub e `config_segredos` no banco), com o roteiro no README ("Trocar o DEPLOY_TOKEN").
    Até lá, quem tiver o token ainda não aplica SQL sem a prova do GitHub (DEC-106), e cada tentativa errada avisa.
-8. **A prova do GitHub depende do Web Crypto no n8n** (DEC-108). O n8n não libera `require('crypto')` (a publicação do
+5. **A prova do GitHub depende do Web Crypto no n8n** (DEC-108). O n8n não libera `require('crypto')` (a publicação do
    #142 parou por isso); o 00 confere a assinatura pelo `globalThis.crypto.subtle`. Se o Web Crypto faltar, o 00 **não
    trava**: aceita só com o `DEPLOY_TOKEN` (como antes do #142) e o Telegram avisa uma vez por dia (marca em
    `estado_workflows`, `00_aviso`).
-9. **A publicação manda todos os SQL de novo** (visto no #165, DEC-122). O `scripts/aplicar_sql.mjs` manda ao 00, um por um,
-   todos os arquivos de `sql/`; cada "já estava aplicado" leva de 2 a 21 segundos, e a etapa passou de 4 minutos. Nada fica
-   travado (o arquivo novo leva segundos), mas a espera cresce a cada SQL. Melhoria possível (pacote 5): mandar só os que
-   ainda não estão no `deploy_sql`.
+6. **A primeira publicação depois do PR 1 de 22/10/2026 ainda manda todos os SQL** (DEC-141): o 00 antigo não conhece o
+   pedido `estado`, então a Action faz como antes; da segunda em diante, só os SQL que faltam vão e a lista de
+   workflows compara com o último commit publicado com sucesso.
 
-**Auditoria "pente fino" de 19/10/2026** (cruzamento de 20/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118), na #158 (P2, com a Política v17):
-- o 12 manda o nome do paciente ao Telegram (S-01);
-- o mini teste vai inteiro ao Telegram de Vendas (W-02);
-- o 03 não avisa quando a `rx_central_limpar` ou a `rx_painel_limpar` falham (S-03);
-- `painel_reenvios` sem limpeza no 03 (S-09);
-- `prosp_abordados` com 400 dias × 13 meses (S-06);
-- `pacientes_exclusoes` e `conta_exclusoes` fora da Política (S-07);
-- e os menores: S-02, S-04, S-05 e S-08.
+**Prazo das execuções do n8n no servidor (J-39, #98).** Só o Jean faz, no Dokploy:
+   a) Dokploy › o projeto da RXSync › o serviço do **n8n** › aba **Environment**.
+   b) Acrescente duas linhas: `EXECUTIONS_DATA_PRUNE=true` e `EXECUTIONS_DATA_MAX_AGE=168` (168 horas = 7 dias).
+   c) **Save** e depois **Deploy** (ou Redeploy). O n8n reinicia em cerca de 1 minuto; os workflows continuam publicados.
+   d) Para conferir: no n8n, aba **Executions**, as execuções com erro de mais de 7 dias somem em até 1 hora.
+
+Saíram da lista em 22/10/2026 (PR 1, DEC-134): os achados de sistema da auditoria "pente fino" de 19/10 na #158
+(S-01, S-03, S-06, S-07 e S-09, e os menores: o 02 registra o aviso perdido quando o bot e o reserva falham, S-02; um
+pedido de código da Central por vez, S-04; o "Chamar simulador (52)" do 04 continua se falhar, S-05; o `/central-github`
+do 05 responde 401 e avisa em Alertas com token errado, S-08). Fica a Política v18 (PR 2).
 
 ## Decisões
 
@@ -167,6 +168,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-097](../decisoes.md#dec-097) · Entrada do painel com e-mail e senha; o link antigo para quando a clínica cria a senha
 - [DEC-106](../decisoes.md#dec-106) · Aplicar SQL só da Action da main (prova OIDC do GitHub); aviso a cada token errado
 - [DEC-108](../decisoes.md#dec-108) · Assinaturas no n8n pelo Web Crypto, sem require; sem ele, o 00 aceita só com o token e avisa
+- [DEC-119](../decisoes.md#dec-119) · Webhook do Chatwoot assinado (observar → recusar), dono conferido no Chatwoot e chat do painel com a sessão de quem conversa
 - [DEC-122](../decisoes.md#dec-122) · IA da agenda: só a própria consulta, as regras da grade no banco; SQL novo falha rápido (lock_timeout)
 - [DEC-128](../decisoes.md#dec-128) · Formulário do site da AVX pelo workflow 41: só no Telegram (categoria avx), com os dados, fora do banco e da Central
 - [DEC-129](../decisoes.md#dec-129) · Telegram em HTML com o texto escapado em todos os bots (01, 02 e 04); o 02 não guarda as execuções que dão certo

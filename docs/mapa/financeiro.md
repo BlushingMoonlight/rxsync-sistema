@@ -79,6 +79,7 @@ flowchart LR
 | 31 (reativar, limpar aviso) | `cadastro`, Resend, 02 | Pagou: volta ao ar e limpa os avisos, **só se** `suspensao_motivo` está vazio ou é `inadimplencia` (vazio conta como inadimplência: as clínicas já suspensas continuam voltando sozinhas). Suspensão pela equipe aparece no resumo como "(pela equipe)". O 31 grava `suspensao_motivo = 'inadimplencia'` ao suspender. |
 | 31 (cancelar) | Asaas, Evolution API, `cadastro`, Resend | No dia de `cancelar_em` (preenchido pela confirmação da exclusão da conta, DEC-114, ou à mão): cancela a assinatura, desconecta o WhatsApp, `ativo = 'NAO'`, `status = 'Cancelado'` e apaga os tokens do painel e da conexão. Contratado sem go-live que confirmou a exclusão: `cancelar_em` = hoje, e o 31 conclui na rodada das 8h10 (a assinatura já saiu pela fila). O e-mail de cancelamento oferece o histórico de conversas a pedido, em até 15 dias (cláusula 19.2); a agenda e os pacientes o dono baixa no painel antes de pedir (DEC-114). |
 | 31 (iniciar e atualizar valor) | Asaas, `cadastro` | Troca de plano: se `valor_mensal` mudou em relação a `asaas_valor`, atualiza a assinatura (inclusive cobranças em aberto). |
+| 31 (conversas, a cada 15 minutos) | `conversas_envios`, Chatwoot, Resend, 02 | Desde o `sql/059` (#67, DEC-131): pega um pedido da Central (`rx_conversas_pegar`), lê as caixas da clínica no Chatwoot (`chatwoot_token`), monta o CSV (uma linha por mensagem, sem notas internas) e manda pelo Resend, anexo, ao e-mail do cadastro; grava só a situação e a contagem (`rx_conversas_resultado`) e avisa em Clientes sem dados. O 31 não guarda mais as execuções que dão certo. O e-mail de cancelamento diz como baixar a agenda e os pacientes no painel (15 dias) e como pedir as conversas. |
 | 31 (apagar dados) | Asaas, Evolution API, Chatwoot, Postgres | 15 dias depois do cancelamento (cláusula 19.3): apaga instância e caixas, roda `rx_clinica_apagar`, esvazia a FAQ e limpa o cadastro (`status = 'Dados apagados'`). |
 | 31 (resumo) | 02 | Pagantes no ar, receita mensal, em teste, em implantação e lista de atrasados, em Financeiro. |
 | 31 (foto do Asaas) | Asaas (só leitura), `asaas_fotos` | Todo dia, depois do "Config": para cada clínica com cliente no Asaas, lê as últimas 20 cobranças (`GET /payments`) e grava a foto (`rx_asaas_foto_gravar`). A Central só mexe em cobrança que está na foto. |
@@ -152,22 +153,22 @@ flowchart LR
 
 ## Pontos de atenção
 
-Só anotações; nada foi corrigido. Os preços em vários lugares (#79) e a leitura do cadastro inteiro (#83) saíram em 18/10/2026.
+Só anotações. Os preços em vários lugares (#79) e a leitura do cadastro inteiro (#83) saíram em 18/10/2026.
 
-1. **Ainda no sandbox do Asaas.** O endereço está fixo em 6 nós (30 "Quem cobrar" e "Entender evento", 31 "Config" e
+1. **Ainda no sandbox do Asaas** (#66). O endereço está fixo em 6 nós (30 "Quem cobrar" e "Entender evento", 31 "Config" e
    "Montar pedido (Asaas)", 24 "Achar pelo token", 25 "Classificar") e a credencial se chama "Asaas Sandbox". A nota "Sair do sandbox" do 30
    tem a lista do que trocar.
-2. 3. 4. **Nota fiscal desligada.** `NFSE.ativo` está desligado em "Quem cobrar" e "Entender evento"; ligar exige mexer nos
+2. **Nota fiscal desligada.** `NFSE.ativo` está desligado em "Quem cobrar" e "Entender evento"; ligar exige mexer nos
    dois.
-2. **Nome do aviso de dinheiro ainda não visto.** O 30 aceita `PAYMENT_RECEIVED_IN_CASH` pelo nome exato; se o Asaas
+3. **Nome do aviso de dinheiro ainda não visto.** O 30 aceita `PAYMENT_RECEIVED_IN_CASH` pelo nome exato; se o Asaas
    mandar outro nome no teste do sandbox, nada é marcado como pago pelo aviso (o `PAYMENT_RECEIVED`, se vier, continua
    marcando como antes). Conferir no teste antes de ligar `editar_cobranca`.
-3. **Foto de até 20 cobranças.** A foto lê as 20 últimas cobranças de cada clínica; cobrança mais antiga não aparece na
+4. **Foto de até 20 cobranças.** A foto lê as 20 últimas cobranças de cada clínica; cobrança mais antiga não aparece na
    Central.
-4. **Aviso do Asaas da clínica fica lá depois do fim do contrato.** O `rx_clinica_apagar` apaga a chave; sem ela, o 32
+5. **Aviso do Asaas da clínica fica lá depois do fim do contrato.** O `rx_clinica_apagar` apaga a chave; sem ela, o 32
    não consegue apagar o aviso no Asaas da clínica. Os avisos que chegarem são recusados (401). A clínica pode apagar em
    Asaas › Integrações › Webhooks.
-5. **Link do Asaas criado com o valor do momento.** Se a clínica muda o valor do tipo depois de o link ser criado, o
+6. **Link do Asaas criado com o valor do momento.** Se a clínica muda o valor do tipo depois de o link ser criado, o
     link antigo continua com o valor antigo até a rotina ou a próxima consulta (o `rx_pagamento_dados` só reaproveita o
     link com o mesmo valor).
 

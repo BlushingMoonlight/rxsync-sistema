@@ -83,10 +83,10 @@ flowchart LR
 | Origem | Destino | O que passa |
 |---|---|---|
 | `index.html` | 40 (`/mini-teste-iniciar`) | Especialidade (modelo pronto: serviços, valores e convênios de exemplo), nome da clínica, até 3 profissionais, WhatsApp, página de origem. Precisa do cabeçalho `x-rxsync-origem`. |
-| 40 | `mini_teste` | Cria o teste com uma agenda de exemplo. Limites: 3 testes por WhatsApp e 8 por IP em 24 h, 300 no total por dia. Apaga testes com mais de 90 dias. |
-| 40 | `avisos_internos_dia` e 02 | Bateu o teto de 300: aviso em Alertas, uma vez por dia. Teste começou: os dados do lead em Vendas. |
-| `index.html` | 40 (`/mini-teste-mensagem`) | Código da sessão e a mensagem. Reserva 1 das 5 mensagens (teste de até 6 horas, uma mensagem por vez). |
-| 40 | OpenAI → `mini_teste` | A IA responde e, se marcar, devolve o agendamento para a agenda do site. Falhou: devolve a mensagem gasta. Na 5ª mensagem, o resumo vai para Vendas. |
+| 40 | `mini_teste` | Cria o teste com uma agenda de exemplo (`rx_mini_teste_criar`, desde o `sql/059`: os limites conferidos com uma trava, W-06). Limites: 3 testes por WhatsApp e 8 por IP em 24 h, 300 no total por dia. Apaga testes com mais de 90 dias. |
+| 40 | `avisos_internos_dia` e 02 | Bateu o teto de 300: aviso em Alertas, uma vez por dia. Teste começou e terminou: só a especialidade, a origem e se agendou, em Vendas; a clínica, o WhatsApp e a conversa ficam na Central › Funil (desde o `sql/059`, DEC-134). |
+| `index.html` | 40 (`/mini-teste-mensagem`) | Código da sessão e a mensagem. Reserva 1 das 5 mensagens (teste de até 6 horas, uma mensagem por vez) e, desde o `sql/059`, 1 das 8 chamadas à IA do teste (`rx_mini_teste_reservar`; W-01, DEC-135). |
+| 40 | OpenAI → `mini_teste` | A IA responde e, se marcar, devolve o agendamento para a agenda do site. Falhou: devolve a mensagem gasta (a chamada continua contando: com 8, o teste para). Na 5ª mensagem, o aviso (sem dados) vai para Vendas. |
 
 ## 41: e-mail recebido e formulário do site
 
@@ -107,12 +107,13 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| Resend | 41 (`/email-recebido`) | Aviso de e-mail recebido. Segue só se o destinatário for uma das duas caixas da RXSync e vier o `email_id`. |
+| Resend | 41 (`/email-recebido`) | Aviso de e-mail recebido. Desde o PR 1 de 22/10/2026 (DEC-138): o Webhook responde 200 na hora (sempre) e guarda o corpo cru; a assinatura svix é conferida no banco (`rx_resend_assinatura`; modo observar ou recusar em `config_segredos`), com a contagem do dia em `estado_workflows` (`41_assinatura`) e um aviso por dia em Alertas. Segue só se o destinatário for uma das duas caixas da RXSync e vier o `email_id`. |
 | 41 | Resend → 02 | Busca o e-mail completo e manda remetente, assunto e texto para Suporte. |
 | `index.html` | 41 (`/formulario-site`) | Pedido de demonstração (plano escolhido, contato). Recusado sem o cabeçalho do site. |
 | 41 | 02 | Só "📋 Novo pedido de demonstração, veja na Central › Funil", em Vendas: sem nome, clínica, e-mail, WhatsApp nem `wa.me` (DEC-061). |
+| 41 | banco | Desde o `sql/059` (W-04, DEC-135): antes do aviso, `rx_central_pedido_conferir` confere o limite de 30 pedidos por hora. Fora dele: o pedido não é gravado e o "não foi guardado" sai no máximo uma vez por hora; banco fora: avisa do mesmo jeito. |
 | 41 | `pedidos_demonstracao` | **Depois** do Telegram, com "continuar se falhar": nome, clínica, e-mail, WhatsApp (só dígitos), sistema e plano. No máximo 30 por hora. Apagado em 180 dias pelo 03 (Política v9, seção 8; DEC-053). Aparece na Central (Funil). |
-| 41 | 02 | Se a gravação falhou (banco fora ou mais de 30 na hora): "⚠️ O pedido de demonstração anterior não foi guardado", sem dados. |
+| 41 | 02 | Se a gravação falhou (banco fora) ou o limite já estava cheio: "⚠️ … não foi guardado", sem dados (o do limite, no máximo uma vez por hora). |
 | 41 | execuções do n8n | O 41 não guarda execuções que dão certo (DEC-061); os pedidos e e-mails não ficam mais nelas. |
 | site da AVX | 41 (`/formulario-avx`, só `avxautomacao.com.br` e `www.`) | Contato da AVX (DEC-128). Sem o cabeçalho `x-avx-origem: avx-site-2026`: "Requisição não reconhecida.". Com o campo escondido `website` preenchido (robô): responde `ok` e não avisa. Recusa com a mensagem em português (o site mostra): nome vazio, e-mail inválido, telefone preenchido com menos de 10 ou mais de 13 dígitos, mensagem vazia. Corta nome (120), e-mail (160), cidade (80) e mensagem (3.000, com "… (cortado)"); UF só da lista das 27; tipo de projeto pela lista do site (outro valor vira "Outro"). |
 | 41 | 02 (categoria `avx`) | "🔴 AVX · Novo contato pelo site", com nome, e-mail, telefone (só dígitos), cidade/UF, assunto e mensagem. Exceção à DEC-061 (DEC-128). No 02, vai pelo **Bot AVX** (HTML, com `&`, `<` e `>` escapados; sem `parse_mode` o n8n manda em Markdown e um `*` ou `_` do visitante quebraria o aviso) e, se falhar, pelo **Bot reserva (AVX)**; nenhum dos dois passa pela Central (`central_avisos`). Nenhum nó de banco nesse caminho; o `verificar.mjs` confere. |
@@ -148,7 +149,14 @@ flowchart LR
 
 ## Pontos de atenção
 
-Só anotações; nada foi corrigido.
+Só anotações.
+
+**PR 2 da ordem de 22/10/2026 (`rxsync`, depois do Merge e da publicação verde do PR 1):** a Política v18 (DEC-143); os
+botões e telas que usam o que o PR 1 pôs no sistema: a faixa "Assistente pausada" e o botão em Assistente, Conta ›
+Acessos recentes, a tela do painel só para baixar nos 15 dias do fim do contrato, o "Enviar conversas" e o "Histórico
+do painel" na ficha da Central, a lista dos mini testes em Central › Funil, o nome da situação "fora da saúde" nos
+públicos, o aviso curto na demonstração do Dr. André e o tratamento do `ok: false` do registro dela; e os textos do
+W-07 e do W-08.
 
 1. **Só por um projeto Enterprise:** as 14 páginas da pasta `demo/` do site e o workflow **42 - Site - Datalog da demo** (webhooks `/demo-log`, `/demo-salvar` e
    `/demo-log-ver`, tabelas `demo_*` e funções `demo_*` do `sql/025`). Não detalhado. Desde 16/10/2026 (DEC-089), a
@@ -157,42 +165,41 @@ Só anotações; nada foi corrigido.
    Desde 16/10/2026 (DEC-090), a demonstração usa o nome **AG Melhor Versão** e a identidade visual do Dr. André (logo em
    `demo/drandrepontes/comum/marca/`, ilustrações em `comum/ilustracoes.js`, app com as abas Início, Evolução e Equipe);
    o 42 recebe os mesmos eventos (as telas do app mantêm os mesmos ids, mais `#alcool` e `#revista`, que são novas).
-2. **`/email-recebido` sem autenticação.** Qualquer um pode chamar, mas o 41 só confia no que busca no próprio Resend
-   pelo `email_id`.
-3. 4. **A limpeza de 90 dias do mini teste depende de chegarem testes novos** (ver [sistema.md](sistema.md), ponto 3).
-5. 6. **O site promete o que o código só faz no Enterprise.** No card do Gestão Inteligente, "Em breve: agenda integrada ao
-   seu sistema de gestão (com API aberta)"; a API (workflow 26) só aceita o plano Enterprise. Ver [planos.md](planos.md).
-3. **Bibliotecas de fora resolvidas (#93).** O `conectar.html` e as outras páginas usam o CSS do Tailwind gerado e o
-   Lucide 0.468.0 guardados no próprio site (`assets/vendor/`); nenhuma página carrega script de outro endereço, a não
-   ser o Google Analytics e o chat do Chatwoot (index, contratar, onboarding, conectar), e os dois só depois do aceite ou do toque (DEC-112).
-7. **A sede não bate com o cadastro do CNPJ, e o rodapé não tem rua nem número.** O site, o JSON-LD e a Política dizem
+   Desde o `sql/059` (#99, W-03; DEC-134 e DEC-135): o IP fica só resumido (`demo_ip_resumo`: 200.150.x.x), o registro
+   de cada aparelho é apagado 90 dias depois do último uso (`demo_limpar`, no 03), e há limites por aparelho (5 mil
+   eventos e 50 envios por dia), de aparelhos novos (200 por dia) e do total (500 mil eventos); o `demo_ler` devolve no
+   máximo 20 mil eventos. O aviso curto na entrada da demonstração e o tratamento do `ok: false` ficam no site (PR 2).
+2. **`/email-recebido` em modo observar até o segredo entrar** (#71, DEC-138). Desde o PR 1 de 22/10/2026, o 41 confere a
+   assinatura do Resend no banco (`rx_resend_assinatura`), mas só recusa depois que o Jean cola o segredo e muda o modo
+   para `recusar` (README, "Segredo do webhook do Resend"; J-40). Até lá, o 41 continua confiando só no que busca no
+   próprio Resend pelo `email_id`.
+3. **A limpeza de 90 dias do mini teste depende de chegarem testes novos** (ver [sistema.md](sistema.md), ponto 3).
+4. **A sede não bate com o cadastro do CNPJ, e o rodapé não tem rua nem número.** O site, o JSON-LD e a Política dizem
    "Florianópolis/SC"; o cadastro público do CNPJ (consultado em 20/10/2026) diz Canoinhas/SC e não mostra a rua (MEI).
    O Decreto 7.962/2013 (art. 2º) pede endereço físico. Decisão do Jean (20/10/2026, DEC-111): fica "Florianópolis/SC",
    sem rua nem número (risco aceito).
-8. **A prospecção aborda salões, mas a página inicial é só de saúde** (#149).
-9. **Demonstração por link (43, DEC-125): quem tem o link grava uso.** O código do link é o único segredo: quem o recebe
+5. **A prospecção aborda salões, mas a página inicial é só de saúde** (#149).
+6. **Demonstração por link (43, DEC-125): quem tem o link grava uso.** O código do link é o único segredo: quem o recebe
    encaminhado abre a demonstração com o nome da clínica e grava visitas e eventos falsos, até os limites (50 visitas por
    IP por dia, 600 eventos por visita, 5.000 por link por dia). A origem do navegador e o `x-rxsync-origem` não provam
    nada (como o W-07). Na Central, desativar o link é um toque. A Central mostra por aparelho (código aleatório), não por
    pessoa.
-11. **Formulário da AVX (DEC-128): dados no Telegram, sem prazo para apagar.** O aviso leva nome, e-mail, telefone e
-    mensagem e fica no chat do Telegram até alguém apagar à mão; as execuções do 41 e do 02 que dão erro também guardam os
-    dados, pelo prazo do servidor, ainda não registrado (#98); as que dão certo, não (DEC-061 e DEC-129). A Política de
+7. **Formulário da AVX (DEC-128): dados no Telegram, sem prazo para apagar.** O aviso leva nome, e-mail, telefone e
+   mensagem e fica no chat do Telegram até alguém apagar à mão; as execuções do 41 e do 02 que dão erro também guardam os
+    dados, pelo prazo do servidor (7 dias depois do ajuste do J-39, #98); as que dão certo, não (DEC-061, DEC-129 e DEC-134). A Política de
     Privacidade da AVX está em rascunho (`avxautomacao` #4), com esses prazos "a confirmar". O cabeçalho `x-avx-origem` não
     prova nada (como o W-07): quem copiar o formulário manda avisos falsos, sem limite por hora. Se o Telegram falhar no
     Bot AVX e no reserva, o aviso se perde sem alerta (o visitante já recebeu "ok", porque o 02 responde ao 41 na hora).
-10. **Os limites por IP do 43 juntam quem divide o IP** (rede da clínica, operadora do celular): 30 códigos errados numa
+8. **Os limites por IP do 43 juntam quem divide o IP** (rede da clínica, operadora do celular): 30 códigos errados numa
     hora travam aquele IP por até 1 hora, inclusive para o link certo.
 
-**Auditoria "pente fino" de 19/10/2026** (cruzamento de 20/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118):
+**Auditoria "pente fino" de 19/10/2026** (cruzamentos de 20 e 21/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118):
 - **#161 (P3):**
-  - resposta vazia da OpenAI devolve a mensagem do mini teste (W-01, P2);
-  - qualquer um grava no datalog da demo (W-03);
-  - aviso do formulário antes do limite (W-04);
-  - limites sem trava (W-06);
   - o cabeçalho `x-rxsync-origem` não prova nada (W-07);
   - comentários com nomes velhos no `index.html` (W-08).
-- **#71:** o `email_id` do `/email-recebido` não é conferido (W-05; ponto 2).
+- **N-07 (#101):** a Política (seção 10) promete cópias de segurança cifradas fora da produção, bases sem exposição à
+  rede pública, produção separada de testes e termo de confidencialidade, sem prova (DEC-111 tirou isso da página
+  inicial). Sai do texto na Política v18 até existir a prova (#100).
 
 ## Decisões
 

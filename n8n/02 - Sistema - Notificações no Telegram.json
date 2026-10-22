@@ -436,7 +436,7 @@
       "webhookId": "603f1489-d629-47ad-b6c4-585cc8daed2f",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
-      "onError": "continueRegularOutput",
+      "onError": "continueErrorOutput",
       "position": [
         288,
         480
@@ -660,6 +660,20 @@
           "id": "026qX9DKqtKWxMML",
           "name": "Telegram account"
         }
+      }
+    },
+    {
+      "id": "ddc93ec4-34d0-4c3e-9476-e4cd57c0c2e1",
+      "name": "Resumir aviso perdido (central)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1300,
+        520
+      ],
+      "parameters": {
+        "jsCode": "// S-02 (DEC-134): o bot da categoria e o Bot reserva falharam: o aviso se perdeu. A Central registra como \"aviso_perdido\"\n// (com a categoria e a clínica, sem o texto), para aparecer em Análise › Avisos e no \"Precisa da sua atenção\".\n// Antes, o aviso perdido era registrado como enviado.\nconst a = $('Conferir aviso').first().json;\nconst m = String(a.texto || '').match(/\\b(CLI-[A-Za-z0-9_-]+|RX-TESTE-INTERNA)\\b/);\nreturn [{ json: { categoria: a.categoria, tipo: 'aviso_perdido', cliente_id: m ? m[1] : '' } }];"
       }
     }
   ],
@@ -931,6 +945,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Resumir aviso perdido (central)",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -962,6 +983,17 @@
         [
           {
             "node": "Bot reserva (AVX)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resumir aviso perdido (central)": {
+      "main": [
+        [
+          {
+            "node": "Gravar aviso (central)",
             "type": "main",
             "index": 0
           }

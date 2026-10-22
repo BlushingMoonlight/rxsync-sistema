@@ -199,24 +199,29 @@ flowchart LR
 
 ## Pontos de atenção
 
-Só anotações; nada foi corrigido.
+Só anotações.
 
-1. 2. **A versão dos termos vem do navegador.** O 20 grava `versao_termos` como veio e monta o link `termos/<versão>.html`
+1. **A versão dos termos vem do navegador.** O 20 grava `versao_termos` como veio e monta o link `termos/<versão>.html`
    sem conferir se o arquivo existe.
-1. **Três listas de ações do painel.** O Porteiro do 24, o roteamento do 24 e o mapa `PAINEL` do 26 precisam andar
-   juntos. O `verificar.mjs` confere os dois primeiros; o do 26 não.
-4. 5. **Gatilhos sem intervalo escrito.** "De 5 em 5 minutos" (23) e "De hora em hora" (25) não têm o intervalo no
+2. **Três listas de ações do painel.** O Porteiro do 24, o roteamento do 24 e o mapa `PAINEL` do 26 precisam andar
+   juntos. O `verificar.mjs` confere as três desde o PR 1 de 22/10/2026 (DEC-140).
+3. **Gatilhos sem intervalo escrito.** "De 5 em 5 minutos" (23) e "De hora em hora" (25) não têm o intervalo no
    parâmetro e dependem do padrão do n8n.
-2. **Asaas no sandbox** em 24 e 25 (ver [README](README.md), ponto 3).
-3. **Plano Enterprise da RXSync:** hoje o único sistema ligado à API, segundo o `docs/api.md`, é o painel de um projeto
-    Enterprise.
-5. **Regras de cada campo em dois lugares.** O 24 ("Validar e montar") e a `rx_central_validar` (`sql/029`, Central)
-    têm as mesmas regras; mudou uma, muda a outra (decisão I).
-6. **O link antigo do painel ainda abre** até a clínica criar a senha (transição da DEC-097, 2 clínicas). O fim do
-    `?t=` (o 24, o 12, o 13 e o 32 aceitando só a sessão do painel) vem num PR pequeno quando o Jean confirmar.
+4. **Asaas no sandbox** em 24 e 25 (ver [README](README.md), ponto 3; #66).
+5. **Plano Enterprise da RXSync:** hoje o único sistema ligado à API, segundo o `docs/api.md`, é o painel de um projeto
+   Enterprise.
+6. **Regras de cada campo em dois lugares.** O 24 ("Validar e montar") e a `rx_central_validar` (`sql/029`, Central)
+   têm as mesmas regras; mudou uma, muda a outra (decisão I; #82).
+7. **O link antigo do painel ainda abre** enquanto a chave `painel_link_antigo` estiver SIM (DEC-137): desligada na
+   Central, o 24, o 12, o 13, o 23 e o 32 aceitam só a sessão do painel.
+8. **Nos 15 dias do fim do contrato, o painel só baixa e sai** (DEC-131, `sql/059`). O 31 continua apagando o
+   `token_autoedicao` (os workflows 12, 13, 23, 24 e 32 recusam tudo), e a `rx_painel_aberto` aceita a clínica
+   "Cancelado" ou "Teste encerrado" só pelo 29: entrar, criar a senha (sem trocar o token nem pedir os Termos), "Baixar
+   meus dados" e "Sair". A tela reduzida do painel vem no PR 2 (site); até lá, o painel mostra o aviso de sessão a quem
+   abrir outra aba.
 
-**Auditoria "pente fino" de 19/10/2026** (cruzamento de 20/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118). A clínica que volta (#159) e o contratado parado (#73) foram resolvidos pela DEC-121: a lista do contrato (`rx_cadastro_campos_contrato`) é zerada ao apagar e ao reaproveitar a linha; o contratado que não pagou recebe e-mail no dia 23 e é encerrado no dia 30 (depois de o 25 conferir no Asaas); quem pagou e parou só recebe avisos. Continua:
-- **#160 (P3):** avisos e e-mails repetidos uma vez por pergunta da FAQ (C-03, C-04), e-mails que falham sem aviso (C-06, C-07), validação do e-mail e dos telefones no painel (C-05), NPS pelo recurso errado (C-08) e IP lido de jeitos diferentes (C-10).
+**Auditoria "pente fino" de 19/10/2026** (cruzamentos de 20 e 21/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118). A clínica que volta (#159) e o contratado parado (#73) foram resolvidos pela DEC-121: a lista do contrato (`rx_cadastro_campos_contrato`) é zerada ao apagar e ao reaproveitar a linha; o contratado que não pagou recebe e-mail no dia 23 e é encerrado no dia 30 (depois de o 25 conferir no Asaas); quem pagou e parou só recebe avisos. Continua:
+- **#160 resolvida no PR 1 de 22/10/2026 (DEC-139):** um aviso e um e-mail por formulário e por go-live (C-03, C-04); o e-mail do link de conexão e o "está no ar" que falham avisam (C-06, C-07); o painel confere o e-mail e guarda os telefones só com dígitos (C-05); a pesquisa pelo recurso dela (C-08); o IP pelo `x-real-ip` no registro do 24 (C-10); o limite da API com trava (C-09); o `/link-pagamento` só aceita o site (N-15). Fica: o `origem` (api, assistente) do 24 ainda vem do corpo, que a página também manda; vale só para a própria clínica marcar uma ação como dela mesma (risco aceito, anotado aqui).
 
 ## Decisões
 

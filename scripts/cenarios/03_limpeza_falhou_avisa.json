@@ -1,0 +1,39 @@
+{
+  "_sobre": "Workflow 03 · limpeza que falha avisa (S-03, DEC-134). A limpeza da Central falha (banco recusou): as outras etapas seguem e o \"Notificar (limpeza falhou)\" manda o erro em Alertas (antes, o 03 terminava normal e ninguém sabia).",
+  "_espera": [
+    "Apagar dados da central ✗ FALHOU, seguiu pela saída de erro",
+    "Notificar (limpeza falhou) (simulado)",
+    "alertas",
+    "uma etapa falhou"
+  ],
+  "falhar": [
+    "Apagar dados da central"
+  ],
+  "mostrar_corpo_http": true,
+  "http": {
+    "GET /api/v1/accounts/1/inboxes": {
+      "statusCode": 200,
+      "body": {
+        "payload": [
+          {
+            "id": 7,
+            "website_token": "umo8eLwQSe9QsAzdQAMKAQVu"
+          }
+        ]
+      }
+    },
+    "GET /api/v1/accounts/1/conversations?inbox_id=7&status=all&sort_by=last_activity_at_asc&page=1": {
+      "statusCode": 200,
+      "body": {
+        "data": {
+          "payload": []
+        }
+      }
+    }
+  },
+  "inicio": "Todo dia às 3h13",
+  "itens": [
+    {}
+  ],
+  "seguir": true
+}

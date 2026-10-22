@@ -41,15 +41,21 @@ jobs:
           node-version: 22
       - name: Conferir arquivos
         run: node scripts/verificar.mjs
+      # #144 (DEC-141): o último commit publicado com sucesso e os SQL já aplicados vêm do banco (pelo 00). Os workflows
+      # que mudaram desde aquele commit entram (o que ficou para trás numa publicação que falhou entra nesta), e só os SQL
+      # que faltam vão ao 00. Sem esse estado (00 antigo ou fora do ar), faz como antes: o push atual e todos os SQL.
+      - name: Ler o estado da publicação
+        run: node scripts/publicacao.mjs estado
       - name: Listar workflows alterados
         id: lista
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            if [ "${{ inputs.todos }}" = "true" ]; then ls n8n/*.json > /tmp/alterados.txt; else : > /tmp/alterados.txt; fi
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.todos }}" = "true" ]; then
+            ls n8n/*.json > /tmp/alterados.txt
           else
-            ANTES="${{ github.event.before }}"
-            if [ -z "$ANTES" ] || echo "$ANTES" | grep -qE '^0+$'; then : > /tmp/alterados.txt
+            ANTES="$(node scripts/publicacao.mjs base "${{ github.event.before }}")"
+            if [ -z "$ANTES" ]; then : > /tmp/alterados.txt
             else git diff --no-renames --name-only --diff-filter=AM "$ANTES" "${{ github.sha }}" -- n8n/ > /tmp/alterados.txt; fi
+            echo "Comparado com: ${ANTES:-(nada)}"
           fi
           echo "Alterados:"; cat /tmp/alterados.txt
       - name: 1. Publicar o workflow que recebe os SQL (se mudou)
@@ -58,3 +64,5 @@ jobs:
         run: node scripts/aplicar_sql.mjs
       - name: 3. Publicar os outros workflows alterados
         run: node scripts/publicar_n8n.mjs --lista /tmp/alterados.txt --resto
+      - name: 4. Guardar o commit publicado
+        run: node scripts/publicacao.mjs publicado "${{ github.sha }}"

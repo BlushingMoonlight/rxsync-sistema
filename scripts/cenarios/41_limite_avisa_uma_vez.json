@@ -1,0 +1,32 @@
+{
+  "_sobre": "Workflow 41 · formulário de demonstração (sql/059, DEC-135) (antes: psql -c \"INSERT INTO pedidos_demonstracao (nome, clinica, email, telefone) SELECT 'x', 'y', 'z@z.z', '48999990000' FROM generate_series(1, 30)\"). Já houve 30 pedidos na última hora: o \"📋 Novo pedido\" não sai, o pedido não é gravado e sai um só aviso de \"não guardado\" (W-04, #161).",
+  "_espera": [
+    "Conferir limite de pedidos",
+    "Notificar (pedido não gravado) (simulado)",
+    "mais de 30 pedidos na última hora",
+    "\"pedidos\":\"30\""
+  ],
+  "_nao_espera": [
+    "Novo pedido de demonstração",
+    "Gravar pedido (central)"
+  ],
+  "mostrar_corpo_http": true,
+  "_depois_sql": "SELECT count(*) AS pedidos FROM pedidos_demonstracao",
+  "inicio": "Formulário do site",
+  "itens": [
+    {
+      "body": {
+        "nome": "Teste Central",
+        "clinica": "Clínica Exemplo",
+        "email": "teste@exemplo.com",
+        "telefone": "(48) 99999-0000",
+        "software_gestao": "Nenhum",
+        "plano_interesse": "Gestão"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "seguir": true
+}

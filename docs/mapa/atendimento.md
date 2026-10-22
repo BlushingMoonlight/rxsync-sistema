@@ -134,6 +134,7 @@ flowchart LR
 | Reservio | 12 → `agendamentos`, `pacientes` | Consultas alteradas lá entram como `origem_externa = 'reservio'`, ligadas ao paciente por `rx_paciente_achar_criar`. Consulta nova de lá não é criada quando a RXSync já tem uma com o mesmo início e o mesmo telefone (ex.: importada pela planilha; DEC-093), nos dois lugares do adaptador ("Executar ação" e "Sincronizar"); desde o `sql/051` (DEC-116), a que já existia fica ligada à reserva (`rx_agenda_ligar_reserva`, no começo da mesma consulta SQL, só se ainda não tinha código), e cancelar ou remarcar no Reservio acompanha. Com `importar_horarios`, a grade da clínica é substituída pela do Reservio. |
 | 12 | Reservio | Consultas que a IA marcou são enviadas (antes confere se o horário está livre lá; se não, marca `conflito` e avisa a clínica). |
 | 12 | WhatsApp de alertas da clínica | A API do Reservio não cancela: quando a RXSync cancela, a clínica é avisada para cancelar lá. |
+| 12 | 02 (Telegram) | Conflito, falha ao criar e "cancelar lá" sem WhatsApp de alertas: só a clínica e o número da consulta, sem o nome nem o horário do paciente (desde o PR 1 de 22/10/2026, DEC-134). |
 | 12 | `cadastro` | A sincronização só roda para quem tem `func_reservio = 'SIM'` e, desde a DEC-100 (#68), `ativo = 'SIM'` (o relógio de 2 minutos e o "Sincronizar agora" do painel; conectar e configurar continuam valendo antes do go-live). Com Reservio ligado, o modo médicos não vale. |
 
 ## 13: assistente do dono (assistente de gestão)
@@ -184,19 +185,22 @@ flowchart LR
 
 ## Pontos de atenção
 
-Só anotações; nada foi corrigido.
+Só anotações.
 
-1. 2. 3. 4. **Uma leitura a mais por mensagem.** A `rx_recursos` roda junto com o "Ler cadastro" do 10 (uma consulta pequena
-    em `recursos_liberados`, pelo índice); não muda o número de chamadas ao banco.
-1. **Remarcar não oferece o horário antigo à fila** (DEC-104). A remarcação da IA muda a mesma consulta, e o 11 só
+1. **Uma leitura a mais por mensagem.** A `rx_recursos` roda junto com o "Ler cadastro" do 10 (uma consulta pequena
+   em `recursos_liberados`, pelo índice); não muda o número de chamadas ao banco.
+2. **Remarcar não oferece o horário antigo à fila** (DEC-104). A remarcação da IA muda a mesma consulta, e o 11 só
    oferece vaga de consulta cancelada; é o mesmo que já acontece quando a equipe muda o horário pelo painel.
 3. **Código do Reservio duplicado no 12.** "Executar ação" (painel) e "Sincronizar" (a cada 2 min) têm cada um uma
-   cópia inteira do adaptador do Reservio (cerca de 30 mil letras cada). Uma correção num precisa ir no outro.
-9. 10. 
+   cópia inteira do adaptador do Reservio (cerca de 30 mil letras cada). Desde o PR 1 de 22/10/2026 (DEC-140), o trecho
+   termina na marca "fim do código compartilhado" e o `verificar.mjs` recusa as duas cópias diferentes.
+4. **Banco fora na conferência da assinatura = segue** (N-06, DEC-142). Desde o PR 1 de 22/10/2026, o "Assinatura
+   vale?" continua se falhar, e a mensagem do paciente segue sem a conferência (mesmo no modo recusar): sem o banco, o
+   resto do 10 também falha e o 01 avisa. A escolha é atender o paciente.
 
-**Auditoria "pente fino" de 19/10/2026** (cruzamento de 20/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118):
+**Auditoria "pente fino" de 19/10/2026** (cruzamentos de 20 e 21/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118):
 - #155 e #156 resolvidas no pacote 3 (DEC-122 e DEC-123). A regra do "parar" é a mesma no 10, no 11 e no 14 e o
-  `verificar.mjs` confere (DEC-123); a cópia dupla do adaptador do Reservio no 12 continua (item 3).
+  `verificar.mjs` confere (DEC-123); a cópia dupla do adaptador do Reservio no 12 continua (ponto 3).
 
 ## Decisões
 

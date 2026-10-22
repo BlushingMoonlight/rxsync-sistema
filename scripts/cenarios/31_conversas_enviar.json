@@ -1,0 +1,86 @@
+{
+  "_sobre": "Workflow 31 · conversas (sql/059, #67, DEC-131) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -c \"UPDATE cadastro SET inbox_id_whatsapp = '41' WHERE cliente_id = 'CLI-TESTE-ESS'; INSERT INTO config_segredos (nome, valor) VALUES ('chatwoot_token', 'tok-teste') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor; INSERT INTO conversas_envios (cliente_id) VALUES ('CLI-TESTE-ESS')\"). O 31 pega o pedido, lê a caixa da clínica no Chatwoot, monta o CSV (sem a nota interna) e manda pelo Resend para o e-mail do cadastro, com o arquivo anexo. O banco guarda só a situação e a contagem; o Telegram, só a clínica.",
+  "_espera": [
+    "Enviar conversas (simulado)",
+    "conversas-CLI-TESTE-ESS-",
+    "\"fila\":\"enviado|2\"",
+    "enviadas ao e-mail do cadastro: 2 mensagem(ns)"
+  ],
+  "_nao_espera": [
+    "Nota interna"
+  ],
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Enviar conversas": [
+      {
+        "statusCode": 200,
+        "body": {
+          "id": "email-1"
+        }
+      }
+    ]
+  },
+  "http": {
+    "GET /api/v1/accounts/1/conversations?inbox_id=41&status=all&page=1": {
+      "statusCode": 200,
+      "body": {
+        "data": {
+          "payload": [
+            {
+              "id": 900,
+              "meta": {
+                "sender": {
+                  "name": "Maria Paciente",
+                  "phone_number": "+55 48 99999-1111"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "GET /api/v1/accounts/1/conversations?inbox_id=41&status=all&page=2": {
+      "statusCode": 200,
+      "body": {
+        "data": {
+          "payload": []
+        }
+      }
+    },
+    "GET /api/v1/accounts/1/conversations/900/messages": {
+      "statusCode": 200,
+      "body": {
+        "payload": [
+          {
+            "id": 1,
+            "content": "Quero marcar consulta",
+            "message_type": 0,
+            "created_at": 1792694175
+          },
+          {
+            "id": 2,
+            "content": "Nota interna da equipe",
+            "message_type": 1,
+            "private": true,
+            "created_at": 1792694275
+          },
+          {
+            "id": 3,
+            "content": "Claro! Qual dia?",
+            "message_type": 1,
+            "sender": {
+              "type": "agent_bot"
+            },
+            "created_at": 1792694375
+          }
+        ]
+      }
+    }
+  },
+  "_depois_sql": "SELECT (SELECT situacao || '|' || mensagens FROM conversas_envios) AS fila",
+  "inicio": "Pegar pedido de conversas",
+  "itens": [
+    {}
+  ],
+  "seguir": true
+}

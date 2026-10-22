@@ -1,8 +1,10 @@
 {
-  "_sobre": "Workflow 52 · respostas e IA (sql/032) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql). O prompt da IA fala do escopo da Política v10 (empresas e profissionais que atendem com hora marcada; sql/034).",
+  "_sobre": "Workflow 52 · respostas e IA (sql/032) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql). O prompt da IA fala só da saúde: clínicas, consultórios e profissionais de saúde, sem salões (#149, DEC-133, sql/058); e as regras fixas citam a permanência de 12 meses do anual (M-07).",
   "_espera": [
     "Enviar resposta (simulado)",
-    "\"prompt_amplo\":true"
+    "\"prompt_so_saude\":true",
+    "\"permanencia\":true",
+    "\"montado_saude\":true"
   ],
   "_nao_espera": [],
   "simular": {
@@ -38,7 +40,7 @@
       }
     ]
   },
-  "_depois_sql": "SELECT (SELECT bool_and(position('empresas e profissionais que atendem com hora marcada' IN texto) > 0 AND position('profissionais de saúde' IN texto) = 0) FROM prosp_prompts) AS prompt_amplo",
+  "_depois_sql": "SELECT (SELECT bool_and(position('clínicas, consultórios e profissionais de saúde' IN texto) > 0 AND position('salões' IN texto) = 0) FROM prosp_prompts) AS prompt_so_saude, (SELECT position('permanência de 12 meses' IN rx_prosp_regras_fixas(rx_prosp_config('campanha', 'CMP-0901'))) > 0) AS permanencia, (SELECT position('profissionais de saúde que atendem' IN rx_prosp_prompt_montado(rx_prosp_config('campanha', 'CMP-0901'))) > 0) AS montado_saude",
   "inicio": "Webhook (WhatsApp)",
   "itens": [
     {

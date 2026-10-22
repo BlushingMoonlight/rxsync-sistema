@@ -1,0 +1,38 @@
+{
+  "_sobre": "Workflow 41 · /email-recebido (sql/060, #71, DEC-138) (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('resend_webhook_modo', 'observar') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor; INSERT INTO config_segredos (nome, valor) VALUES ('resend_webhook_segredo', 'whsec_c2VncmVkby1kZS10ZXN0ZS1kby1yZXNlbmQtMTIzNDU2') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor\"). Aviso sem assinatura, modo observar (como começa): segue como antes e avisa uma vez no dia, para o Jean ver antes de mudar para recusar.",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "type": "email.received",
+        "data": {
+          "email_id": "em_123",
+          "to": [
+            "contato@rxsync.com.br"
+          ],
+          "from": "alguem@x.test",
+          "subject": "Oi"
+        }
+      },
+      "headers": {}
+    }
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Buscar E-mail Completo": [
+      {
+        "from": "alguem@x.test",
+        "subject": "Oi",
+        "text": "Olá"
+      }
+    ]
+  },
+  "_espera": [
+    "Buscar E-mail Completo (simulado)",
+    "Notificar (assinatura do Resend) (simulado)",
+    "Modo observar: seguiu como antes"
+  ],
+  "_nao_espera": [],
+  "_depois_sql": "SELECT valor FROM estado_workflows WHERE workflow = '41_assinatura'"
+}

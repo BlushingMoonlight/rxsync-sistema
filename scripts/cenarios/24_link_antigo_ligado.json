@@ -1,0 +1,24 @@
+{
+  "_sobre": "Workflow 24 (sql/060, #139): com a chave painel_link_antigo ligada (como começa), o link antigo continua abrindo o painel. (antes: psql -f scripts/cenarios/23_conexao_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "abrir",
+        "token": "PnlVivoabcdefghijkmnopqrstuv",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "_espera": [
+    "\"ok\":true",
+    "Clínica Conexão Viva"
+  ],
+  "_nao_espera": [
+    "Este link não vale mais"
+  ]
+}

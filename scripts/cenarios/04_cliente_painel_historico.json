@@ -1,0 +1,29 @@
+{
+  "_sobre": "Workflow 04 · Central (sql/060, #184, DEC-136): ficha da clínica › Histórico do painel, com o IP e o e-mail de quem fez. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -c \"INSERT INTO painel_usuarios (cliente_id, email, papel) VALUES ('CLI-TESTE-ESS', 'dono@ess.test', 'dono'); INSERT INTO painel_registro (evento, usuario_id, cliente_id, ip, navegador) SELECT 'entrada', id, cliente_id, '200.1.2.3', 'iPad · Safari' FROM painel_usuarios WHERE email = 'dono@ess.test'\")",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "cliente_painel_historico",
+        "dados": {
+          "cliente_id": "CLI-TESTE-ESS"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true,
+  "_espera": [
+    "\"ok\":true",
+    "\"o_que\":\"Entrou\"",
+    "\"ip\":\"200.1.2.3\"",
+    "dono@ess.test"
+  ],
+  "_nao_espera": []
+}

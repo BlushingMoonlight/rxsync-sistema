@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 25 (#73, DEC-121, cuidado do Jean): dia 31, cobrança em aberto ainda dentro do vencimento (vence no futuro; boleto ou Pix pode estar compensando). Esperado: NÃO encerra; avisa e espera. Depende da hora: o 25 só manda e-mail e encerra a partir das 8h (Brasília). (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, nome_exibicao, representante_nome, status, ativo, modalidade, data_aceite, asaas_assinatura_id, parado_aviso) VALUES ('CLI-CP', 'cli-cp@clinica.test', 'Clínica CLI-CP', 'Ana Teste', 'Aceite registrado', 'NAO', 'contratado', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 31, 'YYYY-MM-DD'), 'sub_cli-cp', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 8, 'YYYY-MM-DD'))\")",
+  "_sobre": "Workflow 25 (#73, DEC-121, cuidado do Jean): dia 31, cobrança em aberto ainda dentro do vencimento (vence no futuro; boleto ou Pix pode estar compensando). Esperado: NÃO encerra; avisa e espera. O 25 só manda e-mail e encerra a partir das 8h (Brasília): o cenário roda ao meio-dia (SIMULAR_AGORA, #169). (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, nome_exibicao, representante_nome, status, ativo, modalidade, data_aceite, asaas_assinatura_id, parado_aviso) VALUES ('CLI-CP', 'cli-cp@clinica.test', 'Clínica CLI-CP', 'Ana Teste', 'Aceite registrado', 'NAO', 'contratado', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 31, 'YYYY-MM-DD'), 'sub_cli-cp', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 8, 'YYYY-MM-DD'))\")",
   "inicio": "Ler cadastros",
   "itens": [
     {}
@@ -49,5 +49,8 @@
   "_depois_sql": "SELECT cancelar_em = to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date, 'YYYY-MM-DD') AS encerra_hoje, parado_aviso = to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date, 'YYYY-MM-DD') AS avisou_hoje, (SELECT count(*) FROM central_pedidos_asaas WHERE tipo = 'assinatura_cancelar') AS fila FROM cadastro WHERE cliente_id = 'CLI-CP'",
   "_nao_espera": [
     "Encerrar contrato parado"
-  ]
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "12:00"
+  }
 }

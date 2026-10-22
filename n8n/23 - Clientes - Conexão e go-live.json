@@ -791,7 +791,8 @@
           ]
         },
         "options": {}
-      }
+      },
+      "executeOnce": true
     },
     {
       "id": "3f1ef6fb-b626-44c2-9393-71893cc31a64",
@@ -847,7 +848,7 @@
             },
             {
               "name": "texto",
-              "value": "=🚀 No ar\n\n{{ $('Resolver inbox').first().json.nome_exibicao }}\nCliente: {{ $('Resolver inbox').first().json.cliente_id }}\nInbox: {{ $('Resolver inbox').first().json.inbox_id }}\nInstância: {{ $('Resolver inbox').first().json.instancia }}\nWhatsApp: {{ $('Resolver inbox').first().json.numero_whatsapp }}\n\nCadastro e FAQ ligados. A assistente já está respondendo.{{ $('Resolver inbox').first().json.modalidade === 'teste' ? '\\n\\n⏳ Teste grátis até ' + $('Resolver inbox').first().json.trial_fim_br + ' (o workflow 25 suspende depois)' : '' }}"
+              "value": "=🚀 No ar\n\n{{ $('Resolver inbox').first().json.nome_exibicao }}\nCliente: {{ $('Resolver inbox').first().json.cliente_id }}\nInbox: {{ $('Resolver inbox').first().json.inbox_id }}\nInstância: {{ $('Resolver inbox').first().json.instancia }}\nWhatsApp: {{ $('Resolver inbox').first().json.numero_whatsapp }}\n\nCadastro e FAQ ligados. A assistente já está respondendo.\n{{ ($('Avisar o cliente').first().json || {}).id ? 'E-mail \"Sua assistente está no ar\" enviado à clínica.' : '⚠️ O e-mail \"Sua assistente está no ar\" NÃO saiu (Resend): avise a clínica por WhatsApp ou pela Central.' }}{{ $('Resolver inbox').first().json.modalidade === 'teste' ? '\\n\\n⏳ Teste grátis até ' + $('Resolver inbox').first().json.trial_fim_br + ' (o workflow 25 suspende depois)' : '' }}"
             }
           ]
         },

@@ -146,6 +146,18 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       if (!w.nodes.some(n => /postgres$/.test(n.type) && /rx_painel_pode\(/.test(n.parameters?.query || '')))
         erro(`${f}: o painel precisa perguntar ao banco o que a equipe pode fazer (rx_painel_pode, DEC-115)`);
     }
+    // #82 (DEC-140): cada ação que a API (26) repassa ao 24 (mapa PAINEL do Porteiro do 26) existe no Porteiro do 24.
+    if (num === '26') {
+      const l24 = lidos.find(({ w: x }) => /^24 - /.test(x.name));
+      const c24 = String((l24?.w.nodes.find(x => x.name === 'Porteiro') || {}).parameters?.jsCode || '');
+      const m24 = c24.match(/if \(!\[([^\]]*)\]\.includes\(acao\)\)/);
+      const do24 = new Set(m24 ? [...m24[1].matchAll(/'([a-z_]+)'/g)].map(x => x[1]) : []);
+      const c26 = String((w.nodes.find(x => x.name === 'Porteiro') || {}).parameters?.jsCode || '');
+      const mapa = (c26.match(/const PAINEL = \{([\s\S]*?)\};/) || [])[1];
+      if (!mapa) erro(`${f}: não achei o mapa PAINEL no Porteiro do 26 (#82)`);
+      else for (const [, de, para] of mapa.matchAll(/([a-z_]+): '([a-z_]+)'/g))
+        if (!do24.has(para)) erro(`${f}: a ação "${de}" da API vai para "${para}", que o Porteiro do 24 não aceita (#82)`);
+    }
     if (num === '24') for (const n of w.nodes) if (/rx_tabela_atualizar\(/.test(n.parameters?.query || ''))
       erro(`${f}: o nó "${n.name}" grava o cadastro sem a rx_painel_cadastro_gravar (a equipe não muda o que só o dono muda, DEC-115)`);
     if (num === '29') {
@@ -227,6 +239,14 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   // função as colunas da lista fechada (nunca a linha inteira que veio do aparelho).
   if (/^11 - /.test(w.name) && !/NOT a\.lembrete_desligado/.test(String(w.nodes.find(n => n.name === 'Consultas a lembrar')?.parameters?.query || '')))
     erro(`${f}: o "Consultas a lembrar" precisa deixar de fora a consulta com lembrete_desligado (importada sem lembrete, DEC-093)`);
+  // #82 (DEC-140): o código compartilhado do 12 (o adaptador do Reservio) é igual nos dois nós, até a marca do fim.
+  if (/^12 - /.test(w.name)) {
+    const fim = '// ================= fim do código compartilhado';
+    const parte = k => { const c = String(w.nodes.find(n => n.name === k)?.parameters?.jsCode || ''); const i = c.indexOf(fim); return i < 0 ? null : c.slice(0, i); };
+    const [e, s] = [parte('Executar ação'), parte('Sincronizar')];
+    if (e === null || s === null) erro(`${f}: falta a marca "${fim}" no "Executar ação" ou no "Sincronizar" (#82)`);
+    else if (e !== s) erro(`${f}: o código compartilhado (adaptador do Reservio) mudou num nó e não no outro; copie a mudança para o "Executar ação" e o "Sincronizar" (#82)`);
+  }
   if (/^12 - /.test(w.name)) for (const k of ['Executar ação', 'Sincronizar'])
     if (!/rx_tel_chave\(e\.telefone_paciente\) = rx_tel_chave\(d\.tel\)/.test(String(w.nodes.find(n => n.name === k)?.parameters?.jsCode || '')))
       erro(`${f}: o "${k}" precisa conferir se já existe consulta com o mesmo início e telefone antes de criar a do Reservio (DEC-093)`);
@@ -538,15 +558,15 @@ for (const { f, w } of lidos) for (const nome of nomesChamados(w)) {
 }
 // Telegram em HTML com o texto escapado (#179, DEC-129): sem parse_mode o nó do n8n manda em Markdown, e um _ ou * sem par
 // no texto faz o Telegram recusar o aviso (no bot e no reserva). Todo nó Telegram, em qualquer workflow, escolhe HTML e
-// escapa &, < e > no texto que vem de fora. E o 02 e o 41 não guardam as execuções que dão certo (DEC-061 e DEC-129):
-// o histórico do n8n não guarda o texto dos avisos nem os dados dos formulários.
+// escapa &, < e > no texto que vem de fora. E nenhum workflow guarda as execuções que dão certo (DEC-061, DEC-129 e,
+// para todos, DEC-134, #98): o histórico do n8n não guarda dados pessoais; as com erro ficam, pelo prazo do servidor.
 for (const { f, w } of lidos) {
   for (const n of w.nodes.filter(n => n.type === 'n8n-nodes-base.telegram')) {
     const t = String(n.parameters?.text || '');
     if (n.parameters?.additionalFields?.parse_mode !== 'HTML') erro(`${f}: o "${n.name}" manda sem parse_mode HTML (o n8n usa Markdown e um _ ou * no texto derruba o aviso; #179)`);
     if (/\{\{/.test(t) && !(t.includes(".replace(/&/g, '&amp;')") && t.includes(".replace(/</g, '&lt;')") && t.includes(".replace(/>/g, '&gt;')"))) erro(`${f}: o "${n.name}" põe texto no aviso sem escapar &, < e > (#179)`);
   }
-  if (/^(02|41) - /.test(w.name) && w.settings?.saveDataSuccessExecution !== 'none') erro(`${f}: o ${w.name.slice(0, 2)} voltou a guardar as execuções que dão certo (saveDataSuccessExecution "none"; DEC-061 e DEC-129)`);
+  if (w.settings?.saveDataSuccessExecution !== 'none') erro(`${f}: o ${w.name.slice(0, 2)} guarda as execuções que dão certo (saveDataSuccessExecution "none" em todos; DEC-134, #98)`);
 }
 // Motor da prospecção (sql/032, workflows 50 a 53; DEC-071 e DEC-075):
 //   - o modelo da IA é o mesmo do workflow 10 (rx_prosp_modelo_ia na última versão do SQL) e nenhum nó escreve um modelo;
@@ -668,10 +688,14 @@ if (/DELETE FROM pacientes_exclusoes/.test(ultimaFuncao('rx_clinica_apagar'))) e
 {
   const z = lidos.find(x => /^00 - /.test(x.w.name));
   if (z) {
-    const origem = Object.entries(z.w.connections || {}).filter(([, v]) => JSON.stringify(v).includes('"node":"Aplicar no banco"')).map(([k, v]) => [k, v.main.findIndex(s => (s || []).some(c => c.node === 'Aplicar no banco'))]);
+    // Desde o sql/060 (#144, DEC-141): "Veio da main?" (verdadeira) → "É pedido da publicação?" → "Responder à publicação"
+    // (saída verdadeira) ou "Aplicar no banco" (saída falsa). Nenhum dos dois pode vir de outro lugar.
+    const vem = alvo => Object.entries(z.w.connections || {}).filter(([, v]) => JSON.stringify(v).includes('"node":"' + alvo + '"')).map(([k, v]) => [k, v.main.findIndex(s => (s || []).some(c => c.node === alvo))]);
     const conf = z.w.nodes.find(n => n.name === 'Conferir origem');
-    if (JSON.stringify(origem) !== '[["Veio da main?",0]]' || !conf || !/refs\/heads\/main/.test(conf.parameters.jsCode) || !/publicar\.yml/.test(conf.parameters.jsCode) || !/subtle\.verify\(/.test(conf.parameters.jsCode))
-      erro(`${z.f}: o "Aplicar no banco" só pode vir do "Veio da main?" (saída verdadeira), depois do "Conferir origem" com a assinatura do GitHub, a main e o publicar.yml (DEC-106)`);
+    if (JSON.stringify(vem('É pedido da publicação?')) !== '[["Veio da main?",0]]' || JSON.stringify(vem('Aplicar no banco')) !== '[["É pedido da publicação?",1]]'
+        || JSON.stringify(vem('Responder à publicação')) !== '[["É pedido da publicação?",0]]'
+        || !conf || !/refs\/heads\/main/.test(conf.parameters.jsCode) || !/publicar\.yml/.test(conf.parameters.jsCode) || !/subtle\.verify\(/.test(conf.parameters.jsCode))
+      erro(`${z.f}: o "Aplicar no banco" e o "Responder à publicação" só podem vir do "Veio da main?" (saída verdadeira), pelo "É pedido da publicação?", depois do "Conferir origem" com a assinatura do GitHub, a main e o publicar.yml (DEC-106, DEC-141)`);
   }
   const yml = fs.existsSync('.github/workflows/publicar.yml') ? fs.readFileSync('.github/workflows/publicar.yml', 'utf8') : '';
   if (yml && !/^\s*id-token:\s*write\s*$/m.test(yml)) erro('.github/workflows/publicar.yml: falta "id-token: write" (a prova do GitHub para o workflow 00, DEC-106)');

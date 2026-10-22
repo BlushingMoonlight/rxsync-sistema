@@ -13,7 +13,7 @@ Nome sempre no formato **`NN - Área - Nome`**. O número diz a área:
 | 00 | Sistema - Aplicar SQL (GitHub) | recebe do GitHub os arquivos de `sql/` e roda no banco |
 | 01 | Sistema - Alerta de erro | avisa no Telegram quando qualquer workflow falha (Bot Sistema e, se ele falhar, Bot reserva); se os dois falharem, manda e-mail pelo Resend para contato@rxsync.com.br. O próprio 01 não tem workflow de erro: se o e-mail também falhar, a falha fica só na lista de execuções do n8n |
 | 02 | Sistema - Notificações no Telegram | distribui os avisos internos entre os bots do Telegram |
-| 03 | Sistema - Limpeza de dados | todo dia às 3h13, apaga dados com prazo vencido (respostas da pré-consulta 90 dias depois da consulta; registro de uso da API depois de 90 dias; registro de avisos depois de 400 dias; fila de avisos de eventos depois de 30 dias e avisos do receptor de teste depois de 7; pedidos de envio da API depois de 90 dias; Central: registro 12 meses, avisos e falhas 90 dias, pedidos de demonstração 180 dias, indicadores 25 meses) |
+| 03 | Sistema - Limpeza de dados | todo dia às 3h13, apaga dados com prazo vencido (respostas da pré-consulta 90 dias depois da consulta; registro de uso da API depois de 90 dias; registro de avisos depois de 400 dias; fila de avisos de eventos depois de 30 dias e avisos do receptor de teste depois de 7; pedidos de envio da API depois de 90 dias; Central: registro 12 meses, avisos e falhas 90 dias, pedidos de demonstração 180 dias, indicadores 25 meses; entrada do painel: registro 12 meses, sessões e aparelhos 30 dias depois do fim) |
 | 04 | Sistema - Central do administrador | a Central RXSync (`rxsync.com.br/central/`): entrada com e-mail, senha e código no Telegram (DEC-062), telas e edições (aba Clientes, DEC-063 a DEC-065); não guarda execuções (`docs/mapa/central.md`) |
 | 05 | Sistema - Coleta da central | foto diária dos indicadores, estado do WhatsApp a cada 10 minutos e dados do GitHub (Action `central.yml`) |
 | **10–19 · Atendimento** | | |
@@ -41,11 +41,11 @@ Nome sempre no formato **`NN - Área - Nome`**. O número diz a área:
 | 41 | Site - E-mail e formulário | e-mails de contato e pedidos de demonstração |
 | 42 | Site - Datalog da demo | registro de uso da demonstração do Dr. André, escopos salvos e questionário (temporário: tabelas `demo_*`, sql/025) |
 | **50–59 · Marketing** | | |
-| 50 | Marketing - Busca de leads | busca no Google Maps (SerpAPI) uma página por rodada, só o mínimo de cada negócio, com filtros, exclusões e pontuação no banco (desligado; DEC-077) |
-| 51 | Marketing - Disparo | uma mensagem por número a cada 2 minutos, com todas as travas no banco e o sorteio do anúncio; envio pelo token da instância (desligado; DEC-081) |
-| 52 | Marketing - Respostas e IA | webhook dos números `prospec-` (segredo conferido no banco), SAIR, IA com o modelo do 10 e clique no link (desligado; DEC-073 a DEC-075) |
-| 53 | Marketing - Rotinas e medição | cadastro e pagamento, regras automáticas, classificação das conversas, foto do dia e prazos de guarda (desligado; DEC-082) |
-| 54 | Marketing - Números de WhatsApp | números de WhatsApp da prospecção ativa (só instâncias `prospec-`), chamado só pelo 04: criar, QR, situação, desconectar, apagar e webhook; vigia a cada 5 minutos e manda os avisos da prospecção ao 02 (`docs/mapa/marketing.md`, DEC-071). Publicado com o relógio desativado (DEC-080) |
+| 50 | Marketing - Busca de leads | busca no Google Maps (SerpAPI) uma página por rodada, só o mínimo de cada negócio, com filtros, exclusões e pontuação no banco (publicado; não faz nada sozinho enquanto as chaves da prospecção estão desligadas, DEC-084; DEC-077) |
+| 51 | Marketing - Disparo | uma mensagem por número a cada 2 minutos, com todas as travas no banco e o sorteio do anúncio; envio pelo token da instância (publicado; não faz nada sozinho enquanto as chaves da prospecção estão desligadas, DEC-084; DEC-081) |
+| 52 | Marketing - Respostas e IA | webhook dos números `prospec-` (segredo conferido no banco), SAIR, IA com o modelo do 10 e clique no link (publicado; não faz nada sozinho enquanto as chaves da prospecção estão desligadas, DEC-084; DEC-073 a DEC-075) |
+| 53 | Marketing - Rotinas e medição | cadastro e pagamento, regras automáticas, classificação das conversas, foto do dia e prazos de guarda (publicado; não faz nada sozinho enquanto as chaves da prospecção estão desligadas, DEC-084; DEC-082) |
+| 54 | Marketing - Números de WhatsApp | números de WhatsApp da prospecção ativa (só instâncias `prospec-`), chamado só pelo 04: criar, QR, situação, desconectar, apagar e webhook; vigia a cada 5 minutos e manda os avisos da prospecção ao 02 (`docs/mapa/marketing.md`, DEC-071). Publicado com o relógio de 5 minutos ligado; a vigia só age com uma chave da prospecção ligada (DEC-084) |
 
 Dentro dos workflows, os nós seguem o mesmo jeito: em português, começando pelo que fazem
 ("Ler cadastro", "Enviar resposta no Chatwoot"). Os avisos internos se chamam **Notificar (assunto)**.
@@ -61,7 +61,7 @@ Nos textos, um workflow é citado pelo número ("o workflow 30").
 | `instalacao/` | o que foi configurado uma única vez | nada |
 | `scripts/` | publicação, cópia diária, conferência e simulação local de workflow (`simular_workflow.mjs`, só em banco local; cenários em `scripts/cenarios/`, e os da aba Pacientes usam os dados de `24_pacientes_dados.sql`; os da Central usam `04_central_dados.sql`; os da prospecção, `54_prospeccao_dados.sql`; `--falhar="Nó"` prova o que acontece quando um nó falha). `rodar_cenarios.mjs` roda os cenários, cada um num banco local novo, e confere o resultado esperado (`_espera`) | — |
 
-Ordem da publicação: o workflow 00 (se mudou), depois o SQL, depois os outros workflows. Se o SQL falhar, nenhum workflow é publicado.
+Ordem da publicação: o workflow 00 (se mudou), depois o SQL, depois os outros workflows. Se o SQL falhar, nenhum workflow é publicado. Do `sql/054` em diante, todo SQL começa com `SET LOCAL lock_timeout = '5s'` e `SET LOCAL statement_timeout = '60s'`: se outra transação segurar uma tabela, o arquivo falha em segundos (a publicação fica vermelha; é só rodar de novo) em vez de travar a agenda (DEC-122). Hoje cada SQL já aplicado leva cerca de 1 segundo para ser conferido.
 
 **Todo dia às 6h** o GitHub copia os workflows do n8n para a pasta `n8n/` (commits `[backup]`).
 Assim, o que for mudado direto na tela do n8n também fica guardado aqui.
@@ -83,6 +83,8 @@ Para desfazer: no pull request, botão **Revert**, e depois Merge do pull reques
 | [`docs/decisoes.md`](docs/decisoes.md) | todas as decisões, numeradas (DEC-001…) |
 | [`docs/inventario.md`](docs/inventario.md) | os repositórios da conta, quem tem acesso e onde fica cada serviço |
 | [`docs/lgpd/`](docs/lgpd/README.md) | registro das operações de tratamento de dados (rascunho para análise do Jean) |
+| [`docs/auditorias/`](docs/auditorias/LEIA-ME.md) | auditorias e cruzamentos com o que entrou depois (DEC-118) |
+| [`docs/mapa/funcionalidades.md`](docs/mapa/funcionalidades.md) | o catálogo de tudo o que a plataforma faz, por ambiente (DEC-130) |
 | [`docs/api.md`](docs/api.md) | a API das clínicas Enterprise |
 | [`docs/projeto-1-gestao-inteligente.md`](docs/projeto-1-gestao-inteligente.md) | o escopo do Projeto 1 |
 
@@ -140,6 +142,25 @@ banco, com o segredo guardado em `config_segredos`. O segredo **nunca** vai para
 **Trocar o segredo** (se vazar): se o formulário do Chatwoot não tiver como gerar outro, apague o webhook e crie de novo
 com o mesmo endereço e os mesmos eventos. Antes, volte o modo para `observar`; depois, refaça os passos 1 a 3 e espere
 um dia antes de voltar a `recusar`.
+
+## Segredo do webhook do Resend
+
+O Resend assina cada aviso de e-mail recebido que manda ao workflow 41 (`/email-recebido`, DEC-138). O 41 confere a
+assinatura no banco, com o segredo em `config_segredos`, como o do Chatwoot. O segredo **nunca** vai para o n8n, para o
+GitHub ou para o chat.
+
+1. No Resend: Webhooks › o webhook do `/webhook/email-recebido` › **Signing secret** › copie (começa com `whsec_`).
+2. No Adminer, na aba SQL, cole o segredo no lugar de `COLE_AQUI` e rode:
+   `INSERT INTO config_segredos (nome, valor) VALUES ('resend_webhook_segredo', 'COLE_AQUI') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor;`
+3. Confira, sem mostrar o segredo: `SELECT nome, length(valor) FROM config_segredos WHERE nome LIKE 'resend_webhook%';`
+4. **Modo:** começa em `observar` (confere, conta e avisa no Telegram 1 vez por dia, mas segue). Contagem do dia:
+   `SELECT chave, valor FROM estado_workflows WHERE workflow = '41_assinatura' ORDER BY chave DESC LIMIT 2;`
+   Com alguns e-mails de verdade em `ok` e nenhum outro motivo, ligue a recusa:
+   `INSERT INTO config_segredos (nome, valor) VALUES ('resend_webhook_modo', 'recusar') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor;`
+   Para voltar: o mesmo comando com `'observar'`.
+
+**Trocar o segredo** (se vazar): no Resend, "Rotate secret"; volte o modo para `observar`, refaça os passos 1 a 3 e
+espere um e-mail de verdade passar antes de voltar a `recusar`.
 
 ## Regras
 

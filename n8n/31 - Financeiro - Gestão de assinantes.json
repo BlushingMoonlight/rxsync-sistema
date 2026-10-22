@@ -461,7 +461,7 @@
       ],
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "// E-mails ao cliente sobre a assinatura (atraso, suspensão, reativação, cancelamento).\nconst S = $('O que fazer?').item.json;\nconst esc = v => String(v == null ? '' : v).replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst nome = esc(String(S.representante || '').split(' ')[0]);\nconst clinica = esc(S.nome_exibicao);\nconst botao = (url, txt) => url ? `<p style=\"margin:18px 0\"><a href=\"${esc(url)}\" style=\"background:#047857;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:600;display:inline-block\">${esc(txt)}</a></p>` : '';\nconst br = iso => String(iso || '').split('-').reverse().join('/');\nlet assunto = '', corpo = '';\nif (S.acao === 'avisar_suspensao') {\n  assunto = 'Pagamento em atraso — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Não identificamos o pagamento da RXSync com vencimento em ${br(S.vencimento)} (R$ ${esc(S.total)} em aberto).</p>\n<p>Se o pagamento não for feito até <strong>${esc(S.suspende_em)}</strong>, a assistente de ${clinica} será suspensa e o atendimento passa a ser só da sua equipe, como prevê a cláusula 11.7 do contrato.</p>${botao(S.link, 'Pagar agora')}\n<p>Se já pagou, desconsidere. Qualquer dúvida, é só responder este e-mail.</p>`;\n} else if (S.acao === 'suspender') {\n  assunto = 'Assistente suspensa por falta de pagamento — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Como o pagamento de R$ ${esc(S.total)} (vencido em ${br(S.vencimento)}) não foi identificado, a assistente de ${clinica} foi suspensa hoje. As mensagens continuam chegando normalmente para a sua equipe, só que sem a assistente responder.</p>${botao(S.link, 'Pagar e reativar')}\n<p>Assim que o pagamento for confirmado, ela volta ao ar sozinha, sem precisar falar com a gente.</p>`;\n} else if (S.acao === 'reativar') {\n  assunto = 'Pagamento confirmado — sua assistente voltou ao ar';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Tudo certo, ${nome}!</strong></p>\n<p>Recebemos o pagamento e a assistente de ${clinica} voltou a atender. Obrigado!</p>`;\n} else if (S.acao === 'cancelar') {\n  assunto = 'Cancelamento concluído — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Conforme combinado, o contrato da RXSync com ${clinica} foi encerrado hoje: a assistente foi desligada e não haverá novas cobranças.</p>\n<p>Se quiser uma cópia do histórico de conversas e contatos, responda este e-mail em até 15 dias (cláusula 19.2). Depois disso, os dados são apagados.</p>\n<p>Obrigado por ter sido nosso cliente. Se um dia quiser voltar, é só chamar.</p>`;\n}\ncorpo = `<div style=\"font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;color:#334155;line-height:1.6\">${corpo}<hr style=\"border:none;border-top:1px solid #e2e8f0;margin:28px 0\"><p style=\"font-size:13px;color:#94a3b8;margin:0\">RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78</p></div>`;\nreturn { json: { ...S, assunto, corpo } };\n"
+        "jsCode": "// E-mails ao cliente sobre a assinatura (atraso, suspensão, reativação, cancelamento).\nconst S = $('O que fazer?').item.json;\nconst esc = v => String(v == null ? '' : v).replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst nome = esc(String(S.representante || '').split(' ')[0]);\nconst clinica = esc(S.nome_exibicao);\nconst botao = (url, txt) => url ? `<p style=\"margin:18px 0\"><a href=\"${esc(url)}\" style=\"background:#047857;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:600;display:inline-block\">${esc(txt)}</a></p>` : '';\nconst br = iso => String(iso || '').split('-').reverse().join('/');\nlet assunto = '', corpo = '';\nif (S.acao === 'avisar_suspensao') {\n  assunto = 'Pagamento em atraso — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Não identificamos o pagamento da RXSync com vencimento em ${br(S.vencimento)} (R$ ${esc(S.total)} em aberto).</p>\n<p>Se o pagamento não for feito até <strong>${esc(S.suspende_em)}</strong>, a assistente de ${clinica} será suspensa e o atendimento passa a ser só da sua equipe, como prevê a cláusula 11.7 do contrato.</p>${botao(S.link, 'Pagar agora')}\n<p>Se já pagou, desconsidere. Qualquer dúvida, é só responder este e-mail.</p>`;\n} else if (S.acao === 'suspender') {\n  assunto = 'Assistente suspensa por falta de pagamento — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Como o pagamento de R$ ${esc(S.total)} (vencido em ${br(S.vencimento)}) não foi identificado, a assistente de ${clinica} foi suspensa hoje. As mensagens continuam chegando normalmente para a sua equipe, só que sem a assistente responder.</p>${botao(S.link, 'Pagar e reativar')}\n<p>Assim que o pagamento for confirmado, ela volta ao ar sozinha, sem precisar falar com a gente.</p>`;\n} else if (S.acao === 'reativar') {\n  assunto = 'Pagamento confirmado — sua assistente voltou ao ar';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Tudo certo, ${nome}!</strong></p>\n<p>Recebemos o pagamento e a assistente de ${clinica} voltou a atender. Obrigado!</p>`;\n} else if (S.acao === 'cancelar') {\n  assunto = 'Cancelamento concluído — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Conforme combinado, o contrato da RXSync com ${clinica} foi encerrado hoje: a assistente foi desligada e não haverá novas cobranças.</p>\n<p>Nos próximos 15 dias, você ainda entra no painel (rxsync.com.br/autoedicao.html, com o seu e-mail e a senha) para baixar a agenda e os pacientes em Conta › Baixar meus dados. Para receber o histórico das conversas, responda este e-mail: enviamos o arquivo para o e-mail do cadastro (cláusula 19.2). Depois desse prazo, os dados são apagados.</p>\n<p>Obrigado por ter sido nosso cliente. Se um dia quiser voltar, é só chamar.</p>`;\n}\ncorpo = `<div style=\"font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;color:#334155;line-height:1.6\">${corpo}<hr style=\"border:none;border-top:1px solid #e2e8f0;margin:28px 0\"><p style=\"font-size:13px;color:#94a3b8;margin:0\">RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78</p></div>`;\nreturn { json: { ...S, assunto, corpo } };\n"
       }
     },
     {
@@ -568,7 +568,7 @@
       ],
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "// E-mails ao cliente sobre a assinatura (atraso, suspensão, reativação, cancelamento).\nconst S = $('O que fazer?').item.json;\nconst esc = v => String(v == null ? '' : v).replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst nome = esc(String(S.representante || '').split(' ')[0]);\nconst clinica = esc(S.nome_exibicao);\nconst botao = (url, txt) => url ? `<p style=\"margin:18px 0\"><a href=\"${esc(url)}\" style=\"background:#047857;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:600;display:inline-block\">${esc(txt)}</a></p>` : '';\nconst br = iso => String(iso || '').split('-').reverse().join('/');\nlet assunto = '', corpo = '';\nif (S.acao === 'avisar_suspensao') {\n  assunto = 'Pagamento em atraso — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Não identificamos o pagamento da RXSync com vencimento em ${br(S.vencimento)} (R$ ${esc(S.total)} em aberto).</p>\n<p>Se o pagamento não for feito até <strong>${esc(S.suspende_em)}</strong>, a assistente de ${clinica} será suspensa e o atendimento passa a ser só da sua equipe, como prevê a cláusula 11.7 do contrato.</p>${botao(S.link, 'Pagar agora')}\n<p>Se já pagou, desconsidere. Qualquer dúvida, é só responder este e-mail.</p>`;\n} else if (S.acao === 'suspender') {\n  assunto = 'Assistente suspensa por falta de pagamento — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Como o pagamento de R$ ${esc(S.total)} (vencido em ${br(S.vencimento)}) não foi identificado, a assistente de ${clinica} foi suspensa hoje. As mensagens continuam chegando normalmente para a sua equipe, só que sem a assistente responder.</p>${botao(S.link, 'Pagar e reativar')}\n<p>Assim que o pagamento for confirmado, ela volta ao ar sozinha, sem precisar falar com a gente.</p>`;\n} else if (S.acao === 'reativar') {\n  assunto = 'Pagamento confirmado — sua assistente voltou ao ar';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Tudo certo, ${nome}!</strong></p>\n<p>Recebemos o pagamento e a assistente de ${clinica} voltou a atender. Obrigado!</p>`;\n} else if (S.acao === 'cancelar') {\n  assunto = 'Cancelamento concluído — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Conforme combinado, o contrato da RXSync com ${clinica} foi encerrado hoje: a assistente foi desligada e não haverá novas cobranças.</p>\n<p>Se quiser uma cópia do histórico de conversas e contatos, responda este e-mail em até 15 dias (cláusula 19.2). Depois disso, os dados são apagados.</p>\n<p>Obrigado por ter sido nosso cliente. Se um dia quiser voltar, é só chamar.</p>`;\n}\ncorpo = `<div style=\"font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;color:#334155;line-height:1.6\">${corpo}<hr style=\"border:none;border-top:1px solid #e2e8f0;margin:28px 0\"><p style=\"font-size:13px;color:#94a3b8;margin:0\">RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78</p></div>`;\nreturn { json: { ...S, assunto, corpo } };\n"
+        "jsCode": "// E-mails ao cliente sobre a assinatura (atraso, suspensão, reativação, cancelamento).\nconst S = $('O que fazer?').item.json;\nconst esc = v => String(v == null ? '' : v).replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst nome = esc(String(S.representante || '').split(' ')[0]);\nconst clinica = esc(S.nome_exibicao);\nconst botao = (url, txt) => url ? `<p style=\"margin:18px 0\"><a href=\"${esc(url)}\" style=\"background:#047857;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:600;display:inline-block\">${esc(txt)}</a></p>` : '';\nconst br = iso => String(iso || '').split('-').reverse().join('/');\nlet assunto = '', corpo = '';\nif (S.acao === 'avisar_suspensao') {\n  assunto = 'Pagamento em atraso — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Não identificamos o pagamento da RXSync com vencimento em ${br(S.vencimento)} (R$ ${esc(S.total)} em aberto).</p>\n<p>Se o pagamento não for feito até <strong>${esc(S.suspende_em)}</strong>, a assistente de ${clinica} será suspensa e o atendimento passa a ser só da sua equipe, como prevê a cláusula 11.7 do contrato.</p>${botao(S.link, 'Pagar agora')}\n<p>Se já pagou, desconsidere. Qualquer dúvida, é só responder este e-mail.</p>`;\n} else if (S.acao === 'suspender') {\n  assunto = 'Assistente suspensa por falta de pagamento — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Como o pagamento de R$ ${esc(S.total)} (vencido em ${br(S.vencimento)}) não foi identificado, a assistente de ${clinica} foi suspensa hoje. As mensagens continuam chegando normalmente para a sua equipe, só que sem a assistente responder.</p>${botao(S.link, 'Pagar e reativar')}\n<p>Assim que o pagamento for confirmado, ela volta ao ar sozinha, sem precisar falar com a gente.</p>`;\n} else if (S.acao === 'reativar') {\n  assunto = 'Pagamento confirmado — sua assistente voltou ao ar';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Tudo certo, ${nome}!</strong></p>\n<p>Recebemos o pagamento e a assistente de ${clinica} voltou a atender. Obrigado!</p>`;\n} else if (S.acao === 'cancelar') {\n  assunto = 'Cancelamento concluído — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Conforme combinado, o contrato da RXSync com ${clinica} foi encerrado hoje: a assistente foi desligada e não haverá novas cobranças.</p>\n<p>Nos próximos 15 dias, você ainda entra no painel (rxsync.com.br/autoedicao.html, com o seu e-mail e a senha) para baixar a agenda e os pacientes em Conta › Baixar meus dados. Para receber o histórico das conversas, responda este e-mail: enviamos o arquivo para o e-mail do cadastro (cláusula 19.2). Depois desse prazo, os dados são apagados.</p>\n<p>Obrigado por ter sido nosso cliente. Se um dia quiser voltar, é só chamar.</p>`;\n}\ncorpo = `<div style=\"font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;color:#334155;line-height:1.6\">${corpo}<hr style=\"border:none;border-top:1px solid #e2e8f0;margin:28px 0\"><p style=\"font-size:13px;color:#94a3b8;margin:0\">RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78</p></div>`;\nreturn { json: { ...S, assunto, corpo } };\n"
       }
     },
     {
@@ -675,7 +675,7 @@
       ],
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "// E-mails ao cliente sobre a assinatura (atraso, suspensão, reativação, cancelamento).\nconst S = $('O que fazer?').item.json;\nconst esc = v => String(v == null ? '' : v).replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst nome = esc(String(S.representante || '').split(' ')[0]);\nconst clinica = esc(S.nome_exibicao);\nconst botao = (url, txt) => url ? `<p style=\"margin:18px 0\"><a href=\"${esc(url)}\" style=\"background:#047857;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:600;display:inline-block\">${esc(txt)}</a></p>` : '';\nconst br = iso => String(iso || '').split('-').reverse().join('/');\nlet assunto = '', corpo = '';\nif (S.acao === 'avisar_suspensao') {\n  assunto = 'Pagamento em atraso — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Não identificamos o pagamento da RXSync com vencimento em ${br(S.vencimento)} (R$ ${esc(S.total)} em aberto).</p>\n<p>Se o pagamento não for feito até <strong>${esc(S.suspende_em)}</strong>, a assistente de ${clinica} será suspensa e o atendimento passa a ser só da sua equipe, como prevê a cláusula 11.7 do contrato.</p>${botao(S.link, 'Pagar agora')}\n<p>Se já pagou, desconsidere. Qualquer dúvida, é só responder este e-mail.</p>`;\n} else if (S.acao === 'suspender') {\n  assunto = 'Assistente suspensa por falta de pagamento — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Como o pagamento de R$ ${esc(S.total)} (vencido em ${br(S.vencimento)}) não foi identificado, a assistente de ${clinica} foi suspensa hoje. As mensagens continuam chegando normalmente para a sua equipe, só que sem a assistente responder.</p>${botao(S.link, 'Pagar e reativar')}\n<p>Assim que o pagamento for confirmado, ela volta ao ar sozinha, sem precisar falar com a gente.</p>`;\n} else if (S.acao === 'reativar') {\n  assunto = 'Pagamento confirmado — sua assistente voltou ao ar';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Tudo certo, ${nome}!</strong></p>\n<p>Recebemos o pagamento e a assistente de ${clinica} voltou a atender. Obrigado!</p>`;\n} else if (S.acao === 'cancelar') {\n  assunto = 'Cancelamento concluído — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Conforme combinado, o contrato da RXSync com ${clinica} foi encerrado hoje: a assistente foi desligada e não haverá novas cobranças.</p>\n<p>Se quiser uma cópia do histórico de conversas e contatos, responda este e-mail em até 15 dias (cláusula 19.2). Depois disso, os dados são apagados.</p>\n<p>Obrigado por ter sido nosso cliente. Se um dia quiser voltar, é só chamar.</p>`;\n}\ncorpo = `<div style=\"font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;color:#334155;line-height:1.6\">${corpo}<hr style=\"border:none;border-top:1px solid #e2e8f0;margin:28px 0\"><p style=\"font-size:13px;color:#94a3b8;margin:0\">RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78</p></div>`;\nreturn { json: { ...S, assunto, corpo } };\n"
+        "jsCode": "// E-mails ao cliente sobre a assinatura (atraso, suspensão, reativação, cancelamento).\nconst S = $('O que fazer?').item.json;\nconst esc = v => String(v == null ? '' : v).replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst nome = esc(String(S.representante || '').split(' ')[0]);\nconst clinica = esc(S.nome_exibicao);\nconst botao = (url, txt) => url ? `<p style=\"margin:18px 0\"><a href=\"${esc(url)}\" style=\"background:#047857;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:600;display:inline-block\">${esc(txt)}</a></p>` : '';\nconst br = iso => String(iso || '').split('-').reverse().join('/');\nlet assunto = '', corpo = '';\nif (S.acao === 'avisar_suspensao') {\n  assunto = 'Pagamento em atraso — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Não identificamos o pagamento da RXSync com vencimento em ${br(S.vencimento)} (R$ ${esc(S.total)} em aberto).</p>\n<p>Se o pagamento não for feito até <strong>${esc(S.suspende_em)}</strong>, a assistente de ${clinica} será suspensa e o atendimento passa a ser só da sua equipe, como prevê a cláusula 11.7 do contrato.</p>${botao(S.link, 'Pagar agora')}\n<p>Se já pagou, desconsidere. Qualquer dúvida, é só responder este e-mail.</p>`;\n} else if (S.acao === 'suspender') {\n  assunto = 'Assistente suspensa por falta de pagamento — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Como o pagamento de R$ ${esc(S.total)} (vencido em ${br(S.vencimento)}) não foi identificado, a assistente de ${clinica} foi suspensa hoje. As mensagens continuam chegando normalmente para a sua equipe, só que sem a assistente responder.</p>${botao(S.link, 'Pagar e reativar')}\n<p>Assim que o pagamento for confirmado, ela volta ao ar sozinha, sem precisar falar com a gente.</p>`;\n} else if (S.acao === 'reativar') {\n  assunto = 'Pagamento confirmado — sua assistente voltou ao ar';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Tudo certo, ${nome}!</strong></p>\n<p>Recebemos o pagamento e a assistente de ${clinica} voltou a atender. Obrigado!</p>`;\n} else if (S.acao === 'cancelar') {\n  assunto = 'Cancelamento concluído — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Conforme combinado, o contrato da RXSync com ${clinica} foi encerrado hoje: a assistente foi desligada e não haverá novas cobranças.</p>\n<p>Nos próximos 15 dias, você ainda entra no painel (rxsync.com.br/autoedicao.html, com o seu e-mail e a senha) para baixar a agenda e os pacientes em Conta › Baixar meus dados. Para receber o histórico das conversas, responda este e-mail: enviamos o arquivo para o e-mail do cadastro (cláusula 19.2). Depois desse prazo, os dados são apagados.</p>\n<p>Obrigado por ter sido nosso cliente. Se um dia quiser voltar, é só chamar.</p>`;\n}\ncorpo = `<div style=\"font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;color:#334155;line-height:1.6\">${corpo}<hr style=\"border:none;border-top:1px solid #e2e8f0;margin:28px 0\"><p style=\"font-size:13px;color:#94a3b8;margin:0\">RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78</p></div>`;\nreturn { json: { ...S, assunto, corpo } };\n"
       }
     },
     {
@@ -918,7 +918,7 @@
       ],
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "// E-mails ao cliente sobre a assinatura (atraso, suspensão, reativação, cancelamento).\nconst S = $('O que fazer?').item.json;\nconst esc = v => String(v == null ? '' : v).replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst nome = esc(String(S.representante || '').split(' ')[0]);\nconst clinica = esc(S.nome_exibicao);\nconst botao = (url, txt) => url ? `<p style=\"margin:18px 0\"><a href=\"${esc(url)}\" style=\"background:#047857;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:600;display:inline-block\">${esc(txt)}</a></p>` : '';\nconst br = iso => String(iso || '').split('-').reverse().join('/');\nlet assunto = '', corpo = '';\nif (S.acao === 'avisar_suspensao') {\n  assunto = 'Pagamento em atraso — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Não identificamos o pagamento da RXSync com vencimento em ${br(S.vencimento)} (R$ ${esc(S.total)} em aberto).</p>\n<p>Se o pagamento não for feito até <strong>${esc(S.suspende_em)}</strong>, a assistente de ${clinica} será suspensa e o atendimento passa a ser só da sua equipe, como prevê a cláusula 11.7 do contrato.</p>${botao(S.link, 'Pagar agora')}\n<p>Se já pagou, desconsidere. Qualquer dúvida, é só responder este e-mail.</p>`;\n} else if (S.acao === 'suspender') {\n  assunto = 'Assistente suspensa por falta de pagamento — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Como o pagamento de R$ ${esc(S.total)} (vencido em ${br(S.vencimento)}) não foi identificado, a assistente de ${clinica} foi suspensa hoje. As mensagens continuam chegando normalmente para a sua equipe, só que sem a assistente responder.</p>${botao(S.link, 'Pagar e reativar')}\n<p>Assim que o pagamento for confirmado, ela volta ao ar sozinha, sem precisar falar com a gente.</p>`;\n} else if (S.acao === 'reativar') {\n  assunto = 'Pagamento confirmado — sua assistente voltou ao ar';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Tudo certo, ${nome}!</strong></p>\n<p>Recebemos o pagamento e a assistente de ${clinica} voltou a atender. Obrigado!</p>`;\n} else if (S.acao === 'cancelar') {\n  assunto = 'Cancelamento concluído — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Conforme combinado, o contrato da RXSync com ${clinica} foi encerrado hoje: a assistente foi desligada e não haverá novas cobranças.</p>\n<p>Se quiser uma cópia do histórico de conversas e contatos, responda este e-mail em até 15 dias (cláusula 19.2). Depois disso, os dados são apagados.</p>\n<p>Obrigado por ter sido nosso cliente. Se um dia quiser voltar, é só chamar.</p>`;\n}\ncorpo = `<div style=\"font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;color:#334155;line-height:1.6\">${corpo}<hr style=\"border:none;border-top:1px solid #e2e8f0;margin:28px 0\"><p style=\"font-size:13px;color:#94a3b8;margin:0\">RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78</p></div>`;\nreturn { json: { ...S, assunto, corpo } };\n"
+        "jsCode": "// E-mails ao cliente sobre a assinatura (atraso, suspensão, reativação, cancelamento).\nconst S = $('O que fazer?').item.json;\nconst esc = v => String(v == null ? '' : v).replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst nome = esc(String(S.representante || '').split(' ')[0]);\nconst clinica = esc(S.nome_exibicao);\nconst botao = (url, txt) => url ? `<p style=\"margin:18px 0\"><a href=\"${esc(url)}\" style=\"background:#047857;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:600;display:inline-block\">${esc(txt)}</a></p>` : '';\nconst br = iso => String(iso || '').split('-').reverse().join('/');\nlet assunto = '', corpo = '';\nif (S.acao === 'avisar_suspensao') {\n  assunto = 'Pagamento em atraso — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Não identificamos o pagamento da RXSync com vencimento em ${br(S.vencimento)} (R$ ${esc(S.total)} em aberto).</p>\n<p>Se o pagamento não for feito até <strong>${esc(S.suspende_em)}</strong>, a assistente de ${clinica} será suspensa e o atendimento passa a ser só da sua equipe, como prevê a cláusula 11.7 do contrato.</p>${botao(S.link, 'Pagar agora')}\n<p>Se já pagou, desconsidere. Qualquer dúvida, é só responder este e-mail.</p>`;\n} else if (S.acao === 'suspender') {\n  assunto = 'Assistente suspensa por falta de pagamento — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Como o pagamento de R$ ${esc(S.total)} (vencido em ${br(S.vencimento)}) não foi identificado, a assistente de ${clinica} foi suspensa hoje. As mensagens continuam chegando normalmente para a sua equipe, só que sem a assistente responder.</p>${botao(S.link, 'Pagar e reativar')}\n<p>Assim que o pagamento for confirmado, ela volta ao ar sozinha, sem precisar falar com a gente.</p>`;\n} else if (S.acao === 'reativar') {\n  assunto = 'Pagamento confirmado — sua assistente voltou ao ar';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Tudo certo, ${nome}!</strong></p>\n<p>Recebemos o pagamento e a assistente de ${clinica} voltou a atender. Obrigado!</p>`;\n} else if (S.acao === 'cancelar') {\n  assunto = 'Cancelamento concluído — RXSync';\n  corpo = `<p style=\"font-size:18px;color:#0f172a\"><strong>Olá, ${nome}.</strong></p>\n<p>Conforme combinado, o contrato da RXSync com ${clinica} foi encerrado hoje: a assistente foi desligada e não haverá novas cobranças.</p>\n<p>Nos próximos 15 dias, você ainda entra no painel (rxsync.com.br/autoedicao.html, com o seu e-mail e a senha) para baixar a agenda e os pacientes em Conta › Baixar meus dados. Para receber o histórico das conversas, responda este e-mail: enviamos o arquivo para o e-mail do cadastro (cláusula 19.2). Depois desse prazo, os dados são apagados.</p>\n<p>Obrigado por ter sido nosso cliente. Se um dia quiser voltar, é só chamar.</p>`;\n}\ncorpo = `<div style=\"font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;color:#334155;line-height:1.6\">${corpo}<hr style=\"border:none;border-top:1px solid #e2e8f0;margin:28px 0\"><p style=\"font-size:13px;color:#94a3b8;margin:0\">RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78</p></div>`;\nreturn { json: { ...S, assunto, corpo } };\n"
       }
     },
     {
@@ -2189,6 +2189,173 @@
           "name": "Evolution API"
         }
       }
+    },
+    {
+      "id": "3f7be2fa-0ed5-4d55-b5f3-ebd7a3c97a0f",
+      "name": "Pegar pedido de conversas",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        512,
+        2800
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- #67 (sql/059, DEC-131): um pedido da Central por vez. Fila vazia = nenhuma linha e nada roda depois.\n-- O token do Chatwoot (o mesmo do 23 e do 03) segue só até o nó seguinte.\nSELECT p.*, (SELECT valor FROM config_segredos WHERE nome = 'chatwoot_token') AS token FROM rx_conversas_pegar() p;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "6832f327-93bd-4912-96b4-fc7e6cb56cfd",
+      "name": "Montar arquivo das conversas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "onError": "continueRegularOutput",
+      "position": [
+        732,
+        2800
+      ],
+      "parameters": {
+        "jsCode": "// #67 (DEC-131): monta o arquivo das conversas da clínica (CSV, uma linha por mensagem, separado por \";\", UTF-8) a partir\n// das caixas dela no Chatwoot e prepara o e-mail para o endereço do cadastro. O arquivo não vai para o banco, a Central\n// nem o Telegram. Notas internas e avisos do sistema ficam de fora (só o que o paciente e a clínica trocaram).\nconst p = $input.first().json;\nconst base = 'https://app.rxsync.com.br/api/v1/accounts/1';\nconst falha = erro => [{ json: { pedido: p.pedido, ok: false, mensagens: 0, erro } }];\nif (!p.token) return falha('chatwoot_token ausente');\nif (!Array.isArray(p.caixas) || !p.caixas.length) return falha('sem caixa no Chatwoot');\nconst pedir = url => this.helpers.httpRequest({ method: 'GET', url, headers: { api_access_token: p.token }, json: true,\n  returnFullResponse: true, ignoreHttpStatusErrors: true, timeout: 20000 });\nconst csv = v => '\"' + String(v == null ? '' : v).replace(/\"/g, '\"\"').replace(/\\r?\\n/g, ' ') + '\"';\nconst quando = s => new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' }).format(new Date(Number(s) * 1000));\nconst linhas = ['conversa;data_hora;de;contato;telefone;mensagem'];\nlet total = 0, parcial = false;\nfor (const caixa of p.caixas) {\n  for (let pg = 1; pg <= 40; pg++) {\n    const r = await pedir(`${base}/conversations?inbox_id=${caixa}&status=all&page=${pg}`);\n    if (r.statusCode !== 200) return falha('Chatwoot não listou as conversas (HTTP ' + r.statusCode + ')');\n    const conv = (((r.body || {}).data || {}).payload) || [];\n    if (!conv.length) break;\n    if (pg === 40) parcial = true;\n    for (const c of conv) {\n      const quem = ((c.meta || {}).sender) || {};\n      const msgs = []; let antes = '';\n      for (let v = 0; v < 25; v++) {\n        const m = await pedir(`${base}/conversations/${c.id}/messages${antes ? '?before=' + antes : ''}`);\n        if (m.statusCode !== 200) return falha('Chatwoot não devolveu as mensagens (HTTP ' + m.statusCode + ')');\n        const lote = (m.body || {}).payload || [];\n        if (!lote.length) break;\n        msgs.unshift(...lote);\n        antes = lote[0].id;\n        if (lote.length < 20) break;\n        if (v === 24) parcial = true;\n      }\n      for (const m of msgs) {\n        if (m.private || ![0, 1].includes(Number(m.message_type)) || !String(m.content || '').trim()) continue;\n        const de = Number(m.message_type) === 0 ? 'paciente' : (((m.sender || {}).type || '') === 'user' ? 'equipe' : 'assistente');\n        linhas.push([c.id, quando(m.created_at), de, quem.name || '', String(quem.phone_number || '').replace(/\\D/g, ''), m.content].map(csv).join(';'));\n        total++;\n      }\n    }\n  }\n}\nconst esc = v => String(v == null ? '' : v).replace(/[&<>\"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[ch]));\nconst html = `<div style=\"font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;color:#334155;line-height:1.6\">\n<p style=\"font-size:18px;color:#0f172a\"><strong>Histórico das conversas de ${esc(p.nome)}</strong></p>\n<p>Em anexo, o arquivo com as conversas da assistente (${total} mensagens), uma linha por mensagem: conversa, data e hora, quem escreveu (paciente, assistente ou equipe), o contato, o telefone e o texto. Ele abre no Excel, no Numbers ou no Google Planilhas.</p>\n${parcial ? '<p>O histórico é muito grande: o arquivo traz as conversas mais recentes. Se precisar do restante, responda este e-mail.</p>' : ''}\n<p>O arquivo tem dados dos seus pacientes: guarde-o com cuidado. Ele foi enviado só para este e-mail (cláusula 19.2 dos Termos de Uso).</p>\n<hr style=\"border:none;border-top:1px solid #e2e8f0;margin:28px 0\"><p style=\"font-size:13px;color:#94a3b8;margin:0\">RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78</p></div>`;\nreturn [{ json: { pedido: p.pedido, ok: true, mensagens: total, erro: '', email: p.email,\n  assunto: 'Histórico das conversas — ' + p.nome, html,\n  arquivo: 'conversas-' + p.cliente_id + '-' + new Date().toISOString().slice(0, 10) + '.csv',\n  anexo: Buffer.from('﻿' + linhas.join('\\r\\n'), 'utf8').toString('base64') } }];"
+      }
+    },
+    {
+      "id": "716ce7cb-1e23-4caa-af9f-b6080ddcd5ef",
+      "name": "Arquivo pronto?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        952,
+        2800
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "736332d8-a314-4184-a5e9-3a89db6b700f",
+              "leftValue": "={{ $json.ok === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "6a070173-9173-44a0-9eb3-2a5740d3330b",
+      "name": "Enviar conversas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1172,
+        2700
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$json.email], reply_to: 'contato@rxsync.com.br', subject: $json.assunto, html: $json.html, attachments: [{ filename: $json.arquivo, content: $json.anexo }] }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 60000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "go96Vh6kalFyVktS",
+          "name": "Resend"
+        }
+      }
+    },
+    {
+      "id": "c84c5627-80e1-4090-abdf-f7e422d8153a",
+      "name": "Gravar envio das conversas",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1392,
+        2800
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- #67 (sql/059): só a situação e a contagem; o arquivo não fica no banco. Devolve o texto do Telegram (sem dados).\nSELECT rx_conversas_resultado($1::bigint, $2::boolean, $3::int, $4::text) AS texto;",
+        "options": {
+          "queryReplacement": "={{ [ $('Montar arquivo das conversas').first().json.pedido, $('Montar arquivo das conversas').first().json.ok === true && $json.statusCode >= 200 && $json.statusCode < 300, $('Montar arquivo das conversas').first().json.mensagens || 0, $('Montar arquivo das conversas').first().json.ok === true ? ($json.statusCode >= 200 && $json.statusCode < 300 ? '' : 'Resend ' + ($json.statusCode || 'sem resposta')) : ($('Montar arquivo das conversas').first().json.erro || 'falhou') ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "43b864b8-9a3a-4cde-b9a7-9648189a82a6",
+      "name": "Notificar (conversas)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1612,
+        2800
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "clientes"
+            },
+            {
+              "name": "texto",
+              "value": "={{ $json.texto }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
     }
   ],
   "connections": {
@@ -2725,6 +2892,11 @@
             "node": "Pegar pedidos ao Asaas",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Pegar pedido de conversas",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -2863,6 +3035,68 @@
           }
         ]
       ]
+    },
+    "Pegar pedido de conversas": {
+      "main": [
+        [
+          {
+            "node": "Montar arquivo das conversas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar arquivo das conversas": {
+      "main": [
+        [
+          {
+            "node": "Arquivo pronto?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Arquivo pronto?": {
+      "main": [
+        [
+          {
+            "node": "Enviar conversas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gravar envio das conversas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar conversas": {
+      "main": [
+        [
+          {
+            "node": "Gravar envio das conversas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar envio das conversas": {
+      "main": [
+        [
+          {
+            "node": "Notificar (conversas)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
@@ -2871,6 +3105,7 @@
     "timeSavedMode": "fixed",
     "errorWorkflow": "lOXNywTs0XXrWmuu",
     "callerPolicy": "workflowsFromSameOwner",
-    "availableInMCP": false
+    "availableInMCP": false,
+    "saveDataSuccessExecution": "none"
   }
 }

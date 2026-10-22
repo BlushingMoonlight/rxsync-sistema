@@ -834,7 +834,7 @@
         "path": "link-pagamento",
         "responseMode": "responseNode",
         "options": {
-          "allowedOrigins": "*"
+          "allowedOrigins": "https://rxsync.com.br,https://www.rxsync.com.br"
         }
       }
     },
@@ -2590,6 +2590,7 @@
     "timeSavedMode": "fixed",
     "errorWorkflow": "lOXNywTs0XXrWmuu",
     "callerPolicy": "workflowsFromSameOwner",
-    "availableInMCP": false
+    "availableInMCP": false,
+    "saveDataSuccessExecution": "none"
   }
 }
