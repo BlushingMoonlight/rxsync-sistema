@@ -409,6 +409,64 @@
           "name": "Evolution API"
         }
       }
+    },
+    {
+      "id": "0cbac5a0-a558-4504-8a90-a9fe7f9e61a3",
+      "name": "É pedido da publicação?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a6068ce6-e920-4a93-8d69-84f456db4736",
+              "leftValue": "={{ ['estado', 'publicado'].includes(String(($('Receber do GitHub').first().json.body || {}).acao || '')) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "115a198c-8128-4d62-a5c7-d3f05f0b0ab5",
+      "name": "Responder à publicação",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueErrorOutput",
+      "position": [
+        1180,
+        200
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- #144 (DEC-141, sql/060): \"estado\" (último commit publicado e SQL já aplicados) ou \"publicado\" (grava o commit). Só\n-- roda com este pedido: os SQL de sempre continuam no \"Aplicar no banco\".\nSELECT rx_publicacao($1, $2, $3) AS resultado;",
+        "options": {
+          "queryReplacement": "={{ [ String($('Receber do GitHub').first().json.headers['x-deploy-token'] || ''), String($('Receber do GitHub').first().json.body.acao || ''), String($('Receber do GitHub').first().json.body.commit || '') ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
     }
   ],
   "connections": {
@@ -483,7 +541,7 @@
       "main": [
         [
           {
-            "node": "Aplicar no banco",
+            "node": "É pedido da publicação?",
             "type": "main",
             "index": 0
           }
@@ -570,6 +628,42 @@
           }
         ],
         []
+      ]
+    },
+    "É pedido da publicação?": {
+      "main": [
+        [
+          {
+            "node": "Responder à publicação",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Aplicar no banco",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder à publicação": {
+      "main": [
+        [
+          {
+            "node": "Responder ok",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },

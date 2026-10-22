@@ -12,7 +12,8 @@
 --      em config_segredos: resend_webhook_segredo e resend_webhook_modo, observar ou recusar);
 --   5) limite da API com trava (C-09, #160; DEC-139): rx_api_autorizar (cópia do sql/029) trava a chave;
 --   6) intervalo mínimo de 90 s entre mensagens iniciadas pela clínica (#82; DEC-140): rx_reservar_envio (cópia do sql/022);
--- Quem usa: workflows 04 (rx_central), 14 e 28 (rx_reservar_envio), 26 (rx_api_autorizar), 29 (rx_painel) e 41
+--   7) publicação (#144; DEC-141): rx_publicacao guarda o último commit publicado e devolve os SQL já aplicados;
+-- Quem usa: workflows 00 (rx_publicacao), 04 (rx_central), 14 e 28 (rx_reservar_envio), 26 (rx_api_autorizar), 29 (rx_painel) e 41
 --   (rx_resend_assinatura).
 -- Pode rodar de novo sem problema: CREATE OR REPLACE, ADD COLUMN IF NOT EXISTS, CREATE TABLE IF NOT EXISTS e DROP TRIGGER IF
 --   EXISTS antes de CREATE TRIGGER.
@@ -784,3 +785,30 @@ BEGIN
   RETURN FOUND;
 END $$;
 COMMENT ON TABLE clinica_ultimo_envio IS 'Quando a clínica mandou a última mensagem iniciada por ela (relacionamento, API): nunca duas com menos de 90 s (rx_reservar_envio, sql/060, DEC-140).';
+
+-- ============================================================ 7) publicação: o último commit publicado e só os SQL que faltam (#144, DEC-141)
+
+-- O workflow 00 (só com o DEPLOY_TOKEN e a prova do GitHub de que vem da main) responde dois pedidos da Action
+-- "Publicar no banco e no n8n", além do SQL de sempre:
+--   estado: o último commit publicado com sucesso e os SQL já aplicados (nome e resumo md5), para a Action mandar só os
+--     SQL que faltam e publicar os workflows que mudaram desde aquele commit (o que ficou para trás numa publicação que
+--     falhou entra na seguinte);
+--   publicado: grava o commit, só depois de todas as etapas darem certo.
+-- O commit fica em estado_workflows ('00_publicacao', 'ultimo_commit'), com a data.
+CREATE OR REPLACE FUNCTION rx_publicacao(p_token text, p_acao text, p_commit text) RETURNS text LANGUAGE plpgsql AS $$
+BEGIN
+  IF COALESCE(p_token, '') = '' OR NOT EXISTS (SELECT 1 FROM config_segredos WHERE nome = 'deploy_token' AND valor = p_token) THEN
+    RAISE EXCEPTION 'Token de publicação inválido (confira o secret DEPLOY_TOKEN no GitHub).';
+  END IF;
+  IF p_acao = 'estado' THEN
+    RETURN jsonb_build_object(
+      'ultimo_commit', (SELECT valor->>'commit' FROM estado_workflows WHERE workflow = '00_publicacao' AND chave = 'ultimo_commit'),
+      'aplicados', (SELECT COALESCE(jsonb_object_agg(arquivo, hash), '{}'::jsonb) FROM deploy_sql))::text;
+  ELSIF p_acao = 'publicado' THEN
+    IF COALESCE(p_commit, '') !~ '^[0-9a-f]{40}$' THEN RAISE EXCEPTION 'Commit inválido.'; END IF;
+    INSERT INTO estado_workflows (workflow, chave, valor, atualizado_em) VALUES ('00_publicacao', 'ultimo_commit', jsonb_build_object('commit', p_commit), now())
+    ON CONFLICT (workflow, chave) DO UPDATE SET valor = EXCLUDED.valor, atualizado_em = now();
+    RETURN 'gravado';
+  END IF;
+  RAISE EXCEPTION 'Pedido de publicação inválido.';
+END $$;

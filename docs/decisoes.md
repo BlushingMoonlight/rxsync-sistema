@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-141**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-142**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -105,6 +105,7 @@ correspondente.
 | [DEC-138](#dec-138) | `/email-recebido` (41): a assinatura do Resend conferida no banco, como a do Chatwoot | vigente | #71 |
 | [DEC-139](#dec-139) | Clientes e painel: um aviso por formulário e go-live, e-mails que falham avisam, e-mail e telefones conferidos, IP pelo proxy e limites com trava | vigente | #160 |
 | [DEC-140](#dec-140) | Regras repetidas: nome com acento continua (P5), intervalo de 90 s num lugar só e as cópias conferidas pelo `verificar.mjs` | vigente | #82 |
+| [DEC-141](#dec-141) | Publicação: o último commit publicado com sucesso no banco e só os SQL que faltam | vigente | #144 |
 | **Documentos legais, preços e projetos** | | | |
 | [DEC-047](#dec-047) | Como mudar a Política e os Termos | vigente (completada pela DEC-107) | L1, L2, L3, A13 |
 | [DEC-107](#dec-107) | Termos novos para quem já é cliente: aceite no painel, com data e IP | vigente (completada pela DEC-113) | #74 |
@@ -3284,6 +3285,26 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** P5 (decisão do `sql/026`).
 - **Origem:** #82; respostas do Jean de 22/10/2026 (pergunta 18). PR 1 de 22/10/2026.
 - **Mapa:** [atendimento](mapa/atendimento.md), [banco](mapa/banco.md), [clientes](mapa/clientes.md)
+
+### DEC-141
+**Publicação: o último commit publicado com sucesso no banco e só os SQL que faltam**
+- **Data:** 22/10/2026.
+- **Decisão (`sql/060`, workflow 00, `publicar.yml`, `scripts/publicacao.mjs`, `scripts/n8n_00.mjs`, `scripts/aplicar_sql.mjs`):**
+  - o workflow 00, só com o `DEPLOY_TOKEN` e a prova do GitHub de que vem da `main` (DEC-106), responde também a dois
+    pedidos da Action: `estado` (o último commit publicado com sucesso e os SQL já aplicados, nome e md5) e `publicado`
+    (grava o commit; `rx_publicacao`, em `estado_workflows`, `00_publicacao`);
+  - a Action lê o estado no começo, lista os workflows que mudaram **desde o último commit publicado** (o que ficou
+    para trás numa publicação que falhou entra na seguinte; o "Run workflow" sem "todos" também passa a publicar) e manda
+    ao 00 **só os SQL que faltam** (o que mudou depois de aplicado só avisa); a etapa 4, a última, grava o commit;
+  - sem o estado (o 00 antigo, na primeira publicação depois deste PR, ou fora do ar), tudo continua como antes.
+- **Por quê:** a publicação usava só o push atual: uma etapa que falhava deixava workflows para trás (18/10/2026, #142 e
+  #143), e cada publicação mandava todos os SQL de novo (DEC-122) (#144).
+- **Descartado:** uma tag no GitHub (a Action só lê o repositório, #97); guardar no próprio repositório (um commit do
+  robô a cada publicação).
+- **Situação:** vigente. Completa a DEC-106 e a DEC-122.
+- **Código antigo:** —
+- **Origem:** #144; respostas do Jean de 22/10/2026 (pergunta 20). PR 1 de 22/10/2026.
+- **Mapa:** [sistema](mapa/sistema.md)
 
 ---
 

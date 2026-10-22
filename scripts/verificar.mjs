@@ -688,10 +688,14 @@ if (/DELETE FROM pacientes_exclusoes/.test(ultimaFuncao('rx_clinica_apagar'))) e
 {
   const z = lidos.find(x => /^00 - /.test(x.w.name));
   if (z) {
-    const origem = Object.entries(z.w.connections || {}).filter(([, v]) => JSON.stringify(v).includes('"node":"Aplicar no banco"')).map(([k, v]) => [k, v.main.findIndex(s => (s || []).some(c => c.node === 'Aplicar no banco'))]);
+    // Desde o sql/060 (#144, DEC-141): "Veio da main?" (verdadeira) → "É pedido da publicação?" → "Responder à publicação"
+    // (saída verdadeira) ou "Aplicar no banco" (saída falsa). Nenhum dos dois pode vir de outro lugar.
+    const vem = alvo => Object.entries(z.w.connections || {}).filter(([, v]) => JSON.stringify(v).includes('"node":"' + alvo + '"')).map(([k, v]) => [k, v.main.findIndex(s => (s || []).some(c => c.node === alvo))]);
     const conf = z.w.nodes.find(n => n.name === 'Conferir origem');
-    if (JSON.stringify(origem) !== '[["Veio da main?",0]]' || !conf || !/refs\/heads\/main/.test(conf.parameters.jsCode) || !/publicar\.yml/.test(conf.parameters.jsCode) || !/subtle\.verify\(/.test(conf.parameters.jsCode))
-      erro(`${z.f}: o "Aplicar no banco" só pode vir do "Veio da main?" (saída verdadeira), depois do "Conferir origem" com a assinatura do GitHub, a main e o publicar.yml (DEC-106)`);
+    if (JSON.stringify(vem('É pedido da publicação?')) !== '[["Veio da main?",0]]' || JSON.stringify(vem('Aplicar no banco')) !== '[["É pedido da publicação?",1]]'
+        || JSON.stringify(vem('Responder à publicação')) !== '[["É pedido da publicação?",0]]'
+        || !conf || !/refs\/heads\/main/.test(conf.parameters.jsCode) || !/publicar\.yml/.test(conf.parameters.jsCode) || !/subtle\.verify\(/.test(conf.parameters.jsCode))
+      erro(`${z.f}: o "Aplicar no banco" e o "Responder à publicação" só podem vir do "Veio da main?" (saída verdadeira), pelo "É pedido da publicação?", depois do "Conferir origem" com a assinatura do GitHub, a main e o publicar.yml (DEC-106, DEC-141)`);
   }
   const yml = fs.existsSync('.github/workflows/publicar.yml') ? fs.readFileSync('.github/workflows/publicar.yml', 'utf8') : '';
   if (yml && !/^\s*id-token:\s*write\s*$/m.test(yml)) erro('.github/workflows/publicar.yml: falta "id-token: write" (a prova do GitHub para o workflow 00, DEC-106)');

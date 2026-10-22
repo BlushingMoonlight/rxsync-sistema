@@ -41,7 +41,7 @@ flowchart LR
 | Origem | Destino | O que passa |
 |---|---|---|
 | Merge na `main` | Action "Publicar no banco e no n8n" | Roda quando muda algo em `n8n/` ou `sql/`. Pula só a cópia do robô (autor `rxsync-backup` e mensagem começando por `[backup]`, #96); um commit de pessoa com "[backup]" no texto é publicado. Só lê o repositório (`permissions: contents: read`, #97). |
-| Action de publicação | workflow 00 | Cada arquivo de `sql/` com o cabeçalho `X-Deploy-Token`. O banco roda só o que ainda não rodou; se um falhar, para tudo e nenhum workflow é publicado. |
+| Action de publicação | workflow 00 | Desde o PR 1 de 22/10/2026 (#144, DEC-141): primeiro o pedido `estado` (`scripts/publicacao.mjs`), que devolve o último commit publicado com sucesso e os SQL já aplicados (`rx_publicacao`); a lista de workflows compara com aquele commit (o que ficou para trás numa publicação que falhou entra na seguinte; o "Run workflow" sem "todos" também), e só os SQL que faltam vão ao 00, cada um com o cabeçalho `X-Deploy-Token` e a prova do GitHub. O banco roda só o que ainda não rodou; se um falhar, para tudo e nenhum workflow é publicado. No fim, a etapa 4 grava o commit (pedido `publicado`, em `estado_workflows`, `00_publicacao`). Sem o estado (00 antigo ou fora do ar), faz como antes: o push atual e todos os SQL. Teste: `node scripts/testar_publicacao.mjs`. |
 | workflow 00 | Postgres | `rx_aplicar_sql(token, arquivo, conteúdo)`: confere o token em `config_segredos`, roda o arquivo numa transação e anota em `deploy_sql` (devolve aplicado, já aplicado ou já aplicado com conteúdo diferente). Do `sql/054` em diante, o arquivo começa com `SET LOCAL lock_timeout = '5s'`: se outra transação segurar uma tabela dele, falha em 5 segundos (a publicação fica vermelha; é só rodar de novo) em vez de travar a agenda ou o cadastro (DEC-122). |
 | Action de publicação | API do n8n | Atualiza os workflows alterados (achados pelo `id`, ou pelo nome) e religa os que estão ativos. Sub-workflow chamado pelo nome (`nome:NN - Área - Nome` no nó "Executar workflow", como o 54 no 04): o chamado é publicado **e ligado** antes e o nome vira o código real (`n8n_api.mjs`); se o nome não existir ou existir duas vezes no n8n, aquele workflow não é publicado. Se o sub-workflow falhar, quem o chama não é mexido (fica com a versão do ar); no fim, quem chama e ficou desligado no n8n é religado. Se o n8n recusar ligar, a mensagem diz que o workflow ficou DESLIGADO (DEC-080). |
 | Action "Cópia diária" | API do n8n → pasta `n8n/` | Às 6h, ou quando muda `.github/backup-agora`, copia todos os workflows para a `main` (commit `[backup]`). Apaga o arquivo de workflow que sumiu do n8n. |
@@ -134,10 +134,9 @@ Só anotações.
    #142 parou por isso); o 00 confere a assinatura pelo `globalThis.crypto.subtle`. Se o Web Crypto faltar, o 00 **não
    trava**: aceita só com o `DEPLOY_TOKEN` (como antes do #142) e o Telegram avisa uma vez por dia (marca em
    `estado_workflows`, `00_aviso`).
-7. **A publicação manda todos os SQL de novo** (visto no #165, DEC-122). O `scripts/aplicar_sql.mjs` manda ao 00, um por um,
-   todos os arquivos de `sql/`. No #165, cada "já estava aplicado" levou de 2 a 21 segundos (lentidão do n8n naquele dia);
-   no #166, os 54 arquivos levaram 50 s, cerca de 1 s cada. Nada fica travado, mas a espera cresce a cada SQL. Mandar só
-   os que ainda não estão no `deploy_sql` está na #144.
+7. **A primeira publicação depois do PR 1 de 22/10/2026 ainda manda todos os SQL** (DEC-141): o 00 antigo não conhece o
+   pedido `estado`, então a Action faz como antes; da segunda em diante, só os SQL que faltam vão e a lista de
+   workflows compara com o último commit publicado com sucesso.
 
 **Prazo das execuções do n8n no servidor (J-39, #98).** Só o Jean faz, no Dokploy:
 1. Dokploy › o projeto da RXSync › o serviço do **n8n** › aba **Environment**.
