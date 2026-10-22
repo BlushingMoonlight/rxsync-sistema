@@ -8,17 +8,18 @@
 --   3) formulário de demonstração (41): o limite de 30 por hora conferido antes do aviso (rx_central_pedido_conferir, W-04);
 --   4) registro da demonstração do Dr. André (42): IP só resumido (demo_ip_resumo; os antigos também), limites por
 --      aparelho e do total (W-03), e o prazo de 90 dias depois do último uso (demo_limpar, que o 03 chama; #99);
+--   5) prazos que faltavam, todos no 03: equipe removida e convites vencidos (rx_painel_limpar, N-03), pedidos de reenviar
+--      o link (S-09) e pacientes_exclusoes 5 anos depois do fim do contrato (rx_limpeza_prazos, S-07);
 --   6) fim do contrato (#67, N-05; DEC-131): o painel abre nos 15 dias só para baixar e sair (rx_painel_so_baixar,
 --      rx_painel_aberto e rx_painel, cópias do sql/042 e do sql/051); a Central pede o envio das conversas ao e-mail do
 --      cadastro (tabela conversas_envios, rx_central_conversas_enviar, rx_conversas_pegar e rx_conversas_resultado; a ação
 --      conversas_enviar entra na rx_central e na rx_central_niveis, cópias do sql/056); o 31 monta e envia;
---   7) Central: um pedido de código por vez (rx_central_preparar, cópia do sql/028; S-04);
---   5) prazos que faltavam, todos no 03: equipe removida e convites vencidos (rx_painel_limpar, N-03), pedidos de reenviar
---      o link (S-09) e pacientes_exclusoes 5 anos depois do fim do contrato (rx_limpeza_prazos, S-07);
--- Quem usa: workflow 04 (Central), e os outros citados em cada parte.
+--   7) Central: um pedido de código por vez (rx_central_preparar, cópia do sql/028; S-04).
+-- Quem usa: workflows 03, 04, 29, 31, 40, 41 e 42 (cada um na sua parte).
 -- Pode rodar de novo sem problema: CREATE OR REPLACE, ADD COLUMN IF NOT EXISTS e CREATE TABLE IF NOT EXISTS.
 -- Funções copiadas (um SQL futuro que mexer nelas parte desta versão; só os trechos marcados "sql/059" mudam):
---   rx_central_tela_funil (sql/027); demo_gravar_eventos, demo_salvar e demo_ler (sql/025); rx_painel_limpar e rx_painel (sql/051); rx_painel_aberto (sql/042); rx_central e rx_central_niveis (sql/056); rx_central_preparar (sql/028).
+--   rx_central_tela_funil (sql/027); demo_gravar_eventos, demo_salvar e demo_ler (sql/025); rx_painel_limpar e rx_painel
+--   (sql/051); rx_painel_aberto (sql/042); rx_central e rx_central_niveis (sql/056); rx_central_preparar (sql/028).
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 SET client_min_messages = warning;
