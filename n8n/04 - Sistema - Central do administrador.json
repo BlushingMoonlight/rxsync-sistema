@@ -237,9 +237,10 @@
       ],
       "parameters": {
         "chatId": "8929477057",
-        "text": "={{ $json.r.codigo_telegram }}",
+        "text": "={{ String($json.r.codigo_telegram).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').slice(0, 4000).replace(/&[a-z]*$/, '') }}",
         "additionalFields": {
-          "appendAttribution": false
+          "appendAttribution": false,
+          "parse_mode": "HTML"
         }
       },
       "credentials": {
@@ -334,9 +335,10 @@
       ],
       "parameters": {
         "chatId": "8929477057",
-        "text": "={{ $json.telegram }}",
+        "text": "={{ String($json.telegram).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').slice(0, 4000).replace(/&[a-z]*$/, '') }}",
         "additionalFields": {
-          "appendAttribution": false
+          "appendAttribution": false,
+          "parse_mode": "HTML"
         }
       },
       "credentials": {

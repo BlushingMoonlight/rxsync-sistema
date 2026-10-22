@@ -1,0 +1,33 @@
+{
+  "_sobre": "Workflow 04 (#179): o nome da clínica com _, *, < e & entra no aviso do Telegram (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -c \"UPDATE cadastro SET nome_exibicao = 'Clínica Ana_Souza <1> & *2*' WHERE cliente_id = 'CLI-TESTE-ESS'\"). Esperado: o \"Avisar no Telegram\" manda em HTML com o nome escapado.",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "cliente_editar_empresa",
+        "dados": {
+          "cliente_id": "CLI-TESTE-ESS",
+          "campos": {
+            "cnpj": "44.555.666/0001-81",
+            "email": "NOVO@exemplo.com"
+          },
+          "confirmacao": "CONFIRMAR"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true,
+  "_espera": [
+    "📨 Avisar no Telegram: ✏️ Central RXSync: empresa de Clínica Ana_Souza &lt;1&gt; &amp; *2* (CLI-TESTE-ESS) mudou"
+  ],
+  "_nao_espera": [
+    "FALHOU"
+  ]
+}

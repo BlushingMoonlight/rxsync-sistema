@@ -1,0 +1,61 @@
+{
+  "_sobre": "Workflow 02 (#179): texto com _, *, < e & em cada categoria. Antes, sem parse_mode, o n8n mandava em Markdown e o Telegram recusava o _ e o * sem par (no bot e no reserva). Agora vai em HTML com o texto escapado: cada bot manda, sem passar pelo reserva.",
+  "_espera": [
+    "📨 Bot Vendas: Aviso ana_souza@exemplo.com · 1 &lt; 2 &amp; *x*",
+    "📨 Bot Clientes: Aviso ana_souza@exemplo.com · 1 &lt; 2 &amp; *x*",
+    "📨 Bot Financeiro: Aviso ana_souza@exemplo.com · 1 &lt; 2 &amp; *x*",
+    "📨 Bot Alertas: Aviso ana_souza@exemplo.com · 1 &lt; 2 &amp; *x*",
+    "📨 Bot Suporte: Aviso ana_souza@exemplo.com · 1 &lt; 2 &amp; *x*",
+    "📨 Bot Painel: Aviso ana_souza@exemplo.com · 1 &lt; 2 &amp; *x*",
+    "📨 Bot Sistema: Aviso ana_souza@exemplo.com · 1 &lt; 2 &amp; *x*"
+  ],
+  "_nao_espera": [
+    "FALHOU",
+    "Bot reserva"
+  ],
+  "inicio": "Receber aviso",
+  "itens": [
+    {
+      "body": {
+        "categoria": "vendas",
+        "texto": "Aviso ana_souza@exemplo.com · 1 < 2 & *x*\n\nSegunda linha <b>não é tag</b> & _y_"
+      }
+    },
+    {
+      "body": {
+        "categoria": "clientes",
+        "texto": "Aviso ana_souza@exemplo.com · 1 < 2 & *x*\n\nSegunda linha <b>não é tag</b> & _y_"
+      }
+    },
+    {
+      "body": {
+        "categoria": "financeiro",
+        "texto": "Aviso ana_souza@exemplo.com · 1 < 2 & *x*\n\nSegunda linha <b>não é tag</b> & _y_"
+      }
+    },
+    {
+      "body": {
+        "categoria": "alertas",
+        "texto": "Aviso ana_souza@exemplo.com · 1 < 2 & *x*\n\nSegunda linha <b>não é tag</b> & _y_"
+      }
+    },
+    {
+      "body": {
+        "categoria": "suporte",
+        "texto": "Aviso ana_souza@exemplo.com · 1 < 2 & *x*\n\nSegunda linha <b>não é tag</b> & _y_"
+      }
+    },
+    {
+      "body": {
+        "categoria": "painel",
+        "texto": "Aviso ana_souza@exemplo.com · 1 < 2 & *x*\n\nSegunda linha <b>não é tag</b> & _y_"
+      }
+    },
+    {
+      "body": {
+        "categoria": "sistema",
+        "texto": "Aviso ana_souza@exemplo.com · 1 < 2 & *x*\n\nSegunda linha <b>não é tag</b> & _y_"
+      }
+    }
+  ]
+}
