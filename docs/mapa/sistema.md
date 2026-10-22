@@ -124,25 +124,24 @@ Só anotações.
    21 workflows; os que chamam a Evolution de verdade são o 05, 10, 12, 13, 23, 25, 31 e 54 (N-09). Na prospecção, só o
    54 usa a chave geral (DEC-071).
 3. **Limpezas fora do 03.** O mini teste (90 dias) é apagado pelo próprio 40, a cada teste novo, e não pelo 03. Se o
-   site parar de receber testes, os antigos não saem.
-4. **Limpezas do 03 em paralelo, sem "continuar se falhar".** Se uma das limpezas antigas falhar, as que vêm depois podem
-   não rodar. A da Central tem "continuar se falhar".
-5. **O `aplicar-sql` e o `notificar-github` ainda usam o mesmo `DEPLOY_TOKEN`** (#95). Separar e trocar o token é passo
+   site parar de receber testes, os antigos não saem. (Desde o PR 1 de 22/10/2026, toda etapa do 03 que falha avisa em
+   Alertas e as outras seguem, DEC-134.)
+4. **O `aplicar-sql` e o `notificar-github` ainda usam o mesmo `DEPLOY_TOKEN`** (#95). Separar e trocar o token é passo
    manual do Jean (segredo no GitHub e `config_segredos` no banco), com o roteiro no README ("Trocar o DEPLOY_TOKEN").
    Até lá, quem tiver o token ainda não aplica SQL sem a prova do GitHub (DEC-106), e cada tentativa errada avisa.
-6. **A prova do GitHub depende do Web Crypto no n8n** (DEC-108). O n8n não libera `require('crypto')` (a publicação do
+5. **A prova do GitHub depende do Web Crypto no n8n** (DEC-108). O n8n não libera `require('crypto')` (a publicação do
    #142 parou por isso); o 00 confere a assinatura pelo `globalThis.crypto.subtle`. Se o Web Crypto faltar, o 00 **não
    trava**: aceita só com o `DEPLOY_TOKEN` (como antes do #142) e o Telegram avisa uma vez por dia (marca em
    `estado_workflows`, `00_aviso`).
-7. **A primeira publicação depois do PR 1 de 22/10/2026 ainda manda todos os SQL** (DEC-141): o 00 antigo não conhece o
+6. **A primeira publicação depois do PR 1 de 22/10/2026 ainda manda todos os SQL** (DEC-141): o 00 antigo não conhece o
    pedido `estado`, então a Action faz como antes; da segunda em diante, só os SQL que faltam vão e a lista de
    workflows compara com o último commit publicado com sucesso.
 
 **Prazo das execuções do n8n no servidor (J-39, #98).** Só o Jean faz, no Dokploy:
-1. Dokploy › o projeto da RXSync › o serviço do **n8n** › aba **Environment**.
-2. Acrescente duas linhas: `EXECUTIONS_DATA_PRUNE=true` e `EXECUTIONS_DATA_MAX_AGE=168` (168 horas = 7 dias).
-3. **Save** e depois **Deploy** (ou Redeploy). O n8n reinicia em cerca de 1 minuto; os workflows continuam publicados.
-4. Para conferir: no n8n, aba **Executions**, as execuções com erro de mais de 7 dias somem em até 1 hora.
+   a) Dokploy › o projeto da RXSync › o serviço do **n8n** › aba **Environment**.
+   b) Acrescente duas linhas: `EXECUTIONS_DATA_PRUNE=true` e `EXECUTIONS_DATA_MAX_AGE=168` (168 horas = 7 dias).
+   c) **Save** e depois **Deploy** (ou Redeploy). O n8n reinicia em cerca de 1 minuto; os workflows continuam publicados.
+   d) Para conferir: no n8n, aba **Executions**, as execuções com erro de mais de 7 dias somem em até 1 hora.
 
 Saíram da lista em 22/10/2026 (PR 1, DEC-134): os achados de sistema da auditoria "pente fino" de 19/10 na #158
 (S-01, S-03, S-06, S-07 e S-09, e os menores: o 02 registra o aviso perdido quando o bot e o reserva falham, S-02; um
