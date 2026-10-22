@@ -136,6 +136,7 @@ bioimpedância há 29 dias. Próximo retorno daqui a 6 dias, às 14h. Os outros 
 13. **Cobrança:** "(nunca em reais)" no manual e "o excedente entra na cobrança do mês" no consumo e no Registro da IA soavam estranhos para o médico; o último passo do fluxograma do consumo ("Cobrado à parte…") não era uma etapa. Agora fica só a frase do consumo (DEC-127) e o `verificar_site.mjs` barra "nunca em reais", "excedente" e "entra na cobrança".
 14. **Textos desatualizados depois do #74:** o assistente do app dizia que a pergunta ia "para o registro de uso da demonstração" (agora: Registro da IA e créditos); o item 48 do escopo citava só 5 fluxogramas (agora os 8); os itens 14 e 16 prometiam "nota" e "frequência", que a demo não tem.
 
+## Pontos de atenção
 
 - **Política:** o "Quero conversar" saiu da demonstração (`rxsync` #72). A Política v17 ainda cita o recado do "Quero conversar" como algo que pode ser enviado. Não há dado novo; a Política só descreve uma possibilidade a mais. Ajustar o texto na próxima versão da Política, com a sua aprovação.
 - **IA simulada:** nenhuma IA de verdade é chamada; as respostas saem de `dados.js` e do manual. As perguntas das IAs vão no evento "pergunta" que já existia, com `chat` = `ia`, `personal`, `whatsapp` ou `central` (o 43 guarda o detalhe como veio; a Central › Marketing › Demonstrações mostra o nome de cada chat). As respostas, o registro da IA e o consumo ficam só na memória da página.
