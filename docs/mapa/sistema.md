@@ -145,8 +145,10 @@ Só anotações.
 3. **Save** e depois **Deploy** (ou Redeploy). O n8n reinicia em cerca de 1 minuto; os workflows continuam publicados.
 4. Para conferir: no n8n, aba **Executions**, as execuções com erro de mais de 7 dias somem em até 1 hora.
 
-**Auditoria "pente fino" de 19/10/2026** (cruzamentos de 20 e 21/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118), na #158 (P2, com a Política v18):
-- e os menores: S-02, S-04, S-05 e S-08.
+Saíram da lista em 22/10/2026 (PR 1, DEC-134): os achados de sistema da auditoria "pente fino" de 19/10 na #158
+(S-01, S-03, S-06, S-07 e S-09, e os menores: o 02 registra o aviso perdido quando o bot e o reserva falham, S-02; um
+pedido de código da Central por vez, S-04; o "Chamar simulador (52)" do 04 continua se falhar, S-05; o `/central-github`
+do 05 responde 401 e avisa em Alertas com token errado, S-08). Fica a Política v18 (PR 2).
 
 ## Decisões
 

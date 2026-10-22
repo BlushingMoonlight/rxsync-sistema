@@ -180,7 +180,8 @@
       "parameters": {
         "httpMethod": "POST",
         "path": "central-github",
-        "options": {}
+        "options": {},
+        "responseMode": "responseNode"
       }
     },
     {
@@ -261,6 +262,78 @@
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "e1384f12-f376-4824-a4e6-db31a261bc70",
+      "name": "Notificar (token errado)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        660,
+        640
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "alertas"
+            },
+            {
+              "name": "texto",
+              "value": "={{ '⚠️ Coleta da Central (/central-github, workflow 05) RECUSADA: token errado ou ausente.\\nDe onde veio: ' + String((($('Webhook (GitHub)').first().json.headers || {})['x-forwarded-for'] || ($('Webhook (GitHub)').first().json.headers || {})['x-real-ip'] || '?')).split(',')[0].trim().slice(0, 60) + '\\nSe não foi o GitHub, o token pode ter vazado (troca no README, \"Trocar o DEPLOY_TOKEN\").' }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "id": "139e97dc-f6a0-4e79-bbca-7b3958167319",
+      "name": "Responder (ok)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        880,
+        440
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "f8b33df5-3e71-4ef4-a370-09ed9f56d757",
+      "name": "Responder (token errado)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        880,
+        640
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false }) }}",
+        "options": {
+          "responseCode": 401
         }
       }
     }
@@ -348,6 +421,35 @@
         [
           {
             "node": "Gravar dados do GitHub",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notificar (token errado)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar dados do GitHub": {
+      "main": [
+        [
+          {
+            "node": "Responder (ok)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notificar (token errado)": {
+      "main": [
+        [
+          {
+            "node": "Responder (token errado)",
             "type": "main",
             "index": 0
           }

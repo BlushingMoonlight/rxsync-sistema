@@ -305,8 +305,8 @@ Essencial (DEC-102).
 |---|---|---|---|---|---|---|---|
 | 6.51 | Foto do dia | Números do dia em `indicadores_dia` (25 meses) | 05 (23h50) · `rx_central_foto_dia` | rotina | — | ✅ | DEC-053 |
 | 6.52 | WhatsApp das clínicas | `connectionState` a cada 10 min | 05 · `central_whatsapp` | rotina | — | ✅ | DEC-060 |
-| 6.53 | GitHub | Actions, Issues por prioridade, PRs | Action `central.yml` → 05 `/central-github` | rotina | — | ✅ | DEC-060 · #158 (S-08) |
-| 6.54 | Avisos sem o texto | Categoria, tipo e clínica de cada aviso do Telegram | 02 → `central_avisos` | rotina | — | ✅ | DEC-055 · #158 (S-02), #179 |
+| 6.53 | GitHub | Actions, Issues por prioridade, PRs | Action `central.yml` → 05 `/central-github` | rotina | — | ✅ | DEC-060, DEC-134 |
+| 6.54 | Avisos sem o texto | Categoria, tipo e clínica de cada aviso do Telegram | 02 → `central_avisos` | rotina | — | ✅ (o aviso perdido aparece como "aviso_perdido") | DEC-055, DEC-129, DEC-134 |
 | 6.55 | Falhas sem a mensagem | Workflow, nó e execução | 01 → `central_falhas` | rotina | — | ✅ | DEC-056 |
 | 6.56 | Pedidos ao Asaas | Fila executada pelo 31 a cada 15 min | `central_pedidos_asaas` | rotina | — | 🟡 (sandbox) | DEC-064 · #66 |
 | 6.57 | E-mail à clínica | Só para o e-mail do cadastro | 04 "Mandar e-mail à clínica" (Resend) | — | — | ✅ | DEC-065 |
@@ -464,7 +464,7 @@ flowchart LR
 | C-09 | Asaas da clínica | 32 | `POST /asaas-clinica?c=` | token por clínica (resumo no banco) | ⬜ id do pagamento | 401 / 503 (o Asaas manda de novo) |
 | C-10 | Visitante | 40 | `/mini-teste-iniciar`, `/mini-teste-mensagem` | cabeçalho `x-rxsync-origem` + CORS (não prova nada, W-07) + limites | 🟧 WhatsApp, clínica, profissionais, conversa | devolve a mensagem gasta; teto do dia avisa |
 | C-11 | 40 | OpenAI | API | mesma chave do 10 | 🟧 conversa do teste | idem |
-| C-12 | 40 | 02 (Vendas) | `/notificar` | headerAuth | ⬜ só especialidade, origem e se agendou (DEC-134) | aviso perdido sem alerta (S-02, #179) |
+| C-12 | 40 | 02 (Vendas) | `/notificar` | headerAuth | ⬜ só especialidade, origem e se agendou (DEC-134) | aviso perdido registrado na Central (DEC-134) |
 | C-13 | Visitante | 41 | `/formulario-site` | cabeçalho + CORS | 🟧 nome, clínica, e-mail, WhatsApp | aviso "não foi guardado" |
 | C-14 | Resend | 41 | `/email-recebido` | **nenhuma** (só busca pelo `email_id`) | 🟧 corpo do e-mail recebido | — (#71) |
 | C-15 | Site da AVX | 41 | `/formulario-avx` | cabeçalho `x-avx-origem` + campo escondido | 🟧 nome, e-mail, telefone, mensagem (só Telegram) | o aviso se perde sem alerta (DEC-128) |
@@ -485,14 +485,14 @@ flowchart LR
 | C-30 | 12 | Reservio | API | token cifrado no banco | 🟥 nome, telefone, horário | integração "erro" + Alertas |
 | C-31 | `conta-excluir.html` | 29 | `/painel-entrada` | link de 24 h (só o SHA-256 no banco) | 🟨 IP, navegador | conta como tentativa errada |
 | C-32 | Médico convidado | 43 | `/demonstracao` | código do link (16 letras) + origem | 🟨 aparelho, IP resumido; o que escreveu nos chats | `indisponivel`; 1 alerta por hora |
-| C-33 | 43, 41, 20… | 02 | `/notificar` | headerAuth (chave da Evolution, #146) | 🟧 clínica (sem paciente nem mini teste desde o `sql/059`, DEC-134) | bot reserva; depois se perde (S-02) |
+| C-33 | 43, 41, 20… | 02 | `/notificar` | headerAuth (chave da Evolution, #146) | 🟧 clínica (sem paciente nem mini teste desde o `sql/059`, DEC-134) | bot reserva; se os dois falham, a Central registra "aviso_perdido" (DEC-134) |
 | C-34 | Qualquer falha | 01 | gatilho de erro | n8n | ⬜ workflow, nó, erro (a mensagem pode ter dado) | bot reserva, e-mail |
 | C-35 | Central | 04 | `/central` | sessão `x-rxsync-sessao` (senha + código ou aparelho lembrado) + nível no banco | 🟧 dados de clientes; 🟨 IP | "o banco não respondeu" + Telegram |
 | C-36 | 04 | Telegram | direto, chat fixo | "Telegram account" | ⬜ código de 6 dígitos, aviso de entrada | o código é cancelado |
 | C-37 | 04 | 52, 53, 54 | executar workflow | `callerPolicy` só o 04 | ⬜ só o número do pedido | a tela mostra o erro |
 | C-38 | 04 | Resend | API | "Resend" | 🟧 e-mail à clínica | Telegram + "o e-mail não saiu" |
 | C-39 | 05 | Evolution | `connectionState` | chave geral | ⬜ | — |
-| C-40 | Action `central.yml` | 05 | `/central-github` | `x-deploy-token` | ⬜ títulos das P1 | 200 sem aviso (S-08) |
+| C-40 | Action `central.yml` | 05 | `/central-github` | `x-deploy-token` | ⬜ títulos das P1 | token errado: 401 e aviso em Alertas (DEC-134) |
 | C-41 | Action "Publicar" | 00 | `/aplicar-sql` | token + prova OIDC | ⬜ SQL | publicação vermelha |
 | C-42 | Actions | 02 | `/notificar-github` | token | ⬜ | — |
 | C-43 | 50 | SerpAPI | API | "SerpAPI account" | 🟧 dados públicos de negócios | 1 alerta por hora |

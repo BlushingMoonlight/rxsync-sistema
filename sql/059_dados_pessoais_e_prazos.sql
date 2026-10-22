@@ -12,12 +12,13 @@
 --      rx_painel_aberto e rx_painel, cópias do sql/042 e do sql/051); a Central pede o envio das conversas ao e-mail do
 --      cadastro (tabela conversas_envios, rx_central_conversas_enviar, rx_conversas_pegar e rx_conversas_resultado; a ação
 --      conversas_enviar entra na rx_central e na rx_central_niveis, cópias do sql/056); o 31 monta e envia;
+--   7) Central: um pedido de código por vez (rx_central_preparar, cópia do sql/028; S-04);
 --   5) prazos que faltavam, todos no 03: equipe removida e convites vencidos (rx_painel_limpar, N-03), pedidos de reenviar
 --      o link (S-09) e pacientes_exclusoes 5 anos depois do fim do contrato (rx_limpeza_prazos, S-07);
 -- Quem usa: workflow 04 (Central), e os outros citados em cada parte.
 -- Pode rodar de novo sem problema: CREATE OR REPLACE, ADD COLUMN IF NOT EXISTS e CREATE TABLE IF NOT EXISTS.
 -- Funções copiadas (um SQL futuro que mexer nelas parte desta versão; só os trechos marcados "sql/059" mudam):
---   rx_central_tela_funil (sql/027); demo_gravar_eventos, demo_salvar e demo_ler (sql/025); rx_painel_limpar e rx_painel (sql/051); rx_painel_aberto (sql/042); rx_central e rx_central_niveis (sql/056).
+--   rx_central_tela_funil (sql/027); demo_gravar_eventos, demo_salvar e demo_ler (sql/025); rx_painel_limpar e rx_painel (sql/051); rx_painel_aberto (sql/042); rx_central e rx_central_niveis (sql/056); rx_central_preparar (sql/028).
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 SET client_min_messages = warning;
@@ -908,5 +909,57 @@ EXCEPTION WHEN others THEN
   PERFORM rx_central_registrar('erro_interno', jsonb_build_object('acao', p_acao, 'sqlstate', SQLSTATE), v_ip, v_nav, v_sessao);
   RETURN jsonb_build_object('resposta', jsonb_build_object('ok', false, 'mensagem', 'Não consegui completar (erro interno ' || SQLSTATE || ').'),
     'telegram', '⚠️ Central RXSync: erro interno na ação "' || p_acao || '" (código ' || SQLSTATE || ').');
+END $$;
+
+
+-- ============================================================ 7) menores da #158 (S-04; os outros são nos workflows 02, 04 e 05)
+
+-- rx_central_preparar copiada do sql/028. Mudança (sql/059): a linha da Central travada no começo (S-04).
+CREATE OR REPLACE FUNCTION rx_central_preparar(p_acao text, p_sessao text, p_dados jsonb, p_ip text, p_nav text)
+RETURNS jsonb LANGUAGE plpgsql AS $$
+DECLARE
+  a central_acesso; d jsonb := COALESCE(p_dados, '{}'); r jsonb; c jsonb; v_msg text;
+  v_nav text := rx_central_nav(p_nav); v_ip text := left(COALESCE(p_ip, ''), 80);
+  v_email text := lower(btrim(COALESCE(d->>'email', '')));
+BEGIN
+  -- sql/059 (S-04): um pedido de código por vez (entrar, criar ou trocar a senha). Dois pedidos ao mesmo tempo passavam
+  -- os dois pelo limite e deixavam dois códigos valendo; agora o segundo espera o primeiro e vê o limite dele.
+  SELECT * INTO a FROM central_acesso WHERE id = 1 FOR UPDATE;
+  r := rx_central_resposta_bloqueio(v_ip);
+  IF r IS NOT NULL THEN RETURN r; END IF;
+
+  IF p_acao = 'entrar' THEN
+    IF a.senha_hash IS NULL THEN
+      RETURN jsonb_build_object('resposta', jsonb_build_object('ok', false, 'criar_senha', true,
+        'mensagem', 'A Central ainda não tem senha. Toque em "Criar senha".'));
+    END IF;
+    IF a.usuario = '' OR v_email <> a.usuario THEN RETURN rx_central_errou('email', v_ip, v_nav); END IF;
+    IF crypt(COALESCE(d->>'senha', ''), a.senha_hash) <> a.senha_hash THEN RETURN rx_central_errou('senha', v_ip, v_nav); END IF;
+    c := rx_central_novo_codigo('entrar', v_ip, v_nav);
+    RETURN jsonb_build_object('desafio', c->>'desafio',
+      'codigo_telegram', '🔐 Central RXSync: código de entrada ' || (c->>'codigo') || ' (vale 10 minutos).' || E'\n'
+        || 'Pedido de ' || COALESCE(NULLIF(v_nav, ''), 'aparelho ?') || ' · IP ' || COALESCE(NULLIF(v_ip, ''), '?')
+        || E'\n\n' || 'Não passe este código a ninguém. Se não foi você, alguém sabe a sua senha: troque-a em "Esqueci a senha".');
+
+  ELSIF p_acao = 'senha_pedir' THEN
+    v_msg := rx_central_senha_limite();
+    IF v_msg IS NOT NULL THEN
+      RETURN jsonb_build_object('resposta', jsonb_build_object('ok', false, 'mensagem', v_msg));
+    END IF;
+    IF a.usuario = '' OR v_email <> a.usuario THEN
+      -- Conta como tentativa errada, mas responde igual ao e-mail certo (com um desafio que não vale nada).
+      r := rx_central_errou('email', v_ip, v_nav);
+      IF r ? 'telegram' THEN RETURN r; END IF;
+      RETURN jsonb_build_object('resposta', jsonb_build_object('ok', true, 'desafio', rx_central_sorteio(24),
+        'mensagem', rx_central_msg_codigo('senha')));
+    END IF;
+    c := rx_central_novo_codigo('senha', v_ip, v_nav);
+    RETURN jsonb_build_object('desafio', c->>'desafio',
+      'codigo_telegram', '🔐 Central RXSync: código para ' || CASE WHEN a.senha_hash IS NULL THEN 'criar' ELSE 'trocar' END
+        || ' a senha: ' || (c->>'codigo') || ' (vale 10 minutos).' || E'\n'
+        || 'Pedido de ' || COALESCE(NULLIF(v_nav, ''), 'aparelho ?') || ' · IP ' || COALESCE(NULLIF(v_ip, ''), '?')
+        || E'\n\n' || 'Não passe este código a ninguém. Se não foi você, ignore: sem o código a senha não muda.');
+  END IF;
+  RETURN jsonb_build_object('resposta', jsonb_build_object('ok', false, 'mensagem', 'Ação inválida.'));
 END $$;
 

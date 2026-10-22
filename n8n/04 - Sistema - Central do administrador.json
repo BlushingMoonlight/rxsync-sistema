@@ -602,7 +602,8 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "id": "060cd3c7-0289-4eef-b64c-62402d088dd9",
