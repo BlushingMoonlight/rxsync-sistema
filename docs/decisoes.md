@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-127**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-128**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -156,6 +156,7 @@ correspondente.
 | [DEC-124](#dec-124) | Busca de leads a cada 30 segundos, uma rodada por vez e no máximo 1 alerta por hora com o banco fora | vigente | — |
 | [DEC-125](#dec-125) | Demonstração por link: uma demonstração genérica com o nome da clínica, o uso registrado e o Telegram com a clínica | vigente | — |
 | [DEC-126](#dec-126) | Demonstração: manual, fluxogramas e tutorial saem de uma fonte só (`manual.js`); o uso do manual vai como "escopo" | vigente | — |
+| [DEC-127](#dec-127) | Demonstração: IA do paciente, IA da central e consumo de IA, simulados e com as regras fixas | vigente | — |
 | **Pagamento das consultas** | | | |
 | [DEC-091](#dec-091) | Link de pagamento fixo, marcação de "paga" e filtro de não pagas | vigente (completada pela DEC-099) | — |
 | [DEC-092](#dec-092) | Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31 | vigente | — |
@@ -2912,6 +2913,37 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente. No `rxsync` #73; o mapa neste PR.
 - **Código antigo:** —
 - **Origem:** pedido do Jean em 21/10/2026 ("Próxima fase da demo", PR 1).
+- **Mapa:** [site](mapa/site.md), [demonstração: dados](mapa/demonstracao-dados.md)
+
+### DEC-127
+**Demonstração: IA do paciente, IA da central e consumo de IA, simulados e com as regras fixas**
+- **Data:** 22/10/2026.
+- **Decisão:**
+  - **IA simulada** (`demo/clinica/comum/ia.js`): as respostas saem dos dados de mentira e do manual (DEC-126); nenhum
+    serviço de IA é chamado. Regras fixas nas duas IAs: nunca diagnostica, nunca prescreve, nunca fala de dose (recusa e
+    leva à tela certa); sinal de alerta vai para a equipe; toda resposta e ação entram no Registro da IA;
+  - **IA do paciente ("personal"):** cobra com tato (check-in da manhã, proteína no fim da tarde, água, véspera e depois
+    da aplicação, 2 dias sem registro, parabéns); o paciente escolhe silêncio, intensidade, pausa e canal (app ou
+    WhatsApp simulado, sem número e sem marca, com consentimento e "SAIR"); o médico escolhe o que ela cobra e o tom, por
+    paciente ou para todos. Marcada "depende de parecer jurídico", como na outra demonstração;
+  - **IA da central:** assistente lateral em qualquer tela, só quando chamado; responde com "de onde veio" e o link para
+    a ficha; muda metas, recado, "visto", funções do app e a IA do paciente só depois do "Confirmar", mostrando o antes e
+    o depois; dose e prescrição: "isso é decisão sua; abra a prescrição";
+  - **consumo:** em créditos de IA, nunca em reais; mês, função, equipe × pacientes, quem mais usa e meses anteriores;
+    teto com avisos em 80% e 100% e a escolha de pausar ou continuar; "cobrado à parte, pelo uso, junto com a
+    mensalidade" (a única frase com "mensalidade" que o `verificar_site.mjs` aceita na demonstração);
+  - **nada novo ao servidor:** as perguntas vão no evento "pergunta" que já existia (`chat` = `ia`, `personal`,
+    `whatsapp` ou `central`); o resto fica na memória da página;
+  - **peso:** cada página carrega só o seu produto; o outro vem na primeira troca pela faixa.
+  - **escopo:** itens 52 a 57 (IA do paciente, personal no WhatsApp, IA da central, ações pela IA com confirmação,
+    Registro da IA e consumo de IA), iguais na Central.
+- **Por quê:** pedido do Jean (PR 2 da próxima fase da demonstração), reaproveitando as ideias da outra demonstração sem
+  os nomes, o visual nem os valores.
+- **Descartado:** chamar uma IA de verdade (custo, dados e "nada novo ao servidor"); mostrar valores em reais; logo,
+  marca ou número de WhatsApp.
+- **Situação:** vigente. No `rxsync` #74; o mapa neste PR.
+- **Código antigo:** —
+- **Origem:** pedido do Jean em 21/10/2026 ("Próxima fase da demo", PR 2).
 - **Mapa:** [site](mapa/site.md), [demonstração: dados](mapa/demonstracao-dados.md)
 
 ---
