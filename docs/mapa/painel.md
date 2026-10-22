@@ -255,7 +255,7 @@ confirmação vai para o e-mail do cadastro (cláusula 21.4); o aviso vai para o
 
 ## Pontos de atenção
 
-Só anotações; nada foi corrigido. (O antigo ponto 6, "a página decide pelo nome do plano", saiu: desde o PR #43 do
+Só anotações. (O antigo ponto 6, "a página decide pelo nome do plano", saiu: desde o PR #43 do
 site, o `autoedicao.html` trava e destrava cada recurso pelo `recursos` do `abrir`, DEC-063. O antigo ponto 8, "o chat do
 painel age como dono", saiu com a DEC-119: o 13 passa ao 24 a sessão de quem conversa, sem o token.)
 

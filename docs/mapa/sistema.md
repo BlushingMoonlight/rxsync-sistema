@@ -115,30 +115,31 @@ flowchart LR
 
 ## Pontos de atenção
 
-Só anotações; nada foi corrigido.
+Só anotações.
 
 1. **Todos os bots do Telegram mandam para o mesmo chat.** Os 10 nós "Bot ..." do 02 e os 2 do 01 usam o mesmo destino
    e, hoje, a mesma credencial "Telegram account". A separação por bot só vale depois que cada nó receber a credencial
    do bot novo (está explicado na nota do 02).
-2. **O 02 usa a credencial chamada "Evolution API" para autenticar o `/notificar`.** É só o nome da credencial
-   (cabeçalho compartilhado), mas confunde quem procura onde a Evolution é usada.
+2. **A credencial "Evolution API" é também a senha do `/notificar` e dos webhooks internos** (#146). Está em 104 nós de
+   21 workflows; os que chamam a Evolution de verdade são o 05, 10, 12, 13, 23, 25, 31 e 54 (N-09). Na prospecção, só o
+   54 usa a chave geral (DEC-071).
 3. **Limpezas fora do 03.** O mini teste (90 dias) é apagado pelo próprio 40, a cada teste novo, e não pelo 03. Se o
    site parar de receber testes, os antigos não saem.
-4. 5. 6. **Limpezas do 03 em paralelo, sem "continuar se falhar".** Se uma das limpezas antigas falhar, as que vêm depois podem
+4. **Limpezas do 03 em paralelo, sem "continuar se falhar".** Se uma das limpezas antigas falhar, as que vêm depois podem
    não rodar. A da Central tem "continuar se falhar".
-7. **O `aplicar-sql` e o `notificar-github` ainda usam o mesmo `DEPLOY_TOKEN`** (#95). Separar e trocar o token é passo
+5. **O `aplicar-sql` e o `notificar-github` ainda usam o mesmo `DEPLOY_TOKEN`** (#95). Separar e trocar o token é passo
    manual do Jean (segredo no GitHub e `config_segredos` no banco), com o roteiro no README ("Trocar o DEPLOY_TOKEN").
    Até lá, quem tiver o token ainda não aplica SQL sem a prova do GitHub (DEC-106), e cada tentativa errada avisa.
-8. **A prova do GitHub depende do Web Crypto no n8n** (DEC-108). O n8n não libera `require('crypto')` (a publicação do
+6. **A prova do GitHub depende do Web Crypto no n8n** (DEC-108). O n8n não libera `require('crypto')` (a publicação do
    #142 parou por isso); o 00 confere a assinatura pelo `globalThis.crypto.subtle`. Se o Web Crypto faltar, o 00 **não
    trava**: aceita só com o `DEPLOY_TOKEN` (como antes do #142) e o Telegram avisa uma vez por dia (marca em
    `estado_workflows`, `00_aviso`).
-9. **A publicação manda todos os SQL de novo** (visto no #165, DEC-122). O `scripts/aplicar_sql.mjs` manda ao 00, um por um,
-   todos os arquivos de `sql/`; cada "já estava aplicado" leva de 2 a 21 segundos, e a etapa passou de 4 minutos. Nada fica
-   travado (o arquivo novo leva segundos), mas a espera cresce a cada SQL. Melhoria possível (pacote 5): mandar só os que
-   ainda não estão no `deploy_sql`.
+7. **A publicação manda todos os SQL de novo** (visto no #165, DEC-122). O `scripts/aplicar_sql.mjs` manda ao 00, um por um,
+   todos os arquivos de `sql/`. No #165, cada "já estava aplicado" levou de 2 a 21 segundos (lentidão do n8n naquele dia);
+   no #166, os 54 arquivos levaram 50 s, cerca de 1 s cada. Nada fica travado, mas a espera cresce a cada SQL. Mandar só
+   os que ainda não estão no `deploy_sql` está na #144.
 
-**Auditoria "pente fino" de 19/10/2026** (cruzamento de 20/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118), na #158 (P2, com a Política v17):
+**Auditoria "pente fino" de 19/10/2026** (cruzamentos de 20 e 21/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118), na #158 (P2, com a Política v18):
 - o 12 manda o nome do paciente ao Telegram (S-01);
 - o mini teste vai inteiro ao Telegram de Vendas (W-02);
 - o 03 não avisa quando a `rx_central_limpar` ou a `rx_painel_limpar` falham (S-03);
@@ -167,6 +168,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-097](../decisoes.md#dec-097) · Entrada do painel com e-mail e senha; o link antigo para quando a clínica cria a senha
 - [DEC-106](../decisoes.md#dec-106) · Aplicar SQL só da Action da main (prova OIDC do GitHub); aviso a cada token errado
 - [DEC-108](../decisoes.md#dec-108) · Assinaturas no n8n pelo Web Crypto, sem require; sem ele, o 00 aceita só com o token e avisa
+- [DEC-119](../decisoes.md#dec-119) · Webhook do Chatwoot assinado (observar → recusar), dono conferido no Chatwoot e chat do painel com a sessão de quem conversa
 - [DEC-122](../decisoes.md#dec-122) · IA da agenda: só a própria consulta, as regras da grade no banco; SQL novo falha rápido (lock_timeout)
 - [DEC-128](../decisoes.md#dec-128) · Formulário do site da AVX pelo workflow 41: só no Telegram (categoria avx), com os dados, fora do banco e da Central
 - [DEC-129](../decisoes.md#dec-129) · Telegram em HTML com o texto escapado em todos os bots (01, 02 e 04); o 02 não guarda as execuções que dão certo

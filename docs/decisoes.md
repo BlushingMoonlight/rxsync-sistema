@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-130**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-131**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -34,11 +34,12 @@ correspondente.
 | [DEC-005](#dec-005) | Cópia nova do n8n antes de editar, pedida pelo `backup-agora` | vigente | — |
 | [DEC-006](#dec-006) | Um registro de decisões, um índice de Issues e um quadro | vigente | — |
 | [DEC-007](#dec-007) | Etiquetas: prioridade separada do assunto | vigente | — |
-| [DEC-008](#dec-008) | Todo PR que muda um fluxo atualiza o mapa | vigente | — |
+| [DEC-008](#dec-008) | Todo PR que muda um fluxo atualiza o mapa | vigente (completada pela DEC-130) | — |
 | [DEC-009](#dec-009) | A demonstração do Enterprise continua no site público | vigente | — |
 | [DEC-010](#dec-010) | O repositório `avxautomacao` fica fora da organização | substituída por DEC-128 | — |
 | [DEC-011](#dec-011) | Política v8: só o link para os Termos | vigente | — |
 | [DEC-118](#dec-118) | Auditorias em `docs/auditorias/`, Issues por grupo e cruzamento depois de cada pacote | vigente | — |
+| [DEC-130](#dec-130) | Catálogo de funcionalidades no mapa, atualizado em todo PR | vigente | — |
 | **Regras do produto** | | | |
 | [DEC-012](#dec-012) | Tudo configurável; função nova entra desligada | vigente | — |
 | [DEC-013](#dec-013) | Que plano libera cada lote | vigente | — |
@@ -46,12 +47,12 @@ correspondente.
 | [DEC-015](#dec-015) | O banco só acrescenta; SQL aplicado nunca é editado | vigente | — |
 | [DEC-016](#dec-016) | Código do paciente curto e aleatório | vigente | — |
 | [DEC-017](#dec-017) | Telefone é contato; como achar o paciente | vigente | — |
-| [DEC-018](#dec-018) | Regras de construção do workflow 10 | vigente | — |
+| [DEC-018](#dec-018) | Regras de construção do workflow 10 | vigente (completada pelas DEC-122 e DEC-123) | — |
 | [DEC-019](#dec-019) | Qual credencial do Chatwoot envia cada mensagem | vigente | E8 |
 | [DEC-020](#dec-020) | Clínica de teste interna dentro da produção | vigente | — |
 | [DEC-021](#dec-021) | Item 27 (Reservio por médico) fora do Projeto 1 | vigente | P1 e P5 (pequenos) |
 | [DEC-103](#dec-103) | Botão "Agenda por médico": o modo médicos só liga com ele; quem já usava foi ligado | vigente | #77 |
-| [DEC-104](#dec-104) | A IA dos pacientes remarca a mesma consulta (remarcar_agendamento) | vigente | #85 |
+| [DEC-104](#dec-104) | A IA dos pacientes remarca a mesma consulta (remarcar_agendamento) | vigente (completada pela DEC-122) | #85 |
 | [DEC-122](#dec-122) | IA da agenda: só a própria consulta, as regras da grade no banco; SQL novo falha rápido (lock_timeout) | vigente | #155 |
 | [DEC-123](#dec-123) | Aviso à equipe que não saiu, uma retomada por mensagem, lembrete com 3 tentativas e a mesma regra do "parar" | vigente | #156 |
 | **Relacionamento (Lote 6)** | | | |
@@ -68,13 +69,13 @@ correspondente.
 | [DEC-031](#dec-031) | Núcleo da API: chave, limites, lista fechada | vigente | A1 a A13 |
 | [DEC-032](#dec-032) | Avisos de eventos para o sistema da clínica | vigente | D10 a D15 |
 | [DEC-033](#dec-033) | Envio de mensagens pedido pela API | vigente | D16 a D22, E1 a E11 |
-| [DEC-034](#dec-034) | Números da equipe | vigente | P4 (pequenos) |
+| [DEC-034](#dec-034) | Números da equipe | vigente (completada pela DEC-119: DDD + 8) | P4 (pequenos) |
 | **Pacientes (Lote 7)** | | | |
 | [DEC-035](#dec-035) | Nome com e sem acento | vigente | P5 (Pacientes) |
 | [DEC-036](#dec-036) | Juntar e editar pacientes | vigente | P4 (Pacientes) |
 | [DEC-037](#dec-037) | Excluir paciente a pedido | vigente | P3, P6 (Pacientes) |
 | [DEC-038](#dec-038) | Fim do teste ou do contrato apaga todos os dados da clínica | vigente (as exclusões ficam, DEC-105; pedido pelo painel, DEC-114) | P7 (Pacientes, parte) |
-| [DEC-114](#dec-114) | Exclusão da conta pelo painel: link por e-mail, confirmação, limites, prova e "Baixar meus dados" | vigente | #67 (parte), #73 (parte) |
+| [DEC-114](#dec-114) | Exclusão da conta pelo painel: link por e-mail, confirmação, limites, prova e "Baixar meus dados" | vigente (completada pela DEC-121) | #67 (parte), #73 (parte) |
 | [DEC-039](#dec-039) | A API não avisa "paciente alterado" | vigente | P11 (Pacientes) |
 | [DEC-040](#dec-040) | Importação de pacientes por planilha | vigente | — |
 | [DEC-041](#dec-041) | O assistente de gestão só lê pacientes | vigente | — |
@@ -88,7 +89,7 @@ correspondente.
 | [DEC-052](#dec-052) | n8n fica no sslip.io | vigente | — |
 | [DEC-094](#dec-094) | Link de conexão do WhatsApp com prazo; limite no "reenviar" do painel | vigente (completada pela DEC-097: o código só antes do go-live) | — |
 | [DEC-097](#dec-097) | Entrada do painel com e-mail e senha; o link antigo para quando a clínica cria a senha | vigente (a equipe entra pela DEC-115) | — |
-| [DEC-115](#dec-115) | Equipe no painel: até 3 pessoas, e o que só o dono faz, conferido no banco | vigente | — |
+| [DEC-115](#dec-115) | Equipe no painel: até 3 pessoas, e o que só o dono faz, conferido no banco | vigente (completada pela DEC-119) | — |
 | [DEC-100](#dec-100) | Reservio só sincroniza clínica ativa | vigente | #68 |
 | [DEC-101](#dec-101) | Sem checagem pública de e-mail na contratação | vigente | #70 |
 | [DEC-106](#dec-106) | Aplicar SQL só da Action da main (prova OIDC do GitHub); aviso a cada token errado | vigente (completada pela DEC-108) | #95 |
@@ -99,7 +100,7 @@ correspondente.
 | [DEC-129](#dec-129) | Telegram em HTML com o texto escapado em todos os bots (01, 02 e 04); o 02 não guarda as execuções que dão certo | vigente | #179, #98 (parte) |
 | **Documentos legais, preços e projetos** | | | |
 | [DEC-047](#dec-047) | Como mudar a Política e os Termos | vigente (completada pela DEC-107) | L1, L2, L3, A13 |
-| [DEC-107](#dec-107) | Termos novos para quem já é cliente: aceite no painel, com data e IP | vigente | #74 |
+| [DEC-107](#dec-107) | Termos novos para quem já é cliente: aceite no painel, com data e IP | vigente (completada pela DEC-113) | #74 |
 | [DEC-113](#dec-113) | Termos v6 e Política v15: equipe no mesmo número, aceite no painel e Google Analytics com aceite | vigente | — |
 | [DEC-048](#dec-048) | Quem decide o preço é o servidor | vigente | — |
 | [DEC-049](#dec-049) | Projeto 1: código fechado, testes pendentes | vigente | — |
@@ -107,7 +108,7 @@ correspondente.
 | [DEC-051](#dec-051) | Prazos de guarda que o sistema aplica | vigente | A5, D14 |
 | [DEC-111](#dec-111) | Página inicial só com promessas que têm prova (auditoria de 20/10/2026) | vigente | — |
 | [DEC-112](#dec-112) | Google Analytics e chat do site só depois do aceite | vigente | — |
-| [DEC-117](#dec-117) | Site: SEO, fonte no próprio site, página inicial nova, cartões dos planos (#78) e Política v16 | vigente (entra no ar com o PR do site) | #78 |
+| [DEC-117](#dec-117) | Site: SEO, fonte no próprio site, página inicial nova, cartões dos planos (#78) e Política v16 | vigente (no ar desde o rxsync#66) | #78 |
 | **Central RXSync** | | | |
 | [DEC-053](#dec-053) | Central RXSync: o que é, o que fica fora, fases e prazos | vigente | — |
 | [DEC-054](#dec-054) | Entrada na Central: senha + código do app Senhas, primeiro acesso pelo Telegram | substituída por DEC-062 | — |
@@ -119,7 +120,7 @@ correspondente.
 | [DEC-060](#dec-060) | Coleta da Central sem credencial nova (GitHub pela Action, WhatsApp pelo 05) | vigente | — |
 | [DEC-061](#dec-061) | Pedido de demonstração: Telegram sem dados; o 41 não guarda execuções que dão certo | vigente (completada pela DEC-129: o 02 também) | — |
 | [DEC-062](#dec-062) | Entrada na Central simplificada: e-mail + senha + código no Telegram particular | vigente | — |
-| [DEC-063](#dec-063) | Recursos por clínica: o plano + liberações (rx_recursos); Enterprise não se libera | vigente | — |
+| [DEC-063](#dec-063) | Recursos por clínica: o plano + liberações (rx_recursos); Enterprise não se libera | vigente (completada pela DEC-102) | — |
 | [DEC-102](#dec-102) | Plano numa regra só (rx_plano): vazio ou desconhecido é Essencial; descer desliga os botões do Gestão | vigente | #75 |
 | [DEC-064](#dec-064) | Plano e cobrança pela Central: fila do Asaas, foto diária, preço especial com combinado | vigente | — |
 | [DEC-065](#dec-065) | Cadastro, situação e links pela Central: cópia fixa do aceite, dados sensíveis à parte, suspensão com motivo | vigente | — |
@@ -135,7 +136,7 @@ correspondente.
 | [DEC-072](#dec-072) | Travas da prospecção; o disparo só liga com a Política v10 e o teste de balanceamento | vigente | — |
 | [DEC-073](#dec-073) | "Não contatar" da prospecção: permanente, para todas as campanhas, só o resumo | vigente | — |
 | [DEC-074](#dec-074) | Telefone do lead pelo número completo | vigente | — |
-| [DEC-075](#dec-075) | IA de resposta da prospecção: modelo do 10, prompt do banco versionado, memória no banco | vigente | — |
+| [DEC-075](#dec-075) | IA de resposta da prospecção: modelo do 10, prompt do banco versionado, memória no banco | vigente (completada pela DEC-096) | — |
 | [DEC-076](#dec-076) | Medição da prospecção: o que cada mensagem guarda, funil e classificação sem telefone | vigente | — |
 | [DEC-077](#dec-077) | SerpAPI: só o mínimo, nunca o resultado cru (risco dos Termos do Google aceito) | vigente (completada pela DEC-124) | — |
 | [DEC-078](#dec-078) | Central › Marketing: chaves desligadas e níveis (exceção à DEC-066) | vigente | — |
@@ -151,7 +152,7 @@ correspondente.
 | [DEC-088](#dec-088) | Públicos na prospecção: a busca e os contatos saem do conjunto, como no Meta Ads | vigente (completada pela DEC-124) | — |
 | [DEC-089](#dec-089) | Demonstração: Pacote V1 pós-reunião na página do escopo, sem mudar o escopo | vigente | — |
 | [DEC-090](#dec-090) | Demonstração do Dr. André: nome AG Melhor Versão e identidade visual dele | vigente | — |
-| [DEC-096](#dec-096) | Prompt da prospecção inteiro: ver, editar o texto da campanha, testar a conversa e trava de preço | vigente | — |
+| [DEC-096](#dec-096) | Prompt da prospecção inteiro: ver, editar o texto da campanha, testar a conversa e trava de preço | vigente (completada pelas DEC-098 e DEC-110) | — |
 | [DEC-098](#dec-098) | Revisar conversas e "Sugerir melhorias" da prospecção, com a chave travada até o balanceamento assinado | vigente | — |
 | [DEC-110](#dec-110) | Prompt da prospecção com a implantação de R$ 999 e a regra do teste grátis | vigente | — |
 | [DEC-124](#dec-124) | Busca de leads a cada 30 segundos, uma rodada por vez e no máximo 1 alerta por hora com o banco fora | vigente | — |
@@ -442,7 +443,7 @@ Onde foi parar cada código usado antes deste registro.
   - no nó "Montar", as variáveis nunca são declaradas de novo.
 - **Por quê:** não registrado.
 - **Descartado:** não registrado.
-- **Situação:** vigente.
+- **Situação:** vigente. Completada pela DEC-122 (o telefone das ferramentas vem do WhatsApp; regras da grade no banco) e pela DEC-123 (aviso à equipe que não saiu, uma retomada por mensagem).
 - **Origem:** #15, "Decisões de arquitetura".
 - **Mapa:** [atendimento](mapa/atendimento.md)
 
@@ -690,7 +691,7 @@ Onde foi parar cada código usado antes deste registro.
 - **Por quê:** não registrado.
 - **Descartado:** não registrado.
 - **Situação:** vigente. Atenção: o intervalo mínimo aparece com números diferentes. D19 diz "nunca menos de 1 minuto",
-  E9 diz "1 a 3 minutos" e o código do #56 usa 90 a 180 segundos. Ver [banco, ponto 5](mapa/banco.md#pontos-de-atenção)
+  E9 diz "1 a 3 minutos" e o código do #56 usa 90 a 180 segundos. Ver [banco, "Intervalo entre mensagens da clínica"](mapa/banco.md#pontos-de-atenção)
   e #82.
 - **Código antigo:** D16 a D22, E1 a E11 (E8 em DEC-019).
 - **Origem:** #15 e comentário de 11/10; PR #56; `sql/022`.
@@ -704,7 +705,7 @@ Onde foi parar cada código usado antes deste registro.
   avisos ligados, elas vão para o sistema da clínica (P4 dos "pequenos").
 - **Por quê:** a equipe da clínica não pode ser atendida pela IA como paciente.
 - **Descartado:** não registrado.
-- **Situação:** vigente.
+- **Situação:** vigente. Completada pela DEC-119 (o dono é reconhecido pelo DDD e os 8 finais e conferido no Chatwoot).
 - **Código antigo:** P4 (pequenos, 11/10).
 - **Origem:** #15; PRs #51, #52 e #57.
 - **Mapa:** [atendimento](mapa/atendimento.md), [painel](mapa/painel.md)
@@ -762,7 +763,7 @@ Onde foi parar cada código usado antes deste registro.
 - **Por quê:** não registrado. A Política (seção 8) promete eliminação depois do prazo de exportação.
 - **Descartado:** apagar só a agenda (como era antes).
 - **Situação:** vigente, menos as exclusões: desde a DEC-105 (`sql/047`), `pacientes_exclusoes` fica (só o código, a
-  data e a origem). A exportação dos dados no fim do contrato ainda não existe (#67).
+  data e a origem). A agenda e os pacientes saem pelo "Baixar meus dados" desde a DEC-114; as conversas, pela DEC-131 (#67).
 - **Código antigo:** P7 (Pacientes), na parte "fim do contrato".
 - **Origem:** `docs/projeto-1-gestao-inteligente.md` (versão 4); PR #60; `sql/026`.
 - **Mapa:** [clientes](mapa/clientes.md), [financeiro](mapa/financeiro.md), [banco](mapa/banco.md)
@@ -1145,8 +1146,8 @@ Onde foi parar cada código usado antes deste registro.
   obriga.
 - **Descartado:** mudar os Termos para "ajustes sem limite"; página própria para salões agora (#149); a avaliação de
   risco do CFM como serviço (#150); reescrever os cartões dos planos neste lote (#78 continua aberta).
-- **Situação:** vigente. Os Termos e a Política mudam no PR seguinte (o celular da clínica, o número dedicado e o Google
-  Analytics com aceite). A cidade da sede continua "Florianópolis/SC" em todos eles.
+- **Situação:** vigente. Os Termos (v6) e a Política (v15) mudaram no PR seguinte, com o celular da clínica, o número
+  dedicado e o Google Analytics com aceite (DEC-113). A cidade da sede continua "Florianópolis/SC" em todos eles.
 - **Código antigo:** —
 - **Origem:** auditoria da página inicial de 20/10/2026 e decisões do Jean do mesmo dia.
 - **Mapa:** [site](mapa/site.md)
@@ -1422,7 +1423,7 @@ Onde foi parar cada código usado antes deste registro.
 - **Por quê:** liberar um recurso para uma clínica específica (decisão B do Jean) só funciona se todos os lugares
   perguntarem a mesma coisa; antes, cada workflow repetia a regra "não começa com essencial".
 - **Descartado:** liberar também os recursos do Enterprise; trocar o plano de mentira para liberar um recurso.
-- **Situação:** vigente.
+- **Situação:** vigente. Completada pela DEC-102 (o plano numa regra só, `rx_plano`).
 - **Código antigo:** —
 - **Origem:** pedido do Jean e do revisor, 15/10/2026 (aba Clientes, decisões B e D).
 - **Mapa:** [planos](mapa/planos.md), [central](mapa/central.md), [atendimento](mapa/atendimento.md), [clientes](mapa/clientes.md), [banco](mapa/banco.md)
@@ -1753,7 +1754,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   (Acrescentada pela DEC-082: a marca `[INTERESSE]`, para a "resposta positiva" do funil.)
 - **Por quê:** os modelos usavam a memória do n8n (some ao reiniciar) e dados fixos no código.
 - **Descartado:** o nó de memória do n8n.
-- **Situação:** vigente. Tabelas no PR 1; comportamento no PR 2.
+- **Situação:** vigente. Tabelas no PR 1; comportamento no PR 2. Completada pela DEC-096 (prompt inteiro, texto da campanha, testar a conversa).
 - **Código antigo:** —
 - **Origem:** plano v1 e v2.
 - **Mapa:** [marketing](mapa/marketing.md)
@@ -2113,7 +2114,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   antes de existir conversa real.
 - **Descartado:** editar as regras fixas pela Central (são promessas da Política v10); um simulador com montagem própria
   (poderia divergir da resposta de verdade); nível 3 para mudar o texto da campanha ativa.
-- **Situação:** vigente. Completa a DEC-075 (prompt do banco versionado). A IA analista ("Sugerir melhorias", a fase 2
+- **Situação:** vigente (completada pela DEC-098, "Sugerir melhorias", e pela DEC-110, a implantação no prompt). Completa a DEC-075 (prompt do banco versionado). A IA analista ("Sugerir melhorias", a fase 2
   da DEC-076) vem no Lote C, com a Política nova.
 - **Código antigo:** —
 - **Origem:** plano de login revisado pelo Claude do chat e aprovado pelo Jean, 17/10/2026 (Tarefa 3, itens a, b e c;
@@ -2374,7 +2375,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Por quê:** cancelar e criar outra perdia o pagamento (só voltava pela herança de 30 minutos, DEC-091), gerava os
   avisos "cancelou" e "agendou" no lugar de "remarcou" e não zerava os lembretes.
 - **Descartado:** continuar com cancelar + criar; mexer no Reservio por aqui.
-- **Situação:** vigente. A vaga do horário antigo não é oferecida à fila de espera (o 11 só oferece vaga de consulta
+- **Situação:** vigente (completada pela DEC-122: só a consulta desta conversa ou deste número, com as regras da grade no banco). A vaga do horário antigo não é oferecida à fila de espera (o 11 só oferece vaga de consulta
   cancelada), como já acontece quando a equipe muda o horário pelo painel.
 - **Código antigo:** #85.
 - **Origem:** decisão do Jean de 18/10/2026 (#85).
@@ -2444,7 +2445,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   IP, só faltava o caminho escrito.
 - **Descartado:** coluna nova `versao_termos_vigente` no cadastro (opção a da #74): o cadastro guarda só o aceite da
   contratação; o histórico fica em `aceites_documentos`.
-- **Situação:** vigente. A tela "Termos atualizados" do item 3 é feita junto da primeira versão nova (v6).
+- **Situação:** vigente (completada pela DEC-113: a tela "Termos atualizados" entrou com os Termos v6). A tela "Termos atualizados" do item 3 é feita junto da primeira versão nova (v6).
 - **Código antigo:** #74.
 - **Origem:** decisão do Jean de 18/10/2026 (#74, opção b).
 - **Mapa:** [painel](mapa/painel.md), [jornadas](mapa/jornadas.md)
@@ -2535,7 +2536,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Descartado:** cancelar direto no botão, como antes; mudar a cláusula 18.1 (v7 dos Termos logo depois da v6);
   exportar as conversas do Chatwoot neste pacote (opção b da pergunta 6); guardar a prova "pelo prazo do cadastro", que
   não tem fim.
-- **Situação:** vigente. Completa a DEC-038 e a DEC-105.
+- **Situação:** vigente. Completa a DEC-038 e a DEC-105. Completada pela DEC-121 (o contratado que para antes do go-live).
 - **Código antigo:** —
 - **Origem:** pacote final de 20/10/2026 (plano aprovado pelo Jean, perguntas 1 a 6 e 14).
 - **Mapa:** [painel](mapa/painel.md), [clientes](mapa/clientes.md), [financeiro](mapa/financeiro.md), [jornadas](mapa/jornadas.md), [banco](mapa/banco.md), [site](mapa/site.md)
@@ -2570,7 +2571,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   molde dos níveis da Central (DEC-066, DEC-085).
 - **Descartado:** uma pessoa em mais de uma clínica (exige escolher a clínica na entrada; fica para quando houver o
   caso); conferir só na tela; liberar a Equipe só a partir de um plano.
-- **Situação:** vigente. Completa a DEC-097.
+- **Situação:** vigente. Completa a DEC-097. Completada pela DEC-119 (o chat do painel com a sessão de quem conversa).
 - **Código antigo:** —
 - **Origem:** pacote final de 20/10/2026 (perguntas 7 e 8; ajustes 1 a 3 do Jean).
 - **Mapa:** [painel](mapa/painel.md), [clientes](mapa/clientes.md), [banco](mapa/banco.md)
@@ -2611,7 +2612,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Por quê:** auditoria da página inicial de 20/10/2026 e o pacote final.
 - **Descartado:** tirar "acompanhamento de orçamentos" do site e manter nos Termos (criaria outra diferença); manter
   os Termos antigos com o Google Fonts.
-- **Situação:** vigente; entra no ar com o PR do site, depois deste.
+- **Situação:** vigente; no ar desde o rxsync#66.
 - **Código antigo:** —
 - **Origem:** pacote final de 20/10/2026 (perguntas 9 a 13; ajustes 4 e 5).
 - **Mapa:** [site](mapa/site.md), [planos](mapa/planos.md)
@@ -2687,7 +2688,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Mapa:** [atendimento](mapa/atendimento.md), [painel](mapa/painel.md), [sistema](mapa/sistema.md), [banco](mapa/banco.md)
 
 ### DEC-120
-**Asaas da RXSync: o ciclo não muda depois da cobrança, cancelamento conferido, atraso por clínica e aviso respondido depois de gravar**
+**Asaas da RXSync: ciclo mantido depois da cobrança, cancelamento conferido, atraso por clínica, aviso respondido depois de gravar**
 - **Data:** 20/10/2026.
 - **Decisão:**
   - **F-01 (pergunta 1, opção a):** depois de a cobrança ser criada no Asaas (status "Aceite registrado" com o
@@ -2723,7 +2724,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Mapa:** [financeiro](mapa/financeiro.md), [banco](mapa/banco.md)
 
 ### DEC-121
-**A clínica que volta recomeça limpa, e o contratado que para antes do go-live tem destino**
+**A clínica que volta recomeça limpa; o contratado que para antes do go-live tem destino**
 - **Data:** 20/10/2026.
 - **Decisão:**
   - **o que é do contrato (C-01, C-02, N-01, N-04):** `rx_cadastro_campos_contrato()` é a lista única (go-live, prazos,
@@ -2744,10 +2745,10 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente. Completa a DEC-114 (exclusão) e a DEC-038 (fim do teste ou do contrato).
 - **Código antigo:** —
 - **Origem:** plano do pacote 2 de 20/10/2026 (perguntas 5 e 6, aprovadas pelo Jean, com o cuidado da pergunta 5); #159 e #73.
-- **Mapa:** [clientes](mapa/clientes.md), [jornadas](mapa/jornadas.md), [financeiro](mapa/financeiro.md)
+- **Mapa:** [clientes](mapa/clientes.md), [jornadas](mapa/jornadas.md), [financeiro](mapa/financeiro.md), [banco](mapa/banco.md)
 
 ### DEC-122
-**IA da agenda: só a própria consulta, as regras da grade no banco, e o SQL novo falha rápido em vez de travar**
+**IA da agenda: só a própria consulta, as regras da grade no banco; SQL novo falha rápido (lock_timeout)**
 - **Data:** 20/10/2026.
 - **Decisão:**
   - **só a própria consulta (A-02, A-10, pergunta 2):** `cancelar_agendamento`, `remarcar_agendamento` e
@@ -2771,8 +2772,8 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     protege a agenda é o `lock_timeout`, conferido num banco local (o `ALTER TABLE` esperou 3 segundos e falhou). O
     `verificar.mjs` confere as duas linhas;
   - **o que segurava a tabela no #165:** nada. A publicação levou 4 min 42 s porque o `scripts/aplicar_sql.mjs` manda ao
-    n8n, um por um, todos os SQL de 001 a 053 (cada "já estava aplicado" levou de 2 a 21 segundos); o `sql/053` aplicou em
-    cerca de 4 segundos. Melhoria possível (pacote 5): mandar só os arquivos que ainda não estão no `deploy_sql`.
+    n8n, um por um, todos os SQL de 001 a 053 (naquele dia, cada "já estava aplicado" levou de 2 a 21 segundos, por lentidão do n8n; na publicação do #166, os 54
+    arquivos levaram 50 s, cerca de 1 s cada); o `sql/053` aplicou em cerca de 4 segundos. Melhoria possível (pacote 5): mandar só os arquivos que ainda não estão no `deploy_sql`.
 - **Por quê:** auditoria "pente fino" de 19/10/2026 (#155: A-02 e A-04 eram P2). Quem sabia o telefone e o horário de
   outro paciente cancelava ou remarcava a consulta dele, e o banco aceitava marcar no passado, colado em outra consulta e
   com qualquer duração.
@@ -2782,7 +2783,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente. Completa a DEC-018 (o telefone vem do WhatsApp) e a DEC-104 (remarcação).
 - **Código antigo:** —
 - **Origem:** plano do pacote 3 de 20/10/2026 (perguntas 2 a 4, aprovadas pelo Jean); #155; pedido do Jean sobre o #165.
-- **Mapa:** [atendimento](mapa/atendimento.md), [jornadas](mapa/jornadas.md), [sistema](mapa/sistema.md)
+- **Mapa:** [atendimento](mapa/atendimento.md), [jornadas](mapa/jornadas.md), [sistema](mapa/sistema.md), [banco](mapa/banco.md)
 
 ### DEC-123
 **Aviso à equipe que não saiu, uma retomada por mensagem, lembrete com 3 tentativas e a mesma regra do "parar"**
@@ -2812,7 +2813,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente. Completa a DEC-018.
 - **Código antigo:** —
 - **Origem:** plano do pacote 3 de 20/10/2026 (perguntas 1, 5 e 6, aprovadas pelo Jean); #156.
-- **Mapa:** [atendimento](mapa/atendimento.md), [jornadas](mapa/jornadas.md)
+- **Mapa:** [atendimento](mapa/atendimento.md), [jornadas](mapa/jornadas.md), [banco](mapa/banco.md)
 
 
 ### DEC-124
@@ -3009,6 +3010,26 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Origem:** pedido do Jean em 22/10/2026 (#179 e o histórico do n8n na Política da AVX). PR no `rxsync-sistema`, antes
   do PR #4 do `avxautomacao`.
 - **Mapa:** [sistema](mapa/sistema.md), [site](mapa/site.md)
+
+### DEC-130
+**Catálogo de funcionalidades no mapa (`docs/mapa/funcionalidades.md`), atualizado em todo PR**
+- **Data:** 22/10/2026.
+- **Decisão:**
+  - o catálogo de tudo o que a plataforma faz, separado por ambiente (site, contratação, painel, atendimento, assistente
+    de gestão, Central, backend, Enterprise e integrações), com o que faz, onde está, quem usa, o plano, a situação e as
+    DEC e Issues, mais as ligações entre os ambientes (endereço, autenticação, dados pessoais, o que acontece se falhar) e
+    o que está fora de ordem, fica em `docs/mapa/funcionalidades.md`;
+  - todo PR que acrescenta, tira ou muda uma funcionalidade (ou a situação dela) atualiza o catálogo no mesmo PR, como
+    as outras páginas do mapa (DEC-008);
+  - os achados do catálogo de 22/10 (N-11 a N-17) seguem a DEC-118: entram no cruzamento de 21/10
+    (`docs/auditorias/2026-10-21-cruzamento.md`, seção 5) e nas Issues (#183, #184 e comentários na #158 e na #160).
+- **Por quê:** pedido do Jean (22/10/2026): mapear todas as funcionalidades antes de planejar a IA da Central, que só
+  pode fazer o que a Central já faz.
+- **Descartado:** guardar o catálogo só no chat ou num comentário de Issue (desatualiza no primeiro PR).
+- **Situação:** vigente. Completa a DEC-008.
+- **Código antigo:** —
+- **Origem:** catálogo e plano da IA da Central aprovados pelo Jean em 22/10/2026 (perguntas 8 e 9).
+- **Mapa:** [README](mapa/README.md), [funcionalidades](mapa/funcionalidades.md)
 
 ---
 

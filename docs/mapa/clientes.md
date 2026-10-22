@@ -199,23 +199,25 @@ flowchart LR
 
 ## Pontos de atenção
 
-Só anotações; nada foi corrigido.
+Só anotações.
 
-1. 2. **A versão dos termos vem do navegador.** O 20 grava `versao_termos` como veio e monta o link `termos/<versão>.html`
+1. **A versão dos termos vem do navegador.** O 20 grava `versao_termos` como veio e monta o link `termos/<versão>.html`
    sem conferir se o arquivo existe.
-1. **Três listas de ações do painel.** O Porteiro do 24, o roteamento do 24 e o mapa `PAINEL` do 26 precisam andar
-   juntos. O `verificar.mjs` confere os dois primeiros; o do 26 não.
-4. 5. **Gatilhos sem intervalo escrito.** "De 5 em 5 minutos" (23) e "De hora em hora" (25) não têm o intervalo no
+2. **Três listas de ações do painel.** O Porteiro do 24, o roteamento do 24 e o mapa `PAINEL` do 26 precisam andar
+   juntos. O `verificar.mjs` confere os dois primeiros; o do 26 não (#82).
+3. **Gatilhos sem intervalo escrito.** "De 5 em 5 minutos" (23) e "De hora em hora" (25) não têm o intervalo no
    parâmetro e dependem do padrão do n8n.
-2. **Asaas no sandbox** em 24 e 25 (ver [README](README.md), ponto 3).
-3. **Plano Enterprise da RXSync:** hoje o único sistema ligado à API, segundo o `docs/api.md`, é o painel de um projeto
-    Enterprise.
-5. **Regras de cada campo em dois lugares.** O 24 ("Validar e montar") e a `rx_central_validar` (`sql/029`, Central)
-    têm as mesmas regras; mudou uma, muda a outra (decisão I).
-6. **O link antigo do painel ainda abre** até a clínica criar a senha (transição da DEC-097, 2 clínicas). O fim do
-    `?t=` (o 24, o 12, o 13 e o 32 aceitando só a sessão do painel) vem num PR pequeno quando o Jean confirmar.
+4. **Asaas no sandbox** em 24 e 25 (ver [README](README.md), ponto 3; #66).
+5. **Plano Enterprise da RXSync:** hoje o único sistema ligado à API, segundo o `docs/api.md`, é o painel de um projeto
+   Enterprise.
+6. **Regras de cada campo em dois lugares.** O 24 ("Validar e montar") e a `rx_central_validar` (`sql/029`, Central)
+   têm as mesmas regras; mudou uma, muda a outra (decisão I; #82).
+7. **O link antigo do painel ainda abre** até a clínica criar a senha (transição da DEC-097). O fim do `?t=` (o 24, o
+   12, o 13 e o 32 aceitando só a sessão do painel) está na #139.
+8. **O painel fecha no dia do cancelamento** (N-05, #67). O 31 apaga o `token_autoedicao`, e a `rx_painel_aberto` exige
+   esse token: o "Baixar meus dados" fica inacessível nos 15 dias antes de apagar os dados.
 
-**Auditoria "pente fino" de 19/10/2026** (cruzamento de 20/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118). A clínica que volta (#159) e o contratado parado (#73) foram resolvidos pela DEC-121: a lista do contrato (`rx_cadastro_campos_contrato`) é zerada ao apagar e ao reaproveitar a linha; o contratado que não pagou recebe e-mail no dia 23 e é encerrado no dia 30 (depois de o 25 conferir no Asaas); quem pagou e parou só recebe avisos. Continua:
+**Auditoria "pente fino" de 19/10/2026** (cruzamentos de 20 e 21/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118). A clínica que volta (#159) e o contratado parado (#73) foram resolvidos pela DEC-121: a lista do contrato (`rx_cadastro_campos_contrato`) é zerada ao apagar e ao reaproveitar a linha; o contratado que não pagou recebe e-mail no dia 23 e é encerrado no dia 30 (depois de o 25 conferir no Asaas); quem pagou e parou só recebe avisos. Continua:
 - **#160 (P3):** avisos e e-mails repetidos uma vez por pergunta da FAQ (C-03, C-04), e-mails que falham sem aviso (C-06, C-07), validação do e-mail e dos telefones no painel (C-05), NPS pelo recurso errado (C-08) e IP lido de jeitos diferentes (C-10).
 
 ## Decisões

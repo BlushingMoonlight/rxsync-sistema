@@ -257,7 +257,7 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| Equipe RXSync | Adminer | Cria a chave (`rx_api_chave_criar`) e liga o destino dos avisos (`rx_aviso_destino_definir`). |
+| Equipe RXSync | Central (ou o Adminer, com a chave da Central desligada) | Cria a chave (`chave_api_criar` → `rx_api_chave_criar`) e liga o destino dos avisos (`aviso_destino_definir` → `rx_aviso_destino_definir`), com a chave inteira e o segredo só na tela, uma vez (DEC-066). |
 | Sistema da clínica | 26 | Consulta paciente; lê e muda agenda e configurações (pelo 24); pede mensagens. |
 | 28 | Paciente | Envia o que foi pedido, com limites e intervalo, só para quem já tem conversa. |
 | 27 | Sistema da clínica | Avisos assinados: agenda, encaminhado, mensagem da equipe, resultado dos envios, paciente juntado ou excluído. |
@@ -282,7 +282,7 @@ flowchart LR
 
 ## Pontos de atenção
 
-Só anotações; nada foi corrigido.
+Só anotações.
 
 1. **Remarcar pela IA não oferece o horário antigo à fila.** Desde a DEC-104, a IA remarca a mesma consulta
    (`remarcou`, como o painel); a vaga antiga não vai para a fila de espera (só a de consulta cancelada vai).
@@ -300,8 +300,12 @@ Só anotações; nada foi corrigido.
    cadastros para a mesma pessoa ([banco](banco.md), ponto 2).
 6. **Assistente de gestão no WhatsApp × equipe.** O número em `dono_whatsapp` vai para o assistente; o mesmo número em
    `numeros_sem_ia` seria tratado como equipe. A ordem no 10 decide (dono primeiro), mas a configuração permite os dois.
+   Desde a DEC-119, o 10 só abre o assistente se o telefone da conversa no Chatwoot for mesmo um dos `dono_whatsapp`
+   (DDD + 8); no painel, o chat usa a sessão de quem conversa.
+7. **O painel fecha no dia do cancelamento** (N-05, #67): o "Baixar meus dados" fica inacessível nos 15 dias antes de
+   apagar os dados ([clientes](clientes.md), ponto 8).
 
-**Auditoria "pente fino" de 19/10/2026** (cruzamento de 20/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118): a exportação das conversas (ponto 2, #67) desceu para P2. A clínica que volta a contratar recomeça limpa desde a DEC-121 (`sql/053`).
+**Auditoria "pente fino" de 19/10/2026** (cruzamentos de 20 e 21/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118): a exportação das conversas (ponto 2, #67) desceu para P2. A clínica que volta a contratar recomeça limpa desde a DEC-121 (`sql/053`).
 
 ## Decisões
 

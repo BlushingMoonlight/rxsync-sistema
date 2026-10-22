@@ -127,21 +127,15 @@ flowchart LR
 
 ## Pontos de atenção
 
-Só anotações. O plano vazio, o limite por nome exato, os botões ao descer de plano (DEC-102) e os preços em vários lugares (#79) saíram desta lista em 18/10/2026; a agenda por médico sem botão (DEC-103, #77) saiu no lote seguinte.
+Só anotações. O plano vazio, o limite por nome exato, os botões ao descer de plano (DEC-102) e os preços em vários lugares (#79) saíram desta lista em 18/10/2026; a agenda por médico sem botão (DEC-103, #77) saiu no lote seguinte; os cartões do site diferentes do código saíram com a DEC-117 (rxsync#66).
 
-1. 2. 3. 4. **O site e o código não dizem a mesma coisa.** (Sai com a DEC-117, #78: os cartões novos entram no PR do site
-   que vem depois do `sql/051`; até lá, vale o que está abaixo.)
-   - O card do Gestão Inteligente diz "Em breve: agenda integrada ao seu sistema de gestão (com API aberta)"; a API só
-     aceita o plano Enterprise.
-   - O site não cita, no Gestão, recursos que o código já libera só nele: aviso de retorno, convite para quem sumiu,
-     agenda por médico, perguntas antes de agendar, empilhamento e reconhecer quem volta.
-2. **Enterprise fora do painel.** Contratação, troca de plano e preço do Enterprise são só com a equipe: o 24 responde
+1. **Enterprise fora do painel.** Contratação, troca de plano e preço do Enterprise são só com a equipe: o 24 responde
    "plano personalizado" e o 20 nunca grava `Enterprise`. Desde a DEC-064, a equipe troca pela Central (chave
    `editar_plano`, desligada), com o valor da proposta e o combinado registrados.
-3. **Liberação não aparece no painel.** Um recurso liberado vale para a assistente e os lembretes, e o painel (24) já
+2. **Liberação não aparece no painel.** Um recurso liberado vale para a assistente e os lembretes, e o painel (24) já
    lê a `rx_recursos`; mas o texto do painel que diz "disponível no Gestão Inteligente" pode aparecer para um recurso
    liberado (não conferi cada aviso do painel).
-7. 
+
 ## Decisões
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).

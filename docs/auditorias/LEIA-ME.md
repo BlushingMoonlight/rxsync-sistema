@@ -12,3 +12,4 @@ para o `rxsync`, que é público.
 | Data | Arquivo | Base | Achados | Cruzamento | Issues |
 |---|---|---|---|---|---|
 | 19/10/2026 | [2026-10-19-pente-fino.md](2026-10-19-pente-fino.md) | `rxsync-sistema` 10ae9da, `rxsync` 104ace5 | 59 (P1 3, P2 10, P3 27, P4 19) | [2026-10-20-cruzamento.md](2026-10-20-cruzamento.md) (base 4ea5e83): 0 corrigidos, 1 em parte, 58 continuam, 3 novos (N-01 a N-03) | #154 a #162; comentários na #71, #82, #91 e #148 |
+| 21/10/2026 | [2026-10-21-cruzamento.md](2026-10-21-cruzamento.md) (cruzamento depois dos pacotes 1 a 3; acréscimo de 22/10 com o catálogo de funcionalidades) | `rxsync-sistema` e819b4e, `rxsync` def6ed8 (acréscimo: b319696 e ed9f3d7) | 24 corrigidos, 1 em parte (M-07), 34 continuam; novos N-05 a N-10 (21/10) e N-11 a N-17 (22/10) | — | #167, #168, #169, #183, #184; comentários na #158 e na #160 |

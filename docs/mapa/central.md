@@ -280,7 +280,7 @@ O 02 reconhece o tipo pelo começo do aviso (lista fixa no nó **Resumir aviso (
 
 ## Pontos de atenção
 
-Só anotações; nada foi corrigido.
+Só anotações.
 
 1. **Mesmo endereço do site público.** A Central fica em `rxsync.com.br`, com o Google Analytics (index, contratar,
    onboarding) no mesmo endereço; as bibliotecas de fora do `conectar.html` já saíram (#93). A sessão fica só na memória da página e no
@@ -297,9 +297,10 @@ Só anotações; nada foi corrigido.
    confirmação do seu nível (DEC-066).
 3. **O nome do n8n é de terceiro** (sslip.io, DEC-052): quem desviar esse DNS pode capturar uma entrada na hora em que
    ela acontece. O aviso de toda entrada no Telegram (DEC-059) mostra isso na hora.
-4. **Quem tem o `DEPLOY_TOKEN` ou a `N8N_API_KEY`** já tem acesso a tudo (#95): pode rodar `rx_central_reiniciar` ou
-   mudar o 04 (por exemplo, o chat do nó do código). Mesmo assim, a senha nova só se cria com o código que vai para o
-   Telegram do Jean. A Action `central.yml` passa a usar o `DEPLOY_TOKEN` também.
+4. **Quem tem a `N8N_API_KEY`** já tem acesso a tudo (#95): pode mudar o 04 (por exemplo, o chat do nó do código) ou
+   publicar um workflow que rode `rx_central_reiniciar`. O `DEPLOY_TOKEN` sozinho não aplica mais SQL: precisa da prova
+   do GitHub de que o pedido veio da Action da `main` (DEC-106). Mesmo assim, a senha nova só se cria com o código que vai
+   para o Telegram do Jean. A Action `central.yml` usa o `DEPLOY_TOKEN` só para mandar os dados do GitHub ao 05.
 5. **Mesma credencial do Postgres de todos os workflows.** As funções `rx_central_*` podem ser chamadas por qualquer
    workflow. Um usuário próprio do banco para a Central seria mudança de credencial (fora deste pacote).
 6. **Regras de assinantes repetidas** (#82): a tela Dinheiro repete em SQL as regras do resumo do 31. Mudou uma,

@@ -148,7 +148,7 @@ flowchart LR
 
 ## Pontos de atenção
 
-Só anotações; nada foi corrigido.
+Só anotações.
 
 1. **Só por um projeto Enterprise:** as 14 páginas da pasta `demo/` do site e o workflow **42 - Site - Datalog da demo** (webhooks `/demo-log`, `/demo-salvar` e
    `/demo-log-ver`, tabelas `demo_*` e funções `demo_*` do `sql/025`). Não detalhado. Desde 16/10/2026 (DEC-089), a
@@ -157,34 +157,29 @@ Só anotações; nada foi corrigido.
    Desde 16/10/2026 (DEC-090), a demonstração usa o nome **AG Melhor Versão** e a identidade visual do Dr. André (logo em
    `demo/drandrepontes/comum/marca/`, ilustrações em `comum/ilustracoes.js`, app com as abas Início, Evolução e Equipe);
    o 42 recebe os mesmos eventos (as telas do app mantêm os mesmos ids, mais `#alcool` e `#revista`, que são novas).
-2. **`/email-recebido` sem autenticação.** Qualquer um pode chamar, mas o 41 só confia no que busca no próprio Resend
+2. **`/email-recebido` sem autenticação** (#71). Qualquer um pode chamar, mas o 41 só confia no que busca no próprio Resend
    pelo `email_id`.
-3. 4. **A limpeza de 90 dias do mini teste depende de chegarem testes novos** (ver [sistema.md](sistema.md), ponto 3).
-5. 6. **O site promete o que o código só faz no Enterprise.** No card do Gestão Inteligente, "Em breve: agenda integrada ao
-   seu sistema de gestão (com API aberta)"; a API (workflow 26) só aceita o plano Enterprise. Ver [planos.md](planos.md).
-3. **Bibliotecas de fora resolvidas (#93).** O `conectar.html` e as outras páginas usam o CSS do Tailwind gerado e o
-   Lucide 0.468.0 guardados no próprio site (`assets/vendor/`); nenhuma página carrega script de outro endereço, a não
-   ser o Google Analytics e o chat do Chatwoot (index, contratar, onboarding, conectar), e os dois só depois do aceite ou do toque (DEC-112).
-7. **A sede não bate com o cadastro do CNPJ, e o rodapé não tem rua nem número.** O site, o JSON-LD e a Política dizem
+3. **A limpeza de 90 dias do mini teste depende de chegarem testes novos** (ver [sistema.md](sistema.md), ponto 3).
+4. **A sede não bate com o cadastro do CNPJ, e o rodapé não tem rua nem número.** O site, o JSON-LD e a Política dizem
    "Florianópolis/SC"; o cadastro público do CNPJ (consultado em 20/10/2026) diz Canoinhas/SC e não mostra a rua (MEI).
    O Decreto 7.962/2013 (art. 2º) pede endereço físico. Decisão do Jean (20/10/2026, DEC-111): fica "Florianópolis/SC",
    sem rua nem número (risco aceito).
-8. **A prospecção aborda salões, mas a página inicial é só de saúde** (#149).
-9. **Demonstração por link (43, DEC-125): quem tem o link grava uso.** O código do link é o único segredo: quem o recebe
+5. **A prospecção aborda salões, mas a página inicial é só de saúde** (#149).
+6. **Demonstração por link (43, DEC-125): quem tem o link grava uso.** O código do link é o único segredo: quem o recebe
    encaminhado abre a demonstração com o nome da clínica e grava visitas e eventos falsos, até os limites (50 visitas por
    IP por dia, 600 eventos por visita, 5.000 por link por dia). A origem do navegador e o `x-rxsync-origem` não provam
    nada (como o W-07). Na Central, desativar o link é um toque. A Central mostra por aparelho (código aleatório), não por
    pessoa.
-11. **Formulário da AVX (DEC-128): dados no Telegram, sem prazo para apagar.** O aviso leva nome, e-mail, telefone e
-    mensagem e fica no chat do Telegram até alguém apagar à mão; as execuções do 41 e do 02 que dão erro também guardam os
+7. **Formulário da AVX (DEC-128): dados no Telegram, sem prazo para apagar.** O aviso leva nome, e-mail, telefone e
+   mensagem e fica no chat do Telegram até alguém apagar à mão; as execuções do 41 e do 02 que dão erro também guardam os
     dados, pelo prazo do servidor, ainda não registrado (#98); as que dão certo, não (DEC-061 e DEC-129). A Política de
     Privacidade da AVX está em rascunho (`avxautomacao` #4), com esses prazos "a confirmar". O cabeçalho `x-avx-origem` não
     prova nada (como o W-07): quem copiar o formulário manda avisos falsos, sem limite por hora. Se o Telegram falhar no
     Bot AVX e no reserva, o aviso se perde sem alerta (o visitante já recebeu "ok", porque o 02 responde ao 41 na hora).
-10. **Os limites por IP do 43 juntam quem divide o IP** (rede da clínica, operadora do celular): 30 códigos errados numa
+8. **Os limites por IP do 43 juntam quem divide o IP** (rede da clínica, operadora do celular): 30 códigos errados numa
     hora travam aquele IP por até 1 hora, inclusive para o link certo.
 
-**Auditoria "pente fino" de 19/10/2026** (cruzamento de 20/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118):
+**Auditoria "pente fino" de 19/10/2026** (cruzamentos de 20 e 21/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118):
 - **#161 (P3):**
   - resposta vazia da OpenAI devolve a mensagem do mini teste (W-01, P2);
   - qualquer um grava no datalog da demo (W-03);
@@ -193,6 +188,9 @@ Só anotações; nada foi corrigido.
   - o cabeçalho `x-rxsync-origem` não prova nada (W-07);
   - comentários com nomes velhos no `index.html` (W-08).
 - **#71:** o `email_id` do `/email-recebido` não é conferido (W-05; ponto 2).
+- **N-07 (#101):** a Política (seção 10) promete cópias de segurança cifradas fora da produção, bases sem exposição à
+  rede pública, produção separada de testes e termo de confidencialidade, sem prova (DEC-111 tirou isso da página
+  inicial). Sai do texto na Política v18 até existir a prova (#100).
 
 ## Decisões
 

@@ -184,19 +184,20 @@ flowchart LR
 
 ## Pontos de atenção
 
-Só anotações; nada foi corrigido.
+Só anotações.
 
-1. 2. 3. 4. **Uma leitura a mais por mensagem.** A `rx_recursos` roda junto com o "Ler cadastro" do 10 (uma consulta pequena
-    em `recursos_liberados`, pelo índice); não muda o número de chamadas ao banco.
-1. **Remarcar não oferece o horário antigo à fila** (DEC-104). A remarcação da IA muda a mesma consulta, e o 11 só
+1. **Uma leitura a mais por mensagem.** A `rx_recursos` roda junto com o "Ler cadastro" do 10 (uma consulta pequena
+   em `recursos_liberados`, pelo índice); não muda o número de chamadas ao banco.
+2. **Remarcar não oferece o horário antigo à fila** (DEC-104). A remarcação da IA muda a mesma consulta, e o 11 só
    oferece vaga de consulta cancelada; é o mesmo que já acontece quando a equipe muda o horário pelo painel.
 3. **Código do Reservio duplicado no 12.** "Executar ação" (painel) e "Sincronizar" (a cada 2 min) têm cada um uma
-   cópia inteira do adaptador do Reservio (cerca de 30 mil letras cada). Uma correção num precisa ir no outro.
-9. 10. 
+   cópia inteira do adaptador do Reservio (cerca de 30 mil letras cada). Uma correção num precisa ir no outro (#82).
+4. **"Assinatura vale?" sem "continuar se falhar"** (N-06, #169). Se o banco falhar ali depois das novas tentativas, a
+   mensagem do paciente fica sem resposta, mesmo no modo observar.
 
-**Auditoria "pente fino" de 19/10/2026** (cruzamento de 20/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118):
+**Auditoria "pente fino" de 19/10/2026** (cruzamentos de 20 e 21/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118):
 - #155 e #156 resolvidas no pacote 3 (DEC-122 e DEC-123). A regra do "parar" é a mesma no 10, no 11 e no 14 e o
-  `verificar.mjs` confere (DEC-123); a cópia dupla do adaptador do Reservio no 12 continua (item 3).
+  `verificar.mjs` confere (DEC-123); a cópia dupla do adaptador do Reservio no 12 continua (ponto 3).
 
 ## Decisões
 
