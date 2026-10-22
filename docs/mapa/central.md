@@ -150,7 +150,7 @@ manda a página para a tela de entrada; `desligada: true` + `chave` dizem que a 
 | `uso` | sim | — | `dados.clinicas`, `dados.total_30d` |
 | `sistema` | sim | — | `dados` (falhas, SQL aplicados, último aviso, WhatsApp, integrações, avisos de eventos; `github` só com `tela_sistema_github`) |
 | `avisos` | sim | `categoria`?, `cliente_id`? | `dados.avisos` (200 últimos), `dados.por_categoria_7d` |
-| `funil` | sim | — | `dados` (30 dias por dia, totais e 50 últimos pedidos de demonstração) |
+| `funil` | sim | — | `dados` (30 dias por dia, totais, 50 últimos pedidos de demonstração e, desde o `sql/059`, os 50 últimos mini testes de 90 dias, com a clínica, o WhatsApp e a conversa, que saíram do Telegram, DEC-134) |
 | `sessoes` | sim | — | `dados.sessoes`, `dados.senha_trocada_em`, `dados.aparelhos` (lembrados, sem a lembrança) e `dados.aparelho_esta` |
 | `funil_completo` | sim | — | `dados` (90 dias, origem e especialidade do mini teste, origem dos cadastros, com as da prospecção numa linha só, "Prospecção" (`rx_central_origem_grupo`, DEC-086), conversão, tempo até o go-live, parados, onboarding vencido) |
 | `registro` | sim | — | `dados.registro` (300 últimos) |

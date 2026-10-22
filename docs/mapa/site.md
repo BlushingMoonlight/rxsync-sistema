@@ -84,9 +84,9 @@ flowchart LR
 |---|---|---|
 | `index.html` | 40 (`/mini-teste-iniciar`) | Especialidade (modelo pronto: serviços, valores e convênios de exemplo), nome da clínica, até 3 profissionais, WhatsApp, página de origem. Precisa do cabeçalho `x-rxsync-origem`. |
 | 40 | `mini_teste` | Cria o teste com uma agenda de exemplo. Limites: 3 testes por WhatsApp e 8 por IP em 24 h, 300 no total por dia. Apaga testes com mais de 90 dias. |
-| 40 | `avisos_internos_dia` e 02 | Bateu o teto de 300: aviso em Alertas, uma vez por dia. Teste começou: os dados do lead em Vendas. |
+| 40 | `avisos_internos_dia` e 02 | Bateu o teto de 300: aviso em Alertas, uma vez por dia. Teste começou e terminou: só a especialidade, a origem e se agendou, em Vendas; a clínica, o WhatsApp e a conversa ficam na Central › Funil (desde o `sql/059`, DEC-134). |
 | `index.html` | 40 (`/mini-teste-mensagem`) | Código da sessão e a mensagem. Reserva 1 das 5 mensagens (teste de até 6 horas, uma mensagem por vez). |
-| 40 | OpenAI → `mini_teste` | A IA responde e, se marcar, devolve o agendamento para a agenda do site. Falhou: devolve a mensagem gasta. Na 5ª mensagem, o resumo vai para Vendas. |
+| 40 | OpenAI → `mini_teste` | A IA responde e, se marcar, devolve o agendamento para a agenda do site. Falhou: devolve a mensagem gasta. Na 5ª mensagem, o aviso (sem dados) vai para Vendas. |
 
 ## 41: e-mail recebido e formulário do site
 

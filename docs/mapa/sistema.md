@@ -140,11 +140,8 @@ Só anotações.
    os que ainda não estão no `deploy_sql` está na #144.
 
 **Auditoria "pente fino" de 19/10/2026** (cruzamentos de 20 e 21/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118), na #158 (P2, com a Política v18):
-- o 12 manda o nome do paciente ao Telegram (S-01);
-- o mini teste vai inteiro ao Telegram de Vendas (W-02);
 - o 03 não avisa quando a `rx_central_limpar` ou a `rx_painel_limpar` falham (S-03);
 - `painel_reenvios` sem limpeza no 03 (S-09);
-- `prosp_abordados` com 400 dias × 13 meses (S-06);
 - `pacientes_exclusoes` e `conta_exclusoes` fora da Política (S-07);
 - e os menores: S-02, S-04, S-05 e S-08.
 

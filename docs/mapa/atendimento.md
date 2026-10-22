@@ -134,6 +134,7 @@ flowchart LR
 | Reservio | 12 → `agendamentos`, `pacientes` | Consultas alteradas lá entram como `origem_externa = 'reservio'`, ligadas ao paciente por `rx_paciente_achar_criar`. Consulta nova de lá não é criada quando a RXSync já tem uma com o mesmo início e o mesmo telefone (ex.: importada pela planilha; DEC-093), nos dois lugares do adaptador ("Executar ação" e "Sincronizar"); desde o `sql/051` (DEC-116), a que já existia fica ligada à reserva (`rx_agenda_ligar_reserva`, no começo da mesma consulta SQL, só se ainda não tinha código), e cancelar ou remarcar no Reservio acompanha. Com `importar_horarios`, a grade da clínica é substituída pela do Reservio. |
 | 12 | Reservio | Consultas que a IA marcou são enviadas (antes confere se o horário está livre lá; se não, marca `conflito` e avisa a clínica). |
 | 12 | WhatsApp de alertas da clínica | A API do Reservio não cancela: quando a RXSync cancela, a clínica é avisada para cancelar lá. |
+| 12 | 02 (Telegram) | Conflito, falha ao criar e "cancelar lá" sem WhatsApp de alertas: só a clínica e o número da consulta, sem o nome nem o horário do paciente (desde o PR 1 de 22/10/2026, DEC-134). |
 | 12 | `cadastro` | A sincronização só roda para quem tem `func_reservio = 'SIM'` e, desde a DEC-100 (#68), `ativo = 'SIM'` (o relógio de 2 minutos e o "Sincronizar agora" do painel; conectar e configurar continuam valendo antes do go-live). Com Reservio ligado, o modo médicos não vale. |
 
 ## 13: assistente do dono (assistente de gestão)

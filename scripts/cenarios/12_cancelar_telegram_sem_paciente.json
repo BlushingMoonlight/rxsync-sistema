@@ -1,0 +1,77 @@
+{
+  "_sobre": "Workflow 12 (DEC-134): o paciente cancelou pelo WhatsApp e a clínica não tem WhatsApp de alertas. O aviso no Telegram diz só a clínica e o número da consulta, sem o nome nem o horário do paciente (S-01, #158). (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"INSERT INTO integracoes_agenda (cliente_id, plataforma, token_cripto, business_id, importar_horarios) VALUES ('pag-ess', 'reservio', pgp_sym_encrypt('tok', (SELECT valor FROM config_segredos WHERE nome = 'chave_integracao')), 'b1', false); UPDATE cadastro SET func_reservio = 'SIM' WHERE cliente_id = 'pag-ess'; INSERT INTO painel_usuarios (cliente_id, email, senha_hash) VALUES ('pag-ess', 'ess@clinica.test', 'x'); INSERT INTO painel_sessoes (token_hash, usuario_id, cliente_id, expira_em) SELECT rx_central_sha(repeat('ab', 32)), id, cliente_id, now() + interval '8 hours' FROM painel_usuarios WHERE cliente_id = 'pag-ess'; SELECT 1\")",
+  "inicio": "Sincronizar",
+  "itens": [
+    {
+      "cliente_id": "pag-ess",
+      "plataforma": "reservio",
+      "business_id": "b1",
+      "token": "tok",
+      "importar_horarios": false,
+      "enviar": "[]",
+      "cancelar": "[{\"id\": 77, \"nome_paciente\": \"Ana Teste\", \"telefone_paciente\": \"5548999991111\", \"inicio\": \"2026-12-01T13:00:00Z\"}]",
+      "ordem": "-updatedAt",
+      "status": "ok",
+      "servico_id": "s1"
+    }
+  ],
+  "http": {
+    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "id": "bk1",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2026-10-20T12:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev1"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl1"
+                }
+              }
+            }
+          }
+        ],
+        "included": [
+          {
+            "type": "event",
+            "id": "ev1",
+            "attributes": {
+              "start": "2026-12-01T13:00:00Z",
+              "end": "2026-12-01T13:30:00Z",
+              "name": "Consulta"
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl1",
+            "attributes": {
+              "name": "Maria Reservio",
+              "phone": "+55 48 99999-1111"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "ate": "Sincronizar",
+  "_espera": [
+    "a clínica precisa cancelar no Reservio a consulta nº 77"
+  ],
+  "_nao_espera": [
+    "Ana Teste",
+    "01/12"
+  ]
+}

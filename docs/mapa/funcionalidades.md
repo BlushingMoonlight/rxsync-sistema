@@ -201,7 +201,7 @@ Essencial (DEC-102).
 | 4.29 | Convite para quem sumiu | Para depois de 2 sem resposta | 14 | paciente | Gestão | 🔘 (`func_reativacao`) | DEC-022 |
 | 4.30 | Convite do Google para quem não respondeu | 2 dias depois, 1 por ano | 14 | paciente | Gestão | 🔘 | DEC-026 |
 | 4.31 | Limites do relacionamento | Por dia, 10 nas 2 primeiras semanas, 5 por hora, 90 s entre envios, dia útil 9h–18h, sem feriado | 14 · `rx_reservar_envio` | rotina | Gestão | ✅ | DEC-022, DEC-028 |
-| 4.32 | Reservio (sincronizar a cada 2 min) | Lê e grava consultas; liga a importada à reserva | 12 | rotina | todos | 🔘 (`func_reservio`, só ativa) | DEC-100, DEC-116 · #158 (S-01), #82 |
+| 4.32 | Reservio (sincronizar a cada 2 min) | Lê e grava consultas; liga a importada à reserva | 12 | rotina | todos | 🔘 (`func_reservio`, só ativa) | DEC-100, DEC-116, DEC-134 · #82 |
 | 4.33 | Aviso "cancele lá no Reservio" | A API do Reservio não cancela | 12 → Evolution (WhatsApp de avisos) | equipe | todos | ✅ | — |
 | 4.34 | Pagamento confirmado pelo Asaas da clínica | Relê o pagamento e marca a consulta paga | 32 `/asaas-clinica?c=` | rotina | todos | 🔘 | DEC-092, DEC-120 |
 | 4.35 | Rotina dos links do Asaas da clínica | Desativa os que não servem; cria antes do lembrete | 32 (15 min) | rotina | todos | 🔘 | DEC-092 |
@@ -485,7 +485,7 @@ flowchart LR
 | C-30 | 12 | Reservio | API | token cifrado no banco | 🟥 nome, telefone, horário | integração "erro" + Alertas |
 | C-31 | `conta-excluir.html` | 29 | `/painel-entrada` | link de 24 h (só o SHA-256 no banco) | 🟨 IP, navegador | conta como tentativa errada |
 | C-32 | Médico convidado | 43 | `/demonstracao` | código do link (16 letras) + origem | 🟨 aparelho, IP resumido; o que escreveu nos chats | `indisponivel`; 1 alerta por hora |
-| C-33 | 43, 41, 20… | 02 | `/notificar` | headerAuth (chave da Evolution, #146) | 🟧 clínica; no 12, 🟥 nome do paciente (S-01) | bot reserva; depois se perde (S-02) |
+| C-33 | 43, 41, 20… | 02 | `/notificar` | headerAuth (chave da Evolution, #146) | 🟧 clínica (sem paciente nem mini teste desde o `sql/059`, DEC-134) | bot reserva; depois se perde (S-02) |
 | C-34 | Qualquer falha | 01 | gatilho de erro | n8n | ⬜ workflow, nó, erro (a mensagem pode ter dado) | bot reserva, e-mail |
 | C-35 | Central | 04 | `/central` | sessão `x-rxsync-sessao` (senha + código ou aparelho lembrado) + nível no banco | 🟧 dados de clientes; 🟨 IP | "o banco não respondeu" + Telegram |
 | C-36 | 04 | Telegram | direto, chat fixo | "Telegram account" | ⬜ código de 6 dígitos, aviso de entrada | o código é cancelado |
@@ -531,7 +531,7 @@ Comparei o catálogo com os Termos v6, a Política v17, o site, o mapa e as Issu
 | # | O quê | Onde | O que falta | Issue | Prioridade |
 |---|---|---|---|---|---|
 | B1 | **Política v17 cita o "Quero conversar"**, que saiu da demonstração (`rxsync` #72) | Política, seções 3, 3.2 e 8 | tirar na v18 | **N-13** (#158) | P4 |
-| B2 | Dados do paciente no Telegram (12) e do mini teste (40) | 12, 40 | tirar ou declarar | #158 (S-01, W-02) | P2 |
+| B2 | ~~Dados do paciente no Telegram (12) e do mini teste (40)~~ | 12, 40 | tirados (PR 1 de 22/10, DEC-134) | #158 (S-01, W-02) | feito |
 | B3 | Suboperadores fora da lista: BrasilAPI, sslip.io, SerpAPI (no Anexo II), Reservio | Termos Anexo II 9; Política 6 | listar ou explicar | #104 | P3 |
 | B4 | `pacientes_exclusoes` sem prazo | banco | prazo na v18 | #158 (S-07) | P4 |
 | B5 | Datalog do Dr. André no banco de produção | 42, `demo_*` | prazo e aviso | #99 | P2 |

@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-134**; a DEC-131 está reservada para as conversas no fim do contrato, no mesmo PR),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-135**; a DEC-131 está reservada para as conversas no fim do contrato, no mesmo PR),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -98,6 +98,7 @@ correspondente.
 | [DEC-120](#dec-120) | Asaas da RXSync: ciclo mantido depois da cobrança, cancelamento conferido, atraso por clínica, aviso respondido depois de gravar | vigente | #154 |
 | [DEC-121](#dec-121) | A clínica que volta recomeça limpa; o contratado que para antes do go-live tem destino | vigente | #159, #73 |
 | [DEC-129](#dec-129) | Telegram em HTML com o texto escapado em todos os bots (01, 02 e 04); o 02 não guarda as execuções que dão certo | vigente | #179, #98 (parte) |
+| [DEC-134](#dec-134) | Dados pessoais fora do Telegram e os prazos que faltavam (limpezas que avisam, equipe, exclusões, chat do site, demo e execuções do n8n) | vigente | — |
 | **Documentos legais, preços e projetos** | | | |
 | [DEC-047](#dec-047) | Como mudar a Política e os Termos | vigente (completada pela DEC-107) | L1, L2, L3, A13 |
 | [DEC-107](#dec-107) | Termos novos para quem já é cliente: aceite no painel, com data e IP | vigente (completada pela DEC-113) | #74 |
@@ -3089,6 +3090,38 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** #149; respostas do Jean de 22/10/2026 (pergunta 3). PR 1 de 22/10/2026.
 - **Mapa:** [marketing](mapa/marketing.md)
+
+### DEC-134
+**Dados pessoais fora do Telegram e os prazos que faltavam (limpezas que avisam, equipe, exclusões, chat do site, demo e execuções do n8n)**
+- **Data:** 22/10/2026.
+- **Decisão (`sql/059`, workflows 00 a 03, 12, 20 a 22, 25, 30, 31, 40 e 42):**
+  - **Telegram sem dado pessoal**, no molde da DEC-061: o 12 (integração de agenda) avisa só a clínica e o número da
+    consulta, sem o nome nem o horário do paciente (S-01); o mini teste (40) avisa só a especialidade, a origem e se
+    agendou, e a clínica, o WhatsApp e a conversa ficam no banco (90 dias) e na Central › Funil (W-02);
+  - **limpeza que falha avisa**: todas as etapas do 03 seguem pela saída de erro até o "Notificar (limpeza falhou)", em
+    Alertas (S-03);
+  - **prazos que faltavam**, todos no 03: `painel_reenvios` 30 dias (S-09); quem sai da equipe do painel, 30 dias depois
+    da remoção, e o convite vencido, 7 dias depois de vencer (N-03, decidido em 20/10); `pacientes_exclusoes`, 5 anos
+    depois do fim do contrato, como a `conta_exclusoes` (S-07); as conversas do chat do site (caixa do site no Chatwoot da
+    RXSync), 180 dias depois da última mensagem (N-12);
+  - **demonstração do Dr. André (#99)**: o registro (`demo_*`) é apagado 90 dias depois do último uso de cada aparelho; o
+    IP é guardado só resumido (os dois primeiros blocos, o que diz a região, não a pessoa), e os IPs antigos foram
+    resumidos; a entrada da demonstração mostra um aviso curto (PR 2, no site);
+  - **execuções do n8n (#98)**: o 00, 01, 02, 03, 20, 21, 22, 25, 30 e 31 deixam de guardar as execuções que dão certo
+    (`saveDataSuccessExecution: none`); as com erro continuam (ajudam a corrigir) e o prazo geral do servidor é 7 dias
+    (`EXECUTIONS_DATA_PRUNE=true`, `EXECUTIONS_DATA_MAX_AGE=168`, no Dokploy, pelo Jean);
+  - a Política v18 (PR 2) diz cada um desses prazos.
+- **Por quê:** auditoria de 19/10 e cruzamentos de 20 e 21/10 (#158, #99, #98, N-12): dado de paciente e do visitante no
+  Telegram, que nunca apaga; limpezas que falhavam sem ninguém saber; dados sem prazo, ou com prazo diferente do da
+  Política.
+- **Descartado:** declarar o Telegram na Política em vez de tirar os dados (o Telegram não apaga); desligar também as
+  execuções com erro (a falha fica sem rastro); apagar o registro da demonstração quando a proposta fechar (depende de
+  alguém lembrar).
+- **Situação:** vigente. Completa a DEC-061 (o molde do Telegram) e a DEC-114 (os 5 anos da `conta_exclusoes`).
+- **Código antigo:** —
+- **Origem:** #158 (S-01, S-03, S-07, S-09, N-03, W-02), #99, #98 e N-12; respostas do Jean de 22/10/2026 (perguntas 4, 5,
+  9, 10 e 11). PR 1 de 22/10/2026.
+- **Mapa:** [sistema](mapa/sistema.md), [site](mapa/site.md), [atendimento](mapa/atendimento.md), [painel](mapa/painel.md), [banco](mapa/banco.md)
 
 ---
 
