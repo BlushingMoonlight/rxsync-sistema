@@ -107,7 +107,7 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| Resend | 41 (`/email-recebido`) | Aviso de e-mail recebido. Segue só se o destinatário for uma das duas caixas da RXSync e vier o `email_id`. |
+| Resend | 41 (`/email-recebido`) | Aviso de e-mail recebido. Desde o PR 1 de 22/10/2026 (DEC-138): o Webhook responde 200 na hora (sempre) e guarda o corpo cru; a assinatura svix é conferida no banco (`rx_resend_assinatura`; modo observar ou recusar em `config_segredos`), com a contagem do dia em `estado_workflows` (`41_assinatura`) e um aviso por dia em Alertas. Segue só se o destinatário for uma das duas caixas da RXSync e vier o `email_id`. |
 | 41 | Resend → 02 | Busca o e-mail completo e manda remetente, assunto e texto para Suporte. |
 | `index.html` | 41 (`/formulario-site`) | Pedido de demonstração (plano escolhido, contato). Recusado sem o cabeçalho do site. |
 | 41 | 02 | Só "📋 Novo pedido de demonstração, veja na Central › Funil", em Vendas: sem nome, clínica, e-mail, WhatsApp nem `wa.me` (DEC-061). |
@@ -162,8 +162,10 @@ Só anotações.
    de cada aparelho é apagado 90 dias depois do último uso (`demo_limpar`, no 03), e há limites por aparelho (5 mil
    eventos e 50 envios por dia), de aparelhos novos (200 por dia) e do total (500 mil eventos); o `demo_ler` devolve no
    máximo 20 mil eventos. O aviso curto na entrada da demonstração e o tratamento do `ok: false` ficam no site (PR 2).
-2. **`/email-recebido` sem autenticação** (#71). Qualquer um pode chamar, mas o 41 só confia no que busca no próprio Resend
-   pelo `email_id`.
+2. **`/email-recebido` em modo observar até o segredo entrar** (#71, DEC-138). Desde o PR 1 de 22/10/2026, o 41 confere a
+   assinatura do Resend no banco (`rx_resend_assinatura`), mas só recusa depois que o Jean cola o segredo e muda o modo
+   para `recusar` (README, "Segredo do webhook do Resend"; J-40). Até lá, o 41 continua confiando só no que busca no
+   próprio Resend pelo `email_id`.
 3. **A limpeza de 90 dias do mini teste depende de chegarem testes novos** (ver [sistema.md](sistema.md), ponto 3).
 4. **A sede não bate com o cadastro do CNPJ, e o rodapé não tem rua nem número.** O site, o JSON-LD e a Política dizem
    "Florianópolis/SC"; o cadastro público do CNPJ (consultado em 20/10/2026) diz Canoinhas/SC e não mostra a rua (MEI).
@@ -188,7 +190,6 @@ Só anotações.
 - **#161 (P3):**
   - o cabeçalho `x-rxsync-origem` não prova nada (W-07);
   - comentários com nomes velhos no `index.html` (W-08).
-- **#71:** o `email_id` do `/email-recebido` não é conferido (W-05; ponto 2).
 - **N-07 (#101):** a Política (seção 10) promete cópias de segurança cifradas fora da produção, bases sem exposição à
   rede pública, produção separada de testes e termo de confidencialidade, sem prova (DEC-111 tirou isso da página
   inicial). Sai do texto na Política v18 até existir a prova (#100).

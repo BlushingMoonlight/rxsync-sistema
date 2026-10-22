@@ -143,6 +143,25 @@ banco, com o segredo guardado em `config_segredos`. O segredo **nunca** vai para
 com o mesmo endereço e os mesmos eventos. Antes, volte o modo para `observar`; depois, refaça os passos 1 a 3 e espere
 um dia antes de voltar a `recusar`.
 
+## Segredo do webhook do Resend
+
+O Resend assina cada aviso de e-mail recebido que manda ao workflow 41 (`/email-recebido`, DEC-138). O 41 confere a
+assinatura no banco, com o segredo em `config_segredos`, como o do Chatwoot. O segredo **nunca** vai para o n8n, para o
+GitHub ou para o chat.
+
+1. No Resend: Webhooks › o webhook do `/webhook/email-recebido` › **Signing secret** › copie (começa com `whsec_`).
+2. No Adminer, na aba SQL, cole o segredo no lugar de `COLE_AQUI` e rode:
+   `INSERT INTO config_segredos (nome, valor) VALUES ('resend_webhook_segredo', 'COLE_AQUI') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor;`
+3. Confira, sem mostrar o segredo: `SELECT nome, length(valor) FROM config_segredos WHERE nome LIKE 'resend_webhook%';`
+4. **Modo:** começa em `observar` (confere, conta e avisa no Telegram 1 vez por dia, mas segue). Contagem do dia:
+   `SELECT chave, valor FROM estado_workflows WHERE workflow = '41_assinatura' ORDER BY chave DESC LIMIT 2;`
+   Com alguns e-mails de verdade em `ok` e nenhum outro motivo, ligue a recusa:
+   `INSERT INTO config_segredos (nome, valor) VALUES ('resend_webhook_modo', 'recusar') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor;`
+   Para voltar: o mesmo comando com `'observar'`.
+
+**Trocar o segredo** (se vazar): no Resend, "Rotate secret"; volte o modo para `observar`, refaça os passos 1 a 3 e
+espere um e-mail de verdade passar antes de voltar a `recusar`.
+
 ## Regras
 
 - Não deixe dois workflows com o mesmo nome no n8n.

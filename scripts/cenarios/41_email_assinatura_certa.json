@@ -1,0 +1,41 @@
+{
+  "_sobre": "Workflow 41 · /email-recebido (sql/060, #71, DEC-138) (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('resend_webhook_modo', 'recusar') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor; INSERT INTO config_segredos (nome, valor) VALUES ('resend_webhook_segredo', 'whsec_c2VncmVkby1kZS10ZXN0ZS1kby1yZXNlbmQtMTIzNDU2') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor\"). Aviso assinado pelo Resend, modo recusar: segue, busca o e-mail e avisa em Suporte; conta \"ok\".",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "type": "email.received",
+        "data": {
+          "email_id": "em_123",
+          "to": [
+            "contato@rxsync.com.br"
+          ],
+          "from": "alguem@x.test",
+          "subject": "Oi"
+        }
+      },
+      "headers": {},
+      "_assinar_svix": "whsec_c2VncmVkby1kZS10ZXN0ZS1kby1yZXNlbmQtMTIzNDU2"
+    }
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Buscar E-mail Completo": [
+      {
+        "from": "alguem@x.test",
+        "subject": "Oi",
+        "text": "Olá"
+      }
+    ]
+  },
+  "_espera": [
+    "Buscar E-mail Completo (simulado)",
+    "Notificar (e-mail recebido) (simulado)",
+    "{\"ok\":1}"
+  ],
+  "_nao_espera": [
+    "Notificar (assinatura do Resend)"
+  ],
+  "_depois_sql": "SELECT valor FROM estado_workflows WHERE workflow = '41_assinatura'"
+}

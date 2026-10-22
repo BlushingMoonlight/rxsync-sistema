@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-138**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-139**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -102,6 +102,7 @@ correspondente.
 | [DEC-135](#dec-135) | Site: teto de chamadas à IA no mini teste, limites com trava, aviso do formulário só dentro do limite e limites do registro da demonstração | vigente | — |
 | [DEC-136](#dec-136) | Painel: pausar e retomar a assistente (dono e equipe) e os acessos recentes; a Central vê o histórico com o IP | vigente | #183, #184 |
 | [DEC-137](#dec-137) | Painel: o fim do link antigo (`?t=`) por uma chave na Central, `painel_link_antigo` | vigente | #139 |
+| [DEC-138](#dec-138) | `/email-recebido` (41): a assinatura do Resend conferida no banco, como a do Chatwoot | vigente | #71 |
 | **Documentos legais, preços e projetos** | | | |
 | [DEC-047](#dec-047) | Como mudar a Política e os Termos | vigente (completada pela DEC-107) | L1, L2, L3, A13 |
 | [DEC-107](#dec-107) | Termos novos para quem já é cliente: aceite no painel, com data e IP | vigente (completada pela DEC-113) | #74 |
@@ -3220,6 +3221,24 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Origem:** #139 (item 1; o item 2, a reserva do link de pagamento, continua na Issue); respostas do Jean de 22/10/2026
   (pergunta 14). PR 1 de 22/10/2026.
 - **Mapa:** [painel](mapa/painel.md), [clientes](mapa/clientes.md), [central](mapa/central.md)
+
+### DEC-138
+**`/email-recebido` (41): a assinatura do Resend conferida no banco, como a do Chatwoot**
+- **Data:** 22/10/2026.
+- **Decisão (`sql/060`, workflow 41):** o Webhook do `/email-recebido` guarda o corpo cru ("Raw Body") e responde 200 na
+  hora, sempre; a assinatura svix do Resend (`svix-id`, `svix-timestamp`, `svix-signature`) é conferida no banco
+  (`rx_resend_assinatura`), com o segredo e o modo em `config_segredos` (`resend_webhook_segredo`,
+  `resend_webhook_modo`), no molde da DEC-119: começa em `observar` (conta, avisa 1 vez por dia e segue); o Jean cola o
+  segredo (J-40, roteiro no README) e muda para `recusar` depois de ver os e-mails de verdade passarem. Contagem do dia
+  em `estado_workflows` (`41_assinatura`, 30 dias).
+- **Por quê:** o `/email-recebido` aceitava chamada de qualquer um (#71); o risco era baixo (o 41 busca o e-mail no
+  próprio Resend), mas a porta ficava aberta para uma mudança futura.
+- **Descartado:** conferir no n8n (o segredo ficaria numa credencial e nas execuções); recusar já, sem o modo observar
+  (um erro de formato pararia os e-mails de Suporte sem ninguém ver).
+- **Situação:** vigente. Completa a DEC-119 (o mesmo molde).
+- **Código antigo:** —
+- **Origem:** #71; respostas do Jean de 22/10/2026 (pergunta 17). PR 1 de 22/10/2026.
+- **Mapa:** [site](mapa/site.md)
 
 ---
 

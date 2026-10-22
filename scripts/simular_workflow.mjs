@@ -37,7 +37,8 @@
 //       Webhook com a opção "Raw Body" (o 10, DEC-119): o corpo cru vai como arquivo (binary.data), como no n8n, e os nós
 //       Code o leem com this.helpers.getBinaryDataBuffer. No cenário, "_corpo_cru" no item dá os bytes exatos (sem ele,
 //       vale o JSON do body). "_assinar": "<segredo>" monta X-Chatwoot-Timestamp/Signature como o Chatwoot (com
-//       "_assinar_desvio": segundos a somar na hora, para testar a assinatura vencida).
+//       "_assinar_desvio": segundos a somar na hora, para testar a assinatura vencida). "_assinar_svix": "whsec_<base64>"
+//       monta svix-id/svix-timestamp/svix-signature como o Resend (o 41, DEC-138).
 //       Ferramenta da IA em Postgres (postgresTool, como o criar_agendamento do 10): "inicio" e "ate" no próprio nó, e
 //       "ia": {"inicio": "...", ...} dá o que a IA preencheria em cada $fromAI (sem ele, vale o padrão da ferramenta).
 //       "memoria": {...} é a memória do workflow ($getWorkflowStaticData) no começo; o nó "Parar com erro" termina a
@@ -158,7 +159,14 @@ const comCorpoCru = (no, itens, cru) => (((no || {}).parameters || {}).options |
     const sig = 'sha256=' + createHmac('sha256', String(json._assinar)).update(Buffer.concat([Buffer.from(hora + '.'), Buffer.from(String(bruto), 'utf8')])).digest('hex');
     json.headers = { ...(json.headers || {}), 'x-chatwoot-timestamp': hora, 'x-chatwoot-signature': sig };
   }
-  delete json._assinar; delete json._assinar_desvio;
+  // "_assinar_svix": "whsec_<base64>" assina como o Resend (svix-id, svix-timestamp e svix-signature "v1,<base64>"), só no teste.
+  if (json._assinar_svix) {
+    const id = 'msg_teste', hora = String(Math.floor(Date.now() / 1000) + Number(json._assinar_desvio || 0));
+    const chave = Buffer.from(String(json._assinar_svix).replace(/^whsec_/, ''), 'base64');
+    const sig = 'v1,' + createHmac('sha256', chave).update(Buffer.from(`${id}.${hora}.${bruto}`, 'utf8')).digest('base64');
+    json.headers = { ...(json.headers || {}), 'svix-id': id, 'svix-timestamp': hora, 'svix-signature': sig };
+  }
+  delete json._assinar; delete json._assinar_desvio; delete json._assinar_svix;
   return { ...i, json, binary: { data: { data: Buffer.from(String(bruto), 'utf8').toString('base64'), mimeType: 'application/json' } } };
 });
 // O que o Telegram recusa ("can't parse entities"), de forma simplificada; devolve o motivo ou ''.
