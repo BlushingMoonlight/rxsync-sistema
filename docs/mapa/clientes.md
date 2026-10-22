@@ -214,8 +214,11 @@ Só anotações.
    têm as mesmas regras; mudou uma, muda a outra (decisão I; #82).
 7. **O link antigo do painel ainda abre** até a clínica criar a senha (transição da DEC-097). O fim do `?t=` (o 24, o
    12, o 13 e o 32 aceitando só a sessão do painel) está na #139.
-8. **O painel fecha no dia do cancelamento** (N-05, #67). O 31 apaga o `token_autoedicao`, e a `rx_painel_aberto` exige
-   esse token: o "Baixar meus dados" fica inacessível nos 15 dias antes de apagar os dados.
+8. **Nos 15 dias do fim do contrato, o painel só baixa e sai** (DEC-131, `sql/059`). O 31 continua apagando o
+   `token_autoedicao` (os workflows 12, 13, 23, 24 e 32 recusam tudo), e a `rx_painel_aberto` aceita a clínica
+   "Cancelado" ou "Teste encerrado" só pelo 29: entrar, criar a senha (sem trocar o token nem pedir os Termos), "Baixar
+   meus dados" e "Sair". A tela reduzida do painel vem no PR 2 (site); até lá, o painel mostra o aviso de sessão a quem
+   abrir outra aba.
 
 **Auditoria "pente fino" de 19/10/2026** (cruzamentos de 20 e 21/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118). A clínica que volta (#159) e o contratado parado (#73) foram resolvidos pela DEC-121: a lista do contrato (`rx_cadastro_campos_contrato`) é zerada ao apagar e ao reaproveitar a linha; o contratado que não pagou recebe e-mail no dia 23 e é encerrado no dia 30 (depois de o 25 conferir no Asaas); quem pagou e parou só recebe avisos. Continua:
 - **#160 (P3):** avisos e e-mails repetidos uma vez por pergunta da FAQ (C-03, C-04), e-mails que falham sem aviso (C-06, C-07), validação do e-mail e dos telefones no painel (C-05), NPS pelo recurso errado (C-08) e IP lido de jeitos diferentes (C-10).

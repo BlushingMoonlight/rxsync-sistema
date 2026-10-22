@@ -209,6 +209,7 @@ erDiagram
 | — | `avisos_internos_dia` | Marca "este aviso interno já foi mandado hoje" (hoje só o teto do mini teste). |
 | `cadastro` | `painel_reenvios` | Pedidos do "reenviar o link do painel" (IP, clínica, se o e-mail saiu), só para os limites da DEC-094; a própria `rx_painel_reenvio` apaga o que passou de 2 dias. |
 | `cadastro` | `painel_usuarios` | Quem entra no painel (DEC-097, `sql/042`): uma pessoa por e-mail, presa a uma clínica: o dono (com o e-mail do cadastro) e, desde o `sql/051` (DEC-115), até 3 pessoas da equipe convidadas por ele (`papel = 'equipe'`, `convidado_por`). Mesmo e-mail em duas clínicas é recusado. |
+| `cadastro` | `conversas_envios` | Pedidos de envio do histórico das conversas ao e-mail do cadastro (DEC-131, `sql/059`): só a situação, as datas e a contagem. |
 | `cadastro`, `painel_usuarios` | `conta_exclusoes` | Pedidos de exclusão da conta (DEC-114, `sql/051`): a prova do pedido e da confirmação (o link só como SHA-256). Fica depois de os dados da clínica serem apagados. |
 | `painel_usuarios` | `painel_desafios`, `painel_sessoes`, `painel_aparelhos`, `painel_registro` | Códigos de 6 dígitos (só bcrypt, 10 minutos), sessões (só SHA-256, 8 horas, 2 sem uso), aparelhos lembrados (só SHA-256 da lembrança atual e da anterior, folga de 24 horas) e o registro das entradas (12 meses). Tudo pelas funções `rx_painel*` (workflow 29); o 03 limpa todo dia. |
 
@@ -278,6 +279,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `pacientes` | Cadastro do paciente | 007 (+ 020, 026) | 10, 12, 24 | 10, 11, 14, 24, 26; funções da API | exclusão no painel; fim do teste ou do contrato |
 | `pacientes_juntados` | Código antigo → código que ficou | 026 | 24 (`rx_paciente_juntar`) | `rx_paciente_painel` | fim do teste ou do contrato |
 | `pacientes_exclusoes` | Prova da exclusão (só código, data e origem) | 026 | 24 (`rx_paciente_excluir`) | ninguém | 5 anos depois do fim do contrato (03, `rx_limpeza_prazos`, desde o `sql/059`, DEC-134; antes, sem prazo) |
+| `conversas_envios` | Pedidos de envio das conversas (DEC-131): clínica, datas, situação, quantas mensagens e o motivo da falha (sem dado pessoal) | 059 | 04 (`rx_central_conversas_enviar`), 31 (`rx_conversas_pegar`, `rx_conversas_resultado`) | 31 | 12 meses (03, `rx_limpeza_prazos`) |
 | `conta_exclusoes` | Pedidos de exclusão da conta pelo painel (DEC-114): clínica, quem pediu, para onde foi o link (só o SHA-256 do link), IP e navegador do pedido e da confirmação, o caso, o resultado e as datas | 051 | 29 (`rx_conta_exclusao_pedir`, `rx_conta_exclusao_ver`, `rx_conta_exclusao_confirmar`) | 29 (limites, link) | sem confirmação: 12 meses; confirmado: 5 anos depois do fim do contrato, com a clínica já encerrada (03 e 29, `rx_painel_limpar`); fica fora do `rx_clinica_apagar` |
 | `importacoes_pacientes` | Contagens de cada importação | 026 | 24 (`rx_paciente_importar`) | 24 | fim do teste ou do contrato |
 | `documentos_recebidos` | Fotos e PDFs lidos pela IA | historico/06 | 10; 24 (excluir) | 13 (resumo do dia), 24 | no painel; exclusão do paciente; fim do teste ou do contrato |

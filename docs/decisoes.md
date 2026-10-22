@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-136**; a DEC-131 está reservada para as conversas no fim do contrato, no mesmo PR),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-136**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -162,6 +162,7 @@ correspondente.
 | [DEC-126](#dec-126) | Demonstração: manual, fluxogramas e tutorial saem de uma fonte só (`manual.js`); o uso do manual vai como "escopo" | vigente | — |
 | [DEC-127](#dec-127) | Demonstração: IA do paciente, IA da central e consumo de IA, simulados e com as regras fixas | vigente | — |
 | [DEC-128](#dec-128) | Formulário do site da AVX pelo workflow 41: só no Telegram (categoria avx), com os dados, fora do banco e da Central | vigente | — |
+| [DEC-131](#dec-131) | Fim do contrato: o painel abre nos 15 dias só para baixar e sair, e as conversas vão por e-mail a pedido | vigente | #67 |
 | [DEC-132](#dec-132) | Prospecção: o SAIR que sempre vale, um envio por vez, a IA que não responde depois do SAIR e a classificação sem inventar | vigente | — |
 | [DEC-133](#dec-133) | Prospecção só na saúde: clínicas, consultórios e profissionais de saúde (sem salões) | vigente | — |
 | **Pagamento das consultas** | | | |
@@ -3034,6 +3035,30 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** catálogo e plano da IA da Central aprovados pelo Jean em 22/10/2026 (perguntas 8 e 9).
 - **Mapa:** [README](mapa/README.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-131
+**Fim do contrato: o painel abre nos 15 dias só para baixar e sair, e as conversas vão por e-mail a pedido**
+- **Data:** 22/10/2026.
+- **Decisão (`sql/059`, workflows 04, 29 e 31):**
+  - **painel nos 15 dias (N-05)**: depois do fim do contrato (31, "Cancelado") ou do teste (25, "Teste encerrado"), até
+    os dados serem apagados, o dono entra no painel com o e-mail e a senha só para o "Baixar meus dados" e o "Sair"
+    (`rx_painel_so_baixar`). O 31 continua apagando o token interno do painel, e os workflows 12, 13, 23, 24 e 32 recusam
+    tudo; o 29 deixa criar a senha (sem pedir os Termos nem trocar o token). O e-mail de cancelamento explica o caminho;
+  - **conversas (#67)**: a pedido da clínica (respondendo ao e-mail), o Jean toca em "Enviar conversas" na ficha da
+    clínica (Central, nível 2); o 31 monta o arquivo, CSV com uma linha por mensagem (conversa, data e hora, quem
+    escreveu, contato, telefone e texto; sem as notas internas), e manda pelo Resend direto ao e-mail do cadastro. O
+    arquivo não passa pela Central, pelo banco nem pelo Telegram; o banco guarda só a situação e a contagem
+    (`conversas_envios`, 12 meses). Vale também para o teste encerrado e para o contrato ativo;
+  - o 31 deixa de guardar as execuções que dão certo (o arquivo passaria por elas).
+- **Por quê:** a cláusula 19.2 dos Termos promete o histórico das conversas em formato estruturado por 15 dias depois do
+  encerramento, e o painel fechava no dia do cancelamento (#67, N-05).
+- **Descartado:** um botão no painel para a clínica baixar as conversas (mais uma tela, poucos pedidos); JSON por
+  conversa (o CSV abre no Excel e no Numbers); o Jean baixar o arquivo e encaminhar (ele veria os dados dos pacientes).
+- **Situação:** vigente. Completa a DEC-114 ("Baixar meus dados") e a DEC-038.
+- **Código antigo:** —
+- **Origem:** #67 e N-05; respostas do Jean de 22/10/2026 (pergunta 7). PR 1 de 22/10/2026; os botões e a tela reduzida
+  do painel vêm no PR 2 (site).
+- **Mapa:** [jornadas](mapa/jornadas.md), [clientes](mapa/clientes.md), [central](mapa/central.md), [banco](mapa/banco.md)
 
 ### DEC-132
 **Prospecção: o SAIR que sempre vale, um envio por vez, a IA que não responde depois do SAIR e a classificação sem inventar**

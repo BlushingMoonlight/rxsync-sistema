@@ -76,7 +76,7 @@ Essencial (DEC-102).
 | 2.14 | Contratado que não pagou | E-mail no dia 23; no dia 30 confere o Asaas e encerra | 25 · `rx_contrato_parado_encerrar` | rotina | todos | ✅ | DEC-121 |
 | 2.15 | Gestão dos assinantes | Atraso (aviso aos 5 dias, suspensão aos 10), reativação, cancelamento, troca de valor, resumo | 31 (8h10) | rotina | todos | 🟡 (sandbox) | DEC-120 · #66 |
 | 2.16 | Cancelar e excluir a conta | Link de 24 h no e-mail do dono; confirmação em `conta-excluir.html`; 4 casos | painel › 29 `conta_exclusao_*` · `conta_exclusoes` | dono | todos | ✅ | DEC-114 · #67 (N-05) |
-| 2.17 | Histórico de conversas no fim do contrato | Cláusula 19.2: "a pedido", gerado pela equipe à mão | — (sem ferramenta) | Jean | todos | 🧩 (só à mão) | DEC-114 · #67 (P2) |
+| 2.17 | Histórico de conversas no fim do contrato | Cláusula 19.2: a pedido; o Jean toca em "Enviar conversas" e o 31 manda o CSV (uma linha por mensagem) ao e-mail do cadastro | Central `conversas_enviar` (nível 2) › `conversas_envios` › 31 · Chatwoot · Resend | Jean | todos | ✅ (o botão na tela vem no PR 2) | DEC-114, DEC-131 |
 
 ### 3. Painel da clínica (`autoedicao.html`)
 
@@ -91,7 +91,7 @@ Essencial (DEC-102).
 | 3.05 | Termos atualizados | "Li e aceito" da v6; aceite tácito depois de 20/11 | 29 `termos_estado`, `termos_aceitar` · `aceites_documentos` | dono | todos | ✅ | DEC-107, DEC-113 · #169 (aceita a v5) |
 | 3.06 | Equipe | Convidar (7 dias), listar e remover até 3 pessoas; quem sai é apagado em 30 dias | 29 `equipe_*` · `painel_usuarios` | dono | todos | ✅ | DEC-115, DEC-134 |
 | 3.07 | O que só o dono faz | Conferido no banco (`rx_painel_acao_nivel`, `rx_painel_pode`) | 12, 23, 24, 29, 32 | — | todos | ✅ | DEC-115 |
-| 3.08 | Baixar meus dados | Agenda e pacientes em CSV, páginas de 2.000 | 29 `dados_exportar` | dono | todos | 🟡 (some com o painel fechado no cancelamento) | DEC-114 · #67 (N-05) |
+| 3.08 | Baixar meus dados | Agenda e pacientes em CSV, páginas de 2.000 | 29 `dados_exportar` | dono | todos | ✅ (também nos 15 dias do fim do contrato) | DEC-114, DEC-131 |
 | 3.09 | Sair (e esquecer o aparelho) | — | 29 `sair` | dono, equipe | todos | ✅ | — |
 | 3.10 | Registro das ações do painel | Só o nome da ação, quem, IP; 12 meses | `painel_registro` (`rx_painel_acao`) | — | todos | 🧩 (só a RXSync vê, pelo banco) | #102 (fechada) |
 
@@ -521,7 +521,7 @@ Comparei o catálogo com os Termos v6, a Política v17, o site, o mapa e as Issu
 | A2 | Bases sem exposição à rede pública, produção separada de testes, termo de confidencialidade | Termos, Anexo II item 7; Política, seção 10 | sem prova; a clínica de teste fica na produção (DEC-020) | #101 (N-07), #105 | P2 |
 | A3 | **"Suspensão do Assistente Virtual" pelo painel** | Termos, Anexo I item 1 | o painel não tem esse botão; só a Central pausa (`situacao_pausar`, chave desligada) e o "Testar" troca a caixa | **N-11** (#183) | P2 |
 | A4 | **Chat do site apagado "depois de responder"** | Política, seção 8 (conversas do chat do site) | o 03 apaga as conversas da caixa do site 180 dias depois da última mensagem (PR 1 de 22/10, DEC-134); a v18 diz o prazo | **N-12** (#158) | feito no sistema |
-| A5 | Conversas enviadas a pedido no fim do contrato | Termos 19.2; Política, seção 8 | só à mão; e o painel fecha no cancelamento (N-05) | #67 | P2 |
+| A5 | ~~Conversas enviadas a pedido no fim do contrato~~ | Termos 19.2; Política, seção 8 | Central + 31 (PR 1 de 22/10, DEC-131) | #67 | feito |
 | A6 | Follow-up de orçamentos; integração com sistema de gestão por API | Anexo I, item 3 ("em implantação") | não existem (declarado; não exigível, 3.1) | — | — (declarado) |
 | A7 | Minimização antes de mandar histórico à IA "para a base de conhecimento" | Anexo II, item 8 | não existe essa rotina (também não existe o envio de histórico para base) | #101 | P3 |
 | A8 | "Profissional responsável pela conta", treinamento e ajustes finos | Anexo I, item 1 | fora do sistema (é o Jean) | — | — |
@@ -560,8 +560,8 @@ Comparei o catálogo com os Termos v6, a Política v17, o site, o mapa e as Issu
 |---|---|---|---|---|
 | D1 | `pesquisa_nota_minima` sem campo no painel | decisão D3 (fica) | — | — |
 | D2 | Registro das ações do painel sem tela (nem para a clínica, nem na Central) | só no Adminer | **N-14** (#184) | P4 |
-| D3 | Exportar as conversas | não existe | #67 | P2 |
-| D4 | "Baixar meus dados" some nos 15 dias depois do cancelamento | botão some com o painel | #67 (N-05) | P2 |
+| D3 | ~~Exportar as conversas~~ | Central › ficha › "Enviar conversas" (DEC-131; o botão na tela no PR 2) | #67 | feito no sistema |
+| D4 | ~~"Baixar meus dados" some nos 15 dias depois do cancelamento~~ | o 29 abre só para baixar e sair (DEC-131; a tela reduzida no PR 2) | #67 (N-05) | feito no sistema |
 | D5 | Depoimentos da página inicial | escondidos de propósito | — | — |
 | D6 | `central_aparelhos` e as funções do Face ID | sem uso desde o `sql/048` | — (podem sair num SQL futuro) | P4 |
 | D7 | `rx_planilha_*` | aposentadas | — | P4 |
