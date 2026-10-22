@@ -243,6 +243,7 @@ ele só liga o que estava desligado, uma vez só, e nunca desliga nada.
 | `prosp_disparo` | NAO | 5 | ligar = nível 3 ("Disparo de prospecção") e só com `prosp_politica_v10` e `prosp_balanceamento` = SIM (DEC-072); desligar = um toque. Ligado, só sai mensagem com o 52 e o 53 rodando (sinal de vida, DEC-083) |
 | `prosp_politica_v10`, `prosp_balanceamento` | **SIM** desde o `sql/034` (15/10/2026: Política v10 publicada e teste de balanceamento assinado, DEC-083) | 5 | **não**: só por SQL num PR |
 | `tela_demonstracoes`, `editar_demonstracoes` | NAO (`sql/056`) | 5 | sim (um toque) |
+| `painel_link_antigo` | SIM (`sql/060`) | 2 | um toque (ligar e desligar). Desligada (DEC-137, #139), o link antigo do painel (`autoedicao.html?t=`) não abre mais: a `rx_painel_token` recusa o token do link e só a sessão (e-mail e senha) vale. Desligue quando as clínicas que ainda usam o link tiverem criado a senha (J-23) |
 | `demo_links` | NAO (`sql/056`) | 5 | ligar = nível 2 e só com `demo_politica_v17` = SIM (DEC-125); desligar = um toque. Desligada, todo link de demonstração mostra "não está mais ativo" |
 | `demo_politica_v17` | NAO (`sql/056`); **SIM** desde o `sql/057` (Política v17 publicada e teste de balanceamento aprovado, DEC-125) | 5 | **não**: só por SQL num PR |
 | `prosp_politica_sugestoes` | NAO (`sql/043`) | 4 | **não**: só por SQL num PR, depois da revisão do balanceamento de 18/10/2026 assinada (DEC-098). Com NAO, "Sugerir melhorias" é recusado |

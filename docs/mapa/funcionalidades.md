@@ -87,7 +87,7 @@ Essencial (DEC-102).
 | 3.01 | Entrar com e-mail, senha e código | Código de 6 dígitos no e-mail; 5 erros por IP bloqueiam 15 min | 29 `entrar`, `entrar_codigo` | dono, equipe | todos | ✅ | DEC-097 |
 | 3.02 | Criar senha / Esqueci a senha | Pelo e-mail digitado; a primeira do dono troca o token do link antigo | 29 `senha_pedir`, `senha_nova` | dono, equipe | todos | ✅ | DEC-097 |
 | 3.03 | Lembrar este aparelho | Lembrança que muda a cada uso; 30 dias sem uso, 90 no máximo | 29 `retomar`, `lembranca_usada` · `painel_aparelhos` | dono, equipe | todos | ✅ | DEC-097 |
-| 3.04 | Link antigo `?t=` | Abre o painel como dono até a clínica criar a senha | 24, 12, 13, 32 (`rx_painel_token`) | dono | todos | 🟡 (transição) | DEC-097 · #139 (P2) |
+| 3.04 | Link antigo `?t=` | Abre o painel como dono até a clínica criar a senha | 24, 12, 13, 32 (`rx_painel_token`) | dono | todos | 🟡 (transição; desliga pela chave `painel_link_antigo`) | DEC-097, DEC-137 · #139 |
 | 3.05 | Termos atualizados | "Li e aceito" da v6; aceite tácito depois de 20/11 | 29 `termos_estado`, `termos_aceitar` · `aceites_documentos` | dono | todos | ✅ | DEC-107, DEC-113 · #169 (aceita a v5) |
 | 3.06 | Equipe | Convidar (7 dias), listar e remover até 3 pessoas; quem sai é apagado em 30 dias | 29 `equipe_*` · `painel_usuarios` | dono | todos | ✅ | DEC-115, DEC-134 |
 | 3.07 | O que só o dono faz | Conferido no banco (`rx_painel_acao_nivel`, `rx_painel_pode`) | 12, 23, 24, 29, 32 | — | todos | ✅ | DEC-115 |

@@ -6,11 +6,13 @@
 --      retoma a pausa que o próprio painel fez; a pausa e a suspensão da Central só a Central desfaz;
 --   2) acessos recentes do painel (#184, N-14; DEC-136): o dono vê em Conta › Acessos recentes (sem o IP) e o Jean, na
 --      ficha da clínica › Histórico do painel (com o IP), pela rx_painel_acessos;
+--   3) fim do link antigo (?t=) por uma chave (#139; DEC-137): painel_link_antigo começa SIM; com NAO, a rx_painel_token
+--      recusa o token do link e só a sessão abre o painel (24, 12, 13, 23 e 32);
 -- Quem usa: workflows 04 (rx_central) e 29 (rx_painel), e os outros citados em cada parte.
 -- Pode rodar de novo sem problema: CREATE OR REPLACE, ADD COLUMN IF NOT EXISTS, CREATE TABLE IF NOT EXISTS e DROP TRIGGER IF
 --   EXISTS antes de CREATE TRIGGER.
 -- Funções copiadas (um SQL futuro que mexer nelas parte desta versão; só os trechos marcados "sql/060" mudam):
---   rx_painel e rx_central (sql/059); rx_painel_acao_nivel (sql/052); rx_central_leituras (sql/056).
+--   rx_painel e rx_central (sql/059); rx_painel_acao_nivel (sql/052); rx_central_leituras (sql/056); rx_painel_token (sql/042).
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 SET client_min_messages = warning;
@@ -635,4 +637,30 @@ EXCEPTION WHEN others THEN
     'telegram', '⚠️ Central RXSync: erro interno na ação "' || p_acao || '" (código ' || SQLSTATE || ').');
 END $$;
 
+
+
+-- ============================================================ 3) fim do link antigo do painel por uma chave (#139, DEC-137)
+
+-- Começa SIM (o link antigo continua valendo, como hoje). Desligar é um toque na Central (Ajustes), quando as clínicas que
+-- ainda entram pelo link tiverem criado a senha (o Telegram avisa "criou a senha"; J-23). Ligar de novo também é um toque.
+INSERT INTO central_config (chave, valor, descricao, fase, so_por_sql) VALUES
+  ('painel_link_antigo', 'SIM', 'Painel: o link antigo (autoedicao.html?t=) ainda abre; desligue quando todas as clínicas tiverem criado a senha (#139)', 2, false)
+ON CONFLICT (chave) DO NOTHING;
+
+-- rx_painel_token copiada do sql/042. Mudança (sql/060): o token do link antigo só vale com a chave ligada. A sessão do
+-- painel não muda; os workflows 10, 13 (pelo WhatsApp) e 26 leem o token interno no banco e não passam por aqui.
+CREATE OR REPLACE FUNCTION rx_painel_token(p_sessao text, p_token text) RETURNS text LANGUAGE plpgsql AS $$
+DECLARE v_cli text := rx_painel_sessao_cliente(p_sessao); v text;
+BEGIN
+  IF v_cli IS NOT NULL THEN
+    SELECT btrim(token_autoedicao) INTO v FROM cadastro WHERE cliente_id = v_cli AND btrim(token_autoedicao) <> '' ORDER BY row_number LIMIT 1;
+    RETURN v;
+  END IF;
+  IF COALESCE(btrim(p_token), '') !~ '^[A-Za-z0-9]{28}$' THEN RETURN NULL; END IF;
+  -- sql/060 (#139, DEC-137): o link antigo (?t=) só vale com a chave painel_link_antigo = SIM. O Jean desliga na Central
+  -- quando as clínicas tiverem criado a senha; daí em diante, só a sessão do painel abre.
+  IF rx_central_cfg('painel_link_antigo') <> 'SIM' THEN RETURN NULL; END IF;
+  SELECT btrim(token_autoedicao) INTO v FROM cadastro WHERE btrim(token_autoedicao) = btrim(p_token) ORDER BY row_number LIMIT 1;
+  RETURN v;
+END $$;
 

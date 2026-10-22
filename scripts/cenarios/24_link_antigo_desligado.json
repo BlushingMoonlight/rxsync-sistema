@@ -1,0 +1,24 @@
+{
+  "_sobre": "Workflow 24 (sql/060, #139, DEC-137): com a chave painel_link_antigo desligada na Central, o link antigo (?t=) com o token certo não abre mais o painel; só a sessão (e-mail e senha). (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"UPDATE central_config SET valor = 'NAO' WHERE chave = 'painel_link_antigo'\"). Esperado: \"entrar\": true e a mensagem para entrar com e-mail e senha.",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "abrir",
+        "token": "PnlVivoabcdefghijkmnopqrstuv",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "_espera": [
+    "\"entrar\":true",
+    "Este link não vale mais"
+  ],
+  "_nao_espera": [
+    "Clínica Conexão Viva"
+  ]
+}

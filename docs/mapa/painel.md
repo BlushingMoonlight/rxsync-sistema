@@ -273,9 +273,10 @@ painel age como dono", saiu com a DEC-119: o 13 passa ao 24 a sessão de quem co
    (o `verificar.mjs` confere os cinco de hoje).
 5. **O assistente de gestão no Essencial** é barrado duas vezes: no navegador (aviso) e no 13 (recusa). O servidor é
    quem vale.
-6. **O link antigo (`?t=`) ainda abre o painel** (transição da DEC-097): até a clínica criar a senha, quem tiver o link
-   entra. São só 2 clínicas, avisadas pelo Jean; o fim do `?t=` vem num PR pequeno quando as duas tiverem criado a senha
-   (o Telegram avisa "criou a senha").
+6. **O link antigo (`?t=`) ainda abre o painel** (transição da DEC-097) enquanto a chave `painel_link_antigo` estiver
+   SIM (DEC-137, `sql/060`). Quando as clínicas que ainda usam o link tiverem criado a senha (o Telegram avisa "criou a
+   senha"), o Jean desliga a chave na Central (J-23) e só a sessão abre. A faixa "Crie sua senha" da página sai no PR do
+   site seguinte; a reserva do link de pagamento (item 2 da #139) continua na Issue.
 7. **Uma pessoa, uma clínica.** O e-mail de entrada é único em todo o sistema (DEC-115): quem trabalha em duas clínicas
    precisa de um e-mail para cada. O campo `usuarios_painel` da Conta continua só um texto (não dá acesso a ninguém).
 

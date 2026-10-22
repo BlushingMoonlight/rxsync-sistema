@@ -212,8 +212,8 @@ Só anotações.
    Enterprise.
 6. **Regras de cada campo em dois lugares.** O 24 ("Validar e montar") e a `rx_central_validar` (`sql/029`, Central)
    têm as mesmas regras; mudou uma, muda a outra (decisão I; #82).
-7. **O link antigo do painel ainda abre** até a clínica criar a senha (transição da DEC-097). O fim do `?t=` (o 24, o
-   12, o 13 e o 32 aceitando só a sessão do painel) está na #139.
+7. **O link antigo do painel ainda abre** enquanto a chave `painel_link_antigo` estiver SIM (DEC-137): desligada na
+   Central, o 24, o 12, o 13, o 23 e o 32 aceitam só a sessão do painel.
 8. **Nos 15 dias do fim do contrato, o painel só baixa e sai** (DEC-131, `sql/059`). O 31 continua apagando o
    `token_autoedicao` (os workflows 12, 13, 23, 24 e 32 recusam tudo), e a `rx_painel_aberto` aceita a clínica
    "Cancelado" ou "Teste encerrado" só pelo 29: entrar, criar a senha (sem trocar o token nem pedir os Termos), "Baixar
