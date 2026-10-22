@@ -36,7 +36,7 @@
         400
       ],
       "parameters": {
-        "jsCode": "// Cada workflow manda { categoria, texto }. Categoria desconhecida vai para Sistema.\nconst CATS = [\"vendas\", \"clientes\", \"financeiro\", \"alertas\", \"suporte\", \"painel\", \"sistema\"];\nreturn $input.all().map(i => {\n  const b = i.json.body || {};\n  let c = String(b.categoria || '').toLowerCase().trim();\n  if (!CATS.includes(c)) c = 'sistema';\n  let t = String(b.texto == null ? '' : b.texto).trim() || '(aviso sem texto)';\n  if (t.length > 4000) t = t.slice(0, 4000) + '… (cortado)';\n  return { json: { categoria: c, texto: t } };\n});"
+        "jsCode": "// Cada workflow manda { categoria, texto }. Categoria desconhecida vai para Sistema.\nconst CATS = [\"vendas\", \"clientes\", \"financeiro\", \"alertas\", \"suporte\", \"painel\", \"sistema\", \"avx\"];\n// \"avx\": contato do site da AVX (workflow 41, DEC-128). Vai pelo Bot AVX e nunca passa pela Central.\nreturn $input.all().map(i => {\n  const b = i.json.body || {};\n  let c = String(b.categoria || '').toLowerCase().trim();\n  if (!CATS.includes(c)) c = 'sistema';\n  let t = String(b.texto == null ? '' : b.texto).trim() || '(aviso sem texto)';\n  if (t.length > 4000) t = t.slice(0, 4000) + '… (cortado)';\n  return { json: { categoria: c, texto: t } };\n});"
       }
     },
     {
@@ -218,6 +218,30 @@
               },
               "renameOutput": true,
               "outputKey": "Sistema"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "06ac77d3-ec03-4086-a182-13d61e945236",
+                    "leftValue": "={{ $json.categoria }}",
+                    "rightValue": "avx",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "AVX"
             }
           ]
         },
@@ -434,8 +458,8 @@
         128
       ],
       "parameters": {
-        "content": "## Avisos separados por bot\n\nTodos os workflows mandam os avisos para cá, com uma categoria. O GitHub (ex.: cópia do n8n parada) manda pelo **Webhook (GitHub)**, com o token de deploy, e o aviso vai sempre para **Alertas**. Cada nó \"Bot ...\" é um bot do Telegram.\n\n**Para trocar o bot de uma categoria:** abra o nó, em Credential crie um novo Telegram API com o token do BotFather e salve. Antes, mande /start para o bot novo no Telegram.\n\nEnquanto um nó estiver com a credencial antiga, aquela categoria continua chegando no bot de sempre. Se um bot falhar, o aviso vai pelo **Bot reserva** (o antigo).\n\n- 🎯 **Vendas**\n- 🚀 **Clientes**\n- 💰 **Financeiro**\n- 🚨 **Alertas**\n- 📧 **Suporte**\n- 🖥️ **Painel**\n- ⚙️ **Sistema**\n\n**Central RXSync:** depois de cada bot, **Resumir aviso (central)** e **Gravar aviso (central)** anotam só a categoria, o tipo e a clínica (nunca o texto). Se o banco falhar, o aviso já saiu.",
-        "height": 520,
+        "content": "## Avisos separados por bot\n\nTodos os workflows mandam os avisos para cá, com uma categoria. O GitHub (ex.: cópia do n8n parada) manda pelo **Webhook (GitHub)**, com o token de deploy, e o aviso vai sempre para **Alertas**. Cada nó \"Bot ...\" é um bot do Telegram.\n\n**Para trocar o bot de uma categoria:** abra o nó, em Credential crie um novo Telegram API com o token do BotFather e salve. Antes, mande /start para o bot novo no Telegram.\n\nEnquanto um nó estiver com a credencial antiga, aquela categoria continua chegando no bot de sempre. Se um bot falhar, o aviso vai pelo **Bot reserva** (o antigo).\n\n- 🎯 **Vendas**\n- 🚀 **Clientes**\n- 💰 **Financeiro**\n- 🚨 **Alertas**\n- 📧 **Suporte**\n- 🖥️ **Painel**\n- ⚙️ **Sistema**\n- 🔴 **AVX** (contato do site da AVX, workflow 41, DEC-128): **Bot AVX**, em HTML (o texto do visitante é escapado), com reserva própria, o **Bot reserva (AVX)**. Nenhum dos dois passa pela Central.\n\n**Central RXSync:** depois de cada bot, **Resumir aviso (central)** e **Gravar aviso (central)** anotam só a categoria, o tipo e a clínica (nunca o texto). Se o banco falhar, o aviso já saiu.",
+        "height": 600,
         "width": 420,
         "color": 4
       }
@@ -577,6 +601,58 @@
       "parameters": {
         "jsCode": "// Token errado no /notificar-github (DEC-106, #95): avisa no Telegram (Alertas) a cada tentativa. O texto que veio\n// no pedido NÃO vai junto (pode ser qualquer coisa); só de onde veio.\nconst r = $('Webhook (GitHub)').first().json;\nconst h = r.headers || {};\nconst ip = String(h['x-forwarded-for'] || h['x-real-ip'] || '?').split(',')[0].trim().slice(0, 60);\nreturn [{ json: { body: { categoria: 'alertas', texto: '⚠️ Aviso do GitHub (/notificar-github) RECUSADO: token errado ou ausente.\\nDe onde veio: ' + ip + '\\nSe não foi o GitHub, o token pode ter vazado (troca no README, \"Trocar o DEPLOY_TOKEN\").' } } }];"
       }
+    },
+    {
+      "id": "83f3df78-ae8f-44b7-949f-d51c6b8fb4e9",
+      "name": "Bot AVX",
+      "webhookId": "bba8959f-1436-4d08-bd17-f4e1e8986161",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "onError": "continueErrorOutput",
+      "position": [
+        0,
+        1120
+      ],
+      "parameters": {
+        "chatId": "8929477057",
+        "text": "={{ $json.texto.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').slice(0, 4000).replace(/&[a-z]*$/, '') }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "026qX9DKqtKWxMML",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "id": "aba5a73f-a78f-4c1e-aaa7-fd0d71578cbd",
+      "name": "Bot reserva (AVX)",
+      "webhookId": "a7ac75ee-53f0-4e65-b1e0-b0b9a9c16199",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        288,
+        1200
+      ],
+      "parameters": {
+        "chatId": "8929477057",
+        "text": "=⚠️ O bot da AVX não conseguiu enviar (você já mandou /start nele?). Segue o aviso:\n\n{{ $('Conferir aviso').item.json.texto.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').slice(0, 3900).replace(/&[a-z]*$/, '') }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "026qX9DKqtKWxMML",
+          "name": "Telegram account"
+        }
+      }
     }
   ],
   "connections": {
@@ -649,6 +725,13 @@
         [
           {
             "node": "Bot Sistema",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Bot AVX",
             "type": "main",
             "index": 0
           }
@@ -859,6 +942,18 @@
         [
           {
             "node": "Conferir aviso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bot AVX": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Bot reserva (AVX)",
             "type": "main",
             "index": 0
           }

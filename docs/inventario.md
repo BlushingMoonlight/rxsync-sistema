@@ -12,7 +12,7 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
 | `rxsync-sistema` | privado | n8n, banco, Actions, mapa, decisões e todas as Issues da RXSync | ativo | desligado | não | **ligadas** (é aqui que ficam) |
 | `rxsync` | **público** | site rxsync.com.br e painel do cliente | ativo | ligado (desligar) | **sim** | ligadas, nenhuma Issue (desligar) |
 | `rxsync-enterprise-evoluir` | privado | projeto Enterprise da AG Melhor Versão (Dr. André) | ativo | — | — | — |
-| `avxautomacao` | **público** | site de outra empresa (fora da RXSync) | parado | ligado | sim | ligadas |
+| `avxautomacao` | **público** | site de outra empresa (AVX); o formulário passa pelo 41 (DEC-128) | ativo | ligado | sim | ligadas |
 
 ## `rxsync-sistema` (este repositório)
 
@@ -91,10 +91,12 @@ depois, o código." Último envio em 14/10/2026. Os arquivos dele não fazem par
 
 ## `avxautomacao`
 
-Público, com GitHub Pages (`avxautomacao.com.br`). Site de outra empresa (AVX, automação residencial). Último envio em
-08/09/2026. **Fora da organização da RXSync** (decisão do Jean, 14/10/2026): não se mexe nele. Na busca de 14/10/2026,
-o histórico não tinha segredos; o que aparece (formulário do Formspree, WhatsApp da AVX, código do Google Analytics)
-é público de propósito.
+Público, com GitHub Pages (`avxautomacao.com.br`). Site de outra empresa (AVX, automação residencial). Desde 22/10/2026
+(DEC-128, substitui a DEC-010), no mesmo padrão do `rxsync`: CLAUDE.md, README, SECURITY, modelo de PR e
+`scripts/verificar_site.mjs` em todo PR. O formulário de contato chama o workflow 41 (`/formulario-avx`), que avisa só
+no Telegram (categoria `avx`), sem banco nem Central; o Formspree saiu. Na busca de 14/10/2026, o histórico não tinha
+segredos; o que aparece (o formulário antigo do Formspree e o WhatsApp da AVX, nos commits antigos, e o código do Google
+Analytics) é público de propósito.
 
 ## Onde fica cada serviço
 

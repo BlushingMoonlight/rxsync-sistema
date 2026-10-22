@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-128**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-129**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -36,7 +36,7 @@ correspondente.
 | [DEC-007](#dec-007) | Etiquetas: prioridade separada do assunto | vigente | — |
 | [DEC-008](#dec-008) | Todo PR que muda um fluxo atualiza o mapa | vigente | — |
 | [DEC-009](#dec-009) | A demonstração do Enterprise continua no site público | vigente | — |
-| [DEC-010](#dec-010) | O repositório `avxautomacao` fica fora da organização | vigente | — |
+| [DEC-010](#dec-010) | O repositório `avxautomacao` fica fora da organização | substituída por DEC-128 | — |
 | [DEC-011](#dec-011) | Política v8: só o link para os Termos | vigente | — |
 | [DEC-118](#dec-118) | Auditorias em `docs/auditorias/`, Issues por grupo e cruzamento depois de cada pacote | vigente | — |
 | **Regras do produto** | | | |
@@ -157,6 +157,7 @@ correspondente.
 | [DEC-125](#dec-125) | Demonstração por link: uma demonstração genérica com o nome da clínica, o uso registrado e o Telegram com a clínica | vigente | — |
 | [DEC-126](#dec-126) | Demonstração: manual, fluxogramas e tutorial saem de uma fonte só (`manual.js`); o uso do manual vai como "escopo" | vigente | — |
 | [DEC-127](#dec-127) | Demonstração: IA do paciente, IA da central e consumo de IA, simulados e com as regras fixas | vigente | — |
+| [DEC-128](#dec-128) | Formulário do site da AVX pelo workflow 41: só no Telegram (categoria avx), com os dados, fora do banco e da Central | vigente | — |
 | **Pagamento das consultas** | | | |
 | [DEC-091](#dec-091) | Link de pagamento fixo, marcação de "paga" e filtro de não pagas | vigente (completada pela DEC-099) | — |
 | [DEC-092](#dec-092) | Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31 | vigente | — |
@@ -335,7 +336,7 @@ Onde foi parar cada código usado antes deste registro.
 - **Decisão:** o `avxautomacao` (site de outra empresa) não é mexido. Ele aparece só no inventário.
 - **Por quê:** não registrado.
 - **Descartado:** padronizar o `avxautomacao` junto com os outros.
-- **Situação:** vigente.
+- **Situação:** substituída por DEC-128 (22/10/2026: o `avxautomacao` ganha o padrão de organização dos outros repositórios e o formulário dele passa pelo workflow 41).
 - **Origem:** decisão do Jean em 14/10/2026.
 - **Mapa:** —
 
@@ -2948,6 +2949,38 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** pedido do Jean em 21/10/2026 ("Próxima fase da demo", PR 2).
 - **Mapa:** [site](mapa/site.md), [demonstração: dados](mapa/demonstracao-dados.md)
+
+### DEC-128
+**Formulário do site da AVX pelo workflow 41: só no Telegram (categoria avx), com os dados, fora do banco e da Central**
+- **Data:** 22/10/2026.
+- **Decisão:**
+  - o `avxautomacao` (site da AVX, outra empresa) entra no mesmo padrão de organização do `rxsync` (CLAUDE.md,
+    README, SECURITY, modelo de PR e `scripts/verificar_site.mjs` em todo PR). Substitui a DEC-010;
+  - o formulário de contato da AVX sai do Formspree e passa a chamar o workflow 41, numa entrada própria
+    (`Webhook (formulário AVX)`, `POST /formulario-avx`, só para `avxautomacao.com.br` e `www.`), com o cabeçalho
+    `x-avx-origem: avx-site-2026` e um campo escondido (`website`): preenchido, responde "ok" e não avisa;
+  - valida nome, e-mail, telefone (**opcional nos dois lados**: vazio passa; preenchido, de 10 a 13 dígitos, guardado só
+    com dígitos) e mensagem; corta cada campo (mensagem em 3.000 letras, com "… (cortado)", para caber o resumo do
+    catálogo); recusa com uma mensagem em português que o site mostra;
+  - o aviso vai ao Telegram **com os dados** ("🔴 AVX · Novo contato pelo site", nome, e-mail, telefone, cidade/UF,
+    assunto e mensagem), numa categoria nova do 02, `avx`, com bot e reserva próprios (`Bot AVX` e `Bot reserva (AVX)`,
+    mesmo chat e credencial por enquanto), em HTML com o texto escapado. É uma **exceção à DEC-061**;
+  - **nada da AVX vai para o banco nem para a Central**: nenhum nó de banco na entrada do 41, e o `Bot AVX` não passa pelo
+    Resumir/Gravar aviso (central). O `verificar.mjs` confere.
+- **Por quê:** a AVX não tem Central, e os dados dela não podem se misturar ao banco da RXSync; sem os dados, o aviso não
+  serviria para responder. A categoria própria (e não "vendas" com prefixo) porque tudo o que passa pelos bots da RXSync
+  vira uma linha em `central_avisos`. HTML porque o n8n manda em Markdown quando o nó não escolhe, e um `*` ou `_` do
+  visitante quebraria o aviso.
+- **Descartado:** categoria "vendas" com o prefixo AVX (entraria na Central); guardar o contato no banco da RXSync; manter
+  o Formspree; mensagem de até 1.500 letras (cortaria o resumo do catálogo); recusar o robô do campo escondido (ele
+  saberia que foi barrado).
+- **Situação:** vigente. Riscos aceitos (ponto de atenção 11 do [mapa do site](mapa/site.md)): os dados ficam no Telegram
+  sem prazo para apagar; o site da AVX ainda não tem Política de Privacidade; o cabeçalho não prova nada e não há limite
+  por hora; se o Telegram falhar no bot e no reserva, o aviso se perde sem alerta.
+- **Código antigo:** —
+- **Origem:** pedido do Jean em 22/10/2026 (padronizar o `avxautomacao` e tirar o Formspree). PR no `rxsync-sistema` e PR
+  no `avxautomacao`; o do `rxsync-sistema` entra primeiro.
+- **Mapa:** [site](mapa/site.md), [sistema](mapa/sistema.md)
 
 ---
 

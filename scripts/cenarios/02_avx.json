@@ -1,0 +1,20 @@
+{
+  "_sobre": "Workflow 02, categoria avx (DEC-128): vai pelo Bot AVX e termina; não passa pela Central (Resumir/Gravar aviso).",
+  "_espera": [
+    "Qual bot? [saída 7] → Bot AVX",
+    "📨 Bot AVX: 🔴 AVX · Novo contato pelo site"
+  ],
+  "_nao_espera": [
+    "central",
+    "Bot Vendas"
+  ],
+  "inicio": "Receber aviso",
+  "itens": [
+    {
+      "body": {
+        "categoria": "avx",
+        "texto": "🔴 AVX · Novo contato pelo site\n\nMensagem:\n1 < 2 & *x* _y_"
+      }
+    }
+  ]
+}
