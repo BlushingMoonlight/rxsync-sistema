@@ -1,0 +1,35 @@
+{
+  "_sobre": "Workflow 51 · disparo (sql/058) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql). A Evolution não responde ao follow-up do PX-DDDDD (tempo esgotado): a mensagem pode ter saído, então fica \"incerto\", o lead não recebe mais nada sozinho e o Telegram avisa para conferir no celular (M-08, DEC-132).",
+  "_espera": [
+    "Enviar mensagem (simulado)",
+    "followup|falhou|incerto: sem resposta da Evolution",
+    "a Evolution não respondeu a um envio",
+    "\"proximo\":null"
+  ],
+  "_nao_espera": [
+    "PX-DDDDD|enviado|AN-0902||2"
+  ],
+  "simular": {
+    "Conferir número no WhatsApp": [
+      {
+        "statusCode": 200,
+        "body": [
+          {
+            "exists": true,
+            "jid": "5541999990003@s.whatsapp.net",
+            "number": "5541999990003"
+          }
+        ]
+      }
+    ],
+    "Enviar mensagem": [
+      {}
+    ]
+  },
+  "_depois_sql": "SELECT string_agg(concat_ws('|', id, situacao, COALESCE(anuncio_id, '-'), motivo, mensagens_enviadas), ' ; ' ORDER BY id) AS leads, (SELECT string_agg(concat_ws('|', id, autor, situacao, erro, evolution_id), ' ; ' ORDER BY id) FROM prosp_mensagens WHERE id > 3) AS mensagens, (SELECT string_agg(texto, ' | ' ORDER BY id) FROM prosp_avisos) AS avisos, (SELECT proximo_envio_em FROM prosp_leads WHERE id = 'PX-DDDDD') AS proximo FROM prosp_leads",
+  "inicio": "A cada 2 minutos",
+  "itens": [
+    {}
+  ],
+  "seguir": true
+}

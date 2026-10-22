@@ -1,0 +1,41 @@
+{
+  "_sobre": "Workflow 54 · números de WhatsApp da prospecção (sql/058) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'prosp_busca'\"). A Evolution recusa o token do prospec-01 (HTTP 401): grava \"recusado\" e avisa (DEC-071, DEC-132).",
+  "_espera": [
+    "Testar token da instância (simulado)",
+    "\"token_aceito\":false",
+    "(HTTP 401/403)"
+  ],
+  "_nao_espera": [
+    "cliteste1"
+  ],
+  "simular": {
+    "Situação (vigia)": [
+      {
+        "instance": {
+          "instanceName": "prospec-01",
+          "state": "close"
+        }
+      },
+      {
+        "instance": {
+          "instanceName": "prospec-05",
+          "state": "connecting"
+        }
+      }
+    ],
+    "Testar token da instância": [
+      {
+        "statusCode": 401,
+        "body": {
+          "error": "Unauthorized"
+        }
+      }
+    ]
+  },
+  "_depois_sql": "SELECT (SELECT situacao FROM prosp_numeros WHERE id = 1) AS situacao, (SELECT situacao FROM prosp_conjuntos WHERE id = 'CJ-0901') AS conjunto, (SELECT token_aceito FROM prosp_numeros WHERE id = 1) AS token_aceito, (SELECT string_agg(texto, ' | ') FROM prosp_avisos) AS avisos",
+  "inicio": "A cada 5 minutos",
+  "itens": [
+    {}
+  ],
+  "seguir": true
+}

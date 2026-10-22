@@ -1,0 +1,38 @@
+{
+  "_sobre": "Workflow 52 · respostas e IA (sql/058) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql -c \"INSERT INTO prosp_abordados (resumo, ultima, campanha_id) VALUES (rx_prosp_tel_resumo('5541999990077'), '2026-09-01', 'CMP-0901')\"). Um número que recebeu mensagem em setembro (o lead já saiu pelo prazo; só ficou o resumo em prosp_abordados) manda \"SAIR\": vira \"não contatar\" para sempre, sem guardar a mensagem nem o número (M-03). Um número que nunca recebeu nada continua ignorado (52_desconhecido_e_grupo).",
+  "_espera": [
+    "\"nao_contatar\":\"1\"",
+    "já tinha recebido mensagem",
+    "pediu_na_conversa"
+  ],
+  "_nao_espera": [
+    "Enviar confirmação",
+    "5541999990077",
+    "SAIR|"
+  ],
+  "_depois_sql": "SELECT (SELECT string_agg(concat_ws('|', id, situacao, ia_mensagens, (positiva_em IS NOT NULL), (assumido_em IS NOT NULL)), ' ; ' ORDER BY id) FROM prosp_leads WHERE id IN ('PX-DDDDD', 'PX-EEEEE')) AS leads, (SELECT string_agg(concat_ws('|', id, COALESCE(lead_id, '-'), direcao, autor, situacao, tipo, left(texto, 60), erro, tokens_entrada), ' ; ' ORDER BY id) FROM prosp_mensagens WHERE id > 3) AS mensagens, (SELECT count(*) FROM prosp_nao_contatar) AS nao_contatar, (SELECT string_agg(texto, ' | ' ORDER BY id) FROM prosp_avisos) AS avisos, (SELECT string_agg(origem, ',') FROM prosp_nao_contatar) AS origem, (SELECT count(*) FROM prosp_mensagens WHERE texto ILIKE '%sair%') AS guardada",
+  "inicio": "Webhook (WhatsApp)",
+  "itens": [
+    {
+      "body": {
+        "event": "messages.upsert",
+        "instance": "prospec-01",
+        "data": {
+          "key": {
+            "remoteJid": "5541999990077@s.whatsapp.net",
+            "fromMe": false,
+            "id": "W11"
+          },
+          "message": {
+            "conversation": "SAIR"
+          },
+          "messageType": "conversation"
+        }
+      },
+      "headers": {
+        "x-rxsync-prospeccao": "segredo-teste"
+      }
+    }
+  ],
+  "seguir": true
+}

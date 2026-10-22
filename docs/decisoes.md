@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-131**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-134**; a DEC-131 está reservada para as conversas no fim do contrato, no mesmo PR),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -134,7 +134,7 @@ correspondente.
 | [DEC-070](#dec-070) | Prospecção em Campanha › Conjunto › Anúncio, com versões imutáveis | vigente (complementada pela DEC-088: a busca foi para o Público) | — |
 | [DEC-071](#dec-071) | Números de prospecção na mesma Evolution: só o 54 usa a chave geral; IP compartilhado (risco aceito) | vigente | — |
 | [DEC-072](#dec-072) | Travas da prospecção; o disparo só liga com a Política v10 e o teste de balanceamento | vigente | — |
-| [DEC-073](#dec-073) | "Não contatar" da prospecção: permanente, para todas as campanhas, só o resumo | vigente | — |
+| [DEC-073](#dec-073) | "Não contatar" da prospecção: permanente, para todas as campanhas, só o resumo | vigente (completada pela DEC-132) | — |
 | [DEC-074](#dec-074) | Telefone do lead pelo número completo | vigente | — |
 | [DEC-075](#dec-075) | IA de resposta da prospecção: modelo do 10, prompt do banco versionado, memória no banco | vigente (completada pela DEC-096) | — |
 | [DEC-076](#dec-076) | Medição da prospecção: o que cada mensagem guarda, funil e classificação sem telefone | vigente | — |
@@ -144,7 +144,7 @@ correspondente.
 | [DEC-080](#dec-080) | Sub-workflow fica publicado; o 54 publicado com o relógio desativado | vigente (a parte do relógio, substituída por DEC-084) | — |
 | [DEC-081](#dec-081) | Disparo da prospecção: uma mensagem por número por rodada, sorteio do anúncio em partes iguais, token confirmado no envio | vigente | — |
 | [DEC-082](#dec-082) | Medição da prospecção: foto do dia, relatório com margem de erro, vencedor por teste e atribuição | vigente | — |
-| [DEC-083](#dec-083) | Política v10 publicada e balanceamento assinado: cada promessa vira trava no banco, escopo amplo, chaves liberadas e disparo desligado | vigente | — |
+| [DEC-083](#dec-083) | Política v10 publicada e balanceamento assinado: cada promessa vira trava no banco, escopo amplo, chaves liberadas e disparo desligado | vigente (o escopo amplo, substituído pela DEC-133) | — |
 | [DEC-084](#dec-084) | Prospecção ligada: workflows 50 a 54 publicados e o relógio do 54 religado, com as chaves desligadas e sem chamada de fora | vigente | — |
 | [DEC-085](#dec-085) | Central: ação de edição sem nível é recusada | vigente | — |
 | [DEC-086](#dec-086) | Crescimento: as origens da prospecção numa linha só, "Prospecção" | vigente | — |
@@ -160,6 +160,8 @@ correspondente.
 | [DEC-126](#dec-126) | Demonstração: manual, fluxogramas e tutorial saem de uma fonte só (`manual.js`); o uso do manual vai como "escopo" | vigente | — |
 | [DEC-127](#dec-127) | Demonstração: IA do paciente, IA da central e consumo de IA, simulados e com as regras fixas | vigente | — |
 | [DEC-128](#dec-128) | Formulário do site da AVX pelo workflow 41: só no Telegram (categoria avx), com os dados, fora do banco e da Central | vigente | — |
+| [DEC-132](#dec-132) | Prospecção: o SAIR que sempre vale, um envio por vez, a IA que não responde depois do SAIR e a classificação sem inventar | vigente | — |
+| [DEC-133](#dec-133) | Prospecção só na saúde: clínicas, consultórios e profissionais de saúde (sem salões) | vigente | — |
 | **Pagamento das consultas** | | | |
 | [DEC-091](#dec-091) | Link de pagamento fixo, marcação de "paga" e filtro de não pagas | vigente (completada pela DEC-099) | — |
 | [DEC-092](#dec-092) | Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31 | vigente | — |
@@ -1725,7 +1727,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Por quê:** quem pediu para sair nunca mais pode receber por engano; guardar o mínimo.
 - **Descartado:** resumo SHA-256 sem chave (com menos de 7 bilhões de celulares possíveis, um computador comum volta ao
   número em minutos).
-- **Situação:** vigente. Observação: a chave fica no mesmo banco; quem leva o banco inteiro leva a chave junto.
+- **Situação:** vigente; completada pela DEC-132 (o SAIR por frase e depois do prazo). Observação: a chave fica no mesmo banco; quem leva o banco inteiro leva a chave junto.
 - **Código antigo:** —
 - **Origem:** plano v1 e v2.
 - **Mapa:** [marketing](mapa/marketing.md), [banco](mapa/banco.md)
@@ -1936,7 +1938,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Descartado:** escopo só de saúde, com uma lista fixa de nichos (o Jean escolheu o amplo); deixar os órgãos públicos
   nas palavras editáveis do conjunto; confiar só no prompt para a IA não dizer que é pessoa; publicar sem a conferência
   promessa por promessa.
-- **Situação:** vigente.
+- **Situação:** vigente; o escopo amplo foi substituído pela DEC-133 (só saúde, 22/10/2026).
 - **Código antigo:** —
 - **Origem:** revisão da v10 pelo Jean e pelo revisor (15/10/2026); `rxsync` #47; PR B no `rxsync-sistema`.
 - **Mapa:** [marketing](mapa/marketing.md), [site](mapa/site.md), [central](mapa/central.md), [banco](mapa/banco.md)
@@ -3030,6 +3032,63 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** catálogo e plano da IA da Central aprovados pelo Jean em 22/10/2026 (perguntas 8 e 9).
 - **Mapa:** [README](mapa/README.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-132
+**Prospecção: o SAIR que sempre vale, um envio por vez, a IA que não responde depois do SAIR e a classificação sem inventar**
+- **Data:** 22/10/2026.
+- **Decisão (`sql/058`, workflows 51 a 54):**
+  - **o SAIR** (`rx_prosp_quer_sair`): a palavra solta (SAIR, PARE, PARAR, STOP, REMOVER, DESCADASTRAR, CHEGA, "não
+    quero") só vale como mensagem curta ("quero sair, por favor"); as frases de saída valem em qualquer lugar da
+    mensagem ("não quero mais receber", "não me mande mais", "para de me mandar", "me tira da lista", "remove meu
+    número", "não entre mais em contato"…). É a regra do "parar" das clínicas (11, 14 e retomada do 10, DEC-123), com as
+    frases da prospecção a mais. "Não quero perder mais pacientes" deixa de tirar o contato;
+  - **sem IA, o Jean vê tudo**: com a IA desligada, a conversa com o Jean, recusada ou cadastrada, o Telegram avisa de
+    **toda** mensagem nova (só os códigos, DEC-079), para um pedido de saída escrito de outro jeito não passar sem ninguém
+    ver;
+  - **SAIR depois do prazo**: o número sem lead (apagado pelo prazo) que já recebeu mensagem (`prosp_abordados`) e manda
+    SAIR vira "não contatar" para sempre, sem guardar a mensagem nem o número;
+  - **a IA não responde depois do SAIR**: se o contato saiu, recusou ou cadastrou, ou o Jean assumiu, enquanto a OpenAI
+    respondia, a resposta é descartada; só o consumo fica (linha interna sem texto);
+  - **um envio por vez**: o lote pula o lead que tem mensagem pendente ou de envio incerto; o envio sem resposta da
+    Evolution (tempo esgotado) ou que o 51 não devolveu em 15 minutos vira "incerto": não se repete sozinho, conta como
+    "já recebeu" e o Telegram avisa o Jean para conferir no celular do número;
+  - **classificação**: a conversa vai à OpenAI pela `rx_prosp_texto_sem_dados` (sem telefone, e-mail, link com código,
+    código e nome do negócio); resposta sem etapa válida não vira classificação (antes, uma era inventada pelas datas):
+    tenta de novo em 1 hora e, na 3ª falha, desiste (contagem em `estado_workflows`, `53_classificar`);
+  - **token**: o teste do 54 só grava "recusado" com HTTP 401 ou 403; falha passageira fica para a rodada seguinte;
+  - **prazo**: só quem continua na conversa ganha os 180 dias de guarda; quem saiu ou cadastrou fica com os 30 dias. O
+    resumo de "quem já recebeu" sai com 13 meses, como diz a Política (antes, 400 dias);
+  - **prompt**: as regras fixas citam a permanência de 12 meses do plano anual e a recomposição dos Termos.
+- **Por quê:** auditoria de 21/10 (#157 e #162, M-01 a M-10; #158, S-06): um SAIR podia passar sem efeito ou tirar quem
+  não pediu, a IA podia responder a quem já tinha saído, um envio com tempo esgotado podia sair duas vezes, a
+  classificação mandava o texto com dados e inventava etapa, e um tempo esgotado marcava o token como recusado.
+- **Descartado:** qualquer "sair" no meio da frase (tirava quem não pediu); classificar o SAIR pela IA (o SAIR não pode
+  depender da OpenAI); repetir sozinho o envio incerto (pode mandar duas vezes a mesma mensagem).
+- **Situação:** vigente. Completa a DEC-073 (o "não contatar") e a DEC-076 (a classificação).
+- **Código antigo:** —
+- **Origem:** #157, #162 e #158 (S-06); respostas do Jean de 22/10/2026 (perguntas 1 e 2). PR 1 de 22/10/2026.
+- **Mapa:** [marketing](mapa/marketing.md)
+
+### DEC-133
+**Prospecção só na saúde: clínicas, consultórios e profissionais de saúde (sem salões)**
+- **Data:** 22/10/2026.
+- **Decisão:**
+  - a prospecção procura só **clínicas, consultórios e profissionais de saúde** que atendem com hora marcada. Salões,
+    barbearias, manicure, estúdios de beleza, tatuagem e outros negócios fora da saúde ficam de fora;
+  - trava no banco, como a dos órgãos públicos: lista fixa `rx_prosp_fora_da_saude` (nome e categoria do Maps), que a
+    Central não tira e só muda por SQL. Conferida na busca (o contato nem entra, "fora_da_saude"), nos contatos já
+    guardados (aparecem como bloqueados) e de novo no lote (o lead já no conjunto é descartado). Estética e depilação
+    ficam fora da lista (muitas são clínicas);
+  - o prompt da IA (`rx_prosp_prompt_montado`) fala de "clínicas, consultórios e profissionais de saúde";
+  - a Política v18 (PR 2 de 22/10/2026, no `rxsync`) diz o escopo menor.
+- **Por quê:** decisão do Jean (22/10/2026, pergunta 3): o produto é para a saúde, e o escopo amplo da v10 trazia
+  contatos que nunca virariam clientes (#149).
+- **Descartado:** só tirar as palavras do prompt (a busca continuaria trazendo salões); filtrar só pela Central (uma
+  configuração esquecida traria salões de volta).
+- **Situação:** vigente. Substitui o "escopo amplo" da DEC-083 (o resto dela continua).
+- **Código antigo:** —
+- **Origem:** #149; respostas do Jean de 22/10/2026 (pergunta 3). PR 1 de 22/10/2026.
+- **Mapa:** [marketing](mapa/marketing.md)
 
 ---
 

@@ -1,0 +1,37 @@
+{
+  "_sobre": "Workflow 52 · respostas e IA (sql/058) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql -c \"UPDATE prosp_leads SET situacao = 'com_voce', assumido_em = '2026-10-13 10:30-03' WHERE id = 'PX-EEEEE'\"). A conversa do PX-EEEEE está com o Jean: a mensagem nova fica gravada, a IA não é chamada e o Telegram avisa (antes, ficava muda; um SAIR escrito de outro jeito passava sem ninguém ver, M-02).",
+  "_espera": [
+    "entrou|lead|recebida|texto|Vocês atendem sábado",
+    "mensagem nova numa conversa que está com você"
+  ],
+  "_nao_espera": [
+    "Esperar 20 segundos",
+    "Perguntar à OpenAI",
+    "5541999990004"
+  ],
+  "_depois_sql": "SELECT (SELECT string_agg(concat_ws('|', id, situacao, ia_mensagens, (positiva_em IS NOT NULL), (assumido_em IS NOT NULL)), ' ; ' ORDER BY id) FROM prosp_leads WHERE id IN ('PX-DDDDD', 'PX-EEEEE')) AS leads, (SELECT string_agg(concat_ws('|', id, COALESCE(lead_id, '-'), direcao, autor, situacao, tipo, left(texto, 60), erro, tokens_entrada), ' ; ' ORDER BY id) FROM prosp_mensagens WHERE id > 3) AS mensagens, (SELECT count(*) FROM prosp_nao_contatar) AS nao_contatar, (SELECT string_agg(texto, ' | ' ORDER BY id) FROM prosp_avisos) AS avisos",
+  "inicio": "Webhook (WhatsApp)",
+  "itens": [
+    {
+      "body": {
+        "event": "messages.upsert",
+        "instance": "prospec-01",
+        "data": {
+          "key": {
+            "remoteJid": "5541999990004@s.whatsapp.net",
+            "fromMe": false,
+            "id": "W10"
+          },
+          "message": {
+            "conversation": "Vocês atendem sábado?"
+          },
+          "messageType": "conversation"
+        }
+      },
+      "headers": {
+        "x-rxsync-prospeccao": "segredo-teste"
+      }
+    }
+  ],
+  "seguir": true
+}

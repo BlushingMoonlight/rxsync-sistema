@@ -284,7 +284,7 @@ Essencial (DEC-102).
 | 6.39 | Campanhas › Conjuntos › Anúncios | Criar, versões, duplicar, ligar (2/3), pausar (1), encerrar (3), apagar rascunho (2) | `prosp_*_salvar`, `prosp_ligar`, `prosp_encerrar`… | Jean | — | ⏸️ | DEC-070, DEC-078 |
 | 6.40 | Públicos | Busca, filtros, contatos (4 dígitos), tirar/pôr de volta, duplicar, arquivar, teto de créditos | `prosp_publico*`, `prosp_creditos_teto_salvar` | Jean | — | ⏸️ | DEC-088 |
 | 6.41 | Números de WhatsApp | Criar, QR só na tela, situação, teto, desconectar, webhook, apagar (3) | `prosp_numero_*` → 54 | Jean | — | ⏸️ | DEC-071 |
-| 6.42 | Leads | Filtros, aprovar, conversa, assumir, devolver, não contatar, exportar sem telefone | `prosp_lead*`, `prosp_exportar` | Jean | — | ⏸️ | DEC-079 · #157 |
+| 6.42 | Leads | Filtros, aprovar, conversa, assumir, devolver, não contatar, exportar sem telefone | `prosp_lead*`, `prosp_exportar` | Jean | — | ⏸️ | DEC-079, DEC-132 |
 | 6.43 | Relatórios | 7/30/90 dias, margem de erro, vencedor, colunas salvas | `prosp_relatorio`, `prosp_relatorio_salvar` | Jean | — | ⏸️ | DEC-082 |
 | 6.44 | Buscas, Regras, Custos, Anotações | — | `prosp_buscas`, `prosp_regra_*`, `prosp_custos_salvar`, `prosp_anotar` | Jean | — | ⏸️ | DEC-082 |
 | 6.45 | Ver prompt completo e Testar conversa | Simulador pelo 52, até 100 por dia | `prosp_prompt_ver`, `prosp_prompt_texto`, `prosp_simular` → 52 | Jean | — | ⏸️ | DEC-096 |
@@ -336,10 +336,10 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 | 7.07 | 20 a 29 Clientes | Seções 2, 3 e 8 | — | — | — | ✅ | — |
 | 7.08 | 30 a 32 Financeiro | Seções 2 e 4 | — | — | — | 🟡 (sandbox) | #66 |
 | 7.09 | 40 a 43 Site | Seção 1 | — | — | — | ✅ | — |
-| 7.10 | 50 Busca de leads | SerpAPI, uma página por rodada, a cada 30 s | relógio · `rx_prosp_busca_*` | rotina | — | ⏸️ (sem `prosp_busca`, devolve vazio) | DEC-124 |
-| 7.11 | 51 Disparo | Uma mensagem por número por rodada | relógio (2 min) · `rx_prosp_lote` | rotina | — | ⏸️ (`prosp_disparo` NAO) | DEC-081 · #157 |
-| 7.12 | 52 Respostas e IA | Webhook da Evolution, SAIR, IA, clique, simulador | `/prospeccao-whatsapp`, `/prospeccao-clique` | rotina | — | ⏸️ (`prosp_ia` NAO; só o SAIR) | DEC-075, DEC-096 · #157, #162 |
-| 7.13 | 53 Rotinas e medição | Clientes, regras, classificação, foto do dia, prazos, sugestões | relógio (15 min, 3h40) | rotina | — | ✅ (roda vazio) | DEC-082, DEC-098 · #162 |
+| 7.10 | 50 Busca de leads | SerpAPI, uma página por rodada, a cada 30 s; só saúde (sem salões, lista fixa) | relógio · `rx_prosp_busca_*` | rotina | — | ⏸️ (sem `prosp_busca`, devolve vazio) | DEC-124, DEC-133 |
+| 7.11 | 51 Disparo | Uma mensagem por número por rodada; um envio por vez por lead (o incerto não se repete); só saúde | relógio (2 min) · `rx_prosp_lote` | rotina | — | ⏸️ (`prosp_disparo` NAO) | DEC-081, DEC-132, DEC-133 |
+| 7.12 | 52 Respostas e IA | Webhook da Evolution, SAIR (palavra solta ou frase; também depois do prazo), IA (descartada depois do SAIR), clique, simulador | `/prospeccao-whatsapp`, `/prospeccao-clique` | rotina | — | ⏸️ (`prosp_ia` NAO; só o SAIR) | DEC-075, DEC-096, DEC-132 |
+| 7.13 | 53 Rotinas e medição | Clientes, regras, classificação, foto do dia, prazos, sugestões | relógio (15 min, 3h40) | rotina | — | ✅ (roda vazio) | DEC-082, DEC-098, DEC-132 |
 | 7.14 | 54 Números de WhatsApp | Única com a chave geral da Evolution, só `prospec-` | sub-workflow do 04; relógio de 5 min | rotina | — | ✅ (vigia só com chave ligada) | DEC-071, DEC-084 |
 
 **Rotinas agendadas** (17 relógios; tabela de horários em "Comunicações")
@@ -498,7 +498,7 @@ flowchart LR
 | C-43 | 50 | SerpAPI | API | "SerpAPI account" | 🟧 dados públicos de negócios | 1 alerta por hora |
 | C-44 | 51, 52 | Evolution | API | token da própria instância `prospec-` | 🟧 telefone e mensagem do lead | número pausa |
 | C-45 | Evolution | 52 | `/prospeccao-whatsapp` | segredo conferido no banco | 🟧 | ignorado |
-| C-46 | 52, 53 | OpenAI | API | "OpenAI account" | 🟧 conversa do lead (com telefone e e-mail, M-05) | pendente; tenta na próxima rodada |
+| C-46 | 52, 53 | OpenAI | API | "OpenAI account" | 🟧 conversa do lead (sem telefone, e-mail e código desde o `sql/058`) | pendente; tenta na próxima rodada (classificação: até 3 vezes) |
 | C-47 | Sistema Enterprise | 26 | `/api` | Bearer `rx_…` (SHA-256 no banco) + plano + limites | 🟥 pacientes e consultas | 401/403/429 |
 | C-48 | 27 | Sistema Enterprise | endereço `https` da clínica | HMAC-SHA256 | 🟥 código do paciente, motivo, mensagem da equipe | 6 novas tentativas; Alertas |
 | C-49 | Demo do Dr. André | 42 | `/demo-log`, `/demo-salvar`, `/demo-log-ver` | origem; o "ver" pede `x-demo-chave` | 🟧 uso do Dr. André | (W-03, #99) |

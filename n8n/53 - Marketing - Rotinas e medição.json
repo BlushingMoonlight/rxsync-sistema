@@ -71,7 +71,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Até 5 conversas terminadas, sem telefone nem nome (sql/032).\nSELECT lead_id, pedido FROM rx_prosp_classificar_pendentes();",
+        "query": "-- Até 5 conversas terminadas, limpas pela rx_prosp_texto_sem_dados: sem telefone, e-mail, link com código, código e nome (sql/058).\nSELECT lead_id, pedido FROM rx_prosp_classificar_pendentes();",
         "options": {}
       },
       "credentials": {
@@ -153,7 +153,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Só listas fixas, sem telefone, nome ou código do lead (sql/032).\nSELECT rx_prosp_classificacao_gravar($1, $2::jsonb) AS ok;",
+        "query": "-- Só listas fixas, sem telefone, nome ou código do lead (sql/032); sem etapa válida, nada é gravado e tenta de novo (sql/058).\nSELECT rx_prosp_classificacao_gravar($1, $2::jsonb) AS ok;",
         "options": {
           "queryReplacement": "={{ [ $json.lead_id, $json.resposta ] }}"
         }

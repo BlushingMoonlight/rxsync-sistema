@@ -710,7 +710,7 @@
         900
       ],
       "parameters": {
-        "jsCode": "// Aceito = a Evolution respondeu 200 com a situação da instância usando só o token dela.\nconst numeros = $('Conferir instância (token)').all().map(i => i.json);\nconst respostas = $input.all().map(i => i.json);\nconst lista = numeros.map((n, k) => { const r = respostas[k] || {}; const b = r.body || {};\n  return { numero_id: n.numero_id, ok: r.statusCode === 200 && !!(b.instance || b.state) }; });\nreturn [{ json: { lista: JSON.stringify(lista) } }];"
+        "jsCode": "// Aceito = a Evolution respondeu 200 com a situação da instância usando só o token dela. O código HTTP vai junto:\n// o banco só grava \"recusado\" com 401 ou 403; tempo esgotado ou 5xx fica para a rodada seguinte (sql/058, DEC-132).\nconst numeros = $('Conferir instância (token)').all().map(i => i.json);\nconst respostas = $input.all().map(i => i.json);\nconst lista = numeros.map((n, k) => { const r = respostas[k] || {}; const b = r.body || {};\n  return { numero_id: n.numero_id, ok: r.statusCode === 200 && !!(b.instance || b.state), status: String(r.statusCode || 0) }; });\nreturn [{ json: { lista: JSON.stringify(lista) } }];"
       }
     },
     {

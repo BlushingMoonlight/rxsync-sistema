@@ -1,0 +1,36 @@
+{
+  "_sobre": "Workflow 54 · números de WhatsApp da prospecção (sql/058) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'prosp_busca'\"). O teste do token do prospec-01 fica sem resposta (tempo esgotado): nada é gravado e o número é testado de novo na rodada seguinte (antes, ficava \"recusado\" para sempre, M-09, DEC-132).",
+  "_espera": [
+    "Testar token da instância (simulado)",
+    "\"token_aceito\":null"
+  ],
+  "_nao_espera": [
+    "cliteste1",
+    "(HTTP 401/403)"
+  ],
+  "simular": {
+    "Situação (vigia)": [
+      {
+        "instance": {
+          "instanceName": "prospec-01",
+          "state": "close"
+        }
+      },
+      {
+        "instance": {
+          "instanceName": "prospec-05",
+          "state": "connecting"
+        }
+      }
+    ],
+    "Testar token da instância": [
+      {}
+    ]
+  },
+  "_depois_sql": "SELECT (SELECT situacao FROM prosp_numeros WHERE id = 1) AS situacao, (SELECT situacao FROM prosp_conjuntos WHERE id = 'CJ-0901') AS conjunto, (SELECT token_aceito FROM prosp_numeros WHERE id = 1) AS token_aceito, (SELECT string_agg(texto, ' | ') FROM prosp_avisos) AS avisos",
+  "inicio": "A cada 5 minutos",
+  "itens": [
+    {}
+  ],
+  "seguir": true
+}
