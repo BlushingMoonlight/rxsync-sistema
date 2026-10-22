@@ -151,7 +151,8 @@ Essencial (DEC-102).
 | 3.50 | Informações extras | 500 / 2.000 / 10.000 letras | `salvar` (`catalogo_de_vendas`) | dono, equipe | por plano | ✅ | DEC-063 |
 | 3.51 | Nota mínima da pesquisa | Coluna `pesquisa_nota_minima` (padrão 9) | — (sem campo) | — | Gestão | 🧩 (decisão D3) | painel.md ponto 2 |
 | 3.52 | Testar a assistente | Salva o pendente e abre o teste no site | 23 `testar` | dono, equipe | todos | ✅ | — |
-| 3.53 | Pausar a assistente | Anexo I, item 1: "suspensão do Assistente Virtual" pelo painel | — | dono | todos | ❌ | **N-11** (#183) |
+| 3.53 | Pausar a assistente | Anexo I, item 1: pausar e retomar pelo painel; o painel só retoma a pausa que ele fez | 29 `assistente_*` · `cadastro.ativo` | dono, equipe | todos | ✅ (a faixa na tela no PR 2) | DEC-136 |
+| 3.54 | Acessos recentes | O que aconteceu no painel (quem, quando, aparelho), sem o IP; a Central vê com o IP | 29 `acessos_recentes`; Central `cliente_painel_historico` · `painel_registro` | dono; Jean | todos | ✅ (a tela no PR 2) | DEC-136 |
 
 **Resultados e Conta**
 
@@ -519,7 +520,7 @@ Comparei o catálogo com os Termos v6, a Política v17, o site, o mapa e as Issu
 |---|---|---|---|---|---|
 | A1 | Backup diário, cifrado, fora do servidor, 7 dias | Termos, Anexo II item 7; Política, seções 8 e 10 | não há backup do Postgres | #100 (P1), #101 (N-07) | P1 |
 | A2 | Bases sem exposição à rede pública, produção separada de testes, termo de confidencialidade | Termos, Anexo II item 7; Política, seção 10 | sem prova; a clínica de teste fica na produção (DEC-020) | #101 (N-07), #105 | P2 |
-| A3 | **"Suspensão do Assistente Virtual" pelo painel** | Termos, Anexo I item 1 | o painel não tem esse botão; só a Central pausa (`situacao_pausar`, chave desligada) e o "Testar" troca a caixa | **N-11** (#183) | P2 |
+| A3 | ~~"Suspensão do Assistente Virtual" pelo painel~~ | Termos, Anexo I item 1 | o 29 pausa e retoma (PR 1 de 22/10, DEC-136); o botão na tela no PR 2 | **N-11** (#183) | feito no sistema |
 | A4 | **Chat do site apagado "depois de responder"** | Política, seção 8 (conversas do chat do site) | o 03 apaga as conversas da caixa do site 180 dias depois da última mensagem (PR 1 de 22/10, DEC-134); a v18 diz o prazo | **N-12** (#158) | feito no sistema |
 | A5 | ~~Conversas enviadas a pedido no fim do contrato~~ | Termos 19.2; Política, seção 8 | Central + 31 (PR 1 de 22/10, DEC-131) | #67 | feito |
 | A6 | Follow-up de orçamentos; integração com sistema de gestão por API | Anexo I, item 3 ("em implantação") | não existem (declarado; não exigível, 3.1) | — | — (declarado) |
@@ -559,7 +560,7 @@ Comparei o catálogo com os Termos v6, a Política v17, o site, o mapa e as Issu
 | # | O quê | Situação | Issue | Prioridade |
 |---|---|---|---|---|
 | D1 | `pesquisa_nota_minima` sem campo no painel | decisão D3 (fica) | — | — |
-| D2 | Registro das ações do painel sem tela (nem para a clínica, nem na Central) | só no Adminer | **N-14** (#184) | P4 |
+| D2 | ~~Registro das ações do painel sem tela~~ | Conta › Acessos recentes e ficha › Histórico do painel (PR 1 de 22/10, DEC-136; as telas no PR 2) | **N-14** (#184) | feito no sistema |
 | D3 | ~~Exportar as conversas~~ | Central › ficha › "Enviar conversas" (DEC-131; o botão na tela no PR 2) | #67 | feito no sistema |
 | D4 | ~~"Baixar meus dados" some nos 15 dias depois do cancelamento~~ | o 29 abre só para baixar e sair (DEC-131; a tela reduzida no PR 2) | #67 (N-05) | feito no sistema |
 | D5 | Depoimentos da página inicial | escondidos de propósito | — | — |

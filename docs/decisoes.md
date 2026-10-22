@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-136**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-137**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -100,6 +100,7 @@ correspondente.
 | [DEC-129](#dec-129) | Telegram em HTML com o texto escapado em todos os bots (01, 02 e 04); o 02 não guarda as execuções que dão certo | vigente | #179, #98 (parte) |
 | [DEC-134](#dec-134) | Dados pessoais fora do Telegram e os prazos que faltavam (limpezas que avisam, equipe, exclusões, chat do site, demo e execuções do n8n) | vigente | — |
 | [DEC-135](#dec-135) | Site: teto de chamadas à IA no mini teste, limites com trava, aviso do formulário só dentro do limite e limites do registro da demonstração | vigente | — |
+| [DEC-136](#dec-136) | Painel: pausar e retomar a assistente (dono e equipe) e os acessos recentes; a Central vê o histórico com o IP | vigente | #183, #184 |
 | **Documentos legais, preços e projetos** | | | |
 | [DEC-047](#dec-047) | Como mudar a Política e os Termos | vigente (completada pela DEC-107) | L1, L2, L3, A13 |
 | [DEC-107](#dec-107) | Termos novos para quem já é cliente: aceite no painel, com data e IP | vigente (completada pela DEC-113) | #74 |
@@ -3175,6 +3176,32 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Origem:** #161 (W-01, W-03, W-04 e W-06); respostas do Jean de 22/10/2026 (pergunta 6). PR 1 de 22/10/2026. O W-07 e
   o W-08 ficam no PR 2 (site).
 - **Mapa:** [site](mapa/site.md), [banco](mapa/banco.md)
+
+### DEC-136
+**Painel: pausar e retomar a assistente (dono e equipe) e os acessos recentes; a Central vê o histórico com o IP**
+- **Data:** 22/10/2026.
+- **Decisão (`sql/060`, workflows 04 e 29):**
+  - **pausar (N-11, #183)**: o dono e a equipe pausam e retomam a assistente pelo painel (Termos, Anexo I, item 1). Pausar
+    é o mesmo que a pausa da Central (cláusula 8.4): `ativo` NAO; a IA, os lembretes e o relacionamento param, as
+    mensagens chegam à equipe e a mensalidade continua. Fica registrado quem fez (`painel_registro`, com a pessoa) e o
+    Telegram avisa em Painel (só o papel, sem nome nem e-mail);
+  - o painel **só retoma a pausa que ele mesmo fez** (marca `pausa_painel_em`/`pausa_painel_por`, que um gatilho apaga
+    sempre que a assistente volta a atender, por qualquer caminho). Pausa e suspensão da Central só a Central desfaz; o
+    painel só pausa com a clínica "Ativo" (no ar);
+  - a faixa "Assistente pausada" no topo do painel e o botão em Assistente vêm no PR 2 (site);
+  - **acessos (N-14, #184)**: o dono vê Conta › Acessos recentes (os 100 eventos mais recentes: quando, o quê, quem e o
+    aparelho, **sem o IP**); a Central vê o mesmo na ficha da clínica › Histórico do painel, com o IP e o e-mail (chave
+    `tela_cliente_completa`).
+- **Por quê:** os Termos v6 prometem a suspensão pelo painel, e a Política promete dizer quem fez cada ação; os dois
+  existiam só no banco ou na Central (cruzamento de 22/10, N-11 e N-14).
+- **Descartado:** só o dono pausar (decisão do Jean: dono e equipe, com registro); o painel retomar qualquer pausa (uma
+  suspensão por falta de pagamento ou um pedido à Central seriam desfeitos pelo painel); mostrar o IP ao dono (dado de
+  quem entrou, inclusive da equipe, sem necessidade para a clínica).
+- **Situação:** vigente. Completa a DEC-065 (situação pela Central) e a DEC-115 (equipe).
+- **Código antigo:** —
+- **Origem:** #183 e #184 (achados N-11 e N-14 do catálogo de 22/10); respostas do Jean de 22/10/2026 (pergunta 15 e
+  ajuste N-11 da segunda mensagem). PR 1 de 22/10/2026.
+- **Mapa:** [painel](mapa/painel.md), [central](mapa/central.md)
 
 ---
 
