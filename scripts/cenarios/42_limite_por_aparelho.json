@@ -1,0 +1,33 @@
+{
+  "_sobre": "Workflow 42 · registro da demonstração (sql/059, DEC-135) (antes: psql -c \"INSERT INTO demo_eventos (quando, recebido_em, aparelho, acao) SELECT now() AT TIME ZONE 'America/Sao_Paulo', now() AT TIME ZONE 'America/Sao_Paulo', 'ap-teste-1', 'tocou' FROM generate_series(1, 5000)\"). O aparelho já mandou 5 mil eventos hoje: o lote novo é recusado (ok = false), sem tirar o lugar de outros aparelhos (W-03, #161).",
+  "_espera": [
+    "{\"ok\":false,\"gravados\":0}",
+    "\"eventos\":\"5000\""
+  ],
+  "_depois_sql": "SELECT count(*) AS eventos FROM demo_eventos",
+  "inicio": "Webhook (eventos)",
+  "itens": [
+    {
+      "body": {
+        "usuario": "andre",
+        "aparelho": "ap-teste-1",
+        "sessao": "s1",
+        "eventos": [
+          {
+            "t": 0,
+            "pagina": "home",
+            "tela": "inicio",
+            "acao": "abriu",
+            "detalhe": {}
+          }
+        ]
+      },
+      "headers": {
+        "origin": "https://rxsync.com.br",
+        "x-forwarded-for": "200.150.3.4",
+        "user-agent": "Teste"
+      }
+    }
+  ],
+  "seguir": true
+}

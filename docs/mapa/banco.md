@@ -205,7 +205,7 @@ erDiagram
 | — | `config_segredos` | Segredos guardados só no banco: `deploy_token` (publicação), `chave_integracao` (criptografa o token do Reservio), `chatwoot_token` (criar o WhatsApp no go-live), `chatwoot_webhook_segredo` (confere a assinatura do webhook do Chatwoot no banco, sem sair dele; colado pelo Jean, DEC-119) e `chatwoot_webhook_modo` (`observar` ou `recusar`, `sql/052`). |
 | — | `deploy_sql` | Quais arquivos de `sql/` já rodaram e o hash de cada um. |
 | — | `conferencias_sql` | Contagens antes e depois de SQL que mexem em dados (hoje `023` e `026`), sem dado de paciente. |
-| — | `mini_teste` | Cada teste da assistente feito na página inicial do site. |
+| — | `mini_teste` | Cada teste da assistente feito na página inicial do site. Desde o `sql/059`, `chamadas_ia` conta as chamadas à OpenAI (até 8 por teste, W-01). |
 | — | `avisos_internos_dia` | Marca "este aviso interno já foi mandado hoje" (hoje só o teto do mini teste). |
 | `cadastro` | `painel_reenvios` | Pedidos do "reenviar o link do painel" (IP, clínica, se o e-mail saiu), só para os limites da DEC-094; a própria `rx_painel_reenvio` apaga o que passou de 2 dias. |
 | `cadastro` | `painel_usuarios` | Quem entra no painel (DEC-097, `sql/042`): uma pessoa por e-mail, presa a uma clínica: o dono (com o e-mail do cadastro) e, desde o `sql/051` (DEC-115), até 3 pessoas da equipe convidadas por ele (`papel = 'equipe'`, `convidado_por`). Mesmo e-mail em duas clínicas é recusado. |
@@ -293,7 +293,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `config_segredos` | Segredos do sistema | historico/09 e `instalacao/` | ninguém (só SQL e Adminer) | 00 (pela função), 02, 10 (`rx_chatwoot_assinatura`, sem devolver o segredo), 12, 23 | — |
 | `deploy_sql` | SQL já aplicados | `instalacao/` | 00 (`rx_aplicar_sql`) | 00 | — |
 | `conferencias_sql` | Contagens de conferência | 023 | só os SQL 023 e 026 | ninguém (consulta à mão) | — |
-| `mini_teste` | Testes do site | historico/08 | 40 | 40 | 40 (90 dias, a cada teste novo) |
+| `mini_teste` | Testes do site | historico/08, 059 | 40 (`rx_mini_teste_criar`, `rx_mini_teste_reservar`) | 40, 04 (Central › Funil, desde o `sql/059`) | 40 (90 dias, a cada teste novo) |
 | `avisos_internos_dia` | Aviso interno já mandado hoje | 024 | 40 | 40 | — |
 | `central_acesso` | Usuário (e-mail do administrador), senha (bcrypt) e quando ela mudou (uma linha) | 027 (+ 028) | 04; o usuário só por SQL num PR | 04 | nunca; `rx_central_reiniciar` (SQL num PR) apaga a senha |
 | `central_desafios` | Desafio (só o SHA-256) + código de 6 dígitos mandado no Telegram (só o bcrypt), 10 minutos | 027 (+ 028) | 04 | 04 | 03 (1 dia depois de vencer) |
@@ -498,7 +498,8 @@ Só anotações.
    para evitar (a pasta não roda pela publicação, e o `aplicar_sql.mjs` tira essas linhas soltas).
 9. **Só por um projeto Enterprise:** as tabelas `demo_config`, `demo_dispositivos`, `demo_escopo`, `demo_eventos` e
     `demo_respostas` e as funções `demo_gravar_eventos`, `demo_salvar`, `demo_ler`, `demo_texto`, `demo_codigo` e
-    `demo_usuario` (`sql/025`, workflow 42). Não detalhadas.
+    `demo_usuario` (`sql/025`, workflow 42), e desde o `sql/059` a `demo_ip_resumo` e a `demo_limpar` (o 03 apaga o registro de
+    cada aparelho 90 dias depois do último uso; o IP fica resumido; DEC-134). Não detalhadas.
 10. **Funções reescritas pelo `sql/029`.** `rx_modo_medicos` (depois de novo no `sql/047`, com o botão `func_medicos`), `rx_api_chave_criar`, `rx_api_autorizar`,
     `rx_aviso_destino_definir`, `rx_aviso_ligado`, `rx_api_mensagem`, `rx_central`, `rx_central_tela_cliente` e
     `rx_central_limpar` têm a versão valendo no `sql/029`, não no arquivo onde nasceram. Quem for mexer nelas parte do 029.

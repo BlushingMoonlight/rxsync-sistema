@@ -213,7 +213,7 @@
             },
             {
               "name": "texto",
-              "value": "={{ $json.mensagem }}"
+              "value": "={{ $('Montar pedido de demonstração').first().json.mensagem }}"
             }
           ]
         },
@@ -309,7 +309,7 @@
             },
             {
               "name": "texto",
-              "value": "={{ $json.gravou === false ? '⚠️ O pedido de demonstração anterior não foi guardado: mais de 30 pedidos na última hora (pode ser abuso do formulário). Confira na Central › Funil.' : '⚠️ O pedido de demonstração anterior não foi guardado: o banco não respondeu. Ele não aparece na Central; peça que a pessoa envie de novo se ela entrar em contato.' }}"
+              "value": "={{ $('Conferir limite de pedidos').first().json.dentro === false ? '⚠️ Pedido de demonstração não guardado: mais de 30 pedidos na última hora (pode ser abuso do formulário). Este aviso sai no máximo uma vez por hora. Confira na Central › Funil.' : '⚠️ O pedido de demonstração anterior não foi guardado: o banco não respondeu. Ele não aparece na Central; peça que a pessoa envie de novo se ela entrar em contato.' }}"
             }
           ]
         },
@@ -549,6 +549,99 @@
           "responseCode": 400
         }
       }
+    },
+    {
+      "id": "35d4574d-c774-4dbf-b504-50db1ca86e5d",
+      "name": "Conferir limite de pedidos",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        560,
+        240
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Antes do aviso (sql/059, W-04): dentro do limite de 30 pedidos por hora? Fora dele, o \"não foi guardado\" sai no\n-- máximo uma vez por hora. Se o banco estiver fora, esta consulta falha e o aviso sai do mesmo jeito.\nSELECT (r->>'dentro')::boolean AS dentro, (r->>'avisar')::boolean AS avisar FROM rx_central_pedido_conferir() r;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "b6665675-ec5c-4121-a1f9-a0cfae15201d",
+      "name": "Dentro do limite?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        780,
+        240
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "27bb7a3b-cb41-471d-a9e1-7dd4fb8e335d",
+              "leftValue": "={{ $json.dentro !== false }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "29c872d6-25e8-4ecd-b694-41d7f7c1da83",
+      "name": "Avisar agora?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1000,
+        560
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0ed966b5-e412-4a5c-b0bb-75d29290abef",
+              "leftValue": "={{ $('Conferir limite de pedidos').first().json.avisar !== false }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
     }
   ],
   "connections": {
@@ -633,7 +726,7 @@
       "main": [
         [
           {
-            "node": "Notificar (pedido de demonstração)",
+            "node": "Conferir limite de pedidos",
             "type": "main",
             "index": 0
           }
@@ -750,6 +843,53 @@
         [
           {
             "node": "Responder (contato AVX)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir limite de pedidos": {
+      "main": [
+        [
+          {
+            "node": "Dentro do limite?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dentro do limite?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (pedido de demonstração)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar agora?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar agora?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (pedido não gravado)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder formulário",
             "type": "main",
             "index": 0
           }

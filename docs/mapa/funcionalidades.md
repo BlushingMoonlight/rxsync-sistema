@@ -34,10 +34,10 @@ Essencial (DEC-102).
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
 | 1.01 | Página inicial | Apresenta a RXSync: problema, como funciona, recursos, controle, gestão, segurança, planos, dúvidas, contato | `index.html` | visitante | — | ✅ | DEC-111, DEC-117 · #149 |
-| 1.02 | Teste a assistente agora (mini teste) | Conversa de até 5 mensagens com uma assistente de exemplo e uma agenda de mentira | `index.html` › 40 `/mini-teste-iniciar`, `/mini-teste-mensagem` · `mini_teste` | visitante | — | ✅ | DEC-042 · #161 (W-01, W-06), #158 (W-02) |
+| 1.02 | Teste a assistente agora (mini teste) | Conversa de até 5 mensagens (e até 8 chamadas à IA) com uma assistente de exemplo e uma agenda de mentira; o Telegram recebe só a especialidade | `index.html` › 40 `/mini-teste-iniciar`, `/mini-teste-mensagem` · `mini_teste` | visitante | — | ✅ | DEC-042, DEC-134, DEC-135 |
 | 1.03 | Calculadora "Faça a conta" | Estima as consultas perdidas por mensagem sem resposta; tudo no navegador | `index.html#calculadora` | visitante | — | ✅ | DEC-111 |
 | 1.04 | Cartões dos planos e preços | Mostram Essencial, Gestão e Enterprise com os preços oficiais | `index.html#planos`; `scripts/precos_oficiais.json` (o `verificar_site.mjs` confere) | visitante | todos | ✅ | DEC-048, DEC-117 |
-| 1.05 | Pedido de demonstração (formulário) | Guarda o pedido 180 dias; o Telegram recebe só "veja na Central" | `index.html#contato` › 41 `/formulario-site` · `pedidos_demonstracao` | visitante | — | ✅ | DEC-061 · #161 (W-04, W-06) |
+| 1.05 | Pedido de demonstração (formulário) | Guarda o pedido 180 dias; o Telegram recebe só "veja na Central" | `index.html#contato` › 41 `/formulario-site` · `pedidos_demonstracao` | visitante | — | ✅ (aviso só dentro do limite) | DEC-061, DEC-135 |
 | 1.06 | Dúvidas | Perguntas frequentes, estáticas | `index.html#duvidas` | visitante | — | ✅ | DEC-117 |
 | 1.07 | Depoimentos | Seção pronta, escondida até haver depoimento real com autorização | `index.html#depoimentos` (`hidden`) | — | — | 🟡 (escondida de propósito) | DEC-111 |
 | 1.08 | Aviso de cookies | Google Analytics só depois de "Aceitar"; "Preferências de cookies" no rodapé | `assets/consentimento.js` · `localStorage` `rx_cookies` | visitante | — | ✅ | DEC-112 |
@@ -49,7 +49,7 @@ Essencial (DEC-102).
 | 1.14 | Demonstração por link | App do paciente e central do médico de exemplo, com o nome e a cor da clínica, escopo e manual | `demo/clinica/#CODIGO` › 43 `/demonstracao` · `demonstracoes`, `demonstracao_*` | médico convidado | — | 🔘 (chave `demo_links`, desligada até você ligar) | DEC-125 a DEC-127 · **N-13** |
 | 1.15 | Manual, fluxogramas e tutorial da demonstração | Saem de `manual.js`; o uso vai como "escopo" | `demo/clinica/manual/`, `comum/manual.js` | médico convidado | — | ✅ (dentro da 1.14) | DEC-126 |
 | 1.16 | IA simulada da demonstração | "Personal" do paciente, assistente da central e consumo em créditos, sem IA de verdade | `demo/clinica/comum/ia.js` | médico convidado | — | ✅ (simulada) | DEC-127 |
-| 1.17 | Demonstração do Dr. André (AG Melhor Versão) | Demo do projeto Enterprise com datalog | `demo/drandrepontes/` › 42 `/demo-log`, `/demo-salvar`, `/demo-log-ver` · `demo_*` | Dr. André | — | ✅ (temporária) | DEC-009, DEC-050, DEC-089, DEC-090 · #99, #106, #161 (W-03) |
+| 1.17 | Demonstração do Dr. André (AG Melhor Versão) | Demo do projeto Enterprise com datalog | `demo/drandrepontes/` › 42 `/demo-log`, `/demo-salvar`, `/demo-log-ver` · `demo_*` | Dr. André | — | ✅ (temporária; IP resumido, 90 dias depois do último uso, limites por aparelho) | DEC-009, DEC-050, DEC-089, DEC-090, DEC-134, DEC-135 · #106 |
 | 1.18 | Teste da assistente no site (`teste.html`) | Chat com a caixa de teste da clínica, antes ou durante o teste grátis | `teste.html?token=` › Chatwoot › 10 | clínica | todos | ✅ | — |
 | 1.19 | SEO | Título, descrição, dados estruturados, `sitemap.xml`, `noindex` nas páginas privadas | `index.html`, `sitemap.xml`, `robots.txt` | buscadores | — | 🟡 (a meta do Search Console está comentada) | DEC-117 · #167 (J-25) |
 | 1.20 | Fontes e bibliotecas no próprio site | Figtree, Inter, Tailwind gerado, Lucide; nada de CDN | `assets/fontes`, `assets/vendor` | — | — | ✅ | DEC-117 · (#93 fechada) |
@@ -464,7 +464,7 @@ flowchart LR
 | C-09 | Asaas da clínica | 32 | `POST /asaas-clinica?c=` | token por clínica (resumo no banco) | ⬜ id do pagamento | 401 / 503 (o Asaas manda de novo) |
 | C-10 | Visitante | 40 | `/mini-teste-iniciar`, `/mini-teste-mensagem` | cabeçalho `x-rxsync-origem` + CORS (não prova nada, W-07) + limites | 🟧 WhatsApp, clínica, profissionais, conversa | devolve a mensagem gasta; teto do dia avisa |
 | C-11 | 40 | OpenAI | API | mesma chave do 10 | 🟧 conversa do teste | idem |
-| C-12 | 40 | 02 (Vendas) | `/notificar` | headerAuth | 🟧 WhatsApp, clínica e a conversa inteira (W-02) | aviso perdido sem alerta (S-02, #179) |
+| C-12 | 40 | 02 (Vendas) | `/notificar` | headerAuth | ⬜ só especialidade, origem e se agendou (DEC-134) | aviso perdido sem alerta (S-02, #179) |
 | C-13 | Visitante | 41 | `/formulario-site` | cabeçalho + CORS | 🟧 nome, clínica, e-mail, WhatsApp | aviso "não foi guardado" |
 | C-14 | Resend | 41 | `/email-recebido` | **nenhuma** (só busca pelo `email_id`) | 🟧 corpo do e-mail recebido | — (#71) |
 | C-15 | Site da AVX | 41 | `/formulario-avx` | cabeçalho `x-avx-origem` + campo escondido | 🟧 nome, e-mail, telefone, mensagem (só Telegram) | o aviso se perde sem alerta (DEC-128) |
@@ -501,7 +501,7 @@ flowchart LR
 | C-46 | 52, 53 | OpenAI | API | "OpenAI account" | 🟧 conversa do lead (sem telefone, e-mail e código desde o `sql/058`) | pendente; tenta na próxima rodada (classificação: até 3 vezes) |
 | C-47 | Sistema Enterprise | 26 | `/api` | Bearer `rx_…` (SHA-256 no banco) + plano + limites | 🟥 pacientes e consultas | 401/403/429 |
 | C-48 | 27 | Sistema Enterprise | endereço `https` da clínica | HMAC-SHA256 | 🟥 código do paciente, motivo, mensagem da equipe | 6 novas tentativas; Alertas |
-| C-49 | Demo do Dr. André | 42 | `/demo-log`, `/demo-salvar`, `/demo-log-ver` | origem; o "ver" pede `x-demo-chave` | 🟧 uso do Dr. André | (W-03, #99) |
+| C-49 | Demo do Dr. André | 42 | `/demo-log`, `/demo-salvar`, `/demo-log-ver` | origem; o "ver" pede `x-demo-chave` | 🟧 uso do Dr. André (IP resumido) | ok = false nos limites (DEC-135) |
 
 **Rotinas (sem endereço):** 03 às 3h13; 53 às 3h40 e a cada 15 min; 31 às 8h10 e a cada 15 min; 05 às 23h50 e a cada
 10 min; 25 de hora em hora; 11, 14, 21 e 23 (vigia) a cada 10 min; 23 (go-live) a cada 5 min; 12 a cada 2 min; 13, 30,
@@ -534,7 +534,7 @@ Comparei o catálogo com os Termos v6, a Política v17, o site, o mapa e as Issu
 | B2 | ~~Dados do paciente no Telegram (12) e do mini teste (40)~~ | 12, 40 | tirados (PR 1 de 22/10, DEC-134) | #158 (S-01, W-02) | feito |
 | B3 | Suboperadores fora da lista: BrasilAPI, sslip.io, SerpAPI (no Anexo II), Reservio | Termos Anexo II 9; Política 6 | listar ou explicar | #104 | P3 |
 | B4 | `pacientes_exclusoes` sem prazo | banco | prazo na v18 | #158 (S-07) | P4 |
-| B5 | Datalog do Dr. André no banco de produção | 42, `demo_*` | prazo e aviso | #99 | P2 |
+| B5 | ~~Datalog do Dr. André sem prazo~~ | 42, `demo_*` | prazo de 90 dias e IP resumido (PR 1 de 22/10, DEC-134); o aviso na demo vai no PR 2 | #99 | feito no sistema |
 | B6 | Equipe removida e convite vencido para sempre | `painel_usuarios` | 30 e 7 dias (decidido) | #158 (N-03) | P3 |
 | B7 | Formulário da AVX dentro da RXSync | 41, 02 | — | #180 | P4 |
 | B8 | **A IA da Central (PR 3 da ordem de 22/10) vai mandar dados de clientes à OpenAI** | (futuro) | a Política não lista essa finalidade: entra na v18 antes de ligar | #89 | — |

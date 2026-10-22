@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-135**; a DEC-131 está reservada para as conversas no fim do contrato, no mesmo PR),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-136**; a DEC-131 está reservada para as conversas no fim do contrato, no mesmo PR),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -99,6 +99,7 @@ correspondente.
 | [DEC-121](#dec-121) | A clínica que volta recomeça limpa; o contratado que para antes do go-live tem destino | vigente | #159, #73 |
 | [DEC-129](#dec-129) | Telegram em HTML com o texto escapado em todos os bots (01, 02 e 04); o 02 não guarda as execuções que dão certo | vigente | #179, #98 (parte) |
 | [DEC-134](#dec-134) | Dados pessoais fora do Telegram e os prazos que faltavam (limpezas que avisam, equipe, exclusões, chat do site, demo e execuções do n8n) | vigente | — |
+| [DEC-135](#dec-135) | Site: teto de chamadas à IA no mini teste, limites com trava, aviso do formulário só dentro do limite e limites do registro da demonstração | vigente | — |
 | **Documentos legais, preços e projetos** | | | |
 | [DEC-047](#dec-047) | Como mudar a Política e os Termos | vigente (completada pela DEC-107) | L1, L2, L3, A13 |
 | [DEC-107](#dec-107) | Termos novos para quem já é cliente: aceite no painel, com data e IP | vigente (completada pela DEC-113) | #74 |
@@ -3122,6 +3123,33 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Origem:** #158 (S-01, S-03, S-07, S-09, N-03, W-02), #99, #98 e N-12; respostas do Jean de 22/10/2026 (perguntas 4, 5,
   9, 10 e 11). PR 1 de 22/10/2026.
 - **Mapa:** [sistema](mapa/sistema.md), [site](mapa/site.md), [atendimento](mapa/atendimento.md), [painel](mapa/painel.md), [banco](mapa/banco.md)
+
+### DEC-135
+**Site: teto de chamadas à IA no mini teste, limites com trava, aviso do formulário só dentro do limite e limites do registro da demonstração**
+- **Data:** 22/10/2026.
+- **Decisão (`sql/059`, workflows 40 e 41; o 42 só pelo banco):**
+  - **mini teste (40)**: cada teste tem até 8 chamadas à OpenAI (5 mensagens e 3 novas tentativas); a mensagem que a
+    OpenAI não respondeu continua voltando para a pessoa, mas a chamada conta (W-01). A criação do teste e os limites (3
+    por WhatsApp, 8 por IP e 300 por dia) passam a ser uma função com trava (`rx_mini_teste_criar`), e a reserva da
+    mensagem, outra (`rx_mini_teste_reservar`) (W-06);
+  - **chave da OpenAI só do site**: o Jean cria uma chave (ou projeto) com limite de gasto e troca a credencial do 40
+    depois (J-36; nada muda no repositório até lá);
+  - **formulário de demonstração (41)**: o limite de 30 pedidos por hora é conferido **antes** do aviso
+    (`rx_central_pedido_conferir`); fora dele, o pedido não é gravado e o "não foi guardado" sai no máximo uma vez por
+    hora (W-04). A ordem da DEC-055 continua: gravar vem depois do aviso e nunca o impede;
+  - **registro da demonstração (42)**: limites por aparelho (5 mil eventos e 50 envios por dia), de aparelhos novos (200
+    por dia) e do total guardado (500 mil eventos); o `demo_ler` devolve no máximo 20 mil eventos, 500 aparelhos e 300
+    versões. Acima de um limite, a resposta é `ok: false`, que o site trata (PR 2) (W-03).
+- **Por quê:** auditoria de 19/10/2026 (#161): a OpenAI cobrava por respostas vazias sem teto, pedidos ao mesmo tempo
+  passavam pelos limites, cada pedido acima do limite gerava 2 mensagens em Vendas e qualquer um podia encher o banco de
+  produção pelo registro da demonstração.
+- **Descartado:** tirar a devolução da mensagem (a pessoa perderia a mensagem por falha nossa); exigir captcha no site
+  (mais um serviço de fora, com dados do visitante).
+- **Situação:** vigente. Completa a DEC-042 (mini teste) e a DEC-061 (formulário).
+- **Código antigo:** —
+- **Origem:** #161 (W-01, W-03, W-04 e W-06); respostas do Jean de 22/10/2026 (pergunta 6). PR 1 de 22/10/2026. O W-07 e
+  o W-08 ficam no PR 2 (site).
+- **Mapa:** [site](mapa/site.md), [banco](mapa/banco.md)
 
 ---
 
