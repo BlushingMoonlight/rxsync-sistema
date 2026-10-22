@@ -502,6 +502,39 @@ for (const { f, w } of lidos) for (const nome of nomesChamados(w)) {
     }
   }
 }
+// Formulário da AVX (DEC-128): a entrada do 41 só aceita o site da AVX e só vai ao Telegram (categoria avx), nunca ao banco;
+// no 02, a categoria avx tem bot e reserva próprios, em HTML com o texto escapado, e não passa pela Central.
+{
+  const alcanca = (w, de) => { const vistos = new Set(); const fila = [de];
+    while (fila.length) { const n = fila.shift(); if (vistos.has(n)) continue; vistos.add(n); for (const c of ((w.connections[n] || {}).main || []).flat().filter(Boolean)) fila.push(c.node); }
+    return vistos; };
+  const q41 = lidos.find(({ w }) => /^41 - /.test(w.name)), q02 = lidos.find(({ w }) => /^02 - /.test(w.name));
+  if (q41) {
+    const { f, w } = q41; const no = nome => w.nodes.find(n => n.name === nome);
+    const wh = no('Webhook (formulário AVX)');
+    if (!wh || wh.parameters?.path !== 'formulario-avx' || wh.parameters?.options?.allowedOrigins !== 'https://avxautomacao.com.br,https://www.avxautomacao.com.br')
+      erro(`${f}: falta o "Webhook (formulário AVX)" (formulario-avx, só para avxautomacao.com.br; DEC-128)`);
+    else {
+      const caminho = alcanca(w, wh.name);
+      for (const nome of caminho) if (/postgres$|executeWorkflow$/.test(no(nome)?.type || '')) erro(`${f}: o formulário da AVX chega ao nó "${nome}"; nada da AVX vai para o banco (DEC-128)`);
+      if (!caminho.has('Notificar (contato AVX)')) erro(`${f}: o "Webhook (formulário AVX)" precisa chegar ao "Notificar (contato AVX)"`);
+    }
+    const ps = no('Notificar (contato AVX)')?.parameters?.bodyParameters?.parameters || [];
+    if (!ps.some(p => p.name === 'categoria' && p.value === 'avx')) erro(`${f}: o "Notificar (contato AVX)" manda na categoria avx (bot próprio, fora da Central; DEC-128)`);
+    const cod = no('Montar contato AVX')?.parameters?.jsCode || '';
+    if (!cod.includes("origem !== 'avx-site-2026'") || !/b\.website/.test(cod)) erro(`${f}: o "Montar contato AVX" confere o cabeçalho x-avx-origem e o campo escondido (website)`);
+  }
+  if (q02) {
+    const { f, w } = q02; const no = nome => w.nodes.find(n => n.name === nome);
+    if (!/"avx"/.test(no('Conferir aviso')?.parameters?.jsCode || '')) erro(`${f}: a categoria avx falta no "Conferir aviso" (DEC-128)`);
+    for (const nome of ['Bot AVX', 'Bot reserva (AVX)']) {
+      const n = no(nome);
+      if (!n) { erro(`${f}: falta o nó "${nome}" (DEC-128)`); continue; }
+      if (n.parameters?.additionalFields?.parse_mode !== 'HTML' || !n.parameters?.text?.includes(".replace(/</g, '&lt;')")) erro(`${f}: o "${nome}" manda em HTML com o texto escapado (sem parse_mode o n8n usa Markdown e um * ou _ do visitante quebra o aviso)`);
+      for (const x of alcanca(w, nome)) if (/central/i.test(x)) erro(`${f}: o "${nome}" chega ao "${x}"; o aviso da AVX não passa pela Central (DEC-128)`);
+    }
+  }
+}
 // Motor da prospecção (sql/032, workflows 50 a 53; DEC-071 e DEC-075):
 //   - o modelo da IA é o mesmo do workflow 10 (rx_prosp_modelo_ia na última versão do SQL) e nenhum nó escreve um modelo;
 //   - cada workflow só usa as credenciais do seu papel (SerpAPI só no 50; OpenAI só no 52 e no 53; Postgres em todos);

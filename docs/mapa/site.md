@@ -11,6 +11,7 @@ workflows que atendem só o site. O painel de autoedição (`autoedicao.html`) t
 flowchart LR
   IDX[index.html] -->|mini teste| W40[40]
   IDX -->|formulário| W41[41]
+  AVX([avxautomacao.com.br:<br/>formulário da AVX]) -->|formulário AVX| W41
   IDX -->|Contratar| CON[contratar.html]
   CON -->|cadastro| W20[20]
   CON -->|cobrança e link| W30[30]
@@ -28,6 +29,7 @@ flowchart LR
 |---|---|---|---|
 | `index.html` | visitante | 40 (`/mini-teste-iniciar`, `/mini-teste-mensagem`) | Seção "Teste a assistente agora": especialidade, clínica, profissionais, WhatsApp e até 5 mensagens. |
 | `index.html` | visitante | 41 (`/formulario-site`) | Seção de contato: pedido de demonstração (fica 180 dias em `pedidos_demonstracao`; Vendas no Telegram recebe só "Novo pedido, veja na Central"). |
+| `index.html` do **avxautomacao** (outra empresa, DEC-128) | visitante do site da AVX | 41 (`/formulario-avx`) | Formulário de contato da AVX: nome, e-mail, telefone (opcional), tipo de projeto, UF, cidade e mensagem (até 3.000 letras), com o cabeçalho `x-avx-origem: avx-site-2026` e o campo escondido `website`. Vai só ao Telegram (categoria avx), **com os dados**; nada no banco nem na Central. O `verificar_site.mjs` do `avxautomacao` confere o endereço e o cabeçalho. |
 | `index.html` | visitante | `contratar.html?plano=...&ciclo=...` | Botões dos planos. Enterprise abre o formulário ("Falar com a equipe"). |
 | `contratar.html` | visitante | 20 (`/cadastro`) | Ao passar da etapa 1: o lead (a checagem do e-mail saiu, DEC-101). No fim: o aceite, com `modalidade` teste (botão "7 dias grátis") ou contratado. |
 | `contratar.html?ref=PX-XXXXX` | lead da prospecção | 52 (`/prospeccao-clique`), 20 | Com um código válido: avisa o clique (uma vez, falha ignorada enquanto o 52 está desligado) e o cadastro leva `_origem: "prospeccao PX-XXXXX"` no lugar do `document.referrer`. Desde a DEC-111, o código fica guardado na aba (`sessionStorage`, `rx_ref`, só o código) e vai junto no "Voltar aos planos" (`/?ref=…#precos`); a página inicial guarda o mesmo código e o acrescenta a todos os links para o `contratar.html`, para a origem não se perder na volta. Ver [marketing](marketing.md). |
@@ -59,7 +61,7 @@ Jean ter o código, e as fontes (Figtree e Inter) servidas do próprio site, sem
 | Nº | Workflow | Dispara | Lê | Grava | Chama | Serviços externos |
 |---|---|---|---|---|---|---|
 | 40 | Site - Mini teste | webhooks `POST /mini-teste-iniciar` e `POST /mini-teste-mensagem` (`index.html`) | `mini_teste`, `avisos_internos_dia` | `mini_teste`, `avisos_internos_dia` | 02 | OpenAI |
-| 41 | Site - E-mail e formulário | webhooks `POST /email-recebido` (Resend) e `POST /formulario-site` (`index.html`) | — | `pedidos_demonstracao` (`rx_central_pedido_gravar`) | 02 | Resend |
+| 41 | Site - E-mail e formulário | webhooks `POST /email-recebido` (Resend), `POST /formulario-site` (`index.html`) e `POST /formulario-avx` (site da AVX, DEC-128) | — | `pedidos_demonstracao` (`rx_central_pedido_gravar`) | 02 | Resend |
 | 42 | Site - Datalog da demo | — | — | — | — | — |
 | 43 | Site - Demonstração por link | webhook `POST /demonstracao` (`demo/clinica/`) | `demonstracoes`, `demonstracao_visitas`, `estado_workflows` (`43_codigo`), `central_config` (`demo_links`) | `demonstracoes`, `demonstracao_visitas`, `demonstracao_eventos`, `demonstracao_escopo`, `demonstracao_envios`, `estado_workflows` (`rx_demonstracao_site`) | 02 | — |
 
@@ -97,6 +99,10 @@ flowchart LR
   P --> VEN[02 Vendas<br/>só o aviso, sem dados]
   VEN --> PD[(pedidos_demonstracao<br/>180 dias)]
   PD -. não gravou .-> VEN2[02 Vendas<br/>pedido não guardado]
+  AVX([avxautomacao.com.br:<br/>formulário]) -->|/formulario-avx| M[Montar contato AVX]
+  M -->|válido| BAVX[02 AVX<br/>com os dados]
+  M -->|campo escondido| OK[ok, sem aviso]
+  M -->|inválido| REC[recusa com<br/>a mensagem]
 ```
 
 | Origem | Destino | O que passa |
@@ -108,6 +114,8 @@ flowchart LR
 | 41 | `pedidos_demonstracao` | **Depois** do Telegram, com "continuar se falhar": nome, clínica, e-mail, WhatsApp (só dígitos), sistema e plano. No máximo 30 por hora. Apagado em 180 dias pelo 03 (Política v9, seção 8; DEC-053). Aparece na Central (Funil). |
 | 41 | 02 | Se a gravação falhou (banco fora ou mais de 30 na hora): "⚠️ O pedido de demonstração anterior não foi guardado", sem dados. |
 | 41 | execuções do n8n | O 41 não guarda execuções que dão certo (DEC-061); os pedidos e e-mails não ficam mais nelas. |
+| site da AVX | 41 (`/formulario-avx`, só `avxautomacao.com.br` e `www.`) | Contato da AVX (DEC-128). Sem o cabeçalho `x-avx-origem: avx-site-2026`: "Requisição não reconhecida.". Com o campo escondido `website` preenchido (robô): responde `ok` e não avisa. Recusa com a mensagem em português (o site mostra): nome vazio, e-mail inválido, telefone preenchido com menos de 10 ou mais de 13 dígitos, mensagem vazia. Corta nome (120), e-mail (160), cidade (80) e mensagem (3.000, com "… (cortado)"); UF só da lista das 27; tipo de projeto pela lista do site (outro valor vira "Outro"). |
+| 41 | 02 (categoria `avx`) | "🔴 AVX · Novo contato pelo site", com nome, e-mail, telefone (só dígitos), cidade/UF, assunto e mensagem. Exceção à DEC-061 (DEC-128). No 02, vai pelo **Bot AVX** (HTML, com `&`, `<` e `>` escapados; sem `parse_mode` o n8n manda em Markdown e um `*` ou `_` do visitante quebraria o aviso) e, se falhar, pelo **Bot reserva (AVX)**; nenhum dos dois passa pela Central (`central_avisos`). Nenhum nó de banco nesse caminho; o `verificar.mjs` confere. |
 
 ## 43: demonstração por link
 
@@ -167,6 +175,11 @@ Só anotações; nada foi corrigido.
    IP por dia, 600 eventos por visita, 5.000 por link por dia). A origem do navegador e o `x-rxsync-origem` não provam
    nada (como o W-07). Na Central, desativar o link é um toque. A Central mostra por aparelho (código aleatório), não por
    pessoa.
+11. **Formulário da AVX (DEC-128): dados no Telegram, sem prazo para apagar.** O aviso leva nome, e-mail, telefone e
+    mensagem e fica no chat do Telegram até alguém apagar à mão; as execuções do 41 que dão erro também guardam os dados.
+    O site da AVX ainda não tem Política de Privacidade (os links do rodapé levam a `#`). O cabeçalho `x-avx-origem` não
+    prova nada (como o W-07): quem copiar o formulário manda avisos falsos, sem limite por hora. Se o Telegram falhar no
+    Bot AVX e no reserva, o aviso se perde sem alerta (o visitante já recebeu "ok", porque o 02 responde ao 41 na hora).
 10. **Os limites por IP do 43 juntam quem divide o IP** (rede da clínica, operadora do celular): 30 códigos errados numa
     hora travam aquele IP por até 1 hora, inclusive para o link certo.
 
@@ -198,6 +211,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-076](../decisoes.md#dec-076) · Medição da prospecção: o que cada mensagem guarda, funil e classificação sem telefone
 - [DEC-083](../decisoes.md#dec-083) · Política v10 publicada e balanceamento assinado: travas no banco e chaves liberadas; disparo desligado
 - [DEC-125](../decisoes.md#dec-125) · Demonstração por link: uma demonstração genérica com o nome da clínica, o uso registrado e o Telegram com a clínica
+- [DEC-128](../decisoes.md#dec-128) · Formulário do site da AVX pelo workflow 41: só no Telegram (categoria avx), com os dados, fora do banco e da Central
 - [DEC-091](../decisoes.md#dec-091) · Link de pagamento fixo, marcação de "paga" e filtro de não pagas
 - [DEC-092](../decisoes.md#dec-092) · Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31
 - [DEC-093](../decisoes.md#dec-093) · Importação da agenda por planilha, no molde da DEC-040

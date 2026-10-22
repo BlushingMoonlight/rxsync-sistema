@@ -81,7 +81,8 @@ flowchart LR
   Documentos (`docs/`, `.github/`) não publicam nada.
 - **`rxsync`:** um Merge atualiza o site em 1 ou 2 minutos (GitHub Pages).
 - **`rxsync-enterprise-evoluir`:** projeto Enterprise; os arquivos dele ficam fora deste mapa.
-- O `avxautomacao`, também na conta, é de outra empresa e não faz parte da RXSync (DEC-010).
+- **`avxautomacao`:** site de outra empresa (AVX), no mesmo padrão do `rxsync` desde a DEC-128. Só o formulário de
+  contato passa por aqui (workflow 41, categoria `avx` do 02, sem banco nem Central; ver [site](site.md)).
 
 ## Índice
 
