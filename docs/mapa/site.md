@@ -177,7 +177,7 @@ Só anotações.
    pessoa.
 7. **Formulário da AVX (DEC-128): dados no Telegram, sem prazo para apagar.** O aviso leva nome, e-mail, telefone e
    mensagem e fica no chat do Telegram até alguém apagar à mão; as execuções do 41 e do 02 que dão erro também guardam os
-    dados, pelo prazo do servidor, ainda não registrado (#98); as que dão certo, não (DEC-061 e DEC-129). A Política de
+    dados, pelo prazo do servidor (7 dias depois do ajuste do J-39, #98); as que dão certo, não (DEC-061, DEC-129 e DEC-134). A Política de
     Privacidade da AVX está em rascunho (`avxautomacao` #4), com esses prazos "a confirmar". O cabeçalho `x-avx-origem` não
     prova nada (como o W-07): quem copiar o formulário manda avisos falsos, sem limite por hora. Se o Telegram falhar no
     Bot AVX e no reserva, o aviso se perde sem alerta (o visitante já recebeu "ok", porque o 02 responde ao 41 na hora).

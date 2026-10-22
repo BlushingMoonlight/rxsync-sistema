@@ -538,15 +538,15 @@ for (const { f, w } of lidos) for (const nome of nomesChamados(w)) {
 }
 // Telegram em HTML com o texto escapado (#179, DEC-129): sem parse_mode o nó do n8n manda em Markdown, e um _ ou * sem par
 // no texto faz o Telegram recusar o aviso (no bot e no reserva). Todo nó Telegram, em qualquer workflow, escolhe HTML e
-// escapa &, < e > no texto que vem de fora. E o 02 e o 41 não guardam as execuções que dão certo (DEC-061 e DEC-129):
-// o histórico do n8n não guarda o texto dos avisos nem os dados dos formulários.
+// escapa &, < e > no texto que vem de fora. E nenhum workflow guarda as execuções que dão certo (DEC-061, DEC-129 e,
+// para todos, DEC-134, #98): o histórico do n8n não guarda dados pessoais; as com erro ficam, pelo prazo do servidor.
 for (const { f, w } of lidos) {
   for (const n of w.nodes.filter(n => n.type === 'n8n-nodes-base.telegram')) {
     const t = String(n.parameters?.text || '');
     if (n.parameters?.additionalFields?.parse_mode !== 'HTML') erro(`${f}: o "${n.name}" manda sem parse_mode HTML (o n8n usa Markdown e um _ ou * no texto derruba o aviso; #179)`);
     if (/\{\{/.test(t) && !(t.includes(".replace(/&/g, '&amp;')") && t.includes(".replace(/</g, '&lt;')") && t.includes(".replace(/>/g, '&gt;')"))) erro(`${f}: o "${n.name}" põe texto no aviso sem escapar &, < e > (#179)`);
   }
-  if (/^(02|41) - /.test(w.name) && w.settings?.saveDataSuccessExecution !== 'none') erro(`${f}: o ${w.name.slice(0, 2)} voltou a guardar as execuções que dão certo (saveDataSuccessExecution "none"; DEC-061 e DEC-129)`);
+  if (w.settings?.saveDataSuccessExecution !== 'none') erro(`${f}: o ${w.name.slice(0, 2)} guarda as execuções que dão certo (saveDataSuccessExecution "none" em todos; DEC-134, #98)`);
 }
 // Motor da prospecção (sql/032, workflows 50 a 53; DEC-071 e DEC-075):
 //   - o modelo da IA é o mesmo do workflow 10 (rx_prosp_modelo_ia na última versão do SQL) e nenhum nó escreve um modelo;

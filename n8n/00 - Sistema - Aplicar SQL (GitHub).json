@@ -575,6 +575,7 @@
   },
   "settings": {
     "errorWorkflow": "lOXNywTs0XXrWmuu",
-    "executionOrder": "v1"
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none"
   }
 }

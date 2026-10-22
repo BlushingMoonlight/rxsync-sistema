@@ -74,7 +74,7 @@ flowchart LR
 | GitHub Actions | workflow 02 (`/notificar-github`) | Só o texto. O token é conferido em `config_segredos` (`deploy_token`); a categoria é sempre Alertas. |
 | workflow 02 | Telegram | Um bot por categoria; se o bot falhar, vai pelo bot reserva. Todos em HTML com o texto escapado (`&`, `<` e `>`) e cortado em 4.000 letras, como o Bot AVX: um `_` ou `*` no texto não derruba mais o aviso (DEC-129, #179). O `verificar.mjs` confere todo nó Telegram. |
 | workflow 02 | Telegram (categoria `avx`, DEC-128) | Contato do site da AVX (41): **Bot AVX**, em HTML com `&`, `<` e `>` escapados e o texto cortado em 4.000; se falhar, **Bot reserva (AVX)**, também em HTML. Mesmo chat e mesma credencial dos outros por enquanto (para um bot só da AVX, troque a credencial do nó). **Não passa** pelo Resumir/Gravar aviso (central): nada da AVX entra em `central_avisos`. O `verificar.mjs` confere. |
-| workflow 02 | execuções do n8n | O 02 **não guarda as execuções que dão certo** (DEC-129, como o 41 na DEC-061): o texto dos avisos não fica no histórico do n8n. As com erro continuam guardadas pelo prazo do servidor (#98). O `verificar.mjs` acusa se o 02 ou o 41 voltarem a guardar. |
+| todos os workflows | execuções do n8n | Desde o PR 1 de 22/10/2026 (DEC-134, #98), **nenhum workflow guarda as execuções que dão certo** (o 02 e o 41 já não guardavam, DEC-129 e DEC-061; entraram o 00, 01, 03, 20, 21, 22, 25, 30 e 31). As com erro continuam guardadas, pelo prazo do servidor: 7 dias, com `EXECUTIONS_DATA_PRUNE=true` e `EXECUTIONS_DATA_MAX_AGE=168` no serviço do n8n (J-39). O `verificar.mjs` acusa o workflow que voltar a guardar. |
 | workflow 02 | `central_avisos` | Menos a categoria `avx`. Depois do Telegram (**Resumir aviso (central)** → **Gravar aviso (central)**): categoria, tipo (lista fixa) e clínica, **nunca o texto**. A lista ganhou os tipos da prospecção (`prosp_*`, categoria vendas; lista no [mapa da Central](central.md)). |
 
 **Quem manda em cada categoria:**
@@ -138,6 +138,12 @@ Só anotações.
    todos os arquivos de `sql/`. No #165, cada "já estava aplicado" levou de 2 a 21 segundos (lentidão do n8n naquele dia);
    no #166, os 54 arquivos levaram 50 s, cerca de 1 s cada. Nada fica travado, mas a espera cresce a cada SQL. Mandar só
    os que ainda não estão no `deploy_sql` está na #144.
+
+**Prazo das execuções do n8n no servidor (J-39, #98).** Só o Jean faz, no Dokploy:
+1. Dokploy › o projeto da RXSync › o serviço do **n8n** › aba **Environment**.
+2. Acrescente duas linhas: `EXECUTIONS_DATA_PRUNE=true` e `EXECUTIONS_DATA_MAX_AGE=168` (168 horas = 7 dias).
+3. **Save** e depois **Deploy** (ou Redeploy). O n8n reinicia em cerca de 1 minuto; os workflows continuam publicados.
+4. Para conferir: no n8n, aba **Executions**, as execuções com erro de mais de 7 dias somem em até 1 hora.
 
 **Auditoria "pente fino" de 19/10/2026** (cruzamentos de 20 e 21/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118), na #158 (P2, com a Política v18):
 - e os menores: S-02, S-04, S-05 e S-08.
