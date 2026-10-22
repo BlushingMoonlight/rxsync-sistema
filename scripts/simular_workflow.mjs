@@ -2,7 +2,7 @@
 // Serve para testar uma ação nova pelo caminho inteiro (ex.: workflow 24: Porteiro → token → roteador →
 // consulta → resposta), e não só a consulta no banco.
 //
-// O que faz: segue as ligações do arquivo e roda de verdade os nós Code, IF, Switch e Postgres (no banco
+// O que faz: segue as ligações do arquivo e roda de verdade os nós Code, IF, Switch, Set e Postgres (no banco
 // local), item por item como o n8n:
 //   - Postgres roda uma vez POR ITEM recebido (com $json = aquele item), ou uma vez só se tiver executeOnce;
 //     "sempre devolver algo" (alwaysOutputData) devolve um item vazio quando nada volta;
@@ -220,6 +220,12 @@ async function rodarNo(n, entrada) {
   if (['webhook', 'errorTrigger', 'scheduleTrigger', 'manualTrigger', 'executeWorkflowTrigger'].includes(tipo)) return { porSaida: [lista], vezes: 1 };
   // Esperar (Wait): aqui não espera; os itens seguem como no n8n depois do tempo (o 52 espera 20 s antes da IA).
   if (tipo === 'wait') return { porSaida: [lista], vezes: 1 };
+  // Editar campos (Set, versão 3): cada atribuição vira um campo do item (com "incluir os outros campos" quando pedido).
+  if (tipo === 'set') {
+    const at = ((n.parameters.assignments || {}).assignments) || [];
+    return { porSaida: [lista.map(it => ({ json: { ...(n.parameters.includeOtherFields ? it.json : {}),
+      ...Object.fromEntries(at.map(a => [a.name, avaliar(a.value, it.json, inp([it]))])) } }))], vezes: lista.length };
+  }
   // "Parar com erro" (Stop and Error): a execução termina com erro e o n8n chama o workflow de erro (01).
   if (tipo === 'stopAndError') { const e = new Error('parou com erro, vai para o workflow de erro (01): ' + avaliar(n.parameters.errorMessage, lista[0].json, inp(lista))); e.paradaDeErro = true; throw e; }
   const simulada = ((cenario || {}).simular || {})[n.name];

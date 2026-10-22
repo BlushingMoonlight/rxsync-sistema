@@ -1,0 +1,47 @@
+{
+  "_sobre": "Workflow 24 (DEC-139, C-05 e C-10): o dono salva o telefone da recepção com máscara: grava só os dígitos; o registro do painel guarda o IP do x-real-ip (o proxy), não o x-forwarded-for que o navegador pode mandar. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "salvar",
+        "dados": {
+          "numero_reserva": "(48) 3333-4444"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.9",
+        "user-agent": "Safari iPad",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab",
+        "x-forwarded-for": "6.6.6.6"
+      }
+    }
+  ],
+  "simular": {
+    "Notificar (alteração)": [
+      {
+        "ok": true
+      }
+    ],
+    "Notificar (ajuda com agenda)": [
+      {
+        "ok": true
+      }
+    ],
+    "Atualizar e-mail no Asaas": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "\"tel\":\"4833334444\"",
+    "\"ip\":\"10.0.0.9\""
+  ],
+  "_depois_sql": "SELECT (SELECT numero_reserva FROM cadastro WHERE cliente_id = 'CLI-PNL-A') AS tel, (SELECT ip FROM painel_registro WHERE evento = 'acao' ORDER BY id DESC LIMIT 1) AS ip",
+  "_nao_espera": [
+    "6.6.6.6"
+  ]
+}

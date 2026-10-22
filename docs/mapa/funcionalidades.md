@@ -68,9 +68,9 @@ Essencial (DEC-102).
 | 2.06 | Cobrança da contratação | Cliente, assinatura e taxa no Asaas; "Pagar agora" na tela | 30 `/cobrar-agora`, `/link-pagamento`, relógio de 15 min | visitante | todos | 🟡 (sandbox) | DEC-064, DEC-120 · #66 (P1), **N-15** |
 | 2.07 | Pagamento confirmado | O aviso do Asaas marca "Pago" (valor conferido, sem repetir) | 30 `/asaas` · `asaas_eventos_vistos` | rotina | todos | 🟡 (sandbox) | DEC-120 · #66 |
 | 2.08 | Onboarding (link por e-mail) | Link de 7 dias para o formulário de implantação | 21 (10 min) · `token_onboarding` | rotina | todos | ✅ | — |
-| 2.09 | Formulário de implantação | Conteúdo da assistente, grade, FAQ e aprovação do responsável técnico | `onboarding.html` › 22 `/onboarding` | clínica | todos | ✅ | — · #160 (C-03, C-07) |
+| 2.09 | Formulário de implantação | Conteúdo da assistente, grade, FAQ e aprovação do responsável técnico | `onboarding.html` › 22 `/onboarding` | clínica | todos | ✅ | DEC-139 |
 | 2.10 | Conectar o WhatsApp (QR) | Cria a instância, mostra o QR, link de 7 dias só antes do go-live | `conectar.html` › 23 `/conectar` · Evolution | clínica | todos | ✅ | DEC-094, DEC-097 |
-| 2.11 | Go-live | Ao conectar: caixa do Chatwoot, FAQ ligada, `Ativo`, e-mail "está no ar" | 23 (5 min) | rotina | todos | ✅ | — · #160 (C-04, C-06) |
+| 2.11 | Go-live | Ao conectar: caixa do Chatwoot, FAQ ligada, `Ativo`, e-mail "está no ar" | 23 (5 min) | rotina | todos | ✅ | DEC-139 |
 | 2.12 | Vigia do WhatsApp das clínicas | Queda em 2 checagens seguidas → Alertas; voltou → Alertas | 23 (10 min) · `estado_workflows` | rotina | todos | ✅ | #84 (fechada) |
 | 2.13 | Controle do teste grátis | Aviso 2 dias antes, fim, religar ao pagar, parado 3 dias, apagar em 15 dias | 25 (de hora em hora) | rotina | todos | ✅ | DEC-038, DEC-121 |
 | 2.14 | Contratado que não pagou | E-mail no dia 23; no dia 30 confere o Asaas e encerra | 25 · `rx_contrato_parado_encerrar` | rotina | todos | ✅ | DEC-121 |
@@ -158,11 +158,11 @@ Essencial (DEC-102).
 
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
-| 3.54 | Resultados | Conversas, 1ª resposta, consultas pela IA e equipe, taxa, confirmações, cancelamentos, fila, uso | `indicadores` (24 + relatório do Chatwoot) | dono, equipe | todos (fila: Gestão) | ✅ | DEC-093 · #160 (C-08) |
+| 3.54 | Resultados | Conversas, 1ª resposta, consultas pela IA e equipe, taxa, confirmações, cancelamentos, fila, uso | `indicadores` (24 + relatório do Chatwoot) | dono, equipe | todos (fila: Gestão; pesquisa: recurso pesquisa) | ✅ | DEC-093, DEC-139 |
 | 3.55 | Avaliações | Notas e comentários | `agenda_avaliacoes` | dono, equipe | Gestão | 🔘 (`pesquisa_ativa`) | DEC-025 |
 | 3.56 | Plano e pagamento | Plano, valor, situação e cobranças; trocar plano; pagar o teste; pedidos; desistir do cancelamento | `assinatura_*` (24 → Asaas, 30) | dono | todos | 🟡 (sandbox) | DEC-102 · #66 |
 | 3.57 | WhatsApp da clínica | Reconectar (QR na tela), testar, voltar ao WhatsApp | 23 `qr`, `status`, `testar`, `whatsapp` | dono (QR), equipe (testar) | todos | ✅ | DEC-097 |
-| 3.58 | Contato e responsável técnico | E-mail, telefones, responsável técnico, "quem atende" | `salvar` | dono | todos | ✅ | DEC-115 · #160 (C-05) |
+| 3.58 | Contato e responsável técnico | E-mail, telefones, responsável técnico, "quem atende" | `salvar` | dono | todos | ✅ (e-mail conferido, telefones só com dígitos) | DEC-115, DEC-139 |
 | 3.59 | Assistente de gestão (configuração) | Ligar, números autorizados, pode editar, resumo do dia | `salvar` | dono | Gestão | 🔘 | DEC-115 |
 | 3.60 | Dados do contrato | Só leitura | `abrir` | dono, equipe | todos | ✅ | — |
 | 3.61 | Chat do assistente de gestão | Ver a seção 5 | 13 `/assistente-dono` | dono, equipe | Gestão | 🔘 | DEC-119 |
@@ -382,7 +382,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
-| 8.01 | API para extensões | `paciente_consultar`, 28 ações de agenda e configurações pelo 24, mensagens | 26 `/api` (Bearer `rx_…`) · `rx_api_autorizar` | sistema da clínica | Enterprise | ✅ (um sistema ligado: o painel do Projeto 2) | DEC-031 · #160 (C-09) |
+| 8.01 | API para extensões | `paciente_consultar`, 28 ações de agenda e configurações pelo 24, mensagens | 26 `/api` (Bearer `rx_…`) · `rx_api_autorizar` | sistema da clínica | Enterprise | ✅ (um sistema ligado: o painel do Projeto 2) | DEC-031, DEC-139 |
 | 8.02 | Chaves da API | Até 2 por clínica, só o SHA-256, 60/min e 5.000/dia | Central (chave desligada) ou Adminer | Jean | Enterprise | 🔘 | DEC-031 |
 | 8.03 | Registro de uso | `api_uso`, 90 dias | 26 | — | Enterprise | ✅ | DEC-051 |
 | 8.04 | Avisos de eventos | Agendou, remarcou, cancelou, encaminhado, mensagem da equipe, resultado de envio, paciente juntado/excluído; assinados (HMAC) | gatilho de `agendamentos` → `avisos_saida` → 27 | sistema da clínica | Enterprise (e a interna) | 🔘 (destino ligado) | DEC-032, DEC-039 |
@@ -471,7 +471,7 @@ flowchart LR
 | C-15 | Site da AVX | 41 | `/formulario-avx` | cabeçalho `x-avx-origem` + campo escondido | 🟧 nome, e-mail, telefone, mensagem (só Telegram) | o aviso se perde sem alerta (DEC-128) |
 | C-16 | Visitante | 20 | `/cadastro` | cabeçalho + CORS + armadilha + 15 s | 🟧 CPF/CNPJ, endereço, e-mail, telefone, aceite | a página mostra erro; nada gravado |
 | C-17 | Visitante | 30 | `/cobrar-agora` | cabeçalho + aceite há até 15 min | ⬜ cliente_id | o relógio de 15 min cobra depois |
-| C-18 | Visitante | 30 | `/link-pagamento` | cabeçalho + cliente_id + e-mail; **CORS `*`** | 🟧 link e resumo do plano | "não pronto" (N-15) |
+| C-18 | Visitante | 30 | `/link-pagamento` | cabeçalho + cliente_id + e-mail; CORS só `rxsync.com.br` (DEC-139) | 🟧 link e resumo do plano | "não pronto" |
 | C-19 | 30, 31, 24, 25 | Asaas RXSync | API (sandbox) | "Asaas Sandbox" | 🟧 nome, CPF/CNPJ, e-mail, valores | aviso em Financeiro; o 31 repete o cancelamento |
 | C-20 | Asaas RXSync | 30 | `/asaas` | headerAuth ("Asaas webhook") | 🟧 pagamento | 200 só depois de gravar (o Asaas manda de novo) |
 | C-21 | 04 (banco) | 31 → Asaas | `central_pedidos_asaas` | — (fila) | 🟧 | pedido "falhou" + Telegram |
@@ -550,7 +550,7 @@ Comparei o catálogo com os Termos v6, a Política v17, o site, o mapa e as Issu
 | C4 | `x-rxsync-origem` em todos os webhooks do site | é público; não prova nada | #161 (W-07) | P3 |
 | C5 | `/chatwoot` | ainda em `observar` (aceita pedido forjado com aviso) | #167 (J-02) | P2 (até ligar) |
 | C6 | Painel pelo link antigo `?t=` | abre como dono sem senha | #139 | P2 |
-| C7 | **`/link-pagamento` (30) com CORS `*`** | os outros webhooks do site aceitam só `rxsync.com.br`; este aceita qualquer origem. Precisa do `cliente_id` (sequencial) e do e-mail, então o risco é baixo | **N-15** (#160) | P4 |
+| C7 | ~~`/link-pagamento` (30) com CORS `*`~~ (só o site desde o PR 1 de 22/10, DEC-139) | os outros webhooks do site aceitam só `rxsync.com.br`; este aceita qualquer origem. Precisa do `cliente_id` (sequencial) e do e-mail, então o risco é baixo | **N-15** (#160) | P4 |
 | C8 | `/demonstracao` (43) | quem tem o link grava uso | DEC-125 (risco aceito) | — |
 | C9 | `/formulario-avx` | sem limite por hora | DEC-128 (risco aceito), #180 | P4 |
 | C10 | Lembrança da Central no mesmo endereço do Analytics | um script das páginas públicas leria a lembrança | DEC-109 (risco aceito) | — |

@@ -834,7 +834,7 @@
         "path": "link-pagamento",
         "responseMode": "responseNode",
         "options": {
-          "allowedOrigins": "*"
+          "allowedOrigins": "https://rxsync.com.br,https://www.rxsync.com.br"
         }
       }
     },

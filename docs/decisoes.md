@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-139**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-140**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -103,6 +103,7 @@ correspondente.
 | [DEC-136](#dec-136) | Painel: pausar e retomar a assistente (dono e equipe) e os acessos recentes; a Central vê o histórico com o IP | vigente | #183, #184 |
 | [DEC-137](#dec-137) | Painel: o fim do link antigo (`?t=`) por uma chave na Central, `painel_link_antigo` | vigente | #139 |
 | [DEC-138](#dec-138) | `/email-recebido` (41): a assinatura do Resend conferida no banco, como a do Chatwoot | vigente | #71 |
+| [DEC-139](#dec-139) | Clientes e painel: um aviso por formulário e go-live, e-mails que falham avisam, e-mail e telefones conferidos, IP pelo proxy e limites com trava | vigente | #160 |
 | **Documentos legais, preços e projetos** | | | |
 | [DEC-047](#dec-047) | Como mudar a Política e os Termos | vigente (completada pela DEC-107) | L1, L2, L3, A13 |
 | [DEC-107](#dec-107) | Termos novos para quem já é cliente: aceite no painel, com data e IP | vigente (completada pela DEC-113) | #74 |
@@ -3239,6 +3240,28 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** #71; respostas do Jean de 22/10/2026 (pergunta 17). PR 1 de 22/10/2026.
 - **Mapa:** [site](mapa/site.md)
+
+### DEC-139
+**Clientes e painel: um aviso por formulário e go-live, e-mails que falham avisam, e-mail e telefones conferidos, IP pelo proxy e limites com trava**
+- **Data:** 22/10/2026.
+- **Decisão (`sql/060`, workflows 22, 23, 24 e 30):**
+  - **um por vez**: o "Onboarding concluído" e o e-mail do link de conexão (22) e o "está no ar" e o "🚀 No ar" (23) saem
+    uma vez por formulário e por go-live, não uma vez por pergunta da FAQ (C-03, C-04);
+  - **e-mail que falha avisa**: o e-mail do link de conexão que não sai não trava a resposta (a página mostra o botão de
+    conectar) e avisa em Clientes, sem o link (C-07); o "🚀 No ar" diz se o e-mail "está no ar" saiu (C-06);
+  - **painel**: o "Salvar" confere o e-mail da conta e grava os telefones só com dígitos, como a Central (C-05); a
+    pesquisa de satisfação em Resultados segue o recurso `pesquisa` (C-08); o registro do 24 lê o IP pelo `x-real-ip`
+    (o proxy), como o 29 (C-10);
+  - **trava**: o limite por minuto e por dia da API conta com a chave travada (C-09);
+  - **`/link-pagamento`** (30) aceita só o site (`rxsync.com.br`), como os outros webhooks do site (N-15).
+- **Por quê:** auditoria de 19/10 e cruzamento de 22/10 (#160, N-15).
+- **Descartado:** conferir o `origem` (api, assistente) do 24 por um cabeçalho interno: o corpo só marca a ação da própria
+  clínica, e mudar exigiria mexer no 13 e no 26 (risco aceito, anotado no mapa de clientes).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** #160 (C-03 a C-10) e N-15; respostas do Jean de 22/10/2026. PR 1 de 22/10/2026. (O N-02 já tinha saído com a
+  DEC-119.)
+- **Mapa:** [clientes](mapa/clientes.md), [painel](mapa/painel.md), [financeiro](mapa/financeiro.md)
 
 ---
 

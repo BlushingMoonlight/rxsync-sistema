@@ -283,7 +283,7 @@ painel age como dono", saiu com a DEC-119: o 13 passa ao 24 a sessão de quem co
 **Auditoria "pente fino" de 19/10/2026** (cruzamento de 20/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118):
 - Saíram em 22/10/2026 (DEC-136): o painel sem botão de pausar (N-11, #183) e o registro sem tela (N-14, #184).
 - Desde o `sql/059` (N-03, DEC-134), o 03 apaga quem saiu da equipe 30 dias depois da remoção e o convite 7 dias depois de vencer (com sessões, lembranças e desafios); o `painel_registro` guarda só o número da pessoa.
-- **#160 (C-05):** o "Salvar" grava qualquer texto como e-mail e os telefones com máscara.
+- Desde o PR 1 de 22/10/2026 (C-05, DEC-139), o "Salvar" recusa e-mail inválido e grava os telefones só com dígitos, como a Central.
 
 ## Decisões
 

@@ -10,11 +10,12 @@
 --      recusa o token do link e só a sessão abre o painel (24, 12, 13, 23 e 32);
 --   4) assinatura do Resend no /email-recebido (#71; DEC-138): rx_resend_assinatura confere o svix no banco (segredo e modo
 --      em config_segredos: resend_webhook_segredo e resend_webhook_modo, observar ou recusar);
--- Quem usa: workflows 04 (rx_central), 29 (rx_painel) e 41 (rx_resend_assinatura), e os outros citados em cada parte.
+--   5) limite da API com trava (C-09, #160; DEC-139): rx_api_autorizar (cópia do sql/029) trava a chave;
+-- Quem usa: workflows 04 (rx_central), 26 (rx_api_autorizar), 29 (rx_painel) e 41 (rx_resend_assinatura).
 -- Pode rodar de novo sem problema: CREATE OR REPLACE, ADD COLUMN IF NOT EXISTS, CREATE TABLE IF NOT EXISTS e DROP TRIGGER IF
 --   EXISTS antes de CREATE TRIGGER.
 -- Funções copiadas (um SQL futuro que mexer nelas parte desta versão; só os trechos marcados "sql/060" mudam):
---   rx_painel e rx_central (sql/059); rx_painel_acao_nivel (sql/052); rx_central_leituras (sql/056); rx_painel_token (sql/042).
+--   rx_painel e rx_central (sql/059); rx_painel_acao_nivel (sql/052); rx_central_leituras (sql/056); rx_painel_token (sql/042); rx_api_autorizar (sql/029).
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 SET client_min_messages = warning;
@@ -728,3 +729,43 @@ BEGIN
         || ' Aviso 1 vez por dia; a contagem do dia está em estado_workflows (41_assinatura).'
     END);
 END $$;
+
+-- ============================================================ 5) limite da API com trava (C-09, #160; DEC-139)
+
+-- rx_api_autorizar copiada do sql/029. Mudança (sql/060): a linha da chave travada (FOR UPDATE).
+CREATE OR REPLACE FUNCTION rx_api_autorizar(p_chave text, p_acao text) RETURNS json
+LANGUAGE plpgsql AS $$
+DECLARE
+  v_acao   text := left(COALESCE(p_acao, ''), 60);
+  v_k      api_chaves%ROWTYPE;
+  v_erro   text := '';
+  v_uso    bigint;
+BEGIN
+  -- sql/060 (C-09, DEC-139): a chave fica travada até o fim da transação; dois pedidos ao mesmo tempo contam um depois
+  -- do outro e não passam juntos pelo limite por minuto e por dia.
+  SELECT * INTO v_k FROM api_chaves k
+  WHERE k.hash = encode(sha256(convert_to(COALESCE(p_chave, ''), 'UTF8')), 'hex') AND k.revogada_em IS NULL FOR UPDATE;
+  IF NOT FOUND THEN
+    INSERT INTO api_uso (chave_id, cliente_id, acao, resultado) VALUES (NULL, NULL, v_acao, 'chave');
+    RETURN json_build_object('ok', false, 'erro', 'chave');
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM cadastro c WHERE c.cliente_id = v_k.cliente_id
+                   AND rx_plano_enterprise(c.plano) AND upper(btrim(COALESCE(c.ativo, ''))) = 'SIM') THEN
+    v_erro := 'plano';
+  ELSIF (SELECT count(*) FROM api_uso u WHERE u.chave_id = v_k.id AND u.resultado = 'ok' AND u.criado_em > now() - interval '1 minute') >= v_k.limite_minuto
+     OR (SELECT count(*) FROM api_uso u WHERE u.chave_id = v_k.id AND u.resultado = 'ok' AND u.criado_em > now() - interval '1 day') >= v_k.limite_dia THEN
+    v_erro := 'limite';
+  END IF;
+
+  INSERT INTO api_uso (chave_id, cliente_id, acao, resultado) VALUES (v_k.id, v_k.cliente_id, v_acao, CASE WHEN v_erro = '' THEN 'ok' ELSE v_erro END)
+  RETURNING id INTO v_uso;
+  IF v_erro <> '' THEN
+    RETURN json_build_object('ok', false, 'erro', v_erro);
+  END IF;
+  UPDATE api_chaves SET ultimo_uso_em = now() WHERE id = v_k.id;
+  RETURN json_build_object('ok', true, 'cliente_id', v_k.cliente_id, 'chave_id', v_k.id, 'uso_id', v_uso);
+EXCEPTION WHEN others THEN
+  RETURN json_build_object('ok', false, 'erro', 'interno');
+END;
+$$;
