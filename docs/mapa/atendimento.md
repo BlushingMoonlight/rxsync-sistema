@@ -192,7 +192,8 @@ Só anotações.
 2. **Remarcar não oferece o horário antigo à fila** (DEC-104). A remarcação da IA muda a mesma consulta, e o 11 só
    oferece vaga de consulta cancelada; é o mesmo que já acontece quando a equipe muda o horário pelo painel.
 3. **Código do Reservio duplicado no 12.** "Executar ação" (painel) e "Sincronizar" (a cada 2 min) têm cada um uma
-   cópia inteira do adaptador do Reservio (cerca de 30 mil letras cada). Uma correção num precisa ir no outro (#82).
+   cópia inteira do adaptador do Reservio (cerca de 30 mil letras cada). Desde o PR 1 de 22/10/2026 (DEC-140), o trecho
+   termina na marca "fim do código compartilhado" e o `verificar.mjs` recusa as duas cópias diferentes.
 4. **"Assinatura vale?" sem "continuar se falhar"** (N-06, #169). Se o banco falhar ali depois das novas tentativas, a
    mensagem do paciente fica sem resposta, mesmo no modo observar.
 

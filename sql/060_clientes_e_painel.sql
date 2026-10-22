@@ -11,11 +11,13 @@
 --   4) assinatura do Resend no /email-recebido (#71; DEC-138): rx_resend_assinatura confere o svix no banco (segredo e modo
 --      em config_segredos: resend_webhook_segredo e resend_webhook_modo, observar ou recusar);
 --   5) limite da API com trava (C-09, #160; DEC-139): rx_api_autorizar (cópia do sql/029) trava a chave;
--- Quem usa: workflows 04 (rx_central), 26 (rx_api_autorizar), 29 (rx_painel) e 41 (rx_resend_assinatura).
+--   6) intervalo mínimo de 90 s entre mensagens iniciadas pela clínica (#82; DEC-140): rx_reservar_envio (cópia do sql/022);
+-- Quem usa: workflows 04 (rx_central), 14 e 28 (rx_reservar_envio), 26 (rx_api_autorizar), 29 (rx_painel) e 41
+--   (rx_resend_assinatura).
 -- Pode rodar de novo sem problema: CREATE OR REPLACE, ADD COLUMN IF NOT EXISTS, CREATE TABLE IF NOT EXISTS e DROP TRIGGER IF
 --   EXISTS antes de CREATE TRIGGER.
 -- Funções copiadas (um SQL futuro que mexer nelas parte desta versão; só os trechos marcados "sql/060" mudam):
---   rx_painel e rx_central (sql/059); rx_painel_acao_nivel (sql/052); rx_central_leituras (sql/056); rx_painel_token (sql/042); rx_api_autorizar (sql/029).
+--   rx_painel e rx_central (sql/059); rx_painel_acao_nivel (sql/052); rx_central_leituras (sql/056); rx_painel_token (sql/042); rx_api_autorizar (sql/029); rx_reservar_envio (sql/022).
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 SET client_min_messages = warning;
@@ -769,3 +771,16 @@ EXCEPTION WHEN others THEN
   RETURN json_build_object('ok', false, 'erro', 'interno');
 END;
 $$;
+
+-- ============================================================ 6) intervalo entre mensagens da clínica: 90 s, num lugar só (#82, DEC-140)
+
+-- Cópia do sql/022. Mudança (sql/060): o mínimo oficial passa a ser 90 segundos (antes, 60), aqui e só aqui: o 14 pede 90 e
+-- o 28, de 90 a 180 (sorteado); nenhum caminho manda duas mensagens iniciadas pela clínica com menos de 90 s.
+CREATE OR REPLACE FUNCTION rx_reservar_envio(p_cliente_id text, p_min_seg int) RETURNS boolean LANGUAGE plpgsql AS $$
+BEGIN
+  INSERT INTO clinica_ultimo_envio AS u (cliente_id, enviado_em) VALUES (p_cliente_id, clock_timestamp())
+  ON CONFLICT (cliente_id) DO UPDATE SET enviado_em = clock_timestamp()
+  WHERE u.enviado_em <= clock_timestamp() - make_interval(secs => GREATEST(COALESCE(p_min_seg, 90), 90));   -- sql/060: 90 s
+  RETURN FOUND;
+END $$;
+COMMENT ON TABLE clinica_ultimo_envio IS 'Quando a clínica mandou a última mensagem iniciada por ela (relacionamento, API): nunca duas com menos de 90 s (rx_reservar_envio, sql/060, DEC-140).';

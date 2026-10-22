@@ -487,8 +487,9 @@ Só anotações.
 3. **A regra de feriado está em dois lugares.** O 24 (agenda › Feriados) refaz em SQL a mesma comparação do
    `feriado_nome` (data fixa ou Páscoa, ordem nacional › estadual › municipal › facultativo). Se uma mudar, a outra
    precisa acompanhar.
-4. **Intervalo entre mensagens da clínica com três números.** O `sql/022` fala em "1,5 a 3 minutos" no cabeçalho e "menos
-   de 1 minuto" no comentário da tabela; a função aceita no mínimo 60 s; o 14 usa 90 s e o 28 usa de 90 a 180 s.
+4. **Intervalo entre mensagens da clínica: 90 s no mínimo** (DEC-140, `sql/060`). A `rx_reservar_envio` é o único lugar
+   do mínimo (antes, 60 s); o 14 pede 90 s e o 28, de 90 a 180 s. O cabeçalho do `sql/022` ("1,5 a 3 minutos") fica como
+   estava (arquivo aplicado não muda).
 5. **A FAQ não é apagada, só esvaziada.** No fim do teste ou do contrato, 25 e 31 deixam pergunta e resposta vazias e
    `ativo = 'NAO'`; as linhas ficam. E só as linhas com o marcador `onb-CLI-xxx-` são esvaziadas.
 6. **Tabelas sem workflow que leia ou grave:** `nichos` (ninguém grava), `conferencias_sql` (só os SQL 023 e 026),

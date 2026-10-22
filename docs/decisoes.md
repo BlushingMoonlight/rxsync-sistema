@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-140**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-141**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -104,6 +104,7 @@ correspondente.
 | [DEC-137](#dec-137) | Painel: o fim do link antigo (`?t=`) por uma chave na Central, `painel_link_antigo` | vigente | #139 |
 | [DEC-138](#dec-138) | `/email-recebido` (41): a assinatura do Resend conferida no banco, como a do Chatwoot | vigente | #71 |
 | [DEC-139](#dec-139) | Clientes e painel: um aviso por formulário e go-live, e-mails que falham avisam, e-mail e telefones conferidos, IP pelo proxy e limites com trava | vigente | #160 |
+| [DEC-140](#dec-140) | Regras repetidas: nome com acento continua (P5), intervalo de 90 s num lugar só e as cópias conferidas pelo `verificar.mjs` | vigente | #82 |
 | **Documentos legais, preços e projetos** | | | |
 | [DEC-047](#dec-047) | Como mudar a Política e os Termos | vigente (completada pela DEC-107) | L1, L2, L3, A13 |
 | [DEC-107](#dec-107) | Termos novos para quem já é cliente: aceite no painel, com data e IP | vigente (completada pela DEC-113) | #74 |
@@ -3262,6 +3263,27 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Origem:** #160 (C-03 a C-10) e N-15; respostas do Jean de 22/10/2026. PR 1 de 22/10/2026. (O N-02 já tinha saído com a
   DEC-119.)
 - **Mapa:** [clientes](mapa/clientes.md), [painel](mapa/painel.md), [financeiro](mapa/financeiro.md)
+
+### DEC-140
+**Regras repetidas: nome com acento continua (P5), intervalo de 90 s num lugar só e as cópias conferidas pelo `verificar.mjs`**
+- **Data:** 22/10/2026.
+- **Decisão:**
+  - **nome do paciente**: continua a decisão P5 do `sql/026` ("José" e "Jose" viram dois pacientes, e a clínica junta);
+  - **intervalo**: o mínimo oficial entre mensagens iniciadas pela clínica é **90 s**, numa função só
+    (`rx_reservar_envio`, `sql/060`; antes, 60 s); o 14 pede 90 s e o 28 sorteia de 90 a 180 s;
+  - **cópias conferidas**: o `verificar.mjs` recusa o adaptador do Reservio diferente no "Executar ação" e no
+    "Sincronizar" do 12 (até a marca "fim do código compartilhado") e uma ação do mapa `PAINEL` do 26 que o Porteiro do
+    24 não aceita;
+  - as outras regras repetidas da #82 (feriado no 24, assinantes na Central, campos na Central e no 24) ficam anotadas
+    nos mapas, como antes; o SAIR do 11 e do 14 já é uma regra só desde a DEC-123.
+- **Por quê:** a #82 lista regras escritas em dois lugares; as que podem divergir sem ninguém ver passam a ser
+  conferidas.
+- **Descartado:** tirar o acento de tudo (mudaria quem já está cadastrado); um sub-workflow só para o adaptador (mais uma
+  chamada a cada 2 minutos).
+- **Situação:** vigente.
+- **Código antigo:** P5 (decisão do `sql/026`).
+- **Origem:** #82; respostas do Jean de 22/10/2026 (pergunta 18). PR 1 de 22/10/2026.
+- **Mapa:** [atendimento](mapa/atendimento.md), [banco](mapa/banco.md), [clientes](mapa/clientes.md)
 
 ---
 

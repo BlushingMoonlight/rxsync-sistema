@@ -204,7 +204,7 @@ Só anotações.
 1. **A versão dos termos vem do navegador.** O 20 grava `versao_termos` como veio e monta o link `termos/<versão>.html`
    sem conferir se o arquivo existe.
 2. **Três listas de ações do painel.** O Porteiro do 24, o roteamento do 24 e o mapa `PAINEL` do 26 precisam andar
-   juntos. O `verificar.mjs` confere os dois primeiros; o do 26 não (#82).
+   juntos. O `verificar.mjs` confere as três desde o PR 1 de 22/10/2026 (DEC-140).
 3. **Gatilhos sem intervalo escrito.** "De 5 em 5 minutos" (23) e "De hora em hora" (25) não têm o intervalo no
    parâmetro e dependem do padrão do n8n.
 4. **Asaas no sandbox** em 24 e 25 (ver [README](README.md), ponto 3; #66).
