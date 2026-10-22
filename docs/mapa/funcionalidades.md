@@ -42,7 +42,7 @@ Essencial (DEC-102).
 | 1.07 | Depoimentos | Seção pronta, escondida até haver depoimento real com autorização | `index.html#depoimentos` (`hidden`) | — | — | 🟡 (escondida de propósito) | DEC-111 |
 | 1.08 | Aviso de cookies | Google Analytics só depois de "Aceitar"; "Preferências de cookies" no rodapé | `assets/consentimento.js` · `localStorage` `rx_cookies` | visitante | — | ✅ | DEC-112 |
 | 1.09 | Google Analytics | Visitas e eventos (`teste_registrado`, `contratacao_registrada`, `usar_calculadora`…) | `index.html`, `contratar.html`, `onboarding.html` | visitante | — | ✅ (com aceite) | DEC-112 |
-| 1.10 | Chat de suporte da RXSync | Widget do Chatwoot; só carrega no toque ou com `?suporte=1` | `index`, `contratar`, `onboarding`, `conectar` · Chatwoot da RXSync | visitante, clínica | — | ✅ | DEC-112 · **N-12** |
+| 1.10 | Chat de suporte da RXSync | Widget do Chatwoot; só carrega no toque ou com `?suporte=1` | `index`, `contratar`, `onboarding`, `conectar` · Chatwoot da RXSync | visitante, clínica | — | ✅ (conversas apagadas 180 dias depois da última mensagem, 03) | DEC-112, DEC-134 |
 | 1.11 | Origem da prospecção (`?ref=PX-…`) | Guarda o código na aba e o leva ao cadastro; avisa o clique | `index.html`, `contratar.html` › 52 `/prospeccao-clique` | lead | — | ✅ | DEC-086, DEC-111 |
 | 1.12 | Política de Privacidade | Versão 2026-10-v17 | `privacidade.html` | todos | — | ✅ | DEC-047, DEC-125 · #101, #104, #105 |
 | 1.13 | Termos de Uso (v1 a v6) | Imutáveis; a v6 vale para novos e, para antigos, em 20/11/2026 ou no aceite | `termos/2026-10-v1..v6.html` | todos | — | ✅ | DEC-047, DEC-107, DEC-113 |
@@ -89,7 +89,7 @@ Essencial (DEC-102).
 | 3.03 | Lembrar este aparelho | Lembrança que muda a cada uso; 30 dias sem uso, 90 no máximo | 29 `retomar`, `lembranca_usada` · `painel_aparelhos` | dono, equipe | todos | ✅ | DEC-097 |
 | 3.04 | Link antigo `?t=` | Abre o painel como dono até a clínica criar a senha | 24, 12, 13, 32 (`rx_painel_token`) | dono | todos | 🟡 (transição) | DEC-097 · #139 (P2) |
 | 3.05 | Termos atualizados | "Li e aceito" da v6; aceite tácito depois de 20/11 | 29 `termos_estado`, `termos_aceitar` · `aceites_documentos` | dono | todos | ✅ | DEC-107, DEC-113 · #169 (aceita a v5) |
-| 3.06 | Equipe | Convidar (7 dias), listar e remover até 3 pessoas | 29 `equipe_*` · `painel_usuarios` | dono | todos | ✅ | DEC-115 · #158 (N-03) |
+| 3.06 | Equipe | Convidar (7 dias), listar e remover até 3 pessoas; quem sai é apagado em 30 dias | 29 `equipe_*` · `painel_usuarios` | dono | todos | ✅ | DEC-115, DEC-134 |
 | 3.07 | O que só o dono faz | Conferido no banco (`rx_painel_acao_nivel`, `rx_painel_pode`) | 12, 23, 24, 29, 32 | — | todos | ✅ | DEC-115 |
 | 3.08 | Baixar meus dados | Agenda e pacientes em CSV, páginas de 2.000 | 29 `dados_exportar` | dono | todos | 🟡 (some com o painel fechado no cancelamento) | DEC-114 · #67 (N-05) |
 | 3.09 | Sair (e esquecer o aparelho) | — | 29 `sair` | dono, equipe | todos | ✅ | — |
@@ -330,7 +330,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 | 7.01 | 00 Aplicar SQL | Roda cada `sql/` novo, com o token e a prova OIDC do GitHub | `/aplicar-sql` · `rx_aplicar_sql` | Action | — | ✅ | DEC-106, DEC-108 · #95, #144 |
 | 7.02 | 01 Alerta de erro | Falha em qualquer workflow → Telegram (bot Sistema, reserva, e-mail) | gatilho de erro | rotina | — | ✅ | DEC-056 · #179 |
 | 7.03 | 02 Notificações | Um bot por categoria, reserva; grava na Central sem o texto | `/notificar`, `/notificar-github` | workflows, Action | — | ✅ | DEC-055, DEC-128 · #80, #146, #179 |
-| 7.04 | 03 Limpeza | Prazos de guarda todo dia às 3h13 | relógio · `rx_central_limpar`, `rx_painel_limpar` | rotina | — | 🟡 (falha calada, S-03; `painel_reenvios`, S-09) | DEC-051 · #158 |
+| 7.04 | 03 Limpeza | Prazos de guarda todo dia às 3h13 | relógio · `rx_central_limpar`, `rx_painel_limpar` | rotina | — | ✅ (etapa que falha avisa em Alertas) | DEC-051, DEC-134 |
 | 7.05 | 04 e 05 Central | Seção 6 | — | — | — | ✅ | — |
 | 7.06 | 10 a 14 Atendimento | Seção 4 e 5 | — | — | — | ✅ | — |
 | 7.07 | 20 a 29 Clientes | Seções 2, 3 e 8 | — | — | — | ✅ | — |
@@ -520,7 +520,7 @@ Comparei o catálogo com os Termos v6, a Política v17, o site, o mapa e as Issu
 | A1 | Backup diário, cifrado, fora do servidor, 7 dias | Termos, Anexo II item 7; Política, seções 8 e 10 | não há backup do Postgres | #100 (P1), #101 (N-07) | P1 |
 | A2 | Bases sem exposição à rede pública, produção separada de testes, termo de confidencialidade | Termos, Anexo II item 7; Política, seção 10 | sem prova; a clínica de teste fica na produção (DEC-020) | #101 (N-07), #105 | P2 |
 | A3 | **"Suspensão do Assistente Virtual" pelo painel** | Termos, Anexo I item 1 | o painel não tem esse botão; só a Central pausa (`situacao_pausar`, chave desligada) e o "Testar" troca a caixa | **N-11** (#183) | P2 |
-| A4 | **Chat do site apagado "depois de responder"** | Política, seção 8 (conversas do chat do site) | o Chatwoot da RXSync guarda as conversas do widget sem prazo; nenhuma rotina apaga | **N-12** (#158) | P3 |
+| A4 | **Chat do site apagado "depois de responder"** | Política, seção 8 (conversas do chat do site) | o 03 apaga as conversas da caixa do site 180 dias depois da última mensagem (PR 1 de 22/10, DEC-134); a v18 diz o prazo | **N-12** (#158) | feito no sistema |
 | A5 | Conversas enviadas a pedido no fim do contrato | Termos 19.2; Política, seção 8 | só à mão; e o painel fecha no cancelamento (N-05) | #67 | P2 |
 | A6 | Follow-up de orçamentos; integração com sistema de gestão por API | Anexo I, item 3 ("em implantação") | não existem (declarado; não exigível, 3.1) | — | — (declarado) |
 | A7 | Minimização antes de mandar histórico à IA "para a base de conhecimento" | Anexo II, item 8 | não existe essa rotina (também não existe o envio de histórico para base) | #101 | P3 |
@@ -533,9 +533,9 @@ Comparei o catálogo com os Termos v6, a Política v17, o site, o mapa e as Issu
 | B1 | **Política v17 cita o "Quero conversar"**, que saiu da demonstração (`rxsync` #72) | Política, seções 3, 3.2 e 8 | tirar na v18 | **N-13** (#158) | P4 |
 | B2 | ~~Dados do paciente no Telegram (12) e do mini teste (40)~~ | 12, 40 | tirados (PR 1 de 22/10, DEC-134) | #158 (S-01, W-02) | feito |
 | B3 | Suboperadores fora da lista: BrasilAPI, sslip.io, SerpAPI (no Anexo II), Reservio | Termos Anexo II 9; Política 6 | listar ou explicar | #104 | P3 |
-| B4 | `pacientes_exclusoes` sem prazo | banco | prazo na v18 | #158 (S-07) | P4 |
+| B4 | ~~`pacientes_exclusoes` sem prazo~~ | banco | 5 anos depois do fim do contrato (PR 1 de 22/10, DEC-134); a v18 diz | #158 (S-07) | feito no sistema |
 | B5 | ~~Datalog do Dr. André sem prazo~~ | 42, `demo_*` | prazo de 90 dias e IP resumido (PR 1 de 22/10, DEC-134); o aviso na demo vai no PR 2 | #99 | feito no sistema |
-| B6 | Equipe removida e convite vencido para sempre | `painel_usuarios` | 30 e 7 dias (decidido) | #158 (N-03) | P3 |
+| B6 | ~~Equipe removida e convite vencido para sempre~~ | `painel_usuarios` | 30 e 7 dias (PR 1 de 22/10, DEC-134) | #158 (N-03) | feito |
 | B7 | Formulário da AVX dentro da RXSync | 41, 02 | — | #180 | P4 |
 | B8 | **A IA da Central (PR 3 da ordem de 22/10) vai mandar dados de clientes à OpenAI** | (futuro) | a Política não lista essa finalidade: entra na v18 antes de ligar | #89 | — |
 

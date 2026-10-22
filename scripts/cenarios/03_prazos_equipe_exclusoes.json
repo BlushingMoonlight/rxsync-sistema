@@ -1,0 +1,17 @@
+{
+  "_sobre": "Workflow 03 · prazos do sql/059 (N-03, S-09, S-07; DEC-134) (antes: psql -c \"INSERT INTO cadastro (cliente_id, status) VALUES ('cli-prazo', 'Ativo'), ('cli-velha', 'Dados apagados'); UPDATE cadastro SET expurgo_em = '2020-01-10' WHERE cliente_id = 'cli-velha'; INSERT INTO painel_usuarios (cliente_id, email, papel, senha_hash, criado_em, desativado_em) VALUES ('cli-prazo', 'saiu-ha-40@x.test#saiu-1', 'equipe', 'h', now() - interval '90 days', now() - interval '40 days'), ('cli-prazo', 'saiu-ha-10@x.test#saiu-2', 'equipe', 'h', now() - interval '90 days', now() - interval '10 days'), ('cli-prazo', 'convite-velho@x.test', 'equipe', NULL, now() - interval '20 days', NULL), ('cli-prazo', 'convite-novo@x.test', 'equipe', NULL, now() - interval '3 days', NULL); INSERT INTO painel_reenvios (ip, quando) VALUES ('1.2.3.4', now() - interval '5 days'); INSERT INTO pacientes_exclusoes (cliente_id, paciente_id, excluido_em) VALUES ('cli-velha', 'P1', now() - interval '6 years'), ('cli-prazo', 'P2', now() - interval '6 years')\"). Sai quem deixou a equipe há 40 dias (fica o de 10), o convite vencido há mais de 7 dias (fica o de 3 dias), o pedido de reenviar o link de 5 dias e a exclusão do titular de uma clínica apagada há mais de 5 anos (fica a da clínica ativa).",
+  "_espera": [
+    "\"equipe\":\"convite-novo@x.test,saiu-ha-10@x.test#saiu-2\"",
+    "\"reenvios\":\"0\"",
+    "\"exclusoes\":\"P2\""
+  ],
+  "_depois_sql": "SELECT (SELECT string_agg(email, ',' ORDER BY email) FROM painel_usuarios WHERE cliente_id = 'cli-prazo') AS equipe, (SELECT count(*) FROM painel_reenvios) AS reenvios, (SELECT string_agg(paciente_id, ',') FROM pacientes_exclusoes) AS exclusoes",
+  "inicio": "Todo dia às 3h13",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "falhar": [
+    "Ler token do Chatwoot"
+  ]
+}

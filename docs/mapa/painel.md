@@ -278,7 +278,7 @@ painel age como dono", saiu com a DEC-119: o 13 passa ao 24 a sessão de quem co
    precisa de um e-mail para cada. O campo `usuarios_painel` da Conta continua só um texto (não dá acesso a ninguém).
 
 **Auditoria "pente fino" de 19/10/2026** (cruzamento de 20/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118):
-- **#158 (N-03):** quem sai da equipe e os convites vencidos ficam em `painel_usuarios` sem prazo, com o e-mail e o `senha_hash`. Decisão do Jean (20/10/2026): apagar 30 dias depois da remoção, e o convite 7 dias depois de vencer, com a Política v17.
+- Desde o `sql/059` (N-03, DEC-134), o 03 apaga quem saiu da equipe 30 dias depois da remoção e o convite 7 dias depois de vencer (com sessões, lembranças e desafios); o `painel_registro` guarda só o número da pessoa.
 - **#160 (C-05):** o "Salvar" grava qualquer texto como e-mail e os telefones com máscara.
 
 ## Decisões

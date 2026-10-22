@@ -8,10 +8,12 @@
 --   3) formulário de demonstração (41): o limite de 30 por hora conferido antes do aviso (rx_central_pedido_conferir, W-04);
 --   4) registro da demonstração do Dr. André (42): IP só resumido (demo_ip_resumo; os antigos também), limites por
 --      aparelho e do total (W-03), e o prazo de 90 dias depois do último uso (demo_limpar, que o 03 chama; #99);
+--   5) prazos que faltavam, todos no 03: equipe removida e convites vencidos (rx_painel_limpar, N-03), pedidos de reenviar
+--      o link (S-09) e pacientes_exclusoes 5 anos depois do fim do contrato (rx_limpeza_prazos, S-07);
 -- Quem usa: workflow 04 (Central), e os outros citados em cada parte.
 -- Pode rodar de novo sem problema: CREATE OR REPLACE, ADD COLUMN IF NOT EXISTS e CREATE TABLE IF NOT EXISTS.
 -- Funções copiadas (um SQL futuro que mexer nelas parte desta versão; só os trechos marcados "sql/059" mudam):
---   rx_central_tela_funil (sql/027); demo_gravar_eventos, demo_salvar e demo_ler (sql/025).
+--   rx_central_tela_funil (sql/027); demo_gravar_eventos, demo_salvar e demo_ler (sql/025); rx_painel_limpar (sql/051).
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 SET client_min_messages = warning;
@@ -265,4 +267,49 @@ BEGIN
   DELETE FROM demo_dispositivos WHERE aparelho = ANY (v_ap);
   GET DIAGNOSTICS d = ROW_COUNT;
   RETURN jsonb_build_object('eventos', e, 'escopos', s, 'respostas', r, 'aparelhos', d);
+END $$;
+
+-- ============================================================ 5) prazos que faltavam (N-03, S-07, S-09, #99; DEC-134)
+
+-- rx_painel_limpar copiada do sql/051. Mudanças (sql/059): a equipe removida, os convites vencidos e os pedidos de
+-- reenviar o link (os trechos marcados). Continua rodando no 03 (todo dia) e a cada pedido de código.
+CREATE OR REPLACE FUNCTION rx_painel_limpar() RETURNS void LANGUAGE sql AS $$
+  DELETE FROM painel_usuarios u WHERE NOT EXISTS (SELECT 1 FROM cadastro c WHERE c.cliente_id = u.cliente_id AND btrim(c.status) <> 'Dados apagados');
+  DELETE FROM painel_desafios z WHERE NOT EXISTS (SELECT 1 FROM painel_usuarios u WHERE u.id = z.usuario_id);
+  DELETE FROM painel_sessoes s WHERE NOT EXISTS (SELECT 1 FROM painel_usuarios u WHERE u.id = s.usuario_id);
+  DELETE FROM painel_aparelhos a WHERE NOT EXISTS (SELECT 1 FROM painel_usuarios u WHERE u.id = a.usuario_id);
+  DELETE FROM painel_registro WHERE quando < now() - interval '12 months';
+  DELETE FROM painel_desafios WHERE expira_em < now() - interval '1 day';
+  DELETE FROM painel_sessoes WHERE COALESCE(encerrada_em, LEAST(expira_em, ultimo_uso_em + interval '2 hours')) < now() - interval '30 days';
+  DELETE FROM painel_aparelhos WHERE COALESCE(desativado_em, LEAST(vence_em, ultimo_uso_em + interval '30 days')) < now() - interval '30 days';
+  -- sql/051: pedidos de exclusão da conta (DEC-114)
+  DELETE FROM conta_exclusoes WHERE confirmado_em IS NULL AND pedido_em < now() - interval '12 months';
+  DELETE FROM conta_exclusoes e WHERE e.confirmado_em IS NOT NULL
+     AND COALESCE(e.fim_contrato, (e.confirmado_em AT TIME ZONE 'America/Sao_Paulo')::date) < (now() AT TIME ZONE 'America/Sao_Paulo')::date - interval '5 years'
+     AND NOT EXISTS (SELECT 1 FROM cadastro c WHERE c.cliente_id = e.cliente_id AND btrim(COALESCE(c.status, '')) NOT IN ('Cancelado', 'Dados apagados', 'Teste encerrado'));
+  -- sql/059 (N-03, DEC-134): quem saiu da equipe, 30 dias depois da remoção; o convite vencido (7 dias sem senha), 7 dias
+  -- depois de vencer. Com as sessões, lembranças e desafios da pessoa. O painel_registro guarda só o número dela.
+  DELETE FROM painel_usuarios WHERE papel = 'equipe' AND desativado_em IS NOT NULL AND desativado_em < now() - interval '30 days';
+  DELETE FROM painel_usuarios WHERE papel = 'equipe' AND desativado_em IS NULL AND senha_hash IS NULL AND criado_em < now() - interval '14 days';
+  DELETE FROM painel_desafios z WHERE NOT EXISTS (SELECT 1 FROM painel_usuarios u WHERE u.id = z.usuario_id);
+  DELETE FROM painel_sessoes s WHERE NOT EXISTS (SELECT 1 FROM painel_usuarios u WHERE u.id = s.usuario_id);
+  DELETE FROM painel_aparelhos a WHERE NOT EXISTS (SELECT 1 FROM painel_usuarios u WHERE u.id = a.usuario_id);
+  -- sql/059 (S-09): os pedidos de "reenviar o link" (IP e clínica) saem com 2 dias todo dia, não só quando chega outro.
+  DELETE FROM painel_reenvios WHERE quando < now() - interval '2 days';
+$$;
+
+
+-- Os outros prazos do 03 que não tinham rotina (sql/059): pedidos de exclusão do titular (pacientes_exclusoes, S-07), 5
+-- anos depois do fim do contrato, como a conta_exclusoes (DEC-114): a clínica com os dados apagados (25 e 31) e a data do
+-- apagamento (expurgo_em) há mais de 5 anos; se a clínica voltar (sql/053), a prova fica. E o registro da demonstração
+-- do Dr. André (demo_limpar, #99). Devolve o que apagou (sem dado pessoal) para o 03.
+CREATE OR REPLACE FUNCTION rx_limpeza_prazos() RETURNS jsonb LANGUAGE plpgsql AS $$
+DECLARE v_hoje date := (now() AT TIME ZONE 'America/Sao_Paulo')::date; n int;
+BEGIN
+  DELETE FROM pacientes_exclusoes x
+   WHERE x.excluido_em < now() - interval '5 years'
+     AND NOT EXISTS (SELECT 1 FROM cadastro c WHERE c.cliente_id = x.cliente_id
+                      AND (btrim(COALESCE(c.status, '')) <> 'Dados apagados' OR COALESCE(rx_data_segura(c.expurgo_em), v_hoje) > v_hoje - interval '5 years'));
+  GET DIAGNOSTICS n = ROW_COUNT;
+  RETURN jsonb_build_object('pacientes_exclusoes', n, 'demo', demo_limpar());
 END $$;

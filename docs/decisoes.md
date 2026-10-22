@@ -3133,7 +3133,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     por WhatsApp, 8 por IP e 300 por dia) passam a ser uma função com trava (`rx_mini_teste_criar`), e a reserva da
     mensagem, outra (`rx_mini_teste_reservar`) (W-06);
   - **chave da OpenAI só do site**: o Jean cria uma chave (ou projeto) com limite de gasto e troca a credencial do 40
-    depois (J-36; nada muda no repositório até lá);
+    depois (J-41; nada muda no repositório até lá);
   - **formulário de demonstração (41)**: o limite de 30 pedidos por hora é conferido **antes** do aviso
     (`rx_central_pedido_conferir`); fora dele, o pedido não é gravado e o "não foi guardado" sai no máximo uma vez por
     hora (W-04). A ordem da DEC-055 continua: gravar vem depois do aviso e nunca o impede;
