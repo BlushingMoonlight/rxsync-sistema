@@ -119,7 +119,7 @@ bioimpedância há 29 dias. Próximo retorno daqui a 6 dias, às 14h. Os outros 
     - Antes: "fase de adaptação" no app e "Adaptação" na central, sem data.
     - Agora: "perda de peso, definida por Dra. … em dd/mm", igual nos dois lados.
 
-## Furos encontrados e corrigidos (revisão de 22/10/2026, `rxsync`, PR "Demo: retoques e revisão geral")
+## Furos encontrados e corrigidos (revisão de 22/10/2026, `rxsync` #75)
 
 1. **Triagem × texto:** o título dizia "Sem registro há 3 dias" e o texto "último registro há 4 dias" (um contava horas, o outro o calendário). Agora os dois contam dias de calendário, e a IA da central também.
 2. **Consumo de hoje dos outros pacientes:** era fixo (Fernanda com 910 kcal e 1.250 mL às 7h40). Agora é proporcional à hora do último registro.
