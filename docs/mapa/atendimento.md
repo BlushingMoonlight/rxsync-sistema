@@ -194,8 +194,9 @@ Só anotações.
 3. **Código do Reservio duplicado no 12.** "Executar ação" (painel) e "Sincronizar" (a cada 2 min) têm cada um uma
    cópia inteira do adaptador do Reservio (cerca de 30 mil letras cada). Desde o PR 1 de 22/10/2026 (DEC-140), o trecho
    termina na marca "fim do código compartilhado" e o `verificar.mjs` recusa as duas cópias diferentes.
-4. **"Assinatura vale?" sem "continuar se falhar"** (N-06, #169). Se o banco falhar ali depois das novas tentativas, a
-   mensagem do paciente fica sem resposta, mesmo no modo observar.
+4. **Banco fora na conferência da assinatura = segue** (N-06, DEC-142). Desde o PR 1 de 22/10/2026, o "Assinatura
+   vale?" continua se falhar, e a mensagem do paciente segue sem a conferência (mesmo no modo recusar): sem o banco, o
+   resto do 10 também falha e o 01 avisa. A escolha é atender o paciente.
 
 **Auditoria "pente fino" de 19/10/2026** (cruzamentos de 20 e 21/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118):
 - #155 e #156 resolvidas no pacote 3 (DEC-122 e DEC-123). A regra do "parar" é a mesma no 10, no 11 e no 14 e o

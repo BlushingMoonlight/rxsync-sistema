@@ -2640,7 +2640,8 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "id": "a057fed3-fcd4-4e91-b630-1ffffed642ca",
@@ -2662,7 +2663,7 @@
           "conditions": [
             {
               "id": "56cf0442-f46d-46ca-91d6-e6bf16850d12",
-              "leftValue": "={{ $json.r.seguir }}",
+              "leftValue": "={{ $json.r ? $json.r.seguir : true }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",
@@ -2697,7 +2698,7 @@
           "conditions": [
             {
               "id": "eefcf2cc-8f82-46f2-a690-7e061ff4f3aa",
-              "leftValue": "={{ $json.r.avisar }}",
+              "leftValue": "={{ !!($json.r && $json.r.avisar) }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",

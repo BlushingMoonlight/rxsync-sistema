@@ -13,12 +13,13 @@
 --   5) limite da API com trava (C-09, #160; DEC-139): rx_api_autorizar (cópia do sql/029) trava a chave;
 --   6) intervalo mínimo de 90 s entre mensagens iniciadas pela clínica (#82; DEC-140): rx_reservar_envio (cópia do sql/022);
 --   7) publicação (#144; DEC-141): rx_publicacao guarda o último commit publicado e devolve os SQL já aplicados;
+--   8) Termos: só a v6 (#169; DEC-142): rx_termos_vigente (cópia do sql/050).
 -- Quem usa: workflows 00 (rx_publicacao), 04 (rx_central), 14 e 28 (rx_reservar_envio), 26 (rx_api_autorizar), 29 (rx_painel) e 41
 --   (rx_resend_assinatura).
 -- Pode rodar de novo sem problema: CREATE OR REPLACE, ADD COLUMN IF NOT EXISTS, CREATE TABLE IF NOT EXISTS e DROP TRIGGER IF
 --   EXISTS antes de CREATE TRIGGER.
 -- Funções copiadas (um SQL futuro que mexer nelas parte desta versão; só os trechos marcados "sql/060" mudam):
---   rx_painel e rx_central (sql/059); rx_painel_acao_nivel (sql/052); rx_central_leituras (sql/056); rx_painel_token (sql/042); rx_api_autorizar (sql/029); rx_reservar_envio (sql/022).
+--   rx_painel e rx_central (sql/059); rx_painel_acao_nivel (sql/052); rx_central_leituras (sql/056); rx_painel_token (sql/042); rx_api_autorizar (sql/029); rx_reservar_envio (sql/022); rx_termos_vigente (sql/050).
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 SET client_min_messages = warning;
@@ -812,3 +813,12 @@ BEGIN
   END IF;
   RAISE EXCEPTION 'Pedido de publicação inválido.';
 END $$;
+
+-- ============================================================ 8) Termos: só a v6 (#169, DEC-142)
+
+-- Cópia do sql/050. Mudança (sql/060): a v5 deixa de ser aceita na senha e no aceite do painel; o site manda a v6 desde o
+-- rxsync #59 (#152). Os aceites já gravados com a v5 continuam valendo como prova do que a clínica viu.
+CREATE OR REPLACE FUNCTION rx_termos_vigente() RETURNS jsonb LANGUAGE sql IMMUTABLE AS $$
+  SELECT jsonb_build_object('versao', '2026-10-v6', 'aceitas', jsonb_build_array('2026-10-v6'),   -- sql/060: só a v6
+    'clientes_desde', '2026-11-20', 'clientes_desde_texto', '20 de novembro de 2026');
+$$;

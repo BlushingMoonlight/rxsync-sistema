@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-142**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-143**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -106,6 +106,7 @@ correspondente.
 | [DEC-139](#dec-139) | Clientes e painel: um aviso por formulário e go-live, e-mails que falham avisam, e-mail e telefones conferidos, IP pelo proxy e limites com trava | vigente | #160 |
 | [DEC-140](#dec-140) | Regras repetidas: nome com acento continua (P5), intervalo de 90 s num lugar só e as cópias conferidas pelo `verificar.mjs` | vigente | #82 |
 | [DEC-141](#dec-141) | Publicação: o último commit publicado com sucesso no banco e só os SQL que faltam | vigente | #144 |
+| [DEC-142](#dec-142) | Miúdos: o 10 segue com o banco fora na assinatura, o "agora" fixo nos cenários do 25 e só a v6 dos Termos | vigente | #169 |
 | **Documentos legais, preços e projetos** | | | |
 | [DEC-047](#dec-047) | Como mudar a Política e os Termos | vigente (completada pela DEC-107) | L1, L2, L3, A13 |
 | [DEC-107](#dec-107) | Termos novos para quem já é cliente: aceite no painel, com data e IP | vigente (completada pela DEC-113) | #74 |
@@ -3305,6 +3306,24 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** #144; respostas do Jean de 22/10/2026 (pergunta 20). PR 1 de 22/10/2026.
 - **Mapa:** [sistema](mapa/sistema.md)
+
+### DEC-142
+**Miúdos: o 10 segue com o banco fora na assinatura, o "agora" fixo nos cenários do 25 e só a v6 dos Termos**
+- **Data:** 22/10/2026.
+- **Decisão:**
+  - **N-06**: o "Assinatura vale?" do 10 continua se falhar; com o banco fora (depois das novas tentativas), a mensagem do
+    paciente segue sem a conferência e nenhum aviso de assinatura sai (antes, ficava sem resposta);
+  - **cenários do 25**: o simulador ganha `SIMULAR_AGORA` (só no teste: "12:00" = hoje ao meio-dia de Brasília), e os
+    cenários que dependiam de rodar depois das 8h passam a qualquer hora;
+  - **Termos**: só a v6 é aceita (`rx_termos_vigente`, `sql/060`, e o workflow 32); os aceites já gravados com a v5
+    continuam valendo como prova do que a clínica viu.
+- **Por quê:** sobras dos pacotes 1 a 3 (#169).
+- **Descartado:** recusar a mensagem com o banco fora no modo recusar (o paciente ficaria sem resposta por uma falha
+  nossa).
+- **Situação:** vigente. Completa a DEC-119 e a DEC-113.
+- **Código antigo:** —
+- **Origem:** #169. PR 1 de 22/10/2026.
+- **Mapa:** [atendimento](mapa/atendimento.md), [painel](mapa/painel.md)
 
 ---
 

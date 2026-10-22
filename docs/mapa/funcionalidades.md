@@ -88,7 +88,7 @@ Essencial (DEC-102).
 | 3.02 | Criar senha / Esqueci a senha | Pelo e-mail digitado; a primeira do dono troca o token do link antigo | 29 `senha_pedir`, `senha_nova` | dono, equipe | todos | ✅ | DEC-097 |
 | 3.03 | Lembrar este aparelho | Lembrança que muda a cada uso; 30 dias sem uso, 90 no máximo | 29 `retomar`, `lembranca_usada` · `painel_aparelhos` | dono, equipe | todos | ✅ | DEC-097 |
 | 3.04 | Link antigo `?t=` | Abre o painel como dono até a clínica criar a senha | 24, 12, 13, 32 (`rx_painel_token`) | dono | todos | 🟡 (transição; desliga pela chave `painel_link_antigo`) | DEC-097, DEC-137 · #139 |
-| 3.05 | Termos atualizados | "Li e aceito" da v6; aceite tácito depois de 20/11 | 29 `termos_estado`, `termos_aceitar` · `aceites_documentos` | dono | todos | ✅ | DEC-107, DEC-113 · #169 (aceita a v5) |
+| 3.05 | Termos atualizados | "Li e aceito" da v6; aceite tácito depois de 20/11 | 29 `termos_estado`, `termos_aceitar` · `aceites_documentos` | dono | todos | ✅ (só a v6) | DEC-107, DEC-113, DEC-142 |
 | 3.06 | Equipe | Convidar (7 dias), listar e remover até 3 pessoas; quem sai é apagado em 30 dias | 29 `equipe_*` · `painel_usuarios` | dono | todos | ✅ | DEC-115, DEC-134 |
 | 3.07 | O que só o dono faz | Conferido no banco (`rx_painel_acao_nivel`, `rx_painel_pode`) | 12, 23, 24, 29, 32 | — | todos | ✅ | DEC-115 |
 | 3.08 | Baixar meus dados | Agenda e pacientes em CSV, páginas de 2.000 | 29 `dados_exportar` | dono | todos | ✅ (também nos 15 dias do fim do contrato) | DEC-114, DEC-131 |
@@ -171,7 +171,7 @@ Essencial (DEC-102).
 
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
-| 4.01 | Receber a mensagem (webhook assinado) | Confere a assinatura do Chatwoot no banco; modo observar ou recusar | 10 "Conferir assinatura", `rx_chatwoot_assinatura` | rotina | todos | 🟡 (em `observar` até você ligar `recusar`) | DEC-119 · #167 (J-02), #169 (N-06) |
+| 4.01 | Receber a mensagem (webhook assinado) | Confere a assinatura do Chatwoot no banco; modo observar ou recusar | 10 "Conferir assinatura", `rx_chatwoot_assinatura` | rotina | todos | 🟡 (em `observar` até você ligar `recusar`) | DEC-119, DEC-142 · #167 (J-02) |
 | 4.02 | Responder com IA | Agente com cadastro, nicho, FAQ, histórico, pacientes e ferramentas | 10 "Agente IA" (OpenAI) | paciente | todos | ✅ | DEC-018 |
 | 4.03 | Áudio para texto | Whisper | 10 "Transcrever áudio" | paciente | todos | ✅ | — |
 | 4.04 | Fotos e PDFs | Lê até 8 MB, nota interna e `documentos_recebidos` | 10 "Ler documento" | paciente | Gestão | 🔘 (`func_documentos`) | — |

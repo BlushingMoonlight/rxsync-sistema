@@ -53,6 +53,17 @@ import fs from 'node:fs'; import path from 'node:path'; import { createHmac } fr
 // SIMULAR_SEM_CRYPTO=1, o nó roda sem o Web Crypto: serve para provar que o
 // workflow 00 aceita só com o token e avisa.
 const requireCode = m => { throw new Error(`Module '${m}' is disallowed`); };
+// SIMULAR_AGORA (só no teste, #169): a hora "agora" dos nós Code fica fixa. "HH:MM" = hoje, nessa hora de Brasília
+// (os cenários do 25, que só mandam e-mail a partir das 8h); ou uma data ISO completa. Sem a variável, o relógio de verdade.
+const agoraFixo = (() => {
+  const v = process.env.SIMULAR_AGORA || '';
+  if (/^\d{2}:\d{2}$/.test(v)) return Date.parse(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date()) + 'T' + v + ':00-03:00');
+  return v ? Date.parse(v) : NaN;
+})();
+const DataCode = Number.isNaN(agoraFixo) ? Date : class extends Date {
+  constructor(...a) { super(...(a.length ? a : [agoraFixo])); }
+  static now() { return agoraFixo; }
+};
 const globalCode = () => process.env.SIMULAR_SEM_CRYPTO === '1' ? new Proxy(globalThis, { get: (t, k) => (k === 'crypto' ? undefined : t[k]) }) : globalThis;
 
 const args = process.argv.slice(2);
@@ -196,13 +207,13 @@ async function rodarNo(n, entrada) {
       if (!b) throw new Error(`o item ${i} não tem o arquivo "${prop}"`);
       return Buffer.from(b.data, 'base64');
     } } };
-    const fn = new AF('$', '$input', '$json', '$getWorkflowStaticData', 'require', 'globalThis', n.parameters.jsCode);
+    const fn = new AF('$', '$input', '$json', '$getWorkflowStaticData', 'require', 'globalThis', 'Date', n.parameters.jsCode);
     if (n.parameters.mode === 'runOnceForEachItem') {
       let out = [];
-      for (const it of lista) out = out.concat(comoItens(await fn.call(ctx, $, inp([it]), it.json, () => memoria, requireCode, globalCode())));
+      for (const it of lista) out = out.concat(comoItens(await fn.call(ctx, $, inp([it]), it.json, () => memoria, requireCode, globalCode(), DataCode)));
       return { porSaida: [out], vezes: lista.length };
     }
-    return { porSaida: [comoItens(await fn.call(ctx, $, inp(lista), (lista[0] || {}).json || {}, () => memoria, requireCode, globalCode()))], vezes: 1 };
+    return { porSaida: [comoItens(await fn.call(ctx, $, inp(lista), (lista[0] || {}).json || {}, () => memoria, requireCode, globalCode(), DataCode))], vezes: 1 };
   }
   if (tipo === 'if') {
     const sim = [], nao = [];
