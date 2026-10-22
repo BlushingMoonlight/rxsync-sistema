@@ -1,4 +1,5 @@
 {
+  "id": "QeYzxosVw7JXEmnM",
   "name": "43 - Site - Demonstração por link",
   "active": true,
   "nodes": [
@@ -93,6 +94,7 @@
       "name": "Atender pedido",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "onError": "continueErrorOutput",
       "position": [
         672,
         64
@@ -109,8 +111,7 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueErrorOutput"
+      }
     },
     {
       "id": "12ea766c-d5ff-49e1-b1c6-f3352231fc7b",
@@ -364,11 +365,11 @@
     }
   },
   "settings": {
-    "executionOrder": "v1",
-    "saveDataSuccessExecution": "none",
     "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
     "errorWorkflow": "lOXNywTs0XXrWmuu",
     "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
     "callerPolicy": "workflowsFromSameOwner"
   }
 }
