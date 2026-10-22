@@ -1,0 +1,29 @@
+{
+  "_sobre": "Workflow 01 (#179): o Bot Sistema fora e a mesma mensagem de erro com _, *, < e &. O Bot reserva também manda em HTML com o texto escapado.",
+  "_espera": [
+    "Bot Sistema ✗ FALHOU, seguiu pela saída de erro → Bot reserva",
+    "📨 Bot reserva: ⚠️ O bot Sistema não conseguiu enviar"
+  ],
+  "_nao_espera": [
+    "Bot reserva ✗"
+  ],
+  "falhar": [
+    "Bot Sistema"
+  ],
+  "inicio": "Falha em workflow",
+  "itens": [
+    {
+      "workflow": {
+        "name": "20 - Clientes - Cadastro"
+      },
+      "execution": {
+        "id": "123",
+        "lastNodeExecuted": "Gravar cadastro",
+        "url": "https://exemplo.invalid/execution/123",
+        "error": {
+          "message": "Cannot read properties of undefined (reading 'email_cliente') <html> & *x*"
+        }
+      }
+    }
+  ]
+}

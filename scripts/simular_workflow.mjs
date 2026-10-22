@@ -8,7 +8,8 @@
 //     "sempre devolver algo" (alwaysOutputData) devolve um item vazio quando nada volta;
 //   - Code roda uma vez para todos os itens (padrão) ou uma vez por item (modo runOnceForEachItem);
 //   - IF e Switch decidem item por item, e cada item segue pela sua saída.
-// Esperar (Wait) não espera: os itens seguem na hora. Telegram e HTTP não saem daqui: são SIMULADOS (dão certo e o caminho segue; o texto do Telegram aparece na lista
+// Esperar (Wait) não espera: os itens seguem na hora. Telegram e HTTP não saem daqui: são SIMULADOS (dão certo e o caminho segue, a não ser que o Telegram
+// recusasse o texto, #179: Markdown com _ ou * sem par, HTML com < ou & solto; o texto do Telegram aparece na lista
 // "Telegram simulado"). Outros tipos de nó aparecem como "não simulado" e param ali. Para no primeiro nó "Responder ...",
 // a não ser com --seguir (aí continua depois da resposta, como o n8n).
 // Falhas de propósito: --falhar="Nó" (pode repetir) faz aquele nó dar erro; o simulador segue a regra do nó no n8n
@@ -160,6 +161,21 @@ const comCorpoCru = (no, itens, cru) => (((no || {}).parameters || {}).options |
   delete json._assinar; delete json._assinar_desvio;
   return { ...i, json, binary: { data: { data: Buffer.from(String(bruto), 'utf8').toString('base64'), mimeType: 'application/json' } } };
 });
+// O que o Telegram recusa ("can't parse entities"), de forma simplificada; devolve o motivo ou ''.
+function telegramRecusa(t, modo) {
+  if ([...t].length > 4096) return 'mais de 4.096 letras';
+  if (modo === 'HTML') {
+    const semTags = t.replace(/<\/?(b|strong|i|em|u|ins|s|strike|del|code|pre|tg-spoiler|blockquote)>|<a href="[^"<>]*">|<\/a>/g, '');
+    if (/[<>]/.test(semTags)) return 'HTML com < ou > solto';
+    if (/&(?!(amp|lt|gt|quot|#\d+|#x[0-9a-fA-F]+);)/.test(semTags)) return 'HTML com & solto';
+    return '';
+  }
+  const semCodigo = t.replace(/`[^`]*`/g, '');
+  if ((t.match(/`/g) || []).length % 2) return 'Markdown com ` sem par';
+  for (const c of ['*', '_']) if (semCodigo.split(c).length % 2 === 0) return `Markdown com ${c} sem par`;
+  if (/\[(?![^\]]*\]\()/.test(semCodigo)) return 'Markdown com [ sem par';
+  return '';
+}
 // Roda um nó com os itens recebidos. Devolve { porSaida: [[itens da saída 0], [itens da saída 1], ...], vezes }.
 async function rodarNo(n, entrada) {
   const tipo = n.type.split('.').pop();
@@ -203,8 +219,15 @@ async function rodarNo(n, entrada) {
   if (simulada && ['httpRequest', 'executeWorkflow'].includes(tipo)) return { porSaida: [comoItens(simulada).slice(0, Math.max(lista.length, 1))], vezes: lista.length, simulado: true };
   if (tipo === 'executeWorkflow') return { porSaida: [lista.map(() => ({ json: { simulado: 'subworkflow' } }))], vezes: lista.length, simulado: true };
   if (tipo === 'telegram') {
-    // Como no n8n, um texto que não dá para montar (ex.: campo que não existe) faz o nó falhar.
-    for (const it of lista) { const t = avaliar(n.parameters.text, it.json, inp([it])); telegramas.push(`${n.name}: ${String(t).split('\n')[0]}`); }
+    // Como no n8n, um texto que não dá para montar (ex.: campo que não existe) faz o nó falhar. E, como no Telegram,
+    // um texto que ele não consegue ler também (#179): sem parse_mode o n8n manda em Markdown, que recusa _, *, ` ou [
+    // sem par; em HTML, um <, > ou & solto (fora das tags e entidades do Telegram); e mais de 4.096 letras.
+    for (const it of lista) {
+      const t = String(avaliar(n.parameters.text, it.json, inp([it])));
+      const recusa = telegramRecusa(t, ((n.parameters.additionalFields || {}).parse_mode) || 'Markdown');
+      if (recusa) throw new Error(`o Telegram recusou o texto (${recusa})`);
+      telegramas.push(`${n.name}: ${t.split('\n')[0]}`);
+    }
     return { porSaida: [lista.map(() => ({ json: { ok: true, simulado: 'telegram' } }))], vezes: lista.length, simulado: true };
   }
   if (tipo === 'httpRequest') { registrarHttp(n, lista, inp); return { porSaida: [lista.map(() => ({ json: { simulado: 'http' } }))], vezes: lista.length, simulado: true }; }

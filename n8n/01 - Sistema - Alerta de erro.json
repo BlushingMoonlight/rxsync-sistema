@@ -27,9 +27,10 @@
       ],
       "parameters": {
         "chatId": "8929477057",
-        "text": "=🔴 Falha no n8n\n\nWorkflow: {{ ($json.workflow || {}).name || \"?\" }}\nNó: {{ ($json.execution || {}).lastNodeExecuted || \"(gatilho do workflow)\" }}\nErro: {{ (($json.execution || {}).error || ($json.trigger || {}).error || {}).message || \"(sem mensagem)\" }}\n\n{{ ($json.execution || {}).url || \"\" }}",
+        "text": "={{ String('🔴 Falha no n8n\\n\\nWorkflow: ' + (($json.workflow || {}).name || '?') + '\\nNó: ' + (($json.execution || {}).lastNodeExecuted || '(gatilho do workflow)') + '\\nErro: ' + ((($json.execution || {}).error || ($json.trigger || {}).error || {}).message || '(sem mensagem)') + '\\n\\n' + (($json.execution || {}).url || '')).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').slice(0, 4000).replace(/&[a-z]*$/, '') }}",
         "additionalFields": {
-          "appendAttribution": false
+          "appendAttribution": false,
+          "parse_mode": "HTML"
         }
       },
       "credentials": {
@@ -52,9 +53,10 @@
       ],
       "parameters": {
         "chatId": "8929477057",
-        "text": "=⚠️ O bot Sistema não conseguiu enviar (você já mandou /start nele?). Segue a falha:\n\n🔴 Falha no n8n\n\nWorkflow: {{ ($('Falha em workflow').item.json.workflow || {}).name || \"?\" }}\nNó: {{ ($('Falha em workflow').item.json.execution || {}).lastNodeExecuted || \"(gatilho do workflow)\" }}\nErro: {{ (($('Falha em workflow').item.json.execution || {}).error || ($('Falha em workflow').item.json.trigger || {}).error || {}).message || \"(sem mensagem)\" }}\n\n{{ ($('Falha em workflow').item.json.execution || {}).url || \"\" }}",
+        "text": "=⚠️ O bot Sistema não conseguiu enviar (você já mandou /start nele?). Segue a falha:\n\n{{ (j => String('🔴 Falha no n8n\\n\\nWorkflow: ' + ((j.workflow || {}).name || '?') + '\\nNó: ' + ((j.execution || {}).lastNodeExecuted || '(gatilho do workflow)') + '\\nErro: ' + (((j.execution || {}).error || (j.trigger || {}).error || {}).message || '(sem mensagem)') + '\\n\\n' + ((j.execution || {}).url || '')).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').slice(0, 3900).replace(/&[a-z]*$/, ''))($('Falha em workflow').item.json) }}",
         "additionalFields": {
-          "appendAttribution": false
+          "appendAttribution": false,
+          "parse_mode": "HTML"
         }
       },
       "credentials": {

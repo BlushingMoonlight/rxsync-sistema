@@ -59,9 +59,9 @@ flowchart LR
   BR -. falhou .-> EM[E-mail pelo Resend<br/>contato@rxsync.com.br, #84]
   WF([Workflows 10 a 41]) -->|categoria e texto| W02[02 Notificações]
   GH([GitHub Actions]) -->|token de deploy| W02
-  W02 --> BOTS[Bots: Vendas, Clientes,<br/>Financeiro, Alertas,<br/>Suporte, Painel, Sistema]
+  W02 --> BOTS[Bots: Vendas, Clientes,<br/>Financeiro, Alertas,<br/>Suporte, Painel, Sistema<br/>HTML escapado]
   BOTS -. falhou .-> BR
-  W02 -->|categoria avx| BAVX[Bot AVX<br/>HTML, fora da Central]
+  W02 -->|categoria avx| BAVX[Bot AVX<br/>HTML escapado, fora da Central]
   BAVX -. falhou .-> BRAVX[Bot reserva AVX]
 ```
 
@@ -69,11 +69,12 @@ flowchart LR
 |---|---|---|
 | Qualquer workflow que falha | workflow 01 | Nome do workflow, nó e mensagem de erro, e o link da execução. Não passa pelo 02 de propósito: se o 02 quebrar, as falhas continuam chegando. Falha no gatilho de um workflow (sem dados da execução) também chega ("Nó: (gatilho do workflow)"). |
 | workflow 01 | `central_falhas` | Depois do Telegram: workflow, último nó e número da execução, **sem a mensagem de erro**. |
-| workflow 01 | Telegram | Pelo bot Sistema; se ele falhar, pelo bot reserva. |
+| workflow 01 | Telegram | Pelo bot Sistema; se ele falhar, pelo bot reserva. Os dois em HTML, com a mensagem inteira escapada (`&`, `<` e `>`) e cortada em 4.000 letras (DEC-129). |
 | Workflows | workflow 02 (`/notificar`) | `{categoria, texto}` com o cabeçalho de autenticação. Categoria desconhecida vai para Sistema; texto com mais de 4.000 letras é cortado. |
 | GitHub Actions | workflow 02 (`/notificar-github`) | Só o texto. O token é conferido em `config_segredos` (`deploy_token`); a categoria é sempre Alertas. |
-| workflow 02 | Telegram | Um bot por categoria; se o bot falhar, vai pelo bot reserva. Os bots da RXSync mandam sem `parse_mode`, e o nó do Telegram do n8n usa Markdown nesse caso (ver o ponto de atenção sobre Markdown). |
+| workflow 02 | Telegram | Um bot por categoria; se o bot falhar, vai pelo bot reserva. Todos em HTML com o texto escapado (`&`, `<` e `>`) e cortado em 4.000 letras, como o Bot AVX: um `_` ou `*` no texto não derruba mais o aviso (DEC-129, #179). O `verificar.mjs` confere todo nó Telegram. |
 | workflow 02 | Telegram (categoria `avx`, DEC-128) | Contato do site da AVX (41): **Bot AVX**, em HTML com `&`, `<` e `>` escapados e o texto cortado em 4.000; se falhar, **Bot reserva (AVX)**, também em HTML. Mesmo chat e mesma credencial dos outros por enquanto (para um bot só da AVX, troque a credencial do nó). **Não passa** pelo Resumir/Gravar aviso (central): nada da AVX entra em `central_avisos`. O `verificar.mjs` confere. |
+| workflow 02 | execuções do n8n | O 02 **não guarda as execuções que dão certo** (DEC-129, como o 41 na DEC-061): o texto dos avisos não fica no histórico do n8n. As com erro continuam guardadas pelo prazo do servidor (#98). O `verificar.mjs` acusa se o 02 ou o 41 voltarem a guardar. |
 | workflow 02 | `central_avisos` | Menos a categoria `avx`. Depois do Telegram (**Resumir aviso (central)** → **Gravar aviso (central)**): categoria, tipo (lista fixa) e clínica, **nunca o texto**. A lista ganhou os tipos da prospecção (`prosp_*`, categoria vendas; lista no [mapa da Central](central.md)). |
 
 **Quem manda em cada categoria:**
@@ -136,11 +137,6 @@ Só anotações; nada foi corrigido.
    todos os arquivos de `sql/`; cada "já estava aplicado" leva de 2 a 21 segundos, e a etapa passou de 4 minutos. Nada fica
    travado (o arquivo novo leva segundos), mas a espera cresce a cada SQL. Melhoria possível (pacote 5): mandar só os que
    ainda não estão no `deploy_sql`.
-10. **Os bots da RXSync mandam em Markdown sem escapar o texto** (visto no PR da DEC-128). O nó do Telegram do n8n
-    (`GenericFunctions.js`, versão 1.2) põe `parse_mode: Markdown` quando o nó não escolhe nenhum. Um `_` ou `*` sem par no
-    texto (um e-mail como `ana_souza@…` no aviso de contratação do 20, o corpo de um e-mail no 41) faz o Telegram recusar o
-    aviso; o Bot reserva também está em Markdown e falha igual, e o aviso se perde sem alerta. A categoria `avx` já
-    manda em HTML com o texto escapado; a correção das outras categorias fica para um PR próprio.
 
 **Auditoria "pente fino" de 19/10/2026** (cruzamento de 20/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118), na #158 (P2, com a Política v17):
 - o 12 manda o nome do paciente ao Telegram (S-01);
@@ -173,3 +169,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-108](../decisoes.md#dec-108) · Assinaturas no n8n pelo Web Crypto, sem require; sem ele, o 00 aceita só com o token e avisa
 - [DEC-122](../decisoes.md#dec-122) · IA da agenda: só a própria consulta, as regras da grade no banco; SQL novo falha rápido (lock_timeout)
 - [DEC-128](../decisoes.md#dec-128) · Formulário do site da AVX pelo workflow 41: só no Telegram (categoria avx), com os dados, fora do banco e da Central
+- [DEC-129](../decisoes.md#dec-129) · Telegram em HTML com o texto escapado em todos os bots (01, 02 e 04); o 02 não guarda as execuções que dão certo

@@ -261,9 +261,10 @@
       ],
       "parameters": {
         "chatId": "8929477057",
-        "text": "={{ $json.texto }}",
+        "text": "={{ $json.texto.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').slice(0, 4000).replace(/&[a-z]*$/, '') }}",
         "additionalFields": {
-          "appendAttribution": false
+          "appendAttribution": false,
+          "parse_mode": "HTML"
         }
       },
       "credentials": {
@@ -286,9 +287,10 @@
       ],
       "parameters": {
         "chatId": "8929477057",
-        "text": "={{ $json.texto }}",
+        "text": "={{ $json.texto.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').slice(0, 4000).replace(/&[a-z]*$/, '') }}",
         "additionalFields": {
-          "appendAttribution": false
+          "appendAttribution": false,
+          "parse_mode": "HTML"
         }
       },
       "credentials": {
@@ -311,9 +313,10 @@
       ],
       "parameters": {
         "chatId": "8929477057",
-        "text": "={{ $json.texto }}",
+        "text": "={{ $json.texto.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').slice(0, 4000).replace(/&[a-z]*$/, '') }}",
         "additionalFields": {
-          "appendAttribution": false
+          "appendAttribution": false,
+          "parse_mode": "HTML"
         }
       },
       "credentials": {
@@ -336,9 +339,10 @@
       ],
       "parameters": {
         "chatId": "8929477057",
-        "text": "={{ $json.texto }}",
+        "text": "={{ $json.texto.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').slice(0, 4000).replace(/&[a-z]*$/, '') }}",
         "additionalFields": {
-          "appendAttribution": false
+          "appendAttribution": false,
+          "parse_mode": "HTML"
         }
       },
       "credentials": {
@@ -361,9 +365,10 @@
       ],
       "parameters": {
         "chatId": "8929477057",
-        "text": "={{ $json.texto }}",
+        "text": "={{ $json.texto.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').slice(0, 4000).replace(/&[a-z]*$/, '') }}",
         "additionalFields": {
-          "appendAttribution": false
+          "appendAttribution": false,
+          "parse_mode": "HTML"
         }
       },
       "credentials": {
@@ -386,9 +391,10 @@
       ],
       "parameters": {
         "chatId": "8929477057",
-        "text": "={{ $json.texto }}",
+        "text": "={{ $json.texto.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').slice(0, 4000).replace(/&[a-z]*$/, '') }}",
         "additionalFields": {
-          "appendAttribution": false
+          "appendAttribution": false,
+          "parse_mode": "HTML"
         }
       },
       "credentials": {
@@ -411,9 +417,10 @@
       ],
       "parameters": {
         "chatId": "8929477057",
-        "text": "={{ $json.texto }}",
+        "text": "={{ $json.texto.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').slice(0, 4000).replace(/&[a-z]*$/, '') }}",
         "additionalFields": {
-          "appendAttribution": false
+          "appendAttribution": false,
+          "parse_mode": "HTML"
         }
       },
       "credentials": {
@@ -436,9 +443,10 @@
       ],
       "parameters": {
         "chatId": "8929477057",
-        "text": "=⚠️ O bot de {{ $('Conferir aviso').item.json.categoria }} não conseguiu enviar (você já mandou /start nele?). Segue o aviso:\n\n{{ $('Conferir aviso').item.json.texto }}",
+        "text": "=⚠️ O bot de {{ $('Conferir aviso').item.json.categoria }} não conseguiu enviar (você já mandou /start nele?). Segue o aviso:\n\n{{ $('Conferir aviso').item.json.texto.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').slice(0, 3900).replace(/&[a-z]*$/, '') }}",
         "additionalFields": {
-          "appendAttribution": false
+          "appendAttribution": false,
+          "parse_mode": "HTML"
         }
       },
       "credentials": {
@@ -964,6 +972,7 @@
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
-    "errorWorkflow": "lOXNywTs0XXrWmuu"
+    "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "saveDataSuccessExecution": "none"
   }
 }

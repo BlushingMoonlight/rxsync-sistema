@@ -176,8 +176,9 @@ Só anotações; nada foi corrigido.
    nada (como o W-07). Na Central, desativar o link é um toque. A Central mostra por aparelho (código aleatório), não por
    pessoa.
 11. **Formulário da AVX (DEC-128): dados no Telegram, sem prazo para apagar.** O aviso leva nome, e-mail, telefone e
-    mensagem e fica no chat do Telegram até alguém apagar à mão; as execuções do 41 que dão erro também guardam os dados.
-    O site da AVX ainda não tem Política de Privacidade (os links do rodapé levam a `#`). O cabeçalho `x-avx-origem` não
+    mensagem e fica no chat do Telegram até alguém apagar à mão; as execuções do 41 e do 02 que dão erro também guardam os
+    dados, pelo prazo do servidor, ainda não registrado (#98); as que dão certo, não (DEC-061 e DEC-129). A Política de
+    Privacidade da AVX está em rascunho (`avxautomacao` #4), com esses prazos "a confirmar". O cabeçalho `x-avx-origem` não
     prova nada (como o W-07): quem copiar o formulário manda avisos falsos, sem limite por hora. Se o Telegram falhar no
     Bot AVX e no reserva, o aviso se perde sem alerta (o visitante já recebeu "ok", porque o 02 responde ao 41 na hora).
 10. **Os limites por IP do 43 juntam quem divide o IP** (rede da clínica, operadora do celular): 30 códigos errados numa
@@ -205,6 +206,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-050](../decisoes.md#dec-050) · Datalog da demonstração: temporário e separado
 - [DEC-053](../decisoes.md#dec-053) · Central RXSync: o que é, o que fica fora, fases e prazos (pedido de demonstração 180 dias)
 - [DEC-061](../decisoes.md#dec-061) · Pedido de demonstração: Telegram sem dados; o 41 não guarda execuções que dão certo
+- [DEC-129](../decisoes.md#dec-129) · Telegram em HTML com o texto escapado em todos os bots; o 02 não guarda as execuções que dão certo
 - [DEC-062](../decisoes.md#dec-062) · Entrada na Central simplificada: e-mail + senha + código no Telegram particular
 - [DEC-063](../decisoes.md#dec-063) · Recursos por clínica: o plano + liberações (rx_recursos); Enterprise não se libera
 - [DEC-068](../decisoes.md#dec-068) · Central redesenhada: seções, navegação, sistema de design "Âncora" e CSP

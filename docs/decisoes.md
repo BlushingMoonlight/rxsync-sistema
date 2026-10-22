@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-129**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-130**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -96,6 +96,7 @@ correspondente.
 | [DEC-119](#dec-119) | Webhook do Chatwoot assinado (observar → recusar), dono conferido no Chatwoot e chat do painel com a sessão de quem conversa | vigente | #91, #160 (N-02), #156 (A-08) |
 | [DEC-120](#dec-120) | Asaas da RXSync: ciclo mantido depois da cobrança, cancelamento conferido, atraso por clínica, aviso respondido depois de gravar | vigente | #154 |
 | [DEC-121](#dec-121) | A clínica que volta recomeça limpa; o contratado que para antes do go-live tem destino | vigente | #159, #73 |
+| [DEC-129](#dec-129) | Telegram em HTML com o texto escapado em todos os bots (01, 02 e 04); o 02 não guarda as execuções que dão certo | vigente | #179, #98 (parte) |
 | **Documentos legais, preços e projetos** | | | |
 | [DEC-047](#dec-047) | Como mudar a Política e os Termos | vigente (completada pela DEC-107) | L1, L2, L3, A13 |
 | [DEC-107](#dec-107) | Termos novos para quem já é cliente: aceite no painel, com data e IP | vigente | #74 |
@@ -116,7 +117,7 @@ correspondente.
 | [DEC-058](#dec-058) | Bloqueio por tentativas erradas na Central | vigente | — |
 | [DEC-059](#dec-059) | Aviso de toda entrada na Central no Telegram | vigente | — |
 | [DEC-060](#dec-060) | Coleta da Central sem credencial nova (GitHub pela Action, WhatsApp pelo 05) | vigente | — |
-| [DEC-061](#dec-061) | Pedido de demonstração: Telegram sem dados; o 41 não guarda execuções que dão certo | vigente | — |
+| [DEC-061](#dec-061) | Pedido de demonstração: Telegram sem dados; o 41 não guarda execuções que dão certo | vigente (completada pela DEC-129: o 02 também) | — |
 | [DEC-062](#dec-062) | Entrada na Central simplificada: e-mail + senha + código no Telegram particular | vigente | — |
 | [DEC-063](#dec-063) | Recursos por clínica: o plano + liberações (rx_recursos); Enterprise não se libera | vigente | — |
 | [DEC-102](#dec-102) | Plano numa regra só (rx_plano): vazio ou desconhecido é Essencial; descer desliga os botões do Gestão | vigente | #75 |
@@ -1329,7 +1330,7 @@ Onde foi parar cada código usado antes deste registro.
 - **Por quê:** a Política v9 (já no ar) promete apagar o pedido em 180 dias; no Telegram e nas execuções do n8n não há
   como apagar no prazo (#98).
 - **Descartado:** manter os dados no Telegram; gravar antes do Telegram (a gravação nunca pode atrasar o aviso).
-- **Situação:** vigente.
+- **Situação:** vigente (completada pela DEC-129: o 02 também não guarda as execuções que dão certo).
 - **Código antigo:** —
 - **Origem:** pedido do Jean em 14/10/2026, antes do Merge do PR #115.
 - **Mapa:** [site](mapa/site.md), [central](mapa/central.md)
@@ -2981,6 +2982,33 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Origem:** pedido do Jean em 22/10/2026 (padronizar o `avxautomacao` e tirar o Formspree). PR no `rxsync-sistema` e PR
   no `avxautomacao`; o do `rxsync-sistema` entra primeiro.
 - **Mapa:** [site](mapa/site.md), [sistema](mapa/sistema.md)
+
+### DEC-129
+**Telegram em HTML com o texto escapado em todos os bots (01, 02 e 04); o 02 não guarda as execuções que dão certo**
+- **Data:** 22/10/2026.
+- **Decisão:**
+  - todos os nós Telegram do 01, do 02 e do 04 mandam com `parse_mode: HTML`, como o Bot AVX (DEC-128): o texto que
+    vem de fora tem `&`, `<` e `>` escapados e é cortado em 4.000 letras (3.900 no reserva, que tem a frase do começo), sem
+    deixar uma entidade pela metade. Nenhum aviso usava formatação de propósito; se um dia usar, é com tags HTML;
+  - o 02 deixa de guardar as execuções que dão certo (`saveDataSuccessExecution: none`, como o 41 na DEC-061): o
+    histórico do n8n deixa de guardar o texto dos avisos (inclusive os contatos da AVX, DEC-128). As com erro continuam
+    guardadas, para corrigir a falha, pelo prazo do servidor (ainda não registrado; #98);
+  - o `verificar.mjs` acusa nó Telegram (em qualquer workflow) sem `parse_mode: HTML` ou sem o escape, e o 02 ou o 41 que
+    voltarem a guardar as execuções que dão certo;
+  - o simulador passa a recusar, como o Telegram, texto em Markdown com `_`, `*`, `` ` `` ou `[` sem par e texto em HTML
+    com `<`, `>` ou `&` solto; os cenários `01_*_com_simbolos`, `02_*_com_simbolos` e `04_telegram_com_simbolos` mostram o
+    aviso chegando (com os workflows antigos, eles falham).
+- **Por quê:** sem `parse_mode`, o nó do Telegram do n8n (versão 1.2) manda em Markdown, e um `_` ou `*` sem par (um
+  e-mail como `ana_souza@…`, a mensagem de erro do n8n, o nome de uma clínica) fazia o Telegram recusar o aviso no bot e
+  no reserva, que se perdia sem alerta (#179). As execuções do 02 guardavam o texto de todos os avisos, sem prazo (#98).
+- **Descartado:** MarkdownV2 (precisa escapar 18 símbolos e quebra com qualquer um esquecido); escapar o Markdown antigo
+  (não tem como escapar o `_` dentro de uma palavra); desligar também as execuções com erro do 02 (ajudam a corrigir a
+  falha, e o 01 avisa no Telegram).
+- **Situação:** vigente. Completa a DEC-061 (agora o 02 também) e a DEC-128 (o padrão do Bot AVX vale para todos).
+- **Código antigo:** —
+- **Origem:** pedido do Jean em 22/10/2026 (#179 e o histórico do n8n na Política da AVX). PR no `rxsync-sistema`, antes
+  do PR #4 do `avxautomacao`.
+- **Mapa:** [sistema](mapa/sistema.md), [site](mapa/site.md)
 
 ---
 
