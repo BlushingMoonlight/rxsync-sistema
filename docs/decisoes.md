@@ -2934,7 +2934,10 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     mensalidade" (a única frase com "mensalidade" que o `verificar_site.mjs` aceita na demonstração);
   - **nada novo ao servidor:** as perguntas vão no evento "pergunta" que já existia (`chat` = `ia`, `personal`,
     `whatsapp` ou `central`); o resto fica na memória da página;
-  - **peso:** cada página carrega só o seu produto; o outro vem na primeira troca pela faixa.
+  - **peso:** cada página carrega só o seu produto; o outro vem na primeira troca pela faixa. A IA e o manual só
+    carregam quando são abertos;
+  - **horários:** aplicação às 8h e sintoma horas depois; nada de madrugada nem no futuro, a qualquer hora (teste às
+    0h30, 7h e 23h);
   - **escopo:** itens 52 a 57 (IA do paciente, personal no WhatsApp, IA da central, ações pela IA com confirmação,
     Registro da IA e consumo de IA), iguais na Central.
 - **Por quê:** pedido do Jean (PR 2 da próxima fase da demonstração), reaproveitando as ideias da outra demonstração sem
