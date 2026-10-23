@@ -1,0 +1,826 @@
+{
+  "name": "06 - Sistema - Assistente da Central",
+  "active": true,
+  "nodes": [
+    {
+      "id": "da18b522-d274-46fd-b049-bbf7df35a4fa",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -300,
+        -340
+      ],
+      "parameters": {
+        "content": "## 06 - Assistente da Central (IA da Central, DEC-145)\n\nChamado **só pelo 04** (Executar outro workflow), com **só o número do pedido** que o banco montou (`rx_central_ia`, `sql/061`). Sem webhook próprio.\n\n**Quem decide é o banco:** a `rx_central_ia_pegar` monta cada pedido à OpenAI (modelo do 10 e do 13, prompt e ferramentas do banco) e a `rx_central_ia_passo` roda as ferramentas (`ler` e `propor`) com a sessão guardada no pedido, nunca vinda da IA. O que volta à IA já passou pelo filtro do \"nunca\" (CPF, CNPJ, e-mail e telefone completos, senhas, chaves, IP, texto das conversas). Aqui só se manda à OpenAI e se devolve ao banco a mensagem e o consumo.\n\nAté **4 rodadas**; na 4ª a IA responde sem ferramentas. **Nenhuma mudança roda aqui:** o `propor` só grava a proposta; ela roda pelo 04 depois do \"Confirmar\" na tela.\n\n**Não guarda execuções** (nem as com erro): passam dados de clientes. Falha da OpenAI ou do banco: a página recebe \"não respondeu agora\" e o 01 avisa **só com o tipo do erro**, nunca com a pergunta.\n\nMapa: `docs/mapa/central.md`.",
+        "height": 520,
+        "width": 460,
+        "color": 4
+      }
+    },
+    {
+      "id": "774e5466-b27c-41bf-8695-c6238f6399e7",
+      "name": "Pedido da Central",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "28f56a5b-8f3d-4ad2-afe2-e16fc137cd43",
+      "name": "Pegar pedido",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O primeiro pedido à OpenAI, montado pelo banco (sql/061). Vazio se o pedido não existe ou venceu (10 minutos).\nSELECT rx_central_ia_pegar($1::bigint) AS pedido;",
+        "options": {
+          "queryReplacement": "={{ [ String($json.pedido_id || '0').replace(/\\D/g, '').slice(0, 18) || '0' ] }}"
+        }
+      }
+    },
+    {
+      "id": "5ac30585-69ea-4288-9305-74f200678224",
+      "name": "Tem pedido?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ef0ab6db-5d6a-44dd-9794-fe5854efc91d",
+              "leftValue": "={{ !!$json.pedido }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "34c449ba-c92c-4720-887a-45eae95ce9e3",
+      "name": "Responder pedido vencido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        220
+      ],
+      "parameters": {
+        "jsCode": "// Pedido que não existe ou venceu (ou o banco não respondeu): nada foi à OpenAI.\nreturn [{ json: { r: { fim: true, ok: false, vencido: true, mensagem: 'A pergunta venceu. Tente de novo.' } } }];"
+      }
+    },
+    {
+      "id": "33eeeda2-84b4-41ee-aee0-b885438ddcb9",
+      "name": "Perguntar à OpenAI (1)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "openAiApi": {
+          "id": "k67qvlMn7T67gGpV",
+          "name": "OpenAI account"
+        }
+      },
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.pedido }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true,
+              "fullResponse": true
+            }
+          },
+          "timeout": 60000
+        }
+      }
+    },
+    {
+      "id": "cb592e61-eeb8-4584-abf6-81a631ce9223",
+      "name": "Montar resposta (1)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Ao banco vão só a mensagem da IA (texto e chamadas de ferramenta) e o consumo. O erro é só o tipo (nunca a pergunta).\nconst id = String($('Pedido da Central').first().json.pedido_id || '0').replace(/\\D/g, '').slice(0, 18) || '0';\nconst r = $json || {}; const b = r.body || {}; const m = r.statusCode === 200 && b.choices && b.choices[0] && b.choices[0].message;\nconst msg = m ? { content: String(m.content || '') } : null;\nif (m && Array.isArray(m.tool_calls)) msg.tool_calls = m.tool_calls.slice(0, 6).map(t => ({ id: String(t.id || ''), type: 'function',\n  function: { name: String((t.function || {}).name || ''), arguments: String((t.function || {}).arguments || '{}') } }));\nreturn [{ json: { pedido_id: id, erro: m ? '' : 'openai ' + (Number(r.statusCode) || 'sem resposta'),\n  resposta: JSON.stringify({ message: msg, usage: b.usage || {} }) } }];"
+      }
+    },
+    {
+      "id": "a4513d70-c6bf-4d72-b203-12db9fd567c9",
+      "name": "Seguir a conversa (1)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O banco roda as ferramentas pedidas (com a sessão do pedido) e devolve o próximo pedido, ou o fim (sql/061).\nSELECT rx_central_ia_passo($1::bigint, $2::jsonb, $3::text) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.pedido_id, $json.resposta, $json.erro ] }}"
+        }
+      }
+    },
+    {
+      "id": "c6d27926-b2c3-4c31-82c5-99e6a29e42de",
+      "name": "Terminou? (1)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6b49d3df-ea27-4851-9939-fe7aa5b45aff",
+              "leftValue": "={{ !$json.r || $json.r.fim !== false }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "8445beeb-6b23-40a1-b3cc-f894cbd9544b",
+      "name": "Perguntar à OpenAI (2)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "openAiApi": {
+          "id": "k67qvlMn7T67gGpV",
+          "name": "OpenAI account"
+        }
+      },
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.r.pedido }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true,
+              "fullResponse": true
+            }
+          },
+          "timeout": 60000
+        }
+      }
+    },
+    {
+      "id": "a4ec811d-ffd6-4d06-97d4-86fe27e13e0b",
+      "name": "Montar resposta (2)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Ao banco vão só a mensagem da IA (texto e chamadas de ferramenta) e o consumo. O erro é só o tipo (nunca a pergunta).\nconst id = String($('Pedido da Central').first().json.pedido_id || '0').replace(/\\D/g, '').slice(0, 18) || '0';\nconst r = $json || {}; const b = r.body || {}; const m = r.statusCode === 200 && b.choices && b.choices[0] && b.choices[0].message;\nconst msg = m ? { content: String(m.content || '') } : null;\nif (m && Array.isArray(m.tool_calls)) msg.tool_calls = m.tool_calls.slice(0, 6).map(t => ({ id: String(t.id || ''), type: 'function',\n  function: { name: String((t.function || {}).name || ''), arguments: String((t.function || {}).arguments || '{}') } }));\nreturn [{ json: { pedido_id: id, erro: m ? '' : 'openai ' + (Number(r.statusCode) || 'sem resposta'),\n  resposta: JSON.stringify({ message: msg, usage: b.usage || {} }) } }];"
+      }
+    },
+    {
+      "id": "b5109493-e536-4b52-8468-0b8f72070445",
+      "name": "Seguir a conversa (2)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "position": [
+        1980,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O banco roda as ferramentas pedidas (com a sessão do pedido) e devolve o próximo pedido, ou o fim (sql/061).\nSELECT rx_central_ia_passo($1::bigint, $2::jsonb, $3::text) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.pedido_id, $json.resposta, $json.erro ] }}"
+        }
+      }
+    },
+    {
+      "id": "a7139317-24ad-4818-9a81-8dee402a8f2f",
+      "name": "Terminou? (2)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2200,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9b2a2828-8e02-4f76-b917-56731a9c6afb",
+              "leftValue": "={{ !$json.r || $json.r.fim !== false }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "45d4b688-4c2c-4831-ae2f-73ea0469ee7c",
+      "name": "Perguntar à OpenAI (3)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "openAiApi": {
+          "id": "k67qvlMn7T67gGpV",
+          "name": "OpenAI account"
+        }
+      },
+      "position": [
+        2420,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.r.pedido }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true,
+              "fullResponse": true
+            }
+          },
+          "timeout": 60000
+        }
+      }
+    },
+    {
+      "id": "9c77b379-a35a-442a-bdbd-6bb547dd81f2",
+      "name": "Montar resposta (3)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Ao banco vão só a mensagem da IA (texto e chamadas de ferramenta) e o consumo. O erro é só o tipo (nunca a pergunta).\nconst id = String($('Pedido da Central').first().json.pedido_id || '0').replace(/\\D/g, '').slice(0, 18) || '0';\nconst r = $json || {}; const b = r.body || {}; const m = r.statusCode === 200 && b.choices && b.choices[0] && b.choices[0].message;\nconst msg = m ? { content: String(m.content || '') } : null;\nif (m && Array.isArray(m.tool_calls)) msg.tool_calls = m.tool_calls.slice(0, 6).map(t => ({ id: String(t.id || ''), type: 'function',\n  function: { name: String((t.function || {}).name || ''), arguments: String((t.function || {}).arguments || '{}') } }));\nreturn [{ json: { pedido_id: id, erro: m ? '' : 'openai ' + (Number(r.statusCode) || 'sem resposta'),\n  resposta: JSON.stringify({ message: msg, usage: b.usage || {} }) } }];"
+      }
+    },
+    {
+      "id": "1c340dfc-f65b-4ba2-8585-5d3d5edfe2ee",
+      "name": "Seguir a conversa (3)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "position": [
+        2860,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O banco roda as ferramentas pedidas (com a sessão do pedido) e devolve o próximo pedido, ou o fim (sql/061).\nSELECT rx_central_ia_passo($1::bigint, $2::jsonb, $3::text) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.pedido_id, $json.resposta, $json.erro ] }}"
+        }
+      }
+    },
+    {
+      "id": "408c0a5b-77ee-495e-962c-925de463dcd7",
+      "name": "Terminou? (3)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3080,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e7d1b599-4fb3-4885-9d52-0c224b021d4e",
+              "leftValue": "={{ !$json.r || $json.r.fim !== false }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "ad48936a-e00c-44d7-a8a0-dab8882a845a",
+      "name": "Perguntar à OpenAI (4)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "openAiApi": {
+          "id": "k67qvlMn7T67gGpV",
+          "name": "OpenAI account"
+        }
+      },
+      "position": [
+        3300,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.r.pedido }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true,
+              "fullResponse": true
+            }
+          },
+          "timeout": 60000
+        }
+      }
+    },
+    {
+      "id": "0ace59f7-bd9e-4fa0-8e9f-2443905e8f2e",
+      "name": "Montar resposta (4)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3520,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Ao banco vão só a mensagem da IA (texto e chamadas de ferramenta) e o consumo. O erro é só o tipo (nunca a pergunta).\nconst id = String($('Pedido da Central').first().json.pedido_id || '0').replace(/\\D/g, '').slice(0, 18) || '0';\nconst r = $json || {}; const b = r.body || {}; const m = r.statusCode === 200 && b.choices && b.choices[0] && b.choices[0].message;\nconst msg = m ? { content: String(m.content || '') } : null;\nif (m && Array.isArray(m.tool_calls)) msg.tool_calls = m.tool_calls.slice(0, 6).map(t => ({ id: String(t.id || ''), type: 'function',\n  function: { name: String((t.function || {}).name || ''), arguments: String((t.function || {}).arguments || '{}') } }));\nreturn [{ json: { pedido_id: id, erro: m ? '' : 'openai ' + (Number(r.statusCode) || 'sem resposta'),\n  resposta: JSON.stringify({ message: msg, usage: b.usage || {} }) } }];"
+      }
+    },
+    {
+      "id": "850c3754-d23c-48b2-8d09-740a0bc54ac1",
+      "name": "Seguir a conversa (4)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "position": [
+        3740,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O banco roda as ferramentas pedidas (com a sessão do pedido) e devolve o próximo pedido, ou o fim (sql/061).\nSELECT rx_central_ia_passo($1::bigint, $2::jsonb, $3::text) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.pedido_id, $json.resposta, $json.erro ] }}"
+        }
+      }
+    },
+    {
+      "id": "f3d4444c-9d88-4aec-9992-362602f5f154",
+      "name": "Falhou?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3520,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1a47c802-f6dc-4fc4-a906-6148fc6f10cb",
+              "leftValue": "={{ !$json.r || $json.r.fim !== true || ($json.r.ok !== true && !$json.r.vencido) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "6b8df0b6-feae-4d85-a6b7-4b6304f437f8",
+      "name": "Parar com alerta (assistente)",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        3740,
+        200
+      ],
+      "parameters": {
+        "errorMessage": "={{ 'Assistente da Central (06) não respondeu: ' + String(($json.r && $json.r.erro_tipo) || ($json.r ? 'sem fim depois de 4 rodadas' : 'banco sem resposta')).replace(/[^a-z0-9 ]/gi, '').slice(0, 60) }}"
+      }
+    },
+    {
+      "id": "f929069b-5a56-4ba4-b319-1c9187371d01",
+      "name": "Devolver à Central",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3740,
+        400
+      ],
+      "parameters": {
+        "jsCode": "// O que volta para o 04 (e só para a página): o texto já mascarado e as propostas, ou a mensagem de pergunta vencida.\nconst r = $json.r || {};\nreturn [{ json: r.ok === true ? { ok: true, texto: String(r.texto || ''), propostas: r.propostas || [], tokens_entrada: Number(r.tokens_entrada) || 0, tokens_saida: Number(r.tokens_saida) || 0 }\n  : { ok: false, mensagem: String(r.mensagem || 'O assistente não respondeu agora. Tente de novo em instantes.') } }];"
+      }
+    }
+  ],
+  "connections": {
+    "Pedido da Central": {
+      "main": [
+        [
+          {
+            "node": "Pegar pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pegar pedido": {
+      "main": [
+        [
+          {
+            "node": "Tem pedido?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem pedido?": {
+      "main": [
+        [
+          {
+            "node": "Perguntar à OpenAI (1)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder pedido vencido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder pedido vencido": {
+      "main": [
+        [
+          {
+            "node": "Devolver à Central",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perguntar à OpenAI (1)": {
+      "main": [
+        [
+          {
+            "node": "Montar resposta (1)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar resposta (1)": {
+      "main": [
+        [
+          {
+            "node": "Seguir a conversa (1)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Seguir a conversa (1)": {
+      "main": [
+        [
+          {
+            "node": "Terminou? (1)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Terminou? (1)": {
+      "main": [
+        [
+          {
+            "node": "Falhou?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Perguntar à OpenAI (2)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perguntar à OpenAI (2)": {
+      "main": [
+        [
+          {
+            "node": "Montar resposta (2)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar resposta (2)": {
+      "main": [
+        [
+          {
+            "node": "Seguir a conversa (2)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Seguir a conversa (2)": {
+      "main": [
+        [
+          {
+            "node": "Terminou? (2)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Terminou? (2)": {
+      "main": [
+        [
+          {
+            "node": "Falhou?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Perguntar à OpenAI (3)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perguntar à OpenAI (3)": {
+      "main": [
+        [
+          {
+            "node": "Montar resposta (3)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar resposta (3)": {
+      "main": [
+        [
+          {
+            "node": "Seguir a conversa (3)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Seguir a conversa (3)": {
+      "main": [
+        [
+          {
+            "node": "Terminou? (3)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Terminou? (3)": {
+      "main": [
+        [
+          {
+            "node": "Falhou?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Perguntar à OpenAI (4)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perguntar à OpenAI (4)": {
+      "main": [
+        [
+          {
+            "node": "Montar resposta (4)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar resposta (4)": {
+      "main": [
+        [
+          {
+            "node": "Seguir a conversa (4)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Seguir a conversa (4)": {
+      "main": [
+        [
+          {
+            "node": "Falhou?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Falhou?": {
+      "main": [
+        [
+          {
+            "node": "Parar com alerta (assistente)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Devolver à Central",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner"
+  }
+}

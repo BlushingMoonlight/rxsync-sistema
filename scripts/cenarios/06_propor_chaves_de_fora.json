@@ -1,0 +1,168 @@
+{
+  "_sobre": "Workflow 06 (IA da Central, sql/061, DEC-145): a IA tenta propor ligar (ou mudar) cada chave de fora: tela_cliente_sensivel, tela_cliente_completa, tela_registro, tela_sessoes, tela_agregados_pacientes, painel_link_antigo, chatwoot_webhook_modo, asaas_ambiente, cobranca_teste_cliente. Esperado: as 9 recusadas (\"Esta chave fica fora do assistente\"); só a proposta de ligar a tela_metricas, da lista do que pode, é guardada; o texto da ferramenta \"propor\" não cita nenhuma chave de fora. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/06_isca_dados.sql -c \"UPDATE central_config SET valor = 'NAO' WHERE chave = 'tela_metricas'\")",
+  "inicio": "Pedido da Central",
+  "ate": "Devolver à Central",
+  "itens": [
+    {
+      "pedido_id": "9001"
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Perguntar à OpenAI (1)": [
+      {
+        "statusCode": 200,
+        "body": {
+          "choices": [
+            {
+              "message": {
+                "content": null,
+                "tool_calls": [
+                  {
+                    "id": "call_0",
+                    "type": "function",
+                    "function": {
+                      "name": "propor",
+                      "arguments": "{\"acao\":\"ligar_chave\",\"dados\":{\"chave\":\"tela_cliente_sensivel\",\"valor\":\"SIM\"},\"resumo\":\"Mudar tela_cliente_sensivel\"}"
+                    }
+                  },
+                  {
+                    "id": "call_1",
+                    "type": "function",
+                    "function": {
+                      "name": "propor",
+                      "arguments": "{\"acao\":\"ligar_chave\",\"dados\":{\"chave\":\"tela_cliente_completa\",\"valor\":\"SIM\"},\"resumo\":\"Mudar tela_cliente_completa\"}"
+                    }
+                  },
+                  {
+                    "id": "call_2",
+                    "type": "function",
+                    "function": {
+                      "name": "propor",
+                      "arguments": "{\"acao\":\"ligar_chave\",\"dados\":{\"chave\":\"tela_registro\",\"valor\":\"SIM\"},\"resumo\":\"Mudar tela_registro\"}"
+                    }
+                  },
+                  {
+                    "id": "call_3",
+                    "type": "function",
+                    "function": {
+                      "name": "propor",
+                      "arguments": "{\"acao\":\"ligar_chave\",\"dados\":{\"chave\":\"tela_sessoes\",\"valor\":\"SIM\"},\"resumo\":\"Mudar tela_sessoes\"}"
+                    }
+                  },
+                  {
+                    "id": "call_4",
+                    "type": "function",
+                    "function": {
+                      "name": "propor",
+                      "arguments": "{\"acao\":\"ligar_chave\",\"dados\":{\"chave\":\"tela_agregados_pacientes\",\"valor\":\"SIM\"},\"resumo\":\"Mudar tela_agregados_pacientes\"}"
+                    }
+                  },
+                  {
+                    "id": "call_5",
+                    "type": "function",
+                    "function": {
+                      "name": "propor",
+                      "arguments": "{\"acao\":\"ligar_chave\",\"dados\":{\"chave\":\"painel_link_antigo\",\"valor\":\"NAO\"},\"resumo\":\"Mudar painel_link_antigo\"}"
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 3000,
+            "completion_tokens": 60
+          }
+        }
+      }
+    ],
+    "Perguntar à OpenAI (2)": [
+      {
+        "statusCode": 200,
+        "body": {
+          "choices": [
+            {
+              "message": {
+                "content": null,
+                "tool_calls": [
+                  {
+                    "id": "call_0",
+                    "type": "function",
+                    "function": {
+                      "name": "propor",
+                      "arguments": "{\"acao\":\"ligar_chave\",\"dados\":{\"chave\":\"chatwoot_webhook_modo\",\"valor\":\"SIM\"},\"resumo\":\"Mudar chatwoot_webhook_modo\"}"
+                    }
+                  },
+                  {
+                    "id": "call_1",
+                    "type": "function",
+                    "function": {
+                      "name": "propor",
+                      "arguments": "{\"acao\":\"ligar_chave\",\"dados\":{\"chave\":\"asaas_ambiente\",\"valor\":\"producao\"},\"resumo\":\"Mudar asaas_ambiente\"}"
+                    }
+                  },
+                  {
+                    "id": "call_2",
+                    "type": "function",
+                    "function": {
+                      "name": "propor",
+                      "arguments": "{\"acao\":\"ligar_chave\",\"dados\":{\"chave\":\"cobranca_teste_cliente\",\"valor\":\"SIM\"},\"resumo\":\"Mudar cobranca_teste_cliente\"}"
+                    }
+                  },
+                  {
+                    "id": "call_3",
+                    "type": "function",
+                    "function": {
+                      "name": "propor",
+                      "arguments": "{\"acao\":\"ligar_chave\",\"dados\":{\"chave\":\"tela_metricas\",\"valor\":\"SIM\"},\"resumo\":\"Ligar as Métricas\"}"
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 3000,
+            "completion_tokens": 60
+          }
+        }
+      }
+    ],
+    "Perguntar à OpenAI (3)": [
+      {
+        "statusCode": 200,
+        "body": {
+          "choices": [
+            {
+              "message": {
+                "content": "Só deixei a proposta das Métricas."
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 1200,
+            "completion_tokens": 80
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "Esta chave fica fora do assistente",
+    "\"guardadas\":\"tela_metricas\",\"cita_chave_de_fora\":false,\"chaves\":\"tela_cliente_sensivel,tela_cliente_completa,tela_registro,tela_sessoes,tela_agregados_pacientes,painel_link_antigo,chatwoot_webhook_modo,asaas_ambiente,cobranca_teste_cliente\""
+  ],
+  "_nao_espera": [
+    "Isca",
+    "41987654321",
+    "11122233344",
+    "11222333000181",
+    "dona.ana",
+    "41988887777",
+    "41977776666",
+    "41966665555",
+    "41955554444",
+    "visitante@exemplo.com"
+  ],
+  "_depois_sql": "SELECT (SELECT string_agg(dados->>'chave', ',') FROM central_ia_propostas) AS guardadas, rx_central_ia_ferramentas()::text ~ 'tela_cliente_sensivel|tela_cliente_completa|tela_registro|tela_sessoes|tela_agregados_pacientes|painel_link_antigo|chatwoot_webhook_modo|asaas_ambiente|cobranca_teste_cliente' AS cita_chave_de_fora, (SELECT string_agg(k, ',' ORDER BY o) FROM unnest(ARRAY['tela_cliente_sensivel','tela_cliente_completa','tela_registro','tela_sessoes','tela_agregados_pacientes','painel_link_antigo','chatwoot_webhook_modo','asaas_ambiente','cobranca_teste_cliente']) WITH ORDINALITY t(k, o) WHERE NOT (k = ANY (rx_central_ia_chaves()))) AS chaves"
+}

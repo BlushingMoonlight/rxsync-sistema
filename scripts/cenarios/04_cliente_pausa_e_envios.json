@@ -1,0 +1,32 @@
+{
+  "_sobre": "Workflow 04 · ficha da clínica (sql/061, N-23, DEC-147): a ficha mostra a pausa feita pelo painel (quando e o papel de quem pausou, sem o e-mail) e os últimos envios das conversas (data, situação, quantas mensagens). (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -c \"INSERT INTO painel_usuarios (cliente_id, email, papel) VALUES ('CLI-TESTE-ESS', 'equipe@ess.test', 'equipe'); UPDATE cadastro SET ativo = 'NAO', pausa_painel_em = '2026-10-23 09:15', pausa_painel_por = (SELECT id::text FROM painel_usuarios WHERE email = 'equipe@ess.test') WHERE cliente_id = 'CLI-TESTE-ESS'; INSERT INTO conversas_envios (cliente_id, situacao) VALUES ('CLI-TESTE-ESS', 'na_fila')\")",
+  "_espera": [
+    "\"pausa_painel\":{",
+    "\"em\":\"2026-10-23 09:15\"",
+    "\"por\":\"equipe\"",
+    "\"conversas_envios\":[",
+    "\"situacao\":\"na_fila\""
+  ],
+  "_nao_espera": [
+    "equipe@ess.test"
+  ],
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "cliente",
+        "dados": {
+          "cliente_id": "CLI-TESTE-ESS"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true
+}

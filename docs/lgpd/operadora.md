@@ -15,7 +15,7 @@ Suboperadores (Anexo II, item 9) × o que o código usa:
 
 | Suboperador | Para quê | Onde | No código |
 |---|---|---|---|
-| Hostinger | hospedagem da plataforma e dos bancos | Brasil (São Paulo, a conferir, #105) | n8n, Postgres, Chatwoot (`app.rxsync.com.br`), Evolution (`api.rxsync.com.br`) |
+| Hostinger | hospedagem da plataforma e dos bancos | Brasil (São Paulo, conferido em 22/10/2026, #105) | n8n, Postgres, Chatwoot (`app.rxsync.com.br`), Evolution (`api.rxsync.com.br`) |
 | OpenAI | respostas, transcrição de áudio, leitura de fotos e PDFs | exterior | workflows 10, 13 e 40 |
 | Meta (WhatsApp) | canal de mensagens | exterior | **via Evolution API em modo não oficial (Baileys)**, sem contrato com a Meta (DEC-029, #104) |
 | Resend | e-mails à clínica | exterior | só dados da clínica, não de pacientes |
@@ -38,7 +38,7 @@ Chatwoot e Evolution são instalações próprias da RXSync na Hostinger, não f
   - Evolution: a sessão do WhatsApp;
   - Postgres: `pacientes`, `uso_mensagens`;
   - OpenAI: o conteúdo necessário para cada resposta;
-  - execuções do n8n com erro (#98).
+  - execuções do n8n com erro, por 7 dias (#98; Política v18, seção 8).
 - **Prazo:** Política: conversas enquanto durar o contrato. Código: no fim do teste ou do contrato, os workflows 25 e
   31 apagam a caixa de entrada no Chatwoot e a instância na Evolution. **A conferir:** se os **contatos** do Chatwoot
   (nome e telefone, que ficam no nível da conta) também saem.
@@ -138,5 +138,5 @@ Chatwoot e Evolution são instalações próprias da RXSync na Hostinger, não f
 - **Pedidos dos pacientes:** a Política manda o paciente à clínica; a RXSync encaminha e ajuda em até 5 dias úteis
   (Anexo II, item 6(iv)). A exclusão no painel atende o pedido de eliminação (DEC-037). **A conferir:** como a equipe
   RXSync recebe e encaminha um pedido que chegue em contato@rxsync.com.br.
-- **Cópias fora do banco:** execuções do n8n (#98), Telegram (O8), contatos do Chatwoot (O1) e backups (#100) não
+- **Cópias fora do banco:** execuções do n8n com erro (7 dias, #98), Telegram (O8), contatos do Chatwoot (O1) e backups (#100) não
   entram no `rx_clinica_apagar`.

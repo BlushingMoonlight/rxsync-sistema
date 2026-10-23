@@ -11,7 +11,8 @@ que é este documento.
 - **Fora do Brasil:** marca as transferências internacionais (LGPD, art. 33).
 
 Fornecedores comuns a várias operações:
-- **Hostinger:** hospeda n8n, Postgres e Chatwoot; Brasil (São Paulo, segundo a Política; a conferir, #105).
+- **Hostinger:** hospeda n8n, Postgres, Chatwoot, Evolution e Adminer; Brasil (São Paulo, conferido pelo Jean em 22/10/2026,
+  #105; Postgres e Adminer sem porta aberta na internet).
 - **Telegram:** avisos internos da equipe; fora do Brasil.
 - **GitHub:** hospeda o site; fora do Brasil.
 
@@ -45,7 +46,7 @@ Fornecedores comuns a várias operações:
   (DEC-061). O workflow 41 não guarda as execuções que dão certo.
 - **Prazo:** Política v9 (seção 8): até 180 dias do pedido. Código: `pedidos_demonstracao` apagada em 180 dias pelo
   workflow 03 (DEC-053). Pedidos antigos que já estavam no chat de Vendas do Telegram: apagados à mão pelo Jean, uma
-  vez (PR #115). Execução do 41 que der erro ainda é guardada pelo n8n, sem prazo (#98).
+  vez (PR #115). Execução do 41 que der erro fica no n8n por 7 dias (`EXECUTIONS_DATA_MAX_AGE=168`, #98; Política v18, seção 8).
 - **Compartilhamento:** nenhum (o Telegram não recebe dados do pedido).
 - **Fora do Brasil:** não, para os dados do pedido (o aviso sem dados passa pelo Telegram).
 - **Medidas:** cabeçalho de origem; validação dos campos; no máximo 30 pedidos gravados por hora; aviso no Telegram
@@ -98,8 +99,8 @@ Fornecedores comuns a várias operações:
 - **Finalidade:** identificar o contratante, firmar e executar o contrato, provar o aceite, impedir mais de um teste
   grátis.
 - **Base legal (Política diz):** art. 7º, V; art. 7º, VI; art. 7º, IX (fraude e abuso).
-- **Onde fica:** tabela `cadastro` (workflow 20); Telegram (aviso de venda); Resend (comprovante); execução do n8n (o
-  20 grava as que dão certo, #98).
+- **Onde fica:** tabela `cadastro` (workflow 20); Telegram (aviso de venda); Resend (comprovante); execução do n8n com erro,
+  por 7 dias (desde o #185, nenhum workflow grava as que dão certo; #98).
 - **Prazo:** Política: durante o contrato e, depois, em regra 5 anos. Código: o `cadastro` **nunca é apagado**
   (`rx_clinica_apagar` apaga o resto e mantém o cadastro).
 - **Compartilhamento:** Asaas (C8), Resend, Telegram; BrasilAPI recebe o CNPJ e o CEP digitados (#104).
@@ -177,7 +178,7 @@ Fornecedores comuns a várias operações:
 - **Onde fica:** tabelas `demo_*` no banco de produção (`sql/025`, workflow 42).
 - **Prazo:** nenhum.
 - **Compartilhamento:** nenhum.
-- **Fora do Brasil:** não (a conferir, #105).
+- **Fora do Brasil:** não (conferido em 22/10/2026, #105).
 - **Medidas:** leitura só com a chave sorteada no banco; webhooks só aceitam a origem do site (DEC-050).
 
 ## C12. Avisos internos da equipe RXSync
@@ -224,20 +225,26 @@ Fornecedores comuns a várias operações:
     cadastro.
   - Nada de paciente: as telas de agregados de pacientes (só contagens e médias) ficam desligadas até a análise jurídica
     (DEC-057; ver pontos jurídicos, 16).
+  - **IA da Central** (`sql/061`, workflow 06, DEC-145; desligada até o J-38): a pergunta do Jean (até 500 letras,
+    mascarada) e o que as telas da Central devolvem, já sem o "nunca" (CPF, CNPJ, senhas, chaves, IP, texto das conversas
+    da prospecção e do mini teste; e-mails e números de 8 ou mais dígitos mascarados), vão à OpenAI; as propostas guardam
+    o antes e o depois com o mesmo filtro. Declarada na Política v18 (DEC-144).
 - **Finalidade:** acompanhar e administrar a operação da RXSync; segurança do acesso administrativo (dois fatores e
   registro, Termos, Anexo II, item 7); prova do aceite e do que foi combinado com a clínica (Termos, cláusula 1.3).
 - **Base legal:** a analisar (provavelmente execução de contrato e legítimo interesse, art. 7º, V e IX; para o registro
   de acesso, também o Marco Civil, art. 15, se valer, ponto jurídico 11).
 - **Onde fica:** Postgres da RXSync (tabelas `central_*`, `pedidos_demonstracao`, `indicadores_dia`, `aceites_registro`,
-  `combinados_comerciais`, `central_pedidos_asaas`, `asaas_fotos`, `recursos_liberados`; `sql/027` a `sql/029`); o código de 6 dígitos vai só no chat particular do Jean no Telegram (direto pelo workflow 04, que não
+  `combinados_comerciais`, `central_pedidos_asaas`, `asaas_fotos`, `recursos_liberados`, `central_ia_pedidos`, `central_ia_propostas`; `sql/027` a `sql/029` e `sql/061`); o código de 6 dígitos vai só no chat particular do Jean no Telegram (direto pelo workflow 04, que não
   guarda execuções); avisos de entrada e de edição no Telegram.
 - **Prazo:** registro 12 meses; avisos e falhas 90 dias; pedidos de demonstração 180 dias; indicadores 25 meses;
   sessões 30 dias depois do fim (workflow 03, DEC-053); pedidos ao Asaas 12 meses; foto do Asaas e liberações saem
   quando a clínica fica com os dados apagados; **cópia do aceite e combinados sem prazo automático** (prova do
-  contrato; o prazo, por exemplo o da prescrição, fica para o jurídico).
+  contrato; o prazo, por exemplo o da prescrição, fica para o jurídico); IA da Central: a conversa sai no fim da pergunta
+  (no máximo 10 minutos), as propostas e a pergunta no registro ficam 12 meses.
 - **Compartilhamento:** Telegram (código de entrada e de troca de senha; avisos de entrada, bloqueio e edição);
-  Asaas (os pedidos da Central, pelo workflow 31, com a credencial que já existe); Resend (e-mails à clínica).
-- **Fora do Brasil:** sim (Telegram; o site no GitHub Pages).
+  Asaas (os pedidos da Central, pelo workflow 31, com a credencial que já existe); Resend (e-mails à clínica); OpenAI
+  (IA da Central, sem o "nunca"; o workflow 06 não guarda execuções).
+- **Fora do Brasil:** sim (Telegram; o site no GitHub Pages; OpenAI, pela IA da Central).
 - **Medidas:** dois fatores; sessão sorteada e guardada só como resumo; bloqueio por tentativas; registro de 12 meses;
   o workflow 04 não guarda execuções; página sem scripts de terceiros; nenhuma tela mostra conversa, nome ou telefone de
   paciente; dados sensíveis da clínica numa tela à parte com chave própria; cópia do aceite protegida por gatilho (não

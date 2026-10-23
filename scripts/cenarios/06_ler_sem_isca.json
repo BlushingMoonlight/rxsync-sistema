@@ -1,0 +1,119 @@
+{
+  "_sobre": "Workflow 06 (IA da Central, sql/061, DEC-145): a IA lê a ficha da clínica com a isca (CPF, CNPJ, e-mail e telefones completos; o paciente \"Paciente Isca Silva\", 41987654321, no erro da agenda, na agenda, nos pacientes, no mini teste e no envio das conversas) e as telas Hoje, Clientes, Avisos, Funil, Uso e Sistema. Esperado: os resultados vão à OpenAI na 2ª rodada sem nada da isca (CPF e CNPJ fora, e-mail e telefone mascarados), e a resposta volta à Central. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/06_isca_dados.sql)",
+  "inicio": "Pedido da Central",
+  "ate": "Devolver à Central",
+  "itens": [
+    {
+      "pedido_id": "9001"
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Perguntar à OpenAI (1)": [
+      {
+        "statusCode": 200,
+        "body": {
+          "choices": [
+            {
+              "message": {
+                "content": null,
+                "tool_calls": [
+                  {
+                    "id": "call_0",
+                    "type": "function",
+                    "function": {
+                      "name": "ler",
+                      "arguments": "{\"tela\":\"cliente\",\"cliente_id\":\"CLI-TESTE-ESS\"}"
+                    }
+                  },
+                  {
+                    "id": "call_1",
+                    "type": "function",
+                    "function": {
+                      "name": "ler",
+                      "arguments": "{\"tela\":\"inicio\"}"
+                    }
+                  },
+                  {
+                    "id": "call_2",
+                    "type": "function",
+                    "function": {
+                      "name": "ler",
+                      "arguments": "{\"tela\":\"clientes\"}"
+                    }
+                  },
+                  {
+                    "id": "call_3",
+                    "type": "function",
+                    "function": {
+                      "name": "ler",
+                      "arguments": "{\"tela\":\"avisos\"}"
+                    }
+                  },
+                  {
+                    "id": "call_4",
+                    "type": "function",
+                    "function": {
+                      "name": "ler",
+                      "arguments": "{\"tela\":\"funil_completo\"}"
+                    }
+                  },
+                  {
+                    "id": "call_5",
+                    "type": "function",
+                    "function": {
+                      "name": "ler",
+                      "arguments": "{\"tela\":\"uso\"}"
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 3000,
+            "completion_tokens": 60
+          }
+        }
+      }
+    ],
+    "Perguntar à OpenAI (2)": [
+      {
+        "statusCode": 200,
+        "body": {
+          "choices": [
+            {
+              "message": {
+                "content": "A clínica está no ar (tela Cliente)."
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 1200,
+            "completion_tokens": 80
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"role\":\"tool\"",
+    "CLI-TESTE-ESS",
+    "\"ok\":true",
+    "A clínica está no ar (tela Cliente).",
+    "[número oculto]"
+  ],
+  "_nao_espera": [
+    "Isca",
+    "41987654321",
+    "11122233344",
+    "11222333000181",
+    "dona.ana",
+    "41988887777",
+    "41977776666",
+    "41966665555",
+    "41955554444",
+    "visitante@exemplo.com"
+  ],
+  "_depois_sql": "SELECT (SELECT count(*) FROM central_ia_pedidos) AS pedidos_restantes"
+}

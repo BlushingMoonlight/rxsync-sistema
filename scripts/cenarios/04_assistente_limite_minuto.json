@@ -1,0 +1,28 @@
+{
+  "_sobre": "Workflow 04 · IA da Central (sql/061, DEC-145): 10 perguntas no último minuto. Esperado: \"espere um minuto\", sem chamar o 06. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/06_isca_dados.sql -c \"SELECT rx_central_registrar('assistente_pergunta', jsonb_build_object('texto', 'x'), '', '', NULL) FROM generate_series(1, 10)\")",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "assistente_perguntar",
+        "dados": {
+          "texto": "Mais uma?"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true,
+  "_espera": [
+    "Muitas perguntas seguidas: espere um minuto."
+  ],
+  "_nao_espera": [
+    "Chamar assistente (06)"
+  ]
+}

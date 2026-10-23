@@ -13,8 +13,8 @@
         -300
       ],
       "parameters": {
-        "content": "## Central RXSync (rxsync.com.br/central/)\n\nPainel do administrador. Lista fechada de ações no **Porteiro**; cada ação chama uma função fixa do banco (`rx_central`, `rx_central_preparar`, `rx_central_envio`; `sql/027` e `sql/028`). Nunca SQL montado com o pedido.\n\n**Não guarda execuções** (nem as com erro): passam por aqui senha e códigos.\n\n**Entrada (DEC-062):** e-mail (só o nome de usuário, conferido no banco) + senha + código de 6 dígitos sorteado no banco e mandado pelo nó **Mandar código no Telegram**, DIRETO no chat particular do Jean com o bot (chat fixo no nó, nunca pelo 02 e nunca vindo da página). O código nunca volta para a página. Sem nó TOTP e sem credencial \"TOTP Central\".\n\n**Aba Clientes (sql/029):** edições, recursos, plano, cobrança (pela fila do 31), situação e links. E-mails para a clínica saem pelo nó **Mandar e-mail à clínica** (Resend), sempre para o e-mail do cadastro.\n\n**Prospecção (sql/031):** as ações `prosp_*` vão para a `rx_central` como as outras. Quando o banco devolve `pedido_numero`, o nó **Chamar números (54)** chama o workflow 54 (o único com a chave geral da Evolution), passando só o número do pedido; o QR volta só para a página.\n\nDecisões: DEC-053 a DEC-079. Mapa: `docs/mapa/central.md`.",
-        "height": 420,
+        "content": "## Central RXSync (rxsync.com.br/central/)\n\nPainel do administrador. Lista fechada de ações no **Porteiro**; cada ação chama uma função fixa do banco (`rx_central`, `rx_central_preparar`, `rx_central_envio`; `sql/027` e `sql/028`). Nunca SQL montado com o pedido.\n\n**Não guarda execuções** (nem as com erro): passam por aqui senha e códigos.\n\n**Entrada (DEC-062):** e-mail (só o nome de usuário, conferido no banco) + senha + código de 6 dígitos sorteado no banco e mandado pelo nó **Mandar código no Telegram**, DIRETO no chat particular do Jean com o bot (chat fixo no nó, nunca pelo 02 e nunca vindo da página). O código nunca volta para a página. Sem nó TOTP e sem credencial \"TOTP Central\".\n\n**Aba Clientes (sql/029):** edições, recursos, plano, cobrança (pela fila do 31), situação e links. E-mails para a clínica saem pelo nó **Mandar e-mail à clínica** (Resend), sempre para o e-mail do cadastro.\n\n**Prospecção (sql/031):** as ações `prosp_*` vão para a `rx_central` como as outras. Quando o banco devolve `pedido_numero`, o nó **Chamar números (54)** chama o workflow 54 (o único com a chave geral da Evolution), passando só o número do pedido; o QR volta só para a página.\n\n**IA da Central (sql/061, DEC-145):** `assistente_perguntar` grava a pergunta e um pedido no banco; quando o banco devolve `pedido_assistente`, o nó **Chamar assistente (06)** chama o workflow 06 com só o número do pedido. A resposta e as propostas voltam só para a página (nunca para o Telegram). A proposta só roda por `proposta_confirmar`, pela `rx_central`, com o mesmo nível e as mesmas chaves.\n\nDecisões: DEC-053 a DEC-079, DEC-145. Mapa: `docs/mapa/central.md`.",
+        "height": 560,
         "width": 420,
         "color": 4
       }
@@ -48,7 +48,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "// Central RXSync (sql/027 a sql/031, DEC-053 a DEC-079). Lista FECHADA de ações; cada uma vira uma função fixa do banco.\n// A sessão vem no cabeçalho x-rxsync-sessao (nunca no endereço). Este workflow não guarda execuções (senha e códigos).\nconst h = $json.headers || {};\nconst b = $json.body || {};\nconst acao = String(b.acao || '').trim();\n// MANDA_CODIGO: o banco sorteia um código e o 04 o manda no Telegram (entrar = e-mail + senha; senha_pedir = criar ou\n// trocar a senha). As outras vão direto para rx_central.\nconst MANDA_CODIGO = ['entrar', 'senha_pedir'];\nconst DIRETAS = ['estado', 'entrar_codigo', 'senha_nova', 'config', 'ligar_chave', 'sair', 'sair_todos', 'encerrar_sessao', 'inicio', 'clientes', 'cliente', 'dinheiro', 'uso', 'sistema', 'avisos', 'funil', 'sessoes', 'funil_completo', 'registro', 'chaves_api', 'agregados', 'editar_limites', 'reenviar_onboarding', 'chave_api_criar', 'chave_api_revogar', 'aviso_destino_definir', 'aviso_destino_desligar', 'desfazer',\n  // Aba Clientes (sql/029, DEC-063 a DEC-065)\n  'cliente_sensivel', 'cliente_editar_empresa', 'cliente_editar_assistente', 'cliente_editar_configuracoes', 'cliente_editar_recursos', 'franquia_aviso_registrar', 'recurso_liberar', 'recurso_revogar', 'plano_trocar', 'preco_especial', 'cobranca_proxima_data', 'cobranca_vencimento', 'implantacao_isentar', 'pagamento_receber_dinheiro', 'asaas_foto_atualizar', 'teste_estender', 'cobranca_teste_definir', 'situacao_suspender', 'situacao_reativar', 'situacao_pausar', 'situacao_retomar', 'cancelamento_agendar', 'cancelamento_desfazer', 'link_painel_reenviar', 'link_painel_novo', 'link_conectar_reenviar', 'chave_api_limites',\n  // Marketing › Prospecção (sql/031, DEC-069 a DEC-079). As do motor (leads, buscas, relatório) respondem \"chega no próximo PR\" até o sql/032.\n  'prosp_inicio', 'prosp_objeto', 'prosp_historico', 'prosp_numeros', 'prosp_regras', 'prosp_leads', 'prosp_lead', 'prosp_relatorio', 'prosp_buscas', 'prosp_campanha_salvar', 'prosp_conjunto_salvar', 'prosp_anuncio_salvar', 'prosp_duplicar', 'prosp_ligar', 'prosp_encerrar', 'prosp_apagar_rascunho', 'prosp_numero_criar', 'prosp_numero_qr', 'prosp_numero_situacao', 'prosp_numero_desconectar', 'prosp_numero_apagar', 'prosp_numero_webhook', 'prosp_numero_teto', 'prosp_regra_salvar', 'prosp_regra_ligar', 'prosp_anotar', 'prosp_custos_salvar', 'prosp_relatorio_salvar', 'prosp_buscar_agora', 'prosp_lead_aprovar', 'prosp_leads_aprovar_todos', 'prosp_lead_marcar', 'prosp_lead_nao_contatar', 'prosp_lead_assumir', 'prosp_lead_devolver', 'prosp_exportar',\n  // Públicos da prospecção (sql/036, DEC-088).\n  'prosp_publicos', 'prosp_publico', 'prosp_publico_salvar', 'prosp_publico_renomear', 'prosp_publico_duplicar', 'prosp_publico_buscar', 'prosp_publico_contato_marcar', 'prosp_publico_contatos_lote', 'prosp_publico_arquivar', 'prosp_creditos_teto_salvar',\n  // Aparelho lembrado (sql/048, DEC-109, no lugar do Face ID) e senha de novo no nível 3.\n  'retomar', 'lembranca_usada', 'aparelho_esquecer', 'senha_reconfirmar',\n  // Prompt da prospecção: ver e testar (sql/041, DEC-096).\n  'prosp_prompt_ver', 'prosp_prompt_texto', 'prosp_simular',\n  // Revisar conversas e Sugerir melhorias (sql/043, DEC-098).\n  'prosp_conversas', 'prosp_sugerir',\n  // Marketing › Demonstrações: links de demonstração por clínica (sql/056, DEC-125).\n  'dem_lista', 'dem_link', 'dem_visita', 'dem_criar', 'dem_editar', 'dem_desativar', 'dem_reativar', 'dem_ver', 'dem_apagar',\n  // Conversas da clínica para o e-mail do cadastro (sql/059, DEC-131).\n  'conversas_enviar',\n  // Ficha da clínica › Histórico do painel (sql/060, #184).\n  'cliente_painel_historico'];\nconst recusa = m => [{ json: { caminho: 'recusar', r: { resposta: { ok: false, mensagem: m } } } }];\nif (h['x-rxsync-origem'] !== 'rxsync-site-2026') return recusa('Requisição não reconhecida.');\nif (![...MANDA_CODIGO, ...DIRETAS].includes(acao)) return recusa('Ação inválida.');\nconst dados = (b.dados && typeof b.dados === 'object' && !Array.isArray(b.dados)) ? { ...b.dados } : {};\n// Chave que começa com \"_\" nunca vem da página: sai (DEC-095; hoje nenhum nó do 04 põe uma).\nfor (const k of Object.keys(dados)) if (k.startsWith('_')) delete dados[k];\n// Edição da assistente pode levar textos grandes (informações extras até 20.000 letras).\nif (JSON.stringify(dados).length > 24000) return recusa('Pedido grande demais.');\nconst sessao = String(h['x-rxsync-sessao'] || '').trim().toLowerCase();\nif (sessao && !/^[0-9a-f]{64}$/.test(sessao)) return recusa('Sessão inválida. Entre de novo.');\n// IP de quem chamou (o proxy do servidor põe nos cabeçalhos) e aparelho resumido. O iPad se apresenta como Mac no\n// Safari; a página manda a dica x-rxsync-aparelho (iPad, iPhone, Mac...), conferida contra uma lista.\nconst ip = String(h['x-real-ip'] || String(h['x-forwarded-for'] || '').split(',')[0] || '').trim().slice(0, 45);\nconst ua = String(h['user-agent'] || '');\nconst dica = String(h['x-rxsync-aparelho'] || '');\nconst APARELHOS = ['iPad', 'iPhone', 'Mac', 'Android', 'Windows', 'Linux'];\nconst aparelho = APARELHOS.includes(dica) ? dica : /iPad/.test(ua) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android'\n  : /Macintosh/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : 'outro';\nconst nav = /CriOS|Chrome\\//.test(ua) ? 'Chrome' : /FxiOS|Firefox\\//.test(ua) ? 'Firefox' : /EdgiOS|Edg\\//.test(ua) ? 'Edge' : /Safari\\//.test(ua) ? 'Safari' : 'navegador ?';\nconst app = h['x-rxsync-app'] === 'sim' ? ' (app)' : '';\nreturn [{ json: { caminho: MANDA_CODIGO.includes(acao) ? 'codigo' : 'direto', acao, sessao, dados, ip, nav: aparelho + ' · ' + nav + app } }];"
+        "jsCode": "// Central RXSync (sql/027 a sql/031, DEC-053 a DEC-079). Lista FECHADA de ações; cada uma vira uma função fixa do banco.\n// A sessão vem no cabeçalho x-rxsync-sessao (nunca no endereço). Este workflow não guarda execuções (senha e códigos).\nconst h = $json.headers || {};\nconst b = $json.body || {};\nconst acao = String(b.acao || '').trim();\n// MANDA_CODIGO: o banco sorteia um código e o 04 o manda no Telegram (entrar = e-mail + senha; senha_pedir = criar ou\n// trocar a senha). As outras vão direto para rx_central.\nconst MANDA_CODIGO = ['entrar', 'senha_pedir'];\nconst DIRETAS = ['estado', 'entrar_codigo', 'senha_nova', 'config', 'ligar_chave', 'sair', 'sair_todos', 'encerrar_sessao', 'inicio', 'clientes', 'cliente', 'dinheiro', 'uso', 'sistema', 'avisos', 'funil', 'sessoes', 'funil_completo', 'registro', 'chaves_api', 'agregados', 'editar_limites', 'reenviar_onboarding', 'chave_api_criar', 'chave_api_revogar', 'aviso_destino_definir', 'aviso_destino_desligar', 'desfazer',\n  // Aba Clientes (sql/029, DEC-063 a DEC-065)\n  'cliente_sensivel', 'cliente_editar_empresa', 'cliente_editar_assistente', 'cliente_editar_configuracoes', 'cliente_editar_recursos', 'franquia_aviso_registrar', 'recurso_liberar', 'recurso_revogar', 'plano_trocar', 'preco_especial', 'cobranca_proxima_data', 'cobranca_vencimento', 'implantacao_isentar', 'pagamento_receber_dinheiro', 'asaas_foto_atualizar', 'teste_estender', 'cobranca_teste_definir', 'situacao_suspender', 'situacao_reativar', 'situacao_pausar', 'situacao_retomar', 'cancelamento_agendar', 'cancelamento_desfazer', 'link_painel_reenviar', 'link_painel_novo', 'link_conectar_reenviar', 'chave_api_limites',\n  // Marketing › Prospecção (sql/031, DEC-069 a DEC-079). As do motor (leads, buscas, relatório) respondem \"chega no próximo PR\" até o sql/032.\n  'prosp_inicio', 'prosp_objeto', 'prosp_historico', 'prosp_numeros', 'prosp_regras', 'prosp_leads', 'prosp_lead', 'prosp_relatorio', 'prosp_buscas', 'prosp_campanha_salvar', 'prosp_conjunto_salvar', 'prosp_anuncio_salvar', 'prosp_duplicar', 'prosp_ligar', 'prosp_encerrar', 'prosp_apagar_rascunho', 'prosp_numero_criar', 'prosp_numero_qr', 'prosp_numero_situacao', 'prosp_numero_desconectar', 'prosp_numero_apagar', 'prosp_numero_webhook', 'prosp_numero_teto', 'prosp_regra_salvar', 'prosp_regra_ligar', 'prosp_anotar', 'prosp_custos_salvar', 'prosp_relatorio_salvar', 'prosp_buscar_agora', 'prosp_lead_aprovar', 'prosp_leads_aprovar_todos', 'prosp_lead_marcar', 'prosp_lead_nao_contatar', 'prosp_lead_assumir', 'prosp_lead_devolver', 'prosp_exportar',\n  // Públicos da prospecção (sql/036, DEC-088).\n  'prosp_publicos', 'prosp_publico', 'prosp_publico_salvar', 'prosp_publico_renomear', 'prosp_publico_duplicar', 'prosp_publico_buscar', 'prosp_publico_contato_marcar', 'prosp_publico_contatos_lote', 'prosp_publico_arquivar', 'prosp_creditos_teto_salvar',\n  // Aparelho lembrado (sql/048, DEC-109, no lugar do Face ID) e senha de novo no nível 3.\n  'retomar', 'lembranca_usada', 'aparelho_esquecer', 'senha_reconfirmar',\n  // Prompt da prospecção: ver e testar (sql/041, DEC-096).\n  'prosp_prompt_ver', 'prosp_prompt_texto', 'prosp_simular',\n  // Revisar conversas e Sugerir melhorias (sql/043, DEC-098).\n  'prosp_conversas', 'prosp_sugerir',\n  // Marketing › Demonstrações: links de demonstração por clínica (sql/056, DEC-125).\n  'dem_lista', 'dem_link', 'dem_visita', 'dem_criar', 'dem_editar', 'dem_desativar', 'dem_reativar', 'dem_ver', 'dem_apagar',\n  // Conversas da clínica para o e-mail do cadastro (sql/059, DEC-131).\n  'conversas_enviar',\n  // Ficha da clínica › Histórico do painel (sql/060, #184).\n  'cliente_painel_historico',\n  // IA da Central e Análise › Métricas (sql/061, DEC-145 e DEC-146): vão à rx_central_ia, não à rx_central.\n  'assistente_perguntar', 'proposta_ver', 'proposta_confirmar', 'proposta_descartar', 'metricas'];\nconst recusa = m => [{ json: { caminho: 'recusar', r: { resposta: { ok: false, mensagem: m } } } }];\nif (h['x-rxsync-origem'] !== 'rxsync-site-2026') return recusa('Requisição não reconhecida.');\nif (![...MANDA_CODIGO, ...DIRETAS].includes(acao)) return recusa('Ação inválida.');\nconst dados = (b.dados && typeof b.dados === 'object' && !Array.isArray(b.dados)) ? { ...b.dados } : {};\n// Chave que começa com \"_\" nunca vem da página: sai (DEC-095; hoje nenhum nó do 04 põe uma).\nfor (const k of Object.keys(dados)) if (k.startsWith('_')) delete dados[k];\n// Edição da assistente pode levar textos grandes (informações extras até 20.000 letras).\nif (JSON.stringify(dados).length > 24000) return recusa('Pedido grande demais.');\nconst sessao = String(h['x-rxsync-sessao'] || '').trim().toLowerCase();\nif (sessao && !/^[0-9a-f]{64}$/.test(sessao)) return recusa('Sessão inválida. Entre de novo.');\n// IP de quem chamou (o proxy do servidor põe nos cabeçalhos) e aparelho resumido. O iPad se apresenta como Mac no\n// Safari; a página manda a dica x-rxsync-aparelho (iPad, iPhone, Mac...), conferida contra uma lista.\nconst ip = String(h['x-real-ip'] || String(h['x-forwarded-for'] || '').split(',')[0] || '').trim().slice(0, 45);\nconst ua = String(h['user-agent'] || '');\nconst dica = String(h['x-rxsync-aparelho'] || '');\nconst APARELHOS = ['iPad', 'iPhone', 'Mac', 'Android', 'Windows', 'Linux'];\nconst aparelho = APARELHOS.includes(dica) ? dica : /iPad/.test(ua) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android'\n  : /Macintosh/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : 'outro';\nconst nav = /CriOS|Chrome\\//.test(ua) ? 'Chrome' : /FxiOS|Firefox\\//.test(ua) ? 'Firefox' : /EdgiOS|Edg\\//.test(ua) ? 'Edge' : /Safari\\//.test(ua) ? 'Safari' : 'navegador ?';\nconst app = h['x-rxsync-app'] === 'sim' ? ' (app)' : '';\nreturn [{ json: { caminho: MANDA_CODIGO.includes(acao) ? 'codigo' : 'direto', acao, sessao, dados, ip, nav: aparelho + ' · ' + nav + app } }];"
       }
     },
     {
@@ -152,7 +152,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Ações que não mandam código (estado, código digitado, senha nova, telas, edições, chaves, sair, aba Clientes). Função fixa: rx_central (sql/029).\nSELECT rx_central($1::text, $2::text, $3::jsonb, $4::text, $5::text) AS r;",
+        "query": "-- Ações que não mandam código (estado, código digitado, senha nova, telas, edições, chaves, sair, aba Clientes). Função fixa: rx_central (sql/029).\n-- A IA da Central, as Métricas e a chave tela_assistente (sql/061, DEC-145 e DEC-146) vão à rx_central_ia, com a mesma sessão.\nSELECT CASE WHEN $1::text IN ('assistente_perguntar', 'proposta_ver', 'proposta_confirmar', 'proposta_descartar', 'metricas')\n              OR ($1::text = 'ligar_chave' AND $3::jsonb->>'chave' = 'tela_assistente')\n            THEN rx_central_ia($1::text, $2::text, $3::jsonb, $4::text, $5::text)\n            ELSE rx_central($1::text, $2::text, $3::jsonb, $4::text, $5::text) END AS r;",
         "options": {
           "queryReplacement": "={{ [ $json.acao, $json.sessao, JSON.stringify($json.dados), $json.ip, $json.nav ] }}"
         }
@@ -540,7 +540,7 @@
       "typeVersion": 2.2,
       "position": [
         1460,
-        200
+        420
       ],
       "parameters": {
         "conditions": {
@@ -702,6 +702,90 @@
       "parameters": {
         "jsCode": "// Volta para a resposta do banco com o que o 53 devolveu: o diagnóstico, as sugestões e o texto novo. Nada disso vai para o\n// Telegram ou fica guardado; o Jean revisa e, se quiser, salva no editor da campanha (versão nova).\nconst r = { ...($('Executar ação').first().json.r || {}) };\nconst s = $json || {};\ndelete r.pedido_sugestao;\nif (s.error || s.ok !== true) r.resposta = { ...(r.resposta || {}), ok: false, mensagem: s.mensagem || 'A IA não respondeu. Tente de novo em instantes.' };\nelse r.resposta = { ...(r.resposta || {}), diagnostico: String(s.diagnostico || ''), sugestoes: Array.isArray(s.sugestoes) ? s.sugestoes : [],\n  texto_novo: String(s.texto_novo || ''), aviso: s.aviso || null, conversas: Number(s.conversas) || 0 };\nreturn [{ json: { r } }];"
       }
+    },
+    {
+      "id": "2f02ff2a-743c-46a7-8ae7-c3817c6f9f82",
+      "name": "Tem pergunta ao assistente?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1360,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e8d6ea2e-7c22-4558-a2e5-e4fc3eb71d29",
+              "leftValue": "={{ !!String(($json.r && $json.r.pedido_assistente) || '') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "6354a4ee-c88c-4343-a35f-0cc8b17dbeae",
+      "name": "Montar pedido do assistente",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        1200
+      ],
+      "parameters": {
+        "jsCode": "// IA da Central (sql/061, DEC-145): para o 06 vai SÓ o número do pedido que o banco montou (a pergunta e a sessão ficam\n// no banco e o pedido sai quando o 06 termina).\nreturn [{ json: { pedido_id: String($json.r.pedido_assistente).replace(/\\D/g, '') } }];"
+      }
+    },
+    {
+      "id": "94e88b68-420e-4101-9f1f-f8d8a32bb05f",
+      "name": "Chamar assistente (06)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.1,
+      "onError": "continueRegularOutput",
+      "position": [
+        1900,
+        1200
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "nome:06 - Sistema - Assistente da Central"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "2c6d5000-b225-46a6-ad28-81ae008390bb",
+      "name": "Depois do assistente",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2120,
+        1200
+      ],
+      "parameters": {
+        "jsCode": "// Volta para a resposta do banco com o que o 06 devolveu: o texto (já mascarado pelo banco) e as propostas, só para a\n// página. Nada disso vai para o Telegram. Se o 06 parou com erro, o 01 já avisou (só o tipo do erro) e a página recebe\n// \"não respondeu agora\".\nconst r = { ...($('Executar ação').first().json.r || {}) };\nconst s = $json || {};\ndelete r.pedido_assistente;\nif (s.error || s.ok !== true) r.resposta = { ...(r.resposta || {}), ok: false, mensagem: (!s.error && s.mensagem) || 'O assistente não respondeu agora. Tente de novo em instantes.' };\nelse r.resposta = { ...(r.resposta || {}), ok: true, texto: String(s.texto || ''), propostas: Array.isArray(s.propostas) ? s.propostas : [],\n  tokens_entrada: Number(s.tokens_entrada) || 0, tokens_saida: Number(s.tokens_saida) || 0 };\nreturn [{ json: { r } }];"
+      }
     }
   ],
   "connections": {
@@ -756,7 +840,7 @@
       "main": [
         [
           {
-            "node": "Tem simulação?",
+            "node": "Tem pergunta ao assistente?",
             "type": "main",
             "index": 0
           }
@@ -1037,6 +1121,57 @@
       ]
     },
     "Depois da sugestão": {
+      "main": [
+        [
+          {
+            "node": "Tem e-mail para a clínica?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem pergunta ao assistente?": {
+      "main": [
+        [
+          {
+            "node": "Montar pedido do assistente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tem simulação?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar pedido do assistente": {
+      "main": [
+        [
+          {
+            "node": "Chamar assistente (06)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chamar assistente (06)": {
+      "main": [
+        [
+          {
+            "node": "Depois do assistente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Depois do assistente": {
       "main": [
         [
           {

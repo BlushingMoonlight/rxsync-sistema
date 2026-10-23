@@ -1,0 +1,28 @@
+{
+  "_sobre": "Workflow 04 · IA da Central (sql/061, DEC-145): confirmar uma proposta de mais de 30 minutos. Esperado: \"já foi vencida\", nada roda. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/06_isca_dados.sql -c \"SELECT rx_central_ia_propor(9001, 'situacao_pausar', jsonb_build_object('cliente_id', 'CLI-TESTE-ESS'), 'Proposta de teste')\" -c \"UPDATE central_ia_propostas SET vence_em = now() - interval '1 minute'\")",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "proposta_confirmar",
+        "dados": {
+          "proposta_id": "1",
+          "confirmacao": "CONFIRMAR"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true,
+  "_espera": [
+    "Esta proposta já foi vencida",
+    "\"ativo\":\"SIM\""
+  ],
+  "_depois_sql": "SELECT ativo FROM cadastro WHERE cliente_id = 'CLI-TESTE-ESS'"
+}

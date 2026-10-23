@@ -384,16 +384,13 @@ e depois o sinal de vida só no banco (a página mostra desde o `rxsync` #48, DE
 23. **Envio incerto para o lead** (DEC-132). Quando a Evolution não responde, o lead não recebe mais nada sozinho (nem
     follow-up): pode ter recebido a mensagem, e mandar de novo seria a segunda. O Jean confere no celular do número e
     segue a conversa por lá, se for o caso. É raro (o tempo de espera do envio é de 20 segundos).
-24. **"Fora da saúde" na lista do público** (DEC-133). Os contatos já guardados que são de fora da saúde aparecem com a
-    situação `fora_da_saude` e contam como bloqueados, mas o filtro "Bloqueados" da tela e o "pôr de volta" em lote
-    ainda não os conhecem (a `rx_central_prosp_publicos` não foi copiada no 058). O envio confere de novo e descarta.
-    A tela ganha o nome da situação no PR 2 (site).
-25. **A lista "fora da saúde" é por palavras.** Pega os nomes e categorias comuns (salão, barbearia, manicure, estúdio de
+24. **A lista "fora da saúde" é por palavras.** Pega os nomes e categorias comuns (salão, barbearia, manicure, estúdio de
     beleza, tatuagem, pet shop…); um negócio de nome neutro e categoria vaga pode passar. Estética e depilação ficam
     dentro (muitas são clínicas).
 
 Saíram da lista em 22/10/2026 (`sql/058`, DEC-132 e DEC-133): a auditoria "pente fino" de 19/10 (#157, M-01 a M-04, M-06
-e M-08; #162, M-05, M-07, M-09 e M-10) e o escopo amplo (#149).
+e M-08; #162, M-05, M-07, M-09 e M-10) e o escopo amplo (#149). Saiu em 23/10/2026 (`sql/061`, N-27): o "fora da saúde"
+no filtro "Bloqueados" e no "pôr de volta" em lote dos públicos (o servidor agora os conhece).
 
 ## Decisões
 
@@ -426,3 +423,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-125](../decisoes.md#dec-125) · Demonstração por link: uma demonstração genérica com o nome da clínica, o uso registrado e o Telegram com a clínica
 - [DEC-132](../decisoes.md#dec-132) · Prospecção: o SAIR que sempre vale, um envio por vez, a IA que não responde depois do SAIR e a classificação sem inventar
 - [DEC-133](../decisoes.md#dec-133) · Prospecção só na saúde (sem salões)
+- [DEC-147](../decisoes.md#dec-147) · Ficha da clínica: a pausa feita pelo painel e os envios das conversas; "fora da saúde" no filtro e no lote dos públicos

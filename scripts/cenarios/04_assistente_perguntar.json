@@ -1,0 +1,56 @@
+{
+  "_sobre": "Workflow 04 · IA da Central (sql/061, DEC-145): pergunta com CPF e telefone digitados pelo Jean. Esperado: o 06 é chamado e a resposta volta só para a página; o registro guarda a pergunta mascarada (sem a resposta) com \"via: assistente\"; nada no Telegram. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/06_isca_dados.sql)",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "assistente_perguntar",
+        "dados": {
+          "texto": "Qual clínica tem o CPF 111.222.333-44 e o telefone 41987654321?",
+          "historico": [
+            {
+              "papel": "jean",
+              "texto": "Oi"
+            },
+            {
+              "papel": "assistente",
+              "texto": "Oi, Jean."
+            }
+          ]
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true,
+  "simular": {
+    "Chamar assistente (06)": [
+      {
+        "ok": true,
+        "texto": "Não mostro CPF nem telefone completo.",
+        "propostas": []
+      }
+    ]
+  },
+  "_espera": [
+    "Caminho: Webhook (central)",
+    "Chamar assistente (06)",
+    "\"texto\":\"Não mostro CPF nem telefone completo.\"",
+    "[número oculto]",
+    "\"via\":\"assistente\"",
+    "\"pedidos\":\"1\""
+  ],
+  "_nao_espera": [
+    "111.222.333-44",
+    "41987654321",
+    "Avisar no Telegram →",
+    "Não mostro CPF nem telefone completo.\\\""
+  ],
+  "_depois_sql": "SELECT (SELECT detalhe->>'texto' FROM central_registro WHERE evento = 'assistente_pergunta') AS pergunta, (SELECT detalhe->>'via' FROM central_registro WHERE evento = 'assistente_pergunta') AS via, (SELECT count(*) FROM central_ia_pedidos WHERE id <> 9001) AS pedidos"
+}

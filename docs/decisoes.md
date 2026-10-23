@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-144**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-148**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -107,7 +107,11 @@ correspondente.
 | [DEC-140](#dec-140) | Regras repetidas: nome com acento continua (P5), intervalo de 90 s num lugar só e as cópias conferidas pelo `verificar.mjs` | vigente | #82 |
 | [DEC-141](#dec-141) | Publicação: o último commit publicado com sucesso no banco e só os SQL que faltam | vigente | #144 |
 | [DEC-142](#dec-142) | Miúdos: o 10 segue com o banco fora na assinatura, o "agora" fixo nos cenários do 25 e só a v6 dos Termos | vigente | #169 |
-| [DEC-143](#dec-143) | Política de Privacidade v18: o que muda (prospecção só na saúde, prazos novos, Telegram sem dados, fornecedores e só promessas com prova) e quando vale | vigente (aplicada no PR 2, `rxsync`) | #158, #149, #99, #98, #101 |
+| [DEC-143](#dec-143) | Política de Privacidade v18: o que muda (prospecção só na saúde, prazos novos, Telegram sem dados, fornecedores e só promessas com prova) e quando vale | vigente (completada pela DEC-144) | #158, #149, #99, #98, #101 |
+| [DEC-144](#dec-144) | Política v18 também declara a IA da Central, tira o backup da seção 8 e cita o recebimento de e-mails pelo Resend | vigente | — |
+| [DEC-145](#dec-145) | IA da Central: o banco conduz a conversa e roda as ferramentas, filtro do "nunca" na leitura e na proposta, nada muda sem o Confirmar | vigente | #186 |
+| [DEC-146](#dec-146) | Análise › Métricas: as 8 métricas, o MRR com o anual à vista dividido por 12 e o "Custo de IA (Central e prospecção)" | vigente | — |
+| [DEC-147](#dec-147) | Ficha da clínica na Central: a pausa feita pelo painel e os envios das conversas; "fora da saúde" no filtro e no lote dos públicos | vigente | N-23, N-27 |
 | **Documentos legais, preços e projetos** | | | |
 | [DEC-047](#dec-047) | Como mudar a Política e os Termos | vigente (completada pela DEC-107) | L1, L2, L3, A13 |
 | [DEC-107](#dec-107) | Termos novos para quem já é cliente: aceite no painel, com data e IP | vigente (completada pela DEC-113) | #74 |
@@ -1100,7 +1104,8 @@ Onde foi parar cada código usado antes deste registro.
 - **Decisão:**
   - o registro de uso da demonstração do Dr. André fica em tabelas e funções com o prefixo `demo_` (`sql/025`) e num
     workflow separado (42), sem tocar em nenhum outro;
-  - a chave de leitura é sorteada no banco; os webhooks só aceitam a origem `https://rxsync.com.br`;
+  - a chave de leitura é sorteada no banco; os webhooks só aceitam a origem `https://rxsync.com.br` (um filtro de robôs
+    simples: a origem não prova nada, W-07; a proteção são os limites no banco, `sql/059`);
   - tudo pode ser removido de uma vez (passo a passo no PR #59).
 - **Por quê:** a demonstração é temporária e de outro projeto.
 - **Descartado:** não registrado.
@@ -3352,10 +3357,116 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Por quê:** cada mudança do PR 1 que toca dado pessoal precisa estar na Política (DEC-083: cada promessa vira trava, e
   cada trava nova vira texto).
 - **Descartado:** uma v18 só depois da IA da Central (os prazos novos já valem com o Merge do PR 1).
-- **Situação:** vigente; aplicada no PR 2 (`rxsync`). Ordem do Merge: PR 1 (`rxsync-sistema`), publicação verde, PR 2.
+- **Situação:** vigente; aplicada no PR 2 (`rxsync` #76, Merge em 22/10/2026, vigente em 23/10/2026). Completada pela DEC-144.
 - **Código antigo:** —
 - **Origem:** respostas do Jean de 22/10/2026 (perguntas 3, 8, 9, 10, 11, 12, 13 e 21); #158 (N-13), #149, #99, #98, #101.
 - **Mapa:** [site](mapa/site.md)
+
+### DEC-144
+**Política v18 também declara a IA da Central, tira o backup da seção 8 e cita o recebimento de e-mails pelo Resend**
+- **Data:** 22/10/2026 (aplicada no `rxsync` #76); registrada em 23/10/2026.
+- **Decisão:** a Política v18 (`rxsync` #76) diz, além do que a DEC-143 lista:
+  - **IA da Central** (seções 3, 5, 6 e 8): a assistente de IA da Central RXSync, ferramenta interna da equipe, lê o que a
+    Central já mostra sobre as clínicas clientes, os pedidos de demonstração e os contatos da prospecção (forma ampla);
+    **nunca** CPF, CNPJ, senhas, chaves de acesso, dados de pacientes, nem o texto das conversas da prospecção e do teste ao
+    vivo do site; só sugere e prepara (toda mudança depende da confirmação de uma pessoa); cada pergunta (até 500
+    caracteres, sem a resposta) fica 12 meses. Base legal: legítimo interesse e execução de contrato. A IA em si é a DEC-145;
+  - **backup** (N-19): sai também a linha "Cópias de segurança (backup)" da seção 8, como as promessas da seção 10 (N-07);
+  - **Resend** (N-22): também recebe os e-mails enviados às caixas da RXSync (workflow 41);
+  - **Telegram** (N-21): a exceção da DEC-123 (nome, telefone e motivo do paciente quando o aviso de urgência não chega à
+    clínica) fica escrita na seção 6 e no e-mail aos clientes (J-35);
+  - **demonstração do projeto sob medida** (a do Dr. André): descrita sem o nome do cliente (seções 3, 8 e 9).
+- **Por quê:** cruzamento de 22/10/2026 (N-19 a N-22): a v18 precisava cobrir a IA da Central antes de ela ligar (#186,
+  seção 3) e só dizer o que existe.
+- **Descartado:** uma v19 só para a IA da Central (a v18 já estava aberta).
+- **Situação:** vigente. Completa a DEC-143.
+- **Código antigo:** —
+- **Origem:** respostas do Jean de 22/10/2026 (plano do PR 2); [cruzamento de 22/10](auditorias/2026-10-22-cruzamento.md).
+- **Mapa:** [site](mapa/site.md), [funcionalidades](mapa/funcionalidades.md)
+
+---
+
+### DEC-145
+**IA da Central: o banco conduz a conversa e roda as ferramentas, filtro do "nunca" na leitura e na proposta, nada muda sem o Confirmar**
+- **Data:** 23/10/2026.
+- **Decisão:**
+  - **Onde roda:** workflow 06 (novo), chamado só pelo 04 com o número do pedido. O banco monta cada pedido à OpenAI
+    (`rx_central_ia_pegar`: o modelo do 10 e do 13, o prompt e as duas ferramentas) e roda as ferramentas
+    (`rx_central_ia_passo`) com a sessão guardada no pedido, nunca vinda da IA. Até 4 rodadas; na 4ª, sem ferramentas.
+  - **Ferramentas:** `ler` (as telas da lista `rx_central_ia_leituras`, com as mesmas chaves `tela_*`) e `propor` (as
+    ações da `rx_central_niveis`, menos as de fora). Ficam de fora: segurança (sessões, aparelhos, registro de acessos,
+    senha), os números da prospecção, as chaves da API e os destinos de aviso, os dados da empresa (CPF, CNPJ, e-mail), os
+    links do painel, a clínica de teste da cobrança, exportar, o que já é IA (simular e sugerir) e o histórico do painel.
+  - **Filtro do "nunca"** (`rx_central_ia_limpar`), igual na leitura e na proposta: saem as chaves de CPF, CNPJ, senhas,
+    tokens, segredos, IP, sessões, erros, textos de conversa, links e anotações; em todo texto que sobra, e-mail vira
+    `a•••@dominio` e sequência de 8 ou mais dígitos (telefone, CPF, CNPJ) vira `[número oculto]`. O antes e o depois de
+    uma proposta passam pelo mesmo filtro, e é assim que ficam guardados. A pergunta, o histórico e a resposta da IA
+    também saem mascarados.
+  - **Proposta nunca executa:** o banco calcula o antes, guarda a proposta (vence em 30 minutos) e só a roda pelo
+    `proposta_confirmar`, que chama a `rx_central` como o botão (mesmo nível e mesmas chaves, DEC-085), com o Confirmar
+    (no nível 3, o nome). Proposta com uma chave do "nunca" ou com um valor mascarado é recusada. O registro da ação
+    leva `via: assistente` e o número da proposta.
+  - **Chaves:** a IA só propõe ligar ou desligar as chaves de uma lista do que pode (`rx_central_ia_chaves`: as telas
+    comuns, as edições cujas ações ela pode propor e as da prospecção e da demonstração). Ficam fora as de segurança, dos
+    dados protegidos, dos pacientes e da clínica de teste da cobrança (`tela_cliente_sensivel`, `tela_cliente_completa`,
+    `tela_cliente_asaas`, `tela_registro`, `tela_sessoes`, `tela_chaves_api`, `tela_agregados_pacientes`,
+    `painel_link_antigo`, `chatwoot_webhook_modo`, `asaas_ambiente`, `cobranca_teste_cliente`), as do próprio assistente,
+    a `prosp_ia`, as "só por SQL" e toda chave nova até um SQL a pôr na lista (ajuste do Jean na revisão do #187).
+  - **Limites:** 100 perguntas por dia, 10 por minuto, 5 propostas por pergunta e 30 por dia.
+  - **Registro:** cada pergunta (até 500 letras, mascarada, sem a resposta), os tokens e as rodadas no `central_registro`
+    (`assistente_pergunta`), 12 meses.
+  - **Falha:** a página recebe "não respondeu agora"; o 06 para pelo 01 com **só o tipo do erro** (ex.: "openai 500"),
+    nunca a pergunta. O 06 não guarda execuções.
+  - **Chaves:** `assistente_politica` = SIM (só por SQL, a v18 no ar); `tela_assistente` = NAO até o Jean ligar (nível 2,
+    J-38), e só liga com a `assistente_politica`.
+- **Por quê:** #186, seção 3, e os ajustes do Jean de 23/10/2026 (nada do "nunca" volta à IA por uma proposta; o aviso de
+  falha só com o tipo do erro).
+- **Descartado:** o nó "Agente" do n8n com ferramentas de Postgres (a sessão e a lista de ações ficariam no workflow, e o
+  `verificar.mjs` não teria como conferir o filtro); copiar a `rx_central` inteira para a IA.
+- **Situação:** vigente. A tela (o assistente ao lado e as propostas com "Confirmar") vem no PR 4 (`rxsync`).
+- **Código antigo:** —
+- **Origem:** #186; plano do PR 3 (23/10/2026); `sql/061`.
+- **Mapa:** [central](mapa/central.md), [sistema](mapa/sistema.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
+
+---
+
+### DEC-146
+**Análise › Métricas: as 8 métricas, o MRR com o anual à vista dividido por 12 e o "Custo de IA (Central e prospecção)"**
+- **Data:** 23/10/2026.
+- **Decisão:** a leitura `metricas` (chave `tela_metricas`, começa NAO) devolve:
+  - MRR (mensal, anual parcelado e anual à vista dividido por 12; clínicas contratadas e no ar, sem a interna), pela
+    `rx_central_valor_mes`;
+  - pagantes no ar e ticket médio;
+  - cancelamentos do mês (clínicas e receita perdida);
+  - conversão de teste em contrato (90 dias) e dias até o go-live (média de 90 dias);
+  - **"Custo de IA (Central e prospecção)"**: tokens da Central e da prospecção vezes o preço por mil tokens de
+    Prospecção › Custos (J-37). A tela diz que o atendimento das clínicas não entra, porque o banco só conta as
+    mensagens, e mostra ao lado o total de mensagens do atendimento no mês (`uso_mensagens`);
+  - uso da IA da Central (perguntas, propostas e confirmadas no mês).
+- **Por quê:** resposta do Jean de 23/10/2026 (pergunta 1 do plano do PR 3).
+- **Descartado:** CAC e LTV (o banco não tem os custos de marketing).
+- **Situação:** vigente. A tela vem no PR 4 (`rxsync`).
+- **Código antigo:** —
+- **Origem:** plano do PR 3 (23/10/2026); `sql/061`.
+- **Mapa:** [central](mapa/central.md), [funcionalidades](mapa/funcionalidades.md)
+
+---
+
+### DEC-147
+**Ficha da clínica na Central: a pausa feita pelo painel e os envios das conversas; "fora da saúde" no filtro e no lote dos públicos**
+- **Data:** 23/10/2026.
+- **Decisão:**
+  - a ficha da clínica (`rx_central_tela_cliente`) passa a trazer `pausa_painel` (quando e o papel de quem pausou pelo
+    painel, dono ou equipe, sem o e-mail) e `conversas_envios` (os 5 pedidos mais recentes: data, situação, quantidade
+    de mensagens e erro) (N-23);
+  - nos públicos da prospecção, o filtro "Bloqueados" e o "pôr de volta" em lote conhecem o "fora da saúde" (N-27), como
+    já conheciam o "não contatar", os clientes, as demonstrações e os órgãos públicos.
+- **Por quê:** cruzamentos de 22 e 23/10/2026; o Jean decidiu pôr os dois no `sql/061`.
+- **Descartado:** um PR só para cada um.
+- **Situação:** vigente. A ficha mostra os dois campos no PR 4 (`rxsync`).
+- **Código antigo:** N-23, N-27
+- **Origem:** [cruzamento de 22/10](auditorias/2026-10-22-cruzamento.md); `sql/061`.
+- **Mapa:** [central](mapa/central.md), [marketing](mapa/marketing.md)
 
 ---
 
