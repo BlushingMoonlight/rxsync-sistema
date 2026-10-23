@@ -12,7 +12,8 @@
 --   5) as tabelas central_ia_pedidos (a pergunta em andamento, 10 minutos) e central_ia_propostas (12 meses) e as chaves
 --      assistente_politica (SIM, só por SQL), tela_assistente e tela_metricas (NAO);
 --   6) o que a IA lê (rx_central_ia_leituras, rx_central_ia_ler) e o que ela pode propor (rx_central_ia_acoes,
---      rx_central_ia_antes, rx_central_ia_propor: o banco calcula o antes e o depois e nunca executa);
+--      rx_central_ia_chaves: a lista das chaves que ela pode propor ligar ou desligar; rx_central_ia_antes,
+--      rx_central_ia_propor: o banco calcula o antes e o depois e nunca executa);
 --   7) a conversa com a OpenAI que o workflow 06 conduz (rx_central_ia_pegar, rx_central_ia_passo, rx_central_ia_fim): as
 --      ferramentas rodam aqui, com a sessão do pedido, e só o resultado limpo volta à IA;
 --   8) Análise › Métricas (DEC-146): rx_central_metricas, as 8 métricas;
@@ -421,6 +422,20 @@ CREATE OR REPLACE FUNCTION rx_central_ia_acoes() RETURNS text[] LANGUAGE sql STA
                 ORDER BY k) || ARRAY['ligar_chave'];
 $$;
 
+-- As chaves que a IA pode propor ligar ou desligar (lista do que PODE, não do que não pode): as telas comuns, as edições
+-- cujas ações ela pode propor e as da prospecção e da demonstração. Ficam fora (#186: segurança, dados protegidos,
+-- pacientes e a clínica de teste da cobrança) tela_cliente_sensivel, tela_cliente_completa, tela_cliente_asaas,
+-- tela_registro, tela_sessoes, tela_chaves_api, tela_agregados_pacientes, painel_link_antigo, chatwoot_webhook_modo,
+-- asaas_ambiente, cobranca_teste_cliente, as do próprio assistente, prosp_ia, as "só por SQL" e toda chave nova até
+-- entrar aqui num SQL.
+CREATE OR REPLACE FUNCTION rx_central_ia_chaves() RETURNS text[] LANGUAGE sql IMMUTABLE AS $$
+  SELECT ARRAY['tela_inicio', 'tela_clientes', 'tela_dinheiro', 'tela_uso', 'tela_sistema', 'tela_sistema_github', 'tela_avisos',
+    'tela_funil', 'tela_funil_completo', 'tela_metricas', 'tela_prospeccao', 'tela_demonstracoes',
+    'editar_assistente', 'editar_configuracoes', 'editar_recursos', 'editar_limites', 'editar_onboarding', 'editar_plano',
+    'editar_preco', 'editar_cobranca', 'editar_teste', 'editar_situacao', 'editar_prospeccao', 'editar_demonstracoes',
+    'liberar_recursos', 'prosp_busca', 'prosp_disparo', 'demo_links'];
+$$;
+
 -- Lê uma tela para a IA, com as mesmas chaves da tela e já limpa. A sessão vem do pedido (nunca da IA).
 CREATE OR REPLACE FUNCTION rx_central_ia_ler(p_sessao bigint, p_tela text, p_args jsonb) RETURNS jsonb LANGUAGE plpgsql AS $$
 DECLARE a jsonb := COALESCE(p_args, '{}'); v_chave text; r jsonb;
@@ -487,7 +502,8 @@ BEGIN
   IF jsonb_typeof(d) <> 'object' OR NOT (COALESCE(p_acao, '') = ANY (rx_central_ia_acoes())) THEN
     RETURN jsonb_build_object('ok', false, 'mensagem', 'Esta ação fica fora do assistente: o Jean faz pela tela.');
   END IF;
-  IF p_acao = 'ligar_chave' AND (COALESCE(d->>'chave', '') IN ('tela_assistente', 'assistente_politica') OR COALESCE(d->>'chave', '') LIKE 'prosp\_ia%'
+  -- Só as chaves da lista do que pode (rx_central_ia_chaves) e, mesmo nela, nunca uma "só por SQL".
+  IF p_acao = 'ligar_chave' AND (NOT (COALESCE(d->>'chave', '') = ANY (rx_central_ia_chaves()))
      OR NOT EXISTS (SELECT 1 FROM central_config WHERE chave = d->>'chave' AND NOT so_por_sql)) THEN
     RETURN jsonb_build_object('ok', false, 'mensagem', 'Esta chave fica fora do assistente.');
   END IF;
@@ -566,7 +582,8 @@ CREATE OR REPLACE FUNCTION rx_central_ia_ferramentas() RETURNS jsonb LANGUAGE sq
       'description', 'Propõe uma mudança ao Jean. Não executa: o banco calcula o antes e o depois, e a mudança só roda depois do Confirmar na tela.',
       'parameters', jsonb_build_object('type', 'object', 'properties', jsonb_build_object(
         'acao', jsonb_build_object('type', 'string', 'enum', to_jsonb(rx_central_ia_acoes())),
-        'dados', jsonb_build_object('type', 'object', 'description', 'O pedido da ação, como a tela mandaria (ex.: {"cliente_id": "CLI-...", "campos": {...}}).'),
+        'dados', jsonb_build_object('type', 'object', 'description', 'O pedido da ação, como a tela mandaria (ex.: {"cliente_id": "CLI-...", "campos": {...}}). Para ligar_chave: {"chave": ..., "valor": "SIM" ou "NAO"}, só com uma destas chaves: '
+          || array_to_string(rx_central_ia_chaves(), ', ') || '.'),
         'resumo', jsonb_build_object('type', 'string', 'description', 'Uma frase que explica a mudança.')),
         'required', jsonb_build_array('acao', 'dados', 'resumo')))));
 $$;

@@ -3406,6 +3406,12 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     `proposta_confirmar`, que chama a `rx_central` como o botão (mesmo nível e mesmas chaves, DEC-085), com o Confirmar
     (no nível 3, o nome). Proposta com uma chave do "nunca" ou com um valor mascarado é recusada. O registro da ação
     leva `via: assistente` e o número da proposta.
+  - **Chaves:** a IA só propõe ligar ou desligar as chaves de uma lista do que pode (`rx_central_ia_chaves`: as telas
+    comuns, as edições cujas ações ela pode propor e as da prospecção e da demonstração). Ficam fora as de segurança, dos
+    dados protegidos, dos pacientes e da clínica de teste da cobrança (`tela_cliente_sensivel`, `tela_cliente_completa`,
+    `tela_cliente_asaas`, `tela_registro`, `tela_sessoes`, `tela_chaves_api`, `tela_agregados_pacientes`,
+    `painel_link_antigo`, `chatwoot_webhook_modo`, `asaas_ambiente`, `cobranca_teste_cliente`), as do próprio assistente,
+    a `prosp_ia`, as "só por SQL" e toda chave nova até um SQL a pôr na lista (ajuste do Jean na revisão do #187).
   - **Limites:** 100 perguntas por dia, 10 por minuto, 5 propostas por pergunta e 30 por dia.
   - **Registro:** cada pergunta (até 500 letras, mascarada, sem a resposta), os tokens e as rodadas no `central_registro`
     (`assistente_pergunta`), 12 meses.

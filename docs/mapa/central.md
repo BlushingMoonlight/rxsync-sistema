@@ -361,7 +361,8 @@ Só anotações.
     (`rx_central_ia_fora`) e, em todo texto, e-mails e números de 8 ou mais dígitos são mascarados. Um nome de paciente
     escrito num campo livre fora da lista passaria; os lugares conhecidos (erro da integração da agenda, envio das
     conversas, mini teste, agenda e pacientes) estão nos cenários `06_*` com uma isca. Campo livre novo numa tela da
-    Central = conferir o filtro no mesmo PR.
+    Central = conferir o filtro no mesmo PR. As chaves que a IA pode propor ligar ou desligar são uma lista do que pode
+    (`rx_central_ia_chaves`); chave nova fica fora dela até um SQL a acrescentar (cenário `06_propor_chaves_de_fora`).
 19. **A IA da Central vê o que a Central vê**, menos o "nunca" e as telas de fora: nomes de clínicas, de responsáveis e de
     leads vão à OpenAI (forma ampla, Política v18, DEC-144).
 20. **O 06 só tem o gatilho "chamado por outro workflow".** A publicação liga todo sub-workflow chamado pelo nome; se a
