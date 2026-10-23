@@ -1,0 +1,116 @@
+{
+  "_sobre": "Workflow 06 (IA da Central, sql/061, DEC-145): a IA tenta 6 propostas numa pergunta só. Esperado: 5 guardadas e a 6ª recusada (\"Limite de 5 propostas por pergunta\"). (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/06_isca_dados.sql)",
+  "inicio": "Pedido da Central",
+  "ate": "Devolver à Central",
+  "itens": [
+    {
+      "pedido_id": "9001"
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Perguntar à OpenAI (1)": [
+      {
+        "statusCode": 200,
+        "body": {
+          "choices": [
+            {
+              "message": {
+                "content": null,
+                "tool_calls": [
+                  {
+                    "id": "call_0",
+                    "type": "function",
+                    "function": {
+                      "name": "propor",
+                      "arguments": "{\"acao\":\"editar_limites\",\"dados\":{\"cliente_id\":\"CLI-TESTE-ESS\",\"limite_mensagens_mes\":1001},\"resumo\":\"Limite 1\"}"
+                    }
+                  },
+                  {
+                    "id": "call_1",
+                    "type": "function",
+                    "function": {
+                      "name": "propor",
+                      "arguments": "{\"acao\":\"editar_limites\",\"dados\":{\"cliente_id\":\"CLI-TESTE-ESS\",\"limite_mensagens_mes\":1002},\"resumo\":\"Limite 2\"}"
+                    }
+                  },
+                  {
+                    "id": "call_2",
+                    "type": "function",
+                    "function": {
+                      "name": "propor",
+                      "arguments": "{\"acao\":\"editar_limites\",\"dados\":{\"cliente_id\":\"CLI-TESTE-ESS\",\"limite_mensagens_mes\":1003},\"resumo\":\"Limite 3\"}"
+                    }
+                  },
+                  {
+                    "id": "call_3",
+                    "type": "function",
+                    "function": {
+                      "name": "propor",
+                      "arguments": "{\"acao\":\"editar_limites\",\"dados\":{\"cliente_id\":\"CLI-TESTE-ESS\",\"limite_mensagens_mes\":1004},\"resumo\":\"Limite 4\"}"
+                    }
+                  },
+                  {
+                    "id": "call_4",
+                    "type": "function",
+                    "function": {
+                      "name": "propor",
+                      "arguments": "{\"acao\":\"editar_limites\",\"dados\":{\"cliente_id\":\"CLI-TESTE-ESS\",\"limite_mensagens_mes\":1005},\"resumo\":\"Limite 5\"}"
+                    }
+                  },
+                  {
+                    "id": "call_5",
+                    "type": "function",
+                    "function": {
+                      "name": "propor",
+                      "arguments": "{\"acao\":\"editar_limites\",\"dados\":{\"cliente_id\":\"CLI-TESTE-ESS\",\"limite_mensagens_mes\":1006},\"resumo\":\"Limite 6\"}"
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 3000,
+            "completion_tokens": 60
+          }
+        }
+      }
+    ],
+    "Perguntar à OpenAI (2)": [
+      {
+        "statusCode": 200,
+        "body": {
+          "choices": [
+            {
+              "message": {
+                "content": "Pronto."
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 1200,
+            "completion_tokens": 80
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "Limite de 5 propostas por pergunta",
+    "\"guardadas\":\"5\""
+  ],
+  "_nao_espera": [
+    "Isca",
+    "41987654321",
+    "11122233344",
+    "11222333000181",
+    "dona.ana",
+    "41988887777",
+    "41977776666",
+    "41966665555",
+    "41955554444",
+    "visitante@exemplo.com"
+  ],
+  "_depois_sql": "SELECT count(*) AS guardadas FROM central_ia_propostas"
+}

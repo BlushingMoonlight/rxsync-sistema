@@ -1,0 +1,30 @@
+{
+  "_sobre": "Workflow 04 · públicos da prospecção (sql/061, N-27): \"Selecionar todos\" (nível 2) não põe de volta um contato de fora da saúde (o \"Salão Bela Pura\", categoria salão de beleza), como já não punha o \"não contatar\". (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql -f scripts/cenarios/54_publicos_dados.sql -c \"INSERT INTO prosp_contatos (id, place_id, nome, telefone, cidade, bairro, uf, nicho, nota, avaliacoes, categoria, pontos, encontrado_em, apagar_em) VALUES (9107, 'PC7', 'Salão Bela Pura', '5541988882007', 'Curitiba', 'Centro', 'PR', 'dentista', 4.5, 30, 'Salão de beleza', 55, '2026-10-01 09:00-03', '2026-12-30'); INSERT INTO prosp_publico_contatos (publico_id, contato_id, selecionado, entrou_em) VALUES ('PB-0901', 9107, false, '2026-10-01 09:00-03')\")",
+  "_espera": [
+    "1 contato(s) postos de volta.",
+    "Clínica Tirada|sel ; Pediu para Sair|tirado ; Salão Bela Pura|tirado ; Sorriso Batel|sel"
+  ],
+  "_depois_sql": "SELECT (SELECT string_agg(concat_ws('|', c.nome, CASE WHEN pc.selecionado THEN 'sel' ELSE 'tirado' END), ' ; ' ORDER BY c.nome) FROM prosp_publico_contatos pc JOIN prosp_contatos c ON c.id = pc.contato_id WHERE pc.publico_id = 'PB-0901') AS pb0901",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "prosp_publico_contatos_lote",
+        "dados": {
+          "id": "PB-0901",
+          "valor": "SIM",
+          "todos": true,
+          "confirmacao": "CONFIRMAR"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true
+}

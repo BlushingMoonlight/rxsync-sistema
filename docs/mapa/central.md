@@ -1,4 +1,4 @@
-# Central RXSync (workflows 04 e 05)
+# Central RXSync (workflows 04, 05 e 06)
 
 [← Mapa](README.md)
 
@@ -12,7 +12,8 @@ Marketing (prospecção), DEC-069 a DEC-079 e os Públicos, DEC-088 ([marketing]
   dela ou quando a Central vai para o fundo. Na página, só a sessão vai para o `sessionStorage`, e só a aparência e a
   lembrança do aparelho vão para o `localStorage` (o `verificar_site.mjs` confere). Desde o `sql/048` (DEC-109, no lugar
   do Face ID da DEC-095), depois da senha + código a Central **lembra o aparelho** e abre direto da próxima vez.
-- **n8n:** workflow **04** (`POST /webhook/central`) e workflow **05** (coleta).
+- **n8n:** workflow **04** (`POST /webhook/central`), workflow **05** (coleta) e workflow **06** (IA da Central, só
+  chamado pelo 04; `sql/061`, DEC-145).
 - **Banco:** `sql/027_central.sql` (tabelas `central_*`, `pedidos_demonstracao`, `indicadores_dia` e as funções
   `rx_central_*`), `sql/028_central_entrada_telegram.sql` (entrada nova, DEC-062) e `sql/029_central_clientes.sql`
   (aba Clientes: recursos, liberações, cópia fixa do aceite, combinados, fila e foto do Asaas) e `sql/030_central_niveis.sql`
@@ -24,7 +25,8 @@ Marketing (prospecção), DEC-069 a DEC-079 e os Públicos, DEC-088 ([marketing]
 
 | Nº | Workflow | Dispara | Banco | Serviços externos |
 |---|---|---|---|---|
-| 04 | Sistema - Central do administrador | webhook `POST /central` (página da Central) | `rx_central`, `rx_central_preparar`, `rx_central_envio` | Telegram, chat particular do Jean (código de 6 dígitos, aviso de entrada, bloqueio, senha nova, chaves, edições); Resend (e-mail à clínica: links, suspensão, cancelamento); workflow 54 como sub-workflow (números de WhatsApp da prospecção: QR e situação) |
+| 04 | Sistema - Central do administrador | webhook `POST /central` (página da Central) | `rx_central`, `rx_central_preparar`, `rx_central_envio` | Telegram, chat particular do Jean (código de 6 dígitos, aviso de entrada, bloqueio, senha nova, chaves, edições); Resend (e-mail à clínica: links, suspensão, cancelamento); workflow 54 como sub-workflow (números de WhatsApp da prospecção: QR e situação); workflow 06 como sub-workflow (IA da Central) |
+| 06 | Sistema - Assistente da Central | só pelo 04 (Executar outro workflow), com o número do pedido | `rx_central_ia_pegar`, `rx_central_ia_passo` (`sql/061`) | OpenAI (modelo do 10 e do 13), até 4 rodadas; não guarda execuções |
 | 05 | Sistema - Coleta da central | todo dia às 23h50 (foto); a cada 10 minutos (WhatsApp); webhook `POST /central-github` (Action) | `rx_central_foto_dia`, `rx_central_whatsapp_gravar`, `rx_central_github_gravar`, `config_segredos` (token de deploy) | Evolution API (só leitura do estado) |
 
 ## Como funciona
@@ -33,6 +35,10 @@ Marketing (prospecção), DEC-069 a DEC-079 e os Públicos, DEC-088 ([marketing]
 flowchart LR
   PG_C[Página central/] -->|acao + sessão no cabeçalho| W04[04 Central]
   W04 -->|Porteiro: lista fechada| F[(rx_central*<br/>funções fixas)]
+  W04 -->|IA da Central:<br/>só o número do pedido| W06[06 Assistente<br/>da Central]
+  W06 -->|pedido montado pelo banco| OAI[OpenAI]
+  W06 -->|mensagem e consumo;<br/>o banco roda ler e propor| F
+  W06 -. falha: só o tipo do erro .-> W01
   W04 -->|Testar conversa:<br/>só o número do pedido| W52[52 Respostas e IA]
   W04 -->|Sugerir melhorias:<br/>só o número do pedido| W53[53 Rotinas e medição]
   W04 -->|código de 6 dígitos<br/>direto, chat fixo| T[Telegram particular<br/>do Jean com o bot]
@@ -57,6 +63,11 @@ flowchart LR
 | 04 | Resend (e-mail à clínica) | Nó **Mandar e-mail à clínica**: só quando o banco devolve `email_clinica` (como entrar no painel, link da conexão antes do go-live, acessos do painel encerrados, suspensão, cancelamento; sem o token do painel desde a DEC-097). O destino é sempre o e-mail do cadastro, lido no banco (`rx_central_email`), nunca da página (o `verificar.mjs` confere). Falhou: avisa no Telegram e a resposta diz que o e-mail não saiu. |
 | 04 (banco) | `central_pedidos_asaas` | Pedidos ao Asaas (DEC-064). A Central nunca chama o Asaas; o 31 executa a cada 15 minutos e avisa o resultado no Telegram (ver [financeiro](financeiro.md)). |
 | 04 (aparelho lembrado) | banco | `retomar` e `lembranca_usada` vão direto para a `rx_central` (DEC-109): o banco confere a lembrança pelo SHA-256, gira para uma nova e cuida da folga, dos prazos e da cópia. O Porteiro apaga de `dados` qualquer chave que comece com "_" vinda da página. |
+| 04 | banco (IA da Central) | O "Executar ação" manda `assistente_perguntar`, `proposta_ver`, `proposta_confirmar`, `proposta_descartar`, `metricas` e o `ligar_chave` da `tela_assistente` à `rx_central_ia` (`sql/061`, DEC-145), com a mesma sessão; o resto continua na `rx_central`. |
+| 04 | 06 | Só quando o banco devolve `pedido_assistente`: nó **Chamar assistente (06)**, só com o número do pedido (`central_ia_pedidos`: a pergunta mascarada, o histórico e a sessão ficam no banco). O 06 devolve o texto (já mascarado) e as propostas; vão só para a página, nunca para o Telegram (o `verificar.mjs` confere). Se o 06 parar, a página recebe "não respondeu agora". |
+| 06 | OpenAI | Só o corpo que a `rx_central_ia_pegar` montou: o prompt, as falas e os resultados das ferramentas, já sem o "nunca" (CPF, CNPJ, senhas, chaves, IP, texto das conversas; e-mail e números de 8 ou mais dígitos mascarados). |
+| 06 | banco | Só a mensagem da IA (texto e chamadas de ferramenta) e o consumo. A `rx_central_ia_passo` roda `ler` e `propor` com a sessão guardada no pedido (nunca vinda da IA), corta cada resultado em 12.000 letras e, no fim, soma os tokens no registro e apaga o pedido. A proposta nunca roda aqui. |
+| 06 | 01 | Falha da OpenAI ou do banco: o nó **Parar com alerta (assistente)** leva só o tipo do erro (ex.: "openai 500", só letras e números), nunca a pergunta. |
 | 04 | 53 | Só quando o banco devolve `pedido_sugestao` (ação `prosp_sugerir`, DEC-098): nó **Chamar sugestões (53)**, só com o número do pedido (`prosp_sugestoes_pedidos`, com as conversas já limpas). O 53 pergunta à OpenAI e devolve o diagnóstico, as sugestões e o texto novo; nada vai ao Telegram nem fica guardado. |
 | 04 | 52 | Só quando o banco devolve `pedido_simulacao` (ação `prosp_simular`, DEC-096): nó **Chamar simulador (52)**, só com o número do pedido (`prosp_simulacoes`). O 52 pergunta à OpenAI com a mesma montagem da resposta de verdade e devolve só o texto, a marca e se seria barrada; nada vai ao Telegram. |
 | 04 | 54 | Só quando o banco devolve `pedido_numero` (ações `prosp_numero_*`): nó **Chamar números (54)**, só com o número do pedido. O 54 é o único da prospecção com a chave geral da Evolution, faz 6 ações fixas e só em instâncias `prospec-` (DEC-071). O QR volta só na `resposta` (ver [marketing](marketing.md)). |
@@ -145,7 +156,7 @@ manda a página para a tela de entrada; `desligada: true` + `chave` dizem que a 
 | `encerrar_sessao` | sim | `id` | — |
 | `inicio` | sim | — | `dados`: `pendencias`, `numeros`, `funil_30d`, `ultimos_avisos` |
 | `clientes` | sim | — | `dados.clientes` |
-| `cliente` | sim | `cliente_id` | `cliente` (ficha; sem token, CPF, CNPJ, chave ou segredo; `pacientes` só com a chave de agregados ligada) |
+| `cliente` | sim | `cliente_id` | `cliente` (ficha; sem token, CPF, CNPJ, chave ou segredo; `pacientes` só com a chave de agregados ligada; desde o `sql/061`, `pausa_painel` (quando e o papel de quem pausou pelo painel, sem o e-mail) e `conversas_envios` (os 5 últimos pedidos: data, situação, mensagens e erro), N-23, DEC-147) |
 | `dinheiro` | sim | — | `dados` (mesmas regras do resumo do 31; atraso detalhado só no Telegram, porque vem do Asaas) |
 | `uso` | sim | — | `dados.clinicas`, `dados.total_30d` |
 | `sistema` | sim | — | `dados` (falhas, SQL aplicados, último aviso, WhatsApp, integrações, avisos de eventos; `github` só com `tela_sistema_github`) |
@@ -162,6 +173,11 @@ manda a página para a tela de entrada; `desligada: true` + `chave` dizem que a 
 | `chave_api_revogar` | sim | `id`, `confirmacao` | `revogadas` |
 | `aviso_destino_definir` | sim | `cliente_id`, `url`, `confirmacao` | `segredo` (uma vez só), `antes`, `depois` |
 | `aviso_destino_desligar` | sim | `cliente_id`, `confirmacao` | — |
+| `metricas` | sim | — (chave `tela_metricas`) | `dados`: `mrr` (mensal, anual parcelado e anual à vista ÷ 12), `pagantes_no_ar`, `ticket_medio`, `cancelamentos_mes`, `conversao_teste_90d`, `dias_ate_go_live_90d`, `custo_ia_mes` ("Custo de IA (Central e prospecção)", com o aviso de que o atendimento das clínicas não entra e o total de mensagens do atendimento no mês), `uso_ia_central_mes` (DEC-146) |
+| `assistente_perguntar` | sim | `texto` (até 500), `historico` (até 6 falas, cada uma até 1.000); chaves `assistente_politica` e `tela_assistente`; 100 por dia e 10 por minuto | `texto` (a resposta, mascarada), `propostas` (id, ação, resumo, nível, antes e depois limpos, nome do nível 3, vencimento) (DEC-145) |
+| `proposta_ver` | sim | `proposta_id` (só da mesma sessão) | `proposta` (com a `situacao`) |
+| `proposta_confirmar` | sim | `proposta_id`, `confirmacao` e, no nível 3, `confirmacao_nome` | a resposta da ação, que roda pela `rx_central` como o botão; a proposta fica confirmada e o registro leva `via: assistente` |
+| `proposta_descartar` | sim | `proposta_id` | — (a proposta fica descartada e registrada) |
 | `desfazer` | sim | `registro_id`, `confirmacao` | — (desfaz `editar_limites`, `chave_api_criar` e as edições de cadastro e liberações da fase 4) |
 
 ### Aba Clientes (fase 4: DEC-063 a DEC-065)
@@ -246,6 +262,9 @@ ele só liga o que estava desligado, uma vez só, e nunca desliga nada.
 | `painel_link_antigo` | SIM (`sql/060`) | 2 | um toque (ligar e desligar). Desligada (DEC-137, #139), o link antigo do painel (`autoedicao.html?t=`) não abre mais: a `rx_painel_token` recusa o token do link e só a sessão (e-mail e senha) vale. Desligue quando as clínicas que ainda usam o link tiverem criado a senha (J-23) |
 | `demo_links` | NAO (`sql/056`) | 5 | ligar = nível 2 e só com `demo_politica_v17` = SIM (DEC-125); desligar = um toque. Desligada, todo link de demonstração mostra "não está mais ativo" |
 | `demo_politica_v17` | NAO (`sql/056`); **SIM** desde o `sql/057` (Política v17 publicada e teste de balanceamento aprovado, DEC-125) | 5 | **não**: só por SQL num PR |
+| `assistente_politica` | **SIM** (`sql/061`: a Política v18 declara a IA da Central, DEC-144) | 6 | **não**: só por SQL num PR |
+| `tela_assistente` | NAO (`sql/061`) | 6 | ligar = nível 2 e só com `assistente_politica` = SIM (DEC-145, J-38); desligar = um toque. Desligada, a IA da Central recusa tudo |
+| `tela_metricas` | NAO (`sql/061`) | 6 | sim (um toque) (DEC-146) |
 | `prosp_politica_sugestoes` | NAO (`sql/043`) | 4 | **não**: só por SQL num PR, depois da revisão do balanceamento de 18/10/2026 assinada (DEC-098). Com NAO, "Sugerir melhorias" é recusado |
 
 ## Tipos de aviso (`central_avisos.tipo`)
@@ -268,6 +287,8 @@ O 02 reconhece o tipo pelo começo do aviso (lista fixa no nó **Resumir aviso (
 | Dado | Prazo | Quem apaga |
 |---|---|---|
 | `central_registro` | 12 meses | 03 (`rx_central_limpar`) |
+| `central_ia_pedidos` (a conversa de uma pergunta à IA da Central, `sql/061`) | apagado no fim da pergunta; o que sobrar, 10 minutos | 06 (`rx_central_ia_passo`) e a própria `rx_central_ia` |
+| `central_ia_propostas` (o antes e o depois já limpos) | abertas vencem em 30 minutos; a linha fica 12 meses, como o registro | `rx_central_ia` (DEC-145) |
 | `conversas_envios` (`sql/059`) | 12 meses (só a situação e a contagem) | 03 (`rx_limpeza_prazos`) |
 | `central_avisos`, `central_falhas` | 90 dias | 03 |
 | `pedidos_demonstracao` | 180 dias (Política v9, seção 8) | 03 |
@@ -336,6 +357,16 @@ Só anotações.
     fatores para acessos administrativos") precisa ser ajustado na próxima versão (anotado na #101). Seguram: as
     edições de nível 3 pedem a senha de novo depois de 12 horas, o aviso de IP ou aparelho novo e "Sair de todos" de
     outro aparelho (com senha + código), que esquece todos.
+18. **O filtro do "nunca" da IA da Central é por nome de campo e por formato** (DEC-145): saem as chaves da lista
+    (`rx_central_ia_fora`) e, em todo texto, e-mails e números de 8 ou mais dígitos são mascarados. Um nome de paciente
+    escrito num campo livre fora da lista passaria; os lugares conhecidos (erro da integração da agenda, envio das
+    conversas, mini teste, agenda e pacientes) estão nos cenários `06_*` com uma isca. Campo livre novo numa tela da
+    Central = conferir o filtro no mesmo PR.
+19. **A IA da Central vê o que a Central vê**, menos o "nunca" e as telas de fora: nomes de clínicas, de responsáveis e de
+    leads vão à OpenAI (forma ampla, Política v18, DEC-144).
+20. **O 06 só tem o gatilho "chamado por outro workflow".** A publicação liga todo sub-workflow chamado pelo nome; se a
+    versão do n8n recusar ligar um workflow sem outro gatilho, a Action mostra o erro e o 04 fica na versão do ar (a
+    conferir na primeira publicação, no "O que conferir" do PR).
 
 ## Decisões
 
@@ -372,4 +403,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-096](../decisoes.md#dec-096) · Prompt da prospecção inteiro: ver, editar o texto da campanha, testar a conversa e trava de preço
 - [DEC-108](../decisoes.md#dec-108) · Assinaturas no n8n pelo Web Crypto, sem require; sem ele, o 00 aceita só com o token e avisa
 - [DEC-109](../decisoes.md#dec-109) · Central sem Face ID: "Lembrar este aparelho" depois da senha + código, como no painel
+- [DEC-145](../decisoes.md#dec-145) · IA da Central: o banco conduz a conversa e roda as ferramentas, filtro do "nunca" na leitura e na proposta, nada muda sem o Confirmar
+- [DEC-146](../decisoes.md#dec-146) · Análise › Métricas: as 8 métricas, o MRR com o anual à vista dividido por 12 e o "Custo de IA (Central e prospecção)"
+- [DEC-147](../decisoes.md#dec-147) · Ficha da clínica: a pausa feita pelo painel e os envios das conversas; "fora da saúde" no filtro e no lote dos públicos
 - [DEC-125](../decisoes.md#dec-125) · Demonstração por link: uma demonstração genérica com o nome da clínica, o uso registrado e o Telegram com a clínica

@@ -416,7 +416,7 @@ CREATE OR REPLACE FUNCTION rx_central_ia_acoes() RETURNS text[] LANGUAGE sql STA
   SELECT ARRAY(SELECT k FROM jsonb_object_keys(rx_central_niveis()->'acoes') k
                 WHERE k <> ALL (ARRAY['cliente_editar_empresa', 'chave_api_criar', 'chave_api_revogar', 'chave_api_limites',
                   'aviso_destino_definir', 'aviso_destino_desligar', 'cobranca_teste_definir', 'link_painel_reenviar', 'link_painel_novo',
-                  'link_conectar_reenviar', 'prosp_exportar', 'prosp_sugerir', 'dem_ver'])
+                  'link_conectar_reenviar', 'prosp_exportar', 'prosp_simular', 'prosp_sugerir', 'dem_ver'])
                   AND k NOT LIKE 'prosp\_numero\_%'
                 ORDER BY k) || ARRAY['ligar_chave'];
 $$;

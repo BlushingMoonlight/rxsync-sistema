@@ -423,3 +423,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-125](../decisoes.md#dec-125) · Demonstração por link: uma demonstração genérica com o nome da clínica, o uso registrado e o Telegram com a clínica
 - [DEC-132](../decisoes.md#dec-132) · Prospecção: o SAIR que sempre vale, um envio por vez, a IA que não responde depois do SAIR e a classificação sem inventar
 - [DEC-133](../decisoes.md#dec-133) · Prospecção só na saúde (sem salões)
+- [DEC-147](../decisoes.md#dec-147) · Ficha da clínica: a pausa feita pelo painel e os envios das conversas; "fora da saúde" no filtro e no lote dos públicos

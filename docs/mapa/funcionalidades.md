@@ -13,8 +13,8 @@ comparado com os Termos v6, a Política, o site, o mapa e as Issues.
   [cruzamento de 22/10](../auditorias/2026-10-22-cruzamento.md).
 - **Quando muda:** todo PR que acrescenta, tira ou muda uma funcionalidade (ou a situação dela) atualiza esta página no
   mesmo PR, como as outras páginas do mapa (DEC-008, DEC-130). Os detalhes de cada fluxo continuam nas páginas por área.
-- **IA da Central:** o plano aprovado em 22/10/2026 (workflow 06, ferramentas = as ações da Central, confirmação na tela)
-  entra no PR 3 da ordem de 22/10 (#89); esta página ganha as linhas dela nesse PR.
+- **IA da Central:** o servidor entrou no PR 3 (workflow 06 e `sql/061`, DEC-145 a DEC-147: linhas 6.61 a 6.64); a tela
+  vem no PR 4 (`rxsync`).
 
 ## Catálogo
 
@@ -226,7 +226,7 @@ Essencial (DEC-102).
 | 5.07 | Limite de perguntas | 60 por dia (`dono_limite_dia`) | 13 · `uso_mensagens.dono` | — | Gestão | 🔘 | — |
 | 5.08 | Resumo do dia | Agenda do dia (ou de amanhã) no WhatsApp do dono; números da semana às segundas | 13 (15 min) → Evolution | dono | Gestão | 🔘 (`briefing_horario`) | #84 (fechada) |
 
-### 6. Central RXSync (o seu painel, `rxsync.com.br/central/`, workflows 04 e 05)
+### 6. Central RXSync (o seu painel, `rxsync.com.br/central/`, workflows 04, 05 e 06)
 
 **Entrada e segurança**
 
@@ -315,6 +315,15 @@ Essencial (DEC-102).
 | 6.56 | Pedidos ao Asaas | Fila executada pelo 31 a cada 15 min | `central_pedidos_asaas` | rotina | — | 🟡 (sandbox) | DEC-064 · #66 |
 | 6.57 | E-mail à clínica | Só para o e-mail do cadastro | 04 "Mandar e-mail à clínica" (Resend) | — | — | ✅ | DEC-065 |
 
+**IA da Central e Análise › Métricas (PR 3: o servidor; a tela vem no PR 4)**
+
+| # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
+|---|---|---|---|---|---|---|---|
+| 6.61 | IA da Central: perguntar | Responde só com o que as telas devolvem (`ler`), sem o "nunca" (CPF, CNPJ, senhas, chaves, IP, texto das conversas; e-mail e telefone mascarados); 100 por dia, 10 por minuto; a pergunta fica 12 meses no registro, sem a resposta | 04 `assistente_perguntar` → 06 (OpenAI) · `rx_central_ia`, `central_ia_pedidos` | Jean | — | 🧩 (sem tela até o PR 4; `tela_assistente` = NAO, J-38) | DEC-144, DEC-145 |
+| 6.62 | IA da Central: propostas | A IA só propõe (`propor`); o banco calcula o antes e o depois (limpos) e a mudança roda pelo "Confirmar" (nível 3: o nome), com `via: assistente` no registro; 5 por pergunta, 30 por dia, vencem em 30 minutos | 04 `proposta_ver`, `proposta_confirmar`, `proposta_descartar` · `central_ia_propostas` | Jean | — | 🧩 (sem tela até o PR 4) | DEC-145 |
+| 6.63 | Análise › Métricas | MRR (anual à vista ÷ 12), pagantes, ticket médio, cancelamentos, conversão de teste, dias até o go-live, "Custo de IA (Central e prospecção)" (com o total de mensagens do atendimento ao lado) e o uso da IA da Central | 04 `metricas` · `rx_central_metricas` | Jean | — | 🧩 (sem tela até o PR 4; `tela_metricas` = NAO) | DEC-146 · #82 |
+| 6.64 | Ficha: pausa do painel e envios das conversas | Quando e o papel de quem pausou pelo painel (sem o e-mail); os 5 últimos envios das conversas | 04 `cliente` · `rx_central_tela_cliente` | Jean | — | 🧩 (o servidor manda; a ficha mostra no PR 4) | DEC-147 (N-23) |
+
 **O que a Central não faz, de propósito (DEC-053)** — conversas e dados de pacientes, conteúdo das execuções, credenciais
 e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte.
 
@@ -327,7 +336,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 
 ### 7. Backend (n8n, banco e publicação)
 
-**Workflows por área** (32 no n8n: 31 da RXSync e o 42 do projeto Enterprise; ligados, conferido no arquivo `active`)
+**Workflows por área** (33 no n8n depois do PR 3: 32 da RXSync, com o 06, e o 42 do projeto Enterprise; ligados, conferido no arquivo `active`)
 
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
@@ -335,7 +344,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 | 7.02 | 01 Alerta de erro | Falha em qualquer workflow → Telegram (bot Sistema, reserva, e-mail) | gatilho de erro | rotina | — | ✅ | DEC-056 · #179 |
 | 7.03 | 02 Notificações | Um bot por categoria, reserva; grava na Central sem o texto | `/notificar`, `/notificar-github` | workflows, Action | — | ✅ | DEC-055, DEC-128 · #80, #146, #179 |
 | 7.04 | 03 Limpeza | Prazos de guarda todo dia às 3h13 | relógio · `rx_central_limpar`, `rx_painel_limpar` | rotina | — | ✅ (etapa que falha avisa em Alertas) | DEC-051, DEC-134 |
-| 7.05 | 04 e 05 Central | Seção 6 | — | — | — | ✅ | — |
+| 7.05 | 04, 05 e 06 Central | Seção 6 | — | — | — | ✅ | — |
 | 7.06 | 10 a 14 Atendimento | Seção 4 e 5 | — | — | — | ✅ | — |
 | 7.07 | 20 a 29 Clientes | Seções 2, 3 e 8 | — | — | — | ✅ | — |
 | 7.08 | 30 a 32 Financeiro | Seções 2 e 4 | — | — | — | 🟡 (sandbox) | #66 |
@@ -606,3 +615,6 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-118](../decisoes.md#dec-118) · Auditorias em `docs/auditorias/`, Issues por grupo e cruzamento depois de cada pacote
 - [DEC-130](../decisoes.md#dec-130) · Catálogo de funcionalidades no mapa, atualizado em todo PR
 - [DEC-144](../decisoes.md#dec-144) · Política v18 também declara a IA da Central, tira o backup da seção 8 e cita o recebimento de e-mails
+- [DEC-145](../decisoes.md#dec-145) · IA da Central: o banco conduz a conversa e roda as ferramentas, filtro do "nunca" na leitura e na proposta, nada muda sem o Confirmar
+- [DEC-146](../decisoes.md#dec-146) · Análise › Métricas: as 8 métricas, o MRR com o anual à vista dividido por 12 e o "Custo de IA (Central e prospecção)"
+- [DEC-147](../decisoes.md#dec-147) · Ficha da clínica: a pausa feita pelo painel e os envios das conversas; "fora da saúde" no filtro e no lote dos públicos

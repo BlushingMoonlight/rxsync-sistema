@@ -157,7 +157,7 @@ function registrarHttp(n, lista, inp) {
   for (const it of lista) {
     const ev = v => { try { return avaliar(v, it.json, inp([it])); } catch (e) { return `(não montou: ${e.message})`; } };
     const cab = ((p.headerParameters || {}).parameters || []).map(h => h.name + (String(ev(h.value) ?? '') === '' ? ' (vazio)' : ''));
-    const corpo = !(cenario || {}).mostrar_corpo_http ? '' : p.jsonBody ? ev(p.jsonBody) : (p.bodyParameters ? JSON.stringify(Object.fromEntries((p.bodyParameters.parameters || []).map(x => [x.name, ev(x.value)]))) : '');
+    const corpo = !(cenario || {}).mostrar_corpo_http ? '' : p.jsonBody ? ((v => typeof v === 'object' ? JSON.stringify(v) : v)(ev(p.jsonBody))) : (p.bodyParameters ? JSON.stringify(Object.fromEntries((p.bodyParameters.parameters || []).map(x => [x.name, ev(x.value)]))) : '');
     httpSimulado.push(`${p.method || 'GET'} ${ev(p.url)}${cab.length ? ' · cabeçalhos: ' + cab.join(', ') : ''}${corpo ? ' · corpo: ' + corpo : ''}`);
   }
 }

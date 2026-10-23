@@ -1,0 +1,32 @@
+{
+  "_sobre": "Workflow 06 (IA da Central, sql/061, DEC-145): a OpenAI devolve 500. Esperado: o 06 para com \"openai 500\" (o 01 avisa só o tipo do erro, nunca a pergunta), o pedido sai do banco e o registro guarda só o tipo do erro. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/06_isca_dados.sql -c \"UPDATE central_ia_pedidos SET registro_id = rx_central_registrar('assistente_pergunta', jsonb_build_object('texto', 'x', 'via', 'assistente'), '', '', sessao_id) WHERE id = 9001\")",
+  "inicio": "Pedido da Central",
+  "itens": [
+    {
+      "pedido_id": "9001"
+    }
+  ],
+  "simular": {
+    "Perguntar à OpenAI (1)": [
+      {
+        "statusCode": 500,
+        "body": {
+          "error": {
+            "message": "Como está a CLI-TESTE-ESS? (eco da pergunta)"
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "parou com erro",
+    "Assistente da Central (06) não respondeu: openai 500",
+    "\"pedidos\":\"0\"",
+    "erro_tipo\\\": \\\"openai 500"
+  ],
+  "_nao_espera": [
+    "parou com erro, vai para o workflow de erro (01): Assistente da Central (06) não respondeu: openai 500 Como",
+    "eco da pergunta"
+  ],
+  "_depois_sql": "SELECT (SELECT count(*) FROM central_ia_pedidos) AS pedidos, (SELECT detalhe::text FROM central_registro WHERE evento = 'assistente_pergunta') AS registro"
+}

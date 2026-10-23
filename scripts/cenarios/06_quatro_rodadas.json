@@ -1,0 +1,137 @@
+{
+  "_sobre": "Workflow 06 (IA da Central, sql/061, DEC-145): a IA pede ferramentas em 3 rodadas seguidas. Esperado: a 4ª rodada vai com \"tool_choice\":\"none\" e a resposta volta; o registro guarda os tokens das 4 rodadas, sem a resposta. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/06_isca_dados.sql -c \"UPDATE central_ia_pedidos SET registro_id = rx_central_registrar('assistente_pergunta', jsonb_build_object('texto', 'Como está a CLI-TESTE-ESS?', 'via', 'assistente'), '', '', sessao_id) WHERE id = 9001\")",
+  "inicio": "Pedido da Central",
+  "ate": "Devolver à Central",
+  "itens": [
+    {
+      "pedido_id": "9001"
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Perguntar à OpenAI (1)": [
+      {
+        "statusCode": 200,
+        "body": {
+          "choices": [
+            {
+              "message": {
+                "content": null,
+                "tool_calls": [
+                  {
+                    "id": "call_0",
+                    "type": "function",
+                    "function": {
+                      "name": "ler",
+                      "arguments": "{\"tela\":\"inicio\"}"
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 3000,
+            "completion_tokens": 60
+          }
+        }
+      }
+    ],
+    "Perguntar à OpenAI (2)": [
+      {
+        "statusCode": 200,
+        "body": {
+          "choices": [
+            {
+              "message": {
+                "content": null,
+                "tool_calls": [
+                  {
+                    "id": "call_0",
+                    "type": "function",
+                    "function": {
+                      "name": "ler",
+                      "arguments": "{\"tela\":\"clientes\"}"
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 3000,
+            "completion_tokens": 60
+          }
+        }
+      }
+    ],
+    "Perguntar à OpenAI (3)": [
+      {
+        "statusCode": 200,
+        "body": {
+          "choices": [
+            {
+              "message": {
+                "content": null,
+                "tool_calls": [
+                  {
+                    "id": "call_0",
+                    "type": "function",
+                    "function": {
+                      "name": "ler",
+                      "arguments": "{\"tela\":\"dinheiro\"}"
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 3000,
+            "completion_tokens": 60
+          }
+        }
+      }
+    ],
+    "Perguntar à OpenAI (4)": [
+      {
+        "statusCode": 200,
+        "body": {
+          "choices": [
+            {
+              "message": {
+                "content": "Resumo das três telas."
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 5000,
+            "completion_tokens": 90
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"tool_choice\":\"none\"",
+    "Resumo das três telas.",
+    "\"rodadas\":4",
+    "\"tokens_entrada\":14000",
+    "\"tokens_saida\":270",
+    "\"situacao\":\"respondida\""
+  ],
+  "_nao_espera": [
+    "Isca",
+    "41987654321",
+    "11122233344",
+    "11222333000181",
+    "dona.ana",
+    "41988887777",
+    "41977776666",
+    "41966665555",
+    "41955554444",
+    "visitante@exemplo.com",
+    "Resumo das três telas.\\\""
+  ],
+  "_depois_sql": "SELECT detalhe FROM central_registro WHERE evento = 'assistente_pergunta'"
+}

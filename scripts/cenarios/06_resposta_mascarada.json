@@ -1,0 +1,40 @@
+{
+  "_sobre": "Workflow 06 (IA da Central, sql/061, DEC-145): a resposta da IA traz um CPF, um telefone e um e-mail. Esperado: a página recebe os três mascarados. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/06_isca_dados.sql)",
+  "inicio": "Pedido da Central",
+  "ate": "Devolver à Central",
+  "itens": [
+    {
+      "pedido_id": "9001"
+    }
+  ],
+  "simular": {
+    "Perguntar à OpenAI (1)": [
+      {
+        "statusCode": 200,
+        "body": {
+          "choices": [
+            {
+              "message": {
+                "content": "O CPF é 111.222.333-44, o telefone (41) 98765-4321 e o e-mail dona.ana@clinicaisca.com.br."
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 1200,
+            "completion_tokens": 80
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "[número oculto]",
+    "d•••@clinicaisca.com.br"
+  ],
+  "_nao_espera": [
+    "111.222.333-44",
+    "98765-4321",
+    "dona.ana"
+  ]
+}

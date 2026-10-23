@@ -3,7 +3,7 @@
 [← Mapa](README.md)
 
 Todas as tabelas e funções do Postgres da RXSync, de onde vem cada uma (`sql/historico/`, `instalacao/` e `sql/001` a
-`sql/056`), quem lê, quem grava e como elas se ligam.
+`sql/061`), quem lê, quem grava e como elas se ligam.
 
 **Como ler:**
 
@@ -301,6 +301,8 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `central_desafios` | Desafio (só o SHA-256) + código de 6 dígitos mandado no Telegram (só o bcrypt), 10 minutos | 027 (+ 028) | 04 | 04 | 03 (1 dia depois de vencer) |
 | `central_sessoes` | Sessões da Central (só o SHA-256, IP e aparelho) | 027 | 04 | 04 | 03 (30 dias depois do fim) |
 | `central_registro` | Entradas, tentativas, saídas, chaves e edições (antes e depois) | 027 | 04 | 04 | 03 (12 meses) |
+| `central_ia_pedidos` | IA da Central (DEC-145): a conversa de uma pergunta (prompt, falas mascaradas e resultados limpos das ferramentas), a sessão, a rodada e os tokens | 061 | 04 (`rx_central_ia`), 06 (`rx_central_ia_passo`) | 06 (`rx_central_ia_pegar`) | no fim da pergunta (`rx_central_ia_fim`); o que sobrar, 10 minutos (`rx_central_ia`) |
+| `central_ia_propostas` | IA da Central (DEC-145): cada mudança proposta (ação, dados, resumo, antes e depois já limpos, nível, nome do nível 3, situação) | 061 | 06 (`rx_central_ia_propor`), 04 (`rx_central_ia`: confirmar, descartar, vencer) | 04 | abertas vencem em 30 minutos; a linha sai em 12 meses (`rx_central_ia`) |
 | `central_config` | Chaves de ligar e desligar telas e edições da Central | 027 | 04 (com "CONFIRMAR"; as "só por SQL" não); SQL num PR | 04 | — |
 | `central_avisos` | Avisos do 02: categoria, tipo e clínica, sem o texto | 027 | 02 | 04, 05 | 03 (90 dias) |
 | `central_falhas` | Falhas do 01: workflow, nó e número da execução, sem a mensagem | 027 | 01 | 04 | 03 (90 dias) |
@@ -334,6 +336,9 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | Função | O que faz | Criada em | Quem chama |
 |---|---|---|---|
 | `rx_texto` | Converte um valor JSON em texto (nulo vira vazio) | historico/11, 002 | `rx_tabela_*` |
+| `rx_central_ia`, `rx_central_ia_ler`, `rx_central_ia_propor`, `rx_central_ia_antes`, `rx_central_ia_pegar`, `rx_central_ia_passo`, `rx_central_ia_fim`, `rx_central_ia_limite`, `rx_central_ia_prompt`, `rx_central_ia_ferramentas`, `rx_central_ia_modelo`, `rx_central_ia_leituras`, `rx_central_ia_acoes` | IA da Central (DEC-145): entrada das ações (perguntar, ver, confirmar e descartar proposta, a chave `tela_assistente`), as duas ferramentas, a conversa com a OpenAI que o 06 conduz e os limites | 061 | 04, 06 |
+| `rx_central_ia_limpar`, `rx_central_ia_fora`, `rx_central_ia_mascarar` | O filtro do "nunca" (DEC-145): tira as chaves da lista e mascara e-mails e números de 8 ou mais dígitos, igual na leitura e na proposta | 061 | `rx_central_ia_*` |
+| `rx_central_metricas`, `rx_central_valor_mes` | Análise › Métricas (DEC-146): as 8 métricas; o valor do mês de uma clínica (anual à vista ÷ 12) | 061 | 04 (`rx_central_ia`) |
 | `rx_tabela_atualizar` | Atualiza `cadastro`, `faq` ou `nichos` só nas colunas enviadas | 002 | 20, 21, 22, 23, 24, 25, 30, 31 |
 | `rx_tabela_inserir` | Insere (no `cadastro`, atualiza se o `cliente_id` já existe) | 002 | 22 |
 | `rx_cadastro_novo` | Clínica nova do cadastro do site (#72): escolhe o próximo `CLI-` com a trava `pg_advisory_xact_lock` e insere sem sobrescrever (`ON CONFLICT DO NOTHING`); e-mail que já tem linha devolve a linha | 045 | 20 |
@@ -436,7 +441,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `rx_central_prosp` e `rx_prosp_*` (32 funções) | Prospecção (DEC-069 a DEC-079): telas e edições da Central, travas (`rx_prosp_travas`), conferência e revisão automática (`rx_prosp_validar`), versões, números e a fila do 54, resumo HMAC do "não contatar". Lista em [marketing](marketing.md) | 031 (a `rx_central_prosp` vale a do 032) | `rx_central`, 54 |
 | `rx_central_prosp_motor` e mais 54 `rx_prosp_*` | Motor da prospecção (DEC-081 e DEC-082): busca (`rx_prosp_busca_proxima`, `rx_prosp_busca_gravar`), lote com as travas e o sorteio do anúncio (`rx_prosp_lote`), resultados, respostas e IA (`rx_prosp_recebida`, `rx_prosp_ia_*`, `rx_prosp_sair`), clientes, regras, classificação, contagens, foto do dia, relatório (margem de erro, teste do vencedor), prazos, telas do motor. Relógio `rx_prosp_agora` (produção: `now()`). Lista em [marketing](marketing.md) | 032 (`rx_prosp_busca_gravar`, `rx_prosp_recebida`, `rx_prosp_prompt`, `rx_prosp_ia_resultado`, `rx_prosp_ia_pendentes`, `rx_prosp_rotina_dia`, `rx_prosp_disparo_liberado` e `rx_prosp_resumo_inicio` valem as do 034) |
 | `rx_prosp_sinal`, `rx_prosp_motor_vivo`, `rx_prosp_orgao_publico`, `rx_prosp_diz_ser_pessoa` | Travas da Política v10 (DEC-083): sinal de vida do 52 e do 53, lista fixa de órgãos públicos, resposta da IA que diz ser pessoa | 034 | 50, 51, 52, 53 |
-| `rx_central_prosp_publicos` e mais 14 `rx_prosp_*` | Públicos (DEC-088): telas e ações da aba Públicos; fuso (`rx_prosp_fuso_grupo`, `rx_prosp_uf_grupo`, `rx_prosp_fusos`), créditos por público e teto geral, situação e números de cada contato, conjuntos que usam o público, pedir buscas, gatilho que dá o público à mensagem e a migração (`rx_prosp_migrar_publicos`). Também valem as do 036: `rx_central`, `rx_central_prosp`, `rx_central_prosp_motor`, `rx_central_niveis`, `rx_central_nivel`, `rx_central_leituras`, `rx_prosp_padrao`, `rx_prosp_validar`, `rx_prosp_obj`, `rx_prosp_salvar`, `rx_prosp_duplicar`, `rx_prosp_buscas_agendar`, `rx_prosp_busca_proxima`, `rx_prosp_busca_gravar`, `rx_prosp_lote`, `rx_prosp_limpar`, `rx_prosp_contar`, `rx_prosp_foto_dia`, `rx_prosp_relatorio`, `rx_prosp_lead_tela` | 036 | 04, 50, 51, 53 | `rx_central_prosp`, 50, 51, 53 |
+| `rx_central_prosp_publicos` (de novo no `sql/061`: o "fora da saúde" no filtro "Bloqueados" e no pôr de volta em lote, DEC-147) e mais 14 `rx_prosp_*` | Públicos (DEC-088): telas e ações da aba Públicos; fuso (`rx_prosp_fuso_grupo`, `rx_prosp_uf_grupo`, `rx_prosp_fusos`), créditos por público e teto geral, situação e números de cada contato, conjuntos que usam o público, pedir buscas, gatilho que dá o público à mensagem e a migração (`rx_prosp_migrar_publicos`). Também valem as do 036: `rx_central`, `rx_central_prosp`, `rx_central_prosp_motor`, `rx_central_niveis`, `rx_central_nivel`, `rx_central_leituras`, `rx_prosp_padrao`, `rx_prosp_validar`, `rx_prosp_obj`, `rx_prosp_salvar`, `rx_prosp_duplicar`, `rx_prosp_buscas_agendar`, `rx_prosp_busca_proxima`, `rx_prosp_busca_gravar`, `rx_prosp_lote`, `rx_prosp_limpar`, `rx_prosp_contar`, `rx_prosp_foto_dia`, `rx_prosp_relatorio`, `rx_prosp_lead_tela` | 036 | 04, 50, 51, 53 | `rx_central_prosp`, 50, 51, 53 |
 | `rx_prosp_chaves_ligadas`, `rx_prosp_motor`, `rx_central_leituras`, `rx_central_origem_grupo` | Prospecção ligada (DEC-084 a DEC-087): o relógio do 54 só vigia com uma chave ligada; sinal de vida e disparo segurado para a Central; leituras que passam sem nível; "Prospecção" no Crescimento. Também valem as do 035: `rx_central`, `rx_prosp_numeros_vigiar`, `rx_prosp_tokens_testar`, `rx_prosp_resumo_inicio`, `rx_central_tela_funil_completo` | 035 | 04, 54 | 50 a 53, `rx_central_prosp` |
 | `rx_demonstracao_site`, `rx_demonstracao_publico`, `rx_demonstracao_aparelho`, `rx_demonstracao_texto`, `rx_demonstracao_codigo` | Demonstração por link (DEC-125): o que o site pede (abrir, eventos, escopo, conversar), com os limites, o que o site pode saber do link, aparelho e navegador, texto limpo e o código sorteado | 056 | 43; 04 (`rx_demonstracao_codigo`) |
 | `rx_central_demonstracoes`, `rx_demonstracao_link`, `rx_demonstracao_mensagem_pronta`, `rx_demonstracao_situacao`, `rx_demonstracao_limpar` | Central › Marketing › Demonstrações (ações `dem_*`), o endereço, a mensagem pronta do WhatsApp, a situação na lista e os prazos | 056 | 04; 03 (`rx_demonstracao_limpar`, pela `rx_central_limpar`) |
@@ -455,6 +460,7 @@ ligado; qualquer erro dentro deles vira só um aviso no log, e a consulta é gra
 | Fila de avisos de eventos / avisos do receptor de teste | 30 dias / 7 dias | 03 |
 | Pedidos de mensagem pela API | 90 dias (o texto sai assim que o pedido termina, no 28) | 03 e 28 |
 | Mini teste do site | 90 dias | 40, a cada teste novo |
+| IA da Central: a conversa de uma pergunta / as propostas | no fim da pergunta (ou 10 minutos) / 12 meses (abertas vencem em 30 minutos) | 06 e 04 (`rx_central_ia`) |
 | Pedidos do "reenviar o link do painel" (IP) | 2 dias | 24 (`rx_painel_reenvio`, a cada pedido) |
 | Entrada do painel: registro / códigos / sessões e aparelhos / pessoas | 12 meses / 1 dia depois de vencer / 30 dias depois do fim / quando a clínica tem os dados apagados | 03 e 29 (`rx_painel_limpar`) |
 | Pedidos de exclusão da conta (prova) | sem confirmação: 12 meses; confirmados: 5 anos depois do fim do contrato (DEC-114) | 03 e 29 (`rx_painel_limpar`) |
@@ -560,3 +566,6 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-122](../decisoes.md#dec-122) · IA da agenda: só a própria consulta, as regras da grade no banco; SQL novo falha rápido (lock_timeout)
 - [DEC-123](../decisoes.md#dec-123) · Aviso à equipe que não saiu, uma retomada por mensagem, lembrete com 3 tentativas e a mesma regra do "parar"
 - [DEC-125](../decisoes.md#dec-125) · Demonstração por link: uma demonstração genérica com o nome da clínica, o uso registrado e o Telegram com a clínica
+- [DEC-145](../decisoes.md#dec-145) · IA da Central: o banco conduz a conversa e roda as ferramentas, filtro do "nunca" na leitura e na proposta, nada muda sem o Confirmar
+- [DEC-146](../decisoes.md#dec-146) · Análise › Métricas: as 8 métricas, o MRR com o anual à vista dividido por 12 e o "Custo de IA (Central e prospecção)"
+- [DEC-147](../decisoes.md#dec-147) · Ficha da clínica: a pausa feita pelo painel e os envios das conversas; "fora da saúde" no filtro e no lote dos públicos

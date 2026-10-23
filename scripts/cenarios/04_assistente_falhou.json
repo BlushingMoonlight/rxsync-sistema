@@ -1,0 +1,33 @@
+{
+  "_sobre": "Workflow 04 · IA da Central (sql/061, DEC-145): o 06 para com erro (a OpenAI fora). Esperado: a página recebe \"não respondeu agora\" e o 04 não manda nada ao Telegram (o 01 avisa pelo 06, só com o tipo do erro). (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/06_isca_dados.sql)",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "assistente_perguntar",
+        "dados": {
+          "texto": "Quanto entrou este mês?"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true,
+  "falhar": [
+    "Chamar assistente (06)"
+  ],
+  "_espera": [
+    "\"ok\":false",
+    "O assistente não respondeu agora"
+  ],
+  "_nao_espera": [
+    "Avisar no Telegram →",
+    "Quanto entrou este mês?\\\""
+  ]
+}

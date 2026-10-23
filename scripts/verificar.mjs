@@ -328,6 +328,33 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       if (visto.has(n.name)) erro(`${f}: o nó "${n.name}" pode rodar antes do Telegram (ligue-o depois do nó de aviso)`);
     }
   }
+  // Workflow 06 (IA da Central, sql/061, DEC-145): não guarda execuções (passam dados de clientes); só fala com a OpenAI e
+  // com as funções rx_central_ia_*; o banco monta cada pedido e roda as ferramentas (a sessão nunca passa pela IA); o
+  // aviso de falha (pelo 01) leva só o tipo do erro, nunca a pergunta.
+  if (/^06 - /.test(w.name)) {
+    const st = w.settings || {};
+    if (st.saveDataSuccessExecution !== 'none' || st.saveDataErrorExecution !== 'none' || st.saveManualExecutions !== false)
+      erro(`${f}: o 06 não pode guardar execuções (saveDataSuccessExecution e saveDataErrorExecution "none", saveManualExecutions false)`);
+    for (const n of w.nodes) {
+      const t = n.type.split('.').pop();
+      if (['stickyNote', 'executeWorkflowTrigger', 'if', 'code'].includes(t)) continue;
+      if (t === 'postgres') {
+        const q = String(n.parameters?.query || '').replace(/--.*$/gm, '');
+        const fns = [...q.matchAll(/\b([a-z_]+)\s*\(/g)].map(m => m[1]);
+        if (!fns.length || fns.some(x => !['rx_central_ia_pegar', 'rx_central_ia_passo'].includes(x))) erro(`${f}: o nó "${n.name}" só pode chamar rx_central_ia_pegar ou rx_central_ia_passo`);
+      } else if (t === 'httpRequest') {
+        if (n.parameters?.url !== 'https://api.openai.com/v1/chat/completions' || !['={{ $json.pedido }}', '={{ $json.r.pedido }}'].includes(n.parameters?.jsonBody))
+          erro(`${f}: o nó "${n.name}" só pode mandar à OpenAI o pedido que o banco montou`);
+      } else if (t === 'stopAndError') {
+        const m = String(n.parameters?.errorMessage || '');
+        if (!/erro_tipo/.test(m) || !/replace\(\/\[\^a-z0-9 \]\/gi, ''\)/.test(m) || /texto|mensagens|pedido|\$\('/.test(m.replace(/sem fim depois de 4 rodadas|banco sem resposta/g, '')))
+          erro(`${f}: o nó "${n.name}" só pode levar o tipo do erro (erro_tipo, só letras e números), nunca a pergunta`);
+      } else erro(`${f}: nó inesperado no 06 ("${n.name}", ${t})`);
+    }
+    for (const n of w.nodes.filter(n => n.type.endsWith('.code'))) if (/\$\('Pegar pedido'\)|messages|mensagens/.test(n.parameters?.jsCode || '') && /Montar resposta/.test(n.name))
+      erro(`${f}: o nó "${n.name}" não pode reenviar a conversa ao banco (só a mensagem nova e o consumo)`);
+    if (w.nodes.some(n => n.type.endsWith('.webhook'))) erro(`${f}: o 06 não tem webhook próprio (só o 04 o chama)`);
+  }
   // Workflow 04 (Central): não guarda execuções e o Porteiro só aceita ações que o banco trata (sql/027 ou SQL mais novo).
   // Entrada (DEC-062): sem nó TOTP; o código vai só pelo nó "Mandar código no Telegram", com o chat fixo (o mesmo do
   // aviso de entrada, DEC-059), e nunca volta para a página.
@@ -346,7 +373,12 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     const tratadas = new Set([...disp.matchAll(/p_acao\s*=\s*'([a-z_]+)'/g), ...disp.matchAll(/WHEN '([a-z_]+)' THEN (?:'tela_|rx_central_tela_)/g)].map(m => m[1]));
     for (const m of disp.matchAll(/p_acao IN \(([^)]*)\)/g)) for (const a of m[1].matchAll(/'([a-z_]+)'/g)) tratadas.add(a[1]);
     const preparadas = new Set([...prep.matchAll(/p_acao\s*=\s*'([a-z_]+)'/g)].map(m => m[1]));
-    for (const a of diretas) if (!tratadas.has(a)) erro(`${f}: a ação "${a}" está no Porteiro, mas a função rx_central não a trata`);
+    // IA da Central e Métricas (sql/061, DEC-145 e DEC-146): o "Executar ação" manda estas à rx_central_ia. Ela as trata;
+    // o proposta_confirmar roda a ação proposta pela rx_central, com o nível dela (por isso ficam sem nível aqui).
+    const viaIa = new Set([...((no('Executar ação').parameters?.query || '').match(/WHEN \$1::text IN \(([^)]*)\)/) || [])[1]?.matchAll(/'([a-z_]+)'/g) || []].map(m => m[1]));
+    const tratadasIa = new Set([...corpo('rx_central_ia').matchAll(/p_acao\s*=\s*'([a-z_]+)'/g)].map(m => m[1]));
+    for (const a of viaIa) if (!tratadasIa.has(a)) erro(`${f}: o "Executar ação" manda "${a}" à rx_central_ia, mas ela não a trata`);
+    for (const a of diretas) if (!tratadas.has(a) && !(viaIa.has(a) && tratadasIa.has(a))) erro(`${f}: a ação "${a}" está no Porteiro, mas a função rx_central não a trata`);
     for (const a of mandaCodigo) if (!preparadas.has(a)) erro(`${f}: a ação "${a}" manda código, mas rx_central_preparar não a trata`);
     // Níveis de confirmação (DEC-066, sql/030): toda ação que muda algo tem um nível na rx_central_niveis. Só ficam sem
     // nível as telas (leitura), a entrada e a sessão.
@@ -361,7 +393,7 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
         'prosp_inicio', 'prosp_objeto', 'prosp_historico', 'prosp_numeros', 'prosp_regras', 'prosp_leads', 'prosp_lead', 'prosp_relatorio', 'prosp_buscas']);
       // sql/035 em diante: as leituras da lista fixa rx_central_leituras (a mesma que o banco usa para recusar edição sem nível, DEC-085).
       for (const m of (corpo('rx_central_leituras').match(/ARRAY\[([\s\S]*?)\]/) || [])[1]?.matchAll(/'([a-z_]+)'/g) || []) SEM_NIVEL.add(m[1]);
-      for (const a of diretas) if (!SEM_NIVEL.has(a) && !comNivel.has(a)) erro(`${f}: a ação "${a}" muda algo, mas não tem nível de confirmação na rx_central_niveis (DEC-066)`);
+      for (const a of diretas) if (!SEM_NIVEL.has(a) && !comNivel.has(a) && !viaIa.has(a)) erro(`${f}: a ação "${a}" muda algo, mas não tem nível de confirmação na rx_central_niveis (DEC-066)`);
       for (const a of comNivel) if (!diretas.has(a)) erro(`rx_central_niveis: a ação "${a}" tem nível, mas não está no Porteiro do 04`);
       if (!/v_nivel := rx_central_nivel\(p_acao, d\)/.test(disp)) erro('rx_central: o nível de confirmação precisa ser conferido antes das edições (DEC-066)');
     }
@@ -418,6 +450,19 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
         erro(`${f}: para o 54 só pode ir o número do pedido (pedido_id), nada da página`);
       if (/qr/.test(no('Juntar resposta').parameters?.jsCode || '') || /telegram/.test(no('Depois do número').parameters?.jsCode || ''))
         erro(`${f}: o QR do número de prospecção só pode ir para a resposta da página, nunca para o Telegram`);
+    }
+    // IA da Central (sql/061, DEC-145): o 04 chama o 06 só com o número do pedido que o banco montou; a resposta volta só
+    // para a página.
+    const chamarIa = no('Chamar assistente (06)');
+    if (chamarIa.name) {
+      const alvo = chamarIa.parameters?.workflowId || {};
+      if (alvo.value !== 'nome:06 - Sistema - Assistente da Central' && alvo.cachedResultName !== '06 - Sistema - Assistente da Central')
+        erro(`${f}: o nó "Chamar assistente (06)" só pode chamar o workflow 06`);
+      if (chamarIa.onError !== 'continueRegularOutput') erro(`${f}: o nó "Chamar assistente (06)" precisa de "continuar se falhar" (a página recebe "não respondeu")`);
+      const montar = no('Montar pedido do assistente').parameters?.jsCode || '';
+      if (!/return \[\{ json: \{ pedido_id: [^}]*\} \}\];\s*$/.test(montar) || /\$\('Porteiro'\)|dados|texto/.test(montar))
+        erro(`${f}: para o 06 só pode ir o número do pedido (pedido_id), nada da página`);
+      if (/telegram/.test(no('Depois do assistente').parameters?.jsCode || '')) erro(`${f}: a resposta do assistente só pode ir para a página, nunca para o Telegram`);
     }
     // E-mail à clínica (aba Clientes, sql/029): só para o e-mail do cadastro, montado pelo banco (nunca o da página).
     const email = no('Mandar e-mail à clínica');
