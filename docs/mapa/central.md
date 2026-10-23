@@ -12,6 +12,20 @@ Marketing (prospecção), DEC-069 a DEC-079 e os Públicos, DEC-088 ([marketing]
   dela ou quando a Central vai para o fundo. Na página, só a sessão vai para o `sessionStorage`, e só a aparência e a
   lembrança do aparelho vão para o `localStorage` (o `verificar_site.mjs` confere). Desde o `sql/048` (DEC-109, no lugar
   do Face ID da DEC-095), depois da senha + código a Central **lembra o aparelho** e abre direto da próxima vez.
+- **IA da Central e Métricas na tela (`rxsync` #77, 23/10/2026, DEC-145 a DEC-147):**
+  - **Assistente:** botão no topo, só com a chave `tela_assistente`. No iPad deitado e no computador (1180 px ou mais)
+    abre como painel à direita, e o menu recolhe; no iPad em pé e no celular, ocupa a tela. Aviso fixo do "nunca" no
+    alto. A conversa fica **só na memória da página** (some ao recarregar, em "Nova conversa" e ao sair); vão as últimas 6
+    falas como `historico`. O texto da IA vira só texto (tópicos com "- "), nunca HTML nem link.
+  - **Espera:** "Pensando… pode levar até uns 4 minutos." com o campo travado; a página espera até 4 min 30 s (as 4
+    rodadas de até 60 segundos do 06); passou, ou a conexão caiu, "O assistente não respondeu agora. Tente de novo." e o
+    campo destrava (o `verificar_site.mjs` confere o limite).
+  - **Propostas:** cartão com Agora × Depois, o nível e "vence às"; nível 1 = o toque em Confirmar no cartão; nível 2 = a
+    janela; nível 3 = o nome (`nome_nivel3`). Descartar, vencida e Desfazer.
+  - **Análise › Métricas** (chave `tela_metricas`), a ficha com a pausa do painel (Visão geral) e os envios das conversas
+    (Histórico), o botão "Perguntar ao assistente" na ficha e o grupo "IA da Central" em Ajustes (ligar = nível 2;
+    travado sem a `assistente_politica`).
+  - Testes: `scripts/central_assistente.mjs` (no `rxsync`).
 - **n8n:** workflow **04** (`POST /webhook/central`), workflow **05** (coleta) e workflow **06** (IA da Central, só
   chamado pelo 04; `sql/061`, DEC-145).
 - **Banco:** `sql/027_central.sql` (tabelas `central_*`, `pedidos_demonstracao`, `indicadores_dia` e as funções
@@ -365,9 +379,14 @@ Só anotações.
     (`rx_central_ia_chaves`); chave nova fica fora dela até um SQL a acrescentar (cenário `06_propor_chaves_de_fora`).
 19. **A IA da Central vê o que a Central vê**, menos o "nunca" e as telas de fora: nomes de clínicas, de responsáveis e de
     leads vão à OpenAI (forma ampla, Política v18, DEC-144).
-20. **O 06 só tem o gatilho "chamado por outro workflow".** A publicação liga todo sub-workflow chamado pelo nome; se a
-    versão do n8n recusar ligar um workflow sem outro gatilho, a Action mostra o erro e o 04 fica na versão do ar (a
-    conferir na primeira publicação, no "O que conferir" do PR).
+20. **O Safari do iPad pode cortar uma pergunta longa** (`rxsync` #77). Há relatos de que ele encerra um pedido que fica 60
+    segundos sem resposta; o 04 só responde quando o 06 termina as rodadas. Cortado, a página diz "não respondeu", mas o
+    06 termina a pergunta: o consumo entra no registro e as propostas ficam guardadas (abertas, vencem em 30 minutos) sem
+    aparecer na tela. A conferir no J-38; se acontecer, a correção é no servidor (perguntar e depois buscar a resposta em
+    partes).
+
+Saiu da lista em 23/10/2026 (N-30): o risco de o n8n não ligar o 06, que só tem o gatilho "chamado por outro workflow"
+(a publicação do #187 ficou verde, com o 06 ligado).
 
 ## Decisões
 
