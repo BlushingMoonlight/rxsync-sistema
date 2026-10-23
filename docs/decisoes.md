@@ -3423,7 +3423,8 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   falha só com o tipo do erro).
 - **Descartado:** o nó "Agente" do n8n com ferramentas de Postgres (a sessão e a lista de ações ficariam no workflow, e o
   `verificar.mjs` não teria como conferir o filtro); copiar a `rx_central` inteira para a IA.
-- **Situação:** vigente. A tela (o assistente ao lado e as propostas com "Confirmar") vem no PR 4 (`rxsync`).
+- **Situação:** vigente. A tela (o assistente ao lado e as propostas com "Confirmar") entrou no `rxsync` #77 (23/10/2026),
+  com a página esperando até 4 min 30 s pela resposta (as 4 rodadas do 06).
 - **Código antigo:** —
 - **Origem:** #186; plano do PR 3 (23/10/2026); `sql/061`.
 - **Mapa:** [central](mapa/central.md), [sistema](mapa/sistema.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
@@ -3445,7 +3446,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   - uso da IA da Central (perguntas, propostas e confirmadas no mês).
 - **Por quê:** resposta do Jean de 23/10/2026 (pergunta 1 do plano do PR 3).
 - **Descartado:** CAC e LTV (o banco não tem os custos de marketing).
-- **Situação:** vigente. A tela vem no PR 4 (`rxsync`).
+- **Situação:** vigente. A tela entrou no `rxsync` #77 (23/10/2026).
 - **Código antigo:** —
 - **Origem:** plano do PR 3 (23/10/2026); `sql/061`.
 - **Mapa:** [central](mapa/central.md), [funcionalidades](mapa/funcionalidades.md)
@@ -3463,7 +3464,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     já conheciam o "não contatar", os clientes, as demonstrações e os órgãos públicos.
 - **Por quê:** cruzamentos de 22 e 23/10/2026; o Jean decidiu pôr os dois no `sql/061`.
 - **Descartado:** um PR só para cada um.
-- **Situação:** vigente. A ficha mostra os dois campos no PR 4 (`rxsync`).
+- **Situação:** vigente. A ficha mostra os dois campos desde o `rxsync` #77 (23/10/2026).
 - **Código antigo:** N-23, N-27
 - **Origem:** [cruzamento de 22/10](auditorias/2026-10-22-cruzamento.md); `sql/061`.
 - **Mapa:** [central](mapa/central.md), [marketing](mapa/marketing.md)

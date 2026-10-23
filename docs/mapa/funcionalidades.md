@@ -8,13 +8,13 @@ comparado com os Termos v6, a Política, o site, o mapa e as Issues.
 
 - **Base:** `rxsync-sistema` b319696 e `rxsync` ed9f3d7 (22/10/2026), aprovado pelo Jean em 22/10/2026, e atualizado no
   PR 1 da ordem de 22/10 (pacotes 4a, 4b e 5: DEC-131 a DEC-143), no PR 2 (`rxsync` #76: as telas do painel e da Central e
-  a Política v18) e no PR 3 (a IA da Central, DEC-145 a DEC-147). Os achados N-11 a N-17 estão também no
+  a Política v18), no PR 3 (a IA da Central, DEC-145 a DEC-147) e no PR 4 (`rxsync` #77: a tela da IA e das Métricas). Os achados N-11 a N-17 estão também no
   [cruzamento de 21/10](../auditorias/2026-10-21-cruzamento.md), seção 5; os N-18 a N-28, no
   [cruzamento de 22/10](../auditorias/2026-10-22-cruzamento.md).
 - **Quando muda:** todo PR que acrescenta, tira ou muda uma funcionalidade (ou a situação dela) atualiza esta página no
   mesmo PR, como as outras páginas do mapa (DEC-008, DEC-130). Os detalhes de cada fluxo continuam nas páginas por área.
-- **IA da Central:** o servidor entrou no PR 3 (workflow 06 e `sql/061`, DEC-145 a DEC-147: linhas 6.61 a 6.64); a tela
-  vem no PR 4 (`rxsync`).
+- **IA da Central:** o servidor entrou no PR 3 (workflow 06 e `sql/061`, DEC-145 a DEC-147) e a tela no PR 4 (`rxsync`
+  #77): linhas 6.61 a 6.64.
 
 ## Catálogo
 
@@ -315,14 +315,14 @@ Essencial (DEC-102).
 | 6.56 | Pedidos ao Asaas | Fila executada pelo 31 a cada 15 min | `central_pedidos_asaas` | rotina | — | 🟡 (sandbox) | DEC-064 · #66 |
 | 6.57 | E-mail à clínica | Só para o e-mail do cadastro | 04 "Mandar e-mail à clínica" (Resend) | — | — | ✅ | DEC-065 |
 
-**IA da Central e Análise › Métricas (PR 3: o servidor; a tela vem no PR 4)**
+**IA da Central e Análise › Métricas (PR 3: o servidor; PR 4, `rxsync` #77: a tela)**
 
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
-| 6.61 | IA da Central: perguntar | Responde só com o que as telas devolvem (`ler`), sem o "nunca" (CPF, CNPJ, senhas, chaves, IP, texto das conversas; e-mail e telefone mascarados); 100 por dia, 10 por minuto; a pergunta fica 12 meses no registro, sem a resposta | 04 `assistente_perguntar` → 06 (OpenAI) · `rx_central_ia`, `central_ia_pedidos` | Jean | — | 🧩 (sem tela até o PR 4; `tela_assistente` = NAO, J-38) | DEC-144, DEC-145 |
-| 6.62 | IA da Central: propostas | A IA só propõe (`propor`); o banco calcula o antes e o depois (limpos) e a mudança roda pelo "Confirmar" (nível 3: o nome), com `via: assistente` no registro; 5 por pergunta, 30 por dia, vencem em 30 minutos | 04 `proposta_ver`, `proposta_confirmar`, `proposta_descartar` · `central_ia_propostas` | Jean | — | 🧩 (sem tela até o PR 4) | DEC-145 |
-| 6.63 | Análise › Métricas | MRR (anual à vista ÷ 12), pagantes, ticket médio, cancelamentos, conversão de teste, dias até o go-live, "Custo de IA (Central e prospecção)" (com o total de mensagens do atendimento ao lado) e o uso da IA da Central | 04 `metricas` · `rx_central_metricas` | Jean | — | 🧩 (sem tela até o PR 4; `tela_metricas` = NAO) | DEC-146 · #82 |
-| 6.64 | Ficha: pausa do painel e envios das conversas | Quando e o papel de quem pausou pelo painel (sem o e-mail); os 5 últimos envios das conversas | 04 `cliente` · `rx_central_tela_cliente` | Jean | — | 🧩 (o servidor manda; a ficha mostra no PR 4) | DEC-147 (N-23) |
+| 6.61 | IA da Central: perguntar | Responde só com o que as telas devolvem (`ler`), sem o "nunca" (CPF, CNPJ, senhas, chaves, IP, texto das conversas; e-mail e telefone mascarados); 100 por dia, 10 por minuto; a pergunta fica 12 meses no registro, sem a resposta | 04 `assistente_perguntar` → 06 (OpenAI) · `rx_central_ia`, `central_ia_pedidos` | Jean | — | 🔘 (`tela_assistente`, desligada até o J-38; assistente ao lado e "Perguntar ao assistente" na ficha, `rxsync` #77) | DEC-144, DEC-145 |
+| 6.62 | IA da Central: propostas | A IA só propõe (`propor`); o banco calcula o antes e o depois (limpos) e a mudança roda pelo "Confirmar" (nível 3: o nome), com `via: assistente` no registro; 5 por pergunta, 30 por dia, vencem em 30 minutos | 04 `proposta_ver`, `proposta_confirmar`, `proposta_descartar` · `central_ia_propostas` | Jean | — | 🔘 (com o assistente; cartões com Confirmar e Descartar, `rxsync` #77) | DEC-145 |
+| 6.63 | Análise › Métricas | MRR (anual à vista ÷ 12), pagantes, ticket médio, cancelamentos, conversão de teste, dias até o go-live, "Custo de IA (Central e prospecção)" (com o total de mensagens do atendimento ao lado) e o uso da IA da Central | 04 `metricas` · `rx_central_metricas` | Jean | — | 🔘 (`tela_metricas`; Análise › Métricas, `rxsync` #77) | DEC-146 · #82 |
+| 6.64 | Ficha: pausa do painel e envios das conversas | Quando e o papel de quem pausou pelo painel (sem o e-mail); os 5 últimos envios das conversas | 04 `cliente` · `rx_central_tela_cliente` | Jean | — | ✅ (Visão geral e Histórico da ficha, `rxsync` #77) | DEC-147 (N-23) |
 
 **O que a Central não faz, de propósito (DEC-053)** — conversas e dados de pacientes, conteúdo das execuções, credenciais
 e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte.

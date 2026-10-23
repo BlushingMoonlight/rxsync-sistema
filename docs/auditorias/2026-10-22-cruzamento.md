@@ -66,3 +66,16 @@ commit do PR 3 (um PR aberto por vez); a marca do aviso da demonstração dita n
 e o depois das propostas pelo mesmo filtro do "nunca"; nome e telefone de paciente de isca nos testes; o aviso de falha
 do 06 só com o tipo do erro; a métrica "Custo de IA (Central e prospecção)", dizendo que o atendimento das clínicas não
 entra, com o total de mensagens do atendimento ao lado.
+
+**23/10/2026 (revisão do #187 e plano do PR 4):** a IA só propõe as chaves de uma lista do que pode
+(`rx_central_ia_chaves`); o mapa do PR 4 num PR 5 só de documentos; o botão "Perguntar ao assistente" na ficha; a página
+espera até uns 4 minutos (as 4 rodadas do 06) e só então diz que o assistente não respondeu.
+
+## 4. Depois do PR 3 (#187) e do PR 4 (`rxsync` #77), 23/10/2026
+
+| ID | Prior. | O que é | Onde | Situação |
+|---|---|---|---|---|
+| **N-29** | P4 | O catálogo marcava a IA e as Métricas (6.61 a 6.64) como "sem tela" | `docs/mapa/funcionalidades.md` | **corrigido** (`rxsync` #77 e o PR 5, documentos) |
+| **N-30** | P4 | Ponto 20 do mapa da Central: o risco de o n8n não ligar o 06 não aconteceu (publicação verde) | `docs/mapa/central.md` | **corrigido** (PR 5: saiu da lista) |
+| **N-31** | P4 | Em Ajustes, `tela_assistente` e `tela_metricas` apareciam com o nome técnico, no grupo "Telas" | Central › Ajustes | **corrigido** (`rxsync` #77: nomes, grupo "IA da Central" e ligar = nível 2) |
+| **N-32** | P3 | O Safari do iPad pode cortar uma pergunta que fica 60 segundos sem resposta; a página diz "não respondeu", mas o 06 termina e as propostas daquela pergunta ficam sem aparecer | Central (assistente) × 04/06 | a conferir no J-38 (ponto 20 do mapa da Central); a correção, se preciso, é no servidor |
