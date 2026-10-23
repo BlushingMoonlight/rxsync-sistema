@@ -1,4 +1,5 @@
 {
+  "id": "lx2EGsoY1G0yP91i",
   "name": "06 - Sistema - Assistente da Central",
   "active": true,
   "nodes": [
@@ -35,12 +36,6 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
       "onError": "continueRegularOutput",
-      "credentials": {
-        "postgres": {
-          "id": "y4Xsufqpm5xfLr96",
-          "name": "Postgres RXSync"
-        }
-      },
       "position": [
         220,
         0
@@ -50,6 +45,12 @@
         "query": "-- O primeiro pedido à OpenAI, montado pelo banco (sql/061). Vazio se o pedido não existe ou venceu (10 minutos).\nSELECT rx_central_ia_pegar($1::bigint) AS pedido;",
         "options": {
           "queryReplacement": "={{ [ String($json.pedido_id || '0').replace(/\\D/g, '').slice(0, 18) || '0' ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
         }
       }
     },
@@ -107,12 +108,6 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "onError": "continueRegularOutput",
-      "credentials": {
-        "openAiApi": {
-          "id": "k67qvlMn7T67gGpV",
-          "name": "OpenAI account"
-        }
-      },
       "position": [
         660,
         0
@@ -133,6 +128,12 @@
             }
           },
           "timeout": 60000
+        }
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "k67qvlMn7T67gGpV",
+          "name": "OpenAI account"
         }
       }
     },
@@ -155,12 +156,6 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
       "onError": "continueRegularOutput",
-      "credentials": {
-        "postgres": {
-          "id": "y4Xsufqpm5xfLr96",
-          "name": "Postgres RXSync"
-        }
-      },
       "position": [
         1100,
         0
@@ -170,6 +165,12 @@
         "query": "-- O banco roda as ferramentas pedidas (com a sessão do pedido) e devolve o próximo pedido, ou o fim (sql/061).\nSELECT rx_central_ia_passo($1::bigint, $2::jsonb, $3::text) AS r;",
         "options": {
           "queryReplacement": "={{ [ $json.pedido_id, $json.resposta, $json.erro ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
         }
       }
     },
@@ -214,12 +215,6 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "onError": "continueRegularOutput",
-      "credentials": {
-        "openAiApi": {
-          "id": "k67qvlMn7T67gGpV",
-          "name": "OpenAI account"
-        }
-      },
       "position": [
         1540,
         0
@@ -240,6 +235,12 @@
             }
           },
           "timeout": 60000
+        }
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "k67qvlMn7T67gGpV",
+          "name": "OpenAI account"
         }
       }
     },
@@ -262,12 +263,6 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
       "onError": "continueRegularOutput",
-      "credentials": {
-        "postgres": {
-          "id": "y4Xsufqpm5xfLr96",
-          "name": "Postgres RXSync"
-        }
-      },
       "position": [
         1980,
         0
@@ -277,6 +272,12 @@
         "query": "-- O banco roda as ferramentas pedidas (com a sessão do pedido) e devolve o próximo pedido, ou o fim (sql/061).\nSELECT rx_central_ia_passo($1::bigint, $2::jsonb, $3::text) AS r;",
         "options": {
           "queryReplacement": "={{ [ $json.pedido_id, $json.resposta, $json.erro ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
         }
       }
     },
@@ -321,12 +322,6 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "onError": "continueRegularOutput",
-      "credentials": {
-        "openAiApi": {
-          "id": "k67qvlMn7T67gGpV",
-          "name": "OpenAI account"
-        }
-      },
       "position": [
         2420,
         0
@@ -347,6 +342,12 @@
             }
           },
           "timeout": 60000
+        }
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "k67qvlMn7T67gGpV",
+          "name": "OpenAI account"
         }
       }
     },
@@ -369,12 +370,6 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
       "onError": "continueRegularOutput",
-      "credentials": {
-        "postgres": {
-          "id": "y4Xsufqpm5xfLr96",
-          "name": "Postgres RXSync"
-        }
-      },
       "position": [
         2860,
         0
@@ -384,6 +379,12 @@
         "query": "-- O banco roda as ferramentas pedidas (com a sessão do pedido) e devolve o próximo pedido, ou o fim (sql/061).\nSELECT rx_central_ia_passo($1::bigint, $2::jsonb, $3::text) AS r;",
         "options": {
           "queryReplacement": "={{ [ $json.pedido_id, $json.resposta, $json.erro ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
         }
       }
     },
@@ -428,12 +429,6 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "onError": "continueRegularOutput",
-      "credentials": {
-        "openAiApi": {
-          "id": "k67qvlMn7T67gGpV",
-          "name": "OpenAI account"
-        }
-      },
       "position": [
         3300,
         0
@@ -454,6 +449,12 @@
             }
           },
           "timeout": 60000
+        }
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "k67qvlMn7T67gGpV",
+          "name": "OpenAI account"
         }
       }
     },
@@ -476,12 +477,6 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
       "onError": "continueRegularOutput",
-      "credentials": {
-        "postgres": {
-          "id": "y4Xsufqpm5xfLr96",
-          "name": "Postgres RXSync"
-        }
-      },
       "position": [
         3740,
         0
@@ -491,6 +486,12 @@
         "query": "-- O banco roda as ferramentas pedidas (com a sessão do pedido) e devolve o próximo pedido, ou o fim (sql/061).\nSELECT rx_central_ia_passo($1::bigint, $2::jsonb, $3::text) AS r;",
         "options": {
           "queryReplacement": "={{ [ $json.pedido_id, $json.resposta, $json.erro ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
         }
       }
     },

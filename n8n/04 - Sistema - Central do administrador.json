@@ -766,7 +766,8 @@
         "workflowId": {
           "__rl": true,
           "mode": "id",
-          "value": "nome:06 - Sistema - Assistente da Central"
+          "value": "lx2EGsoY1G0yP91i",
+          "cachedResultName": "06 - Sistema - Assistente da Central"
         },
         "mode": "once",
         "options": {
