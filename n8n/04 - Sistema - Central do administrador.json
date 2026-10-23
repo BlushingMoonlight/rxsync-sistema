@@ -586,6 +586,7 @@
       "name": "Chamar simulador (52)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.1,
+      "onError": "continueRegularOutput",
       "position": [
         1900,
         760
@@ -602,8 +603,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "060cd3c7-0289-4eef-b64c-62402d088dd9",

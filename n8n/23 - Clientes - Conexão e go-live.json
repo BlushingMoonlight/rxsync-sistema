@@ -775,6 +775,7 @@
       "name": "Montar corpo do e-mail",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
+      "executeOnce": true,
       "position": [
         224,
         80
@@ -791,8 +792,7 @@
           ]
         },
         "options": {}
-      },
-      "executeOnce": true
+      }
     },
     {
       "id": "3f1ef6fb-b626-44c2-9393-71893cc31a64",

@@ -247,6 +247,7 @@
       "name": "Gravar dados do GitHub",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
       "position": [
         660,
         440
@@ -263,8 +264,7 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "e1384f12-f376-4824-a4e6-db31a261bc70",

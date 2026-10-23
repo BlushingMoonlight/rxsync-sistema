@@ -28,6 +28,7 @@
       "name": "Apagar respostas da pré-consulta",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "onError": "continueErrorOutput",
       "position": [
         224,
         0
@@ -42,14 +43,14 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueErrorOutput"
+      }
     },
     {
       "id": "743ae5be-3c0c-4885-88a3-209d38c79433",
       "name": "Apagar registro de uso da API",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "onError": "continueErrorOutput",
       "position": [
         224,
         200
@@ -64,14 +65,14 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueErrorOutput"
+      }
     },
     {
       "id": "aa6c0f86-33a3-4892-b367-1540ff9b8b20",
       "name": "Apagar registro de avisos",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "onError": "continueErrorOutput",
       "position": [
         224,
         400
@@ -86,8 +87,7 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueErrorOutput"
+      }
     },
     {
       "id": "4d8d356d-d801-45aa-845b-de690fc7241c",
@@ -110,6 +110,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
       "executeOnce": true,
+      "onError": "continueErrorOutput",
       "position": [
         224,
         600
@@ -124,8 +125,7 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueErrorOutput"
+      }
     },
     {
       "id": "fdda4727-6eb8-4252-960e-fb026c927390",
@@ -133,6 +133,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
       "executeOnce": true,
+      "onError": "continueErrorOutput",
       "position": [
         224,
         800
@@ -147,8 +148,7 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueErrorOutput"
+      }
     },
     {
       "id": "d1229f5b-c909-43af-9b7e-1c84d75f143a",
@@ -199,6 +199,7 @@
       "name": "Apagar prazos do sistema",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "onError": "continueErrorOutput",
       "position": [
         440,
         1020
@@ -213,14 +214,14 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueErrorOutput"
+      }
     },
     {
       "id": "864f9194-c2d9-481d-a1ee-3dc74519a7e4",
       "name": "Ler token do Chatwoot",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "onError": "continueErrorOutput",
       "position": [
         440,
         1180
@@ -235,22 +236,21 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueErrorOutput"
+      }
     },
     {
       "id": "aa2a0639-114e-4719-9fc9-fb9067ee2f27",
       "name": "Apagar chat do site",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
+      "onError": "continueErrorOutput",
       "position": [
         660,
         1180
       ],
       "parameters": {
         "jsCode": "// Chat do site (N-12, DEC-134): as conversas da caixa do site no Chatwoot da RXSync (o widget das páginas do site) são\n// apagadas 180 dias depois da última mensagem, como diz a Política (seção 8). Só a caixa do site: ela é achada pelo\n// código público do widget (o mesmo de assets/consentimento.js do site); as caixas das clínicas nunca entram aqui.\n// Até 500 conversas por dia (20 vezes as 25 mais antigas). Falhou: o erro vai para \"Notificar (limpeza falhou)\".\nconst SITE = 'umo8eLwQSe9QsAzdQAMKAQVu';\nconst token = String(($input.first().json || {}).valor || '');\nif (!token) throw new Error('Chat do site: o chatwoot_token não está em config_segredos.');\nconst base = 'https://app.rxsync.com.br/api/v1/accounts/1';\nconst pedir = (method, url) => this.helpers.httpRequest({ method, url, headers: { api_access_token: token }, json: true,\n  returnFullResponse: true, ignoreHttpStatusErrors: true, timeout: 20000 });\nconst ib = await pedir('GET', base + '/inboxes');\nconst lista = Array.isArray((ib.body || {}).payload) ? ib.body.payload : [];\nconst caixa = lista.find(i => i && i.website_token === SITE);\nif (!caixa) throw new Error('Chat do site: a caixa do site não foi achada no Chatwoot (HTTP ' + ib.statusCode + ').');\nconst limite = Math.floor(Date.now() / 1000) - 180 * 86400;\nlet apagadas = 0, falhas = 0;\nfor (let volta = 0; volta < 20; volta++) {\n  const r = await pedir('GET', `${base}/conversations?inbox_id=${caixa.id}&status=all&sort_by=last_activity_at_asc&page=1`);\n  if (r.statusCode !== 200) throw new Error('Chat do site: o Chatwoot não listou as conversas (HTTP ' + r.statusCode + ').');\n  const conv = (((r.body || {}).data || {}).payload) || [];\n  const velhas = conv.filter(c => Number(c.last_activity_at || 0) > 0 && Number(c.last_activity_at) < limite);\n  for (const c of velhas) {\n    const x = await pedir('DELETE', `${base}/conversations/${c.id}`);\n    if (x.statusCode >= 200 && x.statusCode < 300) apagadas++; else falhas++;\n  }\n  if (!velhas.length || falhas || velhas.length < conv.length) break;   // ordenadas da mais antiga: o resto é mais novo\n}\nif (falhas) throw new Error(`Chat do site: ${falhas} conversa(s) com mais de 180 dias não foram apagadas (${apagadas} foram).`);\nreturn [{ json: { chat_do_site_apagadas: apagadas } }];"
-      },
-      "onError": "continueErrorOutput"
+      }
     },
     {
       "id": "94b5878e-a09c-4bdd-b484-728e16fd4331",

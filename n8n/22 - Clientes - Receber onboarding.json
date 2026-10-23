@@ -348,6 +348,7 @@
       "name": "Notificar (onboarding concluído)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "executeOnce": true,
       "onError": "continueRegularOutput",
       "position": [
         1696,
@@ -380,8 +381,7 @@
           "id": "7RJK1QI2PSCAwlSg",
           "name": "Evolution API"
         }
-      },
-      "executeOnce": true
+      }
     },
     {
       "id": "8e000b0b-e9f2-4967-8e5a-93068bb683bc",
@@ -445,6 +445,7 @@
       "retryOnFail": true,
       "maxTries": 3,
       "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput",
       "position": [
         2144,
         1088
@@ -464,8 +465,7 @@
           "id": "go96Vh6kalFyVktS",
           "name": "Resend"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "9d304d4c-3b00-4894-b16a-d59cff436625",

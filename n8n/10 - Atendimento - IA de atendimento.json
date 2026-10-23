@@ -2624,6 +2624,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
       "retryOnFail": true,
+      "onError": "continueRegularOutput",
       "position": [
         -3360,
         400
@@ -2640,8 +2641,7 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "a057fed3-fcd4-4e91-b630-1ffffed642ca",
