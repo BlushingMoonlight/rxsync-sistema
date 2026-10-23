@@ -129,18 +129,21 @@ Analytics) é público de propósito.
 
 ## Onde fica cada serviço
 
-Segundo a Política de Privacidade (seção 6) e os Termos (cláusula 6.2), tudo fica na Hostinger, em São Paulo.
-**A conferir** serviço por serviço (#105).
+Conferido pelo Jean em 22/10/2026 (#105, J-34), antes do Merge do `rxsync` #76: os serviços estão na **Hostinger, em
+São Paulo** (o VPS do IP 187.127.49.110), no mesmo servidor, administrados pelo Dokploy. Bate com a Política v18 (seção 6)
+e com os Termos v6 (cláusula 6.2 e Anexo II, item 9).
 
-| Serviço | Endereço | Onde fica | Quem administra |
-|---|---|---|---|
-| n8n | `rxsync-n8n-e38038-187-127-49-110.sslip.io` (definitivo, DEC-052; `n8n.rxsync.com.br` é de um n8n antigo e não pode ser usado) | a conferir | Jean |
-| Postgres | sem endereço público no repositório | a conferir | Jean |
-| Chatwoot | `app.rxsync.com.br` | a conferir | Jean |
-| Evolution API | `api.rxsync.com.br` (clínicas e, em instâncias `prospec-`, a prospecção) | a conferir | Jean |
-| Adminer | não está no repositório | a conferir | Jean |
-| Painel do servidor (Dokploy) | não está no repositório | a conferir | Jean |
-| Site | GitHub Pages, `rxsync.com.br` | GitHub (exterior) | Jean |
+| Serviço | Endereço | Onde fica | Aberto na internet | Quem administra |
+|---|---|---|---|---|
+| n8n | `rxsync-n8n-e38038-187-127-49-110.sslip.io` (definitivo, DEC-052; `n8n.rxsync.com.br` é de um n8n antigo e não pode ser usado) | Hostinger, São Paulo (Dokploy) | sim (webhooks e editor, com login) | Jean |
+| Postgres | sem endereço público | Hostinger, São Paulo (Dokploy) | **não** (sem porta externa, conferido em 22/10) | Jean |
+| Chatwoot | `app.rxsync.com.br` | Hostinger, São Paulo (Dokploy) | sim (com login) | Jean |
+| Evolution API | `api.rxsync.com.br` (clínicas e, em instâncias `prospec-`, a prospecção) | Hostinger, São Paulo (Dokploy) | sim (com chave) | Jean |
+| Adminer | sem endereço público | Hostinger, São Paulo (Dokploy) | **não** (sem porta externa, conferido em 22/10) | Jean |
+| Painel do servidor (Dokploy) | não está no repositório | Hostinger, São Paulo | sim, com dois fatores (conferido em 22/10) | Jean |
+| Conta da Hostinger | — | — | dois fatores ligados (conferido em 22/10) | Jean |
+| Execuções do n8n | — | no próprio n8n | — | `EXECUTIONS_DATA_PRUNE=true` e `EXECUTIONS_DATA_MAX_AGE=168` (7 dias) no Dokploy, conferido em 22/10 (J-39, #98) |
+| Site | GitHub Pages, `rxsync.com.br` | GitHub (exterior) | sim | Jean |
 
 ## Quem chama o n8n de fora
 
@@ -172,16 +175,15 @@ Quem recebe dados da RXSync, de onde, e onde isso está declarado (#104). Detalh
 
 | Fornecedor | O que recebe | Declarado em |
 |---|---|---|
-| Hostinger (São Paulo) | todos os servidores (a conferir, #105) | Política 6; Termos, Anexo II 9 |
-| OpenAI | conversas, áudios, fotos e PDFs (10), assistente de gestão (13), mini teste (40), prospecção (52, 53) | Política 6; Anexo II 9 |
+| Hostinger (São Paulo) | todos os servidores (n8n, Postgres, Chatwoot, Evolution, Adminer; conferido em 22/10, #105) | Política 6; Termos, Anexo II 9 |
+| OpenAI | conversas, áudios, fotos e PDFs (10), assistente de gestão (13), mini teste (40), prospecção (52, 53), IA da Central (06, sem o "nunca" da DEC-145) | Política 6 (v18); Anexo II 9 |
 | Meta (WhatsApp, pela Evolution, conexão não oficial) | mensagens | Política 6; Anexo II 9; Termos 10.2 |
-| Resend | e-mails | Política 6; Anexo II 9 |
+| Resend | e-mails enviados (inclusive o arquivo das conversas no fim do contrato, 31) e recebidos nas caixas da RXSync (41) | Política 6 (v18); Anexo II 9 |
 | Telegram | avisos internos | Política 6; Anexo II 9 |
 | Google (Analytics, com aceite) | navegação no site | Política 6 e 9 |
 | SerpAPI | buscas da prospecção | Política 6 |
 | Asaas (RXSync e o da clínica) | cobrança | Política 6 |
 | GitHub | páginas do site | Política 6 |
-| BrasilAPI | CEP e CNPJ digitados na contratação | a declarar (Política v18, #104) |
-| sslip.io | o nome do n8n (DNS) | a declarar (Política v18, #104) |
-| Reservio | agenda da clínica que liga a integração | a declarar (Política v18, #104) |
-| Cloudflare (cdnjs, Chart.js do painel) | IP de quem abre Resultados | sai no PR 2 de 22/10 (Chart.js no próprio site) |
+| BrasilAPI | CEP e CNPJ digitados na contratação | Política 6 (v18) |
+| sslip.io | o nome do n8n (DNS) | Política 6 (v18) |
+| Reservio | agenda da clínica que liga a integração | Política 6 (v18), como sistema indicado pela clínica |

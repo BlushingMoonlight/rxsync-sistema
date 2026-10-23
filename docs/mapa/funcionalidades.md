@@ -7,8 +7,10 @@ e as decisões e Issues ligadas. Depois, as comunicações entre os ambientes e 
 comparado com os Termos v6, a Política, o site, o mapa e as Issues.
 
 - **Base:** `rxsync-sistema` b319696 e `rxsync` ed9f3d7 (22/10/2026), aprovado pelo Jean em 22/10/2026, e atualizado no
-  PR 1 da ordem de 22/10 (pacotes 4a, 4b e 5: DEC-131 a DEC-143). Os achados N-11 a N-17 estão também no
-  [cruzamento de 21/10](../auditorias/2026-10-21-cruzamento.md), seção 5.
+  PR 1 da ordem de 22/10 (pacotes 4a, 4b e 5: DEC-131 a DEC-143), no PR 2 (`rxsync` #76: as telas do painel e da Central e
+  a Política v18) e no PR 3 (a IA da Central, DEC-145 a DEC-147). Os achados N-11 a N-17 estão também no
+  [cruzamento de 21/10](../auditorias/2026-10-21-cruzamento.md), seção 5; os N-18 a N-28, no
+  [cruzamento de 22/10](../auditorias/2026-10-22-cruzamento.md).
 - **Quando muda:** todo PR que acrescenta, tira ou muda uma funcionalidade (ou a situação dela) atualiza esta página no
   mesmo PR, como as outras páginas do mapa (DEC-008, DEC-130). Os detalhes de cada fluxo continuam nas páginas por área.
 - **IA da Central:** o plano aprovado em 22/10/2026 (workflow 06, ferramentas = as ações da Central, confirmação na tela)
@@ -77,7 +79,7 @@ Essencial (DEC-102).
 | 2.14 | Contratado que não pagou | E-mail no dia 23; no dia 30 confere o Asaas e encerra | 25 · `rx_contrato_parado_encerrar` | rotina | todos | ✅ | DEC-121 |
 | 2.15 | Gestão dos assinantes | Atraso (aviso aos 5 dias, suspensão aos 10), reativação, cancelamento, troca de valor, resumo | 31 (8h10) | rotina | todos | 🟡 (sandbox) | DEC-120 · #66 |
 | 2.16 | Cancelar e excluir a conta | Link de 24 h no e-mail do dono; confirmação em `conta-excluir.html`; 4 casos | painel › 29 `conta_exclusao_*` · `conta_exclusoes` | dono | todos | ✅ | DEC-114 · #67 (N-05) |
-| 2.17 | Histórico de conversas no fim do contrato | Cláusula 19.2: a pedido; o Jean toca em "Enviar conversas" e o 31 manda o CSV (uma linha por mensagem) ao e-mail do cadastro | Central `conversas_enviar` (nível 2) › `conversas_envios` › 31 · Chatwoot · Resend | Jean | todos | ✅ (o botão na tela vem no PR 2) | DEC-114, DEC-131 |
+| 2.17 | Histórico de conversas no fim do contrato | Cláusula 19.2: a pedido; o Jean toca em "Enviar conversas" e o 31 manda o CSV (uma linha por mensagem) ao e-mail do cadastro | Central `conversas_enviar` (nível 2) › `conversas_envios` › 31 · Chatwoot · Resend | Jean | todos | ✅ (botão na ficha › Ações, `rxsync` #76) | DEC-114, DEC-131 |
 
 ### 3. Painel da clínica (`autoedicao.html`)
 
@@ -152,8 +154,8 @@ Essencial (DEC-102).
 | 3.50 | Informações extras | 500 / 2.000 / 10.000 letras | `salvar` (`catalogo_de_vendas`) | dono, equipe | por plano | ✅ | DEC-063 |
 | 3.51 | Nota mínima da pesquisa | Coluna `pesquisa_nota_minima` (padrão 9) | — (sem campo) | — | Gestão | 🧩 (decisão D3) | painel.md ponto 2 |
 | 3.52 | Testar a assistente | Salva o pendente e abre o teste no site | 23 `testar` | dono, equipe | todos | ✅ | — |
-| 3.53 | Pausar a assistente | Anexo I, item 1: pausar e retomar pelo painel; o painel só retoma a pausa que ele fez | 29 `assistente_*` · `cadastro.ativo` | dono, equipe | todos | ✅ (a faixa na tela no PR 2) | DEC-136 |
-| 3.62 | Acessos recentes | O que aconteceu no painel (quem, quando, aparelho), sem o IP; a Central vê com o IP | 29 `acessos_recentes`; Central `cliente_painel_historico` · `painel_registro` | dono; Jean | todos | ✅ (a tela no PR 2) | DEC-136 |
+| 3.53 | Pausar a assistente | Anexo I, item 1: pausar e retomar pelo painel; o painel só retoma a pausa que ele fez | 29 `assistente_*` · `cadastro.ativo` | dono, equipe | todos | ✅ (cartão em Assistente e faixa no alto, `rxsync` #76) | DEC-136 |
+| 3.62 | Acessos recentes | O que aconteceu no painel (quem, quando, aparelho), sem o IP; a Central vê com o IP | 29 `acessos_recentes`; Central `cliente_painel_historico` · `painel_registro` | dono; Jean | todos | ✅ (Conta › Acessos recentes; ficha › Histórico do painel, `rxsync` #76) | DEC-136 |
 
 **Resultados e Conta**
 
@@ -318,7 +320,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
-| 6.58 | Ver o `painel_registro` das clínicas | Quem entrou no painel e o que fez | — | Jean | — | 🧩 (só no Adminer) | painel.md |
+| 6.58 | Ver o `painel_registro` das clínicas | Quem entrou no painel e o que fez, com o IP (fora da IA da Central) | `cliente_painel_historico` | Jean | — | ✅ (`tela_cliente_completa`; `rxsync` #76) | DEC-136, DEC-145 |
 | 6.59 | Ver o uso da API e os avisos de eventos de uma clínica | Além da contagem de 7 dias | — | Jean | — | 🟡 (só contagem) | — |
 | 6.60 | Estado do backup | — | — | Jean | — | ❌ (não há backup) | #100 |
 
@@ -519,10 +521,10 @@ Comparei o catálogo com os Termos v6, a Política v17, o site, o mapa e as Issu
 
 | # | O quê | Onde está prometido | Hoje | Issue | Prioridade |
 |---|---|---|---|---|---|
-| A1 | Backup diário, cifrado, fora do servidor, 7 dias | Termos, Anexo II item 7; Política, seções 8 e 10 | não há backup do Postgres | #100 (P1), #101 (N-07) | P1 |
-| A2 | Bases sem exposição à rede pública, produção separada de testes, termo de confidencialidade | Termos, Anexo II item 7; Política, seção 10 | sem prova; a clínica de teste fica na produção (DEC-020) | #101 (N-07), #105 | P2 |
-| A3 | ~~"Suspensão do Assistente Virtual" pelo painel~~ | Termos, Anexo I item 1 | o 29 pausa e retoma (PR 1 de 22/10, DEC-136); o botão na tela no PR 2 | **N-11** (#183) | feito no sistema |
-| A4 | **Chat do site apagado "depois de responder"** | Política, seção 8 (conversas do chat do site) | o 03 apaga as conversas da caixa do site 180 dias depois da última mensagem (PR 1 de 22/10, DEC-134); a v18 diz o prazo | **N-12** (#158) | feito no sistema |
+| A1 | Backup diário, cifrado, fora do servidor, 7 dias | Termos, Anexo II item 7 (a Política v18 não promete mais) | não há backup do Postgres | #100 (P1), #101 (N-07) | P1 |
+| A2 | Bases sem exposição à rede pública, produção separada de testes, termo de confidencialidade | Termos, Anexo II item 7 (a Política v18 não promete mais) | Postgres e Adminer sem porta aberta (conferido em 22/10, #105); a clínica de teste fica na produção (DEC-020); o Anexo II muda na v7 dos Termos, depois do #100 | #101 | P2 |
+| A3 | ~~"Suspensão do Assistente Virtual" pelo painel~~ | Termos, Anexo I item 1 | o 29 pausa e retoma (PR 1 de 22/10, DEC-136); o botão e a faixa no site (`rxsync` #76) | **N-11** (#183) | feito |
+| A4 | **Chat do site apagado "depois de responder"** | Política, seção 8 (conversas do chat do site) | o 03 apaga as conversas da caixa do site 180 dias depois da última mensagem (PR 1 de 22/10, DEC-134); a v18 diz o prazo | **N-12** (#158, fechada) | feito no sistema |
 | A5 | ~~Conversas enviadas a pedido no fim do contrato~~ | Termos 19.2; Política, seção 8 | Central + 31 (PR 1 de 22/10, DEC-131) | #67 | feito |
 | A6 | Follow-up de orçamentos; integração com sistema de gestão por API | Anexo I, item 3 ("em implantação") | não existem (declarado; não exigível, 3.1) | — | — (declarado) |
 | A7 | Minimização antes de mandar histórico à IA "para a base de conhecimento" | Anexo II, item 8 | não existe essa rotina (também não existe o envio de histórico para base) | #101 | P3 |
@@ -532,14 +534,14 @@ Comparei o catálogo com os Termos v6, a Política v17, o site, o mapa e as Issu
 
 | # | O quê | Onde | O que falta | Issue | Prioridade |
 |---|---|---|---|---|---|
-| B1 | **Política v17 cita o "Quero conversar"**, que saiu da demonstração (`rxsync` #72) | Política, seções 3, 3.2 e 8 | tirar na v18 | **N-13** (#158) | P4 |
+| B1 | ~~Política v17 cita o "Quero conversar"~~ | Política, seções 3, 3.2 e 8 | saiu na v18 (`rxsync` #76) | **N-13** (#158) | feito |
 | B2 | ~~Dados do paciente no Telegram (12) e do mini teste (40)~~ | 12, 40 | tirados (PR 1 de 22/10, DEC-134) | #158 (S-01, W-02) | feito |
-| B3 | Suboperadores fora da lista: BrasilAPI, sslip.io, SerpAPI (no Anexo II), Reservio | Termos Anexo II 9; Política 6 | listar ou explicar | #104 | P3 |
+| B3 | Suboperadores fora da lista: BrasilAPI, sslip.io, SerpAPI (no Anexo II), Reservio | Termos Anexo II 9; Política 6 | listados na Política v18 (`rxsync` #76); o Anexo II dos Termos fica para a v7 | #104 (fechada) | P4 |
 | B4 | ~~`pacientes_exclusoes` sem prazo~~ | banco | 5 anos depois do fim do contrato (PR 1 de 22/10, DEC-134); a v18 diz | #158 (S-07) | feito no sistema |
-| B5 | ~~Datalog do Dr. André sem prazo~~ | 42, `demo_*` | prazo de 90 dias e IP resumido (PR 1 de 22/10, DEC-134); o aviso na demo vai no PR 2 | #99 | feito no sistema |
+| B5 | ~~Datalog do Dr. André sem prazo~~ | 42, `demo_*` | prazo de 90 dias e IP resumido (PR 1 de 22/10, DEC-134); aviso na demo e Política v18 (`rxsync` #76) | #99 | feito |
 | B6 | ~~Equipe removida e convite vencido para sempre~~ | `painel_usuarios` | 30 e 7 dias (PR 1 de 22/10, DEC-134) | #158 (N-03) | feito |
 | B7 | Formulário da AVX dentro da RXSync | 41, 02 | — | #180 | P4 |
-| B8 | **A IA da Central (PR 3 da ordem de 22/10) vai mandar dados de clientes à OpenAI** | (futuro) | a Política não lista essa finalidade: entra na v18 antes de ligar | #89 | — |
+| B8 | ~~A IA da Central vai mandar dados de clientes à OpenAI~~ | workflow 06 (PR 3) | declarada na Política v18, seções 3, 5, 6 e 8 (DEC-144) | #89 | feito |
 
 ### C. Endereço sem autenticação ou com autenticação fraca
 
@@ -561,9 +563,9 @@ Comparei o catálogo com os Termos v6, a Política v17, o site, o mapa e as Issu
 | # | O quê | Situação | Issue | Prioridade |
 |---|---|---|---|---|
 | D1 | `pesquisa_nota_minima` sem campo no painel | decisão D3 (fica) | — | — |
-| D2 | ~~Registro das ações do painel sem tela~~ | Conta › Acessos recentes e ficha › Histórico do painel (PR 1 de 22/10, DEC-136; as telas no PR 2) | **N-14** (#184) | feito no sistema |
-| D3 | ~~Exportar as conversas~~ | Central › ficha › "Enviar conversas" (DEC-131; o botão na tela no PR 2) | #67 | feito no sistema |
-| D4 | ~~"Baixar meus dados" some nos 15 dias depois do cancelamento~~ | o 29 abre só para baixar e sair (DEC-131; a tela reduzida no PR 2) | #67 (N-05) | feito no sistema |
+| D2 | ~~Registro das ações do painel sem tela~~ | Conta › Acessos recentes e ficha › Histórico do painel (PR 1 de 22/10, DEC-136; as telas no `rxsync` #76) | **N-14** (#184) | feito |
+| D3 | ~~Exportar as conversas~~ | Central › ficha › "Enviar conversas" (DEC-131; o botão no `rxsync` #76) | #67 | feito |
+| D4 | ~~"Baixar meus dados" some nos 15 dias depois do cancelamento~~ | o 29 abre só para baixar e sair (DEC-131; a tela reduzida no `rxsync` #76, N-18) | #67 (N-05) | feito |
 | D5 | Depoimentos da página inicial | escondidos de propósito | — | — |
 | D6 | `central_aparelhos` e as funções do Face ID | sem uso desde o `sql/048` | — (podem sair num SQL futuro) | P4 |
 | D7 | `rx_planilha_*` | aposentadas | — | P4 |
@@ -603,3 +605,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-102](../decisoes.md#dec-102) · Plano numa regra só (rx_plano): vazio ou desconhecido é Essencial
 - [DEC-118](../decisoes.md#dec-118) · Auditorias em `docs/auditorias/`, Issues por grupo e cruzamento depois de cada pacote
 - [DEC-130](../decisoes.md#dec-130) · Catálogo de funcionalidades no mapa, atualizado em todo PR
+- [DEC-144](../decisoes.md#dec-144) · Política v18 também declara a IA da Central, tira o backup da seção 8 e cita o recebimento de e-mails

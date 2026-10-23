@@ -217,8 +217,8 @@ Só anotações.
 8. **Nos 15 dias do fim do contrato, o painel só baixa e sai** (DEC-131, `sql/059`). O 31 continua apagando o
    `token_autoedicao` (os workflows 12, 13, 23, 24 e 32 recusam tudo), e a `rx_painel_aberto` aceita a clínica
    "Cancelado" ou "Teste encerrado" só pelo 29: entrar, criar a senha (sem trocar o token nem pedir os Termos), "Baixar
-   meus dados" e "Sair". A tela reduzida do painel vem no PR 2 (site); até lá, o painel mostra o aviso de sessão a quem
-   abrir outra aba.
+   meus dados" e "Sair". A tela reduzida do painel está no site desde o `rxsync` #76 (22/10/2026): antes dela, a página
+   voltava para a entrada sem parar (N-18, corrigido).
 
 **Auditoria "pente fino" de 19/10/2026** (cruzamentos de 20 e 21/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118). A clínica que volta (#159) e o contratado parado (#73) foram resolvidos pela DEC-121: a lista do contrato (`rx_cadastro_campos_contrato`) é zerada ao apagar e ao reaproveitar a linha; o contratado que não pagou recebe e-mail no dia 23 e é encerrado no dia 30 (depois de o 25 conferir no Asaas); quem pagou e parou só recebe avisos. Continua:
 - **#160 resolvida no PR 1 de 22/10/2026 (DEC-139):** um aviso e um e-mail por formulário e por go-live (C-03, C-04); o e-mail do link de conexão e o "está no ar" que falham avisam (C-06, C-07); o painel confere o e-mail e guarda os telefones só com dígitos (C-05); a pesquisa pelo recurso dela (C-08); o IP pelo `x-real-ip` no registro do 24 (C-10); o limite da API com trava (C-09); o `/link-pagamento` só aceita o site (N-15). Fica: o `origem` (api, assistente) do 24 ainda vem do corpo, que a página também manda; vale só para a própria clínica marcar uma ação como dela mesma (risco aceito, anotado aqui).

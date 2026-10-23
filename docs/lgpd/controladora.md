@@ -11,7 +11,8 @@ que é este documento.
 - **Fora do Brasil:** marca as transferências internacionais (LGPD, art. 33).
 
 Fornecedores comuns a várias operações:
-- **Hostinger:** hospeda n8n, Postgres e Chatwoot; Brasil (São Paulo, segundo a Política; a conferir, #105).
+- **Hostinger:** hospeda n8n, Postgres, Chatwoot, Evolution e Adminer; Brasil (São Paulo, conferido pelo Jean em 22/10/2026,
+  #105; Postgres e Adminer sem porta aberta na internet).
 - **Telegram:** avisos internos da equipe; fora do Brasil.
 - **GitHub:** hospeda o site; fora do Brasil.
 
@@ -45,7 +46,7 @@ Fornecedores comuns a várias operações:
   (DEC-061). O workflow 41 não guarda as execuções que dão certo.
 - **Prazo:** Política v9 (seção 8): até 180 dias do pedido. Código: `pedidos_demonstracao` apagada em 180 dias pelo
   workflow 03 (DEC-053). Pedidos antigos que já estavam no chat de Vendas do Telegram: apagados à mão pelo Jean, uma
-  vez (PR #115). Execução do 41 que der erro ainda é guardada pelo n8n, sem prazo (#98).
+  vez (PR #115). Execução do 41 que der erro fica no n8n por 7 dias (`EXECUTIONS_DATA_MAX_AGE=168`, #98; Política v18, seção 8).
 - **Compartilhamento:** nenhum (o Telegram não recebe dados do pedido).
 - **Fora do Brasil:** não, para os dados do pedido (o aviso sem dados passa pelo Telegram).
 - **Medidas:** cabeçalho de origem; validação dos campos; no máximo 30 pedidos gravados por hora; aviso no Telegram
@@ -98,8 +99,8 @@ Fornecedores comuns a várias operações:
 - **Finalidade:** identificar o contratante, firmar e executar o contrato, provar o aceite, impedir mais de um teste
   grátis.
 - **Base legal (Política diz):** art. 7º, V; art. 7º, VI; art. 7º, IX (fraude e abuso).
-- **Onde fica:** tabela `cadastro` (workflow 20); Telegram (aviso de venda); Resend (comprovante); execução do n8n (o
-  20 grava as que dão certo, #98).
+- **Onde fica:** tabela `cadastro` (workflow 20); Telegram (aviso de venda); Resend (comprovante); execução do n8n com erro,
+  por 7 dias (desde o #185, nenhum workflow grava as que dão certo; #98).
 - **Prazo:** Política: durante o contrato e, depois, em regra 5 anos. Código: o `cadastro` **nunca é apagado**
   (`rx_clinica_apagar` apaga o resto e mantém o cadastro).
 - **Compartilhamento:** Asaas (C8), Resend, Telegram; BrasilAPI recebe o CNPJ e o CEP digitados (#104).
@@ -177,7 +178,7 @@ Fornecedores comuns a várias operações:
 - **Onde fica:** tabelas `demo_*` no banco de produção (`sql/025`, workflow 42).
 - **Prazo:** nenhum.
 - **Compartilhamento:** nenhum.
-- **Fora do Brasil:** não (a conferir, #105).
+- **Fora do Brasil:** não (conferido em 22/10/2026, #105).
 - **Medidas:** leitura só com a chave sorteada no banco; webhooks só aceitam a origem do site (DEC-050).
 
 ## C12. Avisos internos da equipe RXSync

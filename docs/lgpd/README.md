@@ -36,8 +36,9 @@ Pontos em que o código trata dados de um jeito que a Política ou os Termos nã
 
 1. **Registro de uso da demonstração (datalog).** A RXSync, como controladora, registra IP, aparelho, sessões, telas e
    perguntas digitadas de uma pessoa identificada (o Dr. André). A Política não fala disso e não há prazo (#99).
-2. **Execuções do n8n.** Guardam cópias de dados de clínicas e, quando há erro, de pacientes, sem prazo definido. Como
-   operadora, guardar dado de paciente além do necessário vai além das instruções do Anexo II (#98).
+2. **Execuções do n8n** (resolvido em 22/10/2026, #98). Nenhum workflow guarda as execuções que dão certo (#185, DEC-134);
+   as com erro ficam 7 dias (`EXECUTIONS_DATA_PRUNE=true`, `EXECUTIONS_DATA_MAX_AGE=168`, no Dokploy, J-39); a Política
+   v18 (seção 8) diz o prazo.
 3. **Fornecedores fora da lista** (BrasilAPI, sslip.io, unpkg, Tailwind, Anthropic) e a Meta listada como suboperadora
    sem contrato, com WhatsApp não oficial (#104). O sslip.io fica como fornecedor com risco aceito pelo Jean
    (DEC-052: o n8n fica no `…sslip.io` em definitivo); a #104 continua aberta.

@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-144**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-145**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -107,7 +107,8 @@ correspondente.
 | [DEC-140](#dec-140) | Regras repetidas: nome com acento continua (P5), intervalo de 90 s num lugar só e as cópias conferidas pelo `verificar.mjs` | vigente | #82 |
 | [DEC-141](#dec-141) | Publicação: o último commit publicado com sucesso no banco e só os SQL que faltam | vigente | #144 |
 | [DEC-142](#dec-142) | Miúdos: o 10 segue com o banco fora na assinatura, o "agora" fixo nos cenários do 25 e só a v6 dos Termos | vigente | #169 |
-| [DEC-143](#dec-143) | Política de Privacidade v18: o que muda (prospecção só na saúde, prazos novos, Telegram sem dados, fornecedores e só promessas com prova) e quando vale | vigente (aplicada no PR 2, `rxsync`) | #158, #149, #99, #98, #101 |
+| [DEC-143](#dec-143) | Política de Privacidade v18: o que muda (prospecção só na saúde, prazos novos, Telegram sem dados, fornecedores e só promessas com prova) e quando vale | vigente (completada pela DEC-144) | #158, #149, #99, #98, #101 |
+| [DEC-144](#dec-144) | Política v18 também declara a IA da Central, tira o backup da seção 8 e cita o recebimento de e-mails pelo Resend | vigente | — |
 | **Documentos legais, preços e projetos** | | | |
 | [DEC-047](#dec-047) | Como mudar a Política e os Termos | vigente (completada pela DEC-107) | L1, L2, L3, A13 |
 | [DEC-107](#dec-107) | Termos novos para quem já é cliente: aceite no painel, com data e IP | vigente (completada pela DEC-113) | #74 |
@@ -1100,7 +1101,8 @@ Onde foi parar cada código usado antes deste registro.
 - **Decisão:**
   - o registro de uso da demonstração do Dr. André fica em tabelas e funções com o prefixo `demo_` (`sql/025`) e num
     workflow separado (42), sem tocar em nenhum outro;
-  - a chave de leitura é sorteada no banco; os webhooks só aceitam a origem `https://rxsync.com.br`;
+  - a chave de leitura é sorteada no banco; os webhooks só aceitam a origem `https://rxsync.com.br` (um filtro de robôs
+    simples: a origem não prova nada, W-07; a proteção são os limites no banco, `sql/059`);
   - tudo pode ser removido de uma vez (passo a passo no PR #59).
 - **Por quê:** a demonstração é temporária e de outro projeto.
 - **Descartado:** não registrado.
@@ -3352,10 +3354,32 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Por quê:** cada mudança do PR 1 que toca dado pessoal precisa estar na Política (DEC-083: cada promessa vira trava, e
   cada trava nova vira texto).
 - **Descartado:** uma v18 só depois da IA da Central (os prazos novos já valem com o Merge do PR 1).
-- **Situação:** vigente; aplicada no PR 2 (`rxsync`). Ordem do Merge: PR 1 (`rxsync-sistema`), publicação verde, PR 2.
+- **Situação:** vigente; aplicada no PR 2 (`rxsync` #76, Merge em 22/10/2026, vigente em 23/10/2026). Completada pela DEC-144.
 - **Código antigo:** —
 - **Origem:** respostas do Jean de 22/10/2026 (perguntas 3, 8, 9, 10, 11, 12, 13 e 21); #158 (N-13), #149, #99, #98, #101.
 - **Mapa:** [site](mapa/site.md)
+
+### DEC-144
+**Política v18 também declara a IA da Central, tira o backup da seção 8 e cita o recebimento de e-mails pelo Resend**
+- **Data:** 22/10/2026 (aplicada no `rxsync` #76); registrada em 23/10/2026.
+- **Decisão:** a Política v18 (`rxsync` #76) diz, além do que a DEC-143 lista:
+  - **IA da Central** (seções 3, 5, 6 e 8): a assistente de IA da Central RXSync, ferramenta interna da equipe, lê o que a
+    Central já mostra sobre as clínicas clientes, os pedidos de demonstração e os contatos da prospecção (forma ampla);
+    **nunca** CPF, CNPJ, senhas, chaves de acesso, dados de pacientes, nem o texto das conversas da prospecção e do teste ao
+    vivo do site; só sugere e prepara (toda mudança depende da confirmação de uma pessoa); cada pergunta (até 500
+    caracteres, sem a resposta) fica 12 meses. Base legal: legítimo interesse e execução de contrato. A IA em si é a DEC-145;
+  - **backup** (N-19): sai também a linha "Cópias de segurança (backup)" da seção 8, como as promessas da seção 10 (N-07);
+  - **Resend** (N-22): também recebe os e-mails enviados às caixas da RXSync (workflow 41);
+  - **Telegram** (N-21): a exceção da DEC-123 (nome, telefone e motivo do paciente quando o aviso de urgência não chega à
+    clínica) fica escrita na seção 6 e no e-mail aos clientes (J-35);
+  - **demonstração do projeto sob medida** (a do Dr. André): descrita sem o nome do cliente (seções 3, 8 e 9).
+- **Por quê:** cruzamento de 22/10/2026 (N-19 a N-22): a v18 precisava cobrir a IA da Central antes de ela ligar (#186,
+  seção 3) e só dizer o que existe.
+- **Descartado:** uma v19 só para a IA da Central (a v18 já estava aberta).
+- **Situação:** vigente. Completa a DEC-143.
+- **Código antigo:** —
+- **Origem:** respostas do Jean de 22/10/2026 (plano do PR 2); [cruzamento de 22/10](auditorias/2026-10-22-cruzamento.md).
+- **Mapa:** [site](mapa/site.md), [funcionalidades](mapa/funcionalidades.md)
 
 ---
 

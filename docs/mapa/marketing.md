@@ -387,7 +387,7 @@ e depois o sinal de vida só no banco (a página mostra desde o `rxsync` #48, DE
 24. **"Fora da saúde" na lista do público** (DEC-133). Os contatos já guardados que são de fora da saúde aparecem com a
     situação `fora_da_saude` e contam como bloqueados, mas o filtro "Bloqueados" da tela e o "pôr de volta" em lote
     ainda não os conhecem (a `rx_central_prosp_publicos` não foi copiada no 058). O envio confere de novo e descarta.
-    A tela ganha o nome da situação no PR 2 (site).
+    A tela mostra o nome da situação desde o `rxsync` #76; o filtro e o lote do servidor ficam para o `sql/061` (N-27).
 25. **A lista "fora da saúde" é por palavras.** Pega os nomes e categorias comuns (salão, barbearia, manicure, estúdio de
     beleza, tatuagem, pet shop…); um negócio de nome neutro e categoria vaga pode passar. Estética e depilação ficam
     dentro (muitas são clínicas).
