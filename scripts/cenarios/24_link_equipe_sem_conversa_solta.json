@@ -1,0 +1,72 @@
+{
+  "_sobre": "Workflow 24, nova consulta com o link marcado e o paciente sem conversa no WhatsApp da clínica (#139, item 2, sql/062): nada é enviado e a reserva do envio é solta na hora, para o \"Enviar link agora\" funcionar de novo (antes ficava presa 2 minutos). (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE cadastro SET inbox_id_whatsapp = '77' WHERE cliente_id IN ('pag-ess', 'pag-ges')\")",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_criar",
+        "token": "PAGESSENCIALPAGESSENCIALPAG1",
+        "dados": {
+          "nome_paciente": "Paula Essencial",
+          "telefone_paciente": "(11) 97777-1001",
+          "servico": "Consulta",
+          "inicio": "2027-03-02T10:00:00-03:00",
+          "fim": "2027-03-02T10:30:00-03:00",
+          "observacoes": "",
+          "forcar": true,
+          "enviar_link": true
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Responder agenda (link)",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_criar",
+          "token": "PAGESSENCIALPAGESSENCIALPAG1",
+          "dados": {
+            "nome_paciente": "Paula Essencial",
+            "telefone_paciente": "(11) 97777-1001",
+            "servico": "Consulta",
+            "inicio": "2027-03-02T10:00:00-03:00",
+            "fim": "2027-03-02T10:30:00-03:00",
+            "observacoes": "",
+            "forcar": true,
+            "enviar_link": true
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026"
+        }
+      }
+    ]
+  },
+  "simular": {
+    "Buscar contato (equipe)": [
+      {
+        "payload": [
+          {
+            "id": 501,
+            "phone_number": "+5521977771001"
+          }
+        ]
+      }
+    ]
+  },
+  "_espera": [
+    "\"enviado\":false",
+    "não tem conversa no WhatsApp da clínica",
+    "Soltar reserva (equipe)",
+    "[{\"solta\":true,\"sem_envio\":true}]"
+  ],
+  "_nao_espera": [
+    "Enviar link (equipe)",
+    "Buscar conversas do contato (equipe)"
+  ],
+  "_depois_sql": "SELECT pagamento_link_reservado_em IS NULL AS solta, pagamento_link_enviado_em IS NULL AS sem_envio FROM agendamentos WHERE cliente_id = 'pag-ess' AND inicio = '2027-03-02T10:00:00-03:00'"
+}

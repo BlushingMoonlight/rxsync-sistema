@@ -2259,7 +2259,7 @@
         3120
       ],
       "parameters": {
-        "jsCode": "// O que a tela (ou o assistente do dono) mostra sobre o link: enviado ou o motivo de não ter ido.\nconst j = $json || {};\nlet r;\nif (typeof j.enviado === 'boolean') r = { enviado: j.enviado, mensagem: String(j.mensagem || '') };\nelse if (j.ok === false) r = { enviado: false, mensagem: String(j.mensagem || 'Não deu para enviar o link agora.') };\nelse if (j.ok === true && !j.texto) r = { enviado: false, mensagem: 'Não deu para criar o link no Asaas agora. Tente \"Enviar link agora\" na consulta daqui a pouco.' };\nelse r = { enviado: false, mensagem: 'Não deu para enviar o link: o paciente ainda não tem conversa no WhatsApp da clínica. Mande o link por outro meio ou use \"Enviar link agora\" depois que ele escrever.' };\nreturn [{ json: r }];"
+        "jsCode": "// O que a tela (ou o assistente do dono) mostra sobre o link: enviado ou o motivo de não ter ido.\n// #139, item 2 (sql/062): se ESTE pedido reservou o envio (ok = true) e parou antes do WhatsApp, a reserva é solta no\n// \"Soltar reserva (equipe)\", para o \"Enviar link agora\" funcionar de novo na hora.\nconst j = $json || {};\nlet r;\nif (typeof j.enviado === 'boolean') r = { enviado: j.enviado, mensagem: String(j.mensagem || '') };\nelse if (j.ok === false) r = { enviado: false, mensagem: String(j.mensagem || 'Não deu para enviar o link agora.') };\nelse if (j.ok === true && !j.texto) r = { enviado: false, mensagem: 'Não deu para criar o link no Asaas agora. Tente \"Enviar link agora\" na consulta daqui a pouco.' };\nelse r = { enviado: false, mensagem: 'Não deu para enviar o link: o paciente ainda não tem conversa no WhatsApp da clínica. Mande o link por outro meio ou use \"Enviar link agora\" depois que ele escrever.' };\nconst soltar = typeof j.enviado !== 'boolean' && j.ok === true && /^\\d+$/.test(String(j.id || ''));\nreturn [{ json: Object.assign(r, { _soltar: soltar, _cliente_id: soltar ? String(j.cliente_id || '') : '', _id: soltar ? String(j.id) : '0' }) }];"
       }
     },
     {
@@ -2273,7 +2273,7 @@
       ],
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ ok: true, data: Object.assign({}, $('Agenda Postgres').first().json.data, { pagamento: { enviado: $json.enviado === true, mensagem: String($json.mensagem || '') } }) }) }}",
+        "responseBody": "={{ JSON.stringify({ ok: true, data: Object.assign({}, $('Agenda Postgres').first().json.data, { pagamento: { enviado: $('Resultado do link').first().json.enviado === true, mensagem: String($('Resultado do link').first().json.mensagem || '') } }) }) }}",
         "options": {}
       }
     },
@@ -2292,6 +2292,29 @@
         "query": "-- Registro do painel (#102, sql/045): só o nome da ação, a clínica, a pessoa (pela sessão), por onde veio, o IP e o\n-- navegador. As listas (agenda, pacientes, indicadores) não entram, só o que abre, muda, exclui ou mostra um paciente. Nada do que foi visto ou digitado. Fica 12 meses (o 03 apaga depois).\nSELECT rx_painel_acao($1::text, $2::text, $3::text, $4::text, $5::text, $6::text);",
         "options": {
           "queryReplacement": "={{ [ $json.cliente_id, String($('Porteiro').first().json.sessao || ''), [\"agenda_listar\",\"agenda_fila\",\"agenda_documentos\",\"agenda_avaliacoes\",\"agenda_importacoes\",\"agenda_grade_listar\",\"agenda_feriados_ver\",\"agenda_medicos_listar\",\"agenda_preconsulta_listar\",\"paciente_listar\",\"paciente_duplicados\",\"paciente_importacoes\",\"indicadores\",\"assinatura_ver\"].includes($('Porteiro').first().json.acao) ? '' : $('Porteiro').first().json.acao, ['api', 'assistente'].includes(String((($('Webhook').first().json || {}).body || {}).origem || '')) ? String($('Webhook').first().json.body.origem) : ($('Porteiro').first().json.sessao ? 'sessao' : 'link'), String((($('Webhook').first().json.headers) || {})['x-real-ip'] || String((($('Webhook').first().json.headers) || {})['x-forwarded-for'] || '').split(',')[0] || '').trim(), String((($('Webhook').first().json.headers) || {})['user-agent'] || '') ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "8d6ad304-4209-4598-b1db-2a29784498cc",
+      "name": "Soltar reserva (equipe)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        4368,
+        3280
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- #139, item 2 (sql/062): solta a reserva do envio quando este pedido parou antes do WhatsApp (sem link do Asaas,\n-- sem contato ou sem conversa). Sem reserva deste pedido, não faz nada.\nSELECT CASE WHEN $3::boolean THEN rx_pagamento_equipe_soltar($1::text, $2::bigint) ELSE false END AS soltou;",
+        "options": {
+          "queryReplacement": "={{ [ $json._cliente_id, $json._id, $json._soltar === true ] }}"
         }
       },
       "credentials": {
@@ -3221,6 +3244,17 @@
       ]
     },
     "Resultado do link": {
+      "main": [
+        [
+          {
+            "node": "Soltar reserva (equipe)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Soltar reserva (equipe)": {
       "main": [
         [
           {

@@ -1,0 +1,53 @@
+{
+  "_sobre": "Workflow 24, \"Enviar link agora\" na consulta 9601 com o Asaas da clínica, e o workflow 32 não cria o link (#139, item 2, sql/062): nada sai, a tela recebe o aviso do Asaas e a reserva do envio é solta na hora. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -f scripts/cenarios/32_asaas_dados.sql -c \"SELECT rx_pagamento_asaas_conectar('pag-ess', '$aact_hmlg_SOMENTEFORMATODECENARIOxxxxxxxx', 'x', 'wh_e', 'PUBLICOESSENCIALPUBLICOESSEN', 'TOKENESSENCIALTOKENESSENCIALTOKENESSENCIAL', '2026-10-v4', '', '')\")",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_pagamento_enviar",
+        "token": "PAGESSENCIALPAGESSENCIALPAG1",
+        "dados": {
+          "id": "9601"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Responder agenda (link)",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_pagamento_enviar",
+          "token": "PAGESSENCIALPAGESSENCIALPAG1",
+          "dados": {
+            "id": "9601"
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026"
+        }
+      }
+    ]
+  },
+  "simular": {
+    "Criar link no Asaas (32)": [
+      {
+        "lista": []
+      }
+    ]
+  },
+  "_espera": [
+    "Criar link no Asaas (32) (simulado)",
+    "Reler pagamento (equipe)",
+    "Não deu para criar o link no Asaas agora",
+    "Soltar reserva (equipe)",
+    "[{\"solta\":true}]"
+  ],
+  "_nao_espera": [
+    "Enviar link (equipe)"
+  ],
+  "_depois_sql": "SELECT pagamento_link_reservado_em IS NULL AS solta FROM agendamentos WHERE id = 9601"
+}
