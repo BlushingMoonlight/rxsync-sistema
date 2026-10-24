@@ -1,0 +1,98 @@
+{
+  "_sobre": "Workflow 03 (N-33, DEC-149, revisão de 24/10/2026): a chave dos contatos antigos está ligada há mais de um dia, mas o chatwoot_token é de um agente (não de um administrador). Esperado: nada é apagado (a rodada só conta) e o Telegram recebe o aviso. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, status, ativo) VALUES ('CLI-OUTRA', 'outra@clinica.test', 'Ativo', 'SIM'); INSERT INTO pacientes (paciente_id, cliente_id, telefone, nome) VALUES ('P-OUT1', 'CLI-OUTRA', '41999990003', 'Paciente Outra'); UPDATE central_config SET valor = 'SIM' WHERE chave = 'chatwoot_contatos_antigos'; INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('03_contatos_antigos', 'chatwoot', jsonb_build_object('pagina', 1, 'fim_em', now() - interval '3 days', 'ligada_vista_em', now() - interval '1 day'))\")",
+  "inicio": "Contatos antigos: estado",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Ler token do Chatwoot": [
+      {
+        "valor": "token-de-teste"
+      }
+    ]
+  },
+  "ate": "Notificar (contatos antigos)",
+  "http": {
+    "GET /api/v1/profile": {
+      "statusCode": 200,
+      "body": {
+        "id": 8,
+        "accounts": [
+          {
+            "id": 1,
+            "role": "agent"
+          }
+        ]
+      }
+    },
+    "GET /api/v1/accounts/1/contacts?page=1": {
+      "statusCode": 200,
+      "body": {
+        "payload": [
+          {
+            "id": 201,
+            "phone_number": "+5541999990001"
+          },
+          {
+            "id": 202,
+            "phone_number": "+5541999990002"
+          },
+          {
+            "id": 203,
+            "phone_number": "+5541999990003"
+          }
+        ]
+      }
+    },
+    "GET /api/v1/accounts/1/contacts?page=2": {
+      "statusCode": 200,
+      "body": {
+        "payload": []
+      }
+    },
+    "GET /api/v1/accounts/1/contacts/201/conversations": {
+      "statusCode": 200,
+      "body": {
+        "payload": []
+      }
+    },
+    "GET /api/v1/accounts/1/contacts/202/conversations": {
+      "statusCode": 200,
+      "body": {
+        "payload": [
+          {
+            "inbox_id": 55
+          }
+        ]
+      }
+    },
+    "GET /api/v1/accounts/1/contacts/203/conversations": {
+      "statusCode": 200,
+      "body": {
+        "payload": []
+      }
+    },
+    "DELETE /api/v1/accounts/1/contacts/201": {
+      "statusCode": 200,
+      "body": {}
+    }
+  },
+  "_espera": [
+    "\"apagados\":\"0\"",
+    "não é de um administrador",
+    "Notificar (contatos antigos)"
+  ],
+  "_nao_espera": [
+    "DELETE https://app.rxsync.com.br/api/v1/accounts/1/contacts/"
+  ],
+  "_depois_sql": "SELECT COALESCE(valor->>'apagados', '0') AS apagados FROM estado_workflows WHERE workflow = '03_contatos_antigos'",
+  "seguir": true,
+  "simular": {
+    "Notificar (contatos antigos)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "mostrar_corpo_http": true
+}

@@ -128,7 +128,8 @@ Só anotações.
    54 usa a chave geral (DEC-071).
 3. **Contatos antigos do Chatwoot levam dias para contar** (N-33, DEC-149). O 03 lê até 300 contatos por dia; numa conta
    com milhares, a contagem chega ao Telegram depois de alguns dias, e o apagar (com a chave ligada) também vai aos poucos.
-   Toda etapa do 03 que falha avisa em Alertas e as outras seguem (DEC-134).
+   Toda etapa do 03 que falha avisa em Alertas e as outras seguem (DEC-134). Antes de apagar, o 03 confere no Chatwoot
+   (`/api/v1/profile`) que o `chatwoot_token` é de um administrador; se não for (ou a conferência falhar), só conta e avisa.
 4. **O `aplicar-sql` e o `notificar-github` ainda usam o mesmo `DEPLOY_TOKEN`** (#95). Separar e trocar o token é passo
    manual do Jean (segredo no GitHub e `config_segredos` no banco), com o roteiro no README ("Trocar o DEPLOY_TOKEN").
    Até lá, quem tiver o token ainda não aplica SQL sem a prova do GitHub (DEC-106), e cada tentativa errada avisa.

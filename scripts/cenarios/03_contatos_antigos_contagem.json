@@ -13,6 +13,18 @@
   },
   "ate": "Notificar (contatos antigos)",
   "http": {
+    "GET /api/v1/profile": {
+      "statusCode": 200,
+      "body": {
+        "id": 7,
+        "accounts": [
+          {
+            "id": 1,
+            "role": "administrator"
+          }
+        ]
+      }
+    },
     "GET /api/v1/accounts/1/contacts?page=1": {
       "statusCode": 200,
       "body": {

@@ -19,6 +19,18 @@
   },
   "ate": "Apagar contatos da clínica",
   "http": {
+    "GET /api/v1/profile": {
+      "statusCode": 200,
+      "body": {
+        "id": 7,
+        "accounts": [
+          {
+            "id": 1,
+            "role": "administrator"
+          }
+        ]
+      }
+    },
     "GET /api/v1/accounts/1/conversations?inbox_id=55&status=all&page=1": {
       "statusCode": 200,
       "body": {
