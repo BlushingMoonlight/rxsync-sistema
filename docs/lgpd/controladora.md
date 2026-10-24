@@ -187,7 +187,7 @@ Fornecedores comuns a várias operações:
 - **Dados:** nome da clínica, identificador do cliente e o assunto do aviso.
 - **Finalidade:** acompanhar clientes, pagamentos, falhas e testes.
 - **Base legal:** a analisar (provavelmente a mesma das operações de origem).
-- **Onde fica:** Telegram (workflow 02, todos os bots no mesmo chat, #80).
+- **Onde fica:** Telegram (workflow 02, todos os bots no mesmo chat, #94, seção 5).
 - **Prazo:** o do Telegram (sem rotina).
 - **Compartilhamento:** Telegram.
 - **Fora do Brasil:** sim.

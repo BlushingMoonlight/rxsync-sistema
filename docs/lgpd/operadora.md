@@ -47,7 +47,7 @@ Chatwoot e Evolution são instalações próprias da RXSync na Hostinger, não f
 - **Fora do Brasil:** sim (OpenAI; Meta pelo WhatsApp).
 - **Medidas:** bloco de segurança contra manipulação da IA no prompt (#7, item 10); ferramentas ligadas pelo cadastro,
   nunca pela IA (DEC-018); execuções que dão certo não são gravadas. O webhook de entrada é assinado pelo Chatwoot e
-  conferido no banco (DEC-119; modo observar até o Jean ligar recusar, J-02b). O 10 só baixa anexo do endereço exato do
+  conferido no banco (DEC-119; modo `recusar` desde 24/10/2026, J-02b). O 10 só baixa anexo do endereço exato do
   Chatwoot da RXSync (PR B da #191).
 
 ## O2. Leitura de fotos e PDFs (plano Gestão)

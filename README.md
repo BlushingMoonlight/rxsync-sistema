@@ -114,7 +114,7 @@ Cada coisa num lugar, sem repetir:
 O `DEPLOY_TOKEN` é a senha que o GitHub usa para aplicar os SQL (workflow 00), mandar avisos (`/notificar-github`,
 workflow 02) e os dados da Central (`/central-github`). Desde a DEC-106, ele sozinho não aplica SQL (precisa também da
 prova do GitHub de que o pedido veio da Action da `main`), e cada tentativa com token errado avisa no Telegram (Alertas).
-Troque **a cada 6 meses** e **sempre que alguém com acesso sair** (#95):
+Troque **a cada 6 meses** e **sempre que alguém com acesso sair** (#94, seção 2):
 
 1. Gere um token novo com pelo menos 40 letras e números (o gerador de senhas do iPad serve).
 2. No Adminer, rode: `UPDATE config_segredos SET valor = 'TOKEN_NOVO' WHERE nome = 'deploy_token';`

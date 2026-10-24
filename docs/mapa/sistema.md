@@ -123,14 +123,14 @@ Só anotações.
 1. **Todos os bots do Telegram mandam para o mesmo chat.** Os 10 nós "Bot ..." do 02 e os 2 do 01 usam o mesmo destino
    e, hoje, a mesma credencial "Telegram account". A separação por bot só vale depois que cada nó receber a credencial
    do bot novo (está explicado na nota do 02).
-2. **A credencial "Evolution API" é também a senha do `/notificar` e dos webhooks internos** (#146). Está em 107 nós (fora
+2. **A credencial "Evolution API" é também a senha do `/notificar` e dos webhooks internos** (#94, seção 4). Está em 107 nós (fora
    os 4 webhooks) de 22 workflows; os que chamam a Evolution de verdade são o 05, 10, 12, 13, 23, 25, 31 e 54 (N-09). Na prospecção, só o
    54 usa a chave geral (DEC-071).
 3. **Contatos antigos do Chatwoot levam dias para contar** (N-33, DEC-149). O 03 lê até 300 contatos por dia; numa conta
    com milhares, a contagem chega ao Telegram depois de alguns dias, e o apagar (com a chave ligada) também vai aos poucos.
    Toda etapa do 03 que falha avisa em Alertas e as outras seguem (DEC-134). Antes de apagar, o 03 confere no Chatwoot
    (`/api/v1/profile`) que o `chatwoot_token` é de um administrador; se não for (ou a conferência falhar), só conta e avisa.
-4. **O `aplicar-sql` e o `notificar-github` ainda usam o mesmo `DEPLOY_TOKEN`** (#95). Separar e trocar o token é passo
+4. **O `aplicar-sql` e o `notificar-github` ainda usam o mesmo `DEPLOY_TOKEN`** (#94, seção 2). Separar e trocar o token é passo
    manual do Jean (segredo no GitHub e `config_segredos` no banco), com o roteiro no README ("Trocar o DEPLOY_TOKEN").
    Até lá, quem tiver o token ainda não aplica SQL sem a prova do GitHub (DEC-106), e cada tentativa errada avisa.
 5. **A prova do GitHub depende do Web Crypto no n8n** (DEC-108). O n8n não libera `require('crypto')` (a publicação do
