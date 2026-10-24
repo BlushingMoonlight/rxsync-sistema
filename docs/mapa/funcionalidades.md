@@ -47,8 +47,8 @@ Essencial (DEC-102).
 | 1.09 | Google Analytics | Visitas e eventos (`teste_registrado`, `contratacao_registrada`, `usar_calculadora`…) | `index.html`, `contratar.html`, `onboarding.html` | visitante | — | ✅ (com aceite) | DEC-112 |
 | 1.10 | Chat de suporte da RXSync | Widget do Chatwoot; só carrega no toque ou com `?suporte=1` | `index`, `contratar`, `onboarding`, `conectar` · Chatwoot da RXSync | visitante, clínica | — | ✅ (conversas apagadas 180 dias depois da última mensagem, 03) | DEC-112, DEC-134 |
 | 1.11 | Origem da prospecção (`?ref=PX-…`) | Guarda o código na aba e o leva ao cadastro; avisa o clique | `index.html`, `contratar.html` › 52 `/prospeccao-clique` | lead | — | ✅ | DEC-086, DEC-111 |
-| 1.12 | Política de Privacidade | Versão 2026-10-v18 | `privacidade.html` | todos | — | ✅ | DEC-047, DEC-125 · #101, #104, #105 |
-| 1.13 | Termos de Uso (v1 a v6) | Imutáveis; a v6 vale para novos e, para antigos, em 20/11/2026 ou no aceite | `termos/2026-10-v1..v6.html` | todos | — | ✅ | DEC-047, DEC-107, DEC-113 |
+| 1.12 | Política de Privacidade | Versão 2026-10-v19 (desde o PR C da #191; sem promessa de backup diário, DEC-151) | `privacidade.html` | todos | — | ✅ | DEC-047, DEC-125 · #101, #104, #105 |
+| 1.13 | Termos de Uso (v1 a v7) | Imutáveis; a v7 vale para contrato novo; para quem já é cliente, 30 dias depois de o Jean ligar a chave `termos_v7` (ou no aceite) | `termos/2026-10-v1..v7.html` · `rx_termos_vigente` | todos | — | ✅ | DEC-047, DEC-107, DEC-113, DEC-150, DEC-151 |
 | 1.14 | Demonstração por link | App do paciente e central do médico de exemplo, com o nome e a cor da clínica, escopo e manual | `demo/clinica/#CODIGO` › 43 `/demonstracao` · `demonstracoes`, `demonstracao_*` | médico convidado | — | 🔘 (chave `demo_links`, desligada até você ligar) | DEC-125 a DEC-127 · **N-13** |
 | 1.15 | Manual, fluxogramas e tutorial da demonstração | Saem de `manual.js`; o uso vai como "escopo" | `demo/clinica/manual/`, `comum/manual.js` | médico convidado | — | ✅ (dentro da 1.14) | DEC-126 |
 | 1.16 | IA simulada da demonstração | "Personal" do paciente, assistente da central e consumo em créditos, sem IA de verdade | `demo/clinica/comum/ia.js` | médico convidado | — | ✅ (simulada) | DEC-127 |
@@ -56,7 +56,7 @@ Essencial (DEC-102).
 | 1.18 | Teste da assistente no site (`teste.html`) | Chat com a caixa de teste da clínica, antes ou durante o teste grátis | `teste.html?token=` › Chatwoot › 10 | clínica | todos | ✅ | — |
 | 1.19 | SEO | Título, descrição, dados estruturados, `sitemap.xml`, `noindex` nas páginas privadas | `index.html`, `sitemap.xml`, `robots.txt` | buscadores | — | 🟡 (a meta do Search Console está comentada) | DEC-117 · #167 (J-25) |
 | 1.20 | Fontes e bibliotecas no próprio site | Figtree, Inter, Tailwind gerado, Lucide; nada de CDN | `assets/fontes`, `assets/vendor` | — | — | ✅ | DEC-117 · (#93 fechada) |
-| 1.21 | Promessas da página inicial com prova | Só o que o `docs/lgpd/promessas.md` comprova | `index.html#seguranca` | visitante | — | ✅ ("dados apagados 15 dias depois" vale; a Política v18 não promete mais backup nem ambiente de testes) | DEC-111 · #101 (N-07), #100 |
+| 1.21 | Promessas da página inicial com prova | Só o que o `docs/lgpd/promessas.md` comprova | `index.html#seguranca` | visitante | — | ✅ ("dados apagados 15 dias depois" vale; a Política v18 não promete mais backup nem ambiente de testes; os Termos v7 também não: sem backup diário; promessa retirada na v7) | DEC-111 · #101 (N-07), #100 |
 | 1.22 | Integração com sistema de gestão por API aberta (cartão do Gestão) | O site diz "em implantação", igual ao Anexo I | `index.html#planos` | — | Gestão | ❌ (em implantação, declarado) | DEC-117 · Anexo I, 3.1 |
 
 ### 2. Contratação, ciclo da clínica e saída
@@ -66,7 +66,7 @@ Essencial (DEC-102).
 | 2.01 | Escolher plano e ciclo | Mensal, anual em 12x ou à vista; o servidor decide o preço | `contratar.html?plano=&ciclo=` · `rx_precos` | visitante | Essencial, Gestão | ✅ | DEC-048 |
 | 2.02 | CEP e CNPJ automáticos | Endereço pelo CEP e razão social pelo CNPJ | `contratar.html` › BrasilAPI (direto do navegador) | visitante | — | ✅ | #104 |
 | 2.03 | Cadastro (lead) | Grava a etapa 1; código `CLI-` com trava | 20 `/cadastro` · `rx_cadastro_novo` | visitante | — | ✅ | DEC-101 |
-| 2.04 | Aceite dos Termos v6 e do Anexo II | Termos preenchidos num quadro; grava a versão vigente no banco (`rx_termos_vigente`, não a do navegador), data (Brasília) e IP | 20 · `cadastro._aceite_termos`, `versao_termos`, `data_aceite`, `ip_aceite`, `aceite_dpa` | visitante | — | ✅ | DEC-105, DEC-113 · clientes.md ponto "versão vem do navegador" |
+| 2.04 | Aceite dos Termos (v7) e do Anexo II | Termos preenchidos num quadro; grava a versão que a pessoa viu pela regra do contrato novo (`aceitas_contrato`; a v6 depois da troca pede para recarregar), data (Brasília) e IP | 20 · `cadastro._aceite_termos`, `versao_termos`, `data_aceite`, `ip_aceite`, `aceite_dpa` | visitante | — | ✅ | DEC-105, DEC-113 · clientes.md ponto "versão vem do navegador" |
 | 2.05 | Teste grátis de 7 dias | Botão "7 dias grátis": `modalidade = teste`; um teste por CPF/CNPJ | 20 · 25 | visitante | Essencial, Gestão | ✅ | DEC-121 (cláusula 4.13) |
 | 2.06 | Cobrança da contratação | Cliente, assinatura e taxa no Asaas; "Pagar agora" na tela | 30 `/cobrar-agora`, `/link-pagamento`, relógio de 15 min | visitante | todos | 🟡 (sandbox) | DEC-064, DEC-120 · #66 (P1), **N-15** |
 | 2.07 | Pagamento confirmado | O aviso do Asaas marca "Pago" (valor conferido, sem repetir) | 30 `/asaas` · `asaas_eventos_vistos` | rotina | todos | 🟡 (sandbox) | DEC-120 · #66 |
@@ -92,7 +92,7 @@ Essencial (DEC-102).
 | 3.02 | Criar senha / Esqueci a senha | Pelo e-mail digitado; a primeira do dono troca o token do link antigo | 29 `senha_pedir`, `senha_nova` | dono, equipe | todos | ✅ | DEC-097 |
 | 3.03 | Lembrar este aparelho | Lembrança que muda a cada uso; 30 dias sem uso, 90 no máximo | 29 `retomar`, `lembranca_usada` · `painel_aparelhos` | dono, equipe | todos | ✅ | DEC-097 |
 | 3.04 | Link antigo `?t=` | Abre o painel como dono até a clínica criar a senha | 24, 12, 13, 32 (`rx_painel_token`) | dono | todos | 🟡 (transição; desliga pela chave `painel_link_antigo`) | DEC-097, DEC-137 · #139 |
-| 3.05 | Termos atualizados | "Li e aceito" da v6; aceite tácito depois de 20/11 | 29 `termos_estado`, `termos_aceitar` · `aceites_documentos` | dono | todos | ✅ (só a v6) | DEC-107, DEC-113, DEC-142 |
+| 3.05 | Termos atualizados | "Li e aceito" da versão vigente (v6; a v7 depois da chave `termos_v7`); aceite tácito no fim do prazo (20/11 para a v6; 30 dias depois da chave para a v7) | 29 `termos_estado`, `termos_aceitar` · `aceites_documentos` | dono | todos | ✅ (só a v6) | DEC-107, DEC-113, DEC-142 |
 | 3.06 | Equipe | Convidar (7 dias), listar e remover até 3 pessoas; quem sai é apagado em 30 dias | 29 `equipe_*` · `painel_usuarios` | dono | todos | ✅ | DEC-115, DEC-134 |
 | 3.07 | O que só o dono faz | Conferido no banco (`rx_painel_acao_nivel`, `rx_painel_pode`) | 12, 23, 24, 29, 32 | — | todos | ✅ | DEC-115 |
 | 3.08 | Baixar meus dados | Agenda e pacientes em CSV, páginas de 2.000 | 29 `dados_exportar` | dono | todos | ✅ (também nos 15 dias do fim do contrato) | DEC-114, DEC-131 |
@@ -332,7 +332,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 |---|---|---|---|---|---|---|---|
 | 6.58 | Ver o `painel_registro` das clínicas | Quem entrou no painel e o que fez, com o IP (fora da IA da Central) | `cliente_painel_historico` | Jean | — | ✅ (`tela_cliente_completa`; `rxsync` #76) | DEC-136, DEC-145 |
 | 6.59 | Ver o uso da API e os avisos de eventos de uma clínica | Além da contagem de 7 dias | — | Jean | — | 🟡 (só contagem) | — |
-| 6.60 | Estado do backup | — | — | Jean | — | ❌ (não há backup) | #100 |
+| 6.60 | Estado do backup | — | — | Jean | — | ❌ (sem backup diário; promessa retirada na v7) | #100 |
 
 
 ### 7. Backend (n8n, banco e publicação)
@@ -389,7 +389,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 | 7.31 | Action "Cópia diária" | n8n → `n8n/` às 6h ou com `backup-agora` | `backup.yml` | rotina | — | ✅ | DEC-005 |
 | 7.32 | Action "Conferir pull request" | `verificar.mjs` e, desde o PR B da #191, os cenários e os testes num Postgres só do teste (`rodar_testes.mjs`) | `conferir.yml` | PR | — | ✅ | — |
 | 7.33 | Action "Sincronizar etiquetas" | `.github/etiquetas.json` | `etiquetas.yml` | Merge | — | ✅ | DEC-007 |
-| 7.34 | Backup do banco | — | — | — | — | ❌ (não existe; ver 9.15) | #100 (P1) |
+| 7.34 | Backup do banco | — | — | — | — | ❌ (sem backup diário; promessa retirada na v7; ver 9.15) | #100 (P1), DEC-151 |
 
 ### 8. Enterprise (plano Enterprise da RXSync; o repositório `rxsync-enterprise-evoluir` ainda não tem código)
 
@@ -422,7 +422,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 | 9.12 | GitHub | Pages do site, Actions, OIDC do 00, coleta da Central | Actions, 00, 05 | `DEPLOY_TOKEN`, `GITHUB_TOKEN`, OIDC | ✅ | DEC-060, DEC-106 · #95 |
 | 9.13 | BrasilAPI | CEP e CNPJ na contratação | navegador | — | ✅ (na lista de fornecedores da Política v18) | #104 |
 | 9.14 | sslip.io | Nome do n8n | DNS | — | ✅ (terceiro, na lista da Política v18) | DEC-052 · #104 |
-| 9.15 | Hostinger / Dokploy | Servidor do n8n, Postgres, Chatwoot, Evolution | — | — | 🟡 (sem backup do banco; São Paulo, conferido na #105) | #100, #105 |
+| 9.15 | Hostinger / Dokploy | Servidor do n8n, Postgres, Chatwoot, Evolution | — | — | 🟡 (sem backup diário; promessa retirada na v7; São Paulo, conferido na #105) | #100, #105 |
 
 ---
 
@@ -534,7 +534,7 @@ Comparei o catálogo com os Termos v6, a Política v18, o site, o mapa e as Issu
 
 | # | O quê | Onde está prometido | Hoje | Issue | Prioridade |
 |---|---|---|---|---|---|
-| A1 | Backup diário, cifrado, fora do servidor, 7 dias | Termos, Anexo II item 7 (a Política v18 não promete mais) | não há backup do Postgres | #100 (P1), #101 (N-07) | P1 |
+| A1 | ~~Backup diário, cifrado, fora do servidor, 7 dias~~ | Termos, Anexo II item 7 (a Política v18 já não prometia) | sem backup diário; promessa retirada na v7 (DEC-151) | #100 (P1), #101 (N-07) | promessa retirada |
 | A2 | Bases sem exposição à rede pública, produção separada de testes, termo de confidencialidade | Termos, Anexo II item 7 (a Política v18 não promete mais) | Postgres e Adminer sem porta aberta (conferido em 22/10, #105); a clínica de teste fica na produção (DEC-020); o Anexo II muda na v7 dos Termos, depois do #100 | #101 | P2 |
 | A3 | ~~"Suspensão do Assistente Virtual" pelo painel~~ | Termos, Anexo I item 1 | o 29 pausa e retoma (PR 1 de 22/10, DEC-136); o botão e a faixa no site (`rxsync` #76) | **N-11** (#183) | feito |
 | A4 | **Chat do site apagado "depois de responder"** | Política, seção 8 (conversas do chat do site) | o 03 apaga as conversas da caixa do site 180 dias depois da última mensagem (PR 1 de 22/10, DEC-134); a v18 diz o prazo | **N-12** (#158, fechada) | feito no sistema |
@@ -622,3 +622,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-145](../decisoes.md#dec-145) · IA da Central: o banco conduz a conversa e roda as ferramentas, filtro do "nunca" na leitura e na proposta, nada muda sem o Confirmar
 - [DEC-146](../decisoes.md#dec-146) · Análise › Métricas: as 8 métricas, o MRR com o anual à vista dividido por 12 e o "Custo de IA (Central e prospecção)"
 - [DEC-147](../decisoes.md#dec-147) · Ficha da clínica: a pausa feita pelo painel e os envios das conversas; "fora da saúde" no filtro e no lote dos públicos
+- [DEC-150](../decisoes.md#dec-150) · Termos v7 no banco antes do site: a chave `termos_v7` (nível 3, data gravada uma vez) e as duas regras (contrato novo × quem já é cliente)
+- [DEC-151](../decisoes.md#dec-151) · Política v19 e Termos v7: sem promessa de backup diário nem de atualização periódica
+- [DEC-152](../decisoes.md#dec-152) · CSP em todas as páginas do site; estilos livres só no chat e nos Termos v1 a v6; a demonstração do Dr. André fica de fora
+- [DEC-153](../decisoes.md#dec-153) · O projeto do Dr. André não muda mais (o repositório vai ser excluído)

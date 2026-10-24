@@ -1,0 +1,47 @@
+{
+  "_sobre": "Workflow 29 (DEC-150): clínica que aceitou a v6, 10 dias depois de ligar a chave termos_v7. Esperado: o painel pede o \"Li e aceito\" da v7 (pendente, com o link e a data dos 30 dias), sem aceite tácito ainda. (antes: psql -f scripts/cenarios/29_painel_dados.sql -c \"INSERT INTO aceites_documentos (cliente_id, documento, versao, contexto) VALUES ('CLI-PNL-A', 'termos', '2026-10-v6', 'painel')\" -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('termos', 'v7_ligada_em', jsonb_build_object('em', now() - interval '10 days')) ON CONFLICT (workflow, chave) DO UPDATE SET valor = EXCLUDED.valor\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "termos_estado",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.9",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "simular": {
+    "Mandar código por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Mandar aviso por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Notificar (entrada do painel)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "\"pendente\":true",
+    "\"versao\":\"2026-10-v7\"",
+    "termos/2026-10-v7.html",
+    "[{\"aceites_v7\":\"0\"}]"
+  ],
+  "_depois_sql": "SELECT count(*) FILTER (WHERE versao = '2026-10-v7') AS aceites_v7 FROM aceites_documentos WHERE cliente_id = 'CLI-PNL-A'",
+  "_nao_espera": [
+    "tacito"
+  ]
+}

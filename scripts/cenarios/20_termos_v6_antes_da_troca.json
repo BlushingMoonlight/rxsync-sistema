@@ -1,0 +1,35 @@
+{
+  "_sobre": "Workflow 20 (DEC-150): antes da troca, a página com a v6 ainda grava a v6.",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "_evento": "aceite",
+        "modalidade": "teste",
+        "email": "20-termos-v6-antes-da-troca@clinica.test",
+        "razao_social": "Clínica Termos",
+        "representante_nome": "Ana Teste",
+        "representante_cpf": "00000000191",
+        "cnpj": "11222333000181",
+        "telefone": "41999990000",
+        "plano": "Essencial",
+        "_ciclo": "mensal",
+        "versao_termos": "2026-10-v6",
+        "aceite_dpa": "SIM",
+        "data_aceite": "2026-10-24T10:00:00Z",
+        "_tempo_preenchimento_s": 120,
+        "_armadilha": ""
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Montar linha",
+  "_espera": [
+    "\"versao_termos\":\"2026-10-v6\""
+  ],
+  "_nao_espera": [
+    "_termos_mudaram"
+  ]
+}

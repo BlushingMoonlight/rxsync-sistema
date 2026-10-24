@@ -11,7 +11,7 @@ pela base legal e atende os pedidos dos pacientes. A RXSync trata só conforme a
 - **Instrução da clínica:** Anexo II, item 2 (objeto e finalidade) e o que a clínica liga no painel (DEC-012).
 - **Categorias de dados declaradas às clínicas:** Anexo II, item 4.
 
-Suboperadores (Anexo II, item 9) × o que o código usa:
+Suboperadores (Anexo II, item 9; o Resend entra no Anexo II da v7, DEC-151) × o que o código usa:
 
 | Suboperador | Para quê | Onde | No código |
 |---|---|---|---|
@@ -19,7 +19,7 @@ Suboperadores (Anexo II, item 9) × o que o código usa:
 | OpenAI | respostas, transcrição de áudio, leitura de fotos e PDFs; a IA da Central (sem dado de paciente, DEC-145) | exterior | workflows 10, 13 e 40; 06 |
 | Meta (WhatsApp) | canal de mensagens | exterior | **via Evolution API em modo não oficial (Baileys)**, sem contrato com a Meta (DEC-029, #104) |
 | Resend | e-mails à clínica; o arquivo das conversas no fim do contrato; os e-mails que chegam a contato@ | exterior | **com dado de paciente** em dois casos: o CSV das conversas que o 31 manda ao e-mail do cadastro (O12, DEC-131) e os e-mails recebidos pelo 41, que podem citar pacientes |
-| Telegram | avisos internos; nome, telefone e motivo do paciente quando falha o aviso de urgência | exterior | workflow 02 |
+| Telegram | avisos internos; nome, telefone e motivo do paciente quando falha o aviso de urgência; **o e-mail recebido em contato@ vai inteiro** (o 41, até o N-34 entrar; muda quando ele entrar) | exterior | workflows 02 e 41 |
 | Sistema de gestão da clínica / sistema Enterprise | agendamento; no Enterprise, API e avisos | conforme a clínica | Reservio (workflow 12); API (26 a 28) |
 
 Chatwoot e Evolution são instalações próprias da RXSync na Hostinger, não fornecedores à parte (Política, seção 6).

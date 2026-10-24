@@ -1,0 +1,68 @@
+{
+  "_sobre": "Workflow 32 (DEC-150): 31 dias depois da troca, conectar com a v6 marcada (página antiga) é recusado com o pedido de recarregar; nada é chamado no Asaas. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -f scripts/cenarios/32_asaas_dados.sql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('termos', 'v7_ligada_em', jsonb_build_object('em', now() - interval '31 days')) ON CONFLICT (workflow, chave) DO UPDATE SET valor = EXCLUDED.valor\")",
+  "inicio": "Webhook (painel)",
+  "itens": [
+    {
+      "body": {
+        "acao": "conectar",
+        "token": "PAGESSENCIALPAGESSENCIALPAG1",
+        "dados": {
+          "chave": "$aact_hmlg_SOMENTEFORMATODECENARIOyyyyyyyy",
+          "aceite_termos": true,
+          "versao_termos": "2026-10-v6"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-forwarded-for": "200.100.50.25, 10.0.0.1",
+        "user-agent": "Safari iPad"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook (painel)": [
+      {
+        "body": {
+          "acao": "conectar",
+          "token": "PAGESSENCIALPAGESSENCIALPAG1",
+          "dados": {
+            "chave": "$aact_hmlg_SOMENTEFORMATODECENARIOyyyyyyyy",
+            "aceite_termos": true,
+            "versao_termos": "2026-10-v6"
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-forwarded-for": "200.100.50.25, 10.0.0.1",
+          "user-agent": "Safari iPad"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "Os Termos mudaram. Recarregue a página para ver a versão nova (2026-10-v7)."
+  ],
+  "_nao_espera": [
+    "$aact_",
+    "12345678000199",
+    "Asaas conectado",
+    "POST https://api-sandbox.asaas.com/v3/webhooks"
+  ],
+  "http": {
+    "GET /myAccount/commercialInfo/": {
+      "statusCode": 200,
+      "body": {
+        "tradingName": "Consultório Teste",
+        "cpfCnpj": "12345678000199",
+        "email": "x@exemplo.com"
+      }
+    },
+    "POST /webhooks": {
+      "statusCode": 200,
+      "body": {
+        "id": "wh_novo",
+        "url": "https://exemplo"
+      }
+    }
+  }
+}

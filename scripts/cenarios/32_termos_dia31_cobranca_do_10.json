@@ -1,0 +1,75 @@
+{
+  "_sobre": "Workflow 32 (DEC-150): o mesmo do 32_cobranca_do_10, 31 dias depois de ligar a chave termos_v7. Criar o link e a rotina não conferem Termos: o Asaas de uma clínica já conectada segue igual. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -f scripts/cenarios/32_asaas_dados.sql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('termos', 'v7_ligada_em', jsonb_build_object('em', now() - interval '31 days')) ON CONFLICT (workflow, chave) DO UPDATE SET valor = EXCLUDED.valor\")",
+  "inicio": "Pedido do workflow 10",
+  "itens": [
+    {
+      "cliente_id": "pag-ges",
+      "lista": [
+        {
+          "id": 9606,
+          "modo": "asaas",
+          "link": null,
+          "valor": 1
+        },
+        {
+          "id": 9601,
+          "modo": "asaas",
+          "link": null,
+          "valor": 1
+        },
+        {
+          "id": 9602,
+          "modo": "fixo",
+          "link": "https://pague.exemplo.com/x"
+        }
+      ]
+    }
+  ],
+  "fixos": {
+    "Pedido do workflow 10": [
+      {
+        "cliente_id": "pag-ges",
+        "lista": [
+          {
+            "id": 9606,
+            "modo": "asaas",
+            "link": null,
+            "valor": 1
+          },
+          {
+            "id": 9601,
+            "modo": "asaas",
+            "link": null,
+            "valor": 1
+          },
+          {
+            "id": 9602,
+            "modo": "fixo",
+            "link": "https://pague.exemplo.com/x"
+          }
+        ]
+      }
+    ]
+  },
+  "ate": "Devolver lista (cobrança)",
+  "http": {
+    "POST /paymentLinks": {
+      "statusCode": 200,
+      "body": {
+        "id": "lnk_novo",
+        "url": "https://sandbox.asaas.com/c/novo",
+        "name": "Consulta"
+      }
+    }
+  },
+  "_espera": [
+    "\"id\":9606,\"modo\":\"asaas\",\"link\":\"https://sandbox.asaas.com/c/novo\"",
+    "🌐 POST https://api-sandbox.asaas.com/v3/paymentLinks",
+    "\"agendamento_id\":\"9606\",\"valor\":\"400.00\",\"situacao\":\"aberto\""
+  ],
+  "_nao_espera": [
+    "$aact_",
+    "🌐 POST https://api-sandbox.asaas.com/v3/paymentLinks\n  🌐 POST"
+  ],
+  "_depois_sql": "SELECT agendamento_id, valor, situacao FROM pagamentos_consulta WHERE link_id = 'lnk_novo'"
+}

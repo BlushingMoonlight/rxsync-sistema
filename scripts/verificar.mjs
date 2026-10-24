@@ -356,6 +356,14 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     if (!/\/api\/v1\/profile/.test(cod) || !/'administrator'/.test(cod) || !/if \(!adm\)/.test(cod))
       erro(`${f}: o "${nome}" confere no Chatwoot (/api/v1/profile) que o token é de um administrador antes de apagar contatos (DEC-149)`);
   }
+  // DEC-150 (sql/063): quais versões dos Termos valem é o banco que diz (rx_termos_vigente). Nenhum workflow tem lista de
+  // versões escrita no código; o 20 segue a regra do contrato novo (aceitas_contrato, com a v6 recusada depois da troca) e o
+  // 32 a de quem já é cliente (aceitas).
+  for (const n of w.nodes) if (/\[\s*['"]\d{4}-\d{2}-v\d+['"]/.test(String(n.parameters?.jsCode || ''))) erro(`${f}: o nó "${n.name}" tem uma lista de versões dos Termos escrita no código; use a rx_termos_vigente (DEC-150)`);
+  if (/^20 - /.test(w.name) && !/aceitas_contrato/.test(String((w.nodes.find(n => n.name === 'Montar linha') || {}).parameters?.jsCode || '')))
+    erro(`${f}: o "Montar linha" grava a versão dos Termos pela regra do contrato novo (aceitas_contrato, DEC-150)`);
+  if (/^32 - /.test(w.name) && !/termos\.aceitas/.test(String((w.nodes.find(n => n.name === 'Montar pedido ao Asaas (painel)') || {}).parameters?.jsCode || '')))
+    erro(`${f}: o "Montar pedido ao Asaas (painel)" confere a versão dos Termos pela regra de quem já é cliente (aceitas, DEC-150)`);
   if (/^32 - /.test(w.name)) {
     const st = w.settings || {};
     if (st.saveDataSuccessExecution !== 'none' || st.saveDataErrorExecution !== 'none' || st.saveManualExecutions !== false) erro(`${f}: o 32 não pode guardar execuções (a chave da clínica passa pelos nós)`);

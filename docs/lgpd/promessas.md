@@ -1,6 +1,6 @@
 # Prometido × existe × prova (RASCUNHO)
 
-O que a Política de Privacidade (v18, vigente desde 23/10/2026) e os Termos de Uso (v6, de 20/10/2026) prometem
+O que a Política de Privacidade (v18; a v19 desde o PR C da #191) e os Termos de Uso (v6; a v7 desde o PR C) prometem
 sobre dados e segurança, se existe hoje e onde está a prova. O Anexo II, item 12, deixa a clínica pedir essas provas
 uma vez por ano. Esta página é a lista da Parte 4 da auditoria de 23/10/2026
 ([`docs/auditorias/2026-10-23-auditoria-completa.md`](../auditorias/2026-10-23-auditoria-completa.md), #189, N-40),
@@ -13,15 +13,15 @@ repositório (tarefa do Jean). ★ = linha que não estava na versão anterior d
 
 | # | Promessa | Onde | Hoje | Prova ou o que falta | Achado / Issue |
 |---|---|---|---|---|---|
-| 1 | Backup diário, 7 dias | Anexo II 7; Termos 6.5 | ❓ (o catálogo diz ❌) | nada no repositório | #100 |
-| 2 | Cópias de segurança cifradas e fora da produção | Anexo II 7 | ❓ | idem | #100 |
+| 1 | ~~Backup diário, 7 dias~~ | Anexo II 7; Termos 6.5 (até a v6) | ❌ | sem backup diário; promessa retirada na v7 (DEC-151) | #100 |
+| 2 | ~~Cópias de segurança cifradas e fora da produção~~ | Anexo II 7 (até a v6) | ❌ | sem backup diário; promessa retirada na v7 (DEC-151) | #100 |
 | 3 | TLS 1.2 ou superior em todas as conexões externas | Anexo II 7; Política 10 | 🟡 | tudo em `https`; a versão do TLS só se confere no servidor | T-6 |
 | 4 | Bancos sem exposição à rede pública | Anexo II 7 | ✅ | conferido pelo Jean em 22/10 (#105) | — |
 | 5 | Separação lógica por cliente | Anexo II 7; Política 10 | ✅ | a clínica vem sempre da sessão, do token ou da chave conferidos no banco (`rx_painel_token`, `rx_api_autorizar`), nunca do pedido | — |
-| 6 | Acesso individualizado e de **menor privilégio** | Anexo II 7; Política 10 | 🟡 | individual: painel (uma pessoa por e-mail, papéis no banco) e Central (um usuário). **Menor privilégio não:** todos os 34 workflows usam a mesma credencial do Postgres, com acesso a tudo, e a `N8N_API_KEY` dá controle total do n8n | **N-72** |
+| 6 | Acesso individualizado (na v7 e na v19, o "menor privilégio" vira o que existe hoje, DEC-151) | Anexo II 7; Política 10 | 🟡 | individual: painel (uma pessoa por e-mail, papéis no banco) e Central (um usuário). **Menor privilégio não:** todos os 34 workflows usam a mesma credencial do Postgres, com acesso a tudo, e a `N8N_API_KEY` dá controle total do n8n | **N-72** |
 | 7 | Dois fatores no primeiro acesso administrativo de cada aparelho | Anexo II 7 | ✅ | Central: senha + código no Telegram (DEC-062), aparelho lembrado depois (DEC-109, texto já ajustado na v6); painel: senha + código no e-mail | — |
 | 8 | Registro de acessos | Anexo II 7; Política 3 e 10 | 🟡 | Central e painel: 12 meses; servidores (n8n, Chatwoot, Dokploy): fora do código | T-6 |
-| 9 | Atualização periódica de imagens e dependências | Anexo II 7 | ❌ | sem rotina escrita | **N-72**, #101 |
+| 9 | ~~Atualização periódica de imagens e dependências~~ | Anexo II 7 (até a v6) | — | promessa retirada na v7 e na v19 (DEC-151) | #101 |
 | 10 | Produção separada de testes | Anexo II 7 | ❌ | clínica de teste e `demo_*` no banco de produção (DEC-020, DEC-050) | #101 |
 | 11 | Termo de confidencialidade | Anexo II 6(vii) | ❓ | sem registro | #101 |
 | 12 | Token do Reservio e chave do Asaas da clínica cifrados | Anexo II 9.2; painel | 🟡 | cifrados com `chave_integracao`, que está no mesmo banco. Desde o PR B da #191, o 12 não guarda execuções (nem as com erro), e o `verificar.mjs` recusa quem tem a chave e guarda | #94 |
@@ -36,8 +36,8 @@ repositório (tarefa do Jean). ★ = linha que não estava na versão anterior d
 | 16 | Ajudar a clínica com pedidos de pacientes em até 5 dias úteis | Anexo II 6(iv) | ❌ | sem rotina escrita | pontos jurídicos, 9 |
 | 17 | Avisar a clínica em até 24 h de um incidente | Termos 13.4; Anexo II 11 | ❌ | sem plano de incidente | pontos jurídicos, 8 |
 | 18 | Tirar identificadores antes de mandar histórico para "base de conhecimento" | Anexo II 8 | ✅ (vazio) | não existe envio de histórico para base de conhecimento; a única análise de conversas (prospecção) vai sem telefone, nome e código (`sql/043`) | — |
-| 19 | Expurgar "dados de contexto em bases transitórias" depois do atendimento | Anexo II 10; Política 8 | 🟡 | a única cópia transitória são as execuções do n8n: as que dão certo não ficam (34 de 34) e as com erro ficam 7 dias (J-39). A memória do 13 (#84) já está no banco, sem dado de paciente | texto vago: **N-72** |
-| 20 | Lista de suboperadores completa; novo suboperador avisado com 30 dias | Anexo II 9 | 🟡 | a Política v18 lista todos; o **Anexo II** ainda não diz que o Resend recebe dado de paciente (o CSV das conversas, DEC-131; e e-mails recebidos que podem citar pacientes) | **N-38** |
+| 19 | Expurgar "dados de contexto em bases transitórias" depois do atendimento (na v7: os registros de erro do n8n, 7 dias) | Anexo II 10; Política 8 | ✅ | a única cópia transitória são as execuções do n8n: as que dão certo não ficam (34 de 34) e as com erro ficam 7 dias (J-39). A memória do 13 (#84) já está no banco, sem dado de paciente | texto vago: **N-72** |
+| 20 | Lista de suboperadores completa; novo suboperador avisado com 30 dias | Anexo II 9 | ✅ (com a v7 e o aviso de 30 dias) | a Política v18 lista todos; o Anexo II da v7 diz que o Resend recebe dado de paciente (o CSV das conversas, DEC-131; e e-mails recebidos que podem citar pacientes) | — |
 | 21 | Hospedagem no Brasil | Termos 6.2; Política 6 | ✅ | Hostinger, São Paulo, conferido pelo Jean em 22/10 (#105) | — |
 | 22 | Assistente se identifica como virtual na primeira mensagem | Política 5; Anexo I 1 | ✅ | prompt do 10 | — |
 | 23 | Link da política da clínica na primeira mensagem | Anexo I 1 | 🟡 | só se a clínica preencher `link_privacidade` (opcional) | — |
@@ -89,9 +89,9 @@ repositório (tarefa do Jean). ★ = linha que não estava na versão anterior d
 | 59 ★ | Nas páginas com link pessoal, o endereço vai ao Google sem o código | ✅ desde o PR A da #191 (`rxsync` #78), o `?ref=` também sai do endereço que vai ao Google | — |
 | 60 ★ | Chat só carrega no toque ou com `?suporte=1` | ✅ | — |
 | 61 ★ | Armazenamento do painel: só a sessão (na aba) e a lembrança; nada de e-mail, senha ou paciente | ✅ (teste `painel_entrada`) | — |
-| 62 ★ | Armazenamento da demonstração por link: código do aparelho, aviso visto; código da visita na aba | 🟡 também `demo_tema` e `demo_itens` na aba (sem dado pessoal); a Política pode citar na próxima versão | — |
+| 62 ★ | Armazenamento da demonstração por link: código do aparelho, aviso visto; código da visita na aba | ✅ a v19 cita também `demo_tema` e `demo_itens` (sem dado pessoal) | — |
 | 63 ★ | Fontes e bibliotecas no próprio site | ✅ (nenhum script de fora nas 35 páginas) | — |
-| — | **Não declarado:** a chave `rx_ref` (código da prospecção) no `sessionStorage` do index e da contratação, e o registro do clique do lead (52, `/prospeccao-clique`) | ❌ | **N-36** |
+| — | A chave `rx_ref` (código da prospecção) no `sessionStorage` do index e da contratação, e o registro do clique do lead (52, `/prospeccao-clique`) | ✅ declarados na v19 | — |
 
 ## 5. Telegram, Resend e fornecedores (Política 6; Anexo II 9)
 
@@ -100,7 +100,7 @@ repositório (tarefa do Jean). ★ = linha que não estava na versão anterior d
 | 64 ★ | Telegram: sem dados de pacientes, salvo nome, telefone e motivo quando o aviso de urgência não chega | 🟡 cumprem: 10, 11, 12, 24, 25, 40, 43, 52, 54 (conferidos todos os nós "Notificar"); **não cumpre**: 41 (corpo do e-mail recebido). O 01 manda só o tipo do erro desde o PR B da #191 (N-60) | **N-34** |
 | 65 ★ | Telegram no teste ao vivo: só especialidade, origem e se marcou | ✅ 40 | — |
 | 66 ★ | Telegram na prospecção: só códigos; na demonstração por link: clínica e número do link | ✅ (o `verificar.mjs` confere) | — |
-| 67 ★ | Resend: e-mails operacionais, o CSV das conversas e os e-mails recebidos | ✅ na Política; ❌ no Anexo II dos Termos (só "e-mails operacionais ao Cliente") | **N-38** |
+| 67 ★ | Resend: e-mails operacionais, o CSV das conversas e os e-mails recebidos | ✅ na Política e no Anexo II da v7 | — |
 | 68 ★ | OpenAI: respostas, áudio, leitura, teste ao vivo, prospecção, Central | ✅ (10, 13, 40, 52, 53, 06) | — |
 | 69 ★ | SerpApi, BrasilAPI, sslip.io, GitHub, Google, Asaas na lista | ✅ | — |
 
