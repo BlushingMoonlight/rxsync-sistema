@@ -1,0 +1,14 @@
+{
+  "_sobre": "Workflow 31 (#66, sql/062): com a central_config.asaas_ambiente = sandbox (como hoje), o endereço do Asaas da RXSync vem do banco e é o do sandbox. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, nome_exibicao, status, ativo, modalidade, valor_mensal, asaas_cliente_id, asaas_assinatura_id) VALUES ('CLI-AS', 'as@clinica.test', 'Clínica Asaas', 'Ativo', 'SIM', 'contratado', '299', 'cus_as', 'sub_as')\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "ate": "Config",
+  "_espera": [
+    "\"api\":\"https://api-sandbox.asaas.com/v3\""
+  ],
+  "_nao_espera": [
+    "api.asaas.com/v3"
+  ]
+}

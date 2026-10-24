@@ -38,7 +38,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT * FROM cadastro WHERE COALESCE(btrim(status), '') <> 'Dados apagados' AND COALESCE(btrim(interna), '') <> 'SIM' ORDER BY row_number;",
+        "query": "-- #66 (sql/062): _asaas_api = o endereço do Asaas da RXSync (sandbox ou produção), pela central_config.asaas_ambiente.\nSELECT *, rx_asaas_api() AS _asaas_api FROM cadastro WHERE COALESCE(btrim(status), '') <> 'Dados apagados' AND COALESCE(btrim(interna), '') <> 'SIM' ORDER BY row_number;",
         "options": {}
       },
       "credentials": {
@@ -59,7 +59,7 @@
         976
       ],
       "parameters": {
-        "jsCode": "// ASAAS — endereço da API. Sandbox: https://api-sandbox.asaas.com/v3 · Produção: https://api.asaas.com/v3\n// Para ir para produção, troque nos 6 lugares da nota \"Sair do sandbox\" (workflow 30).\nreturn [{ json: { api: 'https://api-sandbox.asaas.com/v3' } }];"
+        "jsCode": "// ASAAS — endereço da API. Sandbox: https://api-sandbox.asaas.com/v3 · Produção: https://api.asaas.com/v3\n// #66 (sql/062): o endereço vem do banco (_asaas_api, pela central_config.asaas_ambiente); sem ele, fica o do sandbox.\nreturn [{ json: { api: String(($input.first().json || {})._asaas_api || '') === 'https://api.asaas.com/v3' ? 'https://api.asaas.com/v3' : 'https://api-sandbox.asaas.com/v3' } }];"
       }
     },
     {
@@ -1645,7 +1645,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Pedidos da Central ao Asaas (sql/029, DEC-064): até 10 pendentes, marcados \"enviando\". Fila vazia = nenhuma linha,\n-- e então nenhum nó depois deste roda (nenhuma chamada ao Asaas).\nSELECT * FROM rx_asaas_pedidos_pegar();",
+        "query": "-- #66 (sql/062): _asaas_api = o endereço do Asaas da RXSync (sandbox ou produção), pela central_config.asaas_ambiente.\n-- Pedidos da Central ao Asaas (sql/029, DEC-064): até 10 pendentes, marcados \"enviando\". Fila vazia = nenhuma linha,\n-- e então nenhum nó depois deste roda (nenhuma chamada ao Asaas).\nSELECT p.*, rx_asaas_api() AS _asaas_api FROM rx_asaas_pedidos_pegar() p;",
         "options": {}
       },
       "credentials": {
@@ -1665,7 +1665,7 @@
         2400
       ],
       "parameters": {
-        "jsCode": "// ASAAS — endereço da API. Sandbox: https://api-sandbox.asaas.com/v3 · Produção: https://api.asaas.com/v3\n// Para ir para produção, troque nos 6 lugares da nota \"Sair do sandbox\" (workflow 30).\nconst API = 'https://api-sandbox.asaas.com/v3';\n// O caminho e o corpo vêm da fila (gravados pela Central com ids conferidos); só GET, POST e DELETE.\nreturn $input.all().map(i => i.json).filter(p => p && p.id && ['GET', 'POST', 'DELETE'].includes(p.metodo) && /^\\/[A-Za-z0-9_\\/?=&.-]+$/.test(p.caminho))\n  .map(p => ({ json: { ...p, url: API + p.caminho, corpo_txt: JSON.stringify(p.corpo || {}) } }));"
+        "jsCode": "// ASAAS — endereço da API. Sandbox: https://api-sandbox.asaas.com/v3 · Produção: https://api.asaas.com/v3\n// #66 (sql/062): o endereço vem do banco (_asaas_api, pela central_config.asaas_ambiente); sem ele, fica o do sandbox.\nconst API = String(($input.first().json || {})._asaas_api || '') === 'https://api.asaas.com/v3' ? 'https://api.asaas.com/v3' : 'https://api-sandbox.asaas.com/v3';\n// O caminho e o corpo vêm da fila (gravados pela Central com ids conferidos); só GET, POST e DELETE.\nreturn $input.all().map(i => i.json).filter(p => p && p.id && ['GET', 'POST', 'DELETE'].includes(p.metodo) && /^\\/[A-Za-z0-9_\\/?=&.-]+$/.test(p.caminho))\n  .map(p => ({ json: { ...p, url: API + p.caminho, corpo_txt: JSON.stringify(p.corpo || {}) } }));"
       }
     },
     {

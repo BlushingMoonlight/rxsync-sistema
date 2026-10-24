@@ -601,6 +601,16 @@ for (const { f, w } of lidos) for (const nome of nomesChamados(w)) {
     }
   }
 }
+// #66 (sql/062): o endereço do Asaas da RXSync vem do banco (rx_asaas_api, pela central_config.asaas_ambiente). Nos workflows
+// 24, 25, 30 e 31, todo nó Code que escreve o endereço do Asaas lê o _asaas_api; sem ele, só o sandbox (nunca a produção
+// escrita no código). O 32 (o Asaas de cada clínica) escolhe pelo tipo da chave da clínica e fica de fora.
+for (const { f, w } of lidos) {
+  if (!['24', '25', '30', '31'].includes(w.name.slice(0, 2))) continue;
+  for (const n of w.nodes.filter(n => n.type === 'n8n-nodes-base.code')) {
+    const c = String(n.parameters?.jsCode || '').replace(/(^|\s)\/\/[^\n]*/g, '$1');   // sem os comentários
+    if (/asaas\.com\/v3/.test(c) && !/_asaas_api/.test(c)) erro(`${f}: o "${n.name}" escreve o endereço do Asaas sem ler o _asaas_api do banco (#66, sql/062)`);
+  }
+}
 // Telegram em HTML com o texto escapado (#179, DEC-129): sem parse_mode o nó do n8n manda em Markdown, e um _ ou * sem par
 // no texto faz o Telegram recusar o aviso (no bot e no reserva). Todo nó Telegram, em qualquer workflow, escolhe HTML e
 // escapa &, < e > no texto que vem de fora. E nenhum workflow guarda as execuções que dão certo (DEC-061, DEC-129 e,

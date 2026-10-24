@@ -4,8 +4,11 @@
 --      pedido para antes do WhatsApp (o Asaas não criou o link, o paciente não tem contato ou conversa na caixa da clínica).
 --      Antes, a reserva ficava presa 2 minutos e o "Enviar link agora" respondia "já está sendo enviado".
 --   2) prazos (N-35): a rx_limpeza_prazos (cópia do sql/059) passa a apagar também o mini teste do site com mais de 90 dias,
---      todo dia. Antes, isso só acontecia quando alguém criava um teste novo (rx_mini_teste_criar).
--- Quem usa: workflow 24 (Soltar reserva (equipe)); workflow 03 (rx_limpeza_prazos, todo dia às 3h13).
+--      todo dia. Antes, isso só acontecia quando alguém criava um teste novo (rx_mini_teste_criar);
+--   3) Asaas da RXSync (#66, preparo): a rx_asaas_api devolve o endereço da API conforme a central_config.asaas_ambiente
+--      (sandbox ou producao). Continua no sandbox: a troca é a tarefa J-03 do Jean (chave de produção junto).
+-- Quem usa: workflow 24 (Soltar reserva (equipe)); workflow 03 (rx_limpeza_prazos, todo dia às 3h13); workflows 24, 25, 30
+--   e 31 (rx_asaas_api, nas leituras que alimentam os nós do Asaas da RXSync).
 -- Pode rodar de novo sem problema: só CREATE OR REPLACE FUNCTION; não muda dado na hora (o mini teste velho sai na
 --   limpeza do dia seguinte).
 -- Funções copiadas (um SQL futuro que mexer nelas parte desta versão; só os trechos marcados "sql/062" mudam):
@@ -45,3 +48,11 @@ BEGIN
   GET DIAGNOSTICS v_mini = ROW_COUNT;
   RETURN jsonb_build_object('pacientes_exclusoes', n, 'mini_teste', v_mini, 'demo', demo_limpar());
 END $$;
+
+-- ========== 3) Asaas da RXSync: o endereço num lugar só (#66, preparo) ==========
+-- Lida pelos workflows 24, 25, 30 e 31. Sem a chave (ou com outro valor), é o sandbox: só 'producao' leva à produção.
+CREATE OR REPLACE FUNCTION rx_asaas_api() RETURNS text LANGUAGE sql STABLE AS $$
+  SELECT CASE WHEN COALESCE(rx_central_cfg('asaas_ambiente'), '') = 'producao' THEN 'https://api.asaas.com/v3'
+              ELSE 'https://api-sandbox.asaas.com/v3' END;
+$$;
+COMMENT ON FUNCTION rx_asaas_api() IS 'Endereço da API do Asaas da RXSync conforme central_config.asaas_ambiente (sandbox ou producao; #66, sql/062). Quem usa: workflows 24, 25, 30 e 31.';
