@@ -1,0 +1,17 @@
+{
+  "_sobre": "Workflow 02 (N-55): o aviso \"⚠️ Lembrete de consulta não saiu\" entra na Central com o tipo \"lembrete_nao_saiu\" (antes, virava \"outro\").",
+  "_espera": [
+    "\"tipo\":\"lembrete_nao_saiu\""
+  ],
+  "_depois_sql": "SELECT categoria, tipo, cliente_id FROM central_avisos ORDER BY id DESC LIMIT 1",
+  "inicio": "Receber aviso",
+  "itens": [
+    {
+      "body": {
+        "categoria": "alertas",
+        "texto": "⚠️ Lembrete de consulta não saiu\n\nClínica Teste (CLI-001)"
+      },
+      "headers": {}
+    }
+  ]
+}

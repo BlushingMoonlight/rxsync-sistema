@@ -1,0 +1,17 @@
+{
+  "_sobre": "Workflow 02 (N-55): o aviso \"⏸️ Contrato sem pagamento NÃO encerrado\" entra na Central com o tipo \"encerramento_adiado\" (antes, virava \"outro\").",
+  "_espera": [
+    "\"tipo\":\"encerramento_adiado\""
+  ],
+  "_depois_sql": "SELECT categoria, tipo, cliente_id FROM central_avisos ORDER BY id DESC LIMIT 1",
+  "inicio": "Receber aviso",
+  "itens": [
+    {
+      "body": {
+        "categoria": "clientes",
+        "texto": "⏸️ Contrato sem pagamento NÃO encerrado\n\nClínica Teste (CLI-001)"
+      },
+      "headers": {}
+    }
+  ]
+}

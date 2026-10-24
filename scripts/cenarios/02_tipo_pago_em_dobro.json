@@ -1,0 +1,17 @@
+{
+  "_sobre": "Workflow 02 (N-55): o aviso \"⚠️ Consulta paga duas vezes pelo Asaas da clínica\" entra na Central com o tipo \"pago_em_dobro\" (antes, virava \"outro\").",
+  "_espera": [
+    "\"tipo\":\"pago_em_dobro\""
+  ],
+  "_depois_sql": "SELECT categoria, tipo, cliente_id FROM central_avisos ORDER BY id DESC LIMIT 1",
+  "inicio": "Receber aviso",
+  "itens": [
+    {
+      "body": {
+        "categoria": "financeiro",
+        "texto": "⚠️ Consulta paga duas vezes pelo Asaas da clínica\n\nClínica Teste (CLI-001)"
+      },
+      "headers": {}
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "_sobre": "Workflow 02 (N-55): o aviso \"⚠️ Chatwoot: contatos da clínica que saiu não foram apagados\" entra na Central com o tipo \"contatos_chatwoot_ficaram\" (antes, virava \"outro\").",
+  "_espera": [
+    "\"tipo\":\"contatos_chatwoot_ficaram\""
+  ],
+  "_depois_sql": "SELECT categoria, tipo, cliente_id FROM central_avisos ORDER BY id DESC LIMIT 1",
+  "inicio": "Receber aviso",
+  "itens": [
+    {
+      "body": {
+        "categoria": "clientes",
+        "texto": "⚠️ Chatwoot: contatos da clínica que saiu não foram apagados\n\nCliente: CLI-001"
+      },
+      "headers": {}
+    }
+  ]
+}
