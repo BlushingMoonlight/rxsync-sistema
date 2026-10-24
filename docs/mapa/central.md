@@ -163,7 +163,7 @@ manda a página para a tela de entrada; `desligada: true` + `chave` dizem que a 
 | `senha_pedir` | não | `email` | `desafio`, `mensagem` (a mesma com qualquer e-mail; o código vai só para o Telegram) |
 | `senha_nova` | não | `desafio`, `codigo` (6), `senha` (12 ou mais) | `sessao`, `lembranca` (todas as outras sessões terminam e os outros aparelhos são esquecidos) |
 | `config` | sim | — | `chaves` (todas, com `valor`, `descricao`, `fase`, `so_por_sql`), `sessao`, `niveis` (a tabela de níveis de confirmação, DEC-066) e `prosp_motor` (sinal de vida do 52 e do 53 e o disparo segurado, `sql/035`, DEC-087) |
-| `ligar_chave` | sim | `chave`, `valor` (SIM ou NAO); num toque, sem CONFIRMAR (DEC-066) | `chave`, `antes`, `depois` (chave "só por SQL" é recusada) |
+| `ligar_chave` | sim | `chave`, `valor` (SIM ou NAO); num toque, sem CONFIRMAR (DEC-066), menos ligar as chaves com nível (`confirmacao` e, no nível 3, `confirmacao_nome`; ver os níveis abaixo) | `chave`, `antes`, `depois` (chave "só por SQL" é recusada) |
 | `sair`, `sair_todos` | sim | `sair`: `esquecer`, `lembranca` (esquece este aparelho) | `sair: true` (`sair_todos` esquece também todos os aparelhos lembrados) |
 | `aparelho_esquecer` | sim | `id` | — (aviso no Telegram) |
 | `senha_reconfirmar` | sim | `senha` | — (a senha passa a contar como digitada agora, para o nível 3) |
@@ -237,7 +237,7 @@ desde o `sql/035` (DEC-085), o banco **recusa** a ação sem nível que não est
 | 1 | só o botão Salvar | nada além da sessão | `cliente_editar_assistente`, `cliente_editar_configuracoes`, `cliente_editar_recursos`, `editar_limites`, `franquia_aviso_registrar`, `chave_api_limites`, `asaas_foto_atualizar` |
 | 2 | antes/depois e o botão Confirmar | `confirmacao = 'CONFIRMAR'` | `situacao_pausar`, `situacao_retomar`, `situacao_reativar`, `cancelamento_desfazer`, `link_painel_reenviar`, `link_conectar_reenviar`, `reenviar_onboarding`, `recurso_liberar`, `recurso_revogar`, `cliente_editar_empresa`, `chave_api_criar`, `aviso_destino_definir`, `aviso_destino_desligar`, `desfazer`, `conversas_enviar` (`sql/059`); `editar_limites` com "limitar" = SIM; `cobranca_teste_definir` para limpar |
 | 3 | também o nome da clínica; e a senha, se a última passou de 12 horas (DEC-095) | `confirmacao_nome` igual ao nome (sem maiúsculas e acentos, `rx_texto_busca`) e `rx_central_senha_recente` | `plano_trocar`, `situacao_suspender`, `cancelamento_agendar`, `preco_especial`, `cobranca_proxima_data`, `cobranca_vencimento`, `implantacao_isentar`, `pagamento_receber_dinheiro`, `teste_estender`, `link_painel_novo`, `chave_api_revogar` (nome da clínica dona da chave), `cobranca_teste_definir` |
-| — | toggle num toque, com "Desfazer" | sessão; chave "só por SQL" recusada | `ligar_chave` (menos ligar `prosp_busca` e `prosp_ia`, nível 2, e `prosp_disparo`, nível 3, DEC-078; e ligar `demo_links`, nível 2 e só com `demo_politica_v17`, DEC-125) |
+| — | toggle num toque, com "Desfazer" | sessão; chave "só por SQL" recusada | `ligar_chave` (menos ligar `prosp_busca` e `prosp_ia`, nível 2, e `prosp_disparo`, nível 3, DEC-078; ligar `demo_links`, nível 2 e só com `demo_politica_v17`, DEC-125; ligar `tela_assistente`, nível 2, DEC-145; e ligar `termos_v7`, nível 3, "Termos v7" e a senha das últimas 12 horas, DEC-150) |
 
 **Prospecção (sql/031, DEC-078):** níveis de cada ação `prosp_*` na tabela de [marketing](marketing.md#central-página-e-ações).
 Desligar e pausar são sempre um toque; ativar campanha, ligar o disparo, apagar número, encerrar e trocar o número de um
@@ -273,7 +273,7 @@ ele só liga o que estava desligado, uma vez só, e nunca desliga nada.
 | `prosp_disparo` | NAO | 5 | ligar = nível 3 ("Disparo de prospecção") e só com `prosp_politica_v10` e `prosp_balanceamento` = SIM (DEC-072); desligar = um toque. Ligado, só sai mensagem com o 52 e o 53 rodando (sinal de vida, DEC-083) |
 | `prosp_politica_v10`, `prosp_balanceamento` | **SIM** desde o `sql/034` (15/10/2026: Política v10 publicada e teste de balanceamento assinado, DEC-083) | 5 | **não**: só por SQL num PR |
 | `tela_demonstracoes`, `editar_demonstracoes` | NAO (`sql/056`) | 5 | sim (um toque) |
-| `termos_v7` | NAO (`sql/063`) | 2 | nível 3 ("Termos v7" e a senha das últimas 12 horas). Ligue no dia em que mandar o e-mail de 30 dias às clínicas: na primeira vez, a data da troca é gravada; daí em diante, contrato novo só grava a v7, e quem já é cliente tem 30 dias (depois, o aceite tácito da v7). Desligar ou religar depois não muda a data nem volta a v6 (DEC-150) |
+| `termos_v7` | NAO (`sql/063`) | 2 | nível 3 ("Termos v7" e a senha das últimas 12 horas). Ligue no dia em que mandar o e-mail de 30 dias às clínicas: na primeira vez, a data da troca é gravada; daí em diante, contrato novo só grava a v7, e quem já é cliente tem 30 dias (depois, o aceite tácito da v7). Desligar ou religar depois não muda a data nem volta a v6 (DEC-150). **Ligada pelo Adminer em 24/10/2026** (a Central ainda não mostrava a janela; consertado no `rxsync` #80); o e-mail de 30 dias saiu no mesmo dia |
 | `painel_link_antigo` | SIM (`sql/060`) | 2 | um toque (ligar e desligar). Desligada (DEC-137, #139), o link antigo do painel (`autoedicao.html?t=`) não abre mais: a `rx_painel_token` recusa o token do link e só a sessão (e-mail e senha) vale; o assistente do dono pelo WhatsApp e a API continuam, com o código de uso único (DEC-148). Desligue quando as clínicas que ainda usam o link tiverem criado a senha (J-23) |
 | `demo_links` | NAO (`sql/056`) | 5 | ligar = nível 2 e só com `demo_politica_v17` = SIM (DEC-125); desligar = um toque. Desligada, todo link de demonstração mostra "não está mais ativo" |
 | `demo_politica_v17` | NAO (`sql/056`); **SIM** desde o `sql/057` (Política v17 publicada e teste de balanceamento aprovado, DEC-125) | 5 | **não**: só por SQL num PR |
@@ -386,6 +386,12 @@ Só anotações.
     06 termina a pergunta: o consumo entra no registro e as propostas ficam guardadas (abertas, vencem em 30 minutos) sem
     aparecer na tela. A conferir no J-38; se acontecer, a correção é no servidor (perguntar e depois buscar a resposta em
     partes).
+21. **A página repete os níveis do `ligar_chave`** (`NIVEL_CHAVE` e `NOME_NIVEL3_CHAVE` no `central/fonte/01_base.js`,
+    `rxsync` #80). O servidor confere de novo (`rx_central`); se ele pedir um nível maior (ou outro nome no nível 3) do
+    que a página sabia, a janela abre de novo no nível dele, uma vez, em vez de só mostrar "Toque em Confirmar para
+    seguir" (era o que acontecia com a `termos_v7` antes do #80). Chave nova com nível: pôr também na lista da página,
+    para a janela já abrir certa e com o texto próprio. Depois de ligar a `termos_v7`, a mensagem não tem "Desfazer"
+    (desligar não volta a v6). Teste: `rxsync/scripts/central_acoes.mjs`.
 
 Saiu da lista em 23/10/2026 (N-30): o risco de o n8n não ligar o 06, que só tem o gatilho "chamado por outro workflow"
 (a publicação do #187 ficou verde, com o 06 ligado).
