@@ -6,24 +6,25 @@
   ],
   "ate": "Tipo de ação",
   "fixos": {
-    "Webhook (ações)": [
+    "Ferramenta do assistente": [
       {
-        "body": {
-          "token": "PAGESSENCIALPAGESSENCIALPAG1",
-          "acao": "criar",
-          "dados": {
-            "nome": "Paula Essencial",
-            "telefone": "11977771001",
-            "servico": "Consulta",
-            "inicio": "2027-03-02T10:00:00-03:00",
-            "fim": "2027-03-02T10:30:00-03:00",
-            "observacoes": "",
-            "encaixe": false,
-            "medico_id": "",
-            "tipo_consulta_id": "",
-            "enviar_link": false
-          }
-        }
+        "acao": "criar",
+        "dados": {
+          "nome": "Paula Essencial",
+          "telefone": "11977771001",
+          "servico": "Consulta",
+          "inicio": "2027-03-02T10:00:00-03:00",
+          "fim": "2027-03-02T10:30:00-03:00",
+          "observacoes": "",
+          "encaixe": false,
+          "medico_id": "",
+          "tipo_consulta_id": "",
+          "enviar_link": false
+        },
+        "cliente_id": "pag-ess",
+        "sessao": "",
+        "ip": "",
+        "nav": ""
       }
     ]
   },

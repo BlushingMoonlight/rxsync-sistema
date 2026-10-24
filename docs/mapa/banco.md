@@ -211,6 +211,7 @@ erDiagram
 | `cadastro` | `painel_usuarios` | Quem entra no painel (DEC-097, `sql/042`): uma pessoa por e-mail, presa a uma clínica: o dono (com o e-mail do cadastro) e, desde o `sql/051` (DEC-115), até 3 pessoas da equipe convidadas por ele (`papel = 'equipe'`, `convidado_por`). Mesmo e-mail em duas clínicas é recusado. |
 | `cadastro` | `conversas_envios` | Pedidos de envio do histórico das conversas ao e-mail do cadastro (DEC-131, `sql/059`): só a situação, as datas e a contagem. |
 | `cadastro`, `painel_usuarios` | `conta_exclusoes` | Pedidos de exclusão da conta (DEC-114, `sql/051`): a prova do pedido e da confirmação (o link só como SHA-256). Fica depois de os dados da clínica serem apagados. |
+| `painel_codigos` | Códigos de uso único entre os workflows (DEC-148): só o SHA-256 do código, a clínica, quem chama (dono ou api), quem recebe (13 ou 24), o prazo de 3 minutos e quando foi usado | 062 | 10, 13 e 26 (`rx_painel_codigo_criar`); 13 e 24 marcam o uso (`rx_painel_codigo_usar`) | 13 e 24 | 1 dia depois de vencer (a própria `rx_painel_codigo_criar`) |
 | `painel_usuarios` | `painel_desafios`, `painel_sessoes`, `painel_aparelhos`, `painel_registro` | Códigos de 6 dígitos (só bcrypt, 10 minutos), sessões (só SHA-256, 8 horas, 2 sem uso), aparelhos lembrados (só SHA-256 da lembrança atual e da anterior, folga de 24 horas) e o registro das entradas (12 meses). Tudo pelas funções `rx_painel*` (workflow 29); o 03 limpa todo dia. |
 
 ## 7. As colunas do `cadastro`
@@ -336,6 +337,8 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | Função | O que faz | Criada em | Quem chama |
 |---|---|---|---|
 | `rx_texto` | Converte um valor JSON em texto (nulo vira vazio) | historico/11, 002 | `rx_tabela_*` |
+| `rx_painel_codigo_criar`, `rx_painel_codigo_usar`, `rx_painel_cliente` | Código de uso único entre os workflows (DEC-148): pedir (3 minutos, preso à clínica, a quem chama e a quem recebe; só o SHA-256 fica), usar (uma vez; devolve o token da clínica ao 24) e a clínica de quem fala com o 13 (a sessão, o código do 10 ou o link antigo) | 062 | 10, 13, 26 (pedir); 24 e 13 (usar) |
+| `rx_cadastro_sem_token`, `rx_cadastro_painel_aberto` | A linha do cadastro sem o token do painel e se o painel está aberto, para o 10, o 13 e o 26, que não leem mais o token (DEC-148) | 062 | 10, 13 |
 | `rx_pagamento_equipe_soltar` | O link de pagamento que a equipe pediu não saiu (sem conversa ou o Asaas recusou): solta a reserva na hora, para o "Enviar link agora" voltar (item 2 da #139) | 062 | 24 |
 | `rx_asaas_api` | O endereço do Asaas da RXSync pela chave `asaas_ambiente` (`producao` = `api.asaas.com/v3`; o resto, sandbox) | 062 | 24, 25, 30, 31 |
 | `rx_chatwoot_contatos_filtrar` | Dos contatos do Chatwoot de uma clínica que sai, separa os que podem ser apagados dos protegidos (telefone em `pacientes` de outra clínica que não está com os dados apagados, ou no cadastro: dono, equipe, reserva, urgência, alerta) (DEC-149) | 062 | 25, 31, 03 (pela `rx_chatwoot_antigos_registrar`) |
@@ -470,6 +473,7 @@ ligado; qualquer erro dentro deles vira só um aviso no log, e a consulta é gra
 | IA da Central: a conversa de uma pergunta / as propostas | no fim da pergunta (ou 10 minutos) / 12 meses (abertas vencem em 30 minutos) | 06 e 04 (`rx_central_ia`) |
 | Pedidos do "reenviar o link do painel" (IP) | 2 dias | 24 (`rx_painel_reenvio`, a cada pedido) |
 | Entrada do painel: registro / códigos / sessões e aparelhos / pessoas | 12 meses / 1 dia depois de vencer / 30 dias depois do fim / quando a clínica tem os dados apagados | 03 e 29 (`rx_painel_limpar`) |
+| Códigos de uso único entre os workflows (`painel_codigos`) | 1 dia depois de vencer (valem 3 minutos) | a cada código novo (`rx_painel_codigo_criar`) |
 | Pedidos de exclusão da conta (prova) | sem confirmação: 12 meses; confirmados: 5 anos depois do fim do contrato (DEC-114) | 03 e 29 (`rx_painel_limpar`) |
 | Central: aparelhos lembrados (só o SHA-256 da lembrança) | 30 dias depois de vencer ou ser esquecido | 03 (`rx_central_limpar`) |
 | Central: aparelhos com Face ID (sem uso desde o `sql/048`) | 30 dias depois de desativado | 03 (`rx_central_limpar`) |
@@ -577,3 +581,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-145](../decisoes.md#dec-145) · IA da Central: o banco conduz a conversa e roda as ferramentas, filtro do "nunca" na leitura e na proposta, nada muda sem o Confirmar
 - [DEC-146](../decisoes.md#dec-146) · Análise › Métricas: as 8 métricas, o MRR com o anual à vista dividido por 12 e o "Custo de IA (Central e prospecção)"
 - [DEC-147](../decisoes.md#dec-147) · Ficha da clínica: a pausa feita pelo painel e os envios das conversas; "fora da saúde" no filtro e no lote dos públicos
+- [DEC-148](../decisoes.md#dec-148) · Entre os workflows, um código de uso único pedido ao banco; a IA nunca escolhe a clínica; sai a entrada "ações" do 13

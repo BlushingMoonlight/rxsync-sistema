@@ -288,7 +288,8 @@ painel age como dono", saiu com a DEC-119: o 13 passa ao 24 a sessão de quem co
    quem vale.
 6. **O link antigo (`?t=`) ainda abre o painel** (transição da DEC-097) enquanto a chave `painel_link_antigo` estiver
    SIM (DEC-137, `sql/060`). Quando as clínicas que ainda usam o link tiverem criado a senha (o Telegram avisa "criou a
-   senha"), o Jean desliga a chave na Central (J-23) e só a sessão abre. A faixa "Crie sua senha" da página sai no PR do
+   senha"), o Jean desliga a chave na Central (J-23) e só a sessão abre. Desde o PR B da #191 (DEC-148), desligar não
+   para mais o assistente do dono pelo WhatsApp nem a API do Enterprise: os dois usam um código de uso único. A faixa "Crie sua senha" da página sai no PR do
    site seguinte. Desde o PR B da #191, quando a equipe pede o link de pagamento e ele não sai (sem conversa no
    WhatsApp ou o Asaas recusou), o 24 solta a reserva na hora (`rx_pagamento_equipe_soltar`, `sql/062`, item 2 da #139):
    o botão "Enviar link agora" volta a funcionar sem esperar.
@@ -327,3 +328,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-114](../decisoes.md#dec-114) · Exclusão da conta pelo painel: link por e-mail, confirmação, limites, prova e "Baixar meus dados"
 - [DEC-115](../decisoes.md#dec-115) · Equipe no painel: até 3 pessoas, e o que só o dono faz, conferido no banco
 - [DEC-119](../decisoes.md#dec-119) · Webhook do Chatwoot assinado (observar → recusar), dono conferido no Chatwoot e chat do painel com a sessão de quem conversa
+- [DEC-148](../decisoes.md#dec-148) · Entre os workflows, um código de uso único pedido ao banco; a IA nunca escolhe a clínica; sai a entrada "ações" do 13

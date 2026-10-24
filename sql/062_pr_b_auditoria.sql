@@ -11,11 +11,15 @@
 --      podem ser apagados (nunca quem tem o telefone de paciente de outra clínica, de dono, de equipe ou de um número da
 --      clínica); a chave chatwoot_contatos_antigos (começa NAO) e a rotina dos contatos que sobraram das clínicas que já
 --      saíram (rx_chatwoot_antigos_estado e rx_chatwoot_antigos_registrar, workflow 03): primeiro só a contagem; apagar,
---      só com a chave ligada pelo Jean, e a partir do dia seguinte.
+--      só com a chave ligada pelo Jean, e a partir do dia seguinte;
+--   5) código de uso único entre os workflows (N-52, DEC-148): a tabela painel_codigos e as funções rx_painel_codigo_criar,
+--      rx_painel_codigo_usar e rx_painel_cliente (o 10 → 13, cada ferramenta do 13 → 24 e o 26 → 24, sem o token do link
+--      antigo e sem depender da chave painel_link_antigo); rx_cadastro_sem_token e rx_cadastro_painel_aberto (a linha do
+--      cadastro sem o token, para o 10, o 13 e o 26).
 -- Quem usa: workflow 24 (Soltar reserva (equipe)); workflow 03 (rx_limpeza_prazos, todo dia às 3h13); workflows 24, 25, 30
 --   e 31 (rx_asaas_api, nas leituras que alimentam os nós do Asaas da RXSync); workflows 25 e 31 (rx_chatwoot_contatos_filtrar)
---   e 03 (rx_chatwoot_antigos_*).
--- Pode rodar de novo sem problema: CREATE OR REPLACE FUNCTION e INSERT ... ON CONFLICT DO NOTHING; não muda dado na hora (o mini teste velho sai na
+--   e 03 (rx_chatwoot_antigos_*); workflows 10, 13, 24 e 26 (parte 5).
+-- Pode rodar de novo sem problema: CREATE TABLE IF NOT EXISTS, CREATE OR REPLACE FUNCTION e INSERT ... ON CONFLICT DO NOTHING; não muda dado na hora (o mini teste velho sai na
 --   limpeza do dia seguinte).
 -- Funções copiadas (um SQL futuro que mexer nelas parte desta versão; só os trechos marcados "sql/062" mudam):
 --   rx_limpeza_prazos (sql/059).
@@ -187,4 +191,84 @@ CREATE OR REPLACE FUNCTION rx_chatwoot_antigos_apagados(p_n int) RETURNS boolean
          atualizado_em = now()
    WHERE workflow = '03_contatos_antigos' AND chave = 'chatwoot'
   RETURNING true;
+$$;
+
+-- ========== 5) Código de uso único entre os workflows (N-52, DEC-148) ==========
+-- Quando o 10 passa a pergunta do dono ao 13, quando uma ferramenta do assistente do dono (13) chama o painel (24) e
+-- quando a API do Enterprise (26) chama o painel (24), quem chama pede antes um código ao banco: vale uma vez só, por
+-- 3 minutos, preso à clínica, a quem chama (dono ou api) e a quem recebe (13 ou 24). O código não depende da chave
+-- painel_link_antigo e nunca passa pela IA. O banco guarda só o resumo (SHA-256) do código. Antes, esses caminhos
+-- levavam o token do link antigo (token_autoedicao), que para de valer quando o Jean desliga a chave (J-23).
+CREATE TABLE IF NOT EXISTS painel_codigos (
+  codigo_sha text        PRIMARY KEY,        -- resumo SHA-256 (hex) do código; o código em si nunca fica no banco
+  cliente_id text        NOT NULL,           -- a clínica a que o código está preso
+  quem       text        NOT NULL            -- quem chama: dono (WhatsApp do dono ou o chat do painel, pelo 13) ou api (26)
+             CHECK (quem IN ('dono', 'api')),
+  para       text        NOT NULL            -- quem recebe: o workflow 13 ou o 24
+             CHECK (para IN ('13', '24')),
+  criado_em  timestamptz NOT NULL DEFAULT now(),  -- quando o código foi pedido
+  vence_em   timestamptz NOT NULL,           -- até quando vale (3 minutos depois de pedido)
+  usado_em   timestamptz                     -- quando foi usado (ou recusado); depois disso, não vale mais
+);
+COMMENT ON TABLE painel_codigos IS 'Códigos de uso único entre os workflows 10, 13, 26 e 24 (N-52, DEC-148): só o resumo; 3 minutos; apagados 1 dia depois de vencer.';
+
+-- Pede um código. NULL = a clínica não existe, está com os dados apagados ou sem painel (fim do contrato: o 31 apaga o
+-- token do painel), ou quem/para inválidos. Apaga os códigos vencidos há mais de 1 dia.
+CREATE OR REPLACE FUNCTION rx_painel_codigo_criar(p_cliente text, p_quem text, p_para text) RETURNS text LANGUAGE plpgsql AS $$
+DECLARE v text;
+BEGIN
+  IF COALESCE(p_quem, '') NOT IN ('dono', 'api') OR COALESCE(p_para, '') NOT IN ('13', '24') THEN RETURN NULL; END IF;
+  IF NOT EXISTS (SELECT 1 FROM cadastro WHERE cliente_id = btrim(COALESCE(p_cliente, '')) AND btrim(p_cliente) <> ''
+                 AND btrim(COALESCE(token_autoedicao, '')) <> '' AND btrim(COALESCE(status, '')) <> 'Dados apagados') THEN
+    RETURN NULL;
+  END IF;
+  DELETE FROM painel_codigos WHERE vence_em < now() - interval '1 day';
+  v := rx_central_sorteio(24);
+  INSERT INTO painel_codigos (codigo_sha, cliente_id, quem, para, vence_em)
+  VALUES (rx_central_sha(v), btrim(p_cliente), p_quem, p_para, now() + interval '3 minutes');
+  RETURN v;
+END $$;
+
+-- Usa um código: vale só uma vez (a primeira tentativa já o gasta, mesmo recusada), dentro do prazo, para quem recebe
+-- (p_para), de quem chama (p_quem) e da clínica (p_cliente, obrigatória). Devolve o token do painel da clínica (para o
+-- 24 seguir pelo mesmo caminho de sempre) ou NULL. Não olha a chave painel_link_antigo.
+CREATE OR REPLACE FUNCTION rx_painel_codigo_usar(p_codigo text, p_para text, p_quem text, p_cliente text) RETURNS text LANGUAGE plpgsql AS $$
+DECLARE r painel_codigos; v text;
+BEGIN
+  IF COALESCE(p_codigo, '') !~ '^[0-9a-f]{48}$' THEN RETURN NULL; END IF;
+  UPDATE painel_codigos SET usado_em = now() WHERE codigo_sha = rx_central_sha(p_codigo) AND usado_em IS NULL RETURNING * INTO r;
+  IF r.codigo_sha IS NULL OR r.vence_em <= now() OR r.para <> COALESCE(p_para, '') OR r.quem <> COALESCE(p_quem, '')
+     OR r.cliente_id <> btrim(COALESCE(p_cliente, '')) THEN
+    RETURN NULL;
+  END IF;
+  SELECT btrim(token_autoedicao) INTO v FROM cadastro
+   WHERE cliente_id = r.cliente_id AND btrim(COALESCE(token_autoedicao, '')) <> '' AND btrim(COALESCE(status, '')) <> 'Dados apagados'
+   ORDER BY row_number LIMIT 1;
+  RETURN v;
+END $$;
+
+-- A clínica de quem fala com o 13 (o código da clínica, ou NULL): a sessão do painel; senão o código que o 10 pediu
+-- (o dono pelo WhatsApp); senão o token do link antigo, que só vale com a chave painel_link_antigo (rx_painel_token).
+-- Assim o 13 não precisa ver o token.
+CREATE OR REPLACE FUNCTION rx_painel_cliente(p_sessao text, p_token text, p_codigo text, p_cliente text) RETURNS text LANGUAGE plpgsql AS $$
+DECLARE v_tok text;
+BEGIN
+  IF btrim(COALESCE(p_sessao, '')) <> '' THEN v_tok := rx_painel_token(p_sessao, '');
+  ELSIF btrim(COALESCE(p_codigo, '')) <> '' THEN v_tok := rx_painel_codigo_usar(p_codigo, '13', 'dono', p_cliente);
+  ELSE v_tok := rx_painel_token('', p_token);
+  END IF;
+  IF v_tok IS NULL THEN RETURN NULL; END IF;
+  RETURN (SELECT cliente_id FROM cadastro WHERE btrim(token_autoedicao) = v_tok ORDER BY row_number LIMIT 1);
+END $$;
+
+-- A linha do cadastro sem o token do painel (vazio), para os workflows 10, 13 e 26, que não usam mais o token
+-- (o verificar.mjs confere). Mesmas colunas, na mesma ordem.
+CREATE OR REPLACE FUNCTION rx_cadastro_sem_token(c cadastro) RETURNS cadastro LANGUAGE sql STABLE AS $$
+  SELECT jsonb_populate_record(c, '{"token_autoedicao": ""}'::jsonb);
+$$;
+
+-- O painel da clínica está aberto (tem token)? O 10 usa para saber se o dono ainda tem o assistente de gestão (no fim
+-- do contrato, o 31 apaga o token e a mensagem do dono segue como antes, para o atendimento).
+CREATE OR REPLACE FUNCTION rx_cadastro_painel_aberto(c cadastro) RETURNS boolean LANGUAGE sql STABLE AS $$
+  SELECT btrim(COALESCE(c.token_autoedicao, '')) <> '';
 $$;

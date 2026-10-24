@@ -96,8 +96,9 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   // painel chama acham a clínica pela rx_painel_token (sessão do cabeçalho x-rxsync-painel ou o token do link antigo).
   // No 23, o código (QR) só sai pelo link de conexão antes do go-live ou pela sessão do painel ("Pode mostrar o código?").
   if (textos.some(t => /autoedicao\.html\?t=/.test(t))) erro(`${f}: nenhum workflow monta mais o link autoedicao.html?t= (a entrada do painel é com e-mail e senha, DEC-097)`);
-  if (/^(12|13|23|24|32) - /.test(w.name) && !w.nodes.some(n => /postgres$/.test(n.type) && /rx_painel_token\(/.test(n.parameters?.query || '')))
-    erro(`${f}: o painel manda a sessão no cabeçalho x-rxsync-painel; a clínica precisa vir da rx_painel_token (DEC-097)`);
+  // DEC-148 (sql/062): o 13 acha a clínica pela rx_painel_cliente, que confere a sessão e o link antigo pela rx_painel_token.
+  if (/^(12|13|23|24|32) - /.test(w.name) && !w.nodes.some(n => /postgres$/.test(n.type) && (/rx_painel_token\(/.test(n.parameters?.query || '') || (/^13 - /.test(w.name) && /rx_painel_cliente\(/.test(n.parameters?.query || '')))))
+    erro(`${f}: o painel manda a sessão no cabeçalho x-rxsync-painel; a clínica precisa vir da rx_painel_token (DEC-097; no 13, a rx_painel_cliente, DEC-148)`);
   if (/^23 - /.test(w.name)) {
     const prox = (nome, i) => ((w.connections[nome]?.main || [])[i] || []).map(c => c.node).join();
     if (prox('Já conectado?', 1) !== 'Pode mostrar o código?' || prox('Pode mostrar o código?', 0) !== 'Existe instância?' || !/so_conectado/.test(JSON.stringify(w.nodes.find(x => x.name === 'Pode mostrar o código?')?.parameters || {})))
@@ -279,6 +280,81 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   if (/^01 - /.test(w.name)) {
     const br = w.nodes.find(n => n.name === 'Bot reserva');
     if (!br || br.onError !== 'continueErrorOutput' || w.connections['Bot reserva']?.main?.[1]?.[0]?.node !== 'Avisar por e-mail (falha)') erro(`${f}: a saída de erro do "Bot reserva" precisa ir para o "Avisar por e-mail (falha)" (#84)`);
+  }
+  // N-52 (DEC-148, sql/062): a IA nunca escolhe a clínica nem o código. Em nenhum workflow um $fromAI dá a clínica, o
+  // código, o token ou a sessão; o 10, o 13 e o 26 não usam o token do painel (nem na linha inteira do cadastro, que vem
+  // pela rx_cadastro_sem_token); o 10 → 13, as ferramentas do 13 → 24 e o 26 → 24 vão com um código de uso único pedido ao
+  // banco a cada chamada; a entrada "ações" do 13 pela internet saiu, e só o próprio 13 chama a "Ferramenta do assistente".
+  for (const t of textos) {
+    const m = t.match(/\$fromAI\(\s*['"](cliente_id|cliente|clinica|codigo|token|token_autoedicao|sessao)['"]/);
+    if (m) { erro(`${f}: a IA não pode preencher "${m[1]}" ($fromAI); a clínica e o código vêm fixos da entrada do workflow (DEC-148)`); break; }
+  }
+  if (textos.some(t => /webhook\/assistente-dono-acao/.test(t))) erro(`${f}: a entrada "ações" do 13 pela internet saiu (DEC-148); as ferramentas chamam a "Ferramenta do assistente"`);
+  if (/^(10|13|26) - /.test(w.name)) {
+    for (const n of w.nodes) {
+      const t = JSON.stringify(n.parameters || {});
+      if (/token_autoedicao/.test(t)) erro(`${f}: o nó "${n.name}" usa o token do painel (token_autoedicao); o 10, o 13 e o 26 usam o código de uso único (DEC-148)`);
+      const q = String(n.parameters?.query || '');
+      const al = (q.match(/\bFROM\s+cadastro(?:\s+(?!WHERE\b|ORDER\b|CROSS\b|JOIN\b|LIMIT\b)(\w+))?/i) || [])[1];
+      if (/\bFROM\s+cadastro\b/i.test(q) && (/SELECT\s+\*/i.test(q) || (al && new RegExp(`\\b${al}\\.\\*`).test(q))) && !/rx_cadastro_sem_token\(/.test(q))
+        erro(`${f}: o nó "${n.name}" lê a linha inteira do cadastro, com o token do painel; use a rx_cadastro_sem_token (DEC-148)`);
+      if (/agent$/i.test(n.type) && /Pedir código|rx_painel_codigo|cliente_id/.test(t)) erro(`${f}: o prompt do "${n.name}" não pode levar a clínica nem o código (DEC-148)`);
+    }
+    if (/^13 - /.test(w.name) && /webhook\/autoedicao/.test(textos.join(' ')) && w.nodes.some(n => n.name !== 'Executar no painel' && /webhook\/autoedicao/.test(JSON.stringify(n.parameters || {}))))
+      erro(`${f}: no 13, só o "Executar no painel" chama o 24 (com o código ou a sessão, DEC-148)`);
+  }
+  if (/^10 - /.test(w.name)) {
+    const pc = w.nodes.find(n => n.name === 'Pedir código (assistente do dono)');
+    const pg = w.nodes.find(n => n.name === 'Perguntar ao assistente do dono');
+    if (!pc || !/rx_painel_codigo_criar\(\$1::text, 'dono', '13'\)/.test(pc.parameters?.query || '') || w.connections['Pedir código (assistente do dono)']?.main?.[0]?.[0]?.node !== 'Perguntar ao assistente do dono'
+        || !/codigo: String\(\$json\.codigo/.test(pg?.parameters?.jsonBody || ''))
+      erro(`${f}: o 10 chama o 13 com o código pedido no "Pedir código (assistente do dono)" (rx_painel_codigo_criar, dono, 13; DEC-148)`);
+  }
+  if (/^13 - /.test(w.name)) {
+    const st = w.settings || {};
+    if (st.callerPolicy !== 'workflowsFromAList' || String(st.callerIds || '') !== w.id) erro(`${f}: só o próprio 13 pode chamar a "Ferramenta do assistente" (callerPolicy workflowsFromAList e callerIds = ${w.id}, DEC-148)`);
+    if (w.nodes.some(n => n.name === 'Webhook (ações)')) erro(`${f}: a entrada "ações" pela internet saiu (DEC-148)`);
+    const ferr = w.nodes.filter(n => w.connections[n.name]?.ai_tool?.[0]?.some(c => c.node === 'Agente IA (dono)'));
+    for (const n of ferr) {
+      const v = n.parameters?.workflowInputs?.value || {};
+      const ok = /toolWorkflow$/.test(n.type) && n.parameters?.workflowId?.value === w.id
+        && ['cliente_id', 'sessao', 'ip', 'nav'].every(k => v[k] === `={{ $('Achar cliente').first().json.${k} }}`)
+        && /^[a-z_]+$/.test(String(v.acao || '')) && !/\$fromAI/.test(['acao', 'cliente_id', 'sessao', 'ip', 'nav'].map(k => v[k]).join(' '));
+      if (!ok) erro(`${f}: a ferramenta "${n.name}" chama a "Ferramenta do assistente" deste workflow, com a ação fixa e a clínica e a sessão do "Achar cliente" (nunca da IA, DEC-148)`);
+    }
+    if (ferr.length !== 15) erro(`${f}: o assistente do dono tem 15 ferramentas (achei ${ferr.length})`);
+    const pc = w.nodes.find(n => n.name === 'Pedir código (painel)');
+    if (!pc || !/rx_painel_codigo_criar\(\$1::text, 'dono', '24'\)/.test(pc.parameters?.query || '') || w.connections['Pedir código (painel)']?.main?.[0]?.[0]?.node !== 'Executar no painel')
+      erro(`${f}: o "Executar no painel" vem depois do "Pedir código (painel)" (rx_painel_codigo_criar, dono, 24; DEC-148)`);
+    const lc = (w.nodes.find(n => n.name === 'Ler cadastros') || {}).parameters?.query || '';
+    if (!/rx_painel_cliente\(/.test(lc)) erro(`${f}: o "Ler cadastros" acha a clínica pela rx_painel_cliente (sessão, código do 10 ou link antigo; DEC-148)`);
+    // A resposta da ferramenta é o último nó que roda: nenhum nó da "Ferramenta do assistente" responde a webhook, e
+    // nenhum nó dela tem duas saídas que rodam juntas.
+    const daFerr = new Set(); const fila = ['Ferramenta do assistente'];
+    while (fila.length) { const x = fila.shift(); if (daFerr.has(x)) continue; daFerr.add(x); for (const o of w.connections[x]?.main || []) for (const c of o || []) fila.push(c.node); }
+    for (const x of daFerr) {
+      const nn = w.nodes.find(n => n.name === x);
+      if (/respondToWebhook$/.test(nn?.type || '')) erro(`${f}: o "${x}" responde a webhook, mas está na "Ferramenta do assistente" (a resposta é o último nó, DEC-148)`);
+      if ((w.connections[x]?.main || []).some(o => (o || []).length > 1)) erro(`${f}: o "${x}" (da "Ferramenta do assistente") manda para dois nós ao mesmo tempo; o último nó que roda é a resposta (DEC-148)`);
+    }
+  }
+  if (/^26 - /.test(w.name)) {
+    const pc = w.nodes.find(n => n.name === 'Pedir código do painel');
+    const ch = w.nodes.find(n => n.name === 'Chamar o painel');
+    if (!pc || !/rx_painel_codigo_criar\(\$1::text, 'api', '24'\)/.test(pc.parameters?.query || '') || !/codigo: String\(\$json\.codigo/.test(ch?.parameters?.jsonBody || '') || !/cliente_id: String\(\$\('Conferir chave'\)/.test(ch?.parameters?.jsonBody || ''))
+      erro(`${f}: o 26 chama o 24 com o código do "Pedir código do painel" (rx_painel_codigo_criar, api, 24) e a clínica da chave (DEC-148)`);
+  }
+  if (/^24 - /.test(w.name)) {
+    const lc = (w.nodes.find(n => n.name === 'Ler cadastros') || {}).parameters?.query || '';
+    if (!/rx_painel_codigo_usar\(\$6::text, '24', \$7::text, \$8::text\)/.test(lc)) erro(`${f}: o "Ler cadastros" aceita o código de uso único do 13 e do 26 (rx_painel_codigo_usar, DEC-148)`);
+  }
+  // N-33 (DEC-149, revisão de 24/10/2026): antes de apagar contatos do Chatwoot, confere que o token é de um administrador
+  // (/api/v1/profile); sem isso, nada é apagado (no 03, só conta).
+  for (const [re, nome] of [[/^(25|31) - /, 'Achar contatos da clínica'], [/^03 - /, 'Ler contatos antigos']]) {
+    if (!re.test(w.name)) continue;
+    const cod = String((w.nodes.find(n => n.name === nome) || {}).parameters?.jsCode || '');
+    if (!/\/api\/v1\/profile/.test(cod) || !/'administrator'/.test(cod) || !/if \(!adm\)/.test(cod))
+      erro(`${f}: o "${nome}" confere no Chatwoot (/api/v1/profile) que o token é de um administrador antes de apagar contatos (DEC-149)`);
   }
   if (/^32 - /.test(w.name)) {
     const st = w.settings || {};

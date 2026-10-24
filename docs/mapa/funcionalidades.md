@@ -219,9 +219,9 @@ Essencial (DEC-102).
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
 | 5.01 | Chat no painel | Com a sessão de quem conversa; papel aplicado no banco | 13 `/assistente-dono` (cabeçalho `x-rxsync-painel`) | dono, equipe | Gestão | 🔘 (`assistente_dono_ativa`) | DEC-119 |
-| 5.02 | Pelo WhatsApp da clínica | Até 3 números autorizados, DDD + 8, conferido no Chatwoot | 10 → 13 (token do cadastro) | dono | Gestão | 🔘 (com a chave `painel_link_antigo` desligada, o 13 recusa o token e o caminho para; o Jean só desliga depois do PR que corrige isso, N-52) | DEC-034, DEC-119 |
+| 5.02 | Pelo WhatsApp da clínica | Até 3 números autorizados, DDD + 8, conferido no Chatwoot | 10 → 13 (código de uso único pedido ao banco, DEC-148) | dono | Gestão | 🔘 (vale com a chave `painel_link_antigo` ligada ou desligada) | DEC-034, DEC-119, DEC-148 |
 | 5.03 | Perguntas (leitura) | `ver_agenda`, `ver_grade`, `ver_resultados`, `ver_documentos`, `ver_lista_espera`, `ver_avaliacoes`, `ver_assinatura`, `ver_paciente` | 13 → 24 | dono, equipe | Gestão | 🔘 | DEC-041 |
-| 5.04 | Ações com confirmação | `criar_consulta`, `editar_consulta`, `cancelar_consulta`, `bloquear_horario`, `salvar_grade`, `alterar_informacao` | 13 `/assistente-dono-acao` → 24 | dono, equipe | Gestão | 🔘 (`dono_pode_editar`) | DEC-115 |
+| 5.04 | Ações com confirmação | `criar_consulta`, `editar_consulta`, `cancelar_consulta`, `bloquear_horario`, `salvar_grade`, `alterar_informacao` | 13 "Ferramenta do assistente" (por dentro) → 24, com o código de uso único ou a sessão | dono, equipe | Gestão | 🔘 (`dono_pode_editar`) | DEC-115, DEC-148 |
 | 5.05 | Link de pagamento pelo assistente | Pergunta junto do "Confirma?" | 13 → 24 → 32 | dono, equipe | Gestão | 🔘 | DEC-099 |
 | 5.06 | Recado a pacientes | Até 30 consultas com conversa; conta na franquia | 13 `avisar_pacientes` → Chatwoot | dono, equipe | Gestão | 🔘 | DEC-119 |
 | 5.07 | Limite de perguntas | 60 por dia (`dono_limite_dia`) | 13 · `uso_mensagens.dono` | — | Gestão | 🔘 | — |
@@ -364,7 +364,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 | 7.16 | Relógios de 2 a 15 min | 11, 12, 13, 14, 21, 23 (×2), 30, 31, 32, 51, 52, 53, 54, 05 | — | rotina | — | ✅ | clientes.md ponto 4 (23 e 25 sem intervalo escrito) |
 | 7.17 | Diárias | 03 (3h13), 53 (3h40), 31 (8h10), 05 (23h50), 25 (de hora em hora, ações às 8h) | — | rotina | — | ✅ | — |
 
-**Funções principais do banco** (400 com o `sql/062`; lista completa no `banco.md`)
+**Funções principais do banco** (405 com o `sql/062`; lista completa no `banco.md`)
 
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
@@ -395,7 +395,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
-| 8.01 | API para extensões | `paciente_consultar`, 28 ações de agenda e configurações pelo 24, mensagens | 26 `/api` (Bearer `rx_…`) · `rx_api_autorizar` | sistema da clínica | Enterprise | ✅ (um sistema ligado: o painel do Projeto 2) | DEC-031, DEC-139 |
+| 8.01 | API para extensões | `paciente_consultar`, 28 ações de agenda e configurações pelo 24, mensagens | 26 `/api` (Bearer `rx_…`) · `rx_api_autorizar`; o 26 → 24 com o código de uso único (DEC-148) | sistema da clínica | Enterprise | ✅ (um sistema ligado: o painel do Projeto 2) | DEC-031, DEC-139, DEC-148 |
 | 8.02 | Chaves da API | Até 2 por clínica, só o SHA-256, 60/min e 5.000/dia | Central (chave desligada) ou Adminer | Jean | Enterprise | 🔘 | DEC-031 |
 | 8.03 | Registro de uso | `api_uso`, 90 dias | 26 | — | Enterprise | ✅ | DEC-051 |
 | 8.04 | Avisos de eventos | Agendou, remarcou, cancelou, encaminhado, mensagem da equipe, resultado de envio, paciente juntado/excluído; assinados (HMAC) | gatilho de `agendamentos` → `avisos_saida` → 27 | sistema da clínica | Enterprise (e a interna) | 🔘 (destino ligado) | DEC-032, DEC-039 |
@@ -493,8 +493,8 @@ flowchart LR
 | C-24 | 23, 25, 31 | Evolution, Chatwoot | API | chave geral, "Chatwoot - Admin" | ⬜ criar/apagar instância e caixas | Alertas |
 | C-25 | Painel | 29 | `/painel-entrada` | e-mail + senha + código; depois a sessão | 🟨 IP, navegador; 🟧 e-mail | bloqueio por IP; o código não sai: cancela |
 | C-26 | Painel | 24, 12, 13, 32, 23 | `/autoedicao`… | sessão `x-rxsync-painel` (ou `?t=`, #139) + `rx_painel_pode` | 🟥 agenda e pacientes; 🟧 cadastro | `entrar: true` → volta para a entrada |
-| C-27 | 13 | 24 | `/autoedicao` | a sessão de quem conversa (pelo WhatsApp: o token do cadastro) | 🟥 | "entre de novo" |
-| C-28 | 13 | 13 | `/assistente-dono-acao` | headerAuth | 🟥 | erro ao dono |
+| C-27 | 13 | 24 | `/autoedicao` | a sessão de quem conversa (pelo WhatsApp: um código de uso único pedido ao banco, preso à clínica e ao dono, DEC-148) | 🟥 | "entre de novo" |
+| C-28 | 13 | 13 | "Ferramenta do assistente" (por dentro do n8n; a entrada pela internet saiu, DEC-148) | só o próprio 13 pode chamar (`callerIds`) | 🟥 | a ferramenta devolve o erro ao assistente |
 | C-29 | 13 | OpenAI | API | "OpenAI account" | 🟥 agenda, pacientes lidos | aviso Alertas |
 | C-30 | 12 | Reservio | API | token cifrado no banco | 🟥 nome, telefone, horário | integração "erro" + Alertas |
 | C-31 | `conta-excluir.html` | 29 | `/painel-entrada` | link de 24 h (só o SHA-256 no banco) | 🟨 IP, navegador | conta como tentativa errada |
@@ -561,7 +561,7 @@ Comparei o catálogo com os Termos v6, a Política v18, o site, o mapa e as Issu
 | # | Endereço | Problema | Issue | Prioridade |
 |---|---|---|---|---|
 | C1 | ~~`/email-recebido` (41) sem autenticação~~ | assinatura svix conferida no banco (PR 1 de 22/10, DEC-138); falta o Jean colar o segredo (J-40) | #71 | feito no sistema |
-| C2 | `/notificar`, `/acionar-equipe`, `/avaliacao`, `/assistente-dono-acao` | a senha é a chave geral da Evolution | #146 | P2 |
+| C2 | `/notificar`, `/acionar-equipe`, `/avaliacao` (o `/assistente-dono-acao` saiu, DEC-148) | a senha é a chave geral da Evolution | #146 | P2 |
 | C3 | `/aplicar-sql`, `/notificar-github`, `/central-github` | o mesmo `DEPLOY_TOKEN` | #95 | P2 |
 | C4 | `x-rxsync-origem` em todos os webhooks do site | é público; não prova nada | #161 (W-07) | P3 |
 | C5 | `/chatwoot` | ainda em `observar` (aceita pedido forjado com aviso) | #167 (J-02) | P2 (até ligar) |

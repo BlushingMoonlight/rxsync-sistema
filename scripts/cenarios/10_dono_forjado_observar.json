@@ -35,7 +35,7 @@
           "assistente_dono": true
         },
         "assistente_dono_ativa": "SIM",
-        "token_autoedicao": "DonoAbcdefghijkmnopqrstuvwxy"
+        "_painel_aberto": true
       }
     ],
     "Assinatura vale?": [

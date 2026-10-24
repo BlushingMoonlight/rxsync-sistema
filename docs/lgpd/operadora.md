@@ -123,7 +123,8 @@ Chatwoot e Evolution são instalações próprias da RXSync na Hostinger, não f
 - **Onde fica:** OpenAI (para montar a resposta); WhatsApp do dono.
 - **Fora do Brasil:** sim (OpenAI).
 - **Medidas:** só lê pacientes (DEC-041); a clínica vem da sessão de quem conversa no painel, conferida no banco
-  (`rx_painel_token`, DEC-097 e DEC-119); pelo WhatsApp do dono, do token do cadastro que o 10 passa (#7, itens 4 e 5).
+  (`rx_painel_token`, DEC-097 e DEC-119); pelo WhatsApp do dono, de um código de uso único que o 10 pede ao banco, preso à clínica (DEC-148); a IA nunca escolhe
+  a clínica (#7, itens 4 e 5).
 
 ## O10. API, avisos de eventos e envio de mensagens (plano Enterprise)
 

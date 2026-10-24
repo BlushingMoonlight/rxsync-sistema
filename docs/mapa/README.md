@@ -18,7 +18,7 @@ flowchart TB
   CW -->|mensagem nova| N8N{{n8n<br/>34 workflows}}
   N8N -->|resposta e avisos| CW
   SITE[Site e painel<br/>GitHub Pages] -->|webhooks| N8N
-  N8N <--> PG[(Postgres<br/>108 tabelas)]
+  N8N <--> PG[(Postgres<br/>109 tabelas)]
   N8N --> IA[OpenAI]
   N8N --> MAIL[Resend<br/>e-mail]
   N8N <--> ASA[Asaas<br/>cobrança]
@@ -108,8 +108,8 @@ flowchart LR
 | O quê | Quantos | Observação |
 |---|---|---|
 | Workflows no n8n | 34 | 33 da RXSync (00 a 06, 10 a 14, 20 a 29, 30 a 32, 40, 41, 43 e 50 a 54) e 1 que existe só por um projeto Enterprise (o 42; ver Pontos de atenção). |
-| Tabelas no Postgres | 108 | 103 da RXSync (lista no `CLAUDE.md` e no [banco](banco.md), seção 8) e 5 temporárias de um projeto Enterprise (`demo_*`). |
-| Funções no Postgres | 400 | Contadas no banco-modelo dos cenários com o `sql/062` (fora as 22 do `pgcrypto`); algumas estão sem uso e marcadas assim no [banco](banco.md) (`rx_planilha_*`, Face ID da Central). Lista das principais no [banco](banco.md), seção 9. |
+| Tabelas no Postgres | 109 | 104 da RXSync (lista no `CLAUDE.md` e no [banco](banco.md), seção 8) e 5 temporárias de um projeto Enterprise (`demo_*`). |
+| Funções no Postgres | 405 | Contadas no banco-modelo dos cenários com o `sql/062` (fora as 22 do `pgcrypto`); algumas estão sem uso e marcadas assim no [banco](banco.md) (`rx_planilha_*`, Face ID da Central). Lista das principais no [banco](banco.md), seção 9. |
 | Páginas do site | 13 | `index`, `contratar`, `teste`, `onboarding`, `conectar`, `autoedicao` (painel), `conta-excluir`, `central/` (Central RXSync), `privacidade` e as versões de `termos/` (v1 a v6). Mais a pasta `demo/`: a demonstração por link (`demo/clinica/`, DEC-125) e a de um projeto Enterprise. |
 | Serviços externos | 13 | Evolution API, Chatwoot, OpenAI, Resend, Asaas (RXSync e o das clínicas), Reservio, Telegram, GitHub, Google Analytics, BrasilAPI, SerpAPI, sslip.io (nome do n8n) e Hostinger (servidores). Detalhe em [funcionalidades](funcionalidades.md#9-integrações-externas). |
 

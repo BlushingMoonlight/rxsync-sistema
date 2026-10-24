@@ -213,7 +213,7 @@
     },
     {
       "id": "ef88b797-7645-4c4e-9015-240232fe6d2b",
-      "name": "Ler token do painel",
+      "name": "Pedir código do painel",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
       "executeOnce": true,
@@ -224,7 +224,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Token do painel da clínica da chave, para chamar o workflow 24 pelo mesmo caminho do painel e do assistente do dono.\nSELECT token_autoedicao FROM cadastro WHERE cliente_id = $1::text ORDER BY row_number LIMIT 1;",
+        "query": "-- DEC-148 (sql/062): código de uso único para chamar o workflow 24 (3 minutos, preso à clínica da chave e à API), pedido\n-- ao banco a cada chamada. O 26 não lê mais o token do painel, e o caminho vale mesmo com o link antigo desligado.\nSELECT rx_painel_codigo_criar($1::text, 'api', '24') AS codigo;",
         "options": {
           "queryReplacement": "={{ [ $('Conferir chave').first().json.r.cliente_id ] }}"
         }
@@ -259,7 +259,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ acao: $('Porteiro').first().json.acao_painel, token: String($json.token_autoedicao || ''), dados: $('Porteiro').first().json.dados, origem: 'api' }) }}",
+        "jsonBody": "={{ JSON.stringify({ acao: $('Porteiro').first().json.acao_painel, codigo: String($json.codigo || ''), cliente_id: String($('Conferir chave').first().json.r.cliente_id || ''), dados: $('Porteiro').first().json.dados, origem: 'api' }) }}",
         "options": {
           "response": {
             "response": {
@@ -510,17 +510,6 @@
         ]
       ]
     },
-    "Ler token do painel": {
-      "main": [
-        [
-          {
-            "node": "Chamar o painel",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Chamar o painel": {
       "main": [
         [
@@ -554,7 +543,7 @@
         ],
         [
           {
-            "node": "Ler token do painel",
+            "node": "Pedir código do painel",
             "type": "main",
             "index": 0
           }
@@ -577,6 +566,17 @@
         [
           {
             "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir código do painel": {
+      "main": [
+        [
+          {
+            "node": "Chamar o painel",
             "type": "main",
             "index": 0
           }

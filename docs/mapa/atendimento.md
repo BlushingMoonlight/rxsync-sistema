@@ -14,7 +14,7 @@ Essencial **ou** o recurso foi liberado para ela pela Central; DEC-063). Os nós
 | 10 | Atendimento - IA de atendimento | webhook `POST /chatwoot` (mensagem nova no Chatwoot); `POST /acionar-equipe` e `POST /avaliacao` (ferramentas da própria IA) | `cadastro`, `faq`, `nichos`, `agendamentos`, `grade_horarios`, `grade_medicos`, `medicos`, `tipos_consulta`, `pacientes`, `perguntas_preconsulta`, `fila_espera`, `uso_mensagens`, `relacionamento_envios`, `config_segredos` (pela função da assinatura) | `agendamentos`, `pacientes`, `respostas_preconsulta`, `fila_espera`, `documentos_recebidos`, `uso_mensagens`, `relacionamento_envios`, `avisos_saida` (pela função), `avisos_internos_dia` | 13 (`/assistente-dono`), 02 | Chatwoot, OpenAI (modelo, Whisper, leitura de documento), Evolution API |
 | 11 | Atendimento - Lembretes e fila de espera | a cada 10 minutos | `cadastro`, `agendamentos`, `fila_espera`, `medicos`, `tipos_consulta`, `perguntas_preconsulta`, `pacientes` | `agendamentos`, `fila_espera`, `uso_mensagens` | — | Chatwoot |
 | 12 | Atendimento - Integração de agenda | webhook `POST /integracao-agenda` (painel); a cada 2 minutos | `cadastro`, `integracoes_agenda`, `config_segredos`, `agendamentos`, `pacientes` | `agendamentos`, `grade_horarios`, `integracoes_agenda`, `pacientes` (pela função) | 02 | Reservio, Evolution API |
-| 13 | Atendimento - Assistente do dono | webhook `POST /assistente-dono` (painel e workflow 10); `POST /assistente-dono-acao` (ferramentas da própria IA); a cada 15 minutos (resumo do dia) | `cadastro`, `uso_mensagens`, `medicos`, `grade_medicos`, `tipos_consulta`, `agendamentos`, `documentos_recebidos`, `fila_espera`, `pacientes` (pelas funções) | `uso_mensagens` (o resto pelo workflow 24), `estado_workflows`, `painel_registro` (pela `rx_painel_pode`) | 24 (`/autoedicao`), 02 | OpenAI, Chatwoot, Evolution API |
+| 13 | Atendimento - Assistente do dono | webhook `POST /assistente-dono` (painel e workflow 10); a "Ferramenta do assistente" (por dentro do n8n, só o próprio 13; DEC-148); a cada 15 minutos (resumo do dia) | `cadastro`, `uso_mensagens`, `medicos`, `grade_medicos`, `tipos_consulta`, `agendamentos`, `documentos_recebidos`, `fila_espera`, `pacientes` (pelas funções) | `uso_mensagens` (o resto pelo workflow 24), `estado_workflows`, `painel_registro` (pela `rx_painel_pode`) | 24 (`/autoedicao`), 02 | OpenAI, Chatwoot, Evolution API |
 | 14 | Atendimento - Relacionamento | a cada 10 minutos (mais 1 a 3 minutos sorteados) | `cadastro`, `agendamentos`, `pacientes`, `medicos`, `tipos_consulta`, `relacionamento_envios` | `relacionamento_envios`, `uso_mensagens`, `clinica_ultimo_envio` (pela função) | — | Chatwoot |
 
 ## 10: da mensagem do paciente à resposta
@@ -144,20 +144,19 @@ flowchart LR
   PAI([Painel: Conta › Assistente]) --> W13[13 /assistente-dono]
   W10([10: mensagem do dono<br/>no WhatsApp]) --> W13
   W13 --> IA[Agente IA do dono]
-  IA -->|ver_*| W24[24 /autoedicao]
-  IA -->|criar, editar, cancelar,<br/>bloquear, grade, informação| ACAO[13 /assistente-dono-acao]
-  ACAO -->|confere dono_pode_editar| W24
+  IA -->|as 15 ferramentas| FER[Ferramenta do assistente<br/>do próprio 13, por dentro]
+  FER -->|alterações: confere dono_pode_editar<br/>código de uso único ou a sessão| W24[24 /autoedicao]
   W24 -->|enviar_link = sim do dono<br/>DEC-099| CW
-  ACAO -->|avisar_pacientes| CW[Chatwoot]
+  FER -->|avisar_pacientes| CW[Chatwoot]
   T([A cada 15 min]) --> BR[Resumo do dia] --> EVO[WhatsApp do dono]
 ```
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| Painel ou 10 | 13 (`/assistente-dono`) | Pelo painel, a sessão de quem conversa (cabeçalho `x-rxsync-painel`); pelo 10, o `token_autoedicao`. Mais a mensagem e o histórico. Recusa no Essencial, com o assistente desligado ou com a conta pausada (Suspenso, Teste encerrado, Cancelado). |
+| Painel ou 10 | 13 (`/assistente-dono`) | Pelo painel, a sessão de quem conversa (cabeçalho `x-rxsync-painel`); pelo 10, o código da clínica e um código de uso único que o 10 pede ao banco a cada mensagem (`rx_painel_codigo_criar`: 3 minutos, uma vez, preso à clínica e ao dono; DEC-148), que vale mesmo com o link antigo desligado. O 13 acha a clínica pela `rx_painel_cliente` e nunca vê o token do painel. Mais a mensagem e o histórico. Recusa no Essencial, com o assistente desligado ou com a conta pausada (Suspenso, Teste encerrado, Cancelado). |
 | 13 | `uso_mensagens` | Limite diário de perguntas (`dono_limite_dia`, vazio = 60); cada resposta soma 1 na coluna `dono`. |
-| Agente do dono | 24 (`/autoedicao`) | Pelo painel, com a sessão de quem conversa e **sem o token** (DEC-119): o 24 aplica o papel da pessoa (`rx_painel_pode`) e o registro grava a pessoa (`via: assistente`); a equipe recebe "só o dono" no `ver_assinatura`. Pelo WhatsApp, com o token, como antes. Leitura: `ver_agenda`, `ver_grade`, `ver_resultados`, `ver_documentos`, `ver_lista_espera`, `ver_avaliacoes`, `ver_assinatura`, `ver_paciente` (só leitura). |
-| Agente do dono | 13 (`/assistente-dono-acao`) → 24 | Escrita: `criar_consulta`, `editar_consulta`, `cancelar_consulta`, `bloquear_horario`, `salvar_grade`, `alterar_informacao`. A permissão vem do cadastro (`dono_pode_editar`), nunca do pedido; o 24 recebe `origem: 'assistente'`. |
+| Agente do dono | Ferramenta do assistente → 24 (`/autoedicao`) | As 15 ferramentas chamam a "Ferramenta do assistente" do próprio 13 (DEC-148), com a ação fixa e a clínica e a sessão do "Achar cliente" (nunca da IA; o `verificar.mjs` confere). Ela só deixa seguir os campos de cada leitura e, sem a sessão, pede ao banco um código de uso único para o 24 ("Pedir código (painel)"). Pelo painel, com a sessão de quem conversa e sem código (DEC-119): o 24 aplica o papel da pessoa (`rx_painel_pode`) e o registro grava a pessoa (`via: assistente`); a equipe recebe "só o dono" no `ver_assinatura`. Pelo WhatsApp, com o código. Leitura: `ver_agenda`, `ver_grade`, `ver_resultados`, `ver_documentos`, `ver_lista_espera`, `ver_avaliacoes`, `ver_assinatura`, `ver_paciente` (só leitura). |
+| Agente do dono | Ferramenta do assistente → 24 | Escrita: `criar_consulta`, `editar_consulta`, `cancelar_consulta`, `bloquear_horario`, `salvar_grade`, `alterar_informacao`. A permissão vem do cadastro (`dono_pode_editar`), nunca do pedido; o 24 recebe `origem: 'assistente'`. |
 | Agente do dono | 13 → 24 → Chatwoot | Link de pagamento (DEC-099): com `func_pagamento_link` ligado, ao marcar a consulta o assistente pergunta, junto com o "Confirma?", se manda o link ao paciente; `enviar_link = true` só com o sim. O 24 decide no banco (`rx_pagamento_equipe`, as regras do 10), manda o texto fixo e devolve `pagamento.mensagem` (enviado ou o motivo), que o assistente conta ao dono. |
 | Agente do dono | Chatwoot | `avisar_pacientes`: recado operacional para até 30 consultas com conversa, contado como mensagem enviada. Antes, a `rx_painel_pode` (`assistente_recado`, "todos": a equipe pode, DEC-119); depois, o `painel_registro` com a pessoa. |
 | 13 (a cada 15 min) | Evolution API, `estado_workflows` | O "já enviado hoje" fica no banco (`estado_workflows`, #84), não na memória do workflow. No `briefing_horario` (fuso da clínica), a agenda do dia (ou de amanhã à noite) vai para os números de `dono_whatsapp`; às segundas, com os números da semana. Uma vez por dia (memória do workflow). Fica de fora a clínica interna. |
@@ -233,3 +232,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-103](../decisoes.md#dec-103) · Botão "Agenda por médico": o modo médicos só liga com ele; quem já usava foi ligado
 - [DEC-104](../decisoes.md#dec-104) · A IA dos pacientes remarca a mesma consulta (remarcar_agendamento)
 - [DEC-105](../decisoes.md#dec-105) · Exclusões do titular ficam no fim do contrato; data do aceite num formato só; vaga da fila limpa
+- [DEC-148](../decisoes.md#dec-148) · Entre os workflows, um código de uso único pedido ao banco; a IA nunca escolhe a clínica; sai a entrada "ações" do 13
+- [DEC-149](../decisoes.md#dec-149) · Os contatos da clínica que sai saem do Chatwoot, com proteções; os antigos só com o "pode" do Jean

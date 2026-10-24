@@ -1,0 +1,23 @@
+{
+  "_sobre": "Workflow 13 (N-52, DEC-148): o dono pelo WhatsApp, com a chave painel_link_antigo em NAO. O 10 manda o código de uso único que pediu ao banco (dono, para o 13, desta clínica). Esperado: o 13 acha a clínica pelo código, sem o token. (antes: psql -f scripts/cenarios/29_painel_dados.sql -c \"UPDATE cadastro SET plano = 'Gestao', assistente_dono_ativa = 'SIM' WHERE cliente_id = 'CLI-PNL-A'; UPDATE central_config SET valor = 'NAO' WHERE chave = 'painel_link_antigo'; INSERT INTO painel_codigos (codigo_sha, cliente_id, quem, para, vence_em, usado_em) VALUES (rx_central_sha('c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de'), 'CLI-PNL-A', 'dono', '13', now() + interval '3 minutes', NULL)\")",
+  "inicio": "Webhook (assistente)",
+  "itens": [
+    {
+      "body": {
+        "codigo": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
+        "cliente_id": "CLI-PNL-A",
+        "mensagem": "Quantas consultas amanhã?"
+      },
+      "headers": {}
+    }
+  ],
+  "ate": "Achar cliente",
+  "_espera": [
+    "\"ok\":true",
+    "\"canal\":\"whatsapp\"",
+    "\"cliente_id\":\"CLI-PNL-A\""
+  ],
+  "_nao_espera": [
+    "PnlAabcdefghijkmnopqrstuvwxy"
+  ]
+}

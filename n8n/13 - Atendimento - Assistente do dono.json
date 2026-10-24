@@ -13,7 +13,7 @@
         0
       ],
       "parameters": {
-        "content": "## Assistente do dono (plano Gestão)\nConversa com o dono/equipe pelo **painel** (Conta › Assistente de gestão) e pelo **WhatsApp da clínica** (o IA de Atendimento desvia para cá quando a mensagem vem de um número em `dono_whatsapp`).\nConsultas vão direto ao workflow 24 (webhook autoedicao). Alterações passam pelo webhook interno `assistente-dono-acao`, que confere se `dono_pode_editar = SIM`.\nLimite diário: coluna `dono_limite_dia` (vazio = 60 perguntas).",
+        "content": "## Assistente do dono (plano Gestão)\nConversa com o dono/equipe pelo **painel** (Conta › Assistente de gestão) e pelo **WhatsApp da clínica** (o IA de Atendimento desvia para cá quando a mensagem vem de um número em `dono_whatsapp`).\nAs 15 ferramentas chamam a **Ferramenta do assistente** (deste workflow, por dentro do n8n; só o 13 pode chamar). Ela confere o pedido (alterações só com `dono_pode_editar = SIM`), pede ao banco um código de uso único e chama o workflow 24 (webhook autoedicao) com ele, ou com a sessão do painel (DEC-148). O 10 chega aqui com um código do mesmo tipo, nunca com o token do painel.\nLimite diário: coluna `dono_limite_dia` (vazio = 60 perguntas).",
         "height": 240,
         "width": 560
       }
@@ -50,9 +50,9 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- DEC-097 (sql/042): pelo painel, a sessão (cabeçalho x-rxsync-painel) ou o token do link antigo; pelo workflow 10, o token lido do banco.\nWITH k AS (SELECT rx_painel_token($2::text, $1::text) AS t)\nSELECT c.*, rx_recursos(c) AS recursos, k.t AS _token FROM k JOIN cadastro c ON c.token_autoedicao = k.t ORDER BY c.row_number;   -- recursos: sql/029",
+        "query": "-- DEC-097 (sql/042) e DEC-148 (sql/062): a clínica vem da sessão do painel (cabeçalho x-rxsync-painel), do código de uso\n-- único que o 10 pediu ao banco (o dono pelo WhatsApp) ou do token do link antigo (só com a chave painel_link_antigo),\n-- conferidos na rx_painel_cliente. A linha vem sem o token do painel (rx_cadastro_sem_token).\nWITH k AS (SELECT rx_painel_cliente($2::text, $1::text, $3::text, $4::text) AS cli)\nSELECT c.*, rx_recursos(c0) AS recursos, k.cli AS _cliente\n  FROM k JOIN cadastro c0 ON c0.cliente_id = k.cli CROSS JOIN LATERAL rx_cadastro_sem_token(c0) c\n ORDER BY c0.row_number LIMIT 1;   -- recursos: sql/029",
         "options": {
-          "queryReplacement": "={{ [ String((($('Webhook (assistente)').first().json.body || {}).token) || ''), String((($('Webhook (assistente)').first().json.headers || {})['x-rxsync-painel']) || '') ] }}"
+          "queryReplacement": "={{ [ String((($('Webhook (assistente)').first().json.body || {}).token) || ''), String((($('Webhook (assistente)').first().json.headers || {})['x-rxsync-painel']) || ''), String((($('Webhook (assistente)').first().json.body || {}).codigo) || ''), String((($('Webhook (assistente)').first().json.body || {}).cliente_id) || '') ] }}"
         }
       },
       "credentials": {
@@ -72,7 +72,7 @@
         272
       ],
       "parameters": {
-        "jsCode": "// Valida o pedido e prepara o contexto do assistente. O cliente vem da sessão do painel ou do token (conferidos no banco,\n// DEC-097), nunca de dado solto do navegador. As ferramentas usam o token da clínica lido do banco (_token).\nconst w = $('Webhook (assistente)').first().json;\nconst b = w.body || {};\nconst t = v => String(v == null ? '' : v).trim();\nconst canal = (w.headers || {})['x-rxsync-origem'] === 'rxsync-site-2026' ? 'painel' : 'whatsapp';\nconst parar = msg => [{ json: { ok: false, resposta: msg } }];\nconst sessao = t((w.headers || {})['x-rxsync-painel']);\nif (!/^[0-9a-f]{64}$/.test(sessao) && !/^[A-Za-z0-9]{28}$/.test(t(b.token))) return parar('Entre no painel com o seu e-mail e a senha.');\nconst row = $input.all().map(i => i.json).find(l => l && t(l._token) && t(l.token_autoedicao) === t(l._token));\nif (!row) return parar(sessao ? 'Sua entrada no painel venceu. Entre de novo com o e-mail e a senha.' : 'Link de acesso não encontrado.');\nconst token = t(row._token);\nif ((row.recursos || {}).assistente_dono !== true) return parar('O assistente de gestão faz parte do plano Gestão Inteligente. Você pode mudar de plano em Conta › Plano e pagamento, no painel.');\nif (t(row.assistente_dono_ativa).toUpperCase() !== 'SIM') return parar('O assistente está desligado. Ligue em Conta › Assistente de gestão, no painel.');\nif (['Suspenso', 'Teste encerrado', 'Cancelado'].includes(t(row.status))) return parar('A conta está pausada no momento. Veja a Conta › Plano e pagamento do painel.');\nconst mensagem = t(b.mensagem).slice(0, 2000);\nif (!mensagem) return parar('Escreva sua pergunta.');\nconst FUSOS = ['America/Sao_Paulo', 'America/Cuiaba', 'America/Manaus', 'America/Rio_Branco', 'America/Noronha'];\nconst tz = FUSOS.includes(t(row.fuso_horario)) ? t(row.fuso_horario) : 'America/Sao_Paulo';\nconst agora = new Date();\nconst p = {}; new Intl.DateTimeFormat('en-CA', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(agora).forEach(x => p[x.type] = x.value);\nconst local = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute);\nconst offMin = Math.round((local - Math.floor(agora.getTime() / 60000) * 60000) / 60000);\nconst offset = (offMin < 0 ? '-' : '+') + String(Math.floor(Math.abs(offMin) / 60)).padStart(2, '0') + ':' + String(Math.abs(offMin) % 60).padStart(2, '0');\nconst agora_txt = agora.toLocaleString('pt-BR', { timeZone: tz, weekday: 'long', day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });\nconst ROT = {\"servicos\": \"O que atendem\", \"nao_oferecemos\": \"O que NÃO fazem\", \"profissionais\": \"Quem atende\", \"horario_funcionamento\": \"Horário que a assistente informa\", \"horario_humano\": \"Quando a equipe está disponível\", \"formas_pagamento\": \"Formas de pagamento\", \"convenios_parcerias\": \"Convênios\", \"politica_agendamento\": \"Regras de agendamento\", \"politica_precos\": \"Preços\", \"mensagem_fora_horario\": \"Mensagem fora do horário\", \"catalogo_de_vendas\": \"Informações extras\", \"como_chegar\": \"Como chegar\", \"endereco_atendimento\": \"Endereço\"};\nconst info_txt = Object.entries(ROT).map(([k, r]) => `- ${r}: ${t(row[k]).replace(/\\s+/g, ' ').slice(0, 600) || '(vazio)'}`).join('\\n');\nconst hist = (Array.isArray(b.historico) ? b.historico : []).slice(-12)\n  .map(h => `${h && h.de === 'assistente' ? 'Assistente' : 'Dono/equipe'}: ${t(h && h.texto).slice(0, 800)}`).filter(x => !/:\\s*$/.test(x));\n// N-02 (DEC-119): a sessão de quem conversa no painel vai junto até o 24, para o banco aplicar o \"só o dono\"\n// (rx_painel_pode) e o registro gravar a pessoa. Pelo WhatsApp (workflow 10) fica vazia: quem fala é o dono_whatsapp.\nconst hh = w.headers || {};\nconst sessaoOk = /^[0-9a-f]{64}$/.test(sessao) ? sessao : '';\nconst ip = t(hh['x-real-ip'] || String(hh['x-forwarded-for'] || '').split(',')[0]).slice(0, 45);\nconst nav = t(hh['user-agent']).slice(0, 200);\nreturn [{ json: {\n  ok: true, canal, token, sessao: sessaoOk, ip, nav, cliente_id: t(row.cliente_id), nome: t(row.nome_exibicao) || t(row.cliente_id),\n  plano: t(row.plano), tem_fila: true,\n  pode_editar: t(row.dono_pode_editar).toUpperCase() === 'SIM',\n  pagamento_link: t(row.func_pagamento_link).toUpperCase() === 'SIM',   // DEC-099: pergunta se manda o link ao marcar\n  limite: Number(t(row.dono_limite_dia).replace(/\\D/g, '')) || 60,\n  tz, offset, agora_txt, hoje_iso: `${p.year}-${p.month}-${p.day}`, info_txt,\n  historico_txt: hist.join('\\n') || '(sem conversa anterior)', mensagem\n} }];\n"
+        "jsCode": "// Valida o pedido e prepara o contexto do assistente. O cliente vem da sessão do painel, do código de uso único do 10 ou do\n// token do link antigo (conferidos no banco, DEC-097 e DEC-148), nunca de dado solto do navegador. As ferramentas chamam a\n// \"Ferramenta do assistente\" (deste workflow) com o cliente_id daqui, e ela pede ao banco um código para cada chamada ao 24.\nconst w = $('Webhook (assistente)').first().json;\nconst b = w.body || {};\nconst t = v => String(v == null ? '' : v).trim();\nconst canal = (w.headers || {})['x-rxsync-origem'] === 'rxsync-site-2026' ? 'painel' : 'whatsapp';\nconst parar = msg => [{ json: { ok: false, resposta: msg } }];\nconst sessao = t((w.headers || {})['x-rxsync-painel']);\nif (!/^[0-9a-f]{64}$/.test(sessao) && !/^[A-Za-z0-9]{28}$/.test(t(b.token)) && !/^[0-9a-f]{48}$/.test(t(b.codigo))) return parar('Entre no painel com o seu e-mail e a senha.');\nconst row = $input.all().map(i => i.json).find(l => l && t(l._cliente) && t(l.cliente_id) === t(l._cliente));\nif (!row) return parar(sessao ? 'Sua entrada no painel venceu. Entre de novo com o e-mail e a senha.' : 'Link de acesso não encontrado.');\nif ((row.recursos || {}).assistente_dono !== true) return parar('O assistente de gestão faz parte do plano Gestão Inteligente. Você pode mudar de plano em Conta › Plano e pagamento, no painel.');\nif (t(row.assistente_dono_ativa).toUpperCase() !== 'SIM') return parar('O assistente está desligado. Ligue em Conta › Assistente de gestão, no painel.');\nif (['Suspenso', 'Teste encerrado', 'Cancelado'].includes(t(row.status))) return parar('A conta está pausada no momento. Veja a Conta › Plano e pagamento do painel.');\nconst mensagem = t(b.mensagem).slice(0, 2000);\nif (!mensagem) return parar('Escreva sua pergunta.');\nconst FUSOS = ['America/Sao_Paulo', 'America/Cuiaba', 'America/Manaus', 'America/Rio_Branco', 'America/Noronha'];\nconst tz = FUSOS.includes(t(row.fuso_horario)) ? t(row.fuso_horario) : 'America/Sao_Paulo';\nconst agora = new Date();\nconst p = {}; new Intl.DateTimeFormat('en-CA', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(agora).forEach(x => p[x.type] = x.value);\nconst local = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute);\nconst offMin = Math.round((local - Math.floor(agora.getTime() / 60000) * 60000) / 60000);\nconst offset = (offMin < 0 ? '-' : '+') + String(Math.floor(Math.abs(offMin) / 60)).padStart(2, '0') + ':' + String(Math.abs(offMin) % 60).padStart(2, '0');\nconst agora_txt = agora.toLocaleString('pt-BR', { timeZone: tz, weekday: 'long', day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });\nconst ROT = {\"servicos\": \"O que atendem\", \"nao_oferecemos\": \"O que NÃO fazem\", \"profissionais\": \"Quem atende\", \"horario_funcionamento\": \"Horário que a assistente informa\", \"horario_humano\": \"Quando a equipe está disponível\", \"formas_pagamento\": \"Formas de pagamento\", \"convenios_parcerias\": \"Convênios\", \"politica_agendamento\": \"Regras de agendamento\", \"politica_precos\": \"Preços\", \"mensagem_fora_horario\": \"Mensagem fora do horário\", \"catalogo_de_vendas\": \"Informações extras\", \"como_chegar\": \"Como chegar\", \"endereco_atendimento\": \"Endereço\"};\nconst info_txt = Object.entries(ROT).map(([k, r]) => `- ${r}: ${t(row[k]).replace(/\\s+/g, ' ').slice(0, 600) || '(vazio)'}`).join('\\n');\nconst hist = (Array.isArray(b.historico) ? b.historico : []).slice(-12)\n  .map(h => `${h && h.de === 'assistente' ? 'Assistente' : 'Dono/equipe'}: ${t(h && h.texto).slice(0, 800)}`).filter(x => !/:\\s*$/.test(x));\n// N-02 (DEC-119): a sessão de quem conversa no painel vai junto até o 24, para o banco aplicar o \"só o dono\"\n// (rx_painel_pode) e o registro gravar a pessoa. Pelo WhatsApp (workflow 10) fica vazia: quem fala é o dono_whatsapp.\nconst hh = w.headers || {};\nconst sessaoOk = /^[0-9a-f]{64}$/.test(sessao) ? sessao : '';\nconst ip = t(hh['x-real-ip'] || String(hh['x-forwarded-for'] || '').split(',')[0]).slice(0, 45);\nconst nav = t(hh['user-agent']).slice(0, 200);\nreturn [{ json: {\n  ok: true, canal, sessao: sessaoOk, ip, nav, cliente_id: t(row.cliente_id), nome: t(row.nome_exibicao) || t(row.cliente_id),\n  plano: t(row.plano), tem_fila: true,\n  pode_editar: t(row.dono_pode_editar).toUpperCase() === 'SIM',\n  pagamento_link: t(row.func_pagamento_link).toUpperCase() === 'SIM',   // DEC-099: pergunta se manda o link ao marcar\n  limite: Number(t(row.dono_limite_dia).replace(/\\D/g, '')) || 60,\n  tz, offset, agora_txt, hoje_iso: `${p.year}-${p.month}-${p.day}`, info_txt,\n  historico_txt: hist.join('\\n') || '(sem conversa anterior)', mensagem\n} }];\n"
       }
     },
     {
@@ -265,441 +265,1316 @@
     {
       "id": "0bf0d021-7d23-4aa9-8cc3-ab35077a37ad",
       "name": "ver_agenda",
-      "type": "n8n-nodes-base.httpRequestTool",
-      "typeVersion": 4.2,
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
       "position": [
         1632,
         560
       ],
       "parameters": {
-        "toolDescription": "Lista as consultas (e horários bloqueados) entre duas datas, com id, paciente, telefone, serviço, início, fim, status (confirmado ou cancelado), quem marcou, resumo da conversa e se confirmou presença.",
-        "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/autoedicao",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
+        "description": "Lista as consultas (e horários bloqueados) entre duas datas, com id, paciente, telefone, serviço, início, fim, status (confirmado ou cancelado), quem marcou, resumo da conversa e se confirmou presença.",
+        "workflowId": {
+          "__rl": true,
+          "value": "nzHXgz3qLs7oKgV4",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "acao": "agenda_listar",
+            "dados": "={{ { de: $fromAI('de', 'Início do período, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), ate: $fromAI('ate', 'Fim do período (exclusivo), ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string') } }}",
+            "cliente_id": "={{ $('Achar cliente').first().json.cliente_id }}",
+            "sessao": "={{ $('Achar cliente').first().json.sessao }}",
+            "ip": "={{ $('Achar cliente').first().json.ip }}",
+            "nav": "={{ $('Achar cliente').first().json.nav }}"
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "x-rxsync-origem",
-              "value": "rxsync-site-2026"
+              "id": "acao",
+              "displayName": "acao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "x-rxsync-painel",
-              "value": "={{ $('Achar cliente').first().json.sessao }}"
+              "id": "dados",
+              "displayName": "dados",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "sessao",
+              "displayName": "sessao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "ip",
+              "displayName": "ip",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "nav",
+              "displayName": "nav",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ acao: 'agenda_listar', token: $('Achar cliente').first().json.sessao ? '' : $('Achar cliente').first().json.token, dados: { de: $fromAI('de', 'Início do período, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), ate: $fromAI('ate', 'Fim do período (exclusivo), ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string') } }) }}",
-        "options": {
-          "timeout": 30000
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
         }
       }
     },
     {
       "id": "9db05ab6-fecd-4dbc-a267-247e9d51e084",
       "name": "ver_grade",
-      "type": "n8n-nodes-base.httpRequestTool",
-      "typeVersion": 4.2,
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
       "position": [
         1744,
         560
       ],
       "parameters": {
-        "toolDescription": "Mostra a grade semanal de atendimento: lista de faixas com dia (0 domingo a 6 sábado), início e fim (HH:MM). Dia sem faixa = não atende.",
-        "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/autoedicao",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
+        "description": "Mostra a grade semanal de atendimento: lista de faixas com dia (0 domingo a 6 sábado), início e fim (HH:MM). Dia sem faixa = não atende.",
+        "workflowId": {
+          "__rl": true,
+          "value": "nzHXgz3qLs7oKgV4",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "acao": "agenda_grade_listar",
+            "dados": "={{ {} }}",
+            "cliente_id": "={{ $('Achar cliente').first().json.cliente_id }}",
+            "sessao": "={{ $('Achar cliente').first().json.sessao }}",
+            "ip": "={{ $('Achar cliente').first().json.ip }}",
+            "nav": "={{ $('Achar cliente').first().json.nav }}"
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "x-rxsync-origem",
-              "value": "rxsync-site-2026"
+              "id": "acao",
+              "displayName": "acao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "x-rxsync-painel",
-              "value": "={{ $('Achar cliente').first().json.sessao }}"
+              "id": "dados",
+              "displayName": "dados",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "sessao",
+              "displayName": "sessao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "ip",
+              "displayName": "ip",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "nav",
+              "displayName": "nav",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ acao: 'agenda_grade_listar', token: $('Achar cliente').first().json.sessao ? '' : $('Achar cliente').first().json.token, dados: {} }) }}",
-        "options": {
-          "timeout": 30000
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
         }
       }
     },
     {
       "id": "1561d001-a2e0-46f1-b237-56b4b41c5140",
       "name": "ver_resultados",
-      "type": "n8n-nodes-base.httpRequestTool",
-      "typeVersion": 4.2,
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
       "position": [
         1872,
         560
       ],
       "parameters": {
-        "toolDescription": "Números do período: conversas, consultas marcadas pela IA e pela equipe, taxa de agendamento, tempo de resposta, confirmações, cancelamentos, lista de espera, pesquisa de satisfação, consumo de mensagens do mês e totais desde o início.",
-        "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/autoedicao",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
+        "description": "Números do período: conversas, consultas marcadas pela IA e pela equipe, taxa de agendamento, tempo de resposta, confirmações, cancelamentos, lista de espera, pesquisa de satisfação, consumo de mensagens do mês e totais desde o início.",
+        "workflowId": {
+          "__rl": true,
+          "value": "nzHXgz3qLs7oKgV4",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "acao": "indicadores",
+            "dados": "={{ { dias: $fromAI('dias', 'Período em dias: 7, 30 ou 90', 'number') } }}",
+            "cliente_id": "={{ $('Achar cliente').first().json.cliente_id }}",
+            "sessao": "={{ $('Achar cliente').first().json.sessao }}",
+            "ip": "={{ $('Achar cliente').first().json.ip }}",
+            "nav": "={{ $('Achar cliente').first().json.nav }}"
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "x-rxsync-origem",
-              "value": "rxsync-site-2026"
+              "id": "acao",
+              "displayName": "acao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "x-rxsync-painel",
-              "value": "={{ $('Achar cliente').first().json.sessao }}"
+              "id": "dados",
+              "displayName": "dados",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "sessao",
+              "displayName": "sessao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "ip",
+              "displayName": "ip",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "nav",
+              "displayName": "nav",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ acao: 'indicadores', token: $('Achar cliente').first().json.sessao ? '' : $('Achar cliente').first().json.token, dados: { dias: $fromAI('dias', 'Período em dias: 7, 30 ou 90', 'number') } }) }}",
-        "options": {
-          "timeout": 30000
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
         }
       }
     },
     {
       "id": "84321b50-73a3-4cd7-8a7d-f753891738ef",
       "name": "ver_documentos",
-      "type": "n8n-nodes-base.httpRequestTool",
-      "typeVersion": 4.2,
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
       "position": [
         1984,
         560
       ],
       "parameters": {
-        "toolDescription": "Lista as fotos e PDFs que pacientes mandaram e a assistente leu (tipo, paciente, data, dados administrativos).",
-        "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/autoedicao",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
+        "description": "Lista as fotos e PDFs que pacientes mandaram e a assistente leu (tipo, paciente, data, dados administrativos).",
+        "workflowId": {
+          "__rl": true,
+          "value": "nzHXgz3qLs7oKgV4",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "acao": "agenda_documentos",
+            "dados": "={{ {} }}",
+            "cliente_id": "={{ $('Achar cliente').first().json.cliente_id }}",
+            "sessao": "={{ $('Achar cliente').first().json.sessao }}",
+            "ip": "={{ $('Achar cliente').first().json.ip }}",
+            "nav": "={{ $('Achar cliente').first().json.nav }}"
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "x-rxsync-origem",
-              "value": "rxsync-site-2026"
+              "id": "acao",
+              "displayName": "acao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "x-rxsync-painel",
-              "value": "={{ $('Achar cliente').first().json.sessao }}"
+              "id": "dados",
+              "displayName": "dados",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "sessao",
+              "displayName": "sessao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "ip",
+              "displayName": "ip",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "nav",
+              "displayName": "nav",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ acao: 'agenda_documentos', token: $('Achar cliente').first().json.sessao ? '' : $('Achar cliente').first().json.token, dados: {} }) }}",
-        "options": {
-          "timeout": 30000
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
         }
       }
     },
     {
       "id": "d7a39955-d41a-45a8-80b0-cf89dfb71103",
       "name": "ver_lista_espera",
-      "type": "n8n-nodes-base.httpRequestTool",
-      "typeVersion": 4.2,
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
       "position": [
         2112,
         560
       ],
       "parameters": {
-        "toolDescription": "Lista quem está na lista de espera por vaga (nome, serviço, preferência, situação).",
-        "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/autoedicao",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
+        "description": "Lista quem está na lista de espera por vaga (nome, serviço, preferência, situação).",
+        "workflowId": {
+          "__rl": true,
+          "value": "nzHXgz3qLs7oKgV4",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "acao": "agenda_fila",
+            "dados": "={{ {} }}",
+            "cliente_id": "={{ $('Achar cliente').first().json.cliente_id }}",
+            "sessao": "={{ $('Achar cliente').first().json.sessao }}",
+            "ip": "={{ $('Achar cliente').first().json.ip }}",
+            "nav": "={{ $('Achar cliente').first().json.nav }}"
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "x-rxsync-origem",
-              "value": "rxsync-site-2026"
+              "id": "acao",
+              "displayName": "acao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "x-rxsync-painel",
-              "value": "={{ $('Achar cliente').first().json.sessao }}"
+              "id": "dados",
+              "displayName": "dados",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "sessao",
+              "displayName": "sessao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "ip",
+              "displayName": "ip",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "nav",
+              "displayName": "nav",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ acao: 'agenda_fila', token: $('Achar cliente').first().json.sessao ? '' : $('Achar cliente').first().json.token, dados: {} }) }}",
-        "options": {
-          "timeout": 30000
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
         }
       }
     },
     {
       "id": "c972fe56-4e91-43ad-b262-f3166beedb04",
       "name": "ver_avaliacoes",
-      "type": "n8n-nodes-base.httpRequestTool",
-      "typeVersion": 4.2,
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
       "position": [
         2224,
         560
       ],
       "parameters": {
-        "toolDescription": "Lista as últimas respostas da pesquisa de satisfação (paciente, consulta, nota de 0 a 10, comentário).",
-        "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/autoedicao",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
+        "description": "Lista as últimas respostas da pesquisa de satisfação (paciente, consulta, nota de 0 a 10, comentário).",
+        "workflowId": {
+          "__rl": true,
+          "value": "nzHXgz3qLs7oKgV4",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "acao": "agenda_avaliacoes",
+            "dados": "={{ {} }}",
+            "cliente_id": "={{ $('Achar cliente').first().json.cliente_id }}",
+            "sessao": "={{ $('Achar cliente').first().json.sessao }}",
+            "ip": "={{ $('Achar cliente').first().json.ip }}",
+            "nav": "={{ $('Achar cliente').first().json.nav }}"
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "x-rxsync-origem",
-              "value": "rxsync-site-2026"
+              "id": "acao",
+              "displayName": "acao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "x-rxsync-painel",
-              "value": "={{ $('Achar cliente').first().json.sessao }}"
+              "id": "dados",
+              "displayName": "dados",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "sessao",
+              "displayName": "sessao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "ip",
+              "displayName": "ip",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "nav",
+              "displayName": "nav",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ acao: 'agenda_avaliacoes', token: $('Achar cliente').first().json.sessao ? '' : $('Achar cliente').first().json.token, dados: {} }) }}",
-        "options": {
-          "timeout": 30000
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
         }
       }
     },
     {
       "id": "020e52ff-f052-4e91-8611-043931e852ea",
       "name": "ver_assinatura",
-      "type": "n8n-nodes-base.httpRequestTool",
-      "typeVersion": 4.2,
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
       "position": [
         2352,
         560
       ],
       "parameters": {
-        "toolDescription": "Mostra plano, valor, situação da assinatura e cobranças.",
-        "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/autoedicao",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
+        "description": "Mostra plano, valor, situação da assinatura e cobranças.",
+        "workflowId": {
+          "__rl": true,
+          "value": "nzHXgz3qLs7oKgV4",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "acao": "assinatura_ver",
+            "dados": "={{ {} }}",
+            "cliente_id": "={{ $('Achar cliente').first().json.cliente_id }}",
+            "sessao": "={{ $('Achar cliente').first().json.sessao }}",
+            "ip": "={{ $('Achar cliente').first().json.ip }}",
+            "nav": "={{ $('Achar cliente').first().json.nav }}"
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "x-rxsync-origem",
-              "value": "rxsync-site-2026"
+              "id": "acao",
+              "displayName": "acao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "x-rxsync-painel",
-              "value": "={{ $('Achar cliente').first().json.sessao }}"
+              "id": "dados",
+              "displayName": "dados",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "sessao",
+              "displayName": "sessao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "ip",
+              "displayName": "ip",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "nav",
+              "displayName": "nav",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ acao: 'assinatura_ver', token: $('Achar cliente').first().json.sessao ? '' : $('Achar cliente').first().json.token, dados: {} }) }}",
-        "options": {
-          "timeout": 30000
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
         }
       }
     },
     {
       "id": "692bd490-d204-47e9-821b-26e64acc3e6d",
       "name": "criar_consulta",
-      "type": "n8n-nodes-base.httpRequestTool",
-      "typeVersion": 4.2,
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
       "position": [
         1632,
         752
       ],
       "parameters": {
-        "toolDescription": "Marca uma consulta na agenda. Só chame depois de a pessoa confirmar. enviar_link = true só se a pessoa disse sim a mandar o link de pagamento ao paciente.",
-        "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/assistente-dono-acao",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ sessao: $('Achar cliente').first().json.sessao, ip: $('Achar cliente').first().json.ip, nav: $('Achar cliente').first().json.nav, token: $('Achar cliente').first().json.token, cliente_id: $('Achar cliente').first().json.cliente_id, pode: $('Achar cliente').first().json.pode_editar, acao: 'criar', dados: { nome: $fromAI('nome', 'Nome completo do paciente', 'string'), telefone: $fromAI('telefone', 'Telefone do paciente com DDD', 'string'), servico: $fromAI('servico', 'Serviço ou tipo de consulta', 'string'), inicio: $fromAI('inicio', 'Início, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), fim: $fromAI('fim', 'Fim, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), observacoes: $fromAI('observacoes', 'Observações; vazio se não houver', 'string'), encaixe: $fromAI('encaixe', 'true para marcar mesmo fora da grade ou em horário ocupado, só se a pessoa pediu encaixe', 'boolean'), medico_id: $fromAI('medico_id', 'Código (número) do médico, da lista MÉDICOS das instruções; vazio se não houver essa lista', 'string', ''), tipo_consulta_id: $fromAI('tipo_consulta_id', 'Código (número) do tipo de consulta, da lista de tipos do médico nas instruções; vazio se o médico não tiver tipos ou se não houver essa lista', 'string', ''), enviar_link: $fromAI('enviar_link', 'true SÓ se a pessoa respondeu sim à pergunta de mandar o link de pagamento ao paciente; senão false', 'boolean', false) } }) }}",
-        "options": {
-          "timeout": 30000
+        "description": "Marca uma consulta na agenda. Só chame depois de a pessoa confirmar. enviar_link = true só se a pessoa disse sim a mandar o link de pagamento ao paciente.",
+        "workflowId": {
+          "__rl": true,
+          "value": "nzHXgz3qLs7oKgV4",
+          "mode": "id"
         },
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth"
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "acao": "criar",
+            "dados": "={{ { nome: $fromAI('nome', 'Nome completo do paciente', 'string'), telefone: $fromAI('telefone', 'Telefone do paciente com DDD', 'string'), servico: $fromAI('servico', 'Serviço ou tipo de consulta', 'string'), inicio: $fromAI('inicio', 'Início, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), fim: $fromAI('fim', 'Fim, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), observacoes: $fromAI('observacoes', 'Observações; vazio se não houver', 'string'), encaixe: $fromAI('encaixe', 'true para marcar mesmo fora da grade ou em horário ocupado, só se a pessoa pediu encaixe', 'boolean'), medico_id: $fromAI('medico_id', 'Código (número) do médico, da lista MÉDICOS das instruções; vazio se não houver essa lista', 'string', ''), tipo_consulta_id: $fromAI('tipo_consulta_id', 'Código (número) do tipo de consulta, da lista de tipos do médico nas instruções; vazio se o médico não tiver tipos ou se não houver essa lista', 'string', ''), enviar_link: $fromAI('enviar_link', 'true SÓ se a pessoa respondeu sim à pergunta de mandar o link de pagamento ao paciente; senão false', 'boolean', false) } }}",
+            "cliente_id": "={{ $('Achar cliente').first().json.cliente_id }}",
+            "sessao": "={{ $('Achar cliente').first().json.sessao }}",
+            "ip": "={{ $('Achar cliente').first().json.ip }}",
+            "nav": "={{ $('Achar cliente').first().json.nav }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "acao",
+              "displayName": "acao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "dados",
+              "displayName": "dados",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "sessao",
+              "displayName": "sessao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "ip",
+              "displayName": "ip",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "nav",
+              "displayName": "nav",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
         }
       }
     },
     {
       "id": "c2bc8e61-3ff0-4966-ab28-7a0fe27f8c0b",
       "name": "editar_consulta",
-      "type": "n8n-nodes-base.httpRequestTool",
-      "typeVersion": 4.2,
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
       "position": [
         1744,
         752
       ],
       "parameters": {
-        "toolDescription": "Altera uma consulta existente (remarcar, trocar serviço etc.). Mande todos os dados, mudando só o pedido. Só chame depois de a pessoa confirmar.",
-        "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/assistente-dono-acao",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ sessao: $('Achar cliente').first().json.sessao, ip: $('Achar cliente').first().json.ip, nav: $('Achar cliente').first().json.nav, token: $('Achar cliente').first().json.token, cliente_id: $('Achar cliente').first().json.cliente_id, pode: $('Achar cliente').first().json.pode_editar, acao: 'editar', dados: { id: $fromAI('id', 'id da consulta, vindo de ver_agenda', 'number'), nome: $fromAI('nome', 'Nome do paciente', 'string'), telefone: $fromAI('telefone', 'Telefone do paciente', 'string'), servico: $fromAI('servico', 'Serviço', 'string'), inicio: $fromAI('inicio', 'Novo início, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), fim: $fromAI('fim', 'Novo fim, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), observacoes: $fromAI('observacoes', 'Observações', 'string'), encaixe: $fromAI('encaixe', 'true só se a pessoa pediu encaixe', 'boolean'), medico_id: $fromAI('medico_id', 'Código (número) do médico, da lista MÉDICOS das instruções; vazio se não houver essa lista', 'string', ''), tipo_consulta_id: $fromAI('tipo_consulta_id', 'Código (número) do tipo de consulta, da lista de tipos do médico nas instruções; vazio se o médico não tiver tipos ou se não houver essa lista; vazio para manter o tipo da consulta', 'string', '') } }) }}",
-        "options": {
-          "timeout": 30000
+        "description": "Altera uma consulta existente (remarcar, trocar serviço etc.). Mande todos os dados, mudando só o pedido. Só chame depois de a pessoa confirmar.",
+        "workflowId": {
+          "__rl": true,
+          "value": "nzHXgz3qLs7oKgV4",
+          "mode": "id"
         },
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth"
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "acao": "editar",
+            "dados": "={{ { id: $fromAI('id', 'id da consulta, vindo de ver_agenda', 'number'), nome: $fromAI('nome', 'Nome do paciente', 'string'), telefone: $fromAI('telefone', 'Telefone do paciente', 'string'), servico: $fromAI('servico', 'Serviço', 'string'), inicio: $fromAI('inicio', 'Novo início, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), fim: $fromAI('fim', 'Novo fim, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), observacoes: $fromAI('observacoes', 'Observações', 'string'), encaixe: $fromAI('encaixe', 'true só se a pessoa pediu encaixe', 'boolean'), medico_id: $fromAI('medico_id', 'Código (número) do médico, da lista MÉDICOS das instruções; vazio se não houver essa lista', 'string', ''), tipo_consulta_id: $fromAI('tipo_consulta_id', 'Código (número) do tipo de consulta, da lista de tipos do médico nas instruções; vazio se o médico não tiver tipos ou se não houver essa lista; vazio para manter o tipo da consulta', 'string', '') } }}",
+            "cliente_id": "={{ $('Achar cliente').first().json.cliente_id }}",
+            "sessao": "={{ $('Achar cliente').first().json.sessao }}",
+            "ip": "={{ $('Achar cliente').first().json.ip }}",
+            "nav": "={{ $('Achar cliente').first().json.nav }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "acao",
+              "displayName": "acao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "dados",
+              "displayName": "dados",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "sessao",
+              "displayName": "sessao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "ip",
+              "displayName": "ip",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "nav",
+              "displayName": "nav",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
         }
       }
     },
     {
       "id": "4d3c5e7e-4b0a-41d0-b672-dbc6eaac16f1",
       "name": "cancelar_consulta",
-      "type": "n8n-nodes-base.httpRequestTool",
-      "typeVersion": 4.2,
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
       "position": [
         1872,
         752
       ],
       "parameters": {
-        "toolDescription": "Cancela uma consulta. O horário volta a ficar livre e, no plano Gestão, pode ser oferecido à lista de espera. Só chame depois de a pessoa confirmar.",
-        "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/assistente-dono-acao",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ sessao: $('Achar cliente').first().json.sessao, ip: $('Achar cliente').first().json.ip, nav: $('Achar cliente').first().json.nav, token: $('Achar cliente').first().json.token, cliente_id: $('Achar cliente').first().json.cliente_id, pode: $('Achar cliente').first().json.pode_editar, acao: 'cancelar', dados: { id: $fromAI('id', 'id da consulta, vindo de ver_agenda', 'number') } }) }}",
-        "options": {
-          "timeout": 30000
+        "description": "Cancela uma consulta. O horário volta a ficar livre e, no plano Gestão, pode ser oferecido à lista de espera. Só chame depois de a pessoa confirmar.",
+        "workflowId": {
+          "__rl": true,
+          "value": "nzHXgz3qLs7oKgV4",
+          "mode": "id"
         },
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth"
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "acao": "cancelar",
+            "dados": "={{ { id: $fromAI('id', 'id da consulta, vindo de ver_agenda', 'number') } }}",
+            "cliente_id": "={{ $('Achar cliente').first().json.cliente_id }}",
+            "sessao": "={{ $('Achar cliente').first().json.sessao }}",
+            "ip": "={{ $('Achar cliente').first().json.ip }}",
+            "nav": "={{ $('Achar cliente').first().json.nav }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "acao",
+              "displayName": "acao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "dados",
+              "displayName": "dados",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "sessao",
+              "displayName": "sessao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "ip",
+              "displayName": "ip",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "nav",
+              "displayName": "nav",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
         }
       }
     },
     {
       "id": "5766fd3c-f267-469a-b541-a13280eaabfb",
       "name": "bloquear_horario",
-      "type": "n8n-nodes-base.httpRequestTool",
-      "typeVersion": 4.2,
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
       "position": [
         1984,
         752
       ],
       "parameters": {
-        "toolDescription": "Bloqueia um período pontual na agenda (férias, compromisso, imprevisto), para a assistente não marcar ninguém nele. Não mexe nas consultas já marcadas. Só chame depois de a pessoa confirmar. Na agenda por médico, medico_id vazio bloqueia todos os médicos.",
-        "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/assistente-dono-acao",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ sessao: $('Achar cliente').first().json.sessao, ip: $('Achar cliente').first().json.ip, nav: $('Achar cliente').first().json.nav, token: $('Achar cliente').first().json.token, cliente_id: $('Achar cliente').first().json.cliente_id, pode: $('Achar cliente').first().json.pode_editar, acao: 'bloquear', dados: { inicio: $fromAI('inicio', 'Início do bloqueio, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), fim: $fromAI('fim', 'Fim do bloqueio, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), motivo: $fromAI('motivo', 'Motivo curto, ex.: viagem, congresso', 'string'), medico_id: $fromAI('medico_id', 'Código (número) do médico, da lista MÉDICOS das instruções, para bloquear só aquele médico; vazio bloqueia todos', 'string', '') } }) }}",
-        "options": {
-          "timeout": 30000
+        "description": "Bloqueia um período pontual na agenda (férias, compromisso, imprevisto), para a assistente não marcar ninguém nele. Não mexe nas consultas já marcadas. Só chame depois de a pessoa confirmar. Na agenda por médico, medico_id vazio bloqueia todos os médicos.",
+        "workflowId": {
+          "__rl": true,
+          "value": "nzHXgz3qLs7oKgV4",
+          "mode": "id"
         },
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth"
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "acao": "bloquear",
+            "dados": "={{ { inicio: $fromAI('inicio', 'Início do bloqueio, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), fim: $fromAI('fim', 'Fim do bloqueio, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), motivo: $fromAI('motivo', 'Motivo curto, ex.: viagem, congresso', 'string'), medico_id: $fromAI('medico_id', 'Código (número) do médico, da lista MÉDICOS das instruções, para bloquear só aquele médico; vazio bloqueia todos', 'string', '') } }}",
+            "cliente_id": "={{ $('Achar cliente').first().json.cliente_id }}",
+            "sessao": "={{ $('Achar cliente').first().json.sessao }}",
+            "ip": "={{ $('Achar cliente').first().json.ip }}",
+            "nav": "={{ $('Achar cliente').first().json.nav }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "acao",
+              "displayName": "acao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "dados",
+              "displayName": "dados",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "sessao",
+              "displayName": "sessao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "ip",
+              "displayName": "ip",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "nav",
+              "displayName": "nav",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
         }
       }
     },
     {
       "id": "3d7732e9-6b54-413f-beee-c7452462da24",
       "name": "salvar_grade",
-      "type": "n8n-nodes-base.httpRequestTool",
-      "typeVersion": 4.2,
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
       "position": [
         2112,
         752
       ],
       "parameters": {
-        "toolDescription": "Substitui a grade semanal INTEIRA pela nova. Só chame depois de a pessoa confirmar.",
-        "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/assistente-dono-acao",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ sessao: $('Achar cliente').first().json.sessao, ip: $('Achar cliente').first().json.ip, nav: $('Achar cliente').first().json.nav, token: $('Achar cliente').first().json.token, cliente_id: $('Achar cliente').first().json.cliente_id, pode: $('Achar cliente').first().json.pode_editar, acao: 'grade', dados: { grade: $fromAI('grade', 'Grade completa em JSON: lista de objetos {dia, inicio, fim}, dia de 0 (domingo) a 6 (sábado), horas HH:MM. Inclua todos os dias que atendem, não só o alterado.', 'string') } }) }}",
-        "options": {
-          "timeout": 30000
+        "description": "Substitui a grade semanal INTEIRA pela nova. Só chame depois de a pessoa confirmar.",
+        "workflowId": {
+          "__rl": true,
+          "value": "nzHXgz3qLs7oKgV4",
+          "mode": "id"
         },
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth"
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "acao": "grade",
+            "dados": "={{ { grade: $fromAI('grade', 'Grade completa em JSON: lista de objetos {dia, inicio, fim}, dia de 0 (domingo) a 6 (sábado), horas HH:MM. Inclua todos os dias que atendem, não só o alterado.', 'string') } }}",
+            "cliente_id": "={{ $('Achar cliente').first().json.cliente_id }}",
+            "sessao": "={{ $('Achar cliente').first().json.sessao }}",
+            "ip": "={{ $('Achar cliente').first().json.ip }}",
+            "nav": "={{ $('Achar cliente').first().json.nav }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "acao",
+              "displayName": "acao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "dados",
+              "displayName": "dados",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "sessao",
+              "displayName": "sessao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "ip",
+              "displayName": "ip",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "nav",
+              "displayName": "nav",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
         }
       }
     },
     {
       "id": "b00040a1-c501-46cc-ae60-bff1b70f710d",
       "name": "alterar_informacao",
-      "type": "n8n-nodes-base.httpRequestTool",
-      "typeVersion": 4.2,
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
       "position": [
         2224,
         752
       ],
       "parameters": {
-        "toolDescription": "Troca o texto de uma informação que a assistente dos pacientes usa. Campos: servicos, nao_oferecemos, profissionais, horario_funcionamento, horario_humano, formas_pagamento, convenios_parcerias, politica_agendamento, politica_precos, mensagem_fora_horario, catalogo_de_vendas, como_chegar, endereco_atendimento. Só chame depois de a pessoa confirmar.",
-        "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/assistente-dono-acao",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ sessao: $('Achar cliente').first().json.sessao, ip: $('Achar cliente').first().json.ip, nav: $('Achar cliente').first().json.nav, token: $('Achar cliente').first().json.token, cliente_id: $('Achar cliente').first().json.cliente_id, pode: $('Achar cliente').first().json.pode_editar, acao: 'informacao', dados: { campo: $fromAI('campo', 'Nome do campo, um da lista', 'string'), valor: $fromAI('valor', 'Texto completo novo do campo', 'string') } }) }}",
-        "options": {
-          "timeout": 30000
+        "description": "Troca o texto de uma informação que a assistente dos pacientes usa. Campos: servicos, nao_oferecemos, profissionais, horario_funcionamento, horario_humano, formas_pagamento, convenios_parcerias, politica_agendamento, politica_precos, mensagem_fora_horario, catalogo_de_vendas, como_chegar, endereco_atendimento. Só chame depois de a pessoa confirmar.",
+        "workflowId": {
+          "__rl": true,
+          "value": "nzHXgz3qLs7oKgV4",
+          "mode": "id"
         },
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth"
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "acao": "informacao",
+            "dados": "={{ { campo: $fromAI('campo', 'Nome do campo, um da lista', 'string'), valor: $fromAI('valor', 'Texto completo novo do campo', 'string') } }}",
+            "cliente_id": "={{ $('Achar cliente').first().json.cliente_id }}",
+            "sessao": "={{ $('Achar cliente').first().json.sessao }}",
+            "ip": "={{ $('Achar cliente').first().json.ip }}",
+            "nav": "={{ $('Achar cliente').first().json.nav }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "acao",
+              "displayName": "acao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "dados",
+              "displayName": "dados",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "sessao",
+              "displayName": "sessao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "ip",
+              "displayName": "ip",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "nav",
+              "displayName": "nav",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
         }
       }
     },
     {
       "id": "a3fa5713-c483-46c7-92d5-2c19ca23748f",
       "name": "avisar_pacientes",
-      "type": "n8n-nodes-base.httpRequestTool",
-      "typeVersion": 4.2,
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
       "position": [
         2352,
         752
       ],
       "parameters": {
-        "toolDescription": "Manda um recado operacional pelo WhatsApp da clínica aos pacientes de consultas marcadas (atraso, remarcação, cancelamento). Até 30 por vez. Só chame depois de a pessoa confirmar.",
-        "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/assistente-dono-acao",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ sessao: $('Achar cliente').first().json.sessao, ip: $('Achar cliente').first().json.ip, nav: $('Achar cliente').first().json.nav, token: $('Achar cliente').first().json.token, cliente_id: $('Achar cliente').first().json.cliente_id, pode: $('Achar cliente').first().json.pode_editar, acao: 'avisar', dados: { ids: $fromAI('ids', 'ids das consultas, vindos de ver_agenda, separados por vírgula', 'string'), texto: $fromAI('texto', 'Texto do recado, curto, começando com a identificação da assistente da clínica', 'string') } }) }}",
-        "options": {
-          "timeout": 30000
+        "description": "Manda um recado operacional pelo WhatsApp da clínica aos pacientes de consultas marcadas (atraso, remarcação, cancelamento). Até 30 por vez. Só chame depois de a pessoa confirmar.",
+        "workflowId": {
+          "__rl": true,
+          "value": "nzHXgz3qLs7oKgV4",
+          "mode": "id"
         },
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth"
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "acao": "avisar",
+            "dados": "={{ { ids: $fromAI('ids', 'ids das consultas, vindos de ver_agenda, separados por vírgula', 'string'), texto: $fromAI('texto', 'Texto do recado, curto, começando com a identificação da assistente da clínica', 'string') } }}",
+            "cliente_id": "={{ $('Achar cliente').first().json.cliente_id }}",
+            "sessao": "={{ $('Achar cliente').first().json.sessao }}",
+            "ip": "={{ $('Achar cliente').first().json.ip }}",
+            "nav": "={{ $('Achar cliente').first().json.nav }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "acao",
+              "displayName": "acao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "dados",
+              "displayName": "dados",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "sessao",
+              "displayName": "sessao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "ip",
+              "displayName": "ip",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "nav",
+              "displayName": "nav",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
         }
       }
     },
@@ -758,30 +1633,6 @@
       }
     },
     {
-      "id": "3f87ca5b-b94b-4b62-bce9-0be3a3c6bb79",
-      "name": "Webhook (ações)",
-      "webhookId": "c39b0184-8101-449e-ac81-ff73bfa7262d",
-      "type": "n8n-nodes-base.webhook",
-      "typeVersion": 2,
-      "position": [
-        0,
-        1168
-      ],
-      "parameters": {
-        "httpMethod": "POST",
-        "path": "assistente-dono-acao",
-        "responseMode": "responseNode",
-        "options": {},
-        "authentication": "headerAuth"
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
-        }
-      }
-    },
-    {
       "id": "a6910054-0737-4c88-96ae-31c83b7bc36b",
       "name": "Validar ação",
       "type": "n8n-nodes-base.code",
@@ -791,7 +1642,7 @@
         1168
       ],
       "parameters": {
-        "jsCode": "// Confere a ação do assistente do dono. O cliente e a permissão vêm do CADASTRO\n// (lidos pelo token em \"Ler cadastro (ação)\"), nunca do corpo (auditoria #4 e #5).\nconst b = (($('Webhook (ações)').first().json) || {}).body || {};\nconst reg = $('Ler cadastro (ação)').first().json || {};\nconst t = v => String(v == null ? '' : v).trim();\nconst erro = m => [{ json: { tipo: 'erro', resposta: { ok: false, mensagem: m } } }];\nconst token = t(b.token);\nif (!/^[A-Za-z0-9]{28}$/.test(token)) return erro('Acesso inválido.');\nconst cliente_id = t(reg.cliente_id);\nif (!cliente_id) return erro('Link de acesso não encontrado.');\nif (t(reg.dono_pode_editar).toUpperCase() !== 'SIM') return erro('Alterações pelo assistente estão desligadas. Ligue \"O assistente pode fazer alterações\" em Conta › Assistente de gestão, no painel.');\nconst d = b.dados || {};\nconst id = /^\\d+$/.test(t(d.id)) ? t(d.id) : null;\n// N-02 (DEC-119): pelo painel, o pedido ao 24 leva a sessão de quem conversa (cabeçalho, no \"Executar no painel\") e NÃO\n// leva o token: com a sessão vencida, o 24 recusa (\"entre de novo\") em vez de cair no token e tratar a pessoa como dono.\nconst sessao = /^[0-9a-f]{64}$/.test(t(b.sessao)) ? t(b.sessao) : '';\nconst auto = (acao, dados) => [{ json: { tipo: 'autoedicao', sessao, corpo: { acao, token: sessao ? '' : token, dados } } }];\n// Agenda por médico (Lote 3a): o médico (código) só vai para o painel no modo médicos (decidido no banco, em\n// \"Ler cadastro (ação)\"). Fora dele, o pedido ao painel é idêntico ao de antes. Vazio = sem o campo: ao\n// criar, o painel pede o médico; ao remarcar, a consulta fica com o mesmo médico; no bloqueio, vale para todos.\nconst medico = reg.modo_medicos === true && /^\\d{1,15}$/.test(t(d.medico_id)) ? t(d.medico_id) : '';\nconst comMedico = o => (medico ? Object.assign(o, { medico_id: medico }) : o);\n// Tipo de consulta (item 24): o código do tipo só vai para o painel no modo médicos (fora dele, pedido idêntico).\n// Marcar: o campo vai SEMPRE (vazio se a IA não informou), para o painel recusar com tipo_obrigatorio quando o\n// médico tem tipos. Remarcar: o painel só aceita tipo junto com medico_id; com tipo, vai junto o médico pedido ou\n// o atual da consulta (lido do banco); trocando de médico sem tipo, vai o campo vazio (o painel pede o tipo se o\n// médico novo tiver tipos); sem tipo e sem trocar de médico, como antes (a consulta mantém o tipo).\nconst modo = reg.modo_medicos === true;\nconst tipoTxt = t(d.tipo_consulta_id);\nconst tipoId = /^\\d{1,15}$/.test(tipoTxt) ? tipoTxt : '';\nconst erroTipo = (e, m) => [{ json: { tipo: 'erro', resposta: { ok: false, erro: e, mensagem: m } } }];\nif (modo && (t(b.acao) === 'criar' || (t(b.acao) === 'editar' && id))) {\n  if (tipoTxt && !tipoId) return erroTipo('tipo', 'Tipo de consulta inválido: use o código da lista de tipos do médico.');\n  if (tipoId && !(medico || t(reg.medico_atual))) return erroTipo('medico_obrigatorio', 'Falta o médico: todo tipo de consulta é de um médico.');\n}\nconst comTipoCriar = o => (modo ? Object.assign(o, { tipo_consulta_id: tipoId }) : o);\nconst comTipoEditar = o => {\n  if (!modo) return o;\n  const atual = t(reg.medico_atual);\n  if (tipoId) return Object.assign(o, { medico_id: medico || atual, tipo_consulta_id: tipoId });\n  if (medico && medico !== atual) return Object.assign(o, { tipo_consulta_id: '' });\n  return o;\n};\nconst consulta = () => ({ nome_paciente: t(d.nome).slice(0, 120), telefone_paciente: t(d.telefone).slice(0, 30), servico: t(d.servico).slice(0, 120), inicio: t(d.inicio), fim: t(d.fim), observacoes: t(d.observacoes).slice(0, 500), forcar: d.encaixe === true || t(d.encaixe) === 'true' });\nswitch (t(b.acao)) {\n  // Link de pagamento (DEC-099): só com o \"sim\" do dono (enviar_link = true); o 24 decide no banco se pode mandar.\n  case 'criar': return auto('agenda_criar', Object.assign(comTipoCriar(comMedico(consulta())), d.enviar_link === true || t(d.enviar_link) === 'true' ? { enviar_link: true } : {}));\n  case 'editar': if (!id) return erro('Consulta não identificada.'); return auto('agenda_editar', comTipoEditar(comMedico(Object.assign(consulta(), { id }))));\n  case 'cancelar': if (!id) return erro('Consulta não identificada.'); return auto('agenda_cancelar', { id });\n  case 'bloquear': return auto('agenda_criar', comMedico({ nome_paciente: 'Horário bloqueado', telefone_paciente: '-', servico: 'BLOQUEIO', inicio: t(d.inicio), fim: t(d.fim), observacoes: t(d.motivo).slice(0, 200), forcar: true }));\n  case 'grade': {\n    let g; try { g = JSON.parse(t(d.grade)); } catch (e) { return erro('Grade em formato inválido.'); }\n    if (g && !Array.isArray(g) && Array.isArray(g.grade)) g = g.grade;\n    if (!Array.isArray(g)) return erro('Grade em formato inválido.');\n    const grade = g.map(x => ({ dia: Number(x && x.dia), inicio: t(x && x.inicio).slice(0, 5), fim: t(x && x.fim).slice(0, 5) }));\n    return auto('agenda_grade_salvar', { grade });\n  }\n  case 'informacao': {\n    const CAMPOS = [\"servicos\", \"nao_oferecemos\", \"profissionais\", \"horario_funcionamento\", \"horario_humano\", \"formas_pagamento\", \"convenios_parcerias\", \"politica_agendamento\", \"politica_precos\", \"mensagem_fora_horario\", \"catalogo_de_vendas\", \"como_chegar\", \"endereco_atendimento\"];\n    const campo = t(d.campo);\n    if (!CAMPOS.includes(campo)) return erro('Esse campo não pode ser alterado pelo assistente. Use o painel.');\n    const o = {}; o[campo] = String(d.valor == null ? '' : d.valor).trim();\n    return auto('salvar', o);\n  }\n  case 'avisar': {\n    const ids = [...new Set(t(d.ids).split(/[^0-9]+/).filter(Boolean))].slice(0, 30);\n    const texto = t(d.texto).slice(0, 700);\n    if (!ids.length || !texto) return erro('Faltou dizer quem avisar ou o texto.');\n    // O recado passa pela rx_painel_pode ('assistente_recado') e fica no painel_registro com a pessoa (sql/052).\n    return [{ json: { tipo: 'avisar', cliente_id: cliente_id, ids, texto, sessao, token, ip: t(b.ip).slice(0, 45), nav: t(b.nav).slice(0, 200) } }];\n  }\n}\nreturn erro('Ação desconhecida.');\n"
+        "jsCode": "// Confere o pedido de uma ferramenta do assistente do dono (DEC-148: só o próprio 13 chama a \"Ferramenta do assistente\").\n// A clínica é o cliente_id que o \"Achar cliente\" conferiu no banco, nunca a IA; a permissão vem do CADASTRO\n// (lido em \"Ler cadastro (ação)\"; auditoria #4 e #5).\nconst b = $('Ferramenta do assistente').first().json || {};\nconst reg = $('Ler cadastro (ação)').first().json || {};\nconst t = v => String(v == null ? '' : v).trim();\nconst erro = m => [{ json: { tipo: 'erro', resposta: { ok: false, mensagem: m } } }];\nconst cliente_id = t(reg.cliente_id);\nif (!cliente_id) return erro('Clínica não encontrada. Entre de novo no painel.');\nconst d = b.dados && typeof b.dados === 'object' ? b.dados : {};\nconst id = /^\\d+$/.test(t(d.id)) ? t(d.id) : null;\n// N-02 (DEC-119): pelo painel, o pedido ao 24 leva a sessão de quem conversa (cabeçalho, no \"Executar no painel\"): com a\n// sessão vencida, o 24 recusa (\"entre de novo\"). Sem sessão (o dono pelo WhatsApp ou pelo link antigo), vai um código de\n// uso único pedido ao banco (\"Pedir código (painel)\", DEC-148), preso a esta clínica e ao dono.\nconst sessao = /^[0-9a-f]{64}$/.test(t(b.sessao)) ? t(b.sessao) : '';\nconst auto = (acao, dados) => [{ json: { tipo: 'autoedicao', sessao, cliente_id, corpo: { acao, dados } } }];\n// Leituras (as ferramentas ver_*): sem o \"pode fazer alterações\". O 24 aplica as regras da equipe, se for a sessão dela.\n// Só os campos de cada leitura seguem (o que mais a IA puser em dados fica para trás, como a clínica).\nconst LEITURA = { agenda_listar: ['de', 'ate'], agenda_grade_listar: [], indicadores: ['dias'], agenda_documentos: [], agenda_fila: [], agenda_avaliacoes: [], assinatura_ver: [] };\nif (Object.prototype.hasOwnProperty.call(LEITURA, t(b.acao))) return auto(t(b.acao), Object.fromEntries(LEITURA[t(b.acao)].filter(k => d[k] != null).map(k => [k, d[k]])));\nif (t(b.acao) === 'ver_paciente') {\n  const busca = t(d.busca); const cod = /^p-[a-z0-9]{3,12}$/i.test(busca);\n  return auto(cod ? 'paciente_ver' : 'paciente_listar', cod ? { paciente_id: busca.toUpperCase() } : { busca: busca.slice(0, 80), filtro: 'todos', pagina: 0 });\n}\nif (t(reg.dono_pode_editar).toUpperCase() !== 'SIM') return erro('Alterações pelo assistente estão desligadas. Ligue \"O assistente pode fazer alterações\" em Conta › Assistente de gestão, no painel.');\n// Agenda por médico (Lote 3a): o médico (código) só vai para o painel no modo médicos (decidido no banco, em\n// \"Ler cadastro (ação)\"). Fora dele, o pedido ao painel é idêntico ao de antes. Vazio = sem o campo: ao\n// criar, o painel pede o médico; ao remarcar, a consulta fica com o mesmo médico; no bloqueio, vale para todos.\nconst medico = reg.modo_medicos === true && /^\\d{1,15}$/.test(t(d.medico_id)) ? t(d.medico_id) : '';\nconst comMedico = o => (medico ? Object.assign(o, { medico_id: medico }) : o);\n// Tipo de consulta (item 24): o código do tipo só vai para o painel no modo médicos (fora dele, pedido idêntico).\n// Marcar: o campo vai SEMPRE (vazio se a IA não informou), para o painel recusar com tipo_obrigatorio quando o\n// médico tem tipos. Remarcar: o painel só aceita tipo junto com medico_id; com tipo, vai junto o médico pedido ou\n// o atual da consulta (lido do banco); trocando de médico sem tipo, vai o campo vazio (o painel pede o tipo se o\n// médico novo tiver tipos); sem tipo e sem trocar de médico, como antes (a consulta mantém o tipo).\nconst modo = reg.modo_medicos === true;\nconst tipoTxt = t(d.tipo_consulta_id);\nconst tipoId = /^\\d{1,15}$/.test(tipoTxt) ? tipoTxt : '';\nconst erroTipo = (e, m) => [{ json: { tipo: 'erro', resposta: { ok: false, erro: e, mensagem: m } } }];\nif (modo && (t(b.acao) === 'criar' || (t(b.acao) === 'editar' && id))) {\n  if (tipoTxt && !tipoId) return erroTipo('tipo', 'Tipo de consulta inválido: use o código da lista de tipos do médico.');\n  if (tipoId && !(medico || t(reg.medico_atual))) return erroTipo('medico_obrigatorio', 'Falta o médico: todo tipo de consulta é de um médico.');\n}\nconst comTipoCriar = o => (modo ? Object.assign(o, { tipo_consulta_id: tipoId }) : o);\nconst comTipoEditar = o => {\n  if (!modo) return o;\n  const atual = t(reg.medico_atual);\n  if (tipoId) return Object.assign(o, { medico_id: medico || atual, tipo_consulta_id: tipoId });\n  if (medico && medico !== atual) return Object.assign(o, { tipo_consulta_id: '' });\n  return o;\n};\nconst consulta = () => ({ nome_paciente: t(d.nome).slice(0, 120), telefone_paciente: t(d.telefone).slice(0, 30), servico: t(d.servico).slice(0, 120), inicio: t(d.inicio), fim: t(d.fim), observacoes: t(d.observacoes).slice(0, 500), forcar: d.encaixe === true || t(d.encaixe) === 'true' });\nswitch (t(b.acao)) {\n  // Link de pagamento (DEC-099): só com o \"sim\" do dono (enviar_link = true); o 24 decide no banco se pode mandar.\n  case 'criar': return auto('agenda_criar', Object.assign(comTipoCriar(comMedico(consulta())), d.enviar_link === true || t(d.enviar_link) === 'true' ? { enviar_link: true } : {}));\n  case 'editar': if (!id) return erro('Consulta não identificada.'); return auto('agenda_editar', comTipoEditar(comMedico(Object.assign(consulta(), { id }))));\n  case 'cancelar': if (!id) return erro('Consulta não identificada.'); return auto('agenda_cancelar', { id });\n  case 'bloquear': return auto('agenda_criar', comMedico({ nome_paciente: 'Horário bloqueado', telefone_paciente: '-', servico: 'BLOQUEIO', inicio: t(d.inicio), fim: t(d.fim), observacoes: t(d.motivo).slice(0, 200), forcar: true }));\n  case 'grade': {\n    let g; try { g = JSON.parse(t(d.grade)); } catch (e) { return erro('Grade em formato inválido.'); }\n    if (g && !Array.isArray(g) && Array.isArray(g.grade)) g = g.grade;\n    if (!Array.isArray(g)) return erro('Grade em formato inválido.');\n    const grade = g.map(x => ({ dia: Number(x && x.dia), inicio: t(x && x.inicio).slice(0, 5), fim: t(x && x.fim).slice(0, 5) }));\n    return auto('agenda_grade_salvar', { grade });\n  }\n  case 'informacao': {\n    const CAMPOS = [\"servicos\", \"nao_oferecemos\", \"profissionais\", \"horario_funcionamento\", \"horario_humano\", \"formas_pagamento\", \"convenios_parcerias\", \"politica_agendamento\", \"politica_precos\", \"mensagem_fora_horario\", \"catalogo_de_vendas\", \"como_chegar\", \"endereco_atendimento\"];\n    const campo = t(d.campo);\n    if (!CAMPOS.includes(campo)) return erro('Esse campo não pode ser alterado pelo assistente. Use o painel.');\n    const o = {}; o[campo] = String(d.valor == null ? '' : d.valor).trim();\n    return auto('salvar', o);\n  }\n  case 'avisar': {\n    const ids = [...new Set(t(d.ids).split(/[^0-9]+/).filter(Boolean))].slice(0, 30);\n    const texto = t(d.texto).slice(0, 700);\n    if (!ids.length || !texto) return erro('Faltou dizer quem avisar ou o texto.');\n    // O recado passa pela rx_painel_pode ('assistente_recado') e fica no painel_registro com a pessoa (sql/052).\n    return [{ json: { tipo: 'avisar', cliente_id: cliente_id, ids, texto, sessao, ip: t(b.ip).slice(0, 45), nav: t(b.nav).slice(0, 200) } }];\n  }\n}\nreturn erro('Ação desconhecida.');\n"
       }
     },
     {
@@ -900,13 +1751,13 @@
             },
             {
               "name": "x-rxsync-painel",
-              "value": "={{ $json.sessao || '' }}"
+              "value": "={{ $('Validar ação').first().json.sessao || '' }}"
             }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify(Object.assign({}, $json.corpo, { origem: 'assistente' })) }}",
+        "jsonBody": "={{ JSON.stringify(Object.assign({}, $('Validar ação').first().json.corpo, { origem: 'assistente', cliente_id: $('Validar ação').first().json.cliente_id, codigo: String($json.codigo || '') })) }}",
         "options": {
           "response": {
             "response": {
@@ -918,33 +1769,16 @@
       }
     },
     {
-      "id": "27233dc2-3f3c-4683-87dd-a6d40876ebeb",
-      "name": "Responder ação",
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.5,
-      "position": [
-        880,
-        1040
-      ],
-      "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ JSON.stringify($json) }}",
-        "options": {}
-      }
-    },
-    {
       "id": "77da5eea-00a6-4519-b399-b54c87180762",
-      "name": "Responder erro da ação",
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.5,
+      "name": "Devolver erro da ação",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
       "position": [
         672,
         1408
       ],
       "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ JSON.stringify($json.resposta) }}",
-        "options": {}
+        "jsCode": "// A resposta da ferramenta ao assistente (DEC-148): é o último nó, e o n8n devolve o que ele mostra.\nreturn [{ json: $json.resposta || { ok: false, mensagem: 'Não deu certo.' } }];"
       }
     },
     {
@@ -1092,32 +1926,28 @@
     },
     {
       "id": "2dd4970a-b294-48d2-a49c-91a46cda5c11",
-      "name": "Responder recados",
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.5,
+      "name": "Devolver recados",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
       "position": [
         1984,
         1168
       ],
       "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ JSON.stringify($('Resumo dos recados').first().json.resposta) }}",
-        "options": {}
+        "jsCode": "// A resposta da ferramenta ao assistente (DEC-148): é o último nó, e o n8n devolve o que ele mostra.\nreturn [{ json: $('Resumo dos recados').first().json.resposta }];"
       }
     },
     {
       "id": "841fb33f-8974-4d90-b01c-7ab15bdd403a",
-      "name": "Responder sem conversa",
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.5,
+      "name": "Devolver sem conversa",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
       "position": [
         1328,
         1360
       ],
       "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ JSON.stringify($json.resposta) }}",
-        "options": {}
+        "jsCode": "// A resposta da ferramenta ao assistente (DEC-148): é o último nó, e o n8n devolve o que ele mostra.\nreturn [{ json: $json.resposta }];"
       }
     },
     {
@@ -1169,7 +1999,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT c.*, rx_recursos(c) AS recursos,\n       -- #84 (sql/046): os resumos já enviados (cliente|dia), guardados no banco em vez da memória do workflow.\n       ARRAY(SELECT e.chave FROM estado_workflows e WHERE e.workflow = '13_resumo' AND left(e.chave, length(c.cliente_id) + 1) = c.cliente_id || '|') AS _resumos_enviados\nFROM cadastro c WHERE upper(btrim(ativo)) = 'SIM' AND (rx_recursos(c) ->> 'assistente_dono')::boolean AND upper(btrim(assistente_dono_ativa)) = 'SIM' AND COALESCE(btrim(instancia_evolution), '') <> '' AND COALESCE(btrim(dono_whatsapp), '') <> '' AND COALESCE(btrim(interna), '') <> 'SIM' ORDER BY row_number;",
+        "query": "-- DEC-148 (sql/062): a linha vem sem o token do painel (rx_cadastro_sem_token).\nSELECT c.*, rx_recursos(c0) AS recursos,\n       -- #84 (sql/046): os resumos já enviados (cliente|dia), guardados no banco em vez da memória do workflow.\n       ARRAY(SELECT e.chave FROM estado_workflows e WHERE e.workflow = '13_resumo' AND left(e.chave, length(c0.cliente_id) + 1) = c0.cliente_id || '|') AS _resumos_enviados\nFROM cadastro c0 CROSS JOIN LATERAL rx_cadastro_sem_token(c0) c\nWHERE upper(btrim(c0.ativo)) = 'SIM' AND (rx_recursos(c0) ->> 'assistente_dono')::boolean AND upper(btrim(c0.assistente_dono_ativa)) = 'SIM' AND COALESCE(btrim(c0.instancia_evolution), '') <> '' AND COALESCE(btrim(c0.dono_whatsapp), '') <> '' AND COALESCE(btrim(c0.interna), '') <> 'SIM' ORDER BY c0.row_number;",
         "options": {}
       },
       "credentials": {
@@ -1275,9 +2105,9 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT c.cliente_id AS cliente_id, c.dono_pode_editar AS dono_pode_editar,\n       (c.cliente_id IS NOT NULL AND rx_modo_medicos(c.cliente_id)) AS modo_medicos,\n       -- Tipo de consulta (item 24): médico atual da consulta editada (id comparado como texto: valor ruim não quebra a consulta).\n       (SELECT a.medico_id::text FROM agendamentos a WHERE a.cliente_id = c.cliente_id AND a.id::text = q.cid AND rx_modo_medicos(c.cliente_id)) AS medico_atual\nFROM (SELECT $1::text AS tok, $2::text AS cid) q\nLEFT JOIN cadastro c ON c.token_autoedicao = q.tok AND q.tok <> ''\nORDER BY c.row_number LIMIT 1;",
+        "query": "SELECT c.cliente_id AS cliente_id, c.dono_pode_editar AS dono_pode_editar,\n       (c.cliente_id IS NOT NULL AND rx_modo_medicos(c.cliente_id)) AS modo_medicos,\n       -- Tipo de consulta (item 24): médico atual da consulta editada (id comparado como texto: valor ruim não quebra a consulta).\n       (SELECT a.medico_id::text FROM agendamentos a WHERE a.cliente_id = c.cliente_id AND a.id::text = q.cid AND rx_modo_medicos(c.cliente_id)) AS medico_atual\n-- DEC-148: a clínica pelo cliente_id que o próprio 13 (\"Achar cliente\") passou à ferramenta; só o 13 chama esta entrada.\nFROM (SELECT $1::text AS cli, $2::text AS cid) q\nLEFT JOIN cadastro c ON c.cliente_id = q.cli AND q.cli <> ''\nORDER BY c.row_number LIMIT 1;",
         "options": {
-          "queryReplacement": "={{ [ String(($('Webhook (ações)').first().json.body || {}).token || ''), String(((($('Webhook (ações)').first().json.body || {}).dados) || {}).id == null ? '' : (($('Webhook (ações)').first().json.body || {}).dados).id).trim() ] }}"
+          "queryReplacement": "={{ [ String($('Ferramenta do assistente').first().json.cliente_id || ''), String((($('Ferramenta do assistente').first().json.dados) || {}).id == null ? '' : (($('Ferramenta do assistente').first().json.dados) || {}).id).trim() ] }}"
         }
       },
       "credentials": {
@@ -1373,34 +2203,94 @@
     {
       "id": "3ffab1c4-80a4-4a57-a61e-f0b87566a8ca",
       "name": "ver_paciente",
-      "type": "n8n-nodes-base.httpRequestTool",
-      "typeVersion": 4.2,
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
       "position": [
         2464,
         560
       ],
       "parameters": {
-        "toolDescription": "Consulta o cadastro de pacientes da clínica (só leitura). Com um nome ou telefone, devolve os pacientes encontrados (até 50: paciente_id, nome, telefone, última e próxima consulta, se conversou com a clínica e nao_contatar_em = pediu para não receber avisos). Com um código P-..., devolve a ficha completa: dados (telefone, e-mail, nascimento, observação administrativa), consultas futuras, consultas passadas (as 50 mais recentes), última consulta e possíveis duplicados. Para a ficha de quem veio na busca, chame de novo com o paciente_id dele. Não altera nada.",
-        "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/autoedicao",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
+        "description": "Consulta o cadastro de pacientes da clínica (só leitura). Com um nome ou telefone, devolve os pacientes encontrados (até 50: paciente_id, nome, telefone, última e próxima consulta, se conversou com a clínica e nao_contatar_em = pediu para não receber avisos). Com um código P-..., devolve a ficha completa: dados (telefone, e-mail, nascimento, observação administrativa), consultas futuras, consultas passadas (as 50 mais recentes), última consulta e possíveis duplicados. Para a ficha de quem veio na busca, chame de novo com o paciente_id dele. Não altera nada.",
+        "workflowId": {
+          "__rl": true,
+          "value": "nzHXgz3qLs7oKgV4",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "acao": "ver_paciente",
+            "dados": "={{ { busca: $fromAI('busca', 'Nome (ou parte dele), telefone com DDD (ou o final dele) ou código do paciente (P-...)', 'string') } }}",
+            "cliente_id": "={{ $('Achar cliente').first().json.cliente_id }}",
+            "sessao": "={{ $('Achar cliente').first().json.sessao }}",
+            "ip": "={{ $('Achar cliente').first().json.ip }}",
+            "nav": "={{ $('Achar cliente').first().json.nav }}"
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "x-rxsync-origem",
-              "value": "rxsync-site-2026"
+              "id": "acao",
+              "displayName": "acao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "x-rxsync-painel",
-              "value": "={{ $('Achar cliente').first().json.sessao }}"
+              "id": "dados",
+              "displayName": "dados",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "sessao",
+              "displayName": "sessao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "ip",
+              "displayName": "ip",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "nav",
+              "displayName": "nav",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ (() => { const b = String($fromAI('busca', 'Nome (ou parte dele), telefone com DDD (ou o final dele) ou código do paciente (P-...)', 'string') || '').trim(); const cod = /^p-[a-z0-9]{3,12}$/i.test(b); return JSON.stringify({ acao: cod ? 'paciente_ver' : 'paciente_listar', token: $('Achar cliente').first().json.sessao ? '' : $('Achar cliente').first().json.token, dados: cod ? { paciente_id: b.toUpperCase() } : { busca: b.slice(0, 80), filtro: 'todos', pagina: 0 } }); })() }}",
-        "options": {
-          "timeout": 30000
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
         }
       }
     },
@@ -1441,7 +2331,7 @@
         "operation": "executeQuery",
         "query": "-- Recado aos pacientes pelo assistente (sql/052, 'assistente_recado'): o banco decide se quem conversa pode (DEC-115).\n-- Pelo WhatsApp (sem sessão) é o dono. Devolve a mensagem de recusa, ou NULL.\nSELECT rx_painel_pode($1::text, $2::text, 'assistente_recado', '{}'::jsonb) AS recusa;",
         "options": {
-          "queryReplacement": "={{ [ $json.sessao, $json.token ] }}"
+          "queryReplacement": "={{ [ $json.sessao, '' ] }}"
         }
       },
       "credentials": {
@@ -1488,17 +2378,15 @@
     },
     {
       "id": "042aed21-223f-4253-b3c3-019e299f3f38",
-      "name": "Responder recado recusado",
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.5,
+      "name": "Devolver recado recusado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
       "position": [
         1120,
         1408
       ],
       "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ ok: false, mensagem: String($json.recusa) }) }}",
-        "options": {}
+        "jsCode": "// A resposta da ferramenta ao assistente (DEC-148): é o último nó, e o n8n devolve o que ele mostra.\nreturn [{ json: { ok: false, mensagem: String($json.recusa) } }];"
       }
     },
     {
@@ -1516,6 +2404,64 @@
         "query": "-- Registro do recado (sql/052): a clínica, a pessoa (pela sessão; pelo WhatsApp fica só a clínica), via assistente, IP e\n-- navegador. Nada do texto nem dos pacientes. Nunca dá erro (rx_painel_acao).\nSELECT rx_painel_acao($1::text, $2::text, 'assistente_recado', 'assistente', $3::text, $4::text);",
         "options": {
           "queryReplacement": "={{ [ $('Validar ação').first().json.cliente_id, $('Validar ação').first().json.sessao, $('Validar ação').first().json.ip, $('Validar ação').first().json.nav ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "a58de6b3-96c4-4eda-b73d-2826885711d5",
+      "name": "Ferramenta do assistente",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        1168
+      ],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "acao"
+            },
+            {
+              "name": "dados",
+              "type": "object"
+            },
+            {
+              "name": "cliente_id"
+            },
+            {
+              "name": "sessao"
+            },
+            {
+              "name": "ip"
+            },
+            {
+              "name": "nav"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ad28a358-fbe6-4c87-a559-53aa63f03b21",
+      "name": "Pedir código (painel)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        560,
+        880
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-148 (sql/062): sem a sessão do painel, um código de uso único para o workflow 24 (3 minutos, preso a esta clínica\n-- e ao dono), pedido ao banco a cada ferramenta chamada. Com a sessão, vai a sessão (as regras da equipe valem no 24).\nSELECT CASE WHEN $2::text = '' THEN COALESCE(rx_painel_codigo_criar($1::text, 'dono', '24'), '') ELSE '' END AS codigo;",
+        "options": {
+          "queryReplacement": "={{ [ String($json.cliente_id || ''), String($json.sessao || '') ] }}"
         }
       },
       "credentials": {
@@ -1812,17 +2758,6 @@
         ]
       ]
     },
-    "Webhook (ações)": {
-      "main": [
-        [
-          {
-            "node": "Ler cadastro (ação)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Validar ação": {
       "main": [
         [
@@ -1838,7 +2773,7 @@
       "main": [
         [
           {
-            "node": "Executar no painel",
+            "node": "Pedir código (painel)",
             "type": "main",
             "index": 0
           }
@@ -1852,18 +2787,7 @@
         ],
         [
           {
-            "node": "Responder erro da ação",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Executar no painel": {
-      "main": [
-        [
-          {
-            "node": "Responder ação",
+            "node": "Devolver erro da ação",
             "type": "main",
             "index": 0
           }
@@ -1903,7 +2827,7 @@
         ],
         [
           {
-            "node": "Responder sem conversa",
+            "node": "Devolver sem conversa",
             "type": "main",
             "index": 0
           }
@@ -1935,11 +2859,6 @@
     "Contar recados": {
       "main": [
         [
-          {
-            "node": "Responder recados",
-            "type": "main",
-            "index": 0
-          },
           {
             "node": "Registrar recado (painel)",
             "type": "main",
@@ -2074,7 +2993,40 @@
         ],
         [
           {
-            "node": "Responder recado recusado",
+            "node": "Devolver recado recusado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ferramenta do assistente": {
+      "main": [
+        [
+          {
+            "node": "Ler cadastro (ação)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir código (painel)": {
+      "main": [
+        [
+          {
+            "node": "Executar no painel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar recado (painel)": {
+      "main": [
+        [
+          {
+            "node": "Devolver recados",
             "type": "main",
             "index": 0
           }
@@ -2087,8 +3039,9 @@
     "binaryMode": "separate",
     "timeSavedMode": "fixed",
     "errorWorkflow": "lOXNywTs0XXrWmuu",
-    "callerPolicy": "workflowsFromSameOwner",
+    "callerPolicy": "workflowsFromAList",
     "availableInMCP": false,
-    "saveDataSuccessExecution": "none"
+    "saveDataSuccessExecution": "none",
+    "callerIds": "nzHXgz3qLs7oKgV4"
   }
 }

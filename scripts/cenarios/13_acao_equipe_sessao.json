@@ -1,35 +1,33 @@
 {
-  "_sobre": "Workflow 13 (N-02, DEC-119): ação pedida pela secretária no chat do painel. Esperado: o pedido ao 24 leva o cabeçalho x-rxsync-painel (com a sessão dela) e vai SEM o token, para o 24 aplicar o papel dela e nunca cair no token (dono). (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql -c \"UPDATE cadastro SET plano = 'Gestao', assistente_dono_ativa = 'SIM', dono_pode_editar = 'SIM' WHERE cliente_id = 'CLI-PNL-A'\")",
-  "inicio": "Webhook (ações)",
+  "_sobre": "Workflow 13 (N-02, DEC-119): ação pedida pela secretária no chat do painel. Esperado: o pedido ao 24 leva o cabeçalho x-rxsync-painel (com a sessão dela) e vai SEM código (nem token), para o 24 aplicar o papel dela e nunca tratá-la como dono (DEC-148). (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql -c \"UPDATE cadastro SET plano = 'Gestao', assistente_dono_ativa = 'SIM', dono_pode_editar = 'SIM' WHERE cliente_id = 'CLI-PNL-A'\")",
+  "inicio": "Ferramenta do assistente",
   "itens": [
     {
-      "body": {
-        "acao": "criar",
-        "dados": {
-          "nome": "Paciente Teste",
-          "telefone": "41988887777",
-          "servico": "Consulta",
-          "inicio": "2026-11-03T10:00:00-03:00",
-          "fim": "2026-11-03T10:30:00-03:00"
-        },
-        "token": "PnlAabcdefghijkmnopqrstuvwxy",
-        "sessao": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
-        "ip": "10.0.0.9",
-        "nav": "Safari iPad"
+      "acao": "criar",
+      "dados": {
+        "nome": "Paciente Teste",
+        "telefone": "41988887777",
+        "servico": "Consulta",
+        "inicio": "2026-11-03T10:00:00-03:00",
+        "fim": "2026-11-03T10:30:00-03:00"
       },
-      "headers": {}
+      "cliente_id": "CLI-PNL-A",
+      "sessao": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+      "ip": "10.0.0.9",
+      "nav": "Safari iPad"
     }
   ],
   "ate": "Executar no painel",
   "_espera": [
     "cabeçalhos: x-rxsync-origem, x-rxsync-painel · corpo",
-    "\"token\":\"\"",
     "\"acao\":\"agenda_criar\"",
-    "\"origem\":\"assistente\""
+    "\"origem\":\"assistente\"",
+    "\"codigo\":\"\""
   ],
   "_nao_espera": [
     "x-rxsync-painel (vazio)",
-    "PnlAabcdefghijkmnopqrstuvwxy"
+    "PnlAabcdefghijkmnopqrstuvwxy",
+    "\"token\""
   ],
   "mostrar_corpo_http": true
 }
