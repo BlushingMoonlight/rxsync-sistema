@@ -94,7 +94,7 @@ flowchart LR
 flowchart LR
   RS([Resend: e-mail chegou]) -->|/email-recebido| F[Só as caixas<br/>da RXSync]
   F --> B[Buscar o e-mail<br/>completo no Resend]
-  B --> SUP[02 Suporte]
+  B --> SUP[02 Suporte<br/>só o aviso e o endereço]
   IDX([index.html:<br/>formulário]) -->|/formulario-site| P[Montar pedido<br/>de demonstração]
   P --> VEN[02 Vendas<br/>só o aviso, sem dados]
   VEN --> PD[(pedidos_demonstracao<br/>180 dias)]
@@ -108,7 +108,7 @@ flowchart LR
 | Origem | Destino | O que passa |
 |---|---|---|
 | Resend | 41 (`/email-recebido`) | Aviso de e-mail recebido. Desde o PR 1 de 22/10/2026 (DEC-138): o Webhook responde 200 na hora (sempre) e guarda o corpo cru; a assinatura svix é conferida no banco (`rx_resend_assinatura`; modo observar ou recusar em `config_segredos`), com a contagem do dia em `estado_workflows` (`41_assinatura`) e um aviso por dia em Alertas. Segue só se o destinatário for uma das duas caixas da RXSync e vier o `email_id`. |
-| 41 | Resend → 02 | Busca o e-mail completo e manda remetente, assunto e texto para Suporte. |
+| 41 | Resend → 02 | Busca o e-mail no Resend (confirma o remetente) e manda para Suporte só "📧 Chegou e-mail de …", com o endereço de quem mandou: sem o nome, o assunto e o texto, que podem citar paciente (N-34, DEC-154). O e-mail inteiro se lê no Resend (Emails › Received). |
 | `index.html` | 41 (`/formulario-site`) | Pedido de demonstração (plano escolhido, contato). Recusado sem o cabeçalho do site, que só filtra robôs simples (W-07); a proteção é o limite de 30 por hora no banco. |
 | 41 | 02 | Só "📋 Novo pedido de demonstração, veja na Central › Funil", em Vendas: sem nome, clínica, e-mail, WhatsApp nem `wa.me` (DEC-061). |
 | 41 | banco | Desde o `sql/059` (W-04, DEC-135): antes do aviso, `rx_central_pedido_conferir` confere o limite de 30 pedidos por hora. Fora dele: o pedido não é gravado e o "não foi guardado" sai no máximo uma vez por hora; banco fora: avisa do mesmo jeito. |
@@ -204,7 +204,8 @@ saíram dela.
 2. **`/email-recebido` em modo observar até o segredo entrar** (#71, DEC-138). Desde o PR 1 de 22/10/2026, o 41 confere a
    assinatura do Resend no banco (`rx_resend_assinatura`), mas só recusa depois que o Jean cola o segredo e muda o modo
    para `recusar` (README, "Segredo do webhook do Resend"; J-40). Até lá, o 41 continua confiando só no que busca no
-   próprio Resend pelo `email_id`.
+   próprio Resend pelo `email_id`. Desde o PR 2 da #89, o Telegram leva só o aviso e o endereço do remetente (N-34,
+   DEC-154); as execuções do 41 que dão erro ainda podem guardar o e-mail buscado, pelo prazo do servidor (7 dias, #98).
 3. **A sede não bate com o cadastro do CNPJ, e o rodapé não tem rua nem número.** O site, o JSON-LD e a Política dizem
    "Florianópolis/SC"; o cadastro público do CNPJ (consultado em 20/10/2026) diz Canoinhas/SC e não mostra a rua (MEI).
    O Decreto 7.962/2013 (art. 2º) pede endereço físico. Decisão do Jean (20/10/2026, DEC-111): fica "Florianópolis/SC",
@@ -268,4 +269,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-150](../decisoes.md#dec-150) · Termos v7 no banco antes do site: a chave `termos_v7` (nível 3, data gravada uma vez) e as duas regras (contrato novo × quem já é cliente)
 - [DEC-151](../decisoes.md#dec-151) · Política v19 e Termos v7: sem promessa de backup diário nem de atualização periódica
 - [DEC-152](../decisoes.md#dec-152) · CSP em todas as páginas do site; estilos livres só no chat e nos Termos v1 a v6; a demonstração do Dr. André fica de fora
+- [DEC-154](../decisoes.md#dec-154) · E-mail recebido: o Telegram leva só o aviso e o endereço do remetente; o e-mail se lê no Resend
 - [DEC-153](../decisoes.md#dec-153) · O projeto do Dr. André não muda mais (o repositório vai ser excluído)
