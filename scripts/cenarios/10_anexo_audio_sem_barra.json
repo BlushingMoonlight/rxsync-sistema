@@ -1,0 +1,32 @@
+{
+  "_sobre": "Workflow 10 (N-53): áudio com endereço que não é do Chatwoot da RXSync (sem barra: https://app.rxsync.com.brexemplo.test/audio.ogg). Esperado: o anexo é ignorado; nada é baixado nem vai à OpenAI.",
+  "inicio": "Detectar áudio",
+  "itens": [
+    {}
+  ],
+  "ate": "Detectar áudio",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "content": "",
+          "attachments": [
+            {
+              "file_type": "audio",
+              "data_url": "https://app.rxsync.com.brexemplo.test/audio.ogg",
+              "extension": "ogg",
+              "file_size": 1000
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"temAudio\":false",
+    "\"anexoIgnorado\":true"
+  ],
+  "_nao_espera": [
+    "\"audioUrl\""
+  ]
+}
