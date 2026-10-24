@@ -47,7 +47,7 @@ Essencial (DEC-102).
 | 1.09 | Google Analytics | Visitas e eventos (`teste_registrado`, `contratacao_registrada`, `usar_calculadora`…) | `index.html`, `contratar.html`, `onboarding.html` | visitante | — | ✅ (com aceite) | DEC-112 |
 | 1.10 | Chat de suporte da RXSync | Widget do Chatwoot; só carrega no toque ou com `?suporte=1` | `index`, `contratar`, `onboarding`, `conectar` · Chatwoot da RXSync | visitante, clínica | — | ✅ (conversas apagadas 180 dias depois da última mensagem, 03) | DEC-112, DEC-134 |
 | 1.11 | Origem da prospecção (`?ref=PX-…`) | Guarda o código na aba e o leva ao cadastro; avisa o clique | `index.html`, `contratar.html` › 52 `/prospeccao-clique` | lead | — | ✅ | DEC-086, DEC-111 |
-| 1.12 | Política de Privacidade | Versão 2026-10-v17 | `privacidade.html` | todos | — | ✅ | DEC-047, DEC-125 · #101, #104, #105 |
+| 1.12 | Política de Privacidade | Versão 2026-10-v18 | `privacidade.html` | todos | — | ✅ | DEC-047, DEC-125 · #101, #104, #105 |
 | 1.13 | Termos de Uso (v1 a v6) | Imutáveis; a v6 vale para novos e, para antigos, em 20/11/2026 ou no aceite | `termos/2026-10-v1..v6.html` | todos | — | ✅ | DEC-047, DEC-107, DEC-113 |
 | 1.14 | Demonstração por link | App do paciente e central do médico de exemplo, com o nome e a cor da clínica, escopo e manual | `demo/clinica/#CODIGO` › 43 `/demonstracao` · `demonstracoes`, `demonstracao_*` | médico convidado | — | 🔘 (chave `demo_links`, desligada até você ligar) | DEC-125 a DEC-127 · **N-13** |
 | 1.15 | Manual, fluxogramas e tutorial da demonstração | Saem de `manual.js`; o uso vai como "escopo" | `demo/clinica/manual/`, `comum/manual.js` | médico convidado | — | ✅ (dentro da 1.14) | DEC-126 |
@@ -56,7 +56,7 @@ Essencial (DEC-102).
 | 1.18 | Teste da assistente no site (`teste.html`) | Chat com a caixa de teste da clínica, antes ou durante o teste grátis | `teste.html?token=` › Chatwoot › 10 | clínica | todos | ✅ | — |
 | 1.19 | SEO | Título, descrição, dados estruturados, `sitemap.xml`, `noindex` nas páginas privadas | `index.html`, `sitemap.xml`, `robots.txt` | buscadores | — | 🟡 (a meta do Search Console está comentada) | DEC-117 · #167 (J-25) |
 | 1.20 | Fontes e bibliotecas no próprio site | Figtree, Inter, Tailwind gerado, Lucide; nada de CDN | `assets/fontes`, `assets/vendor` | — | — | ✅ | DEC-117 · (#93 fechada) |
-| 1.21 | Promessas da página inicial com prova | Só o que o `docs/lgpd/promessas.md` comprova | `index.html#seguranca` | visitante | — | ❌ em parte: "dados apagados 15 dias depois" vale, mas a Política (seção 10) promete backup e ambiente de testes sem prova | DEC-111 · #101 (N-07), #100 |
+| 1.21 | Promessas da página inicial com prova | Só o que o `docs/lgpd/promessas.md` comprova | `index.html#seguranca` | visitante | — | ✅ ("dados apagados 15 dias depois" vale; a Política v18 não promete mais backup nem ambiente de testes) | DEC-111 · #101 (N-07), #100 |
 | 1.22 | Integração com sistema de gestão por API aberta (cartão do Gestão) | O site diz "em implantação", igual ao Anexo I | `index.html#planos` | — | Gestão | ❌ (em implantação, declarado) | DEC-117 · Anexo I, 3.1 |
 
 ### 2. Contratação, ciclo da clínica e saída
@@ -66,7 +66,7 @@ Essencial (DEC-102).
 | 2.01 | Escolher plano e ciclo | Mensal, anual em 12x ou à vista; o servidor decide o preço | `contratar.html?plano=&ciclo=` · `rx_precos` | visitante | Essencial, Gestão | ✅ | DEC-048 |
 | 2.02 | CEP e CNPJ automáticos | Endereço pelo CEP e razão social pelo CNPJ | `contratar.html` › BrasilAPI (direto do navegador) | visitante | — | ✅ | #104 |
 | 2.03 | Cadastro (lead) | Grava a etapa 1; código `CLI-` com trava | 20 `/cadastro` · `rx_cadastro_novo` | visitante | — | ✅ | DEC-101 |
-| 2.04 | Aceite dos Termos v6 e do Anexo II | Termos preenchidos num quadro; grava versão, data (Brasília) e IP | 20 · `cadastro._aceite_termos`, `versao_termos`, `data_aceite`, `ip_aceite`, `aceite_dpa` | visitante | — | ✅ | DEC-105, DEC-113 · clientes.md ponto "versão vem do navegador" |
+| 2.04 | Aceite dos Termos v6 e do Anexo II | Termos preenchidos num quadro; grava a versão vigente no banco (`rx_termos_vigente`, não a do navegador), data (Brasília) e IP | 20 · `cadastro._aceite_termos`, `versao_termos`, `data_aceite`, `ip_aceite`, `aceite_dpa` | visitante | — | ✅ | DEC-105, DEC-113 · clientes.md ponto "versão vem do navegador" |
 | 2.05 | Teste grátis de 7 dias | Botão "7 dias grátis": `modalidade = teste`; um teste por CPF/CNPJ | 20 · 25 | visitante | Essencial, Gestão | ✅ | DEC-121 (cláusula 4.13) |
 | 2.06 | Cobrança da contratação | Cliente, assinatura e taxa no Asaas; "Pagar agora" na tela | 30 `/cobrar-agora`, `/link-pagamento`, relógio de 15 min | visitante | todos | 🟡 (sandbox) | DEC-064, DEC-120 · #66 (P1), **N-15** |
 | 2.07 | Pagamento confirmado | O aviso do Asaas marca "Pago" (valor conferido, sem repetir) | 30 `/asaas` · `asaas_eventos_vistos` | rotina | todos | 🟡 (sandbox) | DEC-120 · #66 |
@@ -80,6 +80,7 @@ Essencial (DEC-102).
 | 2.15 | Gestão dos assinantes | Atraso (aviso aos 5 dias, suspensão aos 10), reativação, cancelamento, troca de valor, resumo | 31 (8h10) | rotina | todos | 🟡 (sandbox) | DEC-120 · #66 |
 | 2.16 | Cancelar e excluir a conta | Link de 24 h no e-mail do dono; confirmação em `conta-excluir.html`; 4 casos | painel › 29 `conta_exclusao_*` · `conta_exclusoes` | dono | todos | ✅ | DEC-114 · #67 (N-05) |
 | 2.17 | Histórico de conversas no fim do contrato | Cláusula 19.2: a pedido; o Jean toca em "Enviar conversas" e o 31 manda o CSV (uma linha por mensagem) ao e-mail do cadastro | Central `conversas_enviar` (nível 2) › `conversas_envios` › 31 · Chatwoot · Resend | Jean | todos | ✅ (botão na ficha › Ações, `rxsync` #76) | DEC-114, DEC-131 |
+| 2.18 | Contatos do Chatwoot de quem sai | No fim do teste ou do contrato, 25 e 31 apagam os contatos da clínica no Chatwoot, menos os protegidos (telefone de paciente de outra clínica ativa, do dono, da equipe ou de outro número do cadastro). Os antigos, sem conversa, o 03 só conta até o Jean dizer "pode" | 25, 31 · 03 · `rx_chatwoot_contatos_filtrar` | rotina | todos | 🔘 (os antigos: chave `chatwoot_contatos_antigos` NAO) | DEC-149 |
 
 ### 3. Painel da clínica (`autoedicao.html`)
 
@@ -96,7 +97,7 @@ Essencial (DEC-102).
 | 3.07 | O que só o dono faz | Conferido no banco (`rx_painel_acao_nivel`, `rx_painel_pode`) | 12, 23, 24, 29, 32 | — | todos | ✅ | DEC-115 |
 | 3.08 | Baixar meus dados | Agenda e pacientes em CSV, páginas de 2.000 | 29 `dados_exportar` | dono | todos | ✅ (também nos 15 dias do fim do contrato) | DEC-114, DEC-131 |
 | 3.09 | Sair (e esquecer o aparelho) | — | 29 `sair` | dono, equipe | todos | ✅ | — |
-| 3.10 | Registro das ações do painel | Só o nome da ação, quem, IP; 12 meses | `painel_registro` (`rx_painel_acao`) | — | todos | 🧩 (só a RXSync vê, pelo banco) | #102 (fechada) |
+| 3.10 | Registro das ações do painel | Só o nome da ação, quem, IP; 12 meses | `painel_registro` (`rx_painel_acao`) | — | todos | ✅ (o dono vê em Conta › Acessos recentes; a RXSync, na ficha › Histórico do painel, 3.62) | #102 (fechada) |
 
 **Hoje e Agenda** (workflow 24, salvo indicação)
 
@@ -106,7 +107,7 @@ Essencial (DEC-102).
 | 3.12 | Pedir ajuda com a agenda | Avisa a RXSync (Suporte) | `salvar` com `pedir_ajuda_agendamento` | dono, equipe | todos | ✅ | — |
 | 3.13 | Consultas: lista e calendário | Filtros, "só as não pagas" | `agenda_listar` | dono, equipe | todos | ✅ | DEC-091 |
 | 3.14 | Nova consulta / editar (remarcar) | Confere grade, conflito e médico; acha ou cria o paciente | `agenda_criar`, `agenda_editar` | dono, equipe | todos | ✅ | DEC-104 |
-| 3.15 | Enviar link de pagamento (nova consulta e "Enviar link agora") | Com trava contra envio duplo | `agenda_criar` + `enviar_link`, `agenda_pagamento_enviar` | dono, equipe | todos | 🔘 (`func_pagamento_link`) | DEC-099 |
+| 3.15 | Enviar link de pagamento (nova consulta e "Enviar link agora") | Com trava contra envio duplo; se o link não sai (sem conversa ou o Asaas recusou), a trava solta na hora (`rx_pagamento_equipe_soltar`) | `agenda_criar` + `enviar_link`, `agenda_pagamento_enviar` | dono, equipe | todos | 🔘 (`func_pagamento_link`) | DEC-099 |
 | 3.16 | Marcar como visto / paga | — | `agenda_visto`, `agenda_pago` | dono, equipe | todos | ✅ | DEC-091 |
 | 3.17 | Cancelar, excluir, excluir canceladas | O cancelamento vira vaga para a fila | `agenda_cancelar`, `agenda_excluir*` | dono, equipe | todos | ✅ | — |
 | 3.18 | Exportar para Google Agenda, Outlook ou iPhone | Arquivo montado no aparelho | `agenda_listar` | dono, equipe | todos | ✅ | — |
@@ -174,9 +175,9 @@ Essencial (DEC-102).
 
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
-| 4.01 | Receber a mensagem (webhook assinado) | Confere a assinatura do Chatwoot no banco; modo observar ou recusar | 10 "Conferir assinatura", `rx_chatwoot_assinatura` | rotina | todos | 🟡 (em `observar` até você ligar `recusar`) | DEC-119, DEC-142 · #167 (J-02) |
+| 4.01 | Receber a mensagem (webhook assinado) | Confere a assinatura do Chatwoot no banco; modo observar ou recusar | 10 "Conferir assinatura", `rx_chatwoot_assinatura` | rotina | todos | 🟡 (em `observar` até você ligar `recusar`) | DEC-119, DEC-142 · #167 (J-02b) |
 | 4.02 | Responder com IA | Agente com cadastro, nicho, FAQ, histórico, pacientes e ferramentas | 10 "Agente IA" (OpenAI) | paciente | todos | ✅ | DEC-018 |
-| 4.03 | Áudio para texto | Whisper | 10 "Transcrever áudio" | paciente | todos | ✅ | — |
+| 4.03 | Áudio para texto | Whisper (`whisper-1`); só baixa anexo do endereço exato do Chatwoot da RXSync | 10 "Detectar áudio", "Transcrever áudio" | paciente | todos | ✅ | — |
 | 4.04 | Fotos e PDFs | Lê até 8 MB, nota interna e `documentos_recebidos` | 10 "Ler documento" | paciente | Gestão | 🔘 (`func_documentos`) | — |
 | 4.05 | Juntar mensagens seguidas | Espera e responde ao conjunto | 10 "Aguardar", "Ainda vale?" | — | todos | ✅ | — |
 | 4.06 | Silêncio humano | A equipe respondeu: a IA fica quieta `pausa_humano_horas` | 10 "Verificar silêncio humano" | — | todos | ✅ | DEC-113 |
@@ -218,7 +219,7 @@ Essencial (DEC-102).
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
 | 5.01 | Chat no painel | Com a sessão de quem conversa; papel aplicado no banco | 13 `/assistente-dono` (cabeçalho `x-rxsync-painel`) | dono, equipe | Gestão | 🔘 (`assistente_dono_ativa`) | DEC-119 |
-| 5.02 | Pelo WhatsApp da clínica | Até 3 números autorizados, DDD + 8, conferido no Chatwoot | 10 → 13 (token do cadastro) | dono | Gestão | 🔘 | DEC-034, DEC-119 |
+| 5.02 | Pelo WhatsApp da clínica | Até 3 números autorizados, DDD + 8, conferido no Chatwoot | 10 → 13 (token do cadastro) | dono | Gestão | 🔘 (com a chave `painel_link_antigo` desligada, o 13 recusa o token e o caminho para; o Jean só desliga depois do PR que corrige isso, N-52) | DEC-034, DEC-119 |
 | 5.03 | Perguntas (leitura) | `ver_agenda`, `ver_grade`, `ver_resultados`, `ver_documentos`, `ver_lista_espera`, `ver_avaliacoes`, `ver_assinatura`, `ver_paciente` | 13 → 24 | dono, equipe | Gestão | 🔘 | DEC-041 |
 | 5.04 | Ações com confirmação | `criar_consulta`, `editar_consulta`, `cancelar_consulta`, `bloquear_horario`, `salvar_grade`, `alterar_informacao` | 13 `/assistente-dono-acao` → 24 | dono, equipe | Gestão | 🔘 (`dono_pode_editar`) | DEC-115 |
 | 5.05 | Link de pagamento pelo assistente | Pergunta junto do "Confirma?" | 13 → 24 → 32 | dono, equipe | Gestão | 🔘 | DEC-099 |
@@ -300,7 +301,7 @@ Essencial (DEC-102).
 
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
-| 6.49 | Lista e link | Situação, busca, uso, visitas, linha do tempo | `dem_lista`, `dem_link`, `dem_visita` | Jean | — | 🔘 (a chave de tela, a conferir no banco) | DEC-125 |
+| 6.49 | Lista e link | Situação, busca, uso, visitas, linha do tempo | `dem_lista`, `dem_link`, `dem_visita` | Jean | — | 🔘 (`tela_demonstracoes` desligada) | DEC-125 |
 | 6.50 | Criar (1), editar (2), desativar/reativar (1), "ver como o médico vê" (1), apagar (3) | — | `dem_*` | Jean | — | 🔘 | DEC-125 |
 
 **Coleta e avisos que alimentam a Central**
@@ -336,14 +337,14 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 
 ### 7. Backend (n8n, banco e publicação)
 
-**Workflows por área** (33 no n8n depois do PR 3: 32 da RXSync, com o 06, e o 42 do projeto Enterprise; ligados, conferido no arquivo `active`)
+**Workflows por área** (34 no n8n: 33 da RXSync, com o 06, e o 42 do projeto Enterprise; ligados, conferido no arquivo `active`)
 
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
 | 7.01 | 00 Aplicar SQL | Roda cada `sql/` novo, com o token e a prova OIDC do GitHub | `/aplicar-sql` · `rx_aplicar_sql` | Action | — | ✅ | DEC-106, DEC-108 · #95, #144 |
-| 7.02 | 01 Alerta de erro | Falha em qualquer workflow → Telegram (bot Sistema, reserva, e-mail) | gatilho de erro | rotina | — | ✅ | DEC-056 · #179 |
+| 7.02 | 01 Alerta de erro | Falha em qualquer workflow → Telegram (bot Sistema, reserva, e-mail): workflow, nó e o tipo do erro; a mensagem só no "Parar com erro", mascarada (PR B da #191) | gatilho de erro | rotina | — | ✅ | DEC-056 · #179 |
 | 7.03 | 02 Notificações | Um bot por categoria, reserva; grava na Central sem o texto | `/notificar`, `/notificar-github` | workflows, Action | — | ✅ | DEC-055, DEC-128 · #80, #146, #179 |
-| 7.04 | 03 Limpeza | Prazos de guarda todo dia às 3h13 | relógio · `rx_central_limpar`, `rx_painel_limpar` | rotina | — | ✅ (etapa que falha avisa em Alertas) | DEC-051, DEC-134 |
+| 7.04 | 03 Limpeza | Prazos de guarda todo dia às 3h13 (com o mini teste, desde o `sql/062`) | relógio · `rx_limpeza_prazos`, `rx_central_limpar`, `rx_painel_limpar` | rotina | — | ✅ (etapa que falha avisa em Alertas) | DEC-051, DEC-134 |
 | 7.05 | 04, 05 e 06 Central | Seção 6 | — | — | — | ✅ | — |
 | 7.06 | 10 a 14 Atendimento | Seção 4 e 5 | — | — | — | ✅ | — |
 | 7.07 | 20 a 29 Clientes | Seções 2, 3 e 8 | — | — | — | ✅ | — |
@@ -355,15 +356,15 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 | 7.13 | 53 Rotinas e medição | Clientes, regras, classificação, foto do dia, prazos, sugestões | relógio (15 min, 3h40) | rotina | — | ✅ (roda vazio) | DEC-082, DEC-098, DEC-132 |
 | 7.14 | 54 Números de WhatsApp | Única com a chave geral da Evolution, só `prospec-` | sub-workflow do 04; relógio de 5 min | rotina | — | ✅ (vigia só com chave ligada) | DEC-071, DEC-084 |
 
-**Rotinas agendadas** (17 relógios; tabela de horários em "Comunicações")
+**Rotinas agendadas** (23 relógios; tabela de horários em "Comunicações")
 
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
-| 7.15 | Relógios de minuto a minuto | 27 (avisos), 28 (envios) | — | rotina | Enterprise | ✅ | DEC-032, DEC-033 |
+| 7.15 | Relógios de minuto a minuto (ou menos) | 27 (avisos), 28 (envios); 50 (busca de leads, a cada 30 s) | — | rotina | Enterprise (27, 28); prospecção (50) | ✅ | DEC-032, DEC-033, DEC-124 |
 | 7.16 | Relógios de 2 a 15 min | 11, 12, 13, 14, 21, 23 (×2), 30, 31, 32, 51, 52, 53, 54, 05 | — | rotina | — | ✅ | clientes.md ponto 4 (23 e 25 sem intervalo escrito) |
 | 7.17 | Diárias | 03 (3h13), 53 (3h40), 31 (8h10), 05 (23h50), 25 (de hora em hora, ações às 8h) | — | rotina | — | ✅ | — |
 
-**Funções principais do banco** (cerca de 343; lista completa no `banco.md`)
+**Funções principais do banco** (400 com o `sql/062`; lista completa no `banco.md`)
 
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
@@ -386,7 +387,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 | 7.29 | Prazos de guarda | Tabela do `banco.md` seção 10 | 03, 40, 53, 24, 29 | rotina | — | ✅ | DEC-051 · #158 |
 | 7.30 | Action "Publicar no banco e no n8n" | SQL em ordem e workflows alterados | `.github/workflows/publicar.yml` | Merge | — | ✅ (compara com o último commit publicado; só os SQL que faltam) | DEC-080, DEC-141 |
 | 7.31 | Action "Cópia diária" | n8n → `n8n/` às 6h ou com `backup-agora` | `backup.yml` | rotina | — | ✅ | DEC-005 |
-| 7.32 | Action "Conferir pull request" | `verificar.mjs` e os cenários | `conferir.yml` | PR | — | ✅ | — |
+| 7.32 | Action "Conferir pull request" | `verificar.mjs` e, desde o PR B da #191, os cenários e os testes num Postgres só do teste (`rodar_testes.mjs`) | `conferir.yml` | PR | — | ✅ | — |
 | 7.33 | Action "Sincronizar etiquetas" | `.github/etiquetas.json` | `etiquetas.yml` | Merge | — | ✅ | DEC-007 |
 | 7.34 | Backup do banco | — | — | — | — | ❌ (não existe; ver 9.15) | #100 (P1) |
 
@@ -409,9 +410,9 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 |---|---|---|---|---|---|---|
 | 9.01 | Asaas da RXSync | Clientes, assinaturas, taxa, avisos de pagamento, foto, fila da Central | 24, 25, 30, 31 | "Asaas Sandbox" (24 nós); webhook com "Asaas webhook" (cabeçalho) | 🟡 sandbox | DEC-064, DEC-120 · #66 |
 | 9.02 | Asaas da clínica | Link por consulta, aviso de pagamento | 32 (lista fechada de 6 chamadas) | chave da clínica cifrada no banco; aviso com token por clínica (`?c=`) | 🔘 | DEC-092 · #94 |
-| 9.03 | Chatwoot | Caixas, conversas, notas, relatórios, widget do site | 10, 11, 13, 14, 23, 24, 25, 28, 31 | "Chatwoot - Bot", "Chatwoot - Admin", `chatwoot_token` no banco; webhook assinado | ✅ | DEC-019, DEC-046, DEC-119 · #108 |
+| 9.03 | Chatwoot | Caixas, conversas, notas, relatórios, widget do site | 03 (chat do site e contatos antigos), 10, 11, 13, 14, 23, 24, 25, 28, 31 | "Chatwoot - Bot", "Chatwoot - Admin", `chatwoot_token` no banco; webhook assinado | ✅ | DEC-019, DEC-046, DEC-119 · #108 |
 | 9.04 | Evolution API | Instâncias, QR, estado, avisos pelo WhatsApp da clínica, prospecção | 05, 10, 12, 13, 23, 25, 31, 54 (51 e 52 com o token da instância) | chave geral "Evolution API" (também senha do `/notificar`) | ✅ | DEC-071 · #146 |
-| 9.05 | OpenAI | IA dos pacientes, assistente de gestão, Whisper, documentos, mini teste, prospecção | 10, 13, 40, 52, 53 | "OpenAI account" (uma chave para tudo) | ✅ | DEC-075 · #161 (W-01: chave separada para o site?) |
+| 9.05 | OpenAI | IA dos pacientes, assistente de gestão, IA da Central, Whisper, documentos, mini teste, prospecção | 06, 10, 13, 40, 52, 53 | "OpenAI account" (uma chave para tudo) | ✅ | DEC-075 · #161 (W-01: chave separada para o site?) |
 | 9.06 | Resend | E-mails (comprovante, links, avisos, códigos do painel) e e-mail recebido | 20 a 25, 29, 30, 31, 04, 01; webhook `/email-recebido` | credencial "Resend"; o webhook confere a assinatura svix no banco (DEC-138; recusa depois do J-40) | ✅ / 🟡 | #71 |
 | 9.07 | Telegram | Avisos internos por categoria e o código da Central | 01, 02, 04 | "Telegram account" (uma credencial, um chat) | ✅ | DEC-062 · #80, #179 |
 | 9.08 | Reservio | Agenda externa | 12 | token da clínica cifrado no banco | 🔘 | DEC-100, DEC-116 · #94 |
@@ -419,9 +420,9 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 | 9.10 | Google (Maps, pela SerpAPI) | Busca de leads | 50 | "SerpAPI account" | ⏸️ | DEC-077 |
 | 9.11 | Google (Perfil da Empresa) | Só o link de avaliação da clínica vai ao paciente | 10, 14 | — | 🔘 | DEC-026 |
 | 9.12 | GitHub | Pages do site, Actions, OIDC do 00, coleta da Central | Actions, 00, 05 | `DEPLOY_TOKEN`, `GITHUB_TOKEN`, OIDC | ✅ | DEC-060, DEC-106 · #95 |
-| 9.13 | BrasilAPI | CEP e CNPJ na contratação | navegador | — | ✅ (fora da lista de fornecedores) | #104 |
-| 9.14 | sslip.io | Nome do n8n | DNS | — | ✅ (terceiro) | DEC-052 · #104 |
-| 9.15 | Hostinger / Dokploy | Servidor do n8n, Postgres, Chatwoot, Evolution | — | — | 🟡 (sem backup do banco; local a confirmar) | #100, #105 |
+| 9.13 | BrasilAPI | CEP e CNPJ na contratação | navegador | — | ✅ (na lista de fornecedores da Política v18) | #104 |
+| 9.14 | sslip.io | Nome do n8n | DNS | — | ✅ (terceiro, na lista da Política v18) | DEC-052 · #104 |
+| 9.15 | Hostinger / Dokploy | Servidor do n8n, Postgres, Chatwoot, Evolution | — | — | 🟡 (sem backup do banco; São Paulo, conferido na #105) | #100, #105 |
 
 ---
 
@@ -445,7 +446,7 @@ flowchart LR
   N10 --> PG
   N8N --> OAI[OpenAI]
   N8N --> RS[Resend]
-  RS -- "/email-recebido (sem autenticação)" --> N8N
+  RS -- "/email-recebido (assinado, DEC-138)" --> N8N
   N8N <--> ASA[Asaas RXSync]
   ASA -- "/asaas (cabeçalho)" --> N8N
   N8N <--> ASC[Asaas da clínica]
@@ -467,7 +468,7 @@ flowchart LR
 | # | De onde | Para onde | Endereço | Autenticação | Que dados passam | Se falhar |
 |---|---|---|---|---|---|---|
 | C-01 | Paciente (WhatsApp) | Evolution → Chatwoot | instância da clínica | WhatsApp | 🟥 mensagens, áudio, foto, telefone | a mensagem fica no WhatsApp da clínica; a equipe vê no celular |
-| C-02 | Chatwoot | 10 | `POST /webhook/chatwoot` | HMAC do Chatwoot conferido no banco (modo observar: só conta) | 🟥 mensagem, contato, conversa | 200 sempre; no modo recusar, para e avisa 1×/dia; se o banco cair no "Assinatura vale?", a mensagem fica sem resposta (N-06, #169) |
+| C-02 | Chatwoot | 10 | `POST /webhook/chatwoot` | HMAC do Chatwoot conferido no banco (modo observar: só conta) | 🟥 mensagem, contato, conversa | 200 sempre; no modo recusar, para e avisa 1×/dia; se o banco cair no "Assinatura vale?", a mensagem segue sem a conferência (N-06, DEC-142) |
 | C-03 | 10 (ferramentas da IA) | 10 | `/acionar-equipe`, `/avaliacao` | headerAuth (credencial "Evolution API") | 🟥 nome, telefone, motivo, nota | a IA diz que a equipe não foi avisada e passa o telefone (DEC-123) |
 | C-04 | 10 | OpenAI | API | chave "OpenAI account" | 🟥 conversa, áudio, foto, PDF | o 01 avisa; a mensagem fica sem resposta |
 | C-05 | 10, 11, 13, 14, 28 | Chatwoot | API | "Chatwoot - Bot"/"Admin" | 🟥 respostas, lembretes, ofertas, recados | lembrete: 3 tentativas; resto: o 01 avisa |
@@ -484,7 +485,7 @@ flowchart LR
 | C-16 | Visitante | 20 | `/cadastro` | cabeçalho + CORS + armadilha + 15 s | 🟧 CPF/CNPJ, endereço, e-mail, telefone, aceite | a página mostra erro; nada gravado |
 | C-17 | Visitante | 30 | `/cobrar-agora` | cabeçalho + aceite há até 15 min | ⬜ cliente_id | o relógio de 15 min cobra depois |
 | C-18 | Visitante | 30 | `/link-pagamento` | cabeçalho + cliente_id + e-mail; CORS só `rxsync.com.br` (DEC-139) | 🟧 link e resumo do plano | "não pronto" |
-| C-19 | 30, 31, 24, 25 | Asaas RXSync | API (sandbox) | "Asaas Sandbox" | 🟧 nome, CPF/CNPJ, e-mail, valores | aviso em Financeiro; o 31 repete o cancelamento |
+| C-19 | 30, 31, 24, 25 | Asaas RXSync | API (sandbox; o endereço pela `rx_asaas_api`) | "Asaas Sandbox" | 🟧 nome, CPF/CNPJ, e-mail, valores | aviso em Financeiro; o 31 repete o cancelamento |
 | C-20 | Asaas RXSync | 30 | `/asaas` | headerAuth ("Asaas webhook") | 🟧 pagamento | 200 só depois de gravar (o Asaas manda de novo) |
 | C-21 | 04 (banco) | 31 → Asaas | `central_pedidos_asaas` | — (fila) | 🟧 | pedido "falhou" + Telegram |
 | C-22 | Navegador (link do e-mail) | 22 | `/onboarding` | `token_onboarding` (7 dias, uso único) | 🟧 conteúdo da clínica, responsável técnico | a página mostra erro |
@@ -499,11 +500,14 @@ flowchart LR
 | C-31 | `conta-excluir.html` | 29 | `/painel-entrada` | link de 24 h (só o SHA-256 no banco) | 🟨 IP, navegador | conta como tentativa errada |
 | C-32 | Médico convidado | 43 | `/demonstracao` | código do link (16 letras) + origem | 🟨 aparelho, IP resumido; o que escreveu nos chats | `indisponivel`; 1 alerta por hora |
 | C-33 | 43, 41, 20… | 02 | `/notificar` | headerAuth (chave da Evolution, #146) | 🟧 clínica (sem paciente nem mini teste desde o `sql/059`, DEC-134) | bot reserva; se os dois falham, a Central registra "aviso_perdido" (DEC-134) |
-| C-34 | Qualquer falha | 01 | gatilho de erro | n8n | ⬜ workflow, nó, erro (a mensagem pode ter dado) | bot reserva, e-mail |
+| C-34 | Qualquer falha | 01 | gatilho de erro | n8n | ⬜ workflow, nó e o tipo do erro (a mensagem só do "Parar com erro", com e-mails e números mascarados) | bot reserva, e-mail |
 | C-35 | Central | 04 | `/central` | sessão `x-rxsync-sessao` (senha + código ou aparelho lembrado) + nível no banco | 🟧 dados de clientes; 🟨 IP | "o banco não respondeu" + Telegram |
 | C-36 | 04 | Telegram | direto, chat fixo | "Telegram account" | ⬜ código de 6 dígitos, aviso de entrada | o código é cancelado |
 | C-37 | 04 | 52, 53, 54 | executar workflow | `callerPolicy` só o 04 | ⬜ só o número do pedido | a tela mostra o erro |
 | C-38 | 04 | Resend | API | "Resend" | 🟧 e-mail à clínica | Telegram + "o e-mail não saiu" |
+| C-39 | 06 | OpenAI | API | "OpenAI account" | 🟧 o que a Central leu, mascarado (sem e-mail nem números longos, DEC-145) | a pergunta termina com erro; o aviso leva só o tipo |
+| C-40 | 03, 25, 31 | Chatwoot | API | `chatwoot_token` no banco | ⬜ apagar conversas do chat do site e contatos de quem saiu (DEC-134, DEC-149) | aviso em Sistema ou Clientes; tenta no dia seguinte |
+| C-41 | 31 | Chatwoot → Resend | API | `chatwoot_token`; "Resend" | 🟥 as conversas da clínica, no fim do contrato (DEC-131) | o envio fica "falhou" na Central + Telegram |
 | C-39 | 05 | Evolution | `connectionState` | chave geral | ⬜ | — |
 | C-40 | Action `central.yml` | 05 | `/central-github` | `x-deploy-token` | ⬜ títulos das P1 | token errado: 401 e aviso em Alertas (DEC-134) |
 | C-41 | Action "Publicar" | 00 | `/aplicar-sql` | token + prova OIDC | ⬜ SQL | publicação vermelha |
@@ -524,7 +528,7 @@ flowchart LR
 
 ## Pontos de atenção (o que está fora de ordem)
 
-Comparei o catálogo com os Termos v6, a Política v17, o site, o mapa e as Issues. Cada item diz se já tem Issue.
+Comparei o catálogo com os Termos v6, a Política v18, o site, o mapa e as Issues. Cada item diz se já tem Issue.
 
 ### A. Prometido e não existe
 
@@ -586,22 +590,22 @@ Comparei o catálogo com os Termos v6, a Política v17, o site, o mapa e as Issu
 
 | # | O quê | Issue | Prioridade |
 |---|---|---|---|
-| E1 | Asaas no sandbox (6 nós e a credencial) | #66 | P1 |
-| E2 | Os bots do Telegram em Markdown sem escape derrubam o aviso | #179 | P3 |
+| E1 | Asaas no sandbox (a chave `asaas_ambiente` e a credencial; o endereço já vem do banco desde o PR B da #191) | #66 | P1 |
+| E2 | ~~Os bots do Telegram em Markdown sem escape derrubam o aviso~~ | #179 (fechada) | feito |
 | E3 | Regras em dois lugares (validação 24 × `rx_central_validar`, feriado, Dinheiro × 31, adaptador do Reservio ×2) | #82 | P4 |
-| E4 | O índice da #89 diz que o pacote 4a usa o `sql/055`; o 055, o 056 e o 057 já foram usados (DEC-124, DEC-125). O próximo livre é o **058** | **N-17** (#89) | P4 (documento) |
-| E5 | O README do mapa ainda diz 30 workflows, 90 tabelas e 279 funções | corrigido no PR de 22/10 | — |
+| E4 | (histórico) O índice da #89 dizia que o pacote 4a usa o `sql/055`; o 055, o 056 e o 057 já foram usados (DEC-124, DEC-125). O próximo livre é o **058** | **N-17** (#89) | P4 (documento) |
+| E5 | (histórico) O README do mapa dizia 30 workflows, 90 tabelas e 279 funções | corrigido no PR de 22/10 | — |
 | E6 | O CLAUDE.md dizia "só o workflow 54 usa a chave geral da Evolution" (N-09) | corrigido no PR de 22/10 | — |
 
 ### Achados novos (N-11 a N-17), com a prioridade
 
 | ID | Prior. | Onde | O que acontece | Prova | Vai para |
 |---|---|---|---|---|---|
-| **N-11** (#183) | **P2** | Termos v6, Anexo I item 1 × painel | Os Termos dizem que o painel serve para "suspensão do Assistente Virtual". O painel não tem botão de pausar (o Porteiro do 24 não tem ação para isso; o `ativo` só muda pela Central, pelo 25 e pelo 31). A pausa a pedido (8.4) existe só na Central, com a chave `editar_situacao` desligada | 24 "Porteiro" (lista de 51 ações); `autoedicao.html` sem "pausar"; `situacao_pausar` (`sql/029`) | #183 (dono e equipe pausam e retomam, com registro de quem fez) |
-| **N-12** | P3 | Política v17, seção 8 × Chatwoot da RXSync | "Conversas do chat do site: pelo tempo necessário para responder; depois apagamos ou anonimizamos". Nenhuma rotina apaga as conversas do widget | 03 não toca no Chatwoot; nenhuma chamada de apagar conversa da caixa do site | #158 (prazo de 180 dias na v18; o 03 apaga) |
+| **N-11** (#183, corrigido em 22/10/2026) | **P2** | Termos v6, Anexo I item 1 × painel | Os Termos dizem que o painel serve para "suspensão do Assistente Virtual". O painel não tem botão de pausar (o Porteiro do 24 não tem ação para isso; o `ativo` só muda pela Central, pelo 25 e pelo 31). A pausa a pedido (8.4) existe só na Central, com a chave `editar_situacao` desligada | 24 "Porteiro" (lista de 51 ações); `autoedicao.html` sem "pausar"; `situacao_pausar` (`sql/029`) | #183 (dono e equipe pausam e retomam, com registro de quem fez) |
+| **N-12** (corrigido em 22/10/2026) | P3 | Política v17, seção 8 × Chatwoot da RXSync | "Conversas do chat do site: pelo tempo necessário para responder; depois apagamos ou anonimizamos". Nenhuma rotina apaga as conversas do widget | 03 não toca no Chatwoot; nenhuma chamada de apagar conversa da caixa do site | #158 (prazo de 180 dias na v18; o 03 apaga) |
 | **N-13** | P4 | Política v17, seções 3, 3.2 e 8 | Cita o recado do "Quero conversar", que saiu da demonstração | `demonstracao-dados.md`, ponto de atenção "Política" | #158 (texto da v18) |
-| **N-14** | P4 | `painel_registro` | Quem entrou no painel e o que fez está guardado, mas ninguém vê: nem o dono (tela "Acessos recentes") nem a Central | `painel.md`, "Registro das ações" | #184 |
-| **N-15** | P4 | 30 "Link de pagamento" | CORS `allowedOrigins: "*"`; todos os outros webhooks do site aceitam só `rxsync.com.br` | nó "Link de pagamento" | #160 |
+| **N-14** (corrigido em 22/10/2026) | P4 | `painel_registro` | Quem entrou no painel e o que fez está guardado, mas ninguém vê: nem o dono (tela "Acessos recentes") nem a Central | `painel.md`, "Registro das ações" | #184 |
+| **N-15** (corrigido em 22/10/2026) | P4 | 30 "Link de pagamento" | CORS `allowedOrigins: "*"`; todos os outros webhooks do site aceitam só `rxsync.com.br` | nó "Link de pagamento" | #160 |
 | **N-16** | P4 | `docs/api.md`, `jornadas.md` (13) | Mandam criar a chave da API e o destino dos avisos pelo Adminer; a Central faz isso desde o `sql/029` | Porteiro do 04 (`chave_api_criar`, `aviso_destino_definir`) | corrigido no PR de 22/10 |
 | **N-17** | P4 | Índice da #89 | O pacote 4a cita o `sql/055`, que já é da DEC-124; os próximos SQL começam no 058 | `ls sql/` | #89 (corrigido) |
 

@@ -10,9 +10,9 @@ grátis) e o plano Enterprise (API, avisos de eventos e envio de mensagens).
 | 20 | Clientes - Cadastro | webhook `POST /cadastro` (`contratar.html`) | `cadastro` (inteiro) | `cadastro` | 02 | Resend |
 | 21 | Clientes - Liberar onboarding | a cada 10 minutos | `cadastro` | `cadastro` | 02 | Resend |
 | 22 | Clientes - Receber onboarding | webhook `POST /onboarding` (`onboarding.html`) | `cadastro` | `cadastro`, `grade_horarios`, `faq` | 02 | Resend |
-| 23 | Clientes - Conexão e go-live | webhook `POST /conectar` (`conectar.html` e painel); a cada 5 minutos (go-live); a cada 10 minutos (vigia) | `cadastro`, `faq`, `config_segredos` | `cadastro`, `faq` | 02 | Evolution API, Chatwoot, Resend |
+| 23 | Clientes - Conexão e go-live | webhook `POST /conectar` (`conectar.html` e painel); a cada 5 minutos (go-live); a cada 10 minutos (vigia) | `cadastro`, `faq`, `config_segredos` | `cadastro`, `faq`, `estado_workflows` | 02 | Evolution API, Chatwoot, Resend |
 | 24 | Clientes - Painel do cliente | webhook `POST /autoedicao` (painel, workflows 13 e 26) | quase todas as tabelas da clínica | `cadastro`, agenda, médicos, pré-consulta, feriados, documentos e pacientes (`rx_paciente_painel`) | 30 (`/cobrar-agora`), 02 | Asaas, Chatwoot (relatórios), Resend |
-| 25 | Clientes - Controle do teste grátis | de hora em hora | `cadastro`, `faq` | `cadastro`, `faq`; apaga tudo da clínica (`rx_clinica_apagar`) | 02 | Asaas, Evolution API, Chatwoot, Resend |
+| 25 | Clientes - Controle do teste grátis | de hora em hora | `cadastro`, `faq`, `config_segredos` (token do Chatwoot) | `cadastro`, `faq`; apaga tudo da clínica (`rx_clinica_apagar`: `agendamentos`, `medicos`, `pacientes` e o resto) | 02 | Asaas, Evolution API, Chatwoot, Resend |
 | 26 | Clientes - API para extensões | webhook `POST /api` (sistema da clínica Enterprise) | `pacientes`, `agendamentos`, `medicos`, `tipos_consulta`, `respostas_preconsulta`, `cadastro` | `api_uso`, `api_chaves`, `api_envios` (pelas funções) | 24 (`/autoedicao`) | — |
 | 27 | Clientes - Avisos de eventos | a cada minuto; webhook `POST /avisos-teste` (receptor de teste) | `avisos_saida`, `avisos_destinos`, `cadastro` | `avisos_saida`, `avisos_teste_recebidos` | 02 | o endereço da clínica (HTTP) |
 | 28 | Clientes - Envio de mensagens | a cada minuto | `api_envios`, `cadastro` | `api_envios`, `uso_mensagens`, `clinica_ultimo_envio`, `avisos_saida` | — | Chatwoot |
@@ -54,7 +54,7 @@ stateDiagram-v2
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| Lead sem aceite | Aceite registrado / Em teste | 20: o aceite grava `_aceite_termos`, `versao_termos`, IP e data (`data_aceite` como `AAAA-MM-DD HH:MM:SS`, Brasília, desde a DEC-105; e-mail e Telegram mostram `dd/mm/aaaa às hh:mm`). `modalidade` = `contratado` ou `teste`. `ativo` começa `NAO`. |
+| Lead sem aceite | Aceite registrado / Em teste | 20: o aceite grava `_aceite_termos`, `versao_termos` (a vigente no banco, `rx_termos_vigente`, desde o PR B da #191; não a que o navegador mandou), IP e data (`data_aceite` como `AAAA-MM-DD HH:MM:SS`, Brasília, desde a DEC-105; e-mail e Telegram mostram `dd/mm/aaaa às hh:mm`). `modalidade` = `contratado` ou `teste`. `ativo` começa `NAO`. |
 | Aceite registrado | Pago | 30: o Asaas confirma o primeiro pagamento (o valor é conferido). Pela Central, "recebido em dinheiro" vai ao Asaas (fila do 31) e o 30 marca quando o aviso chega (DEC-064). |
 | Pago / Em teste | Aguardando dados | 21: gera o `token_onboarding` (28 caracteres sorteados no banco, `rx_token_28` no "Ler cadastros", #92; vale 7 dias) e manda o link do `onboarding.html` por e-mail. |
 | Aguardando dados | Em implantação | 22: grava o conteúdo da assistente, a grade e a FAQ, cria `instancia_evolution` e `token_conexao` (28 caracteres sorteados no banco, nó "Sortear token de conexão", `rx_token_28`; antes `Math.random`) e manda o link do `conectar.html`, que vale **7 dias** (o gatilho `rx_conexao_prazo` do `sql/040` dá o prazo, DEC-094). |
@@ -145,7 +145,7 @@ flowchart LR
 | 25 | `cadastro` | Só `modalidade = 'teste'` e não interna. As ações e e-mails saem a partir das 8h. |
 | 25 (avisar, encerrar, reativar, converter) | `cadastro`, Resend, 02 | Grava `trial_aviso`, `ativo`, `status`, `modalidade = 'contratado'`; e-mails de aviso, de cobrança e de pagamento confirmado; avisos em Clientes. |
 | 25 (parado) | 02 | Cadastrou há 3 dias e não foi ao ar: aviso único em Clientes (`parado_aviso`). |
-| 25 (avisar exclusão, expurgar) | Asaas, Evolution API, Chatwoot, Postgres | Avisa em Sistema; no ciclo seguinte cancela assinatura e taxa, apaga a instância e as caixas, roda `rx_clinica_apagar`, esvazia a FAQ e limpa o cadastro (`status = 'Dados apagados'`). Para adiar, data futura em `expurgo_aviso`. |
+| 25 (avisar exclusão, expurgar) | Asaas, Evolution API, Chatwoot, Postgres | Avisa em Sistema; no ciclo seguinte cancela assinatura e taxa, apaga a instância, os contatos da clínica no Chatwoot (menos os protegidos, DEC-149) e as caixas, roda `rx_clinica_apagar`, esvazia a FAQ e limpa o cadastro (`status = 'Dados apagados'`). Para adiar, data futura em `expurgo_aviso`. |
 
 ## 26 a 28: plano Enterprise
 
@@ -201,24 +201,27 @@ flowchart LR
 
 Só anotações.
 
-1. **A versão dos termos vem do navegador.** O 20 grava `versao_termos` como veio e monta o link `termos/<versão>.html`
-   sem conferir se o arquivo existe.
-2. **Três listas de ações do painel.** O Porteiro do 24, o roteamento do 24 e o mapa `PAINEL` do 26 precisam andar
+1. **Três listas de ações do painel.** O Porteiro do 24, o roteamento do 24 e o mapa `PAINEL` do 26 precisam andar
    juntos. O `verificar.mjs` confere as três desde o PR 1 de 22/10/2026 (DEC-140).
-3. **Gatilhos sem intervalo escrito.** "De 5 em 5 minutos" (23) e "De hora em hora" (25) não têm o intervalo no
+2. **Gatilhos sem intervalo escrito.** "De 5 em 5 minutos" (23) e "De hora em hora" (25) não têm o intervalo no
    parâmetro e dependem do padrão do n8n.
-4. **Asaas no sandbox** em 24 e 25 (ver [README](README.md), ponto 3; #66).
-5. **Plano Enterprise da RXSync:** hoje o único sistema ligado à API, segundo o `docs/api.md`, é o painel de um projeto
+3. **Asaas no sandbox** em 24 e 25 (ver [README](README.md), ponto 3; #66). Desde o PR B da #191, o endereço vem do
+   banco (`rx_asaas_api()`, `sql/062`, pela chave `asaas_ambiente` da Central): sair do sandbox é virar a chave, sem
+   mexer nos workflows (o 24, o 25, o 30 e o 31 juntos).
+4. **Plano Enterprise da RXSync:** hoje o único sistema ligado à API, segundo o `docs/api.md`, é o painel de um projeto
    Enterprise.
-6. **Regras de cada campo em dois lugares.** O 24 ("Validar e montar") e a `rx_central_validar` (`sql/029`, Central)
+5. **Regras de cada campo em dois lugares.** O 24 ("Validar e montar") e a `rx_central_validar` (`sql/029`, Central)
    têm as mesmas regras; mudou uma, muda a outra (decisão I; #82).
-7. **O link antigo do painel ainda abre** enquanto a chave `painel_link_antigo` estiver SIM (DEC-137): desligada na
+6. **O link antigo do painel ainda abre** enquanto a chave `painel_link_antigo` estiver SIM (DEC-137): desligada na
    Central, o 24, o 12, o 13, o 23 e o 32 aceitam só a sessão do painel.
-8. **Nos 15 dias do fim do contrato, o painel só baixa e sai** (DEC-131, `sql/059`). O 31 continua apagando o
+7. **Nos 15 dias do fim do contrato, o painel só baixa e sai** (DEC-131, `sql/059`). O 31 continua apagando o
    `token_autoedicao` (os workflows 12, 13, 23, 24 e 32 recusam tudo), e a `rx_painel_aberto` aceita a clínica
    "Cancelado" ou "Teste encerrado" só pelo 29: entrar, criar a senha (sem trocar o token nem pedir os Termos), "Baixar
    meus dados" e "Sair". A tela reduzida do painel está no site desde o `rxsync` #76 (22/10/2026): antes dela, a página
    voltava para a entrada sem parar (N-18, corrigido).
+
+**Saíram da lista no PR B da #191:** a versão dos termos que vinha do navegador (o 20 grava a vigente do banco, N-62).
+O link de pagamento que a equipe pede e não sai solta a reserva na hora (item 2 da #139, `rx_pagamento_equipe_soltar`).
 
 **Auditoria "pente fino" de 19/10/2026** (cruzamentos de 20 e 21/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118). A clínica que volta (#159) e o contratado parado (#73) foram resolvidos pela DEC-121: a lista do contrato (`rx_cadastro_campos_contrato`) é zerada ao apagar e ao reaproveitar a linha; o contratado que não pagou recebe e-mail no dia 23 e é encerrado no dia 30 (depois de o 25 conferir no Asaas); quem pagou e parou só recebe avisos. Continua:
 - **#160 resolvida no PR 1 de 22/10/2026 (DEC-139):** um aviso e um e-mail por formulário e por go-live (C-03, C-04); o e-mail do link de conexão e o "está no ar" que falham avisam (C-06, C-07); o painel confere o e-mail e guarda os telefones só com dígitos (C-05); a pesquisa pelo recurso dela (C-08); o IP pelo `x-real-ip` no registro do 24 (C-10); o limite da API com trava (C-09); o `/link-pagamento` só aceita o site (N-15). Fica: o `origem` (api, assistente) do 24 ainda vem do corpo, que a página também manda; vale só para a própria clínica marcar uma ação como dela mesma (risco aceito, anotado aqui).
@@ -247,3 +250,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-114](../decisoes.md#dec-114) · Exclusão da conta pelo painel: link por e-mail, confirmação, limites, prova e "Baixar meus dados"
 - [DEC-115](../decisoes.md#dec-115) · Equipe no painel: até 3 pessoas, e o que só o dono faz, conferido no banco
 - [DEC-121](../decisoes.md#dec-121) · A clínica que volta recomeça limpa; o contratado que para antes do go-live tem destino
+- [DEC-149](../decisoes.md#dec-149) · Os contatos da clínica que sai saem do Chatwoot, com proteções; os antigos só com o "pode" do Jean

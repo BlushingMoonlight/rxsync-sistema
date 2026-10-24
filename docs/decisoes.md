@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-148**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-150**; a DEC-148 está reservada para o N-52, no PR B da #191),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -112,6 +112,7 @@ correspondente.
 | [DEC-145](#dec-145) | IA da Central: o banco conduz a conversa e roda as ferramentas, filtro do "nunca" na leitura e na proposta, nada muda sem o Confirmar | vigente | #186 |
 | [DEC-146](#dec-146) | Análise › Métricas: as 8 métricas, o MRR com o anual à vista dividido por 12 e o "Custo de IA (Central e prospecção)" | vigente | — |
 | [DEC-147](#dec-147) | Ficha da clínica na Central: a pausa feita pelo painel e os envios das conversas; "fora da saúde" no filtro e no lote dos públicos | vigente | N-23, N-27 |
+| [DEC-149](#dec-149) | Contatos do Chatwoot: saem com a clínica que sai, menos os protegidos; os que sobraram de antes, só com o "pode" do Jean | vigente | N-33 |
 | **Documentos legais, preços e projetos** | | | |
 | [DEC-047](#dec-047) | Como mudar a Política e os Termos | vigente (completada pela DEC-107) | L1, L2, L3, A13 |
 | [DEC-107](#dec-107) | Termos novos para quem já é cliente: aceite no painel, com data e IP | vigente (completada pela DEC-113) | #74 |
@@ -3468,6 +3469,34 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** N-23, N-27
 - **Origem:** [cruzamento de 22/10](auditorias/2026-10-22-cruzamento.md); `sql/061`.
 - **Mapa:** [central](mapa/central.md), [marketing](mapa/marketing.md)
+
+---
+
+### DEC-149
+**Contatos do Chatwoot: saem com a clínica que sai, menos os protegidos; os que sobraram de antes, só com o "pode" do Jean**
+- **Data:** 24/10/2026.
+- **Decisão:**
+  - no fim do teste ou do contrato, o 25 e o 31 apagam, junto com a instância e a caixa, os contatos da clínica no
+    Chatwoot (os que só têm conversa na caixa dela). Nunca apagam um contato cujo telefone (DDD + 8 finais) seja de
+    paciente de outra clínica que ainda não teve os dados apagados, nem um número de clínica (telefone, WhatsApp,
+    reserva, urgência, alerta, dono e equipe), inclusive da própria clínica que sai (`rx_chatwoot_contatos_filtrar`,
+    `sql/062`). Contato que não saiu vira aviso em Clientes;
+  - os contatos sem nenhuma conversa que sobraram das clínicas que já saíram (e os do chat do site) ficam com o 03, pela
+    chave `chatwoot_contatos_antigos`, que começa **NAO**: o 03 só conta, até 300 por dia, e manda ao Telegram uma vez
+    quantos poderiam sair e quantos ficariam de fora por serem protegidos (paciente de outra clínica; dono, equipe ou
+    número de clínica). Nada é apagado sem o "pode" do Jean (ligar a chave em Central › Ajustes). Ligada, o 03 avisa e
+    só começa a apagar na limpeza do dia seguinte (20 horas depois), para dar tempo de desligar; termina com um aviso.
+- **Por quê:** a Política (seção 8) e os Termos (19) prometem apagar os dados no fim; os contatos (nome e telefone de
+  pacientes) ficavam no Chatwoot (N-33, auditoria de 23/10/2026). As proteções e a chave foram pedidas pelo Jean na
+  revisão do plano do PR B (24/10/2026): o mesmo telefone pode ser paciente de duas clínicas, e um apagão errado no
+  Chatwoot não tem volta.
+- **Descartado:** apagar os antigos de uma vez, sem contagem; apagar também os contatos com conversa em outra caixa.
+- **Situação:** vigente. A chave dos antigos está em NAO.
+- **Código antigo:** N-33
+- **Origem:** [auditoria de 23/10/2026](auditorias/2026-10-23-auditoria-completa.md) (#189); plano do PR B da #191;
+  `sql/062`; workflows 03, 25 e 31.
+- **Mapa:** [sistema](mapa/sistema.md), [clientes](mapa/clientes.md), [financeiro](mapa/financeiro.md),
+  [central](mapa/central.md), [banco](mapa/banco.md)
 
 ---
 

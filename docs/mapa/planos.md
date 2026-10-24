@@ -44,7 +44,7 @@ flowchart LR
 | `recursos_liberados` | `rx_recursos` | Os recursos liberados para a clínica, enquanto não passar a data de fim nem forem revogados. |
 | `rx_recursos` | 10, 11, 13, 14, 24 | Um `true`/`false` por recurso e o tamanho das informações extras (`info_extra`). |
 | `rx_plano_enterprise` | `rx_api_chave_criar`, `rx_api_autorizar`, `rx_aviso_*`, 28 | Se a `rx_plano` diz `enterprise`. |
-| Central (04) | `recursos_liberados` | Liberar ou revogar, com motivo, quem e quando (chave `liberar_recursos`, desligada). |
+| Central (04) | `recursos_liberados` | Liberar ou revogar, com motivo, quem e quando (chave `liberar_recursos`, ligada desde o `sql/030`). |
 
 ## O que cada plano soma
 

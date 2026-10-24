@@ -15,10 +15,10 @@ e os planos. Serve para planejar coisas novas e achar bugs.
 flowchart TB
   PAC([Paciente no WhatsApp]) --> EVO[Evolution API<br/>WhatsApp da clínica]
   EVO <--> CW[Chatwoot<br/>conversas]
-  CW -->|mensagem nova| N8N{{n8n<br/>33 workflows}}
+  CW -->|mensagem nova| N8N{{n8n<br/>34 workflows}}
   N8N -->|resposta e avisos| CW
   SITE[Site e painel<br/>GitHub Pages] -->|webhooks| N8N
-  N8N <--> PG[(Postgres<br/>106 tabelas)]
+  N8N <--> PG[(Postgres<br/>108 tabelas)]
   N8N --> IA[OpenAI]
   N8N --> MAIL[Resend<br/>e-mail]
   N8N <--> ASA[Asaas<br/>cobrança]
@@ -92,7 +92,7 @@ flowchart LR
 | [Banco](banco.md) | As tabelas e as funções do Postgres, quem lê e quem grava cada uma, as ligações entre elas e os prazos de guarda. | pronto |
 | [Sistema](sistema.md) | Workflows 00 a 05: publicação do SQL, alertas de falha, avisos no Telegram e limpeza diária. | pronto |
 | [Central](central.md) | Central RXSync (workflows 04, 05 e 06): entrada com dois fatores, telas, ações, a IA da Central, níveis de confirmação, chaves de ligar e desligar, tipos de aviso e prazos. | pronto |
-| [Central: sistema de design](central-design.md) | Seções, navegação, tokens, componentes, interação e acessibilidade da Central redesenhada (DEC-068). | plano aprovado (a página chega no PR do site) |
+| [Central: sistema de design](central-design.md) | Seções, navegação, tokens, componentes, interação e acessibilidade da Central redesenhada (DEC-068). | no ar; as telas que entraram depois (Métricas, o assistente ao lado, Demonstrações, Histórico do painel) estão na página |
 | [Atendimento](atendimento.md) | Workflows 10 a 14: a assistente no WhatsApp, lembretes, fila de espera, pesquisa, agenda externa, assistente do dono e relacionamento. | pronto |
 | [Clientes](clientes.md) | Workflows 20 a 29: cadastro, onboarding, conexão e go-live, painel, teste grátis, API, avisos de eventos, envio de mensagens e a entrada do painel. | pronto |
 | [Financeiro](financeiro.md) | Workflows 30 e 31: cobrança no Asaas e gestão diária dos assinantes. Workflow 32: o Asaas da clínica (pagamento das consultas). | pronto |
@@ -103,13 +103,13 @@ flowchart LR
 | [Jornadas](jornadas.md) | As jornadas de ponta a ponta: do paciente à resposta, agenda, lembretes, contratação, cobrança, aceite, pacientes, assistentes. | pronto |
 | [Planos](planos.md) | O que cada plano libera e onde o código confere isso. | pronto |
 
-## Números (22/10/2026)
+## Números (24/10/2026)
 
 | O quê | Quantos | Observação |
 |---|---|---|
-| Workflows no n8n | 33 | 32 da RXSync (00 a 05, 10 a 14, 20 a 29, 30 a 32, 40, 41, 43 e 50 a 54) e 1 que existe só por um projeto Enterprise (o 42; ver Pontos de atenção). |
-| Tabelas no Postgres | 106 | 101 da RXSync (lista no `CLAUDE.md` e no [banco](banco.md), seção 8) e 5 temporárias de um projeto Enterprise (`demo_*`). |
-| Funções no Postgres | cerca de 360 | Contadas pelos nomes distintos em `CREATE FUNCTION` de `sql/`, `sql/historico/` e `instalacao/`; algumas estão aposentadas (`rx_planilha_*`, Face ID da Central). Lista das principais no [banco](banco.md), seção 9. |
+| Workflows no n8n | 34 | 33 da RXSync (00 a 06, 10 a 14, 20 a 29, 30 a 32, 40, 41, 43 e 50 a 54) e 1 que existe só por um projeto Enterprise (o 42; ver Pontos de atenção). |
+| Tabelas no Postgres | 108 | 103 da RXSync (lista no `CLAUDE.md` e no [banco](banco.md), seção 8) e 5 temporárias de um projeto Enterprise (`demo_*`). |
+| Funções no Postgres | 400 | Contadas no banco-modelo dos cenários com o `sql/062` (fora as 22 do `pgcrypto`); algumas estão sem uso e marcadas assim no [banco](banco.md) (`rx_planilha_*`, Face ID da Central). Lista das principais no [banco](banco.md), seção 9. |
 | Páginas do site | 13 | `index`, `contratar`, `teste`, `onboarding`, `conectar`, `autoedicao` (painel), `conta-excluir`, `central/` (Central RXSync), `privacidade` e as versões de `termos/` (v1 a v6). Mais a pasta `demo/`: a demonstração por link (`demo/clinica/`, DEC-125) e a de um projeto Enterprise. |
 | Serviços externos | 13 | Evolution API, Chatwoot, OpenAI, Resend, Asaas (RXSync e o das clínicas), Reservio, Telegram, GitHub, Google Analytics, BrasilAPI, SerpAPI, sslip.io (nome do n8n) e Hostinger (servidores). Detalhe em [funcionalidades](funcionalidades.md#9-integrações-externas). |
 
