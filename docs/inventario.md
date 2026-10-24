@@ -11,7 +11,7 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
 |---|---|---|---|---|---|---|
 | `rxsync-sistema` | privado | n8n, banco, Actions, mapa, decisões e todas as Issues da RXSync | ativo | desligado | não | **ligadas** (é aqui que ficam) |
 | `rxsync` | **público** | site rxsync.com.br e painel do cliente | ativo | ligado (desligar) | **sim** | ligadas, nenhuma Issue (desligar) |
-| `rxsync-enterprise-evoluir` | privado | projeto Enterprise da AG Melhor Versão (Dr. André) | ativo | — | — | — |
+| `rxsync-enterprise-evoluir` | privado | projeto Enterprise da AG Melhor Versão (Dr. André) | **vai ser excluído; nada mais muda nele** (DEC-153) | — | — | — |
 | `avxautomacao` | **público** | site de outra empresa (AVX); o formulário passa pelo 41 (DEC-128) | ativo | ligado | sim | ligadas |
 
 ## `rxsync-sistema` (este repositório)

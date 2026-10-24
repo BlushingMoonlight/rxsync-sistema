@@ -54,7 +54,7 @@ stateDiagram-v2
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| Lead sem aceite | Aceite registrado / Em teste | 20: o aceite grava `_aceite_termos`, `versao_termos` (a vigente no banco, `rx_termos_vigente`, desde o PR B da #191; não a que o navegador mandou), IP e data (`data_aceite` como `AAAA-MM-DD HH:MM:SS`, Brasília, desde a DEC-105; e-mail e Telegram mostram `dd/mm/aaaa às hh:mm`). `modalidade` = `contratado` ou `teste`. `ativo` começa `NAO`. |
+| Lead sem aceite | Aceite registrado / Em teste | 20: o aceite grava `_aceite_termos`, `versao_termos` (pela regra do contrato novo do banco, `aceitas_contrato` da `rx_termos_vigente`, DEC-150: a versão que a pessoa viu, se valer; depois da troca para a v7, a v6 recebe 409 "Os Termos mudaram. Recarregue a página" e nada é gravado; versão inventada vira a vigente), IP e data (`data_aceite` como `AAAA-MM-DD HH:MM:SS`, Brasília, desde a DEC-105; e-mail e Telegram mostram `dd/mm/aaaa às hh:mm`). `modalidade` = `contratado` ou `teste`. `ativo` começa `NAO`. |
 | Aceite registrado | Pago | 30: o Asaas confirma o primeiro pagamento (o valor é conferido). Pela Central, "recebido em dinheiro" vai ao Asaas (fila do 31) e o 30 marca quando o aviso chega (DEC-064). |
 | Pago / Em teste | Aguardando dados | 21: gera o `token_onboarding` (28 caracteres sorteados no banco, `rx_token_28` no "Ler cadastros", #92; vale 7 dias) e manda o link do `onboarding.html` por e-mail. |
 | Aguardando dados | Em implantação | 22: grava o conteúdo da assistente, a grade e a FAQ, cria `instancia_evolution` e `token_conexao` (28 caracteres sorteados no banco, nó "Sortear token de conexão", `rx_token_28`; antes `Math.random`) e manda o link do `conectar.html`, que vale **7 dias** (o gatilho `rx_conexao_prazo` do `sql/040` dá o prazo, DEC-094). |
@@ -255,3 +255,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-121](../decisoes.md#dec-121) · A clínica que volta recomeça limpa; o contratado que para antes do go-live tem destino
 - [DEC-149](../decisoes.md#dec-149) · Os contatos da clínica que sai saem do Chatwoot, com proteções; os antigos só com o "pode" do Jean
 - [DEC-148](../decisoes.md#dec-148) · Entre os workflows, um código de uso único pedido ao banco; a IA nunca escolhe a clínica; sai a entrada "ações" do 13
+- [DEC-150](../decisoes.md#dec-150) · Termos v7 no banco antes do site: a chave `termos_v7` (nível 3, data gravada uma vez) e as duas regras (contrato novo × quem já é cliente)

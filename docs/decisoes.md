@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-150**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-154**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -114,6 +114,10 @@ correspondente.
 | [DEC-147](#dec-147) | Ficha da clínica na Central: a pausa feita pelo painel e os envios das conversas; "fora da saúde" no filtro e no lote dos públicos | vigente | N-23, N-27 |
 | [DEC-148](#dec-148) | Entre os workflows, um código de uso único pedido ao banco (10 → 13, ferramentas do 13 → 24, 26 → 24); a IA nunca escolhe a clínica; sai a entrada "ações" do 13 | vigente | N-52 |
 | [DEC-149](#dec-149) | Contatos do Chatwoot: saem com a clínica que sai, menos os protegidos; os que sobraram de antes, só com o "pode" do Jean | vigente | N-33 |
+| [DEC-150](#dec-150) | Termos v7 no banco antes do site: a chave `termos_v7` (nível 3, data gravada uma vez) e as duas regras (contrato novo × quem já é cliente) | vigente | — |
+| [DEC-151](#dec-151) | Política v19 e Termos v7: sem promessa de backup diário nem de atualização periódica; o resto do texto como está | vigente | N-38, N-72 |
+| [DEC-152](#dec-152) | CSP em todas as páginas do site; estilos livres só no chat e nos Termos v1 a v6; a demonstração do Dr. André fica de fora | vigente | N-39 |
+| [DEC-153](#dec-153) | O projeto do Dr. André não muda mais (o repositório vai ser excluído) | vigente | — |
 | **Documentos legais, preços e projetos** | | | |
 | [DEC-047](#dec-047) | Como mudar a Política e os Termos | vigente (completada pela DEC-107) | L1, L2, L3, A13 |
 | [DEC-107](#dec-107) | Termos novos para quem já é cliente: aceite no painel, com data e IP | vigente (completada pela DEC-113) | #74 |
@@ -3538,6 +3542,94 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   `sql/062`; workflows 03, 25 e 31.
 - **Mapa:** [sistema](mapa/sistema.md), [clientes](mapa/clientes.md), [financeiro](mapa/financeiro.md),
   [central](mapa/central.md), [banco](mapa/banco.md)
+
+---
+
+### DEC-150
+**Termos v7 no banco antes do site: a chave `termos_v7` (nível 3, data gravada uma vez) e as duas regras**
+- **Data:** 24/10/2026.
+- **Decisão (`sql/063`, workflows 20 e 32):**
+  - o banco passa a conhecer a v7 antes de o site publicá-la (PR D antes do PR C: "Merge do C logo depois do Publicar
+    verde do D"), sem mudar nada para as clínicas;
+  - a chave `termos_v7` da Central começa NAO; ligar pede o nível 3 ("Termos v7" e a senha das últimas 12 horas). Na
+    primeira vez que ela fica SIM, a data da troca é gravada uma vez (`estado_workflows`, `termos` / `v7_ligada_em`);
+    mexer na chave depois não muda a data nem volta a vigente para a v6;
+  - duas regras na `rx_termos_vigente`:
+    - **contrato novo** (`aceitas_contrato`, o 20): antes da troca, a v6 ou a v7 que a pessoa viu; depois, só a v7. A v6
+      que chega depois da troca (página antiga aberta) recebe 409 com "Os Termos mudaram. Recarregue a página para ver
+      a versão nova", e nada é gravado. Versão inventada continua virando a vigente (N-62);
+    - **quem já é cliente** (`aceitas`: o painel, a primeira senha do dono e o Asaas da clínica no 32): a v6 continua
+      valendo durante os 30 dias do aviso (cláusula 20.2) e depois vira o aceite tácito da v7 (20.4);
+  - o 32 só confere os Termos ao conectar o Asaas da clínica; criar o link, o aviso do Asaas e a rotina não conferem;
+  - nenhum workflow tem lista de versões dos Termos escrita no código (o `verificar.mjs` confere).
+- **Por quê:** o banco decide qual versão foi aceita; se o site e o banco virassem em momentos diferentes, alguém
+  aceitaria uma versão e ficaria gravada outra. Pontos do revisor (24/10/2026) e respostas do Jean às perguntas dos
+  planos do C e do D.
+- **Descartado:** uma data fixa no SQL; usar o `atualizado_em` da chave; manter o C antes do D com uma janela errada.
+- **Situação:** vigente. Depois de ligada a chave, não desfazer o PR D (o 32 antigo só aceitava a v6).
+- **Código antigo:** —
+- **Origem:** planos do PR C e do PR D da #191 (24/10/2026); `sql/063`.
+- **Mapa:** [clientes](mapa/clientes.md), [financeiro](mapa/financeiro.md), [painel](mapa/painel.md),
+  [central](mapa/central.md), [banco](mapa/banco.md)
+
+---
+
+### DEC-151
+**Política v19 e Termos v7: sem promessa de backup diário nem de atualização periódica**
+- **Data:** 24/10/2026.
+- **Decisão:** o Jean decidiu seguir sem esperar a #100 (backup), a T-2 e as T-5 a T-8:
+  - a v19 e a v7 **não prometem backup diário** (a promessa dos Termos 6.5 e do Anexo II, item 7, sai) e a
+    "atualização periódica de imagens e dependências" sai (N-72);
+  - o texto do Google Analytics, do TLS e da OpenAI fica como está; o N-34 fica fora (a v19 fica como a v18 no ponto do
+    Telegram);
+  - entram: o Resend no Anexo II (N-38), o clique e o `rx_ref` da prospecção (N-36), o "menor privilégio" e as bases
+    transitórias como são hoje (N-72);
+  - o e-mail de 30 dias às clínicas lista as mudanças em linguagem simples, inclusive que a promessa de backup saiu;
+  - nos documentos, o backup aparece como "sem backup diário; promessa retirada na v7".
+- **Por quê:** o backup diário (#100) ainda não está pronto; prometer o que não existe é pior do que não prometer.
+- **Descartado:** esperar a #100; deixar o trecho em aberto.
+- **Situação:** vigente. Quando o backup diário existir (#100), uma versão nova pode voltar a prometê-lo.
+- **Código antigo:** N-38, N-72
+- **Origem:** decisão do Jean de 24/10/2026; PR C da #191.
+- **Mapa:** [site](mapa/site.md); `docs/lgpd/promessas.md`
+
+---
+
+### DEC-152
+**CSP em todas as páginas do site; estilos livres só no chat e nos Termos v1 a v6; a demonstração do Dr. André fica de fora**
+- **Data:** 24/10/2026.
+- **Decisão (PR C da #191):** toda página publicada tem a regra de segurança do navegador (CSP), um commit e um teste
+  por página; o `verificar_site.mjs` recusa página sem regra. Exceções escritas:
+  - a página inicial e o `teste.html`: a regra segue o que o widget real do Chatwoot precisa (o script, a janela e a
+    conexão `wss` em `app.rxsync.com.br`) e deixa os estilos livres, porque o widget põe os dele; os scripts continuam
+    presos;
+  - os Termos v1 a v6: só a regra, sem converter os `style=` (scripts presos ao resumo e ao próprio site; estilos
+    livres); o texto fica idêntico, letra por letra, e nada guarda o resumo desses arquivos;
+  - `central/fonte/pagina.html`: `default-src 'none'`;
+  - a demonstração do Dr. André (`demo/drandrepontes/`): fora da trava, porque não muda mais (DEC-153).
+- **Por quê:** decisões do Jean de 23 e 24/10/2026 e pontos do revisor.
+- **Descartado:** um PR extra só de CSP; trocar os 702 `style=` da demonstração do Dr. André.
+- **Situação:** vigente. Completa a DEC-068 (a CSP da Central).
+- **Código antigo:** N-39
+- **Origem:** plano do PR C da #191 (24/10/2026).
+- **Mapa:** [site](mapa/site.md)
+
+---
+
+### DEC-153
+**O projeto do Dr. André não muda mais (o repositório vai ser excluído)**
+- **Data:** 24/10/2026.
+- **Decisão:** nada ligado ao projeto do Dr. André muda daqui em diante:
+  - no `rxsync-enterprise-evoluir`, nenhum PR, commit nem edição de Issue; o repositório vai ser excluído em breve;
+  - no site, a demonstração dele (`demo/drandrepontes/`) não muda;
+  - no sistema, o workflow 42 e as tabelas `demo_*` não mudam;
+  - continuam normais: a API do plano Enterprise (workflows 26 a 28) e os itens 210 e 211 do Projeto 1.
+- **Por quê:** decisão do Jean de 24/10/2026.
+- **Descartado:** —
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 24/10/2026; #191 (seção 3) e #89.
+- **Mapa:** [site](mapa/site.md), [sistema](mapa/sistema.md)
 
 ---
 
