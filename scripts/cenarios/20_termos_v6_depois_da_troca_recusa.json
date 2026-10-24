@@ -1,0 +1,39 @@
+{
+  "_sobre": "Workflow 20 (DEC-150): depois da troca, um cadastro que chega com a v6 (a página antiga ficou aberta) é recusado: resposta 409 com \"Os Termos mudaram. Recarregue a página para ver a versão nova\", e nada é gravado. (antes: psql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('termos', 'v7_ligada_em', jsonb_build_object('em', now() - interval '1 day')) ON CONFLICT (workflow, chave) DO UPDATE SET valor = EXCLUDED.valor\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "_evento": "aceite",
+        "modalidade": "teste",
+        "email": "20-termos-v6-depois-da-troca-recusa@clinica.test",
+        "razao_social": "Clínica Termos",
+        "representante_nome": "Ana Teste",
+        "representante_cpf": "00000000191",
+        "cnpj": "11222333000181",
+        "telefone": "41999990000",
+        "plano": "Essencial",
+        "_ciclo": "mensal",
+        "versao_termos": "2026-10-v6",
+        "aceite_dpa": "SIM",
+        "data_aceite": "2026-10-24T10:00:00Z",
+        "_tempo_preenchimento_s": 120,
+        "_armadilha": ""
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Responder (Termos mudaram)",
+  "_espera": [
+    "Termos mudaram? [saída 0]",
+    "Responder (Termos mudaram)",
+    "Os Termos mudaram. Recarregue a página para ver a versão nova."
+  ],
+  "_nao_espera": [
+    "Já avançou?",
+    "Inserir cadastro",
+    "Atualizar cadastro"
+  ]
+}

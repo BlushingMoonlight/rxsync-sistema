@@ -1,0 +1,70 @@
+{
+  "_sobre": "Workflow 32 (DEC-150): clínica que já é cliente, 10 dias depois de ligar a chave termos_v7. Durante os 30 dias do aviso (cláusula 20.2), a v6 ainda vale: conectar o Asaas com a v6 marcada (página antiga) passa e grava o aceite da v6. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -f scripts/cenarios/32_asaas_dados.sql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('termos', 'v7_ligada_em', jsonb_build_object('em', now() - interval '10 days')) ON CONFLICT (workflow, chave) DO UPDATE SET valor = EXCLUDED.valor\")",
+  "inicio": "Webhook (painel)",
+  "itens": [
+    {
+      "body": {
+        "acao": "conectar",
+        "token": "PAGESSENCIALPAGESSENCIALPAG1",
+        "dados": {
+          "chave": "$aact_hmlg_SOMENTEFORMATODECENARIOyyyyyyyy",
+          "aceite_termos": true,
+          "versao_termos": "2026-10-v6"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-forwarded-for": "200.100.50.25, 10.0.0.1",
+        "user-agent": "Safari iPad"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook (painel)": [
+      {
+        "body": {
+          "acao": "conectar",
+          "token": "PAGESSENCIALPAGESSENCIALPAG1",
+          "dados": {
+            "chave": "$aact_hmlg_SOMENTEFORMATODECENARIOyyyyyyyy",
+            "aceite_termos": true,
+            "versao_termos": "2026-10-v6"
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-forwarded-for": "200.100.50.25, 10.0.0.1",
+          "user-agent": "Safari iPad"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "Asaas conectado à conta Consultório Teste",
+    "GET https://api-sandbox.asaas.com/v3/myAccount/commercialInfo/",
+    "POST https://api-sandbox.asaas.com/v3/webhooks",
+    "\"ambiente\":\"sandbox\",\"conta_nome\":\"Consultório Teste\",\"webhook_id\":\"wh_novo\",\"hash\":64,\"aceite\":\"2026-10-v6\",\"ip\":\"200.100.50.25\""
+  ],
+  "_nao_espera": [
+    "$aact_",
+    "12345678000199"
+  ],
+  "http": {
+    "GET /myAccount/commercialInfo/": {
+      "statusCode": 200,
+      "body": {
+        "tradingName": "Consultório Teste",
+        "cpfCnpj": "12345678000199",
+        "email": "x@exemplo.com"
+      }
+    },
+    "POST /webhooks": {
+      "statusCode": 200,
+      "body": {
+        "id": "wh_novo",
+        "url": "https://exemplo"
+      }
+    }
+  },
+  "_depois_sql": "SELECT ambiente, conta_nome, webhook_id, length(webhook_token_hash) AS hash, (SELECT versao FROM aceites_documentos WHERE cliente_id = 'pag-ess') AS aceite, (SELECT ip FROM aceites_documentos WHERE cliente_id = 'pag-ess') AS ip FROM integracoes_pagamento WHERE cliente_id = 'pag-ess'"
+}
