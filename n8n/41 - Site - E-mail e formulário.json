@@ -66,7 +66,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "const d = $json;\n\nconst de = typeof d.from === 'string' ? d.from : (d.from?.email || '(desconhecido)');\nconst para = Array.isArray(d.to) ? d.to.join(', ') : (d.to || '(desconhecido)');\n\nlet corpo = d.text || '';\nif (!corpo && d.html) {\n  corpo = d.html.replace(/<[^>]+>/g, ' ');\n}\ncorpo = corpo.trim() || '(sem conteúdo de texto)';\n\nif (corpo.length > 3500) corpo = corpo.slice(0, 3500) + '... (cortado)';\n\nreturn [{ json: { mensagem:\n  `📧 E-mail recebido\\n\\n` +\n  `De: ${de}\\n` +\n  `Para: ${para}\\n` +\n  `Assunto: ${d.subject || '(sem assunto)'}\\n\\n` +\n  `${corpo}`\n}}];"
+        "jsCode": "// Só o aviso de que chegou e-mail, com o domínio de quem mandou (N-34, DEC-154): sem o endereço (pode ser de paciente),\n// o nome, o assunto nem o texto. O e-mail inteiro se lê no Resend (Emails › Received).\nconst d = $json;\nconst bruto = typeof d.from === 'string' ? d.from : (d.from?.email || '');\nconst achado = bruto.match(/@([a-z0-9-]+(?:\\.[a-z0-9-]+)+)/i);\nconst de = achado ? 'alguém @' + achado[1].toLowerCase().slice(0, 120) : '(remetente desconhecido)';\nreturn [{ json: { mensagem: `📧 Chegou e-mail de ${de}. Leia no Resend (Emails › Received).` } }];"
       }
     },
     {
