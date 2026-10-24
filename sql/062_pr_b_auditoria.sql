@@ -3,8 +3,13 @@
 --   1) link de pagamento pela equipe (#139, item 2): a rx_pagamento_equipe_soltar solta a reserva do envio quando o
 --      pedido para antes do WhatsApp (o Asaas não criou o link, o paciente não tem contato ou conversa na caixa da clínica).
 --      Antes, a reserva ficava presa 2 minutos e o "Enviar link agora" respondia "já está sendo enviado".
--- Quem usa: workflow 24 (Soltar reserva (equipe)).
--- Pode rodar de novo sem problema: só CREATE OR REPLACE FUNCTION; não muda dado que já existe.
+--   2) prazos (N-35): a rx_limpeza_prazos (cópia do sql/059) passa a apagar também o mini teste do site com mais de 90 dias,
+--      todo dia. Antes, isso só acontecia quando alguém criava um teste novo (rx_mini_teste_criar).
+-- Quem usa: workflow 24 (Soltar reserva (equipe)); workflow 03 (rx_limpeza_prazos, todo dia às 3h13).
+-- Pode rodar de novo sem problema: só CREATE OR REPLACE FUNCTION; não muda dado na hora (o mini teste velho sai na
+--   limpeza do dia seguinte).
+-- Funções copiadas (um SQL futuro que mexer nelas parte desta versão; só os trechos marcados "sql/062" mudam):
+--   rx_limpeza_prazos (sql/059).
 -- Revert: os workflows de antes deste PR não chamam nada daqui; com este arquivo aplicado, eles continuam funcionando.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
@@ -22,3 +27,21 @@ BEGIN
   RETURN FOUND;
 END $$;
 COMMENT ON FUNCTION rx_pagamento_equipe_soltar(text, bigint) IS 'Solta a reserva do envio do link de pagamento quando o pedido da equipe parou antes do WhatsApp (#139, item 2; sql/062). Quem usa: workflow 24.';
+
+-- ========== 2) Prazos: o mini teste de 90 dias sai todo dia (N-35) ==========
+CREATE OR REPLACE FUNCTION rx_limpeza_prazos() RETURNS jsonb LANGUAGE plpgsql AS $$
+DECLARE v_hoje date := (now() AT TIME ZONE 'America/Sao_Paulo')::date; n int; v_mini int;
+BEGIN
+  DELETE FROM pacientes_exclusoes x
+   WHERE x.excluido_em < now() - interval '5 years'
+     AND NOT EXISTS (SELECT 1 FROM cadastro c WHERE c.cliente_id = x.cliente_id
+                      AND (btrim(COALESCE(c.status, '')) <> 'Dados apagados' OR COALESCE(rx_data_segura(c.expurgo_em), v_hoje) > v_hoje - interval '5 years'));
+  GET DIAGNOSTICS n = ROW_COUNT;
+  -- Os pedidos de envio das conversas (#67, sql/059): 12 meses, como o registro da Central.
+  DELETE FROM conversas_envios WHERE pedido_em < now() - interval '12 months';
+  -- sql/062 (N-35): o mini teste do site (telefone e conversa do visitante) sai 90 dias depois, todo dia, como diz a
+  -- Política; antes, só saía quando alguém criava um teste novo.
+  DELETE FROM mini_teste WHERE criado_em < now() - interval '90 days';
+  GET DIAGNOSTICS v_mini = ROW_COUNT;
+  RETURN jsonb_build_object('pacientes_exclusoes', n, 'mini_teste', v_mini, 'demo', demo_limpar());
+END $$;
