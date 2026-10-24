@@ -612,6 +612,10 @@ for (const { f, w } of lidos) {
     if (/\{\{/.test(t) && !(t.includes(".replace(/&/g, '&amp;')") && t.includes(".replace(/</g, '&lt;')") && t.includes(".replace(/>/g, '&gt;')"))) erro(`${f}: o "${n.name}" põe texto no aviso sem escapar &, < e > (#179)`);
   }
   if (w.settings?.saveDataSuccessExecution !== 'none') erro(`${f}: o ${w.name.slice(0, 2)} guarda as execuções que dão certo (saveDataSuccessExecution "none" em todos; DEC-134, #98)`);
+  // N-54 (#94): workflow que decifra a chave de uma integração (chave_integracao, como o token do Reservio no 12) não
+  // guarda nem as execuções com erro: elas ficariam no n8n com a chave em claro.
+  if (JSON.stringify(w.nodes).includes('chave_integracao') && (w.settings?.saveDataErrorExecution !== 'none' || w.settings?.saveManualExecutions !== false))
+    erro(`${f}: o ${w.name.slice(0, 2)} lê a chave_integracao e não pode guardar execuções com erro nem manuais (saveDataErrorExecution "none", saveManualExecutions false; #94)`);
 }
 // Motor da prospecção (sql/032, workflows 50 a 53; DEC-071 e DEC-075):
 //   - o modelo da IA é o mesmo do workflow 10 (rx_prosp_modelo_ia na última versão do SQL) e nenhum nó escreve um modelo;
