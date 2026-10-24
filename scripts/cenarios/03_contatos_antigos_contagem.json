@@ -1,0 +1,89 @@
+{
+  "_sobre": "Workflow 03 (N-33, DEC-149, sql/062): contatos que sobraram das clínicas que já saíram, com a chave chatwoot_contatos_antigos desligada (como começa). O 201 não tem conversa e pode ser apagado; o 202 tem conversa (fica fora da conta); o 203 não tem conversa, mas é o telefone de um paciente de outra clínica (protegido). Esperado: só a contagem no Telegram (1 pode ser apagado, 1 ficaria de fora), nada é apagado. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, status, ativo) VALUES ('CLI-OUTRA', 'outra@clinica.test', 'Ativo', 'SIM'); INSERT INTO pacientes (paciente_id, cliente_id, telefone, nome) VALUES ('P-OUT1', 'CLI-OUTRA', '41999990003', 'Paciente Outra')\")",
+  "inicio": "Contatos antigos: estado",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Ler token do Chatwoot": [
+      {
+        "valor": "token-de-teste"
+      }
+    ]
+  },
+  "ate": "Notificar (contatos antigos)",
+  "http": {
+    "GET /api/v1/profile": {
+      "statusCode": 200,
+      "body": {
+        "id": 7,
+        "accounts": [
+          {
+            "id": 1,
+            "role": "administrator"
+          }
+        ]
+      }
+    },
+    "GET /api/v1/accounts/1/contacts?page=1": {
+      "statusCode": 200,
+      "body": {
+        "payload": [
+          {
+            "id": 201,
+            "phone_number": "+5541999990001"
+          },
+          {
+            "id": 202,
+            "phone_number": "+5541999990002"
+          },
+          {
+            "id": 203,
+            "phone_number": "+5541999990003"
+          }
+        ]
+      }
+    },
+    "GET /api/v1/accounts/1/contacts?page=2": {
+      "statusCode": 200,
+      "body": {
+        "payload": []
+      }
+    },
+    "GET /api/v1/accounts/1/contacts/201/conversations": {
+      "statusCode": 200,
+      "body": {
+        "payload": []
+      }
+    },
+    "GET /api/v1/accounts/1/contacts/202/conversations": {
+      "statusCode": 200,
+      "body": {
+        "payload": [
+          {
+            "inbox_id": 55
+          }
+        ]
+      }
+    },
+    "GET /api/v1/accounts/1/contacts/203/conversations": {
+      "statusCode": 200,
+      "body": {
+        "payload": []
+      }
+    },
+    "DELETE /api/v1/accounts/1/contacts/201": {
+      "statusCode": 200,
+      "body": {}
+    }
+  },
+  "_espera": [
+    "Notificar (contatos antigos)",
+    "POST https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+    "[{\"contados\":\"1\",\"protegidos\":\"1\",\"paciente\":\"1\",\"contou\":true}]"
+  ],
+  "_nao_espera": [
+    "DELETE https://app.rxsync.com.br/api/v1/accounts/1/contacts/"
+  ],
+  "_depois_sql": "SELECT valor->>'contados' AS contados, valor->>'protegidos' AS protegidos, valor->>'paciente' AS paciente, valor ? 'fim_em' AS contou FROM estado_workflows WHERE workflow = '03_contatos_antigos'"
+}

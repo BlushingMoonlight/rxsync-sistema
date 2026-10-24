@@ -1,0 +1,26 @@
+{
+  "_sobre": "Workflow 24 (DEC-148): código da CLI-PNL-A mandado como se fosse da CLI-PNL-B. Esperado: recusado; nada de nenhuma das duas. (antes: psql -f scripts/cenarios/29_painel_dados.sql -c \"UPDATE central_config SET valor = 'NAO' WHERE chave = 'painel_link_antigo'; INSERT INTO painel_codigos (codigo_sha, cliente_id, quem, para, vence_em, usado_em) VALUES (rx_central_sha('c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de'), 'CLI-PNL-A', 'dono', '24', now() + interval '3 minutes', NULL)\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "abrir",
+        "codigo": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
+        "cliente_id": "CLI-PNL-B",
+        "origem": "assistente",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "_espera": [
+    "\"entrar\":true"
+  ],
+  "_nao_espera": [
+    "Clínica Painel A",
+    "Clínica Painel B"
+  ]
+}

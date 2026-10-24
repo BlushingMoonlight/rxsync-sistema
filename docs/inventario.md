@@ -1,6 +1,6 @@
 # Inventário dos repositórios
 
-Todos os repositórios da conta **BlushingMoonlight** no GitHub, conferidos em 14/10/2026; a parte do `rxsync-sistema` (pastas, credenciais, segredos, Actions e webhooks) foi reconferida em 22/10/2026. Atualize esta página quando um
+Todos os repositórios da conta **BlushingMoonlight** no GitHub, conferidos em 14/10/2026; a parte do `rxsync-sistema` (pastas, credenciais, segredos, Actions e webhooks) foi reconferida em 24/10/2026. Atualize esta página quando um
 repositório for criado, mudar de visibilidade, ganhar alguém com acesso ou mudar o jeito de ir para o ar.
 
 Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/README.md#repositórios).
@@ -19,8 +19,8 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
 - **Para que serve:** tudo o que roda por trás da RXSync. Workflows do n8n, mudanças do banco (Postgres), scripts de
   publicação, o mapa do sistema, o registro de decisões e todas as Issues (inclusive as que são corrigidas no site).
 - **Pastas principais:**
-  - `n8n/`: um arquivo por workflow (33: 32 da RXSync e o 42, do projeto Enterprise);
-  - `sql/`: mudanças do banco numeradas (`001` a `057` em 22/10/2026);
+  - `n8n/`: um arquivo por workflow (34: 33 da RXSync e o 42, do projeto Enterprise);
+  - `sql/`: mudanças do banco numeradas (`001` a `062` em 24/10/2026);
   - `sql/historico/`: a estrutura do banco até a criação do repositório;
   - `instalacao/`: o que foi configurado uma vez;
   - `scripts/`: publicação, cópia diária, conferência e simulador local;
@@ -63,10 +63,10 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
   | Credencial | Para quê | Workflows |
   |---|---|---|
   | Postgres RXSync | o banco | todos (00 a 54) |
-  | Evolution API | a chave geral da Evolution **e** a senha do cabeçalho do `/notificar` e dos webhooks internos (#146) | chamam a Evolution de verdade: 05, 10, 12, 13, 23, 25, 31 e 54; como senha: 00, 02, 11, 20 a 22, 24, 27, 29, 30, 32, 40, 41 e 43 |
+  | Evolution API | a chave geral da Evolution **e** a senha do cabeçalho do `/notificar` e dos webhooks internos (#146) | chamam a Evolution de verdade: 05, 10, 12, 13, 23, 25, 31 e 54; como senha: 00, 02, 03, 11, 20 a 22, 24, 27, 29, 30, 32, 40, 41 e 43 |
   | Chatwoot - Bot Assistente RXSync | mensagens da IA e dos lembretes | 10, 11, 13, 14, 24, 28 |
   | Chatwoot - Admin | caixas, contatos, relatórios, envios da API | 23, 25, 28, 31 |
-  | OpenAI account | IA dos pacientes, do assistente de gestão, do mini teste e da prospecção | 10, 13, 40, 52, 53 |
+  | OpenAI account | IA dos pacientes, do assistente de gestão, da Central, do mini teste e da prospecção | 06, 10, 13, 40, 52, 53 |
   | Resend | e-mails | 01, 04, 20 a 25, 29, 30, 31, 41 |
   | Telegram account | avisos internos e o código da Central | 01, 02, 04 |
   | Asaas Sandbox | Asaas da RXSync (sandbox até a #66) | 24, 25, 30, 31 |
@@ -75,8 +75,8 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
 
 - **Segredos guardados só no banco** (`config_segredos`; nunca no n8n nem no GitHub): `deploy_token` (publicação e
   avisos do GitHub), `chave_integracao` (cifra os tokens do Reservio e as chaves do Asaas das clínicas, #94),
-  `chatwoot_token` (cria o WhatsApp no go-live), `chatwoot_webhook_segredo` e `chatwoot_webhook_modo` (assinatura do
-  webhook do Chatwoot, DEC-119). Os tokens das instâncias `prospec-` ficam em `prosp_numeros_segredos`.
+  `chatwoot_token` (cria o WhatsApp no go-live; desde o `sql/062`, também apaga os contatos de quem sai: 03, 25 e 31, DEC-149), `chatwoot_webhook_segredo` e `chatwoot_webhook_modo` (assinatura do
+  webhook do Chatwoot, DEC-119), `resend_webhook_segredo` e `resend_webhook_modo` (assinatura do aviso do Resend no 41, `sql/060`). Os tokens das instâncias `prospec-` ficam em `prosp_numeros_segredos`.
 - **Central RXSync** (`rxsync.com.br/central/`, workflow 04, DEC-053 e DEC-062): acesso administrativo do Jean à
   operação (clientes, dinheiro, uso, sistema, avisos e, com as chaves ligadas, edições de limites, onboarding, chaves da
   API e avisos de eventos). E-mail (só o nome de usuário) + senha + código de 6 dígitos no Telegram particular, mandado

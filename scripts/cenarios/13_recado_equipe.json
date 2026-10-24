@@ -1,20 +1,17 @@
 {
   "_sobre": "Workflow 13 (sql/052, decisão do Jean de 20/10/2026): a secretária pede um recado aos pacientes pelo chat. Esperado: o banco deixa (assistente_recado é de todos) e o fluxo segue para as conversas. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql -c \"UPDATE cadastro SET plano = 'Gestao', assistente_dono_ativa = 'SIM', dono_pode_editar = 'SIM' WHERE cliente_id = 'CLI-PNL-A'\")",
-  "inicio": "Webhook (ações)",
+  "inicio": "Ferramenta do assistente",
   "itens": [
     {
-      "body": {
-        "acao": "avisar",
-        "token": "PnlAabcdefghijkmnopqrstuvwxy",
-        "sessao": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
-        "ip": "10.0.0.9",
-        "nav": "Safari iPad",
-        "dados": {
-          "ids": "1, 2",
-          "texto": "A clínica fecha mais cedo amanhã."
-        }
+      "acao": "avisar",
+      "dados": {
+        "ids": "1, 2",
+        "texto": "A clínica fecha mais cedo amanhã."
       },
-      "headers": {}
+      "cliente_id": "CLI-PNL-A",
+      "sessao": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+      "ip": "10.0.0.9",
+      "nav": "Safari iPad"
     }
   ],
   "ate": "Recado permitido?",

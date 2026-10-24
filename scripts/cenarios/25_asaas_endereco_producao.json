@@ -1,0 +1,17 @@
+{
+  "_sobre": "Workflow 25 (#66, sql/062): com a central_config.asaas_ambiente = producao, o \"Classificar\" usa o endereço de produção do Asaas da RXSync (vindo do banco). (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, nome_exibicao, status, ativo, modalidade, data_aceite, data_golive, expurgo_em) VALUES ('CLI-TV', 'tv@clinica.test', 'Clínica TV', 'Em teste', 'NAO', 'teste', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 35, 'YYYY-MM-DD'), '2026-06-01 10:00:00', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 40, 'YYYY-MM-DD')); UPDATE central_config SET valor = 'producao' WHERE chave = 'asaas_ambiente'\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "ate": "Classificar",
+  "_espera": [
+    "\"asaas_api\":\"https://api.asaas.com/v3\""
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "12:00"
+  },
+  "_nao_espera": [
+    "api-sandbox"
+  ]
+}

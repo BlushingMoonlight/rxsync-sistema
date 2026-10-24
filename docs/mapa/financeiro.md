@@ -8,9 +8,9 @@ coisa: o Asaas **da clínica**, para o paciente pagar a consulta (DEC-092); ele 
 
 | Nº | Workflow | Dispara | Lê | Grava | Chama | Serviços externos |
 |---|---|---|---|---|---|---|
-| 30 | Financeiro - Cobrança Asaas | a cada 15 minutos; webhook `POST /cobrar-agora` (`contratar.html` e workflow 24, com o cabeçalho do site e só para quem aceitou ou pediu para pagar há até 15 minutos, `rx_cobrar_agora_pode`, #71); `POST /link-pagamento` (`contratar.html`); `POST /asaas` (Asaas, com autenticação no cabeçalho) | `cadastro` | `cadastro` | 02 | Asaas, Resend |
+| 30 | Financeiro - Cobrança Asaas | a cada 15 minutos; webhook `POST /cobrar-agora` (`contratar.html` e workflow 24, com o cabeçalho do site e só para quem aceitou ou pediu para pagar há até 15 minutos, `rx_cobrar_agora_pode`, #71); `POST /link-pagamento` (`contratar.html`); `POST /asaas` (Asaas, com autenticação no cabeçalho) | `cadastro`, `asaas_eventos_vistos` | `cadastro` | 02 | Asaas, Resend |
 | 32 | Financeiro - Pagamento das consultas | webhook `POST /pagamento-clinica` (painel, Agenda › Horários › Pagamento); `POST /asaas-clinica?c=` (Asaas da clínica, token conferido no banco); chamado pelo 10 (sub-workflow); a cada 15 minutos | `integracoes_pagamento`, `pagamentos_consulta`, `agendamentos`, `cadastro`, `tipos_consulta`, `config_segredos` (pelas funções) | `integracoes_pagamento`, `pagamentos_consulta`, `aceites_documentos`, `agendamentos.pago_em` (pelas funções `rx_pagamento_asaas_*`) | — | Asaas da clínica (lista fechada) |
-| 31 | Financeiro - Gestão de assinantes | todo dia às 8h10; a cada 15 minutos (pedidos da Central) | `cadastro`, `faq`, `central_pedidos_asaas` | `cadastro`, `faq`, `asaas_fotos`, `central_pedidos_asaas`; apaga tudo da clínica (`rx_clinica_apagar`) | 02 | Asaas, Evolution API, Chatwoot, Resend, Telegram (Notificar) |
+| 31 | Financeiro - Gestão de assinantes | todo dia às 8h10; a cada 15 minutos (pedidos da Central) | `cadastro`, `faq`, `central_pedidos_asaas`, `config_segredos` (token do Chatwoot) | `cadastro`, `faq`, `asaas_fotos`, `central_pedidos_asaas`; apaga tudo da clínica (`rx_clinica_apagar`) | 02 | Asaas, Evolution API, Chatwoot, Resend, Telegram (Notificar) |
 
 ## 30: gerar cobranças
 
@@ -80,7 +80,7 @@ flowchart LR
 | 31 (cancelar) | Asaas, Evolution API, `cadastro`, Resend | No dia de `cancelar_em` (preenchido pela confirmação da exclusão da conta, DEC-114, ou à mão): cancela a assinatura, desconecta o WhatsApp, `ativo = 'NAO'`, `status = 'Cancelado'` e apaga os tokens do painel e da conexão. Contratado sem go-live que confirmou a exclusão: `cancelar_em` = hoje, e o 31 conclui na rodada das 8h10 (a assinatura já saiu pela fila). O e-mail de cancelamento oferece o histórico de conversas a pedido, em até 15 dias (cláusula 19.2); a agenda e os pacientes o dono baixa no painel antes de pedir (DEC-114). |
 | 31 (iniciar e atualizar valor) | Asaas, `cadastro` | Troca de plano: se `valor_mensal` mudou em relação a `asaas_valor`, atualiza a assinatura (inclusive cobranças em aberto). |
 | 31 (conversas, a cada 15 minutos) | `conversas_envios`, Chatwoot, Resend, 02 | Desde o `sql/059` (#67, DEC-131): pega um pedido da Central (`rx_conversas_pegar`), lê as caixas da clínica no Chatwoot (`chatwoot_token`), monta o CSV (uma linha por mensagem, sem notas internas) e manda pelo Resend, anexo, ao e-mail do cadastro; grava só a situação e a contagem (`rx_conversas_resultado`) e avisa em Clientes sem dados. O 31 não guarda mais as execuções que dão certo. O e-mail de cancelamento diz como baixar a agenda e os pacientes no painel (15 dias) e como pedir as conversas. |
-| 31 (apagar dados) | Asaas, Evolution API, Chatwoot, Postgres | 15 dias depois do cancelamento (cláusula 19.3): apaga instância e caixas, roda `rx_clinica_apagar`, esvazia a FAQ e limpa o cadastro (`status = 'Dados apagados'`). |
+| 31 (apagar dados) | Asaas, Evolution API, Chatwoot, Postgres | 15 dias depois do cancelamento (cláusula 19.3): apaga a instância, os contatos da clínica no Chatwoot (menos os protegidos, e só com o token de um administrador do Chatwoot, conferido em `/api/v1/profile`; DEC-149) e as caixas, roda `rx_clinica_apagar`, esvazia a FAQ e limpa o cadastro (`status = 'Dados apagados'`). |
 | 31 (resumo) | 02 | Pagantes no ar, receita mensal, em teste, em implantação e lista de atrasados, em Financeiro. |
 | 31 (foto do Asaas) | Asaas (só leitura), `asaas_fotos` | Todo dia, depois do "Config": para cada clínica com cliente no Asaas, lê as últimas 20 cobranças (`GET /payments`) e grava a foto (`rx_asaas_foto_gravar`). A Central só mexe em cobrança que está na foto. |
 
@@ -155,9 +155,11 @@ flowchart LR
 
 Só anotações. Os preços em vários lugares (#79) e a leitura do cadastro inteiro (#83) saíram em 18/10/2026.
 
-1. **Ainda no sandbox do Asaas** (#66). O endereço está fixo em 6 nós (30 "Quem cobrar" e "Entender evento", 31 "Config" e
-   "Montar pedido (Asaas)", 24 "Achar pelo token", 25 "Classificar") e a credencial se chama "Asaas Sandbox". A nota "Sair do sandbox" do 30
-   tem a lista do que trocar.
+1. **Ainda no sandbox do Asaas** (#66). Desde o PR B da #191, o endereço não está mais escrito nos nós: o 24, o 25, o
+   30 e o 31 leem `rx_asaas_api()` (`sql/062`) junto com o cadastro, e a função responde pela chave `asaas_ambiente`
+   da Central (`producao` = `api.asaas.com`; qualquer outro valor = sandbox). O `verificar.mjs` recusa um nó desses
+   workflows que escreva o endereço do Asaas sem ler `_asaas_api`. Falta trocar a credencial "Asaas Sandbox" pela de
+   produção e o token do aviso; a nota "Sair do sandbox" do 30 tem a ordem.
 2. **Nota fiscal desligada.** `NFSE.ativo` está desligado em "Quem cobrar" e "Entender evento"; ligar exige mexer nos
    dois.
 3. **Nome do aviso de dinheiro ainda não visto.** O 30 aceita `PAYMENT_RECEIVED_IN_CASH` pelo nome exato; se o Asaas
@@ -195,3 +197,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-114](../decisoes.md#dec-114) · Exclusão da conta pelo painel: link por e-mail, confirmação, limites, prova e "Baixar meus dados"
 - [DEC-120](../decisoes.md#dec-120) · Asaas da RXSync: ciclo mantido depois da cobrança, cancelamento conferido, atraso por clínica, aviso respondido depois de gravar
 - [DEC-121](../decisoes.md#dec-121) · A clínica que volta recomeça limpa; o contratado que para antes do go-live tem destino
+- [DEC-149](../decisoes.md#dec-149) · Os contatos da clínica que sai saem do Chatwoot, com proteções; os antigos só com o "pode" do Jean

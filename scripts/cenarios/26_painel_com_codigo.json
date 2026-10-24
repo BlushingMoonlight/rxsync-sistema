@@ -1,0 +1,35 @@
+{
+  "_sobre": "Workflow 26 (N-52, DEC-148): uma ação de configurações pela API, com a chave painel_link_antigo em NAO. Esperado: o 26 pede ao banco um código de uso único (api, para o 24, da clínica da chave) e chama o 24 com ele e com a clínica da chave, sem o token. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, plano, status, ativo, token_autoedicao) VALUES ('ENT-1', 'ent1@clinica.test', 'Enterprise', 'Ativo', 'SIM', 'EntUmabcdefghijkmnopqrstuvwx'); INSERT INTO api_chaves (cliente_id, prefixo, hash, nome) VALUES ('ENT-1', left('rx_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 10), encode(sha256(convert_to('rx_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'UTF8')), 'hex'), 'teste'); UPDATE central_config SET valor = 'NAO' WHERE chave = 'painel_link_antigo'\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "configuracoes_ver",
+        "dados": {}
+      },
+      "headers": {
+        "authorization": "Bearer rx_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    }
+  ],
+  "simular": {
+    "Chamar o painel": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "ate": "Chamar o painel",
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Pedir código do painel",
+    "\"cliente_id\":\"ENT-1\"",
+    "\"codigo\":\"",
+    "\"origem\":\"api\""
+  ],
+  "_nao_espera": [
+    "\"codigo\":\"\"",
+    "EntUmabcdefghijkmnopqrstuvwx",
+    "\"token\""
+  ]
+}

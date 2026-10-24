@@ -211,6 +211,7 @@ erDiagram
 | `cadastro` | `painel_usuarios` | Quem entra no painel (DEC-097, `sql/042`): uma pessoa por e-mail, presa a uma clínica: o dono (com o e-mail do cadastro) e, desde o `sql/051` (DEC-115), até 3 pessoas da equipe convidadas por ele (`papel = 'equipe'`, `convidado_por`). Mesmo e-mail em duas clínicas é recusado. |
 | `cadastro` | `conversas_envios` | Pedidos de envio do histórico das conversas ao e-mail do cadastro (DEC-131, `sql/059`): só a situação, as datas e a contagem. |
 | `cadastro`, `painel_usuarios` | `conta_exclusoes` | Pedidos de exclusão da conta (DEC-114, `sql/051`): a prova do pedido e da confirmação (o link só como SHA-256). Fica depois de os dados da clínica serem apagados. |
+| `painel_codigos` | Códigos de uso único entre os workflows (DEC-148): só o SHA-256 do código, a clínica, quem chama (dono ou api), quem recebe (13 ou 24), o prazo de 3 minutos e quando foi usado | 062 | 10, 13 e 26 (`rx_painel_codigo_criar`); 13 e 24 marcam o uso (`rx_painel_codigo_usar`) | 13 e 24 | 1 dia depois de vencer (a própria `rx_painel_codigo_criar`) |
 | `painel_usuarios` | `painel_desafios`, `painel_sessoes`, `painel_aparelhos`, `painel_registro` | Códigos de 6 dígitos (só bcrypt, 10 minutos), sessões (só SHA-256, 8 horas, 2 sem uso), aparelhos lembrados (só SHA-256 da lembrança atual e da anterior, folga de 24 horas) e o registro das entradas (12 meses). Tudo pelas funções `rx_painel*` (workflow 29); o 03 limpa todo dia. |
 
 ## 7. As colunas do `cadastro`
@@ -295,7 +296,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `config_segredos` | Segredos do sistema | historico/09 e `instalacao/` | ninguém (só SQL e Adminer) | 00 (pela função), 02, 10 (`rx_chatwoot_assinatura`, sem devolver o segredo), 12, 23 | — |
 | `deploy_sql` | SQL já aplicados | `instalacao/` | 00 (`rx_aplicar_sql`) | 00 | — |
 | `conferencias_sql` | Contagens de conferência | 023 | só os SQL 023 e 026 | ninguém (consulta à mão) | — |
-| `mini_teste` | Testes do site | historico/08, 059 | 40 (`rx_mini_teste_criar`, `rx_mini_teste_reservar`) | 40, 04 (Central › Funil, desde o `sql/059`) | 40 (90 dias, a cada teste novo) |
+| `mini_teste` | Testes do site | historico/08, 059 | 40 (`rx_mini_teste_criar`, `rx_mini_teste_reservar`) | 40, 04 (Central › Funil, desde o `sql/059`) | 40 (90 dias, a cada teste novo) e 03 (`rx_limpeza_prazos`, `sql/062`) |
 | `avisos_internos_dia` | Aviso interno já mandado hoje | 024 | 40 | 40 | — |
 | `central_acesso` | Usuário (e-mail do administrador), senha (bcrypt) e quando ela mudou (uma linha) | 027 (+ 028) | 04; o usuário só por SQL num PR | 04 | nunca; `rx_central_reiniciar` (SQL num PR) apaga a senha |
 | `central_desafios` | Desafio (só o SHA-256) + código de 6 dígitos mandado no Telegram (só o bcrypt), 10 minutos | 027 (+ 028) | 04 | 04 | 03 (1 dia depois de vencer) |
@@ -336,11 +337,20 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | Função | O que faz | Criada em | Quem chama |
 |---|---|---|---|
 | `rx_texto` | Converte um valor JSON em texto (nulo vira vazio) | historico/11, 002 | `rx_tabela_*` |
+| `rx_painel_codigo_criar`, `rx_painel_codigo_usar`, `rx_painel_cliente` | Código de uso único entre os workflows (DEC-148): pedir (3 minutos, preso à clínica, a quem chama e a quem recebe; só o SHA-256 fica), usar (uma vez; devolve o token da clínica ao 24) e a clínica de quem fala com o 13 (a sessão, o código do 10 ou o link antigo) | 062 | 10, 13, 26 (pedir); 24 e 13 (usar) |
+| `rx_cadastro_sem_token`, `rx_cadastro_painel_aberto` | A linha do cadastro sem o token do painel e se o painel está aberto, para o 10, o 13 e o 26, que não leem mais o token (DEC-148) | 062 | 10, 13 |
+| `rx_pagamento_equipe_soltar` | O link de pagamento que a equipe pediu não saiu (sem conversa ou o Asaas recusou): solta a reserva na hora, para o "Enviar link agora" voltar (item 2 da #139) | 062 | 24 |
+| `rx_asaas_api` | O endereço do Asaas da RXSync pela chave `asaas_ambiente` (`producao` = `api.asaas.com/v3`; o resto, sandbox) | 062 | 24, 25, 30, 31 |
+| `rx_chatwoot_contatos_filtrar` | Dos contatos do Chatwoot de uma clínica que sai, separa os que podem ser apagados dos protegidos (telefone em `pacientes` de outra clínica que não está com os dados apagados, ou no cadastro: dono, equipe, reserva, urgência, alerta) (DEC-149) | 062 | 25, 31, 03 (pela `rx_chatwoot_antigos_registrar`) |
+| `rx_chatwoot_antigos_estado`, `rx_chatwoot_antigos_registrar`, `rx_chatwoot_antigos_apagados` | Contatos antigos do Chatwoot (DEC-149): em que fase está (contar, esperar, apagar ou parado, pela chave `chatwoot_contatos_antigos`), o que a página do dia achou (com a contagem dos protegidos) e quantos saíram | 062 | 03 |
+| `rx_agenda_remarcar`, `rx_cadastro_pausa_limpar`, `rx_publicacao`, `rx_resend_assinatura` | Remarcar uma consulta pela IA, mudando a mesma linha (DEC-104); o gatilho que limpa a pausa do painel quando a assistente volta a atender; o último commit publicado e os SQL já aplicados (a Action "Publicar", DEC-141); a assinatura do aviso do Resend (DEC-119) | 047 (+ 054), 060 | 10; gatilho; 00; 41 |
+| `rx_central_abrir_sessao`, `rx_central_bloqueado_ate`, `rx_central_cfg`, `rx_central_errou`, `rx_central_funil_dias`, `rx_central_hoje`, `rx_central_msg_codigo`, `rx_central_nav`, `rx_central_pedido_conferir`, `rx_central_quando`, `rx_central_registrar`, `rx_central_resposta_bloqueio`, `rx_central_sessao`, `rx_central_sha`, `rx_central_sorteio` | De apoio da Central: sessão, bloqueio depois de errar, uma chave da `central_config`, data de hoje e "há quanto tempo", o texto do código, o menu, a conferência do pedido de demonstração, o registro e o sorteio do código | 027 a 061 | `rx_central` e as outras da Central |
 | `rx_central_ia`, `rx_central_ia_ler`, `rx_central_ia_propor`, `rx_central_ia_antes`, `rx_central_ia_pegar`, `rx_central_ia_passo`, `rx_central_ia_fim`, `rx_central_ia_limite`, `rx_central_ia_prompt`, `rx_central_ia_ferramentas`, `rx_central_ia_modelo`, `rx_central_ia_leituras`, `rx_central_ia_acoes` | IA da Central (DEC-145): entrada das ações (perguntar, ver, confirmar e descartar proposta, a chave `tela_assistente`), as duas ferramentas, a conversa com a OpenAI que o 06 conduz e os limites | 061 | 04, 06 |
 | `rx_central_ia_limpar`, `rx_central_ia_fora`, `rx_central_ia_mascarar` | O filtro do "nunca" (DEC-145): tira as chaves da lista e mascara e-mails e números de 8 ou mais dígitos, igual na leitura e na proposta | 061 | `rx_central_ia_*` |
 | `rx_central_metricas`, `rx_central_valor_mes` | Análise › Métricas (DEC-146): as 8 métricas; o valor do mês de uma clínica (anual à vista ÷ 12) | 061 | 04 (`rx_central_ia`) |
 | `rx_tabela_atualizar` | Atualiza `cadastro`, `faq` ou `nichos` só nas colunas enviadas | 002 | 20, 21, 22, 23, 24, 25, 30, 31 |
 | `rx_tabela_inserir` | Insere (no `cadastro`, atualiza se o `cliente_id` já existe) | 002 | 22 |
+| `rx_prosp_creditos_mes` | Créditos da SerpAPI que uma campanha gastou no mês: **sem uso** desde os públicos (a conta é da `rx_prosp_busca_proxima`, por público) | 032 | ninguém |
 | `rx_cadastro_novo` | Clínica nova do cadastro do site (#72): escolhe o próximo `CLI-` com a trava `pg_advisory_xact_lock` e insere sem sobrescrever (`ON CONFLICT DO NOTHING`); e-mail que já tem linha devolve a linha | 045 | 20 |
 | `rx_cobrar_agora_pode` | O `/cobrar-agora` vale para esta clínica? Aceite há até 15 minutos ou "pagar o teste" pelo painel há até 15 minutos (#71) | 045 | 30 |
 | `rx_painel_acao` | Grava a ação do painel no `painel_registro` (#102), sem dado de paciente; desde o `sql/051`, com o papel de quem fez | 045 (+ 051) | 24, 12, 23, 32 |
@@ -359,7 +369,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `rx_cadastro_campos_contrato` | A lista única do que é do contrato (go-live, prazos, avisos, cancelamento, suspensão, cobrança), zerada ao apagar e ao reaproveitar a linha (DEC-121) | 053 | 20, 25, 31 |
 | `rx_contrato_parado_encerrar` | Contratado sem go-live que não pagou: encerra no dia 30, como o "sem go-live" da exclusão (DEC-121) | 053 | 25 |
 | `rx_agenda_ligar_reserva` | Liga à reserva do Reservio a consulta igual (início e telefone) que ainda não tem código (DEC-116) | 051 | 12 |
-| `rx_planilha_atualizar`, `rx_planilha_inserir` | As antigas, aposentadas | historico/11 | ninguém |
+| `rx_planilha_atualizar`, `rx_planilha_inserir` | As antigas, aposentadas: **sem uso** (ficam no banco, DEC-015; podem sair num SQL futuro) | historico/11 | ninguém |
 | `rx_aplicar_sql` | Roda um arquivo de `sql/` uma vez, se o token vale | `instalacao/` | 00 |
 | `pascoa` | Data da Páscoa de um ano | historico/10 | `feriado_nome`; 24 |
 | `feriado_nome` | Nome do feriado em que a clínica não atende naquele dia | historico/10 | 10, 14 |
@@ -418,7 +428,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `rx_plano` | O plano pela regra única (DEC-102, #75): `essencial`, `gestao` ou `enterprise`; vazio ou desconhecido = `essencial` | 046 | `rx_plano_essencial`, `rx_plano_enterprise`, `rx_recursos`, `rx_preco_oficial`; 24 e 30 |
 | `rx_plano_essencial`, `rx_plano_enterprise` | É Essencial / Enterprise? Desde o `sql/046`, pela `rx_plano` (antes, plano vazio contava como Gestão) | 029, 046 | `rx_recursos`; funções da API e dos avisos; 28 |
 | `rx_cadastro_plano_desce` | Gatilho do `cadastro`: desceu para o Essencial, os botões do Gestão ficam vazios (menos os de recurso liberado; DEC-102) | 046 | — (gatilho) |
-| `rx_recursos`, `rx_recursos_cliente`, `rx_recursos_liberaveis` | Quais recursos valem para a clínica (plano + liberações) e quais podem ser liberados (DEC-063) | 029 | 10, 11, 13, 14, 24; `rx_modo_medicos`; Central |
+| `rx_recursos`, `rx_recursos_cliente`, `rx_recursos_liberaveis` | Quais recursos valem para a clínica (plano + liberações) e quais podem ser liberados (DEC-063). A `rx_recursos_cliente` (pelo código da clínica) está **sem uso**: todos chamam a `rx_recursos` com a linha do cadastro | 029 | 10, 11, 13, 14, 24; `rx_modo_medicos`; Central |
 | `rx_token_28` | Sorteia o token de 28 caracteres do link de conexão (`gen_random_bytes`) | 029 | 22, `rx_conexao_pedir`, `rx_central_cliente` |
 | `rx_conexao_prazo` (gatilho do `cadastro`), `rx_conexao_achar`, `rx_conexao_pedir` | Link de conexão com prazo (DEC-094): token novo = 7 dias antes do go-live ou 4 horas depois; acha a clínica pelo token da conexão (com o prazo) ou do painel; pede um link novo (desde o `sql/042`, só antes do go-live, DEC-097) | 040, 042 | gatilho; 23; 24 |
 | `rx_painel`, `rx_painel_preparar`, `rx_painel_envio`, `rx_painel_token`, `rx_painel_sessao_cliente`, `rx_painel_dono`, `rx_painel_codigo_conferir`, `rx_painel_codigo_limite`, `rx_painel_novo_codigo`, `rx_painel_abrir_sessao`, `rx_painel_lembrar`, `rx_painel_errou`, `rx_painel_bloqueado_ate`, `rx_painel_conta_presa`, `rx_painel_email`, `rx_painel_limpar` e apoio | Entrada do painel com e-mail, senha e código (DEC-097): entrar, criar e trocar a senha com o aceite dos Termos v5 (a primeira troca o token do painel), aparelho lembrado com folga de 24 horas, limites e bloqueio por IP; `rx_painel_token` dá aos workflows do painel o token da clínica pela sessão ou pelo link antigo | 042 | 29; 12, 13, 23, 24, 32 (`rx_painel_token`); 03 (`rx_painel_limpar`) |
@@ -446,7 +456,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `rx_demonstracao_site`, `rx_demonstracao_publico`, `rx_demonstracao_aparelho`, `rx_demonstracao_texto`, `rx_demonstracao_codigo` | Demonstração por link (DEC-125): o que o site pede (abrir, eventos, escopo, conversar), com os limites, o que o site pode saber do link, aparelho e navegador, texto limpo e o código sorteado | 056 | 43; 04 (`rx_demonstracao_codigo`) |
 | `rx_central_demonstracoes`, `rx_demonstracao_link`, `rx_demonstracao_mensagem_pronta`, `rx_demonstracao_situacao`, `rx_demonstracao_limpar` | Central › Marketing › Demonstrações (ações `dem_*`), o endereço, a mensagem pronta do WhatsApp, a situação na lista e os prazos | 056 | 04; 03 (`rx_demonstracao_limpar`, pela `rx_central_limpar`) |
 
-**Gatilhos:** `rx_prosp_imutavel` (antes de mudar `prosp_versoes` ou `prosp_prompts`: recusa sempre); `rx_aceite_imutavel` (antes de mudar ou apagar em `aceites_registro`: recusa sempre); `rx_aviso_agenda_insert` (depois de inserir em `agendamentos`) e `rx_aviso_agenda_update` (depois de mudar
+**Gatilhos:** `rx_prosp_imutavel` (antes de mudar `prosp_versoes` ou `prosp_prompts`: recusa sempre); `prosp_mensagens_publico` (`rx_prosp_mensagem_publico`: anota o público na mensagem); `aceites_documentos_imutavel` (o aceite dos documentos não muda nem sai); `cadastro_conexao_prazo` (`rx_conexao_prazo`: o prazo do link de conexão); `rx_cadastro_plano_desce` (plano que desce desliga os botões do Gestão, DEC-102); `cadastro_pausa_limpar` (`rx_cadastro_pausa_limpar`); `rx_aceite_imutavel` (antes de mudar ou apagar em `aceites_registro`: recusa sempre); `rx_aviso_agenda_insert` (depois de inserir em `agendamentos`) e `rx_aviso_agenda_update` (depois de mudar
 `status`, `inicio`, `fim`, `medico_id` ou `tipo_consulta_id`). Só registram algo para clínica com destino de avisos
 ligado; qualquer erro dentro deles vira só um aviso no log, e a consulta é gravada mesmo assim.
 
@@ -459,16 +469,18 @@ ligado; qualquer erro dentro deles vira só um aviso no log, e a consulta é gra
 | Registro dos avisos de relacionamento | 400 dias | 03 |
 | Fila de avisos de eventos / avisos do receptor de teste | 30 dias / 7 dias | 03 |
 | Pedidos de mensagem pela API | 90 dias (o texto sai assim que o pedido termina, no 28) | 03 e 28 |
-| Mini teste do site | 90 dias | 40, a cada teste novo |
+| Mini teste do site | 90 dias | 40, a cada teste novo; e o 03 todo dia (`rx_limpeza_prazos`, desde o `sql/062`: o que sobrava quando ninguém testava) |
 | IA da Central: a conversa de uma pergunta / as propostas | no fim da pergunta (ou 10 minutos) / 12 meses (abertas vencem em 30 minutos) | 06 e 04 (`rx_central_ia`) |
 | Pedidos do "reenviar o link do painel" (IP) | 2 dias | 24 (`rx_painel_reenvio`, a cada pedido) |
 | Entrada do painel: registro / códigos / sessões e aparelhos / pessoas | 12 meses / 1 dia depois de vencer / 30 dias depois do fim / quando a clínica tem os dados apagados | 03 e 29 (`rx_painel_limpar`) |
+| Códigos de uso único entre os workflows (`painel_codigos`) | 1 dia depois de vencer (valem 3 minutos) | a cada código novo (`rx_painel_codigo_criar`) |
 | Pedidos de exclusão da conta (prova) | sem confirmação: 12 meses; confirmados: 5 anos depois do fim do contrato (DEC-114) | 03 e 29 (`rx_painel_limpar`) |
 | Central: aparelhos lembrados (só o SHA-256 da lembrança) | 30 dias depois de vencer ou ser esquecido | 03 (`rx_central_limpar`) |
 | Central: aparelhos com Face ID (sem uso desde o `sql/048`) | 30 dias depois de desativado | 03 (`rx_central_limpar`) |
 | Prospecção: pedido do "Testar conversa" | quando o 52 responde, ou 1 hora | 52 e 03 |
 | Demonstração por link: visitas, eventos, escopo e envios / o link / códigos errados por IP | 180 dias depois do último acesso / quando o último acesso e o vencimento passaram de 180 dias / 2 horas (DEC-125) | 03 (`rx_demonstracao_limpar`) |
 | Todos os dados de uma clínica (menos `cadastro` e `faq`) | Teste encerrado há 15 dias, cadastro parado 30 dias sem conectar, ou 15 dias depois do fim do contrato | 25 e 31 (`rx_clinica_apagar`), depois de um aviso no Telegram |
+| Contatos da clínica no Chatwoot | Junto com os dados da clínica (menos os protegidos, DEC-149); os antigos, sem conversa, só depois do "pode" do Jean (chave `chatwoot_contatos_antigos`) | 25 e 31; 03 (os antigos) |
 | Um paciente | A pedido, na aba Pacientes | 24 (`rx_paciente_excluir`) |
 | Central: registro de acessos e edições | 12 meses | 03 (`rx_central_limpar`) |
 | Central: avisos e falhas (sem texto) | 90 dias | 03 |
@@ -499,7 +511,7 @@ Só anotações.
 5. **A FAQ não é apagada, só esvaziada.** No fim do teste ou do contrato, 25 e 31 deixam pergunta e resposta vazias e
    `ativo = 'NAO'`; as linhas ficam. E só as linhas com o marcador `onb-CLI-xxx-` são esvaziadas.
 6. **Tabelas sem workflow que leia ou grave:** `nichos` (ninguém grava), `conferencias_sql` (só os SQL 023 e 026),
-   `pacientes_exclusoes` e `avisos_teste_recebidos` (ninguém lê). As funções `rx_planilha_*` continuam no banco sem uso.
+   `pacientes_exclusoes` e `avisos_teste_recebidos` (ninguém lê). As funções sem uso estão marcadas na seção 9 ("sem uso"); ficam no banco (DEC-015).
 7. **Datas em texto no `cadastro`** (DEC-045). Desde o `sql/047` (DEC-105), todas no formato `AAAA-MM-DD` (a
    `data_aceite` com a hora: `AAAA-MM-DD HH:MM:SS`, Brasília); quem lê a `data_aceite` (25, 30, `rx_central_dia`,
    `rx_cobrar_agora_pode`) ainda aceita o formato antigo `dd/mm/aaaa, hh:mm:ss`.
@@ -569,3 +581,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-145](../decisoes.md#dec-145) · IA da Central: o banco conduz a conversa e roda as ferramentas, filtro do "nunca" na leitura e na proposta, nada muda sem o Confirmar
 - [DEC-146](../decisoes.md#dec-146) · Análise › Métricas: as 8 métricas, o MRR com o anual à vista dividido por 12 e o "Custo de IA (Central e prospecção)"
 - [DEC-147](../decisoes.md#dec-147) · Ficha da clínica: a pausa feita pelo painel e os envios das conversas; "fora da saúde" no filtro e no lote dos públicos
+- [DEC-148](../decisoes.md#dec-148) · Entre os workflows, um código de uso único pedido ao banco; a IA nunca escolhe a clínica; sai a entrada "ações" do 13

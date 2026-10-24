@@ -1,0 +1,22 @@
+{
+  "_sobre": "Workflow 13 (DEC-148): o código é da CLI-PNL-B, mas o pedido diz que é da CLI-PNL-A. Esperado: recusado; nem a A nem a B são atendidas. (antes: psql -f scripts/cenarios/29_painel_dados.sql -c \"UPDATE cadastro SET plano = 'Gestao', assistente_dono_ativa = 'SIM' WHERE cliente_id = 'CLI-PNL-A'; UPDATE central_config SET valor = 'NAO' WHERE chave = 'painel_link_antigo'; UPDATE cadastro SET plano = 'Gestao', assistente_dono_ativa = 'SIM' WHERE cliente_id = 'CLI-PNL-B'; INSERT INTO painel_codigos (codigo_sha, cliente_id, quem, para, vence_em, usado_em) VALUES (rx_central_sha('c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de'), 'CLI-PNL-B', 'dono', '13', now() + interval '3 minutes', NULL)\")",
+  "inicio": "Webhook (assistente)",
+  "itens": [
+    {
+      "body": {
+        "codigo": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
+        "cliente_id": "CLI-PNL-A",
+        "mensagem": "Quantas consultas amanhã?"
+      },
+      "headers": {}
+    }
+  ],
+  "ate": "Achar cliente",
+  "_espera": [
+    "\"ok\":false"
+  ],
+  "_nao_espera": [
+    "\"cliente_id\":\"CLI-PNL-A\"",
+    "\"cliente_id\":\"CLI-PNL-B\""
+  ]
+}

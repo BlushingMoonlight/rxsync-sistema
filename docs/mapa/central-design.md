@@ -9,7 +9,10 @@ entra aqui no mesmo PR. Os fluxos (ações, banco, Telegram) ficam em [central.m
 - **Página:** `central/index.html` no site, montada a partir de `central/fonte/` por `scripts/central_montar.mjs`, que
   recalcula a regra de segurança (CSP).
 - **Servidor:** o mesmo workflow 04 e as funções `rx_central*`; os níveis de confirmação estão no `sql/030` (DEC-066).
-- **Situação:** plano aprovado em 15/10/2026; o `sql/030` vem antes, e a página nova chega no PR seguinte do site.
+- **Situação:** no ar (plano aprovado em 15/10/2026; página nova desde o `rxsync` depois do `sql/030`). Telas que entraram
+  depois e seguem este sistema (N-44): Análise › **Métricas** (`tela_metricas`, DEC-146), o **assistente ao lado** (IA da
+  Central, `tela_assistente`, DEC-145), Marketing › **Demonstrações** (`tela_demonstracoes`, DEC-125), a ficha ›
+  **Histórico do painel** e o **Enviar conversas** (DEC-131 e DEC-136).
 
 ## 1. Seções (arquitetura de informação)
 
@@ -26,7 +29,7 @@ flowchart TB
   CL --> FI[Ficha da clínica]
   FI --> F1[Visão geral] & F2[Cobrança] & F3[Plano e recursos] & F4[Cadastro] & F5[Histórico] & F6[Ações ▾]
   F4 --> DP[Dados protegidos<br/>chave própria]
-  A --> A1[Crescimento] & A2[Uso e limites] & A3[Avisos] & A4[Agregados<br/>só por SQL]
+  A --> A1[Crescimento] & A2[Uso e limites] & A3[Avisos] & A4[Agregados<br/>só por SQL] & A5[Métricas<br/>chave tela_metricas]
   MK --> P[Prospecção<br/>chave tela_prospeccao]
   P --> P1[Campanhas] & P2[Números<br/>QR só na tela] & P3[Leads] & P4[Relatórios] & P5[Buscas] & P6[Regras] & P7[Custos]
   AD --> D1[Segurança<br/>Aparelhos e Registro] & D2[API Enterprise] & D3[Ajustes da Central]

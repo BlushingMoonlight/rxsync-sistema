@@ -255,6 +255,19 @@ A prova (`conta_exclusoes`: quem pediu, para onde foi o link, IP e navegador do 
 datas) fica depois de os dados serem apagados e sai 5 anos depois do fim do contrato (`rx_painel_limpar`). O e-mail de
 confirmação vai para o e-mail do cadastro (cláusula 21.4); o aviso vai para o Telegram em Clientes.
 
+## Segurança da página (PR A da #191, `rxsync` #78)
+
+- O `autoedicao.html` tem uma regra de segurança (CSP) que só deixa rodar os scripts do próprio site (conferidos por
+  uma impressão digital, `sha256`) e só deixa a página falar com o n8n. Os estilos que estavam escritos em cada
+  elemento viraram classes (`ex-*`), para a regra não precisar abrir exceção.
+- A regra mora num lugar só, o `scripts/csp.mjs` do `rxsync` (a lista das páginas e a regra de cada uma); o
+  `verificar_site.mjs` acusa se a página mudar sem a regra acompanhar.
+- O `scripts/painel_csp.mjs` abre o painel num navegador de teste e confere que nada é bloqueado: o QR do WhatsApp
+  (inventado), os downloads ("Baixar meus dados", modelos de planilha) e a prévia da importação.
+- Os testes de tela (`scripts/testes_tela.mjs`, job "Testes de tela" do `conferir.yml`) rodam em todo PR do site, com
+  o n8n simulado e só dados inventados; o tempo de espera da entrada subiu para 30 s, e o botão "Abrir Água" da
+  demonstração foi corrigido no mesmo PR.
+
 ## Pontos de atenção
 
 Só anotações. (O antigo ponto 6, "a página decide pelo nome do plano", saiu: desde o PR #43 do
@@ -275,8 +288,11 @@ painel age como dono", saiu com a DEC-119: o 13 passa ao 24 a sessão de quem co
    quem vale.
 6. **O link antigo (`?t=`) ainda abre o painel** (transição da DEC-097) enquanto a chave `painel_link_antigo` estiver
    SIM (DEC-137, `sql/060`). Quando as clínicas que ainda usam o link tiverem criado a senha (o Telegram avisa "criou a
-   senha"), o Jean desliga a chave na Central (J-23) e só a sessão abre. A faixa "Crie sua senha" da página sai no PR do
-   site seguinte; a reserva do link de pagamento (item 2 da #139) continua na Issue.
+   senha"), o Jean desliga a chave na Central (J-23) e só a sessão abre. Desde o PR B da #191 (DEC-148), desligar não
+   para mais o assistente do dono pelo WhatsApp nem a API do Enterprise: os dois usam um código de uso único. A faixa "Crie sua senha" da página sai no PR do
+   site seguinte. Desde o PR B da #191, quando a equipe pede o link de pagamento e ele não sai (sem conversa no
+   WhatsApp ou o Asaas recusou), o 24 solta a reserva na hora (`rx_pagamento_equipe_soltar`, `sql/062`, item 2 da #139):
+   o botão "Enviar link agora" volta a funcionar sem esperar.
 7. **Uma pessoa, uma clínica.** O e-mail de entrada é único em todo o sistema (DEC-115): quem trabalha em duas clínicas
    precisa de um e-mail para cada. O campo `usuarios_painel` da Conta continua só um texto (não dá acesso a ninguém).
 
@@ -312,3 +328,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-114](../decisoes.md#dec-114) · Exclusão da conta pelo painel: link por e-mail, confirmação, limites, prova e "Baixar meus dados"
 - [DEC-115](../decisoes.md#dec-115) · Equipe no painel: até 3 pessoas, e o que só o dono faz, conferido no banco
 - [DEC-119](../decisoes.md#dec-119) · Webhook do Chatwoot assinado (observar → recusar), dono conferido no Chatwoot e chat do painel com a sessão de quem conversa
+- [DEC-148](../decisoes.md#dec-148) · Entre os workflows, um código de uso único pedido ao banco; a IA nunca escolhe a clínica; sai a entrada "ações" do 13

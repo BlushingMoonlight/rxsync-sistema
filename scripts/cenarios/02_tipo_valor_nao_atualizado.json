@@ -1,0 +1,17 @@
+{
+  "_sobre": "Workflow 02 (N-55): o aviso \"⚠️ Valor da assinatura NÃO atualizado no Asaas\" entra na Central com o tipo \"valor_nao_atualizado\" (antes, virava \"outro\").",
+  "_espera": [
+    "\"tipo\":\"valor_nao_atualizado\""
+  ],
+  "_depois_sql": "SELECT categoria, tipo, cliente_id FROM central_avisos ORDER BY id DESC LIMIT 1",
+  "inicio": "Receber aviso",
+  "itens": [
+    {
+      "body": {
+        "categoria": "financeiro",
+        "texto": "⚠️ Valor da assinatura NÃO atualizado no Asaas\n\nClínica Teste (CLI-001)"
+      },
+      "headers": {}
+    }
+  ]
+}

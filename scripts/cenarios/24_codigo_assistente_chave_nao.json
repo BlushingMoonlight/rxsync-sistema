@@ -1,0 +1,26 @@
+{
+  "_sobre": "Workflow 24 (N-52, DEC-148): uma ferramenta do assistente do dono (13) chama o painel com o código de uso único, com a chave painel_link_antigo em NAO. Esperado: o 24 abre a clínica do código, como dono. (antes: psql -f scripts/cenarios/29_painel_dados.sql -c \"UPDATE central_config SET valor = 'NAO' WHERE chave = 'painel_link_antigo'; INSERT INTO painel_codigos (codigo_sha, cliente_id, quem, para, vence_em, usado_em) VALUES (rx_central_sha('c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de'), 'CLI-PNL-A', 'dono', '24', now() + interval '3 minutes', NULL)\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "abrir",
+        "codigo": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
+        "cliente_id": "CLI-PNL-A",
+        "origem": "assistente",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "_espera": [
+    "Clínica Painel A",
+    "\"papel\":\"dono\""
+  ],
+  "_nao_espera": [
+    "\"entrar\":true"
+  ]
+}

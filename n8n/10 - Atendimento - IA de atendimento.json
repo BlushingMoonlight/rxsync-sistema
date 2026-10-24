@@ -115,7 +115,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Com os recursos da clínica (sql/029, rx_recursos: o plano + as liberações em vigor).\nSELECT c.*, rx_recursos(c) AS recursos FROM cadastro c WHERE c.inbox_id = $1::text AND c.ativo = $2::text ORDER BY c.row_number LIMIT 1;",
+        "query": "-- Com os recursos da clínica (sql/029, rx_recursos: o plano + as liberações em vigor).\n-- DEC-148 (sql/062): a linha vem sem o token do painel (rx_cadastro_sem_token); _painel_aberto diz se o painel da clínica\n-- está aberto (o assistente de gestão só vale com ele).\nSELECT c.*, rx_recursos(c0) AS recursos, rx_cadastro_painel_aberto(c0) AS _painel_aberto\n  FROM cadastro c0 CROSS JOIN LATERAL rx_cadastro_sem_token(c0) c\n WHERE c0.inbox_id = $1::text AND c0.ativo = $2::text ORDER BY c0.row_number LIMIT 1;",
         "options": {
           "queryReplacement": "={{ [ (v => v == null ? '' : String(v))(($('Webhook').item.json.body.inbox.id)), (v => v == null ? '' : String(v))(\"SIM\") ] }}"
         }
@@ -333,7 +333,7 @@
         400
       ],
       "parameters": {
-        "jsCode": "\nconst b = $('Webhook').first().json.body;\nconst anexos = b.attachments || b.conversation?.messages?.[0]?.attachments || [];\n\nconst audio = anexos.find(a =>\n  a.file_type === 'audio' ||\n  a.file_type === 'voice' ||\n  /\\.(ogg|oga|opus|mp3|m4a|wav)(\\?|$)/i.test(a.data_url || '')\n);\nif (audio) return [{ json: { temAudio: true, audioUrl: audio.data_url } }];\n\n// Imagem ou PDF: a leitura (só dados administrativos) é do plano Gestão para cima.\nconst ext = a => String(a.extension || (String(a.data_url || '').split('?')[0].match(/\\.([a-z0-9]+)$/i) || [])[1] || '').toLowerCase();\nconst doc = anexos.find(a => a.file_type === 'image' || /^(jpe?g|png|webp|heic|pdf)$/.test(ext(a)));\nconst outros = anexos.filter(a => a !== doc).length;\nif (doc) return [{ json: {\n  temAudio: false, temDoc: true, content: b.content || '',\n  docUrl: doc.data_url, docPdf: ext(doc) === 'pdf', docTamanho: Number(doc.file_size) || 0, docExtra: outros\n} }];\nreturn [{ json: { temAudio: false, temDoc: false, outroAnexo: anexos.length > 0, content: b.content || '' } }];\n"
+        "jsCode": "\nconst b = $('Webhook').first().json.body;\n// N-53: só baixa anexo guardado no Chatwoot da RXSync. O endereço vem no corpo do pedido; sem esta conferência, um pedido\n// forjado faria o n8n baixar qualquer endereço (até da rede interna) e gastar a OpenAI antes de achar a clínica.\n// Vale só https://app.rxsync.com.br/..., sem usuário ou senha no endereço e sem outra porta. O resto é ignorado.\nconst DO_CHATWOOT = u => {\n  const s = String(u || '');\n  if (!s.startsWith('https://app.rxsync.com.br/')) return false;\n  try { const x = new URL(s); return x.protocol === 'https:' && x.hostname === 'app.rxsync.com.br' && !x.username && !x.password && x.port === ''; }\n  catch (e) { return false; }\n};\nconst todos = b.attachments || b.conversation?.messages?.[0]?.attachments || [];\nconst anexos = todos.filter(a => a && DO_CHATWOOT(a.data_url));\n\nconst audio = anexos.find(a =>\n  a.file_type === 'audio' ||\n  a.file_type === 'voice' ||\n  /\\.(ogg|oga|opus|mp3|m4a|wav)(\\?|$)/i.test(a.data_url || '')\n);\nif (audio) return [{ json: { temAudio: true, audioUrl: audio.data_url } }];\n\n// Imagem ou PDF: a leitura (só dados administrativos) é do plano Gestão para cima.\nconst ext = a => String(a.extension || (String(a.data_url || '').split('?')[0].match(/\\.([a-z0-9]+)$/i) || [])[1] || '').toLowerCase();\nconst doc = anexos.find(a => a.file_type === 'image' || /^(jpe?g|png|webp|heic|pdf)$/.test(ext(a)));\nconst outros = anexos.filter(a => a !== doc).length;\nif (doc) return [{ json: {\n  temAudio: false, temDoc: true, content: b.content || '',\n  docUrl: doc.data_url, docPdf: ext(doc) === 'pdf', docTamanho: Number(doc.file_size) || 0, docExtra: outros\n} }];\nreturn [{ json: { temAudio: false, temDoc: false, outroAnexo: todos.length > 0, anexoIgnorado: todos.length > anexos.length, content: b.content || '' } }];\n"
       }
     },
     {
@@ -769,7 +769,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT * FROM cadastro WHERE inbox_id = $1::text AND ativo = $2::text ORDER BY row_number LIMIT 1;",
+        "query": "-- DEC-148 (sql/062): a linha sem o token do painel.\nSELECT c.* FROM cadastro c0 CROSS JOIN LATERAL rx_cadastro_sem_token(c0) c WHERE c0.inbox_id = $1::text AND c0.ativo = $2::text ORDER BY c0.row_number LIMIT 1;",
         "options": {
           "queryReplacement": "={{ [ (v => v == null ? '' : String(v))(($('Webhook').item.json.body.inbox.id)), (v => v == null ? '' : String(v))(\"SIM\") ] }}"
         }
@@ -1791,7 +1791,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Com os recursos da clínica (sql/029, rx_recursos: o plano + as liberações em vigor).\nSELECT c.*, rx_recursos(c) AS recursos FROM cadastro c WHERE c.inbox_id = $1::text AND c.ativo = $2::text ORDER BY c.row_number LIMIT 1;",
+        "query": "-- Com os recursos da clínica (sql/029, rx_recursos: o plano + as liberações em vigor).\n-- DEC-148 (sql/062): a linha vem sem o token do painel (rx_cadastro_sem_token); _painel_aberto diz se o painel da clínica\n-- está aberto (o assistente de gestão só vale com ele).\nSELECT c.*, rx_recursos(c0) AS recursos, rx_cadastro_painel_aberto(c0) AS _painel_aberto\n  FROM cadastro c0 CROSS JOIN LATERAL rx_cadastro_sem_token(c0) c\n WHERE c0.inbox_id = $1::text AND c0.ativo = $2::text ORDER BY c0.row_number LIMIT 1;",
         "options": {
           "queryReplacement": "={{ [ (v => v == null ? '' : String(v))(($('Webhook').item.json.body.inbox.id)), (v => v == null ? '' : String(v))(\"SIM\") ] }}"
         }
@@ -2021,7 +2021,7 @@
         176
       ],
       "parameters": {
-        "jsCode": "// Mensagem de um número cadastrado em dono_whatsapp (plano Gestão, assistente ligado): quem escreve é\n// o dono ou a equipe, não um paciente. Vai para o assistente de gestão (workflow 13), não para o atendimento.\n// A-08 (DEC-119): o número é comparado por DDD + 8 finais (a mesma chave da rx_tel_chave, DEC-034), não só pelos 8 finais.\n// O telefone do pedido só escolhe o caminho: o \"Dono confirmado?\" confere na conversa do Chatwoot antes do 13 (A-01).\nconst row = $('Ler cadastro').first().json || {};\nconst b = $('Webhook').first().json.body || {};\nconst t = v => String(v == null ? '' : v).trim();\nconst chave = v => { let d = String(v == null ? '' : v).replace(/\\D/g, ''); if (d.length >= 12 && d.startsWith('55')) d = d.slice(2); return d.length >= 10 ? d.slice(0, 2) + d.slice(-8) : ''; };\nconst fone = chave(b.sender?.phone_number || b.conversation?.meta?.sender?.phone_number);\nconst donos = t(row.dono_whatsapp).split(/[,;\\/]/).map(chave).filter(Boolean);\nconst ativo = (row.recursos || {}).assistente_dono === true && t(row.assistente_dono_ativa).toUpperCase() === 'SIM' && !!t(row.token_autoedicao);\nconst eh = ativo && !!fone && donos.includes(fone);\nreturn [{ json: { dono: eh }, pairedItem: { item: 0 } }];\n"
+        "jsCode": "// Mensagem de um número cadastrado em dono_whatsapp (plano Gestão, assistente ligado): quem escreve é\n// o dono ou a equipe, não um paciente. Vai para o assistente de gestão (workflow 13), não para o atendimento.\n// A-08 (DEC-119): o número é comparado por DDD + 8 finais (a mesma chave da rx_tel_chave, DEC-034), não só pelos 8 finais.\n// O telefone do pedido só escolhe o caminho: o \"Dono confirmado?\" confere na conversa do Chatwoot antes do 13 (A-01).\nconst row = $('Ler cadastro').first().json || {};\nconst b = $('Webhook').first().json.body || {};\nconst t = v => String(v == null ? '' : v).trim();\nconst chave = v => { let d = String(v == null ? '' : v).replace(/\\D/g, ''); if (d.length >= 12 && d.startsWith('55')) d = d.slice(2); return d.length >= 10 ? d.slice(0, 2) + d.slice(-8) : ''; };\nconst fone = chave(b.sender?.phone_number || b.conversation?.meta?.sender?.phone_number);\nconst donos = t(row.dono_whatsapp).split(/[,;\\/]/).map(chave).filter(Boolean);\nconst ativo = (row.recursos || {}).assistente_dono === true && t(row.assistente_dono_ativa).toUpperCase() === 'SIM' && row._painel_aberto === true;\nconst eh = ativo && !!fone && donos.includes(fone);\nreturn [{ json: { dono: eh }, pairedItem: { item: 0 } }];\n"
       }
     },
     {
@@ -2098,7 +2098,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "const raw = $input.first().json || {};\nconst msgs = (raw.payload || raw.data?.payload || []).filter(m => m && !m.private && m.content).sort((a, b) => a.created_at - b.created_at);\nconst atual = $('Resolver mensagem').first().json.mensagem_final || '';\nlet hist = msgs.slice(-13).map(m => ({ de: m.message_type === 0 ? 'dono' : 'assistente', texto: String(m.content).slice(0, 800) }));\nif (hist.length && hist[hist.length - 1].de === 'dono') hist.pop();   // a mensagem atual vai à parte\nreturn [{ json: { corpo: { token: $('Ler cadastro').first().json.token_autoedicao, mensagem: atual, historico: hist.slice(-12) } } }];\n"
+        "jsCode": "const raw = $input.first().json || {};\nconst msgs = (raw.payload || raw.data?.payload || []).filter(m => m && !m.private && m.content).sort((a, b) => a.created_at - b.created_at);\nconst atual = $('Resolver mensagem').first().json.mensagem_final || '';\nlet hist = msgs.slice(-13).map(m => ({ de: m.message_type === 0 ? 'dono' : 'assistente', texto: String(m.content).slice(0, 800) }));\nif (hist.length && hist[hist.length - 1].de === 'dono') hist.pop();   // a mensagem atual vai à parte\n// DEC-148: a clínica vai pelo código (cliente_id) e por um código de uso único pedido ao banco no nó seguinte, nunca pelo token.\nreturn [{ json: { corpo: { cliente_id: String($('Ler cadastro').first().json.cliente_id || ''), mensagem: atual, historico: hist.slice(-12) } } }];\n"
       }
     },
     {
@@ -2116,7 +2116,7 @@
         "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/assistente-dono",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify($json.corpo) }}",
+        "jsonBody": "={{ JSON.stringify(Object.assign({}, $('Montar pedido do dono').first().json.corpo, { codigo: String($json.codigo || '') })) }}",
         "options": {
           "response": {
             "response": {
@@ -3022,6 +3022,29 @@
       ],
       "parameters": {
         "jsCode": "// A-03 (DEC-123): enquanto a retomada era redigida, a pessoa (ou a equipe) pode ter escrito. Só envia se a última mensagem\n// visível ainda for a mesma mensagem da IA reservada no \"Reservar retomada\".\nconst raw = $input.first().json;\nconst msgs = raw.payload || raw.data?.payload || (Array.isArray(raw) ? raw : []);\nconst todas = (msgs || []).filter(m => m && !m.private).sort((a, b) => a.created_at - b.created_at);\nconst ultima = todas[todas.length - 1];\nif (!ultima || ultima.id !== $('Precisa de follow-up?').first().json.ultima_id) return [];\nreturn [{ json: { mensagem: $('Validar follow-up').first().json.mensagem } }];"
+      }
+    },
+    {
+      "id": "7c4e15cb-a043-4895-9153-be5504eede84",
+      "name": "Pedir código (assistente do dono)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        336,
+        -176
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-148 (sql/062): código de uso único para o workflow 13 (3 minutos, preso a esta clínica e ao dono), pedido ao banco a\n-- cada mensagem do dono. Vale mesmo com o link antigo do painel desligado; o token do painel não passa por aqui.\nSELECT rx_painel_codigo_criar($1::text, 'dono', '13') AS codigo;",
+        "options": {
+          "queryReplacement": "={{ [ String($json.corpo.cliente_id || '') ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
       }
     }
   ],
@@ -4009,7 +4032,7 @@
       "main": [
         [
           {
-            "node": "Perguntar ao assistente do dono",
+            "node": "Pedir código (assistente do dono)",
             "type": "main",
             "index": 0
           }
@@ -4363,6 +4386,17 @@
         [
           {
             "node": "Enviar follow-up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir código (assistente do dono)": {
+      "main": [
+        [
+          {
+            "node": "Perguntar ao assistente do dono",
             "type": "main",
             "index": 0
           }

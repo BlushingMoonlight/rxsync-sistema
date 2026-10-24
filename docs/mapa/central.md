@@ -32,14 +32,16 @@ Marketing (prospecção), DEC-069 a DEC-079 e os Públicos, DEC-088 ([marketing]
   `rx_central_*`), `sql/028_central_entrada_telegram.sql` (entrada nova, DEC-062) e `sql/029_central_clientes.sql`
   (aba Clientes: recursos, liberações, cópia fixa do aceite, combinados, fila e foto do Asaas) e `sql/030_central_niveis.sql`
   (liga/desliga num toque, níveis de confirmação e chaves padrão, DEC-066 e DEC-067).
-- **Redesenho (DEC-068):** seções, navegação e o sistema de design "Âncora" estão em [central-design](central-design.md);
-  a página nova chega num PR do site depois do Merge e da publicação do `sql/030`.
+- **Redesenho (DEC-068):** seções, navegação e o sistema de design "Âncora" estão em [central-design](central-design.md).
+  A Central redesenhada está no ar (montada de `central/fonte/` pelo `central_montar.mjs` do site), com Análise ›
+  Métricas, o assistente ao lado (IA da Central), Marketing › Demonstrações, a ficha › Histórico do painel e o "Enviar
+  conversas" (N-44).
 - **Quem grava para a Central:** 01 (falhas), 02 (avisos), 41 (pedidos de demonstração), 05 (WhatsApp, GitHub, foto
   do dia); o 03 apaga no prazo.
 
 | Nº | Workflow | Dispara | Banco | Serviços externos |
 |---|---|---|---|---|
-| 04 | Sistema - Central do administrador | webhook `POST /central` (página da Central) | `rx_central`, `rx_central_preparar`, `rx_central_envio` | Telegram, chat particular do Jean (código de 6 dígitos, aviso de entrada, bloqueio, senha nova, chaves, edições); Resend (e-mail à clínica: links, suspensão, cancelamento); workflow 54 como sub-workflow (números de WhatsApp da prospecção: QR e situação); workflow 06 como sub-workflow (IA da Central) |
+| 04 | Sistema - Central do administrador | webhook `POST /central` (página da Central) | `rx_central`, `rx_central_preparar`, `rx_central_envio`, `rx_central_ia` (IA da Central e Métricas, `sql/061`) | Telegram, chat particular do Jean (código de 6 dígitos, aviso de entrada, bloqueio, senha nova, chaves, edições); Resend (e-mail à clínica: links, suspensão, cancelamento); workflow 54 como sub-workflow (números de WhatsApp da prospecção: QR e situação); workflow 06 como sub-workflow (IA da Central) |
 | 06 | Sistema - Assistente da Central | só pelo 04 (Executar outro workflow), com o número do pedido | `rx_central_ia_pegar`, `rx_central_ia_passo` (`sql/061`) | OpenAI (modelo do 10 e do 13), até 4 rodadas; não guarda execuções |
 | 05 | Sistema - Coleta da central | todo dia às 23h50 (foto); a cada 10 minutos (WhatsApp); webhook `POST /central-github` (Action) | `rx_central_foto_dia`, `rx_central_whatsapp_gravar`, `rx_central_github_gravar`, `config_segredos` (token de deploy) | Evolution API (só leitura do estado) |
 
@@ -163,8 +165,6 @@ manda a página para a tela de entrada; `desligada: true` + `chave` dizem que a 
 | `config` | sim | — | `chaves` (todas, com `valor`, `descricao`, `fase`, `so_por_sql`), `sessao`, `niveis` (a tabela de níveis de confirmação, DEC-066) e `prosp_motor` (sinal de vida do 52 e do 53 e o disparo segurado, `sql/035`, DEC-087) |
 | `ligar_chave` | sim | `chave`, `valor` (SIM ou NAO); num toque, sem CONFIRMAR (DEC-066) | `chave`, `antes`, `depois` (chave "só por SQL" é recusada) |
 | `sair`, `sair_todos` | sim | `sair`: `esquecer`, `lembranca` (esquece este aparelho) | `sair: true` (`sair_todos` esquece também todos os aparelhos lembrados) |
-| `aparelho_desafio` | sim | — (pede a senha das últimas 12 horas) | `desafio`, `rp_id`, `rp_nome`, `usuario_id`, `usuario_nome`; sem a senha recente, `pedir_senha: true` |
-| `aparelho_ativar` | sim | `credencial_id`, `client_data`, `authenticator_data`, `chave_publica` (conferidos no 04) | — (aviso no Telegram) |
 | `aparelho_esquecer` | sim | `id` | — (aviso no Telegram) |
 | `senha_reconfirmar` | sim | `senha` | — (a senha passa a contar como digitada agora, para o nível 3) |
 | `encerrar_sessao` | sim | `id` | — |
@@ -189,7 +189,7 @@ manda a página para a tela de entrada; `desligada: true` + `chave` dizem que a 
 | `aviso_destino_desligar` | sim | `cliente_id`, `confirmacao` | — |
 | `metricas` | sim | — (chave `tela_metricas`) | `dados`: `mrr` (mensal, anual parcelado e anual à vista ÷ 12), `pagantes_no_ar`, `ticket_medio`, `cancelamentos_mes`, `conversao_teste_90d`, `dias_ate_go_live_90d`, `custo_ia_mes` ("Custo de IA (Central e prospecção)", com o aviso de que o atendimento das clínicas não entra e o total de mensagens do atendimento no mês), `uso_ia_central_mes` (DEC-146) |
 | `assistente_perguntar` | sim | `texto` (até 500), `historico` (até 6 falas, cada uma até 1.000); chaves `assistente_politica` e `tela_assistente`; 100 por dia e 10 por minuto | `texto` (a resposta, mascarada), `propostas` (id, ação, resumo, nível, antes e depois limpos, nome do nível 3, vencimento) (DEC-145) |
-| `proposta_ver` | sim | `proposta_id` (só da mesma sessão) | `proposta` (com a `situacao`) |
+| `proposta_ver` | sim | `proposta_id` (só da mesma sessão) | `proposta` (com a `situacao`). Aceita pelo servidor e ainda sem botão na tela: fica para um "ver proposta" futuro (N-68, decisão do Jean de 24/10/2026) |
 | `proposta_confirmar` | sim | `proposta_id`, `confirmacao` e, no nível 3, `confirmacao_nome` | a resposta da ação, que roda pela `rx_central` como o botão; a proposta fica confirmada e o registro leva `via: assistente` |
 | `proposta_descartar` | sim | `proposta_id` | — (a proposta fica descartada e registrada) |
 | `desfazer` | sim | `registro_id`, `confirmacao` | — (desfaz `editar_limites`, `chave_api_criar` e as edições de cadastro e liberações da fase 4) |
@@ -267,18 +267,19 @@ ele só liga o que estava desligado, uma vez só, e nunca desliga nada.
 | `editar_chaves_api`, `editar_avisos_eventos` | NAO | 3 | sim (um toque) |
 | `tela_agregados_pacientes` | NAO | 2 | **não**: só por SQL num PR, depois da análise jurídica (DEC-057); a Central recusa (cenário `04_ligar_chave_agregados`) |
 | `cobranca_teste_cliente` | vazio | 4 | não pela "ligar_chave": só por `cobranca_teste_definir` |
-| `asaas_ambiente` | sandbox | — | não: muda no PR que sair do sandbox (#66) |
+| `asaas_ambiente` | sandbox | — | não: só por SQL. Desde o `sql/062` (#66, preparo), é dela que vem o endereço do Asaas da RXSync (`rx_asaas_api`, nos workflows 24, 25, 30 e 31); a troca para `producao` vai junto com a chave de produção (J-03) |
 | `tela_prospeccao`, `editar_prospeccao`, `editar_numeros_prospeccao` | NAO | 5 | sim (um toque) |
 | `prosp_busca`, `prosp_ia` | NAO | 5 | ligar = nível 2; desligar = um toque |
 | `prosp_disparo` | NAO | 5 | ligar = nível 3 ("Disparo de prospecção") e só com `prosp_politica_v10` e `prosp_balanceamento` = SIM (DEC-072); desligar = um toque. Ligado, só sai mensagem com o 52 e o 53 rodando (sinal de vida, DEC-083) |
 | `prosp_politica_v10`, `prosp_balanceamento` | **SIM** desde o `sql/034` (15/10/2026: Política v10 publicada e teste de balanceamento assinado, DEC-083) | 5 | **não**: só por SQL num PR |
 | `tela_demonstracoes`, `editar_demonstracoes` | NAO (`sql/056`) | 5 | sim (um toque) |
-| `painel_link_antigo` | SIM (`sql/060`) | 2 | um toque (ligar e desligar). Desligada (DEC-137, #139), o link antigo do painel (`autoedicao.html?t=`) não abre mais: a `rx_painel_token` recusa o token do link e só a sessão (e-mail e senha) vale. Desligue quando as clínicas que ainda usam o link tiverem criado a senha (J-23) |
+| `painel_link_antigo` | SIM (`sql/060`) | 2 | um toque (ligar e desligar). Desligada (DEC-137, #139), o link antigo do painel (`autoedicao.html?t=`) não abre mais: a `rx_painel_token` recusa o token do link e só a sessão (e-mail e senha) vale; o assistente do dono pelo WhatsApp e a API continuam, com o código de uso único (DEC-148). Desligue quando as clínicas que ainda usam o link tiverem criado a senha (J-23) |
 | `demo_links` | NAO (`sql/056`) | 5 | ligar = nível 2 e só com `demo_politica_v17` = SIM (DEC-125); desligar = um toque. Desligada, todo link de demonstração mostra "não está mais ativo" |
 | `demo_politica_v17` | NAO (`sql/056`); **SIM** desde o `sql/057` (Política v17 publicada e teste de balanceamento aprovado, DEC-125) | 5 | **não**: só por SQL num PR |
 | `assistente_politica` | **SIM** (`sql/061`: a Política v18 declara a IA da Central, DEC-144) | 6 | **não**: só por SQL num PR |
 | `tela_assistente` | NAO (`sql/061`) | 6 | ligar = nível 2 e só com `assistente_politica` = SIM (DEC-145, J-38); desligar = um toque. Desligada, a IA da Central recusa tudo |
 | `tela_metricas` | NAO (`sql/061`) | 6 | sim (um toque) (DEC-146) |
+| `chatwoot_contatos_antigos` | NAO (`sql/062`) | 2 | um toque (aparece em "Só por PR (SQL)", com o botão). Com NAO, o 03 só conta os contatos sem conversa que sobraram das clínicas que já saíram e manda o número ao Telegram; ligada, o 03 avisa e só começa a apagar na limpeza do dia seguinte, sempre com as proteções (N-33, DEC-149) |
 | `prosp_politica_sugestoes` | NAO (`sql/043`) | 4 | **não**: só por SQL num PR, depois da revisão do balanceamento de 18/10/2026 assinada (DEC-098). Com NAO, "Sugerir melhorias" é recusado |
 
 ## Tipos de aviso (`central_avisos.tipo`)
@@ -289,9 +290,9 @@ O 02 reconhece o tipo pelo começo do aviso (lista fixa no nó **Resumir aviso (
 | Categoria | Tipos |
 |---|---|
 | vendas | `cadastro_teste`, `contratacao_nova`, `mini_teste_comecou`, `mini_teste_terminou`, `pedido_demonstracao`, `pedido_demonstracao_nao_gravado`; demonstração por link (`sql/056`, mandados pelo 43, DEC-125, com a clínica e o DEM-N): `demo_aberta`, `demo_conversar`, `demo_escopo` (com nome em Análise › Avisos e em Hoje desde o `rxsync` #68); prospecção (`sql/032`, mandados pelo 54): `prosp_numero_caiu`, `prosp_numero_conectado`, `prosp_token_aceito`, `prosp_token_recusado`, `prosp_busca`, `prosp_conjunto_pausado`, `prosp_regra`, `prosp_saiu`, `prosp_interesse`, `prosp_quer_contratar`, `prosp_recusou`, `prosp_respondeu`, `prosp_cliente`, `prosp_cadastro`, `prosp_com_voce`, `prosp_resumo_do_dia` (com nome em Análise › Avisos e em Hoje, PR 3) |
-| clientes | `onboarding_enviado`, `onboarding_concluido`, `no_ar`, `teste_ambiente_criado`, `teste_fim_proximo`, `teste_encerrado`, `teste_virou_contrato`, `pago_na_implantacao`, `teste_parado` |
-| alertas | `aviso_equipe_nao_chegou`, `franquia_100`, `franquia_80`, `integracao_agenda`, `assistente_dono_falhou`, `whatsapp_caiu`, `whatsapp_voltou`, `aviso_evento_nao_entregue`, `mini_teste_teto`, `copia_n8n_parada` |
-| financeiro | `cobranca_criada`, `cobranca_faltam_dados`, `cobranca_incompleta`, `pagamento_confirmado`, `mensalidade_recebida`, `taxa_recebida`, `atraso_na_implantacao`, `pagamento_atrasado`, `pagamento_nao_identificado`, `nota_fiscal_erro`, `reativado_apos_atraso`, `valor_divergente`, `aviso_suspensao`, `suspenso`, `reativado`, `atraso_30_dias`, `contrato_encerrado`, `valor_atualizado`, `resumo_do_dia`, `troca_de_plano`, `teste_encerrado_pelo_cliente`, `pedido_cancelamento`, `cancelamento_agendado`, `cancelamento_desfeito`, `teste_quer_pagar`, `pedido_assinatura` |
+| clientes | `onboarding_enviado`, `onboarding_concluido`, `no_ar`, `teste_ambiente_criado`, `teste_fim_proximo`, `teste_encerrado`, `teste_virou_contrato`, `pago_na_implantacao`, `teste_parado`; desde o PR B da #191 (N-55): `link_conexao_nao_saiu`, `encerramento_adiado`, `contrato_sem_pagamento`, `contrato_parado`, `conversas_enviadas`, `conversas_falhou`, `contatos_chatwoot_ficaram`, `contatos_antigos` |
+| alertas | `aviso_equipe_nao_chegou`, `franquia_100`, `franquia_80`, `integracao_agenda`, `assistente_dono_falhou`, `whatsapp_caiu`, `whatsapp_voltou`, `aviso_evento_nao_entregue`, `mini_teste_teto`, `copia_n8n_parada`, `deploy_recusado`, `github_recusado`, `aviso_perdido`; desde o PR B da #191 (N-55): `deploy_sem_prova`, `limpeza_falhou`, `coleta_recusada`, `lembrete_nao_saiu`, `reenvio_sem_ip` |
+| financeiro | `cobranca_criada`, `cobranca_faltam_dados`, `cobranca_incompleta`, `pagamento_confirmado`, `mensalidade_recebida`, `taxa_recebida`, `atraso_na_implantacao`, `pagamento_atrasado`, `pagamento_nao_identificado`, `nota_fiscal_erro`, `reativado_apos_atraso`, `valor_divergente`, `aviso_suspensao`, `suspenso`, `reativado`, `atraso_30_dias`, `contrato_encerrado`, `valor_atualizado`, `resumo_do_dia`, `troca_de_plano`, `teste_encerrado_pelo_cliente`, `pedido_cancelamento`, `cancelamento_agendado`, `cancelamento_desfeito`, `teste_quer_pagar`, `pedido_assinatura` ; desde o PR B da #191 (N-55): `valor_nao_atualizado`, `recancelado`, `recancelamento_falhou`, `pedido_asaas_falhou`, `pago_em_dobro` |
 | suporte | `ajuda_agenda`, `email_recebido` |
 | painel | `painel_movimento` |
 | sistema | `exclusao_amanha`, `exclusao_falhou`, `dados_apagados` |
@@ -427,3 +428,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-146](../decisoes.md#dec-146) · Análise › Métricas: as 8 métricas, o MRR com o anual à vista dividido por 12 e o "Custo de IA (Central e prospecção)"
 - [DEC-147](../decisoes.md#dec-147) · Ficha da clínica: a pausa feita pelo painel e os envios das conversas; "fora da saúde" no filtro e no lote dos públicos
 - [DEC-125](../decisoes.md#dec-125) · Demonstração por link: uma demonstração genérica com o nome da clínica, o uso registrado e o Telegram com a clínica
+- [DEC-149](../decisoes.md#dec-149) · Contatos do Chatwoot de quem sai: apagados com proteções; os antigos, só com a chave `chatwoot_contatos_antigos` ligada pelo Jean

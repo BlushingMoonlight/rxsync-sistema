@@ -1,0 +1,31 @@
+{
+  "inicio": "Falha em workflow",
+  "ate": "Montar aviso",
+  "_sobre": "Workflow 01 (N-60): um \"Parar com erro\" escrito por nós (como o do 06) continua mostrando o detalhe, com números longos e e-mails mascarados.",
+  "itens": [
+    {
+      "workflow": {
+        "name": "06 - Sistema - Assistente da Central"
+      },
+      "execution": {
+        "id": "78",
+        "lastNodeExecuted": "Parar com alerta (assistente)",
+        "error": {
+          "name": "NodeOperationError",
+          "message": "Assistente da Central (06) não respondeu: pedido 123456789 de ana@exemplo.test",
+          "node": {
+            "type": "n8n-nodes-base.stopAndError"
+          }
+        }
+      }
+    }
+  ],
+  "_espera": [
+    "Erro: NodeOperationError",
+    "Detalhe: Assistente da Central (06) não respondeu: pedido •••• de [e-mail]"
+  ],
+  "_nao_espera": [
+    "123456789",
+    "ana@exemplo.test"
+  ]
+}

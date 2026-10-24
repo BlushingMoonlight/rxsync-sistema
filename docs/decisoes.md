@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-148**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-150**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -101,7 +101,7 @@ correspondente.
 | [DEC-134](#dec-134) | Dados pessoais fora do Telegram e os prazos que faltavam (limpezas que avisam, equipe, exclusões, chat do site, demo e execuções do n8n) | vigente | — |
 | [DEC-135](#dec-135) | Site: teto de chamadas à IA no mini teste, limites com trava, aviso do formulário só dentro do limite e limites do registro da demonstração | vigente | — |
 | [DEC-136](#dec-136) | Painel: pausar e retomar a assistente (dono e equipe) e os acessos recentes; a Central vê o histórico com o IP | vigente | #183, #184 |
-| [DEC-137](#dec-137) | Painel: o fim do link antigo (`?t=`) por uma chave na Central, `painel_link_antigo` | vigente | #139 |
+| [DEC-137](#dec-137) | Painel: o fim do link antigo (`?t=`) por uma chave na Central, `painel_link_antigo` | vigente (corrigida pela DEC-148) | #139 |
 | [DEC-138](#dec-138) | `/email-recebido` (41): a assinatura do Resend conferida no banco, como a do Chatwoot | vigente | #71 |
 | [DEC-139](#dec-139) | Clientes e painel: um aviso por formulário e go-live, e-mails que falham avisam, e-mail e telefones conferidos, IP pelo proxy e limites com trava | vigente | #160 |
 | [DEC-140](#dec-140) | Regras repetidas: nome com acento continua (P5), intervalo de 90 s num lugar só e as cópias conferidas pelo `verificar.mjs` | vigente | #82 |
@@ -112,6 +112,8 @@ correspondente.
 | [DEC-145](#dec-145) | IA da Central: o banco conduz a conversa e roda as ferramentas, filtro do "nunca" na leitura e na proposta, nada muda sem o Confirmar | vigente | #186 |
 | [DEC-146](#dec-146) | Análise › Métricas: as 8 métricas, o MRR com o anual à vista dividido por 12 e o "Custo de IA (Central e prospecção)" | vigente | — |
 | [DEC-147](#dec-147) | Ficha da clínica na Central: a pausa feita pelo painel e os envios das conversas; "fora da saúde" no filtro e no lote dos públicos | vigente | N-23, N-27 |
+| [DEC-148](#dec-148) | Entre os workflows, um código de uso único pedido ao banco (10 → 13, ferramentas do 13 → 24, 26 → 24); a IA nunca escolhe a clínica; sai a entrada "ações" do 13 | vigente | N-52 |
+| [DEC-149](#dec-149) | Contatos do Chatwoot: saem com a clínica que sai, menos os protegidos; os que sobraram de antes, só com o "pode" do Jean | vigente | N-33 |
 | **Documentos legais, preços e projetos** | | | |
 | [DEC-047](#dec-047) | Como mudar a Política e os Termos | vigente (completada pela DEC-107) | L1, L2, L3, A13 |
 | [DEC-107](#dec-107) | Termos novos para quem já é cliente: aceite no painel, com data e IP | vigente (completada pela DEC-113) | #74 |
@@ -1429,7 +1431,7 @@ Onde foi parar cada código usado antes deste registro.
   - os 38 pontos que conferiam o nome do plano (33 nos workflows 10, 11, 13, 14, 24 e 28 e 5 nas funções
     `rx_modo_medicos`, `rx_api_chave_criar`, `rx_api_autorizar`, `rx_aviso_destino_definir` e `rx_aviso_ligado`)
     passam a perguntar à `rx_recursos` (ou à `rx_plano_enterprise`). **Sem liberação, nada muda para nenhuma
-    clínica**: provado por `scripts/cenarios/recursos_antes_depois.mjs` (22 clínicas de teste, versão antiga × nova);
+    clínica**: provado por `scripts/historico/recursos_antes_depois.mjs` (guardado como registro, N-64) (22 clínicas de teste, versão antiga × nova);
   - os recursos do Enterprise (API, avisos de eventos, envio de mensagens) **nunca** são liberados: para isso,
     troca-se o plano (decisão D do Jean);
   - o botão `func_*` de cada recurso continua valendo por cima (recurso liberado + botão ligado);
@@ -3226,7 +3228,9 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Por quê:** a #139 esperava um PR só para o dia em que as duas clínicas criassem a senha; com a chave, o Jean decide
   o dia sem precisar de outro PR (pergunta 14).
 - **Descartado:** tirar o `?t=` já (as clínicas sem senha ficariam sem painel); um prazo fixo no código.
-- **Situação:** vigente. Completa a DEC-097.
+- **Situação:** vigente. Completa a DEC-097. **Corrigida pela DEC-148:** a frase "os workflows 10, 13 (WhatsApp) e 26
+  leem o token interno no banco e não mudam" estava errada (eles passavam pelo token e paravam com a chave em NAO, N-52);
+  desde a DEC-148, eles usam um código de uso único, que não depende da chave.
 - **Código antigo:** —
 - **Origem:** #139 (item 1; o item 2, a reserva do link de pagamento, continua na Issue); respostas do Jean de 22/10/2026
   (pergunta 14). PR 1 de 22/10/2026.
@@ -3468,6 +3472,72 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** N-23, N-27
 - **Origem:** [cruzamento de 22/10](auditorias/2026-10-22-cruzamento.md); `sql/061`.
 - **Mapa:** [central](mapa/central.md), [marketing](mapa/marketing.md)
+
+---
+
+### DEC-148
+**Entre os workflows, um código de uso único pedido ao banco; a IA nunca escolhe a clínica; sai a entrada "ações" do 13**
+- **Data:** 24/10/2026.
+- **Decisão (`sql/062`, workflows 10, 13, 24 e 26):**
+  - quando o 10 passa a pergunta do dono ao 13, quando uma ferramenta do assistente do dono (13) chama o painel (24) e
+    quando a API do Enterprise (26) chama o painel (24), quem chama pede antes um código ao banco
+    (`rx_painel_codigo_criar`): vale uma vez só, por 3 minutos, preso à clínica, a quem chama (dono ou api) e a quem
+    recebe (13 ou 24). O banco guarda só o resumo (SHA-256), na tabela `painel_codigos`. O 13 e o 24 aceitam o código
+    (`rx_painel_cliente`, `rx_painel_codigo_usar`) com a chave `painel_link_antigo` ligada ou desligada;
+  - o código e a clínica nunca passam pela IA: nenhum `$fromAI` neles, nem no prompt. As 15 ferramentas do 13 chamam a
+    "Ferramenta do assistente" do próprio 13 (por dentro do n8n; só o 13 pode chamar), com a ação fixa e a clínica do
+    "Achar cliente"; ela confere o pedido, pede o código e chama o 24. Nas leituras, só os campos de cada uma seguem;
+  - o 10, o 13 e o 26 não leem mais o token do painel (`token_autoedicao`), nem na linha inteira do cadastro, que vem
+    pela `rx_cadastro_sem_token`;
+  - sai a entrada "ações" do 13 pela internet (`/webhook/assistente-dono-acao`), que só o próprio 13 usava;
+  - o `verificar.mjs` recusa: `$fromAI` na clínica, no código, no token ou na sessão; o token do painel no 10, no 13 e no
+    26; a ferramenta do 13 com a clínica de outro lugar; o 10, o 13 e o 26 sem o código; a "Ferramenta do assistente"
+    com duas saídas ao mesmo tempo ou com resposta de webhook (o último nó é a resposta).
+- **Por quê:** com a chave `painel_link_antigo` em NAO, o token deixa de valer, e o dono pelo WhatsApp e a API do
+  Enterprise parariam (N-52, auditoria de 23/10/2026). O plano A (chamar o 24 por dentro do n8n) foi testado num n8n
+  2.44.6: o sub-workflow devolve a entrada do nó de resposta, não a resposta, e o 24 tem 14 respostas e vários caminhos
+  em paralelo. O Jean escolheu o plano B (o código pelos webhooks de hoje) em 24/10/2026, com os requisitos acima.
+- **Descartado:** chamar o 24 por dentro do n8n, refazendo o fim de cada caminho (frágil); deixar o token passar entre
+  os workflows; um código que vale várias vezes.
+- **Situação:** vigente. Corrige a DEC-137 (o trecho sobre o 10, o 13 e o 26). Com este PR no ar, o Jean pode desligar
+  a chave `painel_link_antigo` (J-23) quando as clínicas tiverem criado a senha.
+- **Código antigo:** N-52
+- **Origem:** [auditoria de 23/10/2026](auditorias/2026-10-23-auditoria-completa.md) (#189); plano do PR B da #191;
+  decisão do Jean de 24/10/2026; `sql/062`.
+- **Mapa:** [atendimento](mapa/atendimento.md), [clientes](mapa/clientes.md), [painel](mapa/painel.md),
+  [banco](mapa/banco.md)
+
+---
+
+### DEC-149
+**Contatos do Chatwoot: saem com a clínica que sai, menos os protegidos; os que sobraram de antes, só com o "pode" do Jean**
+- **Data:** 24/10/2026.
+- **Decisão:**
+  - no fim do teste ou do contrato, o 25 e o 31 apagam, junto com a instância e a caixa, os contatos da clínica no
+    Chatwoot (os que só têm conversa na caixa dela). Nunca apagam um contato cujo telefone (DDD + 8 finais) seja de
+    paciente de outra clínica que ainda não teve os dados apagados, nem um número de clínica (telefone, WhatsApp,
+    reserva, urgência, alerta, dono e equipe), inclusive da própria clínica que sai (`rx_chatwoot_contatos_filtrar`,
+    `sql/062`). Contato que não saiu vira aviso em Clientes;
+  - os contatos sem nenhuma conversa que sobraram das clínicas que já saíram (e os do chat do site) ficam com o 03, pela
+    chave `chatwoot_contatos_antigos`, que começa **NAO**: o 03 só conta, até 300 por dia, e manda ao Telegram uma vez
+    quantos poderiam sair e quantos ficariam de fora por serem protegidos (paciente de outra clínica; dono, equipe ou
+    número de clínica). Nada é apagado sem o "pode" do Jean (ligar a chave em Central › Ajustes). Ligada, o 03 avisa e
+    só começa a apagar na limpeza do dia seguinte (20 horas depois), para dar tempo de desligar; termina com um aviso.
+- **Por quê:** a Política (seção 8) e os Termos (19) prometem apagar os dados no fim; os contatos (nome e telefone de
+  pacientes) ficavam no Chatwoot (N-33, auditoria de 23/10/2026). As proteções e a chave foram pedidas pelo Jean na
+  revisão do plano do PR B (24/10/2026): o mesmo telefone pode ser paciente de duas clínicas, e um apagão errado no
+  Chatwoot não tem volta.
+- **Descartado:** apagar os antigos de uma vez, sem contagem; apagar também os contatos com conversa em outra caixa.
+- **Situação:** vigente. A chave dos antigos está em NAO. **Completada na revisão de 24/10/2026:** antes de apagar
+  qualquer contato, o 25, o 31 e o 03 conferem no Chatwoot (`/api/v1/profile`) que o `chatwoot_token` é de um
+  administrador da conta. Se não for, ou se a conferência falhar, nada é apagado (o 03 só conta) e o Telegram avisa:
+  com um token sem acesso a todas as caixas, a lista de conversas de um contato vem incompleta, e um contato com
+  conversa pareceria sem conversa.
+- **Código antigo:** N-33
+- **Origem:** [auditoria de 23/10/2026](auditorias/2026-10-23-auditoria-completa.md) (#189); plano do PR B da #191;
+  `sql/062`; workflows 03, 25 e 31.
+- **Mapa:** [sistema](mapa/sistema.md), [clientes](mapa/clientes.md), [financeiro](mapa/financeiro.md),
+  [central](mapa/central.md), [banco](mapa/banco.md)
 
 ---
 

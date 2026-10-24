@@ -136,6 +136,12 @@ bioimpedância há 29 dias. Próximo retorno daqui a 6 dias, às 14h. Os outros 
 13. **Cobrança:** "(nunca em reais)" no manual e "o excedente entra na cobrança do mês" no consumo e no Registro da IA soavam estranhos para o médico; o último passo do fluxograma do consumo ("Cobrado à parte…") não era uma etapa. Agora fica só a frase do consumo (DEC-127) e o `verificar_site.mjs` barra "nunca em reais", "excedente" e "entra na cobrança".
 14. **Textos desatualizados depois do #74:** o assistente do app dizia que a pergunta ia "para o registro de uso da demonstração" (agora: Registro da IA e créditos); o item 48 do escopo citava só 5 fluxogramas (agora os 8); os itens 14 e 16 prometiam "nota" e "frequência", que a demo não tem.
 
+## Furo encontrado e corrigido (PR A da #191, `rxsync` #78)
+
+1. **"Abrir Água" (e os outros botões do assistente que abrem uma folha):** o botão troca de aba e abre a folha por
+   cima. Com a animação de troca de tela (Safari e Chrome), a aba nova era montada depois e apagava a folha. Agora a
+   folha só abre quando a aba nova já está na tela. O teste de tela do assistente confere isso em todo PR do site.
+
 ## Pontos de atenção
 
 - **Política:** o "Quero conversar" saiu da demonstração (`rxsync` #72). A Política v17 ainda cita o recado do "Quero conversar" como algo que pode ser enviado. Não há dado novo; a Política só descreve uma possibilidade a mais. Ajustar o texto na próxima versão da Política, com a sua aprovação.

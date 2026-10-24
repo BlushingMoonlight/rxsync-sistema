@@ -1,0 +1,32 @@
+{
+  "_sobre": "Workflow 10 (N-53): documento (PDF) com endereço de domínio parecido. Esperado: ignorado, sem leitura.",
+  "inicio": "Detectar áudio",
+  "itens": [
+    {}
+  ],
+  "ate": "Detectar áudio",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "content": "",
+          "attachments": [
+            {
+              "file_type": "file",
+              "data_url": "https://app.rxsync.com.br.exemplo.test/rails/active_storage/blobs/x/doc.pdf",
+              "extension": "pdf",
+              "file_size": 1000
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"temDoc\":false",
+    "\"anexoIgnorado\":true"
+  ],
+  "_nao_espera": [
+    "\"docUrl\""
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "_sobre": "Workflow 24 (#66, sql/062): com a central_config.asaas_ambiente = producao, o \"Achar pelo token\" usa o endereço de produção do Asaas da RXSync (vindo do banco) nos dados da assinatura. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE central_config SET valor = 'producao' WHERE chave = 'asaas_ambiente'\")",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "abrir",
+        "token": "PAGGESTAOPAGGESTAOPAGGESTAO1",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "abrir",
+          "token": "PAGGESTAOPAGGESTAOPAGGESTAO1",
+          "dados": {}
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026"
+        }
+      }
+    ]
+  },
+  "ate": "Achar pelo token",
+  "_espera": [
+    "\"api\":\"https://api.asaas.com/v3\""
+  ],
+  "_nao_espera": [
+    "api-sandbox"
+  ]
+}

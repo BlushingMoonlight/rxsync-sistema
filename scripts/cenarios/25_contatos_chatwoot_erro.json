@@ -1,0 +1,121 @@
+{
+  "_sobre": "Workflow 25 (N-33, DEC-149): o Chatwoot falha no meio da lista (as conversas de um contato não vêm). Esperado: nenhum contato é apagado, o Telegram avisa e a saída da clínica segue (a caixa é apagada). (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('chatwoot_token', 'token-de-teste') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor; INSERT INTO cadastro (cliente_id, email, status, ativo, dono_whatsapp) VALUES ('CLI-OUTRA', 'outra@clinica.test', 'Ativo', 'SIM', '5541999990004'), ('CLI-SAI', 'sai@clinica.test', 'Cancelado', 'NAO', ''); INSERT INTO pacientes (paciente_id, cliente_id, telefone, nome) VALUES ('P-OUT1', 'CLI-OUTRA', '41999990003', 'Paciente Outra')\")",
+  "inicio": "Ler token do Chatwoot (contatos)",
+  "itens": [
+    {
+      "cliente_id": "CLI-SAI",
+      "inbox_whatsapp": "55",
+      "inbox_teste": ""
+    }
+  ],
+  "fixos": {
+    "Classificar": [
+      {
+        "cliente_id": "CLI-SAI",
+        "inbox_whatsapp": "55",
+        "inbox_teste": ""
+      }
+    ]
+  },
+  "ate": "Notificar (contatos do Chatwoot)",
+  "http": {
+    "GET /api/v1/accounts/1/conversations?inbox_id=55&status=all&page=1": {
+      "statusCode": 200,
+      "body": {
+        "data": {
+          "payload": [
+            {
+              "meta": {
+                "sender": {
+                  "id": 101,
+                  "phone_number": "+5541999990001"
+                }
+              }
+            },
+            {
+              "meta": {
+                "sender": {
+                  "id": 102,
+                  "phone_number": "+5541999990002"
+                }
+              }
+            },
+            {
+              "meta": {
+                "sender": {
+                  "id": 103,
+                  "phone_number": "+5541999990003"
+                }
+              }
+            },
+            {
+              "meta": {
+                "sender": {
+                  "id": 104,
+                  "phone_number": "+5541999990004"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "GET /api/v1/accounts/1/conversations?inbox_id=55&status=all&page=2": {
+      "statusCode": 200,
+      "body": {
+        "data": {
+          "payload": []
+        }
+      }
+    },
+    "GET /api/v1/accounts/1/contacts/101/conversations": {
+      "statusCode": 200,
+      "body": {
+        "payload": [
+          {
+            "inbox_id": 55
+          }
+        ]
+      }
+    },
+    "GET /api/v1/accounts/1/contacts/102/conversations": {
+      "statusCode": 200,
+      "body": {
+        "payload": [
+          {
+            "inbox_id": 55
+          },
+          {
+            "inbox_id": 77
+          }
+        ]
+      }
+    },
+    "GET /api/v1/accounts/1/contacts/103/conversations": {
+      "statusCode": 500,
+      "body": {}
+    },
+    "GET /api/v1/accounts/1/contacts/104/conversations": {
+      "statusCode": 200,
+      "body": {
+        "payload": [
+          {
+            "inbox_id": 55
+          }
+        ]
+      }
+    },
+    "DELETE /api/v1/accounts/1/contacts/101": {
+      "statusCode": 200,
+      "body": {}
+    }
+  },
+  "_espera": [
+    "Notificar (contatos do Chatwoot)",
+    "POST https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+    "DELETE https://app.rxsync.com.br/api/v1/accounts/1/inboxes/55"
+  ],
+  "_nao_espera": [
+    "DELETE https://app.rxsync.com.br/api/v1/accounts/1/contacts/"
+  ]
+}

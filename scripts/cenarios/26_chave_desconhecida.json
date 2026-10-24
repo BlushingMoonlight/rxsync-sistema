@@ -1,0 +1,26 @@
+{
+  "_sobre": "Workflow 26 (N-50): chave no formato certo, mas que não existe. Esperado: recusa (erro \"chave\"), sem dado de paciente. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, plano, status, ativo) VALUES ('ENT-1', 'ent1@clinica.test', 'Enterprise', 'Ativo', 'SIM'), ('ENT-G', 'entg@clinica.test', 'Gestao', 'Ativo', 'SIM'), ('OUTRA-1', 'outra1@clinica.test', 'Gestao', 'Ativo', 'SIM'); INSERT INTO api_chaves (cliente_id, prefixo, hash, nome) VALUES ('ENT-1', left('rx_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 10), encode(sha256(convert_to('rx_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'UTF8')), 'hex'), 'teste'); INSERT INTO pacientes (paciente_id, cliente_id, telefone, nome) VALUES ('P-ENT1', 'ENT-1', '41999990011', 'Paciente Enterprise'), ('P-OUT9', 'OUTRA-1', '41999990011', 'Paciente de Outra Clinica')\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "paciente_consultar",
+        "dados": {
+          "telefone": "41999990011"
+        }
+      },
+      "headers": {
+        "authorization": "Bearer rx_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    }
+  ],
+  "ate": "Responder",
+  "_espera": [
+    "Conferir chave",
+    "\"erro\":\"chave\""
+  ],
+  "_nao_espera": [
+    "Paciente Enterprise",
+    "Consultar paciente"
+  ]
+}

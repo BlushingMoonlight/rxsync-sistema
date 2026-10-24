@@ -1,0 +1,74 @@
+{
+  "_sobre": "Workflow 32 (F-07, DEC-120, sql/053; N-50): dois pedidos ao mesmo tempo para a mesma consulta. O primeiro (feito no \"antes\", direto no banco) reservou a consulta 9606 e está criando o link no Asaas da clínica; este, o segundo, fica de fora. Esperado: nenhum link novo é criado (nada de POST /paymentLinks) e a lista volta sem link na 9606. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -f scripts/cenarios/32_asaas_dados.sql -c \"SELECT rx_pagamento_reservar('pag-ges', 9606)\")",
+  "inicio": "Pedido do workflow 10",
+  "itens": [
+    {
+      "cliente_id": "pag-ges",
+      "lista": [
+        {
+          "id": 9606,
+          "modo": "asaas",
+          "link": null,
+          "valor": 1
+        },
+        {
+          "id": 9601,
+          "modo": "asaas",
+          "link": null,
+          "valor": 1
+        },
+        {
+          "id": 9602,
+          "modo": "fixo",
+          "link": "https://pague.exemplo.com/x"
+        }
+      ]
+    }
+  ],
+  "fixos": {
+    "Pedido do workflow 10": [
+      {
+        "cliente_id": "pag-ges",
+        "lista": [
+          {
+            "id": 9606,
+            "modo": "asaas",
+            "link": null,
+            "valor": 1
+          },
+          {
+            "id": 9601,
+            "modo": "asaas",
+            "link": null,
+            "valor": 1
+          },
+          {
+            "id": 9602,
+            "modo": "fixo",
+            "link": "https://pague.exemplo.com/x"
+          }
+        ]
+      }
+    ]
+  },
+  "ate": "Devolver lista (cobrança)",
+  "http": {
+    "POST /paymentLinks": {
+      "statusCode": 200,
+      "body": {
+        "id": "lnk_novo",
+        "url": "https://sandbox.asaas.com/c/novo",
+        "name": "Consulta"
+      }
+    }
+  },
+  "_espera": [
+    "Devolver lista (cobrança)"
+  ],
+  "_nao_espera": [
+    "POST https://api-sandbox.asaas.com/v3/paymentLinks",
+    "lnk_novo",
+    "https://sandbox.asaas.com/c/novo"
+  ],
+  "_depois_sql": "SELECT agendamento_id, valor, situacao FROM pagamentos_consulta WHERE link_id = 'lnk_novo'"
+}

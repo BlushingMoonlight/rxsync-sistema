@@ -1,8 +1,8 @@
 # RXSync como operadora (RASCUNHO)
 
 Operações com dados de **pacientes e potenciais pacientes** das clínicas. A clínica é a controladora: decide, responde
-pela base legal e atende os pedidos dos pacientes. A RXSync trata só conforme as instruções do Anexo II dos Termos v3
-(item 1). Ver o [README](README.md) para o que é este documento.
+pela base legal e atende os pedidos dos pacientes. A RXSync trata só conforme as instruções do Anexo II dos Termos v6
+(item 1). Revisto em 24/10/2026 (PR B da #191, N-41) contra o código e a Política v18. Ver o [README](README.md) para o que é este documento.
 
 **Em todas as operações abaixo:**
 - **Controladora:** a clínica.
@@ -16,9 +16,9 @@ Suboperadores (Anexo II, item 9) × o que o código usa:
 | Suboperador | Para quê | Onde | No código |
 |---|---|---|---|
 | Hostinger | hospedagem da plataforma e dos bancos | Brasil (São Paulo, conferido em 22/10/2026, #105) | n8n, Postgres, Chatwoot (`app.rxsync.com.br`), Evolution (`api.rxsync.com.br`) |
-| OpenAI | respostas, transcrição de áudio, leitura de fotos e PDFs | exterior | workflows 10, 13 e 40 |
+| OpenAI | respostas, transcrição de áudio, leitura de fotos e PDFs; a IA da Central (sem dado de paciente, DEC-145) | exterior | workflows 10, 13 e 40; 06 |
 | Meta (WhatsApp) | canal de mensagens | exterior | **via Evolution API em modo não oficial (Baileys)**, sem contrato com a Meta (DEC-029, #104) |
-| Resend | e-mails à clínica | exterior | só dados da clínica, não de pacientes |
+| Resend | e-mails à clínica; o arquivo das conversas no fim do contrato; os e-mails que chegam a contato@ | exterior | **com dado de paciente** em dois casos: o CSV das conversas que o 31 manda ao e-mail do cadastro (O12, DEC-131) e os e-mails recebidos pelo 41, que podem citar pacientes |
 | Telegram | avisos internos; nome, telefone e motivo do paciente quando falha o aviso de urgência | exterior | workflow 02 |
 | Sistema de gestão da clínica / sistema Enterprise | agendamento; no Enterprise, API e avisos | conforme a clínica | Reservio (workflow 12); API (26 a 28) |
 
@@ -40,11 +40,15 @@ Chatwoot e Evolution são instalações próprias da RXSync na Hostinger, não f
   - OpenAI: o conteúdo necessário para cada resposta;
   - execuções do n8n com erro, por 7 dias (#98; Política v18, seção 8).
 - **Prazo:** Política: conversas enquanto durar o contrato. Código: no fim do teste ou do contrato, os workflows 25 e
-  31 apagam a caixa de entrada no Chatwoot e a instância na Evolution. **A conferir:** se os **contatos** do Chatwoot
-  (nome e telefone, que ficam no nível da conta) também saem.
+  31 apagam a caixa de entrada no Chatwoot, a instância na Evolution e, desde o PR B da #191, os **contatos** da
+  clínica no Chatwoot (nome e telefone), menos os protegidos: o telefone que também é paciente de outra clínica ativa,
+  do dono, da equipe ou de outro número do cadastro (DEC-149). Os contatos que sobraram de clínicas que saíram antes
+  (sem nenhuma conversa) o 03 só conta, até o Jean dizer "pode" (chave `chatwoot_contatos_antigos`).
 - **Fora do Brasil:** sim (OpenAI; Meta pelo WhatsApp).
 - **Medidas:** bloco de segurança contra manipulação da IA no prompt (#7, item 10); ferramentas ligadas pelo cadastro,
-  nunca pela IA (DEC-018); execuções que dão certo não são gravadas. O webhook de entrada não tem autenticação (#91).
+  nunca pela IA (DEC-018); execuções que dão certo não são gravadas. O webhook de entrada é assinado pelo Chatwoot e
+  conferido no banco (DEC-119; modo observar até o Jean ligar recusar, J-02b). O 10 só baixa anexo do endereço exato do
+  Chatwoot da RXSync (PR B da #191).
 
 ## O2. Leitura de fotos e PDFs (plano Gestão)
 
@@ -101,7 +105,8 @@ Chatwoot e Evolution são instalações próprias da RXSync na Hostinger, não f
 - **Prazo:** como O3.
 - **Compartilhamento:** Reservio (escolhido e contratado pela clínica).
 - **Fora do Brasil:** a analisar (Reservio é uma empresa europeia; a conferir onde ficam os dados).
-- **Medidas:** a sincronização continua com clínica suspensa ou cancelada (#68).
+- **Medidas:** a sincronização só roda com a clínica ativa (DEC-100, #68). O 12 não guarda execuções, nem as com
+  erro, porque elas levariam a chave (PR B da #191).
 
 ## O8. Avisos à equipe da clínica
 
@@ -117,7 +122,9 @@ Chatwoot e Evolution são instalações próprias da RXSync na Hostinger, não f
 - **Dados:** consultas, resumo do dia e cadastro de pacientes mostrados ao dono, só leitura.
 - **Onde fica:** OpenAI (para montar a resposta); WhatsApp do dono.
 - **Fora do Brasil:** sim (OpenAI).
-- **Medidas:** só lê pacientes (DEC-041); o cliente vem do token (#7, itens 4 e 5).
+- **Medidas:** só lê pacientes (DEC-041); a clínica vem da sessão de quem conversa no painel, conferida no banco
+  (`rx_painel_token`, DEC-097 e DEC-119); pelo WhatsApp do dono, de um código de uso único que o 10 pede ao banco, preso à clínica (DEC-148); a IA nunca escolhe
+  a clínica (#7, itens 4 e 5).
 
 ## O10. API, avisos de eventos e envio de mensagens (plano Enterprise)
 
@@ -133,10 +140,21 @@ Chatwoot e Evolution são instalações próprias da RXSync na Hostinger, não f
 
 ## O11. Fim do contrato e pedidos dos pacientes
 
-- **Fim do contrato:** 15 dias depois, `rx_clinica_apagar` apaga todos os dados da clínica (DEC-038). Mas a
-  **exportação** que a Política e a cláusula 19 prometem ainda não existe (#67).
+- **Fim do contrato:** nos 15 dias, o painel só baixa os dados e sai ("Baixar meus dados", DEC-114 e DEC-131) e as
+  conversas vão a pedido (O12). Depois, `rx_clinica_apagar` apaga todos os dados da clínica (DEC-038), e o 31 apaga
+  a instância, as caixas e os contatos do Chatwoot (DEC-149).
 - **Pedidos dos pacientes:** a Política manda o paciente à clínica; a RXSync encaminha e ajuda em até 5 dias úteis
   (Anexo II, item 6(iv)). A exclusão no painel atende o pedido de eliminação (DEC-037). **A conferir:** como a equipe
   RXSync recebe e encaminha um pedido que chegue em contato@rxsync.com.br.
 - **Cópias fora do banco:** execuções do n8n com erro (7 dias, #98), Telegram (O8), contatos do Chatwoot (O1) e backups (#100) não
   entram no `rx_clinica_apagar`.
+
+## O12. Envio das conversas no fim do contrato (cláusula 19.2)
+
+- **Dados:** as mensagens das conversas da clínica com os pacientes (data, quem falou, texto), uma linha por mensagem.
+- **Onde fica:** o arquivo é montado na hora pelo 31, a partir do Chatwoot, e vai como anexo ao e-mail do cadastro da
+  clínica; não fica guardado na RXSync. O pedido fica em `conversas_envios` (sem dado pessoal), 12 meses.
+- **Quem pede:** a clínica, nos 15 dias depois do fim do contrato; o Jean toca em "Enviar conversas" na Central (DEC-131).
+- **Compartilhamento:** Resend (envio do e-mail).
+- **Fora do Brasil:** sim (Resend).
+- **Medidas:** só para o e-mail do cadastro; o Telegram recebe só o aviso de que saiu ou falhou, sem o conteúdo.

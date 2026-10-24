@@ -1,3 +1,5 @@
+// HISTÓRICO (N-64): prova de uma vez só, guardada como registro. Não roda mais (o simulador e o banco mudaram depois);
+// a prova está na DEC-063. Fica fora dos testes (scripts/rodar_testes.mjs).
 // Prova da DEC-063: sem liberação, a troca de "confere o nome do plano" por rx_recursos (sql/029) não muda NADA para
 // nenhuma clínica. Roda cada um dos 38 pontos que conferiam o plano (33 nos workflows 10, 11, 13, 14, 24 e 28 e 5 nas
 // funções rx_modo_medicos, rx_api_chave_criar, rx_api_autorizar, rx_aviso_destino_definir e rx_aviso_ligado) DUAS
@@ -5,8 +7,8 @@
 // desligados), e compara os resultados. No fim, mostra o que muda COM liberação (só o recurso liberado).
 //
 // Uso: banco LOCAL com sql/ aplicado (node scripts/simular_workflow.mjs --preparar) e o pacote pg:
-//   node scripts/cenarios/recursos_antes_depois.mjs            (compara com f52085f, a main logo antes do sql/029)
-//   node scripts/cenarios/recursos_antes_depois.mjs --base=abc123
+//   node scripts/historico/recursos_antes_depois.mjs            (compara com f52085f, a main logo antes do sql/029)
+//   node scripts/historico/recursos_antes_depois.mjs --base=abc123
 // Tudo roda numa transação desfeita no fim: o banco local não muda.
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
 

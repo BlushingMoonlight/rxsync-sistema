@@ -1,0 +1,31 @@
+{
+  "_sobre": "Workflow 13 (N-52, DEC-148): uma ferramenta de leitura (ver_agenda) pelo WhatsApp do dono, com a chave painel_link_antigo em NAO e sem o \"pode fazer alterações\". Esperado: a leitura passa (não pede o \"pode fazer alterações\") e vai ao 24 com um código de uso único novo e a clínica. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql -c \"UPDATE cadastro SET plano = 'Gestao', assistente_dono_ativa = 'SIM' WHERE cliente_id = 'CLI-PNL-A'; UPDATE central_config SET valor = 'NAO' WHERE chave = 'painel_link_antigo'; UPDATE cadastro SET dono_pode_editar = 'NAO' WHERE cliente_id = 'CLI-PNL-A'\")",
+  "inicio": "Ferramenta do assistente",
+  "itens": [
+    {
+      "acao": "agenda_listar",
+      "dados": {
+        "de": "2026-11-03T00:00:00-03:00",
+        "ate": "2026-11-04T00:00:00-03:00"
+      },
+      "cliente_id": "CLI-PNL-A",
+      "sessao": "",
+      "ip": "",
+      "nav": ""
+    }
+  ],
+  "ate": "Executar no painel",
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "x-rxsync-painel (vazio)",
+    "\"acao\":\"agenda_listar\"",
+    "\"cliente_id\":\"CLI-PNL-A\"",
+    "\"codigo\":\"",
+    "\"origem\":\"assistente\""
+  ],
+  "_nao_espera": [
+    "\"codigo\":\"\"",
+    "Alterações pelo assistente estão desligadas",
+    "PnlAabcdefghijkmnopqrstuvwxy"
+  ]
+}

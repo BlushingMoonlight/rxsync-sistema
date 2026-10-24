@@ -1,0 +1,14 @@
+{
+  "_sobre": "Workflow 31 (#66, sql/062): pedido da Central ao Asaas na fila, com a central_config.asaas_ambiente = producao. Esperado: o \"Montar pedido (Asaas)\" monta o endereço de produção do Asaas da RXSync (vindo do banco). (antes: psql -c \"INSERT INTO central_pedidos_asaas (cliente_id, tipo, metodo, caminho) VALUES ('CLI-AS', 'atualizar_valor', 'POST', '/subscriptions/sub_as'); UPDATE central_config SET valor = 'producao' WHERE chave = 'asaas_ambiente'\")",
+  "inicio": "Pegar pedidos ao Asaas",
+  "itens": [
+    {}
+  ],
+  "ate": "Montar pedido (Asaas)",
+  "_espera": [
+    "https://api.asaas.com/v3/subscriptions/sub_as"
+  ],
+  "_nao_espera": [
+    "api-sandbox"
+  ]
+}

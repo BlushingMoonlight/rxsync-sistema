@@ -1,0 +1,32 @@
+{
+  "_sobre": "Workflow 10 (N-53): PDF guardado no Chatwoot da RXSync. Esperado: segue para a leitura, como antes.",
+  "inicio": "Detectar áudio",
+  "itens": [
+    {}
+  ],
+  "ate": "Detectar áudio",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "content": "",
+          "attachments": [
+            {
+              "file_type": "file",
+              "data_url": "https://app.rxsync.com.br/rails/active_storage/blobs/redirect/abc/exame.pdf",
+              "extension": "pdf",
+              "file_size": 1000
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"temDoc\":true",
+    "\"docPdf\":true"
+  ],
+  "_nao_espera": [
+    "anexoIgnorado"
+  ]
+}

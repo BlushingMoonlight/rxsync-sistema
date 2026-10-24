@@ -1,0 +1,32 @@
+{
+  "_sobre": "Workflow 10 (N-53): áudio guardado no Chatwoot da RXSync. Esperado: segue para baixar e transcrever, como antes.",
+  "inicio": "Detectar áudio",
+  "itens": [
+    {}
+  ],
+  "ate": "Detectar áudio",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "content": "",
+          "attachments": [
+            {
+              "file_type": "audio",
+              "data_url": "https://app.rxsync.com.br/rails/active_storage/blobs/redirect/abc/audio.ogg",
+              "extension": "ogg",
+              "file_size": 1000
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"temAudio\":true",
+    "\"audioUrl\":\"https://app.rxsync.com.br/rails/active_storage/blobs/redirect/abc/audio.ogg\""
+  ],
+  "_nao_espera": [
+    "anexoIgnorado"
+  ]
+}

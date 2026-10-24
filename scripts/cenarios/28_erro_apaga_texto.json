@@ -1,0 +1,23 @@
+{
+  "_sobre": "Workflow 28 (N-50): o WhatsApp respondeu 500. Esperado: a mensagem fica \"erro\" e o texto é apagado do banco (nunca fica guardado depois do envio). (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, plano, status, ativo) VALUES ('ENT-1', 'ent1@clinica.test', 'Enterprise', 'Ativo', 'SIM'), ('ENT-G', 'entg@clinica.test', 'Gestao', 'Ativo', 'SIM'), ('OUTRA-1', 'outra1@clinica.test', 'Gestao', 'Ativo', 'SIM'); INSERT INTO api_chaves (cliente_id, prefixo, hash, nome) VALUES ('ENT-1', left('rx_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 10), encode(sha256(convert_to('rx_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'UTF8')), 'hex'), 'teste'); INSERT INTO pacientes (paciente_id, cliente_id, telefone, nome) VALUES ('P-ENT1', 'ENT-1', '41999990011', 'Paciente Enterprise'), ('P-OUT9', 'OUTRA-1', '41999990011', 'Paciente de Outra Clinica'); INSERT INTO api_envios (id, cliente_id, telefone, texto, status) VALUES (9801, 'ENT-1', '5541999990011', 'Texto de teste da mensagem', 'enviando')\")",
+  "inicio": "Juntar resultado",
+  "itens": [
+    {
+      "statusCode": 500
+    }
+  ],
+  "fixos": {
+    "Preparar envio": [
+      {
+        "id": 9801,
+        "cliente_id": "ENT-1",
+        "conversa_id": "321"
+      }
+    ]
+  },
+  "ate": "Registrar resultado",
+  "_espera": [
+    "[{\"status\":\"erro\",\"texto\":\"\"}]"
+  ],
+  "_depois_sql": "SELECT status, texto FROM api_envios WHERE id = 9801"
+}

@@ -10,10 +10,39 @@ jobs:
   conferir:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           fetch-depth: 0   # o aviso do mapa compara o PR com a main
-      - uses: actions/setup-node@v5
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22
       - run: node scripts/verificar.mjs
+
+  # Cenários, testes avulsos de SQL, publicação e assinaturas (scripts/rodar_testes.mjs), num Postgres só deste teste,
+  # com dados inventados. Sem nenhum segredo, só leitura do repositório, versões fixas.
+  testes:
+    name: Cenários e testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: postgres:16.14@sha256:95206741a5b214807675e14165369d05b93a9cf692223b616d07cca227e74b0b
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust   # banco descartável, só dentro desta máquina do teste
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+      - run: psql --version   # o cliente do Postgres já vem na máquina do GitHub
+      - run: npm install --no-save --no-package-lock --ignore-scripts pg@8.23.1
+      - run: node scripts/rodar_testes.mjs

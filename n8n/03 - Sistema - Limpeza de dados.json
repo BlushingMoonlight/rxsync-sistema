@@ -290,6 +290,179 @@
           "name": "Evolution API"
         }
       }
+    },
+    {
+      "id": "5d4cf519-0bac-40b3-97c7-b6ed1ee9d99f",
+      "name": "Contatos antigos: estado",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        664,
+        1420
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- N-33 (DEC-149, sql/062): contar, apagar (chave chatwoot_contatos_antigos ligada há um dia) ou parado.\nSELECT rx_chatwoot_antigos_estado() AS e;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "3ff80166-365c-4b59-a8f2-d8e796556ba3",
+      "name": "Ler contatos antigos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        888,
+        1420
+      ],
+      "parameters": {
+        "jsCode": "// N-33 (DEC-149): contatos que sobraram no Chatwoot das clínicas que já saíram (as caixas foram apagadas, os contatos não).\n// Lê uma leva por dia (até 20 páginas de 15) a partir de onde parou e separa os que não têm NENHUMA conversa. Quem decide o\n// que fazer é o banco (rx_chatwoot_antigos_estado e _registrar): contar (só o número no Telegram) ou, com a chave\n// chatwoot_contatos_antigos ligada pelo Jean há um dia, apagar. Erro do Chatwoot: nada é registrado nem apagado.\nconst e = ($json || {}).e || {};\nconst modo = ['contar', 'apagar'].includes(e.modo) ? e.modo : 'parado';\nconst saida = { modo, aviso_estado: e.aviso || '', candidatos: [], proxima: Number(e.pagina) || 1, fim: false };\nif (modo === 'parado') return [{ json: saida }];\nconst token = String(($('Ler token do Chatwoot').first().json || {}).valor || '');\nif (!token) throw new Error('Contatos antigos: o chatwoot_token não está em config_segredos.');\n// DEC-149 (revisão de 24/10/2026): só com o token de um administrador do Chatwoot. Com o de um agente, a lista de conversas\n// de um contato vem só das caixas que ele vê, e um contato com conversa em outra caixa pareceria sem conversa.\nconst adm = await this.helpers.httpRequest({ method: 'GET', url: 'https://app.rxsync.com.br/api/v1/profile', headers: { api_access_token: token },\n  json: true, returnFullResponse: true, ignoreHttpStatusErrors: true, timeout: 20000 })\n  .then(p => p.statusCode === 200 && (((p.body || {}).accounts) || []).some(a => String((a || {}).id) === '1' && String((a || {}).role || '') === 'administrator'), () => false);\n// Sem administrador (ou sem a conferência), nesta rodada só conta: nada é apagado, e o Telegram avisa.\nif (!adm) { saida.modo = 'contar'; saida.aviso_admin = 'Chatwoot: o chatwoot_token não é de um administrador do Chatwoot (ou a conferência falhou). Hoje nenhum contato antigo foi apagado; a limpeza só contou. Confira o token em config_segredos.'; }\nconst base = 'https://app.rxsync.com.br/api/v1/accounts/1';\nconst pedir = url => this.helpers.httpRequest({ method: 'GET', url, headers: { api_access_token: token }, json: true,\n  returnFullResponse: true, ignoreHttpStatusErrors: true, timeout: 20000 });\nlet pg = saida.proxima;\nfor (let volta = 0; volta < 20; volta++, pg++) {\n  const r = await pedir(`${base}/contacts?page=${pg}`);\n  if (r.statusCode !== 200) throw new Error('Contatos antigos: o Chatwoot não listou os contatos (HTTP ' + r.statusCode + ').');\n  const lista = (r.body || {}).payload || [];\n  if (!lista.length) { saida.fim = true; break; }\n  for (const c of lista) {\n    if (!/^\\d+$/.test(String((c || {}).id || ''))) continue;\n    const x = await pedir(`${base}/contacts/${c.id}/conversations`);\n    if (x.statusCode !== 200) throw new Error('Contatos antigos: o Chatwoot não devolveu as conversas de um contato (HTTP ' + x.statusCode + ').');\n    if (!((x.body || {}).payload || []).length) saida.candidatos.push({ id: String(c.id), telefone: String(c.phone_number || '') });\n  }\n}\nsaida.proxima = saida.fim ? 1 : pg;\nreturn [{ json: saida }];"
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "82fd8bf2-e869-4762-87d6-493b7c4d7b30",
+      "name": "Contatos antigos: registrar",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1112,
+        1420
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- N-33 (DEC-149, sql/062): o banco tira os protegidos, soma a contagem e diz o que apagar (só no modo apagar).\nSELECT rx_chatwoot_antigos_registrar($1::text, $2::jsonb, $3::int, $4::boolean) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ String($json.modo), JSON.stringify($json.candidatos || []), Number($json.proxima) || 1, $json.fim === true ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "0fba253c-36e2-4942-8163-541daa79c5f8",
+      "name": "Apagar contatos antigos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1336,
+        1420
+      ],
+      "parameters": {
+        "jsCode": "// N-33 (DEC-149): apaga só o que o banco devolveu (sem nenhuma conversa e sem o telefone de paciente de outra clínica, de\n// dono, de equipe ou de número de clínica; só com a chave ligada). Contar não apaga nada.\nconst l = $('Ler contatos antigos').first().json;\nconst r = ($json || {}).r || {};\nconst token = String(($('Ler token do Chatwoot').first().json || {}).valor || '');\nconst ids = (l.modo === 'apagar' && token && Array.isArray(r.apagar) ? r.apagar : []).map(String).filter(id => /^\\d+$/.test(id));\nlet apagados = 0, falhas = 0;\nfor (const id of ids) {\n  const x = await this.helpers.httpRequest({ method: 'DELETE', url: `https://app.rxsync.com.br/api/v1/accounts/1/contacts/${id}`,\n    headers: { api_access_token: token }, returnFullResponse: true, ignoreHttpStatusErrors: true, timeout: 20000 });\n  if (x.statusCode >= 200 && x.statusCode < 300) apagados++; else falhas++;\n}\nconst aviso = [l.aviso_estado, l.aviso_admin, r.aviso, falhas ? `Chatwoot: ${falhas} contato(s) antigo(s) não foram apagados hoje (${apagados} foram); a limpeza tenta de novo amanhã.` : '']\n  .filter(Boolean).join('\\n\\n');\nreturn [{ json: { apagados, falhas, aviso } }];"
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "90ebd286-a104-4ee7-9b71-a5bd5558dcba",
+      "name": "Contatos antigos: somar",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1560,
+        1420
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Soma no estado os contatos que o Chatwoot aceitou apagar.\nSELECT rx_chatwoot_antigos_apagados($1::int) AS ok;",
+        "options": {
+          "queryReplacement": "={{ [ Number($json.apagados) || 0 ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "0149ddab-eba5-4c5e-afac-538da2920b5e",
+      "name": "Avisar contatos antigos?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1784,
+        1420
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c0n7a705-0000-4000-8000-000000000003",
+              "leftValue": "={{ !!$('Apagar contatos antigos').first().json.aviso }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "5ea1b127-78d5-46e8-849f-97582820e9a3",
+      "name": "Notificar (contatos antigos)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        2008,
+        1420
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "clientes"
+            },
+            {
+              "name": "texto",
+              "value": "={{ '🧹 ' + $('Apagar contatos antigos').first().json.aviso }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
     }
   ],
   "connections": {
@@ -349,6 +522,11 @@
         [
           {
             "node": "Apagar chat do site",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Contatos antigos: estado",
             "type": "main",
             "index": 0
           }
@@ -464,6 +642,100 @@
         [
           {
             "node": "Notificar (limpeza falhou)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contatos antigos: estado": {
+      "main": [
+        [
+          {
+            "node": "Ler contatos antigos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notificar (limpeza falhou)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler contatos antigos": {
+      "main": [
+        [
+          {
+            "node": "Contatos antigos: registrar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notificar (limpeza falhou)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contatos antigos: registrar": {
+      "main": [
+        [
+          {
+            "node": "Apagar contatos antigos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notificar (limpeza falhou)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apagar contatos antigos": {
+      "main": [
+        [
+          {
+            "node": "Contatos antigos: somar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notificar (limpeza falhou)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contatos antigos: somar": {
+      "main": [
+        [
+          {
+            "node": "Avisar contatos antigos?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar contatos antigos?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (contatos antigos)",
             "type": "main",
             "index": 0
           }

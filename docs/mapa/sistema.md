@@ -1,20 +1,20 @@
-# Sistema (workflows 00 a 05)
+# Sistema (workflows 00 a 06)
 
 [← Mapa](README.md)
 
 Os workflows que sustentam os outros: publicação do SQL, alerta de falha, avisos internos no Telegram e limpeza diária.
-Os workflows 04 e 05 (Central RXSync, o painel do administrador) têm página própria: [central](central.md).
+Os workflows 04, 05 e 06 (Central RXSync, o painel do administrador, a coleta e a IA da Central) têm página própria: [central](central.md).
 Junto vem o caminho de publicação pelo GitHub Actions, que é o que leva este repositório para o n8n e o banco.
 
 | Nº | Workflow | Dispara | Banco | Chama | Serviços externos |
 |---|---|---|---|---|---|
 | 00 | Sistema - Aplicar SQL (GitHub) | webhook `POST /aplicar-sql` (GitHub Actions) | `config_segredos` (token); chaves públicas do GitHub (`token.actions.githubusercontent.com`, sem credencial; assinatura pelo Web Crypto, DEC-108); `rx_aplicar_sql` → `deploy_sql`; `estado_workflows` (aviso do dia sem Web Crypto) | — | GitHub (quem chama); Telegram (Alertas) a cada pedido recusado, pelo `/notificar` (DEC-106) |
-| 01 | Sistema - Alerta de erro | falha em qualquer workflow (gatilho de erro do n8n) | depois do Telegram: `rx_central_falha_gravar` → `central_falhas` | — | Telegram; se os dois bots falharem, e-mail pelo Resend para contato@rxsync.com.br (#84) |
+| 01 | Sistema - Alerta de erro | falha em qualquer workflow (gatilho de erro do n8n) | depois do Telegram: `rx_central_falha_gravar` → `central_falhas` | — | Telegram (workflow, nó e só o tipo do erro, N-60); se os dois bots falharem, e-mail pelo Resend para contato@rxsync.com.br (#84) |
 | 02 | Sistema - Notificações no Telegram | webhook `POST /notificar` (os workflows) e `POST /notificar-github` (GitHub Actions) | lê `config_segredos` (token do GitHub; token errado avisa em Alertas, DEC-106); depois do Telegram: `rx_central_aviso_gravar` → `central_avisos` (sem o texto) | — | Telegram |
-| 03 | Sistema - Limpeza de dados | todo dia às 3h13 (Brasília) | apaga em `respostas_preconsulta`, `agendamentos` (corta o briefing), `api_uso`, `relacionamento_envios`, `avisos_saida`, `avisos_teste_recebidos`, `api_envios` e, pela `rx_central_limpar` e pela `rx_painel_limpar`, nas tabelas da Central e da entrada do painel (desde o `sql/059`, também a equipe removida, os convites vencidos e `painel_reenvios`); pela `rx_limpeza_prazos`, `pacientes_exclusoes` (5 anos) e o registro da demonstração (`demo_*`, 90 dias); e o chat do site no Chatwoot (180 dias, nó "Apagar chat do site", `chatwoot_token`). Etapa que falha avisa em Alertas ("Notificar (limpeza falhou)", DEC-134) | `config_segredos` (`chatwoot_token`) | Chatwoot (só a caixa do site) |
+| 03 | Sistema - Limpeza de dados | todo dia às 3h13 (Brasília) | apaga em `respostas_preconsulta`, `agendamentos` (corta o briefing), `api_uso`, `relacionamento_envios`, `avisos_saida`, `avisos_teste_recebidos`, `api_envios` e, pela `rx_central_limpar` e pela `rx_painel_limpar`, nas tabelas da Central e da entrada do painel (desde o `sql/059`, também a equipe removida, os convites vencidos e `painel_reenvios`); pela `rx_limpeza_prazos`, `pacientes_exclusoes` (5 anos), `conversas_envios` (12 meses), o `mini_teste` (90 dias, desde o `sql/062`, N-35) e o registro da demonstração (`demo_*`, 90 dias); o chat do site no Chatwoot (180 dias, nó "Apagar chat do site", `chatwoot_token`); e os contatos do Chatwoot sem conversa que sobraram das clínicas que já saíram (N-33, DEC-149: só a contagem até o Jean ligar a chave `chatwoot_contatos_antigos`). Os outros prazos (`conta_exclusoes`, `central_lembrancas`, `prosp_simulacoes`, demonstrações por link) estão no [banco](banco.md), seção 10. Etapa que falha avisa em Alertas ("Notificar (limpeza falhou)", DEC-134) | `config_segredos` (`chatwoot_token`) | Chatwoot (só a caixa do site) |
 | 04 | Sistema - Central do administrador | webhook `POST /central` (página `central/`) | `rx_central*` (ver [central](central.md)) | — | Telegram; o 52 como sub-workflow (Testar conversa, DEC-096) e o 06 (IA da Central, DEC-145); sem Face ID desde a DEC-109: a entrada lembrada vai pela lembrança do aparelho, conferida no banco |
-| 06 | Sistema - Assistente da Central | só pelo 04 (Executar outro workflow), com o número do pedido (`sql/061`, DEC-145) | `rx_central_ia_pegar`, `rx_central_ia_passo` (só estas, o `verificar.mjs` confere) | — | OpenAI (até 4 rodadas, o modelo do 10 e do 13). Não guarda execuções, nem as com erro (passam dados de clientes); falha vai ao 01 só com o tipo do erro |
 | 05 | Sistema - Coleta da central | todo dia às 23h50; a cada 10 minutos; webhook `POST /central-github` (Action) | `indicadores_dia`, `central_whatsapp`, `central_github` | — | Evolution API (leitura) |
+| 06 | Sistema - Assistente da Central | só pelo 04 (Executar outro workflow), com o número do pedido (`sql/061`, DEC-145) | `rx_central_ia_pegar`, `rx_central_ia_passo` (só estas, o `verificar.mjs` confere) | — | OpenAI (até 4 rodadas, o modelo do 10 e do 13). Não guarda execuções, nem as com erro (passam dados de clientes); falha vai ao 01 só com o tipo do erro |
 
 Todos os workflows, menos o 01, têm o 01 como "workflow de erro": quando um nó falha, o n8n chama o 01.
 
@@ -58,7 +58,7 @@ flowchart LR
   W01 --> BS[Bot Sistema]
   BS -. falhou .-> BR[Bot reserva]
   BR -. falhou .-> EM[E-mail pelo Resend<br/>contato@rxsync.com.br, #84]
-  WF([Workflows 10 a 41]) -->|categoria e texto| W02[02 Notificações]
+  WF([Workflows 00 a 54]) -->|categoria e texto| W02[02 Notificações]
   GH([GitHub Actions]) -->|token de deploy| W02
   W02 --> BOTS[Bots: Vendas, Clientes,<br/>Financeiro, Alertas,<br/>Suporte, Painel, Sistema<br/>HTML escapado]
   BOTS -. falhou .-> BR
@@ -68,26 +68,26 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| Qualquer workflow que falha | workflow 01 | Nome do workflow, nó e mensagem de erro, e o link da execução. Não passa pelo 02 de propósito: se o 02 quebrar, as falhas continuam chegando. Falha no gatilho de um workflow (sem dados da execução) também chega ("Nó: (gatilho do workflow)"). |
+| Qualquer workflow que falha | workflow 01 | Nome do workflow, nó, o **tipo** do erro (com o código HTTP, se houver) e o link da execução; a mensagem crua do n8n não vai (pode trazer telefone, e-mail ou o corpo de uma resposta), só a de um "Parar com erro" escrito por nós, com números longos e e-mails mascarados (N-60, nó **Montar aviso**). Não passa pelo 02 de propósito: se o 02 quebrar, as falhas continuam chegando. Falha no gatilho de um workflow (sem dados da execução) também chega ("Nó: (gatilho do workflow)"). |
 | workflow 01 | `central_falhas` | Depois do Telegram: workflow, último nó e número da execução, **sem a mensagem de erro**. |
-| workflow 01 | Telegram | Pelo bot Sistema; se ele falhar, pelo bot reserva. Os dois em HTML, com a mensagem inteira escapada (`&`, `<` e `>`) e cortada em 4.000 letras (DEC-129). |
+| workflow 01 | Telegram | Pelo bot Sistema; se ele falhar, pelo bot reserva. Os dois em HTML, com o texto do **Montar aviso** escapado (`&`, `<` e `>`, DEC-129). |
 | Workflows | workflow 02 (`/notificar`) | `{categoria, texto}` com o cabeçalho de autenticação. Categoria desconhecida vai para Sistema; texto com mais de 4.000 letras é cortado. |
 | GitHub Actions | workflow 02 (`/notificar-github`) | Só o texto. O token é conferido em `config_segredos` (`deploy_token`); a categoria é sempre Alertas. |
 | workflow 02 | Telegram | Um bot por categoria; se o bot falhar, vai pelo bot reserva. Todos em HTML com o texto escapado (`&`, `<` e `>`) e cortado em 4.000 letras, como o Bot AVX: um `_` ou `*` no texto não derruba mais o aviso (DEC-129, #179). O `verificar.mjs` confere todo nó Telegram. |
 | workflow 02 | Telegram (categoria `avx`, DEC-128) | Contato do site da AVX (41): **Bot AVX**, em HTML com `&`, `<` e `>` escapados e o texto cortado em 4.000; se falhar, **Bot reserva (AVX)**, também em HTML. Mesmo chat e mesma credencial dos outros por enquanto (para um bot só da AVX, troque a credencial do nó). **Não passa** pelo Resumir/Gravar aviso (central): nada da AVX entra em `central_avisos`. O `verificar.mjs` confere. |
 | todos os workflows | execuções do n8n | Desde o PR 1 de 22/10/2026 (DEC-134, #98), **nenhum workflow guarda as execuções que dão certo** (o 02 e o 41 já não guardavam, DEC-129 e DEC-061; entraram o 00, 01, 03, 20, 21, 22, 25, 30 e 31). As com erro continuam guardadas, pelo prazo do servidor: 7 dias, com `EXECUTIONS_DATA_PRUNE=true` e `EXECUTIONS_DATA_MAX_AGE=168` no serviço do n8n (J-39). O `verificar.mjs` acusa o workflow que voltar a guardar. |
-| workflow 02 | `central_avisos` | Menos a categoria `avx`. Depois do Telegram (**Resumir aviso (central)** → **Gravar aviso (central)**): categoria, tipo (lista fixa) e clínica, **nunca o texto**. A lista ganhou os tipos da prospecção (`prosp_*`, categoria vendas; lista no [mapa da Central](central.md)). |
+| workflow 02 | `central_avisos` | Menos a categoria `avx`. Depois do Telegram (**Resumir aviso (central)** → **Gravar aviso (central)**): categoria, tipo (lista fixa) e clínica, **nunca o texto**. A lista ganhou os tipos da prospecção (`prosp_*`, categoria vendas; lista no [mapa da Central](central.md)) e, no PR B da #191 (N-55), os 18 que viravam "outro" (00, 03, 05, 11, 22, 24, 25, 31, 32 e os do Chatwoot). |
 
 **Quem manda em cada categoria:**
 
 | Categoria | Workflows |
 |---|---|
-| vendas | 20 (cadastro novo), 40 (mini teste começou e terminou), 41 (pedido de demonstração) |
-| clientes | 21, 22, 23 (go-live, ambiente de teste), 25 (teste grátis) |
-| financeiro | 24 (pedidos de assinatura), 30, 31 |
-| alertas | 10 (aviso que não chegou, franquia), 12 (agenda externa), 13 (erro do assistente), 23 (WhatsApp caiu ou voltou), 27 (aviso não entregue), 40 (teto do mini teste), GitHub |
+| vendas | 20 (cadastro novo), 40 (mini teste começou e terminou), 41 (pedido de demonstração), 43 (demonstração por link), 54 (prospecção) |
+| clientes | 03 (contatos antigos do Chatwoot), 21, 22, 23 (go-live, ambiente de teste), 25 (teste grátis, contatos do Chatwoot), 29 (entrada do painel), 31 (conversas, contatos do Chatwoot) |
+| financeiro | 24 (pedidos de assinatura), 30, 31, 32 (consulta paga duas vezes) |
+| alertas | 00 (pedido recusado, sem Web Crypto), 03 (limpeza falhou), 05 (token errado), 10 (aviso que não chegou, franquia, assinatura do Chatwoot, dono não confirmado), 11 (lembrete não saiu), 12 (agenda externa), 13 (erro do assistente), 23 (WhatsApp caiu ou voltou), 24 (reenvio sem IP), 27 (aviso não entregue), 40 (teto do mini teste), 41 (assinatura do Resend), GitHub |
 | suporte | 24 (pedido de ajuda com a agenda), 41 (e-mail recebido) |
-| painel | 24 (alterações feitas pela clínica no painel, na agenda e nos pacientes) |
+| painel | 24 (alterações feitas pela clínica no painel, na agenda e nos pacientes), 29 (entrada do painel) |
 | sistema | 25 e 31 (exclusão de dados) e qualquer categoria desconhecida |
 | avx | 41 (contato do site da AVX, com os dados; DEC-128) |
 
@@ -113,6 +113,8 @@ flowchart LR
 | workflow 03 | `api_envios` | Apaga pedidos com mais de 90 dias que já terminaram. |
 | workflow 03 | tabelas da Central | `rx_central_limpar`: registro 12 meses; avisos e falhas 90 dias; pedidos de demonstração 180 dias; indicadores 25 meses; sessões 30 dias depois do fim (DEC-053). |
 | workflow 03 | tabelas `painel_*` | `rx_painel_limpar` (nó "Apagar dados do painel", `sql/042`, DEC-097): registro 12 meses; códigos 1 dia depois de vencer; sessões e aparelhos lembrados 30 dias depois do fim; as pessoas (e-mail e senha) das clínicas com os dados apagados, com tudo delas. A mesma função roda também a cada pedido de código do 29. |
+| workflow 03 | `mini_teste` | Pela `rx_limpeza_prazos` (`sql/062`, N-35): o teste do site com mais de 90 dias sai todo dia (antes, só quando alguém criava um teste novo). |
+| workflow 03 | Chatwoot (contatos) | Contatos sem nenhuma conversa que sobraram das clínicas que já saíram e do chat do site (N-33, DEC-149, `sql/062`): uma leva por dia (até 20 páginas de 15). Com a chave `chatwoot_contatos_antigos` em NAO (como começa), só conta e manda ao Telegram (Clientes) quantos poderiam sair e quantos ficam pelas proteções; ligada pelo Jean, avisa e só começa a apagar no dia seguinte. Nunca sai o telefone de paciente de outra clínica, de dono, de equipe ou de número de clínica (`rx_chatwoot_contatos_filtrar`). |
 
 ## Pontos de atenção
 
@@ -121,12 +123,13 @@ Só anotações.
 1. **Todos os bots do Telegram mandam para o mesmo chat.** Os 10 nós "Bot ..." do 02 e os 2 do 01 usam o mesmo destino
    e, hoje, a mesma credencial "Telegram account". A separação por bot só vale depois que cada nó receber a credencial
    do bot novo (está explicado na nota do 02).
-2. **A credencial "Evolution API" é também a senha do `/notificar` e dos webhooks internos** (#146). Está em 104 nós de
-   21 workflows; os que chamam a Evolution de verdade são o 05, 10, 12, 13, 23, 25, 31 e 54 (N-09). Na prospecção, só o
+2. **A credencial "Evolution API" é também a senha do `/notificar` e dos webhooks internos** (#146). Está em 107 nós (fora
+   os 4 webhooks) de 22 workflows; os que chamam a Evolution de verdade são o 05, 10, 12, 13, 23, 25, 31 e 54 (N-09). Na prospecção, só o
    54 usa a chave geral (DEC-071).
-3. **Limpezas fora do 03.** O mini teste (90 dias) é apagado pelo próprio 40, a cada teste novo, e não pelo 03. Se o
-   site parar de receber testes, os antigos não saem. (Desde o PR 1 de 22/10/2026, toda etapa do 03 que falha avisa em
-   Alertas e as outras seguem, DEC-134.)
+3. **Contatos antigos do Chatwoot levam dias para contar** (N-33, DEC-149). O 03 lê até 300 contatos por dia; numa conta
+   com milhares, a contagem chega ao Telegram depois de alguns dias, e o apagar (com a chave ligada) também vai aos poucos.
+   Toda etapa do 03 que falha avisa em Alertas e as outras seguem (DEC-134). Antes de apagar, o 03 confere no Chatwoot
+   (`/api/v1/profile`) que o `chatwoot_token` é de um administrador; se não for (ou a conferência falhar), só conta e avisa.
 4. **O `aplicar-sql` e o `notificar-github` ainda usam o mesmo `DEPLOY_TOKEN`** (#95). Separar e trocar o token é passo
    manual do Jean (segredo no GitHub e `config_segredos` no banco), com o roteiro no README ("Trocar o DEPLOY_TOKEN").
    Até lá, quem tiver o token ainda não aplica SQL sem a prova do GitHub (DEC-106), e cada tentativa errada avisa.
@@ -134,15 +137,15 @@ Só anotações.
    #142 parou por isso); o 00 confere a assinatura pelo `globalThis.crypto.subtle`. Se o Web Crypto faltar, o 00 **não
    trava**: aceita só com o `DEPLOY_TOKEN` (como antes do #142) e o Telegram avisa uma vez por dia (marca em
    `estado_workflows`, `00_aviso`).
-6. **A primeira publicação depois do PR 1 de 22/10/2026 ainda manda todos os SQL** (DEC-141): o 00 antigo não conhece o
-   pedido `estado`, então a Action faz como antes; da segunda em diante, só os SQL que faltam vão e a lista de
-   workflows compara com o último commit publicado com sucesso.
 
 **Prazo das execuções do n8n no servidor (J-39, #98).** Só o Jean faz, no Dokploy:
    a) Dokploy › o projeto da RXSync › o serviço do **n8n** › aba **Environment**.
    b) Acrescente duas linhas: `EXECUTIONS_DATA_PRUNE=true` e `EXECUTIONS_DATA_MAX_AGE=168` (168 horas = 7 dias).
    c) **Save** e depois **Deploy** (ou Redeploy). O n8n reinicia em cerca de 1 minuto; os workflows continuam publicados.
    d) Para conferir: no n8n, aba **Executions**, as execuções com erro de mais de 7 dias somem em até 1 hora.
+
+Saíram da lista no PR B da #191: o mini teste fora do 03 (N-35, `sql/062`) e a primeira publicação depois do PR 1 (N-45:
+o #187 já só mandou o `061`).
 
 Saíram da lista em 22/10/2026 (PR 1, DEC-134): os achados de sistema da auditoria "pente fino" de 19/10 na #158
 (S-01, S-03, S-06, S-07 e S-09, e os menores: o 02 registra o aviso perdido quando o bot e o reserva falham, S-02; um
@@ -174,3 +177,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-128](../decisoes.md#dec-128) · Formulário do site da AVX pelo workflow 41: só no Telegram (categoria avx), com os dados, fora do banco e da Central
 - [DEC-145](../decisoes.md#dec-145) · IA da Central: o banco conduz a conversa e roda as ferramentas, filtro do "nunca" na leitura e na proposta, nada muda sem o Confirmar
 - [DEC-129](../decisoes.md#dec-129) · Telegram em HTML com o texto escapado em todos os bots (01, 02 e 04); o 02 não guarda as execuções que dão certo
+- [DEC-149](../decisoes.md#dec-149) · Contatos do Chatwoot de quem sai: apagados com proteções; os antigos, só com a chave ligada pelo Jean
