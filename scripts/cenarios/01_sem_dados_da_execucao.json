@@ -1,0 +1,19 @@
+{
+  "inicio": "Falha em workflow",
+  "ate": "Montar aviso",
+  "_sobre": "Workflow 01 (N-60): sem nenhum dado da execução (erro no gatilho, sem nome nem mensagem), o aviso sai do mesmo jeito.",
+  "itens": [
+    {
+      "workflow": {
+        "name": "23 - Clientes - Conexão e go-live"
+      },
+      "trigger": {
+        "error": {}
+      }
+    }
+  ],
+  "_espera": [
+    "Nó: (gatilho do workflow)",
+    "Erro: erro"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "inicio": "Falha em workflow",
+  "ate": "Montar aviso",
+  "_sobre": "Workflow 01 (N-60): erro do banco com o telefone e o e-mail de um paciente na mensagem. O aviso leva o workflow, o nó e só o tipo do erro; nem o telefone nem o e-mail vão ao Telegram ou ao e-mail de reserva.",
+  "itens": [
+    {
+      "workflow": {
+        "name": "10 - Atendimento - IA de atendimento"
+      },
+      "execution": {
+        "id": "77",
+        "lastNodeExecuted": "Gravar paciente",
+        "url": "https://exemplo.invalid/execution/77",
+        "error": {
+          "name": "NodeApiError",
+          "message": "duplicate key value violates unique constraint \"pacientes_tel\" Key (telefone)=(5511999990000) já existe; e-mail fulano.teste@exemplo.test",
+          "httpCode": "409",
+          "node": {
+            "type": "n8n-nodes-base.postgres"
+          }
+        }
+      }
+    }
+  ],
+  "_espera": [
+    "Workflow: 10 - Atendimento - IA de atendimento",
+    "Nó: Gravar paciente",
+    "Erro: NodeApiError · HTTP 409"
+  ],
+  "_nao_espera": [
+    "5511999990000",
+    "fulano.teste",
+    "duplicate key",
+    "Detalhe:"
+  ]
+}
