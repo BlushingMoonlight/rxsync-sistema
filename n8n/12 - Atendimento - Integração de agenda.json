@@ -597,8 +597,8 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false,
     "saveDataSuccessExecution": "none",
-    "saveDataErrorExecution": "none",
+    "saveExecutionProgress": false,
     "saveManualExecutions": false,
-    "saveExecutionProgress": false
+    "saveDataErrorExecution": "none"
   }
 }
