@@ -66,7 +66,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "// Só o aviso de que chegou e-mail, com o endereço de quem mandou (N-34, DEC-154): sem nome, assunto nem texto, que\n// podem citar paciente. O e-mail inteiro se lê no Resend (Emails › Received).\nconst d = $json;\nconst bruto = typeof d.from === 'string' ? d.from : (d.from?.email || '');\nconst achado = bruto.match(/[^\\s<>\"]+@[^\\s<>\"]+/);\nconst de = achado ? achado[0].toLowerCase().slice(0, 160) : '(remetente desconhecido)';\nreturn [{ json: { mensagem: `📧 Chegou e-mail de ${de}. Leia no Resend (Emails › Received).` } }];"
+        "jsCode": "// Só o aviso de que chegou e-mail, com o domínio de quem mandou (N-34, DEC-154): sem o endereço (pode ser de paciente),\n// o nome, o assunto nem o texto. O e-mail inteiro se lê no Resend (Emails › Received).\nconst d = $json;\nconst bruto = typeof d.from === 'string' ? d.from : (d.from?.email || '');\nconst achado = bruto.match(/@([a-z0-9-]+(?:\\.[a-z0-9-]+)+)/i);\nconst de = achado ? 'alguém @' + achado[1].toLowerCase().slice(0, 120) : '(remetente desconhecido)';\nreturn [{ json: { mensagem: `📧 Chegou e-mail de ${de}. Leia no Resend (Emails › Received).` } }];"
       }
     },
     {

@@ -118,7 +118,7 @@ correspondente.
 | [DEC-151](#dec-151) | Política v19 e Termos v7: sem promessa de backup diário nem de atualização periódica; o resto do texto como está | vigente | N-38, N-72 |
 | [DEC-152](#dec-152) | CSP em todas as páginas do site; estilos livres só no chat e nos Termos v1 a v6; a demonstração do Dr. André fica de fora | vigente | N-39 |
 | [DEC-153](#dec-153) | O projeto do Dr. André não muda mais (o repositório vai ser excluído) | vigente | — |
-| [DEC-154](#dec-154) | E-mail recebido: o Telegram leva só o aviso e o endereço do remetente; o e-mail se lê no Resend | vigente | N-34 |
+| [DEC-154](#dec-154) | E-mail recebido: o Telegram leva só o aviso e o domínio do remetente; o e-mail se lê no Resend | vigente | N-34 |
 | **Documentos legais, preços e projetos** | | | |
 | [DEC-047](#dec-047) | Como mudar a Política e os Termos | vigente (completada pela DEC-107) | L1, L2, L3, A13 |
 | [DEC-107](#dec-107) | Termos novos para quem já é cliente: aceite no painel, com data e IP | vigente (completada pela DEC-113) | #74 |
@@ -3635,17 +3635,17 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 ---
 
 ### DEC-154
-**E-mail recebido: o Telegram leva só o aviso e o endereço do remetente; o e-mail se lê no Resend**
+**E-mail recebido: o Telegram leva só o aviso e o domínio do remetente; o e-mail se lê no Resend**
 - **Data:** 24/10/2026.
-- **Decisão:** o workflow 41 manda ao Telegram (Suporte) só "📧 Chegou e-mail de …", com o endereço de quem mandou (em
-  minúsculas, sem o nome), e "Leia no Resend (Emails › Received)". Não vão mais o nome do remetente, o destinatário, o
-  assunto nem o texto. O 41 continua buscando o e-mail no Resend pelo `email_id`, para confirmar o remetente enquanto a
+- **Decisão:** o workflow 41 manda ao Telegram (Suporte) só "📧 Chegou e-mail de alguém @dominio. Leia no Resend (Emails ›
+  Received).", com só o domínio de quem mandou, em minúsculas (sem domínio reconhecível: "(remetente desconhecido)"). Não
+  vão mais o endereço nem o nome do remetente, o destinatário, o assunto nem o texto. O 41 continua buscando o e-mail no Resend pelo `email_id`, para confirmar o remetente enquanto a
   assinatura está em `observar` (J-40).
 - **Por quê:** um e-mail recebido pode citar paciente, e a Política promete o Telegram sem dados de pacientes (DEC-143).
   O Jean decidiu em 23/10/2026 fazer isso se o Resend mostrasse o e-mail inteiro no iPad; a resposta da T-2, em
   24/10/2026, foi "mostra".
 - **Descartado:** tirar a busca no Resend (sem ela, o remetente viria só do aviso, que ainda não é recusado sem
-  assinatura); mandar o assunto (pode citar paciente).
+  assinatura); mandar o assunto (pode citar paciente); mandar o endereço completo (pode ser de paciente).
 - **Situação:** vigente.
 - **Código antigo:** N-34.
 - **Origem:** #71; auditoria de 23/10/2026 (#189, N-34); #167 (T-2); PR 2 da #89.

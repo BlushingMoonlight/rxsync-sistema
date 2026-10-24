@@ -19,7 +19,7 @@ Suboperadores (Anexo II, item 9; o Resend entra no Anexo II da v7, DEC-151) × o
 | OpenAI | respostas, transcrição de áudio, leitura de fotos e PDFs; a IA da Central (sem dado de paciente, DEC-145) | exterior | workflows 10, 13 e 40; 06 |
 | Meta (WhatsApp) | canal de mensagens | exterior | **via Evolution API em modo não oficial (Baileys)**, sem contrato com a Meta (DEC-029, #104) |
 | Resend | e-mails à clínica; o arquivo das conversas no fim do contrato; os e-mails que chegam a contato@ | exterior | **com dado de paciente** em dois casos: o CSV das conversas que o 31 manda ao e-mail do cadastro (O12, DEC-131) e os e-mails recebidos pelo 41, que podem citar pacientes |
-| Telegram | avisos internos; nome, telefone e motivo do paciente quando falha o aviso de urgência; do e-mail recebido em contato@, só o aviso de que chegou e o endereço de quem mandou (o 41, desde o N-34, DEC-154; o e-mail inteiro fica no Resend) | exterior | workflows 02 e 41 |
+| Telegram | avisos internos; nome, telefone e motivo do paciente quando falha o aviso de urgência; do e-mail recebido em contato@, só o aviso de que chegou e o domínio de quem mandou (o 41, desde o N-34, DEC-154; o e-mail inteiro fica no Resend) | exterior | workflows 02 e 41 |
 | Sistema de gestão da clínica / sistema Enterprise | agendamento; no Enterprise, API e avisos | conforme a clínica | Reservio (workflow 12); API (26 a 28) |
 
 Chatwoot e Evolution são instalações próprias da RXSync na Hostinger, não fornecedores à parte (Política, seção 6).

@@ -97,7 +97,7 @@ repositório (tarefa do Jean). ★ = linha que não estava na versão anterior d
 
 | # | Promessa | Hoje | Achado |
 |---|---|---|---|
-| 64 ★ | Telegram: sem dados de pacientes, salvo nome, telefone e motivo quando o aviso de urgência não chega | ✅ cumprem: 10, 11, 12, 24, 25, 40, 43, 52, 54 (conferidos todos os nós "Notificar"); o 41 manda só o aviso do e-mail recebido e o endereço do remetente desde o PR 2 da #89 (N-34, DEC-154; cenário `41_email_so_o_aviso`); o 01 manda só o tipo do erro desde o PR B da #191 (N-60) | — |
+| 64 ★ | Telegram: sem dados de pacientes, salvo nome, telefone e motivo quando o aviso de urgência não chega | ✅ cumprem: 10, 11, 12, 24, 25, 40, 43, 52, 54 (conferidos todos os nós "Notificar"); o 41 manda só o aviso do e-mail recebido e o domínio do remetente desde o PR 2 da #89 (N-34, DEC-154; cenário `41_email_so_o_aviso`); o 01 manda só o tipo do erro desde o PR B da #191 (N-60) | — |
 | 65 ★ | Telegram no teste ao vivo: só especialidade, origem e se marcou | ✅ 40 | — |
 | 66 ★ | Telegram na prospecção: só códigos; na demonstração por link: clínica e número do link | ✅ (o `verificar.mjs` confere) | — |
 | 67 ★ | Resend: e-mails operacionais, o CSV das conversas e os e-mails recebidos | ✅ na Política e no Anexo II da v7 | — |
