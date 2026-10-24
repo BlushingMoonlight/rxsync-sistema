@@ -1,0 +1,78 @@
+{
+  "_sobre": "Workflow 03 (N-33, DEC-149): a chave chatwoot_contatos_antigos está ligada há um dia. Esperado: apaga só o 201 (sem conversa e sem telefone protegido); o 202 (tem conversa) e o 203 (telefone de paciente de outra clínica) ficam. A lista acabou e houve o que apagar: amanhã recomeça da página 1. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, status, ativo) VALUES ('CLI-OUTRA', 'outra@clinica.test', 'Ativo', 'SIM'); INSERT INTO pacientes (paciente_id, cliente_id, telefone, nome) VALUES ('P-OUT1', 'CLI-OUTRA', '41999990003', 'Paciente Outra'); UPDATE central_config SET valor = 'SIM' WHERE chave = 'chatwoot_contatos_antigos'; INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('03_contatos_antigos', 'chatwoot', jsonb_build_object('pagina', 1, 'fim_em', now() - interval '3 days', 'ligada_vista_em', now() - interval '1 day'))\")",
+  "inicio": "Contatos antigos: estado",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Ler token do Chatwoot": [
+      {
+        "valor": "token-de-teste"
+      }
+    ]
+  },
+  "ate": "Contatos antigos: somar",
+  "http": {
+    "GET /api/v1/accounts/1/contacts?page=1": {
+      "statusCode": 200,
+      "body": {
+        "payload": [
+          {
+            "id": 201,
+            "phone_number": "+5541999990001"
+          },
+          {
+            "id": 202,
+            "phone_number": "+5541999990002"
+          },
+          {
+            "id": 203,
+            "phone_number": "+5541999990003"
+          }
+        ]
+      }
+    },
+    "GET /api/v1/accounts/1/contacts?page=2": {
+      "statusCode": 200,
+      "body": {
+        "payload": []
+      }
+    },
+    "GET /api/v1/accounts/1/contacts/201/conversations": {
+      "statusCode": 200,
+      "body": {
+        "payload": []
+      }
+    },
+    "GET /api/v1/accounts/1/contacts/202/conversations": {
+      "statusCode": 200,
+      "body": {
+        "payload": [
+          {
+            "inbox_id": 55
+          }
+        ]
+      }
+    },
+    "GET /api/v1/accounts/1/contacts/203/conversations": {
+      "statusCode": 200,
+      "body": {
+        "payload": []
+      }
+    },
+    "DELETE /api/v1/accounts/1/contacts/201": {
+      "statusCode": 200,
+      "body": {}
+    }
+  },
+  "_espera": [
+    "DELETE https://app.rxsync.com.br/api/v1/accounts/1/contacts/201",
+    "[{\"apagados\":\"1\",\"pagina_apagar\":\"1\"}]"
+  ],
+  "_nao_espera": [
+    "DELETE https://app.rxsync.com.br/api/v1/accounts/1/contacts/202",
+    "DELETE https://app.rxsync.com.br/api/v1/accounts/1/contacts/203"
+  ],
+  "_depois_sql": "SELECT valor->>'apagados' AS apagados, valor->>'pagina_apagar' AS pagina_apagar FROM estado_workflows WHERE workflow = '03_contatos_antigos'",
+  "seguir": true
+}

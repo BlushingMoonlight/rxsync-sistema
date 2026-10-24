@@ -1663,6 +1663,158 @@
           "name": "Evolution API"
         }
       }
+    },
+    {
+      "id": "c97097dd-0c1b-4a30-b634-ca4adb434ca1",
+      "name": "Ler token do Chatwoot (contatos)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        112,
+        1360
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- N-33 (DEC-149): o mesmo token do 23 e do 03 (config_segredos), só até o nó seguinte; o workflow não guarda execuções.\nSELECT valor AS chatwoot_token FROM config_segredos WHERE nome = 'chatwoot_token';",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "1918e21a-f0ab-4aac-b3ad-6edeaf00e04d",
+      "name": "Achar contatos da clínica",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        336,
+        1360
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// N-33 (DEC-149): antes de apagar as caixas da clínica que sai, lista os contatos das conversas delas no Chatwoot. Contato\n// com conversa em qualquer outra caixa (outra clínica, o chat do site) fica: nunca é apagado. Depois, o banco tira os\n// protegidos (\"Filtrar contatos protegidos\"). Sem token ou com qualquer erro do Chatwoot, não apaga nenhum contato (avisa).\nconst c = $('Classificar').item.json;\nconst token = String($json.chatwoot_token || '');\nconst caixas = [c.inbox_whatsapp, c.inbox_teste].map(x => String(x == null ? '' : x).trim()).filter(x => /^\\d+$/.test(x));\nconst base = 'https://app.rxsync.com.br/api/v1/accounts/1';\nconst saida = { cliente_id: String(c.cliente_id || ''), candidatos: [], outra_caixa: 0, erro: '' };\nif (!caixas.length) return { json: saida };\nif (!token) return { json: Object.assign(saida, { erro: 'sem o chatwoot_token' }) };\nconst pedir = (method, url) => this.helpers.httpRequest({ method, url, headers: { api_access_token: token }, json: true,\n  returnFullResponse: true, ignoreHttpStatusErrors: true, timeout: 20000 });\nconst contatos = new Map();\ntry {\n  for (const caixa of caixas) for (let pg = 1; pg <= 200; pg++) {\n    const r = await pedir('GET', `${base}/conversations?inbox_id=${caixa}&status=all&page=${pg}`);\n    if (r.statusCode !== 200) throw new Error('as conversas não vieram (HTTP ' + r.statusCode + ')');\n    const conv = (((r.body || {}).data || {}).payload) || [];\n    if (!conv.length) break;\n    for (const x of conv) { const s = ((x.meta || {}).sender) || {}; if (/^\\d+$/.test(String(s.id || ''))) contatos.set(String(s.id), String(s.phone_number || '')); }\n  }\n  for (const [id, telefone] of contatos) {\n    const r = await pedir('GET', `${base}/contacts/${id}/conversations`);\n    if (r.statusCode !== 200) throw new Error('as conversas de um contato não vieram (HTTP ' + r.statusCode + ')');\n    const lista = (r.body || {}).payload || [];\n    if (lista.some(x => !caixas.includes(String((x || {}).inbox_id)))) saida.outra_caixa++;\n    else saida.candidatos.push({ id, telefone });\n  }\n} catch (e) {\n  return { json: Object.assign(saida, { candidatos: [], erro: String((e && e.message) || e).slice(0, 80) }) };\n}\nreturn { json: saida };"
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "9f42685b-d9d9-4fb1-a7c3-117e8b13654b",
+      "name": "Filtrar contatos protegidos",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        560,
+        1360
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- N-33 (DEC-149, sql/062): o banco tira os protegidos (telefone de paciente de outra clínica, de dono, de equipe ou de\n-- número de clínica). Só os que sobram vão para o \"Apagar contatos da clínica\".\nSELECT rx_chatwoot_contatos_filtrar($1::text, $2::jsonb) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ String($json.cliente_id || ''), JSON.stringify($json.erro ? [] : ($json.candidatos || [])) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "2d49b91e-208a-4422-b53e-e8503ff2b80a",
+      "name": "Apagar contatos da clínica",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        784,
+        1360
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// N-33 (DEC-149): apaga só os contatos que sobraram depois do \"Filtrar contatos protegidos\" (sem conversa em outra caixa e\n// sem o telefone de paciente de outra clínica, de dono, de equipe ou de número de clínica). Erro antes daqui = nada é apagado.\nconst a = $('Achar contatos da clínica').item.json;\nconst r = ($json || {}).r || {};\nconst token = String($('Ler token do Chatwoot (contatos)').item.json.chatwoot_token || '');\nconst ids = (a.erro || !token) ? [] : (Array.isArray(r.apagar) ? r.apagar : []).map(String).filter(id => /^\\d+$/.test(id)).slice(0, 5000);\nlet apagados = 0, falhas = 0;\nfor (const id of ids) {\n  const x = await this.helpers.httpRequest({ method: 'DELETE', url: `https://app.rxsync.com.br/api/v1/accounts/1/contacts/${id}`,\n    headers: { api_access_token: token }, returnFullResponse: true, ignoreHttpStatusErrors: true, timeout: 20000 });\n  if (x.statusCode >= 200 && x.statusCode < 300) apagados++; else falhas++;\n}\nreturn { json: { cliente_id: a.cliente_id, apagados, falhas, outra_caixa: a.outra_caixa, protegidos: Number(r.protegidos || 0),\n  erro: a.erro, avisar: !!a.erro || falhas > 0 } };"
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "9cbc8769-38c2-49de-936f-dbfe1c51b09c",
+      "name": "Contatos ficaram?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1008,
+        1552
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c0n7a705-0000-4000-8000-000000000033",
+              "leftValue": "={{ $json.avisar === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "1a86dcf2-c455-43b5-ade7-b2eb0a8abc1b",
+      "name": "Notificar (contatos do Chatwoot)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1232,
+        1552
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "clientes"
+            },
+            {
+              "name": "texto",
+              "value": "=⚠️ Chatwoot: contatos da clínica que saiu não foram apagados\n\nCliente: {{ $json.cliente_id }}\n{{ $json.erro ? 'Motivo: ' + $json.erro + '. Nenhum contato foi apagado.' : $json.falhas + ' contato(s) não foram apagados (' + $json.apagados + ' foram).' }}\n\nConfira no Chatwoot (Contatos). A caixa da clínica foi apagada do mesmo jeito."
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
     }
   ],
   "connections": {
@@ -1914,7 +2066,7 @@
       "main": [
         [
           {
-            "node": "Apagar inbox WhatsApp",
+            "node": "Ler token do Chatwoot (contatos)",
             "type": "main",
             "index": 0
           }
@@ -2134,6 +2286,66 @@
         [
           {
             "node": "Notificar (encerramento adiado)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler token do Chatwoot (contatos)": {
+      "main": [
+        [
+          {
+            "node": "Achar contatos da clínica",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Achar contatos da clínica": {
+      "main": [
+        [
+          {
+            "node": "Filtrar contatos protegidos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar contatos protegidos": {
+      "main": [
+        [
+          {
+            "node": "Apagar contatos da clínica",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apagar contatos da clínica": {
+      "main": [
+        [
+          {
+            "node": "Apagar inbox WhatsApp",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Contatos ficaram?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contatos ficaram?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (contatos do Chatwoot)",
             "type": "main",
             "index": 0
           }

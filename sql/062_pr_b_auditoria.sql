@@ -6,10 +6,16 @@
 --   2) prazos (N-35): a rx_limpeza_prazos (cópia do sql/059) passa a apagar também o mini teste do site com mais de 90 dias,
 --      todo dia. Antes, isso só acontecia quando alguém criava um teste novo (rx_mini_teste_criar);
 --   3) Asaas da RXSync (#66, preparo): a rx_asaas_api devolve o endereço da API conforme a central_config.asaas_ambiente
---      (sandbox ou producao). Continua no sandbox: a troca é a tarefa J-03 do Jean (chave de produção junto).
+--      (sandbox ou producao). Continua no sandbox: a troca é a tarefa J-03 do Jean (chave de produção junto);
+--   4) contatos do Chatwoot (N-33, DEC-149): a rx_chatwoot_contatos_filtrar decide quais contatos de uma clínica que sai
+--      podem ser apagados (nunca quem tem o telefone de paciente de outra clínica, de dono, de equipe ou de um número da
+--      clínica); a chave chatwoot_contatos_antigos (começa NAO) e a rotina dos contatos que sobraram das clínicas que já
+--      saíram (rx_chatwoot_antigos_estado e rx_chatwoot_antigos_registrar, workflow 03): primeiro só a contagem; apagar,
+--      só com a chave ligada pelo Jean, e a partir do dia seguinte.
 -- Quem usa: workflow 24 (Soltar reserva (equipe)); workflow 03 (rx_limpeza_prazos, todo dia às 3h13); workflows 24, 25, 30
---   e 31 (rx_asaas_api, nas leituras que alimentam os nós do Asaas da RXSync).
--- Pode rodar de novo sem problema: só CREATE OR REPLACE FUNCTION; não muda dado na hora (o mini teste velho sai na
+--   e 31 (rx_asaas_api, nas leituras que alimentam os nós do Asaas da RXSync); workflows 25 e 31 (rx_chatwoot_contatos_filtrar)
+--   e 03 (rx_chatwoot_antigos_*).
+-- Pode rodar de novo sem problema: CREATE OR REPLACE FUNCTION e INSERT ... ON CONFLICT DO NOTHING; não muda dado na hora (o mini teste velho sai na
 --   limpeza do dia seguinte).
 -- Funções copiadas (um SQL futuro que mexer nelas parte desta versão; só os trechos marcados "sql/062" mudam):
 --   rx_limpeza_prazos (sql/059).
@@ -56,3 +62,129 @@ CREATE OR REPLACE FUNCTION rx_asaas_api() RETURNS text LANGUAGE sql STABLE AS $$
               ELSE 'https://api-sandbox.asaas.com/v3' END;
 $$;
 COMMENT ON FUNCTION rx_asaas_api() IS 'Endereço da API do Asaas da RXSync conforme central_config.asaas_ambiente (sandbox ou producao; #66, sql/062). Quem usa: workflows 24, 25, 30 e 31.';
+
+-- ========== 4) Contatos do Chatwoot de quem sai (N-33, DEC-149) ==========
+-- Começa NAO: o 03 só conta os contatos que sobraram das clínicas que já saíram e manda o número ao Telegram. Ligada pelo
+-- Jean (Central › Ajustes), o 03 avisa e só começa a apagar na limpeza do dia seguinte (dá tempo de desligar).
+INSERT INTO central_config (chave, valor, descricao, fase, so_por_sql) VALUES
+  ('chatwoot_contatos_antigos', 'NAO', 'Chatwoot: apagar os contatos sem conversa que sobraram das clínicas que já saíram (N-33); ligue só depois de ver a contagem no Telegram. Começa no dia seguinte', 2, false)
+ON CONFLICT (chave) DO NOTHING;
+
+-- Dos contatos candidatos [{id, telefone}], quais podem ser apagados. Nunca apaga quem tem o telefone (DDD + 8 finais) de:
+--   - paciente de outra clínica que não foi apagada;
+--   - um número de qualquer clínica que não foi apagada (inclusive a que sai): telefone, WhatsApp, reserva, urgência, alerta
+--     e os números do dono e da equipe (dono_whatsapp).
+-- p_cliente = a clínica que sai ('' = nenhuma: todas as clínicas protegem). Contato sem telefone válido pode ser apagado.
+-- Devolve {apagar: [ids], protegidos, paciente_de_outra_clinica, dono_equipe_ou_clinica}.
+CREATE OR REPLACE FUNCTION rx_chatwoot_contatos_filtrar(p_cliente text, p_candidatos jsonb) RETURNS jsonb
+LANGUAGE sql STABLE AS $$
+  WITH cand AS (
+    SELECT DISTINCT e ->> 'id' AS id, rx_tel_chave(e ->> 'telefone') AS chave
+    FROM jsonb_array_elements(CASE WHEN jsonb_typeof(p_candidatos) = 'array' THEN p_candidatos ELSE '[]'::jsonb END) e
+    WHERE (e ->> 'id') ~ '^[0-9]{1,18}$'),
+  vivas AS (SELECT * FROM cadastro c WHERE btrim(COALESCE(c.status, '')) <> 'Dados apagados'),
+  fones_clinicas AS (
+    SELECT DISTINCT rx_tel_chave(x) AS chave
+    FROM vivas c, LATERAL unnest(ARRAY[c.telefone, c.numero_whatsapp, c.numero_reserva, c.telefone_urgencia, c.whatsapp_alerta]
+                                  || regexp_split_to_array(COALESCE(c.dono_whatsapp, ''), '[,;/]')) x),
+  fones_pacientes AS (
+    SELECT DISTINCT rx_tel_chave(p.telefone) AS chave
+    FROM pacientes p JOIN vivas c ON c.cliente_id = p.cliente_id
+    WHERE p.cliente_id <> COALESCE(p_cliente, '')),
+  marcados AS (
+    SELECT c.id,
+           (c.chave IS NOT NULL AND EXISTS (SELECT 1 FROM fones_pacientes f WHERE f.chave = c.chave)) AS paciente,
+           (c.chave IS NOT NULL AND EXISTS (SELECT 1 FROM fones_clinicas f WHERE f.chave = c.chave)) AS clinica
+    FROM cand c)
+  SELECT jsonb_build_object(
+    'apagar', COALESCE(jsonb_agg(id ORDER BY id) FILTER (WHERE NOT paciente AND NOT clinica), '[]'::jsonb),
+    'protegidos', count(*) FILTER (WHERE paciente OR clinica),
+    'paciente_de_outra_clinica', count(*) FILTER (WHERE paciente),
+    'dono_equipe_ou_clinica', count(*) FILTER (WHERE clinica AND NOT paciente))
+  FROM marcados;
+$$;
+COMMENT ON FUNCTION rx_chatwoot_contatos_filtrar(text, jsonb) IS 'Quais contatos do Chatwoot podem ser apagados: nunca o telefone de paciente de outra clínica, de dono, de equipe ou de número de clínica (N-33, DEC-149, sql/062). Quem usa: workflows 25, 31 e 03.';
+
+-- Rotina dos contatos que sobraram das clínicas que já saíram (workflow 03, todo dia). O estado fica em estado_workflows
+-- ('03_contatos_antigos', 'chatwoot'): pagina, contados, protegidos, paciente, clinica, fim_em (contagem), ligada_vista_em,
+-- pagina_apagar, passada_apagou, apagados e concluido. Modos:
+--   'contar': lê a próxima leva de contatos e soma (o aviso com os números sai uma vez, quando a lista acaba);
+--   'apagar': chave ligada há pelo menos 20 horas: lê a próxima leva e apaga os sem conversa que não são protegidos; ao fim
+--     da lista, recomeça da página 1 (apagar desloca as páginas) até uma passada inteira não achar mais nada;
+--   'parado': contagem feita e chave desligada, ou chave ligada há menos de 20 horas, ou tudo apagado.
+CREATE OR REPLACE FUNCTION rx_chatwoot_antigos_estado() RETURNS jsonb LANGUAGE plpgsql AS $$
+DECLARE e jsonb; v_ligada boolean := COALESCE(rx_central_cfg('chatwoot_contatos_antigos'), '') = 'SIM';
+BEGIN
+  INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('03_contatos_antigos', 'chatwoot', '{"pagina": 1}')
+  ON CONFLICT (workflow, chave) DO NOTHING;
+  SELECT valor INTO e FROM estado_workflows WHERE workflow = '03_contatos_antigos' AND chave = 'chatwoot' FOR UPDATE;
+  IF NOT v_ligada THEN
+    -- Desligada: se for ligada de novo, a espera de um dia recomeça.
+    IF e ? 'ligada_vista_em' THEN
+      UPDATE estado_workflows SET valor = e - 'ligada_vista_em', atualizado_em = now() WHERE workflow = '03_contatos_antigos' AND chave = 'chatwoot';
+    END IF;
+    RETURN jsonb_build_object('modo', CASE WHEN e ? 'fim_em' THEN 'parado' ELSE 'contar' END, 'pagina', COALESCE((e ->> 'pagina')::int, 1));
+  END IF;
+  IF COALESCE((e ->> 'concluido')::boolean, false) THEN RETURN jsonb_build_object('modo', 'parado'); END IF;
+  IF NOT (e ? 'ligada_vista_em') THEN
+    UPDATE estado_workflows SET valor = e || jsonb_build_object('ligada_vista_em', now()), atualizado_em = now()
+     WHERE workflow = '03_contatos_antigos' AND chave = 'chatwoot';
+    RETURN jsonb_build_object('modo', 'parado', 'aviso', 'Chatwoot: a chave chatwoot_contatos_antigos foi ligada. Os contatos sem conversa que sobraram das clínicas que já saíram começam a ser apagados na limpeza de amanhã (3h13), sem nunca apagar o telefone de um paciente de outra clínica, de dono, de equipe ou de número de clínica. Para não apagar, desligue a chave em Central › Ajustes até lá.');
+  END IF;
+  IF (e ->> 'ligada_vista_em')::timestamptz > now() - interval '20 hours' THEN RETURN jsonb_build_object('modo', 'parado'); END IF;
+  RETURN jsonb_build_object('modo', 'apagar', 'pagina', COALESCE((e ->> 'pagina_apagar')::int, 1));
+END $$;
+
+-- Depois de ler uma leva (p_candidatos: os contatos sem nenhuma conversa, [{id, telefone}]; p_proxima: a próxima página;
+-- p_fim: a lista acabou). Filtra os protegidos, soma no estado e devolve {apagar: [ids] (só no modo apagar, com a chave
+-- ainda ligada), aviso: texto para o Telegram ou null}.
+CREATE OR REPLACE FUNCTION rx_chatwoot_antigos_registrar(p_modo text, p_candidatos jsonb, p_proxima int, p_fim boolean)
+RETURNS jsonb LANGUAGE plpgsql AS $$
+DECLARE e jsonb; f jsonb := rx_chatwoot_contatos_filtrar('', p_candidatos); v_aviso text; n int; v_passada int;
+BEGIN
+  SELECT valor INTO e FROM estado_workflows WHERE workflow = '03_contatos_antigos' AND chave = 'chatwoot' FOR UPDATE;
+  IF e IS NULL THEN RETURN jsonb_build_object('apagar', '[]'::jsonb, 'aviso', NULL); END IF;
+  n := jsonb_array_length(f -> 'apagar');
+  IF p_modo = 'contar' AND NOT (e ? 'fim_em') THEN
+    e := e || jsonb_build_object('pagina', GREATEST(COALESCE(p_proxima, 1), 1),
+      'contados', COALESCE((e ->> 'contados')::int, 0) + n,
+      'protegidos', COALESCE((e ->> 'protegidos')::int, 0) + (f ->> 'protegidos')::int,
+      'paciente', COALESCE((e ->> 'paciente')::int, 0) + (f ->> 'paciente_de_outra_clinica')::int,
+      'clinica', COALESCE((e ->> 'clinica')::int, 0) + (f ->> 'dono_equipe_ou_clinica')::int);
+    IF p_fim THEN
+      e := e || jsonb_build_object('fim_em', now());
+      v_aviso := 'Chatwoot (contatos que sobraram das clínicas que já saíram): ' || (e ->> 'contados')
+        || ' contato(s) sem nenhuma conversa podem ser apagados. ' || (e ->> 'protegidos')
+        || ' ficariam de fora por serem o telefone de um paciente de outra clínica (' || (e ->> 'paciente')
+        || ') ou de dono, equipe ou número de clínica (' || (e ->> 'clinica')
+        || '). Nada foi apagado. Para apagar, ligue a chave chatwoot_contatos_antigos em Central › Ajustes.';
+    END IF;
+    UPDATE estado_workflows SET valor = e, atualizado_em = now() WHERE workflow = '03_contatos_antigos' AND chave = 'chatwoot';
+    RETURN jsonb_build_object('apagar', '[]'::jsonb, 'aviso', v_aviso);
+  END IF;
+  IF p_modo = 'apagar' AND COALESCE(rx_central_cfg('chatwoot_contatos_antigos'), '') = 'SIM' AND NOT COALESCE((e ->> 'concluido')::boolean, false) THEN
+    v_passada := COALESCE((e ->> 'passada_apagou')::int, 0) + n;
+    IF p_fim THEN
+      IF v_passada = 0 THEN
+        e := e || jsonb_build_object('concluido', true, 'pagina_apagar', 1, 'passada_apagou', 0);
+        v_aviso := 'Chatwoot: terminou de apagar os contatos sem conversa que sobraram das clínicas que já saíram ('
+          || COALESCE(e ->> 'apagados', '0') || ' no total). Pode desligar a chave chatwoot_contatos_antigos.';
+      ELSE
+        e := e || jsonb_build_object('pagina_apagar', 1, 'passada_apagou', 0);   -- apagar desloca as páginas: recomeça
+      END IF;
+    ELSE
+      e := e || jsonb_build_object('pagina_apagar', GREATEST(COALESCE(p_proxima, 1), 1), 'passada_apagou', v_passada);
+    END IF;
+    UPDATE estado_workflows SET valor = e, atualizado_em = now() WHERE workflow = '03_contatos_antigos' AND chave = 'chatwoot';
+    RETURN jsonb_build_object('apagar', f -> 'apagar', 'aviso', v_aviso);
+  END IF;
+  RETURN jsonb_build_object('apagar', '[]'::jsonb, 'aviso', NULL);
+END $$;
+
+-- Soma os contatos que o 03 conseguiu apagar de verdade (o Chatwoot aceitou).
+CREATE OR REPLACE FUNCTION rx_chatwoot_antigos_apagados(p_n int) RETURNS boolean LANGUAGE sql AS $$
+  UPDATE estado_workflows SET valor = valor || jsonb_build_object('apagados', COALESCE((valor ->> 'apagados')::int, 0) + GREATEST(COALESCE(p_n, 0), 0)),
+         atualizado_em = now()
+   WHERE workflow = '03_contatos_antigos' AND chave = 'chatwoot'
+  RETURNING true;
+$$;
