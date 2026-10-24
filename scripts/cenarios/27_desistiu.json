@@ -1,0 +1,27 @@
+{
+  "_sobre": "Workflow 27 (N-50): o destino respondeu 500 na 7ª tentativa (a 6ª nova). Esperado: o aviso fica \"desistiu\" e o Telegram avisa. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, plano, status, ativo) VALUES ('ENT-1', 'ent1@clinica.test', 'Enterprise', 'Ativo', 'SIM'), ('ENT-G', 'entg@clinica.test', 'Gestao', 'Ativo', 'SIM'), ('OUTRA-1', 'outra1@clinica.test', 'Gestao', 'Ativo', 'SIM'); INSERT INTO api_chaves (cliente_id, prefixo, hash, nome) VALUES ('ENT-1', left('rx_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 10), encode(sha256(convert_to('rx_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'UTF8')), 'hex'), 'teste'); INSERT INTO pacientes (paciente_id, cliente_id, telefone, nome) VALUES ('P-ENT1', 'ENT-1', '41999990011', 'Paciente Enterprise'), ('P-OUT9', 'OUTRA-1', '41999990011', 'Paciente de Outra Clinica'); INSERT INTO avisos_saida (id, cliente_id, evento, status, tentativas) VALUES (9901, 'ENT-1', 'agendou', 'pendente', 6)\")",
+  "inicio": "Juntar resultado",
+  "itens": [
+    {
+      "statusCode": 500
+    }
+  ],
+  "fixos": {
+    "Pegar avisos a enviar": [
+      {
+        "id": 9901,
+        "aviso_id": "av_teste",
+        "evento": "agendou",
+        "url": "https://exemplo.invalid/avisos"
+      }
+    ]
+  },
+  "ate": "Notificar (aviso de evento não entregue)",
+  "_espera": [
+    "[{\"status\":\"desistiu\",\"tentativas\":7}]",
+    "\"status\":\"desistiu\"",
+    "Notificar (aviso de evento não entregue)"
+  ],
+  "_nao_espera": [],
+  "_depois_sql": "SELECT status, tentativas FROM avisos_saida WHERE id = 9901"
+}

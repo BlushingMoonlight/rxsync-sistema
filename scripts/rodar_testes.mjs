@@ -1,0 +1,36 @@
+// Roda todos os testes do sistema num Postgres LOCAL, um depois do outro, e mostra o resumo:
+//   1. recria o banco-modelo dos cenários (instalacao/, sql/historico/ e sql/, em ordem) e aplica o SQL mais novo de novo
+//      por cima (todo SQL tem de poder rodar de novo; os antigos, cada um na sua época, porque os seguintes mudam funções);
+//   2. os cenários do simulador (scripts/cenarios/*.json);
+//   3. os testes avulsos de SQL (scripts/cenarios/*_teste.sql), cada um numa cópia do banco-modelo;
+//   4. os testes da publicação (testar_publicacao.mjs) e das assinaturas (testar_assinaturas.mjs).
+// Quem usa: o GitHub em todo pull request (conferir.yml, com um Postgres só do teste) e quem quiser rodar tudo aqui.
+// Nunca roda fora de um banco local. Uso (precisa do Postgres local e do pacote pg): node scripts/rodar_testes.mjs
+import fs from 'node:fs'; import { spawnSync } from 'node:child_process';
+const host = process.env.PGHOST || 'localhost';
+if (!/^(localhost|127\.0\.0\.1|::1|\/.*)$/.test(host)) { console.log(`Banco "${host}" recusado: só banco local.`); process.exit(1); }
+const falhas = [];
+const passo = (nome, cmd, args, env = {}) => {
+  const inicio = Date.now();
+  const r = spawnSync(cmd, args, { encoding: 'utf8', env: { ...process.env, ...env }, maxBuffer: 256 * 1024 * 1024 });
+  const saida = (r.stdout || '') + (r.stderr || '');
+  const ok = r.status === 0;
+  console.log(`${ok ? '✓' : '✗'} ${nome} (${Math.round((Date.now() - inicio) / 1000)} s)`);
+  if (!ok) { falhas.push(nome); console.log(saida.split('\n').filter(l => !l.startsWith('✓')).slice(-30).map(l => '    ' + l).join('\n')); }
+  return saida;
+};
+const psql = (banco, ...extra) => ['-h', host, '-U', process.env.PGUSER || 'postgres', '-d', banco, '-v', 'ON_ERROR_STOP=1', ...extra];
+passo('banco-modelo (instalacao, sql/historico e sql)', 'node', ['scripts/rodar_cenarios.mjs', '--modelo']);
+// O SQL mais novo pode rodar de novo sem erro (CLAUDE.md): aplicado outra vez por cima do banco-modelo, numa transação.
+const ultimo = fs.readdirSync('sql').filter(f => /^\d{3}_.*\.sql$/.test(f)).sort().pop();
+passo(`sql/${ultimo} aplicado de novo`, 'psql', psql('rx_modelo_cenarios', '-q', '-1', '-f', 'sql/' + ultimo));
+const cen = passo('cenários do simulador', 'node', ['scripts/rodar_cenarios.mjs']);
+const resumo = (cen.match(/\d+ cenário\(s\);[^\n]*/) || [''])[0];
+if (resumo) console.log('    ' + resumo);
+for (const t of fs.readdirSync('scripts/cenarios').filter(f => /_teste\.sql$/.test(f)).sort()) {
+  passo(`teste avulso ${t}`, 'bash', ['-c', `psql ${psql('postgres', '-q').join(' ')} -c "DROP DATABASE IF EXISTS rx_teste_avulso WITH (FORCE)" -c "CREATE DATABASE rx_teste_avulso TEMPLATE rx_modelo_cenarios" && psql ${psql('rx_teste_avulso').join(' ')} -f scripts/cenarios/${t}`]);
+}
+passo('teste da publicação', 'node', ['scripts/testar_publicacao.mjs']);
+passo('teste das assinaturas', 'node', ['scripts/testar_assinaturas.mjs']);
+console.log(falhas.length ? `::error::${falhas.length} teste(s) falharam: ${falhas.join(', ')}` : 'Tudo certo: banco-modelo, cenários, testes avulsos, publicação e assinaturas.');
+process.exit(falhas.length ? 1 : 0);

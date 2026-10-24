@@ -1,0 +1,43 @@
+{
+  "_sobre": "Workflow 14 (N-50): depois do último aviso, o paciente escreveu \"não quero esse horário\" (frase comum, não é pedido de parar). Esperado: o convite do Google sai, com a opção de responder SAIR.",
+  "inicio": "Decidir envio",
+  "itens": [
+    {
+      "payload": [
+        {
+          "message_type": 1,
+          "content": "Olá! ... Se não quiser mais receber esses avisos, responda SAIR.",
+          "created_at": 1791943283,
+          "private": false
+        },
+        {
+          "message_type": 0,
+          "content": "não quero esse horário",
+          "created_at": 1791943343,
+          "private": false
+        }
+      ]
+    }
+  ],
+  "fixos": {
+    "Preparar leitura": [
+      {
+        "cliente_id": "CLI-14",
+        "nome": "maria teste",
+        "nome_exibicao": "Clínica Catorze",
+        "tipo": "google",
+        "link_google": "https://g.page/exemplo",
+        "conversa_id": "77"
+      }
+    ]
+  },
+  "ate": "Decidir envio",
+  "_espera": [
+    "\"enviar\":true",
+    "responda SAIR",
+    "https://g.page/exemplo"
+  ],
+  "_nao_espera": [
+    "\"status\":\"parado\""
+  ]
+}

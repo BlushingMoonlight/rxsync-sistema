@@ -1,0 +1,22 @@
+{
+  "_sobre": "Workflow 05 (N-50): dados do GitHub para a Central com o token errado: recusado, nada é gravado e o Telegram avisa. (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('deploy_token', 'token-de-teste-dos-cenarios') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor\")",
+  "inicio": "Webhook (GitHub)",
+  "itens": [
+    {
+      "body": {
+        "actions": [],
+        "issues": []
+      },
+      "headers": {
+        "x-deploy-token": "token-errado"
+      }
+    }
+  ],
+  "ate": "Notificar (token errado)",
+  "_espera": [
+    "Notificar (token errado)"
+  ],
+  "_nao_espera": [
+    "Gravar dados do GitHub"
+  ]
+}

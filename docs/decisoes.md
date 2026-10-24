@@ -1429,7 +1429,7 @@ Onde foi parar cada código usado antes deste registro.
   - os 38 pontos que conferiam o nome do plano (33 nos workflows 10, 11, 13, 14, 24 e 28 e 5 nas funções
     `rx_modo_medicos`, `rx_api_chave_criar`, `rx_api_autorizar`, `rx_aviso_destino_definir` e `rx_aviso_ligado`)
     passam a perguntar à `rx_recursos` (ou à `rx_plano_enterprise`). **Sem liberação, nada muda para nenhuma
-    clínica**: provado por `scripts/cenarios/recursos_antes_depois.mjs` (22 clínicas de teste, versão antiga × nova);
+    clínica**: provado por `scripts/historico/recursos_antes_depois.mjs` (guardado como registro, N-64) (22 clínicas de teste, versão antiga × nova);
   - os recursos do Enterprise (API, avisos de eventos, envio de mensagens) **nunca** são liberados: para isso,
     troca-se o plano (decisão D do Jean);
   - o botão `func_*` de cada recurso continua valendo por cima (recurso liberado + botão ligado);

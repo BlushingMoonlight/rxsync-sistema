@@ -1,0 +1,36 @@
+{
+  "_sobre": "Workflow 14 (N-50): convite do Google sem o link do Google no cadastro. Esperado: não manda e fica parado (\"sem link do Google\").",
+  "inicio": "Decidir envio",
+  "itens": [
+    {
+      "payload": [
+        {
+          "message_type": 0,
+          "content": "Obrigada!",
+          "created_at": 1791943283,
+          "private": false
+        }
+      ]
+    }
+  ],
+  "fixos": {
+    "Preparar leitura": [
+      {
+        "cliente_id": "CLI-14",
+        "nome": "maria teste",
+        "nome_exibicao": "Clínica Catorze",
+        "tipo": "google",
+        "link_google": "",
+        "conversa_id": "77"
+      }
+    ]
+  },
+  "ate": "Decidir envio",
+  "_espera": [
+    "\"enviar\":false",
+    "sem link do Google"
+  ],
+  "_nao_espera": [
+    "\"enviar\":true"
+  ]
+}

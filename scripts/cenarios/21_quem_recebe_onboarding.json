@@ -1,0 +1,15 @@
+{
+  "_sobre": "Workflow 21 (N-50): quem recebe o link de onboarding. A CLI-21A (Em teste) recebe; a CLI-21B é a clínica interna e a CLI-21C ainda não pagou: ficam de fora. O token do link vem do banco (rx_token_28), nunca do código da clínica. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, status, onboarding_status, interna) VALUES ('CLI-21A', 'a21@clinica.test', 'Em teste', '', ''), ('CLI-21B', 'b21@clinica.test', 'Em teste', '', 'SIM'), ('CLI-21C', 'c21@clinica.test', 'Aceite registrado', '', '')\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "ate": "Achar quem pagou",
+  "_espera": [
+    "CLI-21A"
+  ],
+  "_nao_espera": [
+    "CLI-21B",
+    "CLI-21C"
+  ]
+}
