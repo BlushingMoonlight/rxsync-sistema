@@ -25,13 +25,15 @@ flowchart TB
   C --> A[Análise]
   C --> MK[Marketing]
   C --> AD[Administração]
+  C -.->|ícone no alto, chave tela_assistente| IA[Assistente da Central<br/>ao lado ou tela cheia]
   CL --> L[Lista]
   CL --> FI[Ficha da clínica]
   FI --> F1[Visão geral] & F2[Cobrança] & F3[Plano e recursos] & F4[Cadastro] & F5[Histórico] & F6[Ações ▾]
   F4 --> DP[Dados protegidos<br/>chave própria]
   A --> A1[Crescimento] & A2[Uso e limites] & A3[Avisos] & A4[Agregados<br/>só por SQL] & A5[Métricas<br/>chave tela_metricas]
   MK --> P[Prospecção<br/>chave tela_prospeccao]
-  P --> P1[Campanhas] & P2[Números<br/>QR só na tela] & P3[Leads] & P4[Relatórios] & P5[Buscas] & P6[Regras] & P7[Custos]
+  MK --> DM[Demonstrações<br/>chave tela_demonstracoes]
+  P --> P1[Campanhas] & P8[Públicos] & P2[Números<br/>QR só na tela] & P3[Leads] & P9[Conversas] & P4[Relatórios] & P5[Buscas] & P6[Regras] & P7[Custos]
   AD --> D1[Segurança<br/>Aparelhos e Registro] & D2[API Enterprise] & D3[Ajustes da Central]
 ```
 
@@ -47,11 +49,11 @@ flowchart TB
 | Ficha › Ações ▾ | pausar, retomar, suspender, reativar, agendar ou desfazer cancelamento, links, link novo, clínica de teste da cobrança | ações da fase 4 | blocos Situação e Links |
 | Financeiro | receita, pagantes, testes, atrasos, suspensos, cancelamentos | `dinheiro` | Dinheiro |
 | Saúde do sistema | falhas por workflow, WhatsApp, agendas externas, avisos de eventos, SQL, GitHub | `sistema` | Sistema |
-| Análise › Crescimento | abas 30 e 90 dias, pedidos de demonstração | `funil`, `funil_completo` | Funil, Funil completo |
+| Análise › Crescimento | abas 30 e 90 dias, mini testes do site, pedidos de demonstração | `funil`, `funil_completo` | Funil, Funil completo |
 | Análise › Uso e limites | mensagens × franquia por clínica, projeção | `uso` | Uso e limites |
 | Análise › Avisos | o que passou pelo Telegram, sem o texto | `avisos` | Avisos |
 | Análise › Agregados | contagens e médias (só com a chave ligada por SQL, DEC-057) | `agregados` | Agregados |
-| Marketing › Prospecção | 8 abas: Campanhas (chaves, 7 dias, atenção, árvore Campanha › Conjunto › Anúncio com interruptores e o editor de cada camada), Números (QR só na janela, nunca guardado), Leads (lista e conversa), Relatórios (± margem de erro, vencedor), Buscas, Regras, Custos. Na aba Campanhas, o cartão Sinal de vida (52 e 53, disparo parado, DEC-087). Públicos (DEC-088, `rxsync` #49: lista com o teto geral de créditos; cada público com Contatos, telefone só com os 4 últimos dígitos, e Configuração); o conjunto escolhe os públicos do fuso da entrega; Leads, Relatórios e Buscas filtram por público. Só aparece com a chave `tela_prospeccao` | `prosp_*` (ver [marketing](marketing.md#central-página-e-ações)) | — (nova, PR 3) |
+| Marketing › Prospecção | 9 abas, nesta ordem: Campanhas, Públicos, Números, Leads, Conversas, Relatórios, Buscas, Regras e Custos. Campanhas (chaves, 7 dias, atenção, árvore Campanha › Conjunto › Anúncio com interruptores e o editor de cada camada), Números (QR só na janela, nunca guardado), Leads (lista e conversa), Relatórios (± margem de erro, vencedor), Buscas, Regras, Custos. Na aba Campanhas, o cartão Sinal de vida (52 e 53, disparo parado, DEC-087). Públicos (DEC-088, `rxsync` #49: lista com o teto geral de créditos; cada público com Contatos, telefone só com os 4 últimos dígitos, e Configuração); o conjunto escolhe os públicos do fuso da entrega; Leads, Relatórios e Buscas filtram por público. Só aparece com a chave `tela_prospeccao` | `prosp_*` (ver [marketing](marketing.md#central-página-e-ações)) | — (nova, PR 3) |
 | Administração › Segurança | abas Aparelhos e Registro (lista + detalhe) | `sessoes`, `registro` | Segurança |
 | Administração › API (Enterprise) | chaves, uso de 7 dias, limites, criar e revogar | `chaves_api` | Chaves da API |
 | Administração › Ajustes da Central | liga/desliga (num toque), o cartão Sinal de vida abaixo das chaves da prospecção (DEC-087), Aparência, Sair | `config` (com `prosp_motor`), `ligar_chave` | Chaves |
@@ -62,7 +64,7 @@ flowchart TB
 |---|---|---|---|
 | Celular | < 768 px | barra de cima (voltar, título, busca, avisos) e barra de baixo: Hoje, Clientes, Financeiro, Sistema, Mais, com contador | uma coluna; a ficha abre por cima da lista |
 | iPad em pé | 768–1023 px | trilho de 88 px (os mesmos 5 itens) e barra de cima com caminho e busca | uma coluna larga; janelas no centro |
-| iPad deitado | 1024–1439 px | menu lateral de 256 px em grupos (Operação, Análise, Administração), recolhível para 76 px | lista + detalhe em Clientes e no Registro |
+| iPad deitado | 1024–1439 px | menu lateral de 256 px em grupos (Operação, Análise, Marketing, Administração), recolhível para 76 px | lista + detalhe em Clientes e no Registro |
 | Computador | ≥ 1440 px | o mesmo menu lateral; ⌘K abre a busca | lista + detalhe, até 1.180 px de conteúdo |
 
 ```mermaid
@@ -185,3 +187,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-071](../decisoes.md#dec-071) · Números de prospecção na mesma Evolution: só o 54 usa a chave geral; IP compartilhado (risco aceito)
 - [DEC-078](../decisoes.md#dec-078) · Central › Marketing: chaves desligadas e níveis (exceção à DEC-066)
 - [DEC-088](../decisoes.md#dec-088) · Públicos na prospecção: a busca e os contatos saem do conjunto
+- [DEC-156](../decisoes.md#dec-156) · Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor

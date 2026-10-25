@@ -104,7 +104,6 @@ Essencial (DEC-102).
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
 | 3.11 | Hoje | Consultas do dia e documentos recebidos | `agenda_listar`, `agenda_documentos` | dono, equipe | todos | ✅ | — |
-| 3.12 | Pedir ajuda com a agenda | Avisa a RXSync (Suporte) | `salvar` com `pedir_ajuda_agendamento` | dono, equipe | todos | ✅ | — |
 | 3.13 | Consultas: lista e calendário | Filtros, "só as não pagas" | `agenda_listar` | dono, equipe | todos | ✅ | DEC-091 |
 | 3.14 | Nova consulta / editar (remarcar) | Confere grade, conflito e médico; acha ou cria o paciente | `agenda_criar`, `agenda_editar` | dono, equipe | todos | ✅ | DEC-104 |
 | 3.15 | Enviar link de pagamento (nova consulta e "Enviar link agora") | Com trava contra envio duplo; se o link não sai (sem conversa ou o Asaas recusou), a trava solta na hora (`rx_pagamento_equipe_soltar`) | `agenda_criar` + `enviar_link`, `agenda_pagamento_enviar` | dono, equipe | todos | 🔘 (`func_pagamento_link`) | DEC-099 |
@@ -119,9 +118,10 @@ Essencial (DEC-102).
 | 3.24 | Grade de cada médico | — | `agenda_grade_medico_salvar` | dono, equipe | Gestão | 🔘 | — |
 | 3.25 | Perguntas antes de agendar | Criar, editar, ativar | `agenda_preconsulta_listar`, `agenda_pergunta_*` | dono, equipe | Gestão | 🔘 (`func_preconsulta`) | — |
 | 3.26 | Feriados | Cidade, facultativos, exceções | `agenda_feriados_*` · `feriados_*`, `assets/municipios/` | dono, equipe | todos | ✅ | — |
-| 3.27 | Link de agendamento do sistema da clínica | A IA manda o link em vez de marcar | `salvar` (`link_agendamento*`) | dono, equipe | todos | 🔘 | Anexo I, item 6 |
+| 3.27 | Link de agendamento do sistema da clínica | Em Agenda › Integração; a IA manda o link em vez de marcar | `salvar` (`link_agendamento*`) | dono, equipe | todos | 🔘 | Anexo I, item 6 |
 | 3.28 | Pagamento: link geral, frase, no lembrete, valor padrão | — | `salvar` | dono, equipe | todos | 🔘 (`func_pagamento_link`) | DEC-091, DEC-092 |
 | 3.29 | Asaas da clínica | Situação, conectar (chave + aceite) e desconectar | 32 `/pagamento-clinica` · `integracoes_pagamento` | dono (conectar), equipe (ver) | todos | ✅ | DEC-092 · #94, #169 |
+| 3.12 | Pedir ajuda para configurar (a agenda) | Botão no fim de Agenda › Horários; avisa a RXSync (Suporte) | `salvar` com `pedir_ajuda_agendamento` | dono, equipe | todos | ✅ | — |
 | 3.30 | Lista de espera | Ver a fila | `agenda_fila` | dono, equipe | Gestão | 🔘 (`func_fila`) | — |
 | 3.31 | Documentos | Ver e excluir documentos lidos | `agenda_documentos`, `agenda_documento_excluir` | dono, equipe | Gestão | 🔘 (`func_documentos`) | — |
 | 3.32 | Importar a agenda (planilha) | Prévia, lotes de 500, lembrete das futuras, relatório | `agenda_importar` | dono, equipe | todos | ✅ | DEC-093 · #168 (parte G) |
@@ -156,6 +156,7 @@ Essencial (DEC-102).
 | 3.51 | Nota mínima da pesquisa | Coluna `pesquisa_nota_minima` (padrão 9) | — (sem campo) | — | Gestão | 🧩 (decisão D3) | painel.md ponto 2 |
 | 3.52 | Testar a assistente | Salva o pendente e abre o teste no site | 23 `testar` | dono, equipe | todos | ✅ | — |
 | 3.53 | Pausar a assistente | Anexo I, item 1: pausar e retomar pelo painel; o painel só retoma a pausa que ele fez | 29 `assistente_*` · `cadastro.ativo` | dono, equipe | todos | ✅ (cartão em Assistente e faixa no alto, `rxsync` #76) | DEC-136 |
+| 3.63 | Editar as perguntas frequentes (FAQ) depois do onboarding | A FAQ digitada no onboarding (2.09) não pode mais ser mudada: o painel não tem a tela nem o servidor a ação. O painel novo reserva o lugar em Assistente › O que ela sabe | — (precisa de servidor: "Fora do escopo" do `docs/front/plano.md`) | dono, equipe | todos | ❌ (decisão 10 do plano do novo front: sim, depois) | DEC-156 |
 | 3.62 | Acessos recentes | O que aconteceu no painel (quem, quando, aparelho), sem o IP; a Central vê com o IP | 29 `acessos_recentes`; Central `cliente_painel_historico` · `painel_registro` | dono; Jean | todos | ✅ (Conta › Acessos recentes; ficha › Histórico do painel, `rxsync` #76) | DEC-136 |
 
 **Resultados e Conta**
@@ -252,7 +253,7 @@ Essencial (DEC-102).
 | 6.12 | Dados protegidos | CPF, CNPJ, faturamento, IP e a cópia do aceite | `cliente_sensivel` | Jean | — | ⏸️ (`tela_cliente_sensivel` = NAO) | DEC-065 |
 | 6.13 | Financeiro | Receita, pagantes, testes, atrasos, suspensos, cancelamentos | `dinheiro` | Jean | — | ✅ | #82 (regras repetidas) |
 | 6.14 | Saúde do sistema | Falhas, WhatsApp, integrações, avisos de eventos, SQL, GitHub | `sistema` | Jean | — | ✅ | DEC-060 |
-| 6.15 | Análise › Crescimento | 30 e 90 dias, origens, conversão, tempo até o go-live | `funil`, `funil_completo` | Jean | — | ✅ | DEC-086 |
+| 6.15 | Análise › Crescimento | 30 e 90 dias, origens, conversão, tempo até o go-live; os mini testes do site (1.02) e os pedidos de demonstração | `funil`, `funil_completo` | Jean | — | ✅ | DEC-086 |
 | 6.16 | Análise › Uso e limites | Mensagens × franquia, projeção | `uso` | Jean | — | ✅ | — |
 | 6.17 | Análise › Avisos | O que passou pelo Telegram, sem texto | `avisos` | Jean | — | ✅ | DEC-055 |
 | 6.18 | Análise › Agregados de pacientes | Contagens e médias por clínica | `agregados` | Jean | — | ⏸️ (só por SQL, depois do jurídico) | DEC-057 |
@@ -542,6 +543,7 @@ Comparei o catálogo com os Termos v6, a Política v18, o site, o mapa e as Issu
 | A6 | Follow-up de orçamentos; integração com sistema de gestão por API | Anexo I, item 3 ("em implantação") | não existem (declarado; não exigível, 3.1) | — | — (declarado) |
 | A7 | Minimização antes de mandar histórico à IA "para a base de conhecimento" | Anexo II, item 8 | não existe essa rotina (também não existe o envio de histórico para base) | #101 | P3 |
 | A8 | "Profissional responsável pela conta", treinamento e ajustes finos | Anexo I, item 1 | fora do sistema (é o Jean) | — | — |
+| A9 | Mudar as perguntas frequentes (FAQ) depois do onboarding | o onboarding pede a FAQ e o plano do novo front decidiu que ela é editável pelo painel (decisão 10) | não existe (3.63); precisa de servidor, fica no "Fora do escopo" do `docs/front/plano.md` (DEC-156) | — | — (fora do rebranding) |
 
 ### B. Existe e não está prometido nem declarado
 
@@ -627,3 +629,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-151](../decisoes.md#dec-151) · Política v19 e Termos v7: sem promessa de backup diário nem de atualização periódica
 - [DEC-152](../decisoes.md#dec-152) · CSP em todas as páginas do site; estilos livres só no chat e nos Termos v1 a v6; a demonstração do Dr. André fica de fora
 - [DEC-153](../decisoes.md#dec-153) · O projeto do Dr. André não muda mais (o repositório vai ser excluído)
+- [DEC-156](../decisoes.md#dec-156) · Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor

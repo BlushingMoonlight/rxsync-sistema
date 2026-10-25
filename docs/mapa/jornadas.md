@@ -11,6 +11,9 @@ páginas por área ([atendimento](atendimento.md), [clientes](clientes.md), [fin
 8. Assistente de gestão · 9. Urgência · 10. Documento enviado pelo paciente · 11. Fim do teste ou do contrato ·
 12. Exclusão de um paciente · 13. Sistema da clínica Enterprise · 14. Visitante do site · 15. Mudança no código
 
+Estas jornadas contam o lado do servidor. As 5 jornadas contadas por quem usa (visitante, equipe, dono, paciente e
+Jean), com os buracos de cada uma, estão no [painel novo](painel-novo.md#5-as-5-jornadas-de-quem-usa) (DEC-156).
+
 ## 1. Paciente manda mensagem no WhatsApp até a resposta
 
 ```mermaid
@@ -148,7 +151,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  F[contratar.html<br/>etapa 3] -->|mostra preenchido| T[termos/2026-10-v3.html]
+  F[contratar.html<br/>etapa 3] -->|mostra preenchido| T[termos/2026-10-v7.html]
   F -->|aceite| W20[20]
   W20 --> CAD[(cadastro: versao_termos,<br/>data_aceite, ip_aceite,<br/>aceite_dpa, _aceite_termos)]
   W20 --> MAIL[Comprovante com o link<br/>da versão aceita]
@@ -157,8 +160,8 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| `contratar.html` | `termos/2026-10-v3.html` | Os termos aparecem preenchidos com os dados digitados. |
-| `contratar.html` | 20 | `versao_termos = '2026-10-v3'`, `aceite_dpa = 'SIM'`, `_aceite_termos`; o 20 grava a data (horário de Brasília) e o IP do cabeçalho. |
+| `contratar.html` | `termos/2026-10-v7.html` | Os termos vigentes (v7 desde 24/10/2026, DEC-150) aparecem preenchidos com os dados digitados. |
+| `contratar.html` | 20 | `versao_termos = '2026-10-v7'`, `aceite_dpa = 'SIM'`, `_aceite_termos`; o 20 grava a versão pela regra do contrato novo (`rx_termos_vigente`, DEC-150), a data (horário de Brasília) e o IP do cabeçalho. |
 | 20 | Clínica | E-mail-comprovante com o link da versão aceita. |
 | `onboarding.html` | 22 | Aprovação do conteúdo pelo responsável técnico (nome e conselho), com data e hora (cláusula 9.2). |
 
@@ -269,7 +272,7 @@ flowchart LR
 | `index.html` | 40 | Mini teste: 5 mensagens com uma agenda de exemplo; o lead vai para Vendas. |
 | `index.html` | 41 | Pedido de demonstração; vai para Vendas com link de WhatsApp. |
 | E-mail para a RXSync | Resend → 41 | Vai para Suporte. |
-| Painel sem link | 24 `reenviar` | A clínica digita o e-mail e recebe o link do painel. |
+| Painel sem senha | 29 `senha_pedir` | A clínica entra com e-mail, senha e código (DEC-097); quem ainda não tem senha toca em "Criar senha" e recebe o código no e-mail. O `reenviar` do 24 não é mais usado pela página (só manda as instruções para entrar, sem o token). |
 
 ## 15. Mudança no código (como algo chega ao ar)
 
@@ -322,3 +325,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-121](../decisoes.md#dec-121) · A clínica que volta recomeça limpa; o contratado que para antes do go-live tem destino
 - [DEC-122](../decisoes.md#dec-122) · IA da agenda: só a própria consulta, as regras da grade no banco; SQL novo falha rápido (lock_timeout)
 - [DEC-123](../decisoes.md#dec-123) · Aviso à equipe que não saiu, uma retomada por mensagem, lembrete com 3 tentativas e a mesma regra do "parar"
+- [DEC-156](../decisoes.md#dec-156) · Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor

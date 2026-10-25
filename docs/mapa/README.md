@@ -102,15 +102,16 @@ flowchart LR
 | [Painel](painel.md) | Cada tela e cada ação do painel de autoedição e o endpoint que ela chama. | pronto |
 | [Jornadas](jornadas.md) | As jornadas de ponta a ponta: do paciente à resposta, agenda, lembretes, contratação, cobrança, aceite, pacientes, assistentes. | pronto |
 | [Planos](planos.md) | O que cada plano libera e onde o código confere isso. | pronto |
+| [Painel novo](painel-novo.md) | O rebranding do front (DEC-156): o mapa do produto, o dicionário de nomes, os caminhos que o servidor cita, os e-mails, as jornadas de quem usa, as 120 ações do painel no lugar novo, o manual de montagem, os estados, os 8 moldes, as regras de design (P1, P2, P12), o contrato de dados por tela e as medidas de hoje. O plano inteiro, com o andamento, está em [`docs/front/plano.md`](../front/plano.md). | entrega 1 (documento); o painel novo sai na entrega 2 |
 
-## Números (24/10/2026)
+## Números (25/10/2026)
 
 | O quê | Quantos | Observação |
 |---|---|---|
 | Workflows no n8n | 34 | 33 da RXSync (00 a 06, 10 a 14, 20 a 29, 30 a 32, 40, 41, 43 e 50 a 54) e 1 que existe só por um projeto Enterprise (o 42; ver Pontos de atenção). |
 | Tabelas no Postgres | 109 | 104 da RXSync (lista no `CLAUDE.md` e no [banco](banco.md), seção 8) e 5 temporárias de um projeto Enterprise (`demo_*`). |
 | Funções no Postgres | 405 | Contadas no banco-modelo dos cenários com o `sql/062` (fora as 22 do `pgcrypto`); algumas estão sem uso e marcadas assim no [banco](banco.md) (`rx_planilha_*`, Face ID da Central). Lista das principais no [banco](banco.md), seção 9. |
-| Páginas do site | 13 | `index`, `contratar`, `teste`, `onboarding`, `conectar`, `autoedicao` (painel), `conta-excluir`, `central/` (Central RXSync), `privacidade` e as versões de `termos/` (v1 a v6). Mais a pasta `demo/`: a demonstração por link (`demo/clinica/`, DEC-125) e a de um projeto Enterprise. |
+| Páginas do site | 16 | 9 páginas (`index`, `contratar`, `teste`, `onboarding`, `conectar`, `autoedicao` (painel), `conta-excluir`, `central/` (Central RXSync) e `privacidade`) e as 7 versões de `termos/` (v1 a v7; a v7 vale desde 24/10/2026, DEC-150). Mais a pasta `demo/`: a demonstração por link (`demo/clinica/`, DEC-125) e a de um projeto Enterprise. O painel novo (`painel/`) entra na entrega 2 do plano do novo front (DEC-156). |
 | Serviços externos | 13 | Evolution API, Chatwoot, OpenAI, Resend, Asaas (RXSync e o das clínicas), Reservio, Telegram, GitHub, Google Analytics, BrasilAPI, SerpAPI, sslip.io (nome do n8n) e Hostinger (servidores). Detalhe em [funcionalidades](funcionalidades.md#9-integrações-externas). |
 
 ## Pontos de atenção
@@ -142,3 +143,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-069](../decisoes.md#dec-069) · Área 50–59 "Marketing" e os workflows 50 a 54 da prospecção
 - [DEC-118](../decisoes.md#dec-118) · Auditorias em `docs/auditorias/`, Issues por grupo e cruzamento depois de cada pacote
 - [DEC-130](../decisoes.md#dec-130) · Catálogo de funcionalidades no mapa, atualizado em todo PR
+- [DEC-156](../decisoes.md#dec-156) · Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor
