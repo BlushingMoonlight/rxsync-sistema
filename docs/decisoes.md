@@ -3686,7 +3686,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     CSP, como a Central; 4 abas (Hoje, Agenda, Pacientes, Assistente; 3 no Essencial, sem Pacientes) e a Conta no
     perfil, com os 8 moldes de tela e o manual de montagem de [painel-novo](mapa/painel-novo.md). O
     `autoedicao.html` não muda até a troca (entrega 3); depois vira a página mínima que leva para `/painel/` com o mesmo
-    `?t=`. Os caminhos que o servidor cita ("Conta › Plano e pagamento", "Agenda › Horários" e os outros) continuam;
+    `?t=`. Os caminhos que o servidor cita continuam com o mesmo nome; o único que muda de lugar é "Agenda › Integração" (workflow 12), que passa a ser Agenda › Horários › Integração e planilhas, e a busca do painel novo acha o nome antigo (lista em painel-novo.md, seção 3);
   - **o Âncora vira o sistema único** (o painel, o site, a Central e os e-mails), com as cores, a tipografia e as regras
     da P12: branco predominante, sem área grande em cor escura (o cabeçalho do painel e o menu lateral da Central ficam
     claros), a cor do logo `#0A5148` só em botão principal, link, foco e item selecionado, o verde só para "deu certo",

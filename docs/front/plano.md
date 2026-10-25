@@ -725,7 +725,7 @@ Toda tela do painel novo usa um destes moldes, e cada molde tem sempre a mesma o
 | Subpáginas da Conta | E, ou F para Reconectar | ação principal sempre fixa embaixo | Conta › subpáginas |
 | Entrada, Termos, fim do contrato | F | uma coisa por tela | telas de entrada |
 
-Os nomes "Conta › Plano e pagamento", "Conta › WhatsApp", "Conta › Assistente de gestão", "Agenda › Horários" e "Agenda › Integração" continuam, porque o servidor os cita (aba principal, "Mapa do produto").
+Os caminhos que o servidor cita continuam com o mesmo nome; o único que muda de lugar é "Agenda › Integração" (workflow 12), que passa a ser Agenda › Horários › Integração e planilhas, e a busca do painel novo acha o nome antigo (lista em painel-novo.md, seção 3).
 
 ---
 

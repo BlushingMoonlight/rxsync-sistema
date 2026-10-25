@@ -104,6 +104,7 @@ Essencial (DEC-102).
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
 | 3.11 | Hoje | Consultas do dia e documentos recebidos | `agenda_listar`, `agenda_documentos` | dono, equipe | todos | ✅ | — |
+| 3.12 | Pedir ajuda para configurar (a agenda) | Botão no fim de Agenda › Horários; avisa a RXSync (Suporte) | `salvar` com `pedir_ajuda_agendamento` | dono, equipe | todos | ✅ | — |
 | 3.13 | Consultas: lista e calendário | Filtros, "só as não pagas" | `agenda_listar` | dono, equipe | todos | ✅ | DEC-091 |
 | 3.14 | Nova consulta / editar (remarcar) | Confere grade, conflito e médico; acha ou cria o paciente | `agenda_criar`, `agenda_editar` | dono, equipe | todos | ✅ | DEC-104 |
 | 3.15 | Enviar link de pagamento (nova consulta e "Enviar link agora") | Com trava contra envio duplo; se o link não sai (sem conversa ou o Asaas recusou), a trava solta na hora (`rx_pagamento_equipe_soltar`) | `agenda_criar` + `enviar_link`, `agenda_pagamento_enviar` | dono, equipe | todos | 🔘 (`func_pagamento_link`) | DEC-099 |
@@ -121,7 +122,6 @@ Essencial (DEC-102).
 | 3.27 | Link de agendamento do sistema da clínica | Em Agenda › Integração; a IA manda o link em vez de marcar | `salvar` (`link_agendamento*`) | dono, equipe | todos | 🔘 | Anexo I, item 6 |
 | 3.28 | Pagamento: link geral, frase, no lembrete, valor padrão | — | `salvar` | dono, equipe | todos | 🔘 (`func_pagamento_link`) | DEC-091, DEC-092 |
 | 3.29 | Asaas da clínica | Situação, conectar (chave + aceite) e desconectar | 32 `/pagamento-clinica` · `integracoes_pagamento` | dono (conectar), equipe (ver) | todos | ✅ | DEC-092 · #94, #169 |
-| 3.12 | Pedir ajuda para configurar (a agenda) | Botão no fim de Agenda › Horários; avisa a RXSync (Suporte) | `salvar` com `pedir_ajuda_agendamento` | dono, equipe | todos | ✅ | — |
 | 3.30 | Lista de espera | Ver a fila | `agenda_fila` | dono, equipe | Gestão | 🔘 (`func_fila`) | — |
 | 3.31 | Documentos | Ver e excluir documentos lidos | `agenda_documentos`, `agenda_documento_excluir` | dono, equipe | Gestão | 🔘 (`func_documentos`) | — |
 | 3.32 | Importar a agenda (planilha) | Prévia, lotes de 500, lembrete das futuras, relatório | `agenda_importar` | dono, equipe | todos | ✅ | DEC-093 · #168 (parte G) |
@@ -156,8 +156,8 @@ Essencial (DEC-102).
 | 3.51 | Nota mínima da pesquisa | Coluna `pesquisa_nota_minima` (padrão 9) | — (sem campo) | — | Gestão | 🧩 (decisão D3) | painel.md ponto 2 |
 | 3.52 | Testar a assistente | Salva o pendente e abre o teste no site | 23 `testar` | dono, equipe | todos | ✅ | — |
 | 3.53 | Pausar a assistente | Anexo I, item 1: pausar e retomar pelo painel; o painel só retoma a pausa que ele fez | 29 `assistente_*` · `cadastro.ativo` | dono, equipe | todos | ✅ (cartão em Assistente e faixa no alto, `rxsync` #76) | DEC-136 |
-| 3.63 | Editar as perguntas frequentes (FAQ) depois do onboarding | A FAQ digitada no onboarding (2.09) não pode mais ser mudada: o painel não tem a tela nem o servidor a ação. O painel novo reserva o lugar em Assistente › O que ela sabe | — (precisa de servidor: "Fora do escopo" do `docs/front/plano.md`) | dono, equipe | todos | ❌ (decisão 10 do plano do novo front: sim, depois) | DEC-156 |
 | 3.62 | Acessos recentes | O que aconteceu no painel (quem, quando, aparelho), sem o IP; a Central vê com o IP | 29 `acessos_recentes`; Central `cliente_painel_historico` · `painel_registro` | dono; Jean | todos | ✅ (Conta › Acessos recentes; ficha › Histórico do painel, `rxsync` #76) | DEC-136 |
+| 3.63 | Editar as perguntas frequentes (FAQ) depois do onboarding | A FAQ digitada no onboarding (2.09) não pode mais ser mudada: o painel não tem a tela nem o servidor a ação. O painel novo reserva o lugar em Assistente › O que ela sabe | — (precisa de servidor: "Fora do escopo" do `docs/front/plano.md`) | dono, equipe | todos | ❌ (decisão 10 do plano do novo front: sim, depois) | DEC-156 |
 
 **Resultados e Conta**
 
