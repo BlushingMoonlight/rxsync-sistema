@@ -12,7 +12,7 @@ Partes, nesta ordem: Plano · Pente fino · Jornadas · Telas · Ações do pain
 
 Uma entrega por sessão do Claude Code, nesta ordem. A sessão marca a entrega aqui, dentro do PR do `rxsync-sistema`.
 
-- [x] **Entrega 1 · Documentos** (PR 1, `rxsync-sistema`): este arquivo, o [`docs/mapa/painel-novo.md`](../mapa/painel-novo.md), a [DEC-156](../decisoes.md#dec-156) e as correções do mapa (`painel.md`, `jornadas.md`, `central-design.md`, `site.md`, `funcionalidades.md` e o README do mapa). Feita em 25/10/2026.
+- [x] **Entrega 1 · Documentos** (PR 1, `rxsync-sistema`): este arquivo, o [`docs/mapa/painel-novo.md`](../mapa/painel-novo.md), a [DEC-156](../decisoes.md#dec-156) e as correções do mapa (`painel.md`, `jornadas.md`, `central-design.md`, `site.md`, `funcionalidades.md` e o README do mapa). Feita em 25/10/2026 (PR #198).
 - [ ] **Entrega 2 · Painel novo** (PR 2 no `rxsync` + PR 3 do mapa aqui). Primeiro commit em cinza; a cor só depois do "aprovado" do Jean no PR.
   - [ ] esqueleto em cinza aprovado pelo Jean (iPhone e iPad)
   - [ ] cor e marca (P12)
