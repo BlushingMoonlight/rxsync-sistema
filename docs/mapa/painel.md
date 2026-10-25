@@ -8,6 +8,11 @@ DEC-097, a entrada é com **e-mail + senha + código no e-mail** (workflow 29); 
 cabeçalho `x-rxsync-origem`; a clínica é descoberta pela sessão (ou, na transição, pelo token do link antigo
 `?t=<token_autoedicao>`) na `rx_painel_token`, nunca por um dado do navegador.
 
+**Painel novo (DEC-156):** o redesenho do painel (`/painel/`, entrega 2 do plano do novo front) parte desta página. A
+arquitetura, os moldes, o dicionário de nomes e a tabela das 120 ações no lugar novo estão em
+[painel-novo.md](painel-novo.md). Enquanto a troca não acontece (entrega 3), esta página continua descrevendo o
+`autoedicao.html`.
+
 | Endpoint | Workflow | Usado em |
 |---|---|---|
 | `/painel-entrada` | 29 | A entrada: e-mail e senha, código, criar e trocar a senha, aparelho lembrado, sair (DEC-097); desde o `sql/051`, Conta › Equipe (DEC-115), o pedido de exclusão da conta e "Baixar meus dados" (DEC-114), e a página `conta-excluir.html` (o link do e-mail) |
@@ -48,8 +53,12 @@ flowchart LR
 
 | Ação na tela | Chama | O que faz |
 |---|---|---|
-| Abrir a área | `agenda_listar`, `agenda_documentos` (24) | Consultas de hoje e documentos recebidos. |
-| Pedir ajuda com a agenda | `salvar` com `pedir_ajuda_agendamento` (24) | Avisa a RXSync em Suporte. |
+| Abrir a área | `agenda_listar`, `agenda_documentos` (24) | Consultas de hoje (com "confirmou presença" e quem marcou), "Amanhã: N consultas" e o "o que pede atenção": as consultas novas para ver e os documentos recebidos nos últimos 7 dias. |
+| Estado da assistente (cartão e topo de todas as telas) | `abrir` (24, `situacao`, `no_ar`, `dias_restantes`) e 29 `assistente_estado` | Atendendo, pausada, em teste grátis, falta conectar, teste encerrado ou suspensa, com a ação certa (Testar, Conectar, Continuar, Pagar agora). |
+| Consultas novas para ver | — (leva à Agenda › Consultas, filtro Novos) | — |
+| Documentos recebidos | — (leva à Agenda › Documentos) | — |
+| Abrir uma consulta de hoje | — (leva à Agenda, visão Dia, com a consulta aberta) | — |
+| Retomar (faixa "Assistente pausada") | 29 `assistente_retomar` | Só a pausa feita pelo painel (ver Assistente). |
 
 ## Agenda
 
@@ -57,17 +66,26 @@ flowchart LR
 flowchart LR
   A[Agenda] --> L[Consultas<br/>lista e calendário]
   A --> HO[Horários]
-  A --> E[Espera]
   A --> D[Documentos]
+  A --> E[Espera]
   A --> I[Integração]
-  A --> IM[Importar agenda]
   HO --> G[Grade]
+  HO --> RG[Regras]
   HO --> M[Médicos e tipos]
   HO --> Q[Perguntas antes<br/>de agendar]
   HO --> F[Feriados]
-  HO --> LK[Link de agendamento<br/>e regras]
-  HO --> PG[Pagamento]
+  HO --> PG[Pagamento<br/>e Asaas]
+  HO --> AJ[Pedir ajuda<br/>para configurar]
+  I --> RS[Reservio]
+  I --> LK[Link de agendamento<br/>do seu sistema]
+  I --> IM[Importar agenda<br/>e Importações]
 ```
+
+As 5 abas, nesta ordem: Consultas, Horários, Documentos, Espera, Integração. Em Consultas: 4 visões (Lista, Dia,
+Semana, Mês), Anterior, Hoje e Próximo, os filtros Todos, Novos, Próximos, Passados, Cancelados e "Não pagas", o
+filtro por médico (só no modo médicos), Exportar e Nova. **Bloqueio:** não há botão próprio; bloqueia-se um horário
+criando uma consulta com `BLOQUEIO` no campo Serviço (no modo médicos, com "Sem médico" para bloquear todos), pelo mesmo
+`agenda_criar`. O "Pedir ajuda para configurar" fica no fim da aba Horários.
 
 | Tela | Ação na tela | Chama (workflow 24, salvo indicação) | Tabelas e funções |
 |---|---|---|---|
@@ -91,12 +109,13 @@ flowchart LR
 | Horários › Médicos | Valor de cada tipo de consulta (cobrado pelo Asaas; DEC-092) | `agenda_tipo_salvar` | `tipos_consulta.valor` |
 | Horários › Perguntas | Listar, criar, editar, ativar/desativar | `agenda_preconsulta_listar`, `agenda_pergunta_salvar`, `agenda_pergunta_ativo` | `perguntas_preconsulta` (só fora do Essencial) |
 | Horários › Feriados | Ver e salvar cidade, facultativos e exceções | `agenda_feriados_ver`, `agenda_feriados_salvar` | `feriados_config`, `feriados_regras`, `pascoa` (lista de municípios em `assets/municipios/`) |
-| Horários › Link | Link de agendamento do sistema da clínica | `salvar` | `cadastro.link_agendamento*` (a IA passa a mandar o link em vez de marcar) |
+| Integração › Link de agendamento do seu sistema | Ligar o envio do link e o link | `salvar` | `cadastro.link_agendamento_ativo`, `link_agendamento` (a IA passa a mandar o link em vez de marcar) |
+| Horários (fim) | Pedir ajuda para configurar | `salvar` com `pedir_ajuda_agendamento` | Avisa a RXSync em Suporte (Telegram). |
 | Espera | Ver a lista de espera | `agenda_fila` | `fila_espera` |
 | Documentos | Ver e excluir documentos lidos | `agenda_documentos`, `agenda_documento_excluir` | `documentos_recebidos` |
-| Importar agenda | Prévia e gravação da planilha (lotes de 500), com a escolha do lembrete das futuras e o relatório de conflitos e erros em CSV gerado no aparelho (todos os planos; DEC-093) | `agenda_importar` | `rx_agenda_importar`: o arquivo é lido no aparelho; só data, hora, fim ou duração, nome, telefone, serviço, médico, tipo, código de origem, cancelada e paga são enviados |
-| Importações da agenda | Ver e desfazer (até 7 dias) | `agenda_importacoes`, `agenda_importacao_desfazer` | `importacoes_agenda`, `rx_agenda_importacao_desfazer` |
-| Integração | Conectar o Reservio e escolher serviço e profissional | 12: `status`, `conectar`, `configurar`, `atualizar_opcoes`, `sincronizar`, `desconectar` | `integracoes_agenda`, `agendamentos`, `grade_horarios` |
+| Integração › Importar agenda | Prévia e gravação da planilha (lotes de 500), com a escolha do lembrete das futuras e o relatório de conflitos e erros em CSV gerado no aparelho (todos os planos; DEC-093) | `agenda_importar` | `rx_agenda_importar`: o arquivo é lido no aparelho; só data, hora, fim ou duração, nome, telefone, serviço, médico, tipo, código de origem, cancelada e paga são enviados |
+| Integração › Importações da agenda | Ver e desfazer (até 7 dias) | `agenda_importacoes`, `agenda_importacao_desfazer` | `importacoes_agenda`, `rx_agenda_importacao_desfazer` |
+| Integração › Reservio | Conectar o Reservio e escolher serviço e profissional | 12: `status`, `conectar`, `configurar`, `atualizar_opcoes`, `sincronizar`, `desconectar` | `integracoes_agenda`, `agendamentos`, `grade_horarios` |
 
 ## Pacientes
 
@@ -121,7 +140,7 @@ flowchart LR
 | Valores, convênios e regras | `politica_precos`, `formas_pagamento`, `convenios_parcerias`, `politica_agendamento` | `salvar` |
 | Urgência e equipe | `gatilhos_urgencia`, `resposta_urgencia`, `telefone_urgencia`, `gatilhos_escalonamento`, `whatsapp_alerta`, `pausa_humano_horas` | `salvar` |
 | Mensagens automáticas | `lembrete_horarios`, `followup_horas`, `pesquisa_ativa`, `pesquisa_horas`, `link_avaliacao_google` | `salvar` |
-| Funções da assistente | os `func_*` (menos `func_medicos` e `func_empilhamento`), `retorno_prazo_dias`, `reativacao_dias`, `relac_limite_dia` | `salvar` (o 24 recusa ligar o que é do Gestão quando o recurso não vale para a clínica pela `rx_recursos`) |
+| Funções da assistente | os `func_*` (menos `func_empilhamento`, que fica em Agenda › Horários › Regras, e `func_pagamento_link`, que fica em Horários › Pagamento), `retorno_prazo_dias`, `reativacao_dias`, `relac_limite_dia` | `salvar` (o 24 recusa ligar o que é do Gestão quando o recurso não vale para a clínica pela `rx_recursos`) |
 | Limites | `restricoes`, `nunca_dizer`, `numeros_sem_ia` | `salvar` |
 | Informações extras | `catalogo_de_vendas` (500 / 2.000 / 10.000 letras, pelo plano, ou o `limite_info_extra` da clínica) | `salvar` |
 | Testar a assistente | — | `salvar` (pendentes) e 23 `testar` |
@@ -169,7 +188,7 @@ flowchart TD
   E -->|entrar| C2[Código no e-mail]
   C2 -->|entrar_codigo| P
   E -->|Criar senha / Esqueci| C3[Código no e-mail]
-  C1 & C3 -->|senha_nova + Termos v6| P
+  C1 & C3 -->|senha_nova + Termos vigentes v7| P
   P -->|termos_estado| TA{Termos vigentes aceitos?}
   TA -->|não| TT[Termos atualizados:<br/>Li e aceito ou Depois] -->|termos_aceitar| P
 ```
@@ -208,8 +227,8 @@ as listas da agenda, de pacientes, os indicadores e a assinatura não entram), n
 painel) e no 32 (`asaas_conectar`, `asaas_desconectar`). Fica a clínica, a pessoa (quando entrou com e-mail e senha), por
 onde veio (`sessao`, `link`, `assistente` ou `api`), o papel de quem fez (`dono` ou `equipe`; pelo link antigo, `dono`;
 desde o `sql/051`, ajuste 3 do Jean), o IP e o navegador. Só o nome da ação: nada do que foi visto ou
-digitado, nenhum dado de paciente. O 03 apaga depois de 12 meses (`rx_painel_limpar`). Hoje só a equipe RXSync vê (pelo
-banco); não há tela de "acessos recentes".
+digitado, nenhum dado de paciente. O 03 apaga depois de 12 meses (`rx_painel_limpar`). O dono vê em Conta › Acessos recentes
+(DEC-136, sem o IP) e a RXSync na ficha da Central › Histórico do painel (com o IP).
 
 ## Equipe e o que só o dono faz (DEC-115, `sql/051`)
 
@@ -330,3 +349,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-119](../decisoes.md#dec-119) · Webhook do Chatwoot assinado (observar → recusar), dono conferido no Chatwoot e chat do painel com a sessão de quem conversa
 - [DEC-148](../decisoes.md#dec-148) · Entre os workflows, um código de uso único pedido ao banco; a IA nunca escolhe a clínica; sai a entrada "ações" do 13
 - [DEC-150](../decisoes.md#dec-150) · Termos v7 no banco antes do site: a chave `termos_v7` (nível 3, data gravada uma vez) e as duas regras (contrato novo × quem já é cliente)
+- [DEC-156](../decisoes.md#dec-156) · Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor

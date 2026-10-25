@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-156**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-157**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -131,6 +131,7 @@ correspondente.
 | [DEC-111](#dec-111) | Página inicial só com promessas que têm prova (auditoria de 20/10/2026) | vigente | — |
 | [DEC-112](#dec-112) | Google Analytics e chat do site só depois do aceite | vigente | — |
 | [DEC-117](#dec-117) | Site: SEO, fonte no próprio site, página inicial nova, cartões dos planos (#78) e Política v16 | vigente (no ar desde o rxsync#66) | #78 |
+| [DEC-156](#dec-156) | Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor | vigente | — |
 | **Central RXSync** | | | |
 | [DEC-053](#dec-053) | Central RXSync: o que é, o que fica fora, fases e prazos | vigente | — |
 | [DEC-054](#dec-054) | Entrada na Central: senha + código do app Senhas, primeiro acesso pelo Telegram | substituída por DEC-062 | — |
@@ -148,7 +149,7 @@ correspondente.
 | [DEC-065](#dec-065) | Cadastro, situação e links pela Central: cópia fixa do aceite, dados sensíveis à parte, suspensão com motivo | vigente | — |
 | [DEC-066](#dec-066) | Central: liga/desliga num toque e confirmação em 3 níveis conferida no servidor | vigente | — |
 | [DEC-067](#dec-067) | Central: chaves padrão (telas de leitura e edições de baixo risco ligadas) | vigente | — |
-| [DEC-068](#dec-068) | Central redesenhada: seções, navegação, sistema de design "Âncora" e CSP | vigente | — |
+| [DEC-068](#dec-068) | Central redesenhada: seções, navegação, sistema de design "Âncora" e CSP | vigente (o visual muda pela DEC-156) | — |
 | [DEC-095](#dec-095) | Central com Face ID (passkey): dois fatores sem digitar, senha de novo no nível 3 depois de 12 horas | substituída por DEC-109 | — |
 | [DEC-109](#dec-109) | Central sem Face ID: "Lembrar este aparelho" depois da senha + código, como no painel | vigente | — |
 | **Prospecção ativa (Marketing)** | | | |
@@ -1598,7 +1599,7 @@ Onde foi parar cada código usado antes deste registro.
   precisa de uma organização pensada para o celular e o iPad.
 - **Descartado:** JS e CSS em arquivos à parte com `script-src 'self'` (liberaria qualquer script publicado no site);
   arquivos à parte com hash e `integrity` (suporte irregular no Safari).
-- **Situação:** vigente.
+- **Situação:** vigente (o visual muda pela DEC-156: Inter, cor principal `#0A5148`, menu lateral claro e aparência "claro ou escuro"; as seções, a navegação e a CSP continuam).
 - **Código antigo:** —
 - **Origem:** plano de redesenho aprovado pelo Jean e pelo revisor (15/10/2026, respostas 7 e 8 e a escolha da CSP).
 - **Mapa:** [central-design](mapa/central-design.md), [central](mapa/central.md), [site](mapa/site.md)
@@ -3668,6 +3669,55 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —.
 - **Origem:** pente fino 2 (Parte 3: testes que passam sem testar).
 - **Mapa:** [sistema](mapa/sistema.md)
+
+### DEC-156
+**Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor**
+- **Data:** 25/10/2026.
+- **Decisão:** as 13 decisões do Jean no plano do novo front ([`docs/front/plano.md`](front/plano.md), versão 7):
+  - **escopo:** rebranding de todo o front, em ondas: o painel da clínica, o site (início, planos, privacidade, Termos
+    vigentes e SEO), a entrada e a saída da clínica (contratar, onboarding, conectar, teste da assistente, excluir a
+    conta), a Central, a demonstração por link (menos o app do paciente dentro dela) e os e-mails do n8n (só visual e
+    texto). Fica de fora tudo do projeto do Dr. André (DEC-153) e as mensagens ao paciente no WhatsApp;
+  - **nada novo:** muda a cara e a organização do que existe; no máximo botões ou organizações simples (o botão
+    "Bloquear horário", que usa o mesmo `agenda_criar`; os primeiros passos em Hoje; Agenda › Horários em páginas).
+    Ficam para depois (opcional): a busca por ações e campos, o "próximo horário livre", as estimativas em Resultados e
+    o arrastar para remarcar. O que precisa de servidor vai para a seção "Fora do escopo" do `plano.md`, sem Issue;
+  - **painel novo:** nasce em `rxsync.com.br/painel/`, montado de `painel/fonte/` por um script `montar` que recalcula a
+    CSP, como a Central; 4 abas (Hoje, Agenda, Pacientes, Assistente; 3 no Essencial, sem Pacientes) e a Conta no
+    perfil, com os 8 moldes de tela e o manual de montagem de [painel-novo](mapa/painel-novo.md). O
+    `autoedicao.html` não muda até a troca (entrega 3); depois vira a página mínima que leva para `/painel/` com o mesmo
+    `?t=`. Os caminhos que o servidor cita continuam com o mesmo nome; o único que muda de lugar é "Agenda › Integração" (workflow 12), que passa a ser Agenda › Horários › Integração e planilhas, e a busca do painel novo acha o nome antigo (lista em painel-novo.md, seção 3);
+  - **o Âncora vira o sistema único** (o painel, o site, a Central e os e-mails), com as cores, a tipografia e as regras
+    da P12: branco predominante, sem área grande em cor escura (o cabeçalho do painel e o menu lateral da Central ficam
+    claros), a cor do logo `#0A5148` só em botão principal, link, foco e item selecionado, o verde só para "deu certo",
+    Inter em tudo (Figtree só nos títulos do site) e a aparência "claro ou escuro", com claro de padrão (sai o
+    "automático"). As cores e os tamanhos ficam num arquivo só, usado pela Central, pelo painel e pelo site;
+  - **nomes:** "Assistente" (a dos pacientes), "Assistente de gestão" e "Assistente da Central"; a mesma coisa tem o
+    mesmo nome no painel, no onboarding, na Central e nos e-mails (o dicionário está em
+    [painel-novo](mapa/painel-novo.md#2-dicionário-de-nomes));
+  - **comportamentos:** feriados e lembretes viram um controle só na tela; abrir a consulta já marca como vista; o
+    "modo teste" passa a se chamar "Atendendo só no teste"; salvar ao sair de cada campo continua (só a grade de
+    horários e as folhas têm botão "Salvar"); a FAQ editável pelo painel é sim, mas precisa de servidor ("Fora do
+    escopo"), e o painel novo reserva o lugar em Assistente › O que ela sabe;
+  - **como chega ao ar:** 9 PRs em 5 entregas, número fechado: (1) documentos, aqui; (2) o painel novo (`rxsync`) e o
+    mapa, com o esqueleto em cinza aprovado pelo Jean antes da cor; (3) o piloto de 1 a 2 semanas na clínica de teste
+    da RXSync e a troca; (4) a parte pública; (5) a Central, a demonstração e os e-mails. Nenhuma Issue nova e nenhum PR
+    de correção: o andamento e o "Fora do escopo" ficam no `plano.md`; a correção pedida entra no PR aberto;
+  - **medida:** as medidas do painel de hoje (aba "Pente fino") são a linha de base; as regras da P1 e da P12 viram teste
+    automático no `verificar_site.mjs` e nos testes de tela (entrega 2).
+- **Por quê:** o painel de hoje é um arquivo só (405 KB, 860 funções, 43 cores soltas), com 27% dos textos abaixo do
+  contraste mínimo e 29% dos alvos de toque abaixo de 44 px, e cada tela foi montada de um jeito; pedir a uma IA para
+  "redesenhar o layout" em cima dele só tapa buraco. O plano parte das tarefas de quem usa, depois do lugar de cada
+  coisa e só no fim da aparência.
+- **Descartado:** redesenhar em cima do `autoedicao.html`; trocar o painel de uma vez, sem piloto; dividir a Central em
+  CRM, financeiro e marketing; o chat num balão flutuante ou numa aba própria (fica um ícone no alto, como na Central);
+  a conversa com uma clínica real antes do design (o Jean aceitou o risco; o piloto faz esse papel); os valores escuros
+  da P2 (passam na WCAG e falham no APCA); a barra "Salvar · Descartar" da P13 nas páginas de ajuste.
+- **Situação:** vigente. Muda o visual da DEC-068 (fonte, cor principal, menu lateral claro, cantos, aparência sem
+  "automático"); as seções da Central, a navegação, os níveis de confirmação (DEC-066) e a CSP continuam.
+- **Código antigo:** —
+- **Origem:** plano do novo front, versão 7 (25/10/2026), guardado em `docs/front/plano.md` no PR da entrega 1.
+- **Mapa:** [painel novo](mapa/painel-novo.md), [painel](mapa/painel.md), [Central: sistema de design](mapa/central-design.md)
 
 ---
 
