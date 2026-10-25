@@ -22,5 +22,11 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "_espera": [
+    "Escreva como foi combinado com a clínica (obrigatório no preço especial)."
+  ],
+  "_nao_espera": [
+    "📨"
+  ]
 }

@@ -19,5 +19,9 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "_espera": [
+    "clínica de teste da cobrança desligada.",
+    "Resposta: {\"ok\":true,"
+  ]
 }

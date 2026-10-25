@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 24, aba Pacientes (sql/026), ação paciente_excluir: exclusão a pedido do titular. Esperado: {ok:true, consultas_anonimizadas:1}; a consulta passada vira \"Paciente excluído\", sem telefone e sem código; uma linha nova em pacientes_exclusoes (só código, data e origem \"painel\"). Antes de cada cenário, recrie os dados: psql -f scripts/cenarios/24_pacientes_dados.sql (clínica pac-ges no Gestão, pac-ess no Essencial).",
+  "_sobre": "Workflow 24, aba Pacientes (sql/026), ação paciente_excluir: exclusão a pedido do titular. Esperado: {ok:true, consultas_anonimizadas:1}; a consulta passada vira \"Paciente excluído\", sem telefone e sem código; uma linha nova em pacientes_exclusoes (só código, data e origem \"painel\"). Dados: clínica pac-ges no Gestão e pac-ess no Essencial (antes: psql -f scripts/cenarios/24_pacientes_dados.sql).",
   "inicio": "Porteiro",
   "itens": [
     {
@@ -33,5 +33,11 @@
         }
       }
     ]
-  }
+  },
+  "_espera": [
+    "\"ok\":true",
+    "\"consultas_anonimizadas\":1",
+    "Banco depois: [{\"paciente\":0,\"anonimizada\":1,\"exclusao\":\"painel\"}]"
+  ],
+  "_depois_sql": "SELECT (SELECT count(*) FROM pacientes WHERE paciente_id = 'P-TST04')::int AS paciente, (SELECT count(*) FROM agendamentos WHERE cliente_id = 'pac-ges' AND nome_paciente = 'Paciente excluído' AND paciente_id IS NULL AND coalesce(telefone_paciente, '') = '')::int AS anonimizada, (SELECT string_agg(origem, ',') FROM pacientes_exclusoes WHERE cliente_id = 'pac-ges') AS exclusao"
 }

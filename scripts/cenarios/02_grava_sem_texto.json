@@ -9,5 +9,14 @@
       },
       "headers": {}
     }
-  ]
+  ],
+  "_espera": [
+    "Resumir aviso (central) → Gravar aviso (central)",
+    "Banco depois: [{\"linha\":\"alertas|integracao_agenda|CLI-007\"}]"
+  ],
+  "_nao_espera": [
+    "FALHOU",
+    "❌ Erro"
+  ],
+  "_depois_sql": "SELECT (SELECT string_agg(concat_ws('|', categoria, tipo, cliente_id), ' ; ') FROM central_avisos) AS linha"
 }

@@ -22,5 +22,11 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "_espera": [
+    "Resposta: {\"ok\":false,\"mensagem\":\"O campo \\\"data_aceite\\\" não é editável aqui.\"}"
+  ],
+  "_nao_espera": [
+    "📨"
+  ]
 }

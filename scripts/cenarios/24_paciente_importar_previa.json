@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 24, aba Pacientes (sql/026), ação paciente_importar: prévia (nada gravado). Esperado: linhas 6, novos 2 (Lia e Filho Maria), existentes 1 (Maria Jose = P-TST02, regra sem acento), parecidos 1 (Filho Maria no telefone da Maria), repetidas 1 (lia  nova), erros 2 (linha 3 sem nome, linha 4 telefone sem DDD), importacao_id null. Antes de cada cenário, recrie os dados: psql -f scripts/cenarios/24_pacientes_dados.sql (clínica pac-ges no Gestão, pac-ess no Essencial).",
+  "_sobre": "Workflow 24, aba Pacientes (sql/026), ação paciente_importar: prévia (nada gravado). Esperado: linhas 6, novos 2 (Lia e Filho Maria), existentes 1 (Maria Jose = P-TST01, a mais antiga com o mesmo nome sem acento e o mesmo telefone), parecidos 1 (Filho Maria no telefone da Maria), repetidas 1 (lia  nova), erros 2 (linha 3 sem nome, linha 4 telefone sem DDD), importacao_id null. Dados: clínica pac-ges no Gestão e pac-ess no Essencial (antes: psql -f scripts/cenarios/24_pacientes_dados.sql).",
   "inicio": "Porteiro",
   "itens": [
     {
@@ -101,5 +101,13 @@
         }
       }
     ]
-  }
+  },
+  "_espera": [
+    "\"erros\":2,\"novos\":2,\"linhas\":6,\"parecidos\":1,\"repetidas\":1,\"existentes\":1",
+    "{\"linha\":\"3\",\"motivo\":\"sem nome\"}",
+    "{\"linha\":\"4\",\"motivo\":\"telefone sem DDD\"}",
+    "\"importacao_id\":null",
+    "Banco depois: [{\"pacientes\":5}]"
+  ],
+  "_depois_sql": "SELECT count(*)::int AS pacientes FROM pacientes WHERE cliente_id = 'pac-ges'"
 }

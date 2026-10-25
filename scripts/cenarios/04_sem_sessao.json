@@ -15,5 +15,8 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "_espera": [
+    "\"ok\":false,\"sair\":true"
+  ]
 }

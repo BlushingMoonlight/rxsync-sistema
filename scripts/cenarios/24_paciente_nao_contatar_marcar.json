@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 24, aba Pacientes (sql/026), ação paciente_nao_contatar: a clínica marca \"não contatar\". Esperado: {ok:true, pacientes:2} (P-TST01 e P-TST02, mesmo telefone, como faz a IA). Antes de cada cenário, recrie os dados: psql -f scripts/cenarios/24_pacientes_dados.sql (clínica pac-ges no Gestão, pac-ess no Essencial).",
+  "_sobre": "Workflow 24, aba Pacientes (sql/026), ação paciente_nao_contatar: a clínica marca \"não contatar\". Esperado: {ok:true, pacientes:2} (P-TST01 e P-TST02, mesmo telefone, como faz a IA). Dados: clínica pac-ges no Gestão e pac-ess no Essencial (antes: psql -f scripts/cenarios/24_pacientes_dados.sql).",
   "inicio": "Porteiro",
   "itens": [
     {
@@ -33,5 +33,10 @@
         }
       }
     ]
-  }
+  },
+  "_espera": [
+    "\"ok\":true,\"pacientes\":2",
+    "Banco depois: [{\"marcados\":\"P-TST01,P-TST02\"}]"
+  ],
+  "_depois_sql": "SELECT string_agg(paciente_id, ',' ORDER BY paciente_id) AS marcados FROM pacientes WHERE cliente_id = 'pac-ges' AND nao_contatar_em IS NOT NULL"
 }

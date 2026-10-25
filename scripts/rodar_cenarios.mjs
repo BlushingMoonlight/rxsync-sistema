@@ -4,7 +4,8 @@
 //   "_espera": textos que precisam aparecer na saída; "_nao_espera": textos que não podem aparecer;
 //   "_ambiente": variáveis só deste cenário (ex.: {"SIMULAR_SEM_CRYPTO": "1"}, o n8n sem o crypto);
 //   "_depois_sql": consulta rodada no fim (o resultado entra na saída como "Banco depois: ...", para conferir o que ficou gravado).
-// Cenário sem "_espera" só mostra a saída (com --mostrar). Nunca roda fora de um banco local.
+// Cenário sem "_espera" é falha: ele rodaria sem conferir nada e passaria sempre (só "_nao_espera" também passaria
+// com o workflow parado no primeiro nó). Nunca roda fora de um banco local.
 // Uso: node scripts/rodar_cenarios.mjs --modelo            (recria o banco-modelo a partir dos SQL)
 //      node scripts/rodar_cenarios.mjs [prefixo] [--mostrar] [--saida=pasta]   (ex.: 54_ ou 04_prosp)
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
@@ -63,12 +64,16 @@ for (const f of arquivos) {
   }
   if (pasta) fs.writeFileSync(path.join(pasta, f.replace(/\.json$/, '.txt')), saida);
   const espera = [].concat(c._espera || []), nao = [].concat(c._nao_espera || []);
-  if (espera.length || nao.length) {
+  if (!espera.length) {
+    falhas++;
+    console.log(`✗ ${f}\n    sem "_espera": o cenário roda, mas não confere nada (diga o que precisa aparecer na saída)`);
+    if (args.includes('--mostrar')) console.log(saida.split('\n').map(l => '    | ' + l.slice(0, 300)).join('\n'));
+  } else {
     conferidos++;
     const faltou = espera.filter(t => !saida.includes(t)), sobrou = nao.filter(t => saida.includes(t));
     if (faltou.length || sobrou.length) { falhas++; console.log(`✗ ${f}\n${faltou.map(t => '    faltou: ' + t).join('\n')}${sobrou.map(t => '\n    não podia aparecer: ' + t).join('')}\n${saida.split('\n').map(l => '    | ' + l.slice(0, 400)).join('\n')}`); }
     else console.log(`✓ ${f}`);
-  } else if (args.includes('--mostrar')) console.log(`· ${f}\n${saida.split('\n').map(l => '    | ' + l.slice(0, 300)).join('\n')}`);
+  }
 }
 await admin.query(`DROP DATABASE IF EXISTS ${TESTE} WITH (FORCE)`); await admin.end();
 console.log(`${arquivos.length} cenário(s); ${conferidos} com resultado esperado; ${falhas ? falhas + ' falha(s).' : 'nenhuma falha.'}`);

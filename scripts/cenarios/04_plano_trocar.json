@@ -22,5 +22,15 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "_espera": [
+    "Essencial R$ 299 → Gestao R$ 599. Asaas na fila (pedido 1).",
+    "🌐 POST https://api.resend.com/emails",
+    "\"depois\":{\"plano\":\"Gestao\",\"valor_mensal\":\"599\"}",
+    "Banco depois: [{\"pedido\":\"atualizar_valor\",\"combinados\":1}]"
+  ],
+  "_nao_espera": [
+    "teste-ess@exemplo.com"
+  ],
+  "_depois_sql": "SELECT (SELECT string_agg(tipo, ',') FROM central_pedidos_asaas) AS pedido, (SELECT count(*) FROM combinados_comerciais WHERE cliente_id = 'CLI-TESTE-ESS')::int AS combinados"
 }

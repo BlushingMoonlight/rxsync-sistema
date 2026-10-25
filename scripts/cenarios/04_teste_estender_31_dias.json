@@ -22,5 +22,11 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "_espera": [
+    "Resposta: {\"ok\":false,\"mensagem\":\"Dias: de 1 a 30.\"}"
+  ],
+  "_nao_espera": [
+    "📨"
+  ]
 }

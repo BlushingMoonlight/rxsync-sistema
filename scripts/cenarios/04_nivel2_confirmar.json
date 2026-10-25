@@ -19,5 +19,9 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "_espera": [
+    "PAUSADA a pedido (cláusula 8.4)",
+    "\"ok\":true,\"antes\":{\"ativo\":\"SIM\"},\"depois\":{\"ativo\":\"NAO\"}"
+  ]
 }

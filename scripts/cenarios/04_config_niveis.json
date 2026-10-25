@@ -16,5 +16,9 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "_espera": [
+    "Resposta: {\"ok\":true,",
+    "\"niveis\":"
+  ]
 }

@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 24, aba Pacientes (sql/026), ação paciente_listar: busca \"maria\" (sem acento) na clínica Gestão. Esperado: total 2 (Maria José P-TST01 e Maria Jose P-TST02), 50 por página, com última e próxima consulta calculadas. Antes de cada cenário, recrie os dados: psql -f scripts/cenarios/24_pacientes_dados.sql (clínica pac-ges no Gestão, pac-ess no Essencial).",
+  "_sobre": "Workflow 24, aba Pacientes (sql/026), ação paciente_listar: busca \"maria\" (sem acento) na clínica Gestão. Esperado: total 2 (Maria José P-TST01 e Maria Jose P-TST02), 50 por página, com última e próxima consulta calculadas. Dados: clínica pac-ges no Gestão e pac-ess no Essencial (antes: psql -f scripts/cenarios/24_pacientes_dados.sql).",
   "inicio": "Porteiro",
   "itens": [
     {
@@ -33,5 +33,13 @@
         }
       }
     ]
-  }
+  },
+  "_espera": [
+    "\"ok\":true,\"total\":2",
+    "\"paciente_id\":\"P-TST01\"",
+    "\"paciente_id\":\"P-TST02\"",
+    "\"por_pagina\":50",
+    "\"ultima_consulta\":\"20",
+    "\"proxima_consulta\":\"20"
+  ]
 }

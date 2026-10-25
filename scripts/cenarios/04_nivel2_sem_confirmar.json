@@ -18,5 +18,13 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "_espera": [
+    "Resposta: {\"ok\":false,\"nivel\":2,\"mensagem\":\"Toque em Confirmar para seguir.\"}",
+    "Banco depois: [{\"ativo\":\"SIM\"}]"
+  ],
+  "_nao_espera": [
+    "📨"
+  ],
+  "_depois_sql": "SELECT ativo FROM cadastro WHERE cliente_id = 'CLI-TESTE-ESS'"
 }

@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 24, aba Pacientes (sql/026), ação paciente_importar: lote com 501 linhas (ajuste 4). Esperado: recusado já no \"Montar consulta de pacientes\" ({ok:false, erro:\"dados\", mensagem:\"Envie até 500 linhas por vez.\"}). Com 500 linhas passa (o painel manda vários lotes seguidos). Antes de cada cenário, recrie os dados: psql -f scripts/cenarios/24_pacientes_dados.sql (clínica pac-ges no Gestão, pac-ess no Essencial).",
+  "_sobre": "Workflow 24, aba Pacientes (sql/026), ação paciente_importar: lote com 501 linhas (ajuste 4). Esperado: recusado já no \"Montar consulta de pacientes\" ({ok:false, erro:\"dados\", mensagem:\"Envie até 500 linhas por vez.\"}). Com 500 linhas passa (o painel manda vários lotes seguidos). Dados: clínica pac-ges no Gestão e pac-ess no Essencial (antes: psql -f scripts/cenarios/24_pacientes_dados.sql).",
   "inicio": "Porteiro",
   "itens": [
     {
@@ -5047,5 +5047,8 @@
         }
       }
     ]
-  }
+  },
+  "_espera": [
+    "\"ok\":false,\"erro\":\"dados\",\"mensagem\":\"Envie até 500 linhas por vez.\""
+  ]
 }

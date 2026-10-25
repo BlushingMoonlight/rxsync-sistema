@@ -22,5 +22,12 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "_espera": [
+    "\"ok\":false,\"chave\":\"editar_assistente\"",
+    "\"desligada\":true"
+  ],
+  "_nao_espera": [
+    "📨"
+  ]
 }

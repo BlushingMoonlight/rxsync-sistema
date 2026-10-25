@@ -18,5 +18,16 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "_depois_sql": "SELECT (SELECT string_agg(evento || coalesce(':' || (detalhe->>'motivo'), ''), ',' ORDER BY id) FROM central_registro WHERE id > 14) AS registro, (SELECT count(*) FROM central_desafios WHERE usado_em IS NULL)::int AS desafios_abertos, (SELECT string_agg(coalesce(motivo_fim, 'aberta'), ',' ORDER BY id) FROM central_sessoes) AS sessoes",
+  "_espera": [
+    "📨 Mandar código no Telegram: 🔐 Central RXSync: código de entrada",
+    "Resposta: {\"ok\":true,\"desafio\":\"",
+    "\"mensagem\":\"Mandei um código de 6 dígitos no seu Telegram. Ele vale 10 minutos.\"}",
+    "Banco depois: [{\"registro\":\"codigo_pedido\","
+  ],
+  "_nao_espera": [
+    "Avisar no Telegram",
+    "\"codigo\""
+  ]
 }

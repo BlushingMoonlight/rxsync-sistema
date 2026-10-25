@@ -20,5 +20,13 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "_espera": [
+    "Esta chave só muda por SQL num pull request (DEC-057).",
+    "Banco depois: [{\"valor\":\"NAO\"}]"
+  ],
+  "_nao_espera": [
+    "📨"
+  ],
+  "_depois_sql": "SELECT valor FROM central_config WHERE chave = 'tela_agregados_pacientes'"
 }

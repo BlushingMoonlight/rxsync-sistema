@@ -20,5 +20,11 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "_espera": [
+    "é cliente de verdade (Pago e contratado)"
+  ],
+  "_nao_espera": [
+    "📨"
+  ]
 }

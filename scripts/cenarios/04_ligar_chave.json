@@ -20,5 +20,9 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "_espera": [
+    "chave \"tela_registro\" de NAO para SIM.",
+    "Resposta: {\"ok\":true,\"antes\":\"NAO\",\"chave\":\"tela_registro\",\"depois\":\"SIM\"}"
+  ]
 }

@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04 · Aba Clientes: escolher a clínica de teste da cobrança (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Caso: sem CONFIRMAR. Esperado: recusa 'Digite CONFIRMAR para confirmar.' e nada muda em central_config.",
+  "_sobre": "Workflow 04 · Aba Clientes: escolher a clínica de teste da cobrança (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Caso: sem confirmar (nível 3 desde a DEC-066). Esperado: recusa de nível 3 'Toque em Confirmar para seguir.' e nada muda em central_config.",
   "inicio": "Webhook (central)",
   "itens": [
     {
@@ -19,5 +19,13 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "_espera": [
+    "Resposta: {\"ok\":false,\"nivel\":3,\"mensagem\":\"Toque em Confirmar para seguir.\"}",
+    "Banco depois: [{\"valor\":\"\"}]"
+  ],
+  "_nao_espera": [
+    "📨"
+  ],
+  "_depois_sql": "SELECT valor FROM central_config WHERE chave = 'cobranca_teste_cliente'"
 }

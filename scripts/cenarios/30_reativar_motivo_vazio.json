@@ -31,5 +31,9 @@
         }
       }
     ]
-  }
+  },
+  "_espera": [
+    "\"status_atual\":\"Suspenso\"",
+    "\"acao\":\"reativar\""
+  ]
 }

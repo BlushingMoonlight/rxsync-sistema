@@ -29,5 +29,8 @@
         }
       }
     ]
-  }
+  },
+  "_espera": [
+    "Saída de \"Entender evento\" (0 item(ns)): []"
+  ]
 }

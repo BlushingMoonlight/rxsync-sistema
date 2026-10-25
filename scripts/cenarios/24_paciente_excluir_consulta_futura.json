@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 24, aba Pacientes (sql/026), ação paciente_excluir: paciente com consulta futura confirmada. Esperado: {ok:false, erro:\"consulta_futura\", consultas_futuras:1}; nada é apagado. Antes de cada cenário, recrie os dados: psql -f scripts/cenarios/24_pacientes_dados.sql (clínica pac-ges no Gestão, pac-ess no Essencial).",
+  "_sobre": "Workflow 24, aba Pacientes (sql/026), ação paciente_excluir: paciente com consulta futura confirmada. Esperado: {ok:false, erro:\"consulta_futura\", consultas_futuras:1}; nada é apagado. Dados: clínica pac-ges no Gestão e pac-ess no Essencial (antes: psql -f scripts/cenarios/24_pacientes_dados.sql).",
   "inicio": "Porteiro",
   "itens": [
     {
@@ -33,5 +33,10 @@
         }
       }
     ]
-  }
+  },
+  "_espera": [
+    "\"ok\":false,\"erro\":\"consulta_futura\",\"consultas_futuras\":1",
+    "Banco depois: [{\"paciente\":1,\"consultas\":1}]"
+  ],
+  "_depois_sql": "SELECT (SELECT count(*) FROM pacientes WHERE paciente_id = 'P-TST05')::int AS paciente, (SELECT count(*) FROM agendamentos WHERE paciente_id = 'P-TST05')::int AS consultas"
 }

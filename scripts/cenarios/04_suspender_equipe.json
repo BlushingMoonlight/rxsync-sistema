@@ -23,5 +23,10 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "_espera": [
+    "SUSPENSA (equipe). A assistente parou de atender.",
+    "\"depois\":{\"ativo\":\"NAO\",\"status\":\"Suspenso\",",
+    "\"suspensao_motivo\":\"equipe\"}"
+  ]
 }

@@ -22,5 +22,11 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "_espera": [
+    "Cobrança não encontrada na foto do Asaas desta clínica. Atualize a foto."
+  ],
+  "_nao_espera": [
+    "📨"
+  ]
 }

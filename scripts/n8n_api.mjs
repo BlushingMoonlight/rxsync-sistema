@@ -15,6 +15,8 @@ export async function api(metodo, caminho, corpo) {
   const txt = await r.text();
   let j; try { j = txt ? JSON.parse(txt) : {}; } catch { j = txt; }
   if (!r.ok) throw new Error(`${metodo} ${caminho} -> HTTP ${r.status}: ${String(txt).slice(0, 400)}`);
+  // 200 com algo que não é JSON (uma página de manutenção, um endereço errado): não é a resposta da API.
+  if (typeof j !== 'object' || j === null) throw new Error(`${metodo} ${caminho} -> HTTP ${r.status}, mas a resposta não é da API do n8n: ${String(txt).slice(0, 200)}`);
   return j;
 }
 
@@ -23,7 +25,8 @@ export async function listarWorkflows() {
   const out = []; let cursor = '';
   for (let i = 0; i < 50; i++) {
     const j = await api('GET', '/workflows?limit=100' + (cursor ? '&cursor=' + encodeURIComponent(cursor) : ''));
-    out.push(...(j.data || []));
+    if (!Array.isArray(j.data)) throw new Error('a lista de workflows do n8n veio sem "data" (a resposta não é da API do n8n)');
+    out.push(...j.data);
     cursor = j.nextCursor;
     if (!cursor) break;
   }

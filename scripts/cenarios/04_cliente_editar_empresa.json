@@ -23,5 +23,14 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "_espera": [
+    "mudou: cnpj, email.",
+    "\"antes\":{\"cnpj\":\"***81\"",
+    "\"depois\":{\"cnpj\":\"***81\",\"email\":\"novo@exemplo.com\"}",
+    "\"pedido_asaas\":1",
+    "\"pode_desfazer\":false",
+    "Banco depois: [{\"aceites\":1,\"pedido\":\"atualizar_email\"}]"
+  ],
+  "_depois_sql": "SELECT (SELECT count(*) FROM aceites_registro WHERE cliente_id = 'CLI-TESTE-ESS')::int AS aceites, (SELECT string_agg(tipo, ',') FROM central_pedidos_asaas) AS pedido"
 }

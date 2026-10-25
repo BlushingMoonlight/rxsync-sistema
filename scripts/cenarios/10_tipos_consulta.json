@@ -1,13 +1,69 @@
 {
-  "_sobre": "Workflow 10, tipo de consulta (Lote 3b, item 24): \"Achar pacientes\" → \"Ler médicos\" → \"Montar\" para um telefone com dois pacientes (banco: clínica 'mm' no modo médicos, pacientes P-MMMM1 e P-MMMM2 no telefone 5511987650000; a Dra. Ana, código 201, tem tipos de consulta ativos). Esperado: \"Ler médicos\" roda uma vez; o Montar traz em medicos_txt os TIPOS de cada médico (código = nome, duração) e a regra TIPO DE CONSULTA.",
+  "_sobre": "Workflow 10, tipo de consulta (Lote 3b, item 24): \"Achar pacientes\" → \"Ler médicos\" → \"Montar\" para um telefone com dois pacientes (dados: clínica 'mm' no modo médicos, pacientes P-MMMM1 e P-MMMM2 no telefone 5511987650000; a Dra. Ana, código 201, tem tipos de consulta ativos). Esperado: \"Ler médicos\" roda uma vez; o Montar traz em medicos_txt os TIPOS de cada médico (código = nome, duração) e a regra TIPO DE CONSULTA. (antes: psql -f scripts/cenarios/10_medicos_dados.sql)",
   "inicio": "Achar pacientes",
-  "itens": [{ "payload": [] }],
+  "itens": [
+    {
+      "payload": []
+    }
+  ],
   "ate": "Montar",
   "fixos": {
-    "Ler cadastro": [{ "cliente_id": "mm", "plano": "Gestao", "func_tipo_visita": "SIM" }],
-    "Webhook": [{ "body": { "conversation": { "id": 1, "meta": { "sender": { "phone_number": "+5511987650000" } } } } }],
-    "Verificar silêncio humano": [{ "payload": [] }],
-    "Resolver mensagem": [{ "mensagem_final": "Oi, quero marcar um retorno" }],
-    "Juntar FAQ": [{ "faq": "" }]
-  }
+    "Ler cadastro": [
+      {
+        "cliente_id": "mm",
+        "plano": "Gestao",
+        "func_tipo_visita": "SIM",
+        "recursos": {
+          "fila": true,
+          "medicos": true,
+          "pesquisa": true,
+          "liberados": [],
+          "pacientes": true,
+          "documentos": true,
+          "enterprise": false,
+          "info_extra": 2000,
+          "reconhecer": true,
+          "preconsulta": true,
+          "tipo_visita": true,
+          "empilhamento": true,
+          "avisos_eventos": false,
+          "relacionamento": true,
+          "assistente_dono": true
+        }
+      }
+    ],
+    "Webhook": [
+      {
+        "body": {
+          "conversation": {
+            "id": 1,
+            "meta": {
+              "sender": {
+                "phone_number": "+5511987650000"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "Verificar silêncio humano": [
+      {
+        "payload": []
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "Oi, quero marcar um retorno"
+      }
+    ],
+    "Juntar FAQ": [
+      {
+        "faq": ""
+      }
+    ]
+  },
+  "_espera": [
+    "[TIPOS (código = nome, duração): 501 = Primeira consulta, 60 min; 502 = Retorno, 20 min]",
+    "TIPO DE CONSULTA: médico com TIPOS exige o tipo."
+  ]
 }

@@ -20,5 +20,12 @@
   "falhar": [
     "Bot Sistema",
     "Gravar falha (central)"
+  ],
+  "_espera": [
+    "Bot Sistema ✗ FALHOU, seguiu pela saída de erro → Bot reserva (simulado) → Gravar falha (central) ✗ FALHOU, seguiu",
+    "📨 Bot reserva: ⚠️ O bot Sistema não conseguiu enviar"
+  ],
+  "_nao_espera": [
+    "❌ Erro"
   ]
 }

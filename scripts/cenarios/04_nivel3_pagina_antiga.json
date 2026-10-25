@@ -22,5 +22,13 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "_espera": [
+    "Resposta: {\"ok\":false,\"nivel\":3,\"mensagem\":\"Para confirmar, digite o nome da clínica (Clínica Teste Essencial).\"}",
+    "Banco depois: [{\"status\":\"Ativo\"}]"
+  ],
+  "_nao_espera": [
+    "📨"
+  ],
+  "_depois_sql": "SELECT status FROM cadastro WHERE cliente_id = 'CLI-TESTE-ESS'"
 }

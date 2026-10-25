@@ -21,5 +21,11 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "_espera": [
+    "Resposta: {\"ok\":false,\"nivel\":2,"
+  ],
+  "_nao_espera": [
+    "📨"
+  ]
 }

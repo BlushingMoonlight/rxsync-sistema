@@ -20,5 +20,11 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "_espera": [
+    "já teve pagamento confirmado"
+  ],
+  "_nao_espera": [
+    "📨"
+  ]
 }

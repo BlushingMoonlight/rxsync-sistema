@@ -20,5 +20,11 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "_espera": [
+    "clínica de teste da cobrança agora é CLI-TESTE-NOVA (Clínica Nova de Teste)",
+    "Resposta: {\"ok\":true,",
+    "Banco depois: [{\"valor\":\"CLI-TESTE-NOVA\"}]"
+  ],
+  "_depois_sql": "SELECT valor FROM central_config WHERE chave = 'cobranca_teste_cliente'"
 }

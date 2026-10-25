@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10: \"Achar pacientes\" → \"Ler médicos\" → \"Montar\", para um telefone com dois pacientes e uma clínica com um médico só (banco: clínica 'um', médico 301, pacientes P-AAAA1 e P-BBBB2 no telefone 5511987654321). Esperado: \"Ler médicos\" roda uma vez e o Montar diz para usar o único médico sem perguntar.",
+  "_sobre": "Workflow 10: \"Achar pacientes\" → \"Ler médicos\" → \"Montar\", para um telefone com dois pacientes e uma clínica com um médico só (dados: clínica 'um', médico 301, pacientes P-AAAA1 e P-BBBB2 no telefone 5511987654321). Esperado: \"Ler médicos\" roda uma vez e o Montar diz para usar o único médico sem perguntar. (antes: psql -f scripts/cenarios/10_medicos_dados.sql)",
   "inicio": "Achar pacientes",
   "itens": [
     {
@@ -12,7 +12,24 @@
       {
         "cliente_id": "um",
         "plano": "Gestao",
-        "func_empilhamento": ""
+        "func_empilhamento": "",
+        "recursos": {
+          "fila": true,
+          "medicos": true,
+          "pesquisa": true,
+          "liberados": [],
+          "pacientes": true,
+          "documentos": true,
+          "enterprise": false,
+          "info_extra": 2000,
+          "reconhecer": true,
+          "preconsulta": true,
+          "tipo_visita": true,
+          "empilhamento": true,
+          "avisos_eventos": false,
+          "relacionamento": true,
+          "assistente_dono": true
+        }
       }
     ],
     "Webhook": [
@@ -44,5 +61,13 @@
         "faq": ""
       }
     ]
-  }
+  },
+  "_espera": [
+    "301 = Dr. Único",
+    "Só há um médico com marcação pela assistente: use Dr. Único sem perguntar.",
+    "\"empilhar_txt\":\"\""
+  ],
+  "_nao_espera": [
+    "pergunte com qual médico"
+  ]
 }

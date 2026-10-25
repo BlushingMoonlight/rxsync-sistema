@@ -15,5 +15,11 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "_espera": [
+    "Resposta: {\"ok\":false,\"mensagem\":\"Ação inválida.\"}"
+  ],
+  "_nao_espera": [
+    "Executar ação"
+  ]
 }

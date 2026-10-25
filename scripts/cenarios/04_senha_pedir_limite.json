@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04: segundo pedido de 'Esqueci a senha' no mesmo minuto (rode logo depois do 04_senha_pedir, sem limpar). Esperado: {ok: false, 'Espere 1 minuto para pedir outro código.'} e nenhum código mandado.",
+  "_sobre": "Workflow 04: segundo pedido de 'Esqueci a senha' no mesmo minuto, logo depois de outro pedido (o registro já tem um 'codigo_pedido' de agora) (antes: psql -f scripts/cenarios/04_central_dados.sql -c \"INSERT INTO central_registro (evento, detalhe) VALUES ('codigo_pedido', jsonb_build_object('finalidade', 'senha'))\"). Esperado: {ok: false, 'Espere 1 minuto para pedir outro código.'} e nenhum código mandado.",
   "inicio": "Webhook (central)",
   "itens": [
     {
@@ -17,5 +17,12 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "_depois_sql": "SELECT (SELECT string_agg(evento || coalesce(':' || (detalhe->>'motivo'), ''), ',' ORDER BY id) FROM central_registro WHERE id > 14) AS registro, (SELECT count(*) FROM central_desafios WHERE usado_em IS NULL)::int AS desafios_abertos, (SELECT string_agg(coalesce(motivo_fim, 'aberta'), ',' ORDER BY id) FROM central_sessoes) AS sessoes",
+  "_espera": [
+    "Resposta: {\"ok\":false,\"mensagem\":\"Espere 1 minuto para pedir outro código.\"}"
+  ],
+  "_nao_espera": [
+    "📨"
+  ]
 }

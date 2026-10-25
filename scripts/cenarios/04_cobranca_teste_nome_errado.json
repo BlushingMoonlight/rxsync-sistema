@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04 · Aba Clientes: escolher a clínica de teste da cobrança (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Caso: CONFIRMAR, mas o nome digitado é de OUTRA clínica. Esperado: recusa 'Digite o nome da clínica (Clínica Nova de Teste) para confirmar.' e nada muda.",
+  "_sobre": "Workflow 04 · Aba Clientes: escolher a clínica de teste da cobrança (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Caso: CONFIRMAR, mas o nome digitado é de OUTRA clínica. Esperado: recusa de nível 3 'Para confirmar, digite o nome da clínica (Clínica Nova de Teste).' e nada muda.",
   "inicio": "Webhook (central)",
   "itens": [
     {
@@ -20,5 +20,13 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "_espera": [
+    "Resposta: {\"ok\":false,\"nivel\":3,\"mensagem\":\"Para confirmar, digite o nome da clínica (Clínica Nova de Teste).\"}",
+    "Banco depois: [{\"valor\":\"\"}]"
+  ],
+  "_nao_espera": [
+    "📨"
+  ],
+  "_depois_sql": "SELECT valor FROM central_config WHERE chave = 'cobranca_teste_cliente'"
 }

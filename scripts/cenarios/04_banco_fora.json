@@ -18,5 +18,10 @@
   "falhar": [
     "Executar ação"
   ],
-  "seguir": true
+  "seguir": true,
+  "_espera": [
+    "Executar ação ✗ FALHOU",
+    "📨 Avisar no Telegram: ⚠️ Central RXSync: o banco não respondeu (ação \"estado\").",
+    "Resposta: {\"ok\":false,\"mensagem\":\"O banco não respondeu. Tente de novo em instantes.\"}"
+  ]
 }
