@@ -1,0 +1,25 @@
+{
+  "_sobre": "Workflow 13: erro do agente do dono que chega como objeto (com o tipo e o código HTTP, como o da OpenAI). Ao Telegram vão só o tipo e o código; a mensagem, que pode citar paciente, não vai (N-60, como no workflow 01).",
+  "inicio": "Notificar (erro do assistente)",
+  "itens": [
+    {
+      "error": {
+        "name": "NodeApiError",
+        "httpCode": "429",
+        "message": "Rate limit; último pedido: agenda da paciente Joana Silva",
+        "description": "48 99999-0000"
+      }
+    }
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Erro: NodeApiError · HTTP 429",
+    "\"ok\":true"
+  ],
+  "_nao_espera": [
+    "Joana",
+    "99999",
+    "Rate limit"
+  ]
+}

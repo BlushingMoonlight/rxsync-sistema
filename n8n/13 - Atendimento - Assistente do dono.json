@@ -2141,7 +2141,7 @@
             },
             {
               "name": "texto",
-              "value": "=⚠️ Assistente do dono (painel) falhou\n\nNó: Agente IA (dono)\nErro: {{ ( ($json.error && ($json.error.message || $json.error.description)) || (typeof $json.error === 'string' ? $json.error : '') || 'sem detalhe (ver execução no n8n)' ).toString().slice(0, 500) }}"
+              "value": "=⚠️ Assistente do dono (painel) falhou\n\nNó: Agente IA (dono)\nErro: {{ (() => { const e = $json.error; const o = e && typeof e === 'object' ? e : {}; const tipo = String(o.name || '').replace(/[^A-Za-z0-9 ]/g, '').slice(0, 40) || 'erro do agente'; return tipo + (/^\\d{3}$/.test(String(o.httpCode || '')) ? ' · HTTP ' + o.httpCode : ''); })() }}\n\n(Só o tipo do erro, como no workflow 01: a mensagem do agente pode citar paciente.)"
             }
           ]
         },

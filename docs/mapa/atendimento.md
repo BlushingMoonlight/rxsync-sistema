@@ -160,6 +160,7 @@ flowchart LR
 | Agente do dono | 13 → 24 → Chatwoot | Link de pagamento (DEC-099): com `func_pagamento_link` ligado, ao marcar a consulta o assistente pergunta, junto com o "Confirma?", se manda o link ao paciente; `enviar_link = true` só com o sim. O 24 decide no banco (`rx_pagamento_equipe`, as regras do 10), manda o texto fixo e devolve `pagamento.mensagem` (enviado ou o motivo), que o assistente conta ao dono. |
 | Agente do dono | Chatwoot | `avisar_pacientes`: recado operacional para até 30 consultas com conversa, contado como mensagem enviada. Antes, a `rx_painel_pode` (`assistente_recado`, "todos": a equipe pode, DEC-119); depois, o `painel_registro` com a pessoa. |
 | 13 (a cada 15 min) | Evolution API, `estado_workflows` | O "já enviado hoje" fica no banco (`estado_workflows`, #84), não na memória do workflow. No `briefing_horario` (fuso da clínica), a agenda do dia (ou de amanhã à noite) vai para os números de `dono_whatsapp`; às segundas, com os números da semana. Uma vez por dia (memória do workflow). Fica de fora a clínica interna. |
+| 13 | 02 (Alertas) | Falha do agente do dono: "Notificar (erro do assistente)" leva só o tipo do erro (e o código HTTP, se houver), como o 01 (N-60); a mensagem crua não vai, porque um erro ao ler a resposta da IA traz o texto que ela escreveu, que pode citar paciente. O dono recebe "O assistente teve um probleminha…". Cenários `13_erro_assistente_*`. |
 
 ## 14: relacionamento
 
