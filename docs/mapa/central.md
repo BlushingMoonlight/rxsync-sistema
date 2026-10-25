@@ -274,7 +274,7 @@ ele só liga o que estava desligado, uma vez só, e nunca desliga nada.
 | `prosp_politica_v10`, `prosp_balanceamento` | **SIM** desde o `sql/034` (15/10/2026: Política v10 publicada e teste de balanceamento assinado, DEC-083) | 5 | **não**: só por SQL num PR |
 | `tela_demonstracoes`, `editar_demonstracoes` | NAO (`sql/056`) | 5 | sim (um toque) |
 | `termos_v7` | NAO (`sql/063`) | 2 | nível 3 ("Termos v7" e a senha das últimas 12 horas). Ligue no dia em que mandar o e-mail de 30 dias às clínicas: na primeira vez, a data da troca é gravada; daí em diante, contrato novo só grava a v7, e quem já é cliente tem 30 dias (depois, o aceite tácito da v7). Desligar ou religar depois não muda a data nem volta a v6 (DEC-150). **Ligada pelo Adminer em 24/10/2026** (a Central ainda não mostrava a janela; consertado no `rxsync` #80); o e-mail de 30 dias saiu no mesmo dia |
-| `painel_link_antigo` | SIM (`sql/060`) | 2 | um toque (ligar e desligar). Desligada (DEC-137, #139), o link antigo do painel (`autoedicao.html?t=`) não abre mais: a `rx_painel_token` recusa o token do link e só a sessão (e-mail e senha) vale; o assistente do dono pelo WhatsApp e a API continuam, com o código de uso único (DEC-148). Desligue quando as clínicas que ainda usam o link tiverem criado a senha (J-23) |
+| `painel_link_antigo` | SIM (`sql/060`) | 2 | um toque (ligar e desligar). Desligada (DEC-137; J-23 na #167), o link antigo do painel (`autoedicao.html?t=`) não abre mais: a `rx_painel_token` recusa o token do link e só a sessão (e-mail e senha) vale; o assistente do dono pelo WhatsApp e a API continuam, com o código de uso único (DEC-148). Desligue quando as clínicas que ainda usam o link tiverem criado a senha (J-23) |
 | `demo_links` | NAO (`sql/056`) | 5 | ligar = nível 2 e só com `demo_politica_v17` = SIM (DEC-125); desligar = um toque. Desligada, todo link de demonstração mostra "não está mais ativo" |
 | `demo_politica_v17` | NAO (`sql/056`); **SIM** desde o `sql/057` (Política v17 publicada e teste de balanceamento aprovado, DEC-125) | 5 | **não**: só por SQL num PR |
 | `assistente_politica` | **SIM** (`sql/061`: a Política v18 declara a IA da Central, DEC-144) | 6 | **não**: só por SQL num PR |
@@ -338,7 +338,7 @@ Só anotações.
    confirmação do seu nível (DEC-066).
 3. **O nome do n8n é de terceiro** (sslip.io, DEC-052): quem desviar esse DNS pode capturar uma entrada na hora em que
    ela acontece. O aviso de toda entrada no Telegram (DEC-059) mostra isso na hora.
-4. **Quem tem a `N8N_API_KEY`** já tem acesso a tudo (#95): pode mudar o 04 (por exemplo, o chat do nó do código) ou
+4. **Quem tem a `N8N_API_KEY`** já tem acesso a tudo (#94, seção 2): pode mudar o 04 (por exemplo, o chat do nó do código) ou
    publicar um workflow que rode `rx_central_reiniciar`. O `DEPLOY_TOKEN` sozinho não aplica mais SQL: precisa da prova
    do GitHub de que o pedido veio da Action da `main` (DEC-106). Mesmo assim, a senha nova só se cria com o código que vai
    para o Telegram do Jean. A Action `central.yml` usa o `DEPLOY_TOKEN` só para mandar os dados do GitHub ao 05.

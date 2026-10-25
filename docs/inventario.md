@@ -33,7 +33,7 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
 - **Dados que o repositório guarda:** só a estrutura do banco, código e dados de teste fictícios
   (`scripts/cenarios/`). Exceções conhecidas:
   - um e-mail pessoal em `sql/005_clinica_teste_interna.sql` (SQL já aplicado; não se edita);
-  - o valor antigo do token do Chatwoot no histórico do workflow 23 (#108: trocar o token).
+  - o valor antigo do token do Chatwoot no histórico do workflow 23 (#94, seção 3: trocar o token).
 - **Dados que o sistema trata** (fora do repositório, no n8n e no Postgres): clínicas e seus representantes, pacientes
   (inclusive dados de saúde que o paciente conta na conversa), leads do site e visitantes do mini teste. Detalhe em
   [`docs/lgpd/`](lgpd/README.md).
@@ -46,7 +46,7 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
   | GitHub Actions (`GITHUB_TOKEN`) | robô | `backup.yml` grava na `main` como **rxsync-backup** (`backup@rxsync.com.br`); as outras Actions leem |
   | Segredo `N8N_URL` | segredo das Actions | endereço do n8n |
   | Segredo `N8N_API_KEY` | segredo das Actions | **controle total do n8n** (criar, mudar e ligar workflows; usa todas as credenciais) |
-  | Segredo `DEPLOY_TOKEN` | segredo das Actions | aplica SQL no banco pelo `/webhook/aplicar-sql` **só junto da prova do GitHub** (token OIDC da Action `publicar.yml` na `main`, DEC-106) e manda aviso pelo `/notificar-github`; também manda os dados do GitHub à Central (`/webhook/central-github`, Action `central.yml`, DEC-060). Token errado avisa no Telegram. Troca: README, "Trocar o DEPLOY_TOKEN" (#95) |
+  | Segredo `DEPLOY_TOKEN` | segredo das Actions | aplica SQL no banco pelo `/webhook/aplicar-sql` **só junto da prova do GitHub** (token OIDC da Action `publicar.yml` na `main`, DEC-106) e manda aviso pelo `/notificar-github`; também manda os dados do GitHub à Central (`/webhook/central-github`, Action `central.yml`, DEC-060). Token errado avisa no Telegram. Troca: README, "Trocar o DEPLOY_TOKEN" (#94, seção 2) |
 
 - **Actions** (`.github/workflows/`):
 
@@ -63,7 +63,7 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
   | Credencial | Para quê | Workflows |
   |---|---|---|
   | Postgres RXSync | o banco | todos (00 a 54) |
-  | Evolution API | a chave geral da Evolution **e** a senha do cabeçalho do `/notificar` e dos webhooks internos (#146) | chamam a Evolution de verdade: 05, 10, 12, 13, 23, 25, 31 e 54; como senha: 00, 02, 03, 11, 20 a 22, 24, 27, 29, 30, 32, 40, 41 e 43 |
+  | Evolution API | a chave geral da Evolution **e** a senha do cabeçalho do `/notificar` e dos webhooks internos (#94, seção 4) | chamam a Evolution de verdade: 05, 10, 12, 13, 23, 25, 31 e 54; como senha: 00, 02, 03, 11, 20 a 22, 24, 27, 29, 30, 32, 40, 41 e 43 |
   | Chatwoot - Bot Assistente RXSync | mensagens da IA e dos lembretes | 10, 11, 13, 14, 24, 28 |
   | Chatwoot - Admin | caixas, contatos, relatórios, envios da API | 23, 25, 28, 31 |
   | OpenAI account | IA dos pacientes, do assistente de gestão, da Central, do mini teste e da prospecção | 06, 10, 13, 40, 52, 53 |
