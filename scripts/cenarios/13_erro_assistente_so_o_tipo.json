@@ -1,0 +1,22 @@
+{
+  "_sobre": "Workflow 13: o agente do dono falhou com uma mensagem que cita paciente (por exemplo, um erro ao ler a resposta da IA, que traz o texto que ela escreveu). Ao Telegram (Alertas) vai só o tipo do erro, como no workflow 01 (N-60); a mensagem crua não vai. O dono recebe a resposta de sempre.",
+  "inicio": "Notificar (erro do assistente)",
+  "itens": [
+    {
+      "error": "Could not parse LLM output: A paciente Joana Silva (48 99999-0000) tem consulta amanhã às 14h com a Dra. Ana."
+    }
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Notificar (erro do assistente) (simulado)",
+    "Erro: erro do agente",
+    "\"ok\":true"
+  ],
+  "_nao_espera": [
+    "Joana",
+    "99999",
+    "Could not parse",
+    "Dra. Ana"
+  ]
+}
