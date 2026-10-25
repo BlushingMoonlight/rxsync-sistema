@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 24, aba Pacientes (sql/026), ação paciente_listar: clínica no plano Essencial pede a lista. Esperado: {ok:false, erro:\"plano\"} com a mensagem do plano Gestão Inteligente; nenhum paciente sai, mesmo a clínica tendo um (P-TST09). Antes de cada cenário, recrie os dados: psql -f scripts/cenarios/24_pacientes_dados.sql (clínica pac-ges no Gestão, pac-ess no Essencial).",
+  "_sobre": "Workflow 24, aba Pacientes (sql/026), ação paciente_listar: clínica no plano Essencial pede a lista. Esperado: {ok:false, erro:\"plano\"} com a mensagem do plano Gestão Inteligente; nenhum paciente sai, mesmo a clínica tendo um (P-TST09). Dados: clínica pac-ges no Gestão e pac-ess no Essencial (antes: psql -f scripts/cenarios/24_pacientes_dados.sql).",
   "inicio": "Porteiro",
   "itens": [
     {
@@ -27,5 +27,13 @@
         }
       }
     ]
-  }
+  },
+  "_espera": [
+    "\"ok\":false,\"erro\":\"plano\"",
+    "plano Gestão Inteligente"
+  ],
+  "_nao_espera": [
+    "P-TST09",
+    "Paciente Essencial"
+  ]
 }

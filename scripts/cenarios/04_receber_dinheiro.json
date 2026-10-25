@@ -22,5 +22,12 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "_espera": [
+    "cobrança pay_mes1 recebida em dinheiro (R$ 299,00)",
+    "\"ok\":true",
+    "\"pedido_asaas\":1",
+    "Banco depois: [{\"pedido\":\"receber_dinheiro\",\"status\":\"Ativo\"}]"
+  ],
+  "_depois_sql": "SELECT (SELECT string_agg(tipo, ',') FROM central_pedidos_asaas) AS pedido, (SELECT status FROM cadastro WHERE cliente_id = 'CLI-TESTE-ESS') AS status"
 }

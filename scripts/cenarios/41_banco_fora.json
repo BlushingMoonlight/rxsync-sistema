@@ -18,5 +18,19 @@
   ],
   "falhar": [
     "Gravar pedido (central)"
+  ],
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Gravar pedido (central) ✗ FALHOU, seguiu → Gravou? [saída 1] → Notificar (pedido não gravado)",
+    "\"texto\":\"📋 Novo pedido de demonstração, veja na Central › Funil\"}",
+    "\"texto\":\"⚠️ O pedido de demonstração anterior não foi guardado",
+    "Resposta: {\"ok\":true}"
+  ],
+  "_nao_espera": [
+    "teste@exemplo.com",
+    "Teste Central",
+    "Clínica Exemplo",
+    "99999",
+    "wa.me"
   ]
 }

@@ -20,5 +20,11 @@
         }
       }
     ]
-  }
+  },
+  "_espera": [
+    "\"link_conectar\":\"https://rxsync.com.br/conectar.html?t="
+  ],
+  "_nao_espera": [
+    "❌ Erro"
+  ]
 }

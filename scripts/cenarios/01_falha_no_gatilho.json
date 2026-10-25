@@ -12,5 +12,15 @@
         }
       }
     }
-  ]
+  ],
+  "_espera": [
+    "Bot Sistema (simulado) → Gravar falha (central)",
+    "📨 Bot Sistema: 🔴 Falha no n8n",
+    "Banco depois: [{\"falhas\":1,\"execucao_vazia\":true}]"
+  ],
+  "_nao_espera": [
+    "❌ Erro",
+    "FALHOU"
+  ],
+  "_depois_sql": "SELECT count(*)::int AS falhas, bool_and(coalesce(execucao_id, '') = '') AS execucao_vazia FROM central_falhas"
 }

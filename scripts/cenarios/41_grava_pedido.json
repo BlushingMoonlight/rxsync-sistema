@@ -15,5 +15,17 @@
         "x-rxsync-origem": "rxsync-site-2026"
       }
     }
-  ]
+  ],
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Notificar (pedido de demonstração) (simulado) → Gravar pedido (central) → Gravou? [saída 0] → Responder formulário",
+    "\"texto\":\"📋 Novo pedido de demonstração, veja na Central › Funil\"}",
+    "Resposta: {\"ok\":true}",
+    "Banco depois: [{\"telefone\":\"48999990000\"}]"
+  ],
+  "_nao_espera": [
+    "teste@exemplo.com",
+    "wa.me"
+  ],
+  "_depois_sql": "SELECT telefone FROM pedidos_demonstracao"
 }

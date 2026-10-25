@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 24, aba Pacientes (sql/026), ação paciente_importar: 1º lote gravado. Esperado: importacao_id novo, novos 2, existentes 1, completados 1 (a P-TST02 ganha o e-mail). Filho Maria nasce com conversou_em (o telefone já conversou); Lia Nova sem conversou_em (não recebe aviso do workflow 14). Mande o mesmo lote de novo com o importacao_id: novos 0, existentes 3 (não duplica). Antes de cada cenário, recrie os dados: psql -f scripts/cenarios/24_pacientes_dados.sql (clínica pac-ges no Gestão, pac-ess no Essencial).",
+  "_sobre": "Workflow 24, aba Pacientes (sql/026), ação paciente_importar: 1º lote gravado. Esperado: importacao_id novo, novos 2, existentes 1, completados 1 (a P-TST01, a mais antiga das duas Marias no mesmo telefone, ganha o e-mail). Filho Maria nasce com conversou_em (o telefone já conversou); Lia Nova sem conversou_em (não recebe aviso do workflow 14). Mande o mesmo lote de novo com o importacao_id: novos 0, existentes 3 (não duplica). Dados: clínica pac-ges no Gestão e pac-ess no Essencial (antes: psql -f scripts/cenarios/24_pacientes_dados.sql).",
   "inicio": "Porteiro",
   "itens": [
     {
@@ -71,5 +71,13 @@
         }
       }
     ]
-  }
+  },
+  "_espera": [
+    "\"novos\":2",
+    "\"existentes\":1",
+    "\"completados\":1",
+    "\"importacao_id\":1",
+    "Banco depois: [{\"filho_conversou\":true,\"lia_conversou\":false,\"email_tst01\":\"maria@x.com\",\"email_tst02\":null}]"
+  ],
+  "_depois_sql": "SELECT (SELECT conversou_em IS NOT NULL FROM pacientes WHERE cliente_id = 'pac-ges' AND nome = 'Filho Maria') AS filho_conversou, (SELECT conversou_em IS NOT NULL FROM pacientes WHERE cliente_id = 'pac-ges' AND nome = 'Lia Nova') AS lia_conversou, (SELECT email FROM pacientes WHERE paciente_id = 'P-TST01') AS email_tst01, (SELECT email FROM pacientes WHERE paciente_id = 'P-TST02') AS email_tst02"
 }

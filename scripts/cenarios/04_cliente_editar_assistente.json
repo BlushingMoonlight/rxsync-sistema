@@ -23,5 +23,12 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "_espera": [
+    "mudou: saudacao, nome_exibicao.",
+    "\"depois\":{\"saudacao\":\"Olá!\",\"nome_exibicao\":\"Clínica Nova\"}",
+    "\"pode_desfazer\":true",
+    "Banco depois: [{\"registro\":\"edicao_assistente\"}]"
+  ],
+  "_depois_sql": "SELECT string_agg(evento, ',' ORDER BY id) AS registro FROM central_registro WHERE id > 14"
 }

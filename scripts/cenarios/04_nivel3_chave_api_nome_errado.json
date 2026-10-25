@@ -20,5 +20,13 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "_espera": [
+    "Resposta: {\"ok\":false,\"nivel\":3,",
+    "Banco depois: [{\"revogada\":false}]"
+  ],
+  "_nao_espera": [
+    "📨"
+  ],
+  "_depois_sql": "SELECT revogada_em IS NOT NULL AS revogada FROM api_chaves WHERE id = 9001"
 }

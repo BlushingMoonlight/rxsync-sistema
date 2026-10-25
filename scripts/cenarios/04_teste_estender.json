@@ -22,5 +22,9 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "_espera": [
+    "estendido em 10 dia(s)",
+    "\"ok\":true,\"mensagem\":\"Teste até"
+  ]
 }

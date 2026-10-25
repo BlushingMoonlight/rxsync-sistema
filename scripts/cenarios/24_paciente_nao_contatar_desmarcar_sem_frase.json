@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 24, aba Pacientes (sql/026), ação paciente_nao_contatar: desmarcar sem a frase exata (decisão P8). Esperado: {ok:false, erro:\"frase\", frase:\"O paciente pediu para voltar a receber os avisos\"}. Antes de cada cenário, recrie os dados: psql -f scripts/cenarios/24_pacientes_dados.sql (clínica pac-ges no Gestão, pac-ess no Essencial).",
+  "_sobre": "Workflow 24, aba Pacientes (sql/026), ação paciente_nao_contatar: desmarcar sem a frase exata (decisão P8). Esperado: {ok:false, erro:\"frase\", frase:\"O paciente pediu para voltar a receber os avisos\"}. Dados: clínica pac-ges no Gestão e pac-ess no Essencial (antes: psql -f scripts/cenarios/24_pacientes_dados.sql).",
   "inicio": "Porteiro",
   "itens": [
     {
@@ -35,5 +35,8 @@
         }
       }
     ]
-  }
+  },
+  "_espera": [
+    "\"ok\":false,\"erro\":\"frase\",\"frase\":\"O paciente pediu para voltar a receber os avisos\""
+  ]
 }

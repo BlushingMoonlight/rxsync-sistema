@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 24, aba Pacientes (sql/026), ação paciente_salvar: regra do duplicado = nome sem acento + mesmo telefone (DDD + 8). Esperado: {ok:false, erro:\"duplicado\", paciente_id_existente:\"P-TST01\"} (o mais antigo). Antes de cada cenário, recrie os dados: psql -f scripts/cenarios/24_pacientes_dados.sql (clínica pac-ges no Gestão, pac-ess no Essencial).",
+  "_sobre": "Workflow 24, aba Pacientes (sql/026), ação paciente_salvar: regra do duplicado = nome sem acento + mesmo telefone (DDD + 8). Esperado: {ok:false, erro:\"duplicado\", paciente_id_existente:\"P-TST01\"} (o mais antigo). Dados: clínica pac-ges no Gestão e pac-ess no Essencial (antes: psql -f scripts/cenarios/24_pacientes_dados.sql).",
   "inicio": "Porteiro",
   "itens": [
     {
@@ -33,5 +33,8 @@
         }
       }
     ]
-  }
+  },
+  "_espera": [
+    "\"ok\":false,\"erro\":\"duplicado\",\"paciente_id_existente\":\"P-TST01\""
+  ]
 }

@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04 · Aba Clientes: sem CONFIRMAR (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: {ok: false, 'Digite CONFIRMAR para confirmar.'}.",
+  "_sobre": "Workflow 04 · Aba Clientes: editar as configurações sem CONFIRMAR (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Desde os níveis de confirmação (sql/030, DEC-066), as configurações são nível 1: o servidor salva só com a sessão, sem pedir CONFIRMAR. Esperado: ok, followup_horas de vazio para 2 e aviso no Telegram.",
   "inicio": "Webhook (central)",
   "itens": [
     {
@@ -21,5 +21,12 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "_espera": [
+    "mudou: followup_horas.",
+    "\"antes\":{\"followup_horas\":\"\"},\"depois\":{\"followup_horas\":\"2\"}"
+  ],
+  "_nao_espera": [
+    "\"nivel\""
+  ]
 }

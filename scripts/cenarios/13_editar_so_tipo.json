@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 13, tipo de consulta (item 24): \"Ler cadastro (ação)\" → \"Validar ação\" → \"Tipo de ação\" ao editar SÓ o tipo de uma consulta (banco: clínica 'mm' no modo médicos, dono_pode_editar = SIM; consulta 9002 da Dra. Ana, código 201, que tem os tipos 501 e 502). Esperado: o pedido ao painel (agenda_editar) leva tipo_consulta_id 501 E medico_id 201, lido da consulta no banco (o painel só aceita tipo junto com o médico). Depois, mande o corpo de saída ao workflow 24 para ver o fim recalculado pela duração do tipo.",
+  "_sobre": "Workflow 13, tipo de consulta (item 24): \"Ler cadastro (ação)\" → \"Validar ação\" → \"Tipo de ação\" ao editar SÓ o tipo de uma consulta (dados: clínica 'mm' no modo médicos, dono_pode_editar = SIM; consulta 9002 da Dra. Ana, código 201, que tem os tipos 501 e 502). Esperado: o pedido ao painel (agenda_editar) leva tipo_consulta_id 501 E medico_id 201, lido da consulta no banco (o painel só aceita tipo junto com o médico). Depois, mande o corpo de saída ao workflow 24 para ver o fim recalculado pela duração do tipo. (antes: psql -f scripts/cenarios/10_medicos_dados.sql)",
   "inicio": "Ler cadastro (ação)",
   "itens": [
     {}
@@ -27,5 +27,9 @@
         "nav": ""
       }
     ]
-  }
+  },
+  "_espera": [
+    "\"acao\":\"agenda_editar\"",
+    "\"id\":\"9002\",\"medico_id\":\"201\",\"tipo_consulta_id\":\"501\""
+  ]
 }

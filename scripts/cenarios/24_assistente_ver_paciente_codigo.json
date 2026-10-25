@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 24 recebendo exatamente o corpo da ferramenta ver_paciente do assistente de gestão (workflow 13, só leitura: paciente_listar ou paciente_ver): código P-... vira a ficha completa. Esperado: ok true, 1 consulta futura, última consulta vazia e P-TST01 em possiveis_duplicados. Antes, recrie os dados: psql -f scripts/cenarios/24_pacientes_dados.sql.",
+  "_sobre": "Workflow 24 recebendo exatamente o corpo da ferramenta ver_paciente do assistente de gestão (workflow 13, só leitura: paciente_listar ou paciente_ver): código P-... vira a ficha completa. Esperado: ok true, 1 consulta futura, última consulta vazia e P-TST01 em possiveis_duplicados. (antes: psql -f scripts/cenarios/24_pacientes_dados.sql)",
   "inicio": "Porteiro",
   "itens": [
     {
@@ -31,5 +31,11 @@
         }
       }
     ]
-  }
+  },
+  "_espera": [
+    "\"paciente_id\":\"P-TST02\"",
+    "\"ultima_consulta\":null",
+    "\"consultas_futuras\":[{\"id\":2,",
+    "\"possiveis_duplicados\":[{\"nome\":\"Maria José\",\"telefone\":\"5511988880001\",\"paciente_id\":\"P-TST01\""
+  ]
 }

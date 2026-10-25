@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 24 recebendo exatamente o corpo da ferramenta ver_paciente do assistente de gestão (workflow 13, só leitura: paciente_listar ou paciente_ver): busca por nome sem acento (\"maria jose\"). Esperado: total 2 (P-TST01 Maria José e P-TST02 Maria Jose), com telefone, última e próxima consulta e nao_contatar_em; o assistente pergunta qual é. Antes, recrie os dados: psql -f scripts/cenarios/24_pacientes_dados.sql.",
+  "_sobre": "Workflow 24 recebendo exatamente o corpo da ferramenta ver_paciente do assistente de gestão (workflow 13, só leitura: paciente_listar ou paciente_ver): busca por nome sem acento (\"maria jose\"). Esperado: total 2 (P-TST01 Maria José e P-TST02 Maria Jose), com telefone, última e próxima consulta e nao_contatar_em; o assistente pergunta qual é. (antes: psql -f scripts/cenarios/24_pacientes_dados.sql)",
   "inicio": "Porteiro",
   "itens": [
     {
@@ -35,5 +35,12 @@
         }
       }
     ]
-  }
+  },
+  "_espera": [
+    "\"ok\":true,\"total\":2",
+    "\"paciente_id\":\"P-TST01\"",
+    "\"paciente_id\":\"P-TST02\"",
+    "\"nao_contatar_em\":null",
+    "\"proxima_consulta\":\"20"
+  ]
 }

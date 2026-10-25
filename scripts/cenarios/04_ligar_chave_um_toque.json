@@ -19,5 +19,11 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "_espera": [
+    "chave \"tela_registro\" de NAO para SIM.",
+    "\"ok\":true,\"antes\":\"NAO\",\"chave\":\"tela_registro\",\"depois\":\"SIM\"",
+    "Banco depois: [{\"valor\":\"SIM\",\"registro\":\"chave\"}]"
+  ],
+  "_depois_sql": "SELECT (SELECT valor FROM central_config WHERE chave = 'tela_registro') AS valor, (SELECT string_agg(evento, ',' ORDER BY id) FROM central_registro WHERE id > 14) AS registro"
 }

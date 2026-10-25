@@ -48,5 +48,13 @@
         "suspensao_motivo": "equipe"
       }
     ]
-  }
+  },
+  "_espera": [
+    "{\"cliente_id\":\"SUS-VAZIO\"",
+    "{\"cliente_id\":\"SUS-INAD\"",
+    "\"acao\":\"reativar\""
+  ],
+  "_nao_espera": [
+    "SUS-EQUIPE\",\"nome_exibicao\""
+  ]
 }

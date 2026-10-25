@@ -20,5 +20,9 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "_espera": [
+    "revogada (CLI-TESTE-GES)",
+    "\"ok\":true,\"revogadas\":1"
+  ]
 }

@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 24, aba Pacientes (sql/026), ação paciente_duplicados: lista de possíveis duplicados (mesma regra: nome sem acento). Esperado: 1 grupo, \"Maria José\" com P-TST01 e P-TST02, mesmo_telefone true. Antes de cada cenário, recrie os dados: psql -f scripts/cenarios/24_pacientes_dados.sql (clínica pac-ges no Gestão, pac-ess no Essencial).",
+  "_sobre": "Workflow 24, aba Pacientes (sql/026), ação paciente_duplicados: lista de possíveis duplicados (mesma regra: nome sem acento). Esperado: 1 grupo, \"Maria José\" com P-TST01 e P-TST02, mesmo_telefone true. Dados: clínica pac-ges no Gestão e pac-ess no Essencial (antes: psql -f scripts/cenarios/24_pacientes_dados.sql).",
   "inicio": "Porteiro",
   "itens": [
     {
@@ -27,5 +27,11 @@
         }
       }
     ]
-  }
+  },
+  "_espera": [
+    "\"grupos\":[{\"nome\":\"Maria Jose\"",
+    "\"paciente_id\":\"P-TST01\"",
+    "\"paciente_id\":\"P-TST02\"",
+    "\"mesmo_telefone\":true}]"
+  ]
 }

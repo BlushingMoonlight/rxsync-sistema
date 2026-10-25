@@ -4,5 +4,13 @@
   "itens": [
     {}
   ],
-  "seguir": true
+  "seguir": true,
+  "_espera": [
+    "Caminho: A cada 15 minutos (pedidos da Central) → Pegar pedidos ao Asaas"
+  ],
+  "_nao_espera": [
+    "Pedir ao Asaas",
+    "🌐",
+    "❌ Erro"
+  ]
 }

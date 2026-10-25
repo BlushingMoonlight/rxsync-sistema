@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 24, aba Pacientes (sql/026), ação paciente_juntar: junta o João (outro telefone) na P-TST01 (ajuste 2). Esperado: telefone_descartado:true (o telefone de quem sai deixa de ser reconhecido; a tela avisa no PR 2). Antes de cada cenário, recrie os dados: psql -f scripts/cenarios/24_pacientes_dados.sql (clínica pac-ges no Gestão, pac-ess no Essencial).",
+  "_sobre": "Workflow 24, aba Pacientes (sql/026), ação paciente_juntar: junta o João (outro telefone) na P-TST01 (ajuste 2). Esperado: telefone_descartado:true (o telefone de quem sai deixa de ser reconhecido; a tela avisa no PR 2). Dados: clínica pac-ges no Gestão e pac-ess no Essencial (antes: psql -f scripts/cenarios/24_pacientes_dados.sql).",
   "inicio": "Porteiro",
   "itens": [
     {
@@ -33,5 +33,10 @@
         }
       }
     ]
-  }
+  },
+  "_espera": [
+    "\"ok\":true",
+    "\"paciente_id\":\"P-TST01\"",
+    "\"telefone_descartado\":true"
+  ]
 }

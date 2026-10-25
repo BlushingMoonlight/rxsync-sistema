@@ -1,13 +1,71 @@
 {
-  "_sobre": "Workflow 10, agenda por médico com \"Agrupar pacientes\" ligado: \"Achar pacientes\" → \"Ler médicos\" → \"Montar\" para um telefone com dois pacientes (banco: clínica 'mm' no modo médicos, pacientes P-MMMM1 e P-MMMM2 no telefone 5511987650000). Esperado: \"Ler médicos\" roda uma vez; o Montar traz a lista de médicos (medicos_txt) E a regra da ordem dos horários (empilhar_txt), porque o empilhamento agora vale por médico.",
+  "_sobre": "Workflow 10, agenda por médico com \"Agrupar pacientes\" ligado: \"Achar pacientes\" → \"Ler médicos\" → \"Montar\" para um telefone com dois pacientes (dados: clínica 'mm' no modo médicos, pacientes P-MMMM1 e P-MMMM2 no telefone 5511987650000). Esperado: \"Ler médicos\" roda uma vez; o Montar traz a lista de médicos (medicos_txt) E a regra da ordem dos horários (empilhar_txt), porque o empilhamento agora vale por médico. (antes: psql -f scripts/cenarios/10_medicos_dados.sql)",
   "inicio": "Achar pacientes",
-  "itens": [{ "payload": [] }],
+  "itens": [
+    {
+      "payload": []
+    }
+  ],
   "ate": "Montar",
   "fixos": {
-    "Ler cadastro": [{ "cliente_id": "mm", "plano": "Gestao", "func_empilhamento": "SIM" }],
-    "Webhook": [{ "body": { "conversation": { "id": 1, "meta": { "sender": { "phone_number": "+5511987650000" } } } } }],
-    "Verificar silêncio humano": [{ "payload": [] }],
-    "Resolver mensagem": [{ "mensagem_final": "Oi, quero marcar" }],
-    "Juntar FAQ": [{ "faq": "" }]
-  }
+    "Ler cadastro": [
+      {
+        "cliente_id": "mm",
+        "plano": "Gestao",
+        "func_empilhamento": "SIM",
+        "recursos": {
+          "fila": true,
+          "medicos": true,
+          "pesquisa": true,
+          "liberados": [],
+          "pacientes": true,
+          "documentos": true,
+          "enterprise": false,
+          "info_extra": 2000,
+          "reconhecer": true,
+          "preconsulta": true,
+          "tipo_visita": true,
+          "empilhamento": true,
+          "avisos_eventos": false,
+          "relacionamento": true,
+          "assistente_dono": true
+        }
+      }
+    ],
+    "Webhook": [
+      {
+        "body": {
+          "conversation": {
+            "id": 1,
+            "meta": {
+              "sender": {
+                "phone_number": "+5511987650000"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "Verificar silêncio humano": [
+      {
+        "payload": []
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "Oi, quero marcar"
+      }
+    ],
+    "Juntar FAQ": [
+      {
+        "faq": ""
+      }
+    ]
+  },
+  "_espera": [
+    "\"empilhar_txt\":\"ORDEM DOS HORÁRIOS:",
+    "202 = Dr. Bruno",
+    "201 = Dra. Ana",
+    "Antes de buscar horários, pergunte com qual médico"
+  ]
 }

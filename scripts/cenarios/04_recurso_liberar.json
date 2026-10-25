@@ -22,5 +22,11 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "_espera": [
+    "\"fila\" liberado para Clínica Teste Essencial (CLI-TESTE-ESS) até 31/12/2026.",
+    "\"ok\":true",
+    "Banco depois: [{\"fila\":true}]"
+  ],
+  "_depois_sql": "SELECT (rx_recursos(c) ->> 'fila')::boolean AS fila FROM cadastro c WHERE cliente_id = 'CLI-TESTE-ESS'"
 }

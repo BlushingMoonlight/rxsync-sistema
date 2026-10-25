@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-155**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-156**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -119,6 +119,7 @@ correspondente.
 | [DEC-152](#dec-152) | CSP em todas as páginas do site; estilos livres só no chat e nos Termos v1 a v6; a demonstração do Dr. André fica de fora | vigente | N-39 |
 | [DEC-153](#dec-153) | O projeto do Dr. André não muda mais (o repositório vai ser excluído) | vigente | — |
 | [DEC-154](#dec-154) | E-mail recebido: o Telegram leva só o aviso e o domínio do remetente; o e-mail se lê no Resend | vigente | N-34 |
+| [DEC-155](#dec-155) | Cenário do simulador sem resultado esperado reprova; os que estavam assim ganharam o que conferir | vigente | — |
 | **Documentos legais, preços e projetos** | | | |
 | [DEC-047](#dec-047) | Como mudar a Política e os Termos | vigente (completada pela DEC-107) | L1, L2, L3, A13 |
 | [DEC-107](#dec-107) | Termos novos para quem já é cliente: aceite no painel, com data e IP | vigente (completada pela DEC-113) | #74 |
@@ -3650,6 +3651,23 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** N-34.
 - **Origem:** #71; auditoria de 23/10/2026 (#189, N-34); #167 (T-2); PR 2 da #89.
 - **Mapa:** [site](mapa/site.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-155
+**Cenário do simulador sem resultado esperado reprova; os que estavam assim ganharam o que conferir**
+- **Data:** 25/10/2026.
+- **Decisão:** o `scripts/rodar_cenarios.mjs` reprova o cenário sem `_espera` (o que precisa aparecer na saída), mesmo
+  que tenha `_nao_espera`. Os 100 cenários que estavam sem `_espera` ganharam o que conferir, a partir do que cada um diz
+  no `_sobre`. Os que dependiam de dados criados à mão ou de outro cenário rodar antes passaram a preparar os próprios
+  dados no `(antes: …)` (o `scripts/cenarios/10_medicos_dados.sql` é novo, para a agenda por médico). Os textos que
+  ficaram para trás (níveis de confirmação da DEC-066; a importação de pacientes que completa a ficha mais antiga)
+  foram corrigidos para o que o código faz.
+- **Por quê:** no pente fino de 25/10/2026, 100 dos 721 cenários rodavam sem conferir nada e passavam sempre; 25 deles
+  nem chegavam ao que diziam testar (sem os dados, paravam em "link não vale" ou "clínica não encontrada").
+- **Descartado:** só avisar (sem reprovar): o aviso não impede um cenário novo de entrar sem conferir nada.
+- **Situação:** vigente.
+- **Código antigo:** —.
+- **Origem:** pente fino 2 (Parte 3: testes que passam sem testar).
+- **Mapa:** [sistema](mapa/sistema.md)
 
 ---
 

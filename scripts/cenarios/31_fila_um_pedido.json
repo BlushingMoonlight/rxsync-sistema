@@ -4,5 +4,12 @@
   "itens": [
     {}
   ],
-  "seguir": true
+  "seguir": true,
+  "_espera": [
+    "Pedir ao Asaas (POST) (simulado) → Resumir resposta (Asaas) → Registrar resultado (Asaas) → Tem aviso? (pedidos) [saída 0] → Notificar (pedido ao Asaas) (simulado)",
+    "🌐 POST https://api-sandbox.asaas.com/v3/subscriptions/sub_teste1"
+  ],
+  "_nao_espera": [
+    "❌ Erro"
+  ]
 }

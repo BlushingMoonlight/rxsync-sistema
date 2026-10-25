@@ -19,5 +19,12 @@
   ],
   "falhar": [
     "Gravar falha (central)"
+  ],
+  "_espera": [
+    "Montar aviso → Bot Sistema (simulado) → Gravar falha (central) ✗ FALHOU, seguiu",
+    "📨 Bot Sistema: 🔴 Falha no n8n"
+  ],
+  "_nao_espera": [
+    "❌ Erro"
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 24, aba Pacientes (sql/026), ação paciente_importacao_desfazer: desfaz a importação 1 (troque pelo código devolvido em 24_paciente_importar_gravar). Esperado: removidos 1 (Lia Nova), mantidos 1 (Filho Maria, que já conversou), completados_mantidos 1 (o e-mail da P-TST02 fica: ajuste 3). Pedir de novo: {ok:false, erro:\"prazo\"}. Antes de cada cenário, recrie os dados: psql -f scripts/cenarios/24_pacientes_dados.sql (clínica pac-ges no Gestão, pac-ess no Essencial).",
+  "_sobre": "Workflow 24, aba Pacientes (sql/026), ação paciente_importacao_desfazer: desfaz a importação 1 (a mesma do 24_paciente_importar_gravar, feita antes). Esperado: removidos 1 (Lia Nova), mantidos 1 (Filho Maria, que já conversou), completados_mantidos 1 (o e-mail da P-TST01 fica: ajuste 3). Pedir de novo: {ok:false, erro:\"prazo\"}. Dados: clínica pac-ges no Gestão e pac-ess no Essencial (antes: psql -f scripts/cenarios/24_pacientes_dados.sql -c \"SELECT rx_paciente_importar('pac-ges', 'planilha', jsonb_build_array(jsonb_build_object('linha', 2, 'nome', 'Maria Jose', 'telefone', '11988880001', 'email', 'maria@x.com'), jsonb_build_object('linha', 5, 'nome', 'Lia Nova', 'telefone', '11933330006', 'nascimento', '1980-12-31'), jsonb_build_object('linha', 7, 'nome', 'Filho Maria', 'telefone', '11988880001')), true)\").",
   "inicio": "Porteiro",
   "itens": [
     {
@@ -31,5 +31,10 @@
         }
       }
     ]
-  }
+  },
+  "_espera": [
+    "\"ok\":true,\"mantidos\":1,\"removidos\":1,\"completados_mantidos\":1",
+    "Banco depois: [{\"lia\":0,\"filho\":1,\"email_tst01\":\"maria@x.com\"}]"
+  ],
+  "_depois_sql": "SELECT (SELECT count(*) FROM pacientes WHERE cliente_id = 'pac-ges' AND nome = 'Lia Nova')::int AS lia, (SELECT count(*) FROM pacientes WHERE cliente_id = 'pac-ges' AND nome = 'Filho Maria')::int AS filho, (SELECT email FROM pacientes WHERE paciente_id = 'P-TST01') AS email_tst01"
 }

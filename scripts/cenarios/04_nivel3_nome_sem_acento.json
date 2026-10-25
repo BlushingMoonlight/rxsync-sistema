@@ -22,5 +22,9 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "_espera": [
+    "SUSPENSA (equipe)",
+    "\"depois\":{\"ativo\":\"NAO\",\"status\":\"Suspenso\","
+  ]
 }

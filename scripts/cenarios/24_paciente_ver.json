@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 24, aba Pacientes (sql/026), ação paciente_ver: ficha da P-TST02 (código em minúsculas é aceito). Esperado: 1 consulta futura, nenhuma passada e P-TST01 em possiveis_duplicados (mesmo nome sem acento, mesmo telefone). Antes de cada cenário, recrie os dados: psql -f scripts/cenarios/24_pacientes_dados.sql (clínica pac-ges no Gestão, pac-ess no Essencial).",
+  "_sobre": "Workflow 24, aba Pacientes (sql/026), ação paciente_ver: ficha da P-TST02 (código em minúsculas é aceito). Esperado: 1 consulta futura, nenhuma passada e P-TST01 em possiveis_duplicados (mesmo nome sem acento, mesmo telefone). Dados: clínica pac-ges no Gestão e pac-ess no Essencial (antes: psql -f scripts/cenarios/24_pacientes_dados.sql).",
   "inicio": "Porteiro",
   "itens": [
     {
@@ -31,5 +31,11 @@
         }
       }
     ]
-  }
+  },
+  "_espera": [
+    "\"paciente_id\":\"P-TST02\"",
+    "\"consultas_futuras\":[{\"id\":2,",
+    "\"consultas_passadas\":[]",
+    "\"possiveis_duplicados\":[{\"nome\":\"Maria José\",\"telefone\":\"5511988880001\",\"paciente_id\":\"P-TST01\",\"mesmo_telefone\":true}]"
+  ]
 }

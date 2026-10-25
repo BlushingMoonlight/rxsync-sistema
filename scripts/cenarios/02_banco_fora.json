@@ -12,5 +12,12 @@
   ],
   "falhar": [
     "Gravar aviso (central)"
+  ],
+  "_espera": [
+    "Bot Alertas (simulado) → Resumir aviso (central) → Gravar aviso (central) ✗ FALHOU, seguiu",
+    "📨 Bot Alertas: 🔁 Integração (CLI-007)"
+  ],
+  "_nao_espera": [
+    "❌ Erro"
   ]
 }

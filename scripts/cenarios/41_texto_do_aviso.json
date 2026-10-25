@@ -16,5 +16,9 @@
       }
     }
   ],
-  "ate": "Montar pedido de demonstração"
+  "ate": "Montar pedido de demonstração",
+  "_espera": [
+    "\"mensagem\":\"📋 Novo pedido de demonstração, veja na Central › Funil\"}",
+    "\"pedido\":{\"nome\":\"Teste Central\""
+  ]
 }

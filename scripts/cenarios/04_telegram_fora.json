@@ -21,5 +21,14 @@
   "falhar": [
     "Mandar código no Telegram"
   ],
-  "seguir": true
+  "seguir": true,
+  "_depois_sql": "SELECT (SELECT string_agg(evento || coalesce(':' || (detalhe->>'motivo'), ''), ',' ORDER BY id) FROM central_registro WHERE id > 14) AS registro, (SELECT count(*) FROM central_desafios WHERE usado_em IS NULL)::int AS desafios_abertos, (SELECT string_agg(coalesce(motivo_fim, 'aberta'), ',' ORDER BY id) FROM central_sessoes) AS sessoes",
+  "_espera": [
+    "⚠️ Central RXSync: o código não saiu pelo Telegram (workflow 04).",
+    "Resposta: {\"ok\":false,\"mensagem\":\"Não consegui mandar o código pelo Telegram. Tente de novo em instantes.\"}",
+    "Banco depois: [{\"registro\":\"codigo_pedido,codigo_nao_enviado\","
+  ],
+  "_nao_espera": [
+    "entrada_errada"
+  ]
 }

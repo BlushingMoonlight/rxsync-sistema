@@ -21,5 +21,12 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "_espera": [
+    "mudou: servicos.",
+    "\"depois\":{\"servicos\":\"Limpeza e clareamento\"}"
+  ],
+  "_nao_espera": [
+    "\"nivel\""
+  ]
 }

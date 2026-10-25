@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 24 recebendo exatamente o corpo da ferramenta ver_paciente do assistente de gestão (workflow 13, só leitura: paciente_listar ou paciente_ver): busca pelo telefone com máscara. Esperado: total 1 (P-TST03 João Souza). Antes, recrie os dados: psql -f scripts/cenarios/24_pacientes_dados.sql.",
+  "_sobre": "Workflow 24 recebendo exatamente o corpo da ferramenta ver_paciente do assistente de gestão (workflow 13, só leitura: paciente_listar ou paciente_ver): busca pelo telefone com máscara. Esperado: total 1 (P-TST03 João Souza). (antes: psql -f scripts/cenarios/24_pacientes_dados.sql)",
   "inicio": "Porteiro",
   "itens": [
     {
@@ -35,5 +35,13 @@
         }
       }
     ]
-  }
+  },
+  "_espera": [
+    "\"ok\":true,\"total\":1",
+    "\"paciente_id\":\"P-TST03\""
+  ],
+  "_nao_espera": [
+    "P-TST01",
+    "P-TST02"
+  ]
 }

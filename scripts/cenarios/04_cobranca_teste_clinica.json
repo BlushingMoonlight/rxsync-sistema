@@ -22,5 +22,9 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "_espera": [
+    "Essencial R$ 299 → Gestao R$ 599",
+    "\"ok\":true,\"antes\":{\"plano\":\"Essencial\",\"valor_mensal\":\"299\"},\"depois\":{\"plano\":\"Gestao\",\"valor_mensal\":\"599\"}"
+  ]
 }
