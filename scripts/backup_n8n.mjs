@@ -6,12 +6,16 @@ exigirConfig();
 const PASTA = path.resolve('n8n');
 fs.mkdirSync(PASTA, { recursive: true });
 const lista = await listarWorkflows();
+// Lista vazia não é "o n8n não tem workflows": é a API respondendo outra coisa (chave de outro usuário, endereço errado).
+// Sem esta parada, a cópia apagaria todos os arquivos da pasta n8n/ e gravaria isso na main.
+if (!lista.length) { console.log('::error title=Cópia::O n8n devolveu a lista de workflows vazia. A cópia parou sem apagar nada: confira os secrets N8N_URL e N8N_API_KEY.'); process.exit(1); }
 const usados = new Map();
 for (const w of lista) {
   let arq = nomeArquivo(w.name);
   if (usados.has(arq)) { console.log(`⚠️ Nome repetido no n8n: "${w.name}". Guardando com o id no nome. Apague a cópia que sobrou.`); arq = arq.replace(/\.json$/, ` (${w.id}).json`); }
   usados.set(arq, w.id);
   const completo = await api('GET', '/workflows/' + w.id);
+  if (!Array.isArray(completo.nodes)) { console.log(`::error title=Cópia::O workflow "${w.name}" veio sem os nós. A cópia parou e não guardou nada no repositório.`); process.exit(1); }
   const salvar = { id: completo.id, name: completo.name, active: !!completo.active, nodes: completo.nodes, connections: completo.connections, settings: completo.settings || {} };
   fs.writeFileSync(path.join(PASTA, arq), JSON.stringify(salvar, null, 2) + '\n');
 }

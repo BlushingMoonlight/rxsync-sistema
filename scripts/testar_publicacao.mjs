@@ -4,7 +4,9 @@
 //   2) o push B muda o workflow 11: a lista compara com o último commit publicado (o de antes de A) e leva o 10 e o 11;
 //   3) a etapa 4 guarda B; o push C não muda workflow: a lista fica vazia;
 //   4) o aplicar_sql.mjs manda só o SQL que falta (o já aplicado nem vai) e avisa o que mudou depois de aplicado;
-//   5) com o 00 antigo (sem o pedido "estado"), tudo volta a ser como antes: o push atual e todos os SQL.
+//   5) com o 00 antigo (sem o pedido "estado"), tudo volta a ser como antes: o push atual e todos os SQL;
+//   6) a cópia diária (backup_n8n.mjs), com uma API do n8n de mentira: se a resposta vier 200 mas sem a lista de verdade
+//      (lista vazia ou uma página que não é JSON), a cópia para com erro e não apaga nada da pasta n8n/.
 // Uso: node scripts/testar_publicacao.mjs (não fala com nada fora desta máquina).
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import http from 'node:http';
 import { execFileSync } from 'node:child_process'; import { createHash } from 'node:crypto';
@@ -12,8 +14,16 @@ let falhas = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); i
 const SCRIPTS = path.resolve('scripts');
 const md5 = t => createHash('md5').update(t, 'utf8').digest('hex');
 const estado = { ultimo_commit: null, aplicados: {} }; let antigo = false; const recebidos = [];
+// A API do n8n de mentira (cópia diária): n8nLista é o que GET /workflows devolve; n8nWorkflow, o de GET /workflows/<id>.
+let n8nLista = null, n8nWorkflow = null;
+const n8nApi = (req, res) => {
+  const corpo = req.url.startsWith('/api/v1/workflows?') ? n8nLista : n8nWorkflow(req.url.split('/').pop());
+  res.writeHead(200, { 'content-type': typeof corpo === 'string' ? 'text/html' : 'application/json' });
+  res.end(typeof corpo === 'string' ? corpo : JSON.stringify(corpo));
+};
 const srv = http.createServer((req, res) => {
   let corpo = ''; req.on('data', c => corpo += c); req.on('end', () => {
+    if (req.url.startsWith('/api/v1/')) return n8nApi(req, res);
     const b = JSON.parse(corpo || '{}'); const resp = j => { res.writeHead(j.ok ? 200 : 500, { 'content-type': 'application/json' }); res.end(JSON.stringify(j)); };
     if (req.url.startsWith('/oidc')) { res.writeHead(200); return res.end(JSON.stringify({ value: 'prova' })); }
     if (b.acao && antigo) return resp({ ok: false, erro: 'Nome de arquivo inválido' });   // o 00 de antes do sql/060
@@ -27,7 +37,7 @@ const srv = http.createServer((req, res) => {
 await new Promise(r => srv.listen(0, '127.0.0.1', r));
 const porta = srv.address().port;
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rx-publicacao-'));
-const env = { ...process.env, N8N_URL: `http://127.0.0.1:${porta}`, DEPLOY_TOKEN: 't', ACTIONS_ID_TOKEN_REQUEST_URL: `http://127.0.0.1:${porta}/oidc`,
+const env = { ...process.env, N8N_URL: `http://127.0.0.1:${porta}`, N8N_API_KEY: 'k', DEPLOY_TOKEN: 't', ACTIONS_ID_TOKEN_REQUEST_URL: `http://127.0.0.1:${porta}/oidc`,
   ACTIONS_ID_TOKEN_REQUEST_TOKEN: 'x', PUBLICACAO_ESTADO: path.join(dir, 'estado.json') };
 const git = (...a) => execFileSync('git', a, { cwd: dir, env: { ...env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' } }).toString().trim();
 const no = async (...a) => new Promise((ok_, erro) => {
@@ -64,6 +74,19 @@ try {
   ok(JSON.stringify(await lista(pA)) === '["n8n/11 - B.json"]', '00 antigo: compara com o push, como antes');
   await no(path.join(SCRIPTS, 'aplicar_sql.mjs'));
   ok(JSON.stringify(recebidos) === '["001_a.sql","002_b.sql"]', '00 antigo: todos os SQL vão ao 00, como antes');
+  // 6) Cópia diária: a pasta n8n/ tem o 10 e o 11. Resposta 200 sem a lista de verdade: para com erro e não apaga nada.
+  const pastaN8n = () => fs.readdirSync(path.join(dir, 'n8n')).sort().map(f => f + ':' + fs.readFileSync(path.join(dir, 'n8n', f), 'utf8')).join('|');
+  const copia = async () => { try { await no(path.join(SCRIPTS, 'backup_n8n.mjs')); return 0; } catch { return 1; } };
+  const vivos = [{ id: 'a', name: '10 - A' }, { id: 'b', name: '11 - B' }];
+  const completo = id => ({ ...vivos.find(v => v.id === id), active: true, nodes: [], connections: {}, settings: {} });
+  for (const [lista, wf, caso] of [[{ data: [] }, completo, 'lista vazia'], ['<html>Em manutenção</html>', completo, 'uma página que não é JSON'],
+    [{ data: vivos }, () => '<html>Em manutenção</html>', 'um workflow que veio como página']]) {
+    n8nLista = lista; n8nWorkflow = wf;
+    const antes = pastaN8n();
+    ok(await copia() === 1 && pastaN8n() === antes, `cópia do n8n com ${caso}: para com erro e não apaga nada`);
+  }
+  n8nLista = { data: vivos }; n8nWorkflow = completo;
+  ok(await copia() === 0 && JSON.parse(fs.readFileSync(path.join(dir, 'n8n/11 - B.json'), 'utf8')).id === 'b', 'cópia do n8n com a lista certa: copia');
 } finally { srv.close(); fs.rmSync(dir, { recursive: true, force: true }); }
 console.log(falhas ? `${falhas} falha(s).` : 'Tudo certo.');
 process.exit(falhas ? 1 : 0);
