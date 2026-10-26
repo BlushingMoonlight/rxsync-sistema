@@ -359,7 +359,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `rx_painel_pessoa`, `rx_painel_papel` | A pessoa da sessão (sem anotar uso) e o papel de quem pede (pelo link antigo, dono) | 051 | 24 e as funções do painel |
 | `rx_painel_pode` | A equipe pode fazer esta ação (e, no `salvar`, mudar estes campos)? NULL = pode; senão, a recusa | 051 | 12, 23, 24, 32 |
 | `rx_painel_cadastro_gravar` | Grava o cadastro pelo painel conferindo de novo quem pede e a clínica da sessão; a equipe nunca grava os campos do dono | 051 | 24 |
-| `rx_painel_equipe_listar`, `rx_painel_equipe_convidar`, `rx_painel_equipe_remover`, `rx_painel_equipe_situacao` | Conta › Equipe (DEC-115) | 051 | 29 (`rx_painel`) |
+| `rx_painel_equipe_listar`, `rx_painel_equipe_convidar`, `rx_painel_equipe_remover`, `rx_painel_equipe_situacao` | Conta › Pessoas › Equipe (DEC-115) | 051 | 29 (`rx_painel`) |
 | `rx_conta_exclusao_caso`, `rx_conta_exclusao_pedir`, `rx_conta_exclusao_achar`, `rx_conta_exclusao_ver`, `rx_conta_exclusao_confirmar` | Exclusão da conta pelo painel (DEC-114) | 051 | 29 (`rx_painel`) |
 | `rx_painel_dados_exportar` | "Baixar meus dados": agenda ou pacientes, em páginas de 2.000 linhas | 051 | 29 (`rx_painel`) |
 | `rx_agenda_regras` | Regras da grade no criar e no remarcar da IA: passado, antecedência, limite de dias, conflito e intervalo; a duração sai do tipo ou da padrão (DEC-122) | 054 | 10 (`criar_agendamento`, `remarcar_agendamento`) |
@@ -414,7 +414,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `rx_importacao_desfazer` | Desfaz uma importação em até 7 dias | 026 | `rx_paciente_painel` |
 | `rx_paciente_juntar` | Junta dois pacientes | 026 | `rx_paciente_painel` |
 | `rx_paciente_excluir` | Exclui o paciente e anonimiza as consultas passadas | 026 | `rx_paciente_painel` |
-| `rx_paciente_painel` | Todas as ações da aba Pacientes | 026 | 24 (também pelo 13, `ver_paciente`) |
+| `rx_paciente_painel` | Todas as ações de Pacientes, no painel | 026 | 24 (também pelo 13, `ver_paciente`) |
 | `rx_clinica_apagar` | Apaga todos os dados da clínica, menos o `cadastro` e a `faq` (e as provas de aceite) | 026 (+ 038: chave e links do Asaas da clínica; + 039: importações da agenda) | 25, 31 |
 | `rx_central` | Todas as ações da Central que não mandam código (código digitado, senha nova, chaves num toque, telas, edições com o nível de confirmação conferido, sair) | 027 (+ 028, 029, 030) | 04 |
 | `rx_central_preparar`, `rx_central_envio` | Entrar (e-mail + senha) e "Esqueci a senha": bloqueio, limites, sorteio do código; depois do Telegram, devolve o desafio ou cancela o código | 027 (+ 028) | 04 |
@@ -483,7 +483,7 @@ ligado; qualquer erro dentro deles vira só um aviso no log, e a consulta é gra
 | Demonstração por link: visitas, eventos, escopo e envios / o link / códigos errados por IP | 180 dias depois do último acesso / quando o último acesso e o vencimento passaram de 180 dias / 2 horas (DEC-125) | 03 (`rx_demonstracao_limpar`) |
 | Todos os dados de uma clínica (menos `cadastro` e `faq`) | Teste encerrado há 15 dias, cadastro parado 30 dias sem conectar, ou 15 dias depois do fim do contrato | 25 e 31 (`rx_clinica_apagar`), depois de um aviso no Telegram |
 | Contatos da clínica no Chatwoot | Junto com os dados da clínica (menos os protegidos, DEC-149); os antigos, sem conversa, só depois do "pode" do Jean (chave `chatwoot_contatos_antigos`) | 25 e 31; 03 (os antigos) |
-| Um paciente | A pedido, na aba Pacientes | 24 (`rx_paciente_excluir`) |
+| Um paciente | A pedido, no painel (Pacientes › o paciente › Excluir) | 24 (`rx_paciente_excluir`) |
 | Central: registro de acessos e edições | 12 meses | 03 (`rx_central_limpar`) |
 | Central: avisos e falhas (sem texto) | 90 dias | 03 |
 | Pedidos de demonstração | 180 dias (Política v9, seção 8) | 03 |
@@ -501,7 +501,7 @@ Só anotações.
    `chave_id` em `api_uso` e todas as ligações com o `cadastro` são só pelo valor. Dá para gravar um código que não
    existe; quem protege são os workflows e as funções. Fica assim por enquanto (DEC-105): pôr as chaves exige limpar os
    órfãos antes (anotado na #86).
-2. **Duas regras de nome de paciente.** A aba Pacientes compara nomes sem acento (`rx_texto_busca`); a IA (10), a agenda
+2. **Duas regras de nome de paciente.** O painel (Pacientes) compara nomes sem acento (`rx_texto_busca`); a IA (10), a agenda
    do painel (24) e o Reservio (`rx_paciente_achar_criar`) comparam com acento (`lower(btrim)`). O `sql/026` diz que é de
    propósito (decisão P5): "José" e "Jose" viram dois pacientes, e a clínica junta. Fica como regra que pode divergir.
 3. **A regra de feriado está em dois lugares.** O 24 (agenda › Feriados) refaz em SQL a mesma comparação do

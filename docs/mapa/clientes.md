@@ -100,7 +100,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  PAI([autoedicao.html]) --> W24[24 /autoedicao]
+  PAI([painel/]) --> W24[24 /autoedicao]
   W13([13 assistente]) -->|origem assistente| W24
   W26([26 API]) -->|origem api| W24
   W24 --> P{Porteiro<br/>e token}
@@ -121,7 +121,7 @@ flowchart LR
 | 24 (`reenviar`) | `cadastro`, Resend | "Como entrar no painel" pelo e-mail: só o endereço do painel e as instruções (e-mail e senha; "Criar senha" no primeiro acesso), sem o token (DEC-097). |
 | 24 (`abrir`, `salvar`) | `cadastro` (pela `rx_painel_cadastro_gravar`, `sql/051`) | Abre as configurações (com `papel`: dono ou equipe, DEC-115); salva só os 70 campos editáveis (conteúdo, regras da agenda, `func_*`, pesquisa, relacionamento, assistente do dono), com limite de tamanho e regras de plano (pela `rx_recursos`, que já conta as liberações; a resposta do `abrir` traz `recursos`). Mudou o e-mail: atualiza no Asaas. Pedido de ajuda com a agenda vai a Suporte. |
 | 24 (`agenda_*`) | `agendamentos`, `grade_horarios`, `grade_medicos`, `medicos`, `tipos_consulta`, `funcoes_medico`, `perguntas_preconsulta`, `feriados_config`, `documentos_recebidos`, `fila_espera` | 25 ações de agenda (detalhe por tela no [painel.md](painel.md)). Consultas novas ganham paciente; confere grade, conflito e médico com as mesmas funções da IA. Alterações vão a Painel. |
-| 24 (`paciente_*`) | `rx_paciente_painel` | 10 ações da aba Pacientes, só fora do Essencial. |
+| 24 (`paciente_*`) | `rx_paciente_painel` | 10 ações de Pacientes (painel), só fora do Essencial. |
 | 24 (`indicadores`) | Postgres e Chatwoot | Números do período (consultas, cancelamentos, fila, pesquisa, uso) e o resumo de conversas do relatório do Chatwoot. |
 | 24 (`assinatura_*`) | Asaas, `cadastro`, Resend, 02 | Só o dono (DEC-115). Ver cobranças, trocar de plano (muda `plano`, `valor_mensal` e a assinatura), desistir do cancelamento (`cancelar_em`), pedidos à equipe e pagar o teste (chama o 30). Cancelar é pelo link por e-mail desde o `sql/051` (DEC-114, workflow 29); o `assinatura_cancelar` só responde "atualize a página". |
 | 12, 23, 24, 32 | `rx_painel_pode` | Desde o `sql/051` (DEC-115): antes da ação, o banco diz se a pessoa pode (a equipe não faz o que `rx_painel_acao_nivel` marca como do dono, nem muda os campos de contato e do assistente de gestão no `salvar`). Recusa: a mensagem "Só o dono da conta…". O 24 grava o cadastro só pela `rx_painel_cadastro_gravar`, que confere de novo. |
@@ -176,7 +176,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  PAI([autoedicao.html]) -->|entrar, senha, retomar, sair| W29[29 /painel-entrada]
+  PAI([painel/]) -->|entrar, senha, retomar, sair| W29[29 /painel-entrada]
   W29 --> PO{Porteiro}
   PO -->|entrar, senha_pedir, senha_pedir_link| PR[rx_painel_preparar]
   PR -->|código| RE[Resend: código no e-mail do banco] --> EN[rx_painel_envio]

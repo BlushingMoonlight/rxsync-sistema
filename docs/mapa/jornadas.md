@@ -172,7 +172,7 @@ flowchart LR
   IA[10 IA ao marcar] --> P[(pacientes)]
   AG[24 agenda do painel] --> P
   RS[12 Reservio] --> P
-  AB[24 aba Pacientes<br/>criar e editar] --> P
+  AB[24 Pacientes no painel<br/>criar e editar] --> P
   IM[24 importação<br/>planilha, lotes de 500] --> P
   P --> J[juntar]
   P --> X[excluir]
@@ -183,10 +183,10 @@ flowchart LR
 | Origem | Destino | O que passa |
 |---|---|---|
 | IA, agenda do painel, Reservio | `pacientes` | Paciente achado pela clínica + telefone (DDD + 8) + nome com acento, ou criado (`P-xxxxx`). |
-| Aba Pacientes (Gestão) | `rx_paciente_painel` | Criar e editar (duplicado = mesmo telefone + nome sem acento), ficha, juntar, excluir, não contatar. |
+| Pacientes do painel (Gestão) | `rx_paciente_painel` | Criar e editar (duplicado = mesmo telefone + nome sem acento), ficha, juntar, excluir, não contatar. |
 | Importar (Gestão) | `rx_paciente_importar` | O CSV é lido no aparelho; prévia (novos, já cadastrados, parecidos, com erro) e gravação em lotes de 500; desfazer em até 7 dias. |
 | 10 | `pacientes.conversou_em` | Quem já conversou no WhatsApp. Paciente importado só recebe mensagens de relacionamento (14) depois de conversar. |
-| Assistente de gestão | aba Pacientes | `ver_paciente`, só leitura. |
+| Assistente de gestão | Pacientes (do painel) | `ver_paciente`, só leitura. |
 
 ## 8. Assistente de gestão (assistente do dono)
 
@@ -225,7 +225,7 @@ flowchart LR
 | Paciente | 10 | Foto ou PDF (até 8 MB). |
 | 10 | OpenAI | Só fora do Essencial e com `func_documentos`: tipo, resumo administrativo e dados (sem conteúdo clínico). |
 | 10 | Chatwoot, `documentos_recebidos` | Nota interna para a equipe e registro; a IA responde sabendo o que é. Essencial ou arquivo grande: a IA diz que a equipe vai ver. |
-| Painel | 24 | Agenda › Documentos: ver e excluir. |
+| Painel | 24 | Agenda, visão Documentos (o caminho que o servidor cita continua "Agenda › Documentos"): ver e excluir. |
 
 ## 11. Fim do teste ou do contrato e exclusão dos dados
 
@@ -244,7 +244,7 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| Painel (Conta › Plano e pagamento) | 29 → `conta_exclusoes` | Desde o `sql/051` (DEC-114): o dono pede; o link vai para o e-mail dele (24 horas, uma vez só); confirmar em `conta-excluir.html` grava `cancelar_em` (mensal: hoje + 30; sem go-live: hoje), encerra o teste no mesmo dia ou vira pedido para a equipe (anual). A prova do pedido fica 5 anos depois do fim do contrato. Antes de pedir, o dono baixa a agenda e os pacientes em Conta › Baixar meus dados. |
+| Painel (Conta › Cancelar e excluir a conta, no fim) | 29 → `conta_exclusoes` | Desde o `sql/051` (DEC-114): o dono pede; o link vai para o e-mail dele (24 horas, uma vez só); confirmar em `conta-excluir.html` grava `cancelar_em` (mensal: hoje + 30; sem go-live: hoje), encerra o teste no mesmo dia ou vira pedido para a equipe (anual). A prova do pedido fica 5 anos depois do fim do contrato. Antes de pedir, o dono baixa a agenda e os pacientes em Conta › Baixar meus dados. |
 | 31 (cancelamento) | Asaas, Evolution, `cadastro` | No dia de `cancelar_em`: cancela a assinatura, desconecta o WhatsApp, `status = 'Cancelado'`, apaga os tokens do painel e da conexão. |
 | 25 e 31 | Telegram (Sistema) | Aviso de que os dados serão apagados; dá para adiar com `expurgo_aviso`. |
 | 25 e 31 | Asaas, Evolution API, Chatwoot, Postgres | Cancela cobranças, apaga a instância e as caixas, `rx_clinica_apagar` (todas as tabelas da clínica), esvazia a FAQ e limpa o cadastro. |
@@ -253,7 +253,7 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| Painel (aba Pacientes) | 24 → `rx_paciente_excluir` | Recusa se houver consulta futura. Anonimiza as consultas passadas; apaga respostas, registro de avisos, lugar na fila, códigos juntados e (se ninguém mais usa o telefone) os documentos. |
+| Painel (Pacientes) | 24 → `rx_paciente_excluir` | Recusa se houver consulta futura. Anonimiza as consultas passadas; apaga respostas, registro de avisos, lugar na fila, códigos juntados e (se ninguém mais usa o telefone) os documentos. |
 | `rx_paciente_excluir` | `pacientes_exclusoes`, `avisos_saida` | Fica só o código, a data e a origem; aviso `paciente_excluido` (Enterprise). O Chatwoot e o WhatsApp da clínica não são mexidos. |
 
 ## 13. Sistema da clínica Enterprise
@@ -299,7 +299,7 @@ Só anotações.
    abre o painel só tem o aceite tácito registrado quando abrir: o e-mail do Jean continua sendo o aviso de 30 dias.
 4. **Quem cuida do que na cobrança do teste.** A cobrança do teste é criada pelo 30 a partir do aviso do 25, o pagamento
    é marcado pelo 30 e a religação é do 25 (de hora em hora): entre pagar e voltar ao ar pode passar até 1 hora.
-5. **Duas formas de achar o paciente.** Agenda e IA (nome com acento) e aba Pacientes (sem acento) podem criar dois
+5. **Duas formas de achar o paciente.** Agenda e IA (nome com acento) e Pacientes do painel (sem acento) podem criar dois
    cadastros para a mesma pessoa ([banco](banco.md), ponto 2).
 6. **Assistente de gestão no WhatsApp × equipe.** O número em `dono_whatsapp` vai para o assistente; o mesmo número em
    `numeros_sem_ia` seria tratado como equipe. A ordem no 10 decide (dono primeiro), mas a configuração permite os dois.

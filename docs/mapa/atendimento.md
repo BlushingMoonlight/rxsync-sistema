@@ -118,7 +118,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  PAI([Painel: Agenda › Integração]) -->|conectar, configurar,<br/>sincronizar, desconectar| W12[12]
+  PAI([Painel: Agenda › Horários ›<br/>Integração e planilhas]) -->|conectar, configurar,<br/>sincronizar, desconectar| W12[12]
   T([A cada 2 min]) --> W12
   W12 <-->|token decifrado no banco| RES[Reservio API]
   W12 --> AG[(agendamentos<br/>grade_horarios<br/>integracoes_agenda)]
@@ -141,7 +141,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  PAI([Painel: Conta › Assistente]) --> W13[13 /assistente-dono]
+  PAI([Painel: chat do<br/>assistente de gestão]) --> W13[13 /assistente-dono]
   W10([10: mensagem do dono<br/>no WhatsApp]) --> W13
   W13 --> IA[Agente IA do dono]
   IA -->|as 15 ferramentas| FER[Ferramenta do assistente<br/>do próprio 13, por dentro]

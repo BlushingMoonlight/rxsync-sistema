@@ -13,6 +13,9 @@ comparado com os Termos v6, a Política, o site, o mapa e as Issues.
   [cruzamento de 22/10](../auditorias/2026-10-22-cruzamento.md).
 - **Quando muda:** todo PR que acrescenta, tira ou muda uma funcionalidade (ou a situação dela) atualiza esta página no
   mesmo PR, como as outras páginas do mapa (DEC-008, DEC-130). Os detalhes de cada fluxo continuam nas páginas por área.
+- **Rebranding do front (DEC-156, concluído em 26/10/2026):** o painel novo (seção 3, com o lugar novo de cada item), a 404 e a
+  identidade (1.23 e 1.24), a Central clara (6.65) e os e-mails (9.06); conferido no pente fino de 26/10/2026
+  ([`docs/auditorias/2026-10-26-pente-fino-rebranding.md`](../auditorias/2026-10-26-pente-fino-rebranding.md)).
 - **IA da Central:** o servidor entrou no PR 3 (workflow 06 e `sql/061`, DEC-145 a DEC-147) e a tela no PR 4 (`rxsync`
   #77): linhas 6.61 a 6.64.
 
@@ -49,7 +52,7 @@ Essencial (DEC-102).
 | 1.11 | Origem da prospecção (`?ref=PX-…`) | Guarda o código na aba e o leva ao cadastro; avisa o clique | `index.html`, `contratar.html` › 52 `/prospeccao-clique` | lead | — | ✅ | DEC-086, DEC-111 |
 | 1.12 | Política de Privacidade | Versão 2026-10-v19 (desde o PR C da #191; sem promessa de backup diário, DEC-151) | `privacidade.html` | todos | — | ✅ | DEC-047, DEC-125 · #101, #104, #105 |
 | 1.13 | Termos de Uso (v1 a v7) | Imutáveis; a v7 vale para contrato novo; para quem já é cliente, 30 dias depois de o Jean ligar a chave `termos_v7` (ou no aceite) | `termos/2026-10-v1..v7.html` · `rx_termos_vigente` | todos | — | ✅ | DEC-047, DEC-107, DEC-113, DEC-150, DEC-151 |
-| 1.14 | Demonstração por link | App do paciente e central do médico de exemplo, com o nome e a cor da clínica, escopo e manual | `demo/clinica/#CODIGO` › 43 `/demonstracao` · `demonstracoes`, `demonstracao_*` | médico convidado | — | 🔘 (chave `demo_links`, desligada até você ligar) | DEC-125 a DEC-127 · **N-13** |
+| 1.14 | Demonstração por link | App do paciente e central do médico de exemplo, com o nome e a cor da clínica, escopo e manual; a entrada, a central, o escopo e o manual no visual do Âncora (`comum/ancora.css`, entrega 5), o app do paciente como antes | `demo/clinica/#CODIGO` › 43 `/demonstracao` · `demonstracoes`, `demonstracao_*` | médico convidado | — | 🔘 (chave `demo_links`, desligada até você ligar) | DEC-125 a DEC-127 · **N-13** |
 | 1.15 | Manual, fluxogramas e tutorial da demonstração | Saem de `manual.js`; o uso vai como "escopo" | `demo/clinica/manual/`, `comum/manual.js` | médico convidado | — | ✅ (dentro da 1.14) | DEC-126 |
 | 1.16 | IA simulada da demonstração | "Personal" do paciente, assistente da central e consumo em créditos, sem IA de verdade | `demo/clinica/comum/ia.js` | médico convidado | — | ✅ (simulada) | DEC-127 |
 | 1.17 | Demonstração do Dr. André (AG Melhor Versão) | Demo do projeto Enterprise com datalog | `demo/drandrepontes/` › 42 `/demo-log`, `/demo-salvar`, `/demo-log-ver` · `demo_*` | Dr. André | — | ✅ (temporária; IP resumido, 90 dias depois do último uso, limites por aparelho) | DEC-009, DEC-050, DEC-089, DEC-090, DEC-134, DEC-135 · #106 |
@@ -58,6 +61,8 @@ Essencial (DEC-102).
 | 1.20 | Fontes e bibliotecas no próprio site | Figtree, Inter, Tailwind gerado, Lucide; nada de CDN | `assets/fontes`, `assets/vendor` | — | — | ✅ | DEC-117 · (#93 fechada) |
 | 1.21 | Promessas da página inicial com prova | Só o que o `docs/lgpd/promessas.md` comprova | `index.html#seguranca` | visitante | — | ✅ ("dados apagados 15 dias depois" vale; a Política v18 não promete mais backup nem ambiente de testes; os Termos v7 também não: sem backup diário; promessa retirada na v7) | DEC-111 · #101 (N-07), #100 |
 | 1.22 | Integração com sistema de gestão por API aberta (cartão do Gestão) | O site diz "em implantação", igual ao Anexo I | `index.html#planos` | — | Gestão | ❌ (em implantação, declarado) | DEC-117 · Anexo I, 3.1 |
+| 1.23 | Página não encontrada (404) | No visual do Âncora, com "Ir para a página inicial" e "Entrar no painel da clínica" | `404.html` | visitante | — | ✅ | DEC-156 |
+| 1.24 | Identidade e prévia de compartilhamento | Favicon de 32 e 512 px, ícone da Tela de Início de 180 px e `theme-color` branco em todas as páginas; prévia (`og:*`, `twitter:*`) com a `og-rxsync.png` nas públicas e a `previa.png` na demonstração; o `verificar_site.mjs` trava sem elas | `assets/icones/`, `assets/og-rxsync.png`, `demo/clinica/comum/previa.png` | — | — | ✅ | DEC-156 |
 
 ### 2. Contratação, ciclo da clínica e saída
 
@@ -84,6 +89,8 @@ Essencial (DEC-102).
 
 ### 3. Painel da clínica (`/painel/`; o `autoedicao.html` só leva para lá desde a entrega 3, DEC-156)
 
+Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no código em 26/10/2026; os nomes do painel antigo estão no [painel-novo.md](painel-novo.md), seção 2, e a busca do painel acha os dois).
+
 **Entrada, conta e equipe** (workflow 29, `rx_painel*`)
 
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
@@ -93,84 +100,84 @@ Essencial (DEC-102).
 | 3.03 | Lembrar este aparelho | Lembrança que muda a cada uso; 30 dias sem uso, 90 no máximo | 29 `retomar`, `lembranca_usada` · `painel_aparelhos` | dono, equipe | todos | ✅ | DEC-097 |
 | 3.04 | Link antigo `?t=` | Abre o painel como dono até a clínica criar a senha | 24, 12, 13, 32 (`rx_painel_token`) | dono | todos | 🟡 (transição; desliga pela chave `painel_link_antigo`) | DEC-097, DEC-137 · #167 (J-23) |
 | 3.05 | Termos atualizados | "Li e aceito" da versão vigente (v7 desde 24/10/2026, chave `termos_v7`; antes, a v6); aceite tácito no fim do prazo (20/11 para a v6; 30 dias depois da chave para a v7) | 29 `termos_estado`, `termos_aceitar` · `aceites_documentos` | dono | todos | ✅ (a v7 desde 24/10/2026, chave `termos_v7` ligada pelo Adminer: quem já é cliente aceita a v6 ou a v7 até 22/11/2026; o aceite tácito da v7 em 23/11/2026) | DEC-107, DEC-113, DEC-142, DEC-150 |
-| 3.06 | Equipe | Convidar (7 dias), listar e remover até 3 pessoas; quem sai é apagado em 30 dias | 29 `equipe_*` · `painel_usuarios` | dono | todos | ✅ | DEC-115, DEC-134 |
+| 3.06 | Equipe | **Conta › Pessoas › Equipe.** Convidar (7 dias), listar e remover até 3 pessoas; quem sai é apagado em 30 dias | 29 `equipe_*` · `painel_usuarios` | dono | todos | ✅ | DEC-115, DEC-134 |
 | 3.07 | O que só o dono faz | Conferido no banco (`rx_painel_acao_nivel`, `rx_painel_pode`) | 12, 23, 24, 29, 32 | — | todos | ✅ | DEC-115 |
-| 3.08 | Baixar meus dados | Agenda e pacientes em CSV, páginas de 2.000 | 29 `dados_exportar` | dono | todos | ✅ (também nos 15 dias do fim do contrato) | DEC-114, DEC-131 |
+| 3.08 | Baixar meus dados | **Conta › Dados e contrato › Baixar meus dados.** Agenda e pacientes em CSV, páginas de 2.000 | 29 `dados_exportar` | dono | todos | ✅ (também nos 15 dias do fim do contrato) | DEC-114, DEC-131 |
 | 3.09 | Sair (e esquecer o aparelho) | — | 29 `sair` | dono, equipe | todos | ✅ | — |
-| 3.10 | Registro das ações do painel | Só o nome da ação, quem, IP; 12 meses | `painel_registro` (`rx_painel_acao`) | — | todos | ✅ (o dono vê em Conta › Acessos recentes; a RXSync, na ficha › Acessos recentes, antes "Histórico do painel", 3.62) | #102 (fechada) |
+| 3.10 | Registro das ações do painel | Só o nome da ação, quem, IP; 12 meses | `painel_registro` (`rx_painel_acao`) | — | todos | ✅ (o dono vê em Conta › Pessoas › Acessos recentes; a RXSync, na ficha › Acessos recentes, antes "Histórico do painel", 3.62) | #102 (fechada) |
 
 **Hoje e Agenda** (workflow 24, salvo indicação)
 
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
-| 3.11 | Hoje | Consultas do dia e documentos recebidos | `agenda_listar`, `agenda_documentos` | dono, equipe | todos | ✅ | — |
-| 3.12 | Pedir ajuda para configurar (a agenda) | Botão no fim de Agenda › Horários; avisa a RXSync (Suporte) | `salvar` com `pedir_ajuda_agendamento` | dono, equipe | todos | ✅ | — |
-| 3.13 | Consultas: lista e calendário | Filtros, "só as não pagas" | `agenda_listar` | dono, equipe | todos | ✅ | DEC-091 |
-| 3.14 | Nova consulta / editar (remarcar) | Confere grade, conflito e médico; acha ou cria o paciente | `agenda_criar`, `agenda_editar` | dono, equipe | todos | ✅ | DEC-104 |
+| 3.11 | Hoje | **Hoje.** A faixa de estado, "Precisa de você" (consultas novas, não pagas, documentos), as consultas de hoje, amanhã e 3 números do mês com "Ver resultados" | `agenda_listar`, `agenda_documentos` | dono, equipe | todos | ✅ | — |
+| 3.12 | Pedir ajuda para configurar (a agenda) | **Agenda › Horários (fim do índice).** Avisa a RXSync (Suporte) | `salvar` com `pedir_ajuda_agendamento` | dono, equipe | todos | ✅ | — |
+| 3.13 | Agenda: consultas em lista e calendário | **Agenda, visão Consultas.** Lista, Dia, Semana e Mês; filtros Novos, Próximos, Passados, Cancelados e "Não pagas"; filtro por médico | `agenda_listar` | dono, equipe | todos | ✅ | DEC-091 |
+| 3.14 | Nova consulta / editar (remarcar); Bloquear horário | **Agenda › "+ Nova consulta" e ⋯ Mais › Bloquear horário.** Confere grade, conflito e médico; acha ou cria o paciente; o bloqueio é uma consulta `BLOQUEIO` | `agenda_criar`, `agenda_editar` | dono, equipe | todos | ✅ | DEC-104 |
 | 3.15 | Enviar link de pagamento (nova consulta e "Enviar link agora") | Com trava contra envio duplo; se o link não sai (sem conversa ou o Asaas recusou), a trava solta na hora (`rx_pagamento_equipe_soltar`) | `agenda_criar` + `enviar_link`, `agenda_pagamento_enviar` | dono, equipe | todos | 🔘 (`func_pagamento_link`) | DEC-099 |
-| 3.16 | Marcar como visto / paga | — | `agenda_visto`, `agenda_pago` | dono, equipe | todos | ✅ | DEC-091 |
-| 3.17 | Cancelar, excluir, excluir canceladas | O cancelamento vira vaga para a fila | `agenda_cancelar`, `agenda_excluir*` | dono, equipe | todos | ✅ | — |
-| 3.18 | Exportar para Google Agenda, Outlook ou iPhone | Arquivo montado no aparelho | `agenda_listar` | dono, equipe | todos | ✅ | — |
-| 3.19 | Grade da clínica | — | `agenda_grade_listar`, `agenda_grade_salvar` | dono, equipe | todos | ✅ | — |
-| 3.20 | Regras da agenda | Duração, intervalo, antecedência, janela, fuso | `salvar` | dono, equipe | todos | ✅ | DEC-122 |
-| 3.21 | Agrupar pacientes (empilhamento) | Oferece primeiro os horários colados | `salvar` (`func_empilhamento`) | dono, equipe | Gestão | 🔘 | DEC-023 |
-| 3.22 | Médicos | Listar, criar, renomear, ligar/desligar, "paga no consultório" | `agenda_medico_*` | dono, equipe | Gestão | 🔘 (`func_medicos`) | DEC-103 |
-| 3.23 | Tipos de consulta | Duração, retorno, link e valor do tipo | `agenda_tipo_*` | dono, equipe | Gestão | 🔘 | DEC-092 |
-| 3.24 | Grade de cada médico | — | `agenda_grade_medico_salvar` | dono, equipe | Gestão | 🔘 | — |
-| 3.25 | Perguntas antes de agendar | Criar, editar, ativar | `agenda_preconsulta_listar`, `agenda_pergunta_*` | dono, equipe | Gestão | 🔘 (`func_preconsulta`) | — |
-| 3.26 | Feriados | Cidade, facultativos, exceções | `agenda_feriados_*` · `feriados_*`, `assets/municipios/` | dono, equipe | todos | ✅ | — |
-| 3.27 | Link de agendamento do sistema da clínica | Em Agenda › Integração; a IA manda o link em vez de marcar | `salvar` (`link_agendamento*`) | dono, equipe | todos | 🔘 | Anexo I, item 6 |
-| 3.28 | Pagamento: link geral, frase, no lembrete, valor padrão | — | `salvar` | dono, equipe | todos | 🔘 (`func_pagamento_link`) | DEC-091, DEC-092 |
-| 3.29 | Asaas da clínica | Situação, conectar (chave + aceite) e desconectar | 32 `/pagamento-clinica` · `integracoes_pagamento` | dono (conectar), equipe (ver) | todos | ✅ | DEC-092 · #94, #169 |
-| 3.30 | Lista de espera | Ver a fila | `agenda_fila` | dono, equipe | Gestão | 🔘 (`func_fila`) | — |
-| 3.31 | Documentos | Ver e excluir documentos lidos | `agenda_documentos`, `agenda_documento_excluir` | dono, equipe | Gestão | 🔘 (`func_documentos`) | — |
-| 3.32 | Importar a agenda (planilha) | Prévia, lotes de 500, lembrete das futuras, relatório | `agenda_importar` | dono, equipe | todos | ✅ | DEC-093 · #168 (parte G) |
-| 3.33 | Importações da agenda | Ver e desfazer em 7 dias | `agenda_importacoes`, `agenda_importacao_desfazer` | dono, equipe | todos | ✅ | DEC-093 |
-| 3.34 | Integração com o Reservio | Conectar, escolher serviço e profissional, sincronizar, desconectar | 12 `/integracao-agenda` | dono, equipe | todos | 🔘 (`func_reservio`) | DEC-100, DEC-116 · #94 |
+| 3.16 | Marcar como vista / paga | **A consulta (abrir marca como vista).** | `agenda_visto`, `agenda_pago` | dono, equipe | todos | ✅ | DEC-091 |
+| 3.17 | Cancelar, excluir, excluir canceladas | **A consulta; ⋯ Mais › Ver as canceladas.** O cancelamento vira vaga para a fila | `agenda_cancelar`, `agenda_excluir*` | dono, equipe | todos | ✅ | — |
+| 3.18 | Exportar para Google Agenda, Outlook ou iPhone | **Agenda › ⋯ Mais.** Arquivo montado no aparelho | `agenda_listar` | dono, equipe | todos | ✅ | — |
+| 3.19 | Horários de atendimento (a grade da clínica) | **Agenda › Horários › Horários de atendimento.** | `agenda_grade_listar`, `agenda_grade_salvar` | dono, equipe | todos | ✅ | — |
+| 3.20 | Regras da agenda | **Agenda › Horários › Regras da agenda.** Duração, intervalo, antecedência, janela, fuso | `salvar` | dono, equipe | todos | ✅ | DEC-122 |
+| 3.21 | Agrupar pacientes | **Agenda › Horários › Regras da agenda.** Oferece primeiro os horários colados | `salvar` (`func_empilhamento`) | dono, equipe | Gestão | 🔘 | DEC-023 |
+| 3.22 | Médicos (e a chave "Agenda por médico") | **Agenda › Horários › Médicos e tipos.** Listar, criar, renomear, ligar/desligar, "paga no consultório" | `agenda_medico_*` | dono, equipe | Gestão | 🔘 (`func_medicos`) | DEC-103 |
+| 3.23 | Tipos de consulta | **Agenda › Horários › Médicos e tipos.** Duração, retorno, link e valor do tipo | `agenda_tipo_*` | dono, equipe | Gestão | 🔘 | DEC-092 |
+| 3.24 | Grade de cada médico | **Agenda › Horários › Médicos e tipos.** | `agenda_grade_medico_salvar` | dono, equipe | Gestão | 🔘 | — |
+| 3.25 | Perguntas antes de agendar | **Agenda › Horários › Perguntas antes de agendar (chave no topo).** Criar, editar, ativar | `agenda_preconsulta_listar`, `agenda_pergunta_*` | dono, equipe | Gestão | 🔘 (`func_preconsulta`) | — |
+| 3.26 | Feriados | **Agenda › Horários › Feriados.** A chave "Não atender em feriados" (grava as duas chaves do banco); estado e cidade, facultativos, exceções | `agenda_feriados_*` · `feriados_*`, `assets/municipios/` | dono, equipe | todos | ✅ | — |
+| 3.27 | Link de agendamento do sistema da clínica | **Agenda › Horários › Integração e planilhas.** A IA manda o link em vez de marcar | `salvar` (`link_agendamento*`) | dono, equipe | todos | 🔘 | Anexo I, item 6 |
+| 3.28 | Receber dos pacientes: link geral, frase, no lembrete, valor padrão | **Agenda › Horários › Receber dos pacientes.** | `salvar` | dono, equipe | todos | 🔘 (`func_pagamento_link`) | DEC-091, DEC-092 |
+| 3.29 | Asaas da clínica | **Agenda › Horários › Receber dos pacientes.** Situação, conectar (chave + aceite) e desconectar | 32 `/pagamento-clinica` · `integracoes_pagamento` | dono (conectar), equipe (ver) | todos | ✅ | DEC-092 · #94, #169 |
+| 3.30 | Lista de espera | **Agenda, visão Lista de espera.** Ver a fila | `agenda_fila` | dono, equipe | Gestão | 🔘 (`func_fila`) | — |
+| 3.31 | Documentos | **Agenda, visão Documentos.** Ver e excluir documentos lidos | `agenda_documentos`, `agenda_documento_excluir` | dono, equipe | Gestão | 🔘 (`func_documentos`) | — |
+| 3.32 | Importar a agenda (planilha) | **Agenda › Horários › Integração e planilhas.** Prévia, lotes de 500, lembrete das futuras, relatório | `agenda_importar` | dono, equipe | todos | ✅ | DEC-093 · #168 (parte G) |
+| 3.33 | Importações da agenda | **Agenda › Horários › Integração e planilhas.** Ver e desfazer em 7 dias | `agenda_importacoes`, `agenda_importacao_desfazer` | dono, equipe | todos | ✅ | DEC-093 |
+| 3.34 | Integração com o Reservio | **Agenda › Horários › Integração e planilhas.** Conectar, escolher serviço e profissional, sincronizar, desconectar | 12 `/integracao-agenda` | dono, equipe | todos | 🔘 (`func_reservio`) | DEC-100, DEC-116 · #94 |
 
 **Pacientes** (`rx_paciente_painel`)
 
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
-| 3.35 | Lista e busca | Nome, telefone ou código | `paciente_listar` | dono, equipe | Gestão (Essencial vê a vitrine) | ✅ | DEC-040 |
-| 3.36 | Ficha, criar e editar | Recusa duplicado | `paciente_ver`, `paciente_salvar` | dono, equipe | Gestão | ✅ | DEC-036 |
-| 3.37 | Não contatar / voltar a receber | — | `paciente_nao_contatar` | dono, equipe | Gestão | ✅ | DEC-024 |
-| 3.38 | Juntar pacientes | Avisa `paciente_juntado` ao Enterprise | `paciente_juntar` | dono, equipe | Gestão | ✅ | DEC-036 |
-| 3.39 | Excluir a pedido do titular | Anonimiza as passadas; fica a prova | `paciente_excluir` · `pacientes_exclusoes` | dono, equipe | Gestão | ✅ | DEC-037, DEC-105 · #158 (S-07) |
-| 3.40 | Possíveis duplicados | Grupos pelo nome sem acento | `paciente_duplicados` | dono, equipe | Gestão | ✅ | DEC-035 |
-| 3.41 | Importar pacientes (planilha) | Prévia e lotes de 500 | `paciente_importar` | dono, equipe | Gestão | ✅ | DEC-040 · #168 (parte G) |
-| 3.42 | Importações de pacientes | Ver e desfazer em 7 dias | `paciente_importacoes`, `paciente_importacao_desfazer` | dono, equipe | Gestão | ✅ | DEC-040 |
+| 3.35 | Lista e busca | **Pacientes.** Nome, telefone ou código | `paciente_listar` | dono, equipe | Gestão (Essencial vê a vitrine) | ✅ | DEC-040 |
+| 3.36 | Paciente (ficha), criar e editar | **Pacientes › o paciente; "+ Novo paciente".** Recusa duplicado | `paciente_ver`, `paciente_salvar` | dono, equipe | Gestão | ✅ | DEC-036 |
+| 3.37 | Não contatar / voltar a receber | **Pacientes › o paciente.** | `paciente_nao_contatar` | dono, equipe | Gestão | ✅ | DEC-024 |
+| 3.38 | Juntar pacientes | **Pacientes › o paciente.** Avisa `paciente_juntado` ao Enterprise | `paciente_juntar` | dono, equipe | Gestão | ✅ | DEC-036 |
+| 3.39 | Excluir a pedido do titular | **Pacientes › o paciente (no fim).** Anonimiza as passadas; fica a prova | `paciente_excluir` · `pacientes_exclusoes` | dono, equipe | Gestão | ✅ | DEC-037, DEC-105 · #158 (S-07) |
+| 3.40 | Possíveis duplicados | **Pacientes › Organizar.** Grupos pelo nome sem acento | `paciente_duplicados` | dono, equipe | Gestão | ✅ | DEC-035 |
+| 3.41 | Importar pacientes (planilha) | **Pacientes › Organizar.** Prévia e lotes de 500 | `paciente_importar` | dono, equipe | Gestão | ✅ | DEC-040 · #168 (parte G) |
+| 3.42 | Importações de pacientes | **Pacientes › Organizar.** Ver e desfazer em 7 dias | `paciente_importacoes`, `paciente_importacao_desfazer` | dono, equipe | Gestão | ✅ | DEC-040 |
 
 **Assistente (configurações da IA)** (`salvar` do 24, pela `rx_painel_cadastro_gravar`)
 
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
-| 3.43 | Sua clínica | Nome, apresentação, serviços, o que não faz, profissionais, endereço | `salvar` | dono, equipe | todos | ✅ | — |
-| 3.44 | Jeito de conversar | Saudação, tom, horários, fora do horário, link da política da clínica | `salvar` | dono, equipe | todos | ✅ | — |
-| 3.45 | Valores, convênios e regras | — | `salvar` | dono, equipe | todos | ✅ | — |
-| 3.46 | Urgência e equipe | Gatilhos, resposta, telefone, WhatsApp de avisos, pausa quando a equipe responde | `salvar` | dono, equipe | todos | ✅ | DEC-123 |
-| 3.47 | Mensagens automáticas | Lembretes, retomada, pesquisa e link do Google | `salvar` | dono, equipe | todos (pesquisa: Gestão) | ✅ | DEC-025, DEC-026 |
-| 3.48 | Funções da assistente | Os `func_*`, prazos de retorno, reativação, limite por dia | `salvar` | dono, equipe | todos/Gestão | ✅ | DEC-012, DEC-023 |
-| 3.49 | Limites | Assuntos evitados, palavras proibidas, números sem IA | `salvar` | dono, equipe | todos | ✅ | DEC-034 |
-| 3.50 | Informações extras | 500 / 2.000 / 10.000 letras | `salvar` (`catalogo_de_vendas`) | dono, equipe | por plano | ✅ | DEC-063 |
+| 3.43 | Sua clínica | **Assistente › O que ela sabe.** Nome, apresentação, serviços, o que não faz, profissionais, endereço | `salvar` | dono, equipe | todos | ✅ | — |
+| 3.44 | Jeito de conversar | **Assistente › Como ela fala.** Saudação, tom, horários, fora do horário, link da política da clínica | `salvar` | dono, equipe | todos | ✅ | — |
+| 3.45 | Valores, convênios e regras | **Assistente › O que ela sabe.** | `salvar` | dono, equipe | todos | ✅ | — |
+| 3.46 | Urgência e equipe | **Assistente › O que ela pode fazer.** Gatilhos, resposta, telefone, WhatsApp de avisos, pausa quando a equipe responde | `salvar` | dono, equipe | todos | ✅ | DEC-123 |
+| 3.47 | Mensagens automáticas | **Assistente › Como ela fala.** Lembretes, retomada, pesquisa e link do Google | `salvar` | dono, equipe | todos (pesquisa: Gestão) | ✅ | DEC-025, DEC-026 |
+| 3.48 | O que ela faz (antes "Funções da assistente") | Assistente › O que ela pode fazer › O que ela faz: os `func_*` com o estado (os que têm o que configurar ligam na página deles), prazos de retorno, reativação, limite por dia | `salvar` | dono, equipe | todos/Gestão | ✅ | DEC-012, DEC-023 |
+| 3.49 | Limites | **Assistente › Como ela fala.** Assuntos evitados, palavras proibidas, números sem IA | `salvar` | dono, equipe | todos | ✅ | DEC-034 |
+| 3.50 | Informações extras | **Assistente › O que ela sabe.** 500 / 2.000 / 10.000 letras | `salvar` (`catalogo_de_vendas`) | dono, equipe | por plano | ✅ | DEC-063 |
 | 3.51 | Nota mínima da pesquisa | Coluna `pesquisa_nota_minima` (padrão 9) | — (sem campo) | — | Gestão | 🧩 (decisão D3) | painel.md ponto 2 |
-| 3.52 | Testar a assistente | Salva o pendente e abre o teste no site | 23 `testar` | dono, equipe | todos | ✅ | — |
-| 3.53 | Pausar a assistente | Anexo I, item 1: pausar e retomar pelo painel; o painel só retoma a pausa que ele fez | 29 `assistente_*` · `cadastro.ativo` | dono, equipe | todos | ✅ (cartão em Assistente e faixa no alto, `rxsync` #76) | DEC-136 |
-| 3.62 | Acessos recentes | O que aconteceu no painel (quem, quando, aparelho), sem o IP; a Central vê com o IP | 29 `acessos_recentes`; Central `cliente_painel_historico` · `painel_registro` | dono; Jean | todos | ✅ (Conta › Acessos recentes; ficha › Histórico do painel, `rxsync` #76) | DEC-136 |
+| 3.52 | Testar a assistente | **No topo do Assistente.** Salva o pendente e abre o teste no site | 23 `testar` | dono, equipe | todos | ✅ | — |
+| 3.53 | Pausar a assistente | **No topo do Assistente ("Pausar") e a faixa no alto de todas as telas.** Anexo I, item 1: pausar e retomar pelo painel; o painel só retoma a pausa que ele fez | 29 `assistente_*` · `cadastro.ativo` | dono, equipe | todos | ✅ | DEC-136, DEC-156 |
+| 3.62 | Acessos recentes | **Conta › Pessoas › Acessos recentes (Central: ficha › Acessos recentes).** O que aconteceu no painel (quem, quando, aparelho), sem o IP; a Central vê com o IP | 29 `acessos_recentes`; Central `cliente_painel_historico` · `painel_registro` | dono; Jean | todos | ✅ (Conta › Acessos recentes; ficha › Histórico do painel, `rxsync` #76) | DEC-136 |
 | 3.63 | Editar as perguntas frequentes (FAQ) depois do onboarding | A FAQ digitada no onboarding (2.09) não pode mais ser mudada: o painel não tem a tela nem o servidor a ação. O painel novo reserva o lugar em Assistente › O que ela sabe | — (precisa de servidor: "Fora do escopo" do `docs/front/plano.md`) | dono, equipe | todos | ❌ (decisão 10 do plano do novo front: sim, depois) | DEC-156 |
 
 **Resultados e Conta**
 
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
-| 3.54 | Resultados | Conversas, 1ª resposta, consultas pela IA e equipe, taxa, confirmações, cancelamentos, fila, uso | `indicadores` (24 + relatório do Chatwoot) | dono, equipe | todos (fila: Gestão; pesquisa: recurso pesquisa) | ✅ | DEC-093, DEC-139 |
-| 3.55 | Avaliações | Notas e comentários | `agenda_avaliacoes` | dono, equipe | Gestão | 🔘 (`pesquisa_ativa`) | DEC-025 |
-| 3.56 | Plano e pagamento | Plano, valor, situação e cobranças; trocar plano; pagar o teste; pedidos; desistir do cancelamento | `assinatura_*` (24 → Asaas, 30) | dono | todos | 🟡 (sandbox) | DEC-102 · #66 |
-| 3.57 | WhatsApp da clínica | Reconectar (QR na tela), testar, voltar ao WhatsApp | 23 `qr`, `status`, `testar`, `whatsapp` | dono (QR), equipe (testar) | todos | ✅ | DEC-097 |
-| 3.58 | Contato e responsável técnico | E-mail, telefones, responsável técnico, "quem atende" | `salvar` | dono | todos | ✅ (e-mail conferido, telefones só com dígitos) | DEC-115, DEC-139 |
-| 3.59 | Assistente de gestão (configuração) | Ligar, números autorizados, pode editar, resumo do dia | `salvar` | dono | Gestão | 🔘 | DEC-115 |
-| 3.60 | Dados do contrato | Só leitura | `abrir` | dono, equipe | todos | ✅ | — |
-| 3.61 | Chat do assistente de gestão | Ver a seção 5 | 13 `/assistente-dono` | dono, equipe | Gestão | 🔘 | DEC-119 |
+| 3.54 | Resultados | **Hoje › "Ver resultados".** Conversas, 1ª resposta, consultas pela IA e equipe, taxa, confirmações, cancelamentos, fila, uso | `indicadores` (24 + relatório do Chatwoot) | dono, equipe | todos (fila: Gestão; pesquisa: recurso pesquisa) | ✅ | DEC-093, DEC-139 |
+| 3.55 | Avaliações | **Resultados.** Notas e comentários | `agenda_avaliacoes` | dono, equipe | Gestão | 🔘 (`pesquisa_ativa`) | DEC-025 |
+| 3.56 | Plano e pagamento | **Conta › Assinatura e WhatsApp › Plano e pagamento.** Plano, valor, situação e cobranças; trocar plano; pagar o teste; pedidos; desistir do cancelamento | `assinatura_*` (24 → Asaas, 30) | dono | todos | 🟡 (sandbox) | DEC-102 · #66 |
+| 3.57 | WhatsApp da clínica | **Conta › Assinatura e WhatsApp › WhatsApp da clínica.** Reconectar (QR na tela), testar, voltar ao WhatsApp | 23 `qr`, `status`, `testar`, `whatsapp` | dono (QR), equipe (testar) | todos | ✅ | DEC-097 |
+| 3.58 | Contato e responsável técnico | **Conta › Dados e contrato.** E-mail, telefones, responsável técnico, "quem atende" | `salvar` | dono | todos | ✅ (e-mail conferido, telefones só com dígitos) | DEC-115, DEC-139 |
+| 3.59 | Assistente de gestão (configuração) | **Conta › Pessoas.** Ligar, números autorizados, pode editar, resumo do dia | `salvar` | dono | Gestão | 🔘 | DEC-115 |
+| 3.60 | Dados do contrato | **Conta › Dados e contrato.** Só leitura | `abrir` | dono, equipe | todos | ✅ | — |
+| 3.61 | Chat do assistente de gestão | **O ícone do chat, no alto (só no Gestão).** Ver a seção 5 | 13 `/assistente-dono` | dono, equipe | Gestão | 🔘 | DEC-119 |
 | 3.64 | O que mudou no painel | Conta › Ajuda: onde ficou cada coisa do painel antigo; a busca acha | só a página (nada do servidor) | dono, equipe | todos | ✅ | DEC-156 |
 | 3.65 | Adicionar à Tela de Início | Manifest próprio do painel ("RXSync", branco, ícones de 192 e 512 px), favicon e ícone de 180 px; o `autoedicao.html` leva ao `/painel/` com o mesmo `?t=` e `#` | só a página | dono, equipe | todos | ✅ | DEC-156 |
 
@@ -327,6 +334,7 @@ Essencial (DEC-102).
 | 6.62 | IA da Central: propostas | A IA só propõe (`propor`); o banco calcula o antes e o depois (limpos) e a mudança roda pelo "Confirmar" (nível 3: o nome), com `via: assistente` no registro; 5 por pergunta, 30 por dia, vencem em 30 minutos | 04 `proposta_ver`, `proposta_confirmar`, `proposta_descartar` · `central_ia_propostas` | Jean | — | 🔘 (com o assistente; cartões com Confirmar e Descartar, `rxsync` #77) | DEC-145 |
 | 6.63 | Análise › Métricas | MRR (anual à vista ÷ 12), pagantes, ticket médio, cancelamentos, conversão de teste, dias até o go-live, "Custo de IA (Central e prospecção)" (com o total de mensagens do atendimento ao lado) e o uso da IA da Central | 04 `metricas` · `rx_central_metricas` | Jean | — | 🔘 (`tela_metricas`; Análise › Métricas, `rxsync` #77) | DEC-146 · #82 |
 | 6.64 | Ficha: pausa do painel e envios das conversas | Quando e o papel de quem pausou pelo painel (sem o e-mail); os 5 últimos envios das conversas | 04 `cliente` · `rx_central_tela_cliente` | Jean | — | ✅ (Visão geral e Histórico da ficha, `rxsync` #77) | DEC-147 (N-23) |
+| 6.65 | Visual claro da Central | Os tokens do Âncora (`assets/ancora/tokens.css`), menu lateral, trilho e barra claros, Inter até 600, "Clara ou Escura", o ícone do logo no alto, os nomes do painel (Acessos recentes, Agrupar pacientes, Perguntas antes de agendar) e singular e plural certos; `theme-color` e manifest brancos | `central/fonte/` | Jean | — | ✅ | DEC-068, DEC-156 |
 
 **O que a Central não faz, de propósito (DEC-053)** — conversas e dados de pacientes, conteúdo das execuções, credenciais
 e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte.
@@ -416,7 +424,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 | 9.03 | Chatwoot | Caixas, conversas, notas, relatórios, widget do site | 03 (chat do site e contatos antigos), 10, 11, 13, 14, 23, 24, 25, 28, 31 | "Chatwoot - Bot", "Chatwoot - Admin", `chatwoot_token` no banco; webhook assinado | ✅ | DEC-019, DEC-046, DEC-119 · #94 |
 | 9.04 | Evolution API | Instâncias, QR, estado, avisos pelo WhatsApp da clínica, prospecção | 05, 10, 12, 13, 23, 25, 31, 54 (51 e 52 com o token da instância) | chave geral "Evolution API" (também senha do `/notificar`) | ✅ | DEC-071 · #94 |
 | 9.05 | OpenAI | IA dos pacientes, assistente de gestão, IA da Central, Whisper, documentos, mini teste, prospecção | 06, 10, 13, 40, 52, 53 | "OpenAI account" (uma chave para tudo) | ✅ | DEC-075 · #161 (W-01: chave separada para o site?) |
-| 9.06 | Resend | E-mails (comprovante, links, avisos, códigos do painel; no visual da P12 desde a entrega 5, DEC-156) e e-mail recebido (lido no Resend; o Telegram recebe só "Chegou e-mail de alguém @dominio", DEC-154) | 20 a 25, 29, 30, 31, 04, 01; webhook `/email-recebido` | credencial "Resend"; o webhook confere a assinatura svix no banco (DEC-138; recusa depois do J-40) | ✅ / 🟡 | #167 (J-40) |
+| 9.06 | Resend | E-mails (comprovante, links, avisos, códigos do painel; no visual da P12 desde a entrega 5, DEC-156: 600 px, Arial, o logo `assets/email/rxsync-email.png`, botão em tabela, `sql/064` para os do banco) e e-mail recebido (lido no Resend; o Telegram recebe só "Chegou e-mail de alguém @dominio", DEC-154) | 20 a 25, 29, 30, 31, 04, 01; webhook `/email-recebido` | credencial "Resend"; o webhook confere a assinatura svix no banco (DEC-138; recusa depois do J-40) | ✅ / 🟡 | #167 (J-40) |
 | 9.07 | Telegram | Avisos internos por categoria e o código da Central | 01, 02, 04 | "Telegram account" (uma credencial, um chat) | ✅ | DEC-062 · #94, #179 |
 | 9.08 | Reservio | Agenda externa | 12 | token da clínica cifrado no banco | 🔘 | DEC-100, DEC-116 · #94 |
 | 9.09 | Google (Analytics) | Medição do site | site | — (com aceite) | ✅ | DEC-112 |
@@ -580,7 +588,7 @@ Comparei o catálogo com os Termos v6, a Política v18, o site, o mapa e as Issu
 | # | O quê | Situação | Issue | Prioridade |
 |---|---|---|---|---|
 | D1 | `pesquisa_nota_minima` sem campo no painel | decisão D3 (fica) | — | — |
-| D2 | ~~Registro das ações do painel sem tela~~ | Conta › Acessos recentes e ficha › Histórico do painel (PR 1 de 22/10, DEC-136; as telas no `rxsync` #76) | **N-14** (#184) | feito |
+| D2 | ~~Registro das ações do painel sem tela~~ | Conta › Pessoas › Acessos recentes e, na Central, ficha › Acessos recentes (PR 1 de 22/10, DEC-136; nomes do painel novo, DEC-156) | **N-14** (#184) | feito |
 | D3 | ~~Exportar as conversas~~ | Central › ficha › "Enviar conversas" (DEC-131; o botão no `rxsync` #76) | #67 | feito |
 | D4 | ~~"Baixar meus dados" some nos 15 dias depois do cancelamento~~ | o 29 abre só para baixar e sair (DEC-131; a tela reduzida no `rxsync` #76, N-18) | #67 (N-05) | feito |
 | D5 | Depoimentos da página inicial | escondidos de propósito | — | — |
