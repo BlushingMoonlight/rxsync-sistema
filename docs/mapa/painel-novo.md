@@ -1,6 +1,6 @@
 # Painel novo e o rebranding do front (DEC-156)
 
-[← Mapa](README.md) · [Painel de hoje (`autoedicao.html`)](painel.md) · [Plano completo (`docs/front/plano.md`)](../front/plano.md)
+[← Mapa](README.md) · [Painel antigo (`autoedicao.html`, hoje só a passagem)](painel.md) · [Plano completo (`docs/front/plano.md`)](../front/plano.md)
 
 O mapa do rebranding do front da RXSync. É a base da entrega 2 (o painel novo em `rxsync.com.br/painel/`) e das
 entregas seguintes (site, entrada e saída, Central, demonstração e e-mails). O plano, com as pesquisas, o andamento e o
@@ -9,8 +9,15 @@ entregas seguintes (site, entrada e saída, Central, demonstração e e-mails). 
 - **Base:** `rxsync` 2393d79 e `rxsync-sistema` 08ca5f8 (25/10/2026), conferidos no código.
 - **Regra de ouro:** rebranding do que existe. O servidor (n8n, banco, endpoints) não muda; cada botão chama uma ação
   que já existe. O que precisa de servidor está no "Fora do escopo" do plano.
-- **Enquanto a troca não acontece** (entrega 3), o painel das clínicas continua sendo o `autoedicao.html`, descrito
-  em [painel.md](painel.md).
+- **A troca (entrega 3, 26/10/2026):** o painel das clínicas é o `/painel/`. O `autoedicao.html` só leva para lá, com
+  o mesmo `?t=` e o mesmo `#` (traduz `#agenda/integracao` e `#pacientes/editar`); os links do site vão direto para
+  `/painel/`. O piloto foi de 30 minutos na clínica de teste, sem ajustes pedidos (decisão do Jean; o plano previa 1 a 2
+  semanas). Conta › Ajuda › **O que mudou no painel** mostra onde ficou cada coisa (a busca também acha). Voltar atrás é
+  reverter o PR da troca no `rxsync`.
+- **Identidade do painel (entrega 3):** favicon de 32 px e ícone da Tela de Início de 180 px (`assets/icones/`, gerados
+  do logo, que não muda), `theme-color` branco e manifest próprio (`painel/manifest.webmanifest`: "RXSync", branco,
+  ícones de 192 e 512 px). O `verificar_site.mjs` trava sem favicon, sem ícone da Tela de Início ou sem `theme-color`
+  branco (painel e passagem; as entregas 4 e 5 acrescentam as outras páginas).
 - **Entrega 2 (26/10/2026):** o painel novo existe em `rxsync.com.br/painel/`, sem link de nenhum e-mail. As fontes ficam
   em `painel/fonte/` do `rxsync` e o `scripts/painel_montar.mjs` monta a página (`painel/index.html`) com a regra de
   segurança (CSP), como a Central. As cores e os tamanhos ficam só em `assets/ancora/tokens.css`, que a Central também
@@ -39,7 +46,7 @@ flowchart LR
   SITE -->|Planos| CON[Entrada e saída da clínica<br/>contratar · onboarding · conectar · teste · conta-excluir]
   SITE -->|Teste a assistente agora| N40[40 mini teste]
   SITE -->|pedido de demonstração| N41[41]
-  CON -->|criar senha| PAI[Painel da clínica<br/>hoje autoedicao.html · depois /painel/]
+  CON -->|criar senha| PAI[Painel da clínica<br/>/painel/ · autoedicao.html só leva para lá]
   PAI -->|Testar| CON
   PAI -->|Cancelar e excluir| CON
   J([Jean]) --> CEN[Central RXSync<br/>central/]
@@ -136,8 +143,8 @@ o lugar muda, a busca acha o nome antigo.
 | "aba Assinatura" | 23 (e-mail e resposta) | não existe: o nome certo é Conta › Plano e pagamento ("Fora do escopo", S7) |
 | "Central › Funil" | 40, 41 (Telegram) | não é do painel: na Central é Análise › Crescimento ("Fora do escopo", S8) |
 
-O endereço `autoedicao.html` continua respondendo, com o `?t=` do link antigo: 7 e-mails levam a ele (seção 4). Na
-entrega 3 ele vira a página mínima que leva para `/painel/` com o mesmo `?t=`.
+O endereço `autoedicao.html` continua respondendo, com o `?t=` do link antigo: 7 e-mails levam a ele (seção 4). Desde a
+entrega 3 ele é a página mínima que leva para `/painel/` com o mesmo `?t=` e o mesmo `#`.
 
 ## 4. Os e-mails
 
@@ -866,8 +873,8 @@ Só anotações.
    para depois (regra "nada novo").
 7. **Tamanho:** o painel novo tem 369 KB, abaixo dos 405 KB de hoje mas acima da meta "metade" (correção 7 do plano); o
    `verificar_site.mjs` trava em 400 KB.
-8. **Duas cópias do painel até a troca:** o `autoedicao.html` (o das clínicas) e o `/painel/` (o novo). Mudança de
-   servidor feita antes da entrega 3 precisa entrar nos dois.
+8. **Piloto curto:** 30 minutos na clínica de teste, em vez de 1 a 2 semanas (decisão do Jean, 26/10/2026). O que a
+   equipe estranhar no uso entra como ajuste num PR do painel; voltar atrás é reverter o PR da troca.
 
 ## Decisões
 

@@ -82,7 +82,7 @@ Essencial (DEC-102).
 | 2.17 | Histórico de conversas no fim do contrato | Cláusula 19.2: a pedido; o Jean toca em "Enviar conversas" e o 31 manda o CSV (uma linha por mensagem) ao e-mail do cadastro | Central `conversas_enviar` (nível 2) › `conversas_envios` › 31 · Chatwoot · Resend | Jean | todos | ✅ (botão na ficha › Ações, `rxsync` #76) | DEC-114, DEC-131 |
 | 2.18 | Contatos do Chatwoot de quem sai | No fim do teste ou do contrato, 25 e 31 apagam os contatos da clínica no Chatwoot, menos os protegidos (telefone de paciente de outra clínica ativa, do dono, da equipe ou de outro número do cadastro). Os antigos, sem conversa, o 03 só conta até o Jean dizer "pode" | 25, 31 · 03 · `rx_chatwoot_contatos_filtrar` | rotina | todos | 🔘 (os antigos: chave `chatwoot_contatos_antigos` NAO) | DEC-149 |
 
-### 3. Painel da clínica (`autoedicao.html`)
+### 3. Painel da clínica (`/painel/`; o `autoedicao.html` só leva para lá desde a entrega 3, DEC-156)
 
 **Entrada, conta e equipe** (workflow 29, `rx_painel*`)
 
@@ -171,6 +171,8 @@ Essencial (DEC-102).
 | 3.59 | Assistente de gestão (configuração) | Ligar, números autorizados, pode editar, resumo do dia | `salvar` | dono | Gestão | 🔘 | DEC-115 |
 | 3.60 | Dados do contrato | Só leitura | `abrir` | dono, equipe | todos | ✅ | — |
 | 3.61 | Chat do assistente de gestão | Ver a seção 5 | 13 `/assistente-dono` | dono, equipe | Gestão | 🔘 | DEC-119 |
+| 3.64 | O que mudou no painel | Conta › Ajuda: onde ficou cada coisa do painel antigo; a busca acha | só a página (nada do servidor) | dono, equipe | todos | ✅ | DEC-156 |
+| 3.65 | Adicionar à Tela de Início | Manifest próprio do painel ("RXSync", branco, ícones de 192 e 512 px), favicon e ícone de 180 px; o `autoedicao.html` leva ao `/painel/` com o mesmo `?t=` e `#` | só a página | dono, equipe | todos | ✅ | DEC-156 |
 
 ### 4. Atendimento ao paciente (WhatsApp, Chatwoot, workflows 10 a 14)
 
@@ -433,7 +435,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 flowchart LR
   subgraph PUB[Navegador]
     V([Visitante]) --> SITE[Site<br/>index, contratar, demo]
-    C([Clínica: dono e equipe]) --> PAI[Painel<br/>autoedicao.html]
+    C([Clínica: dono e equipe]) --> PAI[Painel<br/>/painel/]
     J([Jean]) --> CEN[Central<br/>central/]
   end
   P([Paciente]) --> WA[WhatsApp] --> EVO[Evolution] <--> CW[Chatwoot]
