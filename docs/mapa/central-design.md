@@ -33,6 +33,10 @@ A organização das seções (abaixo) não mudou. O que mudou:
 - **Caminho no alto:** links de 44 px, e o nome da clínica encurta com "…" sem cobrir o resto.
 - **Nomes do painel:** ficha › **Acessos recentes** (era "Histórico do painel"), **Agrupar pacientes** (era
   "Empilhamento") e, em Agregados, **Perguntas antes de agendar** (era "Pré-consulta").
+- **Singular e plural certos**, como no painel (`pl(n, 'falha', 'falhas')`): sai o "2 falha(s)", "1 integração(ões)",
+  "vez(es)"; o `verificar_site.mjs` trava se um texto da Central voltar a ter "(s)", "(es)", "(ões)" ou "(ns)".
+- **Logo:** no alto do menu lateral, do trilho, da barra de cima do celular e da entrada, o ícone do logo
+  (`assets/icones/rxsync-192.png`, 32 px) no lugar do quadrado "RX" (revisão do PR do site).
 - **Identidade:** `theme-color` e manifest brancos, ícones de `assets/icones/` (favicon de 32 e 512, Tela de Início de
   180 e o manifest com 192 e 512).
 - **Conferência:** o `verificar_site.mjs` passa as regras da P12 também no estilo da Central (peso, sombra, Figtree,
