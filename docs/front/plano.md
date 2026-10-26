@@ -17,13 +17,16 @@ Uma entrega por sessão do Claude Code, nesta ordem. A sessão marca a entrega a
   - [x] painel inteiro em `/painel/` (montado de `painel/fonte/`), o arquivo único `assets/ancora/tokens.css`, os 9 testes `painel_*` com seletores novos, o `painel_p1.mjs` (regras da P1 em 42 telas), tudo também no Safari, e o limite de tamanho no `verificar_site.mjs` (rxsync#81 e #199, abertos em 26/10/2026; fotos em [`docs/front/fotos/`](fotos/))
   - [x] esqueleto em cinza aprovado pelo Jean (26/10/2026), com 7 ajustes no mesmo PR: Agenda com uma fileira de controles no celular, números do Hoje sem "(Chatwoot)", valor embaixo do título no celular, lista de 360 px ao lado da consulta, singular e plural certos, sem rótulo solto acima dos botões de cancelar, e Conta e Assistente com assuntos à esquerda no iPad deitado e no computador
   - [x] cor e marca (P12): sai o `00_cinza.css`; fotos novas em [`docs/front/fotos/`](fotos/)
-- [ ] **Entrega 3 · Piloto e troca** (PR 4 no `rxsync` + PR 5 do mapa: rxsync#82 e #200). **Decisão do Jean (26/10/2026): o piloto foi feito no mesmo dia, em 30 minutos, na clínica de teste, sem as 1 a 2 semanas de uso; nada foi estranhado.** O risco fica aceito: voltar atrás continua sendo reverter o PR 4.
+- [x] **Entrega 3 · Piloto e troca** (PR 4 no `rxsync` + PR 5 do mapa: rxsync#82 e #200). Feita em 26/10/2026. **Decisão do Jean (26/10/2026): o piloto foi feito no mesmo dia, em 30 minutos, na clínica de teste, sem as 1 a 2 semanas de uso; nada foi estranhado.** O risco fica aceito: voltar atrás continua sendo reverter o PR 4.
   - [x] piloto (30 minutos, 26/10/2026), sem ajustes pedidos
   - [x] a troca: o `autoedicao.html` vira a página mínima que leva para `/painel/`, com o mesmo `?t=` e o mesmo `#`; os links do site vão direto para `/painel/`
   - [x] "O que mudou no painel" (Conta › Ajuda e a busca): onde ficou cada coisa (risco "a equipe se perder na troca")
   - [x] entrega 3: identidade do painel: favicon nos tamanhos certos, `theme-color` branco e um manifest próprio ("RXSync", ícone e cores do Âncora) para "Adicionar à Tela de Início"; o `verificar_site.mjs` trava sem favicon ou sem `theme-color`
-- [ ] **Entrega 4 · Parte pública** (PR 6 no `rxsync` + PR 7 do mapa).
-  - [ ] entrega 4: identidade das páginas públicas (lista em "Identidade em todas as páginas", logo abaixo)
+- [ ] **Entrega 4 · Parte pública** (PR 6 no `rxsync` + PR 7 do mapa: rxsync#83 e #201).
+  - [x] site no Âncora: página inicial, privacidade e Termos v7 (o texto dos documentos não muda), com `assets/ancora/site.css` ligando as páginas aos tokens
+  - [x] entrada e saída no molde F: contratar (Plano › Quem vamos atender › Faturamento › Termos › Confira suas respostas › concluído) e onboarding (7 etapas, a última é Confira suas respostas); conectar, teste e excluir a conta no mesmo visual
+  - [x] SEO da P8 sem conta nova: título, descrição, preços, perguntas e dados estruturados já estavam como a P8 pede (conferido); a verificação no Search Console e no Bing precisa da conta do Jean (em "Fora do escopo", "Precisa de uma conta do Jean")
+  - [x] entrega 4: identidade das páginas públicas (lista em "Identidade em todas as páginas", logo abaixo), com a 404 nova, a `og-rxsync.png` refeita e o teste `site_identidade.mjs`
 - [ ] **Entrega 5 · Parte interna e e-mails** (PR 8 no `rxsync` + PR 9 aqui, com a cópia nova do n8n pedida antes). No PR 9, este plano fica "concluído".
   - [ ] entrega 5: identidade da Central, da demonstração e dos e-mails (lista em "Identidade em todas as páginas")
 
@@ -61,6 +64,8 @@ Não é pendência nem Issue: são coisas que precisam de servidor (n8n, banco) 
 | S13 | Desfazer o cancelamento de uma consulta | Ações do painel | "Cancelar" é nível 2, com o aviso de que a vaga vai para a lista de espera |
 
 **Depois (opcional), por ser recurso novo** (regra "Rebranding, não recurso novo"): a busca por ações e campos (a lupa do painel novo acha telas, pacientes e as consultas carregadas, sem os 74 campos nem as ações), o "próximo horário livre", as estimativas de horas poupadas e de receita em Resultados e o arrastar para remarcar (decisão 9).
+
+**Precisa de uma conta do Jean** (entrega 4): a verificação do site no Google Search Console e no Bing Webmaster Tools (P8, ação 1). Quando o Jean criar as contas e mandar o arquivo ou o código de verificação, ele entra no site, fora dos 9 PRs do rebranding.
 
 **Decisões de negócio adiadas** (aba "Pente fino", "Projetos que ficam fora do redesenho"): a prospecção (não ligar com mensagem fria; decidir o caminho "o médico escreve primeiro", P10); a API oficial do WhatsApp (retomar a DEC-029 com os custos da P10); a jornada do teste grátis (QR no dia 0, resumo diário, pagamento no dia 5) e o que o teste libera (P5); a taxa de implantação de R$ 999 (P6); o advogado (depoimentos de médicos, documento de governança da IA, contrato de operador LGPD, política de devolução, legítimo interesse da prospecção; P9 e P10); e, do pacote de SEO da P8, só o que precisa de conta nova (Search Console e afins), porque o resto entra na entrega 4.
 
