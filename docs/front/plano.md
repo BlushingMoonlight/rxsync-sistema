@@ -1,6 +1,6 @@
 # RXSync: plano do novo front (documento único)
 
-Versão 7, final, de 25/10/2026. Este arquivo junta todas as abas e subabas do documento "RXSync: plano do novo front" e é a única coisa necessária para o rebranding.
+Versão 7, final, de 25/10/2026. **Concluído em 26/10/2026** (as 5 entregas; ver "Andamento"). Este arquivo junta todas as abas e subabas do documento "RXSync: plano do novo front" e é a única coisa necessária para o rebranding.
 
 **Claude Code: comece pela seção "Roteiro para o Claude Code (comece aqui)", logo no início da parte "Plano", e siga as 5 entregas na ordem (9 PRs, número fechado, nenhuma Issue nova).** Na entrega 1, guarde este arquivo como `docs/front/plano.md` no `rxsync-sistema`; daí em diante ele é a fonte única e é atualizado no próprio repositório. **(Guardado na entrega 1, em 25/10/2026; a decisão é a DEC-156 e o mapa é o `docs/mapa/painel-novo.md`.)**
 
@@ -22,13 +22,18 @@ Uma entrega por sessão do Claude Code, nesta ordem. A sessão marca a entrega a
   - [x] a troca: o `autoedicao.html` vira a página mínima que leva para `/painel/`, com o mesmo `?t=` e o mesmo `#`; os links do site vão direto para `/painel/`
   - [x] "O que mudou no painel" (Conta › Ajuda e a busca): onde ficou cada coisa (risco "a equipe se perder na troca")
   - [x] entrega 3: identidade do painel: favicon nos tamanhos certos, `theme-color` branco e um manifest próprio ("RXSync", ícone e cores do Âncora) para "Adicionar à Tela de Início"; o `verificar_site.mjs` trava sem favicon ou sem `theme-color`
-- [ ] **Entrega 4 · Parte pública** (PR 6 no `rxsync` + PR 7 do mapa: rxsync#83 e #201).
+- [x] **Entrega 4 · Parte pública** (PR 6 no `rxsync` + PR 7 do mapa: rxsync#83 e #201). Feita em 26/10/2026.
   - [x] site no Âncora: página inicial, privacidade e Termos v7 (o texto dos documentos não muda), com `assets/ancora/site.css` ligando as páginas aos tokens
   - [x] entrada e saída no molde F: contratar (Plano › Quem vamos atender › Faturamento › Termos › Confira suas respostas › concluído) e onboarding (7 etapas, a última é Confira suas respostas); conectar, teste e excluir a conta no mesmo visual
   - [x] SEO da P8 sem conta nova: título, descrição, preços, perguntas e dados estruturados já estavam como a P8 pede (conferido); a verificação no Search Console e no Bing precisa da conta do Jean (em "Fora do escopo", "Precisa de uma conta do Jean")
   - [x] entrega 4: identidade das páginas públicas (lista em "Identidade em todas as páginas", logo abaixo), com a 404 nova, a `og-rxsync.png` refeita e o teste `site_identidade.mjs`
-- [ ] **Entrega 5 · Parte interna e e-mails** (PR 8 no `rxsync` + PR 9 aqui, com a cópia nova do n8n pedida antes). No PR 9, este plano fica "concluído".
-  - [ ] entrega 5: identidade da Central, da demonstração e dos e-mails (lista em "Identidade em todas as páginas")
+- [x] **Entrega 5 · Parte interna e e-mails** (PR 8 no `rxsync` + PR 9 aqui, com a cópia nova do n8n pedida antes, em 26/10/2026, sem diferença para a do repositório). Feita em 26/10/2026.
+  - [x] Central no visual claro do Âncora: as cores e os tamanhos do `assets/ancora/tokens.css`, menu lateral, trilho e barra de baixo claros, Inter até 600 (sai a Figtree), cartão sem sombra, "Clara ou Escura" com a clara de padrão, caminho com links de 44 px; mesmos nomes do painel (Acessos recentes, Agrupar pacientes, Perguntas antes de agendar); as seções não mudam ([`central-design.md`](../mapa/central-design.md))
+  - [x] demonstração por link: a entrada, a central da demo, o escopo e o manual com o `demo/clinica/comum/ancora.css` (branco, neutro, faixa do alto clara, escuro só pelo botão); a cor da clínica continua sendo o acento, porque a demonstração mostra a marca dela; o app do paciente não muda
+  - [x] os e-mails no visual da P12 (onda 6): os do n8n (20 a 25, 30 e 31) no próprio workflow e os do banco (04 e 29) pela moldura do `sql/064`; só visual e texto (o e-mail do 23 deixa de citar a "aba Assinatura", S7); os links continuam no `autoedicao.html`, que leva ao `/painel/`; o `verificar.mjs` confere todo e-mail
+  - [x] entrega 5: identidade da Central (`theme-color` e manifest brancos), da demonstração (ícones, `theme-color` e a `previa.png` refeita) e o logo dos e-mails (`assets/email/rxsync-email.png`); o `verificar_site.mjs` e o `site_identidade.mjs` conferem
+
+**Plano concluído em 26/10/2026.** As 5 entregas e os 9 PRs estão feitos. O que sobra está em "Fora do escopo", logo abaixo: não é pendência, são coisas que precisam de servidor, de uma conta do Jean ou de uma decisão de negócio.
 
 ### Identidade em todas as páginas
 
@@ -55,7 +60,7 @@ Não é pendência nem Issue: são coisas que precisam de servidor (n8n, banco) 
 | S4 | Chegou e faltou (presença registrada pela equipe) e o motivo do cancelamento | P3, P4, P5 | a consulta tem só "confirmada" (o paciente respondeu ao lembrete), "cancelada", "vista" e "paga" |
 | S5 | Linha do tempo da conversa na consulta | P4 | "Abrir no WhatsApp" na consulta |
 | S6 | "Inteligência artificial" dito na apresentação e um texto fixo de emergência | P9 | os campos "Primeira mensagem" e "Resposta de urgência" continuam do jeito que a clínica escreve |
-| S7 | O e-mail e a resposta do workflow 23 citam a "aba Assinatura", que não existe (é Conta › Plano e pagamento) | Jornadas, passo 1.8 | na entrega 5, o texto do e-mail do 23 pode ser corrigido junto com o visual; a resposta que o 23 manda ao site fica como está |
+| S7 | A resposta do workflow 23 ao site cita a "aba Assinatura", que não existe (é Conta › Plano e pagamento) | Jornadas, passo 1.8 | o e-mail do 23 foi corrigido na entrega 5, junto com o visual; a resposta que o 23 manda ao site fica como está |
 | S8 | Os avisos do Telegram dos workflows 40 e 41 citam "Central › Funil" (hoje Análise › Crescimento) | Jornadas, jornada 4 | a Central mostra os pedidos e os mini testes em Análise › Crescimento |
 | S9 | O "Pedir ajuda para configurar" chega só no Telegram; mostrar o pedido na ficha da clínica na Central | Jornadas, jornada 4 | o botão continua no fim de Agenda › Horários, com o mesmo `salvar` |
 | S10 | Desmarcar "visto" | Ações do painel (34) | abrir a consulta marca como vista, sem desfazer (decisão 8) |
@@ -81,6 +86,8 @@ Conferido no código na entrega 1 (`rxsync` 2393d79 e `rxsync-sistema` 08ca5f8).
 6. **Os 74 campos e as 120 ações** conferem com o `autoedicao.html` (o `CAMPOS` tem 74 itens em 13 grupos; cada ação do servidor da tabela "Ações do painel" é chamada pela página).
 7. **Tamanho do painel novo (entrega 2):** 369 KB (102 KB comprimido), em 15 arquivos de fonte (`painel/fonte/`) montados numa página só. A meta "metade dos 405 KB" não coube: os textos das 120 ações e dos 74 campos ficam, e o site não tem etapa de compactação. O `verificar_site.mjs` trava em 400 KB (o painel não pode ficar maior que o de hoje).
 8. **"Agenda por médico" (entrega 2):** a chave fica no alto de Agenda › Horários › Médicos e tipos (seção 6, ação 46); em Assistente › O que ela faz, ela aparece na lista "Em outro lugar", com o estado e o caminho. O teste `painel_agenda_medico.mjs` confere ali.
+9. **E-mails do banco (entrega 5):** os e-mails da Central (workflow 04) e do painel (workflow 29) não são montados no n8n, e sim no banco (`rx_central_email`, `sql/029`, e `rx_painel_email`, `sql/042`, com os corpos em funções dos `sql/042` e `051`). Para mudar só o visual, o `sql/064` troca as duas molduras (com a `rx_email_visual`, que muda as cores e faz o botão em tabela sem tocar no texto); nenhuma função com o texto foi copiada.
+10. **Aparência da Central (entrega 5):** era "Automática, Clara ou Escura" (a automática seguia o aparelho); ficou "Clara ou Escura", com a clara de padrão (P12, item 15). Quem tinha guardado "Escura" continua na escura.
 
 
 
@@ -510,9 +517,9 @@ No banco, a consulta só tem dois estados (`confirmado` e `cancelado`) e três m
 - [x] Jean: as 13 decisões (respondidas em 25/10, na aba Plano)
 - [x] Conversa com uma clínica real: não vai acontecer (Jean, 25/10); o piloto é na clínica de teste
 - [x] P12 (regras de design) e P13 (organização das telas), feitas em 25/10
-- [ ] As 5 entregas e os 9 PRs do "Roteiro para o Claude Code" (aba Plano), do PR 1 ao PR 9
-- [ ] Esqueleto clicável em cinza, aprovado pelo Jean no iPhone e no iPad
-- [ ] Só então: o painel novo com a cor e a marca (PR 2)
+- [x] As 5 entregas e os 9 PRs do "Roteiro para o Claude Code" (aba Plano), do PR 1 ao PR 9 (concluído em 26/10/2026)
+- [x] Esqueleto clicável em cinza, aprovado pelo Jean no iPhone e no iPad (26/10/2026)
+- [x] Só então: o painel novo com a cor e a marca (PR 2)
 
 ## Roteiro da conversa com as clínicas
 

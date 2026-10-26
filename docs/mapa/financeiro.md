@@ -151,6 +151,18 @@ flowchart LR
 | Último valor enviado ao Asaas | `cadastro.asaas_valor` | 31 compara para saber se precisa atualizar |
 | Valor da consulta cobrado pelo Asaas da clínica (DEC-092) | `tipos_consulta.valor` (modo médicos) ou `cadastro.pagamento_valor_padrao` | 32 (`rx_pagamento_dados`); a clínica define no painel |
 
+## E-mails no visual novo (entrega 5 do novo front, DEC-156)
+
+Todos os e-mails para a clínica seguem as regras da P12 (onda 6): fonte do sistema (Arial ou Helvetica), 600 px, fundo
+branco, o logo em PNG no alto (`assets/email/rxsync-email.png` do site, com "RXSync" ao lado), texto `#15191C`, o
+secundário `#4A545A`, o botão feito com tabela na cor da marca (`#0A5148`; o da exclusão da conta, `#B42318`) e o link
+na cor da marca. O texto não mudou, só o do e-mail do teste no ar do 23, que citava a "aba Assinatura" (agora "Conta ›
+Plano e pagamento"; a resposta do 23 ao site continua dizendo "aba Assinatura", que precisa de servidor, S7 do plano).
+Os e-mails montados no n8n (20 a 25, 30 e 31) mudaram no próprio workflow; os do banco (o 29 pela `rx_painel_email`, a
+Central pela `rx_central_email`) passam pela moldura do `sql/064` (`rx_email_moldura` e `rx_email_visual`, que troca as
+cores e faz o botão em tabela sem mudar o texto). Os links continuam levando ao `autoedicao.html`, que leva ao `/painel/`.
+O `verificar.mjs` confere todo e-mail (600 px, fonte, logo, cores da lista, sem SVG, sombra ou degradê).
+
 ## Pontos de atenção
 
 Só anotações. Os preços em vários lugares (#79) e a leitura do cadastro inteiro (#83) saíram em 18/10/2026.
@@ -199,3 +211,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-121](../decisoes.md#dec-121) · A clínica que volta recomeça limpa; o contratado que para antes do go-live tem destino
 - [DEC-149](../decisoes.md#dec-149) · Os contatos da clínica que sai saem do Chatwoot, com proteções; os antigos só com o "pode" do Jean
 - [DEC-150](../decisoes.md#dec-150) · Termos v7 no banco antes do site: a chave `termos_v7` (nível 3, data gravada uma vez) e as duas regras (contrato novo × quem já é cliente)
+- [DEC-156](../decisoes.md#dec-156) · Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor (os e-mails no visual novo: entrega 5)
