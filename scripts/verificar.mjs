@@ -885,5 +885,30 @@ for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}
   if (cmds[0] !== "SET LOCAL lock_timeout = '5s';" || !st || Number(st[1]) * (st[2] === 'min' ? 60 : 1) > 300)
     erro(`sql/${x}: os dois primeiros comandos são SET LOCAL lock_timeout = '5s'; e SET LOCAL statement_timeout = '60s'; (até 5 minutos; DEC-122)`);
 }
+// E-mails no visual da P12 (onda 6, DEC-156, entrega 5): todo e-mail montado num workflow (o nó que abre a moldura
+// <div style="font-family…">) e a moldura do banco (rx_email_moldura e rx_email_visual, sql/064) têm 600 px, fonte do
+// sistema, o logo em PNG e só as cores da lista; sem fonte de fora, SVG, sombra nem degradê.
+{
+  const CORES_EMAIL = ['#FFFFFF', '#15191C', '#4A545A', '#E3E7E8', '#848E93', '#0A5148', '#F7F8F8', '#E7F1EF', '#17653F', '#EAF5EE',
+    '#7A4A00', '#FDF4E3', '#962318', '#FCEDEB', '#B42318'];
+  const conferirEmail = (onde, h) => {
+    if (!h.includes('max-width:600px')) erro(`${onde}: o e-mail precisa de 600 px de largura (P12, onda 6)`);
+    if (!h.includes('font-family:Arial,Helvetica,sans-serif') || /-apple-system|@import|fonts\.googleapis|<link /.test(h)) erro(`${onde}: o e-mail usa só a fonte do sistema (Arial ou Helvetica), sem fonte de fora`);
+    if (!h.includes('https://rxsync.com.br/assets/email/rxsync-email.png')) erro(`${onde}: o e-mail começa com o logo em PNG (assets/email/rxsync-email.png)`);
+    if (/<svg|box-shadow|gradient/i.test(h)) erro(`${onde}: e-mail sem SVG, sombra nem degradê`);
+    const fora = [...new Set((h.match(/#[0-9a-fA-F]{6}\b|(?:color|background):#[0-9a-fA-F]{3}\b(?![0-9a-fA-F])/g) || []).map(c => c.replace(/^\w+:/, '').toUpperCase()))].filter(c => !CORES_EMAIL.includes(c));
+    if (fora.length) erro(`${onde}: cor fora da lista da P12 no e-mail: ${fora.join(', ')}`);
+  };
+  for (const { f, w } of lidos)
+    for (const n of w.nodes) {
+      const s = JSON.stringify(n.parameters || {});
+      if (s.includes('<div style=\\"font-family')) conferirEmail(`${f}: "${n.name}"`, s.replace(/\\"/g, '"'));
+    }
+  const moldura = ultimaFuncao('rx_email_moldura') + ultimaFuncao('rx_email_visual');
+  if (!moldura) erro('sql/: falta a rx_email_moldura (a moldura dos e-mails do banco, sql/064)');
+  else conferirEmail('sql/ (rx_email_moldura)', moldura.replace(/'#\(?[0-9a-fA-F|]+\)?\\M'|'font-family:-apple-system[^']*'/g, ''));   // sem as cores e a fonte velhas que ela troca
+  for (const nome of ['rx_central_email', 'rx_painel_email'])
+    if (!/rx_email_moldura\(/.test(ultimaFuncao(nome))) erro(`sql/: a última ${nome} precisa usar a rx_email_moldura (P12, sql/064)`);
+}
 console.log(erros ? `${erros} problema(s).` : `Tudo certo (${nomes.size} workflows).`);
 process.exit(erros ? 1 : 0);
