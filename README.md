@@ -27,7 +27,7 @@ Nome sempre no formato **`NN - Área - Nome`**. O número diz a área:
 | 21 | Clientes - Liberar onboarding | manda o link do formulário de implantação |
 | 22 | Clientes - Receber onboarding | recebe o formulário de implantação |
 | 23 | Clientes - Conexão e go-live | conecta o WhatsApp da clínica e coloca no ar |
-| 24 | Clientes - Painel do cliente | o painel de autoedição do cliente (inclui a aba Pacientes do Gestão: busca, ficha, juntar, excluir e importação por planilha em lotes de 500; regras em `rx_paciente_painel`, sql/026) |
+| 24 | Clientes - Painel do cliente | o painel da clínica (`rxsync.com.br/painel/`; inclui Pacientes, do Gestão: busca, ficha, juntar, excluir e importação por planilha em lotes de 500; regras em `rx_paciente_painel`, sql/026) |
 | 25 | Clientes - Controle do teste grátis | avisos, fim e conversão do teste de 7 dias (apaga todos os dados da clínica 15 dias depois do fim, `rx_clinica_apagar`) |
 | 26 | Clientes - API para extensões | API das clínicas Enterprise (chave, paciente, leitura da agenda); ver `docs/api.md` |
 | 27 | Clientes - Avisos de eventos | avisa o sistema da clínica Enterprise (agendou, remarcou, cancelou, encaminhado, mensagem da equipe), com assinatura e novas tentativas; ver `docs/api.md` |
@@ -59,7 +59,7 @@ Nos textos, um workflow é citado pelo número ("o workflow 30").
 | `sql/` | mudanças do banco, numeradas (`001_assunto.sql`) | cada arquivo roda **uma vez**, em ordem, inteiro ou nada |
 | `sql/historico/` | a estrutura do banco até a criação do repositório, um arquivo por assunto (`01_…` a `11_…`), no mesmo modelo dos novos | nada (registro e instalação do zero) |
 | `instalacao/` | o que foi configurado uma única vez | nada |
-| `scripts/` | publicação, cópia diária, conferência e simulação local de workflow (`simular_workflow.mjs`, só em banco local; cenários em `scripts/cenarios/`, e os da aba Pacientes usam os dados de `24_pacientes_dados.sql`; os da Central usam `04_central_dados.sql`; os da prospecção, `54_prospeccao_dados.sql`; `--falhar="Nó"` prova o que acontece quando um nó falha). `rodar_cenarios.mjs` roda os cenários, cada um num banco local novo, e confere o resultado esperado (`_espera`) | — |
+| `scripts/` | publicação, cópia diária, conferência e simulação local de workflow (`simular_workflow.mjs`, só em banco local; cenários em `scripts/cenarios/`, e os de Pacientes usam os dados de `24_pacientes_dados.sql`; os da Central usam `04_central_dados.sql`; os da prospecção, `54_prospeccao_dados.sql`; `--falhar="Nó"` prova o que acontece quando um nó falha). `rodar_cenarios.mjs` roda os cenários, cada um num banco local novo, e confere o resultado esperado (`_espera`) | — |
 
 Ordem da publicação: o workflow 00 (se mudou), depois o SQL, depois os outros workflows. Se o SQL falhar, nenhum workflow é publicado. Do `sql/054` em diante, todo SQL começa com `SET LOCAL lock_timeout = '5s'` e `SET LOCAL statement_timeout = '60s'`: se outra transação segurar uma tabela, o arquivo falha em segundos (a publicação fica vermelha; é só rodar de novo) em vez de travar a agenda (DEC-122). Hoje cada SQL já aplicado leva cerca de 1 segundo para ser conferido.
 
@@ -86,6 +86,7 @@ Para desfazer: no pull request, botão **Revert**, e depois Merge do pull reques
 | [`docs/auditorias/`](docs/auditorias/LEIA-ME.md) | auditorias e cruzamentos com o que entrou depois (DEC-118) |
 | [`docs/mapa/funcionalidades.md`](docs/mapa/funcionalidades.md) | o catálogo de tudo o que a plataforma faz, por ambiente (DEC-130) |
 | [`docs/api.md`](docs/api.md) | a API das clínicas Enterprise |
+| [`docs/front/plano.md`](docs/front/plano.md) | o plano do novo front (DEC-156), concluído em 26/10/2026, com o "Fora do escopo" |
 | [`docs/projeto-1-gestao-inteligente.md`](docs/projeto-1-gestao-inteligente.md) | o escopo do Projeto 1 |
 
 ## Pendências, decisões e andamento

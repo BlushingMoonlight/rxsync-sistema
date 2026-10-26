@@ -92,7 +92,7 @@ flowchart LR
 | [Banco](banco.md) | As tabelas e as funções do Postgres, quem lê e quem grava cada uma, as ligações entre elas e os prazos de guarda. | pronto |
 | [Sistema](sistema.md) | Workflows 00 a 05: publicação do SQL, alertas de falha, avisos no Telegram e limpeza diária. | pronto |
 | [Central](central.md) | Central RXSync (workflows 04, 05 e 06): entrada com dois fatores, telas, ações, a IA da Central, níveis de confirmação, chaves de ligar e desligar, tipos de aviso e prazos. | pronto |
-| [Central: sistema de design](central-design.md) | Seções, navegação, tokens, componentes, interação e acessibilidade da Central redesenhada (DEC-068). | no ar; as telas que entraram depois (Métricas, o assistente ao lado, Demonstrações, Histórico do painel) estão na página |
+| [Central: sistema de design](central-design.md) | Seções, navegação, tokens, componentes, interação e acessibilidade da Central redesenhada (DEC-068). | no ar; as telas que entraram depois (Métricas, o assistente ao lado, Demonstrações, Acessos recentes) e o visual claro (entrega 5, DEC-156) estão na página |
 | [Atendimento](atendimento.md) | Workflows 10 a 14: a assistente no WhatsApp, lembretes, fila de espera, pesquisa, agenda externa, assistente do dono e relacionamento. | pronto |
 | [Clientes](clientes.md) | Workflows 20 a 29: cadastro, onboarding, conexão e go-live, painel, teste grátis, API, avisos de eventos, envio de mensagens e a entrada do painel. | pronto |
 | [Financeiro](financeiro.md) | Workflows 30 e 31: cobrança no Asaas e gestão diária dos assinantes. Workflow 32: o Asaas da clínica (pagamento das consultas). | pronto |

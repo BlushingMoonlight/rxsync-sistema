@@ -77,7 +77,7 @@ flowchart LR
 | Lista de espera | não | sim | sim | `fila`: 10 `entrar_na_fila`; 11 "Preparar clientes"; 24 indicadores |
 | Pesquisa de satisfação e convite do Google | não | sim | sim | `pesquisa`: 11 "Preparar clientes"; 10 "Montar avaliação"; 14 "Escolher envios"; painel |
 | Reconhecer quem volta e 1ª vez/retorno | não | sim (botão) | sim | `reconhecer`, `tipo_visita`: 10 "Montar" e `criar_agendamento` |
-| Empilhamento de horários | não | sim (botão) | sim | `empilhamento`: 10 `horarios_livres` |
+| Agrupar pacientes (antes "Empilhamento de horários") | não | sim (botão) | sim | `empilhamento`: 10 `horarios_livres` |
 | Agenda por médico e tipos de consulta | não | sim | sim | `medicos`: `rx_modo_medicos` (`sql/029`); 24 "Validar e montar" e "Montar consulta agenda" |
 | Perguntas antes de agendar (pré-consulta) | não | sim (botão) | sim | `preconsulta`: 10 (`perguntas_*`, `criar_agendamento`, `aceitar_vaga`); 11; 24 |
 | "Não contatar" | não | sim | sim | `relacionamento`: 10 `nao_contatar` |
@@ -101,7 +101,7 @@ flowchart LR
 
 Desde a #79 (`sql/046`), **o servidor tem os preços num lugar só: a tabela `precos`**, lida pela `rx_preco_oficial`,
 pela `rx_taxa_implantacao` e pela `rx_precos`. O 20, o 24, a Central (04) e a trava de preço da prospecção (52) leem
-dela. O site mostra os preços em três páginas (`index.html`, `contratar.html` e o painel `autoedicao.html`); o
+dela. O site mostra os preços em três páginas (`index.html`, `contratar.html` e o painel `painel/`, em Conta › Plano e pagamento); o
 `verificar_site.mjs` do rxsync acusa quando uma delas difere da cópia oficial (`scripts/precos_oficiais.json` do site).
 Mudar um preço = um SQL novo que muda a `precos` + a cópia do site, no mesmo dia.
 
@@ -111,7 +111,7 @@ flowchart LR
   P --> W24[24 Preparar assinatura<br/>troca de plano]
   P --> C04[Central 04<br/>rx_preco_oficial]
   P --> W52[52 trava de preço]
-  OF[site: precos_oficiais.json] -. verificar_site .- CON[contratar.html, index.html<br/>e autoedicao.html]
+  OF[site: precos_oficiais.json] -. verificar_site .- CON[contratar.html, index.html<br/>e painel/]
   W20 & W24 --> CAD[(cadastro<br/>valor_mensal e valor_setup)]
   CAD --> W30[30 cria a cobrança]
   CAD --> W31[31 atualiza o Asaas]

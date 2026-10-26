@@ -1,9 +1,11 @@
 # Painel novo e o rebranding do front (DEC-156)
 
-[← Mapa](README.md) · [Painel antigo (`autoedicao.html`, hoje só a passagem)](painel.md) · [Plano completo (`docs/front/plano.md`)](../front/plano.md)
+[← Mapa](README.md) · [Painel: telas, ações e endpoints](painel.md) · [Plano completo (`docs/front/plano.md`)](../front/plano.md)
 
-O mapa do rebranding do front da RXSync. É a base da entrega 2 (o painel novo em `rxsync.com.br/painel/`) e das
-entregas seguintes (site, entrada e saída, Central, demonstração e e-mails). O plano, com as pesquisas, o andamento e o
+O mapa do rebranding do front da RXSync, **concluído em 26/10/2026** (as 5 entregas: o painel novo em
+`rxsync.com.br/painel/`, o site, a entrada e a saída, a Central, a demonstração e os e-mails; o que mudou em cada
+lugar está no [site.md](site.md), no [central-design.md](central-design.md) e no [clientes.md](clientes.md), "E-mails no
+visual novo"). O plano, com as pesquisas, o andamento e o
 "Fora do escopo", está no [`docs/front/plano.md`](../front/plano.md); esta página traz o que o código precisa seguir.
 
 - **Base:** `rxsync` 2393d79 e `rxsync-sistema` 08ca5f8 (25/10/2026), conferidos no código.
@@ -21,7 +23,7 @@ entregas seguintes (site, entrada e saída, Central, demonstração e e-mails). 
 - **Entrega 2 (26/10/2026):** o painel novo existe em `rxsync.com.br/painel/`, sem link de nenhum e-mail. As fontes ficam
   em `painel/fonte/` do `rxsync` e o `scripts/painel_montar.mjs` monta a página (`painel/index.html`) com a regra de
   segurança (CSP), como a Central. As cores e os tamanhos ficam só em `assets/ancora/tokens.css`, que a Central também
-  usa (a aparência dela não muda). O esqueleto em cinza foi aprovado em 26/10/2026 e a cor da P12 entrou no mesmo PR. Fotos
+  usa (a Central passou ao visual do Âncora na entrega 5). O esqueleto em cinza foi aprovado em 26/10/2026 e a cor da P12 entrou no mesmo PR. Fotos
   com a cor: [390 px](../front/fotos/entrega2-cor-390.png) e [1024 px](../front/fotos/entrega2-cor-1024.png) (em cinza:
   [390 px](../front/fotos/entrega2-cinza-390.png) e [1024 px](../front/fotos/entrega2-cinza-1024.png)).
 - **Como ficou (entrega 2):** no celular, a Agenda tem uma fileira de controles (a visão num seletor e, na Lista, o botão
@@ -84,11 +86,12 @@ WhatsApp.
 
 ## 2. Dicionário de nomes
 
-A mesma coisa com o mesmo nome em todo lugar (decisão 12). A coluna "Painel novo" é o nome que vale; as outras dizem
-onde o nome velho ainda aparece e quando muda. "Entrega 5" = muda no visual e no texto dos e-mails e da Central;
-"servidor" = só muda por SQL ou workflow (fica no "Fora do escopo" do plano, salvo os e-mails da entrega 5).
+A mesma coisa com o mesmo nome em todo lugar (decisão 12). A coluna "Painel novo" é o nome que vale; a coluna "Painel
+antigo" guarda o nome que ele usava (a busca do painel acha os dois); as outras dizem onde o nome ainda aparece. A
+Central passou aos nomes do painel na entrega 5; "servidor" = só muda por SQL ou workflow (fica no "Fora do escopo" do
+plano). Conferido no pente fino de 26/10/2026.
 
-| Coisa | Painel novo | Painel de hoje | Onboarding e contratação | Central | E-mails e avisos | Servidor (ação, campo) |
+| Coisa | Painel novo | Painel antigo | Onboarding e contratação | Central | E-mails e avisos | Servidor (ação, campo) |
 | --- | --- | --- | --- | --- | --- | --- |
 | A IA que atende os pacientes | **Assistente** | Assistente | "sua assistente" | Assistente (ficha › Cadastro) | "Sua assistente está no ar" | `cadastro.ativo`, workflow 10 |
 | A IA do dono (Gestão) | **Assistente de gestão** | Assistente de gestão; botão "Perguntar" | — | Assistente de gestão | "Assistente de gestão" | `assistente_dono_ativa`, workflow 13 |
@@ -98,9 +101,9 @@ onde o nome velho ainda aparece e quando muda. "Entrega 5" = muda no visual e no
 | Botão que abre o teste | **Testar a assistente** | Testar | — | — | — | 23 `testar`, `teste.html` |
 | Conversa de exemplo do site | **Teste a assistente agora** (mini teste) | — | — | Análise › Crescimento › Mini testes | Telegram (Vendas) | workflow 40, `mini_teste` |
 | Clínica interna da RXSync | **clínica de teste** | — | — | clínica de teste da cobrança | — | `interna` |
-| Lista de quem espera vaga | **Lista de espera** | Espera; "Fila de espera" (Funções) | — | Fila | — | `fila_espera`, `func_fila`, `agenda_fila` |
+| Lista de quem espera vaga | **Lista de espera** | Espera; "Fila de espera" (Funções) | — | Lista de espera | — | `fila_espera`, `func_fila`, `agenda_fila` |
 | Histórico de entradas no painel | **Acessos recentes** | Acessos recentes | — | **Acessos recentes** (era "Histórico do painel" até a entrega 5) | "Novo acesso ao painel" | `acessos_recentes`, `cliente_painel_historico` |
-| Oferecer horários colados | **Agrupar pacientes** | Agrupar pacientes | — | empilhamento | — | `func_empilhamento` |
+| Oferecer horários colados | **Agrupar pacientes** | Agrupar pacientes | — | Agrupar pacientes (era "Empilhamento" até a entrega 5) | — | `func_empilhamento` |
 | Marcar uma consulta pela equipe | **Nova consulta** | Nova (Agenda), Lançar consulta (Hoje) | — | — | — | `agenda_criar` |
 | Fechar um horário | **Bloquear horário** | escrever "BLOQUEIO" no Serviço | — | — | — | `agenda_criar` com `servico = BLOQUEIO` |
 | A equipe viu a consulta nova | **Vista** | Visto | — | — | — | `agenda_visto`, `agendamentos.visto` |
@@ -111,10 +114,10 @@ onde o nome velho ainda aparece e quando muda. "Entrega 5" = muda no visual e no
 | Cobrar o paciente | **Receber dos pacientes** (Agenda › Horários) | Pagamento (Horários) | — | — | "Agenda › Horários › Pagamento" (a busca acha "Pagamento") | `func_pagamento_link`, workflow 32 |
 | A assinatura da clínica com a RXSync | **Conta › Plano e pagamento** ("Sua assinatura RXSync") | Plano e pagamento | plano e ciclo | ficha › Cobrança | "Conta › Plano e pagamento" (e-mail do 23, desde a entrega 5; a resposta do 23 ao site ainda diz "aba Assinatura") | `assinatura_*` |
 | As funções ligáveis da assistente | **O que ela faz** | Funções da assistente | — | Plano e recursos › botões `func_*` | — | os `func_*` |
-| Agenda separada por médico | **Agenda por médico** | Agenda por médico | — | modo médicos | — | `func_medicos`, `rx_modo_medicos` |
-| Perguntas da pré-consulta | **Perguntas antes de agendar** | idem | — | pré-consulta | Termos: "pré-consulta" | `func_preconsulta`, `perguntas_preconsulta` |
-| Feriados (2 chaves hoje) | **Não atender em feriados** (um controle) | "Bloquear feriados" (Funções) e "Não atender" (Feriados) | — | — | — | `func_feriados` + `feriados_config` |
-| Lembretes (2 controles hoje) | **Lembretes de consulta** (um controle) | "Lembretes de consulta" (Funções) e os horários (Mensagens automáticas) | — | — | — | `func_lembretes` + `lembrete_horarios` |
+| Agenda separada por médico | **Agenda por médico** | Agenda por médico | — | Agenda por médico | — | `func_medicos`, `rx_modo_medicos` |
+| Perguntas da pré-consulta | **Perguntas antes de agendar** | idem | — | Perguntas antes de agendar (em Agregados, era "Pré-consulta" até a entrega 5) | Termos: "pré-consulta" | `func_preconsulta`, `perguntas_preconsulta` |
+| Feriados (2 chaves no banco) | **Não atender em feriados** (um controle, que grava as duas) | "Bloquear feriados" (Funções) e "Não atender" (Feriados) | — | — | — | `func_feriados` + `feriados_config` |
+| Lembretes (2 controles no banco) | **Lembretes de consulta** (um controle) | "Lembretes de consulta" (Funções) e os horários (Mensagens automáticas) | — | — | — | `func_lembretes` + `lembrete_horarios` |
 | Pausa pedida pela clínica | **Pausada** | Assistente pausada | — | Pausada (pelo painel) | — | 29 `assistente_pausar`, `pausa_painel_*` |
 | Parada por falta de pagamento | **Suspensa** | Assistente suspensa | — | Suspenso | "Assistente suspensa por falta de pagamento" | `status = 'Suspenso'` |
 | O perfil | **Conta** | Conta | — | — | "Conta › …" | — |
@@ -169,7 +172,7 @@ Todos saem pelo Resend. A entrega 5 muda só o visual (P12, onda 6) e o texto, c
 | 29 | Senha do painel criada (ou trocada) — (clínica) | criar ou trocar a senha | **sim** |
 | 29 | Novo acesso ao painel — (clínica) | entrada nova | — |
 | 29 | Acesso bloqueado num aparelho — (clínica) | lembrança copiada | — |
-| 29 | Convite para o painel da RXSync — (clínica) | Conta › Equipe › Convidar | **sim** ("Criar senha") |
+| 29 | Convite para o painel da RXSync — (clínica) | Conta › Pessoas › Equipe › Convidar | **sim** ("Criar senha") |
 | 29 | Confirme o cancelamento e a exclusão da conta — (clínica) | Cancelar e excluir a conta | — (leva ao `conta-excluir.html`) |
 | Central (04) | Encerramento da assinatura RXSync agendado | ficha › Ações › agendar o cancelamento | — |
 | 24, Central (04) | Cancelamento desfeito — RXSync | Desistir do cancelamento (painel) ou desfazer (Central) | — |
@@ -211,12 +214,12 @@ passo acontece; ⚠ marca um buraco e diz como o rebranding cobre (ou por que fi
 9. [Painel] Criar senha → código no e-mail → senha e aceite dos Termos → [Telegram] "criou a senha".
 10. [Painel] Hoje. ⚠ Hoje a tela abre vazia: o painel novo mostra "Primeiros passos" (seção 8), marcados pelo que o
     servidor já manda.
-11. (equipe) [Painel] Conta › Equipe › Convidar → [E-mail] convite → [Painel] Criar senha.
+11. (equipe) [Painel] Conta › Pessoas › Equipe › Convidar → [E-mail] convite → [Painel] Criar senha.
 
 **2. Dia a dia da clínica**
 
 - Equipe: abre pelo aparelho lembrado (ou e-mail, senha e código) → Hoje: as consultas de hoje e as novas → toca numa
-  consulta → paga, enviar link, remarcar, cancelar (abrir já marca como vista) → paciente ligou: Agenda › Nova
+  consulta → paga, enviar link, remarcar, cancelar (abrir já marca como vista) → paciente ligou: Agenda › + Nova consulta
   consulta (ou Bloquear horário) → Documentos e Lista de espera. ⚠ O momento mais importante (o paciente pede uma pessoa
   ou tem urgência) acontece fora das telas, no WhatsApp de avisos (S3).
 - Dono: Hoje (a assistente está no ar?) → [WhatsApp] resumo do dia (Gestão) → assistente de gestão no chat ou no
@@ -252,7 +255,7 @@ passo acontece; ⚠ marca um buraco e diz como o rebranding cobre (ou por que fi
 
 **5. Saída do cliente**
 
-- O dono pede: Conta › Baixar meus dados → Conta › Plano e pagamento › Cancelar e excluir a conta → [E-mail] link de 24
+- O dono pede: Conta › Dados e contrato › Baixar meus dados → Conta › Cancelar e excluir a conta (no fim) → [E-mail] link de 24
   horas → [conta-excluir] Confirmar. Mensal: segue 30 dias, com "Desistir do cancelamento"; anual: vira pedido. No dia:
   [E-mail] "Cancelamento concluído" → [Painel] 15 dias só para baixar e sair → (se pedir) [Central] Enviar conversas →
   dia 15, dados apagados.
@@ -279,7 +282,7 @@ passo acontece; ⚠ marca um buraco e diz como o rebranding cobre (ou por que fi
 | Mudar o horário de atendimento | dono | Agenda › Horários › Horários de atendimento › Salvar |
 | Mudar um preço | dono | Assistente › O que ela sabe › Valores › campo (salva ao sair) |
 | Ver os resultados do mês | dono | Hoje › Ver resultados |
-| Convidar alguém da equipe | dono | Conta › Equipe › Convidar |
+| Convidar alguém da equipe | dono | Conta › Pessoas › Equipe › Convidar |
 
 ## 6. As 120 ações
 
@@ -332,7 +335,7 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 38 | Excluir todas as canceladas | Agenda, filtro Cancelados | ação em lote → janela | 2 (quantidade no botão) | `agenda_excluir_cancelados` | equipe | rara |
 | 39 | Exportar para Google, Outlook ou iPhone | Agenda › ⋯ Mais | botão → arquivo | — | `agenda_listar` (o arquivo é montado no aparelho) | dono | rara |
 | 40 | Ver e excluir documentos | Agenda › Documentos | lista + excluir | excluir: 2 | `agenda_documentos`, `agenda_documento_excluir` | equipe | semanal |
-| 41 | Ver a lista de espera | Agenda › Espera | lista (só leitura) | — | `agenda_fila` | equipe | semanal |
+| 41 | Ver a lista de espera | Agenda › Lista de espera | lista (só leitura) | — | `agenda_fila` | equipe | semanal |
 | 42 | Editar a grade e salvar | Agenda › Horários › Horários de atendimento | editor · "Salvar" fixo | 1 | `agenda_grade_listar`, `agenda_grade_salvar` | dono | mensal |
 | 43 | Duração, intervalo, antecedência, janela | Agenda › Horários › Regras da agenda | números | salva ao sair | `salvar` | dono | rara |
 | 44 | Fuso horário | idem | lista → folha | salva na hora | `salvar` | dono | uma vez |
@@ -396,13 +399,13 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 102 | Pedir mudança de ciclo ou plano | idem | texto longo + Enviar | 1 | `assinatura_pedido` | só o dono | rara |
 | 103 | Desistir do cancelamento | idem (e cartão em Hoje) | botão | 1 | `assinatura_desistir` | só o dono | rara |
 | 104 | Cancelar e excluir a conta | Conta (fim, separado) | botão de perigo → janela → e-mail | 2 + e-mail | 29 `conta_exclusao_pedir` | só o dono | uma vez |
-| 105 | Ver o número / Reconectar (código na tela) | Conta › WhatsApp da clínica | leitura + botão (molde F) | 1 | 23 `status`, `qr` | Reconectar: só o dono | rara |
-| 106 | Contato e responsável técnico (7) | Conta › Contato e responsável técnico | campos | salva ao sair | `salvar` | dono (equipe vê travado) | rara |
-| 107 | Assistente de gestão (ligar, números, pode alterar, resumo, dias) | Conta › Assistente de gestão | liga/desliga + campos | 0 / salva ao sair | `salvar` | só o dono | uma vez |
-| 108 | Ver, convidar e remover pessoas | Conta › Equipe | lista + campo | convidar: 1; remover: 2 | 29 `equipe_listar`, `equipe_convidar`, `equipe_remover` | só o dono | rara |
-| 109 | Acessos recentes | Conta › Acessos recentes | lista | — | 29 `acessos_recentes` | só o dono | mensal |
-| 110 | Baixar agenda / pacientes | Conta › Baixar meus dados | 2 botões → arquivo | — | 29 `dados_exportar` | só o dono | rara |
-| 111 | Dados do contrato | Conta › Dados do contrato | leitura | — | `abrir` (`somenteLeitura`) | dono, equipe | rara |
+| 105 | Ver o número / Reconectar (código na tela) | Conta › Assinatura e WhatsApp › WhatsApp da clínica | leitura + botão (molde F) | 1 | 23 `status`, `qr` | Reconectar: só o dono | rara |
+| 106 | Contato e responsável técnico (7) | Conta › Dados e contrato › Contato e responsável técnico | campos | salva ao sair | `salvar` | dono (equipe vê travado) | rara |
+| 107 | Assistente de gestão (ligar, números, pode alterar, resumo, dias) | Conta › Pessoas › Assistente de gestão | liga/desliga + campos | 0 / salva ao sair | `salvar` | só o dono | uma vez |
+| 108 | Ver, convidar e remover pessoas | Conta › Pessoas › Equipe | lista + campo | convidar: 1; remover: 2 | 29 `equipe_listar`, `equipe_convidar`, `equipe_remover` | só o dono | rara |
+| 109 | Acessos recentes | Conta › Pessoas › Acessos recentes | lista | — | 29 `acessos_recentes` | só o dono | mensal |
+| 110 | Baixar agenda / pacientes | Conta › Dados e contrato › Baixar meus dados | 2 botões → arquivo | — | 29 `dados_exportar` | só o dono | rara |
+| 111 | Dados do contrato | Conta › Dados e contrato › Dados do contrato | leitura | — | `abrir` (`somenteLeitura`) | dono, equipe | rara |
 | 112 | Termos, Privacidade, Falar com a RXSync | Conta › Ajuda | links → página externa | — | — | dono, equipe | rara |
 | 113 | Sair | Conta (fim) | botão | 0 | 29 `sair` | dono, equipe | rara |
 | 114 | Abrir e fechar o chat | ícone no alto (só no Gestão) | ícone → ao lado ou tela cheia | — | 13 `/assistente-dono` | dono | diária (Gestão) |
@@ -542,7 +545,7 @@ de mim → o conteúdo → o resto → o que é perigoso, no fim.
 | Hoje | A | faixa de estado · primeiros passos (só no começo) · precisa de você (não pagas, não vistas, documentos) · consultas de hoje · amanhã em uma linha · 3 números do mês + "Ver resultados" | Hoje |
 | Agenda | B | visão (Dia, Semana) e data na mesma fileira · filtro por médico (só com médicos) · lista ou calendário · "+ Nova consulta" fixo · ⋯ Mais: Bloquear horário, Exportar, Canceladas | Agenda › Consultas |
 | Consulta | C (folha no celular) | paciente, hora e estado · Paga, Enviar link, Remarcar · dados, perguntas antes de agendar, observações · abrir no WhatsApp · Cancelar (no fim) | linha da agenda |
-| Agenda › Espera | B (visão da Agenda) | lista da fila | aba Espera |
+| Agenda › Lista de espera | B (visão da Agenda) | lista da fila | aba Espera |
 | Agenda › Documentos | B (visão da Agenda) | lista dos documentos | aba Documentos |
 | Agenda › Horários | D | Horários de atendimento · Regras da agenda · Médicos e tipos · Perguntas antes de agendar · Feriados · Receber dos pacientes · Integração e planilhas · Pedir ajuda para configurar | abas Horários e Integração |
 | Horários de atendimento | E | a grade, um dia por linha · "Salvar" fixo embaixo | parte da aba Horários |
@@ -597,7 +600,7 @@ com o computador como aparelho principal e a lista em tabela de largura total; a
 ```mermaid
 flowchart LR
   REC[recursos do abrir<br/>rx_recursos] --> DOC[documentos] --> FD[Leitura de fotos e PDFs] --> ADOC[Agenda › Documentos] --> HDOC[Hoje: documentos]
-  REC --> FIL[fila] --> FF[func_fila] --> AESP[Agenda › Espera]
+  REC --> FIL[fila] --> FF[func_fila] --> AESP[Agenda › Lista de espera]
   REC --> PES[pesquisa] --> PA[pesquisa_ativa] --> AV[Resultados › Avaliações]
   REC --> MED[médicos] --> FM[func_medicos + 1 médico ativo + Reservio desligado] --> MM[MODO MÉDICOS:<br/>grade por médico, médico obrigatório,<br/>filtro, tipos, paga no consultório]
   REC --> PRE[pré-consulta] --> FP[func_preconsulta] --> PER[Perguntas<br/>gerais ou por tipo]
@@ -744,7 +747,7 @@ para a entrada (estado "Sessão vencida"). O formato completo de cada resposta e
 | Hoje | `agenda_listar`, `agenda_documentos`, `indicadores` (os 3 números, depois) | consulta: `id`, `inicio`, `fim`, `nome_paciente`, `telefone_paciente`, `servico`, `observacoes`, `criado_por` (`ia` ou equipe), `visto`, `presenca_confirmada`, `pago_em`, `pago_origem`, `status`; documento: `recebido_em` |
 | Agenda | `agenda_listar` (`de`, `ate`; `nao_pagas`) | o mesmo da consulta, mais `medico_id`, `tipo_consulta_id`, `pagamento_link_enviado_em`, `origem_externa`, `no_externo`, `externo_plataforma`, `preconsulta` (as respostas), `paciente_id` |
 | Consulta | `agenda_criar`, `agenda_editar` (de novo, com o encaixe permitido, depois do erro "conflito" ou "fora da grade"), `agenda_pago`, `agenda_visto`, `agenda_pagamento_enviar`, `agenda_cancelar`, `agenda_excluir` | `ok`, `mensagem`, `pagamento.mensagem` (o resultado do envio do link) |
-| Agenda › Espera, Documentos | `agenda_fila`; `agenda_documentos`, `agenda_documento_excluir` | as linhas da fila; os documentos com `recebido_em` |
+| Agenda › Lista de espera, Documentos | `agenda_fila`; `agenda_documentos`, `agenda_documento_excluir` | as linhas da fila; os documentos com `recebido_em` |
 | Agenda › Horários (grade) | `agenda_grade_listar`, `agenda_grade_salvar` | a grade por dia (faixas de início e fim); o aviso do Reservio ou do modo médicos |
 | Médicos e tipos | `agenda_medicos_listar`, `agenda_medico_salvar`, `agenda_medico_ativo`, `agenda_medico_funcao`, `agenda_tipo_salvar`, `agenda_tipo_ativo`, `agenda_grade_medico_salvar` | `modo_medicos`, os médicos (ativo, `agendamento`, `paga_consultorio`), os tipos (nome, duração, retorno, link, `valor`) e a grade de cada médico |
 | Perguntas antes de agendar | `agenda_preconsulta_listar`, `agenda_pergunta_salvar`, `agenda_pergunta_ativo` | as perguntas (texto, vale para, obrigatória, ordem, ativa) |
@@ -756,8 +759,8 @@ para a entrada (estado "Sessão vencida"). O formato completo de cada resposta e
 | Assistente (estado) | 29 `assistente_pausar`, `assistente_retomar`; 23 `testar`, `whatsapp` | a pausa; o link do teste |
 | Resultados | `indicadores` (`dias`), `agenda_avaliacoes` | `conversas`, `tempo_resposta_seg`, `agendadas_ia`, `agendadas_manual`, `taxa_agendamento`, `canceladas`, `fila_entradas`, `vagas_repostas` (e os do período anterior); as avaliações (`pesquisa_nota`, `pesquisa_comentario`) |
 | Conta › Plano e pagamento | `assinatura_ver`, `assinatura_trocar_plano`, `assinatura_pagar_teste`, `assinatura_pedido`, `assinatura_desistir`; 29 `conta_exclusao_pedir` | `plano`, `plano_chave`, `valor`, `situacao`, `proximo_vencimento`, `cancelar_em`, `trial_fim`, as cobranças (`historico`, `abertas`) |
-| Conta › WhatsApp da clínica | 23 `status`, `qr` | a situação da conexão e o código (só na tela) |
-| Conta › Equipe, Acessos, Baixar dados | 29 `equipe_listar`, `equipe_convidar`, `equipe_remover`, `acessos_recentes`, `dados_exportar` (`parte`, `pagina`) | as pessoas; os 100 eventos (sem IP); as páginas de 2.000 linhas (o CSV é montado no aparelho) |
+| Conta › Assinatura e WhatsApp › WhatsApp da clínica | 23 `status`, `qr` | a situação da conexão e o código (só na tela) |
+| Conta › Pessoas (Equipe, Acessos recentes) e Dados e contrato (Baixar meus dados) | 29 `equipe_listar`, `equipe_convidar`, `equipe_remover`, `acessos_recentes`, `dados_exportar` (`parte`, `pagina`) | as pessoas; os 100 eventos (sem IP); as páginas de 2.000 linhas (o CSV é montado no aparelho) |
 | Chat | 13 `/assistente-dono` | o texto da resposta; depois, a página recarrega a agenda, a grade e os resultados |
 | Entrada | 29 `entrar`, `entrar_codigo`, `senha_pedir`, `senha_pedir_link`, `senha_nova`, `retomar`, `lembranca_usada`, `sair` | a sessão (`sessionStorage`) e a lembrança (`localStorage`); nada mais no navegador |
 
@@ -865,17 +868,20 @@ Só anotações.
 1. **"Atendendo só no teste" some ao recarregar.** O servidor não diz, ao abrir, que a assistente está no teste; a faixa
    só aparece depois de tocar em "Testar" (S1 no "Fora do escopo" do plano).
 2. **A FAQ do onboarding não muda depois** (S2). O painel novo reserva o lugar em Assistente › O que ela sabe.
-3. **Nomes velhos no servidor:** a "aba Assinatura" (23) e a "Central › Funil" (40 e 41) ficam até alguém mudar o
-   servidor (S7 e S8); a busca do painel novo acha "Assinatura" e leva a Conta › Plano e pagamento.
+3. **Nomes velhos no servidor:** a "aba Assinatura" na resposta do 23 ao site (o e-mail do 23 foi corrigido na
+   entrega 5) e a "Central › Funil" (40 e 41) ficam até alguém mudar o servidor (S7 e S8); a busca do painel novo acha
+   "Assinatura" e leva a Conta › Plano e pagamento.
 4. **Dois controles de feriados e de lembretes no banco.** A tela mostra um só e grava os dois (decisão 7); juntar no
    banco é S12.
 5. **Frequência estimada.** A coluna "Frequência" da seção 6 é estimativa; o piloto corrige.
 6. **A busca do painel novo é menor que a do plano:** acha telas, pacientes e consultas; os 74 campos e as ações ficam
    para depois (regra "nada novo").
-7. **Tamanho:** o painel novo tem 369 KB, abaixo dos 405 KB de hoje mas acima da meta "metade" (correção 7 do plano); o
+7. **Tamanho:** o painel novo tem 372 KB (26/10/2026; eram 369 KB na entrega 2), abaixo dos 405 KB do painel antigo mas acima da meta "metade" (correção 7 do plano); o
    `verificar_site.mjs` trava em 400 KB.
 8. **Piloto curto:** 30 minutos na clínica de teste, em vez de 1 a 2 semanas (decisão do Jean, 26/10/2026). O que a
    equipe estranhar no uso entra como ajuste num PR do painel; voltar atrás é reverter o PR da troca.
+9. **O endereço escrito nos e-mails** ainda é `rxsync.com.br/autoedicao.html` (o link leva ao painel novo pela
+   passagem); trocar o texto é servidor (S14 no "Fora do escopo" do plano).
 
 ## Decisões
 

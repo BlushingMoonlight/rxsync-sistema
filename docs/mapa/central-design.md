@@ -12,7 +12,7 @@ entra aqui no mesmo PR. Os fluxos (ações, banco, Telegram) ficam em [central.m
 - **Situação:** no ar (plano aprovado em 15/10/2026; página nova desde o `rxsync` depois do `sql/030`). Telas que entraram
   depois e seguem este sistema (N-44): Análise › **Métricas** (`tela_metricas`, DEC-146), o **assistente ao lado** (IA da
   Central, `tela_assistente`, DEC-145), Marketing › **Demonstrações** (`tela_demonstracoes`, DEC-125), a ficha ›
-  **Histórico do painel** e o **Enviar conversas** (DEC-131 e DEC-136).
+  **Acessos recentes** (antes "Histórico do painel") e o **Enviar conversas** (DEC-131 e DEC-136).
 
 ## Visual claro (entrega 5 do novo front, DEC-156)
 
@@ -150,7 +150,7 @@ semânticos. Contraste medido (WCAG 2.2 AA: 4,5:1 no texto, 3:1 em bordas e cont
 | Lista e tabela | linha de 60 px (iniciais, título, linha secundária, etiqueta); tabela larga rola dentro do quadro |
 | Etiqueta de situação | cor + ponto + palavra (nunca só cor) |
 | Aviso | atenção, perigo ou informação, com ícone e o que fazer |
-| Janela | até 520 px no centro; nível 2: antes/depois + Confirmar; nível 3: + nome da clínica |
+| Janela | até 540 px no centro; nível 2: antes/depois + Confirmar; nível 3: + nome da clínica |
 | Folha que sobe de baixo | a janela no celular: alça, botões empilhados, principal perto do polegar |
 | Mensagem rápida | 6 s, com "Desfazer" quando dá, `role="status"` |
 | Vazio, carregando, erro | o que vai aparecer; esqueleto com o formato do conteúdo; o que houve + "Tentar de novo" |
@@ -175,13 +175,13 @@ A lista de ações por nível está em [central.md](central.md) (Níveis de conf
 
 ## 6. Acessibilidade, temas e movimento
 
-- WCAG 2.2 AA: contraste medido (tabela acima), foco visível de 3 px, foco preso nas janelas (Esc fecha e o foco volta
+- WCAG 2.2 AA: contraste medido (a tabela do Âncora, [painel-novo.md](painel-novo.md), seção 11), foco visível de 3 px, foco preso nas janelas (Esc fecha e o foco volta
   ao botão de origem), alvos de 44 px (links do caminho também, desde a entrega 5).
 - Leitor de tela: landmarks, `aria-current`, `role="switch"`, `role="tablist"`, `role="alertdialog"` no nível 3,
   `role="status"` nas mensagens rápidas, gráficos com texto, título da página a cada troca de tela.
 - Claro ou escuro (Ajustes › Aparência), claro como padrão; o escuro só pela escolha (desde a entrega 5 do novo front).
   A escolha é um dos dois itens no `localStorage` (com a lembrança do aparelho, DEC-109).
-- "Reduzir movimento": sem animação de esqueleto, folha e toggle.
+- "Reduzir movimento": sem animação de folha e toggle (o esqueleto não anima desde a entrega 5); nada anima mais de 300 ms.
 - Zoom de 200% sem rolagem para o lado.
 
 ## 7. Segurança da página (não muda com o redesenho)

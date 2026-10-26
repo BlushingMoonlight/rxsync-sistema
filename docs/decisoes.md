@@ -88,7 +88,7 @@ correspondente.
 | [DEC-046](#dec-046) | Token do Chatwoot guardado no banco | vigente | #7 item 6 |
 | [DEC-052](#dec-052) | n8n fica no sslip.io | vigente | — |
 | [DEC-094](#dec-094) | Link de conexão do WhatsApp com prazo; limite no "reenviar" do painel | vigente (completada pela DEC-097: o código só antes do go-live) | — |
-| [DEC-097](#dec-097) | Entrada do painel com e-mail e senha; o link antigo para quando a clínica cria a senha | vigente (a equipe entra pela DEC-115) | — |
+| [DEC-097](#dec-097) | Entrada do painel com e-mail e senha; o link antigo para quando a clínica cria a senha | vigente (a equipe entra pela DEC-115; a página é o `/painel/` desde a DEC-156) | — |
 | [DEC-115](#dec-115) | Equipe no painel: até 3 pessoas, e o que só o dono faz, conferido no banco | vigente (completada pela DEC-119) | — |
 | [DEC-100](#dec-100) | Reservio só sincroniza clínica ativa | vigente | #68 |
 | [DEC-101](#dec-101) | Sem checagem pública de e-mail na contratação | vigente | #70 |
@@ -131,7 +131,7 @@ correspondente.
 | [DEC-111](#dec-111) | Página inicial só com promessas que têm prova (auditoria de 20/10/2026) | vigente | — |
 | [DEC-112](#dec-112) | Google Analytics e chat do site só depois do aceite | vigente | — |
 | [DEC-117](#dec-117) | Site: SEO, fonte no próprio site, página inicial nova, cartões dos planos (#78) e Política v16 | vigente (no ar desde o rxsync#66) | #78 |
-| [DEC-156](#dec-156) | Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor | vigente | — |
+| [DEC-156](#dec-156) | Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor | vigente (concluída em 26/10/2026) | — |
 | **Central RXSync** | | | |
 | [DEC-053](#dec-053) | Central RXSync: o que é, o que fica fora, fases e prazos | vigente | — |
 | [DEC-054](#dec-054) | Entrada na Central: senha + código do app Senhas, primeiro acesso pelo Telegram | substituída por DEC-062 | — |
@@ -179,7 +179,7 @@ correspondente.
 | [DEC-098](#dec-098) | Revisar conversas e "Sugerir melhorias" da prospecção, com a chave travada até o balanceamento assinado | vigente | — |
 | [DEC-110](#dec-110) | Prompt da prospecção com a implantação de R$ 999 e a regra do teste grátis | vigente | — |
 | [DEC-124](#dec-124) | Busca de leads a cada 30 segundos, uma rodada por vez e no máximo 1 alerta por hora com o banco fora | vigente | — |
-| [DEC-125](#dec-125) | Demonstração por link: uma demonstração genérica com o nome da clínica, o uso registrado e o Telegram com a clínica | vigente | — |
+| [DEC-125](#dec-125) | Demonstração por link: uma demonstração genérica com o nome da clínica, o uso registrado e o Telegram com a clínica | vigente (visual pela DEC-156) | — |
 | [DEC-126](#dec-126) | Demonstração: manual, fluxogramas e tutorial saem de uma fonte só (`manual.js`); o uso do manual vai como "escopo" | vigente | — |
 | [DEC-127](#dec-127) | Demonstração: IA do paciente, IA da central e consumo de IA, simulados e com as regras fixas | vigente | — |
 | [DEC-128](#dec-128) | Formulário do site da AVX pelo workflow 41: só no Telegram (categoria avx), com os dados, fora do banco e da Central | vigente | — |
@@ -995,7 +995,7 @@ Onde foi parar cada código usado antes deste registro.
 - **Descartado:** e-mail em massa, lembretes de 30 e 45 dias e corte no dia 60 (são só 2 clínicas, avisadas
   pessoalmente); a tela "escolha a clínica" para o e-mail repetido; senha sem código no aparelho novo; passkey no painel
   (fica para depois; o Face ID é da Central, DEC-095); manter o `conectar.html` depois do go-live.
-- **Situação:** vigente. Completa a DEC-094 (o código só antes do go-live) e muda os links da DEC-065 (sem token).
+- **Situação:** vigente. Desde a DEC-156 (entrega 3, 26/10/2026), a entrada é a do painel novo (`/painel/`); o `autoedicao.html` só leva para lá, com o mesmo `?t=`. Completa a DEC-094 (o código só antes do go-live) e muda os links da DEC-065 (sem token).
 - **Código antigo:** —
 - **Origem:** plano de login revisado pelo Claude do chat e aprovado pelo Jean, 17/10/2026 (Tarefa 2; respostas 2, 7, 8
   e 9), e o Lote B simplificado pelo Jean, 18/10/2026.
@@ -2380,7 +2380,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Por quê:** cadastrar um médico "só para testar" mudava a agenda da IA na hora, contra a regra "função nova entra
   desligada" (DEC-012); a coluna existia desde o `sql/010`, mas nada a lia.
 - **Descartado:** aceitar o comportamento de antes e tirar `func_medicos` do 24 e do 26 (opção b da #77).
-- **Situação:** vigente.
+- **Situação:** vigente. No painel novo (DEC-156), a chave fica no alto de Agenda › Horários › Médicos e tipos (e aparece em Assistente › O que ela faz).
 - **Código antigo:** #77.
 - **Origem:** decisão do Jean de 18/10/2026 (opção a da #77).
 - **Mapa:** [painel](mapa/painel.md), [atendimento](mapa/atendimento.md), [planos](mapa/planos.md), [banco](mapa/banco.md)
@@ -2639,7 +2639,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Por quê:** auditoria da página inicial de 20/10/2026 e o pacote final.
 - **Descartado:** tirar "acompanhamento de orçamentos" do site e manter nos Termos (criaria outra diferença); manter
   os Termos antigos com o Google Fonts.
-- **Situação:** vigente; no ar desde o rxsync#66.
+- **Situação:** vigente; no ar desde o rxsync#66. O visual do site passou ao Âncora na DEC-156 (entrega 4: Figtree só nos títulos, Inter no resto).
 - **Código antigo:** —
 - **Origem:** pacote final de 20/10/2026 (perguntas 9 a 13; ajustes 4 e 5).
 - **Mapa:** [site](mapa/site.md), [planos](mapa/planos.md)
@@ -2913,7 +2913,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   WhatsApp; prévia do WhatsApp com o nome da clínica (o site é estático e não monta a prévia por link); o nome do médico
   no Telegram; botão "Chamar no WhatsApp agora" na demonstração; logo da clínica; consentimento como base legal (o
   médico ainda não é cliente e a demonstração não depende dele aceitar nada).
-- **Situação:** vigente. Banco e workflows no `sql/056` (workflow 43, #171); a aba da Central no `rxsync` #68; a demonstração
+- **Situação:** vigente. A entrada, a central da demo, o escopo e o manual passaram ao visual do Âncora pela DEC-156 (entrega 5); o app do paciente não mudou. Banco e workflows no `sql/056` (workflow 43, #171); a aba da Central no `rxsync` #68; a demonstração
   (`demo/clinica/`) e a Política v17 no `rxsync` #69; a `demo_politica_v17` liga no `sql/057`, depois da v17 no ar. A
   `demo_links` continua desligada até o Jean ligar pela Central (nível 2).
 - **Código antigo:** —
@@ -3218,7 +3218,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Descartado:** só o dono pausar (decisão do Jean: dono e equipe, com registro); o painel retomar qualquer pausa (uma
   suspensão por falta de pagamento ou um pedido à Central seriam desfeitos pelo painel); mostrar o IP ao dono (dado de
   quem entrou, inclusive da equipe, sem necessidade para a clínica).
-- **Situação:** vigente. Completa a DEC-065 (situação pela Central) e a DEC-115 (equipe).
+- **Situação:** vigente. Pela DEC-156, a tela da Central se chama "Acessos recentes" (era "Histórico do painel"), como no painel (Conta › Pessoas › Acessos recentes). Completa a DEC-065 (situação pela Central) e a DEC-115 (equipe).
 - **Código antigo:** —
 - **Origem:** #183 e #184 (achados N-11 e N-14 do catálogo de 22/10); respostas do Jean de 22/10/2026 (pergunta 15 e
   ajuste N-11 da segunda mensagem). PR 1 de 22/10/2026.
@@ -3713,11 +3713,11 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   CRM, financeiro e marketing; o chat num balão flutuante ou numa aba própria (fica um ícone no alto, como na Central);
   a conversa com uma clínica real antes do design (o Jean aceitou o risco; o piloto faz esse papel); os valores escuros
   da P2 (passam na WCAG e falham no APCA); a barra "Salvar · Descartar" da P13 nas páginas de ajuste.
-- **Situação:** vigente. Muda o visual da DEC-068 (fonte, cor principal, menu lateral claro, cantos, aparência sem
-  "automático"); as seções da Central, a navegação, os níveis de confirmação (DEC-066) e a CSP continuam.
+- **Situação:** vigente; **concluída em 26/10/2026** (as 5 entregas e os 9 PRs: #198; rxsync#81 e #199; rxsync#82 e #200; rxsync#83 e #201; rxsync#84 e #202). No caminho, duas mudanças do Jean registradas no `plano.md`: o piloto foi de 30 minutos na clínica de teste, sem as 1 a 2 semanas (26/10/2026), e entrou a identidade em todas as páginas (ícones, `theme-color` e prévia). Muda o visual da DEC-068 (fonte, cor principal, menu lateral claro, cantos, aparência sem
+  "automático"); as seções da Central, a navegação, os níveis de confirmação (DEC-066) e a CSP continuam. Ajusta, sem mudar a regra delas: a DEC-097 (a página da entrada é o `/painel/`), a DEC-103 (o lugar da chave "Agenda por médico"), a DEC-117 e a DEC-125 (o visual do site e da demonstração) e a DEC-136 (a tela da Central passa a "Acessos recentes").
 - **Código antigo:** —
 - **Origem:** plano do novo front, versão 7 (25/10/2026), guardado em `docs/front/plano.md` no PR da entrega 1.
-- **Mapa:** [painel novo](mapa/painel-novo.md), [painel](mapa/painel.md), [Central: sistema de design](mapa/central-design.md)
+- **Mapa:** [painel novo](mapa/painel-novo.md), [painel](mapa/painel.md), [Central: sistema de design](mapa/central-design.md), [site](mapa/site.md), [clientes](mapa/clientes.md) (e-mails)
 
 ---
 

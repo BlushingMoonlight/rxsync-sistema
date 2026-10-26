@@ -138,7 +138,8 @@ Fornecedores comuns a várias operações:
 
 ## C9. Uso do painel e suporte
 
-- **Titulares:** usuários do painel da clínica (por enquanto, só o dono, DEC-097).
+- **Titulares:** usuários do painel da clínica (`/painel/` desde a DEC-156): o dono e até 3 pessoas da equipe que ele
+  convida (DEC-097 e DEC-115).
 - **Dados:** Política v13: e-mail de acesso, resumo da senha (bcrypt), códigos de confirmação (só bcrypt, 10 minutos),
   sessões e aparelhos lembrados (só SHA-256), registro das entradas (entradas, erradas, bloqueios, IP, aparelho e
   navegador), aceite dos Termos v5 ao criar a senha (IP e navegador), ações realizadas, solicitações de suporte, avisos

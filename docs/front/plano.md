@@ -33,6 +33,8 @@ Uma entrega por sessão do Claude Code, nesta ordem. A sessão marca a entrega a
   - [x] os e-mails no visual da P12 (onda 6): os do n8n (20 a 25, 30 e 31) no próprio workflow e os do banco (04 e 29) pela moldura do `sql/064`; só visual e texto (o e-mail do 23 deixa de citar a "aba Assinatura", S7); os links continuam no `autoedicao.html`, que leva ao `/painel/`; o `verificar.mjs` confere todo e-mail
   - [x] entrega 5: identidade da Central (`theme-color` e manifest brancos), da demonstração (ícones, `theme-color` e a `previa.png` refeita) e o logo dos e-mails (`assets/email/rxsync-email.png`); o `verificar_site.mjs` e o `site_identidade.mjs` conferem
 
+**Pente fino depois do rebranding (26/10/2026):** documentos, mapa, catálogo, decisões e os textos do site conferidos com o que está no ar; relatório em [`docs/auditorias/2026-10-26-pente-fino-rebranding.md`](../auditorias/2026-10-26-pente-fino-rebranding.md).
+
 **Plano concluído em 26/10/2026.** As 5 entregas e os 9 PRs estão feitos. O que sobra está em "Fora do escopo", logo abaixo: não é pendência, são coisas que precisam de servidor, de uma conta do Jean ou de uma decisão de negócio.
 
 ### Identidade em todas as páginas
@@ -67,6 +69,7 @@ Não é pendência nem Issue: são coisas que precisam de servidor (n8n, banco) 
 | S11 | Cartões com "Confirmar" no chat do assistente de gestão e o workflow 13 dizer o que mudou | Ações do painel; O chat com a IA | a confirmação continua sendo responder "sim"; depois, a tela recarrega a agenda |
 | S12 | Juntar as duas chaves de feriados (`func_feriados` e o "Não atender" de Feriados) numa coluna só | Ações do painel (58) | a tela mostra um controle só, que grava as duas (decisão 7) |
 | S13 | Desfazer o cancelamento de uma consulta | Ações do painel | "Cancelar" é nível 2, com o aviso de que a vaga vai para a lista de espera |
+| S14 | O endereço escrito em alguns e-mails ainda é `rxsync.com.br/autoedicao.html` (o link funciona: a página leva ao `/painel/`) | Pente fino de 26/10/2026 | o e-mail leva ao painel novo pela passagem; trocar o texto pelo `rxsync.com.br/painel/` muda os workflows 23, 24 e 31 e as funções de e-mail do banco (`sql/042`, `051`, `059` e `060`), com SQL novo |
 
 **Depois (opcional), por ser recurso novo** (regra "Rebranding, não recurso novo"): a busca por ações e campos (a lupa do painel novo acha telas, pacientes e as consultas carregadas, sem os 74 campos nem as ações), o "próximo horário livre", as estimativas de horas poupadas e de receita em Resultados e o arrastar para remarcar (decisão 9).
 
@@ -88,6 +91,7 @@ Conferido no código na entrega 1 (`rxsync` 2393d79 e `rxsync-sistema` 08ca5f8).
 8. **"Agenda por médico" (entrega 2):** a chave fica no alto de Agenda › Horários › Médicos e tipos (seção 6, ação 46); em Assistente › O que ela faz, ela aparece na lista "Em outro lugar", com o estado e o caminho. O teste `painel_agenda_medico.mjs` confere ali.
 9. **E-mails do banco (entrega 5):** os e-mails da Central (workflow 04) e do painel (workflow 29) não são montados no n8n, e sim no banco (`rx_central_email`, `sql/029`, e `rx_painel_email`, `sql/042`, com os corpos em funções dos `sql/042` e `051`). Para mudar só o visual, o `sql/064` troca as duas molduras (com a `rx_email_visual`, que muda as cores e faz o botão em tabela sem tocar no texto); nenhuma função com o texto foi copiada.
 10. **Aparência da Central (entrega 5):** era "Automática, Clara ou Escura" (a automática seguia o aparelho); ficou "Clara ou Escura", com a clara de padrão (P12, item 15). Quem tinha guardado "Escura" continua na escura.
+11. **Testes do painel (pente fino de 26/10/2026):** são 11 `painel_*` (os 9 do painel antigo com seletores novos, o `painel_p1.mjs` da entrega 2 e o `painel_troca.mjs` da entrega 3), no Chrome e no motor do Safari; o plano fala em "os 9 testes" porque era o número antes do painel novo.
 
 
 
