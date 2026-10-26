@@ -14,8 +14,14 @@ entregas seguintes (site, entrada e saída, Central, demonstração e e-mails). 
 - **Entrega 2 (26/10/2026):** o painel novo existe em `rxsync.com.br/painel/`, sem link de nenhum e-mail. As fontes ficam
   em `painel/fonte/` do `rxsync` e o `scripts/painel_montar.mjs` monta a página (`painel/index.html`) com a regra de
   segurança (CSP), como a Central. As cores e os tamanhos ficam só em `assets/ancora/tokens.css`, que a Central também
-  usa (a aparência dela não muda). O primeiro commit é em cinza (`painel/fonte/00_cinza.css`); a cor entra depois do
-  "aprovado". Fotos: [390 px](../front/fotos/entrega2-cinza-390.png) e [1024 px](../front/fotos/entrega2-cinza-1024.png).
+  usa (a aparência dela não muda). O esqueleto em cinza foi aprovado em 26/10/2026 e a cor da P12 entrou no mesmo PR. Fotos
+  com a cor: [390 px](../front/fotos/entrega2-cor-390.png) e [1024 px](../front/fotos/entrega2-cor-1024.png) (em cinza:
+  [390 px](../front/fotos/entrega2-cinza-390.png) e [1024 px](../front/fotos/entrega2-cinza-1024.png)).
+- **Como ficou (entrega 2):** no celular, a Agenda tem uma fileira de controles (a visão num seletor e, na Lista, o botão
+  "Filtro: …" que abre uma folha, com o médico na agenda por médico; a data vai embaixo, como texto). No iPad deitado e no
+  computador, Conta e Assistente mostram a própria tela de entrada como menu de assuntos à esquerda e a página aberta à
+  direita (na entrada da área, abre o primeiro assunto: Plano e pagamento, ou WhatsApp da clínica para a equipe, e Sua
+  clínica). Lista e consulta lado a lado: a lista com 360 px.
 
 **Índice:** 1. Mapa do produto · 2. Dicionário de nomes · 3. Caminhos que o servidor cita · 4. Os e-mails ·
 5. As 5 jornadas de quem usa · 6. As 120 ações · 7. Manual de montagem · 8. Estados da tela · 9. Arquitetura e moldes ·
@@ -833,9 +839,9 @@ O `autoedicao.html` aberto no tamanho de um iPhone (390 px), com o n8n simulado 
 | Fileiras de controles antes da primeira consulta (Agenda) | 4 (a agenda começa a 360 px de 844) | 1 |
 | Cores soltas no arquivo | 43 | só as das tabelas da seção 11 |
 
-**Painel novo, em cinza (entrega 2, medido pelos testes):** 0 alvo abaixo de 44 px, 0 texto abaixo de 12 px e 0
+**Painel novo (entrega 2, com a cor, medido pelos testes):** 0 alvo abaixo de 44 px, 0 texto abaixo de 12 px e 0
 contraste abaixo de 4,5:1 nas 42 telas (`painel_p1.mjs`, no Chrome e no Safari); sem rolagem para o lado em 360 e 320
-px; 369 KB (103 KB comprimido), em 15 arquivos de fonte; nenhuma cor solta fora do `tokens.css`; 27 de 27 testes de
+px; 369 KB (102 KB comprimido), em 15 arquivos de fonte; nenhuma cor solta fora do `tokens.css`; 27 de 27 testes de
 tela passam, e os 10 do painel também no Safari.
 
 **Como medir no piloto (entrega 3):** (1) falhas automáticas (contraste, alvos, textos pequenos, cores fora da lista):
