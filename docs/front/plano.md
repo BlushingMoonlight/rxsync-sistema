@@ -13,13 +13,30 @@ Partes, nesta ordem: Plano · Pente fino · Jornadas · Telas · Ações do pain
 Uma entrega por sessão do Claude Code, nesta ordem. A sessão marca a entrega aqui, dentro do PR do `rxsync-sistema`.
 
 - [x] **Entrega 1 · Documentos** (PR 1, `rxsync-sistema`): este arquivo, o [`docs/mapa/painel-novo.md`](../mapa/painel-novo.md), a [DEC-156](../decisoes.md#dec-156) e as correções do mapa (`painel.md`, `jornadas.md`, `central-design.md`, `site.md`, `funcionalidades.md` e o README do mapa). Feita em 25/10/2026 (PR #198).
-- [ ] **Entrega 2 · Painel novo** (PR 2 no `rxsync` + PR 3 do mapa aqui). Primeiro commit em cinza; a cor só depois do "aprovado" do Jean no PR.
+- [x] **Entrega 2 · Painel novo** (PR 2 no `rxsync` + PR 3 do mapa aqui). Primeiro commit em cinza; a cor só depois do "aprovado" do Jean no PR. Feita em 26/10/2026 (rxsync#81 e #199).
   - [x] painel inteiro em `/painel/` (montado de `painel/fonte/`), o arquivo único `assets/ancora/tokens.css`, os 9 testes `painel_*` com seletores novos, o `painel_p1.mjs` (regras da P1 em 42 telas), tudo também no Safari, e o limite de tamanho no `verificar_site.mjs` (rxsync#81 e #199, abertos em 26/10/2026; fotos em [`docs/front/fotos/`](fotos/))
   - [x] esqueleto em cinza aprovado pelo Jean (26/10/2026), com 7 ajustes no mesmo PR: Agenda com uma fileira de controles no celular, números do Hoje sem "(Chatwoot)", valor embaixo do título no celular, lista de 360 px ao lado da consulta, singular e plural certos, sem rótulo solto acima dos botões de cancelar, e Conta e Assistente com assuntos à esquerda no iPad deitado e no computador
   - [x] cor e marca (P12): sai o `00_cinza.css`; fotos novas em [`docs/front/fotos/`](fotos/)
-- [ ] **Entrega 3 · Piloto e troca** (PR 4 no `rxsync` + PR 5 do mapa), depois de 1 a 2 semanas de uso na clínica de teste.
+- [ ] **Entrega 3 · Piloto e troca** (PR 4 no `rxsync` + PR 5 do mapa: rxsync#82 e #200). **Decisão do Jean (26/10/2026): o piloto foi feito no mesmo dia, em 30 minutos, na clínica de teste, sem as 1 a 2 semanas de uso; nada foi estranhado.** O risco fica aceito: voltar atrás continua sendo reverter o PR 4.
+  - [x] piloto (30 minutos, 26/10/2026), sem ajustes pedidos
+  - [x] a troca: o `autoedicao.html` vira a página mínima que leva para `/painel/`, com o mesmo `?t=` e o mesmo `#`; os links do site vão direto para `/painel/`
+  - [x] "O que mudou no painel" (Conta › Ajuda e a busca): onde ficou cada coisa (risco "a equipe se perder na troca")
+  - [x] entrega 3: identidade do painel: favicon nos tamanhos certos, `theme-color` branco e um manifest próprio ("RXSync", ícone e cores do Âncora) para "Adicionar à Tela de Início"; o `verificar_site.mjs` trava sem favicon ou sem `theme-color`
 - [ ] **Entrega 4 · Parte pública** (PR 6 no `rxsync` + PR 7 do mapa).
+  - [ ] entrega 4: identidade das páginas públicas (lista em "Identidade em todas as páginas", logo abaixo)
 - [ ] **Entrega 5 · Parte interna e e-mails** (PR 8 no `rxsync` + PR 9 aqui, com a cópia nova do n8n pedida antes). No PR 9, este plano fica "concluído".
+  - [ ] entrega 5: identidade da Central, da demonstração e dos e-mails (lista em "Identidade em todas as páginas")
+
+### Identidade em todas as páginas
+
+Faltou no plano e entrou em 26/10/2026, a pedido do Jean. O logo não muda; muda como ele aparece na aba, na Tela de Início e na prévia de um link.
+
+| Entrega | O que entra |
+| --- | --- |
+| 3 | O painel com favicon nos tamanhos certos, `theme-color` branco e um manifest próprio (nome "RXSync", ícone e cores do Âncora) para "Adicionar à Tela de Início", como a Central. |
+| 4 | Todas as páginas públicas (`index`, `contratar`, `onboarding`, `conectar`, `teste`, `conta-excluir`, `privacidade` e os Termos v1 a v7) com favicon, apple-touch-icon e `theme-color` branco; prévia de compartilhamento (`og:title`, `og:description`, `og:image` e `twitter`) em todas elas; a imagem `og-rxsync.png` refeita no visual novo (1200×630, fundo branco, logo, frase principal, sem degradê nem verde do WhatsApp); o favicon gerado do logo em 32, 180 e 512 px com nome certo; uma página 404 no visual novo. |
+| 5 | A Central com `theme-color` e o manifest em branco; a prévia da demonstração refeita no mesmo estilo; o logo dos e-mails no padrão. |
+| Todas | O `verificar_site.mjs` trava se alguma página ficar sem favicon ou sem `theme-color`, ou se uma página pública ficar sem a prévia (cada entrega acrescenta as páginas dela à conferência). |
 
 ## Fora do escopo
 
@@ -97,9 +114,9 @@ Oct 25, 2026 · @Jean
 | --- | --- | --- | --- |
 | **1. Documentos** | PR 1 (`rxsync-sistema`) | Este documento como `docs/front/plano.md`, com a lista "Andamento" e a seção "Fora do escopo" (servidor e decisões de negócio, já listadas na aba Pente fino); `docs/mapa/painel-novo.md` (texto no fim desta aba); a DEC do rebranding; as correções velhas do mapa. Só documento | Merge |
 | **2. Painel novo** | PR 2 (`rxsync`) + PR 3 (mapa) | O painel inteiro em `/painel/` com os 8 moldes e as cores da P12; um arquivo único de cores e tamanhos; testes no Safari; regras da P1 como teste automático; limite de tamanho; os 9 testes `painel_*` só com seletores novos. **Primeiro commit em cinza**: o Claude Code põe as fotos no PR e só segue para a cor depois do seu "aprovado". O `autoedicao.html` não muda; as clínicas não veem nada | Aprova o cinza no PR; depois Merge do PR 2 e do PR 3 |
-| **3. Piloto e troca** | PR 4 (`rxsync`) + PR 5 (mapa) | Depois de 1 a 2 semanas de uso: **todos** os ajustes do piloto e a troca (o `autoedicao.html` vira a página mínima que leva para `/painel/`, com o mesmo `?t=`) | Usa `rxsync.com.br/painel/` na clínica de teste e manda numa mensagem só o que estranhou; depois Merge dos dois no mesmo dia |
-| **4. Parte pública** | PR 6 (`rxsync`) + PR 7 (mapa) | Site (início, planos, privacidade, termos) e o pacote de SEO da P8 que não precisa de conta nova; entrada e saída da clínica (contratar, onboarding, conectar, teste da assistente, excluir a conta) no molde F | Merge |
-| **5. Parte interna e e-mails** | PR 8 (`rxsync`) + PR 9 (`rxsync-sistema`: mapa e e-mails) | Central (visual claro, mesmos nomes do painel, seções iguais); demonstração por link (entrada, central da demo, escopo, manual; o app do paciente não muda); os e-mails do n8n só no visual e no texto, com a cópia nova do n8n pedida antes. No PR 9, o `plano.md` fica "concluído" | Merge |
+| **3. Piloto e troca** | PR 4 (`rxsync`) + PR 5 (mapa) | Depois do piloto (feito em 30 minutos em 26/10/2026, decisão do Jean; antes, 1 a 2 semanas): **todos** os ajustes do piloto e a troca (o `autoedicao.html` vira a página mínima que leva para `/painel/`, com o mesmo `?t=`); a identidade do painel (favicon, `theme-color`, manifest) | Usa `rxsync.com.br/painel/` na clínica de teste e manda numa mensagem só o que estranhou; depois Merge dos dois no mesmo dia |
+| **4. Parte pública** | PR 6 (`rxsync`) + PR 7 (mapa) | Site (início, planos, privacidade, termos) e o pacote de SEO da P8 que não precisa de conta nova; entrada e saída da clínica (contratar, onboarding, conectar, teste da assistente, excluir a conta) no molde F; a identidade de todas as páginas públicas (favicon, `theme-color`, prévia de compartilhamento, `og-rxsync.png` nova e a página 404) | Merge |
+| **5. Parte interna e e-mails** | PR 8 (`rxsync`) + PR 9 (`rxsync-sistema`: mapa e e-mails) | Central (visual claro, mesmos nomes do painel, seções iguais); demonstração por link (entrada, central da demo, escopo, manual; o app do paciente não muda); os e-mails do n8n só no visual e no texto, com a cópia nova do n8n pedida antes; a identidade da Central (`theme-color` e manifest em branco), a prévia da demonstração e o logo dos e-mails. No PR 9, o `plano.md` fica "concluído" | Merge |
 
 **Fim:** depois do PR 9 o rebranding está terminado. O único resto é a seção "Fora do escopo", que não é pendência: são coisas que precisam de servidor ou de decisão de negócio e que o Jean decidiu deixar de fora. Em toda entrega com tela valem os moldes da aba Telas, as cores e regras da P12 e as medidas da aba Pente fino como comparação.
 
@@ -220,7 +237,7 @@ São cinco fases e duas aprovações do Jean. A pesquisa agora vem antes da arqu
 | 2. Pesquisa | As referências com o que copiar e os 7 princípios (seção Pesquisa) | Feitas as 13 pesquisas (aba Pesquisas) |
 | 3. Arquitetura | As 10 a 15 tarefas principais passo a passo, os menus, onde fica cada ação e a tabela "estado × tela" | Cada tarefa do dia a dia em até 3 toques; Jean aprova o esqueleto clicável em cinza no iPhone e no iPad |
 | 4. Painel novo | O painel montado de `painel/fonte/` com o Âncora, publicado em `/painel/`, testado com o n8n simulado do `testes_tela.mjs`. Componentes novos só os que faltam: agenda dia e semana, folha da consulta, formulário longo, faixa de estado, cartão de recurso de outro plano | Os testes conferem ação por ação; Jean aprova no iPad e no celular |
-| 5. Piloto e troca | A clínica de teste da RXSync e o Jean usam `/painel/` por 1 a 2 semanas; depois o `autoedicao.html` passa a levar para `/painel/` | Nenhuma reclamação de "não acho X" sem resposta |
+| 5. Piloto e troca | A clínica de teste da RXSync e o Jean usam `/painel/` (o piloto foi de 30 minutos, em 26/10/2026, decisão do Jean; o plano previa 1 a 2 semanas); depois o `autoedicao.html` passa a levar para `/painel/` | Nenhuma reclamação de "não acho X" sem resposta |
 
 **De onde vem a frequência (novo).** A segunda revisão sugeriu contar as ações no `painel_registro`. Ele guarda mesmo o nome de cada ação e o aparelho, mas hoje são só duas clínicas e poucos dias de uso, e ler isso exigiria uma consulta que o Jean não roda pelo iPad. Então o Claude Code estima a frequência pelas jornadas, pelo código e pelas medidas da aba Pente fino, e o piloto corrige. O Jean não precisa levantar nada.
 
@@ -380,7 +397,7 @@ A faixa no alto mostra um estado por vez, nesta ordem: sem conexão › fim ou s
 1. **Escopo: rebranding de tudo**, em ondas, não tudo de uma vez: painel, site (landing, planos, SEO), entrada e saída da clínica, Central, demonstração por link e e-mails. O painel é a onda 1 (tabela "As ondas" acima).
 2. **O Âncora vira o sistema único**, com o ajuste de cara fintech dentro dele.
 3. **Nomes:** "Assistente" (a dos pacientes), "Assistente de gestão" (como está) e "Assistente da Central".
-4. **Piloto: a clínica de teste da RXSync.**
+4. **Piloto: a clínica de teste da RXSync.** Feito em 26/10/2026, em 30 minutos, sem as 1 a 2 semanas (decisão do Jean).
 5. **Nada novo:** é rebranding do que existe, na totalidade; no máximo botões ou organizações simples. O que passa disso fica marcado como "depois" (regra nova em "Regras que não mudam").
 6. **Pacientes no Essencial: 3 abas**, como recomendado, desde que não fique difícil de usar (o benefício aparece uma vez em Hoje e na busca; o piloto confere).
 7. **Feriados e lembretes:** um controle só na tela.

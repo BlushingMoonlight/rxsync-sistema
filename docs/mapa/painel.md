@@ -8,10 +8,12 @@ DEC-097, a entrada é com **e-mail + senha + código no e-mail** (workflow 29); 
 cabeçalho `x-rxsync-origem`; a clínica é descoberta pela sessão (ou, na transição, pelo token do link antigo
 `?t=<token_autoedicao>`) na `rx_painel_token`, nunca por um dado do navegador.
 
-**Painel novo (DEC-156):** o redesenho do painel (`/painel/`, entrega 2 do plano do novo front) parte desta página. A
-arquitetura, os moldes, o dicionário de nomes e a tabela das 120 ações no lugar novo estão em
-[painel-novo.md](painel-novo.md). Enquanto a troca não acontece (entrega 3), esta página continua descrevendo o
-`autoedicao.html`.
+**Painel novo (DEC-156): a troca foi feita na entrega 3 (26/10/2026).** O painel das clínicas agora é o `/painel/`
+([painel-novo.md](painel-novo.md): telas, moldes, nomes e as 120 ações no lugar novo). O `autoedicao.html` virou a
+página de passagem: leva para `/painel/` com o mesmo `?t=` e o mesmo `#` (os e-mails, os favoritos e o atalho na Tela
+de Início continuam abrindo; `#agenda/integracao` e `#pacientes/editar` chegam ao lugar novo). Os endpoints, as ações e
+o contrato com o servidor desta página continuam valendo, iguais, no painel novo; os nomes das telas daqui são os do
+painel antigo.
 
 | Endpoint | Workflow | Usado em |
 |---|---|---|
