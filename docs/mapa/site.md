@@ -168,6 +168,21 @@ flowchart LR
   Organização e de Software já estavam como a P8 pede; o `robots.txt` e o `sitemap.xml` também. A verificação no Google
   Search Console e no Bing precisa de uma conta do Jean (ficou fora desta entrega; ver "Fora do escopo" do plano).
 
+### Entrega 5: a Central e a demonstração por link
+
+- **Central (`central/`):** visual claro do Âncora, com os nomes do painel (detalhes em `central-design.md`); `theme-color`
+  e manifest brancos, os ícones de `assets/icones/`; a Figtree e a pasta `central/fontes/` saíram.
+- **Demonstração (`demo/clinica/`):** a entrada, a central da demo, o escopo e o manual carregam o `comum/ancora.css`
+  depois do estilo da página: branco e neutro, Inter até 600, cantos de 8 e 12 px, sem vidro nem sombra de cartão, a
+  faixa da demonstração (no alto) clara, e o escuro só pelo botão do tema. A cor da clínica continua sendo o acento,
+  porque a demonstração mostra a marca da clínica. O app do paciente (`app/`) não carrega esse arquivo e não mudou.
+  As 4 páginas têm os ícones e o `theme-color` branco; a entrada tem a prévia refeita (`comum/previa.png`, 1200×630,
+  fundo branco, logo, a frase e o desenho do app, sem sombra) e as linhas `twitter:*`.
+- **Logo dos e-mails:** `assets/email/rxsync-email.png` (96 px, fundo branco), usado por todos os e-mails (ver
+  `clientes.md`, "E-mails no visual novo"). O PR do site entra antes do PR dos e-mails.
+- **Conferência:** o `verificar_site.mjs` acrescenta a Central e as 4 páginas da demonstração à identidade (e a prévia
+  da entrada da demonstração); o `site_identidade.mjs` abre as 5 e confere que os ícones carregam, sem bloqueio.
+
 ## Regra de segurança do navegador (CSP) de cada página (PR C da #191, DEC-152)
 
 Toda página publicada tem a regra; o `verificar_site.mjs` recusa página sem ela. A regra mora no `scripts/csp.mjs` do

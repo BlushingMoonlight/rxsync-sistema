@@ -97,7 +97,7 @@ Essencial (DEC-102).
 | 3.07 | O que só o dono faz | Conferido no banco (`rx_painel_acao_nivel`, `rx_painel_pode`) | 12, 23, 24, 29, 32 | — | todos | ✅ | DEC-115 |
 | 3.08 | Baixar meus dados | Agenda e pacientes em CSV, páginas de 2.000 | 29 `dados_exportar` | dono | todos | ✅ (também nos 15 dias do fim do contrato) | DEC-114, DEC-131 |
 | 3.09 | Sair (e esquecer o aparelho) | — | 29 `sair` | dono, equipe | todos | ✅ | — |
-| 3.10 | Registro das ações do painel | Só o nome da ação, quem, IP; 12 meses | `painel_registro` (`rx_painel_acao`) | — | todos | ✅ (o dono vê em Conta › Acessos recentes; a RXSync, na ficha › Histórico do painel, 3.62) | #102 (fechada) |
+| 3.10 | Registro das ações do painel | Só o nome da ação, quem, IP; 12 meses | `painel_registro` (`rx_painel_acao`) | — | todos | ✅ (o dono vê em Conta › Acessos recentes; a RXSync, na ficha › Acessos recentes, antes "Histórico do painel", 3.62) | #102 (fechada) |
 
 **Hoje e Agenda** (workflow 24, salvo indicação)
 
@@ -261,7 +261,7 @@ Essencial (DEC-102).
 | 6.18 | Análise › Agregados de pacientes | Contagens e médias por clínica | `agregados` | Jean | — | ⏸️ (só por SQL, depois do jurídico) | DEC-057 |
 | 6.19 | Administração › Registro | 300 últimos eventos | `registro` | Jean | — | ✅ | — |
 | 6.20 | Administração › API (Enterprise) | Chaves, uso de 7 dias | `chaves_api` | Jean | — | ✅ | — |
-| 6.21 | Ajustes da Central | Liga/desliga num toque, sinal de vida, aparência | `config`, `ligar_chave` | Jean | — | ✅ | DEC-066, DEC-087 |
+| 6.21 | Ajustes da Central | Liga/desliga num toque, sinal de vida, aparência (Clara, o padrão, ou Escura, desde a entrega 5 do novo front, DEC-156) | `config`, `ligar_chave` | Jean | — | ✅ | DEC-066, DEC-087 |
 
 **Edições da clínica** (nível entre parênteses, DEC-066)
 
@@ -416,7 +416,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 | 9.03 | Chatwoot | Caixas, conversas, notas, relatórios, widget do site | 03 (chat do site e contatos antigos), 10, 11, 13, 14, 23, 24, 25, 28, 31 | "Chatwoot - Bot", "Chatwoot - Admin", `chatwoot_token` no banco; webhook assinado | ✅ | DEC-019, DEC-046, DEC-119 · #94 |
 | 9.04 | Evolution API | Instâncias, QR, estado, avisos pelo WhatsApp da clínica, prospecção | 05, 10, 12, 13, 23, 25, 31, 54 (51 e 52 com o token da instância) | chave geral "Evolution API" (também senha do `/notificar`) | ✅ | DEC-071 · #94 |
 | 9.05 | OpenAI | IA dos pacientes, assistente de gestão, IA da Central, Whisper, documentos, mini teste, prospecção | 06, 10, 13, 40, 52, 53 | "OpenAI account" (uma chave para tudo) | ✅ | DEC-075 · #161 (W-01: chave separada para o site?) |
-| 9.06 | Resend | E-mails (comprovante, links, avisos, códigos do painel) e e-mail recebido (lido no Resend; o Telegram recebe só "Chegou e-mail de alguém @dominio", DEC-154) | 20 a 25, 29, 30, 31, 04, 01; webhook `/email-recebido` | credencial "Resend"; o webhook confere a assinatura svix no banco (DEC-138; recusa depois do J-40) | ✅ / 🟡 | #167 (J-40) |
+| 9.06 | Resend | E-mails (comprovante, links, avisos, códigos do painel; no visual da P12 desde a entrega 5, DEC-156) e e-mail recebido (lido no Resend; o Telegram recebe só "Chegou e-mail de alguém @dominio", DEC-154) | 20 a 25, 29, 30, 31, 04, 01; webhook `/email-recebido` | credencial "Resend"; o webhook confere a assinatura svix no banco (DEC-138; recusa depois do J-40) | ✅ / 🟡 | #167 (J-40) |
 | 9.07 | Telegram | Avisos internos por categoria e o código da Central | 01, 02, 04 | "Telegram account" (uma credencial, um chat) | ✅ | DEC-062 · #94, #179 |
 | 9.08 | Reservio | Agenda externa | 12 | token da clínica cifrado no banco | 🔘 | DEC-100, DEC-116 · #94 |
 | 9.09 | Google (Analytics) | Medição do site | site | — (com aceite) | ✅ | DEC-112 |

@@ -447,6 +447,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `rx_aceite_imutavel` | Gatilho que impede mudar ou apagar `aceites_registro` | 029 | gatilho |
 | `rx_central_niveis`, `rx_central_nivel`, `rx_central_conferir_nivel` | Níveis de confirmação da Central (DEC-066): a tabela de níveis, o nível de uma ação e a conferência (Confirmar ou nome da clínica) | 030 | `rx_central` |
 | `rx_central_cliente`, `rx_central_campos`, `rx_central_validar`, `rx_central_limite_campo`, `rx_central_pode_limitar`, `rx_central_mascara`, `rx_central_email`, `rx_central_linha_tempo`, `rx_central_ficha_completa`, `rx_central_ficha_sensivel`, `rx_central_desfaziveis` | Aba Clientes da Central (fase 4): edições, validação (as mesmas regras do 24), ficha completa e sensível, e-mail à clínica | 029 | `rx_central` |
+| `rx_email_moldura`, `rx_email_visual` | A moldura dos e-mails do banco no visual da P12 (600 px, Arial, fundo branco, logo em PNG) e a troca das cores e do botão (vira tabela), sem mudar o texto (DEC-156, entrega 5). A `rx_central_email` e a `rx_painel_email` usam a moldura desde o `sql/064` | 064 | 04, 29 |
 | `rx_central_dia`, `rx_central_valor`, `rx_central_nome` e outras de apoio | Data em dois formatos (#86), valor em reais, nome da clínica, sorteio, resumo, bloqueio, sessão | 027 | funções da Central |
 
 | `rx_central_prosp` e `rx_prosp_*` (32 funções) | Prospecção (DEC-069 a DEC-079): telas e edições da Central, travas (`rx_prosp_travas`), conferência e revisão automática (`rx_prosp_validar`), versões, números e a fila do 54, resumo HMAC do "não contatar". Lista em [marketing](marketing.md) | 031 (a `rx_central_prosp` vale a do 032) | `rx_central`, 54 |
@@ -584,3 +585,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-147](../decisoes.md#dec-147) · Ficha da clínica: a pausa feita pelo painel e os envios das conversas; "fora da saúde" no filtro e no lote dos públicos
 - [DEC-148](../decisoes.md#dec-148) · Entre os workflows, um código de uso único pedido ao banco; a IA nunca escolhe a clínica; sai a entrada "ações" do 13
 - [DEC-150](../decisoes.md#dec-150) · Termos v7 no banco antes do site: a chave `termos_v7` (nível 3, data gravada uma vez) e as duas regras (contrato novo × quem já é cliente)
+- [DEC-156](../decisoes.md#dec-156) · Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor (`sql/064`: a moldura dos e-mails do banco)

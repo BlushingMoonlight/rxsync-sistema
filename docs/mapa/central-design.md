@@ -14,6 +14,35 @@ entra aqui no mesmo PR. Os fluxos (ações, banco, Telegram) ficam em [central.m
   Central, `tela_assistente`, DEC-145), Marketing › **Demonstrações** (`tela_demonstracoes`, DEC-125), a ficha ›
   **Histórico do painel** e o **Enviar conversas** (DEC-131 e DEC-136).
 
+## Visual claro (entrega 5 do novo front, DEC-156)
+
+Desde 26/10/2026 a Central usa o Âncora do painel (P12; cores e medidas em [`painel-novo.md`](painel-novo.md), seção 11).
+A organização das seções (abaixo) não mudou. O que mudou:
+
+- **Cores e tamanhos:** vêm do `assets/ancora/tokens.css` (o mesmo arquivo do painel), que o `central_montar.mjs` põe
+  antes do estilo da Central; o `central/fonte/estilo.css` só aponta os nomes próprios da Central para os do Âncora.
+  A tabela da seção 3 fica como histórico do visual de antes.
+- **Claro:** menu lateral, trilho e barra de baixo brancos (fundo 2, borda), o selecionado na marca suave com a barra de
+  3 px; cabeçalho sem vidro; cartão sem sombra; a marca (petróleo `#0A5148`) só no botão principal, no link, no foco e
+  no selecionado; o verde só para "deu certo"; aviso de informação neutro.
+- **Letra:** Inter em tudo, pesos 400 a 600, rótulos sem maiúsculas, nada abaixo de 12 px; a Figtree saiu da Central
+  (a pasta `central/fontes/` foi apagada).
+- **Aparência:** "Clara" (o padrão) ou "Escura"; o aparelho em modo escuro não muda a Central (sai o "Automática").
+- **Movimento:** até 300 ms; o ponto do "Pensando…" do assistente não pisca (a frase e o relógio dizem o que acontece);
+  o esqueleto não tem brilho.
+- **Caminho no alto:** links de 44 px, e o nome da clínica encurta com "…" sem cobrir o resto.
+- **Nomes do painel:** ficha › **Acessos recentes** (era "Histórico do painel"), **Agrupar pacientes** (era
+  "Empilhamento") e, em Agregados, **Perguntas antes de agendar** (era "Pré-consulta").
+- **Singular e plural certos**, como no painel (`pl(n, 'falha', 'falhas')`): sai o "2 falha(s)", "1 integração(ões)",
+  "vez(es)"; o `verificar_site.mjs` trava se um texto da Central voltar a ter "(s)", "(es)", "(ões)" ou "(ns)".
+- **Logo:** no alto do menu lateral, do trilho, da barra de cima do celular e da entrada, o ícone do logo
+  (`assets/icones/rxsync-192.png`, 32 px) no lugar do quadrado "RX" (revisão do PR do site).
+- **Identidade:** `theme-color` e manifest brancos, ícones de `assets/icones/` (favicon de 32 e 512, Tela de Início de
+  180 e o manifest com 192 e 512).
+- **Conferência:** o `verificar_site.mjs` passa as regras da P12 também no estilo da Central (peso, sombra, Figtree,
+  degradê e vidro, escuro só por escolha, "Reduzir movimento", números de largura fixa) e a identidade (com o
+  manifest); o `central_acoes.mjs` confere que, com o aparelho no escuro, a Central continua clara.
+
 ## 1. Seções (arquitetura de informação)
 
 ```mermaid
@@ -81,7 +110,9 @@ flowchart LR
 | Página | endereço | Só a tela, o código da clínica e a aba (`#clientes/CLI-009/cobranca`); nunca dado pessoal. |
 | Barra de cima | caminho | Cada parte é um link de pelo menos 32 px; no celular, vira "voltar" + título. |
 
-## 3. Tokens
+## 3. Tokens (até a entrega 5; histórico)
+
+O visual de antes de 26/10/2026. Hoje valem as cores do Âncora (seção "Visual claro", no alto).
 
 São 3 camadas: primitivos → semânticos → componentes. Os componentes usam só os semânticos; o modo escuro troca só os
 semânticos. Contraste medido (WCAG 2.2 AA: 4,5:1 no texto, 3:1 em bordas e controles).
@@ -145,10 +176,11 @@ A lista de ações por nível está em [central.md](central.md) (Níveis de conf
 ## 6. Acessibilidade, temas e movimento
 
 - WCAG 2.2 AA: contraste medido (tabela acima), foco visível de 3 px, foco preso nas janelas (Esc fecha e o foco volta
-  ao botão de origem), alvos de 44 px (links do caminho: 32 px).
+  ao botão de origem), alvos de 44 px (links do caminho também, desde a entrega 5).
 - Leitor de tela: landmarks, `aria-current`, `role="switch"`, `role="tablist"`, `role="alertdialog"` no nível 3,
   `role="status"` nas mensagens rápidas, gráficos com texto, título da página a cada troca de tela.
-- Claro, escuro ou automático (Ajustes › Aparência). A escolha é o único item no `localStorage` (DEC-068).
+- Claro ou escuro (Ajustes › Aparência), claro como padrão; o escuro só pela escolha (desde a entrega 5 do novo front).
+  A escolha é um dos dois itens no `localStorage` (com a lembrança do aparelho, DEC-109).
 - "Reduzir movimento": sem animação de esqueleto, folha e toggle.
 - Zoom de 200% sem rolagem para o lado.
 

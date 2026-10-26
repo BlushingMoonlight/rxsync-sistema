@@ -99,7 +99,7 @@ onde o nome velho ainda aparece e quando muda. "Entrega 5" = muda no visual e no
 | Conversa de exemplo do site | **Teste a assistente agora** (mini teste) | — | — | Análise › Crescimento › Mini testes | Telegram (Vendas) | workflow 40, `mini_teste` |
 | Clínica interna da RXSync | **clínica de teste** | — | — | clínica de teste da cobrança | — | `interna` |
 | Lista de quem espera vaga | **Lista de espera** | Espera; "Fila de espera" (Funções) | — | Fila | — | `fila_espera`, `func_fila`, `agenda_fila` |
-| Histórico de entradas no painel | **Acessos recentes** | Acessos recentes | — | Histórico do painel → **Acessos recentes** (entrega 5) | "Novo acesso ao painel" | `acessos_recentes`, `cliente_painel_historico` |
+| Histórico de entradas no painel | **Acessos recentes** | Acessos recentes | — | **Acessos recentes** (era "Histórico do painel" até a entrega 5) | "Novo acesso ao painel" | `acessos_recentes`, `cliente_painel_historico` |
 | Oferecer horários colados | **Agrupar pacientes** | Agrupar pacientes | — | empilhamento | — | `func_empilhamento` |
 | Marcar uma consulta pela equipe | **Nova consulta** | Nova (Agenda), Lançar consulta (Hoje) | — | — | — | `agenda_criar` |
 | Fechar um horário | **Bloquear horário** | escrever "BLOQUEIO" no Serviço | — | — | — | `agenda_criar` com `servico = BLOQUEIO` |
@@ -109,7 +109,7 @@ onde o nome velho ainda aparece e quando muda. "Entrega 5" = muda no visual e no
 | A grade da semana | **Horários de atendimento** | Dias e horários de atendimento | grade de horários | grade | — | `grade_horarios`, `agenda_grade_*` |
 | O horário que ela informa | **Horário de funcionamento** (campo) | Horário de funcionamento | idem | — | — | `horario_funcionamento` |
 | Cobrar o paciente | **Receber dos pacientes** (Agenda › Horários) | Pagamento (Horários) | — | — | "Agenda › Horários › Pagamento" (a busca acha "Pagamento") | `func_pagamento_link`, workflow 32 |
-| A assinatura da clínica com a RXSync | **Conta › Plano e pagamento** ("Sua assinatura RXSync") | Plano e pagamento | plano e ciclo | ficha › Cobrança | "aba Assinatura" (23, nome velho: servidor) | `assinatura_*` |
+| A assinatura da clínica com a RXSync | **Conta › Plano e pagamento** ("Sua assinatura RXSync") | Plano e pagamento | plano e ciclo | ficha › Cobrança | "Conta › Plano e pagamento" (e-mail do 23, desde a entrega 5; a resposta do 23 ao site ainda diz "aba Assinatura") | `assinatura_*` |
 | As funções ligáveis da assistente | **O que ela faz** | Funções da assistente | — | Plano e recursos › botões `func_*` | — | os `func_*` |
 | Agenda separada por médico | **Agenda por médico** | Agenda por médico | — | modo médicos | — | `func_medicos`, `rx_modo_medicos` |
 | Perguntas da pré-consulta | **Perguntas antes de agendar** | idem | — | pré-consulta | Termos: "pré-consulta" | `func_preconsulta`, `perguntas_preconsulta` |
@@ -140,7 +140,7 @@ o lugar muda, a busca acha o nome antigo.
 | Agenda › Documentos | 13 | Agenda, visão Documentos |
 | Assistente › Mensagens automáticas | 24 | Assistente › Como ela fala › Mensagens automáticas |
 | Assistente › Informações extras | 10 | Assistente › O que ela sabe › Informações extras |
-| "aba Assinatura" | 23 (e-mail e resposta) | não existe: o nome certo é Conta › Plano e pagamento ("Fora do escopo", S7) |
+| "aba Assinatura" | 23 (só a resposta ao site; o e-mail foi corrigido na entrega 5) | não existe: o nome certo é Conta › Plano e pagamento ("Fora do escopo", S7) |
 | "Central › Funil" | 40, 41 (Telegram) | não é do painel: na Central é Análise › Crescimento ("Fora do escopo", S8) |
 
 O endereço `autoedicao.html` continua respondendo, com o `?t=` do link antigo: 7 e-mails levam a ele (seção 4). Desde a
@@ -162,7 +162,7 @@ Todos saem pelo Resend. A entrega 5 muda só o visual (P12, onda 6) e o texto, c
 | 21 | Falta pouco para a sua assistente ir ao ar | link do onboarding | — |
 | 22 | Último passo — conectar o WhatsApp do (clínica) | onboarding recebido | — |
 | 24, Central (04) | Seu link para conectar o WhatsApp — RXSync | link de conexão novo (antes do go-live) | — |
-| 23 | Sua assistente está no ar — (clínica) | go-live | **sim** ("Entrar no painel"; cita a "aba Assinatura" no teste) |
+| 23 | Sua assistente está no ar — (clínica) | go-live | **sim** ("Entrar no painel"; no teste, cita Conta › Plano e pagamento desde a entrega 5) |
 | 23 | Seu ambiente de teste está pronto — (clínica) | teste grátis no ar | — |
 | 24 | Como entrar no painel da sua assistente | `reenviar` (sem uso pela página) | **sim** |
 | 29 | Código para entrar no painel — (clínica) | entrar, criar ou trocar a senha | — |
@@ -189,7 +189,8 @@ Todos saem pelo Resend. A entrega 5 muda só o visual (P12, onda 6) e o texto, c
 
 Regras da onda 6 (P12): fonte do sistema (Arial ou Helvetica), cores escritas em cada elemento, 600 px de largura,
 fundo branco, logo em PNG, botão feito com tabela na cor da marca `#0A5148`, corpo de 16 px, sem SVG, sombra ou fundo
-escuro. Hoje os e-mails usam o verde `#059669` nos links.
+escuro. Feito na entrega 5 (26/10/2026): os e-mails do n8n no próprio workflow e os do banco pela moldura do
+`sql/064`; o logo é o `assets/email/rxsync-email.png` do site; o `verificar.mjs` confere (ver `clientes.md`).
 
 ## 5. As 5 jornadas de quem usa
 
