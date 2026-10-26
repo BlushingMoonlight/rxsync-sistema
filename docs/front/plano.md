@@ -14,6 +14,7 @@ Uma entrega por sessão do Claude Code, nesta ordem. A sessão marca a entrega a
 
 - [x] **Entrega 1 · Documentos** (PR 1, `rxsync-sistema`): este arquivo, o [`docs/mapa/painel-novo.md`](../mapa/painel-novo.md), a [DEC-156](../decisoes.md#dec-156) e as correções do mapa (`painel.md`, `jornadas.md`, `central-design.md`, `site.md`, `funcionalidades.md` e o README do mapa). Feita em 25/10/2026 (PR #198).
 - [ ] **Entrega 2 · Painel novo** (PR 2 no `rxsync` + PR 3 do mapa aqui). Primeiro commit em cinza; a cor só depois do "aprovado" do Jean no PR.
+  - [x] painel inteiro em `/painel/` (montado de `painel/fonte/`), o arquivo único `assets/ancora/tokens.css`, os 9 testes `painel_*` com seletores novos, o `painel_p1.mjs` (regras da P1 em 42 telas), tudo também no Safari, e o limite de tamanho no `verificar_site.mjs` (PR 2 e PR 3 abertos em 26/10/2026; fotos em [`docs/front/fotos/`](fotos/))
   - [ ] esqueleto em cinza aprovado pelo Jean (iPhone e iPad)
   - [ ] cor e marca (P12)
 - [ ] **Entrega 3 · Piloto e troca** (PR 4 no `rxsync` + PR 5 do mapa), depois de 1 a 2 semanas de uso na clínica de teste.
@@ -56,6 +57,8 @@ Conferido no código na entrega 1 (`rxsync` 2393d79 e `rxsync-sistema` 08ca5f8).
 4. **Páginas do site:** são 9 páginas e 7 versões dos Termos (v1 a v7), 16 no total; o README do mapa dizia 13 com v1 a v6.
 5. **Os 7 e-mails que levam ao `autoedicao.html`** (nenhum leva mais o `?t=`, DEC-097): "Sua assistente está no ar" (23), "Como entrar no painel da sua assistente" (24), "Senha do painel criada" e o convite da equipe (29), "Como entrar no Painel RXSync" e "Acessos ao Painel RXSync encerrados" (Central) e "Cancelamento concluído" (31). Lista completa dos e-mails no `painel-novo.md`, seção 4.
 6. **Os 74 campos e as 120 ações** conferem com o `autoedicao.html` (o `CAMPOS` tem 74 itens em 13 grupos; cada ação do servidor da tabela "Ações do painel" é chamada pela página).
+7. **Tamanho do painel novo (entrega 2):** 369 KB (103 KB comprimido), em 15 arquivos de fonte (`painel/fonte/`) montados numa página só. A meta "metade dos 405 KB" não coube: os textos das 120 ações e dos 74 campos ficam, e o site não tem etapa de compactação. O `verificar_site.mjs` trava em 400 KB (o painel não pode ficar maior que o de hoje).
+8. **"Agenda por médico" (entrega 2):** a chave fica no alto de Agenda › Horários › Médicos e tipos (seção 6, ação 46); em Assistente › O que ela faz, ela aparece na lista "Em outro lugar", com o estado e o caminho. O teste `painel_agenda_medico.mjs` confere ali.
 
 
 
