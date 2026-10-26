@@ -22,7 +22,7 @@ Uma entrega por sessão do Claude Code, nesta ordem. A sessão marca a entrega a
   - [x] a troca: o `autoedicao.html` vira a página mínima que leva para `/painel/`, com o mesmo `?t=` e o mesmo `#`; os links do site vão direto para `/painel/`
   - [x] "O que mudou no painel" (Conta › Ajuda e a busca): onde ficou cada coisa (risco "a equipe se perder na troca")
   - [x] entrega 3: identidade do painel: favicon nos tamanhos certos, `theme-color` branco e um manifest próprio ("RXSync", ícone e cores do Âncora) para "Adicionar à Tela de Início"; o `verificar_site.mjs` trava sem favicon ou sem `theme-color`
-- [ ] **Entrega 4 · Parte pública** (PR 6 no `rxsync` + PR 7 do mapa).
+- [ ] **Entrega 4 · Parte pública** (PR 6 no `rxsync` + PR 7 do mapa: rxsync#83 e #201).
   - [x] site no Âncora: página inicial, privacidade e Termos v7 (o texto dos documentos não muda), com `assets/ancora/site.css` ligando as páginas aos tokens
   - [x] entrada e saída no molde F: contratar (Plano › Quem vamos atender › Faturamento › Termos › Confira suas respostas › concluído) e onboarding (7 etapas, a última é Confira suas respostas); conectar, teste e excluir a conta no mesmo visual
   - [x] SEO da P8 sem conta nova: título, descrição, preços, perguntas e dados estruturados já estavam como a P8 pede (conferido); a verificação no Search Console e no Bing precisa da conta do Jean (em "Fora do escopo", "Precisa de uma conta do Jean")
