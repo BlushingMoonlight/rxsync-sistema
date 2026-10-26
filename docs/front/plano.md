@@ -14,7 +14,7 @@ Uma entrega por sessão do Claude Code, nesta ordem. A sessão marca a entrega a
 
 - [x] **Entrega 1 · Documentos** (PR 1, `rxsync-sistema`): este arquivo, o [`docs/mapa/painel-novo.md`](../mapa/painel-novo.md), a [DEC-156](../decisoes.md#dec-156) e as correções do mapa (`painel.md`, `jornadas.md`, `central-design.md`, `site.md`, `funcionalidades.md` e o README do mapa). Feita em 25/10/2026 (PR #198).
 - [ ] **Entrega 2 · Painel novo** (PR 2 no `rxsync` + PR 3 do mapa aqui). Primeiro commit em cinza; a cor só depois do "aprovado" do Jean no PR.
-  - [x] painel inteiro em `/painel/` (montado de `painel/fonte/`), o arquivo único `assets/ancora/tokens.css`, os 9 testes `painel_*` com seletores novos, o `painel_p1.mjs` (regras da P1 em 42 telas), tudo também no Safari, e o limite de tamanho no `verificar_site.mjs` (PR 2 e PR 3 abertos em 26/10/2026; fotos em [`docs/front/fotos/`](fotos/))
+  - [x] painel inteiro em `/painel/` (montado de `painel/fonte/`), o arquivo único `assets/ancora/tokens.css`, os 9 testes `painel_*` com seletores novos, o `painel_p1.mjs` (regras da P1 em 42 telas), tudo também no Safari, e o limite de tamanho no `verificar_site.mjs` (rxsync#81 e #199, abertos em 26/10/2026; fotos em [`docs/front/fotos/`](fotos/))
   - [ ] esqueleto em cinza aprovado pelo Jean (iPhone e iPad)
   - [ ] cor e marca (P12)
 - [ ] **Entrega 3 · Piloto e troca** (PR 4 no `rxsync` + PR 5 do mapa), depois de 1 a 2 semanas de uso na clínica de teste.
