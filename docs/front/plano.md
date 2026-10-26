@@ -21,11 +21,11 @@ Uma entrega por sessão do Claude Code, nesta ordem. A sessão marca a entrega a
   - [x] piloto (30 minutos, 26/10/2026), sem ajustes pedidos
   - [x] a troca: o `autoedicao.html` vira a página mínima que leva para `/painel/`, com o mesmo `?t=` e o mesmo `#`; os links do site vão direto para `/painel/`
   - [x] "O que mudou no painel" (Conta › Ajuda e a busca): onde ficou cada coisa (risco "a equipe se perder na troca")
-  - [x] identidade do painel: favicon nos tamanhos certos, `theme-color` branco e um manifest próprio ("RXSync", ícone e cores do Âncora) para "Adicionar à Tela de Início"; o `verificar_site.mjs` trava sem favicon ou sem `theme-color`
+  - [x] entrega 3: identidade do painel: favicon nos tamanhos certos, `theme-color` branco e um manifest próprio ("RXSync", ícone e cores do Âncora) para "Adicionar à Tela de Início"; o `verificar_site.mjs` trava sem favicon ou sem `theme-color`
 - [ ] **Entrega 4 · Parte pública** (PR 6 no `rxsync` + PR 7 do mapa).
-  - [ ] identidade das páginas públicas (lista em "Identidade em todas as páginas", logo abaixo)
+  - [ ] entrega 4: identidade das páginas públicas (lista em "Identidade em todas as páginas", logo abaixo)
 - [ ] **Entrega 5 · Parte interna e e-mails** (PR 8 no `rxsync` + PR 9 aqui, com a cópia nova do n8n pedida antes). No PR 9, este plano fica "concluído".
-  - [ ] identidade da Central, da demonstração e dos e-mails (lista em "Identidade em todas as páginas")
+  - [ ] entrega 5: identidade da Central, da demonstração e dos e-mails (lista em "Identidade em todas as páginas")
 
 ### Identidade em todas as páginas
 
