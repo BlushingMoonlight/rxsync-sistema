@@ -1,0 +1,44 @@
+{
+  "_sobre": "Workflow 24, ação agenda_cancelar (S4, sql/075): motivo \\\"o paciente pediu\\\"; um texto de \\\"outro\\\" que veio junto é ignorado. Esperado: cancelada, motivo paciente, sem texto. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql)",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_cancelar",
+        "token": "PAGESSENCIALPAGESSENCIALPAG1",
+        "dados": {
+          "id": "9601",
+          "motivo": "paciente",
+          "motivo_outro": "não deveria gravar"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Agenda Postgres",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_cancelar",
+          "token": "PAGESSENCIALPAGESSENCIALPAG1",
+          "dados": {
+            "id": "9601",
+            "motivo": "paciente",
+            "motivo_outro": "não deveria gravar"
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "\"cancel\":\"cancelado|paciente|\""
+  ],
+  "_depois_sql": "SELECT status || '|' || motivo_cancelamento || '|' || motivo_cancelamento_outro AS cancel FROM agendamentos WHERE id = 9601"
+}

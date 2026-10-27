@@ -1,0 +1,42 @@
+{
+  "_sobre": "Workflow 24, ação agenda_cancelar (S4, sql/075): cancelar sem motivo (como antes) ou com um motivo fora da lista. Esperado: cancelada, motivo vazio. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql)",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_cancelar",
+        "token": "PAGESSENCIALPAGESSENCIALPAG1",
+        "dados": {
+          "id": "9601",
+          "motivo": "qualquer"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Agenda Postgres",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_cancelar",
+          "token": "PAGESSENCIALPAGESSENCIALPAG1",
+          "dados": {
+            "id": "9601",
+            "motivo": "qualquer"
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "\"cancel\":\"cancelado||\""
+  ],
+  "_depois_sql": "SELECT status || '|' || motivo_cancelamento || '|' || motivo_cancelamento_outro AS cancel FROM agendamentos WHERE id = 9601"
+}

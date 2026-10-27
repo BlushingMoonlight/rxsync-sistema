@@ -104,7 +104,8 @@ Agenda › Horários (um índice com 7 páginas e o "Pedir ajuda para configurar
 | Consultas | Marcar como não vista (S10, `sql/066`, DEC-170) | `agenda_visto_desfazer` | `agendamentos.visto` = false (só consulta confirmada, sem bloqueio) |
 | Consultas | Marcar como paga / desmarcar (todos os planos, DEC-091) | `agenda_pago` | `rx_agenda_pago` (`agendamentos.pago_em`, `pago_origem` = painel). Só registro: nada cancela sozinho. A lista mostra "Paga", "Paga (remarcada)" ou "Não paga". |
 | Consultas | Filtro "Não pagas" | `agenda_listar` com `nao_pagas` | Confirmadas sem pagamento, passadas e futuras (sem período: dos últimos 180 dias em diante), sem bloqueios. |
-| Consultas | Cancelar | `agenda_cancelar` | `agendamentos` (vira vaga para a fila, no 11) |
+| Consultas | Cancelar, com o motivo opcional (S4, `sql/075`: lista curta e "outro", até 100 letras) | `agenda_cancelar` | `agendamentos` (vira vaga para a fila, no 11); `motivo_cancelamento` e `motivo_cancelamento_outro` |
+| Consultas | "Chegou" e "Faltou" (S4, `sql/075`), só na consulta confirmada que já começou; desmarcar | `agenda_comparecimento` | `agendamentos.comparecimento` e `comparecimento_em` (nada vai ao paciente) |
 | Hoje | Precisa de você › Resolvido (S3, `sql/067`) | `agenda_chamado_resolver` → `rx_chamado_resolver` | `atendimento_chamados.resolvido_em` e `resolvido_por` (a pessoa da sessão) |
 | Consultas | Desfazer o cancelamento (S13, `sql/066`, DEC-170) | `agenda_cancelar_desfazer` → `rx_agenda_cancelamento_desfazer` | `agendamentos.status` volta a `confirmado` só com o horário livre (`rx_ocupado`), no futuro, sem a vaga oferecida à lista de espera, sem bloqueio nem Reservio; lembretes, presença e pagamento ficam como estavam; nenhuma mensagem ao paciente; o aviso "agendou" (Enterprise) sai pelo gatilho; o Telegram (Painel) recebe "↩️ Cancelamento desfeito pela equipe" |
 | Consultas | Excluir / excluir todas as canceladas | `agenda_excluir`, `agenda_excluir_cancelados` | `agendamentos` (apaga as respostas da pré-consulta junto) |
@@ -165,7 +166,7 @@ fazer** (Urgência e equipe, O que ela faz).
 
 | Ação na tela | Chama | O que faz |
 |---|---|---|
-| Abrir (por "Ver resultados", em Hoje) / trocar o período | `indicadores` (24) | Conversas (relatório do Chatwoot), consultas pela IA e pela equipe, taxa de agendamento, confirmações, cancelamentos, fila, uso do mês. As consultas importadas não contam como marcadas no período, e as que já tinham passado na importação ficam fora (DEC-093). |
+| Abrir (por "Ver resultados", em Hoje) / trocar o período | `indicadores` (24) | Conversas (relatório do Chatwoot), consultas pela IA e pela equipe, taxa de agendamento, confirmações, cancelamentos, taxa de faltas (desde o `sql/075`, S4: "Faltou" ÷ "Chegou" mais "Faltou", só entre as consultas marcadas pela equipe), fila, uso do mês. As consultas importadas não contam como marcadas no período, e as que já tinham passado na importação ficam fora (DEC-093). |
 | Avaliações | `agenda_avaliacoes` (24) | Notas e comentários da pesquisa de satisfação. |
 
 ## Conta

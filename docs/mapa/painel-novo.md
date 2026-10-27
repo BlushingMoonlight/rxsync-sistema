@@ -333,7 +333,8 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 33 | Marcar ou desmarcar paga | linha da consulta | selo-botão | 0 com Desfazer | `agenda_pago` | equipe | várias/dia |
 | 34 | Marcar como vista | Consulta | automático ao abrir; "Marcar como não vista" desfaz (S10, `sql/066`) | 0 | `agenda_visto`, `agenda_visto_desfazer` | equipe | várias/dia |
 | 35 | Abrir a conversa no WhatsApp | Consulta | link → app | — | — | equipe | diária |
-| 36 | Cancelar consulta | Consulta (fim) | botão de perigo → janela; na cancelada, "Desfazer o cancelamento" (S13, `sql/066`, nível 2) | 2 | `agenda_cancelar`, `agenda_cancelar_desfazer` | equipe | diária |
+| 36 | Cancelar consulta | Consulta (fim) | botão de perigo → janela, com "Motivo (opcional)" (S4, `sql/075`: "O paciente pediu", "A clínica precisou desmarcar", "Marcada por engano" ou "Outro motivo", com até 100 letras); a cancelada mostra o motivo; na cancelada, "Desfazer o cancelamento" (S13, `sql/066`, nível 2) | 2 | `agenda_cancelar`, `agenda_cancelar_desfazer` | equipe | diária |
+| 36b | "Chegou" e "Faltou" (S4, `sql/075`) | Consulta que já começou | botões "Chegou" e "Faltou"; marcado, "Desmarcar" (com "Desfazer" no aviso rápido) | 0 | `agenda_comparecimento` | equipe | várias/dia |
 | 37 | Excluir uma cancelada | Consulta (canceladas) | botão de perigo → janela | 2 | `agenda_excluir` | equipe | rara |
 | 38 | Excluir todas as canceladas | Agenda, filtro Cancelados | ação em lote → janela | 2 (quantidade no botão) | `agenda_excluir_cancelados` | equipe | rara |
 | 39 | Exportar para Google, Outlook ou iPhone | Agenda › ⋯ Mais | botão → arquivo | — | `agenda_listar` (o arquivo é montado no aparelho) | dono | rara |
@@ -750,7 +751,7 @@ para a entrada (estado "Sessão vencida"). O formato completo de cada resposta e
 | Abertura (com sessão) | 29 `termos_estado`, `assistente_estado` | `pendente`, link e data dos Termos; `so_baixar` (fim do contrato); a pausa (`ativo`, `status`, `pausada_em`, `pode_pausar`, `pode_retomar`); `sair` |
 | Hoje | `agenda_listar`, `agenda_documentos`, `indicadores` (os 3 números, depois) | consulta: `id`, `inicio`, `fim`, `nome_paciente`, `telefone_paciente`, `servico`, `observacoes`, `criado_por` (`ia` ou equipe), `visto`, `presenca_confirmada`, `pago_em`, `pago_origem`, `status`; documento: `recebido_em` |
 | Agenda | `agenda_listar` (`de`, `ate`; `nao_pagas`) | o mesmo da consulta, mais `medico_id`, `tipo_consulta_id`, `pagamento_link_enviado_em`, `origem_externa`, `no_externo`, `externo_plataforma`, `preconsulta` (as respostas), `paciente_id` |
-| Consulta | `agenda_criar`, `agenda_editar` (de novo, com o encaixe permitido, depois do erro "conflito" ou "fora da grade"), `agenda_pago`, `agenda_visto`, `agenda_visto_desfazer`, `agenda_pagamento_enviar`, `agenda_cancelar`, `agenda_cancelar_desfazer`, `agenda_excluir` | `ok`, `mensagem`, `pagamento.mensagem` (o resultado do envio do link) |
+| Consulta | `agenda_criar`, `agenda_editar` (de novo, com o encaixe permitido, depois do erro "conflito" ou "fora da grade"), `agenda_pago`, `agenda_visto`, `agenda_visto_desfazer`, `agenda_pagamento_enviar`, `agenda_cancelar` (com `motivo` e `motivo_outro`, opcionais), `agenda_cancelar_desfazer`, `agenda_comparecimento` (`valor`: `chegou`, `faltou` ou vazio), `agenda_excluir` | `ok`, `mensagem`, `pagamento.mensagem` (o resultado do envio do link) |
 | Agenda › Lista de espera, Documentos | `agenda_fila`; `agenda_documentos`, `agenda_documento_excluir` | as linhas da fila; os documentos com `recebido_em` |
 | Agenda › Horários (grade) | `agenda_grade_listar`, `agenda_grade_salvar` | a grade por dia (faixas de início e fim); o aviso do Reservio ou do modo médicos |
 | Médicos e tipos | `agenda_medicos_listar`, `agenda_medico_salvar`, `agenda_medico_ativo`, `agenda_medico_funcao`, `agenda_tipo_salvar`, `agenda_tipo_ativo`, `agenda_grade_medico_salvar` | `modo_medicos`, os médicos (ativo, `agendamento`, `paga_consultorio`), os tipos (nome, duração, retorno, link, `valor`) e a grade de cada médico |
@@ -770,8 +771,9 @@ para a entrada (estado "Sessão vencida"). O formato completo de cada resposta e
 
 ## 13. Estados da consulta e da conta
 
-**Consulta** (tabela `agendamentos`): só dois estados e três marcas soltas. Por isso "faltou" e "chegou" não aparecem
-sem servidor (S4); a "confirmada" já existe: o paciente responde ao lembrete e a linha muda sozinha.
+**Consulta** (tabela `agendamentos`): dois estados e quatro marcas soltas. Desde o `sql/075` (S4), a equipe marca
+"Chegou" ou "Faltou" na consulta que já começou (`comparecimento`), e o cancelamento pode levar um motivo. A "confirmada"
+é a do lembrete: o paciente responde e a linha muda sozinha.
 
 ```mermaid
 stateDiagram-v2
@@ -790,6 +792,12 @@ stateDiagram-v2
     --
     [*] --> SemResposta
     SemResposta --> PresencaConfirmada: o paciente responde ao lembrete
+    --
+    [*] --> SemMarca
+    SemMarca --> Chegou: agenda_comparecimento (depois do início)
+    SemMarca --> Faltou: agenda_comparecimento (depois do início)
+    Chegou --> SemMarca: desmarcar
+    Faltou --> SemMarca: desmarcar
   }
 ```
 
