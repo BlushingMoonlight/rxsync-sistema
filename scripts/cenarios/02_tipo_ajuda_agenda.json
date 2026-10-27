@@ -1,0 +1,22 @@
+{
+ "_sobre": "Workflow 02 (S9 da #203): o aviso do \"Pedir ajuda para configurar\" (o texto que o 24 manda) vira o tipo ajuda_agenda com o código da clínica, que a ficha da Central mostra (sql/071).",
+ "inicio": "Receber aviso",
+ "itens": [
+  {
+   "body": {
+    "categoria": "suporte",
+    "texto": "🗓️ Pedido de ajuda com agendamento automático\n\nCliente: CLI-001\n\nEntrar em contato pra configurar a integração da agenda."
+   },
+   "headers": {}
+  }
+ ],
+ "_espera": [
+  "Resumir aviso (central) → Gravar aviso (central)",
+  "Banco depois: [{\"linha\":\"suporte|ajuda_agenda|CLI-001\"}]"
+ ],
+ "_nao_espera": [
+  "FALHOU",
+  "❌ Erro"
+ ],
+ "_depois_sql": "SELECT (SELECT string_agg(concat_ws('|', categoria, tipo, cliente_id), ' ; ') FROM central_avisos) AS linha"
+}

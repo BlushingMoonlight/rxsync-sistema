@@ -252,7 +252,7 @@ passo acontece; ⚠ marca um buraco e diz como o rebranding cobre (ou por que fi
 4. Cliente novo: Clientes › Implantação → ficha › Caminho da clínica → Ações (reenviar onboarding, link de conexão, link
    do painel).
 5. Acompanhamento: Hoje → ficha (Acessos recentes, uso, WhatsApp). ⚠ A ficha usa rótulos diferentes do painel: a
-   entrega 5 aplica o dicionário (seção 2). ⚠ O "Pedir ajuda para configurar" chega só no Telegram (S9).
+   entrega 5 aplica o dicionário (seção 2). O "Pedir ajuda para configurar" chega no Telegram e, desde o `sql/071` (S9), num aviso no alto da ficha da clínica, na Central.
 6. Cobrança: Financeiro e ficha › Cobrança → [Telegram] Financeiro.
 
 **5. Saída do cliente**
