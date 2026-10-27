@@ -327,6 +327,10 @@ Só anotações.
 configurar a agenda em …" (o botão do fim de Agenda › Horários, no painel), dos últimos 30 dias (`pedido_ajuda_agenda`,
 `sql/071`, S9). Vem do aviso `ajuda_agenda` que o 02 já guarda em `central_avisos`; nenhum dado novo.
 
+Análise › Crescimento (90 dias) ganha "Testes grátis por origem do clique" (`testes_por_origem_90d`, `sql/073`, S15): os
+cadastros dos últimos 90 dias pelo botão do site que levou ao contratar (`cadastro.origem_clique`), com quantos em teste e
+quantos em contratação. Sem ferramenta nova: o Google Analytics continua contando só quem aceita os cookies.
+
 **Celular Android (27/10/2026):** em Análise › Crescimento (90 dias), as 90 barras do gráfico rolavam a tela para o lado
 em 360 px; agora cabem (espaço de 1 px, e barras de 1 px com a letra maior do Android). Com a letra maior, a etiqueta
 longa da Prospecção ("disparo travado…") quebra linha. A Central também fica sempre clara, como o site (`color-scheme:

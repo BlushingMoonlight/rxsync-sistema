@@ -265,7 +265,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 6.12 | Dados protegidos | CPF, CNPJ, faturamento, IP e a cópia do aceite | `cliente_sensivel` | Jean | — | ⏸️ (`tela_cliente_sensivel` = NAO) | DEC-065 |
 | 6.13 | Financeiro | Receita, pagantes, testes, atrasos, suspensos, cancelamentos | `dinheiro` | Jean | — | ✅ | #82 (regras repetidas) |
 | 6.14 | Saúde do sistema | Falhas, WhatsApp, integrações, avisos de eventos, SQL, GitHub | `sistema` | Jean | — | ✅ | DEC-060 |
-| 6.15 | Análise › Crescimento | 30 e 90 dias, origens, conversão, tempo até o go-live; os mini testes do site (1.02) e os pedidos de demonstração | `funil`, `funil_completo` | Jean | — | ✅ | DEC-086 |
+| 6.15 | Análise › Crescimento | 30 e 90 dias, origens, conversão, tempo até o go-live; os mini testes do site (1.02) e os pedidos de demonstração; desde o `sql/073` (S15), os testes grátis por origem do clique no site (90 dias) | `funil`, `funil_completo` | Jean | — | ✅ | DEC-086 |
 | 6.16 | Análise › Uso e limites | Mensagens × franquia, projeção | `uso` | Jean | — | ✅ | — |
 | 6.17 | Análise › Avisos | O que passou pelo Telegram, sem texto | `avisos` | Jean | — | ✅ | DEC-055 |
 | 6.18 | Análise › Agregados de pacientes | Contagens e médias por clínica | `agregados` | Jean | — | ⏸️ (só por SQL, depois do jurídico) | DEC-057 |
