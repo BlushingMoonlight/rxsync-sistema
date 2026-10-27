@@ -136,7 +136,7 @@ Agenda › Horários (um índice com 7 páginas e o "Pedir ajuda para configurar
 | Paciente | Criar e editar | `paciente_salvar` | Recusa duplicado (mesmo telefone + nome sem acento); as consultas futuras passam a usar o nome e o telefone novos. |
 | Paciente | Não contatar / voltar a receber | `paciente_nao_contatar` | Voltar a receber exige a frase de confirmação. |
 | Paciente | Juntar com outro paciente | `paciente_listar`, `paciente_juntar` | `rx_paciente_juntar`; aviso `paciente_juntado` para o Enterprise. |
-| Paciente | Excluir (pedido do paciente) | `paciente_excluir` | `rx_paciente_excluir`: recusa com consulta futura; anonimiza as passadas; aviso `paciente_excluido`. |
+| Paciente | Excluir (pedido do paciente) | `paciente_excluir` | `rx_paciente_excluir`: recusa com consulta futura; anonimiza as passadas; aviso `paciente_excluido`; desde o `sql/069`, apaga também os chamados de "Precisa de você" do telefone dele (como os documentos: só se nenhum outro paciente usa o telefone). |
 | Pacientes › Organizar › Possíveis duplicados | Ver grupos parecidos | `paciente_duplicados` | Pacientes com o mesmo nome sem acento (até 200 grupos), dizendo se o telefone também é o mesmo. |
 | Pacientes › Organizar › Importar pacientes | Prévia e gravação da planilha (lotes de 500) | `paciente_importar` | O arquivo é lido no aparelho; só nome, telefone, e-mail, nascimento e observação são enviados. |
 | Pacientes › Organizar › Importações | Ver e desfazer (até 7 dias) | `paciente_importacoes`, `paciente_importacao_desfazer` | `importacoes_pacientes`, `rx_importacao_desfazer`. |

@@ -146,7 +146,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 3.36 | Paciente (ficha), criar e editar | **Pacientes › o paciente; "+ Novo paciente".** Recusa duplicado | `paciente_ver`, `paciente_salvar` | dono, equipe | Gestão | ✅ | DEC-036 |
 | 3.37 | Não contatar / voltar a receber | **Pacientes › o paciente.** | `paciente_nao_contatar` | dono, equipe | Gestão | ✅ | DEC-024 |
 | 3.38 | Juntar pacientes | **Pacientes › o paciente.** Avisa `paciente_juntado` ao Enterprise | `paciente_juntar` | dono, equipe | Gestão | ✅ | DEC-036 |
-| 3.39 | Excluir a pedido do titular | **Pacientes › o paciente (no fim).** Anonimiza as passadas; fica a prova | `paciente_excluir` · `pacientes_exclusoes` | dono, equipe | Gestão | ✅ | DEC-037, DEC-105 · #158 (S-07) |
+| 3.39 | Excluir a pedido do titular | **Pacientes › o paciente (no fim).** Anonimiza as passadas; apaga também os chamados de "Precisa de você" do telefone dele (`sql/069`); fica a prova | `paciente_excluir` · `pacientes_exclusoes` | dono, equipe | Gestão | ✅ | DEC-037, DEC-105 · #158 (S-07) |
 | 3.40 | Possíveis duplicados | **Pacientes › Organizar.** Grupos pelo nome sem acento | `paciente_duplicados` | dono, equipe | Gestão | ✅ | DEC-035 |
 | 3.41 | Importar pacientes (planilha) | **Pacientes › Organizar.** Prévia e lotes de 500 | `paciente_importar` | dono, equipe | Gestão | ✅ | DEC-040 · #168 (parte G) |
 | 3.42 | Importações de pacientes | **Pacientes › Organizar.** Ver e desfazer em 7 dias | `paciente_importacoes`, `paciente_importacao_desfazer` | dono, equipe | Gestão | ✅ | DEC-040 |

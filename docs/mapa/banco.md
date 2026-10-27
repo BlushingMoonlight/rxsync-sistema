@@ -419,7 +419,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `rx_paciente_importar` | Importa até 500 linhas (prévia ou gravação) | 026 | `rx_paciente_painel` |
 | `rx_importacao_desfazer` | Desfaz uma importação em até 7 dias | 026 | `rx_paciente_painel` |
 | `rx_paciente_juntar` | Junta dois pacientes | 026 | `rx_paciente_painel` |
-| `rx_paciente_excluir` | Exclui o paciente e anonimiza as consultas passadas | 026 | `rx_paciente_painel` |
+| `rx_paciente_excluir` | Exclui o paciente e anonimiza as consultas passadas; desde o `sql/069`, apaga também os chamados de "Precisa de você" do telefone dele | 026, 069 | `rx_paciente_painel` |
 | `rx_paciente_painel` | Todas as ações de Pacientes, no painel | 026 | 24 (também pelo 13, `ver_paciente`) |
 | `rx_clinica_apagar` | Apaga todos os dados da clínica, menos o `cadastro` e a `faq` (e as provas de aceite) | 026 (+ 038: chave e links do Asaas da clínica; + 039: importações da agenda) | 25, 31 |
 | `rx_central` | Todas as ações da Central que não mandam código (código digitado, senha nova, chaves num toque, telas, edições com o nível de confirmação conferido, sair) | 027 (+ 028, 029, 030) | 04 |
@@ -494,7 +494,7 @@ ligado; qualquer erro dentro deles vira só um aviso no log, e a consulta é gra
 | Central: registro de acessos e edições | 12 meses | 03 (`rx_central_limpar`) |
 | Central: avisos e falhas (sem texto) | 90 dias | 03 |
 | Pedidos de demonstração | 180 dias (Política v9, seção 8) | 03 |
-| Chamados de "Precisam de você" (`atendimento_chamados`) | 30 dias, e na hora em que a clínica fica com os dados apagados | 03 (`rx_limpeza_prazos`, `sql/067`) |
+| Chamados de "Precisam de você" (`atendimento_chamados`) | 30 dias, e na hora em que a clínica fica com os dados apagados; os do paciente, na exclusão a pedido dele (`sql/069`) | 03 (`rx_limpeza_prazos`, `sql/067`) |
 | Indicadores diários da Central | 25 meses | 03 |
 | Pedidos da Central ao Asaas | 12 meses | 03 |
 | Foto do Asaas e liberações de recurso | quando a clínica fica com os dados apagados | 03 |

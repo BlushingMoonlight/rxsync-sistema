@@ -1,0 +1,42 @@
+{
+  "_sobre": "Workflow 24, aba Pacientes, ação paciente_excluir (sql/069, pente fino de 27/10): a exclusão a pedido do titular apaga também o chamado de \"Precisa de você\" (sql/067) do telefone do paciente; o chamado de outro telefone fica. Esperado: {ok:true}; nenhum chamado do telefone 11966660003 e o do 11977770002 continua. Dados: clínica pac-ges no Gestão e pac-ess no Essencial, com um chamado de cada telefone (antes: psql -f scripts/cenarios/24_pacientes_dados.sql -c \"INSERT INTO atendimento_chamados (cliente_id, conversa_id, nome_paciente, telefone, motivo) VALUES ('pac-ges', 9101, 'Ana Lima', '5511966660003', 'Quer falar com a recepção'), ('pac-ges', 9102, 'João Souza', '5511977770002', 'Quer falar com a recepção')\").",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "paciente_excluir",
+        "token": "PACGESTAOPACGESTAOPACGESTAO1",
+        "dados": {
+          "paciente_id": "P-TST04",
+          "confirmar": true
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Executar consulta de pacientes",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "paciente_excluir",
+          "token": "PACGESTAOPACGESTAOPACGESTAO1",
+          "dados": {
+            "paciente_id": "P-TST04",
+            "confirmar": true
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "Banco depois: [{\"do_paciente\":0,\"de_outro\":1}]"
+  ],
+  "_depois_sql": "SELECT (SELECT count(*) FROM atendimento_chamados WHERE cliente_id = 'pac-ges' AND conversa_id = 9101)::int AS do_paciente, (SELECT count(*) FROM atendimento_chamados WHERE cliente_id = 'pac-ges' AND conversa_id = 9102)::int AS de_outro"
+}
