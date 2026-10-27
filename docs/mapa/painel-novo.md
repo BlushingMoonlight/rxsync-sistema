@@ -414,6 +414,7 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 111 | Dados do contrato | Conta › Dados e contrato › Dados do contrato | leitura | — | `abrir` (`somenteLeitura`) | dono, equipe | rara |
 | 112 | Termos, Privacidade, Falar com a RXSync | Conta › Ajuda | links → página externa | — | — | dono, equipe | rara |
 | 113 | Sair | Conta (fim) | botão | 0 | 29 `sair` | dono, equipe | rara |
+| 114b | Confirmar pelo cartão e ver o que mudou (S11, #203) | chat | "Confirmar" e "Não" debaixo da resposta que pergunta "Confirma?"; depois, "O que mudou" | 1 (a confirmação é a mensagem) | 13 `/assistente-dono` | dono, equipe | diária (Gestão) |
 | 114 | Abrir e fechar o chat | ícone no alto (só no Gestão) | ícone → ao lado ou tela cheia | — | 13 `/assistente-dono` | dono | diária (Gestão) |
 | 115 | Sugestões prontas | chat | chips | — | 13 | dono | semanal |
 | 116 | Escrever e enviar | chat | campo + botão | — | 13 (60 por dia) | dono | diária (Gestão) |
@@ -770,7 +771,7 @@ para a entrada (estado "Sessão vencida"). O formato completo de cada resposta e
 | Conta › Plano e pagamento | `assinatura_ver`, `assinatura_trocar_plano`, `assinatura_pagar_teste`, `assinatura_pedido`, `assinatura_desistir`; 29 `conta_exclusao_pedir` | `plano`, `plano_chave`, `valor`, `situacao`, `proximo_vencimento`, `cancelar_em`, `trial_fim`, as cobranças (`historico`, `abertas`) |
 | Conta › Assinatura e WhatsApp › WhatsApp da clínica | 23 `status`, `qr` | a situação da conexão e o código (só na tela) |
 | Conta › Pessoas (Equipe, Acessos recentes) e Dados e contrato (Baixar meus dados) | 29 `equipe_listar`, `equipe_convidar`, `equipe_remover`, `acessos_recentes`, `dados_exportar` (`parte`, `pagina`) | as pessoas; os 100 eventos (sem IP); as páginas de 2.000 linhas (o CSV é montado no aparelho) |
-| Chat | 13 `/assistente-dono` | o texto da resposta; depois, a página recarrega a agenda, a grade e os resultados |
+| Chat | 13 `/assistente-dono` | o texto da resposta; desde o S11 (#203), também `confirmar` (a resposta pede "Confirma?": o cartão com "Confirmar" e "Não" manda "Sim, confirmo." ou "Não, deixa como está." como a próxima mensagem), `mudou` (o que as ferramentas mudaram e deu certo, no cartão "O que mudou") e `areas` (a página recarrega só a agenda ou a grade que mudou; sem `mudou`, recarrega as duas, como antes) |
 | Entrada | 29 `entrar`, `entrar_codigo`, `senha_pedir`, `senha_pedir_link`, `senha_nova`, `retomar`, `lembranca_usada`, `sair` | a sessão (`sessionStorage`) e a lembrança (`localStorage`); nada mais no navegador |
 
 ## 13. Estados da consulta e da conta

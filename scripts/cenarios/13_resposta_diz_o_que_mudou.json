@@ -1,0 +1,45 @@
+{
+  "_sobre": "Workflow 13 (S11 da #203): depois do \"sim\", o assistente marcou a consulta (deu certo) e tentou cancelar outra (o painel recusou). Esperado: mudou traz só \"Consulta marcada: Maria Souza, 28/10 às 14:00\", com a área agenda; confirmar = false.",
+  "inicio": "Dizer o que mudou",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Agente IA (dono)": [
+      {
+        "output": "Pronto! Marquei a Maria Souza na quarta às 14:00. Não consegui cancelar a do João: a consulta não foi encontrada.",
+        "intermediateSteps": [
+          {
+            "action": {
+              "tool": "criar_consulta",
+              "toolInput": {
+                "nome": "Maria Souza",
+                "telefone": "11999990000",
+                "inicio": "2026-10-28T14:00:00-03:00",
+                "fim": "2026-10-28T14:30:00-03:00"
+              }
+            },
+            "observation": "[{\"ok\":true,\"data\":{\"ok\":true,\"id\":9701}}]"
+          },
+          {
+            "action": {
+              "tool": "cancelar_consulta",
+              "toolInput": {
+                "id": "9999"
+              }
+            },
+            "observation": "[{\"ok\":true,\"data\":{\"ok\":false}}]"
+          }
+        ]
+      }
+    ]
+  },
+  "_espera": [
+    "\"confirmar\":false",
+    "\"mudou\":[\"Consulta marcada: Maria Souza, 28/10 às 14:00\"]",
+    "\"areas\":[\"agenda\"]"
+  ],
+  "_nao_espera": [
+    "Consulta cancelada"
+  ]
+}
