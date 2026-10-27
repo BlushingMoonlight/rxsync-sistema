@@ -99,7 +99,7 @@ de `env()` são zero e nada muda.
 
 Nenhum SQL, workflow, texto ou decisão nova. Nada vai para a #203.
 
-**Testes antes do PR:** RESULTADO_TESTES
+**Testes antes do PR:** `verificar_site.mjs` tudo certo (39 páginas); `testes_tela.mjs` 32 de 32 no Chrome e 32 de 32 com `NAVEGADOR=webkit`; `verificar.mjs` tudo certo.
 
 ## O que conferir no iPhone e no iPad depois do Merge
 
