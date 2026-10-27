@@ -75,7 +75,7 @@ Essencial (DEC-102).
 | 2.02 | CEP e CNPJ automáticos | Endereço pelo CEP e razão social pelo CNPJ | `contratar.html` › BrasilAPI (direto do navegador) | visitante | — | ✅ | #104 |
 | 2.03 | Cadastro (lead) | Grava a etapa 1; código `CLI-` com trava | 20 `/cadastro` · `rx_cadastro_novo` | visitante | — | ✅ | DEC-101 |
 | 2.04 | Aceite dos Termos (v7) e do Anexo II | Termos preenchidos num quadro; grava a versão que a pessoa viu pela regra do contrato novo (`aceitas_contrato`; a v6 depois da troca pede para recarregar), data (Brasília) e IP | 20 · `cadastro._aceite_termos`, `versao_termos`, `data_aceite`, `ip_aceite`, `aceite_dpa` | visitante | — | ✅ | DEC-105, DEC-113 · clientes.md ponto "versão vem do navegador" |
-| 2.05 | Teste grátis de 7 dias | Botão "7 dias grátis": `modalidade = teste`; um teste por CPF/CNPJ | 20 · 25 | visitante | Essencial, Gestão | ✅ | DEC-121 (cláusula 4.13) |
+| 2.05 | Teste grátis de 7 dias | Botão "7 dias grátis": `modalidade = teste`; um teste por CPF/CNPJ; desde o `sql/068`, o teste novo libera tudo do Gestão (`rx_teste_libera`, sem o Enterprise) | 20 · 25 · `rx_recursos` | visitante | Essencial, Gestão | ✅ | DEC-121 (cláusula 4.13), DEC-166 |
 | 2.06 | Cobrança da contratação | Cliente, assinatura e taxa no Asaas; "Pagar agora" na tela | 30 `/cobrar-agora`, `/link-pagamento`, relógio de 15 min | visitante | todos | 🟡 (sandbox) | DEC-064, DEC-120 · #66 (P1), **N-15** |
 | 2.07 | Pagamento confirmado | O aviso do Asaas marca "Pago" (valor conferido, sem repetir) | 30 `/asaas` · `asaas_eventos_vistos` | rotina | todos | 🟡 (sandbox) | DEC-120 · #66 |
 | 2.08 | Onboarding (link por e-mail) | Link de 7 dias para o formulário de implantação | 21 (10 min) · `token_onboarding` | rotina | todos | ✅ | — |
@@ -83,7 +83,7 @@ Essencial (DEC-102).
 | 2.10 | Conectar o WhatsApp (QR) | Cria a instância, mostra o QR, link de 7 dias só antes do go-live | `conectar.html` › 23 `/conectar` · Evolution | clínica | todos | ✅ | DEC-094, DEC-097 |
 | 2.11 | Go-live | Ao conectar: caixa do Chatwoot, FAQ ligada, `Ativo`, e-mail "está no ar" | 23 (5 min) | rotina | todos | ✅ | DEC-139 |
 | 2.12 | Vigia do WhatsApp das clínicas | Queda em 2 checagens seguidas → Alertas; voltou → Alertas | 23 (10 min) · `estado_workflows` | rotina | todos | ✅ | #84 (fechada) |
-| 2.13 | Controle do teste grátis | Aviso 2 dias antes, fim, religar ao pagar, parado 3 dias, apagar em 15 dias | 25 (de hora em hora) | rotina | todos | ✅ | DEC-038, DEC-121 |
+| 2.13 | Controle do teste grátis | Aviso 2 dias antes (com os números do teste e o que o plano não inclui, no teste novo), fim, religar ao pagar, parado 3 dias, apagar em 15 dias; jornada do teste novo: lembrete de conectar no dia 0 e resumo diário por e-mail | 25 (de hora em hora) · `rx_teste_jornada` | rotina | todos | ✅ | DEC-038, DEC-121, DEC-166 |
 | 2.14 | Contratado que não pagou | E-mail no dia 23; no dia 30 confere o Asaas e encerra | 25 · `rx_contrato_parado_encerrar` | rotina | todos | ✅ | DEC-121 |
 | 2.15 | Gestão dos assinantes | Atraso (aviso aos 5 dias, suspensão aos 10), reativação, cancelamento, troca de valor, resumo | 31 (8h10) | rotina | todos | 🟡 (sandbox) | DEC-120 · #66 |
 | 2.16 | Cancelar e excluir a conta | Link de 24 h no e-mail do dono; confirmação em `conta-excluir.html`; 4 casos | painel › 29 `conta_exclusao_*` · `conta_exclusoes` | dono | todos | ✅ | DEC-114 · #67 (N-05) |

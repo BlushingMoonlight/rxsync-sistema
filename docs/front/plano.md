@@ -80,7 +80,7 @@ Não é pendência nem Issue: são coisas que precisam de servidor (n8n, banco) 
 **Decididas pelo Jean em 26/10/2026** (registradas em 27/10/2026; detalhe na #203, seção 4):
 - prospecção: a RXSync manda a primeira mensagem, como foi construída; o Jean liga as chaves pela Central (DEC-163);
 - API oficial do WhatsApp: não; a DEC-029 fica (DEC-162);
-- jornada do teste grátis: QR no dia 0, resumo diário e pagamento no dia 5, e o teste libera tudo do Gestão (DEC-166);
+- jornada do teste grátis: QR no dia 0, resumo diário e pagamento no dia 5, e o teste libera tudo do Gestão (DEC-166) (feito no PR F de 27/10/2026, `sql/068`);
 - taxa de implantação de R$ 999: mantida e explicada no site (DEC-164); "Mais escolhido": fica "Recomendado" (DEC-165);
 - o advogado: sem advogado por enquanto; cada ponto decidido pelo caminho mais cuidadoso que o código já cumpre, para
   rever com um advogado no futuro (DEC-167; `docs/lgpd/pontos-juridicos.md`). Os depoimentos continuam escondidos;

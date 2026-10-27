@@ -1,0 +1,19 @@
+{
+  "_sobre": "Workflow 25 (DEC-166, sql/068): teste novo no plano Essencial, faltam 2 dias (dia 5). Esperado: o aviso de sempre (com o pedido de pagamento do workflow 30), agora com os números do teste e o que o Essencial não inclui; não sai o resumo nesse dia. (antes: psql -c \"UPDATE estado_workflows SET valor = jsonb_build_object('em', now() - interval '30 days') WHERE workflow = 'teste_gestao' AND chave = 'desde'; INSERT INTO cadastro (cliente_id, email, nome_exibicao, representante_nome, status, ativo, modalidade, plano, valor_mensal, valor_setup, data_aceite, data_golive, trial_fim, trial_aviso) VALUES ('CLI-J5', 'cli-j5@clinica.test', 'Clínica CLI-J5', 'Ana Souza', 'Ativo', 'SIM', 'teste', 'Essencial', '299', '999', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 6, 'YYYY-MM-DD') || ' 10:00:00', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 5, 'YYYY-MM-DD'), to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date + 2, 'YYYY-MM-DD'), '')\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "ate": "Classificar",
+  "_espera": [
+    "\"acao\":\"avisar\"",
+    "Até agora, no teste:",
+    "não inclui: lista de espera"
+  ],
+  "_nao_espera": [
+    "\"acao\":\"jornada\""
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "09:00"
+  }
+}
