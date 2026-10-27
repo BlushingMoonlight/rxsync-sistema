@@ -3810,8 +3810,8 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Descartado:** colar o segredo e ligar o `recusar` (J-40).
 - **Situação:** vigente. **Substitui em parte a DEC-138** (a etapa "o Jean muda para `recusar`"); o resto da DEC-138
   (a conferência no banco, a contagem e o aviso de 1 vez por dia) continua. Se o segredo nunca foi colado, o 41 avisa
-  no Telegram 1 vez por dia que ele "ainda não foi cadastrado" (motivo `sem_segredo`); se esse aviso incomodar, um SQL
-  pequeno cala só esse motivo (anotado na #203).
+  no Telegram 1 vez por dia que ele "ainda não foi cadastrado" (motivo `sem_segredo`). **Desde o `sql/070` (S16 da
+  #203), esse motivo só entra na contagem do dia, sem aviso**; os outros motivos continuam avisando.
 - **Código antigo:** J-40 (#167); #71.
 - **Origem:** #167 (J-40).
 - **Mapa:** [site](mapa/site.md)
