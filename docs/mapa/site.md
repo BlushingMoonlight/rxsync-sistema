@@ -185,6 +185,26 @@ flowchart LR
 - **Conferência:** o `verificar_site.mjs` acrescenta a Central e as 4 páginas da demonstração à identidade (e a prévia
   da entrada da demonstração); o `site_identidade.mjs` abre as 5 e confere que os ícones carregam, sem bloqueio.
 
+### Página inicial pela P7 (26/10/2026)
+
+Conferida contra a P7, a P8, a P9 e a P6 no celular (relatório em
+[`docs/auditorias/2026-10-26-landing-page.md`](../auditorias/2026-10-26-landing-page.md), com as fotos de antes e
+depois em `docs/front/fotos/landing-390-*.png`).
+
+- **Primeira tela:** uma chamada só ("Testar 7 dias grátis, sem cartão") e o link para a demonstração; o "Começar
+  grátis" do alto só aparece no celular depois que o botão do título sai da tela; o celular ilustrativo só a partir do
+  tablet. O aviso de cookies (`assets/css/consentimento.css`, o site todo) é mais baixo no celular, com o mesmo texto.
+- **Ordem:** topo, faixa de confiança (24 h, passagem para a equipe, LGPD, só o administrativo), teste da assistente,
+  problema, calculadora, como funciona, o que ela faz, para você, equipe no controle, segurança, planos, dúvidas e a
+  chamada final. Os depoimentos continuam escondidos (advogado).
+- **Planos:** o Gestão primeiro no celular, a comparação de 8 linhas abaixo dos cartões e a lista completa em "Ver tudo
+  o que inclui"; os preços continuam vindo do `precos_oficiais.json`.
+- **Frases (P9):** saiu "você aprova tudo o que ela responde"; a conformidade com o CFM é dita sem exagero ("se
+  apresenta como atendimento automatizado").
+- **Peso:** nenhuma letra acima de 600; a página baixa 123 KB comprimidos (eram 157) e carrega em 1,7 s num 4G lento.
+- **Medir:** o Google Analytics só conta quem aceita os cookies; os testes criados estão completos na Central
+  (Análise › Crescimento). Ligar a visita ao teste e o teste A/B ficam na #203.
+
 ## Regra de segurança do navegador (CSP) de cada página (PR C da #191, DEC-152)
 
 Toda página publicada tem a regra; o `verificar_site.mjs` recusa página sem ela. A regra mora no `scripts/csp.mjs` do
