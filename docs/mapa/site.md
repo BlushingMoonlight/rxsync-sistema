@@ -199,6 +199,14 @@ depois em `docs/front/fotos/landing-390-*.png`).
   chamada final. Os depoimentos continuam escondidos (DEC-167: quando houver, sóbrios, sobre agenda e tempo da equipe, sem resultado clínico, com autorização por escrito, primeiro de secretária ou gestora).
 - **Planos:** o Gestão primeiro no celular, a comparação de 8 linhas abaixo dos cartões e a lista completa em "Ver tudo
   o que inclui"; os preços continuam vindo do `precos_oficiais.json`.
+- **Taxa de implantação (DEC-164, `rxsync` #87, 27/10/2026):** a caixa "O que a implantação de R$ 999 inclui", abaixo dos
+  planos, lista o que ela paga (configurar a assistente com as regras da clínica, conectar o WhatsApp, treinar a equipe a
+  distância em até 90 minutos e uma rodada de ajustes finos no primeiro mês) e quando é cobrada (uma vez só, no mensal; no
+  teste, só se continuar; sem o teste, depois da implantação aprovada; isenta no anual, cobrada se sair antes dos 12
+  meses). A mesma explicação está na pergunta "Por que existe a implantação de R$ 999?" das Dúvidas (texto e FAQPage).
+  Tudo dos Termos v7 (4.2 a 4.5, 5.1, 11.1 e Anexo I, item 1). Antes, o texto dizia "no plano anual, não há
+  implantação", que não batia com os Termos (isenta, com a recomposição da 4.4). Fotos de antes e depois:
+  `docs/front/fotos/taxa-390-*.png`.
 - **Frases (P9):** saiu "você aprova tudo o que ela responde"; a conformidade com o CFM é dita sem exagero ("se
   apresenta como atendimento automatizado").
 - **Peso:** nenhuma letra acima de 600; a página baixa 123 KB comprimidos (eram 157) e carrega em 1,7 s num 4G lento.
