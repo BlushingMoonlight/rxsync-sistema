@@ -870,6 +870,13 @@ zerou, a 2 e a 3 não pioraram e a 4 subiu.
 
 Só anotações.
 
+**App da Tela de Início no iPhone (27/10/2026, `rxsync` #91; relatório em `docs/auditorias/2026-10-27-emails-escuro-teclado.md`):**
+- a conversa do assistente de gestão passa a ficar acima da barra de baixo do iPhone (antes, o campo e o "Enviar" ficavam
+  embaixo dela);
+- com o celular deitado, o trilho da esquerda e o conteúdo se afastam do entalhe (`env(safe-area-inset-left/right)`);
+- o aviso rápido também se afasta dos lados.
+- O painel não tem tema escuro para escolher: o `data-tema="escuro"` só existe nele porque vem do `tokens.css`.
+
 1. ~~**"Atendendo só no teste" some ao recarregar.**~~ Desde o PR E de 27/10/2026 (S1, DEC-171), o 24 diz ao abrir
    (`conta.atendendo_teste`: no ar, com a caixa do WhatsApp e a caixa em uso diferente dela) e a faixa aparece logo.
 2. **A FAQ do onboarding não muda depois** (S2). O painel novo reserva o lugar em Assistente › O que ela sabe.
