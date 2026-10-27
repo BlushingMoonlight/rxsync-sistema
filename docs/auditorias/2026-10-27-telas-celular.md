@@ -88,7 +88,16 @@ depois em 360 px em `docs/front/fotos/` (este PR); as da letra de 130% são 277 
 rolar para o lado nem cortar o que passa da borda, no Chrome e no Safari. Ele falha com a página inicial antiga (acusa o
 selo e o título cortados) e passa com a nova.
 
-**Testes antes do PR:** RESULTADO_TESTES
+**Três testes que falhavam no Safari por defeito deles mesmos** (já na `main`, ver o pente fino da semana), ajustados para
+os testes ficarem verdes também no WebKit:
+- os de CSP reconhecem o aviso do bloqueio de propósito, que o Safari escreve sem o resumo;
+- o simulador da demonstração reconhece o registro de uso por `sendBeacon`, cujo corpo o Safari do Playwright não mostra. A
+  explicação "consulta prévia (OPTIONS)" do pente fino da semana estava errada;
+- o `index_csp.mjs` toca de novo no "Começar a conversa" quando o primeiro toque não chega ao formulário (3 falhas em 4 na `main`).
+
+O `central_acoes.mjs` no Safari continua instável, como já está na #203.
+
+**Testes antes do PR:** `verificar_site.mjs` tudo certo (39 páginas); `testes_tela.mjs` 32 de 32 no Chrome e 32 de 32 com `NAVEGADOR=webkit`.
 
 Nada ficou para a #203.
 
