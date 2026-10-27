@@ -1,0 +1,15 @@
+{
+  "_sobre": "Workflow 03 · chamados de \"Precisam de você\" (S3, sql/067): um de 31 dias, um de 1 dia e um de uma clínica com os dados apagados. Esperado: na limpeza do dia, fica só o de 1 dia da clínica ativa. (antes: psql -c \"INSERT INTO cadastro (cliente_id, status) VALUES ('cham-ativa', 'Ativo'), ('cham-apagada', 'Dados apagados'); INSERT INTO atendimento_chamados (cliente_id, conversa_id, motivo, criado_em) VALUES ('cham-ativa', 1, 'velho', now() - interval '31 days'), ('cham-ativa', 2, 'novo', now() - interval '1 day'), ('cham-apagada', 3, 'apagada', now() - interval '1 day')\")",
+  "_espera": [
+    "\"chamados\":\"novo\""
+  ],
+  "_depois_sql": "SELECT string_agg(motivo, ',' ORDER BY motivo) AS chamados FROM atendimento_chamados",
+  "inicio": "Todo dia às 3h13",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "falhar": [
+    "Ler token do Chatwoot"
+  ]
+}
