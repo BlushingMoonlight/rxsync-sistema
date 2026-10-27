@@ -75,7 +75,7 @@ Essencial (DEC-102).
 | 2.02 | CEP e CNPJ automáticos | Endereço pelo CEP e razão social pelo CNPJ | `contratar.html` › BrasilAPI (direto do navegador) | visitante | — | ✅ | #104 |
 | 2.03 | Cadastro (lead) | Grava a etapa 1; código `CLI-` com trava | 20 `/cadastro` · `rx_cadastro_novo` | visitante | — | ✅ | DEC-101 |
 | 2.04 | Aceite dos Termos (v7) e do Anexo II | Termos preenchidos num quadro; grava a versão que a pessoa viu pela regra do contrato novo (`aceitas_contrato`; a v6 depois da troca pede para recarregar), data (Brasília) e IP | 20 · `cadastro._aceite_termos`, `versao_termos`, `data_aceite`, `ip_aceite`, `aceite_dpa` | visitante | — | ✅ | DEC-105, DEC-113 · clientes.md ponto "versão vem do navegador" |
-| 2.05 | Teste grátis de 7 dias | Botão "7 dias grátis": `modalidade = teste`; um teste por CPF/CNPJ; desde o `sql/068`, o teste novo libera tudo do Gestão (`rx_teste_libera`, sem o Enterprise) | 20 · 25 · `rx_recursos` | visitante | Essencial, Gestão | ✅ | DEC-121 (cláusula 4.13), DEC-166 |
+| 2.05 | Teste grátis de 7 dias | Botão "7 dias grátis": `modalidade = teste`; um teste por CPF/CNPJ; desde o `sql/068`, o teste novo libera tudo do Gestão (`rx_teste_libera`, sem o Enterprise), e a faixa do teste em Hoje, no painel, avisa isso | 20 · 24 · 25 · `rx_recursos` | visitante | Essencial, Gestão | ✅ | DEC-121 (cláusula 4.13), DEC-166 |
 | 2.06 | Cobrança da contratação | Cliente, assinatura e taxa no Asaas; "Pagar agora" na tela | 30 `/cobrar-agora`, `/link-pagamento`, relógio de 15 min | visitante | todos | 🟡 (sandbox) | DEC-064, DEC-120 · #66 (P1), **N-15** |
 | 2.07 | Pagamento confirmado | O aviso do Asaas marca "Pago" (valor conferido, sem repetir) | 30 `/asaas` · `asaas_eventos_vistos` | rotina | todos | 🟡 (sandbox) | DEC-120 · #66 |
 | 2.08 | Onboarding (link por e-mail) | Link de 7 dias para o formulário de implantação | 21 (10 min) · `token_onboarding` | rotina | todos | ✅ | — |
@@ -114,7 +114,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
 | 3.11 | Hoje | **Hoje.** A faixa de estado (com "Atendendo só no teste" já ao abrir, S1), "Precisa de você" (quem pediu uma pessoa ou teve urgência nas últimas 48 horas, com "Resolvido", S3; consultas novas, não pagas, documentos), as consultas de hoje, amanhã e 3 números do mês com "Ver resultados" | `agenda_listar`, `agenda_documentos`, `agenda_chamados`, `agenda_chamado_resolver`; `conta.atendendo_teste` do `abrir` | dono, equipe | todos | ✅ | DEC-171 |
-| 3.12 | Pedir ajuda para configurar (a agenda) | **Agenda › Horários (fim do índice).** Avisa a RXSync (Suporte) | `salvar` com `pedir_ajuda_agendamento` | dono, equipe | todos | ✅ | — |
+| 3.12 | Pedir ajuda para configurar (a agenda) | **Agenda › Horários (fim do índice).** Avisa a RXSync (Suporte); desde o `sql/071` (S9), o pedido dos últimos 30 dias aparece também num aviso no alto da ficha da clínica, na Central | `salvar` com `pedir_ajuda_agendamento` | dono, equipe | todos | ✅ | — |
 | 3.13 | Agenda: consultas em lista e calendário | **Agenda, visão Consultas.** Lista, Dia, Semana e Mês; filtros Novos, Próximos, Passados, Cancelados e "Não pagas"; filtro por médico | `agenda_listar` | dono, equipe | todos | ✅ | DEC-091 |
 | 3.14 | Nova consulta / editar (remarcar); Bloquear horário | **Agenda › "+ Nova consulta" e ⋯ Mais › Bloquear horário.** Confere grade, conflito e médico; acha ou cria o paciente; o bloqueio é uma consulta `BLOQUEIO` | `agenda_criar`, `agenda_editar` | dono, equipe | todos | ✅ | DEC-104 |
 | 3.15 | Enviar link de pagamento (nova consulta e "Enviar link agora") | Com trava contra envio duplo; se o link não sai (sem conversa ou o Asaas recusou), a trava solta na hora (`rx_pagamento_equipe_soltar`) | `agenda_criar` + `enviar_link`, `agenda_pagamento_enviar` | dono, equipe | todos | 🔘 (`func_pagamento_link`) | DEC-099 |
@@ -128,7 +128,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 3.23 | Tipos de consulta | **Agenda › Horários › Médicos e tipos.** Duração, retorno, link e valor do tipo | `agenda_tipo_*` | dono, equipe | Gestão | 🔘 | DEC-092 |
 | 3.24 | Grade de cada médico | **Agenda › Horários › Médicos e tipos.** | `agenda_grade_medico_salvar` | dono, equipe | Gestão | 🔘 | — |
 | 3.25 | Perguntas antes de agendar | **Agenda › Horários › Perguntas antes de agendar (chave no topo).** Criar, editar, ativar | `agenda_preconsulta_listar`, `agenda_pergunta_*` | dono, equipe | Gestão | 🔘 (`func_preconsulta`) | — |
-| 3.26 | Feriados | **Agenda › Horários › Feriados.** A chave "Não atender em feriados" (grava as duas chaves do banco); estado e cidade, facultativos, exceções | `agenda_feriados_*` · `feriados_*`, `assets/municipios/` | dono, equipe | todos | ✅ | — |
+| 3.26 | Feriados | **Agenda › Horários › Feriados.** A chave "Não atender em feriados" (uma chave só desde o `sql/072`, S12: o `func_feriados` do cadastro); estado e cidade, facultativos, exceções | `agenda_feriados_*` · `feriados_*`, `assets/municipios/` | dono, equipe | todos | ✅ | — |
 | 3.27 | Link de agendamento do sistema da clínica | **Agenda › Horários › Integração e planilhas.** A IA manda o link em vez de marcar | `salvar` (`link_agendamento*`) | dono, equipe | todos | 🔘 | Anexo I, item 6 |
 | 3.28 | Receber dos pacientes: link geral, frase, no lembrete, valor padrão | **Agenda › Horários › Receber dos pacientes.** | `salvar` | dono, equipe | todos | 🔘 (`func_pagamento_link`) | DEC-091, DEC-092 |
 | 3.29 | Asaas da clínica | **Agenda › Horários › Receber dos pacientes.** Situação, conectar (chave + aceite) e desconectar | 32 `/pagamento-clinica` · `integracoes_pagamento` | dono (conectar), equipe (ver) | todos | ✅ | DEC-092 · #94, #169 |
@@ -205,7 +205,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 4.15 | Pré-consulta | Perguntas antes de marcar | 10 `perguntas_preconsulta`, `perguntas_vaga` | paciente | Gestão | 🔘 | — |
 | 4.16 | Reconhecer quem volta / 1ª vez ou retorno | — | 10 "Montar" | paciente | Gestão | 🔘 | DEC-023 |
 | 4.17 | Não contatar (SAIR) | Para relacionamento e pesquisa; lembretes continuam | 10 `nao_contatar` | paciente | Gestão | ✅ | DEC-024, DEC-123 |
-| 4.18 | Acionar equipe (urgência e pedido de pessoa) | WhatsApp para o número de avisos; se falhar, passa o telefone da recepção; desde o `sql/067`, também em Hoje › Precisa de você (30 dias) | 10 `acionar_equipe` → `/acionar-equipe` (Evolution) · `atendimento_chamados` | paciente | todos | ✅ | DEC-123, DEC-171 |
+| 4.18 | Acionar equipe (urgência e pedido de pessoa) | WhatsApp para o número de avisos; se falhar, passa o telefone da recepção; desde o `sql/067`, também em Hoje › Precisa de você (30 dias); desde o `sql/074`, com a hora em que a assistente volta, e o chamado sai sozinho quando a equipe responde o paciente | 10 `acionar_equipe` → `/acionar-equipe` (Evolution) · `atendimento_chamados` | paciente | todos | ✅ | DEC-123, DEC-171 |
 | 4.19 | Pesquisa de satisfação (nota) | 0–6 avisa a equipe; convite do Google para todos | 10 `registrar_avaliacao` → `/avaliacao` | paciente | Gestão | 🔘 (`pesquisa_ativa`) | DEC-025, DEC-026 |
 | 4.20 | Retomada de conversa | Uma por mensagem, das 9h às 20h, padrão 3 h | 10 "Redigir follow-up" · `rx_retomada_reservar` | paciente | todos | ✅ (desliga com "não") | DEC-123 |
 | 4.21 | Link de pagamento depois de marcar | Texto fixo, só do banco | 10 "Consultas para pagar" | paciente | todos | 🔘 (`func_pagamento_link`) | DEC-091 |
@@ -265,7 +265,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 6.12 | Dados protegidos | CPF, CNPJ, faturamento, IP e a cópia do aceite | `cliente_sensivel` | Jean | — | ⏸️ (`tela_cliente_sensivel` = NAO) | DEC-065 |
 | 6.13 | Financeiro | Receita, pagantes, testes, atrasos, suspensos, cancelamentos | `dinheiro` | Jean | — | ✅ | #82 (regras repetidas) |
 | 6.14 | Saúde do sistema | Falhas, WhatsApp, integrações, avisos de eventos, SQL, GitHub | `sistema` | Jean | — | ✅ | DEC-060 |
-| 6.15 | Análise › Crescimento | 30 e 90 dias, origens, conversão, tempo até o go-live; os mini testes do site (1.02) e os pedidos de demonstração | `funil`, `funil_completo` | Jean | — | ✅ | DEC-086 |
+| 6.15 | Análise › Crescimento | 30 e 90 dias, origens, conversão, tempo até o go-live; os mini testes do site (1.02) e os pedidos de demonstração; desde o `sql/073` (S15), os testes grátis por origem do clique no site (90 dias) | `funil`, `funil_completo` | Jean | — | ✅ | DEC-086 |
 | 6.16 | Análise › Uso e limites | Mensagens × franquia, projeção | `uso` | Jean | — | ✅ | — |
 | 6.17 | Análise › Avisos | O que passou pelo Telegram, sem texto | `avisos` | Jean | — | ✅ | DEC-055 |
 | 6.18 | Análise › Agregados de pacientes | Contagens e médias por clínica | `agregados` | Jean | — | ⏸️ (só por SQL, depois do jurídico) | DEC-057 |

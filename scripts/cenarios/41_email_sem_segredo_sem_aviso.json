@@ -1,0 +1,40 @@
+{
+  "_sobre": "Workflow 41 · /email-recebido (sql/070, S16 da #203) (antes: psql -c \"DELETE FROM config_segredos WHERE nome IN ('resend_webhook_segredo', 'resend_webhook_modo')\"). Sem o segredo do Resend cadastrado (a recusa foi abandonada, DEC-160): o e-mail segue como antes, entra na contagem do dia (sem_segredo) e NÃO sai aviso no Telegram.",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "type": "email.received",
+        "data": {
+          "email_id": "em_123",
+          "to": [
+            "contato@rxsync.com.br"
+          ],
+          "from": "alguem@x.test",
+          "subject": "Oi"
+        }
+      },
+      "headers": {}
+    }
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Buscar E-mail Completo": [
+      {
+        "from": "alguem@x.test",
+        "subject": "Oi",
+        "text": "Olá"
+      }
+    ]
+  },
+  "_espera": [
+    "Buscar E-mail Completo (simulado)",
+    "\"sem_segredo\":1"
+  ],
+  "_nao_espera": [
+    "Notificar (assinatura do Resend) (simulado)",
+    "o segredo ainda não foi cadastrado"
+  ],
+  "_depois_sql": "SELECT valor FROM estado_workflows WHERE workflow = '41_assinatura'"
+}

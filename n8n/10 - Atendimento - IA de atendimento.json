@@ -3072,6 +3072,66 @@
           "name": "Postgres RXSync"
         }
       }
+    },
+    {
+      "id": "bdb32fa8-d7fc-4575-8b16-af42f37ba5f3",
+      "name": "Resposta da equipe?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -2464,
+        640
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a96cd8b6-5ada-4ed4-ac0a-3097ef50295e",
+              "leftValue": "={{ (() => { const b = $('Webhook').first().json.body || {}; const s = b.sender || {}; return b.event === 'message_created' && b.message_type === 'outgoing' && b.private !== true && s.type !== 'agent_bot' && s.name !== 'Assistente RXSync' && !!(b.conversation && b.conversation.id); })() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "4c162d2d-18f9-4b58-afc2-98bdc8ba71f6",
+      "name": "Fechar chamado respondido",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        -2240,
+        640
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- P4 da #203 (sql/074): a equipe respondeu o paciente (pelo Chatwoot ou pelo WhatsApp da clínica; a mesma regra do nó\n-- \"Verificar silêncio humano\": mensagem para o paciente que não é nota interna nem da assistente). O chamado aberto\n-- desta conversa sai de Hoje › Precisa de você. Nunca dá erro.\nSELECT rx_chamado_respondido(NULLIF($1::text, '')::bigint, NULLIF($2::text, '')::bigint) AS fechados;",
+        "options": {
+          "queryReplacement": "={{ [ String(($('Webhook').first().json.body.account || {}).id ?? ''), String(($('Webhook').first().json.body.conversation || {}).id ?? '') ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
     }
   ],
   "connections": {
@@ -3091,6 +3151,13 @@
         [
           {
             "node": "Detectar áudio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Resposta da equipe?",
             "type": "main",
             "index": 0
           }
@@ -4432,6 +4499,18 @@
             "index": 0
           }
         ]
+      ]
+    },
+    "Resposta da equipe?": {
+      "main": [
+        [
+          {
+            "node": "Fechar chamado respondido",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
       ]
     }
   },

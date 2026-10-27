@@ -1,0 +1,45 @@
+{
+  "_sobre": "Workflow 10 (P4 da #203, sql/074): a mensagem para o paciente é da própria assistente. Esperado: o chamado continua aberto. (antes: psql -c \\\"INSERT INTO cadastro (cliente_id, status, ativo, nome_exibicao) VALUES ('cham', 'Ativo', 'SIM', 'Clínica Chamados'); INSERT INTO atendimento_chamados (cliente_id, conversa_id, conta_id, nome_paciente, telefone, motivo) VALUES ('cham', 5003, 1, 'Caio', '5511900000003', 'Quer falar com a recepção'), ('cham', 5004, 1, 'Duda', '5511900000004', 'Quer remarcar')\\\")",
+  "inicio": "Mensagem nova do paciente?",
+  "itens": [
+    {
+      "ok": true
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "event": "message_created",
+          "message_type": "outgoing",
+          "private": false,
+          "content": "Oi, aqui é a Ana da recepção.",
+          "account": {
+            "id": 1
+          },
+          "conversation": {
+            "id": 5003,
+            "meta": {
+              "assignee": null
+            }
+          },
+          "sender": {
+            "id": 1,
+            "name": "Assistente RXSync",
+            "type": "user"
+          }
+        },
+        "headers": {}
+      }
+    ]
+  },
+  "ate": "Fechar chamado respondido",
+  "_espera": [
+    "Resposta da equipe? [saída 1]",
+    "\"chamados\":\"5003|t|f;5004|t|f\""
+  ],
+  "_nao_espera": [
+    "Fechar chamado respondido ["
+  ],
+  "_depois_sql": "SELECT string_agg(concat_ws('|', conversa_id, resolvido_em IS NULL, resolvido_pela_resposta), ';' ORDER BY conversa_id) AS chamados FROM atendimento_chamados WHERE cliente_id = 'cham'"
+}

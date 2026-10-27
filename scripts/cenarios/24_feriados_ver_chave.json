@@ -1,0 +1,36 @@
+{
+ "_sobre": "Workflow 24, agenda_feriados_ver (S12, sql/072): o \"ativo\" de Feriados vem do func_feriados do cadastro, mesmo com o feriados_config.ativo (sem uso) ligado. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE cadastro SET func_feriados = '' WHERE token_autoedicao = 'PAGESSENCIALPAGESSENCIALPAG1'; INSERT INTO feriados_config (cliente_id, ativo, uf) VALUES ((SELECT cliente_id FROM cadastro WHERE token_autoedicao = 'PAGESSENCIALPAGESSENCIALPAG1'), true, 'SC') ON CONFLICT (cliente_id) DO UPDATE SET ativo = true\")",
+ "inicio": "Porteiro",
+ "itens": [
+  {
+   "body": {
+    "acao": "agenda_feriados_ver",
+    "token": "PAGESSENCIALPAGESSENCIALPAG1",
+    "dados": {}
+   },
+   "headers": {
+    "x-rxsync-origem": "rxsync-site-2026"
+   }
+  }
+ ],
+ "ate": "Agenda Postgres",
+ "fixos": {
+  "Webhook": [
+   {
+    "body": {
+     "acao": "agenda_feriados_ver",
+     "token": "PAGESSENCIALPAGESSENCIALPAG1",
+     "dados": {}
+    },
+    "headers": {
+     "x-rxsync-origem": "rxsync-site-2026"
+    }
+   }
+  ]
+ },
+ "_espera": [
+  "\"config\":{\"ativo\":false"
+ ],
+ "_depois_sql": "SELECT 1 AS ok",
+ "_nao_espera": []
+}
