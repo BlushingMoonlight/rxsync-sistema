@@ -42,6 +42,7 @@ flowchart LR
 | `cadastro.plano` | `rx_plano` → `rx_recursos` | Gestão ou Enterprise: todos os recursos do Gestão. Vazio ou desconhecido: Essencial. |
 | `cadastro.plano` (mudou para o Essencial) | `rx_cadastro_plano_desce` | Os botões do Gestão ficam vazios, menos os de recurso liberado. |
 | `recursos_liberados` | `rx_recursos` | Os recursos liberados para a clínica, enquanto não passar a data de fim nem forem revogados. |
+| `cadastro.modalidade = 'teste'` (teste aceito depois do `sql/068`) | `rx_teste_libera` → `rx_recursos` | Durante o teste grátis novo, todos os recursos do Gestão e 2.000 nas informações extras, qualquer que seja o plano escolhido; nunca o Enterprise. No "Teste encerrado" (ou suspenso, cancelado, dados apagados), volta ao plano escolhido. Quem já estava em teste no dia do `sql/068` segue com o plano escolhido (DEC-166). |
 | `rx_recursos` | 10, 11, 13, 14, 24 | Um `true`/`false` por recurso e o tamanho das informações extras (`info_extra`). |
 | `rx_plano_enterprise` | `rx_api_chave_criar`, `rx_api_autorizar`, `rx_aviso_*`, 28 | Se a `rx_plano` diz `enterprise`. |
 | Central (04) | `recursos_liberados` | Liberar ou revogar, com motivo, quem e quando (chave `liberar_recursos`, ligada desde o `sql/030`). |
@@ -153,3 +154,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-103](../decisoes.md#dec-103) · Botão "Agenda por médico": o modo médicos só liga com ele; quem já usava foi ligado
 - [DEC-115](../decisoes.md#dec-115) · Equipe no painel: até 3 pessoas, e o que só o dono faz, conferido no banco (todos os planos)
 - [DEC-117](../decisoes.md#dec-117) · Site: SEO, fonte no próprio site, página inicial nova, cartões dos planos (#78) e Política v16
+- [DEC-166](../decisoes.md#dec-166) · Teste grátis: libera tudo do Gestão e segue a jornada da P5

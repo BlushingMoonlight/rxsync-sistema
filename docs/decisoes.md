@@ -3920,8 +3920,22 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Por quê:** decisão do Jean (26/10/2026), que deixou a jornada com o Claude. A P5 mostra que a clínica decide quando
   vê números da própria agenda; a P7 recomenda liberar tudo no teste e avisar no fim o que o plano não inclui.
 - **Descartado:** o teste com o plano escolhido (como era até aqui).
-- **Situação:** vigente. Aplicada num PR próprio (workflows 22, 23 e 25 e um SQL novo), com as regras para quem já está
-  em teste no dia do Merge. Completa a DEC-063.
+- **Situação:** vigente. Aplicada no `sql/068` e no workflow 25 (PR F de 27/10/2026; o 22 e o 23 não precisaram mudar):
+  - **quem já está em teste no dia do Merge não muda nada:** o teste "novo" é o aceito depois do `sql/068` (a hora fica
+    em `estado_workflows`, `teste_gestao`/`desde`); para os outros, o plano escolhido e os e-mails de sempre até o fim;
+  - **liberar o Gestão:** `rx_teste_libera` dentro da `rx_recursos`, enquanto o teste não termina (no "Teste encerrado",
+    suspenso, cancelado ou com os dados apagados, volta ao plano escolhido); 2.000 nas informações extras; a clínica
+    interna fica de fora;
+  - **QR no dia 0:** o teste de 7 dias já começa no go-live (Cláusula 4.11); o 25 manda, no fim do dia do cadastro (às
+    18h), se o WhatsApp ainda não foi conectado, o e-mail "Conecte o WhatsApp hoje e comece o teste" com o próximo
+    passo. O formulário de configuração continua antes do QR (mudar a ordem mexeria no site e nos workflows 21 e 22);
+  - **resumo diário:** do dia seguinte ao go-live até o último dia, depois das 8h, por e-mail, com as mensagens de
+    pacientes, as consultas marcadas pela assistente e as presenças confirmadas de ontem; um por dia e só quando não há
+    outra ação; sem nenhum dado de paciente;
+  - **pagamento no dia 5:** é o aviso de 2 dias antes do fim, que já existia (o workflow 30 manda o link de pagamento);
+    no teste novo ele ganha os números do teste e, no Essencial, a lista do que o plano não inclui (também no e-mail do
+    fim). WhatsApp antes de e-mail (P5) ficou de fora: a RXSync não tem um número para escrever às clínicas.
+  Completa a DEC-063.
 - **Código antigo:** —
 - **Origem:** #203, seção 4; `docs/front/plano.md`, P5 e P7.
 - **Mapa:** [clientes](mapa/clientes.md), [funcionalidades](mapa/funcionalidades.md)

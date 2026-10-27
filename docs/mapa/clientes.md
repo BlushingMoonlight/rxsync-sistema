@@ -135,6 +135,7 @@ flowchart LR
   C --> EN[encerrar: passou o trial_fim]
   C --> RE[reativar ou converter:<br/>status Pago]
   C --> PA[parado: 3 dias sem ir ao ar]
+  C --> JO[jornada do teste novo:<br/>dia 0 conectar, resumo diário]
   C --> AX[avisar exclusão]
   C --> EX[expurgar]
   EX --> FORA[Asaas, Evolution,<br/>Chatwoot, rx_clinica_apagar]
@@ -145,6 +146,7 @@ flowchart LR
 | 25 | `cadastro` | Só `modalidade = 'teste'` e não interna. As ações e e-mails saem a partir das 8h. |
 | 25 (avisar, encerrar, reativar, converter) | `cadastro`, Resend, 02 | Grava `trial_aviso`, `ativo`, `status`, `modalidade = 'contratado'`; e-mails de aviso, de cobrança e de pagamento confirmado; avisos em Clientes. |
 | 25 (parado) | 02 | Cadastrou há 3 dias e não foi ao ar: aviso único em Clientes (`parado_aviso`). |
+| 25 (jornada, DEC-166, `sql/068`) | Resend, `estado_workflows` | Só no teste aceito depois do `sql/068` (`_jornada` do "Ler cadastros", `rx_teste_jornada`): no dia 0, às 18h, sem WhatsApp, o e-mail "Conecte o WhatsApp hoje e comece o teste"; do dia seguinte ao go-live até o último dia, depois das 8h, o resumo diário (mensagens, consultas marcadas pela assistente e presenças confirmadas de ontem); um por dia, só quando não há outra ação, gravado depois que o Resend aceita (`rx_teste_jornada_marcar`, `25_jornada`). O aviso do dia 5 e o e-mail do fim ganham os números do teste e o que o plano escolhido não inclui. Durante o teste novo, a `rx_recursos` libera tudo do Gestão (sem o Enterprise). |
 | 25 (avisar exclusão, expurgar) | Asaas, Evolution API, Chatwoot, Postgres | Avisa em Sistema; no ciclo seguinte cancela assinatura e taxa, apaga a instância, os contatos da clínica no Chatwoot (menos os protegidos, e só com o token de um administrador do Chatwoot, conferido em `/api/v1/profile`; DEC-149) e as caixas, roda `rx_clinica_apagar`, esvazia a FAQ e limpa o cadastro (`status = 'Dados apagados'`). Para adiar, data futura em `expurgo_aviso`. |
 
 ## 26 a 28: plano Enterprise

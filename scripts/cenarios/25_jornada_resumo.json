@@ -1,0 +1,21 @@
+{
+  "_sobre": "Workflow 25 (DEC-166, sql/068): teste novo no ar há 2 dias; ontem a assistente recebeu 7 mensagens e marcou 1 consulta. Esperado: às 9h, o resumo diário por e-mail, com os números de ontem e os dias que faltam; nada de aviso nem suspensão. (antes: psql -c \"UPDATE estado_workflows SET valor = jsonb_build_object('em', now() - interval '30 days') WHERE workflow = 'teste_gestao' AND chave = 'desde'; INSERT INTO cadastro (cliente_id, email, nome_exibicao, representante_nome, status, ativo, modalidade, plano, valor_mensal, valor_setup, data_aceite, data_golive, trial_fim, trial_aviso) VALUES ('CLI-JR', 'cli-jr@clinica.test', 'Clínica CLI-JR', 'Ana Souza', 'Ativo', 'SIM', 'teste', 'Essencial', '299', '999', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 3, 'YYYY-MM-DD') || ' 10:00:00', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 2, 'YYYY-MM-DD'), to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date + 5, 'YYYY-MM-DD'), ''); INSERT INTO uso_mensagens (cliente_id, dia, recebidas, enviadas) VALUES ('CLI-JR', (now() AT TIME ZONE 'America/Sao_Paulo')::date - 1, 7, 9); INSERT INTO agendamentos (cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, criado_em) VALUES ('CLI-JR', 'Paciente Teste', '11900000001', 'Consulta', now() + interval '2 days', now() + interval '2 days 30 min', 'confirmado', 'ia', (((now() AT TIME ZONE 'America/Sao_Paulo')::date - 1) + time '15:00') AT TIME ZONE 'America/Sao_Paulo')\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "ate": "Classificar",
+  "_espera": [
+    "\"acao\":\"jornada\"",
+    "\"jornada_tipo\":\"resumo\"",
+    "Mensagens de pacientes</td><td style=\\\"padding:8px 0;border-bottom:1px solid #E3E7E8;text-align:right\\\"><strong>7</strong>",
+    "Consultas marcadas pela assistente</td><td style=\\\"padding:8px 0;border-bottom:1px solid #E3E7E8;text-align:right\\\"><strong>1</strong>",
+    "Faltam 5 dias de teste"
+  ],
+  "_nao_espera": [
+    "Ela ainda não atendeu ninguém"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "09:00"
+  }
+}

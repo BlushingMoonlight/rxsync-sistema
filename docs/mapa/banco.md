@@ -353,6 +353,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `rx_cadastro_campos_pessoais`, `rx_cadastro_cinco_anos`, `rx_limpeza_prazos` (cópia do 062) | Os dados pessoais do cadastro 5 anos depois do fim do contrato ou do teste, com a cópia fixa do aceite antes (#190, DEC-168) | 065 | 03 |
 | `rx_agenda_cancelamento_desfazer`, `rx_painel_acao_nivel` (cópia do 060) | Desfazer o cancelamento de uma consulta: só da clínica, sem bloqueio nem Reservio, no futuro, com o horário livre e sem a vaga oferecida; lembretes e pagamento como estavam (S13, DEC-170); as ações `agenda_visto_desfazer` e `agenda_cancelar_desfazer` para todos | 066 | 24 |
 | `rx_chamado_registrar`, `rx_chamados_painel`, `rx_chamado_resolver`, `rx_painel_acao_nivel` e `rx_limpeza_prazos` (cópias) | "Precisam de você" (S3, DEC-171): gravar ou atualizar o chamado aberto da conversa (nunca dá erro), listar os abertos das últimas 48 horas e resolver; as ações `agenda_chamados` e `agenda_chamado_resolver` para todos; os chamados na limpeza do dia | 067 | 10, 24, 03 |
+| `rx_teste_novo`, `rx_teste_libera`, `rx_recursos` (cópia do 046), `rx_teste_numeros`, `rx_teste_nao_inclui`, `rx_teste_jornada`, `rx_teste_jornada_marcar` | O teste grátis novo (aceito depois do `sql/068`, data em `estado_workflows` `teste_gestao`/`desde`) libera o Gestão; os números e o que já foi mandado na jornada (`25_jornada`, 60 dias); o que o Essencial não inclui (DEC-166) | 068 | 25 e quem lê a `rx_recursos` |
 | `rx_tabela_atualizar` | Atualiza `cadastro`, `faq` ou `nichos` só nas colunas enviadas | 002 | 20, 21, 22, 23, 24, 25, 30, 31 |
 | `rx_tabela_inserir` | Insere (no `cadastro`, atualiza se o `cliente_id` já existe) | 002 | 22 |
 | `rx_prosp_creditos_mes` | Créditos da SerpAPI que uma campanha gastou no mês: **sem uso** desde os públicos (a conta é da `rx_prosp_busca_proxima`, por público) | 032 | ninguém |
@@ -596,3 +597,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-161](../decisoes.md#dec-161) · Credenciais (#94): chave da cifra no banco, `DEPLOY_TOKEN` como está, Telegram num bot; a seção 4 fica para depois
 - [DEC-168](../decisoes.md#dec-168) · Cadastro da clínica: 5 anos depois do fim, saem os dados pessoais; ficam o código, as datas, o plano e os aceites
 - [DEC-171](../decisoes.md#dec-171) · "Atendendo só no teste" ao abrir o painel e "Precisam de você" em Hoje (pedido de pessoa e urgência), com prazo de 30 dias
+- [DEC-166](../decisoes.md#dec-166) · Teste grátis: libera tudo do Gestão e segue a jornada da P5
