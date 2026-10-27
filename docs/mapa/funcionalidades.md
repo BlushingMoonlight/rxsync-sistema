@@ -205,7 +205,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 4.15 | Pré-consulta | Perguntas antes de marcar | 10 `perguntas_preconsulta`, `perguntas_vaga` | paciente | Gestão | 🔘 | — |
 | 4.16 | Reconhecer quem volta / 1ª vez ou retorno | — | 10 "Montar" | paciente | Gestão | 🔘 | DEC-023 |
 | 4.17 | Não contatar (SAIR) | Para relacionamento e pesquisa; lembretes continuam | 10 `nao_contatar` | paciente | Gestão | ✅ | DEC-024, DEC-123 |
-| 4.18 | Acionar equipe (urgência e pedido de pessoa) | WhatsApp para o número de avisos; se falhar, passa o telefone da recepção; desde o `sql/067`, também em Hoje › Precisa de você (30 dias) | 10 `acionar_equipe` → `/acionar-equipe` (Evolution) · `atendimento_chamados` | paciente | todos | ✅ | DEC-123, DEC-171 |
+| 4.18 | Acionar equipe (urgência e pedido de pessoa) | WhatsApp para o número de avisos; se falhar, passa o telefone da recepção; desde o `sql/067`, também em Hoje › Precisa de você (30 dias); desde o `sql/074`, com a hora em que a assistente volta, e o chamado sai sozinho quando a equipe responde o paciente | 10 `acionar_equipe` → `/acionar-equipe` (Evolution) · `atendimento_chamados` | paciente | todos | ✅ | DEC-123, DEC-171 |
 | 4.19 | Pesquisa de satisfação (nota) | 0–6 avisa a equipe; convite do Google para todos | 10 `registrar_avaliacao` → `/avaliacao` | paciente | Gestão | 🔘 (`pesquisa_ativa`) | DEC-025, DEC-026 |
 | 4.20 | Retomada de conversa | Uma por mensagem, das 9h às 20h, padrão 3 h | 10 "Redigir follow-up" · `rx_retomada_reservar` | paciente | todos | ✅ (desliga com "não") | DEC-123 |
 | 4.21 | Link de pagamento depois de marcar | Texto fixo, só do banco | 10 "Consultas para pagar" | paciente | todos | 🔘 (`func_pagamento_link`) | DEC-091 |

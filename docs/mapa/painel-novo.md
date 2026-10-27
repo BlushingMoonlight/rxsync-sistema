@@ -311,7 +311,7 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 12 | Retomar a assistente | faixa no alto | botão | 0 | 29 `assistente_retomar` | dono, equipe | rara |
 | 13 | Ação do estado (Testar, Conectar, Pagar agora, Continuar) | Hoje › cartão de estado | botão → tela | — | `abrir` (`conta`) | dono | rara |
 | 14 | Abrir uma consulta de hoje | Hoje › Consultas de hoje | linha → folha (celular) ou ao lado | — | (dados do `agenda_listar`) | equipe, dono | várias/dia |
-| 14b | Ver quem pediu uma pessoa ou teve urgência; "Resolvido" (S3, `sql/067`) | Hoje › Precisa de você (no alto) | item → "Abrir no WhatsApp"; botão "Resolvido" | 0 | `agenda_chamados`, `agenda_chamado_resolver` | equipe | várias/dia |
+| 14b | Ver quem pediu uma pessoa ou teve urgência, e a hora em que a assistente volta a responder; "Resolvido" (S3, `sql/067`; a hora e o chamado que sai sozinho quando a equipe responde, `sql/074`) | Hoje › Precisa de você (no alto) | item → "Abrir no WhatsApp"; botão "Resolvido" | 0 | `agenda_chamados`, `agenda_chamado_resolver` | equipe | várias/dia |
 | 15 | Ver as consultas novas | Hoje › Precisa de você | item → Agenda, filtro Novos | — | `agenda_listar` | equipe | várias/dia |
 | 16 | Ver os documentos recebidos | Hoje › Precisa de você | item → Agenda › Documentos | — | `agenda_documentos` | equipe | semanal |
 | 17 | Ver as não pagas | Hoje › Precisa de você | item → Agenda, filtro Não pagas | — | `agenda_listar` (`nao_pagas`) | equipe | diária |

@@ -116,7 +116,7 @@ Chatwoot e Evolution são instalações próprias da RXSync na Hostinger, não f
 - **Prazo:** o do WhatsApp da clínica (fica com ela) e o do Telegram (sem rotina).
 - **No painel da clínica (desde o `sql/067`, S3, DEC-171):** o pedido de uma pessoa ou a urgência (nome que o paciente
   disse, telefone só com dígitos, motivo em 1 ou 2 frases sem diagnóstico, se o aviso chegou) fica em
-  `atendimento_chamados`, para a equipe ver em Hoje › Precisa de você e marcar "Resolvido". Sai em 30 dias (03), na exclusão do paciente a pedido dele (`sql/069`) e na hora
+  `atendimento_chamados`, para a equipe ver em Hoje › Precisa de você e marcar "Resolvido" (desde o `sql/074`, sai também sozinho quando a equipe responde o paciente; nenhum dado novo). Sai em 30 dias (03), na exclusão do paciente a pedido dele (`sql/069`) e na hora
   em que a clínica fica com os dados apagados. Não vai ao Telegram.
 - **Fora do Brasil:** sim (Telegram; Meta).
 - **Medidas:** o Telegram está na lista de suboperadores (Anexo II, item 9).
