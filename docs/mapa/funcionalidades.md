@@ -66,6 +66,7 @@ Essencial (DEC-102).
 | 1.22 | Integração com sistema de gestão por API aberta (cartão do Gestão) | O site diz "em implantação", igual ao Anexo I | `index.html#planos` | — | Gestão | ❌ (em implantação, declarado) | DEC-117 · Anexo I, 3.1 |
 | 1.23 | Página não encontrada (404) | No visual do Âncora, com "Ir para a página inicial" e "Entrar no painel da clínica" | `404.html` | visitante | — | ✅ | DEC-156 |
 | 1.24 | Identidade e prévia de compartilhamento | Favicon de 32 e 512 px, ícone da Tela de Início de 180 px e `theme-color` branco em todas as páginas; prévia (`og:*`, `twitter:*`) com a `og-rxsync.png` nas públicas e a `previa.png` na demonstração; o `verificar_site.mjs` trava sem elas | `assets/icones/`, `assets/og-rxsync.png`, `demo/clinica/comum/previa.png` | — | — | ✅ | DEC-156 |
+| 1.25 | Guias do site | Instalada sem texto: a fonte em Markdown (`guias/_fonte/`, não publicada), o molde com as 10 peças, o montador (páginas, sitemap e o link "Guias"), o rascunho com noindex, endereço fixo e nenhum JavaScript. Hoje só o exemplo em rascunho (`/guias/exemplo/`); a página Guias e o link aparecem com o primeiro guia publicado. Lista de trabalho em `docs/front/guias.md` | `guias/` · `scripts/guias_montar.mjs` | visitante | — | 🔘 (sem guia publicado) | DEC-172 |
 
 ### 2. Contratação, ciclo da clínica e saída
 
@@ -653,6 +654,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-163](../decisoes.md#dec-163) · Prospecção: a RXSync manda a primeira mensagem, como foi construída; o Jean liga as chaves
 - [DEC-164](../decisoes.md#dec-164) · Taxa de implantação de R$ 999 mantida e explicada no site
 - [DEC-165](../decisoes.md#dec-165) · Plano Gestão: o selo continua "Recomendado"
+- [DEC-172](../decisoes.md#dec-172) · Guias do site: um PR por guia, fonte em Markdown, montador, rascunho, endereço fixo e nenhum JavaScript
 - [DEC-166](../decisoes.md#dec-166) · Teste grátis: libera tudo do Gestão e segue a jornada da P5
 - [DEC-167](../decisoes.md#dec-167) · Jurídico sem advogado: cada ponto pelo caminho mais cuidadoso que o código já cumpre
 - [DEC-168](../decisoes.md#dec-168) · Cadastro da clínica: 5 anos depois do fim, saem os dados pessoais; ficam o código, as datas, o plano e os aceites

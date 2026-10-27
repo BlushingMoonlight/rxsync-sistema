@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-172**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-173**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -146,6 +146,7 @@ correspondente.
 | [DEC-169](#dec-169) | Promessas de segurança (#101): TLS e OpenAI com prova; termo de confidencialidade pronto; a #101 fecha | vigente | T-6, T-7 |
 | [DEC-170](#dec-170) | Desmarcar "vista" e desfazer o cancelamento pelo painel, só com o horário livre e no futuro; nenhuma mensagem ao paciente | vigente | S10, S13 |
 | [DEC-171](#dec-171) | "Atendendo só no teste" ao abrir o painel e "Precisam de você" em Hoje (pedido de pessoa e urgência), 30 dias | vigente | S1, S3 |
+| [DEC-172](#dec-172) | Guias do site: poucos guias úteis, um PR por guia, fonte em Markdown, montador, rascunho, endereço fixo e nenhum JavaScript | vigente | — |
 | **Central RXSync** | | | |
 | [DEC-053](#dec-053) | Central RXSync: o que é, o que fica fora, fases e prazos | vigente | — |
 | [DEC-054](#dec-054) | Entrada na Central: senha + código do app Senhas, primeiro acesso pelo Telegram | substituída por DEC-062 | — |
@@ -4074,6 +4075,42 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** S1, S3 (#203).
 - **Origem:** #203, seção 1; `docs/front/plano.md`, "Fora do escopo" e P4.
 - **Mapa:** [painel](mapa/painel.md), [atendimento](mapa/atendimento.md), [banco](mapa/banco.md), [painel novo](mapa/painel-novo.md)
+
+---
+
+### DEC-172
+**Guias do site: poucos guias úteis, publicados aos poucos, um PR por guia, com fonte em Markdown, montador, rascunho, endereço fixo e nenhum JavaScript**
+- **Data:** 28/10/2026.
+- **Decisão:**
+  - **estratégia de conteúdo:** a seção Guias (`rxsync.com.br/guias/`) responde dúvidas reais da recepção e do dono da
+    clínica sobre o atendimento pelo WhatsApp, a agenda e as regras. São poucos guias, escritos um a um e publicados aos
+    poucos; nada de páginas em escala nem de texto gerado em lote. Cada guia tem uma pesquisa-alvo, uma resposta curta no
+    começo, fonte para todo número e uma chamada para o teste grátis com a origem do clique (`guia-<endereço>`, S15). Não
+    entram: "melhor", "garante", "100%", assunto clínico e o tema "WhatsApp oficial ou não oficial" (DEC-029). A lista de
+    trabalho, com os 12 assuntos, fica em `docs/front/guias.md`;
+  - **jeito de publicar (no `rxsync`):**
+    - a fonte de cada guia é um Markdown em `guias/_fonte/<endereço>.md`, com um cabeçalho (título, descrição, endereço,
+      tema, pesquisa-alvo, datas, perguntas frequentes, relacionados, rascunho) e o texto com as 10 peças do molde. A
+      pasta começa com "_", e o GitHub Pages (Jekyll) não publica pasta assim (conferido com o Jekyll do GitHub Pages);
+    - o `scripts/guias_montar.mjs` gera as páginas com o `guias/_fonte/molde.html` (o topo e o rodapé do site e as 10
+      peças) e o `assets/ancora/guias.css` (o Âncora), o `sitemap.xml` e o link "Guias" do site. A página Guias e esse
+      link só existem com pelo menos um guia publicado;
+    - **rascunho:** a página é gerada com noindex e fica fora do sitemap, da página Guias e dos relacionados;
+    - **endereço fixo:** depois de publicado, o endereço nunca muda; o `verificar_site.mjs` compara com o sitemap da `main`;
+    - **nenhum JavaScript:** o índice do celular e o menu usam `<details>`; a regra de segurança dos guias não deixa
+      rodar script nenhum, e não há Google Analytics nem chat nos guias;
+    - **um PR por guia**, com o mapa no `rxsync-sistema` só quando muda o molde ou o montador; o primeiro guia de verdade
+      tira o guia de exemplo.
+- **Por quê:** a página inicial não responde as perguntas que as clínicas fazem no Google antes de conhecer a RXSync; um
+  guia útil por vez, com fonte e sem promessa, segue o que o site já cumpre (DEC-111) e cabe no jeito de publicar do site
+  (GitHub Pages, sem servidor). A medição depende do J-25 (Search Console).
+- **Descartado:** um gerador de site (Jekyll com tema, Eleventy): mais uma ferramenta e páginas fora do Âncora e da regra
+  de segurança; JavaScript para o índice; publicar vários guias de uma vez.
+- **Situação:** vigente.
+- **Código antigo:** —.
+- **Origem:** pedido do Jean em 28/10/2026 (desenho aprovado: a página de guia, a página Guias e as 10 peças); "Guias da
+  RXSync: pesquisa de conteúdo e SEO" (documento do Jean); índice da #89.
+- **Mapa:** [site](mapa/site.md), [funcionalidades](mapa/funcionalidades.md)
 
 ---
 

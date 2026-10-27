@@ -42,6 +42,7 @@ flowchart LR
 | `teste.html` | clínica (link do e-mail do 23) | Chatwoot → 10 | Abre o chat do Chatwoot com o `website_token` da caixa de teste (`?token=`); a conversa cai no workflow 10 como uma mensagem de paciente. |
 | `painel/` (desde a entrega 3 do novo front, DEC-156) e `autoedicao.html` (só a passagem para `painel/`, com o mesmo `?t=` e `#`) | clínica ("Entrar no painel" nos e-mails do 23, do 24, do 31 e da Central, que levam ao `rxsync.com.br/painel/` desde o `sql/065`, S14; na transição, o link antigo `?t=`) | 29, 24, 13, 12, 23, 32 | O painel. Entrada com e-mail, senha e código no e-mail (29, DEC-097); a sessão vai no cabeçalho `x-rxsync-painel`. No navegador ficam só a sessão (`sessionStorage`, `painel_sessao`) e, com "Lembrar este aparelho", a lembrança (`localStorage`, `painel_lembranca`); o `verificar_site.mjs` confere. Testes: os 11 `scripts/painel_*.mjs` (além do `painel_montar.mjs`, que monta a página) (entre eles `painel_entrada.mjs` e `painel_importar_agenda.mjs`, Agenda › Horários › Integração e planilhas › Importar agenda, DEC-093), no Chrome e no motor do Safari. Os recursos do Gestão valem pelo `recursos` que o 24 manda (DEC-063). Ver [painel.md](painel.md). |
 | `conta-excluir.html` (DEC-114, no ar desde o PR do site depois do `sql/051`) | dono (link do e-mail "Confirme o cancelamento e a exclusão da conta", que vale 24 horas) | 29 (`/painel-entrada`) | O link vem depois do `#` (não vai ao servidor do site nem a lugar nenhum além do 29). `conta_exclusao_ver` ao abrir (só mostra o que vai acontecer); `conta_exclusao_confirmar` no botão. `noindex`, sem Google Analytics nem chat. |
+| `guias/` (DEC-172; instalada em 28/10/2026, sem texto) | visitante (Google, link) | `contratar.html?…&origem=guia_<endereço>` | Os guias do site: uma página por guia (`guias/<endereço>/`) e, com pelo menos um guia publicado, a página Guias (`guias/`). Nada chama o n8n; sem Google Analytics, sem chat e sem JavaScript. A chamada e o cartão "Teste na sua clínica" levam ao contratar com a origem do clique (`data-origem="guia-<endereço>"`; no endereço, `guia_<endereço com _>`, até 30 letras, o que o cadastro aceita, S15). Hoje só existe o guia de exemplo, em rascunho (`/guias/exemplo/`, noindex). Ver "Guias" abaixo. |
 | `404.html` (DEC-156, entrega 4) | quem abre um endereço que não existe | — | A página "não encontrada" do GitHub Pages, no visual do Âncora, com "Ir para a página inicial" e "Entrar no painel da clínica". Nada roda. |
 | `privacidade.html`, `termos/2026-10-v1..v7.html` | — | — | Estáticas. Desde o PR C da #191: Política v19 e Termos v7 (DEC-151: sem promessa de backup diário nem de atualização periódica, a Cláusula 6.5 diz que não há rotina de backup e que o Cliente será avisado se passar a haver; sai também o "ambiente de produção separado do de testes" do Anexo II, item 7; Resend no Anexo II; o clique e o `rx_ref` da prospecção; "menor privilégio" e bases transitórias como são hoje). Antes: Política na versão 2026-10-v18, publicada em 22/10/2026 e vigente em 23/10/2026 (DEC-143 e DEC-144: prospecção só na saúde, pausa e acessos do painel, demonstração sob medida, IA da Central, Telegram sem dados de pacientes salvo o aviso de urgência que não chega, fornecedores, prazos novos, fim do contrato, e as promessas sem prova fora; a v17, DEC-125: a demonstração por link, seções 3, 3.2, 6, 8 e 9; a v16, DEC-117: fontes no próprio site e a equipe no painel; a v15, DEC-113: o Google Analytics só com o aceite do aviso de cookies e o chat só no toque, seções 3 e 9; a v14, DEC-093: a importação da agenda, seções 4.1 e 8, que estava num ramo antigo e entrou no Lote C; a v13, da DEC-097: entrada do painel com e-mail, senha e código, o armazenamento no aparelho e a análise das conversas da prospecção por IA, seções 3, 3.1, 6, 8, 9 e 10; a v12 trouxe o Asaas da clínica, DEC-092; a v11, o link de pagamento, DEC-091; a v10, a prospecção, DEC-083). Termos em uso: v6 (DEC-113: a equipe responde pelo mesmo número, Cláusula 10.3 e Anexo IV; importação de pacientes disponível, Anexo I; dois fatores como são hoje, Anexo II, item 7), que vale na hora para novas contratações e, para quem já é cliente, em 20/11/2026 ou antes, no aceite pela tela "Termos atualizados" do painel, na criação da senha ou ao conectar o Asaas (`aceites_documentos`); as anteriores (v1 a v5) ficam para quem aceitou antes. |
 | `demo/clinica/` (DEC-125, `rxsync` #69) | médico ou clínica (link `#CODIGO` que o Jean manda pelo WhatsApp dele) | 43 (`/demonstracao`) | Demonstração por link: entrada (`index.html`), app do paciente (`app/`, itens 1 a 38), central do médico (`central/`, itens 39 a 46), escopo (`escopo/`, os itens de `escopo/itens.js`, iguais aos da Central; 51 desde o `rxsync` #73) e manual (`manual/`, itens 47 a 51). O código vem depois do `#` e vai no corpo de cada pedido; a página recebe só clínica, Dr./Dra., médico, especialidade, cidade, cor e o escopo marcado. Uso em lotes a cada 10 s e no `sendBeacon` ao sair; aviso de privacidade no 1º acesso. Desde o `rxsync` #72, sem "Quero conversar" (o 43 continua aceitando o tipo `conversar`, mas a página não manda mais). Sem código: o convite ("Pedir uma demonstração" leva a `/#contato`); inativo, muitas tentativas e fora do ar (`indisponivel`) têm tela própria. `noindex`, fora do `sitemap.xml`, sem Google Analytics nem chat. O `verificar_site.mjs` acusa preço, prazo em semanas, dias úteis, nomes da outra demonstração e WhatsApp ou telefone na pasta; o `scripts/demo_clinica_telas.mjs` confere no celular (360 a 430 px), no iPad e no computador, no tema claro e no escuro (`TEMA=escuro`) e em qualquer das 6 cores (`COR=…`). Visual (`rxsync` #71): sistema próprio em `comum/demo.css` (tokens, a cor da clínica em escala de 50 a 900, tema escuro que segue o aparelho com troca manual, vidro só na navegação); o app tem 4 abas (Hoje, Registrar, Aplicações, Evolução) e o perfil no canto, e os registros abrem em folhas; a central começa pela triagem, com lista e ficha lado a lado no iPad e no computador; o escopo tem grupos dobráveis e a barra fixa com o resumo. Na entrada, no iPad e no computador, o app roda num celular na tela (`app/#CODIGO&embed=1`): usa os dados que a entrada já recebeu (sem outro `abrir`) e só registra uso depois que a pessoa mexe nele. Ficam só na aba (`sessionStorage`, nada vai ao servidor): o tema (`demo_tema`), as partes já vistas (`demo_visto`, o "Você já viu 1 de 3") e o interruptor "Mostrar itens do escopo" (`demo_itens`). Produto × demonstração (`rxsync` #72): o app e a central são o produto, sem marcas de demonstração; a única parte "da demonstração" é a faixa escura no topo ("Demonstração · clínica", Início · App · Central · Escopo e o interruptor "Mostrar itens do escopo", desligado por padrão); o escopo é uma proposta, com cara de documento. App e central rodam na mesma página (`comum/produto.js`) e leem uma fonte só de dados de mentira (`comum/dados.js`, datas relativas ao dia em que a página abre): o que muda num aparece no outro sem guardar nada no aparelho. A matriz dos dados está em [demonstracao-dados.md](demonstracao-dados.md). Manual, fluxogramas e tutorial (DEC-126, `rxsync` #73): `comum/manual.js` é o mapa completo (cada tela do app e da central: o que é, para quem, o passo a passo, de onde vêm os dados, o outro lado, o porquê, os elementos e os estados; as regras; os fluxos; os passos do tutorial). Dele saem a página `manual/` (ao lado do escopo, na faixa: Início · App · Central · Escopo · Manual; dois manuais com busca, sumário e "Ver na tela", e os fluxogramas em SVG de `comum/fluxos.js`), o tutorial de primeiro acesso (`comum/tutorial.js`: balões no app e na central, "?" no topo para ver de novo, "já viu" só na memória da página) e as respostas de uso do assistente do app. O registro de uso do manual vai como `pagina: escopo`, telas `manual-*` (o 43 só aceita entrada, app, central e escopo; nada muda no servidor). O `demo_clinica_telas.mjs` confere que cada tela do manual, cada etapa dos fluxos e cada item do escopo apontam para uma tela que existe, e percorre o tutorial inteiro. IA do paciente, IA da central e consumo de IA (DEC-127, `rxsync` #74): IA simulada em `comum/ia.js` (sem serviço), com o personal no app e no WhatsApp simulado (consentimento e SAIR), o assistente da central com ações só depois do "Confirmar", o Registro da IA e o consumo em créditos (itens 52 a 57). Cada página carrega só o seu produto; o outro vem na troca pela faixa. |
@@ -56,7 +57,7 @@ request do site, o GitHub roda `scripts/verificar_site.mjs` (links internos, JSO
 testes de tela no Chrome (e os do painel também no motor do Safari). Com a DEC-117 (PR do site depois do `sql/051`): título, descrição e dados estruturados novos, `sitemap.xml`
 com as páginas públicas, `noindex` em `conectar.html` e `conta-excluir.html`, a meta do Search Console comentada até o
 Jean ter o código, e as fontes (Figtree e Inter) servidas do próprio site, sem o Google Fonts (nos Termos v1 a v6 só o
-`<head>` muda). Também estão no site: `robots.txt`, `sitemap.xml` (hoje só a página inicial e a política), os municípios por UF
+`<head>` muda). Também estão no site: `robots.txt`, `sitemap.xml` (hoje só a página inicial e a política; os guias publicados entram pelo `guias_montar.mjs`, DEC-172), os municípios por UF
 (`assets/municipios/`, usados no painel em Feriados) e a pasta `demo/` (projeto Enterprise, não detalhada).
 
 ## Workflows do site
@@ -213,6 +214,75 @@ depois em `docs/front/fotos/landing-390-*.png`).
 - **Medir:** o Google Analytics só conta quem aceita os cookies; os testes criados estão completos na Central
   (Análise › Crescimento). Ligar a visita ao teste e o teste A/B ficam na #203.
 
+## Guias (DEC-172): como um guia nasce
+
+```mermaid
+flowchart LR
+  LT[docs/front/guias.md<br/>lista de trabalho] --> PR[PR no rxsync:<br/>guias/_fonte/endereço.md]
+  PR --> M[node scripts/guias_montar.mjs]
+  MO[guias/_fonte/molde.html<br/>topo, rodapé e 10 peças] --> M
+  CSS[assets/ancora/guias.css] -.-> PG
+  M --> PG[guias/endereço/index.html]
+  M -->|só publicados| SM[sitemap.xml]
+  M -->|só com 1 publicado| GI[guias/index.html<br/>página Guias]
+  M -->|só com 1 publicado| IX[index.html:<br/>Guias no menu e no rodapé]
+  PG -->|chamada, origem guia-endereço| CT[contratar.html] --> W20[20: origem_clique]
+  V[verificar_site.mjs] -.->|confere| PG
+  T[guias_telas.mjs] -.->|testa| PG
+```
+
+- **Fonte:** `guias/_fonte/<endereço>.md` no `rxsync`, um arquivo por guia, com o cabeçalho e o texto, que usa as peças
+  pelo nome. A pasta começa com "_" e o GitHub Pages (Jekyll ligado, sem `.nojekyll`) não a publica, o que foi conferido
+  com o Jekyll do GitHub Pages em 28/10/2026. No mesmo teste: o `CLAUDE.md` vira página (`/CLAUDE.html`) e fica também o
+  texto cru em `/CLAUDE.md`; o `README.md` não vira página (`/README.html` dá 404), mas o texto cru fica em `/README.md`.
+  Por isso o `CLAUDE.md` e o `README.md` do site não têm nada interno.
+- **As 10 peças** (`guias/_fonte/molde.html`; como escrever no `guias/_fonte/LEIA-ME.md`):
+  - `resposta-curta` (o começo);
+  - `na-rxsync` (como a RXSync faz);
+  - `passos`, `tabela` (rola só dentro da caixa), `aviso` e `modelo-de-mensagem`;
+  - `imagem` (arquivo do site, com o texto alternativo e o tamanho);
+  - `perguntas` (as do cabeçalho; as mesmas vão nos dados estruturados);
+  - `chamada` (o teste grátis, com a origem do clique);
+  - `cartao-de-guia` (outro guia publicado).
+- **Página de guia:**
+  - **no computador:** o índice à esquerda (os `##` do texto), a leitura de até 680 px e, a partir de 1200 px, o cartão
+    "Teste na sua clínica" à direita;
+  - **no celular:** uma coluna, o índice recolhido no topo (`<details>`), sem barra fixa embaixo. O menu do topo também
+    abre com `<details>`.
+
+  Visual do Âncora: Figtree 600 só nos títulos (40 e 28 px; no celular, 30 e 24), Inter no texto (17 px, linha de 28),
+  a marca só no botão, no link e no selecionado, cartão sem sombra, alvos de 44 px. As medidas de leitura ficam no
+  `guias.css`, com nome (`--guia-…`), porque o `tokens.css` também é do painel e da Central.
+- **Página Guias** (`guias/index.html`): o título, os temas como âncoras (Atendimento, Agenda e faltas, Regras e dados;
+  só os que têm guia), os cartões dos guias e a chamada (origem `guias`).
+- **Cada página leva:**
+  - a regra de segurança do `scripts/csp.mjs`;
+  - a identidade (favicon, ícone da Tela de Início, `theme-color` branco e a prévia de compartilhamento);
+  - o endereço canônico;
+  - os dados estruturados: o artigo, o caminho Guias › título e as perguntas frequentes, iguais às da página.
+- **Rascunho** (`rascunho: sim`): a página é gerada (para o Jean conferir no endereço), com noindex e a faixa "Rascunho",
+  e fica fora do sitemap, da página Guias e dos relacionados.
+- **O link "Guias" do site:** só com pelo menos um guia publicado, o montador põe "Guias" no menu do celular e no rodapé
+  do `index.html`, e no menu do computador a partir de 1280 px. Em 1024 px, o menu da página inicial já ocupa a largura
+  toda; com o "Guias", passaria 52 px. Sem guia publicado, o `index.html` fica exatamente como está.
+- **O `verificar_site.mjs` confere:**
+  - a página gerada bate com a fonte (como no painel);
+  - nada de "melhor", "garante" ou "100%";
+  - todo número com "(fonte: …)" no mesmo trecho (o modelo de mensagem e a imagem ficam de fora);
+  - nenhum link interno quebrado;
+  - endereço publicado nunca muda (compara com o `sitemap.xml` da `main`);
+  - rascunho com noindex e fora do sitemap;
+  - nenhum script além dos dados estruturados;
+  - a chamada com a origem;
+  - o estilo sem cor solta, sem peso acima de 600, sem sombra de cartão nem degradê;
+  - "revisado em" com mais de 6 meses vira aviso, sem travar.
+- **Testes:**
+  - o `scripts/guias_telas.mjs` (no `testes_tela.mjs`) testa o exemplo em 360, 390, 820 e 1280 px, o índice e o menu do
+    celular, a tabela, a chamada e, como se o exemplo já estivesse publicado, a página Guias e o "Guias" da página inicial
+    em 360, 1024 e 1280 px;
+  - o `site_celular.mjs` passa por todas as páginas de guia.
+- **Um PR por guia.** O mapa só muda aqui quando muda o molde, o montador ou as regras.
+
 ## Regra de segurança do navegador (CSP) de cada página (PR C da #191, DEC-152)
 
 Toda página publicada tem a regra; o `verificar_site.mjs` recusa página sem ela. A regra mora no `scripts/csp.mjs` do
@@ -232,6 +302,8 @@ site (a lista das páginas e o que cada uma pode chamar, com o motivo).
 | `demo/clinica/` | o n8n (`/demonstracao`) | o registro de uso da demonstração por link |
 | `privacidade.html`, `termos/2026-10-v7.html` | nada | estáticas |
 | `404.html` | nada (só o estilo, as fontes e o ícone do site) | a página "não encontrada" |
+| `guias/` (DEC-172) | nada: nenhum script (`script-src 'none'`), só os estilos e as fontes do site; gravada pelo `guias_montar.mjs` | os guias não têm JavaScript |
+| `guias/_fonte/molde.html` | nada (`default-src 'none'`) | é só o molde dos guias (a pasta não é publicada) |
 | `termos/2026-10-v1..v6.html` | nada; estilos livres | só a regra, sem mexer no texto (comparado letra por letra) |
 | `central/fonte/pagina.html` | nada (`default-src 'none'`) | é só a fonte da Central |
 | `central/index.html` | a regra própria da Central (DEC-068) | — |
@@ -362,3 +434,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-160](../decisoes.md#dec-160) · Resend: a recusa do `/email-recebido` foi abandonada; o 41 fica em `observar`
 - [DEC-164](../decisoes.md#dec-164) · Taxa de implantação de R$ 999 mantida e explicada no site
 - [DEC-165](../decisoes.md#dec-165) · Plano Gestão: o selo continua "Recomendado"
+- [DEC-172](../decisoes.md#dec-172) · Guias do site: um PR por guia, fonte em Markdown, montador, rascunho, endereço fixo e nenhum JavaScript
