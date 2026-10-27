@@ -323,6 +323,11 @@ O 02 reconhece o tipo pelo começo do aviso (lista fixa no nó **Resumir aviso (
 
 Só anotações.
 
+**Celular Android (27/10/2026):** em Análise › Crescimento (90 dias), as 90 barras do gráfico rolavam a tela para o lado
+em 360 px; agora cabem (espaço de 1 px, e barras de 1 px com a letra maior do Android). Com a letra maior, a etiqueta
+longa da Prospecção ("disparo travado…") quebra linha. A Central também fica sempre clara, como o site (`color-scheme:
+only light` no `tokens.css`).
+
 1. **Mesmo endereço do site público.** A Central fica em `rxsync.com.br`, com o Google Analytics (index, contratar,
    onboarding) no mesmo endereço; as bibliotecas de fora do `conectar.html` já saíram (#93). A sessão fica só na memória da página e no
    `sessionStorage` da aba; aberta pela Tela de Início do iPad, ela fica separada do Safari.

@@ -246,6 +246,19 @@ Também no PR C: o `t` do onboarding sai do endereço de origem que vai ao Googl
 
 Só anotações.
 
+**Celular Android (27/10/2026, `rxsync` PR das telas do celular; relatório em `docs/auditorias/2026-10-27-telas-celular.md`):**
+- **Página inicial:** num Android de 360 px, o topo saía cortado à direita: o botão "Testar 7 dias grátis, sem cartão" não
+  quebrava linha (347 px) e alargava a coluna. Agora o botão quebra linha no celular, com menos espaço interno até 374 px.
+- **Letra maior do Android (130%, o mesmo que 277 px):** a escolha Mensal/Anual, a faixa "Em resumo" e o "Começar grátis"
+  da barra do topo (que escondia o botão do menu) cabem na tela.
+- **Termos v1 a v7:** a tabela larga rola dentro dela e o endereço longo quebra linha, pelas folhas
+  `assets/css/termos-2026-10-v*.css` (o texto não muda). A página do 404 também cabe.
+- **Claro sempre:** o escurecimento automático do Android (Chrome e Samsung Internet) escurecia todas as páginas, porque
+  `color-scheme: light` não impede isso. Agora é `only light`, no `tokens.css`, no Âncora da demonstração, nas folhas dos
+  Termos e num meta das páginas que não carregam o `tokens.css`. O escuro continua só pela escolha da pessoa.
+- **Teste novo `scripts/site_celular.mjs`:** as páginas públicas em 360 px não rolam para o lado nem cortam o que passa da
+  borda, no Chrome e no Safari.
+
 **PR A da #191 (`rxsync` #78, Merge em 23/10/2026):** o `?ref=` da prospecção fora do Google Analytics (N-36, código);
 a regra de segurança do navegador (CSP) no painel, a primeira página depois da Central (N-39; o `scripts/csp.mjs` grava a
 regra e o `verificar_site.mjs` confere; detalhe no [painel](painel.md)); os testes de tela no GitHub em todo PR do site
