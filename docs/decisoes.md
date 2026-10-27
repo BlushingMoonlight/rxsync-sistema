@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-170**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-171**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -144,6 +144,7 @@ correspondente.
 | [DEC-167](#dec-167) | Jurídico sem advogado: cada ponto pelo caminho mais cuidadoso que o código já cumpre | vigente | J-47 |
 | [DEC-168](#dec-168) | Cadastro da clínica: 5 anos depois do fim, saem os dados pessoais; ficam o código, as datas, o plano e os aceites | vigente | N-71 |
 | [DEC-169](#dec-169) | Promessas de segurança (#101): TLS e OpenAI com prova; termo de confidencialidade pronto; a #101 fecha | vigente | T-6, T-7 |
+| [DEC-170](#dec-170) | Desmarcar "vista" e desfazer o cancelamento pelo painel, só com o horário livre e no futuro; nenhuma mensagem ao paciente | vigente | S10, S13 |
 | **Central RXSync** | | | |
 | [DEC-053](#dec-053) | Central RXSync: o que é, o que fica fora, fases e prazos | vigente | — |
 | [DEC-054](#dec-054) | Entrada na Central: senha + código do app Senhas, primeiro acesso pelo Telegram | substituída por DEC-062 | — |
@@ -4003,6 +4004,35 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** T-6, T-7 (#167).
 - **Origem:** #101; #167.
 - **Mapa:** [funcionalidades](mapa/funcionalidades.md)
+
+
+### DEC-170
+**Desmarcar "vista" e desfazer o cancelamento pelo painel: só com o horário livre e no futuro; nenhuma mensagem ao paciente**
+- **Data:** 27/10/2026.
+- **Decisão (`sql/066`, workflow 24, `rxsync` painel):**
+  - **desmarcar "vista" (S10):** na consulta confirmada (não bloqueio), "Marcar como não vista" volta a mostrar a consulta
+    como nova em Hoje e no filtro Novos (`agenda_visto_desfazer`);
+  - **desfazer o cancelamento (S13):** na consulta cancelada, "Desfazer o cancelamento" (nível 2, com confirmação) volta a
+    consulta a confirmada só se: for da clínica; não for bloqueio (para fechar o horário de novo, "Bloquear horário"); não
+    tiver vindo do Reservio nem estar ligada a ele; ainda for no futuro; o horário continuar livre (a mesma conta de
+    conflito da agenda, `rx_ocupado`, por médico no modo médicos); e a vaga não estiver oferecida agora a alguém da lista
+    de espera (`agenda_cancelar_desfazer` → `rx_agenda_cancelamento_desfazer`);
+  - **o que volta como estava:** os lembretes já enviados, a presença confirmada, o pagamento e o link (é como se o
+    cancelamento não tivesse acontecido). **Nenhuma mensagem vai ao paciente** na hora; os lembretes que ainda faltam
+    seguem a regra de sempre;
+  - **registro:** as duas ações entram no `painel_registro` (nó "Registrar ação (painel)" do 24, com a pessoa e o papel);
+    a equipe também pode (como "vista" e "cancelar"); o Telegram (Painel) recebe "↩️ Cancelamento desfeito pela
+    equipe"; no Enterprise com avisos ligados, o sistema da clínica recebe "agendou" pelo gatilho de sempre.
+- **Por quê:** S10 e S13 da #203 (as ações 34 e 36 do painel novo não tinham volta). Onde a regra não estava escrita,
+  ficou o caminho mais conservador: recusar quando há qualquer dúvida sobre a vaga (oferecida, ocupada, passada, do
+  Reservio) e não mandar nada ao paciente.
+- **Descartado:** desfazer com o horário ocupado (encaixe), como o "forçar" da nova consulta; mandar ao paciente uma
+  mensagem "sua consulta voltou"; desligar os lembretes da consulta desfeita (ficariam diferentes do que eram antes do
+  cancelamento, que a equipe faz sem avisar o paciente).
+- **Situação:** vigente.
+- **Código antigo:** S10, S13 (#203).
+- **Origem:** #203, seção 1; `docs/front/plano.md`, "Fora do escopo".
+- **Mapa:** [painel](mapa/painel.md), [painel novo](mapa/painel-novo.md), [banco](mapa/banco.md)
 
 ---
 
