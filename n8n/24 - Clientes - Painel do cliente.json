@@ -141,7 +141,7 @@
         48
       ],
       "parameters": {
-        "jsCode": "\nconst ctx = $('Porteiro').first().json;\nconst linhas = $input.all().map(i => i.json).filter(l => l && l.cliente_id);\nconst cliente = linhas.find(l => String(l.email || '').trim().toLowerCase() === ctx.email && l.token_autoedicao);\nif (!cliente) return [{ json: { encontrado: false } }];\n// DEC-097: o e-mail não leva mais o token (só o endereço do painel; a entrada é com e-mail e senha).\nconst BASE_SITE = 'https://rxsync.com.br/autoedicao.html';\nreturn [{ json: {\n  encontrado: true, email: cliente.email, cliente_id: cliente.cliente_id,\n  nome_exibicao: cliente.nome_exibicao || cliente._nome_fantasia || cliente.razao_social,\n  link: BASE_SITE\n}}];\n"
+        "jsCode": "\nconst ctx = $('Porteiro').first().json;\nconst linhas = $input.all().map(i => i.json).filter(l => l && l.cliente_id);\nconst cliente = linhas.find(l => String(l.email || '').trim().toLowerCase() === ctx.email && l.token_autoedicao);\nif (!cliente) return [{ json: { encontrado: false } }];\n// DEC-097: o e-mail não leva mais o token (só o endereço do painel; a entrada é com e-mail e senha).\nconst BASE_SITE = 'https://rxsync.com.br/painel/';\nreturn [{ json: {\n  encontrado: true, email: cliente.email, cliente_id: cliente.cliente_id,\n  nome_exibicao: cliente.nome_exibicao || cliente._nome_fantasia || cliente.razao_social,\n  link: BASE_SITE\n}}];\n"
       }
     },
     {

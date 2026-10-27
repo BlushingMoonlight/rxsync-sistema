@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 41: o texto que vai ao Telegram (campo mensagem) é só '📋 Novo pedido de demonstração, veja na Central › Funil'; os dados vão só no campo pedido (para o banco).",
+  "_sobre": "Workflow 41: o texto que vai ao Telegram (campo mensagem) é só '📋 Novo pedido de demonstração, veja na Central › Análise › Crescimento'; os dados vão só no campo pedido (para o banco).",
   "inicio": "Formulário do site",
   "itens": [
     {
@@ -18,7 +18,7 @@
   ],
   "ate": "Montar pedido de demonstração",
   "_espera": [
-    "\"mensagem\":\"📋 Novo pedido de demonstração, veja na Central › Funil\"}",
+    "\"mensagem\":\"📋 Novo pedido de demonstração, veja na Central › Análise › Crescimento\"}",
     "\"pedido\":{\"nome\":\"Teste Central\""
   ]
 }

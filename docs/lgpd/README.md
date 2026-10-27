@@ -52,7 +52,7 @@ Pontos em que o código trata dados de um jeito que a Política ou os Termos nã
 5. **Cadastro da clínica.** A Política diz "durante o contrato e, depois dele, pelo prazo necessário (em regra, 5
    anos)". O `cadastro` nunca é apagado por nenhuma rotina, nem depois desse prazo. **Decidido sem advogado em
    26/10/2026 (DEC-168):** 5 anos do fim do contrato ou do teste, saem os dados pessoais e ficam o código, as datas, o
-   plano e os aceites; a rotina entra no PR B de 27/10/2026 (#190).
+   plano e os aceites; a rotina é do `sql/065` (workflow 03, #190 fechada).
 6. **Ambiente de testes.** Os Termos prometem produção separada de testes; a clínica de teste e as tabelas da demo estão
    no banco de produção (DEC-020, DEC-050, #101).
 

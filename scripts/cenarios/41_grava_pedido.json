@@ -19,7 +19,7 @@
   "mostrar_corpo_http": true,
   "_espera": [
     "Notificar (pedido de demonstração) (simulado) → Gravar pedido (central) → Gravou? [saída 0] → Responder formulário",
-    "\"texto\":\"📋 Novo pedido de demonstração, veja na Central › Funil\"}",
+    "\"texto\":\"📋 Novo pedido de demonstração, veja na Central › Análise › Crescimento\"}",
     "Resposta: {\"ok\":true}",
     "Banco depois: [{\"telefone\":\"48999990000\"}]"
   ],

@@ -18,7 +18,7 @@
   ],
   "_espera": [
     "Conferir limite de pedidos → Dentro do limite? [saída 0] → Notificar (pedido de demonstração) (simulado) → Gravar pedido (central)",
-    "📋 Novo pedido de demonstração, veja na Central › Funil",
+    "📋 Novo pedido de demonstração, veja na Central › Análise › Crescimento",
     "\"pedidos\":\"1\""
   ],
   "_nao_espera": [
