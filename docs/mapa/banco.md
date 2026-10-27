@@ -86,7 +86,7 @@ erDiagram
 |---|---|---|
 | `cadastro` | `agendamentos` | Consultas e bloqueios da clínica (`servico = 'BLOQUEIO'`). Status só `confirmado` ou `cancelado`; `criado_por` só `ia` ou `manual`; `alterado_por` diz quem mexeu por último (ia, painel, api, assistente, reservio). |
 | `cadastro` | `grade_horarios` | A grade da clínica: uma linha por faixa (dia da semana, início e fim). Gravada no onboarding (22), no painel (24) e pelo Reservio (12). |
-| `cadastro` | `feriados_config` | Se a clínica fecha em feriado, a cidade (UF e código IBGE), os pontos facultativos em que fecha e os feriados em que decidiu atender. |
+| `cadastro` | `feriados_config` | A cidade (UF e código IBGE), os pontos facultativos em que fecha e os feriados em que decidiu atender. |
 | `feriados_regras` | `feriados_config` | Regras de feriado nacionais, estaduais, municipais (5.570 municípios) e facultativos, cruzadas com a cidade da clínica por `feriado_nome`. |
 | `cadastro` | `integracoes_agenda` | Uma integração por clínica (hoje só Reservio): token criptografado, serviço, profissional, cursor da leitura e situação. |
 | `integracoes_agenda` | `agendamentos` | Consultas importadas ou enviadas ao Reservio levam `externo_plataforma`, `externo_id`, `origem_externa` e `externo_aviso`. |
@@ -247,7 +247,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `grade_horarios` | Grade da clínica | historico/02 | 12, 22, 24 | 10, 24; `rx_na_grade` | fim do teste ou do contrato |
 | `fila_espera` | Lista de espera | historico/03 (+ 010, 015, 016) | 10, 11 | 10, 11, 24 | fim do teste ou do contrato; exclusão do paciente |
 | `feriados_regras` | Regras de feriado | historico/10 | ninguém (só o próprio SQL) | 24; `feriado_nome` | — |
-| `feriados_config` | Feriados de cada clínica | historico/10 | 24 | 24; `feriado_nome` | fim do teste ou do contrato |
+| `feriados_config` | Feriados de cada clínica (a cidade, os facultativos e as exceções; o `ativo` está sem uso desde o `sql/072`: a chave é o `func_feriados` do cadastro, S12) | historico/10 | 24 | 24; `feriado_nome` | fim do teste ou do contrato |
 | `central_lembrancas` | Aparelhos lembrados da Central (DEC-109): só o SHA-256 da lembrança atual e da anterior (folga de 24 horas), o tipo e o nome do aparelho, o último IP e aparelho, quando a senha foi digitada e os prazos | 048 | 04 (`rx_central_lembrar`, `rx_central_retomar`, `rx_central`) | 04 (`rx_central_retomar`, `rx_central_aparelhos_lista`, `rx_central_senha_recente`) | 30 dias depois de vencer (30 dias sem uso ou 90 no máximo) ou ser esquecido (03) |
 | `central_aparelhos` | Aparelhos com Face ID na Central (DEC-095, substituída pela DEC-109): **sem uso desde o `sql/048`**, todos desativados | 041 | — | — | 30 dias depois de desativado (03) |
 | `prosp_simulacoes` | Pedidos do "Testar conversa" da prospecção (DEC-096): só o pedido à OpenAI montado no banco, sem lead | 041 | 04 (`rx_central_prosp_prompt`) | 52 (`rx_prosp_simulacao_pegar`, `rx_prosp_simulacao_resultado`, que apaga) | quando o 52 responde, ou 1 hora (03) |

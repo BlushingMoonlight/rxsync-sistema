@@ -67,7 +67,7 @@ Não é pendência nem Issue: são coisas que precisam de servidor (n8n, banco) 
 | S9 | O "Pedir ajuda para configurar" chega só no Telegram; mostrar o pedido na ficha da clínica na Central | Jornadas, jornada 4 | o botão continua no fim de Agenda › Horários, com o mesmo `salvar` |
 | S10 | ~~Desmarcar "visto"~~ **Feito no PR D de 27/10/2026** (`sql/066`, DEC-170) | Ações do painel (34) | abrir a consulta marca como vista, sem desfazer (decisão 8) |
 | S11 | Cartões com "Confirmar" no chat do assistente de gestão e o workflow 13 dizer o que mudou | Ações do painel; O chat com a IA | a confirmação continua sendo responder "sim"; depois, a tela recarrega a agenda |
-| S12 | Juntar as duas chaves de feriados (`func_feriados` e o "Não atender" de Feriados) numa coluna só | Ações do painel (58) | a tela mostra um controle só, que grava as duas (decisão 7) |
+| S12 | ~~Juntar as duas chaves de feriados (`func_feriados` e o "Não atender" de Feriados) numa coluna só~~ **Feito no lote 1 do fechamento da #203** (#215, `sql/072`) | Ações do painel (58) | a tela mostra um controle só, que grava as duas (decisão 7) |
 | S13 | ~~Desfazer o cancelamento de uma consulta~~ **Feito no PR D de 27/10/2026** (`sql/066`, DEC-170) | Ações do painel | "Cancelar" é nível 2, com o aviso de que a vaga vai para a lista de espera |
 | S14 | ~~O endereço escrito em alguns e-mails ainda é `rxsync.com.br/autoedicao.html` (o link funciona: a página leva ao `/painel/`)~~ **Feito no PR B de 27/10/2026** (`sql/065`) | Pente fino de 26/10/2026 | o e-mail leva ao painel novo pela passagem; trocar o texto pelo `rxsync.com.br/painel/` muda os workflows 23, 24 e 31 e as funções de e-mail do banco (`sql/042`, `051`, `059` e `060`), com SQL novo |
 

@@ -116,7 +116,7 @@ plano). Conferido no pente fino de 26/10/2026.
 | As funções ligáveis da assistente | **O que ela faz** | Funções da assistente | — | Plano e recursos › botões `func_*` | — | os `func_*` |
 | Agenda separada por médico | **Agenda por médico** | Agenda por médico | — | Agenda por médico | — | `func_medicos`, `rx_modo_medicos` |
 | Perguntas da pré-consulta | **Perguntas antes de agendar** | idem | — | Perguntas antes de agendar (em Agregados, era "Pré-consulta" até a entrega 5) | Termos: "pré-consulta" | `func_preconsulta`, `perguntas_preconsulta` |
-| Feriados (2 chaves no banco) | **Não atender em feriados** (um controle, que grava as duas) | "Bloquear feriados" (Funções) e "Não atender" (Feriados) | — | — | — | `func_feriados` + `feriados_config` |
+| Feriados (1 chave desde o `sql/072`, S12) | **Não atender em feriados** (um controle, que grava o `func_feriados`) | "Bloquear feriados" (Funções) e "Não atender" (Feriados) | — | — | — | `func_feriados` (o `feriados_config` guarda a cidade, os facultativos e as exceções) |
 | Lembretes (2 controles no banco) | **Lembretes de consulta** (um controle) | "Lembretes de consulta" (Funções) e os horários (Mensagens automáticas) | — | — | — | `func_lembretes` + `lembrete_horarios` |
 | Pausa pedida pela clínica | **Pausada** | Assistente pausada | — | Pausada (pelo painel) | — | 29 `assistente_pausar`, `pausa_painel_*` |
 | Parada por falta de pagamento | **Suspensa** | Assistente suspensa | — | Suspenso | "Assistente suspensa por falta de pagamento" | `status = 'Suspenso'` |
@@ -355,7 +355,7 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 55 | Perguntas antes de agendar | Agenda › Horários › Perguntas antes de agendar (topo) | liga/desliga | 0 | `salvar` (`func_preconsulta`) | dono | uma vez |
 | 56 | Nova ou editar pergunta | idem | formulário → folha | 1 | `agenda_preconsulta_listar`, `agenda_pergunta_salvar` | dono | rara |
 | 57 | Remover ou reativar pergunta | idem | botão | 0 com Desfazer | `agenda_pergunta_ativo` | dono | rara |
-| 58 | Não atender em feriados (um controle) | Agenda › Horários › Feriados | liga/desliga | 0 | `salvar` (`func_feriados`) + `agenda_feriados_salvar` | dono | uma vez |
+| 58 | Não atender em feriados (um controle) | Agenda › Horários › Feriados | liga/desliga | 0 | `salvar` (`func_feriados`; uma chave só desde o `sql/072`, S12) | dono | uma vez |
 | 59 | Estado e cidade, facultativos, "Atendo" | idem | lista com busca e caixas | 1 ("Salvar feriados") | `agenda_feriados_ver`, `agenda_feriados_salvar` | dono | rara |
 | 60 | Mandar o link depois de marcar | Agenda › Horários › Receber dos pacientes | liga/desliga | 0 | `salvar` (`func_pagamento_link`) | dono | uma vez |
 | 61 | Link, frase e valor padrão | idem | campos | salva ao sair | `salvar` | dono | rara |
@@ -619,7 +619,8 @@ flowchart LR
   LAG[link_agendamento_ativo] -->|desvia func_agendamento| LKS[ela manda o link]
 ```
 
-Pares que a tela junta num controle só (decisão 7): `func_feriados` com o "Não atender" de Feriados; `func_lembretes`
+Pares que a tela junta num controle só (decisão 7): `func_feriados` com o "Não atender" de Feriados (no banco, uma chave só
+desde o `sql/072`, S12); `func_lembretes`
 com os horários de lembrete (≠ "Não enviar"). Outras: `func_tipo_visita` só faz sentido com `func_briefing`;
 "Assuntos que ela evita" e "Palavras proibidas" só valem com `func_regras_linguagem`.
 
