@@ -208,8 +208,8 @@ passo acontece; ⚠ marca um buraco e diz como o rebranding cobre (ou por que fi
 2. [Site] Planos → [Contratar] Quem vamos atender › Dados de faturamento › Termos → "7 dias grátis" ou contratar.
 3. [Contratar] "Contratação registrada" → [E-mail] comprovante → [Central] Clientes › Implantação ou Em teste.
 4. (contratado) paga → [E-mail] "Pagamento confirmado — próximos passos".
-5. [E-mail] "Falta pouco…" → [Onboarding] 6 etapas → "Recebemos tudo". ⚠ A FAQ digitada aqui não pode mais ser mudada
-   (servidor: "Fora do escopo" S2; o painel novo reserva o lugar).
+5. [E-mail] "Falta pouco…" → [Onboarding] 6 etapas → "Recebemos tudo". A FAQ digitada aqui muda depois em
+   Assistente › O que ela sabe › Perguntas frequentes (S2, `sql/076`).
 6. [E-mail] "Último passo — conectar o WhatsApp" e "Seu ambiente de teste está pronto" → [teste.html].
 7. [Conectar] QR → "Conectado!".
 8. [E-mail] "Sua assistente está no ar" → "Entrar no painel" (`rxsync.com.br/painel/`). A "aba Assinatura" saiu do e-mail na entrega 5 e da resposta do 23 ao site no PR B de 27/10/2026 (S7).
@@ -333,7 +333,9 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 33 | Marcar ou desmarcar paga | linha da consulta | selo-botão | 0 com Desfazer | `agenda_pago` | equipe | várias/dia |
 | 34 | Marcar como vista | Consulta | automático ao abrir; "Marcar como não vista" desfaz (S10, `sql/066`) | 0 | `agenda_visto`, `agenda_visto_desfazer` | equipe | várias/dia |
 | 35 | Abrir a conversa no WhatsApp | Consulta | link → app | — | — | equipe | diária |
-| 36 | Cancelar consulta | Consulta (fim) | botão de perigo → janela; na cancelada, "Desfazer o cancelamento" (S13, `sql/066`, nível 2) | 2 | `agenda_cancelar`, `agenda_cancelar_desfazer` | equipe | diária |
+| 35b | Ver a conversa com a assistente, só leitura (S5, `sql/077`) | Consulta | "Ver a conversa" → balões (paciente de um lado, assistente e equipe do outro), as últimas 20 | 0 | `agenda_conversa` | equipe | diária |
+| 36 | Cancelar consulta | Consulta (fim) | botão de perigo → janela, com "Motivo (opcional)" (S4, `sql/075`: "O paciente pediu", "A clínica precisou desmarcar", "Marcada por engano" ou "Outro motivo", com até 100 letras); a cancelada mostra o motivo; na cancelada, "Desfazer o cancelamento" (S13, `sql/066`, nível 2) | 2 | `agenda_cancelar`, `agenda_cancelar_desfazer` | equipe | diária |
+| 36b | "Chegou" e "Faltou" (S4, `sql/075`) | Consulta que já começou | botões "Chegou" e "Faltou"; marcado, "Desmarcar" (com "Desfazer" no aviso rápido) | 0 | `agenda_comparecimento` | equipe | várias/dia |
 | 37 | Excluir uma cancelada | Consulta (canceladas) | botão de perigo → janela | 2 | `agenda_excluir` | equipe | rara |
 | 38 | Excluir todas as canceladas | Agenda, filtro Cancelados | ação em lote → janela | 2 (quantidade no botão) | `agenda_excluir_cancelados` | equipe | rara |
 | 39 | Exportar para Google, Outlook ou iPhone | Agenda › ⋯ Mais | botão → arquivo | — | `agenda_listar` (o arquivo é montado no aparelho) | dono | rara |
@@ -392,6 +394,7 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 92 | Testar a assistente | estado no alto e Assistente | botão → janela, depois o link | 2 | `salvar` (pendentes) e 23 `testar` | dono | rara |
 | 93 | Voltar a atender no WhatsApp | Assistente e faixa "Atendendo só no teste" | botão | 1 | 23 `whatsapp` | dono | rara |
 | 94 | Sua clínica (7), Jeito de conversar (6), Valores (4), Urgência (6), Limites (3), Informações extras (1) | Assistente › cada assunto | campos · página | salva ao sair | `salvar` | dono | mensal |
+| 94b | Perguntas frequentes (S2, `sql/076`): mudar, apagar e acrescentar | Assistente › O que ela sabe › Perguntas frequentes | lista · "Salvar as perguntas" | salva a lista inteira, de uma vez | `faq_listar`, `faq_salvar` | dono e equipe | rara |
 | 95 | Lembretes, retomar conversa | Assistente › Como ela fala › Mensagens automáticas | várias escolhas, lista | salva na hora | `salvar` (`lembrete_horarios`, `followup_horas`, `func_lembretes`) | dono | rara |
 | 96 | Pesquisa + quando + link do Google | idem | liga/desliga + campos | ligar: 2 | `salvar` (`pesquisa_*`, `link_avaliacao_google`) | dono | uma vez |
 | 97 | Retorno vencido + prazo; Convidar quem sumiu + quando; limite por dia | idem (sai de Funções) | liga/desliga + campos | ligar: 2 | `salvar` (`func_retorno`, `func_reativacao`, `retorno_prazo_dias`, `reativacao_dias`, `relac_limite_dia`) | dono | uma vez |
@@ -411,6 +414,7 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 111 | Dados do contrato | Conta › Dados e contrato › Dados do contrato | leitura | — | `abrir` (`somenteLeitura`) | dono, equipe | rara |
 | 112 | Termos, Privacidade, Falar com a RXSync | Conta › Ajuda | links → página externa | — | — | dono, equipe | rara |
 | 113 | Sair | Conta (fim) | botão | 0 | 29 `sair` | dono, equipe | rara |
+| 114b | Confirmar pelo cartão e ver o que mudou (S11, #203) | chat | "Confirmar" e "Não" debaixo da resposta que pergunta "Confirma?"; depois, "O que mudou" | 1 (a confirmação é a mensagem) | 13 `/assistente-dono` | dono, equipe | diária (Gestão) |
 | 114 | Abrir e fechar o chat | ícone no alto (só no Gestão) | ícone → ao lado ou tela cheia | — | 13 `/assistente-dono` | dono | diária (Gestão) |
 | 115 | Sugestões prontas | chat | chips | — | 13 | dono | semanal |
 | 116 | Escrever e enviar | chat | campo + botão | — | 13 (60 por dia) | dono | diária (Gestão) |
@@ -561,7 +565,7 @@ de mim → o conteúdo → o resto → o que é perigoso, no fim.
 | Pacientes | B | busca · filtros na mesma fileira · lista · "+ Novo paciente" fixo · ⋯ Mais: Organizar | Pacientes |
 | Paciente | C | nome, telefone, código · consultas · não contatar · juntar · excluir (no fim) | ficha |
 | Pacientes › Organizar | D | Possíveis duplicados · Importar pacientes (F) · Importações (B) | links de Pacientes |
-| Assistente | D | estado (Atendendo · Pausar · Testar) no topo · O que ela sabe (Sua clínica, Valores, Informações extras, o lugar da FAQ) · Como ela fala (Jeito de conversar, Mensagens automáticas, Limites) · O que ela pode fazer (Urgência e equipe, O que ela faz) | Assistente |
+| Assistente | D | estado (Atendendo · Pausar · Testar) no topo · O que ela sabe (Sua clínica, Valores, Informações extras, Perguntas frequentes, editáveis desde o `sql/076`) · Como ela fala (Jeito de conversar, Mensagens automáticas, Limites) · O que ela pode fazer (Urgência e equipe, O que ela faz) | Assistente |
 | Páginas do Assistente | E | uma por assunto; a chave de cada função fica na página do assunto que ela liga | assuntos e Funções |
 | O que ela faz | D | cada função com o estado e a seta para a página dela | Funções |
 | Resultados | G | período · números · gráficos · avaliações | Resultados |
@@ -750,7 +754,7 @@ para a entrada (estado "Sessão vencida"). O formato completo de cada resposta e
 | Abertura (com sessão) | 29 `termos_estado`, `assistente_estado` | `pendente`, link e data dos Termos; `so_baixar` (fim do contrato); a pausa (`ativo`, `status`, `pausada_em`, `pode_pausar`, `pode_retomar`); `sair` |
 | Hoje | `agenda_listar`, `agenda_documentos`, `indicadores` (os 3 números, depois) | consulta: `id`, `inicio`, `fim`, `nome_paciente`, `telefone_paciente`, `servico`, `observacoes`, `criado_por` (`ia` ou equipe), `visto`, `presenca_confirmada`, `pago_em`, `pago_origem`, `status`; documento: `recebido_em` |
 | Agenda | `agenda_listar` (`de`, `ate`; `nao_pagas`) | o mesmo da consulta, mais `medico_id`, `tipo_consulta_id`, `pagamento_link_enviado_em`, `origem_externa`, `no_externo`, `externo_plataforma`, `preconsulta` (as respostas), `paciente_id` |
-| Consulta | `agenda_criar`, `agenda_editar` (de novo, com o encaixe permitido, depois do erro "conflito" ou "fora da grade"), `agenda_pago`, `agenda_visto`, `agenda_visto_desfazer`, `agenda_pagamento_enviar`, `agenda_cancelar`, `agenda_cancelar_desfazer`, `agenda_excluir` | `ok`, `mensagem`, `pagamento.mensagem` (o resultado do envio do link) |
+| Consulta | `agenda_criar`, `agenda_editar` (de novo, com o encaixe permitido, depois do erro "conflito" ou "fora da grade"), `agenda_pago`, `agenda_visto`, `agenda_visto_desfazer`, `agenda_pagamento_enviar`, `agenda_cancelar` (com `motivo` e `motivo_outro`, opcionais), `agenda_cancelar_desfazer`, `agenda_comparecimento` (`valor`: `chegou`, `faltou` ou vazio), `agenda_excluir` | `ok`, `mensagem`, `pagamento.mensagem` (o resultado do envio do link) |
 | Agenda › Lista de espera, Documentos | `agenda_fila`; `agenda_documentos`, `agenda_documento_excluir` | as linhas da fila; os documentos com `recebido_em` |
 | Agenda › Horários (grade) | `agenda_grade_listar`, `agenda_grade_salvar` | a grade por dia (faixas de início e fim); o aviso do Reservio ou do modo médicos |
 | Médicos e tipos | `agenda_medicos_listar`, `agenda_medico_salvar`, `agenda_medico_ativo`, `agenda_medico_funcao`, `agenda_tipo_salvar`, `agenda_tipo_ativo`, `agenda_grade_medico_salvar` | `modo_medicos`, os médicos (ativo, `agendamento`, `paga_consultorio`), os tipos (nome, duração, retorno, link, `valor`) e a grade de cada médico |
@@ -760,18 +764,21 @@ para a entrada (estado "Sessão vencida"). O formato completo de cada resposta e
 | Integração e planilhas | 12 `status`, `conectar`, `configurar`, `atualizar_opcoes`, `sincronizar`, `desconectar`; `agenda_importar`, `agenda_importacoes`, `agenda_importacao_desfazer` | a situação do Reservio, os serviços e profissionais; o relatório da importação (o arquivo é lido no aparelho) |
 | Pacientes e Paciente | `paciente_listar`, `paciente_ver`, `paciente_salvar`, `paciente_juntar`, `paciente_nao_contatar`, `paciente_excluir`, `paciente_duplicados`, `paciente_importar`, `paciente_importacoes`, `paciente_importacao_desfazer` | a lista paginada (50 por vez) e a ficha: `nome`, `telefone`, `email`, `data_nascimento`, `observacao`, código, consultas futuras e passadas, "não contatar", de onde veio |
 | Assistente (páginas) | `salvar` (campo a campo, ao sair) | `ok`, `mensagem` (o motivo quando recusa, por exemplo recurso do Gestão) |
+| Assistente › Perguntas frequentes (S2, `sql/076`) | 24 `faq_listar`; `faq_salvar` (`itens`: a lista inteira, cada uma com `id` quando já existe, `pergunta` e `resposta`) | `itens`, `antigas` (as sem o marcador, que só a RXSync muda), `limite` (20), `limite_pergunta` (200), `limite_resposta` (800); ao salvar, `ok` ou `mensagem` |
+| Consulta › Ver a conversa (S5, `sql/077`) | 24 `agenda_conversa` (`id`) | `ok`, `mensagens` (`de`: `paciente`, `assistente` ou `equipe`; `texto`; `em`), `sem_conversa` ou `mensagem` |
 | Assistente (estado) | 29 `assistente_pausar`, `assistente_retomar`; 23 `testar`, `whatsapp` | a pausa; o link do teste |
 | Resultados | `indicadores` (`dias`), `agenda_avaliacoes` | `conversas`, `tempo_resposta_seg`, `agendadas_ia`, `agendadas_manual`, `taxa_agendamento`, `canceladas`, `fila_entradas`, `vagas_repostas` (e os do período anterior); as avaliações (`pesquisa_nota`, `pesquisa_comentario`) |
 | Conta › Plano e pagamento | `assinatura_ver`, `assinatura_trocar_plano`, `assinatura_pagar_teste`, `assinatura_pedido`, `assinatura_desistir`; 29 `conta_exclusao_pedir` | `plano`, `plano_chave`, `valor`, `situacao`, `proximo_vencimento`, `cancelar_em`, `trial_fim`, as cobranças (`historico`, `abertas`) |
 | Conta › Assinatura e WhatsApp › WhatsApp da clínica | 23 `status`, `qr` | a situação da conexão e o código (só na tela) |
 | Conta › Pessoas (Equipe, Acessos recentes) e Dados e contrato (Baixar meus dados) | 29 `equipe_listar`, `equipe_convidar`, `equipe_remover`, `acessos_recentes`, `dados_exportar` (`parte`, `pagina`) | as pessoas; os 100 eventos (sem IP); as páginas de 2.000 linhas (o CSV é montado no aparelho) |
-| Chat | 13 `/assistente-dono` | o texto da resposta; depois, a página recarrega a agenda, a grade e os resultados |
+| Chat | 13 `/assistente-dono` | o texto da resposta; desde o S11 (#203), também `confirmar` (a resposta pede "Confirma?": o cartão com "Confirmar" e "Não" manda "Sim, confirmo." ou "Não, deixa como está." como a próxima mensagem), `mudou` (o que as ferramentas mudaram e deu certo, no cartão "O que mudou") e `areas` (a página recarrega só a agenda ou a grade que mudou; sem `mudou`, recarrega as duas, como antes) |
 | Entrada | 29 `entrar`, `entrar_codigo`, `senha_pedir`, `senha_pedir_link`, `senha_nova`, `retomar`, `lembranca_usada`, `sair` | a sessão (`sessionStorage`) e a lembrança (`localStorage`); nada mais no navegador |
 
 ## 13. Estados da consulta e da conta
 
-**Consulta** (tabela `agendamentos`): só dois estados e três marcas soltas. Por isso "faltou" e "chegou" não aparecem
-sem servidor (S4); a "confirmada" já existe: o paciente responde ao lembrete e a linha muda sozinha.
+**Consulta** (tabela `agendamentos`): dois estados e quatro marcas soltas. Desde o `sql/075` (S4), a equipe marca
+"Chegou" ou "Faltou" na consulta que já começou (`comparecimento`), e o cancelamento pode levar um motivo. A "confirmada"
+é a do lembrete: o paciente responde e a linha muda sozinha.
 
 ```mermaid
 stateDiagram-v2
@@ -790,6 +797,12 @@ stateDiagram-v2
     --
     [*] --> SemResposta
     SemResposta --> PresencaConfirmada: o paciente responde ao lembrete
+    --
+    [*] --> SemMarca
+    SemMarca --> Chegou: agenda_comparecimento (depois do início)
+    SemMarca --> Faltou: agenda_comparecimento (depois do início)
+    Chegou --> SemMarca: desmarcar
+    Faltou --> SemMarca: desmarcar
   }
 ```
 
@@ -880,7 +893,7 @@ Só anotações.
 
 1. ~~**"Atendendo só no teste" some ao recarregar.**~~ Desde o PR E de 27/10/2026 (S1, DEC-171), o 24 diz ao abrir
    (`conta.atendendo_teste`: no ar, com a caixa do WhatsApp e a caixa em uso diferente dela) e a faixa aparece logo.
-2. **A FAQ do onboarding não muda depois** (S2). O painel novo reserva o lugar em Assistente › O que ela sabe.
+2. ~~**A FAQ do onboarding não muda depois**~~ (S2). Desde o `sql/076` (#203, lote 2), muda em Assistente › O que ela sabe › Perguntas frequentes.
 3. ~~**Nomes velhos no servidor**~~: a "aba Assinatura" do 23 e a "Central › Funil" do 40 e do 41 saíram no PR B de
    27/10/2026 (S7 e S8). A busca do painel novo continua achando "Assinatura" e levando a Conta › Plano e pagamento.
 4. **Dois controles de feriados e de lembretes no banco.** A tela mostra um só e grava os dois (decisão 7); juntar no

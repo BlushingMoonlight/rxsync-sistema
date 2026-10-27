@@ -1,0 +1,44 @@
+{
+  "_sobre": "Workflow 24, ação agenda_cancelar (S4, sql/075): a equipe cancela pelo painel com o motivo \\\"outro\\\" e um texto com espaços a mais e mais de 100 letras. Esperado: cancelada, motivo outro, o texto sem os espaços a mais e cortado em 100 letras. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql)",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_cancelar",
+        "token": "PAGESSENCIALPAGESSENCIALPAG1",
+        "dados": {
+          "id": "9601",
+          "motivo": "outro",
+          "motivo_outro": "  O paciente   viajou xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Agenda Postgres",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_cancelar",
+          "token": "PAGESSENCIALPAGESSENCIALPAG1",
+          "dados": {
+            "id": "9601",
+            "motivo": "outro",
+            "motivo_outro": "  O paciente   viajou xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "\"cancel\":\"cancelado|outro|O paciente viajou xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""
+  ],
+  "_depois_sql": "SELECT status || '|' || motivo_cancelamento || '|' || motivo_cancelamento_outro AS cancel FROM agendamentos WHERE id = 9601"
+}

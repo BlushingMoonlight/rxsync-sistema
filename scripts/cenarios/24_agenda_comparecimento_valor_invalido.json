@@ -1,0 +1,44 @@
+{
+  "_sobre": "Workflow 24, ação agenda_comparecimento (S4, sql/075): um valor fora da lista (\\\"atendido\\\"). Esperado: a ação é recusada antes do banco; nada muda. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE agendamentos SET inicio = now() - interval '2 hours', fim = now() - interval '90 minutes' WHERE id = 9601\")",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_comparecimento",
+        "token": "PAGESSENCIALPAGESSENCIALPAG1",
+        "dados": {
+          "id": "9601",
+          "valor": "atendido"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Agenda Postgres",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_comparecimento",
+          "token": "PAGESSENCIALPAGESSENCIALPAG1",
+          "dados": {
+            "id": "9601",
+            "valor": "atendido"
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"marca\":\"|false\""
+  ],
+  "_nao_espera": [
+    "comparecimento=$3"
+  ],
+  "_depois_sql": "SELECT comparecimento || '|' || (comparecimento_em IS NOT NULL) AS marca FROM agendamentos WHERE id = 9601"
+}

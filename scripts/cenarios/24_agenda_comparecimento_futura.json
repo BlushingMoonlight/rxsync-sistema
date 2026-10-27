@@ -1,0 +1,42 @@
+{
+  "_sobre": "Workflow 24, ação agenda_comparecimento (S4, sql/075): \\\"Chegou\\\" numa consulta que ainda não começou (a 9601 é daqui a 3 dias). Esperado: {ok:false}; nada muda. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql)",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_comparecimento",
+        "token": "PAGESSENCIALPAGESSENCIALPAG1",
+        "dados": {
+          "id": "9601",
+          "valor": "chegou"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Agenda Postgres",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_comparecimento",
+          "token": "PAGESSENCIALPAGESSENCIALPAG1",
+          "dados": {
+            "id": "9601",
+            "valor": "chegou"
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":false",
+    "\"marca\":\"|false\""
+  ],
+  "_depois_sql": "SELECT comparecimento || '|' || (comparecimento_em IS NOT NULL) AS marca FROM agendamentos WHERE id = 9601"
+}

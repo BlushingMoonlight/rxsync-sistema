@@ -1,0 +1,42 @@
+{
+  "_sobre": "Workflow 24, ação agenda_comparecimento (S4, sql/075): a equipe marca \\\"Faltou\\\" na consulta 9601, que começou há 2 horas. Esperado: {ok:true}; no banco, comparecimento = faltou, com a hora. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE agendamentos SET inicio = now() - interval '2 hours', fim = now() - interval '90 minutes' WHERE id = 9601\")",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_comparecimento",
+        "token": "PAGESSENCIALPAGESSENCIALPAG1",
+        "dados": {
+          "id": "9601",
+          "valor": "faltou"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Agenda Postgres",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_comparecimento",
+          "token": "PAGESSENCIALPAGESSENCIALPAG1",
+          "dados": {
+            "id": "9601",
+            "valor": "faltou"
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "\"marca\":\"faltou|true\""
+  ],
+  "_depois_sql": "SELECT comparecimento || '|' || (comparecimento_em IS NOT NULL) AS marca FROM agendamentos WHERE id = 9601"
+}

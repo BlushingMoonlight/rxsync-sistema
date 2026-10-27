@@ -101,10 +101,12 @@ Agenda › Horários (um índice com 7 páginas e o "Pedir ajuda para configurar
 | Consultas | Nova consulta: "Enviar link de pagamento ao paciente" (desmarcada por padrão; só com `func_pagamento_link` ligado e médico que não está como "paga no consultório"; DEC-099) | `agenda_criar` com `enviar_link` | `rx_pagamento_equipe`, `rx_pagamento_mensagem`, `rx_pagamento_equipe_marcar` (`sql/044`); Chatwoot (a conversa da consulta ou a achada pelo telefone, como o 11); com o Asaas da clínica, o 32 cria o link. A consulta é criada mesmo se o link não for; a tela mostra `pagamento.mensagem`. |
 | Consultas | "Enviar link agora" (enquanto `pagamento_link_enviado_em` estiver vazio e a consulta não estiver paga nem cancelada; DEC-099) | `agenda_pagamento_enviar` | As mesmas funções e o mesmo caminho do envio da nova consulta. Trava contra envio duplo: o banco reserva o envio (`pagamento_link_reservado_em`) e o segundo pedido recebe "já está sendo enviado". Sem conversa no WhatsApp da clínica, nada sai e a tela avisa. |
 | Consultas | Marcar como vista (abrir a consulta marca) | `agenda_visto` | `agendamentos.visto` |
+| Consultas | Ver a conversa (S5, `sql/077`), só leitura, ao tocar | `agenda_conversa` → o 24 lê as mensagens no Chatwoot na hora ("Ler mensagens no Chatwoot", "Montar linha do tempo") | nada (as últimas 20, sem notas internas, só da caixa da clínica; nada fica guardado) |
 | Consultas | Marcar como não vista (S10, `sql/066`, DEC-170) | `agenda_visto_desfazer` | `agendamentos.visto` = false (só consulta confirmada, sem bloqueio) |
 | Consultas | Marcar como paga / desmarcar (todos os planos, DEC-091) | `agenda_pago` | `rx_agenda_pago` (`agendamentos.pago_em`, `pago_origem` = painel). Só registro: nada cancela sozinho. A lista mostra "Paga", "Paga (remarcada)" ou "Não paga". |
 | Consultas | Filtro "Não pagas" | `agenda_listar` com `nao_pagas` | Confirmadas sem pagamento, passadas e futuras (sem período: dos últimos 180 dias em diante), sem bloqueios. |
-| Consultas | Cancelar | `agenda_cancelar` | `agendamentos` (vira vaga para a fila, no 11) |
+| Consultas | Cancelar, com o motivo opcional (S4, `sql/075`: lista curta e "outro", até 100 letras) | `agenda_cancelar` | `agendamentos` (vira vaga para a fila, no 11); `motivo_cancelamento` e `motivo_cancelamento_outro` |
+| Consultas | "Chegou" e "Faltou" (S4, `sql/075`), só na consulta confirmada que já começou; desmarcar | `agenda_comparecimento` | `agendamentos.comparecimento` e `comparecimento_em` (nada vai ao paciente) |
 | Hoje | Precisa de você › Resolvido (S3, `sql/067`) | `agenda_chamado_resolver` → `rx_chamado_resolver` | `atendimento_chamados.resolvido_em` e `resolvido_por` (a pessoa da sessão) |
 | Consultas | Desfazer o cancelamento (S13, `sql/066`, DEC-170) | `agenda_cancelar_desfazer` → `rx_agenda_cancelamento_desfazer` | `agendamentos.status` volta a `confirmado` só com o horário livre (`rx_ocupado`), no futuro, sem a vaga oferecida à lista de espera, sem bloqueio nem Reservio; lembretes, presença e pagamento ficam como estavam; nenhuma mensagem ao paciente; o aviso "agendou" (Enterprise) sai pelo gatilho; o Telegram (Painel) recebe "↩️ Cancelamento desfeito pela equipe" |
 | Consultas | Excluir / excluir todas as canceladas | `agenda_excluir`, `agenda_excluir_cancelados` | `agendamentos` (apaga as respostas da pré-consulta junto) |
@@ -144,8 +146,8 @@ Agenda › Horários (um índice com 7 páginas e o "Pedir ajuda para configurar
 ## Assistente
 
 O Assistente é um índice (molde D) com o estado no topo (Atendendo, Pausar, Testar) e três grupos: **O que ela sabe**
-(Sua clínica; Valores, convênios e regras; Informações extras; Perguntas frequentes, só leitura: a FAQ ainda não se
-edita pelo painel, S2 do plano), **Como ela fala** (Jeito de conversar, Mensagens automáticas, Limites) e **O que ela pode
+(Sua clínica; Valores, convênios e regras; Informações extras; Perguntas frequentes: desde o `sql/076`, S2, a lista
+inteira se edita e se salva de uma vez, `faq_listar` e `faq_salvar`, até 20 perguntas com 200 e 800 letras), **Como ela fala** (Jeito de conversar, Mensagens automáticas, Limites) e **O que ela pode
 fazer** (Urgência e equipe, O que ela faz).
 
 | Tela | Campos | Chama |
@@ -165,7 +167,7 @@ fazer** (Urgência e equipe, O que ela faz).
 
 | Ação na tela | Chama | O que faz |
 |---|---|---|
-| Abrir (por "Ver resultados", em Hoje) / trocar o período | `indicadores` (24) | Conversas (relatório do Chatwoot), consultas pela IA e pela equipe, taxa de agendamento, confirmações, cancelamentos, fila, uso do mês. As consultas importadas não contam como marcadas no período, e as que já tinham passado na importação ficam fora (DEC-093). |
+| Abrir (por "Ver resultados", em Hoje) / trocar o período | `indicadores` (24) | Conversas (relatório do Chatwoot), consultas pela IA e pela equipe, taxa de agendamento, confirmações, cancelamentos, taxa de faltas (desde o `sql/075`, S4: "Faltou" ÷ "Chegou" mais "Faltou", só entre as consultas marcadas pela equipe), fila, uso do mês. As consultas importadas não contam como marcadas no período, e as que já tinham passado na importação ficam fora (DEC-093). |
 | Avaliações | `agenda_avaliacoes` (24) | Notas e comentários da pesquisa de satisfação. |
 
 ## Conta
