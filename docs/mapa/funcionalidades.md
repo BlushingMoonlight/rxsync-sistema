@@ -113,7 +113,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
-| 3.11 | Hoje | **Hoje.** A faixa de estado, "Precisa de você" (consultas novas, não pagas, documentos), as consultas de hoje, amanhã e 3 números do mês com "Ver resultados" | `agenda_listar`, `agenda_documentos` | dono, equipe | todos | ✅ | — |
+| 3.11 | Hoje | **Hoje.** A faixa de estado (com "Atendendo só no teste" já ao abrir, S1), "Precisa de você" (quem pediu uma pessoa ou teve urgência nas últimas 48 horas, com "Resolvido", S3; consultas novas, não pagas, documentos), as consultas de hoje, amanhã e 3 números do mês com "Ver resultados" | `agenda_listar`, `agenda_documentos`, `agenda_chamados`, `agenda_chamado_resolver`; `conta.atendendo_teste` do `abrir` | dono, equipe | todos | ✅ | DEC-171 |
 | 3.12 | Pedir ajuda para configurar (a agenda) | **Agenda › Horários (fim do índice).** Avisa a RXSync (Suporte) | `salvar` com `pedir_ajuda_agendamento` | dono, equipe | todos | ✅ | — |
 | 3.13 | Agenda: consultas em lista e calendário | **Agenda, visão Consultas.** Lista, Dia, Semana e Mês; filtros Novos, Próximos, Passados, Cancelados e "Não pagas"; filtro por médico | `agenda_listar` | dono, equipe | todos | ✅ | DEC-091 |
 | 3.14 | Nova consulta / editar (remarcar); Bloquear horário | **Agenda › "+ Nova consulta" e ⋯ Mais › Bloquear horário.** Confere grade, conflito e médico; acha ou cria o paciente; o bloqueio é uma consulta `BLOQUEIO` | `agenda_criar`, `agenda_editar` | dono, equipe | todos | ✅ | DEC-104 |
@@ -205,7 +205,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 4.15 | Pré-consulta | Perguntas antes de marcar | 10 `perguntas_preconsulta`, `perguntas_vaga` | paciente | Gestão | 🔘 | — |
 | 4.16 | Reconhecer quem volta / 1ª vez ou retorno | — | 10 "Montar" | paciente | Gestão | 🔘 | DEC-023 |
 | 4.17 | Não contatar (SAIR) | Para relacionamento e pesquisa; lembretes continuam | 10 `nao_contatar` | paciente | Gestão | ✅ | DEC-024, DEC-123 |
-| 4.18 | Acionar equipe (urgência e pedido de pessoa) | WhatsApp para o número de avisos; se falhar, passa o telefone da recepção | 10 `acionar_equipe` → `/acionar-equipe` (Evolution) | paciente | todos | ✅ | DEC-123 |
+| 4.18 | Acionar equipe (urgência e pedido de pessoa) | WhatsApp para o número de avisos; se falhar, passa o telefone da recepção; desde o `sql/067`, também em Hoje › Precisa de você (30 dias) | 10 `acionar_equipe` → `/acionar-equipe` (Evolution) · `atendimento_chamados` | paciente | todos | ✅ | DEC-123, DEC-171 |
 | 4.19 | Pesquisa de satisfação (nota) | 0–6 avisa a equipe; convite do Google para todos | 10 `registrar_avaliacao` → `/avaliacao` | paciente | Gestão | 🔘 (`pesquisa_ativa`) | DEC-025, DEC-026 |
 | 4.20 | Retomada de conversa | Uma por mensagem, das 9h às 20h, padrão 3 h | 10 "Redigir follow-up" · `rx_retomada_reservar` | paciente | todos | ✅ (desliga com "não") | DEC-123 |
 | 4.21 | Link de pagamento depois de marcar | Texto fixo, só do banco | 10 "Consultas para pagar" | paciente | todos | 🔘 (`func_pagamento_link`) | DEC-091 |
@@ -656,3 +656,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-168](../decisoes.md#dec-168) · Cadastro da clínica: 5 anos depois do fim, saem os dados pessoais; ficam o código, as datas, o plano e os aceites
 - [DEC-169](../decisoes.md#dec-169) · Promessas de segurança (#101): TLS e OpenAI com prova; termo de confidencialidade pronto; a #101 fecha
 - [DEC-170](../decisoes.md#dec-170) · Desmarcar "vista" e desfazer o cancelamento pelo painel, só com o horário livre e no futuro; nenhuma mensagem ao paciente
+- [DEC-171](../decisoes.md#dec-171) · "Atendendo só no teste" ao abrir o painel e "Precisam de você" em Hoje (pedido de pessoa e urgência), com prazo de 30 dias

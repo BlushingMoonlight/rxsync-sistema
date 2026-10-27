@@ -311,6 +311,7 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 12 | Retomar a assistente | faixa no alto | botão | 0 | 29 `assistente_retomar` | dono, equipe | rara |
 | 13 | Ação do estado (Testar, Conectar, Pagar agora, Continuar) | Hoje › cartão de estado | botão → tela | — | `abrir` (`conta`) | dono | rara |
 | 14 | Abrir uma consulta de hoje | Hoje › Consultas de hoje | linha → folha (celular) ou ao lado | — | (dados do `agenda_listar`) | equipe, dono | várias/dia |
+| 14b | Ver quem pediu uma pessoa ou teve urgência; "Resolvido" (S3, `sql/067`) | Hoje › Precisa de você (no alto) | item → "Abrir no WhatsApp"; botão "Resolvido" | 0 | `agenda_chamados`, `agenda_chamado_resolver` | equipe | várias/dia |
 | 15 | Ver as consultas novas | Hoje › Precisa de você | item → Agenda, filtro Novos | — | `agenda_listar` | equipe | várias/dia |
 | 16 | Ver os documentos recebidos | Hoje › Precisa de você | item → Agenda › Documentos | — | `agenda_documentos` | equipe | semanal |
 | 17 | Ver as não pagas | Hoje › Precisa de você | item → Agenda, filtro Não pagas | — | `agenda_listar` (`nao_pagas`) | equipe | diária |
@@ -478,7 +479,7 @@ travar recurso de outro plano e 21 janelinhas de confirmação do navegador).
 | Sem conexão | faixa no alto; o texto fica com "Não foi salvo · Tentar de novo" (não salva sozinho depois); chaves travadas | travados | o que já estava carregado continua | — |
 | Sessão vencida (`entrar: true`) | a entrada abre por cima, sem recarregar e sem perder o texto (só na memória) | o pedido refaz depois de entrar | — | precisa de teste novo (entrega 2) |
 | Pausada | faixa; tudo continua editável | Testar avisa que está pausada | normal | `painel_pausa_acessos.mjs` |
-| Atendendo só no teste | faixa "Não está atendendo no WhatsApp · Voltar" (some ao recarregar: S1) | normal | normal | — |
+| Atendendo só no teste | faixa "Não está atendendo no WhatsApp · Voltar" (desde o PR E de 27/10/2026, S1, aparece já ao abrir: `conta.atendendo_teste` do 24) | normal | normal | — |
 | Link antigo `?t=` | faixa "Crie sua senha"; o que precisa de sessão fica travado com o motivo | idem | normal | `painel_entrada.mjs` |
 | Termos atualizados | faixa com "Li e aceito" | normal | normal | — |
 | Teste grátis, falta conectar, suspensa | cartão de estado em Hoje com a ação certa | normal | normal | — |
@@ -869,8 +870,8 @@ zerou, a 2 e a 3 não pioraram e a 4 subiu.
 
 Só anotações.
 
-1. **"Atendendo só no teste" some ao recarregar.** O servidor não diz, ao abrir, que a assistente está no teste; a faixa
-   só aparece depois de tocar em "Testar" (S1 no "Fora do escopo" do plano).
+1. ~~**"Atendendo só no teste" some ao recarregar.**~~ Desde o PR E de 27/10/2026 (S1, DEC-171), o 24 diz ao abrir
+   (`conta.atendendo_teste`: no ar, com a caixa do WhatsApp e a caixa em uso diferente dela) e a faixa aparece logo.
 2. **A FAQ do onboarding não muda depois** (S2). O painel novo reserva o lugar em Assistente › O que ela sabe.
 3. ~~**Nomes velhos no servidor**~~: a "aba Assinatura" do 23 e a "Central › Funil" do 40 e do 41 saíram no PR B de
    27/10/2026 (S7 e S8). A busca do painel novo continua achando "Assinatura" e levando a Conta › Plano e pagamento.
@@ -902,3 +903,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-153](../decisoes.md#dec-153) · O projeto do Dr. André não muda mais
 - [DEC-157](../decisoes.md#dec-157) · A assistente se apresenta pela frase da clínica; sem texto fixo de emergência (o S6 não será feito)
 - [DEC-170](../decisoes.md#dec-170) · Desmarcar "vista" e desfazer o cancelamento pelo painel, só com o horário livre e no futuro; nenhuma mensagem ao paciente
+- [DEC-171](../decisoes.md#dec-171) · "Atendendo só no teste" ao abrir o painel e "Precisam de você" em Hoje (pedido de pessoa e urgência), com prazo de 30 dias

@@ -3046,6 +3046,32 @@
           "name": "Postgres RXSync"
         }
       }
+    },
+    {
+      "id": "1dd3d794-5506-4062-b4fc-b2015b7f5f40",
+      "name": "Registrar chamado no painel",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        -1344,
+        1880
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- S3 (sql/067): o pedido de uma pessoa ou a urgência aparece em Hoje › Precisa de você, no painel da clínica (uma linha\n-- aberta por conversa; a equipe toca em \"Resolvido\"). O ambiente de teste do painel não grava. Nunca dá erro.\nSELECT rx_chamado_registrar($1::text, NULLIF($2::text, '')::bigint, NULLIF($3::text, '')::bigint, $4::boolean, $5::text, $6::text, $7::text, $8::boolean) AS gravado\nWHERE NOT $9::boolean;",
+        "options": {
+          "queryReplacement": "={{ [ $('Montar aviso da equipe').first().json.cliente_id, String($('Montar aviso da equipe').first().json.conversa_id ?? ''), String($('Montar aviso da equipe').first().json.conta_id ?? ''), $('Montar aviso da equipe').first().json.urgente === true, $('Montar aviso da equipe').first().json.paciente || '', String(($('Acionar equipe (webhook)').first().json.body || {}).telefone_paciente || ''), $('Montar aviso da equipe').first().json.motivo || '', !!(($('Avisar equipe no WhatsApp').first().json.key || {}).id), (($('Acionar equipe (webhook)').first().json.body || {}).teste === true || String(($('Acionar equipe (webhook)').first().json.body || {}).teste) === 'true') ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
     }
   ],
   "connections": {
@@ -4139,6 +4165,11 @@
         [
           {
             "node": "Registrar encaminhamento",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Registrar chamado no painel",
             "type": "main",
             "index": 0
           }

@@ -56,9 +56,9 @@ Não é pendência nem Issue: são coisas que precisam de servidor (n8n, banco) 
 
 | # | O quê | De onde | Como o painel novo fica sem isso |
 | --- | --- | --- | --- |
-| S1 | Saber, ao abrir o painel, se a assistente está "Atendendo só no teste" (modo teste) | Ações do painel; P2 | a faixa aparece depois de tocar em "Testar" e some ao recarregar, como hoje; "Testar" continua com confirmação de nível 2 |
+| S1 | ~~Saber, ao abrir o painel, se a assistente está "Atendendo só no teste" (modo teste)~~ **Feito no PR E de 27/10/2026** (DEC-171) | Ações do painel; P2 | a faixa aparece depois de tocar em "Testar" e some ao recarregar, como hoje; "Testar" continua com confirmação de nível 2 |
 | S2 | FAQ editável pelo painel (decisão 10) | P2; Jornadas, passo 1.5 | o lugar fica reservado em Assistente › O que ela sabe, com a frase "Para mudar as perguntas frequentes, fale com a RXSync" |
-| S3 | "Precisam de você" no painel: o paciente que pediu uma pessoa ou teve urgência | P4; Jornadas, dia a dia | o aviso continua só no WhatsApp de avisos; Hoje mostra o que o servidor já manda (não pagas, não vistas, documentos) |
+| S3 | ~~"Precisam de você" no painel: o paciente que pediu uma pessoa ou teve urgência~~ **Feito no PR E de 27/10/2026** (`sql/067`, DEC-171) | P4; Jornadas, dia a dia | o aviso continua só no WhatsApp de avisos; Hoje mostra o que o servidor já manda (não pagas, não vistas, documentos) |
 | S4 | Chegou e faltou (presença registrada pela equipe) e o motivo do cancelamento | P3, P4, P5 | a consulta tem só "confirmada" (o paciente respondeu ao lembrete), "cancelada", "vista" e "paga" |
 | S5 | Linha do tempo da conversa na consulta | P4 | "Abrir no WhatsApp" na consulta |
 | S6 | ~~"Inteligência artificial" dito na apresentação e um texto fixo de emergência~~ **Não será feito** (decisão do Jean, 26/10/2026, DEC-157) | P9 | os campos "Primeira mensagem" e "Resposta de urgência" continuam do jeito que a clínica escreve; o prompt do 10 continua dizendo, na primeira resposta, que é "atendimento automatizado e não uma pessoa" |

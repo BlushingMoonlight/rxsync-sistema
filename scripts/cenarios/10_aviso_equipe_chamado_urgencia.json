@@ -1,0 +1,74 @@
+{
+  "_sobre": "Workflow 10, acionar_equipe (S3, sql/067): urgência numa conversa que já tinha um chamado aberto (pediu uma pessoa). Esperado: a mesma linha, agora urgente, com o motivo novo; nenhuma linha nova. (antes: psql -c \"INSERT INTO cadastro (cliente_id, status, ativo, nome_exibicao) VALUES ('cham', 'Ativo', 'SIM', 'Clínica Chamados'); INSERT INTO atendimento_chamados (cliente_id, conversa_id, urgente, nome_paciente, telefone, motivo) VALUES ('cham', 5003, false, 'Caio', '5511900000003', 'Quer remarcar com a recepção')\")",
+  "inicio": "Montar aviso da equipe",
+  "itens": [
+    {
+      "body": {
+        "tipo": "urgencia",
+        "motivo": "Falta de ar forte agora",
+        "nome_paciente": "",
+        "conta_id": 1,
+        "conversa_id": 5003,
+        "telefone_paciente": "+5511987654321",
+        "cliente_id": "cham",
+        "nome_clinica": "Clínica Teste",
+        "instancia": "ag",
+        "whatsapp_alerta": "11988887777",
+        "pausa_horas": "",
+        "telefone_clinica": "(11) 3333-4444",
+        "telefone_urgencia": "192",
+        "teste": false
+      }
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Avisar equipe no WhatsApp": [
+      {
+        "key": {
+          "id": "ABC"
+        }
+      }
+    ],
+    "Registrar na conversa": [
+      {
+        "id": 1
+      }
+    ],
+    "Notificar (aviso não chegou)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"chamados\":\"5003|t|Caio|Falta de ar forte agora|1\""
+  ],
+  "_nao_espera": [
+    "webhook/notificar"
+  ],
+  "fixos": {
+    "Acionar equipe (webhook)": [
+      {
+        "body": {
+          "tipo": "urgencia",
+          "motivo": "Falta de ar forte agora",
+          "nome_paciente": "",
+          "conta_id": 1,
+          "conversa_id": 5003,
+          "telefone_paciente": "+5511987654321",
+          "cliente_id": "cham",
+          "nome_clinica": "Clínica Teste",
+          "instancia": "ag",
+          "whatsapp_alerta": "11988887777",
+          "pausa_horas": "",
+          "telefone_clinica": "(11) 3333-4444",
+          "telefone_urgencia": "192",
+          "teste": false
+        }
+      }
+    ]
+  },
+  "_depois_sql": "SELECT concat_ws('|', max(conversa_id), bool_or(urgente), max(nome_paciente), max(motivo), count(*)) AS chamados FROM atendimento_chamados WHERE cliente_id = 'cham'",
+  "seguir": true
+}

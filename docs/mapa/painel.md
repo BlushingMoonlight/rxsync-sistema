@@ -56,7 +56,7 @@ flowchart LR
 
 | Ação na tela | Chama | O que faz |
 |---|---|---|
-| Abrir a área | `agenda_listar`, `agenda_documentos` (24) | A faixa de estado, os primeiros passos (só no começo), "Precisa de você" (as consultas novas para ver, as não pagas, com o link de pagamento ligado, e os documentos dos últimos 7 dias), as consultas de hoje (com "confirmou presença" e quem marcou), "Amanhã: N consultas" e 3 números do mês com "Ver resultados". |
+| Abrir a área | `agenda_listar`, `agenda_documentos`, `agenda_chamados` (24) | A faixa de estado, os primeiros passos (só no começo), "Precisa de você" (desde o `sql/067`, S3: primeiro os pacientes que pediram uma pessoa ou tiveram urgência nas últimas 48 horas, com "Abrir no WhatsApp" e "Resolvido", `agenda_chamado_resolver`; depois as consultas novas para ver, as não pagas, com o link de pagamento ligado, e os documentos dos últimos 7 dias), as consultas de hoje (com "confirmou presença" e quem marcou), "Amanhã: N consultas" e 3 números do mês com "Ver resultados". |
 | Estado da assistente (no cabeçalho de todas as telas, tocável, e a faixa abaixo dele) | `abrir` (24, `situacao`, `no_ar`, `dias_restantes`) e 29 `assistente_estado` | Atendendo, pausada, em teste grátis, falta conectar, teste encerrado ou suspensa, com a ação certa (Testar, Conectar, Continuar, Pagar agora). |
 | Consultas novas para ver | — (leva à Agenda, visão Consultas em lista, filtro Novos) | — |
 | Não pagas | `agenda_listar` com `nao_pagas` | Leva à Agenda em lista, filtro "Não pagas". |
@@ -105,6 +105,7 @@ Agenda › Horários (um índice com 7 páginas e o "Pedir ajuda para configurar
 | Consultas | Marcar como paga / desmarcar (todos os planos, DEC-091) | `agenda_pago` | `rx_agenda_pago` (`agendamentos.pago_em`, `pago_origem` = painel). Só registro: nada cancela sozinho. A lista mostra "Paga", "Paga (remarcada)" ou "Não paga". |
 | Consultas | Filtro "Não pagas" | `agenda_listar` com `nao_pagas` | Confirmadas sem pagamento, passadas e futuras (sem período: dos últimos 180 dias em diante), sem bloqueios. |
 | Consultas | Cancelar | `agenda_cancelar` | `agendamentos` (vira vaga para a fila, no 11) |
+| Hoje | Precisa de você › Resolvido (S3, `sql/067`) | `agenda_chamado_resolver` → `rx_chamado_resolver` | `atendimento_chamados.resolvido_em` e `resolvido_por` (a pessoa da sessão) |
 | Consultas | Desfazer o cancelamento (S13, `sql/066`, DEC-170) | `agenda_cancelar_desfazer` → `rx_agenda_cancelamento_desfazer` | `agendamentos.status` volta a `confirmado` só com o horário livre (`rx_ocupado`), no futuro, sem a vaga oferecida à lista de espera, sem bloqueio nem Reservio; lembretes, presença e pagamento ficam como estavam; nenhuma mensagem ao paciente; o aviso "agendou" (Enterprise) sai pelo gatilho; o Telegram (Painel) recebe "↩️ Cancelamento desfeito pela equipe" |
 | Consultas | Excluir / excluir todas as canceladas | `agenda_excluir`, `agenda_excluir_cancelados` | `agendamentos` (apaga as respostas da pré-consulta junto) |
 | Consultas | Exportar para Google Agenda, Outlook ou iPhone | `agenda_listar` | O arquivo é montado no próprio navegador |
@@ -376,3 +377,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-156](../decisoes.md#dec-156) · Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor
 - [DEC-159](../decisoes.md#dec-159) · Link antigo do painel (`?t=`): excluído de vez num PR, sem desligar a chave antes
 - [DEC-170](../decisoes.md#dec-170) · Desmarcar "vista" e desfazer o cancelamento pelo painel, só com o horário livre e no futuro; nenhuma mensagem ao paciente
+- [DEC-171](../decisoes.md#dec-171) · "Atendendo só no teste" ao abrir o painel e "Precisam de você" em Hoje (pedido de pessoa e urgência), com prazo de 30 dias

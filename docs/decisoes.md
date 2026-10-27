@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-171**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-172**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -145,6 +145,7 @@ correspondente.
 | [DEC-168](#dec-168) | Cadastro da clínica: 5 anos depois do fim, saem os dados pessoais; ficam o código, as datas, o plano e os aceites | vigente | N-71 |
 | [DEC-169](#dec-169) | Promessas de segurança (#101): TLS e OpenAI com prova; termo de confidencialidade pronto; a #101 fecha | vigente | T-6, T-7 |
 | [DEC-170](#dec-170) | Desmarcar "vista" e desfazer o cancelamento pelo painel, só com o horário livre e no futuro; nenhuma mensagem ao paciente | vigente | S10, S13 |
+| [DEC-171](#dec-171) | "Atendendo só no teste" ao abrir o painel e "Precisam de você" em Hoje (pedido de pessoa e urgência), 30 dias | vigente | S1, S3 |
 | **Central RXSync** | | | |
 | [DEC-053](#dec-053) | Central RXSync: o que é, o que fica fora, fases e prazos | vigente | — |
 | [DEC-054](#dec-054) | Entrada na Central: senha + código do app Senhas, primeiro acesso pelo Telegram | substituída por DEC-062 | — |
@@ -4033,6 +4034,32 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** S10, S13 (#203).
 - **Origem:** #203, seção 1; `docs/front/plano.md`, "Fora do escopo".
 - **Mapa:** [painel](mapa/painel.md), [painel novo](mapa/painel-novo.md), [banco](mapa/banco.md)
+
+
+### DEC-171
+**"Atendendo só no teste" ao abrir o painel e "Precisam de você" em Hoje (pedido de pessoa e urgência), com prazo de 30 dias**
+- **Data:** 27/10/2026.
+- **Decisão:**
+  - **S1:** o `abrir` do workflow 24 diz se a assistente está "Atendendo só no teste" (`conta.atendendo_teste`): a clínica
+    está no ar, tem a caixa do WhatsApp e a caixa em uso é outra (a do teste, que o 23 pôs ao tocar em "Testar"). O
+    painel mostra a faixa logo ao abrir, com o "Voltar a atender no WhatsApp" de sempre;
+  - **S3 (`sql/067`):** cada vez que a assistente aciona a equipe (ferramenta `acionar_equipe` do 10), além do aviso no
+    WhatsApp de avisos, grava um chamado em `atendimento_chamados` (o nome que o paciente disse, o telefone só com
+    dígitos, o motivo em 1 ou 2 frases, o mesmo do aviso, sem diagnóstico, e se o aviso chegou). Uma linha aberta por
+    conversa (o paciente que chama de novo atualiza a mesma; urgência nunca volta a atendimento); o ambiente de teste do
+    painel não grava. Em Hoje › Precisa de você, no alto, aparecem os abertos das últimas 48 horas, a urgência
+    primeiro, com "Abrir no WhatsApp" e "Resolvido" (equipe e dono; o "Resolvido" grava quem e quando, e vai para o
+    `painel_registro`). Os chamados saem em 30 dias e na hora em que a clínica fica com os dados apagados (03);
+  - nada muda no aviso pelo WhatsApp nem no silêncio da IA; o Telegram não recebe nada novo.
+- **Por quê:** S1 e S3 da #203 (P4: o pedido de uma pessoa precisa de um lugar na tela onde nada se perde; a clínica
+  podia ficar sem atendimento no WhatsApp sem perceber depois de recarregar o painel).
+- **Descartado:** o segundo aviso se ninguém assumir, o "Devolver para a IA" e a linha do tempo da conversa (P4; ficam
+  na #203); tirar o chamado sozinho quando a equipe responde no WhatsApp (o 10 não tem esse sinal com segurança);
+  guardar o chamado até o fim do contrato (30 dias bastam para a tela de Hoje).
+- **Situação:** vigente.
+- **Código antigo:** S1, S3 (#203).
+- **Origem:** #203, seção 1; `docs/front/plano.md`, "Fora do escopo" e P4.
+- **Mapa:** [painel](mapa/painel.md), [atendimento](mapa/atendimento.md), [banco](mapa/banco.md), [painel novo](mapa/painel-novo.md)
 
 ---
 
