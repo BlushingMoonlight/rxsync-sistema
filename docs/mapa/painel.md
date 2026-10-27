@@ -145,8 +145,8 @@ Agenda › Horários (um índice com 7 páginas e o "Pedir ajuda para configurar
 ## Assistente
 
 O Assistente é um índice (molde D) com o estado no topo (Atendendo, Pausar, Testar) e três grupos: **O que ela sabe**
-(Sua clínica; Valores, convênios e regras; Informações extras; Perguntas frequentes, só leitura: a FAQ ainda não se
-edita pelo painel, S2 do plano), **Como ela fala** (Jeito de conversar, Mensagens automáticas, Limites) e **O que ela pode
+(Sua clínica; Valores, convênios e regras; Informações extras; Perguntas frequentes: desde o `sql/076`, S2, a lista
+inteira se edita e se salva de uma vez, `faq_listar` e `faq_salvar`, até 20 perguntas com 200 e 800 letras), **Como ela fala** (Jeito de conversar, Mensagens automáticas, Limites) e **O que ela pode
 fazer** (Urgência e equipe, O que ela faz).
 
 | Tela | Campos | Chama |

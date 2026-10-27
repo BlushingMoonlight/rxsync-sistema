@@ -168,7 +168,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 3.52 | Testar a assistente | **No topo do Assistente.** Salva o pendente e abre o teste no site | 23 `testar` | dono, equipe | todos | ✅ | — |
 | 3.53 | Pausar a assistente | **No topo do Assistente ("Pausar") e a faixa no alto de todas as telas.** Anexo I, item 1: pausar e retomar pelo painel; o painel só retoma a pausa que ele fez | 29 `assistente_*` · `cadastro.ativo` | dono, equipe | todos | ✅ | DEC-136, DEC-156 |
 | 3.62 | Acessos recentes | **Conta › Pessoas › Acessos recentes (Central: ficha › Acessos recentes).** O que aconteceu no painel (quem, quando, aparelho), sem o IP; a Central vê com o IP | 29 `acessos_recentes`; Central `cliente_painel_historico` · `painel_registro` | dono; Jean | todos | ✅ (Conta › Acessos recentes; ficha › Histórico do painel, `rxsync` #76) | DEC-136 |
-| 3.63 | Editar as perguntas frequentes (FAQ) depois do onboarding | A FAQ digitada no onboarding (2.09) não pode mais ser mudada: o painel não tem a tela nem o servidor a ação. O painel novo reserva o lugar em Assistente › O que ela sabe | — (precisa de servidor: "Fora do escopo" do `docs/front/plano.md`) | dono, equipe | todos | ❌ (decisão 10 do plano do novo front: sim, depois) | DEC-156 |
+| 3.63 | Editar as perguntas frequentes (FAQ) depois do onboarding | **Assistente › O que ela sabe › Perguntas frequentes.** Mudar, apagar e acrescentar, e salvar a lista inteira de uma vez; até 20 perguntas, com 200 letras na pergunta e 800 na resposta (os do onboarding). A que sai fica vazia (o 10 ignora); as perguntas antigas sem o marcador só a RXSync muda | `faq_listar`, `faq_salvar` (24, `sql/076`) | dono, equipe | todos | ✅ | DEC-156 |
 
 **Resultados e Conta**
 
@@ -557,7 +557,7 @@ Comparei o catálogo com os Termos v6, a Política v18, o site, o mapa e as Issu
 | A6 | Follow-up de orçamentos; integração com sistema de gestão por API | Anexo I, item 3 ("em implantação") | não existem (declarado; não exigível, 3.1) | — | — (declarado) |
 | A7 | Minimização antes de mandar histórico à IA "para a base de conhecimento" | Anexo II, item 8 | não existe essa rotina (também não existe o envio de histórico para base) | — (#101 fechada, DEC-169) | — (nada a fazer enquanto não houver envio) |
 | A8 | "Profissional responsável pela conta", treinamento e ajustes finos | Anexo I, item 1 | fora do sistema (é o Jean) | — | — |
-| A9 | Mudar as perguntas frequentes (FAQ) depois do onboarding | o onboarding pede a FAQ e o plano do novo front decidiu que ela é editável pelo painel (decisão 10) | não existe (3.63); precisa de servidor, fica no "Fora do escopo" do `docs/front/plano.md` (DEC-156) | — | — (fora do rebranding) |
+| A9 | Mudar as perguntas frequentes (FAQ) depois do onboarding | o onboarding pede a FAQ e o plano do novo front decidiu que ela é editável pelo painel (decisão 10) | feito no `sql/076` (3.63, #203 lote 2) | — | — |
 
 ### B. Existe e não está prometido nem declarado
 

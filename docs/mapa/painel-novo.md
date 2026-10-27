@@ -208,8 +208,8 @@ passo acontece; ⚠ marca um buraco e diz como o rebranding cobre (ou por que fi
 2. [Site] Planos → [Contratar] Quem vamos atender › Dados de faturamento › Termos → "7 dias grátis" ou contratar.
 3. [Contratar] "Contratação registrada" → [E-mail] comprovante → [Central] Clientes › Implantação ou Em teste.
 4. (contratado) paga → [E-mail] "Pagamento confirmado — próximos passos".
-5. [E-mail] "Falta pouco…" → [Onboarding] 6 etapas → "Recebemos tudo". ⚠ A FAQ digitada aqui não pode mais ser mudada
-   (servidor: "Fora do escopo" S2; o painel novo reserva o lugar).
+5. [E-mail] "Falta pouco…" → [Onboarding] 6 etapas → "Recebemos tudo". A FAQ digitada aqui muda depois em
+   Assistente › O que ela sabe › Perguntas frequentes (S2, `sql/076`).
 6. [E-mail] "Último passo — conectar o WhatsApp" e "Seu ambiente de teste está pronto" → [teste.html].
 7. [Conectar] QR → "Conectado!".
 8. [E-mail] "Sua assistente está no ar" → "Entrar no painel" (`rxsync.com.br/painel/`). A "aba Assinatura" saiu do e-mail na entrega 5 e da resposta do 23 ao site no PR B de 27/10/2026 (S7).
@@ -393,6 +393,7 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 92 | Testar a assistente | estado no alto e Assistente | botão → janela, depois o link | 2 | `salvar` (pendentes) e 23 `testar` | dono | rara |
 | 93 | Voltar a atender no WhatsApp | Assistente e faixa "Atendendo só no teste" | botão | 1 | 23 `whatsapp` | dono | rara |
 | 94 | Sua clínica (7), Jeito de conversar (6), Valores (4), Urgência (6), Limites (3), Informações extras (1) | Assistente › cada assunto | campos · página | salva ao sair | `salvar` | dono | mensal |
+| 94b | Perguntas frequentes (S2, `sql/076`): mudar, apagar e acrescentar | Assistente › O que ela sabe › Perguntas frequentes | lista · "Salvar as perguntas" | salva a lista inteira, de uma vez | `faq_listar`, `faq_salvar` | dono e equipe | rara |
 | 95 | Lembretes, retomar conversa | Assistente › Como ela fala › Mensagens automáticas | várias escolhas, lista | salva na hora | `salvar` (`lembrete_horarios`, `followup_horas`, `func_lembretes`) | dono | rara |
 | 96 | Pesquisa + quando + link do Google | idem | liga/desliga + campos | ligar: 2 | `salvar` (`pesquisa_*`, `link_avaliacao_google`) | dono | uma vez |
 | 97 | Retorno vencido + prazo; Convidar quem sumiu + quando; limite por dia | idem (sai de Funções) | liga/desliga + campos | ligar: 2 | `salvar` (`func_retorno`, `func_reativacao`, `retorno_prazo_dias`, `reativacao_dias`, `relac_limite_dia`) | dono | uma vez |
@@ -562,7 +563,7 @@ de mim → o conteúdo → o resto → o que é perigoso, no fim.
 | Pacientes | B | busca · filtros na mesma fileira · lista · "+ Novo paciente" fixo · ⋯ Mais: Organizar | Pacientes |
 | Paciente | C | nome, telefone, código · consultas · não contatar · juntar · excluir (no fim) | ficha |
 | Pacientes › Organizar | D | Possíveis duplicados · Importar pacientes (F) · Importações (B) | links de Pacientes |
-| Assistente | D | estado (Atendendo · Pausar · Testar) no topo · O que ela sabe (Sua clínica, Valores, Informações extras, o lugar da FAQ) · Como ela fala (Jeito de conversar, Mensagens automáticas, Limites) · O que ela pode fazer (Urgência e equipe, O que ela faz) | Assistente |
+| Assistente | D | estado (Atendendo · Pausar · Testar) no topo · O que ela sabe (Sua clínica, Valores, Informações extras, Perguntas frequentes, editáveis desde o `sql/076`) · Como ela fala (Jeito de conversar, Mensagens automáticas, Limites) · O que ela pode fazer (Urgência e equipe, O que ela faz) | Assistente |
 | Páginas do Assistente | E | uma por assunto; a chave de cada função fica na página do assunto que ela liga | assuntos e Funções |
 | O que ela faz | D | cada função com o estado e a seta para a página dela | Funções |
 | Resultados | G | período · números · gráficos · avaliações | Resultados |
@@ -761,6 +762,7 @@ para a entrada (estado "Sessão vencida"). O formato completo de cada resposta e
 | Integração e planilhas | 12 `status`, `conectar`, `configurar`, `atualizar_opcoes`, `sincronizar`, `desconectar`; `agenda_importar`, `agenda_importacoes`, `agenda_importacao_desfazer` | a situação do Reservio, os serviços e profissionais; o relatório da importação (o arquivo é lido no aparelho) |
 | Pacientes e Paciente | `paciente_listar`, `paciente_ver`, `paciente_salvar`, `paciente_juntar`, `paciente_nao_contatar`, `paciente_excluir`, `paciente_duplicados`, `paciente_importar`, `paciente_importacoes`, `paciente_importacao_desfazer` | a lista paginada (50 por vez) e a ficha: `nome`, `telefone`, `email`, `data_nascimento`, `observacao`, código, consultas futuras e passadas, "não contatar", de onde veio |
 | Assistente (páginas) | `salvar` (campo a campo, ao sair) | `ok`, `mensagem` (o motivo quando recusa, por exemplo recurso do Gestão) |
+| Assistente › Perguntas frequentes (S2, `sql/076`) | 24 `faq_listar`; `faq_salvar` (`itens`: a lista inteira, cada uma com `id` quando já existe, `pergunta` e `resposta`) | `itens`, `antigas` (as sem o marcador, que só a RXSync muda), `limite` (20), `limite_pergunta` (200), `limite_resposta` (800); ao salvar, `ok` ou `mensagem` |
 | Assistente (estado) | 29 `assistente_pausar`, `assistente_retomar`; 23 `testar`, `whatsapp` | a pausa; o link do teste |
 | Resultados | `indicadores` (`dias`), `agenda_avaliacoes` | `conversas`, `tempo_resposta_seg`, `agendadas_ia`, `agendadas_manual`, `taxa_agendamento`, `canceladas`, `fila_entradas`, `vagas_repostas` (e os do período anterior); as avaliações (`pesquisa_nota`, `pesquisa_comentario`) |
 | Conta › Plano e pagamento | `assinatura_ver`, `assinatura_trocar_plano`, `assinatura_pagar_teste`, `assinatura_pedido`, `assinatura_desistir`; 29 `conta_exclusao_pedir` | `plano`, `plano_chave`, `valor`, `situacao`, `proximo_vencimento`, `cancelar_em`, `trial_fim`, as cobranças (`historico`, `abertas`) |
@@ -888,7 +890,7 @@ Só anotações.
 
 1. ~~**"Atendendo só no teste" some ao recarregar.**~~ Desde o PR E de 27/10/2026 (S1, DEC-171), o 24 diz ao abrir
    (`conta.atendendo_teste`: no ar, com a caixa do WhatsApp e a caixa em uso diferente dela) e a faixa aparece logo.
-2. **A FAQ do onboarding não muda depois** (S2). O painel novo reserva o lugar em Assistente › O que ela sabe.
+2. ~~**A FAQ do onboarding não muda depois**~~ (S2). Desde o `sql/076` (#203, lote 2), muda em Assistente › O que ela sabe › Perguntas frequentes.
 3. ~~**Nomes velhos no servidor**~~: a "aba Assinatura" do 23 e a "Central › Funil" do 40 e do 41 saíram no PR B de
    27/10/2026 (S7 e S8). A busca do painel novo continua achando "Assinatura" e levando a Conta › Plano e pagamento.
 4. **Dois controles de feriados e de lembretes no banco.** A tela mostra um só e grava os dois (decisão 7); juntar no
