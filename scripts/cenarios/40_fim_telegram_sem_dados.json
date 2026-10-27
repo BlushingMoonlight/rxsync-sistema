@@ -2,7 +2,7 @@
   "_sobre": "Workflow 40 · mini teste (sql/059, DEC-134) (antes: psql -c \"INSERT INTO mini_teste (id, telefone, clinica, especialidade, profissionais, config, agenda, historico, n_msgs, chamadas_ia, origem, ip_hash, atualizado_em) VALUES ('11111111-2222-3333-4444-555555555555', '5511987654321', 'Clínica Coração Feliz', 'cardiologia', jsonb_build_array('Dra. Ana Souza'), jsonb_build_object('rotulo', 'Cardiologia', 'principal', 'Consulta cardiológica'), jsonb_build_object('dias', '[]'::jsonb, 'horas', '[]'::jsonb, 'ocupados', '[]'::jsonb), '[]', 4, 4, '/', 'x', now() - interval '1 minute')\"). A 5ª mensagem: a IA responde e o aviso de fim em Vendas leva só a especialidade e se agendou, sem a clínica, o WhatsApp nem a conversa (W-02, #158).",
   "_espera": [
     "Notificar (teste terminou)",
-    "\"texto\":\"🧪 Mini teste terminou (5 de 5 mensagens)\\n\\nEspecialidade: Cardiologia\\nAgendou no teste: não\\n\\nA conversa e o WhatsApp estão na Central › Funil.\"}",
+    "\"texto\":\"🧪 Mini teste terminou (5 de 5 mensagens)\\n\\nEspecialidade: Cardiologia\\nAgendou no teste: não\\n\\nA conversa e o WhatsApp estão na Central › Análise › Crescimento.\"}",
     "\"chamadas\":5"
   ],
   "_nao_espera": [

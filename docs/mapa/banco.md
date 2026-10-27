@@ -239,7 +239,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 
 | Tabela | O que guarda | Criada em | Grava | Lê | Apagada |
 |---|---|---|---|---|---|
-| `cadastro` | Uma linha por clínica: contrato, etapa, configuração da assistente e cobrança | historico/11 (+ 005, 006, 008, 009, 010, 017, 020) | 20 a 25, 30, 31 | quase todos os workflows | nunca; no fim fica com `status = 'Dados apagados'` e os dados de operação limpos (25 e 31) |
+| `cadastro` | Uma linha por clínica: contrato, etapa, configuração da assistente e cobrança | historico/11 (+ 005, 006, 008, 009, 010, 017, 020) | 20 a 25, 30, 31 | quase todos os workflows | a linha nunca sai: no fim fica com `status = 'Dados apagados'` e os dados de operação limpos (25 e 31); **5 anos depois do fim, os dados pessoais saem** (03, `rx_cadastro_cinco_anos`, `sql/065`, DEC-168) e ficam o código, as datas, o plano e o aceite |
 | `faq` | Perguntas e respostas da clínica | historico/11 | 22 (insere), 23 (liga), 25 e 31 (esvaziam) | 10, 23, 25, 31 | esvaziada no fim (25 e 31), a linha fica |
 | `nichos` | Roteiro e termos por tipo de negócio | historico/11 | ninguém (Adminer) | 10 | — |
 | `agendamentos` | Consultas e bloqueios; desde o `sql/037`, também se está paga (`pago_em`, `pago_origem`, `pago_herdado_de`) e quando a IA mandou o link de pagamento; desde o `sql/044`, a reserva do envio pedido pela equipe (`pagamento_link_reservado_em`, trava contra envio duplo, DEC-099); desde o `sql/039`, de qual importação veio e se o lembrete está desligado; desde o `sql/054`, as falhas seguidas do lembrete (`lembrete_tentativas`, até 3, DEC-123) | historico/01, 07, 09 (+ 007, 010, 013, 021, 037, 039) | 10, 11, 12, 24; 03 corta o trecho da pré-consulta do briefing | 03, 10, 11, 12, 13, 14, 24, 26 | fim do teste ou do contrato (`rx_clinica_apagar`); exclusão no painel |
@@ -296,7 +296,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `config_segredos` | Segredos do sistema | historico/09 e `instalacao/` | ninguém (só SQL e Adminer) | 00 (pela função), 02, 10 (`rx_chatwoot_assinatura`, sem devolver o segredo), 12, 23 | — |
 | `deploy_sql` | SQL já aplicados | `instalacao/` | 00 (`rx_aplicar_sql`) | 00 | — |
 | `conferencias_sql` | Contagens de conferência | 023 | só os SQL 023 e 026 | ninguém (consulta à mão) | — |
-| `mini_teste` | Testes do site | historico/08, 059 | 40 (`rx_mini_teste_criar`, `rx_mini_teste_reservar`) | 40, 04 (Central › Funil, desde o `sql/059`) | 40 (90 dias, a cada teste novo) e 03 (`rx_limpeza_prazos`, `sql/062`) |
+| `mini_teste` | Testes do site | historico/08, 059 | 40 (`rx_mini_teste_criar`, `rx_mini_teste_reservar`) | 40, 04 (Central › Análise › Crescimento, desde o `sql/059`) | 40 (90 dias, a cada teste novo) e 03 (`rx_limpeza_prazos`, `sql/062`) |
 | `avisos_internos_dia` | Aviso interno já mandado hoje | 024 | 40 | 40 | — |
 | `central_acesso` | Usuário (e-mail do administrador), senha (bcrypt) e quando ela mudou (uma linha) | 027 (+ 028) | 04; o usuário só por SQL num PR | 04 | nunca; `rx_central_reiniciar` (SQL num PR) apaga a senha |
 | `central_desafios` | Desafio (só o SHA-256) + código de 6 dígitos mandado no Telegram (só o bcrypt), 10 minutos | 027 (+ 028) | 04 | 04 | 03 (1 dia depois de vencer) |
@@ -481,6 +481,7 @@ ligado; qualquer erro dentro deles vira só um aviso no log, e a consulta é gra
 | Central: aparelhos com Face ID (sem uso desde o `sql/048`) | 30 dias depois de desativado | 03 (`rx_central_limpar`) |
 | Prospecção: pedido do "Testar conversa" | quando o 52 responde, ou 1 hora | 52 e 03 |
 | Demonstração por link: visitas, eventos, escopo e envios / o link / códigos errados por IP | 180 dias depois do último acesso / quando o último acesso e o vencimento passaram de 180 dias / 2 horas (DEC-125) | 03 (`rx_demonstracao_limpar`) |
+| Os dados pessoais do `cadastro` (nome, CPF ou CNPJ, razão social, telefones, e-mail, endereços, representante, responsável técnico; lista na `rx_cadastro_campos_pessoais`) | 5 anos depois do fim do contrato ou do teste (`expurgo_em` − 15 dias); antes, a cópia fixa do aceite em `aceites_registro`, se faltar (DEC-168, #190) | 03 (`rx_limpeza_prazos` → `rx_cadastro_cinco_anos`, `sql/065`) |
 | Todos os dados de uma clínica (menos `cadastro` e `faq`) | Teste encerrado há 15 dias, cadastro parado 30 dias sem conectar, ou 15 dias depois do fim do contrato | 25 e 31 (`rx_clinica_apagar`), depois de um aviso no Telegram |
 | Contatos da clínica no Chatwoot | Junto com os dados da clínica (menos os protegidos, DEC-149); os antigos, sem conversa, só depois do "pode" do Jean (chave `chatwoot_contatos_antigos`) | 25 e 31; 03 (os antigos) |
 | Um paciente | A pedido, no painel (Pacientes › o paciente › Excluir) | 24 (`rx_paciente_excluir`) |

@@ -203,10 +203,11 @@ Todos os e-mails para a clínica seguem as regras da P12 (onda 6): fonte do sist
 branco, o logo em PNG no alto (`assets/email/rxsync-email.png` do site, com "RXSync" ao lado), texto `#15191C`, o
 secundário `#4A545A`, o botão feito com tabela na cor da marca (`#0A5148`; o da exclusão da conta, `#B42318`) e o link
 na cor da marca. O texto não mudou, só o do e-mail do teste no ar do 23, que citava a "aba Assinatura" (agora "Conta ›
-Plano e pagamento"; a resposta do 23 ao site continua dizendo "aba Assinatura", que precisa de servidor, S7 do plano).
+Plano e pagamento"); desde o PR B de 27/10/2026 (S7), a resposta do 23 ao site também diz "Conta › Plano e pagamento".
 Os e-mails montados no n8n (20 a 25, 30 e 31) mudaram no próprio workflow; os do banco (o 29 pela `rx_painel_email`, a
 Central pela `rx_central_email`) passam pela moldura do `sql/064` (`rx_email_moldura` e `rx_email_visual`, que troca as
-cores e faz o botão em tabela sem mudar o texto). Os links continuam levando ao `autoedicao.html`, que leva ao `/painel/`.
+cores e faz o botão em tabela sem mudar o texto). Desde o PR B de 27/10/2026 (S14, `sql/065`), os e-mails do 23, do 24, do 31 e os do
+banco (pela `rx_email_painel_novo`, dentro da moldura) levam direto a `rxsync.com.br/painel/`; o link antigo com o `?t=` não mudou (J-23).
 O `verificar.mjs` confere todo e-mail (600 px, fonte, logo, cores da lista, sem SVG, sombra ou degradê).
 
 ## Pontos de atenção

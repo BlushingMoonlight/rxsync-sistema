@@ -358,7 +358,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 | 7.01 | 00 Aplicar SQL | Roda cada `sql/` novo, com o token e a prova OIDC do GitHub | `/aplicar-sql` · `rx_aplicar_sql` | Action | — | ✅ | DEC-106, DEC-108 · #94, #144 |
 | 7.02 | 01 Alerta de erro | Falha em qualquer workflow → Telegram (bot Sistema, reserva, e-mail): workflow, nó e o tipo do erro; a mensagem só no "Parar com erro", mascarada (PR B da #191) | gatilho de erro | rotina | — | ✅ | DEC-056 · #179 |
 | 7.03 | 02 Notificações | Um bot por categoria, reserva; grava na Central sem o texto | `/notificar`, `/notificar-github` | workflows, Action | — | ✅ | DEC-055, DEC-128 · #94, #179 |
-| 7.04 | 03 Limpeza | Prazos de guarda todo dia às 3h13 (com o mini teste, desde o `sql/062`) | relógio · `rx_limpeza_prazos`, `rx_central_limpar`, `rx_painel_limpar` | rotina | — | ✅ (etapa que falha avisa em Alertas) | DEC-051, DEC-134 |
+| 7.04 | 03 Limpeza | Prazos de guarda todo dia às 3h13 (com o mini teste, desde o `sql/062`, e os dados pessoais do cadastro 5 anos depois do fim, desde o `sql/065`, DEC-168) | relógio · `rx_limpeza_prazos`, `rx_central_limpar`, `rx_painel_limpar` | rotina | — | ✅ (etapa que falha avisa em Alertas) | DEC-051, DEC-134 |
 | 7.05 | 04, 05 e 06 Central | Seção 6 | — | — | — | ✅ | — |
 | 7.06 | 10 a 14 Atendimento | Seção 4 e 5 | — | — | — | ✅ | — |
 | 7.07 | 20 a 29 Clientes | Seções 2, 3 e 8 | — | — | — | ✅ | — |
@@ -391,7 +391,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 | 7.24 | Central | `rx_central`, `rx_central_niveis`, `rx_central_leituras`, `rx_central_tela_*`, `rx_central_cliente`, `rx_central_editar` | `sql/027` a `sql/056` | 04 | — | ✅ | DEC-066, DEC-085 |
 | 7.25 | Prospecção | `rx_prosp_*` (cerca de 100), travas, validar, lote, IA | `sql/031` a `sql/055` | 04, 50 a 54 | — | ✅ | DEC-072, DEC-083 |
 | 7.26 | Pagamentos da clínica | `rx_pagamento_*` | `sql/037`, `038`, `044`, `053` | 10, 11, 24, 32 | — | ✅ | DEC-091, DEC-092 |
-| 7.27 | Fim da clínica | `rx_clinica_apagar`, `rx_cadastro_campos_contrato` | — | 25, 31 | — | ✅ | DEC-038, DEC-121 |
+| 7.27 | Fim da clínica | `rx_clinica_apagar`, `rx_cadastro_campos_contrato`; 5 anos depois, `rx_cadastro_cinco_anos` (`sql/065`) | — | 25, 31, 03 | — | ✅ | DEC-038, DEC-121, DEC-168 · #190 |
 | 7.28 | Segredos e assinaturas | `config_segredos`, `rx_chatwoot_assinatura`, `rx_hmac_sha256`, cifra com `chave_integracao` | — | 00, 02, 10, 12, 27, 32 | — | 🟡 (a chave da cifra mora no mesmo banco; fica assim, DEC-161) | DEC-046, DEC-119, DEC-161 |
 
 **Limpezas e publicação**
@@ -427,7 +427,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 | 9.03 | Chatwoot | Caixas, conversas, notas, relatórios, widget do site | 03 (chat do site e contatos antigos), 10, 11, 13, 14, 23, 24, 25, 28, 31 | "Chatwoot - Bot", "Chatwoot - Admin", `chatwoot_token` no banco; webhook assinado | ✅ | DEC-019, DEC-046, DEC-119 · #94 |
 | 9.04 | Evolution API | Instâncias, QR, estado, avisos pelo WhatsApp da clínica, prospecção | 05, 10, 12, 13, 23, 25, 31, 54 (51 e 52 com o token da instância) | chave geral "Evolution API" (também senha do `/notificar`) | ✅ | DEC-071 · #94 |
 | 9.05 | OpenAI | IA dos pacientes, assistente de gestão, IA da Central, Whisper, documentos, mini teste, prospecção | 06, 10, 13, 40, 52, 53 | "OpenAI account" (uma chave para tudo) | ✅ | DEC-075 · #161 (W-01: chave separada para o site?) |
-| 9.06 | Resend | E-mails (comprovante, links, avisos, códigos do painel; no visual da P12 desde a entrega 5, DEC-156: 600 px, Arial, o logo `assets/email/rxsync-email.png`, botão em tabela, `sql/064` para os do banco) e e-mail recebido (lido no Resend; o Telegram recebe só "Chegou e-mail de alguém @dominio", DEC-154) | 20 a 25, 29, 30, 31, 04, 01; webhook `/email-recebido` | credencial "Resend"; o webhook confere a assinatura svix no banco (DEC-138; recusa depois do J-40) | ✅ / 🟡 | #167 (J-40) |
+| 9.06 | Resend | E-mails (comprovante, links, avisos, códigos do painel; no visual da P12 desde a entrega 5, DEC-156: 600 px, Arial, o logo `assets/email/rxsync-email.png`, botão em tabela, `sql/064` para os do banco; o endereço do painel é `rxsync.com.br/painel/` desde o `sql/065`, S14) e e-mail recebido (lido no Resend; o Telegram recebe só "Chegou e-mail de alguém @dominio", DEC-154) | 20 a 25, 29, 30, 31, 04, 01; webhook `/email-recebido` | credencial "Resend"; o webhook confere a assinatura svix no banco (DEC-138; recusa depois do J-40) | ✅ / 🟡 | #167 (J-40) |
 | 9.07 | Telegram | Avisos internos por categoria e o código da Central | 01, 02, 04 | "Telegram account" (uma credencial, um chat; fica assim, DEC-161) | ✅ | DEC-062, DEC-161 · #179 |
 | 9.08 | Reservio | Agenda externa | 12 | token da clínica cifrado no banco | 🔘 | DEC-100, DEC-116 · #94 |
 | 9.09 | Google (Analytics) | Medição do site | site | — (com aceite) | ✅ | DEC-112 |

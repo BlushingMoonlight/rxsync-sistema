@@ -1,0 +1,19 @@
+{
+  "_sobre": "Workflow 03 · cadastro da clínica 5 anos depois do fim (#190, DEC-168, sql/065). Três clínicas com os dados apagados: uma há 6 anos (sem a cópia fixa do aceite), uma há 4 anos e uma interna há 6 anos; mais uma ativa. Esperado: só a de 6 anos perde os dados pessoais (razão social, CNPJ, e-mail, telefone, representante, endereço); ficam o código, o plano, as datas e o aceite, e a cópia fixa do aceite (aceites_registro) é feita antes de limpar. As outras não mudam. (antes: psql -c \"INSERT INTO cadastro (cliente_id, status, plano, razao_social, cnpj, email, telefone, representante_nome, representante_cpf, endereco_faturamento, data_aceite, versao_termos, ip_aceite, expurgo_em, interna) VALUES ('cli-6anos', 'Dados apagados', 'Gestao', 'Clinica Seis Anos', '11222333000181', 'seis@x.test', '41999990001', 'Ana Seis', '11144477735', 'Rua A, 1', '2020-01-02 10:00:00', '2020-01-v1', '200.1.2.3', to_char(current_date - interval '6 years', 'YYYY-MM-DD'), ''), ('cli-4anos', 'Dados apagados', 'Essencial', 'Clinica Quatro Anos', '11222333000262', 'quatro@x.test', '41999990002', 'Bia Quatro', '22255588846', 'Rua B, 2', '2022-01-02 10:00:00', '2022-01-v1', '200.1.2.4', to_char(current_date - interval '4 years', 'YYYY-MM-DD'), ''), ('cli-interna-velha', 'Dados apagados', 'Gestao', 'Interna Velha', '11222333000343', 'interna@x.test', '41999990003', 'Caio Interno', '33366699957', 'Rua C, 3', '2020-01-02 10:00:00', '2020-01-v1', '200.1.2.5', to_char(current_date - interval '6 years', 'YYYY-MM-DD'), 'SIM'), ('cli-ativa-5', 'Ativo', 'Gestao', 'Clinica Ativa', '11222333000424', 'ativa@x.test', '41999990004', 'Dani Ativa', '44477700060', 'Rua D, 4', '2020-01-02 10:00:00', '2020-01-v1', '200.1.2.6', '', '')\")",
+  "_espera": [
+    "\"seis\":\"|||||||Gestao|2020-01-02 10:00:00|2020-01-v1\"",
+    "\"quatro\":\"Clinica Quatro Anos|quatro@x.test|\"",
+    "\"interna\":\"Interna Velha\"",
+    "\"ativa\":\"Clinica Ativa\"",
+    "\"aceite\":\"Clinica Seis Anos|11144477735|200.1.2.3\""
+  ],
+  "_depois_sql": "SELECT (SELECT concat_ws('|', razao_social, cnpj, email, telefone, representante_nome, representante_cpf, endereco_faturamento, plano, data_aceite, versao_termos) FROM cadastro WHERE cliente_id = 'cli-6anos') AS seis, (SELECT razao_social || '|' || email || '|' FROM cadastro WHERE cliente_id = 'cli-4anos') AS quatro, (SELECT razao_social FROM cadastro WHERE cliente_id = 'cli-interna-velha') AS interna, (SELECT razao_social FROM cadastro WHERE cliente_id = 'cli-ativa-5') AS ativa, (SELECT razao_social || '|' || representante_cpf || '|' || ip_aceite FROM aceites_registro WHERE cliente_id = 'cli-6anos') AS aceite",
+  "inicio": "Todo dia às 3h13",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "falhar": [
+    "Ler token do Chatwoot"
+  ]
+}

@@ -112,7 +112,7 @@ plano). Conferido no pente fino de 26/10/2026.
 | A grade da semana | **Horários de atendimento** | Dias e horários de atendimento | grade de horários | grade | — | `grade_horarios`, `agenda_grade_*` |
 | O horário que ela informa | **Horário de funcionamento** (campo) | Horário de funcionamento | idem | — | — | `horario_funcionamento` |
 | Cobrar o paciente | **Receber dos pacientes** (Agenda › Horários) | Pagamento (Horários) | — | — | "Agenda › Horários › Pagamento" (a busca acha "Pagamento") | `func_pagamento_link`, workflow 32 |
-| A assinatura da clínica com a RXSync | **Conta › Plano e pagamento** ("Sua assinatura RXSync") | Plano e pagamento | plano e ciclo | ficha › Cobrança | "Conta › Plano e pagamento" (e-mail do 23, desde a entrega 5; a resposta do 23 ao site ainda diz "aba Assinatura") | `assinatura_*` |
+| A assinatura da clínica com a RXSync | **Conta › Plano e pagamento** ("Sua assinatura RXSync") | Plano e pagamento | plano e ciclo | ficha › Cobrança | "Conta › Plano e pagamento" (e-mail do 23, desde a entrega 5, e a resposta do 23 ao site, desde o PR B de 27/10/2026) | `assinatura_*` |
 | As funções ligáveis da assistente | **O que ela faz** | Funções da assistente | — | Plano e recursos › botões `func_*` | — | os `func_*` |
 | Agenda separada por médico | **Agenda por médico** | Agenda por médico | — | Agenda por médico | — | `func_medicos`, `rx_modo_medicos` |
 | Perguntas da pré-consulta | **Perguntas antes de agendar** | idem | — | Perguntas antes de agendar (em Agregados, era "Pré-consulta" até a entrega 5) | Termos: "pré-consulta" | `func_preconsulta`, `perguntas_preconsulta` |
@@ -143,16 +143,18 @@ o lugar muda, a busca acha o nome antigo.
 | Agenda › Documentos | 13 | Agenda, visão Documentos |
 | Assistente › Mensagens automáticas | 24 | Assistente › Como ela fala › Mensagens automáticas |
 | Assistente › Informações extras | 10 | Assistente › O que ela sabe › Informações extras |
-| "aba Assinatura" | 23 (só a resposta ao site; o e-mail foi corrigido na entrega 5) | não existe: o nome certo é Conta › Plano e pagamento ("Fora do escopo", S7) |
-| "Central › Funil" | 40, 41 (Telegram) | não é do painel: na Central é Análise › Crescimento ("Fora do escopo", S8) |
 
-O endereço `autoedicao.html` continua respondendo, com o `?t=` do link antigo: 7 e-mails levam a ele (seção 4). Desde a
-entrega 3 ele é a página mínima que leva para `/painel/` com o mesmo `?t=` e o mesmo `#`.
+Saíram da tabela no PR B de 27/10/2026: a "aba Assinatura" da resposta do 23 ao site (S7; hoje diz Conta › Plano e
+pagamento) e a "Central › Funil" dos avisos do 40 e do 41 (S8; hoje diz Central › Análise › Crescimento).
+
+O endereço `autoedicao.html` continua respondendo, com o `?t=` do link antigo. Desde a entrega 3 ele é a página mínima
+que leva para `/painel/` com o mesmo `?t=` e o mesmo `#`. Desde o PR B de 27/10/2026 (S14, `sql/065`), nenhum e-mail
+escreve mais o `autoedicao.html`: os 7 da seção 4 levam a `rxsync.com.br/painel/`.
 
 ## 4. Os e-mails
 
 Todos saem pelo Resend. A entrega 5 muda só o visual (P12, onda 6) e o texto, com a cópia nova do n8n pedida antes.
-"Painel" = o e-mail leva ao `autoedicao.html`.
+"Painel" = o e-mail leva ao painel (`rxsync.com.br/painel/` desde o PR B de 27/10/2026, S14; antes, ao `autoedicao.html`).
 
 | Workflow | Assunto | Quando | Painel |
 | --- | --- | --- | --- |
@@ -210,7 +212,7 @@ passo acontece; ⚠ marca um buraco e diz como o rebranding cobre (ou por que fi
    (servidor: "Fora do escopo" S2; o painel novo reserva o lugar).
 6. [E-mail] "Último passo — conectar o WhatsApp" e "Seu ambiente de teste está pronto" → [teste.html].
 7. [Conectar] QR → "Conectado!".
-8. [E-mail] "Sua assistente está no ar" → "Entrar no painel". ⚠ O e-mail cita a "aba Assinatura" (S7).
+8. [E-mail] "Sua assistente está no ar" → "Entrar no painel" (`rxsync.com.br/painel/`). A "aba Assinatura" saiu do e-mail na entrega 5 e da resposta do 23 ao site no PR B de 27/10/2026 (S7).
 9. [Painel] Criar senha → código no e-mail → senha e aceite dos Termos → [Telegram] "criou a senha".
 10. [Painel] Hoje. ⚠ Hoje a tela abre vazia: o painel novo mostra "Primeiros passos" (seção 8), marcados pelo que o
     servidor já manda.
@@ -243,7 +245,7 @@ passo acontece; ⚠ marca um buraco e diz como o rebranding cobre (ou por que fi
 
 1. [Central] Marketing › Prospecção (desligada hoje) → números de prospecção → Leads e Conversas → o lead clica → [Site]
    com `?ref=PX-`.
-2. [Site] formulário → [Telegram] "veja na Central › Funil" (⚠ nome velho, S8) → [Central] Análise › Crescimento ›
+2. [Site] formulário → [Telegram] "veja na Central › Análise › Crescimento" (era "Central › Funil", S8) → [Central] Análise › Crescimento ›
    Pedidos → o Jean chama pelo WhatsApp dele.
 3. [Central] Marketing › Demonstrações › Criar → [Demo] → [Telegram] → visitas e escopo. ⚠ Da demonstração para o
    cliente não há caminho (decisão de negócio adiada).
@@ -868,9 +870,8 @@ Só anotações.
 1. **"Atendendo só no teste" some ao recarregar.** O servidor não diz, ao abrir, que a assistente está no teste; a faixa
    só aparece depois de tocar em "Testar" (S1 no "Fora do escopo" do plano).
 2. **A FAQ do onboarding não muda depois** (S2). O painel novo reserva o lugar em Assistente › O que ela sabe.
-3. **Nomes velhos no servidor:** a "aba Assinatura" na resposta do 23 ao site (o e-mail do 23 foi corrigido na
-   entrega 5) e a "Central › Funil" (40 e 41) ficam até alguém mudar o servidor (S7 e S8); a busca do painel novo acha
-   "Assinatura" e leva a Conta › Plano e pagamento.
+3. ~~**Nomes velhos no servidor**~~: a "aba Assinatura" do 23 e a "Central › Funil" do 40 e do 41 saíram no PR B de
+   27/10/2026 (S7 e S8). A busca do painel novo continua achando "Assinatura" e levando a Conta › Plano e pagamento.
 4. **Dois controles de feriados e de lembretes no banco.** A tela mostra um só e grava os dois (decisão 7); juntar no
    banco é S12.
 5. **Frequência estimada.** A coluna "Frequência" da seção 6 é estimativa; o piloto corrige.
@@ -880,8 +881,8 @@ Só anotações.
    `verificar_site.mjs` trava em 400 KB.
 8. **Piloto curto:** 30 minutos na clínica de teste, em vez de 1 a 2 semanas (decisão do Jean, 26/10/2026). O que a
    equipe estranhar no uso entra como ajuste num PR do painel; voltar atrás é reverter o PR da troca.
-9. **O endereço escrito nos e-mails** ainda é `rxsync.com.br/autoedicao.html` (o link leva ao painel novo pela
-   passagem); trocar o texto é servidor (S14 no "Fora do escopo" do plano).
+9. ~~**O endereço escrito nos e-mails**~~ passou a `rxsync.com.br/painel/` no PR B de 27/10/2026 (S14: workflows 23, 24 e 31
+   e, pelo `sql/065`, os e-mails do banco); o link antigo com o `?t=` continua até o J-23 (DEC-159).
 
 ## Decisões
 

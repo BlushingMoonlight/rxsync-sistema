@@ -3966,15 +3966,19 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     conta do dia em que o contrato foi encerrado;
   - **o que sai:** os dados pessoais do `cadastro`: nome, CPF ou CNPJ, razão social, telefones, e-mail, endereço e os
     dados do representante e do responsável técnico (o que identifica uma pessoa ou a empresa dela);
-  - **o que fica:** o código da clínica, as datas, o plano, a situação e o registro dos aceites (em
-    `aceites_documentos`, como a `conta_exclusoes` já faz com os pedidos de exclusão), como prova (Termos, Cláusula 1.3:
-    o registro do aceite por no mínimo 5 anos);
+  - **o que fica:** o código da clínica, as datas, o plano, a situação e o registro dos aceites (em `aceites_registro`,
+    a cópia fixa do aceite, feita antes da limpeza se ainda não existir, e em `aceites_documentos`; como a
+    `conta_exclusoes` já faz com os pedidos de exclusão), como prova (Termos, Cláusula 1.3: o registro do aceite por no
+    mínimo 5 anos). O registro do aceite guarda o nome, o CPF e o IP de quem aceitou: rever com um advogado se ele
+    também deve sair depois de um prazo (prescrição);
   - a rotina roda sozinha no workflow 03 (ou na `rx_limpeza_prazos`), por um SQL novo, com cenário no simulador.
 - **Por quê:** é o que a Política v19 já diz (seção 8: "durante o contrato e, depois dele, (…) em regra, 5 anos"; "o
   registro do aceite dos Termos é mantido como prova"), sem mudar o texto. Fecha o achado N-71.
 - **Descartado:** apagar a linha inteira do `cadastro` (o código da clínica é a chave das provas que ficam); esperar o
   jurídico (J-47).
-- **Situação:** vigente. A rotina entra no PR B da rodada de 27/10/2026.
+- **Situação:** vigente. Aplicada no `sql/065` (PR B de 27/10/2026): `rx_cadastro_cinco_anos`, chamada pela
+  `rx_limpeza_prazos` no workflow 03; o fim é o `expurgo_em` menos 15 dias (o 25 e o 31 gravam o `expurgo_em` 15 dias
+  depois do fim e zeram as outras datas do contrato); cenário `03_cadastro_5_anos`.
 - **Código antigo:** N-71 (#189); ponto jurídico 14.
 - **Origem:** #190; #203, seção 4.
 - **Mapa:** [sistema](mapa/sistema.md), [banco](mapa/banco.md)

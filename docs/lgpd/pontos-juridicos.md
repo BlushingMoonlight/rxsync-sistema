@@ -75,7 +75,7 @@ as DEC-157 a DEC-169.
 14. **Cadastro guardado sem prazo final.** A Política fala em "em regra, 5 anos" depois do contrato; o sistema nunca
     apaga o `cadastro`. Avaliar o prazo certo (fiscal e prescrição) e a rotina.
    **Decidido sem advogado em 26/10/2026; rever com um advogado no futuro (DEC-167):** 5 anos do fim do contrato ou do teste; depois, saem os dados pessoais e ficam o código, as datas, o plano e os
-   aceites (DEC-168; rotina no PR B de 27/10/2026; #190).
+   aceites (DEC-168; rotina no 03 pelo `sql/065`; #190).
 15. **Exportação no fim do contrato.** Prometida (Política, seção 8; cláusula 19) e inexistente (#67). Avaliar o risco
     contratual e a portabilidade (art. 18, V).
    **Decidido sem advogado em 26/10/2026; rever com um advogado no futuro (DEC-167):** já cumprido: nos 15 dias do fim, o painel só baixa a agenda e os pacientes, e as conversas vão por e-mail a
