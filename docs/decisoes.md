@@ -3884,8 +3884,8 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   partir de R$ 700; a PixelJarbas, nada) e que a maior reclamação contra os concorrentes é a implantação lenta: o que
   a taxa paga precisa estar claro.
 - **Descartado:** baixar ou tirar a taxa (P6).
-- **Situação:** vigente. O texto do site entra num PR do `rxsync` (PARTE 4 da rodada de 27/10/2026). Preço continua
-  só na tabela `precos` (DEC-063 não muda).
+- **Situação:** vigente. O texto do site está no `rxsync` #87 (a caixa dos planos e a pergunta das Dúvidas, com a
+  correção de "no plano anual, não há implantação" para "isenta"). Preço continua só na tabela `precos`.
 - **Código antigo:** —
 - **Origem:** #203, seção 4; `docs/front/plano.md`, P6.
 - **Mapa:** [site](mapa/site.md)
