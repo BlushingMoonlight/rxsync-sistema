@@ -120,9 +120,9 @@ flowchart LR
 
 Só anotações.
 
-1. **Todos os bots do Telegram mandam para o mesmo chat.** Os 10 nós "Bot ..." do 02 e os 2 do 01 usam o mesmo destino
-   e, hoje, a mesma credencial "Telegram account". A separação por bot só vale depois que cada nó receber a credencial
-   do bot novo (está explicado na nota do 02).
+1. **Todos os bots do Telegram mandam para o mesmo chat**, com a mesma credencial "Telegram account" (os 10 nós "Bot ..."
+   do 02 e os 2 do 01). **Fica assim** (decisão do Jean de 26/10/2026, #94 seção 5, DEC-161): não é mais pendência. A
+   nota do 02 continua explicando como separar, se um dia for preciso.
 2. **A credencial "Evolution API" é também a senha do `/notificar` e dos webhooks internos** (#94, seção 4). Está em 107 nós (fora
    os 4 webhooks) de 22 workflows; os que chamam a Evolution de verdade são o 05, 10, 12, 13, 23, 25, 31 e 54 (N-09). Na prospecção, só o
    54 usa a chave geral (DEC-071).
@@ -130,10 +130,14 @@ Só anotações.
    com milhares, a contagem chega ao Telegram depois de alguns dias, e o apagar (com a chave ligada) também vai aos poucos.
    Toda etapa do 03 que falha avisa em Alertas e as outras seguem (DEC-134). Antes de apagar, o 03 confere no Chatwoot
    (`/api/v1/profile`) que o `chatwoot_token` é de um administrador; se não for (ou a conferência falhar), só conta e avisa.
-4. **O `aplicar-sql` e o `notificar-github` ainda usam o mesmo `DEPLOY_TOKEN`** (#94, seção 2). Separar e trocar o token é passo
-   manual do Jean (segredo no GitHub e `config_segredos` no banco), com o roteiro no README ("Trocar o DEPLOY_TOKEN").
-   Até lá, quem tiver o token ainda não aplica SQL sem a prova do GitHub (DEC-106), e cada tentativa errada avisa.
-5. **A prova do GitHub depende do Web Crypto no n8n** (DEC-108). O n8n não libera `require('crypto')` (a publicação do
+4. **O `aplicar-sql`, o `notificar-github` e o `central-github` usam o mesmo `DEPLOY_TOKEN`**, e ele **fica assim**, sem
+   separar nem trocar agora (decisão do Jean de 26/10/2026, #94 seção 2, DEC-161): quem tiver o token não aplica SQL sem a
+   prova do GitHub (DEC-106), e cada tentativa errada avisa. O roteiro do README ("Trocar o DEPLOY_TOKEN") continua para
+   quando o Jean quiser trocar (a cada 6 meses e quando alguém com acesso sair).
+5. **O backup do banco é manual, feito pelo Jean** (DEC-158, 26/10/2026; #100 fechada). Não há cópia diária automática do
+   Postgres; a Action "Cópia diária do n8n" copia só os workflows. Cada cópia manual tem dados de pacientes: guardar só as
+   mais recentes, num lugar com senha.
+6. **A prova do GitHub depende do Web Crypto no n8n** (DEC-108). O n8n não libera `require('crypto')` (a publicação do
    #142 parou por isso); o 00 confere a assinatura pelo `globalThis.crypto.subtle`. Se o Web Crypto faltar, o 00 **não
    trava**: aceita só com o `DEPLOY_TOKEN` (como antes do #142) e o Telegram avisa uma vez por dia (marca em
    `estado_workflows`, `00_aviso`).
@@ -179,3 +183,6 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-129](../decisoes.md#dec-129) · Telegram em HTML com o texto escapado em todos os bots (01, 02 e 04); o 02 não guarda as execuções que dão certo
 - [DEC-149](../decisoes.md#dec-149) · Contatos do Chatwoot de quem sai: apagados com proteções; os antigos, só com a chave ligada pelo Jean
 - [DEC-155](../decisoes.md#dec-155) · Cenário do simulador sem resultado esperado reprova
+- [DEC-158](../decisoes.md#dec-158) · Backup do banco: manual, feito pelo Jean
+- [DEC-161](../decisoes.md#dec-161) · Credenciais (#94): chave da cifra no banco, `DEPLOY_TOKEN` como está, Telegram num bot; a seção 4 fica para depois
+- [DEC-168](../decisoes.md#dec-168) · Cadastro da clínica: 5 anos depois do fim, saem os dados pessoais; ficam o código, as datas, o plano e os aceites

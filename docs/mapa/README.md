@@ -144,3 +144,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-118](../decisoes.md#dec-118) · Auditorias em `docs/auditorias/`, Issues por grupo e cruzamento depois de cada pacote
 - [DEC-130](../decisoes.md#dec-130) · Catálogo de funcionalidades no mapa, atualizado em todo PR
 - [DEC-156](../decisoes.md#dec-156) · Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor
+- [DEC-162](../decisoes.md#dec-162) · API oficial do WhatsApp: não (a DEC-029 fica)

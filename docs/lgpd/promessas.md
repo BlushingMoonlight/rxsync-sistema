@@ -6,6 +6,11 @@ uma vez por ano. Esta página é a lista da Parte 4 da auditoria de 23/10/2026
 ([`docs/auditorias/2026-10-23-auditoria-completa.md`](../auditorias/2026-10-23-auditoria-completa.md), #189, N-40),
 com o que o PR A (`rxsync` #78) e o PR B da #191 corrigiram. Atualize a linha no mesmo PR que muda a prova.
 
+**27/10/2026 (DEC-167 a DEC-169):** o T-6 (TLS) e o T-7 (OpenAI) viraram prova; o termo de confidencialidade tem
+modelo e o registro de que hoje só o Jean trata os dados; o backup fica manual (DEC-158); a #101 fechou por decisão do
+Jean. O que não dá para provar daqui (os registros de acesso dos servidores) fica anotado como está. Os pontos decididos
+sem advogado em 26/10/2026 estão no [`pontos-juridicos.md`](pontos-juridicos.md); rever com um advogado no futuro.
+
 **Legenda:** ✅ existe, com prova no repositório · 🟡 em parte · ❌ não existe · ❓ só dá para conferir fora do
 repositório (tarefa do Jean). ★ = linha que não estava na versão anterior desta página (até 23/10/2026).
 
@@ -13,18 +18,18 @@ repositório (tarefa do Jean). ★ = linha que não estava na versão anterior d
 
 | # | Promessa | Onde | Hoje | Prova ou o que falta | Achado / Issue |
 |---|---|---|---|---|---|
-| 1 | ~~Backup diário, 7 dias~~ | Anexo II 7; Termos 6.5 (até a v6) | ❌ | sem backup diário; promessa retirada na v7 (DEC-151) | #100 |
-| 2 | ~~Cópias de segurança cifradas e fora da produção~~ | Anexo II 7 (até a v6) | ❌ | sem backup diário; promessa retirada na v7 (DEC-151) | #100 |
-| 3 | TLS 1.2 ou superior em todas as conexões externas | Anexo II 7; Política 10 | 🟡 | tudo em `https`; a versão do TLS só se confere no servidor | T-6 |
+| 1 | ~~Backup diário, 7 dias~~ | Anexo II 7; Termos 6.5 (até a v6) | ❌ | sem backup diário; promessa retirada na v7 (DEC-151). Desde 26/10/2026, o backup do banco é manual, feito pelo Jean (DEC-158); a Cláusula 6.5 da v7 já diz que não há rotina diária | #100 (fechada) |
+| 2 | ~~Cópias de segurança cifradas e fora da produção~~ | Anexo II 7 (até a v6) | ❌ | promessa retirada na v7 (DEC-151); as cópias manuais do Jean (DEC-158) não são prometidas | #100 (fechada) |
+| 3 | TLS 1.2 ou superior em todas as conexões externas | Anexo II 7; Política 10 | ✅ | T-6 (SSL Labs, 27/10/2026): nota A em `app.rxsync.com.br`, `api.rxsync.com.br` e no endereço do n8n, só TLS 1.2 e 1.3, sem 1.0 nem 1.1; o site é do GitHub Pages (`https`) | T-6 (#168, #101) |
 | 4 | Bancos sem exposição à rede pública | Anexo II 7 | ✅ | conferido pelo Jean em 22/10 (#105) | — |
 | 5 | Separação lógica por cliente | Anexo II 7; Política 10 | ✅ | a clínica vem sempre da sessão, do token ou da chave conferidos no banco (`rx_painel_token`, `rx_api_autorizar`), nunca do pedido | — |
 | 6 | Acesso individualizado (na v7 e na v19, o "menor privilégio" vira o que existe hoje, DEC-151) | Anexo II 7; Política 10 | 🟡 | individual: painel (uma pessoa por e-mail, papéis no banco) e Central (um usuário). **Menor privilégio não:** todos os 34 workflows usam a mesma credencial do Postgres, com acesso a tudo, e a `N8N_API_KEY` dá controle total do n8n | **N-72** |
 | 7 | Dois fatores no primeiro acesso administrativo de cada aparelho | Anexo II 7 | ✅ | Central: senha + código no Telegram (DEC-062), aparelho lembrado depois (DEC-109, texto já ajustado na v6); painel: senha + código no e-mail | — |
-| 8 | Registro de acessos | Anexo II 7; Política 3 e 10 | 🟡 | Central e painel: 12 meses; servidores (n8n, Chatwoot, Dokploy): fora do código | T-6 |
+| 8 | Registro de acessos | Anexo II 7; Política 3 e 10 | 🟡 | Central e painel: 12 meses (prova no código); servidores (n8n, Chatwoot, Dokploy): não dá para provar de fora do servidor, fica anotado como está (DEC-169) | — |
 | 9 | ~~Atualização periódica de imagens e dependências~~ | Anexo II 7 (até a v6) | — | promessa retirada na v7 e na v19 (DEC-151) | #101 |
 | 10 | Produção separada de testes | Anexo II 7 | ❌ | clínica de teste e `demo_*` no banco de produção (DEC-020, DEC-050) | #101 |
-| 11 | Termo de confidencialidade | Anexo II 6(vii) | ❓ | sem registro | #101 |
-| 12 | Token do Reservio e chave do Asaas da clínica cifrados | Anexo II 9.2; painel | 🟡 | cifrados com `chave_integracao`, que está no mesmo banco. Desde o PR B da #191, o 12 não guarda execuções (nem as com erro), e o `verificar.mjs` recusa quem tem a chave e guarda | #94 |
+| 11 | Termo de confidencialidade | Anexo II 6(vii) | ✅ | **hoje só o Jean trata os dados** (registrado em 27/10/2026, DEC-169); o modelo do termo, para assinar antes do primeiro acesso de qualquer colaborador, está em [`termo-confidencialidade.md`](termo-confidencialidade.md) | — |
+| 12 | Token do Reservio e chave do Asaas da clínica cifrados | Anexo II 9.2; painel | 🟡 | cifrados com `chave_integracao`, que está no mesmo banco (fica assim, decisão do Jean de 26/10/2026, DEC-161). Desde o PR B da #191, o 12 não guarda execuções (nem as com erro), e o `verificar.mjs` recusa quem tem a chave e guarda | #94 |
 | 13 ★ | Painel: senha de pelo menos 10, código por e-mail a cada aparelho novo, bloqueio por tentativas, e-mail a cada acesso novo, troca de senha ou aparelho bloqueado | Política 10 | ✅ | `sql/042`, `sql/051`; testes `painel_entrada`, `painel_equipe` | — |
 
 ## 2. Como operadora (Anexo II) e IA (Política 4 e 5)
@@ -32,14 +37,14 @@ repositório (tarefa do Jean). ★ = linha que não estava na versão anterior d
 | # | Promessa | Onde | Hoje | Prova ou o que falta | Achado / Issue |
 |---|---|---|---|---|---|
 | 14 | Manter registro das operações de tratamento | Anexo II 6(iii) | ✅ | `docs/lgpd/operadora.md`, revisto no PR B da #191 (N-41) | — |
-| 15 | Não usar dados de pacientes para treinar modelos de terceiros | Anexo II 6(ii); Política 4.3 | ❓ | depende da configuração da conta da OpenAI (pela API, por padrão, não treina) | T-7 |
-| 16 | Ajudar a clínica com pedidos de pacientes em até 5 dias úteis | Anexo II 6(iv) | ❌ | sem rotina escrita | pontos jurídicos, 9 |
-| 17 | Avisar a clínica em até 24 h de um incidente | Termos 13.4; Anexo II 11 | ❌ | sem plano de incidente | pontos jurídicos, 8 |
+| 15 | Não usar dados de pacientes para treinar modelos de terceiros | Anexo II 6(ii); Política 4.3 | ✅ | T-7: o Jean conferiu em 26/10/2026 que o compartilhamento para treino está desligado na conta da OpenAI (DEC-169) | T-7 |
+| 16 | Ajudar a clínica com pedidos de pacientes em até 5 dias úteis | Anexo II 6(iv) | ✅ | rotina escrita em [`rotinas.md`](rotinas.md), seção 2 (27/10/2026) | pontos jurídicos, 9 |
+| 17 | Avisar a clínica em até 24 h de um incidente | Termos 13.4; Anexo II 11 | ✅ | plano curto em [`rotinas.md`](rotinas.md), seção 1 (27/10/2026) | pontos jurídicos, 8 |
 | 18 | Tirar identificadores antes de mandar histórico para "base de conhecimento" | Anexo II 8 | ✅ (vazio) | não existe envio de histórico para base de conhecimento; a única análise de conversas (prospecção) vai sem telefone, nome e código (`sql/043`) | — |
 | 19 | Expurgar "dados de contexto em bases transitórias" depois do atendimento (na v7: os registros de erro do n8n, 7 dias) | Anexo II 10; Política 8 | ✅ | a única cópia transitória são as execuções do n8n: as que dão certo não ficam (34 de 34) e as com erro ficam 7 dias (J-39). A memória do 13 (#84) já está no banco, sem dado de paciente | texto vago: **N-72** |
 | 20 | Lista de suboperadores completa; novo suboperador avisado com 30 dias | Anexo II 9 | ✅ (com a v7 e o aviso de 30 dias) | a Política v18 lista todos; o Anexo II da v7 diz que o Resend recebe dado de paciente (o CSV das conversas, DEC-131; e e-mails recebidos que podem citar pacientes) | — |
 | 21 | Hospedagem no Brasil | Termos 6.2; Política 6 | ✅ | Hostinger, São Paulo, conferido pelo Jean em 22/10 (#105) | — |
-| 22 | Assistente se identifica como virtual na primeira mensagem | Política 5; Anexo I 1 | ✅ | prompt do 10 | — |
+| 22 | Assistente se identifica como virtual na primeira mensagem | Política 5; Anexo I 1 | ✅ | prompt do 10 (abre com a frase da clínica e acrescenta "atendimento automatizado e não uma pessoa"; DEC-157) | — |
 | 23 | Link da política da clínica na primeira mensagem | Anexo I 1 | 🟡 | só se a clínica preencher `link_privacidade` (opcional) | — |
 | 24 | Sem diagnóstico, prescrição nem interpretação de exames | Política 4.3; Termos 8.6 | ✅ | prompt do 10; leitura de documentos só administrativa | — |
 | 25 ★ | No Essencial, a assistente não abre anexos e diz que a equipe vai ver | Anexo I 3 | ✅ | 10 "Ler o documento?" (recurso `documentos`) | — |
@@ -63,7 +68,7 @@ repositório (tarefa do Jean). ★ = linha que não estava na versão anterior d
 | 38 ★ | Demonstração por link: uso 180 d do último acesso; o link, até 180 d depois do último acesso e do vencimento | Política 8 | ✅ `rx_demonstracao_limpar` | — |
 | 39 ★ | Demonstração do projeto sob medida: 90 d do último uso por aparelho; IP resumido | Política 8 | ✅ `demo_limpar`, `demo_ip_resumo` (`sql/059`) | — |
 | 40 ★ | Perguntas à IA da Central: 12 meses | Política 8 | ✅ `rx_central_limpar` | — |
-| 41 | Cadastro, contratação, aceite e cobrança | durante o contrato + em regra 5 anos | ❌ nenhuma rotina apaga o `cadastro` | **N-71** |
+| 41 | Cadastro, contratação, aceite e cobrança | durante o contrato + em regra 5 anos | ❌ nenhuma rotina apaga o `cadastro`. **Decidido (DEC-168):** 5 anos do fim do contrato ou do teste, saem os dados pessoais e ficam o código, as datas, o plano e os aceites; a rotina entra no PR B de 27/10/2026 | **N-71** (#190) |
 | 42 | Teste encerrado sem continuidade | 15 dias, depois eliminados | ✅ `rx_clinica_apagar` pelo 25 e, desde o PR B da #191, os contatos da clínica no Chatwoot (menos os protegidos: telefone de paciente de outra clínica ativa, do dono ou da equipe, DEC-149) | — |
 | 43 | Cadastro sem WhatsApp conectado (teste) | pode ser eliminado em 30 dias | ✅ 25 (parado 30 dias) | — |
 | 44 | Contrato encerrado: 15 dias só para baixar; conversas a pedido; depois eliminação segura e irreversível | Política 8; Termos 19 | 🟡 painel só baixa e sai (DEC-131), conversas pela Central + 31; eliminação pelo 31 com os contatos do Chatwoot desde o PR B da #191 (menos os protegidos, DEC-149) | — |
@@ -79,7 +84,7 @@ repositório (tarefa do Jean). ★ = linha que não estava na versão anterior d
 | 54 | Registro do painel: 12 meses | Política 8 | ✅ | — |
 | 55 ★ | Execuções com erro: 7 dias; as que dão certo não ficam | Política 8 | ✅ / ❓ as que dão certo: 34 de 34 no código; as com erro: servidor (J-39, conferida pelo Jean em 22/10) | — |
 | 56 | Registros de acesso: prazo do Marco Civil | Política 8 | ✅ (Central e painel, 12 meses) | — |
-| 57 | Google Analytics: "em regra de poucos meses" | Política 8 | ❓ configuração da conta do GA | T-5 |
+| 57 | Google Analytics: "em regra de poucos meses" | Política 8 | ❓ configuração da conta do GA; o Jean conferiu em 26/10/2026 ("tudo certo"), sem anotar o prazo exato | T-5 |
 
 ## 4. Site, cookies e o que fica no navegador (Política 3 e 9)
 

@@ -897,3 +897,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-145](../decisoes.md#dec-145) · IA da Central: o banco conduz a conversa e roda as ferramentas
 - [DEC-152](../decisoes.md#dec-152) · CSP em todas as páginas do site
 - [DEC-153](../decisoes.md#dec-153) · O projeto do Dr. André não muda mais
+- [DEC-157](../decisoes.md#dec-157) · A assistente se apresenta pela frase da clínica; sem texto fixo de emergência (o S6 não será feito)

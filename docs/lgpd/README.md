@@ -22,7 +22,10 @@ Política v7, seção 2, e Termos v3, Anexo II, item 1:
 | Pacientes e potenciais pacientes das clínicas | **operadora** (a clínica é a controladora) | [operadora.md](operadora.md) |
 
 O que a RXSync promete e o que existe de prova: [promessas.md](promessas.md).
-O que precisa de análise jurídica: [pontos-juridicos.md](pontos-juridicos.md).
+Os pontos jurídicos, decididos sem advogado em 26/10/2026 (DEC-167; rever com um advogado no futuro):
+[pontos-juridicos.md](pontos-juridicos.md). Rotinas de incidente, de pedidos de titulares e do encarregado:
+[rotinas.md](rotinas.md). Modelo do termo de confidencialidade para colaboradores (hoje só o Jean trata os dados):
+[termo-confidencialidade.md](termo-confidencialidade.md).
 Prospecção ativa (DEC-072 e DEC-083): teste de balanceamento concluído e assinado em 15/10/2026
 ([prospeccao-balanceamento.md](prospeccao-balanceamento.md); revisão jurídica: não feita) e a Política v10 publicada
 ([politica-v10-rascunho.md](politica-v10-rascunho.md), com o que mudou na revisão).
@@ -47,7 +50,9 @@ Pontos em que o código trata dados de um jeito que a Política ou os Termos nã
    não guarda execuções que dão certo (DEC-061). Continua sem rotina o chat no Chatwoot ("depois de responder e
    acompanhar o contato").
 5. **Cadastro da clínica.** A Política diz "durante o contrato e, depois dele, pelo prazo necessário (em regra, 5
-   anos)". O `cadastro` nunca é apagado por nenhuma rotina, nem depois desse prazo.
+   anos)". O `cadastro` nunca é apagado por nenhuma rotina, nem depois desse prazo. **Decidido sem advogado em
+   26/10/2026 (DEC-168):** 5 anos do fim do contrato ou do teste, saem os dados pessoais e ficam o código, as datas, o
+   plano e os aceites; a rotina entra no PR B de 27/10/2026 (#190).
 6. **Ambiente de testes.** Os Termos prometem produção separada de testes; a clínica de teste e as tabelas da demo estão
    no banco de produção (DEC-020, DEC-050, #101).
 

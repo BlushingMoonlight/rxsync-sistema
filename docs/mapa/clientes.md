@@ -224,9 +224,10 @@ Só anotações.
    Enterprise.
 5. **Regras de cada campo em dois lugares.** O 24 ("Validar e montar") e a `rx_central_validar` (`sql/029`, Central)
    têm as mesmas regras; mudou uma, muda a outra (decisão I; #82).
-6. **O link antigo do painel ainda abre** enquanto a chave `painel_link_antigo` estiver SIM (DEC-137): desligada na
-   Central, o 24, o 12, o 13, o 23 e o 32 aceitam só a sessão do painel e, desde a DEC-148, o código de uso único do
-   10, do 13 e do 26 (o dono pelo WhatsApp e a API continuam).
+6. **O link antigo do painel ainda abre** enquanto a chave `painel_link_antigo` estiver SIM (DEC-137). Desde a DEC-159
+   (26/10/2026), a chave não vai ser desligada: quando as clínicas tiverem a senha, um PR exclui o `?t=` de vez, e o 24,
+   o 12, o 13, o 23 e o 32 passam a aceitar só a sessão do painel e, desde a DEC-148, o código de uso único do 10, do 13
+   e do 26 (o dono pelo WhatsApp e a API continuam).
 7. **Nos 15 dias do fim do contrato, o painel só baixa e sai** (DEC-131, `sql/059`). O 31 continua apagando o
    `token_autoedicao` (os workflows 12, 13, 23, 24 e 32 recusam tudo), e a `rx_painel_aberto` aceita a clínica
    "Cancelado" ou "Teste encerrado" só pelo 29: entrar, criar a senha (sem trocar o token nem pedir os Termos), "Baixar
@@ -269,3 +270,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-148](../decisoes.md#dec-148) · Entre os workflows, um código de uso único pedido ao banco; a IA nunca escolhe a clínica; sai a entrada "ações" do 13
 - [DEC-150](../decisoes.md#dec-150) · Termos v7 no banco antes do site: a chave `termos_v7` (nível 3, data gravada uma vez) e as duas regras (contrato novo × quem já é cliente)
 - [DEC-156](../decisoes.md#dec-156) · Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor (os e-mails no visual novo: entrega 5)
+- [DEC-159](../decisoes.md#dec-159) · Link antigo do painel (`?t=`): excluído de vez num PR, sem desligar a chave antes
+- [DEC-166](../decisoes.md#dec-166) · Teste grátis: libera tudo do Gestão e segue a jornada da P5

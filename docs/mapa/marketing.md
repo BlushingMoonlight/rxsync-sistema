@@ -352,7 +352,10 @@ e depois o sinal de vida só no banco (a página mostra desde o `rxsync` #48, DE
 9. **Feriado municipal não conta.** `rx_prosp_dia_util` usa só os nacionais (o lead não tem o código IBGE da cidade).
 10. **Só um anúncio ativo = sem comparação.** O vencedor (DEC-082) só aparece com dois ou mais anúncios ativos no conjunto.
 11. **Revisão jurídica não feita** (DEC-083). A Política v10 e o teste de balanceamento foram publicados e assinados sem
-    ela; o ponto jurídico 17 continua aberto.
+    ela. Em 26/10/2026, o Jean decidiu seguir sem advogado: o ponto jurídico 17 e o legítimo interesse ficam decididos,
+    com a RXSync mandando a primeira mensagem (DEC-163 e DEC-167), e a revisão de 27/10/2026 do balanceamento diz o que
+    falta (escopo da saúde, risco com a Meta, começar com volume pequeno). Rever com um advogado no futuro. Nenhuma chave
+    foi ligada; a assinatura da revisão de 18/10 (J-27) continua com o Jean.
 12. **A barreira "diz ser pessoa" é por palavras.** Pega as formas comuns ("sou a Carla, da equipe", "não sou robô") e, na
     dúvida, barra (a conversa vai para o Jean); uma forma muito indireta pode passar. A regra fixa do prompt continua.
 13. **Ligado sem chave, mas com a confirmação do SAIR.** Com as chaves desligadas, só a confirmação curta do SAIR sai pela
@@ -424,3 +427,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-132](../decisoes.md#dec-132) · Prospecção: o SAIR que sempre vale, um envio por vez, a IA que não responde depois do SAIR e a classificação sem inventar
 - [DEC-133](../decisoes.md#dec-133) · Prospecção só na saúde (sem salões)
 - [DEC-147](../decisoes.md#dec-147) · Ficha da clínica: a pausa feita pelo painel e os envios das conversas; "fora da saúde" no filtro e no lote dos públicos
+- [DEC-163](../decisoes.md#dec-163) · Prospecção: a RXSync manda a primeira mensagem, como foi construída; o Jean liga as chaves
+- [DEC-167](../decisoes.md#dec-167) · Jurídico sem advogado: cada ponto pelo caminho mais cuidadoso que o código já cumpre

@@ -202,7 +202,7 @@ erDiagram
 | `nichos` | `cadastro` | Roteiro e termos padrão por tipo de negócio, lidos pela IA (workflow 10) pelo `tipo_negocio` da clínica. |
 | `cadastro` | `uso_mensagens` | Uma linha por clínica por dia: mensagens recebidas, enviadas e perguntas ao assistente do dono (`dono`). |
 | `cadastro` | `documentos_recebidos` | Fotos e PDFs que a IA leu (só dados administrativos), com conversa e telefone. |
-| — | `config_segredos` | Segredos guardados só no banco: `deploy_token` (publicação), `chave_integracao` (criptografa o token do Reservio), `chatwoot_token` (criar o WhatsApp no go-live), `chatwoot_webhook_segredo` (confere a assinatura do webhook do Chatwoot no banco, sem sair dele; colado pelo Jean, DEC-119) e `chatwoot_webhook_modo` (`observar` ou `recusar`, `sql/052`). |
+| — | `config_segredos` | Segredos guardados só no banco: `deploy_token` (publicação; fica como está, DEC-161), `chave_integracao` (criptografa o token do Reservio e a chave do Asaas da clínica; fica no banco, decisão do Jean de 26/10/2026, DEC-161), `chatwoot_token` (criar o WhatsApp no go-live), `chatwoot_webhook_segredo` (confere a assinatura do webhook do Chatwoot no banco, sem sair dele; colado pelo Jean, DEC-119) e `chatwoot_webhook_modo` (`observar` ou `recusar`, `sql/052`). |
 | — | `deploy_sql` | Quais arquivos de `sql/` já rodaram e o hash de cada um. |
 | — | `conferencias_sql` | Contagens antes e depois de SQL que mexem em dados (hoje `023` e `026`), sem dado de paciente. |
 | — | `mini_teste` | Cada teste da assistente feito na página inicial do site. Desde o `sql/059`, `chamadas_ia` conta as chamadas à OpenAI (até 8 por teste, W-01). |
@@ -586,3 +586,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-148](../decisoes.md#dec-148) · Entre os workflows, um código de uso único pedido ao banco; a IA nunca escolhe a clínica; sai a entrada "ações" do 13
 - [DEC-150](../decisoes.md#dec-150) · Termos v7 no banco antes do site: a chave `termos_v7` (nível 3, data gravada uma vez) e as duas regras (contrato novo × quem já é cliente)
 - [DEC-156](../decisoes.md#dec-156) · Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor (`sql/064`: a moldura dos e-mails do banco)
+- [DEC-161](../decisoes.md#dec-161) · Credenciais (#94): chave da cifra no banco, `DEPLOY_TOKEN` como está, Telegram num bot; a seção 4 fica para depois
+- [DEC-168](../decisoes.md#dec-168) · Cadastro da clínica: 5 anos depois do fim, saem os dados pessoais; ficam o código, as datas, o plano e os aceites
