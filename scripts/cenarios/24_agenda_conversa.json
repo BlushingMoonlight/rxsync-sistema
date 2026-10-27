@@ -1,0 +1,111 @@
+{
+  "_sobre": "Workflow 24, ação agenda_conversa (S5, sql/077): a conversa da consulta 9601 (conversa 9501 da caixa 77, da clínica). Esperado: lê as mensagens no Chatwoot na hora e devolve só o paciente, a assistente e a equipe, sem a nota interna e sem o aviso do sistema; nada de caixa nem de número de conversa na resposta. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE cadastro SET inbox_id = '77', inbox_id_whatsapp = '77' WHERE cliente_id = 'pag-ess'; INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por) VALUES (9611, 'pag-ess', 'Sem Conversa', '11900000099', 'Consulta', now() + interval '1 day', now() + interval '1 day 30 min', 'confirmado', 'manual')\")",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_conversa",
+        "token": "PAGESSENCIALPAGESSENCIALPAG1",
+        "dados": {
+          "id": "9601"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_conversa",
+          "token": "PAGESSENCIALPAGESSENCIALPAG1",
+          "dados": {
+            "id": "9601"
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026"
+        }
+      }
+    ]
+  },
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "accounts/1/conversations/9501/messages",
+    "\"de\":\"paciente\",\"texto\":\"Oi, quero marcar uma consulta\"",
+    "\"de\":\"assistente\",\"texto\":\"Claro! Tenho quinta às 10h.\"",
+    "\"de\":\"equipe\",\"texto\":\"Aqui é a Ana, da recepção. Confirmado!\""
+  ],
+  "_nao_espera": [
+    "Equipe acionada",
+    "Conversa atribuída",
+    "\"caixas\""
+  ],
+  "simular": {
+    "Ler mensagens no Chatwoot": [
+      {
+        "meta": {},
+        "payload": [
+          {
+            "id": 1,
+            "inbox_id": 77,
+            "message_type": 0,
+            "private": false,
+            "content": "Oi, quero marcar uma consulta",
+            "created_at": 1761570000,
+            "sender": {
+              "type": "contact",
+              "name": "Paula"
+            }
+          },
+          {
+            "id": 2,
+            "inbox_id": 77,
+            "message_type": 1,
+            "private": false,
+            "content": "Claro! Tenho quinta às 10h.",
+            "created_at": 1761570060,
+            "sender": {
+              "type": "user",
+              "name": "Assistente RXSync"
+            }
+          },
+          {
+            "id": 3,
+            "inbox_id": 77,
+            "message_type": 1,
+            "private": true,
+            "content": "🔔 Equipe acionada (atendimento)",
+            "created_at": 1761570090,
+            "sender": {
+              "type": "user",
+              "name": "Assistente RXSync"
+            }
+          },
+          {
+            "id": 4,
+            "inbox_id": 77,
+            "message_type": 2,
+            "private": false,
+            "content": "Conversa atribuída",
+            "created_at": 1761570100
+          },
+          {
+            "id": 5,
+            "inbox_id": 77,
+            "message_type": 1,
+            "private": false,
+            "content": "Aqui é a Ana, da recepção. Confirmado!",
+            "created_at": 1761570200,
+            "sender": {
+              "type": "user",
+              "name": "Ana"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
