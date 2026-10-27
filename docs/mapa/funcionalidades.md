@@ -182,7 +182,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 3.60 | Dados do contrato | **Conta › Dados e contrato.** Só leitura | `abrir` | dono, equipe | todos | ✅ | — |
 | 3.61 | Chat do assistente de gestão | **O ícone do chat, no alto (só no Gestão).** Ver a seção 5 | 13 `/assistente-dono` | dono, equipe | Gestão | 🔘 | DEC-119 |
 | 3.64 | O que mudou no painel | Conta › Ajuda: onde ficou cada coisa do painel antigo; a busca acha | só a página (nada do servidor) | dono, equipe | todos | ✅ | DEC-156 |
-| 3.65 | Adicionar à Tela de Início | Manifest próprio do painel ("RXSync", branco, ícones de 192 e 512 px), favicon e ícone de 180 px; o `autoedicao.html` leva ao `/painel/` com o mesmo `?t=` e `#` | só a página | dono, equipe | todos | ✅ | DEC-156 |
+| 3.65 | Adicionar à Tela de Início | Manifest próprio do painel ("RXSync", branco, ícones de 192 e 512 px), favicon e ícone de 180 px; o `autoedicao.html` leva ao `/painel/` com o mesmo `?t=` e `#`. Aberto como app no iPhone, nada fica embaixo da barra de baixo nem do entalhe com o celular deitado (`rxsync` #91, 27/10/2026) | só a página | dono, equipe | todos | ✅ | DEC-156 |
 
 ### 4. Atendimento ao paciente (WhatsApp, Chatwoot, workflows 10 a 14)
 
