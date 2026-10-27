@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-157**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-170**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -63,7 +63,7 @@ correspondente.
 | [DEC-026](#dec-026) | Convite para avaliar no Google | vigente | B8, B9, D1, D2, D4, D5 |
 | [DEC-027](#dec-027) | Mensagens de relacionamento só para quem já conversou | vigente | P7 (Pacientes, parte) |
 | [DEC-028](#dec-028) | Workflow 14 não envia em feriado | vigente | — |
-| [DEC-029](#dec-029) | API oficial da Meta: decisão adiada | vigente | W3 |
+| [DEC-029](#dec-029) | API oficial da Meta: decisão adiada | vigente (em 26/10/2026, "não" para a migração agora, DEC-162) | W3 |
 | [DEC-030](#dec-030) | Campos do Lote 6 entram na API | vigente | D9 |
 | **API para extensões (Lote 5, plano Enterprise)** | | | |
 | [DEC-031](#dec-031) | Núcleo da API: chave, limites, lista fechada | vigente | A1 a A13 |
@@ -101,8 +101,8 @@ correspondente.
 | [DEC-134](#dec-134) | Dados pessoais fora do Telegram e os prazos que faltavam (limpezas que avisam, equipe, exclusões, chat do site, demo e execuções do n8n) | vigente | — |
 | [DEC-135](#dec-135) | Site: teto de chamadas à IA no mini teste, limites com trava, aviso do formulário só dentro do limite e limites do registro da demonstração | vigente | — |
 | [DEC-136](#dec-136) | Painel: pausar e retomar a assistente (dono e equipe) e os acessos recentes; a Central vê o histórico com o IP | vigente | #183, #184 |
-| [DEC-137](#dec-137) | Painel: o fim do link antigo (`?t=`) por uma chave na Central, `painel_link_antigo` | vigente (corrigida pela DEC-148) | #139 |
-| [DEC-138](#dec-138) | `/email-recebido` (41): a assinatura do Resend conferida no banco, como a do Chatwoot | vigente | #71 |
+| [DEC-137](#dec-137) | Painel: o fim do link antigo (`?t=`) por uma chave na Central, `painel_link_antigo` | substituída em parte por DEC-159 (o `?t=` é excluído de vez, sem desligar a chave; corrigida pela DEC-148) | #139 |
+| [DEC-138](#dec-138) | `/email-recebido` (41): a assinatura do Resend conferida no banco, como a do Chatwoot | vigente (o `recusar` foi abandonado pela DEC-160; fica em `observar`) | #71 |
 | [DEC-139](#dec-139) | Clientes e painel: um aviso por formulário e go-live, e-mails que falham avisam, e-mail e telefones conferidos, IP pelo proxy e limites com trava | vigente | #160 |
 | [DEC-140](#dec-140) | Regras repetidas: nome com acento continua (P5), intervalo de 90 s num lugar só e as cópias conferidas pelo `verificar.mjs` | vigente | #82 |
 | [DEC-141](#dec-141) | Publicação: o último commit publicado com sucesso no banco e só os SQL que faltam | vigente | #144 |
@@ -120,6 +120,11 @@ correspondente.
 | [DEC-153](#dec-153) | O projeto do Dr. André não muda mais (o repositório vai ser excluído) | vigente | — |
 | [DEC-154](#dec-154) | E-mail recebido: o Telegram leva só o aviso e o domínio do remetente; o e-mail se lê no Resend | vigente | N-34 |
 | [DEC-155](#dec-155) | Cenário do simulador sem resultado esperado reprova; os que estavam assim ganharam o que conferir | vigente | — |
+| [DEC-158](#dec-158) | Backup do banco: manual, feito pelo Jean | vigente | J-04 |
+| [DEC-159](#dec-159) | Link antigo do painel (`?t=`): excluído de vez num PR, sem desligar a chave antes | vigente | J-23 |
+| [DEC-160](#dec-160) | Resend: a recusa do `/email-recebido` foi abandonada; o 41 fica em `observar` | vigente | J-40 |
+| [DEC-161](#dec-161) | Credenciais (#94): chave da cifra no banco, `DEPLOY_TOKEN` como está, Telegram num bot; a seção 4 fica para depois | vigente | J-28 a J-30 |
+| [DEC-162](#dec-162) | API oficial do WhatsApp: não (a DEC-029 fica) | vigente | — |
 | **Documentos legais, preços e projetos** | | | |
 | [DEC-047](#dec-047) | Como mudar a Política e os Termos | vigente (completada pela DEC-107) | L1, L2, L3, A13 |
 | [DEC-107](#dec-107) | Termos novos para quem já é cliente: aceite no painel, com data e IP | vigente (completada pela DEC-113) | #74 |
@@ -132,6 +137,13 @@ correspondente.
 | [DEC-112](#dec-112) | Google Analytics e chat do site só depois do aceite | vigente | — |
 | [DEC-117](#dec-117) | Site: SEO, fonte no próprio site, página inicial nova, cartões dos planos (#78) e Política v16 | vigente (no ar desde o rxsync#66) | #78 |
 | [DEC-156](#dec-156) | Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor | vigente (concluída em 26/10/2026) | — |
+| [DEC-157](#dec-157) | A assistente se apresenta pela frase da clínica; sem texto fixo de emergência (o S6 não será feito) | vigente | S6 |
+| [DEC-164](#dec-164) | Taxa de implantação de R$ 999 mantida e explicada no site | vigente | — |
+| [DEC-165](#dec-165) | Plano Gestão: o selo continua "Recomendado" | vigente | — |
+| [DEC-166](#dec-166) | Teste grátis: libera tudo do Gestão e segue a jornada da P5 | vigente | — |
+| [DEC-167](#dec-167) | Jurídico sem advogado: cada ponto pelo caminho mais cuidadoso que o código já cumpre | vigente | J-47 |
+| [DEC-168](#dec-168) | Cadastro da clínica: 5 anos depois do fim, saem os dados pessoais; ficam o código, as datas, o plano e os aceites | vigente | N-71 |
+| [DEC-169](#dec-169) | Promessas de segurança (#101): TLS e OpenAI com prova; termo de confidencialidade pronto; a #101 fecha | vigente | T-6, T-7 |
 | **Central RXSync** | | | |
 | [DEC-053](#dec-053) | Central RXSync: o que é, o que fica fora, fases e prazos | vigente | — |
 | [DEC-054](#dec-054) | Entrada na Central: senha + código do app Senhas, primeiro acesso pelo Telegram | substituída por DEC-062 | — |
@@ -143,7 +155,7 @@ correspondente.
 | [DEC-060](#dec-060) | Coleta da Central sem credencial nova (GitHub pela Action, WhatsApp pelo 05) | vigente | — |
 | [DEC-061](#dec-061) | Pedido de demonstração: Telegram sem dados; o 41 não guarda execuções que dão certo | vigente (completada pela DEC-129: o 02 também) | — |
 | [DEC-062](#dec-062) | Entrada na Central simplificada: e-mail + senha + código no Telegram particular | vigente | — |
-| [DEC-063](#dec-063) | Recursos por clínica: o plano + liberações (rx_recursos); Enterprise não se libera | vigente (completada pela DEC-102) | — |
+| [DEC-063](#dec-063) | Recursos por clínica: o plano + liberações (rx_recursos); Enterprise não se libera | vigente (completada pela DEC-102 e pela DEC-166: o teste grátis libera o Gestão) | — |
 | [DEC-102](#dec-102) | Plano numa regra só (rx_plano): vazio ou desconhecido é Essencial; descer desliga os botões do Gestão | vigente | #75 |
 | [DEC-064](#dec-064) | Plano e cobrança pela Central: fila do Asaas, foto diária, preço especial com combinado | vigente | — |
 | [DEC-065](#dec-065) | Cadastro, situação e links pela Central: cópia fixa do aceite, dados sensíveis à parte, suspensão com motivo | vigente | — |
@@ -186,6 +198,7 @@ correspondente.
 | [DEC-131](#dec-131) | Fim do contrato: o painel abre nos 15 dias só para baixar e sair, e as conversas vão por e-mail a pedido | vigente | #67 |
 | [DEC-132](#dec-132) | Prospecção: o SAIR que sempre vale, um envio por vez, a IA que não responde depois do SAIR e a classificação sem inventar | vigente | — |
 | [DEC-133](#dec-133) | Prospecção só na saúde: clínicas, consultórios e profissionais de saúde (sem salões) | vigente | — |
+| [DEC-163](#dec-163) | Prospecção: a RXSync manda a primeira mensagem, como foi construída; o Jean liga as chaves | vigente | — |
 | **Pagamento das consultas** | | | |
 | [DEC-091](#dec-091) | Link de pagamento fixo, marcação de "paga" e filtro de não pagas | vigente (completada pela DEC-099) | — |
 | [DEC-092](#dec-092) | Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31 | vigente | — |
@@ -639,7 +652,7 @@ Onde foi parar cada código usado antes deste registro.
   como decisão futura.
 - **Por quê:** não registrado.
 - **Descartado:** não registrado.
-- **Situação:** vigente (adiada). Relacionada à #104 (Meta listada como suboperador).
+- **Situação:** vigente (adiada). Relacionada à #104 (Meta listada como suboperador). Em 26/10/2026, com os custos da P10, o Jean decidiu não migrar agora (DEC-162).
 - **Código antigo:** W3.
 - **Origem:** #15 (Pacote 3).
 - **Mapa:** [README do mapa](mapa/README.md)
@@ -1450,7 +1463,7 @@ Onde foi parar cada código usado antes deste registro.
 - **Por quê:** liberar um recurso para uma clínica específica (decisão B do Jean) só funciona se todos os lugares
   perguntarem a mesma coisa; antes, cada workflow repetia a regra "não começa com essencial".
 - **Descartado:** liberar também os recursos do Enterprise; trocar o plano de mentira para liberar um recurso.
-- **Situação:** vigente. Completada pela DEC-102 (o plano numa regra só, `rx_plano`).
+- **Situação:** vigente. Completada pela DEC-102 (o plano numa regra só, `rx_plano`); e pela DEC-166 (durante o teste grátis, a `rx_recursos` libera o que o Gestão libera).
 - **Código antigo:** —
 - **Origem:** pedido do Jean e do revisor, 15/10/2026 (aba Clientes, decisões B e D).
 - **Mapa:** [planos](mapa/planos.md), [central](mapa/central.md), [atendimento](mapa/atendimento.md), [clientes](mapa/clientes.md), [banco](mapa/banco.md)
@@ -3235,7 +3248,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Por quê:** a #139 esperava um PR só para o dia em que as duas clínicas criassem a senha; com a chave, o Jean decide
   o dia sem precisar de outro PR (pergunta 14).
 - **Descartado:** tirar o `?t=` já (as clínicas sem senha ficariam sem painel); um prazo fixo no código.
-- **Situação:** vigente. Completa a DEC-097. **Corrigida pela DEC-148:** a frase "os workflows 10, 13 (WhatsApp) e 26
+- **Situação:** **substituída em parte pela DEC-159** (26/10/2026): o Jean não vai desligar a chave; quando as clínicas tiverem a senha, um PR exclui o `?t=` de vez, com a chave. Completa a DEC-097. **Corrigida pela DEC-148:** a frase "os workflows 10, 13 (WhatsApp) e 26
   leem o token interno no banco e não mudam" estava errada (eles passavam pelo token e paravam com a chave em NAO, N-52);
   desde a DEC-148, eles usam um código de uso único, que não depende da chave.
 - **Código antigo:** —
@@ -3256,7 +3269,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   próprio Resend), mas a porta ficava aberta para uma mudança futura.
 - **Descartado:** conferir no n8n (o segredo ficaria numa credencial e nas execuções); recusar já, sem o modo observar
   (um erro de formato pararia os e-mails de Suporte sem ninguém ver).
-- **Situação:** vigente. Completa a DEC-119 (o mesmo molde).
+- **Situação:** vigente, com a etapa do `recusar` abandonada pela **DEC-160** (26/10/2026): o 41 fica em `observar`. Completa a DEC-119 (o mesmo molde).
 - **Código antigo:** —
 - **Origem:** #71; respostas do Jean de 22/10/2026 (pergunta 17). PR 1 de 22/10/2026.
 - **Mapa:** [site](mapa/site.md)
@@ -3718,6 +3731,274 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** plano do novo front, versão 7 (25/10/2026), guardado em `docs/front/plano.md` no PR da entrega 1.
 - **Mapa:** [painel novo](mapa/painel-novo.md), [painel](mapa/painel.md), [Central: sistema de design](mapa/central-design.md), [site](mapa/site.md), [clientes](mapa/clientes.md) (e-mails)
+
+---
+
+### DEC-157
+**A assistente se apresenta pela frase que a clínica configura; sem texto fixo de emergência (o S6 não será feito)**
+- **Data:** 26/10/2026 (registrada em 27/10/2026).
+- **Decisão:** o item S6 da #203 ("inteligência artificial" dito na apresentação e um texto fixo de emergência) **não
+  será feito**. Quem decide como a assistente se apresenta continua sendo a frase que a clínica escreve em Assistente ›
+  Como ela fala › Jeito de conversar › "Primeira mensagem" (`saudacao`), e a resposta de urgência continua sendo a que a
+  clínica escreve em Assistente › O que ela pode fazer › Urgência e equipe. Nada muda no workflow 10 nem no 14:
+  - o prompt do 10 continua acrescentando, na primeira resposta, que ela é "a assistente virtual da clínica, um
+    atendimento automatizado e não uma pessoa" (se a frase da clínica já disser isso, não repete), como pedem a
+    Cláusula 6.3(ii) dos Termos e a seção 5 da Política;
+  - o pedido de falar com uma pessoa e as palavras de urgência continuam passando a conversa para a equipe (Termos,
+    "Transbordo").
+- **Por quê:** decisão do Jean (26/10/2026). A Resolução CFM nº 2.454/2026 (P9) pede que a IA se identifique como IA e
+  ofereça atendimento humano; hoje ela já se identifica como atendimento automatizado e passa para a equipe, e o texto
+  exato fica com a clínica, que responde pelo que divulga (Termos, Cláusula 7.1).
+- **Descartado:** trocar "assistente virtual" por "inteligência artificial" no 10 e nos convites do 14; um texto mínimo
+  fixo de emergência quando a clínica deixa o campo vazio (P9 e P4).
+- **Situação:** vigente. A FAQ da página inicial ("se apresenta na primeira mensagem como atendimento automatizado, não
+  como pessoa") continua verdadeira: é o que o prompt do 10 faz. O modelo de avaliação de risco da 2.454 para as
+  clínicas continua nas ideias para depois (#150).
+- **Código antigo:** S6 (#203).
+- **Origem:** #203, seção 1; `docs/front/plano.md`, "Fora do escopo" (S6) e P9.
+- **Mapa:** [atendimento](mapa/atendimento.md), [painel novo](mapa/painel-novo.md)
+
+### DEC-158
+**Backup do banco: manual, feito pelo Jean**
+- **Data:** 26/10/2026 (registrada em 27/10/2026).
+- **Decisão:** o backup do banco da RXSync fica **manual, feito pelo Jean** (a cópia manual como a de 24/10/2026, antes
+  dos SQL de maior risco). Não haverá backup diário automático por enquanto. Nada muda nos Termos v7 nem na Política v19:
+  a Cláusula 6.5 já diz que a RXSync não mantém rotina de backup diário e que comunicará o Cliente (Cláusula 20) se
+  passar a manter cópias de segurança, com o prazo de guarda.
+- **Por quê:** decisão do Jean (26/10/2026), que fechou a #100. A promessa de backup diário já tinha saído na v7
+  (DEC-151), então nada mais depende disso.
+- **Descartado:** ligar o backup automático do Postgres fora do servidor com teste de restauração (o "pronto quando" da
+  #100).
+- **Situação:** vigente. Recomendação (sem regra no código): cada cópia manual tem dados de pacientes; guardar só as
+  mais recentes, num lugar com senha, e apagar as antigas. Voltar a ter backup automático e prometê-lo exige o aviso da
+  Cláusula 20.
+- **Código antigo:** J-04 (#167).
+- **Origem:** #100 (fechada em 26/10/2026); #167 (J-04).
+- **Mapa:** [sistema](mapa/sistema.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-159
+**Link antigo do painel (`?t=`): excluído de vez num PR quando as clínicas tiverem a senha, sem a etapa de desligar a chave**
+- **Data:** 26/10/2026 (registrada em 27/10/2026).
+- **Decisão:** o link antigo do painel não vai ser só desligado pela chave `painel_link_antigo` (DEC-137). Quando as
+  clínicas que ainda entram por ele tiverem criado a senha (o sinal continua sendo o passo 1 do J-23: a lista das
+  clínicas ativas sem a senha do dono vazia), um PR **exclui o `?t=` de vez**: os workflows 24, 12, 13 (pela página),
+  23 e 32 passam a aceitar só a sessão do painel; o `/painel/` e o `autoedicao.html` param de ler o `?t=` e de mostrar
+  a faixa "Crie sua senha"; a ação `senha_pedir_link` do 29 sai; a chave `painel_link_antigo` sai da Central e do banco.
+  Ordem: o PR do sistema primeiro; o do site só depois da publicação verde. Até lá, nada muda: a chave continua SIM e o
+  `?t=` continua valendo como dono.
+- **Por quê:** decisão do Jean (26/10/2026): uma etapa a menos (desligar e, depois, ainda tirar o código) e nada de
+  código morto esperando.
+- **Descartado:** desligar a chave primeiro e excluir o código depois (o caminho da DEC-137).
+- **Situação:** vigente. **Substitui em parte a DEC-137** (o "Jean desliga a chave" não vai acontecer; a chave existe
+  até o PR que exclui o `?t=`). A DEC-148 (código de uso único do 10, 13 e 26) continua e é o que deixa o assistente
+  do dono pelo WhatsApp e a API funcionando depois da exclusão.
+- **Código antigo:** J-23, T-4 (#167); #139.
+- **Origem:** #167 (J-23).
+- **Mapa:** [painel](mapa/painel.md), [clientes](mapa/clientes.md), [central](mapa/central.md)
+
+### DEC-160
+**Resend: a recusa do `/email-recebido` (J-40) foi abandonada; o 41 continua em `observar`**
+- **Data:** 26/10/2026 (registrada em 27/10/2026).
+- **Decisão:** o workflow 41 continua com a conferência da assinatura do Resend em `observar` (`resend_webhook_modo`):
+  confere, conta e segue. Ninguém precisa ligar o `recusar`. O roteiro do README ("Segredo do webhook do Resend") fica
+  como registro, para o caso de um dia mudar de ideia.
+- **Por quê:** decisão do Jean (26/10/2026). O risco é baixo: o 41 busca o e-mail no próprio Resend pelo `email_id`
+  (quem chamar o endereço sem ser o Resend não consegue inventar um e-mail), e o Telegram leva só o aviso e o domínio
+  do remetente desde a DEC-154.
+- **Descartado:** colar o segredo e ligar o `recusar` (J-40).
+- **Situação:** vigente. **Substitui em parte a DEC-138** (a etapa "o Jean muda para `recusar`"); o resto da DEC-138
+  (a conferência no banco, a contagem e o aviso de 1 vez por dia) continua. Se o segredo nunca foi colado, o 41 avisa
+  no Telegram 1 vez por dia que ele "ainda não foi cadastrado" (motivo `sem_segredo`); se esse aviso incomodar, um SQL
+  pequeno cala só esse motivo (anotado na #203).
+- **Código antigo:** J-40 (#167); #71.
+- **Origem:** #167 (J-40).
+- **Mapa:** [site](mapa/site.md)
+
+### DEC-161
+**Credenciais (#94): a chave da cifra fica no banco, o `DEPLOY_TOKEN` fica como está, o Telegram num bot e num chat; a senha dos avisos internos fica para depois**
+- **Data:** 26/10/2026 (registrada em 27/10/2026).
+- **Decisão (seção por seção da #94):**
+  - **1. A chave que cifra os tokens do Reservio e as chaves do Asaas das clínicas** (`config_segredos`,
+    `chave_integracao`) **fica no banco, como está**;
+  - **2. O `DEPLOY_TOKEN`** não vai ser separado (um para o `/aplicar-sql`, outro para o `/notificar-github` e o
+    `/central-github`) nem trocado agora: a porta que roda SQL já exige a prova do GitHub (token OIDC da Action da
+    `main`, DEC-106) e avisa cada tentativa errada;
+  - **3. O token do Chatwoot** foi trocado pelo Jean em 26/10/2026, com um usuário administrador (J-29, DEC-149);
+  - **5. O Telegram** continua com um bot e um chat ("Telegram account");
+  - **4. A senha própria para os avisos internos** (separar a chave geral da Evolution do cabeçalho do `/notificar`,
+    `/acionar-equipe` e `/avaliacao`) **fica para depois**: é o único item que mantém a #94 aberta. Nada muda nela.
+- **Por quê:** decisão do Jean (26/10/2026), seção por seção. Os riscos de cada uma estão escritos na #94 e nos pontos
+  de atenção do mapa e ficam aceitos como estão.
+- **Descartado:** levar a chave da cifra para uma credencial do n8n ou variável do servidor; separar e trocar o
+  `DEPLOY_TOKEN` (J-28); um bot e uma credencial por categoria no Telegram.
+- **Situação:** vigente. A rotina do README ("Trocar o DEPLOY_TOKEN", a cada 6 meses e quando alguém com acesso sair)
+  continua escrita para quando o Jean quiser.
+- **Código antigo:** J-28, J-29, J-30, T-9, T-10 (#167); #80, #95, #108, #146 (fechadas na #94).
+- **Origem:** #94 (decisões do Jean de 26/10/2026 no topo da Issue).
+- **Mapa:** [sistema](mapa/sistema.md), [central](mapa/central.md), [banco](mapa/banco.md)
+
+### DEC-162
+**API oficial do WhatsApp: não (a DEC-029 fica)**
+- **Data:** 26/10/2026 (registrada em 27/10/2026).
+- **Decisão:** a RXSync não vai migrar as clínicas para a API oficial da Meta agora. Continua a Evolution com o
+  WhatsApp não oficial (`WHATSAPP-BAILEYS`). O site continua sem prometer "API oficial" nem "sem risco de bloqueio"
+  (P6).
+- **Por quê:** decisão do Jean (26/10/2026), com os custos da P10 à vista (cerca de R$ 90 a 110 por mês para uma clínica
+  média, modelos aprovados para os lembretes).
+- **Descartado:** migrar as pagantes primeiro e as novas pela "coexistência" (P10).
+- **Situação:** vigente. A DEC-029 continua como está (a troca fica só anotada como decisão futura). O risco de
+  banimento do número da clínica continua escrito nos Termos e na P10.
+- **Código antigo:** —
+- **Origem:** #203, seção 4; `docs/front/plano.md`, P10.
+- **Mapa:** [README do mapa](mapa/README.md)
+
+### DEC-163
+**Prospecção: a RXSync manda a primeira mensagem, como foi construída; quem liga as chaves é o Jean**
+- **Data:** 26/10/2026 (registrada em 27/10/2026).
+- **Decisão:** o caminho "o médico escreve primeiro" (P10) não será seguido. A prospecção continua **como foi
+  construída**: a RXSync manda a primeira mensagem pelos números `prospec-` separados dos números das clínicas
+  (DEC-071), com SAIR em toda mensagem e o "não contatar" permanente (DEC-073, DEC-132), os limites por dia, horário e
+  contato (DEC-072), só clínicas, consultórios e profissionais de saúde (DEC-133). **Nenhuma chave é ligada nesta
+  decisão:** a busca, a IA e o disparo continuam desligados até o Jean ligar pela Central. A base legal (legítimo
+  interesse) fica decidida sem advogado pela DEC-167, com a revisão de 27/10/2026 do
+  `docs/lgpd/prospeccao-balanceamento.md`.
+- **Por quê:** decisão do Jean (26/10/2026). As travas do banco já cumprem as regras 4 a 6 da P10 (transparência, SAIR,
+  lista de bloqueio, número separado, poucas mensagens).
+- **Descartado:** anúncio que leva ao WhatsApp ou e-mail pedindo autorização antes da primeira mensagem (P10, regras 1 e
+  2).
+- **Situação:** vigente. Riscos aceitos e escritos: os Termos do WhatsApp pedem o consentimento antes da mensagem da
+  empresa (risco contratual com a Meta, de banimento dos números `prospec-`), e a ANPD já multou disparo em massa
+  (P10). A assinatura da revisão de 18/10 (J-27) e a chave do "Sugerir melhorias" continuam com o Jean.
+- **Código antigo:** —
+- **Origem:** #203, seção 4; `docs/front/plano.md`, P10.
+- **Mapa:** [marketing](mapa/marketing.md)
+
+### DEC-164
+**Taxa de implantação de R$ 999: mantida e explicada no site**
+- **Data:** 26/10/2026 (registrada em 27/10/2026).
+- **Decisão:** a taxa de implantação continua R$ 999, uma única vez, no plano mensal, cobrada só depois da implantação
+  aprovada pela clínica (Termos, Cláusula 11.1), e isenta no anual (Cláusula 4.3). O site passa a explicar em poucas
+  palavras o que ela inclui, onde o visitante decide (nos planos e numa pergunta das Dúvidas), sem prometer nada que
+  não aconteça.
+- **Por quê:** decisão do Jean (26/10/2026). A P6 mostrou que a taxa está acima da concorrência (a Cloudia cobra a
+  partir de R$ 700; a PixelJarbas, nada) e que a maior reclamação contra os concorrentes é a implantação lenta: o que
+  a taxa paga precisa estar claro.
+- **Descartado:** baixar ou tirar a taxa (P6).
+- **Situação:** vigente. O texto do site entra num PR do `rxsync` (PARTE 4 da rodada de 27/10/2026). Preço continua
+  só na tabela `precos` (DEC-063 não muda).
+- **Código antigo:** —
+- **Origem:** #203, seção 4; `docs/front/plano.md`, P6.
+- **Mapa:** [site](mapa/site.md)
+
+### DEC-165
+**Plano Gestão: o selo continua "Recomendado"**
+- **Data:** 26/10/2026 (registrada em 27/10/2026).
+- **Decisão:** o selo do Gestão na página inicial e na contratação continua "Recomendado". Não vai virar "Mais
+  escolhido".
+- **Por quê:** decisão do Jean (26/10/2026). "Mais escolhido" só seria verdade com um número real (a recomendação da
+  #203 era esperar pelo menos 10 clínicas pagantes com a maioria no Gestão); "Recomendado" é a opinião da RXSync e não
+  precisa de prova (DEC-111).
+- **Descartado:** "Mais escolhido" quando houver o número.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** #203, seção 4; `docs/front/plano.md`, P7.
+- **Mapa:** [site](mapa/site.md)
+
+### DEC-166
+**Teste grátis: libera tudo do Gestão e segue a jornada da P5 (QR no dia 0, resumo diário, pagamento no dia 5)**
+- **Data:** 26/10/2026 (registrada em 27/10/2026).
+- **Decisão:**
+  - durante o teste grátis, a clínica usa **tudo o que o plano Gestão libera**, qualquer que seja o plano escolhido no
+    cadastro; o Enterprise fica de fora (DEC-063: o Enterprise não se libera). A liberação vem da `rx_recursos` (nunca do
+    nome do plano, DEC-063 e DEC-102). No fim do teste, a clínica é avisada do que o plano escolhido não inclui;
+  - a jornada do teste segue a P5: o QR e o teste da assistente no dia 0 (o resto do onboarding depois), um resumo
+    diário do que a assistente fez e o pedido de pagamento no dia 5, com os números da clínica;
+  - as regras do teste nos Termos (Cláusula 4.11: 7 dias do go-live, aviso por e-mail antes do fim, sem cobrança sem
+    confirmação) não mudam.
+- **Por quê:** decisão do Jean (26/10/2026), que deixou a jornada com o Claude. A P5 mostra que a clínica decide quando
+  vê números da própria agenda; a P7 recomenda liberar tudo no teste e avisar no fim o que o plano não inclui.
+- **Descartado:** o teste com o plano escolhido (como era até aqui).
+- **Situação:** vigente. Aplicada num PR próprio (workflows 22, 23 e 25 e um SQL novo), com as regras para quem já está
+  em teste no dia do Merge. Completa a DEC-063.
+- **Código antigo:** —
+- **Origem:** #203, seção 4; `docs/front/plano.md`, P5 e P7.
+- **Mapa:** [clientes](mapa/clientes.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-167
+**Jurídico sem advogado: cada ponto decidido pelo caminho mais cuidadoso que o código já cumpre; rever com um advogado no futuro**
+- **Data:** 26/10/2026 (decisão do Jean); pontos definidos em 27/10/2026.
+- **Decisão:** a RXSync não contrata advogado por enquanto. Cada ponto que esperava o advogado foi decidido pelo caminho
+  mais cuidadoso que o código já cumpre ou que dá para cumprir **sem mudar a Política v19 nem os Termos v7**, e fica
+  marcado "decidido sem advogado em 26/10/2026; rever com um advogado no futuro". Os pontos e o caminho de cada um:
+  - **os 17 pontos do `docs/lgpd/pontos-juridicos.md`:** a decisão de cada um está no próprio arquivo;
+  - **depoimentos:** o bloco do site continua escondido. Quando houver, sóbrios, sobre a agenda e o tempo da equipe,
+    sem resultado clínico, com autorização por escrito, primeiro de uma secretária ou gestora (Res. CFM nº 2.336/2023 e
+    2.454/2026, P9);
+  - **contrato de operador LGPD:** o Anexo II dos Termos v7 já faz esse papel, aceito em ato próprio e distinto (Cláusula
+    1.1): papéis (item 1), instruções documentadas do controlador (item 1; art. 39 da LGPD), obrigações da operadora
+    (item 6), segurança (item 7), suboperadores (item 9), retenção (item 10) e incidentes (Cláusula 13.4 e item 11). Quem
+    já é cliente aceita as versões novas pelo painel (DEC-113);
+  - **documento de governança da IA para as clínicas** (Anexo III da Res. 2.454): fica nas ideias para depois (#150);
+  - **devolução junto do link de pagamento:** quem responde pela devolução ao paciente é a clínica. O Anexo II, item 9.2,
+    diz que o Asaas é escolhido e controlado pela clínica, "que responde (…) pela relação com os seus pacientes nos
+    pagamentos", e que a RXSync não recebe nem movimenta valores; o painel diz o mesmo (Agenda › Horários › Receber dos
+    pacientes: "O dinheiro cai direto na conta da clínica") e que nada é cancelado sozinho. A clínica pode pôr a sua regra
+    de cancelamento e devolução na "Frase que vai junto" do link. Os textos estão certos; nada muda;
+  - **legítimo interesse da prospecção** com a primeira mensagem da RXSync (DEC-163): decidido, com a revisão de
+    27/10/2026 do balanceamento (o que falta está escrito lá). A assinatura do J-27 e a chave do "Sugerir melhorias"
+    continuam com o Jean;
+  - **prazo do cadastro da clínica (#190):** DEC-168;
+  - **confidencialidade e as provas da #101:** DEC-169.
+- **Por quê:** decisão do Jean (26/10/2026). Escolher sempre o caminho mais cuidadoso que já existe deixa a RXSync
+  cumprindo o que a Política e os Termos dizem hoje, sem promessa nova.
+- **Descartado:** esperar um advogado para cada ponto (a #190 e o item "Advogado" da #203 estavam parados por isso).
+- **Situação:** vigente. Os pontos que só se resolveriam mudando a Política ou os Termos ficaram listados no PR que
+  registrou esta decisão (nenhum texto foi mudado).
+- **Código antigo:** J-47 (#167); item "Advogado" da #203, seção 4.
+- **Origem:** #203, seção 4; #190; #101; `docs/lgpd/pontos-juridicos.md`; `docs/lgpd/prospeccao-balanceamento.md`.
+- **Mapa:** [funcionalidades](mapa/funcionalidades.md), [marketing](mapa/marketing.md)
+
+### DEC-168
+**Cadastro da clínica: 5 anos depois do fim do contrato (ou do teste), saem os dados pessoais; ficam o código, as datas, o plano e os aceites**
+- **Data:** 27/10/2026 (decidido sem advogado em 26/10/2026; rever com um advogado no futuro).
+- **Decisão:**
+  - **prazo:** 5 anos contados do fim do contrato ou do encerramento do teste. O contratado que "pagou e parou" (#73)
+    conta do dia em que o contrato foi encerrado;
+  - **o que sai:** os dados pessoais do `cadastro`: nome, CPF ou CNPJ, razão social, telefones, e-mail, endereço e os
+    dados do representante e do responsável técnico (o que identifica uma pessoa ou a empresa dela);
+  - **o que fica:** o código da clínica, as datas, o plano, a situação e o registro dos aceites (em
+    `aceites_documentos`, como a `conta_exclusoes` já faz com os pedidos de exclusão), como prova (Termos, Cláusula 1.3:
+    o registro do aceite por no mínimo 5 anos);
+  - a rotina roda sozinha no workflow 03 (ou na `rx_limpeza_prazos`), por um SQL novo, com cenário no simulador.
+- **Por quê:** é o que a Política v19 já diz (seção 8: "durante o contrato e, depois dele, (…) em regra, 5 anos"; "o
+  registro do aceite dos Termos é mantido como prova"), sem mudar o texto. Fecha o achado N-71.
+- **Descartado:** apagar a linha inteira do `cadastro` (o código da clínica é a chave das provas que ficam); esperar o
+  jurídico (J-47).
+- **Situação:** vigente. A rotina entra no PR B da rodada de 27/10/2026.
+- **Código antigo:** N-71 (#189); ponto jurídico 14.
+- **Origem:** #190; #203, seção 4.
+- **Mapa:** [sistema](mapa/sistema.md), [banco](mapa/banco.md)
+
+### DEC-169
+**Promessas de segurança (#101): TLS e OpenAI com prova; termo de confidencialidade pronto para quando houver colaborador; a #101 fecha**
+- **Data:** 27/10/2026.
+- **Decisão:**
+  - **TLS 1.2 ou superior (Anexo II, item 7):** prova do T-6 (SSL Labs, 27/10/2026): nota A em `app.rxsync.com.br`,
+    `api.rxsync.com.br` e no endereço do n8n, só TLS 1.2 e 1.3;
+  - **não treinar modelos de terceiros (Anexo II, item 6(ii); Política 4.3):** prova do T-7 (o Jean conferiu em
+    26/10/2026 que o compartilhamento para treino está desligado na conta da OpenAI);
+  - **registros de acesso dos servidores (n8n, Chatwoot, Dokploy):** não dá para provar de fora; fica anotado como está
+    no `docs/lgpd/promessas.md` (Central e painel: 12 meses, com prova no código);
+  - **termo de confidencialidade (Anexo II, item 6(vii)):** hoje só o Jean trata os dados (registrado no
+    `docs/lgpd/promessas.md`). O modelo do termo fica em `docs/lgpd/termo-confidencialidade.md`, para assinar quando
+    houver colaborador, antes de qualquer acesso;
+  - a #101 fecha por decisão do Jean.
+- **Por quê:** era o que faltava na tabela da #101 que dava para provar ou registrar daqui.
+- **Descartado:** manter a #101 aberta até conferir os registros dos servidores.
+- **Situação:** vigente. Decidido sem advogado em 26/10/2026 (DEC-167); rever com um advogado no futuro.
+- **Código antigo:** T-6, T-7 (#167).
+- **Origem:** #101; #167.
+- **Mapa:** [funcionalidades](mapa/funcionalidades.md)
 
 ---
 

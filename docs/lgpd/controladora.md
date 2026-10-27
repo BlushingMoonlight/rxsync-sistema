@@ -102,7 +102,9 @@ Fornecedores comuns a várias operações:
 - **Onde fica:** tabela `cadastro` (workflow 20); Telegram (aviso de venda); Resend (comprovante); execução do n8n com erro,
   por 7 dias (desde o #185, nenhum workflow grava as que dão certo; #98).
 - **Prazo:** Política: durante o contrato e, depois, em regra 5 anos. Código: o `cadastro` **nunca é apagado**
-  (`rx_clinica_apagar` apaga o resto e mantém o cadastro).
+  (`rx_clinica_apagar` apaga o resto e mantém o cadastro). Decidido em 26/10/2026, sem advogado (DEC-168): 5 anos do fim
+  do contrato ou do teste, saem os dados pessoais e ficam o código, as datas, o plano e os aceites (rotina no PR B de
+  27/10/2026).
 - **Compartilhamento:** Asaas (C8), Resend, Telegram; BrasilAPI recebe o CNPJ e o CEP digitados (#104).
 - **Fora do Brasil:** sim (Resend, Telegram, BrasilAPI: a conferir).
 - **Medidas:** o servidor decide preço e status (DEC-048); CPF/CNPJ com dígito verificador no site; dados no endereço

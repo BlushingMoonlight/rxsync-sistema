@@ -61,7 +61,7 @@ Não é pendência nem Issue: são coisas que precisam de servidor (n8n, banco) 
 | S3 | "Precisam de você" no painel: o paciente que pediu uma pessoa ou teve urgência | P4; Jornadas, dia a dia | o aviso continua só no WhatsApp de avisos; Hoje mostra o que o servidor já manda (não pagas, não vistas, documentos) |
 | S4 | Chegou e faltou (presença registrada pela equipe) e o motivo do cancelamento | P3, P4, P5 | a consulta tem só "confirmada" (o paciente respondeu ao lembrete), "cancelada", "vista" e "paga" |
 | S5 | Linha do tempo da conversa na consulta | P4 | "Abrir no WhatsApp" na consulta |
-| S6 | "Inteligência artificial" dito na apresentação e um texto fixo de emergência | P9 | os campos "Primeira mensagem" e "Resposta de urgência" continuam do jeito que a clínica escreve |
+| S6 | ~~"Inteligência artificial" dito na apresentação e um texto fixo de emergência~~ **Não será feito** (decisão do Jean, 26/10/2026, DEC-157) | P9 | os campos "Primeira mensagem" e "Resposta de urgência" continuam do jeito que a clínica escreve; o prompt do 10 continua dizendo, na primeira resposta, que é "atendimento automatizado e não uma pessoa" |
 | S7 | A resposta do workflow 23 ao site cita a "aba Assinatura", que não existe (é Conta › Plano e pagamento) | Jornadas, passo 1.8 | o e-mail do 23 foi corrigido na entrega 5, junto com o visual; a resposta que o 23 manda ao site fica como está |
 | S8 | Os avisos do Telegram dos workflows 40 e 41 citam "Central › Funil" (hoje Análise › Crescimento) | Jornadas, jornada 4 | a Central mostra os pedidos e os mini testes em Análise › Crescimento |
 | S9 | O "Pedir ajuda para configurar" chega só no Telegram; mostrar o pedido na ficha da clínica na Central | Jornadas, jornada 4 | o botão continua no fim de Agenda › Horários, com o mesmo `salvar` |
@@ -76,6 +76,15 @@ Não é pendência nem Issue: são coisas que precisam de servidor (n8n, banco) 
 **Precisa de uma conta do Jean** (entrega 4): a verificação do site no Google Search Console e no Bing Webmaster Tools (P8, ação 1). Quando o Jean criar as contas e mandar o arquivo ou o código de verificação, ele entra no site, fora dos 9 PRs do rebranding.
 
 **Decisões de negócio adiadas** (aba "Pente fino", "Projetos que ficam fora do redesenho"): a prospecção (não ligar com mensagem fria; decidir o caminho "o médico escreve primeiro", P10); a API oficial do WhatsApp (retomar a DEC-029 com os custos da P10); a jornada do teste grátis (QR no dia 0, resumo diário, pagamento no dia 5) e o que o teste libera (P5); a taxa de implantação de R$ 999 (P6); o advogado (depoimentos de médicos, documento de governança da IA, contrato de operador LGPD, política de devolução, legítimo interesse da prospecção; P9 e P10); e, do pacote de SEO da P8, só o que precisa de conta nova (Search Console e afins), porque o resto entra na entrega 4.
+
+**Decididas pelo Jean em 26/10/2026** (registradas em 27/10/2026; detalhe na #203, seção 4):
+- prospecção: a RXSync manda a primeira mensagem, como foi construída; o Jean liga as chaves pela Central (DEC-163);
+- API oficial do WhatsApp: não; a DEC-029 fica (DEC-162);
+- jornada do teste grátis: QR no dia 0, resumo diário e pagamento no dia 5, e o teste libera tudo do Gestão (DEC-166);
+- taxa de implantação de R$ 999: mantida e explicada no site (DEC-164); "Mais escolhido": fica "Recomendado" (DEC-165);
+- o advogado: sem advogado por enquanto; cada ponto decidido pelo caminho mais cuidadoso que o código já cumpre, para
+  rever com um advogado no futuro (DEC-167; `docs/lgpd/pontos-juridicos.md`). Os depoimentos continuam escondidos;
+- o S6 (acima) não será feito (DEC-157).
 
 ## Correções de fato (o código vale, regra 5)
 

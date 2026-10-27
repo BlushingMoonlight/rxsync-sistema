@@ -110,7 +110,7 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| Resend | 41 (`/email-recebido`) | Aviso de e-mail recebido. Desde o PR 1 de 22/10/2026 (DEC-138): o Webhook responde 200 na hora (sempre) e guarda o corpo cru; a assinatura svix é conferida no banco (`rx_resend_assinatura`; modo observar ou recusar em `config_segredos`), com a contagem do dia em `estado_workflows` (`41_assinatura`) e um aviso por dia em Alertas. Segue só se o destinatário for uma das duas caixas da RXSync e vier o `email_id`. |
+| Resend | 41 (`/email-recebido`) | Aviso de e-mail recebido. Desde o PR 1 de 22/10/2026 (DEC-138): o Webhook responde 200 na hora (sempre) e guarda o corpo cru; a assinatura svix é conferida no banco (`rx_resend_assinatura`; modo em `config_segredos`, que fica em observar: a recusa foi abandonada, DEC-160), com a contagem do dia em `estado_workflows` (`41_assinatura`) e um aviso por dia em Alertas. Segue só se o destinatário for uma das duas caixas da RXSync e vier o `email_id`. |
 | 41 | Resend → 02 | Busca o e-mail no Resend (confirma o remetente) e manda para Suporte só "📧 Chegou e-mail de alguém @dominio", com só o domínio de quem mandou: sem o endereço, o nome, o assunto e o texto, que podem ser ou citar paciente (N-34, DEC-154). O e-mail inteiro se lê no Resend (Emails › Received). |
 | `index.html` | 41 (`/formulario-site`) | Pedido de demonstração (plano escolhido, contato). Recusado sem o cabeçalho do site, que só filtra robôs simples (W-07); a proteção é o limite de 30 por hora no banco. |
 | 41 | 02 | Só "📋 Novo pedido de demonstração, veja na Central › Funil" (nome velho: hoje é Análise › Crescimento; o texto do aviso muda pelo servidor, "Fora do escopo" do plano do novo front), em Vendas: sem nome, clínica, e-mail, WhatsApp nem `wa.me` (DEC-061). |
@@ -196,7 +196,7 @@ depois em `docs/front/fotos/landing-390-*.png`).
   tablet. O aviso de cookies (`assets/css/consentimento.css`, o site todo) é mais baixo no celular, com o mesmo texto.
 - **Ordem:** topo, faixa de confiança (24 h, passagem para a equipe, LGPD, só o administrativo), teste da assistente,
   problema, calculadora, como funciona, o que ela faz, para você, equipe no controle, segurança, planos, dúvidas e a
-  chamada final. Os depoimentos continuam escondidos (advogado).
+  chamada final. Os depoimentos continuam escondidos (DEC-167: quando houver, sóbrios, sobre agenda e tempo da equipe, sem resultado clínico, com autorização por escrito, primeiro de secretária ou gestora).
 - **Planos:** o Gestão primeiro no celular, a comparação de 8 linhas abaixo dos cartões e a lista completa em "Ver tudo
   o que inclui"; os preços continuam vindo do `precos_oficiais.json`.
 - **Frases (P9):** saiu "você aprova tudo o que ela responde"; a conformidade com o CFM é dita sem exagero ("se
@@ -265,10 +265,10 @@ saíram dela.
    de cada aparelho é apagado 90 dias depois do último uso (`demo_limpar`, no 03), e há limites por aparelho (5 mil
    eventos e 50 envios por dia), de aparelhos novos (200 por dia) e do total (500 mil eventos); o `demo_ler` devolve no
    máximo 20 mil eventos. Desde o `rxsync` #76: o aviso curto na entrada (uma vez por aparelho; a marca `ag-aviso-privacidade` = `1` no navegador, sem dado pessoal) e o registro que lê o `ok: false` (com `interno`, o lote volta para a fila; com limite ou formato, é descartado). Teste: `rxsync/scripts/demo_registro.mjs`.
-2. **`/email-recebido` em modo observar até o segredo entrar** (DEC-138; J-40 na #167). Desde o PR 1 de 22/10/2026, o 41 confere a
-   assinatura do Resend no banco (`rx_resend_assinatura`), mas só recusa depois que o Jean cola o segredo e muda o modo
-   para `recusar` (README, "Segredo do webhook do Resend"; J-40). Até lá, o 41 continua confiando só no que busca no
-   próprio Resend pelo `email_id`. Desde o #194, o Telegram leva só o aviso e o domínio do remetente (N-34,
+2. **`/email-recebido` fica em modo observar** (DEC-138; a recusa, o J-40, foi abandonada pelo Jean em 26/10/2026,
+   DEC-160). O 41 confere a assinatura do Resend no banco (`rx_resend_assinatura`), conta e segue; ele confia no que
+   busca no próprio Resend pelo `email_id`. Se o segredo nunca foi colado, chega no Telegram, 1 vez por dia, o aviso de
+   que ele "ainda não foi cadastrado" (anotado na #203 para calar, se incomodar). Desde o #194, o Telegram leva só o aviso e o domínio do remetente (N-34,
    DEC-154); as execuções do 41 que dão erro ainda podem guardar o e-mail buscado, pelo prazo do servidor (7 dias, #98).
 3. **A sede não bate com o cadastro do CNPJ, e o rodapé não tem rua nem número.** O site, o JSON-LD e a Política dizem
    "Florianópolis/SC"; o cadastro público do CNPJ (consultado em 20/10/2026) diz Canoinhas/SC e não mostra a rua (MEI).
@@ -338,3 +338,6 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-152](../decisoes.md#dec-152) · CSP em todas as páginas do site; estilos livres só no chat e nos Termos v1 a v6; a demonstração do Dr. André fica de fora
 - [DEC-154](../decisoes.md#dec-154) · E-mail recebido: o Telegram leva só o aviso e o domínio do remetente; o e-mail se lê no Resend
 - [DEC-153](../decisoes.md#dec-153) · O projeto do Dr. André não muda mais (o repositório vai ser excluído)
+- [DEC-160](../decisoes.md#dec-160) · Resend: a recusa do `/email-recebido` foi abandonada; o 41 fica em `observar`
+- [DEC-164](../decisoes.md#dec-164) · Taxa de implantação de R$ 999 mantida e explicada no site
+- [DEC-165](../decisoes.md#dec-165) · Plano Gestão: o selo continua "Recomendado"

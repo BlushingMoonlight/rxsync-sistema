@@ -1,4 +1,4 @@
-# Prospecção ativa: teste de balanceamento do legítimo interesse (CONCLUÍDO)
+# Prospecção ativa: teste de balanceamento do legítimo interesse (CONCLUÍDO; revisto em 27/10/2026)
 
 > **Concluído e assinado pelo Jean (encarregado) em 15/10/2026. Revisão jurídica: não feita.** Não é parecer.
 > Montado a partir do plano v2 aprovado (15/10/2026), do `sql/031`, do motor do `sql/032` e das travas do `sql/034`
@@ -6,6 +6,9 @@
 > só podia liberar com este teste concluído e a v10 publicada; o `sql/034` ligou `prosp_balanceamento` e
 > `prosp_politica_v10`. O disparo continua desligado até o Jean ligar pela Central.
 > Base: LGPD, art. 7º, IX, e art. 10; guia da ANPD sobre legítimo interesse (**conferir a versão oficial**).
+>
+> **27/10/2026: legítimo interesse decidido sem advogado em 26/10/2026; rever com um advogado no futuro (DEC-163 e
+> DEC-167).** A RXSync manda a primeira mensagem, como foi construído. Ver a revisão de 27/10/2026, no fim.
 
 ## 0. O tratamento em uma frase
 
@@ -117,3 +120,37 @@ Assinado: **Jean Duarte Cavalheiro** (encarregado), 15/10/2026.
   Não muda a conclusão.
 
   Assinado: **pendente** (o Jean assina aprovando esta revisão; o SQL que liga a chave cita esta data).
+
+- 27/10/2026 (DEC-163 e DEC-167): **a RXSync manda a primeira mensagem; legítimo interesse decidido sem advogado.**
+  Revisão pedida pela decisão do Jean de 26/10/2026 (a P10, de 25/10, recomendava não mandar mensagem fria e seguir o
+  caminho "o médico escreve primeiro"; o Jean decidiu manter a prospecção como foi construída). O que muda e o que falta:
+  - **o tratamento não muda:** o mesmo dado, a mesma fonte (Google Maps pelo SerpApi), o mesmo canal (WhatsApp, números
+    `prospec-` separados dos das clínicas), os mesmos prazos e as mesmas travas. A primeira mensagem da RXSync é o que
+    este teste sempre descreveu (seção 0). Nenhuma chave é ligada: a busca, a IA e o disparo continuam desligados até o
+    Jean ligar pela Central;
+  - **o que esta página já cobria e continua valendo:** transparência na primeira mensagem (marca, assistente virtual,
+    de onde veio o contato), SAIR em toda mensagem e "não contatar" permanente, no máximo 3 mensagens por contato, 40 por
+    dia por número, dias úteis das 8h às 18h, exclusão da base de pacientes, parada automática;
+  - **o que estava desatualizado aqui** (sem mudar a conclusão):
+    - o **escopo** foi reduzido à saúde em 22/10/2026 (DEC-133, Política v18): clínicas, consultórios e profissionais de
+      saúde; os salões e os outros negócios "com hora marcada" da seção 0 e da seção 1 não entram mais;
+    - a Política em vigor é a **v19** (seção 3.1 e seção 8), que descreve a prospecção com as mesmas palavras;
+  - **o que falta** (anotado; nada disso trava o legítimo interesse, mas reduz o risco):
+    1. **o risco com a Meta** (os Termos do WhatsApp pedem o consentimento antes da primeira mensagem da empresa) é
+       contratual e fica aceito: o pior caso é o banimento dos números `prospec-`, que são separados dos números das
+       clínicas, mas estão na mesma Evolution e no mesmo IP (DEC-071, risco aceito);
+    2. **a multa da ANPD de 2023 por disparo em massa** (P10) foi por volume sem base nem saída; aqui o volume é baixo (40
+       por dia por número) e há SAIR e "não contatar". Mesmo assim, começar pelo menor volume possível quando o Jean
+       ligar (por exemplo, um número e um conjunto pequeno) e olhar a taxa de "pare" na primeira semana;
+    3. **telefone comercial ou celular pessoal:** a P10 recomenda só o telefone comercial da clínica. O sistema não sabe
+       distinguir (no consultório pequeno, o número publicado é muitas vezes o celular do profissional); por isso este
+       teste já trata tudo como dado pessoal. Fica aceito;
+    4. **relatório de impacto (RIPD):** a ANPD pode pedir no legítimo interesse (art. 10, § 3º). Esta página e o registro
+       das operações (`controladora.md`) são a base; se for pedido, monta-se a partir deles (ponto jurídico 1);
+    5. **a revisão de 18/10/2026 (fase 2, "Sugerir melhorias") continua sem assinatura** (J-27 na #167); a chave
+       `prosp_politica_sugestoes` continua em NAO até o Jean assinar.
+  - **conclusão:** não muda. O interesse é legítimo e não prevalecem os direitos do titular, com as salvaguardas acima.
+    Decidido sem advogado em 26/10/2026 (DEC-167); rever com um advogado no futuro. Próxima revisão: até 15/10/2027 ou
+    quando a prospecção mudar (o primeiro dia em que o Jean ligar o disparo é um bom momento para reler esta página).
+
+  Esta revisão não pede assinatura nova (como a de 16/10): o tratamento é o mesmo que o Jean assinou em 15/10/2026.

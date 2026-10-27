@@ -115,7 +115,9 @@ Cada coisa num lugar, sem repetir:
 O `DEPLOY_TOKEN` é a senha que o GitHub usa para aplicar os SQL (workflow 00), mandar avisos (`/notificar-github`,
 workflow 02) e os dados da Central (`/central-github`). Desde a DEC-106, ele sozinho não aplica SQL (precisa também da
 prova do GitHub de que o pedido veio da Action da `main`), e cada tentativa com token errado avisa no Telegram (Alertas).
-Troque **a cada 6 meses** e **sempre que alguém com acesso sair** (#94, seção 2):
+Em 26/10/2026 o Jean decidiu **não trocar nem separar o token agora** (#94, seção 2, DEC-161): a prova do GitHub já
+segura a porta. O roteiro fica para quando ele quiser trocar (a sugestão é a cada 6 meses) e para quando alguém com
+acesso sair:
 
 1. Gere um token novo com pelo menos 40 letras e números (o gerador de senhas do iPad serve).
 2. No Adminer, rode: `UPDATE config_segredos SET valor = 'TOKEN_NOVO' WHERE nome = 'deploy_token';`
@@ -145,6 +147,9 @@ com o mesmo endereço e os mesmos eventos. Antes, volte o modo para `observar`; 
 um dia antes de voltar a `recusar`.
 
 ## Segredo do webhook do Resend
+
+> **Abandonado em 26/10/2026 (decisão do Jean, DEC-160):** o 41 fica em `observar` e ninguém precisa ligar o `recusar`
+> (era o J-40 da #167). O roteiro abaixo fica só como registro, para o caso de um dia mudar de ideia.
 
 O Resend assina cada aviso de e-mail recebido que manda ao workflow 41 (`/email-recebido`, DEC-138). O 41 confere a
 assinatura no banco, com o segredo em `config_segredos`, como o do Chatwoot. O segredo **nunca** vai para o n8n, para o

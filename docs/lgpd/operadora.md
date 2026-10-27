@@ -144,10 +144,10 @@ Chatwoot e Evolution são instalações próprias da RXSync na Hostinger, não f
   conversas vão a pedido (O12). Depois, `rx_clinica_apagar` apaga todos os dados da clínica (DEC-038), e o 31 apaga
   a instância, as caixas e os contatos do Chatwoot (DEC-149).
 - **Pedidos dos pacientes:** a Política manda o paciente à clínica; a RXSync encaminha e ajuda em até 5 dias úteis
-  (Anexo II, item 6(iv)). A exclusão no painel atende o pedido de eliminação (DEC-037). **A conferir:** como a equipe
-  RXSync recebe e encaminha um pedido que chegue em contato@rxsync.com.br.
-- **Cópias fora do banco:** execuções do n8n com erro (7 dias, #98), Telegram (O8), contatos do Chatwoot (O1) e backups (#100) não
-  entram no `rx_clinica_apagar`.
+  (Anexo II, item 6(iv)). A exclusão no painel atende o pedido de eliminação (DEC-037). Como a RXSync recebe e
+  encaminha um pedido que chegue em contato@rxsync.com.br: [`rotinas.md`](rotinas.md), seção 2 (27/10/2026).
+- **Cópias fora do banco:** execuções do n8n com erro (7 dias, #98), Telegram (O8), contatos do Chatwoot (O1) e as cópias manuais
+  do banco feitas pelo Jean (DEC-158) não entram no `rx_clinica_apagar`.
 
 ## O12. Envio das conversas no fim do contrato (cláusula 19.2)
 

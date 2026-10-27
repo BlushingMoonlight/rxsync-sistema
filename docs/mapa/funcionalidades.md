@@ -16,6 +16,9 @@ comparado com os Termos v6, a Política, o site, o mapa e as Issues.
 - **Rebranding do front (DEC-156, concluído em 26/10/2026):** o painel novo (seção 3, com o lugar novo de cada item), a 404 e a
   identidade (1.23 e 1.24), a Central clara (6.65) e os e-mails (9.06); conferido no pente fino de 26/10/2026
   ([`docs/auditorias/2026-10-26-pente-fino-rebranding.md`](../auditorias/2026-10-26-pente-fino-rebranding.md)).
+- **Decisões de 26/10/2026 (PR A de 27/10, DEC-157 a DEC-169):** o backup manual (7.34, 6.60), o fim do `?t=` (3.04,
+  C6), o Resend em observar (C-14, C1), as credenciais (7.28, 9.07, C3), as provas da #101 (A2, A7, 9.15) e o jurídico sem
+  advogado (`docs/lgpd/`).
 - **IA da Central:** o servidor entrou no PR 3 (workflow 06 e `sql/061`, DEC-145 a DEC-147) e a tela no PR 4 (`rxsync`
   #77): linhas 6.61 a 6.64.
 
@@ -50,7 +53,7 @@ Essencial (DEC-102).
 | 1.09 | Google Analytics | Visitas e eventos (`teste_registrado`, `contratacao_registrada`, `usar_calculadora`…) | `index.html`, `contratar.html`, `onboarding.html` | visitante | — | ✅ (com aceite) | DEC-112 |
 | 1.10 | Chat de suporte da RXSync | Widget do Chatwoot; só carrega no toque ou com `?suporte=1`. No `contratar`, `onboarding` e `conectar`, o botão abre o chat numa aba nova, na página inicial (`rxsync` #79, DEC-152) | `index`, `contratar`, `onboarding`, `conectar` · Chatwoot da RXSync | visitante, clínica | — | ✅ (conversas apagadas 180 dias depois da última mensagem, 03) | DEC-112, DEC-134, DEC-152 |
 | 1.11 | Origem da prospecção (`?ref=PX-…`) | Guarda o código na aba e o leva ao cadastro; avisa o clique | `index.html`, `contratar.html` › 52 `/prospeccao-clique` | lead | — | ✅ | DEC-086, DEC-111 |
-| 1.12 | Política de Privacidade | Versão 2026-10-v19 (desde o PR C da #191; sem promessa de backup diário, DEC-151) | `privacidade.html` | todos | — | ✅ | DEC-047, DEC-125 · #101, #104, #105 |
+| 1.12 | Política de Privacidade | Versão 2026-10-v19 (desde o PR C da #191; sem promessa de backup diário, DEC-151) | `privacidade.html` | todos | — | ✅ | DEC-047, DEC-125, DEC-167 · #104, #105 |
 | 1.13 | Termos de Uso (v1 a v7) | Imutáveis; a v7 vale para contrato novo; para quem já é cliente, 30 dias depois de o Jean ligar a chave `termos_v7` (ou no aceite) | `termos/2026-10-v1..v7.html` · `rx_termos_vigente` | todos | — | ✅ | DEC-047, DEC-107, DEC-113, DEC-150, DEC-151 |
 | 1.14 | Demonstração por link | App do paciente e central do médico de exemplo, com o nome e a cor da clínica, escopo e manual; a entrada, a central, o escopo e o manual no visual do Âncora (`comum/ancora.css`, entrega 5), o app do paciente como antes | `demo/clinica/#CODIGO` › 43 `/demonstracao` · `demonstracoes`, `demonstracao_*` | médico convidado | — | 🔘 (chave `demo_links`, desligada até você ligar) | DEC-125 a DEC-127 · **N-13** |
 | 1.15 | Manual, fluxogramas e tutorial da demonstração | Saem de `manual.js`; o uso vai como "escopo" | `demo/clinica/manual/`, `comum/manual.js` | médico convidado | — | ✅ (dentro da 1.14) | DEC-126 |
@@ -98,7 +101,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 3.01 | Entrar com e-mail, senha e código | Código de 6 dígitos no e-mail; 5 erros por IP bloqueiam 15 min | 29 `entrar`, `entrar_codigo` | dono, equipe | todos | ✅ | DEC-097 |
 | 3.02 | Criar senha / Esqueci a senha | Pelo e-mail digitado; a primeira do dono troca o token do link antigo | 29 `senha_pedir`, `senha_nova` | dono, equipe | todos | ✅ | DEC-097 |
 | 3.03 | Lembrar este aparelho | Lembrança que muda a cada uso; 30 dias sem uso, 90 no máximo | 29 `retomar`, `lembranca_usada` · `painel_aparelhos` | dono, equipe | todos | ✅ | DEC-097 |
-| 3.04 | Link antigo `?t=` | Abre o painel como dono até a clínica criar a senha | 24, 12, 13, 32 (`rx_painel_token`) | dono | todos | 🟡 (transição; desliga pela chave `painel_link_antigo`) | DEC-097, DEC-137 · #167 (J-23) |
+| 3.04 | Link antigo `?t=` | Abre o painel como dono até a clínica criar a senha | 24, 12, 13, 32 (`rx_painel_token`) | dono | todos | 🟡 (transição; quando as clínicas tiverem a senha, um PR exclui o `?t=` de vez, sem desligar a chave antes, DEC-159) | DEC-097, DEC-137, DEC-159 · #167 (J-23) |
 | 3.05 | Termos atualizados | "Li e aceito" da versão vigente (v7 desde 24/10/2026, chave `termos_v7`; antes, a v6); aceite tácito no fim do prazo (20/11 para a v6; 30 dias depois da chave para a v7) | 29 `termos_estado`, `termos_aceitar` · `aceites_documentos` | dono | todos | ✅ (a v7 desde 24/10/2026, chave `termos_v7` ligada pelo Adminer: quem já é cliente aceita a v6 ou a v7 até 22/11/2026; o aceite tácito da v7 em 23/11/2026) | DEC-107, DEC-113, DEC-142, DEC-150 |
 | 3.06 | Equipe | **Conta › Pessoas › Equipe.** Convidar (7 dias), listar e remover até 3 pessoas; quem sai é apagado em 30 dias | 29 `equipe_*` · `painel_usuarios` | dono | todos | ✅ | DEC-115, DEC-134 |
 | 3.07 | O que só o dono faz | Conferido no banco (`rx_painel_acao_nivel`, `rx_painel_pode`) | 12, 23, 24, 29, 32 | — | todos | ✅ | DEC-115 |
@@ -343,7 +346,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 |---|---|---|---|---|---|---|---|
 | 6.58 | Ver o `painel_registro` das clínicas | Quem entrou no painel e o que fez, com o IP (fora da IA da Central) | `cliente_painel_historico` | Jean | — | ✅ (`tela_cliente_completa`; `rxsync` #76) | DEC-136, DEC-145 |
 | 6.59 | Ver o uso da API e os avisos de eventos de uma clínica | Além da contagem de 7 dias | — | Jean | — | 🟡 (só contagem) | — |
-| 6.60 | Estado do backup | — | — | Jean | — | ❌ (sem backup diário; promessa retirada na v7) | #100 |
+| 6.60 | Estado do backup | — | — | Jean | — | — (sem tela: o backup do banco é manual, feito pelo Jean, DEC-158; nada a mostrar) | #100 (fechada), DEC-158 |
 
 
 ### 7. Backend (n8n, banco e publicação)
@@ -389,7 +392,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 | 7.25 | Prospecção | `rx_prosp_*` (cerca de 100), travas, validar, lote, IA | `sql/031` a `sql/055` | 04, 50 a 54 | — | ✅ | DEC-072, DEC-083 |
 | 7.26 | Pagamentos da clínica | `rx_pagamento_*` | `sql/037`, `038`, `044`, `053` | 10, 11, 24, 32 | — | ✅ | DEC-091, DEC-092 |
 | 7.27 | Fim da clínica | `rx_clinica_apagar`, `rx_cadastro_campos_contrato` | — | 25, 31 | — | ✅ | DEC-038, DEC-121 |
-| 7.28 | Segredos e assinaturas | `config_segredos`, `rx_chatwoot_assinatura`, `rx_hmac_sha256`, cifra com `chave_integracao` | — | 00, 02, 10, 12, 27, 32 | — | 🟡 (a chave da cifra mora no mesmo banco) | DEC-046, DEC-119 · #94 |
+| 7.28 | Segredos e assinaturas | `config_segredos`, `rx_chatwoot_assinatura`, `rx_hmac_sha256`, cifra com `chave_integracao` | — | 00, 02, 10, 12, 27, 32 | — | 🟡 (a chave da cifra mora no mesmo banco; fica assim, DEC-161) | DEC-046, DEC-119, DEC-161 |
 
 **Limpezas e publicação**
 
@@ -400,7 +403,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 | 7.31 | Action "Cópia diária" | n8n → `n8n/` às 6h ou com `backup-agora` | `backup.yml` | rotina | — | ✅ | DEC-005 |
 | 7.32 | Action "Conferir pull request" | `verificar.mjs` e, desde o PR B da #191, os cenários e os testes num Postgres só do teste (`rodar_testes.mjs`) | `conferir.yml` | PR | — | ✅ | — |
 | 7.33 | Action "Sincronizar etiquetas" | `.github/etiquetas.json` | `etiquetas.yml` | Merge | — | ✅ | DEC-007 |
-| 7.34 | Backup do banco | — | — | — | — | ❌ (sem backup diário; promessa retirada na v7; ver 9.15) | #100 (P1), DEC-151 |
+| 7.34 | Backup do banco | Cópia manual feita pelo Jean, sem rotina diária | — | Jean | — | 🟡 (manual, DEC-158; a Cláusula 6.5 dos Termos v7 diz que não há rotina diária; ver 9.15) | #100 (fechada), DEC-151, DEC-158 |
 
 ### 8. Enterprise (plano Enterprise da RXSync; o repositório `rxsync-enterprise-evoluir` ainda não tem código)
 
@@ -425,7 +428,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 | 9.04 | Evolution API | Instâncias, QR, estado, avisos pelo WhatsApp da clínica, prospecção | 05, 10, 12, 13, 23, 25, 31, 54 (51 e 52 com o token da instância) | chave geral "Evolution API" (também senha do `/notificar`) | ✅ | DEC-071 · #94 |
 | 9.05 | OpenAI | IA dos pacientes, assistente de gestão, IA da Central, Whisper, documentos, mini teste, prospecção | 06, 10, 13, 40, 52, 53 | "OpenAI account" (uma chave para tudo) | ✅ | DEC-075 · #161 (W-01: chave separada para o site?) |
 | 9.06 | Resend | E-mails (comprovante, links, avisos, códigos do painel; no visual da P12 desde a entrega 5, DEC-156: 600 px, Arial, o logo `assets/email/rxsync-email.png`, botão em tabela, `sql/064` para os do banco) e e-mail recebido (lido no Resend; o Telegram recebe só "Chegou e-mail de alguém @dominio", DEC-154) | 20 a 25, 29, 30, 31, 04, 01; webhook `/email-recebido` | credencial "Resend"; o webhook confere a assinatura svix no banco (DEC-138; recusa depois do J-40) | ✅ / 🟡 | #167 (J-40) |
-| 9.07 | Telegram | Avisos internos por categoria e o código da Central | 01, 02, 04 | "Telegram account" (uma credencial, um chat) | ✅ | DEC-062 · #94, #179 |
+| 9.07 | Telegram | Avisos internos por categoria e o código da Central | 01, 02, 04 | "Telegram account" (uma credencial, um chat; fica assim, DEC-161) | ✅ | DEC-062, DEC-161 · #179 |
 | 9.08 | Reservio | Agenda externa | 12 | token da clínica cifrado no banco | 🔘 | DEC-100, DEC-116 · #94 |
 | 9.09 | Google (Analytics) | Medição do site | site | — (com aceite) | ✅ | DEC-112 |
 | 9.10 | Google (Maps, pela SerpAPI) | Busca de leads | 50 | "SerpAPI account" | ⏸️ | DEC-077 |
@@ -433,7 +436,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 | 9.12 | GitHub | Pages do site, Actions, OIDC do 00, coleta da Central | Actions, 00, 05 | `DEPLOY_TOKEN`, `GITHUB_TOKEN`, OIDC | ✅ | DEC-060, DEC-106 · #94 |
 | 9.13 | BrasilAPI | CEP e CNPJ na contratação | navegador | — | ✅ (na lista de fornecedores da Política v18) | #104 |
 | 9.14 | sslip.io | Nome do n8n | DNS | — | ✅ (terceiro, na lista da Política v18) | DEC-052 · #104 |
-| 9.15 | Hostinger / Dokploy | Servidor do n8n, Postgres, Chatwoot, Evolution | — | — | 🟡 (sem backup diário; promessa retirada na v7; São Paulo, conferido na #105) | #100, #105 |
+| 9.15 | Hostinger / Dokploy | Servidor do n8n, Postgres, Chatwoot, Evolution | — | — | 🟡 (backup do banco manual, feito pelo Jean, DEC-158; São Paulo, conferido na #105; TLS 1.2 e 1.3, nota A no SSL Labs em 27/10/2026, T-6) | #105, DEC-158, DEC-169 |
 
 ---
 
@@ -491,7 +494,7 @@ flowchart LR
 | C-11 | 40 | OpenAI | API | mesma chave do 10 | 🟧 conversa do teste | idem |
 | C-12 | 40 | 02 (Vendas) | `/notificar` | headerAuth | ⬜ só especialidade, origem e se agendou (DEC-134) | aviso perdido registrado na Central (DEC-134) |
 | C-13 | Visitante | 41 | `/formulario-site` | cabeçalho + CORS | 🟧 nome, clínica, e-mail, WhatsApp | aviso "não foi guardado" |
-| C-14 | Resend | 41 | `/email-recebido` | assinatura svix no banco (observar; recusar depois do J-40, DEC-138) | 🟧 corpo do e-mail recebido (ao Telegram vai só o aviso e o domínio do remetente, N-34, DEC-154) | responde 200 sempre; aviso 1 vez por dia |
+| C-14 | Resend | 41 | `/email-recebido` | assinatura svix no banco (fica em observar: a recusa foi abandonada, DEC-160) | 🟧 corpo do e-mail recebido (ao Telegram vai só o aviso e o domínio do remetente, N-34, DEC-154) | responde 200 sempre; aviso 1 vez por dia |
 | C-15 | Site da AVX | 41 | `/formulario-avx` | cabeçalho `x-avx-origem` + campo escondido | 🟧 nome, e-mail, telefone, mensagem (só Telegram) | o aviso se perde sem alerta (DEC-128) |
 | C-16 | Visitante | 20 | `/cadastro` | cabeçalho + CORS + armadilha + 15 s | 🟧 CPF/CNPJ, endereço, e-mail, telefone, aceite | a página mostra erro; nada gravado |
 | C-17 | Visitante | 30 | `/cobrar-agora` | cabeçalho + aceite há até 15 min | ⬜ cliente_id | o relógio de 15 min cobra depois |
@@ -546,12 +549,12 @@ Comparei o catálogo com os Termos v6, a Política v18, o site, o mapa e as Issu
 | # | O quê | Onde está prometido | Hoje | Issue | Prioridade |
 |---|---|---|---|---|---|
 | A1 | ~~Backup diário, cifrado, fora do servidor, 7 dias~~ | Termos, Anexo II item 7 (a Política v18 já não prometia) | sem backup diário; promessa retirada na v7 (DEC-151) | #100 (P1), #101 (N-07) | promessa retirada |
-| A2 | Bases sem exposição à rede pública, produção separada de testes, termo de confidencialidade | Termos, Anexo II item 7 (a Política v18 não promete mais) | Postgres e Adminer sem porta aberta (conferido em 22/10, #105); a clínica de teste fica na produção (DEC-020); o Anexo II muda na v7 dos Termos, depois do #100 | #101 | P2 |
+| A2 | ~~Bases sem exposição à rede pública, produção separada de testes, termo de confidencialidade~~ | Termos, Anexo II item 7 (a Política v18 não promete mais) | Postgres e Adminer sem porta aberta (conferido em 22/10, #105); a produção separada saiu na v7 (DEC-151); termo de confidencialidade: hoje só o Jean trata os dados, e o modelo está em `docs/lgpd/termo-confidencialidade.md` (DEC-169) | #101 (fechada) | feito |
 | A3 | ~~"Suspensão do Assistente Virtual" pelo painel~~ | Termos, Anexo I item 1 | o 29 pausa e retoma (PR 1 de 22/10, DEC-136); o botão e a faixa no site (`rxsync` #76) | **N-11** (#183) | feito |
 | A4 | **Chat do site apagado "depois de responder"** | Política, seção 8 (conversas do chat do site) | o 03 apaga as conversas da caixa do site 180 dias depois da última mensagem (PR 1 de 22/10, DEC-134); a v18 diz o prazo | **N-12** (#158, fechada) | feito no sistema |
 | A5 | ~~Conversas enviadas a pedido no fim do contrato~~ | Termos 19.2; Política, seção 8 | Central + 31 (PR 1 de 22/10, DEC-131) | #67 | feito |
 | A6 | Follow-up de orçamentos; integração com sistema de gestão por API | Anexo I, item 3 ("em implantação") | não existem (declarado; não exigível, 3.1) | — | — (declarado) |
-| A7 | Minimização antes de mandar histórico à IA "para a base de conhecimento" | Anexo II, item 8 | não existe essa rotina (também não existe o envio de histórico para base) | #101 | P3 |
+| A7 | Minimização antes de mandar histórico à IA "para a base de conhecimento" | Anexo II, item 8 | não existe essa rotina (também não existe o envio de histórico para base) | — (#101 fechada, DEC-169) | — (nada a fazer enquanto não houver envio) |
 | A8 | "Profissional responsável pela conta", treinamento e ajustes finos | Anexo I, item 1 | fora do sistema (é o Jean) | — | — |
 | A9 | Mudar as perguntas frequentes (FAQ) depois do onboarding | o onboarding pede a FAQ e o plano do novo front decidiu que ela é editável pelo painel (decisão 10) | não existe (3.63); precisa de servidor, fica no "Fora do escopo" do `docs/front/plano.md` (DEC-156) | — | — (fora do rebranding) |
 
@@ -572,12 +575,12 @@ Comparei o catálogo com os Termos v6, a Política v18, o site, o mapa e as Issu
 
 | # | Endereço | Problema | Issue | Prioridade |
 |---|---|---|---|---|
-| C1 | ~~`/email-recebido` (41) sem autenticação~~ | assinatura svix conferida no banco (PR 1 de 22/10, DEC-138); falta o Jean colar o segredo (J-40) | #167 (J-40) | feito no sistema |
+| C1 | ~~`/email-recebido` (41) sem autenticação~~ | assinatura svix conferida no banco (PR 1 de 22/10, DEC-138), em observar; a recusa (J-40) foi abandonada (DEC-160) | — | feito no sistema |
 | C2 | `/notificar`, `/acionar-equipe`, `/avaliacao` (o `/assistente-dono-acao` saiu, DEC-148) | a senha é a chave geral da Evolution | #94 | P2 |
-| C3 | `/aplicar-sql`, `/notificar-github`, `/central-github` | o mesmo `DEPLOY_TOKEN` | #94 | P2 |
+| C3 | `/aplicar-sql`, `/notificar-github`, `/central-github` | o mesmo `DEPLOY_TOKEN`; fica assim, sem separar nem trocar agora (a porta do SQL exige a prova do GitHub, DEC-106 e DEC-161) | — | risco aceito |
 | C4 | `x-rxsync-origem` em todos os webhooks do site | é público; não prova nada | #161 (W-07) | P3 |
 | C5 | ~~`/chatwoot` ainda em `observar`~~ | `recusar` desde 24/10/2026 (J-02b); conferir em 25/10 que as clínicas seguem atendidas (J-02c) | #167 (J-02b, J-02c) | feito |
-| C6 | Painel pelo link antigo `?t=` | abre como dono sem senha | #167 (J-23) | P2 |
+| C6 | Painel pelo link antigo `?t=` | abre como dono sem senha; quando as clínicas tiverem a senha, um PR exclui o `?t=` de vez (DEC-159) | #167 (J-23) | P2 |
 | C7 | ~~`/link-pagamento` (30) com CORS `*`~~ (só o site desde o PR 1 de 22/10, DEC-139) | os outros webhooks do site aceitam só `rxsync.com.br`; este aceita qualquer origem. Precisa do `cliente_id` (sequencial) e do e-mail, então o risco é baixo | **N-15** (#160) | P4 |
 | C8 | `/demonstracao` (43) | quem tem o link grava uso | DEC-125 (risco aceito) | — |
 | C9 | `/formulario-avx` | sem limite por hora | DEC-128 (risco aceito), #180 (ideia para depois, fechada) | P4 |
@@ -640,3 +643,15 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-152](../decisoes.md#dec-152) · CSP em todas as páginas do site; estilos livres só no chat e nos Termos v1 a v6; a demonstração do Dr. André fica de fora
 - [DEC-153](../decisoes.md#dec-153) · O projeto do Dr. André não muda mais (o repositório vai ser excluído)
 - [DEC-156](../decisoes.md#dec-156) · Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor
+- [DEC-157](../decisoes.md#dec-157) · A assistente se apresenta pela frase da clínica; sem texto fixo de emergência (o S6 não será feito)
+- [DEC-158](../decisoes.md#dec-158) · Backup do banco: manual, feito pelo Jean
+- [DEC-159](../decisoes.md#dec-159) · Link antigo do painel (`?t=`): excluído de vez num PR, sem desligar a chave antes
+- [DEC-160](../decisoes.md#dec-160) · Resend: a recusa do `/email-recebido` foi abandonada; o 41 fica em `observar`
+- [DEC-161](../decisoes.md#dec-161) · Credenciais (#94): chave da cifra no banco, `DEPLOY_TOKEN` como está, Telegram num bot; a seção 4 fica para depois
+- [DEC-163](../decisoes.md#dec-163) · Prospecção: a RXSync manda a primeira mensagem, como foi construída; o Jean liga as chaves
+- [DEC-164](../decisoes.md#dec-164) · Taxa de implantação de R$ 999 mantida e explicada no site
+- [DEC-165](../decisoes.md#dec-165) · Plano Gestão: o selo continua "Recomendado"
+- [DEC-166](../decisoes.md#dec-166) · Teste grátis: libera tudo do Gestão e segue a jornada da P5
+- [DEC-167](../decisoes.md#dec-167) · Jurídico sem advogado: cada ponto pelo caminho mais cuidadoso que o código já cumpre
+- [DEC-168](../decisoes.md#dec-168) · Cadastro da clínica: 5 anos depois do fim, saem os dados pessoais; ficam o código, as datas, o plano e os aceites
+- [DEC-169](../decisoes.md#dec-169) · Promessas de segurança (#101): TLS e OpenAI com prova; termo de confidencialidade pronto; a #101 fecha

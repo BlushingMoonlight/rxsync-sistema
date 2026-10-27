@@ -33,7 +33,7 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
 - **Dados que o repositório guarda:** só a estrutura do banco, código e dados de teste fictícios
   (`scripts/cenarios/`). Exceções conhecidas:
   - um e-mail pessoal em `sql/005_clinica_teste_interna.sql` (SQL já aplicado; não se edita);
-  - o valor antigo do token do Chatwoot no histórico do workflow 23 (#94, seção 3: trocar o token).
+  - o valor antigo do token do Chatwoot no histórico do workflow 23 (não serve mais: o Jean trocou o token em 26/10/2026, J-29, DEC-161).
 - **Dados que o sistema trata** (fora do repositório, no n8n e no Postgres): clínicas e seus representantes, pacientes
   (inclusive dados de saúde que o paciente conta na conversa), leads do site e visitantes do mini teste. Detalhe em
   [`docs/lgpd/`](lgpd/README.md).
@@ -46,7 +46,7 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
   | GitHub Actions (`GITHUB_TOKEN`) | robô | `backup.yml` grava na `main` como **rxsync-backup** (`backup@rxsync.com.br`); as outras Actions leem |
   | Segredo `N8N_URL` | segredo das Actions | endereço do n8n |
   | Segredo `N8N_API_KEY` | segredo das Actions | **controle total do n8n** (criar, mudar e ligar workflows; usa todas as credenciais) |
-  | Segredo `DEPLOY_TOKEN` | segredo das Actions | aplica SQL no banco pelo `/webhook/aplicar-sql` **só junto da prova do GitHub** (token OIDC da Action `publicar.yml` na `main`, DEC-106) e manda aviso pelo `/notificar-github`; também manda os dados do GitHub à Central (`/webhook/central-github`, Action `central.yml`, DEC-060). Token errado avisa no Telegram. Troca: README, "Trocar o DEPLOY_TOKEN" (#94, seção 2) |
+  | Segredo `DEPLOY_TOKEN` | segredo das Actions | aplica SQL no banco pelo `/webhook/aplicar-sql` **só junto da prova do GitHub** (token OIDC da Action `publicar.yml` na `main`, DEC-106) e manda aviso pelo `/notificar-github`; também manda os dados do GitHub à Central (`/webhook/central-github`, Action `central.yml`, DEC-060). Token errado avisa no Telegram. O mesmo token nas três portas fica como está, sem troca agora (decisão do Jean de 26/10/2026, DEC-161); quando quiser trocar: README, "Trocar o DEPLOY_TOKEN" |
 
 - **Actions** (`.github/workflows/`):
 
@@ -74,9 +74,9 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
   | SerpAPI account | busca no Google Maps | 50 |
 
 - **Segredos guardados só no banco** (`config_segredos`; nunca no n8n nem no GitHub): `deploy_token` (publicação e
-  avisos do GitHub), `chave_integracao` (cifra os tokens do Reservio e as chaves do Asaas das clínicas, #94),
+  avisos do GitHub), `chave_integracao` (cifra os tokens do Reservio e as chaves do Asaas das clínicas; fica no banco, decisão do Jean de 26/10/2026, DEC-161),
   `chatwoot_token` (cria o WhatsApp no go-live; desde o `sql/062`, também apaga os contatos de quem sai: 03, 25 e 31, DEC-149), `chatwoot_webhook_segredo` e `chatwoot_webhook_modo` (assinatura do
-  webhook do Chatwoot, DEC-119), `resend_webhook_segredo` e `resend_webhook_modo` (assinatura do aviso do Resend no 41, `sql/060`). Os tokens das instâncias `prospec-` ficam em `prosp_numeros_segredos`.
+  webhook do Chatwoot, DEC-119), `resend_webhook_segredo` e `resend_webhook_modo` (assinatura do aviso do Resend no 41, `sql/060`; o modo fica em `observar`, DEC-160). Os tokens das instâncias `prospec-` ficam em `prosp_numeros_segredos`.
 - **Central RXSync** (`rxsync.com.br/central/`, workflow 04, DEC-053 e DEC-062): acesso administrativo do Jean à
   operação (clientes, dinheiro, uso, sistema, avisos e, com as chaves ligadas, edições de limites, onboarding, chaves da
   API e avisos de eventos). E-mail (só o nome de usuário) + senha + código de 6 dígitos no Telegram particular, mandado
@@ -136,7 +136,7 @@ e com os Termos v6 (cláusula 6.2 e Anexo II, item 9).
 | Serviço | Endereço | Onde fica | Aberto na internet | Quem administra |
 |---|---|---|---|---|
 | n8n | `rxsync-n8n-e38038-187-127-49-110.sslip.io` (definitivo, DEC-052; `n8n.rxsync.com.br` é de um n8n antigo e não pode ser usado) | Hostinger, São Paulo (Dokploy) | sim (webhooks e editor, com login) | Jean |
-| Postgres | sem endereço público | Hostinger, São Paulo (Dokploy) | **não** (sem porta externa, conferido em 22/10) | Jean |
+| Postgres | sem endereço público | Hostinger, São Paulo (Dokploy) | **não** (sem porta externa, conferido em 22/10) | Jean. **Backup manual, feito pelo Jean** (DEC-158, 26/10/2026; #100 fechada): sem backup diário automático; a Cláusula 6.5 dos Termos v7 diz que não há rotina diária |
 | Chatwoot | `app.rxsync.com.br` | Hostinger, São Paulo (Dokploy) | sim (com login) | Jean |
 | Evolution API | `api.rxsync.com.br` (clínicas e, em instâncias `prospec-`, a prospecção) | Hostinger, São Paulo (Dokploy) | sim (com chave) | Jean |
 | Adminer | sem endereço público | Hostinger, São Paulo (Dokploy) | **não** (sem porta externa, conferido em 22/10) | Jean |
@@ -144,6 +144,10 @@ e com os Termos v6 (cláusula 6.2 e Anexo II, item 9).
 | Conta da Hostinger | — | — | dois fatores ligados (conferido em 22/10) | Jean |
 | Execuções do n8n | — | no próprio n8n | — | `EXECUTIONS_DATA_PRUNE=true` e `EXECUTIONS_DATA_MAX_AGE=168` (7 dias) no Dokploy, conferido em 22/10 (J-39, #98) |
 | Site | GitHub Pages, `rxsync.com.br` | GitHub (exterior) | sim | Jean |
+
+**TLS (T-6, SSL Labs, 27/10/2026):** `app.rxsync.com.br`, `api.rxsync.com.br` e o endereço do n8n com nota A, só TLS 1.2
+e 1.3 (sem 1.0 nem 1.1), certificados da Let's Encrypt que renovam sozinhos; HSTS desligado nos três (não é promessa).
+Prova do Anexo II, item 7 (DEC-169).
 
 ## Quem chama o n8n de fora
 
