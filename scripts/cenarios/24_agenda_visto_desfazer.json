@@ -1,0 +1,40 @@
+{
+  "_sobre": "Workflow 24, ação agenda_visto_desfazer (S10, sql/066): a equipe desmarca \"vista\" na consulta 9601. Esperado: {ok:true}; no banco, visto = false (a consulta volta a aparecer como nova). (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE agendamentos SET visto = true WHERE id = 9601\")",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_visto_desfazer",
+        "token": "PAGESSENCIALPAGESSENCIALPAG1",
+        "dados": {
+          "id": "9601"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Agenda Postgres",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_visto_desfazer",
+          "token": "PAGESSENCIALPAGESSENCIALPAG1",
+          "dados": {
+            "id": "9601"
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "\"visto\":false"
+  ],
+  "_depois_sql": "SELECT visto FROM agendamentos WHERE id = 9601"
+}

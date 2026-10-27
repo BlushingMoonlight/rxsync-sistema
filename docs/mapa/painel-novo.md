@@ -330,9 +330,9 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 31 | Enviar o link ao criar | Nova consulta | caixa desmarcada | — | `agenda_criar` (`enviar_link`) | equipe | diária (com pagamento) |
 | 32 | Enviar link agora | Consulta | botão | 2 | `agenda_pagamento_enviar` | equipe | diária (com pagamento) |
 | 33 | Marcar ou desmarcar paga | linha da consulta | selo-botão | 0 com Desfazer | `agenda_pago` | equipe | várias/dia |
-| 34 | Marcar como vista | Consulta | automático ao abrir | 0 sem desfazer | `agenda_visto` | equipe | várias/dia |
+| 34 | Marcar como vista | Consulta | automático ao abrir; "Marcar como não vista" desfaz (S10, `sql/066`) | 0 | `agenda_visto`, `agenda_visto_desfazer` | equipe | várias/dia |
 | 35 | Abrir a conversa no WhatsApp | Consulta | link → app | — | — | equipe | diária |
-| 36 | Cancelar consulta | Consulta (fim) | botão de perigo → janela | 2 | `agenda_cancelar` | equipe | diária |
+| 36 | Cancelar consulta | Consulta (fim) | botão de perigo → janela; na cancelada, "Desfazer o cancelamento" (S13, `sql/066`, nível 2) | 2 | `agenda_cancelar`, `agenda_cancelar_desfazer` | equipe | diária |
 | 37 | Excluir uma cancelada | Consulta (canceladas) | botão de perigo → janela | 2 | `agenda_excluir` | equipe | rara |
 | 38 | Excluir todas as canceladas | Agenda, filtro Cancelados | ação em lote → janela | 2 (quantidade no botão) | `agenda_excluir_cancelados` | equipe | rara |
 | 39 | Exportar para Google, Outlook ou iPhone | Agenda › ⋯ Mais | botão → arquivo | — | `agenda_listar` (o arquivo é montado no aparelho) | dono | rara |
@@ -748,7 +748,7 @@ para a entrada (estado "Sessão vencida"). O formato completo de cada resposta e
 | Abertura (com sessão) | 29 `termos_estado`, `assistente_estado` | `pendente`, link e data dos Termos; `so_baixar` (fim do contrato); a pausa (`ativo`, `status`, `pausada_em`, `pode_pausar`, `pode_retomar`); `sair` |
 | Hoje | `agenda_listar`, `agenda_documentos`, `indicadores` (os 3 números, depois) | consulta: `id`, `inicio`, `fim`, `nome_paciente`, `telefone_paciente`, `servico`, `observacoes`, `criado_por` (`ia` ou equipe), `visto`, `presenca_confirmada`, `pago_em`, `pago_origem`, `status`; documento: `recebido_em` |
 | Agenda | `agenda_listar` (`de`, `ate`; `nao_pagas`) | o mesmo da consulta, mais `medico_id`, `tipo_consulta_id`, `pagamento_link_enviado_em`, `origem_externa`, `no_externo`, `externo_plataforma`, `preconsulta` (as respostas), `paciente_id` |
-| Consulta | `agenda_criar`, `agenda_editar` (de novo, com o encaixe permitido, depois do erro "conflito" ou "fora da grade"), `agenda_pago`, `agenda_visto`, `agenda_pagamento_enviar`, `agenda_cancelar`, `agenda_excluir` | `ok`, `mensagem`, `pagamento.mensagem` (o resultado do envio do link) |
+| Consulta | `agenda_criar`, `agenda_editar` (de novo, com o encaixe permitido, depois do erro "conflito" ou "fora da grade"), `agenda_pago`, `agenda_visto`, `agenda_visto_desfazer`, `agenda_pagamento_enviar`, `agenda_cancelar`, `agenda_cancelar_desfazer`, `agenda_excluir` | `ok`, `mensagem`, `pagamento.mensagem` (o resultado do envio do link) |
 | Agenda › Lista de espera, Documentos | `agenda_fila`; `agenda_documentos`, `agenda_documento_excluir` | as linhas da fila; os documentos com `recebido_em` |
 | Agenda › Horários (grade) | `agenda_grade_listar`, `agenda_grade_salvar` | a grade por dia (faixas de início e fim); o aviso do Reservio ou do modo médicos |
 | Médicos e tipos | `agenda_medicos_listar`, `agenda_medico_salvar`, `agenda_medico_ativo`, `agenda_medico_funcao`, `agenda_tipo_salvar`, `agenda_tipo_ativo`, `agenda_grade_medico_salvar` | `modo_medicos`, os médicos (ativo, `agendamento`, `paga_consultorio`), os tipos (nome, duração, retorno, link, `valor`) e a grade de cada médico |
@@ -775,10 +775,12 @@ sem servidor (S4); a "confirmada" já existe: o paciente responde ao lembrete e 
 stateDiagram-v2
   [*] --> Confirmada: IA, equipe, importação ou Reservio
   Confirmada --> Cancelada: agenda_cancelar (a vaga vai para a lista de espera)
+  Cancelada --> Confirmada: agenda_cancelar_desfazer (horário livre, no futuro, vaga não oferecida)
   Cancelada --> [*]: agenda_excluir
   state Confirmada {
     [*] --> Nova
     Nova --> Vista: abrir a consulta (agenda_visto)
+    Vista --> Nova: marcar como não vista (agenda_visto_desfazer)
     --
     [*] --> NaoPaga
     NaoPaga --> Paga: agenda_pago ou Asaas
@@ -791,8 +793,8 @@ stateDiagram-v2
 
 | Marca | Coluna | Quem muda | Na tela |
 | --- | --- | --- | --- |
-| Estado | `status` (`confirmado`, `cancelado`) | IA, equipe, Reservio | Cancelada só no filtro Cancelados |
-| Vista | `visto` | equipe (abrir a consulta); não desmarca | "Nova" em Hoje e no filtro Novos até abrir |
+| Estado | `status` (`confirmado`, `cancelado`) | IA, equipe, Reservio; a equipe desfaz o cancelamento (`sql/066`) | Cancelada só no filtro Cancelados |
+| Vista | `visto` | equipe (abrir a consulta; "Marcar como não vista" desmarca, desde o `sql/066`) | "Nova" em Hoje e no filtro Novos até abrir |
 | Paga | `pago_em`, `pago_origem` | equipe (toque) ou o Asaas da clínica | selo "Paga" / "Não paga" na linha |
 | Presença confirmada | `presenca_confirmada` | o paciente, pelo lembrete | "confirmou presença" na linha |
 | Bloqueio | `servico = BLOQUEIO` | equipe | "Horário bloqueado"; sem paga, link nem WhatsApp |
@@ -899,3 +901,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-152](../decisoes.md#dec-152) · CSP em todas as páginas do site
 - [DEC-153](../decisoes.md#dec-153) · O projeto do Dr. André não muda mais
 - [DEC-157](../decisoes.md#dec-157) · A assistente se apresenta pela frase da clínica; sem texto fixo de emergência (o S6 não será feito)
+- [DEC-170](../decisoes.md#dec-170) · Desmarcar "vista" e desfazer o cancelamento pelo painel, só com o horário livre e no futuro; nenhuma mensagem ao paciente

@@ -118,8 +118,8 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 3.13 | Agenda: consultas em lista e calendário | **Agenda, visão Consultas.** Lista, Dia, Semana e Mês; filtros Novos, Próximos, Passados, Cancelados e "Não pagas"; filtro por médico | `agenda_listar` | dono, equipe | todos | ✅ | DEC-091 |
 | 3.14 | Nova consulta / editar (remarcar); Bloquear horário | **Agenda › "+ Nova consulta" e ⋯ Mais › Bloquear horário.** Confere grade, conflito e médico; acha ou cria o paciente; o bloqueio é uma consulta `BLOQUEIO` | `agenda_criar`, `agenda_editar` | dono, equipe | todos | ✅ | DEC-104 |
 | 3.15 | Enviar link de pagamento (nova consulta e "Enviar link agora") | Com trava contra envio duplo; se o link não sai (sem conversa ou o Asaas recusou), a trava solta na hora (`rx_pagamento_equipe_soltar`) | `agenda_criar` + `enviar_link`, `agenda_pagamento_enviar` | dono, equipe | todos | 🔘 (`func_pagamento_link`) | DEC-099 |
-| 3.16 | Marcar como vista / paga | **A consulta (abrir marca como vista).** | `agenda_visto`, `agenda_pago` | dono, equipe | todos | ✅ | DEC-091 |
-| 3.17 | Cancelar, excluir, excluir canceladas | **A consulta; ⋯ Mais › Ver as canceladas.** O cancelamento vira vaga para a fila | `agenda_cancelar`, `agenda_excluir*` | dono, equipe | todos | ✅ | — |
+| 3.16 | Marcar como vista / paga | **A consulta (abrir marca como vista; "Marcar como não vista" desfaz).** | `agenda_visto`, `agenda_visto_desfazer` (`sql/066`), `agenda_pago` | dono, equipe | todos | ✅ | DEC-091, DEC-170 |
+| 3.17 | Cancelar, desfazer o cancelamento, excluir, excluir canceladas | **A consulta; ⋯ Mais › Ver as canceladas.** O cancelamento vira vaga para a fila; "Desfazer o cancelamento" só com o horário livre, no futuro e sem a vaga oferecida (`sql/066`) | `agenda_cancelar`, `agenda_cancelar_desfazer`, `agenda_excluir*` | dono, equipe | todos | ✅ | DEC-170 |
 | 3.18 | Exportar para Google Agenda, Outlook ou iPhone | **Agenda › ⋯ Mais.** Arquivo montado no aparelho | `agenda_listar` | dono, equipe | todos | ✅ | — |
 | 3.19 | Horários de atendimento (a grade da clínica) | **Agenda › Horários › Horários de atendimento.** | `agenda_grade_listar`, `agenda_grade_salvar` | dono, equipe | todos | ✅ | — |
 | 3.20 | Regras da agenda | **Agenda › Horários › Regras da agenda.** Duração, intervalo, antecedência, janela, fuso | `salvar` | dono, equipe | todos | ✅ | DEC-122 |
@@ -655,3 +655,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-167](../decisoes.md#dec-167) · Jurídico sem advogado: cada ponto pelo caminho mais cuidadoso que o código já cumpre
 - [DEC-168](../decisoes.md#dec-168) · Cadastro da clínica: 5 anos depois do fim, saem os dados pessoais; ficam o código, as datas, o plano e os aceites
 - [DEC-169](../decisoes.md#dec-169) · Promessas de segurança (#101): TLS e OpenAI com prova; termo de confidencialidade pronto; a #101 fecha
+- [DEC-170](../decisoes.md#dec-170) · Desmarcar "vista" e desfazer o cancelamento pelo painel, só com o horário livre e no futuro; nenhuma mensagem ao paciente
