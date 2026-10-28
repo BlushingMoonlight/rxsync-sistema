@@ -5,7 +5,7 @@ A seção Guias do site (`rxsync.com.br/guias/`) foi instalada sem nenhum texto 
 em que situação está.
 
 ## Como um guia nasce
-1. O assunto sai da lista abaixo. Antes de escrever, confira a pesquisa-alvo e as fontes.
+1. O assunto sai da lista abaixo. Antes de escrever, confira a pesquisa-alvo e as fontes ([guias-fontes.md](guias-fontes.md)); o guia só usa fontes que estão lá.
 2. O texto vai num PR no `rxsync`, em `guias/_fonte/<endereço>.md`, com `rascunho: sim`. O Jean confere pelo endereço
    `rxsync.com.br/guias/<endereço>/`, que fica fora do Google (noindex).
 3. Para publicar, o mesmo PR, ou outro, troca para `rascunho: não` e roda `node scripts/guias_montar.mjs`. No primeiro guia
@@ -14,7 +14,7 @@ em que situação está.
 4. Depois do Merge, a situação aqui vira "publicado", com a data. Com o J-25 (Search Console), dá para ver as pesquisas que
    trazem gente a cada guia.
 
-A pesquisa por trás da lista (o que o Google premia, o que as clínicas pesquisam, o que evitar) é a P14 do [`plano.md`](plano.md). Mais detalhes em [mapa/site.md](../mapa/site.md), seção "Guias". Para escrever, veja o `guias/_fonte/LEIA-ME.md` do `rxsync`.
+A pesquisa por trás da lista (o que o Google premia, o que as clínicas pesquisam, o que evitar) é a P14 do [`plano.md`](plano.md). Mais detalhes em [mapa/site.md](../mapa/site.md), seção "Guias". Para escrever, veja o `guias/_fonte/LEIA-ME.md` do `rxsync`. As fontes de cada guia, conferidas antes do texto, ficam em [guias-fontes.md](guias-fontes.md).
 
 ## Regras de todo guia
 - Uma pesquisa-alvo por guia; a resposta curta no começo; o texto curto, com as palavras da recepção.
@@ -60,3 +60,4 @@ Observações:
 
 ## Histórico
 - 28/10/2026: seção instalada sem texto (DEC-172); os 12 assuntos planejados.
+- 28/10/2026: fontes do lote 1 (guias 1 a 6) em [guias-fontes.md](guias-fontes.md).
