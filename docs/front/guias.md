@@ -14,7 +14,7 @@ em que situação está.
 4. Depois do Merge, a situação aqui vira "publicado", com a data. Com o J-25 (Search Console), dá para ver as pesquisas que
    trazem gente a cada guia.
 
-Mais detalhes em [mapa/site.md](../mapa/site.md), seção "Guias". Para escrever, veja o `guias/_fonte/LEIA-ME.md` do `rxsync`.
+A pesquisa por trás da lista (o que o Google premia, o que as clínicas pesquisam, o que evitar) é a P14 do [`plano.md`](plano.md). Mais detalhes em [mapa/site.md](../mapa/site.md), seção "Guias". Para escrever, veja o `guias/_fonte/LEIA-ME.md` do `rxsync`.
 
 ## Regras de todo guia
 - Uma pesquisa-alvo por guia; a resposta curta no começo; o texto curto, com as palavras da recepção.
