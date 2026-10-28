@@ -2493,11 +2493,11 @@
       "name": "Levar ao Reservio (12)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1,
+      "onError": "continueRegularOutput",
       "position": [
         1008,
         400
       ],
-      "onError": "continueRegularOutput",
       "parameters": {
         "source": "database",
         "workflowId": {

@@ -453,22 +453,22 @@
       "name": "Ler integração (assistente)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "alwaysOutputData": true,
       "position": [
         224,
         1600
       ],
-      "alwaysOutputData": true,
-      "credentials": {
-        "postgres": {
-          "id": "y4Xsufqpm5xfLr96",
-          "name": "Postgres RXSync"
-        }
-      },
       "parameters": {
         "operation": "executeQuery",
         "query": "-- Pedido da assistente (workflow 10, DEC-173). A clínica, a conversa e o telefone vêm do 10 (do cadastro e do Webhook do\n-- Chatwoot), nunca da IA; aqui só a clínica ativa com o Reservio. O token é decifrado só aqui dentro. Junto: as regras da\n-- agenda da clínica (antecedência, limite de dias, feriados em que ela não atende), o que a RXSync ocupa e o Reservio não\n-- sabe (bloqueios e consultas que ainda não estão lá) e as consultas futuras desta pessoa (desta conversa ou deste\n-- WhatsApp, DDD + 8), para remarcar.\nWITH c AS (\n  SELECT k.* FROM cadastro k WHERE k.cliente_id = $1::text AND upper(btrim(k.ativo)) = 'SIM' ORDER BY k.row_number LIMIT 1\n), tz AS (SELECT COALESCE((SELECT name FROM pg_timezone_names WHERE name = (SELECT fuso_horario FROM c)), 'America/Sao_Paulo') AS v)\nSELECT i.cliente_id, i.plataforma, i.business_id, i.recurso_id, i.opcoes, i.servicos_ia, i.status,\n       pgp_sym_decrypt(i.token_cripto, s.valor) AS token,\n       rx_reservio_estado($1::text) AS estado,\n       (SELECT v FROM tz) AS fuso,\n       upper(btrim(COALESCE((SELECT func_agendamento FROM c), 'SIM'))) = 'SIM' AS agendamento,\n       COALESCE(NULLIF(regexp_replace(COALESCE((SELECT antecedencia_minima_h FROM c)::text, ''), '\\D', '', 'g'), '')::int, 0) AS antecedencia_h,\n       COALESCE(NULLIF(regexp_replace(COALESCE((SELECT janela_agendamento_dias FROM c)::text, ''), '\\D', '', 'g'), '')::int, 60) AS janela_dias,\n       CASE WHEN upper(btrim(COALESCE((SELECT func_feriados FROM c), 'SIM'))) = 'SIM' THEN\n         (SELECT COALESCE(json_agg(to_char(d::date, 'YYYY-MM-DD')), '[]'::json) FROM generate_series((now() AT TIME ZONE (SELECT v FROM tz))::date, (now() AT TIME ZONE (SELECT v FROM tz))::date + 400, interval '1 day') d\n           WHERE feriado_nome($1::text, d::date) IS NOT NULL)\n       ELSE '[]'::json END AS feriados,\n       (SELECT COALESCE(json_agg(json_build_object('id', a.id, 'inicio', a.inicio, 'fim', a.fim, 'recurso', a.externo_recurso_id)), '[]'::json)\n          FROM agendamentos a WHERE a.cliente_id = $1::text AND a.status = 'confirmado' AND a.externo_id IS NULL\n           AND a.fim > now() AND a.inicio < now() + interval '400 days') AS ocupadas,\n       (SELECT COALESCE(json_agg(json_build_object('id', a.id, 'inicio', a.inicio, 'fim', a.fim, 'servico', a.servico, 'externo_id', a.externo_id, 'nome', a.nome_paciente, 'telefone', a.telefone_paciente,\n                 'externo_servico_id', a.externo_servico_id, 'externo_recurso_id', a.externo_recurso_id, 'externo_inicio', a.externo_inicio, 'externo_fim', a.externo_fim) ORDER BY a.inicio), '[]'::json)\n          FROM agendamentos a WHERE a.cliente_id = $1::text AND a.status = 'confirmado' AND COALESCE(a.servico, '') <> 'BLOQUEIO' AND a.inicio > now()\n           AND (a.conversa_id = NULLIF(regexp_replace($2::text, '\\D', '', 'g'), '')::bigint\n                OR (rx_tel_chave($3::text) IS NOT NULL AND rx_tel_chave(a.telefone_paciente) = rx_tel_chave($3::text)))) AS consultas_pessoa\nFROM config_segredos s\nJOIN integracoes_agenda i ON i.cliente_id = $1::text AND i.ativo AND i.token_cripto IS NOT NULL\nWHERE s.nome = 'chave_integracao' AND EXISTS (SELECT 1 FROM c);\n",
         "options": {
           "queryReplacement": "={{ [ String((($('Webhook (assistente)').first().json.body || {}).cliente_id) || ''), String((($('Webhook (assistente)').first().json.body || {}).conversa_id) || ''), String((($('Webhook (assistente)').first().json.body || {}).telefone) || '') ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
         }
       }
     },
@@ -494,17 +494,17 @@
         672,
         1600
       ],
-      "credentials": {
-        "postgres": {
-          "id": "y4Xsufqpm5xfLr96",
-          "name": "Postgres RXSync"
-        }
-      },
       "parameters": {
         "operation": "executeQuery",
         "query": "{{ $json.query }}",
         "options": {
           "queryReplacement": "={{ $json.params }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
         }
       }
     },
@@ -636,22 +636,22 @@
       "name": "Ler integração (24)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "alwaysOutputData": true,
       "position": [
         224,
         2100
       ],
-      "alwaysOutputData": true,
-      "credentials": {
-        "postgres": {
-          "id": "y4Xsufqpm5xfLr96",
-          "name": "Postgres RXSync"
-        }
-      },
       "parameters": {
         "operation": "executeQuery",
         "query": "-- Pedido do workflow 24 (painel, assistente de gestão e API, DEC-173): a consulta que acabou de ser criada, mudada ou\n-- cancelada na RXSync e a integração da clínica (o token é decifrado só aqui dentro). A clínica e a consulta vêm do 24,\n-- que já conferiu a sessão; aqui só a consulta desta clínica.\nSELECT i.cliente_id, i.plataforma, i.business_id, i.recurso_id, i.opcoes, i.servicos_ia, i.status, i.aviso_numero, i.aviso_instancia,\n       pgp_sym_decrypt(i.token_cripto, s.valor) AS token,\n       rx_reservio_estado($1::text) AS estado,\n       COALESCE((SELECT name FROM pg_timezone_names WHERE name = (SELECT k.fuso_horario FROM cadastro k WHERE k.cliente_id = $1::text ORDER BY k.row_number LIMIT 1)), 'America/Sao_Paulo') AS fuso,\n       (SELECT row_to_json(x) FROM (SELECT a.id, a.status, a.servico, a.nome_paciente, a.telefone_paciente, a.inicio, a.fim, a.criado_em, a.origem_externa,\n                 a.externo_id, a.externo_servico_id, a.externo_recurso_id, a.externo_inicio, a.externo_fim, a.externo_aviso\n          FROM agendamentos a WHERE a.cliente_id = $1::text AND a.id = NULLIF(regexp_replace($2::text, '\\D', '', 'g'), '')::bigint) x) AS consulta,\n       i.conectado_em,\n       -- O que a RXSync ocupa e o Reservio não sabe (bloqueios e consultas que ainda não estão lá), menos a própria consulta.\n       (SELECT COALESCE(json_agg(json_build_object('id', a.id, 'inicio', a.inicio, 'fim', a.fim, 'recurso', a.externo_recurso_id)), '[]'::json)\n          FROM agendamentos a WHERE a.cliente_id = $1::text AND a.status = 'confirmado' AND a.externo_id IS NULL\n           AND a.id <> COALESCE(NULLIF(regexp_replace($2::text, '\\D', '', 'g'), '')::bigint, 0)\n           AND a.fim > now() - interval '1 day' AND a.inicio < now() + interval '400 days') AS ocupadas\nFROM config_segredos s\nJOIN integracoes_agenda i ON i.cliente_id = $1::text AND i.ativo AND i.token_cripto IS NOT NULL\nWHERE s.nome = 'chave_integracao';\n",
         "options": {
           "queryReplacement": "={{ [ String($json.cliente_id || ''), String($json.id || '') ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
         }
       }
     },
@@ -677,17 +677,17 @@
         672,
         2100
       ],
-      "credentials": {
-        "postgres": {
-          "id": "y4Xsufqpm5xfLr96",
-          "name": "Postgres RXSync"
-        }
-      },
       "parameters": {
         "operation": "executeQuery",
         "query": "{{ $json.query }}",
         "options": {
           "queryReplacement": "={{ $json.params }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
         }
       }
     },
