@@ -2386,12 +2386,12 @@
       "name": "Ler mensagens no Chatwoot",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         896,
         1504
       ],
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true,
       "parameters": {
         "url": "=https://app.rxsync.com.br/api/v1/accounts/{{ $json.data.conta_id }}/conversations/{{ $json.data.conversa_id }}/messages",
         "authentication": "genericCredentialType",
