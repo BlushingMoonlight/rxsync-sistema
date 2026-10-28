@@ -1,0 +1,62 @@
+# Guias do site: lista de trabalho
+
+A seção Guias do site (`rxsync.com.br/guias/`) foi instalada sem nenhum texto de guia (DEC-172). Os textos vêm depois,
+**um PR por guia**, no `rxsync`. Esta página é a lista de trabalho: o que escrever, para qual pesquisa, em qual endereço e
+em que situação está.
+
+## Como um guia nasce
+1. O assunto sai da lista abaixo. Antes de escrever, confira a pesquisa-alvo e as fontes.
+2. O texto vai num PR no `rxsync`, em `guias/_fonte/<endereço>.md`, com `rascunho: sim`. O Jean confere pelo endereço
+   `rxsync.com.br/guias/<endereço>/`, que fica fora do Google (noindex).
+3. Para publicar, o mesmo PR, ou outro, troca para `rascunho: não` e roda `node scripts/guias_montar.mjs`. No primeiro guia
+   publicado, saem o guia de exemplo (`guias/_fonte/exemplo.md`) e entram a página Guias e o link "Guias" no menu e no
+   rodapé do site.
+4. Depois do Merge, a situação aqui vira "publicado", com a data. Com o J-25 (Search Console), dá para ver as pesquisas que
+   trazem gente a cada guia.
+
+A pesquisa por trás da lista (o que o Google premia, o que as clínicas pesquisam, o que evitar) é a P14 do [`plano.md`](plano.md). Mais detalhes em [mapa/site.md](../mapa/site.md), seção "Guias". Para escrever, veja o `guias/_fonte/LEIA-ME.md` do `rxsync`.
+
+## Regras de todo guia
+- Uma pesquisa-alvo por guia; a resposta curta no começo; o texto curto, com as palavras da recepção.
+- **Todo número com fonte** no mesmo trecho; o `verificar_site.mjs` confere.
+- **Não prometer:** nada de "melhor", "garante" e "100%" (o `verificar_site.mjs` confere); nada que o código não cumpre.
+- **Nunca diagnosticar nem orientar tratamento**; o guia é sobre o atendimento e a organização da clínica.
+- **Endereço publicado nunca muda.** Para trocar o assunto, escreva outro guia.
+- "Revisado em" a cada 6 meses (com mais que isso, o `verificar_site.mjs` avisa).
+
+## Os 12 assuntos
+
+Temas: **Atendimento** (`atendimento`), **Agenda e faltas** (`agenda`), **Regras e dados** (`regras`).
+
+| # | Assunto | Pesquisa-alvo | Endereço planejado | Tema | Situação |
+|---|---|---|---|---|---|
+| 1 | O paciente que chama no WhatsApp e não é respondido | paciente não respondido no WhatsApp da clínica | `/guias/paciente-sem-resposta-whatsapp/` | atendimento | planejado |
+| 2 | Como reduzir faltas no consultório | como reduzir faltas no consultório | `/guias/reduzir-faltas-consultorio/` | agenda | planejado |
+| 3 | IA no WhatsApp da clínica e as regras do CFM | inteligência artificial no WhatsApp da clínica CFM | `/guias/ia-whatsapp-clinica-cfm/` | regras | planejado |
+| 4 | Separar o WhatsApp pessoal do médico do WhatsApp da clínica | separar WhatsApp pessoal do médico e da clínica | `/guias/whatsapp-pessoal-e-da-clinica/` | atendimento | planejado |
+| 5 | Agendamento pelo WhatsApp | agendamento de consultas pelo WhatsApp | `/guias/agendamento-pelo-whatsapp/` | agenda | planejado |
+| 6 | Mensagens prontas para a recepção | mensagens prontas para recepção de clínica | `/guias/mensagens-prontas-recepcao/` | atendimento | planejado |
+| 7 | Secretária virtual: IA ou pessoa remota? | secretária virtual para consultório | `/guias/secretaria-virtual-ia-ou-remota/` | atendimento | planejado |
+| 8 | Pacientes que mandam áudio | paciente manda áudio no WhatsApp da clínica | `/guias/paciente-manda-audio/` | atendimento | planejado |
+| 9 | LGPD e dados de pacientes no WhatsApp da recepção | LGPD WhatsApp clínica dados de pacientes | `/guias/lgpd-whatsapp-recepcao/` | regras | planejado |
+| 10 | Calculadora de faltas e mensagens sem resposta | calcular prejuízo de faltas no consultório | `/guias/calculadora-faltas/` | agenda | planejado |
+| 11 | Lista de espera e encaixe | lista de espera de consultas e encaixe | `/guias/lista-de-espera-e-encaixe/` | agenda | planejado |
+| 12 | Como escolher um sistema de atendimento pelo WhatsApp | sistema de atendimento pelo WhatsApp para clínica | `/guias/escolher-sistema-atendimento-whatsapp/` | atendimento | planejado |
+
+Observações:
+- O endereço é o planejado. Ele só fica fixo quando o guia é publicado; até lá, pode mudar no PR do guia.
+- A **calculadora (10)** é um guia como os outros: uma tabela com a conta à mostra e a fonte de cada número. Uma
+  calculadora que faz a conta sozinha pediria JavaScript, e os guias não têm nenhum (DEC-172). Isso fica para outra
+  decisão, se o Jean quiser.
+- A **origem do clique** de cada guia é `guia_<endereço>`, cortada em 30 letras, que é o que o cadastro aceita (S15).
+  Endereços com até 25 letras ficam inteiros na Central (Análise › Crescimento); os mais longos aparecem cortados, e o
+  montador recusa dois guias com a mesma origem.
+
+## Assuntos a evitar
+- **WhatsApp oficial ou não oficial** (API oficial, coexistência, risco de bloqueio): é uma decisão de produto (DEC-029) e
+  um tema que muda com a Meta. O site já diz o risco como os Termos (10.2); os guias não entram nisso.
+- **Qualquer assunto clínico:** sintomas, tratamento, remédios, doses, triagem de saúde. A IA da RXSync nunca diagnostica
+  nem prescreve, e os guias seguem a mesma regra.
+
+## Histórico
+- 28/10/2026: seção instalada sem texto (DEC-172); os 12 assuntos planejados.

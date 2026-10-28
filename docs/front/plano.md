@@ -1972,6 +1972,45 @@ Os textos das mensagens são do servidor: vão para a Issue do servidor, fora do
 9. Convites de retorno e reativação contam no limite de marketing; lembretes não.
 10. Dizer que é IA numa frase curta e oferecer uma pessoa.
 
+
+# P14 · Guias do site: conteúdo e SEO
+
+Feita em 27/10/2026, no chat do Jean (documento "Guias da RXSync: pesquisa de conteúdo e SEO", no claude.ai dele). Alimenta a seção Guias do site (DEC-172) e a lista de trabalho em [`docs/front/guias.md`](guias.md). **Guias por dúvida real de clínica, poucos e muito bons, publicados aos poucos. Nada de página em escala:** o Google pune "muitas páginas feitas principalmente para manipular a busca", feitas à mão ou por IA, e a punição pega o site inteiro.
+
+## O que o Google premia e pune (2026)
+
+- **Premia** a página feita para a pessoa: experiência própria, completa, que resolve sem a pessoa precisar procurar de novo ([Google](https://developers.google.com/search/docs/fundamentals/creating-helpful-content)).
+- **Pune** o conteúdo em escala, desde março de 2024 ([PPC Land](https://ppc.land/scaled-content-abuse/)). Em 2026 apertou: agências relatam quedas de 30% a 80% em sites com muitas páginas de IA ou de modelo depois da atualização de março ([Digital Applied](https://www.digitalapplied.com/blog/scaled-content-abuse-google-march-update-ai-pages-decimated)); na de agosto, um site com 85% de páginas programáticas caiu no domínio inteiro ([GSQI](https://gsqi.com/marketing-blog/august-2026-google-spam-update-case-studies/)). Os números são de agências, não do Google.
+- **Saúde pede mais cuidado:** experiência própria e autor identificável ([iPullRank](https://ipullrank.com/eeat-ymyl-ai-search)). A RXSync fica no que conhece (atendimento, agenda, WhatsApp, regras), nunca em orientação médica.
+
+## Busca com IA
+
+- Quando aparece o resumo de IA, o clique cai de cerca de 61% para 51%; "como fazer" e comparação seguram melhor (63% a 65%) que definição (44%) ([Indexed](https://www.joinindexed.com/studies/ctr-study-2026), 50 pesquisas).
+- O ChatGPT citou o site do próprio fornecedor só 11,6% das vezes; o resto veio de blogs, listas e comparativos. As páginas citadas tinham lista, tabela de comparação e perguntas frequentes ([estudo DerivateX](https://norfolkdailynews.com/online_features/press_releases/study-chatgpt-cites-a-recommended-saas-tools-own-site-just-12-of-the-time/article_65f306ad-3a9b-5658-86b7-a8c5668c5a83.html)). Ser citado fora do site (listas de software, imprensa de SC, ACATE) pesa tanto quanto os guias. Os dois estudos são de quem vende SEO.
+
+## O que a Contabilizei fez
+
+Não fez uma página por serviço: guias para as dúvidas de quem tem empresa, seções por profissão, tabelas de consulta e calculadoras ([Blog da Contabilizei](https://www.contabilizei.com.br/contabilidade-online/)). Para a RXSync: guias por dúvida, seções por tipo de clínica só quando houver o que dizer, e a calculadora da página inicial como página própria.
+
+## O que as clínicas pesquisam e onde há espaço
+
+- **O maior desafio das clínicas é atrair paciente novo (33%)**, não as faltas (16%) ([Doctoralia, Panorama 2025](https://pro.doctoralia.com.br/blog/clinicas/desafios-das-clinicas-no-brasil)). 75% pagam anúncio e 85% usam o Instagram; 32% já usam IA e 40% pretendem ([Panorama 2026](https://medicinasa.com.br/doctoralia-panorana-2026/), conteúdo patrocinado).
+- 77% dos usuários falam com empresas pelo WhatsApp, e 47% dos que têm conta comercial agendam por ele; o áudio é o recurso mais usado (80%) ([Opinion Box 2026](https://blog.opinionbox.com/pesquisa-whatsapp-no-brasil/)).
+- 78% dos médicos usam IA; 37% se preocupam com os dados ([Afya e Conexa, 2026](https://oimparcial.com.br/noticias/2026/06/uso-de-inteligencia-artificial-cresce-na-saude-e-ja-faz-parte-da-rotina-de-78-dos-medicos-brasileiros/)).
+- No Ceará, lembretes pelo WhatsApp baixaram as faltas da rede estadual de 35,5% para 23,2% ([O Povo](https://www.opovo.com.br/noticias/ceara/2025/12/02/faltas-de-pacientes-a-consultas-em-hospitais-do-ceara-caem-12-apos-lembretes-por-whatsapp.html); rede pública, não consultório).
+- Médicos relatam mensagens de madrugada no WhatsApp pessoal e esgotamento ([Diário do Pará](https://diariodopara.com.br/dr-responde/whatsapp-vira-o-mais-novo-pesadelo-dos-medicos)); o CFM permite o WhatsApp com sigilo e sem substituir a consulta ([Parecer CFM 14/2017](https://sistemas.cfm.org.br/normas/arquivos/pareceres/BR/2017/14_2017.pdf)).
+- Quem aparece hoje: nas pesquisas gerais, nomes grandes (Afya, Zenvia, Digisac); em "agendamento pelo WhatsApp", o guia mais visível é traduzido do México, sem CFM e com preços em dólar; sobre a Resolução CFM 2.454/2026, só escritórios e notícias. Ninguém explica o que muda no WhatsApp da clínica.
+
+## Os assuntos
+
+Lote 1 e lote 2: os 12 de [`docs/front/guias.md`](guias.md), nessa ordem. Por especialidade (dentistas, psicólogos, pediatras), só com conteúdo diferente de verdade e as regras de cada conselho. **Evitar:** WhatsApp oficial ou não oficial (concorrentes usam o tema contra quem não usa a conexão oficial, caso da RXSync; [exemplo](https://medicinasa.com.br/consulta-whatsapp)) e qualquer assunto clínico. Mais tarde, com mais clínicas, um estudo com números agregados e anônimos seria o conteúdo mais forte (cuidado com a LGPD).
+
+## Formato e ritmo
+
+- Molde: título com a pergunta; "revisado em" visível; resposta curta de 2 ou 3 frases logo no início; índice; seções curtas com passo a passo, telas da demonstração e tabela; a RXSync no meio do texto, onde resolve; 3 a 6 perguntas frequentes; chamada "Testar 7 dias grátis, sem cartão"; guias relacionados dentro do texto; assinatura "Equipe RXSync" ([Powered by Search](https://www.poweredbysearch.com/blog/b2b-saas-blog-design/)).
+- Regras de texto: Resolução CFM 2.336/2023 (pode explicar como marcar, horários e valores; não pode prometer resultado), as frases da P9, número só com fonte (DEC-111); os guias de CFM e LGPD dizem que não são parecer jurídico. Conferir a situação da Resolução 2.454/2026 antes de escrever sobre ela (há notícias de contestação por entidades de saúde).
+- Ritmo: Search Console antes (J-25); lote 1 em cerca de 2 guias por semana; meses 2 e 3, melhorar os que quase aparecem antes de escrever novos; todo mês, as mesmas 5 perguntas ao ChatGPT, Gemini e Perplexity; revisão de cada guia a cada 6 meses. A indexação leva cerca de uma semana ([AIOSEO](https://aioseo.com/pt-br/docs/how-long-does-it-take-for-my-content-to-appear-on-google/)); aparecer bem leva meses.
+
 ---
 
 # Pesquisas
@@ -1994,6 +2033,8 @@ Os textos das mensagens são do servidor: vão para a Issue do servidor, fora do
 | P12 | Design: regras para cada tela · feita em 25/10 no Claude Code; subaba "P12 · Regras de design" (cores finais, Âncora, ondas, componentes) | junta P1 e P2 com o Âncora; vale para todas as ondas |
 
 **P13 · Organização e disposição de cada tela** · feita em 25/10; subaba "P13 · Organização das telas". Alimenta a aba Telas: confirmou os moldes, acrescentou o oitavo (Folha) e as regras de disposição.
+
+**P14 · Guias do site: conteúdo e SEO** · feita em 27/10, no chat do Jean (seção "P14" acima). Alimenta a seção Guias do site (DEC-172) e o [`docs/front/guias.md`](guias.md).
 
 As pesquisas foram cruzadas umas com as outras (a P6 e a P9 mudaram a P7; a P9 mudou a P11; a P12 corrigiu as cores da P2; a P13 corrigiu os moldes da aba Telas). Quando duas discordam, vale a mais nova, e a decisão está anotada na subaba dela.
 
