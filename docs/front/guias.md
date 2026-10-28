@@ -30,12 +30,12 @@ Temas: **Atendimento** (`atendimento`), **Agenda e faltas** (`agenda`), **Regras
 
 | # | Assunto | Pesquisa-alvo | Endereço planejado | Tema | Situação |
 |---|---|---|---|---|---|
-| 1 | O paciente que chama no WhatsApp e não é respondido | paciente não respondido no WhatsApp da clínica | `/guias/paciente-sem-resposta-whatsapp/` | atendimento | planejado |
-| 2 | Como reduzir faltas no consultório | como reduzir faltas no consultório | `/guias/reduzir-faltas-consultorio/` | agenda | planejado |
-| 3 | IA no WhatsApp da clínica e as regras do CFM | inteligência artificial no WhatsApp da clínica CFM | `/guias/ia-whatsapp-clinica-cfm/` | regras | planejado |
-| 4 | Separar o WhatsApp pessoal do médico do WhatsApp da clínica | separar WhatsApp pessoal do médico e da clínica | `/guias/whatsapp-pessoal-e-da-clinica/` | atendimento | planejado |
-| 5 | Agendamento pelo WhatsApp | agendamento de consultas pelo WhatsApp | `/guias/agendamento-pelo-whatsapp/` | agenda | planejado |
-| 6 | Mensagens prontas para a recepção | mensagens prontas para recepção de clínica | `/guias/mensagens-prontas-recepcao/` | atendimento | planejado |
+| 1 | O paciente que chama no WhatsApp e não é respondido | paciente não respondido no WhatsApp da clínica | `/guias/paciente-sem-resposta-whatsapp/` | atendimento | em PR `rxsync` #95 |
+| 2 | Como reduzir faltas no consultório | como reduzir faltas no consultório | `/guias/reduzir-faltas-consultorio/` | agenda | em PR `rxsync` #96 |
+| 3 | IA no WhatsApp da clínica e as regras do CFM | inteligência artificial no WhatsApp da clínica CFM | `/guias/ia-whatsapp-clinica-cfm/` | regras | em PR `rxsync` #97 |
+| 4 | Separar o WhatsApp pessoal do médico do WhatsApp da clínica | separar WhatsApp pessoal do médico e da clínica | `/guias/whatsapp-pessoal-e-da-clinica/` | atendimento | em PR `rxsync` #98 |
+| 5 | Agendamento pelo WhatsApp | agendamento de consultas pelo WhatsApp | `/guias/agendamento-pelo-whatsapp/` | agenda | em PR `rxsync` #99 |
+| 6 | Mensagens prontas para a recepção | mensagens prontas para recepção de clínica | `/guias/mensagens-prontas-recepcao/` | atendimento | em PR `rxsync` #100 |
 | 7 | Secretária virtual: IA ou pessoa remota? | secretária virtual para consultório | `/guias/secretaria-virtual-ia-ou-remota/` | atendimento | planejado |
 | 8 | Pacientes que mandam áudio | paciente manda áudio no WhatsApp da clínica | `/guias/paciente-manda-audio/` | atendimento | planejado |
 | 9 | LGPD e dados de pacientes no WhatsApp da recepção | LGPD WhatsApp clínica dados de pacientes | `/guias/lgpd-whatsapp-recepcao/` | regras | planejado |
@@ -60,4 +60,4 @@ Observações:
 
 ## Histórico
 - 28/10/2026: seção instalada sem texto (DEC-172); os 12 assuntos planejados.
-- 28/10/2026: fontes do lote 1 (guias 1 a 6) em [guias-fontes.md](guias-fontes.md).
+- 28/10/2026: fontes do lote 1 (guias 1 a 6) em [guias-fontes.md](guias-fontes.md); os 6 guias em PR no `rxsync` (#95 a #100, nessa ordem de Merge), com `rascunho: não`. O guia de exemplo sai com o #95, que também liga a página Guias e o link "Guias". Depois do Merge, a situação de cada um vira "publicado em 28/10/2026" e os endereços ficam fixos.
