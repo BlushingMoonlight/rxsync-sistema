@@ -1,0 +1,23 @@
+{
+  "_sobre": "Workflow 12, painel (R-08): com o token recusado, a tela mostra o aviso para conectar de novo. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET status = 'token_recusado' WHERE cliente_id = 'rsv-cli'\")",
+  "inicio": "Webhook (painel)",
+  "itens": [
+    {
+      "body": {
+        "acao": "status",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "ate": "Executar ação",
+  "_espera": [
+    "\"token_recusado\":true"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+  }
+}

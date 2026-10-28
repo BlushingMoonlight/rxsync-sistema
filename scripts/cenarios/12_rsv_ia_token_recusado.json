@@ -1,0 +1,42 @@
+{
+  "_sobre": "Workflow 12, assistente (R-08): o Reservio recusou o token: a integração pausa (status token_recusado, o painel avisa), o Telegram é avisado uma vez, e a assistente não marca: passa para a equipe. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "inicio": "Webhook (assistente)",
+  "itens": [
+    {
+      "body": {
+        "cliente_id": "rsv-cli",
+        "conversa_id": "9810",
+        "conta_id": "1",
+        "telefone": "+55 48 97777-6666",
+        "acao": "horarios",
+        "servico_id": "s30",
+        "data_inicio": "2027-09-14",
+        "data_fim": "2027-09-14"
+      },
+      "headers": {}
+    }
+  ],
+  "http": {
+    "GET /v2/businesses/b1/availability/booking-slots?filter[from]=2027-09-14T00%3A00%3A00Z&filter[to]=2027-09-15T23%3A59%3A59Z&filter[serviceId]=s30": {
+      "statusCode": 401,
+      "body": {
+        "errors": [
+          {
+            "detail": "Unauthorized"
+          }
+        ]
+      }
+    }
+  },
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "_depois_sql": "SELECT status FROM integracoes_agenda WHERE cliente_id = 'rsv-cli'",
+  "_espera": [
+    "\"status\":\"token_recusado\"",
+    "acionar_equipe",
+    "o Reservio recusou o token"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+  }
+}

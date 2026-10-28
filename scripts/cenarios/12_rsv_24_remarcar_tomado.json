@@ -1,0 +1,55 @@
+{
+  "_sobre": "Workflow 12 chamado pelo 24 (R-04): o novo horário não está livre no Reservio: a consulta volta ao horário que está no Reservio, e o painel diz por quê. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE agendamentos SET inicio = '2027-09-14T14:05:00Z', fim = '2027-09-14T14:45:00Z' WHERE id = 9901\")",
+  "inicio": "Quando chamado pelo 24",
+  "itens": [
+    {
+      "acao": "agenda_editar",
+      "cliente_id": "rsv-cli",
+      "id": "9901",
+      "origem": "painel",
+      "servico_id": "",
+      "recurso_id": ""
+    }
+  ],
+  "ate": "Resposta ao 24",
+  "http": {
+    "GET /v2/businesses/b1/availability/booking-slots?filter[from]=2027-09-14T00%3A00%3A00Z&filter[to]=2027-09-15T23%3A59%3A59Z&filter[serviceId]=s40&filter[resourceId]=r1": {
+      "statusCode": 200,
+      "body": {
+        "meta": {
+          "total": 1
+        },
+        "links": {
+          "next": null
+        },
+        "data": [
+          {
+            "type": "timeSlot",
+            "id": "t-r1-15:00",
+            "attributes": {
+              "start": "2027-09-14T15:00:00-03:00",
+              "end": "2027-09-14T15:40:00-03:00"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "_depois_sql": "SELECT to_char(inicio AT TIME ZONE 'America/Sao_Paulo', 'HH24:MI') AS hora FROM agendamentos WHERE id = 9901",
+  "_espera": [
+    "\"erro\":\"reservio\"",
+    "continua no horário de antes",
+    "\"hora\":\"09:00\""
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 12 (DEC-134): o paciente cancelou pelo WhatsApp e a clínica não tem WhatsApp de alertas. O aviso no Telegram diz só a clínica e o número da consulta, sem o nome nem o horário do paciente (S-01, #158). (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"INSERT INTO integracoes_agenda (cliente_id, plataforma, token_cripto, business_id, importar_horarios) VALUES ('pag-ess', 'reservio', pgp_sym_encrypt('tok', (SELECT valor FROM config_segredos WHERE nome = 'chave_integracao')), 'b1', false); UPDATE cadastro SET func_reservio = 'SIM' WHERE cliente_id = 'pag-ess'; INSERT INTO painel_usuarios (cliente_id, email, senha_hash) VALUES ('pag-ess', 'ess@clinica.test', 'x'); INSERT INTO painel_sessoes (token_hash, usuario_id, cliente_id, expira_em) SELECT rx_central_sha(repeat('ab', 32)), id, cliente_id, now() + interval '8 hours' FROM painel_usuarios WHERE cliente_id = 'pag-ess'; SELECT 1\")",
+  "_sobre": "Workflow 12 (DEC-134): o paciente cancelou pelo WhatsApp e a clínica não tem WhatsApp de alertas. Desde o DEC-173 o cancelamento vira pendência (R-05) e o aviso sai na rodada seguinte: no Telegram, só a clínica, o tipo e o número da pendência, sem o nome nem o horário do paciente (S-01, #158). (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"INSERT INTO integracoes_agenda (cliente_id, plataforma, token_cripto, business_id, importar_horarios) VALUES ('pag-ess', 'reservio', pgp_sym_encrypt('tok', (SELECT valor FROM config_segredos WHERE nome = 'chave_integracao')), 'b1', false); UPDATE cadastro SET func_reservio = 'SIM' WHERE cliente_id = 'pag-ess'; INSERT INTO painel_usuarios (cliente_id, email, senha_hash) VALUES ('pag-ess', 'ess@clinica.test', 'x'); INSERT INTO painel_sessoes (token_hash, usuario_id, cliente_id, expira_em) SELECT rx_central_sha(repeat('ab', 32)), id, cliente_id, now() + interval '8 hours' FROM painel_usuarios WHERE cliente_id = 'pag-ess'; SELECT 1\")",
   "inicio": "Sincronizar",
   "itens": [
     {
@@ -12,7 +12,8 @@
       "cancelar": "[{\"id\": 77, \"nome_paciente\": \"Ana Teste\", \"telefone_paciente\": \"5548999991111\", \"inicio\": \"2026-12-01T13:00:00Z\"}]",
       "ordem": "-updatedAt",
       "status": "ok",
-      "servico_id": "s1"
+      "servico_id": "s1",
+      "pendencias": "[{\"id\": 5, \"tipo\": \"cancelar\", \"inicio\": \"2026-12-01T13:00:00Z\", \"quem\": \"paciente\", \"nome\": \"Ana Teste\"}]"
     }
   ],
   "http": {
@@ -68,7 +69,8 @@
   },
   "ate": "Sincronizar",
   "_espera": [
-    "a clínica precisa cancelar no Reservio a consulta nº 77"
+    "a clínica precisa fazer à mão no Reservio (cancelar, pendência nº 5)",
+    "\"cancelamentos\":1"
   ],
   "_nao_espera": [
     "Ana Teste",

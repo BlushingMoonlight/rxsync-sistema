@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-173**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-174**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -50,9 +50,9 @@ correspondente.
 | [DEC-018](#dec-018) | Regras de construção do workflow 10 | vigente (completada pelas DEC-122 e DEC-123) | — |
 | [DEC-019](#dec-019) | Qual credencial do Chatwoot envia cada mensagem | vigente | E8 |
 | [DEC-020](#dec-020) | Clínica de teste interna dentro da produção | vigente | — |
-| [DEC-021](#dec-021) | Item 27 (Reservio por médico) fora do Projeto 1 | vigente | P1 e P5 (pequenos) |
+| [DEC-021](#dec-021) | Item 27 (Reservio por médico) fora do Projeto 1 | vigente (a ocupação por profissional do Reservio entrou pela DEC-173) | P1 e P5 (pequenos) |
 | [DEC-103](#dec-103) | Botão "Agenda por médico": o modo médicos só liga com ele; quem já usava foi ligado | vigente | #77 |
-| [DEC-104](#dec-104) | A IA dos pacientes remarca a mesma consulta (remarcar_agendamento) | vigente (completada pela DEC-122) | #85 |
+| [DEC-104](#dec-104) | A IA dos pacientes remarca a mesma consulta (remarcar_agendamento) | vigente (completada pela DEC-122; com o Reservio, substituída em parte pela DEC-173) | #85 |
 | [DEC-122](#dec-122) | IA da agenda: só a própria consulta, as regras da grade no banco; SQL novo falha rápido (lock_timeout) | vigente | #155 |
 | [DEC-123](#dec-123) | Aviso à equipe que não saiu, uma retomada por mensagem, lembrete com 3 tentativas e a mesma regra do "parar" | vigente | #156 |
 | **Relacionamento (Lote 6)** | | | |
@@ -104,7 +104,7 @@ correspondente.
 | [DEC-137](#dec-137) | Painel: o fim do link antigo (`?t=`) por uma chave na Central, `painel_link_antigo` | substituída em parte por DEC-159 (o `?t=` é excluído de vez, sem desligar a chave; corrigida pela DEC-148) | #139 |
 | [DEC-138](#dec-138) | `/email-recebido` (41): a assinatura do Resend conferida no banco, como a do Chatwoot | vigente (o `recusar` foi abandonado pela DEC-160; fica em `observar`) | #71 |
 | [DEC-139](#dec-139) | Clientes e painel: um aviso por formulário e go-live, e-mails que falham avisam, e-mail e telefones conferidos, IP pelo proxy e limites com trava | vigente | #160 |
-| [DEC-140](#dec-140) | Regras repetidas: nome com acento continua (P5), intervalo de 90 s num lugar só e as cópias conferidas pelo `verificar.mjs` | vigente | #82 |
+| [DEC-140](#dec-140) | Regras repetidas: nome com acento continua (P5), intervalo de 90 s num lugar só e as cópias conferidas pelo `verificar.mjs` | vigente (o código do 12 em quatro nós desde a DEC-173) | #82 |
 | [DEC-141](#dec-141) | Publicação: o último commit publicado com sucesso no banco e só os SQL que faltam | vigente | #144 |
 | [DEC-142](#dec-142) | Miúdos: o 10 segue com o banco fora na assinatura, o "agora" fixo nos cenários do 25 e só a v6 dos Termos | vigente | #169 |
 | [DEC-143](#dec-143) | Política de Privacidade v18: o que muda (prospecção só na saúde, prazos novos, Telegram sem dados, fornecedores e só promessas com prova) e quando vale | vigente (completada pela DEC-144) | #158, #149, #99, #98, #101 |
@@ -207,6 +207,7 @@ correspondente.
 | [DEC-092](#dec-092) | Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31 | vigente | — |
 | [DEC-093](#dec-093) | Importação da agenda por planilha, no molde da DEC-040 | vigente (o ponto em aberto fechou na DEC-116) | — |
 | [DEC-116](#dec-116) | Reservio: a consulta importada fica ligada à reserva | vigente | — |
+| [DEC-173](#dec-173) | Reservio manda nos horários: serviços marcados pela clínica, horários e duração do Reservio na hora, reserva criada antes de confirmar, equipe pelo mesmo caminho, pendências para o que a API não faz | vigente | R-01 a R-14 (#220) |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -528,7 +529,7 @@ Onde foi parar cada código usado antes deste registro.
   - escopo do Projeto 1 versão 3 e um PR só de documentos no Enterprise (P5 dos "pequenos").
 - **Por quê:** o Dr. André não usa Reservio.
 - **Descartado:** fazer o item 27 agora.
-- **Situação:** vigente. Confirmada pelo Jean em 14/10/2026. O conflito vinha do corpo da #15, desatualizado, que
+- **Situação:** vigente (a ocupação por profissional do Reservio entrou pela DEC-173). Confirmada pelo Jean em 14/10/2026. O conflito vinha do corpo da #15, desatualizado, que
   ainda diz "27 Reservio por médico ⏸️ em espera (Dr. André)"; o comentário de 11/10 (21:04) e o
   `docs/projeto-1-gestao-inteligente.md` (versões 3 a 5) já diziam que ele saiu.
 - **Código antigo:** P1 e P5 (pequenos, 11/10).
@@ -2418,7 +2419,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Por quê:** cancelar e criar outra perdia o pagamento (só voltava pela herança de 30 minutos, DEC-091), gerava os
   avisos "cancelou" e "agendou" no lugar de "remarcou" e não zerava os lembretes.
 - **Descartado:** continuar com cancelar + criar; mexer no Reservio por aqui.
-- **Situação:** vigente (completada pela DEC-122: só a consulta desta conversa ou deste número, com as regras da grade no banco). A vaga do horário antigo não é oferecida à fila de espera (o 11 só oferece vaga de consulta
+- **Situação:** vigente (completada pela DEC-122: só a consulta desta conversa ou deste número, com as regras da grade no banco). Com o Reservio conectado, substituída em parte pela DEC-173: a assistente remarca pelo `remarcar_reservio` (reserva nova lá; a antiga vira pendência), e o `remarcar_agendamento` responde "reservio". A vaga do horário antigo não é oferecida à fila de espera (o 11 só oferece vaga de consulta
   cancelada), como já acontece quando a equipe muda o horário pelo painel.
 - **Código antigo:** #85.
 - **Origem:** decisão do Jean de 18/10/2026 (#85).
@@ -3315,7 +3316,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   conferidas.
 - **Descartado:** tirar o acento de tudo (mudaria quem já está cadastrado); um sub-workflow só para o adaptador (mais uma
   chamada a cada 2 minutos).
-- **Situação:** vigente.
+- **Situação:** vigente. Completada pela DEC-173: o código compartilhado do 12 fica igual em quatro nós ("Executar ação", "Sincronizar", "Agenda do Reservio" e "Levar ao Reservio").
 - **Código antigo:** P5 (decisão do `sql/026`).
 - **Origem:** #82; respostas do Jean de 22/10/2026 (pergunta 18). PR 1 de 22/10/2026.
 - **Mapa:** [atendimento](mapa/atendimento.md), [banco](mapa/banco.md), [clientes](mapa/clientes.md)
@@ -4111,6 +4112,66 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Origem:** pedido do Jean em 28/10/2026 (desenho aprovado: a página de guia, a página Guias e as 10 peças); "Guias da
   RXSync: pesquisa de conteúdo e SEO" (documento do Jean); índice da #89.
 - **Mapa:** [site](mapa/site.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-173
+**Reservio manda nos horários: serviços marcados pela clínica, horários e duração do Reservio na hora, reserva criada antes de confirmar, equipe pelo mesmo caminho, pendências para o que a API não faz**
+- **Data:** 28/10/2026.
+- **Decisão:** as 5 recomendações da #220, aceitas pelo Jean em 28/10/2026, e como a integração passa a funcionar.
+  1. **Serviços:** a assistente só oferece os serviços do Reservio que a clínica marcou na tela da integração (Agenda ›
+     Horários › Integração e planilhas › Reservio), cada um com um "quando usar" curto (até 200 letras) e a marca de
+     convênio. Os de convênio só aparecem depois que o paciente diz o convênio. Fica no banco (`integracoes_agenda.servicos_ia`,
+     `sql/078`). Some a escolha de "um serviço só" (a coluna `servico_id` antiga entrou na lista e não é mais usada).
+  2. **Escolha:** a assistente deduz o serviço pela conversa e confirma; se não der, pergunta o mínimo, uma coisa por vez
+     (online ou presencial, primeira vez ou retorno, particular ou convênio). Antes de confirmar, diz o serviço, o dia, a
+     hora e com quem.
+  3. **Equipe:** com o Reservio conectado, a equipe continua criando, remarcando, cancelando e bloqueando pelo painel, e o
+     assistente de gestão (workflow 13) e a API (26 a 28) também, pelo mesmo caminho (workflow 24 → workflow 12, "Quando
+     chamado pelo 24"). A Nova consulta pede ao Reservio os horários livres do serviço e mostra o profissional.
+  4. **Profissional:** com mais de um, a assistente oferece o primeiro horário livre de qualquer um e diz com quem é; só
+     pergunta ou filtra se o paciente citar um nome. A ocupação é por profissional: a consulta de um não bloqueia o outro.
+  5. **Conta de teste:** o teste é com uma conta do Reservio só para teste, nunca a de uma clínica. A clínica de teste
+     interna só conecta com a confirmação "esta conta do Reservio é só de teste" (`teste_confirmado_em`).
+  Como funciona, conferido na documentação da API v2 do Reservio em 28/10/2026:
+  - **Horários e duração vêm do Reservio, na hora** (`availability/booking-slots` por serviço e, se houver, por
+    profissional). A grade copiada e a duração das regras da RXSync não servem para isso. Da RXSync, valem só a
+    antecedência mínima, o limite de dias, os feriados em que a clínica não atende e o que a RXSync ocupa e o Reservio
+    ainda não sabe (bloqueios e consultas que ainda não estão lá).
+  - **Marcar** cria a reserva no Reservio (com o serviço, o profissional e o paciente como cliente: nome, telefone e, se
+    ele disser, e-mail) e só então a consulta entra na RXSync e é confirmada, com o início e o fim que o Reservio deu. Se o
+    Reservio recusar, a assistente oferece outro horário. O texto do briefing nunca vai ao Reservio.
+  - **O que a API não faz** (não há como mudar, cancelar nem bloquear uma reserva pela API): remarcar = reserva nova lá e
+    a mesma consulta muda aqui; a reserva antiga vira pendência "cancelar a reserva antiga". Cancelar e bloquear viram
+    pendência "cancelar" e "bloquear". As pendências (`integracao_pendencias`) aparecem na tela da integração, com "Já fiz
+    no Reservio", e vão para o WhatsApp de alertas da clínica (sem ele, para o Telegram da RXSync, sem dado do paciente).
+    O aviso diz quem fez a mudança de verdade (paciente, equipe, assistente de gestão, API ou sistema). A reserva que
+    volta cancelada do Reservio resolve a pendência sozinha.
+  - **Se o Reservio recusar o horário escolhido pela equipe**, a mudança é desfeita na RXSync (a consulta nova sai; a
+    remarcada volta ao horário que está no Reservio) e o painel mostra o motivo e os horários livres.
+  - **Sincronização de 2 em 2 minutos** (continua): traz o que é marcado direto no Reservio; a primeira leitura traz
+    todas as reservas, página por página, continuando de onde parou (`leitura_link`), até a última; depois, só o que
+    mudou (pela data de atualização, com 10 minutos de folga). Lança no Reservio o que entrou na RXSync por outro caminho
+    e ficou para trás (menos importação por planilha e bloqueio). A grade só é trocada com a leitura completa dos horários
+    de atendimento.
+  - **Token recusado** (401 ou 403, em qualquer chamada): a integração pausa (`status = token_recusado`), o painel pede
+    para conectar de novo, o Telegram é avisado uma vez, e nada mais vai ao Reservio até conectar de novo. A assistente
+    não marca: passa o pedido para a equipe. O mesmo vale sem nenhum serviço marcado.
+  - **Um negócio do Reservio, uma clínica:** o banco recusa ligar o mesmo negócio a duas clínicas
+    (`rx_integracao_negocio_unico`), e o painel explica antes. A clínica de teste que estava ligada ao negócio de outra
+    clínica foi desligada pelo `sql/078`.
+  - **Sem o Reservio conectado, nada muda** no que a assistente e o painel fazem.
+- **Por quê:** a auditoria de 27/10 (#220) achou consulta marcada duas vezes, horário diferente na RXSync e no Reservio
+  e conflito em quase toda consulta (R-01 a R-07), e dados de pacientes reais na clínica de teste (R-12). Com o Reservio
+  respondendo na hora, a assistente não promete horário que não existe lá.
+- **Descartado:** oferecer pela grade copiada e conferir depois (era o R-02); cancelar ou mudar a reserva pela API (a
+  documentação não tem); mandar o briefing ou o motivo da consulta ao Reservio (dado de saúde que lá não serve); a
+  assistente perguntar sempre o serviço e o profissional; deixar a equipe só pelo Reservio.
+- **Situação:** vigente. Substitui em parte a DEC-104 (com o Reservio, a remarcação é pelo `remarcar_reservio`) e
+  completa a DEC-140 (o código compartilhado do 12 agora em quatro nós), a DEC-116 e a DEC-021 (ocupação por profissional
+  do Reservio). Perguntas abertas sobre a documentação do Reservio (se a reserva aceita o profissional, limites de
+  chamadas, se a ordem por atualização vale) ficam na #220 e no roteiro da #168 (parte "Reservio com conta de teste").
+- **Código antigo:** R-01 a R-14 (#220).
+- **Origem:** #220 (decisões do Jean de 28/10/2026); #219 (R-13).
+- **Mapa:** [atendimento](mapa/atendimento.md), [painel-novo](mapa/painel-novo.md), [jornadas](mapa/jornadas.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
 
 ---
 

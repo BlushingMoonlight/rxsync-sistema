@@ -1,0 +1,60 @@
+{
+  "_sobre": "Workflow 12, assistente (decisão 4): com o nome do profissional citado pelo paciente, o pedido ao Reservio vai só com o profissional dele. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "inicio": "Webhook (assistente)",
+  "itens": [
+    {
+      "body": {
+        "cliente_id": "rsv-cli",
+        "conversa_id": "9810",
+        "conta_id": "1",
+        "telefone": "+55 48 97777-6666",
+        "acao": "horarios",
+        "servico_id": "s30",
+        "data_inicio": "2027-09-14",
+        "data_fim": "2027-09-14",
+        "profissional": "bruno"
+      },
+      "headers": {}
+    }
+  ],
+  "ate": "Gravar (assistente)",
+  "http": {
+    "GET /v2/businesses/b1/availability/booking-slots?filter[from]=2027-09-14T00%3A00%3A00Z&filter[to]=2027-09-15T23%3A59%3A59Z&filter[serviceId]=s30&filter[resourceId]=r2": {
+      "statusCode": 200,
+      "body": {
+        "meta": {
+          "total": 1
+        },
+        "links": {
+          "next": null
+        },
+        "data": [
+          {
+            "type": "timeSlot",
+            "id": "t-r2-09:40",
+            "attributes": {
+              "start": "2027-09-14T09:40:00-03:00",
+              "end": "2027-09-14T10:10:00-03:00"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r2"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "_espera": [
+    "filter[resourceId]=r2",
+    "Dr. Bruno Melo",
+    "\"ok\":true"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+  }
+}

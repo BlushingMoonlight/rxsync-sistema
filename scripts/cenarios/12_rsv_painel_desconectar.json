@@ -1,0 +1,26 @@
+{
+  "_sobre": "Workflow 12, painel: desconectar apaga o token, tira as consultas que vieram do Reservio e encerra as pendências abertas, avisando quantas eram. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"INSERT INTO integracao_pendencias (id, cliente_id, plataforma, tipo, agendamento_id, externo_id, inicio, fim, quem) VALUES (77, 'rsv-cli', 'reservio', 'cancelar', 9901, 'bk-old', '2027-09-14T12:00:00Z', '2027-09-14T12:40:00Z', 'equipe')\")",
+  "inicio": "Webhook (painel)",
+  "itens": [
+    {
+      "body": {
+        "acao": "desconectar",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "ate": "Gravar",
+  "_depois_sql": "SELECT (SELECT ativo FROM integracoes_agenda WHERE cliente_id = 'rsv-cli') AS ativo, (SELECT token_cripto IS NULL FROM integracoes_agenda WHERE cliente_id = 'rsv-cli') AS sem_token, (SELECT resolvido_por FROM integracao_pendencias WHERE id = 77) AS pend",
+  "_espera": [
+    "\"ativo\":false",
+    "\"sem_token\":true",
+    "\"pend\":\"desconectado\""
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+  }
+}

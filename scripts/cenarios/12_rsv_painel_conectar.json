@@ -1,0 +1,145 @@
+{
+  "_sobre": "Workflow 12, painel (decisão 1): conectar testa o token com GET /users/me, acha o negócio e lê os serviços (com a duração) e os profissionais. Com mais de um serviço, nenhum entra sozinho na lista da assistente: a clínica marca os que ela pode oferecer. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "inicio": "Webhook (painel)",
+  "itens": [
+    {
+      "body": {
+        "acao": "conectar",
+        "dados": {
+          "plataforma": "reservio",
+          "token": "tok-novo-1234567890"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+      }
+    }
+  ],
+  "ate": "Gravar",
+  "http": {
+    "GET /v2/users/me": {
+      "statusCode": 200,
+      "body": {
+        "data": {
+          "type": "user",
+          "id": "u1",
+          "attributes": {
+            "email": "x@y.z"
+          }
+        }
+      }
+    },
+    "GET /v2/users/me?include=businesses": {
+      "statusCode": 200,
+      "body": {
+        "data": {
+          "type": "user",
+          "id": "u1",
+          "relationships": {
+            "businesses": {
+              "data": [
+                {
+                  "type": "business",
+                  "id": "b9"
+                }
+              ]
+            }
+          }
+        },
+        "included": [
+          {
+            "type": "business",
+            "id": "b9",
+            "attributes": {
+              "name": "Consultório b9"
+            }
+          }
+        ]
+      }
+    },
+    "GET /v2/businesses/b9": {
+      "statusCode": 200,
+      "body": {
+        "data": {
+          "type": "business",
+          "id": "b9",
+          "attributes": {
+            "name": "Consultório b9",
+            "settings": {
+              "timezone": "America/Sao_Paulo"
+            }
+          }
+        }
+      }
+    },
+    "GET /v2/businesses/b9/services": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "type": "service",
+            "id": "s30",
+            "attributes": {
+              "name": "Consulta online",
+              "duration": 1800
+            }
+          },
+          {
+            "type": "service",
+            "id": "s40",
+            "attributes": {
+              "name": "Primeira consulta presencial",
+              "duration": 2400
+            }
+          },
+          {
+            "type": "service",
+            "id": "s45",
+            "attributes": {
+              "name": "Retorno presencial",
+              "duration": 2700
+            }
+          },
+          {
+            "type": "service",
+            "id": "s55",
+            "attributes": {
+              "name": "Consulta CarePlus",
+              "duration": 3300
+            }
+          }
+        ]
+      }
+    },
+    "GET /v2/businesses/b9/resources": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "type": "resource",
+            "id": "r1",
+            "attributes": {
+              "name": "Dra. Ana Lima"
+            }
+          },
+          {
+            "type": "resource",
+            "id": "r2",
+            "attributes": {
+              "name": "Dr. Bruno Melo"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "_depois_sql": "SELECT business_id, servicos_ia::text AS servicos_ia, status FROM integracoes_agenda WHERE cliente_id = 'rsv-sem'",
+  "_espera": [
+    "\"business_id\":\"b9\"",
+    "\"servicos_ia\":\"[]\""
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+  }
+}

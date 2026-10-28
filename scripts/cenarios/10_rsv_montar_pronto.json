@@ -1,0 +1,102 @@
+{
+  "_sobre": "Workflow 10, Montar (DEC-173, decisões 1 a 4): com o Reservio pronto, a assistente recebe os serviços marcados (código, nome, duração, \"quando usar\", convênio), a regra de escolher e confirmar, o profissional e a troca das ferramentas; a ordem dos horários e as perguntas antes de agendar da agenda da RXSync ficam de fora. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "inicio": "Montar",
+  "itens": [
+    {}
+  ],
+  "ate": "Montar",
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "rsv-cli",
+        "fuso_horario": "America/Sao_Paulo",
+        "func_agendamento": "SIM",
+        "func_feriados": "NAO",
+        "func_briefing": "SIM",
+        "recursos": {
+          "medicos": true,
+          "empilhamento": true,
+          "preconsulta": true
+        },
+        "plano": "Gestao",
+        "func_medicos": "SIM",
+        "reservio": {
+          "estado": "pronto",
+          "servicos": [
+            {
+              "id": "s30",
+              "nome": "Consulta online",
+              "duracao_min": 30,
+              "quando_usar": "consulta online, particular",
+              "convenio": false
+            },
+            {
+              "id": "s55",
+              "nome": "Consulta CarePlus",
+              "duracao_min": 55,
+              "quando_usar": "pacientes CarePlus",
+              "convenio": true
+            }
+          ],
+          "profissionais": [
+            "Dr. Bruno Melo",
+            "Dra. Ana Lima"
+          ]
+        },
+        "func_empilhamento": "SIM",
+        "func_preconsulta": "SIM"
+      }
+    ],
+    "Webhook": [
+      {
+        "body": {
+          "conversation": {
+            "id": 1,
+            "meta": {
+              "sender": {
+                "phone_number": "+5548977776666"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "Verificar silêncio humano": [
+      {
+        "payload": []
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "Oi, quero marcar"
+      }
+    ],
+    "Juntar FAQ": [
+      {
+        "faq": ""
+      }
+    ],
+    "Achar pacientes": [
+      {
+        "payload": []
+      }
+    ],
+    "Ler médicos": [
+      {}
+    ]
+  },
+  "_espera": [
+    "AGENDA PELO RESERVIO (vale acima",
+    "s30 = Consulta online, 30 min; quando usar: consulta online, particular",
+    "s55 = Consulta CarePlus, 55 min; quando usar: pacientes CarePlus (CONVÊNIO)",
+    "PROFISSIONAIS: Dr. Bruno Melo, Dra. Ana Lima",
+    "online ou presencial; primeira vez ou retorno; particular ou convênio",
+    "\"empilhar_txt\":\"\""
+  ],
+  "_nao_espera": [
+    "PRÉ-CONSULTA"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+  }
+}

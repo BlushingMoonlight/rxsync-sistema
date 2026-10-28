@@ -240,13 +240,15 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   // função as colunas da lista fechada (nunca a linha inteira que veio do aparelho).
   if (/^11 - /.test(w.name) && !/NOT a\.lembrete_desligado/.test(String(w.nodes.find(n => n.name === 'Consultas a lembrar')?.parameters?.query || '')))
     erro(`${f}: o "Consultas a lembrar" precisa deixar de fora a consulta com lembrete_desligado (importada sem lembrete, DEC-093)`);
-  // #82 (DEC-140): o código compartilhado do 12 (o adaptador do Reservio) é igual nos dois nós, até a marca do fim.
+  // #82 (DEC-140): o código compartilhado do 12 (o adaptador do Reservio) é igual nos quatro nós (DEC-173: mais a "Agenda
+  // do Reservio", da assistente, e o "Levar ao Reservio", do 24), até a marca do fim.
   if (/^12 - /.test(w.name)) {
     const fim = '// ================= fim do código compartilhado';
     const parte = k => { const c = String(w.nodes.find(n => n.name === k)?.parameters?.jsCode || ''); const i = c.indexOf(fim); return i < 0 ? null : c.slice(0, i); };
-    const [e, s] = [parte('Executar ação'), parte('Sincronizar')];
-    if (e === null || s === null) erro(`${f}: falta a marca "${fim}" no "Executar ação" ou no "Sincronizar" (#82)`);
-    else if (e !== s) erro(`${f}: o código compartilhado (adaptador do Reservio) mudou num nó e não no outro; copie a mudança para o "Executar ação" e o "Sincronizar" (#82)`);
+    const NOS12 = ['Executar ação', 'Sincronizar', 'Agenda do Reservio', 'Levar ao Reservio'];
+    const partes = NOS12.map(parte);
+    if (partes.some(x => x === null)) erro(`${f}: falta a marca "${fim}" em ${NOS12.filter((k, i) => partes[i] === null).map(k => '"' + k + '"').join(', ')} (#82)`);
+    else if (partes.some(x => x !== partes[0])) erro(`${f}: o código compartilhado (adaptador do Reservio) mudou num nó e não nos outros; copie a mudança para ${NOS12.map(k => '"' + k + '"').join(', ')} (#82)`);
   }
   if (/^12 - /.test(w.name)) for (const k of ['Executar ação', 'Sincronizar'])
     if (!/rx_tel_chave\(e\.telefone_paciente\) = rx_tel_chave\(d\.tel\)/.test(String(w.nodes.find(n => n.name === k)?.parameters?.jsCode || '')))

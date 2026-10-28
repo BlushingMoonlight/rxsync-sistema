@@ -1,0 +1,35 @@
+{
+  "_sobre": "Workflow 12, rodada (R-05, R-11): a pendência nova vai para o WhatsApp de alertas da clínica dizendo quem cancelou de verdade (a equipe, não \"o paciente cancelou pelo WhatsApp\") e onde ver no painel; fica marcada como avisada e continua no painel até ser resolvida. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"INSERT INTO integracao_pendencias (id, cliente_id, plataforma, tipo, agendamento_id, externo_id, inicio, fim, quem) VALUES (77, 'rsv-cli', 'reservio', 'cancelar', 9901, 'bk-old', '2027-09-14T12:00:00Z', '2027-09-14T12:40:00Z', 'equipe')\")",
+  "inicio": "A cada 2 minutos",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "http": {
+    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client": {
+      "statusCode": 200,
+      "body": {
+        "data": [],
+        "included": [],
+        "links": {
+          "next": null
+        }
+      }
+    }
+  },
+  "_depois_sql": "SELECT avisado_em IS NOT NULL AS avisada, resolvido_em IS NULL AS aberta FROM integracao_pendencias WHERE id = 77",
+  "_espera": [
+    "Cancele no Reservio: Carla Souza",
+    "A equipe cancelou pelo painel da RXSync",
+    "Agenda › Horários › Integração e planilhas › Reservio",
+    "\"avisada\":true",
+    "\"aberta\":true"
+  ],
+  "_nao_espera": [
+    "O paciente cancelou"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+  }
+}

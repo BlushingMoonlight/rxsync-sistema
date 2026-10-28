@@ -1,0 +1,56 @@
+{
+  "_sobre": "Workflow 10, ferramenta horarios_reservio (DEC-173): o pedido ao 12 leva a clínica (do cadastro), a conversa e o telefone deste WhatsApp (do Webhook), nunca da IA, com a senha da credencial. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "inicio": "horarios_reservio",
+  "itens": [
+    {}
+  ],
+  "ate": "horarios_reservio",
+  "mostrar_corpo_http": true,
+  "ia": {
+    "servico_id": "s30",
+    "data_inicio": "2027-09-14",
+    "data_fim": "2027-09-14"
+  },
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "rsv-cli",
+        "fuso_horario": "America/Sao_Paulo",
+        "func_agendamento": "SIM",
+        "func_feriados": "NAO",
+        "func_briefing": "SIM",
+        "recursos": {}
+      }
+    ],
+    "Webhook": [
+      {
+        "body": {
+          "account": {
+            "id": 1
+          },
+          "conversation": {
+            "id": 9810,
+            "meta": {
+              "sender": {
+                "phone_number": "+5548977776666"
+              }
+            }
+          },
+          "sender": {
+            "phone_number": "+5548977776666"
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "/webhook/agenda-reservio",
+    "\"cliente_id\":\"rsv-cli\"",
+    "\"conversa_id\":9810",
+    "\"telefone\":\"+5548977776666\"",
+    "\"servico_id\":\"s30\""
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "_sobre": "Workflow 12, painel (R-08): com o token recusado, \"Sincronizar agora\" não chama o Reservio; só conectar de novo. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET status = 'token_recusado' WHERE cliente_id = 'rsv-cli'\")",
+  "inicio": "Webhook (painel)",
+  "itens": [
+    {
+      "body": {
+        "acao": "sincronizar",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "ate": "Executar ação",
+  "_espera": [
+    "O Reservio recusou o token"
+  ],
+  "_nao_espera": [
+    "api.reservio.com"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+  }
+}

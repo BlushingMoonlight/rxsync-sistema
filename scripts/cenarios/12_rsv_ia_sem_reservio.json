@@ -1,0 +1,30 @@
+{
+  "_sobre": "Workflow 12, assistente: clínica sem o Reservio: nada muda, a assistente usa as ferramentas de sempre (horarios_livres e criar_agendamento). (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "inicio": "Webhook (assistente)",
+  "itens": [
+    {
+      "body": {
+        "cliente_id": "rsv-sem",
+        "conversa_id": "9810",
+        "conta_id": "1",
+        "telefone": "+55 48 97777-6666",
+        "acao": "horarios",
+        "servico_id": "s30",
+        "data_inicio": "2027-09-14",
+        "data_fim": "2027-09-14"
+      },
+      "headers": {}
+    }
+  ],
+  "ate": "Gravar (assistente)",
+  "_espera": [
+    "\"motivo\":\"desligado\"",
+    "horarios_livres"
+  ],
+  "_nao_espera": [
+    "api.reservio.com"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+  }
+}

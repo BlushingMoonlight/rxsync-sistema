@@ -1,0 +1,89 @@
+{
+  "_sobre": "Workflow 12, painel (Nova consulta, decisão 3; R-07): os horários livres do serviço vêm do Reservio, com o profissional; o horário da Dra. Ana que cai no bloqueio dela na RXSync sai, e o do Dr. Bruno no mesmo horário fica. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "inicio": "Webhook (painel)",
+  "itens": [
+    {
+      "body": {
+        "acao": "horarios",
+        "dados": {
+          "servico_id": "s40",
+          "dia": "2027-09-14"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "ate": "Executar ação",
+  "http": {
+    "GET /v2/businesses/b1/availability/booking-slots?filter[from]=2027-09-14T00%3A00%3A00Z&filter[to]=2027-09-15T23%3A59%3A59Z&filter[serviceId]=s40": {
+      "statusCode": 200,
+      "body": {
+        "meta": {
+          "total": 3
+        },
+        "links": {
+          "next": null
+        },
+        "data": [
+          {
+            "type": "timeSlot",
+            "id": "t-r1-10:10",
+            "attributes": {
+              "start": "2027-09-14T10:10:00-03:00",
+              "end": "2027-09-14T10:50:00-03:00"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              }
+            }
+          },
+          {
+            "type": "timeSlot",
+            "id": "t-r2-10:10",
+            "attributes": {
+              "start": "2027-09-14T10:10:00-03:00",
+              "end": "2027-09-14T10:50:00-03:00"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r2"
+                }
+              }
+            }
+          },
+          {
+            "type": "timeSlot",
+            "id": "t-r1-11:05",
+            "attributes": {
+              "start": "2027-09-14T11:05:00-03:00",
+              "end": "2027-09-14T11:45:00-03:00"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "_espera": [
+    "\"horarios_livres\":[{\"inicio\":\"2027-09-14T10:10:00-03:00\",\"fim\":\"2027-09-14T10:50:00-03:00\",\"recurso_id\":\"r2\",\"profissional\":\"Dr. Bruno Melo\"},{\"inicio\":\"2027-09-14T11:05:00-03:00\""
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "_sobre": "Workflow 12, rodada (R-08): o Reservio recusou o token: a integração pausa (token_recusado; o painel pede para conectar de novo) e o Telegram é avisado. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "inicio": "A cada 2 minutos",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "http": {
+    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client": {
+      "statusCode": 401,
+      "body": {
+        "errors": [
+          {
+            "detail": "Unauthorized"
+          }
+        ]
+      }
+    }
+  },
+  "_depois_sql": "SELECT status FROM integracoes_agenda WHERE cliente_id = 'rsv-cli'",
+  "_espera": [
+    "\"status\":\"token_recusado\"",
+    "A sincronização parou até a clínica conectar de novo"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+  }
+}

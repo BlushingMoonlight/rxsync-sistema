@@ -255,7 +255,8 @@ async function rodarNo(n, entrada) {
     }
     return { porSaida: [lista.map(() => ({ json: { ok: true, simulado: 'telegram' } }))], vezes: lista.length, simulado: true };
   }
-  if (tipo === 'httpRequest') { registrarHttp(n, lista, inp); return { porSaida: [lista.map(() => ({ json: { simulado: 'http' } }))], vezes: lista.length, simulado: true }; }
+  // Ferramenta da IA em HTTP (httpRequestTool, como o acionar_equipe e as *_reservio do 10): como um nó HTTP, com o $fromAI de "ia".
+  if (tipo === 'httpRequest' || tipo === 'httpRequestTool') { registrarHttp(n, lista, inp); return { porSaida: [lista.map(() => ({ json: { simulado: 'http' } }))], vezes: lista.length, simulado: true }; }
   if (tipo === 'postgres' || tipo === 'postgresTool') {
     let out = [];
     for (const it of lista) {

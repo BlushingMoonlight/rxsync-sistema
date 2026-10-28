@@ -1,0 +1,59 @@
+{
+  "_sobre": "Workflow 24 sem o Reservio: nada muda; o 12 não é chamado. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_criar",
+        "token": "RSVSEMRSVSEMRSVSEMRSVSEMRSV1",
+        "dados": {
+          "nome_paciente": "Pedro Alves",
+          "telefone_paciente": "48966665555",
+          "servico": "Retorno presencial",
+          "inicio": "2027-09-14T08:00:00-03:00",
+          "fim": "2027-09-14T08:30:00-03:00",
+          "forcar": true,
+          "reservio_servico_id": "s45",
+          "reservio_recurso_id": "r1"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Agenda Postgres",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_criar",
+          "token": "RSVSEMRSVSEMRSVSEMRSVSEMRSV1",
+          "dados": {
+            "nome_paciente": "Pedro Alves",
+            "telefone_paciente": "48966665555",
+            "servico": "Retorno presencial",
+            "inicio": "2027-09-14T08:00:00-03:00",
+            "fim": "2027-09-14T08:30:00-03:00",
+            "forcar": true,
+            "reservio_servico_id": "s45",
+            "reservio_recurso_id": "r1"
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true"
+  ],
+  "_nao_espera": [
+    "Pedido ao 12",
+    "aviso_reservio"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+  }
+}
