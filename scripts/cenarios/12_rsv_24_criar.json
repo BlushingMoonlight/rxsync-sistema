@@ -1,0 +1,68 @@
+{
+  "_sobre": "Workflow 12 chamado pelo 24 (decisão 3, R-01): a consulta que a equipe criou no painel vai para o Reservio na hora, com o serviço e o profissional escolhidos; a consulta fica com o fim que o Reservio deu (45 minutos, não os 30 da RXSync). (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, criado_em) VALUES (9905, 'rsv-cli', 'Pedro Alves', '5548966665555', 'Retorno presencial', '2027-09-14T14:20:00Z', '2027-09-14T14:50:00Z', 'confirmado', 'manual', now())\")",
+  "inicio": "Quando chamado pelo 24",
+  "itens": [
+    {
+      "acao": "agenda_criar",
+      "cliente_id": "rsv-cli",
+      "id": "9905",
+      "origem": "painel",
+      "servico_id": "s45",
+      "recurso_id": "r1"
+    }
+  ],
+  "ate": "Resposta ao 24",
+  "http": {
+    "GET /v2/businesses/b1/availability/booking-slots?filter[from]=2027-09-14T00%3A00%3A00Z&filter[to]=2027-09-15T23%3A59%3A59Z&filter[serviceId]=s45&filter[resourceId]=r1": {
+      "statusCode": 200,
+      "body": {
+        "meta": {
+          "total": 1
+        },
+        "links": {
+          "next": null
+        },
+        "data": [
+          {
+            "type": "timeSlot",
+            "id": "t-r1-11:20",
+            "attributes": {
+              "start": "2027-09-14T11:20:00-03:00",
+              "end": "2027-09-14T12:05:00-03:00"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "POST /v2/businesses/b1/bookings": {
+      "statusCode": 201,
+      "body": {
+        "data": {
+          "type": "booking",
+          "id": "bk-equipe",
+          "attributes": {
+            "state": "accepted"
+          }
+        }
+      }
+    }
+  },
+  "_depois_sql": "SELECT externo_id, externo_recurso_nome, to_char(fim - inicio, 'HH24:MI') AS duracao FROM agendamentos WHERE id = 9905",
+  "_espera": [
+    "Lançada também no Reservio",
+    "\"externo_id\":\"bk-equipe\"",
+    "\"duracao\":\"00:45\"",
+    "\"externo_recurso_nome\":\"Dra. Ana Lima\""
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+  }
+}

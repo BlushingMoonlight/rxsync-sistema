@@ -1,0 +1,56 @@
+{
+  "_sobre": "Workflow 10, criar_agendamento (DEC-173): com o Reservio ligado, a ferramenta da agenda da RXSync não grava nada e responde \"reservio\"; a assistente usa as ferramentas do Reservio. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "inicio": "criar_agendamento",
+  "itens": [
+    {}
+  ],
+  "ate": "criar_agendamento",
+  "ia": {
+    "nome_paciente": "Ana Nova",
+    "telefone_paciente": "",
+    "servico": "Consulta",
+    "inicio": "2027-09-14T09:00:00-03:00",
+    "fim": "2027-09-14T09:30:00-03:00",
+    "briefing": "x"
+  },
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "rsv-cli",
+        "fuso_horario": "America/Sao_Paulo",
+        "func_agendamento": "SIM",
+        "func_feriados": "NAO",
+        "func_briefing": "SIM",
+        "recursos": {}
+      }
+    ],
+    "Webhook": [
+      {
+        "body": {
+          "account": {
+            "id": 1
+          },
+          "conversation": {
+            "id": 9810,
+            "meta": {
+              "sender": {
+                "phone_number": "+5548977776666"
+              }
+            }
+          },
+          "sender": {
+            "phone_number": "+5548977776666"
+          }
+        }
+      }
+    ]
+  },
+  "_depois_sql": "SELECT count(*) AS n FROM agendamentos WHERE cliente_id = 'rsv-cli'",
+  "_espera": [
+    "\"resultado\":\"reservio\"",
+    "\"n\":\"2\""
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+  }
+}

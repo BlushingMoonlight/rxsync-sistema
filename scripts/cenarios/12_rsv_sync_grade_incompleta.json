@@ -1,0 +1,72 @@
+{
+  "_sobre": "Workflow 12, rodada (R-10): a leitura dos horários de atendimento veio pela metade: a grade da RXSync não é trocada. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET importar_horarios = true, horarios_em = now() - interval '1 hour' WHERE cliente_id = 'rsv-cli'\")",
+  "inicio": "A cada 2 minutos",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "http": {
+    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client": {
+      "statusCode": 200,
+      "body": {
+        "data": [],
+        "included": [],
+        "links": {
+          "next": null
+        }
+      }
+    },
+    "GET /v2/businesses/b1?include=openingHours": {
+      "statusCode": 200,
+      "body": {
+        "data": {
+          "type": "business",
+          "id": "b1",
+          "relationships": {
+            "openingHours": {
+              "data": [
+                {
+                  "type": "openingHours",
+                  "id": "oh1"
+                },
+                {
+                  "type": "openingHours",
+                  "id": "oh2"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "GET /v2/businesses/b1/opening-hours/oh1": {
+      "statusCode": 200,
+      "body": {
+        "data": {
+          "type": "openingHours",
+          "id": "oh1",
+          "attributes": {
+            "days": [
+              "monday"
+            ],
+            "start": 28800,
+            "end": 43200
+          }
+        }
+      }
+    },
+    "GET /v2/businesses/b1/opening-hours/oh2": {
+      "statusCode": 500,
+      "body": {}
+    }
+  },
+  "_depois_sql": "SELECT count(*) AS faixas FROM grade_horarios WHERE cliente_id = 'rsv-cli'",
+  "_espera": [
+    "opening-hours/oh2",
+    "\"faixas\":\"5\""
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+  }
+}

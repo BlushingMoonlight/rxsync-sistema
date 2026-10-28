@@ -102,13 +102,18 @@ Chatwoot e Evolution são instalações próprias da RXSync na Hostinger, não f
 
 ## O7. Integração com a agenda externa (Reservio)
 
-- **Dados:** consultas da clínica no Reservio (nome e telefone do paciente, horários).
+- **Dados:** consultas da clínica no Reservio (nome e telefone do paciente, horários). Desde a DEC-173 (28/10/2026), a
+  RXSync também **envia** ao Reservio, ao criar a reserva: o nome, o telefone e, se o paciente disser à assistente, o
+  e-mail, como cliente da reserva, com o serviço, o horário e o profissional. O briefing, o motivo da consulta e qualquer
+  dado de saúde nunca vão ao Reservio.
 - **Onde fica:** `agendamentos` (com `origem_externa`); token da clínica cifrado em `integracoes_agenda` (a chave está no
   mesmo banco, #94).
 - **Prazo:** como O3.
 - **Compartilhamento:** Reservio (escolhido e contratado pela clínica).
 - **Fora do Brasil:** a analisar (Reservio é uma empresa europeia; a conferir onde ficam os dados).
-- **Medidas:** a sincronização só roda com a clínica ativa (DEC-100, #68). O 12 não guarda execuções, nem as com
+- **Medidas:** a sincronização só roda com a clínica ativa (DEC-100, #68). Um negócio do Reservio só fica ligado a uma
+  clínica (o banco recusa o segundo, R-12), e a clínica de teste só conecta uma conta confirmada como de teste (DEC-173).
+  Token recusado: nada mais vai ao Reservio até conectar de novo. O 12 não guarda execuções, nem as com
   erro, porque elas levariam a chave (PR B da #191).
 
 ## O8. Avisos à equipe da clínica

@@ -1,0 +1,42 @@
+{
+  "_sobre": "Workflow 12, painel (R-08): o Reservio recusou o token na conexão (GET /users/me sem 200): nada mais vai ao Reservio e nada é gravado. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "inicio": "Webhook (painel)",
+  "itens": [
+    {
+      "body": {
+        "acao": "conectar",
+        "dados": {
+          "plataforma": "reservio",
+          "token": "tok-ruim-1234567890"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+      }
+    }
+  ],
+  "ate": "Gravar",
+  "http": {
+    "GET /v2/users/me": {
+      "statusCode": 401,
+      "body": {
+        "errors": [
+          {
+            "detail": "Unauthorized"
+          }
+        ]
+      }
+    }
+  },
+  "_depois_sql": "SELECT count(*) AS n FROM integracoes_agenda WHERE cliente_id = 'rsv-sem'",
+  "_espera": [
+    "\"n\":\"0\""
+  ],
+  "_nao_espera": [
+    "include=businesses"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+  }
+}

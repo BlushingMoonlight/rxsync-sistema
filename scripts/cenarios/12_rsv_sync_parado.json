@@ -1,0 +1,18 @@
+{
+  "_sobre": "Workflow 12, rodada (R-08): com o token recusado, a rodada não chama mais o Reservio até a clínica conectar de novo. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET status = 'token_recusado' WHERE cliente_id = 'rsv-cli'\")",
+  "inicio": "A cada 2 minutos",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Integrações ativas"
+  ],
+  "_nao_espera": [
+    "api.reservio.com"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+  }
+}

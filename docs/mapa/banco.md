@@ -88,8 +88,9 @@ erDiagram
 | `cadastro` | `grade_horarios` | A grade da clínica: uma linha por faixa (dia da semana, início e fim). Gravada no onboarding (22), no painel (24) e pelo Reservio (12). |
 | `cadastro` | `feriados_config` | A cidade (UF e código IBGE), os pontos facultativos em que fecha e os feriados em que decidiu atender. |
 | `feriados_regras` | `feriados_config` | Regras de feriado nacionais, estaduais, municipais (5.570 municípios) e facultativos, cruzadas com a cidade da clínica por `feriado_nome`. |
-| `cadastro` | `integracoes_agenda` | Uma integração por clínica (hoje só Reservio): token criptografado, serviço, profissional, cursor da leitura e situação. |
-| `integracoes_agenda` | `agendamentos` | Consultas importadas ou enviadas ao Reservio levam `externo_plataforma`, `externo_id`, `origem_externa` e `externo_aviso`. |
+| `cadastro` | `integracoes_agenda` | Uma integração por clínica (hoje só Reservio): token criptografado, os serviços que a assistente oferece (`servicos_ia`), profissional, cursor e página da leitura e situação (`token_recusado` pausa). |
+| `integracoes_agenda` | `integracao_pendencias` | O que a API do Reservio não faz e a equipe faz lá (DEC-173). |
+| `integracoes_agenda` | `agendamentos` | Consultas importadas ou enviadas ao Reservio levam `externo_plataforma`, `externo_id`, `origem_externa` e `externo_aviso`; desde o `sql/078`, também o serviço, o profissional e o horário que estão no Reservio (`externo_servico_id`, `externo_recurso_id`, `externo_recurso_nome`, `externo_inicio`, `externo_fim`). |
 | `cadastro` | `fila_espera` | Quem espera vaga: nome, telefone, serviço, preferência, situação (aguardando, oferecida, aceita, expirada, removida) e a vaga oferecida. |
 | `agendamentos` | `fila_espera` | A consulta cancelada vira vaga (`vaga_tratada` marca que já foi tratada) e é oferecida pelo horário; não há código da consulta na fila. |
 
@@ -271,7 +272,8 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `demonstracao_escopo` | A escolha atual de cada item do escopo da demonstração (quero, não preciso, dúvida) e a anotação | 056 | 43 | 04, 43 | 180 dias depois do último acesso (03); junto com o link |
 | `demonstracao_envios` | Cada "Enviar para a RXSync" (com a foto das escolhas) e cada "Quero conversar" (com o texto) | 056 | 43 | 04 | 180 dias depois do último acesso (03); junto com o link |
 | `aceites_documentos` | Aceites de documentos depois da contratação (ex.: Termos v4 ao conectar o Asaas; Termos v5 ao criar a senha do painel, DEC-097; desde o `sql/050`, a v6 na senha, no Asaas, na tela "Termos atualizados" `painel_nova_versao` e o aceite tácito `uso_apos_vigencia`, DEC-113), com IP e navegador; imutável (gatilho) | 038 | 32 (`rx_pagamento_asaas_conectar`), 29 (`rx_painel`, contexto `painel_senha`) | — | nunca (prova do aceite, como o `aceites_registro`) |
-| `integracoes_agenda` | Integração com o Reservio | historico/09 | 12 | 12, 24; `rx_modo_medicos` | fim do teste ou do contrato; desconectar no painel |
+| `integracoes_agenda` | Integração com o Reservio (+ os serviços da assistente, a leitura inicial, a confirmação da conta de teste, `sql/078`, DEC-173; um negócio do Reservio, uma clínica: o banco recusa, R-12) | historico/09 (+ 078) | 12 | 10 (`rx_reservio_info`), 12, 24; `rx_modo_medicos` | fim do teste ou do contrato; desconectar no painel |
+| `integracao_pendencias` | O que a equipe precisa fazer à mão no Reservio (cancelar, cancelar a reserva antiga, lançar, bloquear), com quem fez a mudança | 078 | 12 | 12 (painel e avisos) | resolvidas: 30 dias depois; fim do teste ou do contrato (`rx_clinica_apagar`) |
 | `medicos` | Médicos da clínica (remover = desativar) | 010 | 24 | 10, 11, 13, 14, 24, 26 | fim do teste ou do contrato |
 | `tipos_consulta` | Tipos de consulta por médico (+ link de pagamento, 037; + valor cobrado pelo Asaas da clínica, 038) | 010 (+ 037, 038) | 24 | 10, 11, 13, 14, 24, 26 | fim do teste ou do contrato |
 | `grade_medicos` | Grade de cada médico | 010 (+ cópia no 011) | 24 | 10, 13, 24; `rx_na_grade` | fim do teste ou do contrato |

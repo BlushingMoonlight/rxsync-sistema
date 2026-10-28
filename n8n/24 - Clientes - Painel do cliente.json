@@ -704,7 +704,7 @@
     },
     {
       "id": "3aa02f7a-849a-4c83-8c25-6dd797778ebf",
-      "name": "Agenda Postgres",
+      "name": "Gravar na agenda",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
       "position": [
@@ -2439,6 +2439,91 @@
         "responseBody": "={{ JSON.stringify({ ok: true, data: $json }) }}",
         "options": {}
       }
+    },
+    {
+      "id": "1e2b4571-bcd9-51d9-bb6a-a4ec49382566",
+      "name": "Levar ao Reservio?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        496
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "aa24c189-b632-5b35-999d-04060ffe95fb",
+              "leftValue": "={{ ['agenda_criar', 'agenda_editar', 'agenda_cancelar'].includes($('Achar pelo token').first().json.acao) && !!($json.data && $json.data.ok) && String((($('Achar pelo token').first().json.editaveis) || {}).func_reservio || '').trim().toUpperCase() === 'SIM' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "b2275744-d337-50eb-9fc5-0cc361b81335",
+      "name": "Pedido ao 12",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        784,
+        400
+      ],
+      "parameters": {
+        "jsCode": "// DEC-173 (R-01, R-04, R-05): com o Reservio ligado, o que a equipe (painel), o assistente de gestão (workflow 13) e a\n// API (26 a 28) fazem na agenda vai ao Reservio na hora, pelo workflow 12 (\"Quando chamado pelo 24\"). A clínica e a\n// consulta vêm do token já conferido e do que o banco gravou; o serviço e o profissional do Reservio, da Nova consulta.\nconst c = $('Achar pelo token').first().json, d = c.dados || {}, r = $json.data || {};\nconst corpo = ($('Webhook').first().json || {}).body || {};\nconst t = v => String(v == null ? '' : v).trim();\nconst id = /^\\d{1,19}$/.test(t(r.id)) ? t(r.id) : (/^\\d{1,19}$/.test(t(d.id)) ? t(d.id) : '');\nreturn [{ json: { acao: c.acao, cliente_id: c.cliente_id, id, origem: ['api', 'assistente'].includes(t(corpo.origem)) ? t(corpo.origem) : 'painel',\n  servico_id: t(d.reservio_servico_id).slice(0, 80), recurso_id: t(d.reservio_recurso_id).slice(0, 80) } }];\n"
+      }
+    },
+    {
+      "id": "a4479c8c-e1d4-5eff-89c7-c6ec10e36e57",
+      "name": "Levar ao Reservio (12)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1,
+      "position": [
+        1008,
+        400
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "Em0HKmFVrJyvogPZ",
+          "cachedResultName": "12 - Atendimento - Integração de agenda"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "2ce2854b-ff88-5567-a7fb-c9a393c22a36",
+      "name": "Agenda Postgres",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1232,
+        496
+      ],
+      "parameters": {
+        "jsCode": "// A resposta da agenda (\"Gravar na agenda\") com o que o Reservio disse (DEC-173). Recusado lá, a mudança já foi desfeita\n// pelo 12 e a tela mostra o motivo e os horários livres do Reservio; aceito, pode vir um aviso (\"Cancele também no\n// Reservio\", \"Lançada também no Reservio\"). Sem o Reservio, a resposta é a mesma de antes. Os nós seguintes leem daqui.\nconst data = Object.assign({}, $('Gravar na agenda').first().json.data || {});\nlet r = null;\ntry { r = $('Levar ao Reservio (12)').first().json; } catch (e) { r = null; }   // não rodou: clínica sem o Reservio\nif (r && r.ok === false && r.erro === 'reservio')\n  return [{ json: { data: { ok: false, erro: 'reservio', mensagem: String(r.mensagem || 'O Reservio recusou esse horário.'), horarios_livres: Array.isArray(r.horarios_livres) ? r.horarios_livres : [] } } }];\nif (r && r.error) data.aviso_reservio = 'Não consegui falar com a integração do Reservio agora. Confira a consulta também no Reservio.';\nif (r && r.aviso_reservio) data.aviso_reservio = String(r.aviso_reservio);\nif (r && r.reservio) data.reservio = r.reservio;\nreturn [{ json: { data } }];\n"
+      }
     }
   ],
   "connections": {
@@ -2750,23 +2835,7 @@
       "main": [
         [
           {
-            "node": "Agenda Postgres",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Agenda Postgres": {
-      "main": [
-        [
-          {
-            "node": "Mandar link de pagamento?",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Aviso de agenda",
+            "node": "Gravar na agenda",
             "type": "main",
             "index": 0
           }
@@ -3422,6 +3491,73 @@
         [
           {
             "node": "Responder agenda (conversa)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar na agenda": {
+      "main": [
+        [
+          {
+            "node": "Levar ao Reservio?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Levar ao Reservio?": {
+      "main": [
+        [
+          {
+            "node": "Pedido ao 12",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Agenda Postgres",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedido ao 12": {
+      "main": [
+        [
+          {
+            "node": "Levar ao Reservio (12)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Levar ao Reservio (12)": {
+      "main": [
+        [
+          {
+            "node": "Agenda Postgres",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agenda Postgres": {
+      "main": [
+        [
+          {
+            "node": "Mandar link de pagamento?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Aviso de agenda",
             "type": "main",
             "index": 0
           }

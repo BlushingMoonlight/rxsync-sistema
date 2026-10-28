@@ -1,0 +1,59 @@
+{
+  "_sobre": "Workflow 12 chamado pelo 24 (decisão 3): o horário escolhido pela equipe não está livre no Reservio: a consulta sai da RXSync, e o painel mostra o motivo e os horários livres do Reservio. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, criado_em) VALUES (9905, 'rsv-cli', 'Pedro Alves', '5548966665555', 'Retorno presencial', '2027-09-14T14:20:00Z', '2027-09-14T14:50:00Z', 'confirmado', 'manual', now())\")",
+  "inicio": "Quando chamado pelo 24",
+  "itens": [
+    {
+      "acao": "agenda_criar",
+      "cliente_id": "rsv-cli",
+      "id": "9905",
+      "origem": "painel",
+      "servico_id": "s45",
+      "recurso_id": "r1"
+    }
+  ],
+  "ate": "Resposta ao 24",
+  "http": {
+    "GET /v2/businesses/b1/availability/booking-slots?filter[from]=2027-09-14T00%3A00%3A00Z&filter[to]=2027-09-15T23%3A59%3A59Z&filter[serviceId]=s45&filter[resourceId]=r1": {
+      "statusCode": 200,
+      "body": {
+        "meta": {
+          "total": 1
+        },
+        "links": {
+          "next": null
+        },
+        "data": [
+          {
+            "type": "timeSlot",
+            "id": "t-r1-15:00",
+            "attributes": {
+              "start": "2027-09-14T15:00:00-03:00",
+              "end": "2027-09-14T15:45:00-03:00"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "_depois_sql": "SELECT count(*) AS n FROM agendamentos WHERE id = 9905",
+  "_espera": [
+    "\"erro\":\"reservio\"",
+    "A consulta não foi criada",
+    "2027-09-14T15:00:00-03:00",
+    "\"n\":\"0\""
+  ],
+  "_nao_espera": [
+    "POST https://api.reservio.com"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+  }
+}

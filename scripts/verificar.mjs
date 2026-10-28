@@ -240,13 +240,15 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   // função as colunas da lista fechada (nunca a linha inteira que veio do aparelho).
   if (/^11 - /.test(w.name) && !/NOT a\.lembrete_desligado/.test(String(w.nodes.find(n => n.name === 'Consultas a lembrar')?.parameters?.query || '')))
     erro(`${f}: o "Consultas a lembrar" precisa deixar de fora a consulta com lembrete_desligado (importada sem lembrete, DEC-093)`);
-  // #82 (DEC-140): o código compartilhado do 12 (o adaptador do Reservio) é igual nos dois nós, até a marca do fim.
+  // #82 (DEC-140): o código compartilhado do 12 (o adaptador do Reservio) é igual nos quatro nós (DEC-173: mais a "Agenda
+  // do Reservio", da assistente, e o "Levar ao Reservio", do 24), até a marca do fim.
   if (/^12 - /.test(w.name)) {
     const fim = '// ================= fim do código compartilhado';
     const parte = k => { const c = String(w.nodes.find(n => n.name === k)?.parameters?.jsCode || ''); const i = c.indexOf(fim); return i < 0 ? null : c.slice(0, i); };
-    const [e, s] = [parte('Executar ação'), parte('Sincronizar')];
-    if (e === null || s === null) erro(`${f}: falta a marca "${fim}" no "Executar ação" ou no "Sincronizar" (#82)`);
-    else if (e !== s) erro(`${f}: o código compartilhado (adaptador do Reservio) mudou num nó e não no outro; copie a mudança para o "Executar ação" e o "Sincronizar" (#82)`);
+    const NOS12 = ['Executar ação', 'Sincronizar', 'Agenda do Reservio', 'Levar ao Reservio'];
+    const partes = NOS12.map(parte);
+    if (partes.some(x => x === null)) erro(`${f}: falta a marca "${fim}" em ${NOS12.filter((k, i) => partes[i] === null).map(k => '"' + k + '"').join(', ')} (#82)`);
+    else if (partes.some(x => x !== partes[0])) erro(`${f}: o código compartilhado (adaptador do Reservio) mudou num nó e não nos outros; copie a mudança para ${NOS12.map(k => '"' + k + '"').join(', ')} (#82)`);
   }
   if (/^12 - /.test(w.name)) for (const k of ['Executar ação', 'Sincronizar'])
     if (!/rx_tel_chave\(e\.telefone_paciente\) = rx_tel_chave\(d\.tel\)/.test(String(w.nodes.find(n => n.name === k)?.parameters?.jsCode || '')))
@@ -909,6 +911,27 @@ for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}
   else conferirEmail('sql/ (rx_email_moldura)', moldura.replace(/'#\(?[0-9a-fA-F|]+\)?\\M'|'font-family:-apple-system[^']*'/g, ''));   // sem as cores e a fonte velhas que ela troca
   for (const nome of ['rx_central_email', 'rx_painel_email'])
     if (!/rx_email_moldura\(/.test(ultimaFuncao(nome))) erro(`sql/: a última ${nome} precisa usar a rx_email_moldura (P12, sql/064)`);
+}
+// #219: todo caminho escrito ("Conta › WhatsApp da clínica") nos workflows (e-mails, respostas, avisos, as instruções das
+// assistentes) e na última versão de cada função do banco é um caminho de toque que existe no painel ou na Central. A
+// lista é a do rxsync (scripts/caminhos_validos.json, gravada pelo painel_alcance.mjs --gravar), copiada aqui; o
+// caminhos_conferir.mjs é igual nos dois repositórios. Mudou um caminho no painel: grave a lista lá e copie para cá.
+{
+  const { arvoreDosCaminhos, caminhosQuebrados } = await import('./caminhos_conferir.mjs');
+  const v = JSON.parse(fs.readFileSync('scripts/caminhos_validos.json', 'utf8'));
+  const raiz = arvoreDosCaminhos(v.painel, v.central);
+  const avisar = (onde, txt) => { for (const q of caminhosQuebrados(txt, raiz)) erro(`${onde}: o caminho "${q.caminho}" não existe como toque ("${q.onde}" não está ali). Corrija o texto (lista: scripts/caminhos_validos.json, cópia do rxsync)`); };
+  for (const f of fs.readdirSync('n8n').filter(x => x.endsWith('.json'))) avisar('n8n/' + f, JSON.parse(fs.readFileSync(path.join('n8n', f), 'utf8')).nodes.map(n => JSON.stringify(n.parameters)).join('\n').replace(/\\n/g, '\n'));
+  // A última versão de cada função: do "CREATE … FUNCTION nome(" até o próximo comando no começo da linha.
+  const ultimas = new Map();
+  for (const x of fs.readdirSync('sql').filter(x => /^\d{3}_.*\.sql$/.test(x)).sort()) {
+    const t = fs.readFileSync(path.join('sql', x), 'utf8');
+    for (const m of t.matchAll(/^CREATE (?:OR REPLACE )?FUNCTION\s+(?:public\.)?(\w+)\s*\(/gim)) {
+      const resto = t.slice(m.index + m[0].length), fim = resto.search(/\n(CREATE|DROP|COMMENT|ALTER|INSERT|UPDATE|DELETE|SELECT|DO|GRANT|REVOKE|WITH)\b/);
+      ultimas.set(m[1], { x, corpo: fim < 0 ? resto : resto.slice(0, fim) });
+    }
+  }
+  for (const [nome, u] of ultimas) if (u.corpo.includes('›')) avisar(`sql/${u.x} (${nome}, a versão em vigor)`, u.corpo.split('\n').filter(l => !/^\s*--/.test(l)).join('\n'));
 }
 console.log(erros ? `${erros} problema(s).` : `Tudo certo (${nomes.size} workflows).`);
 process.exit(erros ? 1 : 0);

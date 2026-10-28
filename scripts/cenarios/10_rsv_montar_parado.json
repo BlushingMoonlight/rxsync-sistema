@@ -1,0 +1,95 @@
+{
+  "_sobre": "Workflow 10, Montar (R-08): com o token recusado, a assistente não oferece nem marca horários e passa os pedidos para a equipe. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "inicio": "Montar",
+  "itens": [
+    {}
+  ],
+  "ate": "Montar",
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "rsv-cli",
+        "fuso_horario": "America/Sao_Paulo",
+        "func_agendamento": "SIM",
+        "func_feriados": "NAO",
+        "func_briefing": "SIM",
+        "recursos": {
+          "medicos": true,
+          "empilhamento": true,
+          "preconsulta": true
+        },
+        "plano": "Gestao",
+        "func_medicos": "SIM",
+        "reservio": {
+          "estado": "token_recusado",
+          "servicos": [
+            {
+              "id": "s30",
+              "nome": "Consulta online",
+              "duracao_min": 30,
+              "quando_usar": "consulta online, particular",
+              "convenio": false
+            },
+            {
+              "id": "s55",
+              "nome": "Consulta CarePlus",
+              "duracao_min": 55,
+              "quando_usar": "pacientes CarePlus",
+              "convenio": true
+            }
+          ],
+          "profissionais": [
+            "Dr. Bruno Melo",
+            "Dra. Ana Lima"
+          ]
+        },
+        "func_empilhamento": "SIM",
+        "func_preconsulta": "SIM"
+      }
+    ],
+    "Webhook": [
+      {
+        "body": {
+          "conversation": {
+            "id": 1,
+            "meta": {
+              "sender": {
+                "phone_number": "+5548977776666"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "Verificar silêncio humano": [
+      {
+        "payload": []
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "Oi, quero marcar"
+      }
+    ],
+    "Juntar FAQ": [
+      {
+        "faq": ""
+      }
+    ],
+    "Achar pacientes": [
+      {
+        "payload": []
+      }
+    ],
+    "Ler médicos": [
+      {}
+    ]
+  },
+  "_espera": [
+    "AGENDA PELO RESERVIO, PARADA AGORA",
+    "acionar_equipe"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+  }
+}

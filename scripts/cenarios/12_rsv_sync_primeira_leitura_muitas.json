@@ -1,0 +1,3560 @@
+{
+  "_sobre": "Workflow 12, rodada de 2 em 2 minutos (R-06): a primeira leitura traz todas as reservas futuras, página por página, sem limite de data; numa agenda cheia, a rodada para depois de 20 páginas e guarda de onde continuar (leitura_link), sem dar a leitura por completa. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET leitura_completa = false, leitura_link = NULL, cursor_em = NULL WHERE cliente_id = 'rsv-cli'\")",
+  "inicio": "A cada 2 minutos",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "http": {
+    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "id": "bk1-0",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk1-0"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk1-0"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk1-1",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk1-1"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk1-1"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk1-2",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk1-2"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk1-2"
+                }
+              }
+            }
+          }
+        ],
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk1-0",
+            "attributes": {
+              "start": "2028-02-10T10:00:00-03:00",
+              "end": "2028-02-10T10:30:00-03:00",
+              "name": "Paciente 1-0"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk1-0",
+            "attributes": {
+              "name": "Paciente 1-0",
+              "phone": "+55 48 90001-0000"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk1-1",
+            "attributes": {
+              "start": "2028-02-11T11:00:00-03:00",
+              "end": "2028-02-11T11:30:00-03:00",
+              "name": "Paciente 1-1"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk1-1",
+            "attributes": {
+              "name": "Paciente 1-1",
+              "phone": "+55 48 90001-0001"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk1-2",
+            "attributes": {
+              "start": "2028-02-12T12:00:00-03:00",
+              "end": "2028-02-12T12:30:00-03:00",
+              "name": "Paciente 1-2"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk1-2",
+            "attributes": {
+              "name": "Paciente 1-2",
+              "phone": "+55 48 90001-0002"
+            }
+          }
+        ],
+        "links": {
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=2"
+        }
+      }
+    },
+    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=2": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "id": "bk2-0",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk2-0"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk2-0"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk2-1",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk2-1"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk2-1"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk2-2",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk2-2"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk2-2"
+                }
+              }
+            }
+          }
+        ],
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk2-0",
+            "attributes": {
+              "start": "2028-03-10T10:00:00-03:00",
+              "end": "2028-03-10T10:30:00-03:00",
+              "name": "Paciente 2-0"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk2-0",
+            "attributes": {
+              "name": "Paciente 2-0",
+              "phone": "+55 48 90002-0000"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk2-1",
+            "attributes": {
+              "start": "2028-03-11T11:00:00-03:00",
+              "end": "2028-03-11T11:30:00-03:00",
+              "name": "Paciente 2-1"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk2-1",
+            "attributes": {
+              "name": "Paciente 2-1",
+              "phone": "+55 48 90002-0001"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk2-2",
+            "attributes": {
+              "start": "2028-03-12T12:00:00-03:00",
+              "end": "2028-03-12T12:30:00-03:00",
+              "name": "Paciente 2-2"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk2-2",
+            "attributes": {
+              "name": "Paciente 2-2",
+              "phone": "+55 48 90002-0002"
+            }
+          }
+        ],
+        "links": {
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=3"
+        }
+      }
+    },
+    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=3": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "id": "bk3-0",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk3-0"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk3-0"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk3-1",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk3-1"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk3-1"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk3-2",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk3-2"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk3-2"
+                }
+              }
+            }
+          }
+        ],
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk3-0",
+            "attributes": {
+              "start": "2028-04-10T10:00:00-03:00",
+              "end": "2028-04-10T10:30:00-03:00",
+              "name": "Paciente 3-0"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk3-0",
+            "attributes": {
+              "name": "Paciente 3-0",
+              "phone": "+55 48 90003-0000"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk3-1",
+            "attributes": {
+              "start": "2028-04-11T11:00:00-03:00",
+              "end": "2028-04-11T11:30:00-03:00",
+              "name": "Paciente 3-1"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk3-1",
+            "attributes": {
+              "name": "Paciente 3-1",
+              "phone": "+55 48 90003-0001"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk3-2",
+            "attributes": {
+              "start": "2028-04-12T12:00:00-03:00",
+              "end": "2028-04-12T12:30:00-03:00",
+              "name": "Paciente 3-2"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk3-2",
+            "attributes": {
+              "name": "Paciente 3-2",
+              "phone": "+55 48 90003-0002"
+            }
+          }
+        ],
+        "links": {
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=4"
+        }
+      }
+    },
+    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=4": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "id": "bk4-0",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk4-0"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk4-0"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk4-1",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk4-1"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk4-1"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk4-2",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk4-2"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk4-2"
+                }
+              }
+            }
+          }
+        ],
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk4-0",
+            "attributes": {
+              "start": "2028-05-10T10:00:00-03:00",
+              "end": "2028-05-10T10:30:00-03:00",
+              "name": "Paciente 4-0"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk4-0",
+            "attributes": {
+              "name": "Paciente 4-0",
+              "phone": "+55 48 90004-0000"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk4-1",
+            "attributes": {
+              "start": "2028-05-11T11:00:00-03:00",
+              "end": "2028-05-11T11:30:00-03:00",
+              "name": "Paciente 4-1"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk4-1",
+            "attributes": {
+              "name": "Paciente 4-1",
+              "phone": "+55 48 90004-0001"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk4-2",
+            "attributes": {
+              "start": "2028-05-12T12:00:00-03:00",
+              "end": "2028-05-12T12:30:00-03:00",
+              "name": "Paciente 4-2"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk4-2",
+            "attributes": {
+              "name": "Paciente 4-2",
+              "phone": "+55 48 90004-0002"
+            }
+          }
+        ],
+        "links": {
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=5"
+        }
+      }
+    },
+    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=5": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "id": "bk5-0",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk5-0"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk5-0"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk5-1",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk5-1"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk5-1"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk5-2",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk5-2"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk5-2"
+                }
+              }
+            }
+          }
+        ],
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk5-0",
+            "attributes": {
+              "start": "2028-06-10T10:00:00-03:00",
+              "end": "2028-06-10T10:30:00-03:00",
+              "name": "Paciente 5-0"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk5-0",
+            "attributes": {
+              "name": "Paciente 5-0",
+              "phone": "+55 48 90005-0000"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk5-1",
+            "attributes": {
+              "start": "2028-06-11T11:00:00-03:00",
+              "end": "2028-06-11T11:30:00-03:00",
+              "name": "Paciente 5-1"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk5-1",
+            "attributes": {
+              "name": "Paciente 5-1",
+              "phone": "+55 48 90005-0001"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk5-2",
+            "attributes": {
+              "start": "2028-06-12T12:00:00-03:00",
+              "end": "2028-06-12T12:30:00-03:00",
+              "name": "Paciente 5-2"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk5-2",
+            "attributes": {
+              "name": "Paciente 5-2",
+              "phone": "+55 48 90005-0002"
+            }
+          }
+        ],
+        "links": {
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=6"
+        }
+      }
+    },
+    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=6": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "id": "bk6-0",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk6-0"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk6-0"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk6-1",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk6-1"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk6-1"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk6-2",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk6-2"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk6-2"
+                }
+              }
+            }
+          }
+        ],
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk6-0",
+            "attributes": {
+              "start": "2028-07-10T10:00:00-03:00",
+              "end": "2028-07-10T10:30:00-03:00",
+              "name": "Paciente 6-0"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk6-0",
+            "attributes": {
+              "name": "Paciente 6-0",
+              "phone": "+55 48 90006-0000"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk6-1",
+            "attributes": {
+              "start": "2028-07-11T11:00:00-03:00",
+              "end": "2028-07-11T11:30:00-03:00",
+              "name": "Paciente 6-1"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk6-1",
+            "attributes": {
+              "name": "Paciente 6-1",
+              "phone": "+55 48 90006-0001"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk6-2",
+            "attributes": {
+              "start": "2028-07-12T12:00:00-03:00",
+              "end": "2028-07-12T12:30:00-03:00",
+              "name": "Paciente 6-2"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk6-2",
+            "attributes": {
+              "name": "Paciente 6-2",
+              "phone": "+55 48 90006-0002"
+            }
+          }
+        ],
+        "links": {
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=7"
+        }
+      }
+    },
+    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=7": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "id": "bk7-0",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk7-0"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk7-0"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk7-1",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk7-1"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk7-1"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk7-2",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk7-2"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk7-2"
+                }
+              }
+            }
+          }
+        ],
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk7-0",
+            "attributes": {
+              "start": "2028-08-10T10:00:00-03:00",
+              "end": "2028-08-10T10:30:00-03:00",
+              "name": "Paciente 7-0"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk7-0",
+            "attributes": {
+              "name": "Paciente 7-0",
+              "phone": "+55 48 90007-0000"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk7-1",
+            "attributes": {
+              "start": "2028-08-11T11:00:00-03:00",
+              "end": "2028-08-11T11:30:00-03:00",
+              "name": "Paciente 7-1"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk7-1",
+            "attributes": {
+              "name": "Paciente 7-1",
+              "phone": "+55 48 90007-0001"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk7-2",
+            "attributes": {
+              "start": "2028-08-12T12:00:00-03:00",
+              "end": "2028-08-12T12:30:00-03:00",
+              "name": "Paciente 7-2"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk7-2",
+            "attributes": {
+              "name": "Paciente 7-2",
+              "phone": "+55 48 90007-0002"
+            }
+          }
+        ],
+        "links": {
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=8"
+        }
+      }
+    },
+    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=8": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "id": "bk8-0",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk8-0"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk8-0"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk8-1",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk8-1"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk8-1"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk8-2",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk8-2"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk8-2"
+                }
+              }
+            }
+          }
+        ],
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk8-0",
+            "attributes": {
+              "start": "2028-09-10T10:00:00-03:00",
+              "end": "2028-09-10T10:30:00-03:00",
+              "name": "Paciente 8-0"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk8-0",
+            "attributes": {
+              "name": "Paciente 8-0",
+              "phone": "+55 48 90008-0000"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk8-1",
+            "attributes": {
+              "start": "2028-09-11T11:00:00-03:00",
+              "end": "2028-09-11T11:30:00-03:00",
+              "name": "Paciente 8-1"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk8-1",
+            "attributes": {
+              "name": "Paciente 8-1",
+              "phone": "+55 48 90008-0001"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk8-2",
+            "attributes": {
+              "start": "2028-09-12T12:00:00-03:00",
+              "end": "2028-09-12T12:30:00-03:00",
+              "name": "Paciente 8-2"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk8-2",
+            "attributes": {
+              "name": "Paciente 8-2",
+              "phone": "+55 48 90008-0002"
+            }
+          }
+        ],
+        "links": {
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=9"
+        }
+      }
+    },
+    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=9": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "id": "bk9-0",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk9-0"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk9-0"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk9-1",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk9-1"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk9-1"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk9-2",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk9-2"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk9-2"
+                }
+              }
+            }
+          }
+        ],
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk9-0",
+            "attributes": {
+              "start": "2028-01-10T10:00:00-03:00",
+              "end": "2028-01-10T10:30:00-03:00",
+              "name": "Paciente 9-0"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk9-0",
+            "attributes": {
+              "name": "Paciente 9-0",
+              "phone": "+55 48 90009-0000"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk9-1",
+            "attributes": {
+              "start": "2028-01-11T11:00:00-03:00",
+              "end": "2028-01-11T11:30:00-03:00",
+              "name": "Paciente 9-1"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk9-1",
+            "attributes": {
+              "name": "Paciente 9-1",
+              "phone": "+55 48 90009-0001"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk9-2",
+            "attributes": {
+              "start": "2028-01-12T12:00:00-03:00",
+              "end": "2028-01-12T12:30:00-03:00",
+              "name": "Paciente 9-2"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk9-2",
+            "attributes": {
+              "name": "Paciente 9-2",
+              "phone": "+55 48 90009-0002"
+            }
+          }
+        ],
+        "links": {
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=10"
+        }
+      }
+    },
+    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=10": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "id": "bk10-0",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk10-0"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk10-0"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk10-1",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk10-1"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk10-1"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk10-2",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk10-2"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk10-2"
+                }
+              }
+            }
+          }
+        ],
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk10-0",
+            "attributes": {
+              "start": "2028-02-10T10:00:00-03:00",
+              "end": "2028-02-10T10:30:00-03:00",
+              "name": "Paciente 10-0"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk10-0",
+            "attributes": {
+              "name": "Paciente 10-0",
+              "phone": "+55 48 90010-0000"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk10-1",
+            "attributes": {
+              "start": "2028-02-11T11:00:00-03:00",
+              "end": "2028-02-11T11:30:00-03:00",
+              "name": "Paciente 10-1"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk10-1",
+            "attributes": {
+              "name": "Paciente 10-1",
+              "phone": "+55 48 90010-0001"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk10-2",
+            "attributes": {
+              "start": "2028-02-12T12:00:00-03:00",
+              "end": "2028-02-12T12:30:00-03:00",
+              "name": "Paciente 10-2"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk10-2",
+            "attributes": {
+              "name": "Paciente 10-2",
+              "phone": "+55 48 90010-0002"
+            }
+          }
+        ],
+        "links": {
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=11"
+        }
+      }
+    },
+    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=11": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "id": "bk11-0",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk11-0"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk11-0"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk11-1",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk11-1"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk11-1"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk11-2",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk11-2"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk11-2"
+                }
+              }
+            }
+          }
+        ],
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk11-0",
+            "attributes": {
+              "start": "2028-03-10T10:00:00-03:00",
+              "end": "2028-03-10T10:30:00-03:00",
+              "name": "Paciente 11-0"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk11-0",
+            "attributes": {
+              "name": "Paciente 11-0",
+              "phone": "+55 48 90011-0000"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk11-1",
+            "attributes": {
+              "start": "2028-03-11T11:00:00-03:00",
+              "end": "2028-03-11T11:30:00-03:00",
+              "name": "Paciente 11-1"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk11-1",
+            "attributes": {
+              "name": "Paciente 11-1",
+              "phone": "+55 48 90011-0001"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk11-2",
+            "attributes": {
+              "start": "2028-03-12T12:00:00-03:00",
+              "end": "2028-03-12T12:30:00-03:00",
+              "name": "Paciente 11-2"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk11-2",
+            "attributes": {
+              "name": "Paciente 11-2",
+              "phone": "+55 48 90011-0002"
+            }
+          }
+        ],
+        "links": {
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=12"
+        }
+      }
+    },
+    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=12": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "id": "bk12-0",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk12-0"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk12-0"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk12-1",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk12-1"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk12-1"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk12-2",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk12-2"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk12-2"
+                }
+              }
+            }
+          }
+        ],
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk12-0",
+            "attributes": {
+              "start": "2028-04-10T10:00:00-03:00",
+              "end": "2028-04-10T10:30:00-03:00",
+              "name": "Paciente 12-0"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk12-0",
+            "attributes": {
+              "name": "Paciente 12-0",
+              "phone": "+55 48 90012-0000"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk12-1",
+            "attributes": {
+              "start": "2028-04-11T11:00:00-03:00",
+              "end": "2028-04-11T11:30:00-03:00",
+              "name": "Paciente 12-1"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk12-1",
+            "attributes": {
+              "name": "Paciente 12-1",
+              "phone": "+55 48 90012-0001"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk12-2",
+            "attributes": {
+              "start": "2028-04-12T12:00:00-03:00",
+              "end": "2028-04-12T12:30:00-03:00",
+              "name": "Paciente 12-2"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk12-2",
+            "attributes": {
+              "name": "Paciente 12-2",
+              "phone": "+55 48 90012-0002"
+            }
+          }
+        ],
+        "links": {
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=13"
+        }
+      }
+    },
+    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=13": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "id": "bk13-0",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk13-0"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk13-0"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk13-1",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk13-1"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk13-1"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk13-2",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk13-2"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk13-2"
+                }
+              }
+            }
+          }
+        ],
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk13-0",
+            "attributes": {
+              "start": "2028-05-10T10:00:00-03:00",
+              "end": "2028-05-10T10:30:00-03:00",
+              "name": "Paciente 13-0"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk13-0",
+            "attributes": {
+              "name": "Paciente 13-0",
+              "phone": "+55 48 90013-0000"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk13-1",
+            "attributes": {
+              "start": "2028-05-11T11:00:00-03:00",
+              "end": "2028-05-11T11:30:00-03:00",
+              "name": "Paciente 13-1"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk13-1",
+            "attributes": {
+              "name": "Paciente 13-1",
+              "phone": "+55 48 90013-0001"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk13-2",
+            "attributes": {
+              "start": "2028-05-12T12:00:00-03:00",
+              "end": "2028-05-12T12:30:00-03:00",
+              "name": "Paciente 13-2"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk13-2",
+            "attributes": {
+              "name": "Paciente 13-2",
+              "phone": "+55 48 90013-0002"
+            }
+          }
+        ],
+        "links": {
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=14"
+        }
+      }
+    },
+    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=14": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "id": "bk14-0",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk14-0"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk14-0"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk14-1",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk14-1"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk14-1"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk14-2",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk14-2"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk14-2"
+                }
+              }
+            }
+          }
+        ],
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk14-0",
+            "attributes": {
+              "start": "2028-06-10T10:00:00-03:00",
+              "end": "2028-06-10T10:30:00-03:00",
+              "name": "Paciente 14-0"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk14-0",
+            "attributes": {
+              "name": "Paciente 14-0",
+              "phone": "+55 48 90014-0000"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk14-1",
+            "attributes": {
+              "start": "2028-06-11T11:00:00-03:00",
+              "end": "2028-06-11T11:30:00-03:00",
+              "name": "Paciente 14-1"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk14-1",
+            "attributes": {
+              "name": "Paciente 14-1",
+              "phone": "+55 48 90014-0001"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk14-2",
+            "attributes": {
+              "start": "2028-06-12T12:00:00-03:00",
+              "end": "2028-06-12T12:30:00-03:00",
+              "name": "Paciente 14-2"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk14-2",
+            "attributes": {
+              "name": "Paciente 14-2",
+              "phone": "+55 48 90014-0002"
+            }
+          }
+        ],
+        "links": {
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=15"
+        }
+      }
+    },
+    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=15": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "id": "bk15-0",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk15-0"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk15-0"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk15-1",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk15-1"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk15-1"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk15-2",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk15-2"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk15-2"
+                }
+              }
+            }
+          }
+        ],
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk15-0",
+            "attributes": {
+              "start": "2028-07-10T10:00:00-03:00",
+              "end": "2028-07-10T10:30:00-03:00",
+              "name": "Paciente 15-0"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk15-0",
+            "attributes": {
+              "name": "Paciente 15-0",
+              "phone": "+55 48 90015-0000"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk15-1",
+            "attributes": {
+              "start": "2028-07-11T11:00:00-03:00",
+              "end": "2028-07-11T11:30:00-03:00",
+              "name": "Paciente 15-1"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk15-1",
+            "attributes": {
+              "name": "Paciente 15-1",
+              "phone": "+55 48 90015-0001"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk15-2",
+            "attributes": {
+              "start": "2028-07-12T12:00:00-03:00",
+              "end": "2028-07-12T12:30:00-03:00",
+              "name": "Paciente 15-2"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk15-2",
+            "attributes": {
+              "name": "Paciente 15-2",
+              "phone": "+55 48 90015-0002"
+            }
+          }
+        ],
+        "links": {
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=16"
+        }
+      }
+    },
+    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=16": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "id": "bk16-0",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk16-0"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk16-0"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk16-1",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk16-1"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk16-1"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk16-2",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk16-2"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk16-2"
+                }
+              }
+            }
+          }
+        ],
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk16-0",
+            "attributes": {
+              "start": "2028-08-10T10:00:00-03:00",
+              "end": "2028-08-10T10:30:00-03:00",
+              "name": "Paciente 16-0"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk16-0",
+            "attributes": {
+              "name": "Paciente 16-0",
+              "phone": "+55 48 90016-0000"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk16-1",
+            "attributes": {
+              "start": "2028-08-11T11:00:00-03:00",
+              "end": "2028-08-11T11:30:00-03:00",
+              "name": "Paciente 16-1"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk16-1",
+            "attributes": {
+              "name": "Paciente 16-1",
+              "phone": "+55 48 90016-0001"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk16-2",
+            "attributes": {
+              "start": "2028-08-12T12:00:00-03:00",
+              "end": "2028-08-12T12:30:00-03:00",
+              "name": "Paciente 16-2"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk16-2",
+            "attributes": {
+              "name": "Paciente 16-2",
+              "phone": "+55 48 90016-0002"
+            }
+          }
+        ],
+        "links": {
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=17"
+        }
+      }
+    },
+    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=17": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "id": "bk17-0",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk17-0"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk17-0"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk17-1",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk17-1"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk17-1"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk17-2",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk17-2"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk17-2"
+                }
+              }
+            }
+          }
+        ],
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk17-0",
+            "attributes": {
+              "start": "2028-09-10T10:00:00-03:00",
+              "end": "2028-09-10T10:30:00-03:00",
+              "name": "Paciente 17-0"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk17-0",
+            "attributes": {
+              "name": "Paciente 17-0",
+              "phone": "+55 48 90017-0000"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk17-1",
+            "attributes": {
+              "start": "2028-09-11T11:00:00-03:00",
+              "end": "2028-09-11T11:30:00-03:00",
+              "name": "Paciente 17-1"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk17-1",
+            "attributes": {
+              "name": "Paciente 17-1",
+              "phone": "+55 48 90017-0001"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk17-2",
+            "attributes": {
+              "start": "2028-09-12T12:00:00-03:00",
+              "end": "2028-09-12T12:30:00-03:00",
+              "name": "Paciente 17-2"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk17-2",
+            "attributes": {
+              "name": "Paciente 17-2",
+              "phone": "+55 48 90017-0002"
+            }
+          }
+        ],
+        "links": {
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=18"
+        }
+      }
+    },
+    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=18": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "id": "bk18-0",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk18-0"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk18-0"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk18-1",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk18-1"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk18-1"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk18-2",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk18-2"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk18-2"
+                }
+              }
+            }
+          }
+        ],
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk18-0",
+            "attributes": {
+              "start": "2028-01-10T10:00:00-03:00",
+              "end": "2028-01-10T10:30:00-03:00",
+              "name": "Paciente 18-0"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk18-0",
+            "attributes": {
+              "name": "Paciente 18-0",
+              "phone": "+55 48 90018-0000"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk18-1",
+            "attributes": {
+              "start": "2028-01-11T11:00:00-03:00",
+              "end": "2028-01-11T11:30:00-03:00",
+              "name": "Paciente 18-1"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk18-1",
+            "attributes": {
+              "name": "Paciente 18-1",
+              "phone": "+55 48 90018-0001"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk18-2",
+            "attributes": {
+              "start": "2028-01-12T12:00:00-03:00",
+              "end": "2028-01-12T12:30:00-03:00",
+              "name": "Paciente 18-2"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk18-2",
+            "attributes": {
+              "name": "Paciente 18-2",
+              "phone": "+55 48 90018-0002"
+            }
+          }
+        ],
+        "links": {
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=19"
+        }
+      }
+    },
+    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=19": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "id": "bk19-0",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk19-0"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk19-0"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk19-1",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk19-1"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk19-1"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk19-2",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk19-2"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk19-2"
+                }
+              }
+            }
+          }
+        ],
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk19-0",
+            "attributes": {
+              "start": "2028-02-10T10:00:00-03:00",
+              "end": "2028-02-10T10:30:00-03:00",
+              "name": "Paciente 19-0"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk19-0",
+            "attributes": {
+              "name": "Paciente 19-0",
+              "phone": "+55 48 90019-0000"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk19-1",
+            "attributes": {
+              "start": "2028-02-11T11:00:00-03:00",
+              "end": "2028-02-11T11:30:00-03:00",
+              "name": "Paciente 19-1"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk19-1",
+            "attributes": {
+              "name": "Paciente 19-1",
+              "phone": "+55 48 90019-0001"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk19-2",
+            "attributes": {
+              "start": "2028-02-12T12:00:00-03:00",
+              "end": "2028-02-12T12:30:00-03:00",
+              "name": "Paciente 19-2"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk19-2",
+            "attributes": {
+              "name": "Paciente 19-2",
+              "phone": "+55 48 90019-0002"
+            }
+          }
+        ],
+        "links": {
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=20"
+        }
+      }
+    },
+    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=20": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "id": "bk20-0",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk20-0"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk20-0"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk20-1",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk20-1"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk20-1"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk20-2",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk20-2"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk20-2"
+                }
+              }
+            }
+          }
+        ],
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk20-0",
+            "attributes": {
+              "start": "2028-03-10T10:00:00-03:00",
+              "end": "2028-03-10T10:30:00-03:00",
+              "name": "Paciente 20-0"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk20-0",
+            "attributes": {
+              "name": "Paciente 20-0",
+              "phone": "+55 48 90020-0000"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk20-1",
+            "attributes": {
+              "start": "2028-03-11T11:00:00-03:00",
+              "end": "2028-03-11T11:30:00-03:00",
+              "name": "Paciente 20-1"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk20-1",
+            "attributes": {
+              "name": "Paciente 20-1",
+              "phone": "+55 48 90020-0001"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-bk20-2",
+            "attributes": {
+              "start": "2028-03-12T12:00:00-03:00",
+              "end": "2028-03-12T12:30:00-03:00",
+              "name": "Paciente 20-2"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk20-2",
+            "attributes": {
+              "name": "Paciente 20-2",
+              "phone": "+55 48 90020-0002"
+            }
+          }
+        ],
+        "links": {
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=21"
+        }
+      }
+    }
+  },
+  "_depois_sql": "SELECT (SELECT count(*) FROM agendamentos WHERE cliente_id = 'rsv-cli' AND origem_externa = 'reservio') AS importadas, (SELECT leitura_link FROM integracoes_agenda WHERE cliente_id = 'rsv-cli') AS link, (SELECT leitura_completa FROM integracoes_agenda WHERE cliente_id = 'rsv-cli') AS completa",
+  "_espera": [
+    "\"importadas\":\"60\"",
+    "page=21",
+    "\"completa\":false"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+  }
+}

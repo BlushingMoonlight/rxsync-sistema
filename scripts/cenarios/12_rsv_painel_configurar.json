@@ -1,0 +1,40 @@
+{
+  "_sobre": "Workflow 12, painel (decisão 1): a clínica marca os serviços que a assistente pode oferecer, com o \"quando usar\" de cada um e se é de convênio; some a escolha de \"um serviço só\". (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "inicio": "Webhook (painel)",
+  "itens": [
+    {
+      "body": {
+        "acao": "configurar",
+        "dados": {
+          "servicos_ia": [
+            {
+              "id": "s30",
+              "quando_usar": "  consulta   online ",
+              "convenio": false
+            },
+            {
+              "id": "s55",
+              "quando_usar": "pacientes CarePlus",
+              "convenio": true
+            }
+          ],
+          "recurso_id": "",
+          "importar_horarios": false
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "ate": "Gravar",
+  "_depois_sql": "SELECT servicos_ia::text AS s FROM integracoes_agenda WHERE cliente_id = 'rsv-cli'",
+  "_espera": [
+    "\\\"quando_usar\\\": \\\"consulta online\\\"",
+    "\\\"convenio\\\": true"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+  }
+}

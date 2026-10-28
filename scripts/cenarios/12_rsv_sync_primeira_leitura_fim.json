@@ -1,0 +1,90 @@
+{
+  "_sobre": "Workflow 12, rodada (R-06): a rodada seguinte continua da página guardada (não recomeça), traz até a reserva mais distante e, na última página, dá a leitura por completa; daí em diante, só o que mudou. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET leitura_completa = false, leitura_link = 'https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=21' WHERE cliente_id = 'rsv-cli'\")",
+  "inicio": "A cada 2 minutos",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "http": {
+    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=21": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "id": "bk-ultima",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "updatedAt": "2027-09-13T14:00:00Z",
+              "createdAt": "2027-09-13T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk-ultima"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk-ultima"
+                }
+              }
+            }
+          }
+        ],
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk-ultima",
+            "attributes": {
+              "start": "2028-05-10T09:00:00-03:00",
+              "end": "2028-05-10T09:55:00-03:00",
+              "name": "Paciente Reservio"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s55"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk-ultima",
+            "attributes": {
+              "name": "Paciente Reservio",
+              "phone": "+55 48 91111-0000"
+            }
+          }
+        ],
+        "links": {
+          "next": null
+        }
+      }
+    }
+  },
+  "_depois_sql": "SELECT (SELECT count(*) FROM agendamentos WHERE externo_id = 'bk-ultima') AS ultima, (SELECT leitura_completa FROM integracoes_agenda WHERE cliente_id = 'rsv-cli') AS completa, (SELECT leitura_link FROM integracoes_agenda WHERE cliente_id = 'rsv-cli') AS link",
+  "_espera": [
+    "\"ultima\":\"1\"",
+    "\"completa\":true",
+    "\"link\":null"
+  ],
+  "_nao_espera": [
+    "GET https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client\n"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+  }
+}

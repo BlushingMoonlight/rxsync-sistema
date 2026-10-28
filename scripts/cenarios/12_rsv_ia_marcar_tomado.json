@@ -1,0 +1,65 @@
+{
+  "_sobre": "Workflow 12, assistente (decisão 4): o horário foi tomado no Reservio antes de marcar: nada é criado, e a assistente recebe outros horários para oferecer. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "inicio": "Webhook (assistente)",
+  "itens": [
+    {
+      "body": {
+        "cliente_id": "rsv-cli",
+        "conversa_id": "9810",
+        "conta_id": "1",
+        "telefone": "+55 48 97777-6666",
+        "acao": "marcar",
+        "servico_id": "s40",
+        "inicio": "2027-09-14T09:50:00-03:00",
+        "recurso_id": "r2",
+        "nome_paciente": "Joana Pereira",
+        "email": "joana@exemplo.com",
+        "briefing": "Quer uma primeira consulta presencial."
+      },
+      "headers": {}
+    }
+  ],
+  "http": {
+    "GET /v2/businesses/b1/availability/booking-slots?filter[from]=2027-09-14T00%3A00%3A00Z&filter[to]=2027-09-15T23%3A59%3A59Z&filter[serviceId]=s40&filter[resourceId]=r2": {
+      "statusCode": 200,
+      "body": {
+        "meta": {
+          "total": 1
+        },
+        "links": {
+          "next": null
+        },
+        "data": [
+          {
+            "type": "timeSlot",
+            "id": "t-r2-11:05",
+            "attributes": {
+              "start": "2027-09-14T11:05:00-03:00",
+              "end": "2027-09-14T11:45:00-03:00"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r2"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "_depois_sql": "SELECT count(*) AS n FROM agendamentos WHERE cliente_id = 'rsv-cli' AND nome_paciente = 'Joana Pereira'",
+  "_espera": [
+    "\"motivo\":\"ocupado\"",
+    "2027-09-14T11:05:00-03:00",
+    "\"n\":\"0\""
+  ],
+  "_nao_espera": [
+    "POST https://api.reservio.com"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+  }
+}

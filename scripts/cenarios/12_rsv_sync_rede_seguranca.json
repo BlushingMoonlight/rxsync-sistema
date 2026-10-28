@@ -1,0 +1,70 @@
+{
+  "_sobre": "Workflow 12, rodada (R-01): consulta que entrou na RXSync por outro caminho (a API do Enterprise) e ainda não está no Reservio é lançada lá na rodada, com a duração do serviço. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, criado_em, externo_servico_id, externo_recurso_id) VALUES (9908, 'rsv-cli', 'Lia API', '5548955554444', 'Retorno presencial', '2027-09-14T14:20:00Z', '2027-09-14T14:50:00Z', 'confirmado', 'manual', now() - interval '5 minutes', 's45', 'r2')\")",
+  "inicio": "A cada 2 minutos",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "http": {
+    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client": {
+      "statusCode": 200,
+      "body": {
+        "data": [],
+        "included": [],
+        "links": {
+          "next": null
+        }
+      }
+    },
+    "GET /v2/businesses/b1/availability/booking-slots?filter[from]=2027-09-14T00%3A00%3A00Z&filter[to]=2027-09-15T23%3A59%3A59Z&filter[serviceId]=s45&filter[resourceId]=r2": {
+      "statusCode": 200,
+      "body": {
+        "meta": {
+          "total": 1
+        },
+        "links": {
+          "next": null
+        },
+        "data": [
+          {
+            "type": "timeSlot",
+            "id": "t-r2-11:20",
+            "attributes": {
+              "start": "2027-09-14T11:20:00-03:00",
+              "end": "2027-09-14T12:05:00-03:00"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r2"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "POST /v2/businesses/b1/bookings": {
+      "statusCode": 201,
+      "body": {
+        "data": {
+          "type": "booking",
+          "id": "bk-api",
+          "attributes": {
+            "state": "accepted"
+          }
+        }
+      }
+    }
+  },
+  "_depois_sql": "SELECT externo_id, to_char(fim - inicio, 'HH24:MI') AS duracao FROM agendamentos WHERE id = 9908",
+  "_espera": [
+    "\"externo_id\":\"bk-api\"",
+    "\"duracao\":\"00:45\""
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "_sobre": "Workflow 12, painel: sem serviço marcado, a assistente não marca (estado sem_servicos) e passa os pedidos para a equipe. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "inicio": "Webhook (painel)",
+  "itens": [
+    {
+      "body": {
+        "acao": "configurar",
+        "dados": {
+          "servicos_ia": [],
+          "importar_horarios": false
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "ate": "Gravar",
+  "_depois_sql": "SELECT rx_reservio_estado('rsv-cli') AS estado",
+  "_espera": [
+    "\"estado\":\"sem_servicos\""
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+  }
+}

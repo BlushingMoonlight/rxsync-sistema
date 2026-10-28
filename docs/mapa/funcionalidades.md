@@ -139,7 +139,8 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 3.31 | Documentos | **Agenda, visão Documentos.** Ver e excluir documentos lidos | `agenda_documentos`, `agenda_documento_excluir` | dono, equipe | Gestão | 🔘 (`func_documentos`) | — |
 | 3.32 | Importar a agenda (planilha) | **Agenda › Horários › Integração e planilhas.** Prévia, lotes de 500, lembrete das futuras, relatório | `agenda_importar` | dono, equipe | todos | ✅ | DEC-093 · #168 (parte G) |
 | 3.33 | Importações da agenda | **Agenda › Horários › Integração e planilhas.** Ver e desfazer em 7 dias | `agenda_importacoes`, `agenda_importacao_desfazer` | dono, equipe | todos | ✅ | DEC-093 |
-| 3.34 | Integração com o Reservio | **Agenda › Horários › Integração e planilhas.** Conectar, escolher serviço e profissional, sincronizar, desconectar | 12 `/integracao-agenda` | dono, equipe | todos | 🔘 (`func_reservio`) | DEC-100, DEC-116 · #94 |
+| 3.34 | Integração com o Reservio | **Agenda › Horários › Integração e planilhas › Reservio.** Conectar (um negócio por clínica; a clínica de teste só com a confirmação), marcar os serviços que a assistente oferece com o "quando usar" e o convênio, profissional, sincronizar, "Para fazer no Reservio" com "Já fiz", desconectar | 12 `/integracao-agenda` | dono, equipe | todos | 🔘 (`func_reservio`) | DEC-100, DEC-116, DEC-173 · #220 |
+| 3.34a | Nova consulta e Remarcar com o Reservio | **Agenda › Nova consulta.** O serviço do Reservio e os horários livres dele, com o profissional; o 24 leva ao Reservio na hora e, se o Reservio recusar, mostra o motivo e outros horários | 12 `horarios`, 24 → 12 | dono, equipe | todos | 🔘 (`func_reservio`) | DEC-173 |
 
 **Pacientes** (`rx_paciente_painel`)
 
@@ -222,8 +223,9 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 4.29 | Convite para quem sumiu | Para depois de 2 sem resposta | 14 | paciente | Gestão | 🔘 (`func_reativacao`) | DEC-022 |
 | 4.30 | Convite do Google para quem não respondeu | 2 dias depois, 1 por ano | 14 | paciente | Gestão | 🔘 | DEC-026 |
 | 4.31 | Limites do relacionamento | Por dia, 10 nas 2 primeiras semanas, 5 por hora, 90 s entre envios, dia útil 9h–18h, sem feriado | 14 · `rx_reservar_envio` | rotina | Gestão | ✅ | DEC-022, DEC-028 |
-| 4.32 | Reservio (sincronizar a cada 2 min) | Lê e grava consultas; liga a importada à reserva | 12 | rotina | todos | 🔘 (`func_reservio`, só ativa) | DEC-100, DEC-116, DEC-134 · #82 |
-| 4.33 | Aviso "cancele lá no Reservio" | A API do Reservio não cancela | 12 → Evolution (WhatsApp de avisos) | equipe | todos | ✅ | — |
+| 4.32 | Reservio (sincronizar a cada 2 min) | Lê e grava consultas (a primeira leitura traz todas, página por página); liga a importada à reserva; lança o que ficou para trás; token recusado pausa | 12 | rotina | todos | 🔘 (`func_reservio`, só ativa) | DEC-100, DEC-116, DEC-134, DEC-173 · #82 |
+| 4.32a | A assistente marca pelo Reservio | Serviços marcados, horários livres do Reservio na hora, reserva criada antes de confirmar, remarcar com reserva nova | 10 → 12 `/agenda-reservio` | paciente | todos | 🔘 (`func_reservio` + serviço marcado) | DEC-173 |
+| 4.33 | Pendências do Reservio (cancelar, cancelar a reserva antiga, lançar, bloquear) | A API do Reservio não cancela, não muda e não bloqueia: aviso uma vez com quem fez a mudança e lista no painel | 12 → Evolution (WhatsApp de avisos) ou Telegram | equipe | todos | ✅ | DEC-173 |
 | 4.34 | Pagamento confirmado pelo Asaas da clínica | Relê o pagamento e marca a consulta paga | 32 `/asaas-clinica?c=` | rotina | todos | 🔘 | DEC-092, DEC-120 |
 | 4.35 | Rotina dos links do Asaas da clínica | Desativa os que não servem; cria antes do lembrete | 32 (15 min) | rotina | todos | 🔘 | DEC-092 |
 | 4.36 | Identificação como assistente virtual e link da política da clínica | Primeira mensagem | 10 (prompt) | paciente | todos | ✅ | Anexo I, item 1 |

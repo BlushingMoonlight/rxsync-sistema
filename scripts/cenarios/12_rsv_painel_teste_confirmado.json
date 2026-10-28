@@ -1,0 +1,145 @@
+{
+  "_sobre": "Workflow 12, painel (R-12): com a confirmação de que a conta é só de teste, a clínica de teste conecta, e a confirmação fica gravada (teste_confirmado_em). (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "inicio": "Webhook (painel)",
+  "itens": [
+    {
+      "body": {
+        "acao": "conectar",
+        "dados": {
+          "plataforma": "reservio",
+          "token": "tok-teste-1234567890",
+          "teste_confirmado": true
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef"
+      }
+    }
+  ],
+  "ate": "Gravar",
+  "http": {
+    "GET /v2/users/me": {
+      "statusCode": 200,
+      "body": {
+        "data": {
+          "type": "user",
+          "id": "u1",
+          "attributes": {
+            "email": "x@y.z"
+          }
+        }
+      }
+    },
+    "GET /v2/users/me?include=businesses": {
+      "statusCode": 200,
+      "body": {
+        "data": {
+          "type": "user",
+          "id": "u1",
+          "relationships": {
+            "businesses": {
+              "data": [
+                {
+                  "type": "business",
+                  "id": "b7"
+                }
+              ]
+            }
+          }
+        },
+        "included": [
+          {
+            "type": "business",
+            "id": "b7",
+            "attributes": {
+              "name": "Consultório b7"
+            }
+          }
+        ]
+      }
+    },
+    "GET /v2/businesses/b7": {
+      "statusCode": 200,
+      "body": {
+        "data": {
+          "type": "business",
+          "id": "b7",
+          "attributes": {
+            "name": "Consultório b7",
+            "settings": {
+              "timezone": "America/Sao_Paulo"
+            }
+          }
+        }
+      }
+    },
+    "GET /v2/businesses/b7/services": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "type": "service",
+            "id": "s30",
+            "attributes": {
+              "name": "Consulta online",
+              "duration": 1800
+            }
+          },
+          {
+            "type": "service",
+            "id": "s40",
+            "attributes": {
+              "name": "Primeira consulta presencial",
+              "duration": 2400
+            }
+          },
+          {
+            "type": "service",
+            "id": "s45",
+            "attributes": {
+              "name": "Retorno presencial",
+              "duration": 2700
+            }
+          },
+          {
+            "type": "service",
+            "id": "s55",
+            "attributes": {
+              "name": "Consulta CarePlus",
+              "duration": 3300
+            }
+          }
+        ]
+      }
+    },
+    "GET /v2/businesses/b7/resources": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "type": "resource",
+            "id": "r1",
+            "attributes": {
+              "name": "Dra. Ana Lima"
+            }
+          },
+          {
+            "type": "resource",
+            "id": "r2",
+            "attributes": {
+              "name": "Dr. Bruno Melo"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "_depois_sql": "SELECT business_id, teste_confirmado_em IS NOT NULL AS confirmado FROM integracoes_agenda WHERE cliente_id = 'RX-TESTE-INTERNA'",
+  "_espera": [
+    "\"confirmado\":true"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+  }
+}

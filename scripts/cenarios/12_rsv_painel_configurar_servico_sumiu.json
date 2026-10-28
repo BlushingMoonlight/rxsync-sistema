@@ -1,0 +1,31 @@
+{
+  "_sobre": "Workflow 12, painel: serviço que não existe mais no Reservio não entra na lista da assistente. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "inicio": "Webhook (painel)",
+  "itens": [
+    {
+      "body": {
+        "acao": "configurar",
+        "dados": {
+          "servicos_ia": [
+            {
+              "id": "s-nao-existe",
+              "quando_usar": "x"
+            }
+          ],
+          "importar_horarios": false
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "ate": "Executar ação",
+  "_espera": [
+    "não existe mais no Reservio"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+  }
+}

@@ -55,19 +55,21 @@ flowchart LR
   API[26 API Enterprise] --> W24
   W24 --> AG
   RES[12 Reservio] <--> AG
+  IA -->|com o Reservio: horarios_reservio,<br/>marcar_reservio, remarcar_reservio| RES
+  W24 -->|com o Reservio: criar, remarcar,<br/>cancelar, bloquear| RES
   AG -->|gatilho| AV[(avisos_saida)] --> W27[27 sistema da clínica]
   AG -->|cancelada| W11[11 oferece a vaga]
-  AG -->|cancelada pela RXSync| W12[12 avisa a clínica<br/>para cancelar no Reservio]
+  RES -->|o que a API não faz| PEND[(integracao_pendencias)<br/>Para fazer no Reservio]
 ```
 
 | Origem | Destino | O que passa |
 |---|---|---|
 | IA (10) | `agendamentos`, `pacientes` | `horarios_livres` → a pessoa escolhe → `criar_agendamento` (confirmado na hora, `criado_por = 'ia'`, briefing, paciente achado ou criado, respostas da pré-consulta). Regras da grade conferidas no banco (`rx_agenda_regras`: passado, antecedência, limite de dias, conflito, intervalo; duração do tipo ou a padrão). Remarcar = `remarcar_agendamento` (a mesma consulta, DEC-104). Cancelar = `cancelar_agendamento` pelo horário exato, só consulta futura. Remarcar, cancelar e confirmar só mexem na consulta desta conversa ou deste número de WhatsApp; a de outra pessoa fica com a equipe (DEC-122). |
 | Painel, assistente do dono, API | 24 → `agendamentos` | `agenda_criar`, `agenda_editar` (remarcar de verdade: muda o horário da mesma consulta), `agenda_cancelar`, `agenda_excluir`, bloqueios de horário. `alterado_por` = painel, assistente ou api. |
-| Reservio | 12 → `agendamentos` | A cada 2 min, o que mudou lá entra aqui (`origem_externa = 'reservio'`); o que a IA marcou vai para lá. |
+| Reservio | 12 → `agendamentos` | A cada 2 min, o que mudou lá entra aqui (`origem_externa = 'reservio'`; a primeira leitura traz todas as reservas). Com o Reservio conectado (DEC-173), a assistente oferece os horários livres do Reservio na hora, só dos serviços que a clínica marcou, e cria a reserva lá antes de confirmar; a equipe, o assistente de gestão e a API passam pelo 24 → 12 e a reserva é criada na hora. |
 | `agendamentos` | `avisos_saida` → 27 | Gatilho: `agendou`, `remarcou`, `cancelou` (só para clínica Enterprise com destino ligado). |
 | Consulta cancelada | 11 → paciente da fila | Vira vaga oferecida a quem espera (fora do Essencial). |
-| Cancelamento pela RXSync numa clínica com Reservio | 12 → WhatsApp de alertas | A API do Reservio não cancela: a clínica é avisada para cancelar lá. |
+| Cancelar, remarcar (a reserva antiga) ou bloquear numa clínica com Reservio | 12 → `integracao_pendencias` → WhatsApp de alertas (ou Telegram) e painel | A API do Reservio não faz: vira pendência com quem fez (paciente, equipe, assistente de gestão, API), aparece em Agenda › Horários › Integração e planilhas › Reservio com "Já fiz" e some sozinha quando a reserva volta cancelada do Reservio. |
 
 ## 3. Lembretes, fila de espera e mensagens automáticas
 

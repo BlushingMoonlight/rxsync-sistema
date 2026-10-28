@@ -1,0 +1,30 @@
+{
+  "_sobre": "Workflow 12, assistente (R-08): com o token já recusado, nada vai ao Reservio até a clínica conectar de novo; a assistente passa o pedido para a equipe. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET status = 'token_recusado' WHERE cliente_id = 'rsv-cli'\")",
+  "inicio": "Webhook (assistente)",
+  "itens": [
+    {
+      "body": {
+        "cliente_id": "rsv-cli",
+        "conversa_id": "9810",
+        "conta_id": "1",
+        "telefone": "+55 48 97777-6666",
+        "acao": "horarios",
+        "servico_id": "s30",
+        "data_inicio": "2027-09-14",
+        "data_fim": "2027-09-14"
+      },
+      "headers": {}
+    }
+  ],
+  "ate": "Gravar (assistente)",
+  "_espera": [
+    "\"motivo\":\"token_recusado\"",
+    "acionar_equipe"
+  ],
+  "_nao_espera": [
+    "api.reservio.com"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+  }
+}
