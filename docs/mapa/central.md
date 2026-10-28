@@ -406,6 +406,13 @@ only light` no `tokens.css`).
     seguir" (era o que acontecia com a `termos_v7` antes do #80). Chave nova com nível: pôr também na lista da página,
     para a janela já abrir certa e com o texto próprio. Depois de ligar a `termos_v7`, a mensagem não tem "Desfazer"
     (desligar não volta a v6). Teste: `rxsync/scripts/central_acoes.mjs`.
+22. **Os caminhos que os avisos citam são os do menu** (#219, `sql/079`). Os avisos do Telegram e as respostas do
+    servidor citavam grupos do menu como se fossem telas ("Central › Marketing › Demonstrações", "Central › Análise ›
+    Crescimento", "Central › Ajustes"); agora citam o toque: Central › Demonstrações, Central › Crescimento, Central ›
+    Prospecção (› Leads, › Números) e Central › Ajustes da Central. No celular e no iPad em pé, as seções que não cabem
+    na barra ficam em "Mais" (Central › Mais › Demonstrações). O `verificar.mjs` confere com a lista dos caminhos de
+    toque (`scripts/caminhos_validos.json`, do teste de alcance do `rxsync`, que chega a todas as seções em 360, 820 e
+    1280 px).
 
 Saiu da lista em 23/10/2026 (N-30): o risco de o n8n não ligar o 06, que só tem o gatilho "chamado por outro workflow"
 (a publicação do #187 ficou verde, com o 06 ligado).

@@ -586,7 +586,7 @@
             },
             {
               "name": "texto",
-              "value": "=⚠️ O e-mail com o link de conexão NÃO saiu\n\n{{ $('Montar linha').first().json.nome_exibicao }}\nCliente: {{ $('Montar linha').first().json.cliente_id }}\n\nO onboarding foi gravado e a página mostrou o botão de conectar. Para mandar o link por e-mail de novo: Central › Clientes › a clínica › Reenviar link de conexão."
+              "value": "=⚠️ O e-mail com o link de conexão NÃO saiu\n\n{{ $('Montar linha').first().json.nome_exibicao }}\nCliente: {{ $('Montar linha').first().json.cliente_id }}\n\nO onboarding foi gravado e a página mostrou o botão de conectar. Para mandar o link por e-mail de novo: Central › Clientes › (a clínica), botão Ações, Reenviar o link de conexão."
             }
           ]
         },

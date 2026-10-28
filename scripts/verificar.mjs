@@ -912,5 +912,26 @@ for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}
   for (const nome of ['rx_central_email', 'rx_painel_email'])
     if (!/rx_email_moldura\(/.test(ultimaFuncao(nome))) erro(`sql/: a última ${nome} precisa usar a rx_email_moldura (P12, sql/064)`);
 }
+// #219: todo caminho escrito ("Conta › WhatsApp da clínica") nos workflows (e-mails, respostas, avisos, as instruções das
+// assistentes) e na última versão de cada função do banco é um caminho de toque que existe no painel ou na Central. A
+// lista é a do rxsync (scripts/caminhos_validos.json, gravada pelo painel_alcance.mjs --gravar), copiada aqui; o
+// caminhos_conferir.mjs é igual nos dois repositórios. Mudou um caminho no painel: grave a lista lá e copie para cá.
+{
+  const { arvoreDosCaminhos, caminhosQuebrados } = await import('./caminhos_conferir.mjs');
+  const v = JSON.parse(fs.readFileSync('scripts/caminhos_validos.json', 'utf8'));
+  const raiz = arvoreDosCaminhos(v.painel, v.central);
+  const avisar = (onde, txt) => { for (const q of caminhosQuebrados(txt, raiz)) erro(`${onde}: o caminho "${q.caminho}" não existe como toque ("${q.onde}" não está ali). Corrija o texto (lista: scripts/caminhos_validos.json, cópia do rxsync)`); };
+  for (const f of fs.readdirSync('n8n').filter(x => x.endsWith('.json'))) avisar('n8n/' + f, JSON.parse(fs.readFileSync(path.join('n8n', f), 'utf8')).nodes.map(n => JSON.stringify(n.parameters)).join('\n').replace(/\\n/g, '\n'));
+  // A última versão de cada função: do "CREATE … FUNCTION nome(" até o próximo comando no começo da linha.
+  const ultimas = new Map();
+  for (const x of fs.readdirSync('sql').filter(x => /^\d{3}_.*\.sql$/.test(x)).sort()) {
+    const t = fs.readFileSync(path.join('sql', x), 'utf8');
+    for (const m of t.matchAll(/^CREATE (?:OR REPLACE )?FUNCTION\s+(?:public\.)?(\w+)\s*\(/gim)) {
+      const resto = t.slice(m.index + m[0].length), fim = resto.search(/\n(CREATE|DROP|COMMENT|ALTER|INSERT|UPDATE|DELETE|SELECT|DO|GRANT|REVOKE|WITH)\b/);
+      ultimas.set(m[1], { x, corpo: fim < 0 ? resto : resto.slice(0, fim) });
+    }
+  }
+  for (const [nome, u] of ultimas) if (u.corpo.includes('›')) avisar(`sql/${u.x} (${nome}, a versão em vigor)`, u.corpo.split('\n').filter(l => !/^\s*--/.test(l)).join('\n'));
+}
 console.log(erros ? `${erros} problema(s).` : `Tudo certo (${nomes.size} workflows).`);
 process.exit(erros ? 1 : 0);

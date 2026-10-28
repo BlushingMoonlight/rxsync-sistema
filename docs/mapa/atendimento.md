@@ -13,7 +13,7 @@ Essencial **ou** o recurso foi liberado para ela pela Central; DEC-063). Os nós
 |---|---|---|---|---|---|---|
 | 10 | Atendimento - IA de atendimento | webhook `POST /chatwoot` (mensagem nova no Chatwoot); `POST /acionar-equipe` e `POST /avaliacao` (ferramentas da própria IA) | `cadastro`, `faq`, `nichos`, `agendamentos`, `grade_horarios`, `grade_medicos`, `medicos`, `tipos_consulta`, `pacientes`, `perguntas_preconsulta`, `fila_espera`, `uso_mensagens`, `relacionamento_envios`, `config_segredos` (pela função da assinatura) | `agendamentos`, `pacientes`, `respostas_preconsulta`, `fila_espera`, `documentos_recebidos`, `uso_mensagens`, `relacionamento_envios`, `avisos_saida` (pela função), `avisos_internos_dia` | 13 (`/assistente-dono`), 02 | Chatwoot, OpenAI (modelo, Whisper, leitura de documento), Evolution API |
 | 11 | Atendimento - Lembretes e fila de espera | a cada 10 minutos | `cadastro`, `agendamentos`, `fila_espera`, `medicos`, `tipos_consulta`, `perguntas_preconsulta`, `pacientes` | `agendamentos`, `fila_espera`, `uso_mensagens` | — | Chatwoot |
-| 12 | Atendimento - Integração de agenda | webhook `POST /integracao-agenda` (painel); a cada 2 minutos | `cadastro`, `integracoes_agenda`, `config_segredos`, `agendamentos`, `pacientes` | `agendamentos`, `grade_horarios`, `integracoes_agenda`, `pacientes` (pela função) | 02 | Reservio, Evolution API |
+| 12 | Atendimento - Integração de agenda | webhooks `POST /integracao-agenda` (painel) e `POST /agenda-reservio` (10); chamado pelo 24; a cada 2 minutos | `cadastro`, `integracoes_agenda`, `integracao_pendencias`, `config_segredos`, `agendamentos`, `pacientes`, `feriados_*` | `agendamentos`, `grade_horarios`, `integracoes_agenda`, `integracao_pendencias`, `pacientes` (pela função) | 02 | Reservio, Evolution API |
 | 13 | Atendimento - Assistente do dono | webhook `POST /assistente-dono` (painel e workflow 10); a "Ferramenta do assistente" (por dentro do n8n, só o próprio 13; DEC-148); a cada 15 minutos (resumo do dia) | `cadastro`, `uso_mensagens`, `medicos`, `grade_medicos`, `tipos_consulta`, `agendamentos`, `documentos_recebidos`, `fila_espera`, `pacientes` (pelas funções) | `uso_mensagens` (o resto pelo workflow 24), `estado_workflows`, `painel_registro` (pela `rx_painel_pode`) | 24 (`/autoedicao`), 02 | OpenAI, Chatwoot, Evolution API |
 | 14 | Atendimento - Relacionamento | a cada 10 minutos (mais 1 a 3 minutos sorteados) | `cadastro`, `agendamentos`, `pacientes`, `medicos`, `tipos_consulta`, `relacionamento_envios` | `relacionamento_envios`, `uso_mensagens`, `clinica_ultimo_envio` (pela função) | — | Chatwoot |
 
@@ -82,7 +82,10 @@ flowchart LR
 | `horarios_livres` | `agendamentos`, `grade_horarios` ou `grade_medicos`, `feriado_nome` | Horários livres (até 7 dias por vez) dentro da grade, sem conflito, com antecedência, janela, intervalo e feriados. Com `func_empilhamento` (fora do Essencial), primeiro os dias e horários colados às consultas marcadas. Com médicos, pede `medico_id` e `tipo_id`. |
 | `ver_grade` | `grade_horarios` ou `grade_medicos`, feriados | A grade da semana e os feriados dos próximos 60 dias, contados de hoje no fuso da clínica; com `func_feriados` desligado, a lista de feriados vem vazia (DEC-122). |
 | `criar_agendamento` | `agendamentos`, `pacientes`, `respostas_preconsulta` | Cria a consulta já confirmada (`criado_por = 'ia'`). Confere grade, feriado, médico e tipo e, pela `rx_agenda_regras` (`sql/054`, DEC-122), as mesmas regras do `horarios_livres`: não no passado, antecedência, limite de dias, conflito e intervalo. A duração sai do tipo ou da duração padrão, nunca da IA. Acha ou cria o paciente (clínica + telefone + nome). Briefing para a equipe, com 1ª vez/retorno se `func_tipo_visita` e o trecho "Pré-consulta:" se houver respostas. Respostas: `conflito`, `intervalo`, `horario_passado`, `antecedencia`, `alem_do_limite`, `fora_da_grade`, `feriado`, `medico_invalido`, `tipo_invalido`, `desligado`. |
-| `remarcar_agendamento` | `agendamentos` (pela `rx_agenda_remarcar`, `sql/047` e `sql/054`) | Muda o horário da **mesma** consulta (DEC-104): acha pelo início exato, só na conversa ou no número deste WhatsApp (o do Webhook, nunca o que a IA escreveu; DEC-122), confere grade, feriado e as regras da `rx_agenda_regras` como o criar (a duração é a do tipo ou a da própria consulta), mantém médico, tipo, pagamento e link já enviado e zera lembretes e presença confirmada. O aviso `remarcou` sai pelo gatilho. Respostas: o número da consulta, `conflito`, `intervalo`, `antecedencia`, `alem_do_limite`, `fora_da_grade`, `feriado`, `nao_encontrado`, `mais_de_uma`, `ja_passou`, `horario_passado`, `mesmo_horario`, `integracao` (Reservio: cancela e cria, como antes), `medico_invalido`, `desligado`. |
+| `remarcar_agendamento` | `agendamentos` (pela `rx_agenda_remarcar`, `sql/047` e `sql/054`; com o Reservio, responde `reservio`, DEC-173) | Muda o horário da **mesma** consulta (DEC-104): acha pelo início exato, só na conversa ou no número deste WhatsApp (o do Webhook, nunca o que a IA escreveu; DEC-122), confere grade, feriado e as regras da `rx_agenda_regras` como o criar (a duração é a do tipo ou a da própria consulta), mantém médico, tipo, pagamento e link já enviado e zera lembretes e presença confirmada. O aviso `remarcou` sai pelo gatilho. Respostas: o número da consulta, `conflito`, `intervalo`, `antecedencia`, `alem_do_limite`, `fora_da_grade`, `feriado`, `nao_encontrado`, `mais_de_uma`, `ja_passou`, `horario_passado`, `mesmo_horario`, `integracao` (Reservio: cancela e cria, como antes), `medico_invalido`, `desligado`. |
+| `horarios_reservio` | 12 (`/agenda-reservio`, `horarios`) | Só com o Reservio pronto (DEC-173, `rx_reservio_estado` em "Ler cadastro"): os horários livres de um serviço marcado, na hora, com a duração e o profissional. As ferramentas `horarios_livres`, `criar_agendamento`, `remarcar_agendamento` e `aceitar_vaga` respondem `reservio` e não gravam nada. |
+| `marcar_reservio` | 12 (`marcar`) → Reservio, `agendamentos` | Cria a reserva no Reservio e só então a consulta (já ligada a ela). Respostas: `ok`, ou `ok = false` com `ocupado` (e outros horários), `convenio`, `servico`, `nome`, `token_recusado`, `erro`. |
+| `remarcar_reservio` | 12 (`remarcar`) → Reservio, `agendamentos`, `integracao_pendencias` | Reserva nova no Reservio e a mesma consulta muda de horário; a reserva antiga vira pendência `cancelar_antiga`. |
 | `cancelar_agendamento` | `agendamentos` | Cancela pelo início exato só consulta futura desta conversa ou deste número de WhatsApp (DDD + 8, `rx_tel_chave`; o telefone vem do Webhook, nunca da IA; DEC-122). A consulta de outra pessoa com outro número fica com a equipe (a IA aciona a equipe). Desligado se `func_agendamento` estiver desligado. |
 | `confirmar_presenca` | `agendamentos` | Marca `presenca_confirmada` na consulta futura desta conversa ou deste número cujo início a IA informou (a do lembrete). Sem o início: com uma consulta, marca essa; com mais de uma, devolve `qual_consulta` com a lista e a IA pergunta (DEC-122). |
 | `entrar_na_fila` | `fila_espera` | Só fora do Essencial e com `func_fila`. Com médicos, guarda a preferência (`medico_pref_id`). |
@@ -116,26 +119,34 @@ flowchart LR
 
 ## 12: integração com o Reservio
 
+Desde a DEC-173 (#220), **o Reservio manda nos horários**: com ele conectado, a assistente só oferece os serviços que a
+clínica marcou, pede ao Reservio os horários livres na hora (com a duração do serviço e o profissional), cria a reserva
+lá e só então confirma. A equipe, o assistente de gestão e a API passam pelo mesmo caminho (24 → 12). O que a API do
+Reservio não faz (cancelar, mudar, bloquear) vira pendência para a equipe. Sem o Reservio conectado, nada muda.
+
 ```mermaid
 flowchart LR
-  PAI([Painel: Agenda › Horários ›<br/>Integração e planilhas]) -->|conectar, configurar,<br/>sincronizar, desconectar| W12[12]
+  PAI([Painel: Agenda › Horários ›<br/>Integração e planilhas › Reservio]) -->|conectar, configurar, horarios,<br/>pendencia_resolver, sincronizar, desconectar| W12[12]
+  W10[10 assistente] -->|horarios_reservio, marcar_reservio,<br/>remarcar_reservio| W12
+  W24[24 painel, 13 e API 26 a 28] -->|depois de criar, mudar<br/>ou cancelar| W12
   T([A cada 2 min]) --> W12
-  W12 <-->|token decifrado no banco| RES[Reservio API]
-  W12 --> AG[(agendamentos<br/>grade_horarios<br/>integracoes_agenda)]
+  W12 <-->|token decifrado no banco;<br/>401/403 = pausa| RES[Reservio API]
+  W12 --> AG[(agendamentos<br/>integracoes_agenda<br/>integracao_pendencias<br/>grade_horarios)]
   W12 --> PAC[(pacientes)]
-  W12 -->|cancelar lá| EVO[WhatsApp de alertas<br/>da clínica]
-  W12 -->|erro| W02[02 Alertas]
+  W12 -->|pendências| EVO[WhatsApp de alertas<br/>da clínica]
+  W12 -->|sem WhatsApp de alertas;<br/>token recusado| W02[02 Telegram]
 ```
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| Painel | 12 (`/integracao-agenda`) | `status`, `conectar` (token do Reservio), `configurar` (serviço e profissional), `atualizar_opcoes`, `sincronizar`, `desconectar`. A clínica vem do `token_autoedicao`. Desde o `sql/051`, o "Ler cadastros" pergunta também à `rx_painel_pode` (DEC-115); hoje toda ação da integração vale para a equipe. |
-| 12 | `integracoes_agenda` | O token é criptografado com `chave_integracao` (`config_segredos`) e nunca volta ao navegador. Desde o PR B da #191, o 12 não guarda as execuções (nem as com erro nem as manuais), porque elas levariam a chave junto (N-54); o `verificar.mjs` recusa workflow com `chave_integracao` que guarde execuções. |
-| Reservio | 12 → `agendamentos`, `pacientes` | Consultas alteradas lá entram como `origem_externa = 'reservio'`, ligadas ao paciente por `rx_paciente_achar_criar`. Consulta nova de lá não é criada quando a RXSync já tem uma com o mesmo início e o mesmo telefone (ex.: importada pela planilha; DEC-093), nos dois lugares do adaptador ("Executar ação" e "Sincronizar"); desde o `sql/051` (DEC-116), a que já existia fica ligada à reserva (`rx_agenda_ligar_reserva`, no começo da mesma consulta SQL, só se ainda não tinha código), e cancelar ou remarcar no Reservio acompanha. Com `importar_horarios`, a grade da clínica é substituída pela do Reservio. |
-| 12 | Reservio | Consultas que a IA marcou são enviadas (antes confere se o horário está livre lá; se não, marca `conflito` e avisa a clínica). |
-| 12 | WhatsApp de alertas da clínica | A API do Reservio não cancela: quando a RXSync cancela, a clínica é avisada para cancelar lá. |
-| 12 | 02 (Telegram) | Conflito, falha ao criar e "cancelar lá" sem WhatsApp de alertas: só a clínica e o número da consulta, sem o nome nem o horário do paciente (desde o PR 1 de 22/10/2026, DEC-134). |
-| 12 | `cadastro` | A sincronização só roda para quem tem `func_reservio = 'SIM'` e, desde a DEC-100 (#68), `ativo = 'SIM'` (o relógio de 2 minutos e o "Sincronizar agora" do painel; conectar e configurar continuam valendo antes do go-live). Com Reservio ligado, o modo médicos não vale. |
+| Painel | 12 (`/integracao-agenda`) | `status`, `conectar` (token; testa com `GET /users/me` e para se não der 200; o mesmo negócio não entra em duas clínicas, R-12; a clínica de teste só conecta com a confirmação "esta conta é só de teste"), `configurar` (os serviços que a assistente oferece, com o "quando usar" e o convênio; o profissional; os horários de atendimento), `horarios` (os horários livres de um serviço num dia, para a Nova consulta), `pendencia_resolver` ("Já fiz no Reservio"), `atualizar_opcoes`, `sincronizar`, `desconectar` (também encerra as pendências). A clínica vem da sessão (DEC-097); `rx_painel_pode` decide (todas valem para a equipe). |
+| 10 | 12 (`/agenda-reservio`, mesma senha do `acionar-equipe`) | `horarios`, `marcar`, `remarcar`. A clínica, a conversa e o telefone vêm do cadastro e do Webhook, nunca da IA. O 12 confere: serviço marcado (de convênio, só depois de o paciente dizer o convênio), horário livre no Reservio e na RXSync (bloqueios e consultas que o Reservio ainda não sabe, por profissional, R-07), antecedência, limite de dias e feriados. Marcar cria a reserva (com o paciente como cliente: nome, telefone e, se ele disse, e-mail; R-09) e só então grava a consulta, com o início e o fim do Reservio (R-02, R-03). Remarcar cria a reserva nova e muda a mesma consulta; a antiga vira pendência. O briefing nunca vai ao Reservio. |
+| 24 | 12 ("Quando chamado pelo 24") | Depois de `agenda_criar`, `agenda_editar` e `agenda_cancelar` com `func_reservio = SIM` (painel, 13 com `origem = assistente`, API com `origem = api`). Criar e remarcar: reserva nova lá, na hora (R-01, R-04); se o Reservio recusar, a mudança é desfeita e o painel recebe o motivo e os horários livres. Cancelar e bloquear: pendência com quem fez (R-05). A resposta volta ao 24 ("Agenda Postgres") com `aviso_reservio` ou `erro: reservio`. |
+| 12 | `integracao_pendencias` (`sql/078`) | `cancelar`, `cancelar_antiga` (de uma remarcação), `lancar`, `bloquear`, com `quem` (paciente, equipe, assistente de gestão, API, sistema). Avisadas uma vez (WhatsApp de alertas, com o nome; sem ele, Telegram sem dado do paciente, R-11) e mostradas no painel até "Já fiz" ou até a reserva voltar cancelada do Reservio. |
+| Reservio | 12 → `agendamentos`, `pacientes` | A cada 2 minutos: o que é marcado, remarcado ou cancelado direto no Reservio, pela data de atualização (com 10 minutos de folga). A primeira leitura traz todas as reservas, página por página, e continua na rodada seguinte de onde parou (`leitura_link`) até a última (R-06). Consulta nova de lá não é criada quando a RXSync já tem uma com o mesmo início e telefone (DEC-093, DEC-116). Os horários de atendimento só trocam a grade com a leitura completa (R-10). |
+| 12 | Reservio | Rede de segurança: o que entrou na RXSync depois de conectar por outro caminho e ficou para trás (há mais de 1 minuto, sem pendência; nunca importação por planilha nem bloqueio) é lançado na rodada; se não der, vira pendência `lancar`. |
+| 12 | `integracoes_agenda` | O token é criptografado com `chave_integracao` e nunca volta ao navegador; o 12 não guarda execuções (N-54). Token recusado (401 ou 403 em qualquer chamada): `status = token_recusado`, Telegram uma vez, e nada mais vai ao Reservio até conectar de novo (R-08); a assistente não marca e passa para a equipe. |
+| 12 | `cadastro` | Só roda para `func_reservio = SIM` e, desde a DEC-100, `ativo = SIM`. Com o Reservio ligado, o modo médicos não vale; a ocupação é por profissional do Reservio. |
 
 ## 13: assistente do dono (assistente de gestão)
 
@@ -192,9 +203,16 @@ Só anotações.
    em `recursos_liberados`, pelo índice); não muda o número de chamadas ao banco.
 2. **Remarcar não oferece o horário antigo à fila** (DEC-104). A remarcação da IA muda a mesma consulta, e o 11 só
    oferece vaga de consulta cancelada; é o mesmo que já acontece quando a equipe muda o horário pelo painel.
-3. **Código do Reservio duplicado no 12.** "Executar ação" (painel) e "Sincronizar" (a cada 2 min) têm cada um uma
-   cópia inteira do adaptador do Reservio (cerca de 30 mil letras cada). Desde o PR 1 de 22/10/2026 (DEC-140), o trecho
-   termina na marca "fim do código compartilhado" e o `verificar.mjs` recusa as duas cópias diferentes.
+3. **Código do Reservio repetido no 12.** "Executar ação" (painel), "Sincronizar" (a cada 2 min), "Agenda do Reservio"
+   (assistente) e "Levar ao Reservio" (24) têm cada um uma cópia inteira do adaptador (cerca de 38 mil letras). O trecho
+   termina na marca "fim do código compartilhado" e o `verificar.mjs` recusa cópias diferentes (DEC-140, DEC-173).
+6. **O Reservio não cancela, não muda e não bloqueia pela API** (DEC-173). Remarcar cria uma reserva nova e deixa a
+   antiga como pendência; cancelar e bloquear viram pendência. Até a equipe fazer lá, o horário fica ocupado no Reservio.
+7. **A confirmar com a conta de teste** (#168, parte "Reservio com conta de teste"): se a reserva aceita o profissional
+   (`event.relationships.resource`; o exemplo da documentação só tem o serviço), se a ordem por `-updatedAt` vale (se
+   não, o 12 lê por criação e relê tudo a cada 30 minutos) e os limites de chamadas (a documentação não diz).
+8. **Fila de espera com o Reservio:** o 11 continua oferecendo vagas de consultas canceladas na RXSync; a assistente
+   marca a vaga pelo `marcar_reservio`, que confere no Reservio (a vaga só existe lá depois que a equipe cancela).
 4. **Banco fora na conferência da assinatura = segue** (N-06, DEC-142). Desde o PR 1 de 22/10/2026, o "Assinatura
    vale?" continua se falhar, e a mensagem do paciente segue sem a conferência (mesmo no modo recusar): sem o banco, o
    resto do 10 também falha e o 01 avisa. A escolha é atender o paciente.
@@ -231,6 +249,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-093](../decisoes.md#dec-093) · Importação da agenda por planilha, no molde da DEC-040
 - [DEC-100](../decisoes.md#dec-100) · Reservio só sincroniza clínica ativa
 - [DEC-116](../decisoes.md#dec-116) · Reservio: a consulta importada fica ligada à reserva
+- [DEC-173](../decisoes.md#dec-173) · Reservio manda nos horários: serviços marcados, horários e reserva na hora, equipe pelo mesmo caminho, pendências
 - [DEC-119](../decisoes.md#dec-119) · Webhook do Chatwoot assinado (observar → recusar), dono conferido no Chatwoot e chat do painel com a sessão de quem conversa
 - [DEC-122](../decisoes.md#dec-122) · IA da agenda: só a própria consulta, as regras da grade no banco; SQL novo falha rápido (lock_timeout)
 - [DEC-123](../decisoes.md#dec-123) · Aviso à equipe que não saiu, uma retomada por mensagem, lembrete com 3 tentativas e a mesma regra do "parar"

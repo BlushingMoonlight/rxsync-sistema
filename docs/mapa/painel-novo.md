@@ -125,31 +125,34 @@ plano). Conferido no pente fino de 26/10/2026.
 
 ## 3. Caminhos que o servidor cita
 
-O n8n e o SQL citam estes caminhos em respostas, e-mails e avisos. O painel novo mantém cada um com o mesmo nome; quando
-o lugar muda, a busca acha o nome antigo.
+Desde a #219, todo caminho escrito ("X › Y") no servidor (respostas, e-mails, avisos, as instruções das assistentes) e
+nas telas é **o caminho de toque que existe hoje**, e os dois verificadores conferem: o `verificar.mjs` daqui (workflows
+e a versão em vigor de cada função do banco) e o `verificar_site.mjs` do `rxsync` (site, painel, Central, guias, Termos e
+Política). A lista dos caminhos válidos é uma só, gravada pelo `scripts/painel_alcance.mjs --gravar` do `rxsync` a
+partir do painel e da Central (`scripts/caminhos_validos.json`, copiada para cá). Convenções: o ⋯ pode ser escrito "⋯",
+"⋯ Mais" ou "Mais"; um item do ⋯ pode ir só até os dois-pontos ("Organizar"); a ficha de alguém vai entre parênteses
+("Clientes › (a clínica)"); o nome de um botão vai entre aspas no fim ("Conta › WhatsApp da clínica, botão
+“Reconectar ou trocar o número”").
 
-| Caminho citado | Quem cita | No painel novo |
+Os caminhos antigos que o servidor citava e o que ficou (PR da #219):
+
+| Caminho antigo | Quem citava | Agora |
 | --- | --- | --- |
-| Conta › Plano e pagamento | 13, 24, `sql/051`, `052`, `053`, `059`, `060` | Conta › Assinatura e WhatsApp › Plano e pagamento |
-| Conta › Baixar meus dados | 31, `sql/051`, `059`, `060` | Conta › Dados e contrato › Baixar meus dados |
-| Conta › WhatsApp (› Reconectar) | 23, `sql/040`, `042` | Conta › Assinatura e WhatsApp › WhatsApp da clínica (botão Reconectar) |
-| Conta › Assistente de gestão | 13, 24 | Conta › Pessoas › Assistente de gestão |
-| Conta › Acessos recentes | 29, `sql/060` | Conta › Pessoas › Acessos recentes |
-| Conta › Contato e responsável técnico | `sql/051` | Conta › Dados e contrato › Contato e responsável técnico |
-| Agenda › Horários | 12, 13, 32, `sql/044` | Agenda › Horários (o índice de ajustes da agenda) |
-| Agenda › Horários › Pagamento | 32, `sql/044` | Agenda › Horários › Receber dos pacientes (sinônimo "Pagamento" na busca) |
-| Agenda › Horários › Médicos | o próprio painel (dica da "Agenda por médico") | Agenda › Horários › Médicos e tipos |
-| Agenda › Integração | 12 | Agenda › Horários › Integração e planilhas (sinônimo "Integração") |
-| Agenda › Documentos | 13 | Agenda, visão Documentos |
-| Assistente › Mensagens automáticas | 24 | Assistente › Como ela fala › Mensagens automáticas |
-| Assistente › Informações extras | 10 | Assistente › O que ela sabe › Informações extras |
+| Conta › WhatsApp (› Reconectar) | 23, `sql/040`, `042` | Conta › WhatsApp da clínica, botão "Reconectar ou trocar o número" (23 e `sql/079`) |
+| Agenda › Horários › Pagamento | 32, `sql/044` | Agenda › Horários › Receber dos pacientes (32 e `sql/079`) |
+| Agenda › Integração | 12 | Agenda › Horários › Integração e planilhas › Reservio (12) |
+| Central › Marketing › Demonstrações | 43, `sql/056` | Central › Demonstrações (43 e `sql/079`) |
+| Central › Marketing (› Leads) | `sql/032`, `058` | Central › Prospecção (› Leads) (`sql/079`) |
+| Central › Números de WhatsApp | `sql/031` | Central › Prospecção › Números (`sql/079`) |
+| Central › Análise › Crescimento | 40, 41 | Central › Crescimento |
+| Central › Ajustes | 50, `sql/062` | Central › Ajustes da Central (50 e `sql/079`) |
+| Central › Clientes › a clínica › Reenviar link de conexão | 22 | Central › Clientes › (a clínica), botão Ações, Reenviar o link de conexão |
+| Pacientes › Organizar › Importações | painel | Pacientes › ⋯ › Organizar › Importações |
+| Conta › Cancelar e excluir a conta | `conta-excluir.html` | Conta › Plano e pagamento › "Cancelar e excluir a conta" |
 
-Saíram da tabela no PR B de 27/10/2026: a "aba Assinatura" da resposta do 23 ao site (S7; hoje diz Conta › Plano e
-pagamento) e a "Central › Funil" dos avisos do 40 e do 41 (S8; hoje diz Central › Análise › Crescimento).
-
-O endereço `autoedicao.html` continua respondendo, com o `?t=` do link antigo. Desde a entrega 3 ele é a página mínima
-que leva para `/painel/` com o mesmo `?t=` e o mesmo `#`. Desde o PR B de 27/10/2026 (S14, `sql/065`), nenhum e-mail
-escreve mais o `autoedicao.html`: os 7 da seção 4 levam a `rxsync.com.br/painel/`.
+Os que já batiam continuam: Conta › Plano e pagamento, Conta › Baixar meus dados, Conta › Assistente de gestão, Conta ›
+Acessos recentes, Agenda › Horários, Agenda › Documentos, Assistente › Mensagens automáticas, Assistente › Informações
+extras, Prospecção › Públicos (os títulos de grupo, como "Assinatura e WhatsApp", podem aparecer no meio ou não).
 
 ## 4. Os e-mails
 
@@ -365,10 +368,12 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 63 | Conectar o Asaas (chave + aceite) | idem › Asaas da clínica | formulário (molde F) | 1 com aceite | 32 `conectar` | só o dono | uma vez |
 | 64 | Desconectar o Asaas | idem | botão de perigo → janela | 2 | 32 `desconectar` | só o dono | rara |
 | 65 | Situação do Asaas | idem | leitura | — | 32 `situacao` | dono, equipe | rara |
-| 66 | Conectar o Reservio | Agenda › Horários › Integração e planilhas | formulário (molde F) | 1 | 12 `conectar` (`status` ao abrir) | dono | uma vez |
-| 67 | Configurar (serviço, profissional, horários de lá) | idem | formulário | 1 | 12 `configurar`, `atualizar_opcoes` | dono | rara |
+| 66 | Conectar o Reservio | Agenda › Horários › Integração e planilhas › Reservio | formulário (molde F); na clínica de teste, com a confirmação "esta conta é só de teste" (R-12); token recusado: "Conectar de novo" (R-08) | 1 | 12 `conectar` (`status` ao abrir) | dono | uma vez |
+| 67 | Serviços que a assistente oferece (marcar, "quando usar", convênio), profissional, horários de lá | idem | formulário | 1 | 12 `configurar`, `atualizar_opcoes` (DEC-173) | dono | rara |
+| 67a | Para fazer no Reservio: "Já fiz" | idem (no alto, com a contagem também no índice de Integração e planilhas) | lista com botão | 0 | 12 `pendencia_resolver` | dono, equipe | semanal |
+| 67b | Nova consulta e Remarcar com o Reservio: serviço do Reservio e "Ver horários livres no Reservio" | folha da consulta | escolha + lista de horários | 0 | 12 `horarios`; o 24 leva ao Reservio na hora | dono, equipe | diária |
 | 68 | Sincronizar agora / Atualizar a lista | idem | botões | — | 12 `sincronizar`, `atualizar_opcoes` | dono | rara |
-| 69 | Desconectar o Reservio | idem | botão de perigo → janela | 2 | 12 `desconectar` | dono | rara |
+| 69 | Desconectar o Reservio | idem | botão de perigo → janela | 2 | 12 `desconectar` (encerra as pendências) | dono | rara |
 | 70 | Integração com o Reservio | idem (topo do cartão) | liga/desliga | 0 | `salvar` (`func_reservio`) | dono | uma vez |
 | 71 | Enviar link de agendamento + o link | idem › Link do seu sistema | liga/desliga + campo | 0 / salva ao sair | `salvar` (`link_agendamento_ativo`, `link_agendamento`) | dono | uma vez |
 | 72 | Importar agenda (4 passos) | idem › Importar agenda | molde F | "Importar N": 2 | `agenda_importar` | dono | uma vez |
@@ -510,7 +515,7 @@ flowchart TB
   TOPO --> CO[Conta · molde D]
   H --> RE[Resultados · molde G]
   AG --> CQ[Consulta · C ou folha H]
-  AG --> HO[Agenda › Horários · D]
+  AG -->|botão Horários, ao lado do ⋯ #219| HO[Agenda › Horários · D]
   HO --> HA[Horários de atendimento · E] & RG[Regras da agenda · E] & MT[Médicos e tipos · D + C] & PQ[Perguntas antes de agendar · E + C] & FE[Feriados · E] & RP[Receber dos pacientes · E] & IP[Integração e planilhas · D]
   PA --> FI[Paciente · C]
   PA --> OR[Organizar · D]
@@ -550,7 +555,7 @@ de mim → o conteúdo → o resto → o que é perigoso, no fim.
 | Tela nova | Molde | Ordem dos blocos | Vem de |
 | --- | --- | --- | --- |
 | Hoje | A | faixa de estado · primeiros passos (só no começo) · precisa de você (não pagas, não vistas, documentos) · consultas de hoje · amanhã em uma linha · 3 números do mês + "Ver resultados" | Hoje |
-| Agenda | B | visão (Dia, Semana) e data na mesma fileira · filtro por médico (só com médicos) · lista ou calendário · "+ Nova consulta" fixo · ⋯ Mais: Bloquear horário, Exportar, Canceladas | Agenda › Consultas |
+| Agenda | B | visão (Dia, Semana) e data na mesma fileira · filtro por médico (só com médicos) · lista ou calendário · "+ Nova consulta" fixo · botão "Horários" ao lado do ⋯ (#219: antes só pela lupa; não é uma quarta aba porque as abas são visões do mesmo conteúdo, regra 5) · ⋯ Mais: Bloquear horário, Exportar, Canceladas | Agenda › Consultas |
 | Consulta | C (folha no celular) | paciente, hora e estado · Paga, Enviar link, Remarcar · dados, perguntas antes de agendar, observações · abrir no WhatsApp · Cancelar (no fim) | linha da agenda |
 | Agenda › Lista de espera | B (visão da Agenda) | lista da fila | aba Espera |
 | Agenda › Documentos | B (visão da Agenda) | lista dos documentos | aba Documentos |
@@ -925,3 +930,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-157](../decisoes.md#dec-157) · A assistente se apresenta pela frase da clínica; sem texto fixo de emergência (o S6 não será feito)
 - [DEC-170](../decisoes.md#dec-170) · Desmarcar "vista" e desfazer o cancelamento pelo painel, só com o horário livre e no futuro; nenhuma mensagem ao paciente
 - [DEC-171](../decisoes.md#dec-171) · "Atendendo só no teste" ao abrir o painel e "Precisam de você" em Hoje (pedido de pessoa e urgência), com prazo de 30 dias
+- [DEC-173](../decisoes.md#dec-173) · Reservio manda nos horários: serviços marcados, horários e reserva na hora, equipe pelo mesmo caminho, pendências
