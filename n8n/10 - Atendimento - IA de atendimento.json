@@ -3229,6 +3229,83 @@
           "name": "Evolution API"
         }
       }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7148f689-0c44-48c3-9537-e8aeaf5bbfbe",
+              "leftValue": "={{ $json.gravado === true || $json.gravado === 't' || $json.gravado === 'true' }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "68b6e4b8-cfbf-45d5-96e6-3b89eb0aa8c0",
+      "name": "Chamado gravado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1124,
+        1880
+      ]
+    },
+    {
+      "id": "9a9b8379-a727-4ecd-ab48-5cdd9f269fcf",
+      "name": "Notificar (Precisam de você)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        -904,
+        1880
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "painel_chamado"
+            },
+            {
+              "name": "cliente_id",
+              "value": "={{ $('Montar aviso da equipe').first().json.cliente_id }}"
+            },
+            {
+              "name": "texto",
+              "value": "={{ '🙋 Precisam de você: ' + ($('Montar aviso da equipe').first().json.urgente === true ? 'urgência' : 'um paciente pediu uma pessoa') + ' (' + $('Montar aviso da equipe').first().json.cliente_id + ').' }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
     }
   ],
   "connections": {
@@ -4641,6 +4718,29 @@
             "index": 0
           }
         ]
+      ]
+    },
+    "Registrar chamado no painel": {
+      "main": [
+        [
+          {
+            "node": "Chamado gravado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chamado gravado?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (Precisam de você)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
       ]
     }
   },

@@ -255,7 +255,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
-| 6.01 | Entrar: e-mail + senha + código no Telegram | Código direto no seu chat particular | 04 `entrar`, `entrar_codigo` · `rx_central_preparar` | Jean | — | ✅ | DEC-062 |
+| 6.01 | Entrar: e-mail + senha + código do app autenticador | Código do app (app Senhas), conferido no banco; até a ativação, pelo Telegram | 04 `entrar`, `entrar_codigo` · `rx_central_preparar`, `rx_central_codigo_conferir` (`sql/082`) | Jean | — | ✅ | DEC-180 |
 | 6.02 | Criar senha / Esqueci a senha | Telegram como fator único, com limites | 04 `senha_pedir`, `senha_nova` | Jean | — | ✅ | DEC-062 · central.md ponto 8 |
 | 6.03 | Lembrar este aparelho | Sem perguntar; gira a cada uso; 30/90 dias | 04 `retomar`, `lembranca_usada` · `central_lembrancas` | Jean | — | ✅ | DEC-109 · central.md 1 e 17 |
 | 6.04 | Senha de novo no nível 3 | Depois de 12 horas | 04 `senha_reconfirmar` | Jean | — | ✅ | DEC-095 |
@@ -276,7 +276,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 6.14 | Saúde do sistema | Falhas, WhatsApp, integrações, avisos de eventos, SQL, GitHub | `sistema` | Jean | — | ✅ | DEC-060 |
 | 6.15 | Análise › Crescimento | 30 e 90 dias, origens, conversão, tempo até o go-live; os mini testes do site (1.02) e os pedidos de demonstração; desde o `sql/073` (S15), os testes grátis por origem do clique no site (90 dias) | `funil`, `funil_completo` | Jean | — | ✅ | DEC-086 |
 | 6.16 | Análise › Uso e limites | Mensagens × franquia, projeção | `uso` | Jean | — | ✅ | — |
-| 6.17 | Análise › Avisos | O que passou pelo Telegram, sem texto | `avisos` | Jean | — | ✅ | DEC-055 |
+| 6.17 | Análise › Avisos | A central de avisos: o texto, os não lidos, a busca, marcar como lidos, apagar e "Mandar alerta de teste" | `avisos_ver`, `avisos_lidos`, `aviso_apagar`, `avisos_apagar_lidos`, `aviso_teste` (`rx_central_extra`) | Jean | — | ✅ | DEC-179 |
 | 6.18 | Análise › Agregados de pacientes | Contagens e médias por clínica | `agregados` | Jean | — | ⏸️ (só por SQL, depois do jurídico) | DEC-057 |
 | 6.19 | Administração › Registro | 300 últimos eventos | `registro` | Jean | — | ✅ | — |
 | 6.20 | Administração › API (Enterprise) | Chaves, uso de 7 dias | `chaves_api` | Jean | — | ✅ | — |
@@ -333,7 +333,9 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 6.51 | Foto do dia | Números do dia em `indicadores_dia` (25 meses) | 05 (23h50) · `rx_central_foto_dia` | rotina | — | ✅ | DEC-053 |
 | 6.52 | WhatsApp das clínicas | `connectionState` a cada 10 min | 05 · `central_whatsapp` | rotina | — | ✅ | DEC-060 |
 | 6.53 | GitHub | Actions, Issues por prioridade, PRs | Action `central.yml` → 05 `/central-github` | rotina | — | ✅ | DEC-060, DEC-134 |
-| 6.54 | Avisos sem o texto | Categoria, tipo e clínica de cada aviso do Telegram | 02 → `central_avisos` | rotina | — | ✅ (o aviso perdido aparece como "aviso_perdido") | DEC-055, DEC-129, DEC-134 |
+| 6.54 | Avisos com o texto | Categoria, tipo, clínica e o texto de cada aviso (90 dias); números longos só com os 4 últimos dígitos | 02 → `central_avisos` | rotina | — | ✅ | DEC-179 |
+| 6.55 | Notificações no aparelho | Sinal vazio (VAPID em JavaScript puro); o aparelho pergunta só os números; Central por assunto, painel só "Precisam de você" | 02 "Mandar notificações"; `rx_push_*`, `rx_painel_push` | Jean, dono, equipe | — | ✅ | DEC-181 |
+| 6.56 | E-mail dos urgentes | Alertas e falhas também por e-mail, sem o texto | 02 "Mandar e-mail do alerta" | Jean | — | ✅ | DEC-179 |
 | 6.55 | Falhas sem a mensagem | Workflow, nó e execução | 01 → `central_falhas` | rotina | — | ✅ | DEC-056 |
 | 6.56 | Pedidos ao Asaas | Fila executada pelo 31 a cada 15 min | `central_pedidos_asaas` | rotina | — | 🟡 (sandbox) | DEC-064 · #66 |
 | 6.57 | E-mail à clínica | Só para o e-mail do cadastro | 04 "Mandar e-mail à clínica" (Resend) | — | — | ✅ | DEC-065 |

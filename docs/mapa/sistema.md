@@ -187,3 +187,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-158](../decisoes.md#dec-158) · Backup do banco: manual, feito pelo Jean
 - [DEC-161](../decisoes.md#dec-161) · Credenciais (#94): chave da cifra no banco, `DEPLOY_TOKEN` como está, Telegram num bot; a seção 4 fica para depois
 - [DEC-168](../decisoes.md#dec-168) · Cadastro da clínica: 5 anos depois do fim, saem os dados pessoais; ficam o código, as datas, o plano e os aceites
+- [DEC-179](../decisoes.md#dec-179) · O 02 grava o texto na Central, manda as notificações e o e-mail dos urgentes; o 01 avisa as falhas também à Central (nunca as do próprio 02)
+- [DEC-181](../decisoes.md#dec-181) · Notificações sem conteúdo, assinadas em JavaScript puro no 02 (`scripts/vapid_teste.mjs`)

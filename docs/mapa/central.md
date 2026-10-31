@@ -319,6 +319,34 @@ O 02 reconhece o tipo pelo começo do aviso (lista fixa no nó **Resumir aviso (
 | `demonstracoes` (o link: clínica, médico, anotação) | quando o último acesso **e** o vencimento passaram de 180 dias (ou a Central apaga, nível 3) | 03 |
 | `aceites_registro`, `combinados_comerciais` | enquanto durar o prazo legal do contrato (nunca pela Central) | — |
 
+## Central de avisos, app autenticador e notificações (sql/082, #225)
+
+Desde o PR 6 do plano [`docs/planos/2026-10-31-testes-do-jean.md`](../planos/2026-10-31-testes-do-jean.md) (a tela no
+`rxsync` PR 7):
+
+```mermaid
+flowchart LR
+  W[workflows 00 a 54] -->|/notificar| W02[02]
+  W01[01 falhas] -->|/notificar, assunto falhas| W02
+  W04[04 entradas e alerta de teste] -->|/notificar, assunto entradas| W02
+  W10[10 Precisam de você] -->|/notificar, painel_chamado| W02
+  W02 -->|só as categorias antigas, até o PR 8| TG[Telegram]
+  W02 -->|texto, 90 dias| AV[(central_avisos)]
+  W02 -->|sinal vazio, VAPID| AP[Apple, Google...]
+  AP --> SW[service worker da Central ou do painel] -->|push_resumo: só números| W04
+  W02 -->|alertas e falhas| EM[e-mail do Jean, Resend]
+```
+
+| Origem | Destino | O que passa |
+|---|---|---|
+| 02 | `central_avisos` | Categoria, tipo, clínica e o **texto** (o mesmo que ia ao Telegram; números longos só com os 4 últimos dígitos), 90 dias (DEC-179). `entradas`, `falhas` e `painel_chamado` nunca vão ao Telegram ("Vai ao Telegram?") |
+| 02 | aparelhos | "Ler destinos (notificações)" (`rx_push_destinos`) → "Mandar notificações" (VAPID ES256 em JavaScript puro, sinal vazio) → "Anotar notificações" (`rx_push_anotar`; 404/410 apaga). A rotina de hora em hora calcula a chave pública uma vez (`rx_push_publica_gravar`) (DEC-181) |
+| 02 | Resend | "É urgente?" (`alertas` e `falhas`) → "Mandar e-mail do alerta": só o assunto, a clínica e o link para Avisos, sem o texto |
+| 04 | `rx_central_extra` | `avisos_ver`, `avisos_lidos`, `aviso_apagar`, `avisos_apagar_lidos` (nível 2), `aviso_teste`, `totp_estado`, `totp_iniciar` e `totp_codigos_novos` (pedem a senha), `totp_ativar`, `push_chave`, `push_inscrever`, `push_sair` e `push_resumo` (sem sessão, só com a chave da inscrição) |
+| 04 | 02 | "Notificar (aviso na Central)": o mesmo aviso que vai ao Telegram (entrada, segurança, chaves) vai também à Central, assunto `entradas` |
+| 04 (banco) | entrada | Com o app autenticador ativado (`central_acesso.totp_segredo`), "entrar" e "Esqueci a senha" não sorteiam código: o desafio é do app (RFC 6238 no banco) ou de um código de recuperação (`central_recuperacao`). Antes da ativação, o código continua pelo Telegram (DEC-180) |
+
+
 ## Pontos de atenção
 
 Só anotações.
@@ -462,3 +490,6 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-159](../decisoes.md#dec-159) · Link antigo do painel (`?t=`): excluído de vez num PR, sem desligar a chave antes
 - [DEC-161](../decisoes.md#dec-161) · Credenciais (#94): chave da cifra no banco, `DEPLOY_TOKEN` como está, Telegram num bot; a seção 4 fica para depois
 - `sql/080` (#225, item 24): o assistente da Central (06) responde sem Markdown ("Devolver à Central" limpa o formato) e conhece os lugares da Central (`rx_central_ia_prompt`)
+- [DEC-179](../decisoes.md#dec-179) · Central de avisos com o texto e e-mail dos urgentes (substitui a DEC-055)
+- [DEC-180](../decisoes.md#dec-180) · Entrada pelo app autenticador (substitui a DEC-062)
+- [DEC-181](../decisoes.md#dec-181) · Notificações no aparelho, sem conteúdo
