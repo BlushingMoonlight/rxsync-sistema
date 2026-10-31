@@ -394,7 +394,7 @@
       ],
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ ok: true, link_conectar: $('Montar linha').first().json.link_conectar, link_painel: 'https://rxsync.com.br/painel/', painel_pronto: ((($('Preparar o painel').first() || {}).json || {}).painel || {}).painel === true }) }}",
+        "responseBody": "={{ JSON.stringify({ ok: true, link_conectar: $('Montar linha').first().json.link_conectar, link_painel: 'https://rxsync.com.br/painel/', painel_pronto: (() => { try { return ((($('Preparar o painel').first() || {}).json || {}).painel || {}).painel === true; } catch (e) { return false; } })() }) }}",
         "options": {}
       }
     },
