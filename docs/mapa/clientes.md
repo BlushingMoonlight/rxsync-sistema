@@ -276,3 +276,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-159](../decisoes.md#dec-159) · Link antigo do painel (`?t=`): excluído de vez num PR, sem desligar a chave antes
 - [DEC-166](../decisoes.md#dec-166) · Teste grátis: libera tudo do Gestão e segue a jornada da P5
 - [DEC-170](../decisoes.md#dec-170) · Desmarcar "vista" e desfazer o cancelamento pelo painel, só com o horário livre e no futuro; nenhuma mensagem ao paciente
+- [DEC-176](../decisoes.md#dec-176) · O workflow 23 cria a instância ignorando grupos e status (`groupsIgnore`, `readStatus`, `chatwootIgnoreJids`) e ajusta as que já existem uma vez (rotina "Uma vez por dia (grupos)", marca em `estado_workflows`, `23_grupos`)

@@ -1,0 +1,21 @@
+{
+  "_sobre": "Workflow 13 (#225, item 24): o modelo respondeu em Markdown (**negrito**, título com #, lista com * e um asterisco solto). Esperado: a resposta sai no formato do WhatsApp (*negrito*, \"• \" na lista, sem # e sem asterisco solto).",
+  "inicio": "Dizer o que mudou",
+  "itens": [{}],
+  "ate": "Dizer o que mudou",
+  "fixos": {
+    "Agente IA (dono)": [
+      { "output": "## Agenda de hoje\n**Amanhã:** 3 consultas\n* 9h – Ana (retorno)\n- 10h – Bia\nObservação *importante sem par" }
+    ]
+  },
+  "_espera": [
+    "*Amanhã:* 3 consultas",
+    "• 9h – Ana (retorno)",
+    "• 10h – Bia",
+    "Observação importante sem par"
+  ],
+  "_nao_espera": [
+    "**Amanhã",
+    "## Agenda"
+  ]
+}

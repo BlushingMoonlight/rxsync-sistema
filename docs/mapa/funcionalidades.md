@@ -193,6 +193,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
 | 4.01 | Receber a mensagem (webhook assinado) | Confere a assinatura do Chatwoot no banco; modo observar ou recusar | 10 "Conferir assinatura", `rx_chatwoot_assinatura` | rotina | todos | ✅ (em `recusar` desde 24/10/2026; conferir em 25/10, J-02c) | DEC-119, DEC-142 · #167 (J-02b) |
+| 4.01a | Grupos, status e canais ignorados | A assistente nunca responde grupo, status nem canal: a instância ignora grupos (23, 54) e o 10 e o 52 descartam o que passar | 10 "Mensagem nova do paciente?", 52 "Reduzir evento", 23 "Criar instância" e "Ignorar grupos na instância" | — | todos | ✅ | DEC-176 · #224 |
 | 4.02 | Responder com IA | Agente com cadastro, nicho, FAQ, histórico, pacientes e ferramentas | 10 "Agente IA" (OpenAI) | paciente | todos | ✅ | DEC-018 |
 | 4.03 | Áudio para texto | Whisper (`whisper-1`); só baixa anexo do endereço exato do Chatwoot da RXSync | 10 "Detectar áudio", "Transcrever áudio" | paciente | todos | ✅ | — |
 | 4.04 | Fotos e PDFs | Lê até 8 MB, nota interna e `documentos_recebidos` | 10 "Ler documento" | paciente | Gestão | 🔘 (`func_documentos`) | — |
@@ -244,6 +245,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 5.06 | Recado a pacientes | Até 30 consultas com conversa; conta na franquia | 13 `avisar_pacientes` → Chatwoot | dono, equipe | Gestão | 🔘 | DEC-119 |
 | 5.07 | Limite de perguntas | 60 por dia (`dono_limite_dia`) | 13 · `uso_mensagens.dono` | — | Gestão | 🔘 | — |
 | 5.08 | Resumo do dia | Agenda do dia (ou de amanhã) no WhatsApp do dono; números da semana às segundas | 13 (15 min) → Evolution | dono | Gestão | 🔘 (`briefing_horario`) | #84 (fechada) |
+| 5.09 | Formato e lugares | Responde no formato do WhatsApp (sem `**`, `#` nem asterisco solto) e só cita caminhos do painel que existem | 13 "Dizer o que mudou" e o prompt (regra 12) | dono, equipe | Gestão | ✅ | #225 |
 
 ### 6. Central RXSync (o seu painel, `rxsync.com.br/central/`, workflows 04, 05 e 06)
 

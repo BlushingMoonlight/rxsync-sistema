@@ -45,6 +45,7 @@ flowchart TB
 | Origem | Destino | O que passa |
 |---|---|---|
 | Chatwoot | 10 | Webhook da conta, assinado (DEC-119): o "Conferir assinatura" manda ao banco a hora, a assinatura e o corpo cru ("Raw Body"), e a `rx_chatwoot_assinatura` (`sql/052`) confere com o segredo de `config_segredos`, que nunca passa pelo n8n. Modo `observar` (padrão; em produção, `recusar` desde 24/10/2026, J-02b): conta (`estado_workflows`, `10_assinatura`) e segue; modo `recusar`: sem assinatura certa ou com mais de 5 minutos, para aqui (o Chatwoot recebe 200). Aviso no Telegram 1 vez por dia por motivo. Depois, segue só mensagem recebida (`incoming`) em conversa sem atendente humano designado. |
+| Chatwoot | 10 | **Grupos e status nunca são paciente** (#224, DEC-176): o "Mensagem nova do paciente?" para a conversa cujo contato tem identificador `@g.us`, `@broadcast` ou `@newsletter`, ou o nome terminado em "(GROUP)" (como a Evolution nomeia os grupos no Chatwoot). Segunda trava: a instância já nasce ignorando grupos (workflow 23) |
 | 10 | Chatwoot | Mensagem do número do dono (DDD + 8, DEC-034): antes do 13, o "Confirmar dono no Chatwoot" lê a conversa (credencial do bot) e confere o telefone de lá com o `dono_whatsapp` (A-01). Não bateu: no modo recusar, segue como paciente; no modo observar, segue para o 13 e avisa (1 vez por dia). |
 | 10 | OpenAI | Áudio é transcrito (`whisper-1`). Foto ou PDF de até 8 MB é lido (`gpt-4o-mini`, nó "Preparar leitura") só fora do Essencial e com `func_documentos` ligado; o resultado vira nota interna na conversa e linha em `documentos_recebidos`. A conversa com o paciente usa o `gpt-5.6-luna` ("Modelo OpenAI" e "Modelo OpenAI (follow-up)"), o mesmo do 13. Desde o PR B da #191, o 10 só baixa anexo do endereço exato do Chatwoot (`https://app.rxsync.com.br/`, sem usuário, senha nem outra porta); anexo de outro endereço é ignorado (N-53). |
 | 10 | Chatwoot | Relê a conversa depois de uma espera curta: se chegou mensagem mais nova, esta execução para e a próxima responde ao conjunto. |
@@ -225,6 +226,8 @@ Só anotações.
 - #155 e #156 resolvidas no pacote 3 (DEC-122 e DEC-123). A regra do "parar" é a mesma no 10, no 11 e no 14 e o
   `verificar.mjs` confere (DEC-123); a cópia dupla do adaptador do Reservio no 12 continua (ponto 3).
 
+- **Formato do assistente de gestão (#225, item 24):** o 13 limpa o Markdown que o modelo às vezes devolve (`**`, `#`, listas com `*`) no "Dizer o que mudou", antes de responder ao painel e ao WhatsApp; o prompt traz os lugares do painel tirados da lista de caminhos (regra 12) e o `verificar.mjs` confere cada caminho. Lugar novo no painel: acrescentar na regra 12.
+
 ## Decisões
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
@@ -261,3 +264,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-149](../decisoes.md#dec-149) · Os contatos da clínica que sai saem do Chatwoot, com proteções; os antigos só com o "pode" do Jean
 - [DEC-157](../decisoes.md#dec-157) · A assistente se apresenta pela frase da clínica; sem texto fixo de emergência (o S6 não será feito)
 - [DEC-171](../decisoes.md#dec-171) · "Atendendo só no teste" ao abrir o painel e "Precisam de você" em Hoje (pedido de pessoa e urgência), com prazo de 30 dias
+- [DEC-176](../decisoes.md#dec-176) · Grupos e status nunca são atendidos: na conexão (Evolution) e no atendimento (10 e 52)
