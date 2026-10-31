@@ -1,8 +1,13 @@
 # RXSync: plano dos testes do Jean (31/10/2026)
 
-Versão 1, de 31/10/2026. Issue: #225. Este arquivo é a fonte única do plano, no mesmo formato do
-[`docs/front/plano.md`](../front/plano.md): começo (o roteiro e as regras), meio (os 28 itens, conferidos no código) e
-fim (os PRs em ordem, o que o Jean confere em cada um, e o bloco do que depende dele).
+Versão 2, de 31/10/2026 (a versão 1 tinha decisões em aberto; agora todas estão decididas, abaixo). Issue: #225. Este
+arquivo é a fonte única do plano, no mesmo formato do [`docs/front/plano.md`](../front/plano.md): começo (o roteiro e as
+regras), meio (os 28 itens, conferidos no código) e fim (os PRs em ordem, o que o Jean confere em cada um e as duas
+paradas).
+
+**O plano é fechado: os 28 itens, nos 11 PRs da tabela, e acabou.** Nada vira Issue nova. O que aparecer durante o
+trabalho entra no PR da etapa ou na seção "O que fica fora" deste arquivo, com destino e PR. **O último PR (PR 11)
+fecha a #225, a #224 e a #66.**
 
 Conferido no código em 31/10/2026: `rxsync` 6d7525e e `rxsync-sistema` 604b5c3. Próximo SQL livre: **080**. Próxima
 decisão: **DEC-174**. Os números de SQL e de DEC abaixo são os previstos; se outro PR entrar antes, cada PR usa o próximo
@@ -10,46 +15,45 @@ livre e corrige este arquivo.
 
 ## Andamento
 
-Um PR por sessão do Claude Code, nesta ordem. A sessão marca o PR aqui, dentro do PR do `rxsync-sistema` da mesma etapa
-(ou num commit no próximo, quando a etapa só tem PR do `rxsync`).
+Os PRs são **empilhados**: cada branch nasce da branch do PR anterior do mesmo repositório, e o Merge segue a ordem da
+tabela "Os PRs". Cada PR do `rxsync-sistema` marca aqui o próprio PR e o PR do `rxsync` da mesma etapa.
 
-- [ ] **PR 0 · Este plano** (`rxsync-sistema`): só este arquivo; a Issue #225 entra no índice da #89.
-- [ ] **Etapa 1 · Página inicial** (só site): PR 1 (`rxsync`) e PR 2 (`rxsync-sistema`, mapa). Itens 1 a 12.
-- [ ] **Etapa 2 · Atendimento e IAs** (só servidor): PR 3 (`rxsync-sistema`). Itens 25 e 24 (parte do servidor).
-- [ ] **Etapa 3 · Onboarding e primeiro acesso**: PR 4 (`rxsync-sistema`) e PR 5 (`rxsync`). Itens 18 a 22 e 24 (tela do painel).
+- [x] **PR 0 · Este plano** (`rxsync-sistema` #226).
+- [ ] **Etapa 1 · Página inicial** (só site): PR 1 (`rxsync`) e PR 2 (`rxsync-sistema`, mapa e decisões). Itens 1 a 12.
+- [ ] **Etapa 2 · Atendimento e IAs** (só servidor): PR 3 (`rxsync-sistema`). Itens 25 e 24 (servidor).
+- [ ] **Etapa 3 · Onboarding, primeiro acesso e o tour (servidor)**: PR 4 (`rxsync-sistema`) e PR 5 (`rxsync`). Itens 18 a 22, 23 (servidor) e 24 (tela do painel).
 - [ ] **Etapa 4 · Central de avisos, entrada e app**: PR 6 (`rxsync-sistema`) e PR 7 (`rxsync`). Itens 26, 27, 28 e 24 (tela da Central).
-- [ ] **Etapa 5 · Implantação completa, contratação e documentos**: PR 8 (`rxsync-sistema`) e PR 9 (`rxsync`). Itens 13, 14, 15 e o fim do Telegram.
-- [ ] **Etapa 6 · Asaas em produção**: PR 10 (`rxsync-sistema`). Item 16 (resolve a #66).
-- [ ] **Etapa 7 · Tour guiado**: PR 11 (`rxsync-sistema`) e PR 12 (`rxsync`). Item 23.
+- [ ] **Etapa 5 · Implantação completa, contratação, documentos e o fim do Telegram**: PR 8 (`rxsync-sistema`) e PR 9 (`rxsync`). Itens 13, 14, 15 e 12 (documentos). **Parada 1 antes do Merge do PR 8.**
+- [ ] **Etapa 6 · Tour guiado**: PR 10 (`rxsync`). Item 23.
+- [ ] **Etapa 7 · Asaas em produção**: PR 11 (`rxsync-sistema`). Item 16. **Parada 2 antes do Merge.** Fecha a #225, a #224 e a #66.
 - [ ] **Item 17** (data de vencimento da mensalidade): espera a explicação do Jean; ver "Item 17" abaixo.
-
-**São 12 PRs de código, mais este.** Nenhuma Issue nova: o andamento fica aqui e na #225. O item 25 já tem Issue
-própria (#224) e o item 16 também (#66): o PR 3 resolve a #224 e o PR 10 resolve a #66.
 
 ## Roteiro para o Claude Code (comece aqui)
 
 **Para o Jean, em cada conversa nova:** escreva só *"Siga o roteiro do `docs/planos/2026-10-31-testes-do-jean.md` e
-faça o próximo PR."* Antes das etapas 2 a 7 o Claude pede a cópia nova do n8n (commit em `.github/backup-agora` na
+faça o próximo PR."* Antes de mexer num workflow, o Claude pede a cópia nova do n8n (commit em `.github/backup-agora` na
 `main`, a exceção do `CLAUDE.md`) e espera o `[backup]` chegar.
 
-**Regras de cada sessão** (as mesmas do rebranding, ajustadas):
+**Regras de cada sessão:**
 
-1. Leia antes o `CLAUDE.md` dos dois repositórios e este arquivo inteiro. Faça **só o próximo PR não marcado**, inteiro.
-2. **Escopo fechado.** Cada PR tem a lista do que entra, na tabela "Os PRs". Tudo da lista entra; nada fora dela.
-3. **Nada sobra.** O que aparecer no meio do trabalho e couber no PR entra nele. O que não couber vai para a seção
-   "O que fica fora, e por quê" deste arquivo, no mesmo PR. Nunca abra PR extra nem Issue nova.
+1. **Começo, meio e fim.** O plano é fechado: os 28 itens, nos 11 PRs da tabela. Nada vira Issue nova. O que aparecer
+   no meio do trabalho entra no PR da etapa (se couber) ou na seção "O que fica fora", com destino e PR. O último PR
+   (PR 11) fecha a #225, a #224 e a #66.
+2. Leia antes o `CLAUDE.md` dos dois repositórios e este arquivo inteiro. Faça os PRs em ordem; cada um inteiro.
+3. **Escopo fechado.** Cada PR tem a lista do que entra, na tabela "Os PRs". Tudo da lista entra; nada fora dela.
 4. **Correção é no mesmo PR**, antes do Merge. Se quebrar depois do Merge, reverte-se o PR e refaz-se certo.
 5. Quando este arquivo e o código discordarem sobre um **fato**, vale o código: corrija este arquivo no mesmo PR. Sobre
-   uma **decisão**, vale este arquivo e as decisões do Jean.
+   uma **decisão**, vale este arquivo.
 6. Sempre: DEC-153 (nada do Dr. André: `demo/drandrepontes/`, workflow 42, tabelas `demo_*` e o
-   `rxsync-enterprise-evoluir` não mudam), a P9 (sem promessa absoluta nem número que não se prove), o
-   Âncora e a P12 (cores e tamanhos só no `assets/ancora/tokens.css`, branco, Inter, títulos do site em Figtree, pesos
-   até 600, sem sombra de cartão, sem degradê), DEC-003 (servidor primeiro, aceitando o jeito novo e o antigo), DEC-122
-   (`SET LOCAL` no começo de todo SQL) e a regra dos caminhos (#219: todo "X › Y" escrito existe como toque; mudou um
-   caminho, grava-se a lista no `rxsync` e copia-se para cá).
-7. PR em português, no modelo do repositório, com fotos (390 px e 1024 px) quando houver tela e "o que o Jean confere"
-   em até 5 linhas. Rode o `verificar.mjs`, o `verificar_site.mjs` e os testes antes de abrir.
-8. No fim: marque o PR em "Andamento" e diga ao Jean, em até 3 linhas, o link de cada PR e a ordem do Merge.
+   `rxsync-enterprise-evoluir` não mudam), a P9 (sem promessa absoluta nem número que não se prove), o Âncora e a P12
+   (cores e tamanhos só no `assets/ancora/tokens.css`, branco, Inter, títulos do site em Figtree, pesos até 600, sem
+   sombra de cartão, sem degradê), DEC-003 (servidor primeiro, aceitando o jeito novo e o antigo), DEC-122 (`SET LOCAL`
+   no começo de todo SQL), DEC-108 (nenhum `require` no n8n; **o Web Crypto não está no n8n do servidor**: o 00 avisou
+   "Web Crypto indisponível" em 26/10/2026) e a regra dos caminhos (#219).
+7. **Sem Telegram em nada novo.** Nenhum aviso novo vai ao Telegram; o PR 8 tira o Telegram de vez.
+8. PR em português, no modelo do repositório, com "Merge depois do #N" no topo, fotos (390 px e 1024 px) quando houver
+   tela e "o que o Jean confere" em até 5 linhas. Rode o `verificar.mjs`, o `verificar_site.mjs` e os testes antes de
+   abrir.
 
 ---
 
@@ -114,8 +118,7 @@ para conferir.
   (`[250, 1200, 1000, 1400]` ms) passa para cerca de `[200, 700, 500, 800]` ms, a conversa inteira em menos de 3
   segundos. Com "reduzir movimento", as 4 mensagens aparecem prontas, sem animação.
 - **Risco:** o teste ao vivo desce cerca de 450 px no celular. A medição de cliques do GA (`data-origem`) mostra se caiu.
-- **PR 1.** Decisão: a DEC-174 registra a volta do celular ilustrativo (muda o que a P7 decidiu). **Depende do Jean:**
-  D1 (aceitar que o teste ao vivo fique mais abaixo).
+- **PR 1.** Decidido (D1): volta no celular, abaixo dos botões; a DEC-174 registra (muda o que a P7 decidiu).
 
 ### 7. Mais vida no topo
 - **Onde:** `.hero` (linha 73; o Âncora tirou os degradês na linha 532).
@@ -168,37 +171,28 @@ para conferir.
      página fica parada (`requestIdleCallback`), o que não grava nada no aparelho; o chat começa no `pointerdown` em vez
      do `click`. Com o aviso de "carregando" no próprio botão.
 - **Repositório:** `rxsync` (os dois arquivos; a Política não muda: o chat continua só no toque).
-- **Depende do Jean:** passo manual M1 (a cor do widget no Chatwoot). **PR 1.**
+- **Passo do Jean:** M1 (a cor do widget no Chatwoot). **PR 1.**
 
-### 12. "52.970.673 LUAN DUARTE CAVALHEIRO" no site
+### 12. "52.970.673 LUAN DUARTE CAVALHEIRO" no site (decidido: D2)
 - **Todos os lugares (conferido):**
   - `index.html`: rodapé (linha 1651) e os dados estruturados para o Google (`legalName`, linha 601);
   - os guias: o `guias/_fonte/molde.html` (linha 109) e, montados dele, `guias/index.html` e os 6 guias publicados;
   - `privacidade.html` (seção 1, linha 95);
   - os Termos v1 a v7 (`termos/2026-10-v1.html` a `v7`, a qualificação das partes);
-  - fora do site: os e-mails (workflows 20 a 25, 30 e 31 e o `sql/064`) e o `onboarding.html` mostram só "RXSync
-    Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78", sem o nome; as cobranças do Asaas mostram o nome da
-    conta do Asaas (a razão social).
-- **O que a lei pede (Decreto 7.962/2013, art. 2º; conferir no texto oficial):** o site que vende pela internet mostra,
-  "em local de destaque e de fácil visualização", (I) o **nome empresarial** e o número no CNPJ, e (II) o **endereço
-  físico e eletrônico** e o que mais for preciso para localizar e contatar o fornecedor. Para o MEI, o nome empresarial
-  é formado pelo número do CNPJ e pelo nome civil do titular, e não se escolhe (conferir com o contador). Ou seja: hoje,
-  **o nome precisa aparecer**; e **falta o endereço físico** (o site diz só "Florianópolis/SC"), o que a lei também pede.
-- **Opções:**
-  - **A (recomendada agora):** manter o nome (é exigido), mas numa linha própria e menor no rodapé ("Razão social:
-    … · CNPJ … · endereço"), tirar dos dados estruturados para o Google (a lei não pede ali, e ali ele vira o nome
-    que aparece na busca) e **acrescentar o endereço** (pode ser um endereço comercial ou fiscal, não precisa ser o da
-    casa);
-  - **B (depois, com o contador):** sair do MEI para ME (empresa individual ou sociedade limitada unipessoal) com um
-    nome empresarial próprio (ex.: "RXSync Tecnologia Ltda."); aí o nome civil sai de tudo (site, Termos, Asaas). Muda o
-    CNPJ ou o enquadramento, os Termos (v9) e a conta do Asaas;
-  - **C:** não mudar nada (fica faltando o endereço).
-- **Repositório:** `rxsync` (rodapé, dados estruturados, molde dos guias e os guias montados de novo; a Política e os
-  Termos só mudam na opção B ou se o endereço entrar neles, e aí mudam a versão e a data). O DEC-004 muda (o nome do CNPJ
-  continua nos documentos legais; só a forma de mostrar no site muda).
-- **Depende do Jean:** D2 (A, B ou C) e, na A, o endereço (M2). Entra no **PR 1** se o Jean decidir antes; se não,
-  no PR 9. A regra "um PR por guia" vale para o texto dos guias; o rodapé vem do molde e muda em todos de uma vez (o
-  `guias_telas.mjs` testa).
+  - fora do site: os e-mails (workflows 20 a 25, 30 e 31 e o `sql/064`) e o `onboarding.html` já mostram só "RXSync
+    Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78"; as cobranças do Asaas mostram o nome da conta do Asaas.
+- **Decisão do Jean (D2, 31/10/2026):** o nome sai de todo lugar visível e dos dados estruturados. No lugar, sempre
+  "RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78" (o CNPJ fica). Sem endereço no rodapé.
+  - **PR 1:** rodapé e dados do Google do `index.html` (`legalName` sai; fica `name` e `taxID`), o molde dos guias e os
+    guias montados de novo (o rodapé vem do molde e muda em todos de uma vez; o `guias_telas.mjs` testa);
+  - **PR 9:** `privacidade.html` (Política v20, com data) e os Termos a partir da v8. **Os Termos v1 a v7 não mudam**
+    (são o registro do que cada clínica aceitou);
+  - **fora:** o nome na conta do Asaas só muda quando o CNPJ mudar (seção "O que fica fora").
+- **Risco anotado (Decreto 7.962/2013, art. 2º; conferir no texto oficial):** o site que vende pela internet mostra o
+  **nome empresarial** e o CNPJ e o **endereço físico e eletrônico**. Para o MEI, o nome empresarial é o número do CNPJ
+  com o nome civil. Sem o nome empresarial e sem o endereço físico, o site fica fora do que o decreto pede; o risco é
+  de fiscalização do consumidor (Procon), e o Jean o aceita (DEC-175, que substitui a parte da DEC-004 sobre o nome no
+  site). O e-mail de contato e o CNPJ continuam visíveis.
 
 ## Contratação e pagamento
 
@@ -218,14 +212,14 @@ Dois ajustes de texto necessários (recomendação):
 
 | Onde | O que muda hoje | Depois |
 | --- | --- | --- |
-| Preços (`precos`, `sql/046`; `rx_precos`, `rx_taxa_implantacao`) e a cópia `rxsync/scripts/precos_oficiais.json` | `implantacao = 999`, obrigatória no mensal | a mesma chave vira o preço do serviço opcional (o valor continua R$ 999 até o Jean decidir outro, D3); nenhum preço escrito fora da tabela |
+| Preços (`precos`, `sql/046`; `rx_precos`, `rx_taxa_implantacao`) e a cópia `rxsync/scripts/precos_oficiais.json` | `implantacao = 999`, obrigatória no mensal | a mesma chave vira o preço do serviço opcional (R$ 999, decidido: D3); nenhum preço escrito fora da tabela |
 | Site, `index.html` | `preco-sub` dos dois planos ("implantação de R$ 999…"), a caixa "O que a implantação de R$ 999 inclui", as perguntas "Por que existe a implantação de R$ 999?", "o que acontece no fim do teste" ("e, no mensal, a implantação"), "como cancelo" (o anual "paga a implantação que foi isentada"), "Posso trocar de plano?" ("sem nova implantação"), "Na implantação, você define o que é urgência" (vira "Na configuração…"), o rodapé dos planos e os mesmos textos nos dados estruturados (FAQ) | planos sem taxa; uma caixa "Implantação completa (opcional)" com o que inclui e o preço; as perguntas reescritas; a saída antes do fim do anual cobra só a diferença para o mensal (D4) |
 | `contratar.html` | o resumo e o valor (`valor_setup`) | uma caixa **desmarcada** "Quero a Implantação completa (R$ 999, uma vez só)", com o que inclui; o resumo mostra a soma só se marcada |
-| Termos (v7: cláusulas 4.3, 4.5, 11.1 e o fim do teste) | taxa obrigatória no mensal, isenta no anual, cobrada 7 dias depois do go-live | **Termos v8**: a taxa sai; entra uma cláusula do serviço opcional (o que inclui, o ano de suporte, quando é cobrado, o direito de desistir); a saída do anual muda (D4). Para quem já é cliente: aviso de 30 dias, como a `termos_v7` (`sql/063`, J-44) |
+| Termos (v7: cláusulas 4.3, 4.5, 11.1 e o fim do teste) | taxa obrigatória no mensal, isenta no anual, cobrada 7 dias depois do go-live | **Termos v8**: a taxa sai; entra uma cláusula do serviço opcional (o que inclui, o ano de suporte, quando é cobrado, o direito de desistir); a saída antes do fim do anual cobra só a diferença para o mensal (D4). Para quem já é cliente: aviso de 30 dias, como a `termos_v7` (`sql/063`, J-44) |
 | Política de Privacidade | cita "avisos de implantação" | v20 (junto com o item 14 e a saída do Telegram, item 26) |
 | Workflow 20 (Cadastro) | `valor_setup = implantacao` no mensal | só se a caixa vier marcada (e aceita o pedido antigo sem a caixa, DEC-003) |
 | Workflow 21 e 25 (teste grátis) | e-mails com a linha "Implantação, se continuar" | a linha só aparece para quem contratou o serviço |
-| Workflow 30 (Cobrança Asaas) | "taxa avulsa" de implantação 7 dias depois do go-live; e-mail "Taxa de implantação"; aviso "Taxa de implantação recebida" | a cobrança avulsa só para quem contratou; nome "Implantação completa"; quando cobrar: D5 |
+| Workflow 30 (Cobrança Asaas) | "taxa avulsa" de implantação 7 dias depois do go-live; e-mail "Taxa de implantação"; aviso "Taxa de implantação recebida" | a cobrança avulsa só para quem contratou; nome "Implantação completa"; cobrada junto com a primeira cobrança e, no teste grátis, no fim do teste, se continuar (D5) |
 | Workflow 31 (Gestão de assinantes) | conta "em implantação" no resumo; a nota da taxa no cancelamento | só os textos; o estado `Em implantação` do cadastro continua (é a etapa, não a taxa) |
 | Workflow 24 (Painel) | "Não há nova taxa de implantação (cláusula 4.5)" na troca de plano | sai a frase |
 | Painel (`11_conta.js`) | "mais a taxa de implantação" em Conta › Plano e pagamento | mostra "Implantação completa: suporte no WhatsApp até dd/mm/aaaa" para quem contratou |
@@ -238,8 +232,8 @@ Dois ajustes de texto necessários (recomendação):
 - **Banco:** `sql/083` acrescenta ao `cadastro` `implantacao_completa` (boolean) e `implantacao_suporte_ate` (date), com
   comentário por coluna, e atualiza as funções da prospecção e da Central.
 - **Asaas:** só a cobrança avulsa, que passa a ser opcional; nada muda na assinatura.
-- **Quem já pagou ou tem a taxa em aberto:** D6.
-- **PR 8 e PR 9.** **Depende do Jean:** D3, D4, D5 e D6.
+- **Quem já pagou ou tem a taxa em aberto (D6):** quem pagou ganha o ano de suporte (`implantacao_completa` e `implantacao_suporte_ate` preenchidos pelo `sql/083`); a taxa em aberto de quem não quer o serviço é cancelada pela Central (ação nova "Cancelar a cobrança da implantação", pedido ao Asaas pelo 31).
+- **PR 8 e PR 9.** Decidido (D3 a D6, DEC-182).
 
 ### 14. "Aceito receber e-mails com novidades e promoções"
 - **Onde:** `contratar.html`, passo "Termos" (antes do "Confira suas respostas"); workflow 20 grava o cadastro.
@@ -274,7 +268,7 @@ Dois ajustes de texto necessários (recomendação):
 
 ### 16. Asaas: sair do sandbox para a produção
 O código está pronto desde o `sql/062` (#66): o endereço vem da chave `asaas_ambiente` da Central (`rx_asaas_api()`, lida
-pelos workflows 24, 25, 30 e 31). O que falta é do Jean, nesta ordem (com o PR 10 no fim):
+pelos workflows 24, 25, 30 e 31). O que falta é do Jean, nesta ordem (com o PR 11 no fim):
 
 1. **Conta de produção aprovada** no Asaas (`www.asaas.com`, com os documentos do CNPJ). Em *Minha conta › Integrações*,
    gere a **chave da API de produção** (começa com `$aact_prod_`). Guarde só no n8n: nunca em PR, Issue ou chat.
@@ -284,21 +278,22 @@ pelos workflows 24, 25, 30 e 31). O que falta é do Jean, nesta ordem (com o PR 
    `https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/asaas`, versão da API v3, eventos de **cobrança**
    (`PAYMENT_*`), e no "Token de autenticação" o **mesmo valor** da credencial "Asaas webhook" do n8n (n8n ›
    Credentials › "Asaas webhook", campo do valor). Ative a fila.
-4. **Nota fiscal** (D7): se for emitir pelo Asaas, cadastre lá a inscrição municipal e o código de serviço que o
-   contador indicar; o PR 10 liga o `NFSE.ativo` nos nós "Quem cobrar" e "Entender evento" do 30.
-5. Avise no chat: o Claude abre o **PR 10** (`sql/084`): troca `asaas_ambiente` para `producao` e limpa as colunas
+4. **Nota fiscal** (decidido, D7): quando o contador passar o código de serviço, cadastre no Asaas a inscrição
+   municipal e o código; ligar é um passo do PR 11 (`NFSE.ativo` nos nós "Quem cobrar" e "Entender evento" do 30,
+   com o código), num commit no próprio PR 11. Até lá, fica desligada.
+5. Avise no chat: o **PR 11** (`sql/084`): troca `asaas_ambiente` para `producao` e limpa as colunas
    `asaas_*` das clínicas de teste e da clínica de teste da cobrança (`cobranca_teste_cliente`), que não existem na
    produção. Depois do "Publicar" verde, a Central mostra "produção" em Financeiro.
 6. **Teste real:** contrate um plano com o seu próprio cartão ou Pix, veja a cobrança chegar, pague, veja "Pagamento
    confirmado" (item 15) e o e-mail; depois cancele e peça a devolução pelo Asaas.
 
-- **PR 10** (resolve a #66). **Depende do Jean:** M3 (passos 1 a 4) e D7.
+- **PR 11** (fecha a #66, a #224 e a #225). **Passo do Jean:** M3 (passos 1 a 4), na parada 2.
 
 ### 17. "Data de vencimento da mensalidade" de uma cliente
 - **[O JEAN EXPLICA DEPOIS].** O que existe hoje: a Central muda a data da próxima cobrança e o vencimento
   (`cobranca_proxima_data` e `cobranca_vencimento`, workflow 04 e pedidos ao Asaas pelo 31, DEC-064).
 - **Quando o Jean explicar:** o Claude confere no código e acrescenta aqui o onde, a causa e a correção. Se for do
-  financeiro, entra no PR 8 (ou no PR 10, se for só da produção do Asaas); se não couber em nenhum, vira uma etapa nova
+  financeiro, entra no PR 8 (ou no PR 11, se for só da produção do Asaas); se não couber em nenhum, vira uma etapa nova
   neste arquivo, com o PR dela. **Não fica sem destino.**
 
 ## Onboarding (link do e-mail)
@@ -325,7 +320,7 @@ Tudo no `rxsync/onboarding.html` (7 passos, molde F) e no workflow 22 (Receber o
     (`medicos`, `tipos_consulta` com `duracao_min` e `valor`). O primeiro tipo vira a duração padrão (`duracao_padrao_min`).
   - O "Confira suas respostas" mostra as listas como listas.
 - **Repositório:** `rxsync` (`onboarding.html`, `onboarding_csp.mjs`) e `rxsync-sistema` (workflow 22, `sql/081`).
-- **PR 4 e PR 5.** **Depende do Jean:** D8 (criar os médicos e tipos sozinho no Gestão, ou só guardar o texto).
+- **PR 4 e PR 5.** Decidido (D8): cria os médicos e os tipos no Gestão e no teste; no Essencial, só o texto e a duração padrão.
 
 ### 19. "O que ela diz fora do horário" confunde
 - **Onde:** passo 3, `mensagem_fora_horario` (linha 255). No servidor, o workflow 10 só usa esse texto quando o paciente
@@ -411,18 +406,17 @@ Tudo no `rxsync/onboarding.html` (7 passos, molde F) e no workflow 22 (Receber o
     Equipe). A pessoa da equipe vê só as telas que pode usar;
   - **rever:** uma linha nova "Rever o tour" em Conta, ao lado de "O que mudou no painel" (caminho novo, gravado na
     lista de caminhos), e na busca;
-  - **onde guarda:** por pessoa, no servidor, para valer em todos os aparelhos (`painel_usuarios.tour`, jsonb, `sql/085`,
+  - **onde guarda:** por pessoa, no servidor, para valer em todos os aparelhos (`painel_usuarios.tour`, jsonb, `sql/081`, no PR 4,
     lido e gravado pela ação do workflow 29), com cópia no aparelho para abrir rápido;
   - **peso:** o tour fica num arquivo à parte (`painel/tour.js`, montado de `painel/fonte/tour/`), carregado só quando há
     tour para mostrar; o `index.html` do painel não cresce. A CSP do painel já aceita script do próprio site (`'self'`).
-    O `verificar_site.mjs` passa a limitar também o arquivo à parte (D9);
+    O `verificar_site.mjs` passa a limitar também o arquivo à parte (decidido, D9);
   - com "reduzir movimento", sem animação; foco do teclado no cartão; "Esc" = "Ver depois".
-  - **Antes do código:** o primeiro commit do PR 12 traz os textos de cada passo e as fotos (390, 820 e 1280 px) para o
-    Jean aprovar, como no rebranding. O tour da Agenda › Horários usa o desenho que sair da #223 (se a #223 entrar antes)
-    ou o de hoje (e a #223 atualiza o tour junto).
+  - **Textos:** escritos pelo Claude no PR 10 e conferidos pelo revisor (decisão do Jean, 31/10/2026). O tour da
+    Agenda › Horários usa o desenho de hoje; a #223 atualiza o tour junto.
 - **Repositório:** `rxsync` (painel, testes `painel_tour.mjs` no Chrome e no Safari, `painel_alcance.mjs`) e
-  `rxsync-sistema` (`sql/085`, mapa `painel-novo.md`, catálogo).
-- **PR 11 e PR 12.** **Depende do Jean:** D9 (arquivo à parte para o painel) e a aprovação dos textos no PR 12.
+  `rxsync-sistema` (`sql/081`, no PR 4; mapa `painel-novo.md`, catálogo).
+- **PR 4** (servidor) **e PR 10** (`rxsync`). Decidido (D9).
 
 ### 24. Asteriscos nas respostas da IA do painel (13) e da Central (06); o que elas sabem
 - **Causa (conferida):**
@@ -464,7 +458,7 @@ Já é a **#224** (P1), conferida em 29/10/2026. Resumo:
      `status@broadcast` ou vem sem telefone (o identificador do contato no Chatwoot); o 52 faz o mesmo;
   4. cenários novos no simulador (`10_grupo`, `10_status`, `52_grupo`).
 - **Repositório:** `rxsync-sistema` (workflows 10, 23, 52 e 54; mapa `atendimento.md`, `marketing.md`; DEC-176).
-- **PR 3.** **Passo do Jean depois (M4):** o teste da #224 (o número de teste num grupo: a mensagem do grupo não recebe
+- **PR 3** (a #224 fecha no PR 11, o último). **Passo do Jean depois (M4):** o teste da #224 (o número de teste num grupo: a mensagem do grupo não recebe
   resposta; a direta, sim). Antes do PR 3, conferir no Chatwoot se já existe conversa de grupo em alguma caixa (a #224
   pede; isso diz se a Evolution do servidor já ignora grupos).
 
@@ -480,71 +474,81 @@ Já é a **#224** (P1), conferida em 29/10/2026. Resumo:
   - **workflow 04** (Central): o **código de entrada** de 6 dígitos (DEC-062) e os avisos de entrada, bloqueio, senha,
     chaves e edições (DEC-059);
   - a fila de avisos da prospecção (Central › Prospecção: "avisos esperando o Telegram", mandados pelo 54).
-- **Correção (a central de avisos):**
-  - **guardar o texto** do aviso na Central (no lugar do Telegram), com os mesmos cuidados: o que hoje não vai ao
+- **A central de avisos (decidido: D10, texto por 90 dias):**
+  - o 02 grava o **texto** do aviso na Central (`central_avisos.texto`), com os mesmos cuidados de hoje: o que não ia ao
     Telegram continua não indo (nada de dado de paciente; e-mail recebido só com o domínio, DEC-154; a falha sem a
     mensagem de erro, DEC-056). Guardado por **90 dias** (o workflow 03 já apaga `central_avisos` em 90 dias) e apagado
-    antes se o Jean apagar. Isso substitui a DEC-055 (D10);
-  - **tela Avisos** (a que já existe em Análise, mesmo design da Central): lista com o mais novo no alto, agrupada por
-    dia; filtros por assunto (os 7 de hoje, mais Entradas da Central e AVX); "não lidos" em destaque e o número no menu;
-    tocar abre o aviso inteiro, com o botão para a clínica citada; "Marcar todos como lidos", "Apagar" (um) e "Apagar os
-    lidos" (com confirmação de nível 2); busca pelo texto. "Últimos avisos" em Hoje continua, com os não lidos;
-  - **sem Telegram como reserva:** quando gravar na Central falhar, o 02 e o 01 mandam um e-mail curto ao Jean (Resend,
-    só "Falha ao gravar um aviso na Central", sem o texto);
-  - **notificação no aparelho** (item 27) para cada aviso, com o assunto escolhido pelo Jean em Mais › Segurança
-    (novo: "Notificações"), sem dado pessoal no texto da notificação ("Clientes: 1 aviso novo");
+    antes se o Jean apagar. Substitui a DEC-055;
+  - **tela Avisos** (a que já existe em Análise, mesmo design da Central): o mais novo no alto, agrupado por dia;
+    filtros por assunto (os 7 de hoje, mais Entradas da Central e AVX); "não lidos" em destaque e o número no menu;
+    tocar abre o aviso inteiro, com o botão para a clínica citada; "Marcar todos como lidos", "Apagar" (um) e "Apagar
+    os lidos" (confirmação de nível 2). "Últimos avisos" em Hoje continua, com os não lidos;
+  - **reserva por e-mail, só dos urgentes:** os avisos de **Alertas** (02) e as **falhas** (01) também saem por e-mail
+    (Resend) para o e-mail do Jean guardado no banco (`central_acesso.usuario`): assunto "Alerta na Central" e só o
+    tipo, a clínica (código CLI-…) e o link para Avisos, **sem o texto** e sem dado de paciente. O mesmo e-mail sai
+    quando gravar na Central falhar;
+  - **notificação no aparelho** (item 27) para cada aviso, nos assuntos que o Jean escolher;
   - **AVX:** os avisos do formulário da AVX (workflow 41, DEC-128) entram na Central com o assunto "AVX" até a #180;
   - todos os textos dos workflows e da Central que dizem "Telegram" mudam (inclusive "esperando o Telegram" da
-    prospecção e o R-11 da #220, no 12).
-- **A nova forma de entrar na Central (o código hoje vai pelo Telegram, DEC-062):**
-  - **recomendada: código do app autenticador (TOTP)**, conferido no próprio banco (o `pgcrypto` já faz o HMAC-SHA1 do
-    padrão; nada sai do servidor e nenhum canal de mensagem é preciso). O app pode ser o **Senhas** do próprio iPad
-    (iPadOS 17 ou mais novo: ele guarda códigos de verificação) ou outro autenticador. Entra-se com e-mail + senha + o
-    código de 6 dígitos que o app mostra; "Lembrar este aparelho" (DEC-109) continua igual. Na ativação, o Jean recebe
-    **10 códigos de recuperação** de uso único (o banco guarda só o resumo), para o dia em que perder o aparelho;
-  - "Esqueci a senha" passa a pedir o código do app (ou um código de recuperação), e não o do Telegram;
+    prospecção, a fila do 54, e o R-11 da #220, no 12).
+- **A nova forma de entrar na Central (decidido: D11):** código do **app autenticador (TOTP)**, conferido no próprio
+  banco (`pgcrypto`: `hmac(…, 'sha1')`, o padrão de 30 segundos e 6 dígitos, aceitando um passo antes e um depois); o
+  segredo é sorteado no banco (`gen_random_bytes`) e guardado cifrado (`pgp_sym_encrypt`, com a chave da
+  `config_segredos`). O app é o **Senhas** do iPad (iPadOS 17 ou mais novo guarda códigos de verificação) ou outro
+  autenticador. Entra-se com e-mail + senha + o código do app; "Lembrar este aparelho" (DEC-109) continua. Na ativação,
+  **10 códigos de recuperação** de uso único (o banco guarda só o bcrypt). "Esqueci a senha" pede o código do app (ou um
+  de recuperação).
   - **transição sem ficar trancado do lado de fora:** o PR 6 acrescenta o TOTP sem tirar o Telegram; o Jean entra como
     hoje, ativa em Mais › Segurança (lê o QR com o app, digita um código para confirmar, guarda os códigos de
-    recuperação) e, a partir daí, o banco **nunca mais** manda código pelo Telegram. O PR 8 tira os nós do Telegram de
-    vez (01, 02 e 04);
-  - **descartadas:** código por e-mail (o e-mail é o mesmo canal do "Esqueci a senha" e do usuário: um e-mail invadido
-    abriria a Central) e a volta do Face ID (saiu pela DEC-109).
-  - Substitui a DEC-062 e a parte de Telegram da DEC-059 (os avisos de entrada vão para a Central, assunto "Entradas").
-- **Depois do PR 8, o Jean apaga** a credencial "Telegram account" (e as dos robôs) no n8n e os robôs no `@BotFather`
-  (M5). A Política v20 (PR 9) tira o Telegram da lista de quem trata dados; os Termos v8, da tabela de suboperadores.
-- **Repositório:** `rxsync-sistema` (`sql/082`: colunas `texto`, `lido_em` e `apagado_em` em `central_avisos`,
-  `central_acesso.totp_*`, a tabela `central_recuperacao`, as funções; workflows 01, 02, 03, 04, 12, 41, 53, 54 e os
-  textos dos demais; mapa `central.md`, `sistema.md`, `central-design.md`; DEC-179 e DEC-180) e `rxsync` (Central:
-  Avisos, Mais › Segurança, entrada; testes `central_telas.mjs`, `central_lembrar.mjs`).
-- **PR 6, PR 7 e PR 8.** **Depende do Jean:** D10 (guardar o texto 90 dias), D11 (TOTP com o app Senhas), M5.
+    recuperação) e, a partir daí, o banco **nunca mais** manda código pelo Telegram;
+  - **descartadas:** código por e-mail (um e-mail invadido abriria a Central) e a volta do Face ID (saiu pela DEC-109);
+  - substitui a DEC-062 e a parte de Telegram da DEC-059 (os avisos de entrada vão para a Central, assunto "Entradas").
+- **O fim do Telegram (PR 8), só depois das três condições da parada 1:** (a) uma notificação de teste chegou no iPad
+  do Jean (M6); (b) o e-mail dos urgentes chegou (o botão "Mandar alerta de teste" em Avisos); (c) a entrada pelo app
+  autenticador está ativada (M7). O PR 8 tira os nós do Telegram dos workflows 01, 02 e 04 e o código de entrada pelo
+  Telegram do banco. Depois do Merge do PR 8, o Jean apaga as credenciais e os robôs (M5). A Política v20 e os Termos v8
+  (PR 9) tiram o Telegram da lista de quem trata dados.
+- **Repositório:** `rxsync-sistema` (`sql/082`; workflows 01, 02, 03, 04, 12, 41, 53, 54 e os textos dos demais; mapa
+  `central.md`, `sistema.md`, `central-design.md`; DEC-179 e DEC-180) e `rxsync` (Central: Avisos, Mais › Segurança,
+  entrada; testes).
+- **PR 6, PR 7 e PR 8.**
 
 ### 27. Notificações no app instalado da Central
-- **O que funciona no iPad (iPadOS 16.4 ou mais novo):** notificação de site (Web Push) **só no app instalado** na Tela
-  de Início, aberto pelo ícone; o pedido de permissão só pode sair de um toque da pessoa (um botão "Ativar
-  notificações"); as notificações aparecem na tela bloqueada e na Central de Notificações, com som, e o número no ícone
-  (`setAppBadge`) também funciona. Não funciona: no Safari comum (fora do app instalado), em aba privada, e para de
-  funcionar se o app for removido da Tela de Início (aí é preciso ativar de novo). O Foco do iPad pode silenciar.
-- **Precisa mudar o servidor? Sim:**
-  - um **service worker** da Central (`central/sw.js`, no próprio site; a CSP da Central ganha `worker-src 'self'`);
-  - um par de chaves **VAPID** (gerado uma vez pelo n8n com o Web Crypto e guardado em `config_segredos`, a parte privada
-    só lá);
-  - uma tabela `central_push` com a inscrição de cada aparelho (endereço do serviço da Apple e as chaves públicas dele),
-    apagada em "Sair" e em "Sair de todos";
-  - o envio, no 02 e no 01, pelo Web Crypto do n8n (assinatura ES256 e cifra do conteúdo, sem `require`, DEC-108) para o
-    endereço da Apple (`web.push.apple.com`); se o Web Crypto não estiver no n8n do servidor, o envio não quebra o aviso
-    (fica só na Central) e a Saúde do sistema mostra "notificações paradas". A confirmar no servidor: se o 00 já avisou
-    "Web Crypto indisponível" alguma vez (a marca fica em `estado_workflows`, `00_aviso`);
-  - nenhum serviço novo pago, nenhuma conta da Apple.
-- **Repositório:** `rxsync-sistema` (`sql/082`, workflows 01 e 02; DEC-181) e `rxsync` (Central: `sw.js`, Mais ›
-  Segurança › Notificações, CSP em `scripts/csp.mjs`).
-- **PR 6 e PR 7.** **Passo do Jean (M6):** instalar a Central no iPad (item 28) e tocar em "Ativar notificações".
+- **O que funciona no iPad (iPadOS 16.4 ou mais novo, Safari):** notificação de site (Web Push) **só no app instalado**
+  na Tela de Início, aberto pelo ícone; o pedido de permissão só sai de um toque ("Ativar notificações"); aparece na
+  tela bloqueada e na Central de Notificações, com som, e o número no ícone (`setAppBadge`) funciona. O Safari aceita
+  notificação **sem conteúdo** (a mensagem vazia, só com a assinatura VAPID), desde que o app mostre uma notificação a
+  cada sinal (se o app não mostrar, o Safari corta a inscrição). Não funciona: no Safari comum, em aba privada e depois
+  de tirar o app da Tela de Início (aí é preciso ativar de novo). O Foco do iPad pode silenciar.
+- **Como fica, sem infraestrutura nova e sem serviço novo (o Web Crypto não está no n8n do servidor):**
+  1. **notificação sem conteúdo:** o servidor manda só o sinal (corpo vazio), então **não há nada para cifrar**. O
+     service worker (`central/sw.js`), ao receber, pergunta à Central o que há de novo (ação `push_resumo` do 04, com
+     uma chave da inscrição guardada no aparelho; responde só os números por assunto, sem texto) e mostra "Clientes: 1
+     aviso novo". Se a pergunta falhar, mostra "Há avisos novos na Central". Tocar abre Avisos;
+  2. **assinatura VAPID (ES256) em JavaScript puro**, no nó Code do 02: curva P-256 e SHA-256 escritos no próprio
+     código (BigInt), com o `k` determinístico da RFC 6979 (HMAC-SHA-256, também no código), sem `require` e sem Web
+     Crypto. Um teste (`scripts/vapid_teste.mjs`, fora do n8n) tira o código do nó, assina e confere a assinatura com o
+     `crypto` do Node e com os vetores de teste da curva;
+  3. **as chaves VAPID:** a privada é sorteada uma vez pelo banco (`gen_random_bytes`, `sql/082`) e fica só na
+     `config_segredos`; a pública é calculada uma vez pelo mesmo código do 02 (rotina de hora em hora "Preparar
+     notificações") e guardada na `central_config`, de onde a Central lê para inscrever o aparelho;
+  4. as inscrições ficam em `central_push` (o endereço do serviço da Apple, a chave da inscrição só em SHA-256),
+     apagadas em "Sair", em "Sair de todos" e quando a Apple responder 404 ou 410;
+  5. **reserva:** os urgentes também por e-mail (item 26).
+- **Se algo não for possível** (por exemplo, a Apple recusar a mensagem vazia em alguma versão), a alternativa já está
+  no plano e não usa Telegram: o e-mail dos urgentes continua, e a Central mostra o número de não lidos no ícone quando
+  aberta. Anotar o resultado do teste da parada 1 aqui.
+- **Repositório:** `rxsync-sistema` (`sql/082`, workflows 01, 02 e 04; DEC-181) e `rxsync` (Central: `sw.js`, Mais ›
+  Segurança › Notificações, CSP com `worker-src 'self'` em `scripts/csp.mjs`).
+- **PR 6 e PR 7.** **Passo do Jean (M6):** instalar a Central no iPad e tocar em "Ativar notificações".
 
 ### 28. Central e painel sugerem instalar o app e ativar as notificações
 - **Onde:** os dois já têm manifest ("Adicionar à Tela de Início"), mas nenhum avisa.
 - **Correção:**
   - **um cartão discreto** (não uma janela), no alto de Hoje, só no navegador (não aparece no app já instalado,
-    conferido por `display-mode: standalone` e `navigator.standalone`), com "Instalar" e "Agora não" (some por 30 dias);
-  - **no iPad e no iPhone (não há aviso automático), o passo a passo, com desenhos simples:**
+    conferido por `display-mode: standalone` e `navigator.standalone`), com "Como instalar" e "Agora não" (some por 30
+    dias);
+  - **no iPad e no iPhone (não há aviso automático), o passo a passo:**
     1. abra o painel (ou a Central) no **Safari**;
     2. toque no botão **Compartilhar** (o quadrado com a seta para cima, no alto da tela);
     3. role e toque em **"Adicionar à Tela de Início"**;
@@ -553,87 +557,100 @@ Já é a **#224** (P1), conferida em 29/10/2026. Resumo:
     6. dentro do app, toque em **"Ativar notificações"** e depois em **"Permitir"**.
 
     No Chrome do Android e do computador, "Instalar" chama o aviso do próprio navegador.
-  - **notificações no painel:** só para "Precisam de você" (paciente pediu uma pessoa ou teve urgência; hoje vai só ao
-    WhatsApp de avisos), por pessoa, ligadas em Conta (linha nova "Notificações neste aparelho"). O envio sai do
-    workflow 10 quando o chamado é criado (mesmo esquema do item 27, tabela `painel_push`). Texto sem dado de paciente
-    ("Um paciente precisa de você").
-  - **peso do painel:** instalar e notificações também vão num arquivo à parte (`painel/app.js`) e no `painel/sw.js`;
-    o `index.html` do painel não cresce (D9).
-- **Repositório:** `rxsync` (painel e Central) e `rxsync-sistema` (`sql/082`: `painel_push`; workflow 10; workflow 29
-  para gravar a inscrição; mapa `painel-novo.md`).
-- **PR 6 e PR 7.** **Depende do Jean:** D12 (notificações no painel só para "Precisam de você").
+  - **notificações no painel (decidido: D12):** só para "Precisam de você" (paciente pediu uma pessoa ou teve urgência),
+    por pessoa, ligadas em Conta (linha nova "Notificações neste aparelho"). O workflow 10, quando cria o chamado, chama
+    o 02 (`/notificar`, assunto `painel_chamado`, só o código da clínica), que manda o sinal vazio às inscrições daquela
+    clínica (`painel_push`); o service worker do painel pergunta ao 29 (`push_resumo`) e mostra "Um paciente precisa de
+    você" (sem dado de paciente).
+  - **peso do painel (decidido: D9):** instalar e notificações vão num arquivo à parte (`painel/app.js`) e no
+    `painel/sw.js`; o `index.html` do painel não cresce.
+- **Repositório:** `rxsync` (painel e Central) e `rxsync-sistema` (`sql/082`: `painel_push`; workflows 02, 10 e 29;
+  mapa `painel-novo.md`).
+- **PR 6 e PR 7.**
 
 ---
 
 # Os PRs, em ordem
 
-Merge sempre na ordem da tabela. Quando a etapa tem PR nos dois repositórios, o do servidor (`rxsync-sistema`) entra
-primeiro e aceita o jeito novo e o antigo (DEC-003); o do site só depois do "Publicar" verde (SQL) e do n8n importado.
+Merge sempre na ordem da tabela. Os PRs são empilhados (cada branch nasce da anterior do mesmo repositório). Quando a
+etapa tem PR nos dois repositórios, o do servidor (`rxsync-sistema`) entra primeiro e aceita o jeito novo e o antigo
+(DEC-003); o do site só depois do "Publicar" verde (Actions) e do n8n importado.
 
 | PR | Repositório | Itens | O que entra | Workflows e SQL | O que o Jean confere (até 5 linhas) |
 | --- | --- | --- | --- | --- | --- |
-| **0** | `rxsync-sistema` | todos | Este plano e a Issue #225 no índice da #89 | — | Lê o bloco "Depende do Jean" e responde as decisões |
-| **1** | `rxsync` | 1 a 11 (e 12, se decidido) | Página inicial no celular: rótulo, botões, menu, topo, sem barra, celular com a conversa, efeitos do topo, "Para você", lista dos planos, calculadora, botão do chat; rodapé e dados estruturados (item 12, opção A); `site_celular.mjs` | — | No iPhone e no iPad: topo, botões de duas linhas, a conversa, o chat (abrir, fechar, mesmo botão), o rodapé; "reduzir movimento" ligado não anima |
-| **2** | `rxsync-sistema` | 1 a 12 | Mapa (`site.md`, `funcionalidades.md` 1.01), DEC-174 (página inicial) e, se o item 12 mudar, DEC-175 (substitui parte da DEC-004) | — | Merge **depois** do PR 1 |
-| **3** | `rxsync-sistema` | 25, 24 (servidor) | Grupos e status ignorados na conexão e no atendimento (resolve a #224); limpeza de formato e conhecimento dos lugares nos assistentes 13 e 06; simulador | 10, 13, 06, 23, 52, 54; `sql/080` | Teste da #224 no grupo (M4); perguntar no chat do painel e no WhatsApp do dono algo com lista: sem asteriscos |
-| **4** | `rxsync-sistema` | 18, 19, 21, 22 (servidor) | Listas do onboarding (texto para a assistente, médicos e tipos), o "fora do horário da equipe", o painel criado no fim do onboarding com o e-mail "Crie a senha", o teste antes de conectar sem erro | 22, 23, 24, 13 (descrição do campo); `sql/081` | "Publicar" verde; depois, junto com o PR 5 |
-| **5** | `rxsync` | 18 a 22, 24 (painel) | `onboarding.html` (listas, tela final com dois caminhos), `conectar.html` no Âncora, painel (estado e Hoje antes de conectar, chat sem asteriscos), testes | — | Com uma contratação de teste: preencher com listas, ir ao painel sem conectar, criar a senha (o e-mail chega), testar a assistente, Hoje sem "Voltar" quebrado, abrir o /conectar |
-| **6** | `rxsync-sistema` | 26, 27, 28 (servidor) | Avisos com texto na Central, entrada pelo app autenticador (com o Telegram ainda como caminho até a ativação), notificações (VAPID, inscrições, envio), "Precisam de você" no painel | 01, 02, 03, 04, 10, 12, 29, 41, 53, 54 e os textos dos que citam o Telegram; `sql/082` | "Publicar" verde; depois, junto com o PR 7 |
-| **7** | `rxsync` | 26, 27, 28, 24 (Central) | Central: Avisos nova, Mais › Segurança (app autenticador, códigos de recuperação, notificações), cartão "Instalar"; painel: "Instalar" e notificações (arquivos à parte), `sw.js`, CSP | — | Ativar o app autenticador (M7) e guardar os 10 códigos; instalar a Central e o painel no iPad e ativar as notificações (M6); um aviso de teste chega como notificação |
-| **8** | `rxsync-sistema` | 13, 14, 15, fim do Telegram | Implantação completa opcional, consentimento de e-mails, "Pagamento confirmado" com a chave de uso único, Termos v8 (chave `termos_v8` e o e-mail de 30 dias, como o `sql/063`), sai o Telegram dos 01, 02 e 04 | 02, 04, 20, 21, 24, 25, 30, 31, 51, 52 (prompt pelo SQL); `sql/083` | Só depois do M7 (sem ele, a Central fica sem entrada). "Publicar" verde; depois, junto com o PR 9 |
-| **9** | `rxsync` | 13, 14, 15 (e 12, se ficou para cá) | `index.html` (planos e Dúvidas), `contratar.html` (duas caixas, "Pagamento confirmado"), Termos v8, Política v20, painel (Plano e pagamento, faixa dos Termos v8), Central (ficha), `precos_oficiais.json`, testes | — | Contratar no sandbox com e sem a Implantação completa e com e sem os e-mails; pagar e ver "Pagamento confirmado" e o botão; a ficha na Central; depois, ligar a `termos_v8` (M8) e apagar o Telegram (M5) |
-| **10** | `rxsync-sistema` | 16 | `asaas_ambiente = producao`, limpeza das colunas `asaas_*` das clínicas de teste, nota fiscal se decidida (resolve a #66) | 30 (só `NFSE.ativo`, se D7 = sim); `sql/084` | Só depois do M3. Teste real (passo 6 do item 16) |
-| **11** | `rxsync-sistema` | 23 (servidor) | Onde o tour fica guardado por pessoa e as ações de ler e gravar | `sql/085` (função do 29) | "Publicar" verde; depois, junto com o PR 12 |
-| **12** | `rxsync` | 23 | Tour (arquivo à parte), "Rever o tour" em Conta, testes no Chrome e no Safari. **Primeiro commit: textos e fotos para aprovar** | — | Aprovar os textos no PR; depois, abrir cada tela pela primeira vez, "Ver depois", "Pular" e "Rever o tour" |
+| **0** | `rxsync-sistema` | todos | Este plano e a #225 no índice da #89 | — | — |
+| **1** | `rxsync` | 1 a 12 | Página inicial no celular: rótulo, botões, menu, topo, sem barra, celular com a conversa, efeitos do topo, "Para você", lista dos planos, calculadora, botão do chat; o nome sai do rodapé, dos dados do Google e dos guias | — | No iPhone e no iPad: topo, botões de duas linhas, a conversa, o chat (abrir, fechar, mesmo botão), o rodapé; com "reduzir movimento", nada anima |
+| **2** | `rxsync-sistema` | 1 a 12 | Mapa (`site.md`, `funcionalidades.md`), DEC-174 (página inicial) e DEC-175 (o nome no site) | — | Merge depois do PR 1 |
+| **3** | `rxsync-sistema` | 25, 24 (servidor) | Grupos e status ignorados na conexão e no atendimento (#224); limpeza de formato e os lugares do painel e da Central nos assistentes 13 e 06; simulador | 06, 10, 13, 23, 52, 54; `sql/080` | Teste do grupo (M4); no chat do painel, uma pergunta com lista: sem asteriscos |
+| **4** | `rxsync-sistema` | 18, 19, 21, 22, 23 (servidor) | Listas do onboarding (texto para a assistente, médicos e tipos), o "fora do horário da equipe", o painel criado no fim do onboarding com o e-mail "Crie a senha", o teste antes de conectar sem erro, onde o tour fica guardado | 13 (descrição do campo), 22, 23, 24; `sql/081` | Actions verde |
+| **5** | `rxsync` | 18 a 22, 24 (painel) | `onboarding.html` (listas, tela final com dois caminhos), `conectar.html` no Âncora, painel (estado e Hoje antes de conectar, chat sem asteriscos) | — | Contratação de teste: listas, ir ao painel sem conectar, criar a senha (o e-mail chega), testar a assistente, Hoje sem "Voltar" quebrado, o /conectar |
+| **6** | `rxsync-sistema` | 26, 27, 28 (servidor) | Avisos com texto na Central, e-mail dos urgentes, entrada pelo app autenticador (o Telegram fica até a ativação), notificações sem conteúdo (VAPID em JavaScript puro), "Precisam de você" no painel | 01, 02, 03, 04, 10, 12, 29, 41, 53, 54; `sql/082` | Actions verde |
+| **7** | `rxsync` | 26, 27, 28, 24 (Central) | Central: Avisos nova, Mais › Segurança (app autenticador, códigos de recuperação, notificações), cartão "Como instalar"; painel: instalar e notificações (arquivos à parte), `sw.js`, CSP | — | Parada 1 (abaixo) |
+| **8** | `rxsync-sistema` | 13, 14, 15, fim do Telegram | Implantação completa opcional, consentimento de e-mails, "Pagamento confirmado" com a chave de uso único, Termos v8 (chave `termos_v8` e o e-mail de 30 dias), **sai o Telegram dos 01, 02 e 04** | 01, 02, 04, 20, 21, 24, 25, 30, 31; prospecção pelo SQL; `sql/083` | **Só depois da parada 1** (M6, e-mail dos urgentes, M7). Actions verde |
+| **9** | `rxsync` | 13, 14, 15, 12 (documentos) | `index.html` (planos e Dúvidas), `contratar.html` (duas caixas, "Pagamento confirmado"), Termos v8, Política v20 (sem o nome, sem o Telegram, novidades), painel (Plano e pagamento, Termos v8), Central (ficha), `precos_oficiais.json` | — | Contratar no sandbox com e sem a Implantação completa e os e-mails; pagar e ver "Pagamento confirmado"; depois, M8 e M5 |
+| **10** | `rxsync` | 23 | Tour (arquivo à parte, textos escritos pelo Claude e conferidos pelo revisor), "Rever o tour" em Conta | — | Abrir cada tela pela primeira vez, "Ver depois", "Pular" e "Rever o tour" |
+| **11** | `rxsync-sistema` | 16 | `asaas_ambiente = producao`, limpeza das colunas `asaas_*` das clínicas de teste, o passo da nota fiscal (desligada até o código do contador); fecha a #225, a #224 e a #66 | 30 (nota fiscal, desligada); `sql/084` | **Só depois da parada 2** (M3). Teste real (passo 6 do item 16) |
 
-Em todos os PRs do `rxsync` que mudam uma página do site ou do painel, o mapa vai no PR do `rxsync-sistema` da mesma
-etapa (no PR 2, para a etapa 1). Mudou um caminho do painel ou da Central (PRs 5, 7 e 12): a lista de caminhos é gravada
-no `rxsync` e copiada para cá no PR da mesma etapa.
+Em todo PR do `rxsync` que muda uma página do site ou do painel, o mapa vai no PR do `rxsync-sistema` da mesma etapa (no
+PR 2, para a etapa 1; o do PR 10, no PR 4). Mudou um caminho do painel ou da Central: a lista de caminhos é gravada no
+`rxsync` e copiada para cá no PR da mesma etapa.
+
+## As duas paradas
+
+**Parada 1, antes do Merge do PR 8 (o que tira o Telegram).** Com os PRs 1 a 7 no ar:
+1. Central no iPad: Safari › a Central › Compartilhar › "Adicionar à Tela de Início" › "Adicionar"; abra pelo ícone.
+2. Entre como hoje (o código ainda chega no Telegram). Vá em Mais › Segurança › "Ativar o app autenticador": toque em
+   "Abrir no app Senhas" (ou leia o QR no app), confirme com o código de 6 dígitos que o app mostra e guarde os 10
+   códigos de recuperação fora do iPad (papel). (M7)
+3. Ainda em Mais › Segurança, toque em "Ativar notificações" › "Permitir". Em Avisos, toque em "Mandar alerta de teste":
+   a notificação chega no iPad (M6) e o e-mail "Alerta na Central" chega na sua caixa.
+4. Toque em "Sair" e entre de novo: agora o código vem do app Senhas, não do Telegram.
+5. Se os 4 passos deram certo, Merge do PR 8 (e depois do PR 9).
+
+**Parada 2, antes do Merge do PR 11 (Asaas em produção).** Os passos 1 a 4 do item 16 (M3).
 
 ## O que fica fora, e por quê
 
-Nada deste pedido fica sem destino. O que não vira código neste plano:
-
-| O quê | Por quê | Onde fica |
+| O quê | Por quê | Destino |
 | --- | --- | --- |
-| Item 17 | Espera a explicação do Jean | Seção "Item 17": entra num PR desta lista ou numa etapa nova aqui |
-| Item 12, opção B (sair do MEI) | Depende do contador e do CNPJ, fora do código | Se o Jean escolher B, os Termos v9 e o site entram numa etapa nova aqui |
-| O desenho das telas do Reservio (#223) | Já tem Issue e pede o desenho aprovado antes | #223; o tour (PR 12) acompanha o desenho que estiver no ar |
+| Item 17 | Espera a explicação do Jean | Seção "Item 17": entra num PR desta lista (o 8 ou o 11) ou numa etapa nova aqui, nunca numa Issue |
+| O nome civil na conta do Asaas (cobranças e boletos) | O Asaas mostra a razão social do CNPJ; só muda quando o CNPJ mudar (sair do MEI) | Quando o Jean mudar o CNPJ: Termos v9, Política e conta do Asaas, numa etapa nova aqui |
+| O desenho das telas do Reservio (#223) | Já tem Issue e pede o desenho aprovado antes | #223; o tour (PR 10) acompanha o desenho que estiver no ar e a #223 atualiza o tour junto |
+| Nota fiscal ligada | Falta o código de serviço do contador (D7) | Ligar é o passo 4 do item 16, no próprio PR 11 (`NFSE.ativo`), sem PR novo |
 | As "Ideias para depois" da #89 | Não fazem parte deste pedido | #89 |
 
 ---
 
-# Depende do Jean (decisões e passos manuais, num bloco só)
+# Decisões do Jean (31/10/2026, todas decididas)
 
-**Decisões** (responda na #225 ou no chat; cada uma vira DEC no PR que a aplica):
-
-| # | Decisão | Item | Recomendação |
+| # | Decisão | Item | Vira |
 | --- | --- | --- | --- |
-| D1 | O celular com a conversa volta no celular, abaixo dos botões (o teste ao vivo desce cerca de 450 px) | 6 | **Sim**, mais curto e abaixo dos botões; acompanhar os cliques no GA por 2 semanas |
-| D2 | O nome "52.970.673 LUAN DUARTE CAVALHEIRO" | 12 | **Opção A agora** (linha própria no rodapé, fora dos dados do Google, com o endereço que a lei pede); **B** depois, com o contador, se quiser tirar o nome civil de tudo |
-| D3 | Preço da Implantação completa | 13 | Manter **R$ 999** (já está na tabela `precos` e no site) |
-| D4 | A saída antes do fim do plano anual, sem taxa de implantação isentada | 13 | Cobrar só a diferença para o preço do mensal nos meses usados (o que já existe hoje, sem a taxa) |
-| D5 | Quando cobrar a Implantação completa | 13 | Na contratação, junto com a primeira cobrança (no teste grátis, no fim do teste, se continuar), porque o trabalho começa logo |
-| D6 | Quem já tem a taxa de R$ 999 paga ou em aberto | 13 | Quem pagou ganha o ano de suporte no WhatsApp (passa a ter a Implantação completa); taxa em aberto de quem não quer o serviço é cancelada no Asaas pela Central |
-| D7 | Nota fiscal pelo Asaas na produção | 16 | **Sim**, com o código de serviço do contador (se não houver ainda, deixar desligada e ligar num PR depois, anotado aqui) |
-| D8 | O onboarding criar sozinho os médicos e os tipos de consulta (Gestão e teste) | 18 | **Sim**; no Essencial, só o texto e a duração padrão |
-| D9 | Painel com arquivos à parte (`tour.js`, `app.js`, `sw.js`) em vez de subir o limite de 400 KB | 23, 28 | **Sim**, arquivos à parte carregados só quando precisa, com limite próprio no `verificar_site.mjs` |
-| D10 | Guardar o texto dos avisos na Central por 90 dias (substitui a DEC-055) | 26 | **Sim**: o texto já ia para o Telegram (servidor de terceiro); no banco da RXSync, com a Central fechada por senha e código, é mais protegido |
-| D11 | Entrada da Central pelo app autenticador (TOTP), com o app Senhas do iPad, mais 10 códigos de recuperação | 26 | **Sim**. Guardar os códigos de recuperação fora do iPad (papel ou outro aparelho) |
-| D12 | Notificações no painel só para "Precisam de você" | 28 | **Sim**; outras (nova consulta, documento) depois, se as clínicas pedirem |
+| D1 | O celular com a conversa volta no celular, abaixo dos botões | 6 | DEC-174 |
+| D2 | O nome "52.970.673 LUAN DUARTE CAVALHEIRO" sai de tudo o que é visível e dos dados estruturados; fica "RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78"; sem endereço; Termos v1 a v7 não mudam | 12 | DEC-175 (substitui a parte da DEC-004), com o risco do Decreto 7.962/2013 |
+| D3 | Implantação completa por R$ 999 | 13 | DEC-182 |
+| D4 | Saída antes do fim do anual cobra só a diferença para o mensal | 13 | DEC-182 |
+| D5 | Cobrar junto com a primeira cobrança; no teste grátis, no fim do teste, se continuar | 13 | DEC-182 |
+| D6 | Quem já pagou ganha o ano de suporte; taxa em aberto de quem não quer o serviço é cancelada pela Central | 13 | DEC-182 |
+| D7 | Nota fiscal pelo Asaas sim, quando o contador passar o código de serviço; até lá desligada; ligar é um passo do PR 11 | 16 | DEC-184 |
+| D8 | O onboarding cria os médicos e os tipos no Gestão e no teste | 18 | DEC-177 |
+| D9 | Arquivos à parte no painel (`tour.js`, `app.js`, `sw.js`) | 23, 28 | DEC-178 |
+| D10 | Texto dos avisos na Central por 90 dias (substitui a DEC-055) | 26 | DEC-179 |
+| D11 | Entrada da Central pelo app autenticador (app Senhas do iPad) e 10 códigos de recuperação (substitui a DEC-062) | 26 | DEC-180 |
+| D12 | Notificações no painel só para "Precisam de você" | 28 | DEC-181 |
 
-**Passos manuais:**
+DEC-176 é a dos grupos (item 25) e DEC-183 a do consentimento de e-mails (item 14).
+
+# Passos manuais do Jean
 
 | # | Passo | Quando | Onde |
 | --- | --- | --- | --- |
-| M1 | Cor do botão do chat no Chatwoot = `#0A5148` | Antes ou depois do PR 1 | Chatwoot › Configurações › Caixas de entrada › a caixa do site › Configurações do widget › Cor |
-| M2 | Mandar o endereço que vai no rodapé (se D2 = A) | Antes do PR 1 | No chat |
-| M3 | Conta de produção, chave, credencial no n8n e webhook (passos 1 a 4 do item 16) | Antes do PR 10 | Asaas e n8n |
-| M4 | Teste da #224 (número de teste num grupo) e conferir se já há conversa de grupo no Chatwoot | Antes e depois do PR 3 | WhatsApp e Chatwoot |
-| M5 | Apagar a credencial "Telegram account" e as dos robôs no n8n e os robôs no `@BotFather` | Depois do PR 8 | n8n › Credentials; Telegram |
-| M6 | Instalar a Central e o painel no iPad e tocar em "Ativar notificações" | Depois do PR 7 | iPad (passo a passo do item 28) |
-| M7 | Ativar a entrada pelo app autenticador e guardar os 10 códigos de recuperação | Depois do PR 7, **antes do Merge do PR 8** | Central › Mais › Segurança |
-| M8 | Ligar a chave `termos_v8` (o e-mail de 30 dias sai para quem já é cliente), como a `termos_v7` (J-44) | Depois do PR 9 | Central (nível 3) ou Adminer, como o PR 8 disser |
+| M1 | Cor do botão do chat no Chatwoot = `#0A5148` | Depois do PR 1 | Chatwoot › Configurações › Caixas de entrada › a caixa do site › Widget › Cor |
+| M3 | Conta de produção, chave, credencial no n8n e webhook (passos 1 a 4 do item 16) | Parada 2, antes do PR 11 | Asaas e n8n |
+| M4 | Número de teste num grupo (#224) | Depois do PR 3 | WhatsApp e Chatwoot |
+| M5 | Apagar a credencial "Telegram account" e as dos robôs no n8n e os robôs no `@BotFather` | **Só depois do Merge do PR 8**, que só acontece depois de M6, do e-mail dos urgentes e de M7 | n8n › Credentials; Telegram |
+| M6 | Instalar a Central (e o painel) no iPad e ativar as notificações; uma notificação de teste chega | Parada 1 | iPad |
+| M7 | Ativar a entrada pelo app autenticador e guardar os 10 códigos de recuperação | Parada 1 | Central › Mais › Segurança |
+| M8 | Ligar a chave `termos_v8` (o e-mail de 30 dias sai para quem já é cliente), como a `termos_v7` | Depois do PR 9 | Central, como o PR 8 disser |
 | M9 | Explicar o item 17 | Quando puder | No chat |
 
-Cada passo manual também entra na #167 (tarefas do Jean) quando o PR que depende dele for aberto.
+(O M2 saiu: sem endereço no rodapé, D2.)
