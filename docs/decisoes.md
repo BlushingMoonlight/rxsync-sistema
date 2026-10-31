@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-174**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-176**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -30,7 +30,7 @@ correspondente.
 | [DEC-001](#dec-001) | Toda entrega é um PR; o Jean faz o Merge | vigente | — |
 | [DEC-002](#dec-002) | Trabalho por pacote: perguntas no começo, um PR aberto por vez, roteiro único no fim | vigente | B11, B12 |
 | [DEC-003](#dec-003) | Mudança no site e no n8n: um PR em cada, n8n primeiro | vigente | — |
-| [DEC-004](#dec-004) | O dono é o Jean; o nome do CNPJ não muda | vigente | — |
+| [DEC-004](#dec-004) | O dono é o Jean; o nome do CNPJ não muda | vigente (o nome no site e nos documentos novos: DEC-175) | — |
 | [DEC-005](#dec-005) | Cópia nova do n8n antes de editar, pedida pelo `backup-agora` | vigente | — |
 | [DEC-006](#dec-006) | Um registro de decisões, um índice de Issues e um quadro | vigente | — |
 | [DEC-007](#dec-007) | Etiquetas: prioridade separada do assunto | vigente | — |
@@ -208,6 +208,8 @@ correspondente.
 | [DEC-093](#dec-093) | Importação da agenda por planilha, no molde da DEC-040 | vigente (o ponto em aberto fechou na DEC-116) | — |
 | [DEC-116](#dec-116) | Reservio: a consulta importada fica ligada à reserva | vigente | — |
 | [DEC-173](#dec-173) | Reservio manda nos horários: serviços marcados pela clínica, horários e duração do Reservio na hora, reserva criada antes de confirmar, equipe pelo mesmo caminho, pendências para o que a API não faz | vigente | R-01 a R-14 (#220) |
+| [DEC-174](#dec-174) | Página inicial no celular: a conversa volta abaixo dos botões, sem a barra fixa de baixo, topo com movimento leve e o botão do chat igual ao do Chatwoot | vigente | — |
+| [DEC-175](#dec-175) | O nome civil do CNPJ (MEI) sai do site; fica "RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78" (risco do Decreto 7.962/2013 aceito) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -303,7 +305,7 @@ Onde foi parar cada código usado antes deste registro.
     `sql/005` não mudam.
 - **Por quê:** não registrado. Observação: o `sql/005` já foi aplicado e, pela DEC-015, não é editado.
 - **Descartado:** trocar o nome do CNPJ nos documentos legais.
-- **Situação:** vigente.
+- **Situação:** vigente, menos a parte do nome do CNPJ no site e nos documentos novos (Política v20, Termos v8 em diante), substituída pela DEC-175 (31/10/2026).
 - **Origem:** #15 ("Dono = Jean… Razão social do CNPJ fica."); PR #37 e rxsync#11 (`CLAUDE.md`); decisão do Jean em
   14/10/2026 (força-tarefa de organização).
 - **Mapa:** —
@@ -4172,6 +4174,51 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** R-01 a R-14 (#220).
 - **Origem:** #220 (decisões do Jean de 28/10/2026); #219 (R-13).
 - **Mapa:** [atendimento](mapa/atendimento.md), [painel-novo](mapa/painel-novo.md), [jornadas](mapa/jornadas.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
+
+
+### DEC-174
+**Página inicial no celular: a conversa volta, sem barra fixa, topo com movimento leve e o botão do chat igual ao do Chatwoot**
+- **Data:** 31/10/2026.
+- **Decisão:**
+  - o celular ilustrativo com a conversa volta no celular, **abaixo** dos botões (a primeira tela continua com uma
+    chamada só), mais baixo (440 px), com as 4 mensagens uma embaixo da outra e o "digitando…" antes de cada resposta,
+    tudo em menos de 3 s; os cartões flutuantes ficam só a partir do tablet;
+  - sai a barra fixa de baixo ("Começar 7 dias grátis"); o "Começar grátis" do topo continua aparecendo depois que o
+    botão do título sai da tela;
+  - o topo ganha a digitação da parte verde do título (até 1,5 s, o texto inteiro para o leitor de tela) e uma grade de
+    pontos que reage ao dedo ou ao mouse, sem degradê; com "reduzir movimento", nada anima;
+  - o botão do chat fica igual ao do Chatwoot (64 px, redondo, o balão cheio, a cor `#0A5148`), com um ponto discreto e
+    um balão "Dúvidas? Fale com a gente" uma vez por visita; o script do chat é baixado sem rodar quando a página fica
+    parada e começa a carregar no toque (a DEC-112 continua: nada roda nem grava antes do pedido).
+- **Por quê:** testes do Jean de 31/10/2026 (#225, itens 1 a 11; D1).
+- **Descartado:** manter o celular escondido no celular (P7, 26/10/2026).
+- **Situação:** vigente. Muda o que a revisão da P7 decidiu sobre o celular ilustrativo e a barra fixa.
+- **Código antigo:** —
+- **Origem:** #225; `rxsync` PR da etapa 1 do plano `docs/planos/2026-10-31-testes-do-jean.md`.
+- **Mapa:** [site](mapa/site.md), [funcionalidades](mapa/funcionalidades.md)
+
+
+### DEC-175
+**O nome civil do CNPJ sai do site; fica o nome fantasia com o CNPJ**
+- **Data:** 31/10/2026.
+- **Decisão:**
+  - "52.970.673 LUAN DUARTE CAVALHEIRO" sai de todo lugar visível e dos dados estruturados (o `legalName` da página
+    inicial). No lugar, sempre "RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78". Sem endereço no
+    rodapé;
+  - lugares: rodapé e dados do Google da página inicial, o molde dos guias e os guias (etapa 1); a Política v20 e os
+    Termos a partir da v8 (etapa 5). Os Termos v1 a v7 não mudam (registro do que cada clínica aceitou);
+  - o nome na conta do Asaas só muda quando o CNPJ mudar ("O que fica fora" do plano).
+- **Por quê:** decisão do Jean (31/10/2026, #225, item 12, D2).
+- **Risco aceito (Decreto 7.962/2013, art. 2º; conferir no texto oficial):** o site que vende pela internet mostra o
+  nome empresarial, o CNPJ e o endereço físico e eletrônico. Para o MEI, o nome empresarial é o número do CNPJ com o
+  nome civil. Sem ele e sem o endereço físico, o site fica fora do que o decreto pede; o risco é de fiscalização do
+  consumidor (Procon). O CNPJ e o e-mail de contato continuam visíveis.
+- **Descartado:** manter o nome numa linha própria com o endereço (opção A do plano); sair do MEI agora (opção B, fica
+  para quando o Jean mudar o CNPJ).
+- **Situação:** vigente. Substitui a parte da DEC-004 sobre o nome do CNPJ no site e nos documentos novos.
+- **Código antigo:** —
+- **Origem:** #225.
+- **Mapa:** [site](mapa/site.md)
 
 ---
 

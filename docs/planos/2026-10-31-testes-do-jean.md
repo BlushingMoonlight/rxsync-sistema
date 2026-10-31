@@ -19,7 +19,7 @@ Os PRs são **empilhados**: cada branch nasce da branch do PR anterior do mesmo 
 tabela "Os PRs". Cada PR do `rxsync-sistema` marca aqui o próprio PR e o PR do `rxsync` da mesma etapa.
 
 - [x] **PR 0 · Este plano** (`rxsync-sistema` #226).
-- [ ] **Etapa 1 · Página inicial** (só site): PR 1 (`rxsync`) e PR 2 (`rxsync-sistema`, mapa e decisões). Itens 1 a 12.
+- [x] **Etapa 1 · Página inicial** (só site): PR 1 (`rxsync` #103) e PR 2 (`rxsync-sistema`, mapa e decisões). Itens 1 a 12. Feita em 31/10/2026 (DEC-174 e DEC-175).
 - [ ] **Etapa 2 · Atendimento e IAs** (só servidor): PR 3 (`rxsync-sistema`). Itens 25 e 24 (servidor).
 - [ ] **Etapa 3 · Onboarding, primeiro acesso e o tour (servidor)**: PR 4 (`rxsync-sistema`) e PR 5 (`rxsync`). Itens 18 a 22, 23 (servidor) e 24 (tela do painel).
 - [ ] **Etapa 4 · Central de avisos, entrada e app**: PR 6 (`rxsync-sistema`) e PR 7 (`rxsync`). Itens 26, 27, 28 e 24 (tela da Central).
