@@ -1332,7 +1332,7 @@
       ],
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ ok: false, mensagem: 'Não consegui voltar ao WhatsApp: ele não está conectado ou não há um WhatsApp anterior. Use o botão Reconectar ou trocar o número, em Conta › WhatsApp da clínica, para conectar de novo.' }) }}",
+        "responseBody": "={{ (() => { const c = $('Achar cliente').first().json; /* #225, item 22: quem nunca conectou o WhatsApp não tem para onde voltar; o teste só termina */ if (!String(c.inbox_id_whatsapp || '').trim() && !String(c.data_golive || '').trim()) return JSON.stringify({ ok: true, sem_whatsapp: true, mensagem: 'Teste encerrado. A assistente começa a atender quando você conectar o WhatsApp.' }); return JSON.stringify({ ok: false, mensagem: 'Não consegui voltar ao WhatsApp: ele não está conectado ou não há um WhatsApp anterior. Use o botão Reconectar ou trocar o número, em Conta › WhatsApp da clínica, para conectar de novo.' }); })() }}",
         "options": {}
       }
     },

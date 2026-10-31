@@ -1,0 +1,24 @@
+{
+  "_sobre": "Workflow 23 (#225, item 22): a clínica que nunca conectou o WhatsApp abriu o teste pelo painel e tocou em \"Voltar a atender\". Esperado: não é erro; o teste só termina (ok, sem_whatsapp) e a mensagem diz que ela começa a atender quando o WhatsApp for conectado.",
+  "inicio": "Responder (não voltou)",
+  "itens": [
+    {}
+  ],
+  "ate": "Responder (não voltou)",
+  "fixos": {
+    "Achar cliente": [
+      {
+        "cliente_id": "CLI-X",
+        "inbox_id_whatsapp": "",
+        "data_golive": ""
+      }
+    ]
+  },
+  "_espera": [
+    "\"sem_whatsapp\":true",
+    "Teste encerrado. A assistente começa a atender quando você conectar o WhatsApp."
+  ],
+  "_nao_espera": [
+    "Não consegui voltar ao WhatsApp"
+  ]
+}

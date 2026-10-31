@@ -1,0 +1,9 @@
+{
+  "_sobre": "Workflow 23 (#225, item 22): a clínica já esteve no ar (tem a caixa do WhatsApp e o go-live), mas o WhatsApp não está conectado agora. Esperado: a resposta de antes (não voltou; reconectar em Conta › WhatsApp da clínica).",
+  "inicio": "Responder (não voltou)",
+  "itens": [{}],
+  "ate": "Responder (não voltou)",
+  "fixos": { "Achar cliente": [{ "cliente_id": "CLI-X", "inbox_id_whatsapp": "12", "data_golive": "2026-10-01 10:00:00" }] },
+  "_espera": ["Não consegui voltar ao WhatsApp"],
+  "_nao_espera": ["sem_whatsapp"]
+}

@@ -1,0 +1,31 @@
+{
+  "_sobre": "Workflow 22 (#225, item 18, DEC-177): o formulário novo manda listas (tipos de consulta com duração e valor, formas de pagamento, convênios, quem atende). Esperado: o \"Montar linha\" monta os mesmos textos que a assistente lê (\"Primeira consulta (1h): R$ 350,00\", \"cartão de crédito em até 3x\"), a duração padrão vem do primeiro tipo e as listas são guardadas em onboarding_listas.",
+  "inicio": "Montar linha",
+  "itens": [{}],
+  "ate": "Montar linha",
+  "fixos": {
+    "Sortear token de conexão": [{ "token": "TokConexaoabcdefghijkmnopqrs" }],
+    "Achar pelo token": [{
+      "cliente_id": "CLI-ONB-1", "nome_exibicao": "Clínica Lista", "representante_nome": "Ana", "email": "ana@lista.test",
+      "dados": {
+        "nome_exibicao": "Clínica Lista", "resp_tecnico_nome": "Dra. Ana", "resp_tecnico_conselho": "CRM 1234",
+        "listas": {
+          "tipos": [ { "nome": "Primeira consulta", "duracao_min": 60, "preco": "valor", "valor": 350 },
+                     { "nome": "Retorno", "duracao_min": 30, "preco": "sem_custo" },
+                     { "nome": "Consulta Unimed", "duracao_min": 45, "preco": "convenio" } ],
+          "formas": ["pix", "credito", "dinheiro"], "parcelas": 3,
+          "convenios": ["Unimed", "Bradesco Saúde"], "profissionais": ["Dra. Ana", "Dr. Beto"]
+        }
+      }
+    }]
+  },
+  "_espera": [
+    "Primeira consulta (1h): R$ 350,00",
+    "Retorno (30 min): sem custo",
+    "Consulta Unimed (45 min): pelo convênio",
+    "Pix, cartão de crédito em até 3x, dinheiro",
+    "Unimed\\nBradesco Saúde",
+    "\"duracao_padrao_min\":\"60\"",
+    "onboarding_listas"
+  ]
+}
