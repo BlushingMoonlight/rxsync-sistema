@@ -369,7 +369,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({\n  instanceName: $('Achar cliente').first().json.instancia,\n  qrcode: true,\n  integration: \"WHATSAPP-BAILEYS\",\n  chatwootAccountId: \"1\",\n  chatwootToken: $('Ler token do Chatwoot').first().json.valor,\n  chatwootUrl: \"https://app.rxsync.com.br\",\n  chatwootSignMsg: false,\n  chatwootReopenConversation: true,\n  chatwootConversationPending: false,\n  chatwootImportContacts: false,\n  chatwootImportMessages: false,\n  chatwootNameInbox: $('Achar cliente').first().json.nome_exibicao,\n  chatwootAutoCreate: true\n}) }}",
+        "jsonBody": "={{ JSON.stringify({\n  instanceName: $('Achar cliente').first().json.instancia,\n  qrcode: true,\n  integration: \"WHATSAPP-BAILEYS\",\n  groupsIgnore: true,\n  readStatus: false,\n  chatwootIgnoreJids: [\"@g.us\", \"@broadcast\"],\n  chatwootAccountId: \"1\",\n  chatwootToken: $('Ler token do Chatwoot').first().json.valor,\n  chatwootUrl: \"https://app.rxsync.com.br\",\n  chatwootSignMsg: false,\n  chatwootReopenConversation: true,\n  chatwootConversationPending: false,\n  chatwootImportContacts: false,\n  chatwootImportMessages: false,\n  chatwootNameInbox: $('Achar cliente').first().json.nome_exibicao,\n  chatwootAutoCreate: true\n}) }}",
         "options": {}
       },
       "credentials": {
@@ -1686,6 +1686,103 @@
       "parameters": {
         "jsCode": "// Um item por aviso (caiu ou voltou), para o \"Notificar (conexão)\".\nreturn ($('Mudou a conexão?').first().json.avisos || []).map(a => ({ json: a }));"
       }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 4
+            }
+          ]
+        }
+      },
+      "id": "37d33dd2-70da-427b-83af-dbc3d62680c3",
+      "name": "Uma vez por dia (grupos)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -3124,
+        1620
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- #224: as instâncias das clínicas que ainda não receberam o ajuste \"ignorar grupos e status\" (a marca fica em\n-- estado_workflows, workflow '23_grupos'). As novas já nascem com o ajuste (nó Criar instância). Até 50 por dia.\nSELECT btrim(c.instancia_evolution) AS instancia FROM cadastro c\n WHERE btrim(COALESCE(c.instancia_evolution, '')) <> ''\n   AND NOT EXISTS (SELECT 1 FROM estado_workflows e WHERE e.workflow = '23_grupos' AND e.chave = btrim(c.instancia_evolution))\n ORDER BY c.row_number LIMIT 50;",
+        "options": {}
+      },
+      "id": "13774553-9add-45b4-9ca2-3a681dd945aa",
+      "name": "Ler instâncias sem o ajuste",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -2904,
+        1620
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.rxsync.com.br/settings/set/{{ encodeURIComponent($json.instancia) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ rejectCall: false, msgCall: '', groupsIgnore: true, alwaysOnline: false, readMessages: false, readStatus: false, syncFullHistory: false }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "f6199c1f-43a0-4a72-af2a-48ceae2056ce",
+      "name": "Ignorar grupos na instância",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -2684,
+        1620
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- #224: marca a instância como ajustada só quando a Evolution respondeu 2xx (senão, tenta de novo amanhã).\nINSERT INTO estado_workflows (workflow, chave, valor)\nSELECT '23_grupos', $1::text, jsonb_build_object('status', $2::int) WHERE $2::int BETWEEN 200 AND 299 AND $1::text <> ''\nON CONFLICT (workflow, chave) DO UPDATE SET valor = EXCLUDED.valor, atualizado_em = now();",
+        "options": {
+          "queryReplacement": "={{ [ $('Ler instâncias sem o ajuste').item.json.instancia || '', Number($json.statusCode) || 0 ] }}"
+        }
+      },
+      "id": "5e5f3f8f-2398-4e06-8ae9-4e14f7f5882c",
+      "name": "Marcar grupos ajustados",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -2464,
+        1620
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
     }
   ],
   "connections": {
@@ -2419,6 +2516,39 @@
         [
           {
             "node": "Notificar (conexão)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Uma vez por dia (grupos)": {
+      "main": [
+        [
+          {
+            "node": "Ler instâncias sem o ajuste",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler instâncias sem o ajuste": {
+      "main": [
+        [
+          {
+            "node": "Ignorar grupos na instância",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ignorar grupos na instância": {
+      "main": [
+        [
+          {
+            "node": "Marcar grupos ajustados",
             "type": "main",
             "index": 0
           }

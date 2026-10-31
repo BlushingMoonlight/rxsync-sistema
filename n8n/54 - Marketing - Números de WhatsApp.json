@@ -283,7 +283,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ instanceName: $('Conferir pedido').first().json.instancia, integration: 'WHATSAPP-BAILEYS', qrcode: true, webhook: { enabled: true, url: $('Conferir pedido').first().json.webhook_url, byEvents: false, base64: false, headers: { 'x-rxsync-prospeccao': $('Conferir pedido').first().json.segredo }, events: ['MESSAGES_UPSERT', 'MESSAGES_UPDATE', 'CONNECTION_UPDATE'] } }) }}",
+        "jsonBody": "={{ JSON.stringify({ instanceName: $('Conferir pedido').first().json.instancia, integration: 'WHATSAPP-BAILEYS', qrcode: true, groupsIgnore: true, readStatus: false, webhook: { enabled: true, url: $('Conferir pedido').first().json.webhook_url, byEvents: false, base64: false, headers: { 'x-rxsync-prospeccao': $('Conferir pedido').first().json.segredo }, events: ['MESSAGES_UPSERT', 'MESSAGES_UPDATE', 'CONNECTION_UPDATE'] } }) }}",
         "options": {
           "response": {
             "response": {
