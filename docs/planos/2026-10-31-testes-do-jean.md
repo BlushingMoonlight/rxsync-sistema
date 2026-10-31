@@ -331,7 +331,7 @@ Tudo no `rxsync/onboarding.html` (7 passos, molde F) e no workflow 22 (Receber o
   logo depois de "Quando ela deve chamar uma pessoa", com o nome do painel ("Quando pedem uma pessoa fora do horário da
   equipe"), a ajuda "A assistente atende e marca consultas a qualquer hora. Isto é só para quando o paciente pedir para
   falar com alguém da equipe e não houver ninguém." e um texto já preenchido que a clínica pode mudar. O workflow 13 (a
-  descrição da ferramenta que muda esse campo) usa o mesmo nome.
+  descrição da ferramenta que muda esse campo) já cita o campo pelo nome técnico e não precisa mudar (conferido no PR 4).
 - **PR 4 e PR 5.** Sem decisão.
 
 ### 20. A página /conectar com design e logo diferentes
@@ -362,8 +362,8 @@ Tudo no `rxsync/onboarding.html` (7 passos, molde F) e no workflow 22 (Receber o
   - a tela final do onboarding passa a ter dois caminhos: "Conectar o WhatsApp agora" (principal) e "Ir ao painel e criar
     a senha" (secundário), com uma frase: "O painel é onde você acompanha a agenda e muda o que a assistente responde.";
   - o teste de tela cobre a clínica que ainda não conectou: criar a senha funciona e o e-mail é pedido.
-- **Repositório:** `rxsync` (`onboarding.html`) e `rxsync-sistema` (workflow 22; `sql/081` só se a função de e-mail
-  precisar de texto novo).
+- **Repositório:** `rxsync` (`onboarding.html`) e `rxsync-sistema` (workflow 22, "Preparar o painel"; `sql/081`,
+  `rx_onboarding_preparar`; o texto vai no e-mail do link de conexão, que o 22 já manda).
 - **PR 4 e PR 5.** Sem decisão.
 
 ## Painel
@@ -582,7 +582,7 @@ etapa tem PR nos dois repositórios, o do servidor (`rxsync-sistema`) entra prim
 | **1** | `rxsync` | 1 a 12 | Página inicial no celular: rótulo, botões, menu, topo, sem barra, celular com a conversa, efeitos do topo, "Para você", lista dos planos, calculadora, botão do chat; o nome sai do rodapé, dos dados do Google e dos guias | — | No iPhone e no iPad: topo, botões de duas linhas, a conversa, o chat (abrir, fechar, mesmo botão), o rodapé; com "reduzir movimento", nada anima |
 | **2** | `rxsync-sistema` | 1 a 12 | Mapa (`site.md`, `funcionalidades.md`), DEC-174 (página inicial) e DEC-175 (o nome no site) | — | Merge depois do PR 1 |
 | **3** | `rxsync-sistema` | 25, 24 (servidor) | Grupos e status ignorados na conexão e no atendimento (#224); limpeza de formato e os lugares do painel e da Central nos assistentes 13 e 06; simulador | 06, 10, 13, 23, 52, 54; `sql/080` | Teste do grupo (M4); no chat do painel, uma pergunta com lista: sem asteriscos |
-| **4** | `rxsync-sistema` | 18, 19, 21, 22, 23 (servidor) | Listas do onboarding (texto para a assistente, médicos e tipos), o "fora do horário da equipe", o painel criado no fim do onboarding com o e-mail "Crie a senha", o teste antes de conectar sem erro, onde o tour fica guardado | 13 (descrição do campo), 22, 23, 24; `sql/081` | Actions verde |
+| **4** | `rxsync-sistema` | 18, 19, 21, 22, 23 (servidor) | Listas do onboarding (texto para a assistente, médicos e tipos), o "fora do horário da equipe", o painel criado no fim do onboarding com o e-mail "Crie a senha", o teste antes de conectar sem erro, onde o tour fica guardado | 22, 23, 29; `sql/081` | Actions verde |
 | **5** | `rxsync` | 18 a 22, 24 (painel) | `onboarding.html` (listas, tela final com dois caminhos), `conectar.html` no Âncora, painel (estado e Hoje antes de conectar, chat sem asteriscos) | — | Contratação de teste: listas, ir ao painel sem conectar, criar a senha (o e-mail chega), testar a assistente, Hoje sem "Voltar" quebrado, o /conectar |
 | **6** | `rxsync-sistema` | 26, 27, 28 (servidor) | Avisos com texto na Central, e-mail dos urgentes, entrada pelo app autenticador (o Telegram fica até a ativação), notificações sem conteúdo (VAPID em JavaScript puro), "Precisam de você" no painel | 01, 02, 03, 04, 10, 12, 29, 41, 53, 54; `sql/082` | Actions verde |
 | **7** | `rxsync` | 26, 27, 28, 24 (Central) | Central: Avisos nova, Mais › Segurança (app autenticador, códigos de recuperação, notificações), cartão "Como instalar"; painel: instalar e notificações (arquivos à parte), `sw.js`, CSP | — | Parada 1 (abaixo) |

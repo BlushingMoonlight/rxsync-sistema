@@ -931,3 +931,23 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-170](../decisoes.md#dec-170) · Desmarcar "vista" e desfazer o cancelamento pelo painel, só com o horário livre e no futuro; nenhuma mensagem ao paciente
 - [DEC-171](../decisoes.md#dec-171) · "Atendendo só no teste" ao abrir o painel e "Precisam de você" em Hoje (pedido de pessoa e urgência), com prazo de 30 dias
 - [DEC-173](../decisoes.md#dec-173) · Reservio manda nos horários: serviços marcados, horários e reserva na hora, equipe pelo mesmo caminho, pendências
+
+## 13. Depois dos testes do Jean de 31/10/2026 (#225)
+
+O plano está em [`docs/planos/2026-10-31-testes-do-jean.md`](../planos/2026-10-31-testes-do-jean.md). O que muda no
+painel, por PR do `rxsync`:
+
+- **PR 5 (antes de conectar o WhatsApp, item 22):** quem nunca conectou não vê mais "Atendendo só no teste" nem um
+  "Voltar" que não volta. Testar a assistente abre o teste sem tirar nada; Hoje mostra o cartão "Falta conectar o
+  WhatsApp" com "Conectar o WhatsApp" (principal, leva a Conta › WhatsApp da clínica) e "Testar de novo"
+  (secundário). O 23 responde `sem_whatsapp` ao "Voltar" de quem nunca conectou. Depois do go-live, nada muda.
+- **PR 5 (chat do assistente de gestão, item 24):** `*x*` e `**x**` viram negrito e nenhum asterisco aparece solto; o
+  servidor (13) também limpa o formato (PR 3).
+- **PR 7 (instalar e notificações, itens 27 e 28):** um cartão "Instalar o painel" no alto de Hoje, só no navegador, com
+  o passo a passo do iPad e do iPhone; a linha "Notificações neste aparelho" em Conta (só "Precisam de você", D12). O
+  código fica em `painel/app.js` e `painel/sw.js` (DEC-178).
+- **PR 10 (tour, item 23):** na primeira vez em cada tela principal (Hoje, Agenda, Agenda › Horários, Assistente,
+  Pacientes, Conta), um cartão aponta de 2 a 4 coisas, uma de cada vez: "Continuar", "Ver depois" e "Pular". "Rever o
+  tour" fica em Conta, ao lado de "O que mudou no painel". O estado é por pessoa no servidor (`rx_painel_tour`,
+  `sql/081`) e o código em `painel/tour.js` (DEC-178). A lista de caminhos (com "Rever o tour") é copiada para cá no
+  PR 11.
