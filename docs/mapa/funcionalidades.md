@@ -42,7 +42,7 @@ Essencial (DEC-102).
 
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
-| 1.01 | Página inicial | Na ordem da P7 (26/10/2026): topo com uma chamada só ("Testar 7 dias grátis, sem cartão") e o link para a demonstração, faixa de confiança (24 h, passagem para a equipe, LGPD, só o administrativo), teste da assistente, problema, calculadora, como funciona, o que ela faz, para você, equipe no controle, segurança, planos, dúvidas, contato (relatório em `docs/auditorias/2026-10-26-landing-page.md`) | `index.html` | visitante | — | ✅ | DEC-111, DEC-117 · #149 |
+| 1.01 | Página inicial | Na ordem da P7 (26/10/2026): topo com uma chamada só ("Testar 7 dias grátis, sem cartão") e o link para a demonstração, faixa de confiança (24 h, passagem para a equipe, LGPD, só o administrativo), teste da assistente, problema, calculadora, como funciona, o que ela faz, para você, equipe no controle, segurança, planos, dúvidas, contato (relatório em `docs/auditorias/2026-10-26-landing-page.md`); desde 31/10/2026 (DEC-174), a conversa ilustrativa também no celular, sem barra fixa, topo com movimento leve e o botão do chat igual ao do Chatwoot | `index.html` | visitante | — | ✅ | DEC-111, DEC-117, DEC-174, DEC-175 · #149, #225 |
 | 1.02 | Teste a assistente agora (mini teste) | Conversa de até 5 mensagens (e até 8 chamadas à IA) com uma assistente de exemplo e uma agenda de mentira; o Telegram recebe só a especialidade | `index.html` › 40 `/mini-teste-iniciar`, `/mini-teste-mensagem` · `mini_teste` | visitante | — | ✅ | DEC-042, DEC-134, DEC-135 |
 | 1.03 | Calculadora "Faça a conta" | Estima as consultas perdidas por mensagem sem resposta; tudo no navegador; logo depois do problema desde 26/10/2026 | `index.html#calculadora` | visitante | — | ✅ | DEC-111 |
 | 1.04 | Cartões dos planos e preços | Mostram Essencial, Gestão ("Recomendado"; primeiro no celular) e Enterprise (sob consulta) com os preços oficiais, mensal ou anual ("até 2 meses grátis"); abaixo, a comparação de 8 linhas, a lista completa de cada plano em "Ver tudo o que inclui" e a caixa "O que a implantação de R$ 999 inclui" (o que inclui e quando é cobrada, DEC-164, `rxsync` #87) | `index.html#planos`; `scripts/precos_oficiais.json` (o `verificar_site.mjs` confere) | visitante | todos | ✅ | DEC-048, DEC-117 |
@@ -193,6 +193,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
 | 4.01 | Receber a mensagem (webhook assinado) | Confere a assinatura do Chatwoot no banco; modo observar ou recusar | 10 "Conferir assinatura", `rx_chatwoot_assinatura` | rotina | todos | ✅ (em `recusar` desde 24/10/2026; conferir em 25/10, J-02c) | DEC-119, DEC-142 · #167 (J-02b) |
+| 4.01a | Grupos, status e canais ignorados | A assistente nunca responde grupo, status nem canal: a instância ignora grupos (23, 54) e o 10 e o 52 descartam o que passar | 10 "Mensagem nova do paciente?", 52 "Reduzir evento", 23 "Criar instância" e "Ignorar grupos na instância" | — | todos | ✅ | DEC-176 · #224 |
 | 4.02 | Responder com IA | Agente com cadastro, nicho, FAQ, histórico, pacientes e ferramentas | 10 "Agente IA" (OpenAI) | paciente | todos | ✅ | DEC-018 |
 | 4.03 | Áudio para texto | Whisper (`whisper-1`); só baixa anexo do endereço exato do Chatwoot da RXSync | 10 "Detectar áudio", "Transcrever áudio" | paciente | todos | ✅ | — |
 | 4.04 | Fotos e PDFs | Lê até 8 MB, nota interna e `documentos_recebidos` | 10 "Ler documento" | paciente | Gestão | 🔘 (`func_documentos`) | — |
@@ -244,6 +245,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 5.06 | Recado a pacientes | Até 30 consultas com conversa; conta na franquia | 13 `avisar_pacientes` → Chatwoot | dono, equipe | Gestão | 🔘 | DEC-119 |
 | 5.07 | Limite de perguntas | 60 por dia (`dono_limite_dia`) | 13 · `uso_mensagens.dono` | — | Gestão | 🔘 | — |
 | 5.08 | Resumo do dia | Agenda do dia (ou de amanhã) no WhatsApp do dono; números da semana às segundas | 13 (15 min) → Evolution | dono | Gestão | 🔘 (`briefing_horario`) | #84 (fechada) |
+| 5.09 | Formato e lugares | Responde no formato do WhatsApp (sem `**`, `#` nem asterisco solto) e só cita caminhos do painel que existem | 13 "Dizer o que mudou" e o prompt (regra 12) | dono, equipe | Gestão | ✅ | #225 |
 
 ### 6. Central RXSync (o seu painel, `rxsync.com.br/central/`, workflows 04, 05 e 06)
 

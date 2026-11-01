@@ -58,6 +58,16 @@
                 "operation": "true",
                 "singleValue": true
               }
+            },
+            {
+              "id": "05828eb0-80a5-4d34-9c60-55ad7713f4a2",
+              "leftValue": "={{ (() => { const b = $('Webhook').first().json.body || {}; const s = (b.conversation && b.conversation.meta && b.conversation.meta.sender) || b.sender || {}; const id = String(s.identifier || ''); const nome = String(s.name || ''); /* #224: grupo (@g.us), status e canal nunca são paciente */ return !/@g\\.us$|@broadcast$|@newsletter$/i.test(id) && !/\\(GROUP\\)\\s*$/.test(nome); })() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
             }
           ],
           "combinator": "and"

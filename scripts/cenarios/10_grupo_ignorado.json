@@ -1,0 +1,51 @@
+{
+  "_sobre": "Workflow 10 (#224, #225 item 25, DEC-176): mensagem de um GRUPO de WhatsApp (identificador @g.us, nome com \"(GROUP)\", sem telefone), assinada certo. Esperado: para em \"Mensagem nova do paciente?\" (saída 1): a assistente nunca responde grupo. (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('chatwoot_webhook_segredo', 'segredo-de-teste')\" -c \"UPDATE config_segredos SET valor = 'recusar' WHERE nome = 'chatwoot_webhook_modo'\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "event": "message_created",
+        "message_type": "incoming",
+        "id": 9001,
+        "content": "Olá, dá para marcar <amanhã> às 10h?",
+        "account": {
+          "id": 1
+        },
+        "inbox": {
+          "id": 77
+        },
+        "conversation": {
+          "id": 5001,
+          "meta": {
+            "assignee": null,
+            "sender": {
+              "phone_number": "",
+              "identifier": "120363025555555555@g.us",
+              "name": "Família Silva (GROUP)"
+            }
+          }
+        },
+        "sender": {
+          "phone_number": "",
+          "identifier": "120363025555555555@g.us",
+          "name": "Família Silva (GROUP)"
+        },
+        "attachments": []
+      },
+      "headers": {
+        "content-type": "application/json"
+      },
+      "_corpo_cru": "{\"event\":\"message_created\",\"message_type\":\"incoming\",\"id\":9001,\"content\":\"Ol\\u00e1, d\\u00e1 para marcar <amanh\\u00e3> \\u00e0s 10h?\",\"account\":{\"id\":1},\"inbox\":{\"id\":77},\"conversation\":{\"id\":5001,\"meta\":{\"assignee\":null,\"sender\":{\"phone_number\":\"\",\"identifier\":\"120363025555555555@g.us\",\"name\":\"Fam\\u00edlia Silva (GROUP)\"}}},\"sender\":{\"phone_number\":\"\",\"identifier\":\"120363025555555555@g.us\",\"name\":\"Fam\\u00edlia Silva (GROUP)\"},\"attachments\":[]}",
+      "_assinar": "segredo-de-teste"
+    }
+  ],
+  "ate": "Mensagem nova do paciente?",
+  "_espera": [
+    "Seguir? [saída 0]",
+    "Mensagem nova do paciente? [saída 1]"
+  ],
+  "_nao_espera": [
+    "Mensagem nova do paciente? [saída 0]",
+    "Notificar (assinatura do Chatwoot)"
+  ]
+}

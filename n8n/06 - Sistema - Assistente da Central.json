@@ -553,7 +553,7 @@
         400
       ],
       "parameters": {
-        "jsCode": "// O que volta para o 04 (e só para a página): o texto já mascarado e as propostas, ou a mensagem de pergunta vencida.\nconst r = $json.r || {};\nreturn [{ json: r.ok === true ? { ok: true, texto: String(r.texto || ''), propostas: r.propostas || [], tokens_entrada: Number(r.tokens_entrada) || 0, tokens_saida: Number(r.tokens_saida) || 0 }\n  : { ok: false, mensagem: String(r.mensagem || 'O assistente não respondeu agora. Tente de novo em instantes.') } }];"
+        "jsCode": "// Formato (#225, item 24): o modelo às vezes responde em Markdown (**negrito**, # título, * lista). Aqui vira o formato\n// do WhatsApp (*negrito*, \"• \" na lista, sem título), e asterisco sem par numa linha sai (nunca aparece solto).\nconst limparFormato = s => String(s || '').replace(/\\r/g, '')\n  .replace(/\\*\\*([^*\\n]+?)\\*\\*/g, '*$1*').replace(/__([^_\\n]+?)__/g, '_$1_')\n  .replace(/^[ \\t]*#{1,6}[ \\t]+/gm, '').replace(/^[ \\t]*[*-][ \\t]+/gm, '• ')\n  .split('\\n').map(l => ((l.match(/\\*/g) || []).length % 2 ? l.replace(/\\*/g, '') : l)).join('\\n');\n// O que volta para o 04 (e só para a página): o texto já mascarado e as propostas, ou a mensagem de pergunta vencida.\nconst r = $json.r || {};\nreturn [{ json: r.ok === true ? { ok: true, texto: limparFormato(r.texto), propostas: r.propostas || [], tokens_entrada: Number(r.tokens_entrada) || 0, tokens_saida: Number(r.tokens_saida) || 0 }\n  : { ok: false, mensagem: String(r.mensagem || 'O assistente não respondeu agora. Tente de novo em instantes.') } }];"
       }
     }
   ],
