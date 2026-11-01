@@ -491,5 +491,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-179](../decisoes.md#dec-179) · Central de avisos com o texto e e-mail dos urgentes (substitui a DEC-055)
 - [DEC-180](../decisoes.md#dec-180) · Entrada pelo app autenticador (substitui a DEC-062; substituída por DEC-186)
 - [DEC-181](../decisoes.md#dec-181) · Notificações no aparelho, sem conteúdo
-- [DEC-184](../decisoes.md#dec-184) · Fim do Telegram: o 04 sem nós de Telegram ("Código sem Telegram" cancela o código que o banco ainda sortear); a chave `termos_v8` liga pela `rx_central_extra` (nível 3, `sql/083`); o `sql/083` para (e nada do PR vai ao ar) se o app autenticador não estiver ativado
+- [DEC-184](../decisoes.md#dec-184) · Fim do Telegram: o 04 sem nós de Telegram (o código de entrada vai ao e-mail de cadastro, DEC-186); a chave `termos_v8` liga pela `rx_central_extra` (nível 3, `sql/083`); o `sql/083` para (e nada do PR vai ao ar) se a Central não tiver um e-mail de cadastro válido
 - [DEC-186](../decisoes.md#dec-186) · Entrada da Central pelo código no e-mail de cadastro; o app autenticador sai (substitui a DEC-180)
