@@ -8,7 +8,10 @@ lugar está no [site.md](site.md), no [central-design.md](central-design.md) e n
 visual novo"). O plano, com as pesquisas, o andamento e o
 "Fora do escopo", está no [`docs/front/plano.md`](../front/plano.md); esta página traz o que o código precisa seguir.
 
-- **Base:** `rxsync` 2393d79 e `rxsync-sistema` 08ca5f8 (25/10/2026), conferidos no código.
+- **Base:** `rxsync` 2393d79 e `rxsync-sistema` 08ca5f8 (25/10/2026), conferidos no código. Revisto em 01/11/2026 (`rxsync`
+  1ef9cfd, `rxsync-sistema` ff11f40) pela [auditoria de fluxo e design](../auditorias/2026-11-01-fluxo-e-design.md): o que
+  entrou depois do rebranding (#203 e o plano da #225) contra este mapa; a seção 4 (e-mails), a 8 (estados), a 9 (Hoje) e o
+  dicionário foram atualizados.
 - **Regra de ouro:** rebranding do que existe. O servidor (n8n, banco, endpoints) não muda; cada botão chama uma ação
   que já existe. O que precisa de servidor está no "Fora do escopo" do plano.
 - **A troca (entrega 3, 26/10/2026):** o painel das clínicas é o `/painel/`. O `autoedicao.html` só leva para lá, com
@@ -55,7 +58,7 @@ flowchart LR
   CEN -->|Demonstrações › Criar| DEM[Demonstração por link<br/>demo/clinica/]
   M([Médico convidado]) --> DEM
   CEN -->|ficha: links do painel, onboarding e conexão| CON
-  EM[Fora das telas<br/>e-mails · WhatsApp · Telegram] -.-> PAI
+  EM[Fora das telas<br/>e-mails · WhatsApp · notificações] -.-> PAI
   EM -.-> CON
   PAI & CON & CEN & DEM --> N8N{{n8n · workflows 04, 12, 13, 20 a 24, 29, 32, 43}}
 ```
@@ -67,7 +70,7 @@ flowchart LR
 | **Painel da clínica** | `autoedicao.html` → `painel/` | dono e até 3 da equipe | 120 ações, 74 campos | **1 (entregas 2 e 3)** |
 | Central RXSync | `central/` (Operação, Análise, Marketing, Administração e o assistente) | Jean | 56 com tela | 4 (entrega 5): visual novo e os nomes do painel; as seções da DEC-068 ficam |
 | Demonstração por link | `demo/clinica/` | médico convidado | 57 itens próprios | 5 (entrega 5): entrada, central da demo, escopo e manual; o app do paciente não muda |
-| Fora das telas | cerca de 30 e-mails (seção 4), 38 mensagens ao paciente, 7 ao dono e à equipe, Telegram | clínica, paciente, Jean | — | 6 (entrega 5): só os e-mails, no visual e no texto; as mensagens ao paciente não mudam |
+| Fora das telas | cerca de 30 e-mails (seção 4), 38 mensagens ao paciente, 7 ao dono e à equipe, avisos na Central (o Telegram saiu no PR 8 da #225, DEC-184) | clínica, paciente, Jean | — | 6 (entrega 5): só os e-mails, no visual e no texto; as mensagens ao paciente não mudam |
 
 | Origem | Destino | O que passa |
 | --- | --- | --- |
@@ -89,7 +92,7 @@ WhatsApp.
 A mesma coisa com o mesmo nome em todo lugar (decisão 12). A coluna "Painel novo" é o nome que vale; a coluna "Painel
 antigo" guarda o nome que ele usava (a busca do painel acha os dois); as outras dizem onde o nome ainda aparece. A
 Central passou aos nomes do painel na entrega 5; "servidor" = só muda por SQL ou workflow (fica no "Fora do escopo" do
-plano). Conferido no pente fino de 26/10/2026.
+plano). Conferido no pente fino de 26/10/2026 e de novo na [auditoria de fluxo e design de 01/11/2026](../auditorias/2026-11-01-fluxo-e-design.md) (as 8 linhas novas no fim).
 
 | Coisa | Painel novo | Painel antigo | Onboarding e contratação | Central | E-mails e avisos | Servidor (ação, campo) |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -99,7 +102,7 @@ plano). Conferido no pente fino de 26/10/2026.
 | Teste de 7 dias | **Teste grátis** | Em teste grátis | "7 dias grátis" | Em teste | "Seu teste grátis vai até…" | `status = 'Em teste'`, `trial_fim` |
 | A assistente atendendo no site, fora do WhatsApp | **Atendendo só no teste** | modo teste | — | — | "Seu ambiente de teste está pronto" | 23 `testar` / `whatsapp` |
 | Botão que abre o teste | **Testar a assistente** | Testar | — | — | — | 23 `testar`, `teste.html` |
-| Conversa de exemplo do site | **Teste a assistente agora** (mini teste) | — | — | Análise › Crescimento › Mini testes | Telegram (Vendas) | workflow 40, `mini_teste` |
+| Conversa de exemplo do site | **Teste a assistente agora** (mini teste) | — | — | Análise › Crescimento › Mini testes | Central › Avisos (Vendas; o Telegram saiu, DEC-184) | workflow 40, `mini_teste` |
 | Clínica interna da RXSync | **clínica de teste** | — | — | clínica de teste da cobrança | — | `interna` |
 | Lista de quem espera vaga | **Lista de espera** | Espera; "Fila de espera" (Funções) | — | Lista de espera | — | `fila_espera`, `func_fila`, `agenda_fila` |
 | Histórico de entradas no painel | **Acessos recentes** | Acessos recentes | — | **Acessos recentes** (era "Histórico do painel" até a entrega 5) | "Novo acesso ao painel" | `acessos_recentes`, `cliente_painel_historico` |
@@ -121,6 +124,14 @@ plano). Conferido no pente fino de 26/10/2026.
 | Pausa pedida pela clínica | **Pausada** | Assistente pausada | — | Pausada (pelo painel) | — | 29 `assistente_pausar`, `pausa_painel_*` |
 | Parada por falta de pagamento | **Suspensa** | Assistente suspensa | — | Suspenso | "Assistente suspensa por falta de pagamento" | `status = 'Suspenso'` |
 | O perfil | **Conta** | Conta | — | — | "Conta › …" | — |
+| O que espera a equipe em Hoje (pedido de pessoa, urgência, consultas novas, não pagas, documentos) | **Precisa de você** (título do bloco em Hoje) | — | — | assunto "Precisam de você" (ver FD-04 da auditoria de 01/11/2026) | notificação "Um paciente precisa de você" | `agenda_chamados`, `atendimento_chamados`, DEC-171 |
+| Marcar se o paciente veio | **Chegou / Faltou** (na consulta que já começou) | — | — | — | — | `agenda_comparecimento`, `sql/075` |
+| O serviço opcional de R$ 999 (era a taxa de implantação) | **Implantação completa** | taxa de implantação | "Quero a Implantação completa" (opcional) | ficha › Contato "Implantação completa"; ação "Cancelar a cobrança da implantação" | "Implantação completa — RXSync" | `implantacao_completa`, `implantacao_suporte_ate`, DEC-182 |
+| As dicas da primeira vez em cada tela | **Tour**; "Rever o tour" (Conta › Ajuda) | — | — | — | — | `painel_usuarios.tour`, `tour_ler`, `tour_marcar` (29), DEC-178 |
+| Pôr o painel ou a Central na Tela de Início | **Instalar** ("Instale o painel no seu aparelho", "Instale a Central no iPad") | — | — | cartão em Hoje; passo a passo também em Mais › Segurança | — | manifest, `painel/app.js`, `central/fonte/11_app.js` |
+| Aviso no aparelho | **Notificações** ("Ativar notificações") | — | — | Mais › Segurança › Notificações neste aparelho (por assunto) | — | `painel_push`, `central_push`, DEC-181 |
+| O que antes ia ao Telegram | **Avisos** (Central › Avisos, a central de avisos) | — | — | Avisos (era "o que passou pelo Telegram, sem o texto") | "Alerta na Central" (só os urgentes) | `central_avisos.texto`, DEC-179, DEC-184 |
+| Pôr mais um item numa lista | **Adicionar** ("Adicionar médico", "Adicionar tipo de consulta") | — | "Adicionar" (listas do onboarding) | — | — | — (o painel usa "Acrescentar pergunta" só na FAQ; ver FD-15) |
 | Nome da clínica que o paciente vê | **Nome da clínica** | Nome da clínica | idem | nome de exibição | — | `nome_exibicao` |
 
 ## 3. Caminhos que o servidor cita
@@ -163,12 +174,11 @@ Todos saem pelo Resend. A entrega 5 muda só o visual (P12, onda 6) e o texto, c
 | --- | --- | --- | --- |
 | 20 | Sua contratação foi registrada — RXSync / Seu teste grátis de 7 dias foi registrado — RXSync | aceite no `contratar` | — |
 | 30 | Primeira mensalidade da RXSync — seu link de pagamento | contratado, primeira cobrança | — |
-| 30 | Taxa de implantação — RXSync | contratado, taxa | — |
 | 30 | Pagamento confirmado — próximos passos da RXSync | primeiro pagamento | — |
 | 30 | Continue com a RXSync — seu link de pagamento | teste encerrado, cobrança | — |
 | 30, 31 | Pagamento confirmado — sua assistente voltou ao ar | pagou depois de suspensa | — |
 | 21 | Falta pouco para a sua assistente ir ao ar | link do onboarding | — |
-| 22 | Último passo — conectar o WhatsApp do (clínica) | onboarding recebido | — |
+| 22 | Último passo — conectar o WhatsApp do (clínica) | onboarding recebido | **sim** (desde o PR 4 da #225, DEC-177: o painel já está pronto e o texto ensina a criar a senha; ver o achado FD-19 da [auditoria de 01/11/2026](../auditorias/2026-11-01-fluxo-e-design.md)) |
 | 24, Central (04) | Seu link para conectar o WhatsApp — RXSync | link de conexão novo (antes do go-live) | — |
 | 23 | Sua assistente está no ar — (clínica) | go-live | **sim** ("Entrar no painel"; no teste, cita Conta › Plano e pagamento desde a entrega 5) |
 | 23 | Seu ambiente de teste está pronto — (clínica) | teste grátis no ar | — |
@@ -193,7 +203,12 @@ Todos saem pelo Resend. A entrega 5 muda só o visual (P12, onda 6) e o texto, c
 | 31 | Histórico das conversas — (clínica) | Central › Enviar conversas | — |
 | Central (04) | Como entrar no Painel RXSync | ficha › Ações › link do painel | **sim** |
 | Central (04) | Acessos ao Painel RXSync encerrados | ficha › Ações › link do painel novo (encerra os acessos) | **sim** |
-| 01 | Falha no n8n (o Telegram não respondeu) | interno, para a RXSync | — |
+| 01 | Falha no n8n (no workflow de avisos) | interno, para a RXSync | — |
+| 02 | Alerta na Central | aviso de Alertas ou falha (e o "Mandar alerta de teste"), só ao e-mail de cadastro da Central, sem o texto (DEC-179) | — |
+| 04 (banco) | Código de entrada na Central: (código) | entrar, criar ou trocar a senha da Central (DEC-186) | — |
+| 30 | Implantação completa — RXSync | quem marcou a Implantação completa, junto com a primeira cobrança (DEC-182; antes, "Taxa de implantação") | — |
+| 25 | Conecte o WhatsApp hoje e comece o teste · Seu teste: o que a assistente fez ontem (e os outros da jornada do teste) | jornada do dia 0 ao dia 5 do teste grátis (DEC-166, `sql/068`) | — |
+| banco (`termos_v8`) | Aviso dos Termos v8 (30 dias) | quando o Jean liga a chave `termos_v8` (M8 do plano da #225) | — |
 
 Regras da onda 6 (P12): fonte do sistema (Arial ou Helvetica), cores escritas em cada elemento, 600 px de largura,
 fundo branco, logo em PNG, botão feito com tabela na cor da marca `#0A5148`, corpo de 16 px, sem SVG, sombra ou fundo
@@ -207,7 +222,7 @@ passo acontece; ⚠ marca um buraco e diz como o rebranding cobre (ou por que fi
 
 **1. Visitante → primeiro dia**
 
-1. [Site] "Teste a assistente agora" (5 mensagens) → [Telegram] Vendas → [Central] Análise › Crescimento › Mini testes.
+1. [Site] "Teste a assistente agora" (5 mensagens) → [Central] Avisos (Vendas) → [Central] Análise › Crescimento › Mini testes.
 2. [Site] Planos → [Contratar] Quem vamos atender › Dados de faturamento › Termos → "7 dias grátis" ou contratar.
 3. [Contratar] "Contratação registrada" → [E-mail] comprovante → [Central] Clientes › Implantação ou Em teste.
 4. (contratado) paga → [E-mail] "Pagamento confirmado — próximos passos".
@@ -216,7 +231,7 @@ passo acontece; ⚠ marca um buraco e diz como o rebranding cobre (ou por que fi
 6. [E-mail] "Último passo — conectar o WhatsApp" e "Seu ambiente de teste está pronto" → [teste.html].
 7. [Conectar] QR → "Conectado!".
 8. [E-mail] "Sua assistente está no ar" → "Entrar no painel" (`rxsync.com.br/painel/`). A "aba Assinatura" saiu do e-mail na entrega 5 e da resposta do 23 ao site no PR B de 27/10/2026 (S7).
-9. [Painel] Criar senha → código no e-mail → senha e aceite dos Termos → [Telegram] "criou a senha".
+9. [Painel] Criar senha → código no e-mail → senha e aceite dos Termos → [Central] Avisos (Painel) "criou a senha". Desde o PR 4 da #225 (DEC-177), o painel fica pronto no fim do onboarding: dá para criar a senha antes de conectar o WhatsApp.
 10. [Painel] Hoje. ⚠ Hoje a tela abre vazia: o painel novo mostra "Primeiros passos" (seção 8), marcados pelo que o
     servidor já manda.
 11. (equipe) [Painel] Conta › Pessoas › Equipe › Convidar → [E-mail] convite → [Painel] Criar senha.
@@ -248,15 +263,15 @@ passo acontece; ⚠ marca um buraco e diz como o rebranding cobre (ou por que fi
 
 1. [Central] Marketing › Prospecção (desligada hoje) → números de prospecção → Leads e Conversas → o lead clica → [Site]
    com `?ref=PX-`.
-2. [Site] formulário → [Telegram] "veja na Central › Análise › Crescimento" (era "Central › Funil", S8) → [Central] Análise › Crescimento ›
+2. [Site] formulário → [Central] Avisos (Vendas) "veja na Central › Análise › Crescimento" (era "Central › Funil", S8) → [Central] Análise › Crescimento ›
    Pedidos → o Jean chama pelo WhatsApp dele.
-3. [Central] Marketing › Demonstrações › Criar → [Demo] → [Telegram] → visitas e escopo. ⚠ Da demonstração para o
+3. [Central] Marketing › Demonstrações › Criar → [Demo] → [Central] Avisos → visitas e escopo. ⚠ Da demonstração para o
    cliente não há caminho (decisão de negócio adiada).
 4. Cliente novo: Clientes › Implantação → ficha › Caminho da clínica → Ações (reenviar onboarding, link de conexão, link
    do painel).
 5. Acompanhamento: Hoje → ficha (Acessos recentes, uso, WhatsApp). ⚠ A ficha usa rótulos diferentes do painel: a
-   entrega 5 aplica o dicionário (seção 2). O "Pedir ajuda para configurar" chega no Telegram e, desde o `sql/071` (S9), num aviso no alto da ficha da clínica, na Central.
-6. Cobrança: Financeiro e ficha › Cobrança → [Telegram] Financeiro.
+   entrega 5 aplica o dicionário (seção 2). O "Pedir ajuda para configurar" chega em Central › Avisos e, desde o `sql/071` (S9), num aviso no alto da ficha da clínica, na Central.
+6. Cobrança: Financeiro e ficha › Cobrança → [Central] Avisos (Financeiro; os urgentes também por e-mail e notificação, DEC-179 e DEC-181).
 
 **5. Saída do cliente**
 
@@ -499,6 +514,10 @@ travar recurso de outro plano e 21 janelinhas de confirmação do navegador).
 | Cancelamento agendado (30 dias) | cartão em Hoje com a data e "Desistir do cancelamento" | — | — | — |
 | Pedido anual em análise | cartão em Hoje: "Recebemos seu pedido" | — | — | — |
 | Teste encerrado, falta pagar | cartão em Hoje com "Pagar o teste agora" | — | — | — |
+| Nunca conectou o WhatsApp (PR 5 da #225, item 22) | sem a faixa "Atendendo só no teste"; o cartão "Falta conectar o WhatsApp" em Hoje com "Conectar" (principal) e "Testar a assistente" ou "Testar de novo" (secundário) | "Testar a assistente" abre a folha do teste sem confirmação e sem tirar nada do ar | normal | `painel_sem_whatsapp.mjs` |
+| No navegador, sem o app instalado (PR 7, DEC-178) | cartão "Instale o painel no seu aparelho" no alto de Hoje, com o passo a passo no iPad e no iPhone e "Agora não" (vale até fechar o painel) | — | — | — |
+| App instalado, sem notificações (PR 7, DEC-181) | cartão "Avisos de \"Precisa de você\" neste aparelho" no alto de Hoje, com "Ativar notificações" e "Agora não"; desligar é nos Ajustes do aparelho (não há linha em Conta) | — | — | — |
+| Primeira vez numa tela principal (PR 10, DEC-178) | o cartão do tour no canto (Hoje, Agenda, Agenda › Horários, Assistente, Pacientes, Conta), de 1 a 4 passos, com "Continuar", "Ver depois" e "Pular"; "Rever o tour" em Conta › Ajuda | — | — | `painel_tour.mjs` |
 
 A faixa no alto mostra um estado por vez, nesta ordem: sem conexão › fim ou suspensa › pausada › atendendo só no
 teste › Termos › crie sua senha.
@@ -554,7 +573,7 @@ de mim → o conteúdo → o resto → o que é perigoso, no fim.
 
 | Tela nova | Molde | Ordem dos blocos | Vem de |
 | --- | --- | --- | --- |
-| Hoje | A | faixa de estado · primeiros passos (só no começo) · precisa de você (não pagas, não vistas, documentos) · consultas de hoje · amanhã em uma linha · 3 números do mês + "Ver resultados" | Hoje |
+| Hoje | A | faixa de estado · (desde o PR 7 da #225, no alto: instalar o painel ou ativar as notificações; a [auditoria de 01/11/2026](../auditorias/2026-11-01-fluxo-e-design.md), FD-01, propõe levar para os primeiros passos) · primeiros passos (só no começo) · precisa de você (não pagas, não vistas, documentos) · consultas de hoje · amanhã em uma linha · 3 números do mês + "Ver resultados" | Hoje |
 | Agenda | B | visão (Dia, Semana) e data na mesma fileira · filtro por médico (só com médicos) · lista ou calendário · "+ Nova consulta" fixo · botão "Horários" ao lado do ⋯ (#219: antes só pela lupa; não é uma quarta aba porque as abas são visões do mesmo conteúdo, regra 5) · ⋯ Mais: Bloquear horário, Exportar, Canceladas | Agenda › Consultas |
 | Consulta | C (folha no celular) | paciente, hora e estado · Paga, Enviar link, Remarcar · dados, perguntas antes de agendar, observações · abrir no WhatsApp · Cancelar (no fim) | linha da agenda |
 | Agenda › Lista de espera | B (visão da Agenda) | lista da fila | aba Espera |
@@ -906,7 +925,7 @@ Só anotações.
 5. **Frequência estimada.** A coluna "Frequência" da seção 6 é estimativa; o piloto corrige.
 6. **A busca do painel novo é menor que a do plano:** acha telas, pacientes e consultas; os 74 campos e as ações ficam
    para depois (regra "nada novo").
-7. **Tamanho:** o painel novo tem 372 KB (26/10/2026; eram 369 KB na entrega 2), abaixo dos 405 KB do painel antigo mas acima da meta "metade" (correção 7 do plano); o
+7. **Tamanho:** o painel novo tem **399,1 KB** (408.726 bytes em 01/11/2026; 372 KB em 26/10/2026; eram 369 KB na entrega 2): sobram menos de 1 KB para o limite de 400 KB do `verificar_site.mjs`. O tour, o instalar e as notificações já foram para arquivos à parte (DEC-178); qualquer ajuste do painel precisa sair de lá ou tirar peso do `index.html` (ver a [auditoria de 01/11/2026](../auditorias/2026-11-01-fluxo-e-design.md)). Antes: abaixo dos 405 KB do painel antigo mas acima da meta "metade" (correção 7 do plano); o
    `verificar_site.mjs` trava em 400 KB.
 8. **Piloto curto:** 30 minutos na clínica de teste, em vez de 1 a 2 semanas (decisão do Jean, 26/10/2026). O que a
    equipe estranhar no uso entra como ajuste num PR do painel; voltar atrás é reverter o PR da troca.
@@ -944,7 +963,7 @@ painel, por PR do `rxsync`:
 - **PR 5 (chat do assistente de gestão, item 24):** `*x*` e `**x**` viram negrito e nenhum asterisco aparece solto; o
   servidor (13) também limpa o formato (PR 3).
 - **PR 7 (instalar e notificações, itens 27 e 28):** um cartão "Instalar o painel" no alto de Hoje, só no navegador, com
-  o passo a passo do iPad e do iPhone; a linha "Notificações neste aparelho" em Conta (só "Precisam de você", D12). O
+  o passo a passo do iPad e do iPhone; as notificações só para "Precisa de você" (D12), ligadas por um segundo cartão em Hoje no app instalado; não há linha em Conta (desligar é nos Ajustes do aparelho, como o plano registra no item 28). O
   código fica em `painel/app.js` e `painel/sw.js` (DEC-178).
 - **PR 10 (tour, item 23):** na primeira vez em cada tela principal (Hoje, Agenda, Agenda › Horários, Assistente,
   Pacientes, Conta), um cartão aponta de 2 a 4 coisas, uma de cada vez: "Continuar", "Ver depois" e "Pular". "Rever o
