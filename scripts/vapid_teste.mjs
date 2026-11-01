@@ -9,7 +9,7 @@
 //      o sql/082 pedia 86 letras e recusava as de verdade (87), corrigido no sql/083.
 // Uso: node scripts/vapid_teste.mjs (o rodar_testes.mjs roda junto)
 import fs from 'node:fs'; import crypto from 'node:crypto';
-const w = JSON.parse(fs.readFileSync('n8n/02 - Sistema - Notificações no Telegram.json', 'utf8'));
+const w = JSON.parse(fs.readFileSync('n8n/02 - Sistema - Avisos.json', 'utf8'));
 const no = w.nodes.find(n => n.name === 'Mandar notificações');
 if (!no) { console.log('✗ o 02 não tem o nó "Mandar notificações"'); process.exit(1); }
 const cod = no.parameters.jsCode;

@@ -12,7 +12,7 @@ Nome sempre no formato **`NN - Área - Nome`**. O número diz a área:
 | **00–09 · Sistema** | | |
 | 00 | Sistema - Aplicar SQL (GitHub) | recebe do GitHub os arquivos de `sql/` e roda no banco |
 | 01 | Sistema - Alerta de erro | avisa no Telegram quando qualquer workflow falha (Bot Sistema e, se ele falhar, Bot reserva); se os dois falharem, manda e-mail pelo Resend para contato@rxsync.com.br. O próprio 01 não tem workflow de erro: se o e-mail também falhar, a falha fica só na lista de execuções do n8n |
-| 02 | Sistema - Notificações no Telegram | distribui os avisos internos entre os bots do Telegram |
+| 02 | Sistema - Avisos | grava os avisos internos na Central (Avisos), manda as notificações e o e-mail dos urgentes (até 01/11/2026 se chamava "Notificações no Telegram") |
 | 03 | Sistema - Limpeza de dados | todo dia às 3h13, apaga dados com prazo vencido (respostas da pré-consulta 90 dias depois da consulta; registro de uso da API depois de 90 dias; registro de avisos depois de 400 dias; fila de avisos de eventos depois de 30 dias e avisos do receptor de teste depois de 7; pedidos de envio da API depois de 90 dias; Central: registro 12 meses, avisos e falhas 90 dias, pedidos de demonstração 180 dias, indicadores 25 meses; entrada do painel: registro 12 meses, sessões e aparelhos 30 dias depois do fim) |
 | 04 | Sistema - Central do administrador | a Central RXSync (`rxsync.com.br/central/`): entrada com e-mail, senha e código no Telegram (DEC-062), telas e edições (aba Clientes, DEC-063 a DEC-065); não guarda execuções (`docs/mapa/central.md`) |
 | 05 | Sistema - Coleta da central | foto diária dos indicadores, estado do WhatsApp a cada 10 minutos e dados do GitHub (Action `central.yml`) |

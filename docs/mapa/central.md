@@ -9,8 +9,9 @@ Marketing (prospecção), DEC-069 a DEC-079 e os Públicos, DEC-088 ([marketing]
 - **Página:** `central/` no site (`rxsync`), sem nenhum script de terceiros. Entrada nova (DEC-062) e aba Clientes
   completa (fase 4, DEC-063 a DEC-065, PR #43 do site) publicadas. Na ficha, cada bloco só aparece com a sua chave
   ligada (todas começam **desligadas**); os dados sensíveis ficam numa tela à parte (`#sensivel/...`), que some ao sair
-  dela ou quando a Central vai para o fundo. Na página, só a sessão vai para o `sessionStorage`, e só a aparência e a
-  lembrança do aparelho vão para o `localStorage` (o `verificar_site.mjs` confere). Desde o `sql/048` (DEC-109, no lugar
+  dela ou quando a Central vai para o fundo. Na página, só a sessão vai para o `sessionStorage`, e só a aparência, a
+  lembrança do aparelho e a data do "Agora não" do cartão de instalar (30 dias, auditoria de 01/11/2026) vão para o
+  `localStorage` (o `verificar_site.mjs` confere). Desde o `sql/048` (DEC-109, no lugar
   do Face ID da DEC-095), depois da senha + código a Central **lembra o aparelho** e abre direto da próxima vez.
 - **IA da Central e Métricas na tela (`rxsync` #77, 23/10/2026, DEC-145 a DEC-147):**
   - **Assistente:** botão no topo, só com a chave `tela_assistente`. No iPad deitado e no computador (1180 px ou mais)
@@ -328,10 +329,10 @@ Desde o PR 6 do plano [`docs/planos/2026-10-31-testes-do-jean.md`](../planos/202
 
 ```mermaid
 flowchart LR
-  W[workflows 00 a 54] -->|/notificar| W02[02]
+  W[workflows 00 a 54] -->|/notificar| W02[02 Avisos]
   W01[01 falhas] -->|/notificar, assunto falhas| W02
   W04[04 entradas e alerta de teste] -->|/notificar, assunto entradas| W02
-  W10[10 Precisam de você] -->|/notificar, painel_chamado| W02
+  W10[10 Precisa de você] -->|/notificar, painel_chamado| W02
   W02 -->|texto, 90 dias| AV[(central_avisos)]
   W02 -->|sinal vazio, VAPID| AP[Apple, Google...]
   AP --> SW[service worker da Central ou do painel] -->|push_resumo: só números| W04
@@ -347,6 +348,22 @@ flowchart LR
 | 04 | 02 | "Notificar (aviso na Central)": o aviso de entrada, segurança e chaves vai à Central, assunto `entradas` |
 | 04 (banco) | entrada | Desde o `sql/083` (DEC-186), sem app autenticador: "entrar" e "Esqueci a senha" sorteiam o código e o 04 o manda ao e-mail de cadastro da Central (`rx_central_codigo_email`). As funções do app (`sql/082`) ficam sem uso; `rx_central_totp_ativo()` é sempre falso. |
 
+
+**Depois da auditoria de fluxo e design (01/11/2026, [relatório](../auditorias/2026-11-01-fluxo-e-design.md), DEC-187):**
+- **Avisos:** agrupados por dia (Hoje, Ontem, o dia da semana), os 50 mais novos e "Mostrar mais 50"; no fim, só "Apagar
+  os lidos" (FD-23 e FD-24). Todo tipo que o 02 grava tem um nome na tela (os 20 que apareciam com o nome técnico
+  entraram na lista `TIPOS` de `central/fonte/04_hoje.js`; o `central_avisos_app.mjs` confere, FD-25). O assunto do
+  `painel_chamado` se chama "Precisa de você" (FD-04).
+- **Mais › Segurança › Notificações neste aparelho:** o "Mandar alerta de teste" mora aqui, ao lado de "Ativar
+  notificações" (e também no navegador, para testar o e-mail), e não mais no fim de Avisos (FD-23).
+- **Hoje:** o cartão "Instale a Central" (sem "no iPad") fica no fim, depois do que precisa de atenção, e o "Agora não"
+  vale 30 dias neste aparelho (FD-26 e FD-02).
+- **Ficha › Cobrança:** a janela de "Cancelar a cobrança da implantação" tem o mesmo nome do botão (era "Isentar a
+  implantação", FD-27); o texto do "Enviar conversas" não cita mais o Telegram (FD-29).
+- **Entrada:** quando a Central ainda não tem senha, a tela "Criar senha" não repete a frase do banco "Toque em Criar
+  senha".
+- **Workflow 02:** passa a se chamar "02 - Sistema - Avisos" (o id e os endereços não mudam); o Leia-me do 04 descreve a
+  entrada pelo e-mail (DEC-186) e o campo `telegram` que ainda vem do banco.
 
 ## Pontos de atenção
 
@@ -493,3 +510,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-181](../decisoes.md#dec-181) · Notificações no aparelho, sem conteúdo
 - [DEC-184](../decisoes.md#dec-184) · Fim do Telegram: o 04 sem nós de Telegram (o código de entrada vai ao e-mail de cadastro, DEC-186); a chave `termos_v8` liga pela `rx_central_extra` (nível 3, `sql/083`); o `sql/083` para (e nada do PR vai ao ar) se a Central não tiver um e-mail de cadastro válido
 - [DEC-186](../decisoes.md#dec-186) · Entrada da Central pelo código no e-mail de cadastro; o app autenticador sai (substitui a DEC-180)
+- [DEC-187](../decisoes.md#dec-187) · Depois da auditoria de fluxo e design: "Precisa de você", o painel em 400 KB com a FAQ à parte, sem "Cobrar a Implantação completa", o 02 renomeado
