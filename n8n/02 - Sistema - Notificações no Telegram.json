@@ -194,6 +194,15 @@
       }
     },
     {
+      "id": "652022fb-5599-4cde-989a-0925f761b3d6",
+      "name": "Ler destinos (notificações)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        1740,
+        300
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- #225 (sql/082, DEC-181): para onde mandar o sinal (sem conteúdo) e a chave VAPID. Sem categoria (a rotina de hora em\n-- hora), nenhum destino: só confere a chave pública.\nSELECT rx_push_destinos($1::text, $2::text) AS d, (SELECT usuario FROM central_acesso WHERE id = 1) AS email_alerta;",
@@ -201,37 +210,37 @@
           "queryReplacement": "={{ [ $json.categoria || '', $json.cliente_id || '' ] }}"
         }
       },
-      "id": "652022fb-5599-4cde-989a-0925f761b3d6",
-      "name": "Ler destinos (notificações)",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        1740,
-        300
-      ],
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// ---- VAPID (RFC 8292) em JavaScript puro: SHA-256, HMAC-SHA-256, P-256 e ECDSA com o k da RFC 6979 (#225, item 27).\n// Sem require e sem Web Crypto (o n8n do servidor não tem; DEC-108). A mensagem vai VAZIA: não há nada para cifrar.\nconst VP = 0xffffffff00000001000000000000000000000000ffffffffffffffffffffffffn;\nconst VN = 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n;\nconst VG = [0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296n, 0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5n];\nconst vMod = (a, m) => { const r = a % m; return r < 0n ? r + m : r; };\nconst vPow = (b, e, m) => { let r = 1n; b = vMod(b, m); while (e > 0n) { if (e & 1n) r = r * b % m; b = b * b % m; e >>= 1n; } return r; };\nconst vInv = (a, m) => vPow(a, m - 2n, m);\nfunction vSoma(A, B) {\n  if (!A) return B; if (!B) return A;\n  let l;\n  if (A[0] === B[0]) { if (vMod(A[1] + B[1], VP) === 0n) return null; l = vMod(3n * A[0] * A[0] - 3n, VP) * vInv(2n * A[1], VP) % VP; }\n  else l = vMod(B[1] - A[1], VP) * vInv(vMod(B[0] - A[0], VP), VP) % VP;\n  const x = vMod(l * l - A[0] - B[0], VP);\n  return [x, vMod(l * (A[0] - x) - A[1], VP)];\n}\nfunction vVezes(k, Pt) { let R = null, Q = Pt; while (k > 0n) { if (k & 1n) R = vSoma(R, Q); Q = vSoma(Q, Q); k >>= 1n; } return R; }\nconst vK = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];\nfunction vSha256(m) {\n  const l = m.length, nb = ((l + 9 + 63) >> 6) << 6, b = new Uint8Array(nb); b.set(m); b[l] = 0x80;\n  const bits = l * 8; for (let i = 0; i < 8; i++) b[nb - 1 - i] = Math.floor(bits / Math.pow(2, 8 * i)) & 255;\n  let h = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]; const w = new Array(64);\n  const r = (x, n) => (x >>> n) | (x << (32 - n));\n  for (let o = 0; o < nb; o += 64) {\n    for (let i = 0; i < 16; i++) w[i] = (b[o + 4 * i] << 24) | (b[o + 4 * i + 1] << 16) | (b[o + 4 * i + 2] << 8) | b[o + 4 * i + 3];\n    for (let i = 16; i < 64; i++) { const s0 = r(w[i - 15], 7) ^ r(w[i - 15], 18) ^ (w[i - 15] >>> 3), s1 = r(w[i - 2], 17) ^ r(w[i - 2], 19) ^ (w[i - 2] >>> 10); w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0; }\n    let [a, bb, c, d, e, f, g, hh] = h;\n    for (let i = 0; i < 64; i++) {\n      const t1 = (hh + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + vK[i] + w[i]) | 0, t2 = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & bb) ^ (a & c) ^ (bb & c))) | 0;\n      hh = g; g = f; f = e; e = (d + t1) | 0; d = c; c = bb; bb = a; a = (t1 + t2) | 0;\n    }\n    h = [h[0] + a, h[1] + bb, h[2] + c, h[3] + d, h[4] + e, h[5] + f, h[6] + g, h[7] + hh].map(x => x | 0);\n  }\n  const out = new Uint8Array(32); h.forEach((x, i) => { out[4 * i] = x >>> 24; out[4 * i + 1] = (x >>> 16) & 255; out[4 * i + 2] = (x >>> 8) & 255; out[4 * i + 3] = x & 255; }); return out;\n}\nconst vJunta = (...as) => { const t = new Uint8Array(as.reduce((s, a) => s + a.length, 0)); let o = 0; for (const a of as) { t.set(a, o); o += a.length; } return t; };\nfunction vHmac(k, m) { if (k.length > 64) k = vSha256(k); const kk = new Uint8Array(64); kk.set(k); return vSha256(vJunta(kk.map(x => x ^ 0x5c), vSha256(vJunta(kk.map(x => x ^ 0x36), m)))); }\nconst vNum = b => b.reduce((s, x) => (s << 8n) | BigInt(x), 0n);\nconst vBytes = (n, t) => { const o = new Uint8Array(t); for (let i = t - 1; i >= 0; i--) { o[i] = Number(n & 255n); n >>= 8n; } return o; };\nconst vHex = h => Uint8Array.from(String(h).match(/../g).map(x => parseInt(x, 16)));\nconst vTexto = s => Uint8Array.from(String(s).split('').map(c => { const n = c.charCodeAt(0); if (n > 127) throw new Error('JWT só com ASCII'); return n; }));\nconst vB64 = b => { const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'; let s = '';\n  for (let i = 0; i < b.length; i += 3) { const n = (b[i] << 16) | ((b[i + 1] || 0) << 8) | (b[i + 2] || 0);\n    s += A[n >> 18 & 63] + A[n >> 12 & 63] + (i + 1 < b.length ? A[n >> 6 & 63] : '') + (i + 2 < b.length ? A[n & 63] : ''); } return s; };\n// Chave pública (65 bytes, 0x04 || X || Y) a partir da privada (hex de 64 dígitos, sorteada no banco).\nfunction vapidPublica(privHex) { const d = vMod(vNum(vHex(privHex)), VN); if (d === 0n) throw new Error('chave VAPID inválida'); const Q = vVezes(d, VG); return vB64(vJunta(Uint8Array.of(4), vBytes(Q[0], 32), vBytes(Q[1], 32))); }\n// ECDSA P-256 com SHA-256 e o k determinístico da RFC 6979 (nenhum número aleatório é preciso). Devolve r || s (64 bytes).\nfunction vAssinar(msg, privHex) {\n  const d = vMod(vNum(vHex(privHex)), VN), h1 = vSha256(msg), e = vMod(vNum(h1), VN), x = vBytes(d, 32), h1o = vBytes(e, 32);\n  let V = new Uint8Array(32).fill(1), K = new Uint8Array(32);\n  K = vHmac(K, vJunta(V, Uint8Array.of(0), x, h1o)); V = vHmac(K, V); K = vHmac(K, vJunta(V, Uint8Array.of(1), x, h1o)); V = vHmac(K, V);\n  for (;;) {\n    V = vHmac(K, V); const k = vNum(V);\n    if (k >= 1n && k < VN) { const R = vVezes(k, VG), r = vMod(R[0], VN); if (r !== 0n) { const s = vMod(vInv(k, VN) * (e + r * d), VN); if (s !== 0n) return vJunta(vBytes(r, 32), vBytes(s, 32)); } }\n    K = vHmac(K, vJunta(V, Uint8Array.of(0))); V = vHmac(K, V);\n  }\n}\n// O cabeçalho Authorization do Web Push: \"vapid t=<JWT ES256>, k=<chave pública>\" para a origem do endereço.\nfunction vapidCabecalho(endpoint, privHex, pubB64, agoraSeg) {\n  const aud = new URL(endpoint).origin;\n  const ent = vB64(vTexto(JSON.stringify({ typ: 'JWT', alg: 'ES256' }))) + '.' + vB64(vTexto(JSON.stringify({ aud, exp: agoraSeg + 12 * 3600, sub: 'mailto:contato@rxsync.com.br' })));\n  return 'vapid t=' + ent + '.' + vB64(vAssinar(vTexto(ent), privHex)) + ', k=' + pubB64;\n}\n\n// ---- O envio: um sinal VAZIO (sem conteúdo, nada para cifrar) a cada aparelho inscrito; o aparelho pergunta à Central\n// (ou ao painel) o que há de novo e mostra a notificação. Só endereços dos serviços conhecidos (o banco também confere).\nconst d = ($json && $json.d) || {}, agora = Math.floor(Date.now() / 1000), resultados = [];\nconst SERVICOS = /^https:\\/\\/(web\\.push\\.apple\\.com|fcm\\.googleapis\\.com|updates\\.push\\.services\\.mozilla\\.com|[a-z0-9-]+\\.notify\\.windows\\.com)\\//;\nlet publica = String(d.publica || ''), publicaNova = '';\nif (/^[0-9a-f]{64}$/.test(String(d.privada || '')) && !publica) { publica = publicaNova = vapidPublica(d.privada); }\nfor (const x of (Array.isArray(d.destinos) ? d.destinos : []).slice(0, 50)) {\n  if (!publica || !SERVICOS.test(String(x.endpoint || ''))) { resultados.push({ tipo: x.tipo, id: x.id, status: 0 }); continue; }\n  try {\n    const r = await this.helpers.httpRequest({ method: 'POST', url: x.endpoint, body: '', returnFullResponse: true, ignoreHttpStatusErrors: true, timeout: 10000,\n      headers: { Authorization: vapidCabecalho(x.endpoint, d.privada, publica, agora), TTL: '86400', Urgency: 'high', 'Content-Length': '0' } });\n    resultados.push({ tipo: x.tipo, id: x.id, status: Number(r.statusCode) || 0 });\n  } catch (e) { resultados.push({ tipo: x.tipo, id: x.id, status: 0 }); }\n}\n// O que sai daqui: só os números de cada envio e a chave pública (nunca a privada).\nconst g = $('Gravar aviso (central)').isExecuted ? ($('Gravar aviso (central)').first().json || {}) : {};\nreturn [{ json: { resultados, publica_nova: publicaNova, categoria: String(g.categoria || ''), cliente_id: String(g.cliente_id || ''), email_alerta: String($json.email_alerta || '') } }];\n"
-      },
       "id": "a184e7e7-4ca1-49ef-a763-75378130c415",
       "name": "Mandar notificações",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
+      "onError": "continueRegularOutput",
       "position": [
         1960,
         300
       ],
-      "onError": "continueRegularOutput"
+      "parameters": {
+        "jsCode": "// ---- VAPID (RFC 8292) em JavaScript puro: SHA-256, HMAC-SHA-256, P-256 e ECDSA com o k da RFC 6979 (#225, item 27).\n// Sem require e sem Web Crypto (o n8n do servidor não tem; DEC-108). A mensagem vai VAZIA: não há nada para cifrar.\nconst VP = 0xffffffff00000001000000000000000000000000ffffffffffffffffffffffffn;\nconst VN = 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n;\nconst VG = [0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296n, 0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5n];\nconst vMod = (a, m) => { const r = a % m; return r < 0n ? r + m : r; };\nconst vPow = (b, e, m) => { let r = 1n; b = vMod(b, m); while (e > 0n) { if (e & 1n) r = r * b % m; b = b * b % m; e >>= 1n; } return r; };\nconst vInv = (a, m) => vPow(a, m - 2n, m);\nfunction vSoma(A, B) {\n  if (!A) return B; if (!B) return A;\n  let l;\n  if (A[0] === B[0]) { if (vMod(A[1] + B[1], VP) === 0n) return null; l = vMod(3n * A[0] * A[0] - 3n, VP) * vInv(2n * A[1], VP) % VP; }\n  else l = vMod(B[1] - A[1], VP) * vInv(vMod(B[0] - A[0], VP), VP) % VP;\n  const x = vMod(l * l - A[0] - B[0], VP);\n  return [x, vMod(l * (A[0] - x) - A[1], VP)];\n}\nfunction vVezes(k, Pt) { let R = null, Q = Pt; while (k > 0n) { if (k & 1n) R = vSoma(R, Q); Q = vSoma(Q, Q); k >>= 1n; } return R; }\nconst vK = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];\nfunction vSha256(m) {\n  const l = m.length, nb = ((l + 9 + 63) >> 6) << 6, b = new Uint8Array(nb); b.set(m); b[l] = 0x80;\n  const bits = l * 8; for (let i = 0; i < 8; i++) b[nb - 1 - i] = Math.floor(bits / Math.pow(2, 8 * i)) & 255;\n  let h = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]; const w = new Array(64);\n  const r = (x, n) => (x >>> n) | (x << (32 - n));\n  for (let o = 0; o < nb; o += 64) {\n    for (let i = 0; i < 16; i++) w[i] = (b[o + 4 * i] << 24) | (b[o + 4 * i + 1] << 16) | (b[o + 4 * i + 2] << 8) | b[o + 4 * i + 3];\n    for (let i = 16; i < 64; i++) { const s0 = r(w[i - 15], 7) ^ r(w[i - 15], 18) ^ (w[i - 15] >>> 3), s1 = r(w[i - 2], 17) ^ r(w[i - 2], 19) ^ (w[i - 2] >>> 10); w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0; }\n    let [a, bb, c, d, e, f, g, hh] = h;\n    for (let i = 0; i < 64; i++) {\n      const t1 = (hh + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + vK[i] + w[i]) | 0, t2 = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & bb) ^ (a & c) ^ (bb & c))) | 0;\n      hh = g; g = f; f = e; e = (d + t1) | 0; d = c; c = bb; bb = a; a = (t1 + t2) | 0;\n    }\n    h = [h[0] + a, h[1] + bb, h[2] + c, h[3] + d, h[4] + e, h[5] + f, h[6] + g, h[7] + hh].map(x => x | 0);\n  }\n  const out = new Uint8Array(32); h.forEach((x, i) => { out[4 * i] = x >>> 24; out[4 * i + 1] = (x >>> 16) & 255; out[4 * i + 2] = (x >>> 8) & 255; out[4 * i + 3] = x & 255; }); return out;\n}\nconst vJunta = (...as) => { const t = new Uint8Array(as.reduce((s, a) => s + a.length, 0)); let o = 0; for (const a of as) { t.set(a, o); o += a.length; } return t; };\nfunction vHmac(k, m) { if (k.length > 64) k = vSha256(k); const kk = new Uint8Array(64); kk.set(k); return vSha256(vJunta(kk.map(x => x ^ 0x5c), vSha256(vJunta(kk.map(x => x ^ 0x36), m)))); }\nconst vNum = b => b.reduce((s, x) => (s << 8n) | BigInt(x), 0n);\nconst vBytes = (n, t) => { const o = new Uint8Array(t); for (let i = t - 1; i >= 0; i--) { o[i] = Number(n & 255n); n >>= 8n; } return o; };\nconst vHex = h => Uint8Array.from(String(h).match(/../g).map(x => parseInt(x, 16)));\nconst vTexto = s => Uint8Array.from(String(s).split('').map(c => { const n = c.charCodeAt(0); if (n > 127) throw new Error('JWT só com ASCII'); return n; }));\nconst vB64 = b => { const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'; let s = '';\n  for (let i = 0; i < b.length; i += 3) { const n = (b[i] << 16) | ((b[i + 1] || 0) << 8) | (b[i + 2] || 0);\n    s += A[n >> 18 & 63] + A[n >> 12 & 63] + (i + 1 < b.length ? A[n >> 6 & 63] : '') + (i + 2 < b.length ? A[n & 63] : ''); } return s; };\n// Chave pública (65 bytes, 0x04 || X || Y) a partir da privada (hex de 64 dígitos, sorteada no banco).\nfunction vapidPublica(privHex) { const d = vMod(vNum(vHex(privHex)), VN); if (d === 0n) throw new Error('chave VAPID inválida'); const Q = vVezes(d, VG); return vB64(vJunta(Uint8Array.of(4), vBytes(Q[0], 32), vBytes(Q[1], 32))); }\n// ECDSA P-256 com SHA-256 e o k determinístico da RFC 6979 (nenhum número aleatório é preciso). Devolve r || s (64 bytes).\nfunction vAssinar(msg, privHex) {\n  const d = vMod(vNum(vHex(privHex)), VN), h1 = vSha256(msg), e = vMod(vNum(h1), VN), x = vBytes(d, 32), h1o = vBytes(e, 32);\n  let V = new Uint8Array(32).fill(1), K = new Uint8Array(32);\n  K = vHmac(K, vJunta(V, Uint8Array.of(0), x, h1o)); V = vHmac(K, V); K = vHmac(K, vJunta(V, Uint8Array.of(1), x, h1o)); V = vHmac(K, V);\n  for (;;) {\n    V = vHmac(K, V); const k = vNum(V);\n    if (k >= 1n && k < VN) { const R = vVezes(k, VG), r = vMod(R[0], VN); if (r !== 0n) { const s = vMod(vInv(k, VN) * (e + r * d), VN); if (s !== 0n) return vJunta(vBytes(r, 32), vBytes(s, 32)); } }\n    K = vHmac(K, vJunta(V, Uint8Array.of(0))); V = vHmac(K, V);\n  }\n}\n// O cabeçalho Authorization do Web Push: \"vapid t=<JWT ES256>, k=<chave pública>\" para a origem do endereço.\nfunction vapidCabecalho(endpoint, privHex, pubB64, agoraSeg) {\n  const aud = new URL(endpoint).origin;\n  const ent = vB64(vTexto(JSON.stringify({ typ: 'JWT', alg: 'ES256' }))) + '.' + vB64(vTexto(JSON.stringify({ aud, exp: agoraSeg + 12 * 3600, sub: 'mailto:contato@rxsync.com.br' })));\n  return 'vapid t=' + ent + '.' + vB64(vAssinar(vTexto(ent), privHex)) + ', k=' + pubB64;\n}\n\n// ---- O envio: um sinal VAZIO (sem conteúdo, nada para cifrar) a cada aparelho inscrito; o aparelho pergunta à Central\n// (ou ao painel) o que há de novo e mostra a notificação. Só endereços dos serviços conhecidos (o banco também confere).\nconst d = ($json && $json.d) || {}, agora = Math.floor(Date.now() / 1000), resultados = [];\nconst SERVICOS = /^https:\\/\\/(web\\.push\\.apple\\.com|fcm\\.googleapis\\.com|updates\\.push\\.services\\.mozilla\\.com|[a-z0-9-]+\\.notify\\.windows\\.com)\\//;\nlet publica = String(d.publica || ''), publicaNova = '';\nif (/^[0-9a-f]{64}$/.test(String(d.privada || '')) && !publica) { publica = publicaNova = vapidPublica(d.privada); }\nfor (const x of (Array.isArray(d.destinos) ? d.destinos : []).slice(0, 50)) {\n  if (!publica || !SERVICOS.test(String(x.endpoint || ''))) { resultados.push({ tipo: x.tipo, id: x.id, status: 0 }); continue; }\n  try {\n    const r = await this.helpers.httpRequest({ method: 'POST', url: x.endpoint, body: '', returnFullResponse: true, ignoreHttpStatusErrors: true, timeout: 10000,\n      headers: { Authorization: vapidCabecalho(x.endpoint, d.privada, publica, agora), TTL: '86400', Urgency: 'high', 'Content-Length': '0' } });\n    resultados.push({ tipo: x.tipo, id: x.id, status: Number(r.statusCode) || 0 });\n  } catch (e) { resultados.push({ tipo: x.tipo, id: x.id, status: 0 }); }\n}\n// O que sai daqui: só os números de cada envio e a chave pública (nunca a privada).\nconst g = $('Gravar aviso (central)').isExecuted ? ($('Gravar aviso (central)').first().json || {}) : {};\nreturn [{ json: { resultados, publica_nova: publicaNova, categoria: String(g.categoria || ''), cliente_id: String(g.cliente_id || ''), email_alerta: String($json.email_alerta || '') } }];\n"
+      }
     },
     {
+      "id": "351fa8a7-3a75-4bf9-bd45-5dd0953b3aab",
+      "name": "Anotar notificações",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        2180,
+        180
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- #225 (sql/082): o resultado de cada envio (2xx anota, 404/410 apaga a inscrição) e a chave pública, se foi calculada agora.\nSELECT rx_push_anotar($1::jsonb) AS n, rx_push_publica_gravar($2::text) AS publica;",
@@ -239,23 +248,22 @@
           "queryReplacement": "={{ [ JSON.stringify($json.resultados || []), $json.publica_nova || '' ] }}"
         }
       },
-      "id": "351fa8a7-3a75-4bf9-bd45-5dd0953b3aab",
-      "name": "Anotar notificações",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        2180,
-        180
-      ],
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
+      "id": "58e1c510-19aa-4971-b98d-5d09002e3938",
+      "name": "É urgente?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2180,
+        420
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -279,17 +287,18 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "id": "58e1c510-19aa-4971-b98d-5d09002e3938",
-      "name": "É urgente?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        2180,
-        420
-      ]
+      }
     },
     {
+      "id": "d2112ec1-5333-4825-8c76-1bca652dcd38",
+      "name": "Mandar e-mail do alerta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        2400,
+        420
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://api.resend.com/emails",
@@ -302,23 +311,22 @@
           "timeout": 15000
         }
       },
-      "id": "d2112ec1-5333-4825-8c76-1bca652dcd38",
-      "name": "Mandar e-mail do alerta",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        2400,
-        420
-      ],
       "credentials": {
         "httpHeaderAuth": {
           "id": "go96Vh6kalFyVktS",
           "name": "Resend"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
+      "id": "a55d7df3-772f-4580-b29e-1d962d5b8b6c",
+      "name": "A cada hora (chave das notificações)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        1520,
+        600
+      ],
       "parameters": {
         "rule": {
           "interval": [
@@ -328,15 +336,7 @@
             }
           ]
         }
-      },
-      "id": "a55d7df3-772f-4580-b29e-1d962d5b8b6c",
-      "name": "A cada hora (chave das notificações)",
-      "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.2,
-      "position": [
-        1520,
-        600
-      ]
+      }
     }
   ],
   "connections": {

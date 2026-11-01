@@ -775,6 +775,15 @@
       }
     },
     {
+      "id": "733c1c20-e323-4e6e-ad94-b6ab757d76e6",
+      "name": "Mandar código por e-mail",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1800,
+        -100
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://api.resend.com/emails",
@@ -787,15 +796,6 @@
           "timeout": 15000
         }
       },
-      "id": "733c1c20-e323-4e6e-ad94-b6ab757d76e6",
-      "name": "Mandar código por e-mail",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        1800,
-        -100
-      ],
-      "onError": "continueRegularOutput",
       "credentials": {
         "httpHeaderAuth": {
           "id": "go96Vh6kalFyVktS",

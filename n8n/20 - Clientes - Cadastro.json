@@ -487,6 +487,15 @@
       }
     },
     {
+      "id": "b0567ee0-88fa-4b4b-843e-edc94186e66e",
+      "name": "Sortear chave da contratação",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        1452,
+        32
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- sql/083: a chave de uso único da página de contratação (2 horas; o banco guarda só o SHA-256). Com ela, depois do\n-- pagamento, a página abre o formulário de configuração ali mesmo (#225, item 15).\nSELECT $1::text AS cliente_id, CASE WHEN $1::text <> '' THEN rx_contratacao_chave_nova($1::text) ELSE '' END AS chave;",
@@ -494,21 +503,12 @@
           "queryReplacement": "={{ [ $json.cliente_id || '' ] }}"
         }
       },
-      "id": "b0567ee0-88fa-4b4b-843e-edc94186e66e",
-      "name": "Sortear chave da contratação",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        1452,
-        32
-      ],
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     }
   ],
   "connections": {
