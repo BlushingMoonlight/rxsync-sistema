@@ -180,7 +180,8 @@ A lista de ações por nível está em [central.md](central.md) (Níveis de conf
 - Leitor de tela: landmarks, `aria-current`, `role="switch"`, `role="tablist"`, `role="alertdialog"` no nível 3,
   `role="status"` nas mensagens rápidas, gráficos com texto, título da página a cada troca de tela.
 - Claro ou escuro (Ajustes › Aparência), claro como padrão; o escuro só pela escolha (desde a entrega 5 do novo front).
-  A escolha é um dos dois itens no `localStorage` (com a lembrança do aparelho, DEC-109).
+  A escolha é um dos três itens no `localStorage` (com a lembrança do aparelho, DEC-109, e a data do "Agora não" do
+  cartão de instalar, auditoria de 01/11/2026).
 - "Reduzir movimento": sem animação de folha e toggle (o esqueleto não anima desde a entrega 5); nada anima mais de 300 ms.
 - Zoom de 200% sem rolagem para o lado.
 

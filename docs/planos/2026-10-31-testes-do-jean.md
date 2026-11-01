@@ -224,7 +224,7 @@ Dois ajustes de texto necessários (recomendação):
 | Workflow 31 (Gestão de assinantes) | conta "em implantação" no resumo; a nota da taxa no cancelamento | só os textos; o estado `Em implantação` do cadastro continua (é a etapa, não a taxa) |
 | Workflow 24 (Painel) | "Não há nova taxa de implantação (cláusula 4.5)" na troca de plano | sai a frase |
 | Painel (`11_conta.js`) | "mais a taxa de implantação" em Conta › Plano e pagamento | mostra "Implantação completa: suporte no WhatsApp até dd/mm/aaaa" para quem contratou |
-| Central (`04_hoje.js`, `05_clientes.js`, `06_telas.js`, `07_admin.js`) e o workflow 04 (`implantacao_isentar`) | isentar a taxa | a ficha mostra se a clínica contratou o serviço, até quando vai o suporte, e uma ação "Cobrar a Implantação completa" (para quem quiser depois) no lugar de "Isentar"; o Financeiro deixa de contar a taxa como receita prevista de todos |
+| Central (`04_hoje.js`, `05_clientes.js`, `06_telas.js`, `07_admin.js`) e o workflow 04 (`implantacao_isentar`) | isentar a taxa | a ficha mostra se a clínica contratou o serviço, até quando vai o suporte, e "Cancelar a cobrança da implantação" no lugar de "Isentar" (a ação "Cobrar a Implantação completa" saiu do plano até uma clínica pedir, DEC-187); o Financeiro deixa de contar a taxa como receita prevista de todos |
 | Prospecção (`sql/049` e `sql/058`, o prompt dos workflows 51 e 52) | "Implantação: no plano mensal, R$ 999, uma vez só" | "Implantação completa opcional" |
 | Workflow 02 (textos dos avisos) | "Taxa de implantação" | "Implantação completa" |
 | Decisões | DEC-164 (taxa mantida) | substituída por uma DEC nova (DEC-182) |
@@ -516,7 +516,7 @@ Já é a **#224** (P1), conferida em 29/10/2026. Resumo:
   - **descartadas:** código por e-mail (um e-mail invadido abriria a Central) e a volta do Face ID (saiu pela DEC-109);
   - substitui a DEC-062 e a parte de Telegram da DEC-059 (os avisos de entrada vão para a Central, assunto "Entradas").
 - **O fim do Telegram (PR 8), só depois das condições da parada 1:** (a) uma notificação de teste chegou no iPad
-  do Jean (M6); (b) o e-mail dos urgentes chegou (o botão "Mandar alerta de teste" em Avisos), que vai para o mesmo
+  do Jean (M6); (b) o e-mail dos urgentes chegou (o botão "Mandar alerta de teste", hoje em Mais › Segurança, DEC-187), que vai para o mesmo
   e-mail de cadastro que vai receber o código de entrada (DEC-186). A condição (c), o app autenticador (M7), saiu. O PR 8 tira os nós do Telegram dos workflows 01, 02 e 04 e o código de entrada pelo
   Telegram do banco. Depois do Merge do PR 8, o Jean apaga as credenciais e os robôs (M5). A Política v20 e os Termos v8
   (PR 9) tiram o Telegram da lista de quem trata dados.
@@ -613,7 +613,7 @@ PR 2, para a etapa 1; o do PR 10, no PR 4). Mudou um caminho do painel ou da Cen
 **Parada 1, antes do Merge do PR 8 (o que tira o Telegram).** Com os PRs 1 a 7 no ar (sem app autenticador, DEC-186):
 1. Central no iPad: Safari › a Central › Compartilhar › "Adicionar à Tela de Início" › "Adicionar"; abra pelo ícone.
 2. Entre como hoje (o código ainda chega no Telegram, até o PR 8). Não ative o app autenticador: ele sai no PR 8.
-3. Mais › Segurança › "Ativar notificações" › "Permitir". Em Avisos, toque em "Mandar alerta de teste": a notificação
+3. Mais › Segurança › "Ativar notificações" › "Permitir". Toque em "Mandar alerta de teste" (no mesmo cartão das notificações desde a auditoria de 01/11/2026): a notificação
    chega no iPad (M6) e o e-mail "Alerta na Central" chega na caixa do e-mail de cadastro da Central (o mesmo que vai
    receber o código de entrada).
 4. Se os 2 chegaram, Merge do PR 8 e espere o "Publicar" verde. Depois, "Sair" e entre de novo: o código chega no e-mail.

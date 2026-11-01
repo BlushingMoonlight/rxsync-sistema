@@ -19,7 +19,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-187**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-188**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -222,6 +222,7 @@ correspondente.
 | [DEC-184](#dec-184) | Nada mais vai ao Telegram: os workflows 01, 02 e 04 sem nós de Telegram; os avisos (inclusive os da AVX) vão à central de avisos | vigente | #225 |
 | [DEC-185](#dec-185) | Asaas da RXSync na produção: adiada, continua no sandbox até o Jean decidir; pronto: o 30 não cobra a clínica de teste da cobrança na produção; nota fiscal desligada até o código do contador | adiada | #66 |
 | [DEC-186](#dec-186) | Entrada da Central pelo código no e-mail de cadastro (workflow 04, "Mandar código por e-mail"); o app autenticador sai; trava do e-mail no `sql/083`; substitui a DEC-180 | vigente | #225 |
+| [DEC-187](#dec-187) | Depois da auditoria de fluxo e design: "Precisa de você" em tudo o que se vê; o painel fica em 400 KB e a FAQ vai para um arquivo à parte; "Cobrar a Implantação completa" sai do plano; o workflow 02 passa a se chamar "02 - Sistema - Avisos" | vigente | auditoria de 01/11/2026 |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -4495,6 +4496,33 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** o desafio do app (`sql/082`).
 - **Origem:** #225 (item 26, parada 1).
 - **Mapa:** [central](mapa/central.md)
+
+
+### DEC-187
+**Depois da auditoria de fluxo e design: o nome "Precisa de você", o peso do painel, a ação de cobrar a Implantação completa e o nome do workflow 02**
+- **Data:** 01/11/2026.
+- **Decisão:**
+  - **FD-04:** o bloco de Hoje e tudo o que se vê (o painel, o assunto da Central, a notificação) se chamam **"Precisa de
+    você"**. A DEC-171 fica como registro (ela escreveu "Precisam de você");
+  - **FD-21:** o limite do painel continua **400 KB** (`verificar_site.mjs`). O que crescer vai para um arquivo à parte,
+    carregado só quando precisa, como o tour (DEC-178): as perguntas frequentes passam ao `painel/faq.js`;
+  - **FD-28:** a ação "Cobrar a Implantação completa" na ficha da Central **sai do plano** da #225 até uma clínica pedir
+    (o serviço é opcional e a contratação já oferece);
+  - **o workflow 02** passa a se chamar **"02 - Sistema - Avisos"** (arquivo `n8n/02 - Sistema - Avisos.json`): nada mais
+    vai ao Telegram desde a DEC-184. O id e os endereços (`/notificar`, `/notificar-github`) não mudam; a publicação
+    atualiza pelo id e a cópia diária grava pelo nome novo. O Leia-me do 04 passa a descrever a entrada pelo e-mail
+    (DEC-186) e explica o campo `telegram` que ainda vem do banco;
+  - **o botão do painel** para criar a primeira senha passa de "Primeiro acesso: criar senha" para **"Criar senha"**, o nome
+    que os e-mails do 22, 23 e 24 e a função de e-mail do `sql/079` já citam (FD-19: um botão muda no lugar de quatro
+    textos do servidor e de um SQL novo).
+- **Por quê:** decisões do Jean na revisão da auditoria de fluxo e design (#234), todas como recomendado; o 02 por pedido do
+  Jean no mesmo dia ("nada pode ficar para depois").
+- **Descartado:** subir o limite do painel; fazer agora a ação de cobrar a Implantação completa (pedia uma ação nova no 04
+  e um SQL); renomear o campo `telegram` das funções `rx_central*` (pedia um SQL novo e não muda nada para quem usa).
+- **Situação:** vigente.
+- **Código antigo:** "Precisam de você"; "02 - Sistema - Notificações no Telegram".
+- **Origem:** [`docs/auditorias/2026-11-01-fluxo-e-design.md`](auditorias/2026-11-01-fluxo-e-design.md) e a revisão do #234.
+- **Mapa:** [painel novo](mapa/painel-novo.md), [sistema](mapa/sistema.md), [central](mapa/central.md)
 
 ---
 

@@ -2,25 +2,26 @@
 
 [← Mapa](README.md)
 
-Os workflows que sustentam os outros: publicação do SQL, alerta de falha, avisos internos no Telegram e limpeza diária.
+Os workflows que sustentam os outros: publicação do SQL, alerta de falha, os avisos internos (Central › Avisos, notificações e o
+e-mail dos urgentes; o Telegram saiu no PR 8 da #225, DEC-184) e limpeza diária.
 Os workflows 04, 05 e 06 (Central RXSync, o painel do administrador, a coleta e a IA da Central) têm página própria: [central](central.md).
 Junto vem o caminho de publicação pelo GitHub Actions, que é o que leva este repositório para o n8n e o banco.
 
 | Nº | Workflow | Dispara | Banco | Chama | Serviços externos |
 |---|---|---|---|---|---|
-| 00 | Sistema - Aplicar SQL (GitHub) | webhook `POST /aplicar-sql` (GitHub Actions) | `config_segredos` (token); chaves públicas do GitHub (`token.actions.githubusercontent.com`, sem credencial; assinatura pelo Web Crypto, DEC-108); `rx_aplicar_sql` → `deploy_sql`; `estado_workflows` (aviso do dia sem Web Crypto) | — | GitHub (quem chama); Telegram (Alertas) a cada pedido recusado, pelo `/notificar` (DEC-106) |
-| 01 | Sistema - Alerta de erro | falha em qualquer workflow (gatilho de erro do n8n) | depois do Telegram: `rx_central_falha_gravar` → `central_falhas` | — | Telegram (workflow, nó e só o tipo do erro, N-60); se os dois bots falharem, e-mail pelo Resend para contato@rxsync.com.br (#84) |
-| 02 | Sistema - Notificações no Telegram | webhook `POST /notificar` (os workflows) e `POST /notificar-github` (GitHub Actions) | lê `config_segredos` (token do GitHub; token errado avisa em Alertas, DEC-106); depois do Telegram: `rx_central_aviso_gravar` → `central_avisos` (sem o texto) | — | Telegram |
+| 00 | Sistema - Aplicar SQL (GitHub) | webhook `POST /aplicar-sql` (GitHub Actions) | `config_segredos` (token); chaves públicas do GitHub (`token.actions.githubusercontent.com`, sem credencial; assinatura pelo Web Crypto, DEC-108); `rx_aplicar_sql` → `deploy_sql`; `estado_workflows` (aviso do dia sem Web Crypto) | — | GitHub (quem chama); Central › Avisos (Alertas) a cada pedido recusado, pelo `/notificar` (DEC-106) |
+| 01 | Sistema - Alerta de erro | falha em qualquer workflow (gatilho de erro do n8n) | `rx_central_falha_gravar` → `central_falhas` (workflow, nó e execução, sem a mensagem) | o 02 (`/notificar`, assunto Falhas), menos quando a falha é do próprio 02 | Resend: "Falha no n8n (no workflow de avisos)" a contato@rxsync.com.br quando a falha é do 02 (o Telegram saiu no PR 8 da #225) |
+| 02 | Sistema - Avisos (até 01/11/2026, "Notificações no Telegram"; o id e os endereços não mudaram) | webhook `POST /notificar` (os workflows) e `POST /notificar-github` (GitHub Actions); de hora em hora, a chave das notificações | lê `config_segredos` (token do GitHub; token errado avisa em Alertas, DEC-106); `rx_central_aviso_gravar` → `central_avisos` (com o texto, 90 dias, DEC-179); as inscrições das notificações (`central_push`, `painel_push`) | — | o serviço de notificações da Apple e dos navegadores (sinal vazio, VAPID, DEC-181); Resend: "Alerta na Central" (só os urgentes, sem o texto) |
 | 03 | Sistema - Limpeza de dados | todo dia às 3h13 (Brasília) | apaga em `respostas_preconsulta`, `agendamentos` (corta o briefing), `api_uso`, `relacionamento_envios`, `avisos_saida`, `avisos_teste_recebidos`, `api_envios` e, pela `rx_central_limpar` e pela `rx_painel_limpar`, nas tabelas da Central e da entrada do painel (desde o `sql/059`, também a equipe removida, os convites vencidos e `painel_reenvios`); pela `rx_limpeza_prazos`, `pacientes_exclusoes` (5 anos), `conversas_envios` (12 meses), o `mini_teste` (90 dias, desde o `sql/062`, N-35) e o registro da demonstração (`demo_*`, 90 dias); o chat do site no Chatwoot (180 dias, nó "Apagar chat do site", `chatwoot_token`); e os contatos do Chatwoot sem conversa que sobraram das clínicas que já saíram (N-33, DEC-149: só a contagem até o Jean ligar a chave `chatwoot_contatos_antigos`). Os outros prazos (`conta_exclusoes`, `central_lembrancas`, `prosp_simulacoes`, demonstrações por link) estão no [banco](banco.md), seção 10. Etapa que falha avisa em Alertas ("Notificar (limpeza falhou)", DEC-134) | `config_segredos` (`chatwoot_token`) | Chatwoot (só a caixa do site) |
-| 04 | Sistema - Central do administrador | webhook `POST /central` (página `central/`) | `rx_central*` (ver [central](central.md)) | — | Telegram; o 52 como sub-workflow (Testar conversa, DEC-096) e o 06 (IA da Central, DEC-145); sem Face ID desde a DEC-109: a entrada lembrada vai pela lembrança do aparelho, conferida no banco |
+| 04 | Sistema - Central do administrador | webhook `POST /central` (página `central/`) | `rx_central*` (ver [central](central.md)) | o 02 (avisos de entrada e das ações) | Resend (o código de entrada ao e-mail de cadastro, DEC-186); o 52 como sub-workflow (Testar conversa, DEC-096) e o 06 (IA da Central, DEC-145); sem Face ID desde a DEC-109: a entrada lembrada vai pela lembrança do aparelho, conferida no banco |
 | 05 | Sistema - Coleta da central | todo dia às 23h50; a cada 10 minutos; webhook `POST /central-github` (Action) | `indicadores_dia`, `central_whatsapp`, `central_github` | — | Evolution API (leitura) |
 | 06 | Sistema - Assistente da Central | só pelo 04 (Executar outro workflow), com o número do pedido (`sql/061`, DEC-145) | `rx_central_ia_pegar`, `rx_central_ia_passo` (só estas, o `verificar.mjs` confere) | — | OpenAI (até 4 rodadas, o modelo do 10 e do 13). Não guarda execuções, nem as com erro (passam dados de clientes); falha vai ao 01 só com o tipo do erro |
 
 Todos os workflows, menos o 01, têm o 01 como "workflow de erro": quando um nó falha, o n8n chama o 01.
 
-**Central RXSync (DEC-055, DEC-056):** o 01 e o 02 gravam no banco **depois** do Telegram, com "continuar se falhar": se o
-banco falhar, o aviso já saiu. O `verificar.mjs` confere essa ordem, e o simulador prova
-(`scripts/cenarios/01_*` e `02_*`, com `--falhar`).
+**Central RXSync (DEC-056, DEC-179):** desde o PR 8 da #225 (DEC-184), o aviso mora na Central: o 02 grava o texto em
+`central_avisos` e só depois manda as notificações e o e-mail dos urgentes; o 01 grava a falha e passa ao 02. Se gravar na
+Central falhar, o e-mail dos urgentes avisa. O simulador prova (`scripts/cenarios/01_*` e `02_*`, com `--falhar`).
 
 Os workflows chamam o 02 e uns aos outros pelo endereço público do n8n, `https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/...`
 (definitivo, DEC-052). A conferência (`verificar.mjs`) recusa workflow com `n8n.rxsync.com.br`, que é de um n8n antigo.
@@ -50,33 +51,32 @@ flowchart LR
 | Action "Central: dados do GitHub" (`central.yml`) | workflow 05 (`/central-github`) | A cada 3 horas e depois de cada publicação ou cópia: últimas execuções das Actions e Issues e PRs abertos, com o `GITHUB_TOKEN` (só leitura) e o `DEPLOY_TOKEN` (DEC-060). |
 | Pull request | Action "Conferir pull request" | `scripts/verificar.mjs`: JSON válido, nomes únicos, ligações e referências `$('Nó')`, código que compila, ações do 24, nomes dos SQL, nenhum workflow apontando para o n8n antigo (`n8n.rxsync.com.br`), gravações da Central depois do Telegram, ações do 04 que o banco trata e as travas da prospecção (só o 54 com a chave da Evolution, 6 ações, prefixo `prospec-`, sem guardar execuções; no motor: modelo da IA igual ao do 10, credencial certa em cada workflow, envio só pelo token da instância depois da conferência do prefixo, sem sub-workflow, segredo do webhook conferido no banco), sub-workflow desligado, workflow ligado que chama um webhook servido por um workflow desligado (DEC-080) e o relógio do 54 (DEC-084: ligado, mas logo depois dele só as três funções fixas do banco, e a vigia e o teste do token conferem as chaves da prospecção); as ferramentas da agenda do 10 sem telefone da IA e com a `rx_agenda_regras`, a regra do "parar" igual no 10, no 11 e no 14 (com frases de prova) e as duas linhas `SET LOCAL` no começo de cada SQL novo (DEC-122, DEC-123). Os cenários rodam também as ferramentas da IA (`postgresTool`, com o que a IA preencheria em `ia`). Cenários do simulador: `scripts/rodar_cenarios.mjs` (banco local; cada cenário num banco novo, com o resultado esperado conferido; cenário sem `_espera` reprova, DEC-155; o preparo `(antes: …)` é lido comando a comando, para um `)` dentro do SQL não cortar). |
 
-## 01 e 02: avisos no Telegram
+## 01 e 02: os avisos internos (Central › Avisos)
 
 ```mermaid
 flowchart LR
   ERR([Falha em qualquer workflow]) --> W01[01 Alerta de erro]
-  W01 --> BS[Bot Sistema]
-  BS -. falhou .-> BR[Bot reserva]
-  BR -. falhou .-> EM[E-mail pelo Resend<br/>contato@rxsync.com.br, #84]
-  WF([Workflows 00 a 54]) -->|categoria e texto| W02[02 Notificações]
+  W01 --> CF[(central_falhas)]
+  W01 -->|assunto Falhas| W02
+  W01 -. falha do próprio 02 .-> EM[E-mail pelo Resend<br/>contato@rxsync.com.br]
+  WF([Workflows 00 a 54]) -->|categoria e texto| W02[02 Avisos]
   GH([GitHub Actions]) -->|token de deploy| W02
-  W02 --> BOTS[Bots: Vendas, Clientes,<br/>Financeiro, Alertas,<br/>Suporte, Painel, Sistema<br/>HTML escapado]
-  BOTS -. falhou .-> BR
-  W02 -->|categoria avx| BAVX[Bot AVX<br/>HTML escapado, fora da Central]
-  BAVX -. falhou .-> BRAVX[Bot reserva AVX]
+  W02 --> CA[(central_avisos<br/>com o texto, 90 dias)]
+  CA --> NOT[Notificações sem conteúdo<br/>Central por assunto, painel só Precisa de você]
+  CA -->|Alertas e Falhas| EU[E-mail Alerta na Central<br/>sem o texto]
 ```
 
 | Origem | Destino | O que passa |
 |---|---|---|
 | Qualquer workflow que falha | workflow 01 | Nome do workflow, nó, o **tipo** do erro (com o código HTTP, se houver) e o link da execução; a mensagem crua do n8n não vai (pode trazer telefone, e-mail ou o corpo de uma resposta), só a de um "Parar com erro" escrito por nós, com números longos e e-mails mascarados (N-60, nó **Montar aviso**). Não passa pelo 02 de propósito: se o 02 quebrar, as falhas continuam chegando. Falha no gatilho de um workflow (sem dados da execução) também chega ("Nó: (gatilho do workflow)"). |
-| workflow 01 | `central_falhas` | Depois do Telegram: workflow, último nó e número da execução, **sem a mensagem de erro**. |
-| workflow 01 | Telegram | Pelo bot Sistema; se ele falhar, pelo bot reserva. Os dois em HTML, com o texto do **Montar aviso** escapado (`&`, `<` e `>`, DEC-129). |
+| workflow 01 | `central_falhas` | Workflow, último nó e número da execução, **sem a mensagem de erro**; depois, o aviso vai ao 02 (assunto Falhas). |
+| workflow 01 | Resend (só se a falha for do 02) | "Falha no n8n (no workflow de avisos)" a contato@rxsync.com.br: o 02 não pode avisar da própria falha. |
 | Workflows | workflow 02 (`/notificar`) | `{categoria, texto}` com o cabeçalho de autenticação. Categoria desconhecida vai para Sistema; texto com mais de 4.000 letras é cortado. |
 | GitHub Actions | workflow 02 (`/notificar-github`) | Só o texto. O token é conferido em `config_segredos` (`deploy_token`); a categoria é sempre Alertas. |
-| workflow 02 | Telegram | Um bot por categoria; se o bot falhar, vai pelo bot reserva. Todos em HTML com o texto escapado (`&`, `<` e `>`) e cortado em 4.000 letras, como o Bot AVX: um `_` ou `*` no texto não derruba mais o aviso (DEC-129, #179). O `verificar.mjs` confere todo nó Telegram. |
-| workflow 02 | Telegram (categoria `avx`, DEC-128) | Contato do site da AVX (41): **Bot AVX**, em HTML com `&`, `<` e `>` escapados e o texto cortado em 4.000; se falhar, **Bot reserva (AVX)**, também em HTML. Mesmo chat e mesma credencial dos outros por enquanto (para um bot só da AVX, troque a credencial do nó). **Não passa** pelo Resumir/Gravar aviso (central): nada da AVX entra em `central_avisos`. O `verificar.mjs` confere. |
+| workflow 02 | notificações (`central_push`, `painel_push`) | Um sinal vazio (VAPID em JavaScript puro, DEC-181) a cada inscrição do assunto; o aparelho pergunta só os números (`push_resumo`). O painel só recebe "Precisa de você" da própria clínica. |
+| workflow 02 | `central_avisos` (categoria `avx`, DEC-128) | Contato do site da AVX (41): desde o `sql/083` (#225), na Central com o assunto AVX, como os outros avisos; antes, só no Bot AVX do Telegram. |
 | todos os workflows | execuções do n8n | Desde o PR 1 de 22/10/2026 (DEC-134, #98), **nenhum workflow guarda as execuções que dão certo** (o 02 e o 41 já não guardavam, DEC-129 e DEC-061; entraram o 00, 01, 03, 20, 21, 22, 25, 30 e 31). As com erro continuam guardadas, pelo prazo do servidor: 7 dias, com `EXECUTIONS_DATA_PRUNE=true` e `EXECUTIONS_DATA_MAX_AGE=168` no serviço do n8n (J-39). O `verificar.mjs` acusa o workflow que voltar a guardar. |
-| workflow 02 | `central_avisos` | Menos a categoria `avx`. Depois do Telegram (**Resumir aviso (central)** → **Gravar aviso (central)**): categoria, tipo (lista fixa) e clínica, **nunca o texto**. A lista ganhou os tipos da prospecção (`prosp_*`, categoria vendas; lista no [mapa da Central](central.md)) e, no PR B da #191 (N-55), os 18 que viravam "outro" (00, 03, 05, 11, 22, 24, 25, 31, 32 e os do Chatwoot). |
+| workflow 02 | `central_avisos` | **Resumir aviso (central)** → **Gravar aviso (central)**: categoria, tipo (lista fixa), clínica e o **texto** (90 dias; números longos só com os 4 últimos dígitos, DEC-179). A lista de tipos tem os da prospecção (`prosp_*`) e os 18 que viravam "outro" (N-55); cada tipo tem um nome na tela da Central (auditoria de 01/11/2026, FD-25). |
 
 **Quem manda em cada categoria:**
 
@@ -121,14 +121,13 @@ flowchart LR
 
 Só anotações.
 
-1. **Todos os bots do Telegram mandam para o mesmo chat**, com a mesma credencial "Telegram account" (os 10 nós "Bot ..."
-   do 02 e os 2 do 01). **Fica assim** (decisão do Jean de 26/10/2026, #94 seção 5, DEC-161): não é mais pendência. A
-   nota do 02 continua explicando como separar, se um dia for preciso.
+1. ~~**Todos os bots do Telegram mandam para o mesmo chat**~~: o Telegram saiu do 01, do 02 e do 04 no PR 8 da #225
+   (DEC-184); o Jean apaga a credencial "Telegram account" e os robôs (M5 do plano da #225).
 2. **A credencial "Evolution API" é também a senha do `/notificar` e dos webhooks internos** (#94, seção 4). Está em 107 nós (fora
    os 4 webhooks) de 22 workflows; os que chamam a Evolution de verdade são o 05, 10, 12, 13, 23, 25, 31 e 54 (N-09). Na prospecção, só o
    54 usa a chave geral (DEC-071).
 3. **Contatos antigos do Chatwoot levam dias para contar** (N-33, DEC-149). O 03 lê até 300 contatos por dia; numa conta
-   com milhares, a contagem chega ao Telegram depois de alguns dias, e o apagar (com a chave ligada) também vai aos poucos.
+   com milhares, a contagem chega a Central › Avisos depois de alguns dias, e o apagar (com a chave ligada) também vai aos poucos.
    Toda etapa do 03 que falha avisa em Alertas e as outras seguem (DEC-134). Antes de apagar, o 03 confere no Chatwoot
    (`/api/v1/profile`) que o `chatwoot_token` é de um administrador; se não for (ou a conferência falhar), só conta e avisa.
 4. **O `aplicar-sql`, o `notificar-github` e o `central-github` usam o mesmo `DEPLOY_TOKEN`**, e ele **fica assim**, sem
@@ -140,7 +139,7 @@ Só anotações.
    mais recentes, num lugar com senha.
 6. **A prova do GitHub depende do Web Crypto no n8n** (DEC-108). O n8n não libera `require('crypto')` (a publicação do
    #142 parou por isso); o 00 confere a assinatura pelo `globalThis.crypto.subtle`. Se o Web Crypto faltar, o 00 **não
-   trava**: aceita só com o `DEPLOY_TOKEN` (como antes do #142) e o Telegram avisa uma vez por dia (marca em
+   trava**: aceita só com o `DEPLOY_TOKEN` (como antes do #142) e Central › Avisos avisa uma vez por dia (marca em
    `estado_workflows`, `00_aviso`).
 
 **Prazo das execuções do n8n no servidor (J-39, #98).** Só o Jean faz, no Dokploy:

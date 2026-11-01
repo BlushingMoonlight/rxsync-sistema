@@ -1,6 +1,6 @@
 {
   "id": "h3mha5Vz9UKKlWZM",
-  "name": "02 - Sistema - Notificações no Telegram",
+  "name": "02 - Sistema - Avisos",
   "active": true,
   "nodes": [
     {
@@ -36,7 +36,7 @@
         400
       ],
       "parameters": {
-        "jsCode": "// Cada workflow manda { categoria, texto }. Categoria desconhecida vai para Sistema.\nconst CATS = [\"vendas\", \"clientes\", \"financeiro\", \"alertas\", \"suporte\", \"painel\", \"sistema\", \"avx\",\n  // #225 (DEC-179, DEC-181): só na Central, nunca no Telegram: entradas da Central (04), falhas (01) e \"Precisam de você\" (10).\n  \"entradas\", \"falhas\", \"painel_chamado\"];\n// \"avx\": contato do site da AVX (workflow 41, DEC-128). Desde o sql/083 (#225), também na Central (assunto AVX), sem Telegram.\nreturn $input.all().map(i => {\n  const b = i.json.body || {};\n  let c = String(b.categoria || '').toLowerCase().trim();\n  if (!CATS.includes(c)) c = 'sistema';\n  let t = String(b.texto == null ? '' : b.texto).trim() || '(aviso sem texto)';\n  if (t.length > 4000) t = t.slice(0, 4000) + '… (cortado)';\n  // \"Precisam de você\" (10): só o código da clínica, para a notificação ir aos aparelhos dela (sem dado do paciente).\n  const cli = /^(CLI-[A-Za-z0-9_-]{1,40}|RX-TESTE-INTERNA)$/.test(String(b.cliente_id || '')) ? String(b.cliente_id) : '';\n  return { json: { categoria: c, texto: t, cliente_id: cli } };\n});"
+        "jsCode": "// Cada workflow manda { categoria, texto }. Categoria desconhecida vai para Sistema.\nconst CATS = [\"vendas\", \"clientes\", \"financeiro\", \"alertas\", \"suporte\", \"painel\", \"sistema\", \"avx\",\n  // #225 (DEC-179, DEC-181): só na Central, nunca no Telegram: entradas da Central (04), falhas (01) e \"Precisa de você\" (10).\n  \"entradas\", \"falhas\", \"painel_chamado\"];\n// \"avx\": contato do site da AVX (workflow 41, DEC-128). Desde o sql/083 (#225), também na Central (assunto AVX), sem Telegram.\nreturn $input.all().map(i => {\n  const b = i.json.body || {};\n  let c = String(b.categoria || '').toLowerCase().trim();\n  if (!CATS.includes(c)) c = 'sistema';\n  let t = String(b.texto == null ? '' : b.texto).trim() || '(aviso sem texto)';\n  if (t.length > 4000) t = t.slice(0, 4000) + '… (cortado)';\n  // \"Precisa de você\" (10): só o código da clínica, para a notificação ir aos aparelhos dela (sem dado do paciente).\n  const cli = /^(CLI-[A-Za-z0-9_-]{1,40}|RX-TESTE-INTERNA)$/.test(String(b.cliente_id || '')) ? String(b.cliente_id) : '';\n  return { json: { categoria: c, texto: t, cliente_id: cli } };\n});"
       }
     },
     {
@@ -49,7 +49,7 @@
         128
       ],
       "parameters": {
-        "content": "## 02 - Avisos (antes: Notificações no Telegram)\n\nDesde o PR 8 da #225 (sql/082 e sql/083, DEC-179 a DEC-181), nada vai ao Telegram. Cada workflow manda `{ categoria, texto }` ao `/notificar`; o 02 grava na central de avisos (com o texto, 90 dias), manda o sinal das notificações aos aparelhos inscritos e, nos urgentes (alertas e falhas), um e-mail ao Jean sem o texto.\n\nO nome do arquivo e do workflow continua \"Notificações no Telegram\" para não mudar o id nem os endereços.",
+        "content": "## 02 - Avisos (até 01/11/2026: \"Notificações no Telegram\")\n\nDesde o PR 8 da #225 (sql/082 e sql/083, DEC-179 a DEC-181), nada vai ao Telegram. Cada workflow manda `{ categoria, texto }` ao `/notificar`; o 02 grava na central de avisos (com o texto, 90 dias), manda o sinal das notificações aos aparelhos inscritos e, nos urgentes (alertas e falhas), um e-mail ao Jean sem o texto.\n\nO workflow e o arquivo passaram a se chamar \"02 - Sistema - Avisos\" em 01/11/2026 (auditoria de fluxo e design, PR 2); o id e os endereços (`/notificar`, `/notificar-github`) não mudaram.",
         "height": 600,
         "width": 420,
         "color": 4
@@ -168,7 +168,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Central RXSync (sql/082, DEC-179): anota categoria, tipo, clínica e o texto (90 dias). Se o banco falhar, o aviso já saiu\n-- (no Telegram, até o PR 8) e o e-mail dos urgentes avisa.\nSELECT rx_central_aviso_gravar($1::text, $2::text, $3::text, $4::text) AS id, $1::text AS categoria, $3::text AS cliente_id;",
+        "query": "-- Central RXSync (sql/082, DEC-179): anota categoria, tipo, clínica e o texto (90 dias). Se o banco falhar, o e-mail dos urgentes\n-- avisa (o Telegram saiu no PR 8 da #225, DEC-184).\nSELECT rx_central_aviso_gravar($1::text, $2::text, $3::text, $4::text) AS id, $1::text AS categoria, $3::text AS cliente_id;",
         "options": {
           "queryReplacement": "={{ [ $json.categoria || '', $json.tipo || '', $json.cliente_id || '', $json.texto || '' ] }}"
         }
@@ -190,7 +190,7 @@
         820
       ],
       "parameters": {
-        "jsCode": "// Token errado no /notificar-github (DEC-106, #95): avisa no Telegram (Alertas) a cada tentativa. O texto que veio\n// no pedido NÃO vai junto (pode ser qualquer coisa); só de onde veio.\nconst r = $('Webhook (GitHub)').first().json;\nconst h = r.headers || {};\nconst ip = String(h['x-forwarded-for'] || h['x-real-ip'] || '?').split(',')[0].trim().slice(0, 60);\nreturn [{ json: { body: { categoria: 'alertas', texto: '⚠️ Aviso do GitHub (/notificar-github) RECUSADO: token errado ou ausente.\\nDe onde veio: ' + ip + '\\nSe não foi o GitHub, o token pode ter vazado (troca no README, \"Trocar o DEPLOY_TOKEN\").' } } }];"
+        "jsCode": "// Token errado no /notificar-github (DEC-106, #95): avisa em Central › Avisos (Alertas) a cada tentativa. O texto que veio\n// no pedido NÃO vai junto (pode ser qualquer coisa); só de onde veio.\nconst r = $('Webhook (GitHub)').first().json;\nconst h = r.headers || {};\nconst ip = String(h['x-forwarded-for'] || h['x-real-ip'] || '?').split(',')[0].trim().slice(0, 60);\nreturn [{ json: { body: { categoria: 'alertas', texto: '⚠️ Aviso do GitHub (/notificar-github) RECUSADO: token errado ou ausente.\\nDe onde veio: ' + ip + '\\nSe não foi o GitHub, o token pode ter vazado (troca no README, \"Trocar o DEPLOY_TOKEN\").' } } }];"
       }
     },
     {
