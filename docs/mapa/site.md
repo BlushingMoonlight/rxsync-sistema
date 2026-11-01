@@ -193,8 +193,8 @@ Conferida contra a P7, a P8, a P9 e a P6 no celular (relatório em
 depois em `docs/front/fotos/landing-390-*.png`).
 
 - **Primeira tela:** uma chamada só ("Testar 7 dias grátis, sem cartão") e o link para a demonstração; o "Começar
-  grátis" do alto só aparece no celular depois que o botão do título sai da tela; o celular ilustrativo só a partir do
-  tablet. O aviso de cookies (`assets/css/consentimento.css`, o site todo) é mais baixo no celular, com o mesmo texto.
+  grátis" do alto só aparece no celular depois que o botão do título sai da tela. Desde a DEC-174 (31/10/2026), o celular
+  ilustrativo aparece também no celular, abaixo dos botões. O aviso de cookies (`assets/css/consentimento.css`, o site todo) é mais baixo no celular, com o mesmo texto.
 - **Ordem:** topo, faixa de confiança (24 h, passagem para a equipe, LGPD, só o administrativo), teste da assistente,
   problema, calculadora, como funciona, o que ela faz, para você, equipe no controle, segurança, planos, dúvidas e a
   chamada final. Os depoimentos continuam escondidos (DEC-167: quando houver, sóbrios, sobre agenda e tempo da equipe, sem resultado clínico, com autorização por escrito, primeiro de secretária ou gestora).
@@ -213,6 +213,25 @@ depois em `docs/front/fotos/landing-390-*.png`).
 - **Peso:** nenhuma letra acima de 600; a página baixa 123 KB comprimidos (eram 157) e carrega em 1,7 s num 4G lento.
 - **Medir:** o Google Analytics só conta quem aceita os cookies; os testes criados estão completos na Central
   (Análise › Crescimento). Ligar a visita ao teste e o teste A/B ficam na #203.
+
+### Página inicial depois dos testes do Jean (31/10/2026, DEC-174 e DEC-175)
+
+Itens 1 a 12 da #225 (`rxsync` #103; fotos em `docs/planos/fotos/etapa1-*.png`):
+- o rótulo do topo sem pílula; todo botão com o texto e a seta centrados, também em duas linhas (o `site_celular.mjs`
+  confere em 360, 390 e 430 px); o "Começar grátis" do topo numa linha; o menu do celular diz "Entrar no painel";
+- **sem a barra fixa de baixo**;
+- o celular com a conversa abaixo dos botões no celular (440 px de altura, sem os cartões flutuantes), a conversa em
+  menos de 3 s com "digitando…" antes de cada resposta;
+- o topo com a digitação da parte verde do título e a grade de pontos que reage ao dedo ou ao mouse (`canvas`, só
+  quando o topo está na tela; nada com "reduzir movimento");
+- "Para você" centrado no celular e no iPad em pé; a lista embaixo dos planos alinhada à esquerda, uma frase por linha;
+- a calculadora sem a frase da implantação;
+- o botão do chat igual ao do Chatwoot (`assets/consentimento.js` e `assets/css/consentimento.css`): 64 px, o balão
+  cheio, a cor `#0A5148` (a mesma do widget no Chatwoot, passo M1), um ponto discreto e o balão "Dúvidas? Fale com a
+  gente" uma vez por visita (`sessionStorage`); o `sdk.js` é baixado sem rodar e sem cookie com a página parada
+  (`requestIdleCallback`, só na página inicial, que tem o chat dentro) e o chat começa a carregar no `pointerdown`;
+- o rodapé da página inicial e dos guias e os dados estruturados mostram "RXSync Tecnologia e Automação em Saúde — CNPJ
+  52.970.673/0001-78" (sem o `legalName`). A Política v20 e os Termos v8 seguem na etapa 5 (DEC-175).
 
 ## Guias (DEC-172): como um guia nasce
 
