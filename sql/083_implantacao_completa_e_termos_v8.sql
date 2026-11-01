@@ -125,7 +125,7 @@ CREATE OR REPLACE FUNCTION rx_prosp_regras_fixas(camp jsonb) RETURNS text LANGUA
     || rx_preco_oficial('gestao', 'anual', 'avista') || ' à vista). Enterprise: sob consulta (passe para uma pessoa).'
     -- sql/049: a implantação e o teste grátis (DEC-110)
     -- sql/083 (DEC-182): a Implantação completa é opcional, nos dois planos
-    || E'\n- Implantação completa (opcional, nos planos mensal e anual): R$ ' || rx_taxa_implantacao() || ', uma vez só. Fazemos as perguntas, configuramos a assistente com o médico, conectamos o WhatsApp e damos 1 ano de suporte no WhatsApp para mudanças na configuração. Sem ela, a própria clínica configura pelo formulário e pelo painel. No teste grátis, só é cobrada se o cliente continuar.'
+    || E'\n- Implantação completa (opcional, nos planos mensal e anual): R$ ' || rx_taxa_implantacao() || ', uma vez só. Fazemos as perguntas, configuramos a assistente com o médico, conectamos o WhatsApp e damos 1 ano de suporte no WhatsApp para mudanças na configuração. Sem ela, a própria clínica configura pelo formulário e pelo painel. No teste grátis, só é cobrada se o cliente continuar. O plano anual tem permanência de 12 meses.'
     || E'\n- Teste grátis: 7 dias, sem cartão, contados a partir do dia em que a assistente entra no ar no WhatsApp do cliente. Nada é cobrado sem o cliente confirmar.'
     || E'\n- Link: só o link de contratação que vem nos dados do contato. Nenhum outro link.'
     || E'\n- Nunca diga: ' || (SELECT string_agg(x, '; ') FROM jsonb_array_elements_text(COALESCE(camp #> '{ia,nunca_dizer}', '[]')) x) || '.'

@@ -61,7 +61,7 @@
   "mostrar_corpo_http": true,
   "_espera": [
     "O Asaas NÃO cancelou a assinatura (código 500)",
-    "Há uma taxa de implantação no Asaas (pay_taxa)",
+    "Há uma cobrança da Implantação completa no Asaas (pay_taxa)",
     "\"status\":\"Cancelado\",\"asaas_cancelar_falta\":\"2026-10-20\""
   ],
   "_depois_sql": "SELECT status, asaas_cancelar_falta FROM cadastro WHERE cliente_id = 'CLI-K'"
