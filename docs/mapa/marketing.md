@@ -134,6 +134,16 @@ flowchart LR
 | 53 | `prosp_contatos` | A limpeza apaga o contato que nunca virou lead 90 dias depois de encontrado (sai de todos os públicos). |
 | banco | Central | `prosp_publicos` e `prosp_publico`: tamanho, disponíveis, em conjuntos, tirados, quantos expiram em 7 dias, conjuntos que usam, créditos do mês. Telefone só com os 4 últimos dígitos. |
 
+**Quantos negócios uma busca traz (conferido em 01/11/2026, [pedidos do Jean](../auditorias/2026-11-01-pedidos-do-jean.md), A2):**
+- cada página da SerpAPI traz até 20 negócios e gasta 1 crédito; o limite é o menor entre "Páginas por busca" (padrão 3),
+  "Créditos por busca" (padrão 10) e a trava `paginas_max` (6): no máximo 120 por termo e lugar;
+- a página seguinte só é pedida se a anterior veio **cheia** (20 brutos, `rx_prosp_busca_gravar`). Com 19 ou menos, a
+  busca termina ali, mesmo com páginas sobrando (o que acontece com zoom alto);
+- o zoom só vale com coordenadas preenchidas (sem elas, o `ll` vai vazio e o lugar vai no `q`);
+- os filtros padrão do público (`rx_prosp_padrao('publico')`) descartam telefone fixo (a não ser com `wa.me` no site),
+  sem nota, nota fora de 4,0 a 5,0 e menos de 10 avaliações, entre outros. O descartado só é contado; a contagem de
+  cada busca aparece em Prospecção › Buscas.
+
 Situação de cada contato num público (`rx_prosp_contato_situacao`, nesta ordem): bloqueado para sempre ("não contatar",
 cliente, demonstração, órgão público), tirado, em conjunto (já é lead), abordado (há menos de 60 dias), disponível.
 
@@ -348,7 +358,9 @@ e depois o sinal de vida só no banco (a página mostra desde o `rxsync` #48, DE
 8. **Formato dos eventos da Evolution e do SerpAPI a conferir no primeiro uso real.** O **Reduzir evento** do 52 lê os
     campos da Evolution v2 (`key.remoteJid`, `remoteJidAlt`/`senderPn` para o "@lid", `keyId` e `status` na entrega) e o
     50 lê `local_results` do SerpAPI (paginação por `start` de 20 em 20). Se algum nome vier diferente, o lead não casa
-    (fica de fora, nada vaza) e o ajuste é no nó Code.
+    (fica de fora, nada vaza) e o ajuste é no nó Code. A paginação para quando a página vem com menos de 20 (achado PJ-13
+    da [auditoria de 01/11/2026](../auditorias/2026-11-01-pedidos-do-jean.md); a correção usa o
+    `serpapi_pagination.next`, a conferir no primeiro uso real).
 9. **Feriado municipal não conta.** `rx_prosp_dia_util` usa só os nacionais (o lead não tem o código IBGE da cidade).
 10. **Só um anúncio ativo = sem comparação.** O vencedor (DEC-082) só aparece com dois ou mais anúncios ativos no conjunto.
 11. **Revisão jurídica não feita** (DEC-083). A Política v10 e o teste de balanceamento foram publicados e assinados sem
