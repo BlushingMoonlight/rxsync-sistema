@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-179**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-182**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -150,14 +150,14 @@ correspondente.
 | **Central RXSync** | | | |
 | [DEC-053](#dec-053) | Central RXSync: o que é, o que fica fora, fases e prazos | vigente | — |
 | [DEC-054](#dec-054) | Entrada na Central: senha + código do app Senhas, primeiro acesso pelo Telegram | substituída por DEC-062 | — |
-| [DEC-055](#dec-055) | Avisos na Central sem o texto | vigente | — |
+| [DEC-055](#dec-055) | Avisos na Central sem o texto | substituída por DEC-179 | — |
 | [DEC-056](#dec-056) | Falhas na Central sem a mensagem de erro; o 01 aceita falha no gatilho | vigente | — |
 | [DEC-057](#dec-057) | Agregados de pacientes desligados até a análise jurídica | vigente | — |
 | [DEC-058](#dec-058) | Bloqueio por tentativas erradas na Central | vigente | — |
-| [DEC-059](#dec-059) | Aviso de toda entrada na Central no Telegram | vigente | — |
+| [DEC-059](#dec-059) | Aviso de toda entrada na Central no Telegram | vigente (o Telegram sai: DEC-180) | — |
 | [DEC-060](#dec-060) | Coleta da Central sem credencial nova (GitHub pela Action, WhatsApp pelo 05) | vigente | — |
 | [DEC-061](#dec-061) | Pedido de demonstração: Telegram sem dados; o 41 não guarda execuções que dão certo | vigente (completada pela DEC-129: o 02 também) | — |
-| [DEC-062](#dec-062) | Entrada na Central simplificada: e-mail + senha + código no Telegram particular | vigente | — |
+| [DEC-062](#dec-062) | Entrada na Central simplificada: e-mail + senha + código no Telegram particular | substituída por DEC-180 | — |
 | [DEC-063](#dec-063) | Recursos por clínica: o plano + liberações (rx_recursos); Enterprise não se libera | vigente (completada pela DEC-102 e pela DEC-166: o teste grátis libera o Gestão) | — |
 | [DEC-102](#dec-102) | Plano numa regra só (rx_plano): vazio ou desconhecido é Essencial; descer desliga os botões do Gestão | vigente | #75 |
 | [DEC-064](#dec-064) | Plano e cobrança pela Central: fila do Asaas, foto diária, preço especial com combinado | vigente | — |
@@ -213,6 +213,9 @@ correspondente.
 | [DEC-176](#dec-176) | Grupos, status e canais do WhatsApp nunca são atendidos: na conexão (Evolution) e no atendimento (10 e 52) | vigente | #224 |
 | [DEC-177](#dec-177) | Onboarding em listas (tipos com duração e valor, formas de pagamento, convênios); o painel fica pronto no fim do onboarding; médicos e tipos criados no Gestão e no teste | vigente | #225 |
 | [DEC-178](#dec-178) | Tour guiado do painel por pessoa (guardado no servidor) e arquivos à parte no painel (tour, app e service worker) em vez de subir o limite de 400 KB | vigente | #225 |
+| [DEC-179](#dec-179) | Central de avisos com o texto (90 dias), e-mail dos urgentes e categorias que nunca vão ao Telegram (entradas, falhas, Precisam de você); substitui a DEC-055 | vigente | #225 |
+| [DEC-180](#dec-180) | Entrada da Central pelo app autenticador (TOTP no banco, app Senhas do iPad) e 10 códigos de recuperação; o código pelo Telegram só até a ativação; substitui a DEC-062 | vigente | #225 |
+| [DEC-181](#dec-181) | Notificações no aparelho sem conteúdo (VAPID em JavaScript puro no 02, sem Web Crypto): Central (assuntos escolhidos) e painel (só "Precisam de você") | vigente | #225 |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -1289,7 +1292,7 @@ Onde foi parar cada código usado antes deste registro.
 - **Por quê:** avisos do 10 e do 12 levam nome e telefone de paciente (o 12 já na primeira linha) e o 41 leva o corpo do
   e-mail. Na Central, "houve falha no aviso de urgência da clínica X" basta.
 - **Descartado:** guardar o texto ou a primeira linha; mudar os 52 nós "Notificar" para mandarem o tipo.
-- **Situação:** vigente.
+- **Situação:** substituída por DEC-179 (31/10/2026).
 - **Código antigo:** —
 - **Origem:** plano da Central (decisão 5); segunda pesquisa, 14/10/2026.
 - **Mapa:** [central](mapa/central.md), [sistema](mapa/sistema.md)
@@ -1422,7 +1425,7 @@ Onde foi parar cada código usado antes deste registro.
   ficar guardado nas execuções do n8n.
 - **Descartado:** código por e-mail pelo Resend (na prática chegaria pelo Telegram, passando pelo 41 e pelo 02, que
   guarda execuções); manter o app Senhas; pedir o código também para ligar chaves; troca de senha só por SQL num PR.
-- **Situação:** vigente. Em 15/10/2026, a DEC-066 substituiu o item "ligar ou desligar uma chave: digitar CONFIRMAR":
+- **Situação:** substituída por DEC-180 (31/10/2026); o código pelo Telegram vale só até a ativação do app autenticador.
   a chave muda num toque (com registro, aviso no Telegram e "Desfazer"). O resto da entrada não muda. Em 17/10/2026, a DEC-095
   acrescentou a entrada pelo Face ID (passkey), ativada depois de uma entrada com senha + código.
 - **Código antigo:** —
@@ -4287,6 +4290,80 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** #225.
 - **Mapa:** [painel-novo](mapa/painel-novo.md), [clientes](mapa/clientes.md), [banco](mapa/banco.md)
+
+
+### DEC-179
+**Central de avisos com o texto e e-mail dos urgentes**
+- **Data:** 31/10/2026.
+- **Decisão:**
+  - o 02 grava na Central o **texto** do aviso (o mesmo que ia ao Telegram), além da categoria, do tipo e da clínica
+    (`central_avisos.texto`, `sql/082`). Números longos (telefone, CPF) ficam só com os 4 últimos dígitos. Guardado 90
+    dias (o 03 já apaga `central_avisos` em 90 dias) ou até o Jean apagar. O "lido" fica em `lido_em`;
+  - a tela Avisos da Central (PR 7) mostra o texto, os não lidos, a busca, "Marcar todos como lidos", "Apagar" e "Apagar
+    os lidos" (nível 2), pelas ações da `rx_central_extra`. A leitura da IA da Central (`avisos`) continua sem o texto;
+  - categorias novas que **nunca** vão ao Telegram: `entradas` (avisos de entrada e de segurança do 04, que também
+    continuam no Telegram até o PR 8), `falhas` (01, sem a mensagem de erro, DEC-056) e `painel_chamado` ("Precisam de
+    você", do 10, só para a notificação do painel);
+  - **reserva por e-mail, só dos urgentes:** `alertas` e `falhas` também saem por e-mail (Resend) para o e-mail do Jean
+    guardado no banco (`central_acesso.usuario`), só com o assunto, a clínica (código) e o link para Avisos, sem o texto;
+  - o 01 nunca avisa ao 02 uma falha do próprio 02 (não entra em laço).
+- **Por quê:** testes do Jean de 31/10/2026 (#225, item 26; D10): tirar o Telegram de tudo, com os avisos organizados
+  na Central. O texto já ia para um servidor de terceiro (Telegram); no banco da RXSync, com a Central fechada por senha e
+  código, fica mais protegido.
+- **Descartado:** continuar sem o texto (DEC-055): sem ele, a Central não substitui o Telegram.
+- **Situação:** vigente. Substitui a DEC-055.
+- **Código antigo:** —
+- **Origem:** #225.
+- **Mapa:** [central](mapa/central.md), [sistema](mapa/sistema.md)
+
+
+### DEC-180
+**Entrada da Central pelo app autenticador**
+- **Data:** 31/10/2026.
+- **Decisão:**
+  - a entrada continua e-mail + senha + código de 6 dígitos, mas o código passa a vir do **app autenticador** (o app
+    Senhas do iPad, iPadOS 17 ou mais novo, ou outro), conferido **no banco**: RFC 6238 (HMAC-SHA1 do `pgcrypto`, passos de
+    30 s, um antes e um depois, o mesmo nunca duas vezes, `ultimo_passo_totp`). O segredo é sorteado no banco
+    (`gen_random_bytes`) e guardado cifrado (`pgp_sym_encrypt`, chave `central_totp_chave` da `config_segredos`);
+  - ativação em Mais › Segurança: a senha, o QR (link `otpauth`) ou o segredo para digitar, e o primeiro código; na
+    ativação, **10 códigos de recuperação** de uso único (só o bcrypt fica no banco), mostrados uma vez; "Gerar códigos
+    novos" pede a senha;
+  - "Esqueci a senha" também pede o código do app (ou um de recuperação);
+  - **transição:** enquanto o app não for ativado, o código continua indo pelo Telegram (como na DEC-062); depois da
+    ativação, o banco nunca mais sorteia código para o Telegram. O PR 8 tira o Telegram de vez (parada 1);
+  - "Lembrar este aparelho" (DEC-109), o bloqueio por tentativas (DEC-058) e o nível 3 continuam iguais.
+- **Por quê:** testes do Jean de 31/10/2026 (#225, item 26; D11): nada mais pelo Telegram.
+- **Descartado:** código por e-mail (um e-mail invadido abriria a Central); a volta do Face ID (DEC-109).
+- **Situação:** vigente. Substitui a DEC-062 (a parte do código pelo Telegram) e a parte de Telegram da DEC-059 (os avisos
+  de entrada vão à Central, assunto "entradas"). Os Termos (Anexo II, item 7) mudam na v8 (PR 9).
+- **Código antigo:** —
+- **Origem:** #225.
+- **Mapa:** [central](mapa/central.md)
+
+
+### DEC-181
+**Notificações no aparelho, sem conteúdo**
+- **Data:** 31/10/2026.
+- **Decisão:**
+  - Web Push no app instalado (no iPad, iPadOS 16.4 ou mais novo, pelo ícone da Tela de Início): o servidor manda só o
+    **sinal, vazio** (nada para cifrar); o service worker pergunta o que há de novo (`push_resumo`, só números, com a
+    chave da inscrição, nunca a sessão) e mostra a notificação ("Clientes: 1 aviso novo"; no painel, "Um paciente precisa
+    de você"). Se a pergunta falhar, mostra uma frase geral;
+  - a assinatura VAPID (ES256) é feita no nó "Mandar notificações" do 02 em **JavaScript puro** (P-256, SHA-256, HMAC e o
+    k determinístico da RFC 6979, com BigInt), sem `require` e sem Web Crypto (que o n8n do servidor não tem, DEC-108). O
+    teste `scripts/vapid_teste.mjs` confere a chave pública e a assinatura com o `crypto` do Node;
+  - a chave privada é sorteada uma vez pelo banco (`config_segredos`, `push_vapid_privada`); a pública é calculada pelo 02
+    (rotina de hora em hora) e guardada na `central_config` (`push_vapid_publica`);
+  - só endereços dos serviços conhecidos (Apple, Google, Mozilla, Microsoft), conferidos no banco e no 02; 404/410 e 5
+    falhas seguidas apagam a inscrição;
+  - Central: o Jean escolhe os assuntos em Mais › Segurança; painel: só "Precisam de você" (decisão D12), por pessoa, em
+    Conta.
+- **Por quê:** testes do Jean de 31/10/2026 (#225, itens 27 e 28): avisos no iPad sem Telegram, sem serviço novo.
+- **Descartado:** mensagem cifrada (precisa do Web Crypto ou de um pacote no n8n); um serviço de notificação de fora.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** #225.
+- **Mapa:** [central](mapa/central.md), [sistema](mapa/sistema.md), [painel-novo](mapa/painel-novo.md)
 
 ---
 

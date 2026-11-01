@@ -103,7 +103,8 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      }
+      },
+      "executeOnce": false
     },
     {
       "id": "be58f8fa-1050-4ad2-a710-547bcefaa9a0",
@@ -144,6 +145,79 @@
       ],
       "parameters": {
         "jsCode": "// N-60: o aviso de falha leva o workflow, o nó e só o TIPO do erro (com o código HTTP, se houver), nunca a mensagem crua\n// do n8n: um erro do banco ou de uma API pode trazer telefone, e-mail ou o corpo da resposta. A mensagem só vai quando o\n// erro é um \"Parar com erro\" escrito por nós, e mesmo assim com números longos e e-mails mascarados.\n// Nunca falha: se algo der errado aqui, sai um aviso curto (esta é a última linha de defesa dos avisos).\nconst j = $input.first().json || {};\nlet texto;\ntry {\n  const ex = j.execution || {}, e = ex.error || (j.trigger || {}).error || {};\n  const limpo = s => String(s == null ? '' : s).replace(/[^\\s@]+@[^\\s@]+\\.[^\\s@]+/g, '[e-mail]').replace(/\\d[\\d\\s().\\/-]{2,}\\d/g, '••••');\n  const tipo = [String(e.name || '').replace(/[^A-Za-z0-9 ]/g, '').slice(0, 40) || 'erro',\n    /^\\d{3}$/.test(String(e.httpCode || '')) ? 'HTTP ' + e.httpCode : ''].filter(Boolean).join(' · ');\n  const nosso = ((e.node || {}).type || '') === 'n8n-nodes-base.stopAndError';\n  texto = '🔴 Falha no n8n\\n\\nWorkflow: ' + String((j.workflow || {}).name || '?').slice(0, 80) + '\\nNó: '\n    + String(ex.lastNodeExecuted || '(gatilho do workflow)').slice(0, 80) + '\\nErro: ' + tipo\n    + (nosso && e.message ? '\\nDetalhe: ' + limpo(e.message).slice(0, 200) : '') + '\\n\\n' + String(ex.url || '').slice(0, 300);\n} catch (err) {\n  texto = '🔴 Falha no n8n (não consegui montar os detalhes)';\n}\nreturn [{ json: { texto } }];"
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0401a101-b3ab-49d9-b706-f22255adceb1",
+              "leftValue": "={{ !/^02 - /.test(String(($('Falha em workflow').first().json.workflow || {}).name || '')) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "9a650790-8702-4796-8755-2d0fe6ae198c",
+      "name": "A falha não é do 02?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        0
+      ]
+    },
+    {
+      "id": "a0160159-9d15-48e3-b5d1-1f75ad960706",
+      "name": "Notificar (falha na Central)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1340,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "falhas"
+            },
+            {
+              "name": "texto",
+              "value": "={{ '⚠️ Falha no workflow ' + String(($('Falha em workflow').first().json.workflow || {}).name || '?') + ' (nó ' + String(($('Falha em workflow').first().json.execution || {}).lastNodeExecuted || '?') + ', execução ' + String(($('Falha em workflow').first().json.execution || {}).id || '?') + '). Sem a mensagem de erro (DEC-056).' }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
       }
     }
   ],
@@ -215,6 +289,29 @@
             "index": 0
           }
         ]
+      ]
+    },
+    "Gravar falha (central)": {
+      "main": [
+        [
+          {
+            "node": "A falha não é do 02?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A falha não é do 02?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (falha na Central)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
       ]
     }
   },

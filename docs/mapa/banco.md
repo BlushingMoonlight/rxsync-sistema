@@ -335,6 +335,14 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `prosp_ajustes` | Teto geral de créditos do SerpAPI no mês (`creditos_mes_total`, 300 no começo) | 036 | 04 (nível 2) | 50 (`rx_prosp_busca_proxima`), 04 | — |
 | `prosp_sinais` | Sinal de vida do 52 (rodada de 15 minutos) e do 53 (rotina do dia): sem sinal recente, o disparo para (DEC-083) | 034 | 52, 53 | 51 (`rx_prosp_disparo_liberado`), 04 (tela inicial) | — (duas linhas, atualizadas) |
 
+### Tabelas novas do sql/082 (#225)
+
+| Tabela | O que guarda | Quem grava | Quem lê |
+|---|---|---|---|
+| `central_push` | Os aparelhos da Central com notificação ligada: o endereço do serviço, o SHA-256 da chave da inscrição, os assuntos (DEC-181, `sql/082`) | 04 (inscrever), 02 (anotar) | 02, 04 |
+| `painel_push` | Os aparelhos do painel com notificação de "Precisam de você" (DEC-181, `sql/082`); sai com a pessoa | 29 | 02, 29 |
+| `central_recuperacao` | Os 10 códigos de recuperação da Central, só o bcrypt (DEC-180, `sql/082`) | 04 | 04 |
+
 ## 9. Funções
 
 | Função | O que faz | Criada em | Quem chama |
@@ -358,6 +366,11 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `rx_onboarding_preparar` | Fim do onboarding (#225, itens 18 e 21): cria o token do painel e o dono (a clínica já pode criar a senha) e, com a Agenda por médico liberada (`rx_recursos`), os médicos de "Quem atende" e os tipos de consulta das listas, sem repetir (DEC-177) | 081 | 22 |
 | `rx_painel_tour` | O tour do painel por pessoa (`tour_ler`, `tour_marcar`; `painel_usuarios.tour`, DEC-178) | 081 | 29 |
 | `rx_painel_acao_nivel` (cópia do 078) | As ações `tour_ler` e `tour_marcar`, para todos | 081 | 24, 29 |
+| `rx_central_aviso_gravar` (4 argumentos), `rx_central_extra` | O aviso com o texto (DEC-179) e as ações novas da Central: avisos, app autenticador e notificações | 082 | 02, 04 |
+| `rx_totp_codigo`, `rx_base32`, `rx_central_totp_ok`, `rx_central_totp_ativo`, `rx_central_totp_cifrar`, `rx_central_totp_abrir`, `rx_central_recuperacao_usar` | O código do app autenticador conferido no banco (RFC 6238) e os códigos de recuperação (DEC-180) | 082 | 04 |
+| `rx_central_novo_codigo`, `rx_central_codigo_conferir`, `rx_central_msg_codigo` (cópias do 028), `rx_central_preparar` (cópia do 059) | Com o app ativado, o desafio é do app; nada vai ao Telegram | 082 | 04 |
+| `rx_push_destinos`, `rx_push_anotar`, `rx_push_publica_gravar`, `rx_push_endpoint_ok`, `rx_painel_push` | As notificações no aparelho, sem conteúdo (DEC-181) | 082 | 02, 04, 29 |
+| `rx_painel_acao_nivel` (cópia do 081) | `push_chave`, `push_inscrever`, `push_sair` e `push_resumo`, para todos | 082 | 24, 29 |
 | `rx_faq_painel`, `rx_faq_salvar` e `rx_painel_acao_nivel` (cópia do 075) | As perguntas frequentes pelo painel (S2): ler as da clínica (marcador `onb-<clínica>-`) e contar as antigas; gravar a lista inteira com os limites (20; 200 e 800 letras), pela `rx_tabela_atualizar` e a `rx_tabela_inserir`; as ações `faq_listar` e `faq_salvar` para todos | 076 | 24 |
 | `rx_agenda_cancelamento_desfazer`, `rx_painel_acao_nivel` (cópia do 060) | Desfazer o cancelamento de uma consulta: só da clínica, sem bloqueio nem Reservio, no futuro, com o horário livre e sem a vaga oferecida; lembretes e pagamento como estavam (S13, DEC-170); as ações `agenda_visto_desfazer` e `agenda_cancelar_desfazer` para todos | 066 | 24 |
 | `rx_chamado_registrar`, `rx_chamados_painel`, `rx_chamado_resolver`, `rx_painel_acao_nivel` e `rx_limpeza_prazos` (cópias) | "Precisam de você" (S3, DEC-171): gravar ou atualizar o chamado aberto da conversa (nunca dá erro), listar os abertos das últimas 48 horas e resolver; as ações `agenda_chamados` e `agenda_chamado_resolver` para todos; os chamados na limpeza do dia | 067 | 10, 24, 03 |

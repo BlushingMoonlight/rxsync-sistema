@@ -558,7 +558,8 @@ Já é a **#224** (P1), conferida em 29/10/2026. Resumo:
 
     No Chrome do Android e do computador, "Instalar" chama o aviso do próprio navegador.
   - **notificações no painel (decidido: D12):** só para "Precisam de você" (paciente pediu uma pessoa ou teve urgência),
-    por pessoa, ligadas em Conta (linha nova "Notificações neste aparelho"). O workflow 10, quando cria o chamado, chama
+    por pessoa, ligadas pelo cartão de Hoje no app instalado ("Ativar notificações"; conferido no PR 7: o cartão aparece só
+    até ligar, e desligar é em Ajustes do aparelho › Notificações › RXSync, sem uma linha a mais em Conta). O workflow 10, quando cria o chamado, chama
     o 02 (`/notificar`, assunto `painel_chamado`, só o código da clínica), que manda o sinal vazio às inscrições daquela
     clínica (`painel_push`); o service worker do painel pergunta ao 29 (`push_resumo`) e mostra "Um paciente precisa de
     você" (sem dado de paciente).
@@ -587,7 +588,7 @@ etapa tem PR nos dois repositórios, o do servidor (`rxsync-sistema`) entra prim
 | **6** | `rxsync-sistema` | 26, 27, 28 (servidor) | Avisos com texto na Central, e-mail dos urgentes, entrada pelo app autenticador (o Telegram fica até a ativação), notificações sem conteúdo (VAPID em JavaScript puro), "Precisam de você" no painel | 01, 02, 03, 04, 10, 12, 29, 41, 53, 54; `sql/082` | Actions verde |
 | **7** | `rxsync` | 26, 27, 28, 24 (Central) | Central: Avisos nova, Mais › Segurança (app autenticador, códigos de recuperação, notificações), cartão "Como instalar"; painel: instalar e notificações (arquivos à parte), `sw.js`, CSP | — | Parada 1 (abaixo) |
 | **8** | `rxsync-sistema` | 13, 14, 15, fim do Telegram | Implantação completa opcional, consentimento de e-mails, "Pagamento confirmado" com a chave de uso único, Termos v8 (chave `termos_v8` e o e-mail de 30 dias), **sai o Telegram dos 01, 02 e 04** | 01, 02, 04, 20, 21, 24, 25, 30, 31; prospecção pelo SQL; `sql/083` | **Só depois da parada 1** (M6, e-mail dos urgentes, M7). Actions verde |
-| **9** | `rxsync` | 13, 14, 15, 12 (documentos) | `index.html` (planos e Dúvidas), `contratar.html` (duas caixas, "Pagamento confirmado"), Termos v8, Política v20 (sem o nome, sem o Telegram, novidades), painel (Plano e pagamento, Termos v8), Central (ficha), `precos_oficiais.json` | — | Contratar no sandbox com e sem a Implantação completa e os e-mails; pagar e ver "Pagamento confirmado"; depois, M8 e M5 |
+| **9** | `rxsync` | 13, 14, 15, 12 (documentos) | `index.html` (planos e Dúvidas), `contratar.html` (duas caixas, "Pagamento confirmado"), Termos v8, Política v20 (sem o nome, sem o Telegram, novidades), painel (Plano e pagamento, Termos v8), Central (ficha; os textos que ainda dizem "Telegram": entrada, Ajustes, Segurança, Avisos de antes), `precos_oficiais.json` | — | Contratar no sandbox com e sem a Implantação completa e os e-mails; pagar e ver "Pagamento confirmado"; depois, M8 e M5 |
 | **10** | `rxsync` | 23 | Tour (arquivo à parte, textos escritos pelo Claude e conferidos pelo revisor), "Rever o tour" em Conta | — | Abrir cada tela pela primeira vez, "Ver depois", "Pular" e "Rever o tour" |
 | **11** | `rxsync-sistema` | 16 | `asaas_ambiente = producao`, limpeza das colunas `asaas_*` das clínicas de teste, o passo da nota fiscal (desligada até o código do contador); fecha a #225, a #224 e a #66 | 30 (nota fiscal, desligada); `sql/084` | **Só depois da parada 2** (M3). Teste real (passo 6 do item 16) |
 

@@ -6,7 +6,7 @@ const nomes = new Map(); const lidos = [];
 const AsyncFunction = (async () => {}).constructor;
 // Corpo da última versão de uma função do banco (o SQL de número mais alto que a cria).
 const ultimaFuncao = nome => { let t = ''; for (const x of (fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}_.*\.sql$/.test(x)).sort() : []))
-  for (const m of fs.readFileSync(path.join('sql', x), 'utf8').matchAll(new RegExp('FUNCTION ' + nome + '\\([\\s\\S]*?\\$\\$([\\s\\S]*?)\\$\\$', 'g'))) t = m[1]; return t; };
+  for (const m of fs.readFileSync(path.join('sql', x), 'utf8').matchAll(new RegExp('REPLACE FUNCTION ' + nome + '\\([\\s\\S]*?\\$\\$([\\s\\S]*?)\\$\\$', 'g'))) t = m[1]; return t; };
 // Demonstração por link (DEC-125): o aviso do Telegram leva a clínica e o DEM-N, nunca o médico nem o código; o site recebe
 // só o que aparece na tela (nunca a anotação, a mensagem, o lead nem o uso).
 {
@@ -119,8 +119,8 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     const cod = n('Porteiro').parameters?.jsCode || '';
     if (!/k\.startsWith\('_'\)\) delete dados\[k\]/.test(cod)) erro(`${f}: o Porteiro precisa apagar as chaves de "dados" que começam com "_" (só o 29 põe o navegador do aceite)`);
     const lista = nome => ((cod.match(new RegExp('const ' + nome + ' = \\[([^\\]]*)\\]')) || [])[1] || '').match(/'[a-z_]+'/g) || [];
-    const sql = ['rx_painel_preparar', 'rx_painel', 'rx_painel_tour'].map(ultimaFuncao).join('\n');
-    for (const a of [...lista('MANDA_CODIGO'), ...lista('DIRETAS')]) if (!sql.includes(a)) erro(`${f}: a ação ${a} do Porteiro não é tratada pela rx_painel_preparar, pela rx_painel nem pela rx_painel_tour (sql/081)`);
+    const sql = ['rx_painel_preparar', 'rx_painel', 'rx_painel_tour', 'rx_painel_push'].map(ultimaFuncao).join('\n');
+    for (const a of [...lista('MANDA_CODIGO'), ...lista('DIRETAS')]) if (!sql.includes(a)) erro(`${f}: a ação ${a} do Porteiro não é tratada pela rx_painel_preparar, pela rx_painel, pela rx_painel_tour (sql/081) nem pela rx_painel_push (sql/082)`);
     if (!lista('MANDA_CODIGO').length || !lista('DIRETAS').length) erro(`${f}: o Porteiro do 29 precisa das listas MANDA_CODIGO e DIRETAS`);
   }
   // Equipe no painel (DEC-115, sql/051): toda ação do painel nos workflows 12, 23, 24, 29 (com sessão) e 32 está na lista
@@ -399,7 +399,9 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   // Telegram ou "Notificar ...") e precisa "continuar se falhar": gravar no banco nunca pode impedir o aviso.
   const centrais = w.nodes.filter(n => /^(Gravar|Resumir) .*\(central\)$/.test(n.name));
   if (centrais.length) {
-    const ehAviso = n => /telegram/i.test(n.type) || /^Notificar/.test(n.name);
+    // sql/082 (DEC-179): no 02, o "Vai ao Telegram?" manda direto à Central as categorias que nunca foram ao Telegram
+    // (entradas, falhas, painel_chamado); as outras continuam passando pelo Telegram antes.
+    const ehAviso = n => /telegram/i.test(n.type) || /^Notificar/.test(n.name) || n.name === 'Vai ao Telegram?';
     const porNome = Object.fromEntries(w.nodes.map(n => [n.name, n]));
     const fila = w.nodes.filter(n => /Trigger$|\.webhook$/.test(n.type)).map(n => n.name); const visto = new Set(fila);
     while (fila.length) {
@@ -454,7 +456,7 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     const mandaCodigo = lista('MANDA_CODIGO'), diretas = lista('DIRETAS');
     if (!mandaCodigo.size || !diretas.size) erro(`${f}: não achei as listas MANDA_CODIGO e DIRETAS no nó "Porteiro"`);
     const sqls = fs.readdirSync('sql').filter(x => /^\d{3}_.*\.sql$/.test(x)).sort().map(x => fs.readFileSync(path.join('sql', x), 'utf8'));
-    const corpo = nome => { let ultimo = ''; for (const t of sqls) { const i = t.lastIndexOf(`FUNCTION ${nome}(`); if (i >= 0) ultimo = t.slice(i, t.indexOf('$$;', t.indexOf('$$', i) + 2)); } return ultimo; };
+    const corpo = nome => { let ultimo = ''; for (const t of sqls) { const i = t.lastIndexOf(`REPLACE FUNCTION ${nome}(`); if (i >= 0) ultimo = t.slice(i, t.indexOf('$$;', t.indexOf('$$', i) + 2)); } return ultimo; };
     const disp = corpo('rx_central'), prep = corpo('rx_central_preparar');
     const tratadas = new Set([...disp.matchAll(/p_acao\s*=\s*'([a-z_]+)'/g), ...disp.matchAll(/WHEN '([a-z_]+)' THEN (?:'tela_|rx_central_tela_)/g)].map(m => m[1]));
     for (const m of disp.matchAll(/p_acao IN \(([^)]*)\)/g)) for (const a of m[1].matchAll(/'([a-z_]+)'/g)) tratadas.add(a[1]);
@@ -464,7 +466,12 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     const viaIa = new Set([...((no('Executar ação').parameters?.query || '').match(/WHEN \$1::text IN \(([^)]*)\)/) || [])[1]?.matchAll(/'([a-z_]+)'/g) || []].map(m => m[1]));
     const tratadasIa = new Set([...corpo('rx_central_ia').matchAll(/p_acao\s*=\s*'([a-z_]+)'/g)].map(m => m[1]));
     for (const a of viaIa) if (!tratadasIa.has(a)) erro(`${f}: o "Executar ação" manda "${a}" à rx_central_ia, mas ela não a trata`);
-    for (const a of diretas) if (!tratadas.has(a) && !(viaIa.has(a) && tratadasIa.has(a))) erro(`${f}: a ação "${a}" está no Porteiro, mas a função rx_central não a trata`);
+    // sql/082 (DEC-179 a DEC-181): avisos com texto, app autenticador e notificações vão à rx_central_extra (ela confere a
+    // sessão e o nível das que mudam algo).
+    const viaExtra = new Set([...((no('Executar ação').parameters?.query || '').match(/IN \(([^)]*)\)\s*THEN rx_central_extra\(/) || [])[1]?.matchAll(/'([a-z_]+)'/g) || []].map(m => m[1]));
+    const tratadasExtra = new Set([...corpo('rx_central_extra').matchAll(/p_acao\s*=\s*'([a-z_]+)'/g), ...[...corpo('rx_central_extra').matchAll(/p_acao IN \(([^)]*)\)/g)].flatMap(m => [...m[1].matchAll(/'([a-z_]+)'/g)])].map(m => m[1]));
+    for (const a of viaExtra) if (!tratadasExtra.has(a)) erro(`${f}: o "Executar ação" manda "${a}" à rx_central_extra, mas ela não a trata`);
+    for (const a of diretas) if (!tratadas.has(a) && !(viaIa.has(a) && tratadasIa.has(a)) && !viaExtra.has(a)) erro(`${f}: a ação "${a}" está no Porteiro, mas a função rx_central não a trata`);
     for (const a of mandaCodigo) if (!preparadas.has(a)) erro(`${f}: a ação "${a}" manda código, mas rx_central_preparar não a trata`);
     // Níveis de confirmação (DEC-066, sql/030): toda ação que muda algo tem um nível na rx_central_niveis. Só ficam sem
     // nível as telas (leitura), a entrada e a sessão.
@@ -479,7 +486,7 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
         'prosp_inicio', 'prosp_objeto', 'prosp_historico', 'prosp_numeros', 'prosp_regras', 'prosp_leads', 'prosp_lead', 'prosp_relatorio', 'prosp_buscas']);
       // sql/035 em diante: as leituras da lista fixa rx_central_leituras (a mesma que o banco usa para recusar edição sem nível, DEC-085).
       for (const m of (corpo('rx_central_leituras').match(/ARRAY\[([\s\S]*?)\]/) || [])[1]?.matchAll(/'([a-z_]+)'/g) || []) SEM_NIVEL.add(m[1]);
-      for (const a of diretas) if (!SEM_NIVEL.has(a) && !comNivel.has(a) && !viaIa.has(a)) erro(`${f}: a ação "${a}" muda algo, mas não tem nível de confirmação na rx_central_niveis (DEC-066)`);
+      for (const a of diretas) if (!SEM_NIVEL.has(a) && !comNivel.has(a) && !viaIa.has(a) && !viaExtra.has(a)) erro(`${f}: a ação "${a}" muda algo, mas não tem nível de confirmação na rx_central_niveis (DEC-066)`);
       for (const a of comNivel) if (!diretas.has(a)) erro(`rx_central_niveis: a ação "${a}" tem nível, mas não está no Porteiro do 04`);
       if (!/v_nivel := rx_central_nivel\(p_acao, d\)/.test(disp)) erro('rx_central: o nível de confirmação precisa ser conferido antes das edições (DEC-066)');
     }
