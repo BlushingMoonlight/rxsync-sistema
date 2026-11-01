@@ -255,7 +255,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
-| 6.01 | Entrar: e-mail + senha + código do app autenticador | Código do app (app Senhas), conferido no banco; até a ativação, pelo Telegram | 04 `entrar`, `entrar_codigo` · `rx_central_preparar`, `rx_central_codigo_conferir` (`sql/082`) | Jean | — | ✅ | DEC-180 |
+| 6.01 | Entrar: e-mail + senha + código no e-mail de cadastro | Código de 6 dígitos mandado só ao e-mail de cadastro da Central (nó "Mandar código por e-mail"); sem app autenticador e sem Telegram | 04 `entrar`, `entrar_codigo` · `rx_central_preparar`, `rx_central_codigo_email`, `rx_central_codigo_conferir` (`sql/083`) | Jean | — | ✅ | DEC-186 |
 | 6.02 | Criar senha / Esqueci a senha | Telegram como fator único, com limites | 04 `senha_pedir`, `senha_nova` | Jean | — | ✅ | DEC-062 · central.md ponto 8 |
 | 6.03 | Lembrar este aparelho | Sem perguntar; gira a cada uso; 30/90 dias | 04 `retomar`, `lembranca_usada` · `central_lembrancas` | Jean | — | ✅ | DEC-109 · central.md 1 e 17 |
 | 6.04 | Senha de novo no nível 3 | Depois de 12 horas | 04 `senha_reconfirmar` | Jean | — | ✅ | DEC-095 |

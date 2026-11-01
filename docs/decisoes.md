@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-185**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-187**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -214,11 +214,12 @@ correspondente.
 | [DEC-177](#dec-177) | Onboarding em listas (tipos com duração e valor, formas de pagamento, convênios); o painel fica pronto no fim do onboarding; médicos e tipos criados no Gestão e no teste | vigente | #225 |
 | [DEC-178](#dec-178) | Tour guiado do painel por pessoa (guardado no servidor) e arquivos à parte no painel (tour, app e service worker) em vez de subir o limite de 400 KB | vigente | #225 |
 | [DEC-179](#dec-179) | Central de avisos com o texto (90 dias), e-mail dos urgentes e categorias que nunca vão ao Telegram (entradas, falhas, Precisam de você); substitui a DEC-055 | vigente | #225 |
-| [DEC-180](#dec-180) | Entrada da Central pelo app autenticador (TOTP no banco, app Senhas do iPad) e 10 códigos de recuperação; o código pelo Telegram só até a ativação; substitui a DEC-062 | vigente | #225 |
+| [DEC-180](#dec-180) | Entrada da Central pelo app autenticador (TOTP no banco, app Senhas do iPad) e 10 códigos de recuperação; o código pelo Telegram só até a ativação; substitui a DEC-062 | substituída por DEC-186 | #225 |
 | [DEC-181](#dec-181) | Notificações no aparelho sem conteúdo (VAPID em JavaScript puro no 02, sem Web Crypto): Central (assuntos escolhidos) e painel (só "Precisam de você") | vigente | #225 |
 | [DEC-182](#dec-182) | Implantação completa: serviço opcional de R$ 999 nos dois planos, cobrado junto com a primeira cobrança, com 1 ano de suporte no WhatsApp; substitui a DEC-164 | vigente | #225 |
 | [DEC-183](#dec-183) | Consentimento separado para e-mails de novidades e promoções na contratação (caixa desmarcada), gravado e visível na Central | vigente | #225 |
 | [DEC-184](#dec-184) | Nada mais vai ao Telegram: os workflows 01, 02 e 04 sem nós de Telegram; os avisos (inclusive os da AVX) vão à central de avisos | vigente | #225 |
+| [DEC-186](#dec-186) | Entrada da Central pelo código no e-mail de cadastro (workflow 04, "Mandar código por e-mail"); o app autenticador sai; trava do e-mail no `sql/083`; substitui a DEC-180 | vigente | #225 |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -4337,7 +4338,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   - "Lembrar este aparelho" (DEC-109), o bloqueio por tentativas (DEC-058) e o nível 3 continuam iguais.
 - **Por quê:** testes do Jean de 31/10/2026 (#225, item 26; D11): nada mais pelo Telegram.
 - **Descartado:** código por e-mail (um e-mail invadido abriria a Central); a volta do Face ID (DEC-109).
-- **Situação:** vigente. Substitui a DEC-062 (a parte do código pelo Telegram) e a parte de Telegram da DEC-059 (os avisos
+- **Situação:** substituída por DEC-186 (o app autenticador saiu; o código vai para o e-mail de cadastro). Substituía a DEC-062 (a parte do código pelo Telegram) e a parte de Telegram da DEC-059 (os avisos
   de entrada vão à Central, assunto "entradas"). Os Termos (Anexo II, item 7) mudam na v8 (PR 9).
 - **Código antigo:** —
 - **Origem:** #225.
@@ -4423,12 +4424,13 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     (DEC-180). Se o banco ainda sortear um código (o app não foi ativado), o "Código sem Telegram" o cancela e a página
     diz para usar o app ou um código de recuperação;
   - o aviso do formulário da AVX (DEC-128) também vai à Central, assunto AVX (muda a DEC-128 nessa parte);
-  - o Merge só depois da **parada 1** do plano: uma notificação de teste chegou no iPad, o e-mail dos urgentes chegou e
-    a entrada pelo app autenticador está ativada. Depois, o Jean apaga as credenciais e os robôs do Telegram (M5);
-  - **trava** (revisão do #231): o `sql/083` começa conferindo `rx_central_totp_ativo()`. Sem o app ativado, ele para
-    com o erro "Ative o app autenticador na Central antes deste PR" e nada dele fica no banco. Como o "Publicar" aplica o
-    SQL antes dos workflows (menos o 00) e para no primeiro erro, os workflows sem Telegram também não vão ao ar. O
-    `verificar.mjs` confere a ordem do `publicar.yml` e a trava; o `trava_totp_teste.mjs` testa os dois casos;
+  - o Merge só depois da **parada 1** do plano: uma notificação de teste chegou no iPad e o e-mail dos urgentes chegou.
+    Depois, o Jean apaga as credenciais e os robôs do Telegram (M5). O código de entrada vai para o e-mail de cadastro
+    (DEC-186, que tirou o app autenticador da DEC-180);
+  - **trava** (revisão do #231; DEC-186): o `sql/083` para, e nada dele fica no banco, se a Central não tiver um e-mail
+    de cadastro válido. Como o "Publicar" aplica o SQL antes dos workflows (menos o 00) e para no primeiro erro, os
+    workflows sem Telegram também não vão ao ar. O `verificar.mjs` confere a ordem do `publicar.yml` e a trava; o
+    `trava_email_teste.mjs` testa os dois casos;
   - os cenários que testavam só os robôs (reserva, símbolos no HTML do Telegram, robô fora) saíram; os outros passaram a
     esperar a central de avisos.
 - **Por quê:** decisão do Jean (31/10/2026, #225, item 26).
@@ -4437,6 +4439,33 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** #225.
 - **Mapa:** [central](mapa/central.md), [sistema](mapa/sistema.md)
+
+
+### DEC-186
+**Entrada da Central pelo código no e-mail de cadastro; o app autenticador sai**
+- **Data:** 01/11/2026.
+- **Decisão:**
+  - o código de 6 dígitos para entrar, criar e trocar a senha da Central vai **só para o e-mail de cadastro da Central**
+    (`central_acesso.usuario`), pelo nó "Mandar código por e-mail" do workflow 04 (Resend). O destino vem sempre do banco
+    (`rx_central_codigo_email`), nunca da página (o `verificar.mjs` confere). O e-mail tem a moldura da P12, o código, o
+    aparelho e o IP do pedido;
+  - nada vai ao Telegram (DEC-184) e o **app autenticador sai**: `rx_central_totp_ativo()` é sempre falso, o segredo e os
+    códigos de recuperação são apagados e as ações `totp_*` são recusadas (`sql/083`). As funções do app (`sql/082`)
+    ficam sem uso, até um SQL futuro tirá-las;
+  - se o e-mail do código não sair, o código é cancelado (sem contar tentativa errada), a página diz "Não consegui mandar
+    o código por e-mail" e a Central ganha um aviso;
+  - **trava**: o `sql/083` para, e nada do PR vai ao ar, se a Central não tiver um e-mail de cadastro válido;
+  - continuam: a senha (bcrypt), o código de 10 minutos e uso único, o limite de tentativas, o bloqueio, o "lembrar este
+    aparelho" (DEC-109) e o aviso de toda entrada na central de avisos.
+- **Por quê:** decisão do Jean na parada 1 (01/11/2026): não quer app autenticador nem Telegram.
+- **Risco aceito:** quem entrar no e-mail de cadastro consegue trocar a senha da Central pelo "Esqueci a senha" (o código
+  é o único fator nesse caminho, como era o Telegram na DEC-062). Segura: a verificação em duas etapas da própria conta de
+  e-mail, os limites de "Esqueci a senha", o aviso na central de avisos e o fim de todas as sessões na troca.
+- **Descartado:** o app autenticador (DEC-180) e o Telegram (DEC-184).
+- **Situação:** vigente. Substitui a DEC-180.
+- **Código antigo:** o desafio do app (`sql/082`).
+- **Origem:** #225 (item 26, parada 1).
+- **Mapa:** [central](mapa/central.md)
 
 ---
 

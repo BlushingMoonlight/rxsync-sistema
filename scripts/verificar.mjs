@@ -505,12 +505,18 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       if (/\.telegram\b|telegram\s*:/.test(no('Depois da sugestão').parameters?.jsCode || '')) erro(`${f}: a sugestão da IA só vai para a página, nunca para o Telegram`);
     }
     if (w.nodes.some(n => /\.totp$/i.test(n.type))) erro(`${f}: o 04 não usa mais nó TOTP (DEC-062)`);
-    // Sem Telegram (DEC-180 e DEC-184): o código de entrada vem do app autenticador; se o banco ainda sortear um código,
-    // o "Tem código?" leva ao "Código sem Telegram", que o cancela pelo "Registrar envio".
-    if (w.connections['Tem código?']?.main?.[0]?.[0]?.node !== 'Código sem Telegram') erro(`${f}: o "Tem código?" leva ao "Código sem Telegram" (DEC-180)`);
+    // Entrada pelo e-mail (DEC-186): o "Tem código?" leva ao "Mandar código por e-mail" (Resend), que manda só para o
+    // e-mail que o banco devolveu (o de cadastro da Central, rx_central_codigo_email), nunca para um vindo da página; o
+    // "Registrar envio" devolve o desafio ou cancela o código se o e-mail não saiu.
+    if (w.connections['Tem código?']?.main?.[0]?.[0]?.node !== 'Mandar código por e-mail') erro(`${f}: o "Tem código?" leva ao "Mandar código por e-mail" (DEC-186)`);
+    const mce = no('Mandar código por e-mail');
+    if (mce.parameters?.url !== 'https://api.resend.com/emails' || mce.onError !== 'continueRegularOutput'
+        || !/to: \[\$json\.r\.codigo_email\.para\]/.test(mce.parameters?.jsonBody || '') || /Porteiro|dados|\$\('Webhook/.test(mce.parameters?.jsonBody || ''))
+      erro(`${f}: o "Mandar código por e-mail" manda pelo Resend só para o e-mail que o banco devolveu ($json.r.codigo_email.para), com "continuar se falhar" (DEC-186)`);
+    if (w.connections['Mandar código por e-mail']?.main?.[0]?.[0]?.node !== 'Registrar envio') erro(`${f}: depois do "Mandar código por e-mail" vem o "Registrar envio" (DEC-186)`);
     if ((no('Responder').parameters?.responseBody || '') !== "={{ JSON.stringify($('Juntar resposta').first().json.resposta) }}")
       erro(`${f}: o nó "Responder" só pode devolver a resposta do "Juntar resposta"`);
-    if (/codigo_telegram/.test(no('Juntar resposta').parameters?.jsCode || '')) erro(`${f}: o código de 6 dígitos não pode passar pelo "Juntar resposta" (iria para a página)`);
+    if (/codigo_telegram|codigo_email/.test(no('Juntar resposta').parameters?.jsCode || '')) erro(`${f}: o código de 6 dígitos não pode passar pelo "Juntar resposta" (iria para a página)`);
     // Números de WhatsApp da prospecção (sql/031, DEC-071): o 04 chama o 54 só com o número do pedido que o banco criou;
     // o QR volta só para a página (nunca para o Telegram).
     const chamar = no('Chamar números (54)');
@@ -828,8 +834,8 @@ if (/DELETE FROM pacientes_exclusoes/.test(ultimaFuncao('rx_clinica_apagar'))) e
   }
   const yml = fs.existsSync('.github/workflows/publicar.yml') ? fs.readFileSync('.github/workflows/publicar.yml', 'utf8') : '';
   if (yml && !/^\s*id-token:\s*write\s*$/m.test(yml)) erro('.github/workflows/publicar.yml: falta "id-token: write" (a prova do GitHub para o workflow 00, DEC-106)');
-  // Ordem da publicação (revisão do #231, DEC-184): o SQL vai antes dos workflows (menos o 00, que recebe o SQL) e um erro
-  // no SQL para tudo. É o que faz a trava do sql/083 segurar também os workflows sem Telegram.
+  // Ordem da publicação (revisão do #231, DEC-184 e DEC-186): o SQL vai antes dos workflows (menos o 00, que recebe o SQL) e
+  // um erro no SQL para tudo. É o que faz a trava do sql/083 segurar também os workflows sem Telegram.
   if (yml) {
     const pInfra = yml.indexOf('publicar_n8n.mjs --lista /tmp/alterados.txt --infra'), pSql = yml.indexOf('aplicar_sql.mjs'), pResto = yml.indexOf('publicar_n8n.mjs --lista /tmp/alterados.txt --resto');
     if (pInfra < 0 || pSql < 0 || pResto < 0 || !(pInfra < pSql && pSql < pResto))
@@ -838,8 +844,8 @@ if (/DELETE FROM pacientes_exclusoes/.test(ultimaFuncao('rx_clinica_apagar'))) e
       erro('.github/workflows/publicar.yml: nenhum passo continua depois de um erro (um SQL que falha segura os workflows, DEC-184)');
   }
   const s083 = fs.readdirSync('sql').find(f => f.startsWith('083_'));
-  if (s083 && !/IF NOT rx_central_totp_ativo\(\)[\s\S]{0,120}RAISE EXCEPTION 'Ative o app autenticador na Central antes deste PR/.test(fs.readFileSync('sql/' + s083, 'utf8')))
-    erro(`sql/${s083}: falta a trava do app autenticador no começo (sem o app ativado, a Central ficaria sem entrada, DEC-184)`);
+  if (s083 && !/FROM central_acesso WHERE id = 1 AND btrim\(usuario\)[\s\S]{0,160}RAISE EXCEPTION 'A Central precisa de um e-mail de cadastro válido antes deste PR/.test(fs.readFileSync('sql/' + s083, 'utf8')))
+    erro(`sql/${s083}: falta a trava do e-mail de cadastro no começo (sem ele, a Central ficaria sem entrada, DEC-186)`);
 }
 // IA da agenda (DEC-122, #155): as ferramentas do 10 que acham uma consulta usam o telefone do WhatsApp (Webhook), nunca um
 // telefone escrito pela IA ($fromAI); o criar e o remarcar passam pelas regras da agenda no banco (rx_agenda_regras).
