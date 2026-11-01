@@ -1,0 +1,55 @@
+{
+  "_sobre": "Workflow 22 (revisão do #229, #225 item 21): o \"Preparar o painel\" dá certo (o caso normal). Esperado: o e-mail diz \"O seu painel já está pronto\", o aviso não fala de erro e a resposta diz painel_pronto: true. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, nome_exibicao, status, ativo, token_onboarding) VALUES ('CLI-ONB-1', 'ana@lista.test', 'Clínica Lista', 'Contratado', 'NAO', 'TokOnboardingabcdefghijkmnop')\")",
+  "inicio": "Montar linha",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "fixos": {
+    "Sortear token de conexão": [
+      {
+        "token": "TokConexaoabcdefghijkmnopqrs"
+      }
+    ],
+    "Achar pelo token": [
+      {
+        "cliente_id": "CLI-ONB-1",
+        "nome_exibicao": "Clínica Lista",
+        "representante_nome": "Ana",
+        "email": "ana@lista.test",
+        "dados": {
+          "nome_exibicao": "Clínica Lista",
+          "resp_tecnico_nome": "Dra. Ana",
+          "resp_tecnico_conselho": "CRM 1234",
+          "servicos": "Consultas",
+          "listas": {
+            "tipos": [
+              {
+                "nome": "Primeira consulta",
+                "duracao_min": 60,
+                "preco": "valor",
+                "valor": 350
+              }
+            ],
+            "formas": [
+              "pix"
+            ],
+            "profissionais": [
+              "Dra. Ana"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "_depois_sql": "SELECT onboarding_listas <> '' AS formulario_salvo, status FROM cadastro WHERE cliente_id = 'CLI-ONB-1'",
+  "_espera": [
+    "O seu painel já está pronto",
+    "\"painel_pronto\":true"
+  ],
+  "_nao_espera": [
+    "O painel não ficou pronto",
+    "próximo e-mail"
+  ]
+}
