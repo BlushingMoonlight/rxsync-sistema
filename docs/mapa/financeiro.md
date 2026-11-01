@@ -28,6 +28,7 @@ flowchart LR
 | Origem | Destino | O que passa |
 |---|---|---|
 | Relógio, `contratar.html` ou 24 | 30 ("Quem cobrar") | Escolhe quem cobrar: **contrato** (aceite de contratação ainda nas etapas iniciais; o relógio só pega depois de 10 min, para não duplicar com o disparo do site); **teste** (depois do aviso de fim do teste ou do teste encerrado, até 15 dias); **taxa** (implantação do contrato mensal, 7 dias depois do go-live, fora dos 7 dias de arrependimento). Pula a clínica interna e quem tem os dados apagados. |
+| `cadastro` | 30 ("Ler cadastros") | Nunca as clínicas internas. Na produção (quando a chave `asaas_ambiente` virar `producao`), também nunca a clínica de teste da cobrança (`cobranca_teste_cliente`): nenhuma clínica de teste é cobrada de verdade. No sandbox, ela continua sendo cobrada, que é para isso que ela existe (DEC-185, adiada; cenários `30_teste_cobranca_*`). |
 | 30 | `cadastro` | Lê a `data_aceite` nos dois formatos (`AAAA-MM-DD HH:MM:SS` desde a DEC-105, ou `dd/mm/aaaa, hh:mm` antes). Antes de começar marca `asaas_cobranca_em` (ou `asaas_taxa_em`), para nunca criar duas vezes. Começou e não terminou em 1 hora: avisa uma vez ("cobrança incompleta"). |
 | 30 | Asaas | Procura o cliente pelo CPF/CNPJ ou cria; cria a assinatura (mensal ou anual, descrição "RXSync — Plano ..."); a taxa de implantação vai junto só na cobrança do teste, e no contrato sai sozinha (tipo **taxa**); lê o link da primeira cobrança. Nota fiscal (NFS-e) desligada. |
 | 30 | `cadastro`, Resend, 02 | Grava `asaas_cliente_id`, `asaas_assinatura_id`, `asaas_taxa_id`, `asaas_link` e `asaas_valor`; e-mail com os links; aviso em Financeiro. Faltam dados no cadastro: aviso em Financeiro. |
@@ -172,7 +173,9 @@ Só anotações. Os preços em vários lugares (#79) e a leitura do cadastro int
    30 e o 31 leem `rx_asaas_api()` (`sql/062`) junto com o cadastro, e a função responde pela chave `asaas_ambiente`
    da Central (`producao` = `api.asaas.com`; qualquer outro valor = sandbox). O `verificar.mjs` recusa um nó desses
    workflows que escreva o endereço do Asaas sem ler `_asaas_api`. Falta trocar a credencial "Asaas Sandbox" pela de
-   produção e o token do aviso; a nota "Sair do sandbox" do 30 tem a ordem.
+   produção e o token do aviso; a nota "Sair do sandbox" do 30 tem a ordem. **Decisão do Jean (01/11/2026, DEC-185,
+   adiada):** continua no sandbox até ele decidir; o PR da troca é só o SQL de ligar a produção (os passos estão no item
+   16 do `docs/planos/2026-10-31-testes-do-jean.md`).
 2. **Nota fiscal desligada.** `NFSE.ativo` está desligado em "Quem cobrar" e "Entender evento"; ligar exige mexer nos
    dois.
 3. **Nome do aviso de dinheiro ainda não visto.** O 30 aceita `PAYMENT_RECEIVED_IN_CASH` pelo nome exato; se o Asaas
@@ -214,3 +217,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-150](../decisoes.md#dec-150) · Termos v7 no banco antes do site: a chave `termos_v7` (nível 3, data gravada uma vez) e as duas regras (contrato novo × quem já é cliente)
 - [DEC-156](../decisoes.md#dec-156) · Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor (os e-mails no visual novo: entrega 5)
 - [DEC-182](../decisoes.md#dec-182) · Implantação completa opcional (R$ 999, nos dois planos), cobrada junto com a primeira cobrança; o 30 só cria a cobrança avulsa de quem contratou (`valor_setup`), com o nome "Implantação completa"; o `/link-pagamento` devolve também o link do formulário depois do pagamento, com a chave de uso único da página (`rx_contratacao_link`, `sql/083`)
+- [DEC-185](../decisoes.md#dec-185) · Asaas da RXSync na produção: **adiada** (continua no sandbox); pronto para o dia da troca: o 30 não cobra a clínica de teste da cobrança na produção

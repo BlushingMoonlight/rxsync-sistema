@@ -7,7 +7,8 @@ paradas).
 
 **O plano é fechado: os 28 itens, nos 11 PRs da tabela, e acabou.** Nada vira Issue nova. O que aparecer durante o
 trabalho entra no PR da etapa ou na seção "O que fica fora" deste arquivo, com destino e PR. **O último PR (PR 11)
-fecha a #225, a #224 e a #66.**
+fecha a #225 e a #224.** A #66 (Asaas em produção) continua aberta: o item 16 ficou para depois (decisão do Jean de
+01/11/2026, "O que fica fora").
 
 Conferido no código em 31/10/2026: `rxsync` 6d7525e e `rxsync-sistema` 604b5c3. Próximo SQL livre: **080**. Próxima
 decisão: **DEC-174**. Os números de SQL e de DEC abaixo são os previstos; se outro PR entrar antes, cada PR usa o próximo
@@ -24,8 +25,8 @@ tabela "Os PRs". Cada PR do `rxsync-sistema` marca aqui o próprio PR e o PR do 
 - [x] **Etapa 3 · Onboarding, primeiro acesso e o tour (servidor)**: PR 4 (`rxsync-sistema`) e PR 5 (`rxsync`). Itens 18 a 22, 23 (servidor) e 24 (tela do painel). Feita em 31/10/2026: #229 e `rxsync` #104 (`sql/081`, DEC-177 e DEC-178).
 - [x] **Etapa 4 · Central de avisos, entrada e app**: PR 6 (`rxsync-sistema`) e PR 7 (`rxsync`). Itens 26, 27, 28 e 24 (tela da Central). Feita em 31/10/2026: #230 e `rxsync` #105 (`sql/082`, DEC-179 a DEC-181).
 - [x] **Etapa 5 · Implantação completa, contratação, documentos e o fim do Telegram**: PR 8 (`rxsync-sistema`) e PR 9 (`rxsync`). Itens 13, 14, 15 e 12 (documentos). **Parada 1 antes do Merge do PR 8.** Feita em 01/11/2026 (`sql/083`, DEC-182 a DEC-184).
-- [ ] **Etapa 6 · Tour guiado**: PR 10 (`rxsync`). Item 23.
-- [ ] **Etapa 7 · Asaas em produção**: PR 11 (`rxsync-sistema`). Item 16. **Parada 2 antes do Merge.** Fecha a #225, a #224 e a #66.
+- [x] **Etapa 6 · Tour guiado**: PR 10 (`rxsync`). Item 23. Feita em 01/11/2026: `rxsync` #107 (o PR 9 é o `rxsync` #106). A lista de caminhos não mudou (`painel_alcance --gravar`).
+- [x] **Etapa 7 · Fechamento**: PR 11 (`rxsync-sistema`, #232). Fecha a #225 e a #224. **O item 16 (Asaas em produção) saiu da etapa:** decisão do Jean de 01/11/2026, o Asaas continua no sandbox ("O que fica fora"; DEC-185, adiada). Ficou no PR 11 o que não depende da produção: o 30 não cobra a clínica de teste da cobrança na produção, pronto para o dia da troca.
 - [ ] **Item 17** (data de vencimento da mensalidade): espera a explicação do Jean; ver "Item 17" abaixo.
 
 ## Roteiro para o Claude Code (comece aqui)
@@ -38,7 +39,7 @@ faça o próximo PR."* Antes de mexer num workflow, o Claude pede a cópia nova 
 
 1. **Começo, meio e fim.** O plano é fechado: os 28 itens, nos 11 PRs da tabela. Nada vira Issue nova. O que aparecer
    no meio do trabalho entra no PR da etapa (se couber) ou na seção "O que fica fora", com destino e PR. O último PR
-   (PR 11) fecha a #225, a #224 e a #66.
+   (PR 11) fecha a #225 e a #224 (a #66 fica aberta: o item 16 foi para "O que fica fora").
 2. Leia antes o `CLAUDE.md` dos dois repositórios e este arquivo inteiro. Faça os PRs em ordem; cada um inteiro.
 3. **Escopo fechado.** Cada PR tem a lista do que entra, na tabela "Os PRs". Tudo da lista entra; nada fora dela.
 4. **Correção é no mesmo PR**, antes do Merge. Se quebrar depois do Merge, reverte-se o PR e refaz-se certo.
@@ -267,8 +268,11 @@ Dois ajustes de texto necessários (recomendação):
 - **PR 8 e PR 9.** Sem decisão.
 
 ### 16. Asaas: sair do sandbox para a produção
+**Adiado (decisão do Jean, 01/11/2026; DEC-185):** o Asaas continua no sandbox até o Jean decidir. Os passos abaixo
+valem para o dia da troca; o PR da troca é só o SQL de ligar a produção.
+
 O código está pronto desde o `sql/062` (#66): o endereço vem da chave `asaas_ambiente` da Central (`rx_asaas_api()`, lida
-pelos workflows 24, 25, 30 e 31). O que falta é do Jean, nesta ordem (com o PR 11 no fim):
+pelos workflows 24, 25, 30 e 31). O que falta é do Jean, nesta ordem (com o PR da troca no fim):
 
 1. **Conta de produção aprovada** no Asaas (`www.asaas.com`, com os documentos do CNPJ). Em *Minha conta › Integrações*,
    gere a **chave da API de produção** (começa com `$aact_prod_`). Guarde só no n8n: nunca em PR, Issue ou chat.
@@ -279,21 +283,26 @@ pelos workflows 24, 25, 30 e 31). O que falta é do Jean, nesta ordem (com o PR 
    (`PAYMENT_*`), e no "Token de autenticação" o **mesmo valor** da credencial "Asaas webhook" do n8n (n8n ›
    Credentials › "Asaas webhook", campo do valor). Ative a fila.
 4. **Nota fiscal** (decidido, D7): quando o contador passar o código de serviço, cadastre no Asaas a inscrição
-   municipal e o código; ligar é um passo do PR 11 (`NFSE.ativo` nos nós "Quem cobrar" e "Entender evento" do 30,
-   com o código), num commit no próprio PR 11. Até lá, fica desligada.
-5. Avise no chat: o **PR 11** (`sql/084`): troca `asaas_ambiente` para `producao` e limpa as colunas
-   `asaas_*` das clínicas de teste e da clínica de teste da cobrança (`cobranca_teste_cliente`), que não existem na
-   produção. Depois do "Publicar" verde, a Central mostra "produção" em Financeiro.
+   municipal e o código; ligar é um PR (`NFSE.ativo` nos nós "Quem cobrar" e "Entender evento" do 30, com o código).
+   Até lá, fica desligada.
+5. Avise no chat: o **PR da troca** é um SQL novo (o próximo número livre) que, num arquivo só:
+   - troca `asaas_ambiente` para `producao`;
+   - limpa as colunas `asaas_*` das clínicas de teste e da clínica de teste da cobrança (`cobranca_teste_cliente`), que
+     não existem na produção;
+   - deixa a clínica de teste da cobrança como interna e a `cobranca_teste_cliente` vazia;
+   - avisa em Financeiro se sobrar clínica de verdade com número do sandbox.
+   O 30 já não cobra a clínica de teste da cobrança na produção (PR 11). Depois do "Publicar" verde, some a etiqueta
+   "Asaas no sandbox" da Central.
 6. **Teste real:** contrate um plano com o seu próprio cartão ou Pix, veja a cobrança chegar, pague, veja "Pagamento
    confirmado" (item 15) e o e-mail; depois cancele e peça a devolução pelo Asaas.
 
-- **PR 11** (fecha a #66, a #224 e a #225). **Passo do Jean:** M3 (passos 1 a 4), na parada 2.
+- **Fica fora deste plano** (decisão do Jean, 01/11/2026). No PR 11 ficou só a regra do 30 que não cobra a clínica de teste na produção. **Passo do Jean, no dia da troca:** M3 (passos 1 a 4), depois o PR da troca.
 
 ### 17. "Data de vencimento da mensalidade" de uma cliente
 - **[O JEAN EXPLICA DEPOIS].** O que existe hoje: a Central muda a data da próxima cobrança e o vencimento
   (`cobranca_proxima_data` e `cobranca_vencimento`, workflow 04 e pedidos ao Asaas pelo 31, DEC-064).
 - **Quando o Jean explicar:** o Claude confere no código e acrescenta aqui o onde, a causa e a correção. Se for do
-  financeiro, entra no PR 8 (ou no PR 11, se for só da produção do Asaas); se não couber em nenhum, vira uma etapa nova
+  financeiro, entra no PR 8 (ou no PR da troca do Asaas, se for só da produção); se não couber em nenhum, vira uma etapa nova
   neste arquivo, com o PR dela. **Não fica sem destino.**
 
 ## Onboarding (link do e-mail)
@@ -593,7 +602,7 @@ etapa tem PR nos dois repositórios, o do servidor (`rxsync-sistema`) entra prim
 | **8** | `rxsync-sistema` | 13, 14, 15, fim do Telegram | Implantação completa opcional, consentimento de e-mails, "Pagamento confirmado" com a chave de uso único, Termos v8 (chave `termos_v8` e o e-mail de 30 dias), **sai o Telegram dos 01, 02 e 04** | 01, 02, 04, 20, 21, 24, 25, 30, 31; prospecção pelo SQL; `sql/083` | **Só depois da parada 1** (M6, e-mail dos urgentes, M7). Actions verde |
 | **9** | `rxsync` | 13, 14, 15, 12 (documentos) | `index.html` (planos e Dúvidas), `contratar.html` (duas caixas, "Pagamento confirmado"), Termos v8, Política v20 (sem o nome, sem o Telegram, novidades), painel (Plano e pagamento, Termos v8), Central (ficha; os textos que ainda dizem "Telegram": entrada, Ajustes, Segurança, Avisos de antes), `precos_oficiais.json` | — | Contratar no sandbox com e sem a Implantação completa e os e-mails; pagar e ver "Pagamento confirmado"; depois, M8 e M5 |
 | **10** | `rxsync` | 23 | Tour (arquivo à parte, textos escritos pelo Claude e conferidos pelo revisor), "Rever o tour" em Conta | — | Abrir cada tela pela primeira vez, "Ver depois", "Pular" e "Rever o tour" |
-| **11** | `rxsync-sistema` | 16 | `asaas_ambiente = producao`, limpeza das colunas `asaas_*` das clínicas de teste, o passo da nota fiscal (desligada até o código do contador); fecha a #225, a #224 e a #66 | 30 (nota fiscal, desligada); `sql/084` | **Só depois da parada 2** (M3). Teste real (passo 6 do item 16) |
+| **11** | `rxsync-sistema` | — (16 ficou fora) | O 30 não cobra a clínica de teste da cobrança na produção (pronto para o dia da troca); DEC-185 adiada; fecha a #225 e a #224 | 30 ("Ler cadastros") | Actions verde |
 
 Em todo PR do `rxsync` que muda uma página do site ou do painel, o mapa vai no PR do `rxsync-sistema` da mesma etapa (no
 PR 2, para a etapa 1; o do PR 10, no PR 4). Mudou um caminho do painel ou da Central: a lista de caminhos é gravada no
@@ -611,16 +620,17 @@ PR 2, para a etapa 1; o do PR 10, no PR 4). Mudou um caminho do painel ou da Cen
    Se a Central não tiver um e-mail de cadastro válido, o "Publicar" do PR 8 fica vermelho com "A Central precisa de um
    e-mail de cadastro válido antes deste PR" e nada do PR 8 vai ao ar (nem os workflows).
 
-**Parada 2, antes do Merge do PR 11 (Asaas em produção).** Os passos 1 a 4 do item 16 (M3).
+**Parada 2: saiu.** O Asaas continua no sandbox (decisão do Jean, 01/11/2026). Os passos 1 a 4 do item 16 (M3) ficam para o dia da troca, antes do PR que liga a produção.
 
 ## O que fica fora, e por quê
 
 | O quê | Por quê | Destino |
 | --- | --- | --- |
 | Item 17 | Espera a explicação do Jean | Seção "Item 17": entra num PR desta lista (o 8 ou o 11) ou numa etapa nova aqui, nunca numa Issue |
+| Item 16: o Asaas em produção | Decisão do Jean (01/11/2026): Asaas no sandbox até ele decidir | Os passos estão no item 16; o PR da troca é só o SQL de ligar a produção (DEC-185, adiada). A #66 continua aberta |
 | O nome civil na conta do Asaas (cobranças e boletos) | O Asaas mostra a razão social do CNPJ; só muda quando o CNPJ mudar (sair do MEI) | Quando o Jean mudar o CNPJ: Termos v9, Política e conta do Asaas, numa etapa nova aqui |
 | O desenho das telas do Reservio (#223) | Já tem Issue e pede o desenho aprovado antes | #223; o tour (PR 10) acompanha o desenho que estiver no ar e a #223 atualiza o tour junto |
-| Nota fiscal ligada | Falta o código de serviço do contador (D7) | Ligar é o passo 4 do item 16, no próprio PR 11 (`NFSE.ativo`), sem PR novo |
+| Nota fiscal ligada | Falta o código de serviço do contador (D7) | Ligar é o passo 4 do item 16 (`NFSE.ativo`), num PR, depois da troca |
 | As "Ideias para depois" da #89 | Não fazem parte deste pedido | #89 |
 
 ---
@@ -635,7 +645,7 @@ PR 2, para a etapa 1; o do PR 10, no PR 4). Mudou um caminho do painel ou da Cen
 | D4 | Saída antes do fim do anual cobra só a diferença para o mensal | 13 | DEC-182 |
 | D5 | Cobrar junto com a primeira cobrança; no teste grátis, no fim do teste, se continuar | 13 | DEC-182 |
 | D6 | Quem já pagou ganha o ano de suporte; taxa em aberto de quem não quer o serviço é cancelada pela Central | 13 | DEC-182 |
-| D7 | Nota fiscal pelo Asaas sim, quando o contador passar o código de serviço; até lá desligada; ligar é um passo do PR 11 | 16 | DEC-185 |
+| D7 | Nota fiscal pelo Asaas sim, quando o contador passar o código de serviço; até lá desligada; ligar é um PR depois da troca | 16 | DEC-185 (adiada) |
 | D8 | O onboarding cria os médicos e os tipos no Gestão e no teste | 18 | DEC-177 |
 | D9 | Arquivos à parte no painel (`tour.js`, `app.js`, `sw.js`) | 23, 28 | DEC-178 |
 | D10 | Texto dos avisos na Central por 90 dias (substitui a DEC-055) | 26 | DEC-179 |
@@ -649,7 +659,7 @@ DEC-176 é a dos grupos (item 25), DEC-183 a do consentimento de e-mails (item 1
 | # | Passo | Quando | Onde |
 | --- | --- | --- | --- |
 | M1 | Cor do botão do chat no Chatwoot = `#0A5148` | Depois do PR 1 | Chatwoot › Configurações › Caixas de entrada › a caixa do site › Widget › Cor |
-| M3 | Conta de produção, chave, credencial no n8n e webhook (passos 1 a 4 do item 16) | Parada 2, antes do PR 11 | Asaas e n8n |
+| M3 | Conta de produção, chave, credencial no n8n e webhook (passos 1 a 4 do item 16) | Quando o Jean decidir a troca (adiado), antes do PR que liga a produção | Asaas e n8n |
 | M4 | Número de teste num grupo (#224) | Depois do PR 3 | WhatsApp e Chatwoot |
 | M5 | Apagar a credencial "Telegram account" e as dos robôs no n8n e os robôs no `@BotFather` | **Só depois do Merge do PR 8**, que só acontece depois de M6, do e-mail dos urgentes e de M7 | n8n › Credentials; Telegram |
 | M6 | Instalar a Central (e o painel) no iPad e ativar as notificações; uma notificação de teste chega | Parada 1 | iPad |
