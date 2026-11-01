@@ -19,7 +19,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-189**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-190**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -224,6 +224,7 @@ correspondente.
 | [DEC-186](#dec-186) | Entrada da Central pelo código no e-mail de cadastro (workflow 04, "Mandar código por e-mail"); o app autenticador sai; trava do e-mail no `sql/083`; substitui a DEC-180 | vigente | #225 |
 | [DEC-187](#dec-187) | Depois da auditoria de fluxo e design: "Precisa de você" em tudo o que se vê; o painel fica em 400 KB e a FAQ vai para um arquivo à parte; "Cobrar a Implantação completa" sai do plano; o workflow 02 passa a se chamar "02 - Sistema - Avisos" | vigente | auditoria de 01/11/2026 |
 | [DEC-188](#dec-188) | Pix fora do Asaas: `cobranca_inicio` (primeiro vencimento combinado), `implantacao_paga_em`, `asaas_sem_avisos` no 30; a clínica da Dra. Regina Biasoli; a receita mensal conta quem já pagou em implantação (muda a DEC-146) | vigente | — |
+| [DEC-189](#dec-189) | Busca de públicos: paginação pela SerpAPI (`serpapi_pagination.next`), telefone fixo conferido no WhatsApp (até 15 por número por dia) e o modelo "Médicos" | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -4558,6 +4559,30 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** #225 (o fechamento do plano), DEC-185 (o Asaas no sandbox).
 - **Mapa:** [financeiro](mapa/financeiro.md), [central](mapa/central.md)
+
+
+### DEC-189
+**Busca de públicos: paginação pela SerpAPI, telefone fixo conferido no WhatsApp e o modelo "Médicos"**
+- **Data:** 01/11/2026.
+- **Decisão:**
+  - a busca pede a página seguinte enquanto a SerpAPI disser que há mais (`serpapi_pagination.next`), até as páginas do
+    público e a trava de 6; antes, parava quando a página vinha com menos de 20 (achado PJ-13 dos pedidos do Jean). "Créditos
+    por busca" não limita mais (1 página = 1 crédito);
+  - **telefone fixo** (`busca.telefone_fixo`): "descartar" (padrão, como sempre) ou "conferir no WhatsApp". Conferir: o fixo
+    entra com o número de 10 dígitos e a origem `fixo`, e o 51 confere o WhatsApp antes da primeira mensagem (sem WhatsApp,
+    nada sai). **Devagar, para não arriscar o número de prospecção:** no máximo **15 fixos por número por dia**
+    (`fixos_conferir_dia`), um por rodada, dentro dos tetos (40 por dia, 10 por hora), das janelas e das pausas de 3 a 9
+    minutos de sempre. Conferir um número é uma consulta, não uma mensagem, mas o WhatsApp vê o volume; 15 por dia é menos
+    da metade do teto de mensagens do número;
+  - **modelo "Médicos"** no "Novo público" da Central: avaliações mínimas 0, sem nota "aceitar (pontua menos)", nota mínima
+    4,0 só para quem tem nota, as palavras que excluem de sempre, telefone fixo "conferir" e a dica de pôr bairros em vez de
+    zoom (o zoom fica em "Avançado", só com coordenadas).
+- **Por quê:** decisão do Jean (01/11/2026, pedidos do Jean, PJ-13, PJ-15 e PJ-16): a busca achava só 15 a 18 médicos.
+- **Descartado:** aceitar o fixo sem conferir (mensagem para número sem WhatsApp); conferir sem limite (risco de banimento).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** [auditoria dos pedidos do Jean](auditorias/2026-11-01-pedidos-do-jean.md).
+- **Mapa:** [marketing](mapa/marketing.md)
 
 ---
 

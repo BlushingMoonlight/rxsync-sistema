@@ -134,15 +134,21 @@ flowchart LR
 | 53 | `prosp_contatos` | A limpeza apaga o contato que nunca virou lead 90 dias depois de encontrado (sai de todos os públicos). |
 | banco | Central | `prosp_publicos` e `prosp_publico`: tamanho, disponíveis, em conjuntos, tirados, quantos expiram em 7 dias, conjuntos que usam, créditos do mês. Telefone só com os 4 últimos dígitos. |
 
-**Quantos negócios uma busca traz (conferido em 01/11/2026, [pedidos do Jean](../auditorias/2026-11-01-pedidos-do-jean.md), A2):**
-- cada página da SerpAPI traz até 20 negócios e gasta 1 crédito; o limite é o menor entre "Páginas por busca" (padrão 3),
-  "Créditos por busca" (padrão 10) e a trava `paginas_max` (6): no máximo 120 por termo e lugar;
-- a página seguinte só é pedida se a anterior veio **cheia** (20 brutos, `rx_prosp_busca_gravar`). Com 19 ou menos, a
-  busca termina ali, mesmo com páginas sobrando (o que acontece com zoom alto);
+**Quantos negócios uma busca traz (conferido em 01/11/2026, [pedidos do Jean](../auditorias/2026-11-01-pedidos-do-jean.md), A2; `sql/085`, DEC-189):**
+- cada página da SerpAPI traz até 20 negócios e gasta 1 crédito; o limite é o menor entre "Páginas por busca" (padrão 3)
+  e a trava `paginas_max` (6): no máximo 120 por termo e lugar. "Créditos por busca" não limita mais (`sql/085`);
+- a página seguinte é pedida enquanto a SerpAPI disser que há mais (`serpapi_pagination.next`, que o "Reduzir
+  resultados" do 50 manda ao banco em `tem_mais`), mesmo com menos de 20 na página. Sem o campo na resposta, vale a
+  regra de antes (página cheia). Página vazia sempre para. Antes do `sql/085`, a busca parava com 19 ou menos;
 - o zoom só vale com coordenadas preenchidas (sem elas, o `ll` vai vazio e o lugar vai no `q`);
 - os filtros padrão do público (`rx_prosp_padrao('publico')`) descartam telefone fixo (a não ser com `wa.me` no site),
   sem nota, nota fora de 4,0 a 5,0 e menos de 10 avaliações, entre outros. O descartado só é contado; a contagem de
-  cada busca aparece em Prospecção › Buscas.
+  cada busca aparece em Prospecção › Buscas;
+- **telefone fixo "conferir no WhatsApp"** (`busca.telefone_fixo`, DEC-189): o fixo entra com o número de 10 dígitos e a
+  origem `fixo` (conta `fixo_conferir`); o 51 confere o WhatsApp antes da primeira mensagem, como faz com todos (sem
+  WhatsApp = nada sai, "sem WhatsApp"). Devagar: no máximo **15 fixos por número de prospecção por dia**
+  (`rx_prosp_travas`: `fixos_conferir_dia`), um por rodada do número, dentro dos tetos, das janelas e das pausas de
+  sempre. O modelo "Médicos" da Central vem com "conferir".
 
 Situação de cada contato num público (`rx_prosp_contato_situacao`, nesta ordem): bloqueado para sempre ("não contatar",
 cliente, demonstração, órgão público), tirado, em conjunto (já é lead), abordado (há menos de 60 dias), disponível.
@@ -442,3 +448,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-163](../decisoes.md#dec-163) · Prospecção: a RXSync manda a primeira mensagem, como foi construída; o Jean liga as chaves
 - [DEC-167](../decisoes.md#dec-167) · Jurídico sem advogado: cada ponto pelo caminho mais cuidadoso que o código já cumpre
 - [DEC-176](../decisoes.md#dec-176) · As instâncias `prospec-` nascem ignorando grupos (54) e o 52 descarta mensagem de grupo, status e canal no "Reduzir evento"
+- [DEC-189](../decisoes.md#dec-189) · Busca de públicos: paginação pela SerpAPI, telefone fixo conferido no WhatsApp (até 15 por número por dia) e o modelo "Médicos"

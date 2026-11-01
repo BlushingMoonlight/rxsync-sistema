@@ -1,0 +1,43 @@
+{
+  "_sobre": "Workflow 51 · telefone fixo a conferir (sql/085, DEC-189) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql -f scripts/cenarios/54_publicos_dados.sql -c \"DELETE FROM prosp_leads WHERE situacao IN ('na_fila', 'para_aprovar')\" -c \"UPDATE prosp_leads SET proximo_envio_em = NULL WHERE id = 'PX-DDDDD'\" -c \"UPDATE prosp_publico_contatos SET selecionado = true WHERE contato_id = 9106\" -c \"INSERT INTO prosp_contatos (id, nome, telefone, cidade, nicho, categoria, pontos, origem_telefone, encontrado_em, apagar_em) VALUES (9120, 'Consultório Fixo', '554133332020', 'Curitiba', 'dentista', 'Dentista', 99, 'fixo', '2026-10-01 09:00-03', '2026-12-30')\" -c \"INSERT INTO prosp_publico_contatos (publico_id, contato_id, selecionado) VALUES ('PB-0901', 9120, true)\"). O fixo com WhatsApp Business (origem fixo, 99 pontos) é o primeiro da fila: o 51 confere o número no WhatsApp (já fazia isso antes de toda primeira mensagem) e, com WhatsApp, a mensagem sai.",
+  "_espera": [
+    "Consultório Fixo|554133332020|fixo|enviado",
+    "whatsappNumbers"
+  ],
+  "_nao_espera": [
+    "Sorriso Batel|5541988882001|maps|enviado"
+  ],
+  "simular": {
+    "Conferir número no WhatsApp": [
+      {
+        "statusCode": 200,
+        "body": [
+          {
+            "exists": true,
+            "jid": "554133332020@s.whatsapp.net",
+            "number": "554133332020"
+          }
+        ]
+      }
+    ],
+    "Enviar mensagem": [
+      {
+        "statusCode": 201,
+        "body": {
+          "key": {
+            "id": "EVO-F1",
+            "remoteJid": "554133332020@s.whatsapp.net",
+            "fromMe": true
+          },
+          "status": "PENDING"
+        }
+      }
+    ]
+  },
+  "_depois_sql": "SELECT (SELECT string_agg(concat_ws('|', nome, telefone, origem_telefone, situacao), ' ; ' ORDER BY nome) FROM prosp_leads WHERE publico_id = 'PB-0901' AND id NOT LIKE 'PX-F%' AND situacao = 'enviado') AS leads",
+  "inicio": "A cada 2 minutos",
+  "itens": [
+    {}
+  ],
+  "seguir": true
+}

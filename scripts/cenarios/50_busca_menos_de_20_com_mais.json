@@ -1,0 +1,168 @@
+{
+  "_sobre": "Workflow 50 · busca (sql/085, DEC-189) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql). A página volta com 17 negócios (zoom alto ou poucos resultados) e a SerpAPI diz que há mais (serpapi_pagination.next): a busca continua \"rodando\" e a próxima rodada pede a página 2 (start=20). Antes do sql/085, parava aqui.",
+  "_espera": [
+    "\"situacao\":\"rodando\"",
+    "\"start\":20",
+    "\"pagina\":2",
+    "\"creditos\":1"
+  ],
+  "simular": {
+    "Buscar no Google Maps": [
+      {
+        "statusCode": 200,
+        "body": {
+          "search_metadata": {
+            "status": "Success"
+          },
+          "local_results": [
+            {
+              "title": "Clínica 0",
+              "phone": "41 981000000",
+              "rating": 4.6,
+              "reviews": 30,
+              "type": "Dentista",
+              "place_id": "Q0"
+            },
+            {
+              "title": "Clínica 1",
+              "phone": "41 981000001",
+              "rating": 4.6,
+              "reviews": 30,
+              "type": "Dentista",
+              "place_id": "Q1"
+            },
+            {
+              "title": "Clínica 2",
+              "phone": "41 981000002",
+              "rating": 4.6,
+              "reviews": 30,
+              "type": "Dentista",
+              "place_id": "Q2"
+            },
+            {
+              "title": "Clínica 3",
+              "phone": "41 981000003",
+              "rating": 4.6,
+              "reviews": 30,
+              "type": "Dentista",
+              "place_id": "Q3"
+            },
+            {
+              "title": "Clínica 4",
+              "phone": "41 981000004",
+              "rating": 4.6,
+              "reviews": 30,
+              "type": "Dentista",
+              "place_id": "Q4"
+            },
+            {
+              "title": "Clínica 5",
+              "phone": "41 981000005",
+              "rating": 4.6,
+              "reviews": 30,
+              "type": "Dentista",
+              "place_id": "Q5"
+            },
+            {
+              "title": "Clínica 6",
+              "phone": "41 981000006",
+              "rating": 4.6,
+              "reviews": 30,
+              "type": "Dentista",
+              "place_id": "Q6"
+            },
+            {
+              "title": "Clínica 7",
+              "phone": "41 981000007",
+              "rating": 4.6,
+              "reviews": 30,
+              "type": "Dentista",
+              "place_id": "Q7"
+            },
+            {
+              "title": "Clínica 8",
+              "phone": "41 981000008",
+              "rating": 4.6,
+              "reviews": 30,
+              "type": "Dentista",
+              "place_id": "Q8"
+            },
+            {
+              "title": "Clínica 9",
+              "phone": "41 981000009",
+              "rating": 4.6,
+              "reviews": 30,
+              "type": "Dentista",
+              "place_id": "Q9"
+            },
+            {
+              "title": "Clínica 10",
+              "phone": "41 981000010",
+              "rating": 4.6,
+              "reviews": 30,
+              "type": "Dentista",
+              "place_id": "Q10"
+            },
+            {
+              "title": "Clínica 11",
+              "phone": "41 981000011",
+              "rating": 4.6,
+              "reviews": 30,
+              "type": "Dentista",
+              "place_id": "Q11"
+            },
+            {
+              "title": "Clínica 12",
+              "phone": "41 981000012",
+              "rating": 4.6,
+              "reviews": 30,
+              "type": "Dentista",
+              "place_id": "Q12"
+            },
+            {
+              "title": "Clínica 13",
+              "phone": "41 981000013",
+              "rating": 4.6,
+              "reviews": 30,
+              "type": "Dentista",
+              "place_id": "Q13"
+            },
+            {
+              "title": "Clínica 14",
+              "phone": "41 981000014",
+              "rating": 4.6,
+              "reviews": 30,
+              "type": "Dentista",
+              "place_id": "Q14"
+            },
+            {
+              "title": "Clínica 15",
+              "phone": "41 981000015",
+              "rating": 4.6,
+              "reviews": 30,
+              "type": "Dentista",
+              "place_id": "Q15"
+            },
+            {
+              "title": "Clínica 16",
+              "phone": "41 981000016",
+              "rating": 4.6,
+              "reviews": 30,
+              "type": "Dentista",
+              "place_id": "Q16"
+            }
+          ],
+          "serpapi_pagination": {
+            "next": "https://serpapi.com/search.json?engine=google_maps&start=20"
+          }
+        }
+      }
+    ]
+  },
+  "_depois_sql": "SELECT (SELECT situacao FROM prosp_buscas ORDER BY id DESC LIMIT 1) AS situacao, (SELECT creditos FROM prosp_buscas ORDER BY id DESC LIMIT 1) AS creditos, rx_prosp_busca_proxima() AS proxima",
+  "inicio": "A cada 30 segundos",
+  "itens": [
+    {}
+  ],
+  "seguir": true
+}
