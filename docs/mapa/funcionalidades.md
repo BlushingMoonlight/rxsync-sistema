@@ -77,8 +77,8 @@ Essencial (DEC-102).
 | 2.03 | Cadastro (lead) | Grava a etapa 1; código `CLI-` com trava | 20 `/cadastro` · `rx_cadastro_novo` | visitante | — | ✅ | DEC-101 |
 | 2.04 | Aceite dos Termos (v7) e do Anexo II | Termos preenchidos num quadro; grava a versão que a pessoa viu pela regra do contrato novo (`aceitas_contrato`; a v6 depois da troca pede para recarregar), data (Brasília) e IP | 20 · `cadastro._aceite_termos`, `versao_termos`, `data_aceite`, `ip_aceite`, `aceite_dpa` | visitante | — | ✅ | DEC-105, DEC-113 · clientes.md ponto "versão vem do navegador" |
 | 2.05 | Teste grátis de 7 dias | Botão "7 dias grátis": `modalidade = teste`; um teste por CPF/CNPJ; desde o `sql/068`, o teste novo libera tudo do Gestão (`rx_teste_libera`, sem o Enterprise), e a faixa do teste em Hoje, no painel, avisa isso | 20 · 24 · 25 · `rx_recursos` | visitante | Essencial, Gestão | ✅ | DEC-121 (cláusula 4.13), DEC-166 |
-| 2.06 | Cobrança da contratação | Cliente, assinatura e taxa no Asaas; "Pagar agora" na tela | 30 `/cobrar-agora`, `/link-pagamento`, relógio de 15 min | visitante | todos | 🟡 (produção desde o `sql/084`; falta o teste real) | DEC-064, DEC-120 · #66 (P1), **N-15** |
-| 2.07 | Pagamento confirmado | O aviso do Asaas marca "Pago" (valor conferido, sem repetir) | 30 `/asaas` · `asaas_eventos_vistos` | rotina | todos | 🟡 (produção desde o `sql/084`; falta o teste real) | DEC-120 · #66 |
+| 2.06 | Cobrança da contratação | Cliente, assinatura e taxa no Asaas; "Pagar agora" na tela | 30 `/cobrar-agora`, `/link-pagamento`, relógio de 15 min | visitante | todos | 🟡 (sandbox) | DEC-064, DEC-120 · #66 (P1), **N-15** |
+| 2.07 | Pagamento confirmado | O aviso do Asaas marca "Pago" (valor conferido, sem repetir) | 30 `/asaas` · `asaas_eventos_vistos` | rotina | todos | 🟡 (sandbox) | DEC-120 · #66 |
 | 2.08 | Onboarding (link por e-mail) | Link de 7 dias para o formulário de implantação | 21 (10 min) · `token_onboarding` | rotina | todos | ✅ | — |
 | 2.09 | Formulário de implantação | Conteúdo da assistente, grade, FAQ e, na etapa 7 (Confira suas respostas, molde F), a aprovação do responsável técnico | `onboarding.html` › 22 `/onboarding` | clínica | todos | ✅ | DEC-139 |
 | 2.09a | Listas e painel pronto no fim | Tipos de consulta (duração hh:mm e valor), formas de pagamento por opção e listas (convênios, quem atende…) no modelo escrever › Adicionar; o 22 monta os textos, cria os médicos e tipos no Gestão e no teste e deixa o painel pronto para criar a senha; a última tela tem "Conectar o WhatsApp" e "Ir ao painel e criar a senha" | `onboarding.html`; 22 "Montar linha" e "Preparar o painel" (`sql/081`) | clínica | todos | ✅ | DEC-177 · #225 |
@@ -87,7 +87,7 @@ Essencial (DEC-102).
 | 2.12 | Vigia do WhatsApp das clínicas | Queda em 2 checagens seguidas → Alertas; voltou → Alertas | 23 (10 min) · `estado_workflows` | rotina | todos | ✅ | #84 (fechada) |
 | 2.13 | Controle do teste grátis | Aviso 2 dias antes (com os números do teste e o que o plano não inclui, no teste novo), fim, religar ao pagar, parado 3 dias, apagar em 15 dias; jornada do teste novo: lembrete de conectar no dia 0 e resumo diário por e-mail | 25 (de hora em hora) · `rx_teste_jornada` | rotina | todos | ✅ | DEC-038, DEC-121, DEC-166 |
 | 2.14 | Contratado que não pagou | E-mail no dia 23; no dia 30 confere o Asaas e encerra | 25 · `rx_contrato_parado_encerrar` | rotina | todos | ✅ | DEC-121 |
-| 2.15 | Gestão dos assinantes | Atraso (aviso aos 5 dias, suspensão aos 10), reativação, cancelamento, troca de valor, resumo | 31 (8h10) | rotina | todos | 🟡 (produção desde o `sql/084`; falta o teste real) | DEC-120 · #66 |
+| 2.15 | Gestão dos assinantes | Atraso (aviso aos 5 dias, suspensão aos 10), reativação, cancelamento, troca de valor, resumo | 31 (8h10) | rotina | todos | 🟡 (sandbox) | DEC-120 · #66 |
 | 2.16 | Cancelar e excluir a conta | Link de 24 h no e-mail do dono; confirmação em `conta-excluir.html`; 4 casos | painel › 29 `conta_exclusao_*` · `conta_exclusoes` | dono | todos | ✅ | DEC-114 · #67 (N-05) |
 | 2.17 | Histórico de conversas no fim do contrato | Cláusula 19.2: a pedido; o Jean toca em "Enviar conversas" e o 31 manda o CSV (uma linha por mensagem) ao e-mail do cadastro | Central `conversas_enviar` (nível 2) › `conversas_envios` › 31 · Chatwoot · Resend | Jean | todos | ✅ (botão na ficha › Ações, `rxsync` #76) | DEC-114, DEC-131 |
 | 2.18 | Contatos do Chatwoot de quem sai | No fim do teste ou do contrato, 25 e 31 apagam os contatos da clínica no Chatwoot, menos os protegidos (telefone de paciente de outra clínica ativa, do dono, da equipe ou de outro número do cadastro). Os antigos, sem conversa, o 03 só conta até o Jean dizer "pode" | 25, 31 · 03 · `rx_chatwoot_contatos_filtrar` | rotina | todos | 🔘 (os antigos: chave `chatwoot_contatos_antigos` NAO) | DEC-149 |
@@ -181,7 +181,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 |---|---|---|---|---|---|---|---|
 | 3.54 | Resultados | **Hoje › "Ver resultados".** Conversas, 1ª resposta, consultas pela IA e equipe, taxa, confirmações, cancelamentos, taxa de faltas (`sql/075`), fila, uso | `indicadores` (24 + relatório do Chatwoot) | dono, equipe | todos (fila: Gestão; pesquisa: recurso pesquisa) | ✅ | DEC-093, DEC-139 |
 | 3.55 | Avaliações | **Resultados.** Notas e comentários | `agenda_avaliacoes` | dono, equipe | Gestão | 🔘 (`pesquisa_ativa`) | DEC-025 |
-| 3.56 | Plano e pagamento | **Conta › Assinatura e WhatsApp › Plano e pagamento.** Plano, valor, situação e cobranças; trocar plano; pagar o teste; pedidos; desistir do cancelamento | `assinatura_*` (24 → Asaas, 30) | dono | todos | 🟡 (produção desde o `sql/084`; falta o teste real) | DEC-102 · #66 |
+| 3.56 | Plano e pagamento | **Conta › Assinatura e WhatsApp › Plano e pagamento.** Plano, valor, situação e cobranças; trocar plano; pagar o teste; pedidos; desistir do cancelamento | `assinatura_*` (24 → Asaas, 30) | dono | todos | 🟡 (sandbox) | DEC-102 · #66 |
 | 3.57 | WhatsApp da clínica | **Conta › Assinatura e WhatsApp › WhatsApp da clínica.** Reconectar (QR na tela), testar, voltar ao WhatsApp | 23 `qr`, `status`, `testar`, `whatsapp` | dono (QR), equipe (testar) | todos | ✅ | DEC-097 |
 | 3.58 | Contato e responsável técnico | **Conta › Dados e contrato.** E-mail, telefones, responsável técnico, "quem atende" | `salvar` | dono | todos | ✅ (e-mail conferido, telefones só com dígitos) | DEC-115, DEC-139 |
 | 3.59 | Assistente de gestão (configuração) | **Conta › Pessoas.** Ligar, números autorizados, pode editar, resumo do dia | `salvar` | dono | Gestão | 🔘 | DEC-115 |
@@ -299,7 +299,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 6.32 | Agendar (3) e desfazer (2) cancelamento | Com e-mail à clínica | `cancelamento_*` | Jean | — | ⏸️ (`editar_situacao`) | DEC-064 |
 | 6.33 | Links: como entrar (2), encerrar acessos (3), link da conexão (2) | E-mail ao e-mail do cadastro | `link_painel_reenviar`, `link_painel_novo`, `link_conectar_reenviar` | Jean | — | ✅ (`editar_links`) | DEC-094, DEC-097 |
 | 6.34 | Reenviar onboarding (2) | Volta a clínica ao estado do 20 ou 30 | `reenviar_onboarding` | Jean | — | ✅ (`editar_onboarding`) | DEC-053 |
-| 6.35 | Clínica de teste da cobrança (3; limpar 2) | Para o teste no sandbox (o `sql/084` limpou na saída para a produção) | `cobranca_teste_definir` | Jean | — | ✅ | DEC-064 |
+| 6.35 | Clínica de teste da cobrança (3; limpar 2) | Para o teste no sandbox | `cobranca_teste_definir` | Jean | — | ✅ | DEC-064 |
 | 6.36 | Chaves da API: criar (2), revogar (3), limites (1) | A chave aparece uma vez | `chave_api_*` | Jean | Enterprise | ⏸️ (`editar_chaves_api`) | DEC-031 |
 | 6.37 | Destino dos avisos de eventos: definir e desligar (2) | O segredo aparece uma vez | `aviso_destino_*` | Jean | Enterprise | ⏸️ (`editar_avisos_eventos`) | DEC-032 |
 | 6.38 | Desfazer (2) | Limites, chave criada, edições e liberações (não desfaz o Asaas) | `desfazer` | Jean | — | ✅ | DEC-066 · central.md ponto 13 |
@@ -337,7 +337,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 6.55 | Notificações no aparelho | Sinal vazio (VAPID em JavaScript puro); o aparelho pergunta só os números; Central por assunto, painel só "Precisam de você" | 02 "Mandar notificações"; `rx_push_*`, `rx_painel_push` | Jean, dono, equipe | — | ✅ | DEC-181 |
 | 6.56 | E-mail dos urgentes | Alertas e falhas também por e-mail, sem o texto | 02 "Mandar e-mail do alerta" | Jean | — | ✅ | DEC-179 |
 | 6.55 | Falhas sem a mensagem | Workflow, nó e execução | 01 → `central_falhas` | rotina | — | ✅ | DEC-056 |
-| 6.56 | Pedidos ao Asaas | Fila executada pelo 31 a cada 15 min | `central_pedidos_asaas` | rotina | — | 🟡 (produção desde o `sql/084`; falta o teste real) | DEC-064 · #66 |
+| 6.56 | Pedidos ao Asaas | Fila executada pelo 31 a cada 15 min | `central_pedidos_asaas` | rotina | — | 🟡 (sandbox) | DEC-064 · #66 |
 | 6.57 | E-mail à clínica | Só para o e-mail do cadastro | 04 "Mandar e-mail à clínica" (Resend) | — | — | ✅ | DEC-065 |
 
 **IA da Central e Análise › Métricas (PR 3: o servidor; PR 4, `rxsync` #77: a tela)**
@@ -373,7 +373,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 | 7.05 | 04, 05 e 06 Central | Seção 6 | — | — | — | ✅ | — |
 | 7.06 | 10 a 14 Atendimento | Seção 4 e 5 | — | — | — | ✅ | — |
 | 7.07 | 20 a 29 Clientes | Seções 2, 3 e 8 | — | — | — | ✅ | — |
-| 7.08 | 30 a 32 Financeiro | Seções 2 e 4 | — | — | — | 🟡 (produção desde o `sql/084`; falta o teste real) | #66 |
+| 7.08 | 30 a 32 Financeiro | Seções 2 e 4 | — | — | — | 🟡 (sandbox) | #66 |
 | 7.09 | 40 a 43 Site | Seção 1 | — | — | — | ✅ | — |
 | 7.10 | 50 Busca de leads | SerpAPI, uma página por rodada, a cada 30 s; só saúde (sem salões, lista fixa) | relógio · `rx_prosp_busca_*` | rotina | — | ⏸️ (sem `prosp_busca`, devolve vazio) | DEC-124, DEC-133 |
 | 7.11 | 51 Disparo | Uma mensagem por número por rodada; um envio por vez por lead (o incerto não se repete); só saúde | relógio (2 min) · `rx_prosp_lote` | rotina | — | ⏸️ (`prosp_disparo` NAO) | DEC-081, DEC-132, DEC-133 |
@@ -510,7 +510,7 @@ flowchart LR
 | C-16 | Visitante | 20 | `/cadastro` | cabeçalho + CORS + armadilha + 15 s | 🟧 CPF/CNPJ, endereço, e-mail, telefone, aceite | a página mostra erro; nada gravado |
 | C-17 | Visitante | 30 | `/cobrar-agora` | cabeçalho + aceite há até 15 min | ⬜ cliente_id | o relógio de 15 min cobra depois |
 | C-18 | Visitante | 30 | `/link-pagamento` | cabeçalho + cliente_id + e-mail; CORS só `rxsync.com.br` (DEC-139) | 🟧 link e resumo do plano | "não pronto" |
-| C-19 | 30, 31, 24, 25 | Asaas RXSync | API (produção desde o `sql/084`; o endereço pela `rx_asaas_api`) | "Asaas Sandbox" | 🟧 nome, CPF/CNPJ, e-mail, valores | aviso em Financeiro; o 31 repete o cancelamento |
+| C-19 | 30, 31, 24, 25 | Asaas RXSync | API (sandbox; o endereço pela `rx_asaas_api`) | "Asaas Sandbox" | 🟧 nome, CPF/CNPJ, e-mail, valores | aviso em Financeiro; o 31 repete o cancelamento |
 | C-20 | Asaas RXSync | 30 | `/asaas` | headerAuth ("Asaas webhook") | 🟧 pagamento | 200 só depois de gravar (o Asaas manda de novo) |
 | C-21 | 04 (banco) | 31 → Asaas | `central_pedidos_asaas` | — (fila) | 🟧 | pedido "falhou" + Telegram |
 | C-22 | Navegador (link do e-mail) | 22 | `/onboarding` | `token_onboarding` (7 dias, uso único) | 🟧 conteúdo da clínica, responsável técnico | a página mostra erro |
@@ -616,7 +616,7 @@ Comparei o catálogo com os Termos v6, a Política v18, o site, o mapa e as Issu
 
 | # | O quê | Issue | Prioridade |
 |---|---|---|---|
-| E1 | ~~Asaas no sandbox~~ (a chave `asaas_ambiente` em `producao` no `sql/084`, DEC-185) | #66 (fechada) | feito |
+| E1 | Asaas no sandbox (a chave `asaas_ambiente` e a credencial; o endereço já vem do banco desde o PR B da #191) | #66 | P1 |
 | E2 | ~~Os bots do Telegram em Markdown sem escape derrubam o aviso~~ | #179 (fechada) | feito |
 | E3 | Regras em dois lugares (validação 24 × `rx_central_validar`, feriado, Dinheiro × 31, adaptador do Reservio ×2) | #82 | P4 |
 | E4 | (histórico) O índice da #89 dizia que o pacote 4a usa o `sql/055`; o 055, o 056 e o 057 já foram usados (DEC-124, DEC-125). O próximo livre é o **058** | **N-17** (#89) | P4 (documento) |

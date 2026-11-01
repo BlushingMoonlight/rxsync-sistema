@@ -268,8 +268,8 @@ ele só liga o que estava desligado, uma vez só, e nunca desliga nada.
 | `editar_plano`, `editar_preco`, `editar_cobranca`, `editar_teste`, `editar_situacao`, `editar_empresa` | NAO, até o teste no sandbox | 4 | sim (um toque) |
 | `editar_chaves_api`, `editar_avisos_eventos` | NAO | 3 | sim (um toque) |
 | `tela_agregados_pacientes` | NAO | 2 | **não**: só por SQL num PR, depois da análise jurídica (DEC-057); a Central recusa (cenário `04_ligar_chave_agregados`) |
-| `cobranca_teste_cliente` | vazio (o `sql/084` limpou na saída do sandbox e deixou a clínica interna) | 4 | não pela "ligar_chave": só por `cobranca_teste_definir` |
-| `asaas_ambiente` | `producao` desde o `sql/084` (DEC-185) | — | não: só por SQL. Desde o `sql/062` (#66), é dela que vem o endereço do Asaas da RXSync (`rx_asaas_api`, nos workflows 24, 25, 30 e 31) |
+| `cobranca_teste_cliente` | vazio | 4 | não pela "ligar_chave": só por `cobranca_teste_definir` |
+| `asaas_ambiente` | sandbox | — | não: só por SQL. Desde o `sql/062` (#66, preparo), é dela que vem o endereço do Asaas da RXSync (`rx_asaas_api`, nos workflows 24, 25, 30 e 31); a troca para `producao` vai junto com a chave de produção (J-03) |
 | `tela_prospeccao`, `editar_prospeccao`, `editar_numeros_prospeccao` | NAO | 5 | sim (um toque) |
 | `prosp_busca`, `prosp_ia` | NAO | 5 | ligar = nível 2; desligar = um toque |
 | `prosp_disparo` | NAO | 5 | ligar = nível 3 ("Disparo de prospecção") e só com `prosp_politica_v10` e `prosp_balanceamento` = SIM (DEC-072); desligar = um toque. Ligado, só sai mensagem com o 52 e o 53 rodando (sinal de vida, DEC-083) |
@@ -389,49 +389,50 @@ only light` no `tokens.css`).
    workflow. Um usuário próprio do banco para a Central seria mudança de credencial (fora deste pacote).
 6. **Regras de assinantes repetidas** (#82): a tela Dinheiro repete em SQL as regras do resumo do 31. Mudou uma,
    muda a outra.
-7. **Na troca de senha, o e-mail é um fator só** (DEC-186, risco aceito): quem entrar no e-mail de cadastro da Central
+7. **Saída do sandbox (#66):** o PR que sair do sandbox muda também `asaas_ambiente` para `producao`.
+8. **Na troca de senha, o e-mail é um fator só** (DEC-186, risco aceito): quem entrar no e-mail de cadastro da Central
    consegue criar uma senha nova e entrar. Seguram: a verificação em duas etapas da própria conta de e-mail, os limites
    de "Esqueci a senha", o aviso na central de avisos e o fim de todas as sessões.
-8. **Senha certa avisa sem querer:** para entrar, o código só sai depois da senha certa; um código de entrada que o
+9. **Senha certa avisa sem querer:** para entrar, o código só sai depois da senha certa; um código de entrada que o
     Jean não pediu quer dizer que a senha vazou (a própria mensagem diz para trocar).
-9. **Validação em dois lugares** (decisão I): as regras de cada campo estão no 24 (painel) e na `rx_central_validar`
+10. **Validação em dois lugares** (decisão I): as regras de cada campo estão no 24 (painel) e na `rx_central_validar`
     (`sql/029`). Mudou uma, muda a outra.
-10. **Cópia do aceite e combinados sem prazo de apagar.** `aceites_registro` e `combinados_comerciais` ficam além dos
+11. **Cópia do aceite e combinados sem prazo de apagar.** `aceites_registro` e `combinados_comerciais` ficam além dos
     15 dias da exclusão (prova do contrato); o prazo exato está no rascunho da LGPD (C14), a confirmar no jurídico.
-11. **Desfazer não desfaz o Asaas.** O que já foi pela fila (plano, preço, cobrança) não volta com "desfazer": é outra
+12. **Desfazer não desfaz o Asaas.** O que já foi pela fila (plano, preço, cobrança) não volta com "desfazer": é outra
     edição.
-12. **Clínica de teste sem a ficha completa.** As cobranças da foto do Asaas vêm dentro da ficha completa: para o teste
+13. **Clínica de teste sem a ficha completa.** As cobranças da foto do Asaas vêm dentro da ficha completa: para o teste
     no sandbox, as chaves de leitura `tela_cliente_completa` e `tela_cliente_asaas` precisam estar ligadas (as de
     cobrança, não). Sem elas, a ficha da clínica de teste mostra os botões, mas não a lista de cobranças.
-13. **A Central chama a Evolution na hora** (só o QR e a situação dos números `prospec-`, pelo 54). O resto continua sem
+14. **A Central chama a Evolution na hora** (só o QR e a situação dos números `prospec-`, pelo 54). O resto continua sem
     serviço de fora na hora do toque (Asaas pela fila, DEC-064).
-14. **O Face ID saiu** (DEC-109): `central_aparelhos` e as funções `rx_central_faceid_*` e `rx_central_aparelho_chave`
+15. **O Face ID saiu** (DEC-109): `central_aparelhos` e as funções `rx_central_faceid_*` e `rx_central_aparelho_chave`
     ficam no banco sem uso (o banco só acrescenta) e podem sair num SQL futuro.
-15. **Aparelho lembrado = um fator na entrada** (DEC-109): quem tiver o iPad destravado (ou a lembrança copiada, ver o
+16. **Aparelho lembrado = um fator na entrada** (DEC-109): quem tiver o iPad destravado (ou a lembrança copiada, ver o
     item 1) entra na Central sem a senha e sem o código. O texto do Anexo II dos Termos (item 7, "autenticação em dois
     fatores para acessos administrativos") precisa ser ajustado na próxima versão (anotado na #101). Seguram: as
     edições de nível 3 pedem a senha de novo depois de 12 horas, o aviso de IP ou aparelho novo e "Sair de todos" de
     outro aparelho (com senha + código), que esquece todos.
-16. **O filtro do "nunca" da IA da Central é por nome de campo e por formato** (DEC-145): saem as chaves da lista
+17. **O filtro do "nunca" da IA da Central é por nome de campo e por formato** (DEC-145): saem as chaves da lista
     (`rx_central_ia_fora`) e, em todo texto, e-mails e números de 8 ou mais dígitos são mascarados. Um nome de paciente
     escrito num campo livre fora da lista passaria; os lugares conhecidos (erro da integração da agenda, envio das
     conversas, mini teste, agenda e pacientes) estão nos cenários `06_*` com uma isca. Campo livre novo numa tela da
     Central = conferir o filtro no mesmo PR. As chaves que a IA pode propor ligar ou desligar são uma lista do que pode
     (`rx_central_ia_chaves`); chave nova fica fora dela até um SQL a acrescentar (cenário `06_propor_chaves_de_fora`).
-17. **A IA da Central vê o que a Central vê**, menos o "nunca" e as telas de fora: nomes de clínicas, de responsáveis e de
+18. **A IA da Central vê o que a Central vê**, menos o "nunca" e as telas de fora: nomes de clínicas, de responsáveis e de
     leads vão à OpenAI (forma ampla, Política v18, DEC-144).
-18. **O Safari do iPad pode cortar uma pergunta longa** (`rxsync` #77). Há relatos de que ele encerra um pedido que fica 60
+19. **O Safari do iPad pode cortar uma pergunta longa** (`rxsync` #77). Há relatos de que ele encerra um pedido que fica 60
     segundos sem resposta; o 04 só responde quando o 06 termina as rodadas. Cortado, a página diz "não respondeu", mas o
     06 termina a pergunta: o consumo entra no registro e as propostas ficam guardadas (abertas, vencem em 30 minutos) sem
     aparecer na tela. A conferir no J-38; se acontecer, a correção é no servidor (perguntar e depois buscar a resposta em
     partes).
-19. **A página repete os níveis do `ligar_chave`** (`NIVEL_CHAVE` e `NOME_NIVEL3_CHAVE` no `central/fonte/01_base.js`,
+20. **A página repete os níveis do `ligar_chave`** (`NIVEL_CHAVE` e `NOME_NIVEL3_CHAVE` no `central/fonte/01_base.js`,
     `rxsync` #80). O servidor confere de novo (`rx_central`); se ele pedir um nível maior (ou outro nome no nível 3) do
     que a página sabia, a janela abre de novo no nível dele, uma vez, em vez de só mostrar "Toque em Confirmar para
     seguir" (era o que acontecia com a `termos_v7` antes do #80). Chave nova com nível: pôr também na lista da página,
     para a janela já abrir certa e com o texto próprio. Depois de ligar a `termos_v7`, a mensagem não tem "Desfazer"
     (desligar não volta a v6). Teste: `rxsync/scripts/central_acoes.mjs`.
-20. **Os caminhos que os avisos citam são os do menu** (#219, `sql/079`). Os avisos da Central e as respostas do
+21. **Os caminhos que os avisos citam são os do menu** (#219, `sql/079`). Os avisos da Central e as respostas do
     servidor citavam grupos do menu como se fossem telas ("Central › Marketing › Demonstrações", "Central › Análise ›
     Crescimento", "Central › Ajustes"); agora citam o toque: Central › Demonstrações, Central › Crescimento, Central ›
     Prospecção (› Leads, › Números) e Central › Ajustes da Central. No celular e no iPad em pé, as seções que não cabem
@@ -491,5 +492,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-180](../decisoes.md#dec-180) · Entrada pelo app autenticador (substitui a DEC-062; substituída por DEC-186)
 - [DEC-181](../decisoes.md#dec-181) · Notificações no aparelho, sem conteúdo
 - [DEC-184](../decisoes.md#dec-184) · Fim do Telegram: o 04 sem nós de Telegram (o código de entrada vai ao e-mail de cadastro, DEC-186); a chave `termos_v8` liga pela `rx_central_extra` (nível 3, `sql/083`); o `sql/083` para (e nada do PR vai ao ar) se a Central não tiver um e-mail de cadastro válido
-- [DEC-185](../decisoes.md#dec-185) · Asaas da RXSync na produção: `asaas_ambiente` = `producao` e `cobranca_teste_cliente` vazia (`sql/084`)
 - [DEC-186](../decisoes.md#dec-186) · Entrada da Central pelo código no e-mail de cadastro; o app autenticador sai (substitui a DEC-180)

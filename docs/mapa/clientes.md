@@ -223,15 +223,18 @@ Só anotações.
    juntos. O `verificar.mjs` confere as três desde o PR 1 de 22/10/2026 (DEC-140).
 2. **Gatilhos sem intervalo escrito.** "De 5 em 5 minutos" (23) e "De hora em hora" (25) não têm o intervalo no
    parâmetro e dependem do padrão do n8n.
-3. **Plano Enterprise da RXSync:** hoje o único sistema ligado à API, segundo o `docs/api.md`, é o painel de um projeto
+3. **Asaas no sandbox** em 24 e 25 (ver [README](README.md), ponto 3; #66). Desde o PR B da #191, o endereço vem do
+   banco (`rx_asaas_api()`, `sql/062`, pela chave `asaas_ambiente` da Central): sair do sandbox é virar a chave, sem
+   mexer nos workflows (o 24, o 25, o 30 e o 31 juntos).
+4. **Plano Enterprise da RXSync:** hoje o único sistema ligado à API, segundo o `docs/api.md`, é o painel de um projeto
    Enterprise.
-4. **Regras de cada campo em dois lugares.** O 24 ("Validar e montar") e a `rx_central_validar` (`sql/029`, Central)
+5. **Regras de cada campo em dois lugares.** O 24 ("Validar e montar") e a `rx_central_validar` (`sql/029`, Central)
    têm as mesmas regras; mudou uma, muda a outra (decisão I; #82).
-5. **O link antigo do painel ainda abre** enquanto a chave `painel_link_antigo` estiver SIM (DEC-137). Desde a DEC-159
+6. **O link antigo do painel ainda abre** enquanto a chave `painel_link_antigo` estiver SIM (DEC-137). Desde a DEC-159
    (26/10/2026), a chave não vai ser desligada: quando as clínicas tiverem a senha, um PR exclui o `?t=` de vez, e o 24,
    o 12, o 13, o 23 e o 32 passam a aceitar só a sessão do painel e, desde a DEC-148, o código de uso único do 10, do 13
    e do 26 (o dono pelo WhatsApp e a API continuam).
-6. **Nos 15 dias do fim do contrato, o painel só baixa e sai** (DEC-131, `sql/059`). O 31 continua apagando o
+7. **Nos 15 dias do fim do contrato, o painel só baixa e sai** (DEC-131, `sql/059`). O 31 continua apagando o
    `token_autoedicao` (os workflows 12, 13, 23, 24 e 32 recusam tudo), e a `rx_painel_aberto` aceita a clínica
    "Cancelado" ou "Teste encerrado" só pelo 29: entrar, criar a senha (sem trocar o token nem pedir os Termos), "Baixar
    meus dados" e "Sair". A tela reduzida do painel está no site desde o `rxsync` #76 (22/10/2026): antes dela, a página
