@@ -4450,6 +4450,10 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   - as clínicas de teste (`interna` = SIM) e a clínica de teste da cobrança perdem os números do sandbox (cliente,
     assinatura, taxa, link e datas); a `cobranca_teste_cliente` volta a vazio (na produção, editar plano e cobrança
     segue a chave `tela_cliente_asaas` para todas);
+  - **nenhuma clínica de teste é cobrada na produção** (revisão do #232): a clínica de teste da cobrança vira interna
+    (o 30 e o 31 deixam as internas de fora), e o "Ler cadastros" do 30, na produção, deixa de fora também a clínica que
+    estiver em `cobranca_teste_cliente` (se o Jean marcar uma de novo). No sandbox, ela continua sendo cobrada, que é
+    para isso que ela existe;
   - se sobrar clínica de verdade com número do sandbox, a Central ganha um aviso em Financeiro (quantas, sem nome) e
     nada é apagado nessas linhas: o Jean confere uma a uma;
   - **nota fiscal** (D7): pelo Asaas, sim, mas desligada até o contador passar o código de serviço. Ligar é cadastrar

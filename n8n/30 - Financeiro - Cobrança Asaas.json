@@ -37,7 +37,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- #66 (sql/062): _asaas_api = o endereço do Asaas da RXSync (sandbox ou produção), pela central_config.asaas_ambiente.\nSELECT *, rx_plano(plano) AS _plano, rx_asaas_api() AS _asaas_api FROM cadastro WHERE COALESCE(btrim(status), '') <> 'Dados apagados' AND (COALESCE(btrim(asaas_cobranca_em), '') <> '' OR lower(btrim(modalidade)) IN ('contratado', 'teste')) AND COALESCE(btrim(interna), '') <> 'SIM' ORDER BY row_number;",
+        "query": "-- #66 (sql/062): _asaas_api = o endereço do Asaas da RXSync (sandbox ou produção), pela central_config.asaas_ambiente.\nSELECT *, rx_plano(plano) AS _plano, rx_asaas_api() AS _asaas_api FROM cadastro WHERE COALESCE(btrim(status), '') <> 'Dados apagados' AND (COALESCE(btrim(asaas_cobranca_em), '') <> '' OR lower(btrim(modalidade)) IN ('contratado', 'teste')) AND COALESCE(btrim(interna), '') <> 'SIM'\n  -- Na produção, a clínica de teste da cobrança nunca é cobrada (revisão do #232, sql/084).\n  AND NOT (rx_asaas_api() = 'https://api.asaas.com/v3' AND cliente_id = COALESCE(rx_central_cfg('cobranca_teste_cliente'), ''))\nORDER BY row_number;",
         "options": {}
       },
       "credentials": {

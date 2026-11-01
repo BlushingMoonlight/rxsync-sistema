@@ -6,8 +6,11 @@
 --   2) as clínicas de teste (interna = SIM) e a clínica de teste da cobrança (central_config.cobranca_teste_cliente) perdem
 --      os números do sandbox (cliente, assinatura, taxa, link e datas), que não existem na produção. Na próxima rodada, o
 --      workflow 30 trata essas linhas como quem ainda não tem cobrança;
---   3) a cobranca_teste_cliente volta a vazio: na produção, editar plano e cobrança de uma clínica pela ficha segue a chave
---      tela_cliente_asaas, como para todas (sem a exceção do sandbox);
+--   3) a clínica de teste da cobrança passa a ser interna (interna = SIM): os workflows 30 e 31 deixam as internas de fora,
+--      então ela nunca recebe uma cobrança de verdade na produção. Depois, a cobranca_teste_cliente volta a vazio: na
+--      produção, editar plano e cobrança de uma clínica pela ficha segue a chave tela_cliente_asaas, como para todas. Se o
+--      Jean marcar de novo uma clínica de teste da cobrança, o "Ler cadastros" do 30 a deixa de fora enquanto estiver na
+--      produção (revisão do #232);
 --   4) se sobrar alguma clínica fora das de teste com números do sandbox, a Central ganha um aviso em Avisos › Financeiro
 --      com quantas são (sem nome), para o Jean conferir uma a uma no Asaas. Nada é apagado nessas linhas.
 -- A nota fiscal continua desligada (D7): ligar é o NFSE.ativo dos nós "Quem cobrar" e "Entender evento" do workflow 30,
@@ -29,6 +32,9 @@ WHERE (COALESCE(btrim(interna), '') = 'SIM' OR cliente_id = COALESCE(rx_central_
   AND (asaas_cliente_id <> '' OR asaas_assinatura_id <> '' OR asaas_taxa_id <> '' OR asaas_link <> '');
 
 -- ============================================================ 3) a produção
+-- A clínica de teste da cobrança vira interna antes de a chave voltar a vazio (nenhuma clínica de teste é cobrada na produção).
+UPDATE cadastro SET interna = 'SIM'
+WHERE cliente_id = COALESCE(NULLIF(rx_central_cfg('cobranca_teste_cliente'), ''), '-') AND COALESCE(btrim(interna), '') <> 'SIM';
 UPDATE central_config SET valor = 'producao', atualizado_em = now() WHERE chave = 'asaas_ambiente' AND valor <> 'producao';
 UPDATE central_config SET valor = '', atualizado_em = now() WHERE chave = 'cobranca_teste_cliente' AND valor <> '';
 

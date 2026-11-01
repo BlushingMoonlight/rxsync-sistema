@@ -24,6 +24,8 @@ SELECT pg_temp.ok((SELECT asaas_cliente_id || asaas_assinatura_id || asaas_link 
 SELECT pg_temp.ok((SELECT asaas_cliente_id || asaas_assinatura_id FROM cadastro WHERE cliente_id = 'CLI-ASP-T') = '', 'a clínica de teste da cobrança também');
 SELECT pg_temp.ok((SELECT asaas_cliente_id FROM cadastro WHERE cliente_id = 'CLI-ASP-R') = 'cus_r', 'a clínica de verdade fica como estava');
 SELECT pg_temp.ok(rx_central_cfg('cobranca_teste_cliente') = '', 'a cobranca_teste_cliente volta a vazio');
+SELECT pg_temp.ok((SELECT interna FROM cadastro WHERE cliente_id = 'CLI-ASP-T') = 'SIM', 'a clínica de teste da cobrança vira interna (o 30 e o 31 a deixam de fora)');
+SELECT pg_temp.ok((SELECT interna FROM cadastro WHERE cliente_id = 'CLI-ASP-R') = '', 'a clínica de verdade continua não interna');
 SELECT pg_temp.ok((SELECT count(*) FROM central_avisos WHERE tipo = 'asaas_sandbox_sobrou' AND categoria = 'financeiro' AND texto NOT LIKE '%De verdade%') = 1, 'um aviso em Financeiro, sem o nome da clínica');
 
 \i sql/084_asaas_producao.sql
