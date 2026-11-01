@@ -43,7 +43,13 @@ SELECT pg_temp.ok((rx_central_extra('push_resumo', '', '{"endpoint": "https://we
 SELECT pg_temp.ok(jsonb_array_length(rx_push_destinos('alertas', '') -> 'destinos') = 1 AND jsonb_array_length(rx_push_destinos('vendas', '') -> 'destinos') = 0, 'só os assuntos escolhidos notificam');
 SELECT rx_push_anotar(jsonb_build_array(jsonb_build_object('tipo', 'central', 'id', (SELECT id FROM central_push LIMIT 1), 'status', 410)));
 SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM central_push), '410: a inscrição sai');
-SELECT pg_temp.ok(rx_push_publica_gravar('B' || repeat('A', 85)) AND NOT COALESCE(rx_push_publica_gravar('x'), false), 'a chave pública só no formato certo');
+-- Chave pública de verdade: a que o vapidPublica() do 02 calcula da chave privada de teste da RFC 6979 (P-256,
+-- c9afa9d8...0f6721): 65 bytes, 87 letras em base64url. O vapid_teste.mjs confere a mesma regra com chaves sorteadas.
+SELECT pg_temp.ok(rx_push_publica_gravar('BGD-1LolWp0xyWHrdMY1bWjASbiSO2H6bOZpYi5g8p-2eQP-EAi4vJmkGunpVii8ZPLxsgwtfp9Rd6PClNRGIpk'), 'a chave pública de verdade (87 letras) é aceita');
+SELECT pg_temp.ok(rx_central_cfg('push_vapid_publica') = 'BGD-1LolWp0xyWHrdMY1bWjASbiSO2H6bOZpYi5g8p-2eQP-EAi4vJmkGunpVii8ZPLxsgwtfp9Rd6PClNRGIpk'
+  AND (pg_temp.x('push_chave', '{"endpoint": "https://web.push.apple.com/x"}') -> 'resposta' ->> 'ok') = 'true', 'e fica gravada: a Central entrega a chave (push_chave ok), sem o "ficam prontas em até 1 hora"');
+SELECT pg_temp.ok(NOT COALESCE(rx_push_publica_gravar('B' || repeat('A', 85)), false) AND NOT COALESCE(rx_push_publica_gravar('x'), false)
+  AND NOT COALESCE(rx_push_publica_gravar('B' || repeat('A', 87)), false), 'chave com o tamanho errado (86 ou 88 letras) é recusada');
 -- painel
 \i scripts/cenarios/29_painel_dados.sql
 SELECT pg_temp.ok((rx_painel_push('push_inscrever', repeat('ab', 32), '{"endpoint": "https://fcm.googleapis.com/fcm/send/abcdefgh", "chave": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}') -> 'resposta' ->> 'ok') = 'true', 'painel: inscrição pela sessão');

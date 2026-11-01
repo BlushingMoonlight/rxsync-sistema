@@ -13,6 +13,8 @@
 --   4) a prospecção diz que a Implantação completa é opcional (rx_prosp_regras_fixas, cópia do sql/058);
 --   5) cópias: rx_central_conferir_nivel (do sql/063, com "Termos v8"), rx_central_extra (do sql/082, com a chave termos_v8
 --      e sem o app autenticador);
+--   7) correção das notificações (sql/082): a rx_push_publica_gravar só aceitava 86 letras, mas a chave pública VAPID
+--      (65 bytes, base64url sem "=") tem 87; a chave nunca era gravada. Cópia com a regra certa ('^B' + 86 letras).
 --   6) a entrada da Central pelo e-mail (DEC-186, decisão do Jean na parada 1): o código de 6 dígitos vai só para o
 --      e-mail de cadastro da Central (central_acesso.usuario), pelo workflow 04 (nó "Mandar código por e-mail"); nada vai
 --      ao Telegram e o app autenticador sai (rx_central_totp_ativo passa a ser sempre falso, o segredo e os códigos de
@@ -410,3 +412,16 @@ BEGIN
   END IF;
   RETURN jsonb_build_object('resposta', jsonb_build_object('ok', false, 'mensagem', 'Ação inválida.'));
 END $$;
+
+-- ============================================================ 7) a chave pública das notificações (correção do sql/082)
+-- rx_push_publica_gravar copiada do sql/082. Mudança (sql/083): a chave pública VAPID é o ponto P-256 sem compressão
+-- (65 bytes, começa com 0x04); em base64url sem "=" ela tem 87 letras e começa com "B". O sql/082 pedia 86 ({85}) e
+-- recusava toda chave de verdade: a Central dizia sempre "As notificações ficam prontas em até 1 hora". O 02 grava a
+-- chave no primeiro aviso que passar por ele, ou na rotina "A cada hora (chave das notificações)". O vapid_teste.mjs
+-- confere que a chave que o 02 calcula passa nesta regra.
+CREATE OR REPLACE FUNCTION rx_push_publica_gravar(p_publica text) RETURNS boolean LANGUAGE sql AS $$
+  UPDATE central_config SET valor = p_publica, atualizado_em = now()
+   WHERE chave = 'push_vapid_publica' AND COALESCE(p_publica, '') ~ '^B[A-Za-z0-9_-]{86}$' AND valor IS DISTINCT FROM p_publica
+  RETURNING true;
+$$;
+COMMENT ON FUNCTION rx_push_publica_gravar(text) IS 'Grava a chave pública VAPID (87 letras, base64url) calculada pelo workflow 02 (sql/082; regra do tamanho corrigida no sql/083, DEC-181).';
