@@ -14,9 +14,24 @@
 --   5) cópias: rx_central_conferir_nivel (do sql/063, com "Termos v8"), rx_central_extra (do sql/082, com a chave termos_v8)
 --      e rx_central_envio (do sql/028: sem Telegram, o código que o banco ainda sortear é cancelado com a mensagem do app).
 -- Quem usa: workflows 04, 20, 21, 25, 30, 31, 51 e 52 (pela rx_prosp_regras_fixas).
+-- Trava (DEC-184): para com erro se o app autenticador da Central não estiver ativado (parte 0).
 -- Pode rodar de novo: ADD COLUMN IF NOT EXISTS, ON CONFLICT DO NOTHING, UPDATE só de quem ainda não tem e CREATE OR REPLACE.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
+
+-- ============================================================ 0) trava: sem o app autenticador, nada deste PR vai ao ar
+-- Depois deste PR, a Central não manda mais código pelo Telegram (DEC-184): sem o app autenticador ativado, o Jean
+-- ficaria trancado fora. Então o arquivo para aqui, com erro, e nada dele fica no banco (o arquivo roda numa transação
+-- só). No GitHub, o "Publicar" aplica o SQL (passo 2) antes dos workflows (passo 3) e para no primeiro erro: os
+-- workflows sem Telegram também não vão ao ar. Corrigir = ativar o app (Mais › Segurança) e rodar o "Publicar" de novo.
+-- Só o banco de teste local pula a trava (rx.permitir_sem_totp, posto pelo simulador e pelo rodar_testes; a publicação
+-- de verdade nunca põe).
+DO $$
+BEGIN
+  IF NOT rx_central_totp_ativo() AND COALESCE(current_setting('rx.permitir_sem_totp', true), '') <> 'sim' THEN
+    RAISE EXCEPTION 'Ative o app autenticador na Central antes deste PR (Mais › Segurança › "Ativar o app autenticador"). Nada do sql/083 foi aplicado, e os workflows sem Telegram também não vão ao ar.';
+  END IF;
+END $$;
 
 -- ============================================================ 1) as colunas novas do cadastro
 ALTER TABLE cadastro ADD COLUMN IF NOT EXISTS implantacao_completa text NOT NULL DEFAULT '';    -- SIM = contratou a Implantação completa (DEC-182)

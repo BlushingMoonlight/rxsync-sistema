@@ -23,7 +23,7 @@ const psql = (banco, ...extra) => ['-h', host, '-U', process.env.PGUSER || 'post
 passo('banco-modelo (instalacao, sql/historico e sql)', 'node', ['scripts/rodar_cenarios.mjs', '--modelo']);
 // O SQL mais novo pode rodar de novo sem erro (CLAUDE.md): aplicado outra vez por cima do banco-modelo, numa transação.
 const ultimo = fs.readdirSync('sql').filter(f => /^\d{3}_.*\.sql$/.test(f)).sort().pop();
-passo(`sql/${ultimo} aplicado de novo`, 'psql', psql('rx_modelo_cenarios', '-q', '-1', '-f', 'sql/' + ultimo));
+passo(`sql/${ultimo} aplicado de novo`, 'psql', psql('rx_modelo_cenarios', '-q', '-1', '-f', 'sql/' + ultimo), { PGOPTIONS: '-c rx.permitir_sem_totp=sim' });   // banco de teste: sem a trava do sql/083
 const cen = passo('cenários do simulador', 'node', ['scripts/rodar_cenarios.mjs']);
 const resumo = (cen.match(/\d+ cenário\(s\);[^\n]*/) || [''])[0];
 if (resumo) console.log('    ' + resumo);
@@ -33,5 +33,6 @@ for (const t of fs.readdirSync('scripts/cenarios').filter(f => /_teste\.sql$/.te
 passo('teste da publicação', 'node', ['scripts/testar_publicacao.mjs']);
 passo('teste das assinaturas', 'node', ['scripts/testar_assinaturas.mjs']);
 passo('teste das notificações (VAPID do 02)', 'node', ['scripts/vapid_teste.mjs']);
+passo('teste da trava do app autenticador (sql/083)', 'node', ['scripts/trava_totp_teste.mjs']);
 console.log(falhas.length ? `::error::${falhas.length} teste(s) falharam: ${falhas.join(', ')}` : 'Tudo certo: banco-modelo, cenários, testes avulsos, publicação e assinaturas.');
 process.exit(falhas.length ? 1 : 0);

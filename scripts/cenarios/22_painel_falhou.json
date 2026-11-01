@@ -1,0 +1,15 @@
+{
+  "_sobre": "Workflow 22 (revisão do #229, #225 item 21): o \"Preparar o painel\" dá erro no banco. Esperado: ele segue (continuar se falhar), o formulário já foi salvo no cadastro, a FAQ é gravada, o aviso de onboarding sai dizendo que o painel não ficou pronto, o e-mail sai sem dizer \"O seu painel já está pronto\" e a resposta diz painel_pronto: false. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, nome_exibicao, status, ativo, token_onboarding) VALUES ('CLI-ONB-1', 'ana@lista.test', 'Clínica Lista', 'Contratado', 'NAO', 'TokOnboardingabcdefghijkmnop')\")",
+  "inicio": "Montar linha",
+  "itens": [{}],
+  "seguir": true,
+  "falhar": ["Preparar o painel"],
+  "mostrar_corpo_http": true,
+  "fixos": {
+    "Sortear token de conexão": [{"token": "TokConexaoabcdefghijkmnopqrs"}],
+    "Achar pelo token": [{"cliente_id": "CLI-ONB-1", "nome_exibicao": "Clínica Lista", "representante_nome": "Ana", "email": "ana@lista.test", "dados": {"nome_exibicao": "Clínica Lista", "resp_tecnico_nome": "Dra. Ana", "resp_tecnico_conselho": "CRM 1234", "servicos": "Consultas", "listas": {"tipos": [{"nome": "Primeira consulta", "duracao_min": 60, "preco": "valor", "valor": 350}], "formas": ["pix"], "profissionais": ["Dra. Ana"]}}}]
+  },
+  "_depois_sql": "SELECT onboarding_listas <> '' AS formulario_salvo, status FROM cadastro WHERE cliente_id = 'CLI-ONB-1'",
+  "_espera": ["Preparar o painel ✗ FALHOU, seguiu", "Montar FAQ", "O painel não ficou pronto", "O acesso ao painel chega num próximo e-mail", "Responder sucesso", "\"painel_pronto\":false", "\"formulario_salvo\":true"],
+  "_nao_espera": ["O seu painel já está pronto"]
+}
