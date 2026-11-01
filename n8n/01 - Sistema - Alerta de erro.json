@@ -86,6 +86,7 @@
       "name": "Gravar falha (central)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "executeOnce": false,
       "onError": "continueRegularOutput",
       "position": [
         900,
@@ -103,8 +104,7 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "executeOnce": false
+      }
     },
     {
       "id": "be58f8fa-1050-4ad2-a710-547bcefaa9a0",
@@ -148,6 +148,14 @@
       }
     },
     {
+      "id": "9a650790-8702-4796-8755-2d0fe6ae198c",
+      "name": "A falha não é do 02?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        0
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -171,15 +179,7 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "id": "9a650790-8702-4796-8755-2d0fe6ae198c",
-      "name": "A falha não é do 02?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        1120,
-        0
-      ]
+      }
     },
     {
       "id": "a0160159-9d15-48e3-b5d1-1f75ad960706",

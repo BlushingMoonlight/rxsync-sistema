@@ -602,6 +602,15 @@
       }
     },
     {
+      "id": "e41b7609-7424-4175-a522-8b69774c4608",
+      "name": "Preparar o painel",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        910,
+        1268
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- #225 (sql/081): o painel fica pronto (token e dono; a clínica já pode criar a senha) e, com a Agenda por médico\n-- liberada, os médicos e os tipos de consulta das listas (DEC-177). Não repete nada se rodar de novo.\nSELECT rx_onboarding_preparar($1::text, $2::jsonb) AS painel;",
@@ -609,21 +618,12 @@
           "queryReplacement": "={{ [ $('Montar linha').first().json.cliente_id, JSON.stringify($('Montar linha').first().json.listas || {}) ] }}"
         }
       },
-      "id": "e41b7609-7424-4175-a522-8b69774c4608",
-      "name": "Preparar o painel",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        910,
-        1268
-      ],
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     }
   ],
   "connections": {

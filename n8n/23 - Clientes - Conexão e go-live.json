@@ -1688,6 +1688,14 @@
       }
     },
     {
+      "id": "37d33dd2-70da-427b-83af-dbc3d62680c3",
+      "name": "Uma vez por dia (grupos)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -3124,
+        1620
+      ],
       "parameters": {
         "rule": {
           "interval": [
@@ -1696,22 +1704,9 @@
             }
           ]
         }
-      },
-      "id": "37d33dd2-70da-427b-83af-dbc3d62680c3",
-      "name": "Uma vez por dia (grupos)",
-      "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.2,
-      "position": [
-        -3124,
-        1620
-      ]
+      }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "-- #224: as instâncias das clínicas que ainda não receberam o ajuste \"ignorar grupos e status\" (a marca fica em\n-- estado_workflows, workflow '23_grupos'). As novas já nascem com o ajuste (nó Criar instância). Até 50 por dia.\nSELECT btrim(c.instancia_evolution) AS instancia FROM cadastro c\n WHERE btrim(COALESCE(c.instancia_evolution, '')) <> ''\n   AND NOT EXISTS (SELECT 1 FROM estado_workflows e WHERE e.workflow = '23_grupos' AND e.chave = btrim(c.instancia_evolution))\n ORDER BY c.row_number LIMIT 50;",
-        "options": {}
-      },
       "id": "13774553-9add-45b4-9ca2-3a681dd945aa",
       "name": "Ler instâncias sem o ajuste",
       "type": "n8n-nodes-base.postgres",
@@ -1720,6 +1715,11 @@
         -2904,
         1620
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- #224: as instâncias das clínicas que ainda não receberam o ajuste \"ignorar grupos e status\" (a marca fica em\n-- estado_workflows, workflow '23_grupos'). As novas já nascem com o ajuste (nó Criar instância). Até 50 por dia.\nSELECT btrim(c.instancia_evolution) AS instancia FROM cadastro c\n WHERE btrim(COALESCE(c.instancia_evolution, '')) <> ''\n   AND NOT EXISTS (SELECT 1 FROM estado_workflows e WHERE e.workflow = '23_grupos' AND e.chave = btrim(c.instancia_evolution))\n ORDER BY c.row_number LIMIT 50;",
+        "options": {}
+      },
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -1728,6 +1728,14 @@
       }
     },
     {
+      "id": "f6199c1f-43a0-4a72-af2a-48ceae2056ce",
+      "name": "Ignorar grupos na instância",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -2684,
+        1620
+      ],
       "parameters": {
         "method": "POST",
         "url": "=https://api.rxsync.com.br/settings/set/{{ encodeURIComponent($json.instancia) }}",
@@ -1746,14 +1754,6 @@
           "timeout": 15000
         }
       },
-      "id": "f6199c1f-43a0-4a72-af2a-48ceae2056ce",
-      "name": "Ignorar grupos na instância",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.5,
-      "position": [
-        -2684,
-        1620
-      ],
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
@@ -1762,13 +1762,6 @@
       }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "-- #224: marca a instância como ajustada só quando a Evolution respondeu 2xx (senão, tenta de novo amanhã).\nINSERT INTO estado_workflows (workflow, chave, valor)\nSELECT '23_grupos', $1::text, jsonb_build_object('status', $2::int) WHERE $2::int BETWEEN 200 AND 299 AND $1::text <> ''\nON CONFLICT (workflow, chave) DO UPDATE SET valor = EXCLUDED.valor, atualizado_em = now();",
-        "options": {
-          "queryReplacement": "={{ [ $('Ler instâncias sem o ajuste').item.json.instancia || '', Number($json.statusCode) || 0 ] }}"
-        }
-      },
       "id": "5e5f3f8f-2398-4e06-8ae9-4e14f7f5882c",
       "name": "Marcar grupos ajustados",
       "type": "n8n-nodes-base.postgres",
@@ -1777,6 +1770,13 @@
         -2464,
         1620
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- #224: marca a instância como ajustada só quando a Evolution respondeu 2xx (senão, tenta de novo amanhã).\nINSERT INTO estado_workflows (workflow, chave, valor)\nSELECT '23_grupos', $1::text, jsonb_build_object('status', $2::int) WHERE $2::int BETWEEN 200 AND 299 AND $1::text <> ''\nON CONFLICT (workflow, chave) DO UPDATE SET valor = EXCLUDED.valor, atualizado_em = now();",
+        "options": {
+          "queryReplacement": "={{ [ $('Ler instâncias sem o ajuste').item.json.instancia || '', Number($json.statusCode) || 0 ] }}"
+        }
+      },
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
