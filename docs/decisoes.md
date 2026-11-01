@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-185**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-186**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -219,6 +219,7 @@ correspondente.
 | [DEC-182](#dec-182) | Implantação completa: serviço opcional de R$ 999 nos dois planos, cobrado junto com a primeira cobrança, com 1 ano de suporte no WhatsApp; substitui a DEC-164 | vigente | #225 |
 | [DEC-183](#dec-183) | Consentimento separado para e-mails de novidades e promoções na contratação (caixa desmarcada), gravado e visível na Central | vigente | #225 |
 | [DEC-184](#dec-184) | Nada mais vai ao Telegram: os workflows 01, 02 e 04 sem nós de Telegram; os avisos (inclusive os da AVX) vão à central de avisos | vigente | #225 |
+| [DEC-185](#dec-185) | Asaas da RXSync na produção (`sql/084`): clínicas de teste sem os números do sandbox, a clínica de teste da cobrança volta a vazio, aviso de quem sobrou; nota fiscal desligada até o código do contador | vigente | #66 |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -4433,6 +4434,29 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** #225.
 - **Mapa:** [central](mapa/central.md), [sistema](mapa/sistema.md)
+
+
+### DEC-185
+**Asaas da RXSync na produção**
+- **Data:** 01/11/2026.
+- **Decisão:**
+  - o `sql/084` muda a chave `asaas_ambiente` para `producao`: a `rx_asaas_api()` passa a devolver
+    `https://api.asaas.com/v3` para os workflows 24, 25, 30 e 31. O Merge só depois da **parada 2** do plano de 31/10:
+    conta de produção aprovada, a chave de produção na credencial do n8n e o webhook cadastrado no Asaas (M3);
+  - as clínicas de teste (`interna` = SIM) e a clínica de teste da cobrança perdem os números do sandbox (cliente,
+    assinatura, taxa, link e datas); a `cobranca_teste_cliente` volta a vazio (na produção, editar plano e cobrança
+    segue a chave `tela_cliente_asaas` para todas);
+  - se sobrar clínica de verdade com número do sandbox, a Central ganha um aviso em Financeiro (quantas, sem nome) e
+    nada é apagado nessas linhas: o Jean confere uma a uma;
+  - **nota fiscal** (D7): pelo Asaas, sim, mas desligada até o contador passar o código de serviço. Ligar é cadastrar
+    no Asaas a inscrição municipal e o código e mudar `NFSE.ativo` nos nós "Quem cobrar" e "Entender evento" do 30,
+    num PR.
+- **Por quê:** decisão do Jean (31/10/2026, #225, item 16; D7). O código estava pronto desde o `sql/062`.
+- **Descartado:** apagar os números do sandbox de todas as clínicas (cobraria de novo quem já é cliente sem o Jean ver).
+- **Situação:** vigente. Fecha a #66.
+- **Código antigo:** `asaas_ambiente` = sandbox.
+- **Origem:** #225, #66.
+- **Mapa:** [financeiro](mapa/financeiro.md), [central](mapa/central.md)
 
 ---
 

@@ -128,8 +128,6 @@ Só anotações; nada foi corrigido.
    mensagens) e as tabelas `api_*`, `avisos_*` e `clinica_ultimo_envio` são do **plano** Enterprise da RXSync (Projeto 1,
    itens 31 a 36) e estão mapeados por completo. Hoje, segundo o `docs/api.md`, o único sistema que usa essa API é o
    painel de um projeto Enterprise.
-3. **O Asaas ainda está no sandbox.** O endereço `api-sandbox.asaas.com` está fixo em 6 nós (24 "Achar pelo token", 25 "Classificar", 30 "Quem cobrar" e "Entender evento", 31 "Config" e "Montar pedido (Asaas)"; #66)
-   e a credencial se chama "Asaas Sandbox". A lista do que trocar está na nota "Sair do sandbox" do workflow 30.
 
 ## Decisões
 

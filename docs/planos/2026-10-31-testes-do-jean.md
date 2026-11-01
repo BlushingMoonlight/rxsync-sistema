@@ -24,8 +24,8 @@ tabela "Os PRs". Cada PR do `rxsync-sistema` marca aqui o próprio PR e o PR do 
 - [x] **Etapa 3 · Onboarding, primeiro acesso e o tour (servidor)**: PR 4 (`rxsync-sistema`) e PR 5 (`rxsync`). Itens 18 a 22, 23 (servidor) e 24 (tela do painel). Feita em 31/10/2026: #229 e `rxsync` #104 (`sql/081`, DEC-177 e DEC-178).
 - [x] **Etapa 4 · Central de avisos, entrada e app**: PR 6 (`rxsync-sistema`) e PR 7 (`rxsync`). Itens 26, 27, 28 e 24 (tela da Central). Feita em 31/10/2026: #230 e `rxsync` #105 (`sql/082`, DEC-179 a DEC-181).
 - [x] **Etapa 5 · Implantação completa, contratação, documentos e o fim do Telegram**: PR 8 (`rxsync-sistema`) e PR 9 (`rxsync`). Itens 13, 14, 15 e 12 (documentos). **Parada 1 antes do Merge do PR 8.** Feita em 01/11/2026 (`sql/083`, DEC-182 a DEC-184).
-- [ ] **Etapa 6 · Tour guiado**: PR 10 (`rxsync`). Item 23.
-- [ ] **Etapa 7 · Asaas em produção**: PR 11 (`rxsync-sistema`). Item 16. **Parada 2 antes do Merge.** Fecha a #225, a #224 e a #66.
+- [x] **Etapa 6 · Tour guiado**: PR 10 (`rxsync`). Item 23. Feita em 01/11/2026: `rxsync` #107 (o PR 9 é o `rxsync` #106). A lista de caminhos não mudou (`painel_alcance --gravar`).
+- [x] **Etapa 7 · Asaas em produção**: PR 11 (`rxsync-sistema`). Item 16. **Parada 2 antes do Merge.** Fecha a #225, a #224 e a #66. PR feito em 01/11/2026 (`sql/084`, DEC-185); o Merge espera a parada 2 e, depois dele, o teste real (passo 6 do item 16).
 - [ ] **Item 17** (data de vencimento da mensalidade): espera a explicação do Jean; ver "Item 17" abaixo.
 
 ## Roteiro para o Claude Code (comece aqui)

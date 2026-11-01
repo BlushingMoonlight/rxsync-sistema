@@ -41,7 +41,7 @@ Marketing (prospecção), DEC-069 a DEC-079 e os Públicos, DEC-088 ([marketing]
 
 | Nº | Workflow | Dispara | Banco | Serviços externos |
 |---|---|---|---|---|
-| 04 | Sistema - Central do administrador | webhook `POST /central` (página da Central) | `rx_central`, `rx_central_preparar`, `rx_central_envio`, `rx_central_ia` (IA da Central e Métricas, `sql/061`) | Telegram, chat particular do Jean (código de 6 dígitos, aviso de entrada, bloqueio, senha nova, chaves, edições); Resend (e-mail à clínica: links, suspensão, cancelamento); workflow 54 como sub-workflow (números de WhatsApp da prospecção: QR e situação); workflow 06 como sub-workflow (IA da Central) |
+| 04 | Sistema - Central do administrador | webhook `POST /central` (página da Central) | `rx_central`, `rx_central_preparar`, `rx_central_envio`, `rx_central_ia` (IA da Central e Métricas, `sql/061`) | central de avisos pelo 02 (código de 6 dígitos, aviso de entrada, bloqueio, senha nova, chaves, edições; DEC-184); Resend (e-mail à clínica: links, suspensão, cancelamento); workflow 54 como sub-workflow (números de WhatsApp da prospecção: QR e situação); workflow 06 como sub-workflow (IA da Central) |
 | 06 | Sistema - Assistente da Central | só pelo 04 (Executar outro workflow), com o número do pedido | `rx_central_ia_pegar`, `rx_central_ia_passo` (`sql/061`) | OpenAI (modelo do 10 e do 13), até 4 rodadas; não guarda execuções |
 | 05 | Sistema - Coleta da central | todo dia às 23h50 (foto); a cada 10 minutos (WhatsApp); webhook `POST /central-github` (Action) | `rx_central_foto_dia`, `rx_central_whatsapp_gravar`, `rx_central_github_gravar`, `config_segredos` (token de deploy) | Evolution API (só leitura do estado) |
 
@@ -57,11 +57,11 @@ flowchart LR
   W06 -. falha: só o tipo do erro .-> W01
   W04 -->|Testar conversa:<br/>só o número do pedido| W52[52 Respostas e IA]
   W04 -->|Sugerir melhorias:<br/>só o número do pedido| W53[53 Rotinas e medição]
-  W04 -->|código de 6 dígitos<br/>direto, chat fixo| T[Telegram particular<br/>do Jean com o bot]
-  W04 -. entrada, bloqueio, edição .-> TG[Telegram]
-  W01[01 Alerta de erro] -->|depois do Telegram| F
-  W02[02 Notificações] -->|depois do Telegram:<br/>categoria, tipo, clínica| F
-  W41[41 Formulário] -->|depois do Telegram| F
+  W04 -. entrada, bloqueio, edição .-> W02[02 Notificações]
+  W01[01 Alerta de erro] -->|/notificar| W02
+  W41[41 Formulário] -->|/notificar| W02
+  W02 -->|categoria, tipo, clínica, texto| F
+  W02 -. notificação sem conteúdo<br/>e e-mail dos urgentes .-> AP[iPad do Jean]
   W05[05 Coleta] -->|foto do dia, WhatsApp, GitHub| F
   GH[Action central.yml] -->|GITHUB_TOKEN só leitura| W05
   W03[03 Limpeza] -->|prazos| F
@@ -73,11 +73,11 @@ flowchart LR
 | Origem | Destino | O que passa |
 |---|---|---|
 | Página | 04 | `{acao, dados}` no corpo; a sessão no cabeçalho `x-rxsync-sessao` (nunca no endereço); `x-rxsync-origem: rxsync-site-2026`; dicas `x-rxsync-aparelho` (iPad, iPhone, Mac…) e `x-rxsync-app: sim` (aberta pela Tela de Início). |
-| 04 | banco | Uma função fixa por caminho: `rx_central_preparar` (entrar com e-mail + senha e "Esqueci a senha": sorteia o código), `rx_central_envio` (depois do Telegram: devolve o desafio ou cancela o código) e `rx_central` (todo o resto: código digitado, senha nova, chaves, telas, edições, sair). Nunca SQL montado com o pedido. |
-| 04 | Telegram (código) | Nó **Mandar código no Telegram**: só o `codigo_telegram` que o banco devolveu (código, aparelho e IP), direto no chat particular do Jean com o bot, com o chat fixo no nó (o mesmo do aviso de entrada; o `verificar.mjs` confere). Nunca pelo 02, nunca para um destino vindo da página (DEC-062). |
-| 04 | Telegram (avisos) | O que a função devolver em `telegram`: aviso de toda entrada (DEC-059), bloqueio, senha criada ou trocada, chave ligada ou desligada, edições, código que não saiu, erro interno, banco fora. |
-| 04 | Resend (e-mail à clínica) | Nó **Mandar e-mail à clínica**: só quando o banco devolve `email_clinica` (como entrar no painel, link da conexão antes do go-live, acessos do painel encerrados, suspensão, cancelamento; sem o token do painel desde a DEC-097). O destino é sempre o e-mail do cadastro, lido no banco (`rx_central_email`), nunca da página (o `verificar.mjs` confere). Falhou: avisa no Telegram e a resposta diz que o e-mail não saiu. |
-| 04 (banco) | `central_pedidos_asaas` | Pedidos ao Asaas (DEC-064). A Central nunca chama o Asaas; o 31 executa a cada 15 minutos e avisa o resultado no Telegram (ver [financeiro](financeiro.md)). |
+| 04 | banco | Uma função fixa por caminho: `rx_central_preparar` (entrar com e-mail + senha e "Esqueci a senha": sorteia o código), `rx_central_envio` (devolve o desafio ou cancela o código que o banco ainda sortear, DEC-184) e `rx_central` (todo o resto: código digitado, senha nova, chaves, telas, edições, sair). Nunca SQL montado com o pedido. |
+| 04 | código de entrada | Nenhum: o código vem do app autenticador do Jean (DEC-180). Se o banco ainda sortear um (o app não foi ativado), o nó **Código sem Telegram** o cancela e a página diz para usar o app ou um código de recuperação (DEC-184). |
+| 04 | central de avisos (02) | O que a função devolver em `telegram` vai ao 02 pelo nó **Notificar (aviso na Central)**: aviso de toda entrada (DEC-059), bloqueio, senha criada ou trocada, chave ligada ou desligada, edições, erro interno, banco fora. |
+| 04 | Resend (e-mail à clínica) | Nó **Mandar e-mail à clínica**: só quando o banco devolve `email_clinica` (como entrar no painel, link da conexão antes do go-live, acessos do painel encerrados, suspensão, cancelamento; sem o token do painel desde a DEC-097). O destino é sempre o e-mail do cadastro, lido no banco (`rx_central_email`), nunca da página (o `verificar.mjs` confere). Falhou: avisa na central de avisos e a resposta diz que o e-mail não saiu. |
+| 04 (banco) | `central_pedidos_asaas` | Pedidos ao Asaas (DEC-064). A Central nunca chama o Asaas; o 31 executa a cada 15 minutos e avisa o resultado na central de avisos (ver [financeiro](financeiro.md)). |
 | 04 (aparelho lembrado) | banco | `retomar` e `lembranca_usada` vão direto para a `rx_central` (DEC-109): o banco confere a lembrança pelo SHA-256, gira para uma nova e cuida da folga, dos prazos e da cópia. O Porteiro apaga de `dados` qualquer chave que comece com "_" vinda da página. |
 | 04 | banco (IA da Central) | O "Executar ação" manda `assistente_perguntar`, `proposta_ver`, `proposta_confirmar`, `proposta_descartar`, `metricas` e o `ligar_chave` da `tela_assistente` à `rx_central_ia` (`sql/061`, DEC-145), com a mesma sessão; o resto continua na `rx_central`. |
 | 04 | 06 | Só quando o banco devolve `pedido_assistente`: nó **Chamar assistente (06)**, só com o número do pedido (`central_ia_pedidos`: a pergunta mascarada, o histórico e a sessão ficam no banco). O 06 devolve o texto (já mascarado) e as propostas; vão só para a página, nunca para o Telegram (o `verificar.mjs` confere). Se o 06 parar, a página recebe "não respondeu agora". |
@@ -88,15 +88,15 @@ flowchart LR
 | 04 | 52 | Só quando o banco devolve `pedido_simulacao` (ação `prosp_simular`, DEC-096): nó **Chamar simulador (52)**, só com o número do pedido (`prosp_simulacoes`). O 52 pergunta à OpenAI com a mesma montagem da resposta de verdade e devolve só o texto, a marca e se seria barrada; nada vai ao Telegram. |
 | 04 | 54 | Só quando o banco devolve `pedido_numero` (ações `prosp_numero_*`): nó **Chamar números (54)**, só com o número do pedido. O 54 é o único da prospecção com a chave geral da Evolution, faz 6 ações fixas e só em instâncias `prospec-` (DEC-071). O QR volta só na `resposta` (ver [marketing](marketing.md)). |
 | 04 | página | Só `resposta` (o `telegram`, o código, o token e o `email_clinica` nunca voltam para a página; o QR do número de prospecção, só nela). Cabeçalho `Cache-Control: no-store`. |
-| 41 | Telegram e banco | O aviso de Vendas é só "📋 Novo pedido de demonstração, veja na Central › Análise › Crescimento" (era "Central › Funil" até o PR B de 27/10/2026, S8); os dados (nome, clínica, e-mail, WhatsApp, sistema, plano) ficam só em `pedidos_demonstracao` e aparecem em Análise › Crescimento. Se a gravação falhar, um segundo aviso sem dados diz que o pedido não foi guardado (DEC-061). |
-| 01, 02, 41 | banco | **Depois** do Telegram, com "continuar se falhar": se o banco falhar, o aviso já saiu (provado no simulador, `scripts/cenarios/01_*`, `02_*` e `41_*`; o `verificar.mjs` confere a ordem). |
+| 41 | central de avisos (02) e banco | O aviso de Vendas é só "📋 Novo pedido de demonstração, veja na Central › Análise › Crescimento" (era "Central › Funil" até o PR B de 27/10/2026, S8); os dados (nome, clínica, e-mail, WhatsApp, sistema, plano) ficam só em `pedidos_demonstracao` e aparecem em Análise › Crescimento. Se a gravação falhar, um segundo aviso sem dados diz que o pedido não foi guardado (DEC-061). |
+| 01, 02, 41 | banco | O 02 grava o aviso com o texto (`rx_central_aviso_gravar`, DEC-179) e depois manda as notificações e, se for urgente, o e-mail; as falhas do próprio 02 vão por e-mail pelo 01 (DEC-184; cenários `01_*`, `02_*` e `41_*`). |
 | 05 | Evolution | `GET /instance/connectionState/{instância}` das clínicas no ar, a cada 10 minutos (as mesmas que o 23 vigia). Só leitura; o 23 continua avisando quando cai. |
 | Action `central.yml` | 05 | A cada 3 horas e depois de cada publicação ou cópia: últimas execuções das Actions, Issues abertas por prioridade (títulos só das P1) e PRs abertos. Usa o `GITHUB_TOKEN` da própria Action (só leitura) e o `DEPLOY_TOKEN` (como o aviso do 02). |
 
 ## Entrada e segurança
 
-- **Dois fatores** (Termos, Anexo II, item 7: CONTRATO; DEC-062): senha + código de 6 dígitos no Telegram particular do
-  Jean. Depois dela, a Central lembra o aparelho (DEC-109): a entrada seguinte, no mesmo aparelho, é pela lembrança
+- **Dois fatores** (Termos, Anexo II, item 7: CONTRATO; DEC-062): senha + código de 6 dígitos do app autenticador do
+  Jean (DEC-180, no lugar do Telegram da DEC-062; detalhes na seção "Central de avisos, app autenticador e notificações"). Depois dela, a Central lembra o aparelho (DEC-109): a entrada seguinte, no mesmo aparelho, é pela lembrança
   (algo que só aquele aparelho guarda), sem pedir de novo a senha e o código. Ver "Pontos de atenção", item 17.
   - **E-mail:** só o nome de usuário. Aceita apenas o `central_acesso.usuario` (jean@rxsync.com.br, gravado pelo
     `sql/028`; muda só por SQL num PR), sem diferença de maiúsculas e espaços. O e-mail da página nunca decide para onde
@@ -106,21 +106,22 @@ flowchart LR
     guardado só como SHA-256) que volta para a aba que pediu. Vale 10 minutos, uma vez só, 5 erros no máximo (no 5º ele
     se perde); pedir outro cancela o anterior. Só funciona com o desafio daquela aba. Para entrar, ele só sai depois do
     e-mail e da senha certos.
-  - **Envio:** o 04 manda o código **direto** (nó "Mandar código no Telegram", chat fixo, a mesma credencial e o mesmo
-    chat particular do aviso de entrada), nunca pelo 02. O 04 não guarda execuções. Se o Telegram falhar, o código é
-    cancelado (sem contar tentativa errada) e a página diz "Não consegui mandar o código".
-- **Entrar:** `entrar` (e-mail + senha) → o código vai ao Telegram e a página recebe só o desafio → `entrar_codigo`
+  - **Sem envio** (DEC-184): com o app ativado, o banco não sorteia código; o app calcula o mesmo código (RFC 6238) e o
+    banco confere. Sem o app ativado, o código sorteado é cancelado (sem contar tentativa errada) e a página diz para
+    usar o app ou um código de recuperação. O 04 não guarda execuções.
+- **Entrar:** `entrar` (e-mail + senha) → a página recebe só o desafio e pede o código do app → `entrar_codigo`
   (desafio + código) → sessão e aviso de entrada (DEC-059).
 - **Primeira senha e "Esqueci a senha"** (o mesmo caminho): `estado` diz se já existe senha → `senha_pedir` (e-mail) →
-  o código vai ao Telegram ("código para criar/trocar a senha") → `senha_nova` (desafio + código + senha nova) → avisa
-  no Telegram, encerra **todas** as sessões e já entra. **Nesse caminho o Telegram é um fator só** (DEC-062), por isso:
+  a página pede o código do app (ou um código de recuperação) → `senha_nova` (desafio + código + senha nova) → avisa
+  na central de avisos, encerra **todas** as sessões e já entra. **Nesse caminho o app é um fator só** (DEC-180), por isso:
   1 pedido por minuto, 3 por hora e 10 por dia; suspenso por 24 horas depois de 3 códigos perdidos em 24 horas.
   `senha_pedir` com outro e-mail responde igual ao e-mail certo (com um desafio que não vale nada) e conta como
   tentativa errada. Senha curta não gasta o código.
-- **Desbloqueio de emergência** (sem acesso ao Telegram): só um SQL novo num PR com `SELECT rx_central_reiniciar();`
-  (apaga a senha, cancela os códigos e encerra as sessões). Depois, "Criar senha" de novo, pelo Telegram.
+- **Desbloqueio de emergência** (sem o app e sem os códigos de recuperação): só um SQL novo num PR com
+  `SELECT rx_central_reiniciar();` (apaga a senha, cancela os códigos e encerra as sessões). Depois, "Criar senha" de
+  novo, com o app autenticador.
 - **Sessão:** sorteada no banco (`gen_random_bytes(32)`), o banco guarda só o SHA-256; vale 8 horas no máximo e 30
-  minutos sem uso. Lista de aparelhos, "encerrar" um e "Sair de todos os aparelhos" (avisa no Telegram).
+  minutos sem uso. Lista de aparelhos, "encerrar" um e "Sair de todos os aparelhos" (avisa na central de avisos).
 - **Lembrar este aparelho** (`sql/048`, DEC-109, no lugar do Face ID da DEC-095; o mesmo esquema do painel, `sql/042`):
   - **Lembrar:** a entrada com senha + código (`entrar_codigo`) e a senha nova (`senha_nova`) já lembram o aparelho,
     sem perguntar: a resposta traz uma **lembrança** (64 letras) que a página guarda no `localStorage`
@@ -128,22 +129,22 @@ flowchart LR
   - **Entrar de novo:** ao abrir a Central sem sessão, a página manda a lembrança (`retomar`) → sessão nova (`como` =
     `lembranca`) e uma lembrança **nova** (muda a cada uso); a página guarda a nova e avisa (`lembranca_usada`).
   - **Folga de rede:** se a resposta não chegou, a lembrança anterior vale enquanto a nova nunca foi usada, por 24 horas,
-    só do mesmo tipo de aparelho, e devolve a **mesma** nova. Fora disso é cópia: o aparelho é esquecido e o Telegram avisa.
+    só do mesmo tipo de aparelho, e devolve a **mesma** nova. Fora disso é cópia: o aparelho é esquecido e a central de avisos avisa.
   - **Prazos:** 30 dias sem uso e 90 dias no máximo; depois, senha + código de novo.
-  - **Aviso no Telegram:** só quando o IP ou o aparelho mudam (a entrada com código avisa sempre).
+  - **Aviso na central de avisos:** só quando o IP ou o aparelho mudam (a entrada com código avisa sempre).
   - **Esquecer:** "Sair" esquece este aparelho; "Sair de todos", senha nova e `rx_central_reiniciar` esquecem todos; em
     Segurança › Aparelhos, "Esquecer" um.
 - **Nível 3 com senha de novo** (DEC-095): quando a última senha digitada (na sessão ou no aparelho) passou de 12 horas,
   o nível 3 responde `pedir_senha` e a página pede só a senha (`senha_reconfirmar`; errada conta para o bloqueio). A
   lembrança do aparelho não conta como senha.
 - **Bloqueio** (DEC-058): 5 tentativas erradas (e-mail, senha ou código) do mesmo IP em 15 minutos bloqueiam esse IP
-  por 15 minutos; 20 erradas no total em 1 hora bloqueiam todo mundo por 15 minutos. Um aviso no Telegram por bloqueio.
-  Código que não saiu pelo Telegram não conta como tentativa errada.
+  por 15 minutos; 20 erradas no total em 1 hora bloqueiam todo mundo por 15 minutos. Um aviso na central de avisos por bloqueio.
+  Código cancelado (sem o app ativado) não conta como tentativa errada.
 - **Registro** (12 meses): entrada, entrada errada (motivo: email, senha ou codigo), bloqueio, código pedido, código
   perdido, código que não saiu, senha criada ou trocada, saída, sessão encerrada, chave ligada ou desligada, cada
   edição (antes e depois), desfazer, erro interno. IP e aparelho resumido. Nunca senha, código, chave ou segredo.
 - **O 04 não guarda execuções**, nem as com erro (passam senha e código). Erro inesperado no banco volta como
-  "erro interno CÓDIGO" (sem o texto) e avisa no Telegram.
+  "erro interno CÓDIGO" (sem o texto) e avisa na central de avisos.
 - **Não entra na Central** (DEC-053): conversas, nomes e telefones de pacientes, conteúdo das execuções do n8n,
   credenciais e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte. (Plano Enterprise e
   `cancelar_em` entraram com a DEC-064 e a DEC-065, com chave própria desligada.)
@@ -158,20 +159,20 @@ manda a página para a tela de entrada; `desligada: true` + `chave` dizem que a 
 | `estado` | não | — | `tem_senha` |
 | `retomar` | não | `lembranca` (64 letras) | `sessao`, `lembranca` (a nova); `esquecer: true` quando a lembrança não vale, venceu ou é cópia (DEC-109) |
 | `lembranca_usada` | não | `lembranca` (a nova) | fim da folga: a anterior deixa de valer |
-| `entrar` | não | `email`, `senha` | `desafio`, `mensagem` (o código vai só para o Telegram). Sem senha ainda: `ok: false, criar_senha: true` |
+| `entrar` | não | `email`, `senha` | `desafio`, `mensagem` (o código vem do app autenticador). Sem senha ainda: `ok: false, criar_senha: true` |
 | `entrar_codigo` | não | `desafio`, `codigo` (6) | `sessao`, `lembranca` (o aparelho fica lembrado, DEC-109) (`recomecar: true` quando o código venceu, já foi usado ou errou 5 vezes) |
-| `senha_pedir` | não | `email` | `desafio`, `mensagem` (a mesma com qualquer e-mail; o código vai só para o Telegram) |
+| `senha_pedir` | não | `email` | `desafio`, `mensagem` (a mesma com qualquer e-mail; o código vem do app autenticador) |
 | `senha_nova` | não | `desafio`, `codigo` (6), `senha` (12 ou mais) | `sessao`, `lembranca` (todas as outras sessões terminam e os outros aparelhos são esquecidos) |
 | `config` | sim | — | `chaves` (todas, com `valor`, `descricao`, `fase`, `so_por_sql`), `sessao`, `niveis` (a tabela de níveis de confirmação, DEC-066) e `prosp_motor` (sinal de vida do 52 e do 53 e o disparo segurado, `sql/035`, DEC-087) |
 | `ligar_chave` | sim | `chave`, `valor` (SIM ou NAO); num toque, sem CONFIRMAR (DEC-066), menos ligar as chaves com nível (`confirmacao` e, no nível 3, `confirmacao_nome`; ver os níveis abaixo) | `chave`, `antes`, `depois` (chave "só por SQL" é recusada) |
 | `sair`, `sair_todos` | sim | `sair`: `esquecer`, `lembranca` (esquece este aparelho) | `sair: true` (`sair_todos` esquece também todos os aparelhos lembrados) |
-| `aparelho_esquecer` | sim | `id` | — (aviso no Telegram) |
+| `aparelho_esquecer` | sim | `id` | — (aviso na central de avisos) |
 | `senha_reconfirmar` | sim | `senha` | — (a senha passa a contar como digitada agora, para o nível 3) |
 | `encerrar_sessao` | sim | `id` | — |
 | `inicio` | sim | — | `dados`: `pendencias`, `numeros`, `funil_30d`, `ultimos_avisos` |
 | `clientes` | sim | — | `dados.clientes` |
 | `cliente` | sim | `cliente_id` | `cliente` (ficha; sem token, CPF, CNPJ, chave ou segredo; `pacientes` só com a chave de agregados ligada; desde o `sql/061`, `pausa_painel` (quando e o papel de quem pausou pelo painel, sem o e-mail) e `conversas_envios` (os 5 últimos pedidos: data, situação, mensagens e erro), N-23, DEC-147) |
-| `dinheiro` | sim | — | `dados` (mesmas regras do resumo do 31; atraso detalhado só no Telegram, porque vem do Asaas) |
+| `dinheiro` | sim | — | `dados` (mesmas regras do resumo do 31; atraso detalhado só na central de avisos, porque vem do Asaas) |
 | `uso` | sim | — | `dados.clinicas`, `dados.total_30d` |
 | `sistema` | sim | — | `dados` (falhas, SQL aplicados, último aviso, WhatsApp, integrações, avisos de eventos; `github` só com `tela_sistema_github`) |
 | `avisos` | sim | `categoria`?, `cliente_id`? | `dados.avisos` (200 últimos), `dados.por_categoria_7d` |
@@ -199,7 +200,7 @@ manda a página para a tela de entrada; `desligada: true` + `chave` dizem que a 
 Toda ação abaixo pede `cliente_id` e a confirmação do seu nível (ver "Níveis de confirmação" abaixo; DEC-066):
 nível 2 manda `confirmacao: "CONFIRMAR"` (o botão Confirmar), nível 3 manda também `confirmacao_nome` (o nome da
 clínica digitado). Cada uma confere a sua chave (todas começam `NAO`), grava no registro (antes e
-depois; CPF e CNPJ mascarados) e avisa no Telegram. As de plano e cobrança valem também, com a chave desligada, para a
+depois; CPF e CNPJ mascarados) e avisa na central de avisos. As de plano e cobrança valem também, com a chave desligada, para a
 **clínica de teste da cobrança** (`cobranca_teste_cliente`). A clínica interna não tem edição de cobrança.
 
 | Ação | Chave | O que faz |
@@ -222,7 +223,7 @@ depois; CPF e CNPJ mascarados) e avisa no Telegram. As de plano e cobrança vale
 | `link_painel_reenviar`, `link_painel_novo`, `link_conectar_reenviar` | `editar_links` | E-mail para o e-mail do cadastro; o token novo nunca volta para a página. Desde o `sql/040` (DEC-094), `link_conectar_reenviar` sorteia um token de conexão novo (o link anterior para) e o e-mail diz até quando o link vale (7 dias). Desde o `sql/042` (DEC-097): nenhum e-mail leva o token do painel; `link_painel_reenviar` manda "Como entrar no Painel" (e-mail e senha; "Criar senha" no primeiro acesso); `link_painel_novo` **encerra os acessos** (token novo: o link antigo para; as sessões e os aparelhos lembrados do painel saem; a senha continua); `link_conectar_reenviar` é recusado depois do go-live (a clínica reconecta pelo próprio painel). |
 | `cliente_painel_historico` (`sql/060`, DEC-136) | `tela_cliente_completa` (leitura) | Ficha da clínica › Acessos recentes (antes "Histórico do painel"): os 100 eventos mais recentes do `painel_registro` (`rx_painel_acessos`), com quem fez (e-mail), o aparelho e o IP. Tela: ficha › Histórico › "Histórico do painel" (`rxsync` #76). Fica fora da IA da Central (DEC-145). |
 | `conversas_enviar` (`sql/059`, DEC-131) | — (nível 2) | Põe na fila (`conversas_envios`) o envio do histórico das conversas da clínica; o 31 monta o CSV (uma linha por mensagem, sem notas internas) a partir das caixas do Chatwoot e manda pelo Resend direto ao e-mail do cadastro. O arquivo nunca passa pela Central, pelo banco nem pelo Telegram (o aviso diz só a clínica e quantas mensagens). Um pedido aberto por clínica; recusado sem e-mail válido, sem caixa ou com os dados apagados. Tela: ficha › Ações › "Enviar as conversas ao e-mail do cadastro" (`rxsync` #76). |
-| `cobranca_teste_definir` | — (nível 3: o nome da clínica digitado, `confirmacao_nome`; limpar é nível 2) | Escolhe (ou limpa) a clínica de teste da cobrança, com aviso no Telegram. Só aceita clínica **nova** de teste: recusa a interna, a que já teve pagamento confirmado (`asaas_ultimo_pagamento`) e a que está Ativo, Pago ou Suspenso com modalidade contratado (cenários `04_cobranca_teste_*`). |
+| `cobranca_teste_definir` | — (nível 3: o nome da clínica digitado, `confirmacao_nome`; limpar é nível 2) | Escolhe (ou limpa) a clínica de teste da cobrança, com aviso na central de avisos. Só aceita clínica **nova** de teste: recusa a interna, a que já teve pagamento confirmado (`asaas_ultimo_pagamento`) e a que está Ativo, Pago ou Suspenso com modalidade contratado (cenários `04_cobranca_teste_*`). |
 
 ## Níveis de confirmação (DEC-066, `sql/030`)
 
@@ -266,8 +267,8 @@ ele só liga o que estava desligado, uma vez só, e nunca desliga nada.
 | `editar_plano`, `editar_preco`, `editar_cobranca`, `editar_teste`, `editar_situacao`, `editar_empresa` | NAO, até o teste no sandbox | 4 | sim (um toque) |
 | `editar_chaves_api`, `editar_avisos_eventos` | NAO | 3 | sim (um toque) |
 | `tela_agregados_pacientes` | NAO | 2 | **não**: só por SQL num PR, depois da análise jurídica (DEC-057); a Central recusa (cenário `04_ligar_chave_agregados`) |
-| `cobranca_teste_cliente` | vazio | 4 | não pela "ligar_chave": só por `cobranca_teste_definir` |
-| `asaas_ambiente` | sandbox | — | não: só por SQL. Desde o `sql/062` (#66, preparo), é dela que vem o endereço do Asaas da RXSync (`rx_asaas_api`, nos workflows 24, 25, 30 e 31); a troca para `producao` vai junto com a chave de produção (J-03) |
+| `cobranca_teste_cliente` | vazio (o `sql/084` limpou na saída do sandbox) | 4 | não pela "ligar_chave": só por `cobranca_teste_definir` |
+| `asaas_ambiente` | `producao` desde o `sql/084` (DEC-185) | — | não: só por SQL. Desde o `sql/062` (#66), é dela que vem o endereço do Asaas da RXSync (`rx_asaas_api`, nos workflows 24, 25, 30 e 31) |
 | `tela_prospeccao`, `editar_prospeccao`, `editar_numeros_prospeccao` | NAO | 5 | sim (um toque) |
 | `prosp_busca`, `prosp_ia` | NAO | 5 | ligar = nível 2; desligar = um toque |
 | `prosp_disparo` | NAO | 5 | ligar = nível 3 ("Disparo de prospecção") e só com `prosp_politica_v10` e `prosp_balanceamento` = SIM (DEC-072); desligar = um toque. Ligado, só sai mensagem com o 52 e o 53 rodando (sinal de vida, DEC-083) |
@@ -280,7 +281,7 @@ ele só liga o que estava desligado, uma vez só, e nunca desliga nada.
 | `assistente_politica` | **SIM** (`sql/061`: a Política v18 declara a IA da Central, DEC-144) | 6 | **não**: só por SQL num PR |
 | `tela_assistente` | NAO (`sql/061`) | 6 | ligar = nível 2 e só com `assistente_politica` = SIM (DEC-145, J-38); desligar = um toque. Desligada, a IA da Central recusa tudo |
 | `tela_metricas` | NAO (`sql/061`) | 6 | sim (um toque) (DEC-146) |
-| `chatwoot_contatos_antigos` | NAO (`sql/062`) | 2 | um toque (aparece em "Só por PR (SQL)", com o botão). Com NAO, o 03 só conta os contatos sem conversa que sobraram das clínicas que já saíram e manda o número ao Telegram; ligada, o 03 avisa e só começa a apagar na limpeza do dia seguinte, sempre com as proteções (N-33, DEC-149) |
+| `chatwoot_contatos_antigos` | NAO (`sql/062`) | 2 | um toque (aparece em "Só por PR (SQL)", com o botão). Com NAO, o 03 só conta os contatos sem conversa que sobraram das clínicas que já saíram e manda o número à central de avisos; ligada, o 03 avisa e só começa a apagar na limpeza do dia seguinte, sempre com as proteções (N-33, DEC-149) |
 | `prosp_politica_sugestoes` | NAO (`sql/043`) | 4 | **não**: só por SQL num PR, depois da revisão do balanceamento de 18/10/2026 assinada (DEC-098). Com NAO, "Sugerir melhorias" é recusado |
 
 ## Tipos de aviso (`central_avisos.tipo`)
@@ -330,7 +331,6 @@ flowchart LR
   W01[01 falhas] -->|/notificar, assunto falhas| W02
   W04[04 entradas e alerta de teste] -->|/notificar, assunto entradas| W02
   W10[10 Precisam de você] -->|/notificar, painel_chamado| W02
-  W02 -->|só as categorias antigas, até o PR 8| TG[Telegram]
   W02 -->|texto, 90 dias| AV[(central_avisos)]
   W02 -->|sinal vazio, VAPID| AP[Apple, Google...]
   AP --> SW[service worker da Central ou do painel] -->|push_resumo: só números| W04
@@ -339,11 +339,11 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| 02 | `central_avisos` | Categoria, tipo, clínica e o **texto** (o mesmo que ia ao Telegram; números longos só com os 4 últimos dígitos), 90 dias (DEC-179). `entradas`, `falhas` e `painel_chamado` nunca vão ao Telegram ("Vai ao Telegram?") |
+| 02 | `central_avisos` | Categoria, tipo, clínica e o **texto** (o mesmo que ia ao Telegram até o PR 8; números longos só com os 4 últimos dígitos), 90 dias (DEC-179). `entradas`, `falhas` e `painel_chamado` nunca vão ao Telegram ("Vai ao Telegram?") |
 | 02 | aparelhos | "Ler destinos (notificações)" (`rx_push_destinos`) → "Mandar notificações" (VAPID ES256 em JavaScript puro, sinal vazio) → "Anotar notificações" (`rx_push_anotar`; 404/410 apaga). A rotina de hora em hora calcula a chave pública uma vez (`rx_push_publica_gravar`) (DEC-181) |
 | 02 | Resend | "É urgente?" (`alertas` e `falhas`) → "Mandar e-mail do alerta": só o assunto, a clínica e o link para Avisos, sem o texto |
 | 04 | `rx_central_extra` | `avisos_ver`, `avisos_lidos`, `aviso_apagar`, `avisos_apagar_lidos` (nível 2), `aviso_teste`, `totp_estado`, `totp_iniciar` e `totp_codigos_novos` (pedem a senha), `totp_ativar`, `push_chave`, `push_inscrever`, `push_sair` e `push_resumo` (sem sessão, só com a chave da inscrição) |
-| 04 | 02 | "Notificar (aviso na Central)": o mesmo aviso que vai ao Telegram (entrada, segurança, chaves) vai também à Central, assunto `entradas` |
+| 04 | 02 | "Notificar (aviso na Central)": o aviso de entrada, segurança e chaves vai à Central, assunto `entradas` |
 | 04 (banco) | entrada | Com o app autenticador ativado (`central_acesso.totp_segredo`), "entrar" e "Esqueci a senha" não sorteiam código: o desafio é do app (RFC 6238 no banco) ou de um código de recuperação (`central_recuperacao`). Antes da ativação, o código continua pelo Telegram (DEC-180) |
 
 
@@ -371,70 +371,64 @@ only light` no `tokens.css`).
    de `rxsync.com.br`, o mesmo endereço das páginas com o Google Analytics (index, contratar, onboarding). Um script
    dessas páginas (o do Google, ou um que entrasse no lugar dele) conseguiria ler a lembrança e entrar na Central como
    aquele aparelho, sem a senha e sem o código. Seguram: a lembrança muda a cada uso (a cópia usada depois é descoberta e
-   avisa no Telegram), o aviso de IP ou aparelho novo, os 30 dias sem uso e os 90 no máximo, e o nível 3, que pede a
+   avisa na central de avisos), o aviso de IP ou aparelho novo, os 30 dias sem uso e os 90 no máximo, e o nível 3, que pede a
    senha de novo depois de 12 horas. A Central aberta pela Tela de Início do iPad tem o próprio armazenamento (o Safari
    e o Analytics não o veem). Tirar o risco de vez = a Central num endereço só dela (outro subdomínio).
 2. **Sem cabeçalhos de segurança.** O GitHub Pages não deixa mandar cabeçalhos: a regra de segurança da página vai em
    `<meta>`, onde `frame-ancestors` não vale. A página se recusa a abrir dentro de outra, e cada edição pede a
    confirmação do seu nível (DEC-066).
 3. **O nome do n8n é de terceiro** (sslip.io, DEC-052): quem desviar esse DNS pode capturar uma entrada na hora em que
-   ela acontece. O aviso de toda entrada no Telegram (DEC-059) mostra isso na hora.
+   ela acontece. O aviso de toda entrada na central de avisos (DEC-059, DEC-184) mostra isso na hora.
 4. **Quem tem a `N8N_API_KEY`** já tem acesso a tudo (#94, seção 2): pode mudar o 04 (por exemplo, o chat do nó do código) ou
    publicar um workflow que rode `rx_central_reiniciar`. O `DEPLOY_TOKEN` sozinho não aplica mais SQL: precisa da prova
-   do GitHub de que o pedido veio da Action da `main` (DEC-106). Mesmo assim, a senha nova só se cria com o código que vai
-   para o Telegram do Jean. A Action `central.yml` usa o `DEPLOY_TOKEN` só para mandar os dados do GitHub ao 05. O mesmo
+   do GitHub de que o pedido veio da Action da `main` (DEC-106). Mesmo assim, a senha nova só se cria com o código do app
+   autenticador do Jean (DEC-180). A Action `central.yml` usa o `DEPLOY_TOKEN` só para mandar os dados do GitHub ao 05. O mesmo
    `DEPLOY_TOKEN` nas três portas fica assim, sem separar nem trocar agora (decisão do Jean de 26/10/2026, DEC-161).
 5. **Mesma credencial do Postgres de todos os workflows.** As funções `rx_central_*` podem ser chamadas por qualquer
    workflow. Um usuário próprio do banco para a Central seria mudança de credencial (fora deste pacote).
 6. **Regras de assinantes repetidas** (#82): a tela Dinheiro repete em SQL as regras do resumo do 31. Mudou uma,
    muda a outra.
-7. **Saída do sandbox (#66):** o PR que sair do sandbox muda também `asaas_ambiente` para `producao`.
-8. **Na troca de senha, o Telegram é um fator só** (DEC-062): quem tem o Telegram do Jean (celular destravado ou sessão
-   do Telegram aberta em outro aparelho) consegue criar uma senha nova e entrar. Seguram: os limites de "Esqueci a
-   senha", o aviso no Telegram e o fim de todas as sessões.
-9. **O código chega no mesmo chat de todos os avisos** (01 e 02 usam o mesmo chat e a mesma credencial "Telegram
-   account"). O Telegram guarda a mensagem no histórico e pode mostrá-la na tela travada; o código não serve depois de
-   usado ou após 10 minutos. **Fica assim:** um bot e um chat (decisão do Jean de 26/10/2026, #94 seção 5, DEC-161).
-10. **Senha certa avisa sem querer:** para entrar, o código só sai depois da senha certa; um código de entrada que o
-    Jean não pediu quer dizer que a senha vazou (a própria mensagem diz para trocar).
-11. **Validação em dois lugares** (decisão I): as regras de cada campo estão no 24 (painel) e na `rx_central_validar`
+7. **Na troca de senha, o app autenticador é um fator só** (DEC-180): quem tem o iPad do Jean destravado (o app Senhas)
+   ou um código de recuperação consegue criar uma senha nova e entrar. Seguram: os limites de "Esqueci a senha", o aviso
+   na central de avisos e o fim de todas as sessões.
+8. **Validação em dois lugares** (decisão I): as regras de cada campo estão no 24 (painel) e na `rx_central_validar`
     (`sql/029`). Mudou uma, muda a outra.
-12. **Cópia do aceite e combinados sem prazo de apagar.** `aceites_registro` e `combinados_comerciais` ficam além dos
+9. **Cópia do aceite e combinados sem prazo de apagar.** `aceites_registro` e `combinados_comerciais` ficam além dos
     15 dias da exclusão (prova do contrato); o prazo exato está no rascunho da LGPD (C14), a confirmar no jurídico.
-13. **Desfazer não desfaz o Asaas.** O que já foi pela fila (plano, preço, cobrança) não volta com "desfazer": é outra
+10. **Desfazer não desfaz o Asaas.** O que já foi pela fila (plano, preço, cobrança) não volta com "desfazer": é outra
     edição.
-14. **Clínica de teste sem a ficha completa.** As cobranças da foto do Asaas vêm dentro da ficha completa: para o teste
+11. **Clínica de teste sem a ficha completa.** As cobranças da foto do Asaas vêm dentro da ficha completa: para o teste
     no sandbox, as chaves de leitura `tela_cliente_completa` e `tela_cliente_asaas` precisam estar ligadas (as de
     cobrança, não). Sem elas, a ficha da clínica de teste mostra os botões, mas não a lista de cobranças.
-15. **A Central chama a Evolution na hora** (só o QR e a situação dos números `prospec-`, pelo 54). O resto continua sem
+12. **A Central chama a Evolution na hora** (só o QR e a situação dos números `prospec-`, pelo 54). O resto continua sem
     serviço de fora na hora do toque (Asaas pela fila, DEC-064).
-16. **O Face ID saiu** (DEC-109): `central_aparelhos` e as funções `rx_central_faceid_*` e `rx_central_aparelho_chave`
+13. **O Face ID saiu** (DEC-109): `central_aparelhos` e as funções `rx_central_faceid_*` e `rx_central_aparelho_chave`
     ficam no banco sem uso (o banco só acrescenta) e podem sair num SQL futuro.
-17. **Aparelho lembrado = um fator na entrada** (DEC-109): quem tiver o iPad destravado (ou a lembrança copiada, ver o
+14. **Aparelho lembrado = um fator na entrada** (DEC-109): quem tiver o iPad destravado (ou a lembrança copiada, ver o
     item 1) entra na Central sem a senha e sem o código. O texto do Anexo II dos Termos (item 7, "autenticação em dois
     fatores para acessos administrativos") precisa ser ajustado na próxima versão (anotado na #101). Seguram: as
     edições de nível 3 pedem a senha de novo depois de 12 horas, o aviso de IP ou aparelho novo e "Sair de todos" de
     outro aparelho (com senha + código), que esquece todos.
-18. **O filtro do "nunca" da IA da Central é por nome de campo e por formato** (DEC-145): saem as chaves da lista
+15. **O filtro do "nunca" da IA da Central é por nome de campo e por formato** (DEC-145): saem as chaves da lista
     (`rx_central_ia_fora`) e, em todo texto, e-mails e números de 8 ou mais dígitos são mascarados. Um nome de paciente
     escrito num campo livre fora da lista passaria; os lugares conhecidos (erro da integração da agenda, envio das
     conversas, mini teste, agenda e pacientes) estão nos cenários `06_*` com uma isca. Campo livre novo numa tela da
     Central = conferir o filtro no mesmo PR. As chaves que a IA pode propor ligar ou desligar são uma lista do que pode
     (`rx_central_ia_chaves`); chave nova fica fora dela até um SQL a acrescentar (cenário `06_propor_chaves_de_fora`).
-19. **A IA da Central vê o que a Central vê**, menos o "nunca" e as telas de fora: nomes de clínicas, de responsáveis e de
+16. **A IA da Central vê o que a Central vê**, menos o "nunca" e as telas de fora: nomes de clínicas, de responsáveis e de
     leads vão à OpenAI (forma ampla, Política v18, DEC-144).
-20. **O Safari do iPad pode cortar uma pergunta longa** (`rxsync` #77). Há relatos de que ele encerra um pedido que fica 60
+17. **O Safari do iPad pode cortar uma pergunta longa** (`rxsync` #77). Há relatos de que ele encerra um pedido que fica 60
     segundos sem resposta; o 04 só responde quando o 06 termina as rodadas. Cortado, a página diz "não respondeu", mas o
     06 termina a pergunta: o consumo entra no registro e as propostas ficam guardadas (abertas, vencem em 30 minutos) sem
     aparecer na tela. A conferir no J-38; se acontecer, a correção é no servidor (perguntar e depois buscar a resposta em
     partes).
-21. **A página repete os níveis do `ligar_chave`** (`NIVEL_CHAVE` e `NOME_NIVEL3_CHAVE` no `central/fonte/01_base.js`,
+18. **A página repete os níveis do `ligar_chave`** (`NIVEL_CHAVE` e `NOME_NIVEL3_CHAVE` no `central/fonte/01_base.js`,
     `rxsync` #80). O servidor confere de novo (`rx_central`); se ele pedir um nível maior (ou outro nome no nível 3) do
     que a página sabia, a janela abre de novo no nível dele, uma vez, em vez de só mostrar "Toque em Confirmar para
     seguir" (era o que acontecia com a `termos_v7` antes do #80). Chave nova com nível: pôr também na lista da página,
     para a janela já abrir certa e com o texto próprio. Depois de ligar a `termos_v7`, a mensagem não tem "Desfazer"
     (desligar não volta a v6). Teste: `rxsync/scripts/central_acoes.mjs`.
-22. **Os caminhos que os avisos citam são os do menu** (#219, `sql/079`). Os avisos do Telegram e as respostas do
+19. **Os caminhos que os avisos citam são os do menu** (#219, `sql/079`). Os avisos da Central e as respostas do
     servidor citavam grupos do menu como se fossem telas ("Central › Marketing › Demonstrações", "Central › Análise ›
     Crescimento", "Central › Ajustes"); agora citam o toque: Central › Demonstrações, Central › Crescimento, Central ›
     Prospecção (› Leads, › Números) e Central › Ajustes da Central. No celular e no iPad em pé, as seções que não cabem
@@ -494,3 +488,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-180](../decisoes.md#dec-180) · Entrada pelo app autenticador (substitui a DEC-062)
 - [DEC-181](../decisoes.md#dec-181) · Notificações no aparelho, sem conteúdo
 - [DEC-184](../decisoes.md#dec-184) · Fim do Telegram: o 04 sem nós de Telegram ("Código sem Telegram" cancela o código que o banco ainda sortear); a chave `termos_v8` liga pela `rx_central_extra` (nível 3, `sql/083`)
+- [DEC-185](../decisoes.md#dec-185) · Asaas da RXSync na produção: `asaas_ambiente` = `producao` e `cobranca_teste_cliente` vazia (`sql/084`)
