@@ -1985,11 +1985,11 @@
       "name": "Desligar avisos do Asaas",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
       "position": [
         2516,
         -140
       ],
-      "onError": "continueRegularOutput",
       "parameters": {
         "method": "POST",
         "url": "={{ $json.api + '/customers/' + $json.asaas_cliente_id }}",
