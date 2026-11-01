@@ -119,8 +119,8 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     const cod = n('Porteiro').parameters?.jsCode || '';
     if (!/k\.startsWith\('_'\)\) delete dados\[k\]/.test(cod)) erro(`${f}: o Porteiro precisa apagar as chaves de "dados" que começam com "_" (só o 29 põe o navegador do aceite)`);
     const lista = nome => ((cod.match(new RegExp('const ' + nome + ' = \\[([^\\]]*)\\]')) || [])[1] || '').match(/'[a-z_]+'/g) || [];
-    const sql = ['rx_painel_preparar', 'rx_painel'].map(ultimaFuncao).join('\n');
-    for (const a of [...lista('MANDA_CODIGO'), ...lista('DIRETAS')]) if (!sql.includes(a)) erro(`${f}: a ação ${a} do Porteiro não é tratada pela rx_painel_preparar nem pela rx_painel`);
+    const sql = ['rx_painel_preparar', 'rx_painel', 'rx_painel_tour'].map(ultimaFuncao).join('\n');
+    for (const a of [...lista('MANDA_CODIGO'), ...lista('DIRETAS')]) if (!sql.includes(a)) erro(`${f}: a ação ${a} do Porteiro não é tratada pela rx_painel_preparar, pela rx_painel nem pela rx_painel_tour (sql/081)`);
     if (!lista('MANDA_CODIGO').length || !lista('DIRETAS').length) erro(`${f}: o Porteiro do 29 precisa das listas MANDA_CODIGO e DIRETAS`);
   }
   // Equipe no painel (DEC-115, sql/051): toda ação do painel nos workflows 12, 23, 24, 29 (com sessão) e 32 está na lista

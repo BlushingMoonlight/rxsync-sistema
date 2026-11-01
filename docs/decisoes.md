@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-177**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-179**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -211,6 +211,8 @@ correspondente.
 | [DEC-174](#dec-174) | Página inicial no celular: a conversa volta abaixo dos botões, sem a barra fixa de baixo, topo com movimento leve e o botão do chat igual ao do Chatwoot | vigente | — |
 | [DEC-175](#dec-175) | O nome civil do CNPJ (MEI) sai do site; fica "RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78" (risco do Decreto 7.962/2013 aceito) | vigente | — |
 | [DEC-176](#dec-176) | Grupos, status e canais do WhatsApp nunca são atendidos: na conexão (Evolution) e no atendimento (10 e 52) | vigente | #224 |
+| [DEC-177](#dec-177) | Onboarding em listas (tipos com duração e valor, formas de pagamento, convênios); o painel fica pronto no fim do onboarding; médicos e tipos criados no Gestão e no teste | vigente | #225 |
+| [DEC-178](#dec-178) | Tour guiado do painel por pessoa (guardado no servidor) e arquivos à parte no painel (tour, app e service worker) em vez de subir o limite de 400 KB | vigente | #225 |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -4241,6 +4243,50 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** #224, #225.
 - **Mapa:** [atendimento](mapa/atendimento.md), [clientes](mapa/clientes.md), [marketing](mapa/marketing.md)
+
+
+### DEC-177
+**Onboarding em listas; o painel pronto no fim do onboarding; médicos e tipos no Gestão e no teste**
+- **Data:** 31/10/2026.
+- **Decisão:**
+  - o formulário de configuração (`onboarding.html`) troca os textos corridos por listas: tipos de consulta (nome,
+    duração em hh:mm, valor em R$ ou "sem custo" ou "pelo convênio"), formas de pagamento por opções (com as parcelas
+    do crédito), convênios, quem atende, o que atendem e o que não fazem, no modelo escrever › Adicionar › próximo;
+  - o workflow 22 monta das listas os mesmos textos de antes (a assistente não muda; um texto escrito à mão vale mais),
+    guarda as listas em `cadastro.onboarding_listas` e usa o primeiro tipo como a duração padrão. O formulário antigo
+    continua valendo (DEC-003);
+  - com a Agenda por médico liberada (Gestão e o teste grátis, `rx_recursos`), o 22 cria os médicos de "Quem atende" e os
+    tipos para cada um, sem repetir, e liga a `func_medicos` (decisão do Jean D8); no Essencial, só o texto;
+  - **o painel fica pronto no fim do onboarding** (`rx_onboarding_preparar`, `sql/081`): o token do painel e o dono.
+    Antes, o token só nascia no 23 (teste ou go-live), e a clínica que não conectava o WhatsApp não conseguia criar a
+    senha (o banco respondia como a um e-mail desconhecido, sem mandar código). O e-mail do link de conexão diz como
+    criar a senha;
+  - o "O que ela diz fora do horário" do onboarding passa a ter o nome do painel ("Quando pedem uma pessoa fora do
+    horário da equipe") e fica ao lado de "Quando ela deve chamar uma pessoa".
+- **Por quê:** testes do Jean de 31/10/2026 (#225, itens 18, 19 e 21).
+- **Descartado:** tirar o texto do "fora do horário" (o 10 usa quando o paciente pede uma pessoa).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** #225.
+- **Mapa:** [clientes](mapa/clientes.md), [banco](mapa/banco.md), [painel-novo](mapa/painel-novo.md)
+
+
+### DEC-178
+**Tour do painel por pessoa e arquivos à parte no painel**
+- **Data:** 31/10/2026.
+- **Decisão:**
+  - o tour guiado do painel (Continuar, Ver depois, Pular e "Rever o tour") guarda, por pessoa, o que ela já viu
+    (`painel_usuarios.tour`, `rx_painel_tour`, ações `tour_ler` e `tour_marcar` do workflow 29, `sql/081`), para valer em
+    todos os aparelhos;
+  - o painel ganha arquivos à parte, carregados só quando precisam (`painel/tour.js`, `painel/app.js` e `painel/sw.js`),
+    com limite próprio no `verificar_site.mjs`; o `index.html` do painel continua abaixo de 400 KB (decisão do Jean D9);
+  - os textos do tour são escritos pelo Claude e conferidos pelo revisor (decisão do Jean, 31/10/2026).
+- **Por quê:** testes do Jean de 31/10/2026 (#225, itens 23 e 28); o painel estava em 396 KB.
+- **Descartado:** subir o limite de 400 KB; guardar o tour só no aparelho.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** #225.
+- **Mapa:** [painel-novo](mapa/painel-novo.md), [clientes](mapa/clientes.md), [banco](mapa/banco.md)
 
 ---
 
