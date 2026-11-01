@@ -4358,7 +4358,9 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     k determinístico da RFC 6979, com BigInt), sem `require` e sem Web Crypto (que o n8n do servidor não tem, DEC-108). O
     teste `scripts/vapid_teste.mjs` confere a chave pública e a assinatura com o `crypto` do Node;
   - a chave privada é sorteada uma vez pelo banco (`config_segredos`, `push_vapid_privada`); a pública é calculada pelo 02
-    (rotina de hora em hora) e guardada na `central_config` (`push_vapid_publica`);
+    (rotina de hora em hora) e guardada na `central_config` (`push_vapid_publica`). **Correção (sql/083):** a regra da
+    `rx_push_publica_gravar` pedia 86 letras e a chave tem 87 (65 bytes em base64url), então nunca era gravada; o
+    `vapid_teste.mjs` passou a conferir a chave calculada pelo 02 contra a regra do banco;
   - só endereços dos serviços conhecidos (Apple, Google, Mozilla, Microsoft), conferidos no banco e no 02; 404/410 e 5
     falhas seguidas apagam a inscrição;
   - Central: o Jean escolhe os assuntos em Mais › Segurança; painel: só "Precisam de você" (decisão D12), por pessoa, em
