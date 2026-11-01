@@ -96,6 +96,10 @@ flowchart TB
 | iPad deitado | 1024–1439 px | menu lateral de 256 px em grupos (Operação, Análise, Marketing, Administração), recolhível para 76 px | lista + detalhe em Clientes e no Registro |
 | Computador | ≥ 1440 px | o mesmo menu lateral; ⌘K abre a busca | lista + detalhe, até 1.180 px de conteúdo |
 
+No iPad em pé e no celular, o resto fica em **Mais** (13 linhas: Análise, Marketing, Administração e Conta): Prospecção,
+Demonstrações e Avisos ficam a 2 toques. A árvore nova (o que o Jean usa toda semana na barra, o raro em Mais) está
+proposta na [auditoria dos pedidos do Jean](../auditorias/2026-11-01-pedidos-do-jean.md) (B5, PJ-29 a PJ-32).
+
 ```mermaid
 flowchart LR
   B[Busca global<br/>lupa ou ⌘K] --> CL[clínicas por nome ou CLI-…]

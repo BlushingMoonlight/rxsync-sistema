@@ -967,10 +967,12 @@ painel, por PR do `rxsync`:
   o passo a passo do iPad e do iPhone; as notificações só para "Precisa de você" (D12), ligadas por um segundo cartão em Hoje no app instalado; não há linha em Conta (desligar é nos Ajustes do aparelho, como o plano registra no item 28). O
   código fica em `painel/app.js` e `painel/sw.js` (DEC-178).
 - **PR 10 (tour, item 23):** na primeira vez em cada tela principal (Hoje, Agenda, Agenda › Horários, Assistente,
-  Pacientes, Conta), um cartão aponta de 2 a 4 coisas, uma de cada vez: "Continuar", "Ver depois" e "Pular". "Rever o
-  tour" fica em Conta, ao lado de "O que mudou no painel". O estado é por pessoa no servidor (`rx_painel_tour`,
-  `sql/081`) e o código em `painel/tour.js` (DEC-178). A lista de caminhos (com "Rever o tour") é copiada para cá no
-  PR 11.
+  Pacientes, Conta), um cartão aponta de 1 a 4 coisas (13 paradas no total), uma de cada vez: "Continuar", "Ver depois"
+  e "Pular". "Rever o tour" fica em Conta, ao lado de "O que mudou no painel". O estado é por pessoa no servidor
+  (`rx_painel_tour`, `sql/081`) e o código em `painel/tour.js` (DEC-178). A lista de caminhos (com "Rever o tour") é
+  copiada para cá no PR 11. O tour **por tarefa** (9 paradas, na ordem do primeiro dia, ligadas aos "Primeiros passos")
+  está proposto, com os textos, na [auditoria dos pedidos do Jean](../auditorias/2026-11-01-pedidos-do-jean.md) (C,
+  PJ-33 a PJ-35).
 
 **Depois da auditoria de fluxo e design (01/11/2026, [relatório](../auditorias/2026-11-01-fluxo-e-design.md), DEC-187):**
 
