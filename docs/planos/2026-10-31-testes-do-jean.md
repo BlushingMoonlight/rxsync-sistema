@@ -290,7 +290,15 @@ pelos workflows 24, 25, 30 e 31). O que falta é do Jean, nesta ordem (com o PR 
    - limpa as colunas `asaas_*` das clínicas de teste e da clínica de teste da cobrança (`cobranca_teste_cliente`), que
      não existem na produção;
    - deixa a clínica de teste da cobrança como interna e a `cobranca_teste_cliente` vazia;
-   - avisa em Financeiro se sobrar clínica de verdade com número do sandbox.
+   - avisa em Financeiro se sobrar clínica de verdade com número do sandbox;
+   - **as clínicas que pagam por Pix fora do Asaas (DEC-188; hoje, a da Dra. Regina Biasoli):** recriar a assinatura na
+     produção com o **próximo vencimento certo**, sem cobrar o que já foi pago. Para cada uma: apaga os números do sandbox
+     (`asaas_cliente_id`, `asaas_assinatura_id`, `asaas_taxa_id`, `asaas_link`, `asaas_cobranca_em`, `asaas_valor`); põe
+     em `cobranca_inicio` o próximo dia 18 que ainda não foi pago (a última mensalidade paga é o "Recebi em dinheiro" do
+     sandbox ou um combinado `pagamento_fora_asaas`; ex.: troca em 05/12/2026 com novembro pago → 18/12/2026); mantém
+     `implantacao_paga_em` (a Implantação completa nunca é cobrada de novo) e tira o `asaas_sem_avisos` (na produção, ela
+     recebe os avisos do Asaas). Na rodada seguinte, o 30 cria o cliente e a assinatura na produção com essa data. Antes
+     de publicar, o Jean confere com a clínica o que já foi pago.
    O 30 já não cobra a clínica de teste da cobrança na produção (PR 11). Depois do "Publicar" verde, some a etiqueta
    "Asaas no sandbox" da Central.
 6. **Teste real:** contrate um plano com o seu próprio cartão ou Pix, veja a cobrança chegar, pague, veja "Pagamento
