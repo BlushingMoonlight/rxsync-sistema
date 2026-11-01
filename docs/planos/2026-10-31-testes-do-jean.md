@@ -21,9 +21,9 @@ tabela "Os PRs". Cada PR do `rxsync-sistema` marca aqui o próprio PR e o PR do 
 - [x] **PR 0 · Este plano** (`rxsync-sistema` #226).
 - [x] **Etapa 1 · Página inicial** (só site): PR 1 (`rxsync` #103) e PR 2 (`rxsync-sistema`, mapa e decisões). Itens 1 a 12. Feita em 31/10/2026 (DEC-174 e DEC-175).
 - [x] **Etapa 2 · Atendimento e IAs** (só servidor): PR 3 (`rxsync-sistema`). Itens 25 e 24 (servidor). Feita em 31/10/2026 (`sql/080`, DEC-176).
-- [ ] **Etapa 3 · Onboarding, primeiro acesso e o tour (servidor)**: PR 4 (`rxsync-sistema`) e PR 5 (`rxsync`). Itens 18 a 22, 23 (servidor) e 24 (tela do painel).
-- [ ] **Etapa 4 · Central de avisos, entrada e app**: PR 6 (`rxsync-sistema`) e PR 7 (`rxsync`). Itens 26, 27, 28 e 24 (tela da Central).
-- [ ] **Etapa 5 · Implantação completa, contratação, documentos e o fim do Telegram**: PR 8 (`rxsync-sistema`) e PR 9 (`rxsync`). Itens 13, 14, 15 e 12 (documentos). **Parada 1 antes do Merge do PR 8.**
+- [x] **Etapa 3 · Onboarding, primeiro acesso e o tour (servidor)**: PR 4 (`rxsync-sistema`) e PR 5 (`rxsync`). Itens 18 a 22, 23 (servidor) e 24 (tela do painel). Feita em 31/10/2026: #229 e `rxsync` #104 (`sql/081`, DEC-177 e DEC-178).
+- [x] **Etapa 4 · Central de avisos, entrada e app**: PR 6 (`rxsync-sistema`) e PR 7 (`rxsync`). Itens 26, 27, 28 e 24 (tela da Central). Feita em 31/10/2026: #230 e `rxsync` #105 (`sql/082`, DEC-179 a DEC-181).
+- [x] **Etapa 5 · Implantação completa, contratação, documentos e o fim do Telegram**: PR 8 (`rxsync-sistema`) e PR 9 (`rxsync`). Itens 13, 14, 15 e 12 (documentos). **Parada 1 antes do Merge do PR 8.** Feita em 01/11/2026 (`sql/083`, DEC-182 a DEC-184).
 - [ ] **Etapa 6 · Tour guiado**: PR 10 (`rxsync`). Item 23.
 - [ ] **Etapa 7 · Asaas em produção**: PR 11 (`rxsync-sistema`). Item 16. **Parada 2 antes do Merge.** Fecha a #225, a #224 e a #66.
 - [ ] **Item 17** (data de vencimento da mensalidade): espera a explicação do Jean; ver "Item 17" abaixo.
@@ -632,14 +632,14 @@ PR 2, para a etapa 1; o do PR 10, no PR 4). Mudou um caminho do painel ou da Cen
 | D4 | Saída antes do fim do anual cobra só a diferença para o mensal | 13 | DEC-182 |
 | D5 | Cobrar junto com a primeira cobrança; no teste grátis, no fim do teste, se continuar | 13 | DEC-182 |
 | D6 | Quem já pagou ganha o ano de suporte; taxa em aberto de quem não quer o serviço é cancelada pela Central | 13 | DEC-182 |
-| D7 | Nota fiscal pelo Asaas sim, quando o contador passar o código de serviço; até lá desligada; ligar é um passo do PR 11 | 16 | DEC-184 |
+| D7 | Nota fiscal pelo Asaas sim, quando o contador passar o código de serviço; até lá desligada; ligar é um passo do PR 11 | 16 | DEC-185 |
 | D8 | O onboarding cria os médicos e os tipos no Gestão e no teste | 18 | DEC-177 |
 | D9 | Arquivos à parte no painel (`tour.js`, `app.js`, `sw.js`) | 23, 28 | DEC-178 |
 | D10 | Texto dos avisos na Central por 90 dias (substitui a DEC-055) | 26 | DEC-179 |
 | D11 | Entrada da Central pelo app autenticador (app Senhas do iPad) e 10 códigos de recuperação (substitui a DEC-062) | 26 | DEC-180 |
 | D12 | Notificações no painel só para "Precisam de você" | 28 | DEC-181 |
 
-DEC-176 é a dos grupos (item 25) e DEC-183 a do consentimento de e-mails (item 14).
+DEC-176 é a dos grupos (item 25), DEC-183 a do consentimento de e-mails (item 14) e DEC-184 a do fim do Telegram (item 26).
 
 # Passos manuais do Jean
 
