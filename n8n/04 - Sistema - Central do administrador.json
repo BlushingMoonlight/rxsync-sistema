@@ -152,7 +152,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Ações que não mandam código (estado, código digitado, senha nova, telas, edições, chaves, sair, aba Clientes). Função fixa: rx_central (sql/029).\n-- A IA da Central, as Métricas e a chave tela_assistente (sql/061, DEC-145 e DEC-146) vão à rx_central_ia, com a mesma sessão.\n-- Avisos com texto, app autenticador e notificações (sql/082, DEC-179 a DEC-181) vão à rx_central_extra, com a mesma sessão.\nSELECT CASE WHEN $1::text IN ('assistente_perguntar', 'proposta_ver', 'proposta_confirmar', 'proposta_descartar', 'metricas')\n              OR ($1::text = 'ligar_chave' AND $3::jsonb->>'chave' = 'tela_assistente')\n            THEN rx_central_ia($1::text, $2::text, $3::jsonb, $4::text, $5::text)\n            WHEN $1::text IN ('avisos_ver', 'avisos_lidos', 'aviso_apagar', 'avisos_apagar_lidos', 'aviso_teste', 'totp_estado', 'totp_iniciar', 'totp_ativar', 'totp_codigos_novos', 'push_chave', 'push_inscrever', 'push_sair', 'push_resumo')\n            THEN rx_central_extra($1::text, $2::text, $3::jsonb, $4::text, $5::text)\n            ELSE rx_central($1::text, $2::text, $3::jsonb, $4::text, $5::text) END AS r;",
+        "query": "-- Ações que não mandam código (estado, código digitado, senha nova, telas, edições, chaves, sair, aba Clientes). Função fixa: rx_central (sql/029).\n-- A IA da Central, as Métricas e a chave tela_assistente (sql/061, DEC-145 e DEC-146) vão à rx_central_ia, com a mesma sessão.\n-- Avisos com texto, app autenticador e notificações (sql/082, DEC-179 a DEC-181) e a chave termos_v8 (sql/083) vão à\n-- rx_central_extra, com a mesma sessão.\nSELECT CASE WHEN $1::text IN ('assistente_perguntar', 'proposta_ver', 'proposta_confirmar', 'proposta_descartar', 'metricas')\n              OR ($1::text = 'ligar_chave' AND $3::jsonb->>'chave' = 'tela_assistente')\n            THEN rx_central_ia($1::text, $2::text, $3::jsonb, $4::text, $5::text)\n            WHEN ($1::text = 'ligar_chave' AND $3::jsonb->>'chave' = 'termos_v8') OR $1::text IN ('avisos_ver', 'avisos_lidos', 'aviso_apagar', 'avisos_apagar_lidos', 'aviso_teste', 'totp_estado', 'totp_iniciar', 'totp_ativar', 'totp_codigos_novos', 'push_chave', 'push_inscrever', 'push_sair', 'push_resumo')\n            THEN rx_central_extra($1::text, $2::text, $3::jsonb, $4::text, $5::text)\n            ELSE rx_central($1::text, $2::text, $3::jsonb, $4::text, $5::text) END AS r;",
         "options": {
           "queryReplacement": "={{ [ $json.acao, $json.sessao, JSON.stringify($json.dados), $json.ip, $json.nav ] }}"
         }
@@ -221,33 +221,6 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      }
-    },
-    {
-      "id": "e9b8702e-857d-4abc-a489-99f22ce04794",
-      "name": "Mandar código no Telegram",
-      "webhookId": "9e3b10c1-f80d-4f3d-8064-4ebbb4bd970c",
-      "notes": "Chat particular do Jean com o bot (o mesmo do aviso de entrada, DEC-059), fixo aqui. Nunca pelo 02, nunca vindo da página (DEC-062).",
-      "type": "n8n-nodes-base.telegram",
-      "typeVersion": 1.2,
-      "onError": "continueRegularOutput",
-      "position": [
-        1800,
-        -100
-      ],
-      "parameters": {
-        "chatId": "8929477057",
-        "text": "={{ String($json.r.codigo_telegram).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').slice(0, 4000).replace(/&[a-z]*$/, '') }}",
-        "additionalFields": {
-          "appendAttribution": false,
-          "parse_mode": "HTML"
-        }
-      },
-      "credentials": {
-        "telegramApi": {
-          "id": "026qX9DKqtKWxMML",
-          "name": "Telegram account"
-        }
       }
     },
     {
@@ -320,32 +293,6 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      }
-    },
-    {
-      "id": "b4e908bb-91ca-4e2c-af9d-4a78d9c91230",
-      "name": "Avisar no Telegram",
-      "webhookId": "33b53a94-7820-47ac-ba6b-c98caa603221",
-      "type": "n8n-nodes-base.telegram",
-      "typeVersion": 1.2,
-      "onError": "continueRegularOutput",
-      "position": [
-        2900,
-        0
-      ],
-      "parameters": {
-        "chatId": "8929477057",
-        "text": "={{ String($json.telegram).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').slice(0, 4000).replace(/&[a-z]*$/, '') }}",
-        "additionalFields": {
-          "appendAttribution": false,
-          "parse_mode": "HTML"
-        }
-      },
-      "credentials": {
-        "telegramApi": {
-          "id": "026qX9DKqtKWxMML",
-          "name": "Telegram account"
-        }
       }
     },
     {
@@ -826,6 +773,19 @@
           "name": "Evolution API"
         }
       }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Desde o PR 8 da #225 (DEC-180), o código de entrada não vai mais ao Telegram: ele vem do app autenticador. Se o banco\n// ainda sortear um código (o app não foi ativado), ele é cancelado aqui e a página recebe a mensagem do \"Registrar envio\".\nreturn [{ json: { error: 'sem Telegram (DEC-180)' } }];"
+      },
+      "id": "733c1c20-e323-4e6e-ad94-b6ab757d76e6",
+      "name": "Código sem Telegram",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1800,
+        -100
+      ]
     }
   ],
   "connections": {
@@ -913,11 +873,6 @@
       "main": [
         [
           {
-            "node": "Avisar no Telegram",
-            "type": "main",
-            "index": 0
-          },
-          {
             "node": "Notificar (aviso na Central)",
             "type": "main",
             "index": 0
@@ -932,22 +887,11 @@
         ]
       ]
     },
-    "Avisar no Telegram": {
-      "main": [
-        [
-          {
-            "node": "Responder",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Tem código?": {
       "main": [
         [
           {
-            "node": "Mandar código no Telegram",
+            "node": "Código sem Telegram",
             "type": "main",
             "index": 0
           }
@@ -955,17 +899,6 @@
         [
           {
             "node": "Juntar resposta",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Mandar código no Telegram": {
-      "main": [
-        [
-          {
-            "node": "Registrar envio",
             "type": "main",
             "index": 0
           }
@@ -1221,6 +1154,28 @@
         [
           {
             "node": "Tem e-mail para a clínica?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Código sem Telegram": {
+      "main": [
+        [
+          {
+            "node": "Registrar envio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notificar (aviso na Central)": {
+      "main": [
+        [
+          {
+            "node": "Responder",
             "type": "main",
             "index": 0
           }

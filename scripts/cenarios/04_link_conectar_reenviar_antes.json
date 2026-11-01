@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04 · Aba Clientes: reenviar o link de conexão ANTES do go-live (DEC-094, sql/040 e 042). Sorteia um token NOVO (o anterior para) e o e-mail diz até quando vale. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -c \"UPDATE cadastro SET data_golive = '' WHERE cliente_id = 'CLI-TESTE-ESS'\"). Esperado: ok; o token mudou e ganhou prazo; a resposta e o Telegram NÃO têm o token.",
+  "_sobre": "Workflow 04 · Aba Clientes: reenviar o link de conexão ANTES do go-live (DEC-094, sql/040 e 042). Sorteia um token NOVO (o anterior para) e o e-mail diz até quando vale. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -c \"UPDATE cadastro SET data_golive = '' WHERE cliente_id = 'CLI-TESTE-ESS'\"). Esperado: ok; o token mudou e ganhou prazo; a resposta e o Telegram NÃO têm o token. Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar), sem Telegram.",
   "inicio": "Webhook (central)",
   "itens": [
     {
@@ -28,5 +28,6 @@
   "_nao_espera": [
     "TcTesteEssabcdefghijkmnopqrs"
   ],
-  "_depois_sql": "SELECT token_conexao <> 'TcTesteEssabcdefghijkmnopqrs' AS token_novo, conexao_link_ate > now() AS tem_prazo FROM cadastro WHERE cliente_id = 'CLI-TESTE-ESS'"
+  "_depois_sql": "SELECT token_conexao <> 'TcTesteEssabcdefghijkmnopqrs' AS token_novo, conexao_link_ate > now() AS tem_prazo FROM cadastro WHERE cliente_id = 'CLI-TESTE-ESS'",
+  "mostrar_corpo_http": true
 }

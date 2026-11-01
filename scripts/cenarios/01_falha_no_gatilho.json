@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 01: falha no gatilho do workflow (sem número de execução, segundo a documentação do n8n). Esperado: Telegram e depois uma linha em central_falhas com execucao_id vazio.",
+  "_sobre": "Workflow 01: falha no gatilho do workflow (sem número de execução, segundo a documentação do n8n). Esperado: Telegram e depois uma linha em central_falhas com execucao_id vazio. Desde o PR 8 da #225 (DEC-184): sem Telegram.",
   "inicio": "Falha em workflow",
   "itens": [
     {
@@ -14,13 +14,14 @@
     }
   ],
   "_espera": [
-    "Bot Sistema (simulado) → Gravar falha (central)",
-    "📨 Bot Sistema: 🔴 Falha no n8n",
+    "Montar aviso → Gravar falha (central)",
+    "Notificar (falha na Central)",
     "Banco depois: [{\"falhas\":1,\"execucao_vazia\":true}]"
   ],
   "_nao_espera": [
     "❌ Erro",
-    "FALHOU"
+    "FALHOU",
+    "Bot "
   ],
   "_depois_sql": "SELECT count(*)::int AS falhas, bool_and(coalesce(execucao_id, '') = '') AS execucao_vazia FROM central_falhas"
 }

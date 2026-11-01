@@ -278,10 +278,10 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   // #84: o 13 e o 23 guardam o que já fizeram no banco (estado_workflows), não na memória do workflow.
   if (/^(13|23) - /.test(w.name) && w.nodes.some(n => /\$getWorkflowStaticData/.test(String(n.parameters?.jsCode || ''))))
     erro(`${f}: guarde o estado na tabela estado_workflows (sql/046, #84), não na memória do workflow`);
-  // #84: se os dois bots do Telegram falharem, a falha sai por e-mail.
+  // #84 e #225 (DEC-184): sem Telegram, a falha vai à central de avisos pelo 02; quando a falha é do próprio 02, ela sai
+  // por e-mail direto ("A falha não é do 02?" → "Avisar por e-mail (falha)").
   if (/^01 - /.test(w.name)) {
-    const br = w.nodes.find(n => n.name === 'Bot reserva');
-    if (!br || br.onError !== 'continueErrorOutput' || w.connections['Bot reserva']?.main?.[1]?.[0]?.node !== 'Avisar por e-mail (falha)') erro(`${f}: a saída de erro do "Bot reserva" precisa ir para o "Avisar por e-mail (falha)" (#84)`);
+    if (w.connections['A falha não é do 02?']?.main?.[1]?.[0]?.node !== 'Avisar por e-mail (falha)') erro(`${f}: a falha do próprio 02 precisa sair por e-mail ("A falha não é do 02?" → "Avisar por e-mail (falha)")`);
   }
   // N-52 (DEC-148, sql/062): a IA nunca escolhe a clínica nem o código. Em nenhum workflow um $fromAI dá a clínica, o
   // código, o token ou a sessão; o 10, o 13 e o 26 não usam o token do painel (nem na linha inteira do cadastro, que vem
@@ -395,25 +395,13 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     for (const t of textos) if (/integracoes_pagamento|chave_cripto|rx_pagamento_asaas_/.test(t)) { erro(`${f}: só o workflow 32 lê o Asaas da clínica (integracoes_pagamento e rx_pagamento_asaas_*)`); break; }
     if (/^3[01] - /.test(w.name)) for (const t of textos) if (/pagamentos_consulta|pagamento_valor_padrao/.test(t)) { erro(`${f}: o 30 e o 31 são o Asaas da RXSync; não misturam com o Asaas da clínica (DEC-092)`); break; }
   }
-  // Central RXSync (DEC-055, DEC-056): nó de gravação da Central ("Gravar ... (central)" ou "Resumir ... (central)") só pode rodar DEPOIS do Telegram (nó de
-  // Telegram ou "Notificar ...") e precisa "continuar se falhar": gravar no banco nunca pode impedir o aviso.
+  // Central RXSync (DEC-056, DEC-179): o nó que grava na Central ("Gravar ... (central)" ou "Resumir ... (central)")
+  // precisa "continuar se falhar": gravar no banco nunca pode parar o resto do aviso (o e-mail dos urgentes, a falha).
+  // Desde o PR 8 da #225 (DEC-184), não há mais Telegram antes dele.
   const centrais = w.nodes.filter(n => /^(Gravar|Resumir) .*\(central\)$/.test(n.name));
   if (centrais.length) {
-    // sql/082 (DEC-179): no 02, o "Vai ao Telegram?" manda direto à Central as categorias que nunca foram ao Telegram
-    // (entradas, falhas, painel_chamado); as outras continuam passando pelo Telegram antes.
-    const ehAviso = n => /telegram/i.test(n.type) || /^Notificar/.test(n.name) || n.name === 'Vai ao Telegram?';
-    const porNome = Object.fromEntries(w.nodes.map(n => [n.name, n]));
-    const fila = w.nodes.filter(n => /Trigger$|\.webhook$/.test(n.type)).map(n => n.name); const visto = new Set(fila);
-    while (fila.length) {
-      const atual = fila.shift();
-      for (const lista of Object.values((w.connections[atual] || {}))) for (const s of lista || []) for (const c of s || []) {
-        const prox = porNome[c.node]; if (!prox || visto.has(c.node) || ehAviso(prox)) continue;
-        visto.add(c.node); fila.push(c.node);
-      }
-    }
     for (const n of centrais) {
       if (n.onError !== 'continueRegularOutput') erro(`${f}: o nó "${n.name}" precisa de "continuar se falhar" (onError continueRegularOutput)`);
-      if (visto.has(n.name)) erro(`${f}: o nó "${n.name}" pode rodar antes do Telegram (ligue-o depois do nó de aviso)`);
     }
   }
   // Workflow 06 (IA da Central, sql/061, DEC-145): não guarda execuções (passam dados de clientes); só fala com a OpenAI e
@@ -517,20 +505,12 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       if (/\.telegram\b|telegram\s*:/.test(no('Depois da sugestão').parameters?.jsCode || '')) erro(`${f}: a sugestão da IA só vai para a página, nunca para o Telegram`);
     }
     if (w.nodes.some(n => /\.totp$/i.test(n.type))) erro(`${f}: o 04 não usa mais nó TOTP (DEC-062)`);
-    const mandar = no('Mandar código no Telegram'), aviso = no('Avisar no Telegram');
-    if (!mandar.name) erro(`${f}: falta o nó "Mandar código no Telegram"`);
-    else {
-      const chat = String(mandar.parameters?.chatId ?? '');
-      if (!/^\d+$/.test(chat)) erro(`${f}: o chat do nó "Mandar código no Telegram" tem de ser um número fixo de conversa particular (sem expressão, sem grupo)`);
-      if (chat !== String(aviso.parameters?.chatId ?? '')) erro(`${f}: o código tem de ir ao mesmo chat particular do aviso de entrada ("Avisar no Telegram")`);
-      // Só o que o banco devolveu, escapado para o HTML (#179, DEC-129).
-      if (mandar.parameters?.text !== "={{ String($json.r.codigo_telegram).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').slice(0, 4000).replace(/&[a-z]*$/, '') }}") erro(`${f}: o texto do nó "Mandar código no Telegram" tem de ser só o que o banco devolveu ($json.r.codigo_telegram), escapado para o HTML`);
-      if (JSON.stringify(mandar.credentials) !== JSON.stringify(aviso.credentials)) erro(`${f}: o nó "Mandar código no Telegram" tem de usar a mesma credencial do aviso de entrada`);
-    }
+    // Sem Telegram (DEC-180 e DEC-184): o código de entrada vem do app autenticador; se o banco ainda sortear um código,
+    // o "Tem código?" leva ao "Código sem Telegram", que o cancela pelo "Registrar envio".
+    if (w.connections['Tem código?']?.main?.[0]?.[0]?.node !== 'Código sem Telegram') erro(`${f}: o "Tem código?" leva ao "Código sem Telegram" (DEC-180)`);
     if ((no('Responder').parameters?.responseBody || '') !== "={{ JSON.stringify($('Juntar resposta').first().json.resposta) }}")
       erro(`${f}: o nó "Responder" só pode devolver a resposta do "Juntar resposta"`);
     if (/codigo_telegram/.test(no('Juntar resposta').parameters?.jsCode || '')) erro(`${f}: o código de 6 dígitos não pode passar pelo "Juntar resposta" (iria para a página)`);
-    for (const n of w.nodes) if (/telegram/i.test(n.type) && !['Mandar código no Telegram', 'Avisar no Telegram'].includes(n.name)) erro(`${f}: nó de Telegram inesperado ("${n.name}")`);
     // Números de WhatsApp da prospecção (sql/031, DEC-071): o 04 chama o 54 só com o número do pedido que o banco criou;
     // o QR volta só para a página (nunca para o Telegram).
     const chamar = no('Chamar números (54)');
@@ -686,14 +666,11 @@ for (const { f, w } of lidos) for (const nome of nomesChamados(w)) {
   if (q02) {
     const { f, w } = q02; const no = nome => w.nodes.find(n => n.name === nome);
     if (!/"avx"/.test(no('Conferir aviso')?.parameters?.jsCode || '')) erro(`${f}: a categoria avx falta no "Conferir aviso" (DEC-128)`);
-    for (const nome of ['Bot AVX', 'Bot reserva (AVX)']) {
-      const n = no(nome);
-      if (!n) { erro(`${f}: falta o nó "${nome}" (DEC-128)`); continue; }
-      if (n.parameters?.additionalFields?.parse_mode !== 'HTML' || !n.parameters?.text?.includes(".replace(/</g, '&lt;')")) erro(`${f}: o "${nome}" manda em HTML com o texto escapado (sem parse_mode o n8n usa Markdown e um * ou _ do visitante quebra o aviso)`);
-      for (const x of alcanca(w, nome)) if (/central/i.test(x)) erro(`${f}: o "${nome}" chega ao "${x}"; o aviso da AVX não passa pela Central (DEC-128)`);
-    }
+    // Desde o PR 8 da #225 (DEC-184, muda a DEC-128): o aviso da AVX vai à central de avisos (assunto avx), sem Telegram.
   }
 }
+// #225 (DEC-184): nada mais vai ao Telegram. Nenhum workflow tem nó de Telegram.
+for (const { f, w } of lidos) for (const n of w.nodes) if (/telegram/i.test(n.type)) erro(`${f}: nó de Telegram ("${n.name}"); desde a DEC-184, os avisos vão à central de avisos (02)`);
 // #66 (sql/062): o endereço do Asaas da RXSync vem do banco (rx_asaas_api, pela central_config.asaas_ambiente). Nos workflows
 // 24, 25, 30 e 31, todo nó Code que escreve o endereço do Asaas lê o _asaas_api; sem ele, só o sandbox (nunca a produção
 // escrita no código). O 32 (o Asaas de cada clínica) escolhe pelo tipo da chave da clínica e fica de fora.

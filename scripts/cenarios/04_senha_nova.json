@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04: senha nova com o código certo (antes: psql -f scripts/cenarios/04_central_dados.sql). Esperado: {ok: true, sessao}, todas as outras sessões encerradas (motivo senha_nova), 'senha_trocada' no registro e o aviso 'Senha da Central trocada' no Telegram.",
+  "_sobre": "Workflow 04: senha nova com o código certo (antes: psql -f scripts/cenarios/04_central_dados.sql). Esperado: {ok: true, sessao}, todas as outras sessões encerradas (motivo senha_nova), 'senha_trocada' no registro e o aviso 'Senha da Central trocada' no Telegram. Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar), sem Telegram.",
   "inicio": "Webhook (central)",
   "itens": [
     {
@@ -22,9 +22,10 @@
   "seguir": true,
   "_depois_sql": "SELECT (SELECT string_agg(evento || coalesce(':' || (detalhe->>'motivo'), ''), ',' ORDER BY id) FROM central_registro WHERE id > 14) AS registro, (SELECT count(*) FROM central_desafios WHERE usado_em IS NULL)::int AS desafios_abertos, (SELECT string_agg(coalesce(motivo_fim, 'aberta'), ',' ORDER BY id) FROM central_sessoes) AS sessoes",
   "_espera": [
-    "📨 Avisar no Telegram: 🔑 Entrada na Central RXSync:",
+    "🔑 Entrada na Central RXSync:",
     "Resposta: {\"ok\":true,\"sessao\":\"",
     "Banco depois: [{\"registro\":\"senha_trocada,entrada,",
     "\"desafios_abertos\":0,\"sessoes\":\"senha_nova,\"}]"
-  ]
+  ],
+  "mostrar_corpo_http": true
 }

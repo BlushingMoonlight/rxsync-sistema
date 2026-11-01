@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04: o banco não responde. Esperado: mensagem simples (sem o erro) e aviso no Telegram.",
+  "_sobre": "Workflow 04: o banco não responde. Esperado: mensagem simples (sem o erro) e aviso no Telegram. Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar), sem Telegram.",
   "inicio": "Webhook (central)",
   "itens": [
     {
@@ -21,7 +21,8 @@
   "seguir": true,
   "_espera": [
     "Executar ação ✗ FALHOU",
-    "📨 Avisar no Telegram: ⚠️ Central RXSync: o banco não respondeu (ação \"estado\").",
+    "⚠️ Central RXSync: o banco não respondeu (ação \\\"estado\\\").",
     "Resposta: {\"ok\":false,\"mensagem\":\"O banco não respondeu. Tente de novo em instantes.\"}"
-  ]
+  ],
+  "mostrar_corpo_http": true
 }

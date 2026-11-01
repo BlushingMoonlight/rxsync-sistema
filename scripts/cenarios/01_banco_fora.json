@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 01 (Central RXSync, DEC-056): o banco está fora. Esperado: o Telegram (Bot Sistema) sai ANTES; o nó Gravar falha (central) falha e a execução termina normalmente.",
+  "_sobre": "Workflow 01 (Central RXSync, DEC-056): o banco está fora. Esperado: o Telegram (Bot Sistema) sai ANTES; o nó Gravar falha (central) falha e a execução termina normalmente. Desde o PR 8 da #225 (DEC-184): sem Telegram.",
   "inicio": "Falha em workflow",
   "itens": [
     {
@@ -21,10 +21,11 @@
     "Gravar falha (central)"
   ],
   "_espera": [
-    "Montar aviso → Bot Sistema (simulado) → Gravar falha (central) ✗ FALHOU, seguiu",
-    "📨 Bot Sistema: 🔴 Falha no n8n"
+    "Montar aviso → Gravar falha (central) ✗ FALHOU, seguiu",
+    "Notificar (falha na Central)"
   ],
   "_nao_espera": [
-    "❌ Erro"
+    "❌ Erro",
+    "Bot "
   ]
 }

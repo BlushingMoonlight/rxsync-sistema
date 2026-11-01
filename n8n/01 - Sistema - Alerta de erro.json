@@ -15,58 +15,6 @@
       "parameters": {}
     },
     {
-      "id": "67a90f19-5644-49f5-ab0c-eb331db4a859",
-      "name": "Bot Sistema",
-      "webhookId": "5c0100c2-88b6-4590-a0a2-552f162b05db",
-      "type": "n8n-nodes-base.telegram",
-      "typeVersion": 1.2,
-      "onError": "continueErrorOutput",
-      "position": [
-        672,
-        128
-      ],
-      "parameters": {
-        "chatId": "8929477057",
-        "text": "={{ String($('Montar aviso').first().json.texto).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}",
-        "additionalFields": {
-          "appendAttribution": false,
-          "parse_mode": "HTML"
-        }
-      },
-      "credentials": {
-        "telegramApi": {
-          "id": "026qX9DKqtKWxMML",
-          "name": "Telegram account"
-        }
-      }
-    },
-    {
-      "id": "2bb827c8-cef7-40b8-b41a-e3d1edd8eade",
-      "name": "Bot reserva",
-      "webhookId": "2f6d9a40-1c3b-4e7a-8f52-6b0e9d4c7a13",
-      "type": "n8n-nodes-base.telegram",
-      "typeVersion": 1.2,
-      "onError": "continueErrorOutput",
-      "position": [
-        928,
-        240
-      ],
-      "parameters": {
-        "chatId": "8929477057",
-        "text": "=⚠️ O bot Sistema não conseguiu enviar (você já mandou /start nele?). Segue a falha:\n\n{{ String($('Montar aviso').first().json.texto).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}",
-        "additionalFields": {
-          "appendAttribution": false,
-          "parse_mode": "HTML"
-        }
-      },
-      "credentials": {
-        "telegramApi": {
-          "id": "026qX9DKqtKWxMML",
-          "name": "Telegram account"
-        }
-      }
-    },
-    {
       "id": "7e42e6a6-e05c-4f24-b415-206b62aefbcd",
       "name": "Leia-me",
       "type": "n8n-nodes-base.stickyNote",
@@ -93,7 +41,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Central RXSync (sql/027): anota a falha DEPOIS do Telegram, sem a mensagem de erro. Se o banco falhar, o aviso já saiu\n-- e este nó só continua (DEC-056).\nSELECT rx_central_falha_gravar($1::text, $2::text, $3::text) AS ok;",
+        "query": "-- Central RXSync (sql/027): anota a falha, sem a mensagem de erro (DEC-056). Desde o PR 8 da #225, sem Telegram: depois daqui, o aviso vai à\n-- central de avisos pelo 02 (que manda o e-mail dos urgentes), ou por e-mail direto quando a falha é do próprio 02.\nSELECT rx_central_falha_gravar($1::text, $2::text, $3::text) AS ok;",
         "options": {
           "queryReplacement": "={{ [ String(($('Falha em workflow').first().json.workflow || {}).name || ''), String(($('Falha em workflow').first().json.execution || {}).lastNodeExecuted || ''), String(($('Falha em workflow').first().json.execution || {}).id || '') ] }}"
         }
@@ -124,7 +72,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: ['contato@rxsync.com.br'], subject: 'Falha no n8n (o Telegram não respondeu)', text: 'Os dois bots do Telegram falharam, então esta falha veio por e-mail (#84).\\n\\n' + $('Montar aviso').first().json.texto }) }}",
+        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: ['contato@rxsync.com.br'], subject: 'Falha no n8n (no workflow de avisos)', text: 'A falha foi no próprio workflow de avisos (02), então ela veio por e-mail (#225).\\n\\n' + $('Montar aviso').first().json.texto }) }}",
         "options": {}
       },
       "credentials": {
@@ -233,58 +181,11 @@
         ]
       ]
     },
-    "Bot Sistema": {
-      "main": [
-        [
-          {
-            "node": "Gravar falha (central)",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Bot reserva",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Bot reserva": {
-      "main": [
-        [
-          {
-            "node": "Gravar falha (central)",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Avisar por e-mail (falha)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Avisar por e-mail (falha)": {
-      "main": [
-        [
-          {
-            "node": "Gravar falha (central)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Montar aviso": {
       "main": [
         [
           {
-            "node": "Bot Sistema",
+            "node": "Gravar falha (central)",
             "type": "main",
             "index": 0
           }
@@ -311,7 +212,13 @@
             "index": 0
           }
         ],
-        []
+        [
+          {
+            "node": "Avisar por e-mail (falha)",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },

@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04 · Central (sql/059, #67, DEC-131): pedir o envio das conversas da clínica ao e-mail do cadastro (nível 2). O pedido entra na fila do 31; o Telegram diz só a clínica. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -c \"UPDATE cadastro SET inbox_id_whatsapp = '41' WHERE cliente_id = 'CLI-TESTE-ESS'\")",
+  "_sobre": "Workflow 04 · Central (sql/059, #67, DEC-131): pedir o envio das conversas da clínica ao e-mail do cadastro (nível 2). O pedido entra na fila do 31; o Telegram diz só a clínica. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -c \"UPDATE cadastro SET inbox_id_whatsapp = '41' WHERE cliente_id = 'CLI-TESTE-ESS'\") Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar), sem Telegram.",
   "inicio": "Webhook (central)",
   "itens": [
     {
@@ -27,5 +27,6 @@
     "\"fila\":\"na_fila\""
   ],
   "_nao_espera": [],
-  "_depois_sql": "SELECT (SELECT string_agg(situacao, ',') FROM conversas_envios) AS fila, (SELECT count(*) FROM central_registro WHERE evento = 'conversas_enviar') AS registro"
+  "_depois_sql": "SELECT (SELECT string_agg(situacao, ',') FROM conversas_envios) AS fila, (SELECT count(*) FROM central_registro WHERE evento = 'conversas_enviar') AS registro",
+  "mostrar_corpo_http": true
 }

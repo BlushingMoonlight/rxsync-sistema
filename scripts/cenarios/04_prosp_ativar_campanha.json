@@ -1,8 +1,8 @@
 {
-  "_sobre": "Workflow 04 · prospecção (sql/031) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql). Ativar campanha com o nome dela (sem diferença de maiúsculas e acentos).",
+  "_sobre": "Workflow 04 · prospecção (sql/031) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql). Ativar campanha com o nome dela (sem diferença de maiúsculas e acentos). Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar), sem Telegram.",
   "_espera": [
     "\"antes\":\"rascunho\",\"depois\":\"ativa\"",
-    "📨 Avisar no Telegram: ▶️ Prospecção: CMP-0901 ativa."
+    "▶️ Prospecção: CMP-0901 ativa."
   ],
   "_nao_espera": [],
   "inicio": "Webhook (central)",
@@ -27,5 +27,6 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "mostrar_corpo_http": true
 }

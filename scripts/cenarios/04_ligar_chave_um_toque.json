@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04: liga/desliga num toque, sem digitar CONFIRMAR (DEC-066) (antes: psql -f scripts/cenarios/04_central_dados.sql). Esperado: ok, a chave muda, fica no registro e o aviso vai para o Telegram.",
+  "_sobre": "Workflow 04: liga/desliga num toque, sem digitar CONFIRMAR (DEC-066) (antes: psql -f scripts/cenarios/04_central_dados.sql). Esperado: ok, a chave muda, fica no registro e o aviso vai para o Telegram. Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar), sem Telegram.",
   "inicio": "Webhook (central)",
   "itens": [
     {
@@ -21,9 +21,10 @@
   ],
   "seguir": true,
   "_espera": [
-    "chave \"tela_registro\" de NAO para SIM.",
+    "chave \\\"tela_registro\\\" de NAO para SIM.",
     "\"ok\":true,\"antes\":\"NAO\",\"chave\":\"tela_registro\",\"depois\":\"SIM\"",
     "Banco depois: [{\"valor\":\"SIM\",\"registro\":\"chave\"}]"
   ],
-  "_depois_sql": "SELECT (SELECT valor FROM central_config WHERE chave = 'tela_registro') AS valor, (SELECT string_agg(evento, ',' ORDER BY id) FROM central_registro WHERE id > 14) AS registro"
+  "_depois_sql": "SELECT (SELECT valor FROM central_config WHERE chave = 'tela_registro') AS valor, (SELECT string_agg(evento, ',' ORDER BY id) FROM central_registro WHERE id > 14) AS registro",
+  "mostrar_corpo_http": true
 }

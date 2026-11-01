@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04 · Aba Clientes: suspensão pela equipe (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: ok; status Suspenso, ativo NAO, suspensao_motivo equipe; aviso no Telegram. O 31 não reativa sozinho (cenário 31_reativar_motivo). (Nível 3, DEC-066: manda também o nome da clínica.)",
+  "_sobre": "Workflow 04 · Aba Clientes: suspensão pela equipe (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: ok; status Suspenso, ativo NAO, suspensao_motivo equipe; aviso no Telegram. O 31 não reativa sozinho (cenário 31_reativar_motivo). (Nível 3, DEC-066: manda também o nome da clínica.) Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar), sem Telegram.",
   "inicio": "Webhook (central)",
   "itens": [
     {
@@ -28,5 +28,6 @@
     "SUSPENSA (equipe). A assistente parou de atender.",
     "\"depois\":{\"ativo\":\"NAO\",\"status\":\"Suspenso\",",
     "\"suspensao_motivo\":\"equipe\"}"
-  ]
+  ],
+  "mostrar_corpo_http": true
 }

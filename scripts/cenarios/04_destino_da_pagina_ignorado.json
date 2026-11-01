@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04: a página tenta mandar outro destino (chat, e-mail) junto com o pedido (antes: psql -f scripts/cenarios/04_central_dados.sql). Esperado: igual ao 04_senha_pedir; o código vai ao chat fixo do nó (o verificar.mjs garante que o chat é um número fixo, o mesmo do aviso de entrada) e os campos a mais são ignorados.",
+  "_sobre": "Workflow 04: a página tenta mandar outro destino (chat, e-mail) junto com o pedido (antes: psql -f scripts/cenarios/04_central_dados.sql -c \"UPDATE central_acesso SET totp_segredo = rx_central_totp_cifrar(gen_random_bytes(20)) WHERE id = 1\"). Esperado: igual ao 04_senha_pedir; o código vai ao chat fixo do nó (o verificar.mjs garante que o chat é um número fixo, o mesmo do aviso de entrada) e os campos a mais são ignorados. Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar), sem Telegram. Com o app autenticador ativado (sql/082 e sql/083), o desafio é do app: nada é sorteado para o Telegram.",
   "inicio": "Webhook (central)",
   "itens": [
     {
@@ -23,8 +23,12 @@
   "seguir": true,
   "_depois_sql": "SELECT (SELECT string_agg(evento || coalesce(':' || (detalhe->>'motivo'), ''), ',' ORDER BY id) FROM central_registro WHERE id > 14) AS registro, (SELECT count(*) FROM central_desafios WHERE usado_em IS NULL)::int AS desafios_abertos, (SELECT string_agg(coalesce(motivo_fim, 'aberta'), ',' ORDER BY id) FROM central_sessoes) AS sessoes",
   "_espera": [
-    "📨 Mandar código no Telegram: 🔐 Central RXSync: código para trocar a senha:",
-    "\"mensagem\":\"Se o e-mail estiver certo, o código chega no seu Telegram em instantes. Ele vale 10 minutos.\"}",
-    "Banco depois: [{\"registro\":\"codigo_pedido\","
+    "\"app\":true",
+    "Digite o código de 6 dígitos que o app autenticador (app Senhas) mostra agora.",
+    "Banco depois: [{\"registro\":\"codigo_pedido\""
+  ],
+  "mostrar_corpo_http": true,
+  "_nao_espera": [
+    "Código sem Telegram"
   ]
 }
