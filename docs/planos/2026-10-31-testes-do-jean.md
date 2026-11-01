@@ -20,7 +20,7 @@ tabela "Os PRs". Cada PR do `rxsync-sistema` marca aqui o próprio PR e o PR do 
 
 - [x] **PR 0 · Este plano** (`rxsync-sistema` #226).
 - [x] **Etapa 1 · Página inicial** (só site): PR 1 (`rxsync` #103) e PR 2 (`rxsync-sistema`, mapa e decisões). Itens 1 a 12. Feita em 31/10/2026 (DEC-174 e DEC-175).
-- [ ] **Etapa 2 · Atendimento e IAs** (só servidor): PR 3 (`rxsync-sistema`). Itens 25 e 24 (servidor).
+- [x] **Etapa 2 · Atendimento e IAs** (só servidor): PR 3 (`rxsync-sistema`). Itens 25 e 24 (servidor). Feita em 31/10/2026 (`sql/080`, DEC-176).
 - [ ] **Etapa 3 · Onboarding, primeiro acesso e o tour (servidor)**: PR 4 (`rxsync-sistema`) e PR 5 (`rxsync`). Itens 18 a 22, 23 (servidor) e 24 (tela do painel).
 - [ ] **Etapa 4 · Central de avisos, entrada e app**: PR 6 (`rxsync-sistema`) e PR 7 (`rxsync`). Itens 26, 27, 28 e 24 (tela da Central).
 - [ ] **Etapa 5 · Implantação completa, contratação, documentos e o fim do Telegram**: PR 8 (`rxsync-sistema`) e PR 9 (`rxsync`). Itens 13, 14, 15 e 12 (documentos). **Parada 1 antes do Merge do PR 8.**

@@ -1,0 +1,8 @@
+{
+  "_sobre": "Workflow 06 (#225, item 24, sql/080): a resposta da IA da Central veio em Markdown. Esperado: o que volta à página está no formato simples (*negrito*, \"• \" na lista, sem # e sem asterisco solto).",
+  "inicio": "Devolver à Central",
+  "itens": [{ "r": { "ok": true, "texto": "### Clientes\n**3 clínicas** em teste\n* CLI-0001 termina amanhã\nVeja em Clientes *agora", "propostas": [] } }],
+  "ate": "Devolver à Central",
+  "_espera": ["*3 clínicas* em teste", "• CLI-0001 termina amanhã", "Veja em Clientes agora"],
+  "_nao_espera": ["**3 clínicas", "### Clientes"]
+}

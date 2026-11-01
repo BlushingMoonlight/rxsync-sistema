@@ -429,3 +429,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-147](../decisoes.md#dec-147) · Ficha da clínica: a pausa feita pelo painel e os envios das conversas; "fora da saúde" no filtro e no lote dos públicos
 - [DEC-163](../decisoes.md#dec-163) · Prospecção: a RXSync manda a primeira mensagem, como foi construída; o Jean liga as chaves
 - [DEC-167](../decisoes.md#dec-167) · Jurídico sem advogado: cada ponto pelo caminho mais cuidadoso que o código já cumpre
+- [DEC-176](../decisoes.md#dec-176) · As instâncias `prospec-` nascem ignorando grupos (54) e o 52 descarta mensagem de grupo, status e canal no "Reduzir evento"

@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-176**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-177**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -210,6 +210,7 @@ correspondente.
 | [DEC-173](#dec-173) | Reservio manda nos horários: serviços marcados pela clínica, horários e duração do Reservio na hora, reserva criada antes de confirmar, equipe pelo mesmo caminho, pendências para o que a API não faz | vigente | R-01 a R-14 (#220) |
 | [DEC-174](#dec-174) | Página inicial no celular: a conversa volta abaixo dos botões, sem a barra fixa de baixo, topo com movimento leve e o botão do chat igual ao do Chatwoot | vigente | — |
 | [DEC-175](#dec-175) | O nome civil do CNPJ (MEI) sai do site; fica "RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78" (risco do Decreto 7.962/2013 aceito) | vigente | — |
+| [DEC-176](#dec-176) | Grupos, status e canais do WhatsApp nunca são atendidos: na conexão (Evolution) e no atendimento (10 e 52) | vigente | #224 |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -4219,6 +4220,27 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** #225.
 - **Mapa:** [site](mapa/site.md)
+
+
+### DEC-176
+**Grupos, status e canais do WhatsApp nunca são atendidos**
+- **Data:** 31/10/2026.
+- **Decisão:**
+  - **na conexão:** o workflow 23 cria a instância da clínica com `groupsIgnore: true`, `readStatus: false` e
+    `chatwootIgnoreJids` (grupos e status); o 54 cria as `prospec-` com `groupsIgnore: true`. As instâncias que já
+    existem recebem o mesmo ajuste uma vez (`POST /settings/set`, rotina "Uma vez por dia (grupos)" do 23, até 50 por
+    dia, marca em `estado_workflows`, workflow `23_grupos`, só com resposta 2xx);
+  - **no atendimento (segunda trava):** o 10 para, em "Mensagem nova do paciente?", a conversa cujo contato tem
+    identificador `@g.us`, `@broadcast` ou `@newsletter` ou nome terminado em "(GROUP)"; o 52 descarta, no "Reduzir
+    evento", a mensagem com `remoteJid` desses tipos;
+  - cenários: `10_grupo_ignorado`, `10_status_ignorado`, `52_grupo_ignorado`.
+- **Por quê:** a assistente falaria em nome da clínica com quem não é paciente, num grupo (#224; testes do Jean de
+  31/10/2026, #225, item 25).
+- **Descartado:** confiar só na configuração da Evolution (uma instância antiga ou uma versão nova poderia deixar passar).
+- **Situação:** vigente. A DEC-071 não muda (só o 54 usa a chave geral na prospecção).
+- **Código antigo:** —
+- **Origem:** #224, #225.
+- **Mapa:** [atendimento](mapa/atendimento.md), [clientes](mapa/clientes.md), [marketing](mapa/marketing.md)
 
 ---
 
