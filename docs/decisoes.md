@@ -19,7 +19,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-188**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-189**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -223,6 +223,7 @@ correspondente.
 | [DEC-185](#dec-185) | Asaas da RXSync na produção: adiada, continua no sandbox até o Jean decidir; pronto: o 30 não cobra a clínica de teste da cobrança na produção; nota fiscal desligada até o código do contador | adiada | #66 |
 | [DEC-186](#dec-186) | Entrada da Central pelo código no e-mail de cadastro (workflow 04, "Mandar código por e-mail"); o app autenticador sai; trava do e-mail no `sql/083`; substitui a DEC-180 | vigente | #225 |
 | [DEC-187](#dec-187) | Depois da auditoria de fluxo e design: "Precisa de você" em tudo o que se vê; o painel fica em 400 KB e a FAQ vai para um arquivo à parte; "Cobrar a Implantação completa" sai do plano; o workflow 02 passa a se chamar "02 - Sistema - Avisos" | vigente | auditoria de 01/11/2026 |
+| [DEC-188](#dec-188) | Pix fora do Asaas: `cobranca_inicio` (primeiro vencimento combinado), `implantacao_paga_em`, `asaas_sem_avisos` no 30; a clínica da Dra. Regina Biasoli; a receita mensal conta quem já pagou em implantação (muda a DEC-146) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -3489,7 +3490,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   - uso da IA da Central (perguntas, propostas e confirmadas no mês).
 - **Por quê:** resposta do Jean de 23/10/2026 (pergunta 1 do plano do PR 3).
 - **Descartado:** CAC e LTV (o banco não tem os custos de marketing).
-- **Situação:** vigente. A tela entrou no `rxsync` #77 (23/10/2026).
+- **Situação:** vigente. A tela entrou no `rxsync` #77 (23/10/2026). A receita mensal (MRR) passou a contar também a clínica contratada que já pagou e está em implantação: muda nessa parte pela DEC-188.
 - **Código antigo:** —
 - **Origem:** plano do PR 3 (23/10/2026); `sql/061`.
 - **Mapa:** [central](mapa/central.md), [funcionalidades](mapa/funcionalidades.md)
@@ -4523,6 +4524,40 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** "Precisam de você"; "02 - Sistema - Notificações no Telegram".
 - **Origem:** [`docs/auditorias/2026-11-01-fluxo-e-design.md`](auditorias/2026-11-01-fluxo-e-design.md) e a revisão do #234.
 - **Mapa:** [painel novo](mapa/painel-novo.md), [sistema](mapa/sistema.md), [central](mapa/central.md)
+
+
+### DEC-188
+**Pagamento por Pix fora do Asaas: primeiro vencimento combinado, Implantação paga, sem avisos no sandbox e a receita de quem já pagou**
+- **Data:** 01/11/2026.
+- **Decisão:**
+  - **o caso:** a clínica da Dra. Regina Biasoli pagou por Pix, fora do Asaas, em 14/10/2026, R$ 299,00 (a 1ª mensalidade
+    do Essencial mensal) e R$ 999,00 (a Implantação completa, com suporte de 14/10/2026 a 14/10/2027). As mensalidades
+    vencem todo dia 18, a primeira em 18/11/2026. Ela está "Em implantação" e a situação não muda;
+  - **três colunas no cadastro, para qualquer clínica** (`sql/084`):
+    - `cobranca_inicio`: o primeiro vencimento combinado. O workflow 30 cria a assinatura com essa data, mesmo com a
+      clínica em implantação, desde que ainda não exista assinatura e a data não tenha passado;
+    - `implantacao_paga_em`: a Implantação completa já foi paga fora do Asaas e o 30 nunca cria a taxa;
+    - `asaas_sem_avisos` = SIM: o cliente no Asaas fica com `notificationDisabled` (o 30 cria assim ou desliga no
+      cliente que já existe, no nó "Desligar avisos do Asaas") e o 30 não manda o e-mail com o link de pagamento;
+  - **os Pix:** registrados como "Combinados com a clínica" (tipo `pagamento_fora_asaas`, com valor, data e forma), como
+    "Último pagamento" (14/10/2026) e no registro da Central;
+  - **o sandbox, pela fila da Central** (o 31): primeiro os avisos do cliente desligados; depois as cobranças em aberto da
+    foto (outubro e a taxa) apagadas; por último a assinatura antiga apagada, que limpa o cadastro ao dar certo. Só então
+    o 30 cria a nova (18/11/2026, todo dia 18). Nunca duas assinaturas ao mesmo tempo;
+  - **a receita mensal** (Hoje, Financeiro, Métricas e o resumo do 31) passa a contar a clínica contratada que já pagou e
+    ainda está em implantação (`rx_central_pagante`), além das que estão no ar. "Pagantes no ar" continua só quem está no
+    ar. Muda a DEC-146 nessa parte;
+  - **o atraso** não muda: enquanto ela estiver em implantação, uma mensalidade vencida há 5 dias só gera um alerta para o
+    Jean; depois do go-live, gera o aviso de suspensão para a clínica (5 dias) e a suspensão (10 dias). Como ela paga por
+    Pix, o Jean marca cada mês em ficha › Cobranças no Asaas › "Recebi em dinheiro".
+- **Por quê:** pedido do Jean (01/11/2026): deixar a cobrança dela certa no sandbox, sem cobrar de novo outubro nem a
+  Implantação completa.
+- **Descartado:** marcar outubro como recebido no próprio Asaas (a fila não consegue criar a cobrança e depois usar o
+  número dela); mudar a situação dela.
+- **Situação:** vigente. Muda a DEC-146 (a receita mensal).
+- **Código antigo:** —
+- **Origem:** #225 (o fechamento do plano), DEC-185 (o Asaas no sandbox).
+- **Mapa:** [financeiro](mapa/financeiro.md), [central](mapa/central.md)
 
 ---
 

@@ -497,6 +497,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-109](../decisoes.md#dec-109) · Central sem Face ID: "Lembrar este aparelho" depois da senha + código, como no painel
 - [DEC-145](../decisoes.md#dec-145) · IA da Central: o banco conduz a conversa e roda as ferramentas, filtro do "nunca" na leitura e na proposta, nada muda sem o Confirmar
 - [DEC-146](../decisoes.md#dec-146) · Análise › Métricas: as 8 métricas, o MRR com o anual à vista dividido por 12 e o "Custo de IA (Central e prospecção)"
+- [DEC-188](../decisoes.md#dec-188) · A receita mensal (Hoje, Financeiro, Métricas) conta também a clínica contratada que já pagou e está em implantação (`rx_central_pagante`); pagamento por Pix fora do Asaas nos "Combinados com a clínica" da ficha
 - [DEC-147](../decisoes.md#dec-147) · Ficha da clínica: a pausa feita pelo painel e os envios das conversas; "fora da saúde" no filtro e no lote dos públicos
 - [DEC-125](../decisoes.md#dec-125) · Demonstração por link: uma demonstração genérica com o nome da clínica, o uso registrado e o Telegram com a clínica
 - [DEC-149](../decisoes.md#dec-149) · Contatos do Chatwoot de quem sai: apagados com proteções; os antigos, só com a chave `chatwoot_contatos_antigos` ligada pelo Jean
