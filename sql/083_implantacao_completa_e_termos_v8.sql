@@ -11,25 +11,28 @@
 --   3) a chave termos_v8 (começa NAO; ligar é nível 3, "Termos v8", e grava a data uma vez, como a termos_v7):
 --      rx_termos_vigente aceita a v8 nas contratações novas desde já e, depois de ligada, dá 30 dias a quem já é cliente;
 --   4) a prospecção diz que a Implantação completa é opcional (rx_prosp_regras_fixas, cópia do sql/058);
---   5) cópias: rx_central_conferir_nivel (do sql/063, com "Termos v8"), rx_central_extra (do sql/082, com a chave termos_v8)
---      e rx_central_envio (do sql/028: sem Telegram, o código que o banco ainda sortear é cancelado com a mensagem do app).
+--   5) cópias: rx_central_conferir_nivel (do sql/063, com "Termos v8"), rx_central_extra (do sql/082, com a chave termos_v8
+--      e sem o app autenticador);
+--   6) a entrada da Central pelo e-mail (DEC-186, decisão do Jean na parada 1): o código de 6 dígitos vai só para o
+--      e-mail de cadastro da Central (central_acesso.usuario), pelo workflow 04 (nó "Mandar código por e-mail"); nada vai
+--      ao Telegram e o app autenticador sai (rx_central_totp_ativo passa a ser sempre falso, o segredo e os códigos de
+--      recuperação são apagados). Cópias: rx_central_preparar e rx_central_msg_codigo (do sql/082) e rx_central_envio
+--      (do sql/028).
 -- Quem usa: workflows 04, 20, 21, 25, 30, 31, 51 e 52 (pela rx_prosp_regras_fixas).
--- Trava (DEC-184): para com erro se o app autenticador da Central não estiver ativado (parte 0).
+-- Trava (DEC-186): para com erro se a Central não tiver um e-mail de cadastro válido (parte 0).
 -- Pode rodar de novo: ADD COLUMN IF NOT EXISTS, ON CONFLICT DO NOTHING, UPDATE só de quem ainda não tem e CREATE OR REPLACE.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
--- ============================================================ 0) trava: sem o app autenticador, nada deste PR vai ao ar
--- Depois deste PR, a Central não manda mais código pelo Telegram (DEC-184): sem o app autenticador ativado, o Jean
--- ficaria trancado fora. Então o arquivo para aqui, com erro, e nada dele fica no banco (o arquivo roda numa transação
--- só). No GitHub, o "Publicar" aplica o SQL (passo 2) antes dos workflows (passo 3) e para no primeiro erro: os
--- workflows sem Telegram também não vão ao ar. Corrigir = ativar o app (Mais › Segurança) e rodar o "Publicar" de novo.
--- Só o banco de teste local pula a trava (rx.permitir_sem_totp, posto pelo simulador e pelo rodar_testes; a publicação
--- de verdade nunca põe).
+-- ============================================================ 0) trava: sem o e-mail de cadastro, nada deste PR vai ao ar
+-- Depois deste PR, o código de entrada da Central vai só para o e-mail de cadastro (central_acesso.usuario, DEC-186). Sem
+-- um e-mail válido ali, o Jean ficaria trancado fora. Então o arquivo para aqui, com erro, e nada dele fica no banco (o
+-- arquivo roda numa transação só). No GitHub, o "Publicar" aplica o SQL (passo 2) antes dos workflows (passo 3) e para no
+-- primeiro erro: os workflows sem Telegram também não vão ao ar.
 DO $$
 BEGIN
-  IF NOT rx_central_totp_ativo() AND COALESCE(current_setting('rx.permitir_sem_totp', true), '') <> 'sim' THEN
-    RAISE EXCEPTION 'Ative o app autenticador na Central antes deste PR (Mais › Segurança › "Ativar o app autenticador"). Nada do sql/083 foi aplicado, e os workflows sem Telegram também não vão ao ar.';
+  IF NOT EXISTS (SELECT 1 FROM central_acesso WHERE id = 1 AND btrim(usuario) ~ '^[^\s@]+@[^\s@]+\.[^\s@]+$') THEN
+    RAISE EXCEPTION 'A Central precisa de um e-mail de cadastro válido antes deste PR (o código de entrada vai para ele). Nada do sql/083 foi aplicado, e os workflows sem Telegram também não vão ao ar.';
   END IF;
 END $$;
 
@@ -207,7 +210,8 @@ BEGIN
   RETURN NULL;
 END $$;
 
--- rx_central_extra copiada do sql/082. Mudança (sql/083): a chave termos_v8 (nível 3, como a termos_v7).
+-- rx_central_extra copiada do sql/082. Mudanças (sql/083): a chave termos_v8 (nível 3, como a termos_v7) e as ações do app
+-- autenticador recusadas (DEC-186).
 CREATE OR REPLACE FUNCTION rx_central_extra(p_acao text, p_sessao text, p_dados jsonb, p_ip text, p_nav text) RETURNS jsonb LANGUAGE plpgsql AS $$
 DECLARE d jsonb := COALESCE(p_dados, '{}'); v_sessao bigint; v_ip text := left(COALESCE(p_ip, ''), 80); v_nav text := rx_central_nav(p_nav);
         a central_acesso; r jsonb; seg bytea; v_b32 text; v_cods text[] := '{}'; v_c text; i int; n int; ep text := COALESCE(d->>'endpoint', '');
@@ -282,28 +286,10 @@ BEGIN
     RETURN jsonb_build_object('resposta', jsonb_build_object('ok', true, 'mensagem', 'Alerta de teste enviado. Ele chega em Avisos, como notificação e por e-mail.'),
       'aviso_categoria', 'alertas', 'telegram', '🧪 Alerta de teste da Central (pedido em ' || to_char(now() AT TIME ZONE 'America/Sao_Paulo', 'DD/MM HH24:MI') || '). Pode apagar.');
 
-  -- ---- o app autenticador (DEC-180)
-  ELSIF p_acao = 'totp_estado' THEN
-    SELECT * INTO a FROM central_acesso WHERE id = 1;
-    RETURN jsonb_build_object('resposta', jsonb_build_object('ok', true, 'ativo', a.totp_segredo <> '', 'ativado_em', a.autenticador_em,
-      'recuperacao_restantes', (SELECT count(*) FROM central_recuperacao WHERE usado_em IS NULL)));
-  ELSIF p_acao IN ('totp_iniciar', 'totp_codigos_novos') THEN
-    SELECT * INTO a FROM central_acesso WHERE id = 1 FOR UPDATE;
-    IF a.senha_hash IS NULL OR crypt(COALESCE(d->>'senha', ''), a.senha_hash) <> a.senha_hash THEN RETURN rx_central_errou('senha', v_ip, v_nav); END IF;
-    IF p_acao = 'totp_iniciar' THEN
-      seg := gen_random_bytes(20); v_b32 := rx_base32(seg);
-      UPDATE central_acesso SET totp_pendente = rx_central_totp_cifrar(seg), totp_pendente_em = now(), atualizado_em = now() WHERE id = 1;
-      RETURN jsonb_build_object('resposta', jsonb_build_object('ok', true, 'segredo', v_b32,
-        'otpauth', 'otpauth://totp/RXSync%20Central:' || replace(a.usuario, '@', '%40') || '?secret=' || v_b32 || '&issuer=RXSync%20Central&algorithm=SHA1&digits=6&period=30'));
-    END IF;
-    IF a.totp_segredo = '' THEN RETURN jsonb_build_object('resposta', jsonb_build_object('ok', false, 'mensagem', 'Ative o app autenticador primeiro.')); END IF;
-  ELSIF p_acao = 'totp_ativar' THEN
-    SELECT * INTO a FROM central_acesso WHERE id = 1;
-    IF a.totp_pendente = '' OR a.totp_pendente_em < now() - interval '15 minutes' THEN
-      RETURN jsonb_build_object('resposta', jsonb_build_object('ok', false, 'recomecar', true, 'mensagem', 'O código do app venceu. Toque em "Ativar o app autenticador" de novo.'));
-    END IF;
-    IF NOT rx_central_totp_ok(d->>'codigo', true) THEN RETURN rx_central_errou('codigo', v_ip, v_nav); END IF;
-    UPDATE central_acesso SET totp_segredo = totp_pendente, totp_pendente = '', totp_pendente_em = NULL, autenticador_em = now(), atualizado_em = now() WHERE id = 1;
+  -- ---- o app autenticador saiu (DEC-186): o código de entrada vai para o e-mail de cadastro.
+  ELSIF p_acao IN ('totp_estado', 'totp_iniciar', 'totp_codigos_novos', 'totp_ativar') THEN
+    RETURN jsonb_build_object('resposta', jsonb_build_object('ok', false, 'ativo', false,
+      'mensagem', 'A Central não usa mais app autenticador: o código de entrada chega no e-mail de cadastro.'));
   ELSE
     -- ---- notificações no aparelho (DEC-181)
     IF p_acao = 'push_chave' THEN
@@ -326,22 +312,11 @@ BEGIN
     END IF;
     RETURN jsonb_build_object('resposta', jsonb_build_object('ok', false, 'mensagem', 'Ação inválida.'));
   END IF;
-  -- totp_ativar e totp_codigos_novos: 10 códigos de recuperação novos (os antigos deixam de valer), mostrados uma vez só.
-  DELETE FROM central_recuperacao;
-  FOR i IN 1 .. 10 LOOP
-    v_c := upper(substr(translate(encode(gen_random_bytes(12), 'base64'), '+/=0O1IL', ''), 1, 10));
-    IF length(v_c) < 10 THEN v_c := rpad(v_c, 10, 'X'); END IF;
-    v_cods := v_cods || (substr(v_c, 1, 5) || '-' || substr(v_c, 6, 5));
-    INSERT INTO central_recuperacao (hash) VALUES (crypt(v_c, gen_salt('bf', 8)));
-  END LOOP;
-  PERFORM rx_central_registrar(CASE WHEN p_acao = 'totp_ativar' THEN 'app_autenticador_ativado' ELSE 'recuperacao_nova' END, '{}', v_ip, v_nav, v_sessao);
-  RETURN jsonb_build_object('resposta', jsonb_build_object('ok', true, 'ativo', true, 'codigos', to_jsonb(v_cods),
-      'mensagem', CASE WHEN p_acao = 'totp_ativar' THEN 'App autenticador ativado. Daqui em diante, o código de entrada vem do app.' ELSE 'Códigos de recuperação novos. Os antigos deixaram de valer.' END),
-    'telegram', CASE WHEN p_acao = 'totp_ativar' THEN '🔐 Central RXSync: app autenticador ativado. O código de entrada não vem mais pelo Telegram.' ELSE '🔐 Central RXSync: códigos de recuperação novos.' END);
 END $$;
 
 
--- rx_central_envio copiada do sql/028. Mudança (sql/083, DEC-184): sem o Telegram, a mensagem fala do app autenticador.
+-- rx_central_envio copiada do sql/028. Mudança (sql/083, DEC-186): o código vai por e-mail; se o e-mail não sair, o código
+-- é cancelado (sem contar tentativa errada) e a Central ganha um aviso.
 CREATE OR REPLACE FUNCTION rx_central_envio(p_desafio text, p_ok boolean, p_ip text, p_nav text) RETURNS jsonb LANGUAGE plpgsql AS $$
 DECLARE dz central_desafios; v_nav text := rx_central_nav(p_nav); v_ip text := left(COALESCE(p_ip, ''), 80);
 BEGIN
@@ -354,6 +329,84 @@ BEGIN
   END IF;
   UPDATE central_desafios SET usado_em = now() WHERE id = dz.id;
   PERFORM rx_central_registrar('codigo_nao_enviado', jsonb_build_object('finalidade', dz.finalidade), v_ip, v_nav, NULL);
-  RETURN jsonb_build_object('resposta', jsonb_build_object('ok', false, 'mensagem', 'A entrada da Central é pelo código do app autenticador (Mais › Segurança). Se perdeu o aparelho, use um código de recuperação.'),
-    'telegram', '⚠️ Central RXSync: pediram um código de entrada, mas o app autenticador não está ativado (DEC-180).');
+  RETURN jsonb_build_object('resposta', jsonb_build_object('ok', false, 'mensagem', 'Não consegui mandar o código por e-mail. Tente de novo em instantes.'),
+    'telegram', '⚠️ Central RXSync: o código de entrada não saiu por e-mail (workflow 04). Confira a credencial do Resend no n8n.');
+END $$;
+
+-- ============================================================ 6) a entrada pelo e-mail (DEC-186)
+-- O app autenticador sai: nunca mais ativo, sem segredo e sem códigos de recuperação. As funções dele (sql/082) ficam,
+-- sem uso, até um SQL futuro tirá-las.
+UPDATE central_acesso SET totp_segredo = '', totp_pendente = '', totp_pendente_em = NULL, atualizado_em = now()
+WHERE id = 1 AND (totp_segredo <> '' OR totp_pendente <> '');
+DELETE FROM central_recuperacao;
+CREATE OR REPLACE FUNCTION rx_central_totp_ativo() RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT false; $$;
+COMMENT ON FUNCTION rx_central_totp_ativo() IS 'Sempre falso desde o sql/083: a Central não usa app autenticador; o código de entrada vai para o e-mail de cadastro (DEC-186).';
+
+-- O e-mail com o código: o destino é sempre o e-mail de cadastro da Central (central_acesso.usuario), nunca o da página.
+CREATE OR REPLACE FUNCTION rx_central_codigo_email(p_finalidade text, p_codigo text, p_nav text, p_ip text, p_criar boolean)
+RETURNS jsonb LANGUAGE sql STABLE AS $$
+  SELECT jsonb_build_object('para', lower(btrim(a.usuario)),
+    'assunto', CASE WHEN p_finalidade = 'entrar' THEN 'Código de entrada na Central: ' || p_codigo
+                    ELSE 'Código para ' || CASE WHEN p_criar THEN 'criar' ELSE 'trocar' END || ' a senha da Central: ' || p_codigo END,
+    'html', rx_email_moldura(
+      '<p>' || CASE WHEN p_finalidade = 'entrar' THEN 'O seu código de entrada na Central RXSync é:'
+                    ELSE 'O seu código para ' || CASE WHEN p_criar THEN 'criar' ELSE 'trocar' END || ' a senha da Central RXSync é:' END || '</p>'
+      || '<p style="font-size:28px;font-weight:bold;letter-spacing:4px;margin:16px 0">' || p_codigo || '</p>'
+      || '<p>Ele vale 10 minutos e só uma vez. Pedido de ' || rx_html(COALESCE(NULLIF(p_nav, ''), 'aparelho ?')) || ' · IP '
+      || rx_html(COALESCE(NULLIF(p_ip, ''), '?')) || '.</p>'
+      || '<p style="color:#4A545A;font-size:13px;margin-top:32px;border-top:1px solid #E3E7E8;padding-top:16px">Não passe este código a ninguém. '
+      || CASE WHEN p_finalidade = 'entrar' THEN 'Se não foi você, alguém sabe a sua senha: troque-a em "Esqueci a senha".'
+              ELSE 'Se não foi você, ignore: sem o código a senha não muda.' END || '</p>'))
+  FROM central_acesso a WHERE a.id = 1 AND btrim(a.usuario) <> '';
+$$;
+COMMENT ON FUNCTION rx_central_codigo_email(text, text, text, text, boolean) IS 'O e-mail com o código de entrada ou de criar/trocar a senha da Central, para o e-mail de cadastro (DEC-186, sql/083). Quem usa: rx_central_preparar (workflow 04, "Mandar código por e-mail").';
+
+-- rx_central_msg_codigo copiada do sql/082. Mudança (sql/083, DEC-186): o código chega no e-mail de cadastro.
+CREATE OR REPLACE FUNCTION rx_central_msg_codigo(p_finalidade text) RETURNS text LANGUAGE sql STABLE AS $$
+  SELECT CASE WHEN p_finalidade = 'entrar' THEN 'Mandei um código de 6 dígitos para o e-mail de cadastro da Central. Ele vale 10 minutos.'
+    ELSE 'Se o e-mail estiver certo, o código chega nele em instantes. Ele vale 10 minutos.' END;
+$$;
+
+-- rx_central_preparar copiada do sql/082. Mudança (sql/083, DEC-186): sem o app autenticador; o código vai por e-mail
+-- (codigo_email, para o e-mail de cadastro) em vez do Telegram.
+CREATE OR REPLACE FUNCTION rx_central_preparar(p_acao text, p_sessao text, p_dados jsonb, p_ip text, p_nav text)
+RETURNS jsonb LANGUAGE plpgsql AS $$
+DECLARE
+  a central_acesso; d jsonb := COALESCE(p_dados, '{}'); r jsonb; c jsonb; v_msg text;
+  v_nav text := rx_central_nav(p_nav); v_ip text := left(COALESCE(p_ip, ''), 80);
+  v_email text := lower(btrim(COALESCE(d->>'email', '')));
+BEGIN
+  -- sql/059 (S-04): um pedido de código por vez (entrar, criar ou trocar a senha). Dois pedidos ao mesmo tempo passavam
+  -- os dois pelo limite e deixavam dois códigos valendo; agora o segundo espera o primeiro e vê o limite dele.
+  SELECT * INTO a FROM central_acesso WHERE id = 1 FOR UPDATE;
+  r := rx_central_resposta_bloqueio(v_ip);
+  IF r IS NOT NULL THEN RETURN r; END IF;
+
+  IF p_acao = 'entrar' THEN
+    IF a.senha_hash IS NULL THEN
+      RETURN jsonb_build_object('resposta', jsonb_build_object('ok', false, 'criar_senha', true,
+        'mensagem', 'A Central ainda não tem senha. Toque em "Criar senha".'));
+    END IF;
+    IF a.usuario = '' OR v_email <> a.usuario THEN RETURN rx_central_errou('email', v_ip, v_nav); END IF;
+    IF crypt(COALESCE(d->>'senha', ''), a.senha_hash) <> a.senha_hash THEN RETURN rx_central_errou('senha', v_ip, v_nav); END IF;
+    c := rx_central_novo_codigo('entrar', v_ip, v_nav);
+    -- sql/083 (DEC-186): o código vai para o e-mail de cadastro (workflow 04, "Mandar código por e-mail").
+    RETURN jsonb_build_object('desafio', c->>'desafio', 'codigo_email', rx_central_codigo_email('entrar', c->>'codigo', v_nav, v_ip, false));
+
+  ELSIF p_acao = 'senha_pedir' THEN
+    v_msg := rx_central_senha_limite();
+    IF v_msg IS NOT NULL THEN
+      RETURN jsonb_build_object('resposta', jsonb_build_object('ok', false, 'mensagem', v_msg));
+    END IF;
+    IF a.usuario = '' OR v_email <> a.usuario THEN
+      -- Conta como tentativa errada, mas responde igual ao e-mail certo (com um desafio que não vale nada).
+      r := rx_central_errou('email', v_ip, v_nav);
+      IF r ? 'telegram' THEN RETURN r; END IF;
+      RETURN jsonb_build_object('resposta', jsonb_build_object('ok', true, 'desafio', rx_central_sorteio(24),
+        'mensagem', rx_central_msg_codigo('senha')));
+    END IF;
+    c := rx_central_novo_codigo('senha', v_ip, v_nav);
+    RETURN jsonb_build_object('desafio', c->>'desafio', 'codigo_email', rx_central_codigo_email('senha', c->>'codigo', v_nav, v_ip, a.senha_hash IS NULL));
+  END IF;
+  RETURN jsonb_build_object('resposta', jsonb_build_object('ok', false, 'mensagem', 'Ação inválida.'));
 END $$;

@@ -208,7 +208,7 @@
           "conditions": [
             {
               "id": "2135149d-84cc-421b-bc29-9687662d3434",
-              "leftValue": "={{ ($json.r && $json.r.codigo_telegram) || '' }}",
+              "leftValue": "={{ ($json.r && $json.r.codigo_email && $json.r.codigo_email.para) || '' }}",
               "rightValue": "",
               "operator": {
                 "type": "string",
@@ -235,7 +235,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Depois do Telegram: se o código saiu, devolve o desafio à página; se falhou, cancela o código (sem contar tentativa)\n-- e avisa. Função fixa: rx_central_envio (sql/028).\nSELECT rx_central_envio($1::text, $2::boolean, $3::text, $4::text) AS r;",
+        "query": "-- Depois do e-mail do código (DEC-186): se o código saiu, devolve o desafio à página; se falhou, cancela o código (sem contar tentativa)\n-- e avisa. Função fixa: rx_central_envio (sql/083).\nSELECT rx_central_envio($1::text, $2::boolean, $3::text, $4::text) AS r;",
         "options": {
           "queryReplacement": "={{ [ $('Preparar (código)').first().json.r.desafio, $json.error ? 'false' : 'true', $('Porteiro').first().json.ip, $('Porteiro').first().json.nav ] }}"
         }
@@ -257,7 +257,7 @@
         100
       ],
       "parameters": {
-        "jsCode": "// Uma resposta só para a página e, se houver, um aviso para o Telegram (entrada, bloqueio, senha nova, chaves,\n// edições). O código de 6 dígitos NUNCA passa por aqui: ele só vai no nó \"Mandar código no Telegram\". Se o banco não respondeu, a página recebe uma mensagem simples (sem o erro) e o Telegram é avisado.\nconst r = $json.r || {};\nif ($json.error || !r.resposta) {\n  const acao = $('Porteiro').first().json.acao || '?';\n  return [{ json: { resposta: { ok: false, mensagem: 'O banco não respondeu. Tente de novo em instantes.' },\n    telegram: '⚠️ Central RXSync: o banco não respondeu (ação \"' + acao + '\").' } }];\n}\n// sql/082 (DEC-179): o mesmo aviso vai também à central de avisos (assunto \"entradas\", ou o que o banco disser, como o\n// alerta de teste).\nreturn [{ json: { resposta: r.resposta, telegram: String(r.telegram || ''), aviso_categoria: /^[a-z_]{3,20}$/.test(String(r.aviso_categoria || '')) ? r.aviso_categoria : 'entradas' } }];"
+        "jsCode": "// Uma resposta só para a página e, se houver, um aviso para a central de avisos (entrada, bloqueio, senha nova, chaves,\n// edições). O código de 6 dígitos NUNCA passa por aqui: ele só vai no nó \"Mandar código por e-mail\" (DEC-186). Se o banco não respondeu, a página recebe uma mensagem simples (sem o erro) e o Telegram é avisado.\nconst r = $json.r || {};\nif ($json.error || !r.resposta) {\n  const acao = $('Porteiro').first().json.acao || '?';\n  return [{ json: { resposta: { ok: false, mensagem: 'O banco não respondeu. Tente de novo em instantes.' },\n    telegram: '⚠️ Central RXSync: o banco não respondeu (ação \"' + acao + '\").' } }];\n}\n// sql/082 (DEC-179): o mesmo aviso vai também à central de avisos (assunto \"entradas\", ou o que o banco disser, como o\n// alerta de teste).\nreturn [{ json: { resposta: r.resposta, telegram: String(r.telegram || ''), aviso_categoria: /^[a-z_]{3,20}$/.test(String(r.aviso_categoria || '')) ? r.aviso_categoria : 'entradas' } }];"
       }
     },
     {
@@ -776,16 +776,32 @@
     },
     {
       "parameters": {
-        "jsCode": "// Desde o PR 8 da #225 (DEC-180), o código de entrada não vai mais ao Telegram: ele vem do app autenticador. Se o banco\n// ainda sortear um código (o app não foi ativado), ele é cancelado aqui e a página recebe a mensagem do \"Registrar envio\".\nreturn [{ json: { error: 'sem Telegram (DEC-180)' } }];"
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$json.r.codigo_email.para], subject: $json.r.codigo_email.assunto, html: $json.r.codigo_email.html }) }}",
+        "options": {
+          "timeout": 15000
+        }
       },
       "id": "733c1c20-e323-4e6e-ad94-b6ab757d76e6",
-      "name": "Código sem Telegram",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
+      "name": "Mandar código por e-mail",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
       "position": [
         1800,
         -100
-      ]
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "go96Vh6kalFyVktS",
+          "name": "Resend"
+        }
+      }
     }
   ],
   "connections": {
@@ -891,7 +907,7 @@
       "main": [
         [
           {
-            "node": "Código sem Telegram",
+            "node": "Mandar código por e-mail",
             "type": "main",
             "index": 0
           }
@@ -1160,22 +1176,22 @@
         ]
       ]
     },
-    "Código sem Telegram": {
+    "Notificar (aviso na Central)": {
       "main": [
         [
           {
-            "node": "Registrar envio",
+            "node": "Responder",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Notificar (aviso na Central)": {
+    "Mandar código por e-mail": {
       "main": [
         [
           {
-            "node": "Responder",
+            "node": "Registrar envio",
             "type": "main",
             "index": 0
           }

@@ -368,6 +368,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `rx_painel_acao_nivel` (cópia do 078) | As ações `tour_ler` e `tour_marcar`, para todos | 081 | 24, 29 |
 | `rx_central_aviso_gravar` (4 argumentos), `rx_central_extra` | O aviso com o texto (DEC-179) e as ações novas da Central: avisos, app autenticador e notificações | 082 | 02, 04 |
 | `rx_totp_codigo`, `rx_base32`, `rx_central_totp_ok`, `rx_central_totp_ativo`, `rx_central_totp_cifrar`, `rx_central_totp_abrir`, `rx_central_recuperacao_usar` | O código do app autenticador conferido no banco (RFC 6238) e os códigos de recuperação (DEC-180) | 082 | 04 |
+| `rx_central_codigo_email` | O e-mail com o código de entrada ou de criar/trocar a senha, para o e-mail de cadastro da Central (DEC-186). As funções do app autenticador acima ficam sem uso (`rx_central_totp_ativo` é sempre falso) | 083 | 04 |
 | `rx_central_novo_codigo`, `rx_central_codigo_conferir`, `rx_central_msg_codigo` (cópias do 028), `rx_central_preparar` (cópia do 059) | Com o app ativado, o desafio é do app; nada vai ao Telegram | 082 | 04 |
 | `rx_push_destinos`, `rx_push_anotar`, `rx_push_publica_gravar`, `rx_push_endpoint_ok`, `rx_painel_push` | As notificações no aparelho, sem conteúdo (DEC-181) | 082 | 02, 04, 29 |
 | `rx_painel_acao_nivel` (cópia do 081) | `push_chave`, `push_inscrever`, `push_sair` e `push_resumo`, para todos | 082 | 24, 29 |
