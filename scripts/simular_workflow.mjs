@@ -80,6 +80,8 @@ if (args[0] === '--preparar') {
   const lista = [...fs.readdirSync('instalacao').filter(f => f.endsWith('.sql')).sort().map(f => path.join('instalacao', f)),
                  ...fs.readdirSync('sql/historico').filter(f => f.endsWith('.sql')).sort().map(f => path.join('sql/historico', f)),
                  ...fs.readdirSync('sql').filter(f => /^\d{3}_[a-z0-9_]+\.sql$/.test(f)).sort().map(f => path.join('sql', f))];
+  // Banco de teste: pula a trava do sql/083 (sem o app autenticador da Central ativado, ele para; DEC-184).
+  await db.query("SELECT set_config('rx.permitir_sem_totp', 'sim', false)");
   for (const f of lista) {
     try { await db.query('BEGIN'); await db.query(fs.readFileSync(f, 'utf8')); await db.query('COMMIT'); console.log('✓ ' + f); }
     catch (e) { await db.query('ROLLBACK'); console.log(`❌ ${f}: ${e.message}`); await db.end(); process.exit(1); }

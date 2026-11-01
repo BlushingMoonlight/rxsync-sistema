@@ -828,6 +828,18 @@ if (/DELETE FROM pacientes_exclusoes/.test(ultimaFuncao('rx_clinica_apagar'))) e
   }
   const yml = fs.existsSync('.github/workflows/publicar.yml') ? fs.readFileSync('.github/workflows/publicar.yml', 'utf8') : '';
   if (yml && !/^\s*id-token:\s*write\s*$/m.test(yml)) erro('.github/workflows/publicar.yml: falta "id-token: write" (a prova do GitHub para o workflow 00, DEC-106)');
+  // Ordem da publicação (revisão do #231, DEC-184): o SQL vai antes dos workflows (menos o 00, que recebe o SQL) e um erro
+  // no SQL para tudo. É o que faz a trava do sql/083 segurar também os workflows sem Telegram.
+  if (yml) {
+    const pInfra = yml.indexOf('publicar_n8n.mjs --lista /tmp/alterados.txt --infra'), pSql = yml.indexOf('aplicar_sql.mjs'), pResto = yml.indexOf('publicar_n8n.mjs --lista /tmp/alterados.txt --resto');
+    if (pInfra < 0 || pSql < 0 || pResto < 0 || !(pInfra < pSql && pSql < pResto))
+      erro('.github/workflows/publicar.yml: a ordem tem de ser o 00 (--infra), depois o SQL (aplicar_sql.mjs), depois os outros workflows (--resto) (DEC-184)');
+    if (/continue-on-error|if:\s*\$\{\{\s*(always|failure)\(\)/.test(yml))
+      erro('.github/workflows/publicar.yml: nenhum passo continua depois de um erro (um SQL que falha segura os workflows, DEC-184)');
+  }
+  const s083 = fs.readdirSync('sql').find(f => f.startsWith('083_'));
+  if (s083 && !/IF NOT rx_central_totp_ativo\(\)[\s\S]{0,120}RAISE EXCEPTION 'Ative o app autenticador na Central antes deste PR/.test(fs.readFileSync('sql/' + s083, 'utf8')))
+    erro(`sql/${s083}: falta a trava do app autenticador no começo (sem o app ativado, a Central ficaria sem entrada, DEC-184)`);
 }
 // IA da agenda (DEC-122, #155): as ferramentas do 10 que acham uma consulta usam o telefone do WhatsApp (Webhook), nunca um
 // telefone escrito pela IA ($fromAI); o criar e o remarcar passam pelas regras da agenda no banco (rx_agenda_regras).

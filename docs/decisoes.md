@@ -4425,6 +4425,10 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   - o aviso do formulário da AVX (DEC-128) também vai à Central, assunto AVX (muda a DEC-128 nessa parte);
   - o Merge só depois da **parada 1** do plano: uma notificação de teste chegou no iPad, o e-mail dos urgentes chegou e
     a entrada pelo app autenticador está ativada. Depois, o Jean apaga as credenciais e os robôs do Telegram (M5);
+  - **trava** (revisão do #231): o `sql/083` começa conferindo `rx_central_totp_ativo()`. Sem o app ativado, ele para
+    com o erro "Ative o app autenticador na Central antes deste PR" e nada dele fica no banco. Como o "Publicar" aplica o
+    SQL antes dos workflows (menos o 00) e para no primeiro erro, os workflows sem Telegram também não vão ao ar. O
+    `verificar.mjs` confere a ordem do `publicar.yml` e a trava; o `trava_totp_teste.mjs` testa os dois casos;
   - os cenários que testavam só os robôs (reserva, símbolos no HTML do Telegram, robô fora) saíram; os outros passaram a
     esperar a central de avisos.
 - **Por quê:** decisão do Jean (31/10/2026, #225, item 26).

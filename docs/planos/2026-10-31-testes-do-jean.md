@@ -607,6 +607,9 @@ PR 2, para a etapa 1; o do PR 10, no PR 4). Mudou um caminho do painel ou da Cen
    a notificação chega no iPad (M6) e o e-mail "Alerta na Central" chega na sua caixa.
 4. Toque em "Sair" e entre de novo: agora o código vem do app Senhas, não do Telegram.
 5. Se os 4 passos deram certo, Merge do PR 8 (e depois do PR 9).
+   Se o app não foi ativado, o "Publicar" do PR 8 fica vermelho com "Ative o app autenticador na Central antes deste PR"
+   e nada do PR 8 vai ao ar (nem os workflows): ative o app e rode o "Publicar" de novo (Actions › o "Publicar" que
+   falhou › "Re-run all jobs").
 
 **Parada 2, antes do Merge do PR 11 (Asaas em produção).** Os passos 1 a 4 do item 16 (M3).
 

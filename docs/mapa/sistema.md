@@ -189,4 +189,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-168](../decisoes.md#dec-168) · Cadastro da clínica: 5 anos depois do fim, saem os dados pessoais; ficam o código, as datas, o plano e os aceites
 - [DEC-179](../decisoes.md#dec-179) · O 02 grava o texto na Central, manda as notificações e o e-mail dos urgentes; o 01 avisa as falhas também à Central (nunca as do próprio 02)
 - [DEC-181](../decisoes.md#dec-181) · Notificações sem conteúdo, assinadas em JavaScript puro no 02 (`scripts/vapid_teste.mjs`)
-- [DEC-184](../decisoes.md#dec-184) · Nenhum workflow tem nó de Telegram; o 02 grava tudo na Central (inclusive a AVX) e o 01 manda por e-mail a falha do próprio 02
+- [DEC-184](../decisoes.md#dec-184) · Nenhum workflow tem nó de Telegram; o 02 grava tudo na Central (inclusive a AVX) e o 01 manda por e-mail a falha do próprio 02; o `sql/083` para (e nada do PR vai ao ar) se o app autenticador não estiver ativado
