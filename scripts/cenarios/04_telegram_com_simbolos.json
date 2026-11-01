@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04 (#179): o nome da clínica com _, *, < e & entra no aviso do Telegram (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -c \"UPDATE cadastro SET nome_exibicao = 'Clínica Ana_Souza <1> & *2*' WHERE cliente_id = 'CLI-TESTE-ESS'\"). Esperado: o \"Avisar no Telegram\" manda em HTML com o nome escapado.",
+  "_sobre": "Workflow 04 (#179): o nome da clínica com _, *, < e & entra no aviso do Telegram (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -c \"UPDATE cadastro SET nome_exibicao = 'Clínica Ana_Souza <1> & *2*' WHERE cliente_id = 'CLI-TESTE-ESS'\"). Esperado: o \"Avisar no Telegram\" manda em HTML com o nome escapado. Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar), sem Telegram.",
   "inicio": "Webhook (central)",
   "itens": [
     {
@@ -25,9 +25,10 @@
   ],
   "seguir": true,
   "_espera": [
-    "📨 Avisar no Telegram: ✏️ Central RXSync: empresa de Clínica Ana_Souza &lt;1&gt; &amp; *2* (CLI-TESTE-ESS) mudou"
+    "✏️ Central RXSync: empresa de Clínica Ana_Souza <1> & *2* (CLI-TESTE-ESS) mudou"
   ],
   "_nao_espera": [
     "FALHOU"
-  ]
+  ],
+  "mostrar_corpo_http": true
 }

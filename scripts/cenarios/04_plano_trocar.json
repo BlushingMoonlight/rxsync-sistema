@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04 · Aba Clientes: Essencial → Gestão (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: ok; valor pela tabela (599); pedido atualizar_valor na fila; combinado gravado; e-mail à clínica pelo nó 'Mandar e-mail à clínica' (simulado) e aviso no Telegram; a resposta não tem o e-mail. (Nível 3, DEC-066: manda também o nome da clínica.)",
+  "_sobre": "Workflow 04 · Aba Clientes: Essencial → Gestão (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: ok; valor pela tabela (599); pedido atualizar_valor na fila; combinado gravado; e-mail à clínica pelo nó 'Mandar e-mail à clínica' (simulado) e aviso no Telegram; a resposta não tem o e-mail. (Nível 3, DEC-066: manda também o nome da clínica.) Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar), sem Telegram.",
   "inicio": "Webhook (central)",
   "itens": [
     {
@@ -30,7 +30,8 @@
     "Banco depois: [{\"pedido\":\"atualizar_valor\",\"combinados\":1}]"
   ],
   "_nao_espera": [
-    "teste-ess@exemplo.com"
+    "\"texto\":\"✏️ Central RXSync: plano de Clínica Teste Essencial (CLI-TESTE-ESS) teste-ess"
   ],
-  "_depois_sql": "SELECT (SELECT string_agg(tipo, ',') FROM central_pedidos_asaas) AS pedido, (SELECT count(*) FROM combinados_comerciais WHERE cliente_id = 'CLI-TESTE-ESS')::int AS combinados"
+  "_depois_sql": "SELECT (SELECT string_agg(tipo, ',') FROM central_pedidos_asaas) AS pedido, (SELECT count(*) FROM combinados_comerciais WHERE cliente_id = 'CLI-TESTE-ESS')::int AS combinados",
+  "mostrar_corpo_http": true
 }

@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 02 (sql/082, DEC-179 e DEC-181): \"Precisam de você\" (categoria painel_chamado, do workflow 10) nunca vai ao Telegram: vai direto à Central, com o telefone mascarado, e procura os aparelhos da clínica para a notificação.",
+  "_sobre": "Workflow 02 (sql/082, DEC-179 e DEC-181): \"Precisam de você\" (categoria painel_chamado, do workflow 10) nunca vai ao Telegram: vai direto à Central, com o telefone mascarado, e procura os aparelhos da clínica para a notificação. Desde o PR 8 da #225 (DEC-184): sem Telegram.",
   "inicio": "Receber aviso",
   "itens": [
     {
@@ -12,14 +12,12 @@
     }
   ],
   "_espera": [
-    "Vai ao Telegram? [saída 1]",
-    "Gravar aviso (central)",
+    "Conferir aviso → Resumir aviso (central) → Gravar aviso (central)",
     "Ler destinos (notificações)",
     "Banco depois: [{\"linha\":\"painel_chamado|CLI-007|🙋 Precisam de você: um paciente pediu uma pessoa (CLI-007). Ligar para •••1234.\"}]"
   ],
   "_nao_espera": [
-    "Bot Painel",
-    "Bot Sistema",
+    "Bot ",
     "Mandar e-mail do alerta"
   ],
   "_depois_sql": "SELECT (SELECT string_agg(concat_ws('|', categoria, cliente_id, texto), ' ; ') FROM central_avisos) AS linha"

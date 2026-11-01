@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04 · prospecção (sql/031) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql). Apagar número com o nome da instância: o 54 apaga na Evolution e o banco pausa o conjunto que usava o número e põe o aviso na fila.",
+  "_sobre": "Workflow 04 · prospecção (sql/031) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql). Apagar número com o nome da instância: o 54 apaga na Evolution e o banco pausa o conjunto que usava o número e põe o aviso na fila. Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar), sem Telegram.",
   "_espera": [
     "Chamar números (54) (simulado)",
     "🗑️ Central RXSync: número prospec-01 apagado."
@@ -34,5 +34,6 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "mostrar_corpo_http": true
 }

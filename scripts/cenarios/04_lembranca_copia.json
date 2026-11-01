@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04 · aparelho lembrado (sql/048, DEC-109): a lembrança anterior aparece depois de a nova já ter sido usada (cópia). Esperado: não entra, a página esquece, o aparelho é esquecido (copia) e o Telegram avisa. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_lembranca_dados.sql)",
+  "_sobre": "Workflow 04 · aparelho lembrado (sql/048, DEC-109): a lembrança anterior aparece depois de a nova já ter sido usada (cópia). Esperado: não entra, a página esquece, o aparelho é esquecido (copia) e o Telegram avisa. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_lembranca_dados.sql) Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar), sem Telegram.",
   "_espera": [
     "\"esquecer\":true",
     "lembrança antiga"
@@ -25,5 +25,6 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "mostrar_corpo_http": true
 }

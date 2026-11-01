@@ -18,7 +18,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-182**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-187**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -138,7 +138,7 @@ correspondente.
 | [DEC-117](#dec-117) | Site: SEO, fonte no próprio site, página inicial nova, cartões dos planos (#78) e Política v16 | vigente (no ar desde o rxsync#66) | #78 |
 | [DEC-156](#dec-156) | Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor | vigente (concluída em 26/10/2026) | — |
 | [DEC-157](#dec-157) | A assistente se apresenta pela frase da clínica; sem texto fixo de emergência (o S6 não será feito) | vigente | S6 |
-| [DEC-164](#dec-164) | Taxa de implantação de R$ 999 mantida e explicada no site | vigente | — |
+| [DEC-164](#dec-164) | Taxa de implantação de R$ 999 mantida e explicada no site | substituída por DEC-182 | — |
 | [DEC-165](#dec-165) | Plano Gestão: o selo continua "Recomendado" | vigente | — |
 | [DEC-166](#dec-166) | Teste grátis: libera tudo do Gestão e segue a jornada da P5 | vigente | — |
 | [DEC-167](#dec-167) | Jurídico sem advogado: cada ponto pelo caminho mais cuidadoso que o código já cumpre | vigente | J-47 |
@@ -214,8 +214,12 @@ correspondente.
 | [DEC-177](#dec-177) | Onboarding em listas (tipos com duração e valor, formas de pagamento, convênios); o painel fica pronto no fim do onboarding; médicos e tipos criados no Gestão e no teste | vigente | #225 |
 | [DEC-178](#dec-178) | Tour guiado do painel por pessoa (guardado no servidor) e arquivos à parte no painel (tour, app e service worker) em vez de subir o limite de 400 KB | vigente | #225 |
 | [DEC-179](#dec-179) | Central de avisos com o texto (90 dias), e-mail dos urgentes e categorias que nunca vão ao Telegram (entradas, falhas, Precisam de você); substitui a DEC-055 | vigente | #225 |
-| [DEC-180](#dec-180) | Entrada da Central pelo app autenticador (TOTP no banco, app Senhas do iPad) e 10 códigos de recuperação; o código pelo Telegram só até a ativação; substitui a DEC-062 | vigente | #225 |
+| [DEC-180](#dec-180) | Entrada da Central pelo app autenticador (TOTP no banco, app Senhas do iPad) e 10 códigos de recuperação; o código pelo Telegram só até a ativação; substitui a DEC-062 | substituída por DEC-186 | #225 |
 | [DEC-181](#dec-181) | Notificações no aparelho sem conteúdo (VAPID em JavaScript puro no 02, sem Web Crypto): Central (assuntos escolhidos) e painel (só "Precisam de você") | vigente | #225 |
+| [DEC-182](#dec-182) | Implantação completa: serviço opcional de R$ 999 nos dois planos, cobrado junto com a primeira cobrança, com 1 ano de suporte no WhatsApp; substitui a DEC-164 | vigente | #225 |
+| [DEC-183](#dec-183) | Consentimento separado para e-mails de novidades e promoções na contratação (caixa desmarcada), gravado e visível na Central | vigente | #225 |
+| [DEC-184](#dec-184) | Nada mais vai ao Telegram: os workflows 01, 02 e 04 sem nós de Telegram; os avisos (inclusive os da AVX) vão à central de avisos | vigente | #225 |
+| [DEC-186](#dec-186) | Entrada da Central pelo código no e-mail de cadastro (workflow 04, "Mandar código por e-mail"); o app autenticador sai; trava do e-mail no `sql/083`; substitui a DEC-180 | vigente | #225 |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -3896,7 +3900,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   partir de R$ 700; a PixelJarbas, nada) e que a maior reclamação contra os concorrentes é a implantação lenta: o que
   a taxa paga precisa estar claro.
 - **Descartado:** baixar ou tirar a taxa (P6).
-- **Situação:** vigente. O texto do site está no `rxsync` #87 (a caixa dos planos e a pergunta das Dúvidas, com a
+- **Situação:** substituída por DEC-182 (31/10/2026): a implantação vira o serviço opcional "Implantação completa".
   correção de "no plano anual, não há implantação" para "isenta"). Preço continua só na tabela `precos`.
 - **Código antigo:** —
 - **Origem:** #203, seção 4; `docs/front/plano.md`, P6.
@@ -4334,7 +4338,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   - "Lembrar este aparelho" (DEC-109), o bloqueio por tentativas (DEC-058) e o nível 3 continuam iguais.
 - **Por quê:** testes do Jean de 31/10/2026 (#225, item 26; D11): nada mais pelo Telegram.
 - **Descartado:** código por e-mail (um e-mail invadido abriria a Central); a volta do Face ID (DEC-109).
-- **Situação:** vigente. Substitui a DEC-062 (a parte do código pelo Telegram) e a parte de Telegram da DEC-059 (os avisos
+- **Situação:** substituída por DEC-186 (o app autenticador saiu; o código vai para o e-mail de cadastro). Substituía a DEC-062 (a parte do código pelo Telegram) e a parte de Telegram da DEC-059 (os avisos
   de entrada vão à Central, assunto "entradas"). Os Termos (Anexo II, item 7) mudam na v8 (PR 9).
 - **Código antigo:** —
 - **Origem:** #225.
@@ -4353,7 +4357,9 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     k determinístico da RFC 6979, com BigInt), sem `require` e sem Web Crypto (que o n8n do servidor não tem, DEC-108). O
     teste `scripts/vapid_teste.mjs` confere a chave pública e a assinatura com o `crypto` do Node;
   - a chave privada é sorteada uma vez pelo banco (`config_segredos`, `push_vapid_privada`); a pública é calculada pelo 02
-    (rotina de hora em hora) e guardada na `central_config` (`push_vapid_publica`);
+    (rotina de hora em hora) e guardada na `central_config` (`push_vapid_publica`). **Correção (sql/083):** a regra da
+    `rx_push_publica_gravar` pedia 86 letras e a chave tem 87 (65 bytes em base64url), então nunca era gravada; o
+    `vapid_teste.mjs` passou a conferir a chave calculada pelo 02 contra a regra do banco;
   - só endereços dos serviços conhecidos (Apple, Google, Mozilla, Microsoft), conferidos no banco e no 02; 404/410 e 5
     falhas seguidas apagam a inscrição;
   - Central: o Jean escolhe os assuntos em Mais › Segurança; painel: só "Precisam de você" (decisão D12), por pessoa, em
@@ -4364,6 +4370,104 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** #225.
 - **Mapa:** [central](mapa/central.md), [sistema](mapa/sistema.md), [painel-novo](mapa/painel-novo.md)
+
+
+### DEC-182
+**Implantação completa opcional**
+- **Data:** 31/10/2026.
+- **Decisão:**
+  - a taxa de implantação obrigatória (R$ 999 no mensal) deixa de existir e vira o serviço opcional **Implantação
+    completa**, por R$ 999 (o mesmo preço da tabela `precos`, chave `implantacao`), nos planos mensal e anual: fazemos as
+    perguntas, configuramos a assistente com o médico, conectamos o WhatsApp, deixamos o painel pronto e acompanhamos a
+    criação da senha (a RXSync nunca conhece a senha da clínica) e damos **1 ano de suporte no WhatsApp** para mudanças na
+    configuração da assistente (não inclui recurso novo);
+  - escolhido numa caixa desmarcada na contratação; guardado em `cadastro.implantacao_completa` e
+    `implantacao_suporte_ate` (`sql/083`); o workflow 20 só põe `valor_setup` quando a caixa vem marcada (a página antiga,
+    sem a caixa, continua como era até o `rxsync` PR 9);
+  - **cobrança (D5):** junto com a primeira cobrança; no teste grátis, no fim do teste, se continuar (workflow 30);
+  - **saída do anual (D4):** sem taxa isentada, a saída antes do fim do anual cobra só a diferença para o mensal;
+  - **quem já tem a taxa (D6):** quem tem a taxa criada no Asaas passa a ter a Implantação completa com 1 ano de suporte a
+    partir de 31/10/2026; a taxa em aberto de quem não quer o serviço é cancelada pela Central (a ação de antes,
+    `implantacao_isentar`, agora "Cancelar a cobrança da implantação");
+  - a prospecção diz que a Implantação completa é opcional (`rx_prosp_regras_fixas`);
+  - os Termos v8 (o `rxsync` PR 9 e a chave `termos_v8`) trazem a cláusula do serviço.
+- **Por quê:** decisão do Jean (31/10/2026, #225, item 13; D3 a D6).
+- **Descartado:** manter a taxa obrigatória (DEC-164).
+- **Situação:** vigente. Substitui a DEC-164.
+- **Código antigo:** —
+- **Origem:** #225.
+- **Mapa:** [financeiro](mapa/financeiro.md), [clientes](mapa/clientes.md), [planos](mapa/planos.md)
+
+
+### DEC-183
+**Consentimento para e-mails de novidades**
+- **Data:** 31/10/2026.
+- **Decisão:** na contratação, uma caixa **desmarcada** e separada do aceite dos Termos: "Aceito receber e-mails com
+  novidades e promoções". O workflow 20 grava `aceite_novidades` (SIM ou vazio), `aceite_novidades_em` e
+  `aceite_novidades_texto` (o texto exato que a pessoa viu, `sql/083`); a Central mostra na ficha. Para tirar o aceite, a
+  clínica escreve à RXSync (e todo e-mail de novidade, quando houver, terá o link para sair). A Política v20 troca "não
+  enviamos boletim promocional" por "só a quem aceitou".
+- **Por quê:** decisão do Jean (31/10/2026, #225, item 14). LGPD, consentimento livre, informado e destacado (art. 8º;
+  conferir no texto oficial).
+- **Descartado:** a caixa já marcada; o aceite junto com os Termos.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** #225.
+- **Mapa:** [clientes](mapa/clientes.md)
+
+
+### DEC-184
+**Fim do Telegram**
+- **Data:** 31/10/2026.
+- **Decisão:**
+  - nenhum workflow tem nó de Telegram (o `verificar.mjs` confere): o 02 grava tudo na central de avisos, manda as
+    notificações e o e-mail dos urgentes (DEC-179 e DEC-181); o 01 avisa as falhas à Central (as do próprio 02, por
+    e-mail); o 04 manda os avisos de entrada e de segurança à Central e o código de entrada vem do app autenticador
+    (DEC-180). Se o banco ainda sortear um código (o app não foi ativado), o "Código sem Telegram" o cancela e a página
+    diz para usar o app ou um código de recuperação;
+  - o aviso do formulário da AVX (DEC-128) também vai à Central, assunto AVX (muda a DEC-128 nessa parte);
+  - o Merge só depois da **parada 1** do plano: uma notificação de teste chegou no iPad e o e-mail dos urgentes chegou.
+    Depois, o Jean apaga as credenciais e os robôs do Telegram (M5). O código de entrada vai para o e-mail de cadastro
+    (DEC-186, que tirou o app autenticador da DEC-180);
+  - **trava** (revisão do #231; DEC-186): o `sql/083` para, e nada dele fica no banco, se a Central não tiver um e-mail
+    de cadastro válido. Como o "Publicar" aplica o SQL antes dos workflows (menos o 00) e para no primeiro erro, os
+    workflows sem Telegram também não vão ao ar. O `verificar.mjs` confere a ordem do `publicar.yml` e a trava; o
+    `trava_email_teste.mjs` testa os dois casos;
+  - os cenários que testavam só os robôs (reserva, símbolos no HTML do Telegram, robô fora) saíram; os outros passaram a
+    esperar a central de avisos.
+- **Por quê:** decisão do Jean (31/10/2026, #225, item 26).
+- **Descartado:** manter o Telegram como reserva.
+- **Situação:** vigente. Muda a DEC-059 (os avisos de entrada vão à Central) e a DEC-128 (o aviso da AVX vai à Central).
+- **Código antigo:** —
+- **Origem:** #225.
+- **Mapa:** [central](mapa/central.md), [sistema](mapa/sistema.md)
+
+
+### DEC-186
+**Entrada da Central pelo código no e-mail de cadastro; o app autenticador sai**
+- **Data:** 01/11/2026.
+- **Decisão:**
+  - o código de 6 dígitos para entrar, criar e trocar a senha da Central vai **só para o e-mail de cadastro da Central**
+    (`central_acesso.usuario`), pelo nó "Mandar código por e-mail" do workflow 04 (Resend). O destino vem sempre do banco
+    (`rx_central_codigo_email`), nunca da página (o `verificar.mjs` confere). O e-mail tem a moldura da P12, o código, o
+    aparelho e o IP do pedido;
+  - nada vai ao Telegram (DEC-184) e o **app autenticador sai**: `rx_central_totp_ativo()` é sempre falso, o segredo e os
+    códigos de recuperação são apagados e as ações `totp_*` são recusadas (`sql/083`). As funções do app (`sql/082`)
+    ficam sem uso, até um SQL futuro tirá-las;
+  - se o e-mail do código não sair, o código é cancelado (sem contar tentativa errada), a página diz "Não consegui mandar
+    o código por e-mail" e a Central ganha um aviso;
+  - **trava**: o `sql/083` para, e nada do PR vai ao ar, se a Central não tiver um e-mail de cadastro válido;
+  - continuam: a senha (bcrypt), o código de 10 minutos e uso único, o limite de tentativas, o bloqueio, o "lembrar este
+    aparelho" (DEC-109) e o aviso de toda entrada na central de avisos.
+- **Por quê:** decisão do Jean na parada 1 (01/11/2026): não quer app autenticador nem Telegram.
+- **Risco aceito:** quem entrar no e-mail de cadastro consegue trocar a senha da Central pelo "Esqueci a senha" (o código
+  é o único fator nesse caminho, como era o Telegram na DEC-062). Segura: a verificação em duas etapas da própria conta de
+  e-mail, os limites de "Esqueci a senha", o aviso na central de avisos e o fim de todas as sessões na troca.
+- **Descartado:** o app autenticador (DEC-180) e o Telegram (DEC-184).
+- **Situação:** vigente. Substitui a DEC-180.
+- **Código antigo:** o desafio do app (`sql/082`).
+- **Origem:** #225 (item 26, parada 1).
+- **Mapa:** [central](mapa/central.md)
 
 ---
 

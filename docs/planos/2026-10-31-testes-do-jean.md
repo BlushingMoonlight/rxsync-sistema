@@ -21,9 +21,9 @@ tabela "Os PRs". Cada PR do `rxsync-sistema` marca aqui o próprio PR e o PR do 
 - [x] **PR 0 · Este plano** (`rxsync-sistema` #226).
 - [x] **Etapa 1 · Página inicial** (só site): PR 1 (`rxsync` #103) e PR 2 (`rxsync-sistema`, mapa e decisões). Itens 1 a 12. Feita em 31/10/2026 (DEC-174 e DEC-175).
 - [x] **Etapa 2 · Atendimento e IAs** (só servidor): PR 3 (`rxsync-sistema`). Itens 25 e 24 (servidor). Feita em 31/10/2026 (`sql/080`, DEC-176).
-- [ ] **Etapa 3 · Onboarding, primeiro acesso e o tour (servidor)**: PR 4 (`rxsync-sistema`) e PR 5 (`rxsync`). Itens 18 a 22, 23 (servidor) e 24 (tela do painel).
-- [ ] **Etapa 4 · Central de avisos, entrada e app**: PR 6 (`rxsync-sistema`) e PR 7 (`rxsync`). Itens 26, 27, 28 e 24 (tela da Central).
-- [ ] **Etapa 5 · Implantação completa, contratação, documentos e o fim do Telegram**: PR 8 (`rxsync-sistema`) e PR 9 (`rxsync`). Itens 13, 14, 15 e 12 (documentos). **Parada 1 antes do Merge do PR 8.**
+- [x] **Etapa 3 · Onboarding, primeiro acesso e o tour (servidor)**: PR 4 (`rxsync-sistema`) e PR 5 (`rxsync`). Itens 18 a 22, 23 (servidor) e 24 (tela do painel). Feita em 31/10/2026: #229 e `rxsync` #104 (`sql/081`, DEC-177 e DEC-178).
+- [x] **Etapa 4 · Central de avisos, entrada e app**: PR 6 (`rxsync-sistema`) e PR 7 (`rxsync`). Itens 26, 27, 28 e 24 (tela da Central). Feita em 31/10/2026: #230 e `rxsync` #105 (`sql/082`, DEC-179 a DEC-181).
+- [x] **Etapa 5 · Implantação completa, contratação, documentos e o fim do Telegram**: PR 8 (`rxsync-sistema`) e PR 9 (`rxsync`). Itens 13, 14, 15 e 12 (documentos). **Parada 1 antes do Merge do PR 8.** Feita em 01/11/2026 (`sql/083`, DEC-182 a DEC-184).
 - [ ] **Etapa 6 · Tour guiado**: PR 10 (`rxsync`). Item 23.
 - [ ] **Etapa 7 · Asaas em produção**: PR 11 (`rxsync-sistema`). Item 16. **Parada 2 antes do Merge.** Fecha a #225, a #224 e a #66.
 - [ ] **Item 17** (data de vencimento da mensalidade): espera a explicação do Jean; ver "Item 17" abaixo.
@@ -491,7 +491,10 @@ Já é a **#224** (P1), conferida em 29/10/2026. Resumo:
   - **AVX:** os avisos do formulário da AVX (workflow 41, DEC-128) entram na Central com o assunto "AVX" até a #180;
   - todos os textos dos workflows e da Central que dizem "Telegram" mudam (inclusive "esperando o Telegram" da
     prospecção, a fila do 54, e o R-11 da #220, no 12).
-- **A nova forma de entrar na Central (decidido: D11):** código do **app autenticador (TOTP)**, conferido no próprio
+- **Mudou na parada 1 (01/11/2026, DEC-186):** o Jean não quis o app autenticador nem o Telegram. A entrada da Central
+  passa a ser e-mail + senha + **código de 6 dígitos mandado só ao e-mail de cadastro da Central** (workflow 04, "Mandar
+  código por e-mail"); o app autenticador sai no `sql/083` (PR 8). O texto abaixo (D11) fica como registro do que era.
+- **A nova forma de entrar na Central (decidido: D11; substituída pela DEC-186):** código do **app autenticador (TOTP)**, conferido no próprio
   banco (`pgcrypto`: `hmac(…, 'sha1')`, o padrão de 30 segundos e 6 dígitos, aceitando um passo antes e um depois); o
   segredo é sorteado no banco (`gen_random_bytes`) e guardado cifrado (`pgp_sym_encrypt`, com a chave da
   `config_segredos`). O app é o **Senhas** do iPad (iPadOS 17 ou mais novo guarda códigos de verificação) ou outro
@@ -503,9 +506,9 @@ Já é a **#224** (P1), conferida em 29/10/2026. Resumo:
     recuperação) e, a partir daí, o banco **nunca mais** manda código pelo Telegram;
   - **descartadas:** código por e-mail (um e-mail invadido abriria a Central) e a volta do Face ID (saiu pela DEC-109);
   - substitui a DEC-062 e a parte de Telegram da DEC-059 (os avisos de entrada vão para a Central, assunto "Entradas").
-- **O fim do Telegram (PR 8), só depois das três condições da parada 1:** (a) uma notificação de teste chegou no iPad
-  do Jean (M6); (b) o e-mail dos urgentes chegou (o botão "Mandar alerta de teste" em Avisos); (c) a entrada pelo app
-  autenticador está ativada (M7). O PR 8 tira os nós do Telegram dos workflows 01, 02 e 04 e o código de entrada pelo
+- **O fim do Telegram (PR 8), só depois das condições da parada 1:** (a) uma notificação de teste chegou no iPad
+  do Jean (M6); (b) o e-mail dos urgentes chegou (o botão "Mandar alerta de teste" em Avisos), que vai para o mesmo
+  e-mail de cadastro que vai receber o código de entrada (DEC-186). A condição (c), o app autenticador (M7), saiu. O PR 8 tira os nós do Telegram dos workflows 01, 02 e 04 e o código de entrada pelo
   Telegram do banco. Depois do Merge do PR 8, o Jean apaga as credenciais e os robôs (M5). A Política v20 e os Termos v8
   (PR 9) tiram o Telegram da lista de quem trata dados.
 - **Repositório:** `rxsync-sistema` (`sql/082`; workflows 01, 02, 03, 04, 12, 41, 53, 54 e os textos dos demais; mapa
@@ -598,15 +601,15 @@ PR 2, para a etapa 1; o do PR 10, no PR 4). Mudou um caminho do painel ou da Cen
 
 ## As duas paradas
 
-**Parada 1, antes do Merge do PR 8 (o que tira o Telegram).** Com os PRs 1 a 7 no ar:
+**Parada 1, antes do Merge do PR 8 (o que tira o Telegram).** Com os PRs 1 a 7 no ar (sem app autenticador, DEC-186):
 1. Central no iPad: Safari › a Central › Compartilhar › "Adicionar à Tela de Início" › "Adicionar"; abra pelo ícone.
-2. Entre como hoje (o código ainda chega no Telegram). Vá em Mais › Segurança › "Ativar o app autenticador": toque em
-   "Abrir no app Senhas" (ou leia o QR no app), confirme com o código de 6 dígitos que o app mostra e guarde os 10
-   códigos de recuperação fora do iPad (papel). (M7)
-3. Ainda em Mais › Segurança, toque em "Ativar notificações" › "Permitir". Em Avisos, toque em "Mandar alerta de teste":
-   a notificação chega no iPad (M6) e o e-mail "Alerta na Central" chega na sua caixa.
-4. Toque em "Sair" e entre de novo: agora o código vem do app Senhas, não do Telegram.
-5. Se os 4 passos deram certo, Merge do PR 8 (e depois do PR 9).
+2. Entre como hoje (o código ainda chega no Telegram, até o PR 8). Não ative o app autenticador: ele sai no PR 8.
+3. Mais › Segurança › "Ativar notificações" › "Permitir". Em Avisos, toque em "Mandar alerta de teste": a notificação
+   chega no iPad (M6) e o e-mail "Alerta na Central" chega na caixa do e-mail de cadastro da Central (o mesmo que vai
+   receber o código de entrada).
+4. Se os 2 chegaram, Merge do PR 8 e espere o "Publicar" verde. Depois, "Sair" e entre de novo: o código chega no e-mail.
+   Se a Central não tiver um e-mail de cadastro válido, o "Publicar" do PR 8 fica vermelho com "A Central precisa de um
+   e-mail de cadastro válido antes deste PR" e nada do PR 8 vai ao ar (nem os workflows).
 
 **Parada 2, antes do Merge do PR 11 (Asaas em produção).** Os passos 1 a 4 do item 16 (M3).
 
@@ -632,14 +635,14 @@ PR 2, para a etapa 1; o do PR 10, no PR 4). Mudou um caminho do painel ou da Cen
 | D4 | Saída antes do fim do anual cobra só a diferença para o mensal | 13 | DEC-182 |
 | D5 | Cobrar junto com a primeira cobrança; no teste grátis, no fim do teste, se continuar | 13 | DEC-182 |
 | D6 | Quem já pagou ganha o ano de suporte; taxa em aberto de quem não quer o serviço é cancelada pela Central | 13 | DEC-182 |
-| D7 | Nota fiscal pelo Asaas sim, quando o contador passar o código de serviço; até lá desligada; ligar é um passo do PR 11 | 16 | DEC-184 |
+| D7 | Nota fiscal pelo Asaas sim, quando o contador passar o código de serviço; até lá desligada; ligar é um passo do PR 11 | 16 | DEC-185 |
 | D8 | O onboarding cria os médicos e os tipos no Gestão e no teste | 18 | DEC-177 |
 | D9 | Arquivos à parte no painel (`tour.js`, `app.js`, `sw.js`) | 23, 28 | DEC-178 |
 | D10 | Texto dos avisos na Central por 90 dias (substitui a DEC-055) | 26 | DEC-179 |
-| D11 | Entrada da Central pelo app autenticador (app Senhas do iPad) e 10 códigos de recuperação (substitui a DEC-062) | 26 | DEC-180 |
+| D11 | Entrada da Central pelo app autenticador (app Senhas do iPad) e 10 códigos de recuperação (substitui a DEC-062). **Mudou na parada 1:** código só no e-mail de cadastro, sem app e sem Telegram | 26 | DEC-180, DEC-186 |
 | D12 | Notificações no painel só para "Precisam de você" | 28 | DEC-181 |
 
-DEC-176 é a dos grupos (item 25) e DEC-183 a do consentimento de e-mails (item 14).
+DEC-176 é a dos grupos (item 25), DEC-183 a do consentimento de e-mails (item 14) e DEC-184 a do fim do Telegram (item 26).
 
 # Passos manuais do Jean
 
@@ -650,7 +653,7 @@ DEC-176 é a dos grupos (item 25) e DEC-183 a do consentimento de e-mails (item 
 | M4 | Número de teste num grupo (#224) | Depois do PR 3 | WhatsApp e Chatwoot |
 | M5 | Apagar a credencial "Telegram account" e as dos robôs no n8n e os robôs no `@BotFather` | **Só depois do Merge do PR 8**, que só acontece depois de M6, do e-mail dos urgentes e de M7 | n8n › Credentials; Telegram |
 | M6 | Instalar a Central (e o painel) no iPad e ativar as notificações; uma notificação de teste chega | Parada 1 | iPad |
-| M7 | Ativar a entrada pelo app autenticador e guardar os 10 códigos de recuperação | Parada 1 | Central › Mais › Segurança |
+| M7 | ~~Ativar a entrada pelo app autenticador~~ (saiu: o código vai ao e-mail de cadastro, DEC-186) | — | — |
 | M8 | Ligar a chave `termos_v8` (o e-mail de 30 dias sai para quem já é cliente), como a `termos_v7` | Depois do PR 9 | Central, como o PR 8 disser |
 | M9 | Explicar o item 17 | Quando puder | No chat |
 

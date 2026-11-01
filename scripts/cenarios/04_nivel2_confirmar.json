@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04 · níveis de confirmação (sql/030, DEC-066) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Nível 2 com o Confirmar (a página manda, sem digitar). Esperado: ok, assistente pausada.",
+  "_sobre": "Workflow 04 · níveis de confirmação (sql/030, DEC-066) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Nível 2 com o Confirmar (a página manda, sem digitar). Esperado: ok, assistente pausada. Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar), sem Telegram.",
   "inicio": "Webhook (central)",
   "itens": [
     {
@@ -23,5 +23,6 @@
   "_espera": [
     "PAUSADA a pedido (cláusula 8.4)",
     "\"ok\":true,\"antes\":{\"ativo\":\"SIM\"},\"depois\":{\"ativo\":\"NAO\"}"
-  ]
+  ],
+  "mostrar_corpo_http": true
 }

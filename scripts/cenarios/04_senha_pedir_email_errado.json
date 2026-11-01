@@ -20,10 +20,11 @@
   "seguir": true,
   "_depois_sql": "SELECT (SELECT string_agg(evento || coalesce(':' || (detalhe->>'motivo'), ''), ',' ORDER BY id) FROM central_registro WHERE id > 14) AS registro, (SELECT count(*) FROM central_desafios WHERE usado_em IS NULL)::int AS desafios_abertos, (SELECT string_agg(coalesce(motivo_fim, 'aberta'), ',' ORDER BY id) FROM central_sessoes) AS sessoes",
   "_espera": [
-    "\"mensagem\":\"Se o e-mail estiver certo, o código chega no seu Telegram em instantes. Ele vale 10 minutos.\"}",
+    "\"mensagem\":\"Se o e-mail estiver certo, o código chega nele em instantes. Ele vale 10 minutos.\"}",
     "Banco depois: [{\"registro\":\"entrada_errada:email\","
   ],
   "_nao_espera": [
-    "📨"
+    "📨",
+    "Mandar código por e-mail"
   ]
 }

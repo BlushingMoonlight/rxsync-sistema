@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04 · Aba Clientes: estender o teste em 10 dias (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: ok; trial_fim + 10; trial_aviso limpo; combinado extensao_teste; aviso no Telegram. (Nível 3, DEC-066: manda também o nome da clínica.)",
+  "_sobre": "Workflow 04 · Aba Clientes: estender o teste em 10 dias (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: ok; trial_fim + 10; trial_aviso limpo; combinado extensao_teste; aviso no Telegram. (Nível 3, DEC-066: manda também o nome da clínica.) Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar), sem Telegram.",
   "inicio": "Webhook (central)",
   "itens": [
     {
@@ -26,5 +26,6 @@
   "_espera": [
     "estendido em 10 dia(s)",
     "\"ok\":true,\"mensagem\":\"Teste até"
-  ]
+  ],
+  "mostrar_corpo_http": true
 }

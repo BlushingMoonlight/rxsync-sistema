@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 02 (DEC-106, #95): /notificar-github com token errado. Esperado: aviso \"RECUSADO\" no bot de Alertas, sem o texto que veio no pedido.",
+  "_sobre": "Workflow 02 (DEC-106, #95): /notificar-github com token errado. Esperado: aviso \"RECUSADO\" no bot de Alertas, sem o texto que veio no pedido. Desde o PR 8 da #225 (DEC-184): sem Telegram.",
   "inicio": "Webhook (GitHub)",
   "itens": [
     {
@@ -13,8 +13,7 @@
     }
   ],
   "_espera": [
-    "Aviso do GitHub (/notificar-github) RECUSADO",
-    "Bot Alertas",
+    "Montar aviso (token errado) → Conferir aviso → Resumir aviso (central) → Gravar aviso (central)",
     "github_recusado"
   ],
   "_nao_espera": [

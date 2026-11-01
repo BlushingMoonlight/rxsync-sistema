@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04 · níveis de confirmação (sql/030, DEC-066) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/04_niveis_dados.sql). Revogar a chave 9001 com o nome da clínica dona da chave. Esperado: ok, revogada.",
+  "_sobre": "Workflow 04 · níveis de confirmação (sql/030, DEC-066) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/04_niveis_dados.sql). Revogar a chave 9001 com o nome da clínica dona da chave. Esperado: ok, revogada. Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar), sem Telegram.",
   "inicio": "Webhook (central)",
   "itens": [
     {
@@ -24,5 +24,6 @@
   "_espera": [
     "revogada (CLI-TESTE-GES)",
     "\"ok\":true,\"revogadas\":1"
-  ]
+  ],
+  "mostrar_corpo_http": true
 }

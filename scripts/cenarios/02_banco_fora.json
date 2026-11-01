@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 02 (DEC-055): aviso do 12 com nome de paciente e o banco fora. Esperado: Telegram (Bot Alertas) sai; Resumir aviso e Gravar aviso vêm depois; Gravar falha e a execução termina normalmente.",
+  "_sobre": "Workflow 02 (DEC-055): aviso do 12 com nome de paciente e o banco fora. Esperado: Telegram (Bot Alertas) sai; Resumir aviso e Gravar aviso vêm depois; Gravar falha e a execução termina normalmente. Desde o PR 8 da #225 (DEC-184): sem Telegram.",
   "inicio": "Receber aviso",
   "itens": [
     {
@@ -14,10 +14,11 @@
     "Gravar aviso (central)"
   ],
   "_espera": [
-    "Bot Alertas (simulado) → Resumir aviso (central) → Gravar aviso (central) ✗ FALHOU, seguiu",
-    "📨 Bot Alertas: 🔁 Integração (CLI-007)"
+    "Resumir aviso (central) → Gravar aviso (central) ✗ FALHOU, seguiu",
+    "Ler destinos (notificações)"
   ],
   "_nao_espera": [
-    "❌ Erro"
+    "❌ Erro",
+    "Bot "
   ]
 }

@@ -155,3 +155,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-115](../decisoes.md#dec-115) · Equipe no painel: até 3 pessoas, e o que só o dono faz, conferido no banco (todos os planos)
 - [DEC-117](../decisoes.md#dec-117) · Site: SEO, fonte no próprio site, página inicial nova, cartões dos planos (#78) e Política v16
 - [DEC-166](../decisoes.md#dec-166) · Teste grátis: libera tudo do Gestão e segue a jornada da P5
+- [DEC-182](../decisoes.md#dec-182) · A taxa de implantação obrigatória sai; entra a Implantação completa opcional (R$ 999, a mesma chave `implantacao` da tabela `precos`), com 1 ano de suporte no WhatsApp

@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04 · Aba Clientes: editar dados da assistente (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: {ok: true, antes, depois, pode_desfazer: true}, registro edicao_assistente e aviso no Telegram (só os nomes dos campos).",
+  "_sobre": "Workflow 04 · Aba Clientes: editar dados da assistente (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: {ok: true, antes, depois, pode_desfazer: true}, registro edicao_assistente e aviso no Telegram (só os nomes dos campos). Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar), sem Telegram.",
   "inicio": "Webhook (central)",
   "itens": [
     {
@@ -30,5 +30,6 @@
     "\"pode_desfazer\":true",
     "Banco depois: [{\"registro\":\"edicao_assistente\"}]"
   ],
-  "_depois_sql": "SELECT string_agg(evento, ',' ORDER BY id) AS registro FROM central_registro WHERE id > 14"
+  "_depois_sql": "SELECT string_agg(evento, ',' ORDER BY id) AS registro FROM central_registro WHERE id > 14",
+  "mostrar_corpo_http": true
 }

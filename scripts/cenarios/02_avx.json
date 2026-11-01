@@ -1,12 +1,12 @@
 {
-  "_sobre": "Workflow 02, categoria avx (DEC-128): vai pelo Bot AVX e termina; não passa pela Central (Resumir/Gravar aviso).",
+  "_sobre": "Workflow 02, categoria avx (DEC-128): vai pelo Bot AVX e termina; não passa pela Central (Resumir/Gravar aviso). Desde o PR 8 da #225 (DEC-184): sem Telegram.",
   "_espera": [
-    "Qual bot? [saída 7] → Bot AVX",
-    "📨 Bot AVX: 🔴 AVX · Novo contato pelo site"
+    "Conferir aviso → Resumir aviso (central) → Gravar aviso (central)",
+    "\"categoria\":\"avx\""
   ],
   "_nao_espera": [
-    "central",
-    "Bot Vendas"
+    "Bot ",
+    "❌ Erro"
   ],
   "inicio": "Receber aviso",
   "itens": [
@@ -16,5 +16,6 @@
         "texto": "🔴 AVX · Novo contato pelo site\n\nMensagem:\n1 < 2 & *x* _y_"
       }
     }
-  ]
+  ],
+  "_depois_sql": "SELECT categoria, left(texto, 40) AS texto FROM central_avisos"
 }

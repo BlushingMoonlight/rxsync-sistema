@@ -282,3 +282,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-176](../decisoes.md#dec-176) · O workflow 23 cria a instância ignorando grupos e status (`groupsIgnore`, `readStatus`, `chatwootIgnoreJids`) e ajusta as que já existem uma vez (rotina "Uma vez por dia (grupos)", marca em `estado_workflows`, `23_grupos`)
 - [DEC-177](../decisoes.md#dec-177) · Onboarding em listas; o painel fica pronto no fim do onboarding; médicos e tipos criados no Gestão e no teste
 - [DEC-178](../decisoes.md#dec-178) · Tour do painel por pessoa no servidor e arquivos à parte no painel
+- [DEC-182](../decisoes.md#dec-182) · O 20 grava `implantacao_completa` e só põe `valor_setup` com a caixa marcada (a página antiga continua como era); responde a chave de uso único da página de contratação (`rx_contratacao_chave_nova`)
+- [DEC-183](../decisoes.md#dec-183) · O 20 grava o consentimento dos e-mails de novidades (`aceite_novidades`, quando e o texto)

@@ -33,5 +33,6 @@ for (const t of fs.readdirSync('scripts/cenarios').filter(f => /_teste\.sql$/.te
 passo('teste da publicação', 'node', ['scripts/testar_publicacao.mjs']);
 passo('teste das assinaturas', 'node', ['scripts/testar_assinaturas.mjs']);
 passo('teste das notificações (VAPID do 02)', 'node', ['scripts/vapid_teste.mjs']);
+passo('teste da trava do e-mail da Central (sql/083)', 'node', ['scripts/trava_email_teste.mjs']);
 console.log(falhas.length ? `::error::${falhas.length} teste(s) falharam: ${falhas.join(', ')}` : 'Tudo certo: banco-modelo, cenários, testes avulsos, publicação e assinaturas.');
 process.exit(falhas.length ? 1 : 0);

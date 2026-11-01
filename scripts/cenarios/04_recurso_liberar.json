@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04 · Aba Clientes: liberar a fila de espera para uma clínica Essencial, com data de fim (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: ok, registro recurso_liberado e aviso no Telegram; rx_recursos da clínica passa a ter fila = true.",
+  "_sobre": "Workflow 04 · Aba Clientes: liberar a fila de espera para uma clínica Essencial, com data de fim (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: ok, registro recurso_liberado e aviso no Telegram; rx_recursos da clínica passa a ter fila = true. Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar), sem Telegram.",
   "inicio": "Webhook (central)",
   "itens": [
     {
@@ -24,9 +24,10 @@
   ],
   "seguir": true,
   "_espera": [
-    "\"fila\" liberado para Clínica Teste Essencial (CLI-TESTE-ESS) até 31/12/2026.",
+    "\\\"fila\\\" liberado para Clínica Teste Essencial (CLI-TESTE-ESS) até 31/12/2026.",
     "\"ok\":true",
     "Banco depois: [{\"fila\":true}]"
   ],
-  "_depois_sql": "SELECT (rx_recursos(c) ->> 'fila')::boolean AS fila FROM cadastro c WHERE cliente_id = 'CLI-TESTE-ESS'"
+  "_depois_sql": "SELECT (rx_recursos(c) ->> 'fila')::boolean AS fila FROM cadastro c WHERE cliente_id = 'CLI-TESTE-ESS'",
+  "mostrar_corpo_http": true
 }

@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04 · Aba Clientes: marcar pago pelo Asaas (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: ok; pedido receber_dinheiro (POST /payments/pay_mes1/receiveInCash) na fila; nada é marcado Pago no cadastro (quem marca é o aviso do Asaas no 30). (Nível 3, DEC-066: manda também o nome da clínica.)",
+  "_sobre": "Workflow 04 · Aba Clientes: marcar pago pelo Asaas (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: ok; pedido receber_dinheiro (POST /payments/pay_mes1/receiveInCash) na fila; nada é marcado Pago no cadastro (quem marca é o aviso do Asaas no 30). (Nível 3, DEC-066: manda também o nome da clínica.) Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar), sem Telegram.",
   "inicio": "Webhook (central)",
   "itens": [
     {
@@ -29,5 +29,6 @@
     "\"pedido_asaas\":1",
     "Banco depois: [{\"pedido\":\"receber_dinheiro\",\"status\":\"Ativo\"}]"
   ],
-  "_depois_sql": "SELECT (SELECT string_agg(tipo, ',') FROM central_pedidos_asaas) AS pedido, (SELECT status FROM cadastro WHERE cliente_id = 'CLI-TESTE-ESS') AS status"
+  "_depois_sql": "SELECT (SELECT string_agg(tipo, ',') FROM central_pedidos_asaas) AS pedido, (SELECT status FROM cadastro WHERE cliente_id = 'CLI-TESTE-ESS') AS status",
+  "mostrar_corpo_http": true
 }

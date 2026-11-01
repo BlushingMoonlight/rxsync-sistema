@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04: desafio + código certos (antes: psql -f scripts/cenarios/04_central_dados.sql). Esperado: {ok: true, sessao} e o aviso de entrada no Telegram (DEC-059).",
+  "_sobre": "Workflow 04: desafio + código certos (antes: psql -f scripts/cenarios/04_central_dados.sql). Esperado: {ok: true, sessao} e o aviso de entrada no Telegram (DEC-059). Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar), sem Telegram.",
   "inicio": "Webhook (central)",
   "itens": [
     {
@@ -21,8 +21,9 @@
   "seguir": true,
   "_depois_sql": "SELECT (SELECT string_agg(evento || coalesce(':' || (detalhe->>'motivo'), ''), ',' ORDER BY id) FROM central_registro WHERE id > 14) AS registro, (SELECT count(*) FROM central_desafios WHERE usado_em IS NULL)::int AS desafios_abertos, (SELECT string_agg(coalesce(motivo_fim, 'aberta'), ',' ORDER BY id) FROM central_sessoes) AS sessoes",
   "_espera": [
-    "📨 Avisar no Telegram: 🔑 Entrada na Central RXSync:",
+    "🔑 Entrada na Central RXSync:",
     "Resposta: {\"ok\":true,\"sessao\":\"",
     "Banco depois: [{\"registro\":\"entrada,"
-  ]
+  ],
+  "mostrar_corpo_http": true
 }

@@ -30,7 +30,7 @@ UPDATE central_sessoes SET senha_em = now();
 
 -- 3) ligar com o nível 3: grava a data e a v7 vale
 SELECT pg_temp.ok((pg_temp.chave('SIM', 'CONFIRMAR', 'termos V7')->>'ok')::boolean AND pg_temp.data() IS NOT NULL, 'ligar com o nível 3 grava a data');
-SELECT pg_temp.ok(rx_termos_vigente()->>'versao' = '2026-10-v7' AND rx_termos_vigente()->'aceitas_contrato' = '["2026-10-v7"]', 'depois de ligar, contrato novo só a v7');
+SELECT pg_temp.ok(rx_termos_vigente()->>'versao' = '2026-10-v7' AND rx_termos_vigente()->'aceitas_contrato' = '["2026-10-v7", "2026-11-v8"]', 'depois de ligar, contrato novo só a v7 (e a v8, que vale nos contratos novos desde o sql/083)');
 CREATE TEMP TABLE t_data AS SELECT pg_temp.data() AS em;
 
 -- 4) desligar: a data fica e a v7 continua valendo

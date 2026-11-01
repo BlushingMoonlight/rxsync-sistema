@@ -152,7 +152,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Ações que não mandam código (estado, código digitado, senha nova, telas, edições, chaves, sair, aba Clientes). Função fixa: rx_central (sql/029).\n-- A IA da Central, as Métricas e a chave tela_assistente (sql/061, DEC-145 e DEC-146) vão à rx_central_ia, com a mesma sessão.\n-- Avisos com texto, app autenticador e notificações (sql/082, DEC-179 a DEC-181) vão à rx_central_extra, com a mesma sessão.\nSELECT CASE WHEN $1::text IN ('assistente_perguntar', 'proposta_ver', 'proposta_confirmar', 'proposta_descartar', 'metricas')\n              OR ($1::text = 'ligar_chave' AND $3::jsonb->>'chave' = 'tela_assistente')\n            THEN rx_central_ia($1::text, $2::text, $3::jsonb, $4::text, $5::text)\n            WHEN $1::text IN ('avisos_ver', 'avisos_lidos', 'aviso_apagar', 'avisos_apagar_lidos', 'aviso_teste', 'totp_estado', 'totp_iniciar', 'totp_ativar', 'totp_codigos_novos', 'push_chave', 'push_inscrever', 'push_sair', 'push_resumo')\n            THEN rx_central_extra($1::text, $2::text, $3::jsonb, $4::text, $5::text)\n            ELSE rx_central($1::text, $2::text, $3::jsonb, $4::text, $5::text) END AS r;",
+        "query": "-- Ações que não mandam código (estado, código digitado, senha nova, telas, edições, chaves, sair, aba Clientes). Função fixa: rx_central (sql/029).\n-- A IA da Central, as Métricas e a chave tela_assistente (sql/061, DEC-145 e DEC-146) vão à rx_central_ia, com a mesma sessão.\n-- Avisos com texto, app autenticador e notificações (sql/082, DEC-179 a DEC-181) e a chave termos_v8 (sql/083) vão à\n-- rx_central_extra, com a mesma sessão.\nSELECT CASE WHEN $1::text IN ('assistente_perguntar', 'proposta_ver', 'proposta_confirmar', 'proposta_descartar', 'metricas')\n              OR ($1::text = 'ligar_chave' AND $3::jsonb->>'chave' = 'tela_assistente')\n            THEN rx_central_ia($1::text, $2::text, $3::jsonb, $4::text, $5::text)\n            WHEN ($1::text = 'ligar_chave' AND $3::jsonb->>'chave' = 'termos_v8') OR $1::text IN ('avisos_ver', 'avisos_lidos', 'aviso_apagar', 'avisos_apagar_lidos', 'aviso_teste', 'totp_estado', 'totp_iniciar', 'totp_ativar', 'totp_codigos_novos', 'push_chave', 'push_inscrever', 'push_sair', 'push_resumo')\n            THEN rx_central_extra($1::text, $2::text, $3::jsonb, $4::text, $5::text)\n            ELSE rx_central($1::text, $2::text, $3::jsonb, $4::text, $5::text) END AS r;",
         "options": {
           "queryReplacement": "={{ [ $json.acao, $json.sessao, JSON.stringify($json.dados), $json.ip, $json.nav ] }}"
         }
@@ -208,7 +208,7 @@
           "conditions": [
             {
               "id": "2135149d-84cc-421b-bc29-9687662d3434",
-              "leftValue": "={{ ($json.r && $json.r.codigo_telegram) || '' }}",
+              "leftValue": "={{ ($json.r && $json.r.codigo_email && $json.r.codigo_email.para) || '' }}",
               "rightValue": "",
               "operator": {
                 "type": "string",
@@ -224,33 +224,6 @@
       }
     },
     {
-      "id": "e9b8702e-857d-4abc-a489-99f22ce04794",
-      "name": "Mandar código no Telegram",
-      "webhookId": "9e3b10c1-f80d-4f3d-8064-4ebbb4bd970c",
-      "notes": "Chat particular do Jean com o bot (o mesmo do aviso de entrada, DEC-059), fixo aqui. Nunca pelo 02, nunca vindo da página (DEC-062).",
-      "type": "n8n-nodes-base.telegram",
-      "typeVersion": 1.2,
-      "onError": "continueRegularOutput",
-      "position": [
-        1800,
-        -100
-      ],
-      "parameters": {
-        "chatId": "8929477057",
-        "text": "={{ String($json.r.codigo_telegram).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').slice(0, 4000).replace(/&[a-z]*$/, '') }}",
-        "additionalFields": {
-          "appendAttribution": false,
-          "parse_mode": "HTML"
-        }
-      },
-      "credentials": {
-        "telegramApi": {
-          "id": "026qX9DKqtKWxMML",
-          "name": "Telegram account"
-        }
-      }
-    },
-    {
       "id": "3fa9fda0-54ef-4a6d-89be-de0802158ce1",
       "name": "Registrar envio",
       "type": "n8n-nodes-base.postgres",
@@ -262,7 +235,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Depois do Telegram: se o código saiu, devolve o desafio à página; se falhou, cancela o código (sem contar tentativa)\n-- e avisa. Função fixa: rx_central_envio (sql/028).\nSELECT rx_central_envio($1::text, $2::boolean, $3::text, $4::text) AS r;",
+        "query": "-- Depois do e-mail do código (DEC-186): se o código saiu, devolve o desafio à página; se falhou, cancela o código (sem contar tentativa)\n-- e avisa. Função fixa: rx_central_envio (sql/083).\nSELECT rx_central_envio($1::text, $2::boolean, $3::text, $4::text) AS r;",
         "options": {
           "queryReplacement": "={{ [ $('Preparar (código)').first().json.r.desafio, $json.error ? 'false' : 'true', $('Porteiro').first().json.ip, $('Porteiro').first().json.nav ] }}"
         }
@@ -284,7 +257,7 @@
         100
       ],
       "parameters": {
-        "jsCode": "// Uma resposta só para a página e, se houver, um aviso para o Telegram (entrada, bloqueio, senha nova, chaves,\n// edições). O código de 6 dígitos NUNCA passa por aqui: ele só vai no nó \"Mandar código no Telegram\". Se o banco não respondeu, a página recebe uma mensagem simples (sem o erro) e o Telegram é avisado.\nconst r = $json.r || {};\nif ($json.error || !r.resposta) {\n  const acao = $('Porteiro').first().json.acao || '?';\n  return [{ json: { resposta: { ok: false, mensagem: 'O banco não respondeu. Tente de novo em instantes.' },\n    telegram: '⚠️ Central RXSync: o banco não respondeu (ação \"' + acao + '\").' } }];\n}\n// sql/082 (DEC-179): o mesmo aviso vai também à central de avisos (assunto \"entradas\", ou o que o banco disser, como o\n// alerta de teste).\nreturn [{ json: { resposta: r.resposta, telegram: String(r.telegram || ''), aviso_categoria: /^[a-z_]{3,20}$/.test(String(r.aviso_categoria || '')) ? r.aviso_categoria : 'entradas' } }];"
+        "jsCode": "// Uma resposta só para a página e, se houver, um aviso para a central de avisos (entrada, bloqueio, senha nova, chaves,\n// edições). O código de 6 dígitos NUNCA passa por aqui: ele só vai no nó \"Mandar código por e-mail\" (DEC-186). Se o banco não respondeu, a página recebe uma mensagem simples (sem o erro) e o Telegram é avisado.\nconst r = $json.r || {};\nif ($json.error || !r.resposta) {\n  const acao = $('Porteiro').first().json.acao || '?';\n  return [{ json: { resposta: { ok: false, mensagem: 'O banco não respondeu. Tente de novo em instantes.' },\n    telegram: '⚠️ Central RXSync: o banco não respondeu (ação \"' + acao + '\").' } }];\n}\n// sql/082 (DEC-179): o mesmo aviso vai também à central de avisos (assunto \"entradas\", ou o que o banco disser, como o\n// alerta de teste).\nreturn [{ json: { resposta: r.resposta, telegram: String(r.telegram || ''), aviso_categoria: /^[a-z_]{3,20}$/.test(String(r.aviso_categoria || '')) ? r.aviso_categoria : 'entradas' } }];"
       }
     },
     {
@@ -320,32 +293,6 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      }
-    },
-    {
-      "id": "b4e908bb-91ca-4e2c-af9d-4a78d9c91230",
-      "name": "Avisar no Telegram",
-      "webhookId": "33b53a94-7820-47ac-ba6b-c98caa603221",
-      "type": "n8n-nodes-base.telegram",
-      "typeVersion": 1.2,
-      "onError": "continueRegularOutput",
-      "position": [
-        2900,
-        0
-      ],
-      "parameters": {
-        "chatId": "8929477057",
-        "text": "={{ String($json.telegram).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').slice(0, 4000).replace(/&[a-z]*$/, '') }}",
-        "additionalFields": {
-          "appendAttribution": false,
-          "parse_mode": "HTML"
-        }
-      },
-      "credentials": {
-        "telegramApi": {
-          "id": "026qX9DKqtKWxMML",
-          "name": "Telegram account"
-        }
       }
     },
     {
@@ -826,6 +773,35 @@
           "name": "Evolution API"
         }
       }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$json.r.codigo_email.para], subject: $json.r.codigo_email.assunto, html: $json.r.codigo_email.html }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "733c1c20-e323-4e6e-ad94-b6ab757d76e6",
+      "name": "Mandar código por e-mail",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1800,
+        -100
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "go96Vh6kalFyVktS",
+          "name": "Resend"
+        }
+      }
     }
   ],
   "connections": {
@@ -913,11 +889,6 @@
       "main": [
         [
           {
-            "node": "Avisar no Telegram",
-            "type": "main",
-            "index": 0
-          },
-          {
             "node": "Notificar (aviso na Central)",
             "type": "main",
             "index": 0
@@ -932,22 +903,11 @@
         ]
       ]
     },
-    "Avisar no Telegram": {
-      "main": [
-        [
-          {
-            "node": "Responder",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Tem código?": {
       "main": [
         [
           {
-            "node": "Mandar código no Telegram",
+            "node": "Mandar código por e-mail",
             "type": "main",
             "index": 0
           }
@@ -955,17 +915,6 @@
         [
           {
             "node": "Juntar resposta",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Mandar código no Telegram": {
-      "main": [
-        [
-          {
-            "node": "Registrar envio",
             "type": "main",
             "index": 0
           }
@@ -1221,6 +1170,28 @@
         [
           {
             "node": "Tem e-mail para a clínica?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notificar (aviso na Central)": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mandar código por e-mail": {
+      "main": [
+        [
+          {
+            "node": "Registrar envio",
             "type": "main",
             "index": 0
           }

@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04: senha certa, mas o Telegram não aceita o código (antes: psql -f scripts/cenarios/04_central_dados.sql). Esperado: {ok: false, 'Não consegui mandar o código pelo Telegram...'}, o código é cancelado, NENHUMA tentativa errada e um aviso pelo 'Avisar no Telegram'.",
+  "_sobre": "Workflow 04 (DEC-186, sql/083): o Resend falha no e-mail com o código de entrada. O \"Registrar envio\" cancela o código: a página recebe \"Não consegui mandar o código por e-mail\", o código é cancelado, NENHUMA tentativa errada e a Central recebe o aviso (corpo do /notificar). (antes: psql -f scripts/cenarios/04_central_dados.sql)",
   "inicio": "Webhook (central)",
   "itens": [
     {
@@ -18,17 +18,20 @@
       }
     }
   ],
-  "falhar": [
-    "Mandar código no Telegram"
-  ],
   "seguir": true,
   "_depois_sql": "SELECT (SELECT string_agg(evento || coalesce(':' || (detalhe->>'motivo'), ''), ',' ORDER BY id) FROM central_registro WHERE id > 14) AS registro, (SELECT count(*) FROM central_desafios WHERE usado_em IS NULL)::int AS desafios_abertos, (SELECT string_agg(coalesce(motivo_fim, 'aberta'), ',' ORDER BY id) FROM central_sessoes) AS sessoes",
   "_espera": [
-    "⚠️ Central RXSync: o código não saiu pelo Telegram (workflow 04).",
-    "Resposta: {\"ok\":false,\"mensagem\":\"Não consegui mandar o código pelo Telegram. Tente de novo em instantes.\"}",
-    "Banco depois: [{\"registro\":\"codigo_pedido,codigo_nao_enviado\","
+    "Mandar código por e-mail ✗ FALHOU, seguiu",
+    "Não consegui mandar o código por e-mail. Tente de novo em instantes.",
+    "o código de entrada não saiu por e-mail",
+    "Banco depois: [{\"registro\":\"codigo_pedido,codigo_nao_enviado\",\"desafios_abertos\":1"
   ],
   "_nao_espera": [
-    "entrada_errada"
+    "entrada_errada",
+    "\"desafio\":\""
+  ],
+  "mostrar_corpo_http": true,
+  "falhar": [
+    "Mandar código por e-mail"
   ]
 }
