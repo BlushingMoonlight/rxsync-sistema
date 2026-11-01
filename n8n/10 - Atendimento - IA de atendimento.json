@@ -3231,6 +3231,14 @@
       }
     },
     {
+      "id": "68b6e4b8-cfbf-45d5-96e6-3b89eb0aa8c0",
+      "name": "Chamado gravado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1124,
+        1880
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -3254,15 +3262,7 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "id": "68b6e4b8-cfbf-45d5-96e6-3b89eb0aa8c0",
-      "name": "Chamado gravado?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        -1124,
-        1880
-      ]
+      }
     },
     {
       "id": "9a9b8379-a727-4ecd-ab48-5cdd9f269fcf",
