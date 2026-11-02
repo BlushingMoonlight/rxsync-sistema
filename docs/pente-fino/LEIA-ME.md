@@ -1,0 +1,55 @@
+# Pente fino por camada
+
+O pente fino da RXSync feito **uma camada por vez** (onde a peça mora: n8n, banco, interface, textos, GitHub, serviços
+de fora, documentos). Cada arquivo desta pasta é um **prompt completo e independente**: uma conta do Claude Code que nunca
+viu a conversa que o criou consegue fazer a camada inteira só com ele e com os dois repositórios.
+
+- **O que é cada camada e as peças dela:** [`docs/mapa/camadas.md`](../mapa/camadas.md).
+- **De que pacote é cada peça (e o peso):** [`docs/mapa/pacotes.md`](../mapa/pacotes.md).
+- **As regras:** as 4 do topo do `pacotes.md` (só bug, nada novo, não trocar o que funciona, nenhuma Issue), copiadas
+  em cada prompt.
+
+## Para começar (o Jean cola esta frase)
+
+```
+Leia docs/pente-fino/LEIA-ME.md e faça a próxima camada
+```
+
+## Como a conta que executa trabalha
+
+1. Leia este arquivo e veja no **Andamento** a primeira caixa sem marca: essa é a próxima camada.
+2. Abra o arquivo dela e siga do começo ao fim. Ele diz o que ler, o que olhar peça por peça, como provar, como corrigir,
+   o que é decisão do Jean e o que entregar.
+3. Uma camada por vez. Não comece a seguinte sem a anterior ter o PR do relatório aberto.
+4. No PR do relatório, marque a caixa da camada abaixo (de `[ ]` para `[x]`), com a data e o link do relatório.
+5. Antes de mexer em qualquer workflow: peça a cópia nova do n8n (uma linha em `.github/backup-agora`, direto na `main`)
+   e espere o commit `[backup]`.
+6. Se não houver bug, o relatório diz **"sem bug"**. Não invente achado.
+
+## A ordem
+
+Do que segura mais regra para o que descreve as regras. O banco vem primeiro porque é onde fica a regra de dinheiro, de
+agenda, de permissão e de prazo que os workflows e as telas chamam; os documentos, por último, porque são conferidos
+contra o código já revisado.
+
+| Ordem | Camada | Arquivo | Tamanho |
+| --- | --- | --- | --- |
+| 1 | 2 · Banco (Postgres) | [2-banco.md](2-banco.md) | grande |
+| 2 | 1 · n8n | [1-n8n.md](1-n8n.md) | grande |
+| 3 | 4 · Textos que saem para as pessoas | [4-textos.md](4-textos.md) | médio |
+| 4 | 3 · Interface | [3-interface.md](3-interface.md) | grande |
+| 5 | 6 · Serviços de fora | [6-servicos.md](6-servicos.md) | médio (e a lista do Jean) |
+| 6 | 5 · GitHub e automações | [5-github.md](5-github.md) | médio |
+| 7 | 7 · Documentos | [7-documentos.md](7-documentos.md) | médio |
+
+## Andamento
+
+Marque no PR do relatório de cada camada, com a data e o link.
+
+- [ ] 2 · Banco (Postgres)
+- [ ] 1 · n8n
+- [ ] 4 · Textos que saem para as pessoas
+- [ ] 3 · Interface
+- [ ] 6 · Serviços de fora
+- [ ] 5 · GitHub e automações
+- [ ] 7 · Documentos
