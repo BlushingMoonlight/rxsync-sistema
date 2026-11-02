@@ -939,6 +939,19 @@ for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}
   }
   for (const [nome, u] of ultimas) if (u.corpo.includes('›')) avisar(`sql/${u.x} (${nome}, a versão em vigor)`, u.corpo.split('\n').filter(l => !/^\s*--/.test(l)).join('\n'));
 }
+// Método de produto (docs/front/metodo.md, regra 22, P9): as frases fortes que o CFM não deixa dizer não entram em
+// nenhum texto que sai daqui (respostas, e-mails, avisos). "melhor", "garante" e "100%" ficam na lista manual: aqui eles
+// aparecem com sentido legítimo (a pesquisa de satisfação, 100% da franquia, width:100%).
+{
+  const FORTES = /nunca erra|substitui a secret[aá]ria|sem risco de bloqueio|aprovad[oa] pelo CFM|100\s*%\s*(seguro|garantid)/i;
+  const arqs = [...fs.readdirSync('n8n').filter(f => f.endsWith('.json')).map(f => path.join('n8n', f)),
+    ...fs.readdirSync('sql').filter(f => /^\d{3}_.*\.sql$/.test(f) && +f.slice(0, 3) >= 64).map(f => path.join('sql', f))];
+  for (const f of arqs) {
+    const t = fs.readFileSync(f, 'utf8').split('\n').filter(l => !/^\s*--/.test(l)).join('\n');
+    const m = t.match(FORTES);
+    if (m) erro(`${f}: "${m[0]}" (linguagem do CFM, P9; método de produto, regra 22): diga o que a clínica pode fazer, sem prometer`);
+  }
+}
 // Método de produto (docs/front/metodo.md, DEC-192): PR que muda desenho de tela, textos de tela ou e-mail (os documentos
 // do front e do painel, a moldura dos e-mails) precisa da seção "Fluxo e design" preenchida. Só no GitHub (onde há a
 // descrição do PR) e só avisa.

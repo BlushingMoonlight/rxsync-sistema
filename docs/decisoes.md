@@ -4690,6 +4690,12 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
       tamanhos de letra escritos à mão do que os de hoje; o resto da P12 (já era);
   - fica só na lista manual: o fluxo e o lugar natural, a frequência de uso (diário, semanal, raro), o molde e a ordem
     dele, um aviso por vez no primeiro dia, o sentido dos textos e as fotos.
+  - **ampliada na revisão do Jean (02/11/2026):** as regras 14 a 23 do método trazem o que estava só no plano.md (abas só
+    para visões, "‹ Voltar", um assunto por página de ajuste, agrupar por espaço sem cartão dentro de cartão, uma coluna,
+    um jeito de salvar, densidade igual, o site na ordem da P7 com uma chamada só, a linguagem do CFM da P9 e os números,
+    gráficos, estados e movimento da P1). A máquina passa a bloquear as palavras da P9 no site, no painel e na
+    demonstração (`verificar_site.mjs`), as frases fortes da P9 nos workflows e SQL daqui (`verificar.mjs`) e o gráfico
+    de pizza ou rosca no painel e na Central.
 - **Por quê:** pedido do Jean (02/11/2026): o método valendo sempre, para não ser preciso auditar depois. As três últimas
   auditorias acharam os mesmos tipos de erro (botão longe do que afeta, avisos empilhados, nome diferente do botão,
   versão diferente do link, função colada onde coube).
