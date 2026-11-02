@@ -116,6 +116,8 @@ Oct 25, 2026 · @Jean
 
 ## Roteiro para o Claude Code (comece aqui)
 
+**Desde 02/11/2026, toda mudança de tela começa pelo [método de produto](metodo.md) (DEC-192): primeiro o fluxo, depois o design.**
+
 **Para o Jean, o que fazer em cada conversa nova do Claude Code** (conectado aos dois repositórios):
 
 - **Na primeira vez:** anexe este documento (o arquivo `.md` único) e escreva: *"Siga o Roteiro para o Claude Code deste documento."*
