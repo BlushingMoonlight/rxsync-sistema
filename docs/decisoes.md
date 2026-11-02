@@ -4641,8 +4641,13 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     - a 1024 px, "O que o paciente faz aqui" fica ao lado;
     - o tutorial espera o "Entendi";
   - **Google Analytics:**
-    - **Consent Mode básico**: nada carrega antes do "Aceitar", como antes; o consentimento é negado por padrão e liberado
-      pela escolha. A Política não muda;
+    - **Consent Mode básico**: nada carrega antes do "Aceitar", como antes; o consentimento é negado por padrão, e o
+      "Aceitar" libera só o necessário para medir as visitas e as conversões dos anúncios (`analytics_storage`,
+      `ad_storage` e `ad_user_data`). **`ad_personalization` fica sempre negado: sem anúncio personalizado nem
+      remarketing** (revisão do rxsync #110);
+    - o aviso de cookies diz "Usamos cookies do Google Analytics e do Google Ads para medir as visitas e os anúncios, só
+      se você aceitar"; a **Política v21** (vigente em 02/11/2026) cita o Google Ads só para medir os anúncios da RXSync,
+      sem anúncio personalizado (seções 6, 8 e 9), e a origem do anúncio guardada só na aba (seção 9);
     - os eventos recomendados entram junto dos de sempre: `begin_checkout` (ao sair do passo 1 do contratar), `sign_up`
       (teste criado), `purchase` (pagamento confirmado na página) e `generate_lead` só no formulário;
     - **conversão principal do Google Ads: `sign_up`; `purchase` é secundária**;
@@ -4654,7 +4659,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     do site (o `verificar_site.mjs` aceita só a linha do Google); o `sitemap.xml` é enviado ali. O `verificar_site.mjs`
     avisa quando uma página do sitemap muda e o `lastmod` não muda.
 - **Por quê:** decisões do Jean de 01/11/2026 (revisão do relatório dos pedidos, PJ-02 a PJ-44).
-- **Descartado:** Consent Mode avançado (manda sinais de quem recusou e pediria mudar a Política); a tag do Google Ads no
+- **Descartado:** Consent Mode avançado (manda sinais de quem recusou); liberar o `ad_personalization` (remarketing e anúncio personalizado, contra a Política); a tag do Google Ads no
   site (a importação dos eventos-chave do GA4 basta e não muda a CSP); verificação por DNS.
 - **Situação:** vigente.
 - **Código antigo:** —
