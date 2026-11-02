@@ -19,10 +19,13 @@ as 8 funções `demo_*` e a pasta `demo/drandrepontes/` do site.
 | 5 | GitHub e automações | Actions, scripts, verificadores, simulador, modelos | 6 Actions (5 aqui, 1 no site com 3 trabalhos); 19 scripts aqui e 55 no site; 850 cenários e 35 SQL de cenário; 2 modelos de PR e 1 de Issue | `testar_publicacao`, `testar_assinaturas`, `vapid_teste`, `trava_email_teste` |
 | 6 | Serviços de fora e configurações | Evolution, Chatwoot, Asaas (RXSync e o das clínicas), Resend, OpenAI, SerpAPI, Reservio, Google, BrasilAPI, GitHub, servidor (Hostinger e Dokploy), domínio e DNS | 14 serviços; 9 credenciais do n8n pelo nome; os lugares fora do código que guardam o endereço do n8n | nenhum (o simulador finge os serviços); o resto é a lista de conferência do Jean |
 | 7 | Documentos | Termos, Política, mapa, decisões, catálogo, LGPD, inventário e os CLAUDE.md | 8 versões dos Termos; a Política (v21); 19 páginas do mapa; 192 decisões; 10 documentos da LGPD; 4 do front; 13 auditorias | o `verificar.mjs` e o `verificar_site.mjs` conferem caminhos, nomes, versões e números de achado; o resto é leitura |
+| 8 | Limpeza e organização | atravessa as outras: remove o que não tem uso (com prova) e arruma só a superfície (documentos, índices, README, CLAUDE.md, Issues e etiquetas) | nenhuma peça nova; os candidatos estão abaixo e na seção "Peças mortas ou sem uso" do [pacotes.md](pacotes.md) | os testes de todas as camadas, rodados antes e depois de cada remoção |
 
-**Ordem sugerida do pente fino:** 2 Banco → 1 n8n → 4 Textos → 3 Interface → 6 Serviços de fora → 5 GitHub → 7 Documentos.
+**Ordem sugerida do pente fino:** 2 Banco → 1 n8n → 4 Textos → 3 Interface → 6 Serviços de fora → 5 GitHub → 7 Documentos
+→ 8 Limpeza e organização (a última).
 O banco vem primeiro porque é onde fica a regra de dinheiro, de agenda e de prazo que os workflows chamam; os
-documentos vêm por último porque são conferidos contra o código já revisado.
+documentos vêm depois porque são conferidos contra o código já revisado; a limpeza fecha a fila, porque só sai o que as
+outras camadas mostraram que não tem uso.
 
 ## 1. n8n
 
@@ -298,6 +301,22 @@ serviço vira a lista de conferência do prompt da camada 6.
 **Teste:** o `verificar.mjs` confere os caminhos escritos, os números de achado no site público, as DEC citadas; o
 `verificar_site.mjs` confere a versão e a data da Política e dos Termos (`documentos_csp`), os links para os Termos
 vigentes e os caminhos. **Sem teste:** se o que o documento diz é o que o código faz (é a conferência desta camada).
+
+## 8. Limpeza e organização
+
+Não tem peça própria: atravessa as camadas 1 a 7 e só vem depois delas. Remove o que a busca prova que não tem uso e
+arruma a superfície, sem mudar código nem a estrutura. O prompt é o [`docs/pente-fino/8-limpeza.md`](../pente-fino/8-limpeza.md).
+
+| O que olha | Candidatos de hoje (só o fato; a camada confere antes de remover) | Camada de onde vem |
+| --- | --- | --- |
+| Documentos | `docs/mapa/painel.md` (o painel antigo; o de hoje está no `painel-novo.md`) | 7 |
+| Arquivos do site sem link | `assets/favicon-rxsync.png.PNG` (só o app do paciente da demonstração usa; fica enquanto ele usar); fotos de PR que nenhum documento cita | 3 |
+| Scripts e testes | os que nada chama | 5 |
+| Banco | `central_aparelhos`, `central_recuperacao`; `rx_planilha_*`, `rx_central_faceid_*`, `rx_central_aparelho_chave`, `rx_central_totp_*`, `rx_totp_codigo`, `rx_base32`, `rx_central_recuperacao_usar`, `rx_prosp_creditos_mes` (por um SQL novo com `DROP`, nunca apagando dado de cliente) | 2 |
+| Superfície | os índices (`docs/mapa/README.md`, `docs/auditorias/LEIA-ME.md`), links quebrados, os README e CLAUDE.md, as Issues já resolvidas (fechadas com o PR que resolveu; índice da #89) e as etiquetas sem uso | 7 e 5 |
+
+**Nunca sai:** os Termos e a Política antigos, as decisões antigas, os relatórios de auditoria e o projeto do Dr. André
+(DEC-153).
 
 ## Conferência
 
