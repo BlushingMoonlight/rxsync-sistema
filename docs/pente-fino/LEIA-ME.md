@@ -1,8 +1,9 @@
 # Pente fino por camada
 
 O pente fino da RXSync feito **uma camada por vez** (onde a peça mora: n8n, banco, interface, textos, GitHub, serviços
-de fora, documentos). Cada arquivo desta pasta é um **prompt completo e independente**: uma conta do Claude Code que nunca
-viu a conversa que o criou consegue fazer a camada inteira só com ele e com os dois repositórios.
+de fora, documentos; e, por último, a limpeza e a organização). Cada arquivo desta pasta é um **prompt completo e
+independente**: uma conta do Claude Code que nunca viu a conversa que o criou consegue fazer a camada inteira só com ele
+e com os dois repositórios.
 
 - **O que é cada camada e as peças dela:** [`docs/mapa/camadas.md`](../mapa/camadas.md).
 - **De que pacote é cada peça (e o peso):** [`docs/mapa/pacotes.md`](../mapa/pacotes.md).
@@ -30,7 +31,8 @@ Leia docs/pente-fino/LEIA-ME.md e faça a próxima camada
 
 Do que segura mais regra para o que descreve as regras. O banco vem primeiro porque é onde fica a regra de dinheiro, de
 agenda, de permissão e de prazo que os workflows e as telas chamam; os documentos, por último, porque são conferidos
-contra o código já revisado.
+contra o código já revisado. A limpeza e a organização vêm depois de tudo: só sai o que as outras camadas mostraram que
+não tem uso.
 
 | Ordem | Camada | Arquivo | Tamanho |
 | --- | --- | --- | --- |
@@ -41,6 +43,7 @@ contra o código já revisado.
 | 5 | 6 · Serviços de fora | [6-servicos.md](6-servicos.md) | médio (e a lista do Jean) |
 | 6 | 5 · GitHub e automações | [5-github.md](5-github.md) | médio |
 | 7 | 7 · Documentos | [7-documentos.md](7-documentos.md) | médio |
+| 8 | 8 · Limpeza e organização (a última) | [8-limpeza.md](8-limpeza.md) | médio |
 
 ## Andamento
 
@@ -53,3 +56,4 @@ Marque no PR do relatório de cada camada, com a data e o link.
 - [ ] 6 · Serviços de fora
 - [ ] 5 · GitHub e automações
 - [ ] 7 · Documentos
+- [ ] 8 · Limpeza e organização
