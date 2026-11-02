@@ -939,5 +939,22 @@ for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}
   }
   for (const [nome, u] of ultimas) if (u.corpo.includes('›')) avisar(`sql/${u.x} (${nome}, a versão em vigor)`, u.corpo.split('\n').filter(l => !/^\s*--/.test(l)).join('\n'));
 }
+// Método de produto (docs/front/metodo.md, DEC-192): PR que muda desenho de tela, textos de tela ou e-mail (os documentos
+// do front e do painel, a moldura dos e-mails) precisa da seção "Fluxo e design" preenchida. Só no GitHub (onde há a
+// descrição do PR) e só avisa.
+{
+  const ev = process.env.GITHUB_EVENT_PATH && fs.existsSync(process.env.GITHUB_EVENT_PATH) ? JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8')) : null;
+  if (ev && ev.pull_request) {
+    const { execSync } = await import('node:child_process');
+    let mudados = [];
+    try { execSync(`git fetch -q --depth=200 origin ${ev.pull_request.base.ref}`, { stdio: 'ignore', timeout: 60000 });
+      mudados = execSync(`git diff --name-only origin/${ev.pull_request.base.ref}...HEAD`, { stdio: ['ignore', 'pipe', 'ignore'] }).toString().split('\n').filter(Boolean); } catch { /* sem histórico */ }
+    const telas = mudados.filter(f => /^docs\/front\/(?!metodo\.md)|^docs\/mapa\/(painel-novo|central-design)\.md$/.test(f)
+      || (/^sql\/\d{3}_/.test(f) && /rx_email_moldura|rx_central_email\(|rx_painel_email\(/.test(fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '')));
+    const secao = ((ev.pull_request.body || '').split(/^##\s+Fluxo e design\s*$/m)[1] || '').split(/^##\s/m)[0];
+    if (telas.length && !(/\[x\]/i.test(secao) || /não muda (nenhuma )?tela/i.test(secao)))
+      console.log(`::warning title=Método de produto::este PR muda desenho de tela, texto de tela ou e-mail (${telas.slice(0, 5).join(', ')}) e a seção "Fluxo e design" do modelo de PR não está preenchida (marque os itens ou escreva "Não muda tela").`);
+  }
+}
 console.log(erros ? `${erros} problema(s).` : `Tudo certo (${nomes.size} workflows).`);
 process.exit(erros ? 1 : 0);

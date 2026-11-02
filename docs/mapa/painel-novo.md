@@ -663,6 +663,9 @@ com o estado e o atalho.
 
 ## 11. Princípios e regras de design (P1, P2 e P12)
 
+O resumo obrigatório (os 3 passos, as 13 regras, a lista de conferência do PR e os erros que não podem voltar) está no
+[método de produto](../front/metodo.md) (DEC-192); esta seção é o detalhe.
+
 **Os 7 princípios:**
 
 1. Cada tela responde uma pergunta; Hoje responde "está tudo bem e o que eu faço agora?".

@@ -19,7 +19,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-192**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-193**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -227,6 +227,7 @@ correspondente.
 | [DEC-189](#dec-189) | Busca de públicos: paginação pela SerpAPI (`serpapi_pagination.next`), telefone fixo conferido no WhatsApp (até 15 por número por dia) e o modelo "Médicos" | vigente | — |
 | [DEC-190](#dec-190) | Excluir a clínica pela Central (de teste: na hora; de verdade: encerra hoje e os dados saem em 15 dias), marcar como teste só quem nunca pagou, o e-mail de entrada do dono e a origem da campanha | vigente | — |
 | [DEC-191](#dec-191) | A árvore nova da Central (Vendas; barras do iPad e do celular), o tour do painel por tarefa, a demonstração com a faixa branca, o Consent Mode básico, os eventos recomendados (sign_up principal) e a página do anúncio com noindex | vigente | — |
+| [DEC-192](#dec-192) | O método de produto obrigatório (docs/front/metodo.md): primeiro o fluxo, depois o design; o PR mostra a árvore e os toques; o que a máquina confere | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -4665,6 +4666,40 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** [auditoria dos pedidos do Jean](auditorias/2026-11-01-pedidos-do-jean.md).
 - **Mapa:** [central](mapa/central.md), [painel novo](mapa/painel-novo.md), [site](mapa/site.md), [marketing](mapa/marketing.md)
+
+
+### DEC-192
+**O método de produto passa a valer sempre: primeiro o fluxo, depois o design**
+- **Data:** 02/11/2026.
+- **Decisão:**
+  - toda mudança de tela, botão, texto que a pessoa lê, e-mail ou função nova segue o
+    [`docs/front/metodo.md`](front/metodo.md) desde a primeira linha, nos 3 passos e nesta ordem: o fluxo das informações
+    (quem, o quê, em que ordem, o lugar natural, quantos toques), o encaixe (árvore, molde, dicionário) e só então o
+    visual Âncora. É o método da DEC-156 (painel novo, P1 a P13, moldes, manual de montagem e P12), que deixa de ser só
+    do rebranding;
+  - o `metodo.md` é a fonte única: 13 regras numeradas, a lista de conferência de 15 itens e os erros que já aconteceram
+    (das auditorias de 26/10 e de 01/11). O detalhe continua onde está (plano.md, painel-novo.md, central-design.md);
+  - o CLAUDE.md dos dois repositórios abre com o bloco "Método de produto (obrigatório)"; no `rxsync` (público), só as
+    regras de fluxo e de design, com o aviso de onde está o método completo;
+  - o modelo de PR dos dois repositórios ganha a seção "Fluxo e design" com a lista de conferência, ou "Não muda tela";
+  - a máquina confere o que dá:
+    - **avisa:** PR que muda tela sem a seção "Fluxo e design" preenchida (os dois verificadores, lendo a descrição do
+      PR no GitHub); mais de uma ação principal na tela e mais de 3 ações rápidas no item (`painel_alcance.mjs`, que
+      visita todas as telas); as cores e os tamanhos antigos fora dos tokens;
+    - **bloqueia:** caminho escrito que não existe (já era); cor solta nova no painel, nos guias e agora na Central; mais
+      tamanhos de letra escritos à mão do que os de hoje; o resto da P12 (já era);
+  - fica só na lista manual: o fluxo e o lugar natural, a frequência de uso (diário, semanal, raro), o molde e a ordem
+    dele, um aviso por vez no primeiro dia, o sentido dos textos e as fotos.
+- **Por quê:** pedido do Jean (02/11/2026): o método valendo sempre, para não ser preciso auditar depois. As três últimas
+  auditorias acharam os mesmos tipos de erro (botão longe do que afeta, avisos empilhados, nome diferente do botão,
+  versão diferente do link, função colada onde coube).
+- **Descartado:** bloquear já a ação principal única e as 3 ações rápidas (a contagem na tela tem casos que a regra
+  admite; vira bloqueio quando o painel_alcance não tiver mais aviso); bloquear as cores e tamanhos antigos (sair deles
+  pede mudar telas, fora deste PR).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** [auditoria de 26/10](auditorias/2026-10-26-pente-fino-rebranding.md), [fluxo e design de 01/11](auditorias/2026-11-01-fluxo-e-design.md), [pedidos do Jean](auditorias/2026-11-01-pedidos-do-jean.md).
+- **Mapa:** [método](front/metodo.md), [painel novo](mapa/painel-novo.md), [central-design](mapa/central-design.md)
 
 ---
 

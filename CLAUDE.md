@@ -1,5 +1,15 @@
 # Instruções para o Claude neste repositório
 
+## Método de produto (obrigatório)
+
+Antes de qualquer mudança de interface (tela, botão, texto que a pessoa lê, e-mail) ou de função nova, leia o
+[`docs/front/metodo.md`](docs/front/metodo.md) e siga os 3 passos, nesta ordem: o fluxo das informações (quem, o quê,
+em que ordem, onde é o lugar natural, quantos toques), o encaixe (árvore, molde, nomes do dicionário) e só então o
+visual Âncora. **Primeiro o fluxo, depois o design; o PR mostra a árvore e os toques** (seção "Fluxo e design" do
+modelo de PR). DEC-192.
+
+## O resto
+
 - O dono (Jean) trabalha só pelo iPad. Toda entrega é um **pull request** em português, com resumo do que muda e o que conferir. Nunca faça merge nem push direto na `main`, exceto o commit que muda `.github/backup-agora` (pede uma cópia nova do n8n) e os `[backup]` do GitHub Actions.
 - Antes de editar um workflow, peça uma cópia nova do n8n (mude `.github/backup-agora` na `main`) e trabalhe em cima dela.
 - Padrão de nomes (o `verificar.mjs` confere):

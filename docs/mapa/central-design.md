@@ -91,14 +91,14 @@ flowchart TB
 
 | Tamanho | Largura | Navegação | Conteúdo |
 |---|---|---|---|
-| Celular | < 768 px | barra de cima (voltar, título, busca, avisos) e barra de baixo: Hoje, Clientes, Financeiro, Sistema, Mais, com contador | uma coluna; a ficha abre por cima da lista |
-| iPad em pé | 768–1023 px | trilho de 88 px (os mesmos 5 itens) e barra de cima com caminho e busca | uma coluna larga; janelas no centro |
-| iPad deitado | 1024–1439 px | menu lateral de 256 px em grupos (Operação, Análise, Marketing, Administração), recolhível para 76 px | lista + detalhe em Clientes e no Registro |
+| Celular | < 768 px | barra de cima (voltar, título, busca, avisos) e barra de baixo: Hoje, Clientes, Prospecção, Avisos, Mais, com contador (DEC-191) | uma coluna; a ficha abre por cima da lista |
+| iPad em pé | 768–1023 px | trilho de 96 px: Hoje, Clientes, Prospecção, Demonstrações, Avisos, Financeiro e Mais (DEC-191); barra de cima com caminho e busca | uma coluna larga; janelas no centro |
+| iPad deitado | 1024–1439 px | menu lateral de 256 px em grupos (Operação, Vendas, Análise, Sistema; DEC-191), recolhível para 76 px | lista + detalhe em Clientes e no Registro |
 | Computador | ≥ 1440 px | o mesmo menu lateral; ⌘K abre a busca | lista + detalhe, até 1.180 px de conteúdo |
 
-No iPad em pé e no celular, o resto fica em **Mais** (13 linhas: Análise, Marketing, Administração e Conta): Prospecção,
-Demonstrações e Avisos ficam a 2 toques. A árvore nova (o que o Jean usa toda semana na barra, o raro em Mais) está
-proposta na [auditoria dos pedidos do Jean](../auditorias/2026-11-01-pedidos-do-jean.md) (B5, PJ-29 a PJ-32).
+No iPad em pé e no celular, o resto fica em **Mais**, em 3 grupos (Análise, Sistema e Conta); no celular, antes deles,
+o que não cabe na barra (Financeiro e Demonstrações). A árvore completa está em [central.md](central.md), seção
+"Árvore" (DEC-191). Toda mudança aqui segue o [método de produto](../front/metodo.md) (DEC-192).
 
 ```mermaid
 flowchart LR

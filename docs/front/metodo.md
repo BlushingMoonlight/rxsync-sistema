@@ -1,0 +1,126 @@
+# Método de produto da RXSync (obrigatório)
+
+A fonte única do jeito de mudar qualquer tela, botão, texto ou função da RXSync: o painel da clínica, a Central, o site,
+a demonstração e os e-mails. Vale **desde a primeira linha**, para não ser preciso auditar depois (DEC-192, que torna
+obrigatório o método da DEC-156). O detalhe de cada regra fica onde já está bem escrito; aqui fica o resumo e o link.
+
+**Primeiro o fluxo, depois o design. O PR mostra a árvore e os toques.**
+
+## O método em 3 passos, nesta ordem
+
+1. **O fluxo das informações, sem design.** Antes de abrir o código ou pensar em cor:
+   - quem usa (dono, equipe, Jean, paciente, visitante) e o que a pessoa precisa resolver;
+   - em que ordem as informações aparecem (o que precisa de ação vem antes do que é só informação);
+   - onde é o **lugar natural** (a tela em que a pessoa já está quando precisa disso, não onde "coube");
+   - **quantos toques** do início até lá, no celular, e se é coisa de todo dia, de toda semana ou rara.
+   Escreva isso em 3 a 6 linhas no PR. Se a resposta for "num lugar novo", desenhe a árvore antes e depois.
+2. **O encaixe.** Só depois do fluxo:
+   - a **árvore**: em que seção, grupo e nível a tela ou o botão entra ([painel-novo.md](../mapa/painel-novo.md), seções 1
+     e 9; [central.md](../mapa/central.md), seção "Árvore");
+   - o **molde** certo, entre os 8 (A Início, B Lista, C Item, D Índice de ajustes, E Página de ajuste, F Passos,
+     G Relatório, H Folha), com a ordem fixa: onde estou → estado → o que precisa de mim → conteúdo → o resto → perigo
+     no fim ([plano.md](plano.md), "Os 8 moldes de tela");
+   - os **nomes do dicionário** ([painel-novo.md](../mapa/painel-novo.md), seção 2). Nome novo entra no dicionário no
+     mesmo PR;
+   - o **jeito de cada controle** pelo manual de montagem ([painel-novo.md](../mapa/painel-novo.md), seção 7; [plano.md](plano.md),
+     "Manual de montagem").
+3. **Só então o visual Âncora:** tokens, componentes e estados ([painel-novo.md](../mapa/painel-novo.md), seção 11;
+   [plano.md](plano.md), "P12"; [central-design.md](../mapa/central-design.md)).
+
+## As regras
+
+Numeradas para o PR citar ("regra 3"). Onde a regra já está bem escrita, o link manda.
+
+1. **Uma ação principal por tela**, sempre no mesmo lugar do molde (fixa embaixo no celular). O resto é secundário.
+   ([plano.md](plano.md), regras de disposição 6 e P13 regra 1.)
+2. **O que precisa de ação vem antes da informação.** Em Hoje: o que espera a pessoa, depois o dia, os números por
+   último (molde A).
+3. **Um aviso por vez.** Uma faixa de estado no alto, só para o que afeta tudo; aviso do bloco fica no bloco; resultado
+   de ação em mensagem rápida. Nada de empilhar cartões no primeiro dia (manual de montagem, item 12).
+4. **O raro longe do uso diário:** no ⋯ ("Mais") ou no índice de ajustes, perto do que ele afeta; o perigoso no fim e
+   separado, nunca ao lado da ação principal.
+5. **Até 3 ações rápidas** no item (molde C); o resto fica dentro do item.
+6. **No máximo 2 níveis abaixo da seção** até qualquer tela (seção › lista ou índice › item ou página; folha e item
+   aberto ao lado não contam). É a regra dos "3 níveis contando a aba" do [plano.md](plano.md) (P13, regra 4).
+7. **Nada usado toda semana escondido em "Mais".** Se a pessoa usa toda semana, fica na barra, na aba da seção ou a um
+   toque da tela de uso. Exemplos: Prospecção, Demonstrações e Avisos na barra da Central (DEC-191).
+8. **Níveis de confirmação:** 0 com "Desfazer", 1 "Salvar", 2 janela que diz o que acontece, 3 digitar o nome. Nunca
+   o `confirm()` do navegador ([painel-novo.md](../mapa/painel-novo.md), seção 7; Central: DEC-066).
+9. **Caminho escrito existe como toque.** Todo "Agenda › Horários › Feriados" em tela, resposta, e-mail, aviso, Issue ou
+   PR está na `scripts/caminhos_validos.json`; nome de botão vai entre aspas no fim. Mudou um caminho: grave a lista no
+   `rxsync` e copie para cá no mesmo par de PRs (CLAUDE.md, "Caminhos").
+10. **Texto sem jargão.** O nome que a clínica usaria, igual ao botão e ao dicionário; sem nome técnico de campo,
+    workflow ou tabela na tela; singular e plural certos; versão escrita igual à do link.
+11. **P12:** cores e tamanhos **só** do `assets/ancora/tokens.css`; pesos até 600; sem sombra de cartão (só no que
+    flutua) nem degradê; branco predominante, escuro só pela escolha da pessoa; Inter (Figtree só nos títulos do site)
+    ([plano.md](plano.md), "P12").
+12. **Celular 390, iPad 820 e 1024 px sem rolar para o lado** (e 360 px com zoom de 200%); iPad em pé com a barra
+    própria, iPad deitado com o menu lateral.
+13. **Acessibilidade da P1:** contraste de 4,5:1, nada abaixo de 12 px, corpo de 16 px, alvos de 44 px, foco visível,
+    estado com cor, ícone e palavra, "Reduzir movimento" ([painel-novo.md](../mapa/painel-novo.md), seção 11).
+
+## Lista de conferência (todo PR que muda tela preenche)
+
+A mesma lista está na seção "Fluxo e design" do modelo de PR dos dois repositórios. PR que não muda tela escreve
+"Não muda tela".
+
+1. O fluxo em 3 a 6 linhas: quem, o quê, em que ordem, onde é o lugar natural.
+2. A árvore antes e depois (só as linhas que mudam).
+3. Os toques do início até a função nova ou mudada, no celular (meta: até 3; uso diário: 1 ou 2).
+4. O molde usado (A a H) e a ordem dele respeitada.
+5. Uma ação principal por tela; o perigoso no fim.
+6. No máximo 3 ações rápidas no item; o raro no ⋯.
+7. Nada de uso semanal escondido em "Mais"; no máximo 2 níveis abaixo da seção.
+8. Nomes novos no dicionário ([painel-novo.md](../mapa/painel-novo.md), seção 2); o texto usa o nome do botão.
+9. Caminhos escritos conferidos (lista gravada de novo se a árvore mudou, e copiada para cá).
+10. Nível de confirmação de cada ação nova (0 a 3).
+11. Um aviso por vez: o que aparece no primeiro dia, junto, foi olhado.
+12. Cores, tamanhos e pesos só dos tokens (o `verificar_site.mjs` confere).
+13. Fotos a 390, 820 e 1024 px (no PR ou no PR de mapa daqui).
+14. Os testes de tela da área passam; o `painel_alcance.mjs` sem aviso novo de "ações principais" ou "ações rápidas".
+15. O mapa e o catálogo atualizados no par de PRs.
+
+## O que a máquina confere e o que fica na lista
+
+| Regra | Onde | Bloqueia ou avisa |
+| --- | --- | --- |
+| Seção "Fluxo e design" preenchida quando o PR muda tela | `verificar_site.mjs` (arquivos de tela do `rxsync`) e `verificar.mjs` (desenho de tela nos documentos daqui), lendo a descrição do PR no GitHub | avisa (regra nova) |
+| Mais de uma ação principal na tela | `painel_alcance.mjs` (visita todas as telas a 360, 820 e 1280 px e conta os botões principais fora das folhas e janelas) | avisa: há casos que a regra admite (a versão do topo e a fixa embaixo nunca aparecem juntas; uma tela vazia com "Começar" e "Importar") |
+| Mais de 3 ações rápidas no item | `painel_alcance.mjs` (conta os botões em `.rapidas`) | avisa |
+| Caminho escrito que não existe | `verificar_site.mjs` e `verificar.mjs` (já era regra, #219) | bloqueia |
+| Cor fora dos tokens | `verificar_site.mjs`: painel (já era regra), guias (já era regra) e Central (nova) | bloqueia o novo; as 9 cores antigas da Central (6 são as cores das clínicas da demonstração) ficam listadas com aviso |
+| Tamanho de letra fora dos tokens | `verificar_site.mjs` (painel e Central) | bloqueia se o arquivo passar do número de hoje; os 21 antigos ficam com aviso |
+| Pesos, sombra, degradê, letra mínima, escuro pelo aparelho, "Reduzir movimento" | `verificar_site.mjs` (`conferirP12`, já era regra) | bloqueia |
+| Contraste, alvos de 44 px, nada abaixo de 12 px, sem rolar para o lado | `painel_p1.mjs`, `site_celular.mjs` e os testes de tela (já eram regra) | bloqueia |
+
+**Fica só na lista manual, e por quê:**
+- **o fluxo e o lugar natural** (passo 1): é julgamento sobre o trabalho de quem usa; a máquina não sabe se a pessoa
+  procuraria ali;
+- **a árvore antes e depois e os toques**: o `painel_alcance.mjs` mede se tudo é alcançável, mas não sabe se a função
+  é de uso diário, semanal ou rara (regras 4 e 7);
+- **o molde e a ordem do molde**: a ordem é visual (o que vem antes), e as telas misturam blocos condicionais;
+- **um aviso por vez no primeiro dia**: depende do estado da conta; só o teste do primeiro dia com os dados certos mostra;
+- **texto sem jargão e o nome igual ao botão**: os nomes do dicionário mudam de frase para frase; a máquina confere os
+  caminhos, não o sentido;
+- **as fotos**: são para olho humano (hierarquia, peso visual).
+
+## Os erros que já aconteceram e não podem voltar
+
+Das auditorias de [26/10](../auditorias/2026-10-26-pente-fino-rebranding.md),
+[01/11 (fluxo e design)](../auditorias/2026-11-01-fluxo-e-design.md) e
+[01/11 (pedidos do Jean)](../auditorias/2026-11-01-pedidos-do-jean.md):
+
+1. **Botão importante no fim de uma lista longa, ou longe do que ele afeta.** "Mandar alerta de teste" ficou a 17.000 px do topo, no fim de Avisos
+   (FD-23); "Buscar agora" numa aba longe do público que ele busca (PJ-05). Regra 1 e 4: a ação vai no cabeçalho ou no ⋯ do título.
+2. **Avisos empilhados no primeiro dia.** Instalar, conectar, Primeiros passos, tour e aviso de privacidade na mesma tela
+   (FD-01, FD-26, PJ-20, PJ-22). Regra 3.
+3. **Nome no texto diferente do botão.** "Criar a senha" no e-mail e "Primeiro acesso: criar senha" no botão (FD-19);
+   "Isentar a implantação" na janela de "Cancelar a cobrança da implantação" (FD-27); "Acrescentar" e "Adicionar"
+   (FD-15). Regra 10 e o dicionário.
+4. **Versão escrita diferente do link.** "versão 2026-10-v7" com o link para a v8 (FD-18). Regra 10: a versão vem de
+   uma constante só.
+5. **Função colada onde coube.** Recurso novo posto na primeira tela que tinha espaço, longe do lugar natural (a árvore
+   da Central com Prospecção e Demonstrações a 2 toques, PJ-29; seis ações rápidas na consulta, FD-08; a caixa da
+   Implantação completa depois dos aceites, FD-33). Passo 1 do método: primeiro o lugar natural.
+6. **Documento que descreve a tela velha.** O mapa e o CLAUDE.md citando telas e nomes que já tinham mudado (P-01 a
+   P-10). Item 15 da lista: o mapa muda no mesmo par de PRs.
