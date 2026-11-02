@@ -386,7 +386,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 | 7.07 | 20 a 29 Clientes | Seções 2, 3 e 8 | — | — | — | ✅ | — |
 | 7.08 | 30 a 32 Financeiro | Seções 2 e 4 | — | — | — | 🟡 (sandbox) | #66 |
 | 7.09 | 40 a 43 Site | Seção 1 | — | — | — | ✅ | — |
-| 7.10 | 50 Busca de leads | SerpAPI, uma página por rodada, a cada 30 s; só saúde (sem salões, lista fixa) | relógio · `rx_prosp_busca_*` | rotina | — | ⏸️ (sem `prosp_busca`, devolve vazio) | DEC-124, DEC-133 |
+| 7.10 | 50 Busca de leads | SerpAPI, uma página por rodada, a cada 30 s; só saúde (sem salões, lista fixa); segue enquanto a SerpAPI tiver mais páginas (até 6) e o fixo pode entrar para conferir no WhatsApp (até 15 por número por dia; `sql/085`, DEC-189) | relógio · `rx_prosp_busca_*` | rotina | — | ⏸️ (sem `prosp_busca`, devolve vazio) | DEC-124, DEC-133 |
 | 7.11 | 51 Disparo | Uma mensagem por número por rodada; um envio por vez por lead (o incerto não se repete); só saúde | relógio (2 min) · `rx_prosp_lote` | rotina | — | ⏸️ (`prosp_disparo` NAO) | DEC-081, DEC-132, DEC-133 |
 | 7.12 | 52 Respostas e IA | Webhook da Evolution, SAIR (palavra solta ou frase; também depois do prazo), IA (descartada depois do SAIR), clique, simulador | `/prospeccao-whatsapp`, `/prospeccao-clique` | rotina | — | ⏸️ (`prosp_ia` NAO; só o SAIR) | DEC-075, DEC-096, DEC-132 |
 | 7.13 | 53 Rotinas e medição | Clientes, regras, classificação, foto do dia, prazos, sugestões | relógio (15 min, 3h40) | rotina | — | ✅ (roda vazio) | DEC-082, DEC-098, DEC-132 |

@@ -116,7 +116,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "// Só o mínimo de cada negócio (DEC-077). O resto do SerpAPI (fotos, horários, avaliações, links) para aqui.\nconst p = $('Separar página').first().json;\nconst r = $input.first().json || {};\nconst b = r.body || {};\nconst vazio = /hasn.t returned any results|no results/i.test(String(b.error || ''));\nconst falhou = !vazio && (!(r.statusCode >= 200 && r.statusCode < 300) || (!!b.error) || !Array.isArray(b.local_results));\nconst t = (v, max) => (v == null ? '' : String(v)).replace(/\\s+/g, ' ').trim().slice(0, max);\nconst resultados = (Array.isArray(b.local_results) ? b.local_results : []).slice(0, 20).map(x => ({\n  titulo: t(x.title, 120), telefone: t(x.phone, 30), site: t(x.website, 300), nota: typeof x.rating === 'number' ? x.rating : null,\n  avaliacoes: typeof x.reviews === 'number' ? x.reviews : 0, tipo: t(x.type, 80), tipos: Array.isArray(x.types) ? x.types.slice(0, 5).map(y => t(y, 60)) : [],\n  endereco: t(x.address, 200), place_id: t(x.place_id, 200),\n  fechado: !!x.permanently_closed || /closed|fechad/i.test(String(x.open_state || '')) && /permanent|definitiv/i.test(String(x.open_state || '')) }));\nreturn [{ json: { busca_id: p.busca_id, resultados: JSON.stringify(resultados), falhou } }];"
+        "jsCode": "// Só o mínimo de cada negócio (DEC-077). O resto do SerpAPI (fotos, horários, avaliações, links) para aqui.\nconst p = $('Separar página').first().json;\nconst r = $input.first().json || {};\nconst b = r.body || {};\nconst vazio = /hasn.t returned any results|no results/i.test(String(b.error || ''));\nconst falhou = !vazio && (!(r.statusCode >= 200 && r.statusCode < 300) || (!!b.error) || !Array.isArray(b.local_results));\nconst t = (v, max) => (v == null ? '' : String(v)).replace(/\\s+/g, ' ').trim().slice(0, max);\nconst resultados = (Array.isArray(b.local_results) ? b.local_results : []).slice(0, 20).map(x => ({\n  titulo: t(x.title, 120), telefone: t(x.phone, 30), site: t(x.website, 300), nota: typeof x.rating === 'number' ? x.rating : null,\n  avaliacoes: typeof x.reviews === 'number' ? x.reviews : 0, tipo: t(x.type, 80), tipos: Array.isArray(x.types) ? x.types.slice(0, 5).map(y => t(y, 60)) : [],\n  endereco: t(x.address, 200), place_id: t(x.place_id, 200),\n  fechado: !!x.permanently_closed || /closed|fechad/i.test(String(x.open_state || '')) && /permanent|definitiv/i.test(String(x.open_state || '')) }));\n// sql/085 (DEC-189): a SerpAPI diz se há mais páginas (serpapi_pagination.next). Sem o campo na resposta, vai vazio e o\n// banco usa a regra de antes (página cheia = pede a próxima).\nconst pag = b.serpapi_pagination;\nconst tem_mais = pag && typeof pag === 'object' ? (pag.next ? 'true' : 'false') : '';\nreturn [{ json: { busca_id: p.busca_id, resultados: JSON.stringify(resultados), falhou, tem_mais } }];"
       }
     },
     {
@@ -131,9 +131,9 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Filtra, exclui, pontua e grava sem duplicar (sql/032). Só o mínimo chega aqui.\nSELECT rx_prosp_busca_gravar($1::bigint, $2::jsonb, $3::boolean) AS r;",
+        "query": "-- Filtra, exclui, pontua e grava sem duplicar (sql/032). Só o mínimo chega aqui. sql/085 (DEC-189): o 4º valor diz se a\n-- SerpAPI tem mais páginas (vazio = a regra de antes, página cheia).\nSELECT rx_prosp_busca_gravar($1::bigint, $2::jsonb, $3::boolean, NULLIF($4::text, '')::boolean) AS r;",
         "options": {
-          "queryReplacement": "={{ [ $json.busca_id, $json.resultados, $json.falhou ] }}"
+          "queryReplacement": "={{ [ $json.busca_id, $json.resultados, $json.falhou, $json.tem_mais ] }}"
         }
       },
       "credentials": {

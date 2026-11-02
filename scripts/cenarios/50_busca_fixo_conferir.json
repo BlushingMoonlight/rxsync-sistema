@@ -1,0 +1,101 @@
+{
+  "_sobre": "Workflow 50 · busca (sql/085, DEC-189, telefone fixo: conferir) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql -c \"DELETE FROM prosp_leads WHERE id = 'PX-GGGGG'\" -c \"INSERT INTO pedidos_demonstracao (nome, telefone) VALUES ('Teste', '41966665555')\" -c \"INSERT INTO prosp_nao_contatar (resumo, origem) VALUES (rx_prosp_tel_resumo('5541966664444'), 'pediu_na_conversa')\" -c \"ALTER TABLE prosp_versoes DISABLE TRIGGER USER\" -c \"UPDATE prosp_versoes SET config = jsonb_set(config, '{busca,telefone_fixo}', to_jsonb('conferir'::text)) WHERE tipo = 'publico'\" -c \"ALTER TABLE prosp_versoes ENABLE TRIGGER USER\"). O público pede \"conferir no WhatsApp\" para telefone fixo: o fixo entra com o número de 10 dígitos e a origem \"fixo\" (o 51 confere antes de mandar); o resto como no 50_busca_pagina.",
+  "_espera": [
+    "\"novos\":3",
+    "\"fixo_conferir\":1",
+    "Fixo Ltda|554133331111|",
+    "|fixo|",
+    "Clínica Nova|5541988881111|Curitiba|Batel|maps|tirado|PB-0901"
+  ],
+  "_nao_espera": [
+    "\"fixo\":1",
+    "FOTO-QUE-NAO-PODE-FICAR"
+  ],
+  "simular": {
+    "Buscar no Google Maps": [
+      {
+        "statusCode": 200,
+        "body": {
+          "search_metadata": {
+            "status": "Success"
+          },
+          "local_results": [
+            {
+              "title": "Clínica Nova",
+              "phone": "(41) 98888-1111",
+              "rating": 4.7,
+              "reviews": 50,
+              "type": "Dentista",
+              "address": "R. X, 123 - Batel, Curitiba - PR, 80000-000",
+              "place_id": "P1",
+              "thumbnail": "https://lh5.googleusercontent.com/FOTO-QUE-NAO-PODE-FICAR",
+              "gps_coordinates": {
+                "latitude": -25.4,
+                "longitude": -49.2
+              },
+              "operating_hours": {
+                "segunda": "8–18"
+              }
+            },
+            {
+              "title": "Fixo Ltda",
+              "phone": "(41) 3333-1111",
+              "rating": 4.7,
+              "reviews": 50,
+              "type": "Dentista",
+              "place_id": "P2"
+            },
+            {
+              "title": "Fixo com Zap",
+              "phone": "(41) 3333-2222",
+              "website": "https://wa.me/5541977776666",
+              "rating": 4.5,
+              "reviews": 40,
+              "type": "Dentista",
+              "address": "Av. Y, 9 - Centro, Curitiba - PR",
+              "place_id": "P3"
+            },
+            {
+              "title": "Hospital do Dente",
+              "phone": "41 97777-0001",
+              "rating": 4.9,
+              "reviews": 500,
+              "type": "Hospital",
+              "place_id": "P5"
+            },
+            {
+              "title": "Já é Cliente 2",
+              "phone": "41 99999-0009",
+              "rating": 4.9,
+              "reviews": 200,
+              "type": "Dentista",
+              "place_id": "P8"
+            },
+            {
+              "title": "Pediu demonstração",
+              "phone": "41 96666-5555",
+              "rating": 4.9,
+              "reviews": 200,
+              "type": "Dentista",
+              "place_id": "P9"
+            },
+            {
+              "title": "Saiu antes",
+              "phone": "41 96666-4444",
+              "rating": 4.9,
+              "reviews": 200,
+              "type": "Dentista",
+              "place_id": "P10"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "_depois_sql": "SELECT (SELECT contagens FROM prosp_buscas ORDER BY id DESC LIMIT 1) AS contagens, (SELECT situacao FROM prosp_buscas ORDER BY id DESC LIMIT 1) AS situacao, (SELECT string_agg(concat_ws('|', c.nome, c.telefone, c.cidade, c.bairro, c.origem_telefone, CASE WHEN pc.selecionado THEN 'selecionado' ELSE 'tirado' END, pc.publico_id), ' ; ' ORDER BY c.nome) FROM prosp_contatos c JOIN prosp_publico_contatos pc ON pc.contato_id = c.id WHERE pc.busca_id IS NOT NULL) AS novos, (SELECT string_agg(row_to_json(l)::text, '') FROM prosp_leads l) || COALESCE((SELECT string_agg(row_to_json(c)::text, '') FROM prosp_contatos c), '') AS tudo",
+  "inicio": "A cada 30 segundos",
+  "itens": [
+    {}
+  ],
+  "seguir": true
+}
