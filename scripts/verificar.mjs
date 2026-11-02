@@ -459,7 +459,11 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     const viaExtra = new Set([...((no('Executar ação').parameters?.query || '').match(/IN \(([^)]*)\)\s*THEN rx_central_extra\(/) || [])[1]?.matchAll(/'([a-z_]+)'/g) || []].map(m => m[1]));
     const tratadasExtra = new Set([...corpo('rx_central_extra').matchAll(/p_acao\s*=\s*'([a-z_]+)'/g), ...[...corpo('rx_central_extra').matchAll(/p_acao IN \(([^)]*)\)/g)].flatMap(m => [...m[1].matchAll(/'([a-z_]+)'/g)])].map(m => m[1]));
     for (const a of viaExtra) if (!tratadasExtra.has(a)) erro(`${f}: o "Executar ação" manda "${a}" à rx_central_extra, mas ela não a trata`);
-    for (const a of diretas) if (!tratadas.has(a) && !(viaIa.has(a) && tratadasIa.has(a)) && !viaExtra.has(a)) erro(`${f}: a ação "${a}" está no Porteiro, mas a função rx_central não a trata`);
+    // sql/086 (DEC-190): excluir, marcar como teste, o e-mail do dono e a modalidade vão à rx_central_clinicas (que confere a sessão).
+    const viaClinicas = new Set([...((no('Executar ação').parameters?.query || '').match(/IN \(([^)]*)\)\s*THEN rx_central_clinicas\(/) || [])[1]?.matchAll(/'([a-z_]+)'/g) || []].map(m => m[1]));
+    const tratadasClinicas = new Set([...corpo('rx_central_clinicas').matchAll(/p_acao\s*=\s*'([a-z_]+)'/g), ...[...corpo('rx_central_clinicas').matchAll(/p_acao (?:NOT )?IN \(([^)]*)\)/g)].flatMap(m => [...m[1].matchAll(/'([a-z_]+)'/g)])].map(m => m[1]));
+    for (const a of viaClinicas) if (!tratadasClinicas.has(a)) erro(`${f}: o "Executar ação" manda "${a}" à rx_central_clinicas, mas ela não a trata`);
+    for (const a of diretas) if (!tratadas.has(a) && !(viaIa.has(a) && tratadasIa.has(a)) && !viaExtra.has(a) && !viaClinicas.has(a)) erro(`${f}: a ação "${a}" está no Porteiro, mas a função rx_central não a trata`);
     for (const a of mandaCodigo) if (!preparadas.has(a)) erro(`${f}: a ação "${a}" manda código, mas rx_central_preparar não a trata`);
     // Níveis de confirmação (DEC-066, sql/030): toda ação que muda algo tem um nível na rx_central_niveis. Só ficam sem
     // nível as telas (leitura), a entrada e a sessão.

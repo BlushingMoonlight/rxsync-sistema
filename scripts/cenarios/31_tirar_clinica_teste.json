@@ -1,0 +1,20 @@
+{
+  "_sobre": "Workflow 31 (sql/086, DEC-190): depois do apagar_dados, \"Tirar clínica de teste\" tira a linha da clínica de teste (interna = SIM e Dados apagados) e nunca a de verdade. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, status, ativo, interna) VALUES ('CLI-TT', 'tt@clinica.test', 'Dados apagados', 'NAO', 'SIM'), ('CLI-VV', 'vv@clinica.test', 'Dados apagados', 'NAO', '')\")",
+  "inicio": "Tirar clínica de teste",
+  "ate": "Tirar clínica de teste",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "O que fazer?": [
+      {
+        "cliente_id": "CLI-TT"
+      }
+    ]
+  },
+  "_espera": [
+    "\"removidas\":1",
+    "Banco depois: [{\"tt\":0,\"vv\":1}]"
+  ],
+  "_depois_sql": "SELECT (SELECT count(*) FROM cadastro WHERE cliente_id = 'CLI-TT')::int AS tt, (SELECT count(*) FROM cadastro WHERE cliente_id = 'CLI-VV')::int AS vv"
+}

@@ -1,0 +1,50 @@
+{
+ "_sobre": "Workflow 20 (PJ-38, sql/086, DEC-190): o teste grátis vindo do anúncio grava a origem da campanha (minúscula) no cadastro. (antes: psql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('termos', 'v7_ligada_em', jsonb_build_object('em', now() - interval '1 day')) ON CONFLICT (workflow, chave) DO UPDATE SET valor = EXCLUDED.valor\")",
+ "inicio": "Webhook",
+ "itens": [
+  {
+   "body": {
+    "_evento": "aceite",
+    "modalidade": "teste",
+    "email": "campanha-ok@clinica.test",
+    "razao_social": "Clínica Termos",
+    "representante_nome": "Ana Teste",
+    "representante_cpf": "00000000191",
+    "cnpj": "11222333000181",
+    "telefone": "41999990000",
+    "plano": "Essencial",
+    "_ciclo": "mensal",
+    "versao_termos": "2026-10-v7",
+    "aceite_dpa": "SIM",
+    "data_aceite": "2026-10-24T10:00:00Z",
+    "_tempo_preenchimento_s": 120,
+    "_armadilha": "",
+    "origem_clique": "hero",
+    "origem_campanha": "Google / CPC / clinicas-sp"
+   },
+   "headers": {
+    "x-rxsync-origem": "rxsync-site-2026"
+   }
+  }
+ ],
+ "_espera": [
+  "\"origem_campanha\":\"google / cpc / clinicas-sp\""
+ ],
+ "_nao_espera": [
+  "_termos_mudaram"
+ ],
+ "seguir": true,
+ "simular": {
+  "Enviar comprovante": [
+   {
+    "id": "e1"
+   }
+  ],
+  "Notificar (cadastro)": [
+   {
+    "ok": true
+   }
+  ]
+ },
+ "_depois_sql": "SELECT origem_campanha FROM cadastro WHERE email = 'campanha-ok@clinica.test'"
+}
