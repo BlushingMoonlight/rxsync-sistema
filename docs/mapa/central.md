@@ -151,6 +151,17 @@ flowchart LR
   credenciais e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte. (Plano Enterprise e
   `cancelar_em` entraram com a DEC-064 e a DEC-065, com chave própria desligada.)
 
+## Árvore (DEC-191, 02/11/2026)
+
+- **Menu lateral (computador e iPad deitado, a partir de 1024 px):** Operação (Hoje, Clientes, Financeiro, Avisos),
+  Vendas (Prospecção, Demonstrações; antes "Marketing"), Análise (Crescimento, Métricas, Uso e limites, Agregados de
+  pacientes) e Sistema (Saúde do sistema, Segurança, API, Ajustes da Central).
+- **iPad em pé (trilho, 768 a 1023 px):** Hoje, Clientes, Prospecção, Demonstrações, Avisos, Financeiro e Mais.
+- **Celular (barra de baixo, até 767 px):** Hoje, Clientes, Prospecção, Avisos e Mais.
+- **Mais:** no celular, primeiro "Operação e vendas" (Financeiro e Demonstrações); depois Análise, Sistema e Conta
+  (Aparência e Sair). As listas ficam em `central/fonte/03_casca.js` (`SECOES`, `TRILHO` e `BARRA`).
+- **Prospecção:** as abas Início, Públicos, Leads, Conversas, Números e "Mais" (Relatórios, Buscas, Regras, Custos).
+
 ## Ações
 
 Todas: `POST /webhook/central` com `{acao, dados}`; resposta `{ok, ...}`. `ok: false` traz `mensagem`; `sair: true`
@@ -458,7 +469,7 @@ only light` no `tokens.css`).
     servidor citavam grupos do menu como se fossem telas ("Central › Marketing › Demonstrações", "Central › Análise ›
     Crescimento", "Central › Ajustes"); agora citam o toque: Central › Demonstrações, Central › Crescimento, Central ›
     Prospecção (› Leads, › Números) e Central › Ajustes da Central. No celular e no iPad em pé, as seções que não cabem
-    na barra ficam em "Mais" (Central › Mais › Demonstrações). O `verificar.mjs` confere com a lista dos caminhos de
+    na barra ficam em "Mais" (no celular, Central › Mais › Demonstrações; desde a DEC-191, a árvore e as barras estão na seção "Árvore" acima, e o assistente cita os lugares novos, `sql/087`). O `verificar.mjs` confere com a lista dos caminhos de
     toque (`scripts/caminhos_validos.json`, do teste de alcance do `rxsync`, que chega a todas as seções em 360, 820 e
     1280 px).
 
@@ -518,3 +529,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-186](../decisoes.md#dec-186) · Entrada da Central pelo código no e-mail de cadastro; o app autenticador sai (substitui a DEC-180)
 - [DEC-187](../decisoes.md#dec-187) · Depois da auditoria de fluxo e design: "Precisa de você", o painel em 400 KB com a FAQ à parte, sem "Cobrar a Implantação completa", o 02 renomeado
 - [DEC-190](../decisoes.md#dec-190) · Excluir a clínica (de teste: na hora; de verdade: encerra hoje), excluir várias de teste, marcar como teste só quem nunca pagou, o e-mail de entrada do dono e a modalidade da de teste (`rx_central_clinicas`, `sql/086`)
+- [DEC-191](../decisoes.md#dec-191) · A árvore nova: 4 grupos no menu (Operação, Vendas, Análise, Sistema), as barras do iPad em pé e do celular, Mais em 3 grupos; a Prospecção com as abas na ordem do trabalho e "Para começar"
