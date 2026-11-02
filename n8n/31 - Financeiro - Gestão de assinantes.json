@@ -2510,13 +2510,6 @@
       }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "-- sql/086 (DEC-190): depois do apagar_dados, a clínica de teste sai do cadastro. A de verdade nunca sai daqui (o cadastro\n-- fica 5 anos, DEC-168): a função só apaga a linha com interna = SIM e status \"Dados apagados\".\nSELECT rx_clinica_teste_remover($1::text) AS removidas;",
-        "options": {
-          "queryReplacement": "={{ [ $('O que fazer?').item.json.cliente_id ] }}"
-        }
-      },
       "id": "d5c44bc2-7818-44e1-8f52-eb6c8791eafe",
       "name": "Tirar clínica de teste",
       "type": "n8n-nodes-base.postgres",
@@ -2525,6 +2518,13 @@
         3200,
         1552
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- sql/086 (DEC-190): depois do apagar_dados, a clínica de teste sai do cadastro. A de verdade nunca sai daqui (o cadastro\n-- fica 5 anos, DEC-168): a função só apaga a linha com interna = SIM e status \"Dados apagados\".\nSELECT rx_clinica_teste_remover($1::text) AS removidas;",
+        "options": {
+          "queryReplacement": "={{ [ $('O que fazer?').item.json.cliente_id ] }}"
+        }
+      },
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
