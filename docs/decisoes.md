@@ -19,7 +19,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-191**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-192**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -213,7 +213,7 @@ correspondente.
 | [DEC-175](#dec-175) | O nome civil do CNPJ (MEI) sai do site; fica "RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78" (risco do Decreto 7.962/2013 aceito) | vigente | — |
 | [DEC-176](#dec-176) | Grupos, status e canais do WhatsApp nunca são atendidos: na conexão (Evolution) e no atendimento (10 e 52) | vigente | #224 |
 | [DEC-177](#dec-177) | Onboarding em listas (tipos com duração e valor, formas de pagamento, convênios); o painel fica pronto no fim do onboarding; médicos e tipos criados no Gestão e no teste | vigente | #225 |
-| [DEC-178](#dec-178) | Tour guiado do painel por pessoa (guardado no servidor) e arquivos à parte no painel (tour, app e service worker) em vez de subir o limite de 400 KB | vigente | #225 |
+| [DEC-178](#dec-178) | Tour guiado do painel por pessoa (guardado no servidor) e arquivos à parte no painel (tour, app e service worker) em vez de subir o limite de 400 KB | vigente (as paradas do tour: substituídas por DEC-191) | #225 |
 | [DEC-179](#dec-179) | Central de avisos com o texto (90 dias), e-mail dos urgentes e categorias que nunca vão ao Telegram (entradas, falhas, Precisam de você); substitui a DEC-055 | vigente | #225 |
 | [DEC-180](#dec-180) | Entrada da Central pelo app autenticador (TOTP no banco, app Senhas do iPad) e 10 códigos de recuperação; o código pelo Telegram só até a ativação; substitui a DEC-062 | substituída por DEC-186 | #225 |
 | [DEC-181](#dec-181) | Notificações no aparelho sem conteúdo (VAPID em JavaScript puro no 02, sem Web Crypto): Central (assuntos escolhidos) e painel (só "Precisam de você") | vigente | #225 |
@@ -226,6 +226,7 @@ correspondente.
 | [DEC-188](#dec-188) | Pix fora do Asaas: `cobranca_inicio` (primeiro vencimento combinado), `implantacao_paga_em`, `asaas_sem_avisos` no 30; a clínica da Dra. Regina Biasoli; a receita mensal conta quem já pagou em implantação (muda a DEC-146) | vigente | — |
 | [DEC-189](#dec-189) | Busca de públicos: paginação pela SerpAPI (`serpapi_pagination.next`), telefone fixo conferido no WhatsApp (até 15 por número por dia) e o modelo "Médicos" | vigente | — |
 | [DEC-190](#dec-190) | Excluir a clínica pela Central (de teste: na hora; de verdade: encerra hoje e os dados saem em 15 dias), marcar como teste só quem nunca pagou, o e-mail de entrada do dono e a origem da campanha | vigente | — |
+| [DEC-191](#dec-191) | A árvore nova da Central (Vendas; barras do iPad e do celular), o tour do painel por tarefa, a demonstração com a faixa branca, o Consent Mode básico, os eventos recomendados (sign_up principal) e a página do anúncio com noindex | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -4613,6 +4614,52 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** [auditoria dos pedidos do Jean](auditorias/2026-11-01-pedidos-do-jean.md).
 - **Mapa:** [central](mapa/central.md), [clientes](mapa/clientes.md)
+
+
+### DEC-191
+**A árvore nova da Central, o tour por tarefa, o Consent Mode básico e a página do anúncio**
+- **Data:** 02/11/2026.
+- **Decisão:**
+  - **Central (árvore):**
+    - o menu lateral tem 4 grupos, na ordem do trabalho: Operação (Hoje, Clientes, Financeiro, Avisos), **Vendas**
+      (Prospecção, Demonstrações; antes "Marketing"), Análise (Crescimento, Métricas, Uso e limites, Agregados) e Sistema
+      (Saúde do sistema, Segurança, API, Ajustes);
+    - no iPad em pé: Hoje, Clientes, Prospecção, Demonstrações, Avisos, Financeiro e Mais;
+    - no celular: Hoje, Clientes, Prospecção, Avisos e Mais. Saúde do sistema sai da barra (o Hoje já aponta as falhas);
+    - Mais tem 3 grupos (Análise, Sistema e Conta) e, no celular, o que não cabe na barra (Financeiro e Demonstrações);
+    - na Prospecção: as abas Início, Públicos, Leads, Conversas, Números e "Mais" (Relatórios, Buscas, Regras, Custos),
+      "Para começar" com os interruptores, "Criar demonstração" no lead e "Ligar os links" no aviso das demonstrações;
+    - o assistente da Central cita os lugares da árvore nova (`sql/087`), tirados da lista dos caminhos de toque;
+  - **o tour do painel ensina o trabalho, não a tela:** 9 paradas na ordem do primeiro dia, ligadas aos "Primeiros
+    passos" (Hoje, WhatsApp da clínica, o "oi" de teste, Horários de atendimento, Mensagens automáticas, "O que ela sabe",
+    "Precisa de você", Agenda e Equipe). Saem as paradas que repetiam o nome do botão. Substitui em parte a DEC-178 (o
+    estado por pessoa no servidor e o cartão no canto continuam);
+  - **demonstração por link:**
+    - a faixa de cima é branca (escuro só pela escolha da pessoa);
+    - o aviso de privacidade vira uma faixa no rodapé que reserva o espaço;
+    - o celular na tela tem 430 px, e a barra de baixo não cobre os cartões;
+    - a 1024 px, "O que o paciente faz aqui" fica ao lado;
+    - o tutorial espera o "Entendi";
+  - **Google Analytics:**
+    - **Consent Mode básico**: nada carrega antes do "Aceitar", como antes; o consentimento é negado por padrão e liberado
+      pela escolha. A Política não muda;
+    - os eventos recomendados entram junto dos de sempre: `begin_checkout` (ao sair do passo 1 do contratar), `sign_up`
+      (teste criado), `purchase` (pagamento confirmado na página) e `generate_lead` só no formulário;
+    - **conversão principal do Google Ads: `sign_up`; `purchase` é secundária**;
+    - o gclid e as UTMs de chegada ficam na aba e vão na primeira página vista depois do "Aceitar"; ao cadastro vai só a
+      origem curta (`origem_campanha`, DEC-190);
+  - **a página do anúncio** `/assistente-whatsapp-clinica/`: uma chamada só ("Testar 7 dias grátis, sem cartão"), 3 provas,
+    as Dúvidas e "Ver os planos", com **noindex** e fora do sitemap;
+  - **Search Console sem DNS:** propriedade "Prefixo do URL" `https://rxsync.com.br/`, verificada pelo arquivo HTML na raiz
+    do site (o `verificar_site.mjs` aceita só a linha do Google); o `sitemap.xml` é enviado ali. O `verificar_site.mjs`
+    avisa quando uma página do sitemap muda e o `lastmod` não muda.
+- **Por quê:** decisões do Jean de 01/11/2026 (revisão do relatório dos pedidos, PJ-02 a PJ-44).
+- **Descartado:** Consent Mode avançado (manda sinais de quem recusou e pediria mudar a Política); a tag do Google Ads no
+  site (a importação dos eventos-chave do GA4 basta e não muda a CSP); verificação por DNS.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** [auditoria dos pedidos do Jean](auditorias/2026-11-01-pedidos-do-jean.md).
+- **Mapa:** [central](mapa/central.md), [painel novo](mapa/painel-novo.md), [site](mapa/site.md), [marketing](mapa/marketing.md)
 
 ---
 

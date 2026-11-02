@@ -143,7 +143,7 @@ flowchart LR
 - o zoom só vale com coordenadas preenchidas (sem elas, o `ll` vai vazio e o lugar vai no `q`);
 - os filtros padrão do público (`rx_prosp_padrao('publico')`) descartam telefone fixo (a não ser com `wa.me` no site),
   sem nota, nota fora de 4,0 a 5,0 e menos de 10 avaliações, entre outros. O descartado só é contado; a contagem de
-  cada busca aparece em Prospecção › Buscas;
+  cada busca aparece em Prospecção › Mais › Buscas (desde a DEC-191);
 - **telefone fixo "conferir no WhatsApp"** (`busca.telefone_fixo`, DEC-189): o fixo entra com o número de 10 dígitos e a
   origem `fixo` (conta `fixo_conferir`); o 51 confere o WhatsApp antes da primeira mensagem, como faz com todos (sem
   WhatsApp = nada sai, "sem WhatsApp"). Devagar: no máximo **15 fixos por número de prospecção por dia**
@@ -449,3 +449,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-167](../decisoes.md#dec-167) · Jurídico sem advogado: cada ponto pelo caminho mais cuidadoso que o código já cumpre
 - [DEC-176](../decisoes.md#dec-176) · As instâncias `prospec-` nascem ignorando grupos (54) e o 52 descarta mensagem de grupo, status e canal no "Reduzir evento"
 - [DEC-189](../decisoes.md#dec-189) · Busca de públicos: paginação pela SerpAPI, telefone fixo conferido no WhatsApp (até 15 por número por dia) e o modelo "Médicos"
+- [DEC-191](../decisoes.md#dec-191) · A Prospecção na Central: as abas na ordem do trabalho, "Para começar" com os interruptores, "Buscar de novo" no topo do público, "por que caiu" nas buscas, "Criar demonstração" no lead e "Ligar os links" em Demonstrações
