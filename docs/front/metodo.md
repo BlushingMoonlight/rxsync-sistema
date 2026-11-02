@@ -58,6 +58,33 @@ Numeradas para o PR citar ("regra 3"). Onde a regra já está bem escrita, o lin
     própria, iPad deitado com o menu lateral.
 13. **Acessibilidade da P1:** contraste de 4,5:1, nada abaixo de 12 px, corpo de 16 px, alvos de 44 px, foco visível,
     estado com cor, ícone e palavra, "Reduzir movimento" ([painel-novo.md](../mapa/painel-novo.md), seção 11).
+14. **Abas só para visões do mesmo conteúdo** (Dia, Semana; Todos, Não contatar), nunca para assuntos diferentes;
+    assunto diferente é linha num índice ou página própria ([plano.md](plano.md), regras de disposição 5).
+15. **Sempre um "‹ Voltar" visível fora do primeiro nível**, para a tela de cima, sem depender do botão do navegador
+    ([plano.md](plano.md), regras de disposição 4 e 15; P13 regra 10).
+16. **Página de ajuste com um assunto só** e até cerca de 2 telas de rolagem no celular; passou disso, vira índice e
+    páginas (molde D e E; [plano.md](plano.md), regras de disposição 9; manual de montagem 5).
+17. **Agrupar primeiro por espaço;** cartão só quando o espaço não basta, e **nunca cartão dentro de cartão**
+    ([plano.md](plano.md), P13 regras 2 e 3; disposição 11).
+18. **Formulário em uma coluna;** só fica na mesma linha o que é parte de uma coisa só, como DDD e telefone
+    ([plano.md](plano.md), P13 regra 8; disposição 12).
+19. **Um jeito de salvar por seção:** a chave salva na hora, o campo salva ao sair; nunca os dois com um botão "Salvar"
+    na mesma seção ([plano.md](plano.md), P13 regra 6; manual de montagem 3; disposição 14).
+20. **Densidade igual dentro da mesma tela** (a mesma altura de linha e o mesmo espaço entre blocos)
+    ([plano.md](plano.md), P13 regra 9; disposição 13).
+21. **O site não usa os moldes:** segue a ordem de página de venda da P7 (promessa, prova, como funciona, preço,
+    perguntas, chamada final), com **uma chamada só por página** e cada seção com um título que diz a conclusão
+    ([plano.md](plano.md), "P7 · Landing page e planos" e a nota "Site" dos moldes).
+22. **Linguagem do CFM (P9) em todo texto do site, do painel, da demonstração e dos e-mails:** nada de "melhor",
+    "garante", "100%", "nunca erra", "substitui a secretária", "sem risco de bloqueio", "aprovado pelo CFM" nem promessa
+    de resultado ("reduz X% das faltas"); diga o que a clínica pode fazer. Os Termos e a Política ficam de fora (o texto
+    jurídico usa "não garante" e "melhores esforços") ([plano.md](plano.md), "P9 · CFM e LGPD aplicadas ao produto" e
+    "Nunca prometer", na P6).
+23. **P1, os números e o movimento:** números tabulares (largura fixa) e alinhados em horários, valores e indicadores;
+    gráficos de barra ou linha, **nunca pizza** nem rosca; estado sempre com cor, ícone e palavra (nunca só cor);
+    animação curta, de 200 a 300 ms no celular, desligada com "Reduzir movimento". A P12, mais nova, fixou 150 a 250 ms
+    para o painel (o "Salvo" até 500 ms); na dúvida vale a P12, e nada passa de 300 ms ([plano.md](plano.md), P1 itens 4,
+    6 e 7; P12 "Movimento").
 
 ## Lista de conferência (todo PR que muda tela preenche)
 
@@ -79,6 +106,13 @@ A mesma lista está na seção "Fluxo e design" do modelo de PR dos dois reposit
 13. Fotos a 390, 820 e 1024 px (no PR ou no PR de mapa daqui).
 14. Os testes de tela da área passam; o `painel_alcance.mjs` sem aviso novo de "ações principais" ou "ações rápidas".
 15. O mapa e o catálogo atualizados no par de PRs.
+16. Abas só para visões do mesmo conteúdo; "‹ Voltar" visível fora do primeiro nível.
+17. Página de ajuste com um assunto só e até cerca de 2 telas de rolagem no celular.
+18. Agrupado por espaço; nenhum cartão dentro de cartão; densidade igual na tela.
+19. Formulário em uma coluna; um jeito de salvar por seção.
+20. Site: a ordem da P7 e uma chamada só por página.
+21. Texto na linguagem do CFM (sem "melhor", "garante", "100%" nem promessa de resultado).
+22. Números tabulares; gráfico de barra ou linha; estado com cor, ícone e palavra; animação até 300 ms.
 
 ## O que a máquina confere e o que fica na lista
 
@@ -92,6 +126,9 @@ A mesma lista está na seção "Fluxo e design" do modelo de PR dos dois reposit
 | Tamanho de letra fora dos tokens | `verificar_site.mjs` (painel e Central) | bloqueia se o arquivo passar do número de hoje; os 21 antigos ficam com aviso |
 | Pesos, sombra, degradê, letra mínima, escuro pelo aparelho, "Reduzir movimento" | `verificar_site.mjs` (`conferirP12`, já era regra) | bloqueia |
 | Contraste, alvos de 44 px, nada abaixo de 12 px, sem rolar para o lado | `painel_p1.mjs`, `site_celular.mjs` e os testes de tela (já eram regra) | bloqueia |
+| Linguagem do CFM: "melhor", "garante", "100%", "nunca erra", "substitui a secretária", "sem risco de bloqueio", "aprovado pelo CFM" | `verificar_site.mjs`: o texto visível das páginas de venda e de cadastro do site, os textos do painel e da demonstração (os guias já eram conferidos); `verificar.mjs`: as frases fortes ("nunca erra", "substitui a secretária", "sem risco de bloqueio", "aprovado pelo CFM") nos workflows e nos SQL | bloqueia (no site, uma lista curta de exceções conferidas, como o "Qual fica melhor?" da conversa de exemplo) |
+| Gráfico de pizza ou rosca | `verificar_site.mjs` (painel e Central) | bloqueia |
+| Números tabulares e animação até 300 ms | `verificar_site.mjs` (`conferirP12`, já era regra) | bloqueia |
 
 **Fica só na lista manual, e por quê:**
 - **o fluxo e o lugar natural** (passo 1): é julgamento sobre o trabalho de quem usa; a máquina não sabe se a pessoa
@@ -103,6 +140,14 @@ A mesma lista está na seção "Fluxo e design" do modelo de PR dos dois reposit
 - **texto sem jargão e o nome igual ao botão**: os nomes do dicionário mudam de frase para frase; a máquina confere os
   caminhos, não o sentido;
 - **as fotos**: são para olho humano (hierarquia, peso visual).
+- **abas só para visões, "‹ Voltar" e um assunto por página**: o `painel_alcance.mjs` já confere o voltar das telas de
+  segundo nível; se uma aba é "visão" ou "assunto" é julgamento;
+- **cartão dentro de cartão, uma coluna, densidade e um jeito de salvar**: dependem de como os blocos ficam na tela,
+  e as telas montam blocos conforme o estado; vão nas fotos e na lista;
+- **a ordem da P7 e uma chamada por página no site**: a ordem é de conteúdo; a chamada repetida no fim é a mesma;
+- **"melhor", "garante" e "100%" nos e-mails e nas respostas do servidor**: aparecem com sentido legítimo ("o que
+  poderia ter sido melhor" na pesquisa, "100%" da franquia, `width:100%` no HTML), então lá só as frases fortes
+  bloqueiam e o resto fica na lista.
 
 ## Os erros que já aconteceram e não podem voltar
 
