@@ -65,6 +65,7 @@ stateDiagram-v2
 | Ativo ou Suspenso | Cancelado | 31: no dia de `cancelar_em` (preenchido pela confirmação da exclusão da conta, DEC-114, ou à mão, inclusive depois de 30 dias de atraso) cancela a assinatura no Asaas, desconecta o WhatsApp e limpa os tokens. |
 | Pago, Aguardando dados ou Em implantação (contratado, sem go-live) | Cancelado | Desde o `sql/051` (DEC-114): a confirmação da exclusão grava `cancelar_em` = hoje e `ativo = 'NAO'` e põe o cancelamento da assinatura na fila do Asaas (o 31 faz em até 15 minutos); o 31 conclui na rodada das 8h10. |
 | Ativo (teste) | Teste encerrado | Desde o `sql/051` (DEC-114): a confirmação da exclusão encerra o teste no mesmo dia (`trial_fim` = hoje, `ativo = 'NAO'`), com o pagamento do teste em aberto na fila do Asaas; o 25 apaga os dados 15 dias depois. |
+| Clínica de teste (interna) | Excluir agora → (linha apagada) | Desde o `sql/086` (DEC-190): Central › a clínica › Ações › "Excluir a clínica" apaga na hora o que é do banco; o 31, às 8h10, apaga a instância e o Chatwoot pelo caminho do "apagar_dados" e tira a linha do cadastro ("Tirar clínica de teste", `rx_clinica_teste_remover`). A clínica de verdade nunca sai do cadastro: o mesmo botão grava `cancelar_em` = hoje. |
 | Teste encerrado / Cancelado / cadastro parado (Em teste, Aguardando dados ou Em implantação) | Dados apagados | 25 (teste encerrado há 15 dias, ou cadastro em teste parado 30 dias depois do aceite sem conectar o WhatsApp) e 31 (15 dias depois do cancelamento): aviso no Telegram, depois apagam Asaas, instância, caixas do Chatwoot e todos os dados (`rx_clinica_apagar`). O `cadastro` fica. |
 
 ## 20 a 23: do site ao WhatsApp no ar
@@ -284,3 +285,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-178](../decisoes.md#dec-178) · Tour do painel por pessoa no servidor e arquivos à parte no painel
 - [DEC-182](../decisoes.md#dec-182) · O 20 grava `implantacao_completa` e só põe `valor_setup` com a caixa marcada (a página antiga continua como era); responde a chave de uso único da página de contratação (`rx_contratacao_chave_nova`)
 - [DEC-183](../decisoes.md#dec-183) · O 20 grava o consentimento dos e-mails de novidades (`aceite_novidades`, quando e o texto)
+- [DEC-190](../decisoes.md#dec-190) · O 31 apaga a clínica de teste excluída pela Central ("Excluir agora") e tira a linha; o 20 grava a origem da campanha (`origem_campanha`)

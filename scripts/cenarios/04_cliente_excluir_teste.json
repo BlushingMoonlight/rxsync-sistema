@@ -1,0 +1,31 @@
+{
+  "_sobre": "Workflow 04 (sql/086, DEC-190): \"Excluir a clínica\" numa clínica de teste passa pelo Porteiro e vai à rx_central_clinicas: apaga na hora e marca \"Excluir agora\" (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -c \"UPDATE cadastro SET interna = 'SIM' WHERE cliente_id = 'CLI-TESTE-GES'; UPDATE central_config SET valor = 'SIM' WHERE chave = 'editar_situacao'\").",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "cliente_excluir",
+        "dados": {
+          "cliente_id": "CLI-TESTE-GES",
+          "confirmacao": "CONFIRMAR",
+          "confirmacao_nome": "Clínica Teste Gestão"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true,
+  "_espera": [
+    "\"excluida\":true",
+    "8h10",
+    "Banco depois: [{\"status\":\"Excluir agora\"}]"
+  ],
+  "_depois_sql": "SELECT status FROM cadastro WHERE cliente_id = 'CLI-TESTE-GES'",
+  "mostrar_corpo_http": true
+}

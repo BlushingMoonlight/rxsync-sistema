@@ -19,7 +19,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-190**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-191**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -225,6 +225,7 @@ correspondente.
 | [DEC-187](#dec-187) | Depois da auditoria de fluxo e design: "Precisa de você" em tudo o que se vê; o painel fica em 400 KB e a FAQ vai para um arquivo à parte; "Cobrar a Implantação completa" sai do plano; o workflow 02 passa a se chamar "02 - Sistema - Avisos" | vigente | auditoria de 01/11/2026 |
 | [DEC-188](#dec-188) | Pix fora do Asaas: `cobranca_inicio` (primeiro vencimento combinado), `implantacao_paga_em`, `asaas_sem_avisos` no 30; a clínica da Dra. Regina Biasoli; a receita mensal conta quem já pagou em implantação (muda a DEC-146) | vigente | — |
 | [DEC-189](#dec-189) | Busca de públicos: paginação pela SerpAPI (`serpapi_pagination.next`), telefone fixo conferido no WhatsApp (até 15 por número por dia) e o modelo "Médicos" | vigente | — |
+| [DEC-190](#dec-190) | Excluir a clínica pela Central (de teste: na hora; de verdade: encerra hoje e os dados saem em 15 dias), marcar como teste só quem nunca pagou, o e-mail de entrada do dono e a origem da campanha | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -4583,6 +4584,35 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** [auditoria dos pedidos do Jean](auditorias/2026-11-01-pedidos-do-jean.md).
 - **Mapa:** [marketing](mapa/marketing.md)
+
+
+### DEC-190
+**Excluir e marcar clínicas pela Central, o e-mail de entrada do dono e a origem da campanha**
+- **Data:** 01/11/2026.
+- **Decisão:**
+  - **Excluir a clínica** (Ações, nível 3, o nome da clínica):
+    - **clínica de teste** (`interna = SIM`): apaga na hora o que é do banco (`rx_clinica_apagar`, a FAQ do onboarding, a
+      conta do painel, a foto e os pedidos ao Asaas) e marca o cadastro como "Excluir agora". O workflow 31, na rodada das
+      8h10, apaga a instância da Evolution e o Chatwoot pelo mesmo caminho do "apagar_dados" e tira a linha do cadastro.
+      O cliente do Asaas (sandbox), se houver, sai pela fila da Central;
+    - **clínica de verdade**: **não há "apagar na hora"**. O botão encerra o contrato hoje (`cancelar_em` = hoje, o 31
+      executa) e os dados de atendimento saem 15 dias depois (cláusula 19.3). O cadastro e o aceite ficam 5 anos
+      (DEC-168). O pedido do titular continua com a exclusão do painel (DEC-114);
+  - **várias de uma vez**: só clínicas de teste, até 50, digitando "EXCLUIR" e o número de clínicas;
+  - **"É uma clínica de teste"** (nível 3): só para quem **nunca pagou** (sem "Último pagamento", sem pagamento fora do
+    Asaas, sem cobrança paga na foto e sem "recebido em dinheiro"). Ela sai dos números e passa a poder ser excluída na hora;
+  - **o e-mail de entrada do dono** muda pela Central (nível 3): as sessões e os aparelhos lembrados saem; o aviso vai ao
+    e-mail antigo e, em cópia, ao novo. A **modalidade** (teste ou contratado) só muda na clínica de teste (nível 1). O
+    `cliente_id` continua sem edição;
+  - **origem da campanha** (`cadastro.origem_campanha`): o workflow 20 grava "utm_source / utm_medium / utm_campaign" (ou
+    "google / cpc" com o gclid), em minúsculas e até 120 letras; nunca o gclid nem o endereço.
+- **Por quê:** decisão do Jean (01/11/2026, pedidos do Jean, PJ-24 a PJ-28 e PJ-38).
+- **Descartado:** apagar na hora a clínica de verdade (LGPD e Termos pedem os 15 dias e a guarda de 5 anos); marcar como
+  teste quem já pagou (tiraria receita dos números).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** [auditoria dos pedidos do Jean](auditorias/2026-11-01-pedidos-do-jean.md).
+- **Mapa:** [central](mapa/central.md), [clientes](mapa/clientes.md)
 
 ---
 

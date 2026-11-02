@@ -310,6 +310,10 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 6.33 | Links: como entrar (2), encerrar acessos (3), link da conexão (2) | E-mail ao e-mail do cadastro | `link_painel_reenviar`, `link_painel_novo`, `link_conectar_reenviar` | Jean | — | ✅ (`editar_links`) | DEC-094, DEC-097 |
 | 6.34 | Reenviar onboarding (2) | Volta a clínica ao estado do 20 ou 30 | `reenviar_onboarding` | Jean | — | ✅ (`editar_onboarding`) | DEC-053 |
 | 6.35 | Clínica de teste da cobrança (3; limpar 2) | Para o teste no sandbox | `cobranca_teste_definir` | Jean | — | ✅ | DEC-064 |
+| 6.69 | Excluir a clínica (3) | **Clientes › a clínica › Ações › "Excluir a clínica".** De teste: apaga na hora (o WhatsApp e o Chatwoot às 8h10). De verdade: encerra hoje e os dados saem em 15 dias | `cliente_excluir` · `rx_central_clinicas`, 31 | Jean | — | ✅ (servidor; a tela no PR 4) | DEC-190 |
+| 6.70 | Excluir várias clínicas de teste (3) | Só no filtro das de teste; "EXCLUIR" e o número | `cliente_excluir_lote` | Jean | — | ✅ (servidor; a tela no PR 4) | DEC-190 |
+| 6.71 | Marcar como clínica de teste (3) | Só quem nunca pagou; sai dos números | `cliente_marcar_teste` | Jean | — | ✅ (servidor; a tela no PR 4) | DEC-190 |
+| 6.72 | E-mail de entrada do dono e modalidade da clínica de teste | E-mail: nível 3, aviso ao antigo e ao novo. Modalidade: só na de teste | `cliente_editar_login`, `cliente_editar_modalidade` | Jean | — | ✅ (servidor; a tela no PR 4) | DEC-190 |
 | 6.36 | Chaves da API: criar (2), revogar (3), limites (1) | A chave aparece uma vez | `chave_api_*` | Jean | Enterprise | ⏸️ (`editar_chaves_api`) | DEC-031 |
 | 6.37 | Destino dos avisos de eventos: definir e desligar (2) | O segredo aparece uma vez | `aviso_destino_*` | Jean | Enterprise | ⏸️ (`editar_avisos_eventos`) | DEC-032 |
 | 6.38 | Desfazer (2) | Limites, chave criada, edições e liberações (não desfaz o Asaas) | `desfazer` | Jean | — | ✅ | DEC-066 · central.md ponto 13 |
@@ -680,3 +684,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-169](../decisoes.md#dec-169) · Promessas de segurança (#101): TLS e OpenAI com prova; termo de confidencialidade pronto; a #101 fecha
 - [DEC-170](../decisoes.md#dec-170) · Desmarcar "vista" e desfazer o cancelamento pelo painel, só com o horário livre e no futuro; nenhuma mensagem ao paciente
 - [DEC-171](../decisoes.md#dec-171) · "Atendendo só no teste" ao abrir o painel e "Precisam de você" em Hoje (pedido de pessoa e urgência), com prazo de 30 dias
+- [DEC-190](../decisoes.md#dec-190) · Excluir e marcar clínicas pela Central, o e-mail de entrada do dono e a origem da campanha

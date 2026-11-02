@@ -1,0 +1,45 @@
+{
+  "_sobre": "Workflow 31 (sql/086, DEC-190): a Central excluiu uma clínica de teste (interna = SIM, status \"Excluir agora\"). Esperado: apagar_dados na mesma rodada (Evolution e Chatwoot), sem esperar os 15 dias e sem cancelar no Asaas; ela não conta no resumo.",
+  "inicio": "Decidir",
+  "ate": "Decidir",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Config": [
+      {
+        "api": "https://api-sandbox.asaas.com/v3"
+      }
+    ],
+    "Cobranças vencidas": [
+      {
+        "data": [],
+        "hasMore": false
+      }
+    ],
+    "Ler cadastros": [
+      {
+        "cliente_id": "CLI-T",
+        "status": "Excluir agora",
+        "ativo": "NAO",
+        "interna": "SIM",
+        "modalidade": "teste",
+        "nome_exibicao": "Clínica de Teste",
+        "instancia_evolution": "clinica-t",
+        "inbox_id_whatsapp": "77",
+        "inbox_id_teste": "78"
+      }
+    ]
+  },
+  "_espera": [
+    "\"acao\":\"apagar_dados\"",
+    "\"cliente_id\":\"CLI-T\"",
+    "\"teste\":true",
+    "\"instancia\":\"clinica-t\"",
+    "\"inbox_whatsapp\":\"77\""
+  ],
+  "_nao_espera": [
+    "\"acao\":\"cancelar\"",
+    "recancelar"
+  ]
+}
