@@ -173,14 +173,14 @@ Todos saem pelo Resend. A entrega 5 muda só o visual (P12, onda 6) e o texto, c
 | Workflow | Assunto | Quando | Painel |
 | --- | --- | --- | --- |
 | 20 | Sua contratação foi registrada — RXSync / Seu teste grátis de 7 dias foi registrado — RXSync | aceite no `contratar` | — |
-| 30 | Primeira mensalidade da RXSync — seu link de pagamento | contratado, primeira cobrança | — |
+| 30 | Primeira mensalidade da RXSync — seu link de pagamento | contratado, primeira cobrança; com a Implantação completa contratada, o e-mail mostra também a cobrança dela e o botão "Pagar a Implantação completa" (pente fino da camada 4, T-02) | — |
 | 30 | Pagamento confirmado — próximos passos da RXSync | primeiro pagamento | — |
 | 30 | Continue com a RXSync — seu link de pagamento | teste encerrado, cobrança | — |
 | 30, 31 | Pagamento confirmado — sua assistente voltou ao ar | pagou depois de suspensa | — |
-| 21 | Falta pouco para a sua assistente ir ao ar | link do onboarding | — |
+| 21 | Falta pouco, (representante) — configure sua assistente (no teste e no contratado; o assunto antigo "Falta pouco para a sua assistente ir ao ar" é o do 25, contrato pago e parado) | link do onboarding | — |
 | 22 | Último passo — conectar o WhatsApp do (clínica) | onboarding recebido | **sim** (desde o PR 4 da #225, DEC-177: o painel já está pronto e o texto ensina a criar a senha, tocando em "Criar senha", o nome do botão desde a auditoria de 01/11/2026) |
 | 24, Central (04) | Seu link para conectar o WhatsApp — RXSync | link de conexão novo (antes do go-live) | — |
-| 23 | Sua assistente está no ar — (clínica) | go-live | **sim** ("Entrar no painel"; no teste, cita Conta › Plano e pagamento desde a entrega 5) |
+| 23 | Sua assistente está no ar — (clínica) | go-live | **sim** ("Entrar no painel"; no teste, cita Conta › Plano e pagamento desde a entrega 5; o botão de reconectar com o nome de verdade, "Reconectar ou trocar o número", desde o pente fino da camada 4, T-04) |
 | 23 | Seu ambiente de teste está pronto — (clínica) | teste grátis no ar | — |
 | 24 | Como entrar no painel da sua assistente | `reenviar` (sem uso pela página) | **sim** |
 | 29 | Código para entrar no painel — (clínica) | entrar, criar ou trocar a senha | — |

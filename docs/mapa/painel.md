@@ -288,14 +288,17 @@ flowchart TD
   V -->|Confirmar: conta_exclusao_confirmar| K{caso}
   K -->|mensal no ar| M[cancelar_em = hoje + 30<br/>o 31 encerra; dados em +15]
   K -->|anual| A[pedido para a equipe<br/>cláusula 18.4]
-  K -->|sem go-live| S[encerra hoje; Asaas pela fila do 31<br/>até 7 dias do aceite: devolução]
+  K -->|sem go-live| S[encerra hoje; Asaas pela fila do 31<br/>até 7 dias do aceite: devolução<br/>depois: a equipe fala sobre o que foi pago]
   K -->|teste| T[Teste encerrado hoje<br/>o 25 apaga em +15]
   K -->|interna| I[simulado]
 ```
 
 A prova (`conta_exclusoes`: quem pediu, para onde foi o link, IP e navegador do pedido e da confirmação, o caso e as
 datas) fica depois de os dados serem apagados e sai 5 anos depois do fim do contrato (`rx_painel_limpar`). O e-mail de
-confirmação vai para o e-mail do cadastro (cláusula 21.4); o aviso vai para o Telegram em Clientes.
+confirmação vai para o e-mail do cadastro (cláusula 21.4); o aviso vai para o Telegram em Clientes. Desde o `sql/091`
+(pente fino da camada 4, T-03), o texto do caso "sem go-live" depois de 7 dias do aceite não diz mais que a taxa de
+implantação não é devida antes do go-live: pelos Termos v8 (cláusula 11.1), a Implantação completa é cobrada junto com a
+primeira mensalidade. Teste: `scripts/cenarios/29_conta_exclusao_texto_teste.sql`.
 
 ## Segurança da página (PR A da #191, `rxsync` #78; painel novo, DEC-156)
 

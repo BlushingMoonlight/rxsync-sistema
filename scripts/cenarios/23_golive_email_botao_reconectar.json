@@ -1,0 +1,45 @@
+{
+  "_sobre": "Workflow 23, pente fino da camada 4 (T-04): o e-mail \"Sua assistente está no ar\" cita o botão do painel pelo nome de verdade, \"Reconectar ou trocar o número\" (Conta › WhatsApp da clínica), e não um \"Reconectar\" que não existe.",
+  "inicio": "Ligar a FAQ",
+  "itens": [
+    {
+      "categoria": "onb-CLI-T23-1",
+      "inbox_id": "41",
+      "ativo": "SIM"
+    },
+    {
+      "categoria": "onb-CLI-T23-2",
+      "inbox_id": "41",
+      "ativo": "SIM"
+    },
+    {
+      "categoria": "onb-CLI-T23-3",
+      "inbox_id": "41",
+      "ativo": "SIM"
+    }
+  ],
+  "fixos": {
+    "Resolver inbox": [
+      {
+        "cliente_id": "CLI-T23",
+        "nome_exibicao": "Clínica 23",
+        "representante_nome": "Ana",
+        "email": "a@x.test",
+        "inbox_id": "41",
+        "instancia": "cli-t23",
+        "numero_whatsapp": "5548999990000",
+        "modalidade": "contratado"
+      }
+    ]
+  },
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "ate": "Notificar (no ar)",
+  "_espera": [
+    "Avisar o cliente",
+    "botão “Reconectar ou trocar o número”, no seu painel"
+  ],
+  "_nao_espera": [
+    "botão “Reconectar”"
+  ]
+}

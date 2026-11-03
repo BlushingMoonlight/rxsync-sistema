@@ -343,6 +343,14 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   // Pente fino da camada 1 (B-02): o 24 recebe do 12 o que sai do último nó que roda no "Quando chamado pelo 24" (a mesma
   // regra da "Ferramenta do assistente" do 13, DEC-148). Nenhum nó desse caminho manda para dois nós ao mesmo tempo, nem
   // responde a webhook, e o caminho termina no "Resposta ao 24".
+  // Pente fino da camada 4 (T-01): a assistente dos pacientes tem a barreira clínica no texto FIXO do prompt (Termos v8,
+  // cláusula 6.3, (i); Política 4.3), e não só nas restrições do nicho (tabela de produção, fora do repositório) ou da
+  // clínica (que ela pode desligar em "regras de linguagem").
+  if (/^10 - /.test(w.name)) {
+    const sm = String(w.nodes.find(n => n.name === 'Agente IA')?.parameters?.options?.systemMessage || '');
+    if (!/- Dar diagnóstico, prognóstico, prescrição, nome ou dose de remédio, orientação de tratamento ou aconselhamento clínico, ou interpretar sintomas, exames, receitas e laudos/.test(sm))
+      erro(`${f}: o prompt do "Agente IA" perdeu a proibição fixa de diagnóstico, prescrição e orientação clínica (Termos, cláusula 6.3; pente fino da camada 4, T-01)`);
+  }
   if (/^12 - /.test(w.name)) {
     const doPedido = new Set(); const fila = ['Quando chamado pelo 24'];
     while (fila.length) { const x = fila.shift(); if (doPedido.has(x)) continue; doPedido.add(x); for (const o of w.connections[x]?.main || []) for (const c of o || []) fila.push(c.node); }

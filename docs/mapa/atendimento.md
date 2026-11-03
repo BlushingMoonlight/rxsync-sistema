@@ -60,6 +60,13 @@ flowchart TB
 | 10 "Consultas para pagar" | `agendamentos`, `cadastro`, `tipos_consulta`, `funcoes_medico` | Link de pagamento (DEC-091, todos os planos, `func_pagamento_link` desligado por padrão). Depois de enviar a resposta, `rx_pagamento_a_enviar` pega as consultas que a IA marcou nesta conversa nos últimos 30 minutos e que ainda não receberam o link; antes, herda o "paga" na remarcação (`rx_pagamento_herdar`: mesmo paciente, antiga cancelada pela IA na mesma conversa, um candidato de cada lado). O link é o do tipo (modo médicos), senão o geral; médico com "paga no consultório" não recebe. Com o Asaas da clínica conectado e a consulta com valor (DEC-092), a consulta vem no modo `asaas` e o "Tem cobrança do Asaas?" chama o workflow 32 ("Gerar cobranças no Asaas (32)"), que cria o link e devolve a lista; se o 32 falhar, os links fixos saem assim mesmo. |
 | 10 "Montar mensagem de pagamento" → "Enviar link de pagamento" → "Marcar link enviado" | Chatwoot, `agendamentos`, `uso_mensagens` | Uma mensagem por consulta, com texto fixo (dia, hora, link, o valor quando é do Asaas e a frase `pagamento_texto`), feita só com o que veio do banco, nunca do Agente IA. Só marca `pagamento_link_enviado_em` (e conta 1 enviada) se o Chatwoot aceitou a mensagem. O prompt ganha a seção PAGAMENTO (não escrever link, valores nem dizer que recebeu) só com o botão ligado. |
 
+**Barreira clínica no prompt (pente fino da camada 4, T-01):** o texto fixo do "Agente IA" proíbe diagnóstico,
+prognóstico, prescrição, nome ou dose de remédio, orientação de tratamento, aconselhamento clínico e interpretar
+sintomas, exames, receitas e laudos (Termos v8, cláusula 6.3, (i); Política 4.3). Antes, essa regra geral vinha só das
+restrições do nicho (`nichos.restricoes_padrao`, que não está no repositório) e das restrições da clínica (que somem com
+"regras de linguagem" desligadas); o texto fixo só falava dos anexos e do briefing. O `verificar.mjs` confere que a frase
+continua no prompt.
+
 ## 10: ferramentas da IA
 
 ```mermaid
