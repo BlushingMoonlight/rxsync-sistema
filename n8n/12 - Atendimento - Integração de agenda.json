@@ -1043,11 +1043,6 @@
             "node": "Token recusado (24)?",
             "type": "main",
             "index": 0
-          },
-          {
-            "node": "Resposta ao 24",
-            "type": "main",
-            "index": 0
           }
         ]
       ]
@@ -1061,7 +1056,24 @@
             "index": 0
           }
         ],
-        []
+        [
+          {
+            "node": "Resposta ao 24",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notificar (token recusado, 24)": {
+      "main": [
+        [
+          {
+            "node": "Resposta ao 24",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },

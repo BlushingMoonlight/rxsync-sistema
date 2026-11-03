@@ -179,7 +179,7 @@ separado, "Cancelar e excluir a conta".
 
 | Tela | Ação na tela | Chama | O que faz |
 |---|---|---|---|
-| Plano e pagamento | Abrir | `assinatura_ver` (24) | Plano, valor, situação, cobranças do Asaas. |
+| Plano e pagamento | Abrir | `assinatura_ver` (24) | Plano, valor, situação, cobranças do Asaas e, de quem contratou, a Implantação completa (o valor e até quando vai o suporte no WhatsApp, DEC-182; antes do pente fino da camada 1, B-01, os dois saíam sempre vazios). |
 | Plano e pagamento | Trocar de plano | `assinatura_trocar_plano` (24) | Muda `plano`, `valor_mensal` (preços da tabela `precos`, #79) e a assinatura no Asaas; e-mail e aviso em Financeiro. Ao descer para o Essencial, o banco desliga os botões do Gestão (DEC-102). |
 | Plano e pagamento | Pagar o teste agora | `assinatura_pagar_teste` (24 → 30 `/cobrar-agora`) | Cria a cobrança na hora. |
 | Plano e pagamento | Pedir mudança de ciclo ou plano | `assinatura_pedido` (24) | Pedido para a equipe (Financeiro). |
