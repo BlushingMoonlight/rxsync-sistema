@@ -348,6 +348,9 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | Função | O que faz | Criada em | Quem chama |
 |---|---|---|---|
 | `rx_texto` | Converte um valor JSON em texto (nulo vira vazio) | historico/11, 002 | `rx_tabela_*` |
+| `rx_pagamento_asaas_confirmar` (cópia do 053) | Pente fino da camada 2: no estorno, o link `duplicado` também conta como pagamento que continua valendo; a consulta paga duas vezes não fica "não paga" quando a clínica devolve o primeiro pagamento | 088 | 32 |
+| `rx_central_ia_acoes` (cópia do 061) | As ações que o assistente da Central pode propor, agora sem as 5 da DEC-190 (excluir, marcar como teste, e-mail de entrada e modalidade): só pela tela (DEC-193) | 090 | 04, 06 |
+| `rx_prosp_tel_excluido`, `rx_prosp_marcar_clientes` (cópias do 032) | Pente fino da camada 2: o `dono_whatsapp` (os números autorizados, separados por vírgula, ponto e vírgula ou barra) lido número por número (com dois ou mais números, nenhum era reconhecido como cliente); o telefone fixo comparado também no formato do lead de fixo do `sql/085` (55 + DDD + 8 dígitos) | 089 | 50, 53, 54 |
 | `rx_painel_codigo_criar`, `rx_painel_codigo_usar`, `rx_painel_cliente` | Código de uso único entre os workflows (DEC-148): pedir (3 minutos, preso à clínica, a quem chama e a quem recebe; só o SHA-256 fica), usar (uma vez; devolve o token da clínica ao 24) e a clínica de quem fala com o 13 (a sessão, o código do 10 ou o link antigo) | 062 | 10, 13, 26 (pedir); 24 e 13 (usar) |
 | `rx_cadastro_sem_token`, `rx_cadastro_painel_aberto` | A linha do cadastro sem o token do painel e se o painel está aberto, para o 10, o 13 e o 26, que não leem mais o token (DEC-148) | 062 | 10, 13 |
 | `rx_pagamento_equipe_soltar` | O link de pagamento que a equipe pediu não saiu (sem conversa ou o Asaas recusou): solta a reserva na hora, para o "Enviar link agora" voltar (item 2 da #139) | 062 | 24 |
@@ -420,7 +423,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `rx_valor_dinheiro` | "350", "350,00" ou "350.00" para número, sem dar erro | 038 | `rx_pagamento_dados` |
 | `rx_pagamento_asaas_painel`, `rx_pagamento_asaas_situacao`, `rx_pagamento_asaas_conectar`, `rx_pagamento_asaas_desconectar`, `rx_pagamento_asaas_ambiente` | Painel do Asaas da clínica: achar pelo token, situação (sem a chave), conectar (chave cifrada + aceite), desconectar | 038 | 32 |
 | `rx_pagamento_asaas_preparar`, `rx_pagamento_asaas_links`, `rx_pagamento_asaas_erro` | Links das consultas pedidos pelo 10: confere o modo e o valor no banco, grava os links, guarda o erro do Asaas | 038 | 32 |
-| `rx_pagamento_asaas_aviso`, `rx_pagamento_asaas_confirmar` | Aviso do Asaas: confere o token (não grava nada) e, depois de reler o pagamento, marca paga, valor diferente ou estorno | 038 | 32 |
+| `rx_pagamento_asaas_aviso`, `rx_pagamento_asaas_confirmar` | Aviso do Asaas: confere o token (não grava nada) e, depois de reler o pagamento, marca paga, valor diferente, duplicado ou estorno (o estorno só desmarca a consulta quando nenhum outro link dela continua pago ou duplicado, `sql/088`) | 038 (+ 053, 088) | 32 |
 | `rx_pagamento_asaas_rotina`, `rx_pagamento_asaas_desativados` | Rotina de 15 minutos: links a desativar e a criar antes do lembrete | 038 | 32 |
 | `rx_aceite_documento_imutavel` | Gatilho que impede mudar ou apagar `aceites_documentos` | 038 | gatilho |
 | `rx_api_chave_criar`, `rx_api_chave_revogar` | Cria e revoga chave da API | 019 (+ 029: `rx_plano_enterprise`) | equipe no Adminer; Central |
