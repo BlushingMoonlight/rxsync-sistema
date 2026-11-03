@@ -274,7 +274,7 @@ Todas pela `rx_central`. Chaves: telas → `tela_prospeccao`; números → `edit
 | Nunca diz ser pessoa (3.1) | prompt com a regra fixa e `rx_prosp_diz_ser_pessoa` na resposta (barrada → Jean) |
 | Preços oficiais, sem desconto nem condição (regra fixa do prompt) | `rx_prosp_preco_fora` na resposta (barrada → Jean, `sql/041`, DEC-096); o texto da campanha e o prompt do anúncio não aceitam valor em reais (`rx_prosp_prompt_conferir`) |
 | Base de pacientes fora (3.1) | nenhuma função `rx_prosp_*`/`rx_central_prosp*` nem nó dos 50 a 54 cita tabela de pacientes (`verificar.mjs`) |
-| Clientes, quem pediu demonstração e órgãos públicos fora (3.1) | `rx_prosp_tel_excluido` (cadastro, com cada um dos números autorizados do `dono_whatsapp` desde o `sql/089`; pedidos de demonstração, mini teste) e `rx_prosp_orgao_publico` (lista fixa) |
+| Clientes, quem pediu demonstração e órgãos públicos fora (3.1) | `rx_prosp_tel_excluido` (cadastro, com cada um dos números autorizados do `dono_whatsapp` e o telefone fixo no formato do lead de fixo desde o `sql/089`; pedidos de demonstração, mini teste) e `rx_prosp_orgao_publico` (lista fixa) |
 | Só saúde (Política v18, DEC-133) | `rx_prosp_fora_da_saude` (lista fixa: salão, barbearia, manicure, estúdio de beleza, tatuagem…) na busca, nos contatos guardados e no envio |
 | Prazos que apagam sozinhos (8) | `rx_prosp_limpar` na rotina do 53; sem a rotina em 48 horas, o disparo para |
 | SAIR atendido sempre (3.1) | sem a rodada do 52 em 30 minutos, o disparo para |

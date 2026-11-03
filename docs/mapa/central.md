@@ -473,6 +473,12 @@ only light` no `tokens.css`).
     toque (`scripts/caminhos_validos.json`, do teste de alcance do `rxsync`, que chega a todas as seções em 360, 820 e
     1280 px).
 
+22. **O assistente propõe 5 ações que o Confirmar não roda** (pente fino da camada 2, D-01, decisão do Jean pendente).
+    `cliente_excluir`, `cliente_excluir_lote`, `cliente_marcar_teste`, `cliente_editar_login` e `cliente_editar_modalidade`
+    (`sql/086`, DEC-190) estão na `rx_central_niveis`, de onde sai a lista da `rx_central_ia_acoes`, mas rodam pela
+    `rx_central_clinicas`; o Confirmar da proposta passa pela `rx_central`, que responde "Ação inválida". Nada muda de
+    errado; só a proposta não serve. Opções no relatório `docs/auditorias/2026-11-03-pente-fino-camada-2-banco.md`.
+
 Saiu da lista em 23/10/2026 (N-30): o risco de o n8n não ligar o 06, que só tem o gatilho "chamado por outro workflow"
 (a publicação do #187 ficou verde, com o 06 ligado).
 

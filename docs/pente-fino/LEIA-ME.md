@@ -49,7 +49,7 @@ não tem uso.
 
 Marque no PR do relatório de cada camada, com a data e o link.
 
-- [x] 2 · Banco (Postgres): 03/11/2026, [relatório](../auditorias/2026-11-03-pente-fino-camada-2-banco.md) (2 bugs, corrigidos no `sql/088` e no `sql/089`)
+- [x] 2 · Banco (Postgres): 03/11/2026, [relatório](../auditorias/2026-11-03-pente-fino-camada-2-banco.md) (3 bugs, corrigidos no `sql/088` e no `sql/089`; 1 decisão do Jean)
 - [ ] 1 · n8n
 - [ ] 4 · Textos que saem para as pessoas
 - [ ] 3 · Interface
