@@ -59,8 +59,20 @@ conferi também os **nomes de botão** citados, que o `verificar.mjs` não confe
   ou dose de remédio, orientação de tratamento ou aconselhamento clínico, nem interpretar sintomas, exames, receitas e
   laudos; dizer que quem avalia é o profissional, na consulta, e oferecer agendar (na urgência, segue a regra de
   urgência). Nada mais muda no prompt.
-- **Teste:** regra nova no `verificar.mjs` (a frase tem de estar no prompt do "Agente IA"). Com o workflow de antes, o
-  `verificar.mjs` acusa; com o novo, passa.
+- **A frase não pode barrar o que a clínica cadastrou (pedido do Jean no PR):** do jeito que ficou na primeira versão
+  ("não dar nome ou dose de remédio, orientação de tratamento"), a assistente podia recusar a base de conhecimento da
+  própria clínica: o preparo de um exame, o jejum, "quem toma AAS suspende 7 dias antes da colonoscopia", os cuidados
+  depois de um procedimento. Isso é texto aprovado pelo responsável técnico (Termos, cláusula 9) e que a assistente deve
+  repassar (Anexo I, item 1; Anexo IV, "Orientações de preparo"). Por isso a mesma linha diz que repassar as orientações
+  cadastradas pela clínica (na base de conhecimento, nas informações adicionais ou nas regras) continua permitido, com as
+  palavras da clínica, sem acrescentar nada, sem adaptar ao caso da pessoa e sem interpretar; o que não estiver
+  cadastrado fica para o profissional.
+- **Teste:** regra nova no `verificar.mjs` (a proibição e a exceção têm de estar no prompt do "Agente IA") e o cenário
+  `10_prompt_orientacoes_da_clinica`, que monta o prompt com uma clínica sem nicho, com as regras de linguagem desligadas
+  e com o preparo da colonoscopia na base de conhecimento: o prompt traz a proibição, a exceção e o texto da clínica. Para
+  o cenário ver o prompt, o simulador ganhou a opção `mostrar_prompt` (monta as instruções do nó de agente; sem ela, nada
+  muda nos outros cenários). O cenário falha com o prompt da `main` (falta a proibição e a exceção) e com o da primeira
+  versão deste PR (falta a exceção); passa com o novo.
 - **Atenção:** muda as instruções da assistente de todas as clínicas (só acrescenta a barreira que os Termos já
   prometem). Vale conferir uma conversa no ambiente de teste depois do Merge (passo 1 do "O que conferir").
 
@@ -101,7 +113,10 @@ conferi também os **nomes de botão** citados, que o `verificar.mjs` não confe
 - **Correção:** os 4 textos passam a citar "Reconectar ou trocar o número".
 - **Teste:** cenário `23_golive_email_botao_reconectar` (falha com o workflow de antes, passa agora).
 
-## Decisões do Jean (2, sem correção)
+## Decisões do Jean (2, sem correção; escolhidas no PR, DEC-195)
+
+**Escolha do Jean (03/11/2026):** D-01, opção C, e A até lá; D-02, opção A, na próxima versão da Política. As duas
+ficam registradas na DEC-195; nada muda no código, nos Termos nem na Política neste PR.
 
 **D-01 · "Horário comercial" nos Termos e o horário do código.** O Anexo I e a cláusula 10.5 dizem que lembretes e a
 retomada de conversa saem "em horário comercial". O código manda o lembrete das 8h às 20h (11) e a retomada das 9h às
@@ -136,16 +151,17 @@ seção 6. Texto jurídico: muda só com versão nova da Política.
 | `n8n/30 - Financeiro - Cobrança Asaas.json` | T-02: o "Montar e-mail" do contrato mostra a Implantação completa |
 | `n8n/23 - Clientes - Conexão e go-live.json` | T-04: o nome do botão em 4 textos |
 | `sql/091_exclusao_conta_sem_taxa_antes_golive.sql` | T-03 |
-| `scripts/verificar.mjs` | T-01: a frase tem de estar no prompt |
-| `scripts/cenarios/30_contrato_email_com_implantacao.json`, `23_golive_email_botao_reconectar.json`, `29_conta_exclusao_texto_teste.sql` | os testes de T-02, T-04 e T-03 |
+| `scripts/verificar.mjs` | T-01: a proibição e a exceção têm de estar no prompt |
+| `scripts/simular_workflow.mjs` | T-01: a opção `mostrar_prompt` (o cenário vê as instruções do agente de IA) |
+| `scripts/cenarios/10_prompt_orientacoes_da_clinica.json`, `30_contrato_email_com_implantacao.json`, `23_golive_email_botao_reconectar.json`, `29_conta_exclusao_texto_teste.sql` | os testes de T-01, T-02, T-04 e T-03 |
 | `docs/mapa/atendimento.md`, `financeiro.md`, `clientes.md`, `painel.md`, `painel-novo.md` | o mapa (e o assunto do e-mail do 21, que estava diferente do código) |
 
-Nenhuma decisão nova (`docs/decisoes.md` não muda): as 4 correções cumprem o que os Termos, a DEC-182 e o dicionário
+Decisão nova só a DEC-195 (as escolhas de D-01 e D-02). As 4 correções cumprem o que os Termos, a DEC-182 e o dicionário
 já dizem.
 
 ## Testes depois
 
-- `node scripts/rodar_testes.mjs`: tudo certo (banco-modelo com o `sql/091`, **855 cenários**, 853 antes mais os 2 novos,
+- `node scripts/rodar_testes.mjs`: tudo certo (banco-modelo com o `sql/091`, **856 cenários**, 853 antes mais os 3 novos,
   nenhuma falha; os testes avulsos de SQL, com o novo `29_conta_exclusao_texto_teste.sql`; publicação e assinaturas).
 - `node scripts/verificar.mjs`: tudo certo (34 workflows), com a regra nova da T-01.
 - Cada um dos 4 testes novos foi rodado também contra a versão de antes e falhou, como esperado.

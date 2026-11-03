@@ -350,6 +350,10 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     const sm = String(w.nodes.find(n => n.name === 'Agente IA')?.parameters?.options?.systemMessage || '');
     if (!/- Dar diagnóstico, prognóstico, prescrição, nome ou dose de remédio, orientação de tratamento ou aconselhamento clínico, ou interpretar sintomas, exames, receitas e laudos/.test(sm))
       erro(`${f}: o prompt do "Agente IA" perdeu a proibição fixa de diagnóstico, prescrição e orientação clínica (Termos, cláusula 6.3; pente fino da camada 4, T-01)`);
+    // A mesma linha deixa repassar o que a clínica cadastrou (preparo, jejum, suspender remédio antes de procedimento,
+    // cuidados depois), sem acrescentar: sem isso, a barreira faria a assistente recusar a FAQ da própria clínica.
+    if (!/Repassar as orientações que a própria clínica cadastrou[^\n]*continua permitido: com as palavras da clínica, sem acrescentar nada/.test(sm))
+      erro(`${f}: o prompt do "Agente IA" perdeu a exceção das orientações cadastradas pela clínica (repassar sem acrescentar; pente fino da camada 4, T-01)`);
   }
   if (/^12 - /.test(w.name)) {
     const doPedido = new Set(); const fila = ['Quando chamado pelo 24'];

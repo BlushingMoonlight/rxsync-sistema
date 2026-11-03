@@ -126,11 +126,14 @@ const $fromAI = (nome, _descricao, _tipo, padrao) => {
   if (padrao !== undefined) return padrao;
   throw new Error(`a IA não preencheu "${nome}" (ponha em "ia" no cenário)`);
 };
+// $now das expressões (só o que os prompts usam: setZone, setLocale e toFormat). O texto é fixo: o cenário confere o
+// prompt montado, não a hora.
+const $now = { setZone() { return this; }, setLocale() { return this; }, toFormat(f) { return f === 'ZZ' ? '-03:00' : '(agora)'; } };
 // Expressões do n8n: "={{ ... }}" (valor) ou texto com {{ ... }} no meio.
 function avaliar(expr, json, input) {
   if (typeof expr !== 'string') return expr;
   const s = expr.startsWith('=') ? expr.slice(1) : expr;
-  const roda = c => new Function('$', '$json', '$input', '$fromAI', 'return (' + c + ');')($, json, input, $fromAI);
+  const roda = c => new Function('$', '$json', '$input', '$fromAI', '$now', 'return (' + c + ');')($, json, input, $fromAI, $now);
   const m = s.match(/^\{\{([\s\S]*)\}\}$/);
   return m ? roda(m[1]) : s.replace(/\{\{([\s\S]*?)\}\}/g, (_, c) => String(roda(c)));
 }
@@ -227,6 +230,11 @@ async function rodarNo(n, entrada) {
       if (i >= 0) (porSaida[i] = porSaida[i] || []).push(it);
     }
     return { porSaida, vezes: lista.length };
+  }
+  // Agente de IA (o "Agente IA" do 10): com "mostrar_prompt" no cenário, monta as instruções (systemMessage) com os dados
+  // do cenário e devolve o texto em "prompt", para o cenário conferir o que a IA recebe. Sem isso, o nó não é simulado.
+  if (tipo === 'agent' && (cenario || {}).mostrar_prompt) {
+    return { porSaida: [lista.map(it => ({ json: { prompt: String(avaliar(((n.parameters || {}).options || {}).systemMessage || '', it.json, inp([it]))) } }))], vezes: lista.length, simulado: true };
   }
   if (['webhook', 'errorTrigger', 'scheduleTrigger', 'manualTrigger', 'executeWorkflowTrigger'].includes(tipo)) return { porSaida: [lista], vezes: 1 };
   // Esperar (Wait): aqui não espera; os itens seguem como no n8n depois do tempo (o 52 espera 20 s antes da IA).

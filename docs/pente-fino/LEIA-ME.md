@@ -51,7 +51,7 @@ Marque no PR do relatório de cada camada, com a data e o link.
 
 - [x] 2 · Banco (Postgres): 03/11/2026, [relatório](../auditorias/2026-11-03-pente-fino-camada-2-banco.md) (3 bugs, corrigidos no `sql/088` e no `sql/089`; 1 decisão do Jean, aplicada no `sql/090`)
 - [x] 1 · n8n: 03/11/2026, [relatório](../auditorias/2026-11-03-pente-fino-camada-1-n8n.md) (3 bugs, corrigidos nos workflows 24, 12 e 20; 1 decisão do Jean, aplicada no workflow 10, DEC-194)
-- [x] 4 · Textos que saem para as pessoas: 03/11/2026, [relatório](../auditorias/2026-11-03-pente-fino-camada-4-textos.md) (4 bugs, corrigidos nos workflows 10, 30 e 23 e no `sql/091`; 2 decisões do Jean, sem correção)
+- [x] 4 · Textos que saem para as pessoas: 03/11/2026, [relatório](../auditorias/2026-11-03-pente-fino-camada-4-textos.md) (4 bugs, corrigidos nos workflows 10, 30 e 23 e no `sql/091`; 2 decisões do Jean, para a próxima versão dos Termos e da Política, DEC-195)
 - [ ] 3 · Interface
 - [ ] 6 · Serviços de fora
 - [ ] 5 · GitHub e automações

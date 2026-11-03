@@ -19,7 +19,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-195**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-196**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -230,6 +230,7 @@ correspondente.
 | [DEC-192](#dec-192) | O método de produto obrigatório (docs/front/metodo.md): primeiro o fluxo, depois o design; o PR mostra a árvore e os toques; o que a máquina confere | vigente | — |
 | [DEC-193](#dec-193) | O assistente da Central não propõe as ações da DEC-190 (excluir clínica, marcar como teste, e-mail de entrada e modalidade): só pela tela | vigente | — |
 | [DEC-194](#dec-194) | O aviso interno "Aviso NÃO chegou à clínica" sem o nome, o telefone e o motivo do paciente | vigente | — |
+| [DEC-195](#dec-195) | Termos e Política: o horário de cada mensagem e a "mensageria interna" acertados na próxima versão de cada um | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -4741,6 +4742,25 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente. Completa a DEC-123 (o aviso que antes saía "como antes").
 - **Código antigo:** o aviso levava "Paciente", "Telefone" e "Motivo".
 - **Origem:** [pente fino da camada 1](auditorias/2026-11-03-pente-fino-camada-1-n8n.md), D-01; escolha do Jean no PR.
+- **Mapa:** [atendimento](mapa/atendimento.md)
+
+### DEC-195
+**Termos e Política: o horário de cada mensagem e a "mensageria interna" acertados na próxima versão de cada um**
+- **Data:** 03/11/2026.
+- **Decisão:**
+  - **horário das mensagens (D-01 da camada 4):** o código continua como está (o lembrete das 8h às 20h, a retomada das
+    9h às 20h, o relacionamento das 9h às 18h, no fuso da clínica). Na próxima versão dos Termos, a cláusula 10.5 e o
+    Anexo I passam a dizer o horário de cada mensagem no lugar de "em horário comercial". Os Termos não ganham versão
+    nova só por isso;
+  - **"mensageria interna" (D-02 da camada 4):** na próxima versão da Política de Privacidade, a seção 7 deixa de citar
+    "a mensageria interna" (era o Telegram, que saiu na v20). A Política não ganha versão nova só por isso.
+- **Por quê:** o pente fino da camada 4 achou os dois desencontros entre o texto jurídico e o sistema; nenhum muda o que
+  a clínica ou o paciente recebe hoje, e o texto jurídico só muda com versão nova.
+- **Descartado:** mudar o código para terminar às 18h (D-01, B); deixar a Política como está (D-02, B).
+- **Situação:** vigente, a aplicar na próxima versão dos Termos e da Política.
+- **Código antigo:** —
+- **Origem:** [pente fino da camada 4](auditorias/2026-11-03-pente-fino-camada-4-textos.md), D-01 e D-02; escolha do
+  Jean no PR.
 - **Mapa:** [atendimento](mapa/atendimento.md)
 
 ---

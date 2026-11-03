@@ -64,8 +64,11 @@ flowchart TB
 prognóstico, prescrição, nome ou dose de remédio, orientação de tratamento, aconselhamento clínico e interpretar
 sintomas, exames, receitas e laudos (Termos v8, cláusula 6.3, (i); Política 4.3). Antes, essa regra geral vinha só das
 restrições do nicho (`nichos.restricoes_padrao`, que não está no repositório) e das restrições da clínica (que somem com
-"regras de linguagem" desligadas); o texto fixo só falava dos anexos e do briefing. O `verificar.mjs` confere que a frase
-continua no prompt.
+"regras de linguagem" desligadas); o texto fixo só falava dos anexos e do briefing. Na mesma linha, repassar as
+orientações que a própria clínica cadastrou (preparo de exame, jejum, suspender um remédio antes de um procedimento,
+cuidados depois) continua permitido, com as palavras dela e sem acrescentar nada. O `verificar.mjs` confere as duas
+partes, e o cenário `10_prompt_orientacoes_da_clinica` monta o prompt (o simulador mostra as instruções do "Agente IA"
+com `mostrar_prompt`).
 
 ## 10: ferramentas da IA
 
@@ -273,3 +276,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-171](../decisoes.md#dec-171) · "Atendendo só no teste" ao abrir o painel e "Precisam de você" em Hoje (pedido de pessoa e urgência), com prazo de 30 dias
 - [DEC-176](../decisoes.md#dec-176) · Grupos e status nunca são atendidos: na conexão (Evolution) e no atendimento (10 e 52)
 - [DEC-194](../decisoes.md#dec-194) · O aviso interno "Aviso NÃO chegou à clínica" sem o nome, o telefone e o motivo do paciente
+- [DEC-195](../decisoes.md#dec-195) · O horário de cada mensagem nos Termos e a "mensageria interna" na Política, na próxima versão de cada um
