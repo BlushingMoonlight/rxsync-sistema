@@ -389,7 +389,7 @@ flowchart LR
 Só anotações.
 
 **Fechamento da #203, lote 1 (27/10/2026, #215 e `rxsync` #92):** a ficha da clínica mostra no alto o "Pediu ajuda para
-configurar a agenda em …" (o botão do fim de Agenda › Horários, no painel), dos últimos 30 dias (`pedido_ajuda_agenda`,
+configurar a agenda em …" (o botão do fim de Agenda › Ajustes da agenda, no painel), dos últimos 30 dias (`pedido_ajuda_agenda`,
 `sql/071`, S9). Vem do aviso `ajuda_agenda` que o 02 já guarda em `central_avisos`; nenhum dado novo.
 
 Análise › Crescimento (90 dias) ganha "Testes grátis por origem do clique" (`testes_por_origem_90d`, `sql/073`, S15): os

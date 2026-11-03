@@ -46,7 +46,7 @@ Numeradas para o PR citar ("regra 3"). Onde a regra já está bem escrita, o lin
    toque da tela de uso. Exemplos: Prospecção, Demonstrações e Avisos na barra da Central (DEC-191).
 8. **Níveis de confirmação:** 0 com "Desfazer", 1 "Salvar", 2 janela que diz o que acontece, 3 digitar o nome. Nunca
    o `confirm()` do navegador ([painel-novo.md](../mapa/painel-novo.md), seção 7; Central: DEC-066).
-9. **Caminho escrito existe como toque.** Todo "Agenda › Horários › Feriados" em tela, resposta, e-mail, aviso, Issue ou
+9. **Caminho escrito existe como toque.** Todo "Agenda › Ajustes da agenda › Feriados" em tela, resposta, e-mail, aviso, Issue ou
    PR está na `scripts/caminhos_validos.json`; nome de botão vai entre aspas no fim. Mudou um caminho: grave a lista no
    `rxsync` e copie para cá no mesmo par de PRs (CLAUDE.md, "Caminhos").
 10. **Texto sem jargão.** O nome que a clínica usaria, igual ao botão e ao dicionário; sem nome técnico de campo,

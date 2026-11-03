@@ -19,8 +19,8 @@ usa os nomes do painel novo desde o pente fino de 26/10/2026.
 | `/painel-entrada` | 29 | A entrada: e-mail e senha, código, criar e trocar a senha, aparelho lembrado, sair (DEC-097); desde o `sql/051`, Conta › Pessoas › Equipe (DEC-115), o pedido de exclusão da conta e "Baixar meus dados" (DEC-114), e a página `conta-excluir.html` (o link do e-mail) |
 | `/autoedicao` | 24 | Todas as telas (abrir, salvar, agenda, pacientes, resultados, assinatura) |
 | `/assistente-dono` | 13 | O chat do assistente de gestão |
-| `/integracao-agenda` | 12 | Agenda › Horários › Integração e planilhas › Reservio |
-| `/pagamento-clinica` | 32 | Agenda › Horários › Receber dos pacientes › Asaas da clínica (situação, conectar, desconectar; DEC-092) |
+| `/integracao-agenda` | 12 | Agenda › Ajustes da agenda › Integração e planilhas › Reservio |
+| `/pagamento-clinica` | 32 | Agenda › Ajustes da agenda › Receber dos pacientes › Asaas da clínica (situação, conectar, desconectar; DEC-092) |
 | `/conectar` | 23 | "Testar a assistente" (no alto do Assistente) e Conta › Assinatura e WhatsApp › WhatsApp da clínica (testar, voltar ao WhatsApp e, com a sessão, o "Reconectar" com o código na tela; DEC-094 e DEC-097) |
 
 ## Áreas e endpoints
@@ -48,7 +48,7 @@ flowchart LR
 | Entrada (sem sessão) | 29 | Ver a seção **Entrada** abaixo. A página nova não chama mais o `reenviar` do 24; se alguém chamar, o e-mail leva só as instruções para entrar, sem o token (DEC-097), com os limites da DEC-094 (`rx_painel_reenvio`: 1 por minuto, 3 por hora e 10 por dia, por clínica e por IP; sem o IP, só o da clínica e um aviso por dia em Alertas). |
 | Resposta com `entrar: true` (12, 13, 23, 24, 32) | — | A sessão venceu ou o link antigo parou: a página apaga a sessão e volta para a entrada. |
 | Hoje, Agenda, Pacientes, Resultados, Conta | 24 | As ações abaixo. |
-| Agenda › Horários › Integração e planilhas › Reservio | 12 | `status`, `conectar`, `configurar`, `atualizar_opcoes`, `sincronizar`, `desconectar`. |
+| Agenda › Ajustes da agenda › Integração e planilhas › Reservio | 12 | `status`, `conectar`, `configurar`, `atualizar_opcoes`, `sincronizar`, `desconectar`. |
 | "Testar a assistente" e Conta › Assinatura e WhatsApp › WhatsApp da clínica | 23 | `testar` (confirmação se o WhatsApp está no ar) e `whatsapp` (voltar a atender pelo WhatsApp). Antes de testar, salva o que estiver pendente. |
 | Chat (ícone no alto, só no Gestão) | 13 | A mensagem e as 12 últimas do chat, com a sessão de quem conversa (cabeçalho `x-rxsync-painel`). O 13 repassa a sessão ao 24, sem o token (DEC-119): a pessoa da equipe tem no chat o mesmo papel que na tela ("só o dono" em Conta › Plano e pagamento e nos campos do dono), e o registro grava a pessoa (`via: assistente`). Depois da resposta, o painel recarrega a agenda, a grade e os resultados. |
 
@@ -92,7 +92,7 @@ filtro por médico (só com a Agenda por médico), "+ Nova consulta" e, no ⋯ M
 Google Agenda, Outlook ou iPhone" e "Ver as canceladas". A consulta abre numa folha (celular) ou ao lado da lista (iPad
 deitado e computador). **Bloquear horário** é um botão próprio, mas no servidor continua sendo uma consulta com
 `BLOQUEIO` no Serviço (no modo médicos, sem médico bloqueia todos), pelo mesmo `agenda_criar`. Os ajustes ficam em
-Agenda › Horários (um índice com 7 páginas e o "Pedir ajuda para configurar" no fim).
+Agenda › Ajustes da agenda (um índice com 7 páginas e o "Pedir ajuda para configurar" no fim).
 
 | Tela | Ação na tela | Chama (workflow 24, salvo indicação) | Tabelas e funções |
 |---|---|---|---|
@@ -157,7 +157,7 @@ fazer** (Urgência e equipe, O que ela faz).
 | O que ela sabe › Valores, convênios e regras | `politica_precos`, `formas_pagamento`, `convenios_parcerias`, `politica_agendamento` | `salvar` |
 | O que ela pode fazer › Urgência e equipe | `gatilhos_urgencia`, `resposta_urgencia`, `telefone_urgencia`, `gatilhos_escalonamento`, `whatsapp_alerta`, `pausa_humano_horas` | `salvar` |
 | Como ela fala › Mensagens automáticas | `lembrete_horarios`, `followup_horas`, `pesquisa_ativa`, `pesquisa_horas`, `link_avaliacao_google` | `salvar` |
-| O que ela pode fazer › O que ela faz | os `func_*`, cada um com o estado; os que têm o que configurar levam à página deles (a chave fica lá): `func_empilhamento` em Agenda › Horários › Regras da agenda, `func_pagamento_link` em Horários › Receber dos pacientes, `func_medicos` em Horários › Médicos e tipos, `func_preconsulta` em Perguntas antes de agendar, `func_feriados` em Feriados; `retorno_prazo_dias`, `reativacao_dias`, `relac_limite_dia` | `salvar` (o 24 recusa ligar o que é do Gestão quando o recurso não vale para a clínica pela `rx_recursos`) |
+| O que ela pode fazer › O que ela faz | os `func_*`, cada um com o estado; os que têm o que configurar levam à página deles (a chave fica lá): `func_empilhamento` em Agenda › Ajustes da agenda › Regras da agenda, `func_pagamento_link` em Horários › Receber dos pacientes, `func_medicos` em Horários › Médicos e tipos, `func_preconsulta` em Perguntas antes de agendar, `func_feriados` em Feriados; `retorno_prazo_dias`, `reativacao_dias`, `relac_limite_dia` | `salvar` (o 24 recusa ligar o que é do Gestão quando o recurso não vale para a clínica pela `rx_recursos`) |
 | Como ela fala › Limites | `restricoes`, `nunca_dizer`, `numeros_sem_ia` | `salvar` |
 | O que ela sabe › Informações extras | `catalogo_de_vendas` (500 / 2.000 / 10.000 letras, pelo plano, ou o `limite_info_extra` da clínica) | `salvar` |
 | Testar a assistente (no topo do Assistente) | — | `salvar` (pendentes) e 23 `testar` |
@@ -320,7 +320,7 @@ pelo `recursos` do `abrir`, DEC-063, e o painel novo nem tem a regra antiga pelo
 painel age como dono", saiu com a DEC-119: o 13 passa ao 24 a sessão de quem conversa, sem o token.)
 
 1. **Médico cadastrado não liga mais a agenda por médico** (DEC-103, #77). A chave "Agenda por médico" (`func_medicos`,
-   no topo de Agenda › Horários › Médicos e tipos, Gestão) é quem liga; com médico cadastrado e a chave desligada, a
+   no topo de Agenda › Ajustes da agenda › Médicos e tipos, Gestão) é quem liga; com médico cadastrado e a chave desligada, a
    página avisa. As
    clínicas que já usavam médicos foram ligadas pelo `sql/047`.
 2. **Nota mínima da pesquisa sem tela.** `pesquisa_nota_minima` (8, 9 ou 10) é lida pelo 10 e aceita pelo 24 e pela
