@@ -52,8 +52,8 @@ flowchart TB
   C --> F[Financeiro]
   C --> S[Saúde do sistema]
   C --> A[Análise]
-  C --> MK[Marketing]
-  C --> AD[Administração]
+  C --> MK[Vendas]
+  C --> AD[Sistema]
   C -.->|ícone no alto, chave tela_assistente| IA[Assistente da Central<br/>ao lado ou tela cheia]
   CL --> L[Lista]
   CL --> FI[Ficha da clínica]
@@ -82,10 +82,10 @@ flowchart TB
 | Análise › Uso e limites | mensagens × franquia por clínica, projeção | `uso` | Uso e limites |
 | Análise › Avisos | o que passou pelo Telegram, sem o texto | `avisos` | Avisos |
 | Análise › Agregados | contagens e médias (só com a chave ligada por SQL, DEC-057) | `agregados` | Agregados |
-| Marketing › Prospecção | 9 abas, nesta ordem: Campanhas, Públicos, Números, Leads, Conversas, Relatórios, Buscas, Regras e Custos. Campanhas (chaves, 7 dias, atenção, árvore Campanha › Conjunto › Anúncio com interruptores e o editor de cada camada), Números (QR só na janela, nunca guardado), Leads (lista e conversa), Relatórios (± margem de erro, vencedor), Buscas, Regras, Custos. Na aba Campanhas, o cartão Sinal de vida (52 e 53, disparo parado, DEC-087). Públicos (DEC-088, `rxsync` #49: lista com o teto geral de créditos; cada público com Contatos, telefone só com os 4 últimos dígitos, e Configuração); o conjunto escolhe os públicos do fuso da entrega; Leads, Relatórios e Buscas filtram por público. Só aparece com a chave `tela_prospeccao` | `prosp_*` (ver [marketing](marketing.md#central-página-e-ações)) | — (nova, PR 3) |
-| Administração › Segurança | abas Aparelhos e Registro (lista + detalhe) | `sessoes`, `registro` | Segurança |
-| Administração › API (Enterprise) | chaves, uso de 7 dias, limites, criar e revogar | `chaves_api` | Chaves da API |
-| Administração › Ajustes da Central | liga/desliga (num toque), o cartão Sinal de vida abaixo das chaves da prospecção (DEC-087), Aparência, Sair | `config` (com `prosp_motor`), `ligar_chave` | Chaves |
+| Vendas › Prospecção | 9 abas, nesta ordem: Campanhas, Públicos, Números, Leads, Conversas, Relatórios, Buscas, Regras e Custos. Campanhas (chaves, 7 dias, atenção, árvore Campanha › Conjunto › Anúncio com interruptores e o editor de cada camada), Números (QR só na janela, nunca guardado), Leads (lista e conversa), Relatórios (± margem de erro, vencedor), Buscas, Regras, Custos. Na aba Campanhas, o cartão Sinal de vida (52 e 53, disparo parado, DEC-087). Públicos (DEC-088, `rxsync` #49: lista com o teto geral de créditos; cada público com Contatos, telefone só com os 4 últimos dígitos, e Configuração); o conjunto escolhe os públicos do fuso da entrega; Leads, Relatórios e Buscas filtram por público. Só aparece com a chave `tela_prospeccao` | `prosp_*` (ver [marketing](marketing.md#central-página-e-ações)) | — (nova, PR 3) |
+| Sistema › Segurança | abas Aparelhos e Registro (lista + detalhe) | `sessoes`, `registro` | Segurança |
+| Sistema › API (Enterprise) | chaves, uso de 7 dias, limites, criar e revogar | `chaves_api` | Chaves da API |
+| Sistema › Ajustes da Central | liga/desliga (num toque), o cartão Sinal de vida abaixo das chaves da prospecção (DEC-087), Aparência, Sair | `config` (com `prosp_motor`), `ligar_chave` | Chaves |
 
 ## 2. Navegação
 

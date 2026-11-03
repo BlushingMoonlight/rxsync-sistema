@@ -19,7 +19,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-196**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-197**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -231,6 +231,7 @@ correspondente.
 | [DEC-193](#dec-193) | O assistente da Central não propõe as ações da DEC-190 (excluir clínica, marcar como teste, e-mail de entrada e modalidade): só pela tela | vigente | — |
 | [DEC-194](#dec-194) | O aviso interno "Aviso NÃO chegou à clínica" sem o nome, o telefone e o motivo do paciente | vigente | — |
 | [DEC-195](#dec-195) | Termos e Política: o horário de cada mensagem e a "mensageria interna" acertados na próxima versão de cada um | vigente | — |
+| [DEC-196](#dec-196) | Pente fino da camada 3 (interface): o texto de "Cancelar e excluir a conta" sem go-live, o cartão "Pedido anual em análise" fora do mapa, sem o campo "Plano alimentar" na demonstração; o visual do site e da demonstração e a janela da Central ficam como estão | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -4762,6 +4763,30 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Origem:** [pente fino da camada 4](auditorias/2026-11-03-pente-fino-camada-4-textos.md), D-01 e D-02; escolha do
   Jean no PR.
 - **Mapa:** [atendimento](mapa/atendimento.md)
+
+### DEC-196
+**Pente fino da camada 3 (interface): as 5 decisões**
+- **Data:** 03/11/2026.
+- **Decisão:**
+  - **D-01 (A):** em Conta › Plano e pagamento, "Cancelar e excluir a conta", a clínica que ainda não foi ao ar lê que o
+    contrato termina no dia em que ela confirmar, sem novas cobranças (é o que o `rx_conta_exclusao_caso` faz, caso
+    `sem_golive`), em vez do "aviso de 30 dias". O painel decide pelo `conta.no_ar` (o `data_golive`) que o 24 já manda;
+  - **D-02 (A):** o cartão "Pedido anual em análise" sai do `docs/mapa/painel-novo.md`: o painel não tem esse cartão, e
+    o pedido de ciclo anual segue pelo "Pedir mudança de ciclo ou plano", com a resposta por e-mail;
+  - **D-03 (B):** o visual do site e da demonstração fica como está (animações acima de 300 ms, letra abaixo de 12 px na
+    demonstração e o degradê do ícone da marca); o `conferirP12` continua só no painel e na Central;
+  - **D-04 (A):** a central da demonstração perde o campo "Plano alimentar" em Metas e plano, porque o "Enviar ao app"
+    só manda as metas (o app do paciente não muda);
+  - **D-05 (B):** na Central, a janela de confirmação continua fechando antes da resposta do servidor; se ele recusa, o
+    motivo aparece na mensagem rápida.
+- **Por quê:** o pente fino da camada 3 achou os 5 pontos e eles eram escolha do Jean (texto que promete o que o
+  servidor não faz, mapa contra código, visual e redesenho), não conserto.
+- **Descartado:** D-01 B, D-02 B, D-03 A, D-04 B, D-05 A (ver o relatório).
+- **Situação:** vigente; D-01 e D-04 aplicados no `rxsync` (PR da camada 3), D-02 neste PR.
+- **Código antigo:** —
+- **Origem:** [pente fino da camada 3](auditorias/2026-11-03-pente-fino-camada-3-interface.md), D-01 a D-05; escolha do
+  Jean no PR.
+- **Mapa:** [painel novo](mapa/painel-novo.md), [central](mapa/central.md)
 
 ---
 
