@@ -168,6 +168,6 @@ Nada. A bateria inteira passou antes das mudanças.
 ## Depois das correções
 
 - `node scripts/verificar.mjs`: "Tudo certo (34 workflows)".
-- Os dois cenários novos passam; a bateria inteira (`node scripts/rodar_testes.mjs`): RESULTADO_BATERIA.
+- Os dois cenários novos passam; a bateria inteira (`node scripts/rodar_testes.mjs`) passou: 851 cenários sem falha, os testes avulsos, a publicação, as assinaturas, o VAPID e a trava do e-mail ("Tudo certo"). O cenário do 20 nasceu durante a bateria e foi rodado à parte, com os outros 17 do 20: todos passam; com o workflow 20 de antes, ele falha.
 - Nenhuma Issue aberta. O mapa foi atualizado: `painel.md` (Plano e pagamento), `atendimento.md` (24 → 12) e
   `financeiro.md` (a Implantação completa no aceite repetido).
