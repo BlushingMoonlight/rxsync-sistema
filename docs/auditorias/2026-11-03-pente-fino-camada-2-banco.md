@@ -14,7 +14,8 @@ O prompt é o [`docs/pente-fino/2-banco.md`](../pente-fino/2-banco.md), com as 4
 ## Resultado
 
 **3 bugs**, todos provados por um teste que falha antes e passa depois, e corrigidos em 2 SQL novos (`sql/088` e
-`sql/089`). **1 decisão do Jean** (D-01, sem correção). Nada falhava antes. As 449 funções foram lidas por inteiro.
+`sql/089`). **1 decisão do Jean** (D-01): ele escolheu a opção A no PR, aplicada no `sql/090` (DEC-193), também com
+teste. Nada falhava antes. As 449 funções foram lidas por inteiro.
 
 | # | Onde | Pacote | O que acontecia | Correção | Prova |
 | --- | --- | --- | --- | --- | --- |
@@ -78,7 +79,7 @@ O prompt é o [`docs/pente-fino/2-banco.md`](../pente-fino/2-banco.md), com as 4
 
 ## Decisões do Jean
 
-### D-01: o assistente da Central propõe 5 ações que o Confirmar não consegue rodar
+### D-01: o assistente da Central propõe 5 ações que o Confirmar não consegue rodar (decidida: opção A, DEC-193)
 
 - **Onde:** `rx_central_ia_acoes` (a lista do que o assistente pode propor) e `rx_central_ia` (o Confirmar da proposta).
 - **O que acontece:** a lista do assistente é tirada da tabela de níveis (`rx_central_niveis`). O `sql/086` (DEC-190)
@@ -91,7 +92,11 @@ O prompt é o [`docs/pente-fino/2-banco.md`](../pente-fino/2-banco.md), com as 4
     assistente passa a dizer "o Jean faz pela tela" (Clientes › a clínica). Excluir clínica é nível 3 e não tem volta.
   - **B:** fazer o Confirmar da proposta rodar também pela `rx_central_clinicas`. O assistente passaria a poder propor
     excluir uma clínica, marcar como teste e trocar o e-mail de entrada (sempre com o Confirmar e o nome digitado).
-- **Sem prova automática no repositório** (a conferência foi feita à mão no banco de teste, com uma sessão da Central).
+- **A escolha do Jean (no PR, 03/11/2026): opção A.** Aplicada no `sql/090_assistente_central_sem_excluir_clinica.sql`
+  (a `rx_central_ia_acoes` copiada inteira do `sql/061`, com as 5 ações na lista do que fica fora) e registrada na
+  DEC-193. Prova: `scripts/cenarios/04_central_ia_acoes_teste.sql` falha sem o `sql/090` ("as 5 ações da DEC-190 ficam
+  fora da lista do assistente") e passa com ele (também confere que as outras ações continuam e que a proposta de
+  excluir é recusada com "o Jean faz pela tela").
 
 Nenhum dos 3 bugs pede decisão: são o código não fazendo o que o próprio sistema já promete; nenhum prazo, valor ou
 texto dos Termos e da Política muda.

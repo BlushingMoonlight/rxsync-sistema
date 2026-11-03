@@ -19,7 +19,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-193**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-194**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -228,6 +228,7 @@ correspondente.
 | [DEC-190](#dec-190) | Excluir a clínica pela Central (de teste: na hora; de verdade: encerra hoje e os dados saem em 15 dias), marcar como teste só quem nunca pagou, o e-mail de entrada do dono e a origem da campanha | vigente | — |
 | [DEC-191](#dec-191) | A árvore nova da Central (Vendas; barras do iPad e do celular), o tour do painel por tarefa, a demonstração com a faixa branca, o Consent Mode básico, os eventos recomendados (sign_up principal) e a página do anúncio com noindex | vigente | — |
 | [DEC-192](#dec-192) | O método de produto obrigatório (docs/front/metodo.md): primeiro o fluxo, depois o design; o PR mostra a árvore e os toques; o que a máquina confere | vigente | — |
+| [DEC-193](#dec-193) | O assistente da Central não propõe as ações da DEC-190 (excluir clínica, marcar como teste, e-mail de entrada e modalidade): só pela tela | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -4706,6 +4707,23 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** [auditoria de 26/10](auditorias/2026-10-26-pente-fino-rebranding.md), [fluxo e design de 01/11](auditorias/2026-11-01-fluxo-e-design.md), [pedidos do Jean](auditorias/2026-11-01-pedidos-do-jean.md).
 - **Mapa:** [método](front/metodo.md), [painel novo](mapa/painel-novo.md), [central-design](mapa/central-design.md)
+
+### DEC-193
+**O assistente da Central não propõe as ações da DEC-190: só pela tela**
+- **Data:** 03/11/2026.
+- **Decisão:** as 5 ações da DEC-190 (`cliente_excluir`, `cliente_excluir_lote`, `cliente_marcar_teste`,
+  `cliente_editar_login` e `cliente_editar_modalidade`) saem da lista do que o assistente da Central (DEC-145) pode
+  propor, como já ficavam fora as chaves da API, os links e o "exportar". Pedidas ao assistente, ele diz que o Jean faz
+  pela tela (Clientes › a clínica). `sql/090` (a `rx_central_ia_acoes`).
+- **Por quê:** o pente fino da camada 2 (D-01) achou que essas ações entravam na lista do assistente (ela sai da tabela
+  de níveis) mas o Confirmar da proposta não as rodava ("Ação inválida"). Excluir uma clínica é nível 3 e não tem volta:
+  fica só na tela.
+- **Descartado:** fazer o Confirmar da proposta rodar também pela `rx_central_clinicas` (opção B: o assistente poderia
+  propor excluir uma clínica).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** [pente fino da camada 2](auditorias/2026-11-03-pente-fino-camada-2-banco.md), D-01; escolha do Jean no PR.
+- **Mapa:** [central](mapa/central.md), [banco](mapa/banco.md)
 
 ---
 

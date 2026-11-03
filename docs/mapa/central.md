@@ -473,11 +473,8 @@ only light` no `tokens.css`).
     toque (`scripts/caminhos_validos.json`, do teste de alcance do `rxsync`, que chega a todas as seções em 360, 820 e
     1280 px).
 
-22. **O assistente propõe 5 ações que o Confirmar não roda** (pente fino da camada 2, D-01, decisão do Jean pendente).
-    `cliente_excluir`, `cliente_excluir_lote`, `cliente_marcar_teste`, `cliente_editar_login` e `cliente_editar_modalidade`
-    (`sql/086`, DEC-190) estão na `rx_central_niveis`, de onde sai a lista da `rx_central_ia_acoes`, mas rodam pela
-    `rx_central_clinicas`; o Confirmar da proposta passa pela `rx_central`, que responde "Ação inválida". Nada muda de
-    errado; só a proposta não serve. Opções no relatório `docs/auditorias/2026-11-03-pente-fino-camada-2-banco.md`.
+Saiu da lista em 03/11/2026 (pente fino da camada 2, D-01): o assistente propunha as 5 ações da DEC-190 e o Confirmar
+não as rodava ("Ação inválida"). Pela DEC-193 (`sql/090`), elas ficam fora da lista do assistente: só pela tela.
 
 Saiu da lista em 23/10/2026 (N-30): o risco de o n8n não ligar o 06, que só tem o gatilho "chamado por outro workflow"
 (a publicação do #187 ficou verde, com o 06 ligado).
@@ -536,3 +533,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-187](../decisoes.md#dec-187) · Depois da auditoria de fluxo e design: "Precisa de você", o painel em 400 KB com a FAQ à parte, sem "Cobrar a Implantação completa", o 02 renomeado
 - [DEC-190](../decisoes.md#dec-190) · Excluir a clínica (de teste: na hora; de verdade: encerra hoje), excluir várias de teste, marcar como teste só quem nunca pagou, o e-mail de entrada do dono e a modalidade da de teste (`rx_central_clinicas`, `sql/086`)
 - [DEC-191](../decisoes.md#dec-191) · A árvore nova: 4 grupos no menu (Operação, Vendas, Análise, Sistema), as barras do iPad em pé e do celular, Mais em 3 grupos; a Prospecção com as abas na ordem do trabalho e "Para começar"
+- [DEC-193](../decisoes.md#dec-193) · O assistente não propõe as ações da DEC-190 (excluir clínica, marcar como teste, e-mail de entrada e modalidade): só pela tela (`sql/090`)
