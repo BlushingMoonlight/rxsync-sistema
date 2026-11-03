@@ -19,7 +19,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-194**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-195**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -229,6 +229,7 @@ correspondente.
 | [DEC-191](#dec-191) | A árvore nova da Central (Vendas; barras do iPad e do celular), o tour do painel por tarefa, a demonstração com a faixa branca, o Consent Mode básico, os eventos recomendados (sign_up principal) e a página do anúncio com noindex | vigente | — |
 | [DEC-192](#dec-192) | O método de produto obrigatório (docs/front/metodo.md): primeiro o fluxo, depois o design; o PR mostra a árvore e os toques; o que a máquina confere | vigente | — |
 | [DEC-193](#dec-193) | O assistente da Central não propõe as ações da DEC-190 (excluir clínica, marcar como teste, e-mail de entrada e modalidade): só pela tela | vigente | — |
+| [DEC-194](#dec-194) | O aviso interno "Aviso NÃO chegou à clínica" sem o nome, o telefone e o motivo do paciente | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -4724,6 +4725,23 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** [pente fino da camada 2](auditorias/2026-11-03-pente-fino-camada-2-banco.md), D-01; escolha do Jean no PR.
 - **Mapa:** [central](mapa/central.md), [banco](mapa/banco.md)
+
+### DEC-194
+**O aviso interno "Aviso NÃO chegou à clínica" sem dado do paciente**
+- **Data:** 03/11/2026.
+- **Decisão:** quando o WhatsApp de avisos da clínica não recebe um pedido de urgência ou de atendimento (A-05, DEC-123),
+  o aviso interno do workflow 10 ("Notificar (aviso não chegou)", Central › Avisos) leva só a clínica, o número de aviso,
+  o tipo (urgência ou atendimento) e o número da conversa. O nome, o telefone e o motivo do paciente saem. O pedido
+  continua com a clínica, em Hoje, no painel dela, e na nota interna da conversa; o WhatsApp de aviso da clínica continua
+  com o nome, o telefone e o motivo (é dela).
+- **Por quê:** o pente fino da camada 1 (D-01): a regra é nenhum dado de paciente em aviso interno, e o 12 já seguia
+  assim (R-11). O aviso fica 90 dias na Central, e o motivo é o resumo da IA, que pode descrever a urgência. Para avisar a
+  clínica por outro meio, basta saber qual clínica e onde ela acha o paciente.
+- **Descartado:** manter o nome e o motivo e registrar a exceção (opção B).
+- **Situação:** vigente. Completa a DEC-123 (o aviso que antes saía "como antes").
+- **Código antigo:** o aviso levava "Paciente", "Telefone" e "Motivo".
+- **Origem:** [pente fino da camada 1](auditorias/2026-11-03-pente-fino-camada-1-n8n.md), D-01; escolha do Jean no PR.
+- **Mapa:** [atendimento](mapa/atendimento.md)
 
 ---
 

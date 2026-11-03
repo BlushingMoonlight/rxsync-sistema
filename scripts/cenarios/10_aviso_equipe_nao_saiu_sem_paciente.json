@@ -1,0 +1,51 @@
+{
+  "_sobre": "Workflow 10, acionar_equipe (pente fino da camada 1, D-01, DEC-194): o WhatsApp de aviso da clínica não recebeu. Esperado: o aviso interno (/notificar, Central › Avisos) leva a clínica, o número de aviso, o tipo e a conversa, mas não o nome, o telefone nem o motivo do paciente. A nota na conversa da própria clínica continua com o motivo (A-05, DEC-123).",
+  "inicio": "Montar aviso da equipe",
+  "itens": [
+    {
+      "body": {
+        "tipo": "atendimento",
+        "motivo": "Quer falar com a recepção",
+        "nome_paciente": "Bia",
+        "conta_id": 1,
+        "conversa_id": 5002,
+        "telefone_paciente": "+5511987654321",
+        "cliente_id": "ag",
+        "nome_clinica": "Clínica Teste",
+        "instancia": "ag",
+        "whatsapp_alerta": "11988887777",
+        "pausa_horas": "",
+        "telefone_clinica": "(11) 3333-4444",
+        "telefone_urgencia": "192",
+        "teste": false
+      }
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Avisar equipe no WhatsApp": [
+      {
+        "error": "falhou"
+      }
+    ],
+    "Registrar na conversa": [
+      {
+        "id": 1
+      }
+    ],
+    "Notificar (aviso não chegou)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "NÃO chegou à clínica",
+    "Conversa: 5002",
+    "Sem o nome, o telefone e o motivo do paciente (DEC-194)",
+    "\"aviso_enviado\":false"
+  ],
+  "_nao_espera": [
+    "Paciente: Bia\\nTelefone: +55 (11) 98765-4321\\nMotivo: Quer falar com a recepção\\n\\nAvise a clínica"
+  ]
+}

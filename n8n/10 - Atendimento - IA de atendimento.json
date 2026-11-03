@@ -1298,7 +1298,7 @@
             },
             {
               "name": "texto",
-              "value": "=⚠️ Aviso de {{ $('Montar aviso da equipe').first().json.urgente ? 'URGÊNCIA' : 'pedido de atendimento' }} NÃO chegou à clínica\n\n{{ $('Montar aviso da equipe').first().json.nome_clinica }} ({{ $('Montar aviso da equipe').first().json.cliente_id }})\nNúmero de aviso: {{ $('Montar aviso da equipe').first().json.numero || 'vazio (whatsapp_alerta)' }}\n\nPaciente: {{ $('Montar aviso da equipe').first().json.paciente || '-' }}\nTelefone: {{ $('Montar aviso da equipe').first().json.telefone }}\nMotivo: {{ $('Montar aviso da equipe').first().json.motivo }}\n\nAvise a clínica por outro meio e confira o whatsapp_alerta e a conexão do WhatsApp dela."
+              "value": "=⚠️ Aviso de {{ $('Montar aviso da equipe').first().json.urgente ? 'URGÊNCIA' : 'pedido de atendimento' }} NÃO chegou à clínica\n\n{{ $('Montar aviso da equipe').first().json.nome_clinica }} ({{ $('Montar aviso da equipe').first().json.cliente_id }})\nNúmero de aviso: {{ $('Montar aviso da equipe').first().json.numero || 'vazio (whatsapp_alerta)' }}\nConversa: {{ $('Montar aviso da equipe').first().json.conversa_id || '-' }}\n\nAvise a clínica por outro meio: o pedido está em Hoje, no painel dela, e na própria conversa (nota interna). Confira o whatsapp_alerta e a conexão do WhatsApp dela. Sem o nome, o telefone e o motivo do paciente (DEC-194)."
             }
           ]
         },

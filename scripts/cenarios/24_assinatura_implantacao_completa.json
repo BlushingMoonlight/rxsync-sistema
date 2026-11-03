@@ -1,0 +1,44 @@
+{
+  "_sobre": "Workflow 24 (pente fino da camada 1, B-01; DEC-182, sql/083): a clínica com a Implantação completa abre Conta › Plano e pagamento (assinatura_ver). Esperado: a resposta traz o valor da Implantação completa e até quando vai o suporte no WhatsApp, que o painel mostra (\"Implantação completa: suporte no WhatsApp até ...\" e \"mais a Implantação completa de R$ ...\"). Antes, o \"Achar pelo token\" não levava esses campos para o \"Preparar assinatura\" e os dois saíam sempre vazios. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE cadastro SET implantacao_completa = 'SIM', valor_setup = '999,00', implantacao_suporte_ate = '2027-10-31', modalidade = 'teste', status = 'Ativo' WHERE cliente_id = 'pag-ges'\")",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "assinatura_ver",
+        "token": "PAGGESTAOPAGGESTAOPAGGESTAO1",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "assinatura_ver",
+          "token": "PAGGESTAOPAGGESTAOPAGGESTAO1",
+          "dados": {}
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026"
+        }
+      }
+    ]
+  },
+  "simular": {
+    "Cobranças do cliente": [
+      {
+        "data": []
+      }
+    ],
+    "Assinatura no Asaas": [
+      {}
+    ]
+  },
+  "_espera": [
+    "\"implantacao_suporte_ate\":\"2027-10-31\"",
+    "\"valor_setup\":\"999,00\""
+  ]
+}

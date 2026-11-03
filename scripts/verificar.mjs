@@ -340,6 +340,19 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       if ((w.connections[x]?.main || []).some(o => (o || []).length > 1)) erro(`${f}: o "${x}" (da "Ferramenta do assistente") manda para dois nós ao mesmo tempo; o último nó que roda é a resposta (DEC-148)`);
     }
   }
+  // Pente fino da camada 1 (B-02): o 24 recebe do 12 o que sai do último nó que roda no "Quando chamado pelo 24" (a mesma
+  // regra da "Ferramenta do assistente" do 13, DEC-148). Nenhum nó desse caminho manda para dois nós ao mesmo tempo, nem
+  // responde a webhook, e o caminho termina no "Resposta ao 24".
+  if (/^12 - /.test(w.name)) {
+    const doPedido = new Set(); const fila = ['Quando chamado pelo 24'];
+    while (fila.length) { const x = fila.shift(); if (doPedido.has(x)) continue; doPedido.add(x); for (const o of w.connections[x]?.main || []) for (const c of o || []) fila.push(c.node); }
+    for (const x of doPedido) {
+      const nn = w.nodes.find(n => n.name === x);
+      if (/respondToWebhook$/.test(nn?.type || '')) erro(`${f}: o "${x}" responde a webhook, mas está no caminho do "Quando chamado pelo 24" (a resposta ao 24 é o último nó)`);
+      if ((w.connections[x]?.main || []).some(o => (o || []).length > 1)) erro(`${f}: o "${x}" (do caminho do "Quando chamado pelo 24") manda para dois nós ao mesmo tempo; o 24 recebe o que sai do último nó que roda, que tem de ser o "Resposta ao 24" (DEC-148)`);
+      if (x !== 'Resposta ao 24' && !(w.connections[x]?.main || []).some(o => (o || []).length)) erro(`${f}: o caminho do "Quando chamado pelo 24" termina no "${x}"; tem de terminar no "Resposta ao 24" (DEC-148)`);
+    }
+  }
   if (/^26 - /.test(w.name)) {
     const pc = w.nodes.find(n => n.name === 'Pedir código do painel');
     const ch = w.nodes.find(n => n.name === 'Chamar o painel');

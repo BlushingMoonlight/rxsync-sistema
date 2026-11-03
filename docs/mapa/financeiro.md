@@ -194,7 +194,10 @@ Só anotações. Os preços em vários lugares (#79) e a leitura do cadastro int
 **Auditoria "pente fino" de 19/10/2026:** os oito achados do Asaas da RXSync (#154, F-01 a F-08) foram corrigidos pela
 DEC-120 (`sql/053`), e a clínica que volta e o contratado parado (#159, #73), pela DEC-121. O que muda no dia a dia:
 - **o ciclo não muda depois da cobrança:** o 20 mantém o primeiro pedido; o 31 lê a assinatura no Asaas antes de trocar o
-  valor e só troca se o ciclo bater;
+  valor e só troca se o ciclo bater. A Implantação completa também fica como no primeiro pedido: vazio no cadastro é
+  "não quis" (só a linha de antes do `sql/083` com `valor_setup` maior que zero conta como contratada). Antes do pente
+  fino da camada 1 (B-03, 03/11/2026), o aceite repetido no mensal gravava a Implantação completa de quem a recusou, e o
+  30 cobraria a taxa 7 dias depois do go-live;
 - **cancelamento que falha no Asaas:** a clínica fica com "falta cancelar" (`asaas_cancelar_falta`), o 31 tenta de novo
   todo dia e só apaga os dados depois;
 - **o 30 responde ao Asaas só depois de gravar** (erro no banco = o Asaas manda de novo). Se a fila de avisos do Asaas pausar
