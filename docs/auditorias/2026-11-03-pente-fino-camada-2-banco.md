@@ -158,5 +158,5 @@ linha: foram conferidas pelos padrões do item 6, pela reaplicação dos SQL e p
 
 ## Os testes depois da correção
 
-`node scripts/rodar_testes.mjs`: RESULTADO_DEPOIS
-`node scripts/verificar.mjs`: RESULTADO_VERIFICAR
+`node scripts/rodar_testes.mjs`: tudo verde: banco-modelo com o `sql/088` e o `sql/089`, o `sql/089` aplicado de novo, 850 cenários sem falha, os 16 testes de SQL (os 2 novos inclusive), publicação, assinaturas, notificações e a trava do e-mail da Central.
+`node scripts/verificar.mjs`: "Tudo certo (34 workflows)".
