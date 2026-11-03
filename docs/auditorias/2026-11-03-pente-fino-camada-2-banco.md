@@ -213,5 +213,5 @@ continuam fora da conta, porque estão "sem_whatsapp" e a consulta só conta "en
 
 ## Os testes depois da correção
 
-`node scripts/rodar_testes.mjs`: tudo verde: banco-modelo com o `sql/088` e o `sql/089`, o `sql/089` aplicado de novo, 850 cenários sem falha, os 16 testes de SQL (os 2 novos inclusive), publicação, assinaturas, notificações e a trava do e-mail da Central.
+`node scripts/rodar_testes.mjs`: tudo verde: banco-modelo com o `sql/088`, o `sql/089` e o `sql/090`, o `sql/090` aplicado de novo, 850 cenários sem falha (os dois `51_publico_fixo_*` com a consulta corrigida), os 17 testes de SQL (os 3 novos inclusive), publicação, assinaturas, notificações e a trava do e-mail da Central. No CI, o "Cenários e testes" ficou verde no commit `bd93a6a`.
 `node scripts/verificar.mjs`: "Tudo certo (34 workflows)".
