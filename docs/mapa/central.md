@@ -161,6 +161,9 @@ flowchart LR
 - **Mais:** no celular, primeiro "Operação e vendas" (Financeiro e Demonstrações); depois Análise, Sistema e Conta
   (Aparência e Sair). As listas ficam em `central/fonte/03_casca.js` (`SECOES`, `TRILHO` e `BARRA`).
 - **Prospecção:** as abas Início, Públicos, Leads, Conversas, Números e "Mais" (Relatórios, Buscas, Regras, Custos).
+- **Caminho no topo (iPad e computador):** começa pelo grupo do menu (Operação, Vendas, Análise, Sistema). Até o pente
+  fino da camada 3 (I-08), Prospecção e Demonstrações diziam "Marketing", Segurança, API e Ajustes diziam "Administração"
+  e Avisos dizia "Análise"; o `rxsync/scripts/central_caminho.mjs` confere.
 
 ## Ações
 
