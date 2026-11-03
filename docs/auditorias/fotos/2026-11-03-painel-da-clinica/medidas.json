@@ -1,6 +1,6 @@
 {
  "390": {
-  "altura": 9316,
+  "altura": 9356,
   "primeira_tela_kb": 207,
   "primeira_tela_arquivos": 14,
   "pagina_inteira_kb": 353,
@@ -14,28 +14,28 @@
   ]
  },
  "820": {
-  "altura": 7103,
-  "primeira_tela_kb": 280,
+  "altura": 7143,
+  "primeira_tela_kb": 278,
   "primeira_tela_arquivos": 16,
-  "pagina_inteira_kb": 394,
+  "pagina_inteira_kb": 391,
   "pagina_inteira_arquivos": 20,
   "maiores": [
-   "/assets/painel-da-clinica/agenda-ipad-1x.webp 40 KB",
    "/assets/painel-da-clinica/receber-1x.webp 40 KB",
+   "/assets/painel-da-clinica/agenda-ipad-1x.webp 38 KB",
    "/assets/painel-da-clinica/assistente-valores-1x.webp 33 KB",
    "/assets/painel-da-clinica/equipe-1x.webp 27 KB",
    "/assets/painel-da-clinica/resultados-1x.webp 26 KB"
   ]
  },
  "1024": {
-  "altura": 7107,
-  "primeira_tela_kb": 280,
+  "altura": 7147,
+  "primeira_tela_kb": 278,
   "primeira_tela_arquivos": 16,
-  "pagina_inteira_kb": 394,
+  "pagina_inteira_kb": 391,
   "pagina_inteira_arquivos": 20,
   "maiores": [
-   "/assets/painel-da-clinica/agenda-ipad-1x.webp 40 KB",
    "/assets/painel-da-clinica/receber-1x.webp 40 KB",
+   "/assets/painel-da-clinica/agenda-ipad-1x.webp 38 KB",
    "/assets/painel-da-clinica/assistente-valores-1x.webp 33 KB",
    "/assets/painel-da-clinica/equipe-1x.webp 27 KB",
    "/assets/painel-da-clinica/resultados-1x.webp 26 KB"
