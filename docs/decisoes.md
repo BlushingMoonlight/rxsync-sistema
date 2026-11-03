@@ -19,7 +19,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-199**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-200**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -234,6 +234,7 @@ correspondente.
 | [DEC-196](#dec-196) | Pente fino da camada 3 (interface): o texto de "Cancelar e excluir a conta" sem go-live, o cartão "Pedido anual em análise" fora do mapa, sem o campo "Plano alimentar" na demonstração; o visual do site e da demonstração e a janela da Central ficam como estão | vigente | — |
 | [DEC-197](#dec-197) | "Ajustes da agenda" no lugar do botão "Horários"; "Como a clínica recebe" (Meus links de pagamento ou Asaas da clínica) com o link de cada tipo num lugar só; token e ID do negócio juntos ao conectar o Reservio, "falta o negócio" em tom neutro; a lista de plataformas leva ao link de agendamento | vigente | — |
 | [DEC-198](#dec-198) | Revisão de texto da página inicial: sai "Sua equipe no controle", o problema entra na calculadora, 15 Dúvidas, nenhuma marca de sistema na inicial e no contratar, o teste aparece como Gestão, lembretes "entre 8h e 20h" e o FAQPage conferido | vigente | — |
+| [DEC-199](#dec-199) | A página do painel (/painel-da-clinica/): prints do próprio painel com uma clínica inventada e telefones mascarados, o chat do assistente de gestão só com o texto fixo, o que é do Gestão marcado, sem preço, link só no rodapé | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -4872,6 +4873,42 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** proposta de texto do Jean de 03/11/2026, com as 8 escolhas e as correções aprovadas no chat.
 - **Mapa:** [site](mapa/site.md), [funcionalidades](mapa/funcionalidades.md), [painel novo](mapa/painel-novo.md)
+
+### DEC-199
+**A página do painel (/painel-da-clinica/), com prints do próprio painel e o chat do assistente de gestão**
+- **Data:** 03/11/2026.
+- **Decisão:** uma página nova no site, a etapa 2 de 3 (a seção da página inicial vem depois):
+  - **endereço** `/painel-da-clinica/` (não colide com o `/painel/`: o service worker e o manifest do painel valem só para
+    `/painel/`); indexada, no `sitemap.xml`; nesta etapa, o link fica só no rodapé da página inicial;
+  - **ordem:** abertura ("A agenda, os pacientes e a assistente da clínica, num lugar só."; no celular, 1 print, a Hoje;
+    do iPad em diante, a Agenda ao lado), o assistente de gestão (Gestão), um dia na clínica (Hoje, Agenda, Assistente ›
+    Valores, convênios e regras, Resultados), a clínica inteira (Pacientes, Equipe, Receber dos pacientes), o que vem em
+    cada plano (sem preço; "No teste grátis, você usa tudo do Gestão Inteligente" e o link para os planos) e a chamada final;
+  - **prints vivos:** gerados pelo `scripts/painel_prints.mjs` a partir do próprio painel, com o servidor simulado e a
+    "Clínica Exemplo" inventada (nomes abreviados, e-mails `@clinica.exemplo`, que não existe, e **todo telefone mascarado**
+    na tela antes da foto, "(48) 9••••-1234"; nenhum documento), no dia fixo de 04/11/2026, em WebP 1x e 2x, carregados
+    sob demanda. O `verificar_site.mjs` confere os arquivos, o texto alternativo, a largura e a altura, e **avisa** quando
+    o painel mudou depois dos prints (o resumo do `painel/index.html` no `prints.json`): aí roda o script de novo;
+  - **o chat do assistente de gestão** é texto (não imagem), se escreve sozinho quando aparece na tela e para com
+    "reduzir movimento". Só entra o que tem texto fixo no sistema: o pedido, a confirmação como **toque no botão
+    "Confirmar"** do painel (nunca uma mensagem digitada), o cartão "O que mudou" ("Horário bloqueado: 06/11 às 08:00",
+    workflow 13) e o resumo da agenda no WhatsApp (o modelo do workflow 13); as falas do assistente seguem o formato das
+    instruções dele, com a legenda "Conversa ilustrativa." Os pontos dizem que ele pede a confirmação antes de mudar e só
+    muda com "Pode fazer alterações" ligado, e que o resumo chega "no horário que você escolher";
+  - **plano:** o que é do Gestão aparece marcado (pela `rx_recursos`: `assistente_dono`, `pacientes`, `medicos`, `fila`);
+  - **Analytics:** os botões levam `origem=painel_pagina_topo` e `painel_pagina_final` ao contratar (cadastro.origem_clique,
+    Central › Crescimento, sem mudar o servidor) e o `iniciar_teste` só depois do "Aceitar".
+- **Por quê:** o projeto do Jean de 03/11/2026 (mostrar a tela de verdade a quem está decidindo), com as 8 escolhas e os 3
+  ajustes dele (o título, nenhum telefone completo nos prints, a confirmação como toque).
+- **Descartado:** `/conheca-o-painel/`; preço na página (fica só nos planos da página inicial, que o `verificar_site.mjs`
+  confere); "Ajustes da agenda" no bloco de mudar o que a assistente responde (é a tela Assistente › Valores, convênios e
+  regras); a troca de preço no chat (o assistente mostra o texto inteiro do campo); uma Action que refaz os prints sozinha;
+  o link também no rodapé dos guias; os 2 prints empilhados na abertura do celular; o painel rodando na página e o vídeo
+  (uma versão 2, se os números mostrarem que vale).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** projeto "Página do Painel" do Jean de 03/11/2026, aprovado no chat.
+- **Mapa:** [site](mapa/site.md), [funcionalidades](mapa/funcionalidades.md)
 
 ---
 
