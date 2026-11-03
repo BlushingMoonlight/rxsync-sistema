@@ -40,7 +40,7 @@ unidade. No nó Wait 1.1 (o que eles usam), a unidade padrão é **segundos** (o
 | 04 Central do administrador | 32 | sem bug |
 | 05 Coleta da central | 15 | sem bug |
 | 06 Assistente da Central | 23 | sem bug |
-| 10 IA de atendimento | 132 | sem bug; D-01 (aviso interno com dado do paciente) |
+| 10 IA de atendimento | 132 | sem bug; D-01 (aviso interno com dado do paciente: opção A, DEC-194) |
 | 11 Lembretes e fila de espera | 36 | sem bug |
 | 12 Integração de agenda | 33 | **B-02** |
 | 13 Assistente do dono | 61 | sem bug próprio (o B-02 também o atingia) |
@@ -77,7 +77,8 @@ antes; as rotinas por horário guardam no banco o que já fizeram (`estado_workf
 ## Resultado
 
 **3 bugs**, todos provados por um teste que falha antes e passa depois, e corrigidos com a menor mudança possível (o
-`id` e os nomes dos nós não mudam). **1 decisão do Jean** (D-01).
+`id` e os nomes dos nós não mudam). **1 decisão do Jean** (D-01): ele escolheu a opção A no PR, aplicada no workflow 10
+(DEC-194), também com teste.
 
 | # | Onde | Pacote | O que acontecia | Correção | Prova |
 | --- | --- | --- | --- | --- | --- |
@@ -160,6 +161,12 @@ antes; as rotinas por horário guardam no banco o que já fizeram (`estado_workf
     Muda um texto do 10 e o mapa.
   - **B:** manter como está e registrar a exceção numa decisão (o aviso fica 90 dias na Central).
 - **Recomendação:** A. O Jean só precisa saber qual clínica avisar e onde ela acha o paciente.
+- **Escolha do Jean (no PR): opção A.** Aplicada no mesmo PR, registrada na DEC-194: o nó "Notificar (aviso não chegou)"
+  leva a clínica, o número de aviso, o tipo e a conversa ("Conversa: N"), e diz onde a clínica acha o pedido (em Hoje, no
+  painel dela, e na nota interna da conversa). O WhatsApp de aviso da clínica e a nota na conversa não mudam (são da
+  clínica). Prova: `scripts/cenarios/10_aviso_equipe_nao_saiu_sem_paciente.json`; com o workflow 10 de antes, falha (o
+  aviso trazia "Paciente", "Telefone" e "Motivo" e não trazia a conversa); depois, passa. Os outros 6 cenários do
+  acionar_equipe continuam passando.
 
 ## O que já falhava antes
 
