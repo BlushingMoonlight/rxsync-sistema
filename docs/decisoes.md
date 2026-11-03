@@ -19,7 +19,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-198**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-199**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -233,6 +233,7 @@ correspondente.
 | [DEC-195](#dec-195) | Termos e Política: o horário de cada mensagem e a "mensageria interna" acertados na próxima versão de cada um | vigente | — |
 | [DEC-196](#dec-196) | Pente fino da camada 3 (interface): o texto de "Cancelar e excluir a conta" sem go-live, o cartão "Pedido anual em análise" fora do mapa, sem o campo "Plano alimentar" na demonstração; o visual do site e da demonstração e a janela da Central ficam como estão | vigente | — |
 | [DEC-197](#dec-197) | "Ajustes da agenda" no lugar do botão "Horários"; "Como a clínica recebe" (Meus links de pagamento ou Asaas da clínica) com o link de cada tipo num lugar só; token e ID do negócio juntos ao conectar o Reservio, "falta o negócio" em tom neutro; a lista de plataformas leva ao link de agendamento | vigente | — |
+| [DEC-198](#dec-198) | Revisão de texto da página inicial: sai "Sua equipe no controle", o problema entra na calculadora, 15 Dúvidas, nenhuma marca de sistema na inicial e no contratar, o teste aparece como Gestão, lembretes "entre 8h e 20h" e o FAQPage conferido | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -4822,6 +4823,55 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** pedidos do Jean de 03/11/2026 (Dra. Regina), itens 1 a 4; plano aprovado no chat.
 - **Mapa:** [painel novo](mapa/painel-novo.md), [atendimento](mapa/atendimento.md), [financeiro](mapa/financeiro.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-198
+**Revisão de texto da página inicial: afinar, não revolucionar**
+- **Data:** 03/11/2026.
+- **Decisão:** o design, a ordem das seções, os botões, os ids e os atributos `data-*` ficam; muda o texto:
+  - **"Sua equipe no controle" sai.** Os cartões vão para "O que a assistente faz", em todos os planos: "A equipe assume
+    quando quiser" (o silêncio de 2 horas, o WhatsApp da clínica com o histórico de sempre e os números que ela não
+    responde) e "Sua agenda ou a nossa" (a agenda pronta no painel; com integração com a RXSync, ela se conecta à agenda
+    online da clínica; sem, envia o link de agendamento do sistema). A secretária fica na pergunta das Dúvidas;
+  - **"O problema" entra na calculadora:** os 2 números com a fonte ficam dentro dela, antes da conta; `#problema` e
+    `#dores` ficam como marcadores; o botão vira "Começar 7 dias grátis" e continua levando ao Essencial;
+  - **nenhuma marca de sistema** na página inicial e no `contratar.html` (não há exclusividade com o Reservio): sai
+    "Integração com o Reservio" das listas do Essencial. O formulário de demonstração continua com os nomes (é uma
+    pergunta), agora em ordem alfabética, com Clinicorp e Reservio, e o rótulo "Sistema de agenda ou de gestão". O guia
+    "Agendamento pelo WhatsApp" segue num PR à parte. A Política continua citando o Reservio (texto jurídico);
+  - **o teste aparece como é (DEC-166):** "No teste, você usa tudo do Gestão Inteligente", nos Planos, no grupo do Gestão
+    em Recursos e na pergunta do fim dos 7 dias;
+  - **o que não batia com o sistema:** os lembretes não saem "de noite" (o topo diz que ela responde e marca a qualquer
+    hora e manda os lembretes); "em horário comercial" vira "entre 8h e 20h, no fuso da clínica" (DEC-195); o indicador
+    "Fora do horário comercial", que o painel não tem, vira "Tempo da 1ª resposta";
+  - **CFM:** o cartão diz que a resolução pede que o paciente saiba que não fala com uma pessoa e que a assistente se
+    apresenta como assistente virtual (DEC-157), sem "fala com uma IA";
+  - **planos:** as listas de "Ver tudo o que inclui" continuam completas (sem o Reservio); "até 3 pessoas" e "até 5.000
+    mensagens" viram uma linha abaixo dos cartões ("Em todos os planos" e "No Essencial e no Gestão", porque no
+    Enterprise o escopo é a proposta). A Implantação completa diz "em dias úteis" e que, no teste, ela é feita durante o
+    teste e só é cobrada se a clínica continuar (Termos v8, 4.5 e 4.11);
+  - **Dúvidas: 15** (eram 24), as que tiram objeção de compra. Ficam: as 6 de Atendimento; "Preciso trocar de sistema?";
+    "Preciso entender de IA?", "Posso testar…?", "Serve para dentista…?"; o fim dos 7 dias, cancelar e as mensagens;
+    o número e o CFM. Saem: tempos de consulta, lembrete, trazer os pacientes, ajustes, dividir o consultório, o que é a
+    Implantação completa, mudar de plano, dono dos dados e por onde os dados passam (cada uma tem a resposta em outro
+    lugar da página ou num guia). "Como cancelo?" ganha "No mensal, se a assistente ainda não entrou no ar, o contrato
+    termina no dia em que você confirma" (DEC-196, `sql/091`);
+  - **dicionário:** "Perguntas antes de agendar" no site e no `contratar.html`; "Agenda por profissional" fica no site como
+    exceção anotada (o site fala também com dentista, psicólogo e fisioterapeuta);
+  - **conferências novas no `verificar_site.mjs`:** as Dúvidas e o FAQPage iguais, pergunta a pergunta; e o preço do texto
+    da calculadora ("mensalidade do Essencial (R$ NNN)"), no lugar da regra que procurava uma frase que não existia mais.
+- **Por quê:** o levantamento de 03/11/2026 (`auditorias/2026-11-03-levantamento-pagina-inicial.md`): 3 afirmações contra
+  o sistema ou os Termos, 27 ideias repetidas e 24 perguntas. A pessoa lê pouco de uma página (NN/g), e o Google só
+  mostra o FAQ no resultado para sites de governo e de saúde reconhecidos (desde agosto de 2023).
+- **Descartado:** cortar as listas de "Ver tudo o que inclui" (ficariam incompletas e não encurtam a página, porque ficam
+  fechadas); "fala com uma IA" no cartão do CFM (a assistente se apresenta como assistente virtual, DEC-157); "até 5.000
+  mensagens em todos os planos" (o Enterprise é por proposta); esperar os Termos v9 para o cartão "Sua agenda ou a nossa"
+  (a clínica recebe mais do que o Anexo I promete, nunca menos).
+- **Para a próxima versão dos Termos:** dizer que todos os planos podem se conectar às agendas online com integração
+  disponível (hoje o Anexo I, item 2, diz que o Essencial é "sem integração com Sistema de Gestão de terceiros").
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** proposta de texto do Jean de 03/11/2026, com as 8 escolhas e as correções aprovadas no chat.
+- **Mapa:** [site](mapa/site.md), [funcionalidades](mapa/funcionalidades.md), [painel novo](mapa/painel-novo.md)
 
 ---
 
