@@ -240,7 +240,7 @@ Os textos estão espalhados pelas três plataformas; o pente fino olha **o texto
 
 **Teste:** os cenários conferem trechos das mensagens (`_espera`); `29_emails_painel_novo_teste.sql` e
 `29_emails_visual_teste.sql`; o `verificar.mjs` confere a moldura da P12, que o e-mail só vai ao endereço do banco, os
-caminhos escritos ("Agenda › Horários") e as frases fortes do CFM; a [auditoria de 27/10](../auditorias/2026-10-27-emails-escuro-teclado.md)
+caminhos escritos ("Agenda › Ajustes da agenda") e as frases fortes do CFM; a [auditoria de 27/10](../auditorias/2026-10-27-emails-escuro-teclado.md)
 olhou os 34 e-mails no Gmail e no Outlook. **Sem teste:** o texto das mensagens ao paciente contra o
 [dicionário](painel-novo.md) (seção 2) e contra os Termos; a resposta real da IA.
 

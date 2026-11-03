@@ -111,10 +111,10 @@ plano). Conferido no pente fino de 26/10/2026 e de novo na [auditoria de fluxo e
 | Fechar um horário | **Bloquear horário** | escrever "BLOQUEIO" no Serviço | — | — | — | `agenda_criar` com `servico = BLOQUEIO` |
 | A equipe viu a consulta nova | **Vista** | Visto | — | — | — | `agenda_visto`, `agendamentos.visto` |
 | Pagamento da consulta | **Paga / Não paga** | Paga, Paga (remarcada), NÃO PAGA | — | — | — | `agenda_pago`, `pago_em`, `pago_origem` |
-| Ajustes da agenda | **Agenda › Horários** | aba Horários | "Horários" | — | "Agenda › Horários" | 12, 13, 32, `sql/044` citam |
+| Ajustes da agenda | **Agenda › Ajustes da agenda** (botão "Ajustes da agenda"; antes "Horários", DEC-197) | aba Horários | "Ajustes da agenda" | — | "Agenda › Ajustes da agenda" | 12, 13, 32, `sql/092` citam; o endereço continua `#agenda/horarios` |
 | A grade da semana | **Horários de atendimento** | Dias e horários de atendimento | grade de horários | grade | — | `grade_horarios`, `agenda_grade_*` |
 | O horário que ela informa | **Horário de funcionamento** (campo) | Horário de funcionamento | idem | — | — | `horario_funcionamento` |
-| Cobrar o paciente | **Receber dos pacientes** (Agenda › Horários) | Pagamento (Horários) | — | — | "Agenda › Horários › Pagamento" (a busca acha "Pagamento") | `func_pagamento_link`, workflow 32 |
+| Cobrar o paciente | **Receber dos pacientes** (Agenda › Ajustes da agenda); a escolha "Como a clínica recebe": **Meus links de pagamento** ou **Asaas da clínica** (DEC-197) | Pagamento (Horários) | — | — | "Agenda › Ajustes da agenda › Pagamento" (a busca acha "Pagamento") | `func_pagamento_link`, workflow 32 |
 | A assinatura da clínica com a RXSync | **Conta › Plano e pagamento** ("Sua assinatura RXSync") | Plano e pagamento | plano e ciclo | ficha › Cobrança | "Conta › Plano e pagamento" (e-mail do 23, desde a entrega 5, e a resposta do 23 ao site, desde o PR B de 27/10/2026) | `assinatura_*` |
 | As funções ligáveis da assistente | **O que ela faz** | Funções da assistente | — | Plano e recursos › botões `func_*` | — | os `func_*` |
 | Agenda separada por médico | **Agenda por médico** | Agenda por médico | — | Agenda por médico | — | `func_medicos`, `rx_modo_medicos` |
@@ -150,8 +150,8 @@ Os caminhos antigos que o servidor citava e o que ficou (PR da #219):
 | Caminho antigo | Quem citava | Agora |
 | --- | --- | --- |
 | Conta › WhatsApp (› Reconectar) | 23, `sql/040`, `042` | Conta › WhatsApp da clínica, botão "Reconectar ou trocar o número" (23 e `sql/079`) |
-| Agenda › Horários › Pagamento | 32, `sql/044` | Agenda › Horários › Receber dos pacientes (32 e `sql/079`) |
-| Agenda › Integração | 12 | Agenda › Horários › Integração e planilhas › Reservio (12) |
+| Agenda › Ajustes da agenda › Pagamento | 32, `sql/044` | Agenda › Ajustes da agenda › Receber dos pacientes (32 e `sql/079`) |
+| Agenda › Integração | 12 | Agenda › Ajustes da agenda › Integração e planilhas › Reservio (12) |
 | Central › Marketing › Demonstrações | 43, `sql/056` | Central › Demonstrações (43 e `sql/079`) |
 | Central › Marketing (› Leads) | `sql/032`, `058` | Central › Prospecção (› Leads) (`sql/079`) |
 | Central › Números de WhatsApp | `sql/031` | Central › Prospecção › Números (`sql/079`) |
@@ -162,7 +162,7 @@ Os caminhos antigos que o servidor citava e o que ficou (PR da #219):
 | Conta › Cancelar e excluir a conta | `conta-excluir.html` | Conta › Plano e pagamento › "Cancelar e excluir a conta" |
 
 Os que já batiam continuam: Conta › Plano e pagamento, Conta › Baixar meus dados, Conta › Assistente de gestão, Conta ›
-Acessos recentes, Agenda › Horários, Agenda › Documentos, Assistente › Mensagens automáticas, Assistente › Informações
+Acessos recentes, Agenda › Ajustes da agenda, Agenda › Documentos, Assistente › Mensagens automáticas, Assistente › Informações
 extras, Prospecção › Públicos (os títulos de grupo, como "Assinatura e WhatsApp", podem aparecer no meio ou não).
 
 ## 4. Os e-mails
@@ -243,7 +243,7 @@ passo acontece; ⚠ marca um buraco e diz como o rebranding cobre (ou por que fi
   consulta (ou Bloquear horário) → Documentos e Lista de espera. ⚠ O momento mais importante (o paciente pede uma pessoa
   ou tem urgência) acontece fora das telas, no WhatsApp de avisos (S3).
 - Dono: Hoje (a assistente está no ar?) → [WhatsApp] resumo do dia (Gestão) → assistente de gestão no chat ou no
-  WhatsApp → de vez em quando Assistente, Agenda › Horários e Resultados; raro, a Conta.
+  WhatsApp → de vez em quando Assistente, Agenda › Ajustes da agenda e Resultados; raro, a Conta.
 
 **3. Paciente → agenda → lembrete → pagamento**
 
@@ -252,9 +252,8 @@ passo acontece; ⚠ marca um buraco e diz como o rebranding cobre (ou por que fi
 2. (se ligado) [WhatsApp] link de pagamento → página do Asaas ou do banco.
 3. [Painel] a consulta aparece em "precisa de você" (não vista) → a equipe abre → vista.
 4. [WhatsApp] lembretes (com o link, se não pagou) → "vou" → presença confirmada (a linha muda sozinha).
-5. Pagou: pelo Asaas da clínica, o painel marca "Paga" sozinho; pelo link fixo, a equipe marca na mão. ⚠ Hoje a tela não
-   diz qual vale: Agenda › Horários › Receber dos pacientes passa a dizer ("Pelo Asaas: marca sozinho" ou "Pelo seu
-   link: marque na consulta").
+5. Pagou: pelo Asaas da clínica, o painel marca "Paga" sozinho; pelo link fixo, a equipe marca na mão. Agenda › Ajustes da
+   agenda › Receber dos pacientes diz qual vale, na escolha "Como a clínica recebe" (DEC-197).
 6. Cancelou → a vaga vai para a Lista de espera → [WhatsApp] oferta ao próximo.
 7. Depois: [WhatsApp] pesquisa → nota baixa vai ao WhatsApp de avisos → [Painel] Resultados › Avaliações; convite do
    Google.
@@ -299,7 +298,7 @@ passo acontece; ⚠ marca um buraco e diz como o rebranding cobre (ou por que fi
 | Achar um paciente | equipe | Pacientes › buscar › tocar |
 | Pausar a assistente | dono, equipe | estado no alto › Pausar › confirmar |
 | Testar a assistente | dono | estado no alto › Testar › confirmar |
-| Mudar o horário de atendimento | dono | Agenda › Horários › Horários de atendimento › Salvar |
+| Mudar o horário de atendimento | dono | Agenda › Ajustes da agenda › Horários de atendimento › Salvar |
 | Mudar um preço | dono | Assistente › O que ela sabe › Valores › campo (salva ao sair) |
 | Ver os resultados do mês | dono | Hoje › Ver resultados |
 | Convidar alguém da equipe | dono | Conta › Pessoas › Equipe › Convidar |
@@ -359,11 +358,11 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 39 | Exportar para Google, Outlook ou iPhone | Agenda › ⋯ Mais | botão → arquivo | — | `agenda_listar` (o arquivo é montado no aparelho) | dono | rara |
 | 40 | Ver e excluir documentos | Agenda › Documentos | lista + excluir | excluir: 2 | `agenda_documentos`, `agenda_documento_excluir` | equipe | semanal |
 | 41 | Ver a lista de espera | Agenda › Lista de espera | lista (só leitura) | — | `agenda_fila` | equipe | semanal |
-| 42 | Editar a grade e salvar | Agenda › Horários › Horários de atendimento | editor · "Salvar" fixo | 1 | `agenda_grade_listar`, `agenda_grade_salvar` | dono | mensal |
-| 43 | Duração, intervalo, antecedência, janela | Agenda › Horários › Regras da agenda | números | salva ao sair | `salvar` | dono | rara |
+| 42 | Editar a grade e salvar | Agenda › Ajustes da agenda › Horários de atendimento | editor · "Salvar" fixo | 1 | `agenda_grade_listar`, `agenda_grade_salvar` | dono | mensal |
+| 43 | Duração, intervalo, antecedência, janela | Agenda › Ajustes da agenda › Regras da agenda | números | salva ao sair | `salvar` | dono | rara |
 | 44 | Fuso horário | idem | lista → folha | salva na hora | `salvar` | dono | uma vez |
 | 45 | Agrupar pacientes | idem | liga/desliga | 0 | `salvar` (`func_empilhamento`) | dono | rara |
-| 46 | Agenda por médico | Agenda › Horários › Médicos e tipos (topo) | liga/desliga | 0 | `salvar` (`func_medicos`) | dono | uma vez |
+| 46 | Agenda por médico | Agenda › Ajustes da agenda › Médicos e tipos (topo) | liga/desliga | 0 | `salvar` (`func_medicos`) | dono | uma vez |
 | 47 | Adicionar médico | Médicos e tipos | campo + botão | o primeiro: 2 | `agenda_medico_salvar` | dono | rara |
 | 48 | Renomear médico | Médico (folha) | campo | 1 | `agenda_medico_salvar` | dono | rara |
 | 49 | Remover ou reativar médico | Médico | botão | 0 com Desfazer; o último: 2 | `agenda_medico_ativo` | dono | rara |
@@ -372,18 +371,18 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 52 | Novo ou editar tipo (nome, duração, retorno, link, valor) | Médico › Tipos | formulário → folha | 1 | `agenda_tipo_salvar` | dono | rara |
 | 53 | Remover ou reativar tipo | idem | botão | 0 com Desfazer | `agenda_tipo_ativo` | dono | rara |
 | 54 | Horários do médico | Médico | editor · página | 1 | `agenda_grade_medico_salvar` | dono | mensal |
-| 55 | Perguntas antes de agendar | Agenda › Horários › Perguntas antes de agendar (topo) | liga/desliga | 0 | `salvar` (`func_preconsulta`) | dono | uma vez |
+| 55 | Perguntas antes de agendar | Agenda › Ajustes da agenda › Perguntas antes de agendar (topo) | liga/desliga | 0 | `salvar` (`func_preconsulta`) | dono | uma vez |
 | 56 | Nova ou editar pergunta | idem | formulário → folha | 1 | `agenda_preconsulta_listar`, `agenda_pergunta_salvar` | dono | rara |
 | 57 | Remover ou reativar pergunta | idem | botão | 0 com Desfazer | `agenda_pergunta_ativo` | dono | rara |
-| 58 | Não atender em feriados (um controle) | Agenda › Horários › Feriados | liga/desliga | 0 | `salvar` (`func_feriados`; uma chave só desde o `sql/072`, S12) | dono | uma vez |
+| 58 | Não atender em feriados (um controle) | Agenda › Ajustes da agenda › Feriados | liga/desliga | 0 | `salvar` (`func_feriados`; uma chave só desde o `sql/072`, S12) | dono | uma vez |
 | 59 | Estado e cidade, facultativos, "Atendo" | idem | lista com busca e caixas | 1 ("Salvar feriados") | `agenda_feriados_ver`, `agenda_feriados_salvar` | dono | rara |
-| 60 | Mandar o link depois de marcar | Agenda › Horários › Receber dos pacientes | liga/desliga | 0 | `salvar` (`func_pagamento_link`) | dono | uma vez |
+| 60 | Mandar o link depois de marcar | Agenda › Ajustes da agenda › Receber dos pacientes | liga/desliga | 0 | `salvar` (`func_pagamento_link`) | dono | uma vez |
 | 61 | Link, frase e valor padrão | idem | campos | salva ao sair | `salvar` | dono | rara |
 | 62 | Mandar também no lembrete | idem | liga/desliga | 0 | `salvar` (`pagamento_no_lembrete`) | dono | rara |
 | 63 | Conectar o Asaas (chave + aceite) | idem › Asaas da clínica | formulário (molde F) | 1 com aceite | 32 `conectar` | só o dono | uma vez |
 | 64 | Desconectar o Asaas | idem | botão de perigo → janela | 2 | 32 `desconectar` | só o dono | rara |
 | 65 | Situação do Asaas | idem | leitura | — | 32 `situacao` | dono, equipe | rara |
-| 66 | Conectar o Reservio | Agenda › Horários › Integração e planilhas › Reservio | formulário (molde F); na clínica de teste, com a confirmação "esta conta é só de teste" (R-12); token recusado: "Conectar de novo" (R-08) | 1 | 12 `conectar` (`status` ao abrir) | dono | uma vez |
+| 66 | Conectar o Reservio | Agenda › Ajustes da agenda › Integração e planilhas › Reservio | formulário (molde F): plataforma, token e ID do negócio (opcional) desde o começo; "token aceito, falta o negócio" em tom neutro (`token_ok`); fora o Reservio (iClinic, Doctoralia, Feegow, Clinicorp, Outro), sem token, leva a "Link de agendamento do seu sistema" (DEC-197); na clínica de teste, com a confirmação "esta conta é só de teste" (R-12); token recusado: "Conectar de novo" (R-08) | 1 | 12 `conectar` (`status` ao abrir) | dono | uma vez |
 | 67 | Serviços que a assistente oferece (marcar, "quando usar", convênio), profissional, horários de lá | idem | formulário | 1 | 12 `configurar`, `atualizar_opcoes` (DEC-173) | dono | rara |
 | 67a | Para fazer no Reservio: "Já fiz" | idem (no alto, com a contagem também no índice de Integração e planilhas) | lista com botão | 0 | 12 `pendencia_resolver` | dono, equipe | semanal |
 | 67b | Nova consulta e Remarcar com o Reservio: serviço do Reservio e "Ver horários livres no Reservio" | folha da consulta | escolha + lista de horários | 0 | 12 `horarios`; o 24 leva ao Reservio na hora | dono, equipe | diária |
@@ -393,7 +392,7 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 71 | Enviar link de agendamento + o link | idem › Link do seu sistema | liga/desliga + campo | 0 / salva ao sair | `salvar` (`link_agendamento_ativo`, `link_agendamento`) | dono | uma vez |
 | 72 | Importar agenda (4 passos) | idem › Importar agenda | molde F | "Importar N": 2 | `agenda_importar` | dono | uma vez |
 | 73 | Desfazer importação da agenda | idem › Importações | botão de perigo → janela | 2 | `agenda_importacoes`, `agenda_importacao_desfazer` | dono | rara |
-| 74 | Pedir ajuda para configurar | fim de Agenda › Horários | botão | 1 | `salvar` (`pedir_ajuda_agendamento`) | dono | uma vez |
+| 74 | Pedir ajuda para configurar | fim de Agenda › Ajustes da agenda | botão | 1 | `salvar` (`pedir_ajuda_agendamento`) | dono | uma vez |
 | 75 | Buscar paciente | Pacientes | busca | — | `paciente_listar` | equipe | diária |
 | 76 | Filtros Todos, Sem conversa, Importados, Não contatar | Pacientes | filtros | — | `paciente_listar` | equipe | semanal |
 | 77 | Mostrar mais 50 | fim da lista | botão | — | `paciente_listar` | equipe | semanal |
@@ -516,7 +515,7 @@ travar recurso de outro plano e 21 janelinhas de confirmação do navegador).
 | Nunca conectou o WhatsApp (PR 5 da #225, item 22) | sem a faixa "Atendendo só no teste"; o cartão "Falta conectar o WhatsApp" em Hoje com "Conectar" (principal) e "Testar a assistente" ou "Testar de novo" (secundário) | "Testar a assistente" abre a folha do teste sem confirmação e sem tirar nada do ar | normal | `painel_sem_whatsapp.mjs` |
 | No navegador, sem o app instalado (PR 7, DEC-178; auditoria de 01/11/2026) | a linha "Instalar o painel" nos primeiros passos ou, sem eles, no bloco "Neste aparelho", no fim de Hoje; abre a folha com o passo a passo do iPad e do iPhone e "Agora não" (30 dias neste aparelho) | — | — | `painel_sem_whatsapp.mjs` |
 | App instalado, sem notificações (PR 7, DEC-181; auditoria de 01/11/2026) | a linha "Ativar notificações", no mesmo lugar; a folha explica e tem "Ativar notificações" e "Agora não"; desligar é nos Ajustes do aparelho (não há linha em Conta) | — | — | — |
-| Primeira vez numa tela da tarefa (PR 10, DEC-178; por tarefa desde a DEC-191) | o cartão do tour no canto: 9 paradas na ordem do primeiro dia (Hoje com os Primeiros passos, o estado da assistente e "Precisa de você"; Conta › WhatsApp da clínica; Agenda › Horários › Horários de atendimento; Assistente › Mensagens automáticas; Assistente, "O que ela sabe"; Agenda; Conta › Pessoas › Equipe), cada uma com o que fazer, com "Continuar", "Ver depois" e "Pular"; "Rever o tour" em Conta › Ajuda. Com o cartão de estado em Hoje, o tour de Hoje espera Hoje abrir de novo, e o cartão do tour vai para o alto se cobrir a área apontada (auditoria de 01/11/2026) | — | — | `painel_tour.mjs` |
+| Primeira vez numa tela da tarefa (PR 10, DEC-178; por tarefa desde a DEC-191) | o cartão do tour no canto: 9 paradas na ordem do primeiro dia (Hoje com os Primeiros passos, o estado da assistente e "Precisa de você"; Conta › WhatsApp da clínica; Agenda › Ajustes da agenda › Horários de atendimento; Assistente › Mensagens automáticas; Assistente, "O que ela sabe"; Agenda; Conta › Pessoas › Equipe), cada uma com o que fazer, com "Continuar", "Ver depois" e "Pular"; "Rever o tour" em Conta › Ajuda. Com o cartão de estado em Hoje, o tour de Hoje espera Hoje abrir de novo, e o cartão do tour vai para o alto se cobrir a área apontada (auditoria de 01/11/2026) | — | — | `painel_tour.mjs` |
 
 A faixa no alto mostra um estado por vez, nesta ordem: sem conexão › fim ou suspensa › pausada › atendendo só no
 teste › Termos › crie sua senha.
@@ -533,7 +532,7 @@ flowchart TB
   TOPO --> CO[Conta · molde D]
   H --> RE[Resultados · molde G]
   AG --> CQ[Consulta · C ou folha H]
-  AG -->|botão Horários, ao lado do ⋯ #219| HO[Agenda › Horários · D]
+  AG -->|botão Ajustes da agenda, ao lado do ⋯ #219| HO[Agenda › Ajustes da agenda · D]
   HO --> HA[Horários de atendimento · E] & RG[Regras da agenda · E] & MT[Médicos e tipos · D + C] & PQ[Perguntas antes de agendar · E + C] & FE[Feriados · E] & RP[Receber dos pacientes · E] & IP[Integração e planilhas · D]
   PA --> FI[Paciente · C]
   PA --> OR[Organizar · D]
@@ -562,7 +561,7 @@ de mim → o conteúdo → o resto → o que é perigoso, no fim.
 | A. Início | Hoje | sem saudação grande nem atalhos que repetem o menu; o que precisa de ação antes do que é informação; números por último, com "Ver resultados" | duas colunas |
 | B. Lista | Agenda, Pacientes, Documentos, Espera, Equipe, Acessos, Importações | no máximo 1 fileira de controles antes da lista; ação principal sempre no mesmo lugar (fixa embaixo no celular); ações da linha só ao tocar ou no ⋯; raras no ⋯ ao lado do título. A Agenda é uma variante, com o corpo em grade e no celular abrindo na lista do dia | ação principal no topo; lista e item lado a lado |
 | C. Item | consulta, paciente, médico | topo com nome, estado e ação principal; até 3 ações rápidas; dados que definem, depois apoio e histórico; perigo no fim | ao lado da lista; duas colunas (dois terços + um terço) |
-| D. Índice de ajustes | Assistente, Agenda › Horários, Pacientes › Organizar, Conta | topo com o estado do que a tela controla; grupos com título; linha com nome, valor atual e seta; sair e excluir no fim | barra lateral com a página ao lado |
+| D. Índice de ajustes | Assistente, Agenda › Ajustes da agenda, Pacientes › Organizar, Conta | topo com o estado do que a tela controla; grupos com título; linha com nome, valor atual e seta; sair e excluir no fim | barra lateral com a página ao lado |
 | E. Página de ajuste | um assunto só | Voltar, título e uma frase; a chave do assunto no topo; campos em uma coluna; salva ao sair (só a grade tem "Salvar" fixo); perigo no fim | "com anotação": título e explicação à esquerda, campos à direita |
 | F. Passos | importar, conectar Reservio, Asaas e WhatsApp, entrada, contratação e onboarding | Voltar e "Passo 2 de 4"; uma pergunta por tela; "Continuar" fixo embaixo; termina em "Confira suas respostas" e numa tela de concluído | coluna estreita no centro |
 | G. Relatório | Resultados | período no topo, números grandes, um gráfico principal (barra ou linha), lista por item | duas colunas no iPad, três no computador |
@@ -573,17 +572,17 @@ de mim → o conteúdo → o resto → o que é perigoso, no fim.
 | Tela nova | Molde | Ordem dos blocos | Vem de |
 | --- | --- | --- | --- |
 | Hoje | A | faixa de estado · primeiros passos (só no começo; com o cartão de estado, sem repetir o WhatsApp; com a linha de instalar ou de notificações) · precisa de você (não pagas, não vistas, documentos) · consultas de hoje · amanhã em uma linha · 3 números do mês + "Ver resultados" · "Neste aparelho" (instalar ou notificações, quando não há primeiros passos; [auditoria de 01/11/2026](../auditorias/2026-11-01-fluxo-e-design.md), FD-01) | Hoje |
-| Agenda | B | visão (Dia, Semana) e data na mesma fileira · filtro por médico (só com médicos) · lista ou calendário · "+ Nova consulta" fixo · botão "Horários" ao lado do ⋯ (#219: antes só pela lupa; não é uma quarta aba porque as abas são visões do mesmo conteúdo, regra 5) · ⋯ Mais: Bloquear horário, Exportar, Canceladas | Agenda › Consultas |
+| Agenda | B | visão (Dia, Semana) e data na mesma fileira · filtro por médico (só com médicos) · lista ou calendário · "+ Nova consulta" fixo · botão "Ajustes da agenda" ao lado do ⋯ (antes "Horários", DEC-197; #219: antes só pela lupa; não é uma quarta aba porque as abas são visões do mesmo conteúdo, regra 5) · ⋯ Mais: Bloquear horário, Exportar, Canceladas | Agenda › Consultas |
 | Consulta | C (folha no celular) | paciente, hora e estado · Paga, Enviar link, Remarcar · dados, perguntas antes de agendar, observações · abrir no WhatsApp · Cancelar (no fim) | linha da agenda |
 | Agenda › Lista de espera | B (visão da Agenda) | lista da fila | aba Espera |
 | Agenda › Documentos | B (visão da Agenda) | lista dos documentos | aba Documentos |
-| Agenda › Horários | D | Horários de atendimento · Regras da agenda · Médicos e tipos · Perguntas antes de agendar · Feriados · Receber dos pacientes · Integração e planilhas · Pedir ajuda para configurar | abas Horários e Integração |
+| Agenda › Ajustes da agenda | D | Horários de atendimento · Regras da agenda · Médicos e tipos · Perguntas antes de agendar · Feriados · Receber dos pacientes · Integração e planilhas · Pedir ajuda para configurar | abas Horários e Integração |
 | Horários de atendimento | E | a grade, um dia por linha · "Salvar" fixo embaixo | parte da aba Horários |
 | Regras da agenda | E | duração, intervalo, antecedência, janela, fuso, agrupar pacientes | parte da aba Horários |
 | Médicos e tipos | D + C | chave "Agenda por médico" no topo · lista de médicos · cada médico em C ao lado, ou em folha no celular | parte da aba Horários |
 | Perguntas antes de agendar | E + C | chave no topo · lista de perguntas | parte da aba Horários |
 | Feriados | E | chave "Não atender em feriados" · estado e cidade · facultativos · exceções | parte da aba Horários |
-| Receber dos pacientes | E | chave do link · link, frase, valor · no lembrete · Asaas da clínica (situação, conectar em F) · resumo dos médicos que recebem no consultório · qual marca "Paga" (Asaas sozinho, link fixo à mão) | Pagamento e Asaas |
+| Receber dos pacientes | E | chave do link · "Como a clínica recebe": Meus links de pagamento ou Asaas da clínica (o estado do Asaas; escolher o Asaas abre o conectar em F, voltar aos links desconecta, nível 2) · só no Asaas: a situação e o valor da consulta · link geral, frase, no lembrete · por tipo de consulta (com agenda por médico): o link ou "usa o link geral" (no Asaas, o valor), um toque abre "Editar tipo de consulta"; o médico que recebe no consultório (DEC-197) | Pagamento e Asaas |
 | Integração e planilhas | D | Reservio (F) · Link do seu sistema (E) · Importar agenda (F) · Importações (B) | aba Integração |
 | Pacientes | B | busca · filtros na mesma fileira · lista · "+ Novo paciente" fixo · ⋯ Mais: Organizar | Pacientes |
 | Paciente | C | nome, telefone, código · consultas · não contatar · juntar · excluir (no fim) | ficha |
@@ -782,11 +781,11 @@ para a entrada (estado "Sessão vencida"). O formato completo de cada resposta e
 | Agenda | `agenda_listar` (`de`, `ate`; `nao_pagas`) | o mesmo da consulta, mais `medico_id`, `tipo_consulta_id`, `pagamento_link_enviado_em`, `origem_externa`, `no_externo`, `externo_plataforma`, `preconsulta` (as respostas), `paciente_id` |
 | Consulta | `agenda_criar`, `agenda_editar` (de novo, com o encaixe permitido, depois do erro "conflito" ou "fora da grade"), `agenda_pago`, `agenda_visto`, `agenda_visto_desfazer`, `agenda_pagamento_enviar`, `agenda_cancelar` (com `motivo` e `motivo_outro`, opcionais), `agenda_cancelar_desfazer`, `agenda_comparecimento` (`valor`: `chegou`, `faltou` ou vazio), `agenda_excluir` | `ok`, `mensagem`, `pagamento.mensagem` (o resultado do envio do link) |
 | Agenda › Lista de espera, Documentos | `agenda_fila`; `agenda_documentos`, `agenda_documento_excluir` | as linhas da fila; os documentos com `recebido_em` |
-| Agenda › Horários (grade) | `agenda_grade_listar`, `agenda_grade_salvar` | a grade por dia (faixas de início e fim); o aviso do Reservio ou do modo médicos |
+| Agenda › Ajustes da agenda (grade) | `agenda_grade_listar`, `agenda_grade_salvar` | a grade por dia (faixas de início e fim); o aviso do Reservio ou do modo médicos |
 | Médicos e tipos | `agenda_medicos_listar`, `agenda_medico_salvar`, `agenda_medico_ativo`, `agenda_medico_funcao`, `agenda_tipo_salvar`, `agenda_tipo_ativo`, `agenda_grade_medico_salvar` | `modo_medicos`, os médicos (ativo, `agendamento`, `paga_consultorio`), os tipos (nome, duração, retorno, link, `valor`) e a grade de cada médico |
 | Perguntas antes de agendar | `agenda_preconsulta_listar`, `agenda_pergunta_salvar`, `agenda_pergunta_ativo` | as perguntas (texto, vale para, obrigatória, ordem, ativa) |
 | Feriados | `agenda_feriados_ver`, `agenda_feriados_salvar` | estado, cidade, facultativos, "Atendo" e "Não atender" (`assets/municipios/` para a lista) |
-| Receber dos pacientes | `salvar`; 32 `situacao`, `conectar`, `desconectar` | os campos `func_pagamento_link`, `pagamento_link`, `pagamento_texto`, `pagamento_valor_padrao`, `pagamento_no_lembrete`; a situação do Asaas (a chave nunca volta) |
+| Receber dos pacientes | `salvar`; 32 `situacao`, `conectar`, `desconectar`; `agenda_medicos_listar` e `agenda_tipo_salvar` (os tipos) | os campos `func_pagamento_link`, `pagamento_link`, `pagamento_texto`, `pagamento_valor_padrao`, `pagamento_no_lembrete`; a situação do Asaas (a chave nunca volta) |
 | Integração e planilhas | 12 `status`, `conectar`, `configurar`, `atualizar_opcoes`, `sincronizar`, `desconectar`; `agenda_importar`, `agenda_importacoes`, `agenda_importacao_desfazer` | a situação do Reservio, os serviços e profissionais; o relatório da importação (o arquivo é lido no aparelho) |
 | Pacientes e Paciente | `paciente_listar`, `paciente_ver`, `paciente_salvar`, `paciente_juntar`, `paciente_nao_contatar`, `paciente_excluir`, `paciente_duplicados`, `paciente_importar`, `paciente_importacoes`, `paciente_importacao_desfazer` | a lista paginada (50 por vez) e a ficha: `nome`, `telefone`, `email`, `data_nascimento`, `observacao`, código, consultas futuras e passadas, "não contatar", de onde veio |
 | Assistente (páginas) | `salvar` (campo a campo, ao sair) | `ok`, `mensagem` (o motivo quando recusa, por exemplo recurso do Gestão) |
@@ -889,7 +888,7 @@ O `autoedicao.html` aberto no tamanho de um iPhone (390 px), com o n8n simulado 
 | Tamanho do texto mais usado | 14 e 15 px; só 28 textos com 16 px | corpo de 16 px |
 | Alvos de toque abaixo de 44 px | 117 de 406 (29%): abas da Agenda (38 px), chaves (50 × 30), "Testar" (40 × 21), voltar (33 px) | 0 |
 | Alvos abaixo de 24 px | 23 (caixas dos lembretes, 20 × 20, e campos da grade) | 0 |
-| Altura de Agenda › Horários no celular | 5.038 px (cerca de 6 telas) | dividir em páginas |
+| Altura de Agenda › Ajustes da agenda no celular | 5.038 px (cerca de 6 telas) | dividir em páginas |
 | Botão flutuante "Perguntar" | cobre conteúdo em várias telas | sai do canto (ícone no alto) |
 | Botões sem nome para leitor de tela | 0 | 0 |
 | Fileiras de controles antes da primeira consulta (Agenda) | 4 (a agenda começa a 360 px de 844) | 1 |
@@ -951,6 +950,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-157](../decisoes.md#dec-157) · A assistente se apresenta pela frase da clínica; sem texto fixo de emergência (o S6 não será feito)
 - [DEC-170](../decisoes.md#dec-170) · Desmarcar "vista" e desfazer o cancelamento pelo painel, só com o horário livre e no futuro; nenhuma mensagem ao paciente
 - [DEC-171](../decisoes.md#dec-171) · "Atendendo só no teste" ao abrir o painel e "Precisam de você" em Hoje (pedido de pessoa e urgência), com prazo de 30 dias
+- [DEC-197](../decisoes.md#dec-197) · Pedidos da Dra. Regina: "Ajustes da agenda" no lugar de "Horários"; "Como a clínica recebe" com o link de cada tipo num lugar só; token e ID do negócio juntos ao conectar o Reservio; a lista de plataformas com o link de agendamento
 - [DEC-173](../decisoes.md#dec-173) · Reservio manda nos horários: serviços marcados, horários e reserva na hora, equipe pelo mesmo caminho, pendências
 - [DEC-187](../decisoes.md#dec-187) · Depois da auditoria de fluxo e design: "Precisa de você", o painel em 400 KB com a FAQ à parte, sem "Cobrar a Implantação completa", o 02 renomeado
 
@@ -968,7 +968,7 @@ painel, por PR do `rxsync`:
 - **PR 7 (instalar e notificações, itens 27 e 28):** um cartão "Instalar o painel" no alto de Hoje, só no navegador, com
   o passo a passo do iPad e do iPhone; as notificações só para "Precisa de você" (D12), ligadas por um segundo cartão em Hoje no app instalado; não há linha em Conta (desligar é nos Ajustes do aparelho, como o plano registra no item 28). O
   código fica em `painel/app.js` e `painel/sw.js` (DEC-178).
-- **PR 10 (tour, item 23):** na primeira vez em cada tela principal (Hoje, Agenda, Agenda › Horários, Assistente,
+- **PR 10 (tour, item 23):** na primeira vez em cada tela principal (Hoje, Agenda, Agenda › Ajustes da agenda, Assistente,
   Pacientes, Conta), um cartão aponta de 1 a 4 coisas (13 paradas no total), uma de cada vez: "Continuar", "Ver depois"
   e "Pular". "Rever o tour" fica em Conta, ao lado de "O que mudou no painel". O estado é por pessoa no servidor
   (`rx_painel_tour`, `sql/081`) e o código em `painel/tour.js` (DEC-178). A lista de caminhos (com "Rever o tour") é

@@ -19,7 +19,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-197**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-198**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -232,6 +232,7 @@ correspondente.
 | [DEC-194](#dec-194) | O aviso interno "Aviso NÃO chegou à clínica" sem o nome, o telefone e o motivo do paciente | vigente | — |
 | [DEC-195](#dec-195) | Termos e Política: o horário de cada mensagem e a "mensageria interna" acertados na próxima versão de cada um | vigente | — |
 | [DEC-196](#dec-196) | Pente fino da camada 3 (interface): o texto de "Cancelar e excluir a conta" sem go-live, o cartão "Pedido anual em análise" fora do mapa, sem o campo "Plano alimentar" na demonstração; o visual do site e da demonstração e a janela da Central ficam como estão | vigente | — |
+| [DEC-197](#dec-197) | "Ajustes da agenda" no lugar do botão "Horários"; "Como a clínica recebe" (Meus links de pagamento ou Asaas da clínica) com o link de cada tipo num lugar só; token e ID do negócio juntos ao conectar o Reservio, "falta o negócio" em tom neutro; a lista de plataformas leva ao link de agendamento | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -4787,6 +4788,40 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Origem:** [pente fino da camada 3](auditorias/2026-11-03-pente-fino-camada-3-interface.md), D-01 a D-05; escolha do
   Jean no PR.
 - **Mapa:** [painel novo](mapa/painel-novo.md), [central](mapa/central.md)
+
+### DEC-197
+**Pedidos da Dra. Regina: "Ajustes da agenda", o link de cada tipo em "Receber dos pacientes", o Reservio com token e ID juntos e a lista de plataformas**
+- **Data:** 03/11/2026.
+- **Decisão:**
+  - **o nome:** o botão "Horários" da Agenda e a página dele passam a se chamar **"Ajustes da agenda"** (o nome do conceito
+    no dicionário). O endereço continua `#agenda/horarios`, para os links antigos abrirem. Mudam junto os textos do
+    servidor que citam o caminho (workflows 12, 13 e 32; `rx_pagamento_equipe` no `sql/092`), o tour, o onboarding e a
+    lista `caminhos_validos.json` dos dois repositórios;
+  - **Receber dos pacientes:** no alto, "Como a clínica recebe": **Meus links de pagamento** ou **Asaas da clínica**. A
+    escolha é o próprio estado do Asaas (opção A): escolher o Asaas abre o "Conectar o Asaas"; voltar aos links com o Asaas
+    conectado pede para desconectar (nível 2); só o dono troca. Nada novo no servidor (`rx_pagamento_dados` já decide
+    assim). O bloco do Asaas, o "Valor da consulta" e o "Valor deste tipo, para o Asaas" só aparecem com o Asaas. Com agenda
+    por médico, a página mostra cada tipo de consulta com o link dele ou "usa o link geral" (no Asaas, o valor), e um toque
+    abre o mesmo "Editar tipo de consulta";
+  - **Conectar o Reservio:** a plataforma, o token e o **ID do negócio (opcional)** na mesma tela desde o começo. Vazio, o
+    servidor procura pelo token (um negócio: conecta; mais de um: a lista para escolher). "O token foi aceito, falta o
+    negócio" volta com `token_ok` e aparece em tom neutro; vermelho só para erro de verdade (token recusado, ID que não
+    existe, sem conexão). A confirmação "esta conta do Reservio é só de teste" da clínica de teste (R-12) **continua**;
+  - **a lista de plataformas:** Reservio, iClinic, Doctoralia, Feegow, Clinicorp e Outro, sem o "Por enquanto, a
+    integração funciona com o Reservio". Só o Reservio conecta por token; os outros não pedem token nem ID: o painel diz
+    que a assistente pode enviar o link de agendamento do sistema e leva a "Link de agendamento do seu sistema". Nenhuma
+    integração nova; a lista dos outros fica só no painel.
+- **Por quê:** a Dra. Regina não achava o link por tipo (ficava em Médicos e tipos › o médico › o tipo), "Horários" se
+  confundia com "Horários de atendimento", o ID do negócio só aparecia depois de um erro vermelho, e a lista dava a entender
+  que só o Reservio servia.
+- **Descartado:** gravar a escolha do Asaas numa coluna nova (opção B: o estado gravado podia dizer uma coisa e o servidor
+  fazer outra); "Configurar a agenda" e "Regras e horários" (o nome); tirar a confirmação "só de teste" da R-12 (o Jean
+  manteve: o que estava errado era a marca de teste na clínica dela, não a regra); o ID do negócio obrigatório (o servidor
+  já acha pelo token).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** pedidos do Jean de 03/11/2026 (Dra. Regina), itens 1 a 4; plano aprovado no chat.
+- **Mapa:** [painel novo](mapa/painel-novo.md), [atendimento](mapa/atendimento.md), [financeiro](mapa/financeiro.md), [funcionalidades](mapa/funcionalidades.md)
 
 ---
 

@@ -141,7 +141,7 @@ você" aparece em Hoje (P09).
 4. o que muda na agenda vira aviso de evento (P16) e lembrete (P07).
 
 **Peças:**
-- **Painel:** Agenda (`agenda`), Agenda › Horários e as páginas dele (Horários de atendimento, Regras da agenda,
+- **Painel:** Agenda (`agenda`), Agenda › Ajustes da agenda e as páginas dele (Horários de atendimento, Regras da agenda,
   Feriados, Médicos e tipos, Perguntas antes de agendar) e a importação por planilha (Integração e planilhas › Importar e
   Importações).
 - **Workflow:** nenhum próprio; as ações da agenda passam pelo 24 (P09) e pelo 10 (P03).
@@ -163,7 +163,7 @@ mesmo horário de verdade (concorrência entre a IA e a equipe).
 ## P05 · Integração de agenda (Reservio e link)
 
 **De ponta a ponta:**
-1. a clínica liga o Reservio (ou cola o link de agendamento de outro sistema) em Agenda › Horários › Integração e
+1. a clínica liga o Reservio (ou cola o link de agendamento de outro sistema) em Agenda › Ajustes da agenda › Integração e
    planilhas;
 2. a cada 2 minutos o 12 lê e grava consultas no Reservio;
 3. o que a equipe precisa fazer à mão vira pendência e aviso;
@@ -234,7 +234,7 @@ uso no P03 (`uso_mensagens`).
 4. a clínica desconecta quando quiser.
 
 **Peças:**
-- **Painel:** Agenda › Horários › "Receber dos pacientes" (`agenda/horarios/pagamento`).
+- **Painel:** Agenda › Ajustes da agenda › "Receber dos pacientes" (`agenda/horarios/pagamento`).
 - **Workflow:** 32 (Pagamento das consultas).
 - **Banco:** `integracoes_pagamento`, `pagamentos_consulta`, `pagamentos_reservas`; funções `rx_pagamento_*`,
   `rx_link_https`, `rx_valor_dinheiro`.
