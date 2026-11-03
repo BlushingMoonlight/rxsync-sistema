@@ -191,6 +191,19 @@ cada versão. Duas funções têm duas versões com argumentos diferentes (`rx_c
 - **P18** (5 nomes): `rx_central_email`, `rx_email_moldura`, `rx_email_painel_novo`, `rx_email_visual`, `rx_painel_email`.
 - **P19** (16 nomes): `rx_cadastro_campos_pessoais`, `rx_cadastro_cinco_anos`, `rx_central_limpar`, `rx_chatwoot_antigos_apagados`, `rx_chatwoot_antigos_estado`, `rx_chatwoot_antigos_registrar`, `rx_chatwoot_contatos_filtrar`, `rx_clinica_apagar`, `rx_conta_exclusao_achar`, `rx_conta_exclusao_caso`, `rx_conta_exclusao_confirmar`, `rx_conta_exclusao_pedir`, `rx_conta_exclusao_ver`, `rx_limpeza_prazos`, `rx_paciente_excluir`, `rx_painel_dados_exportar`.
 
+## Uma falha do CI neste PR (bug do teste, não do sistema)
+
+O "Cenários e testes" falhou uma vez neste PR (o commit `792f666`) no `51_publico_fixo_limite.json`: "faltou: Sorriso
+Batel|5541988882001|maps|enviado". Não depende da hora: passou aqui no mesmo horário e em todas as outras rodadas do CI.
+A causa está na consulta do fim do cenário (`_depois_sql`): `id NOT LIKE 'PX-F%'`, posta para esconder os 15 leads de
+fixo que o próprio cenário cria (`PX-F0001` a `PX-F0015`). O código de um lead novo é sorteado pela
+`rx_prosp_codigo_lead` ("PX-" + 5 letras de um alfabeto de 24 que inclui o F): em cerca de 1 rodada a cada 24, o lead
+do Sorriso Batel ganhava um código começando com F e a consulta o escondia. O sistema fez o certo (a mensagem saiu para
+o Sorriso Batel); o teste é que olhava errado. Prova: com a `rx_prosp_codigo_lead` trocada por uma que devolve sempre
+"PX-FACDE", o cenário falha igual ao CI; sem o filtro, passa. A correção tira o filtro do código no
+`51_publico_fixo_limite.json` e no `51_publico_fixo_conferido.json` (que tinha o mesmo risco). Os 15 leads de fixo
+continuam fora da conta, porque estão "sem_whatsapp" e a consulta só conta "enviado". O sistema não muda.
+
 ## Notas para outras camadas (não são bug do banco)
 
 - **Camada 7 (documentos):** o comentário da tabela `painel_push` (`sql/082`) diz que ela sai "com a clínica

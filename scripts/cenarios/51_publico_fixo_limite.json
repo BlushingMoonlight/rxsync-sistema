@@ -33,7 +33,7 @@
       }
     ]
   },
-  "_depois_sql": "SELECT (SELECT string_agg(concat_ws('|', nome, telefone, origem_telefone, situacao), ' ; ' ORDER BY nome) FROM prosp_leads WHERE publico_id = 'PB-0901' AND id NOT LIKE 'PX-F%' AND situacao = 'enviado') AS leads",
+  "_depois_sql": "SELECT (SELECT string_agg(concat_ws('|', nome, telefone, origem_telefone, situacao), ' ; ' ORDER BY nome) FROM prosp_leads WHERE publico_id = 'PB-0901' AND situacao = 'enviado') AS leads",
   "inicio": "A cada 2 minutos",
   "itens": [
     {}
