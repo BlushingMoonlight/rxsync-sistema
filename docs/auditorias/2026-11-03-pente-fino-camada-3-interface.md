@@ -104,6 +104,31 @@ e o que foi digitado na janela (motivo, valores) tem de ser escrito de novo. Mud
 - A: a janela espera a resposta e, recusada, fica aberta com o motivo. B: deixar como está (o Jean é o único que usa).
 - **Recomendação: B** por enquanto; A se acontecer com frequência.
 
+## Escolhas do Jean (no PR, 03/11/2026) e conferência do workflow 24
+
+**D-01: A. D-02: A. D-03: B. D-04: A. D-05: B** (DEC-196). Aplicado: D-01 no `rxsync` (`painel/fonte/11_conta.js`,
+com o caso novo no `scripts/painel_equipe.mjs`, que falhava antes); D-02 aqui (a linha saiu do `painel-novo.md`);
+D-04 no `rxsync` (`demo/clinica/central/central.js` e o manual da demonstração). D-03 e D-05: nada muda.
+
+O Jean pediu, antes do Merge, para conferir se apagar as canceladas uma a uma com o `agenda_excluir` (a correção do
+I-04) faz o mesmo que o `agenda_excluir_cancelados` fazia. O caminho dos dois no workflow 24 é o mesmo ("Montar
+consulta agenda" › "Gravar na agenda" › "Levar ao Reservio?" › "Agenda Postgres" › "Mandar link de pagamento?" e
+"Aviso de agenda"), com "Registrar ação (painel)" ao lado:
+
+| O quê | `agenda_excluir_cancelados` (antes) | `agenda_excluir`, uma vez por consulta (agora) | Igual? |
+| --- | --- | --- | --- |
+| O que apaga | `DELETE` das canceladas da clínica (todas) | `DELETE` da consulta, só se ela está cancelada | o mesmo `DELETE`, só que nas da lista (é a correção) |
+| Aviso ao paciente | nenhum (o link de pagamento só sai no `agenda_criar` pedido; o banco não tem gatilho no `DELETE` de `agendamentos`, só no `INSERT` e no `UPDATE`, sql/021) | nenhum | sim |
+| Reservio | não vai ("Levar ao Reservio?" só para criar, editar e cancelar) | não vai | sim |
+| Quem pode | dono e equipe (os dois na mesma lista do `rx_painel_pode`) | dono e equipe | sim |
+| Respostas da pré-consulta | saem junto (sql/018) | saem junto | sim |
+| Registro do painel (`painel_registro`, 12 meses) | 1 linha, "agenda_excluir_cancelados" | 1 linha "agenda_excluir" **por consulta** | **não**: N linhas no lugar de 1 |
+| Aviso interno (Central › Avisos, assunto Painel) | 1 aviso: "Excluiu N consulta(s) cancelada(s)" | 1 aviso "Consulta cancelada excluída" **por consulta** | **não**: N avisos no lugar de 1 |
+
+Para o paciente e o Reservio, é igual. **Não é igual no registro e nos avisos internos:** apagar 12 canceladas gera 12
+linhas no registro de acessos da clínica (Conta › Acessos recentes mostra as 100 mais recentes) e 12 avisos na Central.
+Nada foi mudado por causa disso; o Jean decide (ver a mensagem no PR).
+
 ## Observações (sem correção, nem bug provado)
 
 - `docs/mapa/site.md`, linhas 204 a 211, descrevem a caixa da Implantação completa pelos Termos v7 (o site já está na

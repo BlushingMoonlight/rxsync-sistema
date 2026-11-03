@@ -512,7 +512,6 @@ travar recurso de outro plano e 21 janelinhas de confirmação do navegador).
 | Fim do contrato | só a tela de baixar e sair | — | — | `painel_fim_contrato.mjs` |
 | Primeiro dia (tudo vazio) | Hoje mostra "Primeiros passos": WhatsApp conectado, mandar "oi" do próprio celular e ver a IA responder, horários conferidos, lembretes de amanhã ligados; cada um marcado pelo que o servidor já manda e some quando feito | — | — | — |
 | Cancelamento agendado (30 dias) | cartão em Hoje com a data e "Desistir do cancelamento" | — | — | — |
-| Pedido anual em análise | cartão em Hoje: "Recebemos seu pedido" | — | — | — |
 | Teste encerrado, falta pagar | cartão em Hoje com "Pagar o teste agora" | — | — | — |
 | Nunca conectou o WhatsApp (PR 5 da #225, item 22) | sem a faixa "Atendendo só no teste"; o cartão "Falta conectar o WhatsApp" em Hoje com "Conectar" (principal) e "Testar a assistente" ou "Testar de novo" (secundário) | "Testar a assistente" abre a folha do teste sem confirmação e sem tirar nada do ar | normal | `painel_sem_whatsapp.mjs` |
 | No navegador, sem o app instalado (PR 7, DEC-178; auditoria de 01/11/2026) | a linha "Instalar o painel" nos primeiros passos ou, sem eles, no bloco "Neste aparelho", no fim de Hoje; abre a folha com o passo a passo do iPad e do iPhone e "Agora não" (30 dias neste aparelho) | — | — | `painel_sem_whatsapp.mjs` |
