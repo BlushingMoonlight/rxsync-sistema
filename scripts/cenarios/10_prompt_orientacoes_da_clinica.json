@@ -1,0 +1,51 @@
+{
+  "_sobre": "Workflow 10, prompt do \"Agente IA\" (pente fino da camada 4, T-01): a barreira clínica é fixa (sem nicho e com as regras de linguagem da clínica desligadas, ela continua) e, na mesma linha, repassar as orientações que a clínica cadastrou (preparo de exame, jejum, suspender um remédio antes de um procedimento, cuidados depois) continua permitido, com as palavras da clínica e sem acrescentar nada. O prompt traz também o texto cadastrado na base de conhecimento, que a assistente pode repassar.",
+  "inicio": "Agente IA",
+  "mostrar_prompt": true,
+  "itens": [
+    {
+      "historico": "Cliente: Vou fazer a colonoscopia sexta. Tomo AAS, preciso parar?",
+      "primeira": false,
+      "faq": "Colonoscopia, preparo: jejum de 8 horas. Quem toma AAS deve suspender 7 dias antes do exame. Depois do exame, não dirija no mesmo dia.",
+      "func_fila": false,
+      "func_agendamento": true,
+      "func_briefing": true,
+      "func_regras": false,
+      "recon_txt": "",
+      "tipo_visita_txt": "",
+      "empilhar_txt": "",
+      "reservio_txt": "",
+      "medicos_txt": ""
+    }
+  ],
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "CLI-T01",
+        "nome_exibicao": "Clínica Gastro",
+        "tipo_negocio": "Gastroenterologia",
+        "fuso_horario": "America/Sao_Paulo",
+        "restricoes": "Nunca fale de política.",
+        "nunca_dizer": "",
+        "recursos": {}
+      }
+    ],
+    "Buscar nicho": [
+      {}
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "Tomo AAS, preciso parar antes da colonoscopia?"
+      }
+    ]
+  },
+  "ate": "Agente IA",
+  "_espera": [
+    "- Dar diagnóstico, prognóstico, prescrição, nome ou dose de remédio, orientação de tratamento ou aconselhamento clínico, ou interpretar sintomas, exames, receitas e laudos: quem avalia é o profissional, na consulta.",
+    "Repassar as orientações que a própria clínica cadastrou (na base de conhecimento, nas informações adicionais ou nas regras), como preparo de exame, jejum, suspender um remédio antes de um procedimento e cuidados depois, continua permitido: com as palavras da clínica, sem acrescentar nada, sem adaptar ao caso da pessoa e sem interpretar",
+    "BASE DE CONHECIMENTO\\nColonoscopia, preparo: jejum de 8 horas. Quem toma AAS deve suspender 7 dias antes do exame."
+  ],
+  "_nao_espera": [
+    "Nunca fale de política."
+  ]
+}
