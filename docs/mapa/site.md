@@ -239,6 +239,22 @@ A etapa 3 de 3 da página do painel (DEC-198, DEC-199 e DEC-200). O lugar, o `#g
   para 19.868 px no celular; a abertura, de 256 para 254 KB. O print (26 KB; 63 KB em tela 2x) chega ao rolar. Fotos em
   `docs/auditorias/fotos/2026-11-04-secao-painel/`.
 
+### A moldura de celular, os preços e os ícones (04/11/2026, DEC-202)
+
+- **Moldura** (`.moldura`, um componente só, nas proporções do iPhone 18 Pro Max, sem marca): a conversa do topo (360 px;
+  320 px no celular, onde a conversa agora cabe inteira a 360, 390 e 430 px) e o print de `#gestao` (260 px; 340 px no
+  computador, com o texto mais largo: colunas de 1,15 e 0,85). O "Teste a assistente agora" fica sem moldura.
+- **Preços:** "R$" com espaço fixo (`&nbsp;` no texto, `\u00a0` nos scripts) na página inicial, no contratar, na página
+  do anúncio e no onboarding; o `verificar_site.mjs` acusa "R$ " com espaço comum (fora o painel, a Central, os Termos e
+  as demonstrações).
+- **Planos:** a caixa da Implantação com 2 itens e uma frase; o rodapé com 4 itens ("Troca de plano e ajustes pelo
+  painel"); a nota das mensagens igual à Dúvida "Como as mensagens são contadas?" ("avisamos perto do limite e, se passar,
+  …").
+- **Ícones:** favicon de 32 e 512 com margem, 180 quadrado de fundo inteiro e os novos `rxsync-maskable-192/512.png` nos
+  manifests do painel e da Central (`purpose` "any" e "maskable").
+- **Pontos de atenção:** a `/painel-da-clinica/` ainda mostra os prints sem moldura (proposta na DEC-202, para um PR
+  próprio); o app do painel ainda escreve "R$ " com espaço comum.
+
 ### Página inicial depois dos testes do Jean (31/10/2026, DEC-174 e DEC-175)
 
 Itens 1 a 12 da #225 (`rxsync` #103; fotos em `docs/planos/fotos/etapa1-*.png`):
@@ -504,3 +520,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-199](../decisoes.md#dec-199) · A página do painel (/painel-da-clinica/): prints do próprio painel com uma clínica inventada, o chat do assistente de gestão só com o texto fixo, sem preço, link só no rodapé
 - [DEC-200](../decisoes.md#dec-200) · A página do painel com o topo e o rodapé dos guias (montados pelo molde), o link no menu do celular e no rodapé dos guias, o caminho nos dados estruturados, o scroll_depth e "Preferências de cookies" (também na página do anúncio)
 - [DEC-201](../decisoes.md#dec-201) · A seção "O painel da clínica" (#gestao) da página inicial: o print da tela Resultados no lugar dos desenhos, sem a conversa de WhatsApp com botões, os 4 pontos alinhados à página do painel e o link "Ver o painel por dentro"
+- [DEC-202](../decisoes.md#dec-202) · A moldura de celular da página inicial, a seção do painel com o texto mais largo, o "R$" com espaço fixo, os planos mais curtos e os ícones com margem e maskable

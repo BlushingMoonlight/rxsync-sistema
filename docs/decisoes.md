@@ -19,7 +19,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-202**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-203**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -237,6 +237,7 @@ correspondente.
 | [DEC-199](#dec-199) | A página do painel (/painel-da-clinica/): prints do próprio painel com uma clínica inventada e telefones mascarados, o chat do assistente de gestão só com o texto fixo, o que é do Gestão marcado, sem preço, link só no rodapé | vigente (completada pela DEC-200) | — |
 | [DEC-200](#dec-200) | A página do painel com o topo e o rodapé dos guias (montados pelo molde), o link no menu do celular e no rodapé dos guias, o caminho nos dados estruturados, o scroll_depth e "Preferências de cookies" (também na página do anúncio) | vigente | — |
 | [DEC-201](#dec-201) | A seção "O painel da clínica" (#gestao) da página inicial: o print da tela Resultados, sem os desenhos e a conversa de WhatsApp com botões, os 4 pontos alinhados à página do painel e o link "Ver o painel por dentro" | vigente | — |
+| [DEC-202](#dec-202) | A moldura de celular da página inicial (a conversa do topo inteira no celular e o print do painel), a seção do painel com o texto mais largo, o "R$" com espaço fixo, a Implantação, o rodapé dos planos e a nota das mensagens mais curtos, e os ícones com margem e maskable | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -4964,6 +4965,56 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente.
 - **Código antigo:** —
 - **Origem:** pedido do Jean de 04/11/2026, aprovado no chat.
+- **Mapa:** [site](mapa/site.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-202
+**A moldura de celular, os preços com espaço fixo, os planos mais curtos e os ícones**
+- **Data:** 04/11/2026.
+- **Decisão:**
+  - **A conversa do topo inteira no celular:** a tela do mockup tinha 440 px de altura no celular e a última mensagem
+    ("Pronto, consulta marcada…") ficava cortada em 168 px. Agora a altura vem da moldura (a seguir) e a conversa cabe
+    inteira a 360, 390 e 430 px, com a mesma animação.
+  - **Uma moldura de celular** (`.moldura` no `index.html` do site) para os mockups de celular da página inicial: as
+    proporções do iPhone 18 Pro Max (tela de 440×956 pt), cantos arredondados e a ilha no alto, sem logo nem marca; um valor
+    só (`--mw`, a largura) define o tamanho. Usam a moldura a conversa do topo (360 px; 320 px no celular, o menor tamanho em
+    que a conversa cabe) e o print da seção do painel (260 px; 340 px no computador), com uma faixa branca no alto do print,
+    no lugar da barra de status, para a ilha não cobrir a tela. O "Teste a assistente agora" fica sem moldura: é um chat em
+    que a pessoa digita, não a imagem de um celular.
+  - **A seção "O painel da clínica" no computador (opção A):** o texto mais largo (colunas de 1,15 e 0,85, espaço de 80 px)
+    e a moldura de 340 px centrada na altura do texto. Nenhum texto nem print muda.
+  - **"R$" com espaço fixo** em todos os preços do site (página inicial, contratar, página do anúncio e onboarding):
+    `R$&nbsp;299` no texto e `'R$\u00a0'` nos scripts, para o valor não quebrar a linha longe do "R$". Os guias e a página do
+    painel não têm preço em texto. Nenhum valor muda. O `verificar_site.mjs` acusa "R$ " com espaço comum nas páginas do
+    site (fora o app do painel, a Central, os Termos e as demonstrações) e as conferências de preço aceitam o espaço fixo.
+  - **A caixa da Implantação completa** fica com o mesmo título, 2 itens ("Configuramos a assistente com você e deixamos
+    o WhatsApp e o painel prontos." e o "1 ano de suporte…" de antes) e a frase "No teste grátis, só é cobrada se você
+    continuar. Sem ela, você configura pelo formulário e pelo painel." (Termos v8, 4.5 e 4.11).
+  - **O rodapé dos planos** passa de 5 para 4 itens: "Troca de plano pelo painel" e "Ajustes a qualquer hora, pelo
+    painel" viram "Troca de plano e ajustes pelo painel".
+  - **A nota das mensagens e a Dúvida "Como as mensagens são contadas?"** dizem o mesmo: "avisamos perto do limite e, se
+    passar, só cobramos a mais com o seu aceite por escrito" (antes, uma dizia "perto do limite" e a outra "se passar"; o
+    workflow 10 avisa nos dois, em 80% e em 100%).
+  - **Ícones**, da mesma arte (`assets/logo-rxsync.png`): o favicon de 32 e o de 512 com margem interna; o 180 da Tela de
+    Início do iPhone quadrado, com fundo inteiro e o traço dentro da área segura; e dois novos, `rxsync-maskable-192.png` e
+    `rxsync-maskable-512.png`, com fundo inteiro e o traço nos 80% centrais. Os manifests do painel e da Central levam o 192
+    e o 512 com `"purpose": "any"` e os maskable com `"purpose": "maskable"`, e o `verificar_site.mjs` confere. O antigo
+    `assets/favicon-rxsync.png.PNG` fica (o app do paciente da demonstração aponta para ele).
+- **Por quê:** pedido do Jean de 04/11/2026: a conversa cortada no celular, um padrão para os mockups de celular, a seção
+  do painel no computador, preços que não quebram a linha, a caixa da Implantação mais curta sem duas versões do mesmo
+  texto, e ícones que não ficam cortados nas máscaras redonda e do iPhone.
+- **Medidas:** a página fica 57 a 81 px mais alta no celular (360: 20.710 → 20.767; 390: 19.868 → 19.927; 430: 19.050 →
+  19.131), 56 px a 820 e 217 px a 1280 e 1440 (11.718 → 11.935); a abertura não ganha arquivo novo (só CSS). Fotos em
+  `docs/auditorias/fotos/2026-11-04-moldura-precos-icones/`.
+- **Descartado:** a opção B da seção do painel (moldura de 360 px sobre um fundo cinza, 119 px mais alta e perto de um
+  cartão); moldura de 300 px no celular (ainda cortava 20 px); moldura no "Teste a assistente agora"; o espaço fixo no app
+  do painel (fica para depois) e nos Termos (texto jurídico, com versão própria).
+- **Para depois (proposta, não feita):** a página `/painel-da-clinica/` usar a mesma moldura nos prints de celular, num PR
+  próprio.
+- **Achado:** a Dúvida "O que acontece no fim dos 7 dias?" ("tudo do Gestão Inteligente") e a cláusula 4.11 dos Termos v8
+  ("o plano que escolheu") dizem coisas diferentes sobre o teste grátis; virou a #257, para decisão do Jean.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** pedido do Jean de 04/11/2026, decisões 1-A, 2-sim, 3-depois e 4-sim no chat.
 - **Mapa:** [site](mapa/site.md), [funcionalidades](mapa/funcionalidades.md)
 
 ---
