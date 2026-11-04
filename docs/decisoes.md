@@ -19,7 +19,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-203**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-204**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -238,6 +238,7 @@ correspondente.
 | [DEC-200](#dec-200) | A página do painel com o topo e o rodapé dos guias (montados pelo molde), o link no menu do celular e no rodapé dos guias, o caminho nos dados estruturados, o scroll_depth e "Preferências de cookies" (também na página do anúncio) | vigente | — |
 | [DEC-201](#dec-201) | A seção "O painel da clínica" (#gestao) da página inicial: o print da tela Resultados, sem os desenhos e a conversa de WhatsApp com botões, os 4 pontos alinhados à página do painel e o link "Ver o painel por dentro" | vigente | — |
 | [DEC-202](#dec-202) | A moldura de celular da página inicial (a conversa do topo inteira no celular e o print do painel), a seção do painel com o texto mais largo, o "R$" com espaço fixo, a Implantação, o rodapé dos planos e a nota das mensagens mais curtos, e os ícones com margem e maskable | vigente | — |
+| [DEC-203](#dec-203) | A moldura de celular comum do site e uma escala só para os celulares (página inicial e /painel-da-clinica/), os prints do painel na moldura e na altura da tela, o "R$" com espaço fixo no app do painel e a entrada igual no painel e na Central | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -5016,6 +5017,44 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** pedido do Jean de 04/11/2026, decisões 1-A, 2-sim, 3-depois e 4-sim no chat.
 - **Mapa:** [site](mapa/site.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-203
+**A moldura comum, uma escala para os celulares, o "R$" no painel e a entrada do painel e da Central**
+- **Data:** 04/11/2026.
+- **Decisão:** só aparência; nenhum texto, regra ou lógica muda.
+  - **Moldura comum:** a `.moldura` (DEC-202) sai do `index.html` e vai para o `assets/ancora/moldura.css` do site, usado
+    pela página inicial e pela `/painel-da-clinica/`. A cor é a do `--texto` do Âncora.
+  - **Uma escala** (`--mw-escala`, a largura da moldura): 320 px até 767 px de largura (o menor tamanho em que a conversa do
+    topo cabe inteira); de 768 px em diante, até 340 px, sem passar da altura da tela visível menos 80 px e nunca abaixo
+    de 320 px; numa coluna mais estreita (as 3 colunas de "Para a clínica inteira"), a largura da coluna. No computador, a
+    coluna do celular tem o tamanho da moldura e o texto ocupa o resto (o topo e "O painel da clínica" da página inicial,
+    "Um dia na clínica" da `/painel-da-clinica/`). O cartão "Resposta em segundos" vai para o canto de cima da moldura.
+  - **Os prints de celular da `/painel-da-clinica/`** (8) entram na moldura; os 4 que não tinham a altura da tela
+    ("Precisa de você", Pacientes, Equipe e Receber dos pacientes) foram gerados de novo em 390×844. O print do iPad fica
+    como está.
+  - **"R$" com espaço fixo no app do painel** (12 lugares: 9 na Conta, 2 na Agenda e a dica do campo "Preços"), com
+    `\u00a0`; nenhum valor muda; o `verificar_site.mjs` passa a conferir o painel.
+  - **A entrada do painel e da Central com o mesmo layout** (`assets/ancora/entrada.css`, montado no estilo de cada uma):
+    a logo nova e o nome no alto; campos de 48 px com o rótulo em cima; "Mostrar"/"Esconder" dentro do campo da senha;
+    o erro logo acima do botão, com fundo, ícone e palavra; o botão "Entrando…" enquanto confere; foco visível; os links
+    "Esqueci a senha" e "Voltar" como link; no celular, o cartão no alto (o teclado não cobre o botão); do iPad em diante,
+    no meio da tela. O e-mail continua com `autocomplete="username"` (é o que o iPhone liga à senha salva, com o
+    `current-password`). A forma de entrar, a sessão e o que vem depois não mudam.
+- **Por quê:** pedido do Jean de 04/11/2026: os celulares ocupavam espaço demais e tinham tamanhos diferentes, a página do
+  painel usava prints soltos, o painel ainda quebrava "R$" longe do número e as duas entradas eram diferentes.
+- **Medidas** (largura da moldura; altura da seção antes → depois): página inicial a 1280 px (tela de 800 de altura):
+  moldura 331 px (eram 360 e 340), topo 984 → 922, "O painel da clínica" 998 → 959; a 1440: 340 px, 984 → 941 e 998 →
+  978; no celular (390): 320 px, topo igual (1.487), "O painel da clínica" 1.574 → 1.688. `/painel-da-clinica/`: a página
+  fica mais longa (390: 10.354 → 11.365; 1280: 7.803 → 8.246), porque os prints eram de 260 a 300 px sem moldura. A
+  conversa do topo continua inteira em todas as larguras. A abertura ganha o `moldura.css` (0,6 KB comprimido): +0,3 KB
+  na página inicial e +0,6 KB na do painel, aceitos pelo Jean. Fotos em
+  `docs/auditorias/fotos/2026-11-04-moldura-escala-entrada/`.
+- **Descartado:** escala de 300 px (cortava a conversa do topo); uma cópia da moldura em cada página (sem o arquivo
+  comum); `autocomplete="email"`; moldura de iPad.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** pedido do Jean de 04/11/2026, decisões 1-sim, 2-sim e 3-sim no chat.
+- **Mapa:** [site](mapa/site.md), [funcionalidades](mapa/funcionalidades.md), [painel](mapa/painel.md), [central](mapa/central.md)
 
 ---
 
