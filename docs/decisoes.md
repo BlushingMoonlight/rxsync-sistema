@@ -4928,7 +4928,9 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   - **"Preferências de cookies"** no rodapé da página do painel e da página do anúncio (as duas têm Google Analytics e não
     tinham como reabrir o aviso). O clique fica no `assets/consentimento.js` (qualquer `[data-cookies]`), então a página do
     anúncio ganha só o botão, sem script novo. O `verificar_site.mjs` exige o botão na página inicial, na do painel e na do
-    anúncio. **Achado, para outro PR:** o `contratar.html` e o `onboarding.html` também têm Google Analytics sem o botão.
+    anúncio. **Nota de 04/11/2026:** o `contratar.html` (um rodapé só com o botão, no fim da página) e o `onboarding.html`
+    (ao lado da Política, no rodapé) também ganharam o botão, no mesmo estilo discreto, e entraram na regra do
+    `verificar_site.mjs`: agora são as 5 páginas com Google Analytics.
 - **Por quê:** pedido do Jean de 04/11/2026: a página ficou fora do padrão das outras do site.
 - **Descartado:** "Painel" curto no menu (fica ao lado de "Entrar no painel" e confunde); o item no menu do computador; o
   caminho visível na página; a origem `topo` como nos guias; o topo e o rodapé copiados à mão.
