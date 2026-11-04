@@ -199,7 +199,7 @@ depois em `docs/front/fotos/landing-390-*.png`).
   ilustrativo aparece também no celular, abaixo dos botões. O aviso de cookies (`assets/css/consentimento.css`, o site todo) é mais baixo no celular, com o mesmo texto.
 - **Ordem:** topo, faixa de confiança (24 h, passagem para a equipe, LGPD, só o administrativo), teste da assistente,
   calculadora (com os 2 números do problema dentro, desde a DEC-198; `#problema` e `#dores` ficam como marcadores), como
-  funciona, o que ela faz, para você, segurança, planos, dúvidas e a chamada final. "Sua equipe no controle" saiu na DEC-198
+  funciona, o que ela faz, o painel da clínica (`#gestao`, antes "Para você"; DEC-201), segurança, planos, dúvidas e a chamada final. "Sua equipe no controle" saiu na DEC-198
   (os cartões foram para "O que ela faz": "A equipe assume quando quiser" e "Sua agenda ou a nossa"). Os depoimentos continuam escondidos (DEC-167: quando houver, sóbrios, sobre agenda e tempo da equipe, sem resultado clínico, com autorização por escrito, primeiro de secretária ou gestora).
 - **Planos:** o Gestão primeiro no celular, a comparação de 8 linhas abaixo dos cartões e a lista completa em "Ver tudo
   o que inclui"; os preços continuam vindo do `precos_oficiais.json`.
@@ -221,6 +221,23 @@ depois em `docs/front/fotos/landing-390-*.png`).
 - **Peso:** nenhuma letra acima de 600; a página baixa 123 KB comprimidos (eram 157) e carrega em 1,7 s num 4G lento.
 - **Medir:** o Google Analytics só conta quem aceita os cookies; os testes criados estão completos na Central
   (Análise › Crescimento). Ligar a visita ao teste e o teste A/B ficam na #203.
+
+### A seção do painel na página inicial (04/11/2026, DEC-201)
+
+A etapa 3 de 3 da página do painel (DEC-198, DEC-199 e DEC-200). O lugar, o `#gestao` e o título ficam:
+- **rótulo** "O painel da clínica" (era "Para você"), o mesmo texto do link do menu e do rodapé;
+- **um print**: a tela Resultados da "Clínica Exemplo" (`assets/painel-da-clinica/resultados-*.webp`, os mesmos da página
+  do painel), com `loading="lazy"`: só é baixado quando a pessoa chega na seção, e a abertura não pesa mais. Saíram os
+  desenhos em código (o painel com números e a conversa de WhatsApp com "Confirmar" e "Cancelar", que não existem no
+  WhatsApp: lá a confirmação é a resposta "sim"; os botões só existem no chat do painel) e os estilos deles;
+- **os 4 pontos** iguais à página do painel: "tempo da 1ª resposta"; "O que a assistente responde" (era "Ajustes na hora",
+  que se confundia com "Ajustes da agenda"); o resumo da agenda "no horário que você escolher"; e "Antes de mudar algo, ele
+  mostra o que vai mudar e pede a sua confirmação" (sem o "sempre": a confirmação é uma instrução à IA, regra 3 do 13);
+- **o link "Ver o painel por dentro"** para `/painel-da-clinica/` (`data-cta="painel_ver_por_dentro"`, o `click_cta` de
+  sempre); o `scroll_depth` da página continua igual.
+- **Medidas:** a seção caiu de 1.747 para 1.596 px no celular (820: 1.526 → 1.349; 1280: 1.027 → 842); a página, de 20.019
+  para 19.868 px no celular; a abertura, de 256 para 254 KB. O print (26 KB; 63 KB em tela 2x) chega ao rolar. Fotos em
+  `docs/auditorias/fotos/2026-11-04-secao-painel/`.
 
 ### Página inicial depois dos testes do Jean (31/10/2026, DEC-174 e DEC-175)
 
@@ -486,3 +503,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-198](../decisoes.md#dec-198) · Revisão de texto da página inicial: sem "Sua equipe no controle", o problema dentro da calculadora, 15 Dúvidas, nenhuma marca de sistema, o teste como Gestão e o FAQPage conferido
 - [DEC-199](../decisoes.md#dec-199) · A página do painel (/painel-da-clinica/): prints do próprio painel com uma clínica inventada, o chat do assistente de gestão só com o texto fixo, sem preço, link só no rodapé
 - [DEC-200](../decisoes.md#dec-200) · A página do painel com o topo e o rodapé dos guias (montados pelo molde), o link no menu do celular e no rodapé dos guias, o caminho nos dados estruturados, o scroll_depth e "Preferências de cookies" (também na página do anúncio)
+- [DEC-201](../decisoes.md#dec-201) · A seção "O painel da clínica" (#gestao) da página inicial: o print da tela Resultados no lugar dos desenhos, sem a conversa de WhatsApp com botões, os 4 pontos alinhados à página do painel e o link "Ver o painel por dentro"

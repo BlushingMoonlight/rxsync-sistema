@@ -1,0 +1,23 @@
+{
+ "390": {
+  "secao": 1747,
+  "pagina": 20019,
+  "abertura_kb": 256,
+  "print_na_abertura": false,
+  "print_ao_chegar": []
+ },
+ "820": {
+  "secao": 1526,
+  "pagina": 15794,
+  "abertura_kb": 256,
+  "print_na_abertura": false,
+  "print_ao_chegar": []
+ },
+ "1280": {
+  "secao": 1027,
+  "pagina": 11902,
+  "abertura_kb": 256,
+  "print_na_abertura": false,
+  "print_ao_chegar": []
+ }
+}
