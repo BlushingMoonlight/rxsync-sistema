@@ -19,7 +19,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-200**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-201**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -234,7 +234,8 @@ correspondente.
 | [DEC-196](#dec-196) | Pente fino da camada 3 (interface): o texto de "Cancelar e excluir a conta" sem go-live, o cartão "Pedido anual em análise" fora do mapa, sem o campo "Plano alimentar" na demonstração; o visual do site e da demonstração e a janela da Central ficam como estão | vigente | — |
 | [DEC-197](#dec-197) | "Ajustes da agenda" no lugar do botão "Horários"; "Como a clínica recebe" (Meus links de pagamento ou Asaas da clínica) com o link de cada tipo num lugar só; token e ID do negócio juntos ao conectar o Reservio, "falta o negócio" em tom neutro; a lista de plataformas leva ao link de agendamento | vigente | — |
 | [DEC-198](#dec-198) | Revisão de texto da página inicial: sai "Sua equipe no controle", o problema entra na calculadora, 15 Dúvidas, nenhuma marca de sistema na inicial e no contratar, o teste aparece como Gestão, lembretes "entre 8h e 20h" e o FAQPage conferido | vigente | — |
-| [DEC-199](#dec-199) | A página do painel (/painel-da-clinica/): prints do próprio painel com uma clínica inventada e telefones mascarados, o chat do assistente de gestão só com o texto fixo, o que é do Gestão marcado, sem preço, link só no rodapé | vigente | — |
+| [DEC-199](#dec-199) | A página do painel (/painel-da-clinica/): prints do próprio painel com uma clínica inventada e telefones mascarados, o chat do assistente de gestão só com o texto fixo, o que é do Gestão marcado, sem preço, link só no rodapé | vigente (completada pela DEC-200) | — |
+| [DEC-200](#dec-200) | A página do painel com o topo e o rodapé dos guias (montados pelo molde), o link no menu do celular e no rodapé dos guias, o caminho nos dados estruturados, o scroll_depth e "Preferências de cookies" (também na página do anúncio) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -4905,9 +4906,34 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   regras); a troca de preço no chat (o assistente mostra o texto inteiro do campo); uma Action que refaz os prints sozinha;
   o link também no rodapé dos guias; os 2 prints empilhados na abertura do celular; o painel rodando na página e o vídeo
   (uma versão 2, se os números mostrarem que vale).
-- **Situação:** vigente.
+- **Situação:** vigente; completada pela DEC-200 (o topo e o rodapé dos guias e os links fora da página inicial).
 - **Código antigo:** —
 - **Origem:** projeto "Página do Painel" do Jean de 03/11/2026, aprovado no chat.
+- **Mapa:** [site](mapa/site.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-200
+**A página do painel integrada como os guias, e "Preferências de cookies" também na página do anúncio**
+- **Data:** 04/11/2026.
+- **Decisão:** sem mudar o texto nem os prints da página do painel (`/painel-da-clinica/`):
+  - **topo e rodapé:** os mesmos dos guias, **montados pelo `scripts/guias_montar.mjs` a partir do `guias/_fonte/molde.html`**
+    (entre as marcas "topo do site" e "rodapé do site"), com o `guias.css`. O "Começar grátis" do topo leva a origem
+    `painel_pagina_menu` (a Central separa os cadastros vindos dali); os guias continuam com `topo`;
+  - **o link "O painel da clínica"** no rodapé e no menu do celular do molde (os 6 guias, a página Guias e a página do
+    painel) e no menu do celular da página inicial (o rodapé dela já tinha). **No menu do computador, não:** não cabe
+    (1.078 px numa tela de 1024 na página inicial; 1.215 e 1.169 px no topo de 1.160 px em 1280, na inicial e nos guias);
+  - **dados estruturados:** Organization (a mesma `@id` da página inicial), WebPage e o caminho Início › Painel da clínica
+    (BreadcrumbList), sem FAQ e sem caminho visível na página; o `verificar_site.mjs` confere;
+  - **`scroll_depth`** como na página inicial (25, 50, 75 e 90%), só depois do "Aceitar";
+  - **"Preferências de cookies"** no rodapé da página do painel e da página do anúncio (as duas têm Google Analytics e não
+    tinham como reabrir o aviso). O clique fica no `assets/consentimento.js` (qualquer `[data-cookies]`), então a página do
+    anúncio ganha só o botão, sem script novo. O `verificar_site.mjs` exige o botão na página inicial, na do painel e na do
+    anúncio. **Achado, para outro PR:** o `contratar.html` e o `onboarding.html` também têm Google Analytics sem o botão.
+- **Por quê:** pedido do Jean de 04/11/2026: a página ficou fora do padrão das outras do site.
+- **Descartado:** "Painel" curto no menu (fica ao lado de "Entrar no painel" e confunde); o item no menu do computador; o
+  caminho visível na página; a origem `topo` como nos guias; o topo e o rodapé copiados à mão.
+- **Situação:** vigente. Completa a DEC-199 (que dizia "link só no rodapé da página inicial").
+- **Código antigo:** —
+- **Origem:** pedido do Jean de 04/11/2026, decisões 1-A, 2-A, 3-A e 4-A no chat.
 - **Mapa:** [site](mapa/site.md), [funcionalidades](mapa/funcionalidades.md)
 
 ---
