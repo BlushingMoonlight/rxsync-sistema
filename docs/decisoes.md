@@ -19,7 +19,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-201**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-202**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -236,6 +236,7 @@ correspondente.
 | [DEC-198](#dec-198) | Revisão de texto da página inicial: sai "Sua equipe no controle", o problema entra na calculadora, 15 Dúvidas, nenhuma marca de sistema na inicial e no contratar, o teste aparece como Gestão, lembretes "entre 8h e 20h" e o FAQPage conferido | vigente | — |
 | [DEC-199](#dec-199) | A página do painel (/painel-da-clinica/): prints do próprio painel com uma clínica inventada e telefones mascarados, o chat do assistente de gestão só com o texto fixo, o que é do Gestão marcado, sem preço, link só no rodapé | vigente (completada pela DEC-200) | — |
 | [DEC-200](#dec-200) | A página do painel com o topo e o rodapé dos guias (montados pelo molde), o link no menu do celular e no rodapé dos guias, o caminho nos dados estruturados, o scroll_depth e "Preferências de cookies" (também na página do anúncio) | vigente | — |
+| [DEC-201](#dec-201) | A seção "O painel da clínica" (#gestao) da página inicial: o print da tela Resultados, sem os desenhos e a conversa de WhatsApp com botões, os 4 pontos alinhados à página do painel e o link "Ver o painel por dentro" | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -4934,6 +4935,33 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente. Completa a DEC-199 (que dizia "link só no rodapé da página inicial").
 - **Código antigo:** —
 - **Origem:** pedido do Jean de 04/11/2026, decisões 1-A, 2-A, 3-A e 4-A no chat.
+- **Mapa:** [site](mapa/site.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-201
+**A seção do painel na página inicial (etapa 3 de 3)**
+- **Data:** 04/11/2026.
+- **Decisão:** a seção `#gestao` da página inicial apresenta o painel e leva à página dele, sem mudar o lugar, o id e o título:
+  - **rótulo** "O painel da clínica" (era "Para você"), o mesmo texto do link do menu e do rodapé (DEC-200);
+  - **um print, a tela Resultados** da "Clínica Exemplo" (os mesmos arquivos da página do painel, `loading="lazy"`), com a
+    legenda "A tela Resultados de uma clínica de exemplo."; saem os desenhos em código e os estilos deles;
+  - **a conversa de WhatsApp sai:** ela mostrava "Confirmar" e "Cancelar" num balão de WhatsApp, mas lá o assistente de
+    gestão só manda texto (workflow 13: "No WhatsApp nada muda (o 10 manda só o texto)") e a confirmação é a resposta "sim"
+    na mensagem seguinte; e o "Bom dia, Dra. Ana! …" não era o modelo do resumo. A conversa real está na página do painel;
+  - **os 4 pontos** iguais à página do painel: "tempo da 1ª resposta" (o nome do painel); "O que a assistente responde" no
+    lugar de "Ajustes na hora" (que se confundia com "Ajustes da agenda"); o resumo da agenda "no horário que você escolher";
+    e "Antes de mudar algo, ele mostra o que vai mudar e pede a sua confirmação" no lugar de "Ele sempre pede a sua
+    confirmação antes de agir" (a confirmação é uma instrução à IA, regra 3 do workflow 13, não uma trava);
+  - **o link "Ver o painel por dentro"** para `/painel-da-clinica/`, com `data-cta="painel_ver_por_dentro"` (o `click_cta`
+    dos outros links da página); o `scroll_depth` da página inicial continua igual;
+  - o `verificar_site.mjs` confere o print (arquivo, texto alternativo, tamanho e `loading="lazy"`) e o link; o teste
+    `painel_da_clinica.mjs` confere a seção em 390, 820 e 1280 px, o print só ao chegar, o `click_cta` e o `scroll_depth`.
+- **Por quê:** a etapa 3 do projeto do painel (DEC-198 deixou a seção para "a etapa do Painel"); pedido do Jean de
+  04/11/2026, decisões 1-A, 2-A, 3-B e 4-A.
+- **Descartado:** "Painel da clínica" como rótulo; 2 prints (Resultados e Hoje) a partir do iPad; "Ajustes na hora" como
+  estava; a conversa de WhatsApp sem os botões, com o "sim" digitado.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** pedido do Jean de 04/11/2026, aprovado no chat.
 - **Mapa:** [site](mapa/site.md), [funcionalidades](mapa/funcionalidades.md)
 
 ---

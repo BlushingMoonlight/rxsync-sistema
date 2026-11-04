@@ -1,0 +1,29 @@
+{
+ "390": {
+  "secao": 1596,
+  "pagina": 19868,
+  "abertura_kb": 254,
+  "print_na_abertura": false,
+  "print_ao_chegar": [
+   "/assets/painel-da-clinica/resultados-1x.webp"
+  ]
+ },
+ "820": {
+  "secao": 1349,
+  "pagina": 15618,
+  "abertura_kb": 254,
+  "print_na_abertura": false,
+  "print_ao_chegar": [
+   "/assets/painel-da-clinica/resultados-1x.webp"
+  ]
+ },
+ "1280": {
+  "secao": 842,
+  "pagina": 11718,
+  "abertura_kb": 254,
+  "print_na_abertura": false,
+  "print_ao_chegar": [
+   "/assets/painel-da-clinica/resultados-1x.webp"
+  ]
+ }
+}
