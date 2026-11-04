@@ -97,6 +97,10 @@ flowchart LR
 
 ## Entrada e segurança
 
+- **Aparência da entrada (DEC-203):** o mesmo layout no painel e na Central (`assets/ancora/entrada.css` do site): logo e
+  nome no alto, campos de 48 px com o rótulo em cima, "Mostrar"/"Esconder" na senha, o erro acima do botão (fundo, ícone e
+  palavra), o botão "Entrando…" e, no celular, o cartão no alto. A forma de entrar não muda.
+
 - **Dois fatores** (Termos, Anexo II, item 7: CONTRATO; DEC-062): senha + código de 6 dígitos mandado ao e-mail de
   cadastro da Central (DEC-186; antes, o Telegram da DEC-062). Depois dela, a Central lembra o aparelho (DEC-109): a entrada seguinte, no mesmo aparelho, é pela lembrança
   (algo que só aquele aparelho guarda), sem pedir de novo a senha e o código. Ver "Pontos de atenção", item 17.

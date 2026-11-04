@@ -694,3 +694,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-200](../decisoes.md#dec-200) · A página do painel integrada como os guias
 - [DEC-201](../decisoes.md#dec-201) · A seção do painel na página inicial
 - [DEC-202](../decisoes.md#dec-202) · A moldura de celular, os preços com espaço fixo, os planos mais curtos e os ícones
+- [DEC-203](../decisoes.md#dec-203) · A moldura comum e a escala dos celulares, o "R$" fixo no painel e a entrada igual no painel e na Central

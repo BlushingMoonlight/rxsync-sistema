@@ -52,6 +52,10 @@ flowchart LR
 | "Testar a assistente" e Conta › Assinatura e WhatsApp › WhatsApp da clínica | 23 | `testar` (confirmação se o WhatsApp está no ar) e `whatsapp` (voltar a atender pelo WhatsApp). Antes de testar, salva o que estiver pendente. |
 | Chat (ícone no alto, só no Gestão) | 13 | A mensagem e as 12 últimas do chat, com a sessão de quem conversa (cabeçalho `x-rxsync-painel`). O 13 repassa a sessão ao 24, sem o token (DEC-119): a pessoa da equipe tem no chat o mesmo papel que na tela ("só o dono" em Conta › Plano e pagamento e nos campos do dono), e o registro grava a pessoa (`via: assistente`). Depois da resposta, o painel recarrega a agenda, a grade e os resultados. |
 
+- **Aparência da entrada (DEC-203):** o mesmo layout no painel e na Central (`assets/ancora/entrada.css` do site): logo e
+  nome no alto, campos de 48 px com o rótulo em cima, "Mostrar"/"Esconder" na senha, o erro acima do botão (fundo, ícone e
+  palavra), o botão "Entrando…" e, no celular, o cartão no alto. A forma de entrar não muda.
+
 ## Hoje
 
 | Ação na tela | Chama | O que faz |

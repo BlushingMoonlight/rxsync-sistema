@@ -252,8 +252,10 @@ A etapa 3 de 3 da página do painel (DEC-198, DEC-199 e DEC-200). O lugar, o `#g
   …").
 - **Ícones:** favicon de 32 e 512 com margem, 180 quadrado de fundo inteiro e os novos `rxsync-maskable-192/512.png` nos
   manifests do painel e da Central (`purpose` "any" e "maskable").
-- **Pontos de atenção:** a `/painel-da-clinica/` ainda mostra os prints sem moldura (proposta na DEC-202, para um PR
-  próprio); o app do painel ainda escreve "R$ " com espaço comum.
+- **Desde a DEC-203:** a moldura está no `assets/ancora/moldura.css` (página inicial e `/painel-da-clinica/`), com uma
+  escala só: 320 px no celular; de 768 px em diante, até 340 px sem passar da altura da tela menos 80 px (mínimo 320);
+  numa coluna estreita, a largura da coluna. Os 8 prints de celular da página do painel ficam na moldura, todos em
+  390×844; o print do iPad fica sem moldura. O "R$" com espaço fixo vale também no app do painel.
 
 ### Página inicial depois dos testes do Jean (31/10/2026, DEC-174 e DEC-175)
 
@@ -521,3 +523,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-200](../decisoes.md#dec-200) · A página do painel com o topo e o rodapé dos guias (montados pelo molde), o link no menu do celular e no rodapé dos guias, o caminho nos dados estruturados, o scroll_depth e "Preferências de cookies" (também na página do anúncio)
 - [DEC-201](../decisoes.md#dec-201) · A seção "O painel da clínica" (#gestao) da página inicial: o print da tela Resultados no lugar dos desenhos, sem a conversa de WhatsApp com botões, os 4 pontos alinhados à página do painel e o link "Ver o painel por dentro"
 - [DEC-202](../decisoes.md#dec-202) · A moldura de celular da página inicial, a seção do painel com o texto mais largo, o "R$" com espaço fixo, os planos mais curtos e os ícones com margem e maskable
+- [DEC-203](../decisoes.md#dec-203) · A moldura comum e uma escala só para os celulares do site, os prints do painel na moldura, o "R$" fixo no painel e a entrada igual no painel e na Central
