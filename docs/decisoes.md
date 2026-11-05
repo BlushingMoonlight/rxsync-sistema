@@ -5051,6 +5051,9 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   `docs/auditorias/fotos/2026-11-04-moldura-escala-entrada/`.
 - **Descartado:** escala de 300 px (cortava a conversa do topo); uma cópia da moldura em cada página (sem o arquivo
   comum); `autocomplete="email"`; moldura de iPad.
+- **Nota (05/11/2026):** borda fina no lugar da moldura de iPhone, pedido do Jean em 04/11/2026: o visual do celular
+  antigo da página inicial (borda de 10 px e cantos de 44 e 36 px a 360 px de largura, escalados; sem a ilha e sem a faixa
+  da barra de status), com a tela na proporção dos prints (390×844). A escala e o componente único continuam.
 - **Situação:** vigente.
 - **Código antigo:** —
 - **Origem:** pedido do Jean de 04/11/2026, decisões 1-sim, 2-sim e 3-sim no chat.
