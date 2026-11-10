@@ -19,7 +19,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-204**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-205**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -239,6 +239,7 @@ correspondente.
 | [DEC-201](#dec-201) | A seção "O painel da clínica" (#gestao) da página inicial: o print da tela Resultados, sem os desenhos e a conversa de WhatsApp com botões, os 4 pontos alinhados à página do painel e o link "Ver o painel por dentro" | vigente | — |
 | [DEC-202](#dec-202) | A moldura de celular da página inicial (a conversa do topo inteira no celular e o print do painel), a seção do painel com o texto mais largo, o "R$" com espaço fixo, a Implantação, o rodapé dos planos e a nota das mensagens mais curtos, e os ícones com margem e maskable | vigente | — |
 | [DEC-203](#dec-203) | A moldura de celular comum do site e uma escala só para os celulares (página inicial e /painel-da-clinica/), os prints do painel na moldura e na altura da tela, o "R$" com espaço fixo no app do painel e a entrada igual no painel e na Central | vigente | — |
+| [DEC-204](#dec-204) | Página inicial: a retomada sem "uma vez só", a pausa da equipe sem o "(o padrão é 2 horas)" e o teste ao vivo só com a conversa (a agenda de exemplo sai do site e da resposta do workflow 40) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -5058,6 +5059,30 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** pedido do Jean de 04/11/2026, decisões 1-sim, 2-sim e 3-sim no chat.
 - **Mapa:** [site](mapa/site.md), [funcionalidades](mapa/funcionalidades.md), [painel](mapa/painel.md), [central](mapa/central.md)
+
+### DEC-204
+**Página inicial: a retomada e a pausa da equipe sem detalhe que envelhece, e o teste ao vivo só com a conversa**
+- **Data:** 10/11/2026.
+- **Decisão:**
+  - **cartões de "O que ela faz"**: "Retoma conversas paradas" diz "Se o paciente para antes de marcar, ela retoma."
+    (sai o "uma vez só": desde a DEC-123 a retomada é uma por mensagem do paciente, não uma por conversa); "A equipe assume
+    quando quiser" perde o "(o padrão é 2 horas)" (o tempo é escolhido no painel, em Assistente › Urgência e equipe, e
+    os Termos, 10.3, já dizem o padrão). A frase não aparecia em mais nenhum lugar (Dúvidas, FAQPage, guias, página do
+    painel, painel, prompts e e-mails conferidos);
+  - **teste ao vivo (#teste-ao-vivo)**: sai o bloco "Agenda da clínica" (a grade, os dias, a legenda, o aviso que some
+    sozinho, o CSS e o JS dele) e o balão "Consulta marcada na agenda". Fica só a conversa, num cartão de até 760 px, com
+    a área das mensagens de até 560 px de altura (64% da tela no celular). A consulta marcada aparece na resposta da
+    assistente; o site só conta (`mini_teste_agendou`) para a medição e o funil;
+  - **workflow 40**: o `/mini-teste-iniciar` deixa de devolver a `agenda` e os `profissionais` (o site não usa mais); a
+    agenda de exemplo continua no servidor, para a IA oferecer e marcar os horários. Cenário `40_inicio_sem_agenda`.
+- **Por quê:** pedido do Jean (plano de 10/11/2026, grupo A, itens 1 e 2): os textos prometiam um detalhe que não é
+  regra, e a agenda dividia a atenção e o espaço da conversa, que é o que o visitante quer testar.
+- **Descartado:** deixar o 40 mandando a agenda sem uso (dado a mais na resposta, sem leitor).
+- **Situação:** vigente. **Ordem do Merge:** primeiro o PR do `rxsync` (o site antigo desenha a agenda com o que o 40
+  manda), depois o deste repositório.
+- **Código antigo:** —
+- **Origem:** plano de 10/11/2026, aprovado pelo Jean (grupo A).
+- **Mapa:** [site](mapa/site.md), [jornadas](mapa/jornadas.md), [funcionalidades](mapa/funcionalidades.md)
 
 ---
 

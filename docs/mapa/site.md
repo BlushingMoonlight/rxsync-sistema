@@ -89,10 +89,10 @@ flowchart LR
 | Origem | Destino | O que passa |
 |---|---|---|
 | `index.html` | 40 (`/mini-teste-iniciar`) | Especialidade (modelo pronto: serviços, valores e convênios de exemplo), nome da clínica, até 3 profissionais, WhatsApp, página de origem. Precisa do cabeçalho `x-rxsync-origem`, que só filtra robôs simples (está no código público; W-07): a proteção são os limites no banco. |
-| 40 | `mini_teste` | Cria o teste com uma agenda de exemplo (`rx_mini_teste_criar`, desde o `sql/059`: os limites conferidos com uma trava, W-06). Limites: 3 testes por WhatsApp e 8 por IP em 24 h, 300 no total por dia. Apaga testes com mais de 90 dias. |
+| 40 | `mini_teste` | Cria o teste com uma agenda de exemplo, que fica só no servidor, para a IA (desde a DEC-204, a resposta ao site leva só a sessão, a clínica e a especialidade; `rx_mini_teste_criar`, desde o `sql/059`: os limites conferidos com uma trava, W-06). Limites: 3 testes por WhatsApp e 8 por IP em 24 h, 300 no total por dia. Apaga testes com mais de 90 dias. |
 | 40 | `avisos_internos_dia` e 02 | Bateu o teto de 300: aviso em Alertas, uma vez por dia. Teste começou e terminou: só a especialidade, a origem e se agendou, em Vendas; a clínica, o WhatsApp e a conversa ficam na Central › Análise › Crescimento (desde o `sql/059`, DEC-134). |
 | `index.html` | 40 (`/mini-teste-mensagem`) | Código da sessão e a mensagem. Reserva 1 das 5 mensagens (teste de até 6 horas, uma mensagem por vez) e, desde o `sql/059`, 1 das 8 chamadas à IA do teste (`rx_mini_teste_reservar`; W-01, DEC-135). |
-| 40 | OpenAI → `mini_teste` | A IA responde e, se marcar, devolve o agendamento para a agenda do site. Falhou: devolve a mensagem gasta (a chamada continua contando: com 8, o teste para). Na 5ª mensagem, o aviso (sem dados) vai para Vendas. |
+| 40 | OpenAI → `mini_teste` | A IA responde e, se marcar, devolve o agendamento; desde a DEC-204 o site não tem mais a agenda de exemplo e só conta o agendamento para a medição (a consulta aparece na resposta da assistente). Falhou: devolve a mensagem gasta (a chamada continua contando: com 8, o teste para). Na 5ª mensagem, o aviso (sem dados) vai para Vendas. |
 
 ## 41: e-mail recebido e formulário do site
 
@@ -524,3 +524,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-201](../decisoes.md#dec-201) · A seção "O painel da clínica" (#gestao) da página inicial: o print da tela Resultados no lugar dos desenhos, sem a conversa de WhatsApp com botões, os 4 pontos alinhados à página do painel e o link "Ver o painel por dentro"
 - [DEC-202](../decisoes.md#dec-202) · A moldura de celular da página inicial, a seção do painel com o texto mais largo, o "R$" com espaço fixo, os planos mais curtos e os ícones com margem e maskable
 - [DEC-203](../decisoes.md#dec-203) · A moldura comum e uma escala só para os celulares do site, os prints do painel na moldura, o "R$" fixo no painel e a entrada igual no painel e na Central
+- [DEC-204](../decisoes.md#dec-204) · A retomada e a pausa da equipe sem detalhe que envelhece nos cartões da página inicial, e o teste ao vivo só com a conversa (a agenda de exemplo sai do site e da resposta do 40)

@@ -1,0 +1,29 @@
+{
+  "_sobre": "Workflow 40 · mini teste (DEC-204). O teste começa e a resposta ao site leva só a sessão, as 5 mensagens, a clínica e a especialidade: a agenda de exemplo (dias, horas e ocupados) e os nomes de quem atende ficam no servidor, para a IA; o site mostra só a conversa.",
+  "_espera": [
+    "\"restantes\":5",
+    "\"clinica\":\"Clínica Coração Feliz\",\"especialidade\":\"Cardiologia\"}"
+  ],
+  "_nao_espera": [
+    "\"agenda\"",
+    "\"ocupados\"",
+    "\"profissionais\""
+  ],
+  "inicio": "Webhook (iniciar)",
+  "itens": [
+    {
+      "body": {
+        "especialidade": "cardiologia",
+        "clinica": "Clínica Coração Feliz",
+        "profissionais": "Dra. Ana Souza",
+        "telefone": "(11) 98765-4321",
+        "pagina": "https://rxsync.com.br/?utm_source=google"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-forwarded-for": "200.1.2.3"
+      }
+    }
+  ],
+  "seguir": true
+}
