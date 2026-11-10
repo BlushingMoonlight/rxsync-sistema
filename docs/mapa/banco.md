@@ -569,6 +569,17 @@ Só anotações.
 13. **`rx_central_prosp` reescrita pelo `sql/036`** (Públicos). Quem for mexer nela parte do 036.
 14. **Funções da prospecção reescritas pelo `sql/036`** (Públicos, DEC-088): as 20 da lista acima ("Também valem as do 036"). Quem for mexer nelas parte do 036.
 
+### Congelamento e exclusão na hora (sql/093, DEC-205 e DEC-206)
+
+- `cadastro`: `congelado_em`, `congelado_ate`, `congelado_status_antes`, `congelado_proximo_venc` e
+  `congelado_dias_total` (dias congelados somados; o fim do ano contratado anda junto).
+- `combinados_comerciais`: os tipos novos `congelamento`, `congelamento_renovado`, `congelamento_fim` e
+  `exclusao_a_pedido` (o pedido da clínica para apagar na hora, guardado como prova).
+- Funções novas: `rx_clinica_apagar_ja` (no lugar da `rx_clinica_teste_apagar_ja`, que fica sem uso),
+  `rx_dados_clinica_csv` e `rx_csv_celula`; copiadas com mudança: `rx_central_clinicas`, `rx_central_niveis`,
+  `rx_central_ia_acoes`, `rx_central_tela_clientes`, `rx_central_tela_cliente`, `rx_painel_aberto` e
+  `rx_asaas_pedido_resultado`.
+
 ## Decisões
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
@@ -624,3 +635,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-168](../decisoes.md#dec-168) · Cadastro da clínica: 5 anos depois do fim, saem os dados pessoais; ficam o código, as datas, o plano e os aceites
 - [DEC-171](../decisoes.md#dec-171) · "Atendendo só no teste" ao abrir o painel e "Precisam de você" em Hoje (pedido de pessoa e urgência), com prazo de 30 dias
 - [DEC-166](../decisoes.md#dec-166) · Teste grátis: libera tudo do Gestão e segue a jornada da P5
+- [DEC-205](../decisoes.md#dec-205) · Excluir a clínica de verdade na hora só a pedido dela; sem o pedido, encerra hoje e desconecta na hora; a Central chama o 31 na hora
+- [DEC-206](../decisoes.md#dec-206) · Congelar, renovar e reativar; a lista sem as que saíram; o cadastro numa folha só; conversas, agenda e pacientes por e-mail

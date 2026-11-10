@@ -203,6 +203,22 @@ DEC-120 (`sql/053`), e a clínica que volta e o contratado parado (#159, #73), p
 - **o 30 responde ao Asaas só depois de gravar** (erro no banco = o Asaas manda de novo). Se a fila de avisos do Asaas pausar
   depois de muitas falhas seguidas, reative em Integrações › Webhooks.
 
+### Congelar, reativar e excluir pela Central (10/11/2026, DEC-205 e DEC-206)
+
+- **O 31 na hora:** além das rodadas das 8h10 e de 15 em 15 minutos, o 31 tem o gatilho "Pedido da Central (agora)": o
+  04 o chama sem esperar, com o código da clínica e o pedido. "apagar" (a clínica já está "Excluir agora") segue pelo
+  mesmo apagar_dados da rodada das 8h10 (a Evolution, o Chatwoot, a FAQ e o cadastro); "desconectar" só faz o logout da
+  instância (encerrada hoje ou congelada) e avisa em Clientes se a Evolution falhar.
+- **Congelar:** a assinatura sai do Asaas pela fila da Central (`cancelar_assinatura`, que limpa o `asaas_assinatura_id`
+  quando dá certo). A congelada não é cobrada nem suspensa (o "Decidir" pula a situação "Congelado") e o 31 avisa em
+  Clientes 7 dias antes do fim dos 90 dias, no dia e a cada 7 dias depois.
+- **Reativar:** a assinatura nova vai pela mesma fila (`assinatura_recriar`, POST `/subscriptions`, com o valor, o ciclo e
+  o vencimento escolhido); a `rx_asaas_pedido_resultado` grava o código `sub_…` da resposta no cadastro. O fim do ano
+  contratado anda os dias congelados (`congelado_dias_total`).
+- **Excluir a pedido:** só a assinatura é cancelada; o cliente do Asaas e as cobranças pagas ficam (registro fiscal).
+- **Os dados por e-mail:** o envio da Central ("Enviar os dados ao e-mail do cadastro") leva três planilhas: as conversas,
+  a agenda e os pacientes (`rx_dados_clinica_csv`, nó "Ler pacientes e agenda").
+
 ## Decisões
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
@@ -224,3 +240,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-185](../decisoes.md#dec-185) · Asaas da RXSync na produção: **adiada** (continua no sandbox); pronto para o dia da troca: o 30 não cobra a clínica de teste da cobrança na produção
 - [DEC-188](../decisoes.md#dec-188) · Pix fora do Asaas: primeiro vencimento combinado, Implantação paga, sem avisos no sandbox; a receita mensal conta quem já pagou em implantação
 - [DEC-197](../decisoes.md#dec-197) · "Ajustes da agenda"; "Como a clínica recebe" com o link de cada tipo; token e ID do negócio juntos no Reservio; a lista de plataformas
+- [DEC-205](../decisoes.md#dec-205) · Excluir a clínica de verdade na hora só a pedido dela; sem o pedido, encerra hoje e desconecta na hora; a Central chama o 31 na hora
+- [DEC-206](../decisoes.md#dec-206) · Congelar, renovar e reativar; a lista sem as que saíram; o cadastro numa folha só; conversas, agenda e pacientes por e-mail

@@ -19,7 +19,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-205**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-207**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -240,6 +240,8 @@ correspondente.
 | [DEC-202](#dec-202) | A moldura de celular da página inicial (a conversa do topo inteira no celular e o print do painel), a seção do painel com o texto mais largo, o "R$" com espaço fixo, a Implantação, o rodapé dos planos e a nota das mensagens mais curtos, e os ícones com margem e maskable | vigente | — |
 | [DEC-203](#dec-203) | A moldura de celular comum do site e uma escala só para os celulares (página inicial e /painel-da-clinica/), os prints do painel na moldura e na altura da tela, o "R$" com espaço fixo no app do painel e a entrada igual no painel e na Central | vigente | — |
 | [DEC-204](#dec-204) | Página inicial: a retomada sem "uma vez só", a pausa da equipe sem o "(o padrão é 2 horas)" e o teste ao vivo só com a conversa (a agenda de exemplo sai do site e da resposta do workflow 40) | vigente | — |
+| [DEC-205](#dec-205) | Excluir a clínica de verdade na hora só a pedido dela (abrindo mão dos 15 dias), guardando o mínimo; sem o pedido, encerra hoje e desconecta o WhatsApp na hora; a Central chama o 31 na hora | vigente | — |
+| [DEC-206](#dec-206) | Congelar, renovar e reativar a clínica; a lista sem as que saíram; o cadastro numa folha só; conversas, agenda e pacientes por e-mail, também congelada; Política v22 | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -4623,7 +4625,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Por quê:** decisão do Jean (01/11/2026, pedidos do Jean, PJ-24 a PJ-28 e PJ-38).
 - **Descartado:** apagar na hora a clínica de verdade (LGPD e Termos pedem os 15 dias e a guarda de 5 anos); marcar como
   teste quem já pagou (tiraria receita dos números).
-- **Situação:** vigente.
+- **Situação:** vigente; substituída em parte por DEC-205 (a clínica de verdade a pedido dela sai na hora; o WhatsApp e o Chatwoot saem na hora) e por DEC-206 (o e-mail de entrada do dono e a modalidade passam pela folha "Editar o cadastro").
 - **Código antigo:** —
 - **Origem:** [auditoria dos pedidos do Jean](auditorias/2026-11-01-pedidos-do-jean.md).
 - **Mapa:** [central](mapa/central.md), [clientes](mapa/clientes.md)
@@ -5083,6 +5085,66 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** plano de 10/11/2026, aprovado pelo Jean (grupo A).
 - **Mapa:** [site](mapa/site.md), [jornadas](mapa/jornadas.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-205
+**Excluir a clínica na hora: a de verdade só a pedido dela, guardando o mínimo; o WhatsApp e o Chatwoot saem na hora**
+- **Data:** 10/11/2026.
+- **Decisão (`sql/093`, workflows 04 e 31; Central):**
+  - **a pedido da clínica** (Opção 1 do plano de 10/11/2026): "Excluir a clínica" numa clínica de verdade apaga tudo na
+    hora (agenda, pacientes, conversas, FAQ, o painel e a conta, e, pelo 31, a instância da Evolution e o Chatwoot) só
+    quando ela pediu e abriu mão dos 15 dias da cláusula 19.2. O pedido fica escrito (o motivo e como ela pediu, em
+    `combinados_comerciais`, tipo `exclusao_a_pedido`) e é prova por 5 anos. Fica guardado só o mínimo que a lei e os
+    Termos pedem: o cadastro e o aceite (5 anos, DEC-168; o fim conta do dia do pedido) e o registro da Central. No Asaas,
+    só a assinatura é cancelada (o cliente e as cobranças pagas ficam, registro fiscal);
+  - **sem o pedido:** encerra hoje, como antes, mas a assistente para e o WhatsApp é desconectado na hora (cláusula 19.1);
+    os dados saem em 15 dias; a clínica pode pedir os dados nesse prazo (o e-mail diz como);
+  - **na hora:** o 04 chama o 31 (gatilho "Pedido da Central (agora)", sem esperar) para apagar ou desconectar; a rodada
+    das 8h10 continua como segunda chance. Vale também para a clínica de teste (antes, só às 8h10);
+  - nos três casos, ela sai da lista "Todas" da Central na hora (DEC-206);
+  - **Termos:** não mudam (a clínica pode abrir mão de um direito dela). **Política v22** (DEC-206): a linha "Contrato
+    encerrado" ganha a eliminação na hora a pedido, e a nova linha do pedido (5 anos).
+- **Por quê:** pedido do Jean (plano de 10/11/2026, grupo B, item 3): excluir tem de apagar e sumir na hora, dentro do que
+  os Termos e a lei permitem.
+- **Descartado:** Termos v9 sem os 15 dias (30 dias de aviso, direito de recusa e só para quem aceitar a v9); apagar
+  sempre na hora sem o pedido (descumpre a cláusula 19.2); um workflow novo só para apagar (o 31 já tem o caminho).
+- **Situação:** vigente. Substitui em parte a DEC-190.
+- **Código antigo:** —
+- **Origem:** plano de 10/11/2026, aprovado pelo Jean (decisão 1: Opção 1).
+- **Mapa:** [central](mapa/central.md), [clientes](mapa/clientes.md), [financeiro](mapa/financeiro.md), [banco](mapa/banco.md)
+
+### DEC-206
+**Congelar, renovar e reativar a clínica; a lista sem as que saíram; o cadastro numa folha só; os dados por e-mail; Política v22**
+- **Data:** 10/11/2026.
+- **Decisão (`sql/093`, workflows 04 e 31; Central; `privacidade.html`):**
+  - **Congelar** (Ações, nível 3, com o motivo e o combinado; só contratada e no ar, sem cobrança vencida): situação
+    "Congelado". A assinatura do Asaas é cancelada (pela fila) e **recriada** ao reativar (decisão 3, testar antes no
+    sandbox); o painel fecha (`rx_painel_aberto`); a assistente, os lembretes, o relacionamento, o resumo e a integração
+    param (`ativo` = NAO, como na pausa); o WhatsApp é **desconectado** na hora (decisão 4; a instância fica); os dados
+    ficam. Vale **90 dias, renovável** (decisão 5): o 31 avisa em Clientes 7 dias antes, no dia e a cada 7 dias depois, e
+    ela não volta sozinha;
+  - **Reativar:** volta à situação de antes, com o próximo vencimento escolhido (o sugerido é o antigo mais os dias
+    congelados); os dias congelados somam em `congelado_dias_total`, e o fim do ano contratado anda junto (decisão 6). A
+    clínica conecta o WhatsApp de novo em Conta › WhatsApp da clínica;
+  - **diferença para a pausa (8.4) e a suspensão (11.7):** nas duas, a mensalidade continua e o painel abre; no
+    congelamento, não há cobrança e o painel fecha. É um combinado comercial (a RXSync abre mão da mensalidade), registrado
+    em `combinados_comerciais`: os Termos não mudam;
+  - **os dados com a clínica congelada** (ajuste do Jean): o envio da Central ("Enviar os dados ao e-mail do cadastro")
+    vale congelada e passa a levar a agenda e os pacientes em planilha, além das conversas (cláusula 19.2);
+  - **a lista** (item 5): "Todas" sem as canceladas, com os dados apagados, sendo excluídas ou com o encerramento para
+    hoje ou antes (filtro "Canceladas e excluídas"); pausadas e congeladas continuam, com selo; filtro "Congeladas"; a
+    busca em "Todas" acha também as que saíram; o teste encerrado (nos 15 dias) continua em "Todas" (decisão 7);
+  - **o cadastro numa folha só** (item 6): Ações › "Editar o cadastro" (contato, empresa, e-mail de entrada do dono e, na
+    de teste, a modalidade), nível 2, ou 3 quando o e-mail de entrada muda, com o aviso ao antigo e ao novo. Saem o
+    botão "Trocar o e-mail de entrada do dono" e as ações `cliente_editar_login` e `cliente_editar_modalidade`;
+  - **Política v22** (decisão 2: sem os 30 dias, vigente na publicação, com o e-mail curto às clínicas): a eliminação na
+    hora a pedido, o contrato congelado e o envio da agenda e dos pacientes (seção 8).
+- **Por quê:** pedido do Jean (plano de 10/11/2026, grupo B, itens 4 a 6) e as decisões 2 a 7.
+- **Descartado:** pausar a assinatura no Asaas em vez de cancelar e recriar (o Asaas não tem uma pausa documentada; o
+  sandbox confirma antes do uso); manter o WhatsApp conectado congelado (os dados dos pacientes continuariam chegando).
+- **Situação:** vigente. Substitui em parte a DEC-190.
+- **Código antigo:** —
+- **Origem:** plano de 10/11/2026, aprovado pelo Jean (decisões 2 a 7 e o ajuste da exportação com a clínica congelada).
+- **Mapa:** [central](mapa/central.md), [clientes](mapa/clientes.md), [financeiro](mapa/financeiro.md), [painel](mapa/painel.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
 
 ---
 

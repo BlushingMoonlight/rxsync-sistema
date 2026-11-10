@@ -525,3 +525,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-202](../decisoes.md#dec-202) · A moldura de celular da página inicial, a seção do painel com o texto mais largo, o "R$" com espaço fixo, os planos mais curtos e os ícones com margem e maskable
 - [DEC-203](../decisoes.md#dec-203) · A moldura comum e uma escala só para os celulares do site, os prints do painel na moldura, o "R$" fixo no painel e a entrada igual no painel e na Central
 - [DEC-204](../decisoes.md#dec-204) · A retomada e a pausa da equipe sem detalhe que envelhece nos cartões da página inicial, e o teste ao vivo só com a conversa (a agenda de exemplo sai do site e da resposta do 40)
+- [DEC-206](../decisoes.md#dec-206) · Política v22 (vigente em 10/11/2026, sem os 30 dias): a eliminação na hora a pedido da clínica, o contrato congelado e o envio da agenda e dos pacientes com as conversas (seção 8)

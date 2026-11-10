@@ -1,4 +1,4 @@
--- Teste do sql/086 (pedidos do Jean, PJ-24 a PJ-28; DEC-190), num banco LOCAL com instalacao/, sql/historico/ e sql/
+-- Teste do sql/086 (pedidos do Jean, PJ-24 a PJ-28; DEC-190; o "agora" do sql/093, DEC-205), num banco LOCAL com instalacao/, sql/historico/ e sql/
 -- aplicados (o banco-modelo dos cenários serve). Tudo roda numa transação desfeita no fim.
 -- Confere: "É uma clínica de teste" só para quem nunca pagou; "Excluir a clínica" apaga na hora a de teste (banco, painel,
 -- FAQ, foto, pedidos e o cliente do Asaas na fila) e só encerra hoje a de verdade (e-mail, 15 dias); o nome da clínica e a
@@ -20,7 +20,7 @@ CREATE FUNCTION pg_temp.c3(p_cliente text, p_nome text, p_mais jsonb DEFAULT '{}
 -- sem sessão
 SELECT pg_temp.ok((rx_central_clinicas('cliente_excluir', repeat('9', 64), '{}', '', '') -> 'resposta' ->> 'sair') = 'true', 'sem sessão: sai');
 -- níveis
-SELECT pg_temp.ok((rx_central_niveis() #>> '{acoes,cliente_excluir}') = '3' AND (rx_central_niveis() #>> '{acoes,cliente_editar_modalidade}') = '1', 'os níveis novos');
+SELECT pg_temp.ok((rx_central_niveis() #>> '{acoes,cliente_excluir}') = '3' AND (rx_central_niveis() #>> '{acoes,cliente_editar_cadastro}') = '2', 'os níveis novos (o e-mail de entrada e a modalidade pelo cliente_editar_cadastro desde o sql/093)');
 
 -- ---- marcar como teste
 SELECT pg_temp.ok((pg_temp.x('cliente_marcar_teste', pg_temp.c3('CLI-TESTE-GES', 'Outra')) -> 'resposta' ->> 'mensagem') LIKE 'Para confirmar, digite o nome da clínica%', 'marcar: o nome errado é recusado');
@@ -41,7 +41,7 @@ INSERT INTO faq (categoria, pergunta, resposta) VALUES ('onb-CLI-TESTE-GES-1', '
 INSERT INTO pacientes (paciente_id, cliente_id, nome, telefone) VALUES ('PAC-TESTE-GES-1', 'CLI-TESTE-GES', 'Paciente Teste', '48999990009');
 UPDATE cadastro SET asaas_cliente_id = 'cus_teste5' WHERE cliente_id = 'CLI-TESTE-GES';
 CREATE TEMP TABLE ex1 AS SELECT pg_temp.x('cliente_excluir', pg_temp.c3('CLI-TESTE-GES', 'Clínica Teste Gestão')) AS r;
-SELECT pg_temp.ok((SELECT r -> 'resposta' ->> 'ok' = 'true' AND r -> 'resposta' ->> 'mensagem' LIKE '%8h10%' FROM ex1), 'excluir a de teste: ok, e o que sai às 8h10');
+SELECT pg_temp.ok((SELECT r -> 'resposta' ->> 'ok' = 'true' AND r -> 'resposta' ->> 'mensagem' LIKE '%saem agora%' AND r -> 'agora' -> 0 ->> 'acao' = 'apagar' FROM ex1), 'excluir a de teste: ok, e o WhatsApp e o Chatwoot saem agora (sql/093)');
 SELECT pg_temp.ok((SELECT count(*) FROM pacientes WHERE cliente_id = 'CLI-TESTE-GES') = 0, 'excluir a de teste: os pacientes saem na hora');
 SELECT pg_temp.ok((SELECT count(*) FROM painel_usuarios WHERE cliente_id = 'CLI-TESTE-GES') = 0 AND (SELECT encerrada_em IS NOT NULL FROM painel_sessoes WHERE token_hash = 'h-ges'), 'excluir a de teste: a conta do painel sai e a sessão termina');
 SELECT pg_temp.ok((SELECT count(*) FROM faq WHERE categoria = 'onb-CLI-TESTE-GES-1') = 0 AND (SELECT count(*) FROM faq WHERE categoria = 'onb-CLI-TESTE-GESX-1') = 1, 'excluir a de teste: só a FAQ dela sai');
@@ -79,18 +79,18 @@ SELECT pg_temp.ok((pg_temp.x('cliente_excluir_lote', '{"ids": ["CLI-TESTE-NOVA"]
 SELECT pg_temp.ok((SELECT status FROM cadastro WHERE cliente_id = 'CLI-TESTE-NOVA') = 'Excluir agora', 'lote: a de teste fica "Excluir agora"');
 
 -- ---- o e-mail de entrada do dono
-SELECT pg_temp.ok((pg_temp.x('cliente_editar_login', pg_temp.c3('CLI-TESTE-PAGO', 'Clínica Teste Paga', '{"email": "novo@exemplo.com"}')) -> 'resposta' ->> 'mensagem') LIKE '%ainda não tem conta no painel%', 'login: sem conta no painel, avisa');
+SELECT pg_temp.ok((pg_temp.x('cliente_editar_cadastro', pg_temp.c3('CLI-TESTE-PAGO', 'Clínica Teste Paga', '{"login_email": "novo@exemplo.com"}')) -> 'resposta' ->> 'mensagem') LIKE '%ainda não tem conta no painel%', 'login: sem conta no painel, avisa');
 INSERT INTO painel_usuarios (cliente_id, email, papel) VALUES ('CLI-TESTE-PAGO', 'antigo@exemplo.com', 'dono'), ('CLI-OUTRA', 'ocupado@exemplo.com', 'dono');
 INSERT INTO painel_sessoes (token_hash, usuario_id, cliente_id, expira_em) SELECT 'h-pago', id, 'CLI-TESTE-PAGO', now() + interval '8 hours' FROM painel_usuarios WHERE email = 'antigo@exemplo.com';
-SELECT pg_temp.ok((pg_temp.x('cliente_editar_login', pg_temp.c3('CLI-TESTE-PAGO', 'Clínica Teste Paga', '{"email": "Ocupado@Exemplo.com"}')) -> 'resposta' ->> 'mensagem') LIKE '%já entra em outro painel%', 'login: e-mail de outro painel é recusado');
-CREATE TEMP TABLE lg AS SELECT pg_temp.x('cliente_editar_login', pg_temp.c3('CLI-TESTE-PAGO', 'Clínica Teste Paga', '{"email": " Novo@Exemplo.com "}')) AS r;
+SELECT pg_temp.ok((pg_temp.x('cliente_editar_cadastro', pg_temp.c3('CLI-TESTE-PAGO', 'Clínica Teste Paga', '{"login_email": "Ocupado@Exemplo.com"}')) -> 'resposta' ->> 'mensagem') LIKE '%já entra em outro painel%', 'login: e-mail de outro painel é recusado');
+CREATE TEMP TABLE lg AS SELECT pg_temp.x('cliente_editar_cadastro', pg_temp.c3('CLI-TESTE-PAGO', 'Clínica Teste Paga', '{"login_email": " Novo@Exemplo.com "}')) AS r;
 SELECT pg_temp.ok((SELECT r -> 'email_clinica' ->> 'para' = 'antigo@exemplo.com' AND r -> 'email_clinica' ->> 'cc' = 'novo@exemplo.com' FROM lg), 'login: o aviso vai ao e-mail antigo e ao novo');
 SELECT pg_temp.ok((SELECT email FROM painel_usuarios WHERE cliente_id = 'CLI-TESTE-PAGO') = 'novo@exemplo.com' AND (SELECT encerrada_em IS NOT NULL FROM painel_sessoes WHERE token_hash = 'h-pago'), 'login: trocado (minúsculo) e a sessão termina');
 
 -- ---- a modalidade: só na de teste
-SELECT pg_temp.ok((pg_temp.x('cliente_editar_modalidade', '{"cliente_id": "CLI-TESTE-PAGO", "modalidade": "teste"}') -> 'resposta' ->> 'mensagem') LIKE '%só muda na clínica de teste%', 'modalidade: a de verdade não muda');
+SELECT pg_temp.ok((pg_temp.x('cliente_editar_cadastro', '{"cliente_id": "CLI-TESTE-PAGO", "confirmacao": "CONFIRMAR", "modalidade": "teste"}') -> 'resposta' ->> 'mensagem') LIKE '%só muda na clínica de teste%', 'modalidade: a de verdade não muda');
 UPDATE cadastro SET interna = 'SIM', status = 'Ativo' WHERE cliente_id = 'CLI-TESTE-PAGOU';
-SELECT pg_temp.ok((pg_temp.x('cliente_editar_modalidade', '{"cliente_id": "CLI-TESTE-PAGOU", "modalidade": "contratado"}') -> 'resposta' ->> 'ok') = 'true', 'modalidade: a de teste muda');
+SELECT pg_temp.ok((pg_temp.x('cliente_editar_cadastro', '{"cliente_id": "CLI-TESTE-PAGOU", "confirmacao": "CONFIRMAR", "modalidade": "contratado"}') -> 'resposta' ->> 'ok') = 'true', 'modalidade: a de teste muda');
 SELECT pg_temp.ok((SELECT modalidade FROM cadastro WHERE cliente_id = 'CLI-TESTE-PAGOU') = 'contratado', 'modalidade: gravada');
 
 -- ---- a origem da campanha
