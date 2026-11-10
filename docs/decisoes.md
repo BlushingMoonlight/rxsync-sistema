@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-210**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-211**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -247,6 +247,7 @@ correspondente.
 | [DEC-207](#dec-207) | Os lugares das assistentes (06 e 13) gerados da lista oficial, com o que fica em cada lugar; o passo "Conferir caminhos da resposta" antes de enviar; o aviso em Alertas uma vez por dia, sem a conversa; o 06 conhece os lugares do painel da clínica | vigente | — |
 | [DEC-208](#dec-208) | Revisão completa dos caminhos (#219): a lista gravada guarda os botões de cada tela e o nome de botão entre aspas é conferido; o mapa, a LGPD, o README, o CLAUDE.md e a descrição do PR entram na conferência; os documentos históricos ganham a marca "caminhos-antigos" | vigente | — |
 | [DEC-209](#dec-209) | O assistente de gestão muda os ajustes do painel com proposta (antes e depois, 10 minutos) e confirmação posterior; a gravação pelo workflow 24; uma lista só do que entra e do que fica de fora | vigente | — |
+| [DEC-210](#dec-210) | GEO: os robôs de busca e de treino pelo nome no `robots.txt` (Bytespider barrado) e as páginas de uso fora; o `lastmod` do sitemap conferido; uma oferta por preço nos dados estruturados; as 4 perguntas diretas nas Dúvidas; um PR por guia; sem `llms.txt` | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -5229,6 +5230,39 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** plano de 10/11/2026, aprovado pelo Jean (grupo C, item 9).
 - **Mapa:** [atendimento](mapa/atendimento.md), [painel](mapa/painel.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-210
+**GEO: aparecer nos assistentes de IA sem truque**
+- **Data:** 10/11/2026.
+- **Decisão (`rxsync`: `robots.txt`, `sitemap.xml`, `index.html`, `scripts/verificar_site.mjs`; aqui: `docs/geo.md`):**
+  - **`robots.txt`:** cada robô escrito pelo nome. Liberados: os buscadores (Googlebot, Bingbot, Applebot), as buscas dos
+    assistentes (OAI-SearchBot, ChatGPT-User, PerplexityBot, Perplexity-User, Claude-SearchBot, Claude-User) e os robôs
+    de treino GPTBot, ClaudeBot, Google-Extended, Applebot-Extended, CCBot e Meta-ExternalAgent. Barrado: Bytespider.
+    Fora para todos (antes só tinham "não indexar"): `/painel/`, `/central/`, `/demo/`, `autoedicao.html`,
+    `onboarding.html`, `conectar.html`, `contratar.html`, `conta-excluir.html` e `teste.html`. A página do anúncio e os
+    Termos continuam abertos ao robô, com "não indexar" (o robô precisa ler a página para ver o aviso);
+  - **`sitemap.xml`:** o `verificar_site.mjs` trava (antes só avisava) o PR que muda uma página do sitemap sem mudar o
+    `lastmod`, a data no futuro e a página com "indexar" fora do sitemap; os guias seguem pelo `revisado-em`;
+  - **dados estruturados:** sete ofertas, uma por preço (mensal, anual em 12 vezes e anual à vista do Essencial e do
+    Gestão Inteligente, e a Implantação completa como oferta própria, não mais dentro da mensalidade), conferidas pelo
+    nome e pelo valor com o `precos_oficiais.json`;
+  - **Dúvidas e FAQPage:** uma aba nova, a primeira, "A RXSync", com "O que é a RXSync?", "Para quem é?", "Quanto custa?"
+    e "Como funciona?", cada uma com a resposta na primeira frase (19 perguntas);
+  - **guias:** o PR do site não muda texto de guia; a primeira frase que responde ao título vai num PR por guia, só nos
+    que não começam assim (em 10/11/2026, só "Mensagens prontas para a recepção");
+  - **o `verificar_site.mjs` também trava:** um robô da lista fora do nome ou barrado, o Bytespider liberado, uma página
+    de uso aberta, uma página barrada sem "não indexar" ou no sitemap, e o `llms.txt`;
+  - **para o Jean (`docs/geo.md`):** o Bing Webmaster Tools importado do Search Console, as 8 perguntas para testar
+    todo mês e o canal "IA" no Analytics.
+- **Por quê:** os assistentes de IA buscam pelo próprio robô (e o ChatGPT e o Copilot também pelo Bing); com cada um
+  escrito pelo nome, a escolha fica explícita e conferida. As perguntas diretas e as ofertas completas dão a resposta
+  pronta, com o preço certo.
+- **Descartado:** `llms.txt` (nenhum desses assistentes o usa hoje); texto escondido ou página só para robô; barrar os
+  robôs de treino (ajudam a RXSync a ser conhecida).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** plano de 10/11/2026, aprovado pelo Jean (grupo D, itens 10 e 11).
+- **Mapa:** [site](mapa/site.md), [funcionalidades](mapa/funcionalidades.md)
 
 ---
 
