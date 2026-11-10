@@ -2961,6 +2961,8 @@
       "name": "Marcar aviso do dia",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         2644,
         -48
@@ -2977,9 +2979,7 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "c0c00051-23ff-63fe-28f4-676d8df2216a",
