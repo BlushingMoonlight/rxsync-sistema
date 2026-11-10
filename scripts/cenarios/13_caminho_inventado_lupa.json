@@ -1,0 +1,25 @@
+{
+  "_sobre": "Workflow 13 (DEC-207): o caminho não existe e não dá para saber o lugar certo. Esperado: sai trocado por 'procure \"…\" na lupa do painel'.",
+  "inicio": "Conferir caminhos da resposta",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Dizer o que mudou": [
+      {
+        "resposta": "Isso fica em Conta › Central de cores, no painel.",
+        "confirmar": false,
+        "mudou": [],
+        "areas": []
+      }
+    ]
+  },
+  "ate": "Conferir caminhos da resposta",
+  "_espera": [
+    "procure \\\"Central de cores\\\" na lupa do painel",
+    "\"caminhos_trocados\":1"
+  ],
+  "_nao_espera": [
+    "Conta › Central"
+  ]
+}

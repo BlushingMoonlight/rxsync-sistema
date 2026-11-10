@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 24 (N-02, DEC-119): o assistente do painel (13) pede, em nome da secretária, para trocar o e-mail da conta. Esperado: recusado pelo banco (só o dono). (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "_sobre": "Workflow 24 (N-02, DEC-119): o assistente do painel (13) pede, em nome da secretária, para trocar o telefone do responsável. Esperado: recusado pelo banco (só o dono). (O e-mail da conta, que antes era o campo deste cenário, não muda mais pelo assistente: 24_assistente_salvar_fora.json, DEC-209.) (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
   "inicio": "Webhook",
   "itens": [
     {
@@ -8,7 +8,7 @@
         "token": "",
         "origem": "assistente",
         "dados": {
-          "email": "outro@clinica-a.test"
+          "telefone": "48999990000"
         }
       },
       "headers": {

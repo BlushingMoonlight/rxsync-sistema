@@ -69,8 +69,8 @@ flowchart TB
 | Seção | O que fica nela | Ação do servidor | Antes chamava |
 |---|---|---|---|
 | Hoje | "Precisa da sua atenção" (crítico → atenção → informação), "Agora", 4 números do mês, mensagens de 30 dias, funil de 30 dias | `inicio`, `dinheiro` | Início |
-| Clientes › Lista | filtros com contagem (Todas, No ar, Em teste, Atrasadas, Implantação, Suspensas, Saíram), busca, barra de uso | `clientes` | Clientes |
-| Clientes › Ficha › Visão geral | situação, caminho da clínica (aceite → pagamento → onboarding → no ar → próxima cobrança), números, alertas da clínica | `cliente` | Ficha |
+| Clientes (lista) | filtros com contagem (Todas, No ar, Em teste, Atrasadas, Implantação, Suspensas, Saíram), busca, barra de uso | `clientes` | Clientes |
+| Clientes › (a clínica), Visão geral | situação, caminho da clínica (aceite → pagamento → onboarding → no ar → próxima cobrança), números, alertas da clínica | `cliente` | Ficha |
 | Ficha › Cobrança | foto do Asaas, pedidos ao Asaas, plano e preço, teste grátis, combinados | `cliente` (completa) | blocos da fase 4 |
 | Ficha › Plano e recursos | `rx_recursos`, liberações, botões `func_*`, limites e franquia | `cliente` (completa) | blocos da fase 4 |
 | Ficha › Cadastro | assistente, configurações, onboarding, links; **Dados protegidos** (CPF, CNPJ, faturamento, aceite) | `cliente`, `cliente_sensivel` | grupos e tela sensível |
@@ -105,7 +105,7 @@ flowchart LR
   B[Busca global<br/>lupa ou ⌘K] --> CL[clínicas por nome ou CLI-…]
   B --> T[telas: cobrança, registro…]
   CL --> FI[Ficha da clínica]
-  M[Caminho: Clientes › Clínica › Cobrança] --> FI
+  M[Caminho: Clientes › (a clínica), Cobrança] --> FI
 ```
 
 | Origem | Destino | O que passa |
@@ -222,6 +222,6 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-067](../decisoes.md#dec-067) · Central: chaves padrão (telas de leitura e edições de baixo risco ligadas)
 - [DEC-068](../decisoes.md#dec-068) · Central redesenhada: seções, navegação, sistema de design "Âncora" e CSP
 - [DEC-071](../decisoes.md#dec-071) · Números de prospecção na mesma Evolution: só o 54 usa a chave geral; IP compartilhado (risco aceito)
-- [DEC-078](../decisoes.md#dec-078) · Central › Marketing: chaves desligadas e níveis (exceção à DEC-066)
+- [DEC-078](../decisoes.md#dec-078) · Marketing da Central: chaves desligadas e níveis (exceção à DEC-066)
 - [DEC-088](../decisoes.md#dec-088) · Públicos na prospecção: a busca e os contatos saem do conjunto
 - [DEC-156](../decisoes.md#dec-156) · Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor

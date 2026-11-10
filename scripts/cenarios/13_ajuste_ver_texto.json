@@ -1,0 +1,26 @@
+{
+  "_sobre": "Workflow 13 (DEC-209): ver_ajuste de um campo de texto pelo nome que está no painel (\"Serviços e consultas\"). Esperado: o valor de hoje, o lugar no painel e como propor; nada passa pelo 24 e nada é gravado. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/13_ajustes_dados.sql)",
+  "inicio": "Ferramenta do assistente",
+  "itens": [
+    {
+      "acao": "ver_ajuste",
+      "dados": {
+        "ajuste": "Serviços e consultas"
+      },
+      "cliente_id": "CLI-PNL-A",
+      "sessao": "abababababababababababababababababababababababababababababababab",
+      "ip": "",
+      "nav": "",
+      "rodada": "rodada-aaaa-0001"
+    }
+  ],
+  "ate": "Devolver ajuste",
+  "_espera": [
+    "\"ok\":true",
+    "\"ajuste\":\"servicos\"",
+    "\"hoje\":\"Consulta dermatológica\"",
+    "\"lugar\":\"Assistente › Sua clínica\"",
+    "\"tipo\":\"texto\""
+  ],
+  "_depois_sql": "SELECT (SELECT servicos FROM cadastro WHERE cliente_id = 'CLI-PNL-A') AS servicos, (SELECT string_agg(situacao || ':' || acao || ':' || dados::text, ';' ORDER BY id) FROM assistente_propostas) AS propostas -- nada"
+}

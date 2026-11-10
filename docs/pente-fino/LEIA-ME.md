@@ -1,5 +1,7 @@
 # Pente fino por camada
 
+<!-- caminhos-antigos: começo (documento histórico: guarda os caminhos da época em que foi escrito; não são conferidos, DEC-208) -->
+
 O pente fino da RXSync feito **uma camada por vez** (onde a peça mora: n8n, banco, interface, textos, GitHub, serviços
 de fora, documentos; e, por último, a limpeza e a organização). Cada arquivo desta pasta é um **prompt completo e
 independente**: uma conta do Claude Code que nunca viu a conversa que o criou consegue fazer a camada inteira só com ele

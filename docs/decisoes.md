@@ -1,5 +1,7 @@
 # Registro de decisões
 
+<!-- caminhos-antigos: começo (documento histórico: cada decisão guarda os caminhos da época em que foi escrita; não são conferidos, DEC-208) -->
+
 Todas as decisões da RXSync num lugar só. Antes estavam espalhadas pela #15 (e seus comentários), pela #7, pelo
 `sql/026`, pelo `docs/projeto-1-gestao-inteligente.md` e pela descrição dos PRs. A partir de agora, **decisão nova entra
 aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR só aponta para o número dela.
@@ -19,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-207**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-210**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -242,6 +244,9 @@ correspondente.
 | [DEC-204](#dec-204) | Página inicial: a retomada sem "uma vez só", a pausa da equipe sem o "(o padrão é 2 horas)" e o teste ao vivo só com a conversa (a agenda de exemplo sai do site e da resposta do workflow 40) | vigente | — |
 | [DEC-205](#dec-205) | Excluir a clínica de verdade na hora só a pedido dela (abrindo mão dos 15 dias), guardando o mínimo; sem o pedido, encerra hoje e desconecta o WhatsApp na hora; a Central chama o 31 na hora | vigente | — |
 | [DEC-206](#dec-206) | Congelar, renovar e reativar a clínica; a lista sem as que saíram; o cadastro numa folha só; conversas, agenda e pacientes por e-mail, também congelada; Política v22 | vigente | — |
+| [DEC-207](#dec-207) | Os lugares das assistentes (06 e 13) gerados da lista oficial, com o que fica em cada lugar; o passo "Conferir caminhos da resposta" antes de enviar; o aviso em Alertas uma vez por dia, sem a conversa; o 06 conhece os lugares do painel da clínica | vigente | — |
+| [DEC-208](#dec-208) | Revisão completa dos caminhos (#219): a lista gravada guarda os botões de cada tela e o nome de botão entre aspas é conferido; o mapa, a LGPD, o README, o CLAUDE.md e a descrição do PR entram na conferência; os documentos históricos ganham a marca "caminhos-antigos" | vigente | — |
+| [DEC-209](#dec-209) | O assistente de gestão muda os ajustes do painel com proposta (antes e depois, 10 minutos) e confirmação posterior; a gravação pelo workflow 24; uma lista só do que entra e do que fica de fora | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -5145,6 +5150,85 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** plano de 10/11/2026, aprovado pelo Jean (decisões 2 a 7 e o ajuste da exportação com a clínica congelada).
 - **Mapa:** [central](mapa/central.md), [clientes](mapa/clientes.md), [financeiro](mapa/financeiro.md), [painel](mapa/painel.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-207
+**Os lugares das assistentes saem da lista oficial, e a resposta tem os caminhos conferidos antes de enviar**
+- **Data:** 10/11/2026.
+- **Decisão (`sql/094`, workflows 06 e 13; `scripts/ia_listas.mjs`):**
+  - **o caso:** no chat do painel, o assistente de gestão mandou o Jean para "Agenda › Ajustes da agenda › Limites" para
+    cadastrar os números que a assistente não atende; o campo fica em Assistente › Limites. A regra 12 das instruções do
+    13 listava só os nomes dos lugares, sem dizer o que há em cada um;
+  - **a lista dos lugares é gerada:** a regra 12 do 13 e a regra "Lugares" da `rx_central_ia_prompt` (06) saem da lista
+    oficial dos caminhos de toque (`scripts/caminhos_validos.json`), com o que fica em cada lugar entre parênteses (o
+    catálogo de campos do painel, que a lista gravada passou a trazer). O `scripts/ia_listas.mjs --gravar` escreve nos
+    workflows e no SQL, e o `verificar.mjs` confere que o texto bate com a lista;
+  - **o passo "Conferir caminhos da resposta"** (13 e 06, antes de responder): cada caminho escrito na resposta é
+    conferido com a lista. Se não existir e a frase citar um campo conhecido, ou o último nome for o de uma tela
+    conhecida, troca pelo caminho certo; se não der, troca por 'procure "…" na lupa do painel' (na Central, 'na busca
+    da Central'). O que existe não muda;
+  - **o aviso:** quando há troca, sai um aviso em Alertas, no máximo um por dia por assistente
+    (`rx_central_ia_caminho_aviso`, `avisos_internos_dia`), só com o número de trocas, sem o texto da conversa;
+  - **o 06 conhece os lugares do painel da clínica**, além dos da Central.
+- **Por quê:** a IA não pode mandar a clínica (nem o Jean) para um lugar que não existe; a lista escrita à mão ficava
+  velha e não dizia o que há em cada tela.
+- **Descartado:** só melhorar o texto da regra (a IA ainda pode inventar); barrar a resposta inteira quando há um caminho
+  errado (a pessoa ficaria sem resposta); mandar o texto da conversa no aviso (pode citar paciente).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** plano de 10/11/2026, aprovado pelo Jean (grupo C, item 7).
+- **Mapa:** [atendimento](mapa/atendimento.md), [central](mapa/central.md), [painel-novo](mapa/painel-novo.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-208
+**Revisão completa dos caminhos: botões gravados, documentos atuais conferidos e históricos marcados**
+- **Data:** 10/11/2026.
+- **Decisão (#219; `scripts/painel_alcance.mjs` do `rxsync`, `scripts/caminhos_conferir.mjs`, `scripts/verificar.mjs`):**
+  - a lista gravada (`painel_alcance.mjs --gravar`) passa a guardar também **os botões de cada tela** ("botoes"), o
+    catálogo dos campos com o lugar de cada um ("campos"), o caminho mais curto de cada tela ("telas") e os nomes
+    inventados do teste ("exemplos");
+  - **o nome de botão entre aspas no fim de um caminho passa a ser conferido**: tem de ser um botão, um link, uma aba
+    ou uma chave daquela tela;
+  - o `verificar.mjs` passa a conferir também `docs/mapa/`, `docs/lgpd/`, o `README.md`, o `CLAUDE.md` e **a descrição
+    do PR** (o `verificar_site.mjs` do `rxsync`, a descrição do PR de lá);
+  - **os documentos históricos** (`docs/decisoes.md`, `docs/front/plano.md`, `docs/planos/` e `docs/pente-fino/`) ganham
+    no alto a marca "caminhos-antigos: começo": guardam os caminhos da época e não são conferidos; sem a marca, o
+    `verificar.mjs` acusa;
+  - os caminhos quebrados dos documentos atuais foram corrigidos (cerca de 100: `painel-novo.md`, `funcionalidades.md`,
+    `central.md`, `site.md` e os outros).
+- **Por quê:** o documento que descreve a tela velha é um dos erros que não podem voltar (método de produto, erro 6).
+- **Descartado:** corrigir os caminhos dos documentos históricos (eles contam o que foi decidido na época).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** plano de 10/11/2026, aprovado pelo Jean (grupo C, item 8); #219.
+- **Mapa:** [README do mapa](mapa/README.md), [painel-novo](mapa/painel-novo.md)
+
+### DEC-209
+**O assistente de gestão muda os ajustes do painel, com proposta e confirmação**
+- **Data:** 10/11/2026.
+- **Decisão (`sql/094`, workflows 13 e 24; `scripts/ajustes_assistente.json`):**
+  - **o fluxo:** o dono pede; `ver_ajuste` lê o valor de hoje; `propor_ajuste` guarda uma proposta (o que muda, antes e
+    depois), válida por 10 minutos, e nada é gravado; o assistente mostra "Vai mudar… Confirma?"; `confirmar_ajuste` só
+    funciona se a resposta da pessoa veio **depois** da proposta (outra rodada da conversa, conferida no banco: a IA não
+    consegue pular a confirmação); a gravação passa pelo workflow 24, com as mesmas validações do painel (`rx_recursos`,
+    formato, limites, só o dono) e fica no registro como "pelo assistente de gestão" (Conta › Acessos recentes);
+  - **só com "O assistente pode fazer alterações" ligado** (Termos, 7.10);
+  - **entra:** os campos do painel (65 dos 74), as perguntas frequentes, os feriados, os médicos e tipos de consulta e
+    as perguntas antes de agendar;
+  - **fica de fora (decisão do Jean):** o próprio assistente de gestão (ligar e desligar, os números autorizados e o que
+    ele pode fazer); o que leva dinheiro ou socorro para outro lugar (o link de pagamento, inclusive o do tipo de
+    consulta, a chave do Asaas, o telefone de urgência e o WhatsApp que recebe os avisos); e o que é do contrato ou da
+    segurança (o e-mail da conta, o responsável técnico, a equipe do painel, o plano, a cobrança, o WhatsApp da clínica
+    e a exclusão da conta);
+  - **uma lista só:** o `scripts/ajustes_assistente.json` diz o que fica de fora e os assuntos além dos campos; o
+    catálogo vem da lista dos caminhos. O `verificar.mjs` confere que o 13, o 24 e o banco batem com ela;
+  - a ferramenta `alterar_informacao` (13 campos, sem proposta guardada) sai: tudo passa pelo fluxo novo;
+  - o resumo do dia (horário e dias) entra, porque não é ligar, número autorizado nem permissão.
+- **Por quê:** pedido do Jean: mudar qualquer ajuste pela conversa, sem a IA poder gravar sem a confirmação.
+- **Descartado:** confiar só na regra "pergunte Confirma?" das instruções (a IA pode pular); gravar direto no banco pelo
+  13 (o 24 já tem as validações e o registro).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** plano de 10/11/2026, aprovado pelo Jean (grupo C, item 9).
+- **Mapa:** [atendimento](mapa/atendimento.md), [painel](mapa/painel.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
 
 ---
 

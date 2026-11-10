@@ -42,7 +42,7 @@ Fornecedores comuns a várias operações:
 - **Finalidade:** responder e apresentar a plataforma.
 - **Base legal (Política diz):** procedimentos preliminares a pedido do titular, art. 7º, V.
 - **Onde fica:** só a tabela `pedidos_demonstracao` (Postgres da RXSync), mostrada na tela Funil da Central RXSync. O
-  Telegram (bot de vendas) recebe só "📋 Novo pedido de demonstração, veja na Central › Funil", sem nenhum dado
+  Telegram (bot de vendas) recebe só "📋 Novo pedido de demonstração, veja na Central › Crescimento", sem nenhum dado
   (DEC-061). O workflow 41 não guarda as execuções que dão certo.
 - **Prazo:** Política v9 (seção 8): até 180 dias do pedido. Código: `pedidos_demonstracao` apagada em 180 dias pelo
   workflow 03 (DEC-053). Pedidos antigos que já estavam no chat de Vendas do Telegram: apagados à mão pelo Jean, uma

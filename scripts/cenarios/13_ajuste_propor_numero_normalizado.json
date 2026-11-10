@@ -1,0 +1,26 @@
+{
+  "_sobre": "Workflow 13 (DEC-209), NÚMERO NORMALIZADO: os números que a assistente não responde chegam com parênteses, espaço e traço. Esperado: a proposta guarda e mostra só os dígitos, separados por vírgula, como o painel grava. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/13_ajustes_dados.sql)",
+  "inicio": "Ferramenta do assistente",
+  "itens": [
+    {
+      "acao": "propor_ajuste",
+      "dados": {
+        "ajuste": "Números que ela não responde",
+        "valor": "(48) 99999-0000, (48) 98888-0000"
+      },
+      "cliente_id": "CLI-PNL-A",
+      "sessao": "abababababababababababababababababababababababababababababababab",
+      "ip": "",
+      "nav": "",
+      "rodada": "rodada-aaaa-0001"
+    }
+  ],
+  "ate": "Devolver proposta",
+  "_espera": [
+    "\"ok\":true",
+    "\"antes\":\"(vazio)\"",
+    "\"depois\":\"48999990000,48988880000\"",
+    "aberta:salvar:{\\\"numeros_sem_ia\\\": \\\"48999990000,48988880000\\\"}"
+  ],
+  "_depois_sql": "SELECT (SELECT servicos FROM cadastro WHERE cliente_id = 'CLI-PNL-A') AS servicos, (SELECT string_agg(situacao || ':' || acao || ':' || dados::text, ';' ORDER BY id) FROM assistente_propostas) AS propostas"
+}

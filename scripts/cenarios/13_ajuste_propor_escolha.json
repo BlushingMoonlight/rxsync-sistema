@@ -1,0 +1,26 @@
+{
+  "_sobre": "Workflow 13 (DEC-209), tipo ESCOLHA: \"Retomar conversa parada\" para \"6 horas\", pelo nome da opção. Esperado: a proposta guarda o valor da opção (6) e mostra os nomes (\"3 horas (padrão)\" → \"6 horas\"). (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/13_ajustes_dados.sql)",
+  "inicio": "Ferramenta do assistente",
+  "itens": [
+    {
+      "acao": "propor_ajuste",
+      "dados": {
+        "ajuste": "Retomar conversa parada",
+        "valor": "6 horas"
+      },
+      "cliente_id": "CLI-PNL-A",
+      "sessao": "abababababababababababababababababababababababababababababababab",
+      "ip": "",
+      "nav": "",
+      "rodada": "rodada-aaaa-0001"
+    }
+  ],
+  "ate": "Devolver proposta",
+  "_espera": [
+    "\"ok\":true",
+    "\"antes\":\"3 horas (padrão)\"",
+    "\"depois\":\"6 horas\"",
+    "aberta:salvar:{\\\"followup_horas\\\": \\\"6\\\"}"
+  ],
+  "_depois_sql": "SELECT (SELECT servicos FROM cadastro WHERE cliente_id = 'CLI-PNL-A') AS servicos, (SELECT string_agg(situacao || ':' || acao || ':' || dados::text, ';' ORDER BY id) FROM assistente_propostas) AS propostas"
+}

@@ -1,0 +1,28 @@
+{
+  "_sobre": "Workflow 13 (DEC-209), tipo TEXTO: propor_ajuste troca o texto de \"Serviços e consultas\". Esperado: a proposta volta com o antes e o depois e a instrução de pedir a confirmação; no banco, a proposta fica aberta e o cadastro NÃO muda. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/13_ajustes_dados.sql)",
+  "inicio": "Ferramenta do assistente",
+  "itens": [
+    {
+      "acao": "propor_ajuste",
+      "dados": {
+        "ajuste": "servicos",
+        "valor": "Consulta dermatológica\nLimpeza de pele"
+      },
+      "cliente_id": "CLI-PNL-A",
+      "sessao": "abababababababababababababababababababababababababababababababab",
+      "ip": "",
+      "nav": "",
+      "rodada": "rodada-aaaa-0001"
+    }
+  ],
+  "ate": "Devolver proposta",
+  "_espera": [
+    "\"ok\":true",
+    "\"antes\":\"Consulta dermatológica\"",
+    "\"depois\":\"Consulta dermatológica\\nLimpeza de pele\"",
+    "Confirma?",
+    "\"servicos\":\"Consulta dermatológica\"",
+    "aberta:salvar:{\\\"servicos\\\": \\\"Consulta dermatológica\\\\nLimpeza de pele\\\"}"
+  ],
+  "_depois_sql": "SELECT (SELECT servicos FROM cadastro WHERE cliente_id = 'CLI-PNL-A') AS servicos, (SELECT string_agg(situacao || ':' || acao || ':' || dados::text, ';' ORDER BY id) FROM assistente_propostas) AS propostas"
+}

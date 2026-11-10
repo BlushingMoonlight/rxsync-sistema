@@ -19,7 +19,7 @@ errada no 10), uma clínica, um paciente ou o próprio Jean.
 
 **Passo a passo (o Jean decide e faz):**
 1. **Conter na hora:** trocar a credencial envolvida (roteiros no README e na #94), desligar a chave da Central que
-   dá acesso, encerrar as sessões (Central › ficha › link novo do painel), pausar o workflow afetado.
+   dá acesso, encerrar as sessões (Central › Clientes › (a clínica) › Ações, link novo do painel), pausar o workflow afetado.
 2. **Anotar** no registro do Jean: quando foi visto, o que aconteceu, quais clínicas e que tipo de dado, o que foi feito.
 3. **Confirmar** se houve dado pessoal envolvido. A partir da confirmação, contam os prazos abaixo.
 4. **Avisar cada clínica afetada em até 24 horas** da confirmação (Cláusula 13.4), por e-mail, com: o que aconteceu, que
@@ -48,7 +48,7 @@ errada no 10), uma clínica, um paciente ou o próprio Jean.
 2. **Quem é o titular?**
    - **Paciente de uma clínica** (a clínica é a controladora): encaminhar o pedido à clínica **em até 5 dias úteis**
      (Anexo II, item 6(iv)) e responder ao paciente que o pedido foi encaminhado. Ajudar a clínica com o que ela pedir
-     (ex.: a exclusão pelo painel, em Pacientes › a ficha › "Excluir a pedido do paciente (LGPD)", que deixa só o registro da exclusão; os dados
+     (ex.: a exclusão pelo painel, em Pacientes › (o paciente), "Excluir a pedido do paciente (LGPD)", que deixa só o registro da exclusão; os dados
      pelo "Baixar meus dados").
    - **Pessoa da clínica, visitante do site ou contato da prospecção** (a RXSync é a controladora): responder **em até
      15 dias** (Política, seção 11).

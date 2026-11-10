@@ -1,0 +1,20 @@
+{
+  "_sobre": "Workflow 06 (DEC-207): o assistente da Central agora conhece os lugares do painel da clínica. Um caminho certo do painel passa sem mudar e um inventado (\"Agenda › Ajustes da agenda › Limites\") sai trocado por Assistente › Limites.",
+  "inicio": "Conferir caminhos da resposta",
+  "itens": [
+    {
+      "r": {
+        "fim": true,
+        "ok": true,
+        "texto": "No painel da clínica, os feriados ficam em Agenda › Ajustes da agenda › Feriados e os números que ela não atende em Agenda › Ajustes da agenda › Limites.",
+        "propostas": []
+      }
+    }
+  ],
+  "ate": "Conferir caminhos da resposta",
+  "_espera": [
+    "Agenda › Ajustes da agenda › Feriados",
+    "em Assistente › Limites.",
+    "\"caminhos_trocados\":1"
+  ]
+}

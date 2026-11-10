@@ -1,0 +1,40 @@
+{
+  "inicio": "Trocou caminho?",
+  "itens": [
+    {
+      "caminhos_trocados": 1,
+      "resposta": "texto da conversa com o paciente Fulano",
+      "r": {
+        "ok": true,
+        "texto": "texto da conversa com o paciente Fulano",
+        "propostas": []
+      }
+    }
+  ],
+  "fixos": {
+    "Conferir caminhos da resposta": [
+      {
+        "caminhos_trocados": 1,
+        "resposta": "texto da conversa com o paciente Fulano",
+        "r": {
+          "ok": true,
+          "texto": "texto da conversa com o paciente Fulano",
+          "propostas": []
+        }
+      }
+    ]
+  },
+  "ate": "Notificar (caminho inventado)",
+  "mostrar_corpo_http": true,
+  "_sobre": "Workflow 13 (DEC-207): a resposta teve um caminho trocado e é a primeira vez do dia. Esperado: o aviso sai para Alertas (categoria alertas), só com o número de trocas; o texto da conversa não vai.",
+  "_espera": [
+    "alertas",
+    "caminho que não existe",
+    "Trocas nesta resposta: 1",
+    "\"dia\":1"
+  ],
+  "_nao_espera": [
+    "Fulano"
+  ],
+  "_depois_sql": "SELECT count(*)::int AS dia FROM avisos_internos_dia WHERE assunto = 'ia_caminho_gestao'"
+}

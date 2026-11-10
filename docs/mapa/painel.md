@@ -117,6 +117,7 @@ Agenda › Ajustes da agenda (um índice com 7 páginas e o "Pedir ajuda para co
 | Consultas | Exportar para Google Agenda, Outlook ou iPhone | `agenda_listar` | O arquivo é montado no próprio navegador |
 | Horários › Horários de atendimento | Ver e salvar a grade ("Salvar" fixo embaixo) | `agenda_grade_listar`, `agenda_grade_salvar` | `grade_horarios` (com Reservio ligado e horários importados, mostra o aviso da integração) |
 | Horários › Regras da agenda | Duração, intervalo, antecedência, janela, fuso, Agrupar pacientes (`func_empilhamento`) | `salvar` (campo a campo) | `cadastro` |
+| (qualquer ajuste, pelo assistente de gestão) | DEC-209: o 13 manda o mesmo `salvar` (ou a ação da agenda) depois da proposta confirmada, com `origem: assistente`. O "Validar e montar" recusa de novo os campos que ficam de fora (`FORA_DO_ASSISTENTE`, a lista do `scripts/ajustes_assistente.json`), e o "Montar consulta agenda" nunca muda o link de pagamento do tipo por esse caminho | `salvar`, `faq_salvar`, `agenda_feriados_salvar`, `agenda_medico_*`, `agenda_tipo_*`, `agenda_grade_medico_salvar`, `agenda_pergunta_*` | as mesmas de cada ação; `painel_registro` com `via = assistente` |
 | Horários › Médicos e tipos | A chave "Agenda por médico" no topo; listar, adicionar, renomear, remover, liga/desliga por médico (`agendamento` e, desde a DEC-091, `paga_consultorio`: "paciente paga no consultório", não manda link) | `agenda_medicos_listar`, `agenda_medico_salvar`, `agenda_medico_ativo`, `agenda_medico_funcao` | `medicos`, `funcoes_medico`, `rx_modo_medicos` |
 | Horários › Médicos e tipos | Tipos de consulta (com o link de pagamento do tipo, opcional) e grade do médico | `agenda_tipo_salvar`, `agenda_tipo_ativo`, `agenda_grade_medico_salvar` | `tipos_consulta`, `grade_medicos` |
 | Horários › Receber dos pacientes | Mandar o link depois de marcar, link geral, frase que vai junto, mandar também no lembrete (todos os planos, tudo desligado por padrão; DEC-091) | `salvar` | `cadastro.func_pagamento_link`, `pagamento_link`, `pagamento_texto`, `pagamento_no_lembrete` |
@@ -143,9 +144,9 @@ Agenda › Ajustes da agenda (um índice com 7 páginas e o "Pedir ajuda para co
 | Paciente | Não contatar / voltar a receber | `paciente_nao_contatar` | Voltar a receber exige a frase de confirmação. |
 | Paciente | Juntar com outro paciente | `paciente_listar`, `paciente_juntar` | `rx_paciente_juntar`; aviso `paciente_juntado` para o Enterprise. |
 | Paciente | Excluir (pedido do paciente) | `paciente_excluir` | `rx_paciente_excluir`: recusa com consulta futura; anonimiza as passadas; aviso `paciente_excluido`; desde o `sql/069`, apaga também os chamados de "Precisa de você" do telefone dele (como os documentos: só se nenhum outro paciente usa o telefone). |
-| Pacientes › Organizar › Possíveis duplicados | Ver grupos parecidos | `paciente_duplicados` | Pacientes com o mesmo nome sem acento (até 200 grupos), dizendo se o telefone também é o mesmo. |
-| Pacientes › Organizar › Importar pacientes | Prévia e gravação da planilha (lotes de 500) | `paciente_importar` | O arquivo é lido no aparelho; só nome, telefone, e-mail, nascimento e observação são enviados. |
-| Pacientes › Organizar › Importações | Ver e desfazer (até 7 dias) | `paciente_importacoes`, `paciente_importacao_desfazer` | `importacoes_pacientes`, `rx_importacao_desfazer`. |
+| Pacientes › ⋯ › Organizar › Possíveis duplicados | Ver grupos parecidos | `paciente_duplicados` | Pacientes com o mesmo nome sem acento (até 200 grupos), dizendo se o telefone também é o mesmo. |
+| Pacientes › ⋯ › Organizar › Importar pacientes | Prévia e gravação da planilha (lotes de 500) | `paciente_importar` | O arquivo é lido no aparelho; só nome, telefone, e-mail, nascimento e observação são enviados. |
+| Pacientes › ⋯ › Organizar › Importações | Ver e desfazer (até 7 dias) | `paciente_importacoes`, `paciente_importacao_desfazer` | `importacoes_pacientes`, `rx_importacao_desfazer`. |
 
 ## Assistente
 
@@ -254,8 +255,8 @@ as listas da agenda, de pacientes, os indicadores e a assinatura não entram), n
 painel) e no 32 (`asaas_conectar`, `asaas_desconectar`). Fica a clínica, a pessoa (quando entrou com e-mail e senha), por
 onde veio (`sessao`, `link`, `assistente` ou `api`), o papel de quem fez (`dono` ou `equipe`; pelo link antigo, `dono`;
 desde o `sql/051`, ajuste 3 do Jean), o IP e o navegador. Só o nome da ação: nada do que foi visto ou
-digitado, nenhum dado de paciente. O 03 apaga depois de 12 meses (`rx_painel_limpar`). O dono vê em Conta › Pessoas › Acessos recentes
-(DEC-136, sem o IP) e a RXSync na ficha da Central › Acessos recentes (com o IP).
+digitado, nenhum dado de paciente. O que veio pelo assistente de gestão aparece como "Mudou: … (pelo assistente de gestão)" (`sql/094`, DEC-209). O 03 apaga depois de 12 meses (`rx_painel_limpar`). O dono vê em Conta › Pessoas › Acessos recentes
+(DEC-136, sem o IP) e a RXSync na ficha da clínica na Central, em Histórico do painel (com o IP).
 
 ## Equipe e o que só o dono faz (DEC-115, `sql/051`)
 
@@ -395,3 +396,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-170](../decisoes.md#dec-170) · Desmarcar "vista" e desfazer o cancelamento pelo painel, só com o horário livre e no futuro; nenhuma mensagem ao paciente
 - [DEC-171](../decisoes.md#dec-171) · "Atendendo só no teste" ao abrir o painel e "Precisam de você" em Hoje (pedido de pessoa e urgência), com prazo de 30 dias
 - [DEC-206](../decisoes.md#dec-206) · Congelar, renovar e reativar; a lista sem as que saíram; o cadastro numa folha só; conversas, agenda e pacientes por e-mail
+- [DEC-209](../decisoes.md#dec-209) · O assistente de gestão muda os ajustes do painel com proposta e confirmação; o 24 valida e registra

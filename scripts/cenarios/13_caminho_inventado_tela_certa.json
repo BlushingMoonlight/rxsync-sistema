@@ -1,0 +1,25 @@
+{
+  "_sobre": "Workflow 13 (DEC-207), o caso do Jean: o assistente mandou cadastrar os números que a assistente não atende em \"Agenda › Ajustes da agenda › Limites\", que não existe. Esperado: o caminho sai trocado por Assistente › Limites (a única tela com esse nome), com 1 troca contada.",
+  "inicio": "Conferir caminhos da resposta",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Dizer o que mudou": [
+      {
+        "resposta": "Para cadastrar números que ela não atende, vá em *Agenda › Ajustes da agenda › Limites* e preencha o campo.",
+        "confirmar": false,
+        "mudou": [],
+        "areas": []
+      }
+    ]
+  },
+  "ate": "Conferir caminhos da resposta",
+  "_espera": [
+    "Assistente › Limites",
+    "\"caminhos_trocados\":1"
+  ],
+  "_nao_espera": [
+    "Agenda › Ajustes da agenda › Limites"
+  ]
+}
