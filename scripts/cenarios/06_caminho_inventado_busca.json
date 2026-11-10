@@ -1,0 +1,22 @@
+{
+  "_sobre": "Workflow 06 (DEC-207): caminho da Central que não existe e sem lugar certo conhecido. Esperado: 'procure \"…\" na busca da Central'.",
+  "inicio": "Conferir caminhos da resposta",
+  "itens": [
+    {
+      "r": {
+        "fim": true,
+        "ok": true,
+        "texto": "Veja em Financeiro › Painel de foguetes.",
+        "propostas": []
+      }
+    }
+  ],
+  "ate": "Conferir caminhos da resposta",
+  "_espera": [
+    "\"caminhos_trocados\":1",
+    "na busca da Central"
+  ],
+  "_nao_espera": [
+    "Financeiro › Painel"
+  ]
+}

@@ -549,11 +549,158 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
+        4840,
+        400
+      ],
+      "parameters": {
+        "jsCode": "// Formato (#225, item 24): o modelo às vezes responde em Markdown (**negrito**, # título, * lista). Aqui vira o formato\n// do WhatsApp (*negrito*, \"• \" na lista, sem título), e asterisco sem par numa linha sai (nunca aparece solto).\nconst limparFormato = s => String(s || '').replace(/\\r/g, '')\n  .replace(/\\*\\*([^*\\n]+?)\\*\\*/g, '*$1*').replace(/__([^_\\n]+?)__/g, '_$1_')\n  .replace(/^[ \\t]*#{1,6}[ \\t]+/gm, '').replace(/^[ \\t]*[*-][ \\t]+/gm, '• ')\n  .split('\\n').map(l => ((l.match(/\\*/g) || []).length % 2 ? l.replace(/\\*/g, '') : l)).join('\\n');\n// O que volta para o 04 (e só para a página): o texto já mascarado e as propostas, ou a mensagem de pergunta vencida.\n// DEC-207: o texto já passou pelo \"Conferir caminhos da resposta\" (caminho que não existe foi trocado).\nconst r = $('Conferir caminhos da resposta').first().json.r || {};\nreturn [{ json: r.ok === true ? { ok: true, texto: limparFormato(r.texto), propostas: r.propostas || [], tokens_entrada: Number(r.tokens_entrada) || 0, tokens_saida: Number(r.tokens_saida) || 0 }\n  : { ok: false, mensagem: String(r.mensagem || 'O assistente não respondeu agora. Tente de novo em instantes.') } }];"
+      }
+    },
+    {
+      "id": "bf4fa4e8-d173-6ba2-630a-ccce20e1c6e8",
+      "name": "Conferir caminhos da resposta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
         3740,
         400
       ],
       "parameters": {
-        "jsCode": "// Formato (#225, item 24): o modelo às vezes responde em Markdown (**negrito**, # título, * lista). Aqui vira o formato\n// do WhatsApp (*negrito*, \"• \" na lista, sem título), e asterisco sem par numa linha sai (nunca aparece solto).\nconst limparFormato = s => String(s || '').replace(/\\r/g, '')\n  .replace(/\\*\\*([^*\\n]+?)\\*\\*/g, '*$1*').replace(/__([^_\\n]+?)__/g, '_$1_')\n  .replace(/^[ \\t]*#{1,6}[ \\t]+/gm, '').replace(/^[ \\t]*[*-][ \\t]+/gm, '• ')\n  .split('\\n').map(l => ((l.match(/\\*/g) || []).length % 2 ? l.replace(/\\*/g, '') : l)).join('\\n');\n// O que volta para o 04 (e só para a página): o texto já mascarado e as propostas, ou a mensagem de pergunta vencida.\nconst r = $json.r || {};\nreturn [{ json: r.ok === true ? { ok: true, texto: limparFormato(r.texto), propostas: r.propostas || [], tokens_entrada: Number(r.tokens_entrada) || 0, tokens_saida: Number(r.tokens_saida) || 0 }\n  : { ok: false, mensagem: String(r.mensagem || 'O assistente não respondeu agora. Tente de novo em instantes.') } }];"
+        "jsCode": "// Conferir caminhos da resposta (DEC-207): antes de a resposta da assistente sair, cada caminho escrito (uma área do\n// painel ou da Central seguida de \"›\") é conferido com a lista oficial dos caminhos de toque. Caminho que não existe: se a\n// frase cita um campo conhecido, ou o último nome é o de uma tela conhecida, troca pelo caminho certo; se não der,\n// troca por 'procure \"…\" na lupa do painel'. O que existe não muda. Nada da conversa sai daqui: só o número de trocas.\n// GERADO pelo scripts/ia_listas.mjs --gravar a partir do scripts/caminhos_validos.json e deste molde\n// (scripts/ia_conferir_caminhos.js). Não edite no n8n: mude o molde ou a lista e gere de novo (o verificar.mjs confere).\nconst D = {\"arvore\":{\"Agenda\":{\"Ajustes da agenda\":{\"Feriados\":{},\"Horários de atendimento\":{},\"Integração e planilhas\":{\"Importações da agenda\":{},\"Importar a agenda de outro sistema\":{},\"Link de agendamento do seu sistema\":{},\"Reservio\":{}},\"Médicos e tipos\":{\"*\":{\"Renomear\":{},\"Tipo de consulta\":{}}},\"Perguntas antes de agendar\":{\"Pergunta\":{}},\"Receber dos pacientes\":{\"Asaas da clínica\":{}},\"Regras da agenda\":{}},\"Documentos\":{\"Nova consulta\":{}},\"Lista de espera\":{\"Nova consulta\":{}},\"Mais\":{\"Bloquear horário\":{}},\"Nova consulta\":{}},\"Assistente\":{\"Como ela fala\":{\"Jeito de conversar\":{},\"Limites\":{},\"Mensagens automáticas\":{}},\"Informações extras\":{},\"Jeito de conversar\":{},\"Limites\":{},\"Mensagens automáticas\":{},\"O que ela faz\":{},\"O que ela pode fazer\":{\"O que ela faz\":{},\"Urgência e equipe\":{}},\"O que ela sabe\":{\"Informações extras\":{},\"Perguntas frequentes\":{},\"Sua clínica\":{},\"Valores, convênios e regras\":{}},\"Perguntas frequentes\":{},\"Sua clínica\":{},\"Urgência e equipe\":{},\"Valores, convênios e regras\":{}},\"Conta\":{\"Acessos recentes\":{},\"Ajuda\":{\"O que mudou no painel\":{}},\"Assinatura e WhatsApp\":{\"Plano e pagamento\":{},\"WhatsApp da clínica\":{}},\"Assistente de gestão\":{},\"Baixar meus dados\":{},\"Contato e responsável técnico\":{},\"Dados do contrato\":{},\"Dados e contrato\":{\"Baixar meus dados\":{},\"Contato e responsável técnico\":{},\"Dados do contrato\":{}},\"Equipe\":{},\"Mudar para Essencial\":{},\"O que mudou no painel\":{},\"Pessoas\":{\"Acessos recentes\":{},\"Assistente de gestão\":{},\"Equipe\":{}},\"Plano e pagamento\":{\"Mudar para Essencial\":{}},\"WhatsApp da clínica\":{}},\"Hoje\":{\"Instalar o painel\":{},\"*\":{\"Cancelar consulta\":{},\"Remarcar\":{}},\"Precisa de você\":{\"*\":{}},\"Últimos 30 dias\":{\"Ver resultados\":{}},\"Ver resultados\":{}},\"Pacientes\":{\"Mais\":{\"Organizar: duplicados e importação\":{\"Importações\":{},\"Importar pacientes\":{},\"Possíveis duplicados\":{}}},\"*\":{\"Editar\":{},\"Não quer receber avisos\":{}},\"Novo paciente\":{}},\"Agregados de pacientes\":{},\"Ajustes da Central\":{},\"API (Enterprise)\":{\"Limites\":{},\"Revogar\":{}},\"Avisos\":{},\"Clientes\":{\"*\":{\"Ações\":{\"Agendar o cancelamento\":{},\"É uma clínica de teste\":{},\"Editar o cadastro\":{},\"Usar como clínica de teste da cobrança\":{}}}},\"Crescimento\":{},\"Demonstrações\":{\"*\":{},\"Novo link\":{}},\"Financeiro\":{},\"Mais\":{\"Agregados de pacientes\":{},\"Aparência\":{},\"API (Enterprise)\":{\"Limites\":{},\"Revogar\":{}},\"Demonstrações\":{\"*\":{},\"Novo link\":{}},\"Financeiro\":{},\"Métricas\":{},\"Segurança\":{\"Registro\":{}},\"Uso e limites\":{}},\"Métricas\":{},\"Prospecção\":{\"Conversas\":{\"Mais\":{}},\"Leads\":{\"Mais\":{}},\"Mais\":{\"Buscas\":{\"Buscas\":{},\"Mudar o teto\":{}},\"Custos\":{\"Custos\":{}},\"Regras\":{\"Mudar\":{},\"Nova regra\":{},\"Regras\":{}},\"Relatórios\":{\"Anotar\":{},\"Relatórios\":{}}},\"Novo anúncio\":{\"Versão 1\":{}},\"Novo conjunto\":{\"Versão 1\":{},\"Versão 2\":{}},\"Números\":{\"Mais\":{},\"Mostrar o código\":{},\"Novo número\":{},\"Teto\":{},\"Webhook de novo\":{}},\"*\":{},\"Públicos\":{\"Mais\":{},\"Mudar o teto\":{}}},\"Saúde do sistema\":{},\"Segurança\":{\"Registro\":{}},\"Últimos avisos\":{\"Ver todos\":{}},\"Uso e limites\":{},\"Central\":{\"Agregados de pacientes\":{},\"Ajustes da Central\":{},\"API (Enterprise)\":{\"Limites\":{},\"Revogar\":{}},\"Avisos\":{},\"Clientes\":{\"*\":{\"Ações\":{\"Agendar o cancelamento\":{},\"É uma clínica de teste\":{},\"Editar o cadastro\":{},\"Usar como clínica de teste da cobrança\":{}}}},\"Crescimento\":{},\"Demonstrações\":{\"*\":{},\"Novo link\":{}},\"Financeiro\":{},\"Mais\":{\"Agregados de pacientes\":{},\"Aparência\":{},\"API (Enterprise)\":{\"Limites\":{},\"Revogar\":{}},\"Demonstrações\":{\"*\":{},\"Novo link\":{}},\"Financeiro\":{},\"Métricas\":{},\"Segurança\":{\"Registro\":{}},\"Uso e limites\":{}},\"Métricas\":{},\"Prospecção\":{\"Conversas\":{\"Mais\":{}},\"Leads\":{\"Mais\":{}},\"Mais\":{\"Buscas\":{\"Buscas\":{},\"Mudar o teto\":{}},\"Custos\":{\"Custos\":{}},\"Regras\":{\"Mudar\":{},\"Nova regra\":{},\"Regras\":{}},\"Relatórios\":{\"Anotar\":{},\"Relatórios\":{}}},\"Novo anúncio\":{\"Versão 1\":{}},\"Novo conjunto\":{\"Versão 1\":{},\"Versão 2\":{}},\"Números\":{\"Mais\":{},\"Mostrar o código\":{},\"Novo número\":{},\"Teto\":{},\"Webhook de novo\":{}},\"*\":{},\"Públicos\":{\"Mais\":{},\"Mudar o teto\":{}}},\"Saúde do sistema\":{},\"Segurança\":{\"Registro\":{}},\"Últimos avisos\":{\"Ver todos\":{}},\"Uso e limites\":{}}},\"campos\":[[\"nome da clinica\",\"Assistente › Sua clínica\"],[\"apresentacao\",\"Assistente › Sua clínica\"],[\"servicos e consultas\",\"Assistente › Sua clínica\"],[\"o que voces nao fazem\",\"Assistente › Sua clínica\"],[\"profissionais\",\"Assistente › Sua clínica\"],[\"endereco\",\"Assistente › Sua clínica\"],[\"como chegar\",\"Assistente › Sua clínica\"],[\"primeira mensagem\",\"Assistente › Jeito de conversar\"],[\"tom de voz\",\"Assistente › Jeito de conversar\"],[\"horario de funcionamento\",\"Assistente › Jeito de conversar\"],[\"horario da equipe\",\"Assistente › Jeito de conversar\"],[\"fora do horario da equipe\",\"Assistente › Jeito de conversar\"],[\"politica de privacidade da clinica\",\"Assistente › Jeito de conversar\"],[\"formas de pagamento\",\"Assistente › Valores, convênios e regras\"],[\"convenios\",\"Assistente › Valores, convênios e regras\"],[\"regras de agendamento\",\"Assistente › Valores, convênios e regras\"],[\"o que e urgencia\",\"Assistente › Urgência e equipe\"],[\"resposta de urgencia\",\"Assistente › Urgência e equipe\"],[\"telefone de urgencia\",\"Assistente › Urgência e equipe\"],[\"quando chamar alguem da equipe\",\"Assistente › Urgência e equipe\"],[\"whatsapp que recebe os avisos\",\"Assistente › Urgência e equipe\"],[\"pausa quando a equipe responde\",\"Assistente › Urgência e equipe\"],[\"lembretes de consulta\",\"Assistente › Mensagens automáticas\"],[\"retomar conversa parada\",\"Assistente › Mensagens automáticas\"],[\"pesquisa de satisfacao\",\"Assistente › Mensagens automáticas\"],[\"quando perguntar\",\"Assistente › Mensagens automáticas\"],[\"link de avaliacao no google\",\"Assistente › Mensagens automáticas\"],[\"assuntos que ela evita\",\"Assistente › Limites\"],[\"palavras proibidas\",\"Assistente › Limites\"],[\"numeros que ela nao responde\",\"Assistente › Limites\"],[\"informacoes extras\",\"Assistente › Informações extras\"],[\"duracao da consulta\",\"Agenda › Ajustes da agenda › Regras da agenda\"],[\"intervalo entre consultas\",\"Agenda › Ajustes da agenda › Regras da agenda\"],[\"antecedencia minima\",\"Agenda › Ajustes da agenda › Regras da agenda\"],[\"marcar com ate quantos dias\",\"Agenda › Ajustes da agenda › Regras da agenda\"],[\"fuso horario\",\"Agenda › Ajustes da agenda › Regras da agenda\"],[\"agrupar pacientes\",\"Agenda › Ajustes da agenda › Regras da agenda\"],[\"mandar o link de pagamento depois de marcar\",\"Agenda › Ajustes da agenda › Receber dos pacientes\"],[\"link de pagamento da clinica\",\"Agenda › Ajustes da agenda › Receber dos pacientes\"],[\"frase que vai junto\",\"Agenda › Ajustes da agenda › Receber dos pacientes\"],[\"valor da consulta, para o asaas\",\"Agenda › Ajustes da agenda › Receber dos pacientes\"],[\"mandar tambem no lembrete\",\"Agenda › Ajustes da agenda › Receber dos pacientes\"],[\"enviar link de agendamento\",\"Agenda › Ajustes da agenda › Integração e planilhas › Link de agendamento do seu sistema\"],[\"link de agendamento\",\"Agenda › Ajustes da agenda › Integração e planilhas › Link de agendamento do seu sistema\"],[\"e-mail da conta\",\"Conta › Contato e responsável técnico\"],[\"telefone do responsavel\",\"Conta › Contato e responsável técnico\"],[\"telefone da recepcao\",\"Conta › Contato e responsável técnico\"],[\"responsavel tecnico\",\"Conta › Contato e responsável técnico\"],[\"registro no conselho\",\"Conta › Contato e responsável técnico\"],[\"quem atende no whatsapp\",\"Conta › Contato e responsável técnico\"],[\"sistema de gestao que voces usam\",\"Conta › Contato e responsável técnico\"],[\"assistente de gestao\",\"Conta › Assistente de gestão\"],[\"numeros autorizados\",\"Conta › Assistente de gestão\"],[\"pode fazer alteracoes\",\"Conta › Assistente de gestão\"],[\"resumo da agenda no whatsapp\",\"Conta › Assistente de gestão\"],[\"dias do resumo\",\"Conta › Assistente de gestão\"],[\"leitura de fotos e pdfs\",\"Assistente › O que ela faz\"],[\"agendamento pela assistente\",\"Assistente › O que ela faz\"],[\"agenda por medico\",\"Agenda › Ajustes da agenda › Médicos e tipos\"],[\"resumo do paciente\",\"Assistente › O que ela faz\"],[\"fila de espera\",\"Assistente › O que ela faz\"],[\"bloquear feriados\",\"Agenda › Ajustes da agenda › Feriados\"],[\"integracao com o reservio\",\"Agenda › Ajustes da agenda › Integração e planilhas › Reservio\"],[\"regras de linguagem\",\"Assistente › Limites\"],[\"reconhecer quem volta\",\"Assistente › O que ela faz\"],[\"1ª vez ou retorno no resumo\",\"Assistente › O que ela faz\"],[\"perguntas antes de agendar\",\"Agenda › Ajustes da agenda › Perguntas antes de agendar\"],[\"avisar retorno vencido\",\"Assistente › Mensagens automáticas\"],[\"prazo de retorno padrao\",\"Assistente › Mensagens automáticas\"],[\"convidar quem sumiu\",\"Assistente › Mensagens automáticas\"],[\"convidar depois de\",\"Assistente › Mensagens automáticas\"],[\"limite de avisos por dia\",\"Assistente › Mensagens automáticas\"]],\"telas\":[[\"importar a agenda de outro sistema\",\"Agenda › Ajustes da agenda › Integração e planilhas › Importar a agenda de outro sistema\"],[\"link de agendamento do seu sistema\",\"Agenda › Ajustes da agenda › Integração e planilhas › Link de agendamento do seu sistema\"],[\"organizar: duplicados e importacao\",\"Pacientes › Mais › Organizar: duplicados e importação\"],[\"contato e responsavel tecnico\",\"Conta › Contato e responsável técnico\"],[\"valores, convenios e regras\",\"Assistente › Valores, convênios e regras\"],[\"perguntas antes de agendar\",\"Agenda › Ajustes da agenda › Perguntas antes de agendar\"],[\"horarios de atendimento\",\"Agenda › Ajustes da agenda › Horários de atendimento\"],[\"integracao e planilhas\",\"Agenda › Ajustes da agenda › Integração e planilhas\"],[\"importacoes da agenda\",\"Agenda › Ajustes da agenda › Integração e planilhas › Importações da agenda\"],[\"receber dos pacientes\",\"Agenda › Ajustes da agenda › Receber dos pacientes\"],[\"mensagens automaticas\",\"Assistente › Mensagens automáticas\"],[\"o que mudou no painel\",\"Conta › O que mudou no painel\"],[\"perguntas frequentes\",\"Assistente › Perguntas frequentes\"],[\"assistente de gestao\",\"Conta › Assistente de gestão\"],[\"possiveis duplicados\",\"Pacientes › Mais › Organizar: duplicados e importação › Possíveis duplicados\"],[\"whatsapp da clinica\",\"Conta › WhatsApp da clínica\"],[\"informacoes extras\",\"Assistente › Informações extras\"],[\"jeito de conversar\",\"Assistente › Jeito de conversar\"],[\"importar pacientes\",\"Pacientes › Mais › Organizar: duplicados e importação › Importar pacientes\"],[\"ajustes da agenda\",\"Agenda › Ajustes da agenda\"],[\"urgencia e equipe\",\"Assistente › Urgência e equipe\"],[\"baixar meus dados\",\"Conta › Baixar meus dados\"],[\"dados do contrato\",\"Conta › Dados do contrato\"],[\"plano e pagamento\",\"Conta › Plano e pagamento\"],[\"regras da agenda\",\"Agenda › Ajustes da agenda › Regras da agenda\"],[\"bloquear horario\",\"Agenda › Mais › Bloquear horário\"],[\"acessos recentes\",\"Conta › Acessos recentes\"],[\"medicos e tipos\",\"Agenda › Ajustes da agenda › Médicos e tipos\"],[\"lista de espera\",\"Agenda › Lista de espera\"],[\"ver resultados\",\"Hoje › Ver resultados\"],[\"nova consulta\",\"Agenda › Nova consulta\"],[\"o que ela faz\",\"Assistente › O que ela faz\"],[\"novo paciente\",\"Pacientes › Novo paciente\"],[\"sua clinica\",\"Assistente › Sua clínica\"],[\"importacoes\",\"Pacientes › Mais › Organizar: duplicados e importação › Importações\"],[\"documentos\",\"Agenda › Documentos\"],[\"feriados\",\"Agenda › Ajustes da agenda › Feriados\"],[\"reservio\",\"Agenda › Ajustes da agenda › Integração e planilhas › Reservio\"],[\"limites\",\"Assistente › Limites\"],[\"equipe\",\"Conta › Equipe\"]],\"telasCentral\":[[\"agregados de pacientes\",\"Agregados de pacientes\"],[\"ajustes da central\",\"Ajustes da Central\"],[\"api (enterprise)\",\"API (Enterprise)\"],[\"saude do sistema\",\"Saúde do sistema\"],[\"demonstracoes\",\"Demonstrações\"],[\"novo conjunto\",\"Prospecção › Novo conjunto\"],[\"uso e limites\",\"Uso e limites\"],[\"novo anuncio\",\"Prospecção › Novo anúncio\"],[\"crescimento\",\"Crescimento\"],[\"financeiro\",\"Financeiro\"],[\"prospeccao\",\"Prospecção\"],[\"relatorios\",\"Prospecção › Mais › Relatórios\"],[\"novo link\",\"Demonstrações › Novo link\"],[\"conversas\",\"Prospecção › Conversas\"],[\"seguranca\",\"Segurança\"],[\"clientes\",\"Clientes\"],[\"metricas\",\"Métricas\"],[\"publicos\",\"Prospecção › Públicos\"],[\"registro\",\"Segurança › Registro\"],[\"numeros\",\"Prospecção › Números\"],[\"avisos\",\"Avisos\"],[\"buscas\",\"Prospecção › Mais › Buscas\"],[\"custos\",\"Prospecção › Mais › Custos\"],[\"regras\",\"Prospecção › Mais › Regras\"],[\"leads\",\"Prospecção › Leads\"]],\"central\":[\"Central\",\"Agregados de pacientes\",\"Ajustes da Central\",\"API (Enterprise)\",\"Avisos\",\"Clientes\",\"Crescimento\",\"Demonstrações\",\"Financeiro\",\"Mais\",\"Métricas\",\"Prospecção\",\"Saúde do sistema\",\"Segurança\",\"Últimos avisos\",\"Uso e limites\"]};\nconst norm = s => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\\s+/g, ' ').trim();\nconst letra = c => /[\\p{L}\\p{N}]/u.test(c || ' ');\nfunction conferirCaminhos(texto) {\n  let s = String(texto == null ? '' : texto), trocas = 0, voltas = 0;\n  const raizes = Object.keys(D.arvore).sort((a, b) => b.length - a.length);\n  let i = s.indexOf('›');\n  while (i >= 0 && voltas++ < 60) {\n    // a área: o nome da raiz que termina logo antes do \"›\" (asteriscos do negrito e espaços não contam)\n    const ate = s.slice(0, i).replace(/[\\s*_]+$/, '');\n    const area = raizes.find(n => ate.endsWith(n) && !letra(ate.charAt(ate.length - n.length - 1)));\n    if (!area) { i = s.indexOf('›', i + 1); continue; }\n    const ini = ate.length - area.length;\n    let no = D.arvore[area], pos = i, quebra = -1, ultimo = area;\n    while (pos >= 0 && s[pos] === '›') {\n      const bruto = s.slice(pos + 1), resto = bruto.replace(/^[\\s*_]+/, ''), p0 = pos + 1 + (bruto.length - resto.length);\n      if (/^[\"“]/.test(resto)) { pos = -1; i = p0; break; }   // o nome de um botão, entre aspas\n      const fim = n => !letra(resto.charAt(n.length));\n      const mais = resto.match(/^⋯(\\s+Mais)?/);\n      let filho = null, escrito = '';\n      if (mais && no.Mais) { filho = 'Mais'; escrito = mais[0]; }\n      else {\n        const nomes = Object.keys(no).filter(k => k !== '*').sort((a, b) => b.length - a.length);\n        filho = nomes.find(n => resto.startsWith(n) && fim(n)) || null; escrito = filho || '';\n        if (!filho) { const c = nomes.find(n => n.includes(':') && resto.startsWith(n.split(':')[0]) && fim(n.split(':')[0])); if (c) { filho = c; escrito = c.split(':')[0]; } }\n        if (!filho && no['*']) {   // um nome daquele lugar (o paciente, o médico, a clínica): vale qualquer um\n          const m = resto.match(/^\\(?[^›\\n.;:!?]{1,60}?(?=\\s*›)/);\n          if (!m) { pos = -1; i = p0; break; }\n          filho = '*'; escrito = m[0];\n        }\n      }\n      if (!filho) { quebra = p0; break; }\n      ultimo = escrito; no = no[filho] || {};\n      const depois = s.slice(p0 + escrito.length).match(/^[\\s*_]*›/);\n      pos = depois ? p0 + escrito.length + depois[0].length - 1 : -1;\n      if (pos < 0) i = p0 + escrito.length;\n    }\n    if (quebra < 0) { i = s.indexOf('›', Math.max(i + 1, pos < 0 ? i + 1 : pos + 1)); continue; }\n    // o caminho não existe a partir de \"quebra\": os nomes inventados vão até a pontuação (um ou mais níveis)\n    const corte = x => x.split(/\\s+(?:para|onde|que|ou|no painel|do painel|na central|da central|e depois|e toque|e clique|e l[aá])\\s/i)[0].replace(/\\s+$/, '').slice(0, 40);\n    let ini2 = quebra, pedaco = (s.slice(quebra).match(/^[^.,;:!?()\\n\"“”*›]{0,60}/) || [''])[0], mais;\n    while ((mais = s.slice(ini2 + pedaco.length).match(/^[\\s*_]*›[\\s*_]*([^.,;:!?()\\n\"“”*›]{1,60})/))) { ini2 += pedaco.length + mais[0].length - mais[1].length; pedaco = mais[1]; }\n    const pn = norm(pedaco);\n    // a tela com esse nome: primeiro entre as do mesmo lugar (a Central ou o painel) em que o caminho começou\n    const daCentral = D.central.includes(area), acha = l => l.find(([n]) => pn.startsWith(n) && !letra(pn.charAt(n.length)));\n    const tela = daCentral ? (acha(D.telasCentral) || acha(D.telas)) : (acha(D.telas) || acha(D.telasCentral));\n    const nome = tela ? pedaco.slice(0, tela[0].length) : corte(pedaco);\n    quebra = ini2;\n    // o campo conhecido citado na frase (da pontuação anterior à seguinte)\n    const f0 = Math.max(s.lastIndexOf('\\n', ini), s.lastIndexOf('. ', ini), s.lastIndexOf('? ', ini), s.lastIndexOf('! ', ini)) + 1;\n    const f1 = (() => { const m = s.slice(quebra + nome.length).search(/[.!?](\\s|$)|\\n/); return m < 0 ? s.length : quebra + nome.length + m; })();\n    const frase = norm(s.slice(f0, f1));\n    const lugares = [...new Set(D.campos.filter(([n]) => frase.includes(n)).map(c => c[1]))];\n    const naCentral = daCentral && !lugares.length && !tela;\n    const novo = lugares.length === 1 ? lugares[0] : tela ? tela[1]\n      : 'procure \"' + (nome.trim() || ultimo) + '\" ' + (naCentral ? 'na busca da Central' : 'na lupa do painel');\n    s = s.slice(0, ini) + novo + s.slice(quebra + nome.length);\n    trocas++;\n    i = s.indexOf('›', ini + novo.length);\n  }\n  return { texto: s, trocas };\n}\n// Workflow 06: o texto que o banco devolveu (já mascarado). As propostas e a pergunta vencida passam como vieram.\nconst e = $json.r || {};\nif (e.ok !== true || typeof e.texto !== 'string') return [{ json: { r: e, caminhos_trocados: 0 } }];\nconst r = conferirCaminhos(e.texto);\nreturn [{ json: { r: Object.assign({}, e, { texto: r.texto }), caminhos_trocados: r.trocas } }];\n"
+      }
+    },
+    {
+      "id": "9c81db7d-d3af-3055-7a17-87a5d0567351",
+      "name": "Trocou caminho?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3960,
+        400
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c650a2c3-df95-1747-7ac0-c151d6031410",
+              "leftValue": "={{ Number($json.caminhos_trocados) > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "116551b9-17ef-f246-d54d-df5ad32db6e5",
+      "name": "Marcar aviso do dia",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        4180,
+        260
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-207 (sql/094): o aviso de caminho trocado sai no máximo uma vez por dia (avisos_internos_dia). Só a origem e o\n-- número de trocas vão ao banco; nada da conversa.\nSELECT rx_central_ia_caminho_aviso('central', $1::int) AS avisar;",
+        "options": {
+          "queryReplacement": "={{ [ Number($json.caminhos_trocados) || 0 ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "7d0265b0-7745-2031-ac8d-5b2ac121c88a",
+      "name": "Avisar hoje?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4400,
+        260
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e8c3865d-d4aa-d3eb-bcfa-c1f6ea0cd4d4",
+              "leftValue": "={{ $json.avisar === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "e042b359-1a27-bdb1-6c52-1d4c0c1a0372",
+      "name": "Notificar (caminho inventado)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        4620,
+        160
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "alertas"
+            },
+            {
+              "name": "texto",
+              "value": "=🧭 Assistente da Central: caminho que não existe\n\nUma resposta do assistente da Central (workflow 06) citou um lugar da Central ou do painel que não existe. O caminho foi trocado antes de a resposta sair (pelo lugar certo ou pela busca).\n\nTrocas nesta resposta: {{ Number($('Conferir caminhos da resposta').first().json.caminhos_trocados) || 0 }}\n\nUm aviso por dia. Sem a pergunta e sem a resposta."
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
       }
     }
   ],
@@ -602,7 +749,7 @@
       "main": [
         [
           {
-            "node": "Devolver à Central",
+            "node": "Conferir caminhos da resposta",
             "type": "main",
             "index": 0
           }
@@ -804,6 +951,75 @@
             "index": 0
           }
         ],
+        [
+          {
+            "node": "Conferir caminhos da resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir caminhos da resposta": {
+      "main": [
+        [
+          {
+            "node": "Trocou caminho?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trocou caminho?": {
+      "main": [
+        [
+          {
+            "node": "Marcar aviso do dia",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Devolver à Central",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar aviso do dia": {
+      "main": [
+        [
+          {
+            "node": "Avisar hoje?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar hoje?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (caminho inventado)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Devolver à Central",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notificar (caminho inventado)": {
+      "main": [
         [
           {
             "node": "Devolver à Central",

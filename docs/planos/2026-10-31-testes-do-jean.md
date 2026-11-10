@@ -1,5 +1,7 @@
 # RXSync: plano dos testes do Jean (31/10/2026)
 
+<!-- caminhos-antigos: começo (documento histórico: guarda os caminhos da época em que foi escrito; não são conferidos, DEC-208) -->
+
 Versão 2, de 31/10/2026 (a versão 1 tinha decisões em aberto; agora todas estão decididas, abaixo). Issue: #225. Este
 arquivo é a fonte única do plano, no mesmo formato do [`docs/front/plano.md`](../front/plano.md): começo (o roteiro e as
 regras), meio (os 28 itens, conferidos no código) e fim (os PRs em ordem, o que o Jean confere em cada um e as duas

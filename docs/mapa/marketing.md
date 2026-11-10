@@ -123,7 +123,7 @@ flowchart LR
   CJ[Conjunto<br/>até 10 públicos do mesmo fuso] -->|escolhe| PB
   W51[51 Disparo] -->|lote: pega um contato<br/>selecionado e confere tudo| PC
   W51 -->|lead nasce agora<br/>telefone único| LD[(prosp_leads<br/>com o público)]
-  C[Central › Públicos] -->|ver, tirar, pôr de volta,<br/>buscar, duplicar, arquivar| PB
+  C[Central › Prospecção › Públicos] -->|ver, tirar, pôr de volta,<br/>buscar, duplicar, arquivar| PB
 ```
 
 | Origem | Destino | O que passa |
@@ -302,7 +302,7 @@ Os prazos do lead e da conversa entram na Política v10 e no teste de balanceame
 
 ## Demonstrações por link (DEC-125)
 
-Na Central › Marketing › Demonstrações, o Jean cria um link por clínica (`rxsync.com.br/demo/clinica/#CODIGO`), manda
+Na Central › Demonstrações, o Jean cria um link por clínica (`rxsync.com.br/demo/clinica/#CODIGO`), manda
 pelo WhatsApp dele e acompanha o uso. O site chama o workflow 43 ([site](site.md#43-demonstração-por-link)); a Central, o
 04 (`rx_central` → `rx_central_demonstracoes`). Pode ser ligado a um lead da prospecção pelo código PX- (só o código; o
 telefone do lead nunca vai para a demonstração). A página da aba: `rxsync` #68 (`central/fonte/09_demonstracoes.js`; lista, novo link, um link com o uso e a linha do tempo de cada visita).
@@ -426,7 +426,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-075](../decisoes.md#dec-075) · IA de resposta da prospecção: modelo do 10, prompt do banco versionado, memória no banco
 - [DEC-076](../decisoes.md#dec-076) · Medição da prospecção: o que cada mensagem guarda, funil e classificação sem telefone
 - [DEC-077](../decisoes.md#dec-077) · SerpAPI: só o mínimo, nunca o resultado cru (risco dos Termos do Google aceito)
-- [DEC-078](../decisoes.md#dec-078) · Central › Marketing: chaves desligadas e níveis (exceção à DEC-066)
+- [DEC-078](../decisoes.md#dec-078) · Marketing da Central: chaves desligadas e níveis (exceção à DEC-066)
 - [DEC-080](../decisoes.md#dec-080) · Sub-workflow publicado (a parte do relógio do 54, substituída pela DEC-084)
 - [DEC-079](../decisoes.md#dec-079) · Prospecção: exportar sem telefone; avisos só com códigos, na categoria vendas
 - [DEC-081](../decisoes.md#dec-081) · Disparo: uma por número por rodada, sorteio do anúncio em partes iguais, token confirmado no envio

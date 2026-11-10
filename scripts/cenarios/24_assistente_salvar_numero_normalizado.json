@@ -1,0 +1,45 @@
+{
+  "_sobre": "Workflow 24 (DEC-209): o \"salvar\" que o assistente de gestão manda depois da confirmação passa pelas mesmas validações do painel. Aqui, os números que a assistente não responde chegam com pontuação e são gravados só com dígitos, e o registro guarda que veio pelo assistente. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "salvar",
+        "dados": {
+          "numeros_sem_ia": "(48) 99999-0000, (48) 98888-0000"
+        },
+        "origem": "assistente"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.9",
+        "user-agent": "Safari iPad",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "simular": {
+    "Notificar (alteração)": [
+      {
+        "ok": true
+      }
+    ],
+    "Notificar (ajuda com agenda)": [
+      {
+        "ok": true
+      }
+    ],
+    "Atualizar e-mail no Asaas": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "\"numeros_sem_ia\":\"48999990000,48988880000\"",
+    "Mudou: salvar (pelo assistente de gestão)"
+  ],
+  "_depois_sql": "SELECT (SELECT numeros_sem_ia FROM cadastro WHERE cliente_id = 'CLI-PNL-A') AS numeros_sem_ia, rx_painel_acessos('CLI-PNL-A', false)->0->>'o_que' AS registro",
+  "seguir": true
+}

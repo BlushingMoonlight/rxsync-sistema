@@ -1,0 +1,26 @@
+{
+  "_sobre": "Workflow 13 (DEC-209), PERGUNTAS FREQUENTES: a lista inteira com a pergunta de hoje e uma nova. Esperado: a proposta leva a ação faq_salvar do painel com as duas, e o antes e o depois em texto. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/13_ajustes_dados.sql)",
+  "inicio": "Ferramenta do assistente",
+  "itens": [
+    {
+      "acao": "propor_ajuste",
+      "dados": {
+        "ajuste": "faq",
+        "valor": "[{\"pergunta\":\"Atende convênio?\",\"resposta\":\"Sim, Unimed.\"},{\"pergunta\":\"Tem estacionamento?\",\"resposta\":\"Sim, no subsolo.\"}]"
+      },
+      "cliente_id": "CLI-PNL-A",
+      "sessao": "abababababababababababababababababababababababababababababababab",
+      "ip": "",
+      "nav": "",
+      "rodada": "rodada-aaaa-0001"
+    }
+  ],
+  "ate": "Devolver proposta",
+  "_espera": [
+    "\"ok\":true",
+    "\"antes\":\"• Atende convênio? → Sim, Unimed.\"",
+    "Tem estacionamento? → Sim, no subsolo.",
+    "aberta:faq_salvar:"
+  ],
+  "_depois_sql": "SELECT (SELECT servicos FROM cadastro WHERE cliente_id = 'CLI-PNL-A') AS servicos, (SELECT string_agg(situacao || ':' || acao || ':' || dados::text, ';' ORDER BY id) FROM assistente_propostas) AS propostas"
+}

@@ -1,0 +1,26 @@
+{
+  "_sobre": "Workflow 13 (DEC-207): caminhos que existem (com o título do grupo, com o ⋯, com o nome de um botão entre aspas e com o nome de um paciente) passam sem mudar. Esperado: 0 trocas e o texto igual.",
+  "inicio": "Conferir caminhos da resposta",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Dizer o que mudou": [
+      {
+        "resposta": "Veja em Agenda › Ajustes da agenda › Feriados, em Conta › Pessoas › Equipe, em Agenda › ⋯ › Bloquear horário, em Conta › Assistente de gestão › \"Pode fazer alterações\" e em Pacientes › Joana Prado › Editar. Hoje › Ver resultados mostra os números.",
+        "confirmar": false,
+        "mudou": [],
+        "areas": []
+      }
+    ]
+  },
+  "ate": "Conferir caminhos da resposta",
+  "_espera": [
+    "\"caminhos_trocados\":0",
+    "Agenda › Ajustes da agenda › Feriados, em Conta › Pessoas › Equipe, em Agenda › ⋯ › Bloquear horário",
+    "Pacientes › Joana Prado › Editar"
+  ],
+  "_nao_espera": [
+    "lupa"
+  ]
+}

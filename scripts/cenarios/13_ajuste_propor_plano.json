@@ -1,0 +1,29 @@
+{
+  "_sobre": "Workflow 13 (DEC-209), campo RECUSADO PELO PLANO: a clínica do Essencial (com o assistente liberado pela Central) pede para ligar a pesquisa de satisfação, que é do Gestão (rx_recursos). Esperado: recusado com a mensagem do plano e o caminho Conta › Plano e pagamento; nenhuma proposta. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/13_ajustes_dados.sql)",
+  "inicio": "Ferramenta do assistente",
+  "itens": [
+    {
+      "acao": "propor_ajuste",
+      "dados": {
+        "ajuste": "Pesquisa de satisfação",
+        "valor": "ligar"
+      },
+      "cliente_id": "CLI-PNL-N",
+      "sessao": "",
+      "ip": "",
+      "nav": "",
+      "rodada": "rodada-aaaa-0001"
+    }
+  ],
+  "ate": "Devolver ajuste",
+  "_espera": [
+    "\"ok\":false",
+    "\"erro\":\"plano\"",
+    "faz parte do plano Gestão Inteligente",
+    "Conta › Plano e pagamento"
+  ],
+  "_nao_espera": [
+    "aberta:"
+  ],
+  "_depois_sql": "SELECT (SELECT servicos FROM cadastro WHERE cliente_id = 'CLI-PNL-A') AS servicos, (SELECT string_agg(situacao || ':' || acao || ':' || dados::text, ';' ORDER BY id) FROM assistente_propostas) AS propostas"
+}

@@ -246,7 +246,7 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| Painel (Conta › Cancelar e excluir a conta, no fim) | 29 → `conta_exclusoes` | Desde o `sql/051` (DEC-114): o dono pede; o link vai para o e-mail dele (24 horas, uma vez só); confirmar em `conta-excluir.html` grava `cancelar_em` (mensal: hoje + 30; sem go-live: hoje), encerra o teste no mesmo dia ou vira pedido para a equipe (anual). A prova do pedido fica 5 anos depois do fim do contrato. Antes de pedir, o dono baixa a agenda e os pacientes em Conta › Baixar meus dados. |
+| Painel (Conta › Plano e pagamento, botão Cancelar e excluir a conta, no fim) | 29 → `conta_exclusoes` | Desde o `sql/051` (DEC-114): o dono pede; o link vai para o e-mail dele (24 horas, uma vez só); confirmar em `conta-excluir.html` grava `cancelar_em` (mensal: hoje + 30; sem go-live: hoje), encerra o teste no mesmo dia ou vira pedido para a equipe (anual). A prova do pedido fica 5 anos depois do fim do contrato. Antes de pedir, o dono baixa a agenda e os pacientes em Conta › Baixar meus dados. |
 | 31 (cancelamento) | Asaas, Evolution, `cadastro` | No dia de `cancelar_em`: cancela a assinatura, desconecta o WhatsApp, `status = 'Cancelado'`, apaga os tokens do painel e da conexão. |
 | 25 e 31 | Telegram (Sistema) | Aviso de que os dados serão apagados; dá para adiar com `expurgo_aviso`. |
 | 25 e 31 | Asaas, Evolution API, Chatwoot, Postgres | Cancela cobranças, apaga a instância e as caixas, `rx_clinica_apagar` (todas as tabelas da clínica), esvazia a FAQ e limpa o cadastro. |

@@ -321,10 +321,29 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       const v = n.parameters?.workflowInputs?.value || {};
       const ok = /toolWorkflow$/.test(n.type) && n.parameters?.workflowId?.value === w.id
         && ['cliente_id', 'sessao', 'ip', 'nav'].every(k => v[k] === `={{ $('Achar cliente').first().json.${k} }}`)
-        && /^[a-z_]+$/.test(String(v.acao || '')) && !/\$fromAI/.test(['acao', 'cliente_id', 'sessao', 'ip', 'nav'].map(k => v[k]).join(' '));
+        && /^[a-z_]+$/.test(String(v.acao || '')) && !/\$fromAI/.test(['acao', 'cliente_id', 'sessao', 'ip', 'nav', 'rodada'].map(k => v[k]).join(' '))
+        // DEC-209: a rodada da conversa (a confirmação dos ajustes) também vem do "Achar cliente", nunca da IA.
+        && (v.rodada === undefined ? !/_ajuste$/.test(String(v.acao || '')) : v.rodada === "={{ $('Achar cliente').first().json.rodada }}");
       if (!ok) erro(`${f}: a ferramenta "${n.name}" chama a "Ferramenta do assistente" deste workflow, com a ação fixa e a clínica e a sessão do "Achar cliente" (nunca da IA, DEC-148)`);
     }
-    if (ferr.length !== 15) erro(`${f}: o assistente do dono tem 15 ferramentas (achei ${ferr.length})`);
+    if (ferr.length !== 17) erro(`${f}: o assistente do dono tem 17 ferramentas (achei ${ferr.length})`);
+    // DEC-209 (sql/094): os ajustes do painel só mudam pela proposta confirmada. Não há ferramenta que grave um ajuste
+    // direto; a proposta e a confirmação passam pelo banco, e a confirmação recusa na mesma rodada da proposta.
+    {
+      const q = n => String((w.nodes.find(x => x.name === n) || {}).parameters?.query || '');
+      const prox = (n, i = 0) => ((w.connections[n]?.main || [])[i] || []).map(c => c.node).join();
+      if (ferr.some(n => n.name === 'alterar_informacao') || /case 'informacao'/.test(String((w.nodes.find(x => x.name === 'Validar ação') || {}).parameters?.jsCode || '')))
+        erro(`${f}: a ferramenta "alterar_informacao" saiu: os ajustes mudam por ver_ajuste, propor_ajuste e confirmar_ajuste (DEC-209)`);
+      for (const n of ['ver_ajuste', 'propor_ajuste', 'confirmar_ajuste']) if (!ferr.some(x => x.name === n)) erro(`${f}: falta a ferramenta "${n}" (DEC-209)`);
+      if (!/rx_assistente_ajuste_propor\(/.test(q('Guardar proposta')) || !/rx_assistente_ajuste_confirmar\(\$1::text, \$2::text, \$3::text\)/.test(q('Confirmar proposta')))
+        erro(`${f}: a proposta e a confirmação dos ajustes passam pelo banco ("Guardar proposta" e "Confirmar proposta", sql/094, DEC-209)`);
+      if (prox('Guardar proposta') !== 'Devolver proposta' || prox('Confirmar proposta') !== 'Proposta vale?' || prox('Proposta vale?', 0) !== 'Montar gravação' || prox('Proposta vale?', 1) !== 'Devolver proposta recusada' || prox('Montar gravação') !== 'Pedir código (painel)')
+        erro(`${f}: o caminho dos ajustes é "Guardar proposta" → "Devolver proposta" (nada grava) e "Confirmar proposta" → "Proposta vale?" → "Montar gravação" → "Pedir código (painel)" (DEC-209)`);
+      if (!/encode\(gen_random_bytes\(12\), 'hex'\) AS _rodada/.test(q('Ler cadastros'))) erro(`${f}: a rodada da conversa vem do banco, no "Ler cadastros" (DEC-209)`);
+      // A resposta só sai depois do "Conferir caminhos da resposta" (DEC-207), e o aviso não leva nada da conversa.
+      if (prox('Dizer o que mudou') !== 'Conferir caminhos da resposta' || !/\$\('Conferir caminhos da resposta'\)/.test(String((w.nodes.find(x => x.name === 'Responder assistente') || {}).parameters?.responseBody || '')) || /\$\('Dizer o que mudou'\)/.test(String((w.nodes.find(x => x.name === 'Responder assistente') || {}).parameters?.responseBody || '')))
+        erro(`${f}: a resposta do assistente passa pelo "Conferir caminhos da resposta" antes do "Responder assistente" (DEC-207)`);
+    }
     const pc = w.nodes.find(n => n.name === 'Pedir código (painel)');
     if (!pc || !/rx_painel_codigo_criar\(\$1::text, 'dono', '24'\)/.test(pc.parameters?.query || '') || w.connections['Pedir código (painel)']?.main?.[0]?.[0]?.node !== 'Executar no painel')
       erro(`${f}: o "Executar no painel" vem depois do "Pedir código (painel)" (rx_painel_codigo_criar, dono, 24; DEC-148)`);
@@ -442,7 +461,14 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       if (t === 'postgres') {
         const q = String(n.parameters?.query || '').replace(/--.*$/gm, '');
         const fns = [...q.matchAll(/\b([a-z_]+)\s*\(/g)].map(m => m[1]);
-        if (!fns.length || fns.some(x => !['rx_central_ia_pegar', 'rx_central_ia_passo'].includes(x))) erro(`${f}: o nó "${n.name}" só pode chamar rx_central_ia_pegar ou rx_central_ia_passo`);
+        // DEC-207 (sql/094): o "Marcar aviso do dia" só manda a origem e o número de trocas (rx_central_ia_caminho_aviso).
+        const aviso = n.name === 'Marcar aviso do dia' && fns.join() === 'rx_central_ia_caminho_aviso' && n.parameters?.options?.queryReplacement === '={{ [ Number($json.caminhos_trocados) || 0 ] }}';
+        if (!aviso && (!fns.length || fns.some(x => !['rx_central_ia_pegar', 'rx_central_ia_passo'].includes(x)))) erro(`${f}: o nó "${n.name}" só pode chamar rx_central_ia_pegar ou rx_central_ia_passo`);
+      } else if (t === 'httpRequest' && n.name === 'Notificar (caminho inventado)') {
+        // DEC-207: o aviso de caminho trocado vai ao 02 só com o número de trocas; nunca a pergunta nem a resposta.
+        const corpo = JSON.stringify(n.parameters?.bodyParameters || {});
+        if (!/\/webhook\/notificar$/.test(n.parameters?.url || '') || /\.r\b|texto\b(?!")|pergunta\s*\}|mensagens|pedido|\$json/.test(corpo.replace(/"name":"texto"/, '')) || !/caminhos_trocados/.test(corpo))
+          erro(`${f}: o "${n.name}" só pode levar o número de trocas, nunca a pergunta nem a resposta (DEC-207)`);
       } else if (t === 'httpRequest') {
         if (n.parameters?.url !== 'https://api.openai.com/v1/chat/completions' || !['={{ $json.pedido }}', '={{ $json.r.pedido }}'].includes(n.parameters?.jsonBody))
           erro(`${f}: o nó "${n.name}" só pode mandar à OpenAI o pedido que o banco montou`);
@@ -455,6 +481,10 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     for (const n of w.nodes.filter(n => n.type.endsWith('.code'))) if (/\$\('Pegar pedido'\)|messages|mensagens/.test(n.parameters?.jsCode || '') && /Montar resposta/.test(n.name))
       erro(`${f}: o nó "${n.name}" não pode reenviar a conversa ao banco (só a mensagem nova e o consumo)`);
     if (w.nodes.some(n => n.type.endsWith('.webhook'))) erro(`${f}: o 06 não tem webhook próprio (só o 04 o chama)`);
+    // DEC-207: tudo o que volta à Central passa pelo "Conferir caminhos da resposta".
+    const chegam = Object.keys(w.connections).filter(de => (w.connections[de].main || []).flat().filter(Boolean).some(c => c.node === 'Devolver à Central')).sort().join();
+    if (chegam !== 'Avisar hoje?,Notificar (caminho inventado),Trocou caminho?' || !/\$\('Conferir caminhos da resposta'\)\.first\(\)\.json\.r/.test(String((w.nodes.find(n => n.name === 'Devolver à Central') || {}).parameters?.jsCode || '')))
+      erro(`${f}: a resposta à Central passa pelo "Conferir caminhos da resposta" antes do "Devolver à Central" (DEC-207)`);
   }
   // Workflow 04 (Central): não guarda execuções e o Porteiro só aceita ações que o banco trata (sql/027 ou SQL mais novo).
   // Entrada (DEC-062): sem nó TOTP; o código vai só pelo nó "Mandar código no Telegram", com o chat fixo (o mesmo do
@@ -950,8 +980,8 @@ for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}
 {
   const { arvoreDosCaminhos, caminhosQuebrados } = await import('./caminhos_conferir.mjs');
   const v = JSON.parse(fs.readFileSync('scripts/caminhos_validos.json', 'utf8'));
-  const raiz = arvoreDosCaminhos(v.painel, v.central);
-  const avisar = (onde, txt) => { for (const q of caminhosQuebrados(txt, raiz)) erro(`${onde}: o caminho "${q.caminho}" não existe como toque ("${q.onde}" não está ali). Corrija o texto (lista: scripts/caminhos_validos.json, cópia do rxsync)`); };
+  const raiz = arvoreDosCaminhos(v.painel, v.central, v.botoes);
+  const avisar = (onde, txt) => { for (const q of caminhosQuebrados(txt, raiz)) erro(`${onde}: o caminho "${q.caminho}" não existe como toque (${q.onde.startsWith('"') ? q.onde + ' não é um botão daquela tela' : '"' + q.onde + '" não está ali'}). Corrija o texto (lista: scripts/caminhos_validos.json, cópia do rxsync)`); };
   for (const f of fs.readdirSync('n8n').filter(x => x.endsWith('.json'))) avisar('n8n/' + f, JSON.parse(fs.readFileSync(path.join('n8n', f), 'utf8')).nodes.map(n => JSON.stringify(n.parameters)).join('\n').replace(/\\n/g, '\n'));
   // A última versão de cada função: do "CREATE … FUNCTION nome(" até o próximo comando no começo da linha.
   const ultimas = new Map();
@@ -963,6 +993,37 @@ for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}
     }
   }
   for (const [nome, u] of ultimas) if (u.corpo.includes('›')) avisar(`sql/${u.x} (${nome}, a versão em vigor)`, u.corpo.split('\n').filter(l => !/^\s*--/.test(l)).join('\n'));
+  // Revisão completa (#219, DEC-208): os documentos atuais (o mapa, o registro da LGPD, o README e o CLAUDE.md) também
+  // são conferidos. Os históricos (decisões, plano do front, planos e pentes finos) guardam os caminhos da época: cada
+  // um leva a marca "caminhos-antigos: começo" no alto e fica de fora.
+  const md = pasta => (fs.existsSync(pasta) ? fs.readdirSync(pasta, { recursive: true }).map(String).filter(x => x.endsWith('.md')).map(x => path.join(pasta, x)) : []);
+  for (const f of [...md('docs/mapa'), ...md('docs/lgpd'), 'README.md', 'CLAUDE.md'].filter(f => fs.existsSync(f))) avisar(f, fs.readFileSync(f, 'utf8'));
+  for (const f of ['docs/decisoes.md', 'docs/front/plano.md', ...md('docs/planos'), ...md('docs/pente-fino')].filter(f => fs.existsSync(f)))
+    if (!fs.readFileSync(f, 'utf8').split('\n').slice(0, 12).some(l => l.includes('caminhos-antigos: começo'))) erro(`${f}: documento histórico sem a marca "caminhos-antigos: começo" no alto (os caminhos dele são os da época e não são conferidos, DEC-208)`);
+  // A descrição do PR (no GitHub): os caminhos que o PR passa ao Jean também existem como toque.
+  const evPr = process.env.GITHUB_EVENT_PATH && fs.existsSync(process.env.GITHUB_EVENT_PATH) ? JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8')).pull_request : null;
+  if (evPr) avisar('descrição do PR', String(evPr.title || '') + '\n' + String(evPr.body || ''));
+  // As listas das assistentes (DEC-207 e DEC-209): os lugares das instruções do 13 e da rx_central_ia_prompt (06), o nó
+  // "Conferir caminhos da resposta" dos dois e os ajustes do "Validar ação" do 13 são gerados da lista dos caminhos e
+  // do scripts/ajustes_assistente.json. Diferente = alguém mudou à mão ou esqueceu de gerar (node scripts/ia_listas.mjs --gravar).
+  const ia = await import('./ia_listas.mjs');
+  for (const d of ia.aplicar(false)) erro(`${d}. Rode: node scripts/ia_listas.mjs --gravar`);
+  // Os ajustes do assistente de gestão: uma lista só (scripts/ajustes_assistente.json); o banco e o 24 batem com ela.
+  {
+    const aj = JSON.parse(fs.readFileSync('scripts/ajustes_assistente.json', 'utf8')), L = ia.listas();
+    const igual = (a, b) => [...a].sort().join() === [...b].sort().join();
+    const doSql = [...ultimaFuncao('rx_assistente_ajuste_fora').replace(/--[^\n]*/g, '').matchAll(/'([a-z_]+)'/g)].map(m => m[1]);
+    if (!igual(doSql, Object.keys(aj.fora))) erro('sql/: a rx_assistente_ajuste_fora não bate com o "fora" do scripts/ajustes_assistente.json (DEC-209)');
+    const acoesSql = [...(ultimaFuncao('rx_assistente_ajuste_propor').match(/ALL \(ARRAY\[([\s\S]*?)\]\)/) || ['', ''])[1].matchAll(/'([a-z_]+)'/g)].map(m => m[1]);
+    if (!igual(acoesSql, ['salvar', ...L.acoesOutros])) erro('sql/: as ações da rx_assistente_ajuste_propor não batem com as do scripts/ajustes_assistente.json (DEC-209)');
+    const w24 = lidos.find(({ w }) => /^24 - /.test(w.name)), cod24 = n => String((w24?.w.nodes.find(x => x.name === n) || {}).parameters?.jsCode || '');
+    const lista24 = nome => { try { return JSON.parse((cod24('Validar e montar').match(new RegExp('const ' + nome + ' = (\\[[^\\]]*\\]);')) || [])[1] || '[]'); } catch { return []; } };
+    if (!igual(lista24('FORA_DO_ASSISTENTE'), Object.keys(aj.fora))) erro('n8n/24: o FORA_DO_ASSISTENTE do "Validar e montar" não bate com o "fora" do scripts/ajustes_assistente.json (DEC-209)');
+    for (const k of L.entra) if (!lista24('EDITAVEIS').includes(k)) erro(`n8n/24: o campo "${k}" está no catálogo do painel, mas o "Validar e montar" (EDITAVEIS) não o grava`);
+    const porteiro = (cod24('Porteiro').match(/if \(!\[([^\]]*)\]\.includes\(acao\)\)/) || ['', ''])[1];
+    for (const a of ['salvar', ...L.acoesOutros]) if (!porteiro.includes(`'${a}'`)) erro(`n8n/24: a ação "${a}" (ajustes do assistente) não está no Porteiro`);
+    if (L.entra.length + Object.keys(aj.fora).length !== v.campos.length) erro('scripts/ajustes_assistente.json: todo campo do catálogo ou entra ou está em "fora"');
+  }
 }
 // Método de produto (docs/front/metodo.md, regra 22, P9): as frases fortes que o CFM não deixa dizer não entram em
 // nenhum texto que sai daqui (respostas, e-mails, avisos). "melhor", "garante" e "100%" ficam na lista manual: aqui eles

@@ -43,7 +43,7 @@ Marketing (prospecção), DEC-069 a DEC-079 e os Públicos, DEC-088 ([marketing]
 | Nº | Workflow | Dispara | Banco | Serviços externos |
 |---|---|---|---|---|
 | 04 | Sistema - Central do administrador | webhook `POST /central` (página da Central) | `rx_central`, `rx_central_preparar`, `rx_central_envio`, `rx_central_ia` (IA da Central e Métricas, `sql/061`) | e-mail de cadastro da Central (o código, DEC-186) e central de avisos pelo 02 (código de 6 dígitos, aviso de entrada, bloqueio, senha nova, chaves, edições; DEC-184); Resend (e-mail à clínica: links, suspensão, cancelamento); workflow 54 como sub-workflow (números de WhatsApp da prospecção: QR e situação); workflow 06 como sub-workflow (IA da Central) |
-| 06 | Sistema - Assistente da Central | só pelo 04 (Executar outro workflow), com o número do pedido | `rx_central_ia_pegar`, `rx_central_ia_passo` (`sql/061`) | OpenAI (modelo do 10 e do 13), até 4 rodadas; não guarda execuções |
+| 06 | Sistema - Assistente da Central | só pelo 04 (Executar outro workflow), com o número do pedido | `rx_central_ia_pegar`, `rx_central_ia_passo` (`sql/061`), `rx_central_ia_caminho_aviso` (`sql/094`) | OpenAI (modelo do 10 e do 13), até 4 rodadas; o 02 (um aviso por dia de caminho trocado, DEC-207); não guarda execuções |
 | 05 | Sistema - Coleta da central | todo dia às 23h50 (foto); a cada 10 minutos (WhatsApp); webhook `POST /central-github` (Action) | `rx_central_foto_dia`, `rx_central_whatsapp_gravar`, `rx_central_github_gravar`, `config_segredos` (token de deploy) | Evolution API (só leitura do estado) |
 
 ## Como funciona
@@ -85,12 +85,13 @@ flowchart LR
 | 04 | 06 | Só quando o banco devolve `pedido_assistente`: nó **Chamar assistente (06)**, só com o número do pedido (`central_ia_pedidos`: a pergunta mascarada, o histórico e a sessão ficam no banco). O 06 devolve o texto (já mascarado) e as propostas; vão só para a página, nunca para o Telegram (o `verificar.mjs` confere). Se o 06 parar, a página recebe "não respondeu agora". |
 | 06 | OpenAI | Só o corpo que a `rx_central_ia_pegar` montou: o prompt, as falas e os resultados das ferramentas, já sem o "nunca" (CPF, CNPJ, senhas, chaves, IP, texto das conversas; e-mail e números de 8 ou mais dígitos mascarados). |
 | 06 | banco | Só a mensagem da IA (texto e chamadas de ferramenta) e o consumo. A `rx_central_ia_passo` roda `ler` e `propor` com a sessão guardada no pedido (nunca vinda da IA), corta cada resultado em 12.000 letras e, no fim, soma os tokens no registro e apaga o pedido. A proposta nunca roda aqui. |
+| 06 | 04 (resposta) e 02 (Alertas) | **"Conferir caminhos da resposta" (DEC-207, `sql/094`):** antes do "Devolver à Central", cada caminho escrito na resposta é conferido com a lista dos caminhos de toque da Central e do painel da clínica (embutida no nó pelo `scripts/ia_listas.mjs`); o que não existe é trocado pelo lugar certo ou por 'procure "…" na busca da Central'. Com troca, sai um aviso por dia (`rx_central_ia_caminho_aviso`, "Notificar (caminho inventado)"), só com o número de trocas, sem a pergunta e sem a resposta. As regras do 06 (`rx_central_ia_prompt`) trazem os lugares da Central e os do painel da clínica, com o que fica em cada um, gerados da mesma lista. |
 | 06 | 01 | Falha da OpenAI ou do banco: o nó **Parar com alerta (assistente)** leva só o tipo do erro (ex.: "openai 500", só letras e números), nunca a pergunta. |
 | 04 | 53 | Só quando o banco devolve `pedido_sugestao` (ação `prosp_sugerir`, DEC-098): nó **Chamar sugestões (53)**, só com o número do pedido (`prosp_sugestoes_pedidos`, com as conversas já limpas). O 53 pergunta à OpenAI e devolve o diagnóstico, as sugestões e o texto novo; nada vai ao Telegram nem fica guardado. |
 | 04 | 52 | Só quando o banco devolve `pedido_simulacao` (ação `prosp_simular`, DEC-096): nó **Chamar simulador (52)**, só com o número do pedido (`prosp_simulacoes`). O 52 pergunta à OpenAI com a mesma montagem da resposta de verdade e devolve só o texto, a marca e se seria barrada; nada vai ao Telegram. |
 | 04 | 54 | Só quando o banco devolve `pedido_numero` (ações `prosp_numero_*`): nó **Chamar números (54)**, só com o número do pedido. O 54 é o único da prospecção com a chave geral da Evolution, faz 6 ações fixas e só em instâncias `prospec-` (DEC-071). O QR volta só na `resposta` (ver [marketing](marketing.md)). |
 | 04 | página | Só `resposta` (o `telegram`, o código, o token e o `email_clinica` nunca voltam para a página; o QR do número de prospecção, só nela). Cabeçalho `Cache-Control: no-store`. |
-| 41 | central de avisos (02) e banco | O aviso de Vendas é só "📋 Novo pedido de demonstração, veja na Central › Análise › Crescimento" (era "Central › Funil" até o PR B de 27/10/2026, S8); os dados (nome, clínica, e-mail, WhatsApp, sistema, plano) ficam só em `pedidos_demonstracao` e aparecem em Análise › Crescimento. Se a gravação falhar, um segundo aviso sem dados diz que o pedido não foi guardado (DEC-061). |
+| 41 | central de avisos (02) e banco | O aviso de Vendas é só "📋 Novo pedido de demonstração, veja na Central › Crescimento" (era o "Funil" da Central até o PR B de 27/10/2026, S8); os dados (nome, clínica, e-mail, WhatsApp, sistema, plano) ficam só em `pedidos_demonstracao` e aparecem em Análise › Crescimento. Se a gravação falhar, um segundo aviso sem dados diz que o pedido não foi guardado (DEC-061). |
 | 01, 02, 41 | banco | O 02 grava o aviso com o texto (`rx_central_aviso_gravar`, DEC-179) e depois manda as notificações e, se for urgente, o e-mail; as falhas do próprio 02 vão por e-mail pelo 01 (DEC-184; cenários `01_*`, `02_*` e `41_*`). |
 | 05 | Evolution | `GET /instance/connectionState/{instância}` das clínicas no ar, a cada 10 minutos (as mesmas que o 23 vigia). Só leitura; o 23 continua avisando quando cai. |
 | Action `central.yml` | 05 | A cada 3 horas e depois de cada publicação ou cópia: últimas execuções das Actions, Issues abertas por prioridade (títulos só das P1) e PRs abertos. Usa o `GITHUB_TOKEN` da própria Action (só leitura) e o `DEPLOY_TOKEN` (como o aviso do 02). |
@@ -139,7 +140,7 @@ flowchart LR
   - **Prazos:** 30 dias sem uso e 90 dias no máximo; depois, senha + código de novo.
   - **Aviso na central de avisos:** só quando o IP ou o aparelho mudam (a entrada com código avisa sempre).
   - **Esquecer:** "Sair" esquece este aparelho; "Sair de todos", senha nova e `rx_central_reiniciar` esquecem todos; em
-    Segurança › Aparelhos, "Esquecer" um.
+    Segurança (bloco Aparelhos), "Esquecer" um.
 - **Nível 3 com senha de novo** (DEC-095): quando a última senha digitada (na sessão ou no aparelho) passou de 12 horas,
   o nível 3 responde `pedir_senha` e a página pede só a senha (`senha_reconfirmar`; errada conta para o bloqueio). A
   lembrança do aparelho não conta como senha.
@@ -388,7 +389,7 @@ flowchart LR
   os lidos" (FD-23 e FD-24). Todo tipo que o 02 grava tem um nome na tela (os 20 que apareciam com o nome técnico
   entraram na lista `TIPOS` de `central/fonte/04_hoje.js`; o `central_avisos_app.mjs` confere, FD-25). O assunto do
   `painel_chamado` se chama "Precisa de você" (FD-04).
-- **Mais › Segurança › Notificações neste aparelho:** o "Mandar alerta de teste" mora aqui, ao lado de "Ativar
+- **Mais › Segurança (bloco Notificações neste aparelho):** o "Mandar alerta de teste" mora aqui, ao lado de "Ativar
   notificações" (e também no navegador, para testar o e-mail), e não mais no fim de Avisos (FD-23).
 - **Hoje:** o cartão "Instale a Central" (sem "no iPad") fica no fim, depois do que precisa de atenção, e o "Agora não"
   vale 30 dias neste aparelho (FD-26 e FD-02).
@@ -484,8 +485,7 @@ only light` no `tokens.css`).
     para a janela já abrir certa e com o texto próprio. Depois de ligar a `termos_v7`, a mensagem não tem "Desfazer"
     (desligar não volta a v6). Teste: `rxsync/scripts/central_acoes.mjs`.
 21. **Os caminhos que os avisos citam são os do menu** (#219, `sql/079`). Os avisos da Central e as respostas do
-    servidor citavam grupos do menu como se fossem telas ("Central › Marketing › Demonstrações", "Central › Análise ›
-    Crescimento", "Central › Ajustes"); agora citam o toque: Central › Demonstrações, Central › Crescimento, Central ›
+    servidor citavam grupos do menu como se fossem telas (os grupos "Marketing", "Análise" e "Ajustes"); agora citam o toque: Central › Demonstrações, Central › Crescimento, Central ›
     Prospecção (› Leads, › Números) e Central › Ajustes da Central. No celular e no iPad em pé, as seções que não cabem
     na barra ficam em "Mais" (no celular, Central › Mais › Demonstrações; desde a DEC-191, a árvore e as barras estão na seção "Árvore" acima, e o assistente cita os lugares novos, `sql/087`). O `verificar.mjs` confere com a lista dos caminhos de
     toque (`scripts/caminhos_validos.json`, do teste de alcance do `rxsync`, que chega a todas as seções em 360, 820 e
@@ -519,7 +519,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-067](../decisoes.md#dec-067) · Central: chaves padrão (telas de leitura e edições de baixo risco ligadas)
 - [DEC-068](../decisoes.md#dec-068) · Central redesenhada: seções, navegação, sistema de design "Âncora" e CSP
 - [DEC-071](../decisoes.md#dec-071) · Números de prospecção na mesma Evolution: só o 54 usa a chave geral; IP compartilhado (risco aceito)
-- [DEC-078](../decisoes.md#dec-078) · Central › Marketing: chaves desligadas e níveis (exceção à DEC-066)
+- [DEC-078](../decisoes.md#dec-078) · Marketing da Central: chaves desligadas e níveis (exceção à DEC-066)
 - [DEC-083](../decisoes.md#dec-083) · Política v10 publicada e balanceamento assinado: travas no banco e chaves liberadas; disparo desligado
 - [DEC-085](../decisoes.md#dec-085) · Central: ação de edição sem nível é recusada
 - [DEC-086](../decisoes.md#dec-086) · Crescimento: as origens da prospecção numa linha só
@@ -542,6 +542,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-156](../decisoes.md#dec-156) · Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor (a Central clara, com os nomes do painel: entrega 5; ver `central-design.md`)
 - [DEC-159](../decisoes.md#dec-159) · Link antigo do painel (`?t=`): excluído de vez num PR, sem desligar a chave antes
 - [DEC-161](../decisoes.md#dec-161) · Credenciais (#94): chave da cifra no banco, `DEPLOY_TOKEN` como está, Telegram num bot; a seção 4 fica para depois
+- [DEC-207](../decisoes.md#dec-207) · O assistente da Central com os lugares gerados da lista oficial (Central e painel da clínica) e o "Conferir caminhos da resposta"
 - `sql/080` (#225, item 24): o assistente da Central (06) responde sem Markdown ("Devolver à Central" limpa o formato) e conhece os lugares da Central (`rx_central_ia_prompt`)
 - [DEC-179](../decisoes.md#dec-179) · Central de avisos com o texto e e-mail dos urgentes (substitui a DEC-055)
 - [DEC-180](../decisoes.md#dec-180) · Entrada pelo app autenticador (substitui a DEC-062; substituída por DEC-186)

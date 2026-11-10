@@ -1,5 +1,7 @@
 # RXSync: plano do novo front (documento único)
 
+<!-- caminhos-antigos: começo (documento histórico: guarda os caminhos da época em que foi escrito; não são conferidos, DEC-208) -->
+
 Versão 7, final, de 25/10/2026. **Concluído em 26/10/2026** (as 5 entregas; ver "Andamento"). Este arquivo junta todas as abas e subabas do documento "RXSync: plano do novo front" e é a única coisa necessária para o rebranding.
 
 **Claude Code: comece pela seção "Roteiro para o Claude Code (comece aqui)", logo no início da parte "Plano", e siga as 5 entregas na ordem (9 PRs, número fechado, nenhuma Issue nova).** Na entrega 1, guarde este arquivo como `docs/front/plano.md` no `rxsync-sistema`; daí em diante ele é a fonte única e é atualizado no próprio repositório. **(Guardado na entrega 1, em 25/10/2026; a decisão é a DEC-156 e o mapa é o `docs/mapa/painel-novo.md`.)**

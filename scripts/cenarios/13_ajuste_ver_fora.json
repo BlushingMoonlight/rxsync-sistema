@@ -1,0 +1,26 @@
+{
+  "_sobre": "Workflow 13 (DEC-209): nem a leitura passa para o que é do próprio assistente de gestão (os números autorizados). Esperado: recusado com o lugar no painel, sem mostrar os números. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/13_ajustes_dados.sql)",
+  "inicio": "Ferramenta do assistente",
+  "itens": [
+    {
+      "acao": "ver_ajuste",
+      "dados": {
+        "ajuste": "Números autorizados"
+      },
+      "cliente_id": "CLI-PNL-A",
+      "sessao": "abababababababababababababababababababababababababababababababab",
+      "ip": "",
+      "nav": "",
+      "rodada": "rodada-aaaa-0001"
+    }
+  ],
+  "ate": "Devolver ajuste",
+  "_espera": [
+    "\"ok\":false",
+    "\"erro\":\"fora\"",
+    "Conta › Assistente de gestão"
+  ],
+  "_nao_espera": [
+    "\"hoje\""
+  ]
+}

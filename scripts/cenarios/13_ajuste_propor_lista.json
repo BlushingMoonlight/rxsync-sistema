@@ -1,0 +1,26 @@
+{
+  "_sobre": "Workflow 13 (DEC-209), tipo LISTA: os lembretes de consulta passam a \"48 horas antes\" e \"2 horas antes\". Esperado: a proposta guarda \"48,2\" e mostra os nomes das opções (antes, o padrão: véspera e 2 horas). (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/13_ajustes_dados.sql)",
+  "inicio": "Ferramenta do assistente",
+  "itens": [
+    {
+      "acao": "propor_ajuste",
+      "dados": {
+        "ajuste": "lembrete_horarios",
+        "valor": "48 horas antes; 2 horas antes"
+      },
+      "cliente_id": "CLI-PNL-A",
+      "sessao": "abababababababababababababababababababababababababababababababab",
+      "ip": "",
+      "nav": "",
+      "rodada": "rodada-aaaa-0001"
+    }
+  ],
+  "ate": "Devolver proposta",
+  "_espera": [
+    "\"ok\":true",
+    "\"antes\":\"Na véspera (24 horas antes); 2 horas antes\"",
+    "\"depois\":\"48 horas antes; 2 horas antes\"",
+    "aberta:salvar:{\\\"lembrete_horarios\\\": \\\"48,2\\\"}"
+  ],
+  "_depois_sql": "SELECT (SELECT servicos FROM cadastro WHERE cliente_id = 'CLI-PNL-A') AS servicos, (SELECT string_agg(situacao || ':' || acao || ':' || dados::text, ';' ORDER BY id) FROM assistente_propostas) AS propostas"
+}

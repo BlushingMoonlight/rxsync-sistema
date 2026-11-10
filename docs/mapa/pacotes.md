@@ -163,8 +163,8 @@ mesmo horário de verdade (concorrência entre a IA e a equipe).
 ## P05 · Integração de agenda (Reservio e link)
 
 **De ponta a ponta:**
-1. a clínica liga o Reservio (ou cola o link de agendamento de outro sistema) em Agenda › Ajustes da agenda › Integração e
-   planilhas;
+1. a clínica liga o Reservio (ou cola o link de agendamento de outro sistema) em Agenda › Ajustes da agenda ›
+   Integração e planilhas;
 2. a cada 2 minutos o 12 lê e grava consultas no Reservio;
 3. o que a equipe precisa fazer à mão vira pendência e aviso;
 4. com o link, a assistente manda o link em vez de marcar.
@@ -208,11 +208,11 @@ grande de verdade.
 **De ponta a ponta:**
 1. a clínica liga em Assistente › Mensagens automáticas;
 2. o 11 manda os lembretes nos horários escolhidos e trata a resposta (confirmar, cancelar);
-3. a vaga cancelada vai para a fila de espera (Agenda › Espera);
+3. a vaga cancelada vai para a fila de espera (Agenda › Lista de espera);
 4. o 14 manda pesquisa, retorno e convites, dentro dos limites do dia.
 
 **Peças:**
-- **Painel:** Assistente › Mensagens automáticas (`assistente/automaticas`), Agenda › Espera (`agenda/espera`).
+- **Painel:** Assistente › Mensagens automáticas (`assistente/automaticas`), Agenda › Lista de espera (`agenda/espera`).
 - **Workflows:** 11 (Lembretes e fila de espera), 14 (Relacionamento).
 - **Banco:** `fila_espera`, `relacionamento_envios`, `clinica_ultimo_envio`; funções `rx_lembrete_falhou`,
   `rx_reservar_envio`, `rx_marcar_envio`.
@@ -511,7 +511,7 @@ visual novo").
 ## P19 · LGPD: exclusão, exportação e prazos
 
 **De ponta a ponta:**
-1. o titular pede e a clínica exclui o paciente (Pacientes › o paciente);
+1. o titular pede e a clínica exclui o paciente (Pacientes › (o paciente));
 2. o dono pede o cancelamento e a exclusão da conta pelo link de 24 horas (`conta-excluir.html`);
 3. o dono baixa os dados da clínica (Conta › Dados e contrato › Baixar meus dados);
 4. o 03, todo dia, apaga o que passou do prazo de guarda (5 anos do cadastro, conversas, registros, demonstrações).

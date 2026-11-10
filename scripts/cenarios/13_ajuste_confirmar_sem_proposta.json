@@ -1,0 +1,23 @@
+{
+  "_sobre": "Workflow 13 (DEC-209): confirmar_ajuste sem nenhuma proposta (a IA tentou gravar direto). Esperado: recusado; nada vai ao 24. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/13_ajustes_dados.sql)",
+  "inicio": "Ferramenta do assistente",
+  "itens": [
+    {
+      "acao": "confirmar_ajuste",
+      "dados": {},
+      "cliente_id": "CLI-PNL-A",
+      "sessao": "abababababababababababababababababababababababababababababababab",
+      "ip": "",
+      "nav": "",
+      "rodada": "rodada-bbbb-0002"
+    }
+  ],
+  "ate": "Devolver proposta recusada",
+  "_espera": [
+    "\"ok\":false",
+    "\"erro\":\"sem_proposta\""
+  ],
+  "_nao_espera": [
+    "HTTP simulado"
+  ]
+}

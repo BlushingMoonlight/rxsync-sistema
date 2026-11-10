@@ -1,0 +1,30 @@
+{
+  "_sobre": "Workflow 13 (DEC-209), campo DE FORA: o WhatsApp que recebe os avisos de urgência (leva o socorro para outro lugar) não muda pelo assistente. Esperado: recusado com o lugar no painel; nenhuma proposta e o número continua o mesmo. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/13_ajustes_dados.sql)",
+  "inicio": "Ferramenta do assistente",
+  "itens": [
+    {
+      "acao": "propor_ajuste",
+      "dados": {
+        "ajuste": "WhatsApp que recebe os avisos",
+        "valor": "(48) 97777-0000"
+      },
+      "cliente_id": "CLI-PNL-A",
+      "sessao": "abababababababababababababababababababababababababababababababab",
+      "ip": "",
+      "nav": "",
+      "rodada": "rodada-aaaa-0001"
+    }
+  ],
+  "ate": "Devolver ajuste",
+  "_espera": [
+    "\"ok\":false",
+    "\"erro\":\"fora\"",
+    "só muda pelo painel, por segurança",
+    "Assistente › Urgência e equipe",
+    "\"alerta\":\"48911112222\""
+  ],
+  "_nao_espera": [
+    "aberta:"
+  ],
+  "_depois_sql": "SELECT (SELECT whatsapp_alerta FROM cadastro WHERE cliente_id = 'CLI-PNL-A') AS alerta, (SELECT count(*) FROM assistente_propostas) AS propostas"
+}

@@ -1,0 +1,49 @@
+{
+  "_sobre": "Workflow 24 (DEC-209): mesmo com a sessão do DONO, um pedido que vem do assistente de gestão (origem assistente) não muda o que fica de fora: aqui, o e-mail da conta e, junto, um campo que entra. Esperado: recusado (\"só muda pelo painel, por segurança\") e nada gravado, nem o campo que entra. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "salvar",
+        "dados": {
+          "servicos": "Texto novo",
+          "email": "golpe@exemplo.test"
+        },
+        "origem": "assistente"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.9",
+        "user-agent": "Safari iPad",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "simular": {
+    "Notificar (alteração)": [
+      {
+        "ok": true
+      }
+    ],
+    "Notificar (ajuda com agenda)": [
+      {
+        "ok": true
+      }
+    ],
+    "Atualizar e-mail no Asaas": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":false",
+    "só muda pelo painel, por segurança",
+    "\"email\":\"dono@clinica-a.test\""
+  ],
+  "_depois_sql": "SELECT email, COALESCE(servicos, '') AS servicos FROM cadastro WHERE cliente_id = 'CLI-PNL-A'",
+  "_nao_espera": [
+    "golpe@exemplo.test\"}]",
+    "Texto novo\"}]"
+  ]
+}

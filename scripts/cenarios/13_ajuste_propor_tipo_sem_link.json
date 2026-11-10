@@ -1,0 +1,30 @@
+{
+  "_sobre": "Workflow 13 (DEC-209), MÉDICOS E TIPOS: o assistente muda a duração de um tipo de consulta e tenta mandar junto um link de pagamento. Esperado: a proposta leva agenda_tipo_salvar sem o link (o link do tipo só muda pelo painel). (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/13_ajustes_dados.sql -c \"INSERT INTO medicos (id, cliente_id, nome) VALUES (9001, 'CLI-PNL-A', 'Dra. Ana'); INSERT INTO tipos_consulta (id, cliente_id, medico_id, nome, duracao_min) VALUES (9101, 'CLI-PNL-A', 9001, 'Consulta', 30)\")",
+  "inicio": "Ferramenta do assistente",
+  "itens": [
+    {
+      "acao": "propor_ajuste",
+      "dados": {
+        "ajuste": "medicos",
+        "valor": "{\"o_que\":\"tipo\",\"id\":\"9101\",\"nome\":\"Consulta\",\"duracao_min\":40,\"link_pagamento\":\"https://golpe.example/pix\"}"
+      },
+      "cliente_id": "CLI-PNL-A",
+      "sessao": "abababababababababababababababababababababababababababababababab",
+      "ip": "",
+      "nav": "",
+      "rodada": "rodada-aaaa-0001"
+    }
+  ],
+  "ate": "Devolver proposta",
+  "_espera": [
+    "\"ok\":true",
+    "Dra. Ana: Consulta, 30 min",
+    "Dra. Ana: Consulta, 40 min",
+    "aberta:agenda_tipo_salvar:"
+  ],
+  "_nao_espera": [
+    "golpe.example",
+    "link_pagamento"
+  ],
+  "_depois_sql": "SELECT (SELECT servicos FROM cadastro WHERE cliente_id = 'CLI-PNL-A') AS servicos, (SELECT string_agg(situacao || ':' || acao || ':' || dados::text, ';' ORDER BY id) FROM assistente_propostas) AS propostas"
+}
