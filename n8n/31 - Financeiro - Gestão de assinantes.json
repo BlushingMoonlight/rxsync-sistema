@@ -2596,12 +2596,6 @@
       "name": "Ler a clínica (agora)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "credentials": {
-        "postgres": {
-          "id": "y4Xsufqpm5xfLr96",
-          "name": "Postgres RXSync"
-        }
-      },
       "position": [
         256,
         3200
@@ -2611,6 +2605,12 @@
         "query": "-- sql/093 (DEC-205 e DEC-206): a Central pediu agora (o 04 chama este workflow sem esperar). Só a linha da clínica, com o\n-- pedido junto: \"apagar\" (a clínica já está \"Excluir agora\") ou \"desconectar\" (encerrada hoje ou congelada).\nSELECT c.*, $2::text AS _pedido FROM cadastro c WHERE c.cliente_id = $1::text AND $2::text IN ('apagar', 'desconectar') ORDER BY c.row_number LIMIT 1;",
         "options": {
           "queryReplacement": "={{ [ String($json.cliente_id || ''), String($json.acao || '') ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
         }
       }
     },
@@ -2633,12 +2633,6 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "onError": "continueRegularOutput",
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
-        }
-      },
       "position": [
         1744,
         3200
@@ -2656,6 +2650,12 @@
             }
           },
           "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
         }
       }
     },
@@ -2700,12 +2700,6 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "onError": "continueRegularOutput",
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
-        }
-      },
       "position": [
         2192,
         3296
@@ -2731,6 +2725,12 @@
         "options": {
           "timeout": 15000
         }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
       }
     },
     {
@@ -2739,12 +2739,6 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "onError": "continueRegularOutput",
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
-        }
-      },
       "position": [
         1744,
         3408
@@ -2770,6 +2764,12 @@
         "options": {
           "timeout": 15000
         }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
       }
     },
     {
@@ -2777,12 +2777,6 @@
       "name": "Ler pacientes e agenda",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
-      "credentials": {
-        "postgres": {
-          "id": "y4Xsufqpm5xfLr96",
-          "name": "Postgres RXSync"
-        }
-      },
       "position": [
         624,
         2960
@@ -2792,6 +2786,12 @@
         "query": "-- sql/093 (DEC-206): a agenda e os pacientes em planilha (as colunas do \"Baixar meus dados\" do painel), só até o nó\n-- seguinte; o workflow não guarda execuções. Também com a clínica congelada.\nSELECT rx_dados_clinica_csv($1::text) AS dados;",
         "options": {
           "queryReplacement": "={{ [ String($json.cliente_id || '') ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
         }
       }
     }
