@@ -354,6 +354,13 @@ painel age como dono", saiu com a DEC-119: o 13 passa ao 24 a sessão de quem co
 - Desde o `sql/059` (N-03, DEC-134), o 03 apaga quem saiu da equipe 30 dias depois da remoção e o convite 7 dias depois de vencer (com sessões, lembranças e desafios); o `painel_registro` guarda só o número da pessoa.
 - Desde o PR 1 de 22/10/2026 (C-05, DEC-139), o "Salvar" recusa e-mail inválido e grava os telefones só com dígitos, como a Central.
 
+### Clínica congelada (10/11/2026, DEC-206)
+
+Com a clínica "Congelado" (pela Central), o painel fecha: a `rx_painel_aberto` recusa, a entrada com e-mail e senha não
+passa, a lembrança do aparelho diz "O painel desta conta está fechado" e as sessões acabam no próximo toque. O e-mail do
+congelamento avisa a clínica; ela pede os dados (conversas, agenda e pacientes) respondendo o e-mail, e a Central manda.
+Ao reativar, o painel abre de novo, e a clínica conecta o WhatsApp em Conta › WhatsApp da clínica.
+
 ## Decisões
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
@@ -387,3 +394,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-159](../decisoes.md#dec-159) · Link antigo do painel (`?t=`): excluído de vez num PR, sem desligar a chave antes
 - [DEC-170](../decisoes.md#dec-170) · Desmarcar "vista" e desfazer o cancelamento pelo painel, só com o horário livre e no futuro; nenhuma mensagem ao paciente
 - [DEC-171](../decisoes.md#dec-171) · "Atendendo só no teste" ao abrir o painel e "Precisam de você" em Hoje (pedido de pessoa e urgência), com prazo de 30 dias
+- [DEC-206](../decisoes.md#dec-206) · Congelar, renovar e reativar; a lista sem as que saíram; o cadastro numa folha só; conversas, agenda e pacientes por e-mail

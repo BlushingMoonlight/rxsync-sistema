@@ -1,0 +1,37 @@
+{
+  "_sobre": "Workflow 31 (sql/093, DEC-206): a Central congelou uma clínica e chamou o 31 na hora. Esperado: só o logout da instância (a instância fica para a clínica conectar de novo pelo painel), sem apagar nada; se a Evolution falhar, o aviso vai para Clientes.",
+  "inicio": "Decidir (agora)",
+  "itens": [
+    {
+      "cliente_id": "CLI-W",
+      "status": "Congelado",
+      "ativo": "NAO",
+      "nome_exibicao": "Clínica W",
+      "instancia_evolution": "clinica-w",
+      "_pedido": "desconectar"
+    }
+  ],
+  "seguir": true,
+  "simular": {
+    "Desconectar WhatsApp (agora)": [
+      {
+        "statusCode": 500
+      }
+    ],
+    "Notificar (desconectar falhou)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "Decidir (agora) → O que fazer? [saída 12] → Desconectar WhatsApp (agora) (simulado) → Desconectou? [saída 1] → Notificar (desconectar falhou)",
+    "WhatsApp não desconectou",
+    "(congelada)"
+  ],
+  "_nao_espera": [
+    "Apagar instância Evolution",
+    "Apagar agenda no Postgres"
+  ],
+  "mostrar_corpo_http": true
+}
