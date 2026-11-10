@@ -271,7 +271,7 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| `index.html` | 40 | Mini teste: 5 mensagens com uma agenda de exemplo; o lead vai para Vendas. |
+| `index.html` | 40 | Mini teste: 5 mensagens só na conversa (a agenda de exemplo fica no servidor, DEC-204); o lead vai para Vendas. |
 | `index.html` | 41 | Pedido de demonstração; vai para Vendas com link de WhatsApp. |
 | E-mail para a RXSync | Resend → 41 | Vai para Suporte. |
 | Painel sem senha | 29 `senha_pedir` | A clínica entra com e-mail, senha e código (DEC-097); quem ainda não tem senha toca em "Criar senha" e recebe o código no e-mail. O `reenviar` do 24 não é mais usado pela página (só manda as instruções para entrar, sem o token). |
@@ -328,3 +328,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-122](../decisoes.md#dec-122) · IA da agenda: só a própria consulta, as regras da grade no banco; SQL novo falha rápido (lock_timeout)
 - [DEC-123](../decisoes.md#dec-123) · Aviso à equipe que não saiu, uma retomada por mensagem, lembrete com 3 tentativas e a mesma regra do "parar"
 - [DEC-156](../decisoes.md#dec-156) · Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor
+- [DEC-204](../decisoes.md#dec-204) · O teste ao vivo da página inicial só com a conversa (a agenda de exemplo fica no servidor do 40)
