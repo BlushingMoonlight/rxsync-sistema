@@ -252,7 +252,7 @@ Todas pela `rx_central`. Chaves: telas → `tela_prospeccao`; números → `edit
 | `prosp_publico_renomear`, `prosp_publico_duplicar` | 1 | Trocar o nome; copiar (só os contatos selecionados, sem buscar). |
 | `prosp_publico_contato_marcar` | tirar = 1 (um toque); pôr de volta = 2 se um conjunto ativo usa o público | Um contato; quem está bloqueado para sempre não volta. |
 | `prosp_publico_buscar`, `prosp_publico_contatos_lote`, `prosp_publico_arquivar`, `prosp_creditos_teto_salvar` | 2 | Buscar de novo (só com `prosp_busca`); tirar ou pôr de volta em lote (ou todos); arquivar (recusado se um conjunto usa; desarquivar com NAO); teto geral do mês (0 a 20.000). |
-| `prosp_prompt_ver` | — (leitura) | "Ver prompt completo" (DEC-096) de uma campanha (e de um anúncio), com o rascunho da tela por cima: a parte editável e de onde ela vem (anúncio, campanha ou montado), o texto montado pelos campos ("Começar do texto atual"), as regras fixas travadas, o texto completo, o modelo da 2ª mensagem com marcas no lugar dos dados, o modelo e a memória. Sem dado de lead. |
+| `prosp_prompt_ver` | — (leitura) | A página Prompt da IA (DEC-096; desde o `sql/097`, DEC-211, um prompt por campanha, sem o prompt próprio do anúncio): a parte editável (o texto da campanha ou o montado pelos campos) com o rascunho da tela por cima, o texto montado ("Começar do texto montado"), as regras fixas travadas, o texto completo, o modelo da 2ª mensagem, o modelo e a memória. Com `versoes` = SIM, as versões do texto da campanha (para "Voltar a esta versão", que salva pela `prosp_campanha_salvar`). Sem dado de lead. |
 | `prosp_prompt_texto` | — (leitura) | O prompt que uma resposta da IA usou (pelo `prompt_id` da mensagem). |
 | `prosp_conversas` | — (leitura) | "Revisar conversas" (DEC-098): até 20 por página, com o resultado (`rx_prosp_resultado`) e as mensagens; filtros `resultado`, `campanha_id`, `conjunto_id`, `anuncio_id`, `prompt_id`, `dias`; devolve também as versões do prompt usadas e se as sugestões estão liberadas. Nunca o telefone. |
 | `prosp_simular` | 1 (chave `editar_prospeccao`; funciona com a IA desligada) | "Testar conversa" (DEC-096): contato de mentira (nome, nicho, cidade), a conversa de teste (até 15 mensagens do contato, 600 letras cada; a última é do contato) e o rascunho do prompt; até 100 respostas por dia (registro `prosp_simulacao`). Devolve o texto, a marca e se seria barrada (`diz_ser_pessoa` ou `preco`). |
@@ -269,7 +269,7 @@ Todas pela `rx_central`. Chaves: telas → `tela_prospeccao`; números → `edit
 | 3 mensagens por contato, 2 dias úteis, seg a sex fora dos feriados nacionais, 8h–18h no horário local (3.1) | `rx_prosp_travas` + `rx_prosp_validar` (frequência ≤ 3, follow-ups ≤ 2, janelas dentro de 8h–18h, só seg a sex) e `rx_prosp_na_janela` (feriado nacional) no envio; o público tem um fuso só e o conjunto só usa públicos do fuso dele, conferido de novo no envio (`sql/036`) |
 | 60 dias entre campanhas (3.1) | `outra_campanha_dias` ≥ 60 ao salvar; `prosp_abordados` conferido na busca e no envio (também no contato do público, `sql/036`) |
 | Nunca diz ser pessoa (3.1) | prompt com a regra fixa e `rx_prosp_diz_ser_pessoa` na resposta (barrada → Jean) |
-| Preços oficiais, sem desconto nem condição (regra fixa do prompt) | `rx_prosp_preco_fora` na resposta (barrada → Jean, `sql/041`, DEC-096); o texto da campanha e o prompt do anúncio não aceitam valor em reais (`rx_prosp_prompt_conferir`) |
+| Preços oficiais, sem desconto nem condição (regra fixa do prompt) | `rx_prosp_preco_fora` na resposta (barrada → Jean, `sql/041`, DEC-096); o texto da campanha não aceitam valor em reais (`rx_prosp_prompt_conferir`) |
 | Base de pacientes fora (3.1) | nenhuma função `rx_prosp_*`/`rx_central_prosp*` nem nó dos 50 a 54 cita tabela de pacientes (`verificar.mjs`) |
 | Clientes, quem pediu demonstração e órgãos públicos fora (3.1) | `rx_prosp_tel_excluido` (cadastro, com cada um dos números autorizados do `dono_whatsapp` e o telefone fixo no formato do lead de fixo desde o `sql/089`; pedidos de demonstração, mini teste) e `rx_prosp_orgao_publico` (lista fixa) |
 | Só saúde (Política v18, DEC-133) | `rx_prosp_fora_da_saude` (lista fixa: salão, barbearia, manicure, estúdio de beleza, tatuagem…) na busca, nos contatos guardados e no envio |
@@ -383,7 +383,8 @@ e depois o sinal de vida só no banco (a página mostra desde o `rxsync` #48, DE
   selecionados; os "para aprovar" entram tirados e precisam ser revistos na aba Públicos.
 
 17. **Texto livre do prompt pode contradizer as regras fixas** (DEC-096). As regras ficam sempre no fim do prompt e as
-    travas da resposta (diz ser pessoa, preço, links de fora, tamanho) continuam; o "Testar conversa" mostra o efeito antes.
+    travas da resposta (diz ser pessoa, preço, links de fora, tamanho) continuam; o "Testar conversa" mostra o efeito antes. Desde o `sql/097` (DEC-211), o prompt
+    é um por campanha (o prompt próprio do anúncio saiu).
 18. **"Testar conversa" gasta tokens** (até 100 respostas por dia) e o custo não entra na tela Custos: fica só no
     registro da Central (`prosp_simulacao`).
 19. **A trava de preço é por palavras** ("R$ …" e "… reais"). Valor escrito de outro jeito ("duzentos") passa; na

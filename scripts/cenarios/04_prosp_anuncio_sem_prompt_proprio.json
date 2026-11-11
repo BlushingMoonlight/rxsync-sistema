@@ -1,0 +1,34 @@
+{
+  "_sobre": "Workflow 04 · prospecção (sql/097, DEC-211) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql). O anúncio não tem mais prompt próprio: mesmo vindo da página, ele sai da configuração salva (vale o prompt da campanha).",
+  "_espera": [
+    "Salvo (versão",
+    "sem_prompt_proprio=true"
+  ],
+  "_nao_espera": [],
+  "_depois_sql": "SELECT 'sem_prompt_proprio=' || (NOT (config ? 'prompt_proprio'))::text AS x FROM prosp_versoes WHERE tipo = 'anuncio' AND objeto_id = 'AN-0901' ORDER BY versao DESC LIMIT 1",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "prosp_anuncio_salvar",
+        "dados": {
+          "id": "AN-0901",
+          "nome": "A · Teste",
+          "config": {
+            "abordagem": "Olá! Sou a assistente virtual da {marca}. Vi a {nome} no Google Maps: posso te contar como respondemos pacientes à noite?",
+            "prompt_proprio": "Você é a assistente virtual da RXSync e fala sempre do teste grátis de 7 dias antes de qualquer outra coisa."
+          },
+          "confirmacao": "CONFIRMAR"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true
+}
