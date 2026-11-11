@@ -328,11 +328,11 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 6.39 | Campanhas › Conjuntos › Anúncios | Criar, versões, duplicar, ligar (2/3), pausar (1), encerrar (3), apagar rascunho (2) | `prosp_*_salvar`, `prosp_ligar`, `prosp_encerrar`… | Jean | — | ⏸️ | DEC-070, DEC-078 |
 | 6.40 | Públicos | Busca, filtros, contatos (4 dígitos), tirar/pôr de volta, duplicar, arquivar, teto de créditos | `prosp_publico*`, `prosp_creditos_teto_salvar` | Jean | — | ⏸️ | DEC-088 |
 | 6.41 | Números de WhatsApp | Criar, QR só na tela, situação, teto, desconectar, webhook, apagar (3) | `prosp_numero_*` → 54 | Jean | — | ⏸️ | DEC-071 |
-| 6.42 | Leads | Filtros, aprovar, conversa, assumir, devolver, não contatar, exportar sem telefone | `prosp_lead*`, `prosp_exportar` | Jean | — | ⏸️ | DEC-079, DEC-132 |
+| 6.42 | Leads | Filtros, conversa, assumir, devolver, não contatar, exportar sem telefone | `prosp_lead*`, `prosp_exportar` | Jean | — | ⏸️ | DEC-079, DEC-132 |
 | 6.43 | Relatórios | 7/30/90 dias, margem de erro, vencedor, colunas salvas | `prosp_relatorio`, `prosp_relatorio_salvar` | Jean | — | ⏸️ | DEC-082 |
-| 6.44 | Buscas, Regras, Custos, Anotações | — | `prosp_buscas`, `prosp_regra_*`, `prosp_custos_salvar`, `prosp_anotar` | Jean | — | ⏸️ | DEC-082 |
+| 6.44 | Regras, Custos, Anotações (a página Buscas saiu, DEC-211) | — | `prosp_regra_*`, `prosp_custos_salvar`, `prosp_anotar` | Jean | — | ⏸️ | DEC-082 |
 | 6.45 | Ver prompt completo e Testar conversa | Simulador pelo 52, até 100 por dia | `prosp_prompt_ver`, `prosp_prompt_texto`, `prosp_simular` → 52 | Jean | — | ⏸️ | DEC-096 |
-| 6.46 | Revisar conversas e Sugerir melhorias | Sugestões pelo 53, até 20 por dia | `prosp_conversas`, `prosp_sugerir` → 53 | Jean | — | ⏸️ (`prosp_politica_sugestoes` só por SQL) | DEC-098 · #167 (J-27) |
+| 6.46 | Revisar conversas | As conversas respondidas, por resultado e versão do prompt ("Sugerir melhorias" saiu, DEC-211) | `prosp_conversas` | Jean | — | ⏸️ | DEC-098, DEC-211 |
 | 6.47 | Chaves do motor | Busca (2), IA (2), disparo (3, só com a Política e o balanceamento) | `ligar_chave` | Jean | — | ⏸️ (as três NAO) | DEC-072, DEC-083, DEC-084 |
 | 6.48 | Sinal de vida do 52 e do 53 | Cartão e "disparo parado" | `config.prosp_motor` | Jean | — | ✅ | DEC-087 |
 
@@ -399,7 +399,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 | 7.10 | 50 Busca de leads | SerpAPI, uma página por rodada, a cada 30 s; só saúde (sem salões, lista fixa); segue enquanto a SerpAPI tiver mais páginas (até 6) e o fixo pode entrar para conferir no WhatsApp (até 15 por número por dia; `sql/085`, DEC-189) | relógio · `rx_prosp_busca_*` | rotina | — | ⏸️ (sem `prosp_busca`, devolve vazio) | DEC-124, DEC-133 |
 | 7.11 | 51 Disparo | Uma mensagem por número por rodada; um envio por vez por lead (o incerto não se repete); só saúde | relógio (2 min) · `rx_prosp_lote` | rotina | — | ⏸️ (`prosp_disparo` NAO) | DEC-081, DEC-132, DEC-133 |
 | 7.12 | 52 Respostas e IA | Webhook da Evolution, SAIR (palavra solta ou frase; também depois do prazo), IA (descartada depois do SAIR), clique, simulador | `/prospeccao-whatsapp`, `/prospeccao-clique` | rotina | — | ⏸️ (`prosp_ia` NAO; só o SAIR) | DEC-075, DEC-096, DEC-132 |
-| 7.13 | 53 Rotinas e medição | Clientes, regras, classificação, foto do dia, prazos, sugestões | relógio (15 min, 3h40) | rotina | — | ✅ (roda vazio) | DEC-082, DEC-098, DEC-132 |
+| 7.13 | 53 Rotinas e medição | Clientes, regras, classificação, foto do dia, prazos (as sugestões saíram, DEC-211) | relógio (15 min, 3h40) | rotina | — | ✅ (roda vazio) | DEC-082, DEC-098, DEC-132 |
 | 7.14 | 54 Números de WhatsApp | Única com a chave geral da Evolution, só `prospec-` | sub-workflow do 04; relógio de 5 min | rotina | — | ✅ (vigia só com chave ligada) | DEC-071, DEC-084 |
 
 **Rotinas agendadas** (23 relógios; tabela de horários em "Comunicações")

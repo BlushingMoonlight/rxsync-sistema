@@ -530,7 +530,7 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
         'retomar', 'lembranca_usada', 'aparelho_esquecer', 'senha_reconfirmar',
         'cliente', 'dinheiro', 'uso', 'sistema', 'avisos', 'funil', 'sessoes', 'funil_completo', 'registro', 'chaves_api', 'agregados', 'cliente_sensivel',
         // Marketing › Prospecção (sql/031): telas de leitura
-        'prosp_inicio', 'prosp_objeto', 'prosp_historico', 'prosp_numeros', 'prosp_regras', 'prosp_leads', 'prosp_lead', 'prosp_relatorio', 'prosp_buscas']);
+        'prosp_inicio', 'prosp_objeto', 'prosp_historico', 'prosp_numeros', 'prosp_regras', 'prosp_leads', 'prosp_lead', 'prosp_relatorio']);
       // sql/035 em diante: as leituras da lista fixa rx_central_leituras (a mesma que o banco usa para recusar edição sem nível, DEC-085).
       for (const m of (corpo('rx_central_leituras').match(/ARRAY\[([\s\S]*?)\]/) || [])[1]?.matchAll(/'([a-z_]+)'/g) || []) SEM_NIVEL.add(m[1]);
       for (const a of diretas) if (!SEM_NIVEL.has(a) && !comNivel.has(a) && !viaIa.has(a) && !viaExtra.has(a)) erro(`${f}: a ação "${a}" muda algo, mas não tem nível de confirmação na rx_central_niveis (DEC-066)`);
@@ -554,15 +554,11 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       if (!/return \[\{ json: \{ simulacao_id: [^}]*\} \}\];\s*$/.test(montar) || /\$\('Porteiro'\)|dados/.test(montar)) erro(`${f}: para o 52 só pode ir o número do pedido de simulação (simulacao_id), nada da página`);
       if (/\.telegram\b|telegram\s*:/.test(no('Depois da simulação').parameters?.jsCode || '')) erro(`${f}: a resposta de teste da IA só vai para a página, nunca para o Telegram`);
     }
-    // Sugerir melhorias (sql/043, DEC-098): o 04 chama o 53 só com o número do pedido que o banco montou (com as conversas já
-    // limpas); a sugestão só vai para a página, nunca para o Telegram.
-    const sug = no('Chamar sugestões (53)');
-    if (sug.name) {
-      if ((sug.parameters?.workflowId || {}).cachedResultName !== '53 - Marketing - Rotinas e medição') erro(`${f}: o nó "Chamar sugestões (53)" só pode chamar o workflow 53`);
-      const montar = no('Montar pedido da sugestão').parameters?.jsCode || '';
-      if (!/return \[\{ json: \{ sugestao_id: [^}]*\} \}\];\s*$/.test(montar) || /\$\('Porteiro'\)|dados/.test(montar)) erro(`${f}: para o 53 só pode ir o número do pedido de sugestão (sugestao_id), nada da página`);
-      if (/\.telegram\b|telegram\s*:/.test(no('Depois da sugestão').parameters?.jsCode || '')) erro(`${f}: a sugestão da IA só vai para a página, nunca para o Telegram`);
-    }
+    // Sem o "Sugerir melhorias" (DEC-211, sql/095): nenhum nó do 04 chama o 53, e o Porteiro não aceita mais o prosp_sugerir,
+    // o aprovar e a página Buscas.
+    if (w.nodes.some(n => /sugest/i.test(n.name))) erro(`${f}: o "Sugerir melhorias" saiu (DEC-211); nenhum nó de sugestão no 04`);
+    for (const a of ['prosp_sugerir', 'prosp_lead_aprovar', 'prosp_leads_aprovar_todos', 'prosp_buscar_agora', 'prosp_buscas'])
+      if (diretas.has(a)) erro(`${f}: a ação ${a} saiu (DEC-211) e não pode voltar ao Porteiro`);
     if (w.nodes.some(n => /\.totp$/i.test(n.type))) erro(`${f}: o 04 não usa mais nó TOTP (DEC-062)`);
     // Entrada pelo e-mail (DEC-186): o "Tem código?" leva ao "Mandar código por e-mail" (Resend), que manda só para o
     // e-mail que o banco devolveu (o de cadastro da Central, rx_central_codigo_email), nunca para um vindo da página; o
@@ -854,17 +850,13 @@ if (base) {
 // Entrada do painel (DEC-097): nenhum e-mail montado pelo banco leva o token do painel (última versão das funções que mandam e-mail).
 for (const nome of ['rx_central_cliente', 'rx_painel_preparar', 'rx_painel'])
   if (/autoedicao\.html\?t=/.test(ultimaFuncao(nome))) erro(`sql/: a última ${nome} ainda monta o link autoedicao.html?t= (a entrada é com e-mail e senha, DEC-097)`);
-// Sugerir melhorias (DEC-098, Política v13, seção 3.1): só com a chave prosp_politica_sugestoes; para a IA vão só o texto
-// limpo (rx_prosp_texto_sem_dados) e o resultado de cada conversa, nunca o nome, o telefone, o código, o nicho ou a cidade do
-// contato; e a tela "Revisar conversas" nunca devolve o telefone.
+// Revisar conversas (DEC-098) nunca devolve o telefone. O "Sugerir melhorias" saiu (DEC-211, sql/095): a última versão não
+// pode voltar a montar pedido à IA nem a usar a tabela dos pedidos.
 {
   const t = ultimaFuncao('rx_central_prosp_conversas');
   if (t) {
-    const sugerir = t.slice(t.indexOf('-- prosp_sugerir'));
-    if (!/rx_central_cfg\('prosp_politica_sugestoes'\) <> 'SIM'/.test(sugerir)) erro('sql/: "Sugerir melhorias" precisa conferir a chave prosp_politica_sugestoes (DEC-098)');
-    if (!/rx_prosp_texto_sem_dados\(m\.texto, l\.nome\)/.test(sugerir) || /\bl\.(telefone|nome\s*\|\||cidade|nicho|id\s*\|\||jid)\b/.test(sugerir.replace(/rx_prosp_texto_sem_dados\(m\.texto, l\.nome\)/g, '')))
-      erro('sql/: o pedido de "Sugerir melhorias" só leva o texto limpo e o resultado das conversas (sem nome, telefone, código, nicho ou cidade do contato; DEC-098)');
-    if (/telefone|\bjid\b/.test(t.slice(0, t.indexOf('-- prosp_sugerir')))) erro('sql/: "Revisar conversas" nunca devolve o telefone (DEC-098)');
+    if (/telefone|\bjid\b/.test(t)) erro('sql/: "Revisar conversas" nunca devolve o telefone (DEC-098)');
+    if (/prosp_sugest|prosp_sugerir|prosp_politica_sugestoes/.test(t)) erro('sql/: o "Sugerir melhorias" saiu (DEC-211); a rx_central_prosp_conversas não o trata mais');
   }
 }
 // Agenda por médico (DEC-103): o modo médicos só liga com o botão func_medicos.

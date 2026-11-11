@@ -25,7 +25,7 @@ INSERT INTO prosp_leads (id, campanha_id, conjunto_id, anuncio_id, anuncio_versa
    '2026-10-14 09:00-03', '2026-10-12 09:40-03', NULL, '2026-10-12 09:40-03', '2026-10-09 09:00-03', '2027-01-10'),
   ('PX-EEEEE', 'CMP-0901', 'CJ-0901', 'AN-0901', 1, 1, 'Orto Mais', '5541999990004', '5541999990004@s.whatsapp.net', 'Curitiba', 'Portão', 'dentista', 4.9, 200, 'Ortodontista', 90, 'respondeu', 1,
    NULL, '2026-10-13 10:00-03', '2026-10-13 10:20-03', '2026-10-13 10:20-03', '2026-10-09 09:00-03', '2027-04-11'),
-  ('PX-FFFFF', 'CMP-0901', 'CJ-0901', NULL, NULL, 1, 'Clínica Revisar', '5541999990005', '', 'Curitiba', '', 'dentista', 4.1, 15, 'Dentista', 55, 'para_aprovar', 0, NULL, NULL, NULL, NULL, '2026-10-13 09:00-03', '2027-01-11'),
+  ('PX-FFFFF', 'CMP-0901', 'CJ-0901', NULL, NULL, 1, 'Clínica Revisar', '5541999990005', '', 'Curitiba', '', 'dentista', 4.1, 15, 'Dentista', 55, 'descartado', 0, NULL, NULL, NULL, NULL, '2026-10-13 09:00-03', '2027-01-11'),
   ('PX-GGGGG', 'CMP-0901', 'CJ-0901', NULL, NULL, 1, 'Já é Cliente', '5541999990009', '', 'Curitiba', '', 'dentista', 4.7, 90, 'Dentista', 95, 'na_fila', 0, NULL, NULL, NULL, NULL, '2026-10-13 09:00-03', '2027-01-11');
 INSERT INTO prosp_mensagens (lead_id, campanha_id, conjunto_id, anuncio_id, anuncio_versao, numero_id, direcao, autor, dia, hora, nicho, cidade, texto, situacao, evolution_id, criada_em) VALUES
   ('PX-DDDDD', 'CMP-0901', 'CJ-0901', 'AN-0902', 1, 1, 'saiu', 'disparo', '2026-10-12', 9, 'dentista', 'Curitiba', 'Olá, Dente Feliz! ...', 'enviada', 'EVO-D1', '2026-10-12 09:40-03'),

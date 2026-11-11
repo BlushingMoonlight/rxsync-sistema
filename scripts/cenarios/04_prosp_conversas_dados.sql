@@ -1,7 +1,7 @@
--- Dados dos cenários de "Revisar conversas" e "Sugerir melhorias" (DEC-098, sql/043), em cima do 50_motor_dados.sql:
--- três conversas encerradas da CMP-0901 (recusou, saiu e parou há 10 dias), com o nome do negócio, telefone, e-mail, link e
--- o código do contato escritos no meio, para conferir a limpeza. As datas contam do relógio dos cenários da prospecção
--- (rx.agora = 14/10/2026 10h30, fixado no 50_motor_dados.sql).
+-- Dados dos cenários de "Revisar conversas" (DEC-098, sql/043), em cima do 50_motor_dados.sql: três conversas encerradas da
+-- CMP-0901 (recusou, saiu e parou há 10 dias), com o nome do negócio, telefone, e-mail, link e o código do contato escritos no
+-- meio. Antes chamado 53_sugestoes_dados.sql (o "Sugerir melhorias" saiu no sql/095, DEC-211). As datas contam do relógio
+-- dos cenários da prospecção (rx.agora = 14/10/2026 10h30, fixado no 50_motor_dados.sql).
 INSERT INTO prosp_leads (id, campanha_id, conjunto_id, anuncio_id, anuncio_versao, numero_id, nome, telefone, jid, cidade, bairro, nicho, nota, avaliacoes, categoria, pontos,
                          situacao, mensagens_enviadas, enviada_em, respondeu_em, recusou_em, saiu_em, ultimo_contato_em, criado_em, apagar_em) VALUES
   ('PX-RRRRR', 'CMP-0901', 'CJ-0901', 'AN-0901', 1, 1, 'Clínica Recusa Bela', '5541999990011', '', 'Curitiba', '', 'dentista', 4.5, 50, 'Dentista', 70, 'recusou', 1,

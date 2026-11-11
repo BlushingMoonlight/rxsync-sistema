@@ -98,5 +98,5 @@ as DEC-157 a DEC-169.
     só sai quando o Jean ligar pela Central. Esta análise continua pendente.
    **Decidido sem advogado em 26/10/2026; rever com um advogado no futuro (DEC-167):** o legítimo interesse fica decidido, com a RXSync mandando a primeira mensagem (DEC-163) e as travas como foram
    construídas. A revisão de 27/10/2026 do [balanceamento](prospeccao-balanceamento.md) diz o que falta. Nenhuma chave
-   é ligada: quem liga é o Jean, pela Central. A assinatura da revisão de 18/10 (J-27) e a chave do "Sugerir
-   melhorias" continuam com ele.
+   é ligada: quem liga é o Jean, pela Central. A revisão de 18/10 (J-27) era só do "Sugerir
+   melhorias", que saiu em 11/11/2026 sem nunca ter sido ligado (DEC-211).

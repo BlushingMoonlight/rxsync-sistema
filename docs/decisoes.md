@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-211**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-212**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -184,7 +184,7 @@ correspondente.
 | [DEC-079](#dec-079) | Prospecção: exportar sem telefone; avisos só com códigos, na categoria vendas | vigente | — |
 | [DEC-080](#dec-080) | Sub-workflow fica publicado; o 54 publicado com o relógio desativado | vigente (a parte do relógio, substituída por DEC-084) | — |
 | [DEC-081](#dec-081) | Disparo da prospecção: uma mensagem por número por rodada, sorteio do anúncio em partes iguais, token confirmado no envio | vigente | — |
-| [DEC-082](#dec-082) | Medição da prospecção: foto do dia, relatório com margem de erro, vencedor por teste e atribuição | vigente | — |
+| [DEC-082](#dec-082) | Medição da prospecção: foto do dia, relatório com margem de erro, vencedor por teste e atribuição | vigente (em parte: DEC-211) | — |
 | [DEC-083](#dec-083) | Política v10 publicada e balanceamento assinado: cada promessa vira trava no banco, escopo amplo, chaves liberadas e disparo desligado | vigente (o escopo amplo, substituído pela DEC-133) | — |
 | [DEC-084](#dec-084) | Prospecção ligada: workflows 50 a 54 publicados e o relógio do 54 religado, com as chaves desligadas e sem chamada de fora | vigente | — |
 | [DEC-085](#dec-085) | Central: ação de edição sem nível é recusada | vigente | — |
@@ -193,8 +193,8 @@ correspondente.
 | [DEC-088](#dec-088) | Públicos na prospecção: a busca e os contatos saem do conjunto, como no Meta Ads | vigente (completada pela DEC-124) | — |
 | [DEC-089](#dec-089) | Demonstração: Pacote V1 pós-reunião na página do escopo, sem mudar o escopo | vigente | — |
 | [DEC-090](#dec-090) | Demonstração do Dr. André: nome AG Melhor Versão e identidade visual dele | vigente | — |
-| [DEC-096](#dec-096) | Prompt da prospecção inteiro: ver, editar o texto da campanha, testar a conversa e trava de preço | vigente (completada pelas DEC-098 e DEC-110) | — |
-| [DEC-098](#dec-098) | Revisar conversas e "Sugerir melhorias" da prospecção, com a chave travada até o balanceamento assinado | vigente | — |
+| [DEC-096](#dec-096) | Prompt da prospecção inteiro: ver, editar o texto da campanha, testar a conversa e trava de preço | vigente (completada pelas DEC-098 e DEC-110; em parte: DEC-211) | — |
+| [DEC-098](#dec-098) | Revisar conversas e "Sugerir melhorias" da prospecção, com a chave travada até o balanceamento assinado | vigente (em parte: DEC-211) | — |
 | [DEC-110](#dec-110) | Prompt da prospecção com a implantação de R$ 999 e a regra do teste grátis | vigente | — |
 | [DEC-124](#dec-124) | Busca de leads a cada 30 segundos, uma rodada por vez e no máximo 1 alerta por hora com o banco fora | vigente | — |
 | [DEC-125](#dec-125) | Demonstração por link: uma demonstração genérica com o nome da clínica, o uso registrado e o Telegram com a clínica | vigente (visual pela DEC-156) | — |
@@ -226,9 +226,9 @@ correspondente.
 | [DEC-186](#dec-186) | Entrada da Central pelo código no e-mail de cadastro (workflow 04, "Mandar código por e-mail"); o app autenticador sai; trava do e-mail no `sql/083`; substitui a DEC-180 | vigente | #225 |
 | [DEC-187](#dec-187) | Depois da auditoria de fluxo e design: "Precisa de você" em tudo o que se vê; o painel fica em 400 KB e a FAQ vai para um arquivo à parte; "Cobrar a Implantação completa" sai do plano; o workflow 02 passa a se chamar "02 - Sistema - Avisos" | vigente | auditoria de 01/11/2026 |
 | [DEC-188](#dec-188) | Pix fora do Asaas: `cobranca_inicio` (primeiro vencimento combinado), `implantacao_paga_em`, `asaas_sem_avisos` no 30; a clínica da Dra. Regina Biasoli; a receita mensal conta quem já pagou em implantação (muda a DEC-146) | vigente | — |
-| [DEC-189](#dec-189) | Busca de públicos: paginação pela SerpAPI (`serpapi_pagination.next`), telefone fixo conferido no WhatsApp (até 15 por número por dia) e o modelo "Médicos" | vigente | — |
+| [DEC-189](#dec-189) | Busca de públicos: paginação pela SerpAPI (`serpapi_pagination.next`), telefone fixo conferido no WhatsApp (até 15 por número por dia) e o modelo "Médicos" | vigente (em parte: DEC-211) | — |
 | [DEC-190](#dec-190) | Excluir a clínica pela Central (de teste: na hora; de verdade: encerra hoje e os dados saem em 15 dias), marcar como teste só quem nunca pagou, o e-mail de entrada do dono e a origem da campanha | vigente | — |
-| [DEC-191](#dec-191) | A árvore nova da Central (Vendas; barras do iPad e do celular), o tour do painel por tarefa, a demonstração com a faixa branca, o Consent Mode básico, os eventos recomendados (sign_up principal) e a página do anúncio com noindex | vigente | — |
+| [DEC-191](#dec-191) | A árvore nova da Central (Vendas; barras do iPad e do celular), o tour do painel por tarefa, a demonstração com a faixa branca, o Consent Mode básico, os eventos recomendados (sign_up principal) e a página do anúncio com noindex | vigente (em parte: DEC-211) | — |
 | [DEC-192](#dec-192) | O método de produto obrigatório (docs/front/metodo.md): primeiro o fluxo, depois o design; o PR mostra a árvore e os toques; o que a máquina confere | vigente | — |
 | [DEC-193](#dec-193) | O assistente da Central não propõe as ações da DEC-190 (excluir clínica, marcar como teste, e-mail de entrada e modalidade): só pela tela | vigente | — |
 | [DEC-194](#dec-194) | O aviso interno "Aviso NÃO chegou à clínica" sem o nome, o telefone e o motivo do paciente | vigente | — |
@@ -248,6 +248,7 @@ correspondente.
 | [DEC-208](#dec-208) | Revisão completa dos caminhos (#219): a lista gravada guarda os botões de cada tela e o nome de botão entre aspas é conferido; o mapa, a LGPD, o README, o CLAUDE.md e a descrição do PR entram na conferência; os documentos históricos ganham a marca "caminhos-antigos" | vigente | — |
 | [DEC-209](#dec-209) | O assistente de gestão muda os ajustes do painel com proposta (antes e depois, 10 minutos) e confirmação posterior; a gravação pelo workflow 24; uma lista só do que entra e do que fica de fora | vigente | — |
 | [DEC-210](#dec-210) | GEO: os robôs de busca e de treino pelo nome no `robots.txt` (Bytespider barrado) e as páginas de uso fora; o `lastmod` do sitemap conferido; uma oferta por preço nos dados estruturados; as 4 perguntas diretas nas Dúvidas; um PR por guia; sem `llms.txt` | vigente | — |
+| [DEC-211](#dec-211) | A prospecção mais simples: sai o que não funciona, o raro sai da tela e fica no banco, um prompt por campanha, a campanha em 5 passos com "Ligar a campanha" e a Prospecção sem abas, com "Retomar" | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -1981,7 +1982,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     `prosp_ia` ligada (gasta tokens).
 - **Por quê:** item E do Jean (medição completa): saber o que funciona sem se enganar com amostra pequena.
 - **Descartado:** taxa sem margem de erro; vencedor pela taxa simples; guardar a conversa para a medição.
-- **Situação:** vigente. No PR 2 (`sql/032`, workflows 52 e 53); as telas no PR 3.
+- **Situação:** vigente, substituída em parte pela DEC-211 (o vencedor e o relatório detalhado saem da tela e ficam no banco). No PR 2 (`sql/032`, workflows 52 e 53); as telas no PR 3.
 - **Código antigo:** —
 - **Origem:** plano v2 (item E) e pedido do Jean para o PR 2.
 - **Mapa:** [marketing](mapa/marketing.md), [banco](mapa/banco.md)
@@ -2198,7 +2199,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   antes de existir conversa real.
 - **Descartado:** editar as regras fixas pela Central (são promessas da Política v10); um simulador com montagem própria
   (poderia divergir da resposta de verdade); nível 3 para mudar o texto da campanha ativa.
-- **Situação:** vigente (completada pela DEC-098, "Sugerir melhorias", e pela DEC-110, a implantação no prompt). Completa a DEC-075 (prompt do banco versionado). A IA analista ("Sugerir melhorias", a fase 2
+- **Situação:** vigente, substituída em parte pela DEC-211 (sai o prompt próprio do anúncio; ver e testar o prompt ficam na página Prompt da IA) (completada pela DEC-098, "Sugerir melhorias", e pela DEC-110, a implantação no prompt). Completa a DEC-075 (prompt do banco versionado). A IA analista ("Sugerir melhorias", a fase 2
   da DEC-076) vem no Lote C, com a Política nova.
 - **Código antigo:** —
 - **Origem:** plano de login revisado pelo Claude do chat e aprovado pelo Jean, 17/10/2026 (Tarefa 3, itens a, b e c;
@@ -2236,7 +2237,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Descartado:** guardar as sugestões (o balanceamento diz que só se guarda o que o Jean aprova); aplicar a sugestão
   direto, sem passar pelo editor; mandar o nicho e a cidade (não melhoram a sugestão e ajudariam a identificar o negócio);
   ligar já, antes da revisão assinada; revisão jurídica (o Jean dispensou, resposta 12 do plano).
-- **Situação:** vigente. Completa a DEC-076 (a "IA analista" da fase 2, agora sob demanda) e a DEC-096.
+- **Situação:** vigente, substituída em parte pela DEC-211 (o "Sugerir melhorias" sai). Completa a DEC-076 (a "IA analista" da fase 2, agora sob demanda) e a DEC-096.
 - **Código antigo:** —
 - **Origem:** plano de login revisado pelo Claude do chat e aprovado pelo Jean, 17/10/2026 (Tarefa 3d; resposta 12), e o
   Lote C, 18/10/2026.
@@ -4602,7 +4603,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     zoom (o zoom fica em "Avançado", só com coordenadas).
 - **Por quê:** decisão do Jean (01/11/2026, pedidos do Jean, PJ-13, PJ-15 e PJ-16): a busca achava só 15 a 18 médicos.
 - **Descartado:** aceitar o fixo sem conferir (mensagem para número sem WhatsApp); conferir sem limite (risco de banimento).
-- **Situação:** vigente.
+- **Situação:** vigente, substituída em parte pela DEC-211 ("Créditos por busca" sai).
 - **Código antigo:** —
 - **Origem:** [auditoria dos pedidos do Jean](auditorias/2026-11-01-pedidos-do-jean.md).
 - **Mapa:** [marketing](mapa/marketing.md)
@@ -4682,7 +4683,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Por quê:** decisões do Jean de 01/11/2026 (revisão do relatório dos pedidos, PJ-02 a PJ-44).
 - **Descartado:** Consent Mode avançado (manda sinais de quem recusou); liberar o `ad_personalization` (remarketing e anúncio personalizado, contra a Política); a tag do Google Ads no
   site (a importação dos eventos-chave do GA4 basta e não muda a CSP); verificação por DNS.
-- **Situação:** vigente.
+- **Situação:** vigente, substituída em parte pela DEC-211 (a Prospecção perde as abas e o "Mais").
 - **Código antigo:** —
 - **Origem:** [auditoria dos pedidos do Jean](auditorias/2026-11-01-pedidos-do-jean.md).
 - **Mapa:** [central](mapa/central.md), [painel novo](mapa/painel-novo.md), [site](mapa/site.md), [marketing](mapa/marketing.md)
@@ -5263,6 +5264,53 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** plano de 10/11/2026, aprovado pelo Jean (grupo D, itens 10 e 11).
 - **Mapa:** [site](mapa/site.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-211
+**A prospecção mais simples (E1 a E5)**
+- **Data:** 11/11/2026.
+- **Decisão** (`sql/095` a `sql/099`; workflows 04, 53 e 06; `rxsync`: `central/fonte/08_prospeccao.js`):
+  - **sai de verdade** (tela, ações, SQL, nós, cenários e docs):
+    - o "Aprovar", o "Descartar", o "Aprovar todos" e o filtro "Para aprovar" (`prosp_lead_aprovar`,
+      `prosp_leads_aprovar_todos`): desde o `sql/036` nenhum lead nascia "para aprovar". Os que restassem viram
+      "descartado", e a situação sai da regra de `prosp_leads`;
+    - os créditos do mês da campanha e os créditos por busca (sem efeito desde o `sql/036` e o `sql/085`);
+    - o "Sugerir melhorias" (a ação, a chave `prosp_politica_sugestoes`, a tabela `prosp_sugestoes_pedidos`, o caminho
+      no 53 e os 4 nós do 04), que nunca foi ligado;
+    - a página Buscas e o "Buscar agora": buscar fica no público; o teto geral fica em Públicos;
+  - **sai da tela e fica no banco, com o padrão valendo:** o teste A/B (sorteio, vencedor, objetivo, atribuição,
+    aprendizado: a campanha antiga com duas mensagens aparece só para leitura e continua sorteando); os relatórios
+    detalhados, "Anotar" e Custos (o preço da OpenAI passa a ser preenchido em Métricas, no cartão "Custo de IA"); as
+    regras próprias, que ficam **desligadas** (`sql/096`), com as 4 fixas só para leitura no fim de Números. Fica um
+    relatório simples: enviadas, responderam, positivas, cadastros, onde as conversas pararam e as objeções;
+  - **continua:** a classificação das conversas (53); a Política e o teste de balanceamento não mudam (a frase da
+    Política v22 sobre a análise das conversas é um "pode" e fica sem uso);
+  - **no "Avançado" da campanha (fechado):** mais públicos e conjuntos, os filtros finos do público e "Exportar planilha".
+    Os avisos por campanha ficam com o padrão, fora da tela;
+  - **um prompt por campanha, num lugar só** (Prospecção › Prompt da IA): o texto, as regras fixas travadas, "Testar
+    conversa" em folha, as versões com "Voltar a esta versão" e as conversas de cada versão. O prompt próprio do anúncio
+    sai (`sql/097`, que para se algum anúncio não encerrado tiver um);
+  - **a campanha em 5 passos** (molde F): quem recebe, a mensagem, o que a IA conta, número e horário, confira e ligar.
+    "Ligar a campanha" (`prosp_ligar_tudo`, nível 3 com a senha recente) liga numa confirmação só a campanha, os
+    conjuntos, as mensagens, o número e as chaves de busca, IA e disparo que faltarem, com as mesmas travas do
+    `ligar_chave` (o disparo só com a Política v10 e o balanceamento). O número continua nascendo pausado. As duas ações
+    novas (`prosp_campanha_nova` e `prosp_ligar_tudo`) ficam fora do assistente da Central;
+  - **a Prospecção sem abas** (molde A): o estado numa linha, "Retomar" quando parada, "Para começar" com as 3 chaves das
+    telas, "Precisa de você", as campanhas, os números da semana e as linhas para Leads, Números, Prompt da IA e Públicos.
+    Leads junta Leads e Conversas (o nome "Leads" fica, porque os avisos do banco citam "Prospecção › Leads");
+  - **exceção ao molde E registrada aqui:** o Prompt da IA salva com o botão "Salvar a versão nova" (como a grade de
+    horários), porque cada versão é imutável (DEC-070). Os filtros finos do público ficam fechados para a página não
+    passar de 2 telas; as regras fixas ficam no fim de Números (não há molde de página só de leitura).
+- **A segurança não muda:** SAIR, "não contatar", janelas, tetos, barreiras de pessoa e de preço, aquecimento e os 60 dias
+  entre campanhas; os workflows 50, 51, 52 e 54 não mudam.
+- **Por quê:** pedido do Jean: usar a prospecção depois de meses parada sem manual e sem pedir explicação a uma IA.
+- **Descartado:** renomear Leads para "Conversas" (exigiria copiar a `rx_prosp_lote`, o coração do disparo); o número
+  ligar sozinho ao conectar; manter as regras próprias ligadas fora da tela.
+- **Substitui em parte:** DEC-082 (o vencedor e o relatório na tela), DEC-096 (o prompt próprio do anúncio e o lugar do
+  "Testar conversa"), DEC-098 (o "Sugerir melhorias"), DEC-189 (os créditos por busca) e DEC-191 (as abas da Prospecção).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** plano de 11/11/2026, aprovado pelo Jean.
+- **Mapa:** [marketing](mapa/marketing.md), [central](mapa/central.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
 
 ---
 

@@ -91,6 +91,8 @@ Assinado: **Jean Duarte Cavalheiro** (encarregado), 15/10/2026.
   "público" que o conjunto escolhe, em vez de dentro do conjunto. Os dados coletados, a fonte (Google Maps pelo SerpApi),
   o canal (WhatsApp), os prazos (90 dias para quem nunca recebeu mensagem, contados da primeira vez que foi encontrado) e
   as salvaguardas são os mesmos; no envio, tudo continua conferido de novo. Não muda a conclusão; sem assinatura nova.
+- 11/11/2026 (DEC-211, `sql/095`): **o "Sugerir melhorias" saiu** sem nunca ter sido ligado; a revisão de 18/10/2026
+  abaixo fica só como histórico. A classificação das conversas continua igual. Nada mais muda nesta página.
 - 18/10/2026 (DEC-098, `sql/043`): **fase 2, a IA analista sob demanda ("Sugerir melhorias")**. Revisão pedida pelo
   próprio texto (seção 4, "fase 2"). O que muda e por que a conclusão continua a mesma:
   - **finalidade:** a mesma do item 1(d) e (e), "medir e melhorar a abordagem". A IA lê um conjunto de conversas
@@ -147,8 +149,8 @@ Assinado: **Jean Duarte Cavalheiro** (encarregado), 15/10/2026.
        teste já trata tudo como dado pessoal. Fica aceito;
     4. **relatório de impacto (RIPD):** a ANPD pode pedir no legítimo interesse (art. 10, § 3º). Esta página e o registro
        das operações (`controladora.md`) são a base; se for pedido, monta-se a partir deles (ponto jurídico 1);
-    5. **a revisão de 18/10/2026 (fase 2, "Sugerir melhorias") continua sem assinatura** (J-27 na #167); a chave
-       `prosp_politica_sugestoes` continua em NAO até o Jean assinar.
+    5. **a revisão de 18/10/2026 (fase 2, "Sugerir melhorias") não precisa mais de assinatura:** o "Sugerir melhorias"
+       saiu em 11/11/2026 (DEC-211, `sql/095`) sem nunca ter sido ligado.
   - **conclusão:** não muda. O interesse é legítimo e não prevalecem os direitos do titular, com as salvaguardas acima.
     Decidido sem advogado em 26/10/2026 (DEC-167); rever com um advogado no futuro. Próxima revisão: até 15/10/2027 ou
     quando a prospecção mudar (o primeiro dia em que o Jean ligar o disparo é um bom momento para reler esta página).

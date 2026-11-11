@@ -38,7 +38,7 @@ flowchart LR
     T6[(Sistema e site<br/>5 tabelas)]
     T9[(Entrada do painel<br/>5 tabelas painel_*)]
     T7[(Central RXSync<br/>17 tabelas)]
-    T8[(Prospecção<br/>28 tabelas prosp_*)]
+    T8[(Prospecção<br/>27 tabelas prosp_*)]
     T10[(Demonstrações<br/>5 tabelas demonstrac*)]
   end
   MK --> T8
@@ -252,7 +252,6 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `central_lembrancas` | Aparelhos lembrados da Central (DEC-109): só o SHA-256 da lembrança atual e da anterior (folga de 24 horas), o tipo e o nome do aparelho, o último IP e aparelho, quando a senha foi digitada e os prazos | 048 | 04 (`rx_central_lembrar`, `rx_central_retomar`, `rx_central`) | 04 (`rx_central_retomar`, `rx_central_aparelhos_lista`, `rx_central_senha_recente`) | 30 dias depois de vencer (30 dias sem uso ou 90 no máximo) ou ser esquecido (03) |
 | `central_aparelhos` | Aparelhos com Face ID na Central (DEC-095, substituída pela DEC-109): **sem uso desde o `sql/048`**, todos desativados | 041 | — | — | 30 dias depois de desativado (03) |
 | `prosp_simulacoes` | Pedidos do "Testar conversa" da prospecção (DEC-096): só o pedido à OpenAI montado no banco, sem lead | 041 | 04 (`rx_central_prosp_prompt`) | 52 (`rx_prosp_simulacao_pegar`, `rx_prosp_simulacao_resultado`, que apaga) | quando o 52 responde, ou 1 hora (03) |
-| `prosp_sugestoes_pedidos` | Pedidos de "Sugerir melhorias" (DEC-098): só o pedido à OpenAI, com as conversas já limpas (sem nome, telefone, código, nicho ou cidade do contato) e a contagem | 043 | 04 (`rx_central_prosp_conversas`) | 53 (`rx_prosp_sugestao_pegar`, `rx_prosp_sugestao_resultado`) | quando o 53 responde, ou 1 hora (no pedido seguinte) |
 | `painel_reenvios` | Pedidos do "reenviar o link do painel" (IP, clínica, se o e-mail saiu), para os limites (DEC-094) | 040 | 24 (`rx_painel_reenvio`) | 24 (`rx_painel_reenvio`) | 2 dias (a própria função e, desde o `sql/059`, o 03 todo dia) |
 | `painel_usuarios` | Quem entra no painel (DEC-097): clínica, e-mail de entrada, papel (dono ou, desde o `sql/051`, equipe, DEC-115), quem convidou, bcrypt da senha e quando ela foi criada | 042 (+ 051) | 29 (`rx_painel_dono`, `rx_painel`, `rx_painel_equipe_convidar`, `rx_painel_equipe_remover`) | 29; `rx_painel_token` (12, 13, 23, 24, 32) | 03 e 29 (`rx_painel_limpar`): quando a clínica tem os dados apagados; desde o `sql/059` (N-03, DEC-134), quem sai da equipe 30 dias depois e o convite vencido 7 dias depois de vencer |
 | `painel_desafios` | Códigos de entrada e de senha: resumo do desafio, bcrypt do código, prazo de 10 minutos, tentativas | 042 | 29 | 29 | 1 dia depois de vencer (03 e 29) |
@@ -471,7 +470,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `rx_central_lembrar`, `rx_central_retomar`, `rx_central_aparelhos_lista`, `rx_central_aparelhos_desativar`, `rx_central_senha_recente` | Aparelho lembrado da Central (DEC-109): lembrar depois da senha + código, entrar pela lembrança (gira a cada uso, folga, cópia, prazos), lista e esquecer, senha das últimas 12 horas para o nível 3 | 048 (as três últimas copiadas do 041) | 04 (pela `rx_central`) |
 | `rx_central_faceid_desafio`, `rx_central_faceid_gastar`, `rx_central_aparelho_chave`, `rx_central_faceid_rp`, `rx_central_faceid_falta` | Face ID da Central (DEC-095): **sem uso desde o `sql/048`** (DEC-109); podem sair num SQL futuro | 041 | — |
 | `rx_prosp_prompt_montado`, `rx_prosp_prompt_base`, `rx_prosp_regras_fixas`, `rx_prosp_contato_texto`, `rx_prosp_ia_pedido`, `rx_prosp_ia_limpar` | Prompt da prospecção em partes e o pedido e a limpeza comuns à resposta de verdade e ao "Testar conversa" (DEC-096); a `rx_prosp_regras_fixas` ganhou a implantação e o teste grátis no `sql/049` (DEC-110) | 041, 049 | 52, 04, 53 |
-| `rx_central_prosp_conversas`, `rx_prosp_conversas_filtro`, `rx_prosp_resultado`, `rx_prosp_texto_sem_dados`, `rx_prosp_sugestao_pegar`, `rx_prosp_sugestao_resultado` | "Revisar conversas" e "Sugerir melhorias" (DEC-098): o filtro e o resultado de cada conversa, a limpeza do texto (nome do negócio, telefones, e-mails, links e o código do contato) e o pedido e a resposta do 53 | 043 | 04 (pela `rx_central`), 53 |
+| `rx_central_prosp_conversas`, `rx_prosp_conversas_filtro`, `rx_prosp_resultado`, `rx_prosp_texto_sem_dados` (as duas `rx_prosp_sugestao_*` saíram no `sql/095`, DEC-211) | "Revisar conversas" e "Sugerir melhorias" (DEC-098): o filtro e o resultado de cada conversa, a limpeza do texto (nome do negócio, telefones, e-mails, links e o código do contato) e o pedido e a resposta do 53 | 043 | 04 (pela `rx_central`), 53 |
 | `rx_prosp_valor_reais`, `rx_prosp_precos_oficiais`, `rx_prosp_preco_fora`, `rx_prosp_prompt_conferir` | Trava de preço na resposta da IA e nos textos livres do prompt (DEC-096) | 041 | 52, 04 (`rx_prosp_validar`) |
 | `rx_central_prosp_prompt`, `rx_prosp_prompt_alvo`, `rx_prosp_simulacao_pegar`, `rx_prosp_simulacao_resultado` | Ver o prompt e Testar conversa (DEC-096) | 041 | 04, 52 |
 | `rx_html`, `rx_valor_txt` | Texto seguro para e-mail e valor em reais | 029 | funções da Central |
