@@ -325,7 +325,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
-| 6.39 | Campanhas › Conjuntos › Anúncios | Criar, versões, duplicar, ligar (2/3), pausar (1), encerrar (3), apagar rascunho (2) | `prosp_*_salvar`, `prosp_ligar`, `prosp_encerrar`… | Jean | — | ⏸️ | DEC-070, DEC-078 |
+| 6.39 | Campanhas | Desde a DEC-211, a campanha nasce em 5 passos (quem recebe, a mensagem, o que a IA conta, número e horário, confira e ligar) e "Ligar a campanha" liga tudo numa confirmação (nível 3); as camadas (conjuntos, mensagens, públicos) ficam no "Avançado". Versões, duplicar, pausar (1), encerrar (3), apagar rascunho (2) | `prosp_campanha_nova`, `prosp_ligar_tudo`, `prosp_*_salvar`, `prosp_ligar`, `prosp_encerrar`… | Jean | — | ⏸️ | DEC-070, DEC-078 |
 | 6.40 | Públicos | Busca, filtros, contatos (4 dígitos), tirar/pôr de volta, duplicar, arquivar, teto de créditos | `prosp_publico*`, `prosp_creditos_teto_salvar` | Jean | — | ⏸️ | DEC-088 |
 | 6.41 | Números de WhatsApp | Criar, QR só na tela, situação, teto, desconectar, webhook, apagar (3) | `prosp_numero_*` → 54 | Jean | — | ⏸️ | DEC-071 |
 | 6.42 | Leads | Filtros, conversa, assumir, devolver, não contatar, exportar sem telefone | `prosp_lead*`, `prosp_exportar` | Jean | — | ⏸️ | DEC-079, DEC-132 |

@@ -859,6 +859,20 @@ for (const nome of ['rx_central_cliente', 'rx_painel_preparar', 'rx_painel'])
     if (/prosp_sugest|prosp_sugerir|prosp_politica_sugestoes/.test(t)) erro('sql/: o "Sugerir melhorias" saiu (DEC-211); a rx_central_prosp_conversas não o trata mais');
   }
 }
+// "Ligar a campanha" (DEC-211, sql/098): nível 3 (nome e senha recente, na rx_central) e as mesmas travas do ligar_chave: o
+// disparo só com a Política v10 e o balanceamento; o número só conectado. E fica fora do assistente da Central.
+{
+  const t = ultimaFuncao('rx_central_prosp');
+  const i = t.indexOf("p_acao = 'prosp_ligar_tudo'");
+  if (i < 0) erro('sql/: a última rx_central_prosp precisa tratar o prosp_ligar_tudo (DEC-211)');
+  else {
+    const ramo = t.slice(i, t.indexOf('ELSIF p_acao', i + 10));
+    if (!/prosp_politica_v10/.test(ramo) || !/prosp_balanceamento/.test(ramo)) erro("sql/: o prosp_ligar_tudo só liga o disparo com a Política v10 e o balanceamento (DEC-072, DEC-211)");
+    if (!/situacao <> 'conectado'/.test(ramo)) erro('sql/: o prosp_ligar_tudo só liga número conectado (DEC-211)');
+  }
+  if (!/"prosp_ligar_tudo":\s*3/.test(ultimaFuncao('rx_central_niveis'))) erro('sql/: o prosp_ligar_tudo é nível 3 na rx_central_niveis (DEC-211)');
+  if (!/'prosp_ligar_tudo'/.test(ultimaFuncao('rx_central_ia_acoes')) || !/'prosp_campanha_nova'/.test(ultimaFuncao('rx_central_ia_acoes'))) erro('sql/: o prosp_ligar_tudo e o prosp_campanha_nova ficam fora do assistente da Central (rx_central_ia_acoes, DEC-211)');
+}
 // Agenda por médico (DEC-103): o modo médicos só liga com o botão func_medicos.
 if (ultimaFuncao('rx_modo_medicos') && !/func_medicos/.test(ultimaFuncao('rx_modo_medicos'))) erro('sql/: a última rx_modo_medicos precisa exigir o botão func_medicos (DEC-103)');
 // Remarcação pela IA (DEC-104): muda a mesma consulta e nunca mexe no pagamento nem no link já enviado.
