@@ -329,8 +329,8 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 6.40 | Públicos | Busca, filtros, contatos (4 dígitos), tirar/pôr de volta, duplicar, arquivar, teto de créditos | `prosp_publico*`, `prosp_creditos_teto_salvar` | Jean | — | ⏸️ | DEC-088 |
 | 6.41 | Números de WhatsApp | Criar, QR só na tela, situação, teto, desconectar, webhook, apagar (3) | `prosp_numero_*` → 54 | Jean | — | ⏸️ | DEC-071 |
 | 6.42 | Leads | Filtros, conversa, assumir, devolver, não contatar, exportar sem telefone | `prosp_lead*`, `prosp_exportar` | Jean | — | ⏸️ | DEC-079, DEC-132 |
-| 6.43 | Relatórios | 7/30/90 dias, margem de erro, vencedor, colunas salvas | `prosp_relatorio`, `prosp_relatorio_salvar` | Jean | — | ⏸️ | DEC-082 |
-| 6.44 | Regras, Custos, Anotações (a página Buscas saiu, DEC-211) | — | `prosp_regra_*`, `prosp_custos_salvar`, `prosp_anotar` | Jean | — | ⏸️ | DEC-082 |
+| 6.43 | Relatório | Desde a DEC-211, o simples: 7/30/90 dias, enviadas, responderam, positivas, cadastros, um gráfico por dia, onde as conversas pararam e as objeções (o detalhado, o vencedor e as colunas salvas ficam no banco, fora da tela) | `prosp_relatorio` | Jean | — | ⏸️ | DEC-082 |
+| 6.44 | Regras de segurança | As 4 fixas, só para leitura, no fim de Números. Desde a DEC-211, regras próprias, Custos e Anotações saem da tela (ficam no banco; as regras próprias desligadas pelo `sql/096`); o preço da OpenAI é preenchido em Métricas, no cartão "Custo de IA" | — | `prosp_regra_*`, `prosp_custos_salvar`, `prosp_anotar` | Jean | — | ⏸️ | DEC-082 |
 | 6.45 | Ver prompt completo e Testar conversa | Simulador pelo 52, até 100 por dia | `prosp_prompt_ver`, `prosp_prompt_texto`, `prosp_simular` → 52 | Jean | — | ⏸️ | DEC-096 |
 | 6.46 | Revisar conversas | As conversas respondidas, por resultado e versão do prompt ("Sugerir melhorias" saiu, DEC-211) | `prosp_conversas` | Jean | — | ⏸️ | DEC-098, DEC-211 |
 | 6.47 | Chaves do motor | Busca (2), IA (2), disparo (3, só com a Política e o balanceamento) | `ligar_chave` | Jean | — | ⏸️ (as três NAO) | DEC-072, DEC-083, DEC-084 |

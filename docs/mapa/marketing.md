@@ -392,6 +392,10 @@ e depois o sinal de vida só no banco (a página mostra desde o `rxsync` #48, DE
     (seção 3.1) ainda diz que a RXSync "pode pedir" a análise das conversas: a frase fica sem uso, não errada, e só sai numa
     versão nova da Política, se o Jean quiser.
 
+20a. **O que saiu da tela e ficou no banco** (DEC-211): o teste A/B (o sorteio continua na `rx_prosp_lote` quando um
+    conjunto antigo tem duas mensagens; a tela mostra as duas só para leitura), os relatórios detalhados, "Anotar", Custos
+    (o preço da OpenAI fica em Métricas, no cartão "Custo de IA") e as regras próprias, desligadas pelo `sql/096` para nenhuma
+    regra invisível pausar uma campanha. As ações continuam no servidor, e o assistente da Central ainda as alcança.
 21. **A memória do alerta do 50 zera ao republicar** (DEC-124). A contagem do "Limitar alerta (banco)" fica na memória do
     workflow, porque o banco é o que está fora: se o n8n reiniciar ou o 50 for publicado de novo, sai, no pior caso, um
     alerta a mais. Falha de outro nó (um nó Code, o SerpAPI tem "continuar se falhar") continua indo direto ao 01, sem limite.
