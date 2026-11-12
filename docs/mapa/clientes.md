@@ -127,8 +127,7 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| Painel, 13 e 26 | 24 (`/autoedicao`) | `{acao, token, dados}` com o cabeçalho `x-rxsync-origem`. O Porteiro aceita uma lista fechada de ações e, desde a DEC-097, a sessão do painel (cabeçalho `x-rxsync-painel`) ou um token de 28 letras; o "Ler cadastros" pergunta à `rx_painel_token` qual é a clínica. Desde a DEC-148 (`sql/062`), o 13 e o 26 mandam, em vez do token, um código de uso único pedido ao banco (3 minutos, uma vez), com a clínica (`cliente_id`) e quem chama (`origem`: `assistente` = dono, `api`); a `rx_painel_codigo_usar` confere os três e vale mesmo com o link antigo desligado. Nada vale: `entrar: true`, e a página volta para a entrada. |
-| 24 (`reenviar`) | `cadastro`, Resend | "Como entrar no painel" pelo e-mail: só o endereço do painel e as instruções (e-mail e senha; "Criar senha" no primeiro acesso), sem o token (DEC-097). |
+| Painel, 13 e 26 | 24 (`/autoedicao`) | `{acao, dados}` com o cabeçalho `x-rxsync-origem`. O Porteiro aceita uma lista fechada de ações e só a sessão do painel (cabeçalho `x-rxsync-painel`; DEC-097 e, desde o `sql/100`, DEC-212: o token que vinha no corpo não é mais lido); o "Ler cadastros" pergunta à `rx_painel_token` qual é a clínica. Desde a DEC-148 (`sql/062`), o 13 e o 26 mandam um código de uso único pedido ao banco (3 minutos, uma vez), com a clínica (`cliente_id`) e quem chama (`origem`: `assistente` = dono, `api`); a `rx_painel_codigo_usar` confere os três. Nada vale: `entrar: true`, e a página volta para a entrada. |
 | 24 (`abrir`, `salvar`) | `cadastro` (pela `rx_painel_cadastro_gravar`, `sql/051`) | Abre as configurações (com `papel`: dono ou equipe, DEC-115); salva só os 70 campos editáveis (conteúdo, regras da agenda, `func_*`, pesquisa, relacionamento, assistente do dono), com limite de tamanho e regras de plano (pela `rx_recursos`, que já conta as liberações; a resposta do `abrir` traz `recursos`). Mudou o e-mail: atualiza no Asaas. Pedido de ajuda com a agenda vai a Suporte. |
 | 24 (`agenda_*`) | `agendamentos`, `grade_horarios`, `grade_medicos`, `medicos`, `tipos_consulta`, `funcoes_medico`, `perguntas_preconsulta`, `feriados_config`, `documentos_recebidos`, `fila_espera` | 25 ações de agenda (detalhe por tela no [painel.md](painel.md)). Consultas novas ganham paciente; confere grade, conflito e médico com as mesmas funções da IA. Alterações vão a Painel. |
 | 24 (`paciente_*`) | `rx_paciente_painel` | 10 ações de Pacientes (painel), só fora do Essencial. |
@@ -190,7 +189,7 @@ flowchart LR
 flowchart LR
   PAI([painel/]) -->|entrar, senha, retomar, sair| W29[29 /painel-entrada]
   W29 --> PO{Porteiro}
-  PO -->|entrar, senha_pedir, senha_pedir_link| PR[rx_painel_preparar]
+  PO -->|entrar, senha_pedir| PR[rx_painel_preparar]
   PR -->|código| RE[Resend: código no e-mail do banco] --> EN[rx_painel_envio]
   PO -->|entrar_codigo, senha_nova, retomar, lembranca_usada, sair,<br/>termos_estado, termos_aceitar, equipe_*,<br/>conta_exclusao_*, dados_exportar| RP[rx_painel]
   EX([conta-excluir.html]) -->|conta_exclusao_ver, conta_exclusao_confirmar| W29
@@ -204,11 +203,11 @@ flowchart LR
 | Origem | Destino | O que passa |
 |---|---|---|
 | Painel | 29 (`/painel-entrada`) | `{acao, dados}` com `x-rxsync-origem` e, para sair, a sessão em `x-rxsync-painel`. Lista fechada de 17 ações (desde o `sql/050`, DEC-113, `termos_estado` e `termos_aceitar`, com a sessão; desde o `sql/051`, `equipe_listar`, `equipe_convidar`, `equipe_remover`, `conta_exclusao_pedir` e `dados_exportar`, com a sessão do dono, e `conta_exclusao_ver` e `conta_exclusao_confirmar`, pelo link do e-mail). O Porteiro tira de `dados` as chaves que começam com "_" e põe o navegador inteiro (`_ua`) no `senha_nova`, no `termos_aceitar` e no `conta_exclusao_confirmar`. |
-| 29 | `rx_painel_preparar` | Confere e-mail e senha (ou o token do link antigo, na faixa "Crie sua senha"), os limites e devolve o desafio e o e-mail do código, montado no banco. |
+| 29 | `rx_painel_preparar` | Confere e-mail e senha, os limites e devolve o desafio e o e-mail do código, montado no banco. |
 | 29 | Resend | O código e os avisos vão só para `$json.r.email_codigo.para` e `$json.r.email_aviso.para` (o e-mail que está no banco; o `verificar.mjs` confere). Se o código não saiu, `rx_painel_envio` o cancela. |
-| 29 | `rx_painel` | Código, senha nova (com os Termos vigentes, `rx_termos_vigente`, `sql/050`), aparelho lembrado, sair e os Termos novos para quem já é cliente (`termos_estado`, `termos_aceitar`, DEC-113). A primeira senha do dono troca o `token_autoedicao` (o link antigo para) e manda "criou a senha" ao Telegram (categoria Painel); a da pessoa da equipe não troca o token. Desde o `sql/051`: a equipe (DEC-115), o pedido e a confirmação da exclusão da conta (DEC-114; o aviso vai na categoria Clientes, pelo campo `categoria` da resposta) e "Baixar meus dados". Ver [painel.md](painel.md). |
+| 29 | `rx_painel` | Código, senha nova (com os Termos vigentes, `rx_termos_vigente`, `sql/050`), aparelho lembrado, sair e os Termos novos para quem já é cliente (`termos_estado`, `termos_aceitar`, DEC-113). A primeira senha do dono troca o `token_autoedicao` (a chave interna da clínica) e manda "criou a senha" ao Telegram (categoria Painel); a da pessoa da equipe não troca o token. Desde o `sql/051`: a equipe (DEC-115), o pedido e a confirmação da exclusão da conta (DEC-114; o aviso vai na categoria Clientes, pelo campo `categoria` da resposta) e "Baixar meus dados". Ver [painel.md](painel.md). |
 | 29 | `rx_painel_tour` (`sql/081`) | O tour do painel por pessoa (`tour_ler`, `tour_marcar`), pela mesma sessão; o "Executar ação" escolhe a função pelo nome da ação (DEC-178) |
-| 12, 13, 23, 24, 32 | `rx_painel_token` | Sessão (ou token do link antigo) → o token da clínica (no 13, pela `rx_painel_cliente`, que devolve só o código da clínica e aceita também o código de uso único do 10, DEC-148). A sessão vale 8 horas, 2 sem uso, e cai quando a pessoa sai, troca a senha, a Central encerra os acessos ou o painel fecha (o 25 e o 31 apagam o token). |
+| 12, 13, 23, 24, 32 | `rx_painel_token` | Sessão → a chave interna da clínica (`token_autoedicao`; desde o `sql/100`, DEC-212, só a sessão; no 13, pela `rx_painel_cliente`, que devolve só o código da clínica e aceita também o código de uso único do 10, DEC-148). A sessão vale 8 horas, 2 sem uso, e cai quando a pessoa sai, troca a senha, a Central encerra os acessos ou o painel fecha (o 25 e o 31 apagam o token). |
 
 ## E-mails no visual novo (entrega 5 do novo front, DEC-156)
 
@@ -220,7 +219,7 @@ Plano e pagamento"); desde o PR B de 27/10/2026 (S7), a resposta do 23 ao site t
 Os e-mails montados no n8n (20 a 25, 30 e 31) mudaram no próprio workflow; os do banco (o 29 pela `rx_painel_email`, a
 Central pela `rx_central_email`) passam pela moldura do `sql/064` (`rx_email_moldura` e `rx_email_visual`, que troca as
 cores e faz o botão em tabela sem mudar o texto). Desde o PR B de 27/10/2026 (S14, `sql/065`), os e-mails do 23, do 24, do 31 e os do
-banco (pela `rx_email_painel_novo`, dentro da moldura) levam direto a `rxsync.com.br/painel/`; o link antigo com o `?t=` não mudou (J-23).
+banco levam direto a `rxsync.com.br/painel/` (desde o `sql/100`, DEC-212, escrito direto em cada e-mail; a `rx_email_painel_novo` saiu).
 O `verificar.mjs` confere todo e-mail (600 px, fonte, logo, cores da lista, sem SVG, sombra ou degradê).
 
 ## Pontos de atenção
@@ -238,18 +237,16 @@ Só anotações.
    Enterprise.
 5. **Regras de cada campo em dois lugares.** O 24 ("Validar e montar") e a `rx_central_validar` (`sql/029`, Central)
    têm as mesmas regras; mudou uma, muda a outra (decisão I; #82).
-6. **O link antigo do painel ainda abre** enquanto a chave `painel_link_antigo` estiver SIM (DEC-137). Desde a DEC-159
-   (26/10/2026), a chave não vai ser desligada: quando as clínicas tiverem a senha, um PR exclui o `?t=` de vez, e o 24,
-   o 12, o 13, o 23 e o 32 passam a aceitar só a sessão do painel e, desde a DEC-148, o código de uso único do 10, do 13
-   e do 26 (o dono pelo WhatsApp e a API continuam).
-7. **Nos 15 dias do fim do contrato, o painel só baixa e sai** (DEC-131, `sql/059`). O 31 continua apagando o
+6. **Nos 15 dias do fim do contrato, o painel só baixa e sai** (DEC-131, `sql/059`). O 31 continua apagando o
    `token_autoedicao` (os workflows 12, 13, 23, 24 e 32 recusam tudo), e a `rx_painel_aberto` aceita a clínica
    "Cancelado" ou "Teste encerrado" só pelo 29: entrar, criar a senha (sem trocar o token nem pedir os Termos), "Baixar
    meus dados" e "Sair". A tela reduzida do painel está no site desde o `rxsync` #76 (22/10/2026): antes dela, a página
    voltava para a entrada sem parar (N-18, corrigido).
 
+**Saiu da lista no `sql/100` (DEC-212):** o link antigo do painel (`?t=`), que abria sem senha: o 24, o 12, o 13, o 23 e o 32 só aceitam a sessão (e o código de uso único do 10, do 13 e do 26).
+
 **Saíram da lista no PR B da #191:** a versão dos termos que vinha do navegador (o 20 grava a vigente do banco, N-62).
-O dono pelo WhatsApp e a API do Enterprise, que parariam com o link antigo desligado: desde a DEC-148, o 10 → 13, as
+O dono pelo WhatsApp e a API do Enterprise: desde a DEC-148, o 10 → 13, as
 ferramentas do 13 → 24 e o 26 → 24 vão com um código de uso único (N-52).
 O link de pagamento que a equipe pede e não sai solta a reserva na hora (item 2 da #139, `rx_pagamento_equipe_soltar`).
 
@@ -295,3 +292,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-190](../decisoes.md#dec-190) · O 31 apaga a clínica de teste excluída pela Central ("Excluir agora") e tira a linha; o 20 grava a origem da campanha (`origem_campanha`)
 - [DEC-205](../decisoes.md#dec-205) · Excluir a clínica de verdade na hora só a pedido dela; sem o pedido, encerra hoje e desconecta na hora; a Central chama o 31 na hora
 - [DEC-206](../decisoes.md#dec-206) · Congelar, renovar e reativar; a lista sem as que saíram; o cadastro numa folha só; conversas, agenda e pacientes por e-mail
+- [DEC-212](../decisoes.md#dec-212) · O fim do link do painel com token (`?t=`): só a sessão abre o painel; sai o `reenviar` do 24

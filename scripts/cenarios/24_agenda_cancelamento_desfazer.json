@@ -1,17 +1,18 @@
 {
   "_sobre": "Workflow 24, ação agenda_cancelar_desfazer (S13, sql/066): a equipe desfaz o cancelamento da consulta 9601, com o horário livre e no futuro. Esperado: {ok:true}; no banco, confirmada de novo, com a origem painel e os lembretes enviados como estavam. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE agendamentos SET status = 'cancelado', visto = true, lembretes_enviados = '24' WHERE id = 9601\")",
+  "_sessao": "pag-ess",
   "inicio": "Porteiro",
   "itens": [
     {
       "body": {
         "acao": "agenda_cancelar_desfazer",
-        "token": "PAGESSENCIALPAGESSENCIALPAG1",
         "dados": {
           "id": "9601"
         }
       },
       "headers": {
-        "x-rxsync-origem": "rxsync-site-2026"
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -21,13 +22,13 @@
       {
         "body": {
           "acao": "agenda_cancelar_desfazer",
-          "token": "PAGESSENCIALPAGESSENCIALPAG1",
           "dados": {
             "id": "9601"
           }
         },
         "headers": {
-          "x-rxsync-origem": "rxsync-site-2026"
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]

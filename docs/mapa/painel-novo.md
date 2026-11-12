@@ -15,7 +15,7 @@ visual novo"). O plano, com as pesquisas, o andamento e o
 - **Regra de ouro:** rebranding do que existe. O servidor (n8n, banco, endpoints) não muda; cada botão chama uma ação
   que já existe. O que precisa de servidor está no "Fora do escopo" do plano.
 - **A troca (entrega 3, 26/10/2026):** o painel das clínicas é o `/painel/`. O `autoedicao.html` só leva para lá, com
-  o mesmo `?t=` e o mesmo `#` (traduz `#agenda/integracao` e `#pacientes/editar`); os links do site vão direto para
+  o mesmo `#` (traduz `#agenda/integracao` e `#pacientes/editar`; o `?t=` não abre mais o painel, DEC-212); os links do site vão direto para
   `/painel/`. O piloto foi de 30 minutos na clínica de teste, sem ajustes pedidos (decisão do Jean; o plano previa 1 a 2
   semanas). **Conta › Ajuda › O que mudou no painel** mostra onde ficou cada coisa (a busca também acha). Voltar atrás é
   reverter o PR da troca no `rxsync`.
@@ -80,7 +80,7 @@ flowchart LR
 | Conectar | Painel | "Sua assistente está no ar" (23) leva ao painel; a clínica cria a senha (29). |
 | Painel | `teste.html` | "Testar a assistente" (23 `testar`). |
 | Painel | `conta-excluir.html` | O link de 24 horas do e-mail de exclusão (29). |
-| Central | Painel, onboarding, conectar | Ficha › Ações: reenviar o onboarding, link de conexão e link do painel. |
+| Central | Painel, onboarding, conectar | Ficha › Ações: reenviar o onboarding, o link de conexão e o endereço do painel. |
 | Central | Demonstração | Demonstrações › Novo link (43); visitas e escopo voltam à Central. |
 
 **Fora do rebranding:** tudo do projeto do Dr. André (`demo/drandrepontes/`, workflow 42, tabelas `demo_*`, repositório
@@ -132,6 +132,8 @@ plano). Conferido no pente fino de 26/10/2026 e de novo na [auditoria de fluxo e
 | Aviso no aparelho | **Notificações** ("Ativar notificações") | — | — | Mais › Segurança (bloco Notificações neste aparelho) (por assunto) | — | `painel_push`, `central_push`, DEC-181 |
 | O que antes ia ao Telegram | **Avisos** (Central › Avisos, a central de avisos) | — | — | Avisos (era "o que passou pelo Telegram, sem o texto") | "Alerta na Central" (só os urgentes) | `central_avisos.texto`, DEC-179, DEC-184 |
 | Pôr mais um item numa lista | **Adicionar** ("Adicionar médico", "Adicionar tipo de consulta") | — | "Adicionar" (listas do onboarding) | — | — | — (a FAQ também, "Adicionar pergunta", desde a DEC-187) |
+| Mandar de novo à clínica onde fica o painel e como entrar | — | — | — | **Reenviar o endereço do painel** (ficha › Ações; antes "Reenviar o link do painel") | "Como entrar no Painel RXSync" | `link_painel_reenviar`, DEC-212 |
+| Tirar do painel todo mundo que está dentro | — | — | — | **Encerrar todos os acessos** (ficha › Ações, nível 3; antes "Gerar um link novo do painel") | "Acessos ao Painel RXSync encerrados" | `link_painel_novo`, DEC-212 |
 | Nome da clínica que o paciente vê | **Nome da clínica** | Nome da clínica | idem | nome de exibição | — | `nome_exibicao` |
 
 ## 3. Caminhos que o servidor cita
@@ -200,7 +202,6 @@ Todos saem pelo Resend. A entrega 5 muda só o visual (P12, onda 6) e o texto, c
 | 24, Central (04) | Seu link para conectar o WhatsApp — RXSync | link de conexão novo (antes do go-live) | — |
 | 23 | Sua assistente está no ar — (clínica) | go-live | **sim** ("Entrar no painel"; no teste, cita Conta › Plano e pagamento desde a entrega 5; o botão de reconectar com o nome de verdade, "Reconectar ou trocar o número", desde o pente fino da camada 4, T-04) |
 | 23 | Seu ambiente de teste está pronto — (clínica) | teste grátis no ar | — |
-| 24 | Como entrar no painel da sua assistente | `reenviar` (sem uso pela página) | **sim** |
 | 29 | Código para entrar no painel — (clínica) | entrar, criar ou trocar a senha | — |
 | 29 | Senha do painel criada (ou trocada) — (clínica) | criar ou trocar a senha | **sim** |
 | 29 | Novo acesso ao painel — (clínica) | entrada nova | — |
@@ -219,8 +220,8 @@ Todos saem pelo Resend. A entrega 5 muda só o visual (P12, onda 6) e o texto, c
 | 31 | Assistente suspensa por falta de pagamento — RXSync | 10 dias de atraso | — |
 | 31 | Cancelamento concluído — RXSync | dia do `cancelar_em` | **sim** (15 dias para baixar e sair) |
 | 31 | Histórico das conversas — (clínica) | Central › Clientes › (a clínica) › Ações | — |
-| Central (04) | Como entrar no Painel RXSync | ficha › Ações › link do painel | **sim** |
-| Central (04) | Acessos ao Painel RXSync encerrados | ficha › Ações › link do painel novo (encerra os acessos) | **sim** |
+| Central (04) | Como entrar no Painel RXSync | ficha › Ações, "Reenviar o endereço do painel" | **sim** |
+| Central (04) | Acessos ao Painel RXSync encerrados | ficha › Ações, "Encerrar todos os acessos" | **sim** |
 | 01 | Falha no n8n (no workflow de avisos) | interno, para a RXSync | — |
 | 02 | Alerta na Central | aviso de Alertas ou falha (e o "Mandar alerta de teste"), só ao e-mail de cadastro da Central, sem o texto (DEC-179) | — |
 | 04 (banco) | Código de entrada na Central: (código) | entrar, criar ou trocar a senha da Central (DEC-186) | — |
@@ -339,7 +340,6 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 6 | Salvar a senha nova (com "Li e aceito") | Entrada › Senha nova | formulário · página | caixa de aceite | 29 `senha_nova` | dono, equipe | rara |
 | 7 | Voltar | Entrada | link | — | — | dono, equipe | rara |
 | 8 | Retomar pelo aparelho lembrado | — | automático | — | 29 `retomar`, `lembranca_usada` | dono, equipe | diária |
-| 9 | Criar minha senha (link antigo) | faixa no alto | botão → 6 | — | 29 `senha_pedir_link` | dono | uma vez |
 | 10 | Aceitar os Termos novos | faixa no alto | caixa + Aceitar | caixa | 29 `termos_aceitar` (`termos_estado` ao abrir) | dono | a cada versão |
 | 11 | Ver os Termos depois | faixa no alto | botão | — | — | dono | a cada versão |
 | 12 | Retomar a assistente | faixa no alto | botão | 0 | 29 `assistente_retomar` | dono, equipe | rara |
@@ -459,8 +459,7 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 119 | Buscar | lupa ou ⌘K no alto | tela cheia ou janela | — | — (no aparelho) | dono, equipe | semanal |
 | 120 | Baixar agenda, baixar pacientes, sair (fim do contrato) | tela "O contrato terminou" | 3 botões | — | 29 `termos_estado` (`so_baixar`), `dados_exportar`, `sair` | dono (equipe: só Sair) | uma vez |
 
-**Nenhuma ação sem lugar.** As ações do servidor que a página de hoje não chama e o painel novo também não: `reenviar`
-(24, substituído pela entrada do 29), `assinatura_cancelar` (24, só responde "atualize a página") e `conexao_pedir`
+**Nenhuma ação sem lugar.** As ações do servidor que a página de hoje não chama e o painel novo também não: `assinatura_cancelar` (24, só responde "atualize a página") e `conexao_pedir`
 (24, só antes do go-live, pela Central).
 
 ## 7. Manual de montagem e níveis de confirmação
@@ -520,7 +519,7 @@ travar recurso de outro plano e 21 janelinhas de confirmação do navegador).
 | Sessão vencida (`entrar: true`) | a entrada abre por cima, sem recarregar e sem perder o texto (só na memória) | o pedido refaz depois de entrar | — | precisa de teste novo (entrega 2) |
 | Pausada | faixa; tudo continua editável | Testar avisa que está pausada | normal | `painel_pausa_acessos.mjs` |
 | Atendendo só no teste | faixa "Não está atendendo no WhatsApp · Voltar" (desde o PR E de 27/10/2026, S1, aparece já ao abrir: `conta.atendendo_teste` do 24) | normal | normal | — |
-| Link antigo `?t=` | faixa "Crie sua senha"; o que precisa de sessão fica travado com o motivo | idem | normal | `painel_entrada.mjs` |
+| Link de antes, com `?t=` (DEC-212) | o painel não abre: a entrada com o aviso "Este link não vale mais"; o `?t=` sai do endereço | idem | normal | `painel_entrada.mjs` |
 | Termos atualizados | faixa com "Li e aceito" | normal | normal | — |
 | Teste grátis, falta conectar, suspensa | cartão de estado em Hoje com a ação certa | normal | normal | — |
 | Equipe | o que é do dono some ou fica travado (regra 11) | idem | normal | `painel_equipe.mjs` |
@@ -668,7 +667,7 @@ com os horários de lembrete (≠ "Não enviar"). Outras: `func_tipo_visita` só
 "Assuntos que ela evita" e "Palavras proibidas" só valem com `func_regras_linguagem`.
 
 **Quem e em que estado:** papel equipe → somem Plano, Equipe, Acessos, Baixar dados, Reconectar e conectar o Asaas;
-Contato e Assistente de gestão travados. Sessão (e não o link `?t=`) → Pausar, Reconectar, Termos, Equipe, Acessos e
+Contato e Assistente de gestão travados. Sessão → Pausar, Reconectar, Termos, Equipe, Acessos e
 Baixar dados. Situação da conta → cartão de estado. Pausa → faixa em todas as telas; o painel só retoma a pausa que ele
 fez. Testar → o WhatsApp para até "Voltar a atender". Fim do contrato → só baixar e sair.
 
@@ -786,7 +785,7 @@ Os 9 testes `painel_*.mjs` mudam só os seletores, nunca o que conferem.
 ## 12. Contrato de dados por tela
 
 O que cada tela chama e o que usa da resposta, como o `autoedicao.html` lê hoje. Todo pedido leva o cabeçalho
-`x-rxsync-origem` e a sessão em `x-rxsync-painel` (ou o `?t=` na transição); qualquer resposta com `entrar: true` manda
+`x-rxsync-origem` e a sessão em `x-rxsync-painel`; qualquer resposta com `entrar: true` manda
 para a entrada (estado "Sessão vencida"). O formato completo de cada resposta está no n8n simulado dos testes de tela
 (`rxsync/scripts/testes_tela.mjs`), que a entrega 2 usa.
 
@@ -814,7 +813,7 @@ para a entrada (estado "Sessão vencida"). O formato completo de cada resposta e
 | Conta › Assinatura e WhatsApp › WhatsApp da clínica | 23 `status`, `qr` | a situação da conexão e o código (só na tela) |
 | Conta › Pessoas (Equipe, Acessos recentes) e Dados e contrato (Baixar meus dados) | 29 `equipe_listar`, `equipe_convidar`, `equipe_remover`, `acessos_recentes`, `dados_exportar` (`parte`, `pagina`) | as pessoas; os 100 eventos (sem IP); as páginas de 2.000 linhas (o CSV é montado no aparelho) |
 | Chat | 13 `/assistente-dono` | o texto da resposta; desde o S11 (#203), também `confirmar` (a resposta pede "Confirma?": o cartão com "Confirmar" e "Não" manda "Sim, confirmo." ou "Não, deixa como está." como a próxima mensagem), `mudou` (o que as ferramentas mudaram e deu certo, no cartão "O que mudou") e `areas` (a página recarrega só a agenda ou a grade que mudou; sem `mudou`, recarrega as duas, como antes) |
-| Entrada | 29 `entrar`, `entrar_codigo`, `senha_pedir`, `senha_pedir_link`, `senha_nova`, `retomar`, `lembranca_usada`, `sair` | a sessão (`sessionStorage`) e a lembrança (`localStorage`); nada mais no navegador |
+| Entrada | 29 `entrar`, `entrar_codigo`, `senha_pedir`, `senha_nova`, `retomar`, `lembranca_usada`, `sair` | a sessão (`sessionStorage`) e a lembrança (`localStorage`); nada mais no navegador |
 
 ## 13. Estados da consulta e da conta
 
@@ -948,7 +947,7 @@ Só anotações.
 8. **Piloto curto:** 30 minutos na clínica de teste, em vez de 1 a 2 semanas (decisão do Jean, 26/10/2026). O que a
    equipe estranhar no uso entra como ajuste num PR do painel; voltar atrás é reverter o PR da troca.
 9. ~~**O endereço escrito nos e-mails**~~ passou a `rxsync.com.br/painel/` no PR B de 27/10/2026 (S14: workflows 23, 24 e 31
-   e, pelo `sql/065`, os e-mails do banco); o link antigo com o `?t=` continua até o J-23 (DEC-159).
+   e, pelo `sql/065`, os e-mails do banco); o link antigo com o `?t=` acabou no `sql/100` (DEC-212).
 
 ## Decisões
 
@@ -970,6 +969,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-197](../decisoes.md#dec-197) · Pedidos da Dra. Regina: "Ajustes da agenda" no lugar de "Horários"; "Como a clínica recebe" com o link de cada tipo num lugar só; token e ID do negócio juntos ao conectar o Reservio; a lista de plataformas com o link de agendamento
 - [DEC-173](../decisoes.md#dec-173) · Reservio manda nos horários: serviços marcados, horários e reserva na hora, equipe pelo mesmo caminho, pendências
 - [DEC-187](../decisoes.md#dec-187) · Depois da auditoria de fluxo e design: "Precisa de você", o painel em 400 KB com a FAQ à parte, sem "Cobrar a Implantação completa", o 02 renomeado
+- [DEC-212](../decisoes.md#dec-212) · O fim do link do painel com token (`?t=`); os nomes novos das duas ações da Central
 
 ## 13. Depois dos testes do Jean de 31/10/2026 (#225)
 

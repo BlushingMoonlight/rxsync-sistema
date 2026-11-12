@@ -2,7 +2,7 @@
 --   CLI-PNL-A: no ar, o dono já criou a senha ("senha-certa-123"); tem uma sessão aberta (abab…), um aparelho lembrado
 --     (lembrança atual cdcd…, ainda não confirmada pela página; a anterior c1c1… vale mais 20 horas, só do iPad) e um
 --     código de entrada pedido (desafio efef…, código 123456).
---   CLI-PNL-N: no ar, ainda sem senha (entra pelo link antigo); código de criar a senha pedido (desafio fafa…, código 654321).
+--   CLI-PNL-N: no ar, ainda sem senha; código de criar a senha pedido (desafio fafa…, código 654321).
 --   CLI-PNL-B e CLI-PNL-C: o mesmo e-mail no cadastro das duas (recusado, com mensagem).
 INSERT INTO cadastro (cliente_id, nome_exibicao, email, plano, status, ativo, token_autoedicao, data_golive)
 VALUES ('CLI-PNL-A', 'Clínica Painel A', 'dono@clinica-a.test', 'Essencial', 'Ativo', 'SIM', 'PnlAabcdefghijkmnopqrstuvwxy', '2026-10-01 10:00:00'),

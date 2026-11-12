@@ -1,11 +1,11 @@
 {
   "_sobre": "Workflow 24, nova consulta com o link marcado e o paciente sem conversa no WhatsApp da clínica (#139, item 2, sql/062): nada é enviado e a reserva do envio é solta na hora, para o \"Enviar link agora\" funcionar de novo (antes ficava presa 2 minutos). (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE cadastro SET inbox_id_whatsapp = '77' WHERE cliente_id IN ('pag-ess', 'pag-ges')\")",
+  "_sessao": "pag-ess",
   "inicio": "Porteiro",
   "itens": [
     {
       "body": {
         "acao": "agenda_criar",
-        "token": "PAGESSENCIALPAGESSENCIALPAG1",
         "dados": {
           "nome_paciente": "Paula Essencial",
           "telefone_paciente": "(11) 97777-1001",
@@ -18,7 +18,8 @@
         }
       },
       "headers": {
-        "x-rxsync-origem": "rxsync-site-2026"
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -28,7 +29,6 @@
       {
         "body": {
           "acao": "agenda_criar",
-          "token": "PAGESSENCIALPAGESSENCIALPAG1",
           "dados": {
             "nome_paciente": "Paula Essencial",
             "telefone_paciente": "(11) 97777-1001",
@@ -41,7 +41,8 @@
           }
         },
         "headers": {
-          "x-rxsync-origem": "rxsync-site-2026"
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]

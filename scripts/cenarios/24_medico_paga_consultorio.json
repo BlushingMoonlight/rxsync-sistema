@@ -1,11 +1,11 @@
 {
   "_sobre": "Workflow 24, agenda_medico_funcao com paga_consultorio (DEC-091): a clínica Gestão liga \"paciente paga no consultório\" para a Dra. Ana. Esperado: ok e a linha em funcoes_medico. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql)",
+  "_sessao": "pag-ges",
   "inicio": "Porteiro",
   "itens": [
     {
       "body": {
         "acao": "agenda_medico_funcao",
-        "token": "PAGGESTAOPAGGESTAOPAGGESTAO1",
         "dados": {
           "medico_id": "9701",
           "funcao": "paga_consultorio",
@@ -13,7 +13,8 @@
         }
       },
       "headers": {
-        "x-rxsync-origem": "rxsync-site-2026"
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -23,7 +24,6 @@
       {
         "body": {
           "acao": "agenda_medico_funcao",
-          "token": "PAGGESTAOPAGGESTAOPAGGESTAO1",
           "dados": {
             "medico_id": "9701",
             "funcao": "paga_consultorio",
@@ -31,7 +31,8 @@
           }
         },
         "headers": {
-          "x-rxsync-origem": "rxsync-site-2026"
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]

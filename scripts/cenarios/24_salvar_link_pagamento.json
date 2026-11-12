@@ -1,11 +1,11 @@
 {
   "_sobre": "Workflow 24, salvar (DEC-091): liga o envio, grava o link e a frase. Esperado: a linha do cadastro com func_pagamento_link SIM, o link e a frase sem espaços repetidos. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql)",
+  "_sessao": "pag-ess",
   "inicio": "Porteiro",
   "itens": [
     {
       "body": {
         "acao": "salvar",
-        "token": "PAGESSENCIALPAGESSENCIALPAG1",
         "dados": {
           "func_pagamento_link": "SIM",
           "pagamento_link": "https://pague.exemplo.com/novo",
@@ -14,7 +14,8 @@
         }
       },
       "headers": {
-        "x-rxsync-origem": "rxsync-site-2026"
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -24,7 +25,6 @@
       {
         "body": {
           "acao": "salvar",
-          "token": "PAGESSENCIALPAGESSENCIALPAG1",
           "dados": {
             "func_pagamento_link": "SIM",
             "pagamento_link": "https://pague.exemplo.com/novo",
@@ -33,7 +33,8 @@
           }
         },
         "headers": {
-          "x-rxsync-origem": "rxsync-site-2026"
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]

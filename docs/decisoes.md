@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-212**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-213**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -104,7 +104,7 @@ correspondente.
 | [DEC-134](#dec-134) | Dados pessoais fora do Telegram e os prazos que faltavam (limpezas que avisam, equipe, exclusões, chat do site, demo e execuções do n8n) | vigente | — |
 | [DEC-135](#dec-135) | Site: teto de chamadas à IA no mini teste, limites com trava, aviso do formulário só dentro do limite e limites do registro da demonstração | vigente | — |
 | [DEC-136](#dec-136) | Painel: pausar e retomar a assistente (dono e equipe) e os acessos recentes; a Central vê o histórico com o IP | vigente | #183, #184 |
-| [DEC-137](#dec-137) | Painel: o fim do link antigo (`?t=`) por uma chave na Central, `painel_link_antigo` | substituída em parte por DEC-159 (o `?t=` é excluído de vez, sem desligar a chave; corrigida pela DEC-148) | #139 |
+| [DEC-137](#dec-137) | Painel: o fim do link antigo (`?t=`) por uma chave na Central, `painel_link_antigo` | substituída por DEC-212 (o `?t=` e a chave saíram no `sql/100`; antes, em parte, pela DEC-159; corrigida pela DEC-148) | #139 |
 | [DEC-138](#dec-138) | `/email-recebido` (41): a assinatura do Resend conferida no banco, como a do Chatwoot | vigente (o `recusar` foi abandonado pela DEC-160; fica em `observar`) | #71 |
 | [DEC-139](#dec-139) | Clientes e painel: um aviso por formulário e go-live, e-mails que falham avisam, e-mail e telefones conferidos, IP pelo proxy e limites com trava | vigente | #160 |
 | [DEC-140](#dec-140) | Regras repetidas: nome com acento continua (P5), intervalo de 90 s num lugar só e as cópias conferidas pelo `verificar.mjs` | vigente (o código do 12 em quatro nós desde a DEC-173) | #82 |
@@ -124,7 +124,7 @@ correspondente.
 | [DEC-154](#dec-154) | E-mail recebido: o Telegram leva só o aviso e o domínio do remetente; o e-mail se lê no Resend | vigente | N-34 |
 | [DEC-155](#dec-155) | Cenário do simulador sem resultado esperado reprova; os que estavam assim ganharam o que conferir | vigente | — |
 | [DEC-158](#dec-158) | Backup do banco: manual, feito pelo Jean | vigente | J-04 |
-| [DEC-159](#dec-159) | Link antigo do painel (`?t=`): excluído de vez num PR, sem desligar a chave antes | vigente | J-23 |
+| [DEC-159](#dec-159) | Link antigo do painel (`?t=`): excluído de vez num PR, sem desligar a chave antes | concluída pela DEC-212 (o PR é o par 1 da #268) | J-23 |
 | [DEC-160](#dec-160) | Resend: a recusa do `/email-recebido` foi abandonada; o 41 fica em `observar` | vigente | J-40 |
 | [DEC-161](#dec-161) | Credenciais (#94): chave da cifra no banco, `DEPLOY_TOKEN` como está, Telegram num bot; a seção 4 fica para depois | vigente | J-28 a J-30 |
 | [DEC-162](#dec-162) | API oficial do WhatsApp: não (a DEC-029 fica) | vigente | — |
@@ -249,6 +249,7 @@ correspondente.
 | [DEC-209](#dec-209) | O assistente de gestão muda os ajustes do painel com proposta (antes e depois, 10 minutos) e confirmação posterior; a gravação pelo workflow 24; uma lista só do que entra e do que fica de fora | vigente | — |
 | [DEC-210](#dec-210) | GEO: os robôs de busca e de treino pelo nome no `robots.txt` (Bytespider barrado) e as páginas de uso fora; o `lastmod` do sitemap conferido; uma oferta por preço nos dados estruturados; as 4 perguntas diretas nas Dúvidas; um PR por guia; sem `llms.txt` | vigente | — |
 | [DEC-211](#dec-211) | A prospecção mais simples: sai o que não funciona, o raro sai da tela e fica no banco, um prompt por campanha, a campanha em 5 passos com "Ligar a campanha" e a Prospecção sem abas, com "Retomar" | vigente | — |
+| [DEC-212](#dec-212) | O fim do link do painel com token (`?t=`): só a sessão abre o painel; saem a chave `painel_link_antigo`, o `reenviar` do 24, o `senha_pedir_link` e a `rx_email_painel_novo`; as ações da Central passam a "Reenviar o endereço do painel" e "Encerrar todos os acessos" | vigente | J-23 |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -3293,7 +3294,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Por quê:** a #139 esperava um PR só para o dia em que as duas clínicas criassem a senha; com a chave, o Jean decide
   o dia sem precisar de outro PR (pergunta 14).
 - **Descartado:** tirar o `?t=` já (as clínicas sem senha ficariam sem painel); um prazo fixo no código.
-- **Situação:** **substituída em parte pela DEC-159** (26/10/2026): o Jean não vai desligar a chave; quando as clínicas tiverem a senha, um PR exclui o `?t=` de vez, com a chave. Completa a DEC-097. **Corrigida pela DEC-148:** a frase "os workflows 10, 13 (WhatsApp) e 26
+- **Situação:** **substituída pela DEC-212** (12/11/2026: o `?t=` e a chave `painel_link_antigo` saíram no `sql/100`). Antes, **substituída em parte pela DEC-159** (26/10/2026): o Jean não vai desligar a chave; quando as clínicas tiverem a senha, um PR exclui o `?t=` de vez, com a chave. Completa a DEC-097. **Corrigida pela DEC-148:** a frase "os workflows 10, 13 (WhatsApp) e 26
   leem o token interno no banco e não mudam" estava errada (eles passavam pelo token e paravam com a chave em NAO, N-52);
   desde a DEC-148, eles usam um código de uso único, que não depende da chave.
 - **Código antigo:** —
@@ -3834,7 +3835,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Por quê:** decisão do Jean (26/10/2026): uma etapa a menos (desligar e, depois, ainda tirar o código) e nada de
   código morto esperando.
 - **Descartado:** desligar a chave primeiro e excluir o código depois (o caminho da DEC-137).
-- **Situação:** vigente. **Substitui em parte a DEC-137** (o "Jean desliga a chave" não vai acontecer; a chave existe
+- **Situação:** **concluída pela DEC-212** (12/11/2026, par 1 da #268). **Substitui em parte a DEC-137** (o "Jean desliga a chave" não vai acontecer; a chave existe
   até o PR que exclui o `?t=`). A DEC-148 (código de uso único do 10, 13 e 26) continua e é o que deixa o assistente
   do dono pelo WhatsApp e a API funcionando depois da exclusão.
 - **Código antigo:** J-23, T-4 (#167); #139.
@@ -5311,6 +5312,42 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** plano de 11/11/2026, aprovado pelo Jean.
 - **Mapa:** [marketing](mapa/marketing.md), [central](mapa/central.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-212
+**O fim do link do painel com token (`?t=`): só a sessão abre o painel**
+- **Data:** 12/11/2026.
+- **Decisão (`sql/100`; workflows 10, 12, 13, 23, 24, 26, 29 e 32; `/painel/` e a Central; par 1 da #268):**
+  - **só a sessão:** o painel da clínica só abre com e-mail, senha e código. O token que vinha no endereço (`?t=`) não é
+    mais lido em lugar nenhum: os workflows 12, 13, 24 e 32 só aceitam a sessão (o 13 e o 24, também o código de uso
+    único da DEC-148), o 23 aceita a sessão ou o token do link de conexão (o do painel não vale mais lá), e o `/painel/`
+    para de mandar o token nos pedidos. A coluna `cadastro.token_autoedicao` fica, só como chave interna da clínica (o
+    nome é assunto da #265);
+  - **o aviso:** quem abre um link de antes, com `?t=`, vê a entrada com "Este link não vale mais. Entre com o e-mail e
+    a senha", e o `?t=` sai do endereço (o painel só nota que ele veio; não lê o valor). O aviso sai no par 2;
+  - **em dois tempos:** o `sql/100` cria as funções sem o token (`rx_painel_token`, `rx_painel_papel`, `rx_painel_pode`,
+    `rx_painel_cadastro_gravar`, `rx_painel_cliente` e `rx_conexao_achar` com a sessão) e mantém as assinaturas antigas
+    até os workflows novos subirem; elas saem no SQL do par 2;
+  - **o que sai junto:** a chave `painel_link_antigo` (banco e Central); a faixa "Crie sua senha" e a ação
+    `senha_pedir_link` do 29; o `reenviar` do 24 (9 nós, órfão do painel antigo), com a `rx_painel_reenvio` e a tabela
+    `painel_reenvios`; a `rx_email_painel_novo` (os e-mails do banco escrevem `rxsync.com.br/painel/` direto); os textos
+    "o link antigo parou" e "deixou de funcionar"; a via `link` no registro (as linhas antigas ficam, 12 meses);
+  - **a Central:** as ações passam a se chamar **"Reenviar o endereço do painel"** e **"Encerrar todos os acessos"**
+    (nível 3: troca a chave interna e tira as sessões e os aparelhos lembrados; a senha continua). Os identificadores
+    `link_painel_reenviar` e `link_painel_novo` não mudam: o registro da Central guarda o histórico por eles;
+  - **os testes:** os cenários que entravam pelo token passam a entrar pela sessão do dono (`_sessao`, no
+    `rodar_cenarios.mjs`), e há um cenário de "token recusado" por workflow;
+  - **fica como está:** os campos do período atual no topo da resposta `indicadores` do 24. O plano dizia que eles eram
+    só do painel antigo, mas é o formato que a API das extensões (workflow 26) entrega; só o comentário foi corrigido.
+- **Por quê:** enquanto o link valia, quem o tivesse entrava no painel sem senha, com um link que nunca vencia; os
+  Termos dizem que o painel abre com e-mail, senha e código. Decisão do Jean (#268), com os três pontos aprovados:
+  os identificadores ficam, o aviso no `?t=` e as funções em dois tempos.
+- **Descartado:** só desligar a chave (DEC-137); apagar a coluna `token_autoedicao` (a sessão acha a clínica por ela, e
+  "painel aberto" é "token preenchido"); trocar os identificadores das ações da Central.
+- **Situação:** vigente. **Conclui a DEC-159 e substitui a DEC-137.** O par 2 da #268 tira o `autoedicao.html`, o aviso
+  do `?t=` e as assinaturas antigas das funções.
+- **Código antigo:** J-23 (#167); #139.
+- **Origem:** #268 (plano do par 1, aprovado pelo Jean em 12/11/2026).
+- **Mapa:** [painel](mapa/painel.md), [painel-novo](mapa/painel-novo.md), [clientes](mapa/clientes.md), [central](mapa/central.md), [atendimento](mapa/atendimento.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
 
 ---
 

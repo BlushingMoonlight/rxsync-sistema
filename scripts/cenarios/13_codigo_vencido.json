@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 13 (DEC-148): código pedido há mais de 3 minutos (venceu). Esperado: recusado. (antes: psql -f scripts/cenarios/29_painel_dados.sql -c \"UPDATE cadastro SET plano = 'Gestao', assistente_dono_ativa = 'SIM' WHERE cliente_id = 'CLI-PNL-A'; UPDATE central_config SET valor = 'NAO' WHERE chave = 'painel_link_antigo'; INSERT INTO painel_codigos (codigo_sha, cliente_id, quem, para, vence_em, usado_em) VALUES (rx_central_sha('c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de'), 'CLI-PNL-A', 'dono', '13', now() - interval '1 minute', NULL)\")",
+  "_sobre": "Workflow 13 (DEC-148): código pedido há mais de 3 minutos (venceu). Esperado: recusado. (antes: psql -f scripts/cenarios/29_painel_dados.sql -c \"UPDATE cadastro SET plano = 'Gestao', assistente_dono_ativa = 'SIM' WHERE cliente_id = 'CLI-PNL-A'; INSERT INTO painel_codigos (codigo_sha, cliente_id, quem, para, vence_em, usado_em) VALUES (rx_central_sha('c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de'), 'CLI-PNL-A', 'dono', '13', now() - interval '1 minute', NULL)\")",
   "inicio": "Webhook (assistente)",
   "itens": [
     {

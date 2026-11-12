@@ -1,17 +1,18 @@
 {
   "_sobre": "Workflow 24, salvar (DEC-091): a frase que vai junto do link não pode ter outro link. Esperado: recusa. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql)",
+  "_sessao": "pag-ess",
   "inicio": "Porteiro",
   "itens": [
     {
       "body": {
         "acao": "salvar",
-        "token": "PAGESSENCIALPAGESSENCIALPAG1",
         "dados": {
           "pagamento_texto": "Pague em www.outro.com"
         }
       },
       "headers": {
-        "x-rxsync-origem": "rxsync-site-2026"
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -21,13 +22,13 @@
       {
         "body": {
           "acao": "salvar",
-          "token": "PAGESSENCIALPAGESSENCIALPAG1",
           "dados": {
             "pagamento_texto": "Pague em www.outro.com"
           }
         },
         "headers": {
-          "x-rxsync-origem": "rxsync-site-2026"
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]

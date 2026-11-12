@@ -1,11 +1,11 @@
 {
   "_sobre": "Workflow 24, agenda_importar gravando (DEC-093): as mesmas 5 linhas, sistema de origem 'outro', sem lembrete. Esperado: 2 consultas criadas, a futura com lembrete desligado e a passada cancelada com vaga_tratada; pacientes criados com origem 'agenda'. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql)",
+  "_sessao": "pag-ess",
   "inicio": "Porteiro",
   "itens": [
     {
       "body": {
         "acao": "agenda_importar",
-        "token": "PAGESSENCIALPAGESSENCIALPAG1",
         "dados": {
           "gravar": true,
           "lembretes": false,
@@ -49,7 +49,8 @@
         }
       },
       "headers": {
-        "x-rxsync-origem": "rxsync-site-2026"
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -59,7 +60,6 @@
       {
         "body": {
           "acao": "agenda_importar",
-          "token": "PAGESSENCIALPAGESSENCIALPAG1",
           "dados": {
             "gravar": true,
             "lembretes": false,
@@ -103,7 +103,8 @@
           }
         },
         "headers": {
-          "x-rxsync-origem": "rxsync-site-2026"
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]

@@ -1,11 +1,11 @@
 {
   "_sobre": "Workflow 24, ação faq_salvar (S2, sql/076): a equipe apaga as duas perguntas e acrescenta \\\"Aceita cartão?\\\". Esperado: {ok:true}; no banco, a nova reaproveita a primeira linha, a segunda fica vazia, e a da outra clínica não muda. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"INSERT INTO faq (categoria, inbox_id, ativo, pergunta, resposta) VALUES ('onb-pag-ess-1', '', 'NAO', 'Atende convênio?', 'Sim, Unimed.'), ('onb-pag-ess-2', '', 'NAO', 'Tem estacionamento?', 'Sim.'), ('onb-pag-ges-1', '', 'NAO', 'Pergunta da outra clínica', 'Não aparece.')\")",
+  "_sessao": "pag-ess",
   "inicio": "Porteiro",
   "itens": [
     {
       "body": {
         "acao": "faq_salvar",
-        "token": "PAGESSENCIALPAGESSENCIALPAG1",
         "dados": {
           "itens": [
             {
@@ -16,7 +16,8 @@
         }
       },
       "headers": {
-        "x-rxsync-origem": "rxsync-site-2026"
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -26,7 +27,6 @@
       {
         "body": {
           "acao": "faq_salvar",
-          "token": "PAGESSENCIALPAGESSENCIALPAG1",
           "dados": {
             "itens": [
               {
@@ -37,7 +37,8 @@
           }
         },
         "headers": {
-          "x-rxsync-origem": "rxsync-site-2026"
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]

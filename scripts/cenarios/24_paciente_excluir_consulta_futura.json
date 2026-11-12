@@ -1,18 +1,19 @@
 {
   "_sobre": "Workflow 24, aba Pacientes (sql/026), ação paciente_excluir: paciente com consulta futura confirmada. Esperado: {ok:false, erro:\"consulta_futura\", consultas_futuras:1}; nada é apagado. Dados: clínica pac-ges no Gestão e pac-ess no Essencial (antes: psql -f scripts/cenarios/24_pacientes_dados.sql).",
+  "_sessao": "pac-ges",
   "inicio": "Porteiro",
   "itens": [
     {
       "body": {
         "acao": "paciente_excluir",
-        "token": "PACGESTAOPACGESTAOPACGESTAO1",
         "dados": {
           "paciente_id": "P-TST05",
           "confirmar": true
         }
       },
       "headers": {
-        "x-rxsync-origem": "rxsync-site-2026"
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -22,14 +23,14 @@
       {
         "body": {
           "acao": "paciente_excluir",
-          "token": "PACGESTAOPACGESTAOPACGESTAO1",
           "dados": {
             "paciente_id": "P-TST05",
             "confirmar": true
           }
         },
         "headers": {
-          "x-rxsync-origem": "rxsync-site-2026"
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]

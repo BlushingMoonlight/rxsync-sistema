@@ -1,11 +1,11 @@
 {
   "_sobre": "Workflow 24, agenda_tipo_salvar (DEC-091): a clínica Gestão põe um link no tipo 9801. Esperado: ok e o link novo gravado; a duração continua 30. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql)",
+  "_sessao": "pag-ges",
   "inicio": "Porteiro",
   "itens": [
     {
       "body": {
         "acao": "agenda_tipo_salvar",
-        "token": "PAGGESTAOPAGGESTAOPAGGESTAO1",
         "dados": {
           "id": "9801",
           "nome": "Primeira consulta",
@@ -15,7 +15,8 @@
         }
       },
       "headers": {
-        "x-rxsync-origem": "rxsync-site-2026"
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -25,7 +26,6 @@
       {
         "body": {
           "acao": "agenda_tipo_salvar",
-          "token": "PAGGESTAOPAGGESTAOPAGGESTAO1",
           "dados": {
             "id": "9801",
             "nome": "Primeira consulta",
@@ -35,7 +35,8 @@
           }
         },
         "headers": {
-          "x-rxsync-origem": "rxsync-site-2026"
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]

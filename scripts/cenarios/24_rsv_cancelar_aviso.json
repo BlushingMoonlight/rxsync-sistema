@@ -1,17 +1,18 @@
 {
   "_sobre": "Workflow 24 com o Reservio (R-05): a equipe cancela pelo painel; o 24 chama o 12 e a resposta leva o aviso \"Cancele também no Reservio\" para a tela. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "_sessao": "rsv-cli",
   "inicio": "Porteiro",
   "itens": [
     {
       "body": {
         "acao": "agenda_cancelar",
-        "token": "RSVCLIRSVCLIRSVCLIRSVCLIRSV1",
         "dados": {
           "id": "9901"
         }
       },
       "headers": {
-        "x-rxsync-origem": "rxsync-site-2026"
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -21,13 +22,13 @@
       {
         "body": {
           "acao": "agenda_cancelar",
-          "token": "RSVCLIRSVCLIRSVCLIRSVCLIRSV1",
           "dados": {
             "id": "9901"
           }
         },
         "headers": {
-          "x-rxsync-origem": "rxsync-site-2026"
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]

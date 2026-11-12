@@ -110,9 +110,9 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
 | 3.01 | Entrar com e-mail, senha e código | Código de 6 dígitos no e-mail; 5 erros por IP bloqueiam 15 min | 29 `entrar`, `entrar_codigo` | dono, equipe | todos | ✅ | DEC-097 |
-| 3.02 | Criar senha / Esqueci a senha | Pelo e-mail digitado; a primeira do dono troca o token do link antigo | 29 `senha_pedir`, `senha_nova` | dono, equipe | todos | ✅ | DEC-097 |
+| 3.02 | Criar senha / Esqueci a senha | Pelo e-mail digitado; a primeira do dono troca a chave interna da clínica | 29 `senha_pedir`, `senha_nova` | dono, equipe | todos | ✅ | DEC-097 |
 | 3.03 | Lembrar este aparelho | Lembrança que muda a cada uso; 30 dias sem uso, 90 no máximo | 29 `retomar`, `lembranca_usada` · `painel_aparelhos` | dono, equipe | todos | ✅ | DEC-097 |
-| 3.04 | Link antigo `?t=` | Abre o painel como dono até a clínica criar a senha | 24, 12, 13, 32 (`rx_painel_token`) | dono | todos | 🟡 (transição; quando as clínicas tiverem a senha, um PR exclui o `?t=` de vez, sem desligar a chave antes, DEC-159) | DEC-097, DEC-137, DEC-159 · #167 (J-23) |
+| 3.04 | ~~Link antigo `?t=`~~ | Saiu no `sql/100` (DEC-212): o painel só abre pela sessão (e-mail, senha e código). Quem chega com um `?t=` vê a entrada com o aviso "Este link não vale mais" (o aviso sai no par 2 da #268, com o `autoedicao.html`) | 24, 12, 13, 23, 32 (`rx_painel_token`, só a sessão) | — | todos | ⛔ (saiu) | DEC-097, DEC-137, DEC-159, DEC-212 · #268 |
 | 3.05 | Termos atualizados | "Li e aceito" da versão vigente (v8 nas contratações desde 01/11/2026; para quem já é cliente, quando o Jean ligar a chave `termos_v8`, M8 do plano da #225; antes, a v7, chave `termos_v7`, e a v6); aceite tácito no fim do prazo (20/11 para a v6; 30 dias depois da chave para a v7) | 29 `termos_estado`, `termos_aceitar` · `aceites_documentos` | dono | todos | ✅ (a v7 desde 24/10/2026, chave `termos_v7` ligada pelo Adminer: quem já é cliente aceita a v6 ou a v7 até 22/11/2026; o aceite tácito da v7 em 23/11/2026) | DEC-107, DEC-113, DEC-142, DEC-150 |
 | 3.06 | Equipe | **Conta › Pessoas › Equipe.** Convidar (7 dias), listar e remover até 3 pessoas; quem sai é apagado em 30 dias | 29 `equipe_*` · `painel_usuarios` | dono | todos | ✅ | DEC-115, DEC-134 |
 | 3.07 | O que só o dono faz | Conferido no banco (`rx_painel_acao_nivel`, `rx_painel_pode`) | 12, 23, 24, 29, 32 | — | todos | ✅ | DEC-115 |
@@ -197,7 +197,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 3.60 | Dados do contrato | **Conta › Dados e contrato.** Só leitura | `abrir` | dono, equipe | todos | ✅ | — |
 | 3.61 | Chat do assistente de gestão | **O ícone do chat, no alto (só no Gestão).** Ver a seção 5 | 13 `/assistente-dono` | dono, equipe | Gestão | 🔘 | DEC-119 |
 | 3.64 | O que mudou no painel | Conta › Ajuda: onde ficou cada coisa do painel antigo; a busca acha | só a página (nada do servidor) | dono, equipe | todos | ✅ | DEC-156 |
-| 3.65 | Adicionar à Tela de Início | Manifest próprio do painel ("RXSync", branco, ícones de 192 e 512 px), favicon e ícone de 180 px; o `autoedicao.html` leva ao `/painel/` com o mesmo `?t=` e `#`. Aberto como app no iPhone, nada fica embaixo da barra de baixo nem do entalhe com o celular deitado (`rxsync` #91, 27/10/2026) | só a página | dono, equipe | todos | ✅ | DEC-156 |
+| 3.65 | Adicionar à Tela de Início | Manifest próprio do painel ("RXSync", branco, ícones de 192 e 512 px), favicon e ícone de 180 px; o `autoedicao.html` leva ao `/painel/` com o mesmo `#` (sai no par 2 da #268). Aberto como app no iPhone, nada fica embaixo da barra de baixo nem do entalhe com o celular deitado (`rxsync` #91, 27/10/2026) | só a página | dono, equipe | todos | ✅ | DEC-156 |
 | 3.66 | Tour guiado (por tarefa) | **Na primeira vez em cada tela de uma tarefa do primeiro dia: Hoje, Conta › WhatsApp da clínica, Agenda › Ajustes da agenda › Horários de atendimento, Assistente › Mensagens automáticas, Assistente, Agenda e Conta › Pessoas › Equipe; "Rever o tour" em Conta › Ajuda.** 9 paradas, cada uma com o que fazer, ligadas aos "Primeiros passos"; "Continuar", "Ver depois" e "Pular"; o estado fica por pessoa no servidor | `painel/tour.js` · 29 `tour_ler`, `tour_marcar` · `painel_usuarios.tour` (`sql/081`) | dono, equipe | todos | ✅ | DEC-178, DEC-191 |
 | 3.67 | Instalar o painel e ativar as notificações | **Hoje, uma linha nos primeiros passos ou no bloco "Neste aparelho", no fim (auditoria de 01/11/2026):** no navegador, "Instalar o painel" (a folha com o passo a passo no iPad e no iPhone); no app instalado, "Ativar notificações" de "Precisa de você"; "Agora não" por 30 dias | `painel/app.js`, `painel/sw.js` · 29 `push_chave`, `push_inscrever` · `painel_push` (`sql/082`) | dono, equipe | todos | ✅ | DEC-178, DEC-181 |
 | 3.68 | Testar antes de conectar o WhatsApp | **Hoje, cartão "Falta conectar o WhatsApp", botão "Testar a assistente".** Abre o teste sem tirar nada do ar e sem a faixa "Atendendo só no teste" | 23 `testar`, `whatsapp` (`sem_whatsapp`) | dono | todos | ✅ | #225 item 22 |
@@ -252,7 +252,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
 | 5.01 | Chat no painel | Com a sessão de quem conversa; papel aplicado no banco | 13 `/assistente-dono` (cabeçalho `x-rxsync-painel`) | dono, equipe | Gestão | 🔘 (`assistente_dono_ativa`) | DEC-119 |
-| 5.02 | Pelo WhatsApp da clínica | Até 3 números autorizados, DDD + 8, conferido no Chatwoot | 10 → 13 (código de uso único pedido ao banco, DEC-148) | dono | Gestão | 🔘 (vale com a chave `painel_link_antigo` ligada ou desligada) | DEC-034, DEC-119, DEC-148 |
+| 5.02 | Pelo WhatsApp da clínica | Até 3 números autorizados, DDD + 8, conferido no Chatwoot | 10 → 13 (código de uso único pedido ao banco, DEC-148) | dono | Gestão | 🔘 | DEC-034, DEC-119, DEC-148 |
 | 5.03 | Perguntas (leitura) | `ver_agenda`, `ver_grade`, `ver_resultados`, `ver_documentos`, `ver_lista_espera`, `ver_avaliacoes`, `ver_assinatura`, `ver_paciente` | 13 → 24 | dono, equipe | Gestão | 🔘 | DEC-041 |
 | 5.04 | Ações com confirmação | `criar_consulta`, `editar_consulta`, `cancelar_consulta`, `bloquear_horario`, `salvar_grade` (os ajustes do painel têm o fluxo próprio, 5.10). Desde o S11 (#203), no painel, a resposta que pergunta "Confirma?" vem com o cartão "Confirmar" e "Não" (que manda a resposta como mensagem), e depois o 13 diz o que mudou ("Dizer o que mudou", pelos passos do agente: só as ferramentas que mudam algo e deram certo). No WhatsApp, nada muda | 13 "Ferramenta do assistente" (por dentro) → 24, com o código de uso único ou a sessão | dono, equipe | Gestão | 🔘 (`dono_pode_editar`) | DEC-115, DEC-148 |
 | 5.05 | Link de pagamento pelo assistente | Pergunta junto do "Confirma?" | 13 → 24 → 32 | dono, equipe | Gestão | 🔘 | DEC-099 |
@@ -538,7 +538,7 @@ flowchart LR
 | C-23 | Navegador / painel | 23 | `/conectar` | `token_conexao` (7 dias) ou sessão do painel | ⬜ QR (só na tela) | "Este link venceu" |
 | C-24 | 23, 25, 31 | Evolution, Chatwoot | API | chave geral, "Chatwoot - Admin" | ⬜ criar/apagar instância e caixas | Alertas |
 | C-25 | Painel | 29 | `/painel-entrada` | e-mail + senha + código; depois a sessão | 🟨 IP, navegador; 🟧 e-mail | bloqueio por IP; o código não sai: cancela |
-| C-26 | Painel | 24, 12, 13, 32, 23 | `/autoedicao`… | sessão `x-rxsync-painel` (ou `?t=`, J-23 na #167) + `rx_painel_pode` | 🟥 agenda e pacientes; 🟧 cadastro | `entrar: true` → volta para a entrada |
+| C-26 | Painel | 24, 12, 13, 32, 23 | `/autoedicao`… | sessão `x-rxsync-painel` (só ela, DEC-212) + `rx_painel_pode` | 🟥 agenda e pacientes; 🟧 cadastro | `entrar: true` → volta para a entrada |
 | C-27 | 13 | 24 | `/autoedicao` | a sessão de quem conversa (pelo WhatsApp: um código de uso único pedido ao banco, preso à clínica e ao dono, DEC-148) | 🟥 | "entre de novo" |
 | C-28 | 13 | 13 | "Ferramenta do assistente" (por dentro do n8n; a entrada pela internet saiu, DEC-148) | só o próprio 13 pode chamar (`callerIds`) | 🟥 | a ferramenta devolve o erro ao assistente |
 | C-29 | 13 | OpenAI | API | "OpenAI account" | 🟥 agenda, pacientes lidos | aviso Alertas |
@@ -612,7 +612,7 @@ Comparei o catálogo com os Termos v6, a Política v18, o site, o mapa e as Issu
 | C3 | `/aplicar-sql`, `/notificar-github`, `/central-github` | o mesmo `DEPLOY_TOKEN`; fica assim, sem separar nem trocar agora (a porta do SQL exige a prova do GitHub, DEC-106 e DEC-161) | — | risco aceito |
 | C4 | `x-rxsync-origem` em todos os webhooks do site | é público; não prova nada | #161 (W-07) | P3 |
 | C5 | ~~`/chatwoot` ainda em `observar`~~ | `recusar` desde 24/10/2026 (J-02b); conferir em 25/10 que as clínicas seguem atendidas (J-02c) | #167 (J-02b, J-02c) | feito |
-| C6 | Painel pelo link antigo `?t=` | abre como dono sem senha; quando as clínicas tiverem a senha, um PR exclui o `?t=` de vez (DEC-159) | #167 (J-23) | P2 |
+| C6 | ~~Painel pelo link antigo `?t=`~~ | feito no `sql/100` (DEC-212): só a sessão abre o painel; falta o par 2 (sai o `autoedicao.html`) | #268 | feito |
 | C7 | ~~`/link-pagamento` (30) com CORS `*`~~ (só o site desde o PR 1 de 22/10, DEC-139) | os outros webhooks do site aceitam só `rxsync.com.br`; este aceita qualquer origem. Precisa do `cliente_id` (sequencial) e do e-mail, então o risco é baixo | **N-15** (#160) | P4 |
 | C8 | `/demonstracao` (43) | quem tem o link grava uso | DEC-125 (risco aceito) | — |
 | C9 | `/formulario-avx` | sem limite por hora | DEC-128 (risco aceito), #180 (ideia para depois, fechada) | P4 |
@@ -698,3 +698,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-201](../decisoes.md#dec-201) · A seção do painel na página inicial
 - [DEC-202](../decisoes.md#dec-202) · A moldura de celular, os preços com espaço fixo, os planos mais curtos e os ícones
 - [DEC-203](../decisoes.md#dec-203) · A moldura comum e a escala dos celulares, o "R$" fixo no painel e a entrada igual no painel e na Central
+- [DEC-212](../decisoes.md#dec-212) · O fim do link do painel com token (`?t=`)

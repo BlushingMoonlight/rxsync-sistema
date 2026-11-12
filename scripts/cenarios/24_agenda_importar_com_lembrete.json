@@ -1,11 +1,11 @@
 {
   "_sobre": "Workflow 24, agenda_importar com 'mandar lembrete' ligado (DEC-093). Esperado: a consulta futura importada fica com o lembrete ligado. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql)",
+  "_sessao": "pag-ess",
   "inicio": "Porteiro",
   "itens": [
     {
       "body": {
         "acao": "agenda_importar",
-        "token": "PAGESSENCIALPAGESSENCIALPAG1",
         "dados": {
           "gravar": true,
           "lembretes": true,
@@ -23,7 +23,8 @@
         }
       },
       "headers": {
-        "x-rxsync-origem": "rxsync-site-2026"
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -33,7 +34,6 @@
       {
         "body": {
           "acao": "agenda_importar",
-          "token": "PAGESSENCIALPAGESSENCIALPAG1",
           "dados": {
             "gravar": true,
             "lembretes": true,
@@ -51,7 +51,8 @@
           }
         },
         "headers": {
-          "x-rxsync-origem": "rxsync-site-2026"
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]

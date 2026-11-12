@@ -1,11 +1,11 @@
 {
   "_sobre": "Workflow 24, agenda_importar prévia (DEC-093, sql/039), clínica do Essencial (vale para todos os planos): 5 linhas. Esperado: 2 novas (uma futura, uma passada cancelada como histórico), 1 repetida no lote, 2 erros (cancelada futura fica fora; data em formato errado), 1 paciente receberia lembrete; nada gravado. As colunas que não são da lista fechada (observação, CPF) não passam. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql)",
+  "_sessao": "pag-ess",
   "inicio": "Porteiro",
   "itens": [
     {
       "body": {
         "acao": "agenda_importar",
-        "token": "PAGESSENCIALPAGESSENCIALPAG1",
         "dados": {
           "gravar": false,
           "lembretes": false,
@@ -49,7 +49,8 @@
         }
       },
       "headers": {
-        "x-rxsync-origem": "rxsync-site-2026"
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -59,7 +60,6 @@
       {
         "body": {
           "acao": "agenda_importar",
-          "token": "PAGESSENCIALPAGESSENCIALPAG1",
           "dados": {
             "gravar": false,
             "lembretes": false,
@@ -103,7 +103,8 @@
           }
         },
         "headers": {
-          "x-rxsync-origem": "rxsync-site-2026"
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]

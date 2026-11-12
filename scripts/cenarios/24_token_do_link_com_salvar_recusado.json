@@ -1,0 +1,27 @@
+{
+  "_sobre": "Workflow 24 (DEC-212, sql/100): o token do painel no corpo também não grava nada. Esperado: recusado com \"entrar\"; o cadastro não muda. (antes: psql -f scripts/cenarios/29_painel_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "salvar",
+        "token": "PnlAabcdefghijkmnopqrstuvwxy",
+        "dados": {
+          "servicos": "Texto de quem só tem o link"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "_espera": [
+    "\"entrar\":true",
+    "\"servicos\":\"\""
+  ],
+  "_nao_espera": [
+    "Texto de quem só tem o link\"}]"
+  ],
+  "_depois_sql": "SELECT COALESCE(servicos, '') AS servicos FROM cadastro WHERE cliente_id = 'CLI-PNL-A'"
+}

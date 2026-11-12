@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 29: \"Crie sua senha\" pela faixa do link antigo. Esperado: o código vai para o e-mail do cadastro da clínica do link. (antes: psql -f scripts/cenarios/29_painel_dados.sql)",
+  "_sobre": "Workflow 29 (DEC-212, sql/100): a ação \"senha_pedir_link\" (criar a senha pela faixa que o painel mostrava a quem entrava pelo token) saiu. Esperado: \"Ação inválida.\"; nenhum código por e-mail. (antes: psql -f scripts/cenarios/29_painel_dados.sql)",
   "inicio": "Webhook",
   "itens": [
     {
@@ -35,8 +35,10 @@
     ]
   },
   "_espera": [
+    "Ação inválida."
+  ],
+  "_nao_espera": [
     "Mandar código por e-mail",
-    "\"primeira\":true",
-    "n•••@clinica-n.test"
+    "\"desafio\""
   ]
 }

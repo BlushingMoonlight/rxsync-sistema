@@ -1,18 +1,19 @@
 {
   "_sobre": "Workflow 24, aba Pacientes (sql/026), ação paciente_juntar: junta a P-TST02 na P-TST01. Esperado: {ok:true, consultas:1, consultas_futuras:1, telefone_descartado:false}; a P-TST02 some e o código dela abre a P-TST01 (paciente_ver). Dados: clínica pac-ges no Gestão e pac-ess no Essencial (antes: psql -f scripts/cenarios/24_pacientes_dados.sql).",
+  "_sessao": "pac-ges",
   "inicio": "Porteiro",
   "itens": [
     {
       "body": {
         "acao": "paciente_juntar",
-        "token": "PACGESTAOPACGESTAOPACGESTAO1",
         "dados": {
           "fica": "P-TST01",
           "sai": "P-TST02"
         }
       },
       "headers": {
-        "x-rxsync-origem": "rxsync-site-2026"
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -22,14 +23,14 @@
       {
         "body": {
           "acao": "paciente_juntar",
-          "token": "PACGESTAOPACGESTAOPACGESTAO1",
           "dados": {
             "fica": "P-TST01",
             "sai": "P-TST02"
           }
         },
         "headers": {
-          "x-rxsync-origem": "rxsync-site-2026"
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]

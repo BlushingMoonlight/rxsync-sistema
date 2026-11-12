@@ -1,17 +1,18 @@
 {
   "_sobre": "Workflow 24, ação agenda_conversa (S5, sql/077): consulta marcada pela equipe, sem conversa ligada. Esperado: {ok:true, sem_conversa:true}; o Chatwoot não é chamado. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE cadastro SET inbox_id = '77', inbox_id_whatsapp = '77' WHERE cliente_id = 'pag-ess'; INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por) VALUES (9611, 'pag-ess', 'Sem Conversa', '11900000099', 'Consulta', now() + interval '1 day', now() + interval '1 day 30 min', 'confirmado', 'manual')\")",
+  "_sessao": "pag-ess",
   "inicio": "Porteiro",
   "itens": [
     {
       "body": {
         "acao": "agenda_conversa",
-        "token": "PAGESSENCIALPAGESSENCIALPAG1",
         "dados": {
           "id": "9611"
         }
       },
       "headers": {
-        "x-rxsync-origem": "rxsync-site-2026"
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -20,13 +21,13 @@
       {
         "body": {
           "acao": "agenda_conversa",
-          "token": "PAGESSENCIALPAGESSENCIALPAG1",
           "dados": {
             "id": "9611"
           }
         },
         "headers": {
-          "x-rxsync-origem": "rxsync-site-2026"
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]

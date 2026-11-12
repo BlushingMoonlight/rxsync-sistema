@@ -1,17 +1,18 @@
 {
   "_sobre": "Workflow 24, trava contra envio duplo (DEC-099): dois pedidos seguidos de \"Enviar link agora\" para a consulta 9602. O primeiro (feito no \"antes\", direto no banco, como se ainda estivesse mandando) reserva o envio; o segundo, que é este, recebe \"já está sendo enviado\" e nada sai. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE cadastro SET inbox_id_whatsapp = '77' WHERE cliente_id IN ('pag-ess', 'pag-ges')\" -c \"SELECT rx_pagamento_equipe('pag-ges', 9602)\")",
+  "_sessao": "pag-ges",
   "inicio": "Porteiro",
   "itens": [
     {
       "body": {
         "acao": "agenda_pagamento_enviar",
-        "token": "PAGGESTAOPAGGESTAOPAGGESTAO1",
         "dados": {
           "id": "9602"
         }
       },
       "headers": {
-        "x-rxsync-origem": "rxsync-site-2026"
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -21,13 +22,13 @@
       {
         "body": {
           "acao": "agenda_pagamento_enviar",
-          "token": "PAGGESTAOPAGGESTAOPAGGESTAO1",
           "dados": {
             "id": "9602"
           }
         },
         "headers": {
-          "x-rxsync-origem": "rxsync-site-2026"
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]

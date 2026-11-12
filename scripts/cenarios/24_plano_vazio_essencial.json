@@ -1,15 +1,16 @@
 {
   "_sobre": "Workflow 24, plano vazio no cadastro (#75, DEC-102): vale como Essencial (antes ganhava tudo do Gestão). O painel abre com o plano Essencial, os recursos do Gestão desligados e o limite de 500 letras nas informações extras. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE cadastro SET plano = '' WHERE cliente_id = 'pag-ges'\")",
+  "_sessao": "pag-ges",
   "inicio": "Porteiro",
   "itens": [
     {
       "body": {
         "acao": "abrir",
-        "token": "PAGGESTAOPAGGESTAOPAGGESTAO1",
         "dados": {}
       },
       "headers": {
-        "x-rxsync-origem": "rxsync-site-2026"
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -19,11 +20,11 @@
       {
         "body": {
           "acao": "abrir",
-          "token": "PAGGESTAOPAGGESTAOPAGGESTAO1",
           "dados": {}
         },
         "headers": {
-          "x-rxsync-origem": "rxsync-site-2026"
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]

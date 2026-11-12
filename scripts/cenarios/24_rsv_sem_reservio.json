@@ -1,11 +1,11 @@
 {
   "_sobre": "Workflow 24 sem o Reservio: nada muda; o 12 não é chamado. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "_sessao": "rsv-sem",
   "inicio": "Porteiro",
   "itens": [
     {
       "body": {
         "acao": "agenda_criar",
-        "token": "RSVSEMRSVSEMRSVSEMRSVSEMRSV1",
         "dados": {
           "nome_paciente": "Pedro Alves",
           "telefone_paciente": "48966665555",
@@ -18,7 +18,8 @@
         }
       },
       "headers": {
-        "x-rxsync-origem": "rxsync-site-2026"
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -28,7 +29,6 @@
       {
         "body": {
           "acao": "agenda_criar",
-          "token": "RSVSEMRSVSEMRSVSEMRSVSEMRSV1",
           "dados": {
             "nome_paciente": "Pedro Alves",
             "telefone_paciente": "48966665555",
@@ -41,7 +41,8 @@
           }
         },
         "headers": {
-          "x-rxsync-origem": "rxsync-site-2026"
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]

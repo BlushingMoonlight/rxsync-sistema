@@ -1,11 +1,11 @@
 {
   "_sobre": "Workflow 24 com o Reservio (decisão 3): o Reservio recusou o horário da Nova consulta; a tela recebe o motivo e os horários livres do Reservio (o 12 já desfez a consulta). (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "_sessao": "rsv-cli",
   "inicio": "Porteiro",
   "itens": [
     {
       "body": {
         "acao": "agenda_criar",
-        "token": "RSVCLIRSVCLIRSVCLIRSVCLIRSV1",
         "dados": {
           "nome_paciente": "Pedro Alves",
           "telefone_paciente": "48966665555",
@@ -18,7 +18,8 @@
         }
       },
       "headers": {
-        "x-rxsync-origem": "rxsync-site-2026"
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -28,7 +29,6 @@
       {
         "body": {
           "acao": "agenda_criar",
-          "token": "RSVCLIRSVCLIRSVCLIRSVCLIRSV1",
           "dados": {
             "nome_paciente": "Pedro Alves",
             "telefone_paciente": "48966665555",
@@ -41,7 +41,8 @@
           }
         },
         "headers": {
-          "x-rxsync-origem": "rxsync-site-2026"
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]

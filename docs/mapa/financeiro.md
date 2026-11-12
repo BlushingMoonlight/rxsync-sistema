@@ -163,7 +163,7 @@ Plano e pagamento"); desde o PR B de 27/10/2026 (S7), a resposta do 23 ao site t
 Os e-mails montados no n8n (20 a 25, 30 e 31) mudaram no próprio workflow; os do banco (o 29 pela `rx_painel_email`, a
 Central pela `rx_central_email`) passam pela moldura do `sql/064` (`rx_email_moldura` e `rx_email_visual`, que troca as
 cores e faz o botão em tabela sem mudar o texto). Desde o PR B de 27/10/2026 (S14, `sql/065`), os e-mails do 23, do 24, do 31 e os do
-banco (pela `rx_email_painel_novo`, dentro da moldura) levam direto a `rxsync.com.br/painel/`; o link antigo com o `?t=` não mudou (J-23).
+banco levam direto a `rxsync.com.br/painel/` (desde o `sql/100`, DEC-212, escrito direto em cada e-mail; a `rx_email_painel_novo` saiu).
 O `verificar.mjs` confere todo e-mail (600 px, fonte, logo, cores da lista, sem SVG, sombra ou degradê).
 
 ## Pontos de atenção

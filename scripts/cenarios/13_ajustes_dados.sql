@@ -9,4 +9,3 @@ UPDATE cadastro SET plano = 'Gestao', assistente_dono_ativa = 'SIM', dono_pode_e
 UPDATE cadastro SET assistente_dono_ativa = 'SIM', dono_pode_editar = 'SIM', pesquisa_ativa = '' WHERE cliente_id = 'CLI-PNL-N';
 INSERT INTO recursos_liberados (cliente_id, recurso, motivo) VALUES ('CLI-PNL-N', 'assistente_dono', 'cenário de teste');
 INSERT INTO faq (categoria, inbox_id, ativo, pergunta, resposta) VALUES ('onb-CLI-PNL-A-1', '', 'NAO', 'Atende convênio?', 'Sim, Unimed.');
-UPDATE central_config SET valor = 'NAO' WHERE chave = 'painel_link_antigo';

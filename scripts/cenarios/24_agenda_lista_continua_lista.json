@@ -1,15 +1,16 @@
 {
   "_sobre": "Workflow 24 (defeito de 28/10, painel Agenda › Ajustes da agenda vazio ao voltar): a resposta em lista (aqui a grade de horários) passa pelo \"Agenda Postgres\" como lista, nunca como objeto {\"0\": …}. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"INSERT INTO grade_horarios (cliente_id, dia_semana, hora_inicio, hora_fim) VALUES ('pag-ess', 1, '08:00', '12:00'), ('pag-ess', 2, '08:00', '12:00')\")",
+  "_sessao": "pag-ess",
   "inicio": "Porteiro",
   "itens": [
     {
       "body": {
         "acao": "agenda_grade_listar",
-        "token": "PAGESSENCIALPAGESSENCIALPAG1",
         "dados": {}
       },
       "headers": {
-        "x-rxsync-origem": "rxsync-site-2026"
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -19,11 +20,11 @@
       {
         "body": {
           "acao": "agenda_grade_listar",
-          "token": "PAGESSENCIALPAGESSENCIALPAG1",
           "dados": {}
         },
         "headers": {
-          "x-rxsync-origem": "rxsync-site-2026"
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]

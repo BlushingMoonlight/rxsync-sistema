@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 13 (N-52, DEC-148): uma ferramenta de leitura (ver_agenda) pelo WhatsApp do dono, com a chave painel_link_antigo em NAO e sem o \"pode fazer alterações\". Esperado: a leitura passa (não pede o \"pode fazer alterações\") e vai ao 24 com um código de uso único novo e a clínica. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql -c \"UPDATE cadastro SET plano = 'Gestao', assistente_dono_ativa = 'SIM' WHERE cliente_id = 'CLI-PNL-A'; UPDATE central_config SET valor = 'NAO' WHERE chave = 'painel_link_antigo'; UPDATE cadastro SET dono_pode_editar = 'NAO' WHERE cliente_id = 'CLI-PNL-A'\")",
+  "_sobre": "Workflow 13 (N-52, DEC-148): uma ferramenta de leitura (ver_agenda) pelo WhatsApp do dono, sem o \"pode fazer alterações\". Esperado: a leitura passa (não pede o \"pode fazer alterações\") e vai ao 24 com um código de uso único novo e a clínica. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql -c \"UPDATE cadastro SET plano = 'Gestao', assistente_dono_ativa = 'SIM' WHERE cliente_id = 'CLI-PNL-A'; UPDATE cadastro SET dono_pode_editar = 'NAO' WHERE cliente_id = 'CLI-PNL-A'\")",
   "inicio": "Ferramenta do assistente",
   "itens": [
     {

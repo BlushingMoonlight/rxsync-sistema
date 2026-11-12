@@ -224,7 +224,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- DEC-148 (sql/062): código de uso único para chamar o workflow 24 (3 minutos, preso à clínica da chave e à API), pedido\n-- ao banco a cada chamada. O 26 não lê mais o token do painel, e o caminho vale mesmo com o link antigo desligado.\nSELECT rx_painel_codigo_criar($1::text, 'api', '24') AS codigo;",
+        "query": "-- DEC-148 (sql/062): código de uso único para chamar o workflow 24 (3 minutos, preso à clínica da chave e à API), pedido\n-- ao banco a cada chamada. O 26 não lê a chave interna do painel.\nSELECT rx_painel_codigo_criar($1::text, 'api', '24') AS codigo;",
         "options": {
           "queryReplacement": "={{ [ $('Conferir chave').first().json.r.cliente_id ] }}"
         }

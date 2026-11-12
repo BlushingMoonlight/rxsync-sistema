@@ -1,16 +1,17 @@
 {
   "_sobre": "Workflow 24 (DEC-097, sql/042): depois do go-live, o painel não pede mais link de conexão (o \"Reconectar\" mostra o código na própria tela). Esperado: recusa com a mensagem do Reconectar; o token não muda. (antes: psql -f scripts/cenarios/23_conexao_dados.sql)",
+  "_sessao": "CLI-CNX-VIVO",
   "inicio": "Webhook",
   "itens": [
     {
       "body": {
         "acao": "conexao_pedir",
-        "token": "PnlVivoabcdefghijkmnopqrstuv",
         "dados": {}
       },
       "headers": {
         "x-rxsync-origem": "rxsync-site-2026",
-        "x-real-ip": "10.0.0.1"
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],

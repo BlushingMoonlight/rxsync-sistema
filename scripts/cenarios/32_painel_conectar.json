@@ -1,11 +1,11 @@
 {
   "_sobre": "Workflow 32, painel › conectar (DEC-092): a clínica do Essencial cola a chave de testes e marca o \"li e concordo\" dos Termos v4. O Asaas (simulado) devolve o nome da conta e cria o aviso. Esperado: ok \"Asaas conectado à conta Consultório Teste\"; só as duas chamadas da lista fechada; a chave e o CPF/CNPJ da conta nunca aparecem na saída; no banco, a ligação (sandbox, nome, aviso wh_novo, resumo do token com 64 letras) e o aceite gravado com o IP. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -f scripts/cenarios/32_asaas_dados.sql)",
+  "_sessao": "pag-ess",
   "inicio": "Webhook (painel)",
   "itens": [
     {
       "body": {
         "acao": "conectar",
-        "token": "PAGESSENCIALPAGESSENCIALPAG1",
         "dados": {
           "chave": "$aact_hmlg_SOMENTEFORMATODECENARIOyyyyyyyy",
           "aceite_termos": true,
@@ -15,7 +15,8 @@
       "headers": {
         "x-rxsync-origem": "rxsync-site-2026",
         "x-forwarded-for": "200.100.50.25, 10.0.0.1",
-        "user-agent": "Safari iPad"
+        "user-agent": "Safari iPad",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -24,7 +25,6 @@
       {
         "body": {
           "acao": "conectar",
-          "token": "PAGESSENCIALPAGESSENCIALPAG1",
           "dados": {
             "chave": "$aact_hmlg_SOMENTEFORMATODECENARIOyyyyyyyy",
             "aceite_termos": true,
@@ -34,7 +34,8 @@
         "headers": {
           "x-rxsync-origem": "rxsync-site-2026",
           "x-forwarded-for": "200.100.50.25, 10.0.0.1",
-          "user-agent": "Safari iPad"
+          "user-agent": "Safari iPad",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]

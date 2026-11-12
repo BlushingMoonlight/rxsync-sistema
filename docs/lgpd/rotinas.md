@@ -19,7 +19,7 @@ errada no 10), uma clínica, um paciente ou o próprio Jean.
 
 **Passo a passo (o Jean decide e faz):**
 1. **Conter na hora:** trocar a credencial envolvida (roteiros no README e na #94), desligar a chave da Central que
-   dá acesso, encerrar as sessões (Central › Clientes › (a clínica) › Ações, link novo do painel), pausar o workflow afetado.
+   dá acesso, encerrar as sessões (Central › Clientes › (a clínica) › Ações, "Encerrar todos os acessos"), pausar o workflow afetado.
 2. **Anotar** no registro do Jean: quando foi visto, o que aconteceu, quais clínicas e que tipo de dado, o que foi feito.
 3. **Confirmar** se houve dado pessoal envolvido. A partir da confirmação, contam os prazos abaixo.
 4. **Avisar cada clínica afetada em até 24 horas** da confirmação (Cláusula 13.4), por e-mail, com: o que aconteceu, que

@@ -1,17 +1,18 @@
 {
   "_sobre": "Workflow 24, Resultados (S4, sql/075): nos últimos 30 dias, 3 consultas com \"Chegou\" e 1 com \"Faltou\" (uma sem marca não conta); há 40 dias, 1 com \"Faltou\". Esperado: atual chegaram 3, faltaram 1, taxa_faltas 25; anterior faltaram 1, taxa_faltas 100. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, comparecimento) VALUES (9701, 'pag-ess', 'A', '11900000001', 'Consulta', now() - interval '1 day', now() - interval '1 day' + interval '30 min', 'confirmado', 'manual', 'chegou'), (9702, 'pag-ess', 'B', '11900000002', 'Consulta', now() - interval '2 days', now() - interval '2 days' + interval '30 min', 'confirmado', 'manual', 'chegou'), (9703, 'pag-ess', 'C', '11900000003', 'Consulta', now() - interval '3 days', now() - interval '3 days' + interval '30 min', 'confirmado', 'manual', 'chegou'), (9704, 'pag-ess', 'D', '11900000004', 'Consulta', now() - interval '4 days', now() - interval '4 days' + interval '30 min', 'confirmado', 'manual', 'faltou'), (9705, 'pag-ess', 'E', '11900000005', 'Consulta', now() - interval '5 days', now() - interval '5 days' + interval '30 min', 'confirmado', 'manual', ''), (9706, 'pag-ess', 'F', '11900000006', 'Consulta', now() - interval '40 days', now() - interval '40 days' + interval '30 min', 'confirmado', 'manual', 'faltou')\")",
+  "_sessao": "pag-ess",
   "inicio": "Porteiro",
   "itens": [
     {
       "body": {
         "acao": "indicadores",
-        "token": "PAGESSENCIALPAGESSENCIALPAG1",
         "dados": {
           "dias": 30
         }
       },
       "headers": {
-        "x-rxsync-origem": "rxsync-site-2026"
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -21,13 +22,13 @@
       {
         "body": {
           "acao": "indicadores",
-          "token": "PAGESSENCIALPAGESSENCIALPAG1",
           "dados": {
             "dias": 30
           }
         },
         "headers": {
-          "x-rxsync-origem": "rxsync-site-2026"
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]
