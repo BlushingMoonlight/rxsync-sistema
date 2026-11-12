@@ -208,13 +208,16 @@ Prospecção (molde A) .......... o estado numa linha ("Ligada", "Parada desde�
 │                                 recebe, a mensagem, número e horário, o "Avançado" fechado (a campanha, os conjuntos
 │                                 com o interruptor, os filtros do público, "Novo conjunto", "Exportar planilha") e,
 │                                 no fim, "Apagar o rascunho" e "Encerrar"
-├─ Leads (molde B) .............. as visões "Lista" e "Conversas" (abas do mesmo conteúdo); o lead (molde C): a
-│                                 conversa, o funil, "Assumir"/"Devolver", "Criar demonstração", "Marcar" e, no fim,
-│                                 "Não contatar"
+├─ Leads (molde B) .............. as visões "Lista" e "Conversas" (abas do mesmo conteúdo); na Lista, a situação e a
+│                                 busca, e no fim um "Avançado" fechado com os filtros por conjunto e por público e o
+│                                 "Exportar CSV"; o lead (molde C): a conversa, o funil, "Assumir"/"Devolver", "Criar
+│                                 demonstração", "Marcar" e, no fim, "Não contatar"
 ├─ Números (molde B) ............ os números prospec-, o código (folha) e, no fim, as 4 regras de segurança fixas,
 │                                 só para leitura
 ├─ Prompt da IA (molde E) ....... o texto da campanha, "Salvar a versão nova" (exceção registrada na DEC-211),
 │                                 "Testar conversa" (folha), as regras fixas, as versões e as conversas de cada versão
+│                                 (com o número da versão da campanha em vigor quando o prompt apareceu; o filtro
+│                                 "Versão do prompt" das Conversas só aparece com uma campanha escolhida)
 ├─ Públicos (molde B) ........... o teto geral do mês e os públicos; o público (molde C): os contatos e "Buscar de novo"
 └─ Relatório (molde G) .......... 7, 30 ou 90 dias, os 4 números, as enviadas por dia, as campanhas, onde as conversas
                                   pararam e as objeções
