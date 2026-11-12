@@ -1,17 +1,18 @@
 {
   "_sobre": "Workflow 24, o texto do \"Enviar link agora\" (DEC-099): na consulta 9601 da clínica Essencial (pag-ess, conversa 9501, link geral e a frase \"Aceitamos Pix ou cartão.\"), o \"Montar envio (equipe)\" leva o texto fixo montado no banco (o mesmo do workflow 10) e nada da página. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql)",
+  "_sessao": "pag-ess",
   "inicio": "Porteiro",
   "itens": [
     {
       "body": {
         "acao": "agenda_pagamento_enviar",
-        "token": "PAGESSENCIALPAGESSENCIALPAG1",
         "dados": {
           "id": "9601"
         }
       },
       "headers": {
-        "x-rxsync-origem": "rxsync-site-2026"
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -21,13 +22,13 @@
       {
         "body": {
           "acao": "agenda_pagamento_enviar",
-          "token": "PAGESSENCIALPAGESSENCIALPAG1",
           "dados": {
             "id": "9601"
           }
         },
         "headers": {
-          "x-rxsync-origem": "rxsync-site-2026"
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]

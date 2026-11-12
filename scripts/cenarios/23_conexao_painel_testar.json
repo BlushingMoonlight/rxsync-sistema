@@ -1,15 +1,16 @@
 {
-  "_sobre": "Workflow 23 (DEC-094): o painel manda o token DELE no \"testar\". Esperado: aceito (segue para \"Checar conexão real\"). (antes: psql -f scripts/cenarios/23_conexao_dados.sql)",
+  "_sobre": "Workflow 23 (DEC-097 e DEC-212): pela SESSÃO do painel, o \"testar\" é aceito (segue para \"Checar conexão real\"). O token do painel não vale mais aqui (23_conexao_token_do_painel_recusado.json). (antes: psql -f scripts/cenarios/23_conexao_dados.sql)",
+  "_sessao": "CLI-CNX-VIVO",
   "inicio": "Webhook",
   "itens": [
     {
       "body": {
-        "acao": "testar",
-        "token": "PnlVivoabcdefghijkmnopqrstuv"
+        "acao": "testar"
       },
       "headers": {
         "x-rxsync-origem": "rxsync-site-2026",
-        "x-real-ip": "10.0.0.1"
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],

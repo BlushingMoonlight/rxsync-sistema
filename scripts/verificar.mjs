@@ -71,13 +71,13 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       for (const a of aceitas) if (a.startsWith('paciente_') && !pac.has(a)) erro(`${f}: a ação "${a}" está no "Porteiro" mas não é tratada no "Montar consulta de pacientes"`);
     }
   }
-  // Link de conexão com prazo e limite no reenviar (DEC-094, sql/040). O 23 acha a clínica pela rx_conexao_achar (que dá o
-  // prazo) e o "Achar cliente" recusa o link vencido; o 23 não guarda as execuções que dão certo (passam o QR e o token).
-  // O reenviar do 24 passa pelo limite (rx_painel_reenvio) antes do "Encontrou?"; o link novo vem da rx_conexao_pedir.
+  // Link de conexão com prazo (DEC-094, sql/040). O 23 acha a clínica pela rx_conexao_achar (que dá o prazo) e o "Achar
+  // cliente" recusa o link vencido; o 23 não guarda as execuções que dão certo (passam o QR e o token). O link novo vem da
+  // rx_conexao_pedir. O "reenviar o link do painel" do 24 saiu com o painel antigo (sql/100, DEC-212).
   // Só o 22 (fim do onboarding) monta o link conectar.html?t= num workflow; a Central monta no banco.
   if (/^23 - /.test(w.name)) {
     const n = nome => w.nodes.find(x => x.name === nome) || {};
-    if (!/rx_conexao_achar\(/.test(n('Ler cadastros (link)').parameters?.query || '')) erro(`${f}: o "Ler cadastros (link)" precisa achar a clínica pela rx_conexao_achar (DEC-094)`);
+    if (!/rx_conexao_achar\(\$1::text, \$2::text\)/.test(n('Ler cadastros (link)').parameters?.query || '')) erro(`${f}: o "Ler cadastros (link)" precisa achar a clínica pela rx_conexao_achar(token da conexão, sessão) (DEC-094, DEC-212)`);
     if (!/_prazo_ok/.test(n('Achar cliente').parameters?.jsCode || '')) erro(`${f}: o "Achar cliente" precisa recusar o link de conexão vencido (_prazo_ok, DEC-094)`);
     if (w.settings?.saveDataSuccessExecution !== 'none' || w.settings?.saveDataErrorExecution !== 'none') erro(`${f}: o 23 não pode guardar execuções (QR e token, DEC-094)`);
     if (/TRANSICAO/.test(n('Achar cliente').parameters?.jsCode || '')) erro(`${f}: a transição do token da conexão no "testar" acabou (PR 0.3, DEC-094)`);
@@ -85,20 +85,28 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   if (/^24 - /.test(w.name)) {
     const n = nome => w.nodes.find(x => x.name === nome) || {};
     const prox = nome => ((w.connections[nome]?.main || [])[0] || []).map(c => c.node);
-    if (!/rx_painel_reenvio\(/.test(n('Conferir limite (reenvio)').parameters?.query || '')) erro(`${f}: falta o nó "Conferir limite (reenvio)" com a rx_painel_reenvio (DEC-094)`);
-    if (prox('Achar por email').join() !== 'Conferir limite (reenvio)' || !prox('Conferir limite (reenvio)').includes('Encontrou?'))
-      erro(`${f}: o reenviar precisa passar por "Achar por email" → "Conferir limite (reenvio)" → "Encontrou?" (DEC-094)`);
-    if (!/\.enviar === true/.test(JSON.stringify(n('Encontrou?').parameters || {}))) erro(`${f}: o "Encontrou?" precisa conferir o limite do reenviar (r.enviar, DEC-094)`);
+    if (w.nodes.some(x => /reenv/i.test(x.name) && !/pagamento|onboarding/i.test(x.name)) || /'reenviar'/.test(n('Porteiro').parameters?.jsCode || ''))
+      erro(`${f}: o "reenviar o link do painel" saiu com o painel antigo (sql/100, DEC-212)`);
     if (!/rx_conexao_pedir\(/.test(n('Pedir link de conexão').parameters?.query || '')) erro(`${f}: o "Pedir link de conexão" precisa usar a rx_conexao_pedir (DEC-094)`);
     if (/token_conexao/.test(n('Responder abertura').parameters?.responseBody || '')) erro(`${f}: o "abrir" não devolve mais o token da conexão (PR 0.3, DEC-094)`);
   }
-  // Entrada do painel com e-mail e senha (DEC-097, sql/042): nenhum e-mail novo leva o token do painel; os workflows que o
-  // painel chama acham a clínica pela rx_painel_token (sessão do cabeçalho x-rxsync-painel ou o token do link antigo).
+  // Entrada do painel com e-mail e senha (DEC-097, sql/042; DEC-212, sql/100): nenhum e-mail leva o token do painel, e os
+  // workflows que o painel chama acham a clínica SÓ pela sessão do cabeçalho x-rxsync-painel (rx_painel_token(sessão)). O
+  // token que vinha no endereço (?t=) não é lido em lugar nenhum: nenhum nó desses workflows lê body.token (menos o 23, em
+  // que o token é o do link de conexão), chama as assinaturas antigas com o token, nem cita a chave do link antigo.
   // No 23, o código (QR) só sai pelo link de conexão antes do go-live ou pela sessão do painel ("Pode mostrar o código?").
   if (textos.some(t => /autoedicao\.html\?t=/.test(t))) erro(`${f}: nenhum workflow monta mais o link autoedicao.html?t= (a entrada do painel é com e-mail e senha, DEC-097)`);
-  // DEC-148 (sql/062): o 13 acha a clínica pela rx_painel_cliente, que confere a sessão e o link antigo pela rx_painel_token.
-  if (/^(12|13|23|24|32) - /.test(w.name) && !w.nodes.some(n => /postgres$/.test(n.type) && (/rx_painel_token\(/.test(n.parameters?.query || '') || (/^13 - /.test(w.name) && /rx_painel_cliente\(/.test(n.parameters?.query || '')))))
+  // DEC-148 (sql/062): o 13 acha a clínica pela rx_painel_cliente (a sessão ou o código de uso único do 10); o 23, pela
+  // rx_conexao_achar (a sessão ou o token da conexão).
+  if (/^(12|13|24|32) - /.test(w.name) && !w.nodes.some(n => /postgres$/.test(n.type) && (/rx_painel_token\(/.test(n.parameters?.query || '') || (/^13 - /.test(w.name) && /rx_painel_cliente\(/.test(n.parameters?.query || '')))))
     erro(`${f}: o painel manda a sessão no cabeçalho x-rxsync-painel; a clínica precisa vir da rx_painel_token (DEC-097; no 13, a rx_painel_cliente, DEC-148)`);
+  if (/^(12|13|23|24|29|32) - /.test(w.name)) for (const n of w.nodes) {
+    const t = JSON.stringify(n.parameters || {});
+    if (!/^23 - /.test(w.name) && /\bbody(\s*\|\|\s*\{\})?\)?\.token\b|\bb\.token\b/.test(t)) erro(`${f}: o nó "${n.name}" lê o token do pedido (body.token); o painel só entra pela sessão (DEC-212)`);
+    if (/rx_painel_token\([^()]*,|rx_painel_papel\([^()]*,|rx_painel_pode\((?:[^(),]*,){3}|rx_painel_cadastro_gravar\((?:[^(),]*,){3}|rx_painel_cliente\((?:[^(),]*,){3}|rx_conexao_achar\([^(),]*\)/.test((n.parameters?.query || '').replace(/--[^\n]*/g, '').replace(/::[a-z]+/g, '').replace(/NULLIF\(([^()]*)\)/g, 'x')))
+      erro(`${f}: o nó "${n.name}" chama uma função do painel com a assinatura antiga (com o token); use a do sql/100 (DEC-212)`);
+    if (/painel_link_antigo|senha_pedir_link|link antigo/.test(t)) erro(`${f}: o nó "${n.name}" ainda cita o link antigo do painel (DEC-212)`);
+  }
   if (/^23 - /.test(w.name)) {
     const prox = (nome, i) => ((w.connections[nome]?.main || [])[i] || []).map(c => c.node).join();
     if (prox('Já conectado?', 1) !== 'Pode mostrar o código?' || prox('Pode mostrar o código?', 0) !== 'Existe instância?' || !/so_conectado/.test(JSON.stringify(w.nodes.find(x => x.name === 'Pode mostrar o código?')?.parameters || {})))
@@ -348,7 +356,7 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     if (!pc || !/rx_painel_codigo_criar\(\$1::text, 'dono', '24'\)/.test(pc.parameters?.query || '') || w.connections['Pedir código (painel)']?.main?.[0]?.[0]?.node !== 'Executar no painel')
       erro(`${f}: o "Executar no painel" vem depois do "Pedir código (painel)" (rx_painel_codigo_criar, dono, 24; DEC-148)`);
     const lc = (w.nodes.find(n => n.name === 'Ler cadastros') || {}).parameters?.query || '';
-    if (!/rx_painel_cliente\(/.test(lc)) erro(`${f}: o "Ler cadastros" acha a clínica pela rx_painel_cliente (sessão, código do 10 ou link antigo; DEC-148)`);
+    if (!/rx_painel_cliente\(/.test(lc)) erro(`${f}: o "Ler cadastros" acha a clínica pela rx_painel_cliente (sessão ou código do 10; DEC-148)`);
     // A resposta da ferramenta é o último nó que roda: nenhum nó da "Ferramenta do assistente" responde a webhook, e
     // nenhum nó dela tem duas saídas que rodam juntas.
     const daFerr = new Set(); const fila = ['Ferramenta do assistente'];
@@ -392,7 +400,7 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   }
   if (/^24 - /.test(w.name)) {
     const lc = (w.nodes.find(n => n.name === 'Ler cadastros') || {}).parameters?.query || '';
-    if (!/rx_painel_codigo_usar\(\$6::text, '24', \$7::text, \$8::text\)/.test(lc)) erro(`${f}: o "Ler cadastros" aceita o código de uso único do 13 e do 26 (rx_painel_codigo_usar, DEC-148)`);
+    if (!/rx_painel_codigo_usar\(\$4::text, '24', \$5::text, \$6::text\)/.test(lc)) erro(`${f}: o "Ler cadastros" aceita o código de uso único do 13 e do 26 (rx_painel_codigo_usar, DEC-148)`);
   }
   // N-33 (DEC-149, revisão de 24/10/2026): antes de apagar contatos do Chatwoot, confere que o token é de um administrador
   // (/api/v1/profile); sem isso, nada é apagado (no 03, só conta).

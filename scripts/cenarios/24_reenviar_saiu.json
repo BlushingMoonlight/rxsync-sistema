@@ -1,0 +1,23 @@
+{
+  "_sobre": "Workflow 24 (DEC-212, sql/100): a ação \"reenviar\" (recuperar o link do painel por e-mail), que só o painel antigo chamava, saiu. Esperado: \"Ação inválida.\"; nenhum e-mail. (antes: psql -f scripts/cenarios/29_painel_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "reenviar",
+        "email": "dono@clinica-a.test"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "_espera": [
+    "Ação inválida."
+  ],
+  "_nao_espera": [
+    "Enviar e-mail",
+    "recuperação"
+  ]
+}

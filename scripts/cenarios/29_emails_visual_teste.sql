@@ -18,7 +18,7 @@ CREATE FUNCTION pg_temp.p12(h text) RETURNS boolean LANGUAGE sql AS $$
 
 -- 1) workflow 29: o código, com o botão vermelho da exclusão da conta e um link comum
 SELECT pg_temp.ok(pg_temp.p12(rx_painel_email('dono@clinica.test', 'Assunto',
-  '<p style="font-size:18px;color:#0f172a"><strong>Seu código: 123456</strong></p><p>Entre em <a href="https://rxsync.com.br/autoedicao.html">rxsync.com.br/autoedicao.html</a>.</p>'
+  '<p style="font-size:18px;color:#0f172a"><strong>Seu código: 123456</strong></p><p>Entre em <a href="https://rxsync.com.br/painel/">rxsync.com.br/painel/</a>.</p>'
   || '<p style="margin:18px 0"><a href="https://rxsync.com.br/conta-excluir.html#x" style="background:#b91c1c;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:600;display:inline-block">Ver e confirmar</a></p>') ->> 'html'),
   'workflow 29: moldura, cores e logo da P12');
 SELECT pg_temp.ok((rx_painel_email('dono@clinica.test', 'A', '<p style="margin:18px 0"><a href="https://x.test/#y" style="background:#b91c1c;color:#fff;padding:12px 20px;border-radius:10px;display:inline-block">Ver e confirmar</a></p>') ->> 'html')

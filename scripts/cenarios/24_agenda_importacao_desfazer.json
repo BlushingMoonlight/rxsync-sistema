@@ -1,17 +1,18 @@
 {
   "_sobre": "Workflow 24, agenda_importacao_desfazer (DEC-093): uma importação de 2 consultas, das quais a da Ana foi editada depois no painel. Esperado: remove 1, mantém 1 (a editada) e o paciente sem consulta sai. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"SELECT rx_agenda_importar('pag-ess', jsonb_build_array(jsonb_build_object('linha', '2', 'inicio', '2026-11-03 09:00', 'nome', 'Ana Nova', 'telefone', '11988881111'), jsonb_build_object('linha', '3', 'inicio', '2026-03-01 10:00', 'nome', 'Bia Passada', 'telefone', '11977772222')), true)\" -c \"UPDATE agendamentos SET alterado_em = now(), alterado_por = 'painel' WHERE nome_paciente = 'Ana Nova'\")",
+  "_sessao": "pag-ess",
   "inicio": "Porteiro",
   "itens": [
     {
       "body": {
         "acao": "agenda_importacao_desfazer",
-        "token": "PAGESSENCIALPAGESSENCIALPAG1",
         "dados": {
           "id": "1"
         }
       },
       "headers": {
-        "x-rxsync-origem": "rxsync-site-2026"
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -21,13 +22,13 @@
       {
         "body": {
           "acao": "agenda_importacao_desfazer",
-          "token": "PAGESSENCIALPAGESSENCIALPAG1",
           "dados": {
             "id": "1"
           }
         },
         "headers": {
-          "x-rxsync-origem": "rxsync-site-2026"
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]

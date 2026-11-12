@@ -1,11 +1,11 @@
 {
   "_sobre": "Workflow 24 recebendo exatamente o corpo da ferramenta ver_paciente do assistente de gestão (workflow 13, só leitura: paciente_listar ou paciente_ver): busca por nome sem acento (\"maria jose\"). Esperado: total 2 (P-TST01 Maria José e P-TST02 Maria Jose), com telefone, última e próxima consulta e nao_contatar_em; o assistente pergunta qual é. (antes: psql -f scripts/cenarios/24_pacientes_dados.sql)",
+  "_sessao": "pac-ges",
   "inicio": "Porteiro",
   "itens": [
     {
       "body": {
         "acao": "paciente_listar",
-        "token": "PACGESTAOPACGESTAOPACGESTAO1",
         "dados": {
           "busca": "maria jose",
           "filtro": "todos",
@@ -13,7 +13,8 @@
         }
       },
       "headers": {
-        "x-rxsync-origem": "rxsync-site-2026"
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -23,7 +24,6 @@
       {
         "body": {
           "acao": "paciente_listar",
-          "token": "PACGESTAOPACGESTAOPACGESTAO1",
           "dados": {
             "busca": "maria jose",
             "filtro": "todos",
@@ -31,7 +31,8 @@
           }
         },
         "headers": {
-          "x-rxsync-origem": "rxsync-site-2026"
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]

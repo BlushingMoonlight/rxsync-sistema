@@ -1,15 +1,16 @@
 {
   "_sobre": "Workflow 24, agenda_importacoes (DEC-093): a lista das importações, só com contagens e o prazo de desfazer. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"SELECT rx_agenda_importar('pag-ess', jsonb_build_array(jsonb_build_object('linha', '2', 'inicio', '2026-11-03 09:00', 'nome', 'Ana Nova', 'telefone', '11988881111')), true)\")",
+  "_sessao": "pag-ess",
   "inicio": "Porteiro",
   "itens": [
     {
       "body": {
         "acao": "agenda_importacoes",
-        "token": "PAGESSENCIALPAGESSENCIALPAG1",
         "dados": {}
       },
       "headers": {
-        "x-rxsync-origem": "rxsync-site-2026"
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -19,11 +20,11 @@
       {
         "body": {
           "acao": "agenda_importacoes",
-          "token": "PAGESSENCIALPAGESSENCIALPAG1",
           "dados": {}
         },
         "headers": {
-          "x-rxsync-origem": "rxsync-site-2026"
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]

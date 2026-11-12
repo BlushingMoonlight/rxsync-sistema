@@ -156,8 +156,8 @@ Fornecedores comuns a várias operações:
 - **Compartilhamento:** Telegram, Resend.
 - **Fora do Brasil:** sim (Telegram, Resend).
 - **Medidas:** e-mail + senha (10 caracteres) + código no e-mail; bloqueio por IP; o 29 não guarda execuções; sessão no
-  cabeçalho, nunca no endereço; a clínica vem do banco (`rx_painel_token`), nunca do navegador. Transição: o link antigo
-  (`?t=`) vale até a clínica criar a senha (#92).
+  cabeçalho, nunca no endereço; a clínica vem do banco (`rx_painel_token`), nunca do navegador. O link que
+  entrava sem senha (`?t=`) acabou no `sql/100` (DEC-212): só a sessão abre o painel.
 
 ## C10. Assistente de gestão (plano Gestão Inteligente)
 

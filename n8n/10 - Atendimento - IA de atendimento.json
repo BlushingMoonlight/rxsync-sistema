@@ -3045,7 +3045,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- DEC-148 (sql/062): código de uso único para o workflow 13 (3 minutos, preso a esta clínica e ao dono), pedido ao banco a\n-- cada mensagem do dono. Vale mesmo com o link antigo do painel desligado; o token do painel não passa por aqui.\nSELECT rx_painel_codigo_criar($1::text, 'dono', '13') AS codigo;",
+        "query": "-- DEC-148 (sql/062): código de uso único para o workflow 13 (3 minutos, preso a esta clínica e ao dono), pedido ao banco a\n-- cada mensagem do dono. A chave interna do painel não passa por aqui.\nSELECT rx_painel_codigo_criar($1::text, 'dono', '13') AS codigo;",
         "options": {
           "queryReplacement": "={{ [ String($json.corpo.cliente_id || '') ] }}"
         }

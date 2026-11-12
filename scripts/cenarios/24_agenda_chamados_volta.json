@@ -1,15 +1,16 @@
 {
   "_sobre": "Workflow 24, ação agenda_chamados (P4 da #203, sql/074): a hora em que a assistente volta a responder, pela pausa da clínica (\"30m\"). Esperado: Rosa (urgente) e Pedro com volta_em (o último acionamento + 30 minutos); a Lia, cujo aviso não chegou, sem volta_em (a assistente não parou). (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE cadastro SET pausa_humano_horas = '30m' WHERE cliente_id = 'pag-ess'; INSERT INTO atendimento_chamados (id, cliente_id, conversa_id, urgente, nome_paciente, telefone, motivo, aviso_enviado, criado_em, atualizado_em) VALUES (9901, 'pag-ess', 7001, false, 'Pedro Pessoa', '5511900000011', 'Quer falar com a recepção', true, now() - interval '20 minutes', now() - interval '20 minutes'), (9902, 'pag-ess', 7002, true, 'Rosa Urgente', '5511900000012', 'Dor forte no peito', true, now() - interval '5 minutes', now() - interval '5 minutes'), (9905, 'pag-ess', 7005, false, 'Lia Sem Aviso', '5511900000015', 'Quer falar com alguém', false, now() - interval '1 minute', now() - interval '1 minute')\")",
+  "_sessao": "pag-ess",
   "inicio": "Porteiro",
   "itens": [
     {
       "body": {
         "acao": "agenda_chamados",
-        "token": "PAGESSENCIALPAGESSENCIALPAG1",
         "dados": {}
       },
       "headers": {
-        "x-rxsync-origem": "rxsync-site-2026"
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -19,11 +20,11 @@
       {
         "body": {
           "acao": "agenda_chamados",
-          "token": "PAGESSENCIALPAGESSENCIALPAG1",
           "dados": {}
         },
         "headers": {
-          "x-rxsync-origem": "rxsync-site-2026"
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]

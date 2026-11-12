@@ -6,10 +6,10 @@ O painel da clínica, no site (`rxsync.com.br/painel/`, montado de `painel/fonte
 Cada tela, cada ação e o endpoint do n8n que ela chama, com os nomes e os lugares do painel novo (DEC-156; o desenho,
 os moldes e o dicionário de nomes ficam no [painel-novo.md](painel-novo.md)). Desde a DEC-097, a entrada é com **e-mail + senha + código no e-mail** (workflow 29); a sessão vai no cabeçalho
 `x-rxsync-painel` de todos os pedidos. Quase tudo vai para o workflow 24 (`/autoedicao`), com `{acao, dados}` e o
-cabeçalho `x-rxsync-origem`; a clínica é descoberta pela sessão (ou, na transição, pelo token do link antigo
-`?t=<token_autoedicao>`) na `rx_painel_token`, nunca por um dado do navegador.
+cabeçalho `x-rxsync-origem`; a clínica é descoberta só pela sessão, na `rx_painel_token`, nunca por um dado do navegador. O link que entrava
+sem senha, com o token no endereço (`?t=`), acabou no `sql/100` (DEC-212): o token não é mais lido em lugar nenhum.
 
-**O `autoedicao.html` é só a passagem (entrega 3, 26/10/2026):** leva para `/painel/` com o mesmo `?t=` e o mesmo `#`
+**O `autoedicao.html` é só a passagem (entrega 3, 26/10/2026; sai no par 2 da #268):** leva para `/painel/` com o mesmo `#`; se vier um `?t=`, o painel mostra a entrada com o aviso "Este link não vale mais" e tira o `?t=` do endereço
 (os e-mails, os favoritos e o atalho na Tela de Início continuam abrindo; `#agenda/integracao` e `#pacientes/editar`
 chegam ao lugar novo). Os endpoints, as ações e o contrato com o servidor são os mesmos do painel antigo; esta página
 usa os nomes do painel novo desde o pente fino de 26/10/2026.
@@ -45,8 +45,8 @@ flowchart LR
 | Origem | Destino | O que passa |
 |---|---|---|
 | Abrir o painel | 24 `abrir` | Os campos editáveis, os dados só de leitura (plano, valor, contrato), os limites do plano e `recursos` (o que vale para a clínica pela `rx_recursos`, com as liberações; DEC-063). A página usa `recursos` para mostrar ou travar cada recurso do Gestão (vitrine, avisos, campos, médicos, perguntas antes de agendar, pacientes, assistente de gestão); sem `recursos`, a tela não trava nada e quem recusa é o servidor (o painel novo não olha o nome do plano). |
-| Entrada (sem sessão) | 29 | Ver a seção **Entrada** abaixo. A página nova não chama mais o `reenviar` do 24; se alguém chamar, o e-mail leva só as instruções para entrar, sem o token (DEC-097), com os limites da DEC-094 (`rx_painel_reenvio`: 1 por minuto, 3 por hora e 10 por dia, por clínica e por IP; sem o IP, só o da clínica e um aviso por dia em Alertas). |
-| Resposta com `entrar: true` (12, 13, 23, 24, 32) | — | A sessão venceu ou o link antigo parou: a página apaga a sessão e volta para a entrada. |
+| Entrada (sem sessão) | 29 | Ver a seção **Entrada** abaixo. O `reenviar` do 24 (recuperar o link por e-mail), que só o painel antigo chamava, saiu no `sql/100` (DEC-212), com a `rx_painel_reenvio` e a tabela `painel_reenvios`. |
+| Resposta com `entrar: true` (12, 13, 23, 24, 32) | — | A sessão venceu: a página apaga a sessão e volta para a entrada. |
 | Hoje, Agenda, Pacientes, Resultados, Conta | 24 | As ações abaixo. |
 | Agenda › Ajustes da agenda › Integração e planilhas › Reservio | 12 | `status`, `conectar`, `configurar`, `atualizar_opcoes`, `sincronizar`, `desconectar`. |
 | "Testar a assistente" e Conta › Assinatura e WhatsApp › WhatsApp da clínica | 23 | `testar` (confirmação se o WhatsApp está no ar) e `whatsapp` (voltar a atender pelo WhatsApp). Antes de testar, salva o que estiver pendente. |
@@ -205,10 +205,7 @@ separado, "Cancelar e excluir a conta".
 
 ```mermaid
 flowchart TD
-  A([/painel/<br/>ou autoedicao.html, que leva para lá]) --> T{Tem ?t= no endereço?}
-  T -->|sim, transição| L[Painel pelo link antigo<br/>+ faixa Crie sua senha]
-  L -->|senha_pedir_link| C1[Código no e-mail do cadastro]
-  T -->|não| S{Sessão na aba?}
+  A([/painel/<br/>ou autoedicao.html, que leva para lá]) --> S{Sessão na aba?}
   S -->|sim| P[Painel]
   S -->|não| R{Aparelho lembrado?}
   R -->|sim: retomar| P
@@ -226,7 +223,6 @@ flowchart TD
 | `entrar` | `rx_painel_preparar` | Confere e-mail (sem diferença de maiúsculas) e senha; manda o código de 6 dígitos (10 minutos, uma vez só) para o e-mail da pessoa. Errou: "E-mail, senha ou código não conferem" (não diz qual). |
 | `entrar_codigo` | `rx_painel` | Confere o código (5 erros e cai); abre a sessão (8 horas, 2 sem uso) e, com "Lembrar este aparelho", devolve a lembrança. E-mail "Novo acesso". |
 | `senha_pedir` | `rx_painel_preparar` | "Criar senha" e "Esqueci a senha" pelo e-mail digitado. Responde igual para e-mail que não existe (com um desafio que não vale). E-mail em duas clínicas: recusa com mensagem. |
-| `senha_pedir_link` | `rx_painel_preparar` | A faixa "Crie sua senha" do link antigo: o código vai para o e-mail do cadastro da clínica do link. |
 | `senha_nova` | `rx_painel` | Senha de 10 caracteres ou mais + o código. Sem os Termos vigentes (ou a versão anterior que a página ainda mostra, `rx_termos_vigente`, `sql/050`) aceitos, pede o "li e aceito" antes de gastar o código; grava o aceite (IP e navegador). Encerra as outras sessões e lembranças. A primeira senha troca o token do painel (o link antigo para) e avisa o Jean no Telegram (Painel). |
 | `retomar` | `rx_painel` | Aparelho lembrado: entra sem senha e código e a lembrança muda. Folga de 24 horas, só do mesmo tipo de aparelho; fora disso é cópia (desliga e manda e-mail). Conta com 10 senhas erradas na última hora: pede o código. |
 | `lembranca_usada` | `rx_painel` | A página guardou a lembrança nova: a anterior deixa de valer. |
@@ -253,7 +249,7 @@ O navegador guarda a sessão só na aba (`sessionStorage`) e a lembrança no apa
 as listas da agenda, de pacientes, os indicadores e a assinatura não entram), no 12 (`integracao_conectar`,
 `integracao_configurar`, `integracao_sincronizar`…), no 23 (`conexao_qr`, `conexao_testar`, `conexao_whatsapp`, só pelo
 painel) e no 32 (`asaas_conectar`, `asaas_desconectar`). Fica a clínica, a pessoa (quando entrou com e-mail e senha), por
-onde veio (`sessao`, `link`, `assistente` ou `api`), o papel de quem fez (`dono` ou `equipe`; pelo link antigo, `dono`;
+onde veio (`sessao`, `assistente` ou `api`; as linhas antigas com `link` ficam até completar 12 meses), o papel de quem fez (`dono` ou `equipe`;
 desde o `sql/051`, ajuste 3 do Jean), o IP e o navegador. Só o nome da ação: nada do que foi visto ou
 digitado, nenhum dado de paciente. O que veio pelo assistente de gestão aparece como "Mudou: … (pelo assistente de gestão)" (`sql/094`, DEC-209). O 03 apaga depois de 12 meses (`rx_painel_limpar`). O dono vê em Conta › Pessoas › Acessos recentes
 (DEC-136, sem o IP) e a RXSync na ficha da clínica na Central, em Histórico do painel (com o IP).
@@ -335,16 +331,11 @@ painel age como dono", saiu com a DEC-119: o 13 passa ao 24 a sessão de quem co
    delas; quem procurar no lugar antigo acha pela busca (nomes antigos são sinônimos).
 4. **Uma tela, vários workflows.** O painel conversa com seis endpoints (29, 24, 13, 12, 23 e 32); quem mexe numa tela
    precisa saber qual workflow responde. Desde a DEC-097, todos (menos o 29) acham a clínica pela `rx_painel_token`
-   (a sessão do cabeçalho `x-rxsync-painel`, ou o token do link antigo); um endpoint novo do painel precisa fazer o mesmo
+   (só a sessão do cabeçalho `x-rxsync-painel`, DEC-212); um endpoint novo do painel precisa fazer o mesmo
    (o `verificar.mjs` confere os cinco de hoje).
 5. **O assistente de gestão no Essencial** é barrado duas vezes: no navegador (aviso) e no 13 (recusa). O servidor é
    quem vale.
-6. **O link antigo (`?t=`) ainda abre o painel** (transição da DEC-097) enquanto a chave `painel_link_antigo` estiver
-   SIM (DEC-137, `sql/060`). Quando as clínicas que ainda usam o link tiverem criado a senha (o Telegram avisa "criou a
-   senha"), um PR exclui o `?t=` de vez (DEC-159, 26/10/2026: a chave não vai ser desligada antes; J-23). Desde o PR B
-   da #191 (DEC-148), o assistente do dono pelo WhatsApp e a API do Enterprise não dependem do `?t=`: os dois usam um
-   código de uso único. A faixa
-   "Crie sua senha" continua no painel novo enquanto a chave estiver SIM. Desde o PR B da #191, quando a equipe pede o link de pagamento e ele não sai (sem conversa no
+6. **A reserva do link de pagamento.** Desde o PR B da #191, quando a equipe pede o link de pagamento e ele não sai (sem conversa no
    WhatsApp ou o Asaas recusou), o 24 solta a reserva na hora (`rx_pagamento_equipe_soltar`, `sql/062`, item 2 da #139):
    o botão "Enviar link agora" volta a funcionar sem esperar.
 7. **Uma pessoa, uma clínica.** O e-mail de entrada é único em todo o sistema (DEC-115): quem trabalha em duas clínicas
@@ -397,3 +388,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-171](../decisoes.md#dec-171) · "Atendendo só no teste" ao abrir o painel e "Precisam de você" em Hoje (pedido de pessoa e urgência), com prazo de 30 dias
 - [DEC-206](../decisoes.md#dec-206) · Congelar, renovar e reativar; a lista sem as que saíram; o cadastro numa folha só; conversas, agenda e pacientes por e-mail
 - [DEC-209](../decisoes.md#dec-209) · O assistente de gestão muda os ajustes do painel com proposta e confirmação; o 24 valida e registra
+- [DEC-212](../decisoes.md#dec-212) · O fim do link do painel com token (`?t=`): só a sessão abre o painel

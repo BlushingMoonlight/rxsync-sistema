@@ -1,5 +1,6 @@
 {
-  "_sobre": "Workflow 13 (N-52, DEC-148): a IA tenta mandar outra clínica dentro dos dados de uma ferramenta (cliente_id da CLI-PNL-B no ver_agenda). A clínica da ferramenta vem fixa do \"Achar cliente\" e os dados de cada leitura só levam os campos dela. Esperado: o pedido ao 24 vai com a CLI-PNL-A e com o código dela; a CLI-PNL-B não aparece. (antes: psql -f scripts/cenarios/29_painel_dados.sql -c \"UPDATE cadastro SET plano = 'Gestao', assistente_dono_ativa = 'SIM' WHERE cliente_id = 'CLI-PNL-A'; UPDATE central_config SET valor = 'NAO' WHERE chave = 'painel_link_antigo'\")",
+  "_sobre": "Workflow 13 (N-52, DEC-148): a IA tenta mandar outra clínica dentro dos dados de uma ferramenta (cliente_id da CLI-PNL-B no ver_agenda). A clínica da ferramenta vem fixa do \"Achar cliente\" e os dados de cada leitura só levam os campos dela. Esperado: o pedido ao 24 vai com a CLI-PNL-A e com o código dela; a CLI-PNL-B não aparece. (antes: psql -f scripts/cenarios/29_painel_dados.sql -c \"UPDATE cadastro SET plano = 'Gestao', assistente_dono_ativa = 'SIM' WHERE cliente_id = 'CLI-PNL-A'\")",
+  "_sessao": "CLI-PNL-B",
   "inicio": "Ferramenta do assistente",
   "itens": [
     {
@@ -7,8 +8,7 @@
       "dados": {
         "de": "2026-11-03T00:00:00-03:00",
         "ate": "2026-11-04T00:00:00-03:00",
-        "cliente_id": "CLI-PNL-B",
-        "token": "PnlBabcdefghijkmnopqrstuvwxy"
+        "cliente_id": "CLI-PNL-B"
       },
       "cliente_id": "CLI-PNL-A",
       "sessao": "",

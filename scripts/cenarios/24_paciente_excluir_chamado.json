@@ -1,18 +1,19 @@
 {
   "_sobre": "Workflow 24, aba Pacientes, ação paciente_excluir (sql/069, pente fino de 27/10): a exclusão a pedido do titular apaga também o chamado de \"Precisa de você\" (sql/067) do telefone do paciente; o chamado de outro telefone fica. Esperado: {ok:true}; nenhum chamado do telefone 11966660003 e o do 11977770002 continua. Dados: clínica pac-ges no Gestão e pac-ess no Essencial, com um chamado de cada telefone (antes: psql -f scripts/cenarios/24_pacientes_dados.sql -c \"INSERT INTO atendimento_chamados (cliente_id, conversa_id, nome_paciente, telefone, motivo) VALUES ('pac-ges', 9101, 'Ana Lima', '5511966660003', 'Quer falar com a recepção'), ('pac-ges', 9102, 'João Souza', '5511977770002', 'Quer falar com a recepção')\").",
+  "_sessao": "pac-ges",
   "inicio": "Porteiro",
   "itens": [
     {
       "body": {
         "acao": "paciente_excluir",
-        "token": "PACGESTAOPACGESTAOPACGESTAO1",
         "dados": {
           "paciente_id": "P-TST04",
           "confirmar": true
         }
       },
       "headers": {
-        "x-rxsync-origem": "rxsync-site-2026"
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -22,14 +23,14 @@
       {
         "body": {
           "acao": "paciente_excluir",
-          "token": "PACGESTAOPACGESTAOPACGESTAO1",
           "dados": {
             "paciente_id": "P-TST04",
             "confirmar": true
           }
         },
         "headers": {
-          "x-rxsync-origem": "rxsync-site-2026"
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]

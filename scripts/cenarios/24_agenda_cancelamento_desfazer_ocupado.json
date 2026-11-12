@@ -1,17 +1,18 @@
 {
   "_sobre": "Workflow 24, ação agenda_cancelar_desfazer (S13, sql/066): a consulta 9601 foi cancelada e outra pessoa já marcou o mesmo horário. Esperado: {ok:false} com a mensagem de horário ocupado; a 9601 continua cancelada. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE agendamentos SET status = 'cancelado' WHERE id = 9601; INSERT INTO agendamentos (cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por) SELECT 'pag-ess', 'Outra Pessoa', '11900000001', 'Consulta', inicio, fim, 'confirmado', 'manual' FROM agendamentos WHERE id = 9601\")",
+  "_sessao": "pag-ess",
   "inicio": "Porteiro",
   "itens": [
     {
       "body": {
         "acao": "agenda_cancelar_desfazer",
-        "token": "PAGESSENCIALPAGESSENCIALPAG1",
         "dados": {
           "id": "9601"
         }
       },
       "headers": {
-        "x-rxsync-origem": "rxsync-site-2026"
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -21,13 +22,13 @@
       {
         "body": {
           "acao": "agenda_cancelar_desfazer",
-          "token": "PAGESSENCIALPAGESSENCIALPAG1",
           "dados": {
             "id": "9601"
           }
         },
         "headers": {
-          "x-rxsync-origem": "rxsync-site-2026"
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]

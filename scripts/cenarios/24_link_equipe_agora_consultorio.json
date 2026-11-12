@@ -1,17 +1,18 @@
 {
   "_sobre": "Workflow 24, \"Enviar link agora\" na consulta 9605, do Dr. Bruno, que está como \"paga no consultório\" (DEC-091 e DEC-099). Esperado: nada é enviado e a tela recebe o motivo. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql)",
+  "_sessao": "pag-ges",
   "inicio": "Porteiro",
   "itens": [
     {
       "body": {
         "acao": "agenda_pagamento_enviar",
-        "token": "PAGGESTAOPAGGESTAOPAGGESTAO1",
         "dados": {
           "id": "9605"
         }
       },
       "headers": {
-        "x-rxsync-origem": "rxsync-site-2026"
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -21,13 +22,13 @@
       {
         "body": {
           "acao": "agenda_pagamento_enviar",
-          "token": "PAGGESTAOPAGGESTAOPAGGESTAO1",
           "dados": {
             "id": "9605"
           }
         },
         "headers": {
-          "x-rxsync-origem": "rxsync-site-2026"
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]

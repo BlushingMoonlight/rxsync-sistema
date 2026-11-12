@@ -1,15 +1,16 @@
 {
   "_sobre": "Workflow 24, ação faq_listar (S2, sql/076): as perguntas frequentes da clínica em Assistente › O que ela sabe. Esperado: as 2 da clínica, com os limites; sem a da outra clínica. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"INSERT INTO faq (categoria, inbox_id, ativo, pergunta, resposta) VALUES ('onb-pag-ess-1', '', 'NAO', 'Atende convênio?', 'Sim, Unimed.'), ('onb-pag-ess-2', '', 'NAO', 'Tem estacionamento?', 'Sim.'), ('onb-pag-ges-1', '', 'NAO', 'Pergunta da outra clínica', 'Não aparece.')\")",
+  "_sessao": "pag-ess",
   "inicio": "Porteiro",
   "itens": [
     {
       "body": {
         "acao": "faq_listar",
-        "token": "PAGESSENCIALPAGESSENCIALPAG1",
         "dados": {}
       },
       "headers": {
-        "x-rxsync-origem": "rxsync-site-2026"
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -19,11 +20,11 @@
       {
         "body": {
           "acao": "faq_listar",
-          "token": "PAGESSENCIALPAGESSENCIALPAG1",
           "dados": {}
         },
         "headers": {
-          "x-rxsync-origem": "rxsync-site-2026"
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]

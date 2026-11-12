@@ -1,11 +1,11 @@
 {
   "_sobre": "Workflow 24 recebendo exatamente o corpo da ferramenta ver_paciente do assistente de gestão (workflow 13, só leitura: paciente_listar ou paciente_ver): clínica no Essencial (o workflow 13 já barra o assistente no Essencial; aqui é a segunda trava, a do painel). Esperado: {ok:false, erro:\"plano\"} e nenhum paciente. (antes: psql -f scripts/cenarios/24_pacientes_dados.sql)",
+  "_sessao": "pac-ess",
   "inicio": "Porteiro",
   "itens": [
     {
       "body": {
         "acao": "paciente_listar",
-        "token": "PACESSENCIALPACESSENCIALPAC1",
         "dados": {
           "busca": "paciente",
           "filtro": "todos",
@@ -13,7 +13,8 @@
         }
       },
       "headers": {
-        "x-rxsync-origem": "rxsync-site-2026"
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -23,7 +24,6 @@
       {
         "body": {
           "acao": "paciente_listar",
-          "token": "PACESSENCIALPACESSENCIALPAC1",
           "dados": {
             "busca": "paciente",
             "filtro": "todos",
@@ -31,7 +31,8 @@
           }
         },
         "headers": {
-          "x-rxsync-origem": "rxsync-site-2026"
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]

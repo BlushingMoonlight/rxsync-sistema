@@ -1,17 +1,18 @@
 {
   "_sobre": "Workflow 24 recebendo exatamente o corpo da ferramenta ver_paciente do assistente de gestão (workflow 13, só leitura: paciente_listar ou paciente_ver): código P-... vira a ficha completa. Esperado: ok true, 1 consulta futura, última consulta vazia e P-TST01 em possiveis_duplicados. (antes: psql -f scripts/cenarios/24_pacientes_dados.sql)",
+  "_sessao": "pac-ges",
   "inicio": "Porteiro",
   "itens": [
     {
       "body": {
         "acao": "paciente_ver",
-        "token": "PACGESTAOPACGESTAOPACGESTAO1",
         "dados": {
           "paciente_id": "P-TST02"
         }
       },
       "headers": {
-        "x-rxsync-origem": "rxsync-site-2026"
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -21,13 +22,13 @@
       {
         "body": {
           "acao": "paciente_ver",
-          "token": "PACGESTAOPACGESTAOPACGESTAO1",
           "dados": {
             "paciente_id": "P-TST02"
           }
         },
         "headers": {
-          "x-rxsync-origem": "rxsync-site-2026"
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]

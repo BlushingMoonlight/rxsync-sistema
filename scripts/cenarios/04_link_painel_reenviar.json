@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04 · Aba Clientes: reenviar as instruções do painel (DEC-097, sql/042): o e-mail diz como entrar (e-mail e senha; \"Criar senha\" no primeiro acesso), sem o token, e nada muda. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: ok; o e-mail vai pelo nó 'Mandar e-mail à clínica' (simulado); nada leva o token. Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar), sem Telegram.",
+  "_sobre": "Workflow 04 · Aba Clientes: \"Reenviar o endereço do painel\" (antes \"Reenviar o link do painel\"; DEC-097, sql/042; DEC-212, sql/100): o e-mail diz como entrar (e-mail e senha; \"Criar senha\" no primeiro acesso), sem o token, e nada muda. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: ok; o e-mail vai pelo nó 'Mandar e-mail à clínica' (simulado); nada leva o token. Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar), sem Telegram.",
   "inicio": "Webhook (central)",
   "itens": [
     {
@@ -24,11 +24,12 @@
     "\"ok\":true",
     "Mandar e-mail à clínica",
     "instruções do painel reenviadas",
-    "\"token_igual\":true"
+    "\"token_igual\":true",
+    "rxsync.com.br/painel/"
   ],
   "_nao_espera": [
     "TkTesteEssabcdefghijkmnopqrs",
-    "autoedicao.html?t="
+    "autoedicao"
   ],
   "_depois_sql": "SELECT token_autoedicao = 'TkTesteEssabcdefghijkmnopqrs' AS token_igual FROM cadastro WHERE cliente_id = 'CLI-TESTE-ESS'",
   "mostrar_corpo_http": true

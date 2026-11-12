@@ -274,7 +274,7 @@ flowchart LR
 | `index.html` | 40 | Mini teste: 5 mensagens só na conversa (a agenda de exemplo fica no servidor, DEC-204); o lead vai para Vendas. |
 | `index.html` | 41 | Pedido de demonstração; vai para Vendas com link de WhatsApp. |
 | E-mail para a RXSync | Resend → 41 | Vai para Suporte. |
-| Painel sem senha | 29 `senha_pedir` | A clínica entra com e-mail, senha e código (DEC-097); quem ainda não tem senha toca em "Criar senha" e recebe o código no e-mail. O `reenviar` do 24 não é mais usado pela página (só manda as instruções para entrar, sem o token). |
+| Painel sem senha | 29 `senha_pedir` | A clínica entra com e-mail, senha e código (DEC-097); quem ainda não tem senha toca em "Criar senha" e recebe o código no e-mail. O `reenviar` do 24 saiu no `sql/100` (DEC-212). |
 
 ## 15. Mudança no código (como algo chega ao ar)
 

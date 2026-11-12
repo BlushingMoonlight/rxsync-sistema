@@ -1,11 +1,11 @@
 {
   "_sobre": "Workflow 24, nova consulta SEM a opção do link (desmarcada por padrão, DEC-099): a consulta é criada como sempre e nada do link roda. Esperado: a resposta com o id da consulta nova, sem \"pagamento\". (antes: psql -f scripts/cenarios/10_pagamento_dados.sql)",
+  "_sessao": "pag-ess",
   "inicio": "Porteiro",
   "itens": [
     {
       "body": {
         "acao": "agenda_criar",
-        "token": "PAGESSENCIALPAGESSENCIALPAG1",
         "dados": {
           "nome_paciente": "Paula Essencial",
           "telefone_paciente": "(11) 97777-1001",
@@ -17,7 +17,8 @@
         }
       },
       "headers": {
-        "x-rxsync-origem": "rxsync-site-2026"
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -27,7 +28,6 @@
       {
         "body": {
           "acao": "agenda_criar",
-          "token": "PAGESSENCIALPAGESSENCIALPAG1",
           "dados": {
             "nome_paciente": "Paula Essencial",
             "telefone_paciente": "(11) 97777-1001",
@@ -39,7 +39,8 @@
           }
         },
         "headers": {
-          "x-rxsync-origem": "rxsync-site-2026"
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]

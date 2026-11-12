@@ -264,7 +264,7 @@ e os lembretes (P07) mandam o link.
 - **Workflows:** 24 (Painel do cliente: o backend de todas as telas; as partes de agenda, pacientes, assistente e
   pagamento são revistas nos pacotes delas), 29 (Entrada do painel).
 - **Banco:** `painel_usuarios`, `painel_desafios`, `painel_sessoes`, `painel_aparelhos`, `painel_registro`,
-  `painel_codigos`, `painel_reenvios`, `painel_push`, `aceites_documentos`; funções `rx_painel*` (entrada, sessão,
+  `painel_codigos`, `painel_push`, `aceites_documentos`; funções `rx_painel*` (entrada, sessão,
   código, equipe, permissão `rx_painel_pode`, níveis `rx_painel_acao_nivel`, cadastro `rx_painel_cadastro_gravar`,
   tour `rx_painel_tour`, Termos `rx_painel_termos`).
 - **Integrações:** Resend (código de entrada), notificações no aparelho (Web Push).
@@ -494,7 +494,7 @@ verdade (só na `main`).
 
 **Peças:**
 - **Workflow:** nenhum próprio (cada e-mail sai do workflow do seu pacote).
-- **Banco:** nenhuma tabela; funções `rx_email_moldura`, `rx_email_visual`, `rx_email_painel_novo`,
+- **Banco:** nenhuma tabela; funções `rx_email_moldura`, `rx_email_visual`,
   `rx_central_email`, `rx_painel_email`.
 - **Site:** o logo `assets/email/rxsync-email.png`.
 - **Integração:** Resend.

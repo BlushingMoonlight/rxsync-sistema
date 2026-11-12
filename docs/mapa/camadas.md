@@ -98,7 +98,7 @@ Cada SQL é de quem o escreveu; o pacote de cada tabela e de cada função está
 | P06 Pacientes | `pacientes`, `pacientes_juntados`, `importacoes_pacientes` |
 | P07 Lembretes | `fila_espera`, `relacionamento_envios`, `clinica_ultimo_envio` |
 | P08 Pagamento das consultas | `integracoes_pagamento`, `pagamentos_consulta`, `pagamentos_reservas` |
-| P09 Painel | `painel_usuarios`, `painel_desafios`, `painel_sessoes`, `painel_aparelhos`, `painel_registro`, `painel_codigos`, `painel_reenvios`, `painel_push`, `aceites_documentos` |
+| P09 Painel | `painel_usuarios`, `painel_desafios`, `painel_sessoes`, `painel_aparelhos`, `painel_registro`, `painel_codigos`, `painel_push`, `aceites_documentos` |
 | P11 Cobrança da RXSync | `precos`, `asaas_eventos_vistos`, `asaas_fotos` |
 | P12 Teste e fim de contrato | `conversas_envios` |
 | P13 Central | `central_acesso`, `central_desafios`, `central_sessoes`, `central_registro`, `central_config`, `central_lembrancas`, `central_aparelhos`, `central_recuperacao`, `central_push`, `central_ia_pedidos`, `central_ia_propostas`, `central_whatsapp`, `central_github`, `indicadores_dia`, `recursos_liberados`, `aceites_registro`, `combinados_comerciais`, `central_pedidos_asaas` |
@@ -133,7 +133,7 @@ A lista sai do banco-modelo (`select proname from pg_proc where pronamespace = '
 | P15 Demonstrações | 10 | `rx_central_demonstracoes`, `rx_demonstracao_aparelho`, `rx_demonstracao_codigo`, `rx_demonstracao_limpar`, `rx_demonstracao_link`, `rx_demonstracao_mensagem_pronta`, `rx_demonstracao_publico`, `rx_demonstracao_site`, `rx_demonstracao_situacao`, `rx_demonstracao_texto` |
 | P16 API Enterprise | 15 | `rx_api_autorizar`, `rx_api_chave_criar`, `rx_api_chave_revogar`, `rx_api_mensagem`, `rx_aviso_agenda`, `rx_aviso_consulta`, `rx_aviso_destino_definir`, `rx_aviso_destino_desligar`, `rx_aviso_iso`, `rx_aviso_ligado`, `rx_aviso_registrar`, `rx_hmac_sha256`, `rx_marcar_envio`, `rx_nao_contatar`, `rx_reservar_envio` |
 | P17 Sistema | 9 | `rx_aplicar_sql`, `rx_central_aviso_gravar`, `rx_central_aviso_gravar`, `rx_central_falha_gravar`, `rx_publicacao`, `rx_push_anotar`, `rx_push_destinos`, `rx_push_endpoint_ok`, `rx_push_publica_gravar` |
-| P18 E-mails | 5 | `rx_central_email`, `rx_email_moldura`, `rx_email_painel_novo`, `rx_email_visual`, `rx_painel_email` |
+| P18 E-mails | 5 | `rx_central_email`, `rx_email_moldura`, `rx_email_visual`, `rx_painel_email` |
 | P19 LGPD | 16 | `rx_cadastro_campos_pessoais`, `rx_cadastro_cinco_anos`, `rx_central_limpar`, `rx_chatwoot_antigos_apagados`, `rx_chatwoot_antigos_estado`, `rx_chatwoot_antigos_registrar`, `rx_chatwoot_contatos_filtrar`, `rx_clinica_apagar`, `rx_conta_exclusao_achar`, `rx_conta_exclusao_caso`, `rx_conta_exclusao_confirmar`, `rx_conta_exclusao_pedir`, `rx_conta_exclusao_ver`, `rx_limpeza_prazos`, `rx_paciente_excluir`, `rx_painel_dados_exportar` |
 
 ### Os gatilhos (13)
@@ -230,7 +230,7 @@ Os textos estão espalhados pelas três plataformas; o pente fino olha **o texto
 | De onde sai | Onde está escrito | Quantos | Pacote |
 | --- | --- | --- | --- |
 | E-mails à clínica e ao Jean (Resend) | nós "Mandar e-mail…" dos workflows 01, 02, 04, 20, 21, 22, 23, 24, 25, 29, 30, 31 e 41 | 27 nós | do pacote do workflow; a moldura é do P18 |
-| E-mails montados no banco | `rx_email_moldura`, `rx_email_visual`, `rx_email_painel_novo`, `rx_central_email`, `rx_painel_email` e as funções que os chamam (12 SQL) | 12 SQL | P18 e o pacote que chama |
+| E-mails montados no banco | `rx_email_moldura`, `rx_email_visual`, `rx_central_email`, `rx_painel_email` e as funções que os chamam (12 SQL) | 12 SQL | P18 e o pacote que chama |
 | Mensagens ao paciente no WhatsApp (pelo Chatwoot) | nós dos workflows 10, 11, 13, 14, 24 e 28 | 24 nós | P03, P07, P10, P09, P16 |
 | Mensagens pela Evolution (urgência à equipe, resumo do dia, avisos do Reservio, prospecção) | nós dos workflows 10, 12, 13, 51 e 52 | 7 nós | P03, P05, P10, P14 |
 | Textos fixos do banco que viram mensagem | `rx_pagamento_mensagem`, `rx_teste_jornada`, `rx_demonstracao_mensagem_pronta`, `rx_prosp_regras_fixas`, `rx_prosp_prompt_base`, as respostas da `rx_painel` e da `rx_central` | — | P08, P12, P15, P14, P09, P13 |

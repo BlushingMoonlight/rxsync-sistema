@@ -3,6 +3,9 @@
 // aplica os dados de teste que o "_sobre" pede ("antes: psql -f ... -c '...'"), roda o simulador e confere:
 //   "_espera": textos que precisam aparecer na saída; "_nao_espera": textos que não podem aparecer;
 //   "_ambiente": variáveis só deste cenário (ex.: {"SIMULAR_SEM_CRYPTO": "1"}, o n8n sem o crypto);
+//   "_sessao": "CLI-X" (ou uma lista): depois dos dados de teste, cria a sessão do painel do dono daquela clínica (e o
+//      dono, se a clínica ainda não tiver um), com o valor fixo SESSAO_TESTE; o cenário manda esse valor no cabeçalho
+//      x-rxsync-painel. O painel só entra pela sessão (sql/100, DEC-212): é assim que os cenários entram como dono;
 //   "_depois_sql": consulta rodada no fim (o resultado entra na saída como "Banco depois: ...", para conferir o que ficou gravado).
 // Cenário sem "_espera" é falha: ele rodaria sem conferir nada e passaria sempre (só "_nao_espera" também passaria
 // com o workflow parado no primeiro nó). Nunca roda fora de um banco local.
@@ -13,6 +16,8 @@ const host = process.env.PGHOST || 'localhost';
 if (!/^(localhost|127\.0\.0\.1|::1|\/.*)$/.test(host)) { console.log(`Banco "${host}" recusado: só banco local.`); process.exit(1); }
 let pg; try { pg = (await import('pg')).default; } catch { console.log('Falta o pacote pg. Rode: npm install --no-save pg'); process.exit(1); }
 const MODELO = 'rx_modelo_cenarios', TESTE = 'rx_cenario';
+// A sessão do painel dos cenários ("_sessao"): 64 letras de 0 a f, como a de verdade; só vale no banco local do teste.
+const SESSAO_TESTE = '5e55a0' + '0'.repeat(58);
 const conectar = async banco => { const c = new pg.Client({ host, port: Number(process.env.PGPORT || 5432), user: process.env.PGUSER || 'postgres', database: banco }); await c.connect(); return c; };
 const args = process.argv.slice(2);
 const admin = await conectar('postgres');
@@ -53,6 +58,16 @@ for (const f of arquivos) {
   try {
     for (const f of preparo.f) await db.query(fs.readFileSync(f, 'utf8'));
     for (const c of preparo.c) await db.query(c);
+    // "_sessao": a sessão do dono (SESSAO_TESTE), para os cenários do painel (DEC-212). Uma clínica por sessão: a segunda
+    // clínica da lista ganha a sessão seguinte (o último dígito muda).
+    for (const [i, cli] of [].concat(c._sessao || []).entries()) {
+      await db.query(`INSERT INTO painel_usuarios (cliente_id, email, papel, senha_hash, senha_em)
+        SELECT $1::text, 'dono.cenario.' || lower($1::text) || '@teste.test', 'dono', 'sem-senha-de-verdade', now()
+         WHERE NOT EXISTS (SELECT 1 FROM painel_usuarios WHERE cliente_id = $1::text AND papel = 'dono' AND desativado_em IS NULL)`, [cli]);
+      await db.query(`INSERT INTO painel_sessoes (token_hash, usuario_id, cliente_id, expira_em, como)
+        SELECT rx_central_sha($2::text), id, cliente_id, now() + interval '8 hours', 'codigo' FROM painel_usuarios
+         WHERE cliente_id = $1::text AND papel = 'dono' AND desativado_em IS NULL ORDER BY id LIMIT 1`, [cli, SESSAO_TESTE.slice(0, 63) + String(i)]);
+    }
   } finally { await db.end(); }
   let saida;
   try { saida = execFileSync('node', ['scripts/simular_workflow.mjs', path.join('n8n', wf), '--cenario=' + path.join('scripts/cenarios', f)], { env: { ...process.env, PGDATABASE: TESTE, ...(c._ambiente || {}) }, encoding: 'utf8' }); }

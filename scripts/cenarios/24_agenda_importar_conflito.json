@@ -1,11 +1,11 @@
 {
   "_sobre": "Workflow 24, agenda_importar com horário em conflito (DEC-093): a pag-ess já tem uma consulta em 10/11/2026 das 09:00 às 09:30 (Brasília); a linha é às 09:10, outro paciente. Esperado: conflito na lista de erros (para o relatório em CSV), nada gravado. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"INSERT INTO agendamentos (cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por) VALUES ('pag-ess', 'Já marcada', '11900001111', 'Consulta', '2026-11-10 12:00+00', '2026-11-10 12:30+00', 'confirmado', 'manual')\")",
+  "_sessao": "pag-ess",
   "inicio": "Porteiro",
   "itens": [
     {
       "body": {
         "acao": "agenda_importar",
-        "token": "PAGESSENCIALPAGESSENCIALPAG1",
         "dados": {
           "gravar": true,
           "linhas": [
@@ -19,7 +19,8 @@
         }
       },
       "headers": {
-        "x-rxsync-origem": "rxsync-site-2026"
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -29,7 +30,6 @@
       {
         "body": {
           "acao": "agenda_importar",
-          "token": "PAGESSENCIALPAGESSENCIALPAG1",
           "dados": {
             "gravar": true,
             "linhas": [
@@ -43,7 +43,8 @@
           }
         },
         "headers": {
-          "x-rxsync-origem": "rxsync-site-2026"
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]

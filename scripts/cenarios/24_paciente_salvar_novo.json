@@ -1,11 +1,11 @@
 {
   "_sobre": "Workflow 24, aba Pacientes (sql/026), ação paciente_salvar: paciente novo no telefone do João (P-TST03), que não conversou. Esperado: {ok:true, novo:true, paciente_id:\"P-...\"}; e-mail gravado em minúsculas; origem \"painel\". Dados: clínica pac-ges no Gestão e pac-ess no Essencial (antes: psql -f scripts/cenarios/24_pacientes_dados.sql).",
+  "_sessao": "pac-ges",
   "inicio": "Porteiro",
   "itens": [
     {
       "body": {
         "acao": "paciente_salvar",
-        "token": "PACGESTAOPACGESTAOPACGESTAO1",
         "dados": {
           "nome": "Carla Nova",
           "telefone": "(11) 97777-0002",
@@ -15,7 +15,8 @@
         }
       },
       "headers": {
-        "x-rxsync-origem": "rxsync-site-2026"
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -25,7 +26,6 @@
       {
         "body": {
           "acao": "paciente_salvar",
-          "token": "PACGESTAOPACGESTAOPACGESTAO1",
           "dados": {
             "nome": "Carla Nova",
             "telefone": "(11) 97777-0002",
@@ -35,7 +35,8 @@
           }
         },
         "headers": {
-          "x-rxsync-origem": "rxsync-site-2026"
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]

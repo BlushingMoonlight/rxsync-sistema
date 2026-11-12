@@ -1,11 +1,11 @@
 {
   "_sobre": "Workflow 32 (DEC-150): 31 dias depois da troca (já vale a v7 para todos), conectar com a v7 passa. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -f scripts/cenarios/32_asaas_dados.sql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('termos', 'v7_ligada_em', jsonb_build_object('em', now() - interval '31 days')) ON CONFLICT (workflow, chave) DO UPDATE SET valor = EXCLUDED.valor\")",
+  "_sessao": "pag-ess",
   "inicio": "Webhook (painel)",
   "itens": [
     {
       "body": {
         "acao": "conectar",
-        "token": "PAGESSENCIALPAGESSENCIALPAG1",
         "dados": {
           "chave": "$aact_hmlg_SOMENTEFORMATODECENARIOyyyyyyyy",
           "aceite_termos": true,
@@ -15,7 +15,8 @@
       "headers": {
         "x-rxsync-origem": "rxsync-site-2026",
         "x-forwarded-for": "200.100.50.25, 10.0.0.1",
-        "user-agent": "Safari iPad"
+        "user-agent": "Safari iPad",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -24,7 +25,6 @@
       {
         "body": {
           "acao": "conectar",
-          "token": "PAGESSENCIALPAGESSENCIALPAG1",
           "dados": {
             "chave": "$aact_hmlg_SOMENTEFORMATODECENARIOyyyyyyyy",
             "aceite_termos": true,
@@ -34,7 +34,8 @@
         "headers": {
           "x-rxsync-origem": "rxsync-site-2026",
           "x-forwarded-for": "200.100.50.25, 10.0.0.1",
-          "user-agent": "Safari iPad"
+          "user-agent": "Safari iPad",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]

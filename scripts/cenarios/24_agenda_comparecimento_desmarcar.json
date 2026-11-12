@@ -1,18 +1,19 @@
 {
   "_sobre": "Workflow 24, ação agenda_comparecimento (S4, sql/075): a equipe desmarca o \\\"Chegou\\\" da consulta 9601 (valor vazio). Esperado: {ok:true}; no banco, comparecimento vazio e sem hora. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE agendamentos SET inicio = now() - interval '2 hours', fim = now() - interval '90 minutes' WHERE id = 9601\" -c \"UPDATE agendamentos SET comparecimento = 'chegou', comparecimento_em = now() WHERE id = 9601\")",
+  "_sessao": "pag-ess",
   "inicio": "Porteiro",
   "itens": [
     {
       "body": {
         "acao": "agenda_comparecimento",
-        "token": "PAGESSENCIALPAGESSENCIALPAG1",
         "dados": {
           "id": "9601",
           "valor": ""
         }
       },
       "headers": {
-        "x-rxsync-origem": "rxsync-site-2026"
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -22,14 +23,14 @@
       {
         "body": {
           "acao": "agenda_comparecimento",
-          "token": "PAGESSENCIALPAGESSENCIALPAG1",
           "dados": {
             "id": "9601",
             "valor": ""
           }
         },
         "headers": {
-          "x-rxsync-origem": "rxsync-site-2026"
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]

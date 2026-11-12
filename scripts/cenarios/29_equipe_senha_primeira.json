@@ -45,7 +45,7 @@
     "criou a senha"
   ],
   "_nao_espera": [
-    "o link antigo parou"
+    "o link antigo"
   ],
   "_depois_sql": "SELECT (SELECT token_autoedicao = 'PnlAabcdefghijkmnopqrstuvwxy' FROM cadastro WHERE cliente_id = 'CLI-PNL-A') AS token_igual, (SELECT count(*) FROM aceites_documentos WHERE cliente_id = 'CLI-PNL-A')::text AS aceites, (SELECT count(*) FROM painel_registro WHERE evento = 'termos_ciente')::text AS ciente",
   "ate": "Juntar resposta"

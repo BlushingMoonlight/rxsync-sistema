@@ -1,17 +1,18 @@
 {
   "_sobre": "Workflow 32, painel › situação da clínica conectada (pag-ges). Esperado: conectado, ambiente sandbox, nome da conta e 2 links abertos; a chave nunca volta ao navegador. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -f scripts/cenarios/32_asaas_dados.sql)",
+  "_sessao": "pag-ges",
   "inicio": "Webhook (painel)",
   "itens": [
     {
       "body": {
         "acao": "situacao",
-        "token": "PAGGESTAOPAGGESTAOPAGGESTAO1",
         "dados": {}
       },
       "headers": {
         "x-rxsync-origem": "rxsync-site-2026",
         "x-forwarded-for": "200.100.50.25, 10.0.0.1",
-        "user-agent": "Safari iPad"
+        "user-agent": "Safari iPad",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -20,13 +21,13 @@
       {
         "body": {
           "acao": "situacao",
-          "token": "PAGGESTAOPAGGESTAOPAGGESTAO1",
           "dados": {}
         },
         "headers": {
           "x-rxsync-origem": "rxsync-site-2026",
           "x-forwarded-for": "200.100.50.25, 10.0.0.1",
-          "user-agent": "Safari iPad"
+          "user-agent": "Safari iPad",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]

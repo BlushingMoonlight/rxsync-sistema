@@ -1,0 +1,25 @@
+{
+  "_sobre": "Workflow 23 (DEC-212, sql/100): o token do painel (o que vinha no endereço do painel) não vale mais no /conectar, nem para o \"testar\". Esperado: \"Este link não é mais válido\", com o caminho do painel; nada segue. (antes: psql -f scripts/cenarios/23_conexao_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "testar",
+        "token": "PnlVivoabcdefghijkmnopqrstuv"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "_espera": [
+    "não é mais válido",
+    "Conta › WhatsApp da clínica"
+  ],
+  "_nao_espera": [
+    "Checar conexão real",
+    "Pegar QR",
+    "crie a senha"
+  ]
+}

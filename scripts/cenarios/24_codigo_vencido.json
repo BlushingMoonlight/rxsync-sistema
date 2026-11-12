@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 24 (DEC-148): o código venceu (mais de 3 minutos). Esperado: recusado. (antes: psql -f scripts/cenarios/29_painel_dados.sql -c \"UPDATE central_config SET valor = 'NAO' WHERE chave = 'painel_link_antigo'; INSERT INTO painel_codigos (codigo_sha, cliente_id, quem, para, vence_em, usado_em) VALUES (rx_central_sha('c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de'), 'CLI-PNL-A', 'dono', '24', now() - interval '1 minute', NULL)\")",
+  "_sobre": "Workflow 24 (DEC-148): o código venceu (mais de 3 minutos). Esperado: recusado. (antes: psql -f scripts/cenarios/29_painel_dados.sql -c \"; INSERT INTO painel_codigos (codigo_sha, cliente_id, quem, para, vence_em, usado_em) VALUES (rx_central_sha('c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de'), 'CLI-PNL-A', 'dono', '24', now() - interval '1 minute', NULL)\")",
   "inicio": "Webhook",
   "itens": [
     {

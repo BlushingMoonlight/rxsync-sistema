@@ -1,17 +1,18 @@
 {
   "_sobre": "Workflow 24, \"Enviar link agora\" (agenda_pagamento_enviar, DEC-099) na consulta 9602 da clínica Gestão (pag-ges), que já tem a conversa 9502: vai direto para a conversa, com o link do tipo \"Primeira consulta\". (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE cadastro SET inbox_id_whatsapp = '77' WHERE cliente_id IN ('pag-ess', 'pag-ges')\")",
+  "_sessao": "pag-ges",
   "inicio": "Porteiro",
   "itens": [
     {
       "body": {
         "acao": "agenda_pagamento_enviar",
-        "token": "PAGGESTAOPAGGESTAOPAGGESTAO1",
         "dados": {
           "id": "9602"
         }
       },
       "headers": {
-        "x-rxsync-origem": "rxsync-site-2026"
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],
@@ -21,13 +22,13 @@
       {
         "body": {
           "acao": "agenda_pagamento_enviar",
-          "token": "PAGGESTAOPAGGESTAOPAGGESTAO1",
           "dados": {
             "id": "9602"
           }
         },
         "headers": {
-          "x-rxsync-origem": "rxsync-site-2026"
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
         }
       }
     ]

@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 13 (DEC-148): uma ferramenta de alteração (criar_consulta) pelo WhatsApp do dono, com a chave painel_link_antigo em NAO. A \"Ferramenta do assistente\" recebe a clínica do \"Achar cliente\" (nunca da IA), pede ao banco um código de uso único e chama o 24 com ele. Esperado: o pedido ao 24 leva o código e a clínica, sem o token e sem a sessão. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql -c \"UPDATE cadastro SET plano = 'Gestao', assistente_dono_ativa = 'SIM', dono_pode_editar = 'SIM' WHERE cliente_id = 'CLI-PNL-A'; UPDATE central_config SET valor = 'NAO' WHERE chave = 'painel_link_antigo'\")",
+  "_sobre": "Workflow 13 (DEC-148): uma ferramenta de alteração (criar_consulta) pelo WhatsApp do dono. A \"Ferramenta do assistente\" recebe a clínica do \"Achar cliente\" (nunca da IA), pede ao banco um código de uso único e chama o 24 com ele. Esperado: o pedido ao 24 leva o código e a clínica, sem o token e sem a sessão. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql -c \"UPDATE cadastro SET plano = 'Gestao', assistente_dono_ativa = 'SIM', dono_pode_editar = 'SIM' WHERE cliente_id = 'CLI-PNL-A'\")",
   "inicio": "Ferramenta do assistente",
   "itens": [
     {
