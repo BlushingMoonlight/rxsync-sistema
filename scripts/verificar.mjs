@@ -93,9 +93,9 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   // Entrada do painel com e-mail e senha (DEC-097, sql/042; DEC-212, sql/100): nenhum e-mail leva o token do painel, e os
   // workflows que o painel chama acham a clínica SÓ pela sessão do cabeçalho x-rxsync-painel (rx_painel_token(sessão)). O
   // token que vinha no endereço (?t=) não é lido em lugar nenhum: nenhum nó desses workflows lê body.token (menos o 23, em
-  // que o token é o do link de conexão), chama as assinaturas antigas com o token, nem cita a chave do link antigo.
+  // que o token é o do link de conexão), chama as assinaturas antigas com o token, nem cita a chave do link de antes.
   // No 23, o código (QR) só sai pelo link de conexão antes do go-live ou pela sessão do painel ("Pode mostrar o código?").
-  if (textos.some(t => /autoedicao\.html\?t=/.test(t))) erro(`${f}: nenhum workflow monta mais o link autoedicao.html?t= (a entrada do painel é com e-mail e senha, DEC-097)`);
+  if (textos.some(t => /autoedicao\.html/.test(t))) erro(`${f}: nenhum workflow cita mais a página do painel antigo (saiu na DEC-213; a entrada do painel é o /painel/, com e-mail e senha)`);
   // DEC-148 (sql/062): o 13 acha a clínica pela rx_painel_cliente (a sessão ou o código de uso único do 10); o 23, pela
   // rx_conexao_achar (a sessão ou o token da conexão).
   if (/^(12|13|24|32) - /.test(w.name) && !w.nodes.some(n => /postgres$/.test(n.type) && (/rx_painel_token\(/.test(n.parameters?.query || '') || (/^13 - /.test(w.name) && /rx_painel_cliente\(/.test(n.parameters?.query || '')))))
@@ -105,7 +105,7 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     if (!/^23 - /.test(w.name) && /\bbody(\s*\|\|\s*\{\})?\)?\.token\b|\bb\.token\b/.test(t)) erro(`${f}: o nó "${n.name}" lê o token do pedido (body.token); o painel só entra pela sessão (DEC-212)`);
     if (/rx_painel_token\([^()]*,|rx_painel_papel\([^()]*,|rx_painel_pode\((?:[^(),]*,){3}|rx_painel_cadastro_gravar\((?:[^(),]*,){3}|rx_painel_cliente\((?:[^(),]*,){3}|rx_conexao_achar\([^(),]*\)/.test((n.parameters?.query || '').replace(/--[^\n]*/g, '').replace(/::[a-z]+/g, '').replace(/NULLIF\(([^()]*)\)/g, 'x')))
       erro(`${f}: o nó "${n.name}" chama uma função do painel com a assinatura antiga (com o token); use a do sql/100 (DEC-212)`);
-    if (/painel_link_antigo|senha_pedir_link|link antigo/.test(t)) erro(`${f}: o nó "${n.name}" ainda cita o link antigo do painel (DEC-212)`);
+    if (/painel_link_antig[o]|senha_pedir_lin[k]|link\s+antigo/.test(t)) erro(`${f}: o nó "${n.name}" ainda cita o link de antes do painel (DEC-212)`);
   }
   if (/^23 - /.test(w.name)) {
     const prox = (nome, i) => ((w.connections[nome]?.main || [])[i] || []).map(c => c.node).join();
@@ -857,7 +857,20 @@ if (base) {
 }
 // Entrada do painel (DEC-097): nenhum e-mail montado pelo banco leva o token do painel (última versão das funções que mandam e-mail).
 for (const nome of ['rx_central_cliente', 'rx_painel_preparar', 'rx_painel'])
-  if (/autoedicao\.html\?t=/.test(ultimaFuncao(nome))) erro(`sql/: a última ${nome} ainda monta o link autoedicao.html?t= (a entrada é com e-mail e senha, DEC-097)`);
+  if (/autoedicao\.html/.test(ultimaFuncao(nome))) erro(`sql/: a última ${nome} ainda cita a página do painel antigo (a entrada é o /painel/, com e-mail e senha, DEC-097 e DEC-213)`);
+// O painel antigo saiu por inteiro (DEC-213, sql/101, par 2 da #268): nenhum SQL novo recria uma assinatura com o token nem
+// cita a página que saiu, e os documentos de hoje (o mapa, o CLAUDE.md, o README.md e as etiquetas) não falam dela como
+// coisa que existe. O endereço /webhook/autoedicao do 24 e a coluna token_autoedicao continuam (são do painel de hoje).
+{
+  const PAGINA = /autoedicao\.html/, ANTIGAS = /FUNCTION\s+(rx_painel_token|rx_painel_papel)\s*\([^()]*,|FUNCTION\s+(rx_painel_pode|rx_painel_cadastro_gravar|rx_painel_cliente)\s*\((?:[^(),]*,){3}|FUNCTION\s+rx_conexao_achar\s*\([^(),]*\)/i;
+  for (const x of (fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}_.*\.sql$/.test(x) && Number(x.slice(0, 3)) > 101).sort() : [])) {
+    const t = fs.readFileSync(path.join('sql', x), 'utf8').replace(/--[^\n]*/g, '').replace(/DROP FUNCTION[^;]*;/gi, '');
+    if (ANTIGAS.test(t)) erro(`sql/${x}: recria uma função do painel com a assinatura antiga, que recebia o token (saíram no sql/101, DEC-213)`);
+    if (PAGINA.test(t)) erro(`sql/${x}: cita a página do painel antigo, que saiu (DEC-213); o endereço é rxsync.com.br/painel/`);
+  }
+  const docs = ['CLAUDE.md', 'README.md', '.github/etiquetas.json', ...(fs.existsSync('docs/mapa') ? fs.readdirSync('docs/mapa').filter(x => x.endsWith('.md')).map(x => 'docs/mapa/' + x) : [])];
+  for (const d of docs) if (fs.existsSync(d) && PAGINA.test(fs.readFileSync(d, 'utf8'))) erro(`${d}: cita a página do painel antigo, que saiu (DEC-213); escreva "o painel antigo" quando for história`);
+}
 // Revisar conversas (DEC-098) nunca devolve o telefone. O "Sugerir melhorias" saiu (DEC-211, sql/095): a última versão não
 // pode voltar a montar pedido à IA nem a usar a tabela dos pedidos.
 {

@@ -33,12 +33,16 @@ VALUES ('t100', 'clinica@100.test', 'Clínica 100', 'Ativo', 'SIM', 'TokenDoPain
 INSERT INTO painel_usuarios (cliente_id, email, senha_hash) VALUES ('t100', 'clinica@100.test', 'x');
 INSERT INTO painel_sessoes (token_hash, usuario_id, cliente_id, expira_em) SELECT rx_central_sha(repeat('ab', 32)), id, cliente_id, now() + interval '8 hours' FROM painel_usuarios WHERE cliente_id = 't100';
 SELECT pg_temp.ok(rx_painel_token(repeat('ab', 32)) = 'TokenDoPainelDaClinica100abc', 'pela sessão: a chave interna da clínica');
-SELECT pg_temp.ok(rx_painel_token('') IS NULL AND rx_painel_token('', 'TokenDoPainelDaClinica100abc') IS NULL, 'sem sessão: nada, mesmo com o token certo (assinatura nova e antiga)');
-SELECT pg_temp.ok(rx_painel_papel(repeat('ab', 32)) = 'dono' AND rx_painel_papel('', 'TokenDoPainelDaClinica100abc') IS NULL, 'o papel vem só da sessão');
-SELECT pg_temp.ok(rx_painel_cliente(repeat('ab', 32), '', '') = 't100' AND rx_painel_cliente('', 'TokenDoPainelDaClinica100abc', '', '') IS NULL, 'o 13 acha a clínica pela sessão, nunca pelo token');
+SELECT pg_temp.ok(rx_painel_token('') IS NULL AND rx_painel_token('TokenDoPainelDaClinica100abc') IS NULL, 'sem sessão: nada, mesmo com o token certo no lugar dela');
+SELECT pg_temp.ok(rx_painel_papel(repeat('ab', 32)) = 'dono' AND rx_painel_papel('TokenDoPainelDaClinica100abc') IS NULL, 'o papel vem só da sessão');
+SELECT pg_temp.ok(rx_painel_cliente(repeat('ab', 32), '', '') = 't100' AND rx_painel_cliente('TokenDoPainelDaClinica100abc', '', '') IS NULL, 'o 13 acha a clínica pela sessão, nunca pelo token');
 SELECT pg_temp.ok((SELECT count(*) FROM rx_conexao_achar('TokenDoPainelDaClinica100abc', '')) = 0, '/conectar: o token do painel não acha a clínica');
 SELECT pg_temp.ok((SELECT via || ':' || prazo_ok FROM rx_conexao_achar('TokenDaConexaoDaClinica100ab', '')) = 'conexao:true', '/conectar: o token da conexão continua valendo, com o prazo');
 SELECT pg_temp.ok((SELECT via FROM rx_conexao_achar('', repeat('ab', 32))) = 'painel', '/conectar: pela sessão do painel, via painel');
+-- 5) sql/101 (par 2 da #268, DEC-213): as assinaturas antigas, com o token, não existem mais
+SELECT pg_temp.ok(to_regprocedure('rx_painel_token(text, text)') IS NULL AND to_regprocedure('rx_painel_papel(text, text)') IS NULL AND to_regprocedure('rx_painel_pode(text, text, text, jsonb)') IS NULL
+  AND to_regprocedure('rx_painel_cadastro_gravar(jsonb, text, text, text)') IS NULL AND to_regprocedure('rx_painel_cliente(text, text, text, text)') IS NULL AND to_regprocedure('rx_conexao_achar(text)') IS NULL, 'as 6 assinaturas antigas (com o token) saíram');
+SELECT pg_temp.ok(to_regprocedure('rx_painel_token(text)') IS NOT NULL AND to_regprocedure('rx_painel_pode(text, text, jsonb)') IS NOT NULL AND to_regprocedure('rx_conexao_achar(text, text)') IS NOT NULL, 'as do sql/100 continuam');
 SELECT rx_painel_acao('t100', '', 'salvar', 'link', '10.0.0.1', 'teste');
 SELECT pg_temp.ok((SELECT detalhe->>'via' FROM painel_registro WHERE cliente_id = 't100' ORDER BY id DESC LIMIT 1) = 'sessao', 'o registro não grava mais a via "link"');
 

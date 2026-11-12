@@ -207,7 +207,7 @@ flowchart LR
 | 29 | Resend | O código e os avisos vão só para `$json.r.email_codigo.para` e `$json.r.email_aviso.para` (o e-mail que está no banco; o `verificar.mjs` confere). Se o código não saiu, `rx_painel_envio` o cancela. |
 | 29 | `rx_painel` | Código, senha nova (com os Termos vigentes, `rx_termos_vigente`, `sql/050`), aparelho lembrado, sair e os Termos novos para quem já é cliente (`termos_estado`, `termos_aceitar`, DEC-113). A primeira senha do dono troca o `token_autoedicao` (a chave interna da clínica) e manda "criou a senha" ao Telegram (categoria Painel); a da pessoa da equipe não troca o token. Desde o `sql/051`: a equipe (DEC-115), o pedido e a confirmação da exclusão da conta (DEC-114; o aviso vai na categoria Clientes, pelo campo `categoria` da resposta) e "Baixar meus dados". Ver [painel.md](painel.md). |
 | 29 | `rx_painel_tour` (`sql/081`) | O tour do painel por pessoa (`tour_ler`, `tour_marcar`), pela mesma sessão; o "Executar ação" escolhe a função pelo nome da ação (DEC-178) |
-| 12, 13, 23, 24, 32 | `rx_painel_token` | Sessão → a chave interna da clínica (`token_autoedicao`; desde o `sql/100`, DEC-212, só a sessão; no 13, pela `rx_painel_cliente`, que devolve só o código da clínica e aceita também o código de uso único do 10, DEC-148). A sessão vale 8 horas, 2 sem uso, e cai quando a pessoa sai, troca a senha, a Central encerra os acessos ou o painel fecha (o 25 e o 31 apagam o token). |
+| 12, 13, 23, 24, 32 | `rx_painel_token` | Sessão → a chave interna da clínica (`token_autoedicao`; desde o `sql/100`, DEC-212, só a sessão; as assinaturas com o token saíram no `sql/101`, DEC-213; no 13, pela `rx_painel_cliente`, que devolve só o código da clínica e aceita também o código de uso único do 10, DEC-148). A sessão vale 8 horas, 2 sem uso, e cai quando a pessoa sai, troca a senha, a Central encerra os acessos ou o painel fecha (o 25 e o 31 apagam o token). |
 
 ## E-mails no visual novo (entrega 5 do novo front, DEC-156)
 
@@ -293,3 +293,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-205](../decisoes.md#dec-205) · Excluir a clínica de verdade na hora só a pedido dela; sem o pedido, encerra hoje e desconecta na hora; a Central chama o 31 na hora
 - [DEC-206](../decisoes.md#dec-206) · Congelar, renovar e reativar; a lista sem as que saíram; o cadastro numa folha só; conversas, agenda e pacientes por e-mail
 - [DEC-212](../decisoes.md#dec-212) · O fim do link do painel com token (`?t=`): só a sessão abre o painel; sai o `reenviar` do 24
+- [DEC-213](../decisoes.md#dec-213) · O painel antigo sai por inteiro (a página de passagem, o aviso do `?t=` e as assinaturas antigas das funções)

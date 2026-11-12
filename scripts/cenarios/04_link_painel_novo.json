@@ -29,7 +29,7 @@
   ],
   "_nao_espera": [
     "TkTesteEssabcdefghijkmnopqrs",
-    "autoedicao.html?t="
+    "autoedicao.html"
   ],
   "_depois_sql": "SELECT token_autoedicao <> 'TkTesteEssabcdefghijkmnopqrs' AS token_novo, rx_painel_sessao_cliente(repeat('ab', 32)) AS sessao FROM cadastro WHERE cliente_id = 'CLI-TESTE-ESS'",
   "mostrar_corpo_http": true

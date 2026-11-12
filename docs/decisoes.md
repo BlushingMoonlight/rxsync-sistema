@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-213**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-214**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -250,6 +250,7 @@ correspondente.
 | [DEC-210](#dec-210) | GEO: os robôs de busca e de treino pelo nome no `robots.txt` (Bytespider barrado) e as páginas de uso fora; o `lastmod` do sitemap conferido; uma oferta por preço nos dados estruturados; as 4 perguntas diretas nas Dúvidas; um PR por guia; sem `llms.txt` | vigente | — |
 | [DEC-211](#dec-211) | A prospecção mais simples: sai o que não funciona, o raro sai da tela e fica no banco, um prompt por campanha, a campanha em 5 passos com "Ligar a campanha" e a Prospecção sem abas, com "Retomar" | vigente | — |
 | [DEC-212](#dec-212) | O fim do link do painel com token (`?t=`): só a sessão abre o painel; saem a chave `painel_link_antigo`, o `reenviar` do 24, o `senha_pedir_link` e a `rx_email_painel_novo`; as ações da Central passam a "Reenviar o endereço do painel" e "Encerrar todos os acessos" | vigente | J-23 |
+| [DEC-213](#dec-213) | O painel antigo sai por inteiro: a página `autoedicao.html`, o aviso do `?t=` e as assinaturas antigas das funções (`sql/101`) | vigente | J-23 |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -5344,10 +5345,36 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Descartado:** só desligar a chave (DEC-137); apagar a coluna `token_autoedicao` (a sessão acha a clínica por ela, e
   "painel aberto" é "token preenchido"); trocar os identificadores das ações da Central.
 - **Situação:** vigente. **Conclui a DEC-159 e substitui a DEC-137.** O par 2 da #268 tira o `autoedicao.html`, o aviso
-  do `?t=` e as assinaturas antigas das funções.
+  do `?t=` e as assinaturas antigas das funções (**feito na DEC-213**).
 - **Código antigo:** J-23 (#167); #139.
 - **Origem:** #268 (plano do par 1, aprovado pelo Jean em 12/11/2026).
 - **Mapa:** [painel](mapa/painel.md), [painel-novo](mapa/painel-novo.md), [clientes](mapa/clientes.md), [central](mapa/central.md), [atendimento](mapa/atendimento.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-213
+**O painel antigo sai por inteiro: a página de passagem, o aviso do `?t=` e as assinaturas antigas das funções**
+- **Data:** 12/11/2026.
+- **Decisão (`sql/101`; `rxsync`; par 2 da #268):**
+  - **a página:** o `autoedicao.html` do site é apagado, com a linha dele no `robots.txt`, a CSP dele e as conferências
+    do `verificar_site.mjs`. Quem tiver o endereço de antes guardado cai na página "não encontrada" do site, que já tem
+    o "Entrar no painel da clínica";
+  - **o aviso:** sai o "Este link não vale mais" da entrada do painel. Um link de antes, com `?t=`, abre a entrada
+    normal; o `?t=` não é lido nem notado;
+  - **as funções:** o `sql/101` apaga as seis assinaturas com o token que o `sql/100` deixou de propósito
+    (`rx_painel_token`, `rx_painel_papel`, `rx_painel_pode`, `rx_painel_cadastro_gravar` e `rx_painel_cliente` com o
+    token, e a `rx_conexao_achar(token)` do `sql/040`). Nenhum workflow muda: todos chamam as do `sql/100` desde o par 1;
+  - **o que fica, porque é do painel de hoje:** o endereço `/webhook/autoedicao` do workflow 24, a coluna
+    `cadastro.token_autoedicao` (a chave interna; o nome é assunto da #265), a `rx_cadastro_sem_token`, a
+    `rx_painel_aberto`, as `rx_painel_codigo_*` e o `painel_registro`;
+  - **a guarda:** o `verificar.mjs` acusa se um workflow, um SQL novo ou um documento de hoje voltar a citar a página
+    ou a chamar uma assinatura com o token; o `verificar_site.mjs` acusa se o arquivo voltar.
+- **Por quê:** depois do par 1 nada mais usava essas sobras; cada uma era um caminho a mais para manter e para explicar.
+  Pedido do Jean (#268).
+- **Descartado:** manter a página de passagem por mais um tempo (os e-mails já levam ao `/painel/` desde o `sql/065`);
+  uma página nova só para avisar do endereço antigo (a "não encontrada" já leva à entrada).
+- **Situação:** vigente. **Conclui a DEC-212** (e, com ela, a DEC-159 e a DEC-156 no que tocava ao painel antigo).
+- **Código antigo:** J-23 (#167); #139.
+- **Origem:** #268 (plano do par 2, aprovado pelo Jean em 12/11/2026).
+- **Mapa:** [painel](mapa/painel.md), [painel-novo](mapa/painel-novo.md), [site](mapa/site.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
 
 ---
 

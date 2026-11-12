@@ -41,5 +41,5 @@
     "saiu da equipe",
     "\"sessao_aberta\":false,\"email_livre\":true,\"papel_sessao\":null"
   ],
-  "_depois_sql": "SELECT (SELECT encerrada_em IS NULL FROM painel_sessoes WHERE token_hash = rx_central_sha(repeat('5e', 32))) AS sessao_aberta, NOT EXISTS (SELECT 1 FROM painel_usuarios WHERE email = 'sec@clinica-a.test') AS email_livre, rx_painel_papel(repeat('5e', 32), '') AS papel_sessao"
+  "_depois_sql": "SELECT (SELECT encerrada_em IS NULL FROM painel_sessoes WHERE token_hash = rx_central_sha(repeat('5e', 32))) AS sessao_aberta, NOT EXISTS (SELECT 1 FROM painel_usuarios WHERE email = 'sec@clinica-a.test') AS email_livre, rx_painel_papel(repeat('5e', 32)) AS papel_sessao"
 }

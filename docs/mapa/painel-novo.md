@@ -14,7 +14,7 @@ visual novo"). O plano, com as pesquisas, o andamento e o
   dicionário foram atualizados.
 - **Regra de ouro:** rebranding do que existe. O servidor (n8n, banco, endpoints) não muda; cada botão chama uma ação
   que já existe. O que precisa de servidor está no "Fora do escopo" do plano.
-- **A troca (entrega 3, 26/10/2026):** o painel das clínicas é o `/painel/`. O `autoedicao.html` só leva para lá, com
+- **A troca (entrega 3, 26/10/2026):** o painel das clínicas é o `/painel/`. A página do painel antigo só levava para lá (saiu na DEC-213), com
   o mesmo `#` (traduz `#agenda/integracao` e `#pacientes/editar`; o `?t=` não abre mais o painel, DEC-212); os links do site vão direto para
   `/painel/`. O piloto foi de 30 minutos na clínica de teste, sem ajustes pedidos (decisão do Jean; o plano previa 1 a 2
   semanas). **Conta › Ajuda › O que mudou no painel** mostra onde ficou cada coisa (a busca também acha). Voltar atrás é
@@ -51,7 +51,7 @@ flowchart LR
   SITE -->|Planos| CON[Entrada e saída da clínica<br/>contratar · onboarding · conectar · teste · conta-excluir]
   SITE -->|Teste a assistente agora| N40[40 mini teste]
   SITE -->|pedido de demonstração| N41[41]
-  CON -->|criar senha| PAI[Painel da clínica<br/>/painel/ · autoedicao.html só leva para lá]
+  CON -->|criar senha| PAI[Painel da clínica<br/>/painel/]
   PAI -->|Testar| CON
   PAI -->|Cancelar e excluir| CON
   J([Jean]) --> CEN[Central RXSync<br/>central/]
@@ -67,7 +67,7 @@ flowchart LR
 | --- | --- | --- | --- | --- |
 | Site público | `index`, `privacidade`, `termos/` (v1 a v7) | visitante | 17 | 2 (entrega 4): landing, planos e SEO |
 | Entrada e saída da clínica | `contratar`, `onboarding`, `conectar`, `teste.html`, `conta-excluir` | clínica nova; dono saindo | 10 com tela e 8 automáticas | 3 (entrega 4), molde F e os nomes do painel; o `teste.html` é o "Testar" do painel |
-| **Painel da clínica** | `autoedicao.html` → `painel/` | dono e até 3 da equipe | 120 ações, 74 campos | **1 (entregas 2 e 3)** |
+| **Painel da clínica** | `painel/` | dono e até 3 da equipe | 120 ações, 74 campos | **1 (entregas 2 e 3)** |
 | Central RXSync | `central/` (Operação, Análise, Marketing, Administração e o assistente) | Jean | 56 com tela | 4 (entrega 5): visual novo e os nomes do painel; as seções da DEC-068 ficam |
 | Demonstração por link | `demo/clinica/` | médico convidado | 57 itens próprios | 5 (entrega 5): entrada, central da demo, escopo e manual; o app do paciente não muda |
 | Fora das telas | cerca de 30 e-mails (seção 4), 38 mensagens ao paciente, 7 ao dono e à equipe, avisos na Central (o Telegram saiu no PR 8 da #225, DEC-184) | clínica, paciente, Jean | — | 6 (entrega 5): só os e-mails, no visual e no texto; as mensagens ao paciente não mudam |
@@ -188,7 +188,7 @@ Informações extras, Prospecção › Públicos (os títulos de grupo, como "As
 ## 4. Os e-mails
 
 Todos saem pelo Resend. A entrega 5 muda só o visual (P12, onda 6) e o texto, com a cópia nova do n8n pedida antes.
-"Painel" = o e-mail leva ao painel (`rxsync.com.br/painel/` desde o PR B de 27/10/2026, S14; antes, ao `autoedicao.html`).
+"Painel" = o e-mail leva ao painel (`rxsync.com.br/painel/` desde o PR B de 27/10/2026, S14; antes, à página do painel antigo).
 
 | Workflow | Assunto | Quando | Painel |
 | --- | --- | --- | --- |
@@ -323,7 +323,7 @@ passo acontece; ⚠ marca um buraco e diz como o rebranding cobre (ou por que fi
 
 ## 6. As 120 ações
 
-Todas as ações do painel de hoje, no lugar novo. Conferidas no `autoedicao.html` (`rxsync` 2393d79): cada ação do
+Todas as ações do painel de hoje, no lugar novo. Conferidas no painel antigo (`rxsync` 2393d79): cada ação do
 servidor da coluna "Chama" é chamada pela página. "Quem" e "Frequência" são estimados pelas jornadas, pelo código e
 pelas medidas de hoje (a conversa com clínicas não vai acontecer, decisão do Jean); o piloto da entrega 3 corrige.
 Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não diz outro.
@@ -519,7 +519,7 @@ travar recurso de outro plano e 21 janelinhas de confirmação do navegador).
 | Sessão vencida (`entrar: true`) | a entrada abre por cima, sem recarregar e sem perder o texto (só na memória) | o pedido refaz depois de entrar | — | precisa de teste novo (entrega 2) |
 | Pausada | faixa; tudo continua editável | Testar avisa que está pausada | normal | `painel_pausa_acessos.mjs` |
 | Atendendo só no teste | faixa "Não está atendendo no WhatsApp · Voltar" (desde o PR E de 27/10/2026, S1, aparece já ao abrir: `conta.atendendo_teste` do 24) | normal | normal | — |
-| Link de antes, com `?t=` (DEC-212) | o painel não abre: a entrada com o aviso "Este link não vale mais"; o `?t=` sai do endereço | idem | normal | `painel_entrada.mjs` |
+| Link de antes, com `?t=` (DEC-212, DEC-213) | o painel não abre: a entrada normal, sem aviso; o `?t=` não é lido | idem | normal | `painel_entrada.mjs` |
 | Termos atualizados | faixa com "Li e aceito" | normal | normal | — |
 | Teste grátis, falta conectar, suspensa | cartão de estado em Hoje com a ação certa | normal | normal | — |
 | Equipe | o que é do dono some ou fica travado (regra 11) | idem | normal | `painel_equipe.mjs` |
@@ -784,7 +784,7 @@ Os 9 testes `painel_*.mjs` mudam só os seletores, nunca o que conferem.
 
 ## 12. Contrato de dados por tela
 
-O que cada tela chama e o que usa da resposta, como o `autoedicao.html` lê hoje. Todo pedido leva o cabeçalho
+O que cada tela chama e o que usa da resposta, como o painel antigo lia (levantamento de antes da troca). Todo pedido leva o cabeçalho
 `x-rxsync-origem` e a sessão em `x-rxsync-painel`; qualquer resposta com `entrar: true` manda
 para a entrada (estado "Sessão vencida"). O formato completo de cada resposta está no n8n simulado dos testes de tela
 (`rxsync/scripts/testes_tela.mjs`), que a entrega 2 usa.
@@ -892,13 +892,13 @@ stateDiagram-v2
 
 ## 14. Medidas de hoje (linha de base)
 
-O `autoedicao.html` aberto no tamanho de um iPhone (390 px), com o n8n simulado e dados inventados; 28 telas medidas
+O painel antigo aberto no tamanho de um iPhone (390 px), com o n8n simulado e dados inventados; 28 telas medidas
 (25/10/2026). O painel novo tem de chegar à coluna da direita, e o piloto compara com estes números.
 
 | Medida (28 telas) | Hoje | Meta |
 | --- | --- | --- |
 | Testes do site e de tela | 26 de 26 passam; conferidor do site OK | continuar passando, também no Safari |
-| Tamanho do `autoedicao.html` | 405 KB (104 KB comprimido), 4.499 linhas, 860 funções, um arquivo só | metade, dividido em arquivos |
+| Tamanho do painel antigo | 405 KB (104 KB comprimido), 4.499 linhas, 860 funções, um arquivo só | metade, dividido em arquivos |
 | Textos com contraste abaixo de 4,5:1 | 207 de 762 (27%); a barra de abas de baixo tem 3,1:1 e o horário da agenda 2,6:1 | 0 |
 | Textos abaixo de 12 px | 233 de 762 (31%), quase todos de 11 px | 0 |
 | Tamanho do texto mais usado | 14 e 15 px; só 28 textos com 16 px | corpo de 16 px |
@@ -947,7 +947,7 @@ Só anotações.
 8. **Piloto curto:** 30 minutos na clínica de teste, em vez de 1 a 2 semanas (decisão do Jean, 26/10/2026). O que a
    equipe estranhar no uso entra como ajuste num PR do painel; voltar atrás é reverter o PR da troca.
 9. ~~**O endereço escrito nos e-mails**~~ passou a `rxsync.com.br/painel/` no PR B de 27/10/2026 (S14: workflows 23, 24 e 31
-   e, pelo `sql/065`, os e-mails do banco); o link antigo com o `?t=` acabou no `sql/100` (DEC-212).
+   e, pelo `sql/065`, os e-mails do banco); o link de antes, com o `?t=`, acabou no `sql/100` (DEC-212), e a página do painel antigo, no par 2 (DEC-213).
 
 ## Decisões
 
@@ -970,6 +970,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-173](../decisoes.md#dec-173) · Reservio manda nos horários: serviços marcados, horários e reserva na hora, equipe pelo mesmo caminho, pendências
 - [DEC-187](../decisoes.md#dec-187) · Depois da auditoria de fluxo e design: "Precisa de você", o painel em 400 KB com a FAQ à parte, sem "Cobrar a Implantação completa", o 02 renomeado
 - [DEC-212](../decisoes.md#dec-212) · O fim do link do painel com token (`?t=`); os nomes novos das duas ações da Central
+- [DEC-213](../decisoes.md#dec-213) · O painel antigo sai por inteiro (a página de passagem, o aviso do `?t=` e as assinaturas antigas das funções)
 
 ## 13. Depois dos testes do Jean de 31/10/2026 (#225)
 
