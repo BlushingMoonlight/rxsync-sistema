@@ -1,0 +1,56 @@
+{
+  "_sobre": "Workflow 04 · prospecção (sql/098, DEC-211) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql). A campanha em 5 passos: público, campanha, conjunto e mensagem nascem juntos, em rascunho (nível 1), com o fuso do público na entrega do conjunto e o público escolhido no conjunto.",
+  "_espera": [
+    "Campanha criada em rascunho.",
+    "nova=rascunho|rascunho|rascunho|America/Sao_Paulo|1"
+  ],
+  "_nao_espera": [],
+  "_depois_sql": "SELECT 'nova=' || concat_ws('|', c.situacao, j.situacao, a.situacao, rx_prosp_config('conjunto', j.id)#>>'{entrega,fuso}', jsonb_array_length(rx_prosp_config('conjunto', j.id)->'publicos')) AS x FROM prosp_campanhas c JOIN prosp_conjuntos j ON j.campanha_id = c.id JOIN prosp_anuncios a ON a.conjunto_id = j.id WHERE c.nome = 'Cardiologistas Floripa'",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "prosp_campanha_nova",
+        "dados": {
+          "nome": "Cardiologistas Floripa",
+          "publico": {
+            "config": {
+              "busca": {
+                "termos": [
+                  "cardiologista"
+                ],
+                "lugares": [
+                  "Florianópolis"
+                ]
+              },
+              "fuso": "America/Sao_Paulo"
+            }
+          },
+          "campanha": {
+            "config": {
+              "marca": "RXSync",
+              "produto": "Assistente virtual que atende pacientes no WhatsApp e marca consultas."
+            }
+          },
+          "conjunto": {
+            "numero_id": "1",
+            "config": {}
+          },
+          "anuncio": {
+            "config": {
+              "abordagem": "Oi! Aqui é a assistente virtual da {marca}. Vi a {nome} no Google Maps. Posso te contar como respondemos pacientes à noite?"
+            }
+          }
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true
+}

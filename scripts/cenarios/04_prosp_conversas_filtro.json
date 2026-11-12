@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04 · prospecção (DEC-098): \"Revisar conversas\" só das que pararam. Esperado: só a PX-PPPPP. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql -f scripts/cenarios/53_sugestoes_dados.sql)",
+  "_sobre": "Workflow 04 · prospecção (DEC-098): \"Revisar conversas\" só das que pararam. Esperado: só a PX-PPPPP. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql -f scripts/cenarios/04_prosp_conversas_dados.sql)",
   "inicio": "Webhook (central)",
   "itens": [
     {

@@ -1,0 +1,33 @@
+{
+  "_sobre": "Workflow 04 · prospecção (sql/098, DEC-211) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -c \"UPDATE central_config SET valor = 'NAO' WHERE chave IN ('prosp_disparo', 'prosp_politica_v10')\"). Sem a Política v10, \"Ligar a campanha\" é recusado inteiro (a mesma trava do ligar_chave) e nada liga.",
+  "_espera": [
+    "\"ok\":false",
+    "Política de Privacidade v10",
+    "segue=rascunho|NAO"
+  ],
+  "_nao_espera": [
+    "Ligado:"
+  ],
+  "_depois_sql": "SELECT 'segue=' || (SELECT situacao FROM prosp_campanhas WHERE id = 'CMP-0901') || '|' || rx_central_cfg('prosp_disparo') AS x",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "prosp_ligar_tudo",
+        "dados": {
+          "campanha_id": "CMP-0901",
+          "confirmacao": "CONFIRMAR",
+          "confirmacao_nome": "odonto teste"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true
+}

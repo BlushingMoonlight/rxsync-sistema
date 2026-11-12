@@ -1,0 +1,59 @@
+{
+  "_sobre": "Workflow 04 · prospecção (sql/098, DEC-211) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql). Se uma parte não passa na conferência (aqui, a mensagem sem \"assistente virtual\", sem a marca e sem o Google Maps), nada fica gravado: nem o público, nem a campanha, nem o conjunto.",
+  "_espera": [
+    "\"ok\":false",
+    "Mensagem: Confira",
+    "nada=0|0"
+  ],
+  "_nao_espera": [
+    "Campanha criada"
+  ],
+  "_depois_sql": "SELECT 'nada=' || (SELECT count(*) FROM prosp_campanhas WHERE nome = 'Cardiologistas Floripa') || '|' || (SELECT count(*) FROM prosp_publicos WHERE nome = 'Cardiologistas Floripa') AS x",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "prosp_campanha_nova",
+        "dados": {
+          "nome": "Cardiologistas Floripa",
+          "publico": {
+            "config": {
+              "busca": {
+                "termos": [
+                  "cardiologista"
+                ],
+                "lugares": [
+                  "Florianópolis"
+                ]
+              },
+              "fuso": "America/Sao_Paulo"
+            }
+          },
+          "campanha": {
+            "config": {
+              "marca": "RXSync",
+              "produto": "Assistente virtual que atende pacientes no WhatsApp e marca consultas."
+            }
+          },
+          "conjunto": {
+            "numero_id": "1",
+            "config": {}
+          },
+          "anuncio": {
+            "config": {
+              "abordagem": "Oi! Quer conhecer nosso sistema?"
+            }
+          }
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true
+}

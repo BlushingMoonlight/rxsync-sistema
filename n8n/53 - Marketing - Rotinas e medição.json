@@ -14,9 +14,9 @@
       ],
       "parameters": {
         "width": 560,
-        "height": 700,
+        "height": 620,
         "color": 4,
-        "content": "## 53 · Rotinas e medição da prospecção (item E: DEC-076 e DEC-082)\n\n**Ligado (DEC-084).** Desde o sql/036 (DEC-088), a limpeza também apaga o contato de público que nunca recebeu mensagem, 90 dias depois de encontrado; a foto do dia leva o público. A classificação só chama a OpenAI com a chave `prosp_ia`; a rotina do dia deixa o sinal de vida do 53 (DEC-083).\n\n**A cada 15 minutos:** marca quem virou cadastro ou cliente (número completo ou ?ref=), roda as regras automáticas (pausar, reduzir, avisar; nunca aumentam) e classifica as conversas terminadas com a OpenAI (só com a chave `prosp_ia`). A classificação vai SEM telefone, nome ou código (listas fixas: etapa, objeções, motivo).\n\n**Todo dia às 3h40:** foto de ontem (prosp_indicadores_dia, com detalhamento por hora, dia da semana, nicho, cidade, faixa da nota e categoria), prazos de guarda (90, 180 e 30 dias; 25 meses só sem texto e sem contato) e o resumo de ontem no Telegram (vendas, só números).\n\nOs avisos vão para a fila `prosp_avisos`; quem manda ao Telegram é o 54 (com o relógio desativado, eles esperam na fila e aparecem na Central). Não guarda execuções. Mapa: `docs/mapa/marketing.md`.\n\n**Sub-workflow da Central (sql/043, DEC-098):** \"Sugerir melhorias\". O 04 manda só o número do pedido; o banco já montou o pedido com as conversas limpas (sem telefone, nome, código, nicho ou cidade do contato). A resposta volta só para a página; nada da sugestão fica guardado. Com a chave `prosp_politica_sugestoes` desligada, o 04 nem chega aqui."
+        "content": "## 53 · Rotinas e medição da prospecção (item E: DEC-076 e DEC-082)\n\n**Ligado (DEC-084).** Desde o sql/036 (DEC-088), a limpeza também apaga o contato de público que nunca recebeu mensagem, 90 dias depois de encontrado; a foto do dia leva o público. A classificação só chama a OpenAI com a chave `prosp_ia`; a rotina do dia deixa o sinal de vida do 53 (DEC-083).\n\n**A cada 15 minutos:** marca quem virou cadastro ou cliente (número completo ou ?ref=), roda as regras automáticas (pausar, reduzir, avisar; nunca aumentam) e classifica as conversas terminadas com a OpenAI (só com a chave `prosp_ia`). A classificação vai SEM telefone, nome ou código (listas fixas: etapa, objeções, motivo).\n\n**Todo dia às 3h40:** foto de ontem (prosp_indicadores_dia, com detalhamento por hora, dia da semana, nicho, cidade, faixa da nota e categoria), prazos de guarda (90, 180 e 30 dias; 25 meses só sem texto e sem contato) e o resumo de ontem no Telegram (vendas, só números).\n\nOs avisos vão para a fila `prosp_avisos`; quem manda ao Telegram é o 54 (com o relógio desativado, eles esperam na fila e aparecem na Central). Não guarda execuções. Mapa: `docs/mapa/marketing.md`.\n\n**Sem sub-workflow da Central:** o \"Sugerir melhorias\" (sql/043, DEC-098) saiu no sql/095 (DEC-211). A classificação das conversas continua."
       }
     },
     {
@@ -205,158 +205,6 @@
           "name": "Postgres RXSync"
         }
       }
-    },
-    {
-      "id": "a1c43000-0430-4098-8000-000000000001",
-      "name": "Pedido da Central (sugestões)",
-      "type": "n8n-nodes-base.executeWorkflowTrigger",
-      "typeVersion": 1,
-      "position": [
-        0,
-        900
-      ],
-      "parameters": {}
-    },
-    {
-      "id": "a1c43000-0430-4098-8000-000000000002",
-      "name": "Pegar pedido de sugestão",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        220,
-        900
-      ],
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "-- \"Sugerir melhorias\" da Central (sql/043, DEC-098): o pedido que o banco montou, com as conversas JÁ LIMPAS (sem telefone,\n-- nome, código, nicho ou cidade do contato).\nSELECT rx_prosp_sugestao_pegar($1::bigint) AS pedido;",
-        "options": {
-          "queryReplacement": "={{ [ String($json.sugestao_id || '0').replace(/\\D/g, '') || '0' ] }}"
-        }
-      },
-      "credentials": {
-        "postgres": {
-          "id": "y4Xsufqpm5xfLr96",
-          "name": "Postgres RXSync"
-        }
-      }
-    },
-    {
-      "id": "a1c43000-0430-4098-8000-000000000003",
-      "name": "Tem pedido de sugestão?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        440,
-        900
-      ],
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "loose",
-            "version": 2
-          },
-          "conditions": [
-            {
-              "id": "a1c43000-0430-4098-8000-0000000000c1",
-              "leftValue": "={{ !!$json.pedido }}",
-              "rightValue": "",
-              "operator": {
-                "type": "boolean",
-                "operation": "true",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "looseTypeValidation": true,
-        "options": {}
-      }
-    },
-    {
-      "id": "a1c43000-0430-4098-8000-000000000004",
-      "name": "Pedir sugestões à OpenAI",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        660,
-        820
-      ],
-      "parameters": {
-        "method": "POST",
-        "url": "https://api.openai.com/v1/chat/completions",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "openAiApi",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ $json.pedido }}",
-        "options": {
-          "response": {
-            "response": {
-              "neverError": true,
-              "fullResponse": true
-            }
-          },
-          "timeout": 60000
-        }
-      },
-      "credentials": {
-        "openAiApi": {
-          "id": "k67qvlMn7T67gGpV",
-          "name": "OpenAI account"
-        }
-      }
-    },
-    {
-      "id": "a1c43000-0430-4098-8000-000000000005",
-      "name": "Montar resposta da sugestão",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        880,
-        900
-      ],
-      "parameters": {
-        "jsCode": "// Só o texto da resposta e o consumo vão ao banco, que confere o formato, apaga o pedido e devolve as sugestões (nada fica guardado).\nconst id = String($('Pedido da Central (sugestões)').first().json.sugestao_id || '0').replace(/\\D/g, '') || '0';\nconst r = $json || {}; const b = r.body || {}; const ok = r.statusCode === 200 && b.choices && b.choices[0];\nreturn [{ json: { sugestao_id: id, erro: ok ? '' : (r.pedido === null ? 'sem pedido' : 'openai ' + (r.statusCode || 'sem resposta')),\n  resposta: JSON.stringify(ok ? { choices: [{ message: { content: String((b.choices[0].message || {}).content || '') } }], usage: b.usage || {} } : {}) } }];"
-      }
-    },
-    {
-      "id": "a1c43000-0430-4098-8000-000000000006",
-      "name": "Conferir sugestão",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        1100,
-        900
-      ],
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "-- Confere a resposta, apaga o pedido e anota só o consumo de tokens na campanha (sql/043).\nSELECT rx_prosp_sugestao_resultado($1::bigint, $2::jsonb, $3) AS r;",
-        "options": {
-          "queryReplacement": "={{ [ $json.sugestao_id, $json.resposta, $json.erro ] }}"
-        }
-      },
-      "credentials": {
-        "postgres": {
-          "id": "y4Xsufqpm5xfLr96",
-          "name": "Postgres RXSync"
-        }
-      }
-    },
-    {
-      "id": "a1c43000-0430-4098-8000-000000000007",
-      "name": "Devolver sugestões à Central",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        1320,
-        900
-      ],
-      "parameters": {
-        "jsCode": "// O que volta para o 04 (e só para a página).\nreturn [{ json: $json.r || { ok: false, mensagem: 'A IA não respondeu.' } }];"
-      }
     }
   ],
   "connections": {
@@ -436,79 +284,6 @@
           }
         ]
       ]
-    },
-    "Pedido da Central (sugestões)": {
-      "main": [
-        [
-          {
-            "node": "Pegar pedido de sugestão",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Pegar pedido de sugestão": {
-      "main": [
-        [
-          {
-            "node": "Tem pedido de sugestão?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Tem pedido de sugestão?": {
-      "main": [
-        [
-          {
-            "node": "Pedir sugestões à OpenAI",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Montar resposta da sugestão",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Pedir sugestões à OpenAI": {
-      "main": [
-        [
-          {
-            "node": "Montar resposta da sugestão",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Montar resposta da sugestão": {
-      "main": [
-        [
-          {
-            "node": "Conferir sugestão",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Conferir sugestão": {
-      "main": [
-        [
-          {
-            "node": "Devolver sugestões à Central",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
     }
   },
   "settings": {
@@ -518,8 +293,6 @@
     "saveDataSuccessExecution": "none",
     "errorWorkflow": "lOXNywTs0XXrWmuu",
     "timezone": "America/Sao_Paulo",
-    "executionOrder": "v1",
-    "callerPolicy": "workflowsFromAList",
-    "callerIds": "FBKYcDZhT3BEROjR"
+    "executionOrder": "v1"
   }
 }
