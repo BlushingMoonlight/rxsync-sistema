@@ -293,6 +293,8 @@
     "saveDataSuccessExecution": "none",
     "errorWorkflow": "lOXNywTs0XXrWmuu",
     "timezone": "America/Sao_Paulo",
-    "executionOrder": "v1"
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromAList",
+    "callerIds": "FBKYcDZhT3BEROjR"
   }
 }
