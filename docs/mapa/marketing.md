@@ -192,32 +192,38 @@ marca = recusado).
 
 ## Central (página e ações)
 
-**Página (PR 3, site `central/fonte/08_prospeccao.js`):** seção **Marketing › Prospecção**, no padrão da Central (DEC-066 e
-DEC-068), com 7 abas: **Campanhas** (as chaves, 7 dias, o que pede atenção e a árvore Campanha › Conjunto › Anúncio com
-interruptores: pausar num toque com "Desfazer", ligar pelo nível), editor de cada camada (versões e antes/depois,
-prévia do anúncio, Duplicar, Apagar rascunho, Encerrar), **Números** (criar, mostrar o código QR, situação, teto,
-desconectar, webhook, apagar), **Leads** (filtros, conversa em balões com o funil, assumir, devolver, "não
-contatar", exportar CSV sem telefone), **Relatórios** (7/30/90 dias, nível e detalhamento, colunas salvas no servidor,
-taxas com ± margem de erro, vencedor, classificações e anotações), **Regras** e **Custos** (a página **Buscas** saiu no
-DEC-211: as buscas ficam na tela de cada público). A chave
-`prosp_disparo` aparece travada (sem interruptor) enquanto `prosp_politica_v10` ou `prosp_balanceamento` não for SIM.
-Desde o `rxsync` #48 (DEC-087), a aba Campanhas e os Ajustes têm o cartão **Sinal de vida**: quando o 52 e o 53 rodaram
-pela última vez (rodando ou parado) e, com o disparo ligado mas segurado, o aviso "Disparo parado: o workflow 52 (…)
-não roda desde dd/mm, hh:mm", um item crítico em "Precisa da sua atenção" e a etiqueta "disparo parado".
-Desde o `rxsync` #49 (DEC-088), a aba **Públicos** (depois de Campanhas): a lista, com os contatos disponíveis, os que
-saem em até 7 dias, quem usa cada público e os créditos do mês, e o teto geral do mês (nível 2); a tela de cada público
-com duas abas, **Contatos** (telefone só com os 4 últimos dígitos, filtros e busca, tirar num toque, pôr de volta em
-nível 2 com conjunto ativo, selecionar e tirar todos, buscar de novo, duplicar, arquivar) e **Configuração** (busca,
-filtros, fuso, créditos, contatos novos, qualificação, redes e versões; com o nome só trocado, renomeia sem versão nova).
-O editor do conjunto escolhe os públicos do fuso da entrega (os de outro fuso ficam travados; pôr um público num
-conjunto ativo pede o nível 3). Leads, Relatórios e Buscas ganharam o filtro (e o nível, nos Relatórios) por público.
-Desde o Lote A (DEC-096), o editor da **campanha** tem o campo **"Texto do prompt"** (o texto inteiro, com "Começar do
-texto atual"; vazio = o texto montado pelos campos), e a campanha e o anúncio têm **"Ver prompt completo"** (a parte
-editável e as regras fixas travadas, com o modelo da 2ª mensagem) e **"Testar conversa"** (contato de mentira, a
-conversa em balões e, em cada resposta, a marca e "seria barrada"). Na conversa do lead, cada resposta da IA tem "ver o
-prompt que ela usou". Desde o Lote C (DEC-098), a aba **Conversas** mostra as conversas respondidas inteiras, com filtros
-por resultado, campanha, conjunto, anúncio, período e versão do prompt (sem o telefone). O botão "Sugerir melhorias" (que
-nunca foi liberado) saiu no DEC-211.
+**Página (`rxsync`, `central/fonte/08_prospeccao.js`; desde a DEC-211, a prospecção mais simples):** a seção
+**Prospecção** (grupo Vendas da Central), **sem abas**, no molde A:
+
+```
+Prospecção (molde A) .......... o estado numa linha ("Ligada", "Parada desde…" com "Retomar", ou "Disparo parado"),
+│                                 "Para começar" (telas de edição, busca e IA, um número conectado, uma campanha
+│                                 ligada) enquanto faltar algo, "Precisa de você", as campanhas (cada uma com o
+│                                 interruptor: ligar = "Ligar a campanha", nível 3; pausar = um toque), os números dos
+│                                 últimos 7 dias, as linhas Leads, Números, Prompt da IA, Públicos e Relatório, e o
+│                                 cartão "Sinal de vida" (DEC-087)
+├─ Nova campanha (molde F) ...... 5 passos: quem recebe, a mensagem, o que a IA conta, número e horário, confira e
+│                                 ligar ("Ligar a campanha" ou "Salvar sem ligar"; prosp_campanha_nova e prosp_ligar_tudo)
+├─ uma campanha (molde C) ....... ligar ou pausar, "Prompt da IA", "Leads", "Duplicar", os números de 7 dias, quem
+│                                 recebe, a mensagem, número e horário, o "Avançado" fechado (a campanha, os conjuntos
+│                                 com o interruptor, os filtros do público, "Novo conjunto", "Exportar planilha") e,
+│                                 no fim, "Apagar o rascunho" e "Encerrar"
+├─ Leads (molde B) .............. as visões "Lista" e "Conversas" (abas do mesmo conteúdo); o lead (molde C): a
+│                                 conversa, o funil, "Assumir"/"Devolver", "Criar demonstração", "Marcar" e, no fim,
+│                                 "Não contatar"
+├─ Números (molde B) ............ os números prospec-, o código (folha) e, no fim, as 4 regras de segurança fixas,
+│                                 só para leitura
+├─ Prompt da IA (molde E) ....... o texto da campanha, "Salvar a versão nova" (exceção registrada na DEC-211),
+│                                 "Testar conversa" (folha), as regras fixas, as versões e as conversas de cada versão
+├─ Públicos (molde B) ........... o teto geral do mês e os públicos; o público (molde C): os contatos e "Buscar de novo"
+└─ Relatório (molde G) .......... 7, 30 ou 90 dias, os 4 números, as enviadas por dia, as campanhas, onde as conversas
+                                  pararam e as objeções
+```
+
+Os endereços antigos (`#prospeccao/buscas`, `/relatorios`, `/regras`, `/custos`) levam às telas novas. A chave
+`prosp_disparo` continua travada enquanto `prosp_politica_v10` ou `prosp_balanceamento` não for SIM. Antes da DEC-211, a
+página tinha as abas Início, Públicos, Leads, Conversas e Números e o "Mais" (Relatórios, Buscas, Regras e Custos, DEC-191),
+o editor de cada camada no lugar da campanha e o prompt no editor da campanha e do anúncio (DEC-096).
 
 **O QR só na tela (DEC-071):** vem na `resposta` de `prosp_numero_criar` ou `prosp_numero_qr` e vira só uma imagem dentro
 da janela; sai ao fechar a janela e quando a página fica escondida (trocar de app). Nunca vai para o `localStorage`, o
@@ -412,6 +418,10 @@ e depois o sinal de vida só no banco (a página mostra desde o `rxsync` #48, DE
 24. **A lista "fora da saúde" é por palavras.** Pega os nomes e categorias comuns (salão, barbearia, manicure, estúdio de
     beleza, tatuagem, pet shop…); um negócio de nome neutro e categoria vaga pode passar. Estética e depilação ficam
     dentro (muitas são clínicas).
+
+25. **A anotação de abertura do workflow 50 ainda fala em "créditos por busca e por mês da campanha"** (DEC-211): os dois
+    saíram no `sql/095`, mas o 50 não mudou neste PR (a regra é a mesma: créditos do público e teto geral). Corrigir o texto
+    da anotação na próxima vez que o 50 for editado.
 
 Saíram da lista em 22/10/2026 (`sql/058`, DEC-132 e DEC-133): a auditoria "pente fino" de 19/10 (#157, M-01 a M-04, M-06
 e M-08; #162, M-05, M-07, M-09 e M-10) e o escopo amplo (#149). Saiu em 23/10/2026 (`sql/061`, N-27): o "fora da saúde"

@@ -163,7 +163,10 @@ flowchart LR
 - **Celular (barra de baixo, até 767 px):** Hoje, Clientes, Prospecção, Avisos e Mais.
 - **Mais:** no celular, primeiro "Operação e vendas" (Financeiro e Demonstrações); depois Análise, Sistema e Conta
   (Aparência e Sair). As listas ficam em `central/fonte/03_casca.js` (`SECOES`, `TRILHO` e `BARRA`).
-- **Prospecção:** as abas Início, Públicos, Leads, Conversas, Números e "Mais" (Relatórios, Buscas, Regras, Custos).
+- **Prospecção:** desde a DEC-211, sem abas: a tela de início (molde A) com as campanhas e as linhas Leads, Números, Prompt da
+  IA, Públicos e Relatório; a campanha nasce em 5 passos ("Nova campanha") e tem a tela própria (a árvore inteira em
+  [marketing](marketing.md#central-página-e-ações)). Antes: as abas Início, Públicos, Leads, Conversas, Números e "Mais"
+  (Relatórios, Buscas, Regras, Custos).
 - **Caminho no topo (iPad e computador):** começa pelo grupo do menu (Operação, Vendas, Análise, Sistema). Até o pente
   fino da camada 3 (I-08), Prospecção e Demonstrações diziam "Marketing", Segurança, API e Ajustes diziam "Administração"
   e Avisos dizia "Análise"; o `rxsync/scripts/central_caminho.mjs` confere.
@@ -548,6 +551,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-186](../decisoes.md#dec-186) · Entrada da Central pelo código no e-mail de cadastro; o app autenticador sai (substitui a DEC-180)
 - [DEC-187](../decisoes.md#dec-187) · Depois da auditoria de fluxo e design: "Precisa de você", o painel em 400 KB com a FAQ à parte, sem "Cobrar a Implantação completa", o 02 renomeado
 - [DEC-190](../decisoes.md#dec-190) · Excluir a clínica (de teste: na hora; de verdade: encerra hoje), excluir várias de teste, marcar como teste só quem nunca pagou, o e-mail de entrada do dono e a modalidade da de teste (`rx_central_clinicas`, `sql/086`)
+- [DEC-211](../decisoes.md#dec-211) · A prospecção mais simples: sem abas, a campanha em 5 passos, "Ligar a campanha", o Prompt da IA numa página e o preço da OpenAI em Métricas
 - [DEC-191](../decisoes.md#dec-191) · A árvore nova: 4 grupos no menu (Operação, Vendas, Análise, Sistema), as barras do iPad em pé e do celular, Mais em 3 grupos; a Prospecção com as abas na ordem do trabalho e "Para começar"
 - [DEC-205](../decisoes.md#dec-205) · Excluir na hora a clínica de verdade só a pedido dela (abre mão dos 15 dias), guardando o mínimo; sem o pedido, encerra hoje e desconecta na hora; o WhatsApp e o Chatwoot saem na hora (o 04 chama o 31)
 - [DEC-206](../decisoes.md#dec-206) · Congelar, renovar e reativar a clínica; a lista sem as que saíram; o cadastro numa folha só; os dados (conversas, agenda e pacientes) por e-mail, também congelada

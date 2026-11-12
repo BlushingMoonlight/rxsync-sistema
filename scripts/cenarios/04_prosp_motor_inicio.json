@@ -1,14 +1,17 @@
 {
-  "_sobre": "Workflow 04 · motor da prospecção (sql/032) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql -c \"INSERT INTO prosp_custos (tipo, valor, descricao) VALUES ('fixo_mensal', 60, 'chip')\"). A tela inicial traz os resultados dos últimos 7 dias, o que pede atenção e se o disparo está liberado; e os custos guardados (sql/033), para a tela Custos.",
+  "_sobre": "Workflow 04 · motor da prospecção (sql/032) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/54_prospeccao_dados.sql -f scripts/cenarios/50_motor_dados.sql -c \"INSERT INTO prosp_custos (tipo, valor, descricao) VALUES ('fixo_mensal', 60, 'chip')\"). A tela inicial traz os resultados dos últimos 7 dias, o que pede atenção e se o disparo está liberado; e os custos guardados (sql/033), para a tela Custos. Desde o sql/099 (DEC-211): sem o \"para aprovar\", com o último envio e os contatos que vencem em 7 dias (para o \"Retomar\").",
   "_espera": [
     "\"ultimos_7_dias\"",
-    "\"para_aprovar\":0",
     "\"disparo_liberado\":true",
     "\"avisos_na_fila\"",
     "\"fixo_mensal\":{\"valor\":60",
-    "\"motor\":{\"vivo\":true"
+    "\"motor\":{\"vivo\":true",
+    "\"ultimo_envio_em\":",
+    "\"contatos_vencendo_7d\":"
   ],
-  "_nao_espera": [],
+  "_nao_espera": [
+    "para_aprovar"
+  ],
   "inicio": "Webhook (central)",
   "itens": [
     {
