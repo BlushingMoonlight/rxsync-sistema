@@ -174,7 +174,7 @@ prazos de limpeza só com datas simuladas; a ordem de aplicação contra a produ
 | --- | --- |
 | P01 Site e contratação | `index.html`, `contratar.html`, `teste.html`, `assistente-whatsapp-clinica/index.html`, `404.html`, `privacidade.html`, `termos/2026-10-v1.html`, `termos/2026-10-v2.html`, `termos/2026-10-v3.html`, `termos/2026-10-v4.html`, `termos/2026-10-v5.html`, `termos/2026-10-v6.html`, `termos/2026-10-v7.html`, `termos/2026-11-v8.html`, `guias/index.html`, `guias/_fonte/molde.html`, `google2b7c7f402d3f3d85.html` |
 | P02 Onboarding e WhatsApp | `onboarding.html`, `conectar.html` |
-| P09 Painel | `autoedicao.html`, `painel/index.html`, `painel/fonte/pagina.html` |
+| P09 Painel | `painel/index.html`, `painel/fonte/pagina.html` |
 | P13 Central | `central/index.html`, `central/fonte/pagina.html` |
 | P15 Demonstrações | `demo/clinica/index.html`, `demo/clinica/app/index.html`, `demo/clinica/central/index.html`, `demo/clinica/escopo/index.html`, `demo/clinica/manual/index.html` |
 | P19 LGPD | `conta-excluir.html` |

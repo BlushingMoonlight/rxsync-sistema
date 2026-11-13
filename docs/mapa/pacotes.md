@@ -257,7 +257,7 @@ e os lembretes (P07) mandam o link.
 5. todas as telas do painel chamam o 24 (que confere quem pode o quê).
 
 **Peças:**
-- **Site:** `autoedicao.html` (leva ao painel), `painel/index.html` e as fontes em `painel/fonte/` (montadas pelo
+- **Site:** `painel/index.html` e as fontes em `painel/fonte/` (montadas pelo
   `painel_montar.mjs`), `painel/tour.js`, `painel/app.js`, `painel/sw.js`, `painel/faq.js`.
 - **Painel:** a entrada, Hoje, Resultados, Conta, Conta › Contato e responsável técnico, Equipe, Acessos recentes e
   "O que mudou no painel".

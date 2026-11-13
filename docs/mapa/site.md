@@ -3,7 +3,7 @@
 [← Mapa](README.md)
 
 O site público (repositório `rxsync`, GitHub Pages, domínio do `CNAME`): cada página, o que ela chama no n8n, e os
-workflows que atendem só o site. O painel da clínica (`/painel/`, DEC-156) tem página própria: [painel-novo.md](painel-novo.md); o `autoedicao.html` só leva para lá, com o mesmo `?t=` e o mesmo `#` ([painel.md](painel.md)).
+workflows que atendem só o site. O painel da clínica (`/painel/`, DEC-156) tem página própria: [painel-novo.md](painel-novo.md); a página do painel antigo saiu (DEC-213, [painel.md](painel.md)).
 
 ## Páginas
 
@@ -19,7 +19,7 @@ flowchart LR
   E1([e-mail do 21]) --> ONB[onboarding.html] -->|abrir e salvar| W22[22]
   E2([e-mail do 22]) --> CNT[conectar.html] -->|QR, estado, testar| W23[23]
   E3([e-mail do 23]) --> TST[teste.html] -->|chat de teste| CW[Chatwoot] --> W10[10]
-  E4([e-mail do 23]) --> PAI[autoedicao.html<br/>passagem] --> PN[painel/<br/>painel da clínica] --> PM[painel-novo.md]
+  E4([e-mail do 23]) --> PN[painel/<br/>painel da clínica] --> PM[painel-novo.md]
   PN -->|entrar, senha, sair| W29[29]
   PN -->|agenda, pacientes, ajustes| W24[24, 12, 13, 23, 32]
   E5([e-mail do 29: exclusão]) --> EXC[conta-excluir.html] -->|ver, confirmar| W29
@@ -40,7 +40,7 @@ flowchart LR
 | `onboarding.html` | clínica (link do e-mail do 21) | 22 (`/onboarding`) | Molde F desde a entrega 4 (DEC-156): 6 etapas (as listas no modelo escrever › Adicionar desde o PR 5 da #225) e a 7ª, Confira suas respostas, com a aprovação do responsável técnico e o envio. A tela final tem "Conectar o WhatsApp agora" e "Ir ao painel e criar a senha" (no painel, o botão "Criar senha"). `abrir` e `salvar` com o `token_onboarding` do endereço (`?t=`). O Google Analytics recebe o endereço sem o token. |
 | `conectar.html` | clínica (link do e-mail do 22, que vale 7 dias, só antes do go-live) | 23 (`/conectar`) | `status`, `qr` (mostra o QR até conectar, só com o WhatsApp desconectado) e `testar` (ambiente de teste), com o `token_conexao`. Link vencido: "Este link venceu" (DEC-094). Depois do go-live, o link só diz "conectado"; o código sai pelo "Reconectar" dentro do painel (DEC-097). |
 | `teste.html` | clínica (link do e-mail do 23) | Chatwoot → 10 | Abre o chat do Chatwoot com o `website_token` da caixa de teste (`?token=`); a conversa cai no workflow 10 como uma mensagem de paciente. |
-| `painel/` (desde a entrega 3 do novo front, DEC-156) e `autoedicao.html` (só a passagem para `painel/`, com o mesmo `?t=` e `#`) | clínica ("Entrar no painel" nos e-mails do 23, do 24, do 31 e da Central, que levam ao `rxsync.com.br/painel/` desde o `sql/065`, S14; na transição, o link antigo `?t=`) | 29, 24, 13, 12, 23, 32 | O painel. Entrada com e-mail, senha e código no e-mail (29, DEC-097); a sessão vai no cabeçalho `x-rxsync-painel`. No navegador ficam só a sessão (`sessionStorage`, `painel_sessao`) e, com "Lembrar este aparelho", a lembrança (`localStorage`, `painel_lembranca`); o `verificar_site.mjs` confere. Testes: os 11 `scripts/painel_*.mjs` (além do `painel_montar.mjs`, que monta a página) (entre eles `painel_entrada.mjs` e `painel_importar_agenda.mjs`, Agenda › Ajustes da agenda › Integração e planilhas › Importar a agenda de outro sistema, DEC-093), no Chrome e no motor do Safari. Os recursos do Gestão valem pelo `recursos` que o 24 manda (DEC-063). Ver [painel.md](painel.md). |
+| `painel/` (desde a entrega 3 do novo front, DEC-156) | clínica ("Entrar no painel" nos e-mails do 23, do 24, do 31 e da Central, que levam ao `rxsync.com.br/painel/` desde o `sql/065`, S14) | 29, 24, 13, 12, 23, 32 | O painel. Entrada com e-mail, senha e código no e-mail (29, DEC-097); a sessão vai no cabeçalho `x-rxsync-painel`. No navegador ficam só a sessão (`sessionStorage`, `painel_sessao`) e, com "Lembrar este aparelho", a lembrança (`localStorage`, `painel_lembranca`); o `verificar_site.mjs` confere. Testes: os 11 `scripts/painel_*.mjs` (além do `painel_montar.mjs`, que monta a página) (entre eles `painel_entrada.mjs` e `painel_importar_agenda.mjs`, Agenda › Ajustes da agenda › Integração e planilhas › Importar a agenda de outro sistema, DEC-093), no Chrome e no motor do Safari. Os recursos do Gestão valem pelo `recursos` que o 24 manda (DEC-063). Ver [painel.md](painel.md). |
 | `conta-excluir.html` (DEC-114, no ar desde o PR do site depois do `sql/051`) | dono (link do e-mail "Confirme o cancelamento e a exclusão da conta", que vale 24 horas) | 29 (`/painel-entrada`) | O link vem depois do `#` (não vai ao servidor do site nem a lugar nenhum além do 29). `conta_exclusao_ver` ao abrir (só mostra o que vai acontecer); `conta_exclusao_confirmar` no botão. `noindex`, sem Google Analytics nem chat. |
 | `guias/` (DEC-172; instalada em 28/10/2026, sem texto) | visitante (Google, link) | `contratar.html?…&origem=guia_<endereço>` | Os guias do site: uma página por guia (`guias/<endereço>/`) e, com pelo menos um guia publicado, a página Guias (`guias/`). Nada chama o n8n; sem Google Analytics, sem chat e sem JavaScript. A chamada e o cartão "Teste na sua clínica" levam ao contratar com a origem do clique (`data-origem="guia-<endereço>"`; no endereço, `guia_<endereço com _>`, até 30 letras, o que o cadastro aceita, S15). Com os PRs do lote 1 (28/10/2026), 6 guias publicados (lista e situação em `docs/front/guias.md`); o guia de exemplo saiu com o primeiro. Ver "Guias" abaixo. |
 | `404.html` (DEC-156, entrega 4) | quem abre um endereço que não existe | — | A página "não encontrada" do GitHub Pages, no visual do Âncora, com "Ir para a página inicial" e "Entrar no painel da clínica". Nada roda. |
@@ -59,7 +59,7 @@ request do site, o GitHub roda `scripts/verificar_site.mjs` (links internos, JSO
 testes de tela no Chrome (e os do painel também no motor do Safari). Com a DEC-117 (PR do site depois do `sql/051`): título, descrição e dados estruturados novos, `sitemap.xml`
 com as páginas públicas, `noindex` em `conectar.html` e `conta-excluir.html`, a meta do Search Console comentada até o
 Jean ter o código, e as fontes (Figtree e Inter) servidas do próprio site, sem o Google Fonts (nos Termos v1 a v6 só o
-`<head>` muda). Também estão no site: `robots.txt` (desde a DEC-210, cada robô de busca e de treino pelo nome, liberado; o Bytespider barrado; as páginas de uso, `/painel/`, `/central/`, `/demo/`, `autoedicao.html`, `onboarding.html`, `conectar.html`, `contratar.html`, `conta-excluir.html` e `teste.html`, fora para todos; o `verificar_site.mjs` confere e trava o `llms.txt`), `sitemap.xml` (a página inicial, a página do painel, a política, a página Guias e os guias publicados, que entram pelo `guias_montar.mjs`, DEC-172; o `lastmod` conferido a cada PR, DEC-210), os municípios por UF
+`<head>` muda). Também estão no site: `robots.txt` (desde a DEC-210, cada robô de busca e de treino pelo nome, liberado; o Bytespider barrado; as páginas de uso, `/painel/`, `/central/`, `/demo/`, `onboarding.html`, `conectar.html`, `contratar.html`, `conta-excluir.html` e `teste.html`, fora para todos; o `verificar_site.mjs` confere e trava o `llms.txt`), `sitemap.xml` (a página inicial, a página do painel, a política, a página Guias e os guias publicados, que entram pelo `guias_montar.mjs`, DEC-172; o `lastmod` conferido a cada PR, DEC-210), os municípios por UF
 (`assets/municipios/`, usados no painel em Feriados) e a pasta `demo/` (projeto Enterprise, não detalhada).
 
 ## Workflows do site
@@ -376,7 +376,6 @@ site (a lista das páginas e o que cada uma pode chamar, com o motivo).
 | Página | Além do próprio site, pode chamar | Por quê |
 |---|---|---|
 | `painel/index.html` (DEC-156) | o n8n; o QR (`data:`); o manifest (`manifest-src 'self'`) | o painel |
-| `autoedicao.html` | nada (só o próprio script e estilo) | a passagem para `painel/` |
 | `contratar.html` | o n8n, a BrasilAPI, o Google Analytics (com aceite); os Termos num quadro (`frame-src 'self'`) | contratação, CEP e CNPJ, medição |
 | `onboarding.html` | o n8n, o Google Analytics (sem a query) | o formulário de implantação |
 | `conectar.html` | o n8n; o QR (`data:`) | o link de conexão |
@@ -531,3 +530,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-204](../decisoes.md#dec-204) · A retomada e a pausa da equipe sem detalhe que envelhece nos cartões da página inicial, e o teste ao vivo só com a conversa (a agenda de exemplo sai do site e da resposta do 40)
 - [DEC-206](../decisoes.md#dec-206) · Política v22 (vigente em 10/11/2026, sem os 30 dias): a eliminação na hora a pedido da clínica, o contrato congelado e o envio da agenda e dos pacientes com as conversas (seção 8)
 - [DEC-210](../decisoes.md#dec-210) · GEO: os robôs pelo nome no `robots.txt` (Bytespider barrado) e as páginas de uso fora, o `lastmod` conferido, uma oferta por preço nos dados estruturados, a aba "A RXSync" nas Dúvidas, um PR por guia e sem `llms.txt`
+- [DEC-213](../decisoes.md#dec-213) · O painel antigo sai por inteiro (a página de passagem, o aviso do `?t=` e as assinaturas antigas das funções)

@@ -9,7 +9,7 @@ os moldes e o dicionário de nomes ficam no [painel-novo.md](painel-novo.md)). D
 cabeçalho `x-rxsync-origem`; a clínica é descoberta só pela sessão, na `rx_painel_token`, nunca por um dado do navegador. O link que entrava
 sem senha, com o token no endereço (`?t=`), acabou no `sql/100` (DEC-212): o token não é mais lido em lugar nenhum.
 
-**O `autoedicao.html` é só a passagem (entrega 3, 26/10/2026; sai no par 2 da #268):** leva para `/painel/` com o mesmo `#`; se vier um `?t=`, o painel mostra a entrada com o aviso "Este link não vale mais" e tira o `?t=` do endereço
+**O painel antigo saiu por inteiro (DEC-213, par 2 da #268):** a página de passagem não existe mais (quem tiver o endereço de antes guardado cai na página "não encontrada" do site, que leva a "Entrar no painel da clínica"); o `?t=` de um link de antes não é lido (a entrada abre normal, sem aviso); e as assinaturas antigas das funções, com o token, foram apagadas no `sql/101`. Continuam, porque são do painel de hoje: o endereço `/webhook/autoedicao` do workflow 24 e a coluna `token_autoedicao` (a chave interna da clínica).
 (os e-mails, os favoritos e o atalho na Tela de Início continuam abrindo; `#agenda/integracao` e `#pacientes/editar`
 chegam ao lugar novo). Os endpoints, as ações e o contrato com o servidor são os mesmos do painel antigo; esta página
 usa os nomes do painel novo desde o pente fino de 26/10/2026.
@@ -27,7 +27,6 @@ usa os nomes do painel novo desde o pente fino de 26/10/2026.
 
 ```mermaid
 flowchart LR
-  V([autoedicao.html<br/>só a passagem]) --> P
   P([/painel/]) -->|entrar, senha, sair| W29[29 /painel-entrada]
   P --> H[Hoje]
   P --> A[Agenda]
@@ -45,7 +44,7 @@ flowchart LR
 | Origem | Destino | O que passa |
 |---|---|---|
 | Abrir o painel | 24 `abrir` | Os campos editáveis, os dados só de leitura (plano, valor, contrato), os limites do plano e `recursos` (o que vale para a clínica pela `rx_recursos`, com as liberações; DEC-063). A página usa `recursos` para mostrar ou travar cada recurso do Gestão (vitrine, avisos, campos, médicos, perguntas antes de agendar, pacientes, assistente de gestão); sem `recursos`, a tela não trava nada e quem recusa é o servidor (o painel novo não olha o nome do plano). |
-| Entrada (sem sessão) | 29 | Ver a seção **Entrada** abaixo. O `reenviar` do 24 (recuperar o link por e-mail), que só o painel antigo chamava, saiu no `sql/100` (DEC-212), com a `rx_painel_reenvio` e a tabela `painel_reenvios`. |
+| Entrada (sem sessão) | 29 | Ver a seção **Entrada** abaixo. O `reenviar` do 24 (recuperar o link por e-mail), que só o painel de antes chamava, saiu no `sql/100` (DEC-212), com a `rx_painel_reenvio` e a tabela `painel_reenvios`. |
 | Resposta com `entrar: true` (12, 13, 23, 24, 32) | — | A sessão venceu: a página apaga a sessão e volta para a entrada. |
 | Hoje, Agenda, Pacientes, Resultados, Conta | 24 | As ações abaixo. |
 | Agenda › Ajustes da agenda › Integração e planilhas › Reservio | 12 | `status`, `conectar`, `configurar`, `atualizar_opcoes`, `sincronizar`, `desconectar`. |
@@ -190,7 +189,7 @@ separado, "Cancelar e excluir a conta".
 | Plano e pagamento | Pedir mudança de ciclo ou plano | `assinatura_pedido` (24) | Pedido para a equipe (Financeiro). |
 | Conta (no fim, separado; leva a Plano e pagamento, onde fica o botão que pede) | Cancelar e excluir a conta | 29 `conta_exclusao_pedir` (só o dono) | Desde o `sql/051` (DEC-114): o banco manda um link (24 horas, uma vez só) para o e-mail de entrada do dono. A confirmação é na página `conta-excluir.html` (ver **Exclusão da conta** abaixo). O `assinatura_cancelar` do 24 só responde "atualize a página" (para quem ainda tinha a página antiga aberta). |
 | Plano e pagamento | Desistir do cancelamento | `assinatura_desistir` (24) | Mensal: apaga o `cancelar_em` até a data. |
-| WhatsApp da clínica | Reconectar | 23 `qr` e `status`, com a sessão (DEC-097) | O código aparece na própria tela, só com o WhatsApp desconectado; a página confere a situação a cada poucos segundos até conectar. Pelo link antigo (sem sessão), o 23 pede para criar a senha antes. O `conexao_pedir` do 24 (link `conectar.html` novo) só vale antes do go-live (`rx_conexao_pedir`, `sql/042`). |
+| WhatsApp da clínica | Reconectar | 23 `qr` e `status`, com a sessão (DEC-097) | O código aparece na própria tela, só com o WhatsApp desconectado; a página confere a situação a cada poucos segundos até conectar. Sem sessão, o 23 pede para entrar no painel antes. O `conexao_pedir` do 24 (link `conectar.html` novo) só vale antes do go-live (`rx_conexao_pedir`, `sql/042`). |
 | WhatsApp da clínica | Testar / voltar ao WhatsApp | 23 `testar`, `whatsapp`, com o token do painel | Troca a caixa que a IA atende (teste no site ou WhatsApp). |
 | Contato e responsável técnico (Dados e contrato) | `email`, `telefone`, `numero_reserva`, `resp_tecnico_*`, `usuarios_painel`, `sistema_gestao` | `salvar` (24) | Mudar o e-mail atualiza o cliente no Asaas. |
 | Assistente de gestão (Pessoas) | `assistente_dono_ativa`, `dono_whatsapp`, `dono_pode_editar`, `briefing_horario`, `briefing_dias` | `salvar` (24) | Liga o assistente do dono e o resumo do dia (só fora do Essencial). |
@@ -205,7 +204,7 @@ separado, "Cancelar e excluir a conta".
 
 ```mermaid
 flowchart TD
-  A([/painel/<br/>ou autoedicao.html, que leva para lá]) --> S{Sessão na aba?}
+  A([/painel/]) --> S{Sessão na aba?}
   S -->|sim| P[Painel]
   S -->|não| R{Aparelho lembrado?}
   R -->|sim: retomar| P
@@ -308,7 +307,6 @@ primeira mensalidade. Teste: `scripts/cenarios/29_conta_exclusao_texto_teste.sql
   estilo, como a Central: nada de fora, só o n8n. O `verificar_site.mjs` acusa se a página não for exatamente o que a
   fonte monta, se passar de 400 KB, se guardar no navegador algo além da sessão e da lembrança, se um pedido ao n8n sair
   sem a sessão, e as regras da P12 (cores, pesos, sombras, Figtree, escuro só por escolha).
-- O `autoedicao.html` é a passagem mínima, com a CSP dele na lista do `scripts/csp.mjs`.
 - Os testes de tela (`scripts/testes_tela.mjs`, job "Testes de tela" do `conferir.yml`) rodam em todo PR do site, com
   o n8n simulado e só dados inventados, no Chrome; os do painel (`painel_*`) rodam também no motor do Safari (job
   "Testes do painel no Safari"), incluindo o `painel_p1.mjs` (as regras da P1 em 42 telas) e o `painel_csp.mjs` (nada
@@ -389,3 +387,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-206](../decisoes.md#dec-206) · Congelar, renovar e reativar; a lista sem as que saíram; o cadastro numa folha só; conversas, agenda e pacientes por e-mail
 - [DEC-209](../decisoes.md#dec-209) · O assistente de gestão muda os ajustes do painel com proposta e confirmação; o 24 valida e registra
 - [DEC-212](../decisoes.md#dec-212) · O fim do link do painel com token (`?t=`): só a sessão abre o painel
+- [DEC-213](../decisoes.md#dec-213) · O painel antigo sai por inteiro (a página de passagem, o aviso do `?t=` e as assinaturas antigas das funções)
