@@ -41,7 +41,7 @@ Peso = o que acontece se quebrar.
 | P12 | Teste grátis e fim de contrato | Os 7 dias de teste, a jornada do teste, o fim do teste ou do contrato e o envio das conversas. | clínica | dinheiro e perda de dado |
 | P13 | Central RXSync | O painel do Jean: entrada, Hoje, Clientes, Financeiro, Avisos, Análise, Segurança, Ajustes e a IA da Central. | Jean | dinheiro e dado (edita clientes) |
 | P14 | Prospecção | Busca no Google Maps, disparo, respostas com IA e medição, com os números `prospec-`. | Jean, contatos de fora | mensagem errada a terceiros e bloqueio do número |
-| P15 | Demonstrações | A demonstração por link com a marca da clínica, e o que o médico viu. | Jean, médico convidado | só incômodo (e dado do uso) |
+| P15 | Demonstrações (saiu em 13/11/2026, DEC-214) | — | — | — |
 | P16 | API Enterprise | A API para o sistema da clínica, os avisos de eventos assinados e o envio de mensagens pedido pela API. | sistema da clínica Enterprise | dado de paciente |
 | P17 | Sistema: publicação, avisos internos e falhas | Publicar SQL e workflows, cópia do n8n, avisos internos, alertas de falha, segredos e os verificadores. | Jean | tudo para sem ninguém saber |
 | P18 | E-mails | A moldura e o envio dos e-mails que saem para a clínica e para o Jean. | clínica, Jean | mensagem errada |
@@ -373,10 +373,10 @@ jornada do teste ao longo dos 7 dias com datas reais.
 - **Integrações:** Resend (código), OpenAI (IA da Central), GitHub e Evolution (coleta), Web Push.
 
 **Fronteiras:** a fila ao Asaas é executada pelo 31 (P11); os avisos vêm do 02 (P17); as abas Prospecção (P14),
-Demonstrações (P15), API (P16) e Saúde do sistema (P17) moram na Central mas são desses pacotes; encerra acessos do
+API (P16) e Saúde do sistema (P17) moram na Central mas são desses pacotes; encerra acessos do
 painel (P09).
 
-**Testes:** cenários `04_*` (192, dos quais 63 da prospecção e 19 das demonstrações), `05_*` (2), `06_*` (10),
+**Testes:** cenários `04_*` (173, dos quais 63 da prospecção), `05_*` (2), `06_*` (10),
 `04_avisos_app_notificacoes_teste.sql`, `04_clinicas_excluir_teste.sql`, `04_termos_v7_teste.sql`,
 `trava_email_teste.mjs`; na Central, `central_telas`, `central_acoes`, `central_assistente`, `central_lembrar`,
 `central_avisos_app`, `central_csp`, `painel_alcance` (parte da Central). **Sem teste:** a Central instalada no iPad e
@@ -410,27 +410,8 @@ contrata vem do P01 e do P11 (o 53 lê cadastro e pagamento); os preços vêm do
 
 ## P15 · Demonstrações
 
-**De ponta a ponta:**
-1. o Jean cria o link em Central › Demonstrações (ou a partir do lead);
-2. manda pelo WhatsApp dele;
-3. o médico abre a entrada, o app do paciente, a central, o escopo e o manual;
-4. o uso volta para a Central (visitas, telas, escopo marcado).
-
-**Peças:**
-- **Site:** `demo/clinica/` (entrada, `app/`, `central/`, `escopo/`, `manual/` e `comum/`).
-- **Central:** Demonstrações.
-- **Workflow:** 43 (Demonstração por link).
-- **Banco:** `demonstracoes`, `demonstracao_visitas`, `demonstracao_eventos`, `demonstracao_escopo`,
-  `demonstracao_envios`; funções `rx_demonstracao_*`, `rx_central_demonstracoes`.
-
-**Fronteiras:** a tela mora na Central (P13); o lead vem da prospecção (P14); a limpeza é do P19
-(`rx_demonstracao_limpar`).
-
-**Testes:** cenários `43_*` (19) e os 19 `04_dem_*`; no site, `demo_clinica_telas`, `demo_registro`. **Sem teste:** o
-envio pelo WhatsApp do Jean (é manual).
-
-**Mapa:** [marketing](marketing.md) (Demonstrações por link), [demonstracao-dados](demonstracao-dados.md),
-[site](site.md) (43).
+Saiu em 13/11/2026 (DEC-214, #266): a demonstração por link (`demo/clinica/`, a seção Demonstrações da Central, o workflow 43
+e as 5 tabelas `demonstrac*`) não existe mais. O número P15 não é reaproveitado.
 
 ## P16 · API Enterprise
 
@@ -514,7 +495,7 @@ visual novo").
 1. o titular pede e a clínica exclui o paciente (Pacientes › (o paciente));
 2. o dono pede o cancelamento e a exclusão da conta pelo link de 24 horas (`conta-excluir.html`);
 3. o dono baixa os dados da clínica (Conta › Dados e contrato › Baixar meus dados);
-4. o 03, todo dia, apaga o que passou do prazo de guarda (5 anos do cadastro, conversas, registros, demonstrações).
+4. o 03, todo dia, apaga o que passou do prazo de guarda (5 anos do cadastro, conversas, registros).
 
 **Peças:**
 - **Site:** `conta-excluir.html`.
@@ -572,7 +553,7 @@ Conferido com o banco-modelo dos cenários, a pasta `n8n/` e os arquivos do site
   - as do Face ID da Central (`rx_central_faceid_*`, `rx_central_aparelho_chave`);
   - as do app autenticador (`rx_totp_codigo`, `rx_base32`, `rx_central_totp_*`, `rx_central_recuperacao_usar`), sem
     uso desde o `sql/083`.
-- **Site:** `assets/favicon-rxsync.png.PNG` (só o app do paciente da demonstração aponta para ele) e `docs/mapa/painel.md`
+- **Site:** `docs/mapa/painel.md`
   (descreve o painel de antes do `/painel/`, mantido como registro).
 
 ## Ordem sugerida do pente fino
@@ -599,4 +580,4 @@ Do maior peso para o menor. Tamanho: pequeno (até meio dia), médio (cerca de u
 | 16 | P14 Prospecção | grande |
 | 17 | P10 Assistente de gestão | pequeno |
 | 18 | P18 E-mails | pequeno |
-| 19 | P15 Demonstrações | pequeno |
+| 19 | P15 Demonstrações | saiu (DEC-214) |

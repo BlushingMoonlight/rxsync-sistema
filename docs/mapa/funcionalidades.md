@@ -22,6 +22,8 @@ comparado com os Termos v6, a Política, o site, o mapa e as Issues.
 - **Auditoria de fluxo e design (01/11/2026; as correções no `rxsync` e aqui, DEC-187):** os itens do plano da #225 que faltavam (2.19 a 2.21, 3.66 a 3.68, 6.68), o
   Telegram que saiu (1.02, 1.05, 6.02, 6.06, 7.02, 7.03, 9.07) e os números repetidos 6.55 e 6.56 (os novos viraram 6.66 e
   6.67); ver [`docs/auditorias/2026-11-01-fluxo-e-design.md`](../auditorias/2026-11-01-fluxo-e-design.md).
+- **As demonstrações por link saíram (13/11/2026, DEC-214, #266):** 1.14 a 1.16, 6.49, 6.50, C-32 e C8 ficam riscadas,
+  sem reaproveitar o número; o formulário "Pedir demonstração" (1.05) continua.
 - **IA da Central:** o servidor entrou no PR 3 (workflow 06 e `sql/061`, DEC-145 a DEC-147) e a tela no PR 4 (`rxsync`
   #77): linhas 6.61 a 6.64.
 
@@ -45,7 +47,7 @@ Essencial (DEC-102).
 
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
-| 1.01 | Página inicial | Na ordem da P7 (26/10/2026): topo com uma chamada só ("Testar 7 dias grátis, sem cartão") e o link para a demonstração, faixa de confiança (24 h, passagem para a equipe, LGPD, só o administrativo), teste da assistente, calculadora com os números do problema, como funciona, o que ela faz, o painel da clínica (`#gestao`: o print da tela Resultados e "Ver o painel por dentro", DEC-201), segurança, planos, dúvidas, contato (desde a DEC-198, de 03/11/2026, sem "Sua equipe no controle" e com 15 Dúvidas, 19 desde a DEC-210, com a aba "A RXSync"; relatório em `docs/auditorias/2026-10-26-landing-page.md`); desde 31/10/2026 (DEC-174), a conversa ilustrativa também no celular, sem barra fixa, topo com movimento leve e o botão do chat igual ao do Chatwoot; desde 04/11/2026 (DEC-202), a conversa do topo e o print do painel numa moldura de celular (a conversa inteira no celular), o "R$" com espaço fixo e a Implantação e o rodapé dos planos mais curtos | `index.html` | visitante | — | ✅ | DEC-111, DEC-117, DEC-174, DEC-175 · #149, #225 |
+| 1.01 | Página inicial | Na ordem da P7 (26/10/2026): topo com uma chamada só ("Testar 7 dias grátis, sem cartão") e o link para pedir uma demonstração, faixa de confiança (24 h, passagem para a equipe, LGPD, só o administrativo), teste da assistente, calculadora com os números do problema, como funciona, o que ela faz, o painel da clínica (`#gestao`: o print da tela Resultados e "Ver o painel por dentro", DEC-201), segurança, planos, dúvidas, contato (desde a DEC-198, de 03/11/2026, sem "Sua equipe no controle" e com 15 Dúvidas, 19 desde a DEC-210, com a aba "A RXSync"; relatório em `docs/auditorias/2026-10-26-landing-page.md`); desde 31/10/2026 (DEC-174), a conversa ilustrativa também no celular, sem barra fixa, topo com movimento leve e o botão do chat igual ao do Chatwoot; desde 04/11/2026 (DEC-202), a conversa do topo e o print do painel numa moldura de celular (a conversa inteira no celular), o "R$" com espaço fixo e a Implantação e o rodapé dos planos mais curtos | `index.html` | visitante | — | ✅ | DEC-111, DEC-117, DEC-174, DEC-175 · #149, #225 |
 | 1.02 | Teste a assistente agora (mini teste) | Conversa de até 5 mensagens (e até 8 chamadas à IA) com uma assistente de exemplo, que marca numa agenda de mentira guardada só no servidor (o site mostra só a conversa, DEC-204); Central › Avisos (Vendas) recebe só a especialidade (o Telegram saiu, DEC-184) | `index.html` › 40 `/mini-teste-iniciar`, `/mini-teste-mensagem` · `mini_teste` | visitante | — | ✅ | DEC-042, DEC-134, DEC-135, DEC-204 |
 | 1.03 | Calculadora "Faça a conta" | Estima as consultas perdidas por mensagem sem resposta; tudo no navegador; logo depois do problema desde 26/10/2026 | `index.html#calculadora` | visitante | — | ✅ | DEC-111 |
 | 1.04 | Cartões dos planos e preços | Mostram Essencial, Gestão ("Recomendado"; primeiro no celular) e Enterprise (sob consulta) com os preços oficiais, mensal ou anual ("até 2 meses grátis"); abaixo, a comparação de 8 linhas, a lista completa de cada plano em "Ver tudo o que inclui" e a caixa "O que a implantação de R$ 999 inclui" (o que inclui e quando é cobrada, DEC-164, `rxsync` #87) | `index.html#planos`; `scripts/precos_oficiais.json` (o `verificar_site.mjs` confere) | visitante | todos | ✅ | DEC-048, DEC-117 |
@@ -58,9 +60,9 @@ Essencial (DEC-102).
 | 1.11 | Origem da prospecção (`?ref=PX-…`) | Guarda o código na aba e o leva ao cadastro; avisa o clique | `index.html`, `contratar.html` › 52 `/prospeccao-clique` | lead | — | ✅ | DEC-086, DEC-111 |
 | 1.12 | Política de Privacidade | Versão 2026-10-v19 (desde o PR C da #191; sem promessa de backup diário, DEC-151) | `privacidade.html` | todos | — | ✅ | DEC-047, DEC-125, DEC-167 · #104, #105 |
 | 1.13 | Termos de Uso (v1 a v7) | Imutáveis; a v7 vale para contrato novo; para quem já é cliente, 30 dias depois de o Jean ligar a chave `termos_v7` (ou no aceite) | `termos/2026-10-v1..v7.html` · `rx_termos_vigente` | todos | — | ✅ | DEC-047, DEC-107, DEC-113, DEC-150, DEC-151 |
-| 1.14 | Demonstração por link | App do paciente e central do médico de exemplo, com o nome e a cor da clínica, escopo e manual; a entrada, a central, o escopo e o manual no visual do Âncora (`comum/ancora.css`, entrega 5), o app do paciente como antes | `demo/clinica/#CODIGO` › 43 `/demonstracao` · `demonstracoes`, `demonstracao_*` | médico convidado | — | 🔘 (chave `demo_links`, desligada até você ligar) | DEC-125 a DEC-127 · **N-13** |
-| 1.15 | Manual, fluxogramas e tutorial da demonstração | Saem de `manual.js`; o uso vai como "escopo" | `demo/clinica/manual/`, `comum/manual.js` | médico convidado | — | ✅ (dentro da 1.14) | DEC-126 |
-| 1.16 | IA simulada da demonstração | "Personal" do paciente, assistente da central e consumo em créditos, sem IA de verdade | `demo/clinica/comum/ia.js` | médico convidado | — | ✅ (simulada) | DEC-127 |
+| 1.14 | ~~Demonstração por link~~ | Saiu no `sql/102` (DEC-214): `demo/clinica/`, o workflow 43 e as tabelas `demonstrac*` não existem mais; um link antigo cai na página "não encontrada" | — | — | — | — | DEC-214 |
+| 1.15 | ~~Manual, fluxogramas e tutorial da demonstração~~ | Saiu com a 1.14 (DEC-214) | — | — | — | — | DEC-214 |
+| 1.16 | ~~IA simulada da demonstração~~ | Saiu com a 1.14 (DEC-214) | — | — | — | — | DEC-214 |
 | 1.17 | Demonstração do Dr. André (AG Melhor Versão) | Demo do projeto Enterprise com datalog | `demo/drandrepontes/` › 42 `/demo-log`, `/demo-salvar`, `/demo-log-ver` · `demo_*` | Dr. André | — | ✅ (temporária; IP resumido, 90 dias depois do último uso, limites por aparelho) | DEC-009, DEC-050, DEC-089, DEC-090, DEC-134, DEC-135 · #106 |
 | 1.18 | Teste da assistente no site (`teste.html`) | Chat com a caixa de teste da clínica, antes ou durante o teste grátis | `teste.html?token=` › Chatwoot › 10 | clínica | todos | ✅ | — |
 | 1.19 | SEO e GEO | Título, descrição, dados estruturados (desde a DEC-210, uma oferta por preço, conferida com o `precos_oficiais.json`), `sitemap.xml` com o `lastmod` conferido, `noindex` nas páginas privadas; o `robots.txt` com os buscadores, as buscas dos assistentes de IA e os robôs de treino pelo nome (Bytespider barrado) e as páginas de uso fora; as Dúvidas com "O que é a RXSync?", "Para quem é?", "Quanto custa?" e "Como funciona?"; sem `llms.txt`. O Bing, as 8 perguntas do mês e o canal "IA" do Analytics: `docs/geo.md` | `index.html`, `sitemap.xml`, `robots.txt` | buscadores e assistentes de IA | — | 🟡 (a meta do Search Console está comentada) | DEC-117, DEC-210 · #167 (J-25) |
@@ -68,7 +70,7 @@ Essencial (DEC-102).
 | 1.21 | Promessas da página inicial com prova | Só o que o `docs/lgpd/promessas.md` comprova | `index.html#seguranca` | visitante | — | ✅ ("dados apagados 15 dias depois" vale; a Política v18 não promete mais backup nem ambiente de testes; os Termos v7 também não: sem backup diário; promessa retirada na v7) | DEC-111 · #101 (N-07), #100 |
 | 1.22 | Integração com sistema de gestão por API aberta (cartão do Gestão) | O site diz "em implantação", igual ao Anexo I | `index.html#planos` | — | Gestão | ❌ (em implantação, declarado) | DEC-117 · Anexo I, 3.1 |
 | 1.23 | Página não encontrada (404) | No visual do Âncora, com "Ir para a página inicial" e "Entrar no painel da clínica" | `404.html` | visitante | — | ✅ | DEC-156 |
-| 1.24 | Identidade e prévia de compartilhamento | Favicon de 32 e 512 px, ícone da Tela de Início de 180 px e `theme-color` branco em todas as páginas; prévia (`og:*`, `twitter:*`) com a `og-rxsync.png` nas públicas e a `previa.png` na demonstração; o `verificar_site.mjs` trava sem elas | `assets/icones/`, `assets/og-rxsync.png`, `demo/clinica/comum/previa.png` | — | — | ✅ | DEC-156 |
+| 1.24 | Identidade e prévia de compartilhamento | Favicon de 32 e 512 px, ícone da Tela de Início de 180 px e `theme-color` branco em todas as páginas; prévia (`og:*`, `twitter:*`) com a `og-rxsync.png` nas públicas; o `verificar_site.mjs` trava sem elas | `assets/icones/`, `assets/og-rxsync.png` | — | — | ✅ | DEC-156 |
 | 1.25 | Guias do site | A fonte em Markdown (`guias/_fonte/`, não publicada), o molde com as 10 peças, o montador (páginas, sitemap e o link "Guias"), o rascunho com noindex, endereço fixo e nenhum JavaScript. Lote 1 (28/10/2026): 6 guias publicados, a página Guias e o "Guias" no menu e no rodapé da página inicial; o exemplo saiu. Fontes de cada guia em `docs/front/guias-fontes.md`; lista de trabalho em `docs/front/guias.md` | `guias/` · `scripts/guias_montar.mjs` | visitante | — | ✅ (com os PRs do lote 1) | DEC-172 |
 | 1.26 | Página do anúncio e Google Analytics para o Google Ads | `/assistente-whatsapp-clinica/` (noindex, uma chamada só); Consent Mode básico; `begin_checkout`, `sign_up` (principal), `purchase`; gclid e UTMs na aba e a origem curta no cadastro; Search Console pelo arquivo HTML | `assets/consentimento.js`, `contratar.html` · 20 (`origem_campanha`) | visitante | — | ✅ | DEC-190, DEC-191 |
 | 1.27 | Página do painel | `/painel-da-clinica/` (indexada, no `sitemap.xml`; topo e rodapé dos guias, caminho Início › Painel da clínica nos dados estruturados e `scroll_depth` desde a DEC-200; link no rodapé e no menu do celular da página inicial e dos guias): o assistente de gestão com o chat que se escreve sozinho (só o texto fixo: "Confirmar", "O que mudou" e o resumo da agenda; "Conversa ilustrativa"), um dia na clínica (Hoje, Agenda, Assistente › Valores, convênios e regras, Resultados), Pacientes, Equipe e Receber dos pacientes, com prints do próprio painel e o que é do Gestão marcado; a tabela do que vem em cada plano, sem preço | `scripts/painel_prints.mjs` (prints com a "Clínica Exemplo", telefones mascarados), `contratar.html?…&origem=painel_pagina_topo` e `painel_pagina_final` · 20 (`origem_clique`) | visitante | — | ✅ | DEC-199, DEC-200 |
@@ -336,12 +338,12 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 6.47 | Chaves do motor | Busca (2), IA (2), disparo (3, só com a Política e o balanceamento); desde a DEC-211, "Ligar a campanha" liga as que faltarem junto (nível 3), e o "Para começar" da tela inicial tem as chaves das telas e o "Retomar" diz o que conferir depois de muito tempo parada | `ligar_chave` | Jean | — | ⏸️ (as três NAO) | DEC-072, DEC-083, DEC-084 |
 | 6.48 | Sinal de vida do 52 e do 53 | Cartão e "disparo parado" | `config.prosp_motor` | Jean | — | ✅ | DEC-087 |
 
-**Marketing › Demonstrações** (chaves `tela_demonstracoes`, `editar_demonstracoes`, `demo_links`)
+**~~Marketing › Demonstrações~~** (saiu no `sql/102`, DEC-214)
 
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
-| 6.49 | Lista e link | Situação, busca, uso, visitas, linha do tempo | `dem_lista`, `dem_link`, `dem_visita` | Jean | — | 🔘 (`tela_demonstracoes` desligada) | DEC-125 |
-| 6.50 | Criar (1), editar (2), desativar/reativar (1), "ver como o médico vê" (1), apagar (3) | — | `dem_*` | Jean | — | 🔘 | DEC-125 |
+| 6.49 | ~~Lista e link~~ | Saiu (DEC-214) | — | — | — | — | DEC-214 |
+| 6.50 | ~~Criar, editar, desativar, reativar, ver e apagar links~~ | Saiu (DEC-214) | — | — | — | — | DEC-214 |
 
 **Coleta e avisos que alimentam a Central**
 
@@ -366,7 +368,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 6.63 | Análise › Métricas | MRR (anual à vista ÷ 12), pagantes, ticket médio, cancelamentos, conversão de teste, dias até o go-live, "Custo de IA (Central e prospecção)" (com o total de mensagens do atendimento ao lado) e o uso da IA da Central | 04 `metricas` · `rx_central_metricas` | Jean | — | 🔘 (`tela_metricas`; Análise › Métricas, `rxsync` #77) | DEC-146 · #82 |
 | 6.64 | Ficha: pausa do painel e envios das conversas | Quando e o papel de quem pausou pelo painel (sem o e-mail); os 5 últimos envios das conversas | 04 `cliente` · `rx_central_tela_cliente` | Jean | — | ✅ (Visão geral e Histórico da ficha, `rxsync` #77) | DEC-147 (N-23) |
 | 6.65 | Visual claro da Central | Os tokens do Âncora (`assets/ancora/tokens.css`), menu lateral, trilho e barra claros, Inter até 600, "Clara ou Escura", o ícone do logo no alto, os nomes do painel (Acessos recentes, Agrupar pacientes, Perguntas antes de agendar) e singular e plural certos; `theme-color` e manifest brancos | `central/fonte/` | Jean | — | ✅ | DEC-068, DEC-156 |
-| 6.73 | A árvore da Central | **Menu lateral:** Operação, Vendas, Análise e Sistema. **iPad em pé:** Hoje, Clientes, Prospecção, Demonstrações, Avisos, Financeiro e Mais. **Celular:** Hoje, Clientes, Prospecção, Avisos e Mais. Mais em 3 grupos | `central/fonte/03_casca.js` (`SECOES`, `TRILHO`, `BARRA`) | Jean | — | ✅ | DEC-191 |
+| 6.73 | A árvore da Central | **Menu lateral:** Operação, Vendas, Análise e Sistema. **iPad em pé:** Hoje, Clientes, Prospecção, Avisos, Financeiro e Mais. **Celular:** Hoje, Clientes, Prospecção, Avisos e Mais. Mais em 3 grupos | `central/fonte/03_casca.js` (`SECOES`, `TRILHO`, `BARRA`) | Jean | — | ✅ | DEC-191 |
 | 6.74 | Congelar, renovar e reativar a clínica (3; renovar 2) | **Clientes › (a clínica) › Ações, "Congelar"**: sem cobrança (a assinatura sai do Asaas), painel fechado, assistente e rotinas paradas, WhatsApp desconectado; os dados ficam. 90 dias, renovável, com aviso em Clientes. "Reativar" recria a assinatura com o vencimento escolhido (o antigo mais os dias congelados) | `cliente_congelar`, `cliente_congelar_renovar`, `cliente_descongelar` · 31 | Jean | — | ✅ | DEC-206 |
 | 6.75 | A lista de clínicas sem as que saíram | "Todas" sem as canceladas e excluídas (filtro próprio); pausadas e congeladas com selo; filtro "Congeladas" | `clientes` (`saiu`) | Jean | — | ✅ | DEC-206 |
 | 6.68 | Instalar a Central | **Hoje, no fim, só no navegador:** "Instale a Central", com o passo a passo e "Agora não" por 30 dias neste aparelho (auditoria de 01/11/2026); o mesmo passo a passo em Mais › Segurança (bloco Notificações neste aparelho) | `central/fonte/11_app.js`, `central/sw.js` | Jean | — | ✅ | DEC-181 |
@@ -395,7 +397,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 | 7.06 | 10 a 14 Atendimento | Seção 4 e 5 | — | — | — | ✅ | — |
 | 7.07 | 20 a 29 Clientes | Seções 2, 3 e 8 | — | — | — | ✅ | — |
 | 7.08 | 30 a 32 Financeiro | Seções 2 e 4 | — | — | — | 🟡 (sandbox) | #66 |
-| 7.09 | 40 a 43 Site | Seção 1 | — | — | — | ✅ | — |
+| 7.09 | 40 a 42 Site | Seção 1 | — | — | — | ✅ | — |
 | 7.10 | 50 Busca de leads | SerpAPI, uma página por rodada, a cada 30 s; só saúde (sem salões, lista fixa); segue enquanto a SerpAPI tiver mais páginas (até 6) e o fixo pode entrar para conferir no WhatsApp (até 15 por número por dia; `sql/085`, DEC-189) | relógio · `rx_prosp_busca_*` | rotina | — | ⏸️ (sem `prosp_busca`, devolve vazio) | DEC-124, DEC-133 |
 | 7.11 | 51 Disparo | Uma mensagem por número por rodada; um envio por vez por lead (o incerto não se repete); só saúde | relógio (2 min) · `rx_prosp_lote` | rotina | — | ⏸️ (`prosp_disparo` NAO) | DEC-081, DEC-132, DEC-133 |
 | 7.12 | 52 Respostas e IA | Webhook da Evolution, SAIR (palavra solta ou frase; também depois do prazo), IA (descartada depois do SAIR), clique, simulador | `/prospeccao-whatsapp`, `/prospeccao-clique` | rotina | — | ⏸️ (`prosp_ia` NAO; só o SAIR) | DEC-075, DEC-096, DEC-132 |
@@ -483,7 +485,7 @@ flowchart LR
   end
   P([Paciente]) --> WA[WhatsApp] --> EVO[Evolution] <--> CW[Chatwoot]
   CW -- "/chatwoot (HMAC no banco)" --> N10[10 IA]
-  SITE -- "/mini-teste-*, /formulario-site,<br/>/cadastro, /cobrar-agora, /link-pagamento,<br/>/onboarding, /conectar, /demonstracao<br/>(cabeçalho de origem; token no link)" --> N8N{{n8n}}
+  SITE -- "/mini-teste-*, /formulario-site,<br/>/cadastro, /cobrar-agora, /link-pagamento,<br/>/onboarding, /conectar<br/>(cabeçalho de origem; token no link)" --> N8N{{n8n}}
   PAI -- "/painel-entrada, /autoedicao, /assistente-dono,<br/>/integracao-agenda, /pagamento-clinica, /conectar<br/>(sessão x-rxsync-painel)" --> N8N
   CEN -- "/central (sessão x-rxsync-sessao)" --> N04[04 Central]
   N04 --> N52[52] & N53[53] & N54[54]
@@ -544,8 +546,8 @@ flowchart LR
 | C-29 | 13 | OpenAI | API | "OpenAI account" | 🟥 agenda, pacientes lidos | aviso Alertas |
 | C-30 | 12 | Reservio | API | token cifrado no banco | 🟥 nome, telefone, horário | integração "erro" + Alertas |
 | C-31 | `conta-excluir.html` | 29 | `/painel-entrada` | link de 24 h (só o SHA-256 no banco) | 🟨 IP, navegador | conta como tentativa errada |
-| C-32 | Médico convidado | 43 | `/demonstracao` | código do link (16 letras) + origem | 🟨 aparelho, IP resumido; o que escreveu nos chats | `indisponivel`; 1 alerta por hora |
-| C-33 | 43, 41, 20… | 02 | `/notificar` | headerAuth (chave da Evolution, #94) | 🟧 clínica (sem paciente nem mini teste desde o `sql/059`, DEC-134) | bot reserva; se os dois falham, a Central registra "aviso_perdido" (DEC-134) |
+| C-32 | ~~Médico convidado~~ | ~~43~~ | ~~`/demonstracao`~~ | saiu com a demonstração por link (DEC-214) | — | — |
+| C-33 | 41, 20… | 02 | `/notificar` | headerAuth (chave da Evolution, #94) | 🟧 clínica (sem paciente nem mini teste desde o `sql/059`, DEC-134) | bot reserva; se os dois falham, a Central registra "aviso_perdido" (DEC-134) |
 | C-34 | Qualquer falha | 01 | gatilho de erro | n8n | ⬜ workflow, nó e o tipo do erro (a mensagem só do "Parar com erro", com e-mails e números mascarados) | bot reserva, e-mail |
 | C-35 | Central | 04 | `/central` | sessão `x-rxsync-sessao` (senha + código ou aparelho lembrado) + nível no banco | 🟧 dados de clientes; 🟨 IP | "o banco não respondeu" + Central › Avisos |
 | C-36 | ~~04~~ | ~~Telegram~~ | — | — | — | saiu no PR 8 da #225: o código vai ao e-mail de cadastro (DEC-186) e o aviso de entrada vai a Avisos (DEC-184) |
@@ -614,7 +616,7 @@ Comparei o catálogo com os Termos v6, a Política v18, o site, o mapa e as Issu
 | C5 | ~~`/chatwoot` ainda em `observar`~~ | `recusar` desde 24/10/2026 (J-02b); conferir em 25/10 que as clínicas seguem atendidas (J-02c) | #167 (J-02b, J-02c) | feito |
 | C6 | ~~Painel pelo link de antes, com `?t=`~~ | feito no `sql/100` (DEC-212) e no `sql/101` (DEC-213): só a sessão abre o painel, e a página do painel antigo saiu | #268 | feito |
 | C7 | ~~`/link-pagamento` (30) com CORS `*`~~ (só o site desde o PR 1 de 22/10, DEC-139) | os outros webhooks do site aceitam só `rxsync.com.br`; este aceita qualquer origem. Precisa do `cliente_id` (sequencial) e do e-mail, então o risco é baixo | **N-15** (#160) | P4 |
-| C8 | `/demonstracao` (43) | quem tem o link grava uso | DEC-125 (risco aceito) | — |
+| C8 | ~~`/demonstracao` (43)~~ | saiu com a demonstração por link | DEC-214 | — |
 | C9 | `/formulario-avx` | sem limite por hora | DEC-128 (risco aceito), #180 (ideia para depois, fechada) | P4 |
 | C10 | Lembrança da Central no mesmo endereço do Analytics | um script das páginas públicas leria a lembrança | DEC-109 (risco aceito) | — |
 
@@ -650,7 +652,7 @@ Comparei o catálogo com os Termos v6, a Política v18, o site, o mapa e as Issu
 |---|---|---|---|---|---|
 | **N-11** (#183, corrigido em 22/10/2026) | **P2** | Termos v6, Anexo I item 1 × painel | Os Termos dizem que o painel serve para "suspensão do Assistente Virtual". O painel não tem botão de pausar (o Porteiro do 24 não tem ação para isso; o `ativo` só muda pela Central, pelo 25 e pelo 31). A pausa a pedido (8.4) existe só na Central, com a chave `editar_situacao` desligada | 24 "Porteiro" (lista de 51 ações); o painel da época sem "pausar"; `situacao_pausar` (`sql/029`) | #183 (dono e equipe pausam e retomam, com registro de quem fez) |
 | **N-12** (corrigido em 22/10/2026) | P3 | Política v17, seção 8 × Chatwoot da RXSync | "Conversas do chat do site: pelo tempo necessário para responder; depois apagamos ou anonimizamos". Nenhuma rotina apaga as conversas do widget | 03 não toca no Chatwoot; nenhuma chamada de apagar conversa da caixa do site | #158 (prazo de 180 dias na v18; o 03 apaga) |
-| **N-13** | P4 | Política v17, seções 3, 3.2 e 8 | Cita o recado do "Quero conversar", que saiu da demonstração | `demonstracao-dados.md`, ponto de atenção "Política" | #158 (texto da v18) |
+| ~~**N-13**~~ | P4 | ~~Política v17, seções 3, 3.2 e 8~~ | Resolvido: a demonstração por link saiu da Política na v23 (DEC-214) | — | — |
 | **N-14** (corrigido em 22/10/2026) | P4 | `painel_registro` | Quem entrou no painel e o que fez está guardado, mas ninguém vê: nem o dono (tela "Acessos recentes") nem a Central | `painel.md`, "Registro das ações" | #184 |
 | **N-15** (corrigido em 22/10/2026) | P4 | 30 "Link de pagamento" | CORS `allowedOrigins: "*"`; todos os outros webhooks do site aceitam só `rxsync.com.br` | nó "Link de pagamento" | #160 |
 | **N-16** | P4 | `docs/api.md`, `jornadas.md` (13) | Mandam criar a chave da API e o destino dos avisos pelo Adminer; a Central faz isso desde o `sql/029` | Porteiro do 04 (`chave_api_criar`, `aviso_destino_definir`) | corrigido no PR de 22/10 |

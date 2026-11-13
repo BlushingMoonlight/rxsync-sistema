@@ -94,12 +94,11 @@ flowchart LR
 | [Banco](banco.md) | As tabelas e as funções do Postgres, quem lê e quem grava cada uma, as ligações entre elas e os prazos de guarda. | pronto |
 | [Sistema](sistema.md) | Workflows 00 a 05: publicação do SQL, alertas de falha, avisos no Telegram e limpeza diária. | pronto |
 | [Central](central.md) | Central RXSync (workflows 04, 05 e 06): entrada com dois fatores, telas, ações, a IA da Central, níveis de confirmação, chaves de ligar e desligar, tipos de aviso e prazos. | pronto |
-| [Central: sistema de design](central-design.md) | Seções, navegação, tokens, componentes, interação e acessibilidade da Central redesenhada (DEC-068). | no ar; as telas que entraram depois (Métricas, o assistente ao lado, Demonstrações, Acessos recentes) e o visual claro (entrega 5, DEC-156) estão na página |
+| [Central: sistema de design](central-design.md) | Seções, navegação, tokens, componentes, interação e acessibilidade da Central redesenhada (DEC-068). | no ar; as telas que entraram depois (Métricas, o assistente ao lado, Acessos recentes) e o visual claro (entrega 5, DEC-156) estão na página |
 | [Atendimento](atendimento.md) | Workflows 10 a 14: a assistente no WhatsApp, lembretes, fila de espera, pesquisa, agenda externa, assistente do dono e relacionamento. | pronto |
 | [Clientes](clientes.md) | Workflows 20 a 29: cadastro, onboarding, conexão e go-live, painel, teste grátis, API, avisos de eventos, envio de mensagens e a entrada do painel. | pronto |
 | [Financeiro](financeiro.md) | Workflows 30 e 31: cobrança no Asaas e gestão diária dos assinantes. Workflow 32: o Asaas da clínica (pagamento das consultas). | pronto |
 | [Site](site.md) | As páginas públicas do site, o que cada uma chama, e os workflows 40 a 42. | pronto |
-| [Demonstração: matriz de dados](demonstracao-dados.md) | Cada informação da demonstração por link: quem registra, onde aparece, quando, por quê e o que acontece do outro lado (app ↔ central). | pronto |
 | [Marketing](marketing.md) | Prospecção ativa (workflows 50 a 54): números de WhatsApp na Central, Campanha › Conjunto › Anúncio, busca, disparo com sorteio do anúncio, respostas e IA, medição, travas, ações e níveis, prazos. | Workflows 50 a 54 ligados (DEC-084), chaves da busca, da IA e do disparo desligadas; Política v10 publicada e travas no banco (`sql/034` e `sql/035`) |
 | [Painel](painel.md) | Cada tela e cada ação do painel de autoedição e o endpoint que ela chama. | pronto |
 | [Jornadas](jornadas.md) | As jornadas de ponta a ponta: do paciente à resposta, agenda, lembretes, contratação, cobrança, aceite, pacientes, assistentes. | pronto |
@@ -110,10 +109,10 @@ flowchart LR
 
 | O quê | Quantos | Observação |
 |---|---|---|
-| Workflows no n8n | 34 | 33 da RXSync (00 a 06, 10 a 14, 20 a 29, 30 a 32, 40, 41, 43 e 50 a 54) e 1 que existe só por um projeto Enterprise (o 42; ver Pontos de atenção). |
-| Tabelas no Postgres | 109 | 104 da RXSync (lista no `CLAUDE.md` e no [banco](banco.md), seção 8) e 5 temporárias de um projeto Enterprise (`demo_*`). |
+| Workflows no n8n | 33 | 32 da RXSync (00 a 06, 10 a 14, 20 a 29, 30 a 32, 40, 41 e 50 a 54) e 1 que existe só por um projeto Enterprise (o 42; ver Pontos de atenção). |
+| Tabelas no Postgres | 104 | 99 da RXSync (lista no `CLAUDE.md` e no [banco](banco.md), seção 8) e 5 temporárias de um projeto Enterprise (`demo_*`). |
 | Funções no Postgres | 405 | Contadas no banco-modelo dos cenários com o `sql/062` (fora as 22 do `pgcrypto`); algumas estão sem uso e marcadas assim no [banco](banco.md) (`rx_planilha_*`, Face ID da Central). Lista das principais no [banco](banco.md), seção 9. |
-| Páginas do site | 18 | 10 páginas (`index`, `contratar`, `teste`, `onboarding`, `conectar`, `autoedicao` (passagem para o painel), `painel/` (o painel da clínica, DEC-156), `conta-excluir`, `central/` (Central RXSync) e `privacidade`), a página `404.html` e as 7 versões de `termos/` (v1 a v7; a v7 vale desde 24/10/2026, DEC-150). Mais a pasta `demo/`: a demonstração por link (`demo/clinica/`, DEC-125) e a de um projeto Enterprise. Todas no visual do Âncora desde as entregas 2 a 4 do novo front (DEC-156); a Central e a demonstração entram na entrega 5. |
+| Páginas do site | 18 | 10 páginas (`index`, `contratar`, `teste`, `onboarding`, `conectar`, `autoedicao` (passagem para o painel), `painel/` (o painel da clínica, DEC-156), `conta-excluir`, `central/` (Central RXSync) e `privacidade`), a página `404.html` e as 7 versões de `termos/` (v1 a v7; a v7 vale desde 24/10/2026, DEC-150). Mais a pasta `demo/`, com a demonstração de um projeto Enterprise (a demonstração por link saiu na DEC-214). Todas no visual do Âncora desde as entregas 2 a 4 do novo front (DEC-156); a Central entrou na entrega 5. |
 | Serviços externos | 13 | Evolution API, Chatwoot, OpenAI, Resend, Asaas (RXSync e o das clínicas), Reservio, Telegram, GitHub, Google Analytics, BrasilAPI, SerpAPI, sslip.io (nome do n8n) e Hostinger (servidores). Detalhe em [funcionalidades](funcionalidades.md#9-integrações-externas). |
 
 ## Pontos de atenção

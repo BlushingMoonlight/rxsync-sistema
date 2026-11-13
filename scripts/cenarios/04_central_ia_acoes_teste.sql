@@ -12,7 +12,7 @@ BEGIN IF NOT COALESCE(p, false) THEN RAISE EXCEPTION 'ERRO: %', p_msg; END IF; R
 SELECT pg_temp.ok(NOT (rx_central_ia_acoes() && ARRAY['cliente_excluir', 'cliente_excluir_lote', 'cliente_marcar_teste',
                                                         'cliente_editar_login', 'cliente_editar_modalidade']),
   'as 5 ações da DEC-190 ficam fora da lista do assistente');
-SELECT pg_temp.ok(rx_central_ia_acoes() @> ARRAY['cliente_editar_assistente', 'situacao_pausar', 'dem_criar', 'ligar_chave'],
+SELECT pg_temp.ok(rx_central_ia_acoes() @> ARRAY['cliente_editar_assistente', 'situacao_pausar', 'prosp_lead_marcar', 'ligar_chave'],
   'as outras ações continuam na lista');
 SELECT pg_temp.ok(NOT (rx_central_ia_ferramentas()::text LIKE '%cliente_excluir%'), 'a lista que a OpenAI recebe não traz as ações de excluir');
 

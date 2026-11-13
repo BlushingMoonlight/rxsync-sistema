@@ -29,9 +29,8 @@ Os pontos jurídicos, decididos sem advogado em 26/10/2026 (DEC-167; rever com u
 Prospecção ativa (DEC-072 e DEC-083): teste de balanceamento concluído e assinado em 15/10/2026
 ([prospeccao-balanceamento.md](prospeccao-balanceamento.md); revisão jurídica: não feita) e a Política v10 publicada
 ([politica-v10-rascunho.md](politica-v10-rascunho.md), com o que mudou na revisão).
-Demonstração por link (DEC-125): teste de balanceamento do legítimo interesse aprovado no Merge do `sql/057`
-([demonstracao-balanceamento.md](demonstracao-balanceamento.md); revisão jurídica: não feita) e a Política v17 publicada;
-os links abrem quando o Jean ligar a `demo_links` pela Central.
+Demonstração por link: saiu em 13/11/2026 (DEC-214), com o teste de balanceamento dela; a Política v23 não a descreve
+mais.
 
 ## Onde o código foge do que foi publicado
 

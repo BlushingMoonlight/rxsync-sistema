@@ -20,8 +20,6 @@ com números exclusivos de prospecção e uma IA responde e leva ao teste gráti
   Evolution ou a OpenAI sozinho (só a confirmação do SAIR a quem já recebeu mensagem, DEC-073). Desde o `sql/034`,
   `prosp_politica_v10` e `prosp_balanceamento` estão SIM (DEC-083): o disparo só depende do Jean ligar `prosp_disparo`
   na Central (nível 3) e do motor vivo (o 52 e o 53 rodando, DEC-087).
-- **Demonstrações por link (DEC-125, `sql/056`):** também ficam em Marketing na Central (aba Demonstrações), mas o
-  workflow é o **43** (área do site); ver [Demonstrações por link](#demonstrações-por-link-dec-125) e [site](site.md#43-demonstração-por-link).
 - **Regra de ouro:** o banco decide, o n8n executa. Travas, tetos, janelas e "não contatar" ficam em funções fixas do
   banco (`rx_prosp_*`); nenhum workflow lê uma tabela `prosp_*` inteira (o `verificar.mjs` confere).
 
@@ -150,7 +148,7 @@ flowchart LR
   sempre. O modelo "Médicos" da Central vem com "conferir".
 
 Situação de cada contato num público (`rx_prosp_contato_situacao`, nesta ordem): bloqueado para sempre ("não contatar",
-cliente, demonstração, órgão público), tirado, em conjunto (já é lead), abordado (há menos de 60 dias), disponível.
+cliente, quem pediu demonstração, órgão público), tirado, em conjunto (já é lead), abordado (há menos de 60 dias), disponível.
 
 **Migração (`rx_prosp_migrar_publicos`, roda no fim do `sql/036`):** cada conjunto com busca ganha o público
 "<nome> (busca)" e uma versão nova sem a busca; os leads que nunca receberam mensagem viram contatos com a mesma data e
@@ -210,8 +208,8 @@ Prospecção (molde A) .......... o estado numa linha ("Ligada", "Parada desde�
 │                                 no fim, "Apagar o rascunho" e "Encerrar"
 ├─ Leads (molde B) .............. as visões "Lista" e "Conversas" (abas do mesmo conteúdo); na Lista, a situação e a
 │                                 busca, e no fim um "Avançado" fechado com os filtros por conjunto e por público e o
-│                                 "Exportar CSV"; o lead (molde C): a conversa, o funil, "Assumir"/"Devolver", "Criar
-│                                 demonstração", "Marcar" e, no fim, "Não contatar"
+│                                 "Exportar CSV"; o lead (molde C): a conversa, o funil, "Assumir"/"Devolver",
+│                                 "Marcar" e, no fim, "Não contatar"
 ├─ Números (molde B) ............ os números prospec-, o código (folha) e, no fim, as 4 regras de segurança fixas,
 │                                 só para leitura
 ├─ Prompt da IA (molde E) ....... o texto da campanha, "Salvar a versão nova" (exceção registrada na DEC-211),
@@ -306,40 +304,6 @@ Todas pela `rx_central`. Chaves: telas → `tela_prospeccao`; números → `edit
 | "Não contatar" | permanente (só o resumo HMAC) | — |
 
 Os prazos do lead e da conversa entram na Política v10 e no teste de balanceamento (DEC-072, DEC-076).
-
-## Demonstrações por link (DEC-125)
-
-Na Central › Demonstrações, o Jean cria um link por clínica (`rxsync.com.br/demo/clinica/#CODIGO`), manda
-pelo WhatsApp dele e acompanha o uso. O site chama o workflow 43 ([site](site.md#43-demonstração-por-link)); a Central, o
-04 (`rx_central` → `rx_central_demonstracoes`). Pode ser ligado a um lead da prospecção pelo código PX- (só o código; o
-telefone do lead nunca vai para a demonstração). A página da aba: `rxsync` #68 (`central/fonte/09_demonstracoes.js`; lista, novo link, um link com o uso e a linha do tempo de cada visita).
-
-```mermaid
-flowchart LR
-  C([Central › Demonstrações]) -->|dem_*| Q[04: rx_central<br/>nível e chaves]
-  Q --> F[rx_central_demonstracoes]
-  F --> D[(demonstracoes)]
-  J([Jean]) -->|link no WhatsApp dele| M([Médico])
-  M -->|abre| S[43: rx_demonstracao_site]
-  S --> U[(visitas, eventos,<br/>escopo, envios)]
-  S -->|clínica e DEM-N| TG[02 Vendas]
-  U --> F
-```
-
-| Ação | Chave | Nível | O que faz |
-|---|---|---|---|
-| `dem_lista` | `tela_demonstracoes` | leitura | Links com a situação (nunca abriu, abriu, ativo hoje, desativado, vencido), busca por clínica, médico, cidade ou PX- e as contagens por filtro; 50 por página. Sem o código e a anotação. |
-| `dem_link` | `tela_demonstracoes` | leitura | O link inteiro: endereço, mensagem do WhatsApp (a do Jean ou a pronta), anotação e o uso: tempo total, aparelhos por tipo, telas (vezes e segundos), toques, perguntas nos chats, escopo marcado, envios (30 últimos) e visitas (100 últimas, com os 6 primeiros caracteres do código do aparelho). |
-| `dem_visita` | `tela_demonstracoes` | leitura | Os eventos de uma visita, em ordem. |
-| `dem_criar` | `editar_demonstracoes` | 1 | Clínica, Dr./Dra., médico, especialidade e cor (obrigatórios); cidade, anotação, mensagem e PX- (opcionais); validade em dias (padrão 60, até 365). Devolve o endereço e a mensagem. |
-| `dem_editar` | `editar_demonstracoes` | 2 | Muda o que vier (a validade em data, hoje ou depois); o registro guarda o antes e o depois. |
-| `dem_desativar`, `dem_reativar` | `editar_demonstracoes` | 1 | Desativado: o link mostra "não está mais ativo". Vencido não reativa sem mudar a validade. |
-| `dem_ver` | `editar_demonstracoes` | 1 | "Ver como o médico vê": o endereço com `&ver=` e um código de 15 minutos (guardado só o SHA-256); abre sem registrar nada e sem avisar. |
-| `dem_apagar` | `editar_demonstracoes` | 3 (nome da clínica do link) | Apaga o link e todo o uso dele. |
-
-Telas, chaves e prazos: [central](central.md) (chaves `tela_demonstracoes`, `editar_demonstracoes`, `demo_links` e
-`demo_politica_v17`) e [site](site.md#43-demonstração-por-link). Teste de balanceamento:
-[docs/lgpd/demonstracao-balanceamento.md](../lgpd/demonstracao-balanceamento.md) (aprovado no Merge do `sql/057`).
 
 ## Pontos de atenção
 
@@ -458,7 +422,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-098](../decisoes.md#dec-098) · Revisar conversas e "Sugerir melhorias" da prospecção, com a chave travada até o balanceamento assinado
 - [DEC-124](../decisoes.md#dec-124) · Busca de leads a cada 30 segundos, uma rodada por vez e no máximo 1 alerta por hora com o banco fora
 - [DEC-110](../decisoes.md#dec-110) · Prompt da prospecção com a implantação de R$ 999 e a regra do teste grátis
-- [DEC-125](../decisoes.md#dec-125) · Demonstração por link: uma demonstração genérica com o nome da clínica, o uso registrado e o Telegram com a clínica
+- [DEC-125](../decisoes.md#dec-125) · Demonstração por link (substituída pela DEC-214)
 - [DEC-132](../decisoes.md#dec-132) · Prospecção: o SAIR que sempre vale, um envio por vez, a IA que não responde depois do SAIR e a classificação sem inventar
 - [DEC-133](../decisoes.md#dec-133) · Prospecção só na saúde (sem salões)
 - [DEC-147](../decisoes.md#dec-147) · Ficha da clínica: a pausa feita pelo painel e os envios das conversas; "fora da saúde" no filtro e no lote dos públicos
@@ -468,3 +432,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-189](../decisoes.md#dec-189) · Busca de públicos: paginação pela SerpAPI, telefone fixo conferido no WhatsApp (até 15 por número por dia) e o modelo "Médicos"
 - [DEC-211](../decisoes.md#dec-211) · A prospecção mais simples: sem o aprovar, os créditos da campanha e por busca, o "Sugerir melhorias" e a página Buscas
 - [DEC-191](../decisoes.md#dec-191) · A Prospecção na Central: as abas na ordem do trabalho, "Para começar" com os interruptores, "Buscar de novo" no topo do público, "por que caiu" nas buscas, "Criar demonstração" no lead e "Ligar os links" em Demonstrações
+- [DEC-214](../decisoes.md#dec-214) · As demonstrações por link saem: o botão "Criar demonstração" do lead e a seção da Central (`sql/102`)

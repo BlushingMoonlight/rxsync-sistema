@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-214**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-215**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -197,9 +197,9 @@ correspondente.
 | [DEC-098](#dec-098) | Revisar conversas e "Sugerir melhorias" da prospecção, com a chave travada até o balanceamento assinado | vigente (em parte: DEC-211) | — |
 | [DEC-110](#dec-110) | Prompt da prospecção com a implantação de R$ 999 e a regra do teste grátis | vigente | — |
 | [DEC-124](#dec-124) | Busca de leads a cada 30 segundos, uma rodada por vez e no máximo 1 alerta por hora com o banco fora | vigente | — |
-| [DEC-125](#dec-125) | Demonstração por link: uma demonstração genérica com o nome da clínica, o uso registrado e o Telegram com a clínica | vigente (visual pela DEC-156) | — |
-| [DEC-126](#dec-126) | Demonstração: manual, fluxogramas e tutorial saem de uma fonte só (`manual.js`); o uso do manual vai como "escopo" | vigente | — |
-| [DEC-127](#dec-127) | Demonstração: IA do paciente, IA da central e consumo de IA, simulados e com as regras fixas | vigente | — |
+| [DEC-125](#dec-125) | Demonstração por link: uma demonstração genérica com o nome da clínica, o uso registrado e o Telegram com a clínica | substituída por DEC-214 | — |
+| [DEC-126](#dec-126) | Demonstração: manual, fluxogramas e tutorial saem de uma fonte só (`manual.js`); o uso do manual vai como "escopo" | substituída por DEC-214 | — |
+| [DEC-127](#dec-127) | Demonstração: IA do paciente, IA da central e consumo de IA, simulados e com as regras fixas | substituída por DEC-214 | — |
 | [DEC-128](#dec-128) | Formulário do site da AVX pelo workflow 41: só no Telegram (categoria avx), com os dados, fora do banco e da Central | vigente | — |
 | [DEC-131](#dec-131) | Fim do contrato: o painel abre nos 15 dias só para baixar e sair, e as conversas vão por e-mail a pedido | vigente | #67 |
 | [DEC-132](#dec-132) | Prospecção: o SAIR que sempre vale, um envio por vez, a IA que não responde depois do SAIR e a classificação sem inventar | vigente | — |
@@ -251,6 +251,7 @@ correspondente.
 | [DEC-211](#dec-211) | A prospecção mais simples: sai o que não funciona, o raro sai da tela e fica no banco, um prompt por campanha, a campanha em 5 passos com "Ligar a campanha" e a Prospecção sem abas, com "Retomar" | vigente | — |
 | [DEC-212](#dec-212) | O fim do link do painel com token (`?t=`): só a sessão abre o painel; saem a chave `painel_link_antigo`, o `reenviar` do 24, o `senha_pedir_link` e a `rx_email_painel_novo`; as ações da Central passam a "Reenviar o endereço do painel" e "Encerrar todos os acessos" | vigente | J-23 |
 | [DEC-213](#dec-213) | O painel antigo sai por inteiro: a página `autoedicao.html`, o aviso do `?t=` e as assinaturas antigas das funções (`sql/101`) | vigente | J-23 |
+| [DEC-214](#dec-214) | As demonstrações por link saem do sistema inteiro (`demo/clinica/`, Central › Demonstrações, workflow 43 e `sql/102`); o formulário "Pedir demonstração" e a demonstração do Dr. André ficam | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -2973,7 +2974,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   WhatsApp; prévia do WhatsApp com o nome da clínica (o site é estático e não monta a prévia por link); o nome do médico
   no Telegram; botão "Chamar no WhatsApp agora" na demonstração; logo da clínica; consentimento como base legal (o
   médico ainda não é cliente e a demonstração não depende dele aceitar nada).
-- **Situação:** vigente. A entrada, a central da demo, o escopo e o manual passaram ao visual do Âncora pela DEC-156 (entrega 5); o app do paciente não mudou. Banco e workflows no `sql/056` (workflow 43, #171); a aba da Central no `rxsync` #68; a demonstração
+- **Situação:** substituída por DEC-214 (13/11/2026: as demonstrações por link saíram). Antes: vigente. A entrada, a central da demo, o escopo e o manual passaram ao visual do Âncora pela DEC-156 (entrega 5); o app do paciente não mudou. Banco e workflows no `sql/056` (workflow 43, #171); a aba da Central no `rxsync` #68; a demonstração
   (`demo/clinica/`) e a Política v17 no `rxsync` #69; a `demo_politica_v17` liga no `sql/057`, depois da v17 no ar. A
   `demo_links` continua desligada até o Jean ligar pela Central (nível 2).
 - **Código antigo:** —
@@ -3000,7 +3001,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   um do outro. Separar o manual no servidor exigiria um SQL novo só para o registro de uso.
 - **Descartado:** biblioteca de diagramas (peso e CDN); guardar o "já viu" no navegador (a Política v17 lista o que fica
   no aparelho); uma página nova no servidor para o manual.
-- **Situação:** vigente. No `rxsync` #73; o mapa neste PR.
+- **Situação:** substituída por DEC-214 (as demonstrações por link saíram). No `rxsync` #73; o mapa neste PR.
 - **Código antigo:** —
 - **Origem:** pedido do Jean em 21/10/2026 ("Próxima fase da demo", PR 1).
 - **Mapa:** [site](mapa/site.md), [demonstração: dados](mapa/demonstracao-dados.md)
@@ -3034,7 +3035,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   os nomes, o visual nem os valores.
 - **Descartado:** chamar uma IA de verdade (custo, dados e "nada novo ao servidor"); mostrar valores em reais; logo,
   marca ou número de WhatsApp.
-- **Situação:** vigente. No `rxsync` #74; o mapa neste PR.
+- **Situação:** substituída por DEC-214 (as demonstrações por link saíram). No `rxsync` #74; o mapa neste PR.
 - **Código antigo:** —
 - **Origem:** pedido do Jean em 21/10/2026 ("Próxima fase da demo", PR 2).
 - **Mapa:** [site](mapa/site.md), [demonstração: dados](mapa/demonstracao-dados.md)
@@ -5375,6 +5376,39 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** J-23 (#167); #139.
 - **Origem:** #268 (plano do par 2, aprovado pelo Jean em 12/11/2026).
 - **Mapa:** [painel](mapa/painel.md), [painel-novo](mapa/painel-novo.md), [site](mapa/site.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
+
+---
+
+### DEC-214
+**As demonstrações por link saem do sistema inteiro**
+- **Data:** 13/11/2026.
+- **Decisão (`sql/102`; `rxsync`; #266):**
+  - **o site:** sai a pasta `demo/clinica/` (a entrada, o app, a central de exemplo, o escopo e o manual), com os testes
+    dela (`demo_clinica_telas.mjs` e `demo_tema.mjs`), as conferências no `verificar_site.mjs` e o ícone antigo
+    `favicon-rxsync.png.PNG`, que só o app dela usava. Um link antigo cai na página "não encontrada";
+  - **a Central:** sai a seção Demonstrações (menu, trilho do iPad em pé, ficha e "Novo link"), o botão "Criar
+    demonstração" do lead da prospecção, os 3 tipos de aviso, os nomes do registro e o grupo "Demonstrações" dos Ajustes
+    da Central;
+  - **o banco (`sql/102`):** as funções da Central são copiadas sem as ações `dem_*`, a chave `demo_links` e a leitura
+    `dem_lista` do assistente; a `rx_central_limpar` sem a `rx_demonstracao_limpar`; saem as 10 funções próprias e as 5
+    tabelas, as 4 chaves, as linhas `43_codigo`, os avisos, as ações `dem_*` do registro e as propostas `dem_*` do
+    assistente. **Nada foi guardado** (decisão do Jean, 13/11/2026);
+  - **o n8n:** sai o workflow 43 (o arquivo e, depois do "Publicar", o workflow no n8n); o 02 perde os 3 tipos de aviso; o
+    04 perde as 9 ações no Porteiro; o 06 recebe os lugares sem "Demonstrações" (`ia_listas.mjs --gravar`);
+  - **a Política de Privacidade v23:** sai a demonstração por link (seções 3, 3.2, 8 e 9);
+  - **a ordem do Merge:** o site primeiro e o sistema depois, ao contrário da DEC-003. Numa remoção, o site deixa de
+    chamar o `/demonstracao` e as ações `dem_*` antes de o banco apagar o que elas usam;
+  - **o que fica, porque é outra função:** o formulário "Pedir demonstração" (workflow 41, `pedidos_demonstracao`, o
+    motivo "pediu demonstração" que tira o contato da prospecção) e a demonstração do Dr. André (`demo/drandrepontes/`,
+    workflow 42, `demo_*`; #267).
+- **Por quê:** pedido do Jean (#266): a função não é mais usada; cada peça no ar era superfície a mais (um webhook
+  público, 5 tabelas com uso registrado) e texto a mais na Política.
+- **Descartado:** desligar só a chave `demo_links` e deixar o resto (peça desligada é peça a manter); 4 pares de PRs
+  (o plano de 11/11): num par só, o banco e os workflows saem na mesma publicação.
+- **Situação:** vigente. **Substitui a DEC-125, a DEC-126 e a DEC-127.**
+- **Código antigo:** —
+- **Origem:** #266 (plano definitivo de 13/11/2026, aprovado pelo Jean).
+- **Mapa:** [site](mapa/site.md), [central](mapa/central.md), [central-design](mapa/central-design.md), [marketing](mapa/marketing.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md), [pacotes](mapa/pacotes.md), [camadas](mapa/camadas.md), [painel-novo](mapa/painel-novo.md)
 
 ---
 

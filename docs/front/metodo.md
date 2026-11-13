@@ -1,7 +1,7 @@
 # Método de produto da RXSync (obrigatório)
 
-A fonte única do jeito de mudar qualquer tela, botão, texto ou função da RXSync: o painel da clínica, a Central, o site,
-a demonstração e os e-mails. Vale **desde a primeira linha**, para não ser preciso auditar depois (DEC-192, que torna
+A fonte única do jeito de mudar qualquer tela, botão, texto ou função da RXSync: o painel da clínica, a Central, o site
+e os e-mails. Vale **desde a primeira linha**, para não ser preciso auditar depois (DEC-192, que torna
 obrigatório o método da DEC-156). O detalhe de cada regra fica onde já está bem escrito; aqui fica o resumo e o link.
 
 **Primeiro o fluxo, depois o design. O PR mostra a árvore e os toques.**
@@ -43,7 +43,7 @@ Numeradas para o PR citar ("regra 3"). Onde a regra já está bem escrita, o lin
 6. **No máximo 2 níveis abaixo da seção** até qualquer tela (seção › lista ou índice › item ou página; folha e item
    aberto ao lado não contam). É a regra dos "3 níveis contando a aba" do [plano.md](plano.md) (P13, regra 4).
 7. **Nada usado toda semana escondido em "Mais".** Se a pessoa usa toda semana, fica na barra, na aba da seção ou a um
-   toque da tela de uso. Exemplos: Prospecção, Demonstrações e Avisos na barra da Central (DEC-191).
+   toque da tela de uso. Exemplos: Prospecção e Avisos na barra da Central (DEC-191).
 8. **Níveis de confirmação:** 0 com "Desfazer", 1 "Salvar", 2 janela que diz o que acontece, 3 digitar o nome. Nunca
    o `confirm()` do navegador ([painel-novo.md](../mapa/painel-novo.md), seção 7; Central: DEC-066).
 9. **Caminho escrito existe como toque.** Todo "Agenda › Ajustes da agenda › Feriados" em tela, resposta, e-mail, aviso, Issue ou
@@ -75,7 +75,7 @@ Numeradas para o PR citar ("regra 3"). Onde a regra já está bem escrita, o lin
 21. **O site não usa os moldes:** segue a ordem de página de venda da P7 (promessa, prova, como funciona, preço,
     perguntas, chamada final), com **uma chamada só por página** e cada seção com um título que diz a conclusão
     ([plano.md](plano.md), "P7 · Landing page e planos" e a nota "Site" dos moldes).
-22. **Linguagem do CFM (P9) em todo texto do site, do painel, da demonstração e dos e-mails:** nada de "melhor",
+22. **Linguagem do CFM (P9) em todo texto do site, do painel e dos e-mails:** nada de "melhor",
     "garante", "100%", "nunca erra", "substitui a secretária", "sem risco de bloqueio", "aprovado pelo CFM" nem promessa
     de resultado ("reduz X% das faltas"); diga o que a clínica pode fazer. Os Termos e a Política ficam de fora (o texto
     jurídico usa "não garante" e "melhores esforços") ([plano.md](plano.md), "P9 · CFM e LGPD aplicadas ao produto" e
@@ -122,11 +122,11 @@ A mesma lista está na seção "Fluxo e design" do modelo de PR dos dois reposit
 | Mais de uma ação principal na tela | `painel_alcance.mjs` (visita todas as telas a 360, 820 e 1280 px e conta os botões principais fora das folhas e janelas) | avisa: há casos que a regra admite (a versão do topo e a fixa embaixo nunca aparecem juntas; uma tela vazia com "Começar" e "Importar") |
 | Mais de 3 ações rápidas no item | `painel_alcance.mjs` (conta os botões em `.rapidas`) | avisa |
 | Caminho escrito que não existe | `verificar_site.mjs` e `verificar.mjs` (já era regra, #219) | bloqueia |
-| Cor fora dos tokens | `verificar_site.mjs`: painel (já era regra), guias (já era regra) e Central (nova) | bloqueia o novo; as 9 cores antigas da Central (6 são as cores das clínicas da demonstração) ficam listadas com aviso |
+| Cor fora dos tokens | `verificar_site.mjs`: painel (já era regra), guias (já era regra) e Central (nova) | bloqueia o novo; as 3 cores antigas da Central ficam listadas com aviso (as 6 das clínicas da demonstração saíram com ela, DEC-214) |
 | Tamanho de letra fora dos tokens | `verificar_site.mjs` (painel e Central) | bloqueia se o arquivo passar do número de hoje; os 21 antigos ficam com aviso |
 | Pesos, sombra, degradê, letra mínima, escuro pelo aparelho, "Reduzir movimento" | `verificar_site.mjs` (`conferirP12`, já era regra) | bloqueia |
 | Contraste, alvos de 44 px, nada abaixo de 12 px, sem rolar para o lado | `painel_p1.mjs`, `site_celular.mjs` e os testes de tela (já eram regra) | bloqueia |
-| Linguagem do CFM: "melhor", "garante", "100%", "nunca erra", "substitui a secretária", "sem risco de bloqueio", "aprovado pelo CFM" | `verificar_site.mjs`: o texto visível das páginas de venda e de cadastro do site, os textos do painel e da demonstração (os guias já eram conferidos); `verificar.mjs`: as frases fortes ("nunca erra", "substitui a secretária", "sem risco de bloqueio", "aprovado pelo CFM") nos workflows e nos SQL | bloqueia (no site, uma lista curta de exceções conferidas, como o "Qual fica melhor?" da conversa de exemplo) |
+| Linguagem do CFM: "melhor", "garante", "100%", "nunca erra", "substitui a secretária", "sem risco de bloqueio", "aprovado pelo CFM" | `verificar_site.mjs`: o texto visível das páginas de venda e de cadastro do site, os textos do painel (os guias já eram conferidos); `verificar.mjs`: as frases fortes ("nunca erra", "substitui a secretária", "sem risco de bloqueio", "aprovado pelo CFM") nos workflows e nos SQL | bloqueia (no site, uma lista curta de exceções conferidas, como o "Qual fica melhor?" da conversa de exemplo) |
 | Gráfico de pizza ou rosca | `verificar_site.mjs` (painel e Central) | bloqueia |
 | Números tabulares e animação até 300 ms | `verificar_site.mjs` (`conferirP12`, já era regra) | bloqueia |
 
@@ -165,7 +165,7 @@ Das auditorias de [26/10](../auditorias/2026-10-26-pente-fino-rebranding.md),
 4. **Versão escrita diferente do link.** "versão 2026-10-v7" com o link para a v8 (FD-18). Regra 10: a versão vem de
    uma constante só.
 5. **Função colada onde coube.** Recurso novo posto na primeira tela que tinha espaço, longe do lugar natural (a árvore
-   da Central com Prospecção e Demonstrações a 2 toques, PJ-29; seis ações rápidas na consulta, FD-08; a caixa da
+   da Central com Prospecção a 2 toques, PJ-29; seis ações rápidas na consulta, FD-08; a caixa da
    Implantação completa depois dos aceites, FD-33). Passo 1 do método: primeiro o lugar natural.
 6. **Documento que descreve a tela velha.** O mapa e o CLAUDE.md citando telas e nomes que já tinham mudado (P-01 a
    P-10). Item 15 da lista: o mapa muda no mesmo par de PRs.

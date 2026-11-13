@@ -1,4 +1,4 @@
-# Site (páginas e workflows 40 a 43)
+# Site (páginas e workflows 40 a 42)
 
 [← Mapa](README.md)
 
@@ -23,7 +23,6 @@ flowchart LR
   PN -->|entrar, senha, sair| W29[29]
   PN -->|agenda, pacientes, ajustes| W24[24, 12, 13, 23, 32]
   E5([e-mail do 29: exclusão]) --> EXC[conta-excluir.html] -->|ver, confirmar| W29
-  E6([link #CODIGO do Jean]) --> DEM[demo/clinica/<br/>entrada, app, central,<br/>escopo, manual] -->|abrir, eventos, escopo, conversar| W43[43]
 ```
 
 | Página | Origem | Destino | O que passa |
@@ -45,8 +44,7 @@ flowchart LR
 | `guias/` (DEC-172; instalada em 28/10/2026, sem texto) | visitante (Google, link) | `contratar.html?…&origem=guia_<endereço>` | Os guias do site: uma página por guia (`guias/<endereço>/`) e, com pelo menos um guia publicado, a página Guias (`guias/`). Nada chama o n8n; sem Google Analytics, sem chat e sem JavaScript. A chamada e o cartão "Teste na sua clínica" levam ao contratar com a origem do clique (`data-origem="guia-<endereço>"`; no endereço, `guia_<endereço com _>`, até 30 letras, o que o cadastro aceita, S15). Com os PRs do lote 1 (28/10/2026), 6 guias publicados (lista e situação em `docs/front/guias.md`); o guia de exemplo saiu com o primeiro. Ver "Guias" abaixo. |
 | `404.html` (DEC-156, entrega 4) | quem abre um endereço que não existe | — | A página "não encontrada" do GitHub Pages, no visual do Âncora, com "Ir para a página inicial" e "Entrar no painel da clínica". Nada roda. |
 | `privacidade.html`, `termos/2026-10-v1..v7.html` | — | — | Estáticas. Desde o PR C da #191: Política v19 e Termos v7 (DEC-151: sem promessa de backup diário nem de atualização periódica, a Cláusula 6.5 diz que não há rotina de backup e que o Cliente será avisado se passar a haver; sai também o "ambiente de produção separado do de testes" do Anexo II, item 7; Resend no Anexo II; o clique e o `rx_ref` da prospecção; "menor privilégio" e bases transitórias como são hoje). Antes: Política na versão 2026-10-v18, publicada em 22/10/2026 e vigente em 23/10/2026 (DEC-143 e DEC-144: prospecção só na saúde, pausa e acessos do painel, demonstração sob medida, IA da Central, Telegram sem dados de pacientes salvo o aviso de urgência que não chega, fornecedores, prazos novos, fim do contrato, e as promessas sem prova fora; a v17, DEC-125: a demonstração por link, seções 3, 3.2, 6, 8 e 9; a v16, DEC-117: fontes no próprio site e a equipe no painel; a v15, DEC-113: o Google Analytics só com o aceite do aviso de cookies e o chat só no toque, seções 3 e 9; a v14, DEC-093: a importação da agenda, seções 4.1 e 8, que estava num ramo antigo e entrou no Lote C; a v13, da DEC-097: entrada do painel com e-mail, senha e código, o armazenamento no aparelho e a análise das conversas da prospecção por IA, seções 3, 3.1, 6, 8, 9 e 10; a v12 trouxe o Asaas da clínica, DEC-092; a v11, o link de pagamento, DEC-091; a v10, a prospecção, DEC-083). Termos em uso: v6 (DEC-113: a equipe responde pelo mesmo número, Cláusula 10.3 e Anexo IV; importação de pacientes disponível, Anexo I; dois fatores como são hoje, Anexo II, item 7), que vale na hora para novas contratações e, para quem já é cliente, em 20/11/2026 ou antes, no aceite pela tela "Termos atualizados" do painel, na criação da senha ou ao conectar o Asaas (`aceites_documentos`); as anteriores (v1 a v5) ficam para quem aceitou antes. |
-| `demo/clinica/` (DEC-125, `rxsync` #69) | médico ou clínica (link `#CODIGO` que o Jean manda pelo WhatsApp dele) | 43 (`/demonstracao`) | Demonstração por link: entrada (`index.html`), app do paciente (`app/`, itens 1 a 38), central do médico (`central/`, itens 39 a 46), escopo (`escopo/`, os itens de `escopo/itens.js`, iguais aos da Central; 51 desde o `rxsync` #73) e manual (`manual/`, itens 47 a 51). O código vem depois do `#` e vai no corpo de cada pedido; a página recebe só clínica, Dr./Dra., médico, especialidade, cidade, cor e o escopo marcado. Uso em lotes a cada 10 s e no `sendBeacon` ao sair; aviso de privacidade no 1º acesso (desde a DEC-191, no celular uma faixa de 2 linhas no rodapé que reserva o espaço, e o tutorial espera o "Entendi"; no iPad e no computador, o celular tem 430 px com a barra de baixo fora da rolagem e, a 1024 px, "O que o paciente faz aqui" ao lado, com 3 passos do Manual). Desde o `rxsync` #72, sem "Quero conversar" (o 43 continua aceitando o tipo `conversar`, mas a página não manda mais). Sem código: o convite ("Pedir uma demonstração" leva a `/#contato`); inativo, muitas tentativas e fora do ar (`indisponivel`) têm tela própria. `noindex`, fora do `sitemap.xml`, sem Google Analytics nem chat. O `verificar_site.mjs` acusa preço, prazo em semanas, dias úteis, nomes da outra demonstração e WhatsApp ou telefone na pasta; o `scripts/demo_clinica_telas.mjs` confere no celular (360 a 430 px), no iPad e no computador, no tema claro e no escuro (`TEMA=escuro`) e em qualquer das 6 cores (`COR=…`). Visual (`rxsync` #71): sistema próprio em `comum/demo.css` (tokens, a cor da clínica em escala de 50 a 900, tema escuro que segue o aparelho com troca manual, vidro só na navegação); o app tem 4 abas (Hoje, Registrar, Aplicações, Evolução) e o perfil no canto, e os registros abrem em folhas; a central começa pela triagem, com lista e ficha lado a lado no iPad e no computador; o escopo tem grupos dobráveis e a barra fixa com o resumo. Na entrada, no iPad e no computador, o app roda num celular na tela (`app/#CODIGO&embed=1`): usa os dados que a entrada já recebeu (sem outro `abrir`) e só registra uso depois que a pessoa mexe nele. Ficam só na aba (`sessionStorage`, nada vai ao servidor): o tema (`demo_tema`), as partes já vistas (`demo_visto`, o "Você já viu 1 de 3") e o interruptor "Mostrar itens do escopo" (`demo_itens`). Produto × demonstração (`rxsync` #72): o app e a central são o produto, sem marcas de demonstração; a única parte "da demonstração" é a faixa no topo (branca desde a DEC-191; antes escura) ("Demonstração · clínica", Início · App · Central · Escopo e o interruptor "Mostrar itens do escopo", desligado por padrão); o escopo é uma proposta, com cara de documento. App e central rodam na mesma página (`comum/produto.js`) e leem uma fonte só de dados de mentira (`comum/dados.js`, datas relativas ao dia em que a página abre): o que muda num aparece no outro sem guardar nada no aparelho. A matriz dos dados está em [demonstracao-dados.md](demonstracao-dados.md). Manual, fluxogramas e tutorial (DEC-126, `rxsync` #73): `comum/manual.js` é o mapa completo (cada tela do app e da central: o que é, para quem, o passo a passo, de onde vêm os dados, o outro lado, o porquê, os elementos e os estados; as regras; os fluxos; os passos do tutorial). Dele saem a página `manual/` (ao lado do escopo, na faixa: Início · App · Central · Escopo · Manual; dois manuais com busca, sumário e "Ver na tela", e os fluxogramas em SVG de `comum/fluxos.js`), o tutorial de primeiro acesso (`comum/tutorial.js`: balões no app e na central, "?" no topo para ver de novo, "já viu" só na memória da página) e as respostas de uso do assistente do app. O registro de uso do manual vai como `pagina: escopo`, telas `manual-*` (o 43 só aceita entrada, app, central e escopo; nada muda no servidor). O `demo_clinica_telas.mjs` confere que cada tela do manual, cada etapa dos fluxos e cada item do escopo apontam para uma tela que existe, e percorre o tutorial inteiro. IA do paciente, IA da central e consumo de IA (DEC-127, `rxsync` #74): IA simulada em `comum/ia.js` (sem serviço), com o personal no app e no WhatsApp simulado (consentimento e SAIR), o assistente da central com ações só depois do "Confirmar", o Registro da IA e o consumo em créditos (itens 52 a 57). Cada página carrega só o seu produto; o outro vem na troca pela faixa. |
-| `central/` | Jean | 04 (`/central`) | Central RXSync, o painel do administrador: uma página só (`central/index.html`), com as fontes do próprio site (Inter, `assets/fontes/`; a pasta `central/fontes/` saiu na entrega 5), as cores do `assets/ancora/tokens.css`, o `manifest.webmanifest` branco (Tela de Início do iPad) e nenhum script de terceiros nem Google Analytics; a regra de segurança (`<meta>`) é conferida por `scripts/central_csp.mjs`. Entrada: e-mail + senha + código no Telegram particular (DEC-062, publicada). Seções (DEC-068): Hoje, Clientes, Financeiro e Saúde do sistema (Operação); Crescimento, Métricas, Uso e limites, Avisos e Agregados (Análise); Prospecção e Demonstrações (Marketing); Segurança, API (Enterprise) e Ajustes da Central (Administração); e o assistente da Central. Os nomes antigos (Início, Dinheiro, Funil, Sessões, Chaves) saíram. A aba Clientes completa (fase 4, DEC-063 a DEC-065, PR #43) está publicada: cada bloco da ficha só aparece com a sua chave ligada, e os dados sensíveis (CPF, CNPJ, faturamento, aceite) ficam numa tela à parte (`#sensivel/...`), nunca no armazenamento do navegador. Redesenho aprovado (DEC-068): seções, navegação e sistema de design em [central-design.md](central-design.md); a página está no ar, montada de `central/fonte/` pelo `central_montar.mjs`, no visual claro desde a entrega 5 do novo front (DEC-156). Ver [central.md](central.md). |
+| `central/` | Jean | 04 (`/central`) | Central RXSync, o painel do administrador: uma página só (`central/index.html`), com as fontes do próprio site (Inter, `assets/fontes/`; a pasta `central/fontes/` saiu na entrega 5), as cores do `assets/ancora/tokens.css`, o `manifest.webmanifest` branco (Tela de Início do iPad) e nenhum script de terceiros nem Google Analytics; a regra de segurança (`<meta>`) é conferida por `scripts/central_csp.mjs`. Entrada: e-mail + senha + código no Telegram particular (DEC-062, publicada). Seções (DEC-068): Hoje, Clientes, Financeiro e Saúde do sistema (Operação); Crescimento, Métricas, Uso e limites, Avisos e Agregados (Análise); Prospecção (Marketing); Segurança, API (Enterprise) e Ajustes da Central (Administração); e o assistente da Central. Os nomes antigos (Início, Dinheiro, Funil, Sessões, Chaves) saíram. A aba Clientes completa (fase 4, DEC-063 a DEC-065, PR #43) está publicada: cada bloco da ficha só aparece com a sua chave ligada, e os dados sensíveis (CPF, CNPJ, faturamento, aceite) ficam numa tela à parte (`#sensivel/...`), nunca no armazenamento do navegador. Redesenho aprovado (DEC-068): seções, navegação e sistema de design em [central-design.md](central-design.md); a página está no ar, montada de `central/fonte/` pelo `central_montar.mjs`, no visual claro desde a entrega 5 do novo front (DEC-156). Ver [central.md](central.md). |
 | `index.html`, `contratar.html`, `onboarding.html`, `conectar.html` | visitante | Chatwoot | Chat de suporte da própria RXSync (widget do Chatwoot). Desde a DEC-112, o widget não carrega sozinho: um botão leve (`assets/consentimento.js`) carrega o chat só quando a pessoa toca nele ou quando abre o link de suporte (`?suporte=1`). Desde o `rxsync` #79 (DEC-152), no `contratar.html`, no `onboarding.html` e no `conectar.html` (`data-chat-fora` na tag do `consentimento.js`), o botão abre o chat numa aba nova, na página inicial (`/?suporte=1`): o widget do Chatwoot põe `<style>` e `style=` na página, e só o `index.html` e o `teste.html` têm estilos livres na regra de segurança. Os estilos do aviso de cookies e do botão ficam em `assets/css/consentimento.css`. |
 | `index.html`, `contratar.html`, `onboarding.html` | visitante | Google Analytics | Visitas e eventos: na página inicial, `click_cta`, `iniciar_teste`, `click_cta_plano`, `trocar_ciclo`, `click_cta_form`, `abrir_chat_demo`, `generate_lead` (só o formulário), `usar_calculadora`, `scroll_depth` e os `mini_teste_*`; no `contratar.html`, `begin_checkout`, `checkout_etapa_*`, `sign_up` (a conversão principal do Google Ads, DEC-191), `purchase`, `link_pagamento_exibido` e `pagamento_confirmado_na_pagina`. O `scroll_depth` mede outra página desde a revisão de texto de 03/11/2026 (DEC-198: a página ficou cerca de 6% mais baixa no celular). Desde a DEC-112, só depois de "Aceitar" no aviso de cookies (`assets/consentimento.js`, escolha em `localStorage`, `rx_cookies`); antes disso, ou com "Só os necessários", o script do Google não carrega e os eventos são descartados. "Preferências de cookies" no rodapé reabre o aviso. Desde a DEC-191: **Consent Mode básico** (`consent default` negado; o "Aceitar" libera só `analytics_storage`, `ad_storage` e `ad_user_data`, antes do `config`; `ad_personalization` sempre negado, sem remarketing); o aviso de cookies cita o Google Analytics e o Google Ads (medir as visitas e os anúncios); Política v21 (Google Ads só para medir os anúncios); os eventos recomendados junto dos de sempre (`begin_checkout` ao sair do passo 1 do contratar, `sign_up` no teste criado, a conversão principal do Google Ads, `purchase` no pagamento confirmado na página, com o código da contratação, e `generate_lead` só no formulário; o mini teste ficou só com `mini_teste_inicio`); o gclid e as UTMs de chegada ficam na aba (`rx_chegada`) e vão na primeira página vista depois do "Aceitar"; a origem curta (`rx_origem_campanha`, "fonte / meio / campanha" ou "google / cpc") vai ao 20 na contratação (`origem_campanha`, DEC-190). Teste: `scripts/anuncio_analytics.mjs`. "Preferências de cookies" (`data-cookies`, aberto pelo `consentimento.js`) no rodapé das cinco páginas com Google Analytics: a inicial, a do painel, a do anúncio, o `contratar.html` (um rodapé só com o botão) e o `onboarding.html` (ao lado da Política), conferido pelo `verificar_site.mjs` (DEC-200). |
 | `assistente-whatsapp-clinica/` (DEC-191) | quem chega pelo anúncio | `contratar.html?…&origem=anuncio` | A página do anúncio: título "Secretária virtual no WhatsApp para clínicas", uma chamada só ("Testar 7 dias grátis, sem cartão"), 3 provas, as Dúvidas, "Ver os planos" e "Converse com ela agora" (o teste ao vivo da página inicial). `noindex`, fora do `sitemap.xml` (o `verificar_site.mjs` confere), canônica na página inicial, Google Analytics só com o "Aceitar" e o chat numa aba nova. O arquivo de verificação do Search Console (`google….html`, propriedade "Prefixo do URL") fica na raiz; o `verificar_site.mjs` aceita só a linha do Google e trava quando uma página do sitemap muda sem o `lastmod` (DEC-210; antes só avisava). |
@@ -69,7 +67,6 @@ Jean ter o código, e as fontes (Figtree e Inter) servidas do próprio site, sem
 | 40 | Site - Mini teste | webhooks `POST /mini-teste-iniciar` e `POST /mini-teste-mensagem` (`index.html`) | `mini_teste`, `avisos_internos_dia` | `mini_teste`, `avisos_internos_dia` | 02 | OpenAI |
 | 41 | Site - E-mail e formulário | webhooks `POST /email-recebido` (Resend), `POST /formulario-site` (`index.html`) e `POST /formulario-avx` (site da AVX, DEC-128) | `config_segredos` (pela função da assinatura) | `pedidos_demonstracao` (`rx_central_pedido_gravar`) | 02 | Resend |
 | 42 | Site - Datalog da demo | — | — | — | — | — |
-| 43 | Site - Demonstração por link | webhook `POST /demonstracao` (`demo/clinica/`) | `demonstracoes`, `demonstracao_visitas`, `estado_workflows` (`43_codigo`), `central_config` (`demo_links`) | `demonstracoes`, `demonstracao_visitas`, `demonstracao_eventos`, `demonstracao_escopo`, `demonstracao_envios`, `estado_workflows` (`rx_demonstracao_site`) | 02 | — |
 
 O 42 existe só por causa de um projeto Enterprise e não é detalhado (ver Pontos de atenção).
 
@@ -124,35 +121,6 @@ flowchart LR
 | site da AVX | 41 (`/formulario-avx`, só `avxautomacao.com.br` e `www.`) | Contato da AVX (DEC-128). Sem o cabeçalho `x-avx-origem: avx-site-2026`: "Requisição não reconhecida.". Com o campo escondido `website` preenchido (robô): responde `ok` e não avisa. Recusa com a mensagem em português (o site mostra): nome vazio, e-mail inválido, telefone preenchido com menos de 10 ou mais de 13 dígitos, mensagem vazia. Corta nome (120), e-mail (160), cidade (80) e mensagem (3.000, com "… (cortado)"); UF só da lista das 27; tipo de projeto pela lista do site (outro valor vira "Outro"). |
 | 41 | 02 (categoria `avx`) | "🔴 AVX · Novo contato pelo site", com nome, e-mail, telefone (só dígitos), cidade/UF, assunto e mensagem. Exceção à DEC-061 (DEC-128). No 02, vai pelo **Bot AVX** (HTML, com `&`, `<` e `>` escapados; sem `parse_mode` o n8n manda em Markdown e um `*` ou `_` do visitante quebraria o aviso) e, se falhar, pelo **Bot reserva (AVX)**; nenhum dos dois passa pela Central (`central_avisos`). Nenhum nó de banco nesse caminho; o `verificar.mjs` confere. |
 
-## 43: demonstração por link
-
-Uma demonstração genérica do app e da central, com o nome e a cor da clínica, aberta por um link criado na Central ›
-Demonstrações (DEC-125). Separada da demonstração do Dr. André (42). A página `demo/clinica/` está no `rxsync` #69
-(a demonstração e a Política v17); com a chave `demo_links` desligada, o 43 responde "não está mais ativo" a qualquer link.
-
-```mermaid
-flowchart LR
-  PG([demo/clinica/#CODIGO]) -->|abrir, eventos,<br/>escopo, conversar| L[Ler pedido:<br/>origem, formato,<br/>código, 64 mil letras]
-  L -->|recusado| R1[Responder recusa]
-  L --> DB[rx_demonstracao_site]
-  DB --> D[(demonstracoes<br/>e o uso)]
-  DB --> R[Responder]
-  R -->|avisar| TG[02 Vendas:<br/>clínica e DEM-N]
-  DB -. banco fora .-> IND[Responder indisponível]
-  IND --> LIM["Limitar alerta (banco):<br/>1 por hora"]
-  LIM --> E01[01 Alerta de erro]
-```
-
-| Origem | Destino | O que passa |
-|---|---|---|
-| `demo/clinica/` | 43 (`/demonstracao`) | `tipo` (abrir, eventos, escopo, conversar), o código do link (16 letras, depois do `#`), códigos aleatórios do aparelho e da aba e o resto do tipo. Aceita o cabeçalho `x-rxsync-origem` ou a origem `https://rxsync.com.br` (o envio ao sair da página, `sendBeacon`, chega como texto e sem cabeçalho). Até 64 mil letras. |
-| 43 | `rx_demonstracao_site` | O pedido, o IP (vira resumo md5 com sal antes de gravar) e o navegador (só a família e o tipo de aparelho ficam). |
-| `rx_demonstracao_site` | página | **abrir:** só clínica, "Dr./Dra.", médico, especialidade, cidade, cor e o escopo marcado (nunca a anotação, a mensagem, o lead nem o uso). Link inexistente, desativado, vencido ou com a `demo_links` desligada: a mesma resposta `{ok:false, inativo:true}`. **eventos:** quantos gravou. **escopo / conversar:** `ok`. |
-| `rx_demonstracao_site` | `demonstracao_*` | Visita por aba; eventos (até 50 por envio, 600 por visita, 5.000 por link por dia); escolhas do escopo (vale a última); envios ("Enviar para a RXSync", com a foto das escolhas, e "Quero conversar", com o texto). |
-| 43 | 02 (Vendas) | Só o `avisar` montado no banco: "🔗 Demonstração aberta" (1ª vez), "💬 Demonstração: quer conversar" (1 a cada 6 horas) e "📋 Demonstração: escopo enviado" (1 a cada 10 minutos), com a clínica e o DEM-N; nunca o médico, o código nem o texto (o `verificar.mjs` confere). Depois da resposta à página, com "continuar se falhar". |
-| 43 (banco fora do ar) | página e 01 | O "Atender pedido" segue pela saída de erro: a página recebe na hora `{ok:false, motivo:"indisponivel"}` (e mostra "A demonstração está fora do ar por alguns minutos. Tente de novo daqui a pouco.", PR 3 do `rxsync`); o "Limitar alerta (banco)" deixa sair no máximo 1 alerta por hora pelo "Parar com alerta (banco)" (workflow 01), com a contagem das falhas na memória do workflow, como no 50 (DEC-124). O `verificar.mjs` confere o caminho de erro. |
-| 03 | `rx_demonstracao_limpar` | O uso sai 180 dias depois do último acesso; o link inteiro, quando também já venceu há 180 dias; os contadores de código errado em 2 horas. |
-
 ## Visual e identidade (DEC-156, entrega 4 do novo front)
 
 - **Visual:** todas as páginas públicas usam o Âncora: `assets/ancora/tokens.css` (cores e tamanhos) antes do estilo da
@@ -177,20 +145,14 @@ flowchart LR
   "A RXSync" nas Dúvidas ("O que é a RXSync?", "Para quem é?", "Quanto custa?" e "Como funciona?", também no FAQPage;
   19 perguntas). O Bing, as 8 perguntas do mês e o canal "IA" do Analytics ficam com o Jean, no [docs/geo.md](../geo.md).
 
-### Entrega 5: a Central e a demonstração por link
+### Entrega 5: a Central (a demonstração por link desta entrega saiu na DEC-214)
 
 - **Central (`central/`):** visual claro do Âncora, com os nomes do painel (detalhes em `central-design.md`); `theme-color`
   e manifest brancos, os ícones de `assets/icones/`; a Figtree e a pasta `central/fontes/` saíram.
-- **Demonstração (`demo/clinica/`):** a entrada, a central da demo, o escopo e o manual carregam o `comum/ancora.css`
-  depois do estilo da página: branco e neutro, Inter até 600, cantos de 8 e 12 px, sem vidro nem sombra de cartão, a
-  faixa da demonstração (no alto) clara, e o escuro só pelo botão do tema. A cor da clínica continua sendo o acento,
-  porque a demonstração mostra a marca da clínica. O app do paciente (`app/`) não carrega esse arquivo e não mudou.
-  As 4 páginas têm os ícones e o `theme-color` branco; a entrada tem a prévia refeita (`comum/previa.png`, 1200×630,
-  fundo branco, logo, a frase e o desenho do app, sem sombra) e as linhas `twitter:*`.
 - **Logo dos e-mails:** `assets/email/rxsync-email.png` (96 px, fundo branco), usado por todos os e-mails (ver
   `clientes.md`, "E-mails no visual novo"). O PR do site entra antes do PR dos e-mails.
-- **Conferência:** o `verificar_site.mjs` acrescenta a Central e as 4 páginas da demonstração à identidade (e a prévia
-  da entrada da demonstração); o `site_identidade.mjs` abre as 5 e confere que os ícones carregam, sem bloqueio.
+- **Conferência:** o `verificar_site.mjs` acrescenta a Central à identidade; o `site_identidade.mjs` a abre e confere
+  que os ícones carregam, sem bloqueio.
 
 ### Página inicial pela P7 (26/10/2026)
 
@@ -198,7 +160,7 @@ Conferida contra a P7, a P8, a P9 e a P6 no celular (relatório em
 [`docs/auditorias/2026-10-26-landing-page.md`](../auditorias/2026-10-26-landing-page.md), com as fotos de antes e
 depois em `docs/front/fotos/landing-390-*.png`).
 
-- **Primeira tela:** uma chamada só ("Testar 7 dias grátis, sem cartão") e o link para a demonstração; o "Começar
+- **Primeira tela:** uma chamada só ("Testar 7 dias grátis, sem cartão") e o link para pedir uma demonstração; o "Começar
   grátis" do alto só aparece no celular depois que o botão do título sai da tela. Desde a DEC-174 (31/10/2026), o celular
   ilustrativo aparece também no celular, abaixo dos botões. O aviso de cookies (`assets/css/consentimento.css`, o site todo) é mais baixo no celular, com o mesmo texto.
 - **Ordem:** topo, faixa de confiança (24 h, passagem para a equipe, LGPD, só o administrativo), teste da assistente,
@@ -250,7 +212,7 @@ A etapa 3 de 3 da página do painel (DEC-198, DEC-199 e DEC-200). O lugar, o `#g
   computador, com o texto mais largo: colunas de 1,15 e 0,85). O "Teste a assistente agora" fica sem moldura.
 - **Preços:** "R$" com espaço fixo (`&nbsp;` no texto, `\u00a0` nos scripts) na página inicial, no contratar, na página
   do anúncio e no onboarding; o `verificar_site.mjs` acusa "R$ " com espaço comum (fora o painel, a Central, os Termos e
-  as demonstrações).
+  a demonstração do Dr. André).
 - **Planos:** a caixa da Implantação com 2 itens e uma frase; o rodapé com 4 itens ("Troca de plano e ajustes pelo
   painel"); a nota das mensagens igual à Dúvida "Como as mensagens são contadas?" ("avisamos perto do limite e, se passar,
   …").
@@ -383,7 +345,6 @@ site (a lista das páginas e o que cada uma pode chamar, com o motivo).
 | `index.html` | o n8n, o Google Analytics, o chat (`app.rxsync.com.br`: script, janela, `wss`, imagens); estilos livres | o teste ao vivo, o formulário, a medição e o chat; o widget do Chatwoot põe os próprios estilos |
 | `teste.html` | o chat (`app.rxsync.com.br`); estilos livres | o mesmo do chat |
 | (no `contratar`, `onboarding` e `conectar`) | sem o chat | o botão do chat abre `/?suporte=1` numa aba nova (`data-chat-fora`) |
-| `demo/clinica/` | o n8n (`/demonstracao`) | o registro de uso da demonstração por link |
 | `privacidade.html`, `termos/2026-10-v7.html` | nada | estáticas |
 | `404.html` | nada (só o estilo, as fontes e o ícone do site) | a página "não encontrada" |
 | `guias/` (DEC-172) | nada: nenhum script (`script-src 'none'`), só os estilos e as fontes do site; gravada pelo `guias_montar.mjs` | os guias não têm JavaScript |
@@ -410,7 +371,7 @@ Só anotações.
 - **Termos v1 a v7:** a tabela larga rola dentro dela e o endereço longo quebra linha, pelas folhas
   `assets/css/termos-2026-10-v*.css` (o texto não muda). A página do 404 também cabe.
 - **Claro sempre:** o escurecimento automático do Android (Chrome e Samsung Internet) escurecia todas as páginas, porque
-  `color-scheme: light` não impede isso. Agora é `only light`, no `tokens.css`, no Âncora da demonstração, nas folhas dos
+  `color-scheme: light` não impede isso. Agora é `only light`, no `tokens.css`, nas folhas dos
   Termos e num meta das páginas que não carregam o `tokens.css`. O escuro continua só pela escolha da pessoa.
 - **Teste novo `scripts/site_celular.mjs`:** as páginas públicas em 360 px não rolam para o lado nem cortam o que passa da
   borda, no Chrome e no Safari.
@@ -419,9 +380,8 @@ Só anotações.
 a regra de segurança do navegador (CSP) no painel, a primeira página depois da Central (N-39; o `scripts/csp.mjs` grava a
 regra e o `verificar_site.mjs` confere; detalhe no [painel](painel.md)); os testes de tela no GitHub em todo PR do site
 (trabalho "Testes de tela" do `conferir.yml`: 19 testes, com o n8n simulado, N-37), com o `painel_entrada.mjs` esperando
-por condição (N-61) e os testes novos da contratação e do painel › Pacientes (N-70); na demonstração por link, o
-"Abrir Água" (e os outros botões do assistente que abrem uma folha) passa a abrir a folha depois da troca de aba (a
-animação da troca apagava a folha); README com todas as pastas (N-48), `sitemap.xml` com as datas de 22/10 (N-67) e os
+por condição (N-61) e os testes novos da contratação e do painel › Pacientes (N-70); na demonstração por link (que saiu na DEC-214), o
+"Abrir Água" passou a abrir a folha depois da troca de aba; README com todas as pastas (N-48), `sitemap.xml` com as datas de 22/10 (N-67) e os
 comentários sem número de achado (N-51; o `verificar_site.mjs` recusa). As outras páginas ganharam a CSP no PR C (`rxsync` #79).
 
 **PR 2 da ordem de 22/10/2026 (`rxsync` #76, Merge em 22/10/2026, 20h44):** a Política v18 (DEC-143 e DEC-144), as
@@ -452,20 +412,13 @@ saíram dela.
    O Decreto 7.962/2013 (art. 2º) pede endereço físico. Decisão do Jean (20/10/2026, DEC-111): fica "Florianópolis/SC",
    sem rua nem número (risco aceito).
 4. **A prospecção aborda salões, mas a página inicial é só de saúde** (#149).
-5. **Demonstração por link (43, DEC-125): quem tem o link grava uso.** O código do link é o único segredo: quem o recebe
-   encaminhado abre a demonstração com o nome da clínica e grava visitas e eventos falsos, até os limites (50 visitas por
-   IP por dia, 600 eventos por visita, 5.000 por link por dia). A origem do navegador e o `x-rxsync-origem` não provam
-   nada (como o W-07). Na Central, desativar o link é um toque. A Central mostra por aparelho (código aleatório), não por
-   pessoa.
-6. **Formulário da AVX (DEC-128): dados no Telegram, sem prazo para apagar.** O aviso leva nome, e-mail, telefone e
+5. **Formulário da AVX (DEC-128): dados no Telegram, sem prazo para apagar.** O aviso leva nome, e-mail, telefone e
    mensagem e fica no chat do Telegram até alguém apagar à mão; as execuções do 41 e do 02 que dão erro também guardam os
     dados, pelo prazo do servidor (7 dias depois do ajuste do J-39, #98); as que dão certo, não (DEC-061, DEC-129 e DEC-134). A Política de
     Privacidade da AVX está em rascunho (`avxautomacao` #4), com esses prazos "a confirmar". O cabeçalho `x-avx-origem` não
     prova nada (como o W-07): quem copiar o formulário manda avisos falsos, sem limite por hora. Se o Telegram falhar no
     Bot AVX e no reserva, o aviso se perde sem alerta (o visitante já recebeu "ok", porque o 02 responde ao 41 na hora).
-7. **Os limites por IP do 43 juntam quem divide o IP** (rede da clínica, operadora do celular): 30 códigos errados numa
-    hora travam aquele IP por até 1 hora, inclusive para o link certo.
-8. **O chat abre numa aba nova na contratação, no onboarding e na conexão do WhatsApp** (`rxsync` #79, DEC-152). Quem
+6. **O chat abre numa aba nova na contratação, no onboarding e na conexão do WhatsApp** (`rxsync` #79, DEC-152). Quem
    está no meio de um desses passos vai para a página inicial para conversar; o que já foi digitado fica na aba de
    origem. Nas três páginas, a regra de segurança não deixa o widget do Chatwoot carregar ali.
 
@@ -491,7 +444,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-068](../decisoes.md#dec-068) · Central redesenhada: seções, navegação, sistema de design "Âncora" e CSP
 - [DEC-076](../decisoes.md#dec-076) · Medição da prospecção: o que cada mensagem guarda, funil e classificação sem telefone
 - [DEC-083](../decisoes.md#dec-083) · Política v10 publicada e balanceamento assinado: travas no banco e chaves liberadas; disparo desligado
-- [DEC-125](../decisoes.md#dec-125) · Demonstração por link: uma demonstração genérica com o nome da clínica, o uso registrado e o Telegram com a clínica
+- [DEC-125](../decisoes.md#dec-125) · Demonstração por link (substituída pela DEC-214)
 - [DEC-128](../decisoes.md#dec-128) · Formulário do site da AVX pelo workflow 41: só no Telegram (categoria avx), com os dados, fora do banco e da Central
 - [DEC-091](../decisoes.md#dec-091) · Link de pagamento fixo, marcação de "paga" e filtro de não pagas
 - [DEC-092](../decisoes.md#dec-092) · Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31
@@ -531,3 +484,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-206](../decisoes.md#dec-206) · Política v22 (vigente em 10/11/2026, sem os 30 dias): a eliminação na hora a pedido da clínica, o contrato congelado e o envio da agenda e dos pacientes com as conversas (seção 8)
 - [DEC-210](../decisoes.md#dec-210) · GEO: os robôs pelo nome no `robots.txt` (Bytespider barrado) e as páginas de uso fora, o `lastmod` conferido, uma oferta por preço nos dados estruturados, a aba "A RXSync" nas Dúvidas, um PR por guia e sem `llms.txt`
 - [DEC-213](../decisoes.md#dec-213) · O painel antigo sai por inteiro (a página de passagem, o aviso do `?t=` e as assinaturas antigas das funções)
+- [DEC-214](../decisoes.md#dec-214) · As demonstrações por link saem do sistema inteiro: `demo/clinica/`, o workflow 43 e a Política v23

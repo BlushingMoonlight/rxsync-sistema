@@ -7,15 +7,6 @@ const AsyncFunction = (async () => {}).constructor;
 // Corpo da última versão de uma função do banco (o SQL de número mais alto que a cria).
 const ultimaFuncao = nome => { let t = ''; for (const x of (fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}_.*\.sql$/.test(x)).sort() : []))
   for (const m of fs.readFileSync(path.join('sql', x), 'utf8').matchAll(new RegExp('REPLACE FUNCTION ' + nome + '\\([\\s\\S]*?\\$\\$([\\s\\S]*?)\\$\\$', 'g'))) t = m[1]; return t; };
-// Demonstração por link (DEC-125): o aviso do Telegram leva a clínica e o DEM-N, nunca o médico nem o código; o site recebe
-// só o que aparece na tela (nunca a anotação, a mensagem, o lead nem o uso).
-{
-  const site = ultimaFuncao('rx_demonstracao_site');
-  if (site) for (const l of site.split('\n').filter(l => /v_aviso\s*:=/.test(l) || /^\s*\|\|/.test(l)))
-    if (/dm\.(medico|codigo|anotacao|mensagem|lead_codigo)|p->>'texto'/.test(l)) erro(`sql: o aviso da rx_demonstracao_site cita o médico, o código ou o texto do médico (DEC-125): ${l.trim()}`);
-  const pub = ultimaFuncao('rx_demonstracao_publico');
-  if (pub && /anotacao|mensagem|lead_codigo|ver_hash|codigo|visitas|ultimo_acesso/.test(pub)) erro('sql: a rx_demonstracao_publico manda ao site um campo interno (só clínica, médico, especialidade, cidade, cor e escopo; DEC-125)');
-}
 for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsWith('.json')) : []) {
   let w; try { w = JSON.parse(fs.readFileSync(path.join('n8n', f), 'utf8')); } catch (e) { erro(`${f}: JSON inválido (${e.message})`); continue; }
   if (!w.name || !Array.isArray(w.nodes)) { erro(`${f}: falta name ou nodes`); continue; }
@@ -615,25 +606,6 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       if (/email_clinica/.test(no('Juntar resposta').parameters?.jsCode || '')) erro(`${f}: o e-mail (com o link) não pode passar pelo "Juntar resposta"`);
     }
   }
-  // Demonstração por link (DEC-125): o 43 não guarda execuções (passa o que o médico escreveu), tudo vai por uma função fixa
-  // do banco e o Telegram leva só o "avisar" que o banco montou (a clínica e o DEM-N; nunca o médico, o código nem o texto).
-  if (/^43 - /.test(w.name)) {
-    const st = w.settings || {};
-    if (st.saveDataSuccessExecution !== 'none' || st.saveDataErrorExecution !== 'none') erro(`${f}: o 43 não guarda execuções (saveDataSuccessExecution e saveDataErrorExecution "none")`);
-    for (const n of w.nodes.filter(n => /\.postgres$/.test(n.type)))
-      if (!/^\s*(--[^\n]*\n\s*)*SELECT rx_demonstracao_site\(\$1::jsonb, \$2::text, \$3::text\) AS r;?\s*$/.test(String(n.parameters?.query || ''))) erro(`${f}: o nó "${n.name}" só pode chamar rx_demonstracao_site($1::jsonb, $2::text, $3::text)`);
-    // Banco fora do ar: a página recebe "indisponivel" na hora e o alerta sai no máximo 1 vez por hora (como no 50).
-    const atender = w.nodes.find(n => n.name === 'Atender pedido');
-    const erroAtender = (((w.connections || {})['Atender pedido'] || {}).main || [])[1] || [];
-    if (!atender || atender.onError !== 'continueErrorOutput' || !erroAtender.some(l => l.node === 'Responder indisponível'))
-      erro(`${f}: o "Atender pedido" precisa da saída de erro para o "Responder indisponível" (banco fora do ar)`);
-    for (const n of w.nodes.filter(n => /\.httpRequest$/.test(n.type))) {
-      const ps = n.parameters?.bodyParameters?.parameters || [];
-      const texto = (ps.find(x => x.name === 'texto') || {}).value;
-      if (!/\/webhook\/notificar$/.test(String(n.parameters?.url || '')) || texto !== "={{ $('Atender pedido').first().json.r.avisar }}" || ps.length !== 2)
-        erro(`${f}: o nó "${n.name}" só pode mandar ao /notificar o "avisar" que o banco montou`);
-    }
-  }
   // Prospecção (área 50–59 "Marketing", DEC-069 e DEC-071): só o 54 usa a chave geral da Evolution (credencial "Evolution API",
   // a mesma das clínicas), com 6 ações fixas e só instâncias "prospec-"; nenhum workflow de prospecção guarda execuções
   // (passam telefone, conversa ou QR) e nenhum lê uma tabela prosp_* inteira.
@@ -1011,13 +983,20 @@ for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}
   const avisar = (onde, txt) => { for (const q of caminhosQuebrados(txt, raiz)) erro(`${onde}: o caminho "${q.caminho}" não existe como toque (${q.onde.startsWith('"') ? q.onde + ' não é um botão daquela tela' : '"' + q.onde + '" não está ali'}). Corrija o texto (lista: scripts/caminhos_validos.json, cópia do rxsync)`); };
   for (const f of fs.readdirSync('n8n').filter(x => x.endsWith('.json'))) avisar('n8n/' + f, JSON.parse(fs.readFileSync(path.join('n8n', f), 'utf8')).nodes.map(n => JSON.stringify(n.parameters)).join('\n').replace(/\\n/g, '\n'));
   // A última versão de cada função: do "CREATE … FUNCTION nome(" até o próximo comando no começo da linha.
+  // Os tipos dos parâmetros, para comparar o CREATE com o DROP ("p text, d jsonb DEFAULT '{}'" e "text, jsonb" dão "text,jsonb").
+  const tiposDe = (args, comNome) => args.split(',').map(a => a.replace(/\s+DEFAULT[\s\S]*$/i, '').trim().split(/\s+/)).filter(p => p[0])
+    .map(p => (comNome && p.length > 1 ? p.slice(1) : p).join(' ').toLowerCase().replace(/^(in|out|inout)\s+/, '')).join(',');
   const ultimas = new Map();
   for (const x of fs.readdirSync('sql').filter(x => /^\d{3}_.*\.sql$/.test(x)).sort()) {
     const t = fs.readFileSync(path.join('sql', x), 'utf8');
     for (const m of t.matchAll(/^CREATE (?:OR REPLACE )?FUNCTION\s+(?:public\.)?(\w+)\s*\(/gim)) {
       const resto = t.slice(m.index + m[0].length), fim = resto.search(/\n(CREATE|DROP|COMMENT|ALTER|INSERT|UPDATE|DELETE|SELECT|DO|GRANT|REVOKE|WITH)\b/);
-      ultimas.set(m[1], { x, corpo: fim < 0 ? resto : resto.slice(0, fim) });
+      ultimas.set(m[1], { x, tipos: tiposDe(resto.slice(0, resto.indexOf(')')), true), corpo: fim < 0 ? resto : resto.slice(0, fim) });
     }
+    // Função apagada por um SQL mais novo com a mesma assinatura (ex.: as rx_demonstracao_* no sql/102, DEC-214) não está
+    // mais em vigor; apagar só uma assinatura antiga (ex.: as do token no sql/101) não tira a versão em vigor.
+    for (const m of t.matchAll(/^DROP FUNCTION\s+(?:IF EXISTS\s+)?(?:public\.)?(\w+)\s*\(([^)]*)\)/gim))
+      if (ultimas.has(m[1]) && ultimas.get(m[1]).tipos === tiposDe(m[2], false)) ultimas.delete(m[1]);
   }
   for (const [nome, u] of ultimas) if (u.corpo.includes('›')) avisar(`sql/${u.x} (${nome}, a versão em vigor)`, u.corpo.split('\n').filter(l => !/^\s*--/.test(l)).join('\n'));
   // Revisão completa (#219, DEC-208): os documentos atuais (o mapa, o registro da LGPD, o README e o CLAUDE.md) também
