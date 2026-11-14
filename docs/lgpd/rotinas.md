@@ -14,7 +14,7 @@
 RXSync). Exemplos: uma credencial vazada (token, chave, senha), um painel aberto por quem não devia, um e-mail com dados
 mandado para a pessoa errada, um servidor invadido.
 
-**Quem detecta:** qualquer aviso do Telegram (Alertas: tentativas recusadas no 00 e no 02, entradas na Central, assinatura
+**Quem detecta:** qualquer aviso da Central › Avisos (Alertas: tentativas recusadas no 00 e no 02, entradas na Central, assinatura
 errada no 10), uma clínica, um paciente ou o próprio Jean.
 
 **Passo a passo (o Jean decide e faz):**

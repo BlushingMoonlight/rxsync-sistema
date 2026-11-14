@@ -15,13 +15,13 @@
     { "nome": "decisão do Jean", "cor": "e99695", "descricao": "Situação: precisa de decisão do Jean antes de seguir." },
     { "nome": "bloqueado", "cor": "333333", "descricao": "Situação: depende de outra coisa (escreva do quê na Issue)." },
 
-    { "nome": "sistema", "cor": "c5def5", "descricao": "Área: workflows 00 a 03, Actions, publicação e servidores." },
+    { "nome": "sistema", "cor": "c5def5", "descricao": "Área: workflows 00 a 06 (inclusive a Central), Actions, publicação e servidores." },
     { "nome": "atendimento", "cor": "c5def5", "descricao": "Área: workflows 10 a 14 (IA, lembretes, agenda externa, assistente, relacionamento)." },
-    { "nome": "clientes", "cor": "c5def5", "descricao": "Área: workflows 20 a 25 (cadastro, onboarding, go-live, painel, teste grátis)." },
+    { "nome": "clientes", "cor": "c5def5", "descricao": "Área: workflows 20 a 25 (cadastro, onboarding, go-live, painel, teste grátis) e 29 (entrada do painel)." },
     { "nome": "api", "cor": "c5def5", "descricao": "Área: workflows 26 a 28 (API, avisos de eventos e envio de mensagens do Enterprise)." },
-    { "nome": "financeiro", "cor": "c5def5", "descricao": "Área: workflows 30 e 31 (cobrança e assinantes)." },
+    { "nome": "financeiro", "cor": "c5def5", "descricao": "Área: workflows 30 a 32 (cobrança, assinantes e pagamento das consultas)." },
     { "nome": "site", "cor": "c5def5", "descricao": "Área: workflows 40 a 42 e as páginas do rxsync." },
-    { "nome": "painel", "cor": "c5def5", "descricao": "Área: o painel do cliente (a pasta painel/ do site e o workflow 24)." },
+    { "nome": "painel", "cor": "c5def5", "descricao": "Área: o painel do cliente (a pasta painel/ do site e os workflows 24 e 29)." },
     { "nome": "banco", "cor": "c5def5", "descricao": "Área: tabelas e funções do Postgres (sql/)." },
     { "nome": "termos", "cor": "c5def5", "descricao": "Área: Política de Privacidade e Termos de Uso." }
   ],

@@ -23,8 +23,8 @@ repositório (tarefa do Jean). ★ = linha que não estava na versão anterior d
 | 3 | TLS 1.2 ou superior em todas as conexões externas | Anexo II 7; Política 10 | ✅ | T-6 (SSL Labs, 27/10/2026): nota A em `app.rxsync.com.br`, `api.rxsync.com.br` e no endereço do n8n, só TLS 1.2 e 1.3, sem 1.0 nem 1.1; o site é do GitHub Pages (`https`) | T-6 (#168, #101) |
 | 4 | Bancos sem exposição à rede pública | Anexo II 7 | ✅ | conferido pelo Jean em 22/10 (#105) | — |
 | 5 | Separação lógica por cliente | Anexo II 7; Política 10 | ✅ | a clínica vem sempre da sessão, do token ou da chave conferidos no banco (`rx_painel_token`, `rx_api_autorizar`), nunca do pedido | — |
-| 6 | Acesso individualizado (na v7 e na v19, o "menor privilégio" vira o que existe hoje, DEC-151) | Anexo II 7; Política 10 | 🟡 | individual: painel (uma pessoa por e-mail, papéis no banco) e Central (um usuário). **Menor privilégio não:** todos os 34 workflows usam a mesma credencial do Postgres, com acesso a tudo, e a `N8N_API_KEY` dá controle total do n8n | **N-72** |
-| 7 | Dois fatores no primeiro acesso administrativo de cada aparelho | Anexo II 7 | ✅ | Central: senha + código no Telegram (DEC-062), aparelho lembrado depois (DEC-109, texto já ajustado na v6); painel: senha + código no e-mail | — |
+| 6 | Acesso individualizado (na v7 e na v19, o "menor privilégio" vira o que existe hoje, DEC-151) | Anexo II 7; Política 10 | 🟡 | individual: painel (uma pessoa por e-mail, papéis no banco) e Central (um usuário). **Menor privilégio não:** todos os 33 workflows usam a mesma credencial do Postgres, com acesso a tudo, e a `N8N_API_KEY` dá controle total do n8n | **N-72** |
+| 7 | Dois fatores no primeiro acesso administrativo de cada aparelho | Anexo II 7 | ✅ | Central: senha + código no e-mail de cadastro (DEC-186; antes, o Telegram da DEC-062), aparelho lembrado depois (DEC-109, texto já ajustado na v6); painel: senha + código no e-mail | — |
 | 8 | Registro de acessos | Anexo II 7; Política 3 e 10 | 🟡 | Central e painel: 12 meses (prova no código); servidores (n8n, Chatwoot, Dokploy): não dá para provar de fora do servidor, fica anotado como está (DEC-169) | — |
 | 9 | ~~Atualização periódica de imagens e dependências~~ | Anexo II 7 (até a v6) | — | promessa retirada na v7 e na v19 (DEC-151) | #101 |
 | 10 | Produção separada de testes | Anexo II 7 | ❌ | clínica de teste e `demo_*` no banco de produção (DEC-020, DEC-050) | #101 |
@@ -98,13 +98,16 @@ repositório (tarefa do Jean). ★ = linha que não estava na versão anterior d
 | 63 ★ | Fontes e bibliotecas no próprio site | ✅ (nenhum script de fora nas 35 páginas) | — |
 | — | A chave `rx_ref` (código da prospecção) no `sessionStorage` do index e da contratação, e o registro do clique do lead (52, `/prospeccao-clique`) | ✅ declarados na v19 | — |
 
-## 5. Telegram, Resend e fornecedores (Política 6; Anexo II 9)
+## 5. Avisos internos, Resend e fornecedores (Política 6; Anexo II 9)
+
+Desde 01/11/2026 (DEC-184; Política v20 e Termos v8), o Telegram saiu da lista de fornecedores: os avisos internos
+ficam na Central RXSync. As linhas 64 a 66 continuam valendo para os avisos da Central.
 
 | # | Promessa | Hoje | Achado |
 |---|---|---|---|
-| 64 ★ | Telegram: sem dados de pacientes, salvo nome, telefone e motivo quando o aviso de urgência não chega | ✅ cumprem: 10, 11, 12, 24, 25, 40, 52, 54 (conferidos todos os nós "Notificar"); o 41 manda só o aviso do e-mail recebido e o domínio do remetente desde o #194 (N-34, DEC-154; cenário `41_email_so_o_aviso`); o 01 manda só o tipo do erro desde o PR B da #191 (N-60), e o 13 (erro do assistente do dono) também, desde o pente fino de 25/10/2026 (cenários `13_erro_assistente_*`) | — |
-| 65 ★ | Telegram no teste ao vivo: só especialidade, origem e se marcou | ✅ 40 | — |
-| 66 ★ | Telegram na prospecção: só códigos | ✅ (o `verificar.mjs` confere) | — |
+| 64 ★ | Avisos internos sem dados de pacientes (desde a DEC-194, nem quando o aviso de urgência não chega) | ✅ cumprem: 10, 11, 12, 24, 25, 40, 52, 54 (conferidos todos os nós "Notificar"); o 41 manda só o aviso do e-mail recebido e o domínio do remetente desde o #194 (N-34, DEC-154; cenário `41_email_so_o_aviso`); o 01 manda só o tipo do erro desde o PR B da #191 (N-60), e o 13 (erro do assistente do dono) também, desde o pente fino de 25/10/2026 (cenários `13_erro_assistente_*`) | — |
+| 65 ★ | Avisos do teste ao vivo: só especialidade, origem e se marcou | ✅ 40 | — |
+| 66 ★ | Avisos da prospecção: só códigos | ✅ (o `verificar.mjs` confere) | — |
 | 67 ★ | Resend: e-mails operacionais, o CSV das conversas e os e-mails recebidos | ✅ na Política e no Anexo II da v7 | — |
 | 68 ★ | OpenAI: respostas, áudio, leitura, teste ao vivo, prospecção, Central | ✅ (10, 13, 40, 52, 53, 06) | — |
 | 69 ★ | SerpApi, BrasilAPI, sslip.io, GitHub, Google, Asaas na lista | ✅ | — |
@@ -115,7 +118,7 @@ repositório (tarefa do Jean). ★ = linha que não estava na versão anterior d
 |---|---|---|---|
 | 70 ★ | Preços (4.2, 4.3) | ✅ = tabela `precos` | — |
 | 71 ★ | Teste de 7 dias contados do go-live; aviso por e-mail antes do fim; suspensão automática no fim; sem cobrança sem confirmação (4.11) | ✅ 23 (`trial_fim`), 25 | — |
-| 72 ★ | Um teste por CPF/CNPJ, e-mail e número (4.13) | 🟡 o 20 só **avisa** (Telegram) quando o CPF/CNPJ já testou; a cláusula diz "pode negar", então não é obrigação | — |
+| 72 ★ | Um teste por CPF/CNPJ, e-mail e número (4.13) | 🟡 o 20 só **avisa** (Central › Avisos) quando o CPF/CNPJ já testou; a cláusula diz "pode negar", então não é obrigação | — |
 | 73 ★ | Suspensão por atraso: 10 dias do vencimento, com aviso de 5 dias; encerrar com 30 dias (11.7) | ✅ 31 | — |
 | 74 ★ | Franquia: aviso aos 80%; limitar só depois de 2 meses e 15 dias de aviso (11.4) | ✅ 10 e Central (`editar_limites`) | — |
 | 75 ★ | Cancelamento no painel vale como aviso de 30 dias, com e-mail de confirmação (18.1) | ✅ 29 `conta_exclusao_*` | — |

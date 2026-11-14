@@ -10,7 +10,7 @@ coisa: o Asaas **da clínica**, para o paciente pagar a consulta (DEC-092); ele 
 |---|---|---|---|---|---|---|
 | 30 | Financeiro - Cobrança Asaas | a cada 15 minutos; webhook `POST /cobrar-agora` (`contratar.html` e workflow 24, com o cabeçalho do site e só para quem aceitou ou pediu para pagar há até 15 minutos, `rx_cobrar_agora_pode`, #71); `POST /link-pagamento` (`contratar.html`); `POST /asaas` (Asaas, com autenticação no cabeçalho) | `cadastro`, `asaas_eventos_vistos` | `cadastro` | 02 | Asaas, Resend |
 | 32 | Financeiro - Pagamento das consultas | webhook `POST /pagamento-clinica` (painel, Agenda › Ajustes da agenda › Receber dos pacientes); `POST /asaas-clinica?c=` (Asaas da clínica, token conferido no banco); chamado pelo 10 (sub-workflow); a cada 15 minutos | `integracoes_pagamento`, `pagamentos_consulta`, `agendamentos`, `cadastro`, `tipos_consulta`, `config_segredos` (pelas funções) | `integracoes_pagamento`, `pagamentos_consulta`, `aceites_documentos`, `agendamentos.pago_em` (pelas funções `rx_pagamento_asaas_*`) | — | Asaas da clínica (lista fechada) |
-| 31 | Financeiro - Gestão de assinantes | todo dia às 8h10; a cada 15 minutos (pedidos da Central) | `cadastro`, `faq`, `central_pedidos_asaas`, `config_segredos` (token do Chatwoot) | `cadastro`, `faq`, `asaas_fotos`, `central_pedidos_asaas`; apaga tudo da clínica (`rx_clinica_apagar`) | 02 | Asaas, Evolution API, Chatwoot, Resend, Telegram (Notificar) |
+| 31 | Financeiro - Gestão de assinantes | todo dia às 8h10; a cada 15 minutos (pedidos da Central) | `cadastro`, `faq`, `central_pedidos_asaas`, `config_segredos` (token do Chatwoot) | `cadastro`, `faq`, `asaas_fotos`, `central_pedidos_asaas`; apaga tudo da clínica (`rx_clinica_apagar`) | 02 | Asaas, Evolution API, Chatwoot, Resend, Central (Avisos, pelo 02) |
 
 ## 30: gerar cobranças
 
@@ -99,7 +99,7 @@ flowchart LR
   M --> ASA[Asaas: GET, POST<br/>ou DELETE]
   ASA --> R[Registrar resultado]
   R --> CAD[(cadastro, asaas_fotos,<br/>pedido feito/falhou)]
-  R --> TG[Notificar<br/>Telegram]
+  R --> TG[Notificar<br/>Central › Avisos]
 ```
 
 | Origem | Destino | O que passa |
@@ -108,7 +108,7 @@ flowchart LR
 | 29 (confirmação da exclusão da conta, `sql/051`) | `central_pedidos_asaas` | Desde a DEC-114: contratado sem go-live, `assinatura_cancelar` (`DELETE /subscriptions/…`); teste grátis com o pagamento gerado, `assinatura_cancelar` e `cobranca_cancelar` (`DELETE /payments/…` da taxa). Sem efeito no cadastro (a confirmação já gravou). |
 | 31 "Pegar pedidos ao Asaas" | 31 | Até 10 pedidos `pendente` passam a `enviando`; um `enviando` parado há mais de 30 minutos vira `falhou`. **Fila vazia: o workflow para ali, sem nenhuma chamada ao Asaas.** |
 | 31 "Pedir ao Asaas" | Asaas | A chamada pedida, com a credencial que já existe ("Asaas Sandbox"). |
-| 31 "Registrar resultado (Asaas)" | `cadastro`, `asaas_fotos`, `central_pedidos_asaas` | Deu certo: aplica o efeito (pela `rx_tabela_atualizar`) e marca `feito`; deu errado: `falhou`, com a resposta. Aviso no Telegram (Notificar) com o resultado. |
+| 31 "Registrar resultado (Asaas)" | `cadastro`, `asaas_fotos`, `central_pedidos_asaas` | Deu certo: aplica o efeito (pela `rx_tabela_atualizar`) e marca `feito`; deu errado: `falhou`, com a resposta. Aviso na Central (Avisos, pelo 02) com o resultado. |
 
 ## 32: pagamento das consultas pelo Asaas da clínica (DEC-092)
 

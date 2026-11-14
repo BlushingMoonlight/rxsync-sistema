@@ -4,7 +4,7 @@
 
 Como a Central (`rxsync.com.br/central/`) se organiza, como se navega nela e de que peças ela é feita. Esta página é a
 documentação do sistema de design: quem mexer na página da Central segue o que está aqui, e uma mudança de regra
-entra aqui no mesmo PR. Os fluxos (ações, banco, Telegram) ficam em [central.md](central.md).
+entra aqui no mesmo PR. Os fluxos (ações, banco, avisos) ficam em [central.md](central.md).
 
 - **Página:** `central/index.html` no site, montada a partir de `central/fonte/` por `scripts/central_montar.mjs`, que
   recalcula a regra de segurança (CSP).
@@ -79,7 +79,7 @@ flowchart TB
 | Saúde do sistema | falhas por workflow, WhatsApp, agendas externas, avisos de eventos, SQL, GitHub | `sistema` | Sistema |
 | Análise › Crescimento | abas 30 e 90 dias, mini testes do site, pedidos de demonstração | `funil`, `funil_completo` | Funil, Funil completo |
 | Análise › Uso e limites | mensagens × franquia por clínica, projeção | `uso` | Uso e limites |
-| Análise › Avisos | o que passou pelo Telegram, sem o texto | `avisos` | Avisos |
+| Análise › Avisos | os avisos internos, com o texto, 90 dias (DEC-179) | `avisos` | Avisos |
 | Análise › Agregados | contagens e médias (só com a chave ligada por SQL, DEC-057) | `agregados` | Agregados |
 | Vendas › Prospecção | Desde a DEC-211, sem abas: a tela de início (molde A: o estado numa linha com "Retomar", "Para começar", "Precisa de você", as campanhas com o interruptor, os números de 7 dias e as linhas Leads, Números, Prompt da IA, Públicos e Relatório), a "Nova campanha" em 5 passos (molde F), a campanha (molde C, com o "Avançado" fechado), Leads com as visões Lista e Conversas, Números com as regras fixas no fim, o Prompt da IA (molde E) e o Relatório (molde G). Antes: 9 abas (DEC-191) | `prosp_*` (ver [marketing](marketing.md#central-página-e-ações)) | — (nova, PR 3) |
 | Sistema › Segurança | abas Aparelhos e Registro (lista + detalhe) | `sessoes`, `registro` | Segurança |
@@ -167,7 +167,7 @@ semânticos. Contraste medido (WCAG 2.2 AA: 4,5:1 no texto, 3:1 em bordas e cont
 
 | Padrão | Como funciona | Servidor |
 |---|---|---|
-| Liga/desliga | um toque; registro, Telegram e "Desfazer" (mudar de novo) | `ligar_chave` sem CONFIRMAR (DEC-066) |
+| Liga/desliga | um toque; registro, aviso e "Desfazer" (mudar de novo) | `ligar_chave` sem CONFIRMAR (DEC-066) |
 | Nível 1 | botão Salvar | nada além da sessão |
 | Nível 2 | janela com antes/depois e Confirmar | `confirmacao = 'CONFIRMAR'` |
 | Nível 3 | janela, antes/depois e o nome da clínica digitado; o botão só libera com o nome certo | `confirmacao_nome` (`rx_texto_busca`) |

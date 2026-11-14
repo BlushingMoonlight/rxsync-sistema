@@ -69,7 +69,7 @@ contato; conversa com uma IA sem saber que é IA; dado guardado tempo demais.
 5. IA que nunca diz ser pessoa (resposta que diz é barrada e a conversa passa para o Jean); passa para o Jean quando pedido.
 6. Mínimo de dados (seção 2) e prazos curtos, apagados sozinhos: 90 e 180 dias; 30 dias depois de sair ou contratar;
    13 meses só o resumo do número de quem já recebeu; 25 meses só sem texto e sem contato.
-7. Nada sensível no Telegram (só códigos; nem a legenda de foto ou documento); os workflows não guardam execuções.
+7. Nada sensível nos avisos internos (só códigos; nem a legenda de foto ou documento); os workflows não guardam execuções.
 8. Parada automática: "pare" ou recusa acima do limite pausa o anúncio, o conjunto ou o número.
 9. Canal do titular: contato@rxsync.com.br, assunto "Privacidade", também para saber de onde veio o contato.
 
