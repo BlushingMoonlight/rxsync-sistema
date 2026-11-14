@@ -47,6 +47,25 @@ não tem uso.
 | 7 | 7 · Documentos | [7-documentos.md](7-documentos.md) | médio |
 | 8 | 8 · Limpeza e organização (a última) | [8-limpeza.md](8-limpeza.md) | médio |
 
+## Etapa 0 · Retomada (antes da camada 6)
+
+As camadas 1 a 4 foram feitas em 03/11/2026. Depois disso entraram as DEC-196 a DEC-214, que mudaram workflows, SQL
+(do `sql/092` ao `sql/102`), telas e textos. Antes da camada 6, a próxima conta faz esta etapa, em um PR só:
+
+1. Pegue o commit-base de cada relatório (seção "Base"): no `rxsync-sistema`, `08d368e` (camada 2), `f2704cc` (1),
+   `31a37c0` (4) e `9a12d63` (3); no `rxsync`, `12a3e30` (as quatro).
+2. Compare cada base com a `main` do dia (`git diff --stat <base> origin/main`, nos dois repositórios). Leia as
+   DEC-196 a DEC-214 no `docs/decisoes.md` para saber por que cada peça mudou.
+3. Passe as regras de cada camada (o arquivo dela nesta pasta) **só no que mudou** desde a base, peça por peça, com a
+   mesma prova e as mesmas 4 regras.
+4. Em cada relatório antigo (`docs/auditorias/2026-11-03-pente-fino-camada-*.md`), acrescente no fim uma seção
+   "Retomada (DD/MM/AAAA)": a base nova, o que foi olhado e os achados ("sem bug", se não houver). O resto do
+   relatório não muda.
+5. Atualize o `docs/mapa/camadas.md` (totais e a linha "Conferido em") e o `docs/mapa/pacotes.md` com o que mudou.
+6. Marque a caixa "0 · Retomada" no Andamento, no PR dessa etapa.
+
+Depois, siga a ordem: 6, 5, 7 e 8, uma camada por vez.
+
 ## Andamento
 
 Marque no PR do relatório de cada camada, com a data e o link.
@@ -55,6 +74,7 @@ Marque no PR do relatório de cada camada, com a data e o link.
 - [x] 1 · n8n: 03/11/2026, [relatório](../auditorias/2026-11-03-pente-fino-camada-1-n8n.md) (3 bugs, corrigidos nos workflows 24, 12 e 20; 1 decisão do Jean, aplicada no workflow 10, DEC-194)
 - [x] 4 · Textos que saem para as pessoas: 03/11/2026, [relatório](../auditorias/2026-11-03-pente-fino-camada-4-textos.md) (4 bugs, corrigidos nos workflows 10, 30 e 23 e no `sql/091`; 2 decisões do Jean, para a próxima versão dos Termos e da Política, DEC-195)
 - [x] 3 · Interface: 03/11/2026, [relatório](../auditorias/2026-11-03-pente-fino-camada-3-interface.md) (12 bugs, corrigidos no workflow 24 e nas telas do `rxsync`, com um teste cada; 5 decisões do Jean)
+- [ ] 0 · Retomada das camadas 1 a 4 (o que mudou desde 03/11/2026, DEC-196 a DEC-214; veja a "Etapa 0" acima)
 - [ ] 6 · Serviços de fora
 - [ ] 5 · GitHub e automações
 - [ ] 7 · Documentos
