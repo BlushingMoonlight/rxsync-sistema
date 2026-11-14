@@ -11,7 +11,7 @@ entra aqui no mesmo PR. Os fluxos (ações, banco, Telegram) ficam em [central.m
 - **Servidor:** o mesmo workflow 04 e as funções `rx_central*`; os níveis de confirmação estão no `sql/030` (DEC-066).
 - **Situação:** no ar (plano aprovado em 15/10/2026; página nova desde o `rxsync` depois do `sql/030`). Telas que entraram
   depois e seguem este sistema (N-44): Análise › **Métricas** (`tela_metricas`, DEC-146), o **assistente ao lado** (IA da
-  Central, `tela_assistente`, DEC-145), Marketing › **Demonstrações** (`tela_demonstracoes`, DEC-125), a ficha ›
+  Central, `tela_assistente`, DEC-145), a ficha ›
   **Acessos recentes** (antes "Histórico do painel") e o **Enviar conversas** (DEC-131 e DEC-136).
 
 ## Visual claro (entrega 5 do novo front, DEC-156)
@@ -61,7 +61,6 @@ flowchart TB
   F4 --> DP[Dados protegidos<br/>chave própria]
   A --> A1[Crescimento] & A2[Uso e limites] & A3[Avisos] & A4[Agregados<br/>só por SQL] & A5[Métricas<br/>chave tela_metricas]
   MK --> P[Prospecção<br/>chave tela_prospeccao]
-  MK --> DM[Demonstrações<br/>chave tela_demonstracoes]
   P --> P1[Campanhas] & P8[Públicos] & P2[Números<br/>QR só na tela] & P3[Leads] & P9[Conversas] & P4[Relatórios] & P5[Buscas] & P6[Regras] & P7[Custos]
   AD --> D1[Segurança<br/>Aparelhos e Registro] & D2[API Enterprise] & D3[Ajustes da Central]
 ```
@@ -92,12 +91,12 @@ flowchart TB
 | Tamanho | Largura | Navegação | Conteúdo |
 |---|---|---|---|
 | Celular | < 768 px | barra de cima (voltar, título, busca, avisos) e barra de baixo: Hoje, Clientes, Prospecção, Avisos, Mais, com contador (DEC-191) | uma coluna; a ficha abre por cima da lista |
-| iPad em pé | 768–1023 px | trilho de 96 px: Hoje, Clientes, Prospecção, Demonstrações, Avisos, Financeiro e Mais (DEC-191); barra de cima com caminho e busca | uma coluna larga; janelas no centro |
+| iPad em pé | 768–1023 px | trilho de 96 px: Hoje, Clientes, Prospecção, Avisos, Financeiro e Mais (DEC-191; as Demonstrações saíram na DEC-214); barra de cima com caminho e busca | uma coluna larga; janelas no centro |
 | iPad deitado | 1024–1439 px | menu lateral de 256 px em grupos (Operação, Vendas, Análise, Sistema; DEC-191), recolhível para 76 px | lista + detalhe em Clientes e no Registro |
 | Computador | ≥ 1440 px | o mesmo menu lateral; ⌘K abre a busca | lista + detalhe, até 1.180 px de conteúdo |
 
 No iPad em pé e no celular, o resto fica em **Mais**, em 3 grupos (Análise, Sistema e Conta); no celular, antes deles,
-o que não cabe na barra (Financeiro e Demonstrações). A árvore completa está em [central.md](central.md), seção
+o que não cabe na barra (Financeiro). A árvore completa está em [central.md](central.md), seção
 "Árvore" (DEC-191). Toda mudança aqui segue o [método de produto](../front/metodo.md) (DEC-192).
 
 ```mermaid
@@ -225,3 +224,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-078](../decisoes.md#dec-078) · Marketing da Central: chaves desligadas e níveis (exceção à DEC-066)
 - [DEC-088](../decisoes.md#dec-088) · Públicos na prospecção: a busca e os contatos saem do conjunto
 - [DEC-156](../decisoes.md#dec-156) · Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor
+- [DEC-214](../decisoes.md#dec-214) · As demonstrações por link saem: a seção Demonstrações sai do menu, do trilho e do Mais

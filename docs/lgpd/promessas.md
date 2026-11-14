@@ -65,7 +65,7 @@ repositório (tarefa do Jean). ★ = linha que não estava na versão anterior d
 | 35 | Pedido de demonstração | 180 dias | ✅ `rx_central_limpar` | — |
 | 36 | Chat do site | 180 dias da última mensagem | 🟡 as conversas saem (03); os **contatos** do widget sem conversa entram na rotina dos contatos antigos, que só conta até o Jean dizer "pode" (chave `chatwoot_contatos_antigos`, DEC-149) | **N-33** |
 | 37 ★ | Prospecção: sem resposta 90 d; respondeu 180 d; saiu 30 d (fica só o pedido); contratou 30 d; "já recebeu" 13 meses; registro e classificação 25 meses; pedido para sair enquanto houver prospecção | Política 8 | ✅ 53 (rotina das 3h40), cenário `53_limpar_abordados_13_meses` | — |
-| 38 ★ | Demonstração por link: uso 180 d do último acesso; o link, até 180 d depois do último acesso e do vencimento | Política 8 | ✅ `rx_demonstracao_limpar` | — |
+| 38 | ~~Demonstração por link: uso 180 d do último acesso; o link, até 180 d~~ | saiu da Política na v23 (DEC-214) | — | — |
 | 39 ★ | Demonstração do projeto sob medida: 90 d do último uso por aparelho; IP resumido | Política 8 | ✅ `demo_limpar`, `demo_ip_resumo` (`sql/059`) | — |
 | 40 ★ | Perguntas à IA da Central: 12 meses | Política 8 | ✅ `rx_central_limpar` | — |
 | 41 | Cadastro, contratação, aceite e cobrança | durante o contrato + em regra 5 anos | ✅ 5 anos do fim do contrato ou do teste, saem os dados pessoais do `cadastro` e ficam o código, as datas, o plano e o aceite (DEC-168): 03, `rx_cadastro_cinco_anos` (`sql/065`), cenário `03_cadastro_5_anos`. O registro do aceite (`aceites_registro`, `aceites_documentos`) fica como prova | N-71 (#190, fechada) |
@@ -94,7 +94,7 @@ repositório (tarefa do Jean). ★ = linha que não estava na versão anterior d
 | 59 ★ | Nas páginas com link pessoal, o endereço vai ao Google sem o código | ✅ desde o PR A da #191 (`rxsync` #78), o `?ref=` também sai do endereço que vai ao Google | — |
 | 60 ★ | Chat só carrega no toque ou com `?suporte=1` | ✅ | — |
 | 61 ★ | Armazenamento do painel: só a sessão (na aba) e a lembrança; nada de e-mail, senha ou paciente | ✅ (teste `painel_entrada`) | — |
-| 62 ★ | Armazenamento da demonstração por link: código do aparelho, aviso visto; código da visita na aba | ✅ a v19 cita também `demo_tema` e `demo_itens` (sem dado pessoal) | — |
+| 62 | ~~Armazenamento da demonstração por link~~ | saiu da Política na v23 (DEC-214) | — |
 | 63 ★ | Fontes e bibliotecas no próprio site | ✅ (nenhum script de fora nas 35 páginas) | — |
 | — | A chave `rx_ref` (código da prospecção) no `sessionStorage` do index e da contratação, e o registro do clique do lead (52, `/prospeccao-clique`) | ✅ declarados na v19 | — |
 
@@ -102,9 +102,9 @@ repositório (tarefa do Jean). ★ = linha que não estava na versão anterior d
 
 | # | Promessa | Hoje | Achado |
 |---|---|---|---|
-| 64 ★ | Telegram: sem dados de pacientes, salvo nome, telefone e motivo quando o aviso de urgência não chega | ✅ cumprem: 10, 11, 12, 24, 25, 40, 43, 52, 54 (conferidos todos os nós "Notificar"); o 41 manda só o aviso do e-mail recebido e o domínio do remetente desde o #194 (N-34, DEC-154; cenário `41_email_so_o_aviso`); o 01 manda só o tipo do erro desde o PR B da #191 (N-60), e o 13 (erro do assistente do dono) também, desde o pente fino de 25/10/2026 (cenários `13_erro_assistente_*`) | — |
+| 64 ★ | Telegram: sem dados de pacientes, salvo nome, telefone e motivo quando o aviso de urgência não chega | ✅ cumprem: 10, 11, 12, 24, 25, 40, 52, 54 (conferidos todos os nós "Notificar"); o 41 manda só o aviso do e-mail recebido e o domínio do remetente desde o #194 (N-34, DEC-154; cenário `41_email_so_o_aviso`); o 01 manda só o tipo do erro desde o PR B da #191 (N-60), e o 13 (erro do assistente do dono) também, desde o pente fino de 25/10/2026 (cenários `13_erro_assistente_*`) | — |
 | 65 ★ | Telegram no teste ao vivo: só especialidade, origem e se marcou | ✅ 40 | — |
-| 66 ★ | Telegram na prospecção: só códigos; na demonstração por link: clínica e número do link | ✅ (o `verificar.mjs` confere) | — |
+| 66 ★ | Telegram na prospecção: só códigos | ✅ (o `verificar.mjs` confere) | — |
 | 67 ★ | Resend: e-mails operacionais, o CSV das conversas e os e-mails recebidos | ✅ na Política e no Anexo II da v7 | — |
 | 68 ★ | OpenAI: respostas, áudio, leitura, teste ao vivo, prospecção, Central | ✅ (10, 13, 40, 52, 53, 06) | — |
 | 69 ★ | SerpApi, BrasilAPI, sslip.io, GitHub, Google, Asaas na lista | ✅ | — |

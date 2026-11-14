@@ -1,12 +1,12 @@
 {
-  "_sobre": "Workflow 06 (DEC-207): o assistente da Central citou \"Central › Marketing › Demonstrações\", que não existe mais. Esperado: trocado por Demonstrações (a tela com esse nome), 1 troca; as propostas passam como vieram.",
+  "_sobre": "Workflow 06 (DEC-207): o assistente da Central citou \"Central › Marketing › Prospecção\", que não existe mais. Esperado: trocado por Prospecção (a tela com esse nome), 1 troca; as propostas passam como vieram.",
   "inicio": "Conferir caminhos da resposta",
   "itens": [
     {
       "r": {
         "fim": true,
         "ok": true,
-        "texto": "Os links ficam em Central › Marketing › Demonstrações.",
+        "texto": "As campanhas ficam em Central › Marketing › Prospecção.",
         "propostas": []
       }
     }

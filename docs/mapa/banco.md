@@ -39,7 +39,6 @@ flowchart LR
     T9[(Entrada do painel<br/>5 tabelas painel_*)]
     T7[(Central RXSync<br/>17 tabelas)]
     T8[(Prospecção<br/>27 tabelas prosp_*)]
-    T10[(Demonstrações<br/>5 tabelas demonstrac*)]
   end
   MK --> T8
   AT --> T2 & T3 & T4
@@ -49,7 +48,6 @@ flowchart LR
   ADM --> T1 & T5
   SI --> T6 & T7
   CL --> T9
-  MK & SI --> T10
 ```
 
 | Origem | Destino | O que passa |
@@ -64,7 +62,6 @@ flowchart LR
 | Financeiro (30 e 31) | Clínica | Dados do Asaas, pagamentos, atraso, suspensão, reativação e cancelamento no `cadastro`. O 31 apaga tudo da clínica 15 dias depois do fim do contrato (`rx_clinica_apagar`). |
 | Sistema (00 a 03) e Site (40) | Sistema e site | O 00 roda os SQL novos e anota em `deploy_sql`. O 40 grava o mini teste do site em `mini_teste` e `avisos_internos_dia`. O 03 também apaga, todo dia, o que passou do prazo em Pacientes e em API e avisos (seção 10). |
 | Sistema (01 a 05) e Site (41) | Central RXSync | O 01 anota as falhas e o 02 os avisos (sem o texto), depois do Telegram; o 41 guarda os pedidos de demonstração; o 04 cuida da entrada, das sessões, do registro e das edições (inclusive as da aba Clientes, que gravam no `cadastro` pela `rx_tabela_atualizar`, em `recursos_liberados`, `aceites_registro`, `combinados_comerciais` e na fila `central_pedidos_asaas`); o 05 tira a foto do dia e anota o WhatsApp e o GitHub; o 31 executa a fila e grava `asaas_fotos`. Detalhe em [central](central.md). |
-| Central (04) e Site (43) | Demonstrações | O 04 cria, edita e apaga os links (Central › Demonstrações); o 43 grava as visitas, os eventos, o escopo e os envios de quem abre um link (DEC-125). O 03 apaga o uso 180 dias depois do último acesso. Detalhe em [site](site.md#43-demonstração-por-link) e [marketing](marketing.md#demonstrações-por-link-dec-125). |
 | Equipe RXSync (Adminer) | Clínica e API e avisos | Plano Enterprise, franquia, `nichos`, chaves da API (`rx_api_chave_criar`) e destino dos avisos (`rx_aviso_destino_definir`). |
 | Agenda | API e avisos | Não aparece no desenho: o gatilho de `agendamentos` põe na fila `avisos_saida` cada consulta marcada, remarcada ou cancelada (só clínica com destino ligado). |
 
@@ -262,11 +259,6 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `pagamentos_consulta` | Links de pagamento do Asaas da clínica, um por consulta (sem dado do paciente): código, endereço, valor, situação (desde o `sql/053`, também `duplicado`: pago depois de a consulta já estar paga por outro link), cobrança paga | 038 | 32 (pelas funções) | 32; `rx_pagamento_dados` | fim do teste ou do contrato |
 | `pagamentos_reservas` | Consulta reservada enquanto o 32 cria o link no Asaas da clínica: dois pedidos ao mesmo tempo não criam dois links (F-07, DEC-120) | 053 | 32 (`rx_pagamento_reservar`, `rx_pagamento_asaas_links`) | 32 | quando o link é gravado; vale 10 minutos; sobra de mais de 1 dia sai |
 | `asaas_eventos_vistos` | Pagamentos do Asaas da RXSync já tratados pelo 30 (`pay_...|pago`): o aviso repetido é ignorado (F-08, DEC-120) | 053 | 30 (`rx_asaas_evento_visto`, junto com a gravação) | 30 | 30 dias |
-| `demonstracoes` | Links de demonstração por clínica (DEC-125): código de 16 letras, clínica, Dr./Dra., médico, especialidade, cidade, cor, anotação e mensagem (só a Central), lead PX-, validade, situação e o resumo do uso (primeiro e último acesso, visitas, últimos avisos) | 056 | 04 (`rx_central_demonstracoes`), 43 (`rx_demonstracao_site`) | 04, 43 | a Central (nível 3); 03 quando o último acesso e o vencimento passaram de 180 dias |
-| `demonstracao_visitas` | Uma visita por aba aberta: códigos aleatórios do aparelho e da aba, início e fim, eventos, tipo de aparelho, família do navegador e o resumo do IP (md5 com sal) | 056 | 43 | 04, 43 | 180 dias depois do último acesso ao link (03); junto com o link |
-| `demonstracao_eventos` | Telas, toques, perguntas nos chats de exemplo de cada visita (até 500 letras de detalhe) | 056 | 43 | 04 | junto com a visita |
-| `demonstracao_escopo` | A escolha atual de cada item do escopo da demonstração (quero, não preciso, dúvida) e a anotação | 056 | 43 | 04, 43 | 180 dias depois do último acesso (03); junto com o link |
-| `demonstracao_envios` | Cada "Enviar para a RXSync" (com a foto das escolhas) e cada "Quero conversar" (com o texto) | 056 | 43 | 04 | 180 dias depois do último acesso (03); junto com o link |
 | `aceites_documentos` | Aceites de documentos depois da contratação (ex.: Termos v4 ao conectar o Asaas; Termos v5 ao criar a senha do painel, DEC-097; desde o `sql/050`, a v6 na senha, no Asaas, na tela "Termos atualizados" `painel_nova_versao` e o aceite tácito `uso_apos_vigencia`, DEC-113), com IP e navegador; imutável (gatilho) | 038 | 32 (`rx_pagamento_asaas_conectar`), 29 (`rx_painel`, contexto `painel_senha`) | — | nunca (prova do aceite, como o `aceites_registro`) |
 | `integracoes_agenda` | Integração com o Reservio (+ os serviços da assistente, a leitura inicial, a confirmação da conta de teste, `sql/078`, DEC-173; um negócio do Reservio, uma clínica: o banco recusa, R-12) | historico/09 (+ 078) | 12 | 10 (`rx_reservio_info`), 12, 24; `rx_modo_medicos` | fim do teste ou do contrato; desconectar no painel |
 | `integracao_pendencias` | O que a equipe precisa fazer à mão no Reservio (cancelar, cancelar a reserva antiga, lançar, bloquear), com quem fez a mudança | 078 | 12 | 12 (painel e avisos) | resolvidas: 30 dias depois; fim do teste ou do contrato (`rx_clinica_apagar`) |
@@ -452,7 +444,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `rx_central_editar` | Edições da fase 3 (limites, onboarding, chaves da API, avisos de eventos, desfazer) | 027 | `rx_central` |
 | `rx_central_aviso_gravar`, `rx_central_falha_gravar`, `rx_central_pedido_gravar` | Gravações do 02, do 01 e do 41 | 027 | 02, 01, 41 |
 | `rx_central_whatsapp_gravar`, `rx_central_github_gravar`, `rx_central_foto_dia` | Coleta | 027 | 05 |
-| `rx_central_limpar` | Prazos da Central (desde o `sql/056`, também chama a `rx_demonstracao_limpar`) | 027 (+ 028, 029, 041, 048, 056) | 03 |
+| `rx_central_limpar` | Prazos da Central (de 056 a 101, também chamava a `rx_demonstracao_limpar`; sem ela desde o `sql/102`, DEC-214) | 027 (+ 028, 029, 041, 048, 056, 102) | 03 |
 | `rx_central_reiniciar` | Desbloqueio de emergência (apaga a senha; "Criar senha" de novo pelo Telegram) | 027 (+ 028) | só um SQL novo num PR |
 | `rx_plano` | O plano pela regra única (DEC-102, #75): `essencial`, `gestao` ou `enterprise`; vazio ou desconhecido = `essencial` | 046 | `rx_plano_essencial`, `rx_plano_enterprise`, `rx_recursos`, `rx_preco_oficial`; 24 e 30 |
 | `rx_plano_essencial`, `rx_plano_enterprise` | É Essencial / Enterprise? Desde o `sql/046`, pela `rx_plano` (antes, plano vazio contava como Gestão) | 029, 046 | `rx_recursos`; funções da API e dos avisos; 28 |
@@ -483,8 +475,6 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `rx_prosp_sinal`, `rx_prosp_motor_vivo`, `rx_prosp_orgao_publico`, `rx_prosp_diz_ser_pessoa` | Travas da Política v10 (DEC-083): sinal de vida do 52 e do 53, lista fixa de órgãos públicos, resposta da IA que diz ser pessoa | 034 | 50, 51, 52, 53 |
 | `rx_central_prosp_publicos` (de novo no `sql/061`: o "fora da saúde" no filtro "Bloqueados" e no pôr de volta em lote, DEC-147) e mais 14 `rx_prosp_*` | Públicos (DEC-088): telas e ações da aba Públicos; fuso (`rx_prosp_fuso_grupo`, `rx_prosp_uf_grupo`, `rx_prosp_fusos`), créditos por público e teto geral, situação e números de cada contato, conjuntos que usam o público, pedir buscas, gatilho que dá o público à mensagem e a migração (`rx_prosp_migrar_publicos`). Também valem as do 036: `rx_central`, `rx_central_prosp`, `rx_central_prosp_motor`, `rx_central_niveis`, `rx_central_nivel`, `rx_central_leituras`, `rx_prosp_padrao`, `rx_prosp_validar`, `rx_prosp_obj`, `rx_prosp_salvar`, `rx_prosp_duplicar`, `rx_prosp_buscas_agendar`, `rx_prosp_busca_proxima`, `rx_prosp_busca_gravar`, `rx_prosp_lote`, `rx_prosp_limpar`, `rx_prosp_contar`, `rx_prosp_foto_dia`, `rx_prosp_relatorio`, `rx_prosp_lead_tela` | 036 | 04, 50, 51, 53 | `rx_central_prosp`, 50, 51, 53 |
 | `rx_prosp_chaves_ligadas`, `rx_prosp_motor`, `rx_central_leituras`, `rx_central_origem_grupo` | Prospecção ligada (DEC-084 a DEC-087): o relógio do 54 só vigia com uma chave ligada; sinal de vida e disparo segurado para a Central; leituras que passam sem nível; "Prospecção" no Crescimento. Também valem as do 035: `rx_central`, `rx_prosp_numeros_vigiar`, `rx_prosp_tokens_testar`, `rx_prosp_resumo_inicio`, `rx_central_tela_funil_completo` | 035 | 04, 54 | 50 a 53, `rx_central_prosp` |
-| `rx_demonstracao_site`, `rx_demonstracao_publico`, `rx_demonstracao_aparelho`, `rx_demonstracao_texto`, `rx_demonstracao_codigo` | Demonstração por link (DEC-125): o que o site pede (abrir, eventos, escopo, conversar), com os limites, o que o site pode saber do link, aparelho e navegador, texto limpo e o código sorteado | 056 | 43; 04 (`rx_demonstracao_codigo`) |
-| `rx_central_demonstracoes`, `rx_demonstracao_link`, `rx_demonstracao_mensagem_pronta`, `rx_demonstracao_situacao`, `rx_demonstracao_limpar` | Central › Demonstrações (ações `dem_*`), o endereço, a mensagem pronta do WhatsApp, a situação na lista e os prazos | 056 | 04; 03 (`rx_demonstracao_limpar`, pela `rx_central_limpar`) |
 
 **Gatilhos:** `rx_prosp_imutavel` (antes de mudar `prosp_versoes` ou `prosp_prompts`: recusa sempre); `prosp_mensagens_publico` (`rx_prosp_mensagem_publico`: anota o público na mensagem); `aceites_documentos_imutavel` (o aceite dos documentos não muda nem sai); `cadastro_conexao_prazo` (`rx_conexao_prazo`: o prazo do link de conexão); `rx_cadastro_plano_desce` (plano que desce desliga os botões do Gestão, DEC-102); `cadastro_pausa_limpar` (`rx_cadastro_pausa_limpar`); `rx_aceite_imutavel` (antes de mudar ou apagar em `aceites_registro`: recusa sempre); `rx_aviso_agenda_insert` (depois de inserir em `agendamentos`) e `rx_aviso_agenda_update` (depois de mudar
 `status`, `inicio`, `fim`, `medico_id` ou `tipo_consulta_id`). Só registram algo para clínica com destino de avisos
@@ -507,7 +497,6 @@ ligado; qualquer erro dentro deles vira só um aviso no log, e a consulta é gra
 | Central: aparelhos lembrados (só o SHA-256 da lembrança) | 30 dias depois de vencer ou ser esquecido | 03 (`rx_central_limpar`) |
 | Central: aparelhos com Face ID (sem uso desde o `sql/048`) | 30 dias depois de desativado | 03 (`rx_central_limpar`) |
 | Prospecção: pedido do "Testar conversa" | quando o 52 responde, ou 1 hora | 52 e 03 |
-| Demonstração por link: visitas, eventos, escopo e envios / o link / códigos errados por IP | 180 dias depois do último acesso / quando o último acesso e o vencimento passaram de 180 dias / 2 horas (DEC-125) | 03 (`rx_demonstracao_limpar`) |
 | Os dados pessoais do `cadastro` (nome, CPF ou CNPJ, razão social, telefones, e-mail, endereços, representante, responsável técnico; lista na `rx_cadastro_campos_pessoais`) | 5 anos depois do fim do contrato ou do teste (`expurgo_em` − 15 dias); antes, a cópia fixa do aceite em `aceites_registro`, se faltar (DEC-168, #190) | 03 (`rx_limpeza_prazos` → `rx_cadastro_cinco_anos`, `sql/065`) |
 | Todos os dados de uma clínica (menos `cadastro` e `faq`) | Teste encerrado há 15 dias, cadastro parado 30 dias sem conectar, ou 15 dias depois do fim do contrato | 25 e 31 (`rx_clinica_apagar`), depois de um aviso no Telegram |
 | Contatos da clínica no Chatwoot | Junto com os dados da clínica (menos os protegidos, DEC-149); os antigos, sem conversa, só depois do "pode" do Jean (chave `chatwoot_contatos_antigos`) | 25 e 31; 03 (os antigos) |
@@ -558,8 +547,8 @@ Só anotações.
 11. **`rx_clinica_apagar` (última versão no `sql/047`, que guarda `pacientes_exclusoes`) não conhece as tabelas novas.** A foto do Asaas e as liberações de recurso saem pelo 03
     (`rx_central_limpar`) quando a clínica fica com os dados apagados, não na hora da exclusão (até 1 dia depois).
 12. **`rx_central` e os níveis copiados de novo a cada fase.** `rx_central`, `rx_central_niveis` e `rx_central_leituras`
-    têm a versão valendo no `sql/056` (demonstrações); a `rx_central_nivel` e a `rx_central_conferir_nivel`, no último SQL
-    que as redefiniu. Quem for mexer nelas parte da versão mais nova (procure `CREATE OR REPLACE FUNCTION rx_central(` em
+    têm a versão valendo no `sql/102` (a saída das demonstrações, DEC-214), como a `rx_central_conferir_nivel`; a
+    `rx_central_nivel`, no último SQL que a redefiniu. Quem for mexer nelas parte da versão mais nova (procure `CREATE OR REPLACE FUNCTION rx_central(` em
     `sql/`).
 13. **`rx_central_prosp` reescrita pelo `sql/036`** (Públicos). Quem for mexer nela parte do 036.
 14. **Funções da prospecção reescritas pelo `sql/036`** (Públicos, DEC-088): as 20 da lista acima ("Também valem as do 036"). Quem for mexer nelas parte do 036.
@@ -619,7 +608,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-121](../decisoes.md#dec-121) · A clínica que volta recomeça limpa; o contratado que para antes do go-live tem destino
 - [DEC-122](../decisoes.md#dec-122) · IA da agenda: só a própria consulta, as regras da grade no banco; SQL novo falha rápido (lock_timeout)
 - [DEC-123](../decisoes.md#dec-123) · Aviso à equipe que não saiu, uma retomada por mensagem, lembrete com 3 tentativas e a mesma regra do "parar"
-- [DEC-125](../decisoes.md#dec-125) · Demonstração por link: uma demonstração genérica com o nome da clínica, o uso registrado e o Telegram com a clínica
+- [DEC-125](../decisoes.md#dec-125) · Demonstração por link (substituída pela DEC-214)
 - [DEC-145](../decisoes.md#dec-145) · IA da Central: o banco conduz a conversa e roda as ferramentas, filtro do "nunca" na leitura e na proposta, nada muda sem o Confirmar
 - [DEC-146](../decisoes.md#dec-146) · Análise › Métricas: as 8 métricas, o MRR com o anual à vista dividido por 12 e o "Custo de IA (Central e prospecção)"
 - [DEC-147](../decisoes.md#dec-147) · Ficha da clínica: a pausa feita pelo painel e os envios das conversas; "fora da saúde" no filtro e no lote dos públicos
@@ -634,3 +623,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-206](../decisoes.md#dec-206) · Congelar, renovar e reativar; a lista sem as que saíram; o cadastro numa folha só; conversas, agenda e pacientes por e-mail
 - [DEC-209](../decisoes.md#dec-209) · `assistente_propostas`: a proposta de ajuste do assistente de gestão
 - [DEC-213](../decisoes.md#dec-213) · O painel antigo sai por inteiro (a página de passagem, o aviso do `?t=` e as assinaturas antigas das funções)
+- [DEC-214](../decisoes.md#dec-214) · As demonstrações por link saem: o `sql/102` apaga as 5 tabelas `demonstrac*`, as 10 funções, as 4 chaves e as linhas `43_codigo` e recria as funções da Central sem elas

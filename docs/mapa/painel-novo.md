@@ -3,7 +3,7 @@
 [← Mapa](README.md) · [Painel: telas, ações e endpoints](painel.md) · [Plano completo (`docs/front/plano.md`)](../front/plano.md)
 
 O mapa do rebranding do front da RXSync, **concluído em 26/10/2026** (as 5 entregas: o painel novo em
-`rxsync.com.br/painel/`, o site, a entrada e a saída, a Central, a demonstração e os e-mails; o que mudou em cada
+`rxsync.com.br/painel/`, o site, a entrada e a saída, a Central, a demonstração por link (que saiu em 13/11/2026, DEC-214) e os e-mails; o que mudou em cada
 lugar está no [site.md](site.md), no [central-design.md](central-design.md) e no [clientes.md](clientes.md), "E-mails no
 visual novo"). O plano, com as pesquisas, o andamento e o
 "Fora do escopo", está no [`docs/front/plano.md`](../front/plano.md); esta página traz o que o código precisa seguir.
@@ -55,12 +55,11 @@ flowchart LR
   PAI -->|Testar| CON
   PAI -->|Cancelar e excluir| CON
   J([Jean]) --> CEN[Central RXSync<br/>central/]
-  CEN -->|Demonstrações › Novo link| DEM[Demonstração por link<br/>demo/clinica/]
   M([Médico convidado]) --> DEM
   CEN -->|ficha: links do painel, onboarding e conexão| CON
   EM[Fora das telas<br/>e-mails · WhatsApp · notificações] -.-> PAI
   EM -.-> CON
-  PAI & CON & CEN & DEM --> N8N{{n8n · workflows 04, 12, 13, 20 a 24, 29, 32, 43}}
+  PAI & CON & CEN --> N8N{{n8n · workflows 04, 12, 13, 20 a 24, 29, 32}}
 ```
 
 | Categoria | Páginas | Quem usa | Funções | Onda do rebranding |
@@ -69,7 +68,6 @@ flowchart LR
 | Entrada e saída da clínica | `contratar`, `onboarding`, `conectar`, `teste.html`, `conta-excluir` | clínica nova; dono saindo | 10 com tela e 8 automáticas | 3 (entrega 4), molde F e os nomes do painel; o `teste.html` é o "Testar" do painel |
 | **Painel da clínica** | `painel/` | dono e até 3 da equipe | 120 ações, 74 campos | **1 (entregas 2 e 3)** |
 | Central RXSync | `central/` (Operação, Análise, Marketing, Administração e o assistente) | Jean | 56 com tela | 4 (entrega 5): visual novo e os nomes do painel; as seções da DEC-068 ficam |
-| Demonstração por link | `demo/clinica/` | médico convidado | 57 itens próprios | 5 (entrega 5): entrada, central da demo, escopo e manual; o app do paciente não muda |
 | Fora das telas | cerca de 30 e-mails (seção 4), 38 mensagens ao paciente, 7 ao dono e à equipe, avisos na Central (o Telegram saiu no PR 8 da #225, DEC-184) | clínica, paciente, Jean | — | 6 (entrega 5): só os e-mails, no visual e no texto; as mensagens ao paciente não mudam |
 
 | Origem | Destino | O que passa |
@@ -81,11 +79,9 @@ flowchart LR
 | Painel | `teste.html` | "Testar a assistente" (23 `testar`). |
 | Painel | `conta-excluir.html` | O link de 24 horas do e-mail de exclusão (29). |
 | Central | Painel, onboarding, conectar | Ficha › Ações: reenviar o onboarding, o link de conexão e o endereço do painel. |
-| Central | Demonstração | Demonstrações › Novo link (43); visitas e escopo voltam à Central. |
 
 **Fora do rebranding:** tudo do projeto do Dr. André (`demo/drandrepontes/`, workflow 42, tabelas `demo_*`, repositório
-`rxsync-enterprise-evoluir`; DEC-153), o app do paciente dentro da demonstração por link e as mensagens ao paciente no
-WhatsApp.
+`rxsync-enterprise-evoluir`; DEC-153) e as mensagens ao paciente no WhatsApp.
 
 ## 2. Dicionário de nomes
 
@@ -170,7 +166,6 @@ Os caminhos antigos que o servidor citava e o que ficou (PR da #219):
 | Conta › WhatsApp (› Reconectar) | 23, `sql/040`, `042` | Conta › WhatsApp da clínica, botão "Reconectar ou trocar o número" (23 e `sql/079`) |
 | Agenda › Ajustes da agenda › Pagamento | 32, `sql/044` | Agenda › Ajustes da agenda › Receber dos pacientes (32 e `sql/079`) |
 | Agenda › Integração | 12 | Agenda › Ajustes da agenda › Integração e planilhas › Reservio (12) |
-| Central › Marketing › Demonstrações | 43, `sql/056` | Central › Demonstrações (43 e `sql/079`) |
 | Central › Marketing (› Leads) | `sql/032`, `058` | Central › Prospecção (› Leads) (`sql/079`) |
 | Central › Números de WhatsApp | `sql/031` | Central › Prospecção › Números (`sql/079`) |
 | Central › Análise › Crescimento | 40, 41 | Central › Crescimento |
@@ -282,13 +277,11 @@ passo acontece; ⚠ marca um buraco e diz como o rebranding cobre (ou por que fi
 1. [Central] Marketing › Prospecção (desligada hoje) → números de prospecção → Leads e Conversas → o lead clica → [Site]
    com `?ref=PX-`.
 2. [Site] formulário → [Central] Avisos (Vendas) "veja na Central › Crescimento" (era o "Funil" da Central, S8) → [Central] Crescimento, Pedidos → o Jean chama pelo WhatsApp dele.
-3. [Central] Demonstrações › Novo link → [Demo] → [Central] Avisos → visitas e escopo. ⚠ Da demonstração para o
-   cliente não há caminho (decisão de negócio adiada).
-4. Cliente novo: Clientes (filtro Implantação) → ficha, Caminho da clínica → Ações (reenviar onboarding, link de conexão, link
+3. Cliente novo: Clientes (filtro Implantação) → ficha, Caminho da clínica → Ações (reenviar onboarding, link de conexão, link
    do painel).
-5. Acompanhamento: Hoje → ficha (Acessos recentes, uso, WhatsApp). ⚠ A ficha usa rótulos diferentes do painel: a
+4. Acompanhamento: Hoje → ficha (Acessos recentes, uso, WhatsApp). ⚠ A ficha usa rótulos diferentes do painel: a
    entrega 5 aplica o dicionário (seção 2). O "Pedir ajuda para configurar" chega em Central › Avisos e, desde o `sql/071` (S9), num aviso no alto da ficha da clínica, na Central.
-6. Cobrança: Financeiro e ficha › Cobrança → [Central] Avisos (Financeiro; os urgentes também por e-mail e notificação, DEC-179 e DEC-181).
+5. Cobrança: Financeiro e ficha › Cobrança → [Central] Avisos (Financeiro; os urgentes também por e-mail e notificação, DEC-179 e DEC-181).
 
 **5. Saída do cliente**
 
@@ -637,8 +630,7 @@ agenda foi atualizada".
 
 **Os moldes nas outras ondas:** o site segue a ordem de página de venda (promessa, prova, como funciona, preço, perguntas,
 contato); contratação e onboarding usam o molde F puro, com "Confira suas respostas"; a Central usa os mesmos moldes,
-com o computador como aparelho principal e a lista em tabela de largura total; a parte da demonstração que é da RXSync
-(entrada, central da demo, escopo e manual) usa os componentes da Central.
+com o computador como aparelho principal e a lista em tabela de largura total.
 
 ## 10. Dependências
 

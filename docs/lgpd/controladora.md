@@ -286,25 +286,7 @@ Fornecedores comuns a várias operações:
   (`sql/034`). Os workflows 50 a 53 e as chaves da busca, da IA e do disparo continuam desligados: nenhum dado tratado
   ainda. O tratamento começa quando o Jean ligar a busca; o disparo, quando ele ligar pela Central.
 
-## C16. Demonstração por link (DEC-125)
+## C16. ~~Demonstração por link~~ (saiu em 13/11/2026, DEC-214)
 
-- **Titulares:** médicos e clínicas a quem o Jean manda um link de demonstração, e quem abrir o link na clínica.
-- **Dados:** nome da clínica, "Dr./Dra.", nome do médico, especialidade, cidade (opcional), cor, anotação do Jean,
-  código do lead da prospecção (opcional); do uso: códigos aleatórios do aparelho e da aba, tipo de aparelho, família do
-  navegador, resumo do IP (md5 com sal), telas, toques, perguntas digitadas nos chats de exemplo, escolhas do escopo e o
-  texto do "Quero conversar".
-- **Finalidade:** mostrar a demonstração com o nome da clínica e saber se ela foi aberta e o que interessou, para o Jean
-  continuar a conversa comercial.
-- **Base legal:** legítimo interesse (art. 7º, IX); teste de balanceamento em
-  [demonstracao-balanceamento.md](demonstracao-balanceamento.md) (aprovado no Merge do `sql/057`).
-- **Onde fica:** Postgres da RXSync (tabelas `demonstracao*`, `sql/056`, workflows 43 e 04); Telegram (só a clínica e
-  o DEM-N, nunca o médico).
-- **Prazo:** o uso, 180 dias depois do último acesso; o link, quando o último acesso e o vencimento passaram de 180 dias
-  (workflow 03).
-- **Compartilhamento:** Telegram (só a clínica e o número do link).
-- **Fora do Brasil:** sim (Telegram).
-- **Medidas:** código de 16 letras e limites contra quem tenta adivinhar; link desativado ou vencido não diz de quem é;
-  o site recebe só o que aparece na tela; o 43 não guarda execuções; IP só como resumo; chaves desligadas até a
-  Política v17 publicada e o teste assinado (`demo_politica_v17`, só por SQL).
-- **Situação:** banco e workflows no `sql/056`; a Central (`rxsync` #68), a demonstração e a Política v17 publicadas;
-  `demo_politica_v17` ligada no `sql/057`. O tratamento começa quando o Jean ligar a `demo_links` pela Central.
+O tratamento acabou: o `sql/102` apagou as tabelas `demonstracao*` (nada foi guardado, decisão do Jean), o workflow 43
+saiu e a Política v23 deixou de descrever a demonstração por link. O número C16 não é reaproveitado.
