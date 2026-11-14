@@ -26,7 +26,7 @@ as DEC-157 a DEC-169.
    art. 39), obrigações da operadora (item 6), segurança (item 7), suboperadores (item 9), retenção (item 10) e
    incidentes (Cláusula 13.4). O fluxo de aceite das versões novas por quem já é cliente existe desde a DEC-113
    (`termos_estado`, `sql/050`), e a troca para os Termos v7 seguiu por ele (aviso de 30 dias, DEC-150).
-4. **Transferência internacional (OpenAI, Resend, Telegram, Google, GitHub, Meta).** A Política e o Anexo II citam o
+4. **Transferência internacional (OpenAI, Resend, Google, GitHub, Meta; o Telegram saiu em 01/11/2026, DEC-184).** A Política e o Anexo II citam o
    art. 33 e as cláusulas-padrão da Resolução CD/ANPD nº 19/2024. Avaliar se os contratos com cada fornecedor trazem as
    cláusulas e se o prazo de adaptação da resolução já terminou.
    **Decidido sem advogado em 26/10/2026; rever com um advogado no futuro (DEC-167):** o texto da Política e do Anexo II fica como está. Quando der, o Jean guarda a cópia do acordo de dados (DPA)
@@ -43,7 +43,7 @@ as DEC-157 a DEC-169.
    Dr. André não muda mais (DEC-153).
 7. **Execuções do n8n.** Cópias de dados de clínicas e de pacientes sem prazo. Avaliar o prazo e se a guarda, como
    operadora, cabe nas instruções do Anexo II (art. 6º, III; art. 16; #98).
-   **Decidido sem advogado em 26/10/2026; rever com um advogado no futuro (DEC-167):** já cumprido: as execuções que dão certo não ficam (34 de 34 workflows) e as com erro ficam 7 dias (J-39); o
+   **Decidido sem advogado em 26/10/2026; rever com um advogado no futuro (DEC-167):** já cumprido: as execuções que dão certo não ficam (33 de 33 workflows, contados em 14/11/2026) e as com erro ficam 7 dias (J-39); o
    Anexo II, item 10, da v7 descreve isso.
 8. **Plano de incidente.** Os Termos prometem avisar a clínica em até 24 horas (cláusula 13.4); como controladora, a
    RXSync comunica a ANPD e os titulares (LGPD, art. 48; Resolução CD/ANPD nº 15/2024, prazo a conferir). Falta o plano:

@@ -11,10 +11,10 @@ Nome sempre no formato **`NN - Área - Nome`**. O número diz a área:
 |---|---|---|
 | **00–09 · Sistema** | | |
 | 00 | Sistema - Aplicar SQL (GitHub) | recebe do GitHub os arquivos de `sql/` e roda no banco |
-| 01 | Sistema - Alerta de erro | avisa no Telegram quando qualquer workflow falha (Bot Sistema e, se ele falhar, Bot reserva); se os dois falharem, manda e-mail pelo Resend para contato@rxsync.com.br. O próprio 01 não tem workflow de erro: se o e-mail também falhar, a falha fica só na lista de execuções do n8n |
+| 01 | Sistema - Alerta de erro | quando qualquer workflow falha, anota a falha na Central (Saúde do sistema) e avisa em Avisos pelo 02 (que manda o e-mail dos urgentes); quando a falha é do próprio 02, manda o e-mail direto pelo Resend para contato@rxsync.com.br. Sem Telegram desde a DEC-184. O próprio 01 não tem workflow de erro: se o e-mail também falhar, a falha fica só na lista de execuções do n8n |
 | 02 | Sistema - Avisos | grava os avisos internos na Central (Avisos), manda as notificações e o e-mail dos urgentes (até 01/11/2026 se chamava "Notificações no Telegram") |
 | 03 | Sistema - Limpeza de dados | todo dia às 3h13, apaga dados com prazo vencido (respostas da pré-consulta 90 dias depois da consulta; registro de uso da API depois de 90 dias; registro de avisos depois de 400 dias; fila de avisos de eventos depois de 30 dias e avisos do receptor de teste depois de 7; pedidos de envio da API depois de 90 dias; Central: registro 12 meses, avisos e falhas 90 dias, pedidos de demonstração 180 dias, indicadores 25 meses; entrada do painel: registro 12 meses, sessões e aparelhos 30 dias depois do fim) |
-| 04 | Sistema - Central do administrador | a Central RXSync (`rxsync.com.br/central/`): entrada com e-mail, senha e código no Telegram (DEC-062), telas e edições (aba Clientes, DEC-063 a DEC-065); não guarda execuções (`docs/mapa/central.md`) |
+| 04 | Sistema - Central do administrador | a Central RXSync (`rxsync.com.br/central/`): entrada com e-mail, senha e código no e-mail de cadastro (DEC-186), telas e edições (aba Clientes, DEC-063 a DEC-065); não guarda execuções (`docs/mapa/central.md`) |
 | 05 | Sistema - Coleta da central | foto diária dos indicadores, estado do WhatsApp a cada 10 minutos e dados do GitHub (Action `central.yml`) |
 | **10–19 · Atendimento** | | |
 | 10 | Atendimento - IA de atendimento | a assistente que conversa com os pacientes no WhatsApp (e anota quem já conversou com a clínica) |
@@ -114,7 +114,7 @@ Cada coisa num lugar, sem repetir:
 
 O `DEPLOY_TOKEN` é a senha que o GitHub usa para aplicar os SQL (workflow 00), mandar avisos (`/notificar-github`,
 workflow 02) e os dados da Central (`/central-github`). Desde a DEC-106, ele sozinho não aplica SQL (precisa também da
-prova do GitHub de que o pedido veio da Action da `main`), e cada tentativa com token errado avisa no Telegram (Alertas).
+prova do GitHub de que o pedido veio da Action da `main`), e cada tentativa com token errado gera um aviso em Avisos, na Central (assunto Alertas).
 Em 26/10/2026 o Jean decidiu **não trocar nem separar o token agora** (#94, seção 2, DEC-161): a prova do GitHub já
 segura a porta. O roteiro fica para quando ele quiser trocar (a sugestão é a cada 6 meses) e para quando alguém com
 acesso sair:
@@ -124,7 +124,7 @@ acesso sair:
 3. No GitHub: `rxsync-sistema` › Settings › Secrets and variables › Actions › `DEPLOY_TOKEN` › Update, com o mesmo valor.
 4. Confira: Actions › "Publicar no banco e no n8n" › Run workflow (sem marcar "todos"). Tem que ficar verde.
 
-Entre o passo 2 e o 3, uma publicação ou a cópia diária pode ser recusada com "token errado" (e o Telegram avisa): é
+Entre o passo 2 e o 3, uma publicação ou a cópia diária pode ser recusada com "token errado" (e chega o aviso na Central): é
 esperado. Rode a publicação de novo depois do passo 3.
 
 ## Segredo do webhook do Chatwoot
@@ -159,7 +159,7 @@ GitHub ou para o chat.
 2. No Adminer, na aba SQL, cole o segredo no lugar de `COLE_AQUI` e rode:
    `INSERT INTO config_segredos (nome, valor) VALUES ('resend_webhook_segredo', 'COLE_AQUI') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor;`
 3. Confira, sem mostrar o segredo: `SELECT nome, length(valor) FROM config_segredos WHERE nome LIKE 'resend_webhook%';`
-4. **Modo:** começa em `observar` (confere, conta e avisa no Telegram 1 vez por dia, mas segue). Contagem do dia:
+4. **Modo:** começa em `observar` (confere, conta e avisa na Central 1 vez por dia, mas segue). Contagem do dia:
    `SELECT chave, valor FROM estado_workflows WHERE workflow = '41_assinatura' ORDER BY chave DESC LIMIT 2;`
    Com alguns e-mails de verdade em `ok` e nenhum outro motivo, ligue a recusa:
    `INSERT INTO config_segredos (nome, valor) VALUES ('resend_webhook_modo', 'recusar') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor;`

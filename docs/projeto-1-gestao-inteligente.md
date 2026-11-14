@@ -17,7 +17,7 @@ Este arquivo é a fonte da verdade do Projeto 1. Os Projetos 2 e 3 (Enterprise d
 
 ## Já funciona hoje (itens 1 a 12)
 
-Os itens configuráveis abaixo (3 a 9 e 11) têm liga/desliga por clínica na autoedição, em **Funções**, e vêm ligados. O 3 (fotos e PDFs) e o 7 (fila de espera) só funcionam no plano Gestão Inteligente; os itens com 🔒 ficam sempre ligados.
+Os itens configuráveis abaixo (3 a 9 e 11) têm liga/desliga por clínica no painel da clínica, e vêm ligados. O 3 (fotos e PDFs) e o 7 (fila de espera) só funcionam no plano Gestão Inteligente; os itens com 🔒 ficam sempre ligados.
 
 - **1 · Atendimento por IA no WhatsApp** 🔒 — A IA responde os pacientes no número da clínica, a qualquer hora, de forma natural e no tom da clínica.
 - **2 · Respostas sobre a clínica** 🔒 — Preços, procedimentos, endereço e preparo para consultas, com base nas informações cadastradas pela clínica.
@@ -52,7 +52,7 @@ Os itens configuráveis abaixo (3 a 9 e 11) têm liga/desliga por clínica na au
 
 ## Lote 3 — Médicos e tipos de consulta
 
-- **22 · Cadastro de médicos** — Adicionar e remover médicos na autoedição. A clínica sem médico cadastrado continua funcionando como hoje.
+- **22 · Cadastro de médicos** — Adicionar e remover médicos no painel da clínica. A clínica sem médico cadastrado continua funcionando como hoje.
 - **23 · Tipos de consulta por médico** — Cada médico tem suas consultas, com nome, duração e prazo de retorno (por exemplo, primeira consulta de 60 min e retorno de 30 min).
 - **24 · A IA identifica a consulta** — Ela entende qual consulta o paciente precisa e confirma com ele antes de agendar.
 - **25 · Agenda por médico** — Cada médico tem a própria grade de horários.

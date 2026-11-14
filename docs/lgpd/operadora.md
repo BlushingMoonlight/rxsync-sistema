@@ -19,7 +19,7 @@ Suboperadores (Anexo II, item 9; o Resend entra no Anexo II da v7, DEC-151) × o
 | OpenAI | respostas, transcrição de áudio, leitura de fotos e PDFs; a IA da Central (sem dado de paciente, DEC-145) | exterior | workflows 10, 13 e 40; 06 |
 | Meta (WhatsApp) | canal de mensagens | exterior | **via Evolution API em modo não oficial (Baileys)**, sem contrato com a Meta (DEC-029, #104) |
 | Resend | e-mails à clínica; o arquivo das conversas no fim do contrato; os e-mails que chegam a contato@ | exterior | **com dado de paciente** em dois casos: o CSV das conversas que o 31 manda ao e-mail do cadastro (O12, DEC-131) e os e-mails recebidos pelo 41, que podem citar pacientes |
-| Telegram | avisos internos; nome, telefone e motivo do paciente quando falha o aviso de urgência; do e-mail recebido em contato@, só o aviso de que chegou e o domínio de quem mandou (o 41, desde o N-34, DEC-154; o e-mail inteiro fica no Resend) | exterior | workflows 02 e 41 |
+| ~~Telegram~~ | não é mais usado desde 01/11/2026 (DEC-184): os avisos internos ficam na Central RXSync (Avisos, no Postgres, 90 dias) | — | — |
 | Sistema de gestão da clínica / sistema Enterprise | agendamento; no Enterprise, API e avisos | conforme a clínica | Reservio (workflow 12); API (26 a 28) |
 
 Chatwoot e Evolution são instalações próprias da RXSync na Hostinger, não fornecedores à parte (Política, seção 6).
@@ -119,15 +119,16 @@ Chatwoot e Evolution são instalações próprias da RXSync na Hostinger, não f
 ## O8. Avisos à equipe da clínica
 
 - **Dados:** pedido de atendimento, urgência, resumo do dia: nome, telefone e motivo do paciente.
-- **Onde fica:** WhatsApp de avisos da clínica (`whatsapp_alerta`, pela Evolution). Se esse envio falha, vai para o
-  **Telegram da RXSync** (workflow 02).
-- **Prazo:** o do WhatsApp da clínica (fica com ela) e o do Telegram (sem rotina).
+- **Onde fica:** WhatsApp de avisos da clínica (`whatsapp_alerta`, pela Evolution). Se esse envio falha, a Central da
+  RXSync recebe o aviso "Aviso NÃO chegou à clínica" **sem** o nome, o telefone e o motivo do paciente: só a clínica, o
+  número de aviso, o tipo e o número da conversa (DEC-194; até 01/11/2026 ia ao Telegram, com os dados).
+- **Prazo:** o do WhatsApp da clínica (fica com ela); o aviso interno, 90 dias na Central.
 - **No painel da clínica (desde o `sql/067`, S3, DEC-171):** o pedido de uma pessoa ou a urgência (nome que o paciente
   disse, telefone só com dígitos, motivo em 1 ou 2 frases sem diagnóstico, se o aviso chegou) fica em
   `atendimento_chamados`, para a equipe ver em Hoje › Precisa de você e marcar "Resolvido" (desde o `sql/074`, sai também sozinho quando a equipe responde o paciente; nenhum dado novo). Sai em 30 dias (03), na exclusão do paciente a pedido dele (`sql/069`) e na hora
-  em que a clínica fica com os dados apagados. Não vai ao Telegram.
-- **Fora do Brasil:** sim (Telegram; Meta).
-- **Medidas:** o Telegram está na lista de suboperadores (Anexo II, item 9).
+  em que a clínica fica com os dados apagados.
+- **Fora do Brasil:** sim (Meta).
+- **Medidas:** nenhum dado de paciente em aviso interno (DEC-194).
 
 ## O9. Assistente de gestão (dono da clínica)
 
@@ -158,7 +159,7 @@ Chatwoot e Evolution são instalações próprias da RXSync na Hostinger, não f
 - **Pedidos dos pacientes:** a Política manda o paciente à clínica; a RXSync encaminha e ajuda em até 5 dias úteis
   (Anexo II, item 6(iv)). A exclusão no painel atende o pedido de eliminação (DEC-037). Como a RXSync recebe e
   encaminha um pedido que chegue em contato@rxsync.com.br: [`rotinas.md`](rotinas.md), seção 2 (27/10/2026).
-- **Cópias fora do banco:** execuções do n8n com erro (7 dias, #98), Telegram (O8), contatos do Chatwoot (O1) e as cópias manuais
+- **Cópias fora do banco:** execuções do n8n com erro (7 dias, #98), as mensagens antigas do Telegram de antes de 01/11/2026 (O8, DEC-184), contatos do Chatwoot (O1) e as cópias manuais
   do banco feitas pelo Jean (DEC-158) não entram no `rx_clinica_apagar`.
 
 ## O12. Envio das conversas no fim do contrato (cláusula 19.2)
@@ -169,4 +170,4 @@ Chatwoot e Evolution são instalações próprias da RXSync na Hostinger, não f
 - **Quem pede:** a clínica, nos 15 dias depois do fim do contrato; o Jean toca em "Enviar conversas" na Central (DEC-131).
 - **Compartilhamento:** Resend (envio do e-mail).
 - **Fora do Brasil:** sim (Resend).
-- **Medidas:** só para o e-mail do cadastro; o Telegram recebe só o aviso de que saiu ou falhou, sem o conteúdo.
+- **Medidas:** só para o e-mail do cadastro; a Central (Avisos) recebe só o aviso de que saiu ou falhou, sem o conteúdo.

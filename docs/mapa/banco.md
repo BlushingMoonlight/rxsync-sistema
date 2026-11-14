@@ -61,7 +61,7 @@ flowchart LR
 | API e envios (26 a 28) | Uso | O 28 soma as mensagens enviadas e marca a hora do último envio da clínica. |
 | Financeiro (30 e 31) | Clínica | Dados do Asaas, pagamentos, atraso, suspensão, reativação e cancelamento no `cadastro`. O 31 apaga tudo da clínica 15 dias depois do fim do contrato (`rx_clinica_apagar`). |
 | Sistema (00 a 03) e Site (40) | Sistema e site | O 00 roda os SQL novos e anota em `deploy_sql`. O 40 grava o mini teste do site em `mini_teste` e `avisos_internos_dia`. O 03 também apaga, todo dia, o que passou do prazo em Pacientes e em API e avisos (seção 10). |
-| Sistema (01 a 05) e Site (41) | Central RXSync | O 01 anota as falhas e o 02 os avisos (sem o texto), depois do Telegram; o 41 guarda os pedidos de demonstração; o 04 cuida da entrada, das sessões, do registro e das edições (inclusive as da aba Clientes, que gravam no `cadastro` pela `rx_tabela_atualizar`, em `recursos_liberados`, `aceites_registro`, `combinados_comerciais` e na fila `central_pedidos_asaas`); o 05 tira a foto do dia e anota o WhatsApp e o GitHub; o 31 executa a fila e grava `asaas_fotos`. Detalhe em [central](central.md). |
+| Sistema (01 a 05) e Site (41) | Central RXSync | O 01 anota as falhas e o 02 os avisos (com o texto, 90 dias, DEC-179; o Telegram saiu na DEC-184); o 41 guarda os pedidos de demonstração; o 04 cuida da entrada, das sessões, do registro e das edições (inclusive as da aba Clientes, que gravam no `cadastro` pela `rx_tabela_atualizar`, em `recursos_liberados`, `aceites_registro`, `combinados_comerciais` e na fila `central_pedidos_asaas`); o 05 tira a foto do dia e anota o WhatsApp e o GitHub; o 31 executa a fila e grava `asaas_fotos`. Detalhe em [central](central.md). |
 | Equipe RXSync (Adminer) | Clínica e API e avisos | Plano Enterprise, franquia, `nichos`, chaves da API (`rx_api_chave_criar`) e destino dos avisos (`rx_aviso_destino_definir`). |
 | Agenda | API e avisos | Não aparece no desenho: o gatilho de `agendamentos` põe na fila `avisos_saida` cada consulta marcada, remarcada ou cancelada (só clínica com destino ligado). |
 
@@ -290,7 +290,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `mini_teste` | Testes do site | historico/08, 059 | 40 (`rx_mini_teste_criar`, `rx_mini_teste_reservar`) | 40, 04 (Central › Crescimento, desde o `sql/059`) | 40 (90 dias, a cada teste novo) e 03 (`rx_limpeza_prazos`, `sql/062`) |
 | `avisos_internos_dia` | Aviso interno já mandado hoje | 024 | 40 | 40 | — |
 | `central_acesso` | Usuário (e-mail do administrador), senha (bcrypt) e quando ela mudou (uma linha) | 027 (+ 028) | 04; o usuário só por SQL num PR | 04 | nunca; `rx_central_reiniciar` (SQL num PR) apaga a senha |
-| `central_desafios` | Desafio (só o SHA-256) + código de 6 dígitos mandado no Telegram (só o bcrypt), 10 minutos | 027 (+ 028) | 04 | 04 | 03 (1 dia depois de vencer) |
+| `central_desafios` | Desafio (só o SHA-256) + código de 6 dígitos mandado ao e-mail de cadastro (só o bcrypt; DEC-186), 10 minutos | 027 (+ 028) | 04 | 04 | 03 (1 dia depois de vencer) |
 | `central_sessoes` | Sessões da Central (só o SHA-256, IP e aparelho) | 027 | 04 | 04 | 03 (30 dias depois do fim) |
 | `central_registro` | Entradas, tentativas, saídas, chaves e edições (antes e depois) | 027 | 04 | 04 | 03 (12 meses) |
 | `central_ia_pedidos` | IA da Central (DEC-145): a conversa de uma pergunta (prompt, falas mascaradas e resultados limpos das ferramentas), a sessão, a rodada e os tokens | 061 | 04 (`rx_central_ia`), 06 (`rx_central_ia_passo`) | 06 (`rx_central_ia_pegar`) | no fim da pergunta (`rx_central_ia_fim`); o que sobrar, 10 minutos (`rx_central_ia`) |
@@ -361,7 +361,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `rx_central_aviso_gravar` (4 argumentos), `rx_central_extra` | O aviso com o texto (DEC-179) e as ações novas da Central: avisos, app autenticador e notificações | 082 | 02, 04 |
 | `rx_totp_codigo`, `rx_base32`, `rx_central_totp_ok`, `rx_central_totp_ativo`, `rx_central_totp_cifrar`, `rx_central_totp_abrir`, `rx_central_recuperacao_usar` | O código do app autenticador conferido no banco (RFC 6238) e os códigos de recuperação (DEC-180) | 082 | 04 |
 | `rx_central_codigo_email` | O e-mail com o código de entrada ou de criar/trocar a senha, para o e-mail de cadastro da Central (DEC-186). As funções do app autenticador acima ficam sem uso (`rx_central_totp_ativo` é sempre falso) | 083 | 04 |
-| `rx_central_novo_codigo`, `rx_central_codigo_conferir`, `rx_central_msg_codigo` (cópias do 028), `rx_central_preparar` (cópia do 059) | Com o app ativado, o desafio é do app; nada vai ao Telegram | 082 | 04 |
+| `rx_central_novo_codigo`, `rx_central_codigo_conferir`, `rx_central_msg_codigo` (cópias do 028), `rx_central_preparar` (cópia do 059) | Com o app ativado, o desafio era do app (sem uso desde a DEC-186) | 082 | 04 |
 | `rx_push_destinos`, `rx_push_anotar`, `rx_push_publica_gravar`, `rx_push_endpoint_ok`, `rx_painel_push` | As notificações no aparelho, sem conteúdo (DEC-181; a `rx_push_publica_gravar` com a regra das 87 letras no 083) | 082, 083 | 02, 04, 29 |
 | `rx_painel_acao_nivel` (cópia do 081) | `push_chave`, `push_inscrever`, `push_sair` e `push_resumo`, para todos | 082 | 24, 29 |
 | `rx_faq_painel`, `rx_faq_salvar` e `rx_painel_acao_nivel` (cópia do 075) | As perguntas frequentes pelo painel (S2): ler as da clínica (marcador `onb-<clínica>-`) e contar as antigas; gravar a lista inteira com os limites (20; 200 e 800 letras), pela `rx_tabela_atualizar` e a `rx_tabela_inserir`; as ações `faq_listar` e `faq_salvar` para todos | 076 | 24 |
@@ -438,14 +438,14 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `rx_paciente_painel` | Todas as ações de Pacientes, no painel | 026 | 24 (também pelo 13, `ver_paciente`) |
 | `rx_clinica_apagar` | Apaga todos os dados da clínica, menos o `cadastro` e a `faq` (e as provas de aceite) | 026 (+ 038: chave e links do Asaas da clínica; + 039: importações da agenda) | 25, 31 |
 | `rx_central` | Todas as ações da Central que não mandam código (código digitado, senha nova, chaves num toque, telas, edições com o nível de confirmação conferido, sair) | 027 (+ 028, 029, 030) | 04 |
-| `rx_central_preparar`, `rx_central_envio` | Entrar (e-mail + senha) e "Esqueci a senha": bloqueio, limites, sorteio do código; depois do Telegram, devolve o desafio ou cancela o código | 027 (+ 028) | 04 |
+| `rx_central_preparar`, `rx_central_envio` | Entrar (e-mail + senha) e "Esqueci a senha": bloqueio, limites, sorteio do código; depois do e-mail do código (DEC-186), devolve o desafio ou cancela o código | 027 (+ 028) | 04 |
 | `rx_central_novo_codigo`, `rx_central_codigo_conferir`, `rx_central_senha_limite` | Sorteia e confere o código de 6 dígitos; limites de "Esqueci a senha" | 028 | funções da Central |
 | `rx_central_tela_*` | Uma por tela (início, clientes, ficha, dinheiro, uso, sistema, avisos, funil, sessões, funil completo, registro, chaves da API, agregados) | 027 (ficha + 029) | `rx_central` |
 | `rx_central_editar` | Edições da fase 3 (limites, onboarding, chaves da API, avisos de eventos, desfazer) | 027 | `rx_central` |
 | `rx_central_aviso_gravar`, `rx_central_falha_gravar`, `rx_central_pedido_gravar` | Gravações do 02, do 01 e do 41 | 027 | 02, 01, 41 |
 | `rx_central_whatsapp_gravar`, `rx_central_github_gravar`, `rx_central_foto_dia` | Coleta | 027 | 05 |
 | `rx_central_limpar` | Prazos da Central (de 056 a 101, também chamava a `rx_demonstracao_limpar`; sem ela desde o `sql/102`, DEC-214) | 027 (+ 028, 029, 041, 048, 056, 102) | 03 |
-| `rx_central_reiniciar` | Desbloqueio de emergência (apaga a senha; "Criar senha" de novo pelo Telegram) | 027 (+ 028) | só um SQL novo num PR |
+| `rx_central_reiniciar` | Desbloqueio de emergência (apaga a senha; "Criar senha" de novo pelo código no e-mail de cadastro) | 027 (+ 028) | só um SQL novo num PR |
 | `rx_plano` | O plano pela regra única (DEC-102, #75): `essencial`, `gestao` ou `enterprise`; vazio ou desconhecido = `essencial` | 046 | `rx_plano_essencial`, `rx_plano_enterprise`, `rx_recursos`, `rx_preco_oficial`; 24 e 30 |
 | `rx_plano_essencial`, `rx_plano_enterprise` | É Essencial / Enterprise? Desde o `sql/046`, pela `rx_plano` (antes, plano vazio contava como Gestão) | 029, 046 | `rx_recursos`; funções da API e dos avisos; 28 |
 | `rx_cadastro_plano_desce` | Gatilho do `cadastro`: desceu para o Essencial, os botões do Gestão ficam vazios (menos os de recurso liberado; DEC-102) | 046 | — (gatilho) |
@@ -498,7 +498,7 @@ ligado; qualquer erro dentro deles vira só um aviso no log, e a consulta é gra
 | Central: aparelhos com Face ID (sem uso desde o `sql/048`) | 30 dias depois de desativado | 03 (`rx_central_limpar`) |
 | Prospecção: pedido do "Testar conversa" | quando o 52 responde, ou 1 hora | 52 e 03 |
 | Os dados pessoais do `cadastro` (nome, CPF ou CNPJ, razão social, telefones, e-mail, endereços, representante, responsável técnico; lista na `rx_cadastro_campos_pessoais`) | 5 anos depois do fim do contrato ou do teste (`expurgo_em` − 15 dias); antes, a cópia fixa do aceite em `aceites_registro`, se faltar (DEC-168, #190) | 03 (`rx_limpeza_prazos` → `rx_cadastro_cinco_anos`, `sql/065`) |
-| Todos os dados de uma clínica (menos `cadastro` e `faq`) | Teste encerrado há 15 dias, cadastro parado 30 dias sem conectar, ou 15 dias depois do fim do contrato | 25 e 31 (`rx_clinica_apagar`), depois de um aviso no Telegram |
+| Todos os dados de uma clínica (menos `cadastro` e `faq`) | Teste encerrado há 15 dias, cadastro parado 30 dias sem conectar, ou 15 dias depois do fim do contrato | 25 e 31 (`rx_clinica_apagar`), depois de um aviso na Central (Avisos) |
 | Contatos da clínica no Chatwoot | Junto com os dados da clínica (menos os protegidos, DEC-149); os antigos, sem conversa, só depois do "pode" do Jean (chave `chatwoot_contatos_antigos`) | 25 e 31; 03 (os antigos) |
 | Um paciente | A pedido, no painel (Pacientes › (o paciente), Excluir) | 24 (`rx_paciente_excluir`) |
 | Central: registro de acessos e edições | 12 meses | 03 (`rx_central_limpar`) |

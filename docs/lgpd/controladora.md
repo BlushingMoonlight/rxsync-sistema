@@ -13,7 +13,8 @@ que é este documento.
 Fornecedores comuns a várias operações:
 - **Hostinger:** hospeda n8n, Postgres, Chatwoot, Evolution e Adminer; Brasil (São Paulo, conferido pelo Jean em 22/10/2026,
   #105; Postgres e Adminer sem porta aberta na internet).
-- **Telegram:** avisos internos da equipe; fora do Brasil.
+- **Telegram:** não é mais usado desde 01/11/2026 (DEC-184): os avisos internos ficam na Central RXSync (Avisos, 90 dias,
+  DEC-179), no mesmo Postgres. As mensagens antigas que ficaram no chat são apagadas à mão pelo Jean (T-12 na #167).
 - **GitHub:** hospeda o site; fora do Brasil.
 
 ---
@@ -41,15 +42,15 @@ Fornecedores comuns a várias operações:
 - **Dados:** nome, clínica, e-mail, WhatsApp, sistema de gestão e plano de interesse.
 - **Finalidade:** responder e apresentar a plataforma.
 - **Base legal (Política diz):** procedimentos preliminares a pedido do titular, art. 7º, V.
-- **Onde fica:** só a tabela `pedidos_demonstracao` (Postgres da RXSync), mostrada na tela Funil da Central RXSync. O
-  Telegram (bot de vendas) recebe só "📋 Novo pedido de demonstração, veja na Central › Crescimento", sem nenhum dado
-  (DEC-061). O workflow 41 não guarda as execuções que dão certo.
+- **Onde fica:** só a tabela `pedidos_demonstracao` (Postgres da RXSync), mostrada na tela Funil da Central RXSync. A
+  Central (Avisos, assunto Vendas) recebe só "📋 Novo pedido de demonstração, veja na Central › Crescimento", sem nenhum
+  dado (DEC-061; até 01/11/2026 era o Telegram, DEC-184). O workflow 41 não guarda as execuções que dão certo.
 - **Prazo:** Política v9 (seção 8): até 180 dias do pedido. Código: `pedidos_demonstracao` apagada em 180 dias pelo
   workflow 03 (DEC-053). Pedidos antigos que já estavam no chat de Vendas do Telegram: apagados à mão pelo Jean, uma
   vez (PR #115). Execução do 41 que der erro fica no n8n por 7 dias (`EXECUTIONS_DATA_MAX_AGE=168`, #98; Política v18, seção 8).
-- **Compartilhamento:** nenhum (o Telegram não recebe dados do pedido).
-- **Fora do Brasil:** não, para os dados do pedido (o aviso sem dados passa pelo Telegram).
-- **Medidas:** cabeçalho de origem; validação dos campos; no máximo 30 pedidos gravados por hora; aviso no Telegram
+- **Compartilhamento:** nenhum.
+- **Fora do Brasil:** não.
+- **Medidas:** cabeçalho de origem; validação dos campos; no máximo 30 pedidos gravados por hora; aviso na Central
   sem dados e antes da gravação (se o banco falhar, o aviso sai e um segundo aviso diz que o pedido não foi guardado).
 
 ## C3. E-mails recebidos
@@ -58,10 +59,10 @@ Fornecedores comuns a várias operações:
 - **Dados:** remetente e conteúdo do e-mail.
 - **Finalidade:** atendimento.
 - **Base legal:** não está na Política como linha própria. A analisar.
-- **Onde fica:** Resend (caixa de entrada); workflow 41 manda um resumo ao Telegram; execução do n8n.
+- **Onde fica:** Resend (caixa de entrada); workflow 41 grava na Central (Avisos) só "Chegou e-mail de alguém @dominio" (DEC-154, DEC-184); execução do n8n com erro.
 - **Prazo:** não definido.
-- **Compartilhamento:** Resend, Telegram.
-- **Fora do Brasil:** sim (Resend, Telegram).
+- **Compartilhamento:** Resend.
+- **Fora do Brasil:** sim (Resend).
 - **Medidas:** o 41 só segue para as caixas da RXSync e busca o conteúdo no próprio Resend (#71).
 
 ## C4. Mini teste da assistente (página inicial)
@@ -71,12 +72,12 @@ Fornecedores comuns a várias operações:
   página de origem e um código derivado do IP.
 - **Finalidade:** permitir o teste, falar com a pessoa sobre ele e apresentar a plataforma; o código do IP limita abusos.
 - **Base legal (Política diz):** art. 7º, V e IX.
-- **Onde fica:** tabela `mini_teste`; Telegram (avisos de início e fim do teste, com os dados preenchidos e o resumo da
-  conversa); OpenAI (gera as respostas).
+- **Onde fica:** tabela `mini_teste` (mostrada na Central › Crescimento); a Central (Avisos) recebe só a especialidade e a
+  origem (DEC-134; o Telegram saiu na DEC-184); OpenAI (gera as respostas).
 - **Prazo:** Política: 90 dias. Código: o workflow 40 apaga os de mais de 90 dias **quando chega um teste novo**
   ([sistema, ponto 3](../mapa/sistema.md#pontos-de-atenção)).
-- **Compartilhamento:** OpenAI, Telegram.
-- **Fora do Brasil:** sim (OpenAI, Telegram).
+- **Compartilhamento:** OpenAI.
+- **Fora do Brasil:** sim (OpenAI).
 - **Medidas:** limites de 3 testes por WhatsApp, 8 por IP e 300 por dia (DEC-042); o IP é guardado só como código.
 
 ## C5. Chat do site
@@ -99,14 +100,14 @@ Fornecedores comuns a várias operações:
 - **Finalidade:** identificar o contratante, firmar e executar o contrato, provar o aceite, impedir mais de um teste
   grátis.
 - **Base legal (Política diz):** art. 7º, V; art. 7º, VI; art. 7º, IX (fraude e abuso).
-- **Onde fica:** tabela `cadastro` (workflow 20); Telegram (aviso de venda); Resend (comprovante); execução do n8n com erro,
+- **Onde fica:** tabela `cadastro` (workflow 20); a Central (Avisos, aviso de venda); Resend (comprovante); execução do n8n com erro,
   por 7 dias (desde o #185, nenhum workflow grava as que dão certo; #98).
 - **Prazo:** Política: durante o contrato e, depois, em regra 5 anos. Código: o `cadastro` **nunca é apagado**
   (`rx_clinica_apagar` apaga o resto e mantém o cadastro). Desde o `sql/065` (DEC-168, decidido sem advogado em
   26/10/2026): 5 anos do fim do contrato ou do teste, o 03 apaga os dados pessoais do cadastro e ficam o código, as
   datas, o plano e o aceite (a cópia fixa em `aceites_registro` é feita antes, se faltar).
-- **Compartilhamento:** Asaas (C8), Resend, Telegram; BrasilAPI recebe o CNPJ e o CEP digitados (#104).
-- **Fora do Brasil:** sim (Resend, Telegram, BrasilAPI: a conferir).
+- **Compartilhamento:** Asaas (C8), Resend; BrasilAPI recebe o CNPJ e o CEP digitados (#104).
+- **Fora do Brasil:** sim (Resend, BrasilAPI: a conferir).
 - **Medidas:** o servidor decide preço e status (DEC-048); CPF/CNPJ com dígito verificador no site; dados no endereço
   da página dos termos (#69).
 
@@ -121,8 +122,8 @@ Fornecedores comuns a várias operações:
   entrada).
 - **Prazo:** Política: cadastro iniciado e nunca conectado pode ser eliminado em 30 dias; resto como C6. Código:
   `rx_clinica_apagar` depois de 30 dias parado (25) ou 15 dias depois do fim; o cadastro fica (#73).
-- **Compartilhamento:** Telegram (avisos); Resend (links).
-- **Fora do Brasil:** sim (Telegram, Resend).
+- **Compartilhamento:** Resend (links). Os avisos ficam na Central (Avisos).
+- **Fora do Brasil:** sim (Resend).
 - **Medidas:** link com token (fraco, sem validade, #92).
 
 ## C8. Cobrança e nota fiscal
@@ -134,8 +135,8 @@ Fornecedores comuns a várias operações:
 - **Base legal (Política diz):** art. 7º, V; art. 7º, II.
 - **Onde fica:** Asaas (hoje no **sandbox**, #66); colunas `asaas_*` do `cadastro`.
 - **Prazo:** como C6.
-- **Compartilhamento:** Asaas; Telegram (resumo do dia, workflow 31).
-- **Fora do Brasil:** Asaas no Brasil; Telegram fora.
+- **Compartilhamento:** Asaas. O resumo do dia do workflow 31 fica na Central (Avisos).
+- **Fora do Brasil:** não (Asaas no Brasil).
 - **Medidas:** webhook do Asaas com autenticação; valor conferido no "Pago" (PR #10).
 
 ## C9. Uso do painel e suporte
@@ -145,16 +146,16 @@ Fornecedores comuns a várias operações:
 - **Dados:** Política v13: e-mail de acesso, resumo da senha (bcrypt), códigos de confirmação (só bcrypt, 10 minutos),
   sessões e aparelhos lembrados (só SHA-256), registro das entradas (entradas, erradas, bloqueios, IP, aparelho e
   navegador), aceite dos Termos v5 ao criar a senha (IP e navegador), ações realizadas, solicitações de suporte, avisos
-  operacionais. Código: `painel_*` e `aceites_documentos` (`sql/042`, workflow 29); avisos ao Telegram das alterações
+  operacionais. Código: `painel_*` e `aceites_documentos` (`sql/042`, workflow 29); avisos na Central (Avisos) das alterações
   (DEC-043) e de "criou a senha".
 - **Finalidade:** dar acesso seguro ao painel, operar, proteger e dar suporte.
 - **Base legal (Política diz):** art. 7º, V; art. 7º, IX.
-- **Onde fica:** Postgres (`painel_*`); no aparelho, só a sessão (sessionStorage) e a lembrança (localStorage); Telegram;
+- **Onde fica:** Postgres (`painel_*`); no aparelho, só a sessão (sessionStorage) e a lembrança (localStorage); a Central (Avisos);
   e-mails de código e de aviso (Resend).
 - **Prazo:** registro 12 meses; códigos 1 dia depois de vencer; sessões e aparelhos 30 dias depois do fim; e-mail e senha
   até a clínica ter os dados apagados (03 e 29, `rx_painel_limpar`).
-- **Compartilhamento:** Telegram, Resend.
-- **Fora do Brasil:** sim (Telegram, Resend).
+- **Compartilhamento:** Resend.
+- **Fora do Brasil:** sim (Resend).
 - **Medidas:** e-mail + senha (10 caracteres) + código no e-mail; bloqueio por IP; o 29 não guarda execuções; sessão no
   cabeçalho, nunca no endereço; a clínica vem do banco (`rx_painel_token`), nunca do navegador. O link que
   entrava sem senha (`?t=`) acabou no `sql/100` (DEC-212): só a sessão abre o painel.
@@ -190,12 +191,14 @@ Fornecedores comuns a várias operações:
 - **Dados:** nome da clínica, identificador do cliente e o assunto do aviso.
 - **Finalidade:** acompanhar clientes, pagamentos, falhas e testes.
 - **Base legal:** a analisar (provavelmente a mesma das operações de origem).
-- **Onde fica:** Telegram (workflow 02, todos os bots no mesmo chat, #94, seção 5).
-- **Prazo:** o do Telegram (sem rotina).
-- **Compartilhamento:** Telegram.
-- **Fora do Brasil:** sim.
-- **Medidas:** os avisos do painel só levam contagens, nunca dados de paciente. Na Central RXSync, cada aviso fica só
-  como categoria, tipo e clínica, sem o texto (`central_avisos`, 90 dias, DEC-055).
+- **Onde fica:** a Central RXSync, em Avisos (`central_avisos`, com o texto, 90 dias, DEC-179), gravada pelo workflow 02;
+  os urgentes também por e-mail (Resend) e, nos assuntos escolhidos, uma notificação sem conteúdo no aparelho (DEC-181).
+  Até 01/11/2026 os avisos iam ao Telegram (DEC-184); as mensagens antigas que ficaram lá são apagadas à mão (T-12).
+- **Prazo:** 90 dias (workflow 03).
+- **Compartilhamento:** Resend (e-mail dos urgentes).
+- **Fora do Brasil:** sim (Resend).
+- **Medidas:** os avisos do painel só levam contagens, nunca dados de paciente; números longos ficam só com os 4 últimos
+  dígitos.
 
 ## C13. Repositórios e ferramentas de desenvolvimento
 
@@ -237,17 +240,17 @@ Fornecedores comuns a várias operações:
 - **Base legal:** a analisar (provavelmente execução de contrato e legítimo interesse, art. 7º, V e IX; para o registro
   de acesso, também o Marco Civil, art. 15, se valer, ponto jurídico 11).
 - **Onde fica:** Postgres da RXSync (tabelas `central_*`, `pedidos_demonstracao`, `indicadores_dia`, `aceites_registro`,
-  `combinados_comerciais`, `central_pedidos_asaas`, `asaas_fotos`, `recursos_liberados`, `central_ia_pedidos`, `central_ia_propostas`; `sql/027` a `sql/029` e `sql/061`); o código de 6 dígitos vai só no chat particular do Jean no Telegram (direto pelo workflow 04, que não
-  guarda execuções); avisos de entrada e de edição no Telegram.
+  `combinados_comerciais`, `central_pedidos_asaas`, `asaas_fotos`, `recursos_liberados`, `central_ia_pedidos`, `central_ia_propostas`; `sql/027` a `sql/029` e `sql/061`); o código de 6 dígitos vai só ao e-mail de cadastro da Central (direto pelo workflow 04, que não
+  guarda execuções, DEC-186); avisos de entrada e de edição na Central (Avisos).
 - **Prazo:** registro 12 meses; avisos e falhas 90 dias; pedidos de demonstração 180 dias; indicadores 25 meses;
   sessões 30 dias depois do fim (workflow 03, DEC-053); pedidos ao Asaas 12 meses; foto do Asaas e liberações saem
   quando a clínica fica com os dados apagados; **cópia do aceite e combinados sem prazo automático** (prova do
   contrato; o prazo, por exemplo o da prescrição, fica para o jurídico); IA da Central: a conversa sai no fim da pergunta
   (no máximo 10 minutos), as propostas e a pergunta no registro ficam 12 meses.
-- **Compartilhamento:** Telegram (código de entrada e de troca de senha; avisos de entrada, bloqueio e edição);
+- **Compartilhamento:** Resend (código de entrada e de troca de senha, DEC-186);
   Asaas (os pedidos da Central, pelo workflow 31, com a credencial que já existe); Resend (e-mails à clínica); OpenAI
   (IA da Central, sem o "nunca"; o workflow 06 não guarda execuções).
-- **Fora do Brasil:** sim (Telegram; o site no GitHub Pages; OpenAI, pela IA da Central).
+- **Fora do Brasil:** sim (Resend; o site no GitHub Pages; OpenAI, pela IA da Central).
 - **Medidas:** dois fatores; sessão sorteada e guardada só como resumo; bloqueio por tentativas; registro de 12 meses;
   o workflow 04 não guarda execuções; página sem scripts de terceiros; nenhuma tela mostra conversa, nome ou telefone de
   paciente; dados sensíveis da clínica numa tela à parte com chave própria; cópia do aceite protegida por gatilho (não
@@ -271,13 +274,13 @@ Fornecedores comuns a várias operações:
   revisão jurídica: não feita). Escopo: empresas e profissionais que atendem com hora marcada. A base de pacientes das
   clínicas nunca é usada (DEC-083).
 - **Onde fica:** Postgres da RXSync (tabelas `prosp_*`, `sql/031`, `sql/032` e `sql/034`); WhatsApp (Meta, pelo cliente não oficial Evolution,
-  no mesmo servidor e IP das clínicas, DEC-071); OpenAI (respostas da IA e classificação sem telefone nem nome, workflows 52 e 53); Telegram (só códigos).
+  no mesmo servidor e IP das clínicas, DEC-071); OpenAI (respostas da IA e classificação sem telefone nem nome, workflows 52 e 53); a Central (Avisos, só códigos).
 - **Prazo:** lead sem resposta 90 dias; que respondeu e não fechou 180 dias; que cadastrou ou pediu para sair, 30 dias;
   linha das mensagens sem texto e sem contato e classificações 25 meses; "não contatar" permanente (só o resumo).
   achado e nunca abordado 90 dias; "abordado" (só o resumo, para a regra de outra campanha) 400 dias. Limpeza pelo
   workflow 53; sem a rotina dele em 48 horas, o disparo para (DEC-083).
-- **Compartilhamento:** SerpApi (busca), Meta/WhatsApp, OpenAI, Telegram (só códigos).
-- **Fora do Brasil:** sim (SerpApi, OpenAI, Meta, Telegram).
+- **Compartilhamento:** SerpApi (busca), Meta/WhatsApp, OpenAI.
+- **Fora do Brasil:** sim (SerpApi, OpenAI, Meta).
 - **Medidas:** travas no banco (DEC-072: teto do número, janela, SAIR fixo, frequência, parada automática; DEC-083:
   órgãos públicos em lista fixa, resposta da IA que diz ser pessoa barrada, sinal de vida do 52 e do 53); a Central
   nunca vê instâncias das clínicas; QR só na tela; os workflows 50 a 54 não guardam execuções; avisos só com códigos;

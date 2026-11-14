@@ -69,7 +69,7 @@ flowchart LR
 | Reservio | 12 → `agendamentos` | A cada 2 min, o que mudou lá entra aqui (`origem_externa = 'reservio'`; a primeira leitura traz todas as reservas). Com o Reservio conectado (DEC-173), a assistente oferece os horários livres do Reservio na hora, só dos serviços que a clínica marcou, e cria a reserva lá antes de confirmar; a equipe, o assistente de gestão e a API passam pelo 24 → 12 e a reserva é criada na hora. |
 | `agendamentos` | `avisos_saida` → 27 | Gatilho: `agendou`, `remarcou`, `cancelou` (só para clínica Enterprise com destino ligado). |
 | Consulta cancelada | 11 → paciente da fila | Vira vaga oferecida a quem espera (fora do Essencial). |
-| Cancelar, remarcar (a reserva antiga) ou bloquear numa clínica com Reservio | 12 → `integracao_pendencias` → WhatsApp de alertas (ou Telegram) e painel | A API do Reservio não faz: vira pendência com quem fez (paciente, equipe, assistente de gestão, API), aparece em Agenda › Ajustes da agenda › Integração e planilhas › Reservio com "Já fiz" e some sozinha quando a reserva volta cancelada do Reservio. |
+| Cancelar, remarcar (a reserva antiga) ou bloquear numa clínica com Reservio | 12 → `integracao_pendencias` → WhatsApp de alertas (ou Central › Avisos) e painel | A API do Reservio não faz: vira pendência com quem fez (paciente, equipe, assistente de gestão, API), aparece em Agenda › Ajustes da agenda › Integração e planilhas › Reservio com "Já fiz" e some sozinha quando a reserva volta cancelada do Reservio. |
 
 ## 3. Lembretes, fila de espera e mensagens automáticas
 
@@ -147,7 +147,7 @@ flowchart LR
 | Painel ou `conectar.html` | 23 `testar` | Antes ou durante o teste, dá para conversar com a assistente no site (`teste.html`). |
 | 25 | Clínica | Aviso 2 dias antes; no dia seguinte ao fim, a assistente para e vai o e-mail de cobrança (o 30 cria a cobrança a partir do aviso; no mensal, a implantação vai junto na primeira cobrança). |
 | Asaas → 30 → 25 | `cadastro` | Pagou: `Pago`, e o 25 religa e passa para `contratado`. Pode pagar antes pelo painel (`assinatura_pagar_teste`). |
-| 25 | Telegram | Teste parado 3 dias sem ir ao ar; exclusão de dados avisada um dia antes. |
+| 25 | Central (Avisos) | Teste parado 3 dias sem ir ao ar; exclusão de dados avisada um dia antes. |
 
 ## 6. Aceite dos termos
 
@@ -217,7 +217,7 @@ flowchart LR
 | Paciente | 10 | Sinal de urgência, pedido de falar com uma pessoa ou assunto em `gatilhos_escalonamento`. |
 | IA (`acionar_equipe`) | 10 `/acionar-equipe` → Evolution API | WhatsApp para o `whatsapp_alerta`, pelo número da clínica (nome, telefone, motivo). Se não chegar, a IA não diz que avisou: passa o telefone da recepção (e o de urgência) e continua respondendo (DEC-123). |
 | 10 | Chatwoot | Nota interna "Equipe acionada": a IA fica em silêncio pelo `pausa_humano_horas`. |
-| 10 | Telegram (Alertas) | Se o WhatsApp não saiu. |
+| 10 | Central (Avisos, sem dados do paciente, DEC-194) | Se o WhatsApp não saiu. |
 | 10 | `avisos_saida` | Aviso `encaminhado` (Enterprise). |
 
 ## 10. Documento enviado pelo paciente
@@ -239,7 +239,7 @@ flowchart LR
   K -->|anual| EQ[pedido para a equipe]
   A[Teste encerrado há 15 dias<br/>ou parado 30 dias] --> W25[25]
   B[Contrato cancelado há 15 dias] --> W31[31]
-  W25 & W31 --> AV[Aviso no Telegram<br/>um ciclo antes]
+  W25 & W31 --> AV[Aviso na Central<br/>um ciclo antes]
   AV --> X[Asaas · Evolution · Chatwoot<br/>rx_clinica_apagar · FAQ]
   X --> CAD[(cadastro fica:<br/>Dados apagados)]
 ```
@@ -248,7 +248,7 @@ flowchart LR
 |---|---|---|
 | Painel (Conta › Plano e pagamento, botão Cancelar e excluir a conta, no fim) | 29 → `conta_exclusoes` | Desde o `sql/051` (DEC-114): o dono pede; o link vai para o e-mail dele (24 horas, uma vez só); confirmar em `conta-excluir.html` grava `cancelar_em` (mensal: hoje + 30; sem go-live: hoje), encerra o teste no mesmo dia ou vira pedido para a equipe (anual). A prova do pedido fica 5 anos depois do fim do contrato. Antes de pedir, o dono baixa a agenda e os pacientes em Conta › Baixar meus dados. |
 | 31 (cancelamento) | Asaas, Evolution, `cadastro` | No dia de `cancelar_em`: cancela a assinatura, desconecta o WhatsApp, `status = 'Cancelado'`, apaga os tokens do painel e da conexão. |
-| 25 e 31 | Telegram (Sistema) | Aviso de que os dados serão apagados; dá para adiar com `expurgo_aviso`. |
+| 25 e 31 | Central (Avisos, Sistema) | Aviso de que os dados serão apagados; dá para adiar com `expurgo_aviso`. |
 | 25 e 31 | Asaas, Evolution API, Chatwoot, Postgres | Cancela cobranças, apaga a instância e as caixas, `rx_clinica_apagar` (todas as tabelas da clínica), esvazia a FAQ e limpa o cadastro. |
 
 ## 12. Exclusão de um paciente (pedido do titular)
@@ -283,7 +283,7 @@ flowchart LR
 | Claude | Pull request | Mudança em `n8n/`, `sql/` ou no site, com `verificar.mjs` (ou `verificar_site.mjs`) no GitHub. |
 | Jean | Merge | Publicação: workflow 00, SQL novos, workflows alterados ([sistema](sistema.md)); o site vai pelo GitHub Pages. |
 | n8n | `n8n/` na `main` | Cópia diária às 6h (ou pedida com `.github/backup-agora`). |
-| Qualquer falha | 01 → Telegram | Nome do workflow, nó e erro. |
+| Qualquer falha | 01 → Central (Saúde do sistema e Avisos) | Nome do workflow, nó e o tipo do erro. |
 
 ## Pontos de atenção
 

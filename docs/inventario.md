@@ -46,7 +46,7 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
   | GitHub Actions (`GITHUB_TOKEN`) | robô | `backup.yml` grava na `main` como **rxsync-backup** (`backup@rxsync.com.br`); as outras Actions leem |
   | Segredo `N8N_URL` | segredo das Actions | endereço do n8n |
   | Segredo `N8N_API_KEY` | segredo das Actions | **controle total do n8n** (criar, mudar e ligar workflows; usa todas as credenciais) |
-  | Segredo `DEPLOY_TOKEN` | segredo das Actions | aplica SQL no banco pelo `/webhook/aplicar-sql` **só junto da prova do GitHub** (token OIDC da Action `publicar.yml` na `main`, DEC-106) e manda aviso pelo `/notificar-github`; também manda os dados do GitHub à Central (`/webhook/central-github`, Action `central.yml`, DEC-060). Token errado avisa no Telegram. O mesmo token nas três portas fica como está, sem troca agora (decisão do Jean de 26/10/2026, DEC-161); quando quiser trocar: README, "Trocar o DEPLOY_TOKEN" |
+  | Segredo `DEPLOY_TOKEN` | segredo das Actions | aplica SQL no banco pelo `/webhook/aplicar-sql` **só junto da prova do GitHub** (token OIDC da Action `publicar.yml` na `main`, DEC-106) e manda aviso pelo `/notificar-github`; também manda os dados do GitHub à Central (`/webhook/central-github`, Action `central.yml`, DEC-060). Token errado avisa na Central › Avisos. O mesmo token nas três portas fica como está, sem troca agora (decisão do Jean de 26/10/2026, DEC-161); quando quiser trocar: README, "Trocar o DEPLOY_TOKEN" |
 
 - **Actions** (`.github/workflows/`):
 
@@ -68,7 +68,7 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
   | Chatwoot - Admin | caixas, contatos, relatórios, envios da API | 23, 25, 28, 31 |
   | OpenAI account | IA dos pacientes, do assistente de gestão, da Central, do mini teste e da prospecção | 06, 10, 13, 40, 52, 53 |
   | Resend | e-mails | 01, 04, 20 a 25, 29, 30, 31, 41 |
-  | Telegram account | avisos internos e o código da Central | 01, 02, 04 |
+  | Telegram account | sem uso desde a DEC-184 (nenhum nó de Telegram); o Jean apaga | — |
   | Asaas Sandbox | Asaas da RXSync (sandbox até a #66) | 24, 25, 30, 31 |
   | Asaas webhook | confere o cabeçalho do aviso do Asaas | 30 |
   | SerpAPI account | busca no Google Maps | 50 |
@@ -79,9 +79,9 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
   webhook do Chatwoot, DEC-119), `resend_webhook_segredo` e `resend_webhook_modo` (assinatura do aviso do Resend no 41, `sql/060`; o modo fica em `observar`, DEC-160). Os tokens das instâncias `prospec-` ficam em `prosp_numeros_segredos`.
 - **Central RXSync** (`rxsync.com.br/central/`, workflow 04, DEC-053 e DEC-062): acesso administrativo do Jean à
   operação (clientes, dinheiro, uso, sistema, avisos e, com as chaves ligadas, edições de limites, onboarding, chaves da
-  API e avisos de eventos). E-mail (só o nome de usuário) + senha + código de 6 dígitos no Telegram particular, mandado
-  direto pelo 04 com a credencial "Telegram account"; sessão de 8 horas ou 30 minutos sem uso, registro de 12 meses e
-  aviso de toda entrada no Telegram. Depois da senha + código, o aparelho fica lembrado (DEC-109: 30 dias sem uso, 90 no máximo; o nível 3 pede a senha de novo depois de 12 horas). Sem credencial "TOTP Central". Desbloqueio de emergência só por SQL num PR
+  API e avisos de eventos). E-mail (só o nome de usuário) + senha + código de 6 dígitos no e-mail de cadastro da Central, mandado
+  pelo 04 (DEC-186); sessão de 8 horas ou 30 minutos sem uso, registro de 12 meses e
+  aviso de toda entrada na Central › Avisos (DEC-184). Depois da senha + código, o aparelho fica lembrado (DEC-109: 30 dias sem uso, 90 no máximo; o nível 3 pede a senha de novo depois de 12 horas). Sem credencial "TOTP Central". Desbloqueio de emergência só por SQL num PR
   (`rx_central_reiniciar`). Desde a DEC-064 e a DEC-065 (aba Clientes, chaves desligadas): o 04 também manda e-mail à
   clínica pela credencial do Resend que já existe (sempre para o e-mail do cadastro), e os pedidos ao Asaas vão para a
   fila `central_pedidos_asaas`, executada pelo 31 com a credencial "Asaas Sandbox" que já existe. Nenhuma credencial nova.
@@ -122,8 +122,8 @@ depois, o código." Último envio em 14/10/2026. Os arquivos dele não fazem par
 
 Público, com GitHub Pages (`avxautomacao.com.br`). Site de outra empresa (AVX, automação residencial). Desde 22/10/2026
 (DEC-128, substitui a DEC-010), no mesmo padrão do `rxsync`: CLAUDE.md, README, SECURITY, modelo de PR e
-`scripts/verificar_site.mjs` em todo PR. O formulário de contato chama o workflow 41 (`/formulario-avx`), que avisa só
-no Telegram (categoria `avx`), sem banco nem Central; o Formspree saiu. Na busca de 14/10/2026, o histórico não tinha
+`scripts/verificar_site.mjs` em todo PR. O formulário de contato chama o workflow 41 (`/formulario-avx`), que avisa na
+Central › Avisos (assunto AVX, desde o `sql/083`, DEC-184; antes, só no Telegram); o Formspree saiu. Na busca de 14/10/2026, o histórico não tinha
 segredos; o que aparece (o formulário antigo do Formspree e o WhatsApp da AVX, nos commits antigos, e o código do Google
 Analytics) é público de propósito.
 
@@ -183,7 +183,7 @@ Quem recebe dados da RXSync, de onde, e onde isso está declarado (#104). Detalh
 | OpenAI | conversas, áudios, fotos e PDFs (10), assistente de gestão (13), mini teste (40), prospecção (52, 53), IA da Central (06, sem o "nunca" da DEC-145) | Política 6 (v18); Anexo II 9 |
 | Meta (WhatsApp, pela Evolution, conexão não oficial) | mensagens | Política 6; Anexo II 9; Termos 10.2 |
 | Resend | e-mails enviados (inclusive o arquivo das conversas no fim do contrato, 31) e recebidos nas caixas da RXSync (41) | Política 6 (v18); Anexo II 9 |
-| Telegram | avisos internos | Política 6; Anexo II 9 |
+| ~~Telegram~~ | sem uso desde 01/11/2026 (DEC-184) | Política 6; Anexo II 9 |
 | Google (Analytics, com aceite) | navegação no site | Política 6 e 9 |
 | SerpAPI | buscas da prospecção | Política 6 |
 | Asaas (RXSync e o da clínica) | cobrança | Política 6 |
