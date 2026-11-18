@@ -380,7 +380,8 @@ API (P16) e Saúde do sistema (P17) moram na Central mas são desses pacotes; en
 painel (P09).
 
 **Testes:** cenários `04_*` (174, dos quais 71 da prospecção), `05_*` (2), `06_*` (14),
-`04_avisos_app_notificacoes_teste.sql`, `04_clinicas_congelar_teste.sql`, `04_clinicas_excluir_teste.sql`, `04_termos_v7_teste.sql`,
+`04_avisos_app_notificacoes_teste.sql`, `04_clinicas_congelar_teste.sql`, `04_clinicas_excluir_teste.sql`,
+`04_reativar_anual_teste.sql`, `04_termos_v7_teste.sql`,
 `trava_email_teste.mjs`; na Central, `central_telas`, `central_acoes`, `central_assistente`, `central_lembrar`,
 `central_avisos_app`, `central_csp`, `painel_alcance` (parte da Central). **Sem teste:** a Central instalada no iPad e
 as notificações no aparelho de verdade.

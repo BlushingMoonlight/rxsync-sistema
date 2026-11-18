@@ -562,7 +562,8 @@ Só anotações.
 - Funções novas: `rx_clinica_apagar_ja` (no lugar da `rx_clinica_teste_apagar_ja`, que fica sem uso),
   `rx_dados_clinica_csv` e `rx_csv_celula`; copiadas com mudança: `rx_central_clinicas`, `rx_central_niveis`,
   `rx_central_ia_acoes`, `rx_central_tela_clientes`, `rx_central_tela_cliente`, `rx_painel_aberto` e
-  `rx_asaas_pedido_resultado`.
+  `rx_asaas_pedido_resultado`. A `rx_central_clinicas` vale a do `sql/103` (o limite do vencimento ao reativar o plano
+  anual à vista, DEC-215).
 
 ## Decisões
 
@@ -624,3 +625,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-209](../decisoes.md#dec-209) · `assistente_propostas`: a proposta de ajuste do assistente de gestão
 - [DEC-213](../decisoes.md#dec-213) · O painel antigo sai por inteiro (a página de passagem, o aviso do `?t=` e as assinaturas antigas das funções)
 - [DEC-214](../decisoes.md#dec-214) · As demonstrações por link saem: o `sql/102` apaga as 5 tabelas `demonstrac*`, as 10 funções, as 4 chaves e as linhas `43_codigo` e recria as funções da Central sem elas
+- [DEC-215](../decisoes.md#dec-215) · `sql/103`: a `rx_central_clinicas` de novo, com o vencimento do anual à vista até o sugerido
