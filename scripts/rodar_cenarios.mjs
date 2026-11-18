@@ -52,7 +52,9 @@ for (const f of arquivos) {
   // Workflow do cenário: pelo número no começo do nome do arquivo.
   const num = f.slice(0, 2);
   const wf = fs.readdirSync('n8n').find(x => x.startsWith(num + ' - '));
-  if (!wf) { console.log(`- ${f}: sem workflow ${num}`); continue; }
+  // Sem o workflow (saiu ou mudou de número), o cenário não roda: é falha, não "pulado" (senão o PR fica verde sem conferir
+  // nada; pente fino da camada 5, G-01).
+  if (!wf) { falhas++; console.log(`✗ ${f}\n    sem o workflow ${num} na pasta n8n/: o cenário não roda (apague o cenário junto com o workflow, ou corrija o número)`); continue; }
   await recriar(TESTE, MODELO);
   const db = await conectar(TESTE);
   try {
