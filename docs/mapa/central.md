@@ -498,7 +498,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-056](../decisoes.md#dec-056) · Falhas na Central sem a mensagem de erro; o 01 aceita falha no gatilho
 - [DEC-057](../decisoes.md#dec-057) · Agregados de pacientes desligados até a análise jurídica
 - [DEC-058](../decisoes.md#dec-058) · Bloqueio por tentativas erradas na Central
-- [DEC-059](../decisoes.md#dec-059) · Aviso de toda entrada na Central no Telegram
+- [DEC-059](../decisoes.md#dec-059) · Aviso de toda entrada na Central no Telegram (substituída por DEC-184)
 - [DEC-060](../decisoes.md#dec-060) · Coleta da Central sem credencial nova (GitHub pela Action, WhatsApp pelo 05)
 - [DEC-061](../decisoes.md#dec-061) · Pedido de demonstração: Telegram sem dados; o 41 não guarda execuções que dão certo
 - [DEC-062](../decisoes.md#dec-062) · Entrada na Central simplificada: e-mail + senha + código no Telegram particular

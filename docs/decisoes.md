@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-218**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-219**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -85,7 +85,7 @@ correspondente.
 | [DEC-105](#dec-105) | Exclusões do titular ficam no fim do contrato; data do aceite num formato só; vaga da fila limpa | vigente | #86 |
 | **Auditoria e segurança** | | | |
 | [DEC-042](#dec-042) | Mini teste sem CAPTCHA, com limites | vigente | P2 (pequenos), #7 item 7 |
-| [DEC-043](#dec-043) | Avisos do painel no Telegram | vigente (os avisos vão à Central › Avisos desde a DEC-184) | P3 (pequenos), #7 item 19 |
+| [DEC-043](#dec-043) | Avisos do painel no Telegram | substituída por DEC-184 | P3 (pequenos), #7 item 19 |
 | [DEC-044](#dec-044) | Domínio próprio do n8n depois do Projeto 1 | substituída por DEC-052 | #7 item 22 |
 | [DEC-045](#dec-045) | Datas guardadas como texto: não migrar | vigente | #7 item 26 |
 | [DEC-046](#dec-046) | Token do Chatwoot guardado no banco | vigente | #7 item 6 |
@@ -121,7 +121,7 @@ correspondente.
 | [DEC-151](#dec-151) | Política v19 e Termos v7: sem promessa de backup diário nem de atualização periódica; o resto do texto como está | vigente | N-38, N-72 |
 | [DEC-152](#dec-152) | CSP em todas as páginas do site; estilos livres só no chat e nos Termos v1 a v6; a demonstração do Dr. André fica de fora | vigente | N-39 |
 | [DEC-153](#dec-153) | O projeto do Dr. André não muda mais (o repositório vai ser excluído) | vigente | — |
-| [DEC-154](#dec-154) | E-mail recebido: o Telegram leva só o aviso e o domínio do remetente; o e-mail se lê no Resend | vigente (o aviso vai à Central › Avisos desde a DEC-184) | N-34 |
+| [DEC-154](#dec-154) | E-mail recebido: o Telegram leva só o aviso e o domínio do remetente; o e-mail se lê no Resend | substituída por DEC-184 | N-34 |
 | [DEC-155](#dec-155) | Cenário do simulador sem resultado esperado reprova; os que estavam assim ganharam o que conferir | vigente | — |
 | [DEC-158](#dec-158) | Backup do banco: manual, feito pelo Jean | vigente | J-04 |
 | [DEC-159](#dec-159) | Link antigo do painel (`?t=`): excluído de vez num PR, sem desligar a chave antes | concluída pela DEC-212 (o PR é o par 1 da #268) | J-23 |
@@ -157,7 +157,7 @@ correspondente.
 | [DEC-056](#dec-056) | Falhas na Central sem a mensagem de erro; o 01 aceita falha no gatilho | vigente | — |
 | [DEC-057](#dec-057) | Agregados de pacientes desligados até a análise jurídica | vigente | — |
 | [DEC-058](#dec-058) | Bloqueio por tentativas erradas na Central | vigente | — |
-| [DEC-059](#dec-059) | Aviso de toda entrada na Central no Telegram | vigente (o aviso vai à Central › Avisos desde a DEC-184) | — |
+| [DEC-059](#dec-059) | Aviso de toda entrada na Central no Telegram | substituída por DEC-184 | — |
 | [DEC-060](#dec-060) | Coleta da Central sem credencial nova (GitHub pela Action, WhatsApp pelo 05) | vigente | — |
 | [DEC-061](#dec-061) | Pedido de demonstração: Telegram sem dados; o 41 não guarda execuções que dão certo | vigente (completada pela DEC-129: o 02 também) | — |
 | [DEC-062](#dec-062) | Entrada na Central simplificada: e-mail + senha + código no Telegram particular | substituída por DEC-180 | — |
@@ -255,6 +255,7 @@ correspondente.
 | [DEC-215](#dec-215) | Reativar a clínica do plano anual à vista até o vencimento sugerido (`sql/103`); os relatórios do pente fino podem ganhar uma seção de retomada (exceção à DEC-118) | vigente | — |
 | [DEC-216](#dec-216) | Termos e Política: o Resend com a agenda e os pacientes, e o "Sugerir melhorias" fora da Política, acertados na próxima versão de cada um | vigente | — |
 | [DEC-217](#dec-217) | Os testes do painel no Safari, no GitHub, com o limite de 45 minutos (como o Chrome) | vigente | — |
+| [DEC-218](#dec-218) | Política e Termos: a seção 3.1 da Política sem o "Sugerir melhorias" e o Anexo I, 3.1, dos Termos sem a "isenção da Taxa de Implantação", acertados na próxima versão de cada um | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -915,7 +916,7 @@ Onde foi parar cada código usado antes deste registro.
 - **Decisão:** sai o aviso "👀 Painel aberto"; continua o "✏️ Alteração no painel".
 - **Por quê:** não registrado.
 - **Descartado:** tirar todos os avisos do painel.
-- **Situação:** vigente. A #110 foi aberta antes de esta decisão ser encontrada. (Atualizado no pente fino da camada 7: desde a DEC-184, esses avisos vão à Central › Avisos, sem Telegram.)
+- **Situação:** substituída por DEC-184: os avisos do painel vão à Central › Avisos (assunto Painel), sem Telegram. A #110 foi aberta antes de esta decisão ser encontrada.
 - **Código antigo:** P3 (pequenos, 11/10); #7, item 19.
 - **Origem:** comentários de 11/10 na #7 e na #15; PR #57.
 - **Mapa:** [painel](mapa/painel.md)
@@ -1389,7 +1390,7 @@ Onde foi parar cada código usado antes deste registro.
 - **Por quê:** o nome do n8n fica no sslip.io (DEC-052): se alguém desviar esse DNS, pode capturar uma entrada. O aviso
   mostra na hora uma entrada que não foi do Jean.
 - **Descartado:** —
-- **Situação:** vigente. (Atualizado no pente fino da camada 7: desde a DEC-184, o aviso de toda entrada vai à Central › Avisos, assunto Entradas.)
+- **Situação:** substituída por DEC-184: o aviso de toda entrada continua, na Central › Avisos (assunto Entradas), sem Telegram.
 - **Código antigo:** D15 do plano da Central.
 - **Origem:** aprovação do Jean em 14/10/2026.
 - **Mapa:** [central](mapa/central.md)
@@ -3712,7 +3713,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   24/10/2026, foi "mostra".
 - **Descartado:** tirar a busca no Resend (sem ela, o remetente viria só do aviso, que ainda não é recusado sem
   assinatura); mandar o assunto (pode citar paciente); mandar o endereço completo (pode ser de paciente).
-- **Situação:** vigente. (Atualizado no pente fino da camada 7: desde a DEC-184, o aviso vai à Central › Avisos, com o mesmo conteúdo.)
+- **Situação:** substituída por DEC-184: o aviso do e-mail recebido, com só o domínio do remetente, vai à Central › Avisos (Suporte), sem Telegram; o e-mail continua sendo lido no Resend.
 - **Código antigo:** N-34.
 - **Origem:** #71; auditoria de 23/10/2026 (#189, N-34); #167 (T-2); PR 2 da #89.
 - **Mapa:** [site](mapa/site.md), [funcionalidades](mapa/funcionalidades.md)
@@ -5473,6 +5474,30 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Origem:** [pente fino da camada 5](auditorias/2026-11-18-pente-fino-camada-5-github.md), D-01; escolha do Jean
   (opção A).
 - **Mapa:** —
+
+---
+
+### DEC-218
+**Política e Termos: a seção 3.1 da Política sem o "Sugerir melhorias" e o Anexo I, 3.1, dos Termos sem a "isenção da Taxa de Implantação", acertados na próxima versão de cada um**
+- **Data:** 18/11/2026.
+- **Decisão:**
+  - **a Política (D-01 da camada 7):** na próxima versão da Política, sai o último parágrafo da seção 3.1 ("Para melhorar
+    as mensagens da prospecção, a RXSync pode pedir a um modelo de inteligência artificial…"), que descreve o "Sugerir
+    melhorias", junto com a linha da seção 6 já decidida na DEC-216 (o "Sugerir melhorias" saiu no `sql/095`, DEC-211,
+    sem nunca ter sido ligado). O código não muda. A Política não ganha versão nova só por isso;
+  - **os Termos (D-02 da camada 7):** na próxima versão dos Termos, o Anexo I, item 3.1, deixa de dizer "e sem a perda
+    da isenção da Taxa de Implantação na modalidade Anual", que sobrou da v7: desde a v8, a Implantação Completa é
+    opcional nas duas modalidades e a Cláusula 4.4 diz que não há isenção a recompor. O código não muda (nenhum código
+    cobra ou isenta taxa no anual). Os Termos não ganham versão nova só por isso.
+- **Por quê:** o pente fino da camada 7 achou os dois trechos que não descrevem mais o sistema; nenhum muda o que a
+  clínica, o paciente ou o contato da prospecção recebe hoje, e o texto jurídico só muda com versão nova.
+- **Descartado:** deixar a seção 3.1 como está (D-01, B); deixar o Anexo I, 3.1, como está (D-02, B); uma versão nova
+  só por isso.
+- **Situação:** vigente, a aplicar na próxima versão da Política e dos Termos (junto da DEC-195 e da DEC-216).
+- **Código antigo:** —
+- **Origem:** [pente fino da camada 7](auditorias/2026-11-18-pente-fino-camada-7-documentos.md), D-01 e D-02; escolha do
+  Jean (opção A nas duas).
+- **Mapa:** [marketing](mapa/marketing.md), [planos](mapa/planos.md)
 
 ---
 
