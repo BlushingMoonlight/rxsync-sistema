@@ -48,6 +48,7 @@ diferente do esperado, vira bug (o 6, o fuso do n8n).
     versão, sem versão só para isso;
   - **B:** deixar como está ("envio de e-mails operacionais ao Cliente" já cobre o envio).
 - **Recomendação:** A, junto da próxima mudança dos Termos.
+- **Escolha do Jean (no PR #276): opção A**, na próxima versão dos Termos, sem versão nova só por isso (DEC-216).
 
 ### D-02: a Política ainda cita duas coisas que saíram
 
@@ -59,6 +60,8 @@ diferente do esperado, vira bug (o 6, o fuso do n8n).
   - **A:** tirar os dois trechos na próxima versão da Política (com a data e a linha no histórico);
   - **B:** deixar como está.
 - **Recomendação:** A, na próxima versão.
+- **Escolha do Jean (no PR #276): opção A**, na próxima versão da Política, sem versão nova só por isso (DEC-216; a
+  "mensageria interna" já estava na DEC-195).
 
 ## Para a camada 7 (documentos): o inventário desatualizado
 

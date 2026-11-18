@@ -294,3 +294,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-206](../decisoes.md#dec-206) · Congelar, renovar e reativar; a lista sem as que saíram; o cadastro numa folha só; conversas, agenda e pacientes por e-mail
 - [DEC-212](../decisoes.md#dec-212) · O fim do link do painel com token (`?t=`): só a sessão abre o painel; sai o `reenviar` do 24
 - [DEC-213](../decisoes.md#dec-213) · O painel antigo sai por inteiro (a página de passagem, o aviso do `?t=` e as assinaturas antigas das funções)
+- [DEC-216](../decisoes.md#dec-216) · Os Termos (Anexo II, item 9) passam a citar a agenda e os pacientes no envio pelo Resend, na próxima versão

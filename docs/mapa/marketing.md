@@ -433,3 +433,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-211](../decisoes.md#dec-211) · A prospecção mais simples: sem o aprovar, os créditos da campanha e por busca, o "Sugerir melhorias" e a página Buscas
 - [DEC-191](../decisoes.md#dec-191) · A Prospecção na Central: as abas na ordem do trabalho, "Para começar" com os interruptores, "Buscar de novo" no topo do público, "por que caiu" nas buscas, "Criar demonstração" no lead e "Ligar os links" em Demonstrações
 - [DEC-214](../decisoes.md#dec-214) · As demonstrações por link saem: o botão "Criar demonstração" do lead e a seção da Central (`sql/102`)
+- [DEC-216](../decisoes.md#dec-216) · A Política deixa de citar o "Sugerir melhorias" da prospecção pela OpenAI, na próxima versão
