@@ -366,7 +366,7 @@ e depois o sinal de vida só no banco (a página mostra desde o `rxsync` #48, DE
     dúvida, a resposta com um número em reais que não é preço oficial é barrada e vai para o Jean.
 20. **"Sugerir melhorias" saiu** (DEC-211, `sql/095`): a chave `prosp_politica_sugestoes` nunca foi ligada. A Política v23
     (seção 3.1, último parágrafo) ainda diz que a RXSync "pode pedir" a análise das conversas: a frase fica sem uso, não
-    errada; a DEC-216 tira da próxima versão a linha da seção 6, e a da seção 3.1 é a D-01 do pente fino da camada 7.
+    errada; a DEC-216 tira da próxima versão a linha da seção 6, e a da seção 3.1 sai na mesma versão (DEC-218).
 
 20a. **O que saiu da tela e ficou no banco** (DEC-211): o teste A/B (o sorteio continua na `rx_prosp_lote` quando um
     conjunto antigo tem duas mensagens; a tela mostra as duas só para leitura), os relatórios detalhados, "Anotar", Custos
@@ -434,3 +434,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-191](../decisoes.md#dec-191) · A Prospecção na Central: as abas na ordem do trabalho, "Para começar" com os interruptores, "Buscar de novo" no topo do público, "por que caiu" nas buscas, "Criar demonstração" no lead e "Ligar os links" em Demonstrações
 - [DEC-214](../decisoes.md#dec-214) · As demonstrações por link saem: o botão "Criar demonstração" do lead e a seção da Central (`sql/102`)
 - [DEC-216](../decisoes.md#dec-216) · A Política deixa de citar o "Sugerir melhorias" da prospecção pela OpenAI, na próxima versão
+- [DEC-218](../decisoes.md#dec-218) · A seção 3.1 da Política também deixa de citar o "Sugerir melhorias", na próxima versão

@@ -363,7 +363,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-036](../decisoes.md#dec-036) · Juntar e editar pacientes
 - [DEC-037](../decisoes.md#dec-037) · Excluir paciente a pedido
 - [DEC-040](../decisoes.md#dec-040) · Importação de pacientes por planilha
-- [DEC-043](../decisoes.md#dec-043) · Avisos do painel no Telegram
+- [DEC-043](../decisoes.md#dec-043) · Avisos do painel no Telegram (substituída por DEC-184)
 - [DEC-063](../decisoes.md#dec-063) · Recursos por clínica: o plano + liberações (rx_recursos); Enterprise não se libera
 - [DEC-091](../decisoes.md#dec-091) · Link de pagamento fixo, marcação de "paga" e filtro de não pagas
 - [DEC-092](../decisoes.md#dec-092) · Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31

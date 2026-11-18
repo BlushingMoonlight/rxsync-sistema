@@ -90,6 +90,7 @@ Nenhum bug no código: os desencontros eram só nos documentos. **Já falhava:**
     só por isso;
   - **B:** deixar a seção 3.1 como está (a frase diz "pode pedir": não promete nada que o sistema faça).
 - **Recomendação:** A, para a seção 3.1 e a 6 dizerem o mesmo.
+- **Escolha do Jean (no PR #280): opção A**, na próxima versão da Política, sem versão nova só por isso (DEC-218).
 
 ### D-02: os Termos v8, Anexo I, item 3.1, ainda falam da "isenção da Taxa de Implantação na modalidade Anual"
 
@@ -102,6 +103,7 @@ Nenhum bug no código: os desencontros eram só nos documentos. **Já falhava:**
   - **A:** tirar a frase na próxima versão dos Termos, sem versão nova só por isso (como a DEC-195 e a DEC-216);
   - **B:** deixar como está (a Cláusula 4.4 já prevalece na leitura).
 - **Recomendação:** A.
+- **Escolha do Jean (no PR #280): opção A**, na próxima versão dos Termos, sem versão nova só por isso (DEC-218).
 
 ## Depois das correções
 

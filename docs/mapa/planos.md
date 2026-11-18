@@ -157,3 +157,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-117](../decisoes.md#dec-117) · Site: SEO, fonte no próprio site, página inicial nova, cartões dos planos (#78) e Política v16
 - [DEC-166](../decisoes.md#dec-166) · Teste grátis: libera tudo do Gestão e segue a jornada da P5
 - [DEC-182](../decisoes.md#dec-182) · A taxa de implantação obrigatória sai; entra a Implantação completa opcional (R$ 999, a mesma chave `implantacao` da tabela `precos`), com 1 ano de suporte no WhatsApp
+- [DEC-218](../decisoes.md#dec-218) · Os Termos (Anexo I, 3.1) deixam de citar a "isenção da Taxa de Implantação" no anual, na próxima versão
