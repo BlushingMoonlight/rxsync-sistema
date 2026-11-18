@@ -26,8 +26,10 @@ Action "Cópia diária do n8n" rodou nesse commit (sucesso) e não trouxe nada: 
 
 **Testes antes de qualquer mudança:** `node scripts/rodar_testes.mjs` passou inteiro (banco-modelo, o `sql/102` de novo,
 864 cenários, os 20 testes de SQL, publicação, assinaturas, VAPID e a trava do e-mail); `node scripts/verificar.mjs`,
-"Tudo certo (33 workflows)"; no `rxsync`, os testes de tela no Chrome passaram e o `verificar_site.mjs` deu "Tudo certo
-(44 páginas)". **Nada já falhava.** O motor do Safari não roda neste ambiente (o GitHub roda os do painel nele em todo PR).
+"Tudo certo (33 workflows)"; no `rxsync`, o `verificar_site.mjs` deu "Tudo certo (44 páginas)" e, aqui, os 21 primeiros testes de tela passaram no
+Chrome; o `painel_alcance.mjs` ficou parado mais de 20 minutos neste ambiente e a rodada foi interrompida (os testes
+depois dele não rodaram aqui). O "Conferir pull request" do `rxsync` no último PR da `main` de hoje (o #135, commit
+`1d7f261`) rodou todos os testes de tela, no Chrome e no Safari, e passou. **Nada já falhava.** Este PR não mexe no site.
 
 ## O que foi lido (por inteiro)
 
