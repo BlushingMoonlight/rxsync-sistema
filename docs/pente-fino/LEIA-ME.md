@@ -59,4 +59,4 @@ Marque no PR do relatório de cada camada, com a data e o link.
 - [x] 6 · Serviços de fora: 18/11/2026, [relatório](../auditorias/2026-11-18-pente-fino-camada-6-servicos.md) (sem bug no repositório; 2 decisões do Jean, para a próxima versão dos Termos e da Política; a lista de conferência do Jean, 21 itens)
 - [x] 5 · GitHub e automações: 18/11/2026, [relatório](../auditorias/2026-11-18-pente-fino-camada-5-github.md) (1 bug, corrigido no `scripts/rodar_cenarios.mjs`; 1 decisão do Jean, o tempo dos testes no Safari)
 - [x] 7 · Documentos: 18/11/2026, [relatório](../auditorias/2026-11-18-pente-fino-camada-7-documentos.md) (sem bug no código; os desencontros de 25 documentos corrigidos; 2 decisões do Jean, para a próxima versão da Política e dos Termos)
-- [ ] 8 · Limpeza e organização
+- [x] 8 · Limpeza e organização: 18/11/2026, [relatório](../auditorias/2026-11-18-pente-fino-camada-8-limpeza.md) (11 funções sem uso fora no `sql/104`; 3 links quebrados; a #219 fechada; 2 decisões do Jean). **O pente fino terminou.**

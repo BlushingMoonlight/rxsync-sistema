@@ -629,8 +629,8 @@ Comparei o catálogo com os Termos v6, a Política v18, o site, o mapa e as Issu
 | D3 | ~~Exportar as conversas~~ | Central › Clientes › (a clínica) › Ações, "Enviar conversas" (DEC-131; o botão no `rxsync` #76) | #67 | feito |
 | D4 | ~~"Baixar meus dados" some nos 15 dias depois do cancelamento~~ | o 29 abre só para baixar e sair (DEC-131; a tela reduzida no `rxsync` #76, N-18) | #67 (N-05) | feito |
 | D5 | Depoimentos da página inicial | escondidos de propósito | — | — |
-| D6 | `central_aparelhos` e as funções do Face ID | sem uso desde o `sql/048` | — (podem sair num SQL futuro) | P4 |
-| D7 | `rx_planilha_*` | aposentadas | — | P4 |
+| D6 | `central_aparelhos` e as funções do Face ID | as funções saíram no `sql/104`; a tabela fica (ainda citada pela `rx_central_limpar`) | — | P4 |
+| D7 | ~~`rx_planilha_*`~~ | saíram no `sql/104` | — | — |
 | D8 | O `docs/api.md` e a jornada 13 do mapa mandam criar a chave da API no Adminer | a Central já cria (chave `editar_chaves_api`) | **N-16** (corrigido neste PR) | P4 |
 | D9 | O `assinatura_cancelar` do 24 | só responde "atualize a página" | DEC-114 (de propósito) | — |
 | D10 | O `conexao_pedir` do 24 depois do go-live | recusado | DEC-097 (de propósito) | — |

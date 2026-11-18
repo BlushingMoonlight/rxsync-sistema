@@ -2957,7 +2957,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     escrito. É uma exceção à DEC-061 (o pedido de demonstração do site continua sem dados no Telegram): aqui a clínica
     foi escolhida pelo Jean, e o aviso sem ela não serviria para responder na hora. O `verificar.mjs` confere;
   - **base legal e prazos:** legítimo interesse (LGPD, art. 7º, IX), com o teste de balanceamento em
-    [docs/lgpd/demonstracao-balanceamento.md](lgpd/demonstracao-balanceamento.md). O uso sai 180 dias depois do último
+    `docs/lgpd/demonstracao-balanceamento.md` (saiu com a DEC-214). O uso sai 180 dias depois do último
     acesso; o link inteiro, quando também já venceu há 180 dias (workflow 03, `rx_demonstracao_limpar`). A Política v17
     descreve só a demonstração (o pacote 4b passa a ser a v18);
   - **chaves (começam desligadas, DEC-067):** `tela_demonstracoes`, `editar_demonstracoes` e `demo_links` (os links
@@ -3008,7 +3008,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** substituída por DEC-214 (as demonstrações por link saíram). No `rxsync` #73; o mapa neste PR.
 - **Código antigo:** —
 - **Origem:** pedido do Jean em 21/10/2026 ("Próxima fase da demo", PR 1).
-- **Mapa:** [site](mapa/site.md), [demonstração: dados](mapa/demonstracao-dados.md)
+- **Mapa:** [site](mapa/site.md), demonstração: dados (`docs/mapa/demonstracao-dados.md`, saiu com a DEC-214)
 
 ### DEC-127
 **Demonstração: IA do paciente, IA da central e consumo de IA, simulados e com as regras fixas**
@@ -3042,7 +3042,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** substituída por DEC-214 (as demonstrações por link saíram). No `rxsync` #74; o mapa neste PR.
 - **Código antigo:** —
 - **Origem:** pedido do Jean em 21/10/2026 ("Próxima fase da demo", PR 2).
-- **Mapa:** [site](mapa/site.md), [demonstração: dados](mapa/demonstracao-dados.md)
+- **Mapa:** [site](mapa/site.md), demonstração: dados (`docs/mapa/demonstracao-dados.md`, saiu com a DEC-214)
 
 ### DEC-128
 **Formulário do site da AVX pelo workflow 41: só no Telegram (categoria avx), com os dados, fora do banco e da Central**
