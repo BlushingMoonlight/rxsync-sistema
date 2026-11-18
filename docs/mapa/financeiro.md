@@ -216,7 +216,8 @@ DEC-120 (`sql/053`), e a clínica que volta e o contratado parado (#159, #73), p
   sempre (o "Cancelado" e, 15 dias depois, os dados apagados; pente fino de 18/11/2026, R-01).
 - **Reativar:** a assinatura nova vai pela mesma fila (`assinatura_recriar`, POST `/subscriptions`, com o valor, o ciclo e
   o vencimento escolhido); a `rx_asaas_pedido_resultado` grava o código `sub_…` da resposta no cadastro. O fim do ano
-  contratado anda os dias congelados (`congelado_dias_total`).
+  contratado anda os dias congelados (`congelado_dias_total`). O vencimento vai até 90 dias; no plano anual à vista
+  (assinatura anual), até o sugerido, que pode passar disso (até 12 meses; `sql/103`, DEC-215).
 - **Excluir a pedido:** só a assinatura é cancelada; o cliente do Asaas e as cobranças pagas ficam (registro fiscal).
 - **Os dados por e-mail:** o envio da Central ("Enviar os dados ao e-mail do cadastro") leva três planilhas: as conversas,
   a agenda e os pacientes (`rx_dados_clinica_csv`, nó "Ler pacientes e agenda").
@@ -244,3 +245,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-197](../decisoes.md#dec-197) · "Ajustes da agenda"; "Como a clínica recebe" com o link de cada tipo; token e ID do negócio juntos no Reservio; a lista de plataformas
 - [DEC-205](../decisoes.md#dec-205) · Excluir a clínica de verdade na hora só a pedido dela; sem o pedido, encerra hoje e desconecta na hora; a Central chama o 31 na hora
 - [DEC-206](../decisoes.md#dec-206) · Congelar, renovar e reativar; a lista sem as que saíram; o cadastro numa folha só; conversas, agenda e pacientes por e-mail
+- [DEC-215](../decisoes.md#dec-215) · Reativar a clínica do plano anual à vista até o vencimento sugerido (`sql/103`)

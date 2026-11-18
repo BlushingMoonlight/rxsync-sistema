@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-215**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-216**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -252,6 +252,7 @@ correspondente.
 | [DEC-212](#dec-212) | O fim do link do painel com token (`?t=`): só a sessão abre o painel; saem a chave `painel_link_antigo`, o `reenviar` do 24, o `senha_pedir_link` e a `rx_email_painel_novo`; as ações da Central passam a "Reenviar o endereço do painel" e "Encerrar todos os acessos" | vigente | J-23 |
 | [DEC-213](#dec-213) | O painel antigo sai por inteiro: a página `autoedicao.html`, o aviso do `?t=` e as assinaturas antigas das funções (`sql/101`) | vigente | J-23 |
 | [DEC-214](#dec-214) | As demonstrações por link saem do sistema inteiro (`demo/clinica/`, Central › Demonstrações, workflow 43 e `sql/102`); o formulário "Pedir demonstração" e a demonstração do Dr. André ficam | vigente | — |
+| [DEC-215](#dec-215) | Reativar a clínica do plano anual à vista até o vencimento sugerido (`sql/103`); os relatórios do pente fino podem ganhar uma seção de retomada (exceção à DEC-118) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -2730,7 +2731,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Descartado:**
   - uma Issue por achado (59 Issues e um índice ilegível);
   - guardar a auditoria só no PR ou fora do repositório.
-- **Situação:** vigente.
+- **Situação:** vigente (com a exceção da DEC-215: os relatórios do pente fino ganham uma seção de retomada).
 - **Código antigo:** —
 - **Origem:** cruzamento de 20/10/2026 (pergunta 3, aprovada pelo Jean); Issues #154 a #162.
 - **Mapa:** [README](mapa/README.md) (pontos de atenção)
@@ -5409,6 +5410,27 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** #266 (plano definitivo de 13/11/2026, aprovado pelo Jean).
 - **Mapa:** [site](mapa/site.md), [central](mapa/central.md), [central-design](mapa/central-design.md), [marketing](mapa/marketing.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md), [pacotes](mapa/pacotes.md), [camadas](mapa/camadas.md), [painel-novo](mapa/painel-novo.md)
+
+### DEC-215
+**Reativar a clínica do plano anual à vista até o vencimento sugerido; a seção de retomada nos relatórios do pente fino**
+- **Data:** 18/11/2026.
+- **Decisão:**
+  - **reativar (`sql/103`; Central, "Reativar"):** no plano anual à vista (a assinatura do Asaas é anual), o próximo
+    vencimento pode ir até o sugerido, que é o vencimento que a clínica tinha mais os dias congelados (DEC-206), até 12
+    meses. Nos outros planos (mensal e anual em 12 vezes), continua até 90 dias. O campo da data na Central usa o mesmo
+    limite;
+  - **a seção de retomada (exceção à DEC-118):** os relatórios do pente fino (`docs/auditorias/*-pente-fino-camada-*`)
+    podem ganhar, no fim, uma seção "Retomada de AAAA-MM-DD" que diz o que mudou nas peças desde a base e aponta para o
+    relatório da retomada. O que estava escrito não muda nem é apagado. As outras auditorias continuam como vieram.
+- **Por quê:** a D-R1 da retomada do pente fino (18/11/2026): com o limite de 90 dias, o sugerido do anual à vista era
+  recusado, e a única data possível cobrava o ano inteiro de novo antes do fim do ano já pago, contra a DEC-206 ("o fim
+  do ano contratado anda junto"). A seção de retomada mantém cada relatório certo para as próximas camadas sem perder o
+  registro de 03/11.
+- **Descartado:** manter os 90 dias e acertar a diferença à mão (opção B da D-R1); reescrever os relatórios antigos.
+- **Situação:** vigente. Completa a DEC-206 e abre uma exceção na DEC-118.
+- **Código antigo:** —
+- **Origem:** retomada do pente fino (#274, D-R1, opção A escolhida pelo Jean no PR).
+- **Mapa:** [central](mapa/central.md), [financeiro](mapa/financeiro.md), [banco](mapa/banco.md)
 
 ---
 
