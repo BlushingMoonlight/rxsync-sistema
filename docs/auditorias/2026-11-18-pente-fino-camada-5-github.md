@@ -75,6 +75,7 @@ histórico e não roda em nenhuma Action (fica para a camada 8).
   - **A:** subir o limite do Safari para 45 minutos, igual ao dos testes no Chrome. Um PR de uma linha no `rxsync`.
   - **B:** manter os 30 e rodar de novo quando acontecer.
 - **Recomendação:** A, porque evita uma rodada perdida sem esconder falha (um teste que falha continua vermelho).
+- **Escolha do Jean (no PR #278): opção A**, no `rxsync` (DEC-217).
 
 ## Para a camada 7 (documentos, não é bug)
 

@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-217**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-218**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -254,6 +254,7 @@ correspondente.
 | [DEC-214](#dec-214) | As demonstrações por link saem do sistema inteiro (`demo/clinica/`, Central › Demonstrações, workflow 43 e `sql/102`); o formulário "Pedir demonstração" e a demonstração do Dr. André ficam | vigente | — |
 | [DEC-215](#dec-215) | Reativar a clínica do plano anual à vista até o vencimento sugerido (`sql/103`); os relatórios do pente fino podem ganhar uma seção de retomada (exceção à DEC-118) | vigente | — |
 | [DEC-216](#dec-216) | Termos e Política: o Resend com a agenda e os pacientes, e o "Sugerir melhorias" fora da Política, acertados na próxima versão de cada um | vigente | — |
+| [DEC-217](#dec-217) | Os testes do painel no Safari, no GitHub, com o limite de 45 minutos (como o Chrome) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -5455,6 +5456,23 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Origem:** [pente fino da camada 6](auditorias/2026-11-18-pente-fino-camada-6-servicos.md), D-01 e D-02; escolha do
   Jean (opção A nas duas).
 - **Mapa:** [clientes](mapa/clientes.md), [marketing](mapa/marketing.md)
+
+---
+
+### DEC-217
+**Os testes do painel no Safari, no GitHub, com o limite de 45 minutos**
+- **Data:** 18/11/2026.
+- **Decisão:** no "Conferir pull request" do `rxsync` (`.github/workflows/conferir.yml`), o trabalho "Testes do painel
+  no Safari" passa a ter o limite de 45 minutos, igual ao dos testes de tela no Chrome (antes, 30).
+- **Por quê:** numa rodada do rxsync#136, a instalação do Safari de teste levou 25 minutos e o trabalho foi cancelado
+  aos 30, sem rodar os testes (numa rodada normal, a instalação leva menos de 1 minuto e os testes cerca de 17). Com 45,
+  a demora do GitHub não faz perder a rodada, e um teste que falha continua deixando o PR vermelho.
+- **Descartado:** manter os 30 e rodar de novo quando acontecer (D-01, B).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** [pente fino da camada 5](auditorias/2026-11-18-pente-fino-camada-5-github.md), D-01; escolha do Jean
+  (opção A).
+- **Mapa:** —
 
 ---
 
