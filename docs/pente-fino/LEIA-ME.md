@@ -56,7 +56,7 @@ Marque no PR do relatório de cada camada, com a data e o link.
 - [x] 4 · Textos que saem para as pessoas: 03/11/2026, [relatório](../auditorias/2026-11-03-pente-fino-camada-4-textos.md) (4 bugs, corrigidos nos workflows 10, 30 e 23 e no `sql/091`; 2 decisões do Jean, para a próxima versão dos Termos e da Política, DEC-195)
 - [x] 3 · Interface: 03/11/2026, [relatório](../auditorias/2026-11-03-pente-fino-camada-3-interface.md) (12 bugs, corrigidos no workflow 24 e nas telas do `rxsync`, com um teste cada; 5 decisões do Jean)
 - Retomada das camadas 2, 1, 4 e 3 (só o que mudou desde 03/11/2026): 18/11/2026, [relatório](../auditorias/2026-11-18-pente-fino-retomada.md) (1 bug, corrigido no workflow 31; 1 decisão do Jean)
-- [ ] 6 · Serviços de fora
+- [x] 6 · Serviços de fora: 18/11/2026, [relatório](../auditorias/2026-11-18-pente-fino-camada-6-servicos.md) (sem bug no repositório; 2 decisões do Jean, para a próxima versão dos Termos e da Política; a lista de conferência do Jean, 21 itens)
 - [ ] 5 · GitHub e automações
 - [ ] 7 · Documentos
 - [ ] 8 · Limpeza e organização
