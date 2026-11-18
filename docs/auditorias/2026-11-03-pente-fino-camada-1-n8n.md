@@ -178,3 +178,13 @@ Nada. A bateria inteira passou antes das mudanças.
 - Os dois cenários novos passam; a bateria inteira (`node scripts/rodar_testes.mjs`) passou: 851 cenários sem falha, os testes avulsos, a publicação, as assinaturas, o VAPID e a trava do e-mail ("Tudo certo"). O cenário do 20 nasceu durante a bateria e foi rodado à parte, com os outros 17 do 20: todos passam; com o workflow 20 de antes, ele falha.
 - Nenhuma Issue aberta. O mapa foi atualizado: `painel.md` (Plano e pagamento), `atendimento.md` (24 → 12) e
   `financeiro.md` (a Implantação completa no aceite repetido).
+
+## Retomada de 2026-11-18
+
+Este relatório ficou desatualizado: desde a base (`f2704cc`), mudaram os workflows 02, 04, 06, 10, 12, 13, 23, 24, 26,
+29, 31, 32, 40 e 53, e o **43 saiu** (DEC-214). Hoje são **32 workflows com 1.113 nós** (sem o 42). Os nós que entraram
+ou mudaram foram lidos por inteiro.
+
+Resultado da retomada no n8n: **1 bug, R-01** (workflow 31: a clínica congelada que a Central encerra nunca era
+encerrada nem tinha os dados apagados), corrigido com o cenário `31_congelado_encerrado.json`. Detalhes no
+[relatório da retomada](2026-11-18-pente-fino-retomada.md).

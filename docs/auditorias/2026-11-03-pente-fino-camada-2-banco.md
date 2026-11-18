@@ -215,3 +215,20 @@ continuam fora da conta, porque estão "sem_whatsapp" e a consulta só conta "en
 
 `node scripts/rodar_testes.mjs`: tudo verde: banco-modelo com o `sql/088`, o `sql/089` e o `sql/090`, o `sql/090` aplicado de novo, 850 cenários sem falha (os dois `51_publico_fixo_*` com a consulta corrigida), os 17 testes de SQL (os 3 novos inclusive), publicação, assinaturas, notificações e a trava do e-mail da Central. No CI, o "Cenários e testes" ficou verde no commit `bd93a6a`.
 `node scripts/verificar.mjs`: "Tudo certo (34 workflows)".
+
+## Retomada de 2026-11-18
+
+Este relatório ficou desatualizado: desde a base (`08d368e`), entraram os `sql/091` a `sql/102` (o `sql/088` a `sql/090`
+são deste próprio pente fino). As peças mudaram assim (recontado no banco-modelo de 18/11/2026):
+
+- **SQL:** 102 (eram 87); os novos foram lidos por inteiro, cada função comparada com a versão anterior dela.
+- **Tabelas:** 103 com dono (eram 109). Entrou `assistente_propostas` (`sql/094`, P10). Saíram `painel_reenvios`
+  (`sql/100`), `prosp_sugestoes_pedidos` (`sql/095`) e as 5 `demonstrac*` (`sql/102`, DEC-214).
+- **Funções:** 441 com dono (eram 449). Entraram `rx_assistente_ajuste_*` (4), `rx_central_ia_caminho_aviso`,
+  `rx_clinica_apagar_ja`, `rx_dados_clinica_csv` e `rx_csv_celula`. Saíram as 10 das demonstrações, `rx_painel_reenvio`,
+  `rx_email_painel_novo`, `rx_prosp_creditos_mes`, `rx_prosp_migrar_publicos`, `rx_prosp_sugestao_pegar`,
+  `rx_prosp_sugestao_resultado` e as assinaturas antigas com o token do painel (`sql/101`).
+- **Prazos:** 26 linhas no `banco.md` (as duas das demonstrações saíram).
+
+Resultado da retomada no banco: **sem bug** (1 decisão do Jean, D-R1, a reativação do plano anual à vista). Detalhes no
+[relatório da retomada](2026-11-18-pente-fino-retomada.md).

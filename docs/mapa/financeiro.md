@@ -211,7 +211,9 @@ DEC-120 (`sql/053`), e a clínica que volta e o contratado parado (#159, #73), p
   instância (encerrada hoje ou congelada) e avisa em Clientes se a Evolution falhar.
 - **Congelar:** a assinatura sai do Asaas pela fila da Central (`cancelar_assinatura`, que limpa o `asaas_assinatura_id`
   quando dá certo). A congelada não é cobrada nem suspensa (o "Decidir" pula a situação "Congelado") e o 31 avisa em
-  Clientes 7 dias antes do fim dos 90 dias, no dia e a cada 7 dias depois.
+  Clientes 7 dias antes do fim dos 90 dias, no dia e a cada 7 dias depois. A congelada que a Central encerrou ("Excluir a
+  clínica" sem o pedido, ou "Agendar o cancelamento") não é pulada no dia do `cancelar_em`: segue o cancelamento de
+  sempre (o "Cancelado" e, 15 dias depois, os dados apagados; pente fino de 18/11/2026, R-01).
 - **Reativar:** a assinatura nova vai pela mesma fila (`assinatura_recriar`, POST `/subscriptions`, com o valor, o ciclo e
   o vencimento escolhido); a `rx_asaas_pedido_resultado` grava o código `sub_…` da resposta no cadastro. O fim do ano
   contratado anda os dias congelados (`congelado_dias_total`).

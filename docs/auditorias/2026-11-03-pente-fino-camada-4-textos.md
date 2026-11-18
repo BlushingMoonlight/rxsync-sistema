@@ -166,3 +166,16 @@ já dizem.
 - `node scripts/verificar.mjs`: tudo certo (34 workflows), com a regra nova da T-01.
 - Cada um dos 4 testes novos foi rodado também contra a versão de antes e falhou, como esperado.
 - O site não mudou; os 45 testes de tela do `rxsync` passaram na base.
+
+## Retomada de 2026-11-18
+
+Este relatório ficou desatualizado: desde a base (`31a37c0`), entraram os e-mails do congelar, renovar, reativar, da
+exclusão a pedido e do encerramento sem o pedido (`sql/093`), os e-mails do painel com `rxsync.com.br/painel/` e sem "o
+link antigo" (`sql/100`), o e-mail do 31 com as três planilhas, os avisos novos do 31 (congelamento, desconectar), do 06
+e do 13 (caminho trocado), as regras geradas dos lugares das assistentes e as respostas do assistente de gestão para os
+ajustes. Os nós de e-mail são hoje 26 (o "reenviar o link" do 24 saiu) e as chamadas ao `/notificar`, 85. A Política
+vigente passou à v23.
+
+Resultado da retomada nos textos: **sem bug** (o e-mail do encerramento prometia os dados apagados em 15 dias também
+para a clínica congelada, e isso não acontecia: é o R-01 do n8n, corrigido no 31). Detalhes no
+[relatório da retomada](2026-11-18-pente-fino-retomada.md).
