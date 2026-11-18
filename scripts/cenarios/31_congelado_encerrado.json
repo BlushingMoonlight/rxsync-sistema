@@ -1,0 +1,60 @@
+{
+  "_sobre": "Workflow 31 (pente fino, retomada de 18/11/2026, R-01): a clínica congelada que a Central encerrou (\"Excluir a clínica\" sem o pedido, que grava cancelar_em = hoje, ou \"Agendar o cancelamento\") é encerrada no dia, como qualquer outra: o 31 cancela, desconecta e marca \"Cancelado\", e os dados saem 15 dias depois (cláusula 19.3, o e-mail da Central). Antes, o ramo do congelamento vinha primeiro e pulava a clínica: ela nunca era encerrada nem apagada. A congelada sem cancelamento continua só com o aviso do prazo.",
+  "inicio": "Decidir",
+  "ate": "Decidir",
+  "itens": [
+    {}
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "2026-11-20T12:00:00-03:00"
+  },
+  "fixos": {
+    "Config": [
+      {
+        "api": "https://api-sandbox.asaas.com/v3"
+      }
+    ],
+    "Cobranças vencidas": [
+      {
+        "data": [],
+        "hasMore": false
+      }
+    ],
+    "Ler cadastros": [
+      {
+        "cliente_id": "CLI-Z",
+        "status": "Congelado",
+        "ativo": "NAO",
+        "modalidade": "contratado",
+        "nome_exibicao": "Clínica Z",
+        "congelado_ate": "2027-01-10",
+        "cancelar_em": "2026-11-20",
+        "valor_mensal": "299",
+        "asaas_assinatura_id": "",
+        "instancia_evolution": "clinica-z"
+      },
+      {
+        "cliente_id": "CLI-Y",
+        "status": "Congelado",
+        "ativo": "NAO",
+        "modalidade": "contratado",
+        "nome_exibicao": "Clínica Y",
+        "congelado_ate": "2026-11-27",
+        "cancelar_em": "2026-12-15",
+        "valor_mensal": "299"
+      }
+    ]
+  },
+  "_espera": [
+    "\"acao\":\"cancelar\"",
+    "\"cliente_id\":\"CLI-Z\"",
+    "\"cancelar_em\":\"2026-11-20\"",
+    "\"acao\":\"congelado_aviso\"",
+    "o prazo termina em 7 dias (27/11/2026)"
+  ],
+  "_nao_espera": [
+    "\"acao\":\"suspender\"",
+    "\"acao\":\"avisar_suspensao\"",
+    "\"acao\":\"atualizar_valor\""
+  ]
+}

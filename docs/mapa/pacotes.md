@@ -285,19 +285,21 @@ indicadores são deste pacote) e `29_*` (69); no painel, `painel_entrada`, `pain
 **De ponta a ponta:**
 1. o dono pergunta pelo WhatsApp dele ou pelo chat do painel (Conta › Assistente de gestão);
 2. o 13 lê a agenda, os resultados e os documentos;
-3. se o dono permitiu, propõe a mudança (marcar, remarcar, bloquear) e só muda com "Confirmar";
+3. se o dono permitiu, propõe a mudança (marcar, remarcar, bloquear, e os ajustes do painel com o antes e o depois, DEC-209)
+   e só muda com a confirmação numa mensagem seguinte (a gravação é a do 24);
 4. manda o resumo do dia.
 
 **Peças:**
 - **Painel:** Conta › Assistente de gestão (`conta/gestao`) e o chat (`painel/fonte/12_chat.js`).
 - **Workflow:** 13 (Assistente do dono).
-- **Banco:** nenhuma tabela própria; usa `estado_workflows` (P17), `painel_codigos` (P09) e a agenda; funções
-  `rx_painel_codigo_*`, `rx_cadastro_sem_token`, `rx_cadastro_painel_aberto`.
+- **Banco:** `assistente_propostas` (a proposta de ajuste, 10 minutos; `sql/094`); usa `estado_workflows` (P17),
+  `painel_codigos` (P09) e a agenda; funções `rx_painel_codigo_*`, `rx_cadastro_sem_token`, `rx_cadastro_painel_aberto`,
+  `rx_assistente_ajuste_*`; a lista do que fica de fora é a `scripts/ajustes_assistente.json`.
 - **Integrações:** Evolution API, Chatwoot, OpenAI.
 
 **Fronteiras:** muda a agenda (P04) e lê pacientes (P06) e documentos (P03); usa a sessão do painel (P09).
 
-**Testes:** cenários `13_*` (23); no painel, `painel_chat_confirmar`. **Sem teste:** a resposta real da OpenAI.
+**Testes:** cenários `13_*` (54), `13_ajustes_teste.sql`; no painel, `painel_chat_confirmar`. **Sem teste:** a resposta real da OpenAI.
 
 **Mapa:** [atendimento](atendimento.md) (13), [jornadas](jornadas.md) 8.
 
@@ -322,7 +324,7 @@ indicadores são deste pacote) e `29_*` (69); no painel, `painel_entrada`, `pain
 encerra contratos e apaga dados junto do P12 e do P19 (`rx_clinica_apagar`); os preços vão ao site (P01) e à
 prospecção (P14).
 
-**Testes:** cenários `30_*` (21), `31_*` (23), `30_pix_fora_do_asaas_teste.sql`. **Sem teste:** o Asaas de verdade
+**Testes:** cenários `30_*` (21), `31_*` (26), `30_pix_fora_do_asaas_teste.sql`. **Sem teste:** o Asaas de verdade
 (produção).
 
 **Mapa:** [financeiro](financeiro.md) (30 e 31), [planos](planos.md), [clientes](clientes.md) (ciclo de vida).
@@ -333,14 +335,14 @@ prospecção (P14).
 1. o teste começa quando a assistente entra no ar e libera o Gestão;
 2. a jornada do teste manda os e-mails dos dias e o "Atendendo só no teste";
 3. no fim, o teste encerra ou vira contrato (pagou);
-4. no fim do contrato, a clínica pode pedir as conversas (cláusula 19.2);
+4. no fim do contrato (e com a clínica congelada), ela pode pedir as conversas, a agenda e os pacientes (cláusula 19.2);
 5. 15 dias depois, os dados de atendimento saem (com o P19).
 
 **Peças:**
 - **Painel:** Conta › Dados do contrato (`conta/contrato`).
 - **Workflow:** 25 (Controle do teste grátis).
 - **Banco:** `conversas_envios`; funções `rx_teste_*`, `rx_contrato_parado_encerrar`, `rx_conversas_pegar`,
-  `rx_conversas_resultado`.
+  `rx_conversas_resultado`, `rx_dados_clinica_csv` e `rx_csv_celula` (a agenda e os pacientes em planilha, `sql/093`).
 - **Integrações:** Asaas, Evolution, Chatwoot, Resend.
 
 **Fronteiras:** usa a cobrança (P11, o 31 cancela e manda as conversas), a Central (P13, "Enviar conversas") e a limpeza
@@ -355,7 +357,8 @@ jornada do teste ao longo dos 7 dias com datas reais.
 
 **De ponta a ponta:**
 1. o Jean entra (e-mail, senha e código no e-mail de cadastro) e o aparelho fica lembrado;
-2. Hoje mostra o que precisa dele; Clientes abre a ficha (cadastro, recursos, cobrança, situação, ações);
+2. Hoje mostra o que precisa dele; Clientes abre a ficha (cadastro, recursos, cobrança, situação, ações: congelar,
+   renovar, reativar, excluir e "Editar o cadastro", DEC-205 e DEC-206);
 3. Financeiro, Avisos, Crescimento, Métricas, Uso e limites, Agregados, Segurança e Ajustes;
 4. a IA da Central responde e propõe mudanças que só valem com "Confirmar";
 5. o 05 coleta WhatsApp, GitHub e números do dia.
@@ -369,15 +372,15 @@ jornada do teste ao longo dos 7 dias com datas reais.
   `central_lembrancas`, `central_aparelhos`, `central_recuperacao`, `central_push`, `central_ia_pedidos`,
   `central_ia_propostas`, `central_whatsapp`, `central_github`, `indicadores_dia`, `recursos_liberados`,
   `aceites_registro`, `combinados_comerciais`, `central_pedidos_asaas`; funções `rx_central*` (as telas, as ações,
-  os níveis, a IA, a entrada), `rx_recursos*`, `rx_clinica_nunca_pagou`, `rx_clinica_teste_*`.
+  os níveis, a IA, a entrada), `rx_recursos*`, `rx_clinica_nunca_pagou`, `rx_clinica_teste_*`, `rx_clinica_apagar_ja`.
 - **Integrações:** Resend (código), OpenAI (IA da Central), GitHub e Evolution (coleta), Web Push.
 
 **Fronteiras:** a fila ao Asaas é executada pelo 31 (P11); os avisos vêm do 02 (P17); as abas Prospecção (P14),
 API (P16) e Saúde do sistema (P17) moram na Central mas são desses pacotes; encerra acessos do
 painel (P09).
 
-**Testes:** cenários `04_*` (173, dos quais 63 da prospecção), `05_*` (2), `06_*` (10),
-`04_avisos_app_notificacoes_teste.sql`, `04_clinicas_excluir_teste.sql`, `04_termos_v7_teste.sql`,
+**Testes:** cenários `04_*` (174, dos quais 71 da prospecção), `05_*` (2), `06_*` (14),
+`04_avisos_app_notificacoes_teste.sql`, `04_clinicas_congelar_teste.sql`, `04_clinicas_excluir_teste.sql`, `04_termos_v7_teste.sql`,
 `trava_email_teste.mjs`; na Central, `central_telas`, `central_acoes`, `central_assistente`, `central_lembrar`,
 `central_avisos_app`, `central_csp`, `painel_alcance` (parte da Central). **Sem teste:** a Central instalada no iPad e
 as notificações no aparelho de verdade.
@@ -387,23 +390,25 @@ as notificações no aparelho de verdade.
 ## P14 · Prospecção
 
 **De ponta a ponta:**
-1. o Jean monta públicos, campanhas, conjuntos e anúncios e conecta os números `prospec-` (54);
+1. o Jean cria a campanha em 5 passos (o público, a campanha, o conjunto e a mensagem nascem juntos) e conecta os
+   números `prospec-` (54); "Ligar a campanha" liga tudo numa confirmação só (DEC-211);
 2. o 50 busca no Google Maps (SerpAPI) e qualifica os contatos;
 3. o 51 confere o WhatsApp e dispara, dentro das travas;
 4. o 52 trata as respostas com a IA, o SAIR e a passagem para o Jean;
-5. o 53 mede, classifica, aplica as regras e sugere melhorias.
+5. o 53 mede, classifica e aplica as 4 regras fixas (o "Sugerir melhorias" saiu no `sql/095`, DEC-211).
 
 **Peças:**
-- **Central:** Prospecção (Início, Públicos, Leads, Conversas, Números e o "Mais": Relatórios, Buscas, Regras, Custos).
+- **Central:** Prospecção (a tela inicial com a campanha e o "Retomar", Leads, Números, Prompt da IA, Públicos e
+  Relatório; sem abas, DEC-211).
 - **Workflows:** 50 (Busca de leads), 51 (Disparo), 52 (Respostas e IA), 53 (Rotinas e medição), 54 (Números de
   WhatsApp).
-- **Banco:** as 28 tabelas `prosp_*`; funções `rx_prosp_*` e `rx_central_prosp*`.
+- **Banco:** as 27 tabelas `prosp_*`; funções `rx_prosp_*` e `rx_central_prosp*`.
 - **Integrações:** SerpAPI (Google Maps), Evolution API (só instâncias `prospec-`), OpenAI.
 
 **Fronteiras:** a tela mora na Central (P13, pelo 04); o clique no link (`?ref=`) chega ao site (P01); o cliente que
 contrata vem do P01 e do P11 (o 53 lê cadastro e pagamento); os preços vêm do P11.
 
-**Testes:** cenários `50_*` (18), `51_*` (22), `52_*` (33), `53_*` (14), `54_*` (13) e os 63 `04_prosp_*`; na Central,
+**Testes:** cenários `50_*` (17), `51_*` (22), `52_*` (33), `53_*` (9), `54_*` (11) e os 71 `04_prosp_*`; na Central,
 `central_conversas` e a parte da prospecção do `central_acoes`. **Sem teste:** a SerpAPI e a Evolution de verdade.
 
 **Mapa:** [marketing](marketing.md).
@@ -516,13 +521,14 @@ cadastro antigo (só cenários com datas simuladas).
 
 ## Conferência
 
-Conferido com o banco-modelo dos cenários, a pasta `n8n/` e os arquivos do site em 02/11/2026:
+Conferido com o banco-modelo dos cenários, a pasta `n8n/` e os arquivos do site em 02/11/2026 e recontado em
+18/11/2026 (retomada do pente fino):
 
 | Peça | Total | Com dono | Fora do escopo |
 | --- | --- | --- | --- |
-| Workflows | 34 | 33 | 1 (42) |
-| Tabelas | 114 | 109 | 5 (`demo_*`) |
-| Páginas do site (`.html`, fora `demo/drandrepontes/` e os 6 guias montados) | 30 | 30 | — |
+| Workflows | 33 | 32 | 1 (42) |
+| Tabelas | 108 | 103 | 5 (`demo_*`) |
+| Páginas do site (`.html`, fora `demo/drandrepontes/` e os 6 guias montados) | 25 | 25 | — |
 | Telas do painel | 36 com rota própria, mais a entrada, o chat e as 5 páginas da Assistente | todas | — |
 | Telas da Central | 17 (a entrada, as 14 seções, Mais e o assistente ao lado) | todas | — |
 
@@ -549,7 +555,7 @@ Conferido com o banco-modelo dos cenários, a pasta `n8n/` e os arquivos do site
   - `nichos` e `feriados_regras` (ninguém grava pelo sistema; só SQL ou Adminer; são lidas).
 - **Funções:**
   - `rx_planilha_atualizar` e `rx_planilha_inserir` (aposentadas);
-  - `rx_prosp_creditos_mes` (ninguém chama);
+  - `rx_clinica_teste_apagar_ja` (sem uso desde o `sql/093`, que a trocou pela `rx_clinica_apagar_ja`);
   - as do Face ID da Central (`rx_central_faceid_*`, `rx_central_aparelho_chave`);
   - as do app autenticador (`rx_totp_codigo`, `rx_base32`, `rx_central_totp_*`, `rx_central_recuperacao_usar`), sem
     uso desde o `sql/083`.

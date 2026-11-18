@@ -155,3 +155,14 @@ Nada foi mudado por causa disso; o Jean decide (ver a mensagem no PR).
 1. `rxsync-sistema` (este relatório, as fotos, o mapa e o workflow 24): primeiro, porque o aviso de Hoje (I-03) depende
    do servidor.
 2. `rxsync` (as correções das telas): depois.
+
+## Retomada de 2026-11-18
+
+Este relatório ficou desatualizado: desde a base (`rxsync` `12a3e30`), saíram o `autoedicao.html` (DEC-213), a
+demonstração por link (`demo/clinica/` e a seção Demonstrações da Central, DEC-214) e a faixa "Crie sua senha" do
+painel (DEC-212); entraram a página `painel-da-clinica/`, a entrada nova do painel e da Central (DEC-203), a Prospecção
+em 5 passos e sem abas (DEC-211), o congelar, renovar, reativar, excluir e "Editar o cadastro" na Central (DEC-205 e
+DEC-206) e a revisão de texto da página inicial (DEC-198 a DEC-202). Hoje são 25 páginas e 6 guias.
+
+Resultado da retomada na interface: **sem bug** nas telas. Detalhes no
+[relatório da retomada](2026-11-18-pente-fino-retomada.md).
