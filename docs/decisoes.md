@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-216**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-217**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -253,6 +253,7 @@ correspondente.
 | [DEC-213](#dec-213) | O painel antigo sai por inteiro: a página `autoedicao.html`, o aviso do `?t=` e as assinaturas antigas das funções (`sql/101`) | vigente | J-23 |
 | [DEC-214](#dec-214) | As demonstrações por link saem do sistema inteiro (`demo/clinica/`, Central › Demonstrações, workflow 43 e `sql/102`); o formulário "Pedir demonstração" e a demonstração do Dr. André ficam | vigente | — |
 | [DEC-215](#dec-215) | Reativar a clínica do plano anual à vista até o vencimento sugerido (`sql/103`); os relatórios do pente fino podem ganhar uma seção de retomada (exceção à DEC-118) | vigente | — |
+| [DEC-216](#dec-216) | Termos e Política: o Resend com a agenda e os pacientes, e o "Sugerir melhorias" fora da Política, acertados na próxima versão de cada um | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -5431,6 +5432,29 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** retomada do pente fino (#274, D-R1, opção A escolhida pelo Jean no PR).
 - **Mapa:** [central](mapa/central.md), [financeiro](mapa/financeiro.md), [banco](mapa/banco.md)
+
+### DEC-216
+**Termos e Política: o Resend com a agenda e os pacientes, e o "Sugerir melhorias" fora da Política, acertados na próxima versão de cada um**
+- **Data:** 18/11/2026.
+- **Decisão:**
+  - **o Resend nos Termos (D-01 da camada 6):** na próxima versão dos Termos, o Anexo II, item 9, passa a dizer que o
+    Resend envia, a pedido do Cliente (no fim do contrato ou com a conta congelada), os arquivos com o histórico das
+    conversas, a agenda e os pacientes, como o sistema faz desde a DEC-206 e a Política já diz desde a v22. O código não
+    muda. Os Termos não ganham versão nova só por isso;
+  - **a Política (D-02 da camada 6):** na próxima versão da Política, a seção 6 deixa de citar a análise das conversas
+    encerradas da prospecção pela OpenAI "para sugerir melhorias" (o "Sugerir melhorias" saiu no `sql/095`, DEC-211), e
+    a seção 7 deixa de citar "a mensageria interna" (já decidido na DEC-195 e ainda não aplicado: a v22 e a v23 saíram
+    sem isso). A Política não ganha versão nova só por isso.
+- **Por quê:** o pente fino da camada 6 achou os dois desencontros entre o texto jurídico e o sistema; nenhum muda o que
+  a clínica ou o paciente recebe hoje (nos dois, o texto diz mais do que o sistema faz, ou menos do que a Política já
+  diz), e o texto jurídico só muda com versão nova.
+- **Descartado:** deixar os Termos como estão, porque "e-mails operacionais" já cobriria o envio (D-01, B); deixar a
+  Política como está (D-02, B); uma versão nova só por isso.
+- **Situação:** vigente, a aplicar na próxima versão dos Termos e da Política (junto da DEC-195).
+- **Código antigo:** —
+- **Origem:** [pente fino da camada 6](auditorias/2026-11-18-pente-fino-camada-6-servicos.md), D-01 e D-02; escolha do
+  Jean (opção A nas duas).
+- **Mapa:** [clientes](mapa/clientes.md), [marketing](mapa/marketing.md)
 
 ---
 
