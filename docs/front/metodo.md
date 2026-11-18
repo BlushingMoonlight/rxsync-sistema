@@ -123,7 +123,7 @@ A mesma lista está na seção "Fluxo e design" do modelo de PR dos dois reposit
 | Mais de 3 ações rápidas no item | `painel_alcance.mjs` (conta os botões em `.rapidas`) | avisa |
 | Caminho escrito que não existe | `verificar_site.mjs` e `verificar.mjs` (já era regra, #219) | bloqueia |
 | Cor fora dos tokens | `verificar_site.mjs`: painel (já era regra), guias (já era regra) e Central (nova) | bloqueia o novo; as 3 cores antigas da Central ficam listadas com aviso (as 6 das clínicas da demonstração saíram com ela, DEC-214) |
-| Tamanho de letra fora dos tokens | `verificar_site.mjs` (painel e Central) | bloqueia se o arquivo passar do número de hoje; os 21 antigos ficam com aviso |
+| Tamanho de letra fora dos tokens | `verificar_site.mjs` (painel e Central) | bloqueia se o arquivo passar do número de hoje; os 20 antigos (16 no painel e 4 na Central) ficam com aviso |
 | Pesos, sombra, degradê, letra mínima, escuro pelo aparelho, "Reduzir movimento" | `verificar_site.mjs` (`conferirP12`, já era regra) | bloqueia |
 | Contraste, alvos de 44 px, nada abaixo de 12 px, sem rolar para o lado | `painel_p1.mjs`, `site_celular.mjs` e os testes de tela (já eram regra) | bloqueia |
 | Linguagem do CFM: "melhor", "garante", "100%", "nunca erra", "substitui a secretária", "sem risco de bloqueio", "aprovado pelo CFM" | `verificar_site.mjs`: o texto visível das páginas de venda e de cadastro do site, os textos do painel (os guias já eram conferidos); `verificar.mjs`: as frases fortes ("nunca erra", "substitui a secretária", "sem risco de bloqueio", "aprovado pelo CFM") nos workflows e nos SQL | bloqueia (no site, uma lista curta de exceções conferidas, como o "Qual fica melhor?" da conversa de exemplo) |

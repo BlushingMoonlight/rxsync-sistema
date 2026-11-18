@@ -58,8 +58,8 @@ Essencial (DEC-102).
 | 1.09 | Google Analytics | Visitas e eventos (`teste_registrado`, `contratacao_registrada`, `usar_calculadora`…) | `index.html`, `contratar.html`, `onboarding.html` | visitante | — | ✅ (com aceite) | DEC-112 |
 | 1.10 | Chat de suporte da RXSync | Widget do Chatwoot; só carrega no toque ou com `?suporte=1`. No `contratar`, `onboarding` e `conectar`, o botão abre o chat numa aba nova, na página inicial (`rxsync` #79, DEC-152) | `index`, `contratar`, `onboarding`, `conectar` · Chatwoot da RXSync | visitante, clínica | — | ✅ (conversas apagadas 180 dias depois da última mensagem, 03) | DEC-112, DEC-134, DEC-152 |
 | 1.11 | Origem da prospecção (`?ref=PX-…`) | Guarda o código na aba e o leva ao cadastro; avisa o clique | `index.html`, `contratar.html` › 52 `/prospeccao-clique` | lead | — | ✅ | DEC-086, DEC-111 |
-| 1.12 | Política de Privacidade | Versão 2026-10-v19 (desde o PR C da #191; sem promessa de backup diário, DEC-151) | `privacidade.html` | todos | — | ✅ | DEC-047, DEC-125, DEC-167 · #104, #105 |
-| 1.13 | Termos de Uso (v1 a v7) | Imutáveis; a v7 vale para contrato novo; para quem já é cliente, 30 dias depois de o Jean ligar a chave `termos_v7` (ou no aceite) | `termos/2026-10-v1..v7.html` · `rx_termos_vigente` | todos | — | ✅ | DEC-047, DEC-107, DEC-113, DEC-150, DEC-151 |
+| 1.12 | Política de Privacidade | Versão 2026-11-v23 (DEC-214; sem promessa de backup diário desde a v19, DEC-151) | `privacidade.html` | todos | — | ✅ | DEC-047, DEC-125, DEC-167 · #104, #105 |
+| 1.13 | Termos de Uso (v1 a v8) | Imutáveis; a v8 vale para contrato novo desde 01/11/2026 (DEC-182); para quem já é cliente, 30 dias depois de o Jean ligar a chave `termos_v8` (ou no aceite; antes, a v7 pela `termos_v7`) | `termos/2026-10-v1..v7.html`, `termos/2026-11-v8.html` · `rx_termos_vigente` | todos | — | ✅ | DEC-047, DEC-107, DEC-113, DEC-150, DEC-151 |
 | 1.14 | ~~Demonstração por link~~ | Saiu no `sql/102` (DEC-214): `demo/clinica/`, o workflow 43 e as tabelas `demonstrac*` não existem mais; um link antigo cai na página "não encontrada" | — | — | — | — | DEC-214 |
 | 1.15 | ~~Manual, fluxogramas e tutorial da demonstração~~ | Saiu com a 1.14 (DEC-214) | — | — | — | — | DEC-214 |
 | 1.16 | ~~IA simulada da demonstração~~ | Saiu com a 1.14 (DEC-214) | — | — | — | — | DEC-214 |
@@ -291,10 +291,10 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 6.14 | Saúde do sistema | Falhas, WhatsApp, integrações, avisos de eventos, SQL, GitHub | `sistema` | Jean | — | ✅ | DEC-060 |
 | 6.15 | Análise › Crescimento | 30 e 90 dias, origens, conversão, tempo até o go-live; os mini testes do site (1.02) e os pedidos de demonstração; desde o `sql/073` (S15), os testes grátis por origem do clique no site (90 dias) | `funil`, `funil_completo` | Jean | — | ✅ | DEC-086 |
 | 6.16 | Análise › Uso e limites | Mensagens × franquia, projeção | `uso` | Jean | — | ✅ | — |
-| 6.17 | Análise › Avisos | A central de avisos: o texto, os não lidos, a busca, marcar como lidos e apagar; agrupados por dia, 50 de cada vez, cada tipo com nome (auditoria de 01/11/2026); o "Mandar alerta de teste" fica em Mais › Segurança (DEC-187) | `avisos_ver`, `avisos_lidos`, `aviso_apagar`, `avisos_apagar_lidos`, `aviso_teste` (`rx_central_extra`) | Jean | — | ✅ | DEC-179 |
+| 6.17 | Avisos (grupo Operação, DEC-191) | A central de avisos: o texto, os não lidos, a busca, marcar como lidos e apagar; agrupados por dia, 50 de cada vez, cada tipo com nome (auditoria de 01/11/2026); o "Mandar alerta de teste" fica em Mais › Segurança (DEC-187) | `avisos_ver`, `avisos_lidos`, `aviso_apagar`, `avisos_apagar_lidos`, `aviso_teste` (`rx_central_extra`) | Jean | — | ✅ | DEC-179 |
 | 6.18 | Análise › Agregados de pacientes | Contagens e médias por clínica | `agregados` | Jean | — | ⏸️ (só por SQL, depois do jurídico) | DEC-057 |
-| 6.19 | Administração › Registro | 300 últimos eventos | `registro` | Jean | — | ✅ | — |
-| 6.20 | Administração › API (Enterprise) | Chaves, uso de 7 dias | `chaves_api` | Jean | — | ✅ | — |
+| 6.19 | Segurança › Registro (grupo Sistema, DEC-191) | 300 últimos eventos | `registro` | Jean | — | ✅ | — |
+| 6.20 | API (Enterprise) (grupo Sistema, DEC-191) | Chaves, uso de 7 dias | `chaves_api` | Jean | — | ✅ | — |
 | 6.21 | Ajustes da Central | Liga/desliga num toque, sinal de vida, aparência (Clara, o padrão, ou Escura, desde a entrega 5 do novo front, DEC-156) | `config`, `ligar_chave` | Jean | — | ✅ | DEC-066, DEC-087 |
 
 **Edições da clínica** (nível entre parênteses, DEC-066)
@@ -323,7 +323,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 6.37 | Destino dos avisos de eventos: definir e desligar (2) | O segredo aparece uma vez | `aviso_destino_*` | Jean | Enterprise | ⏸️ (`editar_avisos_eventos`) | DEC-032 |
 | 6.38 | Desfazer (2) | Limites, chave criada, edições e liberações (não desfaz o Asaas) | `desfazer` | Jean | — | ✅ | DEC-066 · central.md ponto 13 |
 
-**Marketing › Prospecção** (chaves `tela_prospeccao`, `editar_prospeccao`, `editar_numeros_prospeccao`, todas NAO, DEC-084)
+**Prospecção** (grupo Vendas, DEC-191) (chaves `tela_prospeccao`, `editar_prospeccao`, `editar_numeros_prospeccao`, todas NAO, DEC-084)
 
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
@@ -385,7 +385,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 
 ### 7. Backend (n8n, banco e publicação)
 
-**Workflows por área** (34 no n8n: 33 da RXSync, com o 06, e o 42 do projeto Enterprise; ligados, conferido no arquivo `active`)
+**Workflows por área** (33 no n8n: 32 da RXSync, com o 06, e o 42 do projeto Enterprise; o 43 saiu na DEC-214; ligados, conferido no arquivo `active`)
 
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
@@ -456,7 +456,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 
 | # | Serviço | Para quê | Onde | Credencial / autenticação | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|
-| 9.01 | Asaas da RXSync | Clientes, assinaturas, taxa, avisos de pagamento, foto, fila da Central | 24, 25, 30, 31 | "Asaas Sandbox" (24 nós); webhook com "Asaas webhook" (cabeçalho) | 🟡 sandbox | DEC-064, DEC-120 · #66 |
+| 9.01 | Asaas da RXSync | Clientes, assinaturas, taxa, avisos de pagamento, foto, fila da Central | 24, 25, 30, 31 | "Asaas Sandbox" (25 nós); webhook com "Asaas webhook" (cabeçalho) | 🟡 sandbox | DEC-064, DEC-120 · #66 |
 | 9.02 | Asaas da clínica | Link por consulta, aviso de pagamento | 32 (lista fechada de 6 chamadas) | chave da clínica cifrada no banco; aviso com token por clínica (`?c=`) | 🔘 | DEC-092 · #94 |
 | 9.03 | Chatwoot | Caixas, conversas, notas, relatórios, widget do site | 03 (chat do site e contatos antigos), 10, 11, 13, 14, 23, 24, 25, 28, 31 | "Chatwoot - Bot", "Chatwoot - Admin", `chatwoot_token` no banco; webhook assinado | ✅ | DEC-019, DEC-046, DEC-119 · #94 |
 | 9.04 | Evolution API | Instâncias, QR, estado, avisos pelo WhatsApp da clínica, prospecção | 05, 10, 12, 13, 23, 25, 31, 54 (51 e 52 com o token da instância) | chave geral "Evolution API" (também senha do `/notificar`) | ✅ | DEC-071 · #94 |
@@ -526,7 +526,7 @@ flowchart LR
 | C-09 | Asaas da clínica | 32 | `POST /asaas-clinica?c=` | token por clínica (resumo no banco) | ⬜ id do pagamento | 401 / 503 (o Asaas manda de novo) |
 | C-10 | Visitante | 40 | `/mini-teste-iniciar`, `/mini-teste-mensagem` | cabeçalho `x-rxsync-origem` + CORS (não prova nada, W-07) + limites | 🟧 WhatsApp, clínica, profissionais, conversa | devolve a mensagem gasta; teto do dia avisa |
 | C-11 | 40 | OpenAI | API | mesma chave do 10 | 🟧 conversa do teste | idem |
-| C-12 | 40 | 02 (Vendas) | `/notificar` | headerAuth | ⬜ só especialidade, origem e se agendou (DEC-134) | aviso perdido registrado na Central (DEC-134) |
+| C-12 | 40 | 02 (Vendas) | `/notificar` | headerAuth | ⬜ só especialidade, origem e se agendou (DEC-134) | o 02 grava na Central › Avisos; se o 02 falhar, o 01 avisa por e-mail (DEC-184) |
 | C-13 | Visitante | 41 | `/formulario-site` | cabeçalho + CORS | 🟧 nome, clínica, e-mail, WhatsApp | aviso "não foi guardado" |
 | C-14 | Resend | 41 | `/email-recebido` | assinatura svix no banco (fica em observar: a recusa foi abandonada, DEC-160) | 🟧 corpo do e-mail recebido (a Central › Avisos recebe só o aviso e o domínio do remetente, N-34, DEC-154) | responde 200 sempre; aviso 1 vez por dia |
 | C-15 | Site da AVX | 41 | `/formulario-avx` | cabeçalho `x-avx-origem` + campo escondido | 🟧 nome, e-mail, telefone, mensagem (só Central › Avisos) | o aviso se perde sem alerta (DEC-128) |
@@ -547,8 +547,8 @@ flowchart LR
 | C-30 | 12 | Reservio | API | token cifrado no banco | 🟥 nome, telefone, horário | integração "erro" + Alertas |
 | C-31 | `conta-excluir.html` | 29 | `/painel-entrada` | link de 24 h (só o SHA-256 no banco) | 🟨 IP, navegador | conta como tentativa errada |
 | C-32 | ~~Médico convidado~~ | ~~43~~ | ~~`/demonstracao`~~ | saiu com a demonstração por link (DEC-214) | — | — |
-| C-33 | 41, 20… | 02 | `/notificar` | headerAuth (chave da Evolution, #94) | 🟧 clínica (sem paciente nem mini teste desde o `sql/059`, DEC-134) | bot reserva; se os dois falham, a Central registra "aviso_perdido" (DEC-134) |
-| C-34 | Qualquer falha | 01 | gatilho de erro | n8n | ⬜ workflow, nó e o tipo do erro (a mensagem só do "Parar com erro", com e-mails e números mascarados) | bot reserva, e-mail |
+| C-33 | 41, 20… | 02 | `/notificar` | headerAuth (chave da Evolution, #94) | 🟧 clínica (sem paciente nem mini teste desde o `sql/059`, DEC-134) | se o 02 falhar, o 01 avisa por e-mail (DEC-184; antes, o bot reserva do Telegram) |
+| C-34 | Qualquer falha | 01 | gatilho de erro | n8n | ⬜ workflow, nó e o tipo do erro (a mensagem só do "Parar com erro", com e-mails e números mascarados) | `central_falhas` e o aviso pelo 02; a falha do próprio 02, por e-mail (DEC-184) |
 | C-35 | Central | 04 | `/central` | sessão `x-rxsync-sessao` (senha + código ou aparelho lembrado) + nível no banco | 🟧 dados de clientes; 🟨 IP | "o banco não respondeu" + Central › Avisos |
 | C-36 | ~~04~~ | ~~Telegram~~ | — | — | — | saiu no PR 8 da #225: o código vai ao e-mail de cadastro (DEC-186) e o aviso de entrada vai a Avisos (DEC-184) |
 | C-37 | 04 | 52, 53, 54 | executar workflow | `callerPolicy` só o 04 | ⬜ só o número do pedido | a tela mostra o erro |

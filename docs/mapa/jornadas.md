@@ -114,14 +114,14 @@ sequenceDiagram
   N->>C: link do conectar.html
   C->>N: 23 QR → WhatsApp conectado → Ativo
   N->>C: no ar + link do painel
-  N->>A: 30 taxa de implantação 7 dias depois do go-live (mensal)
+  N->>A: 30 Implantação completa (se contratada) junto da primeira cobrança
 ```
 
 | Origem | Destino | O que passa |
 |---|---|---|
 | `contratar.html` | 20 | Lead (etapa 1) e aceite (`modalidade = 'contratado'`, `status = 'Aceite registrado'`). Plano e preço decididos pelo servidor. |
 | `contratar.html` | 30 | Pede a cobrança na hora e espera o link para mostrar "Pagar agora" (o relógio de 15 min cobre se falhar). |
-| 30 | Asaas, e-mail | Cliente e assinatura (mensal ou anual); no mensal, a taxa de implantação sai 7 dias depois do go-live. |
+| 30 | Asaas, e-mail | Cliente e assinatura (mensal ou anual); a Implantação completa, se a clínica a marcou, vai junto da primeira cobrança (DEC-182; a cobrança avulsa 7 dias depois do go-live ficou só para quem contratou do jeito antigo). |
 | Asaas | 30 | 1º pagamento confirmado (valor conferido) → `status = 'Pago'`. |
 | 21 → 22 → 23 | Clínica | Link do onboarding (7 dias), formulário (conteúdo, grade, FAQ, aprovação do responsável técnico), conexão do WhatsApp; no go-live, `ativo = 'SIM'`, `status = 'Ativo'` e o link do painel. |
 | 31 | Clínica | Todo dia: atraso (aviso, suspensão, reativação), troca de valor e cancelamento agendado ([financeiro](financeiro.md)). |
@@ -145,7 +145,7 @@ flowchart LR
 | `contratar.html` | 20 | Botão "7 dias grátis": `modalidade = 'teste'`, `status = 'Em teste'`. Avisa se o CPF/CNPJ já testou (cláusula 4.13). |
 | 21, 22, 23 | Clínica | Igual ao contratado, mas sem pagar antes. O teste conta a partir do go-live (`trial_fim`). |
 | Painel ou `conectar.html` | 23 `testar` | Antes ou durante o teste, dá para conversar com a assistente no site (`teste.html`). |
-| 25 | Clínica | Aviso 2 dias antes; no dia seguinte ao fim, a assistente para e vai o e-mail de cobrança (o 30 cria a cobrança a partir do aviso; no mensal, a implantação vai junto na primeira cobrança). |
+| 25 | Clínica | Aviso 2 dias antes; no dia seguinte ao fim, a assistente para e vai o e-mail de cobrança (o 30 cria a cobrança a partir do aviso; se contratada, a Implantação completa vai junto na primeira cobrança). |
 | Asaas → 30 → 25 | `cadastro` | Pagou: `Pago`, e o 25 religa e passa para `contratado`. Pode pagar antes pelo painel (`assinatura_pagar_teste`). |
 | 25 | Central (Avisos) | Teste parado 3 dias sem ir ao ar; exclusão de dados avisada um dia antes. |
 
@@ -153,7 +153,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  F[contratar.html<br/>etapa 3] -->|mostra preenchido| T[termos/2026-10-v7.html]
+  F[contratar.html<br/>etapa 3] -->|mostra preenchido| T[termos/2026-11-v8.html]
   F -->|aceite| W20[20]
   W20 --> CAD[(cadastro: versao_termos,<br/>data_aceite, ip_aceite,<br/>aceite_dpa, _aceite_termos)]
   W20 --> MAIL[Comprovante com o link<br/>da versão aceita]
@@ -162,8 +162,8 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| `contratar.html` | `termos/2026-10-v7.html` | Os termos vigentes (v7 desde 24/10/2026, DEC-150) aparecem preenchidos com os dados digitados. |
-| `contratar.html` | 20 | `versao_termos = '2026-10-v7'`, `aceite_dpa = 'SIM'`, `_aceite_termos`; o 20 grava a versão pela regra do contrato novo (`rx_termos_vigente`, DEC-150), a data (horário de Brasília) e o IP do cabeçalho. |
+| `contratar.html` | `termos/2026-11-v8.html` | Os termos vigentes (v8 desde 01/11/2026, DEC-182; antes, a v7, DEC-150) aparecem preenchidos com os dados digitados. |
+| `contratar.html` | 20 | `versao_termos = '2026-11-v8'`, `aceite_dpa = 'SIM'`, `_aceite_termos`; o 20 grava a versão pela regra do contrato novo (`rx_termos_vigente`, DEC-150), a data (horário de Brasília) e o IP do cabeçalho. |
 | 20 | Clínica | E-mail-comprovante com o link da versão aceita. |
 | `onboarding.html` | 22 | Aprovação do conteúdo pelo responsável técnico (nome e conselho), com data e hora (cláusula 9.2). |
 
@@ -272,7 +272,7 @@ flowchart LR
 | Origem | Destino | O que passa |
 |---|---|---|
 | `index.html` | 40 | Mini teste: 5 mensagens só na conversa (a agenda de exemplo fica no servidor, DEC-204); o lead vai para Vendas. |
-| `index.html` | 41 | Pedido de demonstração; vai para Vendas com link de WhatsApp. |
+| `index.html` | 41 | Pedido de demonstração; Vendas recebe só "veja na Central", sem dados (DEC-061); os dados ficam em Central › Crescimento. |
 | E-mail para a RXSync | Resend → 41 | Vai para Suporte. |
 | Painel sem senha | 29 `senha_pedir` | A clínica entra com e-mail, senha e código (DEC-097); quem ainda não tem senha toca em "Criar senha" e recebe o código no e-mail. O `reenviar` do 24 saiu no `sql/100` (DEC-212). |
 

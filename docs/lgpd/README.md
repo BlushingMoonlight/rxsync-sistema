@@ -37,23 +37,22 @@ mais.
 Pontos em que o código trata dados de um jeito que a Política ou os Termos não descrevem. Cada um tem Issue.
 
 1. **Registro de uso da demonstração (datalog).** A RXSync, como controladora, registra IP, aparelho, sessões, telas e
-   perguntas digitadas de uma pessoa identificada (o Dr. André). A Política não fala disso e não há prazo (#99).
+   perguntas digitadas de uma pessoa identificada (o Dr. André). **Resolvido:** a Política descreve o registro desde a v18, o IP fica só resumido e o registro sai 90 dias depois do último uso (`sql/059`, DEC-134; #99 fechada).
 2. **Execuções do n8n** (resolvido em 22/10/2026, #98). Nenhum workflow guarda as execuções que dão certo (#185, DEC-134);
    as com erro ficam 7 dias (`EXECUTIONS_DATA_PRUNE=true`, `EXECUTIONS_DATA_MAX_AGE=168`, no Dokploy, J-39); a Política
    v18 (seção 8) diz o prazo.
 3. **Fornecedores fora da lista** (BrasilAPI, sslip.io, unpkg, Tailwind, Anthropic) e a Meta listada como suboperadora
    sem contrato, com WhatsApp não oficial (#104). O sslip.io fica como fornecedor com risco aceito pelo Jean
-   (DEC-052: o n8n fica no `…sslip.io` em definitivo); a #104 continua aberta.
+   (DEC-052: o n8n fica no `…sslip.io` em definitivo). Desde a Política v18 a lista cita a BrasilAPI e o sslip.io, e as fontes e bibliotecas ficam no próprio site (DEC-117); a #104 está fechada.
 4. **Pedidos de demonstração e chat do site.** Desde a Política v9, o pedido tem prazo de 180 dias: fica só em
    `pedidos_demonstracao` (Central RXSync), apagada nesse prazo pelo 03; a Central › Avisos recebe só um aviso sem dados e o 41
-   não guarda execuções que dão certo (DEC-061). Continua sem rotina o chat no Chatwoot ("depois de responder e
-   acompanhar o contato").
+   não guarda execuções que dão certo (DEC-061). O chat do site sai 180 dias depois da última mensagem, pelo 03 (DEC-134; a Política diz o prazo desde a v18).
 5. **Cadastro da clínica.** A Política diz "durante o contrato e, depois dele, pelo prazo necessário (em regra, 5
    anos)". O `cadastro` nunca é apagado por nenhuma rotina, nem depois desse prazo. **Decidido sem advogado em
    26/10/2026 (DEC-168):** 5 anos do fim do contrato ou do teste, saem os dados pessoais e ficam o código, as datas, o
    plano e os aceites; a rotina é do `sql/065` (workflow 03, #190 fechada).
-6. **Ambiente de testes.** Os Termos prometem produção separada de testes; a clínica de teste e as tabelas da demo estão
-   no banco de produção (DEC-020, DEC-050, #101).
+6. **Ambiente de testes.** A clínica de teste e as tabelas da demo estão no banco de produção (DEC-020, DEC-050); a
+   promessa de produção separada de testes saiu dos Termos na v7 (DEC-151).
 
 ## Como manter
 

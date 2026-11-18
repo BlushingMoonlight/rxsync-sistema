@@ -23,18 +23,18 @@ Fornecedores comuns a várias operações:
 
 - **Titulares:** visitantes de rxsync.com.br.
 - **Dados:** páginas, cliques, rolagem, aparelho, navegador, origem, localização aproximada, identificador de cookie
-  (`_ga`); IP e dados técnicos recebidos por GitHub Pages, Google Fonts, unpkg e Tailwind.
+  (`_ga`), só depois do "Aceitar" no aviso de cookies (DEC-112); IP e dados técnicos recebidos pelo GitHub Pages. As fontes
+  e as bibliotecas ficam no próprio site desde a DEC-117 (sem Google Fonts, unpkg nem Tailwind de fora).
 - **Finalidade:** entender como o site é usado e melhorar o conteúdo e a contratação.
-- **Base legal (Política diz):** legítimo interesse, art. 7º, IX. A analisar: cookies de medição sem aviso de consentimento
-  (o `index.html` carrega o Analytics ao abrir a página).
-- **Onde fica:** Google Analytics (`G-G5ZS8DRHNM`); registros de acesso do GitHub, do Google Fonts, do unpkg e do
-  Tailwind.
+- **Base legal (Política diz):** consentimento, art. 7º, I, dado no aviso de cookies (Política, seções 3 e 9; DEC-112). O
+  Analytics só carrega depois do "Aceitar".
+- **Onde fica:** Google Analytics (`G-G5ZS8DRHNM`); registros de acesso do GitHub.
 - **Prazo:** Política: "conforme a configuração de retenção da ferramenta, em regra de poucos meses". Configuração do
   Analytics: a conferir.
-- **Compartilhamento:** Google, GitHub; unpkg e Tailwind não estão na lista da seção 6 (#104).
-- **Fora do Brasil:** sim (Google, GitHub, unpkg, Tailwind).
+- **Compartilhamento:** Google, GitHub (os dois na seção 6 da Política).
+- **Fora do Brasil:** sim (Google, GitHub).
 - **Medidas:** nas páginas com link pessoal, o endereço enviado ao Google sai sem o código do link (`onboarding.html`).
-  Bibliotecas sem versão fixa (#93).
+  Nenhum script de fora (#93 fechada; o `verificar_site.mjs` confere).
 
 ## C2. Pedido de demonstração (formulário do site)
 
@@ -42,7 +42,7 @@ Fornecedores comuns a várias operações:
 - **Dados:** nome, clínica, e-mail, WhatsApp, sistema de gestão e plano de interesse.
 - **Finalidade:** responder e apresentar a plataforma.
 - **Base legal (Política diz):** procedimentos preliminares a pedido do titular, art. 7º, V.
-- **Onde fica:** só a tabela `pedidos_demonstracao` (Postgres da RXSync), mostrada na tela Funil da Central RXSync. A
+- **Onde fica:** só a tabela `pedidos_demonstracao` (Postgres da RXSync), mostrada em Central › Crescimento. A
   Central (Avisos, assunto Vendas) recebe só "📋 Novo pedido de demonstração, veja na Central › Crescimento", sem nenhum
   dado (DEC-061; até 01/11/2026 era o Telegram, DEC-184). O workflow 41 não guarda as execuções que dão certo.
 - **Prazo:** Política v9 (seção 8): até 180 dias do pedido. Código: `pedidos_demonstracao` apagada em 180 dias pelo
@@ -74,8 +74,8 @@ Fornecedores comuns a várias operações:
 - **Base legal (Política diz):** art. 7º, V e IX.
 - **Onde fica:** tabela `mini_teste` (mostrada na Central › Crescimento); a Central (Avisos) recebe só a especialidade e a
   origem (DEC-134; o Telegram saiu na DEC-184); OpenAI (gera as respostas).
-- **Prazo:** Política: 90 dias. Código: o workflow 40 apaga os de mais de 90 dias **quando chega um teste novo**
-  ([sistema, ponto 3](../mapa/sistema.md#pontos-de-atenção)).
+- **Prazo:** Política: 90 dias. Código: o workflow 40 apaga os de mais de 90 dias quando chega um teste novo,
+  e o 03 também todo dia (`rx_limpeza_prazos`, desde o `sql/062`, N-35).
 - **Compartilhamento:** OpenAI.
 - **Fora do Brasil:** sim (OpenAI).
 - **Medidas:** limites de 3 testes por WhatsApp, 8 por IP e 300 por dia (DEC-042); o IP é guardado só como código.
@@ -87,7 +87,7 @@ Fornecedores comuns a várias operações:
 - **Finalidade:** atender dúvidas sobre a RXSync.
 - **Base legal (Política diz):** art. 7º, V.
 - **Onde fica:** Chatwoot (`app.rxsync.com.br`).
-- **Prazo:** Política: "pelo tempo necessário…; depois, apagamos ou anonimizamos". Código: nenhuma rotina no Chatwoot.
+- **Prazo:** Política: até 180 dias da última mensagem. Código: o 03 apaga as conversas da caixa do site nesse prazo (DEC-134, N-12).
 - **Compartilhamento:** nenhum além da hospedagem.
 - **Fora do Brasil:** não (se o Chatwoot estiver em São Paulo, a conferir).
 - **Medidas:** o `websiteToken` é de widget, público de propósito (#7, item 29).
@@ -124,7 +124,8 @@ Fornecedores comuns a várias operações:
   `rx_clinica_apagar` depois de 30 dias parado (25) ou 15 dias depois do fim; o cadastro fica (#73).
 - **Compartilhamento:** Resend (links). Os avisos ficam na Central (Avisos).
 - **Fora do Brasil:** sim (Resend).
-- **Medidas:** link com token (fraco, sem validade, #92).
+- **Medidas:** links com token de 28 caracteres sorteado no banco (`rx_token_28`, #92); o do onboarding vale 7 dias e é de
+  uso único; o da conexão vale 7 dias antes do go-live (DEC-094).
 
 ## C8. Cobrança e nota fiscal
 
@@ -145,7 +146,7 @@ Fornecedores comuns a várias operações:
   convida (DEC-097 e DEC-115).
 - **Dados:** Política v13: e-mail de acesso, resumo da senha (bcrypt), códigos de confirmação (só bcrypt, 10 minutos),
   sessões e aparelhos lembrados (só SHA-256), registro das entradas (entradas, erradas, bloqueios, IP, aparelho e
-  navegador), aceite dos Termos v5 ao criar a senha (IP e navegador), ações realizadas, solicitações de suporte, avisos
+  navegador), aceite dos Termos vigentes ao criar a senha (IP e navegador), ações realizadas, solicitações de suporte, avisos
   operacionais. Código: `painel_*` e `aceites_documentos` (`sql/042`, workflow 29); avisos na Central (Avisos) das alterações
   (DEC-043) e de "criou a senha".
 - **Finalidade:** dar acesso seguro ao painel, operar, proteger e dar suporte.
@@ -177,10 +178,10 @@ Fornecedores comuns a várias operações:
 - **Titulares:** quem usa a demonstração do projeto Enterprise (o Dr. André, convidados e a equipe).
 - **Dados:** usuário escolhido, aparelho, IP, navegador, sessões, telas, toques, escopos salvos, respostas do
   questionário, perguntas digitadas nos chats.
-- **Finalidade:** acompanhar o uso da proposta. **Não está na Política** (#99).
+- **Finalidade:** acompanhar o uso da proposta. Descrito na Política desde a v18 (seções 3, 8 e 9; #99 fechada).
 - **Base legal:** a analisar.
 - **Onde fica:** tabelas `demo_*` no banco de produção (`sql/025`, workflow 42).
-- **Prazo:** nenhum.
+- **Prazo:** 90 dias depois do último uso de cada aparelho, com o IP só resumido (`demo_limpar`, `demo_ip_resumo`, `sql/059`, DEC-134).
 - **Compartilhamento:** nenhum.
 - **Fora do Brasil:** não (conferido em 22/10/2026, #105).
 - **Medidas:** leitura só com a chave sorteada no banco; webhooks só aceitam a origem do site (DEC-050).
@@ -220,7 +221,7 @@ Fornecedores comuns a várias operações:
   - do administrador: e-mail (só como nome de usuário), IP e aparelho resumido de cada entrada, tentativa errada,
     saída e edição (registro), senha e código de 6 dígitos só como resumo bcrypt (DEC-062);
   - das clínicas: os mesmos do `cadastro` (sem CPF, CNPJ, tokens ou segredos), uso de mensagens, estado do WhatsApp,
-    avisos (só categoria, tipo e clínica) e falhas de workflow (sem a mensagem de erro);
+    avisos (categoria, tipo, clínica e, desde a DEC-179, o texto, 90 dias) e falhas de workflow (sem a mensagem de erro);
   - foto diária só com números (`indicadores_dia`);
   - aba Clientes (fase 4, DEC-063 a DEC-065; tudo começa desligado): edição dos dados da empresa e da assistente pela
     Central; **CPF, CNPJ, faturamento e IP do aceite só numa tela à parte**, com chave própria (no registro de edições,
@@ -271,13 +272,13 @@ Fornecedores comuns a várias operações:
   classificação das conversas (sem telefone, nome ou código) continua.
 - **Base legal:** legítimo interesse (art. 7º, IX, e art. 10), como publicado na Política v10 (15/10/2026), com o teste
   de balanceamento concluído e assinado pelo Jean em 15/10/2026 ([prospeccao-balanceamento.md](prospeccao-balanceamento.md);
-  revisão jurídica: não feita). Escopo: empresas e profissionais que atendem com hora marcada. A base de pacientes das
+  revisão jurídica: não feita). Escopo: só a saúde (clínicas, consultórios e profissionais de saúde) desde a Política v18 (DEC-133). A base de pacientes das
   clínicas nunca é usada (DEC-083).
 - **Onde fica:** Postgres da RXSync (tabelas `prosp_*`, `sql/031`, `sql/032` e `sql/034`); WhatsApp (Meta, pelo cliente não oficial Evolution,
   no mesmo servidor e IP das clínicas, DEC-071); OpenAI (respostas da IA e classificação sem telefone nem nome, workflows 52 e 53); a Central (Avisos, só códigos).
 - **Prazo:** lead sem resposta 90 dias; que respondeu e não fechou 180 dias; que cadastrou ou pediu para sair, 30 dias;
   linha das mensagens sem texto e sem contato e classificações 25 meses; "não contatar" permanente (só o resumo).
-  achado e nunca abordado 90 dias; "abordado" (só o resumo, para a regra de outra campanha) 400 dias. Limpeza pelo
+  achado e nunca abordado 90 dias; "abordado" (só o resumo, para a regra de outra campanha) 13 meses (desde o `sql/058`; antes, 400 dias). Limpeza pelo
   workflow 53; sem a rotina dele em 48 horas, o disparo para (DEC-083).
 - **Compartilhamento:** SerpApi (busca), Meta/WhatsApp, OpenAI.
 - **Fora do Brasil:** sim (SerpApi, OpenAI, Meta).
@@ -286,8 +287,8 @@ Fornecedores comuns a várias operações:
   nunca vê instâncias das clínicas; QR só na tela; os workflows 50 a 54 não guardam execuções; avisos só com códigos;
   exportação sem telefone; tudo começa desligado.
 - **Situação:** base, motor, Central e Política v10 publicados; `prosp_politica_v10` e `prosp_balanceamento` ligadas
-  (`sql/034`). Os workflows 50 a 53 e as chaves da busca, da IA e do disparo continuam desligados: nenhum dado tratado
-  ainda. O tratamento começa quando o Jean ligar a busca; o disparo, quando ele ligar pela Central.
+  (`sql/034`). Os workflows 50 a 54 estão publicados e ligados desde a DEC-084, com as chaves da busca, da IA e do disparo
+  desligadas: nenhum dado de prospecção tratado ainda. O tratamento começa quando o Jean ligar a busca; o disparo, quando ele ligar pela Central.
 
 ## C16. ~~Demonstração por link~~ (saiu em 13/11/2026, DEC-214)
 

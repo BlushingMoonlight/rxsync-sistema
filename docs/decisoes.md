@@ -85,13 +85,13 @@ correspondente.
 | [DEC-105](#dec-105) | Exclusões do titular ficam no fim do contrato; data do aceite num formato só; vaga da fila limpa | vigente | #86 |
 | **Auditoria e segurança** | | | |
 | [DEC-042](#dec-042) | Mini teste sem CAPTCHA, com limites | vigente | P2 (pequenos), #7 item 7 |
-| [DEC-043](#dec-043) | Avisos do painel no Telegram | vigente | P3 (pequenos), #7 item 19 |
+| [DEC-043](#dec-043) | Avisos do painel no Telegram | vigente (os avisos vão à Central › Avisos desde a DEC-184) | P3 (pequenos), #7 item 19 |
 | [DEC-044](#dec-044) | Domínio próprio do n8n depois do Projeto 1 | substituída por DEC-052 | #7 item 22 |
 | [DEC-045](#dec-045) | Datas guardadas como texto: não migrar | vigente | #7 item 26 |
 | [DEC-046](#dec-046) | Token do Chatwoot guardado no banco | vigente | #7 item 6 |
 | [DEC-052](#dec-052) | n8n fica no sslip.io | vigente | — |
 | [DEC-094](#dec-094) | Link de conexão do WhatsApp com prazo; limite no "reenviar" do painel | vigente (completada pela DEC-097: o código só antes do go-live) | — |
-| [DEC-097](#dec-097) | Entrada do painel com e-mail e senha; o link antigo para quando a clínica cria a senha | vigente (a equipe entra pela DEC-115; a página é o `/painel/` desde a DEC-156) | — |
+| [DEC-097](#dec-097) | Entrada do painel com e-mail e senha; o link antigo para quando a clínica cria a senha | vigente (a equipe entra pela DEC-115; a página é o `/painel/` desde a DEC-156; o link antigo acabou na DEC-212) | — |
 | [DEC-115](#dec-115) | Equipe no painel: até 3 pessoas, e o que só o dono faz, conferido no banco | vigente (completada pela DEC-119) | — |
 | [DEC-100](#dec-100) | Reservio só sincroniza clínica ativa | vigente | #68 |
 | [DEC-101](#dec-101) | Sem checagem pública de e-mail na contratação | vigente | #70 |
@@ -100,7 +100,7 @@ correspondente.
 | [DEC-119](#dec-119) | Webhook do Chatwoot assinado (observar → recusar), dono conferido no Chatwoot e chat do painel com a sessão de quem conversa | vigente | #91, #160 (N-02), #156 (A-08) |
 | [DEC-120](#dec-120) | Asaas da RXSync: ciclo mantido depois da cobrança, cancelamento conferido, atraso por clínica, aviso respondido depois de gravar | vigente | #154 |
 | [DEC-121](#dec-121) | A clínica que volta recomeça limpa; o contratado que para antes do go-live tem destino | vigente | #159, #73 |
-| [DEC-129](#dec-129) | Telegram em HTML com o texto escapado em todos os bots (01, 02 e 04); o 02 não guarda as execuções que dão certo | vigente | #179, #98 (parte) |
+| [DEC-129](#dec-129) | Telegram em HTML com o texto escapado em todos os bots (01, 02 e 04); o 02 não guarda as execuções que dão certo | vigente (a parte do Telegram saiu na DEC-184; o 02 continua sem guardar as execuções que dão certo) | #179, #98 (parte) |
 | [DEC-134](#dec-134) | Dados pessoais fora do Telegram e os prazos que faltavam (limpezas que avisam, equipe, exclusões, chat do site, demo e execuções do n8n) | vigente | — |
 | [DEC-135](#dec-135) | Site: teto de chamadas à IA no mini teste, limites com trava, aviso do formulário só dentro do limite e limites do registro da demonstração | vigente | — |
 | [DEC-136](#dec-136) | Painel: pausar e retomar a assistente (dono e equipe) e os acessos recentes; a Central vê o histórico com o IP | vigente | #183, #184 |
@@ -121,12 +121,12 @@ correspondente.
 | [DEC-151](#dec-151) | Política v19 e Termos v7: sem promessa de backup diário nem de atualização periódica; o resto do texto como está | vigente | N-38, N-72 |
 | [DEC-152](#dec-152) | CSP em todas as páginas do site; estilos livres só no chat e nos Termos v1 a v6; a demonstração do Dr. André fica de fora | vigente | N-39 |
 | [DEC-153](#dec-153) | O projeto do Dr. André não muda mais (o repositório vai ser excluído) | vigente | — |
-| [DEC-154](#dec-154) | E-mail recebido: o Telegram leva só o aviso e o domínio do remetente; o e-mail se lê no Resend | vigente | N-34 |
+| [DEC-154](#dec-154) | E-mail recebido: o Telegram leva só o aviso e o domínio do remetente; o e-mail se lê no Resend | vigente (o aviso vai à Central › Avisos desde a DEC-184) | N-34 |
 | [DEC-155](#dec-155) | Cenário do simulador sem resultado esperado reprova; os que estavam assim ganharam o que conferir | vigente | — |
 | [DEC-158](#dec-158) | Backup do banco: manual, feito pelo Jean | vigente | J-04 |
 | [DEC-159](#dec-159) | Link antigo do painel (`?t=`): excluído de vez num PR, sem desligar a chave antes | concluída pela DEC-212 (o PR é o par 1 da #268) | J-23 |
 | [DEC-160](#dec-160) | Resend: a recusa do `/email-recebido` foi abandonada; o 41 fica em `observar` | vigente | J-40 |
-| [DEC-161](#dec-161) | Credenciais (#94): chave da cifra no banco, `DEPLOY_TOKEN` como está, Telegram num bot; a seção 4 fica para depois | vigente | J-28 a J-30 |
+| [DEC-161](#dec-161) | Credenciais (#94): chave da cifra no banco, `DEPLOY_TOKEN` como está, Telegram num bot; a seção 4 fica para depois | vigente (a parte do Telegram saiu na DEC-184) | J-28 a J-30 |
 | [DEC-162](#dec-162) | API oficial do WhatsApp: não (a DEC-029 fica) | vigente | — |
 | **Documentos legais, preços e projetos** | | | |
 | [DEC-047](#dec-047) | Como mudar a Política e os Termos | vigente (completada pela DEC-107) | L1, L2, L3, A13 |
@@ -157,7 +157,7 @@ correspondente.
 | [DEC-056](#dec-056) | Falhas na Central sem a mensagem de erro; o 01 aceita falha no gatilho | vigente | — |
 | [DEC-057](#dec-057) | Agregados de pacientes desligados até a análise jurídica | vigente | — |
 | [DEC-058](#dec-058) | Bloqueio por tentativas erradas na Central | vigente | — |
-| [DEC-059](#dec-059) | Aviso de toda entrada na Central no Telegram | vigente (o Telegram sai: DEC-180) | — |
+| [DEC-059](#dec-059) | Aviso de toda entrada na Central no Telegram | vigente (o aviso vai à Central › Avisos desde a DEC-184) | — |
 | [DEC-060](#dec-060) | Coleta da Central sem credencial nova (GitHub pela Action, WhatsApp pelo 05) | vigente | — |
 | [DEC-061](#dec-061) | Pedido de demonstração: Telegram sem dados; o 41 não guarda execuções que dão certo | vigente (completada pela DEC-129: o 02 também) | — |
 | [DEC-062](#dec-062) | Entrada na Central simplificada: e-mail + senha + código no Telegram particular | substituída por DEC-180 | — |
@@ -195,13 +195,13 @@ correspondente.
 | [DEC-090](#dec-090) | Demonstração do Dr. André: nome AG Melhor Versão e identidade visual dele | vigente | — |
 | [DEC-096](#dec-096) | Prompt da prospecção inteiro: ver, editar o texto da campanha, testar a conversa e trava de preço | vigente (completada pelas DEC-098 e DEC-110; em parte: DEC-211) | — |
 | [DEC-098](#dec-098) | Revisar conversas e "Sugerir melhorias" da prospecção, com a chave travada até o balanceamento assinado | vigente (em parte: DEC-211) | — |
-| [DEC-110](#dec-110) | Prompt da prospecção com a implantação de R$ 999 e a regra do teste grátis | vigente | — |
+| [DEC-110](#dec-110) | Prompt da prospecção com a implantação de R$ 999 e a regra do teste grátis | vigente (a implantação opcional, nos dois planos, pela DEC-182) | — |
 | [DEC-124](#dec-124) | Busca de leads a cada 30 segundos, uma rodada por vez e no máximo 1 alerta por hora com o banco fora | vigente | — |
 | [DEC-125](#dec-125) | Demonstração por link: uma demonstração genérica com o nome da clínica, o uso registrado e o Telegram com a clínica | substituída por DEC-214 | — |
 | [DEC-126](#dec-126) | Demonstração: manual, fluxogramas e tutorial saem de uma fonte só (`manual.js`); o uso do manual vai como "escopo" | substituída por DEC-214 | — |
 | [DEC-127](#dec-127) | Demonstração: IA do paciente, IA da central e consumo de IA, simulados e com as regras fixas | substituída por DEC-214 | — |
-| [DEC-128](#dec-128) | Formulário do site da AVX pelo workflow 41: só no Telegram (categoria avx), com os dados, fora do banco e da Central | vigente | — |
-| [DEC-131](#dec-131) | Fim do contrato: o painel abre nos 15 dias só para baixar e sair, e as conversas vão por e-mail a pedido | vigente | #67 |
+| [DEC-128](#dec-128) | Formulário do site da AVX pelo workflow 41: só no Telegram (categoria avx), com os dados, fora do banco e da Central | vigente (em parte: desde a DEC-184, o aviso vai à Central › Avisos, assunto AVX) | — |
+| [DEC-131](#dec-131) | Fim do contrato: o painel abre nos 15 dias só para baixar e sair, e as conversas vão por e-mail a pedido | vigente (completada pela DEC-206: também a agenda e os pacientes) | #67 |
 | [DEC-132](#dec-132) | Prospecção: o SAIR que sempre vale, um envio por vez, a IA que não responde depois do SAIR e a classificação sem inventar | vigente | — |
 | [DEC-133](#dec-133) | Prospecção só na saúde: clínicas, consultórios e profissionais de saúde (sem salões) | vigente | — |
 | [DEC-163](#dec-163) | Prospecção: a RXSync manda a primeira mensagem, como foi construída; o Jean liga as chaves | vigente | — |
@@ -914,7 +914,7 @@ Onde foi parar cada código usado antes deste registro.
 - **Decisão:** sai o aviso "👀 Painel aberto"; continua o "✏️ Alteração no painel".
 - **Por quê:** não registrado.
 - **Descartado:** tirar todos os avisos do painel.
-- **Situação:** vigente. A #110 foi aberta antes de esta decisão ser encontrada.
+- **Situação:** vigente. A #110 foi aberta antes de esta decisão ser encontrada. (Atualizado no pente fino da camada 7: desde a DEC-184, esses avisos vão à Central › Avisos, sem Telegram.)
 - **Código antigo:** P3 (pequenos, 11/10); #7, item 19.
 - **Origem:** comentários de 11/10 na #7 e na #15; PR #57.
 - **Mapa:** [painel](mapa/painel.md)
@@ -1058,7 +1058,7 @@ Onde foi parar cada código usado antes deste registro.
 - **Descartado:** e-mail em massa, lembretes de 30 e 45 dias e corte no dia 60 (são só 2 clínicas, avisadas
   pessoalmente); a tela "escolha a clínica" para o e-mail repetido; senha sem código no aparelho novo; passkey no painel
   (fica para depois; o Face ID é da Central, DEC-095); manter o `conectar.html` depois do go-live.
-- **Situação:** vigente. Desde a DEC-156 (entrega 3, 26/10/2026), a entrada é a do painel novo (`/painel/`); o `autoedicao.html` só leva para lá, com o mesmo `?t=`. Completa a DEC-094 (o código só antes do go-live) e muda os links da DEC-065 (sem token).
+- **Situação:** vigente. Desde a DEC-156 (entrega 3, 26/10/2026), a entrada é a do painel novo (`/painel/`); o `autoedicao.html` só leva para lá, com o mesmo `?t=`. Completa a DEC-094 (o código só antes do go-live) e muda os links da DEC-065 (sem token). (Atualizado no pente fino da camada 7: o link antigo, com o `?t=`, acabou no `sql/100`, DEC-212, e a página `autoedicao.html` saiu no `sql/101`, DEC-213.)
 - **Código antigo:** —
 - **Origem:** plano de login revisado pelo Claude do chat e aprovado pelo Jean, 17/10/2026 (Tarefa 2; respostas 2, 7, 8
   e 9), e o Lote B simplificado pelo Jean, 18/10/2026.
@@ -1388,7 +1388,7 @@ Onde foi parar cada código usado antes deste registro.
 - **Por quê:** o nome do n8n fica no sslip.io (DEC-052): se alguém desviar esse DNS, pode capturar uma entrada. O aviso
   mostra na hora uma entrada que não foi do Jean.
 - **Descartado:** —
-- **Situação:** vigente.
+- **Situação:** vigente. (Atualizado no pente fino da camada 7: desde a DEC-184, o aviso de toda entrada vai à Central › Avisos, assunto Entradas.)
 - **Código antigo:** D15 do plano da Central.
 - **Origem:** aprovação do Jean em 14/10/2026.
 - **Mapa:** [central](mapa/central.md)
@@ -2262,7 +2262,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   conversava sobre R$ 299 e encontrava "+ R$ 999" no site. A trava de preço já aceitava os R$ 999 desde o `sql/042`.
 - **Descartado:** deixar a implantação só para o site; escrever o valor fixo no prompt (o preço fica só na tabela
   `precos`, DEC-048).
-- **Situação:** vigente. Completa a DEC-096.
+- **Situação:** vigente. Completa a DEC-096. (Atualizado no pente fino da camada 7: desde o `sql/083`, DEC-182, as regras fixas ensinam a Implantação completa opcional, nos planos mensal e anual.)
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 20/10/2026 sobre a auditoria da página inicial.
 - **Mapa:** [marketing](mapa/marketing.md)
@@ -3068,7 +3068,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   saberia que foi barrado).
 - **Situação:** vigente. Riscos aceitos (ponto de atenção 11 do [mapa do site](mapa/site.md)): os dados ficam no Telegram
   sem prazo para apagar; o site da AVX ainda não tem Política de Privacidade; o cabeçalho não prova nada e não há limite
-  por hora; se o Telegram falhar no bot e no reserva, o aviso se perde sem alerta.
+  por hora; se o Telegram falhar no bot e no reserva, o aviso se perde sem alerta. (Atualizado no pente fino da camada 7: desde o `sql/083`, DEC-184, o aviso da AVX vai à Central › Avisos, assunto AVX, 90 dias; o Telegram saiu.)
 - **Código antigo:** —
 - **Origem:** pedido do Jean em 22/10/2026 (padronizar o `avxautomacao` e tirar o Formspree). PR no `rxsync-sistema` e PR
   no `avxautomacao`; o do `rxsync-sistema` entra primeiro.
@@ -3095,7 +3095,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Descartado:** MarkdownV2 (precisa escapar 18 símbolos e quebra com qualquer um esquecido); escapar o Markdown antigo
   (não tem como escapar o `_` dentro de uma palavra); desligar também as execuções com erro do 02 (ajudam a corrigir a
   falha, e o 01 avisa no Telegram).
-- **Situação:** vigente. Completa a DEC-061 (agora o 02 também) e a DEC-128 (o padrão do Bot AVX vale para todos).
+- **Situação:** vigente. Completa a DEC-061 (agora o 02 também) e a DEC-128 (o padrão do Bot AVX vale para todos). (Atualizado no pente fino da camada 7: os bots do Telegram saíram na DEC-184; vale a parte do 02 sem guardar as execuções que dão certo.)
 - **Código antigo:** —
 - **Origem:** pedido do Jean em 22/10/2026 (#179 e o histórico do n8n na Política da AVX). PR no `rxsync-sistema`, antes
   do PR #4 do `avxautomacao`.
@@ -3139,7 +3139,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   encerramento, e o painel fechava no dia do cancelamento (#67, N-05).
 - **Descartado:** um botão no painel para a clínica baixar as conversas (mais uma tela, poucos pedidos); JSON por
   conversa (o CSV abre no Excel e no Numbers); o Jean baixar o arquivo e encaminhar (ele veria os dados dos pacientes).
-- **Situação:** vigente. Completa a DEC-114 ("Baixar meus dados") e a DEC-038.
+- **Situação:** vigente. Completa a DEC-114 ("Baixar meus dados") e a DEC-038. (Atualizado no pente fino da camada 7: desde o `sql/093`, DEC-206, o envio leva também a agenda e os pacientes, inclusive com a clínica congelada.)
 - **Código antigo:** —
 - **Origem:** #67 e N-05; respostas do Jean de 22/10/2026 (pergunta 7). PR 1 de 22/10/2026; os botões e a tela reduzida
   do painel vêm no PR 2 (site).
@@ -3711,7 +3711,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   24/10/2026, foi "mostra".
 - **Descartado:** tirar a busca no Resend (sem ela, o remetente viria só do aviso, que ainda não é recusado sem
   assinatura); mandar o assunto (pode citar paciente); mandar o endereço completo (pode ser de paciente).
-- **Situação:** vigente.
+- **Situação:** vigente. (Atualizado no pente fino da camada 7: desde a DEC-184, o aviso vai à Central › Avisos, com o mesmo conteúdo.)
 - **Código antigo:** N-34.
 - **Origem:** #71; auditoria de 23/10/2026 (#189, N-34); #167 (T-2); PR 2 da #89.
 - **Mapa:** [site](mapa/site.md), [funcionalidades](mapa/funcionalidades.md)
@@ -3882,7 +3882,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Descartado:** levar a chave da cifra para uma credencial do n8n ou variável do servidor; separar e trocar o
   `DEPLOY_TOKEN` (J-28); um bot e uma credencial por categoria no Telegram.
 - **Situação:** vigente. A rotina do README ("Trocar o DEPLOY_TOKEN", a cada 6 meses e quando alguém com acesso sair)
-  continua escrita para quando o Jean quiser.
+  continua escrita para quando o Jean quiser. (Atualizado no pente fino da camada 7: o Telegram saiu na DEC-184; o resto vale.)
 - **Código antigo:** J-28, J-29, J-30, T-9, T-10 (#167); #80, #95, #108, #146 (fechadas na #94).
 - **Origem:** #94 (decisões do Jean de 26/10/2026 no topo da Issue).
 - **Mapa:** [sistema](mapa/sistema.md), [central](mapa/central.md), [banco](mapa/banco.md)

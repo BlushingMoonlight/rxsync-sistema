@@ -104,7 +104,7 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| Central (04) | `central_pedidos_asaas` | Pedido com tipo (`assinatura_valor`, `assinatura_data`, `cobranca_vencimento`, `cobranca_cancelar`, `receber_dinheiro`, `cliente_email`, `foto`), o endereço do Asaas, o corpo e o efeito no cadastro depois do sucesso. A Central não chama o Asaas. |
+| Central (04) | `central_pedidos_asaas` | Pedido com tipo (os que a `rx_central` e a `rx_central_clinicas` gravam pela `rx_asaas_pedido_criar`: `atualizar_email`, `atualizar_valor`, `proxima_cobranca`, `mudar_vencimento`, `receber_dinheiro`, `cancelar_cobranca`, `foto`, `cancelar_assinatura`, `assinatura_recriar` e `apagar_cliente`), o endereço do Asaas, o corpo e o efeito no cadastro depois do sucesso. A Central não chama o Asaas. |
 | 29 (confirmação da exclusão da conta, `sql/051`) | `central_pedidos_asaas` | Desde a DEC-114: contratado sem go-live, `assinatura_cancelar` (`DELETE /subscriptions/…`); teste grátis com o pagamento gerado, `assinatura_cancelar` e `cobranca_cancelar` (`DELETE /payments/…` da taxa). Sem efeito no cadastro (a confirmação já gravou). |
 | 31 "Pegar pedidos ao Asaas" | 31 | Até 10 pedidos `pendente` passam a `enviando`; um `enviando` parado há mais de 30 minutos vira `falhou`. **Fila vazia: o workflow para ali, sem nenhuma chamada ao Asaas.** |
 | 31 "Pedir ao Asaas" | Asaas | A chamada pedida, com a credencial que já existe ("Asaas Sandbox"). |
