@@ -96,7 +96,7 @@ Chatwoot e Evolution são instalações próprias da RXSync na Hostinger, não f
   importação; registro de exclusão só com código, data e origem.
 - **Onde fica:** `pacientes`, `pacientes_juntados`, `importacoes_pacientes`, `pacientes_exclusoes` (workflow 24,
   `sql/026`).
-- **Prazo:** Política: enquanto durar o contrato. Código: confere. O registro de exclusões também some no fim (#86).
+- **Prazo:** Política: enquanto durar o contrato. Código: confere. O registro de cada exclusão a pedido do paciente (só o código, a data e a origem) fica até 5 anos depois do fim do contrato, como prova (`rx_limpeza_prazos`, DEC-134; Política, seção 8).
 - **Medidas:** a planilha é lida no aparelho; só os 5 campos vão ao servidor; desfazer em 7 dias (DEC-040); exclusão
   anonimiza (DEC-037).
 
@@ -162,12 +162,14 @@ Chatwoot e Evolution são instalações próprias da RXSync na Hostinger, não f
 - **Cópias fora do banco:** execuções do n8n com erro (7 dias, #98), as mensagens antigas do Telegram de antes de 01/11/2026 (O8, DEC-184), contatos do Chatwoot (O1) e as cópias manuais
   do banco feitas pelo Jean (DEC-158) não entram no `rx_clinica_apagar`.
 
-## O12. Envio das conversas no fim do contrato (cláusula 19.2)
+## O12. Envio das conversas, da agenda e dos pacientes no fim do contrato (cláusula 19.2) e na clínica congelada
 
-- **Dados:** as mensagens das conversas da clínica com os pacientes (data, quem falou, texto), uma linha por mensagem.
+- **Dados:** três planilhas (DEC-206, `sql/093`): as mensagens das conversas da clínica com os pacientes (data, quem
+  falou, texto), uma linha por mensagem; a agenda e os pacientes (as colunas do "Baixar meus dados", `rx_dados_clinica_csv`).
 - **Onde fica:** o arquivo é montado na hora pelo 31, a partir do Chatwoot, e vai como anexo ao e-mail do cadastro da
   clínica; não fica guardado na RXSync. O pedido fica em `conversas_envios` (sem dado pessoal), 12 meses.
-- **Quem pede:** a clínica, nos 15 dias depois do fim do contrato; o Jean toca em "Enviar conversas" na Central (DEC-131).
+- **Quem pede:** a clínica, nos 15 dias depois do fim do contrato ou com a conta congelada; o Jean toca em "Enviar os dados ao
+  e-mail do cadastro" na Central (DEC-131, DEC-206).
 - **Compartilhamento:** Resend (envio do e-mail).
 - **Fora do Brasil:** sim (Resend).
 - **Medidas:** só para o e-mail do cadastro; a Central (Avisos) recebe só o aviso de que saiu ou falhou, sem o conteúdo.

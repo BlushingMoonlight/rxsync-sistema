@@ -1,6 +1,6 @@
 # Prometido × existe × prova (RASCUNHO)
 
-O que a Política de Privacidade (v18; a v19 desde o PR C da #191) e os Termos de Uso (v6; a v7 desde o PR C) prometem
+O que a Política de Privacidade (v18; a v19 desde o PR C da #191; hoje, a v23) e os Termos de Uso (v6; a v7 desde o PR C; hoje, a v8) prometem
 sobre dados e segurança, se existe hoje e onde está a prova. O Anexo II, item 12, deixa a clínica pedir essas provas
 uma vez por ano. Esta página é a lista da Parte 4 da auditoria de 23/10/2026
 ([`docs/auditorias/2026-10-23-auditoria-completa.md`](../auditorias/2026-10-23-auditoria-completa.md), #189, N-40),
@@ -41,8 +41,8 @@ repositório (tarefa do Jean). ★ = linha que não estava na versão anterior d
 | 16 | Ajudar a clínica com pedidos de pacientes em até 5 dias úteis | Anexo II 6(iv) | ✅ | rotina escrita em [`rotinas.md`](rotinas.md), seção 2 (27/10/2026) | pontos jurídicos, 9 |
 | 17 | Avisar a clínica em até 24 h de um incidente | Termos 13.4; Anexo II 11 | ✅ | plano curto em [`rotinas.md`](rotinas.md), seção 1 (27/10/2026) | pontos jurídicos, 8 |
 | 18 | Tirar identificadores antes de mandar histórico para "base de conhecimento" | Anexo II 8 | ✅ (vazio) | não existe envio de histórico para base de conhecimento; a única análise de conversas (prospecção) vai sem telefone, nome e código (`sql/043`) | — |
-| 19 | Expurgar "dados de contexto em bases transitórias" depois do atendimento (na v7: os registros de erro do n8n, 7 dias) | Anexo II 10; Política 8 | ✅ | a única cópia transitória são as execuções do n8n: as que dão certo não ficam (34 de 34) e as com erro ficam 7 dias (J-39). A memória do 13 (#84) já está no banco, sem dado de paciente | texto vago: **N-72** |
-| 20 | Lista de suboperadores completa; novo suboperador avisado com 30 dias | Anexo II 9 | ✅ (com a v7 e o aviso de 30 dias) | a Política v18 lista todos; o Anexo II da v7 diz que o Resend recebe dado de paciente (o CSV das conversas, DEC-131; e e-mails recebidos que podem citar pacientes) | — |
+| 19 | Expurgar "dados de contexto em bases transitórias" depois do atendimento (na v7: os registros de erro do n8n, 7 dias) | Anexo II 10; Política 8 | ✅ | a única cópia transitória são as execuções do n8n: as que dão certo não ficam (33 de 33, contados em 18/11/2026) e as com erro ficam 7 dias (J-39). A memória do 13 (#84) já está no banco, sem dado de paciente | texto vago: **N-72** |
+| 20 | Lista de suboperadores completa; novo suboperador avisado com 30 dias | Anexo II 9 | ✅ (com a v7 e o aviso de 30 dias) | a Política lista todos desde a v18; o Anexo II, desde a v7 diz que o Resend recebe dado de paciente (o CSV das conversas, DEC-131; e e-mails recebidos que podem citar pacientes) | — |
 | 21 | Hospedagem no Brasil | Termos 6.2; Política 6 | ✅ | Hostinger, São Paulo, conferido pelo Jean em 22/10 (#105) | — |
 | 22 | Assistente se identifica como virtual na primeira mensagem | Política 5; Anexo I 1 | ✅ | prompt do 10 (abre com a frase da clínica e acrescenta "atendimento automatizado e não uma pessoa"; DEC-157) | — |
 | 23 | Link da política da clínica na primeira mensagem | Anexo I 1 | 🟡 | só se a clínica preencher `link_privacidade` (opcional) | — |
@@ -82,7 +82,7 @@ repositório (tarefa do Jean). ★ = linha que não estava na versão anterior d
 | 52 | Avisos de eventos 30 d; pedidos de envio: texto ao terminar, registro 90 d | Política 8 | ✅ 03 e 28 | — |
 | 53 ★ | Entrada do painel: e-mail e senha até o fim; equipe removida 30 d; convite 7 d + 7 d; código 10 min (apagado em 1 d); sessão 8 h / 2 h; aparelho 90 / 30 d; registros 30 d depois do fim | Política 8 | ✅ `rx_painel_limpar` | — |
 | 54 | Registro do painel: 12 meses | Política 8 | ✅ | — |
-| 55 ★ | Execuções com erro: 7 dias; as que dão certo não ficam | Política 8 | ✅ / ❓ as que dão certo: 34 de 34 no código; as com erro: servidor (J-39, conferida pelo Jean em 22/10) | — |
+| 55 ★ | Execuções com erro: 7 dias; as que dão certo não ficam | Política 8 | ✅ / ❓ as que dão certo: 33 de 33 no código; as com erro: servidor (J-39, conferida pelo Jean em 22/10) | — |
 | 56 | Registros de acesso: prazo do Marco Civil | Política 8 | ✅ (Central e painel, 12 meses) | — |
 | 57 | Google Analytics: "em regra de poucos meses" | Política 8 | ❓ configuração da conta do GA; o Jean conferiu em 26/10/2026 ("tudo certo"), sem anotar o prazo exato | T-5 |
 
@@ -95,7 +95,7 @@ repositório (tarefa do Jean). ★ = linha que não estava na versão anterior d
 | 60 ★ | Chat só carrega no toque ou com `?suporte=1` | ✅ | — |
 | 61 ★ | Armazenamento do painel: só a sessão (na aba) e a lembrança; nada de e-mail, senha ou paciente | ✅ (teste `painel_entrada`) | — |
 | 62 | ~~Armazenamento da demonstração por link~~ | saiu da Política na v23 (DEC-214) | — |
-| 63 ★ | Fontes e bibliotecas no próprio site | ✅ (nenhum script de fora nas 35 páginas) | — |
+| 63 ★ | Fontes e bibliotecas no próprio site | ✅ (nenhum script de fora nas páginas do site, menos a demonstração do Dr. André (o `verificar_site.mjs` confere)) | — |
 | — | A chave `rx_ref` (código da prospecção) no `sessionStorage` do index e da contratação, e o registro do clique do lead (52, `/prospeccao-clique`) | ✅ declarados na v19 | — |
 
 ## 5. Avisos internos, Resend e fornecedores (Política 6; Anexo II 9)

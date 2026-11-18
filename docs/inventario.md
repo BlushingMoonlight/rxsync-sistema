@@ -19,8 +19,8 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
 - **Para que serve:** tudo o que roda por trás da RXSync. Workflows do n8n, mudanças do banco (Postgres), scripts de
   publicação, o mapa do sistema, o registro de decisões e todas as Issues (inclusive as que são corrigidas no site).
 - **Pastas principais:**
-  - `n8n/`: um arquivo por workflow (34: 33 da RXSync e o 42, do projeto Enterprise);
-  - `sql/`: mudanças do banco numeradas (`001` a `062` em 24/10/2026);
+  - `n8n/`: um arquivo por workflow (33: 32 da RXSync e o 42, do projeto Enterprise; conferido em 18/11/2026, pente fino da camada 7);
+  - `sql/`: mudanças do banco numeradas (`001` a `103` em 18/11/2026);
   - `sql/historico/`: a estrutura do banco até a criação do repositório;
   - `instalacao/`: o que foi configurado uma vez;
   - `scripts/`: publicação, cópia diária, conferência e simulador local;
@@ -54,7 +54,7 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
   |---|---|---|---|
   | `publicar.yml` (Publicar no banco e no n8n) | Merge que muda `n8n/` ou `sql/`; à mão | `contents: read`, `id-token: write` (a prova OIDC do 00, DEC-106) | `N8N_URL`, `N8N_API_KEY`, `DEPLOY_TOKEN` |
   | `backup.yml` (Cópia diária do n8n) | 6h e quando muda `.github/backup-agora` | `contents: write` (só ela grava na `main`, como **rxsync-backup**), `actions: read` | `N8N_URL`, `N8N_API_KEY`, `DEPLOY_TOKEN` (aviso) |
-  | `central.yml` (Central: dados do GitHub) | a cada 3 horas e depois da publicação e da cópia | `contents`, `actions` e `issues`: leitura | `N8N_URL`, `DEPLOY_TOKEN` |
+  | `central.yml` (Central: dados do GitHub) | a cada 3 horas e depois da publicação e da cópia | `contents`, `actions`, `issues` e `pull-requests`: leitura | `N8N_URL`, `DEPLOY_TOKEN` |
   | `conferir.yml` (Conferir pull request) | todo PR | `contents: read` | nenhum |
   | `etiquetas.yml` (Sincronizar etiquetas) | só pelo botão (Actions › Run workflow) | `contents: read`, `issues: write` | nenhum |
 
@@ -63,11 +63,11 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
   | Credencial | Para quê | Workflows |
   |---|---|---|
   | Postgres RXSync | o banco | todos (00 a 54) |
-  | Evolution API | a chave geral da Evolution **e** a senha do cabeçalho do `/notificar` e dos webhooks internos (#94, seção 4) | chamam a Evolution de verdade: 05, 10, 12, 13, 23, 25, 31 e 54; como senha: 00, 02, 03, 11, 20 a 22, 24, 27, 29, 30, 32, 40, 41 e 43 |
+  | Evolution API | a chave geral da Evolution **e** a senha do cabeçalho do `/notificar` e dos webhooks internos (#94, seção 4) | chamam a Evolution de verdade: 05, 10, 12, 13, 23, 25, 31 e 54; como senha: 00 a 04, 06, 11, 20 a 22, 24, 27, 29, 30, 32, 40 e 41 (conferido nos arquivos de `n8n/` em 18/11/2026) |
   | Chatwoot - Bot Assistente RXSync | mensagens da IA e dos lembretes | 10, 11, 13, 14, 24, 28 |
   | Chatwoot - Admin | caixas, contatos, relatórios, envios da API | 23, 25, 28, 31 |
   | OpenAI account | IA dos pacientes, do assistente de gestão, da Central, do mini teste e da prospecção | 06, 10, 13, 40, 52, 53 |
-  | Resend | e-mails | 01, 04, 20 a 25, 29, 30, 31, 41 |
+  | Resend | e-mails | 01, 02, 04, 20 a 25, 29, 30, 31, 41 |
   | Telegram account | sem uso desde a DEC-184 (nenhum nó de Telegram); o Jean apaga | — |
   | Asaas Sandbox | Asaas da RXSync (sandbox até a #66) | 24, 25, 30, 31 |
   | Asaas webhook | confere o cabeçalho do aviso do Asaas | 30 |

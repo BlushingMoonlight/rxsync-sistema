@@ -35,8 +35,8 @@ flowchart LR
   H --> R[Resultados]
   P --> C[Conta]
   H & A & PA & AS & R & C --> W24[24 /autoedicao]
-  A -->|Horários › Integração e planilhas| W12[12 /integracao-agenda]
-  A -->|Horários › Receber dos pacientes| W32[32 /pagamento-clinica]
+  A -->|Ajustes da agenda › Integração e planilhas| W12[12 /integracao-agenda]
+  A -->|Ajustes da agenda › Receber dos pacientes| W32[32 /pagamento-clinica]
   AS & C -->|testar, WhatsApp, Reconectar| W23[23 /conectar]
   P -->|chat| W13[13 /assistente-dono]
 ```
@@ -75,7 +75,7 @@ flowchart LR
   A[Agenda] --> L[Consultas<br/>lista e calendário]
   A --> E[Lista de espera]
   A --> D[Documentos]
-  A --> HO[Horários]
+  A --> HO[Ajustes da agenda]
   HO --> G[Horários de<br/>atendimento]
   HO --> RG[Regras da agenda]
   HO --> M[Médicos e tipos]
@@ -114,24 +114,24 @@ Agenda › Ajustes da agenda (um índice com 7 páginas e o "Pedir ajuda para co
 | Consultas | Desfazer o cancelamento (S13, `sql/066`, DEC-170) | `agenda_cancelar_desfazer` → `rx_agenda_cancelamento_desfazer` | `agendamentos.status` volta a `confirmado` só com o horário livre (`rx_ocupado`), no futuro, sem a vaga oferecida à lista de espera, sem bloqueio nem Reservio; lembretes, presença e pagamento ficam como estavam; nenhuma mensagem ao paciente; o aviso "agendou" (Enterprise) sai pelo gatilho; o Telegram (Painel) recebe "↩️ Cancelamento desfeito pela equipe" |
 | Consultas | Excluir / excluir todas as canceladas | `agenda_excluir` (o "Excluir todas as canceladas" do painel chama este para cada cancelada da lista, desde o pente fino da camada 3), `agenda_excluir_cancelados` (sem uso no painel novo) | `agendamentos` (apaga as respostas da pré-consulta junto) |
 | Consultas | Exportar para Google Agenda, Outlook ou iPhone | `agenda_listar` | O arquivo é montado no próprio navegador |
-| Horários › Horários de atendimento | Ver e salvar a grade ("Salvar" fixo embaixo) | `agenda_grade_listar`, `agenda_grade_salvar` | `grade_horarios` (com Reservio ligado e horários importados, mostra o aviso da integração) |
-| Horários › Regras da agenda | Duração, intervalo, antecedência, janela, fuso, Agrupar pacientes (`func_empilhamento`) | `salvar` (campo a campo) | `cadastro` |
+| Ajustes da agenda › Horários de atendimento | Ver e salvar a grade ("Salvar" fixo embaixo) | `agenda_grade_listar`, `agenda_grade_salvar` | `grade_horarios` (com Reservio ligado e horários importados, mostra o aviso da integração) |
+| Ajustes da agenda › Regras da agenda | Duração, intervalo, antecedência, janela, fuso, Agrupar pacientes (`func_empilhamento`) | `salvar` (campo a campo) | `cadastro` |
 | (qualquer ajuste, pelo assistente de gestão) | DEC-209: o 13 manda o mesmo `salvar` (ou a ação da agenda) depois da proposta confirmada, com `origem: assistente`. O "Validar e montar" recusa de novo os campos que ficam de fora (`FORA_DO_ASSISTENTE`, a lista do `scripts/ajustes_assistente.json`), e o "Montar consulta agenda" nunca muda o link de pagamento do tipo por esse caminho | `salvar`, `faq_salvar`, `agenda_feriados_salvar`, `agenda_medico_*`, `agenda_tipo_*`, `agenda_grade_medico_salvar`, `agenda_pergunta_*` | as mesmas de cada ação; `painel_registro` com `via = assistente` |
-| Horários › Médicos e tipos | A chave "Agenda por médico" no topo; listar, adicionar, renomear, remover, liga/desliga por médico (`agendamento` e, desde a DEC-091, `paga_consultorio`: "paciente paga no consultório", não manda link) | `agenda_medicos_listar`, `agenda_medico_salvar`, `agenda_medico_ativo`, `agenda_medico_funcao` | `medicos`, `funcoes_medico`, `rx_modo_medicos` |
-| Horários › Médicos e tipos | Tipos de consulta (com o link de pagamento do tipo, opcional) e grade do médico | `agenda_tipo_salvar`, `agenda_tipo_ativo`, `agenda_grade_medico_salvar` | `tipos_consulta`, `grade_medicos` |
-| Horários › Receber dos pacientes | Mandar o link depois de marcar, link geral, frase que vai junto, mandar também no lembrete (todos os planos, tudo desligado por padrão; DEC-091) | `salvar` | `cadastro.func_pagamento_link`, `pagamento_link`, `pagamento_texto`, `pagamento_no_lembrete` |
-| Horários › Receber dos pacientes | Valor padrão da consulta (DEC-092) | `salvar` | `cadastro.pagamento_valor_padrao` |
-| Horários › Receber dos pacientes | Asaas da clínica: situação, conectar (chave + "li e concordo" dos Termos: a versão marcada segue a regra de quem já é cliente, DEC-150) e desconectar (DEC-092, DEC-097) | 32: `situacao`, `conectar`, `desconectar` | `integracoes_pagamento`, `aceites_documentos` (a chave nunca volta ao navegador) |
-| Horários › Médicos e tipos | Valor de cada tipo de consulta (cobrado pelo Asaas; DEC-092) | `agenda_tipo_salvar` | `tipos_consulta.valor` |
-| Horários › Perguntas antes de agendar | A chave no topo; listar, criar, editar, ativar/desativar | `agenda_preconsulta_listar`, `agenda_pergunta_salvar`, `agenda_pergunta_ativo` | `perguntas_preconsulta` (só fora do Essencial) |
-| Horários › Feriados | A chave "Não atender em feriados" (grava o `func_feriados`, a chave única desde o `sql/072`, S12; decisão 7); estado e cidade, facultativos e exceções | `agenda_feriados_ver`, `agenda_feriados_salvar` | `feriados_config`, `feriados_regras`, `pascoa` (lista de municípios em `assets/municipios/`) |
-| Horários › Integração e planilhas › Link de agendamento do seu sistema | Ligar o envio do link e o link | `salvar` | `cadastro.link_agendamento_ativo`, `link_agendamento` (a IA passa a mandar o link em vez de marcar) |
-| Horários (fim do índice) | Pedir ajuda para configurar | `salvar` com `pedir_ajuda_agendamento` | Avisa a RXSync em Suporte (Telegram). |
+| Ajustes da agenda › Médicos e tipos | A chave "Agenda por médico" no topo; listar, adicionar, renomear, remover, liga/desliga por médico (`agendamento` e, desde a DEC-091, `paga_consultorio`: "paciente paga no consultório", não manda link) | `agenda_medicos_listar`, `agenda_medico_salvar`, `agenda_medico_ativo`, `agenda_medico_funcao` | `medicos`, `funcoes_medico`, `rx_modo_medicos` |
+| Ajustes da agenda › Médicos e tipos | Tipos de consulta (com o link de pagamento do tipo, opcional) e grade do médico | `agenda_tipo_salvar`, `agenda_tipo_ativo`, `agenda_grade_medico_salvar` | `tipos_consulta`, `grade_medicos` |
+| Ajustes da agenda › Receber dos pacientes | Mandar o link depois de marcar, link geral, frase que vai junto, mandar também no lembrete (todos os planos, tudo desligado por padrão; DEC-091) | `salvar` | `cadastro.func_pagamento_link`, `pagamento_link`, `pagamento_texto`, `pagamento_no_lembrete` |
+| Ajustes da agenda › Receber dos pacientes | Valor padrão da consulta (DEC-092) | `salvar` | `cadastro.pagamento_valor_padrao` |
+| Ajustes da agenda › Receber dos pacientes | Asaas da clínica: situação, conectar (chave + "li e concordo" dos Termos: a versão marcada segue a regra de quem já é cliente, DEC-150) e desconectar (DEC-092, DEC-097) | 32: `situacao`, `conectar`, `desconectar` | `integracoes_pagamento`, `aceites_documentos` (a chave nunca volta ao navegador) |
+| Ajustes da agenda › Médicos e tipos | Valor de cada tipo de consulta (cobrado pelo Asaas; DEC-092) | `agenda_tipo_salvar` | `tipos_consulta.valor` |
+| Ajustes da agenda › Perguntas antes de agendar | A chave no topo; listar, criar, editar, ativar/desativar | `agenda_preconsulta_listar`, `agenda_pergunta_salvar`, `agenda_pergunta_ativo` | `perguntas_preconsulta` (só fora do Essencial) |
+| Ajustes da agenda › Feriados | A chave "Não atender em feriados" (grava o `func_feriados`, a chave única desde o `sql/072`, S12; decisão 7); estado e cidade, facultativos e exceções | `agenda_feriados_ver`, `agenda_feriados_salvar` | `feriados_config`, `feriados_regras`, `pascoa` (lista de municípios em `assets/municipios/`) |
+| Ajustes da agenda › Integração e planilhas › Link de agendamento do seu sistema | Ligar o envio do link e o link | `salvar` | `cadastro.link_agendamento_ativo`, `link_agendamento` (a IA passa a mandar o link em vez de marcar) |
+| Ajustes da agenda (fim do índice) | Pedir ajuda para configurar | `salvar` com `pedir_ajuda_agendamento` | Avisa a RXSync em Central › Avisos (Suporte). |
 | Lista de espera | Ver a lista de espera | `agenda_fila` | `fila_espera` |
 | Documentos | Ver e excluir documentos lidos | `agenda_documentos`, `agenda_documento_excluir` | `documentos_recebidos` |
-| Horários › Integração e planilhas › Importar agenda | Prévia e gravação da planilha (lotes de 500), com a escolha do lembrete das futuras e o relatório de conflitos e erros em CSV gerado no aparelho (todos os planos; DEC-093) | `agenda_importar` | `rx_agenda_importar`: o arquivo é lido no aparelho; só data, hora, fim ou duração, nome, telefone, serviço, médico, tipo, código de origem, cancelada e paga são enviados |
-| Horários › Integração e planilhas › Importações | Ver e desfazer (até 7 dias) | `agenda_importacoes`, `agenda_importacao_desfazer` | `importacoes_agenda`, `rx_agenda_importacao_desfazer` |
-| Horários › Integração e planilhas › Reservio | Conectar o Reservio e escolher serviço e profissional | 12: `status`, `conectar`, `configurar`, `atualizar_opcoes`, `sincronizar`, `desconectar` | `integracoes_agenda`, `agendamentos`, `grade_horarios` |
+| Ajustes da agenda › Integração e planilhas › Importar agenda | Prévia e gravação da planilha (lotes de 500), com a escolha do lembrete das futuras e o relatório de conflitos e erros em CSV gerado no aparelho (todos os planos; DEC-093) | `agenda_importar` | `rx_agenda_importar`: o arquivo é lido no aparelho; só data, hora, fim ou duração, nome, telefone, serviço, médico, tipo, código de origem, cancelada e paga são enviados |
+| Ajustes da agenda › Integração e planilhas › Importações | Ver e desfazer (até 7 dias) | `agenda_importacoes`, `agenda_importacao_desfazer` | `importacoes_agenda`, `rx_agenda_importacao_desfazer` |
+| Ajustes da agenda › Integração e planilhas › Reservio | Conectar o Reservio e escolher serviço e profissional | 12: `status`, `conectar`, `configurar`, `atualizar_opcoes`, `sincronizar`, `desconectar` | `integracoes_agenda`, `agendamentos`, `grade_horarios` |
 
 ## Pacientes
 
@@ -161,7 +161,7 @@ fazer** (Urgência e equipe, O que ela faz).
 | O que ela sabe › Valores, convênios e regras | `politica_precos`, `formas_pagamento`, `convenios_parcerias`, `politica_agendamento` | `salvar` |
 | O que ela pode fazer › Urgência e equipe | `gatilhos_urgencia`, `resposta_urgencia`, `telefone_urgencia`, `gatilhos_escalonamento`, `whatsapp_alerta`, `pausa_humano_horas` | `salvar` |
 | Como ela fala › Mensagens automáticas | `lembrete_horarios`, `followup_horas`, `pesquisa_ativa`, `pesquisa_horas`, `link_avaliacao_google` | `salvar` |
-| O que ela pode fazer › O que ela faz | os `func_*`, cada um com o estado; os que têm o que configurar levam à página deles (a chave fica lá): `func_empilhamento` em Agenda › Ajustes da agenda › Regras da agenda, `func_pagamento_link` em Horários › Receber dos pacientes, `func_medicos` em Horários › Médicos e tipos, `func_preconsulta` em Perguntas antes de agendar, `func_feriados` em Feriados; `retorno_prazo_dias`, `reativacao_dias`, `relac_limite_dia` | `salvar` (o 24 recusa ligar o que é do Gestão quando o recurso não vale para a clínica pela `rx_recursos`) |
+| O que ela pode fazer › O que ela faz | os `func_*`, cada um com o estado; os que têm o que configurar levam à página deles (a chave fica lá): `func_empilhamento` em Agenda › Ajustes da agenda › Regras da agenda, `func_pagamento_link` em Ajustes da agenda › Receber dos pacientes, `func_medicos` em Ajustes da agenda › Médicos e tipos, `func_preconsulta` em Perguntas antes de agendar, `func_feriados` em Feriados; `retorno_prazo_dias`, `reativacao_dias`, `relac_limite_dia` | `salvar` (o 24 recusa ligar o que é do Gestão quando o recurso não vale para a clínica pela `rx_recursos`) |
 | Como ela fala › Limites | `restricoes`, `nunca_dizer`, `numeros_sem_ia` | `salvar` |
 | O que ela sabe › Informações extras | `catalogo_de_vendas` (500 / 2.000 / 10.000 letras, pelo plano, ou o `limite_info_extra` da clínica) | `salvar` |
 | Testar a assistente (no topo do Assistente) | — | `salvar` (pendentes) e 23 `testar` |
@@ -190,7 +190,7 @@ separado, "Cancelar e excluir a conta".
 | Conta (no fim, separado; leva a Plano e pagamento, onde fica o botão que pede) | Cancelar e excluir a conta | 29 `conta_exclusao_pedir` (só o dono) | Desde o `sql/051` (DEC-114): o banco manda um link (24 horas, uma vez só) para o e-mail de entrada do dono. A confirmação é na página `conta-excluir.html` (ver **Exclusão da conta** abaixo). O `assinatura_cancelar` do 24 só responde "atualize a página" (para quem ainda tinha a página antiga aberta). |
 | Plano e pagamento | Desistir do cancelamento | `assinatura_desistir` (24) | Mensal: apaga o `cancelar_em` até a data. |
 | WhatsApp da clínica | Reconectar | 23 `qr` e `status`, com a sessão (DEC-097) | O código aparece na própria tela, só com o WhatsApp desconectado; a página confere a situação a cada poucos segundos até conectar. Sem sessão, o 23 pede para entrar no painel antes. O `conexao_pedir` do 24 (link `conectar.html` novo) só vale antes do go-live (`rx_conexao_pedir`, `sql/042`). |
-| WhatsApp da clínica | Testar / voltar ao WhatsApp | 23 `testar`, `whatsapp`, com o token do painel | Troca a caixa que a IA atende (teste no site ou WhatsApp). |
+| WhatsApp da clínica | Testar / voltar ao WhatsApp | 23 `testar`, `whatsapp`, com a sessão (DEC-212) | Troca a caixa que a IA atende (teste no site ou WhatsApp). |
 | Contato e responsável técnico (Dados e contrato) | `email`, `telefone`, `numero_reserva`, `resp_tecnico_*`, `usuarios_painel`, `sistema_gestao` | `salvar` (24) | Mudar o e-mail atualiza o cliente no Asaas. |
 | Assistente de gestão (Pessoas) | `assistente_dono_ativa`, `dono_whatsapp`, `dono_pode_editar`, `briefing_horario`, `briefing_dias` | `salvar` (24) | Liga o assistente do dono e o resumo do dia (só fora do Essencial). |
 | Dados do contrato (Dados e contrato) | — | (vem no `abrir`) | Só leitura. |
@@ -212,7 +212,7 @@ flowchart TD
   E -->|entrar| C2[Código no e-mail]
   C2 -->|entrar_codigo| P
   E -->|Criar senha / Esqueci| C3[Código no e-mail]
-  C1 & C3 -->|senha_nova + Termos vigentes v7| P
+  C1 & C3 -->|senha_nova + Termos vigentes| P
   P -->|termos_estado| TA{Termos vigentes aceitos?}
   TA -->|não| TT[Termos atualizados:<br/>Li e aceito ou Depois] -->|termos_aceitar| P
 ```
@@ -226,7 +226,7 @@ flowchart TD
 | `retomar` | `rx_painel` | Aparelho lembrado: entra sem senha e código e a lembrança muda. Folga de 24 horas, só do mesmo tipo de aparelho; fora disso é cópia (desliga e manda e-mail). Conta com 10 senhas erradas na última hora: pede o código. |
 | `lembranca_usada` | `rx_painel` | A página guardou a lembrança nova: a anterior deixa de valer. |
 | `sair` | `rx_painel` | Encerra a sessão; com `esquecer`, desliga a lembrança. |
-| `termos_estado` | `rx_painel` → `rx_painel_termos` | Desde o `sql/050` (DEC-113): o painel pergunta ao abrir se a clínica já aceitou os Termos vigentes (2026-10-v7 desde 24/10/2026, quando o Jean ligou a chave `termos_v7`; antes, a v6; DEC-150). Se não, devolve `pendente`, o link e a data em que passam a valer para quem já é cliente (20/11/2026 para a v6; para a v7, 30 dias depois do dia em que a chave foi ligada); depois dessa data, grava o aceite tácito (cláusula 20.4, `uso_apos_vigencia`) uma vez e não pergunta mais. |
+| `termos_estado` | `rx_painel` → `rx_painel_termos` | Desde o `sql/050` (DEC-113): o painel pergunta ao abrir se a clínica já aceitou os Termos vigentes para quem já é cliente (a v8 quando o Jean liga a chave `termos_v8`, DEC-184; até lá, a 2026-10-v7, ligada pela `termos_v7` em 24/10/2026, DEC-150; o contrato novo grava a v8 desde 01/11/2026). Se não, devolve `pendente`, o link e a data em que passam a valer para quem já é cliente (20/11/2026 para a v6; para a v7, 30 dias depois do dia em que a chave foi ligada); depois dessa data, grava o aceite tácito (cláusula 20.4, `uso_apos_vigencia`) uma vez e não pergunta mais. |
 | `termos_aceitar` | `rx_painel` | "Li e aceito" da tela "Termos atualizados": grava a versão vigente em `aceites_documentos` (`painel_nova_versao`, IP e navegador inteiro) e no `painel_registro` (`termos_aceitos`). Recusa sem a caixa marcada ou com outra versão. |
 
 | `equipe_listar`, `equipe_convidar`, `equipe_remover` | `rx_painel` (só a sessão do dono) | Conta › Pessoas › Equipe (DEC-115, `sql/051`). O convite é recusado para e-mail que já entra em outra clínica ou está no cadastro de outra (uma pessoa, uma clínica), acima de 3 pessoas ou de 10 convites no dia. O e-mail do convite vai para a pessoa convidada. |
@@ -236,7 +236,7 @@ flowchart TD
 
 Desde o `sql/051`, `senha_pedir` e `senha_nova` valem também para a pessoa da equipe: a primeira senha dela pede o "li os
 Termos" (fica no registro como `termos_ciente`, não em `aceites_documentos`, porque quem contrata é a clínica), não troca
-o token do painel e avisa no Telegram "uma pessoa da equipe criou a senha". Para a equipe, `termos_estado` não deixa
+o token do painel e avisa na Central › Avisos "uma pessoa da equipe criou a senha". Para a equipe, `termos_estado` não deixa
 nada pendente (nem grava o aceite tácito) e `termos_aceitar` é recusado.
 
 Limites: 5 tentativas erradas do mesmo IP em 15 minutos bloqueiam o IP por 15 minutos; códigos: 1 por minuto, 3 por hora
@@ -251,7 +251,7 @@ painel) e no 32 (`asaas_conectar`, `asaas_desconectar`). Fica a clínica, a pess
 onde veio (`sessao`, `assistente` ou `api`; as linhas antigas com `link` ficam até completar 12 meses), o papel de quem fez (`dono` ou `equipe`;
 desde o `sql/051`, ajuste 3 do Jean), o IP e o navegador. Só o nome da ação: nada do que foi visto ou
 digitado, nenhum dado de paciente. O que veio pelo assistente de gestão aparece como "Mudou: … (pelo assistente de gestão)" (`sql/094`, DEC-209). O 03 apaga depois de 12 meses (`rx_painel_limpar`). O dono vê em Conta › Pessoas › Acessos recentes
-(DEC-136, sem o IP) e a RXSync na ficha da clínica na Central, em Histórico do painel (com o IP).
+(DEC-136, sem o IP) e a RXSync na ficha da clínica na Central, em Histórico › Acessos recentes (com o IP).
 
 ## Equipe e o que só o dono faz (DEC-115, `sql/051`)
 
@@ -295,7 +295,7 @@ flowchart TD
 
 A prova (`conta_exclusoes`: quem pediu, para onde foi o link, IP e navegador do pedido e da confirmação, o caso e as
 datas) fica depois de os dados serem apagados e sai 5 anos depois do fim do contrato (`rx_painel_limpar`). O e-mail de
-confirmação vai para o e-mail do cadastro (cláusula 21.4); o aviso vai para o Telegram em Clientes. Desde o `sql/091`
+confirmação vai para o e-mail do cadastro (cláusula 21.4); o aviso vai à Central › Avisos, em Clientes. Desde o `sql/091`
 (pente fino da camada 4, T-03), o texto do caso "sem go-live" depois de 7 dias do aceite não diz mais que a taxa de
 implantação não é devida antes do go-live: pelos Termos v8 (cláusula 11.1), a Implantação completa é cobrada junto com a
 primeira mensalidade. Teste: `scripts/cenarios/29_conta_exclusao_texto_teste.sql`.

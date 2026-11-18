@@ -47,7 +47,7 @@ tela; para o painel, a medida é a de 120 ações e 74 campos.
 
 ```mermaid
 flowchart LR
-  V([Visitante]) --> SITE[Site público<br/>index · privacidade · termos v1 a v7]
+  V([Visitante]) --> SITE[Site público<br/>index · privacidade · termos v1 a v8]
   SITE -->|Planos| CON[Entrada e saída da clínica<br/>contratar · onboarding · conectar · teste · conta-excluir]
   SITE -->|Teste a assistente agora| N40[40 mini teste]
   SITE -->|pedido de demonstração| N41[41]
@@ -55,7 +55,6 @@ flowchart LR
   PAI -->|Testar| CON
   PAI -->|Cancelar e excluir| CON
   J([Jean]) --> CEN[Central RXSync<br/>central/]
-  M([Médico convidado]) --> DEM
   CEN -->|ficha: links do painel, onboarding e conexão| CON
   EM[Fora das telas<br/>e-mails · WhatsApp · notificações] -.-> PAI
   EM -.-> CON
@@ -64,10 +63,10 @@ flowchart LR
 
 | Categoria | Páginas | Quem usa | Funções | Onda do rebranding |
 | --- | --- | --- | --- | --- |
-| Site público | `index`, `privacidade`, `termos/` (v1 a v7) | visitante | 17 | 2 (entrega 4): landing, planos e SEO |
+| Site público | `index`, `privacidade`, `termos/` (v1 a v8) | visitante | 17 | 2 (entrega 4): landing, planos e SEO |
 | Entrada e saída da clínica | `contratar`, `onboarding`, `conectar`, `teste.html`, `conta-excluir` | clínica nova; dono saindo | 10 com tela e 8 automáticas | 3 (entrega 4), molde F e os nomes do painel; o `teste.html` é o "Testar" do painel |
 | **Painel da clínica** | `painel/` | dono e até 3 da equipe | 120 ações, 74 campos | **1 (entregas 2 e 3)** |
-| Central RXSync | `central/` (Operação, Análise, Marketing, Administração e o assistente) | Jean | 56 com tela | 4 (entrega 5): visual novo e os nomes do painel; as seções da DEC-068 ficam |
+| Central RXSync | `central/` (Operação, Vendas, Análise, Sistema e o assistente; DEC-191) | Jean | 56 com tela | 4 (entrega 5): visual novo e os nomes do painel; as seções da DEC-068 ficam |
 | Fora das telas | cerca de 30 e-mails (seção 4), 38 mensagens ao paciente, 7 ao dono e à equipe, avisos na Central (o Telegram saiu no PR 8 da #225, DEC-184) | clínica, paciente, Jean | — | 6 (entrega 5): só os e-mails, no visual e no texto; as mensagens ao paciente não mudam |
 
 | Origem | Destino | O que passa |
@@ -274,7 +273,7 @@ passo acontece; ⚠ marca um buraco e diz como o rebranding cobre (ou por que fi
 
 **4. Jean: prospecção → cobrança**
 
-1. [Central] Marketing › Prospecção (desligada hoje) → números de prospecção → Leads e Conversas → o lead clica → [Site]
+1. [Central] Prospecção (desligada hoje; sem abas desde a DEC-211) → Números → Leads (visões Lista e Conversas) → o lead clica → [Site]
    com `?ref=PX-`.
 2. [Site] formulário → [Central] Avisos (Vendas) "veja na Central › Crescimento" (era o "Funil" da Central, S8) → [Central] Crescimento, Pedidos → o Jean chama pelo WhatsApp dele.
 3. Cliente novo: Clientes (filtro Implantação) → ficha, Caminho da clínica → Ações (reenviar onboarding, link de conexão, link
@@ -934,7 +933,7 @@ Só anotações.
 5. **Frequência estimada.** A coluna "Frequência" da seção 6 é estimativa; o piloto corrige.
 6. **A busca do painel novo é menor que a do plano:** acha telas, pacientes e consultas; os 74 campos e as ações ficam
    para depois (regra "nada novo").
-7. **Tamanho:** o painel novo tem **397,5 KB** (407.025 bytes, depois do PR 1 da auditoria, com a FAQ no `painel/faq.js`; 399,1 KB, 408.726 bytes, antes; 372 KB em 26/10/2026; eram 369 KB na entrega 2): sobram menos de 1 KB para o limite de 400 KB do `verificar_site.mjs`. O tour, o instalar e as notificações já foram para arquivos à parte (DEC-178); o que crescer vai para um arquivo à parte (DEC-187: o limite continua 400 KB). Antes: abaixo dos 405 KB do painel antigo mas acima da meta "metade" (correção 7 do plano); o
+7. **Tamanho:** o painel novo tem **384,7 KB** (393.951 bytes em 18/11/2026; 397,5 KB, 407.025 bytes, depois do PR 1 da auditoria, com a FAQ no `painel/faq.js`; 399,1 KB, 408.726 bytes, antes; 372 KB em 26/10/2026; eram 369 KB na entrega 2): sobram cerca de 15 KB para o limite de 400 KB do `verificar_site.mjs`. O tour, o instalar e as notificações já foram para arquivos à parte (DEC-178); o que crescer vai para um arquivo à parte (DEC-187: o limite continua 400 KB). Antes: abaixo dos 405 KB do painel antigo mas acima da meta "metade" (correção 7 do plano); o
    `verificar_site.mjs` trava em 400 KB.
 8. **Piloto curto:** 30 minutos na clínica de teste, em vez de 1 a 2 semanas (decisão do Jean, 26/10/2026). O que a
    equipe estranhar no uso entra como ajuste num PR do painel; voltar atrás é reverter o PR da troca.

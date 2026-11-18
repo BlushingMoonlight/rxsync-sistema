@@ -50,6 +50,7 @@ flowchart TB
   C[Central RXSync] --> H[Hoje]
   C --> CL[Clientes]
   C --> F[Financeiro]
+  C --> AV[Avisos]
   C --> S[Saúde do sistema]
   C --> A[Análise]
   C --> MK[Vendas]
@@ -59,16 +60,16 @@ flowchart TB
   CL --> FI[Ficha da clínica]
   FI --> F1[Visão geral] & F2[Cobrança] & F3[Plano e recursos] & F4[Cadastro] & F5[Histórico] & F6[Ações ▾]
   F4 --> DP[Dados protegidos<br/>chave própria]
-  A --> A1[Crescimento] & A2[Uso e limites] & A3[Avisos] & A4[Agregados<br/>só por SQL] & A5[Métricas<br/>chave tela_metricas]
+  A --> A1[Crescimento] & A2[Uso e limites] & A4[Agregados<br/>só por SQL] & A5[Métricas<br/>chave tela_metricas]
   MK --> P[Prospecção<br/>chave tela_prospeccao]
-  P --> P1[Campanhas] & P8[Públicos] & P2[Números<br/>QR só na tela] & P3[Leads] & P9[Conversas] & P4[Relatórios] & P5[Buscas] & P6[Regras] & P7[Custos]
+  P --> P1[Campanhas<br/>sem abas, DEC-211] & P8[Públicos] & P2[Números<br/>QR só na tela] & P3[Leads<br/>Lista e Conversas] & P10[Prompt da IA] & P4[Relatório]
   AD --> D1[Segurança<br/>Aparelhos e Registro] & D2[API Enterprise] & D3[Ajustes da Central]
 ```
 
 | Seção | O que fica nela | Ação do servidor | Antes chamava |
 |---|---|---|---|
 | Hoje | "Precisa da sua atenção" (crítico → atenção → informação), "Agora", 4 números do mês, mensagens de 30 dias, funil de 30 dias | `inicio`, `dinheiro` | Início |
-| Clientes (lista) | filtros com contagem (Todas, No ar, Em teste, Atrasadas, Implantação, Suspensas, Saíram), busca, barra de uso | `clientes` | Clientes |
+| Clientes (lista) | filtros com contagem (Todas, No ar, Em teste, Atrasadas, Implantação, Suspensas, Congeladas, "Canceladas e excluídas"; DEC-206), busca, barra de uso | `clientes` | Clientes |
 | Clientes › (a clínica), Visão geral | situação, caminho da clínica (aceite → pagamento → onboarding → no ar → próxima cobrança), números, alertas da clínica | `cliente` | Ficha |
 | Ficha › Cobrança | foto do Asaas, pedidos ao Asaas, plano e preço, teste grátis, combinados | `cliente` (completa) | blocos da fase 4 |
 | Ficha › Plano e recursos | `rx_recursos`, liberações, botões `func_*`, limites e franquia | `cliente` (completa) | blocos da fase 4 |
@@ -79,7 +80,7 @@ flowchart TB
 | Saúde do sistema | falhas por workflow, WhatsApp, agendas externas, avisos de eventos, SQL, GitHub | `sistema` | Sistema |
 | Análise › Crescimento | abas 30 e 90 dias, mini testes do site, pedidos de demonstração | `funil`, `funil_completo` | Funil, Funil completo |
 | Análise › Uso e limites | mensagens × franquia por clínica, projeção | `uso` | Uso e limites |
-| Análise › Avisos | os avisos internos, com o texto, 90 dias (DEC-179) | `avisos` | Avisos |
+| Avisos (grupo Operação, DEC-191) | os avisos internos, com o texto, 90 dias (DEC-179) | `avisos` | Avisos |
 | Análise › Agregados | contagens e médias (só com a chave ligada por SQL, DEC-057) | `agregados` | Agregados |
 | Vendas › Prospecção | Desde a DEC-211, sem abas: a tela de início (molde A: o estado numa linha com "Retomar", "Para começar", "Precisa de você", as campanhas com o interruptor, os números de 7 dias e as linhas Leads, Números, Prompt da IA, Públicos e Relatório), a "Nova campanha" em 5 passos (molde F), a campanha (molde C, com o "Avançado" fechado), Leads com as visões Lista e Conversas, Números com as regras fixas no fim, o Prompt da IA (molde E) e o Relatório (molde G). Antes: 9 abas (DEC-191) | `prosp_*` (ver [marketing](marketing.md#central-página-e-ações)) | — (nova, PR 3) |
 | Sistema › Segurança | abas Aparelhos e Registro (lista + detalhe) | `sessoes`, `registro` | Segurança |

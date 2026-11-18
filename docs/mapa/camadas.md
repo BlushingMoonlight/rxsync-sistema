@@ -19,7 +19,7 @@ as 8 funções `demo_*` e a pasta `demo/drandrepontes/` do site.
 | 4 | Textos que saem para as pessoas | e-mails, mensagens do WhatsApp ao paciente e à clínica, avisos internos e notificações, os prompts que geram texto | 26 nós de e-mail em 13 workflows + 12 SQL com a moldura; 31 nós de mensagem no WhatsApp (24 pelo Chatwoot, 7 pela Evolution); 85 chamadas de aviso interno; 5 prompts de IA | os cenários conferem trechos; 2 testes de e-mail; o `verificar.mjs` (moldura, destino, caminhos, frases do CFM) |
 | 5 | GitHub e automações | Actions, scripts, verificadores, simulador, modelos | 6 Actions (5 aqui, 1 no site com 3 trabalhos); 20 scripts aqui e 60 no site; 865 cenários e 42 SQL de cenário; 2 modelos de PR e 1 de Issue | `testar_publicacao`, `testar_assinaturas`, `vapid_teste`, `trava_email_teste` |
 | 6 | Serviços de fora e configurações | Evolution, Chatwoot, Asaas (RXSync e o das clínicas), Resend, OpenAI, SerpAPI, Reservio, Google, BrasilAPI, GitHub, servidor (Hostinger e Dokploy), domínio e DNS | 14 serviços; 9 credenciais do n8n pelo nome; os lugares fora do código que guardam o endereço do n8n | nenhum (o simulador finge os serviços); o resto é a lista de conferência do Jean |
-| 7 | Documentos | Termos, Política, mapa, decisões, catálogo, LGPD, inventário e os CLAUDE.md | 8 versões dos Termos; a Política (v23); 17 páginas do mapa; 214 decisões; 9 documentos da LGPD; 4 do front; 18 auditorias | o `verificar.mjs` e o `verificar_site.mjs` conferem caminhos, nomes, versões e números de achado; o resto é leitura |
+| 7 | Documentos | Termos, Política, mapa, decisões, catálogo, LGPD, inventário e os CLAUDE.md | 8 versões dos Termos; a Política (v23); 17 páginas do mapa; 217 decisões; 9 documentos da LGPD; 4 do front; 21 auditorias | o `verificar.mjs` e o `verificar_site.mjs` conferem caminhos, nomes, versões e números de achado; o resto é leitura |
 | 8 | Limpeza e organização | atravessa as outras: remove o que não tem uso (com prova) e arruma só a superfície (documentos, índices, README, CLAUDE.md, Issues e etiquetas) | nenhuma peça nova; os candidatos estão abaixo e na seção "Peças mortas ou sem uso" do [pacotes.md](pacotes.md) | os testes de todas as camadas, rodados antes e depois de cada remoção |
 
 **Ordem sugerida do pente fino:** 2 Banco → 1 n8n → 4 Textos → 3 Interface → 6 Serviços de fora → 5 GitHub → 7 Documentos
@@ -282,13 +282,13 @@ serviço vira a lista de conferência do prompt da camada 6.
 | --- | --- | --- |
 | Termos de Uso (8 versões: `2026-10-v1.html`, `2026-10-v2.html`, `2026-10-v3.html`, `2026-10-v4.html`, `2026-10-v5.html`, `2026-10-v6.html`, `2026-10-v7.html`, `2026-11-v8.html`; a vigente é a v8) | `rxsync/termos/` | P01 (P11 para a cobrança, P19 para os prazos) |
 | Política de Privacidade (v23) | `rxsync/privacidade.html` | P01 e P19 |
-| Mapa (17 páginas) | `docs/mapa/`: `README.md`, `atendimento.md`, `banco.md`, `camadas.md`, `central-design.md`, `central.md`, `clientes.md`, `financeiro.md`, `funcionalidades.md`, `jornadas.md`, `marketing.md`, `pacotes.md`, `painel-novo.md`, `painel.md`, `planos.md`, `sistema.md`, `site.md`, `camadas.md` | o pacote de cada página |
-| Decisões (214) | `docs/decisoes.md` | todos |
+| Mapa (17 páginas) | `docs/mapa/`: `README.md`, `atendimento.md`, `banco.md`, `camadas.md`, `central-design.md`, `central.md`, `clientes.md`, `financeiro.md`, `funcionalidades.md`, `jornadas.md`, `marketing.md`, `pacotes.md`, `painel-novo.md`, `painel.md`, `planos.md`, `sistema.md`, `site.md` | o pacote de cada página |
+| Decisões (217) | `docs/decisoes.md` | todos |
 | Catálogo de funcionalidades | `docs/mapa/funcionalidades.md` | todos |
 | LGPD (9) | `docs/lgpd/`: `README.md`, `controladora.md`, `operadora.md`, `politica-v10-rascunho.md`, `pontos-juridicos.md`, `promessas.md`, `prospeccao-balanceamento.md`, `rotinas.md`, `termo-confidencialidade.md` | P19 |
 | Front (4) | `docs/front/`: `guias-fontes.md`, `guias.md`, `metodo.md`, `plano.md` | P09 e P13 (o método vale para todos) |
 | Inventário, API, projeto e planos | `docs/inventario.md`, `docs/api.md`, `docs/projeto-1-gestao-inteligente.md`, `docs/planos/` | P17, P16, P13 |
-| Auditorias (18) | `docs/auditorias/` | o histórico; não mudam |
+| Auditorias (21) | `docs/auditorias/` | o histórico; não mudam |
 | Instruções | os dois `CLAUDE.md`, os dois `README.md` e o `README.md` do mapa | P17 |
 
 **Teste:** o `verificar.mjs` confere os caminhos escritos, os números de achado no site público, as DEC citadas; o

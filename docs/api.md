@@ -23,7 +23,7 @@ Content-Type: application/json
 - Só para clínica com plano **Enterprise** e cadastro **ativo**. No máximo **2 chaves ativas** por clínica (para trocar sem parar).
 - A chave inteira aparece **uma única vez**, na criação. O banco guarda só a versão embaralhada (SHA-256) e o começo da chave (`rx_` + 7 letras) para reconhecer qual é qual.
 - Cada chave só enxerga **a própria clínica**: o cliente vem sempre da chave, nunca do pedido.
-- Criar e revogar (equipe da RXSync): pela **Central** (Administração › API e ficha da clínica; chave `editar_chaves_api`; criar é nível 2, revogar é nível 3, e a chave inteira aparece uma vez só na tela, DEC-066). Com a chave da Central desligada, ainda dá pelo Adminer:
+- Criar e revogar (equipe da RXSync): pela **Central** (API (Enterprise), no grupo Sistema, e ficha da clínica; chave `editar_chaves_api`; criar é nível 2, revogar é nível 3, e a chave inteira aparece uma vez só na tela, DEC-066). Com a chave da Central desligada, ainda dá pelo Adminer:
   ```sql
   SELECT rx_api_chave_criar('CLIENTE-ID', 'Painel Enterprise');   -- devolve a chave inteira (guarde agora)
   SELECT rx_api_chave_revogar('rx_1234567');                      -- pelo começo da chave; devolve quantas revogou
@@ -62,7 +62,7 @@ Cada paciente: `paciente_id`, `nome`, `telefone`, `criado_em`, `ultima_consulta`
 existir: as respostas são apagadas 90 dias depois da consulta).
 
 ### Leitura da agenda e das configurações (item 34)
-Chamadas **por dentro** ao painel (workflow 24), pelo mesmo endereço, Porteiro e conferência de token do painel:
+Chamadas **por dentro** ao painel (workflow 24), com um código de uso único que o 26 pede ao banco a cada chamada (DEC-148; o 26 não lê o token do painel):
 as regras e o formato da resposta são os mesmos do painel.
 
 | Ação | `dados` | Devolve |

@@ -3,7 +3,7 @@
 [← Mapa](README.md)
 
 Todas as tabelas e funções do Postgres da RXSync, de onde vem cada uma (`sql/historico/`, `instalacao/` e `sql/001` a
-`sql/061`), quem lê, quem grava e como elas se ligam.
+`sql/103`), quem lê, quem grava e como elas se ligam.
 
 **Como ler:**
 
@@ -297,7 +297,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `central_ia_propostas` | IA da Central (DEC-145): cada mudança proposta (ação, dados, resumo, antes e depois já limpos, nível, nome do nível 3, situação) | 061 | 06 (`rx_central_ia_propor`), 04 (`rx_central_ia`: confirmar, descartar, vencer) | 04 | abertas vencem em 30 minutos; a linha sai em 12 meses (`rx_central_ia`) |
 | `assistente_propostas` | Assistente de gestão (DEC-209): a proposta de mudança de um ajuste do painel (a ação do 24, os dados, o nome do ajuste, antes e depois em texto, a rodada da conversa, quem conversa pelo resumo da sessão ou "whatsapp", situação) | 094 | 13 (`rx_assistente_ajuste_propor`, `rx_assistente_ajuste_confirmar`) | 13 | vale 10 minutos; a linha sai 1 dia depois, na proposta seguinte de qualquer clínica |
 | `central_config` | Chaves de ligar e desligar telas e edições da Central | 027 | 04 (com "CONFIRMAR"; as "só por SQL" não); SQL num PR | 04 | — |
-| `central_avisos` | Avisos do 02: categoria, tipo e clínica, sem o texto | 027 | 02 | 04, 05 | 03 (90 dias) |
+| `central_avisos` | Avisos do 02: categoria, tipo, clínica e, desde o `sql/082` (DEC-179), o texto | 027 (+ 082) | 02 | 04, 05 | 03 (90 dias) |
 | `central_falhas` | Falhas do 01: workflow, nó e número da execução, sem a mensagem | 027 | 01 | 04 | 03 (90 dias) |
 | `pedidos_demonstracao` | Pedidos de demonstração do formulário do site | 027 | 41 | 04 | 03 (180 dias, Política v9) |
 | `central_whatsapp` | Estado do WhatsApp de cada clínica no ar | 027 | 05 | 04, 05 | 05 (sai quem deixou de ser vigiado) |
@@ -371,7 +371,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `rx_teste_novo`, `rx_teste_libera`, `rx_recursos` (cópia do 046), `rx_teste_numeros`, `rx_teste_nao_inclui`, `rx_teste_jornada`, `rx_teste_jornada_marcar` | O teste grátis novo (aceito depois do `sql/068`, data em `estado_workflows` `teste_gestao`/`desde`) libera o Gestão; os números e o que já foi mandado na jornada (`25_jornada`, 60 dias); o que o Essencial não inclui (DEC-166) | 068 | 25 e quem lê a `rx_recursos` |
 | `rx_tabela_atualizar` | Atualiza `cadastro`, `faq` ou `nichos` só nas colunas enviadas | 002 | 20, 21, 22, 23, 24, 25, 30, 31; `rx_faq_salvar` (076) |
 | `rx_tabela_inserir` | Insere (no `cadastro`, atualiza se o `cliente_id` já existe) | 002 | 22 |
-| `rx_prosp_creditos_mes` | Créditos da SerpAPI que uma campanha gastou no mês: **sem uso** desde os públicos (a conta é da `rx_prosp_busca_proxima`, por público) | 032 | ninguém |
+| ~~`rx_prosp_creditos_mes`~~ | Créditos da SerpAPI que uma campanha gastou no mês: saiu no `sql/095` (DEC-211; a conta é da `rx_prosp_busca_proxima`, por público) | 032 (saiu no 095) | — |
 | `rx_cadastro_novo` | Clínica nova do cadastro do site (#72): escolhe o próximo `CLI-` com a trava `pg_advisory_xact_lock` e insere sem sobrescrever (`ON CONFLICT DO NOTHING`); e-mail que já tem linha devolve a linha | 045 | 20 |
 | `rx_cobrar_agora_pode` | O `/cobrar-agora` vale para esta clínica? Aceite há até 15 minutos ou "pagar o teste" pelo painel há até 15 minutos (#71) | 045 | 30 |
 | `rx_painel_acao` | Grava a ação do painel no `painel_registro` (#102), sem dado de paciente; desde o `sql/051`, com o papel de quem fez | 045 (+ 051) | 24, 12, 23, 32 |
@@ -502,7 +502,7 @@ ligado; qualquer erro dentro deles vira só um aviso no log, e a consulta é gra
 | Contatos da clínica no Chatwoot | Junto com os dados da clínica (menos os protegidos, DEC-149); os antigos, sem conversa, só depois do "pode" do Jean (chave `chatwoot_contatos_antigos`) | 25 e 31; 03 (os antigos) |
 | Um paciente | A pedido, no painel (Pacientes › (o paciente), Excluir) | 24 (`rx_paciente_excluir`) |
 | Central: registro de acessos e edições | 12 meses | 03 (`rx_central_limpar`) |
-| Central: avisos e falhas (sem texto) | 90 dias | 03 |
+| Central: avisos (com o texto, DEC-179) e falhas (sem a mensagem) | 90 dias | 03 |
 | Pedidos de demonstração | 180 dias (Política v9, seção 8) | 03 |
 | Chamados de "Precisam de você" (`atendimento_chamados`) | 30 dias, e na hora em que a clínica fica com os dados apagados; os do paciente, na exclusão a pedido dele (`sql/069`) | 03 (`rx_limpeza_prazos`, `sql/067`) |
 | Indicadores diários da Central | 25 meses | 03 |

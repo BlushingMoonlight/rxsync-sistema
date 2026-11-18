@@ -96,9 +96,10 @@ flowchart LR
 
 | | Essencial | Gestão Inteligente | Enterprise |
 |---|---|---|---|
-| Mensal | R$ 299/mês + R$ 999 de implantação | R$ 599/mês + R$ 999 | sob consulta |
-| Anual em 12x | R$ 269,10/mês, implantação isenta | R$ 539,10/mês, isenta | — |
-| Anual à vista | R$ 2.990,00, isenta | R$ 5.990,00, isenta | — |
+| Mensal | R$ 299/mês | R$ 599/mês | sob consulta |
+| Anual em 12x | R$ 269,10/mês | R$ 539,10/mês | — |
+| Anual à vista | R$ 2.990,00 | R$ 5.990,00 | — |
+| Implantação completa (opcional, DEC-182) | R$ 999, uma vez, em qualquer modalidade | R$ 999 | — |
 
 Desde a #79 (`sql/046`), **o servidor tem os preços num lugar só: a tabela `precos`**, lida pela `rx_preco_oficial`,
 pela `rx_taxa_implantacao` e pela `rx_precos`. O 20, o 24, a Central (04) e a trava de preço da prospecção (52) leem
