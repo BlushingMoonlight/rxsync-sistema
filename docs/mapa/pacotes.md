@@ -555,13 +555,12 @@ Conferido com o banco-modelo dos cenários, a pasta `n8n/` e os arquivos do site
   - `avisos_teste_recebidos` (gravada pelo 27, ninguém lê);
   - `nichos` e `feriados_regras` (ninguém grava pelo sistema; só SQL ou Adminer; são lidas).
 - **Funções:**
-  - `rx_planilha_atualizar` e `rx_planilha_inserir` (aposentadas);
-  - `rx_clinica_teste_apagar_ja` (sem uso desde o `sql/093`, que a trocou pela `rx_clinica_apagar_ja`);
-  - as do Face ID da Central (`rx_central_faceid_*`, `rx_central_aparelho_chave`);
-  - as do app autenticador (`rx_totp_codigo`, `rx_base32`, `rx_central_totp_*`, `rx_central_recuperacao_usar`), sem
-    uso desde o `sql/083`.
-- **Site:** `docs/mapa/painel.md`
-  (descreve o painel de antes do `/painel/`, mantido como registro).
+  - as do app autenticador que ainda são chamadas pela entrada da Central (`rx_totp_codigo`, `rx_central_totp_ok`,
+    `rx_central_totp_ativo`, `rx_central_totp_abrir`, `rx_central_recuperacao_usar`): sem efeito desde o `sql/083`
+    (o app não pode ser ativado), mas tirá-las pede mudar a `rx_central_codigo_conferir` e a `rx_central_novo_codigo`
+    (pente fino da camada 8, D-01).
+  - Saíram no `sql/104` (camada 8): `rx_planilha_*`, `rx_clinica_teste_apagar_ja`, `rx_recursos_cliente`, as do Face ID
+    (`rx_central_faceid_*`, `rx_central_aparelho_chave`), `rx_base32` e `rx_central_totp_cifrar`.
 
 ## Ordem sugerida do pente fino
 

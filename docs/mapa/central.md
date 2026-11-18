@@ -448,8 +448,9 @@ only light` no `tokens.css`).
     cobrança, não). Sem elas, a ficha da clínica de teste mostra os botões, mas não a lista de cobranças.
 14. **A Central chama a Evolution na hora** (só o QR e a situação dos números `prospec-`, pelo 54). O resto continua sem
     serviço de fora na hora do toque (Asaas pela fila, DEC-064).
-15. **O Face ID saiu** (DEC-109): `central_aparelhos` e as funções `rx_central_faceid_*` e `rx_central_aparelho_chave`
-    ficam no banco sem uso (o banco só acrescenta) e podem sair num SQL futuro.
+15. **O Face ID saiu** (DEC-109): as funções `rx_central_faceid_*` e `rx_central_aparelho_chave` saíram no `sql/104`
+    (pente fino da camada 8); a tabela `central_aparelhos` fica, porque a `rx_central_limpar` e a
+    `rx_central_aparelhos_desativar` ainda a citam.
 16. **Aparelho lembrado = um fator na entrada** (DEC-109): quem tiver o iPad destravado (ou a lembrança copiada, ver o
     item 1) entra na Central sem a senha e sem o código. O texto do Anexo II dos Termos já diz isso desde a v6 (item 7: dois
     fatores "no primeiro acesso administrativo de cada aparelho, que pode ser lembrado por tempo limitado"). Seguram: as
