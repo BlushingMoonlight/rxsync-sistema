@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-220**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-221**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -257,6 +257,7 @@ correspondente.
 | [DEC-217](#dec-217) | Os testes do painel no Safari, no GitHub, com o limite de 45 minutos (como o Chrome) | vigente | — |
 | [DEC-218](#dec-218) | Política e Termos: a seção 3.1 da Política sem o "Sugerir melhorias" e o Anexo I, 3.1, dos Termos sem a "isenção da Taxa de Implantação", acertados na próxima versão de cada um | vigente (aplicada pela DEC-219) | — |
 | [DEC-219](#dec-219) | Os Termos v9 e a Política v24 (aplicam a DEC-195, a DEC-216, a DEC-218 e o J-50; fecham a #257), a chave `termos_v9` e as versões novas aceitas no painel enquanto a chave não é ligada (`sql/105`) | vigente | — |
+| [DEC-220](#dec-220) | "Números que ela não responde" com até 3000 letras (antes, 300), no painel, na Central (`sql/106`) e nos workflows 13, 22 e 24 | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -5539,6 +5540,29 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** #283 (plano de zerar, `docs/planos/2026-11-18-zerar.md`, B-01); #257; #167 (J-50).
 - **Mapa:** [site](mapa/site.md), [painel](mapa/painel.md), [central](mapa/central.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-220
+**"Números que ela não responde" com até 3000 letras (antes, 300)**
+- **Data:** 19/11/2026.
+- **Decisão:** o limite do campo `numeros_sem_ia` (Assistente › Limites, "Números que ela não responde") passa de 300 para
+  3000 letras em todos os lugares que o conferem:
+  - o painel (`rxsync`, `painel/fonte/04_campos_dados.js`, o `maxlength` e a contagem);
+  - os workflows 22 ("Montar linha") e 24 ("Validar e montar");
+  - a Central (`rx_central_limite_campo`, copiada do `sql/029` no `sql/106`);
+  - o workflow 13 (o "Validar ação" do assistente de gestão), pela lista dos campos (`painel_alcance.mjs --gravar` no
+    `rxsync`, copiada para cá, e `ia_listas.mjs --gravar`).
+
+  Com 3000 letras cabem uns 200 números só com dígitos (o 24 e a Central guardam só os dígitos, separados por vírgula).
+  O workflow 10 lê a lista longa sem mudança: os cenários `10_numeros_sem_ia_200_equipe` e `10_numeros_sem_ia_200_paciente`
+  conferem que, com 200 números, o último é tratado como equipe e um paciente fora da lista é atendido.
+- **Por quê:** pedido do Jean (19/11/2026): a primeira clínica de verdade não cabia os números dos médicos em 300 letras
+  (uns 25 números).
+- **Descartado:** limite sem teto (o campo vai inteiro para a conferência de cada mensagem no 10 e para a ficha da
+  Central; 3000 é o mesmo teto do maior campo de texto do cadastro, `servicos`).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** pedido do Jean de 19/11/2026.
+- **Mapa:** [painel](mapa/painel.md), [atendimento](mapa/atendimento.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
 
 ---
 
