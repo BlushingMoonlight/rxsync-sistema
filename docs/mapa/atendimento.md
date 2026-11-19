@@ -282,3 +282,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-197](../decisoes.md#dec-197) · "Ajustes da agenda"; "Como a clínica recebe" com o link de cada tipo; token e ID do negócio juntos no Reservio; a lista de plataformas
 - [DEC-207](../decisoes.md#dec-207) · Os lugares do assistente de gestão gerados da lista oficial e o "Conferir caminhos da resposta"
 - [DEC-209](../decisoes.md#dec-209) · O assistente de gestão muda os ajustes do painel com proposta e confirmação
+- [DEC-220](../decisoes.md#dec-220) · "Números que ela não responde" com até 3000 letras (antes, 300): painel, Central (`sql/106`) e workflows 13, 22 e 24; o 10 lê a lista longa (cenários com 200 números)

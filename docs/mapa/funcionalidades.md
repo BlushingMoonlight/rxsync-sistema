@@ -177,7 +177,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 3.46 | Urgência e equipe | **Assistente › O que ela pode fazer.** Gatilhos, resposta, telefone, WhatsApp de avisos, pausa quando a equipe responde | `salvar` | dono, equipe | todos | ✅ | DEC-123 |
 | 3.47 | Mensagens automáticas | **Assistente › Como ela fala.** Lembretes, retomada, pesquisa e link do Google | `salvar` | dono, equipe | todos (pesquisa: Gestão) | ✅ | DEC-025, DEC-026 |
 | 3.48 | O que ela faz (antes "Funções da assistente") | Assistente › O que ela pode fazer › O que ela faz: os `func_*` com o estado (os que têm o que configurar ligam na página deles), prazos de retorno, reativação, limite por dia | `salvar` | dono, equipe | todos/Gestão | ✅ | DEC-012, DEC-023 |
-| 3.49 | Limites | **Assistente › Como ela fala.** Assuntos evitados, palavras proibidas, números sem IA | `salvar` | dono, equipe | todos | ✅ | DEC-034 |
+| 3.49 | Limites | **Assistente › Como ela fala.** Assuntos evitados, palavras proibidas, números sem IA (até 3.000 letras, uns 200 números, desde a DEC-220) | `salvar` | dono, equipe | todos | ✅ | DEC-034, DEC-220 |
 | 3.50 | Informações extras | **Assistente › O que ela sabe.** 500 / 2.000 / 10.000 letras | `salvar` (`catalogo_de_vendas`) | dono, equipe | por plano | ✅ | DEC-063 |
 | 3.51 | Nota mínima da pesquisa | Coluna `pesquisa_nota_minima` (padrão 9) | — (sem campo) | — | Gestão | 🧩 (decisão D3) | painel.md ponto 2 |
 | 3.52 | Testar a assistente | **No topo do Assistente.** Salva o pendente e abre o teste no site | 23 `testar` | dono, equipe | todos | ✅ | — |
@@ -215,7 +215,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 4.04 | Fotos e PDFs | Lê até 8 MB, nota interna e `documentos_recebidos` | 10 "Ler documento" | paciente | Gestão | 🔘 (`func_documentos`) | — |
 | 4.05 | Juntar mensagens seguidas | Espera e responde ao conjunto | 10 "Aguardar", "Ainda vale?" | — | todos | ✅ | — |
 | 4.06 | Silêncio humano | A equipe respondeu: a IA fica quieta `pausa_humano_horas` | 10 "Verificar silêncio humano" | — | todos | ✅ | DEC-113 |
-| 4.07 | Números da equipe e de avisos | Não responde; aviso `mensagem_equipe` (Enterprise) | 10 "Mensagem da equipe?" | equipe | todos | ✅ | DEC-034 |
+| 4.07 | Números da equipe e de avisos | Não responde; aviso `mensagem_equipe` (Enterprise); a lista lida com 200 números (cenários `10_numeros_sem_ia_200_*`, DEC-220) | 10 "Mensagem da equipe?" | equipe | todos | ✅ | DEC-034, DEC-220 |
 | 4.08 | Franquia do mês | Soma o uso; avisa 80% e 100%; limita só com `limitar_franquia` | 10 "Dentro da franquia?" · `uso_mensagens` | rotina | todos | ✅ | DEC-065 |
 | 4.09 | horarios_livres / ver_grade | Horários e grade com regras e feriados | 10 (postgresTool) | paciente | todos | 🔘 (`func_agendamento`) | DEC-122 |
 | 4.10 | criar_agendamento | Confirmado na hora; regras no banco; briefing | 10 · `rx_agenda_regras` | paciente | todos | 🔘 | DEC-122 |
