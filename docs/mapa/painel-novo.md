@@ -47,7 +47,7 @@ tela; para o painel, a medida é a de 120 ações e 74 campos.
 
 ```mermaid
 flowchart LR
-  V([Visitante]) --> SITE[Site público<br/>index · privacidade · termos v1 a v8]
+  V([Visitante]) --> SITE[Site público<br/>index · privacidade · termos v1 a v9]
   SITE -->|Planos| CON[Entrada e saída da clínica<br/>contratar · onboarding · conectar · teste · conta-excluir]
   SITE -->|Teste a assistente agora| N40[40 mini teste]
   SITE -->|pedido de demonstração| N41[41]
@@ -63,7 +63,7 @@ flowchart LR
 
 | Categoria | Páginas | Quem usa | Funções | Onda do rebranding |
 | --- | --- | --- | --- | --- |
-| Site público | `index`, `privacidade`, `termos/` (v1 a v8) | visitante | 17 | 2 (entrega 4): landing, planos e SEO |
+| Site público | `index`, `privacidade`, `termos/` (v1 a v9) | visitante | 17 | 2 (entrega 4): landing, planos e SEO |
 | Entrada e saída da clínica | `contratar`, `onboarding`, `conectar`, `teste.html`, `conta-excluir` | clínica nova; dono saindo | 10 com tela e 8 automáticas | 3 (entrega 4), molde F e os nomes do painel; o `teste.html` é o "Testar" do painel |
 | **Painel da clínica** | `painel/` | dono e até 3 da equipe | 120 ações, 74 campos | **1 (entregas 2 e 3)** |
 | Central RXSync | `central/` (Operação, Vendas, Análise, Sistema e o assistente; DEC-191) | Jean | 56 com tela | 4 (entrega 5): visual novo e os nomes do painel; as seções da DEC-068 ficam |
@@ -221,7 +221,7 @@ Todos saem pelo Resend. A entrega 5 muda só o visual (P12, onda 6) e o texto, c
 | 04 (banco) | Código de entrada na Central: (código) | entrar, criar ou trocar a senha da Central (DEC-186) | — |
 | 30 | Implantação completa — RXSync | quem marcou a Implantação completa, junto com a primeira cobrança (DEC-182; antes, "Taxa de implantação") | — |
 | 25 | Conecte o WhatsApp hoje e comece o teste · Seu teste: o que a assistente fez ontem (e os outros da jornada do teste) | jornada do dia 0 ao dia 5 do teste grátis (DEC-166, `sql/068`) | — |
-| banco (`termos_v8`) | Aviso dos Termos v8 (30 dias) | quando o Jean liga a chave `termos_v8` (M8 do plano da #225) | — |
+| banco (`termos_v9`) | Aviso dos Termos v9 (30 dias) | quando o Jean liga a chave `termos_v9` (DEC-219; antes, a `termos_v8`) | — |
 
 Regras da onda 6 (P12): fonte do sistema (Arial ou Helvetica), cores escritas em cada elemento, 600 px de largura,
 fundo branco, logo em PNG, botão feito com tabela na cor da marca `#0A5148`, corpo de 16 px, sem SVG, sombra ou fundo
