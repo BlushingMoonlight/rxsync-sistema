@@ -62,7 +62,7 @@ flowchart TB
 
 **Barreira clínica no prompt (pente fino da camada 4, T-01):** o texto fixo do "Agente IA" proíbe diagnóstico,
 prognóstico, prescrição, nome ou dose de remédio, orientação de tratamento, aconselhamento clínico e interpretar
-sintomas, exames, receitas e laudos (Termos v8, cláusula 6.3, (i); Política 4.3). Antes, essa regra geral vinha só das
+sintomas, exames, receitas e laudos (Termos v9, cláusula 6.3, (i); Política 4.3). Antes, essa regra geral vinha só das
 restrições do nicho (`nichos.restricoes_padrao`, que não está no repositório) e das restrições da clínica (que somem com
 "regras de linguagem" desligadas); o texto fixo só falava dos anexos e do briefing. Na mesma linha, repassar as
 orientações que a própria clínica cadastrou (preparo de exame, jejum, suspender um remédio antes de um procedimento,

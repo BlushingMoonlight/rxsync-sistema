@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-219**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-220**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -232,7 +232,7 @@ correspondente.
 | [DEC-192](#dec-192) | O método de produto obrigatório (docs/front/metodo.md): primeiro o fluxo, depois o design; o PR mostra a árvore e os toques; o que a máquina confere | vigente | — |
 | [DEC-193](#dec-193) | O assistente da Central não propõe as ações da DEC-190 (excluir clínica, marcar como teste, e-mail de entrada e modalidade): só pela tela | vigente | — |
 | [DEC-194](#dec-194) | O aviso interno "Aviso NÃO chegou à clínica" sem o nome, o telefone e o motivo do paciente | vigente | — |
-| [DEC-195](#dec-195) | Termos e Política: o horário de cada mensagem e a "mensageria interna" acertados na próxima versão de cada um | vigente | — |
+| [DEC-195](#dec-195) | Termos e Política: o horário de cada mensagem e a "mensageria interna" acertados na próxima versão de cada um | vigente (aplicada pela DEC-219) | — |
 | [DEC-196](#dec-196) | Pente fino da camada 3 (interface): o texto de "Cancelar e excluir a conta" sem go-live, o cartão "Pedido anual em análise" fora do mapa, sem o campo "Plano alimentar" na demonstração; o visual do site e da demonstração e a janela da Central ficam como estão | vigente | — |
 | [DEC-197](#dec-197) | "Ajustes da agenda" no lugar do botão "Horários"; "Como a clínica recebe" (Meus links de pagamento ou Asaas da clínica) com o link de cada tipo num lugar só; token e ID do negócio juntos ao conectar o Reservio, "falta o negócio" em tom neutro; a lista de plataformas leva ao link de agendamento | vigente | — |
 | [DEC-198](#dec-198) | Revisão de texto da página inicial: sai "Sua equipe no controle", o problema entra na calculadora, 15 Dúvidas, nenhuma marca de sistema na inicial e no contratar, o teste aparece como Gestão, lembretes "entre 8h e 20h" e o FAQPage conferido | vigente | — |
@@ -253,9 +253,10 @@ correspondente.
 | [DEC-213](#dec-213) | O painel antigo sai por inteiro: a página `autoedicao.html`, o aviso do `?t=` e as assinaturas antigas das funções (`sql/101`) | vigente | J-23 |
 | [DEC-214](#dec-214) | As demonstrações por link saem do sistema inteiro (`demo/clinica/`, Central › Demonstrações, workflow 43 e `sql/102`); o formulário "Pedir demonstração" e a demonstração do Dr. André ficam | vigente | — |
 | [DEC-215](#dec-215) | Reativar a clínica do plano anual à vista até o vencimento sugerido (`sql/103`); os relatórios do pente fino podem ganhar uma seção de retomada (exceção à DEC-118) | vigente | — |
-| [DEC-216](#dec-216) | Termos e Política: o Resend com a agenda e os pacientes, e o "Sugerir melhorias" fora da Política, acertados na próxima versão de cada um | vigente | — |
+| [DEC-216](#dec-216) | Termos e Política: o Resend com a agenda e os pacientes, e o "Sugerir melhorias" fora da Política, acertados na próxima versão de cada um | vigente (aplicada pela DEC-219) | — |
 | [DEC-217](#dec-217) | Os testes do painel no Safari, no GitHub, com o limite de 45 minutos (como o Chrome) | vigente | — |
-| [DEC-218](#dec-218) | Política e Termos: a seção 3.1 da Política sem o "Sugerir melhorias" e o Anexo I, 3.1, dos Termos sem a "isenção da Taxa de Implantação", acertados na próxima versão de cada um | vigente | — |
+| [DEC-218](#dec-218) | Política e Termos: a seção 3.1 da Política sem o "Sugerir melhorias" e o Anexo I, 3.1, dos Termos sem a "isenção da Taxa de Implantação", acertados na próxima versão de cada um | vigente (aplicada pela DEC-219) | — |
+| [DEC-219](#dec-219) | Os Termos v9 e a Política v24 (aplicam a DEC-195, a DEC-216, a DEC-218 e o J-50; fecham a #257), a chave `termos_v9` e as versões novas aceitas no painel enquanto a chave não é ligada (`sql/105`) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -4782,7 +4783,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Por quê:** o pente fino da camada 4 achou os dois desencontros entre o texto jurídico e o sistema; nenhum muda o que
   a clínica ou o paciente recebe hoje, e o texto jurídico só muda com versão nova.
 - **Descartado:** mudar o código para terminar às 18h (D-01, B); deixar a Política como está (D-02, B).
-- **Situação:** vigente, a aplicar na próxima versão dos Termos e da Política.
+- **Situação:** vigente; aplicada pela DEC-219 (Termos v9 e Política v24).
 - **Código antigo:** —
 - **Origem:** [pente fino da camada 4](auditorias/2026-11-03-pente-fino-camada-4-textos.md), D-01 e D-02; escolha do
   Jean no PR.
@@ -5452,7 +5453,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   diz), e o texto jurídico só muda com versão nova.
 - **Descartado:** deixar os Termos como estão, porque "e-mails operacionais" já cobriria o envio (D-01, B); deixar a
   Política como está (D-02, B); uma versão nova só por isso.
-- **Situação:** vigente, a aplicar na próxima versão dos Termos e da Política (junto da DEC-195).
+- **Situação:** vigente; aplicada pela DEC-219 (Termos v9 e Política v24).
 - **Código antigo:** —
 - **Origem:** [pente fino da camada 6](auditorias/2026-11-18-pente-fino-camada-6-servicos.md), D-01 e D-02; escolha do
   Jean (opção A nas duas).
@@ -5493,11 +5494,51 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   clínica, o paciente ou o contato da prospecção recebe hoje, e o texto jurídico só muda com versão nova.
 - **Descartado:** deixar a seção 3.1 como está (D-01, B); deixar o Anexo I, 3.1, como está (D-02, B); uma versão nova
   só por isso.
-- **Situação:** vigente, a aplicar na próxima versão da Política e dos Termos (junto da DEC-195 e da DEC-216).
+- **Situação:** vigente; aplicada pela DEC-219 (Termos v9 e Política v24).
 - **Código antigo:** —
 - **Origem:** [pente fino da camada 7](auditorias/2026-11-18-pente-fino-camada-7-documentos.md), D-01 e D-02; escolha do
   Jean (opção A nas duas).
 - **Mapa:** [marketing](mapa/marketing.md), [planos](mapa/planos.md)
+
+### DEC-219
+**Os Termos v9 e a Política v24, a chave `termos_v9` e as versões novas aceitas no painel enquanto a chave não é ligada**
+- **Data:** 19/11/2026.
+- **Decisão:**
+  - **Termos v9** (`termos/2026-11-v9.html` no `rxsync`), com o texto das decisões que esperavam a próxima versão:
+    - a cláusula 4.11, "Escopo": durante o Teste, os recursos do Plano Gestão Inteligente, qualquer que seja o plano
+      escolhido, exceto os exclusivos do Enterprise, e o aviso por e-mail do que o plano escolhido não inclui (o texto do
+      J-50, item 1, da #167; a regra da DEC-166, que o site já dizia; fecha a #257);
+    - a cláusula 10.5 e o Anexo I dizem o horário de cada mensagem no lugar de "horário comercial": lembretes e pesquisa
+      de satisfação das 8h às 20h, retomada das 9h às 20h, aviso de vaga da lista de espera das 8h às 19h e
+      relacionamento em dias úteis, das 9h às 18h, no fuso do Cliente, como o código faz (workflows 10, 11 e 14; DEC-195);
+    - o Anexo I, item 3.1, sem "a perda da isenção da Taxa de Implantação na modalidade Anual" (DEC-218);
+    - o Anexo II, item 9: o Resend envia, a pedido, também a agenda e os pacientes, no fim do contrato ou com o contrato
+      congelado (DEC-216);
+    - "Painel de Configuração" continua o nome nos Termos e na Política (decisão 2 do pente fino do rebranding de
+      26/10/2026, respondida no #283).
+  - **Política v24** (`privacidade.html`): saem o último parágrafo da seção 3.1 e a análise das conversas da prospecção
+    na seção 6 (DEC-216 e DEC-218); sai "a mensageria interna" da seção 7 (DEC-195); a linha "Cadastro, contratação,
+    aceite e cobrança" da seção 8 passa a dizer os 5 anos contados do fim do contrato ou do encerramento do teste e o que
+    fica depois deles (o texto do J-50, item 2; a regra da DEC-168).
+  - **Para quem já é cliente**, como a v7 e a v8: a v9 vale nas contratações novas desde a publicação; para quem já é
+    cliente, 30 dias depois de o Jean ligar a chave `termos_v9` na Central (nível 3, "Termos v9"), no dia em que mandar o
+    e-mail de aviso às clínicas (o texto vai no PR). O e-mail serve também de aviso da Política v24; o e-mail da Política
+    v18 (J-35) deixa de existir.
+  - **Conserto, com prova** (`sql/105`, teste `scripts/cenarios/04_termos_v9_teste.sql`): enquanto a chave de uma
+    versão nova não é ligada, a clínica que contratou nessa versão (a v8 desde 01/11/2026 e a v9 desde hoje) não
+    conseguia criar a senha do painel (a versão que a página manda não estava entre as aceitas) e, passada a data de
+    vigência da versão de quem já é cliente, ganhava o aceite tácito de uma versão mais velha que a que aceitou. Agora a
+    `rx_termos_vigente` diz também as versões mais novas que já valem nos contratos (`novas`), elas entram nas aceitas, e
+    a `rx_painel_termos` não deixa pendente quem aceitou uma delas.
+  - A chave `termos_v9` liga pela `rx_central_termos_v9` (o workflow 04 manda para ela o "ligar_chave" da `termos_v9`).
+- **Por quê:** decisão do Jean no #283 (D-01 = A, 19/11/2026): fazer agora a versão nova, em vez de esperar outro motivo,
+  porque o site e os Termos se contradiziam (#257) e três decisões e o J-50 esperavam por ela.
+- **Descartado:** esperar outro motivo para a versão nova (D-01, B); trocar "Painel de Configuração" por "painel da
+  clínica"; mandar à parte o e-mail da Política v18.
+- **Situação:** vigente. Aplica a DEC-195, a DEC-216 e a DEC-218 (que deixam de esperar a "próxima versão").
+- **Código antigo:** —
+- **Origem:** #283 (plano de zerar, `docs/planos/2026-11-18-zerar.md`, B-01); #257; #167 (J-50).
+- **Mapa:** [site](mapa/site.md), [painel](mapa/painel.md), [central](mapa/central.md), [funcionalidades](mapa/funcionalidades.md)
 
 ---
 

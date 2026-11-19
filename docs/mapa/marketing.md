@@ -364,9 +364,9 @@ e depois o sinal de vida só no banco (a página mostra desde o `rxsync` #48, DE
     registro da Central (`prosp_simulacao`).
 19. **A trava de preço é por palavras** ("R$ …" e "… reais"). Valor escrito de outro jeito ("duzentos") passa; na
     dúvida, a resposta com um número em reais que não é preço oficial é barrada e vai para o Jean.
-20. **"Sugerir melhorias" saiu** (DEC-211, `sql/095`): a chave `prosp_politica_sugestoes` nunca foi ligada. A Política v23
-    (seção 3.1, último parágrafo) ainda diz que a RXSync "pode pedir" a análise das conversas: a frase fica sem uso, não
-    errada; a DEC-216 tira da próxima versão a linha da seção 6, e a da seção 3.1 sai na mesma versão (DEC-218).
+20. **"Sugerir melhorias" saiu** (DEC-211, `sql/095`): a chave `prosp_politica_sugestoes` nunca foi ligada. Desde a
+    Política v24 (DEC-219, que aplica a DEC-216 e a DEC-218), a seção 3.1 e a seção 6 não falam mais da análise das
+    conversas.
 
 20a. **O que saiu da tela e ficou no banco** (DEC-211): o teste A/B (o sorteio continua na `rx_prosp_lote` quando um
     conjunto antigo tem duas mensagens; a tela mostra as duas só para leitura), os relatórios detalhados, "Anotar", Custos

@@ -153,7 +153,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  F[contratar.html<br/>etapa 3] -->|mostra preenchido| T[termos/2026-11-v8.html]
+  F[contratar.html<br/>etapa 3] -->|mostra preenchido| T[termos/2026-11-v9.html]
   F -->|aceite| W20[20]
   W20 --> CAD[(cadastro: versao_termos,<br/>data_aceite, ip_aceite,<br/>aceite_dpa, _aceite_termos)]
   W20 --> MAIL[Comprovante com o link<br/>da versão aceita]
@@ -162,8 +162,8 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| `contratar.html` | `termos/2026-11-v8.html` | Os termos vigentes (v8 desde 01/11/2026, DEC-182; antes, a v7, DEC-150) aparecem preenchidos com os dados digitados. |
-| `contratar.html` | 20 | `versao_termos = '2026-11-v8'`, `aceite_dpa = 'SIM'`, `_aceite_termos`; o 20 grava a versão pela regra do contrato novo (`rx_termos_vigente`, DEC-150), a data (horário de Brasília) e o IP do cabeçalho. |
+| `contratar.html` | `termos/2026-11-v9.html` | Os termos vigentes (v9 desde 19/11/2026, DEC-219; antes, a v8, DEC-182, e a v7, DEC-150) aparecem preenchidos com os dados digitados. |
+| `contratar.html` | 20 | `versao_termos = '2026-11-v9'`, `aceite_dpa = 'SIM'`, `_aceite_termos`; o 20 grava a versão pela regra do contrato novo (`rx_termos_vigente`, DEC-150), a data (horário de Brasília) e o IP do cabeçalho. |
 | 20 | Clínica | E-mail-comprovante com o link da versão aceita. |
 | `onboarding.html` | 22 | Aprovação do conteúdo pelo responsável técnico (nome e conselho), com data e hora (cláusula 9.2). |
 

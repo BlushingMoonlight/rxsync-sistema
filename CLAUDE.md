@@ -18,7 +18,7 @@ modelo de PR). DEC-192.
   - nos textos, cite workflows pelo número ("o workflow 30").
 - Renomear nó exige atualizar as ligações e todas as referências `$('Nome')`. O `verificar.mjs` acusa referência quebrada.
 - `n8n/`: formato da cópia (`id`, `name`, `active`, `nodes`, `connections`, `settings`). Mantenha o `id`. Nunca troque credenciais sem pedido.
-- `sql/`: próximo número livre (`NNN_assunto.sql`; olhe a pasta: em 18/11/2026, o 105). Um arquivo aplicado nunca é editado; para corrigir, crie outro. Sem `BEGIN/COMMIT` (o arquivo inteiro já roda numa transação). Evite `CREATE INDEX CONCURRENTLY`. Do `sql/054` em diante, os dois primeiros comandos são `SET LOCAL lock_timeout = '5s';` e `SET LOCAL statement_timeout = '60s';` (até 5 minutos): o arquivo falha rápido em vez de travar a agenda ou o cadastro (DEC-122; o `verificar.mjs` confere).
+- `sql/`: próximo número livre (`NNN_assunto.sql`; olhe a pasta: em 19/11/2026, o 106). Um arquivo aplicado nunca é editado; para corrigir, crie outro. Sem `BEGIN/COMMIT` (o arquivo inteiro já roda numa transação). Evite `CREATE INDEX CONCURRENTLY`. Do `sql/054` em diante, os dois primeiros comandos são `SET LOCAL lock_timeout = '5s';` e `SET LOCAL statement_timeout = '60s';` (até 5 minutos): o arquivo falha rápido em vez de travar a agenda ou o cadastro (DEC-122; o `verificar.mjs` confere).
 - `sql/historico/`: estrutura do banco até a criação do repositório, idêntica à produção (conferido em 08/10/2026). Ordem e origem de cada tabela no `LEIA-ME.md`. Novos arquivos `sql/` seguem o mesmo modelo: cabeçalho (o que é, quem usa, pode rodar de novo), `IF NOT EXISTS` e um comentário por coluna.
 - Banco (Postgres): 103 tabelas da RXSync (contadas em 14/11/2026 no banco-modelo dos cenários, com todos os `sql/`) e as temporárias da demonstração do Dr. André, `demo_*` (sql/025, workflow 42). O projeto do Dr. André não muda mais (DEC-153): nada no workflow 42, nas `demo_*`, na `demo/drandrepontes/` do site nem no `rxsync-enterprise-evoluir`, que vai ser arquivado (#267); a API Enterprise (26 a 28) continua normal. A lista completa, com quem lê e quem grava cada uma, está em `docs/mapa/banco.md` (seção 8).
   - clínica e site: `cadastro` (antes a planilha), `faq`, `nichos`, `uso_mensagens`, `documentos_recebidos`, `mini_teste`, `avisos_internos_dia`, `conversas_envios` (o envio das conversas no fim do contrato, sql/059, DEC-131), `atendimento_chamados` ("Precisam de você" em Hoje: pedido de pessoa e urgência, 30 dias, sql/067, DEC-171);
@@ -45,13 +45,14 @@ modelo de PR). DEC-192.
 - Antes de abrir o PR: `node scripts/verificar.mjs`.
 - O site fica em `BlushingMoonlight/rxsync` (GitHub Pages).
 
-## Onde paramos (em 18/11/2026)
+## Onde paramos (em 19/11/2026)
 
 - DEC-205 e DEC-206: excluir, congelar, renovar e reativar a clínica pela fila do Asaas.
 - DEC-207 a DEC-209: os lugares das assistentes são gerados; caminhos conferidos; o assistente de gestão muda ajuste só por proposta confirmada.
 - DEC-210 e DEC-211: GEO (robots e lastmod, sem llms.txt); prospecção mais simples (campanha em 5 passos, sem "Sugerir melhorias" nem Buscas).
 - DEC-212 a DEC-214: saem o link `?t=` e o painel antigo (sql/100 e sql/101) e as demonstrações por link (sql/102, workflow 43); Política v23.
-- Pente fino concluído em 18/11/2026 (`docs/pente-fino/LEIA-ME.md`, relatórios em `docs/auditorias/`): DEC-215 (sql/103), DEC-216 e DEC-218 (para a próxima versão da Política e dos Termos, junto da DEC-195), DEC-217; o sql/104 tirou as funções sem uso.
-- Fila: #265; #267 esperando o Dr. André; #220 e #223, do Reservio.
-- Tarefas do Jean: o Asaas (#66), o Bing, os testes no iPad da #168 e a lista de conferência da camada 6 do pente fino.
+- Pente fino concluído em 18/11/2026 (`docs/pente-fino/LEIA-ME.md`, relatórios em `docs/auditorias/`): DEC-215 (sql/103), DEC-216 a DEC-218; o sql/104 tirou as funções sem uso.
+- Plano de zerar (`docs/planos/2026-11-18-zerar.md`, #283): duas trilhas, a do Jean (#167) e a do Claude (#89). DEC-219: Termos v9 e Política v24 (aplicam a DEC-195, a DEC-216 e a DEC-218), a chave `termos_v9` e as versões novas aceitas no painel (sql/105).
+- Fila do Claude: a etapa 6 do plano (#94), a 7, o levantamento da #265, os rótulos do mapa; a #223 depois da #220; #267 esperando o Dr. André.
+- Tarefas do Jean (#167): a parte P da #168 (#220), os passos 1 a 5 do Asaas (#66), ligar a `termos_v9` e mandar o e-mail de 30 dias, os testes da #168 e a lista da camada 6.
 - A fonte de verdade é a #89 (índice) e a #167 (tarefas do Jean); se este trecho divergir delas, valem elas.
