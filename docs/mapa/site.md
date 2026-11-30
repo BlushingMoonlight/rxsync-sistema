@@ -472,4 +472,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-213](../decisoes.md#dec-213) · O painel antigo sai por inteiro (a página de passagem, o aviso do `?t=` e as assinaturas antigas das funções)
 - [DEC-214](../decisoes.md#dec-214) · As demonstrações por link saem do sistema inteiro: `demo/clinica/`, o workflow 43 e a Política v23
 - [DEC-219](../decisoes.md#dec-219) · Termos v9 e Política v24 (aplicam a DEC-195, a DEC-216 e a DEC-218); a chave `termos_v9` (`sql/105`); quem contratou numa versão mais nova que a de quem já é cliente segue nela
-- [DEC-221](../decisoes.md#dec-221) · O projeto do Dr. André saiu por inteiro em 30/11/2026 (a `demo/drandrepontes/`, o workflow 42, as `demo_*` e a Política v25); o plano Enterprise e a API ficam
+- [DEC-221](../decisoes.md#dec-221) · O projeto do Dr. André sai por inteiro (a `demo/drandrepontes/`, o workflow 42, as `demo_*` e a Política v25); o plano Enterprise e a API ficam

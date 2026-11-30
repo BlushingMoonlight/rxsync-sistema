@@ -183,7 +183,7 @@ Fornecedores comuns a várias operações:
   questionário, perguntas digitadas nos chats.
 - **Finalidade:** acompanhar o uso da proposta. Descrito na Política da v18 à v24 (seções 3, 8 e 9; #99 fechada).
 - **Base legal:** a analisar.
-- **Onde fica:** tabelas `demo_*` no banco de produção (`sql/025`; o workflow 42, que gravava, e as próprias tabelas saíram em 30/11/2026, DEC-221).
+- **Onde ficava:** tabelas `demo_*` no banco de produção (`sql/025`; o workflow 42, que gravava, e as próprias tabelas saíram em 30/11/2026, DEC-221).
 - **Prazo:** 90 dias depois do último uso de cada aparelho, com o IP só resumido (`demo_limpar`, `demo_ip_resumo`, `sql/059`, DEC-134).
 - **Compartilhamento:** nenhum.
 - **Fora do Brasil:** não (conferido em 22/10/2026, #105).
