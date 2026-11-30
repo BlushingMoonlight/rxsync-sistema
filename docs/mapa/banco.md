@@ -234,6 +234,10 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 
 ## 8. Todas as tabelas
 
+As 5 tabelas temporárias da demonstração do Dr. André (`demo_config`, `demo_dispositivos`, `demo_escopo`, `demo_eventos` e
+`demo_respostas`, do `sql/025`) e as 8 funções `demo_*` saíram no `sql/107` (DEC-221, #267), sem exportar os dados. Ficam as 103
+tabelas abaixo, todas da RXSync.
+
 | Tabela | O que guarda | Criada em | Grava | Lê | Apagada |
 |---|---|---|---|---|---|
 | `cadastro` | Uma linha por clínica: contrato, etapa, configuração da assistente e cobrança; desde o `sql/073`, a origem do clique no site (`origem_clique`, S15); desde o `sql/086`, a origem da campanha (`origem_campanha`, DEC-190) | historico/11 (+ 005, 006, 008, 009, 010, 017, 020, 073, 086) | 20 a 25, 30, 31 | quase todos os workflows | a linha nunca sai (menos a da clínica de teste excluída pela Central, que o 31 tira depois do "apagar_dados", `sql/086`): no fim fica com `status = 'Dados apagados'` e os dados de operação limpos (25 e 31); **5 anos depois do fim, os dados pessoais saem** (03, `rx_cadastro_cinco_anos`, `sql/065`, DEC-168) e ficam o código, as datas, o plano e o aceite |
@@ -367,7 +371,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | `rx_painel_acao_nivel` (cópia do 081) | `push_chave`, `push_inscrever`, `push_sair` e `push_resumo`, para todos | 082 | 24, 29 |
 | `rx_faq_painel`, `rx_faq_salvar` e `rx_painel_acao_nivel` (cópia do 075) | As perguntas frequentes pelo painel (S2): ler as da clínica (marcador `onb-<clínica>-`) e contar as antigas; gravar a lista inteira com os limites (20; 200 e 800 letras), pela `rx_tabela_atualizar` e a `rx_tabela_inserir`; as ações `faq_listar` e `faq_salvar` para todos | 076 | 24 |
 | `rx_agenda_cancelamento_desfazer`, `rx_painel_acao_nivel` (cópia do 060) | Desfazer o cancelamento de uma consulta: só da clínica, sem bloqueio nem Reservio, no futuro, com o horário livre e sem a vaga oferecida; lembretes e pagamento como estavam (S13, DEC-170); as ações `agenda_visto_desfazer` e `agenda_cancelar_desfazer` para todos | 066 | 24 |
-| `rx_chamado_registrar`, `rx_chamados_painel`, `rx_chamado_resolver`, `rx_painel_acao_nivel` e `rx_limpeza_prazos` (cópias) | "Precisam de você" (S3, DEC-171): gravar ou atualizar o chamado aberto da conversa (nunca dá erro), listar os abertos das últimas 48 horas e resolver; as ações `agenda_chamados` e `agenda_chamado_resolver` para todos; os chamados na limpeza do dia | 067 | 10, 24, 03 |
+| `rx_chamado_registrar`, `rx_chamados_painel`, `rx_chamado_resolver`, `rx_painel_acao_nivel` e `rx_limpeza_prazos` (cópias; a versão valendo da `rx_limpeza_prazos` é a do `sql/107`, sem a `demo_limpar`) | "Precisam de você" (S3, DEC-171): gravar ou atualizar o chamado aberto da conversa (nunca dá erro), listar os abertos das últimas 48 horas e resolver; as ações `agenda_chamados` e `agenda_chamado_resolver` para todos; os chamados na limpeza do dia | 067 | 10, 24, 03 |
 | `rx_chamado_respondido`, `rx_pausa_minutos` e `rx_chamados_painel` (cópia) | "Precisam de você" (P4 da #203): fechar o chamado aberto da conversa quando a equipe responde o paciente (nunca dá erro); a pausa do `pausa_humano_horas` em minutos, com a mesma conta do 10; `volta_em`, a hora em que a assistente volta a responder | 074 | 10, 24 |
 | `rx_teste_novo`, `rx_teste_libera`, `rx_recursos` (cópia do 046), `rx_teste_numeros`, `rx_teste_nao_inclui`, `rx_teste_jornada`, `rx_teste_jornada_marcar` | O teste grátis novo (aceito depois do `sql/068`, data em `estado_workflows` `teste_gestao`/`desde`) libera o Gestão; os números e o que já foi mandado na jornada (`25_jornada`, 60 dias); o que o Essencial não inclui (DEC-166) | 068 | 25 e quem lê a `rx_recursos` |
 | `rx_tabela_atualizar` | Atualiza `cadastro`, `faq` ou `nichos` só nas colunas enviadas | 002 | 20, 21, 22, 23, 24, 25, 30, 31; `rx_faq_salvar` (076) |
@@ -538,10 +542,8 @@ Só anotações.
    `rx_cobrar_agora_pode`) ainda aceita o formato antigo `dd/mm/aaaa, hh:mm:ss`.
 8. **`BEGIN`/`COMMIT` no histórico.** O `sql/historico/10_feriados.sql` usa `BEGIN`/`COMMIT`, o que o `CLAUDE.md` pede
    para evitar (a pasta não roda pela publicação, e o `aplicar_sql.mjs` tira essas linhas soltas).
-9. **Só por um projeto Enterprise:** as tabelas `demo_config`, `demo_dispositivos`, `demo_escopo`, `demo_eventos` e
-    `demo_respostas` e as funções `demo_gravar_eventos`, `demo_salvar`, `demo_ler`, `demo_texto`, `demo_codigo` e
-    `demo_usuario` (`sql/025`, workflow 42), e desde o `sql/059` a `demo_ip_resumo` e a `demo_limpar` (o 03 apaga o registro de
-    cada aparelho 90 dias depois do último uso; o IP fica resumido; DEC-134). Não detalhadas.
+9. ~~**Só por um projeto Enterprise:** as tabelas e funções `demo_*`~~ Saíram no `sql/107` (DEC-221, #267), sem
+    exportar os dados; a `rx_limpeza_prazos` não chama mais a `demo_limpar`.
 10. **Funções reescritas pelo `sql/029`.** `rx_modo_medicos` (depois de novo no `sql/047`, com o botão `func_medicos`), `rx_api_chave_criar`, `rx_api_autorizar`,
     `rx_aviso_destino_definir`, `rx_aviso_ligado`, `rx_api_mensagem`, `rx_central`, `rx_central_tela_cliente` e
     `rx_central_limpar` têm a versão valendo no `sql/029`, não no arquivo onde nasceram. Quem for mexer nelas parte do 029.
@@ -629,3 +631,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-215](../decisoes.md#dec-215) · `sql/103`: a `rx_central_clinicas` de novo, com o vencimento do anual à vista até o sugerido
 - [DEC-219](../decisoes.md#dec-219) · Termos v9 e Política v24 (aplicam a DEC-195, a DEC-216 e a DEC-218); a chave `termos_v9` (`sql/105`); quem contratou numa versão mais nova que a de quem já é cliente segue nela
 - [DEC-220](../decisoes.md#dec-220) · "Números que ela não responde" com até 3000 letras (antes, 300): painel, Central (`sql/106`) e workflows 13, 22 e 24; o 10 lê a lista longa (cenários com 200 números)
+- [DEC-221](../decisoes.md#dec-221) · O projeto do Dr. André sai por inteiro: o `sql/107` recria a `rx_limpeza_prazos` sem a `demo_limpar` e apaga as 8 funções e as 5 tabelas `demo_*` (sem CASCADE, com conferência no fim)

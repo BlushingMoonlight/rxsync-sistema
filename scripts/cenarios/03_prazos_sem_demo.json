@@ -1,0 +1,22 @@
+{
+  "_sobre": "Workflow 03 · a limpeza dos prazos depois do sql/107 (DEC-221, #267): as tabelas e funções demo_* saíram e a rx_limpeza_prazos não chama mais a demo_limpar. Esperado: o nó \"Apagar prazos do sistema\" roda sem erro e segue para o próximo; a função devolve as 4 chaves de sempre, sem a \"demo\"; não sobra nenhuma tabela nem função demo_*; o mini teste de 100 dias sai (a função continua apagando). (antes: psql -c \"INSERT INTO mini_teste (telefone, clinica, especialidade, criado_em) VALUES ('5541999990003', 'Clínica Velha', 'cardiologia', now() - interval '100 days')\")",
+  "_espera": [
+    "Apagar prazos do sistema → Ler token do Chatwoot",
+    "\"chaves\":\"cadastro_5_anos,chamados,mini_teste,pacientes_exclusoes\"",
+    "\"demo_tabelas\":\"0\"",
+    "\"demo_funcoes\":\"0\"",
+    "\"mini_teste\":\"0\""
+  ],
+  "_nao_espera": [
+    "Apagar prazos do sistema ✗"
+  ],
+  "_depois_sql": "SELECT (SELECT string_agg(k, ',' ORDER BY k) FROM jsonb_object_keys(rx_limpeza_prazos()) k) AS chaves, (SELECT count(*) FROM pg_class WHERE relname LIKE 'demo\\_%') AS demo_tabelas, (SELECT count(*) FROM pg_proc WHERE proname LIKE 'demo\\_%') AS demo_funcoes, (SELECT count(*) FROM mini_teste) AS mini_teste",
+  "inicio": "Todo dia às 3h13",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "falhar": [
+    "Ler token do Chatwoot"
+  ]
+}
