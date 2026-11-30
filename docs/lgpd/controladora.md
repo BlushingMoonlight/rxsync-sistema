@@ -183,11 +183,11 @@ Fornecedores comuns a várias operações:
   questionário, perguntas digitadas nos chats.
 - **Finalidade:** acompanhar o uso da proposta. Descrito na Política da v18 à v24 (seções 3, 8 e 9; #99 fechada).
 - **Base legal:** a analisar.
-- **Onde fica:** tabelas `demo_*` no banco de produção (`sql/025`, workflow 42).
+- **Onde fica:** tabelas `demo_*` no banco de produção (`sql/025`; o workflow 42, que gravava, saiu no par 2 da #267).
 - **Prazo:** 90 dias depois do último uso de cada aparelho, com o IP só resumido (`demo_limpar`, `demo_ip_resumo`, `sql/059`, DEC-134).
 - **Compartilhamento:** nenhum.
 - **Fora do Brasil:** não (conferido em 22/10/2026, #105).
-- **Medidas:** leitura só com a chave sorteada no banco; webhooks só aceitam a origem do site (DEC-050).
+- **Medidas:** leitura só com a chave sorteada no banco; os webhooks, que só aceitavam a origem do site (DEC-050), saíram com o workflow 42 (DEC-221).
 
 ## C12. Avisos internos da equipe RXSync
 

@@ -63,7 +63,7 @@ Essencial (DEC-102).
 | 1.14 | ~~Demonstração por link~~ | Saiu no `sql/102` (DEC-214): `demo/clinica/`, o workflow 43 e as tabelas `demonstrac*` não existem mais; um link antigo cai na página "não encontrada" | — | — | — | — | DEC-214 |
 | 1.15 | ~~Manual, fluxogramas e tutorial da demonstração~~ | Saiu com a 1.14 (DEC-214) | — | — | — | — | DEC-214 |
 | 1.16 | ~~IA simulada da demonstração~~ | Saiu com a 1.14 (DEC-214) | — | — | — | — | DEC-214 |
-| 1.17 | ~~Demonstração do Dr. André (AG Melhor Versão)~~ | Saindo pela DEC-221 (#267): a `demo/drandrepontes/` saiu do site (par 1); o workflow 42 sai no par 2 e as tabelas e funções `demo_*` no par 3 | — | — | — | ⏳ saindo | DEC-221 · #267 |
+| 1.17 | ~~Demonstração do Dr. André (AG Melhor Versão)~~ | Saindo pela DEC-221 (#267): a `demo/drandrepontes/` saiu do site (par 1) e o workflow 42 do n8n (par 2); as tabelas e funções `demo_*` saem no par 3 | — | — | — | ⏳ saindo | DEC-221 · #267 |
 | 1.18 | Teste da assistente no site (`teste.html`) | Chat com a caixa de teste da clínica, antes ou durante o teste grátis | `teste.html?token=` › Chatwoot › 10 | clínica | todos | ✅ | — |
 | 1.19 | SEO e GEO | Título, descrição, dados estruturados (desde a DEC-210, uma oferta por preço, conferida com o `precos_oficiais.json`), `sitemap.xml` com o `lastmod` conferido, `noindex` nas páginas privadas; o `robots.txt` com os buscadores, as buscas dos assistentes de IA e os robôs de treino pelo nome (Bytespider barrado) e as páginas de uso fora; as Dúvidas com "O que é a RXSync?", "Para quem é?", "Quanto custa?" e "Como funciona?"; sem `llms.txt`. O Bing, as 8 perguntas do mês e o canal "IA" do Analytics: `docs/geo.md` | `index.html`, `sitemap.xml`, `robots.txt` | buscadores e assistentes de IA | — | 🟡 (a meta do Search Console está comentada) | DEC-117, DEC-210 · #167 (J-25) |
 | 1.20 | Fontes e bibliotecas no próprio site | Figtree, Inter, Tailwind gerado, Lucide; nada de CDN | `assets/fontes`, `assets/vendor` | — | — | ✅ | DEC-117 · (#93 fechada) |
@@ -385,7 +385,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 
 ### 7. Backend (n8n, banco e publicação)
 
-**Workflows por área** (33 no n8n: 32 da RXSync, com o 06, e o 42 do projeto Enterprise; o 43 saiu na DEC-214; ligados, conferido no arquivo `active`)
+**Workflows por área** (32 no n8n, todos da RXSync, com o 06; o 43 saiu na DEC-214 e o 42 na DEC-221; ligados, conferido no arquivo `active`)
 
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
@@ -566,7 +566,6 @@ flowchart LR
 | C-46 | 52, 53 | OpenAI | API | "OpenAI account" | 🟧 conversa do lead (sem telefone, e-mail e código desde o `sql/058`) | pendente; tenta na próxima rodada (classificação: até 3 vezes) |
 | C-47 | Sistema Enterprise | 26 | `/api` | Bearer `rx_…` (SHA-256 no banco) + plano + limites | 🟥 pacientes e consultas | 401/403/429 |
 | C-48 | 27 | Sistema Enterprise | endereço `https` da clínica | HMAC-SHA256 | 🟥 código do paciente, motivo, mensagem da equipe | 6 novas tentativas; Alertas |
-| C-49 | Demo do Dr. André (sai no par 2 da #267, DEC-221; a página que chamava já saiu) | 42 | `/demo-log`, `/demo-salvar`, `/demo-log-ver` | origem; o "ver" pede `x-demo-chave` | 🟧 uso do Dr. André (IP resumido) | ok = false nos limites (DEC-135) |
 
 **Rotinas (sem endereço):** 03 às 3h13; 53 às 3h40 e a cada 15 min; 31 às 8h10 e a cada 15 min; 05 às 23h50 e a cada
 10 min; 25 de hora em hora; 11, 14, 21 e 23 (vigia) a cada 10 min; 23 (go-live) a cada 5 min; 12 a cada 2 min; 13, 30,

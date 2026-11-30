@@ -66,9 +66,7 @@ Jean ter o código, e as fontes (Figtree e Inter) servidas do próprio site, sem
 |---|---|---|---|---|---|---|
 | 40 | Site - Mini teste | webhooks `POST /mini-teste-iniciar` e `POST /mini-teste-mensagem` (`index.html`) | `mini_teste`, `avisos_internos_dia` | `mini_teste`, `avisos_internos_dia` | 02 | OpenAI |
 | 41 | Site - E-mail e formulário | webhooks `POST /email-recebido` (Resend), `POST /formulario-site` (`index.html`) e `POST /formulario-avx` (site da AVX, DEC-128) | `config_segredos` (pela função da assinatura) | `pedidos_demonstracao` (`rx_central_pedido_gravar`) | 02 | Resend |
-| 42 | Site - Datalog da demo | — | — | — | — | — |
-
-O 42 existia só pela demonstração do Dr. André, cuja página saiu do site (DEC-221); o arquivo sai no par 2 da #267 (ver Pontos de atenção).
+O 42 (Site - Datalog da demo) existia só pela demonstração do Dr. André e saiu com ela (DEC-221, #267).
 
 ## 40: mini teste da assistente
 
@@ -391,8 +389,8 @@ tratamento do `ok: false` do registro dela, o Chart.js no próprio site e os tex
 saíram dela.
 
 1. **O projeto do Dr. André sai (DEC-221, #267).** Saíram as 14 páginas da `demo/drandrepontes/` e o teste
-   `demo_registro.mjs` (par 1). Falta: o workflow **42 - Site - Datalog da demo** (webhooks `/demo-log`, `/demo-salvar` e
-   `/demo-log-ver`; par 2) e as tabelas e funções `demo_*` (`sql/025` e `sql/059`; par 3). Até o par 3, o 03 continua
+   `demo_registro.mjs` (par 1) e o workflow **42 - Site - Datalog da demo**, com os webhooks `/demo-log`, `/demo-salvar` e
+   `/demo-log-ver` e os 2 cenários `42_*` (par 2). Falta: as tabelas e funções `demo_*` (`sql/025` e `sql/059`; par 3). Até o par 3, o 03 continua
    apagando o registro de cada aparelho 90 dias depois do último uso (`demo_limpar`).
 2. **`/email-recebido` fica em modo observar** (DEC-138; a recusa, o J-40, foi abandonada pelo Jean em 26/10/2026,
    DEC-160). O 41 confere a assinatura do Resend no banco (`rx_resend_assinatura`), conta e segue; ele confia no que
