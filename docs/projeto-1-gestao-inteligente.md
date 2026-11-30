@@ -6,7 +6,7 @@ O atendimento por IA no WhatsApp que a RXSync já oferece, com os upgrades do pl
 
 **R$ 999 de implantação · R$ 599 por mês.** A IA de atendimento está **incluída** na mensalidade.
 
-Este arquivo é a fonte da verdade do Projeto 1. Os Projetos 2 e 3 (Enterprise da AG Melhor Versão, do Dr. André) estão no repositório `rxsync-enterprise-evoluir`, em `docs/escopo.md`. A numeração dos itens é a mesma nos dois.
+Este arquivo é a fonte da verdade do Projeto 1 e, desde a DEC-221, da numeração dos itens: os números até o 211 já foram usados (aqui ou nos Projetos 2 e 3, que saíram com o projeto do Dr. André) e nunca são reaproveitados. **Próximo número livre: 212.**
 
 ## Regras de construção
 
@@ -87,7 +87,7 @@ Limite diário de envios e opção de o paciente sair da lista, para não arrisc
 
 ## Lote 7 — Cadastro de pacientes
 
-Aba **Pacientes** no painel, para a clínica ver, organizar e trazer os pacientes de outro sistema. A numeração continua a do Enterprise (`rxsync-enterprise-evoluir`, `docs/escopo.md`): o próximo número livre era 210.
+Aba **Pacientes** no painel, para a clínica ver, organizar e trazer os pacientes de outro sistema. A numeração continua a mesma dos Projetos 2 e 3 (que saíram pela DEC-221): o próximo número livre era 210.
 
 - **210 · Cadastro de pacientes no painel** 🔒 — Aba própria, sempre disponível no Gestão Inteligente (no Essencial, só a vitrine do plano). Busca por nome (sem acento), telefone ou código P-, lista paginada, ficha com e-mail, nascimento, observação administrativa curta (nunca conteúdo clínico) e as consultas futuras e passadas. Criar, editar (as consultas futuras passam a usar o nome e o telefone novos), juntar duplicados (o código antigo continua levando ao que ficou), marcar "não contatar" e excluir a pedido do paciente (as consultas passadas ficam anonimizadas e fica um registro só com o código, a data e a origem). *Status:* no ar (servidor no sql/026 e no workflow 24; tela no site). O assistente de gestão consulta o cadastro com a ferramenta `ver_paciente` (workflow 13, só leitura).
 - **211 · Importação de pacientes** — Planilha CSV enviada pelo painel, com prévia antes de gravar (novos, já cadastrados, com erro) e sem duplicar; dá para desfazer em até 7 dias. Paciente importado não recebe aviso de retorno, convite para voltar nem convite do Google enquanto não conversar com a clínica no WhatsApp (vale para todos os pacientes: só recebe essas mensagens quem já conversou). *Status:* importação por planilha no ar (Pacientes › Importar e Importações; o arquivo é lido no aparelho e só nome, telefone, e-mail, nascimento e observação são enviados). Fica para depois: trazer os clientes direto da API do Reservio, que não tem lista de clientes (eles só aparecem dentro das consultas; quem nunca teve consulta lá precisa vir pela planilha).

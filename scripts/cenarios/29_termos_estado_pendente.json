@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 29 (sql/050, DEC-113): o painel pergunta se a clínica já aceitou os Termos vigentes. A CLI-PNL-A não tem aceite da v6. Esperado: pendente, com a versão, o link e a data em que passa a valer. (antes: psql -f scripts/cenarios/29_painel_dados.sql)",
+  "_sobre": "Workflow 29 (sql/050, DEC-113): o painel pergunta se a clínica já aceitou os Termos vigentes. A CLI-PNL-A não tem aceite da v6. Desde 20/11/2026 (o fim do prazo da v6 para quem já é cliente), o primeiro uso grava o aceite tácito: não fica pendente. O pedido com o link e a data, antes do prazo, é conferido com data relativa no 29_termos_dia10_pede_v7. (antes: psql -f scripts/cenarios/29_painel_dados.sql)",
   "inicio": "Webhook",
   "itens": [
     {
@@ -35,10 +35,10 @@
   },
   "_espera": [
     "\"ok\":true",
-    "\"pendente\":true",
+    "\"pendente\":false",
+    "\"tacito\":true",
     "\"versao\":\"2026-10-v6\"",
-    "termos/2026-10-v6.html",
-    "20 de novembro de 2026"
+    "[{\"aceites\":\"1\"}]"
   ],
-  "_depois_sql": "SELECT count(*) AS aceites FROM aceites_documentos WHERE cliente_id = 'CLI-PNL-A'"
+  "_depois_sql": "SELECT count(*) AS aceites FROM aceites_documentos WHERE cliente_id = 'CLI-PNL-A' AND versao = '2026-10-v6' AND contexto = 'uso_apos_vigencia'"
 }

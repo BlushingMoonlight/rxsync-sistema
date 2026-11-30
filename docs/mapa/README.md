@@ -66,20 +66,19 @@ flowchart LR
     WF[n8n/ · sql/ · docs/ · Issues]
   end
   subgraph SITE[rxsync · público]
-    PG[páginas · termos/ · demo/]
+    PG[páginas · termos/ · guias/]
   end
   SIS -->|Action Publicar: SQL pelo workflow 00| BD[(Postgres)]
   SIS -->|Action Publicar: workflows| N8N{{n8n}}
   N8N -->|Action Cópia diária, 6h| SIS
   SITE -->|GitHub Pages| WEB[rxsync.com.br]
   WEB -->|webhooks| N8N
-  ENT[rxsync-enterprise-evoluir · privado] -.->|a pasta demo/ do site é dele| SITE
 ```
 
 - **`rxsync-sistema`:** um Merge que muda `n8n/` ou `sql/` publica sozinho (Action "Publicar no banco e no n8n").
   Documentos (`docs/`, `.github/`) não publicam nada.
 - **`rxsync`:** um Merge atualiza o site em 1 ou 2 minutos (GitHub Pages).
-- **`rxsync-enterprise-evoluir`:** projeto Enterprise; os arquivos dele ficam fora deste mapa.
+- **`rxsync-enterprise-evoluir`:** o repositório do projeto do Dr. André; é apagado (DEC-221).
 - **`avxautomacao`:** site de outra empresa (AVX), no mesmo padrão do `rxsync` desde a DEC-128. Só o formulário de
   contato passa por aqui (workflow 41, categoria `avx` do 02, sem banco nem Central; ver [site](site.md)).
 
@@ -111,7 +110,7 @@ flowchart LR
 | Workflows no n8n | 33 | 32 da RXSync (00 a 06, 10 a 14, 20 a 29, 30 a 32, 40, 41 e 50 a 54) e 1 que existe só por um projeto Enterprise (o 42; ver Pontos de atenção). |
 | Tabelas no Postgres | 108 | 103 da RXSync (lista no `CLAUDE.md` e no [banco](banco.md), seção 8) e 5 temporárias de um projeto Enterprise (`demo_*`). Contadas no banco-modelo dos cenários com todos os `sql/` até o `sql/102`. |
 | Funções no Postgres | 441 | Contadas no banco-modelo dos cenários com o `sql/106` (fora as 36 do `pgcrypto`): 433 da RXSync e 8 `demo_*` do projeto Enterprise; 14 gatilhos; as sem uso saíram no `sql/104` (pente fino da camada 8), menos as do app autenticador que a entrada da Central ainda chama (marcadas no [banco](banco.md)). Lista das principais no [banco](banco.md), seção 9. |
-| Páginas do site | 27 | 11 páginas (`index`, `contratar`, `teste`, `onboarding`, `conectar`, `painel/` (o painel da clínica, DEC-156), `conta-excluir`, `central/` (Central RXSync), `privacidade`, `painel-da-clinica/` e `assistente-whatsapp-clinica/` (a página do anúncio)), a `404.html`, as 8 versões de `termos/` (v1 a v8; a v8 publicada em 01/11/2026) e os guias (`guias/` e 6 guias, DEC-172). Mais a pasta `demo/`, com a demonstração de um projeto Enterprise, e o arquivo de verificação do Google Search Console. A página do painel antigo saiu (DEC-213) e a demonstração por link também (DEC-214). Tudo no visual do Âncora (DEC-156). |
+| Páginas do site | 27 | 11 páginas (`index`, `contratar`, `teste`, `onboarding`, `conectar`, `painel/` (o painel da clínica, DEC-156), `conta-excluir`, `central/` (Central RXSync), `privacidade`, `painel-da-clinica/` e `assistente-whatsapp-clinica/` (a página do anúncio)), a `404.html`, as 8 versões de `termos/` (v1 a v8; a v8 publicada em 01/11/2026) e os guias (`guias/` e 6 guias, DEC-172). Mais o arquivo de verificação do Google Search Console. A página do painel antigo saiu (DEC-213), a demonstração por link também (DEC-214) e a pasta `demo/`, com a demonstração do Dr. André, também (DEC-221). Tudo no visual do Âncora (DEC-156). |
 | Serviços externos | 12 | Evolution API, Chatwoot, OpenAI, Resend, Asaas (RXSync e o das clínicas), Reservio, GitHub, Google Analytics, BrasilAPI, SerpAPI, sslip.io (nome do n8n) e Hostinger (servidores). O Telegram saiu na DEC-184. Detalhe em [funcionalidades](funcionalidades.md#9-integrações-externas). |
 
 ## Pontos de atenção
@@ -123,11 +122,11 @@ Só anotações; nada foi corrigido.
 1. **Itens que existem só por um projeto Enterprise** (não detalhados no mapa): o workflow **42 - Site - Datalog da demo**;
    as tabelas `demo_config`, `demo_dispositivos`, `demo_escopo`, `demo_eventos` e `demo_respostas`; as 8 funções
    `demo_gravar_eventos`, `demo_salvar`, `demo_ler`, `demo_texto`, `demo_codigo`, `demo_usuario` (`sql/025`), `demo_ip_resumo` e
-   `demo_limpar` (`sql/059`); e as páginas da pasta `demo/` do site. A remoção espera a decisão do Dr. André (#267). O próprio `sql/025` diz que são temporários e como removê-los.
+   `demo_limpar` (`sql/059`). Saem pela DEC-221 (#267): as páginas da pasta `demo/` do site já saíram (par 1); o 42 sai no par 2 e as tabelas e funções, num SQL novo, no par 3.
 2. **Plano Enterprise da RXSync × projeto Enterprise.** Os workflows 26, 27 e 28 (API, avisos de eventos e envio de
    mensagens) e as tabelas `api_*`, `avisos_*` e `clinica_ultimo_envio` são do **plano** Enterprise da RXSync (Projeto 1,
-   itens 31 a 36) e estão mapeados por completo. Hoje, segundo o `docs/api.md`, o único sistema que usa essa API é o
-   painel de um projeto Enterprise.
+   itens 31 a 36) e estão mapeados por completo. Hoje nenhum sistema usa essa API (o painel do Projeto 2 saiu
+   com o projeto do Dr. André, DEC-221); ela fica, porque é do plano.
 3. **O Asaas ainda está no sandbox** (DEC-185, adiada). O endereço vem da `central_config.asaas_ambiente` pela `rx_asaas_api()`
    (`sql/062`), lida em 6 nós (24 "Achar pelo token", 25 "Classificar", 30 "Quem cobrar" e "Entender evento", 31 "Config" e
    "Montar pedido (Asaas)"); a credencial "Asaas Sandbox" está em 25 nós (24: 4, 25: 3, 30: 9, 31: 9). O passo a passo do dia
