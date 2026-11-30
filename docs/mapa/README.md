@@ -78,7 +78,6 @@ flowchart LR
 - **`rxsync-sistema`:** um Merge que muda `n8n/` ou `sql/` publica sozinho (Action "Publicar no banco e no n8n").
   Documentos (`docs/`, `.github/`) não publicam nada.
 - **`rxsync`:** um Merge atualiza o site em 1 ou 2 minutos (GitHub Pages).
-- **`rxsync-enterprise-evoluir`:** o repositório do projeto do Dr. André; é apagado (DEC-221).
 - **`avxautomacao`:** site de outra empresa (AVX), no mesmo padrão do `rxsync` desde a DEC-128. Só o formulário de
   contato passa por aqui (workflow 41, categoria `avx` do 02, sem banco nem Central; ver [site](site.md)).
 
@@ -119,8 +118,6 @@ Auditorias e o cruzamento com as Issues: [`docs/auditorias/`](../auditorias/LEIA
 
 Só anotações; nada foi corrigido.
 
-1. **O projeto do Dr. André saiu por inteiro** (DEC-221, #267): a pasta `demo/` do site (par 1), o workflow 42 (par 2) e as
-   5 tabelas e 8 funções `demo_*` (`sql/107`, par 3). Nada mais no mapa existe só por um projeto Enterprise.
 2. **Plano Enterprise da RXSync × projeto Enterprise.** Os workflows 26, 27 e 28 (API, avisos de eventos e envio de
    mensagens) e as tabelas `api_*`, `avisos_*` e `clinica_ultimo_envio` são do **plano** Enterprise da RXSync (Projeto 1,
    itens 31 a 36) e estão mapeados por completo. Hoje nenhum sistema usa essa API (o painel do Projeto 2 saiu

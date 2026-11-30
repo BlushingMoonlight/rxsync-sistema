@@ -1,6 +1,6 @@
 # Inventário dos repositórios
 
-Todos os repositórios da conta **BlushingMoonlight** no GitHub, conferidos em 14/10/2026; a parte do `rxsync-sistema` (pastas, credenciais, segredos, Actions e webhooks) foi reconferida em 24/10/2026. Atualize esta página quando um
+Os repositórios da RXSync (e o da AVX, cujo formulário passa pelo workflow 41) na conta **BlushingMoonlight** no GitHub, conferidos em 14/10/2026; a lista de todos os repositórios da conta (os outros SaaS) fica no `MANUAL.md` do repositório `saas-standards`; a parte do `rxsync-sistema` (pastas, credenciais, segredos, Actions e webhooks) foi reconferida em 24/10/2026. Atualize esta página quando um
 repositório for criado, mudar de visibilidade, ganhar alguém com acesso ou mudar o jeito de ir para o ar.
 
 Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/README.md#repositórios).
@@ -11,8 +11,10 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
 |---|---|---|---|---|---|---|
 | `rxsync-sistema` | privado | n8n, banco, Actions, mapa, decisões e todas as Issues da RXSync | ativo | desligado | não | **ligadas** (é aqui que ficam) |
 | `rxsync` | **público** | site rxsync.com.br e painel do cliente | ativo | ligado (desligar) | **sim** | ligadas, nenhuma Issue (desligar) |
-| `rxsync-enterprise-evoluir` | privado | projeto Enterprise da AG Melhor Versão (Dr. André) | **vai ser apagado pelo Jean, sem arquivar, depois do Merge do par 1** (DEC-221) | — | — | — |
 | `avxautomacao` | **público** | site de outra empresa (AVX); o formulário passa pelo 41 (DEC-128) | ativo | ligado | sim | ligadas |
+
+O `rxsync-enterprise-evoluir`, do projeto do Dr. André, foi apagado em 30/11/2026, sem arquivar e sem guardar nada
+(DEC-221); a numeração dos itens passou a morar só no `docs/projeto-1-gestao-inteligente.md`.
 
 ## `rxsync-sistema` (este repositório)
 
@@ -20,7 +22,7 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
   publicação, o mapa do sistema, o registro de decisões e todas as Issues (inclusive as que são corrigidas no site).
 - **Pastas principais:**
   - `n8n/`: um arquivo por workflow (32 da RXSync; o 42, do projeto do Dr. André, saiu em 30/11/2026, DEC-221);
-  - `sql/`: mudanças do banco numeradas (`001` a `103` em 18/11/2026);
+  - `sql/`: mudanças do banco numeradas (`001` a `107` em 30/11/2026; o próximo é o `108`);
   - `sql/historico/`: a estrutura do banco até a criação do repositório;
   - `instalacao/`: o que foi configurado uma vez;
   - `scripts/`: publicação, cópia diária, conferência e simulador local;
@@ -111,11 +113,6 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
   (sem segredos).
 - **Issues:** ligadas, mas sem nenhuma Issue. Desligar depois do PR de padronização do site (as Issues ficam no
   `rxsync-sistema`, porque tudo no `rxsync` é público). **Wiki:** ligado; desligar.
-
-## `rxsync-enterprise-evoluir`
-
-Privado: o escopo do projeto do Dr. André (AG Melhor Versão). Vai ser apagado pelo Jean, sem arquivar e sem guardar nada
-(DEC-221); a numeração dos itens passou a morar só no `docs/projeto-1-gestao-inteligente.md`.
 
 ## `avxautomacao`
 

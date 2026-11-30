@@ -37,7 +37,7 @@ mais.
 Pontos em que o código trata dados de um jeito que a Política ou os Termos não descrevem. Cada um tem Issue.
 
 1. **Registro de uso da demonstração (datalog).** A RXSync, como controladora, registra IP, aparelho, sessões, telas e
-   perguntas digitadas de uma pessoa identificada (o Dr. André). **Resolvido:** a Política descreveu o registro da v18 à v24, com o IP só resumido e o registro apagado 90 dias depois do último uso (`sql/059`, DEC-134; #99 fechada). **Saindo (DEC-221, #267):** a página saiu do site e da Política (v25); o workflow 42 saiu (par 2) e as tabelas `demo_*` saíram no `sql/107` (par 3), sem exportar os dados. Tratamento encerrado.
+   perguntas digitadas de uma pessoa identificada (o Dr. André). **Resolvido:** a Política descreveu o registro da v18 à v24, com o IP só resumido e o registro apagado 90 dias depois do último uso (`sql/059`, DEC-134; #99 fechada). **Encerrado em 30/11/2026 (DEC-221, #267):** a página saiu do site e da Política (v25), o workflow 42 saiu e as tabelas `demo_*` saíram no `sql/107`, sem exportar os dados; o tratamento não existe mais.
 2. **Execuções do n8n** (resolvido em 22/10/2026, #98). Nenhum workflow guarda as execuções que dão certo (#185, DEC-134);
    as com erro ficam 7 dias (`EXECUTIONS_DATA_PRUNE=true`, `EXECUTIONS_DATA_MAX_AGE=168`, no Dokploy, J-39); a Política
    v18 (seção 8) diz o prazo.
