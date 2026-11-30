@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-221**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-222**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -120,7 +120,7 @@ correspondente.
 | [DEC-150](#dec-150) | Termos v7 no banco antes do site: a chave `termos_v7` (nível 3, data gravada uma vez) e as duas regras (contrato novo × quem já é cliente) | vigente | — |
 | [DEC-151](#dec-151) | Política v19 e Termos v7: sem promessa de backup diário nem de atualização periódica; o resto do texto como está | vigente | N-38, N-72 |
 | [DEC-152](#dec-152) | CSP em todas as páginas do site; estilos livres só no chat e nos Termos v1 a v6; a demonstração do Dr. André fica de fora | vigente | N-39 |
-| [DEC-153](#dec-153) | O projeto do Dr. André não muda mais (o repositório vai ser excluído) | vigente | — |
+| [DEC-153](#dec-153) | O projeto do Dr. André não muda mais (o repositório vai ser excluído) | substituída por DEC-221 | — |
 | [DEC-154](#dec-154) | E-mail recebido: o Telegram leva só o aviso e o domínio do remetente; o e-mail se lê no Resend | substituída por DEC-184 | N-34 |
 | [DEC-155](#dec-155) | Cenário do simulador sem resultado esperado reprova; os que estavam assim ganharam o que conferir | vigente | — |
 | [DEC-158](#dec-158) | Backup do banco: manual, feito pelo Jean | vigente | J-04 |
@@ -258,6 +258,7 @@ correspondente.
 | [DEC-218](#dec-218) | Política e Termos: a seção 3.1 da Política sem o "Sugerir melhorias" e o Anexo I, 3.1, dos Termos sem a "isenção da Taxa de Implantação", acertados na próxima versão de cada um | vigente (aplicada pela DEC-219) | — |
 | [DEC-219](#dec-219) | Os Termos v9 e a Política v24 (aplicam a DEC-195, a DEC-216, a DEC-218 e o J-50; fecham a #257), a chave `termos_v9` e as versões novas aceitas no painel enquanto a chave não é ligada (`sql/105`) | vigente | — |
 | [DEC-220](#dec-220) | "Números que ela não responde" com até 3000 letras (antes, 300), no painel, na Central (`sql/106`) e nos workflows 13, 22 e 24 | vigente | — |
+| [DEC-221](#dec-221) | O projeto do Dr. André sai por inteiro (`demo/drandrepontes/`, workflow 42, tabelas e funções `demo_*`, Política v25; o repositório `rxsync-enterprise-evoluir` é apagado); o plano Enterprise e a API ficam | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -3696,7 +3697,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   - continuam normais: a API do plano Enterprise (workflows 26 a 28) e os itens 210 e 211 do Projeto 1.
 - **Por quê:** decisão do Jean de 24/10/2026.
 - **Descartado:** —
-- **Situação:** vigente.
+- **Situação:** substituída por DEC-221 (30/11/2026: o projeto sai por inteiro). Antes: vigente.
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 24/10/2026; #191 (seção 3) e #89.
 - **Mapa:** [site](mapa/site.md), [sistema](mapa/sistema.md)
@@ -5563,6 +5564,37 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** pedido do Jean de 19/11/2026.
 - **Mapa:** [painel](mapa/painel.md), [atendimento](mapa/atendimento.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
+
+---
+
+### DEC-221
+**O projeto do Dr. André sai por inteiro (o plano Enterprise e a API ficam)**
+- **Data:** 30/11/2026.
+- **Decisão:** o projeto do Dr. André (a demonstração sob medida da AG Melhor Versão) sai por inteiro, pelo plano da
+  #267, em 3 pares de PRs:
+  - **par 1** (este): no `rxsync`, saem a pasta `demo/drandrepontes/` e o teste `scripts/demo_registro.mjs`, as exceções
+    dela no `verificar_site.mjs` e, como a pasta `demo/` fica vazia (a parte A saiu na DEC-214), o `Disallow: /demo/` do
+    `robots.txt`; entra a Política v25, sem a demonstração sob medida (seções 3, 8 e 9), **sem novo aceite** (só deixa de
+    existir um tratamento). Aqui, o mapa, a LGPD e os documentos;
+  - **par 2**: sai o workflow 42 (e os 2 cenários `42_*`); os textos do 03;
+  - **par 3**: um SQL novo recria a `rx_limpeza_prazos` sem a `demo_limpar` e apaga as 8 funções e as 5 tabelas `demo_*`.
+
+  **Nada é guardado:** os dados das tabelas `demo_*` (escopos salvos, respostas do questionário e registro de uso) são
+  apagados sem exportar, e o repositório `rxsync-enterprise-evoluir` é **apagado direto**, sem arquivar (decisões do
+  Jean de 30/11/2026, que mudam as de 13/11/2026 na #267). A numeração dos itens passa a morar só no
+  `docs/projeto-1-gestao-inteligente.md` (o próximo número livre é o 212).
+
+  **Ficam** (são do plano, não do projeto): o plano Enterprise, a API para extensões (workflows 26 a 28, `api_chaves`,
+  `rx_plano_enterprise`, Central › API (Enterprise)) e os itens 210 e 211 do Projeto 1.
+- **Por quê:** decisão do Jean de 30/11/2026 (o Dr. André não fechou); peça sem uso no ar é superfície a mais (3
+  webhooks públicos e 5 tabelas no banco de produção).
+- **Descartado:** arquivar o repositório (decisão de 13/11/2026 na #267) e arquivar por 30 dias antes de apagar (o
+  padrão de desativação do `saas-standards`): o Jean preferiu apagar direto; guardar os escopos e as respostas do
+  questionário.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 30/11/2026; #267.
+- **Mapa:** [site](mapa/site.md), [funcionalidades](mapa/funcionalidades.md), [sistema](mapa/sistema.md), [banco](mapa/banco.md)
 
 ---
 

@@ -173,12 +173,16 @@ Fornecedores comuns a várias operações:
 - **Fora do Brasil:** sim (OpenAI).
 - **Medidas:** só leitura de pacientes (DEC-041); o "pode editar" vem do cadastro, não do pedido (#7, item 4).
 
-## C11. Registro de uso da demonstração (datalog)
+## C11. Registro de uso da demonstração (datalog) — saindo (DEC-221)
+
+> A página saiu do site e da Política (v25, 30/11/2026); nada novo é registrado. O que já está nas tabelas `demo_*`
+> é apagado sem exportar no par 3 da #267; até lá, vale o prazo abaixo.
+
 
 - **Titulares:** quem usa a demonstração do projeto Enterprise (o Dr. André, convidados e a equipe).
 - **Dados:** usuário escolhido, aparelho, IP, navegador, sessões, telas, toques, escopos salvos, respostas do
   questionário, perguntas digitadas nos chats.
-- **Finalidade:** acompanhar o uso da proposta. Descrito na Política desde a v18 (seções 3, 8 e 9; #99 fechada).
+- **Finalidade:** acompanhar o uso da proposta. Descrito na Política da v18 à v24 (seções 3, 8 e 9; #99 fechada).
 - **Base legal:** a analisar.
 - **Onde fica:** tabelas `demo_*` no banco de produção (`sql/025`, workflow 42).
 - **Prazo:** 90 dias depois do último uso de cada aparelho, com o IP só resumido (`demo_limpar`, `demo_ip_resumo`, `sql/059`, DEC-134).

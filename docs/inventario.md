@@ -11,7 +11,7 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
 |---|---|---|---|---|---|---|
 | `rxsync-sistema` | privado | n8n, banco, Actions, mapa, decisões e todas as Issues da RXSync | ativo | desligado | não | **ligadas** (é aqui que ficam) |
 | `rxsync` | **público** | site rxsync.com.br e painel do cliente | ativo | ligado (desligar) | **sim** | ligadas, nenhuma Issue (desligar) |
-| `rxsync-enterprise-evoluir` | privado | projeto Enterprise da AG Melhor Versão (Dr. André) | **vai ser excluído; nada mais muda nele** (DEC-153) | — | — | — |
+| `rxsync-enterprise-evoluir` | privado | projeto Enterprise da AG Melhor Versão (Dr. André) | **apagado pelo Jean, sem arquivar** (DEC-221) | — | — | — |
 | `avxautomacao` | **público** | site de outra empresa (AVX); o formulário passa pelo 41 (DEC-128) | ativo | ligado | sim | ligadas |
 
 ## `rxsync-sistema` (este repositório)
@@ -96,9 +96,9 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
 ## `rxsync` (site, público)
 
 - **Para que serve:** o site rxsync.com.br (página inicial com o mini teste, contratação, onboarding, conexão do
-  WhatsApp, painel do cliente, Política de Privacidade e Termos de Uso) e a demonstração do projeto Enterprise
-  (`demo/drandrepontes/`, decisão de 14/10/2026: continua no ar).
-- **Pastas principais:** páginas `.html` na raiz, `termos/` (uma página por versão), `assets/`, `demo/`, `scripts/`
+  WhatsApp, painel do cliente, Política de Privacidade e Termos de Uso). A demonstração do projeto do Dr. André
+  (`demo/drandrepontes/`) saiu (DEC-221).
+- **Pastas principais:** páginas `.html` na raiz, `termos/` (uma página por versão), `guias/`, `assets/`, `scripts/`
   (`verificar_site.mjs`) e `.github/workflows/conferir.yml`.
 - **Como vai para o ar:** GitHub Pages publica a `main` inteira no domínio do `CNAME`. Atenção: o Pages publica **tudo**
   o que está no repositório, inclusive `README.md` e `CLAUDE.md`.
@@ -106,8 +106,7 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
   Google Analytics, o `websiteToken` do chat (#7, item 29), o cabeçalho `x-rxsync-origem` e o endereço do n8n.
   O e-mail pessoal do autor aparece nos commits antigos (o Jean deixa o e-mail privado nas configurações do GitHub).
 - **Dados que as páginas recebem e mandam ao n8n:** cadastro e CPF/CNPJ (contratação), dados da clínica e do
-  responsável técnico (onboarding), dados de pacientes (painel), dados do visitante (mini teste e formulário),
-  uso da demonstração (datalog, #99).
+  responsável técnico (onboarding), dados de pacientes (painel) e dados do visitante (mini teste e formulário).
 - **Quem tem acesso:** `BlushingMoonlight` (administrador, único colaborador); app do Claude; a Action de conferência
   (sem segredos).
 - **Issues:** ligadas, mas sem nenhuma Issue. Desligar depois do PR de padronização do site (as Issues ficam no
@@ -115,8 +114,8 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
 
 ## `rxsync-enterprise-evoluir`
 
-Privado. "RXSync Enterprise da AG Melhor Versão: escopo do Projeto Clínica Integrada (gestão interna e app do paciente) e,
-depois, o código." Último envio em 14/10/2026. Os arquivos dele não fazem parte desta organização.
+Era privado: o escopo do projeto do Dr. André (AG Melhor Versão). Apagado pelo Jean, sem arquivar e sem guardar nada
+(DEC-221); a numeração dos itens passou a morar só no `docs/projeto-1-gestao-inteligente.md`.
 
 ## `avxautomacao`
 

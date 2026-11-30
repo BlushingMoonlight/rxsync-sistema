@@ -18,8 +18,8 @@ descreve (o link em cada pacote).
 pacote usa a peça, ele aparece em "Fronteiras" como "usa". Os workflows vão pelo número; as funções do banco, pelo
 prefixo ou pelo nome das principais (a lista inteira está no [banco](banco.md), seção 9).
 
-**Fora do escopo:** o projeto do Dr. André (DEC-153): o workflow 42, as 5 tabelas `demo_*` e a pasta
-`demo/drandrepontes/` do site.
+**Fora do escopo:** o projeto do Dr. André, que está saindo (DEC-221, #267): o workflow 42 e as 5 tabelas `demo_*` (a
+pasta `demo/drandrepontes/` do site já saiu).
 
 ## Resumo
 
@@ -529,7 +529,7 @@ Conferido com o banco-modelo dos cenários, a pasta `n8n/` e os arquivos do site
 | --- | --- | --- | --- |
 | Workflows | 33 | 32 | 1 (42) |
 | Tabelas | 108 | 103 | 5 (`demo_*`) |
-| Páginas do site (`.html`, fora `demo/drandrepontes/` e os 6 guias montados) | 25 | 25 | — |
+| Páginas do site (`.html`, fora os 6 guias montados; a `demo/drandrepontes/` saiu, DEC-221) | 25 | 25 | — |
 | Telas do painel | 36 com rota própria, mais a entrada, o chat e as 5 páginas da Assistente | todas | — |
 | Telas da Central | 17 (a entrada, as 14 seções, Mais e o assistente ao lado) | todas | — |
 

@@ -58,12 +58,12 @@ Essencial (DEC-102).
 | 1.09 | Google Analytics | Visitas e eventos (`teste_registrado`, `contratacao_registrada`, `usar_calculadora`…) | `index.html`, `contratar.html`, `onboarding.html` | visitante | — | ✅ (com aceite) | DEC-112 |
 | 1.10 | Chat de suporte da RXSync | Widget do Chatwoot; só carrega no toque ou com `?suporte=1`. No `contratar`, `onboarding` e `conectar`, o botão abre o chat numa aba nova, na página inicial (`rxsync` #79, DEC-152) | `index`, `contratar`, `onboarding`, `conectar` · Chatwoot da RXSync | visitante, clínica | — | ✅ (conversas apagadas 180 dias depois da última mensagem, 03) | DEC-112, DEC-134, DEC-152 |
 | 1.11 | Origem da prospecção (`?ref=PX-…`) | Guarda o código na aba e o leva ao cadastro; avisa o clique | `index.html`, `contratar.html` › 52 `/prospeccao-clique` | lead | — | ✅ | DEC-086, DEC-111 |
-| 1.12 | Política de Privacidade | Versão 2026-11-v24 (DEC-219; sem promessa de backup diário desde a v19, DEC-151) | `privacidade.html` | todos | — | ✅ | DEC-047, DEC-125, DEC-167 · #104, #105 |
+| 1.12 | Política de Privacidade | Versão 2026-11-v25 (DEC-221, sem a demonstração sob medida; antes, a v24 da DEC-219; sem promessa de backup diário desde a v19, DEC-151) | `privacidade.html` | todos | — | ✅ | DEC-047, DEC-125, DEC-167 · #104, #105 |
 | 1.13 | Termos de Uso (v1 a v9) | Imutáveis; a v9 vale para contrato novo desde 19/11/2026 (DEC-219; a v8 desde 01/11/2026, DEC-182); para quem já é cliente, 30 dias depois de o Jean ligar a chave `termos_v9` (ou no aceite; antes, a v8 pela `termos_v8` e a v7 pela `termos_v7`); quem contratou numa versão mais nova que a de quem já é cliente segue nela (`novas`, DEC-219) | `termos/2026-10-v1..v7.html`, `termos/2026-11-v8.html`, `termos/2026-11-v9.html` · `rx_termos_vigente` | todos | — | ✅ | DEC-047, DEC-107, DEC-113, DEC-150, DEC-151, DEC-219 |
 | 1.14 | ~~Demonstração por link~~ | Saiu no `sql/102` (DEC-214): `demo/clinica/`, o workflow 43 e as tabelas `demonstrac*` não existem mais; um link antigo cai na página "não encontrada" | — | — | — | — | DEC-214 |
 | 1.15 | ~~Manual, fluxogramas e tutorial da demonstração~~ | Saiu com a 1.14 (DEC-214) | — | — | — | — | DEC-214 |
 | 1.16 | ~~IA simulada da demonstração~~ | Saiu com a 1.14 (DEC-214) | — | — | — | — | DEC-214 |
-| 1.17 | Demonstração do Dr. André (AG Melhor Versão) | Demo do projeto Enterprise com datalog | `demo/drandrepontes/` › 42 `/demo-log`, `/demo-salvar`, `/demo-log-ver` · `demo_*` | Dr. André | — | ✅ (temporária; IP resumido, 90 dias depois do último uso, limites por aparelho) | DEC-009, DEC-050, DEC-089, DEC-090, DEC-134, DEC-135 · #106 |
+| 1.17 | ~~Demonstração do Dr. André (AG Melhor Versão)~~ | Saindo pela DEC-221 (#267): a `demo/drandrepontes/` saiu do site (par 1); o workflow 42 sai no par 2 e as tabelas e funções `demo_*` no par 3 | — | — | — | ⏳ saindo | DEC-221 · #267 |
 | 1.18 | Teste da assistente no site (`teste.html`) | Chat com a caixa de teste da clínica, antes ou durante o teste grátis | `teste.html?token=` › Chatwoot › 10 | clínica | todos | ✅ | — |
 | 1.19 | SEO e GEO | Título, descrição, dados estruturados (desde a DEC-210, uma oferta por preço, conferida com o `precos_oficiais.json`), `sitemap.xml` com o `lastmod` conferido, `noindex` nas páginas privadas; o `robots.txt` com os buscadores, as buscas dos assistentes de IA e os robôs de treino pelo nome (Bytespider barrado) e as páginas de uso fora; as Dúvidas com "O que é a RXSync?", "Para quem é?", "Quanto custa?" e "Como funciona?"; sem `llms.txt`. O Bing, as 8 perguntas do mês e o canal "IA" do Analytics: `docs/geo.md` | `index.html`, `sitemap.xml`, `robots.txt` | buscadores e assistentes de IA | — | 🟡 (a meta do Search Console está comentada) | DEC-117, DEC-210 · #167 (J-25) |
 | 1.20 | Fontes e bibliotecas no próprio site | Figtree, Inter, Tailwind gerado, Lucide; nada de CDN | `assets/fontes`, `assets/vendor` | — | — | ✅ | DEC-117 · (#93 fechada) |
@@ -439,11 +439,11 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 | 7.33 | Action "Sincronizar etiquetas" | `.github/etiquetas.json` | `etiquetas.yml` | Merge | — | ✅ | DEC-007 |
 | 7.34 | Backup do banco | Cópia manual feita pelo Jean, sem rotina diária | — | Jean | — | 🟡 (manual, DEC-158; a Cláusula 6.5 dos Termos v7 diz que não há rotina diária; ver 9.15) | #100 (fechada), DEC-151, DEC-158 |
 
-### 8. Enterprise (plano Enterprise da RXSync; o repositório `rxsync-enterprise-evoluir` ainda não tem código)
+### 8. Enterprise (plano Enterprise da RXSync)
 
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
-| 8.01 | API para extensões | `paciente_consultar`, 28 ações de agenda e configurações pelo 24, mensagens | 26 `/api` (Bearer `rx_…`) · `rx_api_autorizar`; o 26 → 24 com o código de uso único (DEC-148) | sistema da clínica | Enterprise | ✅ (um sistema ligado: o painel do Projeto 2) | DEC-031, DEC-139, DEC-148 |
+| 8.01 | API para extensões | `paciente_consultar`, 28 ações de agenda e configurações pelo 24, mensagens | 26 `/api` (Bearer `rx_…`) · `rx_api_autorizar`; o 26 → 24 com o código de uso único (DEC-148) | sistema da clínica | Enterprise | ✅ (nenhum sistema ligado hoje: o painel do Projeto 2 saiu com a DEC-221) | DEC-031, DEC-139, DEC-148 |
 | 8.02 | Chaves da API | Até 2 por clínica, só o SHA-256, 60/min e 5.000/dia | Central (chave desligada) ou Adminer | Jean | Enterprise | 🔘 | DEC-031 |
 | 8.03 | Registro de uso | `api_uso`, 90 dias | 26 | — | Enterprise | ✅ | DEC-051 |
 | 8.04 | Avisos de eventos | Agendou, remarcou, cancelou, encaminhado, mensagem da equipe, resultado de envio, paciente juntado/excluído; assinados (HMAC) | gatilho de `agendamentos` → `avisos_saida` → 27 | sistema da clínica | Enterprise (e a interna) | 🔘 (destino ligado) | DEC-032, DEC-039 |
@@ -566,7 +566,7 @@ flowchart LR
 | C-46 | 52, 53 | OpenAI | API | "OpenAI account" | 🟧 conversa do lead (sem telefone, e-mail e código desde o `sql/058`) | pendente; tenta na próxima rodada (classificação: até 3 vezes) |
 | C-47 | Sistema Enterprise | 26 | `/api` | Bearer `rx_…` (SHA-256 no banco) + plano + limites | 🟥 pacientes e consultas | 401/403/429 |
 | C-48 | 27 | Sistema Enterprise | endereço `https` da clínica | HMAC-SHA256 | 🟥 código do paciente, motivo, mensagem da equipe | 6 novas tentativas; Alertas |
-| C-49 | Demo do Dr. André | 42 | `/demo-log`, `/demo-salvar`, `/demo-log-ver` | origem; o "ver" pede `x-demo-chave` | 🟧 uso do Dr. André (IP resumido) | ok = false nos limites (DEC-135) |
+| C-49 | Demo do Dr. André (sai no par 2 da #267, DEC-221; a página que chamava já saiu) | 42 | `/demo-log`, `/demo-salvar`, `/demo-log-ver` | origem; o "ver" pede `x-demo-chave` | 🟧 uso do Dr. André (IP resumido) | ok = false nos limites (DEC-135) |
 
 **Rotinas (sem endereço):** 03 às 3h13; 53 às 3h40 e a cada 15 min; 31 às 8h10 e a cada 15 min; 05 às 23h50 e a cada
 10 min; 25 de hora em hora; 11, 14, 21 e 23 (vigia) a cada 10 min; 23 (go-live) a cada 5 min; 12 a cada 2 min; 13, 30,
@@ -675,7 +675,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-150](../decisoes.md#dec-150) · Termos v7 no banco antes do site: a chave `termos_v7` (nível 3, data gravada uma vez) e as duas regras (contrato novo × quem já é cliente)
 - [DEC-151](../decisoes.md#dec-151) · Política v19 e Termos v7: sem promessa de backup diário nem de atualização periódica
 - [DEC-152](../decisoes.md#dec-152) · CSP em todas as páginas do site; estilos livres só no chat e nos Termos v1 a v6; a demonstração do Dr. André fica de fora
-- [DEC-153](../decisoes.md#dec-153) · O projeto do Dr. André não muda mais (o repositório vai ser excluído)
+- [DEC-153](../decisoes.md#dec-153) · O projeto do Dr. André não muda mais (o repositório vai ser excluído) (substituída por DEC-221)
 - [DEC-156](../decisoes.md#dec-156) · Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor
 - [DEC-157](../decisoes.md#dec-157) · A assistente se apresenta pela frase da clínica; sem texto fixo de emergência (o S6 não será feito)
 - [DEC-158](../decisoes.md#dec-158) · Backup do banco: manual, feito pelo Jean
@@ -702,3 +702,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-203](../decisoes.md#dec-203) · A moldura comum e a escala dos celulares, o "R$" fixo no painel e a entrada igual no painel e na Central
 - [DEC-212](../decisoes.md#dec-212) · O fim do link do painel com token (`?t=`)
 - [DEC-213](../decisoes.md#dec-213) · O painel antigo sai por inteiro (a página de passagem, o aviso do `?t=` e as assinaturas antigas das funções)
+- [DEC-221](../decisoes.md#dec-221) · O projeto do Dr. André sai por inteiro; o plano Enterprise e a API ficam

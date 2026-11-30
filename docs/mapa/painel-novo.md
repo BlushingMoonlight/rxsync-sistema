@@ -80,7 +80,7 @@ flowchart LR
 | Central | Painel, onboarding, conectar | Ficha › Ações: reenviar o onboarding, o link de conexão e o endereço do painel. |
 
 **Fora do rebranding:** tudo do projeto do Dr. André (`demo/drandrepontes/`, workflow 42, tabelas `demo_*`, repositório
-`rxsync-enterprise-evoluir`; DEC-153) e as mensagens ao paciente no WhatsApp.
+`rxsync-enterprise-evoluir`; DEC-153, que sai por inteiro pela DEC-221) e as mensagens ao paciente no WhatsApp.
 
 ## 2. Dicionário de nomes
 
@@ -953,7 +953,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-136](../decisoes.md#dec-136) · Painel: pausar e retomar a assistente (dono e equipe) e os acessos recentes
 - [DEC-145](../decisoes.md#dec-145) · IA da Central: o banco conduz a conversa e roda as ferramentas
 - [DEC-152](../decisoes.md#dec-152) · CSP em todas as páginas do site
-- [DEC-153](../decisoes.md#dec-153) · O projeto do Dr. André não muda mais
+- [DEC-153](../decisoes.md#dec-153) · O projeto do Dr. André não muda mais (substituída por DEC-221)
 - [DEC-157](../decisoes.md#dec-157) · A assistente se apresenta pela frase da clínica; sem texto fixo de emergência (o S6 não será feito)
 - [DEC-170](../decisoes.md#dec-170) · Desmarcar "vista" e desfazer o cancelamento pelo painel, só com o horário livre e no futuro; nenhuma mensagem ao paciente
 - [DEC-171](../decisoes.md#dec-171) · "Atendendo só no teste" ao abrir o painel e "Precisam de você" em Hoje (pedido de pessoa e urgência), com prazo de 30 dias

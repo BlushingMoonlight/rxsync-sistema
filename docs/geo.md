@@ -8,7 +8,7 @@ todo mês. Decisão: [DEC-210](decisoes.md#dec-210).
 - **`robots.txt`:** os buscadores (Googlebot, Bingbot, Applebot), as buscas dos assistentes (OAI-SearchBot, ChatGPT-User,
   PerplexityBot, Perplexity-User, Claude-SearchBot, Claude-User) e os robôs de treino (GPTBot, ClaudeBot, Google-Extended,
   Applebot-Extended, CCBot, Meta-ExternalAgent) estão escritos pelo nome, liberados. O Bytespider fica barrado. As
-  páginas de uso (o painel, a Central, a demonstração, a contratação, a conexão do WhatsApp, a exclusão da conta e o
+  páginas de uso (o painel, a Central, a contratação, a conexão do WhatsApp, a exclusão da conta e o
   formulário de configuração) ficam fora para todos.
 - **`sitemap.xml`:** cada página com a data da última mudança. O `verificar_site.mjs` trava o PR que muda uma página sem
   mudar a data, e a página indexável que ficou fora do sitemap.
