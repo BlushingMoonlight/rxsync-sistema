@@ -80,7 +80,7 @@ flowchart LR
 | Central | Painel, onboarding, conectar | Ficha › Ações: reenviar o onboarding, o link de conexão e o endereço do painel. |
 
 **Fora do rebranding:** tudo do projeto do Dr. André (`demo/drandrepontes/`, workflow 42, tabelas `demo_*`, repositório
-`rxsync-enterprise-evoluir`; DEC-153, substituída pela DEC-221: o projeto sai por inteiro) e as mensagens ao paciente no WhatsApp.
+`rxsync-enterprise-evoluir`; DEC-153, substituída pela DEC-221: o projeto saiu por inteiro em 30/11/2026) e as mensagens ao paciente no WhatsApp.
 
 ## 2. Dicionário de nomes
 

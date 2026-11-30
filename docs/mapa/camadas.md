@@ -6,8 +6,8 @@ nada. Os prompts do pente fino de cada camada estão em [`docs/pente-fino/`](../
 
 **Conferido em 02/11/2026 e recontado em 18/11/2026** (retomada do pente fino, depois do `sql/102`, da DEC-214 e do
 fim do workflow 43) com o banco-modelo dos cenários (`node scripts/rodar_cenarios.mjs --modelo`), a pasta
-`n8n/`, os arquivos do `rxsync` e os scripts daqui. **Fora do escopo** (o projeto do Dr. André, que sai pela DEC-221,
-#267): o workflow 42, as 5 tabelas `demo_*`, as 8 funções `demo_*` e a pasta `demo/drandrepontes/` do site (tudo já saiu; as `demo_*` no `sql/107`).
+`n8n/`, os arquivos do `rxsync` e os scripts daqui. **Fora do escopo** (o projeto do Dr. André, que saiu em 30/11/2026
+pela DEC-221, #267): o workflow 42, as 5 tabelas `demo_*`, as 8 funções `demo_*` (no `sql/107`) e a pasta `demo/drandrepontes/` do site.
 
 ## Resumo
 
@@ -19,7 +19,7 @@ fim do workflow 43) com o banco-modelo dos cenários (`node scripts/rodar_cenari
 | 4 | Textos que saem para as pessoas | e-mails, mensagens do WhatsApp ao paciente e à clínica, avisos internos e notificações, os prompts que geram texto | 26 nós de e-mail em 13 workflows + 12 SQL com a moldura; 31 nós de mensagem no WhatsApp (24 pelo Chatwoot, 7 pela Evolution); 85 chamadas de aviso interno; 5 prompts de IA | os cenários conferem trechos; 2 testes de e-mail; o `verificar.mjs` (moldura, destino, caminhos, frases do CFM) |
 | 5 | GitHub e automações | Actions, scripts, verificadores, simulador, modelos | 6 Actions (5 aqui, 1 no site com 3 trabalhos); 20 scripts aqui e 60 no site; 865 cenários e 42 SQL de cenário; 2 modelos de PR e 1 de Issue | `testar_publicacao`, `testar_assinaturas`, `vapid_teste`, `trava_email_teste` |
 | 6 | Serviços de fora e configurações | Evolution, Chatwoot, Asaas (RXSync e o das clínicas), Resend, OpenAI, SerpAPI, Reservio, Google, BrasilAPI, GitHub, servidor (Hostinger e Dokploy), domínio e DNS | 14 serviços; 9 credenciais do n8n pelo nome; os lugares fora do código que guardam o endereço do n8n | nenhum (o simulador finge os serviços); o resto é a lista de conferência do Jean |
-| 7 | Documentos | Termos, Política, mapa, decisões, catálogo, LGPD, inventário e os CLAUDE.md | 9 versões dos Termos; a Política (v24); 17 páginas do mapa; 217 decisões; 9 documentos da LGPD; 4 do front; 21 auditorias | o `verificar.mjs` e o `verificar_site.mjs` conferem caminhos, nomes, versões e números de achado; o resto é leitura |
+| 7 | Documentos | Termos, Política, mapa, decisões, catálogo, LGPD, inventário e os CLAUDE.md | 9 versões dos Termos; a Política (v25); 17 páginas do mapa; 217 decisões; 9 documentos da LGPD; 4 do front; 21 auditorias | o `verificar.mjs` e o `verificar_site.mjs` conferem caminhos, nomes, versões e números de achado; o resto é leitura |
 | 8 | Limpeza e organização | atravessa as outras: remove o que não tem uso (com prova) e arruma só a superfície (documentos, índices, README, CLAUDE.md, Issues e etiquetas) | nenhuma peça nova; os candidatos estão abaixo e na seção "Peças mortas ou sem uso" do [pacotes.md](pacotes.md) | os testes de todas as camadas, rodados antes e depois de cada remoção |
 
 **Ordem sugerida do pente fino:** 2 Banco → 1 n8n → 4 Textos → 3 Interface → 6 Serviços de fora → 5 GitHub → 7 Documentos
@@ -282,7 +282,7 @@ serviço vira a lista de conferência do prompt da camada 6.
 | Documento | Onde | Pacote |
 | --- | --- | --- |
 | Termos de Uso (9 versões: `2026-10-v1.html`, `2026-10-v2.html`, `2026-10-v3.html`, `2026-10-v4.html`, `2026-10-v5.html`, `2026-10-v6.html`, `2026-10-v7.html`, `2026-11-v8.html`, `2026-11-v9.html`; a vigente nos contratos novos é a v9, DEC-219) | `rxsync/termos/` | P01 (P11 para a cobrança, P19 para os prazos) |
-| Política de Privacidade (v24) | `rxsync/privacidade.html` | P01 e P19 |
+| Política de Privacidade (v25) | `rxsync/privacidade.html` | P01 e P19 |
 | Mapa (17 páginas) | `docs/mapa/`: `README.md`, `atendimento.md`, `banco.md`, `camadas.md`, `central-design.md`, `central.md`, `clientes.md`, `financeiro.md`, `funcionalidades.md`, `jornadas.md`, `marketing.md`, `pacotes.md`, `painel-novo.md`, `painel.md`, `planos.md`, `sistema.md`, `site.md` | o pacote de cada página |
 | Decisões (217) | `docs/decisoes.md` | todos |
 | Catálogo de funcionalidades | `docs/mapa/funcionalidades.md` | todos |
@@ -310,7 +310,7 @@ arruma a superfície, sem mudar código nem a estrutura. O prompt é o [`docs/pe
 | Superfície | os índices (`docs/mapa/README.md`, `docs/auditorias/LEIA-ME.md`), links quebrados, os README e CLAUDE.md, as Issues já resolvidas (fechadas com o PR que resolveu; índice da #89) e as etiquetas sem uso | 7 e 5 |
 
 **Nunca sai:** os Termos e a Política antigos, as decisões antigas e os relatórios de auditoria. O projeto do Dr. André
-sai pela própria Issue (#267, DEC-221), não por estas camadas.
+saiu pela própria Issue (#267, DEC-221, 30/11/2026), não por estas camadas.
 
 ## Conferência
 

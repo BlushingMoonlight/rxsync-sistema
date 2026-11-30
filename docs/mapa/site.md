@@ -388,9 +388,6 @@ tratamento do `ok: false` do registro dela, o Chart.js no próprio site e os tex
 `verificar_site.mjs` passa a acusar script de CDN fora da `demo/` e a conferir a versão da Política e as promessas que
 saíram dela.
 
-1. **O projeto do Dr. André sai (DEC-221, #267).** Saíram as 14 páginas da `demo/drandrepontes/` e o teste
-   `demo_registro.mjs` (par 1) e o workflow **42 - Site - Datalog da demo**, com os webhooks `/demo-log`, `/demo-salvar` e
-   `/demo-log-ver` e os 2 cenários `42_*` (par 2), e as tabelas e funções `demo_*` (`sql/107`, par 3), sem exportar os dados.
 2. **`/email-recebido` fica em modo observar** (DEC-138; a recusa, o J-40, foi abandonada pelo Jean em 26/10/2026,
    DEC-160). O 41 confere a assinatura do Resend no banco (`rx_resend_assinatura`), conta e segue; ele confia no que
    busca no próprio Resend pelo `email_id`. Se o segredo nunca foi colado, chega na Central, 1 vez por dia, o aviso de
@@ -475,4 +472,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-213](../decisoes.md#dec-213) · O painel antigo sai por inteiro (a página de passagem, o aviso do `?t=` e as assinaturas antigas das funções)
 - [DEC-214](../decisoes.md#dec-214) · As demonstrações por link saem do sistema inteiro: `demo/clinica/`, o workflow 43 e a Política v23
 - [DEC-219](../decisoes.md#dec-219) · Termos v9 e Política v24 (aplicam a DEC-195, a DEC-216 e a DEC-218); a chave `termos_v9` (`sql/105`); quem contratou numa versão mais nova que a de quem já é cliente segue nela
-- [DEC-221](../decisoes.md#dec-221) · O projeto do Dr. André sai por inteiro (a `demo/drandrepontes/`, o workflow 42, as `demo_*` e a Política v25); o plano Enterprise e a API ficam
+- [DEC-221](../decisoes.md#dec-221) · O projeto do Dr. André saiu por inteiro em 30/11/2026 (a `demo/drandrepontes/`, o workflow 42, as `demo_*` e a Política v25); o plano Enterprise e a API ficam
