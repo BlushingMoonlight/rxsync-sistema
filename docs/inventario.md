@@ -11,7 +11,7 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
 |---|---|---|---|---|---|---|
 | `rxsync-sistema` | privado | n8n, banco, Actions, mapa, decisões e todas as Issues da RXSync | ativo | desligado | não | **ligadas** (é aqui que ficam) |
 | `rxsync` | **público** | site rxsync.com.br e painel do cliente | ativo | ligado (desligar) | **sim** | ligadas, nenhuma Issue (desligar) |
-| `rxsync-enterprise-evoluir` | privado | projeto Enterprise da AG Melhor Versão (Dr. André) | **apagado pelo Jean, sem arquivar** (DEC-221) | — | — | — |
+| `rxsync-enterprise-evoluir` | privado | projeto Enterprise da AG Melhor Versão (Dr. André) | **vai ser apagado pelo Jean, sem arquivar, depois do Merge do par 1** (DEC-221) | — | — | — |
 | `avxautomacao` | **público** | site de outra empresa (AVX); o formulário passa pelo 41 (DEC-128) | ativo | ligado | sim | ligadas |
 
 ## `rxsync-sistema` (este repositório)
@@ -114,7 +114,7 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
 
 ## `rxsync-enterprise-evoluir`
 
-Era privado: o escopo do projeto do Dr. André (AG Melhor Versão). Apagado pelo Jean, sem arquivar e sem guardar nada
+Privado: o escopo do projeto do Dr. André (AG Melhor Versão). Vai ser apagado pelo Jean, sem arquivar e sem guardar nada
 (DEC-221); a numeração dos itens passou a morar só no `docs/projeto-1-gestao-inteligente.md`.
 
 ## `avxautomacao`

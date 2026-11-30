@@ -125,8 +125,8 @@ Só anotações; nada foi corrigido.
    `demo_limpar` (`sql/059`). Saem pela DEC-221 (#267): as páginas da pasta `demo/` do site já saíram (par 1); o 42 sai no par 2 e as tabelas e funções, num SQL novo, no par 3.
 2. **Plano Enterprise da RXSync × projeto Enterprise.** Os workflows 26, 27 e 28 (API, avisos de eventos e envio de
    mensagens) e as tabelas `api_*`, `avisos_*` e `clinica_ultimo_envio` são do **plano** Enterprise da RXSync (Projeto 1,
-   itens 31 a 36) e estão mapeados por completo. Hoje, segundo o `docs/api.md`, o único sistema que usa essa API é o
-   painel de um projeto Enterprise.
+   itens 31 a 36) e estão mapeados por completo. Hoje nenhum sistema usa essa API (o painel do Projeto 2 saiu
+   com o projeto do Dr. André, DEC-221); ela fica, porque é do plano.
 3. **O Asaas ainda está no sandbox** (DEC-185, adiada). O endereço vem da `central_config.asaas_ambiente` pela `rx_asaas_api()`
    (`sql/062`), lida em 6 nós (24 "Achar pelo token", 25 "Classificar", 30 "Quem cobrar" e "Entender evento", 31 "Config" e
    "Montar pedido (Asaas)"); a credencial "Asaas Sandbox" está em 25 nós (24: 4, 25: 3, 30: 9, 31: 9). O passo a passo do dia

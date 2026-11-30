@@ -178,7 +178,6 @@ Fornecedores comuns a várias operações:
 > A página saiu do site e da Política (v25, 30/11/2026); nada novo é registrado. O que já está nas tabelas `demo_*`
 > é apagado sem exportar no par 3 da #267; até lá, vale o prazo abaixo.
 
-
 - **Titulares:** quem usa a demonstração do projeto Enterprise (o Dr. André, convidados e a equipe).
 - **Dados:** usuário escolhido, aparelho, IP, navegador, sessões, telas, toques, escopos salvos, respostas do
   questionário, perguntas digitadas nos chats.
