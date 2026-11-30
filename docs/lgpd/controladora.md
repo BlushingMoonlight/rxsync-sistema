@@ -187,7 +187,7 @@ Fornecedores comuns a várias operações:
 - **Prazo:** 90 dias depois do último uso de cada aparelho, com o IP só resumido (`demo_limpar`, `demo_ip_resumo`, `sql/059`, DEC-134).
 - **Compartilhamento:** nenhum.
 - **Fora do Brasil:** não (conferido em 22/10/2026, #105).
-- **Medidas:** leitura só com a chave sorteada no banco; webhooks só aceitam a origem do site (DEC-050).
+- **Medidas:** leitura só com a chave sorteada no banco; os webhooks, que só aceitavam a origem do site (DEC-050), saíram com o workflow 42 (DEC-221).
 
 ## C12. Avisos internos da equipe RXSync
 

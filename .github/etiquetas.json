@@ -20,7 +20,7 @@
     { "nome": "clientes", "cor": "c5def5", "descricao": "Área: workflows 20 a 25 (cadastro, onboarding, go-live, painel, teste grátis) e 29 (entrada do painel)." },
     { "nome": "api", "cor": "c5def5", "descricao": "Área: workflows 26 a 28 (API, avisos de eventos e envio de mensagens do Enterprise)." },
     { "nome": "financeiro", "cor": "c5def5", "descricao": "Área: workflows 30 a 32 (cobrança, assinantes e pagamento das consultas)." },
-    { "nome": "site", "cor": "c5def5", "descricao": "Área: workflows 40 a 42 e as páginas do rxsync." },
+    { "nome": "site", "cor": "c5def5", "descricao": "Área: workflows 40 e 41 e as páginas do rxsync." },
     { "nome": "painel", "cor": "c5def5", "descricao": "Área: o painel do cliente (a pasta painel/ do site e os workflows 24 e 29)." },
     { "nome": "banco", "cor": "c5def5", "descricao": "Área: tabelas e funções do Postgres (sql/)." },
     { "nome": "termos", "cor": "c5def5", "descricao": "Área: Política de Privacidade e Termos de Uso." }
