@@ -7,7 +7,7 @@ nada. Os prompts do pente fino de cada camada estão em [`docs/pente-fino/`](../
 **Conferido em 02/11/2026 e recontado em 18/11/2026** (retomada do pente fino, depois do `sql/102`, da DEC-214 e do
 fim do workflow 43) com o banco-modelo dos cenários (`node scripts/rodar_cenarios.mjs --modelo`), a pasta
 `n8n/`, os arquivos do `rxsync` e os scripts daqui. **Fora do escopo** (o projeto do Dr. André, que sai pela DEC-221,
-#267): o workflow 42, as 5 tabelas `demo_*`, as 8 funções `demo_*` e a pasta `demo/drandrepontes/` do site (a pasta e o 42 já saíram).
+#267): o workflow 42, as 5 tabelas `demo_*`, as 8 funções `demo_*` e a pasta `demo/drandrepontes/` do site (tudo já saiu; as `demo_*` no `sql/107`).
 
 ## Resumo
 
@@ -317,8 +317,8 @@ sai pela própria Issue (#267, DEC-221), não por estas camadas.
 | Peça | Total | Numa camada | Fora do escopo |
 | --- | --- | --- | --- |
 | Workflows | 33 | 32 (camada 1; os textos deles também na 4) | 1 (42; saiu, DEC-221) |
-| Tabelas | 108 | 103 (camada 2) | 5 (`demo_*`) |
-| Funções | 441 | 433 (camada 2) | 8 (`demo_*`) |
+| Tabelas | 108 | 103 (camada 2) | 5 (`demo_*`; saíram no `sql/107`, DEC-221) |
+| Funções | 441 | 433 (camada 2) | 8 (`demo_*`; saíram no `sql/107`, DEC-221) |
 | Gatilhos | 13 | 13 (camada 2) | — |
 | SQL | 115 | 115 (camada 2) | — |
 | Páginas do site | 31 | 31 (camada 3; os Termos e a Política também na 7) | — (a `demo/drandrepontes/` saiu, DEC-221) |

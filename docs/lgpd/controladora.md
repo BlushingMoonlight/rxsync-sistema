@@ -173,10 +173,10 @@ Fornecedores comuns a várias operações:
 - **Fora do Brasil:** sim (OpenAI).
 - **Medidas:** só leitura de pacientes (DEC-041); o "pode editar" vem do cadastro, não do pedido (#7, item 4).
 
-## C11. Registro de uso da demonstração (datalog) — saindo (DEC-221)
+## C11. Registro de uso da demonstração (datalog) — encerrado (DEC-221)
 
-> A página saiu do site e da Política (v25, 30/11/2026); nada novo é registrado. O que já está nas tabelas `demo_*`
-> é apagado sem exportar no par 3 da #267; até lá, vale o prazo abaixo.
+> A página saiu do site e da Política (v25, 30/11/2026), o workflow 42 saiu e o `sql/107` apagou as tabelas `demo_*`, sem
+> exportar os dados. O tratamento não existe mais; o registro abaixo fica como histórico.
 
 - **Titulares:** quem usa a demonstração do projeto Enterprise (o Dr. André, convidados e a equipe).
 - **Dados:** usuário escolhido, aparelho, IP, navegador, sessões, telas, toques, escopos salvos, respostas do

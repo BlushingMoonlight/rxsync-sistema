@@ -390,8 +390,7 @@ saíram dela.
 
 1. **O projeto do Dr. André sai (DEC-221, #267).** Saíram as 14 páginas da `demo/drandrepontes/` e o teste
    `demo_registro.mjs` (par 1) e o workflow **42 - Site - Datalog da demo**, com os webhooks `/demo-log`, `/demo-salvar` e
-   `/demo-log-ver` e os 2 cenários `42_*` (par 2). Falta: as tabelas e funções `demo_*` (`sql/025` e `sql/059`; par 3). Até o par 3, o 03 continua
-   apagando o registro de cada aparelho 90 dias depois do último uso (`demo_limpar`).
+   `/demo-log-ver` e os 2 cenários `42_*` (par 2), e as tabelas e funções `demo_*` (`sql/107`, par 3), sem exportar os dados.
 2. **`/email-recebido` fica em modo observar** (DEC-138; a recusa, o J-40, foi abandonada pelo Jean em 26/10/2026,
    DEC-160). O 41 confere a assinatura do Resend no banco (`rx_resend_assinatura`), conta e segue; ele confia no que
    busca no próprio Resend pelo `email_id`. Se o segredo nunca foi colado, chega na Central, 1 vez por dia, o aviso de
