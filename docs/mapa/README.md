@@ -86,7 +86,7 @@ flowchart LR
 
 | Página | O que tem | Situação |
 |---|---|---|
-| [Funcionalidades](funcionalidades.md) | O catálogo de tudo o que a plataforma faz, por ambiente (site, contratação, painel, atendimento, assistente de gestão, Central, backend, Enterprise e integrações), as 49 ligações entre os ambientes e o que está fora de ordem (DEC-130). | pronto |
+| [Funcionalidades](funcionalidades.md) | O catálogo de tudo o que a plataforma faz, por ambiente (site, contratação, painel, atendimento, assistente de gestão, Central, backend, Enterprise e integrações), as 48 ligações entre os ambientes (a C-49, do workflow 42, saiu na DEC-221) e o que está fora de ordem (DEC-130). | pronto |
 | [Pacotes](pacotes.md) | O SaaS dividido em 19 pacotes de ponta a ponta para o pente fino: o que cada um faz, quem usa, o peso, as peças (cada workflow, tabela, página e tela com um dono só), as fronteiras, os testes e a ordem do pente fino. | pronto |
 | [Camadas](camadas.md) | Tudo o que forma a RXSync separado por onde mora (n8n, banco, interface, textos, GitHub, serviços de fora, documentos), com os totais, o pacote de cada peça e o que tem teste; os prompts do pente fino de cada camada estão em [`docs/pente-fino/`](../pente-fino/LEIA-ME.md). | pronto |
 | [Banco](banco.md) | As tabelas e as funções do Postgres, quem lê e quem grava cada uma, as ligações entre elas e os prazos de guarda. | pronto |
@@ -107,7 +107,7 @@ flowchart LR
 
 | O quê | Quantos | Observação |
 |---|---|---|
-| Workflows no n8n | 33 | 32 da RXSync (00 a 06, 10 a 14, 20 a 29, 30 a 32, 40, 41 e 50 a 54) e 1 que existe só por um projeto Enterprise (o 42; ver Pontos de atenção). |
+| Workflows no n8n | 32 | 32 da RXSync (00 a 06, 10 a 14, 20 a 29, 30 a 32, 40, 41 e 50 a 54). O 42, do projeto do Dr. André, saiu (DEC-221). |
 | Tabelas no Postgres | 108 | 103 da RXSync (lista no `CLAUDE.md` e no [banco](banco.md), seção 8) e 5 temporárias de um projeto Enterprise (`demo_*`). Contadas no banco-modelo dos cenários com todos os `sql/` até o `sql/102`. |
 | Funções no Postgres | 441 | Contadas no banco-modelo dos cenários com o `sql/106` (fora as 36 do `pgcrypto`): 433 da RXSync e 8 `demo_*` do projeto Enterprise; 14 gatilhos; as sem uso saíram no `sql/104` (pente fino da camada 8), menos as do app autenticador que a entrada da Central ainda chama (marcadas no [banco](banco.md)). Lista das principais no [banco](banco.md), seção 9. |
 | Páginas do site | 27 | 11 páginas (`index`, `contratar`, `teste`, `onboarding`, `conectar`, `painel/` (o painel da clínica, DEC-156), `conta-excluir`, `central/` (Central RXSync), `privacidade`, `painel-da-clinica/` e `assistente-whatsapp-clinica/` (a página do anúncio)), a `404.html`, as 8 versões de `termos/` (v1 a v8; a v8 publicada em 01/11/2026) e os guias (`guias/` e 6 guias, DEC-172). Mais o arquivo de verificação do Google Search Console. A página do painel antigo saiu (DEC-213), a demonstração por link também (DEC-214) e a pasta `demo/`, com a demonstração do Dr. André, também (DEC-221). Tudo no visual do Âncora (DEC-156). |
@@ -119,10 +119,9 @@ Auditorias e o cruzamento com as Issues: [`docs/auditorias/`](../auditorias/LEIA
 
 Só anotações; nada foi corrigido.
 
-1. **Itens que existem só por um projeto Enterprise** (não detalhados no mapa): o workflow **42 - Site - Datalog da demo**;
-   as tabelas `demo_config`, `demo_dispositivos`, `demo_escopo`, `demo_eventos` e `demo_respostas`; as 8 funções
+1. **Itens que existem só por um projeto Enterprise** (não detalhados no mapa): as tabelas `demo_config`, `demo_dispositivos`, `demo_escopo`, `demo_eventos` e `demo_respostas`; as 8 funções
    `demo_gravar_eventos`, `demo_salvar`, `demo_ler`, `demo_texto`, `demo_codigo`, `demo_usuario` (`sql/025`), `demo_ip_resumo` e
-   `demo_limpar` (`sql/059`). Saem pela DEC-221 (#267): as páginas da pasta `demo/` do site já saíram (par 1); o 42 sai no par 2 e as tabelas e funções, num SQL novo, no par 3.
+   `demo_limpar` (`sql/059`). Saem pela DEC-221 (#267): as páginas da pasta `demo/` do site (par 1) e o workflow 42 (par 2) já saíram; as tabelas e funções saem num SQL novo, no par 3.
 2. **Plano Enterprise da RXSync × projeto Enterprise.** Os workflows 26, 27 e 28 (API, avisos de eventos e envio de
    mensagens) e as tabelas `api_*`, `avisos_*` e `clinica_ultimo_envio` são do **plano** Enterprise da RXSync (Projeto 1,
    itens 31 a 36) e estão mapeados por completo. Hoje nenhum sistema usa essa API (o painel do Projeto 2 saiu

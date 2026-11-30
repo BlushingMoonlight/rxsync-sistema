@@ -40,7 +40,6 @@ Nome sempre no formato **`NN - Área - Nome`**. O número diz a área:
 | **40–49 · Site** | | |
 | 40 | Site - Mini teste | o teste da assistente na página inicial |
 | 41 | Site - E-mail e formulário | e-mails de contato e pedidos de demonstração |
-| 42 | Site - Datalog da demo | registro de uso da demonstração do Dr. André, escopos salvos e questionário (temporário: tabelas `demo_*`, sql/025) |
 | **50–59 · Marketing** | | |
 | 50 | Marketing - Busca de leads | busca no Google Maps (SerpAPI) uma página por rodada, só o mínimo de cada negócio, com filtros, exclusões e pontuação no banco (publicado; não faz nada sozinho enquanto as chaves da prospecção estão desligadas, DEC-084; DEC-077) |
 | 51 | Marketing - Disparo | uma mensagem por número a cada 2 minutos, com todas as travas no banco e o sorteio do anúncio; envio pelo token da instância (publicado; não faz nada sozinho enquanto as chaves da prospecção estão desligadas, DEC-084; DEC-081) |

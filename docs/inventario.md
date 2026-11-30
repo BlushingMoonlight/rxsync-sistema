@@ -19,7 +19,7 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
 - **Para que serve:** tudo o que roda por trás da RXSync. Workflows do n8n, mudanças do banco (Postgres), scripts de
   publicação, o mapa do sistema, o registro de decisões e todas as Issues (inclusive as que são corrigidas no site).
 - **Pastas principais:**
-  - `n8n/`: um arquivo por workflow (33: 32 da RXSync e o 42, do projeto Enterprise; conferido em 18/11/2026, pente fino da camada 7);
+  - `n8n/`: um arquivo por workflow (32 da RXSync; o 42, do projeto do Dr. André, saiu em 30/11/2026, DEC-221);
   - `sql/`: mudanças do banco numeradas (`001` a `103` em 18/11/2026);
   - `sql/historico/`: a estrutura do banco até a criação do repositório;
   - `instalacao/`: o que foi configurado uma vez;
