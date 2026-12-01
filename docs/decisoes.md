@@ -5832,20 +5832,22 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 ### DEC-227
 **A Dra. Regina fica: 30 dias sem cobrança e não cancela mais**
 - **Data:** 01/12/2026.
-- **Decisão** (o Jean, 01/12/2026; ADR 0011 do `saas-standards`, "Dra. Regina fica"):
+- **Decisão** (o Jean, 01/12/2026; registrada no `BACKLOG.md` do `saas-standards`):
   - a clínica da Dra. Regina Biasoli (CLI-904, a primeira clínica de verdade, Essencial mensal, Pix combinado fora do
     Asaas, DEC-223) aceitou em 01/12/2026 a proposta para ficar, depois dos 3 dias com o WhatsApp fora do ar (DEC-223):
     **30 dias sem cobrança** e ela **não cancela mais**. O plano não muda;
   - a mensalidade de **15/12/2026 não é cobrada**; a próxima é em **15/01/2027**, e o vencimento continua todo dia 15;
   - `sql/113`, pelos mesmos caminhos da Central: o cancelamento agendado (`cancelar_em`), se houver, é desfeito e fica no
     registro da Central; uma linha nos combinados comerciais (tipo `retencao`); no Asaas, pela fila, as cobranças em
-    aberto até 14/01/2027 são canceladas e a próxima cobrança da assinatura passa a 15/01/2027, com uma foto nova; um
-    aviso em Financeiro. A clínica não recebe e-mail por este arquivo (o combinado foi feito com ela pelo Jean);
+    aberto **da assinatura dela** de 02/12/2026 a 14/01/2027 são canceladas (uma vencida de antes fica: é o alerta de
+    atraso do Jean, DEC-223) e a próxima cobrança da assinatura passa a 15/01/2027, a não ser que a assinatura já esteja
+    nessa data ou depois (aí a data não volta, para não cobrar em dobro, e o aviso pede para conferir), com uma foto nova;
+    um aviso em Financeiro, que pede para conferir na foto nova que não ficou cobrança em aberto antes de 15/01/2027. A clínica não recebe e-mail por este arquivo (o combinado foi feito com ela pelo Jean);
   - feito por SQL e não pela Central porque a Central não tem um lugar para registrar um combinado sem uma ação de
     cobrança, e o desfazer do cancelamento, a cobrança cancelada e a data nova seriam três confirmações de nível 3.
 - **Por quê:** decisão do Jean (01/12/2026).
 - **Descartado:** contar os 30 dias do aceite (vencimento em 31/12/2026); mudar o dia do vencimento.
 - **Situação:** vigente. Completa a DEC-223.
 - **Código antigo:** —
-- **Origem:** decisão do Jean de 01/12/2026 (ADR 0011 do `saas-standards`).
+- **Origem:** decisão do Jean de 01/12/2026 (`BACKLOG.md` do `saas-standards`).
 - **Mapa:** [financeiro](mapa/financeiro.md)
