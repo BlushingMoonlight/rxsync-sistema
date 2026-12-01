@@ -13,11 +13,14 @@
 --      rx_central_clinicas, rx_central_extra, rx_central_termos_v9, rx_central_ia, rx_central_conversas_enviar,
 --      rx_central_tela_funil, rx_asaas_pedido_resultado, rx_conta_exclusao_confirmar, rx_painel, rx_painel_pausa,
 --      rx_mini_teste_criar e rx_resend_assinatura;
---   2) os 7 comentários de tabela e coluna que citavam o Telegram são reescritos.
+--   2) os 7 comentários de tabela e coluna que citavam o Telegram são reescritos;
+--   3) a descrição da chave chatwoot_contatos_antigos (central_config, aparece nos Ajustes da Central) fala da contagem
+--      no aviso interno (só o texto; o valor da chave não muda).
 -- Fica de fora: as funções da prospecção (rx_prosp_* e rx_central_prosp*), que saem inteiras no sql/112 (DEC-224).
 -- Quem usa: os workflows 04 (Central), 29 (entrada do painel), 31 (pedidos ao Asaas) e 40 (mini teste), que leem o
 --   aviso_equipe e o mandam ao 02; o 41 chama a rx_resend_assinatura (nela, só um comentário muda).
--- Pode rodar de novo: CREATE OR REPLACE e COMMENT ON dão o mesmo resultado; a conferência no fim só lê.
+-- Pode rodar de novo: CREATE OR REPLACE, COMMENT ON e o UPDATE da descrição dão o mesmo resultado; a conferência no fim
+--   só lê.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
@@ -2146,7 +2149,11 @@ COMMENT ON COLUMN central_desafios.codigo_hash IS 'bcrypt do código de 6 dígit
 COMMENT ON COLUMN central_sessoes.como IS 'Como a sessão começou: email (senha + código por e-mail; as de antes do sql/110 guardam o nome antigo), senha_nova (criou ou trocou a senha) ou lembranca (aparelho lembrado, sql/048).';
 COMMENT ON COLUMN central_avisos.texto IS 'Texto do aviso interno, com os números longos mascarados pelo 02 (DEC-179, sql/082). Guardado 90 dias (workflow 03) ou até o Jean apagar.';
 
--- ============================================================ 3) conferência (desfaz tudo se falhar)
+-- ============================================================ 3) a descrição da chave dos contatos antigos do Chatwoot
+UPDATE central_config SET descricao = replace(descricao, 'ver a contagem no Telegram', 'ver a contagem no aviso interno (Central › Avisos)')
+ WHERE chave = 'chatwoot_contatos_antigos' AND descricao LIKE '%ver a contagem no Telegram%';
+
+-- ============================================================ 4) conferência (desfaz tudo se falhar)
 DO $$
 DECLARE v_sobra text;
 BEGIN
@@ -2161,6 +2168,11 @@ BEGIN
   SELECT string_agg(d.classoid::regclass::text || ' ' || d.objoid || '.' || d.objsubid, ', ') INTO v_sobra
     FROM pg_description d WHERE d.description ~* 'telegram';
   IF v_sobra IS NOT NULL THEN RAISE EXCEPTION 'sql/110: comentário ainda cita o Telegram: %. Nada foi aplicado.', v_sobra; END IF;
+
+  -- Nenhuma chave da Central cita o Telegram (nome, valor ou descrição).
+  SELECT string_agg(chave, ', ' ORDER BY chave) INTO v_sobra FROM central_config
+   WHERE chave ~* 'telegram' OR valor ~* 'telegram' OR COALESCE(descricao, '') ~* 'telegram';
+  IF v_sobra IS NOT NULL THEN RAISE EXCEPTION 'sql/110: chave da Central ainda cita o Telegram: %. Nada foi aplicado.', v_sobra; END IF;
 
   -- A entrada pela senha + código abre a sessão com o rótulo novo e devolve o aviso na chave nova.
   IF position('rx_central_abrir_sessao(''email''' IN (SELECT prosrc FROM pg_proc WHERE oid = 'rx_central(text,text,jsonb,text,text)'::regprocedure)) = 0 THEN

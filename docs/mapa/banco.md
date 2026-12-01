@@ -552,7 +552,8 @@ Só anotações.
 
 - `sql/110`: 22 funções recriadas só com a troca do nome da chave do texto do aviso interno (do nome antigo, o do mensageiro, para
   `aviso_equipe`, que os workflows 04, 29, 31 e 40 mandam ao 02), o rótulo `email` em `central_sessoes.como` para a
-  entrada pela senha + o código e os comentários (de 7 colunas e tabelas também). Entre elas estão a `rx_central` e a
+  entrada pela senha + o código e os comentários (de 7 colunas e tabelas também, e a descrição da chave
+  `chatwoot_contatos_antigos`). Entre elas estão a `rx_central` e a
   `rx_central_ia`, que também estavam no 109: quem for mexer nessas 22 parte do 110.
 
 ## Decisões

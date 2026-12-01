@@ -5770,8 +5770,9 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   - **banco (`sql/110`):** 22 funções são recriadas (cópia da versão valendo) com a chave do texto do aviso interno
     renomeada de `telegram` para `aviso_equipe`; a sessão aberta pela senha + o código passa a ter o rótulo `email` em
     `central_sessoes.como` (o código vai por e-mail desde a DEC-186; as sessões e o registro de antes ficam como estão);
-    os comentários das funções e 7 comentários de tabela e coluna falam do aviso interno. Uma conferência no fim para o
-    arquivo se sobrar função (fora das da prospecção, que saem no `sql/112`, DEC-224) ou comentário com o nome antigo;
+    os comentários das funções, 7 comentários de tabela e coluna e a descrição da chave `chatwoot_contatos_antigos`
+    falam do aviso interno. Uma conferência no fim para o arquivo se sobrar função (fora das da prospecção, que saem no
+    `sql/112`, DEC-224), comentário ou chave da Central com o nome antigo;
   - **workflows (00, 01, 02, 03, 04, 10, 12, 20, 23, 24, 25, 27, 29, 30, 31, 40 e 41):** leem `aviso_equipe` do banco e
     usam o mesmo nome nos campos que montam; no 12, os tipos internos de aviso passam a `equipe` e `equipe_erro`; os
     Leia-me, notas e comentários falam do aviso interno (o Leia-me do 01, que ainda descrevia os bots, foi reescrito
