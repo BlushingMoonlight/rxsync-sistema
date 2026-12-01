@@ -1,6 +1,6 @@
 # Inventário dos repositórios
 
-Os repositórios da RXSync (e o da AVX, cujo formulário passa pelo workflow 41) na conta **BlushingMoonlight** no GitHub, conferidos em 14/10/2026; a lista de todos os repositórios da conta (os outros SaaS) fica no `MANUAL.md` do repositório `saas-standards`; a parte do `rxsync-sistema` (pastas, credenciais, segredos, Actions e webhooks) foi reconferida em 24/10/2026. Atualize esta página quando um
+Os repositórios da RXSync (e o da AVX, que saiu do RXSync pela DEC-229) na conta **BlushingMoonlight** no GitHub, conferidos em 14/10/2026; a lista de todos os repositórios da conta (os outros SaaS) fica no `MANUAL.md` do repositório `saas-standards`; a parte do `rxsync-sistema` (pastas, credenciais, segredos, Actions e webhooks) foi reconferida em 24/10/2026. Atualize esta página quando um
 repositório for criado, mudar de visibilidade, ganhar alguém com acesso ou mudar o jeito de ir para o ar.
 
 Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/README.md#repositórios).
@@ -11,7 +11,7 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
 |---|---|---|---|---|---|---|
 | `rxsync-sistema` | privado | n8n, banco, Actions, mapa, decisões e todas as Issues da RXSync | ativo | desligado | não | **ligadas** (é aqui que ficam) |
 | `rxsync` | **público** | site rxsync.com.br e painel do cliente | ativo | ligado (desligar) | **sim** | ligadas, nenhuma Issue (desligar) |
-| `avxautomacao` | **público** | site de outra empresa (AVX); o formulário passa pelo 41 (DEC-128) | ativo | ligado | sim | ligadas |
+| `avxautomacao` | **público** | site de outra empresa (AVX); desde a DEC-229, nada dela passa pelo RXSync | ativo | ligado | sim | ligadas |
 
 O `rxsync-enterprise-evoluir`, do projeto do Dr. André, foi apagado em 30/11/2026, sem arquivar e sem guardar nada
 (DEC-221); a numeração dos itens passou a morar só no `docs/projeto-1-gestao-inteligente.md`.
@@ -118,8 +118,8 @@ Público, com GitHub Pages (`avxautomacao.com.br`). Site de outra empresa (AVX, 
 22/10/2026 (DEC-128, substitui a DEC-010), no mesmo padrão do `rxsync`: CLAUDE.md, README, SECURITY, modelo de PR e
 `scripts/verificar_site.mjs` em todo PR. Desde 30/11/2026, segue o `saas-standards`, do mesmo jeito que a DEC-222
 aplicou no `rxsync`: o bloco v6 na variante pública no topo do `CLAUDE.md`, o `.gitignore` do modelo e o Merge do
-orquestrador, com a CI verde. O formulário de contato chama o workflow 41 (`/formulario-avx`), que avisa na Central ›
-Avisos (assunto AVX, desde o `sql/083`, DEC-184); o Formspree saiu. Na busca de 14/10/2026, o
+orquestrador, com a CI verde. Desde a DEC-229 (ADR 0011), o formulário de contato fala com o n8n
+da própria AVX (`avxautomacao#9` e `avxautomacao-sistema#15`); nada dela passa pelo RXSync. Na busca de 14/10/2026, o
 histórico não tinha segredos; o que aparece (o formulário antigo do Formspree e o WhatsApp da AVX, nos commits
 antigos, e o código do Google Analytics) é público de propósito.
 

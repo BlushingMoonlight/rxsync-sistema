@@ -66,7 +66,7 @@ Credenciais (pelo nome, como estão nos nós): `Postgres RXSync` (233 nós), `Ev
 | 31 | Financeiro - Gestão de assinantes | 89 | cron 10 8 * * *; a cada 15 min | Postgres RXSync, Asaas Sandbox, Resend, Evolution API, Chatwoot - Admin | P11 | 26 |
 | 32 | Financeiro - Pagamento das consultas | 33 | /pagamento-clinica; chamado por outro workflow; /asaas-clinica; a cada 15 min | Postgres RXSync, Evolution API | P08 | 25 |
 | 40 | Site - Mini teste | 31 | /mini-teste-iniciar; /mini-teste-mensagem | Postgres RXSync, Evolution API, OpenAI account | P01 | 4 |
-| 41 | Site - E-mail e formulário | 28 | /email-recebido; /formulario-site; /formulario-avx | Resend, Evolution API, Postgres RXSync | P01 | 15 |
+| 41 | Site - E-mail e formulário | 22 | /email-recebido; /formulario-site | Resend, Evolution API, Postgres RXSync | P01 | 15 |
 
 **Teste:** cada workflow tem cenários no simulador (`scripts/cenarios/NN_*.json`, `node scripts/rodar_cenarios.mjs NN`), que
 rodam o workflow de verdade com os serviços de fora fingidos. **Sem teste:** o comportamento contra os serviços de verdade

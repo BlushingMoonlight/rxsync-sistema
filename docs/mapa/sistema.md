@@ -76,7 +76,6 @@ flowchart LR
 | Workflows | workflow 02 (`/notificar`) | `{categoria, texto}` com o cabeçalho de autenticação. Categoria desconhecida vai para Sistema; texto com mais de 4.000 letras é cortado. |
 | GitHub Actions | workflow 02 (`/notificar-github`) | Só o texto. O token é conferido em `config_segredos` (`deploy_token`); a categoria é sempre Alertas. |
 | workflow 02 | notificações (`central_push`, `painel_push`) | Um sinal vazio (VAPID em JavaScript puro, DEC-181) a cada inscrição do assunto; o aparelho pergunta só os números (`push_resumo`). O painel só recebe "Precisa de você" da própria clínica. |
-| workflow 02 | `central_avisos` (categoria `avx`, DEC-128) | Contato do site da AVX (41): desde o `sql/083` (#225), na Central com o assunto AVX, como os outros avisos (DEC-184). |
 | todos os workflows | execuções do n8n | Desde o PR 1 de 22/10/2026 (DEC-134, #98), **nenhum workflow guarda as execuções que dão certo** (o 02 e o 41 já não guardavam, DEC-129 e DEC-061; entraram o 00, 01, 03, 20, 21, 22, 25, 30 e 31). As com erro continuam guardadas, pelo prazo do servidor: 7 dias, com `EXECUTIONS_DATA_PRUNE=true` e `EXECUTIONS_DATA_MAX_AGE=168` no serviço do n8n (J-39). O `verificar.mjs` acusa o workflow que voltar a guardar. |
 | workflow 02 | `central_avisos` | **Resumir aviso (central)** → **Gravar aviso (central)**: categoria, tipo (lista fixa), clínica e o **texto** (90 dias; números longos só com os 4 últimos dígitos, DEC-179). A lista de tipos tem os 18 que viravam "outro" (N-55); cada tipo tem um nome na tela da Central (auditoria de 01/11/2026, FD-25). Os tipos da prospecção saíram (DEC-224); a categoria vendas fica para os outros avisos. |
 
@@ -91,7 +90,6 @@ flowchart LR
 | suporte | 24 (pedido de ajuda com a agenda), 41 (e-mail recebido) |
 | painel | 24 (alterações feitas pela clínica no painel, na agenda e nos pacientes), 29 (entrada do painel) |
 | sistema | 25 e 31 (exclusão de dados) e qualquer categoria desconhecida |
-| avx | 41 (contato do site da AVX, com os dados; DEC-128) |
 
 ## 03: limpeza de dados
 
@@ -188,6 +186,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-119](../decisoes.md#dec-119) · Webhook do Chatwoot assinado (observar → recusar), dono conferido no Chatwoot e chat do painel com a sessão de quem conversa
 - [DEC-122](../decisoes.md#dec-122) · IA da agenda: só a própria consulta, as regras da grade no banco; SQL novo falha rápido (lock_timeout)
 - [DEC-128](../decisoes.md#dec-128) · Formulário do site da AVX pelo workflow 41: só no aviso interno (categoria avx), com os dados, fora do banco (na Central › Avisos desde a DEC-184)
+- [DEC-229](../decisoes.md#dec-229) · O formulário da AVX saiu do RXSync: nada no 41 nem no 02 (ADR 0011)
 - [DEC-145](../decisoes.md#dec-145) · IA da Central: o banco conduz a conversa e roda as ferramentas, filtro do "nunca" na leitura e na proposta, nada muda sem o Confirmar
 - [DEC-129](../decisoes.md#dec-129) · Avisos internos com o texto escapado (regra do mensageiro antigo, sem uso desde a DEC-184); o 02 não guarda as execuções que dão certo
 - [DEC-149](../decisoes.md#dec-149) · Contatos do Chatwoot de quem sai: apagados com proteções; os antigos, só com a chave ligada pelo Jean
@@ -198,6 +197,6 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-179](../decisoes.md#dec-179) · O 02 grava o texto na Central, manda as notificações e o e-mail dos urgentes; o 01 avisa as falhas também à Central (nunca as do próprio 02)
 - [DEC-181](../decisoes.md#dec-181) · Notificações sem conteúdo, assinadas em JavaScript puro no 02 (`scripts/vapid_teste.mjs`)
 - [DEC-221](../decisoes.md#dec-221) · O projeto do Dr. André sai por inteiro: o workflow 42 saiu, o texto do 03 não cita mais a demonstração e a `rx_limpeza_prazos` não chama mais a `demo_limpar` (`sql/107`)
-- [DEC-184](../decisoes.md#dec-184) · Nenhum workflow tem nó de mensageiro; o 02 grava tudo na Central (inclusive a AVX) e o 01 manda por e-mail a falha do próprio 02; o `sql/083` para (e nada do PR vai ao ar) se a Central não tiver um e-mail de cadastro válido; o código de entrada vai a esse e-mail (DEC-186)
+- [DEC-184](../decisoes.md#dec-184) · Nenhum workflow tem nó de mensageiro; o 02 grava tudo na Central e o 01 manda por e-mail a falha do próprio 02; o `sql/083` para (e nada do PR vai ao ar) se a Central não tiver um e-mail de cadastro válido; o código de entrada vai a esse e-mail (DEC-186)
 - [DEC-224](../decisoes.md#dec-224) · A prospecção saiu: os workflows 50 a 54, os tipos de aviso dela no 02 e os nós do 04 que chamavam o 52 e o 54; a publicação arquiva no n8n o workflow que saiu da pasta
 - [DEC-225](../decisoes.md#dec-225) · Sem o nome antigo do mensageiro: a chave do aviso interno se chama `aviso_equipe` (`sql/110`), nos workflows, no verificador e nos cenários

@@ -41,7 +41,7 @@ flowchart TB
 | n8n | Resend | E-mails para a clínica (comprovante, links, avisos de teste e de cobrança). O Resend também avisa o n8n quando chega e-mail para a RXSync. |
 | n8n | Asaas | Cria cliente, assinatura e taxa; consulta, muda e cancela cobranças. O Asaas avisa o n8n quando um pagamento é confirmado ou atrasa. |
 | n8n | Reservio | A cada 2 minutos lê e grava consultas na agenda externa da clínica. |
-| n8n | Central RXSync | Avisos internos da RXSync na Central › Avisos (vendas, clientes, financeiro, alertas, suporte, painel, sistema, entradas e AVX), com e-mail dos urgentes e notificação no aparelho (DEC-184). |
+| n8n | Central RXSync | Avisos internos da RXSync na Central › Avisos (vendas, clientes, financeiro, alertas, suporte, painel, sistema e entradas), com e-mail dos urgentes e notificação no aparelho (DEC-184). |
 | GitHub Actions | n8n | Na `main`, publica os SQL novos e os workflows alterados. Todo dia às 6h copia os workflows do n8n de volta para a pasta `n8n/`. |
 | Sistema da clínica Enterprise | n8n | Usa a API (`/webhook/api`) para ler e mudar agenda e configurações e pedir mensagens. Recebe da RXSync os avisos de eventos, assinados. |
 
@@ -78,8 +78,8 @@ flowchart LR
 - **`rxsync-sistema`:** um Merge que muda `n8n/` ou `sql/` publica sozinho (Action "Publicar no banco e no n8n").
   Documentos (`docs/`, `.github/`) não publicam nada.
 - **`rxsync`:** um Merge atualiza o site em 1 ou 2 minutos (GitHub Pages).
-- **`avxautomacao`:** site de outra empresa (AVX), no mesmo padrão do `rxsync` desde a DEC-128. Só o formulário de
-  contato passa por aqui (workflow 41, categoria `avx` do 02, sem banco nem Central; ver [site](site.md)).
+- **`avxautomacao`:** site de outra empresa (AVX). Desde a DEC-229 (ADR 0011), nada dela passa pelo RXSync: o formulário
+  de contato fala com o n8n da própria AVX.
 
 ## Índice
 
