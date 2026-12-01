@@ -34,7 +34,7 @@ const jws = (cl, chave = rsa.privateKey, kid = 'kid-teste') => { const a = b64u(
 // Conferência independente (node:crypto) de que o JWT de teste é uma assinatura RS256 válida.
 const t0 = jws(base); const [h0, p0, s0] = t0.split('.');
 ok(crypto.verify('RSA-SHA256', Buffer.from(h0 + '.' + p0), rsa.publicKey, Buffer.from(s0, 'base64url')), '00: o JWT de teste é RS256 válido (conferido pelo node:crypto)');
-for (const [modo, wc, node] of [['só o crypto do Node (o n8n com a variável)', false, true], ['só o Web Crypto', true, false]]) {
+for (const [modo, wc, node] of [['só o crypto do Node (o n8n com a variável)', false, true], ['só o Web Crypto', true, false], ['os dois (usa o do Node)', true, true]]) {
   const o = jwt => rodar(ORIGEM, { 'Receber do GitHub': { headers: jwt ? { 'x-github-oidc': jwt } : {} } }, { keys: [jwk] }, wc, node);
   console.log('— ' + modo);
   let r = await o(t0); ok(r.ok === true && r.motivo === '' && r.sha === 'a'.repeat(40) && r.sem_webcrypto === false, '00: prova válida da main é aceita');
@@ -48,6 +48,8 @@ for (const [modo, wc, node] of [['só o crypto do Node (o n8n com a variável)',
   r = await o(jws({ ...base, exp: agora - 600 })); ok(!r.ok && r.motivo === 'prova vencida', '00: prova vencida é recusada');
   r = await o(jws(base, rsa.privateKey, 'kid-desconhecido')); ok(!r.ok && /não publica/.test(r.motivo), '00: chave que o GitHub não publica é recusada');
   r = await o(null); ok(!r.ok && /sem a prova/.test(r.motivo), '00: pedido sem a prova é recusado');
+  r = await rodar(ORIGEM, { 'Receber do GitHub': { headers: { 'x-github-oidc': t0 } } }, { keys: [{ ...jwk, n: 'AAAA' }] }, wc, node);
+  ok(!r.ok, '00: chave pública com n inválido é recusada (nunca aceita)');
 }
 console.log('— sem nenhum dos dois (o n8n sem a variável e sem o Web Crypto)');
 const r0 = await rodar(ORIGEM, { 'Receber do GitHub': { headers: { 'x-github-oidc': t0 } } }, { keys: [jwk] }, false, false);

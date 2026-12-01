@@ -33,9 +33,10 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   // serviço do n8n), e só o "Conferir origem" do 00 o usa, com o Web Crypto de reserva. Nenhum outro nó usa require.
   for (const n of w.nodes) {
     const cod = String(n.parameters?.jsCode || '').replace(/\/\/.*$/gm, '');
-    const usos = [...cod.matchAll(/\brequire\s*\(\s*([^)]*)\)/g)].map(m => m[1].trim());
-    const liberado = /^00 - /.test(w.name) && n.name === 'Conferir origem' && usos.every(u => u === "'crypto'");
-    if (usos.length && !liberado) erro(`${f}: o nó "${n.name}" usa require; só o "Conferir origem" do 00 usa o require('crypto') (DEC-108, DEC-228)`);
+    // Qualquer "require" que não seja exatamente require('crypto') no nó liberado é acusado (também r = require; r('fs')).
+    const total = (cod.match(/\brequire\b/g) || []).length, certos = (cod.match(/\brequire\('crypto'\)/g) || []).length;
+    const liberado = /^00 - /.test(w.name) && n.name === 'Conferir origem' && total === certos;
+    if (total && !liberado) erro(`${f}: o nó "${n.name}" usa require; só o "Conferir origem" do 00 usa o require('crypto') (DEC-108, DEC-228)`);
   }
   // Tokens e códigos nunca com Math.random (#92): sorteio no banco (rx_token_28, gen_random_bytes) ou crypto.
   for (const n of w.nodes)
@@ -721,7 +722,8 @@ if (/DELETE FROM pacientes_exclusoes/.test(ultimaFuncao('rx_clinica_apagar'))) e
     const conf = z.w.nodes.find(n => n.name === 'Conferir origem');
     if (JSON.stringify(vem('É pedido da publicação?')) !== '[["Veio da main?",0]]' || JSON.stringify(vem('Aplicar no banco')) !== '[["É pedido da publicação?",1]]'
         || JSON.stringify(vem('Responder à publicação')) !== '[["É pedido da publicação?",0]]'
-        || !conf || !/refs\/heads\/main/.test(conf.parameters.jsCode) || !/publicar\.yml/.test(conf.parameters.jsCode) || !/cripto\.verify\(/.test(conf.parameters.jsCode) || !/subtle\.verify\(/.test(conf.parameters.jsCode))
+        || !conf || !/refs\/heads\/main/.test(conf.parameters.jsCode) || !/publicar\.yml/.test(conf.parameters.jsCode) || !/cripto\.verify\(/.test(conf.parameters.jsCode) || !/subtle\.verify\(/.test(conf.parameters.jsCode)
+        || !/if \(!temNode && !subtle\) return \[\{ json: \{ ok: true, motivo: '', sha: '', sem_webcrypto: true \} \}\];/.test(conf.parameters.jsCode))
       erro(`${z.f}: o "Aplicar no banco" e o "Responder à publicação" só podem vir do "Veio da main?" (saída verdadeira), pelo "É pedido da publicação?", depois do "Conferir origem" com a assinatura do GitHub, a main e o publicar.yml (DEC-106, DEC-141)`);
   }
   const yml = fs.existsSync('.github/workflows/publicar.yml') ? fs.readFileSync('.github/workflows/publicar.yml', 'utf8') : '';
