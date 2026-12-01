@@ -5893,9 +5893,11 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     - do workflow 02: a categoria `avx` (um aviso com ela, agora, vai para Sistema, como qualquer categoria desconhecida);
     - os 5 cenários da AVX, e a regra do `verificar.mjs` se inverte: nenhum workflow recebe o formulário da AVX nem manda
       aviso na categoria `avx`;
-  - **num PR à parte, que apaga dado em produção** (com o ok do Jean e o snapshot do dia): os avisos da AVX guardados na
-    Central (`central_avisos`, categoria `avx`, com nome, e-mail e telefone de quem escreveu) e o assunto AVX da Central
-    (a `rx_central_extra`, as preferências de notificação e o site);
+  - **num PR à parte, que apaga dado em produção** (com o ok do Jean e o snapshot do dia), o `sql/114`: os avisos da AVX
+    guardados na Central (`central_avisos`, categoria `avx`, com nome, e-mail e telefone de quem escreveu, e um contato
+    dela que tenha caído em Sistema no intervalo da publicação), sem exportar; o assunto AVX das preferências de
+    notificação (o aparelho que só recebia a AVX perde a inscrição, porque a lista vazia quer dizer "todos"), da
+    `rx_central_extra` e da Central no site (`rxsync`);
   - a linha "Recurso compartilhado" do bloco do `saas-standards` (que ainda cita o formulário da AVX no workflow 41) muda
     no próprio `saas-standards` (ADR 0011, item 4); aqui o bloco não se edita à mão.
 - **Por quê:** decisão do Jean: nada de ligação entre projetos (ADR 0011).

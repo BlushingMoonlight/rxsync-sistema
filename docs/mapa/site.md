@@ -389,7 +389,7 @@ saíram dela.
    sem rua nem número (risco aceito).
 4. ~~**A página inicial é só de saúde, e a abordagem a outros negócios não**~~ (#149): saiu com a prospecção (DEC-224).
 5. ~~**Formulário da AVX (DEC-128): dados no aviso.**~~ Saiu do RXSync (DEC-229): o formulário da AVX fala com o n8n dela.
-   Os avisos dela que ficaram na Central › Avisos saem num PR à parte (apaga dado; com o ok do Jean).
+   Os avisos dela que ficaram na Central › Avisos e o assunto AVX saíram no `sql/114` (DEC-229), sem exportar.
 6. **O chat abre numa aba nova na contratação, no onboarding e na conexão do WhatsApp** (`rxsync` #79, DEC-152). Quem
    está no meio de um desses passos vai para a página inicial para conversar; o que já foi digitado fica na aba de
    origem. Nas três páginas, a regra de segurança não deixa o widget do Chatwoot carregar ali.
