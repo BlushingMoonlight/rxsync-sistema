@@ -305,7 +305,7 @@ tabelas abaixo, todas da RXSync. As 27 tabelas da prospecção (`prosp_*`) estã
 | `indicadores_dia` | Foto diária dos números (sem dado pessoal) | 027 | 05 | 04 | 03 (25 meses) |
 | `recursos_liberados` | Recurso do Gestão liberado para uma clínica (motivo, quem, quando, fim opcional, revogação) | 029 | 04 | `rx_recursos` (10, 11, 13, 14, 24 e funções), 04 | 03, quando a clínica fica com os dados apagados |
 | `aceites_registro` | Cópia fixa do registro do aceite (data, IP, versão, acordo de tratamento); nunca editada nem apagada (gatilho) | 029 (cópia de todas as clínicas com aceite) | 029; 04 (antes da 1ª edição da empresa) | 04 (tela sensível) | nunca (prova do contrato; prazo na LGPD, C14) |
-| `combinados_comerciais` | O que foi combinado com a clínica: troca de plano, preço especial, isenção, extensão do teste (motivo e combinado) | 029 | 04 | 04 | — (prova do contrato) |
+| `combinados_comerciais` | O que foi combinado com a clínica: troca de plano, preço especial, isenção, extensão do teste, o Pix combinado fora do Asaas (`pix_fora_asaas` e `pix_fora_asaas_desfeito`, `sql/111`) (motivo e combinado) | 029 | 04 | 04 | — (prova do contrato) |
 | `central_pedidos_asaas` | Fila de pedidos da Central ao Asaas (pendente, enviando, feito, falhou) e a resposta | 029 | 04 (pedido), 31 (resultado) | 31, 04 | 03 (12 meses) |
 | 27 tabelas `prosp_*` | Sem uso desde o `sql/109`: a prospecção saiu (DEC-224); os workflows 50 a 54 saíram e nenhuma função da Central as lê | 031 a 036, 041 | — | — | todas no `sql/112` (PR à parte, com o ok do Jean), sem exportar os dados |
 | `asaas_fotos` | Foto diária das cobranças de cada clínica no Asaas (só leitura) | 029 | 31 | 04 | 03, quando a clínica fica com os dados apagados |
@@ -617,5 +617,6 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-220](../decisoes.md#dec-220) · "Números que ela não responde" com até 3000 letras (antes, 300): painel, Central (`sql/106`) e workflows 13, 22 e 24; o 10 lê a lista longa (cenários com 200 números)
 - [DEC-221](../decisoes.md#dec-221) · O projeto do Dr. André sai por inteiro: o `sql/107` recria a `rx_limpeza_prazos` sem a `demo_limpar` e apaga as 8 funções e as 5 tabelas `demo_*` (sem CASCADE, com conferência no fim)
 - [DEC-223](../decisoes.md#dec-223) · Pix fora do Asaas: a coluna `cadastro.pagamento_fora_asaas` (`sql/108`) e a CLI-904 marcada, sem o aviso de atraso de 29/11
+- [DEC-226](../decisoes.md#dec-226) · O Pix combinado marcado e desmarcado pela Central: o 04 grava `cadastro.pagamento_fora_asaas` pela `rx_central_pix_combinado` (`sql/111`)
 - [DEC-224](../decisoes.md#dec-224) · A prospecção saiu por inteiro: o `sql/109` recria 15 funções da Central sem ela e passa o preço do token da OpenAI a 2 chaves da `central_config`; o `sql/112` (PR à parte) apaga as 27 tabelas `prosp_*`, as funções, os 3 gatilhos, as origens do cadastro e as 8 chaves
 - [DEC-225](../decisoes.md#dec-225) · Sem o nome antigo do mensageiro: a chave do aviso interno se chama `aviso_equipe` (`sql/110`), nos workflows, no verificador e nos cenários
