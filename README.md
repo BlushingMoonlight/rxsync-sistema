@@ -70,7 +70,8 @@ Assim, o que for mudado direto na tela do n8n também fica guardado aqui.
 
 1. O Claude abre um **pull request** com as mudanças e a explicação.
 2. O GitHub confere os arquivos (✓ verde no pull request): JSON válido, nomes no padrão, ligações e referências entre nós, nomes dos SQL.
-3. Você revisa e clica em **Merge**.
+3. Um revisor independente confere e o orquestrador (a sessão do `saas-standards`) dá o **Merge**, com a CI verde
+   (DEC-222). PR que apaga dado em produção espera o seu ok e o snapshot da Hostinger do dia.
 4. Em 1 ou 2 minutos está no ar. O resultado aparece na aba **Actions** e na página do commit.
 
 Para desfazer: no pull request, botão **Revert**, e depois Merge do pull request de reversão.
@@ -105,7 +106,7 @@ Cada coisa num lugar, sem repetir:
 
 ## Rotina da semana (uns 20 minutos)
 
-1. **Conferir:** abra os PRs da coluna Conferir do quadro. Merge ou peça ajuste.
+1. **Conferir:** veja os PRs que o orquestrador deu Merge e responda os que esperam o seu ok (dado apagado em produção).
 2. **Esperando decisão:** responda pelo menos uma.
 3. **Fazendo:** puxe da coluna A fazer até ficar com no máximo 3.
 4. **P1:** veja se há alguma aberta.
