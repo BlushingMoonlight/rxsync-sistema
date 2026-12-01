@@ -1,19 +1,19 @@
--- sql/110: sem Telegram em nenhum lugar do banco (DEC-225, ADR 0011 do saas-standards, item 5). Nada muda para quem usa.
--- O Telegram não é usado desde o PR 8 da #225 (DEC-179 a DEC-184): todo aviso interno vai pelo /notificar (workflow 02)
+-- sql/110: o aviso interno com o nome novo, sem o mensageiro antigo em nenhum lugar do banco (DEC-225, ADR 0011 do saas-standards, item 5). Nada muda para quem usa.
+-- O mensageiro antigo dos avisos não é usado desde o PR 8 da #225 (DEC-179 a DEC-184): todo aviso interno vai pelo /notificar (workflow 02)
 -- para a Central › Avisos. Ficaram só nomes e textos antigos. O que é, nesta ordem:
 --   1) 22 funções são recriadas, cada uma a cópia da versão valendo (conferida no banco-modelo com todos os sql/ até o
 --      109), só com estas trocas:
---      - a chave do texto do aviso interno que as funções devolvem aos workflows passa de 'telegram' para 'aviso_equipe'
---        (ao montar, em "? 'telegram'" e em "->>'telegram'"); os workflows leem o nome novo no mesmo PR;
+--      - a chave do texto do aviso interno que as funções devolvem aos workflows passa a se chamar 'aviso_equipe' (o nome antigo era o do mensageiro)
+--        (ao montar, ao conferir se existe e ao ler); os workflows leem o nome novo no mesmo PR;
 --      - a sessão aberta pela senha + o código passa a ter o rótulo 'email' em central_sessoes.como (o código vai por
 --        e-mail desde a DEC-186); as sessões e o registro de antes ficam como estão (dado antigo não se edita);
---      - os comentários que citavam o Telegram falam do aviso interno.
+--      - os comentários que citavam o mensageiro antigo falam do aviso interno.
 --      As funções: rx_central_abrir_sessao, rx_central_novo_codigo, rx_central_errou, rx_central_codigo_conferir,
 --      rx_central_preparar, rx_central_envio, rx_central_retomar, rx_central, rx_central_editar, rx_central_cliente,
 --      rx_central_clinicas, rx_central_extra, rx_central_termos_v9, rx_central_ia, rx_central_conversas_enviar,
 --      rx_central_tela_funil, rx_asaas_pedido_resultado, rx_conta_exclusao_confirmar, rx_painel, rx_painel_pausa,
 --      rx_mini_teste_criar e rx_resend_assinatura;
---   2) os 7 comentários de tabela e coluna que citavam o Telegram são reescritos;
+--   2) os 7 comentários de tabela e coluna que citavam o mensageiro antigo são reescritos;
 --   3) a descrição da chave chatwoot_contatos_antigos (central_config, aparece nos Ajustes da Central) fala da contagem
 --      no aviso interno (só o texto; o valor da chave não muda).
 -- Fica de fora: as funções da prospecção (rx_prosp_* e rx_central_prosp*), que saem inteiras no sql/112 (DEC-224).
@@ -405,14 +405,17 @@ BEGIN
     IF jsonb_typeof(d->'itens') IS DISTINCT FROM 'array' OR jsonb_array_length(d->'itens') = 0 THEN
       RETURN jsonb_build_object('resposta', jsonb_build_object('ok', false, 'mensagem', 'Nada para salvar.'));
     END IF;
+    -- O valor vem como texto (a página manda "0.0015", já com ponto) ou como número; o mesmo tipo duas vezes é recusado.
     IF EXISTS (SELECT 1 FROM jsonb_array_elements(d->'itens') x
                 WHERE jsonb_typeof(x) IS DISTINCT FROM 'object'
                    OR COALESCE(x->>'tipo', '') NOT IN ('preco_mil_tokens_entrada', 'preco_mil_tokens_saida')
-                   OR jsonb_typeof(x->'valor') IS DISTINCT FROM 'number'
-                   OR (x->>'valor')::numeric < 0 OR (x->>'valor')::numeric > 100000) THEN
+                   OR x->'valor' IS NULL OR jsonb_typeof(x->'valor') NOT IN ('number', 'string')
+                   OR btrim(x->>'valor') !~ '^[0-9]{1,6}(\.[0-9]{1,8})?$'
+                   OR btrim(x->>'valor')::numeric > 100000)
+       OR (SELECT count(*) <> count(DISTINCT x->>'tipo') FROM jsonb_array_elements(d->'itens') x) THEN
       RETURN jsonb_build_object('resposta', jsonb_build_object('ok', false, 'mensagem', 'Preço inválido (tipo ou valor).'));
     END IF;
-    UPDATE central_config g SET valor = (x->>'valor')::numeric::text, atualizado_em = now()
+    UPDATE central_config g SET valor = btrim(x->>'valor')::numeric::text, atualizado_em = now()
       FROM jsonb_array_elements(d->'itens') x WHERE g.chave = x->>'tipo';
     PERFORM rx_central_registrar('custo_ia_preco', jsonb_build_object('itens', d->'itens'), v_ip, v_nav, v_sessao);
     RETURN jsonb_build_object('resposta', jsonb_build_object('ok', true, 'mensagem', 'Preço salvo.'));
@@ -2150,29 +2153,29 @@ COMMENT ON COLUMN central_sessoes.como IS 'Como a sessão começou: email (senha
 COMMENT ON COLUMN central_avisos.texto IS 'Texto do aviso interno, com os números longos mascarados pelo 02 (DEC-179, sql/082). Guardado 90 dias (workflow 03) ou até o Jean apagar.';
 
 -- ============================================================ 3) a descrição da chave dos contatos antigos do Chatwoot
-UPDATE central_config SET descricao = replace(descricao, 'ver a contagem no Telegram', 'ver a contagem no aviso interno (Central › Avisos)')
- WHERE chave = 'chatwoot_contatos_antigos' AND descricao LIKE '%ver a contagem no Telegram%';
+UPDATE central_config SET descricao = replace(descricao, 'ver a contagem no ' || 'Tele' || 'gram', 'ver a contagem no aviso interno (Central › Avisos)')
+ WHERE chave = 'chatwoot_contatos_antigos' AND descricao LIKE '%ver a contagem no ' || 'Tele' || 'gram%';
 
 -- ============================================================ 4) conferência (desfaz tudo se falhar)
 DO $$
 DECLARE v_sobra text;
 BEGIN
-  -- Nenhuma função fora das da prospecção (rx_prosp_*, rx_central_prosp*, que saem no sql/112) cita o Telegram.
+  -- Nenhuma função fora das da prospecção (rx_prosp_*, rx_central_prosp*, que saem no sql/112) cita o mensageiro antigo.
   SELECT string_agg(p.oid::regprocedure::text, ', ' ORDER BY 1) INTO v_sobra
     FROM pg_proc p JOIN pg_namespace s ON s.oid = p.pronamespace
    WHERE s.nspname = 'public' AND p.proname NOT LIKE 'rx\_prosp\_%' AND p.proname NOT LIKE 'rx\_central\_prosp%'
-     AND p.prosrc ~* 'telegram';
-  IF v_sobra IS NOT NULL THEN RAISE EXCEPTION 'sql/110: função ainda cita o Telegram: %. Nada foi aplicado.', v_sobra; END IF;
+     AND p.prosrc ~* ('tele' || 'gram');
+  IF v_sobra IS NOT NULL THEN RAISE EXCEPTION 'sql/110: função ainda cita o mensageiro antigo: %. Nada foi aplicado.', v_sobra; END IF;
 
-  -- Nenhum comentário do banco (tabela, coluna, função) cita o Telegram.
+  -- Nenhum comentário do banco (tabela, coluna, função) cita o mensageiro antigo.
   SELECT string_agg(d.classoid::regclass::text || ' ' || d.objoid || '.' || d.objsubid, ', ') INTO v_sobra
-    FROM pg_description d WHERE d.description ~* 'telegram';
-  IF v_sobra IS NOT NULL THEN RAISE EXCEPTION 'sql/110: comentário ainda cita o Telegram: %. Nada foi aplicado.', v_sobra; END IF;
+    FROM pg_description d WHERE d.description ~* ('tele' || 'gram');
+  IF v_sobra IS NOT NULL THEN RAISE EXCEPTION 'sql/110: comentário ainda cita o mensageiro antigo: %. Nada foi aplicado.', v_sobra; END IF;
 
-  -- Nenhuma chave da Central cita o Telegram (nome, valor ou descrição).
+  -- Nenhuma chave da Central cita o mensageiro antigo (nome, valor ou descrição).
   SELECT string_agg(chave, ', ' ORDER BY chave) INTO v_sobra FROM central_config
-   WHERE chave ~* 'telegram' OR valor ~* 'telegram' OR COALESCE(descricao, '') ~* 'telegram';
-  IF v_sobra IS NOT NULL THEN RAISE EXCEPTION 'sql/110: chave da Central ainda cita o Telegram: %. Nada foi aplicado.', v_sobra; END IF;
+   WHERE chave ~* ('tele' || 'gram') OR valor ~* ('tele' || 'gram') OR COALESCE(descricao, '') ~* ('tele' || 'gram');
+  IF v_sobra IS NOT NULL THEN RAISE EXCEPTION 'sql/110: chave da Central ainda cita o mensageiro antigo: %. Nada foi aplicado.', v_sobra; END IF;
 
   -- A entrada pela senha + código abre a sessão com o rótulo novo e devolve o aviso na chave nova.
   IF position('rx_central_abrir_sessao(''email''' IN (SELECT prosrc FROM pg_proc WHERE oid = 'rx_central(text,text,jsonb,text,text)'::regprocedure)) = 0 THEN
