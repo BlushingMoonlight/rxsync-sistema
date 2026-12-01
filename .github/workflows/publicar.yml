@@ -56,6 +56,7 @@ jobs:
             if [ -z "$ANTES" ]; then : > /tmp/alterados.txt
             else git diff --no-renames --name-only --diff-filter=AM "$ANTES" "${{ github.sha }}" -- n8n/ > /tmp/alterados.txt; fi
             echo "Comparado com: ${ANTES:-(nada)}"
+            echo "antes=$ANTES" >> "$GITHUB_OUTPUT"
           fi
           echo "Alterados:"; cat /tmp/alterados.txt
       - name: 1. Publicar o workflow que recebe os SQL (se mudou)
@@ -64,5 +65,10 @@ jobs:
         run: node scripts/aplicar_sql.mjs
       - name: 3. Publicar os outros workflows alterados
         run: node scripts/publicar_n8n.mjs --lista /tmp/alterados.txt --resto
-      - name: 4. Guardar o commit publicado
+      # DEC-224 (#295): o workflow cujo arquivo saiu da pasta n8n/ é desligado e arquivado no n8n (só com o mesmo id e o
+      # mesmo nome do arquivo; nunca um 00 nem um que ainda é chamado). Vem depois do passo 3, quando quem o chamava já
+      # foi publicado sem ele.
+      - name: 4. Arquivar no n8n os workflows que saíram do repositório
+        run: node scripts/despublicar_n8n.mjs "${{ steps.lista.outputs.antes }}" "${{ github.sha }}"
+      - name: 5. Guardar o commit publicado
         run: node scripts/publicacao.mjs publicado "${{ github.sha }}"

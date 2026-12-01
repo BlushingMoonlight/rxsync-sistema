@@ -12,8 +12,11 @@ BEGIN IF NOT COALESCE(p, false) THEN RAISE EXCEPTION 'ERRO: %', p_msg; END IF; R
 SELECT pg_temp.ok(NOT (rx_central_ia_acoes() && ARRAY['cliente_excluir', 'cliente_excluir_lote', 'cliente_marcar_teste',
                                                         'cliente_editar_login', 'cliente_editar_modalidade']),
   'as 5 ações da DEC-190 ficam fora da lista do assistente');
-SELECT pg_temp.ok(rx_central_ia_acoes() @> ARRAY['cliente_editar_assistente', 'situacao_pausar', 'prosp_lead_marcar', 'ligar_chave'],
+SELECT pg_temp.ok(rx_central_ia_acoes() @> ARRAY['cliente_editar_assistente', 'situacao_pausar', 'ligar_chave'],
   'as outras ações continuam na lista');
+-- sql/109 (DEC-224): nada da prospecção e o preço do token da IA só pela tela Métricas.
+SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM unnest(rx_central_ia_acoes()) a WHERE a LIKE 'prosp%') AND NOT ('custo_ia_preco_salvar' = ANY (rx_central_ia_acoes())),
+  'a lista do assistente não tem ação da prospecção nem o preço do token');
 SELECT pg_temp.ok(NOT (rx_central_ia_ferramentas()::text LIKE '%cliente_excluir%'), 'a lista que a OpenAI recebe não traz as ações de excluir');
 
 -- a proposta de excluir é recusada antes de virar proposta

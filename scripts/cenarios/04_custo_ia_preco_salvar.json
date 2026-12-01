@@ -1,0 +1,38 @@
+{
+  "_sobre": "Workflow 04 (sql/109, DEC-224): Métricas › \"Mudar o preço\" salva o preço de mil tokens de entrada e de saída da OpenAI nas 2 chaves da central_config (antes ficava na tabela de custos da prospecção). Esperado: \"Preço salvo.\", o registro custo_ia_preco e as 2 chaves gravadas; as Métricas passam a mostrar o preço preenchido. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql)",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "custo_ia_preco_salvar",
+        "dados": {
+          "itens": [
+            {
+              "tipo": "preco_mil_tokens_entrada",
+              "valor": 0.0125,
+              "descricao": ""
+            },
+            {
+              "tipo": "preco_mil_tokens_saida",
+              "valor": 0.05,
+              "descricao": ""
+            }
+          ]
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true,
+  "_espera": [
+    "Preço salvo.",
+    "Banco depois: [{\"chave\":\"preco_mil_tokens_entrada\",\"valor\":\"0.0125\",\"preenchido\":true,\"registro\":1},{\"chave\":\"preco_mil_tokens_saida\",\"valor\":\"0.05\",\"preenchido\":true,\"registro\":1}]"
+  ],
+  "_depois_sql": "SELECT chave, valor, (rx_central_metricas() #>> '{custo_ia_mes,preco_preenchido}')::boolean AS preenchido, (SELECT count(*)::int FROM central_registro WHERE evento = 'custo_ia_preco') AS registro FROM central_config WHERE chave LIKE 'preco_mil_tokens_%' ORDER BY chave"
+}

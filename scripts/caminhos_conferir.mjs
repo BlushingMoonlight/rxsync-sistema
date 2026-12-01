@@ -64,7 +64,7 @@ export function caminhosQuebrados(texto, raiz) {
       pos = depois ? pos + depois[0].length - 1 : -1;
     }
     if (quebrou !== null && !vistos.has(caminho)) { vistos.add(caminho); achados.push({ caminho, onde: quebrou }); }
-    // Depois de um caminho, a busca segue do fim dele: um pedaço do meio com nome de área ("Prospecção › Mais › Buscas") não é outro caminho.
+    // Depois de um caminho, a busca segue do fim dele: um pedaço do meio com nome de área ("Financeiro › Mais › Cobranças") não é outro caminho.
     const prox = Math.max(pos >= 0 ? pos + 1 : i + 1, fimDoCaminho);
     i = s.indexOf('›', Math.max(prox, i + 1));
   }

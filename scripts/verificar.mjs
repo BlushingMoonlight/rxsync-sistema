@@ -527,9 +527,7 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       const SEM_NIVEL = new Set(['estado', 'entrar_codigo', 'senha_nova', 'config', 'ligar_chave', 'sair', 'sair_todos', 'encerrar_sessao', 'inicio', 'clientes',
         // Aparelho lembrado e senha de novo no nível 3 (sql/048, DEC-109), como sair e encerrar_sessao
         'retomar', 'lembranca_usada', 'aparelho_esquecer', 'senha_reconfirmar',
-        'cliente', 'dinheiro', 'uso', 'sistema', 'avisos', 'funil', 'sessoes', 'funil_completo', 'registro', 'chaves_api', 'agregados', 'cliente_sensivel',
-        // Marketing › Prospecção (sql/031): telas de leitura
-        'prosp_inicio', 'prosp_objeto', 'prosp_historico', 'prosp_numeros', 'prosp_regras', 'prosp_leads', 'prosp_lead', 'prosp_relatorio']);
+        'cliente', 'dinheiro', 'uso', 'sistema', 'avisos', 'funil', 'sessoes', 'funil_completo', 'registro', 'chaves_api', 'agregados', 'cliente_sensivel']);
       // sql/035 em diante: as leituras da lista fixa rx_central_leituras (a mesma que o banco usa para recusar edição sem nível, DEC-085).
       for (const m of (corpo('rx_central_leituras').match(/ARRAY\[([\s\S]*?)\]/) || [])[1]?.matchAll(/'([a-z_]+)'/g) || []) SEM_NIVEL.add(m[1]);
       for (const a of diretas) if (!SEM_NIVEL.has(a) && !comNivel.has(a) && !viaIa.has(a) && !viaExtra.has(a)) erro(`${f}: a ação "${a}" muda algo, mas não tem nível de confirmação na rx_central_niveis (DEC-066)`);
@@ -544,20 +542,11 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     if (/_face_id|rx_central_faceid|\bcentral_aparelhos\b/.test(disp)) erro('rx_central: a última versão ainda usa o Face ID (DEC-109)');
     if (!diretas.has('lembranca_usada') || !/p_acao = 'lembranca_usada'/.test(disp)) erro(`${f}: falta a ação lembranca_usada (fim da folga da lembrança, DEC-109)`);
     if (!/k\.startsWith\('_'\)\) delete dados\[k\]/.test(cod)) erro(`${f}: o Porteiro precisa apagar as chaves de "dados" que começam com "_" (nunca vêm da página)`);
-    // Testar conversa (sql/041, DEC-096): o 04 chama o 52 só com o número do pedido que o banco montou; nada vai ao Telegram.
-    const sim = no('Chamar simulador (52)');
-    if (sim.name) {
-      const alvo = sim.parameters?.workflowId || {};
-      if (alvo.cachedResultName !== '52 - Marketing - Respostas e IA') erro(`${f}: o nó "Chamar simulador (52)" só pode chamar o workflow 52`);
-      const montar = no('Montar pedido da simulação').parameters?.jsCode || '';
-      if (!/return \[\{ json: \{ simulacao_id: [^}]*\} \}\];\s*$/.test(montar) || /\$\('Porteiro'\)|dados/.test(montar)) erro(`${f}: para o 52 só pode ir o número do pedido de simulação (simulacao_id), nada da página`);
-      if (/\.telegram\b|telegram\s*:/.test(no('Depois da simulação').parameters?.jsCode || '')) erro(`${f}: a resposta de teste da IA só vai para a página, nunca para o Telegram`);
-    }
-    // Sem o "Sugerir melhorias" (DEC-211, sql/095): nenhum nó do 04 chama o 53, e o Porteiro não aceita mais o prosp_sugerir,
-    // o aprovar e a página Buscas.
-    if (w.nodes.some(n => /sugest/i.test(n.name))) erro(`${f}: o "Sugerir melhorias" saiu (DEC-211); nenhum nó de sugestão no 04`);
-    for (const a of ['prosp_sugerir', 'prosp_lead_aprovar', 'prosp_leads_aprovar_todos', 'prosp_buscar_agora', 'prosp_buscas'])
-      if (diretas.has(a)) erro(`${f}: a ação ${a} saiu (DEC-211) e não pode voltar ao Porteiro`);
+    // A prospecção saiu (DEC-224, substitui a DEC-071, a DEC-096 e a DEC-211): nenhum nó do 04 chama os workflows 50 a 54,
+    // e o Porteiro não aceita nenhuma ação prosp_.
+    if (w.nodes.some(n => /executeWorkflow$/.test(n.type) && /\b5\d - /.test(JSON.stringify(n.parameters?.workflowId || {}))))
+      erro(`${f}: a prospecção saiu (DEC-224); o 04 não chama workflow da faixa 50–59`);
+    for (const a of diretas) if (/^prosp_/.test(a)) erro(`${f}: a ação ${a} é da prospecção, que saiu (DEC-224), e não pode voltar ao Porteiro`);
     if (w.nodes.some(n => /\.totp$/i.test(n.type))) erro(`${f}: o 04 não usa mais nó TOTP (DEC-062)`);
     // Entrada pelo e-mail (DEC-186): o "Tem código?" leva ao "Mandar código por e-mail" (Resend), que manda só para o
     // e-mail que o banco devolveu (o de cadastro da Central, rx_central_codigo_email), nunca para um vindo da página; o
@@ -571,19 +560,6 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     if ((no('Responder').parameters?.responseBody || '') !== "={{ JSON.stringify($('Juntar resposta').first().json.resposta) }}")
       erro(`${f}: o nó "Responder" só pode devolver a resposta do "Juntar resposta"`);
     if (/codigo_telegram|codigo_email/.test(no('Juntar resposta').parameters?.jsCode || '')) erro(`${f}: o código de 6 dígitos não pode passar pelo "Juntar resposta" (iria para a página)`);
-    // Números de WhatsApp da prospecção (sql/031, DEC-071): o 04 chama o 54 só com o número do pedido que o banco criou;
-    // o QR volta só para a página (nunca para o Telegram).
-    const chamar = no('Chamar números (54)');
-    if (chamar.name) {
-      const alvo = chamar.parameters?.workflowId || {};
-      if (alvo.value !== 'nome:54 - Marketing - Números de WhatsApp' && alvo.cachedResultName !== '54 - Marketing - Números de WhatsApp')
-        erro(`${f}: o nó "Chamar números (54)" só pode chamar o workflow 54`);
-      const montar = no('Montar pedido do número').parameters?.jsCode || '';
-      if (!/return \[\{ json: \{ pedido_id: [^}]*\} \}\];\s*$/.test(montar) || /\$\('Porteiro'\)|dados|instancia/.test(montar))
-        erro(`${f}: para o 54 só pode ir o número do pedido (pedido_id), nada da página`);
-      if (/qr/.test(no('Juntar resposta').parameters?.jsCode || '') || /telegram/.test(no('Depois do número').parameters?.jsCode || ''))
-        erro(`${f}: o QR do número de prospecção só pode ir para a resposta da página, nunca para o Telegram`);
-    }
     // IA da Central (sql/061, DEC-145): o 04 chama o 06 só com o número do pedido que o banco montou; a resposta volta só
     // para a página.
     const chamarIa = no('Chamar assistente (06)');
@@ -606,55 +582,12 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       if (/email_clinica/.test(no('Juntar resposta').parameters?.jsCode || '')) erro(`${f}: o e-mail (com o link) não pode passar pelo "Juntar resposta"`);
     }
   }
-  // Prospecção (área 50–59 "Marketing", DEC-069 e DEC-071): só o 54 usa a chave geral da Evolution (credencial "Evolution API",
-  // a mesma das clínicas), com 6 ações fixas e só instâncias "prospec-"; nenhum workflow de prospecção guarda execuções
-  // (passam telefone, conversa ou QR) e nenhum lê uma tabela prosp_* inteira.
-  if (/^5\d - /.test(w.name)) {
-    const st = w.settings || {};
-    if (st.saveDataSuccessExecution !== 'none' || st.saveDataErrorExecution !== 'none') erro(`${f}: workflow de prospecção não guarda execuções (saveDataSuccessExecution e saveDataErrorExecution "none")`);
-    const usaEvolution = n => n.credentials?.httpHeaderAuth && (n.credentials.httpHeaderAuth.id === '7RJK1QI2PSCAwlSg' || n.credentials.httpHeaderAuth.name === 'Evolution API');
-    if (!/^54 - /.test(w.name)) for (const n of w.nodes) if (usaEvolution(n)) erro(`${f}: o nó "${n.name}" usa a credencial "Evolution API"; na prospecção, só o workflow 54 usa (DEC-071)`);
-    for (const n of w.nodes) if (/SELECT\s+\*\s+FROM\s+prosp_\w+\s*(;|$)/i.test(String(n.parameters?.query || ''))) erro(`${f}: o nó "${n.name}" lê uma tabela prosp_* inteira; use uma função fixa do banco`);
-    if (/^54 - /.test(w.name)) {
-      if (w.nodes.some(n => /\.webhook$/.test(n.type))) erro(`${f}: o 54 não pode ter webhook (só o 04 o chama, como sub-workflow)`);
-      const id04 = (() => { try { return JSON.parse(fs.readFileSync(path.join('n8n', '04 - Sistema - Central do administrador.json'), 'utf8')).id; } catch { return ''; } })();
-      if (st.callerPolicy !== 'workflowsFromAList' || String(st.callerIds || '') !== id04) erro(`${f}: o 54 só pode ser chamado pelo 04 (callerPolicy workflowsFromAList e callerIds = ${id04})`);
-      if (textos.some(t => /fetchInstances|instance\/fetch/i.test(t))) erro(`${f}: o 54 não pode listar instâncias da Evolution`);
-      // Relógio do 54 ligado (DEC-084, substitui a parte do relógio da DEC-080): o banco decide o que ele faz. Logo depois do
-      // relógio só pode vir um nó Postgres que pergunta a uma das três funções fixas (vigia, teste do token, avisos), e a
-      // vigia e o teste do token só devolvem números com uma chave da prospecção ligada (rx_prosp_chaves_ligadas na última
-      // versão do SQL). Assim, com prosp_busca, prosp_ia e prosp_disparo desligadas, o relógio não chama a Evolution.
-      const FIXAS = /^\s*(--[^\n]*\n\s*)*SELECT \* FROM rx_prosp_(numeros_vigiar|tokens_testar|avisos_pegar)\(\);?\s*$/;
-      for (const r of w.nodes.filter(n => /\.(scheduleTrigger|cron|interval)$/.test(n.type) && !n.disabled))
-        for (const lista of w.connections?.[r.name]?.main || []) for (const c of lista || []) {
-          const n = w.nodes.find(x => x.name === c.node);
-          if (!n || !/postgres$/.test(n.type) || !FIXAS.test(String(n.parameters?.query || '')))
-            erro(`${f}: depois do relógio "${r.name}" do 54 só pode vir um nó Postgres com rx_prosp_numeros_vigiar(), rx_prosp_tokens_testar() ou rx_prosp_avisos_pegar() ("${c.node}")`);
-        }
-      const ultimaVersao = nome => { let t = ''; for (const x of (fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}_.*\.sql$/.test(x)).sort() : []))
-        for (const m of fs.readFileSync(path.join('sql', x), 'utf8').matchAll(new RegExp('FUNCTION ' + nome + '\\(\\)[\\s\\S]*?\\$\\$([\\s\\S]*?)\\$\\$', 'g'))) t = m[1]; return t; };
-      for (const nome of ['rx_prosp_numeros_vigiar', 'rx_prosp_tokens_testar'])
-        if (!/rx_prosp_chaves_ligadas\(\)/.test(ultimaVersao(nome))) erro(`sql/: a ${nome} (última versão) precisa conferir rx_prosp_chaves_ligadas(): com as chaves desligadas, o relógio do 54 não chama a Evolution (DEC-084)`);
-      const INST = "\\{\\{ \\$\\('Conferir pedido'\\)\\.first\\(\\)\\.json\\.instancia \\}\\}";
-      const PERMITIDAS = [new RegExp('^=https://api\\.rxsync\\.com\\.br/instance/create$'),
-        ...['instance/connect/', 'instance/connectionState/', 'instance/logout/', 'instance/delete/', 'webhook/set/'].map(c => new RegExp('^=https://api\\.rxsync\\.com\\.br/' + c.replace(/\//g, '\\/') + INST + '$')),
-        /^=https:\/\/api\.rxsync\.com\.br\/instance\/connectionState\/\{\{ \$json\.instancia \}\}$/,
-        /^https:\/\/rxsync-n8n-e38038-187-127-49-110\.sslip\.io\/webhook\/notificar$/];
-      for (const n of w.nodes.filter(n => /httpRequest$/.test(n.type))) {
-        const url = String(n.parameters?.url || '');
-        if (!PERMITIDAS.some(r => r.test(url))) erro(`${f}: o nó "${n.name}" chama um endereço fora das 6 ações fixas da prospecção (${url})`);
-        if (!usaEvolution(n) && !/^=https:\/\/api\.rxsync\.com\.br\/instance\/connectionState\/\{\{ \$json\.instancia \}\}$/.test(url)) erro(`${f}: o nó "${n.name}" chama a Evolution sem credencial`);
-      }
-      for (const nome of ['Conferir pedido', 'Separar números', 'Conferir instância (token)']) {
-        const cod = w.nodes.find(n => n.name === nome)?.parameters?.jsCode || '';
-        if (!cod.includes('/^prospec-[a-z0-9-]{2,30}$/.test(')) erro(`${f}: o nó "${nome}" precisa conferir o prefixo "prospec-" (/^prospec-[a-z0-9-]{2,30}$/)`);
-      }
-      const ACOES = (w.nodes.find(n => n.name === 'Conferir pedido')?.parameters?.jsCode || '').match(/const ACOES = \[([^\]]*)\]/);
-      if (!ACOES || [...ACOES[1].matchAll(/'([a-z]+)'/g)].map(m => m[1]).join(',') !== 'criar,qr,situacao,desconectar,apagar,webhook') erro(`${f}: a lista de ações do 54 é fechada: criar, qr, situacao, desconectar, apagar, webhook`);
-    }
-  }
+  // A prospecção saiu (DEC-224, substitui da DEC-069 à DEC-088): nenhum workflow fala com a prospecção (tabelas prosp_*,
+  // funções rx_prosp_*, instâncias "prospec-" da Evolution, SerpAPI nem o webhook /prospeccao-whatsapp).
+  if (/\bprosp_\w+|rx_(central_)?prosp|prospec-|serpapi|prospeccao-whatsapp/i.test(JSON.stringify(w.nodes.map(n => [n.parameters, n.credentials]))))
+    erro(`${f}: a prospecção saiu (DEC-224); nenhum nó fala com ela (prosp_*, rx_prosp_*, prospec-, SerpAPI)`);
   // Padrão do nome: "NN - Área - Nome" e arquivo com o mesmo nome.
-  if (!/^\d{2} - (Sistema|Atendimento|Clientes|Financeiro|Site|Marketing) - \S/.test(w.name)) erro(`${f}: nome fora do padrão "NN - Área - Nome" ("${w.name}")`);
+  if (!/^\d{2} - (Sistema|Atendimento|Clientes|Financeiro|Site) - \S/.test(w.name)) erro(`${f}: nome fora do padrão "NN - Área - Nome" ("${w.name}")`);
   if (f !== w.name.replace(/[\/\\:*?"<>|]/g, '_') + '.json') erro(`${f}: o arquivo deveria se chamar "${w.name}.json"`);
   for (const [de, saidas] of Object.entries(w.connections || {})) {
     if (!nos.has(de)) erro(`${f}: ligação sai de um nó que não existe ("${de}")`);
@@ -738,71 +671,12 @@ for (const { f, w } of lidos) {
   if (JSON.stringify(w.nodes).includes('chave_integracao') && (w.settings?.saveDataErrorExecution !== 'none' || w.settings?.saveManualExecutions !== false))
     erro(`${f}: o ${w.name.slice(0, 2)} lê a chave_integracao e não pode guardar execuções com erro nem manuais (saveDataErrorExecution "none", saveManualExecutions false; #94)`);
 }
-// Motor da prospecção (sql/032, workflows 50 a 53; DEC-071 e DEC-075):
-//   - o modelo da IA é o mesmo do workflow 10 (rx_prosp_modelo_ia na última versão do SQL) e nenhum nó escreve um modelo;
-//   - cada workflow só usa as credenciais do seu papel (SerpAPI só no 50; OpenAI só no 52 e no 53; Postgres em todos);
-//   - na Evolution, só enviar texto e conferir número, com o token da própria instância (cabeçalho apikey) e depois de um
-//     nó Code que confere o prefixo "prospec-"; nunca chamam sub-workflow; webhook só no 52, que passa o segredo ao banco.
-{
-  const sqls = fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}_.*\.sql$/.test(x)).sort() : [];
-  let modeloSql = '';
-  for (const x of sqls) for (const m of fs.readFileSync(path.join('sql', x), 'utf8').matchAll(/FUNCTION rx_prosp_modelo_ia\(\)[\s\S]*?SELECT '([^']+)'/g)) modeloSql = m[1];
-  const w10 = lidos.find(x => /^10 - /.test(x.w.name));
-  const modelos10 = w10 ? [...new Set(w10.w.nodes.filter(n => /lmChatOpenAi$/.test(n.type)).map(n => n.parameters?.model?.value || n.parameters?.model))] : [];
-  const motor = lidos.filter(x => /^5[0-3] - /.test(x.w.name));
-  if (motor.length && (!modeloSql || modelos10.length !== 1 || modelos10[0] !== modeloSql))
-    erro(`sql/: o modelo da IA da prospecção (rx_prosp_modelo_ia = "${modeloSql}") precisa ser o mesmo do workflow 10 (${modelos10.join(', ') || 'não achei'}) (DEC-075)`);
-  const CRED = { '50': ['postgres', 'serpApi'], '51': ['postgres'], '52': ['postgres', 'openAiApi'], '53': ['postgres', 'openAiApi'] };
-  const PREF = '/^prospec-[a-z0-9-]{2,30}$/.test(';
-  for (const { f, w } of motor) {
-    const num = w.name.slice(0, 2);
-    const antes = nome => Object.entries(w.connections || {}).filter(([, s]) => (s.main || []).some(l => (l || []).some(c => c.node === nome))).map(([de]) => w.nodes.find(n => n.name === de)).filter(Boolean);
-    for (const n of w.nodes) {
-      for (const tipo of Object.keys(n.credentials || {})) if (!CRED[num].includes(tipo)) erro(`${f}: o nó "${n.name}" usa a credencial ${tipo}; o ${num} só usa ${CRED[num].join(' e ')}`);
-      if (/executeWorkflow$/.test(n.type)) erro(`${f}: o motor não chama sub-workflow ("${n.name}"); o que ele precisa vem do banco (DEC-080)`);
-      if (/\.webhook$/.test(n.type) && num !== '52') erro(`${f}: só o 52 recebe webhook ("${n.name}")`);
-      if (/gpt-|o\d-mini|"model"\s*:/i.test(JSON.stringify(n.parameters || {}))) erro(`${f}: o nó "${n.name}" escreve um modelo de IA; o modelo vem do banco (rx_prosp_modelo_ia, o mesmo do 10)`);
-      if (!/httpRequest$/.test(n.type)) continue;
-      const url = String(n.parameters?.url || '');
-      if (/api\.rxsync\.com\.br/.test(url)) {
-        if (!/^=https:\/\/api\.rxsync\.com\.br\/(message\/sendText|chat\/whatsappNumbers)\/\{\{ \$json\.instancia \}\}$/.test(url)) erro(`${f}: o nó "${n.name}" chama a Evolution fora de "enviar texto" e "conferir número" (${url})`);
-        const h = (n.parameters?.headerParameters?.parameters || []);
-        if (n.credentials || n.parameters?.authentication || h.length !== 1 || h[0].name !== 'apikey' || h[0].value !== '={{ $json.token }}')
-          erro(`${f}: o nó "${n.name}" precisa enviar só com o token da própria instância (cabeçalho apikey = {{ $json.token }}, sem credencial; DEC-071)`);
-        let ok = false; const visto = new Set(); const fila = [n.name];
-        while (fila.length && !ok) { const atual = fila.shift(); for (const a of antes(atual)) { if (visto.has(a.name)) continue; visto.add(a.name);
-          if (/\.code$/.test(a.type) && String(a.parameters?.jsCode || '').includes(PREF)) ok = true; else fila.push(a.name); } }
-        if (!ok) erro(`${f}: antes do nó "${n.name}" precisa haver um nó Code que confere o prefixo "prospec-" (${PREF}…)`);
-      } else if (!/^(=?https:\/\/serpapi\.com\/search\.json\?engine=google_maps|https:\/\/api\.openai\.com\/v1\/chat\/completions$)/.test(url)) {
-        erro(`${f}: o nó "${n.name}" chama um endereço fora da prospecção (${url})`);
-      }
-    }
-    if (num === '52') {
-      const wh = w.nodes.find(n => n.name === 'Webhook (WhatsApp)');
-      const cod = w.nodes.filter(n => /\.code$/.test(n.type)).map(n => n.parameters?.jsCode || '').join('\n');
-      if (!wh || wh.parameters?.path !== 'prospeccao-whatsapp' || !cod.includes("'x-rxsync-prospeccao'") || !w.nodes.some(n => /rx_prosp_recebida\(\$1::jsonb\)/.test(String(n.parameters?.query || ''))))
-        erro(`${f}: o webhook da Evolution (/prospeccao-whatsapp) precisa passar o segredo do cabeçalho x-rxsync-prospeccao ao banco (rx_prosp_recebida), que confere antes de gravar`);
-    }
-  }
-}
-// Base de pacientes fora da prospecção (Política v10, seção 3.1; DEC-083): a RXSync é operadora desses dados e não os usa
-// para fim próprio. Nenhum nó dos workflows 50 a 54 e nenhuma função rx_prosp_* ou rx_central_prosp* cita uma tabela de pacientes.
-{
-  const PAC = /\b(pacientes|pacientes_juntados|pacientes_exclusoes|importacoes_pacientes|relacionamento_envios|clinica_ultimo_envio|agendamentos|fila_espera|respostas_preconsulta|documentos_recebidos)\b/;
-  for (const { f, w } of lidos.filter(x => /^5[0-4] - /.test(x.w.name)))
-    for (const n of w.nodes) { const m = JSON.stringify(n.parameters || {}).match(PAC); if (m) erro(`${f}: o nó "${n.name}" cita a tabela ${m[1]}; a prospecção não usa a base de pacientes (DEC-083)`); }
-  for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}_.*\.sql$/.test(x)) : [])
-    for (const m of fs.readFileSync(path.join('sql', x), 'utf8').matchAll(/FUNCTION (rx_(?:central_)?prosp\w*)\([\s\S]*?\$\$([\s\S]*?)\$\$/g)) {
-      const t = m[2].replace(/--[^\n]*/g, '').match(PAC);
-      if (t) erro(`sql/${x}: a função ${m[1]} cita a tabela ${t[1]}; a prospecção não usa a base de pacientes (DEC-083)`);
-    }
-}
 for (const f of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => x.endsWith('.sql')) : [])
   if (!/^\d{3}_[a-z0-9_]+\.sql$/.test(f)) erro(`sql/${f}: o nome precisa ser 001_assunto.sql (minúsculas, sem acento)`);
 // Aviso do mapa (DEC-008, #88): num pull request, workflow ou SQL que mudou sem a página do mapa correspondente.
 // Só avisa (amarelo no PR); não conta como problema. Fora de PR (publicação na main, uso local) não roda.
 const MAPA = [[/^0[45] /, ['central.md']], [/^0\d /, ['sistema.md']], [/^1\d /, ['atendimento.md']], [/^24 /, ['clientes.md', 'painel.md']],
-  [/^2\d /, ['clientes.md']], [/^3\d /, ['financeiro.md']], [/^4\d /, ['site.md']], [/^5\d /, ['marketing.md']]];
+  [/^2\d /, ['clientes.md']], [/^3\d /, ['financeiro.md']], [/^4\d /, ['site.md']]];
 const base = process.env.GITHUB_BASE_REF;
 if (base) {
   let mudou = [];
@@ -843,28 +717,13 @@ for (const nome of ['rx_central_cliente', 'rx_painel_preparar', 'rx_painel'])
   const docs = ['CLAUDE.md', 'README.md', '.github/etiquetas.json', ...(fs.existsSync('docs/mapa') ? fs.readdirSync('docs/mapa').filter(x => x.endsWith('.md')).map(x => 'docs/mapa/' + x) : [])];
   for (const d of docs) if (fs.existsSync(d) && PAGINA.test(fs.readFileSync(d, 'utf8'))) erro(`${d}: cita a página do painel antigo, que saiu (DEC-213); escreva "o painel antigo" quando for história`);
 }
-// Revisar conversas (DEC-098) nunca devolve o telefone. O "Sugerir melhorias" saiu (DEC-211, sql/095): a última versão não
-// pode voltar a montar pedido à IA nem a usar a tabela dos pedidos.
-{
-  const t = ultimaFuncao('rx_central_prosp_conversas');
-  if (t) {
-    if (/telefone|\bjid\b/.test(t)) erro('sql/: "Revisar conversas" nunca devolve o telefone (DEC-098)');
-    if (/prosp_sugest|prosp_sugerir|prosp_politica_sugestoes/.test(t)) erro('sql/: o "Sugerir melhorias" saiu (DEC-211); a rx_central_prosp_conversas não o trata mais');
-  }
-}
-// "Ligar a campanha" (DEC-211, sql/098): nível 3 (nome e senha recente, na rx_central) e as mesmas travas do ligar_chave: o
-// disparo só com a Política v10 e o balanceamento; o número só conectado. E fica fora do assistente da Central.
-{
-  const t = ultimaFuncao('rx_central_prosp');
-  const i = t.indexOf("p_acao = 'prosp_ligar_tudo'");
-  if (i < 0) erro('sql/: a última rx_central_prosp precisa tratar o prosp_ligar_tudo (DEC-211)');
-  else {
-    const ramo = t.slice(i, t.indexOf('ELSIF p_acao', i + 10));
-    if (!/prosp_politica_v10/.test(ramo) || !/prosp_balanceamento/.test(ramo)) erro("sql/: o prosp_ligar_tudo só liga o disparo com a Política v10 e o balanceamento (DEC-072, DEC-211)");
-    if (!/situacao <> 'conectado'/.test(ramo)) erro('sql/: o prosp_ligar_tudo só liga número conectado (DEC-211)');
-  }
-  if (!/"prosp_ligar_tudo":\s*3/.test(ultimaFuncao('rx_central_niveis'))) erro('sql/: o prosp_ligar_tudo é nível 3 na rx_central_niveis (DEC-211)');
-  if (!/'prosp_ligar_tudo'/.test(ultimaFuncao('rx_central_ia_acoes')) || !/'prosp_campanha_nova'/.test(ultimaFuncao('rx_central_ia_acoes'))) erro('sql/: o prosp_ligar_tudo e o prosp_campanha_nova ficam fora do assistente da Central (rx_central_ia_acoes, DEC-211)');
+// A prospecção saiu (DEC-224): nenhum SQL do 109 em diante cria tabela ou função da prospecção, e nenhuma função de fora
+// dela volta a citá-la (o sql/109 recriou as da Central sem ela; o sql/112 apaga as tabelas e as funções).
+for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}_.*\.sql$/.test(x) && Number(x.slice(0, 3)) >= 109) : []) {
+  const t = fs.readFileSync(path.join('sql', x), 'utf8').replace(/--[^\n]*/g, '').replace(/'- Lugares da Central[^\n]*/g, '');
+  if (/CREATE\s+(TABLE|OR REPLACE FUNCTION|FUNCTION)\s+(IF NOT EXISTS\s+)?(public\.)?(prosp_|rx_prosp_|rx_central_prosp)/i.test(t)) erro(`sql/${x}: cria tabela ou função da prospecção, que saiu (DEC-224)`);
+  for (const m of t.matchAll(/CREATE OR REPLACE FUNCTION (?:public\.)?(\w+)\([\s\S]*?\$(\w*)\$([\s\S]*?)\$\2\$/g))
+    if (/prosp|origem_clique|origem_campanha/i.test(m[3])) erro(`sql/${x}: a função ${m[1]} cita a prospecção, que saiu (DEC-224)`);
 }
 // Agenda por médico (DEC-103): o modo médicos só liga com o botão func_medicos.
 if (ultimaFuncao('rx_modo_medicos') && !/func_medicos/.test(ultimaFuncao('rx_modo_medicos'))) erro('sql/: a última rx_modo_medicos precisa exigir o botão func_medicos (DEC-103)');

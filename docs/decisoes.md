@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-224**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-225**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -171,39 +171,39 @@ correspondente.
 | [DEC-095](#dec-095) | Central com Face ID (passkey): dois fatores sem digitar, senha de novo no nível 3 depois de 12 horas | substituída por DEC-109 | — |
 | [DEC-109](#dec-109) | Central sem Face ID: "Lembrar este aparelho" depois da senha + código, como no painel | vigente | — |
 | **Prospecção ativa (Marketing)** | | | |
-| [DEC-069](#dec-069) | Área 50–59 "Marketing" e os workflows 50 a 54 da prospecção | vigente | — |
-| [DEC-070](#dec-070) | Prospecção em Campanha › Conjunto › Anúncio, com versões imutáveis | vigente (complementada pela DEC-088: a busca foi para o Público) | — |
-| [DEC-071](#dec-071) | Números de prospecção na mesma Evolution: só o 54 usa a chave geral; IP compartilhado (risco aceito) | vigente | — |
-| [DEC-072](#dec-072) | Travas da prospecção; o disparo só liga com a Política v10 e o teste de balanceamento | vigente | — |
-| [DEC-073](#dec-073) | "Não contatar" da prospecção: permanente, para todas as campanhas, só o resumo | vigente (completada pela DEC-132) | — |
-| [DEC-074](#dec-074) | Telefone do lead pelo número completo | vigente | — |
-| [DEC-075](#dec-075) | IA de resposta da prospecção: modelo do 10, prompt do banco versionado, memória no banco | vigente (completada pela DEC-096) | — |
-| [DEC-076](#dec-076) | Medição da prospecção: o que cada mensagem guarda, funil e classificação sem telefone | vigente | — |
-| [DEC-077](#dec-077) | SerpAPI: só o mínimo, nunca o resultado cru (risco dos Termos do Google aceito) | vigente (completada pela DEC-124) | — |
-| [DEC-078](#dec-078) | Central › Marketing: chaves desligadas e níveis (exceção à DEC-066) | vigente | — |
-| [DEC-079](#dec-079) | Prospecção: exportar sem telefone; avisos só com códigos, na categoria vendas | vigente | — |
-| [DEC-080](#dec-080) | Sub-workflow fica publicado; o 54 publicado com o relógio desativado | vigente (a parte do relógio, substituída por DEC-084) | — |
-| [DEC-081](#dec-081) | Disparo da prospecção: uma mensagem por número por rodada, sorteio do anúncio em partes iguais, token confirmado no envio | vigente | — |
-| [DEC-082](#dec-082) | Medição da prospecção: foto do dia, relatório com margem de erro, vencedor por teste e atribuição | vigente (em parte: DEC-211) | — |
-| [DEC-083](#dec-083) | Política v10 publicada e balanceamento assinado: cada promessa vira trava no banco, escopo amplo, chaves liberadas e disparo desligado | vigente (o escopo amplo, substituído pela DEC-133) | — |
-| [DEC-084](#dec-084) | Prospecção ligada: workflows 50 a 54 publicados e o relógio do 54 religado, com as chaves desligadas e sem chamada de fora | vigente | — |
+| [DEC-069](#dec-069) | Área 50–59 "Marketing" e os workflows 50 a 54 da prospecção | substituída por DEC-224 (a prospecção saiu) | —|
+| [DEC-070](#dec-070) | Prospecção em Campanha › Conjunto › Anúncio, com versões imutáveis | substituída por DEC-224 (a prospecção saiu) | —|
+| [DEC-071](#dec-071) | Números de prospecção na mesma Evolution: só o 54 usa a chave geral; IP compartilhado (risco aceito) | substituída por DEC-224 (a prospecção saiu) | —|
+| [DEC-072](#dec-072) | Travas da prospecção; o disparo só liga com a Política v10 e o teste de balanceamento | substituída por DEC-224 (a prospecção saiu) | —|
+| [DEC-073](#dec-073) | "Não contatar" da prospecção: permanente, para todas as campanhas, só o resumo | substituída por DEC-224 (a prospecção saiu) | —|
+| [DEC-074](#dec-074) | Telefone do lead pelo número completo | substituída por DEC-224 (a prospecção saiu) | —|
+| [DEC-075](#dec-075) | IA de resposta da prospecção: modelo do 10, prompt do banco versionado, memória no banco | substituída por DEC-224 (a prospecção saiu) | —|
+| [DEC-076](#dec-076) | Medição da prospecção: o que cada mensagem guarda, funil e classificação sem telefone | substituída por DEC-224 (a prospecção saiu) | —|
+| [DEC-077](#dec-077) | SerpAPI: só o mínimo, nunca o resultado cru (risco dos Termos do Google aceito) | substituída por DEC-224 (a prospecção saiu) | —|
+| [DEC-078](#dec-078) | Central › Marketing: chaves desligadas e níveis (exceção à DEC-066) | substituída por DEC-224 (a prospecção saiu) | —|
+| [DEC-079](#dec-079) | Prospecção: exportar sem telefone; avisos só com códigos, na categoria vendas | substituída por DEC-224 (a prospecção saiu) | —|
+| [DEC-080](#dec-080) | Sub-workflow fica publicado; o 54 publicado com o relógio desativado | vigente na parte do sub-workflow publicado (a do 54 saiu com a DEC-224) | —|
+| [DEC-081](#dec-081) | Disparo da prospecção: uma mensagem por número por rodada, sorteio do anúncio em partes iguais, token confirmado no envio | substituída por DEC-224 (a prospecção saiu) | —|
+| [DEC-082](#dec-082) | Medição da prospecção: foto do dia, relatório com margem de erro, vencedor por teste e atribuição | substituída por DEC-224 (a prospecção saiu) | —|
+| [DEC-083](#dec-083) | Política v10 publicada e balanceamento assinado: cada promessa vira trava no banco, escopo amplo, chaves liberadas e disparo desligado | substituída por DEC-224 (a prospecção saiu) | —|
+| [DEC-084](#dec-084) | Prospecção ligada: workflows 50 a 54 publicados e o relógio do 54 religado, com as chaves desligadas e sem chamada de fora | substituída por DEC-224 (a prospecção saiu) | —|
 | [DEC-085](#dec-085) | Central: ação de edição sem nível é recusada | vigente | — |
-| [DEC-086](#dec-086) | Crescimento: as origens da prospecção numa linha só, "Prospecção" | vigente | — |
-| [DEC-087](#dec-087) | Central: sinal de vida do 52 e do 53 e o disparo segurado | vigente | — |
-| [DEC-088](#dec-088) | Públicos na prospecção: a busca e os contatos saem do conjunto, como no Meta Ads | vigente (completada pela DEC-124) | — |
+| [DEC-086](#dec-086) | Crescimento: as origens da prospecção numa linha só, "Prospecção" | substituída por DEC-224 (a prospecção saiu) | —|
+| [DEC-087](#dec-087) | Central: sinal de vida do 52 e do 53 e o disparo segurado | substituída por DEC-224 (a prospecção saiu) | —|
+| [DEC-088](#dec-088) | Públicos na prospecção: a busca e os contatos saem do conjunto, como no Meta Ads | substituída por DEC-224 (a prospecção saiu) | —|
 | [DEC-089](#dec-089) | Demonstração: Pacote V1 pós-reunião na página do escopo, sem mudar o escopo | vigente | — |
 | [DEC-090](#dec-090) | Demonstração do Dr. André: nome AG Melhor Versão e identidade visual dele | vigente | — |
-| [DEC-096](#dec-096) | Prompt da prospecção inteiro: ver, editar o texto da campanha, testar a conversa e trava de preço | vigente (completada pelas DEC-098 e DEC-110; em parte: DEC-211) | — |
-| [DEC-098](#dec-098) | Revisar conversas e "Sugerir melhorias" da prospecção, com a chave travada até o balanceamento assinado | vigente (em parte: DEC-211) | — |
-| [DEC-110](#dec-110) | Prompt da prospecção com a implantação de R$ 999 e a regra do teste grátis | vigente (a implantação opcional, nos dois planos, pela DEC-182) | — |
-| [DEC-124](#dec-124) | Busca de leads a cada 30 segundos, uma rodada por vez e no máximo 1 alerta por hora com o banco fora | vigente | — |
+| [DEC-096](#dec-096) | Prompt da prospecção inteiro: ver, editar o texto da campanha, testar a conversa e trava de preço | substituída por DEC-224 (a prospecção saiu) | —|
+| [DEC-098](#dec-098) | Revisar conversas e "Sugerir melhorias" da prospecção, com a chave travada até o balanceamento assinado | substituída por DEC-224 (a prospecção saiu) | —|
+| [DEC-110](#dec-110) | Prompt da prospecção com a implantação de R$ 999 e a regra do teste grátis | substituída por DEC-224 (a prospecção saiu) | —|
+| [DEC-124](#dec-124) | Busca de leads a cada 30 segundos, uma rodada por vez e no máximo 1 alerta por hora com o banco fora | substituída por DEC-224 (a busca de leads do 50 saiu) | —|
 | [DEC-125](#dec-125) | Demonstração por link: uma demonstração genérica com o nome da clínica, o uso registrado e o Telegram com a clínica | substituída por DEC-214 | — |
 | [DEC-126](#dec-126) | Demonstração: manual, fluxogramas e tutorial saem de uma fonte só (`manual.js`); o uso do manual vai como "escopo" | substituída por DEC-214 | — |
 | [DEC-127](#dec-127) | Demonstração: IA do paciente, IA da central e consumo de IA, simulados e com as regras fixas | substituída por DEC-214 | — |
 | [DEC-128](#dec-128) | Formulário do site da AVX pelo workflow 41: só no Telegram (categoria avx), com os dados, fora do banco e da Central | vigente (em parte: desde a DEC-184, o aviso vai à Central › Avisos, assunto AVX) | — |
 | [DEC-131](#dec-131) | Fim do contrato: o painel abre nos 15 dias só para baixar e sair, e as conversas vão por e-mail a pedido | vigente (completada pela DEC-206: também a agenda e os pacientes) | #67 |
-| [DEC-132](#dec-132) | Prospecção: o SAIR que sempre vale, um envio por vez, a IA que não responde depois do SAIR e a classificação sem inventar | vigente | — |
-| [DEC-133](#dec-133) | Prospecção só na saúde: clínicas, consultórios e profissionais de saúde (sem salões) | vigente | — |
+| [DEC-132](#dec-132) | Prospecção: o SAIR que sempre vale, um envio por vez, a IA que não responde depois do SAIR e a classificação sem inventar | substituída por DEC-224 (a prospecção saiu) | —|
+| [DEC-133](#dec-133) | Prospecção só na saúde: clínicas, consultórios e profissionais de saúde (sem salões) | substituída por DEC-224 (a prospecção saiu) | —|
 | [DEC-163](#dec-163) | Prospecção: a RXSync manda a primeira mensagem, como foi construída; o Jean liga as chaves | vigente | — |
 | **Pagamento das consultas** | | | |
 | [DEC-091](#dec-091) | Link de pagamento fixo, marcação de "paga" e filtro de não pagas | vigente (completada pela DEC-099) | — |
@@ -248,7 +248,7 @@ correspondente.
 | [DEC-208](#dec-208) | Revisão completa dos caminhos (#219): a lista gravada guarda os botões de cada tela e o nome de botão entre aspas é conferido; o mapa, a LGPD, o README, o CLAUDE.md e a descrição do PR entram na conferência; os documentos históricos ganham a marca "caminhos-antigos" | vigente | — |
 | [DEC-209](#dec-209) | O assistente de gestão muda os ajustes do painel com proposta (antes e depois, 10 minutos) e confirmação posterior; a gravação pelo workflow 24; uma lista só do que entra e do que fica de fora | vigente | — |
 | [DEC-210](#dec-210) | GEO: os robôs de busca e de treino pelo nome no `robots.txt` (Bytespider barrado) e as páginas de uso fora; o `lastmod` do sitemap conferido; uma oferta por preço nos dados estruturados; as 4 perguntas diretas nas Dúvidas; um PR por guia; sem `llms.txt` | vigente | — |
-| [DEC-211](#dec-211) | A prospecção mais simples: sai o que não funciona, o raro sai da tela e fica no banco, um prompt por campanha, a campanha em 5 passos com "Ligar a campanha" e a Prospecção sem abas, com "Retomar" | vigente | — |
+| [DEC-211](#dec-211) | A prospecção mais simples: sai o que não funciona, o raro sai da tela e fica no banco, um prompt por campanha, a campanha em 5 passos com "Ligar a campanha" e a Prospecção sem abas, com "Retomar" | substituída por DEC-224, menos o preço da OpenAI preenchido em Métricas, que fica (`sql/109`) | —|
 | [DEC-212](#dec-212) | O fim do link do painel com token (`?t=`): só a sessão abre o painel; saem a chave `painel_link_antigo`, o `reenviar` do 24, o `senha_pedir_link` e a `rx_email_painel_novo`; as ações da Central passam a "Reenviar o endereço do painel" e "Encerrar todos os acessos" | vigente | J-23 |
 | [DEC-213](#dec-213) | O painel antigo sai por inteiro: a página `autoedicao.html`, o aviso do `?t=` e as assinaturas antigas das funções (`sql/101`) | vigente | J-23 |
 | [DEC-214](#dec-214) | As demonstrações por link saem do sistema inteiro (`demo/clinica/`, Central › Demonstrações, workflow 43 e `sql/102`); o formulário "Pedir demonstração" e a demonstração do Dr. André ficam | vigente | — |
@@ -261,6 +261,7 @@ correspondente.
 | [DEC-221](#dec-221) | O projeto do Dr. André sai por inteiro (`demo/drandrepontes/`, workflow 42, tabelas e funções `demo_*`, Política v25; o repositório `rxsync-enterprise-evoluir` é apagado); o plano Enterprise e a API ficam | vigente | — |
 | [DEC-222](#dec-222) | O repositório adota o `saas-standards` (bloco v6 no `CLAUDE.md`, `.gitignore` do modelo); o Merge passa a ser do orquestrador, com a CI verde; PR que apaga dado em produção, só com o ok do Jean | vigente | — |
 | [DEC-223](#dec-223) | Pix fora do Asaas sem atraso nem suspensão (`pagamento_fora_asaas`, `sql/108`; vencimento todo dia 15) e o WhatsApp que cai: faixa no painel e e-mail à clínica | vigente | — |
+| [DEC-224](#dec-224) | A prospecção sai do RXSync sem sobrar nada: workflows 50 a 54, tabelas `prosp_*`, Central, assistente, site, Política v26, verificadores e documentos; o preço do token da IA fica em Métricas | vigente | —
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -1720,6 +1721,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 
 ### DEC-069
 **Área 50–59 "Marketing" e os workflows 50 a 54 da prospecção**
+- **Substituída por DEC-224** (01/12/2026: a prospecção saiu do RXSync).
 - **Data:** 15/10/2026.
 - **Decisão:**
   - área nova **50–59 · Marketing** no padrão `NN - Área - Nome` (o `verificar.mjs` aceita a área);
@@ -1736,6 +1738,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 
 ### DEC-070
 **Prospecção em Campanha › Conjunto › Anúncio, com versões imutáveis**
+- **Substituída por DEC-224** (01/12/2026: a prospecção saiu do RXSync).
 - **Data:** 15/10/2026.
 - **Decisão:**
   - **campanha** (marca, produto, objetivo da otimização, links, IA de resposta, orçamento, datas, limite total),
@@ -1758,6 +1761,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 
 ### DEC-071
 **Números de prospecção na mesma Evolution: só o 54 usa a chave geral; IP compartilhado (risco aceito)**
+- **Substituída por DEC-224** (01/12/2026: a prospecção saiu do RXSync).
 - **Data:** 15/10/2026.
 - **Decisão:**
   - os números de prospecção ficam na **mesma** Evolution das clínicas (`api.rxsync.com.br`, credencial "Evolution
@@ -1790,6 +1794,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 
 ### DEC-072
 **Travas da prospecção; o disparo só liga com a Política v10 e o teste de balanceamento**
+- **Substituída por DEC-224** (01/12/2026: a prospecção saiu do RXSync).
 - **Data:** 15/10/2026.
 - **Decisão:** limites que a Central não deixa passar, num lugar só (`rx_prosp_travas`, `sql/031`):
   - teto do número: **40 por dia** (aquecimento de 3 semanas: 10, 20, 30; recomeça se o número ficar 7 dias fora) e
@@ -1814,6 +1819,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 
 ### DEC-073
 **"Não contatar" da prospecção: permanente, para todas as campanhas, só o resumo**
+- **Substituída por DEC-224** (01/12/2026: a prospecção saiu do RXSync).
 - **Data:** 15/10/2026.
 - **Decisão:** quem pede para sair (ou é marcado na Central) entra em `prosp_nao_contatar` para sempre, valendo para
   todas as campanhas e buscas futuras. Guarda só o resumo HMAC-SHA256 do telefone (chave `prosp_hmac` em
@@ -1829,6 +1835,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 
 ### DEC-074
 **Telefone do lead pelo número completo**
+- **Substituída por DEC-224** (01/12/2026: a prospecção saiu do RXSync).
 - **Data:** 15/10/2026.
 - **Decisão:** o lead guarda o número completo, só dígitos (55 + DDD + 9 + 8), e o identificador exato do WhatsApp
   devolvido no envio (`jid`). A resposta casa primeiro pelo `jid` e depois pelo número completo; nunca pelos 8 últimos
@@ -1842,6 +1849,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 
 ### DEC-075
 **IA de resposta da prospecção: modelo do 10, prompt do banco versionado, memória no banco**
+- **Substituída por DEC-224** (01/12/2026: a prospecção saiu do RXSync).
 - **Data:** 15/10/2026.
 - **Decisão:** o mesmo modelo e a mesma credencial do workflow 10 (não editáveis na Central); prompt montado no banco
   com os campos da campanha (ou o prompt próprio do anúncio), os preços de `rx_preco_oficial` (DEC-048) e as últimas 20
@@ -1858,6 +1866,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 
 ### DEC-076
 **Medição da prospecção: o que cada mensagem guarda, funil e classificação sem telefone**
+- **Substituída por DEC-224** (01/12/2026: a prospecção saiu do RXSync).
 - **Data:** 15/10/2026.
 - **Decisão:**
   - cada mensagem guarda campanha, conjunto, anúncio, versão da abordagem, versão do prompt, número, dia, hora, nicho e
@@ -1878,6 +1887,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 
 ### DEC-077
 **SerpAPI: só o mínimo, nunca o resultado cru (risco dos Termos do Google aceito)**
+- **Substituída por DEC-224** (01/12/2026: a prospecção saiu do RXSync).
 - **Data:** 15/10/2026.
 - **Decisão:** do SerpAPI (credencial "SerpAPI account" que já existe no n8n) guarda-se só nome, telefone, cidade,
   bairro, nicho, nota, nº de avaliações, categoria e o `place_id` (para não duplicar o mesmo negócio). Nunca o resultado
@@ -1894,6 +1904,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 
 ### DEC-078
 **Central › Marketing: chaves desligadas e níveis (exceção à DEC-066)**
+- **Substituída por DEC-224** (01/12/2026: a prospecção saiu do RXSync).
 - **Data:** 15/10/2026.
 - **Decisão:**
   - seção nova **Marketing** na Central (Prospecção, Números de WhatsApp, Regras automáticas, Relatórios), no padrão
@@ -1914,6 +1925,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 
 ### DEC-079
 **Prospecção: exportar sem telefone; avisos só com códigos, na categoria vendas**
+- **Substituída por DEC-224** (01/12/2026: a prospecção saiu do RXSync).
 - **Data:** 15/10/2026.
 - **Decisão:** o CSV de leads sai sem telefone; os avisos da prospecção no Telegram vão na categoria **vendas**, só com
   códigos (`CMP-`, `CJ-`, `AN-`, `PX-`, `prospec-`), nunca nome nem telefone. Eles passam por uma fila no banco
@@ -1928,6 +1940,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 
 ### DEC-080
 **Sub-workflow fica publicado; o 54 publicado com o relógio desativado**
+- **Em parte, DEC-224** (01/12/2026): a parte do 54 saiu com a prospecção; a do sub-workflow publicado continua.
 - **Data:** 15/10/2026.
 - **Decisão:** todo workflow chamado por outro (nó "Executar workflow") fica publicado (`"active": true`). O 54 fica
   publicado com o nó "A cada 5 minutos" desativado (`"disabled": true`): ele só roda quando o 04 chama, e o 04 só chama
@@ -1949,6 +1962,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 
 ### DEC-081
 **Disparo da prospecção: uma mensagem por número por rodada, sorteio do anúncio em partes iguais, token confirmado no envio**
+- **Substituída por DEC-224** (01/12/2026: a prospecção saiu do RXSync).
 - **Data:** 15/10/2026.
 - **Decisão:**
   - o banco monta o lote (`rx_prosp_lote`): no máximo uma mensagem por número a cada rodada do workflow 51 (2 minutos),
@@ -1973,6 +1987,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 
 ### DEC-082
 **Medição da prospecção: foto do dia, relatório com margem de erro, vencedor por teste e atribuição**
+- **Substituída por DEC-224** (01/12/2026: a prospecção saiu do RXSync).
 - **Data:** 15/10/2026.
 - **Decisão:**
   - **foto do dia** (workflow 53, 3h40): as contagens de ontem por campanha, conjunto, anúncio e número, com
@@ -2001,6 +2016,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 
 ### DEC-083
 **Política v10 publicada e balanceamento assinado: cada promessa vira trava no banco, escopo amplo, chaves liberadas e disparo desligado**
+- **Substituída por DEC-224** (01/12/2026: a prospecção saiu do RXSync).
 - **Data:** 15/10/2026.
 - **Decisão:**
   - a Política de Privacidade **v10** foi publicada no site (`rxsync` #47, vigente a partir de 15/10/2026), com o
@@ -2040,6 +2056,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 
 ### DEC-084
 **Prospecção ligada: workflows 50 a 54 publicados e o relógio do 54 religado, com as chaves desligadas e sem chamada de fora**
+- **Substituída por DEC-224** (01/12/2026: a prospecção saiu do RXSync).
 - **Data:** 16/10/2026.
 - **Decisão:**
   - os workflows **50, 51, 52 e 53** ficam publicados (`"active": true`) e o nó "A cada 5 minutos" do **54** volta a ficar
@@ -2079,6 +2096,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 
 ### DEC-086
 **Crescimento: as origens da prospecção numa linha só, "Prospecção"**
+- **Substituída por DEC-224** (01/12/2026: a prospecção saiu do RXSync).
 - **Data:** 16/10/2026.
 - **Decisão:** em Análise › Crescimento (funil completo), toda origem que começa com "prospeccao" vira uma linha só,
   "Prospecção" (`rx_central_origem_grupo`). O cadastro continua com o código no `_origem` ("prospeccao PX-XXXXX"),
@@ -2092,6 +2110,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 
 ### DEC-087
 **Central: sinal de vida do 52 e do 53 e o disparo segurado**
+- **Substituída por DEC-224** (01/12/2026: a prospecção saiu do RXSync).
 - **Data:** 16/10/2026.
 - **Decisão:** a tela inicial da prospecção (`prosp_inicio`, em `resultados.motor`) e os Ajustes (`config`, em
   `prosp_motor`) devolvem `rx_prosp_motor()`: quando o 52 e o 53 rodaram pela última vez, se o disparo está ligado (as
@@ -2106,6 +2125,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 
 ### DEC-088
 **Públicos na prospecção: a busca e os contatos saem do conjunto, como no Meta Ads**
+- **Substituída por DEC-224** (01/12/2026: a prospecção saiu do RXSync).
 - **Data:** 16/10/2026.
 - **Decisão:**
   - **Público** (`PB-NNNN`, `prosp_publicos`), independente da campanha: guarda a busca no Google Maps, os filtros, a
@@ -2186,6 +2206,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 
 ### DEC-096
 **Prompt da prospecção inteiro: ver, editar o texto da campanha, testar a conversa e trava de preço**
+- **Substituída por DEC-224** (01/12/2026: a prospecção saiu do RXSync).
 - **Data:** 17/10/2026.
 - **Decisão:**
   - o prompt passa a ser montado em partes (`sql/041`): a **parte editável** (nesta ordem: o prompt próprio do anúncio,
@@ -2221,6 +2242,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 
 ### DEC-098
 **Revisar conversas e "Sugerir melhorias" da prospecção, com a chave travada até o balanceamento assinado**
+- **Substituída por DEC-224** (01/12/2026: a prospecção saiu do RXSync).
 - **Data:** 18/10/2026.
 - **Decisão:**
   - **"Revisar conversas"** (Central › Marketing, `prosp_conversas`, leitura): as conversas que o contato respondeu, com
@@ -2257,6 +2279,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 
 ### DEC-110
 **Prompt da prospecção com a implantação de R$ 999 e a regra do teste grátis**
+- **Substituída por DEC-224** (01/12/2026: a prospecção saiu do RXSync).
 - **Data:** 20/10/2026.
 - **Decisão:**
   - as regras que nunca mudam do prompt da prospecção (`rx_prosp_regras_fixas`, `sql/049`) passam a dizer a
@@ -2915,6 +2938,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 
 ### DEC-124
 **Busca de leads a cada 30 segundos, uma rodada por vez e no máximo 1 alerta por hora com o banco fora**
+- **Substituída por DEC-224** (01/12/2026: a prospecção saiu do RXSync).
 - **Data:** 21/10/2026.
 - **Decisão:**
   - **intervalo:** o workflow 50 (busca de leads no Google Maps) roda a cada **30 segundos** (antes, 5 minutos). Continua
@@ -3154,6 +3178,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 
 ### DEC-132
 **Prospecção: o SAIR que sempre vale, um envio por vez, a IA que não responde depois do SAIR e a classificação sem inventar**
+- **Substituída por DEC-224** (01/12/2026: a prospecção saiu do RXSync).
 - **Data:** 22/10/2026.
 - **Decisão (`sql/058`, workflows 51 a 54):**
   - **o SAIR** (`rx_prosp_quer_sair`): a palavra solta (SAIR, PARE, PARAR, STOP, REMOVER, DESCADASTRAR, CHEGA, "não
@@ -3190,6 +3215,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 
 ### DEC-133
 **Prospecção só na saúde: clínicas, consultórios e profissionais de saúde (sem salões)**
+- **Substituída por DEC-224** (01/12/2026: a prospecção saiu do RXSync).
 - **Data:** 22/10/2026.
 - **Decisão:**
   - a prospecção procura só **clínicas, consultórios e profissionais de saúde** que atendem com hora marcada. Salões,
@@ -5280,6 +5306,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 
 ### DEC-211
 **A prospecção mais simples (E1 a E5)**
+- **Substituída por DEC-224** (01/12/2026: a prospecção saiu do RXSync), menos o preço da OpenAI preenchido em Métricas, que fica (`sql/109`).
 - **Data:** 11/11/2026.
 - **Decisão** (`sql/095` a `sql/099`; workflows 04, 53 e 06; `rxsync`: `central/fonte/08_prospeccao.js`):
   - **sai de verdade** (tela, ações, SQL, nós, cenários e docs):
@@ -5683,3 +5710,52 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Origem:** Issue, PR ou documento.
 - **Mapa:** [página](mapa/pagina.md) (ou —).
 ```
+
+### DEC-224
+**A prospecção sai do RXSync sem sobrar nada**
+- **Data:** 01/12/2026.
+- **Decisão** (decisão do Jean de 01/12/2026, #295): o sistema de prospecção (o módulo Marketing, que procurava clínicas e
+  mandava mensagem a quem não é cliente) sai inteiro, como saiu o projeto do Dr. André (DEC-221). A prospecção de
+  clientes passa a ser da Maria Luísa (`marialuisa-sistema`), que nasce do zero e não copia nada daqui.
+  - **workflows:** saem o 50 (busca de leads), o 51 (disparo), o 52 (respostas e IA, com os webhooks
+    `/prospeccao-whatsapp` e `/prospeccao-clique`), o 53 (rotinas e medição) e o 54 (números de WhatsApp). Saem também
+    os trechos da prospecção no 02 (os tipos de aviso dela na categoria vendas, que fica para os outros avisos), no 04
+    (as ações `prosp_*` e os 8 nós que chamavam o 52 e o 54), no 06 (os lugares e as ações), no 20 (a origem do clique e
+    a da campanha) e no 22 (um comentário). Ficam 27 workflows;
+  - **a publicação arquiva o que saiu:** a Action "Publicar no banco e no n8n" ganhou o passo "Arquivar no n8n os
+    workflows que saíram do repositório" (`scripts/despublicar_n8n.mjs`): o workflow cujo arquivo saiu da pasta `n8n/`
+    é desligado e arquivado no n8n, só com o mesmo id e o mesmo nome do arquivo, nunca um 00 nem um que ainda é chamado
+    por outro. Antes, apagar o arquivo não mudava o n8n (o 42 foi apagado à mão);
+  - **banco, em dois arquivos:** o `sql/109` recria 15 funções da Central sem nada da prospecção (telas, ações,
+    níveis, regras, o assistente, a limpeza, o sinal de vida do 52 e do 53, o custo de IA da prospecção e as origens no
+    funil completo), tira a `rx_central_origem_grupo` e deixa as 8 chaves da prospecção desligadas e só por SQL, sem
+    apagar dado; o `sql/112` (PR à parte, que apaga dado em produção) apaga as 27 tabelas `prosp_*`, as funções
+    `rx_prosp_*` e `rx_central_prosp*`, os 3 gatilhos, as colunas `cadastro.origem_clique` e `cadastro.origem_campanha`
+    (decisão do Jean: saem também) e as 8 linhas da `central_config`, sem CASCADE e com conferência no fim. Os dados não
+    são exportados (como na DEC-221). Os contatos saem também das cópias da Hostinger quando elas vencem: o snapshot
+    do dia vence em 20 dias e as cópias semanais se renovam em 2 semanas (o PR do `sql/112` traz a data);
+  - **o preço do token da OpenAI** (o cartão "Custo de IA" de Métricas, DEC-211) fica: sai da tabela de custos da
+    prospecção para 2 chaves da `central_config` só por SQL (`preco_mil_tokens_entrada` e `preco_mil_tokens_saida`, com
+    o valor de hoje copiado), mudadas pela ação nova `custo_ia_preco_salvar` (nível 1, só com a tela Métricas ligada,
+    fora do assistente). O cartão passa a se chamar "Custo de IA (assistente da Central)";
+  - **site (`rxsync`):** sai a página Marketing › Prospecção da Central e o item do menu, o rastreio de campanha do
+    `contratar.html` e os testes de tela dela; a lista dos caminhos é gravada de novo; a Política de Privacidade vai à
+    v26, sem a prospecção;
+  - **verificadores e testes:** saem as regras da prospecção do `verificar.mjs` (DEC-071, DEC-075, DEC-083, DEC-084,
+    DEC-096 e DEC-211), e entram 3 travas: nenhum workflow fala com a prospecção, o Porteiro do 04 não aceita ação
+    `prosp_` e nenhum SQL do 109 em diante cria ou cita a prospecção. Saem os cenários dela (e os do 20 com as origens);
+  - **o que fica:** o atendimento e as mensagens das clínicas aos pacientes delas (10, 11, 13 e 14), o envio da API
+    Enterprise (28), os avisos internos e a categoria vendas dos avisos. As credenciais da OpenAI e da Evolution ficam
+    (outros workflows usam); a da SerpAPI só a prospecção usava;
+  - **depende do Jean:** apagar as instâncias `prospec-` pelo painel da Evolution e a credencial da SerpAPI no n8n,
+    depois do Merge, com o passo a passo dos PRs; o ok e o snapshot do dia antes do PR do `sql/112`.
+- **Por quê:** decisão do Jean (01/12/2026). A Política descrevia um tratamento que deixa de existir; contatos de
+  terceiros guardados sem finalidade precisam sair (LGPD); código e dado sem uso só trazem manutenção e risco.
+- **Descartado:** guardar os dados `prosp_*` ou o código num lugar à parte; deixar a área 50–59 com workflows
+  desligados.
+- **Situação:** vigente. Substitui da DEC-069 à DEC-088 (menos a DEC-085, que vale para toda a Central, e a parte do
+  sub-workflow publicado da DEC-080), a DEC-096, a DEC-098, a DEC-110, a DEC-124, a DEC-132, a DEC-133 e a DEC-211 (menos o
+  preço da OpenAI em Métricas).
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 01/12/2026; #295.
+- **Mapa:** [central](mapa/central.md), [banco](mapa/banco.md), [sistema](mapa/sistema.md), [site](mapa/site.md), [funcionalidades](mapa/funcionalidades.md)

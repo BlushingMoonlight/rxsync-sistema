@@ -34,7 +34,7 @@ SELECT pg_temp.ok((SELECT func_feriados FROM cadastro WHERE cliente_id = 'pag-ge
 
 -- a feriado_nome não olha mais o feriados_config.ativo
 SELECT pg_temp.ok(feriado_nome('pag-ess', '2026-12-25') IS NOT NULL, 'Natal com o config desligado: a feriado_nome acha (quem decide é o func_feriados)');
-SELECT pg_temp.ok(feriado_nome(NULL, '2026-12-25') IS NOT NULL, 'sem clínica (a prospecção): acha o feriado nacional');
+SELECT pg_temp.ok(feriado_nome(NULL, '2026-12-25') IS NOT NULL, 'sem clínica: acha o feriado nacional');
 UPDATE feriados_config SET atende_em = '{2026-12-25}' WHERE cliente_id = 'pag-ess';
 SELECT pg_temp.ok(feriado_nome('pag-ess', '2026-12-25') IS NULL, 'o dia marcado "Atendo" continua de fora');
 
