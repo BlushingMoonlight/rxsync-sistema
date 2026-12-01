@@ -166,7 +166,7 @@ abaixo. Se algum dia precisar mudar, cada linha é editada à mão. **Edite o en
 | Variáveis do n8n no Dokploy (`WEBHOOK_URL`, `N8N_EDITOR_BASE_URL`) | link da execução nos alertas do 01 | 01 | Dokploy › serviço do n8n › Environment |
 | Variável `NODE_FUNCTION_ALLOW_BUILTIN=crypto` no Dokploy (posta pelo Jean em 17/10/2026) | **não é mais usada** (DEC-108): o n8n recusou `require('crypto')` mesmo com ela, e o "Conferir origem" (00) usa o Web Crypto (`globalThis.crypto.subtle`), sem variável; o Face ID da Central saiu (DEC-109). Pode ficar ou sair | 00 | Dokploy › serviço do n8n › Environment |
 | Action `central.yml` (GitHub) | `/webhook/central-github` | 05 | usa o segredo `N8N_URL` |
-| Conector "n8n" do Claude (MCP do próprio n8n, entrada por OAuth com a conta do Jean; ligado em 30/11/2026, ADR 0005 do `saas-standards`) | `/mcp-server/http` | nenhum: nenhum workflow tem "Available in MCP" e "Auto-expose new workflows" fica desligado | n8n › Settings › Instance-level MCP (desligar o acesso ou tirar o Claude em "Connected clients") |
+| Conector personalizado "n8n RXSync" do Claude (MCP do próprio n8n, entrada por OAuth com a conta do Jean; ligado em 30/11/2026, ADR 0005 do `saas-standards`; todo n8n entra como conector personalizado, um por SaaS) | `/mcp-server/http` | nenhum: nenhum workflow tem "Available in MCP" e "Auto-expose new workflows" fica desligado | n8n › Settings › Instance-level MCP (desligar o acesso ou tirar o Claude em "Connected clients") |
 
 **O conector do Claude é para leitura** (ADR 0005): o orquestrador lista e lê os workflows para conferir o que está no ar
 contra o `n8n/`. A ferramenta também permite criar, mudar, publicar e arquivar workflows e ler execuções, mas isso não é
