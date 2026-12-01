@@ -15,6 +15,10 @@ BEGIN IF NOT COALESCE(p, false) THEN RAISE EXCEPTION 'ERRO: %', p_msg; END IF; R
 -- sem a clínica: nada muda e a Central avisa (há outra clínica contratada)
 INSERT INTO cadastro (cliente_id, nome_exibicao, modalidade, status, valor_mensal) VALUES ('CLI-OUTRA', 'Outra Clínica', 'contratado', 'Ativo', '599');
 DELETE FROM central_avisos;
+-- sql/112 (DEC-224): as tabelas da prospecção saíram, mas o sql/084 (que este teste aplica de novo) cria a métrica antiga
+-- que as lê. Duas tabelas temporárias vazias, só nesta transação (desfeita no fim), deixam o arquivo antigo rodar.
+CREATE TEMP TABLE prosp_mensagens (criada_em timestamptz, tokens_entrada int, tokens_saida int);
+CREATE TEMP TABLE prosp_custos (tipo text, valor numeric);
 \i sql/084_cobranca_pix_fora_do_asaas.sql
 SELECT pg_temp.ok((SELECT count(*) FROM central_avisos WHERE tipo = 'pix_regina_nao_achada') = 1 AND NOT EXISTS (SELECT 1 FROM combinados_comerciais WHERE tipo = 'pagamento_fora_asaas'), 'sem a clínica: nada muda e a Central avisa');
 
