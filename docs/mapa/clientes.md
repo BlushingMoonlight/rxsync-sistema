@@ -104,7 +104,7 @@ flowchart LR
 | 23 (ciclo de 5 min) | Evolution API, Chatwoot, `cadastro`, `faq` | Para quem está "Em implantação" com instância: conectou → acha a caixa do Chatwoot, liga a clínica e a FAQ, e-mail e aviso em Clientes. |
 | 23 (`testar`) | Chatwoot, `cadastro` | Cria uma caixa "web widget" de teste e passa `inbox_id` para ela (a IA para de atender no WhatsApp até voltar); e-mail com o link do `teste.html`. |
 | 23 (`whatsapp`, "Voltar a atender") | página | #225, item 22: quem **nunca conectou** o WhatsApp (sem a caixa do WhatsApp e sem go-live) não tem para onde voltar; o "Responder (não voltou)" devolve `ok` e `sem_whatsapp` ("Teste encerrado…"), e o painel deixa de mostrar "Atendendo só no teste". Quem já esteve no ar continua com a resposta de antes (reconectar) |
-| 23 (vigia de 10 min) | Evolution API, 02, `estado_workflows` | WhatsApp de clínica no ar fora em 2 checagens seguidas → Alertas; voltou → Alertas. O estado de cada clínica fica no banco (`estado_workflows`, #84), não na memória do workflow. |
+| 23 (vigia de 10 min) | Evolution API, 02, `estado_workflows`, Resend, 24 | WhatsApp de clínica no ar fora em 2 checagens seguidas → Alertas e, desde a DEC-223, o e-mail à clínica "WhatsApp desconectado — (clínica)" (moldura da P12, com o caminho Conta › Assinatura e WhatsApp › WhatsApp da clínica) e a faixa do painel (o 24 lê a marca `clinica` e manda `conta.whatsapp_desconectado`), só com um estado real do WhatsApp (`close` ou `connecting`) e nunca numa queda geral (Evolution sem resposta, ou metade ou mais das clínicas, com pelo menos 3, fora juntas: só o Jean); voltou → Alertas, e a faixa some. O estado de cada clínica fica no banco (`estado_workflows`, #84), não na memória do workflow. |
 
 ## 24: painel do cliente
 
@@ -295,3 +295,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-212](../decisoes.md#dec-212) · O fim do link do painel com token (`?t=`): só a sessão abre o painel; sai o `reenviar` do 24
 - [DEC-213](../decisoes.md#dec-213) · O painel antigo sai por inteiro (a página de passagem, o aviso do `?t=` e as assinaturas antigas das funções)
 - [DEC-216](../decisoes.md#dec-216) · Os Termos (Anexo II, item 9) passam a citar a agenda e os pacientes no envio pelo Resend, na próxima versão
+- [DEC-223](../decisoes.md#dec-223) · Pix fora do Asaas sem atraso nem suspensão (`pagamento_fora_asaas`, `sql/108`; vencimento todo dia 15) e o WhatsApp que cai: faixa no painel e e-mail à clínica

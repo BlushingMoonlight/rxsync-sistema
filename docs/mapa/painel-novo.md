@@ -118,6 +118,8 @@ plano). Conferido no pente fino de 26/10/2026 e de novo na [auditoria de fluxo e
 | Lembretes (2 controles no banco) | **Lembretes de consulta** (um controle) | "Lembretes de consulta" (Funções) e os horários (Mensagens automáticas) | — | — | — | `func_lembretes` + `lembrete_horarios` |
 | Pausa pedida pela clínica | **Pausada** | Assistente pausada | — | Pausada (pelo painel) | — | 29 `assistente_pausar`, `pausa_painel_*` |
 | Parada por falta de pagamento | **Suspensa** | Assistente suspensa | — | Suspenso | "Assistente suspensa por falta de pagamento" | `status = 'Suspenso'` |
+| A clínica que paga por Pix combinado fora do Asaas (DEC-223) | **Pagamento por Pix combinado com a RXSync** (situação em Conta › Assinatura e WhatsApp › Plano e pagamento; sem cobranças nem "Pagar agora") | — | — | ficha › Cobrança ("Recebi em dinheiro") | não recebe "Pagamento em atraso" nem "Assistente suspensa" | `pagamento_fora_asaas`, 24 `pix_combinado`, `sql/108` |
+| O WhatsApp da clínica caiu depois do go-live (DEC-223) | **WhatsApp desconectado** (faixa: "WhatsApp desconectado: a assistente não está respondendo.", botão "Reconectar") | — | — | Avisos (Alertas): "WhatsApp DESCONECTADO" | "WhatsApp desconectado — (clínica)" | vigia do 23 (`estado_workflows`, marca `clinica`: só estado real, nunca queda geral), 24 `conta.whatsapp_desconectado` |
 | O perfil | **Conta** | Conta | — | — | "Conta" e o nome da página | — |
 | O que espera a equipe em Hoje (pedido de pessoa, urgência, consultas novas, não pagas, documentos) | **Precisa de você** (título do bloco em Hoje) | — | — | assunto "Precisa de você" (era "Precisam de você" até a DEC-187) | notificação "Um paciente precisa de você" | `agenda_chamados`, `atendimento_chamados`, DEC-171 |
 | Marcar se o paciente veio | **Chegou / Faltou** (na consulta que já começou) | — | — | — | — | `agenda_comparecimento`, `sql/075` |
@@ -210,8 +212,9 @@ Todos saem pelo Resend. A entrega 5 muda só o visual (P12, onda 6) e o texto, c
 | 25 | Seu teste terminou… | fim do teste | — |
 | 25 | Pagamento confirmado — sua assistente voltou ao ar / continua no ar | pagou o teste | — |
 | 25 | Sua assistente ainda não foi ao ar / Seu pedido na RXSync é encerrado em (data) | contratado parado (dias 23 e 30) | — |
-| 31 | Pagamento em atraso — RXSync | 5 dias de atraso | — |
-| 31 | Assistente suspensa por falta de pagamento — RXSync | 10 dias de atraso | — |
+| 23 | WhatsApp desconectado — (clínica) | a vigia confirma a queda (2 checagens seguidas fora do ar, DEC-223); cita Conta › Assinatura e WhatsApp › WhatsApp da clínica e o botão de reconectar | **sim** ("Abrir o WhatsApp da clínica no painel") |
+| 31 | Pagamento em atraso — RXSync | 5 dias de atraso (nunca para quem paga por Pix combinado, DEC-223) | — |
+| 31 | Assistente suspensa por falta de pagamento — RXSync | 10 dias de atraso (nunca para quem paga por Pix combinado, DEC-223) | — |
 | 31 | Cancelamento concluído — RXSync | dia do `cancelar_em` | **sim** (15 dias para baixar e sair) |
 | 31 | Histórico das conversas — (clínica) | Central › Clientes › (a clínica) › Ações | — |
 | Central (04) | Como entrar no Painel RXSync | ficha › Ações, "Reenviar o endereço do painel" | **sim** |
@@ -511,6 +514,7 @@ travar recurso de outro plano e 21 janelinhas de confirmação do navegador).
 | Sessão vencida (`entrar: true`) | a entrada abre por cima, sem recarregar e sem perder o texto (só na memória) | o pedido refaz depois de entrar | — | precisa de teste novo (entrega 2) |
 | Pausada | faixa; tudo continua editável | Testar avisa que está pausada | normal | `painel_pausa_acessos.mjs` |
 | Atendendo só no teste | faixa "Não está atendendo no WhatsApp · Voltar" (desde o PR E de 27/10/2026, S1, aparece já ao abrir: `conta.atendendo_teste` do 24) | normal | normal | — |
+| WhatsApp desconectado | faixa "WhatsApp desconectado: a assistente não está respondendo. · Reconectar" no alto de todas as telas (DEC-223, `conta.whatsapp_desconectado`); some quando a conexão volta | normal | normal | `painel_whatsapp_pix.mjs` |
 | Link de antes, com `?t=` (DEC-212, DEC-213) | o painel não abre: a entrada normal, sem aviso; o `?t=` não é lido | idem | normal | `painel_entrada.mjs` |
 | Termos atualizados | faixa com "Li e aceito" | normal | normal | — |
 | Teste grátis, falta conectar, suspensa | cartão de estado em Hoje com a ação certa | normal | normal | — |
@@ -962,6 +966,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-187](../decisoes.md#dec-187) · Depois da auditoria de fluxo e design: "Precisa de você", o painel em 400 KB com a FAQ à parte, sem "Cobrar a Implantação completa", o 02 renomeado
 - [DEC-212](../decisoes.md#dec-212) · O fim do link do painel com token (`?t=`); os nomes novos das duas ações da Central
 - [DEC-213](../decisoes.md#dec-213) · O painel antigo sai por inteiro (a página de passagem, o aviso do `?t=` e as assinaturas antigas das funções)
+- [DEC-223](../decisoes.md#dec-223) · "Pagamento por Pix combinado com a RXSync" em Plano e pagamento e a faixa "WhatsApp desconectado" (com o e-mail do 23)
 
 ## 13. Depois dos testes do Jean de 31/10/2026 (#225)
 

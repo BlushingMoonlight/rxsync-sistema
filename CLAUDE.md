@@ -35,7 +35,7 @@ modelo de PR). DEC-192.
   - nos textos, cite workflows pelo número ("o workflow 30").
 - Renomear nó exige atualizar as ligações e todas as referências `$('Nome')`. O `verificar.mjs` acusa referência quebrada.
 - `n8n/`: formato da cópia (`id`, `name`, `active`, `nodes`, `connections`, `settings`). Mantenha o `id`. Nunca troque credenciais sem pedido.
-- `sql/`: próximo número livre (`NNN_assunto.sql`; olhe a pasta: em 30/11/2026, o 108). Um arquivo aplicado nunca é editado; para corrigir, crie outro. Sem `BEGIN/COMMIT` (o arquivo inteiro já roda numa transação). Evite `CREATE INDEX CONCURRENTLY`. Do `sql/054` em diante, os dois primeiros comandos são `SET LOCAL lock_timeout = '5s';` e `SET LOCAL statement_timeout = '60s';` (até 5 minutos): o arquivo falha rápido em vez de travar a agenda ou o cadastro (DEC-122; o `verificar.mjs` confere).
+- `sql/`: próximo número livre (`NNN_assunto.sql`; olhe a pasta: em 01/12/2026, o 109). Um arquivo aplicado nunca é editado; para corrigir, crie outro. Sem `BEGIN/COMMIT` (o arquivo inteiro já roda numa transação). Evite `CREATE INDEX CONCURRENTLY`. Do `sql/054` em diante, os dois primeiros comandos são `SET LOCAL lock_timeout = '5s';` e `SET LOCAL statement_timeout = '60s';` (até 5 minutos): o arquivo falha rápido em vez de travar a agenda ou o cadastro (DEC-122; o `verificar.mjs` confere).
 - `sql/historico/`: estrutura do banco até a criação do repositório, idêntica à produção (conferido em 08/10/2026). Ordem e origem de cada tabela no `LEIA-ME.md`. Novos arquivos `sql/` seguem o mesmo modelo: cabeçalho (o que é, quem usa, pode rodar de novo), `IF NOT EXISTS` e um comentário por coluna.
 - Banco (Postgres): 103 tabelas, todas da RXSync (contadas em 30/11/2026 no banco-modelo dos cenários, com todos os `sql/` até o 107). O projeto do Dr. André saiu por inteiro (DEC-221, #267, substitui a DEC-153): a `demo/drandrepontes/` do site, o workflow 42 e, no `sql/107`, as 5 tabelas e as 8 funções `demo_*`; o `rxsync-enterprise-evoluir` foi apagado em 30/11/2026. O plano Enterprise e a API (26 a 28, `api_chaves`, `rx_plano_enterprise`) ficam. A lista completa, com quem lê e quem grava cada uma, está em `docs/mapa/banco.md` (seção 8).
   - clínica e site: `cadastro` (antes a planilha), `faq`, `nichos`, `uso_mensagens`, `documentos_recebidos`, `mini_teste`, `avisos_internos_dia`, `conversas_envios` (o envio das conversas no fim do contrato, sql/059, DEC-131), `atendimento_chamados` ("Precisam de você" em Hoje: pedido de pessoa e urgência, 30 dias, sql/067, DEC-171);
@@ -62,7 +62,7 @@ modelo de PR). DEC-192.
 - Antes de abrir o PR: `node scripts/verificar.mjs`.
 - O site fica em `BlushingMoonlight/rxsync` (GitHub Pages).
 
-## Onde paramos (em 30/11/2026)
+## Onde paramos (em 01/12/2026)
 
 - DEC-205 e DEC-206: excluir, congelar, renovar e reativar a clínica pela fila do Asaas.
 - DEC-207 a DEC-209: os lugares das assistentes são gerados; caminhos conferidos; o assistente de gestão muda ajuste só por proposta confirmada.
@@ -73,6 +73,7 @@ modelo de PR). DEC-192.
 - DEC-220: "Números que ela não responde" com até 3000 letras (sql/106), para a primeira clínica de verdade.
 - DEC-221: o projeto do Dr. André saiu por inteiro (#267), sem guardar os dados nem o repositório; Política v25 no site; as `demo_*` saíram no sql/107; concluída em 30/11/2026 (#267 fechada).
 - DEC-222: o repositório adota o `saas-standards` (bloco v6 no topo deste arquivo); o Merge passa a ser do orquestrador, com a CI verde (ADR 0008).
+- DEC-223: a clínica que paga por Pix combinado fora do Asaas (`pagamento_fora_asaas`, sql/108) não recebe atraso nem suspensão e vê "Pagamento por Pix combinado com a RXSync" no painel; o WhatsApp que cai vira faixa no painel e e-mail à clínica (o 23 e o 24).
 - Fila do Claude: a etapa 6 do plano (#94), a 7, o levantamento da #265, os rótulos do mapa; a #223 depois da #220.
 - Tarefas do Jean (#167): a parte P da #168 (#220), os passos 1 a 5 do Asaas (#66), ligar a `termos_v9` e mandar o e-mail de 30 dias, os testes da #168 e a lista da camada 6.
 - A fonte de verdade é a #89 (índice) e a #167 (tarefas do Jean); se este trecho divergir delas, valem elas.

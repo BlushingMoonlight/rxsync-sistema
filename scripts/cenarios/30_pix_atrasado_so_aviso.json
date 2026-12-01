@@ -1,0 +1,48 @@
+{
+  "_sobre": "Workflow 30 (DEC-223): o Asaas avisa uma mensalidade vencida (PAYMENT_OVERDUE) de uma clínica que paga por Pix combinado. Esperado: só o aviso ao Jean (Notificar (atrasado)); nada vai à clínica. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, status, ativo, modalidade, valor_mensal, asaas_valor, asaas_cliente_id, pagamento_fora_asaas) VALUES ('CLI-PIX-A', 'pixa@clinica.test', 'Ativo', 'SIM', 'contratado', '299', '299', 'cus_pa', 'SIM')\")",
+  "inicio": "Ler cadastros (pagamento)",
+  "itens": [
+    {
+      "body": {
+        "event": "PAYMENT_OVERDUE",
+        "payment": {
+          "id": "pay_pa",
+          "customer": "cus_pa",
+          "value": 299,
+          "originalValue": 299,
+          "billingType": "PIX",
+          "externalReference": "CLI-PIX-A",
+          "dueDate": "2026-11-18"
+        }
+      },
+      "headers": {}
+    }
+  ],
+  "fixos": {
+    "Webhook (Asaas)": [
+      {
+        "body": {
+          "event": "PAYMENT_OVERDUE",
+          "payment": {
+            "id": "pay_pa",
+            "customer": "cus_pa",
+            "value": 299,
+            "originalValue": 299,
+            "billingType": "PIX",
+            "externalReference": "CLI-PIX-A",
+            "dueDate": "2026-11-18"
+          }
+        },
+        "headers": {}
+      }
+    ]
+  },
+  "seguir": true,
+  "_espera": [
+    "Notificar (atrasado)"
+  ],
+  "_nao_espera": [
+    "api.resend.com",
+    "pixa@clinica.test"
+  ]
+}

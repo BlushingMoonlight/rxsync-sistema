@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-223**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-224**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -225,7 +225,7 @@ correspondente.
 | [DEC-185](#dec-185) | Asaas da RXSync na produção: adiada, continua no sandbox até o Jean decidir; pronto: o 30 não cobra a clínica de teste da cobrança na produção; nota fiscal desligada até o código do contador | adiada | #66 |
 | [DEC-186](#dec-186) | Entrada da Central pelo código no e-mail de cadastro (workflow 04, "Mandar código por e-mail"); o app autenticador sai; trava do e-mail no `sql/083`; substitui a DEC-180 | vigente | #225 |
 | [DEC-187](#dec-187) | Depois da auditoria de fluxo e design: "Precisa de você" em tudo o que se vê; o painel fica em 400 KB e a FAQ vai para um arquivo à parte; "Cobrar a Implantação completa" sai do plano; o workflow 02 passa a se chamar "02 - Sistema - Avisos" | vigente | auditoria de 01/11/2026 |
-| [DEC-188](#dec-188) | Pix fora do Asaas: `cobranca_inicio` (primeiro vencimento combinado), `implantacao_paga_em`, `asaas_sem_avisos` no 30; a clínica da Dra. Regina Biasoli; a receita mensal conta quem já pagou em implantação (muda a DEC-146) | vigente | — |
+| [DEC-188](#dec-188) | Pix fora do Asaas: `cobranca_inicio` (primeiro vencimento combinado), `implantacao_paga_em`, `asaas_sem_avisos` no 30; a clínica da Dra. Regina Biasoli; a receita mensal conta quem já pagou em implantação (muda a DEC-146) | vigente, menos o vencimento (dia 15) e o atraso depois do go-live (substituídos pela DEC-223) | — |
 | [DEC-189](#dec-189) | Busca de públicos: paginação pela SerpAPI (`serpapi_pagination.next`), telefone fixo conferido no WhatsApp (até 15 por número por dia) e o modelo "Médicos" | vigente (em parte: DEC-211) | — |
 | [DEC-190](#dec-190) | Excluir a clínica pela Central (de teste: na hora; de verdade: encerra hoje e os dados saem em 15 dias), marcar como teste só quem nunca pagou, o e-mail de entrada do dono e a origem da campanha | vigente | — |
 | [DEC-191](#dec-191) | A árvore nova da Central (Vendas; barras do iPad e do celular), o tour do painel por tarefa, a demonstração com a faixa branca, o Consent Mode básico, os eventos recomendados (sign_up principal) e a página do anúncio com noindex | vigente (em parte: DEC-211) | — |
@@ -260,6 +260,7 @@ correspondente.
 | [DEC-220](#dec-220) | "Números que ela não responde" com até 3000 letras (antes, 300), no painel, na Central (`sql/106`) e nos workflows 13, 22 e 24 | vigente | — |
 | [DEC-221](#dec-221) | O projeto do Dr. André sai por inteiro (`demo/drandrepontes/`, workflow 42, tabelas e funções `demo_*`, Política v25; o repositório `rxsync-enterprise-evoluir` é apagado); o plano Enterprise e a API ficam | vigente | — |
 | [DEC-222](#dec-222) | O repositório adota o `saas-standards` (bloco v6 no `CLAUDE.md`, `.gitignore` do modelo); o Merge passa a ser do orquestrador, com a CI verde; PR que apaga dado em produção, só com o ok do Jean | vigente | — |
+| [DEC-223](#dec-223) | Pix fora do Asaas sem atraso nem suspensão (`pagamento_fora_asaas`, `sql/108`; vencimento todo dia 15) e o WhatsApp que cai: faixa no painel e e-mail à clínica | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -4568,7 +4569,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Decisão:**
   - **o caso:** a clínica da Dra. Regina Biasoli pagou por Pix, fora do Asaas, em 14/10/2026, R$ 299,00 (a 1ª mensalidade
     do Essencial mensal) e R$ 999,00 (a Implantação completa, com suporte de 14/10/2026 a 14/10/2027). As mensalidades
-    vencem todo dia 18, a primeira em 18/11/2026. Ela está "Em implantação" e a situação não muda;
+    vencem todo dia 18, a primeira em 18/11/2026 (substituído pela DEC-223: todo dia 15). Ela está "Em implantação" e a situação não muda;
   - **três colunas no cadastro, para qualquer clínica** (`sql/084`):
     - `cobranca_inicio`: o primeiro vencimento combinado. O workflow 30 cria a assinatura com essa data, mesmo com a
       clínica em implantação, desde que ainda não exista assinatura e a data não tenha passado;
@@ -4584,13 +4585,14 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     ainda está em implantação (`rx_central_pagante`), além das que estão no ar. "Pagantes no ar" continua só quem está no
     ar. Muda a DEC-146 nessa parte;
   - **o atraso** não muda: enquanto ela estiver em implantação, uma mensalidade vencida há 5 dias só gera um alerta para o
-    Jean; depois do go-live, gera o aviso de suspensão para a clínica (5 dias) e a suspensão (10 dias). Como ela paga por
+    Jean; depois do go-live, gera o aviso de suspensão para a clínica (5 dias) e a suspensão (10 dias) (substituído pela
+    DEC-223: quem paga por Pix combinado nunca recebe o aviso nem é suspenso; só o alerta ao Jean). Como ela paga por
     Pix, o Jean marca cada mês em ficha › Cobranças no Asaas › "Recebi em dinheiro".
 - **Por quê:** pedido do Jean (01/11/2026): deixar a cobrança dela certa no sandbox, sem cobrar de novo outubro nem a
   Implantação completa.
 - **Descartado:** marcar outubro como recebido no próprio Asaas (a fila não consegue criar a cobrança e depois usar o
   número dela); mudar a situação dela.
-- **Situação:** vigente. Muda a DEC-146 (a receita mensal).
+- **Situação:** vigente, menos o vencimento (todo dia 15) e o atraso depois do go-live, substituídos pela DEC-223 (01/12/2026). Muda a DEC-146 (a receita mensal).
 - **Código antigo:** —
 - **Origem:** #225 (o fechamento do plano), DEC-185 (o Asaas no sandbox).
 - **Mapa:** [financeiro](mapa/financeiro.md), [central](mapa/central.md)
@@ -5617,6 +5619,53 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** ADR 0008 e `standards/workflow.md` do `saas-standards`; Fase 2 (padronização).
 - **Mapa:** —
+
+### DEC-223
+**Pix fora do Asaas sem atraso nem suspensão (vencimento todo dia 15) e o WhatsApp que cai avisado à clínica na hora**
+- **Data:** 01/12/2026.
+- **Decisão:**
+  - **o caso:** a primeira clínica de verdade, o Consultório da Dra. Regina Biasoli (CLI-904, Essencial mensal, paga por
+    Pix fora do Asaas desde a DEC-188), foi ao ar em 28/11/2026, 09:06. Uma hora depois o WhatsApp dela ficou em
+    "connecting" e não voltou; a vigia do 23 avisou só o Jean, e os pacientes ficaram 3 dias sem resposta. Em 29/11 o 31
+    tratou como atraso de verdade a mensalidade de 18/11 do sandbox e mandou à clínica "Pagamento em atraso", com a
+    suspensão em 04/12, e o painel dela passou a mostrar "Pagamento em atraso" e "Pagar agora" com o link do sandbox;
+  - **Pix fora do Asaas (decisão do Jean, 01/12/2026):** coluna nova `cadastro.pagamento_fora_asaas` (SIM; `sql/108`), para
+    qualquer clínica. Com ela:
+    - o 31 nunca manda o e-mail de atraso, o aviso de suspensão nem a suspensão, e nunca suspende sozinho; a mensalidade
+      vencida só gera o alerta para o Jean na Central (Financeiro, no 5º dia), e um aviso de atraso que já existia é limpo;
+    - o painel (Conta › Assinatura e WhatsApp › Plano e pagamento) mostra "Pagamento por Pix combinado com a RXSync", sem
+      as cobranças do Asaas, sem "Pagar agora" e sem "Pagamento em atraso" (o 24 manda a situação `pix_combinado`);
+    - os avisos do próprio Asaas também ficam desligados: o 30 trata a marca nova como a `asaas_sem_avisos` da DEC-188
+      (`notificationDisabled` no cliente do Asaas e sem o e-mail do link). A `asaas_sem_avisos` não foi usada no lugar da
+      marca nova porque pode valer para quem paga pelo Asaas, e tirar a suspensão de quem deve de verdade seria um erro;
+    - o alerta de atraso ao Jean (o 30 e o 31) diz que a clínica paga por Pix e não é suspensa;
+    - a CLI-904 fica marcada no `sql/108`, que também limpa o aviso de atraso de 29/11 (sem suspensão em 04/12). O Jean
+      já marcou o mês como "Recebi em dinheiro" e mudou o vencimento para **todo dia 15** pela Central;
+  - **WhatsApp que cai depois do go-live:** quando a vigia do 23 confirma a queda (2 checagens seguidas fora do ar, como
+    antes), além do alerta ao Jean, e só com um estado real do WhatsApp (`close` ou `connecting`; nunca quando a Evolution
+    não responde nem quando metade ou mais das clínicas vigiadas, com pelo menos 3, caem juntas, que é queda do nosso lado
+    e só o Jean resolve; a vigia guarda essa marca como `clinica`, separada da `avisado` do Jean):
+    - o painel mostra, no alto de todas as telas, a faixa "WhatsApp desconectado: a assistente não está respondendo."
+      com o botão "Reconectar", que leva a Conta › Assinatura e WhatsApp › WhatsApp da clínica (o 24 manda
+      `conta.whatsapp_desconectado`, lido da marca `clinica` em `estado_workflows`); quando a conexão volta, a faixa some.
+      Para a equipe, a faixa pede para avisar o dono (só o dono reconecta);
+    - a clínica recebe o e-mail "WhatsApp desconectado — (clínica)", na moldura da P12, com o mesmo caminho. Quando a
+      conexão volta, só o Jean é avisado, como antes;
+  - **a causa da queda de 28/11:** nenhum passo dos nossos workflows mexe sozinho na sessão de uma clínica no ar. A vigia
+    do 23, o go-live e o 05 só leem o estado; o "Ignorar grupos" (04h) não roda às 10h; os logouts e o apagar instância
+    do 31 e do 25 só rodam na suspensão, no cancelamento e no fim do teste. O único passo que pede um código novo à
+    Evolution (`/instance/connect`, no 23) só roda quando alguém pede o código (a página de conexão ou o "Reconectar ou
+    trocar o número"). O n8n não guarda as execuções que dão certo, então não há como provar o que houve às 10h; a causa
+    provável é do lado do WhatsApp ou da Evolution (a sessão do aparelho caiu e a Evolution ficou tentando reconectar).
+    Nada da configuração geral da Evolution mudou (VPS compartilhada).
+- **Por quê:** pedido do Jean (01/12/2026), depois do que aconteceu com a primeira clínica de verdade.
+- **Descartado:** usar a `asaas_sem_avisos` para o Pix; mexer na configuração global da Evolution ou reiniciá-la; avisar a
+  clínica também quando a conexão volta (a faixa sumir basta).
+- **Situação:** vigente. Muda em parte a DEC-188 (o vencimento passa a todo dia 15; o atraso depois do go-live não gera o
+  aviso de suspensão nem a suspensão para quem paga por Pix combinado).
+- **Código antigo:** —
+- **Origem:** pedido do Jean de 01/12/2026; a clínica CLI-904.
+- **Mapa:** [financeiro](mapa/financeiro.md), [clientes](mapa/clientes.md), [painel novo](mapa/painel-novo.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
 
 ---
 
