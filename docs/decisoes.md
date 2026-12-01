@@ -266,7 +266,7 @@ correspondente.
 | [DEC-226](#dec-226) | O Pix combinado fora do Asaas marcado e desmarcado pela Central (ficha › Cobrança, nível 3, `sql/111`) | vigente | — |
 | [DEC-227](#dec-227) | A Dra. Regina (CLI-904) fica: sem cobrança em 15/12/2026, a próxima em 15/01/2027, sem cancelamento; o plano não muda (`sql/113`) | vigente | — |
 | [DEC-228](#dec-228) | A prova do GitHub no 00 pelo crypto do Node (`NODE_FUNCTION_ALLOW_BUILTIN=crypto` no Compose do n8n), com o Web Crypto e o token como reserva | vigente | — |
-| [DEC-229](#dec-229) | O formulário da AVX sai do RXSync: nada no 41 nem no 02; os avisos dela na Central saem num PR à parte (ADR 0011) | vigente | — |
+| [DEC-229](#dec-229) | O formulário da AVX sai do RXSync: nada no 41 nem no 02; os avisos dela e o assunto AVX saíram da Central no `sql/114` (ADR 0011) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos

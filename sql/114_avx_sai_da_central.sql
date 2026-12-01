@@ -20,12 +20,12 @@ SET LOCAL statement_timeout = '60s';
 
 -- ============================================================ 1) os avisos da AVX
 -- Também um contato da AVX que tenha chegado ao 02 no intervalo da publicação da DEC-229 e caído em Sistema (a categoria avx saiu
--- do 02): o texto começa com o mesmo título do 41 antigo.
+-- do 02): o texto contém o mesmo título do 41 antigo.
 DELETE FROM central_avisos WHERE categoria = 'avx' OR (categoria = 'sistema' AND texto LIKE '%AVX · Novo contato pelo site%');
 
 -- ============================================================ 2) o assunto avx nas notificações do aparelho
 -- A lista vazia quer dizer "todos os assuntos": o aparelho que só recebia a AVX não passa a receber tudo; a inscrição sai.
-DELETE FROM central_push WHERE assuntos = ARRAY['avx']::text[];
+DELETE FROM central_push WHERE cardinality(assuntos) > 0 AND assuntos <@ ARRAY['avx']::text[];   -- só avx (mesmo repetido)
 UPDATE central_push SET assuntos = array_remove(assuntos, 'avx') WHERE 'avx' = ANY (assuntos);
 
 -- ============================================================ 3) a rx_central_extra sem o assunto avx
