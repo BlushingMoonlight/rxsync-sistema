@@ -51,8 +51,9 @@ errada no 10), uma clínica, um paciente ou o próprio Jean.
      (ex.: a exclusão pelo painel, em Pacientes › (o paciente), "Excluir a pedido do paciente (LGPD)", que deixa só o registro da exclusão; os dados
      pelo "Baixar meus dados").
    - **Pessoa da clínica ou visitante do site** (a RXSync é a controladora): responder **em até 15 dias** (Política,
-     seção 11). Um contato da antiga prospecção (saiu em 01/12/2026, DEC-224): os dados dele saem no `sql/112`, sem
-     exportar; responder que não guardamos mais nada depois disso.
+     seção 11). Um contato da antiga prospecção (saiu em 01/12/2026, DEC-224): os dados dele saíram no `sql/112`, sem
+     exportar; responder que não guardamos mais nada (os contatos saem também das cópias da Hostinger em até 20 dias
+     depois do Merge do sql/112).
 3. **Confirmar a identidade** antes de mostrar ou apagar qualquer dado: responder só para o e-mail ou o WhatsApp que já
    está no cadastro; se o pedido vier de outro endereço, pedir que confirme pelo canal cadastrado. Nunca mandar dado de
    paciente por e-mail para quem não for a clínica.

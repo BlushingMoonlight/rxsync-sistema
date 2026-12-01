@@ -427,7 +427,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 | 7.22 | Pacientes | `rx_paciente_painel` e família, `rx_tel_chave`, `rx_marcar_conversou` | — | 10, 12, 24 | — | ✅ | DEC-017, DEC-035 |
 | 7.23 | Painel | `rx_painel`, `rx_painel_token`, `rx_painel_pode`, `rx_painel_acao_nivel` | `sql/042`, `sql/051` | 12, 13, 23, 24, 29, 32 | — | ✅ | DEC-097, DEC-115 |
 | 7.24 | Central | `rx_central`, `rx_central_niveis`, `rx_central_leituras`, `rx_central_tela_*`, `rx_central_cliente`, `rx_central_editar` | `sql/027` a `sql/056` | 04 | — | ✅ | DEC-066, DEC-085 |
-| 7.25 | ~~Funções da prospecção~~ | Sem uso desde o `sql/109`; saem no `sql/112` (DEC-224, PR à parte, com o ok do Jean) | — | — | — | — | DEC-224 |
+| 7.25 | ~~Funções da prospecção~~ | Saíram no `sql/112` (DEC-224), com as tabelas `prosp_*`, os gatilhos e as colunas de origem do cadastro | — | — | — | — | DEC-224 |
 | 7.26 | Pagamentos da clínica | `rx_pagamento_*` | `sql/037`, `038`, `044`, `053` | 10, 11, 24, 32 | — | ✅ | DEC-091, DEC-092 |
 | 7.27 | Fim da clínica | `rx_clinica_apagar`, `rx_cadastro_campos_contrato`; 5 anos depois, `rx_cadastro_cinco_anos` (`sql/065`) | — | 25, 31, 03 | — | ✅ | DEC-038, DEC-121, DEC-168 · #190 |
 | 7.28 | Segredos e assinaturas | `config_segredos`, `rx_chatwoot_assinatura`, `rx_hmac_sha256`, cifra com `chave_integracao` | — | 00, 02, 10, 12, 27, 32 | — | 🟡 (a chave da cifra mora no mesmo banco; fica assim, DEC-161) | DEC-046, DEC-119, DEC-161 |

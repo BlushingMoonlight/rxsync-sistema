@@ -3,7 +3,7 @@
 [← Mapa](README.md)
 
 Todas as tabelas e funções do Postgres da RXSync, de onde vem cada uma (`sql/historico/`, `instalacao/` e `sql/001` a
-`sql/109`), quem lê, quem grava e como elas se ligam.
+`sql/112`), quem lê, quem grava e como elas se ligam.
 
 **Como ler:**
 
@@ -231,13 +231,13 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 ## 8. Todas as tabelas
 
 As 5 tabelas temporárias da demonstração do Dr. André (`demo_config`, `demo_dispositivos`, `demo_escopo`, `demo_eventos` e
-`demo_respostas`, do `sql/025`) e as 8 funções `demo_*` saíram no `sql/107` (DEC-221, #267), sem exportar os dados. Ficam as 103
-tabelas abaixo, todas da RXSync. As 27 tabelas da prospecção (`prosp_*`) estão sem uso desde o `sql/109` e saem no
-`sql/112` (DEC-224, #295, PR à parte, com o ok do Jean), sem exportar os dados.
+`demo_respostas`, do `sql/025`) e as 8 funções `demo_*` saíram no `sql/107` (DEC-221, #267), sem exportar os dados. Ficam as 76
+tabelas abaixo, todas da RXSync. As 27 tabelas da prospecção (`prosp_*`) saíram no `sql/112` (DEC-224, #295), sem
+exportar os dados.
 
 | Tabela | O que guarda | Criada em | Grava | Lê | Apagada |
 |---|---|---|---|---|---|
-| `cadastro` | Uma linha por clínica: contrato, etapa, configuração da assistente e cobrança; as colunas `origem_clique` (`sql/073`) e `origem_campanha` (`sql/086`) estão sem uso desde a DEC-224 e saem no `sql/112`; desde o `sql/108`, se a clínica paga por Pix combinado fora do Asaas (`pagamento_fora_asaas`, DEC-223: o 31 não manda atraso nem suspende, e o painel não mostra cobranças) | historico/11 (+ 005, 006, 008, 009, 010, 017, 020, 073, 086, 108) | 20 a 25, 30, 31 | quase todos os workflows | a linha nunca sai (menos a da clínica de teste excluída pela Central, que o 31 tira depois do "apagar_dados", `sql/086`): no fim fica com `status = 'Dados apagados'` e os dados de operação limpos (25 e 31); **5 anos depois do fim, os dados pessoais saem** (03, `rx_cadastro_cinco_anos`, `sql/065`, DEC-168) e ficam o código, as datas, o plano e o aceite |
+| `cadastro` | Uma linha por clínica: contrato, etapa, configuração da assistente e cobrança; as colunas `origem_clique` (`sql/073`) e `origem_campanha` (`sql/086`) saíram no `sql/112` (DEC-224); desde o `sql/108`, se a clínica paga por Pix combinado fora do Asaas (`pagamento_fora_asaas`, DEC-223: o 31 não manda atraso nem suspende, e o painel não mostra cobranças) | historico/11 (+ 005, 006, 008, 009, 010, 017, 020, 073, 086, 108) | 20 a 25, 30, 31 | quase todos os workflows | a linha nunca sai (menos a da clínica de teste excluída pela Central, que o 31 tira depois do "apagar_dados", `sql/086`): no fim fica com `status = 'Dados apagados'` e os dados de operação limpos (25 e 31); **5 anos depois do fim, os dados pessoais saem** (03, `rx_cadastro_cinco_anos`, `sql/065`, DEC-168) e ficam o código, as datas, o plano e o aceite |
 | `faq` | Perguntas e respostas da clínica | historico/11 | 22 (insere), 23 (liga), 25 e 31 (esvaziam); 24 (a clínica edita no painel, `rx_faq_salvar`, `sql/076`) | 10, 23, 24, 25, 31 | esvaziada no fim (25 e 31), a linha fica |
 | `nichos` | Roteiro e termos por tipo de negócio | historico/11 | ninguém (Adminer) | 10 | — |
 | `agendamentos` | Consultas e bloqueios; desde o `sql/037`, também se está paga (`pago_em`, `pago_origem`, `pago_herdado_de`) e quando a IA mandou o link de pagamento; desde o `sql/044`, a reserva do envio pedido pela equipe (`pagamento_link_reservado_em`, trava contra envio duplo, DEC-099); desde o `sql/039`, de qual importação veio e se o lembrete está desligado; desde o `sql/054`, as falhas seguidas do lembrete (`lembrete_tentativas`, até 3, DEC-123); desde o `sql/075` (S4), o "Chegou" ou "Faltou" marcado pela equipe (`comparecimento`, `comparecimento_em`) e o motivo do cancelamento (`motivo_cancelamento`, `motivo_cancelamento_outro`) | historico/01, 07, 09 (+ 007, 010, 013, 021, 037, 039, 075) | 10, 11, 12, 24; 03 corta o trecho da pré-consulta do briefing | 03, 10, 11, 12, 13, 14, 24, 26 | fim do teste ou do contrato (`rx_clinica_apagar`); exclusão no painel |
@@ -307,7 +307,6 @@ tabelas abaixo, todas da RXSync. As 27 tabelas da prospecção (`prosp_*`) estã
 | `aceites_registro` | Cópia fixa do registro do aceite (data, IP, versão, acordo de tratamento); nunca editada nem apagada (gatilho) | 029 (cópia de todas as clínicas com aceite) | 029; 04 (antes da 1ª edição da empresa) | 04 (tela sensível) | nunca (prova do contrato; prazo na LGPD, C14) |
 | `combinados_comerciais` | O que foi combinado com a clínica: troca de plano, preço especial, isenção, extensão do teste (motivo e combinado) | 029 | 04 | 04 | — (prova do contrato) |
 | `central_pedidos_asaas` | Fila de pedidos da Central ao Asaas (pendente, enviando, feito, falhou) e a resposta | 029 | 04 (pedido), 31 (resultado) | 31, 04 | 03 (12 meses) |
-| 27 tabelas `prosp_*` | Sem uso desde o `sql/109`: a prospecção saiu (DEC-224); os workflows 50 a 54 saíram e nenhuma função da Central as lê | 031 a 036, 041 | — | — | todas no `sql/112` (PR à parte, com o ok do Jean), sem exportar os dados |
 | `asaas_fotos` | Foto diária das cobranças de cada clínica no Asaas (só leitura) | 029 | 31 | 04 | 03, quando a clínica fica com os dados apagados |
 
 ### Tabelas novas do sql/082 (#225)
@@ -452,7 +451,7 @@ tabelas abaixo, todas da RXSync. As 27 tabelas da prospecção (`prosp_*`) estã
 | `rx_central_dia`, `rx_central_valor`, `rx_central_nome` e outras de apoio | Data em dois formatos (#86), valor em reais, nome da clínica, sorteio, resumo, bloqueio, sessão | 027 | funções da Central |
 
 
-**Gatilhos:** (os 3 da prospecção, nas tabelas `prosp_*`, estão sem uso e saem no `sql/112`, DEC-224); `aceites_documentos_imutavel` (o aceite dos documentos não muda nem sai); `cadastro_conexao_prazo` (`rx_conexao_prazo`: o prazo do link de conexão); `rx_cadastro_plano_desce` (plano que desce desliga os botões do Gestão, DEC-102); `cadastro_pausa_limpar` (`rx_cadastro_pausa_limpar`); `rx_aceite_imutavel` (antes de mudar ou apagar em `aceites_registro`: recusa sempre); `rx_aviso_agenda_insert` (depois de inserir em `agendamentos`) e `rx_aviso_agenda_update` (depois de mudar
+**Gatilhos** (os 3 da prospecção saíram no `sql/112`, DEC-224): `aceites_documentos_imutavel` (o aceite dos documentos não muda nem sai); `cadastro_conexao_prazo` (`rx_conexao_prazo`: o prazo do link de conexão); `rx_cadastro_plano_desce` (plano que desce desliga os botões do Gestão, DEC-102); `cadastro_pausa_limpar` (`rx_cadastro_pausa_limpar`); `rx_aceite_imutavel` (antes de mudar ou apagar em `aceites_registro`: recusa sempre); `rx_aviso_agenda_insert` (depois de inserir em `agendamentos`) e `rx_aviso_agenda_update` (depois de mudar
 `status`, `inicio`, `fim`, `medico_id` ou `tipo_consulta_id`). Só registram algo para clínica com destino de avisos
 ligado; qualquer erro dentro deles vira só um aviso no log, e a consulta é gravada mesmo assim.
 
@@ -543,10 +542,12 @@ Só anotações.
   `rx_central_ia_propor`, `rx_central_limpar`, `rx_central_metricas` e `rx_central_tela_funil_completo`); saiu a
   `rx_central_origem_grupo`; as chaves `preco_mil_tokens_entrada` e `preco_mil_tokens_saida` entraram na `central_config`.
   Quem for mexer nessas funções parte do 109.
-- `sql/112` (PR à parte, que apaga dado em produção, com o ok do Jean e o snapshot do dia): saem as 27 tabelas `prosp_*`,
-  as 126 funções `rx_prosp_*` e `rx_central_prosp*`, os 3 gatilhos, as colunas `cadastro.origem_clique` e
-  `cadastro.origem_campanha` e as 8 linhas da prospecção na `central_config`, sem CASCADE e sem exportar os dados. Até lá,
-  tudo isso fica sem uso. As cópias da Hostinger com esses dados vencem em até 20 dias depois do `sql/112`.
+- `sql/112` (o último PR do trabalho, que apagou dado em produção com o ok do Jean e o snapshot do dia): saíram os 3
+  gatilhos, as 126 funções `rx_prosp_*` e `rx_central_prosp*`, as 27 tabelas `prosp_*`, as 5 sequências `prosp_seq_*`,
+  as colunas `cadastro.origem_clique` e `cadastro.origem_campanha`, as 8 chaves da prospecção na `central_config`, os
+  avisos `prosp_*` da `central_avisos` e as linhas `prosp_*` do `central_registro`, sem CASCADE e sem exportar os dados,
+  com a conferência no fim. Ficam 76 tabelas e 307 funções (fora as 36 do `pgcrypto`). Os contatos saem também das
+  cópias da Hostinger em até 20 dias depois do Merge do sql/112.
 
 ### O aviso interno com o nome novo (sql/110, DEC-225)
 
@@ -617,5 +618,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-220](../decisoes.md#dec-220) · "Números que ela não responde" com até 3000 letras (antes, 300): painel, Central (`sql/106`) e workflows 13, 22 e 24; o 10 lê a lista longa (cenários com 200 números)
 - [DEC-221](../decisoes.md#dec-221) · O projeto do Dr. André sai por inteiro: o `sql/107` recria a `rx_limpeza_prazos` sem a `demo_limpar` e apaga as 8 funções e as 5 tabelas `demo_*` (sem CASCADE, com conferência no fim)
 - [DEC-223](../decisoes.md#dec-223) · Pix fora do Asaas: a coluna `cadastro.pagamento_fora_asaas` (`sql/108`) e a CLI-904 marcada, sem o aviso de atraso de 29/11
-- [DEC-224](../decisoes.md#dec-224) · A prospecção saiu por inteiro: o `sql/109` recria 15 funções da Central sem ela e passa o preço do token da OpenAI a 2 chaves da `central_config`; o `sql/112` (PR à parte) apaga as 27 tabelas `prosp_*`, as funções, os 3 gatilhos, as origens do cadastro e as 8 chaves
+- [DEC-224](../decisoes.md#dec-224) · A prospecção saiu por inteiro: o `sql/109` recria 15 funções da Central sem ela e passa o preço do token da OpenAI a 2 chaves da `central_config`; o `sql/112` (o último PR) apagou as 27 tabelas `prosp_*`, as funções, os 3 gatilhos, as sequências, as origens do cadastro, as 8 chaves, os avisos e o registro dela
 - [DEC-225](../decisoes.md#dec-225) · Sem o nome antigo do mensageiro: a chave do aviso interno se chama `aviso_equipe` (`sql/110`), nos workflows, no verificador e nos cenários

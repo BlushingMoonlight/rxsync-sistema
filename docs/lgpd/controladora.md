@@ -265,8 +265,9 @@ Fornecedores comuns a várias operações:
 O tratamento acabou em 01/12/2026 (decisão do Jean, DEC-224, #295): os workflows 50 a 54 saíram do n8n, a Central e o site
 deixaram de mostrar e de mandar qualquer dado da prospecção (`sql/109`), e a Política v26 deixou de descrevê-la. Os dados
 (as tabelas `prosp_*`, com os contatos e as conversas, e as colunas `cadastro.origem_clique` e `cadastro.origem_campanha`)
-são apagados no `sql/112`, sem exportar (como na DEC-221). As cópias da Hostinger com esses dados vencem em até 20 dias
-depois do `sql/112` (o snapshot do dia vence em 20 dias; as cópias semanais se renovam em 2 semanas). O número C15 não é
+foram apagados no `sql/112`, sem exportar (como na DEC-221); o teste de balanceamento dela saiu junto. Os contatos saem
+também das cópias da Hostinger em até 20 dias depois do Merge do sql/112 (o snapshot do dia vence em 20 dias; as cópias
+semanais se renovam em até 2 semanas). O número C15 não é
 reaproveitado.
 
 ## C16. ~~Demonstração por link~~ (saiu em 13/11/2026, DEC-214)

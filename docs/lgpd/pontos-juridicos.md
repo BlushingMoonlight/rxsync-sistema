@@ -87,5 +87,5 @@ as DEC-157 a DEC-169.
     análise.
    **Decidido sem advogado em 26/10/2026; rever com um advogado no futuro (DEC-167):** a tela **continua desligada**. Só liga por SQL depois de um advogado dizer que os números são anonimizados.
 17. ~~**Prospecção ativa pelo WhatsApp**~~ (DEC-069 a DEC-079). **Encerrado em 01/12/2026 (DEC-224):** o tratamento deixou
-    de existir; os dados saem no `sql/112`, sem exportar, e as cópias da Hostinger vencem em até 20 dias depois dele. Não
-    há mais o que analisar.
+    de existir; os dados saíram no `sql/112`, sem exportar, e os contatos saem também das cópias da Hostinger em até 20
+    dias depois do Merge do sql/112. Não há mais o que analisar.

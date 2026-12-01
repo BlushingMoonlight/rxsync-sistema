@@ -64,7 +64,7 @@ repositório (tarefa do Jean). ★ = linha que não estava na versão anterior d
 | 34 | Teste ao vivo do site | 90 dias, "apagamos automaticamente" | ✅ o 40 a cada teste e o 03 todo dia (`rx_limpeza_prazos`, `sql/062`); cenário `03_mini_teste_90_dias` | — |
 | 35 | Pedido de demonstração | 180 dias | ✅ `rx_central_limpar` | — |
 | 36 | Chat do site | 180 dias da última mensagem | 🟡 as conversas saem (03); os **contatos** do widget sem conversa entram na rotina dos contatos antigos, que só conta até o Jean dizer "pode" (chave `chatwoot_contatos_antigos`, DEC-149) | **N-33** |
-| 37 | ~~Prazos da prospecção~~ | saíram da Política na v26 (DEC-224); os dados saem no `sql/112` | — | — |
+| 37 | ~~Prazos da prospecção~~ | saíram da Política na v26 (DEC-224); os dados saíram no `sql/112` | — | — |
 | 38 | ~~Demonstração por link: uso 180 d do último acesso; o link, até 180 d~~ | saiu da Política na v23 (DEC-214) | — | — |
 | 39 | ~~Demonstração do projeto sob medida: 90 d do último uso por aparelho; IP resumido~~ | saiu da Política na v25 (DEC-221); as tabelas e a `demo_limpar` saíram no `sql/107` | — | — |
 | 40 ★ | Perguntas à IA da Central: 12 meses | Política 8 | ✅ `rx_central_limpar` | — |
