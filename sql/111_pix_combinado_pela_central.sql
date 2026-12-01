@@ -2,7 +2,7 @@
 -- O que é:
 --   1) uma função nova, rx_central_pix_combinado: com a chave editar_cobranca ligada, grava cadastro.pagamento_fora_asaas
 --      (SIM ou vazio), com motivo, como foi combinado (só para marcar), uma linha em combinados_comerciais, o registro da
---      Central e o aviso interno. Marcar só em clínica contratada (a de teste não paga mensalidade); nunca na interna nem
+--      Central e o aviso interno. Marcar só em clínica contratada (a de teste não paga mensalidade) e que não saiu; nunca na interna nem
 --      na de dados apagados. Antes, a marca só mudava por SQL (sql/108, a CLI-904);
 --   2) a rx_central manda a ação nova (cobranca_pix_combinado) a ela, depois de conferir o nível 3 (o nome da clínica e a
 --      senha recente), como as outras edições de cobrança;
@@ -37,6 +37,9 @@ BEGIN
   END IF;
   IF btrim(COALESCE(c.interna, '')) = 'SIM' THEN
     RETURN jsonb_build_object('resposta', jsonb_build_object('ok', false, 'mensagem', 'A clínica interna não tem cobrança (DEC-020).'));
+  END IF;
+  IF v_marcar AND btrim(COALESCE(c.status, '')) IN ('Cancelado', 'Excluir agora') THEN
+    RETURN jsonb_build_object('resposta', jsonb_build_object('ok', false, 'mensagem', 'A clínica saiu (' || btrim(c.status) || '): não há mensalidade para marcar.'));
   END IF;
   IF v_marcar AND lower(btrim(COALESCE(c.modalidade, ''))) <> 'contratado' THEN
     RETURN jsonb_build_object('resposta', jsonb_build_object('ok', false, 'mensagem', 'Só a clínica contratada paga mensalidade: marque depois que ela contratar.'));
@@ -215,12 +218,12 @@ BEGIN
            || CASE WHEN v_nivel = 3 AND COALESCE(d->>'cliente_id', '') <> '' THEN jsonb_build_object('confirmacao_cliente', d->>'cliente_id') ELSE '{}' END;
   END IF;
 
-  -- sql/059 (#67, DEC-131): enviar o histórico das conversas ao e-mail do cadastro (nível 2, já conferido acima).
   -- sql/111 (DEC-226): marcar ou desmarcar a clínica como "Pix combinado fora do Asaas" (nível 3, já conferido acima).
   IF p_acao = 'cobranca_pix_combinado' THEN
     RETURN rx_central_pix_combinado(d, v_sessao, v_ip, v_nav);
   END IF;
 
+  -- sql/059 (#67, DEC-131): enviar o histórico das conversas ao e-mail do cadastro (nível 2, já conferido acima).
   IF p_acao = 'conversas_enviar' THEN
     RETURN rx_central_conversas_enviar(d, v_sessao, v_ip, v_nav);
   END IF;
