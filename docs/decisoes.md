@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-226**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-227**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -260,9 +260,10 @@ correspondente.
 | [DEC-220](#dec-220) | "Números que ela não responde" com até 3000 letras (antes, 300), no painel, na Central (`sql/106`) e nos workflows 13, 22 e 24 | vigente | — |
 | [DEC-221](#dec-221) | O projeto do Dr. André sai por inteiro (`demo/drandrepontes/`, workflow 42, tabelas e funções `demo_*`, Política v25; o repositório `rxsync-enterprise-evoluir` é apagado); o plano Enterprise e a API ficam | vigente | — |
 | [DEC-222](#dec-222) | O repositório adota o `saas-standards` (bloco v6 no `CLAUDE.md`, `.gitignore` do modelo); o Merge passa a ser do orquestrador, com a CI verde; PR que apaga dado em produção, só com o ok do Jean | vigente | — |
-| [DEC-223](#dec-223) | Pix fora do Asaas sem atraso nem suspensão (`pagamento_fora_asaas`, `sql/108`; vencimento todo dia 15) e o WhatsApp que cai: faixa no painel e e-mail à clínica | vigente | — |
+| [DEC-223](#dec-223) | Pix fora do Asaas sem atraso nem suspensão (`pagamento_fora_asaas`, `sql/108`; vencimento todo dia 15) e o WhatsApp que cai: faixa no painel e e-mail à clínica | vigente (a marca muda pela Central: DEC-226) | — |
 | [DEC-224](#dec-224) | A prospecção sai do RXSync sem sobrar nada: workflows 50 a 54, tabelas `prosp_*`, Central, assistente, site, Política v26, verificadores e documentos; o preço do token da IA fica em Métricas | vigente | — |
 | [DEC-225](#dec-225) | Sem Telegram em nenhum lugar: a chave do aviso interno passa a se chamar `aviso_equipe` (`sql/110`, workflows, verificador, cenários e documentos) | vigente | — |
+| [DEC-226](#dec-226) | O Pix combinado fora do Asaas marcado e desmarcado pela Central (ficha › Cobrança, nível 3, `sql/111`) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -5798,3 +5799,28 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 01/12/2026; ADR 0011 do `saas-standards`.
 - **Mapa:** [central](mapa/central.md), [sistema](mapa/sistema.md), [banco](mapa/banco.md)
+
+### DEC-226
+**O Pix combinado fora do Asaas marcado e desmarcado pela Central**
+- **Data:** 01/12/2026.
+- **Decisão** (pedido do Jean de 01/12/2026, a pendência pequena da #295):
+  - na Central, ficha da clínica › Cobrança, cartão "Plano e preço": a linha "Pagamento" diz "Pix combinado fora do
+    Asaas" ou "Pelo Asaas", e o botão "Marcar Pix combinado" (ou "Voltar a cobrar pelo Asaas") muda a marca
+    `cadastro.pagamento_fora_asaas` da DEC-223, no lugar de um SQL a cada clínica;
+  - **nível 3** (o nome da clínica e, com a última senha de mais de 12 horas, a senha de novo), para marcar e para
+    desmarcar, com o motivo; para marcar, também como foi combinado com a clínica. Só com a chave `editar_cobranca`
+    ligada; marcar só em clínica contratada (a de teste não paga mensalidade), nunca na interna nem na de dados apagados;
+  - cada troca grava uma linha em `combinados_comerciais` (`pix_fora_asaas` ou `pix_fora_asaas_desfeito`), o registro da
+    Central (`cobranca_pix_combinado`) e o aviso interno; fica fora do assistente da Central (só pela tela);
+  - o que a marca faz não muda (DEC-223). Ao desmarcar, a clínica volta ao atraso e à suspensão de sempre no 31; os avisos
+    do próprio Asaas para ela seguem como estavam no cliente do Asaas (o 30 só os desliga ao criar o cliente);
+  - `sql/111`: a função nova `rx_central_pix_combinado`, a `rx_central` (manda a ação a ela), a `rx_central_niveis`, a
+    `rx_central_ia_acoes` e a `rx_central_tela_cliente` (devolve `pagamento_fora_asaas`); o Porteiro do 04 aceita a ação.
+- **Por quê:** a marca só mudava por SQL num PR (`sql/108`, a CLI-904); a próxima clínica que pagar por Pix precisaria de
+  outro PR.
+- **Descartado:** nível 2 (é dinheiro: desmarcar por engano suspende quem paga em dia, marcar por engano deixa de cobrar);
+  marcar também a clínica em teste.
+- **Situação:** vigente. Completa a DEC-223.
+- **Código antigo:** —
+- **Origem:** pedido do Jean de 01/12/2026 (#295, "pendência pequena para o fim").
+- **Mapa:** [central](mapa/central.md), [funcionalidades](mapa/funcionalidades.md)
