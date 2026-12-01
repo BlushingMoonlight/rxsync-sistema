@@ -617,33 +617,12 @@ for (const { f, w } of lidos) for (const nome of nomesChamados(w)) {
     }
   }
 }
-// Formulário da AVX (DEC-128, DEC-184): a entrada do 41 só aceita o site da AVX e só vai ao 02 (categoria avx), nunca ao
-// banco; no 02, o aviso da AVX vai à central de avisos (assunto avx).
-{
-  const alcanca = (w, de) => { const vistos = new Set(); const fila = [de];
-    while (fila.length) { const n = fila.shift(); if (vistos.has(n)) continue; vistos.add(n); for (const c of ((w.connections[n] || {}).main || []).flat().filter(Boolean)) fila.push(c.node); }
-    return vistos; };
-  const q41 = lidos.find(({ w }) => /^41 - /.test(w.name)), q02 = lidos.find(({ w }) => /^02 - /.test(w.name));
-  if (q41) {
-    const { f, w } = q41; const no = nome => w.nodes.find(n => n.name === nome);
-    const wh = no('Webhook (formulário AVX)');
-    if (!wh || wh.parameters?.path !== 'formulario-avx' || wh.parameters?.options?.allowedOrigins !== 'https://avxautomacao.com.br,https://www.avxautomacao.com.br')
-      erro(`${f}: falta o "Webhook (formulário AVX)" (formulario-avx, só para avxautomacao.com.br; DEC-128)`);
-    else {
-      const caminho = alcanca(w, wh.name);
-      for (const nome of caminho) if (/postgres$|executeWorkflow$/.test(no(nome)?.type || '')) erro(`${f}: o formulário da AVX chega ao nó "${nome}"; nada da AVX vai para o banco (DEC-128)`);
-      if (!caminho.has('Notificar (contato AVX)')) erro(`${f}: o "Webhook (formulário AVX)" precisa chegar ao "Notificar (contato AVX)"`);
-    }
-    const ps = no('Notificar (contato AVX)')?.parameters?.bodyParameters?.parameters || [];
-    if (!ps.some(p => p.name === 'categoria' && p.value === 'avx')) erro(`${f}: o "Notificar (contato AVX)" manda na categoria avx (DEC-128, DEC-184)`);
-    const cod = no('Montar contato AVX')?.parameters?.jsCode || '';
-    if (!cod.includes("origem !== 'avx-site-2026'") || !/b\.website/.test(cod)) erro(`${f}: o "Montar contato AVX" confere o cabeçalho x-avx-origem e o campo escondido (website)`);
-  }
-  if (q02) {
-    const { f, w } = q02; const no = nome => w.nodes.find(n => n.name === nome);
-    if (!/"avx"/.test(no('Conferir aviso')?.parameters?.jsCode || '')) erro(`${f}: a categoria avx falta no "Conferir aviso" (DEC-128)`);
-    // Desde o PR 8 da #225 (DEC-184, muda a DEC-128): o aviso da AVX vai à central de avisos (assunto avx).
-  }
+// O formulário da AVX saiu do RXSync (DEC-229, ADR 0011): o site da AVX fala com o n8n dela. Nenhum workflow recebe o
+// formulário da AVX (/formulario-avx, cabeçalho x-avx-origem) nem manda aviso na categoria avx.
+for (const { f, w } of lidos) {
+  const txt = JSON.stringify(w.nodes.map(n => n.parameters));
+  if (/formulario-avx|x-avx-origem|avx-site-2026|avxautomacao\.com\.br/i.test(txt) || /"categoria","value":"avx"|\\"avx\\"/.test(txt))
+    erro(`${f}: o formulário da AVX saiu do RXSync (DEC-229); nenhum nó o recebe nem manda aviso na categoria avx`);
 }
 // #225 (DEC-184, DEC-225): todo aviso interno vai à central de avisos pelo 02. Nenhum workflow tem nó de mensageiro
 // (chat ou bot de outro serviço).
