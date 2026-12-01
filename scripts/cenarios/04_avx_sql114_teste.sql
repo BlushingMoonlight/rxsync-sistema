@@ -17,14 +17,14 @@ INSERT INTO central_avisos (categoria, tipo, texto) VALUES
   ('alertas', 'outro', 'Aviso de teste');
 INSERT INTO central_push (endpoint, chave_hash, assuntos)
 SELECT 'https://push.exemplo.test/' || n, 'h' || n, a
-  FROM (VALUES (1, ARRAY['alertas', 'avx']), (2, ARRAY['avx']), (3, ARRAY['vendas'])) v(n, a);
+  FROM (VALUES (1, ARRAY['alertas', 'avx']), (2, ARRAY['avx']), (3, ARRAY['vendas']), (4, ARRAY['avx', 'avx'])) v(n, a);
 
 \i sql/114_avx_sai_da_central.sql
 SELECT pg_temp.ok((SELECT count(*) FROM central_avisos WHERE categoria = 'avx') = 0, 'os avisos da AVX saem');
 SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM central_avisos WHERE texto LIKE '%AVX%'), 'também o contato da AVX que caiu em Sistema');
 SELECT pg_temp.ok((SELECT array_agg(categoria ORDER BY categoria) FROM central_avisos) = ARRAY['alertas', 'vendas'], 'os outros avisos ficam');
 SELECT pg_temp.ok((SELECT array_agg(array_to_string(assuntos, ',') ORDER BY endpoint) FROM central_push) = ARRAY['alertas', 'vendas'],
-  'o assunto avx sai das preferências; o aparelho só da AVX perde a inscrição (não passa a receber tudo); o resto fica');
+  'o assunto avx sai das preferências; o aparelho só da AVX (mesmo repetido) perde a inscrição (não passa a receber tudo); o resto fica');
 SELECT pg_temp.ok(position('''avx''' IN pg_get_functiondef('rx_central_extra(text, text, jsonb, text, text)'::regprocedure)) = 0,
   'a rx_central_extra não tem mais o assunto avx');
 
