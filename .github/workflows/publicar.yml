@@ -51,9 +51,10 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.todos }}" = "true" ]; then
             ls n8n/*.json > /tmp/alterados.txt
+            echo "::warning title=Arquivar::publicação de todos: nenhum workflow apagado do repositório é arquivado nesta rodada (DEC-224)"
           else
             ANTES="$(node scripts/publicacao.mjs base "${{ github.event.before }}")"
-            if [ -z "$ANTES" ]; then : > /tmp/alterados.txt
+            if [ -z "$ANTES" ]; then : > /tmp/alterados.txt; echo "::warning title=Arquivar::sem o commit de comparação, nenhum workflow apagado do repositório é arquivado nesta rodada (DEC-224)"
             else git diff --no-renames --name-only --diff-filter=AM "$ANTES" "${{ github.sha }}" -- n8n/ > /tmp/alterados.txt; fi
             echo "Comparado com: ${ANTES:-(nada)}"
             echo "antes=$ANTES" >> "$GITHUB_OUTPUT"

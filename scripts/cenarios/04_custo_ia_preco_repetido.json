@@ -1,0 +1,38 @@
+{
+  "_sobre": "Workflow 04 (sql/109, DEC-224): o preço do token com o mesmo tipo duas vezes é recusado, e nada é gravado. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql)",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "custo_ia_preco_salvar",
+        "dados": {
+          "itens": [
+            {
+              "tipo": "preco_mil_tokens_entrada",
+              "valor": "0.01",
+              "descricao": ""
+            },
+            {
+              "tipo": "preco_mil_tokens_entrada",
+              "valor": "0.02",
+              "descricao": ""
+            }
+          ]
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true,
+  "_espera": [
+    "Preço inválido (tipo ou valor).",
+    "Banco depois: [{\"chave\":\"preco_mil_tokens_entrada\",\"valor\":\"0\"},{\"chave\":\"preco_mil_tokens_saida\",\"valor\":\"0\"}]"
+  ],
+  "_depois_sql": "SELECT chave, valor FROM central_config WHERE chave LIKE 'preco_mil_tokens_%' ORDER BY chave"
+}

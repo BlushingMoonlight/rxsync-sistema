@@ -27,8 +27,9 @@ Os pontos jurídicos, decididos sem advogado em 26/10/2026 (DEC-167; rever com u
 [rotinas.md](rotinas.md). Modelo do termo de confidencialidade para colaboradores (hoje só o Jean trata os dados):
 [termo-confidencialidade.md](termo-confidencialidade.md).
 A prospecção ativa deixou de existir em 01/12/2026 (DEC-224): o tratamento parou, a Política v26 não a descreve mais e os
-dados saem no `sql/112`, sem exportar (as cópias da Hostinger vencem em até 20 dias depois dele); o teste de balanceamento
-e o rascunho da Política v10 saíram junto (ver [controladora.md](controladora.md), C15).
+dados saem no `sql/112`, sem exportar (as cópias da Hostinger vencem em até 20 dias depois dele); o rascunho da Política v10
+saiu; o [teste de balanceamento](prospeccao-balanceamento.md) fica como a base do que ainda está guardado e sai junto
+com o `sql/112` (ver [controladora.md](controladora.md), C15).
 Demonstração por link: saiu em 13/11/2026 (DEC-214), com o teste de balanceamento dela; a Política v23 não a descreve
 mais.
 
