@@ -208,7 +208,7 @@ BEGIN
     IF EXISTS (SELECT 1 FROM jsonb_array_elements(d->'itens') x
                 WHERE jsonb_typeof(x) IS DISTINCT FROM 'object'
                    OR COALESCE(x->>'tipo', '') NOT IN ('preco_mil_tokens_entrada', 'preco_mil_tokens_saida')
-                   OR jsonb_typeof(x->'valor') NOT IN ('number', 'string')
+                   OR x->'valor' IS NULL OR jsonb_typeof(x->'valor') NOT IN ('number', 'string')
                    OR btrim(x->>'valor') !~ '^[0-9]{1,6}(\.[0-9]{1,8})?$'
                    OR btrim(x->>'valor')::numeric > 100000)
        OR (SELECT count(*) <> count(DISTINCT x->>'tipo') FROM jsonb_array_elements(d->'itens') x) THEN
