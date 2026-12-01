@@ -389,8 +389,9 @@ as notificações no aparelho de verdade.
 ## P14 · Prospecção (saiu, DEC-224)
 
 Saiu em 01/12/2026 (DEC-224, #295): os workflows 50 a 54, a seção da Central, o código do link no site e os
-cenários. As 27 tabelas `prosp_*` e as funções `rx_prosp_*` e `rx_central_prosp*` estão sem uso desde o `sql/109` e saem no
-`sql/112` (PR à parte, com o ok do Jean). O número P14 não é reaproveitado.
+cenários. As 27 tabelas `prosp_*`, as 126 funções `rx_prosp_*` e `rx_central_prosp*`, os 3 gatilhos, as 5 sequências e as
+colunas de origem do `cadastro` saíram no `sql/112` (o último PR do trabalho), sem exportar os dados. O número P14 não é
+reaproveitado.
 
 ## P15 · Demonstrações
 
@@ -506,7 +507,7 @@ Conferido com o banco-modelo dos cenários, a pasta `n8n/` e os arquivos do site
 | Peça | Total | Com dono | Fora do escopo |
 | --- | --- | --- | --- |
 | Workflows | 27 | 27 | — (o 42 saiu, DEC-221; os 50 a 54, DEC-224) |
-| Tabelas | 103 | 76 | 27 (`prosp_*`: sem uso desde o `sql/109`, saem no `sql/112`, DEC-224; as 5 `demo_*` saíram no `sql/107`, DEC-221) |
+| Tabelas | 76 | 76 | — (as 27 `prosp_*` saíram no `sql/112`, DEC-224; as 5 `demo_*`, no `sql/107`, DEC-221) |
 | Páginas do site (`.html`, fora os 6 guias montados; a `demo/drandrepontes/` saiu, DEC-221) | 25 | 25 | — |
 | Telas do painel | 36 com rota própria, mais a entrada, o chat e as 5 páginas da Assistente | todas | — |
 | Telas da Central | 16 (a entrada, as 13 seções, Mais e o assistente ao lado; a Prospecção saiu, DEC-224) | todas | — |
