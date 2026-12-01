@@ -16,8 +16,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -41,8 +41,8 @@
             "type": "event",
             "id": "ev-bk-ultima",
             "attributes": {
-              "start": "2028-05-10T09:00:00-03:00",
-              "end": "2028-05-10T09:55:00-03:00",
+              "start": "@DIA+240@T09:00:00-03:00",
+              "end": "@DIA+240@T09:55:00-03:00",
               "name": "Paciente Reservio"
             },
             "relationships": {
@@ -85,6 +85,6 @@
     "GET https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client\n"
   ],
   "_ambiente": {
-    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
   }
 }

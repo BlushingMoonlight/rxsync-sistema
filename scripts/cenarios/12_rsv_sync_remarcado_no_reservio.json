@@ -16,8 +16,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -41,8 +41,8 @@
             "type": "event",
             "id": "ev-bk-old",
             "attributes": {
-              "start": "2027-09-14T15:00:00-03:00",
-              "end": "2027-09-14T15:40:00-03:00",
+              "start": "@DIA+1@T15:00:00-03:00",
+              "end": "@DIA+1@T15:40:00-03:00",
               "name": "Carla Souza"
             },
             "relationships": {
@@ -80,6 +80,6 @@
     "\"hora\":\"15:00\""
   ],
   "_ambiente": {
-    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
   }
 }

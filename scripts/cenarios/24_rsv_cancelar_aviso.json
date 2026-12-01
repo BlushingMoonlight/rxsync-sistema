@@ -37,7 +37,7 @@
     "Levar ao Reservio (12)": [
       {
         "ok": true,
-        "aviso_reservio": "Cancele também no Reservio: Carla Souza, ter., 14/09, 09:00."
+        "aviso_reservio": "Cancele também no Reservio: Carla Souza, ter., @DM+1@, 09:00."
       }
     ]
   },
@@ -47,6 +47,6 @@
     "\"ok\":true"
   ],
   "_ambiente": {
-    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
   }
 }

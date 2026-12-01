@@ -9,7 +9,7 @@
           "cliente_id": "CLI-TESTE-ESS",
           "recurso": "fila",
           "motivo": "Teste de 30 dias combinado",
-          "ate": "2026-12-31",
+          "ate": "@DIA+60@",
           "confirmacao": "CONFIRMAR"
         }
       },
@@ -24,7 +24,7 @@
   ],
   "seguir": true,
   "_espera": [
-    "\\\"fila\\\" liberado para Clínica Teste Essencial (CLI-TESTE-ESS) até 31/12/2026.",
+    "\\\"fila\\\" liberado para Clínica Teste Essencial (CLI-TESTE-ESS) até @DMA+60@.",
     "\"ok\":true",
     "Banco depois: [{\"fila\":true}]"
   ],

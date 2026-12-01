@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10, aceitar_vaga (DEC-173): com o Reservio ligado, a vaga não é marcada pela agenda da RXSync (responde \"reservio\"; a assistente confere com horarios_reservio e marca com marcar_reservio) e a oferta continua guardada para a pessoa. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"INSERT INTO fila_espera (cliente_id, conversa_id, nome, telefone, servico, status, vaga_inicio, vaga_fim, oferecida_em, expira_em) VALUES ('rsv-cli', 9810, 'Ana Fila', '5548977776666', 'Consulta', 'oferecida', '2027-09-14T17:00:00Z', '2027-09-14T17:30:00Z', now(), now() + interval '1 hour')\")",
+  "_sobre": "Workflow 10, aceitar_vaga (DEC-173): com o Reservio ligado, a vaga não é marcada pela agenda da RXSync (responde \"reservio\"; a assistente confere com horarios_reservio e marca com marcar_reservio) e a oferta continua guardada para a pessoa. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"INSERT INTO fila_espera (cliente_id, conversa_id, nome, telefone, servico, status, vaga_inicio, vaga_fim, oferecida_em, expira_em) VALUES ('rsv-cli', 9810, 'Ana Fila', '5548977776666', 'Consulta', 'oferecida', '@DIA+1@T17:00:00Z', '@DIA+1@T17:30:00Z', now(), now() + interval '1 hour')\")",
   "inicio": "aceitar_vaga",
   "itens": [
     {}
@@ -46,6 +46,6 @@
     "\"status\":\"oferecida\""
   ],
   "_ambiente": {
-    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
   }
 }

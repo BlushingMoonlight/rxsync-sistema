@@ -9,15 +9,15 @@
         "conta_id": "1",
         "telefone": "5548988887777",
         "acao": "remarcar",
-        "inicio_atual": "2027-09-14T09:00:00-03:00",
-        "inicio": "2027-09-14T11:05:00-03:00",
+        "inicio_atual": "@DIA+1@T09:00:00-03:00",
+        "inicio": "@DIA+1@T11:05:00-03:00",
         "recurso_id": ""
       },
       "headers": {}
     }
   ],
   "http": {
-    "GET /v2/businesses/b1/availability/booking-slots?filter[from]=2027-09-14T00%3A00%3A00Z&filter[to]=2027-09-15T23%3A59%3A59Z&filter[serviceId]=s40": {
+    "GET /v2/businesses/b1/availability/booking-slots?filter[from]=@DIA+1@T00%3A00%3A00Z&filter[to]=@DIA+2@T23%3A59%3A59Z&filter[serviceId]=s40": {
       "statusCode": 200,
       "body": {
         "meta": {
@@ -31,8 +31,8 @@
             "type": "timeSlot",
             "id": "t-r1-11:05",
             "attributes": {
-              "start": "2027-09-14T11:05:00-03:00",
-              "end": "2027-09-14T11:45:00-03:00"
+              "start": "@DIA+1@T11:05:00-03:00",
+              "end": "@DIA+1@T11:45:00-03:00"
             },
             "relationships": {
               "resource": {
@@ -69,6 +69,6 @@
     "\"quem\":\"paciente\""
   ],
   "_ambiente": {
-    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
   }
 }

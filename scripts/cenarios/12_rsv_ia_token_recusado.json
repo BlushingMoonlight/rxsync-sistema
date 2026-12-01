@@ -10,14 +10,14 @@
         "telefone": "+55 48 97777-6666",
         "acao": "horarios",
         "servico_id": "s30",
-        "data_inicio": "2027-09-14",
-        "data_fim": "2027-09-14"
+        "data_inicio": "@DIA+1@",
+        "data_fim": "@DIA+1@"
       },
       "headers": {}
     }
   ],
   "http": {
-    "GET /v2/businesses/b1/availability/booking-slots?filter[from]=2027-09-14T00%3A00%3A00Z&filter[to]=2027-09-15T23%3A59%3A59Z&filter[serviceId]=s30": {
+    "GET /v2/businesses/b1/availability/booking-slots?filter[from]=@DIA+1@T00%3A00%3A00Z&filter[to]=@DIA+2@T23%3A59%3A59Z&filter[serviceId]=s30": {
       "statusCode": 401,
       "body": {
         "errors": [
@@ -37,6 +37,6 @@
     "o Reservio recusou o token"
   ],
   "_ambiente": {
-    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
   }
 }
