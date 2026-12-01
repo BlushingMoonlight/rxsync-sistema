@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-222**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-223**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -30,10 +30,10 @@ correspondente.
 | Nº | Assunto | Situação | Código antigo |
 |---|---|---|---|
 | **Jeito de trabalhar** | | | |
-| [DEC-001](#dec-001) | Toda entrega é um PR; o Jean faz o Merge | vigente | — |
+| [DEC-001](#dec-001) | Toda entrega é um PR; o Jean faz o Merge | vigente, menos o Merge, que passou ao orquestrador (substituída em parte por DEC-222) | — |
 | [DEC-002](#dec-002) | Trabalho por pacote: perguntas no começo, um PR aberto por vez, roteiro único no fim | vigente | B11, B12 |
 | [DEC-003](#dec-003) | Mudança no site e no n8n: um PR em cada, n8n primeiro | vigente | — |
-| [DEC-004](#dec-004) | O dono é o Jean; o nome do CNPJ não muda | vigente (o nome no site e nos documentos novos: DEC-175) | — |
+| [DEC-004](#dec-004) | O dono é o Jean; o nome do CNPJ não muda | vigente (o nome no site e nos documentos novos: DEC-175; o Merge: DEC-222) | — |
 | [DEC-005](#dec-005) | Cópia nova do n8n antes de editar, pedida pelo `backup-agora` | vigente | — |
 | [DEC-006](#dec-006) | Um registro de decisões, um índice de Issues e um quadro | vigente | — |
 | [DEC-007](#dec-007) | Etiquetas: prioridade separada do assunto | vigente | — |
@@ -259,6 +259,7 @@ correspondente.
 | [DEC-219](#dec-219) | Os Termos v9 e a Política v24 (aplicam a DEC-195, a DEC-216, a DEC-218 e o J-50; fecham a #257), a chave `termos_v9` e as versões novas aceitas no painel enquanto a chave não é ligada (`sql/105`) | vigente | — |
 | [DEC-220](#dec-220) | "Números que ela não responde" com até 3000 letras (antes, 300), no painel, na Central (`sql/106`) e nos workflows 13, 22 e 24 | vigente | — |
 | [DEC-221](#dec-221) | O projeto do Dr. André sai por inteiro (`demo/drandrepontes/`, workflow 42, tabelas e funções `demo_*`, Política v25; o repositório `rxsync-enterprise-evoluir` é apagado); o plano Enterprise e a API ficam | vigente | — |
+| [DEC-222](#dec-222) | O repositório adota o `saas-standards` (bloco v6 no `CLAUDE.md`, `.gitignore` do modelo); o Merge passa a ser do orquestrador, com a CI verde; PR que apaga dado em produção, só com o ok do Jean | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -308,7 +309,7 @@ Onde foi parar cada código usado antes deste registro.
   `main`. Exceções: o commit que muda `.github/backup-agora` (DEC-005) e os commits `[backup]` da Action de cópia.
 - **Por quê:** o Jean trabalha só pelo iPad e confere cada mudança antes de ela ir para o ar.
 - **Descartado:** não registrado.
-- **Situação:** vigente.
+- **Situação:** vigente, menos a parte do Merge: desde 01/12/2026 quem dá o Merge é o orquestrador, com a CI verde (substituída em parte por DEC-222).
 - **Origem:** `CLAUDE.md` (PR #1).
 - **Mapa:** —
 
@@ -354,7 +355,7 @@ Onde foi parar cada código usado antes deste registro.
     `sql/005` não mudam.
 - **Por quê:** não registrado. Observação: o `sql/005` já foi aplicado e, pela DEC-015, não é editado.
 - **Descartado:** trocar o nome do CNPJ nos documentos legais.
-- **Situação:** vigente, menos a parte do nome do CNPJ no site e nos documentos novos (Política v20, Termos v8 em diante), substituída pela DEC-175 (31/10/2026).
+- **Situação:** vigente, menos a parte do nome do CNPJ no site e nos documentos novos (Política v20, Termos v8 em diante), substituída pela DEC-175 (31/10/2026), e a parte do Merge, substituída pela DEC-222 (01/12/2026): o Jean continua decidindo, e o Merge é do orquestrador.
 - **Origem:** #15 ("Dono = Jean… Razão social do CNPJ fica."); PR #37 e rxsync#11 (`CLAUDE.md`); decisão do Jean em
   14/10/2026 (força-tarefa de organização).
 - **Mapa:** —
@@ -5595,6 +5596,27 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 30/11/2026; #267.
 - **Mapa:** [site](mapa/site.md), [funcionalidades](mapa/funcionalidades.md), [sistema](mapa/sistema.md), [banco](mapa/banco.md)
+
+### DEC-222
+**O repositório adota o `saas-standards`; o Merge passa a ser do orquestrador**
+- **Data:** 01/12/2026.
+- **Decisão:**
+  - o `rxsync-sistema` e o `rxsync` seguem os padrões do repositório `saas-standards`: o bloco v6 fica no topo do
+    `CLAUDE.md` de cada um (no `rxsync`, a variante para repositório público, sem detalhes da infraestrutura), e o
+    `.gitignore` segue o modelo de lá. Em conflito, o bloco vence o conteúdo local; ADR vence DEC;
+  - **quem dá o Merge é o orquestrador** (a sessão do `saas-standards`), na ordem certa, depois de conferir o PR, com o
+    revisor independente sem bloqueio e a **CI verde**. CI vermelha é corrigida no próprio PR, nunca na `main`;
+  - **exceção:** PR que apaga dado em produção (`DROP`, exclusão de dados, `sql/` destrutivo) só entra com o ok do Jean e
+    com o snapshot da Hostinger do dia;
+  - continua igual: tudo por PR em português, nunca push na `main` (fora o `backup-agora` e os `[backup]`), o
+    `verificar.mjs` e a bateria de testes antes de abrir o PR.
+- **Por quê:** decisão do Jean de 30/11/2026 (ADR 0008 e `standards/workflow.md` do `saas-standards`): o mínimo de
+  tarefas para ele; o Merge delegado e conferido faz o papel da trava humana, que fica só para o dado apagado.
+- **Descartado:** continuar com o Merge só do Jean (DEC-001 e DEC-004, na parte do Merge).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** ADR 0008 e `standards/workflow.md` do `saas-standards`; Fase 2 (padronização).
+- **Mapa:** —
 
 ---
 

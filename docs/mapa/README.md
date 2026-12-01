@@ -58,8 +58,9 @@ Como os repositórios se ligam e como cada um vai para o ar. Detalhes (acessos, 
 
 ```mermaid
 flowchart LR
-  JEAN([Jean, pelo iPad]) -->|revisa e faz o Merge| SIS
-  JEAN -->|revisa e faz o Merge| SITE
+  ORQ([Orquestrador · saas-standards]) -->|confere e faz o Merge, CI verde| SIS
+  ORQ -->|confere e faz o Merge, CI verde| SITE
+  JEAN([Jean, pelo iPad]) -.->|ok antes, só em PR que apaga dado em produção| ORQ
   CC[Claude Code] -->|abre PR| SIS
   CC -->|abre PR| SITE
   subgraph SIS[rxsync-sistema · privado]

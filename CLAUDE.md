@@ -1,5 +1,22 @@
 # Instruções para o Claude neste repositório
 
+<!-- bloco-saas-standards v6 — início (copiado do saas-standards; não editar à mão). ADICIONADO no topo do CLAUDE.md do repo; o conteúdo local continua abaixo. -->
+Este repositório segue os padrões de `saas-standards` (fonte única da verdade).
+**Em conflito entre este bloco e o conteúdo local abaixo, o bloco vence** (ex.: fluxo, PR, revisão, merge).
+
+- **Fluxograma primeiro:** toda feature nova **ou mudança de comportamento** passa pelo fluxograma antes do design. Depois: pesquisa → Figma → código. O fluxograma é fluxo/dados/conexões/toques, não visual.
+- **Git é a única via de escrita em produção;** MCP é leitura/rascunho.
+- **Tudo por PR em português, com revisor independente; nunca push na `main`.** Quem dá o merge é o **orquestrador** (sessão do `saas-standards`), com a CI verde; PR que apaga dado em produção precisa do ok do Jean antes. Esta sessão abre o PR e para; não mergeia.
+- **Alinhamento perfeito:** o PR escreve a doc no estado de **depois do merge** ("saiu", "concluída", nunca "aberto" sobre si mesmo); o último PR de um trabalho fecha tudo; Issues e índice são atualizados logo depois do merge.
+- **Transversal é ADR; local é DEC; ADR vence DEC.**
+- **Banco:** o **destino** é Supabase (ADR 0002). **Até a migração deste repo acontecer por plano aprovado, o banco atual segue valendo** — não migre nem adapte por conta própria.
+- **Recurso compartilhado: pare e pergunte.** A VPS é única (n8n, Postgres, Chatwoot, Evolution juntos) e o formulário da AVX passa pelo workflow 41 do RXSync. A "Central RXSync" é o painel admin do RXSync e **fica** (a antiga Central pessoal já foi apagada).
+<!-- bloco-saas-standards v6 — fim -->
+
+## Específico deste SaaS (RXSync, sistema)
+
+O que vem abaixo vale só para este repositório e segue o bloco acima.
+
 ## Método de produto (obrigatório)
 
 Antes de qualquer mudança de interface (tela, botão, texto que a pessoa lê, e-mail) ou de função nova, leia o
@@ -10,7 +27,7 @@ modelo de PR). DEC-192.
 
 ## O resto
 
-- O dono (Jean) trabalha só pelo iPad. Toda entrega é um **pull request** em português, com resumo do que muda e o que conferir. Nunca faça merge nem push direto na `main`, exceto o commit que muda `.github/backup-agora` (pede uma cópia nova do n8n) e os `[backup]` do GitHub Actions.
+- O dono (Jean) trabalha só pelo iPad. Toda entrega é um **pull request** em português, com resumo do que muda e o que conferir, e passa por um revisor independente antes do Merge. Nunca faça push direto na `main`, exceto o commit que muda `.github/backup-agora` (pede uma cópia nova do n8n) e os `[backup]` do GitHub Actions. Esta sessão abre o PR e para: quem dá o Merge é o **orquestrador** (a sessão do `saas-standards`), com a CI verde e o revisor sem bloqueio; PR que apaga dado em produção precisa antes do ok do Jean e do snapshot da Hostinger do dia (DEC-222, ADR 0008).
 - Antes de editar um workflow, peça uma cópia nova do n8n (mude `.github/backup-agora` na `main`) e trabalhe em cima dela.
 - Padrão de nomes (o `verificar.mjs` confere):
   - workflow: `NN - Área - Nome` (00–09 Sistema, 10–19 Atendimento, 20–29 Clientes, 30–39 Financeiro, 40–49 Site, 50–59 Marketing); o arquivo tem o mesmo nome;
@@ -45,7 +62,7 @@ modelo de PR). DEC-192.
 - Antes de abrir o PR: `node scripts/verificar.mjs`.
 - O site fica em `BlushingMoonlight/rxsync` (GitHub Pages).
 
-## Onde paramos (em 30/11/2026)
+## Onde paramos (em 01/12/2026)
 
 - DEC-205 e DEC-206: excluir, congelar, renovar e reativar a clínica pela fila do Asaas.
 - DEC-207 a DEC-209: os lugares das assistentes são gerados; caminhos conferidos; o assistente de gestão muda ajuste só por proposta confirmada.
@@ -55,6 +72,7 @@ modelo de PR). DEC-192.
 - Plano de zerar (`docs/planos/2026-11-18-zerar.md`, #283): duas trilhas, a do Jean (#167) e a do Claude (#89). DEC-219: Termos v9 e Política v24 (aplicam a DEC-195, a DEC-216 e a DEC-218), a chave `termos_v9` e as versões novas aceitas no painel (sql/105).
 - DEC-220: "Números que ela não responde" com até 3000 letras (sql/106), para a primeira clínica de verdade.
 - DEC-221: o projeto do Dr. André saiu por inteiro (#267), sem guardar os dados nem o repositório; Política v25 no site; as `demo_*` saíram no sql/107; concluída em 30/11/2026 (#267 fechada).
+- DEC-222: o repositório adota o `saas-standards` (bloco v6 no topo deste arquivo); o Merge passa a ser do orquestrador, com a CI verde (ADR 0008).
 - Fila do Claude: a etapa 6 do plano (#94), a 7, o levantamento da #265, os rótulos do mapa; a #223 depois da #220.
 - Tarefas do Jean (#167): a parte P da #168 (#220), os passos 1 a 5 do Asaas (#66), ligar a `termos_v9` e mandar o e-mail de 30 dias, os testes da #168 e a lista da camada 6.
 - A fonte de verdade é a #89 (índice) e a #167 (tarefas do Jean); se este trecho divergir delas, valem elas.
