@@ -5902,7 +5902,16 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     no próprio `saas-standards` (ADR 0011, item 4); aqui o bloco não se edita à mão.
 - **Por quê:** decisão do Jean: nada de ligação entre projetos (ADR 0011).
 - **Descartado:** manter o 41 recebendo a AVX como reserva.
+- **Registro do Merge do `sql/114`** (01/12/2026): o `sql/114` (#304 e `rxsync#147`) entrou na `main` às 18h12 de
+  01/12/2026, **junto com o #305** (o plano da Fase 4), e foi aplicado no banco pela publicação desse Merge, **antes do
+  ok do Jean** que a DEC-222 pede para o PR que apaga dado em produção. A causa: a branch do #305 tinha sido montada em
+  cima da do #304 (que estava em cima da do #303 e da do #302), mas o #305 foi aberto com a base na `main`; o Merge
+  dele levou junto os commits do #304. O que saiu é exatamente o que o #304 descrevia e que já ia sair: os avisos da
+  AVX na Central (`central_avisos`, categoria `avx`) e o assunto AVX das preferências de notificação e da
+  `rx_central_extra`; nenhum outro dado foi tocado. Se houver um snapshot da Hostinger de 01/12/2026 tirado antes das
+  18h12, ele guarda o estado de antes até expirar (o Jean confere; nada vai ser restaurado). **Regra a partir daqui** (o Jean, 01/12/2026): nenhum PR é empilhado com a base na `main`; se um
+  PR depende de outro, a base dele é a branch do outro, e o orquestrador dá o Merge na ordem.
 - **Situação:** vigente. Substitui a DEC-128.
 - **Código antigo:** —
-- **Origem:** decisão do Jean de 01/12/2026 (ADR 0011).
+- **Origem:** decisão do Jean de 01/12/2026 (ADR 0011); o registro do Merge, pedido do Jean na sessão seguinte.
 - **Mapa:** [site](mapa/site.md), [sistema](mapa/sistema.md)
