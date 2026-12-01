@@ -40,7 +40,7 @@ repositório (tarefa do Jean). ★ = linha que não estava na versão anterior d
 | 15 | Não usar dados de pacientes para treinar modelos de terceiros | Anexo II 6(ii); Política 4.3 | ✅ | T-7: o Jean conferiu em 26/10/2026 que o compartilhamento para treino está desligado na conta da OpenAI (DEC-169) | T-7 |
 | 16 | Ajudar a clínica com pedidos de pacientes em até 5 dias úteis | Anexo II 6(iv) | ✅ | rotina escrita em [`rotinas.md`](rotinas.md), seção 2 (27/10/2026) | pontos jurídicos, 9 |
 | 17 | Avisar a clínica em até 24 h de um incidente | Termos 13.4; Anexo II 11 | ✅ | plano curto em [`rotinas.md`](rotinas.md), seção 1 (27/10/2026) | pontos jurídicos, 8 |
-| 18 | Tirar identificadores antes de mandar histórico para "base de conhecimento" | Anexo II 8 | ✅ (vazio) | não existe envio de histórico para base de conhecimento; a única análise de conversas (prospecção) vai sem telefone, nome e código (`sql/043`) | — |
+| 18 | Tirar identificadores antes de mandar histórico para "base de conhecimento" | Anexo II 8 | ✅ (vazio) | não existe envio de histórico para base de conhecimento; a análise de conversas da prospecção saiu com ela (DEC-224) | — |
 | 19 | Expurgar "dados de contexto em bases transitórias" depois do atendimento (na v7: os registros de erro do n8n, 7 dias) | Anexo II 10; Política 8 | ✅ | a única cópia transitória são as execuções do n8n: as que dão certo não ficam (33 de 33, contados em 18/11/2026) e as com erro ficam 7 dias (J-39). A memória do 13 (#84) já está no banco, sem dado de paciente | texto vago: **N-72** |
 | 20 | Lista de suboperadores completa; novo suboperador avisado com 30 dias | Anexo II 9 | ✅ (com a v7 e o aviso de 30 dias) | a Política lista todos desde a v18; o Anexo II, desde a v7 diz que o Resend recebe dado de paciente (o CSV das conversas, DEC-131; e e-mails recebidos que podem citar pacientes) | — |
 | 21 | Hospedagem no Brasil | Termos 6.2; Política 6 | ✅ | Hostinger, São Paulo, conferido pelo Jean em 22/10 (#105) | — |
@@ -64,7 +64,7 @@ repositório (tarefa do Jean). ★ = linha que não estava na versão anterior d
 | 34 | Teste ao vivo do site | 90 dias, "apagamos automaticamente" | ✅ o 40 a cada teste e o 03 todo dia (`rx_limpeza_prazos`, `sql/062`); cenário `03_mini_teste_90_dias` | — |
 | 35 | Pedido de demonstração | 180 dias | ✅ `rx_central_limpar` | — |
 | 36 | Chat do site | 180 dias da última mensagem | 🟡 as conversas saem (03); os **contatos** do widget sem conversa entram na rotina dos contatos antigos, que só conta até o Jean dizer "pode" (chave `chatwoot_contatos_antigos`, DEC-149) | **N-33** |
-| 37 ★ | Prospecção: sem resposta 90 d; respondeu 180 d; saiu 30 d (fica só o pedido); contratou 30 d; "já recebeu" 13 meses; registro e classificação 25 meses; pedido para sair enquanto houver prospecção | Política 8 | ✅ 53 (rotina das 3h40), cenário `53_limpar_abordados_13_meses` | — |
+| 37 | ~~Prazos da prospecção~~ | saíram da Política na v26 (DEC-224); os dados saem no `sql/112` | — | — |
 | 38 | ~~Demonstração por link: uso 180 d do último acesso; o link, até 180 d~~ | saiu da Política na v23 (DEC-214) | — | — |
 | 39 | ~~Demonstração do projeto sob medida: 90 d do último uso por aparelho; IP resumido~~ | saiu da Política na v25 (DEC-221); as tabelas e a `demo_limpar` saíram no `sql/107` | — | — |
 | 40 ★ | Perguntas à IA da Central: 12 meses | Política 8 | ✅ `rx_central_limpar` | — |
@@ -91,12 +91,12 @@ repositório (tarefa do Jean). ★ = linha que não estava na versão anterior d
 | # | Promessa | Hoje | Achado |
 |---|---|---|---|
 | 58 ★ | Google Analytics só depois de "Aceitar"; "Só os necessários" não carrega nada | ✅ `assets/consentimento.js` | — |
-| 59 ★ | Nas páginas com link pessoal, o endereço vai ao Google sem o código | ✅ desde o PR A da #191 (`rxsync` #78), o `?ref=` também sai do endereço que vai ao Google | — |
+| 59 ★ | Nas páginas com link pessoal, o endereço vai ao Google sem o código | ✅ desde o PR A da #191 (`rxsync` #78); o `?ref=` saiu do site com a prospecção (DEC-224) | — |
 | 60 ★ | Chat só carrega no toque ou com `?suporte=1` | ✅ | — |
 | 61 ★ | Armazenamento do painel: só a sessão (na aba) e a lembrança; nada de e-mail, senha ou paciente | ✅ (teste `painel_entrada`) | — |
 | 62 | ~~Armazenamento da demonstração por link~~ | saiu da Política na v23 (DEC-214) | — |
 | 63 ★ | Fontes e bibliotecas no próprio site | ✅ (nenhum script de fora em nenhuma página do site, sem exceção desde a DEC-221; o `verificar_site.mjs` confere) | — |
-| — | A chave `rx_ref` (código da prospecção) no `sessionStorage` do index e da contratação, e o registro do clique do lead (52, `/prospeccao-clique`) | ✅ declarados na v19 | — |
+| — | ~~O código do link no `sessionStorage` e o registro do clique~~ | saíram da Política na v26 (DEC-224) | — |
 
 ## 5. Avisos internos, Resend e fornecedores (Política 6; Anexo II 9)
 
@@ -105,12 +105,12 @@ ficam na Central RXSync. As linhas 64 a 66 continuam valendo para os avisos da C
 
 | # | Promessa | Hoje | Achado |
 |---|---|---|---|
-| 64 ★ | Avisos internos sem dados de pacientes (desde a DEC-194, nem quando o aviso de urgência não chega) | ✅ cumprem: 10, 11, 12, 24, 25, 40, 52, 54 (conferidos todos os nós "Notificar"); o 41 manda só o aviso do e-mail recebido e o domínio do remetente desde o #194 (N-34, DEC-154; cenário `41_email_so_o_aviso`); o 01 manda só o tipo do erro desde o PR B da #191 (N-60), e o 13 (erro do assistente do dono) também, desde o pente fino de 25/10/2026 (cenários `13_erro_assistente_*`) | — |
+| 64 ★ | Avisos internos sem dados de pacientes (desde a DEC-194, nem quando o aviso de urgência não chega) | ✅ cumprem: 10, 11, 12, 24, 25, 40 (conferidos todos os nós "Notificar"); o 41 manda só o aviso do e-mail recebido e o domínio do remetente desde o #194 (N-34, DEC-154; cenário `41_email_so_o_aviso`); o 01 manda só o tipo do erro desde o PR B da #191 (N-60), e o 13 (erro do assistente do dono) também, desde o pente fino de 25/10/2026 (cenários `13_erro_assistente_*`) | — |
 | 65 ★ | Avisos do teste ao vivo: só especialidade, origem e se marcou | ✅ 40 | — |
-| 66 ★ | Avisos da prospecção: só códigos | ✅ (o `verificar.mjs` confere) | — |
+| 66 | ~~Avisos da prospecção: só códigos~~ | saiu da Política na v26 (DEC-224) | — |
 | 67 ★ | Resend: e-mails operacionais, o CSV das conversas e os e-mails recebidos | ✅ na Política e no Anexo II da v7 | — |
-| 68 ★ | OpenAI: respostas, áudio, leitura, teste ao vivo, prospecção, Central | ✅ (10, 13, 40, 52, 53, 06) | — |
-| 69 ★ | SerpApi, BrasilAPI, sslip.io, GitHub, Google, Asaas na lista | ✅ | — |
+| 68 ★ | OpenAI: respostas, áudio, leitura, teste ao vivo, Central | ✅ (10, 13, 40, 06) | — |
+| 69 ★ | BrasilAPI, sslip.io, GitHub, Google, Asaas na lista (a SerpApi saiu na v26, DEC-224) | ✅ | — |
 
 ## 6. Contrato (Termos)
 

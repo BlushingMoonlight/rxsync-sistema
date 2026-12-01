@@ -40,7 +40,7 @@ Peso = o que acontece se quebrar.
 | P11 | Cobrança e assinatura da RXSync | Cobrar as clínicas no Asaas da RXSync: assinatura, taxa, atraso, suspensão e cancelamento. | clínica, Jean | dinheiro |
 | P12 | Teste grátis e fim de contrato | Os 7 dias de teste, a jornada do teste, o fim do teste ou do contrato e o envio das conversas. | clínica | dinheiro e perda de dado |
 | P13 | Central RXSync | O painel do Jean: entrada, Hoje, Clientes, Financeiro, Avisos, Análise, Segurança, Ajustes e a IA da Central. | Jean | dinheiro e dado (edita clientes) |
-| P14 | Prospecção | Busca no Google Maps, disparo, respostas com IA e medição, com os números `prospec-`. | Jean, contatos de fora | mensagem errada a terceiros e bloqueio do número |
+| P14 | Prospecção (saiu em 01/12/2026, DEC-224) | — | — | — |
 | P15 | Demonstrações (saiu em 13/11/2026, DEC-214) | — | — | — |
 | P16 | API Enterprise | A API para o sistema da clínica, os avisos de eventos assinados e o envio de mensagens pedido pela API. | sistema da clínica Enterprise | dado de paciente |
 | P17 | Sistema: publicação, avisos internos e falhas | Publicar SQL e workflows, cópia do n8n, avisos internos, alertas de falha, segredos e os verificadores. | Jean | tudo para sem ninguém saber |
@@ -50,7 +50,7 @@ Peso = o que acontece se quebrar.
 ## P01 · Site e contratação
 
 **De ponta a ponta:**
-1. o visitante chega (Google, anúncio, guia, prospecção com `?ref=`);
+1. o visitante chega (Google, anúncio, guia);
 2. testa a assistente ao vivo (mini teste) ou pede demonstração pelo formulário;
 3. toca em "Testar 7 dias grátis" ou num plano e vai ao contratar;
 4. preenche os passos, aceita os Termos e o Anexo II e, se contratou, paga;
@@ -68,10 +68,10 @@ Peso = o que acontece se quebrar.
   (chat do site), Asaas (pelo P11, no pagamento).
 
 **Fronteiras:** entrega o cadastro ao P02 (onboarding) e ao P11 (cobrança, workflow 30); o formulário de demonstração
-vai à Central (P13, Crescimento); o `?ref=` da prospecção vem do P14 (52, `/prospeccao-clique`); os preços vêm do P11
+vai à Central (P13, Crescimento); os preços vêm do P11
 (`precos_oficiais.json`, cópia da tabela `precos`).
 
-**Testes:** cenários `20_*` (16), `40_*` (3), `41_*` (15); no site, `contratar_fluxo`, `contratar_pagamento`,
+**Testes:** cenários `20_*` (13), `40_*` (3), `41_*` (15); no site, `contratar_fluxo`, `contratar_pagamento`,
 `contratar_termos`, `contratar_termos_mudaram`, `consentimento_token`, `anuncio_analytics`, `index_csp`, `teste_csp`,
 `documentos_csp`, `site_celular`, `site_identidade`, `guias_telas` e o `verificar_site.mjs`. **Sem teste:** o chat do
 site de verdade (o Chatwoot é simulado) e o envio real ao Google.
@@ -321,8 +321,7 @@ indicadores são deste pacote) e `29_*` (69); no painel, `painel_entrada`, `pain
 - **Integrações:** Asaas da RXSync, Resend.
 
 **Fronteiras:** recebe o cadastro do P01; a fila `central_pedidos_asaas` e os combinados são da Central (P13); o 31
-encerra contratos e apaga dados junto do P12 e do P19 (`rx_clinica_apagar`); os preços vão ao site (P01) e à
-prospecção (P14).
+encerra contratos e apaga dados junto do P12 e do P19 (`rx_clinica_apagar`); os preços vão ao site (P01).
 
 **Testes:** cenários `30_*` (21), `31_*` (26), `30_pix_fora_do_asaas_teste.sql`. **Sem teste:** o Asaas de verdade
 (produção).
@@ -375,11 +374,10 @@ jornada do teste ao longo dos 7 dias com datas reais.
   os níveis, a IA, a entrada), `rx_recursos*`, `rx_clinica_nunca_pagou`, `rx_clinica_teste_*`, `rx_clinica_apagar_ja`.
 - **Integrações:** Resend (código), OpenAI (IA da Central), GitHub e Evolution (coleta), Web Push.
 
-**Fronteiras:** a fila ao Asaas é executada pelo 31 (P11); os avisos vêm do 02 (P17); as abas Prospecção (P14),
-API (P16) e Saúde do sistema (P17) moram na Central mas são desses pacotes; encerra acessos do
+**Fronteiras:** a fila ao Asaas é executada pelo 31 (P11); os avisos vêm do 02 (P17); as abas API (P16) e Saúde do sistema (P17) moram na Central mas são desses pacotes; encerra acessos do
 painel (P09).
 
-**Testes:** cenários `04_*` (174, dos quais 71 da prospecção), `05_*` (2), `06_*` (14),
+**Testes:** cenários `04_*` (103, contados em 01/12/2026), `05_*` (2), `06_*` (14),
 `04_avisos_app_notificacoes_teste.sql`, `04_clinicas_congelar_teste.sql`, `04_clinicas_excluir_teste.sql`,
 `04_reativar_anual_teste.sql`, `04_termos_v7_teste.sql`,
 `trava_email_teste.mjs`; na Central, `central_telas`, `central_acoes`, `central_assistente`, `central_lembrar`,
@@ -388,31 +386,11 @@ as notificações no aparelho de verdade.
 
 **Mapa:** [central](central.md), [central-design](central-design.md).
 
-## P14 · Prospecção
+## P14 · Prospecção (saiu, DEC-224)
 
-**De ponta a ponta:**
-1. o Jean cria a campanha em 5 passos (o público, a campanha, o conjunto e a mensagem nascem juntos) e conecta os
-   números `prospec-` (54); "Ligar a campanha" liga tudo numa confirmação só (DEC-211);
-2. o 50 busca no Google Maps (SerpAPI) e qualifica os contatos;
-3. o 51 confere o WhatsApp e dispara, dentro das travas;
-4. o 52 trata as respostas com a IA, o SAIR e a passagem para o Jean;
-5. o 53 mede, classifica e aplica as 4 regras fixas (o "Sugerir melhorias" saiu no `sql/095`, DEC-211).
-
-**Peças:**
-- **Central:** Prospecção (a tela inicial com a campanha e o "Retomar", Leads, Números, Prompt da IA, Públicos e
-  Relatório; sem abas, DEC-211).
-- **Workflows:** 50 (Busca de leads), 51 (Disparo), 52 (Respostas e IA), 53 (Rotinas e medição), 54 (Números de
-  WhatsApp).
-- **Banco:** as 27 tabelas `prosp_*`; funções `rx_prosp_*` e `rx_central_prosp*`.
-- **Integrações:** SerpAPI (Google Maps), Evolution API (só instâncias `prospec-`), OpenAI.
-
-**Fronteiras:** a tela mora na Central (P13, pelo 04); o clique no link (`?ref=`) chega ao site (P01); o cliente que
-contrata vem do P01 e do P11 (o 53 lê cadastro e pagamento); os preços vêm do P11.
-
-**Testes:** cenários `50_*` (17), `51_*` (22), `52_*` (33), `53_*` (9), `54_*` (11) e os 71 `04_prosp_*`; na Central,
-`central_conversas` e a parte da prospecção do `central_acoes`. **Sem teste:** a SerpAPI e a Evolution de verdade.
-
-**Mapa:** [marketing](marketing.md).
+Saiu em 01/12/2026 (DEC-224, #295): os workflows 50 a 54, a seção da Central, o código do link no site e os
+cenários. As 27 tabelas `prosp_*` e as funções `rx_prosp_*` e `rx_central_prosp*` estão sem uso desde o `sql/109` e saem no
+`sql/112` (PR à parte, com o ok do Jean). O número P14 não é reaproveitado.
 
 ## P15 · Demonstrações
 
@@ -512,7 +490,7 @@ visual novo").
   `rx_cadastro_campos_pessoais`, `rx_chatwoot_antigos_*`, `rx_central_limpar`.
 - **Integrações:** Chatwoot (contatos antigos), Evolution.
 
-**Fronteiras:** apaga dados de todos os pacotes de dados (P03 a P08, P13, P14, P15); a exclusão da conta encerra o
+**Fronteiras:** apaga dados de todos os pacotes de dados (P03 a P08, P13); a exclusão da conta encerra o
 contrato pelo P11; o fim do contrato é do P12.
 
 **Testes:** cenários `03_*` (12); no site, `conta_excluir`. **Sem teste:** a limpeza dos 5 anos com datas reais de
@@ -523,15 +501,15 @@ cadastro antigo (só cenários com datas simuladas).
 ## Conferência
 
 Conferido com o banco-modelo dos cenários, a pasta `n8n/` e os arquivos do site em 02/11/2026 e recontado em
-18/11/2026 (retomada do pente fino):
+18/11/2026 (retomada do pente fino) e em 01/12/2026 (a saída da prospecção, DEC-224):
 
 | Peça | Total | Com dono | Fora do escopo |
 | --- | --- | --- | --- |
-| Workflows | 33 | 32 | 1 (42; saiu, DEC-221) |
-| Tabelas | 108 | 103 | 5 (`demo_*`; saíram no `sql/107`, DEC-221) |
+| Workflows | 27 | 27 | — (o 42 saiu, DEC-221; os 50 a 54, DEC-224) |
+| Tabelas | 103 | 76 | 27 (`prosp_*`: sem uso desde o `sql/109`, saem no `sql/112`, DEC-224; as 5 `demo_*` saíram no `sql/107`, DEC-221) |
 | Páginas do site (`.html`, fora os 6 guias montados; a `demo/drandrepontes/` saiu, DEC-221) | 25 | 25 | — |
 | Telas do painel | 36 com rota própria, mais a entrada, o chat e as 5 páginas da Assistente | todas | — |
-| Telas da Central | 17 (a entrada, as 14 seções, Mais e o assistente ao lado) | todas | — |
+| Telas da Central | 16 (a entrada, as 13 seções, Mais e o assistente ao lado; a Prospecção saiu, DEC-224) | todas | — |
 
 - **Nenhuma peça ficou sem pacote.**
 - **Nenhuma peça está em dois.**
@@ -544,7 +522,7 @@ Conferido com o banco-modelo dos cenários, a pasta `n8n/` e os arquivos do site
   - `central_pedidos_asaas`: dono P13, usa P11;
   - `aceites_documentos`: dono P09, usa P08;
   - `uso_mensagens`: dono P03, usam P07, P10 e P16;
-  - `precos`: dono P11, usam P01, P09, P13 e P14.
+  - `precos`: dono P11, usam P01, P09 e P13.
 
 ## Peças mortas ou sem uso (só o fato)
 
@@ -583,7 +561,7 @@ Do maior peso para o menor. Tamanho: pequeno (até meio dia), médio (cerca de u
 | 13 | P16 API Enterprise | médio |
 | 14 | P17 Sistema: publicação, avisos internos e falhas | médio |
 | 15 | P13 Central RXSync | grande |
-| 16 | P14 Prospecção | grande |
+| 16 | P14 Prospecção | saiu (DEC-224) |
 | 17 | P10 Assistente de gestão | pequeno |
 | 18 | P18 E-mails | pequeno |
 | 19 | P15 Demonstrações | saiu (DEC-214) |

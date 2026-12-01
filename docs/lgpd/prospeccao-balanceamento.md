@@ -1,5 +1,10 @@
 # Prospecção ativa: teste de balanceamento do legítimo interesse (CONCLUÍDO; revisto em 27/10/2026)
 
+> **01/12/2026: a prospecção saiu do RXSync (DEC-224, #295).** Nada é mais tratado: os workflows 50 a 54 saíram e a
+> Central não chama mais as funções da prospecção (`sql/109`). Este teste fica só como a base do que ainda está guardado
+> nas tabelas `prosp_*`, até o `sql/112` apagá-las sem exportar; o documento sai no mesmo PR do `sql/112`. As cópias
+> da Hostinger com esses dados vencem em até 20 dias depois disso.
+
 > **Concluído e assinado pelo Jean (encarregado) em 15/10/2026. Revisão jurídica: não feita.** Não é parecer.
 > Montado a partir do plano v2 aprovado (15/10/2026), do `sql/031`, do motor do `sql/032` e das travas do `sql/034`
 > (DEC-083). Revisado com a Política de Privacidade v10, publicada em 15/10/2026 (`rxsync` #47). Pela DEC-072, o disparo

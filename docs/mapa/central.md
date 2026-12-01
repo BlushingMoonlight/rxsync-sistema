@@ -3,8 +3,8 @@
 [← Mapa](README.md)
 
 Painel do administrador da RXSync em `rxsync.com.br/central/`: clientes, funil, dinheiro, uso, saúde do sistema,
-avisos e acessos num lugar só, com edições aos poucos. Só o Jean entra. Decisões: DEC-053 a DEC-068 e, na seção
-Marketing (prospecção), DEC-069 a DEC-079 e os Públicos, DEC-088 ([marketing](marketing.md)).
+avisos e acessos num lugar só, com edições aos poucos. Só o Jean entra. Decisões: DEC-053 a DEC-068. A seção da prospecção
+saiu em 01/12/2026 (DEC-224).
 
 - **Página:** `central/` no site (`rxsync`), sem nenhum script de terceiros. Entrada nova (DEC-062) e aba Clientes
   completa (fase 4, DEC-063 a DEC-065, PR #43 do site) publicadas. Na ficha, cada bloco só aparece com a sua chave
@@ -42,7 +42,7 @@ Marketing (prospecção), DEC-069 a DEC-079 e os Públicos, DEC-088 ([marketing]
 
 | Nº | Workflow | Dispara | Banco | Serviços externos |
 |---|---|---|---|---|
-| 04 | Sistema - Central do administrador | webhook `POST /central` (página da Central) | `rx_central`, `rx_central_preparar`, `rx_central_envio`, `rx_central_ia` (IA da Central e Métricas, `sql/061`) | e-mail de cadastro da Central (o código, DEC-186) e central de avisos pelo 02 (código de 6 dígitos, aviso de entrada, bloqueio, senha nova, chaves, edições; DEC-184); Resend (e-mail à clínica: links, suspensão, cancelamento); workflow 54 como sub-workflow (números de WhatsApp da prospecção: QR e situação); workflow 06 como sub-workflow (IA da Central) |
+| 04 | Sistema - Central do administrador | webhook `POST /central` (página da Central) | `rx_central`, `rx_central_preparar`, `rx_central_envio`, `rx_central_ia` (IA da Central e Métricas, `sql/061`) | e-mail de cadastro da Central (o código, DEC-186) e central de avisos pelo 02 (código de 6 dígitos, aviso de entrada, bloqueio, senha nova, chaves, edições; DEC-184); Resend (e-mail à clínica: links, suspensão, cancelamento); workflow 06 como sub-workflow (IA da Central) |
 | 06 | Sistema - Assistente da Central | só pelo 04 (Executar outro workflow), com o número do pedido | `rx_central_ia_pegar`, `rx_central_ia_passo` (`sql/061`), `rx_central_ia_caminho_aviso` (`sql/094`) | OpenAI (modelo do 10 e do 13), até 4 rodadas; o 02 (um aviso por dia de caminho trocado, DEC-207); não guarda execuções |
 | 05 | Sistema - Coleta da central | todo dia às 23h50 (foto); a cada 10 minutos (WhatsApp); webhook `POST /central-github` (Action) | `rx_central_foto_dia`, `rx_central_whatsapp_gravar`, `rx_central_github_gravar`, `config_segredos` (token de deploy) | Evolution API (só leitura do estado) |
 
@@ -56,7 +56,6 @@ flowchart LR
   W06 -->|pedido montado pelo banco| OAI[OpenAI]
   W06 -->|mensagem e consumo;<br/>o banco roda ler e propor| F
   W06 -. falha: só o tipo do erro .-> W01
-  W04 -->|Testar conversa:<br/>só o número do pedido| W52[52 Respostas e IA]
   W04 -->|código de 6 dígitos:<br/>só o e-mail de cadastro| RSC[Resend: e-mail<br/>de cadastro da Central]
   W04 -. entrada, bloqueio, edição .-> W02[02 Notificações]
   W01[01 Alerta de erro] -->|/notificar| W02
@@ -86,9 +85,7 @@ flowchart LR
 | 06 | banco | Só a mensagem da IA (texto e chamadas de ferramenta) e o consumo. A `rx_central_ia_passo` roda `ler` e `propor` com a sessão guardada no pedido (nunca vinda da IA), corta cada resultado em 12.000 letras e, no fim, soma os tokens no registro e apaga o pedido. A proposta nunca roda aqui. |
 | 06 | 04 (resposta) e 02 (Alertas) | **"Conferir caminhos da resposta" (DEC-207, `sql/094`):** antes do "Devolver à Central", cada caminho escrito na resposta é conferido com a lista dos caminhos de toque da Central e do painel da clínica (embutida no nó pelo `scripts/ia_listas.mjs`); o que não existe é trocado pelo lugar certo ou por 'procure "…" na busca da Central'. Com troca, sai um aviso por dia (`rx_central_ia_caminho_aviso`, "Notificar (caminho inventado)"), só com o número de trocas, sem a pergunta e sem a resposta. As regras do 06 (`rx_central_ia_prompt`) trazem os lugares da Central e os do painel da clínica, com o que fica em cada um, gerados da mesma lista. |
 | 06 | 01 | Falha da OpenAI ou do banco: o nó **Parar com alerta (assistente)** leva só o tipo do erro (ex.: "openai 500", só letras e números), nunca a pergunta. |
-| 04 | 52 | Só quando o banco devolve `pedido_simulacao` (ação `prosp_simular`, DEC-096): nó **Chamar simulador (52)**, só com o número do pedido (`prosp_simulacoes`). O 52 pergunta à OpenAI com a mesma montagem da resposta de verdade e devolve só o texto, a marca e se seria barrada; nada vai ao Telegram. |
-| 04 | 54 | Só quando o banco devolve `pedido_numero` (ações `prosp_numero_*`): nó **Chamar números (54)**, só com o número do pedido. O 54 é o único da prospecção com a chave geral da Evolution, faz 6 ações fixas e só em instâncias `prospec-` (DEC-071). O QR volta só na `resposta` (ver [marketing](marketing.md)). |
-| 04 | página | Só `resposta` (o `telegram`, o código, o token e o `email_clinica` nunca voltam para a página; o QR do número de prospecção, só nela). Cabeçalho `Cache-Control: no-store`. |
+| 04 | página | Só `resposta` (o `telegram`, o código, o token e o `email_clinica` nunca voltam para a página). Cabeçalho `Cache-Control: no-store`. |
 | 41 | central de avisos (02) e banco | O aviso de Vendas é só "📋 Novo pedido de demonstração, veja na Central › Crescimento" (era o "Funil" da Central até o PR B de 27/10/2026, S8); os dados (nome, clínica, e-mail, WhatsApp, sistema, plano) ficam só em `pedidos_demonstracao` e aparecem em Análise › Crescimento. Se a gravação falhar, um segundo aviso sem dados diz que o pedido não foi guardado (DEC-061). |
 | 01, 02, 41 | banco | O 02 grava o aviso com o texto (`rx_central_aviso_gravar`, DEC-179) e depois manda as notificações e, se for urgente, o e-mail; as falhas do próprio 02 vão por e-mail pelo 01 (DEC-184; cenários `01_*`, `02_*` e `41_*`). |
 | 05 | Evolution | `GET /instance/connectionState/{instância}` das clínicas no ar, a cada 10 minutos (as mesmas que o 23 vigia). Só leitura; o 23 continua avisando quando cai. |
@@ -157,18 +154,15 @@ flowchart LR
 ## Árvore (DEC-191, 02/11/2026)
 
 - **Menu lateral (computador e iPad deitado, a partir de 1024 px):** Operação (Hoje, Clientes, Financeiro, Avisos),
-  Vendas (Prospecção; antes "Marketing"; as Demonstrações saíram na DEC-214), Análise (Crescimento, Métricas, Uso e limites, Agregados de
+  Análise (Crescimento, Métricas, Uso e limites, Agregados de
   pacientes) e Sistema (Saúde do sistema, Segurança, API, Ajustes da Central).
-- **iPad em pé (trilho, 768 a 1023 px):** Hoje, Clientes, Prospecção, Avisos, Financeiro e Mais.
-- **Celular (barra de baixo, até 767 px):** Hoje, Clientes, Prospecção, Avisos e Mais.
-- **Mais:** no celular, primeiro "Operação e vendas" (Financeiro); depois Análise, Sistema e Conta
+- **iPad em pé (trilho, 768 a 1023 px):** Hoje, Clientes, Avisos, Financeiro e Mais.
+- **Celular (barra de baixo, até 767 px):** Hoje, Clientes, Avisos e Mais.
+- **Mais:** no celular, primeiro Operação (Financeiro); depois Análise, Sistema e Conta
   (Aparência e Sair). As listas ficam em `central/fonte/03_casca.js` (`SECOES`, `TRILHO` e `BARRA`).
-- **Prospecção:** desde a DEC-211, sem abas: a tela de início (molde A) com as campanhas e as linhas Leads, Números, Prompt da
-  IA, Públicos e Relatório; a campanha nasce em 5 passos ("Nova campanha") e tem a tela própria (a árvore inteira em
-  [marketing](marketing.md#central-página-e-ações)). Antes: as abas Início, Públicos, Leads, Conversas, Números e "Mais"
-  (Relatórios, Buscas, Regras, Custos).
-- **Caminho no topo (iPad e computador):** começa pelo grupo do menu (Operação, Vendas, Análise, Sistema). Até o pente
-  fino da camada 3 (I-08), Prospecção dizia "Marketing", Segurança, API e Ajustes diziam "Administração"
+- **A seção da prospecção e o grupo Vendas saíram** em 01/12/2026 (DEC-224).
+- **Caminho no topo (iPad e computador):** começa pelo grupo do menu (Operação, Análise, Sistema). Até o pente
+  fino da camada 3 (I-08), Segurança, API e Ajustes diziam "Administração"
   e Avisos dizia "Análise"; o `rxsync/scripts/central_caminho.mjs` confere.
 - **Clientes (DEC-206, 10/11/2026):** a lista "Todas" mostra só as clínicas que não saíram; as canceladas, com os dados
   apagados, sendo excluídas ou com o encerramento para hoje ou antes (`saiu`, da `rx_central_tela_clientes`) ficam no
@@ -194,7 +188,7 @@ manda a página para a tela de entrada; `desligada: true` + `chave` dizem que a 
 | `entrar_codigo` | não | `desafio`, `codigo` (6) | `sessao`, `lembranca` (o aparelho fica lembrado, DEC-109) (`recomecar: true` quando o código venceu, já foi usado ou errou 5 vezes) |
 | `senha_pedir` | não | `email` | `desafio`, `mensagem` (a mesma com qualquer e-mail; o código vai só para o e-mail de cadastro) |
 | `senha_nova` | não | `desafio`, `codigo` (6), `senha` (12 ou mais) | `sessao`, `lembranca` (todas as outras sessões terminam e os outros aparelhos são esquecidos) |
-| `config` | sim | — | `chaves` (todas, com `valor`, `descricao`, `fase`, `so_por_sql`), `sessao`, `niveis` (a tabela de níveis de confirmação, DEC-066) e `prosp_motor` (sinal de vida do 52 e do 53 e o disparo segurado, `sql/035`, DEC-087) |
+| `config` | sim | — | `chaves` (todas, com `valor`, `descricao`, `fase`, `so_por_sql`), `sessao` e `niveis` (a tabela de níveis de confirmação, DEC-066) |
 | `ligar_chave` | sim | `chave`, `valor` (SIM ou NAO); num toque, sem CONFIRMAR (DEC-066), menos ligar as chaves com nível (`confirmacao` e, no nível 3, `confirmacao_nome`; ver os níveis abaixo) | `chave`, `antes`, `depois` (chave "só por SQL" é recusada) |
 | `sair`, `sair_todos` | sim | `sair`: `esquecer`, `lembranca` (esquece este aparelho) | `sair: true` (`sair_todos` esquece também todos os aparelhos lembrados) |
 | `aparelho_esquecer` | sim | `id` | — (aviso na central de avisos) |
@@ -209,7 +203,7 @@ manda a página para a tela de entrada; `desligada: true` + `chave` dizem que a 
 | `avisos` | sim | `categoria`?, `cliente_id`? | `dados.avisos` (200 últimos), `dados.por_categoria_7d` |
 | `funil` | sim | — | `dados` (30 dias por dia, totais, 50 últimos pedidos de demonstração e, desde o `sql/059`, os 50 últimos mini testes de 90 dias, com a clínica, o WhatsApp e a conversa, que saíram do Telegram, DEC-134) |
 | `sessoes` | sim | — | `dados.sessoes`, `dados.senha_trocada_em`, `dados.aparelhos` (lembrados, sem a lembrança) e `dados.aparelho_esta` |
-| `funil_completo` | sim | — | `dados` (90 dias, origem e especialidade do mini teste, origem dos cadastros, com as da prospecção numa linha só, "Prospecção" (`rx_central_origem_grupo`, DEC-086), conversão, tempo até o go-live, parados, onboarding vencido) |
+| `funil_completo` | sim | — | `dados` (90 dias, origem e especialidade do mini teste, origem dos cadastros, conversão, tempo até o go-live, parados, onboarding vencido) |
 | `registro` | sim | — | `dados.registro` (300 últimos) |
 | `chaves_api` | sim | — | `dados.chaves` (com uso de 7 dias), `dados.chaves_desconhecidas_7d` |
 | `agregados` | sim | — | `dados.clinicas` (contagens e médias por clínica) |
@@ -219,7 +213,8 @@ manda a página para a tela de entrada; `desligada: true` + `chave` dizem que a 
 | `chave_api_revogar` | sim | `id`, `confirmacao` | `revogadas` |
 | `aviso_destino_definir` | sim | `cliente_id`, `url`, `confirmacao` | `segredo` (uma vez só), `antes`, `depois` |
 | `aviso_destino_desligar` | sim | `cliente_id`, `confirmacao` | — |
-| `metricas` | sim | — (chave `tela_metricas`) | `dados`: `mrr` (mensal, anual parcelado e anual à vista ÷ 12), `pagantes_no_ar`, `ticket_medio`, `cancelamentos_mes`, `conversao_teste_90d`, `dias_ate_go_live_90d`, `custo_ia_mes` ("Custo de IA (Central e prospecção)", com o aviso de que o atendimento das clínicas não entra e o total de mensagens do atendimento no mês), `uso_ia_central_mes` (DEC-146) |
+| `metricas` | sim | — (chave `tela_metricas`) | `dados`: `mrr` (mensal, anual parcelado e anual à vista ÷ 12), `pagantes_no_ar`, `ticket_medio`, `cancelamentos_mes`, `conversao_teste_90d`, `dias_ate_go_live_90d`, `custo_ia_mes` ("Custo de IA (assistente da Central)", desde a DEC-224, com o preço do token da OpenAI nas chaves `preco_mil_tokens_entrada` e `preco_mil_tokens_saida` e o aviso de que o atendimento das clínicas não entra e o total de mensagens do atendimento no mês), `uso_ia_central_mes` (DEC-146) |
+| `custo_ia_preco_salvar` | sim | `itens` (`tipo` = `preco_mil_tokens_entrada` ou `preco_mil_tokens_saida`, `valor` em reais de 0 a 100.000); nível 1, só com a `tela_metricas` ligada; fora do assistente; grava no registro (`custo_ia_preco`) (DEC-224, `sql/109`) | `mensagem` ("Preço salvo.") |
 | `assistente_perguntar` | sim | `texto` (até 500), `historico` (até 6 falas, cada uma até 1.000); chaves `assistente_politica` e `tela_assistente`; 100 por dia e 10 por minuto | `texto` (a resposta, mascarada), `propostas` (id, ação, resumo, nível, antes e depois limpos, nome do nível 3, vencimento) (DEC-145) |
 | `proposta_ver` | sim | `proposta_id` (só da mesma sessão) | `proposta` (com a `situacao`). Aceita pelo servidor e ainda sem botão na tela: fica para um "ver proposta" futuro (N-68, decisão do Jean de 24/10/2026) |
 | `proposta_confirmar` | sim | `proposta_id`, `confirmacao` e, no nível 3, `confirmacao_nome` | a resposta da ação, que roda pela `rx_central` como o botão; a proposta fica confirmada e o registro leva `via: assistente` |
@@ -268,21 +263,15 @@ depois; CPF e CNPJ mascarados) e avisa na central de avisos. As de plano e cobra
 O servidor confere o nível antes de qualquer edição (`rx_central_nivel` e `rx_central_conferir_nivel`); a tabela é uma só
 (`rx_central_niveis`, devolvida pela ação `config`). O `verificar.mjs` acusa uma ação do 04 que mude algo sem nível, e,
 desde o `sql/035` (DEC-085), o banco **recusa** a ação sem nível que não está na lista fixa de leituras
-(`rx_central_leituras`: as telas, a ficha sensível e as leituras da prospecção; desde o `sql/036`, também `prosp_publicos` e
-`prosp_publico`, e o `verificar.mjs` lê a lista dessa função). Antes, ela seguia como nível 1.
+(`rx_central_leituras`: as telas e a ficha sensível; o `verificar.mjs` lê a lista dessa função; as leituras da prospecção
+saíram no `sql/109`, DEC-224). Antes, ela seguia como nível 1.
 
 | Nível | O que a página pede | O servidor confere | Ações |
 |---|---|---|---|
-| 1 | só o botão Salvar | nada além da sessão | `cliente_editar_assistente`, `cliente_editar_configuracoes`, `cliente_editar_recursos`, `editar_limites`, `franquia_aviso_registrar`, `chave_api_limites`, `asaas_foto_atualizar` |
+| 1 | só o botão Salvar | nada além da sessão | `cliente_editar_assistente`, `cliente_editar_configuracoes`, `cliente_editar_recursos`, `editar_limites`, `franquia_aviso_registrar`, `chave_api_limites`, `asaas_foto_atualizar`, `custo_ia_preco_salvar` (`sql/109`) |
 | 2 | antes/depois e o botão Confirmar | `confirmacao = 'CONFIRMAR'` | `cliente_editar_cadastro` (3 quando o e-mail de entrada muda), `cliente_congelar_renovar` (`sql/093`), `situacao_pausar`, `situacao_retomar`, `situacao_reativar`, `cancelamento_desfazer`, `link_painel_reenviar`, `link_conectar_reenviar`, `reenviar_onboarding`, `recurso_liberar`, `recurso_revogar`, `cliente_editar_empresa`, `chave_api_criar`, `aviso_destino_definir`, `aviso_destino_desligar`, `desfazer`, `conversas_enviar` (`sql/059`); `editar_limites` com "limitar" = SIM; `cobranca_teste_definir` para limpar |
 | 3 | também o nome da clínica; e a senha, se a última passou de 12 horas (DEC-095) | `confirmacao_nome` igual ao nome (sem maiúsculas e acentos, `rx_texto_busca`) e `rx_central_senha_recente` | `cliente_congelar`, `cliente_descongelar` (`sql/093`), `plano_trocar`, `situacao_suspender`, `cancelamento_agendar`, `preco_especial`, `cobranca_proxima_data`, `cobranca_vencimento`, `implantacao_isentar`, `pagamento_receber_dinheiro`, `teste_estender`, `link_painel_novo`, `chave_api_revogar` (nome da clínica dona da chave), `cobranca_teste_definir` |
-| — | toggle num toque, com "Desfazer" | sessão; chave "só por SQL" recusada | `ligar_chave` (menos ligar `prosp_busca` e `prosp_ia`, nível 2, e `prosp_disparo`, nível 3, DEC-078; ligar `tela_assistente`, nível 2, DEC-145; e ligar `termos_v7`, nível 3, "Termos v7" e a senha das últimas 12 horas, DEC-150) |
-
-**Prospecção (sql/031, DEC-078):** níveis de cada ação `prosp_*` na tabela de [marketing](marketing.md#central-página-e-ações).
-Desligar e pausar são sempre um toque; ativar campanha, ligar o disparo, apagar número, encerrar e trocar o número de um
-conjunto são nível 3, com o nome da campanha, do conjunto, da instância ou "Disparo de prospecção" (`rx_prosp_nome_nivel3`).
-Desde o `sql/036` (DEC-088), pôr um público num conjunto ativo também é nível 3 (o nome do conjunto); salvar um público
-que um conjunto ativo usa, ou pôr um contato de volta nele, sobe para o nível 2; tirar um contato é um toque.
+| — | toggle num toque, com "Desfazer" | sessão; chave "só por SQL" recusada | `ligar_chave` (menos ligar `tela_assistente`, nível 2, DEC-145; e ligar `termos_v7`, nível 3, "Termos v7" e a senha das últimas 12 horas, DEC-150) |
 
 Sem conferência no servidor: telas (leitura), entrada (inclusive pelo aparelho lembrado), `sair`, `sair_todos` (nível 2 só na página),
 `encerrar_sessao`, `aparelho_*` e `senha_reconfirmar`.
@@ -303,14 +292,11 @@ ele só liga o que estava desligado, uma vez só, e nunca desliga nada.
 | `tela_agregados_pacientes` | NAO | 2 | **não**: só por SQL num PR, depois da análise jurídica (DEC-057); a Central recusa (cenário `04_ligar_chave_agregados`) |
 | `cobranca_teste_cliente` | vazio | 4 | não pela "ligar_chave": só por `cobranca_teste_definir` |
 | `asaas_ambiente` | sandbox | — | não: só por SQL. Desde o `sql/062` (#66, preparo), é dela que vem o endereço do Asaas da RXSync (`rx_asaas_api`, nos workflows 24, 25, 30 e 31); a troca para `producao` vai junto com a chave de produção (J-03) |
-| `tela_prospeccao`, `editar_prospeccao`, `editar_numeros_prospeccao` | NAO | 5 | sim (um toque) |
-| `prosp_busca`, `prosp_ia` | NAO | 5 | ligar = nível 2; desligar = um toque |
-| `prosp_disparo` | NAO | 5 | ligar = nível 3 ("Disparo de prospecção") e só com `prosp_politica_v10` e `prosp_balanceamento` = SIM (DEC-072); desligar = um toque. Ligado, só sai mensagem com o 52 e o 53 rodando (sinal de vida, DEC-083) |
-| `prosp_politica_v10`, `prosp_balanceamento` | **SIM** desde o `sql/034` (15/10/2026: Política v10 publicada e teste de balanceamento assinado, DEC-083) | 5 | **não**: só por SQL num PR |
 | `termos_v7` | NAO (`sql/063`) | 2 | nível 3 ("Termos v7" e a senha das últimas 12 horas). Ligue no dia em que mandar o e-mail de 30 dias às clínicas: na primeira vez, a data da troca é gravada; daí em diante, contrato novo só grava a v7, e quem já é cliente tem 30 dias (depois, o aceite tácito da v7). Desligar ou religar depois não muda a data nem volta a v6 (DEC-150). **Ligada pelo Adminer em 24/10/2026** (a Central ainda não mostrava a janela; consertado no `rxsync` #80); o e-mail de 30 dias saiu no mesmo dia |
 | `assistente_politica` | **SIM** (`sql/061`: a Política v18 declara a IA da Central, DEC-144) | 6 | **não**: só por SQL num PR |
 | `tela_assistente` | NAO (`sql/061`) | 6 | ligar = nível 2 e só com `assistente_politica` = SIM (DEC-145, J-38); desligar = um toque. Desligada, a IA da Central recusa tudo |
 | `tela_metricas` | NAO (`sql/061`) | 6 | sim (um toque) (DEC-146) |
+| `preco_mil_tokens_entrada`, `preco_mil_tokens_saida` | o preço de hoje (`sql/109`) | 1 | **não** pela "ligar_chave": só pela ação `custo_ia_preco_salvar`, em Métricas (DEC-224) |
 | `chatwoot_contatos_antigos` | NAO (`sql/062`) | 2 | um toque (aparece em "Só por PR (SQL)", com o botão). Com NAO, o 03 só conta os contatos sem conversa que sobraram das clínicas que já saíram e manda o número à central de avisos; ligada, o 03 avisa e só começa a apagar na limpeza do dia seguinte, sempre com as proteções (N-33, DEC-149) |
 
 ## Tipos de aviso (`central_avisos.tipo`)
@@ -320,7 +306,7 @@ O 02 reconhece o tipo pelo começo do aviso (lista fixa no nó **Resumir aviso (
 
 | Categoria | Tipos |
 |---|---|
-| vendas | `cadastro_teste`, `contratacao_nova`, `mini_teste_comecou`, `mini_teste_terminou`, `pedido_demonstracao`, `pedido_demonstracao_nao_gravado`; prospecção (`sql/032`, mandados pelo 54): `prosp_numero_caiu`, `prosp_numero_conectado`, `prosp_token_aceito`, `prosp_token_recusado`, `prosp_busca`, `prosp_conjunto_pausado`, `prosp_regra`, `prosp_saiu`, `prosp_interesse`, `prosp_quer_contratar`, `prosp_recusou`, `prosp_respondeu`, `prosp_cliente`, `prosp_cadastro`, `prosp_com_voce`, `prosp_resumo_do_dia` (com nome em Análise › Avisos e em Hoje, PR 3) |
+| vendas | `cadastro_teste`, `contratacao_nova`, `mini_teste_comecou`, `mini_teste_terminou`, `pedido_demonstracao`, `pedido_demonstracao_nao_gravado` (os tipos da prospecção saíram, DEC-224) |
 | clientes | `onboarding_enviado`, `onboarding_concluido`, `no_ar`, `teste_ambiente_criado`, `teste_fim_proximo`, `teste_encerrado`, `teste_virou_contrato`, `pago_na_implantacao`, `teste_parado`; desde o PR B da #191 (N-55): `link_conexao_nao_saiu`, `encerramento_adiado`, `contrato_sem_pagamento`, `contrato_parado`, `conversas_enviadas`, `conversas_falhou`, `contatos_chatwoot_ficaram`, `contatos_antigos` |
 | alertas | `aviso_equipe_nao_chegou`, `franquia_100`, `franquia_80`, `integracao_agenda`, `assistente_dono_falhou`, `whatsapp_caiu`, `whatsapp_voltou`, `aviso_evento_nao_entregue`, `mini_teste_teto`, `copia_n8n_parada`, `deploy_recusado`, `github_recusado`; desde o PR B da #191 (N-55): `deploy_sem_prova`, `limpeza_falhou`, `coleta_recusada`, `lembrete_nao_saiu`, `reenvio_sem_ip` |
 | financeiro | `cobranca_criada`, `cobranca_faltam_dados`, `cobranca_incompleta`, `pagamento_confirmado`, `mensalidade_recebida`, `taxa_recebida`, `atraso_na_implantacao`, `pagamento_atrasado`, `pagamento_nao_identificado`, `nota_fiscal_erro`, `reativado_apos_atraso`, `valor_divergente`, `aviso_suspensao`, `suspenso`, `reativado`, `atraso_30_dias`, `contrato_encerrado`, `valor_atualizado`, `resumo_do_dia`, `troca_de_plano`, `teste_encerrado_pelo_cliente`, `pedido_cancelamento`, `cancelamento_agendado`, `cancelamento_desfeito`, `teste_quer_pagar`, `pedido_assinatura` ; desde o PR B da #191 (N-55): `valor_nao_atualizado`, `recancelado`, `recancelamento_falhou`, `pedido_asaas_falhou`, `pago_em_dobro` |
@@ -354,7 +340,7 @@ Desde o PR 6 do plano [`docs/planos/2026-10-31-testes-do-jean.md`](../planos/202
 
 ```mermaid
 flowchart LR
-  W[workflows 00 a 54] -->|/notificar| W02[02 Avisos]
+  W[workflows 00 a 41] -->|/notificar| W02[02 Avisos]
   W01[01 falhas] -->|/notificar, assunto falhas| W02
   W04[04 entradas e alerta de teste] -->|/notificar, assunto entradas| W02
   W10[10 Precisa de você] -->|/notificar, painel_chamado| W02
@@ -399,13 +385,10 @@ Só anotações.
 configurar a agenda em …" (o botão do fim de Agenda › Ajustes da agenda, no painel), dos últimos 30 dias (`pedido_ajuda_agenda`,
 `sql/071`, S9). Vem do aviso `ajuda_agenda` que o 02 já guarda em `central_avisos`; nenhum dado novo.
 
-Análise › Crescimento (90 dias) ganha "Testes grátis por origem do clique" (`testes_por_origem_90d`, `sql/073`, S15): os
-cadastros dos últimos 90 dias pelo botão do site que levou ao contratar (`cadastro.origem_clique`), com quantos em teste e
-quantos em contratação. Sem ferramenta nova: o Google Analytics continua contando só quem aceita os cookies.
+O cartão "Testes grátis por origem do clique" de Análise › Crescimento (`sql/073`) saiu com a origem do clique (DEC-224).
 
 **Celular Android (27/10/2026):** em Análise › Crescimento (90 dias), as 90 barras do gráfico rolavam a tela para o lado
-em 360 px; agora cabem (espaço de 1 px, e barras de 1 px com a letra maior do Android). Com a letra maior, a etiqueta
-longa da Prospecção ("disparo travado…") quebra linha. A Central também fica sempre clara, como o site (`color-scheme:
+em 360 px; agora cabem (espaço de 1 px, e barras de 1 px com a letra maior do Android). A Central também fica sempre clara, como o site (`color-scheme:
 only light` no `tokens.css`).
 
 1. **Mesmo endereço do site público.** A Central fica em `rxsync.com.br`, com o Google Analytics (index, contratar,
@@ -447,8 +430,8 @@ only light` no `tokens.css`).
 13. **Clínica de teste sem a ficha completa.** As cobranças da foto do Asaas vêm dentro da ficha completa: para o teste
     no sandbox, as chaves de leitura `tela_cliente_completa` e `tela_cliente_asaas` precisam estar ligadas (as de
     cobrança, não). Sem elas, a ficha da clínica de teste mostra os botões, mas não a lista de cobranças.
-14. **A Central chama a Evolution na hora** (só o QR e a situação dos números `prospec-`, pelo 54). O resto continua sem
-    serviço de fora na hora do toque (Asaas pela fila, DEC-064).
+14. **A Central não chama serviço de fora na hora do toque** (Asaas pela fila, DEC-064). O QR e a situação dos números
+    da prospecção, que vinham do 54, saíram com ela (DEC-224).
 15. **O Face ID saiu** (DEC-109): as funções `rx_central_faceid_*` e `rx_central_aparelho_chave` saíram no `sql/104`
     (pente fino da camada 8); a tabela `central_aparelhos` fica, porque a `rx_central_limpar` e a
     `rx_central_aparelhos_desativar` ainda a citam.
@@ -463,8 +446,8 @@ only light` no `tokens.css`).
     conversas, mini teste, agenda e pacientes) estão nos cenários `06_*` com uma isca. Campo livre novo numa tela da
     Central = conferir o filtro no mesmo PR. As chaves que a IA pode propor ligar ou desligar são uma lista do que pode
     (`rx_central_ia_chaves`); chave nova fica fora dela até um SQL a acrescentar (cenário `06_propor_chaves_de_fora`).
-18. **A IA da Central vê o que a Central vê**, menos o "nunca" e as telas de fora: nomes de clínicas, de responsáveis e de
-    leads vão à OpenAI (forma ampla, Política v18, DEC-144).
+18. **A IA da Central vê o que a Central vê**, menos o "nunca" e as telas de fora: nomes de clínicas e de responsáveis
+    vão à OpenAI (forma ampla, Política v18, DEC-144).
 19. **O Safari do iPad pode cortar uma pergunta longa** (`rxsync` #77). Há relatos de que ele encerra um pedido que fica 60
     segundos sem resposta; o 04 só responde quando o 06 termina as rodadas. Cortado, a página diz "não respondeu", mas o
     06 termina a pergunta: o consumo entra no registro e as propostas ficam guardadas (abertas, vencem em 30 minutos) sem
@@ -477,8 +460,7 @@ only light` no `tokens.css`).
     para a janela já abrir certa e com o texto próprio. Depois de ligar a `termos_v7`, a mensagem não tem "Desfazer"
     (desligar não volta a v6). Teste: `rxsync/scripts/central_acoes.mjs`.
 21. **Os caminhos que os avisos citam são os do menu** (#219, `sql/079`). Os avisos da Central e as respostas do
-    servidor citavam grupos do menu como se fossem telas (os grupos "Marketing", "Análise" e "Ajustes"); agora citam o toque: Central › Crescimento, Central ›
-    Prospecção (› Leads, › Números) e Central › Ajustes da Central. No celular e no iPad em pé, as seções que não cabem
+    servidor citavam grupos do menu como se fossem telas (os grupos "Análise" e "Ajustes"); agora citam o toque: Central › Crescimento e Central › Ajustes da Central. No celular e no iPad em pé, as seções que não cabem
     na barra ficam em "Mais" (no celular, Central › Mais › Financeiro; desde a DEC-191, a árvore e as barras estão na seção "Árvore" acima, e o assistente cita os lugares novos, `sql/087`). O `verificar.mjs` confere com a lista dos caminhos de
     toque (`scripts/caminhos_validos.json`, do teste de alcance do `rxsync`, que chega a todas as seções em 360, 820 e
     1280 px).
@@ -510,24 +492,17 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-066](../decisoes.md#dec-066) · Central: liga/desliga num toque e confirmação em 3 níveis conferida no servidor
 - [DEC-067](../decisoes.md#dec-067) · Central: chaves padrão (telas de leitura e edições de baixo risco ligadas)
 - [DEC-068](../decisoes.md#dec-068) · Central redesenhada: seções, navegação, sistema de design "Âncora" e CSP
-- [DEC-071](../decisoes.md#dec-071) · Números de prospecção na mesma Evolution: só o 54 usa a chave geral; IP compartilhado (risco aceito)
-- [DEC-078](../decisoes.md#dec-078) · Marketing da Central: chaves desligadas e níveis (exceção à DEC-066)
 - [DEC-083](../decisoes.md#dec-083) · Política v10 publicada e balanceamento assinado: travas no banco e chaves liberadas; disparo desligado
 - [DEC-085](../decisoes.md#dec-085) · Central: ação de edição sem nível é recusada
-- [DEC-086](../decisoes.md#dec-086) · Crescimento: as origens da prospecção numa linha só
-- [DEC-087](../decisoes.md#dec-087) · Central: sinal de vida do 52 e do 53 e o disparo segurado
-- [DEC-088](../decisoes.md#dec-088) · Públicos na prospecção: a busca e os contatos saem do conjunto
 - [DEC-094](../decisoes.md#dec-094) · Link de conexão do WhatsApp com prazo; limite no "reenviar" do painel
 - [DEC-097](../decisoes.md#dec-097) · Entrada do painel com e-mail e senha; o link antigo para quando a clínica cria a senha
-- [DEC-098](../decisoes.md#dec-098) · Revisar conversas e "Sugerir melhorias" da prospecção, com a chave travada até o balanceamento assinado (o "Sugerir" saiu no DEC-211)
 - [DEC-095](../decisoes.md#dec-095) · Central com Face ID (passkey): substituída pela DEC-109
-- [DEC-096](../decisoes.md#dec-096) · Prompt da prospecção inteiro: ver, editar o texto da campanha, testar a conversa e trava de preço
 - [DEC-108](../decisoes.md#dec-108) · Assinaturas no n8n pelo Web Crypto, sem require; sem ele, o 00 aceita só com o token e avisa
 - [DEC-109](../decisoes.md#dec-109) · Central sem Face ID: "Lembrar este aparelho" depois da senha + código, como no painel
 - [DEC-145](../decisoes.md#dec-145) · IA da Central: o banco conduz a conversa e roda as ferramentas, filtro do "nunca" na leitura e na proposta, nada muda sem o Confirmar
-- [DEC-146](../decisoes.md#dec-146) · Análise › Métricas: as 8 métricas, o MRR com o anual à vista dividido por 12 e o "Custo de IA (Central e prospecção)"
+- [DEC-146](../decisoes.md#dec-146) · Análise › Métricas: as 8 métricas, o MRR com o anual à vista dividido por 12 e o "Custo de IA" (desde a DEC-224, só o do assistente da Central)
 - [DEC-188](../decisoes.md#dec-188) · A receita mensal (Hoje, Financeiro, Métricas) conta também a clínica contratada que já pagou e está em implantação (`rx_central_pagante`); pagamento por Pix fora do Asaas nos "Combinados com a clínica" da ficha
-- [DEC-147](../decisoes.md#dec-147) · Ficha da clínica: a pausa feita pelo painel e os envios das conversas; "fora da saúde" no filtro e no lote dos públicos
+- [DEC-147](../decisoes.md#dec-147) · Ficha da clínica: a pausa feita pelo painel e os envios das conversas
 - [DEC-125](../decisoes.md#dec-125) · Demonstração por link (substituída pela DEC-214)
 - [DEC-149](../decisoes.md#dec-149) · Contatos do Chatwoot de quem sai: apagados com proteções; os antigos, só com a chave `chatwoot_contatos_antigos` ligada pelo Jean
 - [DEC-150](../decisoes.md#dec-150) · Termos v7 no banco antes do site: a chave `termos_v7` (nível 3, data gravada uma vez) e as duas regras (contrato novo × quem já é cliente)
@@ -544,11 +519,12 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-186](../decisoes.md#dec-186) · Entrada da Central pelo código no e-mail de cadastro; o app autenticador sai (substitui a DEC-180)
 - [DEC-187](../decisoes.md#dec-187) · Depois da auditoria de fluxo e design: "Precisa de você", o painel em 400 KB com a FAQ à parte, sem "Cobrar a Implantação completa", o 02 renomeado
 - [DEC-190](../decisoes.md#dec-190) · Excluir a clínica (de teste: na hora; de verdade: encerra hoje), excluir várias de teste, marcar como teste só quem nunca pagou, o e-mail de entrada do dono e a modalidade da de teste (`rx_central_clinicas`, `sql/086`)
-- [DEC-211](../decisoes.md#dec-211) · A prospecção mais simples: sem abas, a campanha em 5 passos, "Ligar a campanha", o Prompt da IA numa página e o preço da OpenAI em Métricas
-- [DEC-191](../decisoes.md#dec-191) · A árvore nova: 4 grupos no menu (Operação, Vendas, Análise, Sistema), as barras do iPad em pé e do celular, Mais em 3 grupos; a Prospecção com as abas na ordem do trabalho e "Para começar"
+- [DEC-211](../decisoes.md#dec-211) · O preço da OpenAI em Métricas (o resto saiu com a DEC-224)
+- [DEC-191](../decisoes.md#dec-191) · A árvore nova: 4 grupos no menu (Operação, Vendas, Análise, Sistema; o Vendas saiu com a DEC-224), as barras do iPad em pé e do celular, Mais em 3 grupos
 - [DEC-205](../decisoes.md#dec-205) · Excluir na hora a clínica de verdade só a pedido dela (abre mão dos 15 dias), guardando o mínimo; sem o pedido, encerra hoje e desconecta na hora; o WhatsApp e o Chatwoot saem na hora (o 04 chama o 31)
 - [DEC-206](../decisoes.md#dec-206) · Congelar, renovar e reativar a clínica; a lista sem as que saíram; o cadastro numa folha só; os dados (conversas, agenda e pacientes) por e-mail, também congelada
 - [DEC-193](../decisoes.md#dec-193) · O assistente não propõe as ações da DEC-190 (excluir clínica, marcar como teste, e-mail de entrada e modalidade): só pela tela (`sql/090`)
 - [DEC-214](../decisoes.md#dec-214) · As demonstrações por link saem: a seção Demonstrações, as ações `dem_*`, as chaves `tela_demonstracoes`, `editar_demonstracoes`, `demo_links` e `demo_politica_v17` e os 3 avisos (`sql/102`)
 - [DEC-215](../decisoes.md#dec-215) · Reativar a clínica do plano anual à vista até o vencimento sugerido (`sql/103`)
 - [DEC-219](../decisoes.md#dec-219) · Termos v9 e Política v24 (aplicam a DEC-195, a DEC-216 e a DEC-218); a chave `termos_v9` (`sql/105`); quem contratou numa versão mais nova que a de quem já é cliente segue nela
+- [DEC-224](../decisoes.md#dec-224) · A prospecção saiu: a seção, o grupo Vendas, as ações `prosp_*`, as chaves, os avisos e o sinal de vida; o "Custo de IA (assistente da Central)" com o preço da OpenAI em 2 chaves e a ação `custo_ia_preco_salvar` (nível 1)

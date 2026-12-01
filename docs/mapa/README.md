@@ -15,7 +15,7 @@ e os planos. Serve para planejar coisas novas e achar bugs.
 flowchart TB
   PAC([Paciente no WhatsApp]) --> EVO[Evolution API<br/>WhatsApp da clínica]
   EVO <--> CW[Chatwoot<br/>conversas]
-  CW -->|mensagem nova| N8N{{n8n<br/>32 workflows}}
+  CW -->|mensagem nova| N8N{{n8n<br/>27 workflows}}
   N8N -->|resposta e avisos| CW
   SITE[Site e painel<br/>GitHub Pages] -->|webhooks| N8N
   N8N <--> PG[(Postgres<br/>103 tabelas)]
@@ -24,7 +24,6 @@ flowchart TB
   N8N <--> ASA[Asaas<br/>cobrança]
   N8N <--> RES[Reservio<br/>agenda externa]
   CEN[Central RXSync<br/>painel do administrador] -->|webhook /central| N8N
-  N8N -->|só instâncias prospec-<br/>workflow 54| EVO
   GH[GitHub Actions] -->|publica SQL e workflows| N8N
   N8N <-->|API e avisos de eventos| ENT[Sistema da clínica<br/>plano Enterprise]
 ```
@@ -97,21 +96,20 @@ flowchart LR
 | [Clientes](clientes.md) | Workflows 20 a 29: cadastro, onboarding, conexão e go-live, painel, teste grátis, API, avisos de eventos, envio de mensagens e a entrada do painel. | pronto |
 | [Financeiro](financeiro.md) | Workflows 30 e 31: cobrança no Asaas e gestão diária dos assinantes. Workflow 32: o Asaas da clínica (pagamento das consultas). | pronto |
 | [Site](site.md) | As páginas públicas do site, o que cada uma chama, e os workflows 40 a 42. | pronto |
-| [Marketing](marketing.md) | Prospecção ativa (workflows 50 a 54): números de WhatsApp na Central, Campanha › Conjunto › Anúncio, busca, disparo com sorteio do anúncio, respostas e IA, medição, travas, ações e níveis, prazos. | Workflows 50 a 54 ligados (DEC-084), chaves da busca, da IA e do disparo desligadas; Política v10 publicada e travas no banco (`sql/034` e `sql/035`) |
 | [Painel](painel.md) | O painel da clínica de hoje (`/painel/`): cada tela, cada ação e o workflow que ela chama, a entrada, a equipe e a exclusão da conta. O desenho, os moldes e o dicionário estão no [Painel novo](painel-novo.md); o painel antigo e o link `?t=` saíram nas DEC-212 e DEC-213. | pronto |
 | [Jornadas](jornadas.md) | As jornadas de ponta a ponta: do paciente à resposta, agenda, lembretes, contratação, cobrança, aceite, pacientes, assistentes. | pronto |
 | [Planos](planos.md) | O que cada plano libera e onde o código confere isso. | pronto |
 | [Painel novo](painel-novo.md) | O rebranding do front (DEC-156): o mapa do produto, o dicionário de nomes, os caminhos que o servidor cita, os e-mails, as jornadas de quem usa, as 120 ações do painel no lugar novo, o manual de montagem, os estados, os 8 moldes, as regras de design (P1, P2, P12), o contrato de dados por tela e as medidas de hoje. O plano inteiro, com o andamento, está em [`docs/front/plano.md`](../front/plano.md). | no ar desde 26/10/2026 (as 5 entregas); a página do painel antigo saiu na DEC-213 |
 
-## Números (14/11/2026)
+## Números (01/12/2026)
 
 | O quê | Quantos | Observação |
 |---|---|---|
-| Workflows no n8n | 32 | 32 da RXSync (00 a 06, 10 a 14, 20 a 29, 30 a 32, 40, 41 e 50 a 54). O 42, do projeto do Dr. André, saiu (DEC-221). |
-| Tabelas no Postgres | 103 | Todas da RXSync (lista no `CLAUDE.md` e no [banco](banco.md), seção 8). As 5 temporárias da demonstração do Dr. André (`demo_*`) saíram no `sql/107` (DEC-221). Contadas no banco-modelo dos cenários com todos os `sql/` até o `sql/107`. |
-| Funções no Postgres | 433 | Contadas no banco-modelo dos cenários com o `sql/107` (fora as 36 do `pgcrypto`): todas da RXSync (as 8 `demo_*` saíram no `sql/107`, DEC-221); 14 gatilhos; as sem uso saíram no `sql/104` (pente fino da camada 8), menos as do app autenticador que a entrada da Central ainda chama (marcadas no [banco](banco.md)). Lista das principais no [banco](banco.md), seção 9. |
+| Workflows no n8n | 27 | 27 da RXSync (00 a 06, 10 a 14, 20 a 29, 30 a 32, 40 e 41). O 42, do projeto do Dr. André, saiu (DEC-221); os 50 a 54, da prospecção, saíram em 01/12/2026 (DEC-224). |
+| Tabelas no Postgres | 103 | Todas da RXSync (lista no `CLAUDE.md` e no [banco](banco.md), seção 8). As 5 temporárias da demonstração do Dr. André (`demo_*`) saíram no `sql/107` (DEC-221). As 27 da prospecção (`prosp_*`) estão sem uso desde o `sql/109` e saem no `sql/112` (DEC-224, PR à parte, com o ok do Jean). Contadas no banco-modelo dos cenários com todos os `sql/` até o `sql/109`. |
+| Funções no Postgres | 432 | Contadas no banco-modelo dos cenários com o `sql/109` (fora as 36 do `pgcrypto`): todas da RXSync (as 8 `demo_*` saíram no `sql/107`, DEC-221; a `rx_central_origem_grupo` saiu no `sql/109`; as 126 `rx_prosp_*` e `rx_central_prosp*` e os 3 gatilhos da prospecção estão sem uso e saem no `sql/112`, DEC-224); 14 gatilhos; as sem uso saíram no `sql/104` (pente fino da camada 8), menos as do app autenticador que a entrada da Central ainda chama (marcadas no [banco](banco.md)). Lista das principais no [banco](banco.md), seção 9. |
 | Páginas do site | 27 | 11 páginas (`index`, `contratar`, `teste`, `onboarding`, `conectar`, `painel/` (o painel da clínica, DEC-156), `conta-excluir`, `central/` (Central RXSync), `privacidade`, `painel-da-clinica/` e `assistente-whatsapp-clinica/` (a página do anúncio)), a `404.html`, as 8 versões de `termos/` (v1 a v8; a v8 publicada em 01/11/2026) e os guias (`guias/` e 6 guias, DEC-172). Mais o arquivo de verificação do Google Search Console. A página do painel antigo saiu (DEC-213), a demonstração por link também (DEC-214) e a pasta `demo/`, com a demonstração do Dr. André, também (DEC-221). Tudo no visual do Âncora (DEC-156). |
-| Serviços externos | 12 | Evolution API, Chatwoot, OpenAI, Resend, Asaas (RXSync e o das clínicas), Reservio, GitHub, Google Analytics, BrasilAPI, SerpAPI, sslip.io (nome do n8n) e Hostinger (servidores). O Telegram saiu na DEC-184. Detalhe em [funcionalidades](funcionalidades.md#9-integrações-externas). |
+| Serviços externos | 11 | Evolution API, Chatwoot, OpenAI, Resend, Asaas (RXSync e o das clínicas), Reservio, GitHub, Google Analytics, BrasilAPI, sslip.io (nome do n8n) e Hostinger (servidores). O Telegram saiu na DEC-184; a SerpAPI, com a prospecção (DEC-224). Detalhe em [funcionalidades](funcionalidades.md#9-integrações-externas). |
 
 ## Pontos de atenção
 
@@ -137,8 +135,8 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-044](../decisoes.md#dec-044) · Domínio próprio do n8n depois do Projeto 1 (substituída por DEC-052)
 - [DEC-052](../decisoes.md#dec-052) · n8n fica no sslip.io
 - [DEC-053](../decisoes.md#dec-053) · Central RXSync: o que é, o que fica fora, fases e prazos
-- [DEC-069](../decisoes.md#dec-069) · Área 50–59 "Marketing" e os workflows 50 a 54 da prospecção
 - [DEC-118](../decisoes.md#dec-118) · Auditorias em `docs/auditorias/`, Issues por grupo e cruzamento depois de cada pacote
 - [DEC-130](../decisoes.md#dec-130) · Catálogo de funcionalidades no mapa, atualizado em todo PR
 - [DEC-156](../decisoes.md#dec-156) · Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor
 - [DEC-162](../decisoes.md#dec-162) · API oficial do WhatsApp: não (a DEC-029 fica)
+- [DEC-224](../decisoes.md#dec-224) · A prospecção saiu por inteiro (workflows 50 a 54, 27 tabelas e as funções dela), sem guardar os dados

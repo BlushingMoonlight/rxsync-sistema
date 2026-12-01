@@ -289,7 +289,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-178](../decisoes.md#dec-178) · Tour do painel por pessoa no servidor e arquivos à parte no painel
 - [DEC-182](../decisoes.md#dec-182) · O 20 grava `implantacao_completa` e só põe `valor_setup` com a caixa marcada (a página antiga continua como era); responde a chave de uso único da página de contratação (`rx_contratacao_chave_nova`)
 - [DEC-183](../decisoes.md#dec-183) · O 20 grava o consentimento dos e-mails de novidades (`aceite_novidades`, quando e o texto)
-- [DEC-190](../decisoes.md#dec-190) · O 31 apaga a clínica de teste excluída pela Central ("Excluir agora") e tira a linha; o 20 grava a origem da campanha (`origem_campanha`)
+- [DEC-190](../decisoes.md#dec-190) · O 31 apaga a clínica de teste excluída pela Central ("Excluir agora") e tira a linha; o 20 gravava a origem da campanha (saiu com a DEC-224)
 - [DEC-205](../decisoes.md#dec-205) · Excluir a clínica de verdade na hora só a pedido dela; sem o pedido, encerra hoje e desconecta na hora; a Central chama o 31 na hora
 - [DEC-206](../decisoes.md#dec-206) · Congelar, renovar e reativar; a lista sem as que saíram; o cadastro numa folha só; conversas, agenda e pacientes por e-mail
 - [DEC-212](../decisoes.md#dec-212) · O fim do link do painel com token (`?t=`): só a sessão abre o painel; sai o `reenviar` do 24

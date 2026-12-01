@@ -43,7 +43,7 @@ Numeradas para o PR citar ("regra 3"). Onde a regra já está bem escrita, o lin
 6. **No máximo 2 níveis abaixo da seção** até qualquer tela (seção › lista ou índice › item ou página; folha e item
    aberto ao lado não contam). É a regra dos "3 níveis contando a aba" do [plano.md](plano.md) (P13, regra 4).
 7. **Nada usado toda semana escondido em "Mais".** Se a pessoa usa toda semana, fica na barra, na aba da seção ou a um
-   toque da tela de uso. Exemplos: Prospecção e Avisos na barra da Central (DEC-191).
+   toque da tela de uso. Exemplos: Clientes e Avisos na barra da Central (DEC-191).
 8. **Níveis de confirmação:** 0 com "Desfazer", 1 "Salvar", 2 janela que diz o que acontece, 3 digitar o nome. Nunca
    o `confirm()` do navegador ([painel-novo.md](../mapa/painel-novo.md), seção 7; Central: DEC-066).
 9. **Caminho escrito existe como toque.** Todo "Agenda › Ajustes da agenda › Feriados" em tela, resposta, e-mail, aviso, Issue ou
@@ -165,7 +165,7 @@ Das auditorias de [26/10](../auditorias/2026-10-26-pente-fino-rebranding.md),
 4. **Versão escrita diferente do link.** "versão 2026-10-v7" com o link para a v8 (FD-18). Regra 10: a versão vem de
    uma constante só.
 5. **Função colada onde coube.** Recurso novo posto na primeira tela que tinha espaço, longe do lugar natural (a árvore
-   da Central com Prospecção a 2 toques, PJ-29; seis ações rápidas na consulta, FD-08; a caixa da
+   da Central com uma seção de uso diário a 2 toques, PJ-29; seis ações rápidas na consulta, FD-08; a caixa da
    Implantação completa depois dos aceites, FD-33). Passo 1 do método: primeiro o lugar natural.
 6. **Documento que descreve a tela velha.** O mapa e o CLAUDE.md citando telas e nomes que já tinham mudado (P-01 a
    P-10). Item 15 da lista: o mapa muda no mesmo par de PRs.

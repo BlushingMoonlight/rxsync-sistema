@@ -102,7 +102,7 @@ flowchart LR
 | Implantação completa (opcional, DEC-182) | R$ 999, uma vez, em qualquer modalidade | R$ 999 | — |
 
 Desde a #79 (`sql/046`), **o servidor tem os preços num lugar só: a tabela `precos`**, lida pela `rx_preco_oficial`,
-pela `rx_taxa_implantacao` e pela `rx_precos`. O 20, o 24, a Central (04) e a trava de preço da prospecção (52) leem
+pela `rx_taxa_implantacao` e pela `rx_precos`. O 20, o 24 e a Central (04) leem
 dela. O site mostra os preços em três páginas (`index.html`, `contratar.html` e o painel `painel/`, em Conta › Plano e pagamento); o
 `verificar_site.mjs` do rxsync acusa quando uma delas difere da cópia oficial (`scripts/precos_oficiais.json` do site).
 Mudar um preço = um SQL novo que muda a `precos` + a cópia do site, no mesmo dia.
@@ -112,7 +112,6 @@ flowchart LR
   P[(precos<br/>sql/046)] --> W20[20 Montar linha<br/>decide e grava]
   P --> W24[24 Preparar assinatura<br/>troca de plano]
   P --> C04[Central 04<br/>rx_preco_oficial]
-  P --> W52[52 trava de preço]
   OF[site: precos_oficiais.json] -. verificar_site .- CON[contratar.html, index.html<br/>e painel/]
   W20 & W24 --> CAD[(cadastro<br/>valor_mensal e valor_setup)]
   CAD --> W30[30 cria a cobrança]

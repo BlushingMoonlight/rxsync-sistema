@@ -5,14 +5,14 @@ cada ponto foi decidido pelo caminho mais cuidadoso que o código já cumpre ou 
 Política v19 nem os Termos v7**, e fica marcado para rever com um advogado no futuro. Nada aqui é parecer. Artigos e
 resoluções citados de memória: **conferir no texto oficial** antes de usar.
 
-Para rever com um advogado, leve esta página, o `docs/lgpd/prospeccao-balanceamento.md`, o `docs/lgpd/promessas.md` e
+Para rever com um advogado, leve esta página, o `docs/lgpd/promessas.md` e
 as DEC-157 a DEC-169.
 
 1. **Relatório de impacto à proteção de dados (RIPD).** Dado de saúde em escala, IA e transferência internacional.
    Avaliar se e quando fazer, e quem pode pedir (LGPD, arts. 5º, XVII, e 38; a ANPD pode exigir). Também a quem cabe:
    à clínica (controladora), com ajuda da RXSync (Anexo II, item 6(v)).
    **Decidido sem advogado em 26/10/2026; rever com um advogado no futuro (DEC-167):** não fazer o relatório agora. A base, se a ANPD ou uma clínica pedir, já existe: o registro das operações
-   (`operadora.md` e `controladora.md`) e o balanceamento da prospecção. Para os dados de pacientes, quem faz é a
+   (`operadora.md` e `controladora.md`). Para os dados de pacientes, quem faz é a
    clínica, com a ajuda da RXSync (Anexo II, item 6(v)).
 2. **Pequeno porte.** A RXSync é ME. Avaliar se a Resolução CD/ANPD nº 2/2022 (agentes de tratamento de pequeno porte)
    se aplica, já que ela exclui tratamento de alto risco, e dado de saúde pode entrar nesse conceito. Isso muda o
@@ -86,17 +86,6 @@ as DEC-157 a DEC-169.
     RXSync, que o Anexo II não prevê. A tela está pronta e **desligada** (DEC-057); só liga por SQL num PR depois desta
     análise.
    **Decidido sem advogado em 26/10/2026; rever com um advogado no futuro (DEC-167):** a tela **continua desligada**. Só liga por SQL depois de um advogado dizer que os números são anonimizados.
-17. **Prospecção ativa pelo WhatsApp** (DEC-069 a DEC-079). Avaliar: o legítimo interesse (art. 7º, IX, e art. 10) e o
-    teste de balanceamento ([prospeccao-balanceamento.md](prospeccao-balanceamento.md)); o dado "tornado manifestamente
-    público" (art. 7º, § 4º) e a compatibilidade da finalidade; o texto da Política v10
-    ([politica-v10-rascunho.md](politica-v10-rascunho.md)); a classificação das conversas guardada 25 meses sem
-    telefone (pseudonimizada, não anônima); a IA analista da fase 2; o Código de Defesa do Consumidor e normas do setor
-    sobre oferta ativa; os Termos do WhatsApp (opt-in antes da mensagem da empresa; Evolution não oficial; mesmo IP das
-    clínicas, DEC-071) e os do Google (o SerpApi raspa o Google, DEC-077); o escopo amplo (negócios que atendem com hora
-    marcada, inclusive fora da saúde). **Situação (15/10/2026):** a v10 foi publicada e o teste de balanceamento assinado
-    pelo Jean **sem a revisão jurídica** (DEC-083); as chaves da Política e do balanceamento estão ligadas e o disparo
-    só sai quando o Jean ligar pela Central. Esta análise continua pendente.
-   **Decidido sem advogado em 26/10/2026; rever com um advogado no futuro (DEC-167):** o legítimo interesse fica decidido, com a RXSync mandando a primeira mensagem (DEC-163) e as travas como foram
-   construídas. A revisão de 27/10/2026 do [balanceamento](prospeccao-balanceamento.md) diz o que falta. Nenhuma chave
-   é ligada: quem liga é o Jean, pela Central. A revisão de 18/10 (J-27) era só do "Sugerir
-   melhorias", que saiu em 11/11/2026 sem nunca ter sido ligado (DEC-211).
+17. ~~**Prospecção ativa pelo WhatsApp**~~ (DEC-069 a DEC-079). **Encerrado em 01/12/2026 (DEC-224):** o tratamento deixou
+    de existir; os dados saem no `sql/112`, sem exportar, e as cópias da Hostinger vencem em até 20 dias depois dele. Não
+    há mais o que analisar.

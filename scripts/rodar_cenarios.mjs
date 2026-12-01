@@ -18,7 +18,7 @@
 // Cenário sem "_espera" é falha: ele rodaria sem conferir nada e passaria sempre (só "_nao_espera" também passaria
 // com o workflow parado no primeiro nó). Nunca roda fora de um banco local.
 // Uso: node scripts/rodar_cenarios.mjs --modelo            (recria o banco-modelo a partir dos SQL)
-//      node scripts/rodar_cenarios.mjs [prefixo] [--mostrar] [--saida=pasta]   (ex.: 54_ ou 04_prosp)
+//      node scripts/rodar_cenarios.mjs [prefixo] [--mostrar] [--saida=pasta]   (ex.: 31_ ou 04_metricas)
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
 const host = process.env.PGHOST || 'localhost';
 if (!/^(localhost|127\.0\.0\.1|::1|\/.*)$/.test(host)) { console.log(`Banco "${host}" recusado: só banco local.`); process.exit(1); }

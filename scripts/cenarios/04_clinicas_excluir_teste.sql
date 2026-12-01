@@ -93,6 +93,4 @@ UPDATE cadastro SET interna = 'SIM', status = 'Ativo' WHERE cliente_id = 'CLI-TE
 SELECT pg_temp.ok((pg_temp.x('cliente_editar_cadastro', '{"cliente_id": "CLI-TESTE-PAGOU", "confirmacao": "CONFIRMAR", "modalidade": "contratado"}') -> 'resposta' ->> 'ok') = 'true', 'modalidade: a de teste muda');
 SELECT pg_temp.ok((SELECT modalidade FROM cadastro WHERE cliente_id = 'CLI-TESTE-PAGOU') = 'contratado', 'modalidade: gravada');
 
--- ---- a origem da campanha
-SELECT pg_temp.ok(EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'cadastro' AND column_name = 'origem_campanha'), 'cadastro.origem_campanha existe');
 ROLLBACK;
