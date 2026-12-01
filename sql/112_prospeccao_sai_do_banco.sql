@@ -11,13 +11,14 @@
 --      junto com a tabela;
 --   4) as 5 sequências soltas prosp_seq_* (os códigos de campanha, conjunto, anúncio, público e número);
 --   5) as colunas cadastro.origem_clique (sql/073) e cadastro.origem_campanha (sql/086) (decisão do Jean: saem também);
---   6) as 8 chaves da prospecção na central_config, os avisos dela na central de avisos (tipos prosp_*) e as linhas
---      prosp_* do registro da Central (as ações da tela de Prospecção);
+--   6) as 8 chaves da prospecção na central_config, os avisos dela na central de avisos (tipos prosp_* e os antigos de
+--      tipo "outro" com o texto "Prospecção…") e as linhas do registro da Central da prospecção (as ações prosp_*, ligar
+--      e desligar as chaves dela e os erros dessas ações);
 --   7) a conferência: nada com prosp sobra (tabela, índice, sequência, função, gatilho, coluna, chave, aviso, registro) e o
 --      que fica (a Central, o cadastro, as chaves do preço da IA) continua.
 -- Rastreio de 01/12/2026 no banco-modelo com todos os sql/ até o 111: nenhuma visão, nenhuma política e nenhuma chave
 --   estrangeira de fora aponta para as prosp_*; nenhuma função de fora as cita (conferido pelo sql/109); as chaves
---   estrangeiras entre elas definem a ordem do passo 1.
+--   estrangeiras entre elas definem a ordem do passo 3.
 -- Cópias: o snapshot da Hostinger do dia vence em 20 dias, e as cópias semanais se renovam em até 2 semanas; depois disso
 --   os contatos não existem mais em lugar nenhum (o prazo exato está no PR).
 -- Quem usa: ninguém (por isso sai). Pode rodar de novo: DROP ... IF EXISTS, DELETE e a conferência valem nas duas vezes.
@@ -201,8 +202,10 @@ ALTER TABLE cadastro DROP COLUMN IF EXISTS origem_campanha;
 -- ============================================================ 6) chaves, avisos e registro da prospecção
 DELETE FROM central_config WHERE chave IN ('tela_prospeccao', 'editar_prospeccao', 'editar_numeros_prospeccao', 'prosp_busca', 'prosp_ia',
                                            'prosp_disparo', 'prosp_politica_v10', 'prosp_balanceamento');
-DELETE FROM central_avisos WHERE tipo LIKE 'prosp\_%';
-DELETE FROM central_registro WHERE evento LIKE 'prosp\_%' OR evento LIKE 'ligar\_chave\_prosp%';
+DELETE FROM central_avisos WHERE tipo LIKE 'prosp\_%' OR (tipo = 'outro' AND texto LIKE 'Prospecção%');
+DELETE FROM central_registro WHERE evento LIKE 'prosp\_%' OR evento LIKE 'ligar\_chave\_prosp%'
+   OR (evento = 'chave' AND COALESCE(detalhe->>'chave', '') LIKE 'prosp\_%')
+   OR (evento = 'erro_interno' AND COALESCE(detalhe->>'acao', '') LIKE 'prosp\_%');
 
 -- ============================================================ 7) conferência (desfaz tudo se falhar)
 DO $$
@@ -220,7 +223,10 @@ BEGIN
     RAISE EXCEPTION 'sql/112: sobrou a coluna de origem do clique ou da campanha. Nada foi aplicado.';
   END IF;
   IF EXISTS (SELECT 1 FROM central_config WHERE chave ~ 'prosp') OR EXISTS (SELECT 1 FROM central_avisos WHERE tipo LIKE 'prosp\_%')
-     OR EXISTS (SELECT 1 FROM central_registro WHERE evento LIKE 'prosp\_%') THEN
+     OR EXISTS (SELECT 1 FROM central_avisos WHERE tipo = 'outro' AND texto LIKE 'Prospecção%')
+     OR EXISTS (SELECT 1 FROM central_registro WHERE evento LIKE 'prosp\_%' OR evento LIKE 'ligar\_chave\_prosp%'
+                  OR (evento = 'chave' AND COALESCE(detalhe->>'chave', '') LIKE 'prosp\_%')
+                  OR (evento = 'erro_interno' AND COALESCE(detalhe->>'acao', '') LIKE 'prosp\_%')) THEN
     RAISE EXCEPTION 'sql/112: sobrou chave, aviso ou registro da prospecção. Nada foi aplicado.';
   END IF;
   -- O que fica continua.

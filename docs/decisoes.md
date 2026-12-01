@@ -5763,7 +5763,9 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente. Substitui da DEC-069 à DEC-088 (menos a DEC-085, que vale para toda a Central, e a parte do
   sub-workflow publicado da DEC-080), a DEC-096, a DEC-098, a DEC-110, a DEC-124, a DEC-132, a DEC-133, a DEC-163, a DEC-189 e a DEC-211 (menos o
   preço da OpenAI em Métricas); e em parte a DEC-146 (o custo de IA, só da Central) e a DEC-147 (os públicos).
-- **Concluída:** com o `sql/112` (o último PR do trabalho).
+- **Concluída:** com o `sql/112` (o último PR do trabalho). O teste de balanceamento da prospecção
+  (`docs/lgpd/prospeccao-balanceamento.md`) saiu dos documentos vivos e continua no histórico do git, como registro da
+  prestação de contas do tratamento que existiu.
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 01/12/2026; #295.
 - **Mapa:** [central](mapa/central.md), [banco](mapa/banco.md), [sistema](mapa/sistema.md), [site](mapa/site.md), [funcionalidades](mapa/funcionalidades.md)
