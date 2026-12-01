@@ -16,11 +16,11 @@ sequências dela saíram no `sql/112` (o último PR do trabalho; banco recontado
 
 | # | Camada | O que entra | Totais | Teste automático |
 | --- | --- | --- | --- | --- |
-| 1 | n8n | os workflows inteiros: lógica, nós, ligações, credenciais pelo nome, tratamento de erro, horários | 27 workflows, 1015 nós | 713 cenários do simulador (todos os workflows têm ao menos 1) |
+| 1 | n8n | os workflows inteiros: lógica, nós, ligações, credenciais pelo nome, tratamento de erro, horários | 27 workflows, 1009 nós | 717 cenários do simulador (todos os workflows têm ao menos 1) |
 | 2 | Banco (Postgres) | os SQL, tabelas, funções, gatilhos e prazos de limpeza | 112 SQL + 11 do histórico + 1 de instalação; 76 tabelas; 307 funções; 11 gatilhos; 24 prazos | 23 testes de SQL, a reaplicação do último SQL e o `verificar.mjs` |
 | 3 | Interface | site público, painel da clínica e Central | 25 páginas + 6 guias montados; 45 telas do painel (43 rotas, a entrada e o chat); 16 telas da Central (a Prospecção saiu, DEC-224; as 5 páginas da demonstração por link saíram na DEC-214) | 60 scripts do `rxsync` (testes de tela, CSP e o `verificar_site.mjs`) |
 | 4 | Textos que saem para as pessoas | e-mails, mensagens do WhatsApp ao paciente e à clínica, avisos internos e notificações, os prompts que geram texto | 26 nós de e-mail em 13 workflows + 12 SQL com a moldura; 31 nós de mensagem no WhatsApp (24 pelo Chatwoot e os da Evolution; os 51 e 52 saíram, DEC-224); 85 chamadas de aviso interno; 5 prompts de IA | os cenários conferem trechos; 2 testes de e-mail; o `verificar.mjs` (moldura, destino, caminhos, frases do CFM) |
-| 5 | GitHub e automações | Actions, scripts, verificadores, simulador, modelos | 6 Actions (5 aqui, 1 no site com 3 trabalhos); 20 scripts aqui e 60 no site; 713 cenários e 40 SQL de cenário; 2 modelos de PR e 1 de Issue | `testar_publicacao`, `testar_assinaturas`, `vapid_teste`, `trava_email_teste` |
+| 5 | GitHub e automações | Actions, scripts, verificadores, simulador, modelos | 6 Actions (5 aqui, 1 no site com 3 trabalhos); 20 scripts aqui e 60 no site; 717 cenários e 40 SQL de cenário; 2 modelos de PR e 1 de Issue | `testar_publicacao`, `testar_assinaturas`, `vapid_teste`, `trava_email_teste` |
 | 6 | Serviços de fora e configurações | Evolution, Chatwoot, Asaas (RXSync e o das clínicas), Resend, OpenAI, Reservio, Google, BrasilAPI, GitHub, servidor (Hostinger e Dokploy), domínio e DNS | 13 serviços (a SerpAPI saiu, DEC-224); 8 credenciais do n8n pelo nome; os lugares fora do código que guardam o endereço do n8n | nenhum (o simulador finge os serviços); o resto é a lista de conferência do Jean |
 | 7 | Documentos | Termos, Política, mapa, decisões, catálogo, LGPD, inventário e os CLAUDE.md | 9 versões dos Termos; a Política (v26); 16 páginas do mapa; 226 decisões; 6 documentos da LGPD (o teste de balanceamento da prospecção saiu com o `sql/112`); 4 do front; 21 auditorias | o `verificar.mjs` e o `verificar_site.mjs` conferem caminhos, nomes, versões e números de achado; o resto é leitura |
 | 8 | Limpeza e organização | atravessa as outras: remove o que não tem uso (com prova) e arruma só a superfície (documentos, índices, README, CLAUDE.md, Issues e etiquetas) | nenhuma peça nova; os candidatos estão abaixo e na seção "Peças mortas ou sem uso" do [pacotes.md](pacotes.md) | os testes de todas as camadas, rodados antes e depois de cada remoção |
@@ -33,8 +33,8 @@ outras camadas mostraram que não tem uso.
 
 ## 1. n8n
 
-**27 workflows, 1015 nós** (contados em 01/12/2026), todos ligados, todos com o tratamento de erro apontando para o 01 (menos o próprio 01).
-Credenciais (pelo nome, como estão nos nós): `Postgres RXSync` (233 nós), `Evolution API` (111; é também a senha do
+**27 workflows, 1009 nós** (contados em 01/12/2026), todos ligados, todos com o tratamento de erro apontando para o 01 (menos o próprio 01).
+Credenciais (pelo nome, como estão nos nós): `Postgres RXSync` (233 nós), `Evolution API` (110; é também a senha do
 `/notificar`), `Chatwoot - Bot Assistente RXSync` (35), `Resend` (27), `Asaas Sandbox` (25), `OpenAI account` (10),
 `Chatwoot - Admin` (9) e `Asaas webhook` (1). A `SerpAPI account` só a prospecção usava (o Jean a apaga, DEC-224).
 
@@ -42,7 +42,7 @@ Credenciais (pelo nome, como estão nos nós): `Postgres RXSync` (233 nós), `Ev
 | --- | --- | --- | --- | --- | --- | --- |
 | 00 | Sistema - Aplicar SQL (GitHub) | 19 | /aplicar-sql | Postgres RXSync, Evolution API | P17 | 9 |
 | 01 | Sistema - Alerta de erro | 7 | falha de qualquer workflow | Postgres RXSync, Resend, Evolution API | P17 | 5 |
-| 02 | Sistema - Avisos | 16 | /notificar; /notificar-github; a cada 1 h | Evolution API, Postgres RXSync, Resend | P17 | 12 |
+| 02 | Sistema - Avisos | 16 | /notificar; /notificar-github; a cada 1 h | Evolution API, Postgres RXSync, Resend | P17 | 11 |
 | 03 | Sistema - Limpeza de dados | 20 | cron 13 3 * * * | Postgres RXSync, Evolution API | P19 | 11 |
 | 04 | Sistema - Central do administrador | 24 | /central | Postgres RXSync, Resend, Evolution API | P13 | 103 |
 | 05 | Sistema - Coleta da central | 15 | cron 50 23 * * *; a cada 10 min; /central-github | Postgres RXSync, Evolution API | P13 | 2 |
@@ -66,7 +66,7 @@ Credenciais (pelo nome, como estão nos nós): `Postgres RXSync` (233 nós), `Ev
 | 31 | Financeiro - Gestão de assinantes | 89 | cron 10 8 * * *; a cada 15 min | Postgres RXSync, Asaas Sandbox, Resend, Evolution API, Chatwoot - Admin | P11 | 26 |
 | 32 | Financeiro - Pagamento das consultas | 33 | /pagamento-clinica; chamado por outro workflow; /asaas-clinica; a cada 15 min | Postgres RXSync, Evolution API | P08 | 25 |
 | 40 | Site - Mini teste | 31 | /mini-teste-iniciar; /mini-teste-mensagem | Postgres RXSync, Evolution API, OpenAI account | P01 | 4 |
-| 41 | Site - E-mail e formulário | 28 | /email-recebido; /formulario-site; /formulario-avx | Resend, Evolution API, Postgres RXSync | P01 | 15 |
+| 41 | Site - E-mail e formulário | 22 | /email-recebido; /formulario-site | Resend, Evolution API, Postgres RXSync | P01 | 11 |
 
 **Teste:** cada workflow tem cenários no simulador (`scripts/cenarios/NN_*.json`, `node scripts/rodar_cenarios.mjs NN`), que
 rodam o workflow de verdade com os serviços de fora fingidos. **Sem teste:** o comportamento contra os serviços de verdade

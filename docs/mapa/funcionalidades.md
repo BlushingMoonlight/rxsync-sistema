@@ -509,7 +509,6 @@ flowchart LR
   GH[GitHub Actions] -- "/aplicar-sql (token + OIDC),<br/>/notificar-github, /central-github (token)" --> N8N
   ENT([Sistema da clínica Enterprise]) -- "/api (Bearer)" --> N8N
   N8N -- "avisos assinados HMAC" --> ENT
-  AVX([Site da AVX]) -- "/formulario-avx (cabeçalho)" --> N8N
 ```
 
 **Dados pessoais:** 🟥 de paciente · 🟧 de cliente/contato da RXSync · 🟨 técnico (IP, aparelho) · ⬜ nenhum.
@@ -530,7 +529,7 @@ flowchart LR
 | C-12 | 40 | 02 (Vendas) | `/notificar` | headerAuth | ⬜ só especialidade, origem e se agendou (DEC-134) | o 02 grava na Central › Avisos; se o 02 falhar, o 01 avisa por e-mail (DEC-184) |
 | C-13 | Visitante | 41 | `/formulario-site` | cabeçalho + CORS | 🟧 nome, clínica, e-mail, WhatsApp | aviso "não foi guardado" |
 | C-14 | Resend | 41 | `/email-recebido` | assinatura svix no banco (fica em observar: a recusa foi abandonada, DEC-160) | 🟧 corpo do e-mail recebido (a Central › Avisos recebe só o aviso e o domínio do remetente, N-34, DEC-154) | responde 200 sempre; aviso 1 vez por dia |
-| C-15 | Site da AVX | 41 | `/formulario-avx` | cabeçalho `x-avx-origem` + campo escondido | 🟧 nome, e-mail, telefone, mensagem (só Central › Avisos) | o aviso se perde sem alerta (DEC-128) |
+| C-15 | ~~Site da AVX~~ | — | — | — | — | saiu (DEC-229): o formulário da AVX fala com o n8n dela |
 | C-16 | Visitante | 20 | `/cadastro` | cabeçalho + CORS + armadilha + 15 s | 🟧 CPF/CNPJ, endereço, e-mail, telefone, aceite | a página mostra erro; nada gravado |
 | C-17 | Visitante | 30 | `/cobrar-agora` | cabeçalho + aceite há até 15 min | ⬜ cliente_id | o relógio de 15 min cobra depois |
 | C-18 | Visitante | 30 | `/link-pagamento` | cabeçalho + cliente_id + e-mail; CORS só `rxsync.com.br` (DEC-139) | 🟧 link e resumo do plano | "não pronto" |
@@ -602,7 +601,7 @@ Comparei o catálogo com os Termos v6, a Política v18, o site, o mapa e as Issu
 | B4 | ~~`pacientes_exclusoes` sem prazo~~ | banco | 5 anos depois do fim do contrato (PR 1 de 22/10, DEC-134); a v18 diz | #158 (S-07) | feito no sistema |
 | B5 | ~~Datalog do Dr. André sem prazo~~ | 42, `demo_*` | prazo de 90 dias e IP resumido (PR 1 de 22/10, DEC-134); aviso na demo e Política v18 (`rxsync` #76) | #99 | feito |
 | B6 | ~~Equipe removida e convite vencido para sempre~~ | `painel_usuarios` | 30 e 7 dias (PR 1 de 22/10, DEC-134) | #158 (N-03) | feito |
-| B7 | Formulário da AVX dentro da RXSync | 41, 02 | — | #180 (ideia para depois, fechada) | P4 |
+| B7 | ~~Formulário da AVX dentro da RXSync~~ | — | — | saiu (DEC-229) | — |
 | B8 | ~~A IA da Central vai mandar dados de clientes à OpenAI~~ | workflow 06 (PR 3) | declarada na Política v18, seções 3, 5, 6 e 8 (DEC-144) | #89 | feito |
 
 ### C. Endereço sem autenticação ou com autenticação fraca
@@ -617,7 +616,7 @@ Comparei o catálogo com os Termos v6, a Política v18, o site, o mapa e as Issu
 | C6 | ~~Painel pelo link de antes, com `?t=`~~ | feito no `sql/100` (DEC-212) e no `sql/101` (DEC-213): só a sessão abre o painel, e a página do painel antigo saiu | #268 | feito |
 | C7 | ~~`/link-pagamento` (30) com CORS `*`~~ (só o site desde o PR 1 de 22/10, DEC-139) | os outros webhooks do site aceitam só `rxsync.com.br`; este aceita qualquer origem. Precisa do `cliente_id` (sequencial) e do e-mail, então o risco é baixo | **N-15** (#160) | P4 |
 | C8 | ~~`/demonstracao` (43)~~ | saiu com a demonstração por link | DEC-214 | — |
-| C9 | `/formulario-avx` | sem limite por hora | DEC-128 (risco aceito), #180 (ideia para depois, fechada) | P4 |
+| C9 | ~~`/formulario-avx`~~ | — | saiu (DEC-229) | — |
 | C10 | Lembrança da Central no mesmo endereço do Analytics | um script das páginas públicas leria a lembrança | DEC-109 (risco aceito) | — |
 
 ### D. Funcionalidade sem tela, tela sem função, botão que não faz nada

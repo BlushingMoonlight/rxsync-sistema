@@ -11,7 +11,6 @@ workflows que atendem só o site. O painel da clínica (`/painel/`, DEC-156) tem
 flowchart LR
   IDX[index.html] -->|mini teste| W40[40]
   IDX -->|formulário| W41[41]
-  AVX([avxautomacao.com.br:<br/>formulário da AVX]) -->|formulário AVX| W41
   IDX -->|Contratar| CON[contratar.html]
   CON -->|cadastro| W20[20]
   CON -->|cobrança e link| W30[30]
@@ -29,7 +28,6 @@ flowchart LR
 |---|---|---|---|
 | `index.html` | visitante | 40 (`/mini-teste-iniciar`, `/mini-teste-mensagem`) | Seção "Teste a assistente agora": especialidade, clínica, profissionais, WhatsApp e até 5 mensagens. |
 | `index.html` | visitante | 41 (`/formulario-site`) | Seção de contato: pedido de demonstração (fica 180 dias em `pedidos_demonstracao`; Central › Avisos (Vendas) recebe só "Novo pedido, veja na Central"). |
-| `index.html` do **avxautomacao** (outra empresa, DEC-128) | visitante do site da AVX | 41 (`/formulario-avx`) | Formulário de contato da AVX: nome, e-mail, telefone (opcional), tipo de projeto, UF, cidade e mensagem (até 3.000 letras), com o cabeçalho `x-avx-origem: avx-site-2026` e o campo escondido `website`. Desde o `sql/083` (DEC-184), vai à Central › Avisos com o assunto AVX, **com os dados**, 90 dias (DEC-179). O `verificar_site.mjs` do `avxautomacao` confere o endereço e o cabeçalho. |
 | `index.html` | visitante | `contratar.html?plano=...&ciclo=...` | Botões dos planos e os "Testar 7 dias grátis". Enterprise abre o formulário ("Falar com a equipe"). O `data-origem` do botão (topo, hero, mini_teste, planos…) fica só para o Google Analytics; a origem do clique não vai mais ao cadastro (saiu com a DEC-224). |
 | `contratar.html` | visitante | 20 (`/cadastro`) | Molde F desde a entrega 4 do novo front (DEC-156): Plano › Quem vamos atender › Faturamento › Termos › Confira suas respostas › concluído. Ao passar do passo 2 (Quem vamos atender): o lead (a checagem do e-mail saiu, DEC-101). No passo 1, desde a auditoria de 01/11/2026: a caixa desmarcada "Quero a Implantação completa" (DEC-182), que muda o preço mostrado. No Confira suas respostas: a linha da Implantação completa (com "Alterar"), o aceite dos Termos (v8) e do Anexo II, o aceite opcional dos e-mails de novidades (DEC-183) e o envio, com `modalidade` teste (botão "7 dias grátis") ou contratado. Depois do "Pagar agora", "Pagamento confirmado" na própria página (#225, item 15). |
 | `contratar.html` | visitante | BrasilAPI | Busca o endereço pelo CEP e a razão social pelo CNPJ. |
@@ -64,7 +62,7 @@ Jean ter o código, e as fontes (Figtree e Inter) servidas do próprio site, sem
 | Nº | Workflow | Dispara | Lê | Grava | Chama | Serviços externos |
 |---|---|---|---|---|---|---|
 | 40 | Site - Mini teste | webhooks `POST /mini-teste-iniciar` e `POST /mini-teste-mensagem` (`index.html`) | `mini_teste`, `avisos_internos_dia` | `mini_teste`, `avisos_internos_dia` | 02 | OpenAI |
-| 41 | Site - E-mail e formulário | webhooks `POST /email-recebido` (Resend), `POST /formulario-site` (`index.html`) e `POST /formulario-avx` (site da AVX, DEC-128) | `config_segredos` (pela função da assinatura) | `pedidos_demonstracao` (`rx_central_pedido_gravar`) | 02 | Resend |
+| 41 | Site - E-mail e formulário | webhooks `POST /email-recebido` (Resend), `POST /formulario-site` (`index.html`) | `config_segredos` (pela função da assinatura) | `pedidos_demonstracao` (`rx_central_pedido_gravar`) | 02 | Resend |
 O 42 (Site - Datalog da demo) existia só pela demonstração do Dr. André e saiu com ela (DEC-221, #267).
 
 ## 40: mini teste da assistente
@@ -99,10 +97,6 @@ flowchart LR
   P --> VEN[02 Vendas<br/>só o aviso, sem dados]
   VEN --> PD[(pedidos_demonstracao<br/>180 dias)]
   PD -. não gravou .-> VEN2[02 Vendas<br/>pedido não guardado]
-  AVX([avxautomacao.com.br:<br/>formulário]) -->|/formulario-avx| M[Montar contato AVX]
-  M -->|válido| BAVX[02 AVX<br/>com os dados]
-  M -->|campo escondido| OK[ok, sem aviso]
-  M -->|inválido| REC[recusa com<br/>a mensagem]
 ```
 
 | Origem | Destino | O que passa |
@@ -115,8 +109,6 @@ flowchart LR
 | 41 | `pedidos_demonstracao` | **Depois** do aviso (02), com "continuar se falhar": nome, clínica, e-mail, WhatsApp (só dígitos), sistema e plano. No máximo 30 por hora. Apagado em 180 dias pelo 03 (Política v9, seção 8; DEC-053). Aparece na Central (Crescimento, bloco Pedidos). |
 | 41 | 02 | Se a gravação falhou (banco fora) ou o limite já estava cheio: "⚠️ … não foi guardado", sem dados (o do limite, no máximo uma vez por hora). |
 | 41 | execuções do n8n | O 41 não guarda execuções que dão certo (DEC-061); os pedidos e e-mails não ficam mais nelas. |
-| site da AVX | 41 (`/formulario-avx`, só `avxautomacao.com.br` e `www.`) | Contato da AVX (DEC-128). Sem o cabeçalho `x-avx-origem: avx-site-2026`: "Requisição não reconhecida.". Com o campo escondido `website` preenchido (robô): responde `ok` e não avisa. Recusa com a mensagem em português (o site mostra): nome vazio, e-mail inválido, telefone preenchido com menos de 10 ou mais de 13 dígitos, mensagem vazia. Corta nome (120), e-mail (160), cidade (80) e mensagem (3.000, com "… (cortado)"); UF só da lista das 27; tipo de projeto pela lista do site (outro valor vira "Outro"). |
-| 41 | 02 (categoria `avx`) | "🔴 AVX · Novo contato pelo site", com nome, e-mail, telefone (só dígitos), cidade/UF, assunto e mensagem. Exceção à DEC-061 (DEC-128). Desde o `sql/083` (DEC-184), o 02 grava o aviso na Central › Avisos (assunto AVX, `central_avisos`, 90 dias), como os outros. O 41 não tem nó de banco nesse caminho. |
 
 ## Visual e identidade (DEC-156, entrega 4 do novo front)
 
@@ -396,12 +388,8 @@ saíram dela.
    O Decreto 7.962/2013 (art. 2º) pede endereço físico. Decisão do Jean (20/10/2026, DEC-111): fica "Florianópolis/SC",
    sem rua nem número (risco aceito).
 4. ~~**A página inicial é só de saúde, e a abordagem a outros negócios não**~~ (#149): saiu com a prospecção (DEC-224).
-5. **Formulário da AVX (DEC-128): dados no aviso.** O aviso leva nome, e-mail, telefone e
-   mensagem e, desde o `sql/083` (DEC-184), fica na Central › Avisos por 90 dias (DEC-179); o que ficou no chat antigo de avisos (o mensageiro da DEC-184) fica até alguém apagar à mão; as execuções do 41 e do 02 que dão erro também guardam os
-    dados, pelo prazo do servidor (7 dias depois do ajuste do J-39, #98); as que dão certo, não (DEC-061, DEC-129 e DEC-134). A Política de
-    Privacidade da AVX está em rascunho (`avxautomacao` #4), com esses prazos "a confirmar". O cabeçalho `x-avx-origem` não
-    prova nada (como o W-07): quem copiar o formulário manda avisos falsos, sem limite por hora. Se a gravação na Central
-    falhar, o 01 avisa da falha do 02 por e-mail (DEC-184); o visitante já recebeu "ok", porque o 02 responde ao 41 na hora.
+5. ~~**Formulário da AVX (DEC-128): dados no aviso.**~~ Saiu do RXSync (DEC-229): o formulário da AVX fala com o n8n dela.
+   Os avisos dela que ficaram na Central › Avisos saem num PR à parte (apaga dado; com o ok do Jean).
 6. **O chat abre numa aba nova na contratação, no onboarding e na conexão do WhatsApp** (`rxsync` #79, DEC-152). Quem
    está no meio de um desses passos vai para a página inicial para conversar; o que já foi digitado fica na aba de
    origem. Nas três páginas, a regra de segurança não deixa o widget do Chatwoot carregar ali.
@@ -428,6 +416,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-068](../decisoes.md#dec-068) · Central redesenhada: seções, navegação, sistema de design "Âncora" e CSP
 - [DEC-125](../decisoes.md#dec-125) · Demonstração por link (substituída pela DEC-214)
 - [DEC-128](../decisoes.md#dec-128) · Formulário do site da AVX pelo workflow 41: só no aviso interno (categoria avx), com os dados, fora do banco (na Central › Avisos desde a DEC-184)
+- [DEC-229](../decisoes.md#dec-229) · O formulário da AVX saiu do RXSync: nada no 41 nem no 02 (ADR 0011)
 - [DEC-091](../decisoes.md#dec-091) · Link de pagamento fixo, marcação de "paga" e filtro de não pagas
 - [DEC-092](../decisoes.md#dec-092) · Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31
 - [DEC-093](../decisoes.md#dec-093) · Importação da agenda por planilha, no molde da DEC-040

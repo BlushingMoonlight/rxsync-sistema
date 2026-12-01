@@ -9,7 +9,7 @@ Junto vem o caminho de publicação pelo GitHub Actions, que é o que leva este 
 
 | Nº | Workflow | Dispara | Banco | Chama | Serviços externos |
 |---|---|---|---|---|---|
-| 00 | Sistema - Aplicar SQL (GitHub) | webhook `POST /aplicar-sql` (GitHub Actions) | `config_segredos` (token); chaves públicas do GitHub (`token.actions.githubusercontent.com`, sem credencial; assinatura pelo Web Crypto, DEC-108); `rx_aplicar_sql` → `deploy_sql`; `estado_workflows` (aviso do dia sem Web Crypto) | — | GitHub (quem chama); Central › Avisos (Alertas) a cada pedido recusado, pelo `/notificar` (DEC-106) |
+| 00 | Sistema - Aplicar SQL (GitHub) | webhook `POST /aplicar-sql` (GitHub Actions) | `config_segredos` (token); chaves públicas do GitHub (`token.actions.githubusercontent.com`, sem credencial; assinatura pelo crypto do Node, DEC-228, ou pelo Web Crypto, DEC-108); `rx_aplicar_sql` → `deploy_sql`; `estado_workflows` (aviso do dia sem o crypto no n8n) | — | GitHub (quem chama); Central › Avisos (Alertas) a cada pedido recusado, pelo `/notificar` (DEC-106) |
 | 01 | Sistema - Alerta de erro | falha em qualquer workflow (gatilho de erro do n8n) | `rx_central_falha_gravar` → `central_falhas` (workflow, nó e execução, sem a mensagem) | o 02 (`/notificar`, assunto Falhas), menos quando a falha é do próprio 02 | Resend: "Falha no n8n (no workflow de avisos)" a contato@rxsync.com.br quando a falha é do 02 (DEC-184) |
 | 02 | Sistema - Avisos (o nome mudou em 01/11/2026; o id e os endereços não mudaram) | webhook `POST /notificar` (os workflows) e `POST /notificar-github` (GitHub Actions); de hora em hora, a chave das notificações | lê `config_segredos` (token do GitHub; token errado avisa em Alertas, DEC-106); `rx_central_aviso_gravar` → `central_avisos` (com o texto, 90 dias, DEC-179); as inscrições das notificações (`central_push`, `painel_push`) | — | o serviço de notificações da Apple e dos navegadores (sinal vazio, VAPID, DEC-181); Resend: "Alerta na Central" (só os urgentes, sem o texto) |
 | 03 | Sistema - Limpeza de dados | todo dia às 3h13 (Brasília) | apaga em `respostas_preconsulta`, `agendamentos` (corta o briefing), `api_uso`, `relacionamento_envios`, `avisos_saida`, `avisos_teste_recebidos`, `api_envios` e, pela `rx_central_limpar` e pela `rx_painel_limpar`, nas tabelas da Central e da entrada do painel (desde o `sql/059`, também a equipe removida e os convites vencidos); pela `rx_limpeza_prazos`, `pacientes_exclusoes` (5 anos), `conversas_envios` (12 meses), o `mini_teste` (90 dias, desde o `sql/062`, N-35); o chat do site no Chatwoot (180 dias, nó "Apagar chat do site", `chatwoot_token`); e os contatos do Chatwoot sem conversa que sobraram das clínicas que já saíram (N-33, DEC-149: só a contagem até o Jean ligar a chave `chatwoot_contatos_antigos`). Os outros prazos (`conta_exclusoes`, `central_lembrancas`) estão no [banco](banco.md), seção 10. Etapa que falha avisa em Alertas ("Notificar (limpeza falhou)", DEC-134) | `config_segredos` (`chatwoot_token`) | Chatwoot (só a caixa do site) |
@@ -76,7 +76,6 @@ flowchart LR
 | Workflows | workflow 02 (`/notificar`) | `{categoria, texto}` com o cabeçalho de autenticação. Categoria desconhecida vai para Sistema; texto com mais de 4.000 letras é cortado. |
 | GitHub Actions | workflow 02 (`/notificar-github`) | Só o texto. O token é conferido em `config_segredos` (`deploy_token`); a categoria é sempre Alertas. |
 | workflow 02 | notificações (`central_push`, `painel_push`) | Um sinal vazio (VAPID em JavaScript puro, DEC-181) a cada inscrição do assunto; o aparelho pergunta só os números (`push_resumo`). O painel só recebe "Precisa de você" da própria clínica. |
-| workflow 02 | `central_avisos` (categoria `avx`, DEC-128) | Contato do site da AVX (41): desde o `sql/083` (#225), na Central com o assunto AVX, como os outros avisos (DEC-184). |
 | todos os workflows | execuções do n8n | Desde o PR 1 de 22/10/2026 (DEC-134, #98), **nenhum workflow guarda as execuções que dão certo** (o 02 e o 41 já não guardavam, DEC-129 e DEC-061; entraram o 00, 01, 03, 20, 21, 22, 25, 30 e 31). As com erro continuam guardadas, pelo prazo do servidor: 7 dias, com `EXECUTIONS_DATA_PRUNE=true` e `EXECUTIONS_DATA_MAX_AGE=168` no serviço do n8n (J-39). O `verificar.mjs` acusa o workflow que voltar a guardar. |
 | workflow 02 | `central_avisos` | **Resumir aviso (central)** → **Gravar aviso (central)**: categoria, tipo (lista fixa), clínica e o **texto** (90 dias; números longos só com os 4 últimos dígitos, DEC-179). A lista de tipos tem os 18 que viravam "outro" (N-55); cada tipo tem um nome na tela da Central (auditoria de 01/11/2026, FD-25). Os tipos da prospecção saíram (DEC-224); a categoria vendas fica para os outros avisos. |
 
@@ -87,11 +86,10 @@ flowchart LR
 | vendas | 20 (cadastro novo), 40 (mini teste começou e terminou), 41 (pedido de demonstração) |
 | clientes | 03 (contatos antigos do Chatwoot), 21, 22, 23 (go-live, ambiente de teste), 25 (teste grátis, contatos do Chatwoot), 29 (entrada do painel), 31 (conversas, contatos do Chatwoot) |
 | financeiro | 24 (pedidos de assinatura), 30, 31, 32 (consulta paga duas vezes) |
-| alertas | 00 (pedido recusado, sem Web Crypto), 03 (limpeza falhou), 05 (token errado), 10 (aviso que não chegou, franquia, assinatura do Chatwoot, dono não confirmado), 11 (lembrete não saiu), 12 (agenda externa), 13 (erro do assistente), 23 (WhatsApp caiu ou voltou), 24 (reenvio sem IP), 27 (aviso não entregue), 40 (teto do mini teste), 41 (assinatura do Resend), GitHub |
+| alertas | 00 (pedido recusado, sem o crypto no n8n), 03 (limpeza falhou), 05 (token errado), 10 (aviso que não chegou, franquia, assinatura do Chatwoot, dono não confirmado), 11 (lembrete não saiu), 12 (agenda externa), 13 (erro do assistente), 23 (WhatsApp caiu ou voltou), 24 (reenvio sem IP), 27 (aviso não entregue), 40 (teto do mini teste), 41 (assinatura do Resend), GitHub |
 | suporte | 24 (pedido de ajuda com a agenda), 41 (e-mail recebido) |
 | painel | 24 (alterações feitas pela clínica no painel, na agenda e nos pacientes), 29 (entrada do painel) |
 | sistema | 25 e 31 (exclusão de dados) e qualquer categoria desconhecida |
-| avx | 41 (contato do site da AVX, com os dados; DEC-128) |
 
 ## 03: limpeza de dados
 
@@ -125,7 +123,7 @@ Só anotações.
 
 1. ~~**Todos os avisos internos iam para o mesmo chat**~~: desde o PR 8 da #225 (DEC-184), todos vão à Central › Avisos
    pelo 02; o Jean apaga a credencial e os robôs do mensageiro antigo (M5 do plano da #225).
-2. **A credencial "Evolution API" é também a senha do `/notificar` e dos webhooks internos** (#94, seção 4). Está em 107 nós (fora
+2. **A credencial "Evolution API" é também a senha do `/notificar` e dos webhooks internos** (#94, seção 4). Está em 106 nós (fora
    os 4 webhooks) de 24 workflows (contados em 01/12/2026); os que chamam a Evolution de verdade são o 05, 10, 12, 13, 23, 25 e 31 (N-09).
 3. **Contatos antigos do Chatwoot levam dias para contar** (N-33, DEC-149). O 03 lê até 300 contatos por dia; numa conta
    com milhares, a contagem chega a Central › Avisos depois de alguns dias, e o apagar (com a chave ligada) também vai aos poucos.
@@ -138,10 +136,19 @@ Só anotações.
 5. **O backup do banco é manual, feito pelo Jean** (DEC-158, 26/10/2026; #100 fechada). Não há cópia diária automática do
    Postgres; a Action "Cópia diária do n8n" copia só os workflows. Cada cópia manual tem dados de pacientes: guardar só as
    mais recentes, num lugar com senha.
-6. **A prova do GitHub depende do Web Crypto no n8n** (DEC-108). O n8n não libera `require('crypto')` (a publicação do
-   #142 parou por isso); o 00 confere a assinatura pelo `globalThis.crypto.subtle`. Se o Web Crypto faltar, o 00 **não
-   trava**: aceita só com o `DEPLOY_TOKEN` (como antes do #142) e Central › Avisos avisa uma vez por dia (marca em
-   `estado_workflows`, `00_aviso`).
+6. **A prova do GitHub depende do crypto no n8n** (DEC-108, DEC-228). O 00 confere a assinatura pelo `crypto` do Node,
+   que o Code node só libera com a variável `NODE_FUNCTION_ALLOW_BUILTIN=crypto` **no Compose do n8n** (a aba
+   Environment do Dokploy não chega ao container); sem ela, tenta o Web Crypto. Sem os dois, o 00 **não trava**: aceita
+   só com o `DEPLOY_TOKEN` (como antes do #142) e Central › Avisos avisa uma vez por dia (marca em `estado_workflows`,
+   `00_aviso`). Para pôr a variável (só o Jean, no Dokploy), no serviço do n8n:
+   - se ele é um **Compose** (tem o editor do `docker-compose.yml`): em `environment:` do serviço `n8n`, acrescente uma
+     linha no mesmo formato e recuo das outras: `- NODE_FUNCTION_ALLOW_BUILTIN=crypto` (se elas forem `- CHAVE=valor`)
+     ou `NODE_FUNCTION_ALLOW_BUILTIN: crypto` (se forem `CHAVE: valor`); se houver um serviço de "task runner", nele
+     também; toque em Save e depois em Deploy;
+   - se ele é uma **Aplicação** (sem o editor do Compose): a aba Environment, com `NODE_FUNCTION_ALLOW_BUILTIN=crypto`,
+     e Deploy. (Em 17/10/2026 a variável foi posta assim e não chegou aos nós Code: por isso o Compose vem primeiro.)
+   - **Como saber que funcionou:** na próxima publicação, a execução do 00 mostra no "Conferir origem" o
+     `sem_webcrypto: false` e o `ok: true`, e o aviso diário "falta o crypto no n8n" não aparece mais em Central › Avisos.
 
 **Prazo das execuções do n8n no servidor (J-39, #98).** Só o Jean faz, no Dokploy:
    a) Dokploy › o projeto da RXSync › o serviço do **n8n** › aba **Environment**.
@@ -175,9 +182,11 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-097](../decisoes.md#dec-097) · Entrada do painel com e-mail e senha; o link antigo para quando a clínica cria a senha
 - [DEC-106](../decisoes.md#dec-106) · Aplicar SQL só da Action da main (prova OIDC do GitHub); aviso a cada token errado
 - [DEC-108](../decisoes.md#dec-108) · Assinaturas no n8n pelo Web Crypto, sem require; sem ele, o 00 aceita só com o token e avisa
+- [DEC-228](../decisoes.md#dec-228) · A prova do GitHub no 00 pelo crypto do Node (`NODE_FUNCTION_ALLOW_BUILTIN=crypto` no Compose do n8n), com o Web Crypto e o token de reserva
 - [DEC-119](../decisoes.md#dec-119) · Webhook do Chatwoot assinado (observar → recusar), dono conferido no Chatwoot e chat do painel com a sessão de quem conversa
 - [DEC-122](../decisoes.md#dec-122) · IA da agenda: só a própria consulta, as regras da grade no banco; SQL novo falha rápido (lock_timeout)
 - [DEC-128](../decisoes.md#dec-128) · Formulário do site da AVX pelo workflow 41: só no aviso interno (categoria avx), com os dados, fora do banco (na Central › Avisos desde a DEC-184)
+- [DEC-229](../decisoes.md#dec-229) · O formulário da AVX saiu do RXSync: nada no 41 nem no 02 (ADR 0011)
 - [DEC-145](../decisoes.md#dec-145) · IA da Central: o banco conduz a conversa e roda as ferramentas, filtro do "nunca" na leitura e na proposta, nada muda sem o Confirmar
 - [DEC-129](../decisoes.md#dec-129) · Avisos internos com o texto escapado (regra do mensageiro antigo, sem uso desde a DEC-184); o 02 não guarda as execuções que dão certo
 - [DEC-149](../decisoes.md#dec-149) · Contatos do Chatwoot de quem sai: apagados com proteções; os antigos, só com a chave ligada pelo Jean
@@ -188,6 +197,6 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-179](../decisoes.md#dec-179) · O 02 grava o texto na Central, manda as notificações e o e-mail dos urgentes; o 01 avisa as falhas também à Central (nunca as do próprio 02)
 - [DEC-181](../decisoes.md#dec-181) · Notificações sem conteúdo, assinadas em JavaScript puro no 02 (`scripts/vapid_teste.mjs`)
 - [DEC-221](../decisoes.md#dec-221) · O projeto do Dr. André sai por inteiro: o workflow 42 saiu, o texto do 03 não cita mais a demonstração e a `rx_limpeza_prazos` não chama mais a `demo_limpar` (`sql/107`)
-- [DEC-184](../decisoes.md#dec-184) · Nenhum workflow tem nó de mensageiro; o 02 grava tudo na Central (inclusive a AVX) e o 01 manda por e-mail a falha do próprio 02; o `sql/083` para (e nada do PR vai ao ar) se a Central não tiver um e-mail de cadastro válido; o código de entrada vai a esse e-mail (DEC-186)
+- [DEC-184](../decisoes.md#dec-184) · Nenhum workflow tem nó de mensageiro; o 02 grava tudo na Central e o 01 manda por e-mail a falha do próprio 02; o `sql/083` para (e nada do PR vai ao ar) se a Central não tiver um e-mail de cadastro válido; o código de entrada vai a esse e-mail (DEC-186)
 - [DEC-224](../decisoes.md#dec-224) · A prospecção saiu: os workflows 50 a 54, os tipos de aviso dela no 02 e os nós do 04 que chamavam o 52 e o 54; a publicação arquiva no n8n o workflow que saiu da pasta
 - [DEC-225](../decisoes.md#dec-225) · Sem o nome antigo do mensageiro: a chave do aviso interno se chama `aviso_equipe` (`sql/110`), nos workflows, no verificador e nos cenários

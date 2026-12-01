@@ -29,11 +29,15 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   }
   // n8n.rxsync.com.br é de um n8n antigo do Jean (DEC-052): nenhum workflow pode chamar esse servidor.
   for (const t of textos) if (/n8n\.rxsync\.com\.br/i.test(t)) { erro(`${f}: aponta para n8n.rxsync.com.br, o n8n antigo (DEC-052); use https://rxsync-n8n-e38038-187-127-49-110.sslip.io`); break; }
-  // require no nó Code (DEC-108): o n8n não libera nenhum módulo (nem o 'crypto'; a publicação do #142 parou em
-  // "Module 'crypto' is disallowed"). Assinaturas e resumos vão pelo Web Crypto (globalThis.crypto.subtle).
-  for (const n of w.nodes)
-    if (/\brequire\s*\(/.test(String(n.parameters?.jsCode || '').replace(/\/\/.*$/gm, '')))
-      erro(`${f}: o nó "${n.name}" usa require; o n8n não libera módulos. Use o Web Crypto (globalThis.crypto.subtle) (DEC-108)`);
+  // require no nó Code (DEC-108, DEC-228): o n8n só libera o módulo 'crypto' (NODE_FUNCTION_ALLOW_BUILTIN=crypto no
+  // serviço do n8n), e só o "Conferir origem" do 00 o usa, com o Web Crypto de reserva. Nenhum outro nó usa require.
+  for (const n of w.nodes) {
+    const cod = String(n.parameters?.jsCode || '').replace(/\/\/.*$/gm, '');
+    // Qualquer "require" que não seja exatamente require('crypto') no nó liberado é acusado (também r = require; r('fs')).
+    const total = (cod.match(/\brequire\b/g) || []).length, certos = (cod.match(/\brequire\('crypto'\)/g) || []).length;
+    const liberado = /^00 - /.test(w.name) && n.name === 'Conferir origem' && total === certos;
+    if (total && !liberado) erro(`${f}: o nó "${n.name}" usa require; só o "Conferir origem" do 00 usa o require('crypto') (DEC-108, DEC-228)`);
+  }
   // Tokens e códigos nunca com Math.random (#92): sorteio no banco (rx_token_28, gen_random_bytes) ou crypto.
   for (const n of w.nodes)
     for (const linha of String(n.parameters?.jsCode || '').split('\n'))
@@ -614,33 +618,12 @@ for (const { f, w } of lidos) for (const nome of nomesChamados(w)) {
     }
   }
 }
-// Formulário da AVX (DEC-128, DEC-184): a entrada do 41 só aceita o site da AVX e só vai ao 02 (categoria avx), nunca ao
-// banco; no 02, o aviso da AVX vai à central de avisos (assunto avx).
-{
-  const alcanca = (w, de) => { const vistos = new Set(); const fila = [de];
-    while (fila.length) { const n = fila.shift(); if (vistos.has(n)) continue; vistos.add(n); for (const c of ((w.connections[n] || {}).main || []).flat().filter(Boolean)) fila.push(c.node); }
-    return vistos; };
-  const q41 = lidos.find(({ w }) => /^41 - /.test(w.name)), q02 = lidos.find(({ w }) => /^02 - /.test(w.name));
-  if (q41) {
-    const { f, w } = q41; const no = nome => w.nodes.find(n => n.name === nome);
-    const wh = no('Webhook (formulário AVX)');
-    if (!wh || wh.parameters?.path !== 'formulario-avx' || wh.parameters?.options?.allowedOrigins !== 'https://avxautomacao.com.br,https://www.avxautomacao.com.br')
-      erro(`${f}: falta o "Webhook (formulário AVX)" (formulario-avx, só para avxautomacao.com.br; DEC-128)`);
-    else {
-      const caminho = alcanca(w, wh.name);
-      for (const nome of caminho) if (/postgres$|executeWorkflow$/.test(no(nome)?.type || '')) erro(`${f}: o formulário da AVX chega ao nó "${nome}"; nada da AVX vai para o banco (DEC-128)`);
-      if (!caminho.has('Notificar (contato AVX)')) erro(`${f}: o "Webhook (formulário AVX)" precisa chegar ao "Notificar (contato AVX)"`);
-    }
-    const ps = no('Notificar (contato AVX)')?.parameters?.bodyParameters?.parameters || [];
-    if (!ps.some(p => p.name === 'categoria' && p.value === 'avx')) erro(`${f}: o "Notificar (contato AVX)" manda na categoria avx (DEC-128, DEC-184)`);
-    const cod = no('Montar contato AVX')?.parameters?.jsCode || '';
-    if (!cod.includes("origem !== 'avx-site-2026'") || !/b\.website/.test(cod)) erro(`${f}: o "Montar contato AVX" confere o cabeçalho x-avx-origem e o campo escondido (website)`);
-  }
-  if (q02) {
-    const { f, w } = q02; const no = nome => w.nodes.find(n => n.name === nome);
-    if (!/"avx"/.test(no('Conferir aviso')?.parameters?.jsCode || '')) erro(`${f}: a categoria avx falta no "Conferir aviso" (DEC-128)`);
-    // Desde o PR 8 da #225 (DEC-184, muda a DEC-128): o aviso da AVX vai à central de avisos (assunto avx).
-  }
+// O formulário da AVX saiu do RXSync (DEC-229, ADR 0011): o site da AVX fala com o n8n dela. Nenhum workflow recebe o
+// formulário da AVX (/formulario-avx, cabeçalho x-avx-origem) nem manda aviso na categoria avx.
+for (const { f, w } of lidos) {
+  const txt = JSON.stringify(w.nodes.map(n => n.parameters));
+  if (/formulario-avx|x-avx-origem|avx-site-2026|avxautomacao\.com\.br/i.test(txt) || /categoria\W{1,8}avx\b|["'`]avx["'`\\]/i.test(txt))
+    erro(`${f}: o formulário da AVX saiu do RXSync (DEC-229); nenhum nó o recebe nem manda aviso na categoria avx`);
 }
 // #225 (DEC-184, DEC-225): todo aviso interno vai à central de avisos pelo 02. Nenhum workflow tem nó de mensageiro
 // (chat ou bot de outro serviço).
@@ -739,7 +722,8 @@ if (/DELETE FROM pacientes_exclusoes/.test(ultimaFuncao('rx_clinica_apagar'))) e
     const conf = z.w.nodes.find(n => n.name === 'Conferir origem');
     if (JSON.stringify(vem('É pedido da publicação?')) !== '[["Veio da main?",0]]' || JSON.stringify(vem('Aplicar no banco')) !== '[["É pedido da publicação?",1]]'
         || JSON.stringify(vem('Responder à publicação')) !== '[["É pedido da publicação?",0]]'
-        || !conf || !/refs\/heads\/main/.test(conf.parameters.jsCode) || !/publicar\.yml/.test(conf.parameters.jsCode) || !/subtle\.verify\(/.test(conf.parameters.jsCode))
+        || !conf || !/refs\/heads\/main/.test(conf.parameters.jsCode) || !/publicar\.yml/.test(conf.parameters.jsCode) || !/cripto\.verify\(/.test(conf.parameters.jsCode) || !/subtle\.verify\(/.test(conf.parameters.jsCode)
+        || !/if \(!temNode && !subtle\) return \[\{ json: \{ ok: true, motivo: '', sha: '', sem_webcrypto: true \} \}\];/.test(conf.parameters.jsCode))
       erro(`${z.f}: o "Aplicar no banco" e o "Responder à publicação" só podem vir do "Veio da main?" (saída verdadeira), pelo "É pedido da publicação?", depois do "Conferir origem" com a assinatura do GitHub, a main e o publicar.yml (DEC-106, DEC-141)`);
   }
   const yml = fs.existsSync('.github/workflows/publicar.yml') ? fs.readFileSync('.github/workflows/publicar.yml', 'utf8') : '';

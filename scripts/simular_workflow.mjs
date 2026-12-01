@@ -47,12 +47,15 @@
 // (localhost, 127.0.0.1 ou pasta de socket): nunca aponte para o banco de produção.
 // Cabeçalho enviado: x-rxsync-origem: rxsync-site-2026 (troque com --origem=...).
 // Outros cabeçalhos: --cabecalho=nome:valor (pode repetir; ex.: --cabecalho='authorization:Bearer rx_...').
-import fs from 'node:fs'; import path from 'node:path'; import { createHmac } from 'node:crypto';
-// Nó Code como no n8n de produção (DEC-108): require de qualquer módulo é recusado ("Module 'crypto' is disallowed",
-// erro que parou a publicação do #142). Assinaturas e resumos vão pelo Web Crypto (globalThis.crypto.subtle). Com
-// SIMULAR_SEM_CRYPTO=1, o nó roda sem o Web Crypto: serve para provar que o
-// workflow 00 aceita só com o token e avisa.
-const requireCode = m => { throw new Error(`Module '${m}' is disallowed`); };
+import fs from 'node:fs'; import path from 'node:path'; import { createHmac } from 'node:crypto'; import * as cryptoNode from 'node:crypto';
+// Nó Code como no n8n de produção (DEC-108, DEC-228): só o módulo 'crypto' é liberado (NODE_FUNCTION_ALLOW_BUILTIN=crypto);
+// qualquer outro require é recusado ("Module '...' is disallowed"). Com SIMULAR_SEM_CRYPTO=1, o nó roda sem o crypto do
+// Node e sem o Web Crypto (o n8n sem a variável): serve para provar que o workflow 00 aceita só com o token e avisa.
+const requireCode = m => {
+  // SIMULAR_SO_WEBCRYPTO=1: o n8n sem a variável, mas com o Web Crypto (o caminho de reserva do 00).
+  if (m === 'crypto' && process.env.SIMULAR_SEM_CRYPTO !== '1' && process.env.SIMULAR_SO_WEBCRYPTO !== '1') return cryptoNode;
+  throw new Error(`Module '${m}' is disallowed`);
+};
 // SIMULAR_AGORA (só no teste, #169): a hora "agora" dos nós Code fica fixa. "HH:MM" = hoje, nessa hora de Brasília
 // (os cenários do 25, que só mandam e-mail a partir das 8h); ou uma data ISO completa. Sem a variável, o relógio de verdade.
 const agoraFixo = (() => {

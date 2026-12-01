@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-228**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-230**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -96,7 +96,7 @@ correspondente.
 | [DEC-100](#dec-100) | Reservio só sincroniza clínica ativa | vigente | #68 |
 | [DEC-101](#dec-101) | Sem checagem pública de e-mail na contratação | vigente | #70 |
 | [DEC-106](#dec-106) | Aplicar SQL só da Action da main (prova OIDC do GitHub); aviso a cada token errado | vigente (completada pela DEC-108) | #95 |
-| [DEC-108](#dec-108) | Assinaturas no n8n pelo Web Crypto, sem require; sem ele, o 00 aceita só com o token e avisa | vigente (a parte do 04 saiu com a DEC-109) | #95 |
+| [DEC-108](#dec-108) | Assinaturas no n8n pelo Web Crypto, sem require; sem ele, o 00 aceita só com o token e avisa | vigente (a parte do 04 saiu com a DEC-109; o require do crypto no 00, DEC-228) | #95 |
 | [DEC-119](#dec-119) | Webhook do Chatwoot assinado (observar → recusar), dono conferido no Chatwoot e chat do painel com a sessão de quem conversa | vigente | #91, #160 (N-02), #156 (A-08) |
 | [DEC-120](#dec-120) | Asaas da RXSync: ciclo mantido depois da cobrança, cancelamento conferido, atraso por clínica, aviso respondido depois de gravar | vigente | #154 |
 | [DEC-121](#dec-121) | A clínica que volta recomeça limpa; o contratado que para antes do go-live tem destino | vigente | #159, #73 |
@@ -200,7 +200,7 @@ correspondente.
 | [DEC-125](#dec-125) | Demonstração por link: uma demonstração genérica com o nome da clínica, o uso registrado e o Telegram com a clínica | substituída por DEC-214 | — |
 | [DEC-126](#dec-126) | Demonstração: manual, fluxogramas e tutorial saem de uma fonte só (`manual.js`); o uso do manual vai como "escopo" | substituída por DEC-214 | — |
 | [DEC-127](#dec-127) | Demonstração: IA do paciente, IA da central e consumo de IA, simulados e com as regras fixas | substituída por DEC-214 | — |
-| [DEC-128](#dec-128) | Formulário do site da AVX pelo workflow 41: só no Telegram (categoria avx), com os dados, fora do banco e da Central | vigente (em parte: desde a DEC-184, o aviso vai à Central › Avisos, assunto AVX) | — |
+| [DEC-128](#dec-128) | Formulário do site da AVX pelo workflow 41: só no Telegram (categoria avx), com os dados, fora do banco e da Central | substituída por DEC-229 (o formulário da AVX saiu do RXSync) | — |
 | [DEC-131](#dec-131) | Fim do contrato: o painel abre nos 15 dias só para baixar e sair, e as conversas vão por e-mail a pedido | vigente (completada pela DEC-206: também a agenda e os pacientes) | #67 |
 | [DEC-132](#dec-132) | Prospecção: o SAIR que sempre vale, um envio por vez, a IA que não responde depois do SAIR e a classificação sem inventar | substituída por DEC-224 (a prospecção saiu) | — |
 | [DEC-133](#dec-133) | Prospecção só na saúde: clínicas, consultórios e profissionais de saúde (sem salões) | substituída por DEC-224 (a prospecção saiu) | — |
@@ -265,6 +265,8 @@ correspondente.
 | [DEC-225](#dec-225) | Sem Telegram em nenhum lugar: a chave do aviso interno passa a se chamar `aviso_equipe` (`sql/110`, workflows, verificador, cenários e documentos) | vigente | — |
 | [DEC-226](#dec-226) | O Pix combinado fora do Asaas marcado e desmarcado pela Central (ficha › Cobrança, nível 3, `sql/111`) | vigente | — |
 | [DEC-227](#dec-227) | A Dra. Regina (CLI-904) fica: sem cobrança em 15/12/2026, a próxima em 15/01/2027, sem cancelamento; o plano não muda (`sql/113`) | vigente | — |
+| [DEC-228](#dec-228) | A prova do GitHub no 00 pelo crypto do Node (`NODE_FUNCTION_ALLOW_BUILTIN=crypto` no Compose do n8n), com o Web Crypto e o token como reserva | vigente | — |
+| [DEC-229](#dec-229) | O formulário da AVX sai do RXSync: nada no 41 nem no 02; os avisos dela na Central saem num PR à parte (ADR 0011) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -2575,6 +2577,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 
 ### DEC-108
 **Assinaturas no n8n pelo Web Crypto, sem require; sem ele, o 00 aceita só com o token e avisa**
+- **Em parte, DEC-228** (01/12/2026): o 00 usa o `require('crypto')` (liberado pela variável no Compose do n8n); o Web Crypto fica de reserva.
 - **Data:** 18/10/2026.
 - **Decisão:**
   - nenhum nó Code usa `require` (o `verificar.mjs` acusa em todos). Assinaturas e resumos vão pelo Web Crypto
@@ -3078,6 +3081,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 
 ### DEC-128
 **Formulário do site da AVX pelo workflow 41: só no Telegram (categoria avx), com os dados, fora do banco e da Central**
+- **Substituída por DEC-229** (01/12/2026: o formulário da AVX fala com o n8n dela, ADR 0011).
 - **Data:** 22/10/2026.
 - **Decisão:**
   - o `avxautomacao` (site da AVX, outra empresa) entra no mesmo padrão de organização do `rxsync` (CLAUDE.md,
@@ -5852,3 +5856,51 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 01/12/2026 (`BACKLOG.md` do `saas-standards`).
 - **Mapa:** [financeiro](mapa/financeiro.md)
+
+### DEC-228
+**A prova do GitHub no workflow 00 pelo crypto do Node**
+- **Data:** 01/12/2026.
+- **Decisão** (o Jean, 01/12/2026; como o Toada fez no `toada-sistema#94`, DEC-108 de lá):
+  - o "Conferir origem" do 00 confere a assinatura RS256 da prova do GitHub (OIDC) pelo **módulo `crypto` do Node**
+    (`crypto.verify` com a chave pública do GitHub em JWK), além do `DEPLOY_TOKEN`. O Code node do n8n só libera o
+    `require('crypto')` com a variável **`NODE_FUNCTION_ALLOW_BUILTIN=crypto`** no serviço do n8n;
+  - **a variável vai no próprio Compose do n8n** (o `docker-compose.yml` do serviço, em `environment:`): no Toada, a
+    aba Environment do Dokploy não chegava ao container num serviço Compose, e é a explicação provável de a variável
+    posta em 17/10/2026 não ter funcionado (DEC-108). Se o serviço for uma Aplicação, vale a aba Environment. O passo a
+    passo, e como saber que funcionou, estão no PR e em `docs/mapa/sistema.md`;
+  - a variável vale para todos os workflows do n8n, mas só o "Conferir origem" do 00 usa o `crypto` (o `verificar.mjs`
+    acusa qualquer outro `require`);
+  - **reserva:** sem a variável, o 00 tenta o Web Crypto (`globalThis.crypto.subtle`); sem os dois, não trava a
+    publicação: vale só o token, e o aviso interno sai uma vez por dia ("falta o crypto no n8n");
+  - o `verificar.mjs` só aceita o `require('crypto')` no "Conferir origem" do 00 (nenhum outro nó usa `require`); o
+    simulador libera o `crypto` como o n8n com a variável (`SIMULAR_SO_WEBCRYPTO=1` e `SIMULAR_SEM_CRYPTO=1` testam as
+    reservas); o `testar_assinaturas.mjs` roda o nó nos três jeitos com assinaturas de verdade.
+- **Por quê:** decisão do Jean; o Toada mostrou que a variável no Compose resolve. Sem ela, os SQL entram só com o token.
+- **Descartado:** exigir a prova sem a reserva (um n8n sem a variável pararia todas as publicações).
+- **Situação:** vigente. Substitui em parte a DEC-108 (o `require` no 00).
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 01/12/2026; `toada-sistema#94`.
+- **Mapa:** [sistema](mapa/sistema.md)
+
+### DEC-229
+**O formulário da AVX sai do RXSync**
+- **Data:** 01/12/2026.
+- **Decisão** (o Jean, 01/12/2026; ADR 0011 do `saas-standards`, projetos independentes):
+  - o formulário de contato do site da AVX já fala com o n8n da própria AVX (`avxautomacao#9` e
+    `avxautomacao-sistema#15`, mergeados; o teste chegou ao e-mail de contato da AVX). Saem do RXSync, sem apagar dado:
+    - do workflow 41: o webhook `/formulario-avx` e os 5 nós da cadeia dele ("Montar contato AVX", "Qual resposta?",
+      "Notificar (contato AVX)", "Responder (contato AVX)" e "Recusar (contato AVX)"); o 41 fica com 22 nós;
+    - do workflow 02: a categoria `avx` (um aviso com ela, agora, vai para Sistema, como qualquer categoria desconhecida);
+    - os 5 cenários da AVX, e a regra do `verificar.mjs` se inverte: nenhum workflow recebe o formulário da AVX nem manda
+      aviso na categoria `avx`;
+  - **num PR à parte, que apaga dado em produção** (com o ok do Jean e o snapshot do dia): os avisos da AVX guardados na
+    Central (`central_avisos`, categoria `avx`, com nome, e-mail e telefone de quem escreveu) e o assunto AVX da Central
+    (a `rx_central_extra`, as preferências de notificação e o site);
+  - a linha "Recurso compartilhado" do bloco do `saas-standards` (que ainda cita o formulário da AVX no workflow 41) muda
+    no próprio `saas-standards` (ADR 0011, item 4); aqui o bloco não se edita à mão.
+- **Por quê:** decisão do Jean: nada de ligação entre projetos (ADR 0011).
+- **Descartado:** manter o 41 recebendo a AVX como reserva.
+- **Situação:** vigente. Substitui a DEC-128.
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 01/12/2026 (ADR 0011).
+- **Mapa:** [site](mapa/site.md), [sistema](mapa/sistema.md)

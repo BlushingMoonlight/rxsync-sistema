@@ -77,6 +77,8 @@ modelo de PR). DEC-192.
 - DEC-224: a prospecção saiu (#295): os workflows 50 a 54 (ficam 27), o sql/109 (as funções da Central sem ela; o preço do token da OpenAI em 2 chaves da `central_config`) e o sql/112 (as 27 tabelas `prosp_*`, as funções e as origens do cadastro saíram, sem guardar os dados); Política v26 no site; a publicação arquiva no n8n o workflow que saiu da pasta. Concluída com o sql/112.
 - DEC-226: o Pix combinado fora do Asaas marcado e desmarcado pela Central (ficha › Cobrança, nível 3, sql/111).
 - DEC-227: a Dra. Regina (CLI-904) fica: sem cobrança em 15/12/2026, a próxima em 15/01/2027, sem cancelamento (sql/113). O bloco do `saas-standards` passou à v7 (ADR 0012).
+- DEC-228: a prova do GitHub no 00 pelo crypto do Node (`NODE_FUNCTION_ALLOW_BUILTIN=crypto` no Compose do n8n), com o Web Crypto e o token de reserva.
+- DEC-229: o formulário da AVX saiu do RXSync (nada no 41 nem no 02); os avisos dela na Central saem num PR à parte, com o ok do Jean.
 - Fila do Claude: a etapa 6 do plano (#94), a 7, o levantamento da #265, os rótulos do mapa; a #223 depois da #220.
 - Tarefas do Jean (#167): a parte P da #168 (#220), os passos 1 a 5 do Asaas (#66), ligar a `termos_v9` e mandar o e-mail de 30 dias, os testes da #168 e a lista da camada 6.
 - A fonte de verdade é a #89 (índice) e a #167 (tarefas do Jean); se este trecho divergir delas, valem elas.
