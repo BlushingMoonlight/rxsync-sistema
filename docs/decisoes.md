@@ -258,8 +258,8 @@ correspondente.
 | [DEC-218](#dec-218) | Política e Termos: a seção 3.1 da Política sem o "Sugerir melhorias" e o Anexo I, 3.1, dos Termos sem a "isenção da Taxa de Implantação", acertados na próxima versão de cada um | vigente (aplicada pela DEC-219) | — |
 | [DEC-219](#dec-219) | Os Termos v9 e a Política v24 (aplicam a DEC-195, a DEC-216, a DEC-218 e o J-50; fecham a #257), a chave `termos_v9` e as versões novas aceitas no painel enquanto a chave não é ligada (`sql/105`) | vigente | — |
 | [DEC-220](#dec-220) | "Números que ela não responde" com até 3000 letras (antes, 300), no painel, na Central (`sql/106`) e nos workflows 13, 22 e 24 | vigente | — |
-| [DEC-222](#dec-222) | O repositório adota o `saas-standards` (bloco v6 no `CLAUDE.md`, `.gitignore` do modelo); o Merge passa a ser do orquestrador, com a CI verde; PR que apaga dado em produção, só com o ok do Jean | vigente | — |
 | [DEC-221](#dec-221) | O projeto do Dr. André sai por inteiro (`demo/drandrepontes/`, workflow 42, tabelas e funções `demo_*`, Política v25; o repositório `rxsync-enterprise-evoluir` é apagado); o plano Enterprise e a API ficam | vigente | — |
+| [DEC-222](#dec-222) | O repositório adota o `saas-standards` (bloco v6 no `CLAUDE.md`, `.gitignore` do modelo); o Merge passa a ser do orquestrador, com a CI verde; PR que apaga dado em produção, só com o ok do Jean | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos

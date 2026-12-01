@@ -15,6 +15,8 @@ Este repositório segue os padrões de `saas-standards` (fonte única da verdade
 
 ## Específico deste SaaS (RXSync, sistema)
 
+O que vem abaixo vale só para este repositório e segue o bloco acima.
+
 ## Método de produto (obrigatório)
 
 Antes de qualquer mudança de interface (tela, botão, texto que a pessoa lê, e-mail) ou de função nova, leia o

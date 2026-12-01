@@ -93,7 +93,9 @@ O `rxsync-enterprise-evoluir`, do projeto do Dr. André, foi apagado em 30/11/20
   instância, guardado no banco (`prosp_numeros_segredos`). A busca no Google Maps (workflow 50) usa a credencial "SerpAPI
   account" que já existe no n8n (fornecedor novo, no exterior: entra na Política v10 e na #104). Nenhuma credencial nova.
 - **Plano do GitHub: gratuito.** Num repositório privado, isso quer dizer que não há proteção da `main` nem busca
-  automática de segredos. As regras do `CLAUDE.md` (bloco do `saas-standards`: tudo por PR com revisor independente, Merge do orquestrador só com a CI verde, e PR que apaga dado em produção só com o ok do Jean; DEC-222) fazem esse papel.
+  automática de segredos. As regras do `CLAUDE.md` (bloco do
+  `saas-standards`: tudo por PR com revisor independente, Merge do orquestrador só com a CI verde, e PR que apaga dado
+  em produção só com o ok do Jean; DEC-222) fazem esse papel.
 
 ## `rxsync` (site, público)
 
