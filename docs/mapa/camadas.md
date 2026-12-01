@@ -6,18 +6,18 @@ nada. Os prompts do pente fino de cada camada estão em [`docs/pente-fino/`](../
 
 **Conferido em 02/11/2026 e recontado em 18/11/2026** (retomada do pente fino, depois do `sql/102`, da DEC-214 e do
 fim do workflow 43) com o banco-modelo dos cenários (`node scripts/rodar_cenarios.mjs --modelo`), a pasta
-`n8n/`, os arquivos do `rxsync` e os scripts daqui. **Fora do escopo** (o projeto do Dr. André, que saiu em 30/11/2026
+`n8n/`, os arquivos do `rxsync` e os scripts daqui (os SQL e os cenários, recontados em 30/11/2026). **Fora do escopo** (o projeto do Dr. André, que saiu em 30/11/2026
 pela DEC-221, #267): o workflow 42, as 5 tabelas `demo_*`, as 8 funções `demo_*` (no `sql/107`) e a pasta `demo/drandrepontes/` do site.
 
 ## Resumo
 
 | # | Camada | O que entra | Totais | Teste automático |
 | --- | --- | --- | --- | --- |
-| 1 | n8n | os workflows inteiros: lógica, nós, ligações, credenciais pelo nome, tratamento de erro, horários | 32 workflows, 1113 nós | 865 cenários do simulador (todos os workflows têm ao menos 1) |
-| 2 | Banco (Postgres) | os SQL, tabelas, funções, gatilhos e prazos de limpeza | 106 SQL + 11 do histórico + 1 de instalação; 103 tabelas; 433 funções; 14 gatilhos; 26 prazos | 21 testes de SQL, a reaplicação do último SQL e o `verificar.mjs` |
+| 1 | n8n | os workflows inteiros: lógica, nós, ligações, credenciais pelo nome, tratamento de erro, horários | 32 workflows, 1113 nós | 866 cenários do simulador (todos os workflows têm ao menos 1) |
+| 2 | Banco (Postgres) | os SQL, tabelas, funções, gatilhos e prazos de limpeza | 107 SQL + 11 do histórico + 1 de instalação; 103 tabelas; 433 funções; 14 gatilhos; 26 prazos | 21 testes de SQL, a reaplicação do último SQL e o `verificar.mjs` |
 | 3 | Interface | site público, painel da clínica e Central | 25 páginas + 6 guias montados; 45 telas do painel (43 rotas, a entrada e o chat); 17 telas da Central (as 5 páginas da demonstração por link saíram na DEC-214) | 60 scripts do `rxsync` (testes de tela, CSP e o `verificar_site.mjs`) |
 | 4 | Textos que saem para as pessoas | e-mails, mensagens do WhatsApp ao paciente e à clínica, avisos internos e notificações, os prompts que geram texto | 26 nós de e-mail em 13 workflows + 12 SQL com a moldura; 31 nós de mensagem no WhatsApp (24 pelo Chatwoot, 7 pela Evolution); 85 chamadas de aviso interno; 5 prompts de IA | os cenários conferem trechos; 2 testes de e-mail; o `verificar.mjs` (moldura, destino, caminhos, frases do CFM) |
-| 5 | GitHub e automações | Actions, scripts, verificadores, simulador, modelos | 6 Actions (5 aqui, 1 no site com 3 trabalhos); 20 scripts aqui e 60 no site; 865 cenários e 42 SQL de cenário; 2 modelos de PR e 1 de Issue | `testar_publicacao`, `testar_assinaturas`, `vapid_teste`, `trava_email_teste` |
+| 5 | GitHub e automações | Actions, scripts, verificadores, simulador, modelos | 6 Actions (5 aqui, 1 no site com 3 trabalhos); 20 scripts aqui e 60 no site; 866 cenários e 42 SQL de cenário; 2 modelos de PR e 1 de Issue | `testar_publicacao`, `testar_assinaturas`, `vapid_teste`, `trava_email_teste` |
 | 6 | Serviços de fora e configurações | Evolution, Chatwoot, Asaas (RXSync e o das clínicas), Resend, OpenAI, SerpAPI, Reservio, Google, BrasilAPI, GitHub, servidor (Hostinger e Dokploy), domínio e DNS | 14 serviços; 9 credenciais do n8n pelo nome; os lugares fora do código que guardam o endereço do n8n | nenhum (o simulador finge os serviços); o resto é a lista de conferência do Jean |
 | 7 | Documentos | Termos, Política, mapa, decisões, catálogo, LGPD, inventário e os CLAUDE.md | 9 versões dos Termos; a Política (v25); 17 páginas do mapa; 217 decisões; 9 documentos da LGPD; 4 do front; 21 auditorias | o `verificar.mjs` e o `verificar_site.mjs` conferem caminhos, nomes, versões e números de achado; o resto é leitura |
 | 8 | Limpeza e organização | atravessa as outras: remove o que não tem uso (com prova) e arruma só a superfície (documentos, índices, README, CLAUDE.md, Issues e etiquetas) | nenhuma peça nova; os candidatos estão abaixo e na seção "Peças mortas ou sem uso" do [pacotes.md](pacotes.md) | os testes de todas as camadas, rodados antes e depois de cada remoção |
