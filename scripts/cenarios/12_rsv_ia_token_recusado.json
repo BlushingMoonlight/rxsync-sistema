@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 12, assistente (R-08): o Reservio recusou o token: a integração pausa (status token_recusado, o painel avisa), o Telegram é avisado uma vez, e a assistente não marca: passa para a equipe. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "_sobre": "Workflow 12, assistente (R-08): o Reservio recusou o token: a integração pausa (status token_recusado, o painel avisa), sai o aviso interno uma vez, e a assistente não marca: passa para a equipe. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
   "inicio": "Webhook (assistente)",
   "itens": [
     {

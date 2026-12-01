@@ -32,8 +32,9 @@ ok(r.status === 0, 'com o e-mail de cadastro, o sql/083 aplica' + (r.status ? ':
 ok(existe(), 'e as funções dele ficam no banco');
 ok(psql(BANCO, '-c', `SELECT rx_central_totp_ativo()::text || '|' || (SELECT totp_segredo FROM central_acesso WHERE id = 1)`).stdout.trim() === 'false|', 'o app autenticador sai (desligado e sem segredo)');
 const pr = psql(BANCO, '-c', `UPDATE central_acesso SET senha_hash = crypt('senha-de-teste-123', gen_salt('bf', 4)) WHERE id = 1`, '-c', `SELECT rx_central_preparar('entrar', '', '{"email": "jean@rxsync.com.br", "senha": "senha-de-teste-123"}', '1.2.3.4', 'iPad')::text`).stdout;
-let ce = {}; try { ce = JSON.parse(pr.trim()).codigo_email || {}; } catch {}
-ok(ce.para === 'jean@rxsync.com.br' && /\d{6}/.test(ce.assunto || '') && !/codigo_telegram/.test(pr), 'entrar: o código vai para o e-mail de cadastro, não para o Telegram');
+let ce = {}, resto = {}; try { ({ codigo_email: ce = {}, ...resto } = JSON.parse(pr.trim())); } catch {}
+const cod = ((ce.assunto || '').match(/\d{6}/) || [])[0];
+ok(ce.para === 'jean@rxsync.com.br' && !!cod && !String(resto.aviso_equipe || '').includes(cod), 'entrar: o código vai só para o e-mail de cadastro, nunca no aviso interno');
 
 psql('postgres', '-c', `DROP DATABASE IF EXISTS ${BANCO} WITH (FORCE)`);
 console.log(falhas ? `${falhas} falha(s).` : 'Tudo certo: a trava do e-mail segura o sql/083, e o código vai para o e-mail de cadastro.');

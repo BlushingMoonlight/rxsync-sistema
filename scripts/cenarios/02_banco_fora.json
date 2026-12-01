@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 02 (DEC-055): aviso do 12 com nome de paciente e o banco fora. Esperado: Telegram (Bot Alertas) sai; Resumir aviso e Gravar aviso vêm depois; Gravar falha e a execução termina normalmente. Desde o PR 8 da #225 (DEC-184): sem Telegram.",
+  "_sobre": "Workflow 02 (DEC-055): aviso do 12 com nome de paciente e o banco fora. Esperado: Resumir aviso e Gravar aviso vêm primeiro; Gravar falha, segue (procura os aparelhos para a notificação) e a execução termina normalmente (DEC-184).",
   "inicio": "Receber aviso",
   "itens": [
     {

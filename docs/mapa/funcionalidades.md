@@ -20,7 +20,7 @@ comparado com os Termos v6, a Política, o site, o mapa e as Issues.
   C6), o Resend em observar (C-14, C1), as credenciais (7.28, 9.07, C3), as provas da #101 (A2, A7, 9.15) e o jurídico sem
   advogado (`docs/lgpd/`).
 - **Auditoria de fluxo e design (01/11/2026; as correções no `rxsync` e aqui, DEC-187):** os itens do plano da #225 que faltavam (2.19 a 2.21, 3.66 a 3.68, 6.68), o
-  Telegram que saiu (1.02, 1.05, 6.02, 6.06, 7.02, 7.03, 9.07) e os números repetidos 6.55 e 6.56 (os novos viraram 6.66 e
+  mensageiro antigo que saiu (1.02, 1.05, 6.02, 6.06, 7.02, 7.03, 9.07) e os números repetidos 6.55 e 6.56 (os novos viraram 6.66 e
   6.67); ver [`docs/auditorias/2026-11-01-fluxo-e-design.md`](../auditorias/2026-11-01-fluxo-e-design.md).
 - **As demonstrações por link saíram (13/11/2026, DEC-214, #266):** 1.14 a 1.16, 6.49, 6.50, C-32 e C8 ficam riscadas,
   sem reaproveitar o número; o formulário "Pedir demonstração" (1.05) continua.
@@ -50,10 +50,10 @@ Essencial (DEC-102).
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
 | 1.01 | Página inicial | Na ordem da P7 (26/10/2026): topo com uma chamada só ("Testar 7 dias grátis, sem cartão") e o link para pedir uma demonstração, faixa de confiança (24 h, passagem para a equipe, LGPD, só o administrativo), teste da assistente, calculadora com os números do problema, como funciona, o que ela faz, o painel da clínica (`#gestao`: o print da tela Resultados e "Ver o painel por dentro", DEC-201), segurança, planos, dúvidas, contato (desde a DEC-198, de 03/11/2026, sem "Sua equipe no controle" e com 15 Dúvidas, 19 desde a DEC-210, com a aba "A RXSync"; relatório em `docs/auditorias/2026-10-26-landing-page.md`); desde 31/10/2026 (DEC-174), a conversa ilustrativa também no celular, sem barra fixa, topo com movimento leve e o botão do chat igual ao do Chatwoot; desde 04/11/2026 (DEC-202), a conversa do topo e o print do painel numa moldura de celular (a conversa inteira no celular), o "R$" com espaço fixo e a Implantação e o rodapé dos planos mais curtos | `index.html` | visitante | — | ✅ | DEC-111, DEC-117, DEC-174, DEC-175 · #149, #225 |
-| 1.02 | Teste a assistente agora (mini teste) | Conversa de até 5 mensagens (e até 8 chamadas à IA) com uma assistente de exemplo, que marca numa agenda de mentira guardada só no servidor (o site mostra só a conversa, DEC-204); Central › Avisos (Vendas) recebe só a especialidade (o Telegram saiu, DEC-184) | `index.html` › 40 `/mini-teste-iniciar`, `/mini-teste-mensagem` · `mini_teste` | visitante | — | ✅ | DEC-042, DEC-134, DEC-135, DEC-204 |
+| 1.02 | Teste a assistente agora (mini teste) | Conversa de até 5 mensagens (e até 8 chamadas à IA) com uma assistente de exemplo, que marca numa agenda de mentira guardada só no servidor (o site mostra só a conversa, DEC-204); Central › Avisos (Vendas) recebe só a especialidade (DEC-184) | `index.html` › 40 `/mini-teste-iniciar`, `/mini-teste-mensagem` · `mini_teste` | visitante | — | ✅ | DEC-042, DEC-134, DEC-135, DEC-204 |
 | 1.03 | Calculadora "Faça a conta" | Estima as consultas perdidas por mensagem sem resposta; tudo no navegador; logo depois do problema desde 26/10/2026 | `index.html#calculadora` | visitante | — | ✅ | DEC-111 |
 | 1.04 | Cartões dos planos e preços | Mostram Essencial, Gestão ("Recomendado"; primeiro no celular) e Enterprise (sob consulta) com os preços oficiais, mensal ou anual ("até 2 meses grátis"); abaixo, a comparação de 8 linhas, a lista completa de cada plano em "Ver tudo o que inclui" e a caixa "O que a implantação de R$ 999 inclui" (o que inclui e quando é cobrada, DEC-164, `rxsync` #87) | `index.html#planos`; `scripts/precos_oficiais.json` (o `verificar_site.mjs` confere) | visitante | todos | ✅ | DEC-048, DEC-117 |
-| 1.05 | Pedido de demonstração (formulário) | Guarda o pedido 180 dias; Central › Avisos (Vendas) recebe só "veja na Central" (o Telegram saiu, DEC-184) | `index.html#contato` › 41 `/formulario-site` · `pedidos_demonstracao` | visitante | — | ✅ (aviso só dentro do limite) | DEC-061, DEC-135 |
+| 1.05 | Pedido de demonstração (formulário) | Guarda o pedido 180 dias; Central › Avisos (Vendas) recebe só "veja na Central" (DEC-184) | `index.html#contato` › 41 `/formulario-site` · `pedidos_demonstracao` | visitante | — | ✅ (aviso só dentro do limite) | DEC-061, DEC-135 |
 | 1.06 | Dúvidas | Perguntas frequentes, estáticas (com "O que é a Implantação completa?", DEC-182; antes, "Por que existe a implantação de R$ 999?", DEC-164) | `index.html#duvidas` | visitante | — | ✅ | DEC-117, DEC-182 |
 | 1.07 | Depoimentos | Seção pronta, escondida até haver depoimento real com autorização | `index.html#depoimentos` (`hidden`) | — | — | 🟡 (escondida de propósito) | DEC-111 |
 | 1.08 | Aviso de cookies | Google Analytics só depois de "Aceitar"; "Preferências de cookies" no rodapé das 5 páginas com Google Analytics (inicial, painel, anúncio, contratar e onboarding; o `verificar_site.mjs` exige, DEC-200) | `assets/consentimento.js` · `localStorage` `rx_cookies` | visitante | — | ✅ | DEC-112 |
@@ -273,12 +273,12 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
-| 6.01 | Entrar: e-mail + senha + código no e-mail de cadastro | Código de 6 dígitos mandado só ao e-mail de cadastro da Central (nó "Mandar código por e-mail"); sem app autenticador e sem Telegram | 04 `entrar`, `entrar_codigo` · `rx_central_preparar`, `rx_central_codigo_email`, `rx_central_codigo_conferir` (`sql/083`) | Jean | — | ✅ | DEC-186 |
-| 6.02 | Criar senha / Esqueci a senha | O código de 6 dígitos no e-mail de cadastro da Central como fator único, com limites (era o Telegram até o `sql/083`) | 04 `senha_pedir`, `senha_nova` | Jean | — | ✅ | DEC-186 · central.md ponto 8 |
+| 6.01 | Entrar: e-mail + senha + código no e-mail de cadastro | Código de 6 dígitos mandado só ao e-mail de cadastro da Central (nó "Mandar código por e-mail"); sem app autenticador | 04 `entrar`, `entrar_codigo` · `rx_central_preparar`, `rx_central_codigo_email`, `rx_central_codigo_conferir` (`sql/083`) | Jean | — | ✅ | DEC-186 |
+| 6.02 | Criar senha / Esqueci a senha | O código de 6 dígitos no e-mail de cadastro da Central como fator único, com limites (desde o `sql/083`) | 04 `senha_pedir`, `senha_nova` | Jean | — | ✅ | DEC-186 · central.md ponto 8 |
 | 6.03 | Lembrar este aparelho | Sem perguntar; gira a cada uso; 30/90 dias | 04 `retomar`, `lembranca_usada` · `central_lembrancas` | Jean | — | ✅ | DEC-109 · central.md 1 e 17 |
 | 6.04 | Senha de novo no nível 3 | Depois de 12 horas | 04 `senha_reconfirmar` | Jean | — | ✅ | DEC-095 |
 | 6.05 | Bloqueio por tentativas | 5 por IP, 20 no total | `rx_central_errou` | — | — | ✅ | DEC-058 |
-| 6.06 | Aviso de toda entrada | Central › Avisos, assunto Entradas (era o Telegram) | 04 | Jean | — | ✅ | DEC-059, DEC-184 |
+| 6.06 | Aviso de toda entrada | Central › Avisos, assunto Entradas (DEC-184) | 04 | Jean | — | ✅ | DEC-059, DEC-184 |
 | 6.07 | Aparelhos e sessões | Listar, encerrar, esquecer, sair de todos | `sessoes`, `encerrar_sessao`, `aparelho_esquecer`, `sair_todos` | Jean | — | ✅ | DEC-109 |
 | 6.08 | Desbloqueio de emergência | Só SQL num PR (`rx_central_reiniciar`) | SQL | Jean | — | 🧩 (de propósito) | DEC-062 |
 
@@ -393,8 +393,8 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
 | 7.01 | 00 Aplicar SQL | Roda cada `sql/` novo, com o token e a prova OIDC do GitHub | `/aplicar-sql` · `rx_aplicar_sql` | Action | — | ✅ | DEC-106, DEC-108 · #94, #144 |
-| 7.02 | 01 Alerta de erro | Falha em qualquer workflow → Central (`central_falhas`) e, pelo 02, Avisos e o e-mail dos urgentes (o Telegram saiu no PR 8 da #225, DEC-184): workflow, nó e o tipo do erro; a mensagem só no "Parar com erro", mascarada (PR B da #191) | gatilho de erro | rotina | — | ✅ | DEC-056 · #179 |
-| 7.03 | 02 Avisos (até 01/11/2026, "Notificações no Telegram"; DEC-187) | Grava o aviso com o texto em Central › Avisos (90 dias), manda as notificações e o e-mail dos urgentes; os bots do Telegram saíram no PR 8 da #225 (o nome mudou em 01/11/2026, sem mudar o id nem os endereços) | `/notificar`, `/notificar-github` | workflows, Action | — | ✅ | DEC-055, DEC-128 · #94, #179 |
+| 7.02 | 01 Alerta de erro | Falha em qualquer workflow → Central (`central_falhas`) e, pelo 02, Avisos e o e-mail dos urgentes (DEC-184): workflow, nó e o tipo do erro; a mensagem só no "Parar com erro", mascarada (PR B da #191) | gatilho de erro | rotina | — | ✅ | DEC-056 · #179 |
+| 7.03 | 02 Avisos (o nome mudou em 01/11/2026, DEC-187) | Grava o aviso com o texto em Central › Avisos (90 dias), manda as notificações e o e-mail dos urgentes; desde o PR 8 da #225, todo aviso interno fica aqui (o nome mudou em 01/11/2026, sem mudar o id nem os endereços) | `/notificar`, `/notificar-github` | workflows, Action | — | ✅ | DEC-055, DEC-128 · #94, #179 |
 | 7.04 | 03 Limpeza | Prazos de guarda todo dia às 3h13 (com o mini teste, desde o `sql/062`, e os dados pessoais do cadastro 5 anos depois do fim, desde o `sql/065`, DEC-168) | relógio · `rx_limpeza_prazos`, `rx_central_limpar`, `rx_painel_limpar` | rotina | — | ✅ (etapa que falha avisa em Alertas) | DEC-051, DEC-134 |
 | 7.05 | 04, 05 e 06 Central | Seção 6 | — | — | — | ✅ | — |
 | 7.06 | 10 a 14 Atendimento | Seção 4 e 5 | — | — | — | ✅ | — |
@@ -464,8 +464,8 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 | 9.03 | Chatwoot | Caixas, conversas, notas, relatórios, widget do site | 03 (chat do site e contatos antigos), 10, 11, 13, 14, 23, 24, 25, 28, 31 | "Chatwoot - Bot", "Chatwoot - Admin", `chatwoot_token` no banco; webhook assinado | ✅ | DEC-019, DEC-046, DEC-119 · #94 |
 | 9.04 | Evolution API | Instâncias, QR, estado, avisos pelo WhatsApp da clínica | 05, 10, 12, 13, 23, 25, 31 | chave geral "Evolution API" (também senha do `/notificar`) | ✅ | #94 |
 | 9.05 | OpenAI | IA dos pacientes, assistente de gestão, IA da Central, Whisper, documentos, mini teste | 06, 10, 13, 40 | "OpenAI account" (uma chave para tudo) | ✅ | DEC-075 · #161 (W-01: chave separada para o site?) |
-| 9.06 | Resend | E-mails (comprovante, links, avisos, códigos do painel; no visual da P12 desde a entrega 5, DEC-156: 600 px, Arial, o logo `assets/email/rxsync-email.png`, botão em tabela, `sql/064` para os do banco; o endereço do painel é `rxsync.com.br/painel/` desde o `sql/065`, S14) e e-mail recebido (lido no Resend; o Telegram recebe só "Chegou e-mail de alguém @dominio", DEC-154) | 20 a 25, 29, 30, 31, 04, 01; webhook `/email-recebido` | credencial "Resend"; o webhook confere a assinatura svix no banco (DEC-138; recusa depois do J-40) | ✅ / 🟡 | #167 (J-40) |
-| 9.07 | Telegram | ~~Avisos internos por categoria e o código da Central~~: saiu no PR 8 da #225 (DEC-184); o Jean apaga as credenciais e os robôs (M5) | — | — | ❌ (saiu) | DEC-184, DEC-186 |
+| 9.06 | Resend | E-mails (comprovante, links, avisos, códigos do painel; no visual da P12 desde a entrega 5, DEC-156: 600 px, Arial, o logo `assets/email/rxsync-email.png`, botão em tabela, `sql/064` para os do banco; o endereço do painel é `rxsync.com.br/painel/` desde o `sql/065`, S14) e e-mail recebido (lido no Resend; o aviso interno leva só "Chegou e-mail de alguém @dominio", DEC-154) | 20 a 25, 29, 30, 31, 04, 01; webhook `/email-recebido` | credencial "Resend"; o webhook confere a assinatura svix no banco (DEC-138; recusa depois do J-40) | ✅ / 🟡 | #167 (J-40) |
+| 9.07 | Mensageiro antigo dos avisos | ~~Avisos internos por categoria e o código da Central~~: saiu no PR 8 da #225 (DEC-184); o Jean apaga as credenciais e os robôs (M5) | — | — | ❌ (saiu) | DEC-184, DEC-186 |
 | 9.08 | Reservio | Agenda externa | 12 | token da clínica cifrado no banco | 🔘 | DEC-100, DEC-116 · #94 |
 | 9.09 | Google (Analytics) | Medição do site | site | — (com aceite) | ✅ | DEC-112 |
 | 9.10 | ~~Google Maps (busca)~~ | Saiu (DEC-224); o Jean apaga a credencial no n8n | — | — | — | DEC-224 |
@@ -547,10 +547,10 @@ flowchart LR
 | C-30 | 12 | Reservio | API | token cifrado no banco | 🟥 nome, telefone, horário | integração "erro" + Alertas |
 | C-31 | `conta-excluir.html` | 29 | `/painel-entrada` | link de 24 h (só o SHA-256 no banco) | 🟨 IP, navegador | conta como tentativa errada |
 | C-32 | ~~Médico convidado~~ | ~~43~~ | ~~`/demonstracao`~~ | saiu com a demonstração por link (DEC-214) | — | — |
-| C-33 | 41, 20… | 02 | `/notificar` | headerAuth (chave da Evolution, #94) | 🟧 clínica (sem paciente nem mini teste desde o `sql/059`, DEC-134) | se o 02 falhar, o 01 avisa por e-mail (DEC-184; antes, o bot reserva do Telegram) |
+| C-33 | 41, 20… | 02 | `/notificar` | headerAuth (chave da Evolution, #94) | 🟧 clínica (sem paciente nem mini teste desde o `sql/059`, DEC-134) | se o 02 falhar, o 01 avisa por e-mail (DEC-184) |
 | C-34 | Qualquer falha | 01 | gatilho de erro | n8n | ⬜ workflow, nó e o tipo do erro (a mensagem só do "Parar com erro", com e-mails e números mascarados) | `central_falhas` e o aviso pelo 02; a falha do próprio 02, por e-mail (DEC-184) |
 | C-35 | Central | 04 | `/central` | sessão `x-rxsync-sessao` (senha + código ou aparelho lembrado) + nível no banco | 🟧 dados de clientes; 🟨 IP | "o banco não respondeu" + Central › Avisos |
-| C-36 | ~~04~~ | ~~Telegram~~ | — | — | — | saiu no PR 8 da #225: o código vai ao e-mail de cadastro (DEC-186) e o aviso de entrada vai a Avisos (DEC-184) |
+| C-36 | ~~04~~ | ~~mensageiro antigo~~ | — | — | — | saiu no PR 8 da #225: o código vai ao e-mail de cadastro (DEC-186) e o aviso de entrada vai a Avisos (DEC-184) |
 | C-37 | 04 | 06 e 31 | executar workflow | `callerPolicy` do mesmo dono (`workflowsFromSameOwner`) | ⬜ só o número do pedido (06) ou da clínica (31) | a tela mostra o erro |
 | C-38 | 04 | Resend | API | "Resend" | 🟧 e-mail à clínica | Central › Avisos + "o e-mail não saiu" |
 | C-39 | 06 | OpenAI | API | "OpenAI account" | 🟧 o que a Central leu, mascarado (sem e-mail nem números longos, DEC-145) | a pergunta termina com erro; o aviso leva só o tipo |
@@ -596,7 +596,7 @@ Comparei o catálogo com os Termos v6, a Política v18, o site, o mapa e as Issu
 | # | O quê | Onde | O que falta | Issue | Prioridade |
 |---|---|---|---|---|---|
 | B1 | ~~Política v17 cita o "Quero conversar"~~ | Política, seções 3, 3.2 e 8 | saiu na v18 (`rxsync` #76) | **N-13** (#158) | feito |
-| B2 | ~~Dados do paciente no Telegram (12) e do mini teste (40)~~ | 12, 40 | tirados (PR 1 de 22/10, DEC-134) | #158 (S-01, W-02) | feito |
+| B2 | ~~Dados do paciente no aviso interno (12) e do mini teste (40)~~ | 12, 40 | tirados (PR 1 de 22/10, DEC-134) | #158 (S-01, W-02) | feito |
 | B3 | Suboperadores fora da lista: BrasilAPI, sslip.io, SerpAPI (no Anexo II; saiu com a prospecção, DEC-224), Reservio | Termos Anexo II 9; Política 6 | listados na Política v18 (`rxsync` #76); o Anexo II dos Termos fica para a v7 | #104 (fechada) | P4 |
 | B4 | ~~`pacientes_exclusoes` sem prazo~~ | banco | 5 anos depois do fim do contrato (PR 1 de 22/10, DEC-134); a v18 diz | #158 (S-07) | feito no sistema |
 | B5 | ~~Datalog do Dr. André sem prazo~~ | 42, `demo_*` | prazo de 90 dias e IP resumido (PR 1 de 22/10, DEC-134); aviso na demo e Política v18 (`rxsync` #76) | #99 | feito |
@@ -639,7 +639,7 @@ Comparei o catálogo com os Termos v6, a Política v18, o site, o mapa e as Issu
 | # | O quê | Issue | Prioridade |
 |---|---|---|---|
 | E1 | Asaas no sandbox (a chave `asaas_ambiente` e a credencial; o endereço já vem do banco desde o PR B da #191) | #66 | P1 |
-| E2 | ~~Os bots do Telegram em Markdown sem escape derrubam o aviso~~ | #179 (fechada) | feito |
+| E2 | ~~Os avisos internos em Markdown sem escape caem~~ | #179 (fechada) | feito |
 | E3 | Regras em dois lugares (validação 24 × `rx_central_validar`, feriado, Dinheiro × 31, adaptador do Reservio ×2) | #82 | P4 |
 | E4 | (histórico) O índice da #89 dizia que o pacote 4a usa o `sql/055`; o 055, o 056 e o 057 já foram usados (DEC-124, DEC-125). O próximo livre é o **058** | **N-17** (#89) | P4 (documento) |
 | E5 | (histórico) O README do mapa dizia 30 workflows, 90 tabelas e 279 funções | corrigido no PR de 22/10 | — |
@@ -670,7 +670,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-145](../decisoes.md#dec-145) · IA da Central: o banco conduz a conversa e roda as ferramentas, filtro do "nunca" na leitura e na proposta, nada muda sem o Confirmar
 - [DEC-146](../decisoes.md#dec-146) · Análise › Métricas: as 8 métricas, o MRR com o anual à vista dividido por 12 e o "Custo de IA" (desde a DEC-224, só o do assistente da Central)
 - [DEC-147](../decisoes.md#dec-147) · Ficha da clínica: a pausa feita pelo painel e os envios das conversas
-- [DEC-154](../decisoes.md#dec-154) · E-mail recebido: o Telegram leva só o aviso e o domínio do remetente; o e-mail se lê no Resend (substituída por DEC-184)
+- [DEC-154](../decisoes.md#dec-154) · E-mail recebido: o aviso interno leva só o aviso e o domínio do remetente; o e-mail se lê no Resend (substituída por DEC-184)
 - [DEC-150](../decisoes.md#dec-150) · Termos v7 no banco antes do site: a chave `termos_v7` (nível 3, data gravada uma vez) e as duas regras (contrato novo × quem já é cliente)
 - [DEC-151](../decisoes.md#dec-151) · Política v19 e Termos v7: sem promessa de backup diário nem de atualização periódica
 - [DEC-152](../decisoes.md#dec-152) · CSP em todas as páginas do site; estilos livres só no chat e nos Termos v1 a v6; a demonstração do Dr. André fica de fora
@@ -680,7 +680,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-158](../decisoes.md#dec-158) · Backup do banco: manual, feito pelo Jean
 - [DEC-159](../decisoes.md#dec-159) · Link antigo do painel (`?t=`): excluído de vez num PR, sem desligar a chave antes
 - [DEC-160](../decisoes.md#dec-160) · Resend: a recusa do `/email-recebido` foi abandonada; o 41 fica em `observar`
-- [DEC-161](../decisoes.md#dec-161) · Credenciais (#94): chave da cifra no banco, `DEPLOY_TOKEN` como está, Telegram num bot; a seção 4 fica para depois
+- [DEC-161](../decisoes.md#dec-161) · Credenciais (#94): chave da cifra no banco, `DEPLOY_TOKEN` como está; a seção 4 fica para depois
 - [DEC-164](../decisoes.md#dec-164) · Taxa de implantação de R$ 999 mantida e explicada no site
 - [DEC-165](../decisoes.md#dec-165) · Plano Gestão: o selo continua "Recomendado"
 - [DEC-172](../decisoes.md#dec-172) · Guias do site: um PR por guia, fonte em Markdown, montador, rascunho, endereço fixo e nenhum JavaScript

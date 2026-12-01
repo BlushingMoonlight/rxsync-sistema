@@ -28,7 +28,7 @@
     "Banco depois: [{\"plano\":\"Essencial\"}]"
   ],
   "_nao_espera": [
-    "📨"
+    "Notificar (aviso na Central)"
   ],
   "_depois_sql": "SELECT plano FROM cadastro WHERE cliente_id = 'CLI-TESTE-ESS'"
 }

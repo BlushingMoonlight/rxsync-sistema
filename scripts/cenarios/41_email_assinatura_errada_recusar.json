@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 41 · /email-recebido (sql/060, #71, DEC-138) (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('resend_webhook_modo', 'recusar') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor; INSERT INTO config_segredos (nome, valor) VALUES ('resend_webhook_segredo', 'whsec_c2VncmVkby1kZS10ZXN0ZS1kby1yZXNlbmQtMTIzNDU2') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor\"). Aviso com a assinatura de outro segredo, modo recusar: descartado antes de buscar o e-mail; o Telegram avisa uma vez no dia.",
+  "_sobre": "Workflow 41 · /email-recebido (sql/060, #71, DEC-138) (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('resend_webhook_modo', 'recusar') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor; INSERT INTO config_segredos (nome, valor) VALUES ('resend_webhook_segredo', 'whsec_c2VncmVkby1kZS10ZXN0ZS1kby1yZXNlbmQtMTIzNDU2') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor\"). Aviso com a assinatura de outro segredo, modo recusar: descartado antes de buscar o e-mail; sai o aviso interno uma vez no dia.",
   "inicio": "Webhook",
   "itens": [
     {

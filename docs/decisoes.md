@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-225**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-226**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -262,6 +262,7 @@ correspondente.
 | [DEC-222](#dec-222) | O repositório adota o `saas-standards` (bloco v6 no `CLAUDE.md`, `.gitignore` do modelo); o Merge passa a ser do orquestrador, com a CI verde; PR que apaga dado em produção, só com o ok do Jean | vigente | — |
 | [DEC-223](#dec-223) | Pix fora do Asaas sem atraso nem suspensão (`pagamento_fora_asaas`, `sql/108`; vencimento todo dia 15) e o WhatsApp que cai: faixa no painel e e-mail à clínica | vigente | — |
 | [DEC-224](#dec-224) | A prospecção sai do RXSync sem sobrar nada: workflows 50 a 54, tabelas `prosp_*`, Central, assistente, site, Política v26, verificadores e documentos; o preço do token da IA fica em Métricas | vigente | — |
+| [DEC-225](#dec-225) | Sem Telegram em nenhum lugar: a chave do aviso interno passa a se chamar `aviso_equipe` (`sql/110`, workflows, verificador, cenários e documentos) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -5764,3 +5765,36 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 01/12/2026; #295.
 - **Mapa:** [central](mapa/central.md), [banco](mapa/banco.md), [sistema](mapa/sistema.md), [site](mapa/site.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-225
+**Sem Telegram em nenhum lugar: a chave do aviso interno passa a se chamar `aviso_equipe`**
+- **Data:** 01/12/2026.
+- **Decisão** (decisão do Jean de 01/12/2026, ADR 0011 do `saas-standards`, item 5: "sem Telegram em nenhum lugar"): o
+  Telegram não é usado desde o PR 8 da #225 (DEC-179 a DEC-184): todo aviso interno vai pelo `/notificar` (workflow 02)
+  para a Central › Avisos. Saem as sobras, só nomes e textos, sem mudar o que o sistema faz:
+  - **banco (`sql/110`):** 22 funções são recriadas (cópia da versão valendo) com a chave do texto do aviso interno
+    renomeada de `telegram` para `aviso_equipe`; a sessão aberta pela senha + o código passa a ter o rótulo `email` em
+    `central_sessoes.como` (o código vai por e-mail desde a DEC-186; as sessões e o registro de antes ficam como estão);
+    os comentários das funções, 7 comentários de tabela e coluna e a descrição da chave `chatwoot_contatos_antigos`
+    falam do aviso interno. Uma conferência no fim para o arquivo se sobrar função (fora das da prospecção, que saem no
+    `sql/112`, DEC-224), comentário ou chave da Central com o nome antigo;
+  - **workflows (00, 01, 02, 03, 04, 10, 12, 20, 23, 24, 25, 27, 29, 30, 31, 40 e 41):** leem `aviso_equipe` do banco e
+    usam o mesmo nome nos campos que montam; no 12, os tipos internos de aviso passam a `equipe` e `equipe_erro`; os
+    Leia-me, notas e comentários falam do aviso interno (o Leia-me do 01, que ainda descrevia os bots, foi reescrito
+    pelo caminho de hoje);
+  - **verificador, simulador e testes:** o `verificar.mjs` troca a regra "nenhum nó de Telegram" por "nenhum nó de
+    mensageiro" e perde a regra do HTML dos bots (não há mais nó desse tipo); o `simular_workflow.mjs` deixa de simular
+    o nó do Telegram; os cenários conferem o nó "Notificar (aviso na Central)" no lugar da lista do Telegram, e 5 deles
+    mudam de nome (sem "telegram" no nome);
+  - **documentos vivos** (`README.md`, `docs/mapa/`, `docs/lgpd/`, `docs/inventario.md`): sem o nome; onde a história
+    importa (as mensagens antigas que o Jean apaga à mão, a credencial que ele apaga no n8n), "o mensageiro antigo dos
+    avisos" e a DEC que o cita. Os documentos históricos (este registro, `docs/auditorias/`, `docs/planos/`,
+    `docs/pente-fino/`, `docs/front/plano.md`) e os `sql/` já aplicados não mudam.
+- **Por quê:** decisão do Jean (ADR 0011, item 5). O nome antigo confundia quem lê o código e o banco ("o campo ainda se
+  chama `telegram`"), e o `/notificar` é o único caminho dos avisos internos desde a DEC-184.
+- **Descartado:** deixar o nome antigo no banco (precisaria de explicação em cada leitor); trocar a chave sem SQL novo
+  (os aplicados nunca se editam).
+- **Situação:** vigente. Completa a DEC-179 a DEC-184.
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 01/12/2026; ADR 0011 do `saas-standards`.
+- **Mapa:** [central](mapa/central.md), [sistema](mapa/sistema.md), [banco](mapa/banco.md)

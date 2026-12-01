@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04 · IA da Central (sql/061, DEC-145): o 06 para com erro (a OpenAI fora). Esperado: a página recebe \"não respondeu agora\" e o 04 não manda nada ao Telegram (o 01 avisa pelo 06, só com o tipo do erro). (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/06_isca_dados.sql)",
+  "_sobre": "Workflow 04 · IA da Central (sql/061, DEC-145): o 06 para com erro (a OpenAI fora). Esperado: a página recebe \"não respondeu agora\" e o 04 não manda aviso interno (o 01 avisa pelo 06, só com o tipo do erro). (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/06_isca_dados.sql)",
   "inicio": "Webhook (central)",
   "itens": [
     {
@@ -27,7 +27,7 @@
     "O assistente não respondeu agora"
   ],
   "_nao_espera": [
-    "Avisar no Telegram →",
+    "Notificar (aviso na Central)",
     "Quanto entrou este mês?\\\""
   ]
 }

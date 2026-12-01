@@ -30,7 +30,7 @@ saiu em 01/12/2026 (DEC-224).
 - **n8n:** workflow **04** (`POST /webhook/central`), workflow **05** (coleta) e workflow **06** (IA da Central, só
   chamado pelo 04; `sql/061`, DEC-145).
 - **Banco:** `sql/027_central.sql` (tabelas `central_*`, `pedidos_demonstracao`, `indicadores_dia` e as funções
-  `rx_central_*`), `sql/028_central_entrada_telegram.sql` (entrada nova, DEC-062) e `sql/029_central_clientes.sql`
+  `rx_central_*`), `sql/028` (entrada nova, DEC-062) e `sql/029_central_clientes.sql`
   (aba Clientes: recursos, liberações, cópia fixa do aceite, combinados, fila e foto do Asaas) e `sql/030_central_niveis.sql`
   (liga/desliga num toque, níveis de confirmação e chaves padrão, DEC-066 e DEC-067).
 - **Redesenho (DEC-068):** seções, navegação e o sistema de design "Âncora" estão em [central-design](central-design.md).
@@ -75,17 +75,17 @@ flowchart LR
 | Página | 04 | `{acao, dados}` no corpo; a sessão no cabeçalho `x-rxsync-sessao` (nunca no endereço); `x-rxsync-origem: rxsync-site-2026`; dicas `x-rxsync-aparelho` (iPad, iPhone, Mac…) e `x-rxsync-app: sim` (aberta pela Tela de Início). |
 | 04 | banco | Uma função fixa por caminho: `rx_central_preparar` (entrar com e-mail + senha e "Esqueci a senha": sorteia o código), `rx_central_envio` (depois do e-mail do código: devolve o desafio ou cancela o código, DEC-186) e `rx_central` (todo o resto: código digitado, senha nova, chaves, telas, edições, sair). Nunca SQL montado com o pedido. |
 | 04 | Resend (código) | Nó **Mandar código por e-mail**: só o `codigo_email` que o banco devolveu (o código, o aparelho e o IP, na moldura da P12), para o e-mail de cadastro da Central (`central_acesso.usuario`, `rx_central_codigo_email`). Nunca pelo 02, nunca para um destino vindo da página (o `verificar.mjs` confere; DEC-186). Se o e-mail não sair, o "Registrar envio" cancela o código. |
-| 04 | central de avisos (02) | O que a função devolver em `telegram` vai ao 02 pelo nó **Notificar (aviso na Central)**: aviso de toda entrada (DEC-059), bloqueio, senha criada ou trocada, chave ligada ou desligada, edições, código que não saiu, erro interno, banco fora. |
+| 04 | central de avisos (02) | O que a função devolver em `aviso_equipe` (sql/110, DEC-225) vai ao 02 pelo nó **Notificar (aviso na Central)**: aviso de toda entrada (DEC-059), bloqueio, senha criada ou trocada, chave ligada ou desligada, edições, código que não saiu, erro interno, banco fora. |
 | 04 | Resend (e-mail à clínica) | Nó **Mandar e-mail à clínica**: só quando o banco devolve `email_clinica` (como entrar no painel, link da conexão antes do go-live, acessos do painel encerrados, suspensão, cancelamento; sem o token do painel desde a DEC-097). O destino é sempre o e-mail do cadastro, lido no banco (`rx_central_email`), nunca da página (o `verificar.mjs` confere). Falhou: avisa na central de avisos e a resposta diz que o e-mail não saiu. |
 | 04 (banco) | `central_pedidos_asaas` | Pedidos ao Asaas (DEC-064). A Central nunca chama o Asaas; o 31 executa a cada 15 minutos e avisa o resultado na central de avisos (ver [financeiro](financeiro.md)). |
 | 04 (aparelho lembrado) | banco | `retomar` e `lembranca_usada` vão direto para a `rx_central` (DEC-109): o banco confere a lembrança pelo SHA-256, gira para uma nova e cuida da folga, dos prazos e da cópia. O Porteiro apaga de `dados` qualquer chave que comece com "_" vinda da página. |
 | 04 | banco (IA da Central) | O "Executar ação" manda `assistente_perguntar`, `proposta_ver`, `proposta_confirmar`, `proposta_descartar`, `metricas` e o `ligar_chave` da `tela_assistente` à `rx_central_ia` (`sql/061`, DEC-145), com a mesma sessão; o resto continua na `rx_central`. |
-| 04 | 06 | Só quando o banco devolve `pedido_assistente`: nó **Chamar assistente (06)**, só com o número do pedido (`central_ia_pedidos`: a pergunta mascarada, o histórico e a sessão ficam no banco). O 06 devolve o texto (já mascarado) e as propostas; vão só para a página, nunca para o Telegram (o `verificar.mjs` confere). Se o 06 parar, a página recebe "não respondeu agora". |
+| 04 | 06 | Só quando o banco devolve `pedido_assistente`: nó **Chamar assistente (06)**, só com o número do pedido (`central_ia_pedidos`: a pergunta mascarada, o histórico e a sessão ficam no banco). O 06 devolve o texto (já mascarado) e as propostas; vão só para a página, nunca para o aviso interno (o `verificar.mjs` confere). Se o 06 parar, a página recebe "não respondeu agora". |
 | 06 | OpenAI | Só o corpo que a `rx_central_ia_pegar` montou: o prompt, as falas e os resultados das ferramentas, já sem o "nunca" (CPF, CNPJ, senhas, chaves, IP, texto das conversas; e-mail e números de 8 ou mais dígitos mascarados). |
 | 06 | banco | Só a mensagem da IA (texto e chamadas de ferramenta) e o consumo. A `rx_central_ia_passo` roda `ler` e `propor` com a sessão guardada no pedido (nunca vinda da IA), corta cada resultado em 12.000 letras e, no fim, soma os tokens no registro e apaga o pedido. A proposta nunca roda aqui. |
 | 06 | 04 (resposta) e 02 (Alertas) | **"Conferir caminhos da resposta" (DEC-207, `sql/094`):** antes do "Devolver à Central", cada caminho escrito na resposta é conferido com a lista dos caminhos de toque da Central e do painel da clínica (embutida no nó pelo `scripts/ia_listas.mjs`); o que não existe é trocado pelo lugar certo ou por 'procure "…" na busca da Central'. Com troca, sai um aviso por dia (`rx_central_ia_caminho_aviso`, "Notificar (caminho inventado)"), só com o número de trocas, sem a pergunta e sem a resposta. As regras do 06 (`rx_central_ia_prompt`) trazem os lugares da Central e os do painel da clínica, com o que fica em cada um, gerados da mesma lista. |
 | 06 | 01 | Falha da OpenAI ou do banco: o nó **Parar com alerta (assistente)** leva só o tipo do erro (ex.: "openai 500", só letras e números), nunca a pergunta. |
-| 04 | página | Só `resposta` (o `telegram`, o código, o token e o `email_clinica` nunca voltam para a página). Cabeçalho `Cache-Control: no-store`. |
+| 04 | página | Só `resposta` (o `aviso_equipe`, o código, o token e o `email_clinica` nunca voltam para a página). Cabeçalho `Cache-Control: no-store`. |
 | 41 | central de avisos (02) e banco | O aviso de Vendas é só "📋 Novo pedido de demonstração, veja na Central › Crescimento" (era o "Funil" da Central até o PR B de 27/10/2026, S8); os dados (nome, clínica, e-mail, WhatsApp, sistema, plano) ficam só em `pedidos_demonstracao` e aparecem em Análise › Crescimento. Se a gravação falhar, um segundo aviso sem dados diz que o pedido não foi guardado (DEC-061). |
 | 01, 02, 41 | banco | O 02 grava o aviso com o texto (`rx_central_aviso_gravar`, DEC-179) e depois manda as notificações e, se for urgente, o e-mail; as falhas do próprio 02 vão por e-mail pelo 01 (DEC-184; cenários `01_*`, `02_*` e `41_*`). |
 | 05 | Evolution | `GET /instance/connectionState/{instância}` das clínicas no ar, a cada 10 minutos (as mesmas que o 23 vigia). Só leitura; o 23 continua avisando quando cai. |
@@ -98,7 +98,7 @@ flowchart LR
   palavra), o botão "Entrando…" e, no celular, o cartão no alto. A forma de entrar não muda.
 
 - **Dois fatores** (Termos, Anexo II, item 7: CONTRATO; DEC-062): senha + código de 6 dígitos mandado ao e-mail de
-  cadastro da Central (DEC-186; antes, o Telegram da DEC-062). Depois dela, a Central lembra o aparelho (DEC-109): a entrada seguinte, no mesmo aparelho, é pela lembrança
+  cadastro da Central (DEC-186; antes, o mensageiro da DEC-062). Depois dela, a Central lembra o aparelho (DEC-109): a entrada seguinte, no mesmo aparelho, é pela lembrança
   (algo que só aquele aparelho guarda), sem pedir de novo a senha e o código. Ver "Pontos de atenção", item 17.
   - **E-mail:** só o nome de usuário. Aceita apenas o `central_acesso.usuario` (jean@rxsync.com.br, gravado pelo
     `sql/028`; muda só por SQL num PR), sem diferença de maiúsculas e espaços. O e-mail da página nunca decide para onde
@@ -201,7 +201,7 @@ manda a página para a tela de entrada; `desligada: true` + `chave` dizem que a 
 | `uso` | sim | — | `dados.clinicas`, `dados.total_30d` |
 | `sistema` | sim | — | `dados` (falhas, SQL aplicados, último aviso, WhatsApp, integrações, avisos de eventos; `github` só com `tela_sistema_github`) |
 | `avisos` | sim | `categoria`?, `cliente_id`? | `dados.avisos` (200 últimos), `dados.por_categoria_7d` |
-| `funil` | sim | — | `dados` (30 dias por dia, totais, 50 últimos pedidos de demonstração e, desde o `sql/059`, os 50 últimos mini testes de 90 dias, com a clínica, o WhatsApp e a conversa, que saíram do Telegram, DEC-134) |
+| `funil` | sim | — | `dados` (30 dias por dia, totais, 50 últimos pedidos de demonstração e, desde o `sql/059`, os 50 últimos mini testes de 90 dias, com a clínica, o WhatsApp e a conversa, que saíram do aviso interno, DEC-134) |
 | `sessoes` | sim | — | `dados.sessoes`, `dados.senha_trocada_em`, `dados.aparelhos` (lembrados, sem a lembrança) e `dados.aparelho_esta` |
 | `funil_completo` | sim | — | `dados` (90 dias, origem e especialidade do mini teste, origem dos cadastros, conversão, tempo até o go-live, parados, onboarding vencido) |
 | `registro` | sim | — | `dados.registro` (300 últimos) |
@@ -248,7 +248,7 @@ depois; CPF e CNPJ mascarados) e avisa na central de avisos. As de plano e cobra
 | `cancelamento_agendar`, `cancelamento_desfazer` | `editar_situacao` | Preenche ou limpa `cancelar_em` (o 31 cancela no dia), com e-mail à clínica. |
 | `link_painel_reenviar`, `link_painel_novo`, `link_conectar_reenviar` | `editar_links` | E-mail para o e-mail do cadastro; o token novo nunca volta para a página. Desde o `sql/040` (DEC-094), `link_conectar_reenviar` sorteia um token de conexão novo (o link anterior para) e o e-mail diz até quando o link vale (7 dias). Desde o `sql/042` (DEC-097): nenhum e-mail leva o token do painel; `link_painel_reenviar` (na tela, **"Reenviar o endereço do painel"** desde a DEC-212) manda "Como entrar no Painel" (o endereço `rxsync.com.br/painel/`, e-mail e senha; "Criar senha" no primeiro acesso); `link_painel_novo` (na tela, **"Encerrar todos os acessos"**, nível 3) troca a chave interna da clínica e tira as sessões e os aparelhos lembrados do painel (a senha continua). Os identificadores das duas ações não mudaram: o registro da Central guarda o histórico por eles; `link_conectar_reenviar` é recusado depois do go-live (a clínica reconecta pelo próprio painel). |
 | `cliente_painel_historico` (`sql/060`, DEC-136) | `tela_cliente_completa` (leitura) | Ficha da clínica › Acessos recentes (antes "Histórico do painel"): os 100 eventos mais recentes do `painel_registro` (`rx_painel_acessos`), com quem fez (e-mail), o aparelho e o IP. Tela: ficha › Histórico, cartão "Acessos recentes" (`rxsync` #76). Fica fora da IA da Central (DEC-145). |
-| `conversas_enviar` (`sql/059`, DEC-131; `sql/093`, DEC-206) | — (nível 2) | Botão "Enviar os dados ao e-mail do cadastro". Põe na fila (`conversas_envios`) o envio do histórico das conversas da clínica e, desde o `sql/093`, também da agenda e dos pacientes em planilha (`rx_dados_clinica_csv`, as colunas do "Baixar meus dados"; vale com a clínica congelada); o 31 monta o CSV (uma linha por mensagem, sem notas internas) a partir das caixas do Chatwoot e manda pelo Resend direto ao e-mail do cadastro. O arquivo nunca passa pela Central, pelo banco nem pelo Telegram (o aviso diz só a clínica e quantas mensagens). Um pedido aberto por clínica; recusado sem e-mail válido, sem caixa ou com os dados apagados. Tela: ficha › Ações › "Enviar os dados ao e-mail do cadastro" (`rxsync` #76). |
+| `conversas_enviar` (`sql/059`, DEC-131; `sql/093`, DEC-206) | — (nível 2) | Botão "Enviar os dados ao e-mail do cadastro". Põe na fila (`conversas_envios`) o envio do histórico das conversas da clínica e, desde o `sql/093`, também da agenda e dos pacientes em planilha (`rx_dados_clinica_csv`, as colunas do "Baixar meus dados"; vale com a clínica congelada); o 31 monta o CSV (uma linha por mensagem, sem notas internas) a partir das caixas do Chatwoot e manda pelo Resend direto ao e-mail do cadastro. O arquivo nunca passa pela Central, pelo banco nem pelo aviso interno (o aviso diz só a clínica e quantas mensagens). Um pedido aberto por clínica; recusado sem e-mail válido, sem caixa ou com os dados apagados. Tela: ficha › Ações › "Enviar os dados ao e-mail do cadastro" (`rxsync` #76). |
 | `cobranca_teste_definir` | — (nível 3: o nome da clínica digitado, `confirmacao_nome`; limpar é nível 2) | Escolhe (ou limpa) a clínica de teste da cobrança, com aviso na central de avisos. Só aceita clínica **nova** de teste: recusa a interna, a que já teve pagamento confirmado (`asaas_ultimo_pagamento`) e a que está Ativo, Pago ou Suspenso com modalidade contratado (cenários `04_cobranca_teste_*`). |
 | `cliente_excluir` (`sql/086`, DEC-190; `sql/093`, DEC-205) | `editar_situacao` (nível 3: o nome da clínica) | Pela `rx_central_clinicas`. Clínica de teste: apaga na hora o que é do banco e marca "Excluir agora"; o 04 chama o 31 na hora ("agora", sem esperar) para a Evolution e o Chatwoot e tirar a linha (a rodada das 8h10 é a segunda chance). Clínica de verdade **a pedido dela** (`a_pedido` = true, com o motivo e o `combinado`, como ela pediu): apaga na hora do mesmo jeito (`rx_clinica_apagar_ja`), só cancela a assinatura no Asaas (o cliente e as cobranças pagas ficam) e guarda o mínimo: o cadastro e o aceite 5 anos (DEC-168, com o `expurgo_em` 15 dias à frente), o pedido em `combinados_comerciais` (`exclusao_a_pedido`) e o registro. Clínica de verdade **sem o pedido**: encerra hoje (`cancelar_em` = hoje, `ativo` = NAO, e-mail) e o 31 desconecta o WhatsApp na hora; os dados saem em 15 dias. Nos três casos, ela sai da lista "Todas" na hora. |
 | `cliente_excluir_lote` (`sql/086`) | `editar_situacao` (nível 3: "EXCLUIR" e o número, `quantas`) | `ids` (até 50), só clínicas de teste; uma de verdade no meio: nada é apagado. |
@@ -352,7 +352,7 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| 02 | `central_avisos` | Categoria, tipo, clínica e o **texto** (o mesmo que ia ao Telegram até o PR 8; números longos só com os 4 últimos dígitos), 90 dias (DEC-179). `entradas`, `falhas` e `painel_chamado` nunca vão ao Telegram ("Vai ao Telegram?") |
+| 02 | `central_avisos` | Categoria, tipo, clínica e o **texto** (números longos só com os 4 últimos dígitos), 90 dias (DEC-179). `entradas`, `falhas` e `painel_chamado` são categorias só da Central |
 | 02 | aparelhos | "Ler destinos (notificações)" (`rx_push_destinos`) → "Mandar notificações" (VAPID ES256 em JavaScript puro, sinal vazio) → "Anotar notificações" (`rx_push_anotar`; 404/410 apaga). O 02 calcula a chave pública (87 letras) e a grava (`rx_push_publica_gravar`; a regra do tamanho foi corrigida no `sql/083`) no primeiro aviso que passar por ele, ou na rotina de hora em hora (DEC-181) |
 | 02 | Resend | "É urgente?" (`alertas` e `falhas`) → "Mandar e-mail do alerta": só o assunto, a clínica e o link para Avisos, sem o texto |
 | 04 | `rx_central_extra` | `avisos_ver`, `avisos_lidos`, `aviso_apagar`, `avisos_apagar_lidos` (nível 2), `aviso_teste`, `totp_estado`, `totp_iniciar` e `totp_codigos_novos` (pedem a senha), `totp_ativar`, `push_chave`, `push_inscrever`, `push_sair` e `push_resumo` (sem sessão, só com a chave da inscrição) |
@@ -371,11 +371,11 @@ flowchart LR
 - **Hoje:** o cartão "Instale a Central" (sem "no iPad") fica no fim, depois do que precisa de atenção, e o "Agora não"
   vale 30 dias neste aparelho (FD-26 e FD-02).
 - **Ficha › Cobrança:** a janela de "Cancelar a cobrança da implantação" tem o mesmo nome do botão (era "Isentar a
-  implantação", FD-27); o texto do "Enviar conversas" não cita mais o Telegram (FD-29).
+  implantação", FD-27); o texto do "Enviar conversas" não cita mais o mensageiro antigo (FD-29).
 - **Entrada:** quando a Central ainda não tem senha, a tela "Criar senha" não repete a frase do banco "Toque em Criar
   senha".
 - **Workflow 02:** passa a se chamar "02 - Sistema - Avisos" (o id e os endereços não mudam); o Leia-me do 04 descreve a
-  entrada pelo e-mail (DEC-186) e o campo `telegram` que ainda vem do banco.
+  entrada pelo e-mail (DEC-186) e o campo do aviso que vem do banco (desde o `sql/110`, `aviso_equipe`, DEC-225).
 
 ## Pontos de atenção
 
@@ -482,10 +482,10 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-056](../decisoes.md#dec-056) · Falhas na Central sem a mensagem de erro; o 01 aceita falha no gatilho
 - [DEC-057](../decisoes.md#dec-057) · Agregados de pacientes desligados até a análise jurídica
 - [DEC-058](../decisoes.md#dec-058) · Bloqueio por tentativas erradas na Central
-- [DEC-059](../decisoes.md#dec-059) · Aviso de toda entrada na Central no Telegram (substituída por DEC-184)
+- [DEC-059](../decisoes.md#dec-059) · Aviso de toda entrada na Central (o canal mudou na DEC-184)
 - [DEC-060](../decisoes.md#dec-060) · Coleta da Central sem credencial nova (GitHub pela Action, WhatsApp pelo 05)
-- [DEC-061](../decisoes.md#dec-061) · Pedido de demonstração: Telegram sem dados; o 41 não guarda execuções que dão certo
-- [DEC-062](../decisoes.md#dec-062) · Entrada na Central simplificada: e-mail + senha + código no Telegram particular
+- [DEC-061](../decisoes.md#dec-061) · Pedido de demonstração: aviso interno sem dados; o 41 não guarda execuções que dão certo
+- [DEC-062](../decisoes.md#dec-062) · Entrada na Central simplificada: e-mail + senha + código (o código vai ao e-mail de cadastro desde a DEC-186)
 - [DEC-063](../decisoes.md#dec-063) · Recursos por clínica: o plano + liberações (rx_recursos); Enterprise não se libera
 - [DEC-064](../decisoes.md#dec-064) · Plano e cobrança pela Central: fila do Asaas, foto diária, preço especial com combinado
 - [DEC-065](../decisoes.md#dec-065) · Cadastro, situação e links pela Central: cópia fixa do aceite, dados sensíveis à parte, suspensão com motivo
@@ -508,14 +508,14 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-150](../decisoes.md#dec-150) · Termos v7 no banco antes do site: a chave `termos_v7` (nível 3, data gravada uma vez) e as duas regras (contrato novo × quem já é cliente)
 - [DEC-156](../decisoes.md#dec-156) · Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor (a Central clara, com os nomes do painel: entrega 5; ver `central-design.md`)
 - [DEC-159](../decisoes.md#dec-159) · Link antigo do painel (`?t=`): excluído de vez num PR, sem desligar a chave antes
-- [DEC-161](../decisoes.md#dec-161) · Credenciais (#94): chave da cifra no banco, `DEPLOY_TOKEN` como está, Telegram num bot; a seção 4 fica para depois
+- [DEC-161](../decisoes.md#dec-161) · Credenciais (#94): chave da cifra no banco, `DEPLOY_TOKEN` como está; a seção 4 fica para depois
 - [DEC-207](../decisoes.md#dec-207) · O assistente da Central com os lugares gerados da lista oficial (Central e painel da clínica) e o "Conferir caminhos da resposta"
 - [DEC-212](../decisoes.md#dec-212) · Sai a chave `painel_link_antigo`; as ações passam a "Reenviar o endereço do painel" e "Encerrar todos os acessos"
 - `sql/080` (#225, item 24): o assistente da Central (06) responde sem Markdown ("Devolver à Central" limpa o formato) e conhece os lugares da Central (`rx_central_ia_prompt`)
 - [DEC-179](../decisoes.md#dec-179) · Central de avisos com o texto e e-mail dos urgentes (substitui a DEC-055)
 - [DEC-180](../decisoes.md#dec-180) · Entrada pelo app autenticador (substitui a DEC-062; substituída por DEC-186)
 - [DEC-181](../decisoes.md#dec-181) · Notificações no aparelho, sem conteúdo
-- [DEC-184](../decisoes.md#dec-184) · Fim do Telegram: o 04 sem nós de Telegram (o código de entrada vai ao e-mail de cadastro, DEC-186); a chave `termos_v8` liga pela `rx_central_extra` (nível 3, `sql/083`); o `sql/083` para (e nada do PR vai ao ar) se a Central não tiver um e-mail de cadastro válido
+- [DEC-184](../decisoes.md#dec-184) · Fim do mensageiro antigo: o 04 sem nós dele (o código de entrada vai ao e-mail de cadastro, DEC-186); a chave `termos_v8` liga pela `rx_central_extra` (nível 3, `sql/083`); o `sql/083` para (e nada do PR vai ao ar) se a Central não tiver um e-mail de cadastro válido
 - [DEC-186](../decisoes.md#dec-186) · Entrada da Central pelo código no e-mail de cadastro; o app autenticador sai (substitui a DEC-180)
 - [DEC-187](../decisoes.md#dec-187) · Depois da auditoria de fluxo e design: "Precisa de você", o painel em 400 KB com a FAQ à parte, sem "Cobrar a Implantação completa", o 02 renomeado
 - [DEC-190](../decisoes.md#dec-190) · Excluir a clínica (de teste: na hora; de verdade: encerra hoje), excluir várias de teste, marcar como teste só quem nunca pagou, o e-mail de entrada do dono e a modalidade da de teste (`rx_central_clinicas`, `sql/086`)
@@ -528,3 +528,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-215](../decisoes.md#dec-215) · Reativar a clínica do plano anual à vista até o vencimento sugerido (`sql/103`)
 - [DEC-219](../decisoes.md#dec-219) · Termos v9 e Política v24 (aplicam a DEC-195, a DEC-216 e a DEC-218); a chave `termos_v9` (`sql/105`); quem contratou numa versão mais nova que a de quem já é cliente segue nela
 - [DEC-224](../decisoes.md#dec-224) · A prospecção saiu: a seção, o grupo Vendas, as ações `prosp_*`, as chaves, os avisos e o sinal de vida; o "Custo de IA (assistente da Central)" com o preço da OpenAI em 2 chaves e a ação `custo_ia_preco_salvar` (nível 1)
+- [DEC-225](../decisoes.md#dec-225) · Sem o nome antigo do mensageiro: a chave do aviso interno se chama `aviso_equipe` (`sql/110`), nos workflows, no verificador e nos cenários

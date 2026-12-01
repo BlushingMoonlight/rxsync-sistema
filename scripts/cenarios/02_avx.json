@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 02, categoria avx (DEC-128): vai pelo Bot AVX e termina; não passa pela Central (Resumir/Gravar aviso). Desde o PR 8 da #225 (DEC-184): sem Telegram.",
+  "_sobre": "Workflow 02, categoria avx (DEC-128): desde o PR 8 da #225 (DEC-184, muda a DEC-128), vai à central de avisos (Resumir e Gravar aviso), assunto AVX.",
   "_espera": [
     "Conferir aviso → Resumir aviso (central) → Gravar aviso (central)",
     "\"categoria\":\"avx\""

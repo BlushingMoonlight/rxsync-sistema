@@ -41,7 +41,7 @@ flowchart TB
 | n8n | Resend | E-mails para a clínica (comprovante, links, avisos de teste e de cobrança). O Resend também avisa o n8n quando chega e-mail para a RXSync. |
 | n8n | Asaas | Cria cliente, assinatura e taxa; consulta, muda e cancela cobranças. O Asaas avisa o n8n quando um pagamento é confirmado ou atrasa. |
 | n8n | Reservio | A cada 2 minutos lê e grava consultas na agenda externa da clínica. |
-| n8n | Central RXSync | Avisos internos da RXSync na Central › Avisos (vendas, clientes, financeiro, alertas, suporte, painel, sistema, entradas e AVX), com e-mail dos urgentes e notificação no aparelho; o Telegram saiu na DEC-184. |
+| n8n | Central RXSync | Avisos internos da RXSync na Central › Avisos (vendas, clientes, financeiro, alertas, suporte, painel, sistema, entradas e AVX), com e-mail dos urgentes e notificação no aparelho (DEC-184). |
 | GitHub Actions | n8n | Na `main`, publica os SQL novos e os workflows alterados. Todo dia às 6h copia os workflows do n8n de volta para a pasta `n8n/`. |
 | Sistema da clínica Enterprise | n8n | Usa a API (`/webhook/api`) para ler e mudar agenda e configurações e pedir mensagens. Recebe da RXSync os avisos de eventos, assinados. |
 
@@ -109,7 +109,7 @@ flowchart LR
 | Tabelas no Postgres | 103 | Todas da RXSync (lista no `CLAUDE.md` e no [banco](banco.md), seção 8). As 5 temporárias da demonstração do Dr. André (`demo_*`) saíram no `sql/107` (DEC-221). As 27 da prospecção (`prosp_*`) estão sem uso desde o `sql/109` e saem no `sql/112` (DEC-224, PR à parte, com o ok do Jean). Contadas no banco-modelo dos cenários com todos os `sql/` até o `sql/109`. |
 | Funções no Postgres | 432 | Contadas no banco-modelo dos cenários com o `sql/109` (fora as 36 do `pgcrypto`): todas da RXSync (as 8 `demo_*` saíram no `sql/107`, DEC-221; a `rx_central_origem_grupo` saiu no `sql/109`; as 126 `rx_prosp_*` e `rx_central_prosp*` e os 3 gatilhos da prospecção estão sem uso e saem no `sql/112`, DEC-224); 14 gatilhos; as sem uso saíram no `sql/104` (pente fino da camada 8), menos as do app autenticador que a entrada da Central ainda chama (marcadas no [banco](banco.md)). Lista das principais no [banco](banco.md), seção 9. |
 | Páginas do site | 27 | 11 páginas (`index`, `contratar`, `teste`, `onboarding`, `conectar`, `painel/` (o painel da clínica, DEC-156), `conta-excluir`, `central/` (Central RXSync), `privacidade`, `painel-da-clinica/` e `assistente-whatsapp-clinica/` (a página do anúncio)), a `404.html`, as 8 versões de `termos/` (v1 a v8; a v8 publicada em 01/11/2026) e os guias (`guias/` e 6 guias, DEC-172). Mais o arquivo de verificação do Google Search Console. A página do painel antigo saiu (DEC-213), a demonstração por link também (DEC-214) e a pasta `demo/`, com a demonstração do Dr. André, também (DEC-221). Tudo no visual do Âncora (DEC-156). |
-| Serviços externos | 11 | Evolution API, Chatwoot, OpenAI, Resend, Asaas (RXSync e o das clínicas), Reservio, GitHub, Google Analytics, BrasilAPI, sslip.io (nome do n8n) e Hostinger (servidores). O Telegram saiu na DEC-184; a SerpAPI, com a prospecção (DEC-224). Detalhe em [funcionalidades](funcionalidades.md#9-integrações-externas). |
+| Serviços externos | 11 | Evolution API, Chatwoot, OpenAI, Resend, Asaas (RXSync e o das clínicas), Reservio, GitHub, Google Analytics, BrasilAPI, sslip.io (nome do n8n) e Hostinger (servidores). A SerpAPI saiu com a prospecção (DEC-224). Detalhe em [funcionalidades](funcionalidades.md#9-integrações-externas). |
 
 ## Pontos de atenção
 

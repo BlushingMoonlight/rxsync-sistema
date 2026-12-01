@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04: senha nova com o código certo (antes: psql -f scripts/cenarios/04_central_dados.sql). Esperado: {ok: true, sessao}, todas as outras sessões encerradas (motivo senha_nova), 'senha_trocada' no registro e o aviso 'Senha da Central trocada' no Telegram. Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar), sem Telegram.",
+  "_sobre": "Workflow 04: senha nova com o código certo (antes: psql -f scripts/cenarios/04_central_dados.sql). Esperado: {ok: true, sessao}, todas as outras sessões encerradas (motivo senha_nova), 'senha_trocada' no registro e o aviso 'Senha da Central trocada' na Central › Avisos. Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar).",
   "inicio": "Webhook (central)",
   "itens": [
     {

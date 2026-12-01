@@ -67,7 +67,7 @@ flowchart LR
 | Entrada e saída da clínica | `contratar`, `onboarding`, `conectar`, `teste.html`, `conta-excluir` | clínica nova; dono saindo | 10 com tela e 8 automáticas | 3 (entrega 4), molde F e os nomes do painel; o `teste.html` é o "Testar" do painel |
 | **Painel da clínica** | `painel/` | dono e até 3 da equipe | 120 ações, 74 campos | **1 (entregas 2 e 3)** |
 | Central RXSync | `central/` (Operação, Vendas, Análise, Sistema e o assistente; DEC-191) | Jean | 56 com tela | 4 (entrega 5): visual novo e os nomes do painel; as seções da DEC-068 ficam |
-| Fora das telas | cerca de 30 e-mails (seção 4), 38 mensagens ao paciente, 7 ao dono e à equipe, avisos na Central (o Telegram saiu no PR 8 da #225, DEC-184) | clínica, paciente, Jean | — | 6 (entrega 5): só os e-mails, no visual e no texto; as mensagens ao paciente não mudam |
+| Fora das telas | cerca de 30 e-mails (seção 4), 38 mensagens ao paciente, 7 ao dono e à equipe, avisos na Central (DEC-184) | clínica, paciente, Jean | — | 6 (entrega 5): só os e-mails, no visual e no texto; as mensagens ao paciente não mudam |
 
 | Origem | Destino | O que passa |
 | --- | --- | --- |
@@ -97,7 +97,7 @@ plano). Conferido no pente fino de 26/10/2026 e de novo na [auditoria de fluxo e
 | Teste de 7 dias | **Teste grátis** | Em teste grátis | "7 dias grátis" | Em teste | "Seu teste grátis vai até…" | `status = 'Em teste'`, `trial_fim` |
 | A assistente atendendo no site, fora do WhatsApp | **Atendendo só no teste** | modo teste | — | — | "Seu ambiente de teste está pronto" | 23 `testar` / `whatsapp` |
 | Botão que abre o teste | **Testar a assistente** | Testar | — | — | — | 23 `testar`, `teste.html` |
-| Conversa de exemplo do site | **Teste a assistente agora** (mini teste) | — | — | Crescimento (bloco Mini testes) | Central › Avisos (Vendas; o Telegram saiu, DEC-184) | workflow 40, `mini_teste` |
+| Conversa de exemplo do site | **Teste a assistente agora** (mini teste) | — | — | Crescimento (bloco Mini testes) | Central › Avisos (Vendas, DEC-184) | workflow 40, `mini_teste` |
 | Clínica interna da RXSync | **clínica de teste** | — | — | clínica de teste da cobrança | — | `interna` |
 | Lista de quem espera vaga | **Lista de espera** | Espera; "Fila de espera" (Funções) | — | Lista de espera | — | `fila_espera`, `func_fila`, `agenda_fila` |
 | Histórico de entradas no painel | **Acessos recentes** | Acessos recentes | — | **Acessos recentes** (era "Histórico do painel" até a entrega 5) | "Novo acesso ao painel" | `acessos_recentes`, `cliente_painel_historico` |
@@ -127,7 +127,7 @@ plano). Conferido no pente fino de 26/10/2026 e de novo na [auditoria de fluxo e
 | As dicas da primeira vez em cada tela | **Tour**; "Rever o tour" (Conta › Ajuda) | — | — | — | — | `painel_usuarios.tour`, `tour_ler`, `tour_marcar` (29), DEC-178 |
 | Pôr o painel ou a Central na Tela de Início | **Instalar** ("Instalar o painel", uma linha em Hoje; "Instale a Central", cartão no fim de Hoje) | — | — | cartão em Hoje; passo a passo também em Mais › Segurança | — | manifest, `painel/app.js`, `central/fonte/11_app.js` |
 | Aviso no aparelho | **Notificações** ("Ativar notificações") | — | — | Mais › Segurança (bloco Notificações neste aparelho) (por assunto) | — | `painel_push`, `central_push`, DEC-181 |
-| O que antes ia ao Telegram | **Avisos** (Central › Avisos, a central de avisos) | — | — | Avisos (era "o que passou pelo Telegram, sem o texto") | "Alerta na Central" (só os urgentes) | `central_avisos.texto`, DEC-179, DEC-184 |
+| Avisos internos da RXSync | **Avisos** (Central › Avisos, a central de avisos) | — | — | Avisos (antes, só o resumo, sem o texto) | "Alerta na Central" (só os urgentes) | `central_avisos.texto`, DEC-179, DEC-184 |
 | Pôr mais um item numa lista | **Adicionar** ("Adicionar médico", "Adicionar tipo de consulta") | — | "Adicionar" (listas do onboarding) | — | — | — (a FAQ também, "Adicionar pergunta", desde a DEC-187) |
 | Mandar de novo à clínica onde fica o painel e como entrar | — | — | — | **Reenviar o endereço do painel** (ficha › Ações; antes "Reenviar o link do painel") | "Como entrar no Painel RXSync" | `link_painel_reenviar`, DEC-212 |
 | Tirar do painel todo mundo que está dentro | — | — | — | **Encerrar todos os acessos** (ficha › Ações, nível 3; antes "Gerar um link novo do painel") | "Acessos ao Painel RXSync encerrados" | `link_painel_novo`, DEC-212 |

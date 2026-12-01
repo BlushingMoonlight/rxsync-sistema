@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04 · Aba Clientes: liberar a fila de espera para uma clínica Essencial, com data de fim (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: ok, registro recurso_liberado e aviso no Telegram; rx_recursos da clínica passa a ter fila = true. Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar), sem Telegram.",
+  "_sobre": "Workflow 04 · Aba Clientes: liberar a fila de espera para uma clínica Essencial, com data de fim (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: ok, registro recurso_liberado e aviso interno; rx_recursos da clínica passa a ter fila = true. Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar).",
   "inicio": "Webhook (central)",
   "itens": [
     {

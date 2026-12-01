@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04 · Aba Clientes: editar CNPJ e e-mail (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: ok; antes e depois com o CNPJ mascarado (***81); cópia do aceite criada antes (aceites_registro); pedido ao Asaas atualizar_email na fila; pode_desfazer: false. Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar), sem Telegram. Desde o sql/093 (DEC-206), pela folha \"Editar o cadastro\" (cliente_editar_cadastro), que usa a mesma regra da empresa.",
+  "_sobre": "Workflow 04 · Aba Clientes: editar CNPJ e e-mail (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: ok; antes e depois com o CNPJ mascarado (***81); cópia do aceite criada antes (aceites_registro); pedido ao Asaas atualizar_email na fila; pode_desfazer: false. Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar). Desde o sql/093 (DEC-206), pela folha \"Editar o cadastro\" (cliente_editar_cadastro), que usa a mesma regra da empresa.",
   "inicio": "Webhook (central)",
   "itens": [
     {

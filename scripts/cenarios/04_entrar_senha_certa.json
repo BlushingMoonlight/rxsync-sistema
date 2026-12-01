@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04: e-mail (sem diferença de maiúsculas e espaços) e senha certos (antes: psql -f scripts/cenarios/04_central_dados.sql). Esperado (DEC-186): o código vai só pelo nó 'Mandar código por e-mail', para o e-mail de cadastro da Central, e a resposta à página é {ok: true, desafio, mensagem}, SEM o código. Nada vai ao Telegram.",
+  "_sobre": "Workflow 04: e-mail (sem diferença de maiúsculas e espaços) e senha certos (antes: psql -f scripts/cenarios/04_central_dados.sql). Esperado (DEC-186): o código vai só pelo nó 'Mandar código por e-mail', para o e-mail de cadastro da Central, e a resposta à página é {ok: true, desafio, mensagem}, SEM o código. Nenhum aviso interno.",
   "inicio": "Webhook (central)",
   "itens": [
     {
@@ -30,7 +30,7 @@
   ],
   "_nao_espera": [
     "\"app\":true",
-    "telegram.org",
+    "Notificar (aviso na Central)",
     "\"codigo\""
   ],
   "mostrar_corpo_http": true

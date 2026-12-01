@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 41 · /email-recebido (sql/070, S16 da #203) (antes: psql -c \"DELETE FROM config_segredos WHERE nome IN ('resend_webhook_segredo', 'resend_webhook_modo')\"). Sem o segredo do Resend cadastrado (a recusa foi abandonada, DEC-160): o e-mail segue como antes, entra na contagem do dia (sem_segredo) e NÃO sai aviso no Telegram.",
+  "_sobre": "Workflow 41 · /email-recebido (sql/070, S16 da #203) (antes: psql -c \"DELETE FROM config_segredos WHERE nome IN ('resend_webhook_segredo', 'resend_webhook_modo')\"). Sem o segredo do Resend cadastrado (a recusa foi abandonada, DEC-160): o e-mail segue como antes, entra na contagem do dia (sem_segredo) e NÃO sai aviso interno.",
   "inicio": "Webhook",
   "itens": [
     {

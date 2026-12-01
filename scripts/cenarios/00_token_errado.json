@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 00 (DEC-106, #95): token errado, mesmo com a prova do GitHub. Esperado: recusa (403), aviso no Telegram com o motivo e nada roda no banco. A assinatura é de uma chave de teste gerada para o cenário (a do GitHub vem do nó \"Buscar chaves do GitHub\", simulado aqui). (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('deploy_token', 'token-de-teste-dos-cenarios') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor\")",
+  "_sobre": "Workflow 00 (DEC-106, #95): token errado, mesmo com a prova do GitHub. Esperado: recusa (403), aviso interno com o motivo e nada roda no banco. A assinatura é de uma chave de teste gerada para o cenário (a do GitHub vem do nó \"Buscar chaves do GitHub\", simulado aqui). (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('deploy_token', 'token-de-teste-dos-cenarios') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor\")",
   "inicio": "Receber do GitHub",
   "itens": [
     {

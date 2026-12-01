@@ -71,7 +71,7 @@ O `rxsync-enterprise-evoluir`, do projeto do Dr. André, foi apagado em 30/11/20
   | Chatwoot - Admin | caixas, contatos, relatórios, envios da API | 23, 25, 28, 31 |
   | OpenAI account | IA dos pacientes, do assistente de gestão, da Central e do mini teste | 06, 10, 13, 40 |
   | Resend | e-mails | 01, 02, 04, 20 a 25, 29, 30, 31, 41 |
-  | Telegram account | sem uso desde a DEC-184 (nenhum nó de Telegram); o Jean apaga | — |
+  | a do mensageiro antigo dos avisos (o nome está na DEC-062) | sem uso desde a DEC-184 (nenhum nó de mensageiro); o Jean apaga | — |
   | Asaas Sandbox | Asaas da RXSync (sandbox até a #66) | 24, 25, 30, 31 |
   | Asaas webhook | confere o cabeçalho do aviso do Asaas | 30 |
   | SerpAPI account | sem uso desde a DEC-224 (a prospecção saiu em 01/12/2026); o Jean apaga | — |
@@ -119,7 +119,7 @@ Público, com GitHub Pages (`avxautomacao.com.br`). Site de outra empresa (AVX, 
 `scripts/verificar_site.mjs` em todo PR. Desde 30/11/2026, segue o `saas-standards`, do mesmo jeito que a DEC-222
 aplicou no `rxsync`: o bloco v6 na variante pública no topo do `CLAUDE.md`, o `.gitignore` do modelo e o Merge do
 orquestrador, com a CI verde. O formulário de contato chama o workflow 41 (`/formulario-avx`), que avisa na Central ›
-Avisos (assunto AVX, desde o `sql/083`, DEC-184; antes, só no Telegram); o Formspree saiu. Na busca de 14/10/2026, o
+Avisos (assunto AVX, desde o `sql/083`, DEC-184); o Formspree saiu. Na busca de 14/10/2026, o
 histórico não tinha segredos; o que aparece (o formulário antigo do Formspree e o WhatsApp da AVX, nos commits
 antigos, e o código do Google Analytics) é público de propósito.
 
@@ -184,7 +184,7 @@ Quem recebe dados da RXSync, de onde, e onde isso está declarado (#104). Detalh
 | OpenAI | conversas, áudios, fotos e PDFs (10), assistente de gestão (13), mini teste (40), IA da Central (06, sem o "nunca" da DEC-145) | Política 6 (v18); Anexo II 9 |
 | Meta (WhatsApp, pela Evolution, conexão não oficial) | mensagens | Política 6; Anexo II 9; Termos 10.2 |
 | Resend | e-mails enviados (inclusive o arquivo das conversas no fim do contrato, 31) e recebidos nas caixas da RXSync (41) | Política 6 (v18); Anexo II 9 |
-| ~~Telegram~~ | sem uso desde 01/11/2026 (DEC-184) | Política 6; Anexo II 9 |
+| ~~Mensageiro antigo dos avisos internos~~ | sem uso desde 01/11/2026 (DEC-184) | Política 6; Anexo II 9 |
 | Google (Analytics, com aceite) | navegação no site | Política 6 e 9 |
 | Asaas (RXSync e o da clínica) | cobrança | Política 6 |
 | GitHub | páginas do site | Política 6 |

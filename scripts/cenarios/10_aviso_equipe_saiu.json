@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10, acionar_equipe: o aviso chegou à equipe (a Evolution devolveu o id). Esperado: aviso_enviado true e a nota \"🔔 Equipe acionada\" (a IA fica em silêncio pela pausa), sem Telegram.",
+  "_sobre": "Workflow 10, acionar_equipe: o aviso chegou à equipe (a Evolution devolveu o id). Esperado: aviso_enviado true e a nota \"🔔 Equipe acionada\" (a IA fica em silêncio pela pausa), sem aviso interno.",
   "inicio": "Montar aviso da equipe",
   "itens": [
     {

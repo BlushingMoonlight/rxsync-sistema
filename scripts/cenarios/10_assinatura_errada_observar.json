@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10 (DEC-119): modo observar (o padrão depois do Merge). Pedido com a assinatura errada. Esperado: segue como antes e avisa no Telegram, dizendo para NÃO mudar para recusar. (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('chatwoot_webhook_segredo', 'segredo-de-teste')\")",
+  "_sobre": "Workflow 10 (DEC-119): modo observar (o padrão depois do Merge). Pedido com a assinatura errada. Esperado: segue como antes e manda o aviso interno, dizendo para NÃO mudar para recusar. (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('chatwoot_webhook_segredo', 'segredo-de-teste')\")",
   "inicio": "Webhook",
   "itens": [
     {

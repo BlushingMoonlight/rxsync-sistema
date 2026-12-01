@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 02 com o banco ligado: grava a categoria 'alertas', o tipo 'integracao_agenda', a clínica 'CLI-007' e, desde o sql/082 (DEC-179, substitui a DEC-055), o texto do aviso (o mesmo que ia ao Telegram). Confira: SELECT * FROM central_avisos.",
+  "_sobre": "Workflow 02 com o banco ligado: grava a categoria 'alertas', o tipo 'integracao_agenda', a clínica 'CLI-007' e, desde o sql/082 (DEC-179, substitui a DEC-055), o texto do aviso. Confira: SELECT * FROM central_avisos.",
   "inicio": "Receber aviso",
   "itens": [
     {

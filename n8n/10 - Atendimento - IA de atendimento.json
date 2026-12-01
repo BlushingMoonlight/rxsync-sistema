@@ -1338,7 +1338,7 @@
         1264
       ],
       "parameters": {
-        "content": "## Acionar equipe (A10)\nA IA chama a ferramenta **acionar_equipe** quando há urgência, quando o paciente pede uma pessoa ou quando o assunto está em *Quando ela deve chamar uma pessoa*.\n\n1. Manda um WhatsApp, **pelo número da própria clínica**, para o `whatsapp_alerta` do cadastro, com nome, telefone e motivo.\n2. Deixa uma nota interna na conversa (🔔 Equipe acionada). Essa nota faz a IA ficar em silêncio pelo tempo de `pausa_humano_horas`.\n3. Se o WhatsApp não sair (número vazio ou instância desconectada), avisa no Telegram.",
+        "content": "## Acionar equipe (A10)\nA IA chama a ferramenta **acionar_equipe** quando há urgência, quando o paciente pede uma pessoa ou quando o assunto está em *Quando ela deve chamar uma pessoa*.\n\n1. Manda um WhatsApp, **pelo número da própria clínica**, para o `whatsapp_alerta` do cadastro, com nome, telefone e motivo.\n2. Deixa uma nota interna na conversa (🔔 Equipe acionada). Essa nota faz a IA ficar em silêncio pelo tempo de `pausa_humano_horas`.\n3. Se o WhatsApp não sair (número vazio ou instância desconectada), manda o aviso interno (Central › Avisos, pelo 02).",
         "height": 380,
         "width": 900,
         "color": 5

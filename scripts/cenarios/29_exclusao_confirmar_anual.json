@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 29 (sql/051): confirmar o link (anual). Esperado: pedido para a equipe (cláusula 18.4) no Telegram; cancelar_em continua vazio. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "_sobre": "Workflow 29 (sql/051): confirmar o link (anual). Esperado: pedido para a equipe (cláusula 18.4) na Central › Avisos; cancelar_em continua vazio. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
   "inicio": "Webhook",
   "itens": [
     {

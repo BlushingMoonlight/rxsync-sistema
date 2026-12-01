@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10 (#91, A-01, DEC-119): pedido assinado com outro segredo (um pedido forjado). Modo recusar. Esperado: para no \"Seguir?\" (nada chega à IA) e avisa no Telegram (Alertas), 1 vez por dia. (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('chatwoot_webhook_segredo', 'segredo-de-teste')\" -c \"UPDATE config_segredos SET valor = 'recusar' WHERE nome = 'chatwoot_webhook_modo'\")",
+  "_sobre": "Workflow 10 (#91, A-01, DEC-119): pedido assinado com outro segredo (um pedido forjado). Modo recusar. Esperado: para no \"Seguir?\" (nada chega à IA) e manda o aviso interno (Alertas), 1 vez por dia. (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('chatwoot_webhook_segredo', 'segredo-de-teste')\" -c \"UPDATE config_segredos SET valor = 'recusar' WHERE nome = 'chatwoot_webhook_modo'\")",
   "inicio": "Webhook",
   "itens": [
     {

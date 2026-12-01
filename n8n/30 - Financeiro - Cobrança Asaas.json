@@ -173,7 +173,7 @@
     {
       "id": "11c658cf-bf82-4424-b6c9-02185340723a",
       "name": "Marcar início",
-      "notes": "Grava ANTES de criar no Asaas: se algo falhar no meio, a próxima rodada não cobra de novo (e você recebe um aviso no Telegram).",
+      "notes": "Grava ANTES de criar no Asaas: se algo falhar no meio, a próxima rodada não cobra de novo (e você recebe um aviso na Central › Avisos).",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
       "retryOnFail": true,

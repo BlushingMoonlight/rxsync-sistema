@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 29 (sql/060, #183, DEC-136): a pessoa da equipe pausa a assistente pelo painel. O banco grava ativo = NAO e quem pausou; o registro guarda a pessoa (papel equipe) e o Telegram diz \"uma pessoa da equipe\", sem nome nem e-mail. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "_sobre": "Workflow 29 (sql/060, #183, DEC-136): a pessoa da equipe pausa a assistente pelo painel. O banco grava ativo = NAO e quem pausou; o registro guarda a pessoa (papel equipe) e o aviso interno diz \"uma pessoa da equipe\", sem nome nem e-mail. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
   "inicio": "Webhook",
   "itens": [
     {

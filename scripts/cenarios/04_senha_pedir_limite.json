@@ -23,6 +23,6 @@
     "Resposta: {\"ok\":false,\"mensagem\":\"Espere 1 minuto para pedir outro código.\"}"
   ],
   "_nao_espera": [
-    "📨"
+    "Notificar (aviso na Central)"
   ]
 }

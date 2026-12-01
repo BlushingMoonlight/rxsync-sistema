@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 31 (F-02, DEC-120): o Asaas devolve 500 ao cancelar a assinatura. Esperado: a clínica fica Cancelado com asaas_cancelar_falta = hoje e o Telegram diz que o Asaas NÃO cancelou; a taxa em aberto só é avisada. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, status, ativo, asaas_assinatura_id, cancelar_em) VALUES ('CLI-K', 'k@clinica.test', 'Ativo', 'SIM', 'sub_k', '2026-10-20')\")",
+  "_sobre": "Workflow 31 (F-02, DEC-120): o Asaas devolve 500 ao cancelar a assinatura. Esperado: a clínica fica Cancelado com asaas_cancelar_falta = hoje e o aviso interno diz que o Asaas NÃO cancelou; a taxa em aberto só é avisada. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, status, ativo, asaas_assinatura_id, cancelar_em) VALUES ('CLI-K', 'k@clinica.test', 'Ativo', 'SIM', 'sub_k', '2026-10-20')\")",
   "inicio": "Cancelar assinatura no Asaas",
   "itens": [
     {

@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 11, lembrete (A-12, DEC-123): a terceira falha seguida. Esperado: o lembrete é dado como tratado (lembretes_enviados = 24), a contagem volta a 0 e o Telegram é avisado (1 vez por dia por clínica). (antes: psql -f scripts/cenarios/10_agenda_dados.sql -c \"UPDATE agendamentos SET lembrete_tentativas = 2 WHERE id = 9701\")",
+  "_sobre": "Workflow 11, lembrete (A-12, DEC-123): a terceira falha seguida. Esperado: o lembrete é dado como tratado (lembretes_enviados = 24), a contagem volta a 0 e sai o aviso interno (1 vez por dia por clínica). (antes: psql -f scripts/cenarios/10_agenda_dados.sql -c \"UPDATE agendamentos SET lembrete_tentativas = 2 WHERE id = 9701\")",
   "inicio": "Contar falha do lembrete",
   "itens": [
     {

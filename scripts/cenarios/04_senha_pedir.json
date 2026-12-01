@@ -28,7 +28,7 @@
   ],
   "_nao_espera": [
     "\"app\":true",
-    "telegram.org",
+    "Notificar (aviso na Central)",
     "\"codigo\""
   ],
   "mostrar_corpo_http": true

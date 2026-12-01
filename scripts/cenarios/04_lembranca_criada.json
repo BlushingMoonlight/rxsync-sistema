@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04 · aparelho lembrado (sql/048, DEC-109): desafio + código certos lembram o aparelho sem perguntar. Esperado: sessão, lembrança (64 letras) e o aviso de entrada de sempre. (antes: psql -f scripts/cenarios/04_central_dados.sql) Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar), sem Telegram.",
+  "_sobre": "Workflow 04 · aparelho lembrado (sql/048, DEC-109): desafio + código certos lembram o aparelho sem perguntar. Esperado: sessão, lembrança (64 letras) e o aviso de entrada de sempre. (antes: psql -f scripts/cenarios/04_central_dados.sql) Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar).",
   "inicio": "Webhook (central)",
   "itens": [
     {

@@ -24,7 +24,7 @@
     "Banco depois: [{\"ativo\":\"SIM\"}]"
   ],
   "_nao_espera": [
-    "📨"
+    "Notificar (aviso na Central)"
   ],
   "_depois_sql": "SELECT ativo FROM cadastro WHERE cliente_id = 'CLI-TESTE-ESS'"
 }
