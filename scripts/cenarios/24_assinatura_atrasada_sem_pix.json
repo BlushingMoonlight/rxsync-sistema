@@ -1,0 +1,58 @@
+{
+  "_sobre": "Workflow 24 (DEC-223): a mesma mensalidade vencida, numa clínica que paga pelo Asaas. Esperado: continua \"atrasada\", com a cobrança e o link para pagar (a regra nova só vale para quem paga por Pix combinado). (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE cadastro SET modalidade = 'contratado', status = 'Ativo' WHERE cliente_id = 'pag-ess'\")",
+  "_sessao": "pag-ess",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "assinatura_ver",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "assinatura_ver",
+          "dados": {}
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "simular": {
+    "Cobranças do cliente": [
+      {
+        "data": [
+          {
+            "id": "pay_vencida",
+            "status": "OVERDUE",
+            "dueDate": "2026-11-18",
+            "value": 299,
+            "invoiceUrl": "https://sandbox.asaas.com/i/pay_vencida",
+            "description": "RXSync — Essencial"
+          }
+        ]
+      }
+    ],
+    "Assinatura no Asaas": [
+      {
+        "nextDueDate": "2026-12-15",
+        "status": "ACTIVE"
+      }
+    ]
+  },
+  "_espera": [
+    "\"situacao\":\"atrasada\"",
+    "sandbox.asaas.com/i/pay_vencida",
+    "\"pix_combinado\":false"
+  ]
+}

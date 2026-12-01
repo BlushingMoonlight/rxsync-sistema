@@ -1454,7 +1454,7 @@
         2208
       ],
       "parameters": {
-        "jsCode": "// Quem vigiar: cliente no ar, com a assistente ligada e atendendo pelo WhatsApp\n// (não vigia quem está no ambiente de teste do site, onde a instância pode estar desligada de propósito).\nconst t = v => String(v == null ? '' : v).trim();\nreturn $input.all().map(i => i.json)\n  .filter(l => l && l.cliente_id && t(l.ativo).toUpperCase() === 'SIM' && t(l.data_golive) && t(l.instancia_evolution)\n    && ['Ativo', 'Em teste'].includes(t(l.status))\n    && (!t(l.inbox_id_whatsapp) || t(l.inbox_id) === t(l.inbox_id_whatsapp)))\n  .map(l => ({ json: { cliente_id: t(l.cliente_id), nome: t(l.nome_exibicao) || t(l.cliente_id), instancia: t(l.instancia_evolution),\n                       numero: t(l.numero_whatsapp), email: t(l.email), alerta: t(l.whatsapp_alerta),\n                       _conexao: l._conexao || null } }));"
+        "jsCode": "// Quem vigiar: cliente no ar, com a assistente ligada e atendendo pelo WhatsApp\n// (não vigia quem está no ambiente de teste do site, onde a instância pode estar desligada de propósito).\nconst t = v => String(v == null ? '' : v).trim();\nreturn $input.all().map(i => i.json)\n  .filter(l => l && l.cliente_id && t(l.ativo).toUpperCase() === 'SIM' && t(l.data_golive) && t(l.instancia_evolution)\n    && ['Ativo', 'Em teste'].includes(t(l.status))\n    && (!t(l.inbox_id_whatsapp) || t(l.inbox_id) === t(l.inbox_id_whatsapp)))\n  .map(l => ({ json: { cliente_id: t(l.cliente_id), nome: t(l.nome_exibicao) || t(l.cliente_id), instancia: t(l.instancia_evolution),\n                       numero: t(l.numero_whatsapp), email: t(l.email), alerta: t(l.whatsapp_alerta), representante: t(l.representante_nome),\n                       _conexao: l._conexao || null } }));"
       }
     },
     {
@@ -1781,6 +1781,84 @@
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "1cf958dc-694d-4c2b-acff-fb3a7c22e1f7",
+      "name": "Caiu e tem e-mail?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1568,
+        2428
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "0a645253-c4cd-4136-b13f-47ab8418ad84",
+              "leftValue": "={{ $json.evento === 'caiu' && !!String($json.email || '').trim() }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a0d11f3c-010b-41c8-b23f-30221e0f13f4",
+      "name": "Montar e-mail (WhatsApp caiu)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1328,
+        2428
+      ],
+      "parameters": {
+        "jsCode": "// DEC-223: a vigia confirmou a queda (2 checagens seguidas fora do ar). A clínica sabe na hora, pelo e-mail e pela faixa do\n// painel (\"WhatsApp desconectado\"), com o mesmo caminho. Moldura da P12 (600 px, as cores da lista).\nconst esc = s => String(s == null ? '' : s).replace(/[&<>\"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;' })[ch]);\nreturn $input.all().map(i => {\n  const a = i.json;\n  const nome = esc(a.representante || a.nome);\n  const corpo = '<div style=\"font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;padding:24px 16px;background:#FFFFFF;color:#15191C;font-size:16px;line-height:1.5\">'\n    + '<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin:0 0 24px\"><tr><td style=\"vertical-align:middle;padding:0 10px 0 0\"><img src=\"https://rxsync.com.br/assets/email/rxsync-email.png\" width=\"32\" height=\"32\" alt=\"\" style=\"display:block;border:0\"></td><td style=\"vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:18px;font-weight:bold;color:#15191C\">RXSync</td></tr></table>'\n    + '<p style=\"font-size:18px;color:#15191C;margin:0 0 20px\"><strong>WhatsApp desconectado: a assistente não está respondendo, ' + nome + '.</strong></p>'\n    + '<p>O WhatsApp do ' + esc(a.nome) + ' desconectou da RXSync' + (a.desde ? ' (desde ' + esc(a.desde) + ')' : '') + '. Enquanto isso, as mensagens dos pacientes chegam no celular da clínica, mas a assistente não responde.</p>'\n    + '<p style=\"font-size:17px;color:#15191C;margin:28px 0 8px\"><strong>Para voltar</strong></p>'\n    + '<p>No seu painel, abra ' + 'Conta › Assinatura e WhatsApp › WhatsApp da clínica › “Reconectar ou trocar o número”' + ' e aponte a câmera do WhatsApp da clínica para o código (no celular: WhatsApp › Aparelhos conectados › Conectar um aparelho). Leva menos de um minuto.</p>'\n    + '<p style=\"margin-top:28px\"><a href=\"https://rxsync.com.br/painel/#conta/whatsapp\" style=\"color:#0A5148;font-weight:600\">Abrir o WhatsApp da clínica no painel</a></p>'\n    + '<p style=\"margin-top:28px\">Se o código não aparecer ou algo der errado, responda este e-mail. Uma pessoa lê.</p>'\n    + '<p style=\"margin-top:28px\">Equipe RXSync<br><a href=\"mailto:contato@rxsync.com.br\" style=\"color:#4A545A\">contato@rxsync.com.br</a></p>'\n    + '<p style=\"font-size:12px;color:#4A545A;margin-top:32px;border-top:1px solid #E3E7E8;padding-top:16px\">RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78</p></div>';\n  return { json: { ...a, corpo } };\n});"
+      }
+    },
+    {
+      "id": "1d20d9fd-d992-4578-9932-cb530f99aeb8",
+      "name": "Avisar a clínica (WhatsApp caiu)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput",
+      "position": [
+        -1088,
+        2428
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$json.email], reply_to: 'contato@rxsync.com.br', subject: 'WhatsApp desconectado — ' + $json.nome, html: $json.corpo }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "go96Vh6kalFyVktS",
+          "name": "Resend"
         }
       }
     }
@@ -2518,6 +2596,11 @@
             "node": "Notificar (conexão)",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Caiu e tem e-mail?",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -2549,6 +2632,29 @@
         [
           {
             "node": "Marcar grupos ajustados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Caiu e tem e-mail?": {
+      "main": [
+        [
+          {
+            "node": "Montar e-mail (WhatsApp caiu)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Montar e-mail (WhatsApp caiu)": {
+      "main": [
+        [
+          {
+            "node": "Avisar a clínica (WhatsApp caiu)",
             "type": "main",
             "index": 0
           }

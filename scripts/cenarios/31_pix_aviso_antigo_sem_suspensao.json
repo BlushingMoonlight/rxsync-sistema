@@ -1,0 +1,60 @@
+{
+  "_sobre": "Workflow 31 (DEC-223, sql/108): a mesma clínica por Pix, que já tinha recebido o aviso de atraso antes da regra nova (inadimplencia_aviso preenchido), agora com 12 dias de atraso. Esperado: o aviso é limpo (limpar_aviso) e ela não é suspensa nem recebe e-mail.",
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+12@T12:00:00-03:00"
+  },
+  "inicio": "Decidir",
+  "ate": "Decidir",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Config": [
+      {
+        "api": "https://api-sandbox.asaas.com/v3"
+      }
+    ],
+    "Cobranças vencidas": [
+      {
+        "data": [
+          {
+            "id": "pay_pix",
+            "customer": "cus_pix",
+            "externalReference": "CLI-PIX",
+            "dueDate": "@DIA+0@",
+            "value": 299,
+            "invoiceUrl": "https://sandbox.asaas.com/i/pay_pix"
+          }
+        ],
+        "hasMore": false
+      }
+    ],
+    "Ler cadastros": [
+      {
+        "cliente_id": "CLI-PIX",
+        "status": "Ativo",
+        "ativo": "SIM",
+        "modalidade": "contratado",
+        "nome_exibicao": "Clínica Pix",
+        "email": "pix@clinica.test",
+        "valor_mensal": "299",
+        "asaas_valor": "299",
+        "asaas_assinatura_id": "sub_pix",
+        "asaas_cliente_id": "cus_pix",
+        "_ciclo": "mensal",
+        "_forma_pagamento": "",
+        "data_golive": "2026-11-28",
+        "pagamento_fora_asaas": "SIM",
+        "inadimplencia_aviso": "@DIA+5@"
+      }
+    ]
+  },
+  "_espera": [
+    "\"acao\":\"limpar_aviso\""
+  ],
+  "_nao_espera": [
+    "avisar_suspensao",
+    "\"acao\":\"suspender\"",
+    "alerta_atraso"
+  ]
+}

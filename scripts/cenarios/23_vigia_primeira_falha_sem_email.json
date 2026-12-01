@@ -1,0 +1,33 @@
+{
+  "_sobre": "Workflow 23 (DEC-223): a primeira checagem fora do ar (pode ser oscilação). Esperado: nenhum aviso, nem ao Jean nem à clínica; a vigia só guarda a falha.",
+  "inicio": "Mudou a conexão?",
+  "itens": [
+    {
+      "instance": {
+        "state": "connecting"
+      }
+    }
+  ],
+  "fixos": {
+    "Quem vigiar": [
+      {
+        "cliente_id": "pag-ess",
+        "nome": "Clínica Pagamento Essencial",
+        "instancia": "pag-ess",
+        "numero": "5548999990000",
+        "email": "ess@clinica.test",
+        "alerta": "",
+        "representante": "Dra. Ana",
+        "_conexao": null
+      }
+    ]
+  },
+  "_espera": [
+    "\"falhas\":\"1\""
+  ],
+  "_nao_espera": [
+    "Notificar (conexão)",
+    "Avisar a clínica (WhatsApp caiu)"
+  ],
+  "_depois_sql": "SELECT valor->>'falhas' AS falhas FROM estado_workflows WHERE workflow = '23_conexao' AND chave = 'pag-ess'"
+}

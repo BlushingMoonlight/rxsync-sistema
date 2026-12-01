@@ -1,0 +1,57 @@
+{
+  "_sobre": "Workflow 31 (DEC-223): a mesma situação de atraso (5 dias), mas a clínica paga pelo Asaas (sem pagamento_fora_asaas). Esperado: o aviso de suspensão continua (a regra da Cláusula 11.7 não muda para quem paga pelo Asaas).",
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+5@T12:00:00-03:00"
+  },
+  "inicio": "Decidir",
+  "ate": "Decidir",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Config": [
+      {
+        "api": "https://api-sandbox.asaas.com/v3"
+      }
+    ],
+    "Cobranças vencidas": [
+      {
+        "data": [
+          {
+            "id": "pay_pix",
+            "customer": "cus_pix",
+            "externalReference": "CLI-PIX",
+            "dueDate": "@DIA+0@",
+            "value": 299,
+            "invoiceUrl": "https://sandbox.asaas.com/i/pay_pix"
+          }
+        ],
+        "hasMore": false
+      }
+    ],
+    "Ler cadastros": [
+      {
+        "cliente_id": "CLI-PIX",
+        "status": "Ativo",
+        "ativo": "SIM",
+        "modalidade": "contratado",
+        "nome_exibicao": "Clínica Pix",
+        "email": "pix@clinica.test",
+        "valor_mensal": "299",
+        "asaas_valor": "299",
+        "asaas_assinatura_id": "sub_pix",
+        "asaas_cliente_id": "cus_pix",
+        "_ciclo": "mensal",
+        "_forma_pagamento": "",
+        "data_golive": "2026-11-28",
+        "pagamento_fora_asaas": ""
+      }
+    ]
+  },
+  "_espera": [
+    "\"acao\":\"avisar_suspensao\""
+  ],
+  "_nao_espera": [
+    "\"pix\":true"
+  ]
+}
