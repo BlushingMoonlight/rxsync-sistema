@@ -5635,15 +5635,20 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
       vencida só gera o alerta para o Jean na Central (Financeiro, no 5º dia), e um aviso de atraso que já existia é limpo;
     - o painel (Conta › Assinatura e WhatsApp › Plano e pagamento) mostra "Pagamento por Pix combinado com a RXSync", sem
       as cobranças do Asaas, sem "Pagar agora" e sem "Pagamento em atraso" (o 24 manda a situação `pix_combinado`);
-    - a `asaas_sem_avisos` (DEC-188) continua só desligando os avisos do próprio Asaas. Não foi usada para isso porque pode
-      valer para quem paga pelo Asaas, e tirar a suspensão de quem deve de verdade seria um erro;
+    - os avisos do próprio Asaas também ficam desligados: o 30 trata a marca nova como a `asaas_sem_avisos` da DEC-188
+      (`notificationDisabled` no cliente do Asaas e sem o e-mail do link). A `asaas_sem_avisos` não foi usada no lugar da
+      marca nova porque pode valer para quem paga pelo Asaas, e tirar a suspensão de quem deve de verdade seria um erro;
+    - o alerta de atraso ao Jean (o 30 e o 31) diz que a clínica paga por Pix e não é suspensa;
     - a CLI-904 fica marcada no `sql/108`, que também limpa o aviso de atraso de 29/11 (sem suspensão em 04/12). O Jean
       já marcou o mês como "Recebi em dinheiro" e mudou o vencimento para **todo dia 15** pela Central;
   - **WhatsApp que cai depois do go-live:** quando a vigia do 23 confirma a queda (2 checagens seguidas fora do ar, como
-    antes), além do alerta ao Jean:
+    antes), além do alerta ao Jean, e só com um estado real do WhatsApp (`close` ou `connecting`; nunca quando a Evolution
+    não responde nem quando metade ou mais das clínicas vigiadas, com pelo menos 3, caem juntas, que é queda do nosso lado
+    e só o Jean resolve; a vigia guarda essa marca como `clinica`, separada da `avisado` do Jean):
     - o painel mostra, no alto de todas as telas, a faixa "WhatsApp desconectado: a assistente não está respondendo."
       com o botão "Reconectar", que leva a Conta › Assinatura e WhatsApp › WhatsApp da clínica (o 24 manda
-      `conta.whatsapp_desconectado`, lido do que a vigia guarda em `estado_workflows`); quando a conexão volta, a faixa some;
+      `conta.whatsapp_desconectado`, lido da marca `clinica` em `estado_workflows`); quando a conexão volta, a faixa some.
+      Para a equipe, a faixa pede para avisar o dono (só o dono reconecta);
     - a clínica recebe o e-mail "WhatsApp desconectado — (clínica)", na moldura da P12, com o mesmo caminho. Quando a
       conexão volta, só o Jean é avisado, como antes;
   - **a causa da queda de 28/11:** nenhum passo dos nossos workflows mexe sozinho na sessão de uma clínica no ar. A vigia

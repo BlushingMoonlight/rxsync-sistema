@@ -36,7 +36,8 @@
     "WhatsApp desconectado: a assistente não está respondendo, Dra. Ana.",
     "Conta › Assinatura e WhatsApp › WhatsApp da clínica",
     "desde 28/11/2026, 10:00:00",
-    "max-width:600px"
+    "max-width:600px",
+    "[{\"avisado\":\"true\",\"clinica\":\"true\"}]"
   ],
-  "_depois_sql": "SELECT valor->>'avisado' AS avisado FROM estado_workflows WHERE workflow = '23_conexao' AND chave = 'pag-ess'"
+  "_depois_sql": "SELECT valor->>'avisado' AS avisado, valor->>'clinica' AS clinica FROM estado_workflows WHERE workflow = '23_conexao' AND chave = 'pag-ess'"
 }

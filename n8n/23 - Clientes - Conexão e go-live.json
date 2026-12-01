@@ -1497,7 +1497,7 @@
         2208
       ],
       "parameters": {
-        "jsCode": "// Compara com a última checagem e só avisa quando o estado MUDA. Caiu: depois de 2 checagens seguidas fora do ar (20 min),\n// para não avisar por oscilação. Voltou: na hora.\n// A última checagem vem do banco (#84, estado_workflows, lida no \"Ler cadastros (vigia)\") e o estado novo é gravado no\n// \"Gravar estado da conexão\": publicar o workflow de novo não faz a vigia \"esquecer\" quem estava fora do ar.\nconst clientes = $('Quem vigiar').all().map(i => i.json);\nconst estados = $input.all().map(i => i.json);\nconst agoraBR = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });\nconst novo = {};\nconst avisos = [];\nclientes.forEach((c, k) => {\n  const r = estados[k] || {};\n  const estado = String(r?.instance?.state || r?.state || (r?.error ? 'erro' : '') || 'desconhecido').toLowerCase();\n  const { _conexao, ...dados } = c;\n  const s = Object.assign({ falhas: 0, avisado: false, desde: '' }, _conexao || {});\n  if (estado === 'open') {\n    if (s.avisado) avisos.push({ ...dados, evento: 'voltou', estado, desde: s.desde, agora: agoraBR });\n    novo[c.cliente_id] = { falhas: 0, avisado: false, desde: '' };\n    return;\n  }\n  s.falhas += 1;\n  if (!s.desde) s.desde = agoraBR;\n  if (s.falhas >= 2 && !s.avisado) { s.avisado = true; avisos.push({ ...dados, evento: 'caiu', estado, desde: s.desde, agora: agoraBR }); }\n  novo[c.cliente_id] = s;\n});\nreturn [{ json: { estados: novo, avisos } }];"
+        "jsCode": "// Compara com a última checagem e só avisa quando o estado MUDA. Caiu: depois de 2 checagens seguidas fora do ar (20 min),\n// para não avisar por oscilação. Voltou: na hora.\n// A última checagem vem do banco (#84, estado_workflows, lida no \"Ler cadastros (vigia)\") e o estado novo é gravado no\n// \"Gravar estado da conexão\": publicar o workflow de novo não faz a vigia \"esquecer\" quem estava fora do ar.\nconst clientes = $('Quem vigiar').all().map(i => i.json);\nconst estados = $input.all().map(i => i.json);\nconst agoraBR = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });\nconst novo = {};\nconst avisos = [];\n// DEC-223: o aviso à clínica (o e-mail \"WhatsApp desconectado\" e a faixa do painel, marca \"clinica\") só sai com um estado\n// real do WhatsApp (close ou connecting). Sem resposta da Evolution (erro, desconhecido) ou com metade ou mais das clínicas\n// vigiadas fora na mesma checagem (pelo menos 3), o problema é do nosso lado: só o Jean é avisado.\nconst avisosClinica = [];\nconst estadoDe = r => String(r?.instance?.state || r?.state || (r?.error ? 'erro' : '') || 'desconhecido').toLowerCase();\nconst foraAgora = clientes.filter((c, k) => estadoDe(estados[k] || {}) !== 'open').length;\nconst geral = clientes.length >= 3 && foraAgora * 2 >= clientes.length;\nclientes.forEach((c, k) => {\n  const r = estados[k] || {};\n  const estado = estadoDe(r);\n  const { _conexao, ...dados } = c;\n  const s = Object.assign({ falhas: 0, avisado: false, desde: '', clinica: false }, _conexao || {});\n  if (estado === 'open') {\n    if (s.avisado) avisos.push({ ...dados, evento: 'voltou', estado, desde: s.desde, agora: agoraBR });\n    novo[c.cliente_id] = { falhas: 0, avisado: false, desde: '', clinica: false };\n    return;\n  }\n  s.falhas += 1;\n  if (!s.desde) s.desde = agoraBR;\n  if (s.falhas >= 2 && !s.avisado) { s.avisado = true; avisos.push({ ...dados, evento: 'caiu', estado, desde: s.desde, agora: agoraBR }); }\n  if (s.falhas >= 2 && !s.clinica && ['close', 'connecting'].includes(estado) && !geral) {\n    s.clinica = true;\n    if (dados.email) avisosClinica.push({ ...dados, estado, desde: s.desde, agora: agoraBR });\n  }\n  novo[c.cliente_id] = s;\n});\nreturn [{ json: { estados: novo, avisos, avisos_clinica: avisosClinica, geral } }];"
       }
     },
     {
@@ -1785,39 +1785,6 @@
       }
     },
     {
-      "id": "1cf958dc-694d-4c2b-acff-fb3a7c22e1f7",
-      "name": "Caiu e tem e-mail?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.3,
-      "position": [
-        -1568,
-        2428
-      ],
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 3
-          },
-          "conditions": [
-            {
-              "id": "0a645253-c4cd-4136-b13f-47ab8418ad84",
-              "leftValue": "={{ $json.evento === 'caiu' && !!String($json.email || '').trim() }}",
-              "rightValue": true,
-              "operator": {
-                "type": "boolean",
-                "operation": "equals"
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      }
-    },
-    {
       "id": "a0d11f3c-010b-41c8-b23f-30221e0f13f4",
       "name": "Montar e-mail (WhatsApp caiu)",
       "type": "n8n-nodes-base.code",
@@ -1827,7 +1794,7 @@
         2428
       ],
       "parameters": {
-        "jsCode": "// DEC-223: a vigia confirmou a queda (2 checagens seguidas fora do ar). A clínica sabe na hora, pelo e-mail e pela faixa do\n// painel (\"WhatsApp desconectado\"), com o mesmo caminho. Moldura da P12 (600 px, as cores da lista).\nconst esc = s => String(s == null ? '' : s).replace(/[&<>\"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;' })[ch]);\nreturn $input.all().map(i => {\n  const a = i.json;\n  const nome = esc(a.representante || a.nome);\n  const corpo = '<div style=\"font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;padding:24px 16px;background:#FFFFFF;color:#15191C;font-size:16px;line-height:1.5\">'\n    + '<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin:0 0 24px\"><tr><td style=\"vertical-align:middle;padding:0 10px 0 0\"><img src=\"https://rxsync.com.br/assets/email/rxsync-email.png\" width=\"32\" height=\"32\" alt=\"\" style=\"display:block;border:0\"></td><td style=\"vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:18px;font-weight:bold;color:#15191C\">RXSync</td></tr></table>'\n    + '<p style=\"font-size:18px;color:#15191C;margin:0 0 20px\"><strong>WhatsApp desconectado: a assistente não está respondendo, ' + nome + '.</strong></p>'\n    + '<p>O WhatsApp do ' + esc(a.nome) + ' desconectou da RXSync' + (a.desde ? ' (desde ' + esc(a.desde) + ')' : '') + '. Enquanto isso, as mensagens dos pacientes chegam no celular da clínica, mas a assistente não responde.</p>'\n    + '<p style=\"font-size:17px;color:#15191C;margin:28px 0 8px\"><strong>Para voltar</strong></p>'\n    + '<p>No seu painel, abra ' + 'Conta › Assinatura e WhatsApp › WhatsApp da clínica › “Reconectar ou trocar o número”' + ' e aponte a câmera do WhatsApp da clínica para o código (no celular: WhatsApp › Aparelhos conectados › Conectar um aparelho). Leva menos de um minuto.</p>'\n    + '<p style=\"margin-top:28px\"><a href=\"https://rxsync.com.br/painel/#conta/whatsapp\" style=\"color:#0A5148;font-weight:600\">Abrir o WhatsApp da clínica no painel</a></p>'\n    + '<p style=\"margin-top:28px\">Se o código não aparecer ou algo der errado, responda este e-mail. Uma pessoa lê.</p>'\n    + '<p style=\"margin-top:28px\">Equipe RXSync<br><a href=\"mailto:contato@rxsync.com.br\" style=\"color:#4A545A\">contato@rxsync.com.br</a></p>'\n    + '<p style=\"font-size:12px;color:#4A545A;margin-top:32px;border-top:1px solid #E3E7E8;padding-top:16px\">RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78</p></div>';\n  return { json: { ...a, corpo } };\n});"
+        "jsCode": "// DEC-223: a vigia confirmou a queda (2 checagens seguidas fora do ar). A clínica sabe na hora, pelo e-mail e pela faixa do\n// painel (\"WhatsApp desconectado\"), com o mesmo caminho. Moldura da P12 (600 px, as cores da lista).\nconst esc = s => String(s == null ? '' : s).replace(/[&<>\"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[ch]);\nreturn $input.all().map(i => {\n  const a = i.json;\n  const nome = esc(a.representante || a.nome);\n  const corpo = '<div style=\"font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;padding:24px 16px;background:#FFFFFF;color:#15191C;font-size:16px;line-height:1.5\">'\n    + '<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin:0 0 24px\"><tr><td style=\"vertical-align:middle;padding:0 10px 0 0\"><img src=\"https://rxsync.com.br/assets/email/rxsync-email.png\" width=\"32\" height=\"32\" alt=\"\" style=\"display:block;border:0\"></td><td style=\"vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:18px;font-weight:bold;color:#15191C\">RXSync</td></tr></table>'\n    + '<p style=\"font-size:18px;color:#15191C;margin:0 0 20px\"><strong>WhatsApp desconectado: a assistente não está respondendo, ' + nome + '.</strong></p>'\n    + '<p>O WhatsApp do ' + esc(a.nome) + ' desconectou da RXSync' + (a.desde ? ' (desde ' + esc(a.desde) + ')' : '') + '. Enquanto isso, as mensagens dos pacientes chegam no celular da clínica, mas a assistente não responde.</p>'\n    + '<p style=\"font-size:17px;color:#15191C;margin:28px 0 8px\"><strong>Para voltar</strong></p>'\n    + '<p>No seu painel, abra ' + 'Conta › Assinatura e WhatsApp › WhatsApp da clínica › “Reconectar ou trocar o número”' + ' e aponte a câmera do WhatsApp da clínica para o código (no celular: WhatsApp › Aparelhos conectados › Conectar um aparelho). Leva menos de um minuto.</p>'\n    + '<p style=\"margin-top:28px\"><a href=\"https://rxsync.com.br/painel/#conta/whatsapp\" style=\"color:#0A5148;font-weight:600\">Abrir o WhatsApp da clínica no painel</a></p>'\n    + '<p style=\"margin-top:28px\">Se o código não aparecer ou algo der errado, responda este e-mail. Uma pessoa lê.</p>'\n    + '<p style=\"margin-top:28px\">Equipe RXSync<br><a href=\"mailto:contato@rxsync.com.br\" style=\"color:#4A545A\">contato@rxsync.com.br</a></p>'\n    + '<p style=\"font-size:12px;color:#4A545A;margin-top:32px;border-top:1px solid #E3E7E8;padding-top:16px\">RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78</p></div>';\n  return { json: { ...a, corpo } };\n});"
       }
     },
     {
@@ -1860,6 +1827,19 @@
           "id": "go96Vh6kalFyVktS",
           "name": "Resend"
         }
+      }
+    },
+    {
+      "id": "0adf23f3-38d9-4c94-bf04-7ab9c3d391c3",
+      "name": "Separar avisos à clínica",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1568,
+        2428
+      ],
+      "parameters": {
+        "jsCode": "// DEC-223: um item por clínica que recebe o e-mail \"WhatsApp desconectado\" (queda confirmada, estado real, não geral).\nreturn ($('Mudou a conexão?').first().json.avisos_clinica || []).map(a => ({ json: a }));"
       }
     }
   ],
@@ -2585,6 +2565,11 @@
             "node": "Separar avisos (conexão)",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Separar avisos à clínica",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -2594,11 +2579,6 @@
         [
           {
             "node": "Notificar (conexão)",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Caiu e tem e-mail?",
             "type": "main",
             "index": 0
           }
@@ -2638,23 +2618,22 @@
         ]
       ]
     },
-    "Caiu e tem e-mail?": {
-      "main": [
-        [
-          {
-            "node": "Montar e-mail (WhatsApp caiu)",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        []
-      ]
-    },
     "Montar e-mail (WhatsApp caiu)": {
       "main": [
         [
           {
             "node": "Avisar a clínica (WhatsApp caiu)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar avisos à clínica": {
+      "main": [
+        [
+          {
+            "node": "Montar e-mail (WhatsApp caiu)",
             "type": "main",
             "index": 0
           }

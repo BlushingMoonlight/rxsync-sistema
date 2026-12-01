@@ -1,0 +1,58 @@
+{
+  "_sobre": "Workflow 30 (DEC-223, sql/108): a clínica marcada só como \"paga por Pix combinado\" (pagamento_fora_asaas = SIM, sem a asaas_sem_avisos), com o cliente já no Asaas. Esperado: os avisos do cliente são desligados no Asaas (POST /customers com notificationDisabled) antes de criar a assinatura (vencimento combinado, sem a taxa); o e-mail com o link NÃO sai (\"Mandar e-mail do link?\" pela saída falsa) e o aviso da Central diz que não houve e-mail. (antes: psql -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, representante_nome, representante_cpf, email, plano, valor_mensal, valor_setup, ativo, status, modalidade, data_aceite, asaas_cliente_id, cobranca_inicio, implantacao_paga_em, pagamento_fora_asaas) VALUES ('CLI-PIX-1', 'Clínica Pix', 'Ana Pix', '52998224725', 'pix@clinica.test', 'Essencial', '299', '999', 'NAO', 'Em implantação', 'contratado', '2026-10-14 10:00:00', 'cus_pix', '2099-11-18', '2026-10-14', 'SIM')\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Procurar cliente": [
+      {
+        "data": [
+          {
+            "id": "cus_pix"
+          }
+        ]
+      }
+    ],
+    "Desligar avisos do Asaas": [
+      {
+        "id": "cus_pix",
+        "notificationDisabled": true
+      }
+    ],
+    "Criar assinatura": [
+      {
+        "id": "sub_pix"
+      }
+    ],
+    "Primeira cobrança": [
+      {
+        "data": [
+          {
+            "id": "pay_pix",
+            "dueDate": "2099-11-18",
+            "invoiceUrl": "https://sandbox.asaas.com/i/pay_pix"
+          }
+        ]
+      }
+    ]
+  },
+  "_depois_sql": "SELECT asaas_assinatura_id, asaas_taxa_id, asaas_taxa_em FROM cadastro WHERE cliente_id = 'CLI-PIX-1'",
+  "_espera": [
+    "Desligar avisos do cliente? [saída 0]",
+    "POST https://api-sandbox.asaas.com/v3/customers/cus_pix",
+    "\"notificationDisabled\":true}",
+    "Criar assinatura (simulado)",
+    "\"nextDueDate\":\"2099-11-18\"",
+    "Mandar e-mail do link? [saída 1]",
+    "Sem e-mail à clínica",
+    "\"asaas_assinatura_id\":\"sub_pix\",\"asaas_taxa_id\":\"\",\"asaas_taxa_em\":\"\""
+  ],
+  "_nao_espera": [
+    "Enviar e-mail",
+    "Criar taxa",
+    "api.resend.com"
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "_sobre": "Workflow 23 (DEC-223): as 3 clínicas vigiadas ficam fora na mesma checagem (a 2ª de cada uma), em \"connecting\": é queda geral (a Evolution ou a VPS). Esperado: o alerta ao Jean para cada uma, mas nenhum e-mail às clínicas e nenhuma marca \"clinica\" (sem faixa).",
+  "inicio": "Mudou a conexão?",
+  "itens": [
+    {
+      "instance": {
+        "state": "connecting"
+      }
+    },
+    {
+      "instance": {
+        "state": "connecting"
+      }
+    },
+    {
+      "instance": {
+        "state": "connecting"
+      }
+    }
+  ],
+  "fixos": {
+    "Quem vigiar": [
+      {
+        "cliente_id": "pag-ess",
+        "nome": "Clínica pag-ess",
+        "instancia": "pag-ess",
+        "numero": "",
+        "email": "ess@clinica.test",
+        "alerta": "",
+        "representante": "Dra. pag-ess",
+        "_conexao": {
+          "falhas": 1,
+          "avisado": false,
+          "desde": "28/11/2026, 10:00:00"
+        }
+      },
+      {
+        "cliente_id": "pag-ges",
+        "nome": "Clínica pag-ges",
+        "instancia": "pag-ges",
+        "numero": "",
+        "email": "ges@clinica.test",
+        "alerta": "",
+        "representante": "Dra. pag-ges",
+        "_conexao": {
+          "falhas": 1,
+          "avisado": false,
+          "desde": "28/11/2026, 10:00:00"
+        }
+      },
+      {
+        "cliente_id": "pag-ent",
+        "nome": "Clínica pag-ent",
+        "instancia": "pag-ent",
+        "numero": "",
+        "email": "ent@clinica.test",
+        "alerta": "",
+        "representante": "Dra. pag-ent",
+        "_conexao": {
+          "falhas": 1,
+          "avisado": false,
+          "desde": "28/11/2026, 10:00:00"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "Notificar (conexão)",
+    "\"clinica\":\"false\""
+  ],
+  "_nao_espera": [
+    "Avisar a clínica (WhatsApp caiu)",
+    "api.resend.com",
+    "\"clinica\":\"true\""
+  ],
+  "_depois_sql": "SELECT chave, valor->>'avisado' AS avisado, COALESCE(valor->>'clinica', 'false') AS clinica FROM estado_workflows WHERE workflow = '23_conexao' ORDER BY chave"
+}

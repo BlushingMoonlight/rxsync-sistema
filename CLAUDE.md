@@ -72,8 +72,8 @@ modelo de PR). DEC-192.
 - Plano de zerar (`docs/planos/2026-11-18-zerar.md`, #283): duas trilhas, a do Jean (#167) e a do Claude (#89). DEC-219: Termos v9 e Política v24 (aplicam a DEC-195, a DEC-216 e a DEC-218), a chave `termos_v9` e as versões novas aceitas no painel (sql/105).
 - DEC-220: "Números que ela não responde" com até 3000 letras (sql/106), para a primeira clínica de verdade.
 - DEC-221: o projeto do Dr. André saiu por inteiro (#267), sem guardar os dados nem o repositório; Política v25 no site; as `demo_*` saíram no sql/107; concluída em 30/11/2026 (#267 fechada).
-- DEC-223: a clínica que paga por Pix combinado fora do Asaas (`pagamento_fora_asaas`, sql/108) não recebe atraso nem suspensão e vê "Pagamento por Pix combinado com a RXSync" no painel; o WhatsApp que cai vira faixa no painel e e-mail à clínica (o 23 e o 24).
 - DEC-222: o repositório adota o `saas-standards` (bloco v6 no topo deste arquivo); o Merge passa a ser do orquestrador, com a CI verde (ADR 0008).
+- DEC-223: a clínica que paga por Pix combinado fora do Asaas (`pagamento_fora_asaas`, sql/108) não recebe atraso nem suspensão e vê "Pagamento por Pix combinado com a RXSync" no painel; o WhatsApp que cai vira faixa no painel e e-mail à clínica (o 23 e o 24).
 - Fila do Claude: a etapa 6 do plano (#94), a 7, o levantamento da #265, os rótulos do mapa; a #223 depois da #220.
 - Tarefas do Jean (#167): a parte P da #168 (#220), os passos 1 a 5 do Asaas (#66), ligar a `termos_v9` e mandar o e-mail de 30 dias, os testes da #168 e a lista da camada 6.
 - A fonte de verdade é a #89 (índice) e a #167 (tarefas do Jean); se este trecho divergir delas, valem elas.

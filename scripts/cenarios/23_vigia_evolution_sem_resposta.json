@@ -1,0 +1,36 @@
+{
+  "_sobre": "Workflow 23 (DEC-223): a Evolution não responde (erro) na 2ª checagem. Esperado: o alerta ao Jean, como antes, mas nenhum e-mail à clínica e nenhuma marca \"clinica\" (sem faixa no painel): o problema é do nosso lado, e reconectar pelo código não resolveria.",
+  "inicio": "Mudou a conexão?",
+  "itens": [
+    {
+      "error": "ECONNREFUSED"
+    }
+  ],
+  "fixos": {
+    "Quem vigiar": [
+      {
+        "cliente_id": "pag-ess",
+        "nome": "Clínica pag-ess",
+        "instancia": "pag-ess",
+        "numero": "",
+        "email": "ess@clinica.test",
+        "alerta": "",
+        "representante": "Dra. pag-ess",
+        "_conexao": {
+          "falhas": 1,
+          "avisado": false,
+          "desde": "28/11/2026, 10:00:00"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "Notificar (conexão)",
+    "[{\"avisado\":\"true\",\"clinica\":\"false\"}]"
+  ],
+  "_nao_espera": [
+    "Avisar a clínica (WhatsApp caiu)",
+    "api.resend.com"
+  ],
+  "_depois_sql": "SELECT valor->>'avisado' AS avisado, COALESCE(valor->>'clinica', 'false') AS clinica FROM estado_workflows WHERE workflow = '23_conexao' AND chave = 'pag-ess'"
+}
