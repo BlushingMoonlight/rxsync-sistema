@@ -622,7 +622,7 @@ for (const { f, w } of lidos) for (const nome of nomesChamados(w)) {
 // formulário da AVX (/formulario-avx, cabeçalho x-avx-origem) nem manda aviso na categoria avx.
 for (const { f, w } of lidos) {
   const txt = JSON.stringify(w.nodes.map(n => n.parameters));
-  if (/formulario-avx|x-avx-origem|avx-site-2026|avxautomacao\.com\.br/i.test(txt) || /"categoria","value":"avx"|\\"avx\\"/.test(txt))
+  if (/formulario-avx|x-avx-origem|avx-site-2026|avxautomacao\.com\.br/i.test(txt) || /categoria\W{1,8}avx\b|["'`]avx["'`\\]/i.test(txt))
     erro(`${f}: o formulário da AVX saiu do RXSync (DEC-229); nenhum nó o recebe nem manda aviso na categoria avx`);
 }
 // #225 (DEC-184, DEC-225): todo aviso interno vai à central de avisos pelo 02. Nenhum workflow tem nó de mensageiro

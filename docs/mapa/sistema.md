@@ -123,7 +123,7 @@ Só anotações.
 
 1. ~~**Todos os avisos internos iam para o mesmo chat**~~: desde o PR 8 da #225 (DEC-184), todos vão à Central › Avisos
    pelo 02; o Jean apaga a credencial e os robôs do mensageiro antigo (M5 do plano da #225).
-2. **A credencial "Evolution API" é também a senha do `/notificar` e dos webhooks internos** (#94, seção 4). Está em 107 nós (fora
+2. **A credencial "Evolution API" é também a senha do `/notificar` e dos webhooks internos** (#94, seção 4). Está em 106 nós (fora
    os 4 webhooks) de 24 workflows (contados em 01/12/2026); os que chamam a Evolution de verdade são o 05, 10, 12, 13, 23, 25 e 31 (N-09).
 3. **Contatos antigos do Chatwoot levam dias para contar** (N-33, DEC-149). O 03 lê até 300 contatos por dia; numa conta
    com milhares, a contagem chega a Central › Avisos depois de alguns dias, e o apagar (com a chave ligada) também vai aos poucos.
