@@ -62,7 +62,7 @@ BEGIN
     v_peds := v_peds + 1;
   END LOOP;
   -- A assinatura já está à frente (a foto tem uma cobrança dela de 15/01/2027 em diante): a data não volta.
-  v_adiante := EXISTS (SELECT 1 FROM asaas_fotos f, jsonb_array_elements(f.cobrancas) x
+  v_adiante := rx_asaas_id_ok(c.asaas_assinatura_id) AND EXISTS (SELECT 1 FROM asaas_fotos f, jsonb_array_elements(f.cobrancas) x
                         WHERE f.cliente_id = c.cliente_id AND x ->> 'status' NOT IN ('DELETED', 'REFUNDED')
                           AND btrim(COALESCE(x ->> 'assinatura', '')) = btrim(c.asaas_assinatura_id)
                           AND rx_central_dia(x ->> 'vencimento') >= DATE '2027-01-15');
@@ -87,5 +87,5 @@ BEGIN
             WHEN v_adiante THEN ''
             ELSE ' Nada a mudar no Asaas: sem assinatura nem cobrança em aberto na foto (confira a ficha).' END
     || CASE WHEN v_adiante THEN ' A assinatura já tem cobrança de 15/01/2027 em diante: a data não foi mudada; confira à mão.' ELSE '' END
-    || ' Confira na foto nova que não ficou cobrança em aberto antes de 15/01/2027.');
+    || ' Confira na próxima foto do Asaas que não ficou cobrança em aberto antes de 15/01/2027.');
 END $$;

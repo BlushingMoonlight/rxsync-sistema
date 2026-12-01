@@ -5842,7 +5842,8 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     aberto **da assinatura dela** de 02/12/2026 a 14/01/2027 são canceladas (uma vencida de antes fica: é o alerta de
     atraso do Jean, DEC-223) e a próxima cobrança da assinatura passa a 15/01/2027, a não ser que a assinatura já esteja
     nessa data ou depois (aí a data não volta, para não cobrar em dobro, e o aviso pede para conferir), com uma foto nova;
-    um aviso em Financeiro, que pede para conferir na foto nova que não ficou cobrança em aberto antes de 15/01/2027. A clínica não recebe e-mail por este arquivo (o combinado foi feito com ela pelo Jean);
+    um aviso em Financeiro, que pede para conferir na próxima foto do Asaas que não ficou cobrança em aberto antes de
+    15/01/2027. A clínica não recebe e-mail por este arquivo (o combinado foi feito com ela pelo Jean);
   - feito por SQL e não pela Central porque a Central não tem um lugar para registrar um combinado sem uma ação de
     cobrança, e o desfazer do cancelamento, a cobrança cancelada e a data nova seriam três confirmações de nível 3.
 - **Por quê:** decisão do Jean (01/12/2026).
