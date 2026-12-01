@@ -215,6 +215,7 @@ manda a página para a tela de entrada; `desligada: true` + `chave` dizem que a 
 | `aviso_destino_desligar` | sim | `cliente_id`, `confirmacao` | — |
 | `metricas` | sim | — (chave `tela_metricas`) | `dados`: `mrr` (mensal, anual parcelado e anual à vista ÷ 12), `pagantes_no_ar`, `ticket_medio`, `cancelamentos_mes`, `conversao_teste_90d`, `dias_ate_go_live_90d`, `custo_ia_mes` ("Custo de IA (assistente da Central)", desde a DEC-224, com o preço do token da OpenAI nas chaves `preco_mil_tokens_entrada` e `preco_mil_tokens_saida` e o aviso de que o atendimento das clínicas não entra e o total de mensagens do atendimento no mês), `uso_ia_central_mes` (DEC-146) |
 | `custo_ia_preco_salvar` | sim | `itens` (`tipo` = `preco_mil_tokens_entrada` ou `preco_mil_tokens_saida`, `valor` em reais de 0 a 100.000); nível 1, só com a `tela_metricas` ligada; fora do assistente; grava no registro (`custo_ia_preco`) (DEC-224, `sql/109`) | `mensagem` ("Preço salvo.") |
+| `cobranca_pix_combinado` | sim | `cliente_id`, `valor` (SIM = marcar, NAO = desmarcar), `motivo` (5 letras ou mais), `combinado` (para marcar); nível 3 (o nome da clínica), só com a `editar_cobranca` ligada; marcar só clínica contratada; fora do assistente; grava `cadastro.pagamento_fora_asaas`, uma linha em `combinados_comerciais` (`pix_fora_asaas` ou `pix_fora_asaas_desfeito`) e o registro (`cobranca_pix_combinado`) (DEC-226, `sql/111`, `rx_central_pix_combinado`) | `mensagem` e o aviso interno |
 | `assistente_perguntar` | sim | `texto` (até 500), `historico` (até 6 falas, cada uma até 1.000); chaves `assistente_politica` e `tela_assistente`; 100 por dia e 10 por minuto | `texto` (a resposta, mascarada), `propostas` (id, ação, resumo, nível, antes e depois limpos, nome do nível 3, vencimento) (DEC-145) |
 | `proposta_ver` | sim | `proposta_id` (só da mesma sessão) | `proposta` (com a `situacao`). Aceita pelo servidor e ainda sem botão na tela: fica para um "ver proposta" futuro (N-68, decisão do Jean de 24/10/2026) |
 | `proposta_confirmar` | sim | `proposta_id`, `confirmacao` e, no nível 3, `confirmacao_nome` | a resposta da ação, que roda pela `rx_central` como o botão; a proposta fica confirmada e o registro leva `via: assistente` |
@@ -372,6 +373,9 @@ flowchart LR
   vale 30 dias neste aparelho (FD-26 e FD-02).
 - **Ficha › Cobrança:** a janela de "Cancelar a cobrança da implantação" tem o mesmo nome do botão (era "Isentar a
   implantação", FD-27); o texto do "Enviar conversas" não cita mais o mensageiro antigo (FD-29).
+- **Ficha › Cobrança, Pix combinado (DEC-226):** no cartão "Plano e preço", a linha "Pagamento" diz "Pix combinado fora do
+  Asaas" ou "Pelo Asaas", e o botão "Marcar Pix combinado" (ou "Voltar a cobrar pelo Asaas") abre a confirmação de nível 3,
+  com o motivo e, para marcar, como foi combinado. Antes, a marca só mudava por SQL (`sql/108`).
 - **Entrada:** quando a Central ainda não tem senha, a tela "Criar senha" não repete a frase do banco "Toque em Criar
   senha".
 - **Workflow 02:** passa a se chamar "02 - Sistema - Avisos" (o id e os endereços não mudam); o Leia-me do 04 descreve a
@@ -501,6 +505,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-109](../decisoes.md#dec-109) · Central sem Face ID: "Lembrar este aparelho" depois da senha + código, como no painel
 - [DEC-145](../decisoes.md#dec-145) · IA da Central: o banco conduz a conversa e roda as ferramentas, filtro do "nunca" na leitura e na proposta, nada muda sem o Confirmar
 - [DEC-146](../decisoes.md#dec-146) · Análise › Métricas: as 8 métricas, o MRR com o anual à vista dividido por 12 e o "Custo de IA" (desde a DEC-224, só o do assistente da Central)
+- [DEC-226](../decisoes.md#dec-226) · O Pix combinado fora do Asaas marcado e desmarcado pela Central (ficha › Cobrança, nível 3, `sql/111`)
 - [DEC-188](../decisoes.md#dec-188) · A receita mensal (Hoje, Financeiro, Métricas) conta também a clínica contratada que já pagou e está em implantação (`rx_central_pagante`); pagamento por Pix fora do Asaas nos "Combinados com a clínica" da ficha
 - [DEC-147](../decisoes.md#dec-147) · Ficha da clínica: a pausa feita pelo painel e os envios das conversas
 - [DEC-125](../decisoes.md#dec-125) · Demonstração por link (substituída pela DEC-214)
