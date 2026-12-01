@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 12, rodada (R-08): o Reservio recusou o token: a integração pausa (token_recusado; o painel pede para conectar de novo) e o Telegram é avisado. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "_sobre": "Workflow 12, rodada (R-08): o Reservio recusou o token: a integração pausa (token_recusado; o painel pede para conectar de novo) e sai o aviso interno. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
   "inicio": "A cada 2 minutos",
   "itens": [
     {}

@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 41 · /email-recebido (sql/060, #71, DEC-138) (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('resend_webhook_modo', 'recusar') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor; INSERT INTO config_segredos (nome, valor) VALUES ('resend_webhook_segredo', 'whsec_c2VncmVkby1kZS10ZXN0ZS1kby1yZXNlbmQtMTIzNDU2') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor\"). Aviso curto (N-34, DEC-154): o e-mail cita paciente no nome do remetente, no assunto e no texto; ao Telegram (Suporte) vai só \"Chegou e-mail de alguém @\" com o domínio, sem o endereço, o nome, o assunto nem o texto.",
+  "_sobre": "Workflow 41 · /email-recebido (sql/060, #71, DEC-138) (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('resend_webhook_modo', 'recusar') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor; INSERT INTO config_segredos (nome, valor) VALUES ('resend_webhook_segredo', 'whsec_c2VncmVkby1kZS10ZXN0ZS1kby1yZXNlbmQtMTIzNDU2') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor\"). Aviso curto (N-34, DEC-154): o e-mail cita paciente no nome do remetente, no assunto e no texto; ao aviso interno (Suporte) vai só \"Chegou e-mail de alguém @\" com o domínio, sem o endereço, o nome, o assunto nem o texto.",
   "inicio": "Webhook",
   "itens": [
     {

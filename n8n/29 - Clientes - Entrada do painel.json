@@ -352,7 +352,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "// Uma resposta só para a página e, se houver, um aviso para o Telegram (a primeira senha de uma clínica). O código de 6\n// dígitos NUNCA passa por aqui: ele só vai no nó \"Mandar código por e-mail\". Se o banco não respondeu, a página recebe\n// uma mensagem simples (sem o erro) e o Telegram é avisado.\nconst pega = n => { try { const j = $(n).first().json; return j.error ? { erro: true } : (j.r || null); } catch (e) { return null; } };\nconst r = pega('Registrar envio') || pega('Executar ação') || pega('Preparar (código)') || $json.r || {};\nif (r.erro || !r.resposta) {\n  const acao = $('Porteiro').first().json.acao || '?';\n  return [{ json: { resposta: { ok: false, mensagem: 'O painel não respondeu. Tente de novo em instantes.' },\n    telegram: '⚠️ Painel: o banco não respondeu (entrada, ação \"' + acao + '\").' } }];\n}\nlet tg = String(r.telegram || '');\ntry { if ($('Mandar aviso por e-mail').first().json.error) tg = (tg ? tg + '\\n' : '') + '⚠️ Painel: o e-mail de aviso de acesso não saiu (Resend).'; } catch (e) {}\n// categoria do aviso (sql/051: a exclusão da conta vai para \"clientes\"; o resto, \"painel\").\nreturn [{ json: { resposta: r.resposta, telegram: tg, categoria: ['clientes', 'painel'].includes(r.categoria) ? r.categoria : 'painel' } }];"
+        "jsCode": "// Uma resposta só para a página e, se houver, um aviso interno (a primeira senha de uma clínica). O código de 6\n// dígitos NUNCA passa por aqui: ele só vai no nó \"Mandar código por e-mail\". Se o banco não respondeu, a página recebe\n// uma mensagem simples (sem o erro) e sai o aviso interno.\nconst pega = n => { try { const j = $(n).first().json; return j.error ? { erro: true } : (j.r || null); } catch (e) { return null; } };\nconst r = pega('Registrar envio') || pega('Executar ação') || pega('Preparar (código)') || $json.r || {};\nif (r.erro || !r.resposta) {\n  const acao = $('Porteiro').first().json.acao || '?';\n  return [{ json: { resposta: { ok: false, mensagem: 'O painel não respondeu. Tente de novo em instantes.' },\n    aviso_equipe: '⚠️ Painel: o banco não respondeu (entrada, ação \"' + acao + '\").' } }];\n}\nlet tg = String(r.aviso_equipe || '');\ntry { if ($('Mandar aviso por e-mail').first().json.error) tg = (tg ? tg + '\\n' : '') + '⚠️ Painel: o e-mail de aviso de acesso não saiu (Resend).'; } catch (e) {}\n// categoria do aviso (sql/051: a exclusão da conta vai para \"clientes\"; o resto, \"painel\").\nreturn [{ json: { resposta: r.resposta, aviso_equipe: tg, categoria: ['clientes', 'painel'].includes(r.categoria) ? r.categoria : 'painel' } }];"
       }
     },
     {
@@ -375,7 +375,7 @@
           "conditions": [
             {
               "id": "f0484ec4-a905-4bfb-bc03-569079570a9b",
-              "leftValue": "={{ $json.telegram }}",
+              "leftValue": "={{ $json.aviso_equipe }}",
               "rightValue": "",
               "operator": {
                 "type": "string",
@@ -414,7 +414,7 @@
             },
             {
               "name": "texto",
-              "value": "={{ $json.telegram }}"
+              "value": "={{ $json.aviso_equipe }}"
             }
           ]
         },

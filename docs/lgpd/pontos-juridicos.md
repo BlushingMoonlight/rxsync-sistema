@@ -26,7 +26,7 @@ as DEC-157 a DEC-169.
    art. 39), obrigações da operadora (item 6), segurança (item 7), suboperadores (item 9), retenção (item 10) e
    incidentes (Cláusula 13.4). O fluxo de aceite das versões novas por quem já é cliente existe desde a DEC-113
    (`termos_estado`, `sql/050`), e a troca para os Termos v7 seguiu por ele (aviso de 30 dias, DEC-150).
-4. **Transferência internacional (OpenAI, Resend, Google, GitHub, Meta; o Telegram saiu em 01/11/2026, DEC-184).** A Política e o Anexo II citam o
+4. **Transferência internacional (OpenAI, Resend, Google, GitHub, Meta; o mensageiro antigo dos avisos saiu em 01/11/2026, DEC-184).** A Política e o Anexo II citam o
    art. 33 e as cláusulas-padrão da Resolução CD/ANPD nº 19/2024. Avaliar se os contratos com cada fornecedor trazem as
    cláusulas e se o prazo de adaptação da resolução já terminou.
    **Decidido sem advogado em 26/10/2026; rever com um advogado no futuro (DEC-167):** o texto da Política e do Anexo II fica como está. Quando der, o Jean guarda a cópia do acordo de dados (DPA)

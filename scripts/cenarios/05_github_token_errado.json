@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 05 (N-50): dados do GitHub para a Central com o token errado: recusado, nada é gravado e o Telegram avisa. (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('deploy_token', 'token-de-teste-dos-cenarios') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor\")",
+  "_sobre": "Workflow 05 (N-50): dados do GitHub para a Central com o token errado: recusado, nada é gravado e sai o aviso interno. (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('deploy_token', 'token-de-teste-dos-cenarios') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor\")",
   "inicio": "Webhook (GitHub)",
   "itens": [
     {

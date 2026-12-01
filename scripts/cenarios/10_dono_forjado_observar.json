@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10 (A-01, DEC-119): o mesmo pedido forjado, no modo observar. Esperado: segue para o assistente como antes e avisa no Telegram.",
+  "_sobre": "Workflow 10 (A-01, DEC-119): o mesmo pedido forjado, no modo observar. Esperado: segue para o assistente como antes e manda o aviso interno.",
   "inicio": "É o dono?",
   "itens": [
     {}

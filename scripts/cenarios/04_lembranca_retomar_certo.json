@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04 · aparelho lembrado (sql/048, DEC-109): abrir de novo no aparelho lembrado, do mesmo IP e do mesmo aparelho. Esperado: sessão nova (como lembranca, com a senha do aparelho), lembrança NOVA e nenhum aviso no Telegram. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_lembranca_dados.sql)",
+  "_sobre": "Workflow 04 · aparelho lembrado (sql/048, DEC-109): abrir de novo no aparelho lembrado, do mesmo IP e do mesmo aparelho. Esperado: sessão nova (como lembranca, com a senha do aparelho), lembrança NOVA e nenhum aviso interno. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_lembranca_dados.sql)",
   "_espera": [
     "\"sessao\":\"",
     "\"lembranca\":\""

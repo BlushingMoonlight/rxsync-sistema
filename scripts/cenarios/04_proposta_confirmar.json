@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04 · IA da Central (sql/061, DEC-145): o Jean confirma a proposta de pausar a assistente (nível 2) com o CONFIRMAR. Esperado: roda pela rx_central como o botão, a clínica fica com ativo NAO, a proposta fica confirmada e o registro da pausa leva \"via: assistente\". (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/06_isca_dados.sql -c \"SELECT rx_central_ia_propor(9001, 'situacao_pausar', jsonb_build_object('cliente_id', 'CLI-TESTE-ESS'), 'Proposta de teste')\") Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar), sem Telegram.",
+  "_sobre": "Workflow 04 · IA da Central (sql/061, DEC-145): o Jean confirma a proposta de pausar a assistente (nível 2) com o CONFIRMAR. Esperado: roda pela rx_central como o botão, a clínica fica com ativo NAO, a proposta fica confirmada e o registro da pausa leva \"via: assistente\". (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/06_isca_dados.sql -c \"SELECT rx_central_ia_propor(9001, 'situacao_pausar', jsonb_build_object('cliente_id', 'CLI-TESTE-ESS'), 'Proposta de teste')\") Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar).",
   "inicio": "Webhook (central)",
   "itens": [
     {

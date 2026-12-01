@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 02 (sql/082, DEC-179 e DEC-181): \"Precisam de você\" (categoria painel_chamado, do workflow 10) nunca vai ao Telegram: vai direto à Central, com o telefone mascarado, e procura os aparelhos da clínica para a notificação. Desde o PR 8 da #225 (DEC-184): sem Telegram.",
+  "_sobre": "Workflow 02 (sql/082, DEC-179 e DEC-181): \"Precisam de você\" (categoria painel_chamado, do workflow 10) vai só à Central, com o telefone mascarado, e procura os aparelhos da clínica para a notificação. Desde o PR 8 da #225 (DEC-184), assim é com todo aviso.",
   "inicio": "Receber aviso",
   "itens": [
     {

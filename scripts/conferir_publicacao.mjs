@@ -3,7 +3,7 @@
 // sem commit: a cópia só grava commit quando algo mudou no n8n).
 // Se alguma falhou, foi cancelada ou ainda não terminou, a cópia NÃO roda: ela gravaria na main as versões
 // antigas do n8n por cima do PR que não chegou lá (aconteceu com o PR #32, em 11/10/2026).
-// Nesse caso, avisa no Telegram (workflow 02, categoria alertas) e termina com erro, sem commit.
+// Nesse caso, manda o aviso interno (workflow 02, categoria alertas, Central › Avisos) e termina com erro, sem commit.
 // "Copiar mesmo assim" (Run workflow, à mão) pula esta conferência.
 import { pathToFileURL } from 'node:url';
 
@@ -34,16 +34,16 @@ export function aviso(ruins, maisNova) {
       : 'O que fazer: NÃO use "Re-run jobs" numa publicação antiga (ela publicaria versões velhas por cima das novas). Peça ao Claude para conferir; depois rode a cópia em Actions › Cópia diária do n8n › Run workflow, marcando "Copiar mesmo assim".');
 }
 
-async function avisarTelegram(texto) {
+async function avisarEquipe(texto) {
   const base = (process.env.N8N_URL || '').replace(/\/+$/, '');
-  if (!base || !process.env.DEPLOY_TOKEN) { console.log('::warning::Sem N8N_URL/DEPLOY_TOKEN: o aviso no Telegram não foi enviado.'); return; }
+  if (!base || !process.env.DEPLOY_TOKEN) { console.log('::warning::Sem N8N_URL/DEPLOY_TOKEN: o aviso interno não foi enviado.'); return; }
   try {
     const r = await fetch(base + '/webhook/notificar-github', {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Deploy-Token': process.env.DEPLOY_TOKEN },
       body: JSON.stringify({ texto }), signal: AbortSignal.timeout(15000),
     });
-    console.log(r.ok ? 'Aviso enviado para o Telegram.' : `::warning::O aviso no Telegram não foi aceito (HTTP ${r.status}).`);
-  } catch (e) { console.log('::warning::Não consegui mandar o aviso para o Telegram: ' + e.message); }
+    console.log(r.ok ? 'Aviso interno enviado.' : `::warning::O aviso interno não foi aceito (HTTP ${r.status}).`);
+  } catch (e) { console.log('::warning::Não consegui mandar o aviso interno: ' + e.message); }
 }
 
 async function principal() {
@@ -63,14 +63,14 @@ async function principal() {
     execucoes = await gh('publicar.yml/runs?branch=main&per_page=50');
   } catch (e) {
     const t = '⚠️ Cópia do n8n parada\n\nNão consegui conferir as publicações no GitHub (' + e.message + '). Por segurança, a cópia não gravou nada. Ela tenta de novo na próxima vez.';
-    console.log('::error::' + t.replace(/\n/g, ' ')); await avisarTelegram(t); process.exit(1);
+    console.log('::error::' + t.replace(/\n/g, ' ')); await avisarEquipe(t); process.exit(1);
   }
   const ruins = travas(execucoes, desde);
   console.log(`Publicações desde a última cópia (${desde || 'nenhuma cópia achada'}): ${depois(execucoes, desde).length}; com problema: ${ruins.length}.`);
   if (!ruins.length) return;
   const t = aviso(ruins, execucoes[0]);
   console.log('::error title=Cópia parada::' + t.replace(/\n/g, ' '));
-  await avisarTelegram(t);
+  await avisarEquipe(t);
   process.exit(1);
 }
 

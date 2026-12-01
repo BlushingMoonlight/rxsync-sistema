@@ -15,11 +15,11 @@ CREATE FUNCTION pg_temp.x(p_acao text, p_dados jsonb) RETURNS jsonb LANGUAGE sql
 CREATE FUNCTION pg_temp.cod(r jsonb) RETURNS text LANGUAGE sql AS $$ SELECT substring(r -> 'codigo_email' ->> 'assunto' from '(\d{6})$') $$;
 
 SELECT pg_temp.ok(rx_totp_codigo(convert_to('12345678901234567890', 'UTF8'), 59 / 30) = '287082', 'a função do código (RFC 6238) continua certa, sem uso');
--- a entrada pelo e-mail (sql/083, DEC-186): sem app autenticador e sem Telegram
+-- a entrada pelo e-mail (sql/083, DEC-186): sem app autenticador
 SELECT pg_temp.ok(NOT rx_central_totp_ativo(), 'o app autenticador saiu');
 SELECT pg_temp.ok((pg_temp.x('totp_iniciar', '{"senha": "senha-de-teste-123"}') -> 'resposta' ->> 'ok') = 'false', 'ativar o app é recusado');
 CREATE TEMP TABLE ent AS SELECT rx_central_preparar('entrar', '', '{"email": "jean@rxsync.com.br", "senha": "senha-de-teste-123"}', '10.0.0.1', 'iPad') AS r;
-SELECT pg_temp.ok((SELECT r ->> 'codigo_telegram' IS NULL AND r -> 'codigo_email' ->> 'para' = 'jean@rxsync.com.br' AND pg_temp.cod(r) IS NOT NULL FROM ent), 'entrar: o código vai para o e-mail de cadastro, nada ao Telegram');
+SELECT pg_temp.ok((SELECT position(pg_temp.cod(r) IN COALESCE(r ->> 'aviso_equipe', '')) = 0 AND r -> 'codigo_email' ->> 'para' = 'jean@rxsync.com.br' AND pg_temp.cod(r) IS NOT NULL FROM ent), 'entrar: o código vai para o e-mail de cadastro, nunca no aviso interno');
 SELECT pg_temp.ok((SELECT r -> 'codigo_email' ->> 'html' LIKE '%max-width:600px%' || pg_temp.cod(r) || '%' FROM ent), 'o e-mail tem a moldura e o código');
 SELECT pg_temp.ok(rx_central_codigo_conferir('entrar', (SELECT r ->> 'desafio' FROM ent), (SELECT pg_temp.cod(r) FROM ent), '10.0.0.1', 'iPad') IS NULL, 'o código do e-mail entra');
 SELECT pg_temp.ok(rx_central_codigo_conferir('entrar', (SELECT r ->> 'desafio' FROM ent), (SELECT pg_temp.cod(r) FROM ent), '10.0.0.1', 'iPad') IS NOT NULL, 'o mesmo código não vale duas vezes');

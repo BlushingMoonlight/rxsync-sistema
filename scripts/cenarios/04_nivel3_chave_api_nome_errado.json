@@ -26,7 +26,7 @@
     "Banco depois: [{\"revogada\":false}]"
   ],
   "_nao_espera": [
-    "📨"
+    "Notificar (aviso na Central)"
   ],
   "_depois_sql": "SELECT revogada_em IS NOT NULL AS revogada FROM api_chaves WHERE id = 9001"
 }

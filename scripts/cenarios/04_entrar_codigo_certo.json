@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04: desafio + código certos (antes: psql -f scripts/cenarios/04_central_dados.sql). Esperado: {ok: true, sessao} e o aviso de entrada no Telegram (DEC-059). Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar), sem Telegram.",
+  "_sobre": "Workflow 04: desafio + código certos (antes: psql -f scripts/cenarios/04_central_dados.sql). Esperado: {ok: true, sessao} e o aviso de entrada na Central › Avisos (DEC-059). Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar).",
   "inicio": "Webhook (central)",
   "itens": [
     {

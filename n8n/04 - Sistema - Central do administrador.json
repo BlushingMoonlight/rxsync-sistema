@@ -13,7 +13,7 @@
         -300
       ],
       "parameters": {
-        "content": "## Central RXSync (rxsync.com.br/central/)\n\nPainel do administrador. Lista fechada de ações no **Porteiro**; cada ação chama uma função fixa do banco (`rx_central`, `rx_central_preparar`, `rx_central_envio`; `sql/027` e `sql/028`). Nunca SQL montado com o pedido.\n\n**Não guarda execuções** (nem as com erro): passam por aqui senha e códigos.\n\n**Entrada (DEC-186, que substitui a DEC-062 e a DEC-180):** e-mail (só o nome de usuário, conferido no banco) + senha + código de 6 dígitos sorteado no banco e mandado pelo nó **Mandar código por e-mail** (Resend), só para o e-mail de cadastro da Central (`central_acesso.usuario`; nunca pelo 02, nunca para um endereço vindo da página). O código nunca volta para a página. Sem Telegram (saiu no PR 8 da #225, DEC-184), sem app autenticador e sem credencial \"TOTP Central\".\n\n**Avisos (DEC-179, DEC-184):** os avisos de entrada e das ações vão para a Central › Avisos pelo 02 (nó **Notificar (aviso na Central)**, assunto Entradas quando o banco não diz outro). O texto do aviso vem do banco num campo que ainda se chama `telegram` (nome antigo das funções `rx_central*`; trocar o nome pede um SQL novo e não muda nada para quem usa).\n\n**Aba Clientes (sql/029):** edições, recursos, plano, cobrança (pela fila do 31), situação e links. E-mails para a clínica saem pelo nó **Mandar e-mail à clínica** (Resend), sempre para o e-mail do cadastro.\n\n\n**IA da Central (sql/061, DEC-145):** `assistente_perguntar` grava a pergunta e um pedido no banco; quando o banco devolve `pedido_assistente`, o nó **Chamar assistente (06)** chama o workflow 06 com só o número do pedido. A resposta e as propostas voltam só para a página (nunca para Avisos). A proposta só roda por `proposta_confirmar`, pela `rx_central`, com o mesmo nível e as mesmas chaves.\n\nDecisões: DEC-053 a DEC-068, DEC-224 (a prospecção saiu), DEC-145, DEC-179, DEC-184 e DEC-186. Mapa: `docs/mapa/central.md`.",
+        "content": "## Central RXSync (rxsync.com.br/central/)\n\nPainel do administrador. Lista fechada de ações no **Porteiro**; cada ação chama uma função fixa do banco (`rx_central`, `rx_central_preparar`, `rx_central_envio`; `sql/027` e `sql/028`). Nunca SQL montado com o pedido.\n\n**Não guarda execuções** (nem as com erro): passam por aqui senha e códigos.\n\n**Entrada (DEC-186, que substitui a DEC-062 e a DEC-180):** e-mail (só o nome de usuário, conferido no banco) + senha + código de 6 dígitos sorteado no banco e mandado pelo nó **Mandar código por e-mail** (Resend), só para o e-mail de cadastro da Central (`central_acesso.usuario`; nunca pelo 02, nunca para um endereço vindo da página). O código nunca volta para a página. Sem app autenticador e sem credencial \"TOTP Central\".\n\n**Avisos (DEC-179, DEC-184):** os avisos de entrada e das ações vão para a Central › Avisos pelo 02 (nó **Notificar (aviso na Central)**, assunto Entradas quando o banco não diz outro). O texto do aviso vem do banco no campo `aviso_equipe` (sql/110, DEC-225).\n\n**Aba Clientes (sql/029):** edições, recursos, plano, cobrança (pela fila do 31), situação e links. E-mails para a clínica saem pelo nó **Mandar e-mail à clínica** (Resend), sempre para o e-mail do cadastro.\n\n\n**IA da Central (sql/061, DEC-145):** `assistente_perguntar` grava a pergunta e um pedido no banco; quando o banco devolve `pedido_assistente`, o nó **Chamar assistente (06)** chama o workflow 06 com só o número do pedido. A resposta e as propostas voltam só para a página (nunca para Avisos). A proposta só roda por `proposta_confirmar`, pela `rx_central`, com o mesmo nível e as mesmas chaves.\n\nDecisões: DEC-053 a DEC-068, DEC-224 (a prospecção saiu), DEC-145, DEC-179, DEC-184 e DEC-186. Mapa: `docs/mapa/central.md`.",
         "height": 560,
         "width": 420,
         "color": 4
@@ -257,7 +257,7 @@
         100
       ],
       "parameters": {
-        "jsCode": "// Uma resposta só para a página e, se houver, um aviso para a central de avisos (entrada, bloqueio, senha nova, chaves,\n// edições). O código de 6 dígitos NUNCA passa por aqui: ele só vai no nó \"Mandar código por e-mail\" (DEC-186). Se o banco não respondeu, a página recebe uma mensagem simples (sem o erro) e Central › Avisos é avisada (o campo ainda se chama \"telegram\", nome que vem do banco).\nconst r = $json.r || {};\nif ($json.error || !r.resposta) {\n  const acao = $('Porteiro').first().json.acao || '?';\n  return [{ json: { resposta: { ok: false, mensagem: 'O banco não respondeu. Tente de novo em instantes.' },\n    telegram: '⚠️ Central RXSync: o banco não respondeu (ação \"' + acao + '\").' } }];\n}\n// sql/082 (DEC-179): o mesmo aviso vai também à central de avisos (assunto \"entradas\", ou o que o banco disser, como o\n// alerta de teste).\nreturn [{ json: { resposta: r.resposta, telegram: String(r.telegram || ''), aviso_categoria: /^[a-z_]{3,20}$/.test(String(r.aviso_categoria || '')) ? r.aviso_categoria : 'entradas' } }];"
+        "jsCode": "// Uma resposta só para a página e, se houver, um aviso para a central de avisos (entrada, bloqueio, senha nova, chaves,\n// edições). O código de 6 dígitos NUNCA passa por aqui: ele só vai no nó \"Mandar código por e-mail\" (DEC-186). Se o banco não respondeu, a página recebe uma mensagem simples (sem o erro) e Central › Avisos é avisada (campo aviso_equipe, o mesmo nome do banco).\nconst r = $json.r || {};\nif ($json.error || !r.resposta) {\n  const acao = $('Porteiro').first().json.acao || '?';\n  return [{ json: { resposta: { ok: false, mensagem: 'O banco não respondeu. Tente de novo em instantes.' },\n    aviso_equipe: '⚠️ Central RXSync: o banco não respondeu (ação \"' + acao + '\").' } }];\n}\n// sql/082 (DEC-179): o mesmo aviso vai também à central de avisos (assunto \"entradas\", ou o que o banco disser, como o\n// alerta de teste).\nreturn [{ json: { resposta: r.resposta, aviso_equipe: String(r.aviso_equipe || ''), aviso_categoria: /^[a-z_]{3,20}$/.test(String(r.aviso_categoria || '')) ? r.aviso_categoria : 'entradas' } }];"
       }
     },
     {
@@ -280,7 +280,7 @@
           "conditions": [
             {
               "id": "1787ce49-d223-4926-8f22-8f5e565a5da3",
-              "leftValue": "={{ $json.telegram }}",
+              "leftValue": "={{ $json.aviso_equipe }}",
               "rightValue": "",
               "operator": {
                 "type": "string",
@@ -392,7 +392,7 @@
         300
       ],
       "parameters": {
-        "jsCode": "// Volta para a resposta do banco. Se o Resend falhou, avisa em Avisos e na página (sem o e-mail nem o link).\nconst r = { ...($('Executar ação').first().json.r || {}) };\nif ($json.error) {\n  r.telegram = (r.telegram ? r.telegram + '\\n' : '') + '⚠️ O e-mail para a clínica não saiu (Resend).';\n  r.resposta = { ...(r.resposta || {}), aviso_email: 'O e-mail para a clínica não saiu. Tente de novo.' };\n}\ndelete r.email_clinica;\nreturn [{ json: { r } }];"
+        "jsCode": "// Volta para a resposta do banco. Se o Resend falhou, avisa em Avisos e na página (sem o e-mail nem o link).\nconst r = { ...($('Executar ação').first().json.r || {}) };\nif ($json.error) {\n  r.aviso_equipe = (r.aviso_equipe ? r.aviso_equipe + '\\n' : '') + '⚠️ O e-mail para a clínica não saiu (Resend).';\n  r.resposta = { ...(r.resposta || {}), aviso_email: 'O e-mail para a clínica não saiu. Tente de novo.' };\n}\ndelete r.email_clinica;\nreturn [{ json: { r } }];"
       }
     },
     {
@@ -504,7 +504,7 @@
             },
             {
               "name": "texto",
-              "value": "={{ String($json.telegram || '').slice(0, 4000) }}"
+              "value": "={{ String($json.aviso_equipe || '').slice(0, 4000) }}"
             }
           ]
         },

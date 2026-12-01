@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 29: a clínica cria a senha (aceitando os Termos v6). Esperado: sessão aberta, aceite gravado com IP e navegador, a chave interna do painel trocada, e-mail de \"Senha criada\" e o aviso no Telegram. (antes: psql -f scripts/cenarios/29_painel_dados.sql)",
+  "_sobre": "Workflow 29: a clínica cria a senha (aceitando os Termos v6). Esperado: sessão aberta, aceite gravado com IP e navegador, a chave interna do painel trocada, e-mail de \"Senha criada\" e o aviso interno. (antes: psql -f scripts/cenarios/29_painel_dados.sql)",
   "inicio": "Webhook",
   "itens": [
     {

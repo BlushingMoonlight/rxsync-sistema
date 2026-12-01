@@ -13,7 +13,7 @@ que é este documento.
 Fornecedores comuns a várias operações:
 - **Hostinger:** hospeda n8n, Postgres, Chatwoot, Evolution e Adminer; Brasil (São Paulo, conferido pelo Jean em 22/10/2026,
   #105; Postgres e Adminer sem porta aberta na internet).
-- **Telegram:** não é mais usado desde 01/11/2026 (DEC-184): os avisos internos ficam na Central RXSync (Avisos, 90 dias,
+- **Mensageiro antigo dos avisos internos:** não é mais usado desde 01/11/2026 (DEC-184): os avisos internos ficam na Central RXSync (Avisos, 90 dias,
   DEC-179), no mesmo Postgres. As mensagens antigas que ficaram no chat são apagadas à mão pelo Jean (T-12 na #167).
 - **GitHub:** hospeda o site; fora do Brasil.
 
@@ -44,9 +44,9 @@ Fornecedores comuns a várias operações:
 - **Base legal (Política diz):** procedimentos preliminares a pedido do titular, art. 7º, V.
 - **Onde fica:** só a tabela `pedidos_demonstracao` (Postgres da RXSync), mostrada em Central › Crescimento. A
   Central (Avisos, assunto Vendas) recebe só "📋 Novo pedido de demonstração, veja na Central › Crescimento", sem nenhum
-  dado (DEC-061; até 01/11/2026 era o Telegram, DEC-184). O workflow 41 não guarda as execuções que dão certo.
+  dado (DEC-061; até 01/11/2026 era o mensageiro antigo, DEC-184). O workflow 41 não guarda as execuções que dão certo.
 - **Prazo:** Política v9 (seção 8): até 180 dias do pedido. Código: `pedidos_demonstracao` apagada em 180 dias pelo
-  workflow 03 (DEC-053). Pedidos antigos que já estavam no chat de Vendas do Telegram: apagados à mão pelo Jean, uma
+  workflow 03 (DEC-053). Pedidos antigos que já estavam no chat de Vendas do mensageiro antigo: apagados à mão pelo Jean, uma
   vez (PR #115). Execução do 41 que der erro fica no n8n por 7 dias (`EXECUTIONS_DATA_MAX_AGE=168`, #98; Política v18, seção 8).
 - **Compartilhamento:** nenhum.
 - **Fora do Brasil:** não.
@@ -73,7 +73,7 @@ Fornecedores comuns a várias operações:
 - **Finalidade:** permitir o teste, falar com a pessoa sobre ele e apresentar a plataforma; o código do IP limita abusos.
 - **Base legal (Política diz):** art. 7º, V e IX.
 - **Onde fica:** tabela `mini_teste` (mostrada na Central › Crescimento); a Central (Avisos) recebe só a especialidade e a
-  origem (DEC-134; o Telegram saiu na DEC-184); OpenAI (gera as respostas).
+  origem (DEC-134 e DEC-184); OpenAI (gera as respostas).
 - **Prazo:** Política: 90 dias. Código: o workflow 40 apaga os de mais de 90 dias quando chega um teste novo,
   e o 03 também todo dia (`rx_limpeza_prazos`, desde o `sql/062`, N-35).
 - **Compartilhamento:** OpenAI.
@@ -197,7 +197,7 @@ Fornecedores comuns a várias operações:
 - **Base legal:** a analisar (provavelmente a mesma das operações de origem).
 - **Onde fica:** a Central RXSync, em Avisos (`central_avisos`, com o texto, 90 dias, DEC-179), gravada pelo workflow 02;
   os urgentes também por e-mail (Resend) e, nos assuntos escolhidos, uma notificação sem conteúdo no aparelho (DEC-181).
-  Até 01/11/2026 os avisos iam ao Telegram (DEC-184); as mensagens antigas que ficaram lá são apagadas à mão (T-12).
+  Até 01/11/2026 os avisos iam ao mensageiro antigo (DEC-184); as mensagens antigas que ficaram lá são apagadas à mão (T-12).
 - **Prazo:** 90 dias (workflow 03).
 - **Compartilhamento:** Resend (e-mail dos urgentes).
 - **Fora do Brasil:** sim (Resend).

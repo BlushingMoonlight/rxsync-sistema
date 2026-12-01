@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04 · Aba Clientes: editar as configurações sem CONFIRMAR (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Desde os níveis de confirmação (sql/030, DEC-066), as configurações são nível 1: o servidor salva só com a sessão, sem pedir CONFIRMAR. Esperado: ok, followup_horas de vazio para 2 e aviso no Telegram. Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar), sem Telegram.",
+  "_sobre": "Workflow 04 · Aba Clientes: editar as configurações sem CONFIRMAR (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Desde os níveis de confirmação (sql/030, DEC-066), as configurações são nível 1: o servidor salva só com a sessão, sem pedir CONFIRMAR. Esperado: ok, followup_horas de vazio para 2 e aviso interno. Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar).",
   "inicio": "Webhook (central)",
   "itens": [
     {

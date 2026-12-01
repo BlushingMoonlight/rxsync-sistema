@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 22 (DEC-139, C-07): o Resend falha no e-mail do link de conexão: a página recebe a resposta (com o botão de conectar) e o Telegram avisa que o e-mail não saiu, sem o link.",
+  "_sobre": "Workflow 22 (DEC-139, C-07): o Resend falha no e-mail do link de conexão: a página recebe a resposta (com o botão de conectar) e o aviso interno diz que o e-mail não saiu, sem o link.",
   "inicio": "Montar FAQ",
   "itens": [
     {}

@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04 · Aba Clientes: escolher a clínica de teste da cobrança (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Caso: clínica NOVA de teste (aceite registrado, nunca pagou), CONFIRMAR e o nome digitado (sem acento e em minúsculas também vale). Esperado: ok e aviso no Telegram com o nome. Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar), sem Telegram.",
+  "_sobre": "Workflow 04 · Aba Clientes: escolher a clínica de teste da cobrança (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Caso: clínica NOVA de teste (aceite registrado, nunca pagou), CONFIRMAR e o nome digitado (sem acento e em minúsculas também vale). Esperado: ok e aviso interno com o nome. Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar).",
   "inicio": "Webhook (central)",
   "itens": [
     {

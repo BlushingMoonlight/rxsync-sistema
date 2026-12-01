@@ -24,7 +24,7 @@ repositório (tarefa do Jean). ★ = linha que não estava na versão anterior d
 | 4 | Bancos sem exposição à rede pública | Anexo II 7 | ✅ | conferido pelo Jean em 22/10 (#105) | — |
 | 5 | Separação lógica por cliente | Anexo II 7; Política 10 | ✅ | a clínica vem sempre da sessão, do token ou da chave conferidos no banco (`rx_painel_token`, `rx_api_autorizar`), nunca do pedido | — |
 | 6 | Acesso individualizado (na v7 e na v19, o "menor privilégio" vira o que existe hoje, DEC-151) | Anexo II 7; Política 10 | 🟡 | individual: painel (uma pessoa por e-mail, papéis no banco) e Central (um usuário). **Menor privilégio não:** todos os 33 workflows usam a mesma credencial do Postgres, com acesso a tudo, e a `N8N_API_KEY` dá controle total do n8n | **N-72** |
-| 7 | Dois fatores no primeiro acesso administrativo de cada aparelho | Anexo II 7 | ✅ | Central: senha + código no e-mail de cadastro (DEC-186; antes, o Telegram da DEC-062), aparelho lembrado depois (DEC-109, texto já ajustado na v6); painel: senha + código no e-mail | — |
+| 7 | Dois fatores no primeiro acesso administrativo de cada aparelho | Anexo II 7 | ✅ | Central: senha + código no e-mail de cadastro (DEC-186; antes, o mensageiro da DEC-062), aparelho lembrado depois (DEC-109, texto já ajustado na v6); painel: senha + código no e-mail | — |
 | 8 | Registro de acessos | Anexo II 7; Política 3 e 10 | 🟡 | Central e painel: 12 meses (prova no código); servidores (n8n, Chatwoot, Dokploy): não dá para provar de fora do servidor, fica anotado como está (DEC-169) | — |
 | 9 | ~~Atualização periódica de imagens e dependências~~ | Anexo II 7 (até a v6) | — | promessa retirada na v7 e na v19 (DEC-151) | #101 |
 | 10 | Produção separada de testes | Anexo II 7 | ❌ | clínica de teste no banco de produção (DEC-020); as `demo_*` saíram no `sql/107` (DEC-221) | #101 |
@@ -100,7 +100,7 @@ repositório (tarefa do Jean). ★ = linha que não estava na versão anterior d
 
 ## 5. Avisos internos, Resend e fornecedores (Política 6; Anexo II 9)
 
-Desde 01/11/2026 (DEC-184; Política v20 e Termos v8), o Telegram saiu da lista de fornecedores: os avisos internos
+Desde 01/11/2026 (DEC-184; Política v20 e Termos v8), o mensageiro antigo dos avisos saiu da lista de fornecedores: os avisos internos
 ficam na Central RXSync. As linhas 64 a 66 continuam valendo para os avisos da Central.
 
 | # | Promessa | Hoje | Achado |

@@ -33,7 +33,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      # Se alguma publicação desde a última cópia não ficou verde, para aqui (sem commit) e avisa no Telegram.
+      # Se alguma publicação desde a última cópia não ficou verde, para aqui (sem commit) e manda o aviso interno.
       # Sem isso, a cópia gravaria na main as versões antigas do n8n por cima do PR que não foi publicado.
       - name: Conferir as publicações no n8n
         env:

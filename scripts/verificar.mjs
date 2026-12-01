@@ -114,7 +114,7 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       if (!corpo.includes(`to: [$json.r.${campo}.para]`) || /\$\('Porteiro'\)|\.body\b|dados/.test(corpo)) erro(`${f}: o "${no}" só pode mandar para $json.r.${campo}.para (o e-mail que está no banco, DEC-097)`);
     }
     if (/email_codigo|email_aviso|codigo/.test((n('Juntar resposta').parameters?.jsCode || '').replace(/\/\/[^\n]*/g, '').replace(/'Mandar aviso por e-mail'/g, '')))
-      erro(`${f}: o código e os e-mails não podem passar pelo "Juntar resposta" (só a resposta e o aviso do Telegram)`);
+      erro(`${f}: o código e os e-mails não podem passar pelo "Juntar resposta" (só a resposta e o aviso interno)`);
     const cod = n('Porteiro').parameters?.jsCode || '';
     if (!/k\.startsWith\('_'\)\) delete dados\[k\]/.test(cod)) erro(`${f}: o Porteiro precisa apagar as chaves de "dados" que começam com "_" (só o 29 põe o navegador do aceite)`);
     const lista = nome => ((cod.match(new RegExp('const ' + nome + ' = \\[([^\\]]*)\\]')) || [])[1] || '').match(/'[a-z_]+'/g) || [];
@@ -277,7 +277,7 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   // #84: o 13 e o 23 guardam o que já fizeram no banco (estado_workflows), não na memória do workflow.
   if (/^(13|23) - /.test(w.name) && w.nodes.some(n => /\$getWorkflowStaticData/.test(String(n.parameters?.jsCode || ''))))
     erro(`${f}: guarde o estado na tabela estado_workflows (sql/046, #84), não na memória do workflow`);
-  // #84 e #225 (DEC-184): sem Telegram, a falha vai à central de avisos pelo 02; quando a falha é do próprio 02, ela sai
+  // #84 e #225 (DEC-184): a falha vai à central de avisos pelo 02; quando a falha é do próprio 02, ela sai
   // por e-mail direto ("A falha não é do 02?" → "Avisar por e-mail (falha)").
   if (/^01 - /.test(w.name)) {
     if (w.connections['A falha não é do 02?']?.main?.[1]?.[0]?.node !== 'Avisar por e-mail (falha)') erro(`${f}: a falha do próprio 02 precisa sair por e-mail ("A falha não é do 02?" → "Avisar por e-mail (falha)")`);
@@ -440,7 +440,6 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   }
   // Central RXSync (DEC-056, DEC-179): o nó que grava na Central ("Gravar ... (central)" ou "Resumir ... (central)")
   // precisa "continuar se falhar": gravar no banco nunca pode parar o resto do aviso (o e-mail dos urgentes, a falha).
-  // Desde o PR 8 da #225 (DEC-184), não há mais Telegram antes dele.
   const centrais = w.nodes.filter(n => /^(Gravar|Resumir) .*\(central\)$/.test(n.name));
   if (centrais.length) {
     for (const n of centrais) {
@@ -486,8 +485,8 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       erro(`${f}: a resposta à Central passa pelo "Conferir caminhos da resposta" antes do "Devolver à Central" (DEC-207)`);
   }
   // Workflow 04 (Central): não guarda execuções e o Porteiro só aceita ações que o banco trata (sql/027 ou SQL mais novo).
-  // Entrada (DEC-062): sem nó TOTP; o código vai só pelo nó "Mandar código no Telegram", com o chat fixo (o mesmo do
-  // aviso de entrada, DEC-059), e nunca volta para a página.
+  // Entrada (DEC-062, DEC-186): sem nó TOTP; o código vai só pelo nó "Mandar código por e-mail", para o e-mail que o banco
+  // devolve, e nunca volta para a página.
   if (/^04 - /.test(w.name)) {
     const st = w.settings || {};
     if (st.saveDataSuccessExecution !== 'none' || st.saveDataErrorExecution !== 'none' || st.saveManualExecutions !== false)
@@ -559,7 +558,7 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     if (w.connections['Mandar código por e-mail']?.main?.[0]?.[0]?.node !== 'Registrar envio') erro(`${f}: depois do "Mandar código por e-mail" vem o "Registrar envio" (DEC-186)`);
     if ((no('Responder').parameters?.responseBody || '') !== "={{ JSON.stringify($('Juntar resposta').first().json.resposta) }}")
       erro(`${f}: o nó "Responder" só pode devolver a resposta do "Juntar resposta"`);
-    if (/codigo_telegram|codigo_email/.test(no('Juntar resposta').parameters?.jsCode || '')) erro(`${f}: o código de 6 dígitos não pode passar pelo "Juntar resposta" (iria para a página)`);
+    if (/codigo_email/.test(no('Juntar resposta').parameters?.jsCode || '')) erro(`${f}: o código de 6 dígitos não pode passar pelo "Juntar resposta" (iria para a página)`);
     // IA da Central (sql/061, DEC-145): o 04 chama o 06 só com o número do pedido que o banco montou; a resposta volta só
     // para a página.
     const chamarIa = no('Chamar assistente (06)');
@@ -571,7 +570,7 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       const montar = no('Montar pedido do assistente').parameters?.jsCode || '';
       if (!/return \[\{ json: \{ pedido_id: [^}]*\} \}\];\s*$/.test(montar) || /\$\('Porteiro'\)|dados|texto/.test(montar))
         erro(`${f}: para o 06 só pode ir o número do pedido (pedido_id), nada da página`);
-      if (/telegram/.test(no('Depois do assistente').parameters?.jsCode || '')) erro(`${f}: a resposta do assistente só pode ir para a página, nunca para o Telegram`);
+      if (/aviso_equipe/.test(no('Depois do assistente').parameters?.jsCode || '')) erro(`${f}: a resposta do assistente só pode ir para a página, nunca para o aviso interno`);
     }
     // E-mail à clínica (aba Clientes, sql/029): só para o e-mail do cadastro, montado pelo banco (nunca o da página).
     const email = no('Mandar e-mail à clínica');
@@ -615,8 +614,8 @@ for (const { f, w } of lidos) for (const nome of nomesChamados(w)) {
     }
   }
 }
-// Formulário da AVX (DEC-128): a entrada do 41 só aceita o site da AVX e só vai ao Telegram (categoria avx), nunca ao banco;
-// no 02, a categoria avx tem bot e reserva próprios, em HTML com o texto escapado, e não passa pela Central.
+// Formulário da AVX (DEC-128, DEC-184): a entrada do 41 só aceita o site da AVX e só vai ao 02 (categoria avx), nunca ao
+// banco; no 02, o aviso da AVX vai à central de avisos (assunto avx).
 {
   const alcanca = (w, de) => { const vistos = new Set(); const fila = [de];
     while (fila.length) { const n = fila.shift(); if (vistos.has(n)) continue; vistos.add(n); for (const c of ((w.connections[n] || {}).main || []).flat().filter(Boolean)) fila.push(c.node); }
@@ -633,18 +632,19 @@ for (const { f, w } of lidos) for (const nome of nomesChamados(w)) {
       if (!caminho.has('Notificar (contato AVX)')) erro(`${f}: o "Webhook (formulário AVX)" precisa chegar ao "Notificar (contato AVX)"`);
     }
     const ps = no('Notificar (contato AVX)')?.parameters?.bodyParameters?.parameters || [];
-    if (!ps.some(p => p.name === 'categoria' && p.value === 'avx')) erro(`${f}: o "Notificar (contato AVX)" manda na categoria avx (bot próprio, fora da Central; DEC-128)`);
+    if (!ps.some(p => p.name === 'categoria' && p.value === 'avx')) erro(`${f}: o "Notificar (contato AVX)" manda na categoria avx (DEC-128, DEC-184)`);
     const cod = no('Montar contato AVX')?.parameters?.jsCode || '';
     if (!cod.includes("origem !== 'avx-site-2026'") || !/b\.website/.test(cod)) erro(`${f}: o "Montar contato AVX" confere o cabeçalho x-avx-origem e o campo escondido (website)`);
   }
   if (q02) {
     const { f, w } = q02; const no = nome => w.nodes.find(n => n.name === nome);
     if (!/"avx"/.test(no('Conferir aviso')?.parameters?.jsCode || '')) erro(`${f}: a categoria avx falta no "Conferir aviso" (DEC-128)`);
-    // Desde o PR 8 da #225 (DEC-184, muda a DEC-128): o aviso da AVX vai à central de avisos (assunto avx), sem Telegram.
+    // Desde o PR 8 da #225 (DEC-184, muda a DEC-128): o aviso da AVX vai à central de avisos (assunto avx).
   }
 }
-// #225 (DEC-184): nada mais vai ao Telegram. Nenhum workflow tem nó de Telegram.
-for (const { f, w } of lidos) for (const n of w.nodes) if (/telegram/i.test(n.type)) erro(`${f}: nó de Telegram ("${n.name}"); desde a DEC-184, os avisos vão à central de avisos (02)`);
+// #225 (DEC-184, DEC-225): todo aviso interno vai à central de avisos pelo 02. Nenhum workflow tem nó de mensageiro
+// (chat ou bot de outro serviço).
+for (const { f, w } of lidos) for (const n of w.nodes) if (/^n8n-nodes-base\.(\w*gram|slack|discord|mattermost|matrix|whatsApp)\b/i.test(n.type)) erro(`${f}: nó de mensageiro ("${n.name}"); desde a DEC-184, os avisos internos vão à central de avisos (02)`);
 // #66 (sql/062): o endereço do Asaas da RXSync vem do banco (rx_asaas_api, pela central_config.asaas_ambiente). Nos workflows
 // 24, 25, 30 e 31, todo nó Code que escreve o endereço do Asaas lê o _asaas_api; sem ele, só o sandbox (nunca a produção
 // escrita no código). O 32 (o Asaas de cada clínica) escolhe pelo tipo da chave da clínica e fica de fora.
@@ -655,16 +655,9 @@ for (const { f, w } of lidos) {
     if (/asaas\.com\/v3/.test(c) && !/_asaas_api/.test(c)) erro(`${f}: o "${n.name}" escreve o endereço do Asaas sem ler o _asaas_api do banco (#66, sql/062)`);
   }
 }
-// Telegram em HTML com o texto escapado (#179, DEC-129): sem parse_mode o nó do n8n manda em Markdown, e um _ ou * sem par
-// no texto faz o Telegram recusar o aviso (no bot e no reserva). Todo nó Telegram, em qualquer workflow, escolhe HTML e
-// escapa &, < e > no texto que vem de fora. E nenhum workflow guarda as execuções que dão certo (DEC-061, DEC-129 e,
-// para todos, DEC-134, #98): o histórico do n8n não guarda dados pessoais; as com erro ficam, pelo prazo do servidor.
+// Nenhum workflow guarda as execuções que dão certo (DEC-061, DEC-129 e, para todos, DEC-134, #98): o histórico do n8n
+// não guarda dados pessoais; as com erro ficam, pelo prazo do servidor.
 for (const { f, w } of lidos) {
-  for (const n of w.nodes.filter(n => n.type === 'n8n-nodes-base.telegram')) {
-    const t = String(n.parameters?.text || '');
-    if (n.parameters?.additionalFields?.parse_mode !== 'HTML') erro(`${f}: o "${n.name}" manda sem parse_mode HTML (o n8n usa Markdown e um _ ou * no texto derruba o aviso; #179)`);
-    if (/\{\{/.test(t) && !(t.includes(".replace(/&/g, '&amp;')") && t.includes(".replace(/</g, '&lt;')") && t.includes(".replace(/>/g, '&gt;')"))) erro(`${f}: o "${n.name}" põe texto no aviso sem escapar &, < e > (#179)`);
-  }
   if (w.settings?.saveDataSuccessExecution !== 'none') erro(`${f}: o ${w.name.slice(0, 2)} guarda as execuções que dão certo (saveDataSuccessExecution "none" em todos; DEC-134, #98)`);
   // N-54 (#94): workflow que decifra a chave de uma integração (chave_integracao, como o token do Reservio no 12) não
   // guarda nem as execuções com erro: elas ficariam no n8n com a chave em claro.
@@ -752,7 +745,7 @@ if (/DELETE FROM pacientes_exclusoes/.test(ultimaFuncao('rx_clinica_apagar'))) e
   const yml = fs.existsSync('.github/workflows/publicar.yml') ? fs.readFileSync('.github/workflows/publicar.yml', 'utf8') : '';
   if (yml && !/^\s*id-token:\s*write\s*$/m.test(yml)) erro('.github/workflows/publicar.yml: falta "id-token: write" (a prova do GitHub para o workflow 00, DEC-106)');
   // Ordem da publicação (revisão do #231, DEC-184 e DEC-186): o SQL vai antes dos workflows (menos o 00, que recebe o SQL) e
-  // um erro no SQL para tudo. É o que faz a trava do sql/083 segurar também os workflows sem Telegram.
+  // um erro no SQL para tudo. É o que faz a trava do sql/083 segurar também os workflows.
   if (yml) {
     const pInfra = yml.indexOf('publicar_n8n.mjs --lista /tmp/alterados.txt --infra'), pSql = yml.indexOf('aplicar_sql.mjs'), pResto = yml.indexOf('publicar_n8n.mjs --lista /tmp/alterados.txt --resto');
     if (pInfra < 0 || pSql < 0 || pResto < 0 || !(pInfra < pSql && pSql < pResto))

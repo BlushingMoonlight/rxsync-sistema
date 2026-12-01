@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 31 (F-05, DEC-120): o Asaas recusa a troca de valor (400). Esperado: a execução segue (não para o 31), nada é gravado e o Telegram avisa. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, status, ativo, asaas_valor, asaas_assinatura_id) VALUES ('CLI-V', 'v@clinica.test', 'Ativo', 'SIM', '299', 'sub_v')\")",
+  "_sobre": "Workflow 31 (F-05, DEC-120): o Asaas recusa a troca de valor (400). Esperado: a execução segue (não para o 31), nada é gravado e sai o aviso interno. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, status, ativo, asaas_valor, asaas_assinatura_id) VALUES ('CLI-V', 'v@clinica.test', 'Ativo', 'SIM', '299', 'sub_v')\")",
   "inicio": "Ler assinatura no Asaas",
   "itens": [
     {

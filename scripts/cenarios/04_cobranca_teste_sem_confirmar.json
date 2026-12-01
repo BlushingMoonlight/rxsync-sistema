@@ -25,7 +25,7 @@
     "Banco depois: [{\"valor\":\"\"}]"
   ],
   "_nao_espera": [
-    "📨"
+    "Notificar (aviso na Central)"
   ],
   "_depois_sql": "SELECT valor FROM central_config WHERE chave = 'cobranca_teste_cliente'"
 }

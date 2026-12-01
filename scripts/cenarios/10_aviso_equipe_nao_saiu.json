@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10, acionar_equipe (A-05, DEC-123): o WhatsApp de aviso da clínica não recebeu (a Evolution não devolveu o id). Esperado: a IA ouve que o aviso NÃO saiu e recebe o telefone da recepção; a nota na conversa não começa com \"🔔 Equipe acionada\" (a IA não fica em silêncio); o Telegram é avisado.",
+  "_sobre": "Workflow 10, acionar_equipe (A-05, DEC-123): o WhatsApp de aviso da clínica não recebeu (a Evolution não devolveu o id). Esperado: a IA ouve que o aviso NÃO saiu e recebe o telefone da recepção; a nota na conversa não começa com \"🔔 Equipe acionada\" (a IA não fica em silêncio); sai o aviso interno.",
   "inicio": "Montar aviso da equipe",
   "itens": [
     {

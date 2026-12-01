@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04: ligar a chave tela_registro com CONFIRMAR, sem código (antes: psql -f scripts/cenarios/04_central_dados.sql). Esperado: {ok: true, chave, antes: 'NAO', depois: 'SIM'}, registro 'chave' e aviso no Telegram. Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar), sem Telegram.",
+  "_sobre": "Workflow 04: ligar a chave tela_registro com CONFIRMAR, sem código (antes: psql -f scripts/cenarios/04_central_dados.sql). Esperado: {ok: true, chave, antes: 'NAO', depois: 'SIM'}, registro 'chave' e aviso interno. Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar).",
   "inicio": "Webhook (central)",
   "itens": [
     {

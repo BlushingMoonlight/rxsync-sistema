@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10 (A-01, DEC-119): o pedido traz o número do dono, mas a conversa no Chatwoot é de outro número (pedido forjado). Modo recusar. Esperado: segue como mensagem de paciente (Marcar que conversou) e avisa no Telegram.",
+  "_sobre": "Workflow 10 (A-01, DEC-119): o pedido traz o número do dono, mas a conversa no Chatwoot é de outro número (pedido forjado). Modo recusar. Esperado: segue como mensagem de paciente (Marcar que conversou) e manda o aviso interno.",
   "inicio": "É o dono?",
   "itens": [
     {}

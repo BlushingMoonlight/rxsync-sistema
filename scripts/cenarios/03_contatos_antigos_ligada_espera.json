@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 03 (N-33, DEC-149): o Jean acabou de ligar a chave chatwoot_contatos_antigos. Esperado: o Telegram avisa que os contatos começam a ser apagados amanhã (dá tempo de desligar) e nada é lido nem apagado hoje. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, status, ativo) VALUES ('CLI-OUTRA', 'outra@clinica.test', 'Ativo', 'SIM'); INSERT INTO pacientes (paciente_id, cliente_id, telefone, nome) VALUES ('P-OUT1', 'CLI-OUTRA', '41999990003', 'Paciente Outra'); UPDATE central_config SET valor = 'SIM' WHERE chave = 'chatwoot_contatos_antigos'\")",
+  "_sobre": "Workflow 03 (N-33, DEC-149): o Jean acabou de ligar a chave chatwoot_contatos_antigos. Esperado: o aviso interno diz que os contatos começam a ser apagados amanhã (dá tempo de desligar) e nada é lido nem apagado hoje. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, status, ativo) VALUES ('CLI-OUTRA', 'outra@clinica.test', 'Ativo', 'SIM'); INSERT INTO pacientes (paciente_id, cliente_id, telefone, nome) VALUES ('P-OUT1', 'CLI-OUTRA', '41999990003', 'Paciente Outra'); UPDATE central_config SET valor = 'SIM' WHERE chave = 'chatwoot_contatos_antigos'\")",
   "inicio": "Contatos antigos: estado",
   "itens": [
     {}

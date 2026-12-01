@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 12, rodada automática (A-11, DEC-123): o Reservio devolve uma consulta vazia e o código quebra no meio (falha interna). Esperado: a integração fica com status erro e o ultimo_erro gravado, e o Telegram é avisado (a integração passou de ok a erro). (antes: psql -f scripts/cenarios/10_agenda_dados.sql)",
+  "_sobre": "Workflow 12, rodada automática (A-11, DEC-123): o Reservio devolve uma consulta vazia e o código quebra no meio (falha interna). Esperado: a integração fica com status erro e o ultimo_erro gravado, e sai o aviso interno (a integração passou de ok a erro). (antes: psql -f scripts/cenarios/10_agenda_dados.sql)",
   "inicio": "Sincronizar",
   "itens": [
     {

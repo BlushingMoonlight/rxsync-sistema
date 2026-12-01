@@ -24,7 +24,7 @@
         0
       ],
       "parameters": {
-        "content": "## Falhas do n8n\n\nTodos os workflows mandam as falhas para cá. Não passa pelo 02 - Sistema - Avisos de propósito: se ele quebrar, as falhas continuam chegando.\n\n**Para usar o bot Sistema:** abra o nó **Bot Sistema** e troque a credencial pela do bot novo (a mesma do nó Bot Sistema do 13). Se ele falhar, a falha chega pelo **Bot reserva** (o bot antigo); se os dois falharem, pelo nó **Avisar por e-mail (falha)** (Resend, para contato@rxsync.com.br; #84).\n\n**O que o aviso leva (N-60):** o nó **Montar aviso** monta o texto dos dois bots e do e-mail: workflow, nó e só o tipo do erro (e o código HTTP). A mensagem crua do n8n nunca vai (pode trazer telefone, e-mail ou o corpo de uma resposta); só a de um \"Parar com erro\" nosso, com números e e-mails mascarados.\n\n**Central RXSync:** depois do Telegram, o nó **Gravar falha (central)** anota workflow, nó e número da execução (sem a mensagem de erro). Se o banco falhar, o aviso já saiu.\n\n**Falha no gatilho:** quando o erro é no gatilho de um workflow, o n8n não manda os dados da execução; os textos acima aceitam isso (antes, os dois bots quebravam e o aviso sumia).",
+        "content": "## Falhas do n8n\n\nTodos os workflows mandam as falhas para cá.\n\n**Caminho do aviso (#225, DEC-179 e DEC-184):** o nó **Gravar falha (central)** anota workflow, nó e número da execução (sem a mensagem de erro; se o banco falhar, o aviso segue do mesmo jeito). Depois, o nó **Notificar (falha na Central)** manda o aviso à Central › Avisos pelo 02 (categoria falhas). Quando a falha é do próprio 02, ela vai pelo nó **Avisar por e-mail (falha)** (Resend, para contato@rxsync.com.br; #84).\n\n**O que o aviso leva (N-60):** o nó **Montar aviso** monta o texto do e-mail: workflow, nó e só o tipo do erro (e o código HTTP). A mensagem crua do n8n nunca vai (pode trazer telefone, e-mail ou o corpo de uma resposta); só a de um \"Parar com erro\" nosso, com números e e-mails mascarados. O aviso da Central leva só workflow, nó e número da execução (DEC-056).\n\n**Falha no gatilho:** quando o erro é no gatilho de um workflow, o n8n não manda os dados da execução; os textos acima aceitam isso.",
         "height": 300,
         "width": 380
       }
@@ -42,7 +42,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Central RXSync (sql/027): anota a falha, sem a mensagem de erro (DEC-056). Desde o PR 8 da #225, sem Telegram: depois daqui, o aviso vai à\n-- central de avisos pelo 02 (que manda o e-mail dos urgentes), ou por e-mail direto quando a falha é do próprio 02.\nSELECT rx_central_falha_gravar($1::text, $2::text, $3::text) AS ok;",
+        "query": "-- Central RXSync (sql/027): anota a falha, sem a mensagem de erro (DEC-056). Desde o PR 8 da #225: depois daqui, o aviso vai à\n-- central de avisos pelo 02 (que manda o e-mail dos urgentes), ou por e-mail direto quando a falha é do próprio 02.\nSELECT rx_central_falha_gravar($1::text, $2::text, $3::text) AS ok;",
         "options": {
           "queryReplacement": "={{ [ String(($('Falha em workflow').first().json.workflow || {}).name || ''), String(($('Falha em workflow').first().json.execution || {}).lastNodeExecuted || ''), String(($('Falha em workflow').first().json.execution || {}).id || '') ] }}"
         }

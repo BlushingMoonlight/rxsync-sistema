@@ -26,7 +26,7 @@
     "Banco depois: [{\"valor\":\"NAO\"}]"
   ],
   "_nao_espera": [
-    "📨"
+    "Notificar (aviso na Central)"
   ],
   "_depois_sql": "SELECT valor FROM central_config WHERE chave = 'tela_agregados_pacientes'"
 }

@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 41 · formulário de demonstração (sql/059, DEC-135) (antes: psql -c \"INSERT INTO pedidos_demonstracao (nome, clinica, email, telefone) SELECT 'x', 'y', 'z@z.z', '48999990000' FROM generate_series(1, 30)\" -c \"INSERT INTO estado_workflows (workflow, chave, valor, atualizado_em) VALUES ('41', 'pedido_nao_gravado', '{}', now() - interval '10 minutes')\"). Mais um pedido acima do limite, 10 minutos depois do último aviso: nada vai ao Telegram (antes, cada pedido gerava 2 mensagens em Vendas, W-04).",
+  "_sobre": "Workflow 41 · formulário de demonstração (sql/059, DEC-135) (antes: psql -c \"INSERT INTO pedidos_demonstracao (nome, clinica, email, telefone) SELECT 'x', 'y', 'z@z.z', '48999990000' FROM generate_series(1, 30)\" -c \"INSERT INTO estado_workflows (workflow, chave, valor, atualizado_em) VALUES ('41', 'pedido_nao_gravado', '{}', now() - interval '10 minutes')\"). Mais um pedido acima do limite, 10 minutos depois do último aviso: nenhum aviso interno sai (antes, cada pedido gerava 2 mensagens em Vendas, W-04).",
   "_espera": [
     "Conferir limite de pedidos",
     "Avisar agora? [saída 1]",

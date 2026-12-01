@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04 · Aba Clientes: marcar pago pelo Asaas (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: ok; pedido receber_dinheiro (POST /payments/pay_mes1/receiveInCash) na fila; nada é marcado Pago no cadastro (quem marca é o aviso do Asaas no 30). (Nível 3, DEC-066: manda também o nome da clínica.) Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar), sem Telegram.",
+  "_sobre": "Workflow 04 · Aba Clientes: marcar pago pelo Asaas (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: ok; pedido receber_dinheiro (POST /payments/pay_mes1/receiveInCash) na fila; nada é marcado Pago no cadastro (quem marca é o aviso do Asaas no 30). (Nível 3, DEC-066: manda também o nome da clínica.) Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar).",
   "inicio": "Webhook (central)",
   "itens": [
     {

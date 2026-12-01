@@ -1,7 +1,7 @@
 {
   "inicio": "Falha em workflow",
   "ate": "Montar aviso",
-  "_sobre": "Workflow 01 (N-60): erro do banco com o telefone e o e-mail de um paciente na mensagem. O aviso leva o workflow, o nó e só o tipo do erro; nem o telefone nem o e-mail vão ao Telegram ou ao e-mail de reserva.",
+  "_sobre": "Workflow 01 (N-60): erro do banco com o telefone e o e-mail de um paciente na mensagem. O aviso leva o workflow, o nó e só o tipo do erro; nem o telefone nem o e-mail vão ao aviso interno nem ao e-mail de reserva.",
   "itens": [
     {
       "workflow": {
