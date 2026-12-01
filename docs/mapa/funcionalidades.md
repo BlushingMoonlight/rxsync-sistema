@@ -24,6 +24,8 @@ comparado com os Termos v6, a Política, o site, o mapa e as Issues.
   6.67); ver [`docs/auditorias/2026-11-01-fluxo-e-design.md`](../auditorias/2026-11-01-fluxo-e-design.md).
 - **As demonstrações por link saíram (13/11/2026, DEC-214, #266):** 1.14 a 1.16, 6.49, 6.50, C-32 e C8 ficam riscadas,
   sem reaproveitar o número; o formulário "Pedir demonstração" (1.05) continua.
+- **A prospecção saiu (01/12/2026, DEC-224, #295):** 1.11, 6.39 a 6.48, 7.10 a 7.14, 7.25, 9.10 e C-43 a C-46 ficam
+  riscadas, sem reaproveitar o número; o "Custo de IA" de Métricas (6.63) fica, só com o assistente da Central.
 - **IA da Central:** o servidor entrou no PR 3 (workflow 06 e `sql/061`, DEC-145 a DEC-147) e a tela no PR 4 (`rxsync`
   #77): linhas 6.61 a 6.64.
 
@@ -57,8 +59,8 @@ Essencial (DEC-102).
 | 1.08 | Aviso de cookies | Google Analytics só depois de "Aceitar"; "Preferências de cookies" no rodapé das 5 páginas com Google Analytics (inicial, painel, anúncio, contratar e onboarding; o `verificar_site.mjs` exige, DEC-200) | `assets/consentimento.js` · `localStorage` `rx_cookies` | visitante | — | ✅ | DEC-112 |
 | 1.09 | Google Analytics | Visitas e eventos (`teste_registrado`, `contratacao_registrada`, `usar_calculadora`…) | `index.html`, `contratar.html`, `onboarding.html` | visitante | — | ✅ (com aceite) | DEC-112 |
 | 1.10 | Chat de suporte da RXSync | Widget do Chatwoot; só carrega no toque ou com `?suporte=1`. No `contratar`, `onboarding` e `conectar`, o botão abre o chat numa aba nova, na página inicial (`rxsync` #79, DEC-152) | `index`, `contratar`, `onboarding`, `conectar` · Chatwoot da RXSync | visitante, clínica | — | ✅ (conversas apagadas 180 dias depois da última mensagem, 03) | DEC-112, DEC-134, DEC-152 |
-| 1.11 | Origem da prospecção (`?ref=PX-…`) | Guarda o código na aba e o leva ao cadastro; avisa o clique | `index.html`, `contratar.html` › 52 `/prospeccao-clique` | lead | — | ✅ | DEC-086, DEC-111 |
-| 1.12 | Política de Privacidade | Versão 2026-11-v25 (DEC-221, sem a demonstração sob medida; antes, a v24 da DEC-219; sem promessa de backup diário desde a v19, DEC-151) | `privacidade.html` | todos | — | ✅ | DEC-047, DEC-125, DEC-167 · #104, #105 |
+| 1.11 | ~~Origem do link de convite (`?ref=`)~~ | Saiu (DEC-224) | — | — | — | — | DEC-224 |
+| 1.12 | Política de Privacidade | Versão 2026-12-v26 (DEC-224, sem a prospecção; antes, a v25 da DEC-221, sem a demonstração sob medida, e a v24 da DEC-219; sem promessa de backup diário desde a v19, DEC-151) | `privacidade.html` | todos | — | ✅ | DEC-047, DEC-125, DEC-167, DEC-224 · #104, #105 |
 | 1.13 | Termos de Uso (v1 a v9) | Imutáveis; a v9 vale para contrato novo desde 19/11/2026 (DEC-219; a v8 desde 01/11/2026, DEC-182); para quem já é cliente, 30 dias depois de o Jean ligar a chave `termos_v9` (ou no aceite; antes, a v8 pela `termos_v8` e a v7 pela `termos_v7`); quem contratou numa versão mais nova que a de quem já é cliente segue nela (`novas`, DEC-219) | `termos/2026-10-v1..v7.html`, `termos/2026-11-v8.html`, `termos/2026-11-v9.html` · `rx_termos_vigente` | todos | — | ✅ | DEC-047, DEC-107, DEC-113, DEC-150, DEC-151, DEC-219 |
 | 1.14 | ~~Demonstração por link~~ | Saiu no `sql/102` (DEC-214): `demo/clinica/`, o workflow 43 e as tabelas `demonstrac*` não existem mais; um link antigo cai na página "não encontrada" | — | — | — | — | DEC-214 |
 | 1.15 | ~~Manual, fluxogramas e tutorial da demonstração~~ | Saiu com a 1.14 (DEC-214) | — | — | — | — | DEC-214 |
@@ -72,8 +74,8 @@ Essencial (DEC-102).
 | 1.23 | Página não encontrada (404) | No visual do Âncora, com "Ir para a página inicial" e "Entrar no painel da clínica" | `404.html` | visitante | — | ✅ | DEC-156 |
 | 1.24 | Identidade e prévia de compartilhamento | Favicon de 32 e 512 px, ícone da Tela de Início de 180 px e `theme-color` branco em todas as páginas; prévia (`og:*`, `twitter:*`) com a `og-rxsync.png` nas públicas; o `verificar_site.mjs` trava sem elas | `assets/icones/`, `assets/og-rxsync.png` | — | — | ✅ | DEC-156 |
 | 1.25 | Guias do site | A fonte em Markdown (`guias/_fonte/`, não publicada), o molde com as 10 peças, o montador (páginas, sitemap e o link "Guias"), o rascunho com noindex, endereço fixo e nenhum JavaScript. Lote 1 (28/10/2026): 6 guias publicados, a página Guias e o "Guias" no menu e no rodapé da página inicial; o exemplo saiu. Fontes de cada guia em `docs/front/guias-fontes.md`; lista de trabalho em `docs/front/guias.md` | `guias/` · `scripts/guias_montar.mjs` | visitante | — | ✅ (com os PRs do lote 1) | DEC-172 |
-| 1.26 | Página do anúncio e Google Analytics para o Google Ads | `/assistente-whatsapp-clinica/` (noindex, uma chamada só); Consent Mode básico; `begin_checkout`, `sign_up` (principal), `purchase`; gclid e UTMs na aba e a origem curta no cadastro; Search Console pelo arquivo HTML | `assets/consentimento.js`, `contratar.html` · 20 (`origem_campanha`) | visitante | — | ✅ | DEC-190, DEC-191 |
-| 1.27 | Página do painel | `/painel-da-clinica/` (indexada, no `sitemap.xml`; topo e rodapé dos guias, caminho Início › Painel da clínica nos dados estruturados e `scroll_depth` desde a DEC-200; link no rodapé e no menu do celular da página inicial e dos guias): o assistente de gestão com o chat que se escreve sozinho (só o texto fixo: "Confirmar", "O que mudou" e o resumo da agenda; "Conversa ilustrativa"), um dia na clínica (Hoje, Agenda, Assistente › Valores, convênios e regras, Resultados), Pacientes, Equipe e Receber dos pacientes, com prints do próprio painel e o que é do Gestão marcado; a tabela do que vem em cada plano, sem preço | `scripts/painel_prints.mjs` (prints com a "Clínica Exemplo", telefones mascarados), `contratar.html?…&origem=painel_pagina_topo` e `painel_pagina_final` · 20 (`origem_clique`) | visitante | — | ✅ | DEC-199, DEC-200 |
+| 1.26 | Página do anúncio e Google Analytics para o Google Ads | `/assistente-whatsapp-clinica/` (noindex, uma chamada só); Consent Mode básico; `begin_checkout`, `sign_up` (principal), `purchase`; gclid e UTMs na aba, só para o Google Analytics (a origem curta no cadastro saiu, DEC-224); Search Console pelo arquivo HTML | `assets/consentimento.js`, `contratar.html` | visitante | — | ✅ | DEC-191, DEC-224 |
+| 1.27 | Página do painel | `/painel-da-clinica/` (indexada, no `sitemap.xml`; topo e rodapé dos guias, caminho Início › Painel da clínica nos dados estruturados e `scroll_depth` desde a DEC-200; link no rodapé e no menu do celular da página inicial e dos guias): o assistente de gestão com o chat que se escreve sozinho (só o texto fixo: "Confirmar", "O que mudou" e o resumo da agenda; "Conversa ilustrativa"), um dia na clínica (Hoje, Agenda, Assistente › Valores, convênios e regras, Resultados), Pacientes, Equipe e Receber dos pacientes, com prints do próprio painel e o que é do Gestão marcado; a tabela do que vem em cada plano, sem preço | `scripts/painel_prints.mjs` (prints com a "Clínica Exemplo", telefones mascarados), `contratar.html?plano=…&ciclo=…` (a origem do clique saiu, DEC-224) | visitante | — | ✅ | DEC-199, DEC-200 |
 
 ### 2. Contratação, ciclo da clínica e saída
 
@@ -210,7 +212,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
 | 4.01 | Receber a mensagem (webhook assinado) | Confere a assinatura do Chatwoot no banco; modo observar ou recusar | 10 "Conferir assinatura", `rx_chatwoot_assinatura` | rotina | todos | ✅ (em `recusar` desde 24/10/2026; conferir em 25/10, J-02c) | DEC-119, DEC-142 · #167 (J-02b) |
-| 4.01a | Grupos, status e canais ignorados | A assistente nunca responde grupo, status nem canal: a instância ignora grupos (23, 54) e o 10 e o 52 descartam o que passar | 10 "Mensagem nova do paciente?", 52 "Reduzir evento", 23 "Criar instância" e "Ignorar grupos na instância" | — | todos | ✅ | DEC-176 · #224 |
+| 4.01a | Grupos, status e canais ignorados | A assistente nunca responde grupo, status nem canal: a instância ignora grupos (23) e o 10 descarta o que passar | 10 "Mensagem nova do paciente?", 23 "Criar instância" e "Ignorar grupos na instância" | — | todos | ✅ | DEC-176 · #224 |
 | 4.02 | Responder com IA | Agente com cadastro, nicho, FAQ, histórico, pacientes e ferramentas | 10 "Agente IA" (OpenAI) | paciente | todos | ✅ | DEC-018 |
 | 4.03 | Áudio para texto | Whisper (`whisper-1`); só baixa anexo do endereço exato do Chatwoot da RXSync | 10 "Detectar áudio", "Transcrever áudio" | paciente | todos | ✅ | — |
 | 4.04 | Fotos e PDFs | Lê até 8 MB, nota interna e `documentos_recebidos` | 10 "Ler documento" | paciente | Gestão | 🔘 (`func_documentos`) | — |
@@ -290,7 +292,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 6.12 | Dados protegidos | CPF, CNPJ, faturamento, IP e a cópia do aceite | `cliente_sensivel` | Jean | — | ⏸️ (`tela_cliente_sensivel` = NAO) | DEC-065 |
 | 6.13 | Financeiro | Receita, pagantes, testes, atrasos, suspensos, cancelamentos | `dinheiro` | Jean | — | ✅ | #82 (regras repetidas) |
 | 6.14 | Saúde do sistema | Falhas, WhatsApp, integrações, avisos de eventos, SQL, GitHub | `sistema` | Jean | — | ✅ | DEC-060 |
-| 6.15 | Análise › Crescimento | 30 e 90 dias, origens, conversão, tempo até o go-live; os mini testes do site (1.02) e os pedidos de demonstração; desde o `sql/073` (S15), os testes grátis por origem do clique no site (90 dias) | `funil`, `funil_completo` | Jean | — | ✅ | DEC-086 |
+| 6.15 | Análise › Crescimento | 30 e 90 dias, origens, conversão, tempo até o go-live; os mini testes do site (1.02) e os pedidos de demonstração (os testes grátis por origem do clique e as origens da prospecção saíram, DEC-224) | `funil`, `funil_completo` | Jean | — | ✅ | DEC-224 |
 | 6.16 | Análise › Uso e limites | Mensagens × franquia, projeção | `uso` | Jean | — | ✅ | — |
 | 6.17 | Avisos (grupo Operação, DEC-191) | A central de avisos: o texto, os não lidos, a busca, marcar como lidos e apagar; agrupados por dia, 50 de cada vez, cada tipo com nome (auditoria de 01/11/2026); o "Mandar alerta de teste" fica em Mais › Segurança (DEC-187) | `avisos_ver`, `avisos_lidos`, `aviso_apagar`, `avisos_apagar_lidos`, `aviso_teste` (`rx_central_extra`) | Jean | — | ✅ | DEC-179 |
 | 6.18 | Análise › Agregados de pacientes | Contagens e médias por clínica | `agregados` | Jean | — | ⏸️ (só por SQL, depois do jurídico) | DEC-057 |
@@ -324,22 +326,22 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 6.37 | Destino dos avisos de eventos: definir e desligar (2) | O segredo aparece uma vez | `aviso_destino_*` | Jean | Enterprise | ⏸️ (`editar_avisos_eventos`) | DEC-032 |
 | 6.38 | Desfazer (2) | Limites, chave criada, edições e liberações (não desfaz o Asaas) | `desfazer` | Jean | — | ✅ | DEC-066 · central.md ponto 13 |
 
-**Prospecção** (grupo Vendas, DEC-191) (chaves `tela_prospeccao`, `editar_prospeccao`, `editar_numeros_prospeccao`, todas NAO, DEC-084)
+**~~Prospecção~~** (saiu em 01/12/2026, DEC-224)
 
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
-| 6.39 | Campanhas | Desde a DEC-211, a campanha nasce em 5 passos (quem recebe, a mensagem, o que a IA conta, número e horário, confira e ligar) e "Ligar a campanha" liga tudo numa confirmação (nível 3); as camadas (conjuntos, mensagens, públicos) ficam no "Avançado". Versões, duplicar, pausar (1), encerrar (3), apagar rascunho (2) | `prosp_campanha_nova`, `prosp_ligar_tudo`, `prosp_*_salvar`, `prosp_ligar`, `prosp_encerrar`… | Jean | — | ⏸️ | DEC-070, DEC-078 |
-| 6.40 | Públicos | Busca, filtros, contatos (4 dígitos), tirar/pôr de volta, duplicar, arquivar, teto de créditos | `prosp_publico*`, `prosp_creditos_teto_salvar` | Jean | — | ⏸️ | DEC-088 |
-| 6.41 | Números de WhatsApp | Criar, QR só na tela, situação, teto, desconectar, webhook, apagar (3) | `prosp_numero_*` → 54 | Jean | — | ⏸️ | DEC-071 |
-| 6.42 | Leads | Desde a DEC-211, com as visões Lista e Conversas (as conversas respondidas inteiras, que eram uma aba à parte); a situação e a busca à vista; os filtros por conjunto e por público e o exportar sem telefone num "Avançado" fechado; conversa, assumir, devolver, não contatar | `prosp_lead*`, `prosp_exportar` | Jean | — | ⏸️ | DEC-079, DEC-132 |
-| 6.43 | Relatório | Desde a DEC-211, o simples: 7/30/90 dias, enviadas, responderam, positivas, cadastros, um gráfico por dia, onde as conversas pararam e as objeções (o detalhado, o vencedor e as colunas salvas ficam no banco, fora da tela) | `prosp_relatorio` | Jean | — | ⏸️ | DEC-082 |
-| 6.44 | Regras de segurança | As 4 fixas, só para leitura, no fim de Números. Desde a DEC-211, regras próprias, Custos e Anotações saem da tela (ficam no banco; as regras próprias desligadas pelo `sql/096`); o preço da OpenAI é preenchido em Métricas, no cartão "Custo de IA" | — | `prosp_regra_*`, `prosp_custos_salvar`, `prosp_anotar` | Jean | — | ⏸️ | DEC-082 |
-| 6.45 | Prompt da IA | Desde a DEC-211, um prompt por campanha, numa página só: o texto, as regras fixas travadas, "Testar conversa" (simulador pelo 52, até 100 por dia), as versões com "Voltar a esta versão" e as conversas de cada versão | `prosp_prompt_ver`, `prosp_prompt_texto`, `prosp_simular` → 52 | Jean | — | ⏸️ | DEC-096, DEC-211 |
-| 6.46 | Revisar conversas | As conversas respondidas, por resultado e versão do prompt (o número da versão da campanha; "Sugerir melhorias" saiu, DEC-211) | `prosp_conversas` | Jean | — | ⏸️ | DEC-098, DEC-211 |
-| 6.47 | Chaves do motor | Busca (2), IA (2), disparo (3, só com a Política e o balanceamento); desde a DEC-211, "Ligar a campanha" liga as que faltarem junto (nível 3), e o "Para começar" da tela inicial tem as chaves das telas e o "Retomar" diz o que conferir depois de muito tempo parada | `ligar_chave` | Jean | — | ⏸️ (as três NAO) | DEC-072, DEC-083, DEC-084 |
-| 6.48 | Sinal de vida do 52 e do 53 | Cartão e "disparo parado" | `config.prosp_motor` | Jean | — | ✅ | DEC-087 |
+| 6.39 | ~~(prospecção)~~ | Saiu (DEC-224) | — | — | — | — | DEC-224 |
+| 6.40 | ~~(prospecção)~~ | Saiu (DEC-224) | — | — | — | — | DEC-224 |
+| 6.41 | ~~(prospecção)~~ | Saiu (DEC-224) | — | — | — | — | DEC-224 |
+| 6.42 | ~~(prospecção)~~ | Saiu (DEC-224) | — | — | — | — | DEC-224 |
+| 6.43 | ~~(prospecção)~~ | Saiu (DEC-224) | — | — | — | — | DEC-224 |
+| 6.44 | ~~(prospecção)~~ | Saiu (DEC-224) | — | — | — | — | DEC-224 |
+| 6.45 | ~~(prospecção)~~ | Saiu (DEC-224) | — | — | — | — | DEC-224 |
+| 6.46 | ~~(prospecção)~~ | Saiu (DEC-224) | — | — | — | — | DEC-224 |
+| 6.47 | ~~(prospecção)~~ | Saiu (DEC-224) | — | — | — | — | DEC-224 |
+| 6.48 | ~~(prospecção)~~ | Saiu (DEC-224) | — | — | — | — | DEC-224 |
 
-**~~Marketing › Demonstrações~~** (saiu no `sql/102`, DEC-214)
+**~~Demonstrações~~** (saiu no `sql/102`, DEC-214)
 
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
@@ -366,10 +368,10 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 |---|---|---|---|---|---|---|---|
 | 6.61 | IA da Central: perguntar | Responde só com o que as telas devolvem (`ler`), sem o "nunca" (CPF, CNPJ, senhas, chaves, IP, texto das conversas; e-mail e telefone mascarados); 100 por dia, 10 por minuto; a pergunta fica 12 meses no registro, sem a resposta | 04 `assistente_perguntar` → 06 (OpenAI) · `rx_central_ia`, `central_ia_pedidos` | Jean | — | 🔘 (`tela_assistente`, desligada até o J-38; assistente ao lado e "Perguntar ao assistente" na ficha, `rxsync` #77) | DEC-144, DEC-145 |
 | 6.62 | IA da Central: propostas | A IA só propõe (`propor`); o banco calcula o antes e o depois (limpos) e a mudança roda pelo "Confirmar" (nível 3: o nome), com `via: assistente` no registro; 5 por pergunta, 30 por dia, vencem em 30 minutos | 04 `proposta_ver`, `proposta_confirmar`, `proposta_descartar` · `central_ia_propostas` | Jean | — | 🔘 (com o assistente; cartões com Confirmar e Descartar, `rxsync` #77) | DEC-145 |
-| 6.63 | Análise › Métricas | MRR (anual à vista ÷ 12), pagantes, ticket médio, cancelamentos, conversão de teste, dias até o go-live, "Custo de IA (Central e prospecção)" (com o total de mensagens do atendimento ao lado) e o uso da IA da Central | 04 `metricas` · `rx_central_metricas` | Jean | — | 🔘 (`tela_metricas`; Análise › Métricas, `rxsync` #77) | DEC-146 · #82 |
+| 6.63 | Análise › Métricas | MRR (anual à vista ÷ 12), pagantes, ticket médio, cancelamentos, conversão de teste, dias até o go-live, "Custo de IA (assistente da Central)" (com o total de mensagens do atendimento ao lado; o preço do token da OpenAI nas chaves `preco_mil_tokens_entrada` e `preco_mil_tokens_saida`, mudado pela ação `custo_ia_preco_salvar`, nível 1, fora do assistente) e o uso da IA da Central | 04 `metricas`, `custo_ia_preco_salvar` · `rx_central_metricas` | Jean | — | 🔘 (`tela_metricas`; Análise › Métricas, `rxsync` #77) | DEC-146, DEC-224 · #82 |
 | 6.64 | Ficha: pausa do painel e envios das conversas | Quando e o papel de quem pausou pelo painel (sem o e-mail); os 5 últimos envios das conversas | 04 `cliente` · `rx_central_tela_cliente` | Jean | — | ✅ (Visão geral e Histórico da ficha, `rxsync` #77) | DEC-147 (N-23) |
 | 6.65 | Visual claro da Central | Os tokens do Âncora (`assets/ancora/tokens.css`), menu lateral, trilho e barra claros, Inter até 600, "Clara ou Escura", o ícone do logo no alto, os nomes do painel (Acessos recentes, Agrupar pacientes, Perguntas antes de agendar) e singular e plural certos; `theme-color` e manifest brancos | `central/fonte/` | Jean | — | ✅ | DEC-068, DEC-156 |
-| 6.73 | A árvore da Central | **Menu lateral:** Operação, Vendas, Análise e Sistema. **iPad em pé:** Hoje, Clientes, Prospecção, Avisos, Financeiro e Mais. **Celular:** Hoje, Clientes, Prospecção, Avisos e Mais. Mais em 3 grupos | `central/fonte/03_casca.js` (`SECOES`, `TRILHO`, `BARRA`) | Jean | — | ✅ | DEC-191 |
+| 6.73 | A árvore da Central | **Menu lateral:** Operação, Análise e Sistema. **iPad em pé:** Hoje, Clientes, Avisos, Financeiro e Mais. **Celular:** Hoje, Clientes, Avisos e Mais. Mais em 3 grupos (o grupo Vendas e a Prospecção saíram, DEC-224) | `central/fonte/03_casca.js` (`SECOES`, `TRILHO`, `BARRA`) | Jean | — | ✅ | DEC-191, DEC-224 |
 | 6.74 | Congelar, renovar e reativar a clínica (3; renovar 2) | **Clientes › (a clínica) › Ações, "Congelar"**: sem cobrança (a assinatura sai do Asaas), painel fechado, assistente e rotinas paradas, WhatsApp desconectado; os dados ficam. 90 dias, renovável, com aviso em Clientes. "Reativar" recria a assinatura com o vencimento escolhido (o antigo mais os dias congelados; até 90 dias, ou até o sugerido no anual à vista) | `cliente_congelar`, `cliente_congelar_renovar`, `cliente_descongelar` · 31 | Jean | — | ✅ | DEC-206, DEC-215 |
 | 6.75 | A lista de clínicas sem as que saíram | "Todas" sem as canceladas e excluídas (filtro próprio); pausadas e congeladas com selo; filtro "Congeladas" | `clientes` (`saiu`) | Jean | — | ✅ | DEC-206 |
 | 6.68 | Instalar a Central | **Hoje, no fim, só no navegador:** "Instale a Central", com o passo a passo e "Agora não" por 30 dias neste aparelho (auditoria de 01/11/2026); o mesmo passo a passo em Mais › Segurança (bloco Notificações neste aparelho) | `central/fonte/11_app.js`, `central/sw.js` | Jean | — | ✅ | DEC-181 |
@@ -399,32 +401,32 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 | 7.07 | 20 a 29 Clientes | Seções 2, 3 e 8 | — | — | — | ✅ | — |
 | 7.08 | 30 a 32 Financeiro | Seções 2 e 4 | — | — | — | 🟡 (sandbox) | #66 |
 | 7.09 | 40 a 42 Site | Seção 1 | — | — | — | ✅ | — |
-| 7.10 | 50 Busca de leads | SerpAPI, uma página por rodada, a cada 30 s; só saúde (sem salões, lista fixa); segue enquanto a SerpAPI tiver mais páginas (até 6) e o fixo pode entrar para conferir no WhatsApp (até 15 por número por dia; `sql/085`, DEC-189) | relógio · `rx_prosp_busca_*` | rotina | — | ⏸️ (sem `prosp_busca`, devolve vazio) | DEC-124, DEC-133 |
-| 7.11 | 51 Disparo | Uma mensagem por número por rodada; um envio por vez por lead (o incerto não se repete); só saúde | relógio (2 min) · `rx_prosp_lote` | rotina | — | ⏸️ (`prosp_disparo` NAO) | DEC-081, DEC-132, DEC-133 |
-| 7.12 | 52 Respostas e IA | Webhook da Evolution, SAIR (palavra solta ou frase; também depois do prazo), IA (descartada depois do SAIR), clique, simulador | `/prospeccao-whatsapp`, `/prospeccao-clique` | rotina | — | ⏸️ (`prosp_ia` NAO; só o SAIR) | DEC-075, DEC-096, DEC-132 |
-| 7.13 | 53 Rotinas e medição | Clientes, regras, classificação, foto do dia, prazos (as sugestões saíram, DEC-211) | relógio (15 min, 3h40) | rotina | — | ✅ (roda vazio) | DEC-082, DEC-098, DEC-132 |
-| 7.14 | 54 Números de WhatsApp | Única com a chave geral da Evolution, só `prospec-` | sub-workflow do 04; relógio de 5 min | rotina | — | ✅ (vigia só com chave ligada) | DEC-071, DEC-084 |
+| 7.10 | ~~50 (prospecção)~~ | Saiu (DEC-224); o arquivo saiu da pasta `n8n/` e a publicação o arquiva no n8n | — | — | — | — | DEC-224 |
+| 7.11 | ~~51 (prospecção)~~ | Saiu (DEC-224); o arquivo saiu da pasta `n8n/` e a publicação o arquiva no n8n | — | — | — | — | DEC-224 |
+| 7.12 | ~~52 (prospecção)~~ | Saiu (DEC-224); o arquivo saiu da pasta `n8n/` e a publicação o arquiva no n8n | — | — | — | — | DEC-224 |
+| 7.13 | ~~53 (prospecção)~~ | Saiu (DEC-224); o arquivo saiu da pasta `n8n/` e a publicação o arquiva no n8n | — | — | — | — | DEC-224 |
+| 7.14 | ~~54 (prospecção)~~ | Saiu (DEC-224); o arquivo saiu da pasta `n8n/` e a publicação o arquiva no n8n | — | — | — | — | DEC-224 |
 
-**Rotinas agendadas** (23 relógios; tabela de horários em "Comunicações")
+**Rotinas agendadas** (19 relógios, contados em 01/12/2026; tabela de horários em "Comunicações")
 
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
-| 7.15 | Relógios de minuto a minuto (ou menos) | 27 (avisos), 28 (envios); 50 (busca de leads, a cada 30 s) | — | rotina | Enterprise (27, 28); prospecção (50) | ✅ | DEC-032, DEC-033, DEC-124 |
-| 7.16 | Relógios de 2 a 15 min | 11, 12, 13, 14, 21, 23 (×2), 30, 31, 32, 51, 52, 53, 54, 05 | — | rotina | — | ✅ | clientes.md ponto 4 (23 e 25 sem intervalo escrito) |
-| 7.17 | Diárias | 03 (3h13), 53 (3h40), 31 (8h10), 05 (23h50), 25 (de hora em hora, ações às 8h) | — | rotina | — | ✅ | — |
+| 7.15 | Relógios de minuto a minuto (ou menos) | 27 (avisos), 28 (envios) | — | rotina | Enterprise (27, 28) | ✅ | DEC-032, DEC-033 |
+| 7.16 | Relógios de 2 a 15 min | 11, 12, 13, 14, 21, 23 (×2), 30, 31, 32, 05 | — | rotina | — | ✅ | clientes.md ponto 4 (23 e 25 sem intervalo escrito) |
+| 7.17 | Diárias | 03 (3h13), 31 (8h10), 05 (23h50), 25 (de hora em hora, ações às 8h) | — | rotina | — | ✅ | — |
 
 **Funções principais do banco** (405 com o `sql/062`; lista completa no `banco.md`)
 
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
 | 7.18 | Plano e recursos | `rx_plano`, `rx_recursos`, `rx_plano_enterprise`, gatilho `rx_cadastro_plano_desce` | `sql/029`, `sql/046` | todos | — | ✅ | DEC-063, DEC-102 |
-| 7.19 | Preços | `rx_precos`, `rx_preco_oficial`, `rx_taxa_implantacao` | tabela `precos` | 20, 24, 04, 52 | — | ✅ | DEC-048 |
+| 7.19 | Preços | `rx_precos`, `rx_preco_oficial`, `rx_taxa_implantacao` | tabela `precos` | 20, 24, 04 | — | ✅ | DEC-048 |
 | 7.20 | Gravar cadastro | `rx_tabela_atualizar`, `rx_tabela_inserir`, `rx_painel_cadastro_gravar` | — | — | — | ✅ | — |
 | 7.21 | Agenda | `rx_na_grade`, `rx_ocupado`, `rx_agenda_regras`, `rx_agenda_remarcar`, `feriado_nome` | — | 10, 24 | — | ✅ | DEC-122 · #82 (feriado em dois lugares) |
 | 7.22 | Pacientes | `rx_paciente_painel` e família, `rx_tel_chave`, `rx_marcar_conversou` | — | 10, 12, 24 | — | ✅ | DEC-017, DEC-035 |
 | 7.23 | Painel | `rx_painel`, `rx_painel_token`, `rx_painel_pode`, `rx_painel_acao_nivel` | `sql/042`, `sql/051` | 12, 13, 23, 24, 29, 32 | — | ✅ | DEC-097, DEC-115 |
 | 7.24 | Central | `rx_central`, `rx_central_niveis`, `rx_central_leituras`, `rx_central_tela_*`, `rx_central_cliente`, `rx_central_editar` | `sql/027` a `sql/056` | 04 | — | ✅ | DEC-066, DEC-085 |
-| 7.25 | Prospecção | `rx_prosp_*` (cerca de 100), travas, validar, lote, IA | `sql/031` a `sql/055` | 04, 50 a 54 | — | ✅ | DEC-072, DEC-083 |
+| 7.25 | ~~Funções da prospecção~~ | Sem uso desde o `sql/109`; saem no `sql/112` (DEC-224, PR à parte, com o ok do Jean) | — | — | — | — | DEC-224 |
 | 7.26 | Pagamentos da clínica | `rx_pagamento_*` | `sql/037`, `038`, `044`, `053` | 10, 11, 24, 32 | — | ✅ | DEC-091, DEC-092 |
 | 7.27 | Fim da clínica | `rx_clinica_apagar`, `rx_cadastro_campos_contrato`; 5 anos depois, `rx_cadastro_cinco_anos` (`sql/065`) | — | 25, 31, 03 | — | ✅ | DEC-038, DEC-121, DEC-168 · #190 |
 | 7.28 | Segredos e assinaturas | `config_segredos`, `rx_chatwoot_assinatura`, `rx_hmac_sha256`, cifra com `chave_integracao` | — | 00, 02, 10, 12, 27, 32 | — | 🟡 (a chave da cifra mora no mesmo banco; fica assim, DEC-161) | DEC-046, DEC-119, DEC-161 |
@@ -433,7 +435,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
-| 7.29 | Prazos de guarda | Tabela do `banco.md` seção 10 | 03, 40, 53, 24, 29 | rotina | — | ✅ | DEC-051 · #158 |
+| 7.29 | Prazos de guarda | Tabela do `banco.md` seção 10 | 03, 40, 24, 29 | rotina | — | ✅ | DEC-051 · #158 |
 | 7.30 | Action "Publicar no banco e no n8n" | SQL em ordem e workflows alterados | `.github/workflows/publicar.yml` | Merge | — | ✅ (compara com o último commit publicado; só os SQL que faltam) | DEC-080, DEC-141 |
 | 7.31 | Action "Cópia diária" | n8n → `n8n/` às 6h ou com `backup-agora` | `backup.yml` | rotina | — | ✅ | DEC-005 |
 | 7.32 | Action "Conferir pull request" | `verificar.mjs` e, desde o PR B da #191, os cenários e os testes num Postgres só do teste (`rodar_testes.mjs`) | `conferir.yml` | PR | — | ✅ | — |
@@ -460,13 +462,13 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 | 9.01 | Asaas da RXSync | Clientes, assinaturas, taxa, avisos de pagamento, foto, fila da Central | 24, 25, 30, 31 | "Asaas Sandbox" (25 nós); webhook com "Asaas webhook" (cabeçalho) | 🟡 sandbox | DEC-064, DEC-120 · #66 |
 | 9.02 | Asaas da clínica | Link por consulta, aviso de pagamento | 32 (lista fechada de 6 chamadas) | chave da clínica cifrada no banco; aviso com token por clínica (`?c=`) | 🔘 | DEC-092 · #94 |
 | 9.03 | Chatwoot | Caixas, conversas, notas, relatórios, widget do site | 03 (chat do site e contatos antigos), 10, 11, 13, 14, 23, 24, 25, 28, 31 | "Chatwoot - Bot", "Chatwoot - Admin", `chatwoot_token` no banco; webhook assinado | ✅ | DEC-019, DEC-046, DEC-119 · #94 |
-| 9.04 | Evolution API | Instâncias, QR, estado, avisos pelo WhatsApp da clínica, prospecção | 05, 10, 12, 13, 23, 25, 31, 54 (51 e 52 com o token da instância) | chave geral "Evolution API" (também senha do `/notificar`) | ✅ | DEC-071 · #94 |
-| 9.05 | OpenAI | IA dos pacientes, assistente de gestão, IA da Central, Whisper, documentos, mini teste, prospecção | 06, 10, 13, 40, 52, 53 | "OpenAI account" (uma chave para tudo) | ✅ | DEC-075 · #161 (W-01: chave separada para o site?) |
+| 9.04 | Evolution API | Instâncias, QR, estado, avisos pelo WhatsApp da clínica | 05, 10, 12, 13, 23, 25, 31 | chave geral "Evolution API" (também senha do `/notificar`) | ✅ | #94 |
+| 9.05 | OpenAI | IA dos pacientes, assistente de gestão, IA da Central, Whisper, documentos, mini teste | 06, 10, 13, 40 | "OpenAI account" (uma chave para tudo) | ✅ | DEC-075 · #161 (W-01: chave separada para o site?) |
 | 9.06 | Resend | E-mails (comprovante, links, avisos, códigos do painel; no visual da P12 desde a entrega 5, DEC-156: 600 px, Arial, o logo `assets/email/rxsync-email.png`, botão em tabela, `sql/064` para os do banco; o endereço do painel é `rxsync.com.br/painel/` desde o `sql/065`, S14) e e-mail recebido (lido no Resend; o Telegram recebe só "Chegou e-mail de alguém @dominio", DEC-154) | 20 a 25, 29, 30, 31, 04, 01; webhook `/email-recebido` | credencial "Resend"; o webhook confere a assinatura svix no banco (DEC-138; recusa depois do J-40) | ✅ / 🟡 | #167 (J-40) |
 | 9.07 | Telegram | ~~Avisos internos por categoria e o código da Central~~: saiu no PR 8 da #225 (DEC-184); o Jean apaga as credenciais e os robôs (M5) | — | — | ❌ (saiu) | DEC-184, DEC-186 |
 | 9.08 | Reservio | Agenda externa | 12 | token da clínica cifrado no banco | 🔘 | DEC-100, DEC-116 · #94 |
 | 9.09 | Google (Analytics) | Medição do site | site | — (com aceite) | ✅ | DEC-112 |
-| 9.10 | Google (Maps, pela SerpAPI) | Busca de leads | 50 | "SerpAPI account" | ⏸️ | DEC-077 |
+| 9.10 | ~~Google Maps (busca)~~ | Saiu (DEC-224); o Jean apaga a credencial no n8n | — | — | — | DEC-224 |
 | 9.11 | Google (Perfil da Empresa) | Só o link de avaliação da clínica vai ao paciente | 10, 14 | — | 🔘 | DEC-026 |
 | 9.12 | GitHub | Pages do site, Actions, OIDC do 00, coleta da Central | Actions, 00, 05 | `DEPLOY_TOKEN`, `GITHUB_TOKEN`, OIDC | ✅ | DEC-060, DEC-106 · #94 |
 | 9.13 | BrasilAPI | CEP e CNPJ na contratação | navegador | — | ✅ (na lista de fornecedores da Política v18) | #104 |
@@ -489,7 +491,7 @@ flowchart LR
   SITE -- "/mini-teste-*, /formulario-site,<br/>/cadastro, /cobrar-agora, /link-pagamento,<br/>/onboarding, /conectar<br/>(cabeçalho de origem; token no link)" --> N8N{{n8n}}
   PAI -- "/painel-entrada, /autoedicao, /assistente-dono,<br/>/integracao-agenda, /pagamento-clinica, /conectar<br/>(sessão x-rxsync-painel)" --> N8N
   CEN -- "/central (sessão x-rxsync-sessao)" --> N04[04 Central]
-  N04 --> N52[52] & N53[53] & N54[54]
+  N04 --> N06[06 Assistente]
   N8N <--> PG[(Postgres)]
   N04 <--> PG
   N10 --> PG
@@ -503,9 +505,6 @@ flowchart LR
   N8N <--> RES[Reservio]
   N8N --> TG[Central › Avisos]
   N8N --> EVO
-  EVO -- "/prospeccao-whatsapp (segredo no banco)" --> N52
-  N54 --> EVO
-  N8N --> SERP[SerpAPI]
   GH[GitHub Actions] -- "/aplicar-sql (token + OIDC),<br/>/notificar-github, /central-github (token)" --> N8N
   ENT([Sistema da clínica Enterprise]) -- "/api (Bearer)" --> N8N
   N8N -- "avisos assinados HMAC" --> ENT
@@ -552,7 +551,7 @@ flowchart LR
 | C-34 | Qualquer falha | 01 | gatilho de erro | n8n | ⬜ workflow, nó e o tipo do erro (a mensagem só do "Parar com erro", com e-mails e números mascarados) | `central_falhas` e o aviso pelo 02; a falha do próprio 02, por e-mail (DEC-184) |
 | C-35 | Central | 04 | `/central` | sessão `x-rxsync-sessao` (senha + código ou aparelho lembrado) + nível no banco | 🟧 dados de clientes; 🟨 IP | "o banco não respondeu" + Central › Avisos |
 | C-36 | ~~04~~ | ~~Telegram~~ | — | — | — | saiu no PR 8 da #225: o código vai ao e-mail de cadastro (DEC-186) e o aviso de entrada vai a Avisos (DEC-184) |
-| C-37 | 04 | 52, 53, 54 | executar workflow | `callerPolicy` só o 04 | ⬜ só o número do pedido | a tela mostra o erro |
+| C-37 | 04 | 06 e 31 | executar workflow | `callerPolicy` do mesmo dono (`workflowsFromSameOwner`) | ⬜ só o número do pedido (06) ou da clínica (31) | a tela mostra o erro |
 | C-38 | 04 | Resend | API | "Resend" | 🟧 e-mail à clínica | Central › Avisos + "o e-mail não saiu" |
 | C-39 | 06 | OpenAI | API | "OpenAI account" | 🟧 o que a Central leu, mascarado (sem e-mail nem números longos, DEC-145) | a pergunta termina com erro; o aviso leva só o tipo |
 | C-40 | 03, 25, 31 | Chatwoot | API | `chatwoot_token` no banco | ⬜ apagar conversas do chat do site e contatos de quem saiu (DEC-134, DEC-149) | aviso em Sistema ou Clientes; tenta no dia seguinte |
@@ -561,16 +560,16 @@ flowchart LR
 | C-40 | Action `central.yml` | 05 | `/central-github` | `x-deploy-token` | ⬜ títulos das P1 | token errado: 401 e aviso em Alertas (DEC-134) |
 | C-41 | Action "Publicar" | 00 | `/aplicar-sql` | token + prova OIDC | ⬜ SQL | publicação vermelha |
 | C-42 | Actions | 02 | `/notificar-github` | token | ⬜ | — |
-| C-43 | 50 | SerpAPI | API | "SerpAPI account" | 🟧 dados públicos de negócios | 1 alerta por hora |
-| C-44 | 51, 52 | Evolution | API | token da própria instância `prospec-` | 🟧 telefone e mensagem do lead | número pausa |
-| C-45 | Evolution | 52 | `/prospeccao-whatsapp` | segredo conferido no banco | 🟧 | ignorado |
-| C-46 | 52, 53 | OpenAI | API | "OpenAI account" | 🟧 conversa do lead (sem telefone, e-mail e código desde o `sql/058`) | pendente; tenta na próxima rodada (classificação: até 3 vezes) |
+| C-43 | ~~50~~ | ~~busca~~ | — | — | — | saiu com a prospecção (DEC-224) |
+| C-44 | ~~51, 52~~ | ~~Evolution~~ | — | — | — | saiu com a prospecção (DEC-224) |
+| C-45 | ~~Evolution~~ | ~~52~~ | — | — | — | saiu com a prospecção (DEC-224) |
+| C-46 | ~~52, 53~~ | ~~OpenAI~~ | — | — | — | saiu com a prospecção (DEC-224) |
 | C-47 | Sistema Enterprise | 26 | `/api` | Bearer `rx_…` (SHA-256 no banco) + plano + limites | 🟥 pacientes e consultas | 401/403/429 |
 | C-48 | 27 | Sistema Enterprise | endereço `https` da clínica | HMAC-SHA256 | 🟥 código do paciente, motivo, mensagem da equipe | 6 novas tentativas; Alertas |
 
-**Rotinas (sem endereço):** 03 às 3h13; 53 às 3h40 e a cada 15 min; 31 às 8h10 e a cada 15 min; 05 às 23h50 e a cada
-10 min; 25 de hora em hora; 11, 14, 21 e 23 (vigia) a cada 10 min; 23 (go-live) a cada 5 min; 12 a cada 2 min; 13, 30,
-32 e 52 a cada 15 min; 27 e 28 a cada minuto; 50 a cada 30 s; 51 a cada 2 min; 54 a cada 5 min.
+**Rotinas (sem endereço):** 03 às 3h13; 31 às 8h10 e a cada 15 min; 05 às 23h50 e a cada
+10 min; 25 de hora em hora; 11, 14, 21 e 23 (vigia) a cada 10 min; 23 (go-live) a cada 5 min; 12 a cada 2 min; 13, 30
+e 32 a cada 15 min; 27 e 28 a cada minuto.
 
 ---
 
@@ -598,7 +597,7 @@ Comparei o catálogo com os Termos v6, a Política v18, o site, o mapa e as Issu
 |---|---|---|---|---|---|
 | B1 | ~~Política v17 cita o "Quero conversar"~~ | Política, seções 3, 3.2 e 8 | saiu na v18 (`rxsync` #76) | **N-13** (#158) | feito |
 | B2 | ~~Dados do paciente no Telegram (12) e do mini teste (40)~~ | 12, 40 | tirados (PR 1 de 22/10, DEC-134) | #158 (S-01, W-02) | feito |
-| B3 | Suboperadores fora da lista: BrasilAPI, sslip.io, SerpAPI (no Anexo II), Reservio | Termos Anexo II 9; Política 6 | listados na Política v18 (`rxsync` #76); o Anexo II dos Termos fica para a v7 | #104 (fechada) | P4 |
+| B3 | Suboperadores fora da lista: BrasilAPI, sslip.io, SerpAPI (no Anexo II; saiu com a prospecção, DEC-224), Reservio | Termos Anexo II 9; Política 6 | listados na Política v18 (`rxsync` #76); o Anexo II dos Termos fica para a v7 | #104 (fechada) | P4 |
 | B4 | ~~`pacientes_exclusoes` sem prazo~~ | banco | 5 anos depois do fim do contrato (PR 1 de 22/10, DEC-134); a v18 diz | #158 (S-07) | feito no sistema |
 | B5 | ~~Datalog do Dr. André sem prazo~~ | 42, `demo_*` | prazo de 90 dias e IP resumido (PR 1 de 22/10, DEC-134); aviso na demo e Política v18 (`rxsync` #76) | #99 | feito |
 | B6 | ~~Equipe removida e convite vencido para sempre~~ | `painel_usuarios` | 30 e 7 dias (PR 1 de 22/10, DEC-134) | #158 (N-03) | feito |
@@ -644,7 +643,7 @@ Comparei o catálogo com os Termos v6, a Política v18, o site, o mapa e as Issu
 | E3 | Regras em dois lugares (validação 24 × `rx_central_validar`, feriado, Dinheiro × 31, adaptador do Reservio ×2) | #82 | P4 |
 | E4 | (histórico) O índice da #89 dizia que o pacote 4a usa o `sql/055`; o 055, o 056 e o 057 já foram usados (DEC-124, DEC-125). O próximo livre é o **058** | **N-17** (#89) | P4 (documento) |
 | E5 | (histórico) O README do mapa dizia 30 workflows, 90 tabelas e 279 funções | corrigido no PR de 22/10 | — |
-| E6 | O CLAUDE.md dizia "só o workflow 54 usa a chave geral da Evolution" (N-09) | corrigido no PR de 22/10 | — |
+| E6 | O CLAUDE.md citava errado quem usa a chave geral da Evolution (N-09) | corrigido no PR de 22/10 | — |
 
 ### Achados novos (N-11 a N-17), com a prioridade
 
@@ -669,8 +668,8 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-130](../decisoes.md#dec-130) · Catálogo de funcionalidades no mapa, atualizado em todo PR
 - [DEC-144](../decisoes.md#dec-144) · Política v18 também declara a IA da Central, tira o backup da seção 8 e cita o recebimento de e-mails
 - [DEC-145](../decisoes.md#dec-145) · IA da Central: o banco conduz a conversa e roda as ferramentas, filtro do "nunca" na leitura e na proposta, nada muda sem o Confirmar
-- [DEC-146](../decisoes.md#dec-146) · Análise › Métricas: as 8 métricas, o MRR com o anual à vista dividido por 12 e o "Custo de IA (Central e prospecção)"
-- [DEC-147](../decisoes.md#dec-147) · Ficha da clínica: a pausa feita pelo painel e os envios das conversas; "fora da saúde" no filtro e no lote dos públicos
+- [DEC-146](../decisoes.md#dec-146) · Análise › Métricas: as 8 métricas, o MRR com o anual à vista dividido por 12 e o "Custo de IA" (desde a DEC-224, só o do assistente da Central)
+- [DEC-147](../decisoes.md#dec-147) · Ficha da clínica: a pausa feita pelo painel e os envios das conversas
 - [DEC-154](../decisoes.md#dec-154) · E-mail recebido: o Telegram leva só o aviso e o domínio do remetente; o e-mail se lê no Resend (substituída por DEC-184)
 - [DEC-150](../decisoes.md#dec-150) · Termos v7 no banco antes do site: a chave `termos_v7` (nível 3, data gravada uma vez) e as duas regras (contrato novo × quem já é cliente)
 - [DEC-151](../decisoes.md#dec-151) · Política v19 e Termos v7: sem promessa de backup diário nem de atualização periódica
@@ -682,7 +681,6 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-159](../decisoes.md#dec-159) · Link antigo do painel (`?t=`): excluído de vez num PR, sem desligar a chave antes
 - [DEC-160](../decisoes.md#dec-160) · Resend: a recusa do `/email-recebido` foi abandonada; o 41 fica em `observar`
 - [DEC-161](../decisoes.md#dec-161) · Credenciais (#94): chave da cifra no banco, `DEPLOY_TOKEN` como está, Telegram num bot; a seção 4 fica para depois
-- [DEC-163](../decisoes.md#dec-163) · Prospecção: a RXSync manda a primeira mensagem, como foi construída; o Jean liga as chaves
 - [DEC-164](../decisoes.md#dec-164) · Taxa de implantação de R$ 999 mantida e explicada no site
 - [DEC-165](../decisoes.md#dec-165) · Plano Gestão: o selo continua "Recomendado"
 - [DEC-172](../decisoes.md#dec-172) · Guias do site: um PR por guia, fonte em Markdown, montador, rascunho, endereço fixo e nenhum JavaScript
@@ -692,7 +690,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-169](../decisoes.md#dec-169) · Promessas de segurança (#101): TLS e OpenAI com prova; termo de confidencialidade pronto; a #101 fecha
 - [DEC-170](../decisoes.md#dec-170) · Desmarcar "vista" e desfazer o cancelamento pelo painel, só com o horário livre e no futuro; nenhuma mensagem ao paciente
 - [DEC-171](../decisoes.md#dec-171) · "Atendendo só no teste" ao abrir o painel e "Precisam de você" em Hoje (pedido de pessoa e urgência), com prazo de 30 dias
-- [DEC-190](../decisoes.md#dec-190) · Excluir e marcar clínicas pela Central, o e-mail de entrada do dono e a origem da campanha
+- [DEC-190](../decisoes.md#dec-190) · Excluir e marcar clínicas pela Central, o e-mail de entrada do dono e a origem da campanha (a origem saiu com a DEC-224)
 - [DEC-191](../decisoes.md#dec-191) · A árvore nova da Central, o tour por tarefa, o Consent Mode básico, os eventos recomendados e a página do anúncio
 - [DEC-197](../decisoes.md#dec-197) · "Ajustes da agenda"; "Como a clínica recebe" com o link de cada tipo; token e ID do negócio juntos no Reservio; a lista de plataformas
 - [DEC-199](../decisoes.md#dec-199) · A página do painel (/painel-da-clinica/)
@@ -704,3 +702,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-213](../decisoes.md#dec-213) · O painel antigo sai por inteiro (a página de passagem, o aviso do `?t=` e as assinaturas antigas das funções)
 - [DEC-221](../decisoes.md#dec-221) · O projeto do Dr. André sai por inteiro; o plano Enterprise e a API ficam
 - [DEC-223](../decisoes.md#dec-223) · Pix fora do Asaas sem atraso nem suspensão (`pagamento_fora_asaas`, `sql/108`; vencimento todo dia 15) e o WhatsApp que cai: faixa no painel e e-mail à clínica
+- [DEC-224](../decisoes.md#dec-224) · A prospecção saiu (1.11, 6.39 a 6.48, 7.10 a 7.14, 7.25, 9.10, C-43 a C-46); o "Custo de IA (assistente da Central)" com o preço da OpenAI em 2 chaves e a ação `custo_ia_preco_salvar`; Política v26

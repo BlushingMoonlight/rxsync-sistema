@@ -40,12 +40,6 @@ Nome sempre no formato **`NN - Área - Nome`**. O número diz a área:
 | **40–49 · Site** | | |
 | 40 | Site - Mini teste | o teste da assistente na página inicial |
 | 41 | Site - E-mail e formulário | e-mails de contato e pedidos de demonstração |
-| **50–59 · Marketing** | | |
-| 50 | Marketing - Busca de leads | busca no Google Maps (SerpAPI) uma página por rodada, só o mínimo de cada negócio, com filtros, exclusões e pontuação no banco (publicado; não faz nada sozinho enquanto as chaves da prospecção estão desligadas, DEC-084; DEC-077) |
-| 51 | Marketing - Disparo | uma mensagem por número a cada 2 minutos, com todas as travas no banco e o sorteio do anúncio; envio pelo token da instância (publicado; não faz nada sozinho enquanto as chaves da prospecção estão desligadas, DEC-084; DEC-081) |
-| 52 | Marketing - Respostas e IA | webhook dos números `prospec-` (segredo conferido no banco), SAIR, IA com o modelo do 10 e clique no link (publicado; não faz nada sozinho enquanto as chaves da prospecção estão desligadas, DEC-084; DEC-073 a DEC-075) |
-| 53 | Marketing - Rotinas e medição | cadastro e pagamento, regras automáticas, classificação das conversas, foto do dia e prazos de guarda (publicado; não faz nada sozinho enquanto as chaves da prospecção estão desligadas, DEC-084; DEC-082) |
-| 54 | Marketing - Números de WhatsApp | números de WhatsApp da prospecção ativa (só instâncias `prospec-`), chamado só pelo 04: criar, QR, situação, desconectar, apagar e webhook; vigia a cada 5 minutos e manda os avisos da prospecção ao 02 (`docs/mapa/marketing.md`, DEC-071). Publicado com o relógio de 5 minutos ligado; a vigia só age com uma chave da prospecção ligada (DEC-084) |
 
 Dentro dos workflows, os nós seguem o mesmo jeito: em português, começando pelo que fazem
 ("Ler cadastro", "Enviar resposta no Chatwoot"). Os avisos internos se chamam **Notificar (assunto)**.
@@ -55,11 +49,11 @@ Nos textos, um workflow é citado pelo número ("o workflow 30").
 
 | Pasta | O que tem | O que acontece quando muda na `main` |
 |---|---|---|
-| `n8n/` | um arquivo por workflow | o workflow é atualizado no n8n e religado |
+| `n8n/` | um arquivo por workflow | o workflow é atualizado no n8n e religado; o que saiu da pasta é desligado e arquivado no n8n (`scripts/despublicar_n8n.mjs`, DEC-224) |
 | `sql/` | mudanças do banco, numeradas (`001_assunto.sql`) | cada arquivo roda **uma vez**, em ordem, inteiro ou nada |
 | `sql/historico/` | a estrutura do banco até a criação do repositório, um arquivo por assunto (`01_…` a `11_…`), no mesmo modelo dos novos | nada (registro e instalação do zero) |
 | `instalacao/` | o que foi configurado uma única vez | nada |
-| `scripts/` | publicação, cópia diária, conferência e simulação local de workflow (`simular_workflow.mjs`, só em banco local; cenários em `scripts/cenarios/`, e os de Pacientes usam os dados de `24_pacientes_dados.sql`; os da Central usam `04_central_dados.sql`; os da prospecção, `54_prospeccao_dados.sql`; `--falhar="Nó"` prova o que acontece quando um nó falha). `rodar_cenarios.mjs` roda os cenários, cada um num banco local novo, e confere o resultado esperado (`_espera`) | — |
+| `scripts/` | publicação, cópia diária, conferência e simulação local de workflow (`simular_workflow.mjs`, só em banco local; cenários em `scripts/cenarios/`, e os de Pacientes usam os dados de `24_pacientes_dados.sql`; os da Central usam `04_central_dados.sql`; `--falhar="Nó"` prova o que acontece quando um nó falha). `rodar_cenarios.mjs` roda os cenários, cada um num banco local novo, e confere o resultado esperado (`_espera`) | — |
 
 Ordem da publicação: o workflow 00 (se mudou), depois o SQL, depois os outros workflows. Se o SQL falhar, nenhum workflow é publicado. Do `sql/054` em diante, todo SQL começa com `SET LOCAL lock_timeout = '5s'` e `SET LOCAL statement_timeout = '60s'`: se outra transação segurar uma tabela, o arquivo falha em segundos (a publicação fica vermelha; é só rodar de novo) em vez de travar a agenda (DEC-122). Hoje cada SQL já aplicado leva cerca de 1 segundo para ser conferido.
 
@@ -174,4 +168,4 @@ espere um e-mail de verdade passar antes de voltar a `recusar`.
 - Não deixe dois workflows com o mesmo nome no n8n.
 - Um SQL já aplicado não roda de novo. Para mudar o banco outra vez, crie um arquivo novo com o próximo número.
 - Mudou algo direto na tela do n8n? Avise o Claude antes de pedir mudança no mesmo workflow.
-- **Preços dos planos:** no servidor, num lugar só, a tabela `precos` do banco (`sql/046`), lida pelo workflow 20 (contratação), pelo 24 (troca de plano no painel), pela Central e pela trava de preço da prospecção. O site mostra os preços em três páginas (`index.html`, `contratar.html` e o painel, `painel/`), conferidas pelo `verificar_site.mjs` do `rxsync` contra o `scripts/precos_oficiais.json` de lá. Para mudar um preço: um SQL novo que muda a tabela `precos` e, no mesmo dia, o `precos_oficiais.json` e as três páginas do site. Na contratação, quem decide o valor é o servidor; o navegador nunca manda preço.
+- **Preços dos planos:** no servidor, num lugar só, a tabela `precos` do banco (`sql/046`), lida pelo workflow 20 (contratação), pelo 24 (troca de plano no painel) e pela Central. O site mostra os preços em três páginas (`index.html`, `contratar.html` e o painel, `painel/`), conferidas pelo `verificar_site.mjs` do `rxsync` contra o `scripts/precos_oficiais.json` de lá. Para mudar um preço: um SQL novo que muda a tabela `precos` e, no mesmo dia, o `precos_oficiais.json` e as três páginas do site. Na contratação, quem decide o valor é o servidor; o navegador nunca manda preço.

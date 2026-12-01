@@ -167,8 +167,7 @@ Os caminhos antigos que o servidor citava e o que ficou (PR da #219):
 | Conta › WhatsApp (› Reconectar) | 23, `sql/040`, `042` | Conta › WhatsApp da clínica, botão "Reconectar ou trocar o número" (23 e `sql/079`) |
 | Agenda › Ajustes da agenda › Pagamento | 32, `sql/044` | Agenda › Ajustes da agenda › Receber dos pacientes (32 e `sql/079`) |
 | Agenda › Integração | 12 | Agenda › Ajustes da agenda › Integração e planilhas › Reservio (12) |
-| Central › Marketing (› Leads) | `sql/032`, `058` | Central › Prospecção (› Leads) (`sql/079`) |
-| Central › Números de WhatsApp | `sql/031` | Central › Prospecção › Números (`sql/079`) |
+| Central › Marketing (› Leads) e Central › Números de WhatsApp | `sql/031`, `032`, `058` | saíram com a prospecção (DEC-224) |
 | Central › Análise › Crescimento | 40, 41 | Central › Crescimento |
 | Central › Ajustes | 50, `sql/062` | Central › Ajustes da Central (50 e `sql/079`) |
 | Central › Clientes › a clínica › Reenviar link de conexão | 22 | Central › Clientes › (a clínica), botão Ações, Reenviar o link de conexão |
@@ -179,7 +178,7 @@ Os caminhos antigos que o servidor citava e o que ficou (PR da #219):
 
 Os que já batiam continuam: Conta › Plano e pagamento, Conta › Baixar meus dados, Conta › Assistente de gestão, Conta ›
 Acessos recentes, Agenda › Ajustes da agenda, Agenda › Documentos, Assistente › Mensagens automáticas, Assistente ›
-Informações extras, Prospecção › Públicos (os títulos de grupo, como "Assinatura e WhatsApp", podem aparecer no meio ou não).
+Informações extras (os títulos de grupo, como "Assinatura e WhatsApp", podem aparecer no meio ou não).
 
 ## 4. Os e-mails
 
@@ -274,16 +273,14 @@ passo acontece; ⚠ marca um buraco e diz como o rebranding cobre (ou por que fi
 7. Depois: [WhatsApp] pesquisa → nota baixa vai ao WhatsApp de avisos → [Painel] Resultados › Avaliações; convite do
    Google.
 
-**4. Jean: prospecção → cobrança**
+**4. Jean: venda → cobrança** (a prospecção saiu em 01/12/2026, DEC-224)
 
-1. [Central] Prospecção (desligada hoje; sem abas desde a DEC-211) → Números → Leads (visões Lista e Conversas) → o lead clica → [Site]
-   com `?ref=PX-`.
-2. [Site] formulário → [Central] Avisos (Vendas) "veja na Central › Crescimento" (era o "Funil" da Central, S8) → [Central] Crescimento, Pedidos → o Jean chama pelo WhatsApp dele.
-3. Cliente novo: Clientes (filtro Implantação) → ficha, Caminho da clínica → Ações (reenviar onboarding, link de conexão, link
+1. [Site] formulário → [Central] Avisos (Vendas) "veja na Central › Crescimento" (era o "Funil" da Central, S8) → [Central] Crescimento, Pedidos → o Jean chama pelo WhatsApp dele.
+2. Cliente novo: Clientes (filtro Implantação) → ficha, Caminho da clínica → Ações (reenviar onboarding, link de conexão, link
    do painel).
-4. Acompanhamento: Hoje → ficha (Acessos recentes, uso, WhatsApp). ⚠ A ficha usa rótulos diferentes do painel: a
+3. Acompanhamento: Hoje → ficha (Acessos recentes, uso, WhatsApp). ⚠ A ficha usa rótulos diferentes do painel: a
    entrega 5 aplica o dicionário (seção 2). O "Pedir ajuda para configurar" chega em Central › Avisos e, desde o `sql/071` (S9), num aviso no alto da ficha da clínica, na Central.
-5. Cobrança: Financeiro e ficha › Cobrança → [Central] Avisos (Financeiro; os urgentes também por e-mail e notificação, DEC-179 e DEC-181).
+4. Cobrança: Financeiro e ficha › Cobrança → [Central] Avisos (Financeiro; os urgentes também por e-mail e notificação, DEC-179 e DEC-181).
 
 **5. Saída do cliente**
 

@@ -53,7 +53,6 @@ flowchart TB
   C --> AV[Avisos]
   C --> S[Saúde do sistema]
   C --> A[Análise]
-  C --> MK[Vendas]
   C --> AD[Sistema]
   C -.->|ícone no alto, chave tela_assistente| IA[Assistente da Central<br/>ao lado ou tela cheia]
   CL --> L[Lista]
@@ -61,8 +60,6 @@ flowchart TB
   FI --> F1[Visão geral] & F2[Cobrança] & F3[Plano e recursos] & F4[Cadastro] & F5[Histórico] & F6[Ações ▾]
   F4 --> DP[Dados protegidos<br/>chave própria]
   A --> A1[Crescimento] & A2[Uso e limites] & A4[Agregados<br/>só por SQL] & A5[Métricas<br/>chave tela_metricas]
-  MK --> P[Prospecção<br/>chave tela_prospeccao]
-  P --> P1[Campanhas<br/>sem abas, DEC-211] & P8[Públicos] & P2[Números<br/>QR só na tela] & P3[Leads<br/>Lista e Conversas] & P10[Prompt da IA] & P4[Relatório]
   AD --> D1[Segurança<br/>Aparelhos e Registro] & D2[API Enterprise] & D3[Ajustes da Central]
 ```
 
@@ -82,18 +79,17 @@ flowchart TB
 | Análise › Uso e limites | mensagens × franquia por clínica, projeção | `uso` | Uso e limites |
 | Avisos (grupo Operação, DEC-191) | os avisos internos, com o texto, 90 dias (DEC-179) | `avisos` | Avisos |
 | Análise › Agregados | contagens e médias (só com a chave ligada por SQL, DEC-057) | `agregados` | Agregados |
-| Vendas › Prospecção | Desde a DEC-211, sem abas: a tela de início (molde A: o estado numa linha com "Retomar", "Para começar", "Precisa de você", as campanhas com o interruptor, os números de 7 dias e as linhas Leads, Números, Prompt da IA, Públicos e Relatório), a "Nova campanha" em 5 passos (molde F), a campanha (molde C, com o "Avançado" fechado), Leads com as visões Lista e Conversas, Números com as regras fixas no fim, o Prompt da IA (molde E) e o Relatório (molde G). Antes: 9 abas (DEC-191) | `prosp_*` (ver [marketing](marketing.md#central-página-e-ações)) | — (nova, PR 3) |
 | Sistema › Segurança | abas Aparelhos e Registro (lista + detalhe) | `sessoes`, `registro` | Segurança |
 | Sistema › API (Enterprise) | chaves, uso de 7 dias, limites, criar e revogar | `chaves_api` | Chaves da API |
-| Sistema › Ajustes da Central | liga/desliga (num toque), o cartão Sinal de vida abaixo das chaves da prospecção (DEC-087), Aparência, Sair | `config` (com `prosp_motor`), `ligar_chave` | Chaves |
+| Sistema › Ajustes da Central | liga/desliga (num toque), Aparência, Sair (o cartão Sinal de vida da prospecção saiu com a DEC-224) | `config`, `ligar_chave` | Chaves |
 
 ## 2. Navegação
 
 | Tamanho | Largura | Navegação | Conteúdo |
 |---|---|---|---|
-| Celular | < 768 px | barra de cima (voltar, título, busca, avisos) e barra de baixo: Hoje, Clientes, Prospecção, Avisos, Mais, com contador (DEC-191) | uma coluna; a ficha abre por cima da lista |
-| iPad em pé | 768–1023 px | trilho de 96 px: Hoje, Clientes, Prospecção, Avisos, Financeiro e Mais (DEC-191; as Demonstrações saíram na DEC-214); barra de cima com caminho e busca | uma coluna larga; janelas no centro |
-| iPad deitado | 1024–1439 px | menu lateral de 256 px em grupos (Operação, Vendas, Análise, Sistema; DEC-191), recolhível para 76 px | lista + detalhe em Clientes e no Registro |
+| Celular | < 768 px | barra de cima (voltar, título, busca, avisos) e barra de baixo: Hoje, Clientes, Avisos, Mais, com contador (DEC-191) | uma coluna; a ficha abre por cima da lista |
+| iPad em pé | 768–1023 px | trilho de 96 px: Hoje, Clientes, Avisos, Financeiro e Mais (DEC-191; as Demonstrações saíram na DEC-214 e a Prospecção na DEC-224); barra de cima com caminho e busca | uma coluna larga; janelas no centro |
+| iPad deitado | 1024–1439 px | menu lateral de 256 px em grupos (Operação, Análise, Sistema; DEC-191; o grupo Vendas saiu com a DEC-224), recolhível para 76 px | lista + detalhe em Clientes e no Registro |
 | Computador | ≥ 1440 px | o mesmo menu lateral; ⌘K abre a busca | lista + detalhe, até 1.180 px de conteúdo |
 
 No iPad em pé e no celular, o resto fica em **Mais**, em 3 grupos (Análise, Sistema e Conta); no celular, antes deles,
@@ -207,10 +203,6 @@ A lista de ações por nível está em [central.md](central.md) (Níveis de conf
 2. **A busca usa a lista de clínicas da memória.** Uma clínica cadastrada depois de abrir a Central só aparece depois de
    "Atualizar".
 3. **Entre os Merges** do `sql/030` e da página nova, as ações de nível 3 da página antiga são recusadas (DEC-066).
-4. **Níveis da prospecção em três lugares.** O nível de cada `prosp_*` está no SQL (`sql/031`), na página (`nivelDe`,
-   para pedir a confirmação certa de primeira) e no `verificar_site.mjs` do site. Se o servidor pedir um nível maior, a
-   página pergunta de novo uma vez (não fica presa), mas a mudança de nível precisa ir nos três. Os níveis dos
-   públicos estão nos três desde o `rxsync` #49 (`sql/036`, DEC-088).
 
 ## Decisões
 
@@ -221,8 +213,6 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-066](../decisoes.md#dec-066) · Central: liga/desliga num toque e confirmação em 3 níveis conferida no servidor
 - [DEC-067](../decisoes.md#dec-067) · Central: chaves padrão (telas de leitura e edições de baixo risco ligadas)
 - [DEC-068](../decisoes.md#dec-068) · Central redesenhada: seções, navegação, sistema de design "Âncora" e CSP
-- [DEC-071](../decisoes.md#dec-071) · Números de prospecção na mesma Evolution: só o 54 usa a chave geral; IP compartilhado (risco aceito)
-- [DEC-078](../decisoes.md#dec-078) · Marketing da Central: chaves desligadas e níveis (exceção à DEC-066)
-- [DEC-088](../decisoes.md#dec-088) · Públicos na prospecção: a busca e os contatos saem do conjunto
 - [DEC-156](../decisoes.md#dec-156) · Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor
 - [DEC-214](../decisoes.md#dec-214) · As demonstrações por link saem: a seção Demonstrações sai do menu, do trilho e do Mais
+- [DEC-224](../decisoes.md#dec-224) · A prospecção saiu: a seção Prospecção e o grupo Vendas saem do menu, do trilho, da barra do celular e do Mais

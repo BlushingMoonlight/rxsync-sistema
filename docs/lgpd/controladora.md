@@ -237,7 +237,7 @@ Fornecedores comuns a várias operações:
     (DEC-057; ver pontos jurídicos, 16).
   - **IA da Central** (`sql/061`, workflow 06, DEC-145; desligada até o J-38): a pergunta do Jean (até 500 letras,
     mascarada) e o que as telas da Central devolvem, já sem o "nunca" (CPF, CNPJ, senhas, chaves, IP, texto das conversas
-    da prospecção e do mini teste; e-mails e números de 8 ou mais dígitos mascarados), vão à OpenAI; as propostas guardam
+    do mini teste; e-mails e números de 8 ou mais dígitos mascarados), vão à OpenAI; as propostas guardam
     o antes e o depois com o mesmo filtro. Declarada na Política v18 (DEC-144).
 - **Finalidade:** acompanhar e administrar a operação da RXSync; segurança do acesso administrativo (dois fatores e
   registro, Termos, Anexo II, item 7); prova do aceite e do que foi combinado com a clínica (Termos, cláusula 1.3).
@@ -260,38 +260,14 @@ Fornecedores comuns a várias operações:
   paciente; dados sensíveis da clínica numa tela à parte com chave própria; cópia do aceite protegida por gatilho (não
   muda nem é apagada); a Central nunca chama o Asaas direto (fila).
 
-## C15. Prospecção ativa (Marketing)
+## C15. ~~Prospecção ativa~~ (deixou de existir em 01/12/2026, DEC-224)
 
-- **Titulares:** clínicas e profissionais de saúde encontrados no Google Maps (o telefone comercial muitas vezes é o
-  celular do profissional) e quem responde às mensagens.
-- **Dados:** do Google Maps, pelo SerpApi, só nome do negócio, telefone, cidade, bairro, nicho, nota, nº de avaliações,
-  categoria e `place_id` (DEC-077); a conversa pelo WhatsApp (texto), as datas do funil (entregue, lida, respondeu,
-  abriu o link, cadastrou, pagou); a classificação de cada conversa sem telefone, nome ou código (DEC-076); o "não
-  contatar" só como resumo HMAC do telefone (DEC-073). Números de WhatsApp da própria RXSync (instâncias `prospec-`),
-  com o token de cada instância guardado no banco.
-- **Finalidade:** oferecer a Plataforma; responder; cumprir o pedido de sair; medir e melhorar a abordagem.
-- **Análise sob demanda ("Sugerir melhorias", DEC-098):** removida em 11/11/2026 (DEC-211, `sql/095`) sem nunca ter sido
-  liberada (a chave `prosp_politica_sugestoes` ficou em NAO). Nenhuma conversa foi enviada para essa análise. A
-  classificação das conversas (sem telefone, nome ou código) continua.
-- **Base legal:** legítimo interesse (art. 7º, IX, e art. 10), como publicado na Política v10 (15/10/2026), com o teste
-  de balanceamento concluído e assinado pelo Jean em 15/10/2026 ([prospeccao-balanceamento.md](prospeccao-balanceamento.md);
-  revisão jurídica: não feita). Escopo: só a saúde (clínicas, consultórios e profissionais de saúde) desde a Política v18 (DEC-133). A base de pacientes das
-  clínicas nunca é usada (DEC-083).
-- **Onde fica:** Postgres da RXSync (tabelas `prosp_*`, `sql/031`, `sql/032` e `sql/034`); WhatsApp (Meta, pelo cliente não oficial Evolution,
-  no mesmo servidor e IP das clínicas, DEC-071); OpenAI (respostas da IA e classificação sem telefone nem nome, workflows 52 e 53); a Central (Avisos, só códigos).
-- **Prazo:** lead sem resposta 90 dias; que respondeu e não fechou 180 dias; que cadastrou ou pediu para sair, 30 dias;
-  linha das mensagens sem texto e sem contato e classificações 25 meses; "não contatar" permanente (só o resumo).
-  achado e nunca abordado 90 dias; "abordado" (só o resumo, para a regra de outra campanha) 13 meses (desde o `sql/058`; antes, 400 dias). Limpeza pelo
-  workflow 53; sem a rotina dele em 48 horas, o disparo para (DEC-083).
-- **Compartilhamento:** SerpApi (busca), Meta/WhatsApp, OpenAI.
-- **Fora do Brasil:** sim (SerpApi, OpenAI, Meta).
-- **Medidas:** travas no banco (DEC-072: teto do número, janela, SAIR fixo, frequência, parada automática; DEC-083:
-  órgãos públicos em lista fixa, resposta da IA que diz ser pessoa barrada, sinal de vida do 52 e do 53); a Central
-  nunca vê instâncias das clínicas; QR só na tela; os workflows 50 a 54 não guardam execuções; avisos só com códigos;
-  exportação sem telefone; tudo começa desligado.
-- **Situação:** base, motor, Central e Política v10 publicados; `prosp_politica_v10` e `prosp_balanceamento` ligadas
-  (`sql/034`). Os workflows 50 a 54 estão publicados e ligados desde a DEC-084, com as chaves da busca, da IA e do disparo
-  desligadas: nenhum dado de prospecção tratado ainda. O tratamento começa quando o Jean ligar a busca; o disparo, quando ele ligar pela Central.
+O tratamento acabou em 01/12/2026 (decisão do Jean, DEC-224, #295): os workflows 50 a 54 saíram do n8n, a Central e o site
+deixaram de mostrar e de mandar qualquer dado da prospecção (`sql/109`), e a Política v26 deixou de descrevê-la. Os dados
+(as tabelas `prosp_*`, com os contatos e as conversas, e as colunas `cadastro.origem_clique` e `cadastro.origem_campanha`)
+são apagados no `sql/112`, sem exportar (como na DEC-221). As cópias da Hostinger com esses dados vencem em até 20 dias
+depois do `sql/112` (o snapshot do dia vence em 20 dias; as cópias semanais se renovam em 2 semanas). O número C15 não é
+reaproveitado.
 
 ## C16. ~~Demonstração por link~~ (saiu em 13/11/2026, DEC-214)
 

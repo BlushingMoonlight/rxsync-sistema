@@ -30,7 +30,8 @@ O `rxsync-enterprise-evoluir`, do projeto do Dr. André, foi apagado em 30/11/20
   - `.github/`: Actions, modelos de PR e de Issue, etiquetas.
 - **Como vai para o ar:** Merge na `main` → Action **Publicar no banco e no n8n** (`publicar.yml`). Ela roda quando muda
   `n8n/` ou `sql/`: primeiro o workflow 00 (se mudou), depois os SQL novos (pelo `/webhook/aplicar-sql`), depois os
-  outros workflows (pela API do n8n). Todo dia às 6h a Action **Cópia diária do n8n** (`backup.yml`) traz os workflows de
+  outros workflows (pela API do n8n); o workflow cujo arquivo saiu da pasta `n8n/` é desligado e arquivado no n8n
+  (`scripts/despublicar_n8n.mjs`, DEC-224). Todo dia às 6h a Action **Cópia diária do n8n** (`backup.yml`) traz os workflows de
   volta (commits `[backup]`). Documentos (`docs/`, `.github/`, `README.md`) não publicam nada.
 - **Dados que o repositório guarda:** só a estrutura do banco, código e dados de teste fictícios
   (`scripts/cenarios/`). Exceções conhecidas:
@@ -64,21 +65,21 @@ O `rxsync-enterprise-evoluir`, do projeto do Dr. André, foi apagado em 30/11/20
 
   | Credencial | Para quê | Workflows |
   |---|---|---|
-  | Postgres RXSync | o banco | todos (00 a 54) |
-  | Evolution API | a chave geral da Evolution **e** a senha do cabeçalho do `/notificar` e dos webhooks internos (#94, seção 4) | chamam a Evolution de verdade: 05, 10, 12, 13, 23, 25, 31 e 54; como senha: 00 a 04, 06, 11, 20 a 22, 24, 27, 29, 30, 32, 40 e 41 (conferido nos arquivos de `n8n/` em 18/11/2026) |
+  | Postgres RXSync | o banco | todos (00 a 41) |
+  | Evolution API | a chave geral da Evolution **e** a senha do cabeçalho do `/notificar` e dos webhooks internos (#94, seção 4) | chamam a Evolution de verdade: 05, 10, 12, 13, 23, 25 e 31; como senha: 00 a 04, 06, 11, 20 a 22, 24, 27, 29, 30, 32, 40 e 41 (conferido nos arquivos de `n8n/` em 01/12/2026) |
   | Chatwoot - Bot Assistente RXSync | mensagens da IA e dos lembretes | 10, 11, 13, 14, 24, 28 |
   | Chatwoot - Admin | caixas, contatos, relatórios, envios da API | 23, 25, 28, 31 |
-  | OpenAI account | IA dos pacientes, do assistente de gestão, da Central, do mini teste e da prospecção | 06, 10, 13, 40, 52, 53 |
+  | OpenAI account | IA dos pacientes, do assistente de gestão, da Central e do mini teste | 06, 10, 13, 40 |
   | Resend | e-mails | 01, 02, 04, 20 a 25, 29, 30, 31, 41 |
   | Telegram account | sem uso desde a DEC-184 (nenhum nó de Telegram); o Jean apaga | — |
   | Asaas Sandbox | Asaas da RXSync (sandbox até a #66) | 24, 25, 30, 31 |
   | Asaas webhook | confere o cabeçalho do aviso do Asaas | 30 |
-  | SerpAPI account | busca no Google Maps | 50 |
+  | SerpAPI account | sem uso desde a DEC-224 (a prospecção saiu em 01/12/2026); o Jean apaga | — |
 
 - **Segredos guardados só no banco** (`config_segredos`; nunca no n8n nem no GitHub): `deploy_token` (publicação e
   avisos do GitHub), `chave_integracao` (cifra os tokens do Reservio e as chaves do Asaas das clínicas; fica no banco, decisão do Jean de 26/10/2026, DEC-161),
   `chatwoot_token` (cria o WhatsApp no go-live; desde o `sql/062`, também apaga os contatos de quem sai: 03, 25 e 31, DEC-149), `chatwoot_webhook_segredo` e `chatwoot_webhook_modo` (assinatura do
-  webhook do Chatwoot, DEC-119), `resend_webhook_segredo` e `resend_webhook_modo` (assinatura do aviso do Resend no 41, `sql/060`; o modo fica em `observar`, DEC-160). Os tokens das instâncias `prospec-` ficam em `prosp_numeros_segredos`.
+  webhook do Chatwoot, DEC-119), `resend_webhook_segredo` e `resend_webhook_modo` (assinatura do aviso do Resend no 41, `sql/060`; o modo fica em `observar`, DEC-160).
 - **Central RXSync** (`rxsync.com.br/central/`, workflow 04, DEC-053 e DEC-062): acesso administrativo do Jean à
   operação (clientes, dinheiro, uso, sistema, avisos e, com as chaves ligadas, edições de limites, onboarding, chaves da
   API e avisos de eventos). E-mail (só o nome de usuário) + senha + código de 6 dígitos no e-mail de cadastro da Central, mandado
@@ -87,11 +88,6 @@ O `rxsync-enterprise-evoluir`, do projeto do Dr. André, foi apagado em 30/11/20
   (`rx_central_reiniciar`). Desde a DEC-064 e a DEC-065 (aba Clientes, chaves desligadas): o 04 também manda e-mail à
   clínica pela credencial do Resend que já existe (sempre para o e-mail do cadastro), e os pedidos ao Asaas vão para a
   fila `central_pedidos_asaas`, executada pelo 31 com a credencial "Asaas Sandbox" que já existe. Nenhuma credencial nova.
-- **Prospecção ativa** (workflows 50 a 54, DEC-069 a DEC-082): os números de WhatsApp de prospecção são instâncias
-  `prospec-…` na **mesma** Evolution das clínicas (`api.rxsync.com.br`, mesmo IP, risco aceito pelo Jean, DEC-071). Só o
-  workflow 54 usa a credencial "Evolution API" (a chave geral), com 6 ações fixas; o envio (workflows 51 e 52) usa o token de cada
-  instância, guardado no banco (`prosp_numeros_segredos`). A busca no Google Maps (workflow 50) usa a credencial "SerpAPI
-  account" que já existe no n8n (fornecedor novo, no exterior: entra na Política v10 e na #104). Nenhuma credencial nova.
 - **Plano do GitHub: gratuito.** Num repositório privado, isso quer dizer que não há proteção da `main` nem busca
   automática de segredos. As regras do `CLAUDE.md` (bloco do
   `saas-standards`: tudo por PR com revisor independente, Merge do orquestrador só com a CI verde, e PR que apaga dado
@@ -138,7 +134,7 @@ e com os Termos v6 (cláusula 6.2 e Anexo II, item 9).
 | n8n | `rxsync-n8n-e38038-187-127-49-110.sslip.io` (definitivo, DEC-052; `n8n.rxsync.com.br` é de um n8n antigo e não pode ser usado) | Hostinger, São Paulo (Dokploy) | sim (webhooks e editor, com login) | Jean |
 | Postgres | sem endereço público | Hostinger, São Paulo (Dokploy) | **não** (sem porta externa, conferido em 22/10) | Jean. **Backup manual, feito pelo Jean** (DEC-158, 26/10/2026; #100 fechada): sem backup diário automático; a Cláusula 6.5 dos Termos v7 diz que não há rotina diária |
 | Chatwoot | `app.rxsync.com.br` | Hostinger, São Paulo (Dokploy) | sim (com login) | Jean |
-| Evolution API | `api.rxsync.com.br` (clínicas e, em instâncias `prospec-`, a prospecção) | Hostinger, São Paulo (Dokploy) | sim (com chave) | Jean |
+| Evolution API | `api.rxsync.com.br` (os números das clínicas) | Hostinger, São Paulo (Dokploy) | sim (com chave) | Jean |
 | Adminer | sem endereço público | Hostinger, São Paulo (Dokploy) | **não** (sem porta externa, conferido em 22/10) | Jean |
 | Painel do servidor (Dokploy) | não está no repositório | Hostinger, São Paulo | sim, com dois fatores (conferido em 22/10) | Jean |
 | Conta da Hostinger | — | — | dois fatores ligados (conferido em 22/10) | Jean |
@@ -162,7 +158,6 @@ abaixo. Se algum dia precisar mudar, cada linha é editada à mão. **Edite o en
 | Asaas (hoje o sandbox, #66) | `/webhook/asaas`, com o token no cabeçalho | 30 | Asaas › Integrações › Webhooks |
 | Resend (e-mail recebido) | `/webhook/email-recebido` | 41 | Resend › Webhooks |
 | Asaas de cada clínica (DEC-092) | `/webhook/asaas-clinica?c=…`, com o token conferido no banco | 32 | o próprio 32 cadastra e apaga, pela chave da clínica |
-| Evolution (números `prospec-`, DEC-071) | `/webhook/prospeccao-whatsapp`, com o segredo conferido no banco | 52 | o 54 configura ao criar o número |
 | Sistema do cliente Enterprise | `/webhook/api` | 26 | quem cuida daquele sistema |
 | Receptor de teste dos avisos (só a clínica interna) | `/webhook/avisos-teste` | 27 | `avisos_destinos` (por SQL num PR) |
 | Variáveis do n8n no Dokploy (`WEBHOOK_URL`, `N8N_EDITOR_BASE_URL`) | link da execução nos alertas do 01 | 01 | Dokploy › serviço do n8n › Environment |
@@ -186,12 +181,11 @@ Quem recebe dados da RXSync, de onde, e onde isso está declarado (#104). Detalh
 | Fornecedor | O que recebe | Declarado em |
 |---|---|---|
 | Hostinger (São Paulo) | todos os servidores (n8n, Postgres, Chatwoot, Evolution, Adminer; conferido em 22/10, #105) | Política 6; Termos, Anexo II 9 |
-| OpenAI | conversas, áudios, fotos e PDFs (10), assistente de gestão (13), mini teste (40), prospecção (52, 53), IA da Central (06, sem o "nunca" da DEC-145) | Política 6 (v18); Anexo II 9 |
+| OpenAI | conversas, áudios, fotos e PDFs (10), assistente de gestão (13), mini teste (40), IA da Central (06, sem o "nunca" da DEC-145) | Política 6 (v18); Anexo II 9 |
 | Meta (WhatsApp, pela Evolution, conexão não oficial) | mensagens | Política 6; Anexo II 9; Termos 10.2 |
 | Resend | e-mails enviados (inclusive o arquivo das conversas no fim do contrato, 31) e recebidos nas caixas da RXSync (41) | Política 6 (v18); Anexo II 9 |
 | ~~Telegram~~ | sem uso desde 01/11/2026 (DEC-184) | Política 6; Anexo II 9 |
 | Google (Analytics, com aceite) | navegação no site | Política 6 e 9 |
-| SerpAPI | buscas da prospecção | Política 6 |
 | Asaas (RXSync e o da clínica) | cobrança | Política 6 |
 | GitHub | páginas do site | Política 6 |
 | BrasilAPI | CEP e CNPJ digitados na contratação | Política 6 (v18) |
