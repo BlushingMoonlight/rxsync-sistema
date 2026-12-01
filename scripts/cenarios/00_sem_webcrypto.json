@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 00 (DEC-108): n8n sem o Web Crypto, token certo e sem a prova do GitHub. Esperado: não trava; o SQL roda só com o token (como antes do #142) e o aviso \"Web Crypto indisponível\" sai, uma vez no dia. A assinatura é de uma chave de teste gerada para o cenário (a do GitHub vem do nó \"Buscar chaves do GitHub\", simulado aqui). (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('deploy_token', 'token-de-teste-dos-cenarios') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor\")",
+  "_sobre": "Workflow 00 (DEC-108, DEC-228): n8n sem o crypto do Node (sem a variável NODE_FUNCTION_ALLOW_BUILTIN=crypto) e sem o Web Crypto, token certo e sem a prova do GitHub. Esperado: não trava; o SQL roda só com o token (como antes do #142) e o aviso \"falta o crypto no n8n\" sai, uma vez no dia. A assinatura é de uma chave de teste gerada para o cenário (a do GitHub vem do nó \"Buscar chaves do GitHub\", simulado aqui). (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('deploy_token', 'token-de-teste-dos-cenarios') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor\")",
   "inicio": "Receber do GitHub",
   "itens": [
     {

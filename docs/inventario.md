@@ -161,7 +161,7 @@ abaixo. Se algum dia precisar mudar, cada linha é editada à mão. **Edite o en
 | Sistema do cliente Enterprise | `/webhook/api` | 26 | quem cuida daquele sistema |
 | Receptor de teste dos avisos (só a clínica interna) | `/webhook/avisos-teste` | 27 | `avisos_destinos` (por SQL num PR) |
 | Variáveis do n8n no Dokploy (`WEBHOOK_URL`, `N8N_EDITOR_BASE_URL`) | link da execução nos alertas do 01 | 01 | Dokploy › serviço do n8n › Environment |
-| Variável `NODE_FUNCTION_ALLOW_BUILTIN=crypto` no Dokploy (posta pelo Jean em 17/10/2026) | **não é mais usada** (DEC-108): o n8n recusou `require('crypto')` mesmo com ela, e o "Conferir origem" (00) usa o Web Crypto (`globalThis.crypto.subtle`), sem variável; o Face ID da Central saiu (DEC-109). Pode ficar ou sair | 00 | Dokploy › serviço do n8n › Environment |
+| Variável `NODE_FUNCTION_ALLOW_BUILTIN=crypto` no **Compose** do n8n (DEC-228) | libera o `require('crypto')` no Code node; o "Conferir origem" (00) confere a prova do GitHub com ela. Na aba Environment do Dokploy ela não chega ao container (por isso a de 17/10/2026 não funcionou) | 00 | Dokploy › serviço do n8n › editor do Compose (`environment:` do serviço `n8n`) |
 | Action `central.yml` (GitHub) | `/webhook/central-github` | 05 | usa o segredo `N8N_URL` |
 | Conector personalizado "n8n RXSync" do Claude (MCP do próprio n8n, entrada por OAuth com a conta do Jean; ligado em 30/11/2026, ADR 0005 do `saas-standards`; todo n8n entra como conector personalizado, um por SaaS) | `/mcp-server/http` | nenhum: nenhum workflow tem "Available in MCP" e "Auto-expose new workflows" fica desligado | n8n › Settings › Instance-level MCP (desligar o acesso ou tirar o Claude em "Connected clients") |
 

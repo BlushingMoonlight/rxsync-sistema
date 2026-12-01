@@ -29,11 +29,14 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   }
   // n8n.rxsync.com.br é de um n8n antigo do Jean (DEC-052): nenhum workflow pode chamar esse servidor.
   for (const t of textos) if (/n8n\.rxsync\.com\.br/i.test(t)) { erro(`${f}: aponta para n8n.rxsync.com.br, o n8n antigo (DEC-052); use https://rxsync-n8n-e38038-187-127-49-110.sslip.io`); break; }
-  // require no nó Code (DEC-108): o n8n não libera nenhum módulo (nem o 'crypto'; a publicação do #142 parou em
-  // "Module 'crypto' is disallowed"). Assinaturas e resumos vão pelo Web Crypto (globalThis.crypto.subtle).
-  for (const n of w.nodes)
-    if (/\brequire\s*\(/.test(String(n.parameters?.jsCode || '').replace(/\/\/.*$/gm, '')))
-      erro(`${f}: o nó "${n.name}" usa require; o n8n não libera módulos. Use o Web Crypto (globalThis.crypto.subtle) (DEC-108)`);
+  // require no nó Code (DEC-108, DEC-228): o n8n só libera o módulo 'crypto' (NODE_FUNCTION_ALLOW_BUILTIN=crypto no
+  // serviço do n8n), e só o "Conferir origem" do 00 o usa, com o Web Crypto de reserva. Nenhum outro nó usa require.
+  for (const n of w.nodes) {
+    const cod = String(n.parameters?.jsCode || '').replace(/\/\/.*$/gm, '');
+    const usos = [...cod.matchAll(/\brequire\s*\(\s*([^)]*)\)/g)].map(m => m[1].trim());
+    const liberado = /^00 - /.test(w.name) && n.name === 'Conferir origem' && usos.every(u => u === "'crypto'");
+    if (usos.length && !liberado) erro(`${f}: o nó "${n.name}" usa require; só o "Conferir origem" do 00 usa o require('crypto') (DEC-108, DEC-228)`);
+  }
   // Tokens e códigos nunca com Math.random (#92): sorteio no banco (rx_token_28, gen_random_bytes) ou crypto.
   for (const n of w.nodes)
     for (const linha of String(n.parameters?.jsCode || '').split('\n'))
@@ -739,7 +742,7 @@ if (/DELETE FROM pacientes_exclusoes/.test(ultimaFuncao('rx_clinica_apagar'))) e
     const conf = z.w.nodes.find(n => n.name === 'Conferir origem');
     if (JSON.stringify(vem('É pedido da publicação?')) !== '[["Veio da main?",0]]' || JSON.stringify(vem('Aplicar no banco')) !== '[["É pedido da publicação?",1]]'
         || JSON.stringify(vem('Responder à publicação')) !== '[["É pedido da publicação?",0]]'
-        || !conf || !/refs\/heads\/main/.test(conf.parameters.jsCode) || !/publicar\.yml/.test(conf.parameters.jsCode) || !/subtle\.verify\(/.test(conf.parameters.jsCode))
+        || !conf || !/refs\/heads\/main/.test(conf.parameters.jsCode) || !/publicar\.yml/.test(conf.parameters.jsCode) || !/cripto\.verify\(/.test(conf.parameters.jsCode) || !/subtle\.verify\(/.test(conf.parameters.jsCode))
       erro(`${z.f}: o "Aplicar no banco" e o "Responder à publicação" só podem vir do "Veio da main?" (saída verdadeira), pelo "É pedido da publicação?", depois do "Conferir origem" com a assinatura do GitHub, a main e o publicar.yml (DEC-106, DEC-141)`);
   }
   const yml = fs.existsSync('.github/workflows/publicar.yml') ? fs.readFileSync('.github/workflows/publicar.yml', 'utf8') : '';

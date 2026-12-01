@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-228**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-229**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -96,7 +96,7 @@ correspondente.
 | [DEC-100](#dec-100) | Reservio só sincroniza clínica ativa | vigente | #68 |
 | [DEC-101](#dec-101) | Sem checagem pública de e-mail na contratação | vigente | #70 |
 | [DEC-106](#dec-106) | Aplicar SQL só da Action da main (prova OIDC do GitHub); aviso a cada token errado | vigente (completada pela DEC-108) | #95 |
-| [DEC-108](#dec-108) | Assinaturas no n8n pelo Web Crypto, sem require; sem ele, o 00 aceita só com o token e avisa | vigente (a parte do 04 saiu com a DEC-109) | #95 |
+| [DEC-108](#dec-108) | Assinaturas no n8n pelo Web Crypto, sem require; sem ele, o 00 aceita só com o token e avisa | vigente (a parte do 04 saiu com a DEC-109; o require do crypto no 00, DEC-228) | #95 |
 | [DEC-119](#dec-119) | Webhook do Chatwoot assinado (observar → recusar), dono conferido no Chatwoot e chat do painel com a sessão de quem conversa | vigente | #91, #160 (N-02), #156 (A-08) |
 | [DEC-120](#dec-120) | Asaas da RXSync: ciclo mantido depois da cobrança, cancelamento conferido, atraso por clínica, aviso respondido depois de gravar | vigente | #154 |
 | [DEC-121](#dec-121) | A clínica que volta recomeça limpa; o contratado que para antes do go-live tem destino | vigente | #159, #73 |
@@ -265,6 +265,7 @@ correspondente.
 | [DEC-225](#dec-225) | Sem Telegram em nenhum lugar: a chave do aviso interno passa a se chamar `aviso_equipe` (`sql/110`, workflows, verificador, cenários e documentos) | vigente | — |
 | [DEC-226](#dec-226) | O Pix combinado fora do Asaas marcado e desmarcado pela Central (ficha › Cobrança, nível 3, `sql/111`) | vigente | — |
 | [DEC-227](#dec-227) | A Dra. Regina (CLI-904) fica: sem cobrança em 15/12/2026, a próxima em 15/01/2027, sem cancelamento; o plano não muda (`sql/113`) | vigente | — |
+| [DEC-228](#dec-228) | A prova do GitHub no 00 pelo crypto do Node (`NODE_FUNCTION_ALLOW_BUILTIN=crypto` no Compose do n8n), com o Web Crypto e o token como reserva | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -2575,6 +2576,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 
 ### DEC-108
 **Assinaturas no n8n pelo Web Crypto, sem require; sem ele, o 00 aceita só com o token e avisa**
+- **Em parte, DEC-228** (01/12/2026): o 00 usa o `require('crypto')` (liberado pela variável no Compose do n8n); o Web Crypto fica de reserva.
 - **Data:** 18/10/2026.
 - **Decisão:**
   - nenhum nó Code usa `require` (o `verificar.mjs` acusa em todos). Assinaturas e resumos vão pelo Web Crypto
@@ -5849,3 +5851,25 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 01/12/2026 (ADR 0011 do `saas-standards`).
 - **Mapa:** [financeiro](mapa/financeiro.md)
+
+### DEC-228
+**A prova do GitHub no workflow 00 pelo crypto do Node**
+- **Data:** 01/12/2026.
+- **Decisão** (o Jean, 01/12/2026; como o Toada fez no `toada-sistema#94`, DEC-108 de lá):
+  - o "Conferir origem" do 00 confere a assinatura RS256 da prova do GitHub (OIDC) pelo **módulo `crypto` do Node**
+    (`crypto.verify` com a chave pública do GitHub em JWK), além do `DEPLOY_TOKEN`. O Code node do n8n só libera o
+    `require('crypto')` com a variável **`NODE_FUNCTION_ALLOW_BUILTIN=crypto`** no serviço do n8n;
+  - **a variável vai no próprio Compose do n8n** (o `docker-compose.yml` do serviço, em `environment:`), e não na aba
+    Environment do Dokploy, que não chega ao container nesse tipo de serviço: foi por isso que a variável posta em
+    17/10/2026 não funcionou (DEC-108). O passo a passo está no PR e em `docs/mapa/sistema.md`;
+  - **reserva:** sem a variável, o 00 tenta o Web Crypto (`globalThis.crypto.subtle`); sem os dois, não trava a
+    publicação: vale só o token, e o aviso interno sai uma vez por dia ("falta o crypto no n8n");
+  - o `verificar.mjs` só aceita o `require('crypto')` no "Conferir origem" do 00 (nenhum outro nó usa `require`); o
+    simulador libera o `crypto` como o n8n com a variável (`SIMULAR_SO_WEBCRYPTO=1` e `SIMULAR_SEM_CRYPTO=1` testam as
+    reservas); o `testar_assinaturas.mjs` roda o nó nos três jeitos com assinaturas de verdade.
+- **Por quê:** decisão do Jean; o Toada mostrou que a variável no Compose resolve. Sem ela, os SQL entram só com o token.
+- **Descartado:** exigir a prova sem a reserva (um n8n sem a variável pararia todas as publicações).
+- **Situação:** vigente. Substitui em parte a DEC-108 (o `require` no 00).
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 01/12/2026; `toada-sistema#94`.
+- **Mapa:** [sistema](mapa/sistema.md)
