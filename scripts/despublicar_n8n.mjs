@@ -22,17 +22,21 @@ if (!apagados.length) { console.log('Nenhum workflow saiu do repositório.'); pr
 
 const ficaram = fs.readdirSync('n8n').filter(f => f.endsWith('.json')).map(f => JSON.parse(fs.readFileSync(path.join('n8n', f), 'utf8')));
 const chamados = new Set(ficaram.flatMap(w => nomesChamados(w)));
+const idsQueFicaram = new Set(ficaram.map(w => w.id).filter(Boolean));
 exigirConfig();
 const vivos = await listarWorkflows();
 let falhas = 0;
 for (const arq of apagados) {
   let w;
   try { w = JSON.parse(git('show', `${base}:${arq}`)); } catch (e) { falhas++; console.log(`::error title=Arquivar ${arq}::não consegui ler o arquivo no commit ${base}`); continue; }
+  // Arquivo renomeado (o git o conta como apagado): o mesmo id está num arquivo que ficou e já foi publicado com o nome novo.
+  if (idsQueFicaram.has(w.id)) { console.log(`::notice title=n8n::${w.name}: o arquivo foi renomeado (o id continua em n8n/); nada a arquivar`); continue; }
   if (/^00 - /.test(w.name)) { falhas++; console.log(`::error title=Arquivar ${arq}::o "${w.name}" recebe os SQL e não é arquivado por aqui`); continue; }
   if (chamados.has(w.name)) { falhas++; console.log(`::error title=Arquivar ${arq}::o "${w.name}" ainda é chamado por um workflow que ficou; não arquivei`); continue; }
   const v = vivos.find(x => x.id === w.id);
   if (!v) { console.log(`::notice title=n8n::${w.name}: já não está no n8n (nada a fazer)`); continue; }
-  if (v.name !== w.name) { falhas++; console.log(`::error title=Arquivar ${arq}::o id ${w.id} no n8n se chama "${v.name}", não "${w.name}"; não arquivei`); continue; }
+  // Nome diferente no n8n (renomeado à mão lá): não arquiva, só avisa, para não travar as próximas publicações.
+  if (v.name !== w.name) { console.log(`::warning title=Arquivar ${arq}::o id ${w.id} no n8n se chama "${v.name}", não "${w.name}"; não arquivei (confira à mão)`); continue; }
   try {
     if (v.active) await api('POST', `/workflows/${v.id}/deactivate`);
     try { await api('POST', `/workflows/${v.id}/archive`); console.log(`::notice title=n8n::${w.name} (desligado e arquivado)`); }

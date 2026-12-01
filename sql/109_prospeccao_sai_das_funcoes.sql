@@ -204,14 +204,17 @@ BEGIN
     IF jsonb_typeof(d->'itens') IS DISTINCT FROM 'array' OR jsonb_array_length(d->'itens') = 0 THEN
       RETURN jsonb_build_object('resposta', jsonb_build_object('ok', false, 'mensagem', 'Nada para salvar.'));
     END IF;
+    -- O valor vem como texto (a página manda "0.0015", já com ponto) ou como número; o mesmo tipo duas vezes é recusado.
     IF EXISTS (SELECT 1 FROM jsonb_array_elements(d->'itens') x
                 WHERE jsonb_typeof(x) IS DISTINCT FROM 'object'
                    OR COALESCE(x->>'tipo', '') NOT IN ('preco_mil_tokens_entrada', 'preco_mil_tokens_saida')
-                   OR jsonb_typeof(x->'valor') IS DISTINCT FROM 'number'
-                   OR (x->>'valor')::numeric < 0 OR (x->>'valor')::numeric > 100000) THEN
+                   OR jsonb_typeof(x->'valor') NOT IN ('number', 'string')
+                   OR btrim(x->>'valor') !~ '^[0-9]{1,6}(\.[0-9]{1,8})?$'
+                   OR btrim(x->>'valor')::numeric > 100000)
+       OR (SELECT count(*) <> count(DISTINCT x->>'tipo') FROM jsonb_array_elements(d->'itens') x) THEN
       RETURN jsonb_build_object('resposta', jsonb_build_object('ok', false, 'mensagem', 'Preço inválido (tipo ou valor).'));
     END IF;
-    UPDATE central_config g SET valor = (x->>'valor')::numeric::text, atualizado_em = now()
+    UPDATE central_config g SET valor = btrim(x->>'valor')::numeric::text, atualizado_em = now()
       FROM jsonb_array_elements(d->'itens') x WHERE g.chave = x->>'tipo';
     PERFORM rx_central_registrar('custo_ia_preco', jsonb_build_object('itens', d->'itens'), v_ip, v_nav, v_sessao);
     RETURN jsonb_build_object('resposta', jsonb_build_object('ok', true, 'mensagem', 'Preço salvo.'));
@@ -673,7 +676,7 @@ BEGIN
     RAISE EXCEPTION 'sql/109: faltam as chaves do preço do token da IA. Nada foi aplicado.';
   END IF;
   IF EXISTS (SELECT 1 FROM central_config WHERE chave IN ('tela_prospeccao', 'editar_prospeccao', 'editar_numeros_prospeccao', 'prosp_busca',
-               'prosp_ia', 'prosp_disparo') AND (valor <> 'NAO' OR NOT so_por_sql)) THEN
+               'prosp_ia', 'prosp_disparo', 'prosp_politica_v10', 'prosp_balanceamento') AND (valor <> 'NAO' OR NOT so_por_sql)) THEN
     RAISE EXCEPTION 'sql/109: sobrou chave da prospecção ligada ou mudável pelos Ajustes. Nada foi aplicado.';
   END IF;
   IF (rx_central_niveis() #>> '{acoes,custo_ia_preco_salvar}') IS DISTINCT FROM '1' THEN

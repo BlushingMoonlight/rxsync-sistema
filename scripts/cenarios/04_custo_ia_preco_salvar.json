@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04 (sql/109, DEC-224): Métricas › \"Mudar o preço\" salva o preço de mil tokens de entrada e de saída da OpenAI nas 2 chaves da central_config (antes ficava na tabela de custos da prospecção). Esperado: \"Preço salvo.\", o registro custo_ia_preco e as 2 chaves gravadas; as Métricas passam a mostrar o preço preenchido. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql)",
+  "_sobre": "Workflow 04 (sql/109, DEC-224): Métricas › \"Mudar o preço\" salva o preço de mil tokens de entrada e de saída da OpenAI nas 2 chaves da central_config (antes ficava na tabela de custos da prospecção). O valor vai como texto, como a página manda (\"0.0125\"). Esperado: \"Preço salvo.\", o registro custo_ia_preco e as 2 chaves gravadas; as Métricas passam a mostrar o preço preenchido. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql)",
   "inicio": "Webhook (central)",
   "itens": [
     {
@@ -9,12 +9,12 @@
           "itens": [
             {
               "tipo": "preco_mil_tokens_entrada",
-              "valor": 0.0125,
+              "valor": "0.0125",
               "descricao": ""
             },
             {
               "tipo": "preco_mil_tokens_saida",
-              "valor": 0.05,
+              "valor": "0.05",
               "descricao": ""
             }
           ]
