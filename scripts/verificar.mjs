@@ -644,7 +644,7 @@ for (const { f, w } of lidos) for (const nome of nomesChamados(w)) {
 }
 // #225 (DEC-184, DEC-225): todo aviso interno vai à central de avisos pelo 02. Nenhum workflow tem nó de mensageiro
 // (chat ou bot de outro serviço).
-for (const { f, w } of lidos) for (const n of w.nodes) if (/^n8n-nodes-base\.(\w*gram|slack|discord|mattermost|matrix|whatsApp)\b/i.test(n.type)) erro(`${f}: nó de mensageiro ("${n.name}"); desde a DEC-184, os avisos internos vão à central de avisos (02)`);
+for (const { f, w } of lidos) for (const n of w.nodes) if (/\.(\w*gram|slack|discord|mattermost|matrix|whatsApp)\w*$/i.test(n.type)) erro(`${f}: nó de mensageiro ("${n.name}"); desde a DEC-184, os avisos internos vão à central de avisos (02)`);
 // #66 (sql/062): o endereço do Asaas da RXSync vem do banco (rx_asaas_api, pela central_config.asaas_ambiente). Nos workflows
 // 24, 25, 30 e 31, todo nó Code que escreve o endereço do Asaas lê o _asaas_api; sem ele, só o sandbox (nunca a produção
 // escrita no código). O 32 (o Asaas de cada clínica) escolhe pelo tipo da chave da clínica e fica de fora.
