@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 12 chamado pelo 24 (R-01): a API do Reservio não bloqueia horário: o bloqueio vira pendência \"bloquear\" e o painel diz para bloquear também no Reservio (a assistente já não oferece o horário). (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por) VALUES (9906, 'rsv-cli', 'Bloqueio', '', 'BLOQUEIO', '2027-09-15T12:00:00Z', '2027-09-15T15:00:00Z', 'confirmado', 'manual')\")",
+  "_sobre": "Workflow 12 chamado pelo 24 (R-01): a API do Reservio não bloqueia horário: o bloqueio vira pendência \"bloquear\" e o painel diz para bloquear também no Reservio (a assistente já não oferece o horário). (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por) VALUES (9906, 'rsv-cli', 'Bloqueio', '', 'BLOQUEIO', '@DIA+2@T12:00:00Z', '@DIA+2@T15:00:00Z', 'confirmado', 'manual')\")",
   "inicio": "Quando chamado pelo 24",
   "itens": [
     {
@@ -21,6 +21,6 @@
     "api.reservio.com"
   ],
   "_ambiente": {
-    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
   }
 }

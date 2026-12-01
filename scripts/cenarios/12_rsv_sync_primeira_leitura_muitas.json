@@ -16,8 +16,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -40,8 +40,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -64,8 +64,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -89,8 +89,8 @@
             "type": "event",
             "id": "ev-bk1-0",
             "attributes": {
-              "start": "2028-02-10T10:00:00-03:00",
-              "end": "2028-02-10T10:30:00-03:00",
+              "start": "@DIA+150@T10:00:00-03:00",
+              "end": "@DIA+150@T10:30:00-03:00",
               "name": "Paciente 1-0"
             },
             "relationships": {
@@ -120,8 +120,8 @@
             "type": "event",
             "id": "ev-bk1-1",
             "attributes": {
-              "start": "2028-02-11T11:00:00-03:00",
-              "end": "2028-02-11T11:30:00-03:00",
+              "start": "@DIA+151@T11:00:00-03:00",
+              "end": "@DIA+151@T11:30:00-03:00",
               "name": "Paciente 1-1"
             },
             "relationships": {
@@ -151,8 +151,8 @@
             "type": "event",
             "id": "ev-bk1-2",
             "attributes": {
-              "start": "2028-02-12T12:00:00-03:00",
-              "end": "2028-02-12T12:30:00-03:00",
+              "start": "@DIA+152@T12:00:00-03:00",
+              "end": "@DIA+152@T12:30:00-03:00",
               "name": "Paciente 1-2"
             },
             "relationships": {
@@ -193,8 +193,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -217,8 +217,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -241,8 +241,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -266,8 +266,8 @@
             "type": "event",
             "id": "ev-bk2-0",
             "attributes": {
-              "start": "2028-03-10T10:00:00-03:00",
-              "end": "2028-03-10T10:30:00-03:00",
+              "start": "@DIA+179@T10:00:00-03:00",
+              "end": "@DIA+179@T10:30:00-03:00",
               "name": "Paciente 2-0"
             },
             "relationships": {
@@ -297,8 +297,8 @@
             "type": "event",
             "id": "ev-bk2-1",
             "attributes": {
-              "start": "2028-03-11T11:00:00-03:00",
-              "end": "2028-03-11T11:30:00-03:00",
+              "start": "@DIA+180@T11:00:00-03:00",
+              "end": "@DIA+180@T11:30:00-03:00",
               "name": "Paciente 2-1"
             },
             "relationships": {
@@ -328,8 +328,8 @@
             "type": "event",
             "id": "ev-bk2-2",
             "attributes": {
-              "start": "2028-03-12T12:00:00-03:00",
-              "end": "2028-03-12T12:30:00-03:00",
+              "start": "@DIA+181@T12:00:00-03:00",
+              "end": "@DIA+181@T12:30:00-03:00",
               "name": "Paciente 2-2"
             },
             "relationships": {
@@ -370,8 +370,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -394,8 +394,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -418,8 +418,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -443,8 +443,8 @@
             "type": "event",
             "id": "ev-bk3-0",
             "attributes": {
-              "start": "2028-04-10T10:00:00-03:00",
-              "end": "2028-04-10T10:30:00-03:00",
+              "start": "@DIA+210@T10:00:00-03:00",
+              "end": "@DIA+210@T10:30:00-03:00",
               "name": "Paciente 3-0"
             },
             "relationships": {
@@ -474,8 +474,8 @@
             "type": "event",
             "id": "ev-bk3-1",
             "attributes": {
-              "start": "2028-04-11T11:00:00-03:00",
-              "end": "2028-04-11T11:30:00-03:00",
+              "start": "@DIA+211@T11:00:00-03:00",
+              "end": "@DIA+211@T11:30:00-03:00",
               "name": "Paciente 3-1"
             },
             "relationships": {
@@ -505,8 +505,8 @@
             "type": "event",
             "id": "ev-bk3-2",
             "attributes": {
-              "start": "2028-04-12T12:00:00-03:00",
-              "end": "2028-04-12T12:30:00-03:00",
+              "start": "@DIA+212@T12:00:00-03:00",
+              "end": "@DIA+212@T12:30:00-03:00",
               "name": "Paciente 3-2"
             },
             "relationships": {
@@ -547,8 +547,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -571,8 +571,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -595,8 +595,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -620,8 +620,8 @@
             "type": "event",
             "id": "ev-bk4-0",
             "attributes": {
-              "start": "2028-05-10T10:00:00-03:00",
-              "end": "2028-05-10T10:30:00-03:00",
+              "start": "@DIA+240@T10:00:00-03:00",
+              "end": "@DIA+240@T10:30:00-03:00",
               "name": "Paciente 4-0"
             },
             "relationships": {
@@ -651,8 +651,8 @@
             "type": "event",
             "id": "ev-bk4-1",
             "attributes": {
-              "start": "2028-05-11T11:00:00-03:00",
-              "end": "2028-05-11T11:30:00-03:00",
+              "start": "@DIA+241@T11:00:00-03:00",
+              "end": "@DIA+241@T11:30:00-03:00",
               "name": "Paciente 4-1"
             },
             "relationships": {
@@ -682,8 +682,8 @@
             "type": "event",
             "id": "ev-bk4-2",
             "attributes": {
-              "start": "2028-05-12T12:00:00-03:00",
-              "end": "2028-05-12T12:30:00-03:00",
+              "start": "@DIA+242@T12:00:00-03:00",
+              "end": "@DIA+242@T12:30:00-03:00",
               "name": "Paciente 4-2"
             },
             "relationships": {
@@ -724,8 +724,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -748,8 +748,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -772,8 +772,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -797,8 +797,8 @@
             "type": "event",
             "id": "ev-bk5-0",
             "attributes": {
-              "start": "2028-06-10T10:00:00-03:00",
-              "end": "2028-06-10T10:30:00-03:00",
+              "start": "@DIA+271@T10:00:00-03:00",
+              "end": "@DIA+271@T10:30:00-03:00",
               "name": "Paciente 5-0"
             },
             "relationships": {
@@ -828,8 +828,8 @@
             "type": "event",
             "id": "ev-bk5-1",
             "attributes": {
-              "start": "2028-06-11T11:00:00-03:00",
-              "end": "2028-06-11T11:30:00-03:00",
+              "start": "@DIA+272@T11:00:00-03:00",
+              "end": "@DIA+272@T11:30:00-03:00",
               "name": "Paciente 5-1"
             },
             "relationships": {
@@ -859,8 +859,8 @@
             "type": "event",
             "id": "ev-bk5-2",
             "attributes": {
-              "start": "2028-06-12T12:00:00-03:00",
-              "end": "2028-06-12T12:30:00-03:00",
+              "start": "@DIA+273@T12:00:00-03:00",
+              "end": "@DIA+273@T12:30:00-03:00",
               "name": "Paciente 5-2"
             },
             "relationships": {
@@ -901,8 +901,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -925,8 +925,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -949,8 +949,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -974,8 +974,8 @@
             "type": "event",
             "id": "ev-bk6-0",
             "attributes": {
-              "start": "2028-07-10T10:00:00-03:00",
-              "end": "2028-07-10T10:30:00-03:00",
+              "start": "@DIA+301@T10:00:00-03:00",
+              "end": "@DIA+301@T10:30:00-03:00",
               "name": "Paciente 6-0"
             },
             "relationships": {
@@ -1005,8 +1005,8 @@
             "type": "event",
             "id": "ev-bk6-1",
             "attributes": {
-              "start": "2028-07-11T11:00:00-03:00",
-              "end": "2028-07-11T11:30:00-03:00",
+              "start": "@DIA+302@T11:00:00-03:00",
+              "end": "@DIA+302@T11:30:00-03:00",
               "name": "Paciente 6-1"
             },
             "relationships": {
@@ -1036,8 +1036,8 @@
             "type": "event",
             "id": "ev-bk6-2",
             "attributes": {
-              "start": "2028-07-12T12:00:00-03:00",
-              "end": "2028-07-12T12:30:00-03:00",
+              "start": "@DIA+303@T12:00:00-03:00",
+              "end": "@DIA+303@T12:30:00-03:00",
               "name": "Paciente 6-2"
             },
             "relationships": {
@@ -1078,8 +1078,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -1102,8 +1102,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -1126,8 +1126,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -1151,8 +1151,8 @@
             "type": "event",
             "id": "ev-bk7-0",
             "attributes": {
-              "start": "2028-08-10T10:00:00-03:00",
-              "end": "2028-08-10T10:30:00-03:00",
+              "start": "@DIA+332@T10:00:00-03:00",
+              "end": "@DIA+332@T10:30:00-03:00",
               "name": "Paciente 7-0"
             },
             "relationships": {
@@ -1182,8 +1182,8 @@
             "type": "event",
             "id": "ev-bk7-1",
             "attributes": {
-              "start": "2028-08-11T11:00:00-03:00",
-              "end": "2028-08-11T11:30:00-03:00",
+              "start": "@DIA+333@T11:00:00-03:00",
+              "end": "@DIA+333@T11:30:00-03:00",
               "name": "Paciente 7-1"
             },
             "relationships": {
@@ -1213,8 +1213,8 @@
             "type": "event",
             "id": "ev-bk7-2",
             "attributes": {
-              "start": "2028-08-12T12:00:00-03:00",
-              "end": "2028-08-12T12:30:00-03:00",
+              "start": "@DIA+334@T12:00:00-03:00",
+              "end": "@DIA+334@T12:30:00-03:00",
               "name": "Paciente 7-2"
             },
             "relationships": {
@@ -1255,8 +1255,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -1279,8 +1279,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -1303,8 +1303,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -1328,8 +1328,8 @@
             "type": "event",
             "id": "ev-bk8-0",
             "attributes": {
-              "start": "2028-09-10T10:00:00-03:00",
-              "end": "2028-09-10T10:30:00-03:00",
+              "start": "@DIA+363@T10:00:00-03:00",
+              "end": "@DIA+363@T10:30:00-03:00",
               "name": "Paciente 8-0"
             },
             "relationships": {
@@ -1359,8 +1359,8 @@
             "type": "event",
             "id": "ev-bk8-1",
             "attributes": {
-              "start": "2028-09-11T11:00:00-03:00",
-              "end": "2028-09-11T11:30:00-03:00",
+              "start": "@DIA+364@T11:00:00-03:00",
+              "end": "@DIA+364@T11:30:00-03:00",
               "name": "Paciente 8-1"
             },
             "relationships": {
@@ -1390,8 +1390,8 @@
             "type": "event",
             "id": "ev-bk8-2",
             "attributes": {
-              "start": "2028-09-12T12:00:00-03:00",
-              "end": "2028-09-12T12:30:00-03:00",
+              "start": "@DIA+365@T12:00:00-03:00",
+              "end": "@DIA+365@T12:30:00-03:00",
               "name": "Paciente 8-2"
             },
             "relationships": {
@@ -1432,8 +1432,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -1456,8 +1456,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -1480,8 +1480,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -1505,8 +1505,8 @@
             "type": "event",
             "id": "ev-bk9-0",
             "attributes": {
-              "start": "2028-01-10T10:00:00-03:00",
-              "end": "2028-01-10T10:30:00-03:00",
+              "start": "@DIA+119@T10:00:00-03:00",
+              "end": "@DIA+119@T10:30:00-03:00",
               "name": "Paciente 9-0"
             },
             "relationships": {
@@ -1536,8 +1536,8 @@
             "type": "event",
             "id": "ev-bk9-1",
             "attributes": {
-              "start": "2028-01-11T11:00:00-03:00",
-              "end": "2028-01-11T11:30:00-03:00",
+              "start": "@DIA+120@T11:00:00-03:00",
+              "end": "@DIA+120@T11:30:00-03:00",
               "name": "Paciente 9-1"
             },
             "relationships": {
@@ -1567,8 +1567,8 @@
             "type": "event",
             "id": "ev-bk9-2",
             "attributes": {
-              "start": "2028-01-12T12:00:00-03:00",
-              "end": "2028-01-12T12:30:00-03:00",
+              "start": "@DIA+121@T12:00:00-03:00",
+              "end": "@DIA+121@T12:30:00-03:00",
               "name": "Paciente 9-2"
             },
             "relationships": {
@@ -1609,8 +1609,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -1633,8 +1633,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -1657,8 +1657,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -1682,8 +1682,8 @@
             "type": "event",
             "id": "ev-bk10-0",
             "attributes": {
-              "start": "2028-02-10T10:00:00-03:00",
-              "end": "2028-02-10T10:30:00-03:00",
+              "start": "@DIA+150@T10:00:00-03:00",
+              "end": "@DIA+150@T10:30:00-03:00",
               "name": "Paciente 10-0"
             },
             "relationships": {
@@ -1713,8 +1713,8 @@
             "type": "event",
             "id": "ev-bk10-1",
             "attributes": {
-              "start": "2028-02-11T11:00:00-03:00",
-              "end": "2028-02-11T11:30:00-03:00",
+              "start": "@DIA+151@T11:00:00-03:00",
+              "end": "@DIA+151@T11:30:00-03:00",
               "name": "Paciente 10-1"
             },
             "relationships": {
@@ -1744,8 +1744,8 @@
             "type": "event",
             "id": "ev-bk10-2",
             "attributes": {
-              "start": "2028-02-12T12:00:00-03:00",
-              "end": "2028-02-12T12:30:00-03:00",
+              "start": "@DIA+152@T12:00:00-03:00",
+              "end": "@DIA+152@T12:30:00-03:00",
               "name": "Paciente 10-2"
             },
             "relationships": {
@@ -1786,8 +1786,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -1810,8 +1810,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -1834,8 +1834,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -1859,8 +1859,8 @@
             "type": "event",
             "id": "ev-bk11-0",
             "attributes": {
-              "start": "2028-03-10T10:00:00-03:00",
-              "end": "2028-03-10T10:30:00-03:00",
+              "start": "@DIA+179@T10:00:00-03:00",
+              "end": "@DIA+179@T10:30:00-03:00",
               "name": "Paciente 11-0"
             },
             "relationships": {
@@ -1890,8 +1890,8 @@
             "type": "event",
             "id": "ev-bk11-1",
             "attributes": {
-              "start": "2028-03-11T11:00:00-03:00",
-              "end": "2028-03-11T11:30:00-03:00",
+              "start": "@DIA+180@T11:00:00-03:00",
+              "end": "@DIA+180@T11:30:00-03:00",
               "name": "Paciente 11-1"
             },
             "relationships": {
@@ -1921,8 +1921,8 @@
             "type": "event",
             "id": "ev-bk11-2",
             "attributes": {
-              "start": "2028-03-12T12:00:00-03:00",
-              "end": "2028-03-12T12:30:00-03:00",
+              "start": "@DIA+181@T12:00:00-03:00",
+              "end": "@DIA+181@T12:30:00-03:00",
               "name": "Paciente 11-2"
             },
             "relationships": {
@@ -1963,8 +1963,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -1987,8 +1987,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -2011,8 +2011,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -2036,8 +2036,8 @@
             "type": "event",
             "id": "ev-bk12-0",
             "attributes": {
-              "start": "2028-04-10T10:00:00-03:00",
-              "end": "2028-04-10T10:30:00-03:00",
+              "start": "@DIA+210@T10:00:00-03:00",
+              "end": "@DIA+210@T10:30:00-03:00",
               "name": "Paciente 12-0"
             },
             "relationships": {
@@ -2067,8 +2067,8 @@
             "type": "event",
             "id": "ev-bk12-1",
             "attributes": {
-              "start": "2028-04-11T11:00:00-03:00",
-              "end": "2028-04-11T11:30:00-03:00",
+              "start": "@DIA+211@T11:00:00-03:00",
+              "end": "@DIA+211@T11:30:00-03:00",
               "name": "Paciente 12-1"
             },
             "relationships": {
@@ -2098,8 +2098,8 @@
             "type": "event",
             "id": "ev-bk12-2",
             "attributes": {
-              "start": "2028-04-12T12:00:00-03:00",
-              "end": "2028-04-12T12:30:00-03:00",
+              "start": "@DIA+212@T12:00:00-03:00",
+              "end": "@DIA+212@T12:30:00-03:00",
               "name": "Paciente 12-2"
             },
             "relationships": {
@@ -2140,8 +2140,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -2164,8 +2164,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -2188,8 +2188,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -2213,8 +2213,8 @@
             "type": "event",
             "id": "ev-bk13-0",
             "attributes": {
-              "start": "2028-05-10T10:00:00-03:00",
-              "end": "2028-05-10T10:30:00-03:00",
+              "start": "@DIA+240@T10:00:00-03:00",
+              "end": "@DIA+240@T10:30:00-03:00",
               "name": "Paciente 13-0"
             },
             "relationships": {
@@ -2244,8 +2244,8 @@
             "type": "event",
             "id": "ev-bk13-1",
             "attributes": {
-              "start": "2028-05-11T11:00:00-03:00",
-              "end": "2028-05-11T11:30:00-03:00",
+              "start": "@DIA+241@T11:00:00-03:00",
+              "end": "@DIA+241@T11:30:00-03:00",
               "name": "Paciente 13-1"
             },
             "relationships": {
@@ -2275,8 +2275,8 @@
             "type": "event",
             "id": "ev-bk13-2",
             "attributes": {
-              "start": "2028-05-12T12:00:00-03:00",
-              "end": "2028-05-12T12:30:00-03:00",
+              "start": "@DIA+242@T12:00:00-03:00",
+              "end": "@DIA+242@T12:30:00-03:00",
               "name": "Paciente 13-2"
             },
             "relationships": {
@@ -2317,8 +2317,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -2341,8 +2341,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -2365,8 +2365,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -2390,8 +2390,8 @@
             "type": "event",
             "id": "ev-bk14-0",
             "attributes": {
-              "start": "2028-06-10T10:00:00-03:00",
-              "end": "2028-06-10T10:30:00-03:00",
+              "start": "@DIA+271@T10:00:00-03:00",
+              "end": "@DIA+271@T10:30:00-03:00",
               "name": "Paciente 14-0"
             },
             "relationships": {
@@ -2421,8 +2421,8 @@
             "type": "event",
             "id": "ev-bk14-1",
             "attributes": {
-              "start": "2028-06-11T11:00:00-03:00",
-              "end": "2028-06-11T11:30:00-03:00",
+              "start": "@DIA+272@T11:00:00-03:00",
+              "end": "@DIA+272@T11:30:00-03:00",
               "name": "Paciente 14-1"
             },
             "relationships": {
@@ -2452,8 +2452,8 @@
             "type": "event",
             "id": "ev-bk14-2",
             "attributes": {
-              "start": "2028-06-12T12:00:00-03:00",
-              "end": "2028-06-12T12:30:00-03:00",
+              "start": "@DIA+273@T12:00:00-03:00",
+              "end": "@DIA+273@T12:30:00-03:00",
               "name": "Paciente 14-2"
             },
             "relationships": {
@@ -2494,8 +2494,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -2518,8 +2518,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -2542,8 +2542,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -2567,8 +2567,8 @@
             "type": "event",
             "id": "ev-bk15-0",
             "attributes": {
-              "start": "2028-07-10T10:00:00-03:00",
-              "end": "2028-07-10T10:30:00-03:00",
+              "start": "@DIA+301@T10:00:00-03:00",
+              "end": "@DIA+301@T10:30:00-03:00",
               "name": "Paciente 15-0"
             },
             "relationships": {
@@ -2598,8 +2598,8 @@
             "type": "event",
             "id": "ev-bk15-1",
             "attributes": {
-              "start": "2028-07-11T11:00:00-03:00",
-              "end": "2028-07-11T11:30:00-03:00",
+              "start": "@DIA+302@T11:00:00-03:00",
+              "end": "@DIA+302@T11:30:00-03:00",
               "name": "Paciente 15-1"
             },
             "relationships": {
@@ -2629,8 +2629,8 @@
             "type": "event",
             "id": "ev-bk15-2",
             "attributes": {
-              "start": "2028-07-12T12:00:00-03:00",
-              "end": "2028-07-12T12:30:00-03:00",
+              "start": "@DIA+303@T12:00:00-03:00",
+              "end": "@DIA+303@T12:30:00-03:00",
               "name": "Paciente 15-2"
             },
             "relationships": {
@@ -2671,8 +2671,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -2695,8 +2695,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -2719,8 +2719,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -2744,8 +2744,8 @@
             "type": "event",
             "id": "ev-bk16-0",
             "attributes": {
-              "start": "2028-08-10T10:00:00-03:00",
-              "end": "2028-08-10T10:30:00-03:00",
+              "start": "@DIA+332@T10:00:00-03:00",
+              "end": "@DIA+332@T10:30:00-03:00",
               "name": "Paciente 16-0"
             },
             "relationships": {
@@ -2775,8 +2775,8 @@
             "type": "event",
             "id": "ev-bk16-1",
             "attributes": {
-              "start": "2028-08-11T11:00:00-03:00",
-              "end": "2028-08-11T11:30:00-03:00",
+              "start": "@DIA+333@T11:00:00-03:00",
+              "end": "@DIA+333@T11:30:00-03:00",
               "name": "Paciente 16-1"
             },
             "relationships": {
@@ -2806,8 +2806,8 @@
             "type": "event",
             "id": "ev-bk16-2",
             "attributes": {
-              "start": "2028-08-12T12:00:00-03:00",
-              "end": "2028-08-12T12:30:00-03:00",
+              "start": "@DIA+334@T12:00:00-03:00",
+              "end": "@DIA+334@T12:30:00-03:00",
               "name": "Paciente 16-2"
             },
             "relationships": {
@@ -2848,8 +2848,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -2872,8 +2872,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -2896,8 +2896,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -2921,8 +2921,8 @@
             "type": "event",
             "id": "ev-bk17-0",
             "attributes": {
-              "start": "2028-09-10T10:00:00-03:00",
-              "end": "2028-09-10T10:30:00-03:00",
+              "start": "@DIA+363@T10:00:00-03:00",
+              "end": "@DIA+363@T10:30:00-03:00",
               "name": "Paciente 17-0"
             },
             "relationships": {
@@ -2952,8 +2952,8 @@
             "type": "event",
             "id": "ev-bk17-1",
             "attributes": {
-              "start": "2028-09-11T11:00:00-03:00",
-              "end": "2028-09-11T11:30:00-03:00",
+              "start": "@DIA+364@T11:00:00-03:00",
+              "end": "@DIA+364@T11:30:00-03:00",
               "name": "Paciente 17-1"
             },
             "relationships": {
@@ -2983,8 +2983,8 @@
             "type": "event",
             "id": "ev-bk17-2",
             "attributes": {
-              "start": "2028-09-12T12:00:00-03:00",
-              "end": "2028-09-12T12:30:00-03:00",
+              "start": "@DIA+365@T12:00:00-03:00",
+              "end": "@DIA+365@T12:30:00-03:00",
               "name": "Paciente 17-2"
             },
             "relationships": {
@@ -3025,8 +3025,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -3049,8 +3049,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -3073,8 +3073,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -3098,8 +3098,8 @@
             "type": "event",
             "id": "ev-bk18-0",
             "attributes": {
-              "start": "2028-01-10T10:00:00-03:00",
-              "end": "2028-01-10T10:30:00-03:00",
+              "start": "@DIA+119@T10:00:00-03:00",
+              "end": "@DIA+119@T10:30:00-03:00",
               "name": "Paciente 18-0"
             },
             "relationships": {
@@ -3129,8 +3129,8 @@
             "type": "event",
             "id": "ev-bk18-1",
             "attributes": {
-              "start": "2028-01-11T11:00:00-03:00",
-              "end": "2028-01-11T11:30:00-03:00",
+              "start": "@DIA+120@T11:00:00-03:00",
+              "end": "@DIA+120@T11:30:00-03:00",
               "name": "Paciente 18-1"
             },
             "relationships": {
@@ -3160,8 +3160,8 @@
             "type": "event",
             "id": "ev-bk18-2",
             "attributes": {
-              "start": "2028-01-12T12:00:00-03:00",
-              "end": "2028-01-12T12:30:00-03:00",
+              "start": "@DIA+121@T12:00:00-03:00",
+              "end": "@DIA+121@T12:30:00-03:00",
               "name": "Paciente 18-2"
             },
             "relationships": {
@@ -3202,8 +3202,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -3226,8 +3226,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -3250,8 +3250,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -3275,8 +3275,8 @@
             "type": "event",
             "id": "ev-bk19-0",
             "attributes": {
-              "start": "2028-02-10T10:00:00-03:00",
-              "end": "2028-02-10T10:30:00-03:00",
+              "start": "@DIA+150@T10:00:00-03:00",
+              "end": "@DIA+150@T10:30:00-03:00",
               "name": "Paciente 19-0"
             },
             "relationships": {
@@ -3306,8 +3306,8 @@
             "type": "event",
             "id": "ev-bk19-1",
             "attributes": {
-              "start": "2028-02-11T11:00:00-03:00",
-              "end": "2028-02-11T11:30:00-03:00",
+              "start": "@DIA+151@T11:00:00-03:00",
+              "end": "@DIA+151@T11:30:00-03:00",
               "name": "Paciente 19-1"
             },
             "relationships": {
@@ -3337,8 +3337,8 @@
             "type": "event",
             "id": "ev-bk19-2",
             "attributes": {
-              "start": "2028-02-12T12:00:00-03:00",
-              "end": "2028-02-12T12:30:00-03:00",
+              "start": "@DIA+152@T12:00:00-03:00",
+              "end": "@DIA+152@T12:30:00-03:00",
               "name": "Paciente 19-2"
             },
             "relationships": {
@@ -3379,8 +3379,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -3403,8 +3403,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -3427,8 +3427,8 @@
             "type": "booking",
             "attributes": {
               "state": "confirmed",
-              "updatedAt": "2027-09-13T14:00:00Z",
-              "createdAt": "2027-09-13T14:00:00Z",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""
             },
             "relationships": {
@@ -3452,8 +3452,8 @@
             "type": "event",
             "id": "ev-bk20-0",
             "attributes": {
-              "start": "2028-03-10T10:00:00-03:00",
-              "end": "2028-03-10T10:30:00-03:00",
+              "start": "@DIA+179@T10:00:00-03:00",
+              "end": "@DIA+179@T10:30:00-03:00",
               "name": "Paciente 20-0"
             },
             "relationships": {
@@ -3483,8 +3483,8 @@
             "type": "event",
             "id": "ev-bk20-1",
             "attributes": {
-              "start": "2028-03-11T11:00:00-03:00",
-              "end": "2028-03-11T11:30:00-03:00",
+              "start": "@DIA+180@T11:00:00-03:00",
+              "end": "@DIA+180@T11:30:00-03:00",
               "name": "Paciente 20-1"
             },
             "relationships": {
@@ -3514,8 +3514,8 @@
             "type": "event",
             "id": "ev-bk20-2",
             "attributes": {
-              "start": "2028-03-12T12:00:00-03:00",
-              "end": "2028-03-12T12:30:00-03:00",
+              "start": "@DIA+181@T12:00:00-03:00",
+              "end": "@DIA+181@T12:30:00-03:00",
               "name": "Paciente 20-2"
             },
             "relationships": {
@@ -3555,6 +3555,6 @@
     "\"completa\":false"
   ],
   "_ambiente": {
-    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
   }
 }

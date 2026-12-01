@@ -8,8 +8,8 @@
   "mostrar_corpo_http": true,
   "ia": {
     "servico_id": "s30",
-    "data_inicio": "2027-09-14",
-    "data_fim": "2027-09-14"
+    "data_inicio": "@DIA+1@",
+    "data_fim": "@DIA+1@"
   },
   "fixos": {
     "Ler cadastro": [
@@ -51,6 +51,6 @@
     "\"servico_id\":\"s30\""
   ],
   "_ambiente": {
-    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
   }
 }

@@ -6,8 +6,8 @@
   ],
   "ate": "horarios_livres",
   "ia": {
-    "data_inicio": "2027-09-14",
-    "data_fim": "2027-09-14"
+    "data_inicio": "@DIA+1@",
+    "data_fim": "@DIA+1@"
   },
   "fixos": {
     "Ler cadastro": [
@@ -47,6 +47,6 @@
     "\"n\":\"2\""
   ],
   "_ambiente": {
-    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
   }
 }

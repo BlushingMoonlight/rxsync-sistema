@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 12 chamado pelo 24 (R-08): o Reservio recusou o token: a integração pausa, a consulta fica na RXSync como pendência \"lancar\", o painel avisa para conectar de novo e o Telegram é avisado. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, criado_em) VALUES (9905, 'rsv-cli', 'Pedro Alves', '5548966665555', 'Retorno presencial', '2027-09-14T14:20:00Z', '2027-09-14T14:50:00Z', 'confirmado', 'manual', now())\")",
+  "_sobre": "Workflow 12 chamado pelo 24 (R-08): o Reservio recusou o token: a integração pausa, a consulta fica na RXSync como pendência \"lancar\", o painel avisa para conectar de novo e o Telegram é avisado. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, criado_em) VALUES (9905, 'rsv-cli', 'Pedro Alves', '5548966665555', 'Retorno presencial', '@DIA+1@T14:20:00Z', '@DIA+1@T14:50:00Z', 'confirmado', 'manual', now())\")",
   "inicio": "Quando chamado pelo 24",
   "itens": [
     {
@@ -12,7 +12,7 @@
     }
   ],
   "http": {
-    "GET /v2/businesses/b1/availability/booking-slots?filter[from]=2027-09-14T00%3A00%3A00Z&filter[to]=2027-09-15T23%3A59%3A59Z&filter[serviceId]=s45&filter[resourceId]=r1": {
+    "GET /v2/businesses/b1/availability/booking-slots?filter[from]=@DIA+1@T00%3A00%3A00Z&filter[to]=@DIA+2@T23%3A59%3A59Z&filter[serviceId]=s45&filter[resourceId]=r1": {
       "statusCode": 401,
       "body": {}
     }
@@ -26,6 +26,6 @@
     "o Reservio recusou o token"
   ],
   "_ambiente": {
-    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
   }
 }

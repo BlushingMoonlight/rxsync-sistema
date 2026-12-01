@@ -6,7 +6,7 @@
 -- presencial, 40 min), s45 (retorno presencial, 45 min) e s55 (convênio CarePlus, 55 min). A grade da RXSync é de 30 em 30
 -- minutos, de propósito: os horários livres do Reservio (9h10, 9h40...) não caem nela. 'rsv-sem' é uma clínica sem o
 -- Reservio, e 'RX-TESTE-INTERNA' a clínica de teste interna. As sessões do painel: 'ab' x 32 (rsv-cli), 'cd' x 32
--- (rsv-sem), 'ef' x 32 (RX-TESTE-INTERNA). Os horários dos cenários são em setembro de 2027 (terça, 14/09).
+-- (rsv-sem), 'ef' x 32 (RX-TESTE-INTERNA). Os horários dos cenários são na semana da âncora (@DIA+0@, uma segunda sem feriado na semana; ver rodar_cenarios.mjs): a terça é @DIA+1@.
 SELECT rx_clinica_apagar(c) FROM unnest(ARRAY['rsv-cli', 'rsv-sem', 'RX-TESTE-INTERNA']) c;
 DELETE FROM cadastro WHERE cliente_id IN ('rsv-cli', 'rsv-sem', 'RX-TESTE-INTERNA');
 INSERT INTO cadastro (cliente_id, plano, ativo, token_autoedicao, nome_exibicao, fuso_horario, func_reservio, func_agendamento, whatsapp_alerta, instancia_evolution, interna) VALUES
@@ -27,12 +27,12 @@ INSERT INTO painel_usuarios (cliente_id, email, senha_hash) VALUES ('rsv-cli', '
 INSERT INTO painel_sessoes (token_hash, usuario_id, cliente_id, expira_em)
   SELECT rx_central_sha(repeat(CASE cliente_id WHEN 'rsv-cli' THEN 'ab' WHEN 'rsv-sem' THEN 'cd' ELSE 'ef' END, 32)), id, cliente_id, now() + interval '8 hours'
   FROM painel_usuarios WHERE cliente_id IN ('rsv-cli', 'rsv-sem', 'RX-TESTE-INTERNA');
--- Consultas de rsv-cli: 9901 já está no Reservio (reserva bk-old, Dra. Ana, 14/09 9h às 9h40, do WhatsApp 48988887777);
--- 9902 é um bloqueio da Dra. Ana que o Reservio não sabe (14/09 10h às 11h).
+-- Consultas de rsv-cli: 9901 já está no Reservio (reserva bk-old, Dra. Ana, terça 9h às 9h40, do WhatsApp 48988887777);
+-- 9902 é um bloqueio da Dra. Ana que o Reservio não sabe (terça 10h às 11h).
 INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, conversa_id, conta_id, criado_em,
                           externo_plataforma, externo_id, externo_servico_id, externo_recurso_id, externo_recurso_nome, externo_inicio, externo_fim) VALUES
-  (9901, 'rsv-cli', 'Carla Souza', '5548988887777', 'Primeira consulta presencial', '2027-09-14T12:00:00Z', '2027-09-14T12:40:00Z', 'confirmado', 'ia', 9801, 1, now() - interval '1 hour',
-   'reservio', 'bk-old', 's40', 'r1', 'Dra. Ana Lima', '2027-09-14T12:00:00Z', '2027-09-14T12:40:00Z'),
-  (9902, 'rsv-cli', 'Bloqueio', '', 'BLOQUEIO', '2027-09-14T13:00:00Z', '2027-09-14T14:00:00Z', 'confirmado', 'manual', NULL, NULL, now() - interval '1 hour',
+  (9901, 'rsv-cli', 'Carla Souza', '5548988887777', 'Primeira consulta presencial', '@DIA+1@T12:00:00Z', '@DIA+1@T12:40:00Z', 'confirmado', 'ia', 9801, 1, now() - interval '1 hour',
+   'reservio', 'bk-old', 's40', 'r1', 'Dra. Ana Lima', '@DIA+1@T12:00:00Z', '@DIA+1@T12:40:00Z'),
+  (9902, 'rsv-cli', 'Bloqueio', '', 'BLOQUEIO', '@DIA+1@T13:00:00Z', '@DIA+1@T14:00:00Z', 'confirmado', 'manual', NULL, NULL, now() - interval '1 hour',
    NULL, NULL, NULL, 'r1', NULL, NULL, NULL);
 SELECT 1;

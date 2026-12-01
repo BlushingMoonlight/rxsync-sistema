@@ -10,15 +10,15 @@
         "telefone": "+55 48 97777-6666",
         "acao": "horarios",
         "servico_id": "s40",
-        "data_inicio": "2027-09-14",
-        "data_fim": "2027-09-14",
+        "data_inicio": "@DIA+1@",
+        "data_fim": "@DIA+1@",
         "convenio_dito": false
       },
       "headers": {}
     }
   ],
   "http": {
-    "GET /v2/businesses/b1/availability/booking-slots?filter[from]=2027-09-14T00%3A00%3A00Z&filter[to]=2027-09-15T23%3A59%3A59Z&filter[serviceId]=s40": {
+    "GET /v2/businesses/b1/availability/booking-slots?filter[from]=@DIA+1@T00%3A00%3A00Z&filter[to]=@DIA+2@T23%3A59%3A59Z&filter[serviceId]=s40": {
       "statusCode": 200,
       "body": {
         "meta": {
@@ -32,8 +32,8 @@
             "type": "timeSlot",
             "id": "t-r2-09:50",
             "attributes": {
-              "start": "2027-09-14T09:50:00-03:00",
-              "end": "2027-09-14T10:30:00-03:00"
+              "start": "@DIA+1@T09:50:00-03:00",
+              "end": "@DIA+1@T10:30:00-03:00"
             },
             "relationships": {
               "resource": {
@@ -48,8 +48,8 @@
             "type": "timeSlot",
             "id": "t-r1-10:10",
             "attributes": {
-              "start": "2027-09-14T10:10:00-03:00",
-              "end": "2027-09-14T10:50:00-03:00"
+              "start": "@DIA+1@T10:10:00-03:00",
+              "end": "@DIA+1@T10:50:00-03:00"
             },
             "relationships": {
               "resource": {
@@ -64,8 +64,8 @@
             "type": "timeSlot",
             "id": "t-r1-11:05",
             "attributes": {
-              "start": "2027-09-14T11:05:00-03:00",
-              "end": "2027-09-14T11:45:00-03:00"
+              "start": "@DIA+1@T11:05:00-03:00",
+              "end": "@DIA+1@T11:45:00-03:00"
             },
             "relationships": {
               "resource": {
@@ -85,12 +85,12 @@
     "\"duracao_min\":40",
     "Dr. Bruno Melo",
     "\"ok\":true",
-    "2027-09-14T09:50:00-03:00"
+    "@DIA+1@T09:50:00-03:00"
   ],
   "_nao_espera": [
-    "2027-09-14T10:10:00-03:00"
+    "@DIA+1@T10:10:00-03:00"
   ],
   "_ambiente": {
-    "SIMULAR_AGORA": "2027-09-13T12:00:00-03:00"
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
   }
 }

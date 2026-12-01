@@ -10,8 +10,8 @@
           "nome_paciente": "Paula Essencial",
           "telefone_paciente": "(11) 97777-1001",
           "servico": "Consulta",
-          "inicio": "2027-03-02T10:00:00-03:00",
-          "fim": "2027-03-02T10:30:00-03:00",
+          "inicio": "@DIA+1@T10:00:00-03:00",
+          "fim": "@DIA+1@T10:30:00-03:00",
           "observacoes": "",
           "forcar": true,
           "enviar_link": true
@@ -33,8 +33,8 @@
             "nome_paciente": "Paula Essencial",
             "telefone_paciente": "(11) 97777-1001",
             "servico": "Consulta",
-            "inicio": "2027-03-02T10:00:00-03:00",
-            "fim": "2027-03-02T10:30:00-03:00",
+            "inicio": "@DIA+1@T10:00:00-03:00",
+            "fim": "@DIA+1@T10:30:00-03:00",
             "observacoes": "",
             "forcar": true,
             "enviar_link": true
@@ -69,5 +69,5 @@
     "Enviar link (equipe)",
     "Buscar conversas do contato (equipe)"
   ],
-  "_depois_sql": "SELECT pagamento_link_reservado_em IS NULL AS solta, pagamento_link_enviado_em IS NULL AS sem_envio FROM agendamentos WHERE cliente_id = 'pag-ess' AND inicio = '2027-03-02T10:00:00-03:00'"
+  "_depois_sql": "SELECT pagamento_link_reservado_em IS NULL AS solta, pagamento_link_enviado_em IS NULL AS sem_envio FROM agendamentos WHERE cliente_id = 'pag-ess' AND inicio = '@DIA+1@T10:00:00-03:00'"
 }
