@@ -389,7 +389,7 @@ saíram dela.
    sem rua nem número (risco aceito).
 4. ~~**A página inicial é só de saúde, e a abordagem a outros negócios não**~~ (#149): saiu com a prospecção (DEC-224).
 5. ~~**Formulário da AVX (DEC-128): dados no aviso.**~~ Saiu do RXSync (DEC-229): o formulário da AVX fala com o n8n dela.
-   Os avisos dela que ficaram na Central › Avisos saem num PR à parte (apaga dado; com o ok do Jean).
+   Os avisos dela que ficaram na Central › Avisos e o assunto AVX saíram no `sql/114` (DEC-229), sem exportar.
 6. **O chat abre numa aba nova na contratação, no onboarding e na conexão do WhatsApp** (`rxsync` #79, DEC-152). Quem
    está no meio de um desses passos vai para a página inicial para conversar; o que já foi digitado fica na aba de
    origem. Nas três páginas, a regra de segurança não deixa o widget do Chatwoot carregar ali.
@@ -416,7 +416,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-068](../decisoes.md#dec-068) · Central redesenhada: seções, navegação, sistema de design "Âncora" e CSP
 - [DEC-125](../decisoes.md#dec-125) · Demonstração por link (substituída pela DEC-214)
 - [DEC-128](../decisoes.md#dec-128) · Formulário do site da AVX pelo workflow 41: só no aviso interno (categoria avx), com os dados, fora do banco (na Central › Avisos desde a DEC-184)
-- [DEC-229](../decisoes.md#dec-229) · O formulário da AVX saiu do RXSync: nada no 41 nem no 02 (ADR 0011)
+- [DEC-229](../decisoes.md#dec-229) · O formulário da AVX saiu do RXSync: nada no 41 nem no 02; os avisos dela e o assunto AVX saíram da Central no `sql/114` (ADR 0011)
 - [DEC-091](../decisoes.md#dec-091) · Link de pagamento fixo, marcação de "paga" e filtro de não pagas
 - [DEC-092](../decisoes.md#dec-092) · Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31
 - [DEC-093](../decisoes.md#dec-093) · Importação da agenda por planilha, no molde da DEC-040

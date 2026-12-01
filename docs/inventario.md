@@ -141,6 +141,8 @@ e com os Termos v6 (cláusula 6.2 e Anexo II, item 9).
 | Execuções do n8n | — | no próprio n8n | — | `EXECUTIONS_DATA_PRUNE=true` e `EXECUTIONS_DATA_MAX_AGE=168` (7 dias) no Dokploy, conferido em 22/10 (J-39, #98) |
 | Site | GitHub Pages, `rxsync.com.br` | GitHub (exterior) | sim | Jean |
 
+A Fase 4 (ADR 0011 e 0012) muda esta tabela pelo plano `docs/planos/2026-12-01-fase4.md`: o n8n no modelo "n8n with Postgres" (o banco `rxsync` no Postgres do modelo), o Chatwoot e a Evolution em endereços automáticos (`sslip.io`) e, no fim, sem o Postgres dedicado e sem o Adminer. Até a execução do plano, vale a tabela acima.
+
 **TLS (T-6, SSL Labs, 27/10/2026):** `app.rxsync.com.br`, `api.rxsync.com.br` e o endereço do n8n com nota A, só TLS 1.2
 e 1.3 (sem 1.0 nem 1.1), certificados da Let's Encrypt que renovam sozinhos; HSTS desligado nos três (não é promessa).
 Prova do Anexo II, item 7 (DEC-169).
