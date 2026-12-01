@@ -1,6 +1,6 @@
 -- Dados de teste dos cenários do Reservio com os serviços do Reservio (DEC-173, sql/078): 12_rsv_*.json, 10_rsv_*.json e
 -- 24_rsv_*.json. SÓ PARA O BANCO LOCAL do scripts/simular_workflow.mjs, nunca para produção (os cenários e o simulador só
--- aceitam banco local). Uso: node scripts/simular_workflow.mjs --preparar   e depois   psql -f scripts/cenarios/12_reservio_dados.sql
+-- aceitam banco local). Uso: pelo scripts/rodar_cenarios.mjs, que troca os marcadores @DIA…@ pelas datas (com psql -f direto, as datas não existem)
 -- Pode rodar de novo. A clínica 'rsv-cli' tem o Reservio ligado ao negócio 'b1', com dois profissionais (r1 = Dra. Ana Lima,
 -- r2 = Dr. Bruno Melo) e quatro serviços marcados para a assistente: s30 (online, 30 min), s40 (primeira consulta
 -- presencial, 40 min), s45 (retorno presencial, 45 min) e s55 (convênio CarePlus, 55 min). A grade da RXSync é de 30 em 30

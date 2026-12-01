@@ -13,7 +13,8 @@
 // fica o mesmo de sempre e nenhum feriado muda os horários livres.
 //   @DIA+N@ ou @DIA-N@: a âncora mais (ou menos) N dias, em AAAA-MM-DD;   @DM+N@: o mesmo dia em DD/MM;
 //   @DMA+N@: o mesmo dia em DD/MM/AAAA;   "@EPOCH-N@": agora menos N dias, em segundos Unix, como número (as aspas saem;
-//   o last_activity_at do Chatwoot).
+//   o last_activity_at do Chatwoot). Marcador escrito errado (sem o @ do fim, por exemplo) é falha. Nunca ponha marcador num
+//   .sql que um *_teste.sql inclua (esses rodam no psql puro, sem a troca).
 // Cenário sem "_espera" é falha: ele rodaria sem conferir nada e passaria sempre (só "_nao_espera" também passaria
 // com o workflow parado no primeiro nó). Nunca roda fora de um banco local.
 // Uso: node scripts/rodar_cenarios.mjs --modelo            (recria o banco-modelo a partir dos SQL)
@@ -43,20 +44,24 @@ const ancora = await (async () => {
     return (await db.query(`SELECT to_char(s, 'YYYY-MM-DD') AS d FROM generate_series(
         (now() AT TIME ZONE 'America/Sao_Paulo')::date + 14, (now() AT TIME ZONE 'America/Sao_Paulo')::date + 400, interval '1 day') s
       WHERE extract(isodow FROM s) = 1 AND NOT EXISTS (SELECT 1 FROM generate_series(0, 6) k WHERE feriado_nome('', (s + k * interval '1 day')::date) IS NOT NULL)
-      ORDER BY s LIMIT 1`)).rows[0].d;
+      ORDER BY s LIMIT 1`)).rows[0]?.d;
   } finally { await db.end(); }
 })();
+if (!ancora) { console.log('Nenhuma semana sem feriado nacional nos próximos 400 dias: a âncora das datas relativas não existe.'); process.exit(1); }
 const dia = n => { const d = new Date(ancora + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const datas = t => t
   .replace(/@DIA([+-]\d+)@/g, (_, n) => dia(+n))
   .replace(/@DM([+-]\d+)@/g, (_, n) => dia(+n).slice(8, 10) + '/' + dia(+n).slice(5, 7))
   .replace(/@DMA([+-]\d+)@/g, (_, n) => { const x = dia(+n); return x.slice(8, 10) + '/' + x.slice(5, 7) + '/' + x.slice(0, 4); })
-  .replace(/"?@EPOCH([+-]\d+)@"?/g, (_, n) => String(Math.floor(Date.now() / 1000) + Number(n) * 86400));
+  .replace(/"@EPOCH([+-]\d+)@"/g, (_, n) => String(Math.floor(Date.now() / 1000) + Number(n) * 86400));
 const resolvidos = fs.mkdtempSync(path.join(os.tmpdir(), 'rx-cenarios-'));
+process.on('exit', () => fs.rmSync(resolvidos, { recursive: true, force: true }));
+const sobrouMarcador = t => (t.match(/@(DIA|DMA|DM|EPOCH)[+-]\d*@?/) || [])[0];
 const arquivos = fs.readdirSync('scripts/cenarios').filter(f => f.endsWith('.json') && f.startsWith(filtro)).sort();
 let falhas = 0, conferidos = 0;
 for (const f of arquivos) {
   const texto = datas(fs.readFileSync(path.join('scripts/cenarios', f), 'utf8'));
+  if (sobrouMarcador(texto)) { falhas++; console.log(`✗ ${f}\n    marcador de data escrito errado: ${sobrouMarcador(texto)}`); continue; }
   const c = JSON.parse(texto);
   const arquivoCenario = path.join(resolvidos, f); fs.writeFileSync(arquivoCenario, texto);
   const sobre = String(c._sobre || '');
@@ -83,7 +88,7 @@ for (const f of arquivos) {
   await recriar(TESTE, MODELO);
   const db = await conectar(TESTE);
   try {
-    for (const f of preparo.f) await db.query(datas(fs.readFileSync(f, 'utf8')));
+    for (const f of preparo.f) { const sql = datas(fs.readFileSync(f, 'utf8')); if (sobrouMarcador(sql)) throw new Error(`${f}: marcador de data escrito errado: ${sobrouMarcador(sql)}`); await db.query(sql); }
     for (const c of preparo.c) await db.query(c);
     // "_sessao": a sessão do dono (SESSAO_TESTE), para os cenários do painel (DEC-212). Uma clínica por sessão: a segunda
     // clínica da lista ganha a sessão seguinte (o último dígito muda).
@@ -117,6 +122,6 @@ for (const f of arquivos) {
     else console.log(`✓ ${f}`);
   }
 }
-await admin.query(`DROP DATABASE IF EXISTS ${TESTE} WITH (FORCE)`); await admin.end(); fs.rmSync(resolvidos, { recursive: true, force: true });
+await admin.query(`DROP DATABASE IF EXISTS ${TESTE} WITH (FORCE)`); await admin.end();
 console.log(`${arquivos.length} cenário(s); ${conferidos} com resultado esperado; ${falhas ? falhas + ' falha(s).' : 'nenhuma falha.'}`);
 process.exit(falhas ? 1 : 0);
