@@ -120,7 +120,7 @@ O `rxsync-enterprise-evoluir`, do projeto do Dr. André, foi apagado em 30/11/20
 
 Público, com GitHub Pages (`avxautomacao.com.br`). Site de outra empresa (AVX, automação residencial). Desde
 22/10/2026 (DEC-128, substitui a DEC-010), no mesmo padrão do `rxsync`: CLAUDE.md, README, SECURITY, modelo de PR e
-`scripts/verificar_site.mjs` em todo PR. Desde 01/12/2026, segue o `saas-standards`, do mesmo jeito que a DEC-222
+`scripts/verificar_site.mjs` em todo PR. Desde 30/11/2026, segue o `saas-standards`, do mesmo jeito que a DEC-222
 aplicou no `rxsync`: o bloco v6 na variante pública no topo do `CLAUDE.md`, o `.gitignore` do modelo e o Merge do
 orquestrador, com a CI verde. O formulário de contato chama o workflow 41 (`/formulario-avx`), que avisa na Central ›
 Avisos (assunto AVX, desde o `sql/083`, DEC-184; antes, só no Telegram); o Formspree saiu. Na busca de 14/10/2026, o

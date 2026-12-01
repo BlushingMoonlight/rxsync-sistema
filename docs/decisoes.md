@@ -309,7 +309,7 @@ Onde foi parar cada código usado antes deste registro.
   `main`. Exceções: o commit que muda `.github/backup-agora` (DEC-005) e os commits `[backup]` da Action de cópia.
 - **Por quê:** o Jean trabalha só pelo iPad e confere cada mudança antes de ela ir para o ar.
 - **Descartado:** não registrado.
-- **Situação:** vigente, menos a parte do Merge: desde 01/12/2026 quem dá o Merge é o orquestrador, com a CI verde (substituída em parte por DEC-222).
+- **Situação:** vigente, menos a parte do Merge: desde 30/11/2026 quem dá o Merge é o orquestrador, com a CI verde (substituída em parte por DEC-222).
 - **Origem:** `CLAUDE.md` (PR #1).
 - **Mapa:** —
 
@@ -355,7 +355,7 @@ Onde foi parar cada código usado antes deste registro.
     `sql/005` não mudam.
 - **Por quê:** não registrado. Observação: o `sql/005` já foi aplicado e, pela DEC-015, não é editado.
 - **Descartado:** trocar o nome do CNPJ nos documentos legais.
-- **Situação:** vigente, menos a parte do nome do CNPJ no site e nos documentos novos (Política v20, Termos v8 em diante), substituída pela DEC-175 (31/10/2026), e a parte do Merge, substituída pela DEC-222 (01/12/2026): o Jean continua decidindo, e o Merge é do orquestrador.
+- **Situação:** vigente, menos a parte do nome do CNPJ no site e nos documentos novos (Política v20, Termos v8 em diante), substituída pela DEC-175 (31/10/2026), e a parte do Merge, substituída pela DEC-222 (30/11/2026): o Jean continua decidindo, e o Merge é do orquestrador.
 - **Origem:** #15 ("Dono = Jean… Razão social do CNPJ fica."); PR #37 e rxsync#11 (`CLAUDE.md`); decisão do Jean em
   14/10/2026 (força-tarefa de organização).
 - **Mapa:** —
@@ -5599,7 +5599,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 
 ### DEC-222
 **O repositório adota o `saas-standards`; o Merge passa a ser do orquestrador**
-- **Data:** 01/12/2026.
+- **Data:** 30/11/2026.
 - **Decisão:**
   - o `rxsync-sistema` e o `rxsync` seguem os padrões do repositório `saas-standards`: o bloco v6 fica no topo do
     `CLAUDE.md` de cada um (no `rxsync`, a variante para repositório público, sem detalhes da infraestrutura), e o
