@@ -857,7 +857,9 @@ for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}
     for (const m of t.matchAll(/^DROP FUNCTION\s+(?:IF EXISTS\s+)?(?:public\.)?(\w+)\s*\(([^)]*)\)/gim))
       if (ultimas.has(m[1]) && ultimas.get(m[1]).tipos === tiposDe(m[2], false)) ultimas.delete(m[1]);
   }
-  for (const [nome, u] of ultimas) if (u.corpo.includes('›')) avisar(`sql/${u.x} (${nome}, a versão em vigor)`, u.corpo.split('\n').filter(l => !/^\s*--/.test(l)).join('\n'));
+  // DEC-224: as rx_prosp_* e rx_central_prosp* estão sem uso desde o sql/109 (a Central não as chama mais) e saem no sql/112;
+  // até lá, os caminhos da Prospecção que elas citam não são conferidos.
+  for (const [nome, u] of ultimas) if (!/^rx_(central_)?prosp/.test(nome) && u.corpo.includes('›')) avisar(`sql/${u.x} (${nome}, a versão em vigor)`, u.corpo.split('\n').filter(l => !/^\s*--/.test(l)).join('\n'));
   // Revisão completa (#219, DEC-208): os documentos atuais (o mapa, o registro da LGPD, o README e o CLAUDE.md) também
   // são conferidos. Os históricos (decisões, plano do front, planos e pentes finos) guardam os caminhos da época: cada
   // um leva a marca "caminhos-antigos: começo" no alto e fica de fora.
