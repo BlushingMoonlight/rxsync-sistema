@@ -393,6 +393,13 @@ saíram dela.
 6. **O chat abre numa aba nova na contratação, no onboarding e na conexão do WhatsApp** (`rxsync` #79, DEC-152). Quem
    está no meio de um desses passos vai para a página inicial para conversar; o que já foi digitado fica na aba de
    origem. Nas três páginas, a regra de segurança não deixa o widget do Chatwoot carregar ali.
+7. **O e-mail recebido se perde** (01/12/2026): o 41 cria só "Chegou e-mail de alguém @dominio" em Suporte, e o texto
+   fica no Resend, que ninguém abre todo dia; a primeira clínica de verdade contou que escreveu e não teve resposta. O `contato@`
+   recebe de verdade (o único MX do domínio é o recebimento do Resend), mas o 41 só segue com o `contato@` e o `jean@`;
+   os e-mails da própria Central ao `jean@` (o dos urgentes e o código de entrada) também só se leem no Resend e viram,
+   cada um, um aviso em Suporte; e o webhook de e-mail recebido é um só para a conta do Resend (os outros projetos
+   passam pelo 41, que joga fora). A proposta, com as questões Q-EM-1 a Q-EM-4 para o Jean, está em
+   [`docs/planos/2026-12-01-email-recebido.md`](../planos/2026-12-01-email-recebido.md).
 
 **Auditoria "pente fino" de 19/10/2026** (cruzamentos de 20, 21 e 22/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118):
 o W-07 e o W-08 (#161) e o N-07 (#101, as promessas sem prova na Política) saíram com o `rxsync` #76. O cabeçalho
