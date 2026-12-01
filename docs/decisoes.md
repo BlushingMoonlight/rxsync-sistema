@@ -5862,9 +5862,12 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   - o "Conferir origem" do 00 confere a assinatura RS256 da prova do GitHub (OIDC) pelo **módulo `crypto` do Node**
     (`crypto.verify` com a chave pública do GitHub em JWK), além do `DEPLOY_TOKEN`. O Code node do n8n só libera o
     `require('crypto')` com a variável **`NODE_FUNCTION_ALLOW_BUILTIN=crypto`** no serviço do n8n;
-  - **a variável vai no próprio Compose do n8n** (o `docker-compose.yml` do serviço, em `environment:`), e não na aba
-    Environment do Dokploy, que não chega ao container nesse tipo de serviço: foi por isso que a variável posta em
-    17/10/2026 não funcionou (DEC-108). O passo a passo está no PR e em `docs/mapa/sistema.md`;
+  - **a variável vai no próprio Compose do n8n** (o `docker-compose.yml` do serviço, em `environment:`): no Toada, a
+    aba Environment do Dokploy não chegava ao container num serviço Compose, e é a explicação provável de a variável
+    posta em 17/10/2026 não ter funcionado (DEC-108). Se o serviço for uma Aplicação, vale a aba Environment. O passo a
+    passo, e como saber que funcionou, estão no PR e em `docs/mapa/sistema.md`;
+  - a variável vale para todos os workflows do n8n, mas só o "Conferir origem" do 00 usa o `crypto` (o `verificar.mjs`
+    acusa qualquer outro `require`);
   - **reserva:** sem a variável, o 00 tenta o Web Crypto (`globalThis.crypto.subtle`); sem os dois, não trava a
     publicação: vale só o token, e o aviso interno sai uma vez por dia ("falta o crypto no n8n");
   - o `verificar.mjs` só aceita o `require('crypto')` no "Conferir origem" do 00 (nenhum outro nó usa `require`); o

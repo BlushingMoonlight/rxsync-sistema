@@ -9,7 +9,7 @@ Junto vem o caminho de publicação pelo GitHub Actions, que é o que leva este 
 
 | Nº | Workflow | Dispara | Banco | Chama | Serviços externos |
 |---|---|---|---|---|---|
-| 00 | Sistema - Aplicar SQL (GitHub) | webhook `POST /aplicar-sql` (GitHub Actions) | `config_segredos` (token); chaves públicas do GitHub (`token.actions.githubusercontent.com`, sem credencial; assinatura pelo crypto do Node, DEC-228, ou pelo Web Crypto, DEC-108); `rx_aplicar_sql` → `deploy_sql`; `estado_workflows` (aviso do dia sem Web Crypto) | — | GitHub (quem chama); Central › Avisos (Alertas) a cada pedido recusado, pelo `/notificar` (DEC-106) |
+| 00 | Sistema - Aplicar SQL (GitHub) | webhook `POST /aplicar-sql` (GitHub Actions) | `config_segredos` (token); chaves públicas do GitHub (`token.actions.githubusercontent.com`, sem credencial; assinatura pelo crypto do Node, DEC-228, ou pelo Web Crypto, DEC-108); `rx_aplicar_sql` → `deploy_sql`; `estado_workflows` (aviso do dia sem o crypto no n8n) | — | GitHub (quem chama); Central › Avisos (Alertas) a cada pedido recusado, pelo `/notificar` (DEC-106) |
 | 01 | Sistema - Alerta de erro | falha em qualquer workflow (gatilho de erro do n8n) | `rx_central_falha_gravar` → `central_falhas` (workflow, nó e execução, sem a mensagem) | o 02 (`/notificar`, assunto Falhas), menos quando a falha é do próprio 02 | Resend: "Falha no n8n (no workflow de avisos)" a contato@rxsync.com.br quando a falha é do 02 (DEC-184) |
 | 02 | Sistema - Avisos (o nome mudou em 01/11/2026; o id e os endereços não mudaram) | webhook `POST /notificar` (os workflows) e `POST /notificar-github` (GitHub Actions); de hora em hora, a chave das notificações | lê `config_segredos` (token do GitHub; token errado avisa em Alertas, DEC-106); `rx_central_aviso_gravar` → `central_avisos` (com o texto, 90 dias, DEC-179); as inscrições das notificações (`central_push`, `painel_push`) | — | o serviço de notificações da Apple e dos navegadores (sinal vazio, VAPID, DEC-181); Resend: "Alerta na Central" (só os urgentes, sem o texto) |
 | 03 | Sistema - Limpeza de dados | todo dia às 3h13 (Brasília) | apaga em `respostas_preconsulta`, `agendamentos` (corta o briefing), `api_uso`, `relacionamento_envios`, `avisos_saida`, `avisos_teste_recebidos`, `api_envios` e, pela `rx_central_limpar` e pela `rx_painel_limpar`, nas tabelas da Central e da entrada do painel (desde o `sql/059`, também a equipe removida e os convites vencidos); pela `rx_limpeza_prazos`, `pacientes_exclusoes` (5 anos), `conversas_envios` (12 meses), o `mini_teste` (90 dias, desde o `sql/062`, N-35); o chat do site no Chatwoot (180 dias, nó "Apagar chat do site", `chatwoot_token`); e os contatos do Chatwoot sem conversa que sobraram das clínicas que já saíram (N-33, DEC-149: só a contagem até o Jean ligar a chave `chatwoot_contatos_antigos`). Os outros prazos (`conta_exclusoes`, `central_lembrancas`) estão no [banco](banco.md), seção 10. Etapa que falha avisa em Alertas ("Notificar (limpeza falhou)", DEC-134) | `config_segredos` (`chatwoot_token`) | Chatwoot (só a caixa do site) |
@@ -142,9 +142,15 @@ Só anotações.
    que o Code node só libera com a variável `NODE_FUNCTION_ALLOW_BUILTIN=crypto` **no Compose do n8n** (a aba
    Environment do Dokploy não chega ao container); sem ela, tenta o Web Crypto. Sem os dois, o 00 **não trava**: aceita
    só com o `DEPLOY_TOKEN` (como antes do #142) e Central › Avisos avisa uma vez por dia (marca em `estado_workflows`,
-   `00_aviso`). Para pôr a variável (só o Jean, no Dokploy): abra o serviço do n8n, o editor do Compose, acrescente
-   `- NODE_FUNCTION_ALLOW_BUILTIN=crypto` em `environment:` do serviço `n8n` (com o mesmo recuo das outras linhas; se o
-   Compose tiver um serviço de "task runner", nele também), toque em Save e depois em Deploy.
+   `00_aviso`). Para pôr a variável (só o Jean, no Dokploy), no serviço do n8n:
+   - se ele é um **Compose** (tem o editor do `docker-compose.yml`): em `environment:` do serviço `n8n`, acrescente uma
+     linha no mesmo formato e recuo das outras: `- NODE_FUNCTION_ALLOW_BUILTIN=crypto` (se elas forem `- CHAVE=valor`)
+     ou `NODE_FUNCTION_ALLOW_BUILTIN: crypto` (se forem `CHAVE: valor`); se houver um serviço de "task runner", nele
+     também; toque em Save e depois em Deploy;
+   - se ele é uma **Aplicação** (sem o editor do Compose): a aba Environment, com `NODE_FUNCTION_ALLOW_BUILTIN=crypto`,
+     e Deploy. (Em 17/10/2026 a variável foi posta assim e não chegou aos nós Code: por isso o Compose vem primeiro.)
+   - **Como saber que funcionou:** na próxima publicação, a execução do 00 mostra no "Conferir origem" o
+     `sem_webcrypto: false` e o `ok: true`, e o aviso diário "falta o crypto no n8n" não aparece mais em Central › Avisos.
 
 **Prazo das execuções do n8n no servidor (J-39, #98).** Só o Jean faz, no Dokploy:
    a) Dokploy › o projeto da RXSync › o serviço do **n8n** › aba **Environment**.
