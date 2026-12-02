@@ -89,9 +89,9 @@ redesenho. Os avisos internos ficam na Central (DEC-184), e o e-mail recebido co
 | O projeto do Dr. André e as demonstrações por link saíram | DEC-214 e DEC-221 | nada a desenhar para eles |
 | A prospecção saiu (o rastreio `?ref=` da contratação também) | DEC-224 | a contratação não lê origem de campanha |
 | O formulário da AVX saiu do RXSync | DEC-229 | nada no site do RXSync |
-| O chat do site e o WhatsApp vão para endereços automáticos (Fase 4, trilha 1) | DEC-235 (em PR) | as regras de segurança das páginas mudam; o desenho não |
+| O chat do site e o WhatsApp vão para endereços automáticos (Fase 4, trilha 1) | plano da Fase 4, 6.2 (DEC-235, no PR 3 da Fase 4) | as regras de segurança das páginas mudam; o desenho não |
 | O n8n muda de endereço (Fase 4, trilha 2) | DEC-233 | todas as páginas que chamam o n8n mudam o endereço; o desenho não. **Por isso as pranchetas esperam a Fase 4** |
-| A Política na v27 | DEC-235 (em PR) | a página da Política só muda pelo texto jurídico, não pelo redesenho |
+| A Política na v27 | plano da Fase 4, 6.2 (DEC-235, no PR 3 da Fase 4) | a página da Política só muda pelo texto jurídico, não pelo redesenho |
 
 ## 3. A pesquisa, em uma página
 
@@ -101,9 +101,9 @@ O detalhe, as fontes e as datas estão em [`pesquisa-design.md`](pesquisa-design
   (48 no principal); corpo de 16 px e nada abaixo de 12; a barra embaixo no celular e o trilho no iPad; "o que precisa de
   mim" antes dos números; o molde F com "‹ Voltar" e "Passo N de M"; o preço visível e a chamada única; a linguagem do
   CFM (pesquisa, 5.1).
-- **Mudar ou conferir:** testar a 320 px e no iPad em tela dividida; o foco nunca escondido atrás de barra ou aviso; a
+- **Mudar ou conferir:** testar o site a 320 px (o painel já passa) e o painel no iPad em tela dividida; o foco nunca escondido atrás de barra ou aviso; a
   animação do topo do site parando sozinha; colar o código da entrada; telefone e CPF em qualquer formato; o sumário do
-  contrato no fim da contratação; o "Recusar" dos cookies com o mesmo peso do "Aceitar"; o card do CFM com o que a
+  contrato no fim da contratação; o "Só os necessários" dos cookies com o mesmo peso do "Aceitar"; o card do CFM com o que a
   Resolução nº 2.454/2026 diz de verdade (pesquisa, 5.2).
 - **O mercado faz o contrário da regra do CFM** (resultado em porcentagem, "melhor"): é justamente o que o médico não
   pode endossar, e o que o RXSync não faz.

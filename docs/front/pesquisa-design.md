@@ -36,8 +36,9 @@ Fontes da seção 0: só os arquivos do repositório citados acima (lidos em 02/
 
 ## 1. Concorrentes e referências do mercado
 
-Foram abertas as páginas iniciais de 10 empresas: 6 softwares de gestão de clínica no Brasil, 1 healthtech de
-secretária com IA e 3 ferramentas de atendimento por WhatsApp. O "o que o painel mostra primeiro" só pôde ser visto
+Foram procuradas 10 empresas: 6 softwares de gestão de clínica no Brasil, 1 healthtech de secretária com IA e 3
+ferramentas de atendimento por WhatsApp. Abriram 8: a página da Feegow deu erro nas três tentativas (só fontes de
+terceiros) e o site oficial do Dr. IAgenda não foi achado. O "o que o painel mostra primeiro" só pôde ser visto
 onde a própria página de venda mostra uma imagem ou descreve o painel; nenhum painel foi aberto por dentro (exigiria
 conta).
 
@@ -164,15 +165,15 @@ conta).
 - **Prova:** um depoimento com "aumentamos as vendas em 30%".
 - **Painel:** sem imagem; fala de campanhas e "ROI de cada campanha".
 - **Lição:** ferramentas genéricas falam de **vendas e funil**; a clínica médica não pode anunciar assim (Res. CFM
-  2.336/2023, art. 11, XVI, "mercantilização"). O tom do RXSync, de agenda e tempo da equipe, é o certo para o setor.
+  2.336/2023, art. 11, XVI, autopromoção). O tom do RXSync, de agenda e tempo da equipe, é o certo para o setor.
 
 ### 1.11 O que se repete e o que o RXSync tira disso
 
-| Padrão do mercado | Quantos dos 9 abertos | Para o RXSync |
+| Padrão do mercado | Quantos dos 8 abertos | Para o RXSync |
 | --- | --- | --- |
 | Promessa com número grande de clientes ou pacientes | 7 | Não ter número ainda é aceitável; não inventar. Quando houver, número com origem e data. |
 | "Melhor" ou "número um" no título | 2 (odontologia) | Proibido no RXSync (regra 22). |
-| Preço visível na página inicial | 2 (iClinic, Amigo) | O RXSync já mostra; manter. É diferencial e cumpre o Decreto 7.962. |
+| Preço visível na tabela de planos da página inicial | 2 (iClinic, Amigo; a Clinicorp cita preço só nas perguntas) | O RXSync já mostra; manter. É diferencial e cumpre o Decreto 7.962. |
 | Teste grátis sem cartão | 3 (iClinic, Simples Dental, Kommo) | O RXSync já tem 7 dias sem cartão; manter como a chamada única. |
 | Demonstração com pessoa como chamada principal | 4 | O RXSync deixa como link secundário; manter. |
 | Depoimento de médico com resultado em porcentagem | 3 | Evitar (CFM e regra 22). DEC-167: secretária ou gestora, sobre agenda e tempo, sem resultado. |
@@ -180,8 +181,8 @@ conta).
 | Custo extra escrito perto do preço | 3 (iClinic, Ninsaúde, Amigo) | Manter a Implantação completa escrita junto dos planos. |
 | Passagem para a pessoa da equipe dita na promessa | 2 | Já está na faixa de confiança; subir para a primeira tela é opção. |
 
-O que nenhum dos 9 mostrou: o painel **por dentro no celular** como prova. O RXSync tem a página
-`/painel-da-clinica/` com 8 prints em moldura de celular; isso é raro e vale manter.
+O que nenhum dos 8 mostrou: o painel **por dentro no celular** como prova. O RXSync tem a página
+`/painel-da-clinica/` com 9 prints em moldura de celular; isso é raro e vale manter.
 
 ### Fontes da seção 1
 
@@ -308,7 +309,7 @@ Os critérios que mais pesam no site e no painel do RXSync:
 | 1.4.3 Contraste mínimo | AA | texto com 4,5:1 (3:1 para texto grande) | cumpre: texto 17,7:1, texto 2 7,8:1, marca 9,2:1 (`painel-novo.md`, seção 11) |
 | 1.4.11 Contraste de não texto | AA | bordas de campo, ícones e foco com 3:1 | borda de campo `#848E93` com 3,4:1: cumpre por pouco; a divisória `#E3E7E8` (1,3:1) só pode ser enfeite, nunca a única pista de um campo |
 | 1.4.4 Texto ampliado | AA | 200% sem perder conteúdo | testado (360 px com zoom de 200%) |
-| 1.4.10 Refluxo | AA | sem rolar para o lado a 320 px de largura | o método testa 360 px; **falta 320 px** (o número da WCAG) |
+| 1.4.10 Refluxo | AA | sem rolar para o lado a 320 px de largura | o painel novo já foi medido sem rolagem a 320 px (mapa do painel, seção 14); **no site, falta testar a 320 px** |
 | 2.2.2 Pausar, parar, esconder | A | movimento automático que dura mais de 5 s precisa de pausa | a grade de pontos e a digitação do título do site: conferir se param sozinhas ou se há como pausar |
 | 2.3.3 Animação por interação | AAA | dá para desligar a animação disparada por toque | já: "Reduzir movimento" desliga tudo |
 | 2.4.7 Foco visível | AA | foco sempre visível | anel de 3 px na marca, afastado 2 px |
@@ -437,7 +438,7 @@ Os critérios que mais pesam no site e no painel do RXSync:
   só ao "Aceitar"; o banner tem duas camadas (a escolha rápida e o detalhe). Não consegui ler o PDF do guia: o endereço
   da ANPD que a busca deu é o do processo, e o espelho da Unioeste não abriu nesta sessão.
 - **Como o RXSync está:** o Google Analytics só carrega depois de "Aceitar" e o chat só no toque (DEC-112). Conferir na
-  prancheta: o "Recusar" com o **mesmo peso visual** do "Aceitar" (dois botões iguais, nenhum na cor da marca, ou os
+  prancheta: o "Só os necessários" (o botão de recusar de hoje) com o **mesmo peso visual** do "Aceitar" (dois botões iguais, nenhum na cor da marca, ou os
   dois), e o aviso sem cobrir o campo com foco (WCAG 2.4.11).
 
 ### 4.5 O que isso muda no texto e no desenho do site
@@ -483,14 +484,14 @@ Os critérios que mais pesam no site e no painel do RXSync:
 5. **Barra embaixo no celular, trilho no iPad em pé, lateral no deitado**, igual ao Material 3 e à Central.
 6. **Hoje como "o que precisa de mim" antes dos números**, barras e linhas, nunca pizza (NN/g).
 7. **Molde F com "‹ Voltar", "Passo N de M" e "Confira suas respostas"** (GOV.UK).
-8. **Preço visível no site e teste grátis sem cartão como chamada única.** Só 2 dos 9 concorrentes mostram preço.
+8. **Preço visível no site e teste grátis sem cartão como chamada única.** Só 2 dos 8 concorrentes abertos mostram preço.
 9. **Escuro só pela escolha da pessoa**; "Reduzir movimento" desliga tudo.
 10. **A linguagem do CFM** e a DEC-167 para depoimentos: o mercado faz o contrário (resultado em %, "melhor") e é
     justamente o que o médico não pode endossar.
 
 ### 5.2 O que mudar (ou conferir) no redesenho
 
-1. **Testar a 320 px** (o número da WCAG 1.4.10), além de 360, 390, 820 e 1024.
+1. **Testar o site a 320 px** (o número da WCAG 1.4.10), além de 360, 390, 820 e 1024 (o painel já passa a 320 px).
 2. **Testar o iPad em tela dividida** (cerca de 507 px, deve virar a barra de baixo) e com o teclado aberto.
 3. **Foco não escondido (2.4.11):** conferir botão fixo embaixo, barra de baixo e aviso de cookies sobre o campo focado.
 4. **Movimento automático do topo do site** (digitação e grade de pontos): se durar mais de 5 s, precisa de pausa
@@ -502,7 +503,7 @@ Os critérios que mais pesam no site e no painel do RXSync:
 8. **Endereço físico no rodapé** (Decreto 7.962, art. 2º, II): já decidido. O rodapé mostra a cidade da sede
    ("Florianópolis/SC"), sem rua nem número, como risco aceito pelo Jean (DEC-111; mapa do site, ponto 3). Nada muda
    no redesenho sem uma decisão nova dele.
-9. **Aviso de cookies com "Recusar" do mesmo peso que "Aceitar".**
+9. **Aviso de cookies com o "Só os necessários" do mesmo peso que o "Aceitar".**
 10. **Card do CFM no site:** trocar "Pronta para a Resolução" e "pede que o paciente saiba que não fala com uma pessoa"
     por uma frase que cite o que o texto diz (baixo risco, Anexo II; categoria informada ao usuário, art. 13).
 11. **A calculadora:** a palavra "estimativa" e a origem dos números ao lado do resultado.
