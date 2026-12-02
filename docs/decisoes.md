@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-235**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-236**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -272,6 +272,7 @@ correspondente.
 | [DEC-232](#dec-232) | O resumo da Action "Publicar" diz por qual método o 00 conferiu a prova do GitHub (crypto do Node, Web Crypto ou só o token) | vigente | — |
 | [DEC-233](#dec-233) | Fase 4: as respostas do Jean às Q-F4-1 a Q-F4-16 (a Tudech não vem, o Chatwoot e a Evolution num Postgres dedicado novo, o n8n num endereço novo trocado em tudo, a clínica de teste nova, Métricas do zero, janelas o quanto antes) | vigente | — |
 | [DEC-234](#dec-234) | A Tudech (CLI-903) fica "Suspenso", não passa pelo fim de contrato pelo 31 e não vem para o banco novo; some com o Postgres dedicado (Q-F4-17) | vigente | — |
+| [DEC-235](#dec-235) | Fase 4, trilha 1: o Chatwoot e a Evolution nos endereços automáticos do Dokploy (os 12 workflows, os cenários, o site e os documentos) e a Política v27 (o sslip.io também no chat e no WhatsApp) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -6039,3 +6040,24 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 02/12/2026; #310.
 - **Mapa:** —
+
+### DEC-235
+**Fase 4, trilha 1: o Chatwoot e a Evolution nos endereços automáticos; Política v27**
+- **Data:** 02/12/2026.
+- **Decisão** (aplica a DEC-233 e o item 6 do ADR 0011; plano da Fase 4, seções 3.1, 3.2 e 6.2):
+  - os workflows 03, 05, 10, 11, 12, 13, 14, 23, 24, 25, 28 e 31, os cenários, os documentos vivos e o site (o chat do
+    site, a página de teste do chat e as regras de segurança) passam a chamar o Chatwoot e a Evolution nos endereços
+    automáticos que o Dokploy deu a eles; o `app.rxsync.com.br` e o `api.rxsync.com.br` ficam nos serviços até o fim da
+    Fase 4 (seção 7 do plano), e o "Detectar áudio" do 10 aceita os dois endereços do Chatwoot até o PR 6;
+  - a **Política v27**: a linha do sslip.io, na lista de quem trata dados (seção 6), passa a citar o servidor de
+    automação, o do chat do site e o do WhatsApp. Nada muda no que é coletado nem no lugar dos dados (o mesmo servidor, em
+    São Paulo). A versão e a data mudam no próprio documento (DEC-047);
+  - o PR leva as marcas `PREENCHER-CHATWOOT-NOVO` e `PREENCHER-EVOLUTION-NOVO` até o Jean pedir os domínios no Dokploy; o
+    `scripts/fase4_enderecos.mjs` as troca, e o `verificar.mjs` e o `verificar_site.mjs` não deixam nada com a marca
+    entrar na `main`.
+- **Por quê:** decisão do Jean (DEC-233, ADR 0011).
+- **Descartado:** manter o `app.` e o `api.` (contraria o item 6 do ADR 0011).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** DEC-233; plano da Fase 4.
+- **Mapa:** [site](mapa/site.md), [atendimento](mapa/atendimento.md), [camadas](mapa/camadas.md)

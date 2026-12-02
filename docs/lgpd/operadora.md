@@ -15,7 +15,7 @@ Suboperadores (Anexo II, item 9; o Resend entra no Anexo II da v7, DEC-151) × o
 
 | Suboperador | Para quê | Onde | No código |
 |---|---|---|---|
-| Hostinger | hospedagem da plataforma e dos bancos | Brasil (São Paulo, conferido em 22/10/2026, #105) | n8n, Postgres, Chatwoot (`app.rxsync.com.br`), Evolution (`api.rxsync.com.br`) |
+| Hostinger | hospedagem da plataforma e dos bancos | Brasil (São Paulo, conferido em 22/10/2026, #105) | n8n, Postgres, Chatwoot (`PREENCHER-CHATWOOT-NOVO`), Evolution (`PREENCHER-EVOLUTION-NOVO`), nos endereços automáticos do Dokploy (Fase 4) |
 | OpenAI | respostas, transcrição de áudio, leitura de fotos e PDFs; a IA da Central (sem dado de paciente, DEC-145) | exterior | workflows 10, 13 e 40; 06 |
 | Meta (WhatsApp) | canal de mensagens | exterior | **via Evolution API em modo não oficial (Baileys)**, sem contrato com a Meta (DEC-029, #104) |
 | Resend | e-mails à clínica; o arquivo das conversas no fim do contrato; os e-mails que chegam a contato@ | exterior | **com dado de paciente** em dois casos: o CSV das conversas que o 31 manda ao e-mail do cadastro (O12, DEC-131) e os e-mails recebidos pelo 41, que podem citar pacientes |

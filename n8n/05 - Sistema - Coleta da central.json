@@ -112,7 +112,7 @@
         220
       ],
       "parameters": {
-        "url": "=https://api.rxsync.com.br/instance/connectionState/{{ $json.instancia }}",
+        "url": "=https://PREENCHER-EVOLUTION-NOVO/instance/connectionState/{{ $json.instancia }}",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "options": {

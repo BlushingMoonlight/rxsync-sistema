@@ -83,7 +83,7 @@
     "Notificar (contatos antigos)"
   ],
   "_nao_espera": [
-    "DELETE https://app.rxsync.com.br/api/v1/accounts/1/contacts/"
+    "DELETE https://PREENCHER-CHATWOOT-NOVO/api/v1/accounts/1/contacts/"
   ],
   "_depois_sql": "SELECT COALESCE(valor->>'apagados', '0') AS apagados FROM estado_workflows WHERE workflow = '03_contatos_antigos'",
   "seguir": true,

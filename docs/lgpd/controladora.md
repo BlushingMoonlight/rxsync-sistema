@@ -86,7 +86,7 @@ Fornecedores comuns a várias operações:
 - **Dados:** mensagens e o que a pessoa informar; identificador do navegador para manter a conversa.
 - **Finalidade:** atender dúvidas sobre a RXSync.
 - **Base legal (Política diz):** art. 7º, V.
-- **Onde fica:** Chatwoot (`app.rxsync.com.br`).
+- **Onde fica:** Chatwoot (`PREENCHER-CHATWOOT-NOVO`, Fase 4).
 - **Prazo:** Política: até 180 dias da última mensagem. Código: o 03 apaga as conversas da caixa do site nesse prazo (DEC-134, N-12).
 - **Compartilhamento:** nenhum além da hospedagem.
 - **Fora do Brasil:** não (se o Chatwoot estiver em São Paulo, a conferir).

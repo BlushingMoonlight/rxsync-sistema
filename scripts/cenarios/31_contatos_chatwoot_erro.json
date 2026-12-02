@@ -113,9 +113,9 @@
   "_espera": [
     "Notificar (contatos do Chatwoot)",
     "POST https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
-    "DELETE https://app.rxsync.com.br/api/v1/accounts/1/inboxes/55"
+    "DELETE https://PREENCHER-CHATWOOT-NOVO/api/v1/accounts/1/inboxes/55"
   ],
   "_nao_espera": [
-    "DELETE https://app.rxsync.com.br/api/v1/accounts/1/contacts/"
+    "DELETE https://PREENCHER-CHATWOOT-NOVO/api/v1/accounts/1/contacts/"
   ]
 }

@@ -78,12 +78,12 @@
     }
   },
   "_espera": [
-    "DELETE https://app.rxsync.com.br/api/v1/accounts/1/contacts/201",
+    "DELETE https://PREENCHER-CHATWOOT-NOVO/api/v1/accounts/1/contacts/201",
     "[{\"apagados\":\"1\",\"pagina_apagar\":\"1\"}]"
   ],
   "_nao_espera": [
-    "DELETE https://app.rxsync.com.br/api/v1/accounts/1/contacts/202",
-    "DELETE https://app.rxsync.com.br/api/v1/accounts/1/contacts/203"
+    "DELETE https://PREENCHER-CHATWOOT-NOVO/api/v1/accounts/1/contacts/202",
+    "DELETE https://PREENCHER-CHATWOOT-NOVO/api/v1/accounts/1/contacts/203"
   ],
   "_depois_sql": "SELECT valor->>'apagados' AS apagados, valor->>'pagina_apagar' AS pagina_apagar FROM estado_workflows WHERE workflow = '03_contatos_antigos'",
   "seguir": true

@@ -339,7 +339,7 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "=https://api.rxsync.com.br/message/sendText/{{ $json.instancia }}",
+        "url": "=https://PREENCHER-EVOLUTION-NOVO/message/sendText/{{ $json.instancia }}",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,

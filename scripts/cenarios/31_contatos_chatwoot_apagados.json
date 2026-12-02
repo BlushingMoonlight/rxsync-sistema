@@ -129,7 +129,7 @@
     }
   },
   "_espera": [
-    "DELETE https://app.rxsync.com.br/api/v1/accounts/1/contacts/101",
+    "DELETE https://PREENCHER-CHATWOOT-NOVO/api/v1/accounts/1/contacts/101",
     "\"apagados\":1",
     "\"falhas\":0",
     "\"outra_caixa\":1",
@@ -137,8 +137,8 @@
   ],
   "_nao_espera": [
     "contacts/102\n",
-    "DELETE https://app.rxsync.com.br/api/v1/accounts/1/contacts/102",
-    "DELETE https://app.rxsync.com.br/api/v1/accounts/1/contacts/103",
-    "DELETE https://app.rxsync.com.br/api/v1/accounts/1/contacts/104"
+    "DELETE https://PREENCHER-CHATWOOT-NOVO/api/v1/accounts/1/contacts/102",
+    "DELETE https://PREENCHER-CHATWOOT-NOVO/api/v1/accounts/1/contacts/103",
+    "DELETE https://PREENCHER-CHATWOOT-NOVO/api/v1/accounts/1/contacts/104"
   ]
 }

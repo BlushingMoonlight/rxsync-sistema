@@ -33,4 +33,9 @@ for (const pasta of [raiz('.'), ...(args.pasta ? [raiz(args.pasta)] : [])]) {
     if (t !== antes) { fs.writeFileSync(p, t); total += n; console.log(`${p}: ${n}`); }
   }
   console.log(`${pasta}: ${total} troca(s).`);
+  // No site (rxsync): a Central e o painel são montados de novo e as regras de segurança (CSP) de cada página, com os
+  // resumos dos scripts, são gravadas de novo, porque o endereço está dentro delas.
+  if (total && fs.existsSync(path.join(pasta, 'scripts/csp.mjs')))
+    for (const s of ['painel_montar.mjs', 'central_montar.mjs', 'csp.mjs'])
+      if (fs.existsSync(path.join(pasta, 'scripts', s))) execFileSync('node', ['scripts/' + s], { cwd: pasta, stdio: 'inherit' });
 }

@@ -134,6 +134,6 @@
     "não é de um administrador"
   ],
   "_nao_espera": [
-    "DELETE https://app.rxsync.com.br/api/v1/accounts/1/contacts/"
+    "DELETE https://PREENCHER-CHATWOOT-NOVO/api/v1/accounts/1/contacts/"
   ]
 }
