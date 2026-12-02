@@ -6074,8 +6074,9 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     inteiro ou nada, e grava no `deploy_sql` o nome e o resumo de cada `sql/` como o 00 grava;
   - **a cópia** é uma chamada só à função `rx_fase4_gravar` no banco novo, numa transação: esvazia, grava na ordem das
     ligações, acerta os contadores, guarda a clínica interna da montagem, confere a contagem, a impressão digital e o zero
-    da CLI-903 e da interna de hoje; se algo não bater, nada fica. **As linhas não saem do n8n:** a Action recebe só
-    números e nomes, e o 07 não guarda execuções;
+    da CLI-903 e da interna de hoje (também no registro da Central, pelo `detalhe`, e no estado dos workflows); se algo
+    não bater, nada fica. **As linhas não saem do n8n:** a Action recebe só números e nomes, o 07 não guarda execuções, e
+    um erro numa linha volta só com a tabela e o código do erro, sem o valor;
   - **a regra das tabelas** (`scripts/fase4/tabelas.mjs`): vem tudo o que está no banco de hoje, menos as clínicas que não
     vêm, as temporárias e o histórico de Métricas; toda tabela precisa de uma regra, senão a cópia para;
   - **as sobras** do Chatwoot e da Evolution saem da ação "sobras", só com nomes, números e o código da clínica;

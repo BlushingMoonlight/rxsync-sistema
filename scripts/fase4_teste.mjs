@@ -8,7 +8,7 @@
 // Uso (precisa de um Postgres local e do pacote pg; o banco-modelo vem do rodar_cenarios.mjs --modelo):
 //   node scripts/fase4_teste.mjs
 import fs from 'node:fs'; import crypto from 'node:crypto'; import pg from 'pg';
-import { leituras, CONTADORES, FORA_LISTA, TABELAS_DO_BANCO, TODAS, NAO_VEM } from './fase4/tabelas.mjs';
+import { leituras, CONTADORES, FORA_LISTA, TABELAS_DO_BANCO, TODAS, NAO_VEM, montarPedido } from './fase4/tabelas.mjs';
 import { arquivosDaMontagem, semTransacao } from './fase4.mjs';
 
 const host = process.env.PGHOST || '127.0.0.1';
@@ -47,6 +47,8 @@ await hoje.query(`INSERT INTO aceites_registro (cliente_id) VALUES ('CLI-901'), 
 await hoje.query(`INSERT INTO faq (inbox_id, pergunta, resposta) VALUES (904, 'Horário?', 'Das 8h às 18h'), (903, 'Horário?', 'Fechado')`);
 await hoje.query(`INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23', 'conexao_CLI-903', '{}'), ('23', 'conexao_CLI-904', '{}')`);
 await hoje.query(`INSERT INTO indicadores_dia (dia) VALUES (current_date)`);
+await hoje.query(`INSERT INTO central_registro (evento, detalhe) VALUES ('ficha_editada', '{"cliente_id": "CLI-903"}'), ('ficha_editada', '{"cliente_id": "CLI-904"}'), ('entrada', '{}')`);
+await hoje.query(`INSERT INTO api_uso (cliente_id) VALUES (NULL)`).catch(() => {});
 await hoje.query(`SELECT setval('agendamentos_id_seq', 5000)`);
 ok(true, 'o banco de hoje tem as clínicas inventadas');
 
@@ -70,14 +72,21 @@ ok(tabHoje.every(t => TODAS.includes(t)), 'toda tabela do banco tem uma regra em
 // A cópia, como o 07 faz: as leituras no de hoje (cada uma, uma consulta) e a gravação no novo, numa transação só.
 async function copiar() {
   const lidas = []; for (const l of leituras()) lidas.push((await hoje.query(l.select)).rows[0]);
-  const dados = { tabelas: {}, vem: {}, contadores: (await hoje.query(CONTADORES)).rows[0].contadores };
-  for (const r of lidas) { dados.tabelas[r.tabela] = r.dados; dados.vem[r.tabela] = Number(r.vem); }
-  dados.esvaziar = TODAS.filter(t => !(t in dados.tabelas) && t !== 'deploy_sql');
+  const contadores = (await hoje.query(CONTADORES)).rows[0].contadores;
   const fora = (await hoje.query(FORA_LISTA())).rows[0].fora;
-  return { fora, r: (await novo.query('SELECT rx_fase4_gravar($1::jsonb, $2::text[]) AS r', [JSON.stringify(dados), fora])).rows[0].r };
+  const pedido = montarPedido(lidas, contadores);
+  // O nó "Juntar a cópia" do 07 monta o mesmo texto.
+  const JUNTAR = w07.nodes.find(n => n.name === 'Juntar a cópia').parameters.jsCode;
+  const vmj = await import('node:vm');
+  const nosJ = { 'Ler cada tabela (banco de hoje)': lidas, 'Webhook': [{ body: { todas: TODAS } }], 'Ler os contadores (banco de hoje)': [{ contadores }] };
+  const ctxJ = vmj.createContext({ $: n => ({ first: () => ({ json: nosJ[n][0] }), all: () => nosJ[n].map(json => ({ json })) }), $json: { fora }, JSON, Number, Object });
+  const saidaJ = vmj.runInContext('(() => {' + JUNTAR + '})()', ctxJ)[0].json;
+  if (saidaJ.dados !== pedido) throw new Error('o "Juntar a cópia" do 07 monta um pedido diferente do montarPedido');
+  return { fora, pedido, r: (await novo.query('SELECT rx_fase4_gravar($1::jsonb, $2::text[]) AS r', [pedido, fora])).rows[0].r };
 }
 const { fora, r } = await copiar();
 ok(fora.includes('CLI-903') && fora.includes('RX-TESTE-INTERNA'), 'não vêm: a CLI-903 e a interna de hoje');
+ok(true, 'o nó "Juntar a cópia" do 07 monta o mesmo pedido (texto) do scripts/fase4/tabelas.mjs');
 ok(r.tabelas.every(t => t.igual), `a cópia bateu em todas as ${r.tabelas.length} tabelas (contagem e impressão digital)`);
 const conta = async (t, onde) => Number((await novo.query(`SELECT count(*) AS n FROM ${t}${onde ? ' WHERE ' + onde : ''}`)).rows[0].n);
 let zero = 0;
@@ -87,6 +96,8 @@ ok(zero === 0, 'a CLI-903 não está em nenhuma tabela do banco novo (DEC-234)')
 ok(await conta('faq', "inbox_id = '903'") === 0 && await conta('faq', "inbox_id = '904'") === 1, 'a FAQ da CLI-903 não vem; a da CLI-904 vem');
 ok(await conta('estado_workflows', `chave LIKE '%CLI-903%'`) === 0 && await conta('estado_workflows', `chave LIKE '%CLI-904%'`) === 1, 'o estado dos workflows sem as chaves da CLI-903');
 ok(await conta('painel_aparelhos') === 1, 'os aparelhos do painel só da CLI-904');
+ok(await conta('central_registro', `detalhe->>'cliente_id' = 'CLI-903'`) === 0 && await conta('central_registro', `detalhe->>'cliente_id' = 'CLI-904'`) === 1 && await conta('central_registro', `evento = 'entrada'`) >= 1,
+  'o registro da Central sem a CLI-903 (detalhe), com o resto (a CLI-904 e as entradas)');
 ok(await conta('agendamentos', `cliente_id = 'CLI-904'`) === 1 && await conta('tipos_consulta', `cliente_id = 'CLI-904'`) === 1, 'a CLI-904 vem com a agenda');
 ok(await conta('aceites_registro', `cliente_id = 'CLI-901'`) === 1 && await conta('cadastro', `cliente_id = 'CLI-901'`) === 1, 'da clínica que já saiu (CLI-901) vem o que ficou no prazo');
 ok(await conta('cadastro', `cliente_id = 'RX-TESTE-INTERNA' AND interna = 'SIM'`) === 1 && await conta('agendamentos', `cliente_id = 'RX-TESTE-INTERNA'`) === 0,
@@ -103,6 +114,11 @@ const antes = await conta('cadastro');
 const dados = { tabelas: { cadastro: [] }, vem: { cadastro: 99 }, contadores: [] };
 let recusou = false; try { await novo.query('SELECT rx_fase4_gravar($1::jsonb, $2::text[])', [JSON.stringify(dados), fora]); } catch (e) { recusou = /não bateu/.test(e.message); }
 ok(recusou && await conta('cadastro') === antes, 'a cópia que não bate é recusada e nada fica gravado');
+// Um erro de linha (um valor que não cabe no tipo) volta só com a tabela e o código do erro, sem o valor.
+const ruim = '{"tabelas":{"agendamentos":[{"id":1,"cliente_id":"CLI-904","nome_paciente":"x","telefone_paciente":"VALOR-SECRETO","inicio":"nao-e-data","fim":"nao-e-data"}]},"vem":{"agendamentos":1},"contadores":[],"esvaziar":[]}';
+let msg = ''; try { await novo.query('SELECT rx_fase4_gravar($1::jsonb, $2::text[])', [ruim, fora]); } catch (e) { msg = e.message; }
+ok(/A cópia falhou na tabela agendamentos \(código do erro/.test(msg) && !/VALOR-SECRETO|nao-e-data/.test(msg) && await conta('cadastro') === antes,
+  'um erro numa linha volta sem o valor da linha (só a tabela e o código) e nada fica gravado');
 // E rodar de novo dá o mesmo resultado.
 const de_novo = await copiar();
 ok(de_novo.r.tabelas.every(t => t.igual) && await conta('cadastro') === antes, 'a cópia roda de novo e chega ao mesmo banco');

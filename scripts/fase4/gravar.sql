@@ -54,7 +54,10 @@ BEGIN
   END LOOP;
 
   -- A interna da montagem de volta, com número novo (o dela pode já ser de uma clínica que veio).
-  IF v_interna IS NOT NULL AND NOT EXISTS (SELECT 1 FROM cadastro c WHERE c.cliente_id = v_interna) THEN
+  IF v_interna IS NOT NULL AND EXISTS (SELECT 1 FROM cadastro c WHERE c.cliente_id = v_interna) THEN
+    RAISE EXCEPTION 'A clínica interna da montagem (%) tem o mesmo código de uma clínica que veio do banco de hoje', v_interna;
+  END IF;
+  IF v_interna IS NOT NULL THEN
     INSERT INTO cadastro SELECT (jsonb_populate_record(NULL::cadastro,
       to_jsonb(i) || jsonb_build_object('row_number', nextval(pg_get_serial_sequence('cadastro', 'row_number'))))).* FROM fase4_interna i;
   END IF;
@@ -74,8 +77,18 @@ BEGIN
     EXECUTE format('SELECT count(*) FROM %I WHERE cliente_id = ANY ($1) AND cliente_id IS DISTINCT FROM $2', t) INTO sobrou USING fora, v_interna;
     IF sobrou > 0 THEN problemas := problemas || jsonb_build_object('tabela', t, 'linhas_de_quem_nao_vem', sobrou); END IF;
   END LOOP;
+  -- E onde o código da clínica mora fora da coluna cliente_id: o registro da Central (detalhe) e o estado dos workflows.
+  SELECT count(*) INTO sobrou FROM central_registro r WHERE r.detalhe->>'cliente_id' = ANY (fora) AND r.detalhe->>'cliente_id' IS DISTINCT FROM v_interna;
+  IF sobrou > 0 THEN problemas := problemas || jsonb_build_object('tabela', 'central_registro', 'linhas_de_quem_nao_vem', sobrou); END IF;
+  SELECT count(*) INTO sobrou FROM estado_workflows e, unnest(fora) f(c) WHERE f.c IS DISTINCT FROM v_interna AND (e.chave LIKE '%' || f.c || '%' OR e.valor::text LIKE '%' || f.c || '%');
+  IF sobrou > 0 THEN problemas := problemas || jsonb_build_object('tabela', 'estado_workflows', 'linhas_de_quem_nao_vem', sobrou); END IF;
   IF jsonb_array_length(problemas) > 0 OR EXISTS (SELECT 1 FROM jsonb_array_elements(relatorio) r WHERE NOT (r->>'igual')::boolean) THEN
     RAISE EXCEPTION 'A cópia não bateu (nada ficou gravado): %', jsonb_build_object('tabelas', (SELECT jsonb_agg(r) FROM jsonb_array_elements(relatorio) r WHERE NOT (r->>'igual')::boolean), 'zero', problemas)::text;
   END IF;
   RETURN jsonb_build_object('tabelas', relatorio, 'interna_da_montagem', v_interna IS NOT NULL);
+EXCEPTION WHEN OTHERS THEN
+  -- Os erros desta função levam só números e nomes. Um erro do Postgres numa linha (tipo, chave repetida) pode trazer o
+  -- valor da linha na mensagem: ele vira só a tabela e o código do erro, e nada fica gravado.
+  IF SQLERRM LIKE 'A cópia não bateu%' OR SQLERRM LIKE 'A tabela %' OR SQLERRM LIKE 'A clínica interna%' THEN RAISE; END IF;
+  RAISE EXCEPTION 'A cópia falhou na tabela % (código do erro %): nada ficou gravado', coalesce(t, '?'), SQLSTATE;
 END $f$;

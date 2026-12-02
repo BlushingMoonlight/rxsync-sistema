@@ -4,7 +4,7 @@
   "active": true,
   "nodes": [
     {
-      "id": "976edfea-51d7-4495-a7c9-b82b369ef8b0",
+      "id": "f2ae1b77-2090-466e-83ed-de1ba849599b",
       "name": "Leia-me",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -19,7 +19,7 @@
       }
     },
     {
-      "id": "ffe94cd1-acdc-4213-a687-ba02ebbd47b9",
+      "id": "e8119784-b911-4cce-92ec-3a994394cd43",
       "name": "Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
@@ -33,10 +33,10 @@
         "responseMode": "responseNode",
         "options": {}
       },
-      "webhookId": "d55ea9cd-8f29-4e14-aede-9fd052ec94b7"
+      "webhookId": "b3007375-0a49-4996-9df8-182689126e91"
     },
     {
-      "id": "2a4a9600-fe67-4904-b9b3-eb9454997ba4",
+      "id": "4230b5a7-5c88-4106-b266-7e6b2ea50eb2",
       "name": "Conferir token",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -59,7 +59,7 @@
       }
     },
     {
-      "id": "1c2aa9b8-59e6-4114-a8d9-c937f2427c5d",
+      "id": "b13ff96f-c773-499d-943c-5c9463118e93",
       "name": "Token vale?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -77,7 +77,7 @@
           },
           "conditions": [
             {
-              "id": "df6b947b-7998-45d9-b247-2a9507af8d84",
+              "id": "13995715-ef90-4545-98cb-c9d22acaa6ee",
               "leftValue": "={{ $json.ok }}",
               "rightValue": "",
               "operator": {
@@ -93,7 +93,7 @@
       }
     },
     {
-      "id": "abc1ed18-2c87-4722-856b-60491cab0e6c",
+      "id": "4a75ad3e-15ee-424d-b094-14454ef9d9d6",
       "name": "Buscar chaves do GitHub",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -109,7 +109,7 @@
       }
     },
     {
-      "id": "cecf0f55-8869-4dd5-b4be-9199591e5b50",
+      "id": "f261df74-abd1-47ae-9a02-47044684a992",
       "name": "Conferir origem",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -122,7 +122,7 @@
       }
     },
     {
-      "id": "e0e530c9-98b4-47d2-b964-00ea04170498",
+      "id": "32a2bd46-dc0d-440f-a0d5-4dff9f55fbbf",
       "name": "Veio da main?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -140,7 +140,7 @@
           },
           "conditions": [
             {
-              "id": "45b989c8-699d-4986-af5c-970266b5bd2a",
+              "id": "8dbf3023-8f73-47d5-860c-b285271e20cf",
               "leftValue": "={{ $json.ok }}",
               "rightValue": "",
               "operator": {
@@ -156,7 +156,7 @@
       }
     },
     {
-      "id": "7f9be74c-05d6-421b-8cce-1ac4e0c03570",
+      "id": "259cd626-47d2-4bbd-a5ea-e99dd07ec510",
       "name": "Responder recusado",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
@@ -173,7 +173,7 @@
       }
     },
     {
-      "id": "fb732aea-d6ec-4ee4-9e2c-86aebf061105",
+      "id": "48cf1261-1728-4afe-be5f-b76fc041fe0a",
       "name": "Qual ação?",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
@@ -194,7 +194,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "50bd452f-c132-4833-9ea8-e7beed54fe36",
+                    "id": "3cdbc88f-d87c-4b50-a2a3-abbb5a2022d1",
                     "leftValue": "={{ String($('Webhook').first().json.body.acao || '') + ':' + String($('Webhook').first().json.body.destino || '') }}",
                     "rightValue": "preparar:novo",
                     "operator": {
@@ -218,7 +218,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "490d7bc3-6ad3-4d08-bedb-70269ec185dc",
+                    "id": "26d1f9cf-c5f5-440d-846e-bf7094f54863",
                     "leftValue": "={{ String($('Webhook').first().json.body.acao || '') + ':' + String($('Webhook').first().json.body.destino || '') }}",
                     "rightValue": "preparar:ensaio",
                     "operator": {
@@ -242,7 +242,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "c4c85f80-120d-47f5-9811-f88cb2d0796b",
+                    "id": "979c5cd7-89e0-4654-912e-2a94d656d645",
                     "leftValue": "={{ String($('Webhook').first().json.body.acao || '') + ':' + String($('Webhook').first().json.body.destino || '') }}",
                     "rightValue": "aplicados:novo",
                     "operator": {
@@ -266,7 +266,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "5e0c51ab-931d-4069-a4cd-f5e3161b6ce7",
+                    "id": "a44ceccb-dcf0-402b-a70a-398202694d64",
                     "leftValue": "={{ String($('Webhook').first().json.body.acao || '') + ':' + String($('Webhook').first().json.body.destino || '') }}",
                     "rightValue": "aplicados:ensaio",
                     "operator": {
@@ -290,7 +290,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "33a9e7e5-f4de-4cf5-a035-4b34fb72e303",
+                    "id": "4ce9e17b-a5e1-4d5f-a282-f89b628f5ad8",
                     "leftValue": "={{ String($('Webhook').first().json.body.acao || '') + ':' + String($('Webhook').first().json.body.destino || '') }}",
                     "rightValue": "executar:novo",
                     "operator": {
@@ -314,7 +314,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "1c617340-9eab-412b-bfb2-7e82cf65522b",
+                    "id": "d70d915f-af4e-475b-8a3a-fb6deb427c2a",
                     "leftValue": "={{ String($('Webhook').first().json.body.acao || '') + ':' + String($('Webhook').first().json.body.destino || '') }}",
                     "rightValue": "executar:ensaio",
                     "operator": {
@@ -338,7 +338,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "35c16b5b-2c75-44e1-9173-4497803a9d2f",
+                    "id": "46cb84a1-703e-4164-92d6-90fcc6af8328",
                     "leftValue": "={{ String($('Webhook').first().json.body.acao || '') + ':' + String($('Webhook').first().json.body.destino || '') }}",
                     "rightValue": "copiar:novo",
                     "operator": {
@@ -362,7 +362,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "dfd8f2f1-32a4-45a2-b296-1a7dc1ab4505",
+                    "id": "61a104e8-bcbb-41ad-a849-d4c8259e4566",
                     "leftValue": "={{ String($('Webhook').first().json.body.acao || '') + ':' + String($('Webhook').first().json.body.destino || '') }}",
                     "rightValue": "copiar:ensaio",
                     "operator": {
@@ -386,7 +386,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "302fa454-c7a9-4cb3-b110-6dacc55541f1",
+                    "id": "0f3d97ec-dda4-4701-943a-a5cdae1c20e3",
                     "leftValue": "={{ String($('Webhook').first().json.body.acao || '') + ':' + String($('Webhook').first().json.body.destino || '') }}",
                     "rightValue": "estrutura:novo",
                     "operator": {
@@ -410,7 +410,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "db8d1dfd-83c2-4b15-ac1f-721d2350c506",
+                    "id": "945a07e1-190e-4214-b8d5-3fbd45524d09",
                     "leftValue": "={{ String($('Webhook').first().json.body.acao || '') + ':' + String($('Webhook').first().json.body.destino || '') }}",
                     "rightValue": "estrutura:ensaio",
                     "operator": {
@@ -434,7 +434,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "5b2446c5-fb37-45a9-be51-c70f300a61f5",
+                    "id": "71808287-74ae-4782-ab8c-9746a052c8f6",
                     "leftValue": "={{ String($('Webhook').first().json.body.acao || '') + ':' + String($('Webhook').first().json.body.destino || '') }}",
                     "rightValue": "sobras:",
                     "operator": {
@@ -457,7 +457,7 @@
       }
     },
     {
-      "id": "166af70b-8aae-46ee-96da-fb39b0e4ce86",
+      "id": "d2bf298d-933c-439f-993c-a430fdcc8556",
       "name": "Responder",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
@@ -472,7 +472,7 @@
       }
     },
     {
-      "id": "a4b89154-f4e9-4631-8e9f-e29b0f08b3dd",
+      "id": "79717c41-9c10-466f-8602-bdc78c16e954",
       "name": "Responder erro",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
@@ -482,14 +482,14 @@
       ],
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ ok: false, erro: String(($json.error && ($json.error.message || $json.error)) || $json.message || 'erro desconhecido').slice(0, 1500) }) }}",
+        "responseBody": "={{ JSON.stringify({ ok: false, erro: String($json.message || ($json.error && typeof $json.error.message === 'string' && $json.error.message) || (typeof $json.error === 'string' && $json.error) || 'erro sem mensagem').slice(0, 600) }) }}",
         "options": {
           "responseCode": 500
         }
       }
     },
     {
-      "id": "7a946bdf-4794-4e6a-8fb6-a279ba897e97",
+      "id": "3240c422-03a8-4401-b5d2-318988042b18",
       "name": "Responder ação desconhecida",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
@@ -506,7 +506,7 @@
       }
     },
     {
-      "id": "79e1b95b-da33-4a49-b68e-89cf3fd64cb7",
+      "id": "925c055d-3287-45c7-9434-9f05556e2e4a",
       "name": "Preparar a montagem (novo)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -528,7 +528,7 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "91cee67e-c6f6-447e-8138-efd6ccf2a01a",
+      "id": "8306828d-bbe0-4861-a2a4-1a31d649c33e",
       "name": "Ler o que já foi aplicado (novo)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -550,7 +550,7 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "04f15e3c-f6ef-4058-a1d0-6844152908b4",
+      "id": "c6ca94ca-20f6-4a8d-acbc-c9313ef6979f",
       "name": "Aplicar o arquivo (novo)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -574,7 +574,7 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "1d955776-b563-4f07-a8c7-0dc51fbb7dd8",
+      "id": "ba4c8260-a28e-4c3a-b4ed-d54d048c4367",
       "name": "Preparar a montagem (ensaio)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -596,7 +596,7 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "dd8aaec7-8e0d-4fe6-ac58-2871bb2b6ba1",
+      "id": "e50511f4-5e10-4255-a946-db19366e0586",
       "name": "Ler o que já foi aplicado (ensaio)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -618,7 +618,7 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "0a44f17d-107b-4a8c-b8cd-505e1ff1bf2a",
+      "id": "4dd5eee0-9adf-4875-b97b-0f032e594f91",
       "name": "Aplicar o arquivo (ensaio)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -642,7 +642,7 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "e29148e6-8a97-4275-bfd8-9932837952b8",
+      "id": "a1e09406-49d1-4ee0-93b3-a9d24b2165b4",
       "name": "Ler as tabelas do banco de hoje",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -665,7 +665,7 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "7f131de0-bed1-47c5-bf31-9ad650faf4de",
+      "id": "ec875170-4247-488a-a980-d136078d2641",
       "name": "Separar as leituras",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -678,7 +678,7 @@
       }
     },
     {
-      "id": "c72ab5bc-c319-4973-93a6-acb088e461bb",
+      "id": "435f11aa-263a-4c26-afa3-ff5f31cca857",
       "name": "Ler cada tabela (banco de hoje)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -700,7 +700,7 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "9fd15fff-4134-4891-a6fa-36276256bb2f",
+      "id": "da9a3bb0-d725-410d-9a73-18b367e140b5",
       "name": "Ler os contadores (banco de hoje)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -723,7 +723,7 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "397b8647-e322-4855-a552-1721fb7a3113",
+      "id": "130647ed-a84a-4459-b063-43131d6a4a0a",
       "name": "Ler quem não vem (banco de hoje)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -746,7 +746,7 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "34c88216-337d-488c-aa7d-ab76c4f52cf4",
+      "id": "ceb4b98d-f08a-4cdb-9b74-fc85c92eb32b",
       "name": "Juntar a cópia",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -755,11 +755,11 @@
         60
       ],
       "parameters": {
-        "jsCode": "// As linhas lidas viram um só pedido de gravação; elas não saem do n8n (a resposta leva só números).\nconst dados = { tabelas: {}, vem: {}, contadores: $('Ler os contadores (banco de hoje)').first().json.contadores || [] };\nconst tinha = {};\nfor (const i of $('Ler cada tabela (banco de hoje)').all()) {\n  const r = i.json;\n  dados.tabelas[r.tabela] = r.dados || [];\n  dados.vem[r.tabela] = Number(r.vem);\n  tinha[r.tabela] = Number(r.tinha);\n}\nconst lidas = new Set(Object.keys(dados.tabelas));\ndados.esvaziar = ($('Webhook').first().json.body.todas || []).filter(t => !lidas.has(t) && t !== 'deploy_sql');\nconst fora = $json.fora || [];\nreturn [{ json: { dados: JSON.stringify(dados), fora: JSON.stringify(fora), tinha, foraLista: fora } }];"
+        "jsCode": "// Fase 4 (plano, 4.5 e 4.6): o nó \"Juntar a cópia\" do 07. As linhas lidas no banco de hoje (já como texto JSON, para\n// nenhum número grande perder precisão) viram um só pedido de gravação, montado como texto, igual ao montarPedido de\n// scripts/fase4/tabelas.mjs (o fase4_teste.mjs confere). As linhas não saem do n8n: a resposta leva só números.\nconst lidas = $('Ler cada tabela (banco de hoje)').all().map(i => i.json);\nconst todas = $('Webhook').first().json.body.todas || [];\nconst contadores = $('Ler os contadores (banco de hoje)').first().json.contadores || '[]';\nconst nomes = lidas.map(r => r.tabela);\nconst vem = {}, tinha = {};\nfor (const r of lidas) { vem[r.tabela] = Number(r.vem); tinha[r.tabela] = Number(r.tinha); }\nconst esvaziar = todas.filter(t => !nomes.includes(t) && t !== 'deploy_sql');\nconst dados = '{\"tabelas\":{' + lidas.map(r => JSON.stringify(r.tabela) + ':' + r.dados).join(',') + '},\"vem\":' + JSON.stringify(vem)\n  + ',\"contadores\":' + contadores + ',\"esvaziar\":' + JSON.stringify(esvaziar) + '}';\nconst fora = $json.fora || [];\nreturn [{ json: { dados, fora: JSON.stringify(fora), tinha, foraLista: fora } }];\n"
       }
     },
     {
-      "id": "f57af0ad-2622-4dea-b712-17079940cace",
+      "id": "268f867d-07e0-46de-a76c-a14762e7171b",
       "name": "Para o banco novo?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -777,7 +777,7 @@
           },
           "conditions": [
             {
-              "id": "85fce777-a82b-407e-9cee-5278ce2e0ebc",
+              "id": "b1c1d2d3-062e-4d96-b272-35132442c446",
               "leftValue": "={{ $('Webhook').first().json.body.destino === 'novo' }}",
               "rightValue": "",
               "operator": {
@@ -793,7 +793,7 @@
       }
     },
     {
-      "id": "dff090dc-15c9-4db6-86d4-637aef7a0117",
+      "id": "6826985b-fd57-456d-bb8f-1a4f0efef00d",
       "name": "Gravar a cópia (novo)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -817,7 +817,7 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "a5efc9cf-940d-43a6-9ddd-231053b7fed9",
+      "id": "a4ab3813-5be3-487c-b9cf-adcf13a4324e",
       "name": "Gravar a cópia (ensaio)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -841,7 +841,7 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "156ccd6a-5e5b-441e-a4da-354ca75e580f",
+      "id": "7fcbd538-8148-4bff-8f2c-cd77d9d4afa5",
       "name": "Montar o relatório da cópia",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -854,7 +854,7 @@
       }
     },
     {
-      "id": "a32b23e4-0b0f-455f-ab2f-47b31ec614f6",
+      "id": "cc3c6209-b904-4509-a219-d556cde6baa0",
       "name": "Ler a estrutura (banco de hoje)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -877,7 +877,7 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "00784663-fd27-48b2-a09a-bfb628acbd40",
+      "id": "7637f2ab-a74f-4adf-95bc-ac6500409fb3",
       "name": "Estrutura do banco novo?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -895,7 +895,7 @@
           },
           "conditions": [
             {
-              "id": "dc7dab62-7c8e-4ff6-a515-2389433df700",
+              "id": "8d683c10-1ac0-46f6-ba3d-50a00aef653a",
               "leftValue": "={{ $('Webhook').first().json.body.destino === 'novo' }}",
               "rightValue": "",
               "operator": {
@@ -911,7 +911,7 @@
       }
     },
     {
-      "id": "89fff093-79b8-4f0e-b5e9-fe5d5e11f26f",
+      "id": "c881f204-00e2-4093-b256-f158fb7171e4",
       "name": "Ler a estrutura (novo)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -934,7 +934,7 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "f8fcf3d2-0e01-430f-bb4c-d7e8ef63d8bc",
+      "id": "a1867e42-ed4a-4609-ad47-4f131805cc5e",
       "name": "Ler a estrutura (ensaio)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -957,7 +957,7 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "91472824-11e5-43f9-80d1-3e0ef13bf8b1",
+      "id": "02a505a3-5505-4360-95ea-aba79c3b4371",
       "name": "Juntar as estruturas",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -970,7 +970,7 @@
       }
     },
     {
-      "id": "8facc274-c335-4d4b-ae2a-59c2546d5d58",
+      "id": "444ff724-80ad-4627-8c4e-331145d14c7d",
       "name": "Ler as caixas do Chatwoot",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -996,7 +996,7 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "8a6bc5b6-43cd-4ba8-a14c-c77dff62faeb",
+      "id": "3b514ddd-b00a-45e2-a3f5-990a37f6593e",
       "name": "Ler as instâncias da Evolution",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1022,7 +1022,7 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "bb1890ce-919b-4075-bef7-0ba256aac7fe",
+      "id": "5e6a0664-62d6-47f3-919a-9beeb5bd8d07",
       "name": "Ler as clínicas (banco de hoje)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -1045,7 +1045,7 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "9aed8531-990e-47af-ad0b-4914c7038569",
+      "id": "353981d7-51d2-4abc-9c49-05b062c60bb8",
       "name": "Listar as sobras",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
