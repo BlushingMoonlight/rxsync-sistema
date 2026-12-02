@@ -16,6 +16,7 @@ Junto vem o caminho de publicação pelo GitHub Actions, que é o que leva este 
 | 04 | Sistema - Central do administrador | webhook `POST /central` (página `central/`) | `rx_central*` (ver [central](central.md)) | o 02 (avisos de entrada e das ações) | Resend (o código de entrada ao e-mail de cadastro, DEC-186); o 06 (IA da Central, DEC-145) e o 31 (na hora, DEC-205) como sub-workflows; sem Face ID desde a DEC-109: a entrada lembrada vai pela lembrança do aparelho, conferida no banco |
 | 05 | Sistema - Coleta da central | todo dia às 23h50; a cada 10 minutos; webhook `POST /central-github` (Action) | `indicadores_dia`, `central_whatsapp`, `central_github` | — | Evolution API (leitura) |
 | 06 | Sistema - Assistente da Central | só pelo 04 (Executar outro workflow), com o número do pedido (`sql/061`, DEC-145) | `rx_central_ia_pegar`, `rx_central_ia_passo` (só estas, o `verificar.mjs` confere) | — | OpenAI (até 4 rodadas, o modelo do 10 e do 13). Não guarda execuções, nem as com erro (passam dados de clientes); falha vai ao 01 só com o tipo do erro. Os lugares que ele cita e o "Conferir caminhos da resposta" saem da lista dos caminhos (`scripts/ia_listas.mjs --gravar`), regravada sem a prospecção (DEC-224) |
+| 07 | Sistema - Mudança do banco (**temporário**, Fase 4, DEC-233 a DEC-236; sai no PR 6 do plano) | webhook `POST /fase4`, só da Action "Fase 4" na `main` (o `DEPLOY_TOKEN` e a prova do GitHub; sem o crypto, recusa) | lê o banco de hoje só com a credencial "Postgres RXSync (antigo, leitura)"; monta e grava no banco novo (`rxsync` ou `rxsync_ensaio`) pelas `rx_fase4` e `rx_fase4_gravar` (`scripts/fase4/`) | — | Chatwoot e Evolution (só para listar as sobras, 4.9 do plano); não guarda execuções; responde só números e nomes |
 
 Todos os workflows, menos o 01, têm o 01 como "workflow de erro": quando um nó falha, o n8n chama o 01.
 
@@ -188,6 +189,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-108](../decisoes.md#dec-108) · Assinaturas no n8n pelo Web Crypto, sem require; sem ele, o 00 aceita só com o token e avisa
 - [DEC-228](../decisoes.md#dec-228) · A prova do GitHub no 00 pelo crypto do Node (`NODE_FUNCTION_ALLOW_BUILTIN=crypto` no Compose do n8n), com o Web Crypto e o token de reserva
 - [DEC-232](../decisoes.md#dec-232) · O resumo da publicação diz por qual método o 00 conferiu a prova do GitHub (crypto, Web Crypto ou só o token)
+- [DEC-236](../decisoes.md#dec-236) · Fase 4: o workflow 07 e a Action "Fase 4" (montar, copiar e conferir o banco novo; as sobras), temporários
 - [DEC-119](../decisoes.md#dec-119) · Webhook do Chatwoot assinado (observar → recusar), dono conferido no Chatwoot e chat do painel com a sessão de quem conversa
 - [DEC-122](../decisoes.md#dec-122) · IA da agenda: só a própria consulta, as regras da grade no banco; SQL novo falha rápido (lock_timeout)
 - [DEC-128](../decisoes.md#dec-128) · Formulário do site da AVX pelo workflow 41: só no aviso interno (categoria avx), com os dados, fora do banco (na Central › Avisos desde a DEC-184)

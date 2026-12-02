@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-236**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-237**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -273,6 +273,7 @@ correspondente.
 | [DEC-233](#dec-233) | Fase 4: as respostas do Jean às Q-F4-1 a Q-F4-16 (a Tudech não vem, o Chatwoot e a Evolution num Postgres dedicado novo, o n8n num endereço novo trocado em tudo, a clínica de teste nova, Métricas do zero, janelas o quanto antes) | vigente | — |
 | [DEC-234](#dec-234) | A Tudech (CLI-903) fica "Suspenso", não passa pelo fim de contrato pelo 31 e não vem para o banco novo; some com o Postgres dedicado (Q-F4-17) | vigente | — |
 | [DEC-235](#dec-235) | Fase 4, trilha 1: o Chatwoot e a Evolution nos endereços automáticos do Dokploy (os 12 workflows, os cenários, o site e os documentos) e a Política v27 (o sslip.io também no chat e no WhatsApp) | vigente | — |
+| [DEC-236](#dec-236) | Fase 4: o workflow 07 e a Action "Fase 4" montam, copiam e conferem o banco novo, sem as linhas saírem do n8n; temporários (saem no PR 6) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -6061,3 +6062,31 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** DEC-233; plano da Fase 4.
 - **Mapa:** [site](mapa/site.md), [atendimento](mapa/atendimento.md), [camadas](mapa/camadas.md)
+
+### DEC-236
+**Fase 4: o workflow 07 e a Action "Fase 4"**
+- **Data:** 02/12/2026.
+- **Decisão** (aplica a DEC-233 e a DEC-234; plano da Fase 4, seções 4.3 a 4.9 e 6.3):
+  - **o workflow 07 ("Sistema - Mudança do banco"), temporário**, só aceita a Action "Fase 4" (`.github/workflows/fase4.yml`)
+    rodando na `main`, com o `DEPLOY_TOKEN` e a prova do GitHub, conferida como no 00 (DEC-106, DEC-228), mas **sem a
+    reserva do token só**: sem o crypto no n8n, o 07 recusa. Ele lê o banco de hoje só com uma credencial de leitura;
+  - **a montagem** do banco novo vai pelos mesmos arquivos e na mesma ordem do banco-modelo dos cenários, um de cada vez,
+    inteiro ou nada, e grava no `deploy_sql` o nome e o resumo de cada `sql/` como o 00 grava;
+  - **a cópia** é uma chamada só à função `rx_fase4_gravar` no banco novo, numa transação: esvazia, grava na ordem das
+    ligações, acerta os contadores, guarda a clínica interna da montagem, confere a contagem, a impressão digital e o zero
+    da CLI-903 e da interna de hoje; se algo não bater, nada fica. **As linhas não saem do n8n:** a Action recebe só
+    números e nomes, e o 07 não guarda execuções;
+  - **a regra das tabelas** (`scripts/fase4/tabelas.mjs`): vem tudo o que está no banco de hoje, menos as clínicas que não
+    vêm, as temporárias e o histórico de Métricas; toda tabela precisa de uma regra, senão a cópia para;
+  - **as sobras** do Chatwoot e da Evolution saem da ação "sobras", só com nomes, números e o código da clínica;
+  - **a volta atrás depois da janela** não está no 07: se o Jean decidir voltar, ela vem num PR próprio;
+  - o 07, a Action, as funções `rx_fase4*` e as credenciais temporárias saem no PR 6 do plano.
+- **Por quê:** a cópia precisa ser conferível e reversível dentro da janela, sem tirar dado de paciente do servidor
+  (LGPD) e sem escrever no banco de hoje.
+- **Descartado:** copiar pela própria Action (os dados passariam pelo GitHub); copiar tabela por tabela em transações
+  separadas (uma falha no meio deixaria o banco novo pela metade); o `postgres_fdw` entre os dois Postgres (pede uma
+  ligação de rede entre eles que o plano não tem).
+- **Situação:** vigente (temporária).
+- **Código antigo:** —
+- **Origem:** DEC-233; plano da Fase 4.
+- **Mapa:** [sistema](mapa/sistema.md)
