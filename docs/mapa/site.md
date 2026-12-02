@@ -329,8 +329,8 @@ site (a lista das páginas e o que cada uma pode chamar, com o motivo).
 | `onboarding.html` | o n8n, o Google Analytics (sem a query) | o formulário de implantação |
 | `conectar.html` | o n8n; o QR (`data:`) | o link de conexão |
 | `conta-excluir.html` | o n8n | a confirmação da exclusão |
-| `index.html` | o n8n, o Google Analytics, o chat (`PREENCHER-CHATWOOT-NOVO`: script, janela, `wss`, imagens); estilos livres | o teste ao vivo, o formulário, a medição e o chat; o widget do Chatwoot põe os próprios estilos |
-| `teste.html` | o chat (`PREENCHER-CHATWOOT-NOVO`); estilos livres | o mesmo do chat |
+| `index.html` | o n8n, o Google Analytics, o chat (`rxsync-chatwoot-7680ea-187-127-49-110.sslip.io`: script, janela, `wss`, imagens); estilos livres | o teste ao vivo, o formulário, a medição e o chat; o widget do Chatwoot põe os próprios estilos |
+| `teste.html` | o chat (`rxsync-chatwoot-7680ea-187-127-49-110.sslip.io`); estilos livres | o mesmo do chat |
 | (no `contratar`, `onboarding` e `conectar`) | sem o chat | o botão do chat abre `/?suporte=1` numa aba nova (`data-chat-fora`) |
 | `privacidade.html` | nada | estática |
 | `termos/2026-10-v7.html`, `termos/2026-11-v8.html` | só o script da própria página (o preenchimento dos dados de quem contrata) | o quadro do `contratar.html` |

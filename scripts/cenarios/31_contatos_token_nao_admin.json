@@ -134,6 +134,6 @@
     "não é de um administrador"
   ],
   "_nao_espera": [
-    "DELETE https://PREENCHER-CHATWOOT-NOVO/api/v1/accounts/1/contacts/"
+    "DELETE https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/contacts/"
   ]
 }

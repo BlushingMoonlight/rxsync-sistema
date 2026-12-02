@@ -13,7 +13,7 @@
           "attachments": [
             {
               "file_type": "file",
-              "data_url": "https://PREENCHER-CHATWOOT-NOVO/rails/active_storage/blobs/redirect/abc/receita.pdf",
+              "data_url": "https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/rails/active_storage/blobs/redirect/abc/receita.pdf",
               "extension": "pdf",
               "file_size": 1000
             }
@@ -24,7 +24,7 @@
   },
   "_espera": [
     "\"temDoc\":true",
-    "\"docUrl\":\"https://PREENCHER-CHATWOOT-NOVO/rails/active_storage/blobs/redirect/abc/receita.pdf\""
+    "\"docUrl\":\"https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/rails/active_storage/blobs/redirect/abc/receita.pdf\""
   ],
   "_nao_espera": [
     "anexoIgnorado"
