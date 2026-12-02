@@ -137,7 +137,8 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
    do painel (a trava dos 20 campos do Gestão, o convite de Pacientes, o assistente de gestão, Médicos e tipos, Perguntas
    antes de agendar, a lista de espera e a leitura de documentos) depende do recurso que o servidor devolve (`sem(k)`,
    pela `rx_recursos`, que já soma o recurso liberado), e cada campo do Gestão tem o seu recurso no `CAMPO_RECURSO`.
-   Nenhum aviso aparece para um recurso liberado. Fica só uma **[anotação]**: a lista do que o plano não inclui, nos
+   Nenhum aviso aparece para um recurso liberado. (A regra antiga pelo nome do plano, em `painel/fonte/99_inicio.js`,
+   só vale se o servidor não mandar `recursos`, e o 24 sempre manda.) Fica só uma **[anotação]**: a lista do que o plano não inclui, nos
    e-mails do teste grátis (o 25, `rx_teste_nao_inclui`), segue o plano escolhido e não olha as liberações; na prática,
    não há liberação durante o teste (o teste já libera o Gestão inteiro).
 
