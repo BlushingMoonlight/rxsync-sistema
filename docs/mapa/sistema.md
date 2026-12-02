@@ -147,8 +147,12 @@ Só anotações.
      também; toque em Save e depois em Deploy;
    - se ele é uma **Aplicação** (sem o editor do Compose): a aba Environment, com `NODE_FUNCTION_ALLOW_BUILTIN=crypto`,
      e Deploy. (Em 17/10/2026 a variável foi posta assim e não chegou aos nós Code: por isso o Compose vem primeiro.)
-   - **Como saber que funcionou:** na próxima publicação, a execução do 00 mostra no "Conferir origem" o
-     `sem_webcrypto: false` e o `ok: true`, e o aviso diário "falta o crypto no n8n" não aparece mais em Central › Avisos.
+   - **Como saber que funcionou** (DEC-232): o resumo da Action "Publicar no banco e no n8n" diz, em cada etapa que fala
+     com o 00, "Prova do GitHub: conferida pelo crypto do Node" (ou "pelo Web Crypto", a reserva; ou, em amarelo, "NÃO
+     conferida", quando valeu só o token). O 00 devolve isso no campo `prova` (`crypto`, `webcrypto` ou `so_token`) de
+     toda resposta que passou pela origem. Na publicação que leva o 00 novo ao ar, a etapa "Ler o estado" ainda fala com
+     o 00 de antes e diz "o 00 não disse o método"; a "Guardar o commit publicado", no fim, já fala com o novo. O aviso
+     diário "falta o crypto no n8n" continua em Central › Avisos.
 
 **Prazo das execuções do n8n no servidor (J-39, #98).** Só o Jean faz, no Dokploy:
    a) Dokploy › o projeto da RXSync › o serviço do **n8n** › aba **Environment**.
@@ -183,6 +187,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-106](../decisoes.md#dec-106) · Aplicar SQL só da Action da main (prova OIDC do GitHub); aviso a cada token errado
 - [DEC-108](../decisoes.md#dec-108) · Assinaturas no n8n pelo Web Crypto, sem require; sem ele, o 00 aceita só com o token e avisa
 - [DEC-228](../decisoes.md#dec-228) · A prova do GitHub no 00 pelo crypto do Node (`NODE_FUNCTION_ALLOW_BUILTIN=crypto` no Compose do n8n), com o Web Crypto e o token de reserva
+- [DEC-232](../decisoes.md#dec-232) · O resumo da publicação diz por qual método o 00 conferiu a prova do GitHub (crypto, Web Crypto ou só o token)
 - [DEC-119](../decisoes.md#dec-119) · Webhook do Chatwoot assinado (observar → recusar), dono conferido no Chatwoot e chat do painel com a sessão de quem conversa
 - [DEC-122](../decisoes.md#dec-122) · IA da agenda: só a própria consulta, as regras da grade no banco; SQL novo falha rápido (lock_timeout)
 - [DEC-128](../decisoes.md#dec-128) · Formulário do site da AVX pelo workflow 41: só no aviso interno (categoria avx), com os dados, fora do banco (na Central › Avisos desde a DEC-184)

@@ -41,7 +41,8 @@
   },
   "_espera": [
     "\"resultado\":\"aplicado\"",
-    "Notificar (Web Crypto indisponível)"
+    "Notificar (Web Crypto indisponível)",
+    "\"prova\":\"so_token\""
   ],
   "_nao_espera": [
     "Notificar (pedido recusado)"

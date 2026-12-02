@@ -38,6 +38,7 @@ for (const [modo, wc, node] of [['só o crypto do Node (o n8n com a variável)',
   const o = jwt => rodar(ORIGEM, { 'Receber do GitHub': { headers: jwt ? { 'x-github-oidc': jwt } : {} } }, { keys: [jwk] }, wc, node);
   console.log('— ' + modo);
   let r = await o(t0); ok(r.ok === true && r.motivo === '' && r.sha === 'a'.repeat(40) && r.sem_webcrypto === false, '00: prova válida da main é aceita');
+  ok(r.prova === (node ? 'crypto' : 'webcrypto'), '00: diz por qual método conferiu (' + r.prova + ', DEC-232)');
   r = await o(jws(base, outra.privateKey)); ok(!r.ok && r.motivo === 'assinatura da prova não confere', '00: assinatura de outra chave é recusada');
   const adulterado = t0.split('.'); adulterado[1] = b64u({ ...base, ref: 'refs/heads/main', sha: 'b'.repeat(40) });
   r = await o(adulterado.join('.')); ok(!r.ok && r.motivo === 'assinatura da prova não confere', '00: conteúdo trocado depois de assinado é recusado');
@@ -54,6 +55,7 @@ for (const [modo, wc, node] of [['só o crypto do Node (o n8n com a variável)',
 console.log('— sem nenhum dos dois (o n8n sem a variável e sem o Web Crypto)');
 const r0 = await rodar(ORIGEM, { 'Receber do GitHub': { headers: { 'x-github-oidc': t0 } } }, { keys: [jwk] }, false, false);
 ok(r0.ok === true && r0.sem_webcrypto === true, '00: não trava (vale o token; o aviso diário sai pelo ramo "Sem Web Crypto?")');
+ok(r0.prova === 'so_token', '00: diz que valeu só o token (so_token, DEC-232)');
 
 console.log(falhas ? `${falhas} falha(s).` : 'Tudo certo: a conferência do 00 funciona com o crypto do Node, com o Web Crypto e, sem os dois, não trava.');
 process.exit(falhas ? 1 : 0);

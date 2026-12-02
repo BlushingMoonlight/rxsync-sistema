@@ -723,8 +723,13 @@ if (/DELETE FROM pacientes_exclusoes/.test(ultimaFuncao('rx_clinica_apagar'))) e
     if (JSON.stringify(vem('É pedido da publicação?')) !== '[["Veio da main?",0]]' || JSON.stringify(vem('Aplicar no banco')) !== '[["É pedido da publicação?",1]]'
         || JSON.stringify(vem('Responder à publicação')) !== '[["É pedido da publicação?",0]]'
         || !conf || !/refs\/heads\/main/.test(conf.parameters.jsCode) || !/publicar\.yml/.test(conf.parameters.jsCode) || !/cripto\.verify\(/.test(conf.parameters.jsCode) || !/subtle\.verify\(/.test(conf.parameters.jsCode)
-        || !/if \(!temNode && !subtle\) return \[\{ json: \{ ok: true, motivo: '', sha: '', sem_webcrypto: true \} \}\];/.test(conf.parameters.jsCode))
+        || !/if \(!temNode && !subtle\) return \[\{ json: \{ ok: true, motivo: '', sha: '', sem_webcrypto: true, prova: PROVA \} \}\];/.test(conf.parameters.jsCode))
       erro(`${z.f}: o "Aplicar no banco" e o "Responder à publicação" só podem vir do "Veio da main?" (saída verdadeira), pelo "É pedido da publicação?", depois do "Conferir origem" com a assinatura do GitHub, a main e o publicar.yml (DEC-106, DEC-141)`);
+    // DEC-232: a resposta do 00 diz por qual método a prova foi conferida (crypto, webcrypto ou so_token), para o resumo da Action.
+    const resp = nome => JSON.stringify((z.w.nodes.find(n => n.name === nome) || {}).parameters || {});
+    if (!conf || !/const PROVA = temNode \? 'crypto' : \(subtle \? 'webcrypto' : 'so_token'\);/.test(conf.parameters.jsCode)
+        || !['Responder ok', 'Responder erro'].every(n => resp(n).includes("prova: $('Conferir origem').first().json.prova")))
+      erro(`${z.f}: o "Conferir origem" e o "Responder ok"/"Responder erro" precisam devolver a "prova" (crypto, webcrypto ou so_token), que o resumo da publicação mostra (DEC-232)`);
   }
   const yml = fs.existsSync('.github/workflows/publicar.yml') ? fs.readFileSync('.github/workflows/publicar.yml', 'utf8') : '';
   if (yml && !/^\s*id-token:\s*write\s*$/m.test(yml)) erro('.github/workflows/publicar.yml: falta "id-token: write" (a prova do GitHub para o workflow 00, DEC-106)');

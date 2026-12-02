@@ -5,7 +5,7 @@
 // aplicados só avisam). Sem o estado (o 00 ainda sem o pedido "estado", ou falhou), manda todos, como antes.
 // A prova do GitHub e o token: scripts/n8n_00.mjs.
 import fs from 'node:fs'; import path from 'node:path'; import { createHash } from 'node:crypto';
-import { BASE, TOKEN, pedir00 } from './n8n_00.mjs';
+import { BASE, TOKEN, pedir00, anotarProva } from './n8n_00.mjs';
 const arquivos = fs.existsSync('sql') ? fs.readdirSync('sql').filter(f => /^\d{3}_[a-z0-9_]+\.sql$/.test(f)).sort() : [];
 if (!arquivos.length) { console.log('Nenhum SQL para aplicar.'); process.exit(0); }
 if (!BASE || !TOKEN) { console.log('::error::Faltam os secrets N8N_URL e/ou DEPLOY_TOKEN.'); process.exit(1); }
@@ -24,6 +24,7 @@ for (const f of arquivos) {
   let r;
   try { r = await pedir00({ arquivo: f, sql }); } catch (e) { console.log('::error::' + e.message); process.exit(1); }
   const j = r.j;
+  anotarProva(j, 'Aplicar SQL');
   if (!r.ok) { const txt = j.erro || ('HTTP ' + r.status + (j.message ? ' - ' + j.message : '')); console.log(`::error title=SQL ${f}::${String(txt).replace(/\n/g, ' ')}`); console.log(`❌ ${f}: ${txt}`); console.log('Nada deste arquivo ficou no banco. Corrija e publique de novo.'); process.exit(1); }
   if (j.resultado === 'aplicado') console.log(`::notice title=SQL::${f} aplicado`);
   else if (j.resultado === 'ja_aplicado_diferente') console.log(`⚠️ ${f} já tinha sido aplicado e foi alterado depois. Ele não roda de novo: para mudar o banco, crie um arquivo novo.`);

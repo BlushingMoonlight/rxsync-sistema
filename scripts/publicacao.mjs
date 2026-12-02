@@ -7,13 +7,14 @@
 //   node scripts/publicacao.mjs base <commit_do_push>  escreve o commit de comparação: o último publicado, se ele existir
 //                                                      neste repositório; senão, o do push (vazio = nenhum)
 import fs from 'node:fs'; import { execFileSync } from 'node:child_process';
-import { pedir00 } from './n8n_00.mjs';
+import { pedir00, anotarProva } from './n8n_00.mjs';
 const [acao, arg] = process.argv.slice(2);
 const ARQ = process.env.PUBLICACAO_ESTADO || '/tmp/publicacao.json';
 if (acao === 'estado') {
   let estado = {};
   try {
     const r = await pedir00({ acao: 'estado' });
+    anotarProva(r.j, 'Ler o estado');
     if (r.ok) estado = JSON.parse(r.j.resultado || '{}');
     else console.log(`::warning::O 00 não deu o estado da publicação (${r.j.erro || 'HTTP ' + r.status}); a publicação faz como antes.`);
   } catch (e) { console.log('::warning::Sem o estado da publicação: ' + e.message); }
@@ -21,6 +22,7 @@ if (acao === 'estado') {
   console.log('Último commit publicado: ' + (estado.ultimo_commit || '(nenhum guardado)') + '; SQL aplicados: ' + Object.keys(estado.aplicados || {}).length);
 } else if (acao === 'publicado') {
   const r = await pedir00({ acao: 'publicado', commit: String(arg || '') });
+  anotarProva(r.j, 'Guardar o commit publicado');
   if (!r.ok) { console.log(`::warning::Não consegui guardar o commit publicado (${r.j.erro || 'HTTP ' + r.status}). A próxima publicação compara com o push dela.`); process.exit(0); }
   console.log('Commit publicado guardado: ' + arg);
 } else if (acao === 'base') {
