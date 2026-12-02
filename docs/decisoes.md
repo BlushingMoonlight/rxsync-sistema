@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-237**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-242**; a DEC-238 a DEC-241 são as respostas do Jean de 02/12/2026, no #317),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -274,6 +274,7 @@ correspondente.
 | [DEC-234](#dec-234) | A Tudech (CLI-903) fica "Suspenso", não passa pelo fim de contrato pelo 31 e não vem para o banco novo; some com o Postgres dedicado (Q-F4-17) | vigente | — |
 | [DEC-235](#dec-235) | Fase 4, trilha 1: o Chatwoot e a Evolution nos endereços automáticos do Dokploy (os 12 workflows, os cenários, o site e os documentos) e a Política v27 (o sslip.io também no chat e no WhatsApp) | vigente | — |
 | [DEC-236](#dec-236) | Fase 4: o workflow 07 e a Action "Fase 4" montam, copiam e conferem o banco novo, sem as linhas saírem do n8n; temporários (saem no PR 6) | vigente | — |
+| [DEC-237](#dec-237) | Os Termos v10 com a Fase 4 (a BrasilAPI, o sslip.io e o Reservio no Anexo II; `sql/115`, a chave `termos_v10`; um e-mail só com a v9) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -6091,3 +6092,31 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** DEC-233; plano da Fase 4.
 - **Mapa:** [sistema](mapa/sistema.md)
+### DEC-237
+**Os Termos v10 com a Fase 4: a BrasilAPI, o sslip.io e o Reservio no Anexo II**
+- **Data:** 02/12/2026.
+- **Decisão** (o Jean, 02/12/2026, ponto 2 do J-76; entra com a trilha 1 da Fase 4, no mesmo par de PRs da Política v27):
+  - **os Termos v10** (`termos/2026-12-v10.html` no site): o Anexo II, item 9, ganha a **BrasilAPI** (o CEP e o CNPJ
+    digitados na contratação, direto do navegador de quem contrata; dados do próprio Cliente, cláusula 13.5) e o
+    **sslip.io** (o nome dos endereços do servidor de automação, do chat do site e do WhatsApp, que continuam no
+    `sslip.io` depois da Fase 4; só a consulta do nome, sem o conteúdo), e a linha do Sistema de Gestão do Cliente cita
+    o **Reservio**, na integração da agenda, como exemplo (como a Política já fazia). O resto do texto é o da v9. A
+    versão e a data mudam no próprio documento;
+  - **o banco (`sql/115`):** a chave `termos_v10` (NAO; nível 3, "Termos v10"), o gatilho da data
+    (`v10_ligada_em`), a `rx_termos_vigente_v9` (a regra até a v9, sem mudança) e a `rx_termos_vigente` nova: a v10 vale
+    nos contratos novos desde o Merge e, com a chave ligada, para todos, com os 30 dias para quem já é cliente, em
+    qualquer versão anterior; **a `termos_v9` não precisa ser ligada antes**. O workflow 04 manda o "ligar_chave" da
+    `termos_v10` à `rx_central_termos_v10`. O `sql/115` entra no banco de hoje pelo próprio Merge (a publicação) e no
+    banco novo pela montagem; a chave e a data vêm na cópia da `central_config` e da `estado_workflows`;
+  - **o site:** o contratar, o painel, os links do rodapé e dos guias, a Política (o link) e os testes passam à v10;
+  - **o e-mail às clínicas:** precisa, como em toda versão nova (os 30 dias da cláusula 20, DEC-150). Como a `termos_v9`
+    ainda não foi ligada nem o e-mail dela foi mandado, **um e-mail só** cobre a v9 e a v10 (e a Política v27), e o
+    Jean liga **só a `termos_v10`** no mesmo dia (#167).
+- **Por quê:** a contratação já consultava a BrasilAPI e as páginas já usavam o `sslip.io` sem estarem no Anexo II; a
+  Fase 4 põe o chat e o WhatsApp também no `sslip.io` (DEC-235). Decisão do Jean.
+- **Descartado:** dois e-mails (um da v9, outro da v10); ligar a `termos_v9` antes da `termos_v10`; esperar o fim da
+  Fase 4 para os Termos.
+- **Situação:** vigente. A chave `termos_v10` fica desligada até o Jean mandar o e-mail.
+- **Código antigo:** —
+- **Origem:** J-76 da #167, ponto 2; #312.
+- **Mapa:** [banco](mapa/banco.md), [central](mapa/central.md), [painel](mapa/painel.md), [site](mapa/site.md), [jornadas](mapa/jornadas.md), [funcionalidades](mapa/funcionalidades.md)

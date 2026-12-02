@@ -30,7 +30,7 @@ UPDATE central_sessoes SET senha_em = now();
 
 -- 3) ligar com o nível 3: grava a data e a v7 vale
 SELECT pg_temp.ok((pg_temp.chave('SIM', 'CONFIRMAR', 'termos V7')->>'ok')::boolean AND pg_temp.data() IS NOT NULL, 'ligar com o nível 3 grava a data');
-SELECT pg_temp.ok(rx_termos_vigente()->>'versao' = '2026-10-v7' AND rx_termos_vigente()->'aceitas_contrato' = '["2026-10-v7", "2026-11-v8", "2026-11-v9"]', 'depois de ligar, contrato novo só a v7 (e a v8 e a v9, que valem nos contratos novos desde o sql/083 e o sql/105)');
+SELECT pg_temp.ok(rx_termos_vigente()->>'versao' = '2026-10-v7' AND rx_termos_vigente()->'aceitas_contrato' = '["2026-10-v7", "2026-11-v8", "2026-11-v9", "2026-12-v10"]', 'depois de ligar, contrato novo só a v7 (e a v8, a v9 e a v10, que valem nos contratos novos desde o sql/083, o sql/105 e o sql/115)');
 CREATE TEMP TABLE t_data AS SELECT pg_temp.data() AS em;
 
 -- 4) desligar: a data fica e a v7 continua valendo
@@ -42,9 +42,9 @@ SELECT pg_temp.ok((pg_temp.chave('SIM', 'CONFIRMAR', 'Termos v7')->>'ok')::boole
 
 -- 6) os 30 dias de quem já é cliente
 UPDATE estado_workflows SET valor = jsonb_build_object('em', now() - interval '10 days') WHERE workflow = 'termos' AND chave = 'v7_ligada_em';
-SELECT pg_temp.ok(rx_termos_vigente()->'aceitas' = '["2026-10-v6", "2026-10-v7", "2026-11-v8", "2026-11-v9"]', 'dia 10: quem já é cliente ainda pode estar na v6 (e quem contratou na v8 ou na v9 segue nelas, sql/105)');
+SELECT pg_temp.ok(rx_termos_vigente()->'aceitas' = '["2026-10-v6", "2026-10-v7", "2026-11-v8", "2026-11-v9", "2026-12-v10"]', 'dia 10: quem já é cliente ainda pode estar na v6 (e quem contratou na v8, na v9 ou na v10 segue nelas, sql/105 e sql/115)');
 UPDATE estado_workflows SET valor = jsonb_build_object('em', now() - interval '31 days') WHERE workflow = 'termos' AND chave = 'v7_ligada_em';
-SELECT pg_temp.ok(rx_termos_vigente()->'aceitas' = '["2026-10-v7", "2026-11-v8", "2026-11-v9"]', 'dia 31: só a v7 (e a v8 e a v9 de quem contratou nelas, sql/105)');
+SELECT pg_temp.ok(rx_termos_vigente()->'aceitas' = '["2026-10-v7", "2026-11-v8", "2026-11-v9", "2026-12-v10"]', 'dia 31: só a v7 (e a v8, a v9 e a v10 de quem contratou nelas, sql/105 e sql/115)');
 
 DO $$ BEGIN RAISE NOTICE 'sql/063: conferências ok'; END $$;
 ROLLBACK;
