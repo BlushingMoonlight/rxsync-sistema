@@ -32,7 +32,7 @@
         1344
       ],
       "parameters": {
-        "jsCode": "const req  = $input.first().json;\nconst body = req.body || {};\n\nif ((req.headers['x-rxsync-origem'] || '') !== 'rxsync-site-2026') {\n  throw new Error('Origem não autorizada');\n}\n\nconst token = String(body.token || '').trim();\nconst acao  = String(body.acao  || 'qr').trim();\n// O token aqui é o do link de conexão (o que a página de conectar recebe no endereço). DEC-097 (sql/042): o painel manda a sessão (cabeçalho\n// x-rxsync-painel); com ela, o \"Reconectar\" mostra o código. DEC-212: o token do painel não vale mais aqui.\nconst sessao = String(req.headers['x-rxsync-painel'] || '').trim();\n\nif (!/^[0-9a-f]{64}$/.test(sessao) && (!token || token.length < 12)) throw new Error('Token ausente ou inválido');\nif (!['qr', 'status', 'testar', 'whatsapp'].includes(acao)) throw new Error('Ação desconhecida');\n\nreturn [{ json: { token, sessao: /^[0-9a-f]{64}$/.test(sessao) ? sessao : '', acao, confirmar: body.confirmar === true } }];"
+        "jsCode": "const req  = $input.first().json;\nconst body = req.body || {};\n\nif ((req.headers['x-rxsync-origem'] || '') !== 'rxsync-site-2026') {\n  throw new Error('Origem não autorizada');\n}\n\nconst token = String(body.token || '').trim();\nconst acao  = String(body.acao  || 'qr').trim();\n// O token aqui é o do link de conexão (o que a página de conectar recebe no endereço). DEC-097 (sql/042): o painel manda a sessão (cabeçalho\n// x-rxsync-painel); com ela, o \"Reconectar\" mostra o código. DEC-212: o token do painel não vale mais aqui.\nconst sessao = String(req.headers['x-rxsync-painel'] || '').trim();\n\nif (!/^[0-9a-f]{64}$/.test(sessao) && (!token || token.length < 12)) throw new Error('Token ausente ou inválido');\n// DEC-243: qr_nao_veio = o painel esperou uns 45 segundos e o código não veio; o 23 avisa o Jean.\nif (!['qr', 'status', 'testar', 'whatsapp', 'qr_nao_veio'].includes(acao)) throw new Error('Ação desconhecida');\n\nreturn [{ json: { token, sessao: /^[0-9a-f]{64}$/.test(sessao) ? sessao : '', acao, confirmar: body.confirmar === true } }];"
       }
     },
     {
@@ -234,6 +234,31 @@
               },
               "renameOutput": true,
               "outputKey": "whatsapp"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "e4a1b2c3-0243-4000-8000-000000000243",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "qr_nao_veio",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "qr_nao_veio"
             }
           ]
         },
@@ -343,14 +368,18 @@
         "url": "=https://rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io/instance/connect/{{ $('Achar cliente').first().json.instancia }}",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
-        "options": {}
+        "options": {
+          "timeout": 20000
+        }
       },
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
           "name": "Evolution API"
         }
-      }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
     },
     {
       "id": "af5b81b8-a1ad-4692-9fcf-ae03c204f7d3",
@@ -390,7 +419,7 @@
       ],
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify(\n  $json.status === 'conectado'\n    ? { ok: true, status: 'conectado' }\n    : { ok: true, status: 'pendente',\n        qr: ($json.base64 || ($json.qrcode && $json.qrcode.base64) || '') }\n) }}",
+        "responseBody": "={{ JSON.stringify(\n  $json.status === 'conectado'\n    ? { ok: true, status: 'conectado' }\n    // DEC-243: sem o código ainda (a Evolution responde só {\"count\": 0} enquanto gera, ou deu erro), \"gerando\":\n    // o painel continua esperando e, depois de uns 45 segundos, diz à clínica o que fazer e chama o qr_nao_veio.\n    : (($json.base64 || ($json.qrcode && $json.qrcode.base64) || '')\n      ? { ok: true, status: 'pendente', qr: ($json.base64 || $json.qrcode.base64) }\n      : { ok: true, status: 'gerando' })\n) }}",
         "options": {}
       }
     },
@@ -1841,6 +1870,60 @@
       "parameters": {
         "jsCode": "// DEC-223: um item por clínica que recebe o e-mail \"WhatsApp desconectado\" (queda confirmada, estado real, não geral).\nreturn ($('Mudou a conexão?').first().json.avisos_clinica || []).map(a => ({ json: a }));"
       }
+    },
+    {
+      "id": "3cd7b1ef-4e67-4aa8-88e0-982e56aa3ce8",
+      "name": "Notificar (código não veio)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        -2464,
+        1104
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "alertas"
+            },
+            {
+              "name": "texto",
+              "value": "=⚠️ O código do WhatsApp não veio\n\n{{ $('Achar cliente').first().json.nome_exibicao }} ({{ $('Achar cliente').first().json.cliente_id }})\nInstância: {{ $('Achar cliente').first().json.instancia }}\n\nA clínica tocou em \"Reconectar ou trocar o número\" no painel e, em uns 45 segundos, a Evolution não gerou o código (a resposta veio sem ele, só com \"count\"). O painel disse à clínica que a RXSync foi avisada e fala com ela pelo e-mail.\nContato: {{ $('Achar cliente').first().json.email || '-' }}\n\nNa Evolution: o \"Restart\" da instância e, se continuar, a versão (DEC-243)."
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "id": "5e4383da-7c97-4293-9291-d41db15d6475",
+      "name": "Responder (avisado)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -2240,
+        1104
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, avisado: !$json.error }) }}",
+        "options": {}
+      }
     }
   ],
   "connections": {
@@ -1937,6 +2020,13 @@
         [
           {
             "node": "Estado p/ voltar ao WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notificar (código não veio)",
             "type": "main",
             "index": 0
           }
@@ -2634,6 +2724,17 @@
         [
           {
             "node": "Montar e-mail (WhatsApp caiu)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notificar (código não veio)": {
+      "main": [
+        [
+          {
+            "node": "Responder (avisado)",
             "type": "main",
             "index": 0
           }

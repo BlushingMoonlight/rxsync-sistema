@@ -1,0 +1,31 @@
+{
+  "_sobre": "Workflow 23 (DEC-243): o painel esperou uns 45 segundos e o código não veio; ele manda qr_nao_veio. Esperado: o alerta ao Jean e \"avisado\", sem pedir código à Evolution. (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"INSERT INTO painel_usuarios (cliente_id, email, senha_hash) VALUES ('CLI-CNX-VIVO', 'viva@clinica.test', 'x'); INSERT INTO painel_sessoes (token_hash, usuario_id, cliente_id, expira_em) SELECT rx_central_sha(repeat('ab', 32)), id, cliente_id, now() + interval '8 hours' FROM painel_usuarios WHERE cliente_id = 'CLI-CNX-VIVO'\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "qr_nao_veio"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "simular": {
+    "Notificar (código não veio)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "Notificar (código não veio)",
+    "\"avisado\":true"
+  ],
+  "_nao_espera": [
+    "Pegar QR",
+    "Criar instância"
+  ]
+}

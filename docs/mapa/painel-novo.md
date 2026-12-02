@@ -169,7 +169,7 @@ Os caminhos antigos que o servidor citava e o que ficou (PR da #219):
 
 | Caminho antigo | Quem citava | Agora |
 | --- | --- | --- |
-| Conta › WhatsApp (› Reconectar) | 23, `sql/040`, `042` | Conta › WhatsApp da clínica, botão "Reconectar ou trocar o número" (23 e `sql/079`) |
+| Conta › WhatsApp (› Reconectar) | 23, `sql/040`, `042` | Conta › WhatsApp da clínica, botão "Reconectar ou trocar o número" (23 e `sql/079`); sem o código em uns 45 segundos, a tela diz que a RXSync foi avisada (o 23, `qr_nao_veio`, `sql/116`, DEC-243) |
 | Agenda › Ajustes da agenda › Pagamento | 32, `sql/044` | Agenda › Ajustes da agenda › Receber dos pacientes (32 e `sql/079`) |
 | Agenda › Integração | 12 | Agenda › Ajustes da agenda › Integração e planilhas › Reservio (12) |
 | Central › Marketing (› Leads) e Central › Números de WhatsApp | `sql/031`, `032`, `058` | saíram com a prospecção (DEC-224) |
@@ -969,6 +969,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-213](../decisoes.md#dec-213) · O painel antigo sai por inteiro (a página de passagem, o aviso do `?t=` e as assinaturas antigas das funções)
 - [DEC-223](../decisoes.md#dec-223) · "Pagamento por Pix combinado com a RXSync" em Plano e pagamento e a faixa "WhatsApp desconectado" (com o e-mail do 23)
 - [DEC-239](../decisoes.md#dec-239) · O padrão de nomes da #265: as linhas novas do dicionário (Central, clínica × cliente, aviso de evento, resumo do paciente e da agenda) e as exceções escritas; as renomeações depois da Fase 4
+- [DEC-243](../decisoes.md#dec-243) · O código do WhatsApp que não vem: a tela espera uns 45 segundos, avisa a RXSync e diz à clínica o que fazer
 
 ## 13. Depois dos testes do Jean de 31/10/2026 (#225)
 
