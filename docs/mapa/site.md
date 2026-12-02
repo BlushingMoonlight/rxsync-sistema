@@ -102,7 +102,7 @@ flowchart LR
 | Origem | Destino | O que passa |
 |---|---|---|
 | Resend | 41 (`/email-recebido`) | Aviso de e-mail recebido. Desde o PR 1 de 22/10/2026 (DEC-138): o Webhook responde 200 na hora (sempre) e guarda o corpo cru; a assinatura svix é conferida no banco (`rx_resend_assinatura`; modo em `config_segredos`, que fica em observar: a recusa foi abandonada, DEC-160), com a contagem do dia em `estado_workflows` (`41_assinatura`) e um aviso por dia em Alertas. Desde o `sql/070` (S16 da #203), o motivo `sem_segredo` (o segredo nunca colado) só entra na contagem, sem aviso. Segue só se o destinatário for uma das duas caixas da RXSync e vier o `email_id`. |
-| 41 | Resend → 02 | Busca o e-mail no Resend (confirma o remetente) e manda para Suporte só "📧 Chegou e-mail de alguém @dominio", com só o domínio de quem mandou: sem o endereço, o nome, o assunto e o texto, que podem ser ou citar paciente (N-34, DEC-154). O e-mail inteiro se lê no Resend (Emails › Received). |
+| 41 | Resend → 02 | Busca o e-mail no Resend (confirma o remetente) e manda para Suporte só "📧 Chegou e-mail de alguém @dominio", com só o domínio de quem mandou: sem o endereço, o nome, o assunto e o texto, que podem ser ou citar paciente (N-34, DEC-154). O e-mail inteiro se lê no Resend (Emails › Received), onde o Jean lê todos (DEC-230). |
 | `index.html` | 41 (`/formulario-site`) | Pedido de demonstração (plano escolhido, contato). Recusado sem o cabeçalho do site, que só filtra robôs simples (W-07); a proteção é o limite de 30 por hora no banco. |
 | 41 | 02 | Só "📋 Novo pedido de demonstração, veja na Central › Crescimento" (era o "Funil" da Central até o PR B de 27/10/2026, S8), em Vendas: sem nome, clínica, e-mail, WhatsApp nem `wa.me` (DEC-061). |
 | 41 | banco | Desde o `sql/059` (W-04, DEC-135): antes do aviso, `rx_central_pedido_conferir` confere o limite de 30 pedidos por hora. Fora dele: o pedido não é gravado e o "não foi guardado" sai no máximo uma vez por hora; banco fora: avisa do mesmo jeito. |
@@ -393,13 +393,11 @@ saíram dela.
 6. **O chat abre numa aba nova na contratação, no onboarding e na conexão do WhatsApp** (`rxsync` #79, DEC-152). Quem
    está no meio de um desses passos vai para a página inicial para conversar; o que já foi digitado fica na aba de
    origem. Nas três páginas, a regra de segurança não deixa o widget do Chatwoot carregar ali.
-7. **O e-mail recebido se perde** (01/12/2026): o 41 cria só "Chegou e-mail de alguém @dominio" em Suporte, e o texto
-   fica no Resend, que ninguém abre todo dia; a primeira clínica de verdade contou que escreveu e não teve resposta. O `contato@`
-   recebe de verdade (o único MX do domínio é o recebimento do Resend), mas o 41 só segue com o `contato@` e o `jean@`;
-   os e-mails da própria Central ao `jean@` (o dos urgentes e o código de entrada) também só se leem no Resend e viram,
-   cada um, um aviso em Suporte; e o webhook de e-mail recebido é um só para a conta do Resend (os outros projetos
-   passam pelo 41, que joga fora). A proposta, com as questões Q-EM-1 a Q-EM-4 para o Jean, está em
-   [`docs/planos/2026-12-01-email-recebido.md`](../planos/2026-12-01-email-recebido.md).
+7. ~~**O e-mail recebido se perde**~~ (01/12/2026): respondido pela DEC-230. O Jean lê os e-mails recebidos direto no
+   Resend, inclusive o `contato@` (o canal da Política para os titulares) e os da própria Central ao `jean@`; o 41
+   continua só com o aviso de que chegou e-mail, e cada e-mail da Central ao `jean@` também vira um aviso em Suporte. O
+   webhook de e-mail recebido segue um só para a conta do Resend (o 41 joga fora o que não é do RXSync). A proposta e o
+   MX conferido estão em [`docs/planos/2026-12-01-email-recebido.md`](../planos/2026-12-01-email-recebido.md).
 
 **Auditoria "pente fino" de 19/10/2026** (cruzamentos de 20, 21 e 22/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118):
 o W-07 e o W-08 (#161) e o N-07 (#101, as promessas sem prova na Política) saíram com o `rxsync` #76. O cabeçalho
@@ -424,6 +422,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-125](../decisoes.md#dec-125) · Demonstração por link (substituída pela DEC-214)
 - [DEC-128](../decisoes.md#dec-128) · Formulário do site da AVX pelo workflow 41: só no aviso interno (categoria avx), com os dados, fora do banco (na Central › Avisos desde a DEC-184)
 - [DEC-229](../decisoes.md#dec-229) · O formulário da AVX saiu do RXSync: nada no 41 nem no 02; os avisos dela e o assunto AVX saíram da Central no `sql/114` (ADR 0011)
+- [DEC-230](../decisoes.md#dec-230) · E-mail recebido: o Jean lê no Resend (inclusive o canal da Política para os titulares); o 41 continua só com o aviso
 - [DEC-091](../decisoes.md#dec-091) · Link de pagamento fixo, marcação de "paga" e filtro de não pagas
 - [DEC-092](../decisoes.md#dec-092) · Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31
 - [DEC-093](../decisoes.md#dec-093) · Importação da agenda por planilha, no molde da DEC-040

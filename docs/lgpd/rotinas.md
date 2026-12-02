@@ -41,7 +41,8 @@ errada no 10), uma clínica, um paciente ou o próprio Jean.
 ## 2. Pedidos de titulares (Política, seção 11; Anexo II, item 6(iv); LGPD, arts. 18 e 19)
 
 **Por onde chega:** contato@rxsync.com.br com o assunto "Privacidade" (Política, seção 11), ou por qualquer outro canal
-(o Jean encaminha para lá).
+(o Jean encaminha para lá). O Jean lê o `contato@` direto no Resend, onde ele entra sempre; a Central só mostra o
+aviso "Chegou e-mail de alguém @dominio" (DEC-230). Ele responde pelo próprio e-mail.
 
 **Passo a passo:**
 1. **Anotar** no registro do Jean: a data, quem pediu, o que pediu, e o prazo.

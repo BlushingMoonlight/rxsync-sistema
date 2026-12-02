@@ -6,10 +6,10 @@
 (`contato@rxsync.com.br`) chegue a ele inteiro (quem mandou, o assunto e o texto), em vez de só o aviso "Chegou e-mail
 de alguém @dominio" (DEC-154, hoje pela DEC-184). Para o Jean e para a sessão que for construir.
 
-**Estado:** a proposta saiu. **Nada mudou** no n8n, no banco, no Resend nem no site. A construção espera a resposta do
-Jean às questões da seção 7 (Q-EM-1 a Q-EM-4). A resposta vira DEC no PR que a aplicar, com o fluxo desta página.
-
-**Não cria DEC.** Revisa a regra do e-mail recebido (DEC-154, substituída pela DEC-184; seção 5): ela só muda no PR da construção.
+**Estado:** respondida pelo Jean em 01/12/2026 e **concluída sem construção** (DEC-230): ele lê os e-mails
+recebidos direto no Resend, inclusive os do canal da Política para os titulares; o 41 continua só com o aviso; ele
+responde pelo próprio e-mail; nenhuma chave nova no Resend. Nada mudou no n8n, no banco, no Resend nem no site. As
+seções 3 a 6 ficam como registro da proposta que não foi adiante; as respostas estão na seção 7.
 
 ## 1. O que aconteceu
 
@@ -148,7 +148,14 @@ PR: o aviso do e-mail recebido passa a ser a exceção da promessa 64, com o tex
 - **Ordem:** o `rxsync` (a Política nova) entra e fica vigente antes de o 41 novo ser publicado; o `rxsync-sistema` em
   seguida (a DEC-003 manda o n8n primeiro, e aqui a Política vem antes, por causa da LGPD).
 
-## 7. Questões abertas para o Jean
+## 7. Questões respondidas (DEC-230)
+
+- Q-EM-1 → DEC-230: nenhuma das opções; o Jean lê no Resend, e o 41 continua só com o aviso.
+- Q-EM-2 → DEC-230: pelo próprio e-mail; o "Responder" na Central fica fora, por ora.
+- Q-EM-3 → DEC-230: deixou de existir (nada precisa ler o texto dos recebidos; sem chave nova no Resend).
+- Q-EM-4 → DEC-230: o Jean pergunta à clínica.
+
+O texto das questões, como foi feito:
 
 - **Q-EM-1. O destino.** (A) a Central › Avisos, (B) o seu e-mail ou (C) os dois? **Sugestão: (A)**: não põe
   fornecedor novo na Política, o texto fica atrás da entrada da Central e o prazo é o dos avisos. Se for (B) ou (C):
