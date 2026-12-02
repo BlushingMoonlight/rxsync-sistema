@@ -20,11 +20,11 @@ arquivos de `n8n/`: **1.009 nós** (27 notas, 83 `Notificar (…)`, 27 webhooks,
 | Tipo de peça | Regra que vale hoje | Como está | Casos duplos achados |
 |---|---|---|---|
 | Workflows | `NN - Área - Nome`, faixas 00–49 (o `verificar.mjs` confere) | 27 de 27 no padrão; o arquivo tem o nome do workflow | 4 nomes que não batem com o dicionário (04, 05, 13, 24) |
-| Nós | português, começa pelo que faz; `Notificar (assunto)`; `Webhook` ou `Webhook (assunto)` | 83 de 83 `Notificar (…)` no padrão; 20 de 27 webhooks no padrão | 7 webhooks, 5 agendamentos, 3 notas, 3 maiúsculas, 1 nó com nome velho |
+| Nós | português, começa pelo que faz; `Notificar (assunto)`; `Webhook` ou `Webhook (assunto)` | 83 de 83 `Notificar (…)` no padrão; 20 de 27 webhooks no padrão | 7 webhooks, 5 agendamentos, 8 notas, 3 maiúsculas, 1 nó com nome velho |
 | Tabelas | português, minúsculas, `_`, quase sempre no plural | 76, todas em português | o nome `cadastro` para "a clínica" |
 | Colunas | português, minúsculas, `_` | `cliente_id` em 47 tabelas; ~20 colunas do `cadastro` em inglês ou da planilha | `cliente_id`, `token_autoedicao`, `conta_id`, `briefing_*`, `status` × `situacao` × `estado` |
-| Funções | `rx_` + assunto (+ `rx_central_` na Central, `rx_painel_` no painel) | 304 de 304 começam com `rx_`, menos `feriado_nome` e `pascoa` | poucos pares parecidos (`mascara` × `mascarar`) |
-| SQL | `NNN_assunto.sql` | 115 de 115 no padrão | nenhum (17 nomes citam a prospecção, mas arquivo aplicado não muda) |
+| Funções | `rx_` + assunto (+ `rx_central_` na Central, `rx_painel_` no painel) | as 304 `rx_*`, mais 2 sem o prefixo (`feriado_nome` e `pascoa`) | poucos pares parecidos (`mascara` × `mascarar`) |
+| SQL | `NNN_assunto.sql` | 114 de 114 no padrão | nenhum (17 nomes citam a prospecção, mas arquivo aplicado não muda) |
 | Cenários | `NN_assunto.json`/`.sql` | 759 de 759 no padrão | nenhum |
 | Site, páginas | endereço publicado não muda | `.html` na raiz e pastas com `index.html`, os dois | nenhum que valha mudar |
 | Site, `scripts/` | `<página>_<assunto>.mjs` | 61 arquivos, quase todos no padrão | `csp_teste.mjs` × `teste_csp.mjs`; `painel_da_clinica.mjs` |
@@ -88,7 +88,7 @@ O 04, o 10 e o 24 chamam outros workflows **pelo id** (`mode: "id"`), com o nome
 | `Notificar (…)` | 83, em 23 workflows | 83 | 0 |
 | Webhooks (entrada) | 27 | 20 | 7: `00 Receber do GitHub` (`n8n/00…json:8`), `02 Receber aviso` (`n8n/02…json:8`), `10 Acionar equipe (webhook)`, `10 Avaliação (webhook)`, `30 Cobrar agora`, `30 Link de pagamento`, `41 Formulário do site` |
 | Agendamentos | 19 | 14 ("A cada N minutos", "Todo dia às…") | 5: `21 De 10 em 10 minutos`, `23 De 5 em 5 minutos` (`:412`), `23 De 10 em 10 minutos (vigiar conexão)` (`:1403`), `25 De hora em hora`, `23 Uma vez por dia (grupos)` |
-| Notas (post-it) | 27 | — | 3 jeitos: `Leia-me` (14), `Nota: assunto` (13); 13 workflows sem `Leia-me` (10, 11, 12, 13, 20 a 24, 30, 31, 40, 41) |
+| Notas (post-it) | 27 | — | 2 jeitos: `Leia-me` (14), `Nota: assunto` (13); 13 workflows sem `Leia-me` (10, 11, 12, 13, 20 a 24, 30, 31, 40, 41) |
 | Ferramentas da IA (10 e 13) | 35 | — | em `minusculas_com_traco` (`horarios_livres`, `ver_grade`…): **exceção certa**, é o nome que a IA lê |
 | Perguntas (Se/Escolha) | 176 | terminam com "?" | ok |
 | Começam por substantivo | ~100 | — | "Porteiro" (6 workflows), "Config" (`n8n/31…json:53`), "Agenda Postgres", "Indicadores Postgres", "Resultado: …", "Contatos antigos: estado" |
@@ -97,7 +97,7 @@ O 04, o 10 e o 24 chamam outros workflows **pelo id** (`mode: "id"`), com o nome
 
 | Ação | Verbos usados (nº de nós) |
 |---|---|
-| ler do banco ou de um serviço | Ler (50), Buscar (15), Achar (12), Pegar (10), Reler (5), Procurar (1) |
+| ler do banco ou de um serviço | Ler (50), Buscar (15), Achar (12), Pegar (10), Reler (5), Procurar (1) [contagens aproximadas] |
 | mandar | Enviar (30), Mandar (9) |
 | guardar | Gravar (31), Registrar (24), Salvar (1) |
 | conferir | Conferir (19), Validar (7), Verificar (1), Checar (1) |
@@ -226,7 +226,7 @@ viram **exceção escrita**, não troca. Uma regra curta por peça:
 | **Workflow** | `NN - Área - Nome`; o nome usa o nome do dicionário quando ele existe | 04 → "Central RXSync"; 05 → "Coleta da Central"; 13 → "Assistente de gestão"; 24 → "Painel da clínica". Ficam: as áreas (a área "Clientes" bate com Central › Clientes), o 10, o 11, o 31 | 4 arquivos renomeados e ~32 citações vivas em ~22 arquivos (README, mapa, `CLAUDE.md`, 2 do site) |
 | **Nó** | o verbo do que faz, com 4 verbos certos: **Ler** (banco ou serviço), **Enviar**, **Gravar**, **Conferir**; pergunta termina com "?"; minúscula depois da primeira palavra, menos nome próprio | só os nós da linha de baixo; os ~60 "Buscar", "Achar", "Mandar", "Validar" ficam (trocar seria muito para pouco). A regra vale para nó novo | 3 maiúsculas |
 | **Webhook** | `Webhook` ou `Webhook (assunto)`, sem exceção | os 7 da seção 2.2 | 7 nós; ~46 citações nos workflows (as `$('…')` e as ligações) e ~42 nos cenários |
-| **Agendamento** | "A cada N minutos", "A cada hora", "Todo dia às HhMM" | 5 nós | 5 nós (o "Uma vez por dia (grupos)" do 23 só muda se a hora certa for conferida) |
+| **Agendamento** | "A cada N minutos", "A cada hora", "Todo dia às HhMM" | 5 nós | 5 nós (o "Uma vez por dia (grupos)" do 23 roda às 4h: vira "Todo dia às 4h") |
 | **Nota (post-it)** | a nota principal se chama `Leia-me`; as outras, `Nota: assunto` | a nota principal de 8 workflows (10, 11, 12, 13, 23, 30, 31, 40) | 8 nós. Os 5 sem nota (20, 21, 22, 24, 41) ganham `Leia-me` só se o Jean quiser: é escrever, não renomear |
 | **Nós de IA** | as ferramentas da IA em `minusculas_com_traco` (é o nome que a IA lê) | nada: exceção escrita | 0 |
 | **Tabela** | português, minúsculas, `_`, no plural; prefixo da área (`central_`, `painel_`, `api_`) | nada; `cadastro` fica (exceção: "a tabela das clínicas") | 0 |
@@ -268,7 +268,7 @@ Total: **4 ou 5 PRs**, dentro dos "2 a 5" do plano de zerar.
 ## 4. O que depende da Fase 4
 
 **Como a Fase 4 mexe:** o PR 3 troca o endereço do Chatwoot em 10 workflows e o da Evolution em 7; o PR 5 troca o
-endereço do n8n em **26 dos 27 workflows** (todos menos o 02), em 4 cenários, no `verificar.mjs`, nas 5 páginas do
+endereço do n8n em **24 workflows** (o PR 5 da Fase 4; somando os PRs 3, 5 e 6, são 26 dos 27), em 4 cenários, no `verificar.mjs`, nas 5 páginas do
 site, no painel, na Central, nos 2 `sw.js`, no `csp.mjs` e em 33 testes do site; o PR 6 mexe de novo no 10 e no
 `verificar.mjs`; e o banco `rxsync` é **montado do zero pelos `sql/`** e recebe as linhas do banco antigo **tabela por
 tabela, coluna por coluna** (4.4 a 4.7 do plano). Durante as janelas, nada mais é mergeado e nenhuma cópia do n8n roda.
@@ -277,7 +277,7 @@ tabela, coluna por coluna** (4.4 a 4.7 do plano). Durante as janelas, nada mais 
 |---|---|---|
 | Pacote A (dicionário, DEC do padrão) | **não** | só `docs/mapa/painel-novo.md` e `docs/decisoes.md`; nenhum PR da Fase 4 mexe no `painel-novo.md`. A DEC entra no topo do `decisoes.md`: basta abrir o PR depois do PR 2 da Fase 4 ou rebasear |
 | Pacote B (nomes do n8n) | **sim, até o PR 6** | os PRs 3, 5 e 6 mexem em 26 dos 27 workflows; renomear nó antes mudaria as mesmas linhas (as `$('Nome')`, as ligações) e a conferência da 5.4 compara os workflows com a lista guardada antes da janela. E o pacote precisa de uma cópia do n8n antes, que não pode rodar nas janelas |
-| Pacote C (`token_autoedicao`) | **sim, até o PR 7** | um SQL que renomeia coluna entre a montagem e a cópia quebraria a cópia (ela casa as colunas pelo nome) e a conferência da 4.7. Depois da Fase 4, vira um SQL comum aplicado pelo 00 |
+| Pacote C (`token_autoedicao`) | **sim, até o PR 7** | um SQL que renomeia coluna entre a montagem e a cópia quebraria a cópia (ela casa as colunas pelo nome) e a conferência da 4.7; a volta atrás até o ponto sem volta (6.5 do plano) também copia pelo nome das colunas. Depois da Fase 4, vira um SQL comum aplicado pelo 00 |
 | Pacote D (script do site) | **sim, até o PR 5** | o PR 5 mexe nos 33 testes do site, e o `csp_teste.mjs` é importado por 12 deles |
 | Pacote E (credencial do Asaas) | **não depende** | vai no B-02 (a troca para a produção), que é da trilha do Jean. Só não pode ser feito durante uma janela |
 | Caminho `/autoedicao` (se o Jean quiser mudar) | **sim, até o PR 5, e depois em par** | o PR 5 já troca o endereço do painel e o `sw.js`; trocar o caminho junto misturaria dois assuntos num PR que tem de ser mergeado dentro da janela |
@@ -315,6 +315,5 @@ Fase 4 e da #223.
 - **Q-265-11. A nota "Sair do sandbox" do 30** está com a conta velha (24 nós; são 25). *Sugestão:* corrigir no Pacote B,
   ou já no B-02 se ele vier antes, porque a nota é o passo a passo da troca.
 
-**Não tenho certeza de:** se o "Uma vez por dia (grupos)" do 23 roda numa hora fixa (não conferi a configuração do
-agendamento); e se algum painel instalado na Tela de Início ainda guarda a versão que chama `/autoedicao` depois da
+**Não tenho certeza de:** se algum painel instalado na Tela de Início ainda guarda a versão que chama `/autoedicao` depois da
 troca do `sw.js` no PR 5 da Fase 4 (Q-265-4).
