@@ -128,14 +128,19 @@ flowchart LR
 
 ## Pontos de atenção
 
-Só anotações. O plano vazio, o limite por nome exato, os botões ao descer de plano (DEC-102) e os preços em vários lugares (#79) saíram desta lista em 18/10/2026; a agenda por médico sem botão (DEC-103, #77) saiu no lote seguinte; os cartões do site diferentes do código saíram com a DEC-117 (rxsync#66).
+Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendência, #NN]; as listas do que já saiu não levam. O plano vazio, o limite por nome exato, os botões ao descer de plano (DEC-102) e os preços em vários lugares (#79) saíram desta lista em 18/10/2026; a agenda por médico sem botão (DEC-103, #77) saiu no lote seguinte; os cartões do site diferentes do código saíram com a DEC-117 (rxsync#66).
 
-1. **Enterprise fora do painel.** Contratação, troca de plano e preço do Enterprise são só com a equipe: o 24 responde
+1. **[anotação]** **Enterprise fora do painel.** Contratação, troca de plano e preço do Enterprise são só com a equipe: o 24 responde
    "plano personalizado" e o 20 nunca grava `Enterprise`. Desde a DEC-064, a equipe troca pela Central (chave
    `editar_plano`, desligada), com o valor da proposta e o combinado registrados.
-2. **Liberação não aparece no painel.** Um recurso liberado vale para a assistente e os lembretes, e o painel (24) já
-   lê a `rx_recursos`; mas o texto do painel que diz "disponível no Gestão Inteligente" pode aparecer para um recurso
-   liberado (não conferi cada aviso do painel).
+2. ~~**Liberação não aparece no painel.**~~ Conferido em 02/12/2026 (B-06 do plano de zerar): todo aviso "Plano Gestão"
+   do painel (a trava dos 20 campos do Gestão, o convite de Pacientes, o assistente de gestão, Médicos e tipos, Perguntas
+   antes de agendar, a lista de espera e a leitura de documentos) depende do recurso que o servidor devolve (`sem(k)`,
+   pela `rx_recursos`, que já soma o recurso liberado), e cada campo do Gestão tem o seu recurso no `CAMPO_RECURSO`.
+   Nenhum aviso aparece para um recurso liberado. (A regra antiga pelo nome do plano, em `painel/fonte/99_inicio.js`,
+   só vale se o servidor não mandar `recursos`, e o 24 sempre manda.) Fica só uma **[anotação]**: a lista do que o plano não inclui, nos
+   e-mails do teste grátis (o 25, `rx_teste_nao_inclui`), segue o plano escolhido e não olha as liberações; na prática,
+   não há liberação durante o teste (o teste já libera o Gestão inteiro).
 
 ## Decisões
 

@@ -486,38 +486,38 @@ ligado; qualquer erro dentro deles vira só um aviso no log, e a consulta é gra
 
 ## Pontos de atenção
 
-Só anotações.
+Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendência, #NN]. As listas do que já saiu (o histórico) não levam rótulo.
 
-1. **Quase nada tem chave estrangeira.** `cliente_id`, `paciente_id`, `medico_id` em `agendamentos` e na fila,
+1. **[risco aceito, DEC-105]** **Quase nada tem chave estrangeira.** `cliente_id`, `paciente_id`, `medico_id` em `agendamentos` e na fila,
    `chave_id` em `api_uso` e todas as ligações com o `cadastro` são só pelo valor. Dá para gravar um código que não
    existe; quem protege são os workflows e as funções. Fica assim por enquanto (DEC-105): pôr as chaves exige limpar os
    órfãos antes (anotado na #86).
-2. **Duas regras de nome de paciente.** O painel (Pacientes) compara nomes sem acento (`rx_texto_busca`); a IA (10), a agenda
+2. **[risco aceito, DEC-140]** **Duas regras de nome de paciente.** O painel (Pacientes) compara nomes sem acento (`rx_texto_busca`); a IA (10), a agenda
    do painel (24) e o Reservio (`rx_paciente_achar_criar`) comparam com acento (`lower(btrim)`). O `sql/026` diz que é de
    propósito (decisão P5): "José" e "Jose" viram dois pacientes, e a clínica junta. Fica como regra que pode divergir.
-3. **A regra de feriado está em dois lugares.** O 24 (agenda › Feriados) refaz em SQL a mesma comparação do
+3. **[risco aceito, DEC-140]** **A regra de feriado está em dois lugares.** O 24 (agenda › Feriados) refaz em SQL a mesma comparação do
    `feriado_nome` (data fixa ou Páscoa, ordem nacional › estadual › municipal › facultativo). Se uma mudar, a outra
    precisa acompanhar.
-4. **Intervalo entre mensagens da clínica: 90 s no mínimo** (DEC-140, `sql/060`). A `rx_reservar_envio` é o único lugar
+4. **[anotação]** **Intervalo entre mensagens da clínica: 90 s no mínimo** (DEC-140, `sql/060`). A `rx_reservar_envio` é o único lugar
    do mínimo (antes, 60 s); o 14 pede 90 s e o 28, de 90 a 180 s. O cabeçalho do `sql/022` ("1,5 a 3 minutos") fica como
    estava (arquivo aplicado não muda).
-5. **A FAQ não é apagada, só esvaziada.** No fim do teste ou do contrato, 25 e 31 deixam pergunta e resposta vazias e
+5. **[anotação]** **A FAQ não é apagada, só esvaziada.** No fim do teste ou do contrato, 25 e 31 deixam pergunta e resposta vazias e
    `ativo = 'NAO'`; as linhas ficam. E só as linhas com o marcador `onb-CLI-xxx-` são esvaziadas.
-6. **Tabelas sem workflow que leia ou grave:** `nichos` (ninguém grava), `conferencias_sql` (só os SQL 023 e 026),
+6. **[anotação]** **Tabelas sem workflow que leia ou grave:** `nichos` (ninguém grava), `conferencias_sql` (só os SQL 023 e 026),
    `pacientes_exclusoes` e `avisos_teste_recebidos` (ninguém lê). As funções sem uso estão marcadas na seção 9 ("sem uso"); ficam no banco (DEC-015).
-7. **Datas em texto no `cadastro`** (DEC-045). Desde o `sql/047` (DEC-105), todas no formato `AAAA-MM-DD` (a
+7. **[anotação]** **Datas em texto no `cadastro`** (DEC-045). Desde o `sql/047` (DEC-105), todas no formato `AAAA-MM-DD` (a
    `data_aceite` com a hora: `AAAA-MM-DD HH:MM:SS`, Brasília); quem lê a `data_aceite` (25, 30, `rx_central_dia`,
    `rx_cobrar_agora_pode`) ainda aceita o formato antigo `dd/mm/aaaa, hh:mm:ss`.
-8. **`BEGIN`/`COMMIT` no histórico.** O `sql/historico/10_feriados.sql` usa `BEGIN`/`COMMIT`, o que o `CLAUDE.md` pede
+8. **[anotação]** **`BEGIN`/`COMMIT` no histórico.** O `sql/historico/10_feriados.sql` usa `BEGIN`/`COMMIT`, o que o `CLAUDE.md` pede
    para evitar (a pasta não roda pela publicação, e o `aplicar_sql.mjs` tira essas linhas soltas).
 9. ~~**Só por um projeto Enterprise:** as tabelas e funções `demo_*`~~ Saíram no `sql/107` (DEC-221, #267), sem
     exportar os dados; a `rx_limpeza_prazos` não chama mais a `demo_limpar`.
-10. **Funções reescritas pelo `sql/029`.** `rx_modo_medicos` (depois de novo no `sql/047`, com o botão `func_medicos`), `rx_api_chave_criar`, `rx_api_autorizar`,
+10. **[anotação]** **Funções reescritas pelo `sql/029`.** `rx_modo_medicos` (depois de novo no `sql/047`, com o botão `func_medicos`), `rx_api_chave_criar`, `rx_api_autorizar`,
     `rx_aviso_destino_definir`, `rx_aviso_ligado`, `rx_api_mensagem`, `rx_central`, `rx_central_tela_cliente` e
     `rx_central_limpar` têm a versão valendo no `sql/029`, não no arquivo onde nasceram. Quem for mexer nelas parte do 029.
-11. **`rx_clinica_apagar` (última versão no `sql/047`, que guarda `pacientes_exclusoes`) não conhece as tabelas novas.** A foto do Asaas e as liberações de recurso saem pelo 03
+11. **[anotação]** **`rx_clinica_apagar` (última versão no `sql/047`, que guarda `pacientes_exclusoes`) não conhece as tabelas novas.** A foto do Asaas e as liberações de recurso saem pelo 03
     (`rx_central_limpar`) quando a clínica fica com os dados apagados, não na hora da exclusão (até 1 dia depois).
-12. **`rx_central` e os níveis copiados de novo a cada fase.** `rx_central`, `rx_central_niveis` e `rx_central_leituras`
+12. **[anotação]** **`rx_central` e os níveis copiados de novo a cada fase.** `rx_central`, `rx_central_niveis` e `rx_central_leituras`
     têm a versão valendo no `sql/102` (a saída das demonstrações, DEC-214), como a `rx_central_conferir_nivel`; a
     `rx_central_nivel`, no último SQL que a redefiniu. Quem for mexer nelas parte da versão mais nova (procure `CREATE OR REPLACE FUNCTION rx_central(` em
     `sql/`).

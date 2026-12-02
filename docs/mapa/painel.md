@@ -314,29 +314,29 @@ primeira mensalidade. Teste: `scripts/cenarios/29_conta_exclusao_texto_teste.sql
 
 ## Pontos de atenção
 
-Só anotações. (O antigo ponto 6, "a página decide pelo nome do plano", saiu: o painel trava e destrava cada recurso
+Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendência, #NN]; as listas do que já saiu não levam. (O antigo ponto 6, "a página decide pelo nome do plano", saiu: o painel trava e destrava cada recurso
 pelo `recursos` do `abrir`, DEC-063, e o painel novo nem tem a regra antiga pelo nome do plano. O antigo ponto 8, "o chat do
 painel age como dono", saiu com a DEC-119: o 13 passa ao 24 a sessão de quem conversa, sem o token.)
 
-1. **Médico cadastrado não liga mais a agenda por médico** (DEC-103, #77). A chave "Agenda por médico" (`func_medicos`,
+1. **[anotação]** **Médico cadastrado não liga mais a agenda por médico** (DEC-103, #77). A chave "Agenda por médico" (`func_medicos`,
    no topo de Agenda › Ajustes da agenda › Médicos e tipos, Gestão) é quem liga; com médico cadastrado e a chave desligada, a
    página avisa. As
    clínicas que já usavam médicos foram ligadas pelo `sql/047`.
-2. **Nota mínima da pesquisa sem tela.** `pesquisa_nota_minima` (8, 9 ou 10) é lida pelo 10 e aceita pelo 24 e pela
+2. **[anotação]** **Nota mínima da pesquisa sem tela.** `pesquisa_nota_minima` (8, 9 ou 10) é lida pelo 10 e aceita pelo 24 e pela
    API, mas o painel não tem o campo: na prática fica sempre 9.
-3. **A chave de cada função mora na página do assunto.** "O que ela faz" lista todas, mas as que têm o que configurar
+3. **[anotação]** **A chave de cada função mora na página do assunto.** "O que ela faz" lista todas, mas as que têm o que configurar
    (Agrupar pacientes, Receber dos pacientes, Agenda por médico, Perguntas antes de agendar, Feriados) ligam na página
    delas; quem procurar no lugar antigo acha pela busca (nomes antigos são sinônimos).
-4. **Uma tela, vários workflows.** O painel conversa com seis endpoints (29, 24, 13, 12, 23 e 32); quem mexe numa tela
+4. **[anotação]** **Uma tela, vários workflows.** O painel conversa com seis endpoints (29, 24, 13, 12, 23 e 32); quem mexe numa tela
    precisa saber qual workflow responde. Desde a DEC-097, todos (menos o 29) acham a clínica pela `rx_painel_token`
    (só a sessão do cabeçalho `x-rxsync-painel`, DEC-212); um endpoint novo do painel precisa fazer o mesmo
    (o `verificar.mjs` confere os cinco de hoje).
-5. **O assistente de gestão no Essencial** é barrado duas vezes: no navegador (aviso) e no 13 (recusa). O servidor é
+5. **[anotação]** **O assistente de gestão no Essencial** é barrado duas vezes: no navegador (aviso) e no 13 (recusa). O servidor é
    quem vale.
-6. **A reserva do link de pagamento.** Desde o PR B da #191, quando a equipe pede o link de pagamento e ele não sai (sem conversa no
+6. **[anotação]** **A reserva do link de pagamento.** Desde o PR B da #191, quando a equipe pede o link de pagamento e ele não sai (sem conversa no
    WhatsApp ou o Asaas recusou), o 24 solta a reserva na hora (`rx_pagamento_equipe_soltar`, `sql/062`, item 2 da #139):
    o botão "Enviar link agora" volta a funcionar sem esperar.
-7. **Uma pessoa, uma clínica.** O e-mail de entrada é único em todo o sistema (DEC-115): quem trabalha em duas clínicas
+7. **[anotação]** **Uma pessoa, uma clínica.** O e-mail de entrada é único em todo o sistema (DEC-115): quem trabalha em duas clínicas
    precisa de um e-mail para cada. O campo `usuarios_painel` ("Quem atende no WhatsApp", em Conta › Dados e contrato › Contato e responsável técnico) continua só um texto (não dá acesso a ninguém).
 
 **Auditoria "pente fino" de 19/10/2026** (cruzamento de 20/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118):
