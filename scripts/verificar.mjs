@@ -902,5 +902,20 @@ for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}
       console.log(`::warning title=Método de produto::este PR muda desenho de tela, texto de tela ou e-mail (${telas.slice(0, 5).join(', ')}) e a seção "Fluxo e design" do modelo de PR não está preenchida (marque os itens ou escreva "Não muda tela").`);
   }
 }
+// Fase 4 (DEC-233): os endereços automáticos novos (Chatwoot, Evolution e n8n) só existem depois que o Jean os pede no
+// Dokploy. Até lá, os PRs da Fase 4 levam a marca PREENCHER-…-NOVO, que o scripts/fase4_enderecos.mjs troca pelo endereço
+// de verdade. Arquivo com a marca não pode entrar na main.
+{
+  let arquivos = [];
+  // -z: os nomes com acento vêm como são (sem -z, o git os põe entre aspas e o arquivo não seria lido).
+  try { arquivos = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' }).split('\0').filter(Boolean); } catch { arquivos = []; }
+  const FORA = new Set(['scripts/verificar.mjs', 'scripts/fase4_enderecos.mjs', 'docs/planos/2026-12-01-fase4.md']);
+  for (const f of arquivos) {
+    if (FORA.has(f) || !fs.existsSync(f) || fs.statSync(f).size > 5e6) continue;
+    const t = fs.readFileSync(f, 'utf8');
+    const m = t.match(/PREENCHER-(CHATWOOT|EVOLUTION|N8N)-NOVO/);
+    if (m) erro(`${f}: falta o endereço novo (${m[0]}); rode node scripts/fase4_enderecos.mjs com o endereço que o Jean mandou (Fase 4, DEC-233)`);
+  }
+}
 console.log(erros ? `${erros} problema(s).` : `Tudo certo (${nomes.size} workflows).`);
 process.exit(erros ? 1 : 0);
