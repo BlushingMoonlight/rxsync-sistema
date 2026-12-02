@@ -1,0 +1,31 @@
+{
+  "_sobre": "Workflow 10 (N-53, Fase 4): um endereço que começa com o nome do Chatwoot novo, mas é de outro domínio. Esperado: o anexo é ignorado.",
+  "inicio": "Detectar áudio",
+  "itens": [
+    {}
+  ],
+  "ate": "Detectar áudio",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "content": "",
+          "attachments": [
+            {
+              "file_type": "audio",
+              "data_url": "https://PREENCHER-CHATWOOT-NOVO.exemplo.com/audio.ogg",
+              "extension": "ogg",
+              "file_size": 1000
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"anexoIgnorado\":true"
+  ],
+  "_nao_espera": [
+    "\"temAudio\":true"
+  ]
+}

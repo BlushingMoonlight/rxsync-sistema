@@ -1,0 +1,33 @@
+// Fase 4 (DEC-233, plano docs/planos/2026-12-01-fase4.md, seções 3 e 6): troca as marcas PREENCHER-…-NOVO pelos
+// endereços automáticos que o Dokploy deu ao Chatwoot, à Evolution e ao n8n novos. Os PRs da Fase 4 são abertos com as
+// marcas, porque os endereços só existem depois que o Jean os pede no Dokploy; o verificar.mjs (e o verificar_site.mjs
+// do rxsync) recusam arquivo com a marca, para nenhum PR entrar sem o endereço de verdade.
+// Uso (na pasta do repositório; passe só os endereços que já existem):
+//   node scripts/fase4_enderecos.mjs --chatwoot=<nome>.sslip.io --evolution=<nome>.sslip.io --n8n=<nome>.sslip.io
+//   [--pasta=../rxsync]   (roda também no site; depois, lá, monte o painel e a Central e rode o verificar_site.mjs)
+// Só aceita um nome do Dokploy na VPS (termina em -187-127-49-110.sslip.io), sem https:// e sem barra.
+import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
+const args = Object.fromEntries(process.argv.slice(2).map(a => a.replace(/^--/, '').split('=')));
+const NOMES = { chatwoot: 'PREENCHER-CHATWOOT-NOVO', evolution: 'PREENCHER-EVOLUTION-NOVO', n8n: 'PREENCHER-N8N-NOVO' };
+const VALIDO = /^[a-z0-9][a-z0-9-]{0,80}-187-127-49-110\.sslip\.io$/;
+const trocas = [];
+for (const [k, marca] of Object.entries(NOMES)) {
+  if (!args[k]) continue;
+  if (!VALIDO.test(args[k])) { console.log(`❌ --${k}=${args[k]}: não parece um endereço automático do Dokploy nesta VPS`); process.exit(1); }
+  trocas.push([marca, args[k]]);
+}
+if (!trocas.length) { console.log('Uso: node scripts/fase4_enderecos.mjs --chatwoot=… --evolution=… --n8n=… [--pasta=../rxsync]'); process.exit(1); }
+const FORA = new Set(['scripts/verificar.mjs', 'scripts/fase4_enderecos.mjs', 'scripts/verificar_site.mjs', 'docs/planos/2026-12-01-fase4.md']);
+for (const pasta of ['.', ...(args.pasta ? [args.pasta] : [])]) {
+  const arquivos = execFileSync('git', ['-C', pasta, 'ls-files'], { encoding: 'utf8' }).split('\n').filter(Boolean);
+  let total = 0;
+  for (const f of arquivos) {
+    if (FORA.has(f)) continue;
+    const p = path.join(pasta, f);
+    if (!fs.existsSync(p) || fs.statSync(p).size > 5e6) continue;
+    let t = fs.readFileSync(p, 'utf8'); const antes = t; let n = 0;
+    for (const [marca, valor] of trocas) t = t.split(marca).join(valor), n += antes.split(marca).length - 1;
+    if (t !== antes) { fs.writeFileSync(p, t); total += n; console.log(`${p}: ${n}`); }
+  }
+  console.log(`${pasta}: ${total} troca(s).`);
+}

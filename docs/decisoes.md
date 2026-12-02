@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-234**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-235**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -271,6 +271,7 @@ correspondente.
 | [DEC-231](#dec-231) | Design pelo caminho do ADR 0004 reescrito (pesquisa → protótipo em HTML → código, bloco v9); a ferramenta de design de terceiros sai de tudo, inclusive o ícone dela da cópia do Lucide do site | vigente | — |
 | [DEC-232](#dec-232) | O resumo da Action "Publicar" diz por qual método o 00 conferiu a prova do GitHub (crypto do Node, Web Crypto ou só o token) | vigente | — |
 | [DEC-233](#dec-233) | Fase 4: as respostas do Jean às Q-F4-1 a Q-F4-16 (a Tudech não vem, o Chatwoot e a Evolution num Postgres dedicado novo, o n8n num endereço novo trocado em tudo, a clínica de teste nova, Métricas do zero, janelas o quanto antes) | vigente | — |
+| [DEC-234](#dec-234) | A Tudech (CLI-903) fica "Suspenso", não passa pelo fim de contrato pelo 31 e não vem para o banco novo; some com o Postgres dedicado (Q-F4-17) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -5987,8 +5988,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   segunda versão, aplica cada uma):
   - **a Clínica Pediátrica Tudech** teve o contrato encerrado: não vem para o banco `rxsync` novo, em nada, e some quando o
     Postgres dedicado de hoje sair. A sessão confere se o fim de contrato dos Termos (o aviso, os 15 dias, as conversas)
-    já aconteceu (seção 4.10 do plano); se ainda não, a Q-F4-17 decide se a janela espera os 15 dias ou se ela vem só
-    enquanto eles correm, como exceção ao "não vem" (Q-F4-1);
+    já aconteceu (seção 4.10 do plano); não aconteceu, e a DEC-234 decidiu que não acontece (Q-F4-1 e Q-F4-17);
   - **os bancos:** o Postgres dedicado de hoje (`rxsync-postgres-uuzzsh`) sai; **um Postgres dedicado novo, no projeto
     RXSync** do Dokploy, recebe os bancos do Chatwoot e da Evolution juntos, cada um com o seu usuário, sem porta
     pública (Q-F4-2; item 2 do ADR 0012);
@@ -6018,3 +6018,24 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 01/12/2026; #305.
 - **Mapa:** — (o mapa muda nos PRs que executam o plano)
+
+### DEC-234
+**A Tudech fica "Suspenso" e não vem para o banco novo, sem o fim de contrato pelo 31**
+- **Data:** 02/12/2026.
+- **Decisão** (o Jean, 02/12/2026, resposta à Q-F4-17 do plano da Fase 4):
+  - a Clínica Pediátrica Tudech (CLI-903) **não passa pelo "Excluir a clínica"** da Central nem pelo fim de contrato do
+    workflow 31 (o e-mail "Encerramento da assinatura", os 15 dias para baixar os dados, o envio das conversas e o
+    "Cancelamento concluído");
+  - ela fica **"Suspenso"**, como está, e **não vem** para o banco `rxsync` novo, em nenhuma tabela; as caixas dela no
+    Chatwoot e a instância dela na Evolution entram na lista de sobras e saem antes da cópia do Chatwoot (seções 4.9 e
+    4.10 do plano);
+  - os dados dela somem quando o Postgres dedicado de hoje sair (o fim da Fase 4, seção 7.2 do plano).
+- **Nota:** os Termos de Uso previam, no fim do contrato, o aviso do encerramento e os 15 dias para a clínica baixar os
+  dados (DEC-114, DEC-131 e DEC-205). **O Jean, ciente disso, decidiu assim.**
+- **Por quê:** decisão do Jean.
+- **Descartado:** o fim de contrato pelo 31 antes da janela (atrasaria a Fase 4 em até 15 dias); trazer a Tudech só
+  enquanto os 15 dias corressem (opções (a) e (b) da Q-F4-17).
+- **Situação:** vigente. Completa a DEC-233 (Q-F4-1).
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 02/12/2026; #310.
+- **Mapa:** —

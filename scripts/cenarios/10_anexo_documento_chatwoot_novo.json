@@ -1,0 +1,32 @@
+{
+  "_sobre": "Workflow 10 (N-53, Fase 4, DEC-233): PDF guardado no Chatwoot, no endereço automático novo. Esperado: segue para a leitura do documento, como no endereço de hoje.",
+  "inicio": "Detectar áudio",
+  "itens": [
+    {}
+  ],
+  "ate": "Detectar áudio",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "content": "",
+          "attachments": [
+            {
+              "file_type": "file",
+              "data_url": "https://PREENCHER-CHATWOOT-NOVO/rails/active_storage/blobs/redirect/abc/receita.pdf",
+              "extension": "pdf",
+              "file_size": 1000
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"temDoc\":true",
+    "\"docUrl\":\"https://PREENCHER-CHATWOOT-NOVO/rails/active_storage/blobs/redirect/abc/receita.pdf\""
+  ],
+  "_nao_espera": [
+    "anexoIgnorado"
+  ]
+}
