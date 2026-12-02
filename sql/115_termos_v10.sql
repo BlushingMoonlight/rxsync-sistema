@@ -12,6 +12,7 @@
 --      termos_v10, como manda o da termos_v9 para a rx_central_termos_v9).
 -- Quem usa: workflows 04 (Central), 20 (contratação, aceitas_contrato) e 29 (painel: senha e Termos), pela
 --   rx_termos_vigente e pela rx_painel_termos.
+--   (e a descrição da chave termos_v9 na Central passa a dizer que ela não precisa ser ligada).
 -- Pode rodar de novo: ON CONFLICT DO NOTHING, DROP TRIGGER IF EXISTS e CREATE OR REPLACE.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
@@ -32,6 +33,11 @@ COMMENT ON FUNCTION rx_termos_v10_data() IS 'Gatilho da central_config (sql/115)
 DROP TRIGGER IF EXISTS central_config_termos_v10 ON central_config;
 CREATE TRIGGER central_config_termos_v10 AFTER INSERT OR UPDATE OF valor ON central_config
   FOR EACH ROW WHEN (NEW.chave = 'termos_v10') EXECUTE FUNCTION rx_termos_v10_data();
+
+-- A chave termos_v9 não precisa mais ser ligada (a v10 passa por cima de qualquer versão anterior): a descrição dela na
+-- Central passa a dizer isso.
+UPDATE central_config SET descricao = 'Termos de Uso v9: não precisa ser ligada; use a termos_v10, que vale para quem está em qualquer versão anterior (DEC-237, sql/115)'
+ WHERE chave = 'termos_v9';
 
 -- ============================================================ 2) a regra de hoje, com outro nome
 -- rx_termos_vigente_v9: o corpo da rx_termos_vigente do sql/105, sem mudança.

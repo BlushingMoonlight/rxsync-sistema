@@ -162,7 +162,7 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| `contratar.html` | `termos/2026-12-v10.html` | Os termos vigentes (v10 desde a Fase 4, DEC-237; antes, a v9, DEC-219, a v8, DEC-182, e a v7, DEC-150) aparecem preenchidos com os dados digitados. |
+| `contratar.html` | `termos/2026-12-v10.html` | Os termos vigentes (v10 desde o Merge do #312, DEC-237; antes, a v9, DEC-219, a v8, DEC-182, e a v7, DEC-150) aparecem preenchidos com os dados digitados. |
 | `contratar.html` | 20 | `versao_termos = '2026-12-v10'`, `aceite_dpa = 'SIM'`, `_aceite_termos`; o 20 grava a versão pela regra do contrato novo (`rx_termos_vigente`, DEC-150), a data (horário de Brasília) e o IP do cabeçalho. |
 | 20 | Clínica | E-mail-comprovante com o link da versão aceita. |
 | `onboarding.html` | 22 | Aprovação do conteúdo pelo responsável técnico (nome e conselho), com data e hora (cláusula 9.2). |
