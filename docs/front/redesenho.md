@@ -9,9 +9,10 @@ código**. Este documento junta o fluxo de hoje, atualizado, e aponta para a pes
 
 **Estado:** o fluxo e a pesquisa saíram. **Nada de tela, código nem prancheta mudou.** As pranchetas em HTML ficam para
 depois da Fase 4 (o plano `docs/planos/2026-12-01-fase4.md`), porque a Fase 4 troca os endereços do n8n e do chat que
-as páginas usam. As perguntas da pesquisa (Q-RD-1 a Q-RD-8) esperam o Jean.
+as páginas usam. As perguntas da pesquisa (Q-RD-1 a Q-RD-8) foram respondidas pelo Jean em 02/12/2026 (DEC-240;
+o card do CFM saiu já, DEC-241).
 
-**Não cria DEC.** As respostas do Jean viram DEC no PR que as aplicar.
+**As respostas do Jean** estão na DEC-240 e na DEC-241.
 
 ## 1. O caminho
 
@@ -124,6 +125,8 @@ A Central não entra no redesenho público, mas qualquer token ou componente que
 
 ## 5. Questões abertas para o Jean
 
-As oito da pesquisa, seção 5.3 (**Q-RD-1 a Q-RD-8**), cada uma com a sugestão ao lado: o corpo do site em 16 ou 18 px;
-a tela do painel que vira prova no site; a declaração de acessibilidade; o card do CFM; os depoimentos de médicos; o
-sumário do contrato; o direito de arrependimento (tarefa jurídica do Jean); a animação do topo.
+Nenhuma. As oito da pesquisa (**Q-RD-1 a Q-RD-8**) foram respondidas em 02/12/2026 com as sugestões (DEC-240): o corpo
+do site em 18 px e o painel em 16 px (`--t-corpo-site`); a tela Hoje no celular como prova principal; "segue a WCAG 2.2,
+nível AA" só depois dos testes; o card do CFM já, fora do redesenho (DEC-241); depoimento de médico sem número; o
+sumário do contrato e o direito de arrependimento como tarefas jurídicas do Jean (#167); a animação do topo para depois
+de uma volta. Tudo, menos o card do CFM, entra nas pranchetas depois da Fase 4.

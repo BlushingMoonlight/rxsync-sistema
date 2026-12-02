@@ -87,7 +87,8 @@ flowchart LR
 A mesma coisa com o mesmo nome em todo lugar (decisão 12). A coluna "Painel novo" é o nome que vale; a coluna "Painel
 antigo" guarda o nome que ele usava (a busca do painel acha os dois); as outras dizem onde o nome ainda aparece. A
 Central passou aos nomes do painel na entrega 5; "servidor" = só muda por SQL ou workflow (fica no "Fora do escopo" do
-plano). Conferido no pente fino de 26/10/2026 e de novo na [auditoria de fluxo e design de 01/11/2026](../auditorias/2026-11-01-fluxo-e-design.md) (as 8 linhas novas no fim).
+plano). Conferido no pente fino de 26/10/2026 e de novo na [auditoria de fluxo e design de 01/11/2026](../auditorias/2026-11-01-fluxo-e-design.md) (as 8 linhas novas no fim). As 4 últimas linhas e os acertos em "Aviso no aparelho" e "Avisos internos" vêm do
+padrão de nomes da #265 (DEC-239).
 
 | Coisa | Painel novo | Painel antigo | Onboarding e contratação | Central | E-mails e avisos | Servidor (ação, campo) |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -126,12 +127,16 @@ plano). Conferido no pente fino de 26/10/2026 e de novo na [auditoria de fluxo e
 | O serviço opcional de R$ 999 (era a taxa de implantação) | **Implantação completa** | taxa de implantação | "Quero a Implantação completa" (opcional) | ficha › Contato "Implantação completa"; ação "Cancelar a cobrança da implantação" | "Implantação completa — RXSync" | `implantacao_completa`, `implantacao_suporte_ate`, DEC-182 |
 | As dicas da primeira vez em cada tela | **Tour**; "Rever o tour" (Conta › Ajuda) | — | — | — | — | `painel_usuarios.tour`, `tour_ler`, `tour_marcar` (29), DEC-178 |
 | Pôr o painel ou a Central na Tela de Início | **Instalar** ("Instalar o painel", uma linha em Hoje; "Instale a Central", cartão no fim de Hoje) | — | — | cartão em Hoje; passo a passo também em Mais › Segurança | — | manifest, `painel/app.js`, `central/fonte/11_app.js` |
-| Aviso no aparelho | **Notificações** ("Ativar notificações") | — | — | Mais › Segurança (bloco Notificações neste aparelho) (por assunto) | — | `painel_push`, `central_push`, DEC-181 |
-| Avisos internos da RXSync | **Avisos** (Central › Avisos, a central de avisos) | — | — | Avisos (antes, só o resumo, sem o texto) | "Alerta na Central" (só os urgentes) | `central_avisos.texto`, DEC-179, DEC-184 |
+| Aviso no aparelho | **Notificações** ("Ativar notificações"; uma delas é **notificação**, nunca "aviso", DEC-239) | — | — | Mais › Segurança (bloco Notificações neste aparelho) (por assunto) | — | `painel_push`, `central_push`, DEC-181 |
+| Avisos internos da RXSync | **Avisos** (Central › Avisos, a central de avisos); um deles é **aviso interno** (DEC-239) | — | — | Avisos (antes, só o resumo, sem o texto) | "Alerta na Central" (só os urgentes) | `central_avisos.texto`, os nós `Notificar (…)`, DEC-179, DEC-184 |
 | Pôr mais um item numa lista | **Adicionar** ("Adicionar médico", "Adicionar tipo de consulta") | — | "Adicionar" (listas do onboarding) | — | — | — (a FAQ também, "Adicionar pergunta", desde a DEC-187) |
 | Mandar de novo à clínica onde fica o painel e como entrar | — | — | — | **Reenviar o endereço do painel** (ficha › Ações; antes "Reenviar o link do painel") | "Como entrar no Painel RXSync" | `link_painel_reenviar`, DEC-212 |
 | Tirar do painel todo mundo que está dentro | — | — | — | **Encerrar todos os acessos** (ficha › Ações, nível 3; antes "Gerar um link novo do painel") | "Acessos ao Painel RXSync encerrados" | `link_painel_novo`, DEC-212 |
 | Nome da clínica que o paciente vê | **Nome da clínica** | Nome da clínica | idem | nome de exibição | — | `nome_exibicao` |
+| O painel do administrador | — | — | — | **Central** ("Central RXSync" quando precisa do nome inteiro) | "Central RXSync" | exceção: "painel admin" no bloco do `saas-standards`; DEC-239 |
+| Quem contrata o RXSync | **clínica** (em tudo o que a clínica lê) | — | clínica | **cliente** só na Central (área "Clientes") e no código | clínica | exceções: `cliente_id` ("o código da clínica"), `cadastro`, "assinante" (o 31); DEC-239 |
+| O aviso ao sistema da clínica (Enterprise) | **aviso de evento** | — | — | aviso de evento | — | as tabelas `avisos_*`; DEC-239 |
+| O resumo de cada consulta e o do dia | **resumo do paciente** e **resumo da agenda** (a legenda "Resumo da conversa" da Agenda passa a "Resumo do paciente" no Pacote D da #265) | — | — | — | — | as colunas `briefing*`; DEC-239 |
 
 ## 3. Caminhos que o servidor cita
 
@@ -963,6 +968,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-212](../decisoes.md#dec-212) · O fim do link do painel com token (`?t=`); os nomes novos das duas ações da Central
 - [DEC-213](../decisoes.md#dec-213) · O painel antigo sai por inteiro (a página de passagem, o aviso do `?t=` e as assinaturas antigas das funções)
 - [DEC-223](../decisoes.md#dec-223) · "Pagamento por Pix combinado com a RXSync" em Plano e pagamento e a faixa "WhatsApp desconectado" (com o e-mail do 23)
+- [DEC-239](../decisoes.md#dec-239) · O padrão de nomes da #265: as linhas novas do dicionário (Central, clínica × cliente, aviso de evento, resumo do paciente e da agenda) e as exceções escritas; as renomeações depois da Fase 4
 
 ## 13. Depois dos testes do Jean de 31/10/2026 (#225)
 

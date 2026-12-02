@@ -5,6 +5,9 @@
 **O que é:** o relatório das etapas 1 e 2 da Issue #265 (item B-05 do plano de zerar), para o Jean ler e aprovar o
 padrão. **Só relatório: nada foi mudado em nenhum repositório.**
 
+**Respondido em 02/12/2026:** o Jean aprovou todas as sugestões da seção 5 (**DEC-239**). O Pacote A (as 6 linhas do
+dicionário) saiu com a DEC; os Pacotes B, C e D esperam o fim da Fase 4, e o E vai no B-02.
+
 **Base:** a `main` do `rxsync-sistema` (`e56712c`, 02/12/2026) e a `main` do `rxsync` (`4010eba`, 01/12/2026). As
 tabelas, colunas e funções foram contadas num banco-modelo montado do zero com todos os `sql/` até o 114 (o mesmo jeito
 do `rodar_cenarios.mjs --modelo`): **76 tabelas, 890 colunas e 304 funções `rx_*`**. Os workflows foram lidos dos 27
@@ -289,7 +292,10 @@ Fase 4 e da #223.
 
 ---
 
-## 5. Questões para o Jean
+## 5. Questões para o Jean (respondidas: DEC-239)
+
+Todas respondidas pelo Jean em 02/12/2026, com a sugestão aprovada: Q-265-1 a Q-265-11 → DEC-239. O texto abaixo fica
+como registro.
 
 - **Q-265-1. Aprova o padrão da seção 3** (as regras curtas, as exceções escritas e as 6 linhas novas do dicionário)?
   *Sugestão:* sim; é a D-09 do plano de zerar.
