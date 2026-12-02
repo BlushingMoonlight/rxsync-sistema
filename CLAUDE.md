@@ -1,17 +1,17 @@
 # Instruções para o Claude neste repositório
 
-<!-- bloco-saas-standards v8 — início (copiado do saas-standards; não editar à mão). ADICIONADO no topo do CLAUDE.md do repo; o conteúdo local continua abaixo. -->
+<!-- bloco-saas-standards v9 — início (copiado do saas-standards; não editar à mão). ADICIONADO no topo do CLAUDE.md do repo; o conteúdo local continua abaixo. -->
 Este repositório segue os padrões de `saas-standards` (fonte única da verdade).
 **Em conflito entre este bloco e o conteúdo local abaixo, o bloco vence** (ex.: fluxo, PR, revisão, merge).
 
-- **Fluxograma primeiro:** toda feature nova **ou mudança de comportamento** passa pelo fluxograma antes do design. Depois: pesquisa → Figma → código. O fluxograma é fluxo/dados/conexões/toques, não visual.
+- **Fluxograma primeiro:** toda feature nova **ou mudança de comportamento** passa pelo fluxograma antes do design. Depois: pesquisa → protótipo em HTML → código. O fluxograma é fluxo/dados/conexões/toques, não visual.
 - **Git é a única via de escrita em produção;** MCP é leitura/rascunho.
 - **Tudo por PR em português, com revisor independente; nunca push na `main`.** Quem dá o merge é o **orquestrador** (sessão do `saas-standards`), com a CI verde; PR que apaga dado em produção precisa do ok do Jean antes. Esta sessão abre o PR e para; não mergeia.
 - **Alinhamento perfeito:** o PR escreve a doc no estado de **depois do merge** ("saiu", "concluída", nunca "aberto" sobre si mesmo); o último PR de um trabalho fecha tudo; Issues e índice são atualizados logo depois do merge.
 - **Transversal é ADR; local é DEC; ADR vence DEC.**
 - **Banco:** mora no projeto de cada um no Dokploy, no Postgres do modelo "n8n with Postgres", num banco separado do banco do n8n (ADR 0012). **Sem Supabase.** Mudança de banco só por plano aprovado — não migre nem adapte por conta própria.
 - **Recurso compartilhado: pare e pergunte.** A VPS da Hostinger e o Dokploy são de todos os projetos (ADR 0011); dentro deles, cada projeto tem o seu n8n, banco e Evolution, sem nada dividido entre projetos. A "Central RXSync" é o painel admin do RXSync e **fica**.
-<!-- bloco-saas-standards v8 — fim -->
+<!-- bloco-saas-standards v9 — fim -->
 
 ## Específico deste SaaS (RXSync, sistema)
 
@@ -72,13 +72,15 @@ modelo de PR). DEC-192.
 - Plano de zerar (`docs/planos/2026-11-18-zerar.md`, #283): duas trilhas, a do Jean (#167) e a do Claude (#89). DEC-219: Termos v9 e Política v24 (aplicam a DEC-195, a DEC-216 e a DEC-218), a chave `termos_v9` e as versões novas aceitas no painel (sql/105).
 - DEC-220: "Números que ela não responde" com até 3000 letras (sql/106), para a primeira clínica de verdade.
 - DEC-221: o projeto do Dr. André saiu por inteiro (#267), sem guardar os dados nem o repositório; Política v25 no site; as `demo_*` saíram no sql/107; concluída em 30/11/2026 (#267 fechada).
-- DEC-222: o repositório adota o `saas-standards` (o bloco no topo deste arquivo, hoje a v8: a linha "Recurso compartilhado" sem o workflow 41, ADR 0011); o Merge passa a ser do orquestrador, com a CI verde (ADR 0008).
+- DEC-222: o repositório adota o `saas-standards` (o bloco no topo deste arquivo, hoje a v9: o design por pesquisa, protótipo em HTML e código, ADR 0004); o Merge passa a ser do orquestrador, com a CI verde (ADR 0008).
 - DEC-223: a clínica que paga por Pix combinado fora do Asaas (`pagamento_fora_asaas`, sql/108) não recebe atraso nem suspensão e vê "Pagamento por Pix combinado com a RXSync" no painel; o WhatsApp que cai vira faixa no painel e e-mail à clínica (o 23 e o 24).
 - DEC-224: a prospecção saiu (#295): os workflows 50 a 54 (ficam 27), o sql/109 (as funções da Central sem ela; o preço do token da OpenAI em 2 chaves da `central_config`) e o sql/112 (as 27 tabelas `prosp_*`, as funções e as origens do cadastro saíram, sem guardar os dados); Política v26 no site; a publicação arquiva no n8n o workflow que saiu da pasta. Concluída com o sql/112.
 - DEC-226: o Pix combinado fora do Asaas marcado e desmarcado pela Central (ficha › Cobrança, nível 3, sql/111).
 - DEC-227: a Dra. Regina (CLI-904) fica: sem cobrança em 15/12/2026, a próxima em 15/01/2027, sem cancelamento (sql/113). O bloco do `saas-standards` passou à v7 (ADR 0012).
 - DEC-228: a prova do GitHub no 00 pelo crypto do Node (`NODE_FUNCTION_ALLOW_BUILTIN=crypto` no Compose do n8n), com o Web Crypto e o token de reserva.
 - DEC-229: o formulário da AVX saiu do RXSync (nada no 41 nem no 02); os avisos dela na Central e o assunto AVX saíram no sql/114, sem exportar. O sql/114 entrou em 01/12/2026 junto com o #305, antes do ok do Jean (a branch do #305 continha a do #304); os dados apagados eram os que o #304 descrevia e que já iam sair. Daqui em diante, PR que depende de outro tem a base na branch do outro, nunca na `main`.
+- DEC-230: o e-mail recebido continua só com o aviso no 41; o Jean lê no Resend, inclusive o `contato@` (o canal da Política para os titulares), e responde pelo próprio e-mail.
+- DEC-231: bloco v9 (ADR 0004 reescrito): o design segue pesquisa → protótipo em HTML → código; a ferramenta de design de terceiros saiu de tudo.
 - Fase 4 (ADR 0011 e 0012): o plano está em `docs/planos/2026-12-01-fase4.md` (o n8n no modelo "n8n with Postgres", o banco `rxsync` montado do zero só com o necessário, os endereços automáticos no lugar de `app.` e `api.`, o Postgres dedicado e o Adminer no fim, com o ok do Jean e o snapshot do dia), com as questões Q-F4-1 a Q-F4-16; o plano saiu, nada foi executado, e a execução espera as respostas Q-F4.
 - Fila do Claude: a etapa 6 do plano (#94), a 7, o levantamento da #265, os rótulos do mapa; a #223 depois da #220.
 - Tarefas do Jean (#167): a parte P da #168 (#220), os passos 1 a 5 do Asaas (#66), ligar a `termos_v9` e mandar o e-mail de 30 dias, os testes da #168 e a lista da camada 6.

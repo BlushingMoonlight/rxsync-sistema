@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-230**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-232**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -221,7 +221,7 @@ correspondente.
 | [DEC-181](#dec-181) | Notificações no aparelho sem conteúdo (VAPID em JavaScript puro no 02, sem Web Crypto): Central (assuntos escolhidos) e painel (só "Precisam de você") | vigente | #225 |
 | [DEC-182](#dec-182) | Implantação completa: serviço opcional de R$ 999 nos dois planos, cobrado junto com a primeira cobrança, com 1 ano de suporte no WhatsApp; substitui a DEC-164 | vigente | #225 |
 | [DEC-183](#dec-183) | Consentimento separado para e-mails de novidades e promoções na contratação (caixa desmarcada), gravado e visível na Central | vigente | #225 |
-| [DEC-184](#dec-184) | Nada mais vai ao Telegram: os workflows 01, 02 e 04 sem nós de Telegram; os avisos (inclusive os da AVX) vão à central de avisos | vigente | #225 |
+| [DEC-184](#dec-184) | Nada mais vai ao Telegram: os workflows 01, 02 e 04 sem nós de Telegram; os avisos (inclusive os da AVX) vão à central de avisos | vigente (completada pela DEC-230 no e-mail recebido) | #225 |
 | [DEC-185](#dec-185) | Asaas da RXSync na produção: adiada, continua no sandbox até o Jean decidir; pronto: o 30 não cobra a clínica de teste da cobrança na produção; nota fiscal desligada até o código do contador | adiada | #66 |
 | [DEC-186](#dec-186) | Entrada da Central pelo código no e-mail de cadastro (workflow 04, "Mandar código por e-mail"); o app autenticador sai; trava do e-mail no `sql/083`; substitui a DEC-180 | vigente | #225 |
 | [DEC-187](#dec-187) | Depois da auditoria de fluxo e design: "Precisa de você" em tudo o que se vê; o painel fica em 400 KB e a FAQ vai para um arquivo à parte; "Cobrar a Implantação completa" sai do plano; o workflow 02 passa a se chamar "02 - Sistema - Avisos" | vigente | auditoria de 01/11/2026 |
@@ -267,6 +267,8 @@ correspondente.
 | [DEC-227](#dec-227) | A Dra. Regina (CLI-904) fica: sem cobrança em 15/12/2026, a próxima em 15/01/2027, sem cancelamento; o plano não muda (`sql/113`) | vigente | — |
 | [DEC-228](#dec-228) | A prova do GitHub no 00 pelo crypto do Node (`NODE_FUNCTION_ALLOW_BUILTIN=crypto` no Compose do n8n), com o Web Crypto e o token como reserva | vigente | — |
 | [DEC-229](#dec-229) | O formulário da AVX sai do RXSync: nada no 41 nem no 02; os avisos dela e o assunto AVX saíram da Central no `sql/114` (ADR 0011) | vigente | — |
+| [DEC-230](#dec-230) | E-mail recebido: o Jean lê no Resend (o `contato@`, canal da Política para os titulares, inclusive); o 41 continua só com o aviso; ele responde pelo próprio e-mail; nenhuma chave nova no Resend | vigente | — |
+| [DEC-231](#dec-231) | Design pelo caminho do ADR 0004 reescrito (pesquisa → protótipo em HTML → código, bloco v9); a ferramenta de design de terceiros sai de tudo, inclusive o ícone dela da cópia do Lucide do site | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -4514,7 +4516,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     esperar a central de avisos.
 - **Por quê:** decisão do Jean (31/10/2026, #225, item 26).
 - **Descartado:** manter o Telegram como reserva.
-- **Situação:** vigente. Muda a DEC-059 (os avisos de entrada vão à Central) e a DEC-128 (o aviso da AVX vai à Central).
+- **Situação:** vigente. Muda a DEC-059 (os avisos de entrada vão à Central) e a DEC-128 (o aviso da AVX vai à Central). Completada pela DEC-230 (o e-mail recebido continua só com o aviso; o Jean lê no Resend).
 - **Código antigo:** —
 - **Origem:** #225.
 - **Mapa:** [central](mapa/central.md), [sistema](mapa/sistema.md)
@@ -5917,3 +5919,40 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 01/12/2026 (ADR 0011); o registro do Merge, pedido do Jean na sessão seguinte.
 - **Mapa:** [site](mapa/site.md), [sistema](mapa/sistema.md)
+
+### DEC-230
+**E-mail recebido: o Jean lê no Resend; nada muda no caminho**
+- **Data:** 01/12/2026.
+- **Decisão** (o Jean, 01/12/2026, respostas às Q-EM-1 a Q-EM-4 de `docs/planos/2026-12-01-email-recebido.md`, #307):
+  - **o Jean lê os e-mails recebidos direto no Resend**. O `contato@` e o `jean@` seguem recebendo
+    no Resend, e o workflow 41 segue só com o aviso "Chegou e-mail de alguém @dominio" em Suporte (DEC-154, levada à
+    Central pela DEC-184). O texto não vai à Central nem a outro e-mail;
+  - **o canal da Política para os titulares** (`contato@rxsync.com.br`, assunto "Privacidade"; Política, seção 11) é lido
+    pelo Jean no Resend (`docs/lgpd/rotinas.md`, seção 2);
+  - **responder:** o Jean responde pelo próprio e-mail. O "Responder" na Central fica fora, por ora;
+  - **sem chave nova no Resend:** nada passa a ler o texto dos e-mails recebidos além do que o 41 já faz para confirmar o
+    remetente (a Q-EM-3 deixou de existir);
+  - a Dra. Regina (CLI-904): o Jean pergunta a ela para que endereço escreveu (Q-EM-4).
+- **Por quê:** decisão do Jean (respostas às Q-EM-1 a Q-EM-4).
+- **Descartado:** o e-mail inteiro na Central › Avisos; a cópia para o e-mail do Jean; os dois (Q-EM-1, opções A a C).
+- **Situação:** vigente. Completa a DEC-184 na parte do e-mail recebido (nada muda no 41).
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 01/12/2026; #307.
+- **Mapa:** [site](mapa/site.md)
+
+### DEC-231
+**Design: pesquisa, protótipo em HTML e código; a ferramenta de design de terceiros sai de tudo**
+- **Data:** 01/12/2026.
+- **Decisão** (o Jean, 01/12/2026; ADR 0004 do `saas-standards`, reescrito, e o bloco v9):
+  - toda tela ou mudança visual segue fluxograma → pesquisa de design → protótipo em HTML (as idas e vindas, com
+    capturas para o Jean aprovar no iPad) → código. O bloco v9 entra no topo dos dois `CLAUDE.md` (no `rxsync`, a
+    variante pública);
+  - a ferramenta de design de terceiros que o caminho antigo citava sai de tudo, sem deixar o nome em nenhum arquivo:
+    a linha do bloco v8 nos dois `CLAUDE.md` e o ícone dela (o nome e o desenho) na cópia do Lucide do
+    site (`assets/vendor/lucide-0.468.0.min.js`, sem uso em nenhuma página; o arquivo diz no topo que foi mexido).
+- **Por quê:** decisão do Jean: uma fonte só (o código), sem ferramenta paga nem limite de terceiros (ADR 0004).
+- **Descartado:** manter a ferramenta para os desenhos.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 01/12/2026; ADR 0004 do `saas-standards`.
+- **Mapa:** —
