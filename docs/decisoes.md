@@ -6053,9 +6053,11 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   - a **Política v27**: a linha do sslip.io, na lista de quem trata dados (seção 6), passa a citar o servidor de
     automação, o do chat do site e o do WhatsApp. Nada muda no que é coletado nem no lugar dos dados (o mesmo servidor, em
     São Paulo). A versão e a data mudam no próprio documento (DEC-047);
-  - o PR leva as marcas `PREENCHER-…-NOVO` até o Jean pedir os domínios no Dokploy; o
-    `scripts/fase4_enderecos.mjs` as troca, e o `verificar.mjs` e o `verificar_site.mjs` não deixam nada com a marca
-    entrar na `main`.
+  - os endereços são os que o Jean pediu no Dokploy em 02/12/2026 (J-71): o Chatwoot em
+    `rxsync-chatwoot-7680ea-187-127-49-110.sslip.io` e a Evolution em
+    `rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io`, postos pelo `scripts/fase4_enderecos.mjs` no lugar das
+    marcas `PREENCHER-…-NOVO` com que o PR foi aberto; o `verificar.mjs` e o `verificar_site.mjs` não deixam nada com a
+    marca entrar na `main`.
 - **Por quê:** decisão do Jean (DEC-233, ADR 0011).
 - **Descartado:** manter o `app.` e o `api.` (contraria o item 6 do ADR 0011).
 - **Situação:** vigente.

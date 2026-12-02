@@ -69,8 +69,8 @@
     "Avisar contatos antigos?"
   ],
   "_nao_espera": [
-    "GET https://PREENCHER-CHATWOOT-NOVO/api/v1/accounts/1/contacts?page",
-    "DELETE https://PREENCHER-CHATWOOT-NOVO/api/v1/accounts/1/contacts/",
+    "GET https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/contacts?page",
+    "DELETE https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/contacts/",
     "POST https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/notificar"
   ]
 }

@@ -139,7 +139,7 @@
         460
       ],
       "parameters": {
-        "url": "=https://PREENCHER-CHATWOOT-NOVO/api/v1/accounts/1/contacts/search?q={{ String($json.telefone || '').replace(/\\D/g, '').slice(-8) }}",
+        "url": "=https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/contacts/search?q={{ String($json.telefone || '').replace(/\\D/g, '').slice(-8) }}",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "options": {
@@ -230,7 +230,7 @@
         400
       ],
       "parameters": {
-        "url": "=https://PREENCHER-CHATWOOT-NOVO/api/v1/accounts/1/contacts/{{ $json.contato_id }}/conversations",
+        "url": "=https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/contacts/{{ $json.contato_id }}/conversations",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "options": {
@@ -335,7 +335,7 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "=https://PREENCHER-CHATWOOT-NOVO/api/v1/accounts/{{ $json.conta_id || 1 }}/conversations/{{ $json.conversa_id }}/messages",
+        "url": "=https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/{{ $json.conta_id || 1 }}/conversations/{{ $json.conversa_id }}/messages",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,

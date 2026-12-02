@@ -1838,7 +1838,7 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "=https://PREENCHER-CHATWOOT-NOVO/api/v1/accounts/{{ $json.conta_id }}/conversations/{{ $json.conversa_id }}/messages",
+        "url": "=https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/{{ $json.conta_id }}/conversations/{{ $json.conversa_id }}/messages",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
@@ -2044,7 +2044,7 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "=https://PREENCHER-EVOLUTION-NOVO/message/sendText/{{ $json.instancia }}",
+        "url": "=https://rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io/message/sendText/{{ $json.instancia }}",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
