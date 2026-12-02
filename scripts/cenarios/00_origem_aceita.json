@@ -36,7 +36,8 @@
     ]
   },
   "_espera": [
-    "\"resultado\":\"aplicado\""
+    "\"resultado\":\"aplicado\"",
+    "\"prova\":\"crypto\""
   ],
   "_nao_espera": [
     "Notificar (pedido recusado)"

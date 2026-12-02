@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-232**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-233**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -265,10 +265,11 @@ correspondente.
 | [DEC-225](#dec-225) | Sem Telegram em nenhum lugar: a chave do aviso interno passa a se chamar `aviso_equipe` (`sql/110`, workflows, verificador, cenários e documentos) | vigente | — |
 | [DEC-226](#dec-226) | O Pix combinado fora do Asaas marcado e desmarcado pela Central (ficha › Cobrança, nível 3, `sql/111`) | vigente | — |
 | [DEC-227](#dec-227) | A Dra. Regina (CLI-904) fica: sem cobrança em 15/12/2026, a próxima em 15/01/2027, sem cancelamento; o plano não muda (`sql/113`) | vigente | — |
-| [DEC-228](#dec-228) | A prova do GitHub no 00 pelo crypto do Node (`NODE_FUNCTION_ALLOW_BUILTIN=crypto` no Compose do n8n), com o Web Crypto e o token como reserva | vigente | — |
+| [DEC-228](#dec-228) | A prova do GitHub no 00 pelo crypto do Node (`NODE_FUNCTION_ALLOW_BUILTIN=crypto` no Compose do n8n), com o Web Crypto e o token como reserva | vigente (o método no resumo da publicação: DEC-232) | — |
 | [DEC-229](#dec-229) | O formulário da AVX sai do RXSync: nada no 41 nem no 02; os avisos dela e o assunto AVX saíram da Central no `sql/114` (ADR 0011) | vigente | — |
 | [DEC-230](#dec-230) | E-mail recebido: o Jean lê no Resend (o `contato@`, canal da Política para os titulares, inclusive); o 41 continua só com o aviso; ele responde pelo próprio e-mail; nenhuma chave nova no Resend | vigente | — |
 | [DEC-231](#dec-231) | Design pelo caminho do ADR 0004 reescrito (pesquisa → protótipo em HTML → código, bloco v9); a ferramenta de design de terceiros sai de tudo, inclusive o ícone dela da cópia do Lucide do site | vigente | — |
+| [DEC-232](#dec-232) | O resumo da Action "Publicar" diz por qual método o 00 conferiu a prova do GitHub (crypto do Node, Web Crypto ou só o token) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -5956,3 +5957,24 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 01/12/2026; ADR 0004 do `saas-standards`.
 - **Mapa:** —
+
+### DEC-232
+**O resumo da publicação diz por qual método o 00 conferiu a prova do GitHub**
+- **Data:** 02/12/2026.
+- **Decisão** (pedido do Jean, 01/12/2026, item 3 da sessão do #307):
+  - o "Conferir origem" do workflow 00 devolve `prova`: `crypto` (o crypto do Node, DEC-228), `webcrypto` (a reserva) ou
+    `so_token` (nenhum dos dois; vale só o `DEPLOY_TOKEN`). O "Responder ok" e o "Responder erro" mandam o campo na
+    resposta (o pedido recusado não precisa: nada rodou);
+  - os scripts da Action "Publicar no banco e no n8n" (`publicacao.mjs` e `aplicar_sql.mjs`, pelo `anotarProva` do
+    `n8n_00.mjs`) escrevem uma linha por etapa no log e no resumo da Action: "Prova do GitHub: conferida pelo crypto do
+    Node", "pelo Web Crypto" ou, como aviso, "NÃO conferida"; o 00 antigo, que não manda o campo, aparece como "o 00
+    não disse o método";
+  - o `verificar.mjs` exige o campo no 00; o `testar_assinaturas.mjs` e os cenários `00_origem_aceita`,
+    `00_origem_aceita_so_webcrypto` e `00_sem_webcrypto` conferem os três valores.
+- **Por quê:** na publicação de 01/12/2026 (a do `sql/114`), o resumo só dizia "aplicado": não dava para saber se a
+  variável do crypto, posta pelo Jean no Compose do n8n, estava valendo (#307).
+- **Descartado:** ler a execução do 00 pelo conector do n8n (o 00 não fica disponível para o MCP).
+- **Situação:** vigente. Completa a DEC-228.
+- **Código antigo:** —
+- **Origem:** pedido do Jean de 01/12/2026; #307.
+- **Mapa:** [sistema](mapa/sistema.md)

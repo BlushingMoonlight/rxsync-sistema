@@ -2,6 +2,7 @@
 // Cada pedido leva o DEPLOY_TOKEN e a prova do GitHub (token OIDC, cabeçalho X-GitHub-OIDC) de que vem desta Action
 // rodando na main (DEC-106): o workflow 00 confere a assinatura com as chaves públicas do GitHub. A prova vale poucos
 // minutos; um pedido novo a cada chamada. Precisa de "permissions: id-token: write" no publicar.yml.
+import fs from 'node:fs';
 export const BASE = (process.env.N8N_URL || '').replace(/\/+$/, '');
 export const TOKEN = process.env.DEPLOY_TOKEN || '';
 
@@ -22,4 +23,21 @@ export async function pedir00(corpo) {
   });
   let j = {}; const texto = await r.text(); try { j = JSON.parse(texto); } catch { j = { message: texto.slice(0, 300) }; }
   return { ok: r.ok && !!j.ok, status: r.status, j };
+}
+
+// Por qual método o 00 conferiu a prova do GitHub (DEC-232): o 00 devolve "prova" em toda resposta que passou pela origem.
+// Escreve uma linha no log e no resumo da Action (GITHUB_STEP_SUMMARY), uma vez por etapa. Sem o crypto e sem o Web
+// Crypto, vale só o token: sai como aviso (amarelo). O 00 antigo (antes deste campo) não diz: a linha diz isso.
+const METODOS = { crypto: 'conferida pelo crypto do Node (DEC-228)', webcrypto: 'conferida pelo Web Crypto (a reserva)', so_token: 'NÃO conferida: sem o crypto e sem o Web Crypto no n8n, valeu só o DEPLOY_TOKEN' };
+let provaAnotada = false;
+export function anotarProva(j, etapa) {
+  if (provaAnotada || !j || typeof j !== 'object') return;
+  provaAnotada = true;
+  const p = String(j.prova || '');
+  // Recusado ou erro de HTTP: a resposta não passa pelo "Responder ok"/"Responder erro" e não traz o método.
+  const linha = METODOS[p] ? `Prova do GitHub (${etapa}): ${METODOS[p]}.`
+    : (j.ok === false || j.erro || j.message) && !j.resultado ? `Prova do GitHub (${etapa}): o 00 não respondeu sobre a prova (pedido recusado ou erro).`
+    : `Prova do GitHub (${etapa}): o 00 não disse o método (o 00 publicado ainda é o de antes da DEC-232).`;
+  console.log((p === 'so_token' ? '::warning title=Prova do GitHub::' : '::notice title=Prova do GitHub::') + linha);
+  if (process.env.GITHUB_STEP_SUMMARY) { try { fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '- ' + (p === 'so_token' ? '⚠️ ' : '') + linha + '\n'); } catch { /* sem o resumo, fica o log */ } }
 }

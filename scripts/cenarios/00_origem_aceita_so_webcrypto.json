@@ -36,7 +36,8 @@
     ]
   },
   "_espera": [
-    "\"resultado\":\"aplicado\""
+    "\"resultado\":\"aplicado\"",
+    "\"prova\":\"webcrypto\""
   ],
   "_nao_espera": [
     "Notificar (pedido recusado)"
