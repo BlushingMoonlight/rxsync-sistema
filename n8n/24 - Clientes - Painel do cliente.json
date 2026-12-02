@@ -641,7 +641,7 @@
         1136
       ],
       "parameters": {
-        "url": "=https://app.rxsync.com.br/api/v2/accounts/1/reports/summary?type=inbox&id={{ $('Montar indicadores').first().json.inbox_id }}&since={{ $('Montar indicadores').first().json.since }}&until={{ $('Montar indicadores').first().json.until }}",
+        "url": "=https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v2/accounts/1/reports/summary?type=inbox&id={{ $('Montar indicadores').first().json.inbox_id }}&since={{ $('Montar indicadores').first().json.since }}&until={{ $('Montar indicadores').first().json.until }}",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "options": {}
@@ -1824,7 +1824,7 @@
         2960
       ],
       "parameters": {
-        "url": "=https://app.rxsync.com.br/api/v1/accounts/1/contacts/search?q={{ $json.telefone_busca }}",
+        "url": "=https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/contacts/search?q={{ $json.telefone_busca }}",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "options": {}
@@ -1895,7 +1895,7 @@
         2960
       ],
       "parameters": {
-        "url": "=https://app.rxsync.com.br/api/v1/accounts/1/contacts/{{ $json.contato_id }}/conversations",
+        "url": "=https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/contacts/{{ $json.contato_id }}/conversations",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "options": {}
@@ -1980,7 +1980,7 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "=https://app.rxsync.com.br/api/v1/accounts/{{ $json.conta_id }}/conversations/{{ $json.conversa_id }}/messages",
+        "url": "=https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/{{ $json.conta_id }}/conversations/{{ $json.conversa_id }}/messages",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
@@ -2150,7 +2150,7 @@
         1504
       ],
       "parameters": {
-        "url": "=https://app.rxsync.com.br/api/v1/accounts/{{ $json.data.conta_id }}/conversations/{{ $json.data.conversa_id }}/messages",
+        "url": "=https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/{{ $json.data.conta_id }}/conversations/{{ $json.data.conversa_id }}/messages",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "options": {

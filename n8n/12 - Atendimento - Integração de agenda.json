@@ -339,7 +339,7 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "=https://api.rxsync.com.br/message/sendText/{{ $json.instancia }}",
+        "url": "=https://rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io/message/sendText/{{ $json.instancia }}",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
