@@ -168,26 +168,26 @@ O `verificar.mjs` confere todo e-mail (600 px, fonte, logo, cores da lista, sem 
 
 ## Pontos de atenção
 
-Só anotações. Os preços em vários lugares (#79) e a leitura do cadastro inteiro (#83) saíram em 18/10/2026.
+Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendência, #NN]; as listas do que já saiu não levam. Os preços em vários lugares (#79) e a leitura do cadastro inteiro (#83) saíram em 18/10/2026.
 
-1. **Ainda no sandbox do Asaas** (#66). Desde o PR B da #191, o endereço não está mais escrito nos nós: o 24, o 25, o
+1. **[pendência, #66]** **Ainda no sandbox do Asaas** (#66). Desde o PR B da #191, o endereço não está mais escrito nos nós: o 24, o 25, o
    30 e o 31 leem `rx_asaas_api()` (`sql/062`) junto com o cadastro, e a função responde pela chave `asaas_ambiente`
    da Central (`producao` = `api.asaas.com`; qualquer outro valor = sandbox). O `verificar.mjs` recusa um nó desses
    workflows que escreva o endereço do Asaas sem ler `_asaas_api`. Falta trocar a credencial "Asaas Sandbox" pela de
    produção e o token do aviso; a nota "Sair do sandbox" do 30 tem a ordem. **Decisão do Jean (01/11/2026, DEC-185,
    adiada):** continua no sandbox até ele decidir; o PR da troca é só o SQL de ligar a produção (os passos estão no item
    16 do `docs/planos/2026-10-31-testes-do-jean.md`).
-2. **Nota fiscal desligada.** `NFSE.ativo` está desligado em "Quem cobrar" e "Entender evento"; ligar exige mexer nos
+2. **[pendência, #66]** **Nota fiscal desligada.** `NFSE.ativo` está desligado em "Quem cobrar" e "Entender evento"; ligar exige mexer nos
    dois.
-3. **Nome do aviso de dinheiro ainda não visto.** O 30 aceita `PAYMENT_RECEIVED_IN_CASH` pelo nome exato; se o Asaas
+3. **[pendência, #66]** **Nome do aviso de dinheiro ainda não visto.** O 30 aceita `PAYMENT_RECEIVED_IN_CASH` pelo nome exato; se o Asaas
    mandar outro nome no teste do sandbox, nada é marcado como pago pelo aviso (o `PAYMENT_RECEIVED`, se vier, continua
    marcando como antes). Conferir no teste antes de ligar `editar_cobranca`.
-4. **Foto de até 20 cobranças.** A foto lê as 20 últimas cobranças de cada clínica; cobrança mais antiga não aparece na
+4. **[anotação]** **Foto de até 20 cobranças.** A foto lê as 20 últimas cobranças de cada clínica; cobrança mais antiga não aparece na
    Central.
-5. **Aviso do Asaas da clínica fica lá depois do fim do contrato.** O `rx_clinica_apagar` apaga a chave; sem ela, o 32
+5. **[anotação]** **Aviso do Asaas da clínica fica lá depois do fim do contrato.** O `rx_clinica_apagar` apaga a chave; sem ela, o 32
    não consegue apagar o aviso no Asaas da clínica. Os avisos que chegarem são recusados (401). A clínica pode apagar em
    Asaas › Integrações › Webhooks.
-6. **Link do Asaas criado com o valor do momento.** Se a clínica muda o valor do tipo depois de o link ser criado, o
+6. **[anotação]** **Link do Asaas criado com o valor do momento.** Se a clínica muda o valor do tipo depois de o link ser criado, o
     link antigo continua com o valor antigo até a rotina ou a próxima consulta (o `rx_pagamento_dados` só reaproveita o
     link com o mesmo valor).
 

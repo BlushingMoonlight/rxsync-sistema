@@ -384,7 +384,7 @@ flowchart LR
 
 ## Pontos de atenção
 
-Só anotações.
+Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendência, #NN]; as listas do que já saiu não levam.
 
 **Fechamento da #203, lote 1 (27/10/2026, #215 e `rxsync` #92):** a ficha da clínica mostra no alto o "Pediu ajuda para
 configurar a agenda em …" (o botão do fim de Agenda › Ajustes da agenda, no painel), dos últimos 30 dias (`pedido_ajuda_agenda`,
@@ -396,7 +396,7 @@ O cartão "Testes grátis por origem do clique" de Análise › Crescimento (`sq
 em 360 px; agora cabem (espaço de 1 px, e barras de 1 px com a letra maior do Android). A Central também fica sempre clara, como o site (`color-scheme:
 only light` no `tokens.css`).
 
-1. **Mesmo endereço do site público.** A Central fica em `rxsync.com.br`, com o Google Analytics (index, contratar,
+1. **[risco aceito, DEC-109]** **Mesmo endereço do site público.** A Central fica em `rxsync.com.br`, com o Google Analytics (index, contratar,
    onboarding) no mesmo endereço; as bibliotecas de fora do `conectar.html` já saíram (#93). A sessão fica só na memória da página e no
    `sessionStorage` da aba; aberta pela Tela de Início do iPad, ela fica separada do Safari.
    **Lembrança no mesmo endereço do Analytics (risco aceito, DEC-109):** a lembrança do aparelho fica no `localStorage`
@@ -406,65 +406,68 @@ only light` no `tokens.css`).
    avisa na central de avisos), o aviso de IP ou aparelho novo, os 30 dias sem uso e os 90 no máximo, e o nível 3, que pede a
    senha de novo depois de 12 horas. A Central aberta pela Tela de Início do iPad tem o próprio armazenamento (o Safari
    e o Analytics não o veem). Tirar o risco de vez = a Central num endereço só dela (outro subdomínio).
-2. **Sem cabeçalhos de segurança.** O GitHub Pages não deixa mandar cabeçalhos: a regra de segurança da página vai em
+2. **[anotação]** **Sem cabeçalhos de segurança.** O GitHub Pages não deixa mandar cabeçalhos: a regra de segurança da página vai em
    `<meta>`, onde `frame-ancestors` não vale. A página se recusa a abrir dentro de outra, e cada edição pede a
    confirmação do seu nível (DEC-066).
-3. **O nome do n8n é de terceiro** (sslip.io, DEC-052): quem desviar esse DNS pode capturar uma entrada na hora em que
+3. **[risco aceito, DEC-052]** **O nome do n8n é de terceiro** (sslip.io, DEC-052): quem desviar esse DNS pode capturar uma entrada na hora em que
    ela acontece. O aviso de toda entrada na central de avisos (DEC-059, DEC-184) mostra isso na hora.
-4. **Quem tem a `N8N_API_KEY`** já tem acesso a tudo (#94, seção 2): pode mudar o 04 (por exemplo, o chat do nó do código) ou
+4. **[risco aceito, DEC-161]** **Quem tem a `N8N_API_KEY`** já tem acesso a tudo (#94, seção 2): pode mudar o 04 (por exemplo, o chat do nó do código) ou
    publicar um workflow que rode `rx_central_reiniciar`. O `DEPLOY_TOKEN` sozinho não aplica mais SQL: precisa da prova
    do GitHub de que o pedido veio da Action da `main` (DEC-106). Mesmo assim, a senha nova só se cria com o código que vai
    para o e-mail de cadastro da Central (DEC-186). A Action `central.yml` usa o `DEPLOY_TOKEN` só para mandar os dados do GitHub ao 05. O mesmo
    `DEPLOY_TOKEN` nas três portas fica assim, sem separar nem trocar agora (decisão do Jean de 26/10/2026, DEC-161).
-5. **Mesma credencial do Postgres de todos os workflows.** As funções `rx_central_*` podem ser chamadas por qualquer
-   workflow. Um usuário próprio do banco para a Central seria mudança de credencial (fora deste pacote).
-6. **Regras de assinantes repetidas** (#82): a tela Dinheiro repete em SQL as regras do resumo do 31. Mudou uma,
+5. **[risco aceito, DEC-238]** **Mesma credencial do Postgres de todos os workflows.** As funções `rx_central_*` podem ser chamadas por qualquer
+   workflow; as ações da página (`rx_central`, `rx_central_ia`) conferem a sessão da Central, e as de coleta do 05
+   gravam sem ela. O Jean decidiu manter a credencial única (um usuário do banco só para a
+   Central ficou descartado).
+6. **[risco aceito, DEC-140]** **Regras de assinantes repetidas** (#82): a tela Dinheiro repete em SQL as regras do resumo do 31. Mudou uma,
    muda a outra.
-7. **Saída do sandbox (#66):** o PR que sair do sandbox muda também `asaas_ambiente` para `producao`.
-8. **Na troca de senha, o e-mail é um fator só** (DEC-186, risco aceito): quem entrar no e-mail de cadastro da Central
+7. **[pendência, #66]** **Saída do sandbox (#66):** o PR que sair do sandbox muda também `asaas_ambiente` para `producao`.
+8. **[risco aceito, DEC-186]** **Na troca de senha, o e-mail é um fator só** (DEC-186, risco aceito): quem entrar no e-mail de cadastro da Central
    consegue criar uma senha nova e entrar. Seguram: a verificação em duas etapas da própria conta de e-mail, os limites
    de "Esqueci a senha", o aviso na central de avisos e o fim de todas as sessões.
-9. **Senha certa avisa sem querer:** para entrar, o código só sai depois da senha certa; um código de entrada que o
+9. **[anotação]** **Senha certa avisa sem querer:** para entrar, o código só sai depois da senha certa; um código de entrada que o
     Jean não pediu quer dizer que a senha vazou (a própria mensagem diz para trocar).
-10. **Validação em dois lugares** (decisão I): as regras de cada campo estão no 24 (painel) e na `rx_central_validar`
+10. **[risco aceito, DEC-140]** **Validação em dois lugares** (decisão I): as regras de cada campo estão no 24 (painel) e na `rx_central_validar`
     (`sql/029`). Mudou uma, muda a outra.
-11. **Cópia do aceite e combinados sem prazo de apagar.** `aceites_registro` e `combinados_comerciais` ficam além dos
-    15 dias da exclusão (prova do contrato); o prazo exato está no rascunho da LGPD (C14), a confirmar no jurídico.
-12. **Desfazer não desfaz o Asaas.** O que já foi pela fila (plano, preço, cobrança) não volta com "desfazer": é outra
+11. **[risco aceito, DEC-168]** **Cópia do aceite e combinados sem prazo de apagar.** `aceites_registro` e `combinados_comerciais` ficam além dos
+    15 dias da exclusão (prova do contrato); pela DEC-168, os aceites ficam mesmo depois dos 5 anos, quando saem os
+    dados pessoais do cadastro (decidido sem advogado; rever com um advogado no futuro).
+12. **[anotação]** **Desfazer não desfaz o Asaas.** O que já foi pela fila (plano, preço, cobrança) não volta com "desfazer": é outra
     edição.
-13. **Clínica de teste sem a ficha completa.** As cobranças da foto do Asaas vêm dentro da ficha completa: para o teste
+13. **[anotação]** **Clínica de teste sem a ficha completa.** As cobranças da foto do Asaas vêm dentro da ficha completa: para o teste
     no sandbox, as chaves de leitura `tela_cliente_completa` e `tela_cliente_asaas` precisam estar ligadas (as de
     cobrança, não). Sem elas, a ficha da clínica de teste mostra os botões, mas não a lista de cobranças.
-14. **A Central não chama serviço de fora na hora do toque** (Asaas pela fila, DEC-064). O QR e a situação dos números
+14. **[anotação]** **A Central não chama serviço de fora na hora do toque** (Asaas pela fila, DEC-064). O QR e a situação dos números
     da prospecção, que vinham do 54, saíram com ela (DEC-224).
-15. **O Face ID saiu** (DEC-109): as funções `rx_central_faceid_*` e `rx_central_aparelho_chave` saíram no `sql/104`
+15. **[anotação]** **O Face ID saiu** (DEC-109): as funções `rx_central_faceid_*` e `rx_central_aparelho_chave` saíram no `sql/104`
     (pente fino da camada 8); a tabela `central_aparelhos` fica, porque a `rx_central_limpar` e a
     `rx_central_aparelhos_desativar` ainda a citam.
-16. **Aparelho lembrado = um fator na entrada** (DEC-109): quem tiver o iPad destravado (ou a lembrança copiada, ver o
+16. **[risco aceito, DEC-109]** **Aparelho lembrado = um fator na entrada** (DEC-109): quem tiver o iPad destravado (ou a lembrança copiada, ver o
     item 1) entra na Central sem a senha e sem o código. O texto do Anexo II dos Termos já diz isso desde a v6 (item 7: dois
     fatores "no primeiro acesso administrativo de cada aparelho, que pode ser lembrado por tempo limitado"). Seguram: as
     edições de nível 3 pedem a senha de novo depois de 12 horas, o aviso de IP ou aparelho novo e "Sair de todos" de
     outro aparelho (com senha + código), que esquece todos.
-17. **O filtro do "nunca" da IA da Central é por nome de campo e por formato** (DEC-145): saem as chaves da lista
+17. **[risco aceito, DEC-145]** **O filtro do "nunca" da IA da Central é por nome de campo e por formato** (DEC-145): saem as chaves da lista
     (`rx_central_ia_fora`) e, em todo texto, e-mails e números de 8 ou mais dígitos são mascarados. Um nome de paciente
     escrito num campo livre fora da lista passaria; os lugares conhecidos (erro da integração da agenda, envio das
     conversas, mini teste, agenda e pacientes) estão nos cenários `06_*` com uma isca. Campo livre novo numa tela da
     Central = conferir o filtro no mesmo PR. As chaves que a IA pode propor ligar ou desligar são uma lista do que pode
     (`rx_central_ia_chaves`); chave nova fica fora dela até um SQL a acrescentar (cenário `06_propor_chaves_de_fora`).
-18. **A IA da Central vê o que a Central vê**, menos o "nunca" e as telas de fora: nomes de clínicas e de responsáveis
+18. **[risco aceito, DEC-144]** **A IA da Central vê o que a Central vê**, menos o "nunca" e as telas de fora: nomes de clínicas e de responsáveis
     vão à OpenAI (forma ampla, Política v18, DEC-144).
-19. **O Safari do iPad pode cortar uma pergunta longa** (`rxsync` #77). Há relatos de que ele encerra um pedido que fica 60
+19. **[pendência, #167]** **O Safari do iPad pode cortar uma pergunta longa** (`rxsync` #77). Há relatos de que ele encerra um pedido que fica 60
     segundos sem resposta; o 04 só responde quando o 06 termina as rodadas. Cortado, a página diz "não respondeu", mas o
     06 termina a pergunta: o consumo entra no registro e as propostas ficam guardadas (abertas, vencem em 30 minutos) sem
     aparecer na tela. A conferir no J-38; se acontecer, a correção é no servidor (perguntar e depois buscar a resposta em
     partes).
-20. **A página repete os níveis do `ligar_chave`** (`NIVEL_CHAVE` e `NOME_NIVEL3_CHAVE` no `central/fonte/01_base.js`,
+20. **[anotação]** **A página repete os níveis do `ligar_chave`** (`NIVEL_CHAVE` e `NOME_NIVEL3_CHAVE` no `central/fonte/01_base.js`,
     `rxsync` #80). O servidor confere de novo (`rx_central`); se ele pedir um nível maior (ou outro nome no nível 3) do
     que a página sabia, a janela abre de novo no nível dele, uma vez, em vez de só mostrar "Toque em Confirmar para
     seguir" (era o que acontecia com a `termos_v7` antes do #80). Chave nova com nível: pôr também na lista da página,
     para a janela já abrir certa e com o texto próprio. Depois de ligar a `termos_v7`, a mensagem não tem "Desfazer"
     (desligar não volta a v6). Teste: `rxsync/scripts/central_acoes.mjs`.
-21. **Os caminhos que os avisos citam são os do menu** (#219, `sql/079`). Os avisos da Central e as respostas do
+21. **[anotação]** **Os caminhos que os avisos citam são os do menu** (#219, `sql/079`). Os avisos da Central e as respostas do
     servidor citavam grupos do menu como se fossem telas (os grupos "Análise" e "Ajustes"); agora citam o toque: Central › Crescimento e Central › Ajustes da Central. No celular e no iPad em pé, as seções que não cabem
     na barra ficam em "Mais" (no celular, Central › Mais › Financeiro; desde a DEC-191, a árvore e as barras estão na seção "Árvore" acima, e o assistente cita os lugares novos, `sql/087`). O `verificar.mjs` confere com a lista dos caminhos de
     toque (`scripts/caminhos_validos.json`, do teste de alcance do `rxsync`, que chega a todas as seções em 360, 820 e
@@ -536,3 +539,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-224](../decisoes.md#dec-224) · A prospecção saiu: a seção, o grupo Vendas, as ações `prosp_*`, as chaves, os avisos e o sinal de vida; o "Custo de IA (assistente da Central)" com o preço da OpenAI em 2 chaves e a ação `custo_ia_preco_salvar` (nível 1)
 - [DEC-225](../decisoes.md#dec-225) · Sem o nome antigo do mensageiro: a chave do aviso interno se chama `aviso_equipe` (`sql/110`), nos workflows, no verificador e nos cenários
 - [DEC-237](../decisoes.md#dec-237) · Os Termos v10 (a BrasilAPI, o sslip.io e o Reservio no Anexo II); a chave `termos_v10` (`sql/115`); um e-mail só com a v9
+- [DEC-238](../decisoes.md#dec-238) · A credencial única do Postgres nos workflows fica (risco aceito, ponto 5)

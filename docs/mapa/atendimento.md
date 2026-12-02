@@ -210,26 +210,26 @@ flowchart LR
 
 ## Pontos de atenção
 
-Só anotações.
+Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendência, #NN]. As listas do que já saiu (o histórico) não levam rótulo.
 
-1. **Uma leitura a mais por mensagem.** A `rx_recursos` roda junto com o "Ler cadastro" do 10 (uma consulta pequena
+1. **[anotação]** **Uma leitura a mais por mensagem.** A `rx_recursos` roda junto com o "Ler cadastro" do 10 (uma consulta pequena
    em `recursos_liberados`, pelo índice); não muda o número de chamadas ao banco.
-2. **Remarcar não oferece o horário antigo à fila** (DEC-104). A remarcação da IA muda a mesma consulta, e o 11 só
+2. **[anotação]** **Remarcar não oferece o horário antigo à fila** (DEC-104). A remarcação da IA muda a mesma consulta, e o 11 só
    oferece vaga de consulta cancelada; é o mesmo que já acontece quando a equipe muda o horário pelo painel.
-3. **Código do Reservio repetido no 12.** "Executar ação" (painel), "Sincronizar" (a cada 2 min), "Agenda do Reservio"
+3. **[risco aceito, DEC-140]** **Código do Reservio repetido no 12.** "Executar ação" (painel), "Sincronizar" (a cada 2 min), "Agenda do Reservio"
    (assistente) e "Levar ao Reservio" (24) têm cada um uma cópia inteira do adaptador (cerca de 38 mil letras). O trecho
    termina na marca "fim do código compartilhado" e o `verificar.mjs` recusa cópias diferentes (DEC-140, DEC-173).
-6. **O Reservio não cancela, não muda e não bloqueia pela API** (DEC-173). Remarcar cria uma reserva nova e deixa a
+6. **[anotação]** **O Reservio não cancela, não muda e não bloqueia pela API** (DEC-173). Remarcar cria uma reserva nova e deixa a
    antiga como pendência; cancelar e bloquear viram pendência. Até a equipe fazer lá, o horário fica ocupado no Reservio.
-7. **A confirmar com a conta de teste** (#168, parte "Reservio com conta de teste"): se a reserva aceita o profissional
+7. **[pendência, #168]** **A confirmar com a conta de teste** (#168, parte "Reservio com conta de teste"): se a reserva aceita o profissional
    (`event.relationships.resource`; o exemplo da documentação só tem o serviço), se a ordem por `-updatedAt` vale (se
    não, o 12 lê por criação e relê tudo a cada 30 minutos) e os limites de chamadas (a documentação não diz).
-8. **Fila de espera com o Reservio:** o 11 continua oferecendo vagas de consultas canceladas na RXSync; a assistente
+8. **[anotação]** **Fila de espera com o Reservio:** o 11 continua oferecendo vagas de consultas canceladas na RXSync; a assistente
    marca a vaga pelo `marcar_reservio`, que confere no Reservio (a vaga só existe lá depois que a equipe cancela).
-4. **Banco fora na conferência da assinatura = segue** (N-06, DEC-142). Desde o PR 1 de 22/10/2026, o "Assinatura
+4. **[risco aceito, DEC-142]** **Banco fora na conferência da assinatura = segue** (N-06, DEC-142). Desde o PR 1 de 22/10/2026, o "Assinatura
    vale?" continua se falhar, e a mensagem do paciente segue sem a conferência (mesmo no modo recusar): sem o banco, o
    resto do 10 também falha e o 01 avisa. A escolha é atender o paciente.
-5. **O que conta como "a equipe respondeu"** (`sql/074`, P4 da #203). É a mesma regra do "Verificar silêncio humano": a
+5. **[anotação]** **O que conta como "a equipe respondeu"** (`sql/074`, P4 da #203). É a mesma regra do "Verificar silêncio humano": a
    mensagem nova para o paciente que não é nota interna nem da credencial da assistente ("Assistente RXSync"). Uma
    mensagem da API Enterprise (workflow 28, pela credencial "Chatwoot - Admin") também conta: fecha o chamado, como já
    faz a assistente ficar quieta.

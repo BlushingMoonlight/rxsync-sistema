@@ -584,12 +584,12 @@ Comparei o catálogo com os Termos v6, a Política v18, o site, o mapa e as Issu
 | A1 | ~~Backup diário, cifrado, fora do servidor, 7 dias~~ | Termos, Anexo II item 7 (a Política v18 já não prometia) | sem backup diário; promessa retirada na v7 (DEC-151) | #100 (P1), #101 (N-07) | promessa retirada |
 | A2 | ~~Bases sem exposição à rede pública, produção separada de testes, termo de confidencialidade~~ | Termos, Anexo II item 7 (a Política v18 não promete mais) | Postgres e Adminer sem porta aberta (conferido em 22/10, #105); a produção separada saiu na v7 (DEC-151); termo de confidencialidade: hoje só o Jean trata os dados, e o modelo está em `docs/lgpd/termo-confidencialidade.md` (DEC-169) | #101 (fechada) | feito |
 | A3 | ~~"Suspensão do Assistente Virtual" pelo painel~~ | Termos, Anexo I item 1 | o 29 pausa e retoma (PR 1 de 22/10, DEC-136); o botão e a faixa no site (`rxsync` #76) | **N-11** (#183) | feito |
-| A4 | **Chat do site apagado "depois de responder"** | Política, seção 8 (conversas do chat do site) | o 03 apaga as conversas da caixa do site 180 dias depois da última mensagem (PR 1 de 22/10, DEC-134); a v18 diz o prazo | **N-12** (#158, fechada) | feito no sistema |
+| A4 | **[anotação]** **Chat do site apagado "depois de responder"** | Política, seção 8 (conversas do chat do site) | o 03 apaga as conversas da caixa do site 180 dias depois da última mensagem (PR 1 de 22/10, DEC-134); a v18 diz o prazo | **N-12** (#158, fechada) | feito no sistema |
 | A5 | ~~Conversas enviadas a pedido no fim do contrato~~ | Termos 19.2; Política, seção 8 | Central + 31 (PR 1 de 22/10, DEC-131) | #67 | feito |
-| A6 | Follow-up de orçamentos; integração com sistema de gestão por API | Anexo I, item 3 ("em implantação") | não existem (declarado; não exigível, 3.1) | — | — (declarado) |
-| A7 | Minimização antes de mandar histórico à IA "para a base de conhecimento" | Anexo II, item 8 | não existe essa rotina (também não existe o envio de histórico para base) | — (#101 fechada, DEC-169) | — (nada a fazer enquanto não houver envio) |
-| A8 | "Profissional responsável pela conta", treinamento e ajustes finos | Anexo I, item 1 | fora do sistema (é o Jean) | — | — |
-| A9 | Mudar as perguntas frequentes (FAQ) depois do onboarding | o onboarding pede a FAQ e o plano do novo front decidiu que ela é editável pelo painel (decisão 10) | feito no `sql/076` (3.63, #203 lote 2) | — | — |
+| A6 | **[anotação]** Follow-up de orçamentos; integração com sistema de gestão por API | Anexo I, item 3 ("em implantação") | não existem (declarado; não exigível, 3.1) | — | — (declarado) |
+| A7 | **[anotação]** Minimização antes de mandar histórico à IA "para a base de conhecimento" | Anexo II, item 8 | não existe essa rotina (também não existe o envio de histórico para base) | — (#101 fechada, DEC-169) | — (nada a fazer enquanto não houver envio) |
+| A8 | **[anotação]** "Profissional responsável pela conta", treinamento e ajustes finos | Anexo I, item 1 | fora do sistema (é o Jean) | — | — |
+| A9 | **[anotação]** Mudar as perguntas frequentes (FAQ) depois do onboarding | o onboarding pede a FAQ e o plano do novo front decidiu que ela é editável pelo painel (decisão 10) | feito no `sql/076` (3.63, #203 lote 2) | — | — |
 
 ### B. Existe e não está prometido nem declarado
 
@@ -597,7 +597,7 @@ Comparei o catálogo com os Termos v6, a Política v18, o site, o mapa e as Issu
 |---|---|---|---|---|---|
 | B1 | ~~Política v17 cita o "Quero conversar"~~ | Política, seções 3, 3.2 e 8 | saiu na v18 (`rxsync` #76) | **N-13** (#158) | feito |
 | B2 | ~~Dados do paciente no aviso interno (12) e do mini teste (40)~~ | 12, 40 | tirados (PR 1 de 22/10, DEC-134) | #158 (S-01, W-02) | feito |
-| B3 | Suboperadores fora da lista: BrasilAPI, sslip.io, SerpAPI (no Anexo II; saiu com a prospecção, DEC-224), Reservio | Termos Anexo II 9; Política 6 | listados na Política v18 (`rxsync` #76); o Anexo II dos Termos fica para a v7 | #104 (fechada) | P4 |
+| B3 | **[pendência, #89]** Suboperadores fora da lista: BrasilAPI, sslip.io, SerpAPI (no Anexo II; saiu com a prospecção, DEC-224), Reservio | Termos Anexo II 9; Política 6 | listados na Política v18 (`rxsync` #76); o Anexo II dos Termos (v9) ainda não lista BrasilAPI, sslip.io e Reservio: fica para os Termos v10 | #104 (fechada) | P4 |
 | B4 | ~~`pacientes_exclusoes` sem prazo~~ | banco | 5 anos depois do fim do contrato (PR 1 de 22/10, DEC-134); a v18 diz | #158 (S-07) | feito no sistema |
 | B5 | ~~Datalog do Dr. André sem prazo~~ | 42, `demo_*` | prazo de 90 dias e IP resumido (PR 1 de 22/10, DEC-134); aviso na demo e Política v18 (`rxsync` #76) | #99 | feito |
 | B6 | ~~Equipe removida e convite vencido para sempre~~ | `painel_usuarios` | 30 e 7 dias (PR 1 de 22/10, DEC-134) | #158 (N-03) | feito |
@@ -609,53 +609,53 @@ Comparei o catálogo com os Termos v6, a Política v18, o site, o mapa e as Issu
 | # | Endereço | Problema | Issue | Prioridade |
 |---|---|---|---|---|
 | C1 | ~~`/email-recebido` (41) sem autenticação~~ | assinatura svix conferida no banco (PR 1 de 22/10, DEC-138), em observar; a recusa (J-40) foi abandonada (DEC-160) | — | feito no sistema |
-| C2 | `/notificar`, `/acionar-equipe`, `/avaliacao` (o `/assistente-dono-acao` saiu, DEC-148) | a senha é a chave geral da Evolution | #94 | P2 |
-| C3 | `/aplicar-sql`, `/notificar-github`, `/central-github` | o mesmo `DEPLOY_TOKEN`; fica assim, sem separar nem trocar agora (a porta do SQL exige a prova do GitHub, DEC-106 e DEC-161) | — | risco aceito |
-| C4 | `x-rxsync-origem` em todos os webhooks do site | é público; não prova nada | #161 (W-07) | P3 |
+| C2 | **[pendência, #94]** `/notificar`, `/acionar-equipe`, `/avaliacao` (o `/assistente-dono-acao` saiu, DEC-148) | a senha é a chave geral da Evolution | #94 | P2 |
+| C3 | **[risco aceito, DEC-161]** `/aplicar-sql`, `/notificar-github`, `/central-github` | o mesmo `DEPLOY_TOKEN`; fica assim, sem separar nem trocar agora (a porta do SQL exige a prova do GitHub, DEC-106 e DEC-161) | — | risco aceito |
+| C4 | **[anotação]** (quem protege são os limites no banco, `sql/059`; a DEC-050 era do registro da demonstração, que saiu com a DEC-221) `x-rxsync-origem` em todos os webhooks do site | é público; não prova nada | #161 (W-07) | P3 |
 | C5 | ~~`/chatwoot` ainda em `observar`~~ | `recusar` desde 24/10/2026 (J-02b); conferir em 25/10 que as clínicas seguem atendidas (J-02c) | #167 (J-02b, J-02c) | feito |
 | C6 | ~~Painel pelo link de antes, com `?t=`~~ | feito no `sql/100` (DEC-212) e no `sql/101` (DEC-213): só a sessão abre o painel, e a página do painel antigo saiu | #268 | feito |
 | C7 | ~~`/link-pagamento` (30) com CORS `*`~~ (só o site desde o PR 1 de 22/10, DEC-139) | os outros webhooks do site aceitam só `rxsync.com.br`; este aceita qualquer origem. Precisa do `cliente_id` (sequencial) e do e-mail, então o risco é baixo | **N-15** (#160) | P4 |
 | C8 | ~~`/demonstracao` (43)~~ | saiu com a demonstração por link | DEC-214 | — |
 | C9 | ~~`/formulario-avx`~~ | — | saiu (DEC-229) | — |
-| C10 | Lembrança da Central no mesmo endereço do Analytics | um script das páginas públicas leria a lembrança | DEC-109 (risco aceito) | — |
+| C10 | **[risco aceito, DEC-109]** Lembrança da Central no mesmo endereço do Analytics | um script das páginas públicas leria a lembrança | DEC-109 (risco aceito) | — |
 
 ### D. Funcionalidade sem tela, tela sem função, botão que não faz nada
 
 | # | O quê | Situação | Issue | Prioridade |
 |---|---|---|---|---|
-| D1 | `pesquisa_nota_minima` sem campo no painel | decisão D3 (fica) | — | — |
+| D1 | **[anotação]** `pesquisa_nota_minima` sem campo no painel | decisão D3 (fica) | — | — |
 | D2 | ~~Registro das ações do painel sem tela~~ | Conta › Pessoas › Acessos recentes e, na Central, ficha › Acessos recentes (PR 1 de 22/10, DEC-136; nomes do painel novo, DEC-156) | **N-14** (#184) | feito |
 | D3 | ~~Exportar as conversas~~ | Central › Clientes › (a clínica) › Ações, "Enviar conversas" (DEC-131; o botão no `rxsync` #76) | #67 | feito |
 | D4 | ~~"Baixar meus dados" some nos 15 dias depois do cancelamento~~ | o 29 abre só para baixar e sair (DEC-131; a tela reduzida no `rxsync` #76, N-18) | #67 (N-05) | feito |
-| D5 | Depoimentos da página inicial | escondidos de propósito | — | — |
-| D6 | `central_aparelhos` e as funções do Face ID | as funções saíram no `sql/104`; a tabela fica (ainda citada pela `rx_central_limpar`) | — | P4 |
+| D5 | **[anotação]** Depoimentos da página inicial | escondidos de propósito | — | — |
+| D6 | **[anotação]** `central_aparelhos` e as funções do Face ID | as funções saíram no `sql/104`; a tabela fica (ainda citada pela `rx_central_limpar`) | — | P4 |
 | D7 | ~~`rx_planilha_*`~~ | saíram no `sql/104` | — | — |
-| D8 | O `docs/api.md` e a jornada 13 do mapa mandam criar a chave da API no Adminer | a Central já cria (chave `editar_chaves_api`) | **N-16** (corrigido neste PR) | P4 |
-| D9 | O `assinatura_cancelar` do 24 | só responde "atualize a página" | DEC-114 (de propósito) | — |
-| D10 | O `conexao_pedir` do 24 depois do go-live | recusado | DEC-097 (de propósito) | — |
+| D8 | **[anotação]** O `docs/api.md` e a jornada 13 do mapa mandam criar a chave da API no Adminer | a Central já cria (chave `editar_chaves_api`) | **N-16** (corrigido neste PR) | P4 |
+| D9 | **[anotação]** O `assinatura_cancelar` do 24 | só responde "atualize a página" | DEC-114 (de propósito) | — |
+| D10 | **[anotação]** O `conexao_pedir` do 24 depois do go-live | recusado | DEC-097 (de propósito) | — |
 
 ### E. Outros desencontros
 
 | # | O quê | Issue | Prioridade |
 |---|---|---|---|
-| E1 | Asaas no sandbox (a chave `asaas_ambiente` e a credencial; o endereço já vem do banco desde o PR B da #191) | #66 | P1 |
+| E1 | **[pendência, #66]** Asaas no sandbox (a chave `asaas_ambiente` e a credencial; o endereço já vem do banco desde o PR B da #191) | #66 | P1 |
 | E2 | ~~Os avisos internos em Markdown sem escape caem~~ | #179 (fechada) | feito |
-| E3 | Regras em dois lugares (validação 24 × `rx_central_validar`, feriado, Dinheiro × 31, adaptador do Reservio ×2) | #82 | P4 |
-| E4 | (histórico) O índice da #89 dizia que o pacote 4a usa o `sql/055`; o 055, o 056 e o 057 já foram usados (DEC-124, DEC-125). O próximo livre é o **058** | **N-17** (#89) | P4 (documento) |
-| E5 | (histórico) O README do mapa dizia 30 workflows, 90 tabelas e 279 funções | corrigido no PR de 22/10 | — |
-| E6 | O CLAUDE.md citava errado quem usa a chave geral da Evolution (N-09) | corrigido no PR de 22/10 | — |
+| E3 | **[risco aceito, DEC-140]** Regras em dois lugares (validação 24 × `rx_central_validar`, feriado, Dinheiro × 31, adaptador do Reservio ×2) | #82 | P4 |
+| E4 | **[anotação]** (histórico) O índice da #89 dizia que o pacote 4a usa o `sql/055`; o 055, o 056 e o 057 já foram usados (DEC-124, DEC-125). O próximo livre é o **058** | **N-17** (#89) | P4 (documento) |
+| E5 | **[anotação]** (histórico) O README do mapa dizia 30 workflows, 90 tabelas e 279 funções | corrigido no PR de 22/10 | — |
+| E6 | **[anotação]** O CLAUDE.md citava errado quem usa a chave geral da Evolution (N-09) | corrigido no PR de 22/10 | — |
 
 ### Achados novos (N-11 a N-17), com a prioridade
 
 | ID | Prior. | Onde | O que acontece | Prova | Vai para |
 |---|---|---|---|---|---|
-| **N-11** (#183, corrigido em 22/10/2026) | **P2** | Termos v6, Anexo I item 1 × painel | Os Termos dizem que o painel serve para "suspensão do Assistente Virtual". O painel não tem botão de pausar (o Porteiro do 24 não tem ação para isso; o `ativo` só muda pela Central, pelo 25 e pelo 31). A pausa a pedido (8.4) existe só na Central, com a chave `editar_situacao` desligada | 24 "Porteiro" (lista de 51 ações); o painel da época sem "pausar"; `situacao_pausar` (`sql/029`) | #183 (dono e equipe pausam e retomam, com registro de quem fez) |
-| **N-12** (corrigido em 22/10/2026) | P3 | Política v17, seção 8 × Chatwoot da RXSync | "Conversas do chat do site: pelo tempo necessário para responder; depois apagamos ou anonimizamos". Nenhuma rotina apaga as conversas do widget | 03 não toca no Chatwoot; nenhuma chamada de apagar conversa da caixa do site | #158 (prazo de 180 dias na v18; o 03 apaga) |
+| **N-11** (#183, corrigido em 22/10/2026) | **[anotação]** **P2** | Termos v6, Anexo I item 1 × painel | Os Termos dizem que o painel serve para "suspensão do Assistente Virtual". O painel não tem botão de pausar (o Porteiro do 24 não tem ação para isso; o `ativo` só muda pela Central, pelo 25 e pelo 31). A pausa a pedido (8.4) existe só na Central, com a chave `editar_situacao` desligada | 24 "Porteiro" (lista de 51 ações); o painel da época sem "pausar"; `situacao_pausar` (`sql/029`) | #183 (dono e equipe pausam e retomam, com registro de quem fez) |
+| **N-12** (corrigido em 22/10/2026) | **[anotação]** P3 | Política v17, seção 8 × Chatwoot da RXSync | "Conversas do chat do site: pelo tempo necessário para responder; depois apagamos ou anonimizamos". Nenhuma rotina apaga as conversas do widget | 03 não toca no Chatwoot; nenhuma chamada de apagar conversa da caixa do site | #158 (prazo de 180 dias na v18; o 03 apaga) |
 | ~~**N-13**~~ | P4 | ~~Política v17, seções 3, 3.2 e 8~~ | Resolvido: a demonstração por link saiu da Política na v23 (DEC-214) | — | — |
-| **N-14** (corrigido em 22/10/2026) | P4 | `painel_registro` | Quem entrou no painel e o que fez está guardado, mas ninguém vê: nem o dono (tela "Acessos recentes") nem a Central | `painel.md`, "Registro das ações" | #184 |
-| **N-15** (corrigido em 22/10/2026) | P4 | 30 "Link de pagamento" | CORS `allowedOrigins: "*"`; todos os outros webhooks do site aceitam só `rxsync.com.br` | nó "Link de pagamento" | #160 |
-| **N-16** | P4 | `docs/api.md`, `jornadas.md` (13) | Mandam criar a chave da API e o destino dos avisos pelo Adminer; a Central faz isso desde o `sql/029` | Porteiro do 04 (`chave_api_criar`, `aviso_destino_definir`) | corrigido no PR de 22/10 |
-| **N-17** | P4 | Índice da #89 | O pacote 4a cita o `sql/055`, que já é da DEC-124; os próximos SQL começam no 058 | `ls sql/` | #89 (corrigido) |
+| **N-14** (corrigido em 22/10/2026) | **[anotação]** P4 | `painel_registro` | Quem entrou no painel e o que fez está guardado, mas ninguém vê: nem o dono (tela "Acessos recentes") nem a Central | `painel.md`, "Registro das ações" | #184 |
+| **N-15** (corrigido em 22/10/2026) | **[anotação]** P4 | 30 "Link de pagamento" | CORS `allowedOrigins: "*"`; todos os outros webhooks do site aceitam só `rxsync.com.br` | nó "Link de pagamento" | #160 |
+| **N-16** | **[anotação]** P4 | `docs/api.md`, `jornadas.md` (13) | Mandam criar a chave da API e o destino dos avisos pelo Adminer; a Central faz isso desde o `sql/029` | Porteiro do 04 (`chave_api_criar`, `aviso_destino_definir`) | corrigido no PR de 22/10 |
+| **N-17** | **[anotação]** P4 | Índice da #89 | O pacote 4a cita o `sql/055`, que já é da DEC-124; os próximos SQL começam no 058 | `ls sql/` | #89 (corrigido) |
 
 ## Decisões
 

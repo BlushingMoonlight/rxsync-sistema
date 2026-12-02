@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-242**; a DEC-238 a DEC-241 são as respostas do Jean de 02/12/2026, no #317),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-243**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -275,6 +275,11 @@ correspondente.
 | [DEC-235](#dec-235) | Fase 4, trilha 1: o Chatwoot e a Evolution nos endereços automáticos do Dokploy (os 12 workflows, os cenários, o site e os documentos) e a Política v27 (o sslip.io também no chat e no WhatsApp) | vigente | — |
 | [DEC-236](#dec-236) | Fase 4: o workflow 07 e a Action "Fase 4" montam, copiam e conferem o banco novo, sem as linhas saírem do n8n; temporários (saem no PR 6) | vigente | — |
 | [DEC-237](#dec-237) | Os Termos v10 com a Fase 4 (a BrasilAPI, o sslip.io e o Reservio no Anexo II; `sql/115`, a chave `termos_v10`; um e-mail só com a v9) | vigente | — |
+| [DEC-238](#dec-238) | A credencial única do Postgres nos workflows fica (risco aceito; ponto 5 da Central) | vigente | — |
+| [DEC-239](#dec-239) | O padrão de nomes da #265: a seção 3 do relatório, as 6 linhas do dicionário, `cliente_id` e `/webhook/autoedicao` como exceção, os pacotes B a D depois da Fase 4 | vigente | D-09 |
+| [DEC-240](#dec-240) | Redesenho: corpo do site em 18 px (`--t-corpo-site`), a tela Hoje como prova, WCAG 2.2 AA só depois dos testes, depoimento sem número, animação que para; sumário do contrato e arrependimento viram tarefas jurídicas do Jean | vigente | — |
+| [DEC-241](#dec-241) | O card do CFM no site sem "Pronta para", conferido com a resolução | vigente | — |
+| [DEC-242](#dec-242) | A Fase 4 anda de dia: cada passo que só tira o Chatwoot ou a Evolution do ar pelo "Deploy" (1 a 2 minutos) acontece assim que estiver pronto; as janelas maiores seguem à noite (DEC-233); o calendário da seção 10.2 do plano refeito | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -6008,7 +6013,8 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     pelo próprio WhatsApp; o Jean tem pronto um aviso curto de reserva, só para o caso do QR (Q-F4-11 e Q-F4-13);
   - **a `N8N_ENCRYPTION_KEY`** não está fora da VPS: o Jean a lê no Dokploy e a guarda no Bitwarden antes de tudo (Q-F4-10).
     A versão do n8n de hoje foi conferida: 2.40.5, a mesma dos outros três;
-  - **as janelas:** o quanto antes, à noite, sem esperar domingo (Q-F4-12; o calendário na seção 10.2 do plano);
+  - **as janelas:** o quanto antes, à noite, sem esperar domingo (Q-F4-12; o calendário na seção 10.2 do plano); os passos
+    que só pedem um "Deploy" passaram a ser de dia, assim que prontos (DEC-242);
   - Q-F4-14, Q-F4-15 e Q-F4-16, como o plano propunha: o Jean religa a fila de avisos do Asaas, e o orquestrador avisa pelo
     e-mail do Jean a clínica com o Asaas dela ligado; o registro `n8n` do `rxsync.com.br`, se existir, sai com o `app` e o
     `api`; o teste de restauração do banco novo é do Jean, no terminal, com o comando pronto, num domingo depois da
@@ -6122,3 +6128,114 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** J-76 da #167, ponto 2; #312.
 - **Mapa:** [banco](mapa/banco.md), [central](mapa/central.md), [painel](mapa/painel.md), [site](mapa/site.md), [jornadas](mapa/jornadas.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-238
+**A credencial única do Postgres nos workflows fica (risco aceito)**
+- **Data:** 02/12/2026.
+- **Decisão** (o Jean, 02/12/2026, ponto 1 do J-76): todos os workflows continuam entrando no banco pela mesma
+  credencial do Postgres, inclusive os da Central (04, 05 e 06). As funções `rx_central_*` seguem chamáveis por qualquer
+  workflow; as ações da página (`rx_central`, `rx_central_ia`) conferem a sessão da Central, e as de coleta do 05
+  gravam sem ela. O ponto 5 da Central passa de
+  "pendência" a "risco aceito".
+- **Por quê:** um usuário do banco só para a Central seria mais uma credencial para trocar e guardar, e a Fase 4 já
+  remonta o banco do zero; o ganho não paga a manutenção hoje (decisão do Jean).
+- **Descartado:** um usuário próprio do banco para a Central, com acesso só às `rx_central_*`.
+- **Situação:** vigente (risco aceito). Se um dia o RXSync tiver alguém além do Jean mexendo nos workflows, a questão
+  volta.
+- **Código antigo:** —
+- **Origem:** J-76 da #167, ponto 1; ponto 5 dos "Pontos de atenção" do mapa da Central.
+- **Mapa:** [central](mapa/central.md)
+
+### DEC-239
+**O padrão de nomes da #265 (respostas às Q-265-1 a Q-265-11)**
+- **Data:** 02/12/2026.
+- **Decisão** (o Jean, 02/12/2026; todas as sugestões do relatório
+  [`auditorias/2026-12-02-levantamento-nomes-265.md`](auditorias/2026-12-02-levantamento-nomes-265.md) aprovadas):
+  - **o padrão da seção 3 do relatório vale** (Q-265-1): uma regra curta por peça (workflow, nó, webhook, agendamento,
+    nota, tabela, coluna, função, script, documento, credencial), com as exceções escritas lá;
+  - **o dicionário ganha 6 linhas** (Pacote A, já neste PR): Central, clínica × cliente, aviso interno, notificação,
+    aviso de evento, resumo do paciente e resumo da agenda (`mapa/painel-novo.md`, seção 2);
+  - **exceções escritas:** `cliente_id` fica ("o código da clínica"; Q-265-2) e o caminho `/webhook/autoedicao` fica
+    (Q-265-4);
+  - **`token_autoedicao` → `chave_interna`** no Pacote C (Q-265-3);
+  - **os workflows 04, 05, 13 e 24** passam a "Central RXSync", "Coleta da Central", "Assistente de gestão" e "Painel da
+    clínica" no Pacote B (Q-265-5); os caminhos `/assistente-dono` e as colunas `dono_*` ficam;
+  - **a legenda da Agenda** passa a "Resumo do paciente" no Pacote D (Q-265-6);
+  - **o aviso interno "Precisam de você"** e o nó do 10 passam a "Precisa de você" no Pacote B (Q-265-7);
+  - **a credencial "Asaas Sandbox"** passa a "Asaas RXSync" no PR do B-02, junto com a troca da chave (Q-265-8);
+  - **os 4 verbos** (Ler, Enviar, Gravar, Conferir) valem só para nó novo; os de hoje ficam (Q-265-9);
+  - **`README.md` e `LEIA-ME.md` ficam os dois**, como estão; pasta nova usa `LEIA-ME.md` (Q-265-10);
+  - **a nota "Sair do sandbox" do 30** passa a dizer 25 nós, no Pacote B ou no B-02, o que vier antes (Q-265-11).
+  As renomeações (Pacotes B, C e D) esperam o fim da Fase 4, na ordem da seção 4 do relatório; o Pacote E vai no B-02.
+- **Por quê:** quanto menos mudar, melhor; os nomes grandes e antigos viram exceção escrita, não troca (relatório da
+  #265, seção 3).
+- **Descartado:** `cliente_id` → `clinica_id` (~2.800 trocas e 157 funções recriadas); mudar o caminho
+  `/webhook/autoedicao`; trocar os ~60 verbos de nós de hoje.
+- **Situação:** vigente. O Pacote A saiu com esta decisão; B, C e D depois da Fase 4; E com o B-02.
+- **Código antigo:** D-09 do plano de zerar.
+- **Origem:** #265; relatório de 02/12/2026.
+- **Mapa:** [painel-novo](mapa/painel-novo.md)
+
+### DEC-240
+**O redesenho: as respostas do Jean às Q-RD-1 a Q-RD-8**
+- **Data:** 02/12/2026.
+- **Decisão** (o Jean, 02/12/2026; as sugestões da seção 5.3 de
+  [`front/pesquisa-design.md`](front/pesquisa-design.md) aprovadas):
+  - **o corpo do texto corrido do site em 18 px; o painel em 16 px**, com um token novo, `--t-corpo-site` (Q-RD-1);
+  - **a prova principal do site é a tela Hoje no celular**; a tela Resultados vem em segundo (Q-RD-2);
+  - **"segue a WCAG 2.2, nível AA"** só é declarado, numa página de acessibilidade, depois dos testes automáticos e de
+    uma conferência manual; a ABNT NBR 17225 fica para quando o texto for lido por inteiro (Q-RD-3);
+  - **o card do CFM** sai já, fora do redesenho (DEC-241) (Q-RD-4);
+  - **depoimento de médico:** a DEC-167 continua; quando houver, uma frase sem número e sem adjetivo, nunca resultado de
+    faturamento, com a autorização por escrito guardada (Q-RD-5);
+  - **o sumário do contrato no contratar** (Q-RD-6) e **o direito de arrependimento de 7 dias para a clínica** (Q-RD-7)
+    viram tarefas jurídicas do Jean (#167); até a resposta da Q-RD-7, o site diz como cancelar, sem prometer o
+    arrependimento;
+  - **a animação do topo do site** fica e para sozinha depois de uma volta (WCAG 2.2.2) (Q-RD-8).
+  Tudo entra nas pranchetas em HTML, depois da Fase 4, na ordem da seção 5.4 da pesquisa; só o card do CFM sai antes.
+- **Por quê:** as sugestões da pesquisa de 02/12/2026 (GOV.UK, NN/g, WCAG 2.2, CFM, CDC).
+- **Descartado:** 16 px no site; manter a tela Resultados como prova principal; declarar a NBR 17225 já; a animação
+  sem fim.
+- **Situação:** vigente. As pranchetas ainda não começaram.
+- **Código antigo:** —
+- **Origem:** `front/pesquisa-design.md`, seção 5.3; `front/redesenho.md`.
+- **Mapa:** —
+
+### DEC-241
+**O card do CFM no site sem "Pronta para"**
+- **Data:** 02/12/2026.
+- **Decisão** (o Jean, 02/12/2026, Q-RD-4): o card "Pronta para a Resolução CFM nº 2.454/2026" da página inicial do site
+  sai e entra, no lugar, "A Resolução CFM nº 2.454/2026 classifica a IA de agendamento como de baixo risco (Anexo II). A
+  assistente se apresenta como atendimento automatizado e cuida só do administrativo." A resposta da pergunta frequente
+  sobre o CFM e o JSON-LD da mesma página passam a dizer que a resolução cita a IA de agendamento de consultas como
+  exemplo de baixo risco (Anexo II), no mesmo PR do site. O guia `ia-whatsapp-clinica-cfm` foi conferido com o texto
+  oficial e ficou como estava.
+- **Por quê:** "Pronta para" soa como certificação, e o resumo do card não seguia a letra da resolução (o art. 11 pede
+  que todo uso de IA seja comunicado e explicado ao paciente, e o art. 13, que o nível de risco seja informado a quem
+  usa). A frase nova só diz o que a resolução classifica e o que a assistente faz (a apresentação como
+  "atendimento automatizado e não uma pessoa" é a do workflow 10).
+- **Descartado:** esperar a prancheta do site, depois da Fase 4.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** Q-RD-4 de `front/pesquisa-design.md`; PR do `rxsync`.
+- **Mapa:** [site](mapa/site.md)
+
+### DEC-242
+**A Fase 4 anda de dia: cada passo curto acontece assim que estiver pronto**
+- **Data:** 02/12/2026.
+- **Decisão** (o Jean, 02/12/2026): cada passo da Fase 4 acontece assim que estiver pronto, de dia, aceitando que o
+  Chatwoot ou a Evolution fiquem de 1 a 2 minutos fora em cada "Deploy". Foi o que aconteceu com a trilha 1 inteira, em
+  02/12/2026, por volta das 18h30: o Merge do #311, do #312 e do `rxsync` #150, o `FRONTEND_URL` e o `SERVER_URL` novos
+  e o "Webhook URL" da caixa da Dra. Regina no Chatwoot (a caixa "RXSync", a do site, não tem webhook). Os passos 1 e 2
+  do roteiro não precisaram: os domínios novos já respondiam com HTTPS. O mesmo vale daqui em diante para os passos de
+  preparação da trilha 2 (A1 a A7, a montagem e o ensaio 1) e da trilha 3 (o Postgres dedicado novo e o ensaio dela).
+- **O que continua à noite (DEC-233):** as janelas em que a assistente fica parada por mais que um "Deploy": o ensaio 2
+  (uns 20 minutos), a janela da trilha 2 (até 2 horas) e a janela da trilha 3. Elas acontecem na primeira noite depois
+  de o passo anterior ficar limpo, sem esperar data marcada.
+- **Por quê:** os passos curtos não param a assistente de verdade (o WhatsApp segura as mensagens e a Evolution
+  reconecta pela sessão guardada), e esperar a noite só atrasava a fase.
+- **Descartado:** esperar as 21h para cada passo (o roteiro de 02/12/2026, que previa as 21h, ficou para trás).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 02/12/2026, junto com o relato da trilha 1.
+- **Mapa:** — (o calendário está na seção 10.2 de `planos/2026-12-01-fase4.md`)

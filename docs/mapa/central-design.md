@@ -198,11 +198,10 @@ A lista de ações por nível está em [central.md](central.md) (Níveis de conf
 
 ## Pontos de atenção
 
-1. **Duas fontes de verdade evitadas, uma restante.** Os níveis vêm do servidor (`config`), mas os rótulos e a ordem
+1. **[anotação]** **Duas fontes de verdade evitadas, uma restante.** Os níveis vêm do servidor (`config`), mas os rótulos e a ordem
    das telas ficam só na página; uma ação nova precisa de nível no SQL (o `verificar.mjs` acusa) e de lugar na página.
-2. **A busca usa a lista de clínicas da memória.** Uma clínica cadastrada depois de abrir a Central só aparece depois de
+2. **[anotação]** **A busca usa a lista de clínicas da memória.** Uma clínica cadastrada depois de abrir a Central só aparece depois de
    "Atualizar".
-3. **Entre os Merges** do `sql/030` e da página nova, as ações de nível 3 da página antiga são recusadas (DEC-066).
 
 ## Decisões
 

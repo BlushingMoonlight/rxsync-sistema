@@ -80,9 +80,13 @@ Nenhum outro link quebrado (os dois do `guias/_fonte/LEIA-ME.md` do site são ex
 - **Documentos do pente fino e do mapa:** os totais e as listas mudados pelo `sql/104` (`camadas.md`, `pacotes.md`,
   `banco.md`, `central.md`, `funcionalidades.md` e o `README.md` do mapa).
 
-## Decisões do Jean (não aplicadas)
+## Decisões do Jean (respondidas)
+
+Respondidas pelo Jean no plano de zerar (`docs/planos/2026-11-18-zerar.md`, D-04, [comentário no #282](https://github.com/BlushingMoonlight/rxsync-sistema/pull/282#issuecomment-6987251778)): **D-01 = B** e **D-02 = A**. Nada muda no código.
 
 ### D-01: o resto do app autenticador e do Face ID da Central
+
+- **Resposta do Jean: B** (deixar como está; D-04 do plano de zerar). O ponto 15 do mapa da Central é uma anotação.
 
 - **O que é:** as funções `rx_central_totp_ok`, `rx_central_totp_ativo`, `rx_central_totp_abrir`, `rx_totp_codigo` e
   `rx_central_recuperacao_usar` e as tabelas `central_aparelhos` e `central_recuperacao` não fazem nada desde o
@@ -97,6 +101,8 @@ Nenhum outro link quebrado (os dois do `guias/_fonte/LEIA-ME.md` do site são ex
   necessidade. Se um dia a entrada da Central mudar por outro motivo, a limpeza vai junto.
 
 ### D-02: o script de prova da DEC-063
+
+- **Resposta do Jean: A** (o script fica, como registro; D-04 do plano de zerar).
 
 - **O que é:** o `scripts/historico/recursos_antes_depois.mjs` não roda mais (o simulador e o banco mudaram), mas a DEC-063
   o cita como a prova guardada ("guardado como registro, N-64").

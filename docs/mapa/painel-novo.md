@@ -87,7 +87,8 @@ flowchart LR
 A mesma coisa com o mesmo nome em todo lugar (decisão 12). A coluna "Painel novo" é o nome que vale; a coluna "Painel
 antigo" guarda o nome que ele usava (a busca do painel acha os dois); as outras dizem onde o nome ainda aparece. A
 Central passou aos nomes do painel na entrega 5; "servidor" = só muda por SQL ou workflow (fica no "Fora do escopo" do
-plano). Conferido no pente fino de 26/10/2026 e de novo na [auditoria de fluxo e design de 01/11/2026](../auditorias/2026-11-01-fluxo-e-design.md) (as 8 linhas novas no fim).
+plano). Conferido no pente fino de 26/10/2026 e de novo na [auditoria de fluxo e design de 01/11/2026](../auditorias/2026-11-01-fluxo-e-design.md) (as 8 linhas novas no fim). As 4 últimas linhas e os acertos em "Aviso no aparelho" e "Avisos internos" vêm do
+padrão de nomes da #265 (DEC-239).
 
 | Coisa | Painel novo | Painel antigo | Onboarding e contratação | Central | E-mails e avisos | Servidor (ação, campo) |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -126,12 +127,16 @@ plano). Conferido no pente fino de 26/10/2026 e de novo na [auditoria de fluxo e
 | O serviço opcional de R$ 999 (era a taxa de implantação) | **Implantação completa** | taxa de implantação | "Quero a Implantação completa" (opcional) | ficha › Contato "Implantação completa"; ação "Cancelar a cobrança da implantação" | "Implantação completa — RXSync" | `implantacao_completa`, `implantacao_suporte_ate`, DEC-182 |
 | As dicas da primeira vez em cada tela | **Tour**; "Rever o tour" (Conta › Ajuda) | — | — | — | — | `painel_usuarios.tour`, `tour_ler`, `tour_marcar` (29), DEC-178 |
 | Pôr o painel ou a Central na Tela de Início | **Instalar** ("Instalar o painel", uma linha em Hoje; "Instale a Central", cartão no fim de Hoje) | — | — | cartão em Hoje; passo a passo também em Mais › Segurança | — | manifest, `painel/app.js`, `central/fonte/11_app.js` |
-| Aviso no aparelho | **Notificações** ("Ativar notificações") | — | — | Mais › Segurança (bloco Notificações neste aparelho) (por assunto) | — | `painel_push`, `central_push`, DEC-181 |
-| Avisos internos da RXSync | **Avisos** (Central › Avisos, a central de avisos) | — | — | Avisos (antes, só o resumo, sem o texto) | "Alerta na Central" (só os urgentes) | `central_avisos.texto`, DEC-179, DEC-184 |
+| Aviso no aparelho | **Notificações** ("Ativar notificações"; uma delas é **notificação**, nunca "aviso", DEC-239) | — | — | Mais › Segurança (bloco Notificações neste aparelho) (por assunto) | — | `painel_push`, `central_push`, DEC-181 |
+| Avisos internos da RXSync | **Avisos** (Central › Avisos, a central de avisos); um deles é **aviso interno** (DEC-239) | — | — | Avisos (antes, só o resumo, sem o texto) | "Alerta na Central" (só os urgentes) | `central_avisos.texto`, os nós `Notificar (…)`, DEC-179, DEC-184 |
 | Pôr mais um item numa lista | **Adicionar** ("Adicionar médico", "Adicionar tipo de consulta") | — | "Adicionar" (listas do onboarding) | — | — | — (a FAQ também, "Adicionar pergunta", desde a DEC-187) |
 | Mandar de novo à clínica onde fica o painel e como entrar | — | — | — | **Reenviar o endereço do painel** (ficha › Ações; antes "Reenviar o link do painel") | "Como entrar no Painel RXSync" | `link_painel_reenviar`, DEC-212 |
 | Tirar do painel todo mundo que está dentro | — | — | — | **Encerrar todos os acessos** (ficha › Ações, nível 3; antes "Gerar um link novo do painel") | "Acessos ao Painel RXSync encerrados" | `link_painel_novo`, DEC-212 |
 | Nome da clínica que o paciente vê | **Nome da clínica** | Nome da clínica | idem | nome de exibição | — | `nome_exibicao` |
+| O painel do administrador | — | — | — | **Central** ("Central RXSync" quando precisa do nome inteiro) | "Central RXSync" | exceção: "painel admin" no bloco do `saas-standards`; DEC-239 |
+| Quem contrata o RXSync | **clínica** (em tudo o que a clínica lê) | — | clínica | **cliente** só na Central (área "Clientes") e no código | clínica | exceções: `cliente_id` ("o código da clínica"), `cadastro`, "assinante" (o 31); DEC-239 |
+| O aviso ao sistema da clínica (Enterprise) | **aviso de evento** | — | — | aviso de evento | — | as tabelas `avisos_*`; DEC-239 |
+| O resumo de cada consulta e o do dia | **resumo do paciente** e **resumo da agenda** (a legenda "Resumo da conversa" da Agenda passa a "Resumo do paciente" no Pacote D da #265) | — | — | — | — | as colunas `briefing*`; DEC-239 |
 
 ## 3. Caminhos que o servidor cita
 
@@ -915,7 +920,7 @@ zerou, a 2 e a 3 não pioraram e a 4 subiu.
 
 ## Pontos de atenção
 
-Só anotações.
+Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendência, #NN]. As listas do que já saiu (o histórico) não levam rótulo.
 
 **App da Tela de Início no iPhone (27/10/2026, `rxsync` #91; relatório em `docs/auditorias/2026-10-27-emails-escuro-teclado.md`):**
 - a conversa do assistente de gestão passa a ficar acima da barra de baixo do iPhone (antes, o campo e o "Enviar" ficavam
@@ -929,14 +934,13 @@ Só anotações.
 2. ~~**A FAQ do onboarding não muda depois**~~ (S2). Desde o `sql/076` (#203, lote 2), muda em Assistente › O que ela sabe › Perguntas frequentes.
 3. ~~**Nomes velhos no servidor**~~: a "aba Assinatura" do 23 e o "Funil" da Central do 40 e do 41 saíram no PR B de
    27/10/2026 (S7 e S8). A busca do painel novo continua achando "Assinatura" e levando a Conta › Plano e pagamento.
-4. **Dois controles de feriados e de lembretes no banco.** A tela mostra um só e grava os dois (decisão 7); juntar no
-   banco é S12.
-5. **Frequência estimada.** A coluna "Frequência" da seção 6 é estimativa; o piloto corrige.
-6. **A busca do painel novo é menor que a do plano:** acha telas, pacientes e consultas; os 74 campos e as ações ficam
+4. ~~(saiu em 02/12/2026: o item A-12 do plano de zerar, B-10)~~
+5. **[anotação]** **Frequência estimada.** A coluna "Frequência" da seção 6 é estimativa; o piloto corrige.
+6. **[anotação]** **A busca do painel novo é menor que a do plano:** acha telas, pacientes e consultas; os 74 campos e as ações ficam
    para depois (regra "nada novo").
-7. **Tamanho:** o painel novo tem **384,7 KB** (393.951 bytes em 18/11/2026; 397,5 KB, 407.025 bytes, depois do PR 1 da auditoria, com a FAQ no `painel/faq.js`; 399,1 KB, 408.726 bytes, antes; 372 KB em 26/10/2026; eram 369 KB na entrega 2): sobram cerca de 15 KB para o limite de 400 KB do `verificar_site.mjs`. O tour, o instalar e as notificações já foram para arquivos à parte (DEC-178); o que crescer vai para um arquivo à parte (DEC-187: o limite continua 400 KB). Antes: abaixo dos 405 KB do painel antigo mas acima da meta "metade" (correção 7 do plano); o
+7. **[anotação]** **Tamanho:** o painel novo tem **384,7 KB** (393.951 bytes em 18/11/2026; 397,5 KB, 407.025 bytes, depois do PR 1 da auditoria, com a FAQ no `painel/faq.js`; 399,1 KB, 408.726 bytes, antes; 372 KB em 26/10/2026; eram 369 KB na entrega 2): sobram cerca de 15 KB para o limite de 400 KB do `verificar_site.mjs`. O tour, o instalar e as notificações já foram para arquivos à parte (DEC-178); o que crescer vai para um arquivo à parte (DEC-187: o limite continua 400 KB). Antes: abaixo dos 405 KB do painel antigo mas acima da meta "metade" (correção 7 do plano); o
    `verificar_site.mjs` trava em 400 KB.
-8. **Piloto curto:** 30 minutos na clínica de teste, em vez de 1 a 2 semanas (decisão do Jean, 26/10/2026). O que a
+8. **[anotação]** **Piloto curto:** 30 minutos na clínica de teste, em vez de 1 a 2 semanas (decisão do Jean, 26/10/2026). O que a
    equipe estranhar no uso entra como ajuste num PR do painel; voltar atrás é reverter o PR da troca.
 9. ~~**O endereço escrito nos e-mails**~~ passou a `rxsync.com.br/painel/` no PR B de 27/10/2026 (S14: workflows 23, 24 e 31
    e, pelo `sql/065`, os e-mails do banco); o link de antes, com o `?t=`, acabou no `sql/100` (DEC-212), e a página do painel antigo, no par 2 (DEC-213).
@@ -964,6 +968,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-212](../decisoes.md#dec-212) · O fim do link do painel com token (`?t=`); os nomes novos das duas ações da Central
 - [DEC-213](../decisoes.md#dec-213) · O painel antigo sai por inteiro (a página de passagem, o aviso do `?t=` e as assinaturas antigas das funções)
 - [DEC-223](../decisoes.md#dec-223) · "Pagamento por Pix combinado com a RXSync" em Plano e pagamento e a faixa "WhatsApp desconectado" (com o e-mail do 23)
+- [DEC-239](../decisoes.md#dec-239) · O padrão de nomes da #265: as linhas novas do dicionário (Central, clínica × cliente, aviso de evento, resumo do paciente e da agenda) e as exceções escritas; as renomeações depois da Fase 4
 
 ## 13. Depois dos testes do Jean de 31/10/2026 (#225)
 

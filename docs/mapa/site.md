@@ -348,7 +348,7 @@ páginas da `demo/drandrepontes/` ficavam de fora, na lista `ANTIGA_PAGINAS`). A
 
 ## Pontos de atenção
 
-Só anotações.
+Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendência, #NN]. As listas do que já saiu (o histórico) não levam rótulo.
 
 **Celular Android (27/10/2026, `rxsync` PR das telas do celular; relatório em `docs/auditorias/2026-10-27-telas-celular.md`):**
 - **Página inicial:** num Android de 360 px, o topo saía cortado à direita: o botão "Testar 7 dias grátis, sem cartão" não
@@ -378,19 +378,19 @@ tratamento do `ok: false` do registro dela, o Chart.js no próprio site e os tex
 `verificar_site.mjs` passa a acusar script de CDN fora da `demo/` e a conferir a versão da Política e as promessas que
 saíram dela.
 
-2. **`/email-recebido` fica em modo observar** (DEC-138; a recusa, o J-40, foi abandonada pelo Jean em 26/10/2026,
+2. **[risco aceito, DEC-160]** **`/email-recebido` fica em modo observar** (DEC-138; a recusa, o J-40, foi abandonada pelo Jean em 26/10/2026,
    DEC-160). O 41 confere a assinatura do Resend no banco (`rx_resend_assinatura`), conta e segue; ele confia no que
    busca no próprio Resend pelo `email_id`. Se o segredo nunca foi colado, chega na Central, 1 vez por dia, o aviso de
    que ele "ainda não foi cadastrado" (anotado na #203 para calar, se incomodar). Desde o #194, o aviso leva só o aviso e o domínio do remetente (N-34,
    DEC-154); as execuções do 41 que dão erro ainda podem guardar o e-mail buscado, pelo prazo do servidor (7 dias, #98).
-3. **A sede não bate com o cadastro do CNPJ, e o rodapé não tem rua nem número.** O site, o JSON-LD e a Política dizem
+3. **[risco aceito, DEC-111]** **A sede não bate com o cadastro do CNPJ, e o rodapé não tem rua nem número.** O site, o JSON-LD e a Política dizem
    "Florianópolis/SC"; o cadastro público do CNPJ (consultado em 20/10/2026) diz Canoinhas/SC e não mostra a rua (MEI).
    O Decreto 7.962/2013 (art. 2º) pede endereço físico. Decisão do Jean (20/10/2026, DEC-111): fica "Florianópolis/SC",
    sem rua nem número (risco aceito).
 4. ~~**A página inicial é só de saúde, e a abordagem a outros negócios não**~~ (#149): saiu com a prospecção (DEC-224).
 5. ~~**Formulário da AVX (DEC-128): dados no aviso.**~~ Saiu do RXSync (DEC-229): o formulário da AVX fala com o n8n dela.
    Os avisos dela que ficaram na Central › Avisos e o assunto AVX saíram no `sql/114` (DEC-229), sem exportar.
-6. **O chat abre numa aba nova na contratação, no onboarding e na conexão do WhatsApp** (`rxsync` #79, DEC-152). Quem
+6. **[anotação]** **O chat abre numa aba nova na contratação, no onboarding e na conexão do WhatsApp** (`rxsync` #79, DEC-152). Quem
    está no meio de um desses passos vai para a página inicial para conversar; o que já foi digitado fica na aba de
    origem. Nas três páginas, a regra de segurança não deixa o widget do Chatwoot carregar ali.
 7. ~~**O e-mail recebido se perde**~~ (01/12/2026): respondido pela DEC-230. O Jean lê os e-mails recebidos direto no
@@ -466,3 +466,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-221](../decisoes.md#dec-221) · O projeto do Dr. André sai por inteiro (a `demo/drandrepontes/`, o workflow 42, as `demo_*` e a Política v25); o plano Enterprise e a API ficam
 - [DEC-224](../decisoes.md#dec-224) · A prospecção saiu do site: o código `?ref=`, o aviso do clique, a origem do clique e a da campanha no cadastro (o `data-origem` fica só para o Google Analytics); Política v26
 - [DEC-237](../decisoes.md#dec-237) · Os Termos v10 (a BrasilAPI, o sslip.io e o Reservio no Anexo II); a chave `termos_v10` (`sql/115`); um e-mail só com a v9
+- [DEC-241](../decisoes.md#dec-241) · O card do CFM da página inicial sem "Pronta para", conferido com a resolução (a pergunta frequente e o JSON-LD também; o guia foi conferido e ficou como estava)
