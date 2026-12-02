@@ -416,7 +416,8 @@ only light` no `tokens.css`).
    para o e-mail de cadastro da Central (DEC-186). A Action `central.yml` usa o `DEPLOY_TOKEN` só para mandar os dados do GitHub ao 05. O mesmo
    `DEPLOY_TOKEN` nas três portas fica assim, sem separar nem trocar agora (decisão do Jean de 26/10/2026, DEC-161).
 5. **[risco aceito, DEC-238]** **Mesma credencial do Postgres de todos os workflows.** As funções `rx_central_*` podem ser chamadas por qualquer
-   workflow; cada uma confere a sessão da Central. O Jean decidiu manter a credencial única (um usuário do banco só para a
+   workflow; as ações da página (`rx_central`, `rx_central_ia`) conferem a sessão da Central, e as de coleta do 05
+   gravam sem ela. O Jean decidiu manter a credencial única (um usuário do banco só para a
    Central ficou descartado).
 6. **[risco aceito, DEC-140]** **Regras de assinantes repetidas** (#82): a tela Dinheiro repete em SQL as regras do resumo do 31. Mudou uma,
    muda a outra.

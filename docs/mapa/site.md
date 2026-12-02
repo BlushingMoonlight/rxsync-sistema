@@ -465,4 +465,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-219](../decisoes.md#dec-219) · Termos v9 e Política v24 (aplicam a DEC-195, a DEC-216 e a DEC-218); a chave `termos_v9` (`sql/105`); quem contratou numa versão mais nova que a de quem já é cliente segue nela
 - [DEC-221](../decisoes.md#dec-221) · O projeto do Dr. André sai por inteiro (a `demo/drandrepontes/`, o workflow 42, as `demo_*` e a Política v25); o plano Enterprise e a API ficam
 - [DEC-224](../decisoes.md#dec-224) · A prospecção saiu do site: o código `?ref=`, o aviso do clique, a origem do clique e a da campanha no cadastro (o `data-origem` fica só para o Google Analytics); Política v26
-- [DEC-241](../decisoes.md#dec-241) · O card do CFM da página inicial sem "Pronta para", conferido com a resolução (a pergunta frequente, o JSON-LD e o guia também)
+- [DEC-241](../decisoes.md#dec-241) · O card do CFM da página inicial sem "Pronta para", conferido com a resolução (a pergunta frequente e o JSON-LD também; o guia foi conferido e ficou como estava)

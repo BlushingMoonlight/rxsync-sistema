@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-242**; a DEC-234 a DEC-237 estão nos PRs da Fase 4, ainda abertos),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-242**; a DEC-234 a DEC-237 ficam reservadas para os PRs da Fase 4),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -6028,7 +6028,8 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Data:** 02/12/2026.
 - **Decisão** (o Jean, 02/12/2026, ponto 1 do J-76): todos os workflows continuam entrando no banco pela mesma
   credencial do Postgres, inclusive os da Central (04, 05 e 06). As funções `rx_central_*` seguem chamáveis por qualquer
-  workflow; a proteção continua sendo a sessão da Central que cada função confere. O ponto 5 da Central passa de
+  workflow; as ações da página (`rx_central`, `rx_central_ia`) conferem a sessão da Central, e as de coleta do 05
+  gravam sem ela. O ponto 5 da Central passa de
   "pendência" a "risco aceito".
 - **Por quê:** um usuário do banco só para a Central seria mais uma credencial para trocar e guardar, e a Fase 4 já
   remonta o banco do zero; o ganho não paga a manutenção hoje (decisão do Jean).
@@ -6100,11 +6101,12 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Decisão** (o Jean, 02/12/2026, Q-RD-4): o card "Pronta para a Resolução CFM nº 2.454/2026" da página inicial do site
   sai e entra, no lugar, "A Resolução CFM nº 2.454/2026 classifica a IA de agendamento como de baixo risco (Anexo II). A
   assistente se apresenta como atendimento automatizado e cuida só do administrativo." A resposta da pergunta frequente
-  sobre o CFM e o JSON-LD da mesma página e o guia `ia-whatsapp-clinica-cfm` foram conferidos com o texto oficial da
-  resolução e acertados no mesmo PR do site.
-- **Por quê:** o card atribuía à resolução um pedido que ela não faz do jeito escrito ("pede que o paciente saiba que
-  não fala com uma pessoa"; o art. 13 pede que a categoria de risco seja informada a quem usa) e "Pronta para" soa como
-  certificação. A frase nova só diz o que a resolução classifica e o que a assistente faz (a apresentação como
+  sobre o CFM e o JSON-LD da mesma página passam a dizer que a resolução cita a IA de agendamento de consultas como
+  exemplo de baixo risco (Anexo II), no mesmo PR do site. O guia `ia-whatsapp-clinica-cfm` foi conferido com o texto
+  oficial e ficou como estava.
+- **Por quê:** "Pronta para" soa como certificação, e o resumo do card não seguia a letra da resolução (o art. 11 pede
+  que todo uso de IA seja comunicado e explicado ao paciente, e o art. 13, que o nível de risco seja informado a quem
+  usa). A frase nova só diz o que a resolução classifica e o que a assistente faz (a apresentação como
   "atendimento automatizado e não uma pessoa" é a do workflow 10).
 - **Descartado:** esperar a prancheta do site, depois da Fase 4.
 - **Situação:** vigente.
