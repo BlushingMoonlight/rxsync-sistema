@@ -907,7 +907,8 @@ for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}
 // de verdade. Arquivo com a marca não pode entrar na main.
 {
   let arquivos = [];
-  try { arquivos = execFileSync('git', ['ls-files'], { encoding: 'utf8' }).split('\n').filter(Boolean); } catch { arquivos = []; }
+  // -z: os nomes com acento vêm como são (sem -z, o git os põe entre aspas e o arquivo não seria lido).
+  try { arquivos = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' }).split('\0').filter(Boolean); } catch { arquivos = []; }
   const FORA = new Set(['scripts/verificar.mjs', 'scripts/fase4_enderecos.mjs', 'docs/planos/2026-12-01-fase4.md']);
   for (const f of arquivos) {
     if (FORA.has(f) || !fs.existsSync(f) || fs.statSync(f).size > 5e6) continue;

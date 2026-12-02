@@ -21,7 +21,8 @@ const FORA = new Set(['scripts/verificar.mjs', 'scripts/fase4_enderecos.mjs', 's
 // Sempre a partir da raiz de cada repositório (rodado de dentro de scripts/, o ls-files daria caminhos relativos).
 const raiz = p => execFileSync('git', ['-C', p, 'rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
 for (const pasta of [raiz('.'), ...(args.pasta ? [raiz(args.pasta)] : [])]) {
-  const arquivos = execFileSync('git', ['-C', pasta, 'ls-files'], { encoding: 'utf8' }).split('\n').filter(Boolean);
+  // -z: os nomes com acento ("Conexão", "grátis") vêm como são, sem as aspas e os códigos do git.
+  const arquivos = execFileSync('git', ['-C', pasta, 'ls-files', '-z'], { encoding: 'utf8' }).split('\0').filter(Boolean);
   let total = 0;
   for (const f of arquivos) {
     if (FORA.has(f)) continue;
