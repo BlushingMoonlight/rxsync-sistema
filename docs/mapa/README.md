@@ -117,11 +117,11 @@ Auditorias e o cruzamento com as Issues: [`docs/auditorias/`](../auditorias/LEIA
 
 Só anotações; nada foi corrigido.
 
-2. **Plano Enterprise da RXSync × projeto Enterprise.** Os workflows 26, 27 e 28 (API, avisos de eventos e envio de
+2. **[anotação]** **Plano Enterprise da RXSync × projeto Enterprise.** Os workflows 26, 27 e 28 (API, avisos de eventos e envio de
    mensagens) e as tabelas `api_*`, `avisos_*` e `clinica_ultimo_envio` são do **plano** Enterprise da RXSync (Projeto 1,
    itens 31 a 36) e estão mapeados por completo. Hoje nenhum sistema usa essa API (o painel do Projeto 2 saiu
    com o projeto do Dr. André, DEC-221); ela fica, porque é do plano.
-3. **O Asaas ainda está no sandbox** (DEC-185, adiada). O endereço vem da `central_config.asaas_ambiente` pela `rx_asaas_api()`
+3. **[pendência, #66]** **O Asaas ainda está no sandbox** (DEC-185, adiada). O endereço vem da `central_config.asaas_ambiente` pela `rx_asaas_api()`
    (`sql/062`), lida em 6 nós (24 "Achar pelo token", 25 "Classificar", 30 "Quem cobrar" e "Entender evento", 31 "Config" e
    "Montar pedido (Asaas)"); a credencial "Asaas Sandbox" está em 25 nós (24: 4, 25: 3, 30: 9, 31: 9). O passo a passo do dia
    da troca está na #66 (comentário de 14/11/2026).

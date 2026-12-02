@@ -123,20 +123,20 @@ Só anotações.
 
 1. ~~**Todos os avisos internos iam para o mesmo chat**~~: desde o PR 8 da #225 (DEC-184), todos vão à Central › Avisos
    pelo 02; o Jean apaga a credencial e os robôs do mensageiro antigo (M5 do plano da #225).
-2. **A credencial "Evolution API" é também a senha do `/notificar` e dos webhooks internos** (#94, seção 4). Está em 106 nós (fora
+2. **[pendência, #94]** **A credencial "Evolution API" é também a senha do `/notificar` e dos webhooks internos** (#94, seção 4). Está em 106 nós (fora
    os 4 webhooks) de 24 workflows (contados em 01/12/2026); os que chamam a Evolution de verdade são o 05, 10, 12, 13, 23, 25 e 31 (N-09).
-3. **Contatos antigos do Chatwoot levam dias para contar** (N-33, DEC-149). O 03 lê até 300 contatos por dia; numa conta
+3. **[anotação]** **Contatos antigos do Chatwoot levam dias para contar** (N-33, DEC-149). O 03 lê até 300 contatos por dia; numa conta
    com milhares, a contagem chega a Central › Avisos depois de alguns dias, e o apagar (com a chave ligada) também vai aos poucos.
    Toda etapa do 03 que falha avisa em Alertas e as outras seguem (DEC-134). Antes de apagar, o 03 confere no Chatwoot
    (`/api/v1/profile`) que o `chatwoot_token` é de um administrador; se não for (ou a conferência falhar), só conta e avisa.
-4. **O `aplicar-sql`, o `notificar-github` e o `central-github` usam o mesmo `DEPLOY_TOKEN`**, e ele **fica assim**, sem
+4. **[risco aceito, DEC-161]** **O `aplicar-sql`, o `notificar-github` e o `central-github` usam o mesmo `DEPLOY_TOKEN`**, e ele **fica assim**, sem
    separar nem trocar agora (decisão do Jean de 26/10/2026, #94 seção 2, DEC-161): quem tiver o token não aplica SQL sem a
    prova do GitHub (DEC-106), e cada tentativa errada avisa. O roteiro do README ("Trocar o DEPLOY_TOKEN") continua para
    quando o Jean quiser trocar (a cada 6 meses e quando alguém com acesso sair).
-5. **O backup do banco é manual, feito pelo Jean** (DEC-158, 26/10/2026; #100 fechada). Não há cópia diária automática do
+5. **[risco aceito, DEC-158]** **O backup do banco é manual, feito pelo Jean** (DEC-158, 26/10/2026; #100 fechada). Não há cópia diária automática do
    Postgres; a Action "Cópia diária do n8n" copia só os workflows. Cada cópia manual tem dados de pacientes: guardar só as
    mais recentes, num lugar com senha.
-6. **A prova do GitHub depende do crypto no n8n** (DEC-108, DEC-228). O 00 confere a assinatura pelo `crypto` do Node,
+6. **[risco aceito, DEC-228]** **A prova do GitHub depende do crypto no n8n** (DEC-108, DEC-228). O 00 confere a assinatura pelo `crypto` do Node,
    que o Code node só libera com a variável `NODE_FUNCTION_ALLOW_BUILTIN=crypto` **no Compose do n8n** (a aba
    Environment do Dokploy não chega ao container); sem ela, tenta o Web Crypto. Sem os dois, o 00 **não trava**: aceita
    só com o `DEPLOY_TOKEN` (como antes do #142) e Central › Avisos avisa uma vez por dia (marca em `estado_workflows`,

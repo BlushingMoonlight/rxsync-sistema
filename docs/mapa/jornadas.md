@@ -289,21 +289,21 @@ flowchart LR
 
 Só anotações.
 
-1. **Remarcar pela IA não oferece o horário antigo à fila.** Desde a DEC-104, a IA remarca a mesma consulta
+1. **[anotação]** **Remarcar pela IA não oferece o horário antigo à fila.** Desde a DEC-104, a IA remarca a mesma consulta
    (`remarcou`, como o painel); a vaga antiga não vai para a fila de espera (só a de consulta cancelada vai).
-2. **As conversas saem a pedido** (DEC-131). A agenda e os pacientes o dono baixa no painel (DEC-114), também nos 15
+2. **[anotação]** **As conversas saem a pedido** (DEC-131). A agenda e os pacientes o dono baixa no painel (DEC-114), também nos 15
    dias depois do fim do contrato ou do teste (o painel abre só para baixar e sair). As conversas (cláusula 19.2) saem
    quando a clínica pede: o Jean toca em "Enviar conversas" na ficha da clínica (Central, nível 2) e o 31 manda o CSV
    direto para o e-mail do cadastro. Se ninguém pedir em 15 dias, as caixas são apagadas com os dados.
-3. **Termos atualizados (DEC-113, `sql/050`).** Desde a v6, o painel pergunta ao abrir (`termos_estado`) e mostra "Termos
+3. **[anotação]** **Termos atualizados (DEC-113, `sql/050`).** Desde a v6, o painel pergunta ao abrir (`termos_estado`) e mostra "Termos
    atualizados" a quem ainda não aceitou; o aceite vai para `aceites_documentos` com data, IP e navegador. Antes da
    vigência (20/11/2026) dá para deixar para depois; depois dela, o uso grava o aceite tácito (cláusula 20.4). Quem não
    abre o painel só tem o aceite tácito registrado quando abrir: o e-mail do Jean continua sendo o aviso de 30 dias.
-4. **Quem cuida do que na cobrança do teste.** A cobrança do teste é criada pelo 30 a partir do aviso do 25, o pagamento
+4. **[anotação]** **Quem cuida do que na cobrança do teste.** A cobrança do teste é criada pelo 30 a partir do aviso do 25, o pagamento
    é marcado pelo 30 e a religação é do 25 (de hora em hora): entre pagar e voltar ao ar pode passar até 1 hora.
-5. **Duas formas de achar o paciente.** Agenda e IA (nome com acento) e Pacientes do painel (sem acento) podem criar dois
+5. **[risco aceito, DEC-140]** **Duas formas de achar o paciente.** Agenda e IA (nome com acento) e Pacientes do painel (sem acento) podem criar dois
    cadastros para a mesma pessoa ([banco](banco.md), ponto 2).
-6. **Assistente de gestão no WhatsApp × equipe.** O número em `dono_whatsapp` vai para o assistente; o mesmo número em
+6. **[anotação]** **Assistente de gestão no WhatsApp × equipe.** O número em `dono_whatsapp` vai para o assistente; o mesmo número em
    `numeros_sem_ia` seria tratado como equipe. A ordem no 10 decide (dono primeiro), mas a configuração permite os dois.
    Desde a DEC-119, o 10 só abre o assistente se o telefone da conversa no Chatwoot for mesmo um dos `dono_whatsapp`
    (DDD + 8); no painel, o chat usa a sessão de quem conversa.

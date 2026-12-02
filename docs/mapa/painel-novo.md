@@ -929,14 +929,12 @@ Só anotações.
 2. ~~**A FAQ do onboarding não muda depois**~~ (S2). Desde o `sql/076` (#203, lote 2), muda em Assistente › O que ela sabe › Perguntas frequentes.
 3. ~~**Nomes velhos no servidor**~~: a "aba Assinatura" do 23 e o "Funil" da Central do 40 e do 41 saíram no PR B de
    27/10/2026 (S7 e S8). A busca do painel novo continua achando "Assinatura" e levando a Conta › Plano e pagamento.
-4. **Dois controles de feriados e de lembretes no banco.** A tela mostra um só e grava os dois (decisão 7); juntar no
-   banco é S12.
-5. **Frequência estimada.** A coluna "Frequência" da seção 6 é estimativa; o piloto corrige.
-6. **A busca do painel novo é menor que a do plano:** acha telas, pacientes e consultas; os 74 campos e as ações ficam
+5. **[anotação]** **Frequência estimada.** A coluna "Frequência" da seção 6 é estimativa; o piloto corrige.
+6. **[anotação]** **A busca do painel novo é menor que a do plano:** acha telas, pacientes e consultas; os 74 campos e as ações ficam
    para depois (regra "nada novo").
-7. **Tamanho:** o painel novo tem **384,7 KB** (393.951 bytes em 18/11/2026; 397,5 KB, 407.025 bytes, depois do PR 1 da auditoria, com a FAQ no `painel/faq.js`; 399,1 KB, 408.726 bytes, antes; 372 KB em 26/10/2026; eram 369 KB na entrega 2): sobram cerca de 15 KB para o limite de 400 KB do `verificar_site.mjs`. O tour, o instalar e as notificações já foram para arquivos à parte (DEC-178); o que crescer vai para um arquivo à parte (DEC-187: o limite continua 400 KB). Antes: abaixo dos 405 KB do painel antigo mas acima da meta "metade" (correção 7 do plano); o
+7. **[anotação]** **Tamanho:** o painel novo tem **384,7 KB** (393.951 bytes em 18/11/2026; 397,5 KB, 407.025 bytes, depois do PR 1 da auditoria, com a FAQ no `painel/faq.js`; 399,1 KB, 408.726 bytes, antes; 372 KB em 26/10/2026; eram 369 KB na entrega 2): sobram cerca de 15 KB para o limite de 400 KB do `verificar_site.mjs`. O tour, o instalar e as notificações já foram para arquivos à parte (DEC-178); o que crescer vai para um arquivo à parte (DEC-187: o limite continua 400 KB). Antes: abaixo dos 405 KB do painel antigo mas acima da meta "metade" (correção 7 do plano); o
    `verificar_site.mjs` trava em 400 KB.
-8. **Piloto curto:** 30 minutos na clínica de teste, em vez de 1 a 2 semanas (decisão do Jean, 26/10/2026). O que a
+8. **[anotação]** **Piloto curto:** 30 minutos na clínica de teste, em vez de 1 a 2 semanas (decisão do Jean, 26/10/2026). O que a
    equipe estranhar no uso entra como ajuste num PR do painel; voltar atrás é reverter o PR da troca.
 9. ~~**O endereço escrito nos e-mails**~~ passou a `rxsync.com.br/painel/` no PR B de 27/10/2026 (S14: workflows 23, 24 e 31
    e, pelo `sql/065`, os e-mails do banco); o link de antes, com o `?t=`, acabou no `sql/100` (DEC-212), e a página do painel antigo, no par 2 (DEC-213).

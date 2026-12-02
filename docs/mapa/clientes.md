@@ -226,18 +226,18 @@ O `verificar.mjs` confere todo e-mail (600 px, fonte, logo, cores da lista, sem 
 
 Só anotações.
 
-1. **Três listas de ações do painel.** O Porteiro do 24, o roteamento do 24 e o mapa `PAINEL` do 26 precisam andar
+1. **[anotação]** **Três listas de ações do painel.** O Porteiro do 24, o roteamento do 24 e o mapa `PAINEL` do 26 precisam andar
    juntos. O `verificar.mjs` confere as três desde o PR 1 de 22/10/2026 (DEC-140).
-2. **Gatilhos sem intervalo escrito.** "De 5 em 5 minutos" (23) e "De hora em hora" (25) não têm o intervalo no
+2. **[anotação]** **Gatilhos sem intervalo escrito.** "De 5 em 5 minutos" (23) e "De hora em hora" (25) não têm o intervalo no
    parâmetro e dependem do padrão do n8n.
-3. **Asaas no sandbox** em 24 e 25 (ver [README](README.md), ponto 3; #66). Desde o PR B da #191, o endereço vem do
+3. **[pendência, #66]** **Asaas no sandbox** em 24 e 25 (ver [README](README.md), ponto 3; #66). Desde o PR B da #191, o endereço vem do
    banco (`rx_asaas_api()`, `sql/062`, pela chave `asaas_ambiente` da Central): sair do sandbox é virar a chave, sem
    mexer nos workflows (o 24, o 25, o 30 e o 31 juntos).
-4. **Plano Enterprise da RXSync:** hoje o único sistema ligado à API, segundo o `docs/api.md`, é o painel de um projeto
-   Enterprise.
-5. **Regras de cada campo em dois lugares.** O 24 ("Validar e montar") e a `rx_central_validar` (`sql/029`, Central)
+4. **[anotação]** **Plano Enterprise da RXSync:** hoje nenhum sistema de fora está ligado à API: o projeto Enterprise que
+   usava a API (o do Dr. André) saiu por inteiro em 30/11/2026 (DEC-221). O plano e a API continuam.
+5. **[risco aceito, DEC-140]** **Regras de cada campo em dois lugares.** O 24 ("Validar e montar") e a `rx_central_validar` (`sql/029`, Central)
    têm as mesmas regras; mudou uma, muda a outra (decisão I; #82).
-6. **Nos 15 dias do fim do contrato, o painel só baixa e sai** (DEC-131, `sql/059`). O 31 continua apagando o
+6. **[anotação]** **Nos 15 dias do fim do contrato, o painel só baixa e sai** (DEC-131, `sql/059`). O 31 continua apagando o
    `token_autoedicao` (os workflows 12, 13, 23, 24 e 32 recusam tudo), e a `rx_painel_aberto` aceita a clínica
    "Cancelado" ou "Teste encerrado" só pelo 29: entrar, criar a senha (sem trocar o token nem pedir os Termos), "Baixar
    meus dados" e "Sair". A tela reduzida do painel está no site desde o `rxsync` #76 (22/10/2026): antes dela, a página
@@ -251,7 +251,7 @@ ferramentas do 13 → 24 e o 26 → 24 vão com um código de uso único (N-52).
 O link de pagamento que a equipe pede e não sai solta a reserva na hora (item 2 da #139, `rx_pagamento_equipe_soltar`).
 
 **Auditoria "pente fino" de 19/10/2026** (cruzamentos de 20 e 21/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118). A clínica que volta (#159) e o contratado parado (#73) foram resolvidos pela DEC-121: a lista do contrato (`rx_cadastro_campos_contrato`) é zerada ao apagar e ao reaproveitar a linha; o contratado que não pagou recebe e-mail no dia 23 e é encerrado no dia 30 (depois de o 25 conferir no Asaas); quem pagou e parou só recebe avisos. Continua:
-- **#160 resolvida no PR 1 de 22/10/2026 (DEC-139):** um aviso e um e-mail por formulário e por go-live (C-03, C-04); o e-mail do link de conexão e o "está no ar" que falham avisam (C-06, C-07); o painel confere o e-mail e guarda os telefones só com dígitos (C-05); a pesquisa pelo recurso dela (C-08); o IP pelo `x-real-ip` no registro do 24 (C-10); o limite da API com trava (C-09); o `/link-pagamento` só aceita o site (N-15). Fica: o `origem` (api, assistente) do 24 ainda vem do corpo, que a página também manda; vale só para a própria clínica marcar uma ação como dela mesma (risco aceito, anotado aqui).
+- **[risco aceito, DEC-139]** **#160 resolvida no PR 1 de 22/10/2026 (DEC-139):** um aviso e um e-mail por formulário e por go-live (C-03, C-04); o e-mail do link de conexão e o "está no ar" que falham avisam (C-06, C-07); o painel confere o e-mail e guarda os telefones só com dígitos (C-05); a pesquisa pelo recurso dela (C-08); o IP pelo `x-real-ip` no registro do 24 (C-10); o limite da API com trava (C-09); o `/link-pagamento` só aceita o site (N-15). Fica: o `origem` (api, assistente) do 24 ainda vem do corpo, que a página também manda; vale só para a própria clínica marcar uma ação como dela mesma (risco aceito, anotado aqui).
 
 ## Decisões
 

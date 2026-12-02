@@ -29,7 +29,7 @@ tabela "Os PRs". Cada PR do `rxsync-sistema` marca aqui o próprio PR e o PR do 
 - [x] **Etapa 5 · Implantação completa, contratação, documentos e o fim do Telegram**: PR 8 (`rxsync-sistema`) e PR 9 (`rxsync`). Itens 13, 14, 15 e 12 (documentos). **Parada 1 antes do Merge do PR 8.** Feita em 01/11/2026 (`sql/083`, DEC-182 a DEC-184).
 - [x] **Etapa 6 · Tour guiado**: PR 10 (`rxsync`). Item 23. Feita em 01/11/2026: `rxsync` #107 (o PR 9 é o `rxsync` #106). A lista de caminhos não mudou (`painel_alcance --gravar`).
 - [x] **Etapa 7 · Fechamento**: PR 11 (`rxsync-sistema`, #232). Fecha a #225 e a #224. **O item 16 (Asaas em produção) saiu da etapa:** decisão do Jean de 01/11/2026, o Asaas continua no sandbox ("O que fica fora"; DEC-185, adiada). Ficou no PR 11 o que não depende da produção: o 30 não cobra a clínica de teste da cobrança na produção, pronto para o dia da troca.
-- [ ] **Item 17** (data de vencimento da mensalidade): espera a explicação do Jean; ver "Item 17" abaixo.
+- [x] ~~**Item 17** (data de vencimento da mensalidade): espera a explicação do Jean; ver "Item 17" abaixo.~~ Riscado pelo Jean no plano de zerar (D-06 = B, 19/11/2026): a Central já muda a data da próxima cobrança e o vencimento.
 
 ## Roteiro para o Claude Code (comece aqui)
 
@@ -308,7 +308,7 @@ pelos workflows 24, 25, 30 e 31). O que falta é do Jean, nesta ordem (com o PR 
 
 - **Fica fora deste plano** (decisão do Jean, 01/11/2026). No PR 11 ficou só a regra do 30 que não cobra a clínica de teste na produção. **Passo do Jean, no dia da troca:** M3 (passos 1 a 4), depois o PR da troca.
 
-### 17. "Data de vencimento da mensalidade" de uma cliente
+### 17. ~~"Data de vencimento da mensalidade" de uma cliente~~ (riscado: D-06 = B do plano de zerar)
 - **[O JEAN EXPLICA DEPOIS].** O que existe hoje: a Central muda a data da próxima cobrança e o vencimento
   (`cobranca_proxima_data` e `cobranca_vencimento`, workflow 04 e pedidos ao Asaas pelo 31, DEC-064).
 - **Quando o Jean explicar:** o Claude confere no código e acrescenta aqui o onde, a causa e a correção. Se for do
@@ -636,7 +636,7 @@ PR 2, para a etapa 1; o do PR 10, no PR 4). Mudou um caminho do painel ou da Cen
 
 | O quê | Por quê | Destino |
 | --- | --- | --- |
-| Item 17 | Espera a explicação do Jean | Seção "Item 17": entra num PR desta lista (o 8 ou o 11) ou numa etapa nova aqui, nunca numa Issue |
+| ~~Item 17~~ | ~~Espera a explicação do Jean~~ Riscado (D-06 = B do plano de zerar): a Central já resolve | Seção "Item 17": entra num PR desta lista (o 8 ou o 11) ou numa etapa nova aqui, nunca numa Issue |
 | Item 16: o Asaas em produção | Decisão do Jean (01/11/2026): Asaas no sandbox até ele decidir | Os passos estão no item 16; o PR da troca é só o SQL de ligar a produção (DEC-185, adiada). A #66 continua aberta |
 | O nome civil na conta do Asaas (cobranças e boletos) | O Asaas mostra a razão social do CNPJ; só muda quando o CNPJ mudar (sair do MEI) | Quando o Jean mudar o CNPJ: Termos v9, Política e conta do Asaas, numa etapa nova aqui |
 | O desenho das telas do Reservio (#223) | Já tem Issue e pede o desenho aprovado antes | #223; o tour (PR 10) acompanha o desenho que estiver no ar e a #223 atualiza o tour junto |
@@ -675,6 +675,6 @@ DEC-176 é a dos grupos (item 25), DEC-183 a do consentimento de e-mails (item 1
 | M6 | Instalar a Central (e o painel) no iPad e ativar as notificações; uma notificação de teste chega | Parada 1 | iPad |
 | M7 | ~~Ativar a entrada pelo app autenticador~~ (saiu: o código vai ao e-mail de cadastro, DEC-186) | — | — |
 | M8 | Ligar a chave `termos_v8` (o e-mail de 30 dias sai para quem já é cliente), como a `termos_v7` | Depois do PR 9 | Central, como o PR 8 disser |
-| M9 | Explicar o item 17 | Quando puder | No chat |
+| M9 | ~~Explicar o item 17~~ (saiu: o item 17 foi riscado, D-06 = B do plano de zerar) | — | — |
 
 (O M2 saiu: sem endereço no rodapé, D2.)
