@@ -279,7 +279,7 @@ correspondente.
 | [DEC-240](#dec-240) | Redesenho: corpo do site em 18 px (`--t-corpo-site`), a tela Hoje como prova, WCAG 2.2 AA só depois dos testes, depoimento sem número, animação que para; sumário do contrato e arrependimento viram tarefas jurídicas do Jean | vigente | — |
 | [DEC-241](#dec-241) | O card do CFM no site sem "Pronta para", conferido com a resolução | vigente | — |
 | [DEC-242](#dec-242) | A Fase 4 anda de dia: cada passo que só tira o Chatwoot ou a Evolution do ar pelo "Deploy" (1 a 2 minutos) acontece assim que estiver pronto; as janelas maiores seguem à noite (DEC-233); o calendário da seção 10.2 do plano refeito | vigente | — |
-| [DEC-243](#dec-243) | O código do WhatsApp que não vem no Reconectar: o 23 responde "gerando" (nunca um código vazio), o painel espera uns 45 segundos, avisa a RXSync (`qr_nao_veio`, `sql/116`) e diz à clínica o que fazer; a Evolution passa à v2.3.8 pelo Jean (o roteiro no #NN) | vigente | — |
+| [DEC-243](#dec-243) | O código do WhatsApp que não vem no Reconectar: o 23 responde "gerando" (nunca um código vazio), o painel espera uns 45 segundos, avisa a RXSync (`qr_nao_veio`, `sql/116`) e diz à clínica o que fazer; a Evolution passa à v2.3.8 pelo Jean (o roteiro na descrição do PR) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -6233,7 +6233,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     segundos sem nenhum código, ele manda `qr_nao_veio` ao 23, que manda o alerta ao Jean ("Notificar (código não veio)"),
     e diz à clínica que a RXSync já recebeu um aviso e fala com ela pelo e-mail, que as mensagens dos pacientes continuam
     chegando no WhatsApp da clínica e que ela pode tocar no botão de novo daqui a alguns minutos. Se o aviso não sair,
-    a tela dá o `contato@rxsync.com.br`. O `qr_nao_veio` é só do dono, como o código (`sql/116`, DEC-115);
+    a tela dá o `contato@rxsync.com.br`. O `qr_nao_veio` é só do dono, como o código (`sql/116`, DEC-115), e só pela sessão do painel (o link de conexão recusa);
   - a Evolution do RXSync passa à **v2.3.8**, a mesma da Maria Luísa (DEC-048 de lá), pelo Jean, no Dokploy, com o
     roteiro do PR (a imagem `evoapicloud/evolution-api:v2.3.8`, a volta para a `v2.3.7` se der errado). A 2.4.0 continua
     fora: pede a ativação num servidor de licença.
