@@ -4,7 +4,8 @@
 // do rxsync) recusam arquivo com a marca, para nenhum PR entrar sem o endereço de verdade.
 // Uso (na pasta do repositório; passe só os endereços que já existem):
 //   node scripts/fase4_enderecos.mjs --chatwoot=<nome>.sslip.io --evolution=<nome>.sslip.io --n8n=<nome>.sslip.io
-//   [--pasta=../rxsync]   (roda também no site; depois, lá, monte o painel e a Central e rode o verificar_site.mjs)
+//   [--pasta=../rxsync]   (roda também no site, e lá monta de novo o painel e a Central e regrava as CSP sozinho;
+//                          depois, rode o verificar_site.mjs no site)
 // Só aceita um nome do Dokploy na VPS (termina em -187-127-49-110.sslip.io), sem https:// e sem barra.
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
 const args = Object.fromEntries(process.argv.slice(2).map(a => a.replace(/^--/, '').split('=')));

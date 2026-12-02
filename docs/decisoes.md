@@ -6052,7 +6052,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   - a **Política v27**: a linha do sslip.io, na lista de quem trata dados (seção 6), passa a citar o servidor de
     automação, o do chat do site e o do WhatsApp. Nada muda no que é coletado nem no lugar dos dados (o mesmo servidor, em
     São Paulo). A versão e a data mudam no próprio documento (DEC-047);
-  - o PR leva as marcas `PREENCHER-CHATWOOT-NOVO` e `PREENCHER-EVOLUTION-NOVO` até o Jean pedir os domínios no Dokploy; o
+  - o PR leva as marcas `PREENCHER-…-NOVO` até o Jean pedir os domínios no Dokploy; o
     `scripts/fase4_enderecos.mjs` as troca, e o `verificar.mjs` e o `verificar_site.mjs` não deixam nada com a marca
     entrar na `main`.
 - **Por quê:** decisão do Jean (DEC-233, ADR 0011).
