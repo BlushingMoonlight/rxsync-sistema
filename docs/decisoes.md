@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-242**; a DEC-236 fica reservada para o PR da Fase 4 que monta o banco novo),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-243**; a DEC-236 fica reservada para o PR da Fase 4 que monta o banco novo),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -278,6 +278,7 @@ correspondente.
 | [DEC-239](#dec-239) | O padrão de nomes da #265: a seção 3 do relatório, as 6 linhas do dicionário, `cliente_id` e `/webhook/autoedicao` como exceção, os pacotes B a D depois da Fase 4 | vigente | D-09 |
 | [DEC-240](#dec-240) | Redesenho: corpo do site em 18 px (`--t-corpo-site`), a tela Hoje como prova, WCAG 2.2 AA só depois dos testes, depoimento sem número, animação que para; sumário do contrato e arrependimento viram tarefas jurídicas do Jean | vigente | — |
 | [DEC-241](#dec-241) | O card do CFM no site sem "Pronta para", conferido com a resolução | vigente | — |
+| [DEC-242](#dec-242) | A Fase 4 anda de dia: cada passo que só tira o Chatwoot ou a Evolution do ar pelo "Deploy" (1 a 2 minutos) acontece assim que estiver pronto; as janelas maiores seguem à noite (DEC-233); o calendário da seção 10.2 do plano refeito | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -6011,7 +6012,8 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     pelo próprio WhatsApp; o Jean tem pronto um aviso curto de reserva, só para o caso do QR (Q-F4-11 e Q-F4-13);
   - **a `N8N_ENCRYPTION_KEY`** não está fora da VPS: o Jean a lê no Dokploy e a guarda no Bitwarden antes de tudo (Q-F4-10).
     A versão do n8n de hoje foi conferida: 2.40.5, a mesma dos outros três;
-  - **as janelas:** o quanto antes, à noite, sem esperar domingo (Q-F4-12; o calendário na seção 10.2 do plano);
+  - **as janelas:** o quanto antes, à noite, sem esperar domingo (Q-F4-12; o calendário na seção 10.2 do plano); os passos
+    que só pedem um "Deploy" passaram a ser de dia, assim que prontos (DEC-242);
   - Q-F4-14, Q-F4-15 e Q-F4-16, como o plano propunha: o Jean religa a fila de avisos do Asaas, e o orquestrador avisa pelo
     e-mail do Jean a clínica com o Asaas dela ligado; o registro `n8n` do `rxsync.com.br`, se existir, sai com o `app` e o
     `api`; o teste de restauração do banco novo é do Jean, no terminal, com o comando pronto, num domingo depois da
@@ -6188,3 +6190,23 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** Q-RD-4 de `front/pesquisa-design.md`; PR do `rxsync`.
 - **Mapa:** [site](mapa/site.md)
+
+### DEC-242
+**A Fase 4 anda de dia: cada passo curto acontece assim que estiver pronto**
+- **Data:** 02/12/2026.
+- **Decisão** (o Jean, 02/12/2026): cada passo da Fase 4 acontece assim que estiver pronto, de dia, aceitando que o
+  Chatwoot ou a Evolution fiquem de 1 a 2 minutos fora em cada "Deploy". Foi o que aconteceu com a trilha 1 inteira, em
+  02/12/2026, por volta das 18h30: o Merge do #311, do #312 e do `rxsync` #150, o `FRONTEND_URL` e o `SERVER_URL` novos
+  e o "Webhook URL" da caixa da Dra. Regina no Chatwoot (a caixa "RXSync", a do site, não tem webhook). Os passos 1 e 2
+  do roteiro não precisaram: os domínios novos já respondiam com HTTPS. O mesmo vale daqui em diante para os passos de
+  preparação da trilha 2 (A1 a A7, a montagem e o ensaio 1) e da trilha 3 (o Postgres dedicado novo e o ensaio dela).
+- **O que continua à noite (DEC-233):** as janelas em que a assistente fica parada por mais que um "Deploy": o ensaio 2
+  (uns 20 minutos), a janela da trilha 2 (até 2 horas) e a janela da trilha 3. Elas acontecem na primeira noite depois
+  de o passo anterior ficar limpo, sem esperar data marcada.
+- **Por quê:** os passos curtos não param a assistente de verdade (o WhatsApp segura as mensagens e a Evolution
+  reconecta pela sessão guardada), e esperar a noite só atrasava a fase.
+- **Descartado:** esperar as 21h para cada passo (o roteiro de 02/12/2026, que previa as 21h, ficou para trás).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 02/12/2026, junto com o relato da trilha 1.
+- **Mapa:** — (o calendário está na seção 10.2 de `planos/2026-12-01-fase4.md`)
