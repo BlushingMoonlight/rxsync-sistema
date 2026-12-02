@@ -26,6 +26,9 @@ obrigatório o método da DEC-156). O detalhe de cada regra fica onde já está 
      "Manual de montagem").
 3. **Só então o visual Âncora:** tokens, componentes e estados ([painel-novo.md](../mapa/painel-novo.md), seção 11;
    [plano.md](plano.md), "P12"; [central-design.md](../mapa/central-design.md)).
+   Mudança de layout segue o caminho do ADR 0004 do `saas-standards` (bloco v9, DEC-231): **pesquisa de design → protótipo
+   em HTML → código**, uma prancheta por seção, aprovada pelo Jean antes do código. O redesenho do site e do painel tem o
+   fluxo e a pesquisa em [redesenho.md](redesenho.md) e [pesquisa-design.md](pesquisa-design.md).
 
 ## As regras
 
