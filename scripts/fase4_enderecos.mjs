@@ -18,7 +18,9 @@ for (const [k, marca] of Object.entries(NOMES)) {
 }
 if (!trocas.length) { console.log('Uso: node scripts/fase4_enderecos.mjs --chatwoot=… --evolution=… --n8n=… [--pasta=../rxsync]'); process.exit(1); }
 const FORA = new Set(['scripts/verificar.mjs', 'scripts/fase4_enderecos.mjs', 'scripts/verificar_site.mjs', 'docs/planos/2026-12-01-fase4.md']);
-for (const pasta of ['.', ...(args.pasta ? [args.pasta] : [])]) {
+// Sempre a partir da raiz de cada repositório (rodado de dentro de scripts/, o ls-files daria caminhos relativos).
+const raiz = p => execFileSync('git', ['-C', p, 'rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
+for (const pasta of [raiz('.'), ...(args.pasta ? [raiz(args.pasta)] : [])]) {
   const arquivos = execFileSync('git', ['-C', pasta, 'ls-files'], { encoding: 'utf8' }).split('\n').filter(Boolean);
   let total = 0;
   for (const f of arquivos) {
