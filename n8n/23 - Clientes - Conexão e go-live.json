@@ -252,7 +252,7 @@
         640
       ],
       "parameters": {
-        "url": "=https://api.rxsync.com.br/instance/connectionState/{{ $json.instancia }}",
+        "url": "=https://rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io/instance/connectionState/{{ $json.instancia }}",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "options": {}
@@ -340,7 +340,7 @@
         528
       ],
       "parameters": {
-        "url": "=https://api.rxsync.com.br/instance/connect/{{ $('Achar cliente').first().json.instancia }}",
+        "url": "=https://rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io/instance/connect/{{ $('Achar cliente').first().json.instancia }}",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "options": {}
@@ -364,12 +364,12 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "https://api.rxsync.com.br/instance/create",
+        "url": "https://rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io/instance/create",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({\n  instanceName: $('Achar cliente').first().json.instancia,\n  qrcode: true,\n  integration: \"WHATSAPP-BAILEYS\",\n  groupsIgnore: true,\n  readStatus: false,\n  chatwootIgnoreJids: [\"@g.us\", \"@broadcast\"],\n  chatwootAccountId: \"1\",\n  chatwootToken: $('Ler token do Chatwoot').first().json.valor,\n  chatwootUrl: \"https://app.rxsync.com.br\",\n  chatwootSignMsg: false,\n  chatwootReopenConversation: true,\n  chatwootConversationPending: false,\n  chatwootImportContacts: false,\n  chatwootImportMessages: false,\n  chatwootNameInbox: $('Achar cliente').first().json.nome_exibicao,\n  chatwootAutoCreate: true\n}) }}",
+        "jsonBody": "={{ JSON.stringify({\n  instanceName: $('Achar cliente').first().json.instancia,\n  qrcode: true,\n  integration: \"WHATSAPP-BAILEYS\",\n  groupsIgnore: true,\n  readStatus: false,\n  chatwootIgnoreJids: [\"@g.us\", \"@broadcast\"],\n  chatwootAccountId: \"1\",\n  chatwootToken: $('Ler token do Chatwoot').first().json.valor,\n  chatwootUrl: \"https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io\",\n  chatwootSignMsg: false,\n  chatwootReopenConversation: true,\n  chatwootConversationPending: false,\n  chatwootImportContacts: false,\n  chatwootImportMessages: false,\n  chatwootNameInbox: $('Achar cliente').first().json.nome_exibicao,\n  chatwootAutoCreate: true\n}) }}",
         "options": {}
       },
       "credentials": {
@@ -515,7 +515,7 @@
         176
       ],
       "parameters": {
-        "url": "=https://api.rxsync.com.br/instance/connectionState/{{ $json.instancia }}",
+        "url": "=https://rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io/instance/connectionState/{{ $json.instancia }}",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "options": {
@@ -544,7 +544,7 @@
         176
       ],
       "parameters": {
-        "url": "=https://api.rxsync.com.br/instance/fetchInstances?instanceName={{ $('Um de cada vez').first().json.instancia }}",
+        "url": "=https://rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io/instance/fetchInstances?instanceName={{ $('Um de cada vez').first().json.instancia }}",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "options": {
@@ -573,7 +573,7 @@
         176
       ],
       "parameters": {
-        "url": "https://app.rxsync.com.br/api/v1/accounts/1/inboxes",
+        "url": "https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/inboxes",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "options": {
@@ -886,7 +886,7 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "https://app.rxsync.com.br/api/v1/accounts/1/inboxes",
+        "url": "https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/inboxes",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
@@ -918,7 +918,7 @@
       ],
       "parameters": {
         "method": "PATCH",
-        "url": "=https://app.rxsync.com.br/api/v1/accounts/1/inboxes/{{ $json.id }}",
+        "url": "=https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/inboxes/{{ $json.id }}",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
@@ -1089,7 +1089,7 @@
         1136
       ],
       "parameters": {
-        "url": "=https://api.rxsync.com.br/instance/connectionState/{{ $('Achar cliente').first().json.instancia }}",
+        "url": "=https://rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io/instance/connectionState/{{ $('Achar cliente').first().json.instancia }}",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "options": {
@@ -1231,7 +1231,7 @@
         1520
       ],
       "parameters": {
-        "url": "=https://api.rxsync.com.br/instance/connectionState/{{ $('Achar cliente').first().json.instancia }}",
+        "url": "=https://rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io/instance/connectionState/{{ $('Achar cliente').first().json.instancia }}",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "options": {
@@ -1347,7 +1347,7 @@
         1200
       ],
       "parameters": {
-        "url": "=https://app.rxsync.com.br/api/v1/accounts/1/inboxes/{{ $('Achar cliente').first().json.inbox_id_teste }}",
+        "url": "=https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/inboxes/{{ $('Achar cliente').first().json.inbox_id_teste }}",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "options": {
@@ -1468,7 +1468,7 @@
         2208
       ],
       "parameters": {
-        "url": "=https://api.rxsync.com.br/instance/connectionState/{{ $json.instancia }}",
+        "url": "=https://rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io/instance/connectionState/{{ $json.instancia }}",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "options": {
@@ -1738,7 +1738,7 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "=https://api.rxsync.com.br/settings/set/{{ encodeURIComponent($json.instancia) }}",
+        "url": "=https://rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io/settings/set/{{ encodeURIComponent($json.instancia) }}",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,

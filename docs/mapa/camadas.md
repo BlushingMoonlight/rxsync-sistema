@@ -252,8 +252,8 @@ olhou os 34 e-mails no Gmail e no Outlook. **Sem teste:** o texto das mensagens 
 
 | Serviço | Para quê | Onde o código encosta | Pacotes |
 | --- | --- | --- | --- |
-| Evolution API (`api.rxsync.com.br`) | WhatsApp das clínicas | credencial `Evolution API`; chamam a Evolution de verdade: 05, 10, 12, 13, 23, 25 e 31 | P02, P03 |
-| Chatwoot (`app.rxsync.com.br`) | as conversas, as caixas, o chat do site | credenciais `Chatwoot - Bot…` e `Chatwoot - Admin`; webhook assinado do 10; `config_segredos` | P03, P07, P19 |
+| Evolution API (`rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io`) | WhatsApp das clínicas | credencial `Evolution API`; chamam a Evolution de verdade: 05, 10, 12, 13, 23, 25 e 31 | P02, P03 |
+| Chatwoot (`rxsync-chatwoot-7680ea-187-127-49-110.sslip.io`) | as conversas, as caixas, o chat do site | credenciais `Chatwoot - Bot…` e `Chatwoot - Admin`; webhook assinado do 10; `config_segredos` | P03, P07, P19 |
 | Asaas da RXSync (hoje o sandbox) | assinatura, taxa e cobrança das clínicas | credenciais `Asaas Sandbox` e `Asaas webhook`; `/webhook/asaas`; `rx_asaas_api` | P11 |
 | Asaas de cada clínica | link de pagamento por consulta | a chave cifrada em `integracoes_pagamento`; `/webhook/asaas-clinica` | P08 |
 | Resend | e-mails enviados e recebidos | credencial `Resend`; `/webhook/email-recebido` (assinado) | P18, P01 |
