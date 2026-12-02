@@ -128,7 +128,7 @@ flowchart LR
 
 ## Pontos de atenção
 
-Só anotações. O plano vazio, o limite por nome exato, os botões ao descer de plano (DEC-102) e os preços em vários lugares (#79) saíram desta lista em 18/10/2026; a agenda por médico sem botão (DEC-103, #77) saiu no lote seguinte; os cartões do site diferentes do código saíram com a DEC-117 (rxsync#66).
+Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendência, #NN]; as listas do que já saiu não levam. O plano vazio, o limite por nome exato, os botões ao descer de plano (DEC-102) e os preços em vários lugares (#79) saíram desta lista em 18/10/2026; a agenda por médico sem botão (DEC-103, #77) saiu no lote seguinte; os cartões do site diferentes do código saíram com a DEC-117 (rxsync#66).
 
 1. **[anotação]** **Enterprise fora do painel.** Contratação, troca de plano e preço do Enterprise são só com a equipe: o 24 responde
    "plano personalizado" e o 20 nunca grava `Enterprise`. Desde a DEC-064, a equipe troca pela Central (chave

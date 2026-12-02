@@ -597,7 +597,7 @@ Comparei o catálogo com os Termos v6, a Política v18, o site, o mapa e as Issu
 |---|---|---|---|---|---|
 | B1 | ~~Política v17 cita o "Quero conversar"~~ | Política, seções 3, 3.2 e 8 | saiu na v18 (`rxsync` #76) | **N-13** (#158) | feito |
 | B2 | ~~Dados do paciente no aviso interno (12) e do mini teste (40)~~ | 12, 40 | tirados (PR 1 de 22/10, DEC-134) | #158 (S-01, W-02) | feito |
-| B3 | **[pendência, #89]** Suboperadores fora da lista: BrasilAPI, sslip.io, SerpAPI (no Anexo II; saiu com a prospecção, DEC-224), Reservio | Termos Anexo II 9; Política 6 | listados na Política v18 (`rxsync` #76); o Anexo II dos Termos fica para a v7 | #104 (fechada) | P4 |
+| B3 | **[pendência, #89]** Suboperadores fora da lista: BrasilAPI, sslip.io, SerpAPI (no Anexo II; saiu com a prospecção, DEC-224), Reservio | Termos Anexo II 9; Política 6 | listados na Política v18 (`rxsync` #76); o Anexo II dos Termos (v9) ainda não lista BrasilAPI, sslip.io e Reservio: fica para os Termos v10 | #104 (fechada) | P4 |
 | B4 | ~~`pacientes_exclusoes` sem prazo~~ | banco | 5 anos depois do fim do contrato (PR 1 de 22/10, DEC-134); a v18 diz | #158 (S-07) | feito no sistema |
 | B5 | ~~Datalog do Dr. André sem prazo~~ | 42, `demo_*` | prazo de 90 dias e IP resumido (PR 1 de 22/10, DEC-134); aviso na demo e Política v18 (`rxsync` #76) | #99 | feito |
 | B6 | ~~Equipe removida e convite vencido para sempre~~ | `painel_usuarios` | 30 e 7 dias (PR 1 de 22/10, DEC-134) | #158 (N-03) | feito |
@@ -610,8 +610,8 @@ Comparei o catálogo com os Termos v6, a Política v18, o site, o mapa e as Issu
 |---|---|---|---|---|
 | C1 | ~~`/email-recebido` (41) sem autenticação~~ | assinatura svix conferida no banco (PR 1 de 22/10, DEC-138), em observar; a recusa (J-40) foi abandonada (DEC-160) | — | feito no sistema |
 | C2 | **[pendência, #94]** `/notificar`, `/acionar-equipe`, `/avaliacao` (o `/assistente-dono-acao` saiu, DEC-148) | a senha é a chave geral da Evolution | #94 | P2 |
-| C3 | `/aplicar-sql`, `/notificar-github`, `/central-github` | o mesmo `DEPLOY_TOKEN`; fica assim, sem separar nem trocar agora (a porta do SQL exige a prova do GitHub, DEC-106 e DEC-161) | — | risco aceito |
-| C4 | **[risco aceito, DEC-050]** `x-rxsync-origem` em todos os webhooks do site | é público; não prova nada | #161 (W-07) | P3 |
+| C3 | **[risco aceito, DEC-161]** `/aplicar-sql`, `/notificar-github`, `/central-github` | o mesmo `DEPLOY_TOKEN`; fica assim, sem separar nem trocar agora (a porta do SQL exige a prova do GitHub, DEC-106 e DEC-161) | — | risco aceito |
+| C4 | **[anotação]** (quem protege são os limites no banco, `sql/059`; a DEC-050 era do registro da demonstração, que saiu com a DEC-221) `x-rxsync-origem` em todos os webhooks do site | é público; não prova nada | #161 (W-07) | P3 |
 | C5 | ~~`/chatwoot` ainda em `observar`~~ | `recusar` desde 24/10/2026 (J-02b); conferir em 25/10 que as clínicas seguem atendidas (J-02c) | #167 (J-02b, J-02c) | feito |
 | C6 | ~~Painel pelo link de antes, com `?t=`~~ | feito no `sql/100` (DEC-212) e no `sql/101` (DEC-213): só a sessão abre o painel, e a página do painel antigo saiu | #268 | feito |
 | C7 | ~~`/link-pagamento` (30) com CORS `*`~~ (só o site desde o PR 1 de 22/10, DEC-139) | os outros webhooks do site aceitam só `rxsync.com.br`; este aceita qualquer origem. Precisa do `cliente_id` (sequencial) e do e-mail, então o risco é baixo | **N-15** (#160) | P4 |

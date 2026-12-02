@@ -287,7 +287,7 @@ flowchart LR
 
 ## Pontos de atenção
 
-Só anotações.
+Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendência, #NN]; as listas do que já saiu não levam.
 
 1. **[anotação]** **Remarcar pela IA não oferece o horário antigo à fila.** Desde a DEC-104, a IA remarca a mesma consulta
    (`remarcou`, como o painel); a vaga antiga não vai para a fila de espera (só a de consulta cancelada vai).

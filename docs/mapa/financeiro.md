@@ -168,7 +168,7 @@ O `verificar.mjs` confere todo e-mail (600 px, fonte, logo, cores da lista, sem 
 
 ## Pontos de atenção
 
-Só anotações. Os preços em vários lugares (#79) e a leitura do cadastro inteiro (#83) saíram em 18/10/2026.
+Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendência, #NN]; as listas do que já saiu não levam. Os preços em vários lugares (#79) e a leitura do cadastro inteiro (#83) saíram em 18/10/2026.
 
 1. **[pendência, #66]** **Ainda no sandbox do Asaas** (#66). Desde o PR B da #191, o endereço não está mais escrito nos nós: o 24, o 25, o
    30 e o 31 leem `rx_asaas_api()` (`sql/062`) junto com o cadastro, e a função responde pela chave `asaas_ambiente`

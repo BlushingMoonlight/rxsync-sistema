@@ -210,7 +210,7 @@ flowchart LR
 
 ## Pontos de atenção
 
-Só anotações.
+Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendência, #NN]. As listas do que já saiu (o histórico) não levam rótulo.
 
 1. **[anotação]** **Uma leitura a mais por mensagem.** A `rx_recursos` roda junto com o "Ler cadastro" do 10 (uma consulta pequena
    em `recursos_liberados`, pelo índice); não muda o número de chamadas ao banco.

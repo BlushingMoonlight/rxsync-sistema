@@ -348,7 +348,7 @@ páginas da `demo/drandrepontes/` ficavam de fora, na lista `ANTIGA_PAGINAS`). A
 
 ## Pontos de atenção
 
-Só anotações.
+Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendência, #NN]. As listas do que já saiu (o histórico) não levam rótulo.
 
 **Celular Android (27/10/2026, `rxsync` PR das telas do celular; relatório em `docs/auditorias/2026-10-27-telas-celular.md`):**
 - **Página inicial:** num Android de 360 px, o topo saía cortado à direita: o botão "Testar 7 dias grátis, sem cartão" não

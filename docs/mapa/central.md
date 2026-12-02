@@ -383,7 +383,7 @@ flowchart LR
 
 ## Pontos de atenção
 
-Só anotações.
+Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendência, #NN]; as listas do que já saiu não levam.
 
 **Fechamento da #203, lote 1 (27/10/2026, #215 e `rxsync` #92):** a ficha da clínica mostra no alto o "Pediu ajuda para
 configurar a agenda em …" (o botão do fim de Agenda › Ajustes da agenda, no painel), dos últimos 30 dias (`pedido_ajuda_agenda`,
@@ -427,8 +427,9 @@ only light` no `tokens.css`).
     Jean não pediu quer dizer que a senha vazou (a própria mensagem diz para trocar).
 10. **[risco aceito, DEC-140]** **Validação em dois lugares** (decisão I): as regras de cada campo estão no 24 (painel) e na `rx_central_validar`
     (`sql/029`). Mudou uma, muda a outra.
-11. **[risco aceito, DEC-167]** **Cópia do aceite e combinados sem prazo de apagar.** `aceites_registro` e `combinados_comerciais` ficam além dos
-    15 dias da exclusão (prova do contrato); o prazo exato está no rascunho da LGPD (C14), a confirmar no jurídico.
+11. **[risco aceito, DEC-168]** **Cópia do aceite e combinados sem prazo de apagar.** `aceites_registro` e `combinados_comerciais` ficam além dos
+    15 dias da exclusão (prova do contrato); pela DEC-168, os aceites ficam mesmo depois dos 5 anos, quando saem os
+    dados pessoais do cadastro (decidido sem advogado; rever com um advogado no futuro).
 12. **[anotação]** **Desfazer não desfaz o Asaas.** O que já foi pela fila (plano, preço, cobrança) não volta com "desfazer": é outra
     edição.
 13. **[anotação]** **Clínica de teste sem a ficha completa.** As cobranças da foto do Asaas vêm dentro da ficha completa: para o teste

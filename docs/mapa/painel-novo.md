@@ -915,7 +915,7 @@ zerou, a 2 e a 3 não pioraram e a 4 subiu.
 
 ## Pontos de atenção
 
-Só anotações.
+Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendência, #NN]. As listas do que já saiu (o histórico) não levam rótulo.
 
 **App da Tela de Início no iPhone (27/10/2026, `rxsync` #91; relatório em `docs/auditorias/2026-10-27-emails-escuro-teclado.md`):**
 - a conversa do assistente de gestão passa a ficar acima da barra de baixo do iPhone (antes, o campo e o "Enviar" ficavam
@@ -929,6 +929,7 @@ Só anotações.
 2. ~~**A FAQ do onboarding não muda depois**~~ (S2). Desde o `sql/076` (#203, lote 2), muda em Assistente › O que ela sabe › Perguntas frequentes.
 3. ~~**Nomes velhos no servidor**~~: a "aba Assinatura" do 23 e o "Funil" da Central do 40 e do 41 saíram no PR B de
    27/10/2026 (S7 e S8). A busca do painel novo continua achando "Assinatura" e levando a Conta › Plano e pagamento.
+4. ~~(saiu em 02/12/2026: o item A-12 do plano de zerar, B-10)~~
 5. **[anotação]** **Frequência estimada.** A coluna "Frequência" da seção 6 é estimativa; o piloto corrige.
 6. **[anotação]** **A busca do painel novo é menor que a do plano:** acha telas, pacientes e consultas; os 74 campos e as ações ficam
    para depois (regra "nada novo").

@@ -314,7 +314,7 @@ primeira mensalidade. Teste: `scripts/cenarios/29_conta_exclusao_texto_teste.sql
 
 ## Pontos de atenção
 
-Só anotações. (O antigo ponto 6, "a página decide pelo nome do plano", saiu: o painel trava e destrava cada recurso
+Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendência, #NN]; as listas do que já saiu não levam. (O antigo ponto 6, "a página decide pelo nome do plano", saiu: o painel trava e destrava cada recurso
 pelo `recursos` do `abrir`, DEC-063, e o painel novo nem tem a regra antiga pelo nome do plano. O antigo ponto 8, "o chat do
 painel age como dono", saiu com a DEC-119: o 13 passa ao 24 a sessão de quem conversa, sem o token.)
 

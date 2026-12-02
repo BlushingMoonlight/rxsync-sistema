@@ -486,7 +486,7 @@ ligado; qualquer erro dentro deles vira só um aviso no log, e a consulta é gra
 
 ## Pontos de atenção
 
-Só anotações.
+Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendência, #NN]. As listas do que já saiu (o histórico) não levam rótulo.
 
 1. **[risco aceito, DEC-105]** **Quase nada tem chave estrangeira.** `cliente_id`, `paciente_id`, `medico_id` em `agendamentos` e na fila,
    `chave_id` em `api_uso` e todas as ligações com o `cadastro` são só pelo valor. Dá para gravar um código que não

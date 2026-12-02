@@ -115,7 +115,7 @@ flowchart LR
 
 Auditorias e o cruzamento com as Issues: [`docs/auditorias/`](../auditorias/LEIA-ME.md) (DEC-118). A de 19/10/2026 está nas #154 a #162.
 
-Só anotações; nada foi corrigido.
+Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendência, #NN]. As listas do que já saiu (o histórico) não levam rótulo.
 
 2. **[anotação]** **Plano Enterprise da RXSync × projeto Enterprise.** Os workflows 26, 27 e 28 (API, avisos de eventos e envio de
    mensagens) e as tabelas `api_*`, `avisos_*` e `clinica_ultimo_envio` são do **plano** Enterprise da RXSync (Projeto 1,
