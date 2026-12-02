@@ -450,7 +450,7 @@ Os critérios que mais pesam no site e no painel do RXSync:
 4. Preço, implantação, o que não está incluído e as restrições ficam perto do preço, no mesmo tamanho de letra.
 5. Antes de pagar: sumário do contrato em linguagem simples; depois de pagar: confirmação e o contrato para guardar.
 6. Cancelar e arrepender: o caminho escrito no site, nas Dúvidas, e no painel (Conta).
-7. Cookies: "Recusar" tão visível quanto "Aceitar".
+7. Cookies: "Só os necessários" (o recusar de hoje) tão visível quanto "Aceitar".
 8. IA: dizer o que ela faz (administrativo), o que não faz (diagnóstico, orientação clínica) e a categoria de risco,
    com o número e a data da resolução, sem dizer que a resolução "aprova" o produto.
 
@@ -475,7 +475,7 @@ Os critérios que mais pesam no site e no painel do RXSync:
 
 ### 5.1 O que manter do Âncora
 
-1. **Branco predominante e a marca só no que se toca** (botão principal, link, foco, selecionado). Nenhum dos 9
+1. **Branco predominante e a marca só no que se toca** (botão principal, link, foco, selecionado). Nenhum dos 8
    concorrentes abertos tem uma regra tão clara, e ela é a que deixa o estado (verde, atenção, erro) legível.
 2. **Os tokens como fonte única** e o `verificar_site.mjs` travando cor e tamanho fora deles. É o que o ADR 0004 pede
    para gastar pouco a cada ajuste.
