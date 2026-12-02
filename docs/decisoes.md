@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-233**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-234**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -270,6 +270,7 @@ correspondente.
 | [DEC-230](#dec-230) | E-mail recebido: o Jean lê no Resend (o `contato@`, canal da Política para os titulares, inclusive); o 41 continua só com o aviso; ele responde pelo próprio e-mail; nenhuma chave nova no Resend | vigente | — |
 | [DEC-231](#dec-231) | Design pelo caminho do ADR 0004 reescrito (pesquisa → protótipo em HTML → código, bloco v9); a ferramenta de design de terceiros sai de tudo, inclusive o ícone dela da cópia do Lucide do site | vigente | — |
 | [DEC-232](#dec-232) | O resumo da Action "Publicar" diz por qual método o 00 conferiu a prova do GitHub (crypto do Node, Web Crypto ou só o token) | vigente | — |
+| [DEC-233](#dec-233) | Fase 4: as respostas do Jean às Q-F4-1 a Q-F4-16 (a Tudech não vem, o Chatwoot e a Evolution num Postgres dedicado novo, o n8n num endereço novo trocado em tudo, a clínica de teste nova, Métricas do zero, janelas o quanto antes) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -5978,3 +5979,42 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** pedido do Jean de 01/12/2026; #307.
 - **Mapa:** [sistema](mapa/sistema.md)
+
+### DEC-233
+**Fase 4: as respostas do Jean às questões do plano**
+- **Data:** 01/12/2026.
+- **Decisão** (o Jean, 01/12/2026, respostas às Q-F4-1 a Q-F4-16 de `docs/planos/2026-12-01-fase4.md`; o plano, na
+  segunda versão, aplica cada uma):
+  - **a Clínica Pediátrica Tudech** teve o contrato encerrado: não vem para o banco `rxsync` novo, em nada, e some quando o
+    Postgres dedicado de hoje sair. A sessão confere se o fim de contrato dos Termos (o aviso, os 15 dias, as conversas)
+    já aconteceu (seção 4.10 do plano); se ainda não, a Q-F4-17 decide se a janela espera os 15 dias ou se ela vem só
+    enquanto eles correm, como exceção ao "não vem" (Q-F4-1);
+  - **os bancos:** o Postgres dedicado de hoje (`rxsync-postgres-uuzzsh`) sai; **um Postgres dedicado novo, no projeto
+    RXSync** do Dokploy, recebe os bancos do Chatwoot e da Evolution juntos, cada um com o seu usuário, sem porta
+    pública (Q-F4-2; item 2 do ADR 0012);
+  - **o painel do Dokploy** fica em `dokploy.duartecavalheiro.com` (Q-F4-3; a exceção está no item 6 do ADR 0011, no
+    `saas-standards`);
+  - **o n8n novo não fica no endereço de hoje:** nasce no endereço automático que o Dokploy der ao modelo "n8n with
+    Postgres", e o endereço novo é trocado em tudo, sem manter o antigo nem redirecionar: os workflows, o site, o painel e
+    a Central, o Asaas, o Resend, o Chatwoot, os segredos do GitHub, o conector do Claude e os documentos (Q-F4-4; a lista
+    na seção 3.4 do plano, e a ordem dentro da janela na 6.3);
+  - **o histórico de Métricas** (`indicadores_dia`) não vem (Q-F4-5); **nasce uma clínica de teste nova**, a que a montagem
+    cria (Q-F4-6); **só o Jean** entra no Chatwoot (Q-F4-7); as sobras no Chatwoot e na Evolution, a sessão levanta (Q-F4-8;
+    a lista completa sai pelo 07 antes do ensaio 1);
+  - **a Dra. Regina não é avisada** das janelas (Q-F4-9); a clínica cuida do QR, se for pedido, e das mensagens paradas,
+    pelo próprio WhatsApp; o Jean tem pronto um aviso curto de reserva, só para o caso do QR (Q-F4-11 e Q-F4-13);
+  - **a `N8N_ENCRYPTION_KEY`** não está fora da VPS: o Jean a lê no Dokploy e a guarda no Bitwarden antes de tudo (Q-F4-10).
+    A versão do n8n de hoje foi conferida: 2.40.5, a mesma dos outros três;
+  - **as janelas:** o quanto antes, à noite, sem esperar domingo (Q-F4-12; o calendário na seção 10.2 do plano);
+  - Q-F4-14, Q-F4-15 e Q-F4-16, como o plano propunha: o Jean religa a fila de avisos do Asaas, e o orquestrador avisa pelo
+    e-mail do Jean a clínica com o Asaas dela ligado; o registro `n8n` do `rxsync.com.br`, se existir, sai com o `app` e o
+    `api`; o teste de restauração do banco novo é do Jean, no terminal, com o comando pronto, num domingo depois da
+    trilha 3.
+- **Por quê:** decisão do Jean (ADR 0011 e 0012).
+- **Descartado:** o Chatwoot e a Evolution cada um no seu Postgres, ou no Postgres do modelo, ou no dedicado de hoje
+  (opções A a C da Q-F4-2); manter o endereço do n8n; o painel do Dokploy no endereço automático; trazer a Tudech, a
+  clínica de teste de hoje ou o histórico de Métricas; avisar a Dra. Regina.
+- **Situação:** vigente. Nada da Fase 4 foi executado ainda.
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 01/12/2026; #305.
+- **Mapa:** — (o mapa muda nos PRs que executam o plano)
