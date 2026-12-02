@@ -979,7 +979,7 @@
         700
       ],
       "parameters": {
-        "url": "https://PREENCHER-CHATWOOT-NOVO/api/v1/accounts/1/inboxes",
+        "url": "https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/inboxes",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "options": {
@@ -1005,7 +1005,7 @@
         700
       ],
       "parameters": {
-        "url": "https://PREENCHER-EVOLUTION-NOVO/instance/fetchInstances",
+        "url": "https://rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io/instance/fetchInstances",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "options": {
