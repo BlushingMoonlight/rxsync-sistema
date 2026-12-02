@@ -5987,7 +5987,8 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   segunda versão, aplica cada uma):
   - **a Clínica Pediátrica Tudech** teve o contrato encerrado: não vem para o banco `rxsync` novo, em nada, e some quando o
     Postgres dedicado de hoje sair. A sessão confere se o fim de contrato dos Termos (o aviso, os 15 dias, as conversas)
-    já aconteceu (seção 4.10 do plano); se ainda não, a Q-F4-17 decide se a janela espera os 15 dias (Q-F4-1);
+    já aconteceu (seção 4.10 do plano); se ainda não, a Q-F4-17 decide se a janela espera os 15 dias ou se ela vem só
+    enquanto eles correm, como exceção ao "não vem" (Q-F4-1);
   - **os bancos:** o Postgres dedicado de hoje (`rxsync-postgres-uuzzsh`) sai; **um Postgres dedicado novo, no projeto
     RXSync** do Dokploy, recebe os bancos do Chatwoot e da Evolution juntos, cada um com o seu usuário, sem porta
     pública (Q-F4-2; item 2 do ADR 0012);
