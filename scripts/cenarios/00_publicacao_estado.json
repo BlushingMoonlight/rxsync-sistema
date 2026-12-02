@@ -36,7 +36,8 @@
   },
   "_espera": [
     "\"resultado\":\"{\\\"aplicados\\\": {",
-    "\\\"ultimo_commit\\\": \\\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\\\""
+    "\\\"ultimo_commit\\\": \\\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\\\"",
+    "\"prova\":\"crypto\""
   ],
   "_nao_espera": [
     "Aplicar no banco"

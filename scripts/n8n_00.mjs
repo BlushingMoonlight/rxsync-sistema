@@ -34,7 +34,10 @@ export function anotarProva(j, etapa) {
   if (provaAnotada || !j || typeof j !== 'object') return;
   provaAnotada = true;
   const p = String(j.prova || '');
-  const linha = METODOS[p] ? `Prova do GitHub (${etapa}): ${METODOS[p]}.` : `Prova do GitHub (${etapa}): o 00 não disse o método (o 00 publicado ainda é o de antes da DEC-232).`;
+  // Recusado ou erro de HTTP: a resposta não passa pelo "Responder ok"/"Responder erro" e não traz o método.
+  const linha = METODOS[p] ? `Prova do GitHub (${etapa}): ${METODOS[p]}.`
+    : (j.ok === false || j.erro || j.message) && !j.resultado ? `Prova do GitHub (${etapa}): o 00 não respondeu sobre a prova (pedido recusado ou erro).`
+    : `Prova do GitHub (${etapa}): o 00 não disse o método (o 00 publicado ainda é o de antes da DEC-232).`;
   console.log((p === 'so_token' ? '::warning title=Prova do GitHub::' : '::notice title=Prova do GitHub::') + linha);
-  if (process.env.GITHUB_STEP_SUMMARY) { try { fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '- ' + linha + '\n'); } catch { /* sem o resumo, fica o log */ } }
+  if (process.env.GITHUB_STEP_SUMMARY) { try { fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '- ' + (p === 'so_token' ? '⚠️ ' : '') + linha + '\n'); } catch { /* sem o resumo, fica o log */ } }
 }

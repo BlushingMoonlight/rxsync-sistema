@@ -148,10 +148,10 @@ Só anotações.
    - se ele é uma **Aplicação** (sem o editor do Compose): a aba Environment, com `NODE_FUNCTION_ALLOW_BUILTIN=crypto`,
      e Deploy. (Em 17/10/2026 a variável foi posta assim e não chegou aos nós Code: por isso o Compose vem primeiro.)
    - **Como saber que funcionou** (DEC-232): o resumo da Action "Publicar no banco e no n8n" diz, em cada etapa que fala
-     com o 00, "Prova do GitHub: conferida pelo crypto do Node" (ou "pelo Web Crypto", a reserva; ou, em amarelo, "NÃO
+     com o 00, "Prova do GitHub: conferida pelo crypto do Node" (ou "pelo Web Crypto", a reserva; ou, com ⚠️, "NÃO
      conferida", quando valeu só o token). O 00 devolve isso no campo `prova` (`crypto`, `webcrypto` ou `so_token`) de
      toda resposta que passou pela origem. Na publicação que leva o 00 novo ao ar, a etapa "Ler o estado" ainda fala com
-     o 00 de antes e diz "o 00 não disse o método"; a "Guardar o commit publicado", no fim, já fala com o novo. O aviso
+     o 00 de antes e diz "o 00 não disse o método" (num pedido recusado ou erro, "o 00 não respondeu sobre a prova"); a "Guardar o commit publicado", no fim, já fala com o novo. O aviso
      diário "falta o crypto no n8n" continua em Central › Avisos.
 
 **Prazo das execuções do n8n no servidor (J-39, #98).** Só o Jean faz, no Dokploy:
