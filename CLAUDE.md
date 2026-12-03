@@ -97,8 +97,9 @@ modelo de PR). DEC-192.
     à meia-noite, com o Merge do PR 5, o #319 e o `rxsync` #153, dentro dela; os roteiros na descrição do #319); a
     trilha 3 em 04/12 (o Chatwoot e a Evolution no Postgres dedicado novo `atendimento-pg`; o roteiro na descrição do PR
     dela); sem dias de olho, o fim em 05/12 (o roteiro na descrição do PR 7): o snapshot do dia, a cópia completa do
-    Postgres antigo guardada fora dele e o teste de restauração dela (4.8), o Merge do PR 6 e do PR 7, a 7.2 com o ok do
-    Jean e, depois do registro de acessos, os domínios antigos, o n8n antigo e o DNS (7.3).
+    Postgres antigo guardada fora dele, o teste de restauração dela (4.8) e a cópia apagada logo depois (DEC-246), o
+    Merge do PR 6, a 7.2 com o ok do Jean (com o n8n antigo) e, por último, o Merge do PR 7. Os domínios antigos
+    (`app.` e `api.`) e o DNS (7.3) ficam pendentes, sem data: o registro de acessos do Traefik não é ligado.
 - A fila depois da Fase 4 (DEC-245; nenhuma Issue sem etapa): 1) #220, o Reservio; 2) #223, as telas do Reservio no padrão
   do painel; 3) #66, o Asaas fora do sandbox, com os passos do Jean; 4) #168, o roteiro final de testes do Jean; 5) #94, a
   senha própria dos avisos internos; 6) #265, a padronização dos nomes. A #89 e a #167 acompanham todas.
