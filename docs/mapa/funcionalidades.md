@@ -454,7 +454,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 | 8.05 | Receptor de teste | Só da clínica interna | 27 `/avisos-teste` | Jean | — | ✅ | — |
 | 8.06 | Envio de mensagens pedido pela API | 8h–20h, intervalo, só quem já conversou, nunca quem saiu | 26 `mensagem_*` → `api_envios` → 28 → Chatwoot | sistema da clínica | Enterprise | 🔘 | DEC-033 |
 | 8.07 | Destino dos avisos | Definir e desligar | Central (chave desligada) ou o terminal do Postgres | Jean | Enterprise | 🔘 | DEC-032 |
-| 8.08 | Documentação da API | `docs/api.md` | — | — | Enterprise | 🧩 (diz "Adminer" para criar chave; a Central já cria) | **N-16** |
+| 8.08 | Documentação da API | `docs/api.md` | — | — | Enterprise | ✅ (a Central cria; sem ela, o terminal do Postgres) | **N-16** (corrigido em 22/10; o Adminer saiu no fim da Fase 4) |
 
 ### 9. Integrações externas
 
