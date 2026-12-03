@@ -96,8 +96,9 @@ modelo de PR). DEC-192.
   - **o calendário:** o ensaio 2 em 03/12, às 21h, e, só com ele 100% limpo, a janela da trilha 2 na mesma noite (das 22h
     à meia-noite, com o Merge do PR 5, o #319 e o `rxsync` #153, dentro dela; os roteiros na descrição do #319); a
     trilha 3 em 04/12 (o Chatwoot e a Evolution no Postgres dedicado novo `atendimento-pg`; o roteiro na descrição do PR
-    dela); 3 dias de olho, com o teste de restauração (4.8); no 4º dia depois da trilha 3, o PR 6, o PR 7, o fim (7.2,
-    com o ok do Jean e o snapshot do dia) e o DNS (7.3).
+    dela); sem dias de olho, o fim em 05/12 (o roteiro na descrição do PR 7): o snapshot do dia, a cópia completa do
+    Postgres antigo guardada fora dele e o teste de restauração dela (4.8), o Merge do PR 6 e do PR 7, a 7.2 com o ok do
+    Jean e, depois do registro de acessos, os domínios antigos, o n8n antigo e o DNS (7.3).
 - A fila depois da Fase 4 (DEC-245; nenhuma Issue sem etapa): 1) #220, o Reservio; 2) #223, as telas do Reservio no padrão
   do painel; 3) #66, o Asaas fora do sandbox, com os passos do Jean; 4) #168, o roteiro final de testes do Jean; 5) #94, a
   senha própria dos avisos internos; 6) #265, a padronização dos nomes. A #89 e a #167 acompanham todas.

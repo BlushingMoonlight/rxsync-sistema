@@ -281,9 +281,8 @@ correspondente.
 | [DEC-241](#dec-241) | O card do CFM no site sem "Pronta para", conferido com a resolução | vigente | — |
 | [DEC-242](#dec-242) | A Fase 4 anda de dia: cada passo que só tira o Chatwoot ou a Evolution do ar pelo "Deploy" (1 a 2 minutos) acontece assim que estiver pronto; as janelas maiores seguem à noite (DEC-233); o calendário da seção 10.2 do plano refeito | vigente | — |
 | [DEC-243](#dec-243) | O código do WhatsApp que não vem no Reconectar: o 23 responde "gerando" (nunca um código vazio), o painel espera uns 45 segundos, avisa a RXSync (`qr_nao_veio`, `sql/116`) e diz à clínica o que fazer; a Evolution passa à v2.3.8 pelo Jean (o roteiro na descrição do PR) | vigente | — |
-| [DEC-244](#dec-244) | O ritmo rápido da Fase 4: o ensaio 2 e a janela da trilha 2 na mesma noite (03/12), a trilha 3 no dia seguinte, 3 dias de olho no lugar de 7 e o fim com o DNS no quarto dia | vigente | — |
+>>>>>>> 7155dbc31f854dca6483691d822de2f8521597f2
 | [DEC-245](#dec-245) | A fila do RXSync depois da Fase 4: nenhuma Issue sem etapa (etapa 0, a Fase 4; depois #220, #223, #66, #168, #94 e #265) | vigente | — |
-| [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
 
@@ -6026,7 +6025,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Descartado:** o Chatwoot e a Evolution cada um no seu Postgres, ou no Postgres do modelo, ou no dedicado de hoje
   (opções A a C da Q-F4-2); manter o endereço do n8n; o painel do Dokploy no endereço automático; trazer a Tudech, a
   clínica de teste de hoje ou o histórico de Métricas; avisar a Dra. Regina.
-- **Situação:** vigente; os "7 dias" de olho e o "uma semana depois" do DNS, substituídos pela DEC-244 (03/12/2026).
+- **Situação:** vigente; os "7 dias" de olho e o "uma semana depois" do DNS, substituídos pela DEC-244 (03/12/2026: sem dias de olho, o fim no dia seguinte à trilha 3).
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 01/12/2026; #305.
 - **Mapa:** — (o mapa muda nos PRs que executam o plano)
@@ -6282,18 +6281,22 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   - **03/12/2026:** o ensaio 2 às 21h. Se ele sair **100% limpo** (o E3 com as 55 tabelas iguais, o E4 com 1 workflow ligado
     e o C2 certo), a janela da trilha 2 é na **mesma noite, das 22h à meia-noite**; senão, numa noite seguinte;
   - **04/12/2026:** a trilha 3 (o ensaio de dia e a janela à noite);
-  - **3 dias de olho** no lugar de 7, para as três trilhas, com o teste de restauração (4.8) num desses dias, em
-    qualquer dia da semana;
-  - **no 4º dia depois da trilha 3:** o fim (7.2, com o ok do Jean e o snapshot do dia) e o DNS (7.3) juntos, depois de
-    conferir no registro de acessos que ninguém chama mais o `app.` e o `api.`. O PR 6 e o PR 7 entram nesse dia, antes
-    da 7.2.
+  - **sem dias de olho** (o ajuste do Jean, 03/12/2026, 12h55; antes eram 7, e no primeiro texto desta decisão, 3);
+  - **05/12/2026, o dia seguinte à trilha 3: o fim**, nesta ordem: o snapshot da VPS do dia; uma cópia completa do
+    Postgres antigo, guardada fora dele; o teste de restauração (4.8) dessa cópia, que precisa passar; o Merge do PR 6 e
+    do PR 7; e só então a 7.2, com o ok do Jean: saem o Postgres antigo, o Adminer, as credenciais, o papel, os bancos e
+    a rede temporários;
+  - **no mesmo dia**, depois de conferir no registro de acessos que ninguém chama mais os endereços antigos: saem os
+    domínios antigos dos serviços no Dokploy (o `app.rxsync.com.br` no Chatwoot, o `api.rxsync.com.br` na Evolution e o
+    endereço do n8n antigo, com o próprio serviço) e o DNS (7.3). O roteiro do dia está na descrição do PR 7.
 - **Por quê:** o ensaio 1 e a montagem saíram sem diferença, e cada dia com dois servidores (o n8n antigo e o novo, o
   Postgres de hoje e o do modelo) é um dia a mais de risco e de custo de atenção. O ensaio 2 continua sendo a trava: a
-  janela só acontece com ele limpo.
+  janela só acontece com ele limpo; no fim, a trava é a cópia completa testada antes de apagar.
 - **Substitui:** os "7 dias" de olho e o "uma semana depois" do DNS, da DEC-233 (o resto da DEC-233 fica).
+- **Questão aberta:** quanto tempo a cópia completa fica guardada (Q-F4-18, no plano).
 - **Situação:** vigente.
 - **Código antigo:** —
-- **Origem:** decisão do Jean de 03/12/2026, às 12h50.
+- **Origem:** decisão do Jean de 03/12/2026, às 12h50, com o ajuste das 12h55.
 - **Mapa:** —
 
 ### DEC-245
