@@ -6288,7 +6288,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     Postgres antigo, guardada fora dele; o teste de restauração (4.8) dessa cópia, que precisa passar; o Merge do PR 6;
     e só então a 7.2, com o ok do Jean: saem o Postgres antigo, o Adminer, as credenciais, o papel, os bancos e
     a rede temporários;
-  - na 7.2 sai também o n8n antigo, com o próprio serviço; por último, o Merge do PR 7. O roteiro do dia está na
+  - na 7.2 sai também o n8n de hoje (`rxsync-n8n-e38038-…`, parado desde a janela), com o próprio serviço; por último, o Merge do PR 7. O roteiro do dia está na
     descrição do PR 7;
   - **os domínios antigos (o `app.rxsync.com.br` no Chatwoot e o `api.rxsync.com.br` na Evolution) e o DNS (7.3) ficam
     para depois, sem data, fora do fim** (o ajuste do Jean, 03/12/2026, 13h20): o registro de acessos do Traefik, que
@@ -6297,7 +6297,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   Postgres de hoje e o do modelo) é um dia a mais de risco e de custo de atenção. O ensaio 2 continua sendo a trava: a
   janela só acontece com ele limpo; no fim, a trava é a cópia completa testada antes de apagar.
 - **Substitui:** os "7 dias" de olho e o "uma semana depois" do DNS, da DEC-233 (o resto da DEC-233 fica).
-- **A cópia completa:** é apagada logo depois do teste de restauração, no mesmo dia (DEC-246, Q-F4-18).
+- **A cópia completa:** a Q-F4-18 foi respondida pelo Jean em 03/12/2026, às 13h20 (apagada logo depois do teste); vira decisão própria no PR da trilha 3 (#321).
 - **Situação:** vigente.
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 03/12/2026, às 12h50, com os ajustes das 12h55 e das 13h20.
