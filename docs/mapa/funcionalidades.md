@@ -448,12 +448,12 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
 | 8.01 | API para extensões | `paciente_consultar`, 28 ações de agenda e configurações pelo 24, mensagens | 26 `/api` (Bearer `rx_…`) · `rx_api_autorizar`; o 26 → 24 com o código de uso único (DEC-148) | sistema da clínica | Enterprise | ✅ (nenhum sistema ligado hoje: o painel do Projeto 2 saiu com a DEC-221) | DEC-031, DEC-139, DEC-148 |
-| 8.02 | Chaves da API | Até 2 por clínica, só o SHA-256, 60/min e 5.000/dia | Central (chave desligada) ou Adminer | Jean | Enterprise | 🔘 | DEC-031 |
+| 8.02 | Chaves da API | Até 2 por clínica, só o SHA-256, 60/min e 5.000/dia | Central (chave desligada) ou o terminal do Postgres | Jean | Enterprise | 🔘 | DEC-031 |
 | 8.03 | Registro de uso | `api_uso`, 90 dias | 26 | — | Enterprise | ✅ | DEC-051 |
 | 8.04 | Avisos de eventos | Agendou, remarcou, cancelou, encaminhado, mensagem da equipe, resultado de envio, paciente juntado/excluído; assinados (HMAC) | gatilho de `agendamentos` → `avisos_saida` → 27 | sistema da clínica | Enterprise (e a interna) | 🔘 (destino ligado) | DEC-032, DEC-039 |
 | 8.05 | Receptor de teste | Só da clínica interna | 27 `/avisos-teste` | Jean | — | ✅ | — |
 | 8.06 | Envio de mensagens pedido pela API | 8h–20h, intervalo, só quem já conversou, nunca quem saiu | 26 `mensagem_*` → `api_envios` → 28 → Chatwoot | sistema da clínica | Enterprise | 🔘 | DEC-033 |
-| 8.07 | Destino dos avisos | Definir e desligar | Central (chave desligada) ou Adminer | Jean | Enterprise | 🔘 | DEC-032 |
+| 8.07 | Destino dos avisos | Definir e desligar | Central (chave desligada) ou o terminal do Postgres | Jean | Enterprise | 🔘 | DEC-032 |
 | 8.08 | Documentação da API | `docs/api.md` | — | — | Enterprise | 🧩 (diz "Adminer" para criar chave; a Central já cria) | **N-16** |
 
 ### 9. Integrações externas
@@ -582,7 +582,7 @@ Comparei o catálogo com os Termos v6, a Política v18, o site, o mapa e as Issu
 | # | O quê | Onde está prometido | Hoje | Issue | Prioridade |
 |---|---|---|---|---|---|
 | A1 | ~~Backup diário, cifrado, fora do servidor, 7 dias~~ | Termos, Anexo II item 7 (a Política v18 já não prometia) | sem backup diário; promessa retirada na v7 (DEC-151) | #100 (P1), #101 (N-07) | promessa retirada |
-| A2 | ~~Bases sem exposição à rede pública, produção separada de testes, termo de confidencialidade~~ | Termos, Anexo II item 7 (a Política v18 não promete mais) | Postgres e Adminer sem porta aberta (conferido em 22/10, #105); a produção separada saiu na v7 (DEC-151); termo de confidencialidade: hoje só o Jean trata os dados, e o modelo está em `docs/lgpd/termo-confidencialidade.md` (DEC-169) | #101 (fechada) | feito |
+| A2 | ~~Bases sem exposição à rede pública, produção separada de testes, termo de confidencialidade~~ | Termos, Anexo II item 7 (a Política v18 não promete mais) | Postgres sem porta aberta (conferido em 22/10, #105; o Adminer saiu no fim da Fase 4, em 05/12/2026); a produção separada saiu na v7 (DEC-151); termo de confidencialidade: hoje só o Jean trata os dados, e o modelo está em `docs/lgpd/termo-confidencialidade.md` (DEC-169) | #101 (fechada) | feito |
 | A3 | ~~"Suspensão do Assistente Virtual" pelo painel~~ | Termos, Anexo I item 1 | o 29 pausa e retoma (PR 1 de 22/10, DEC-136); o botão e a faixa no site (`rxsync` #76) | **N-11** (#183) | feito |
 | A4 | **[anotação]** **Chat do site apagado "depois de responder"** | Política, seção 8 (conversas do chat do site) | o 03 apaga as conversas da caixa do site 180 dias depois da última mensagem (PR 1 de 22/10, DEC-134); a v18 diz o prazo | **N-12** (#158, fechada) | feito no sistema |
 | A5 | ~~Conversas enviadas a pedido no fim do contrato~~ | Termos 19.2; Política, seção 8 | Central + 31 (PR 1 de 22/10, DEC-131) | #67 | feito |

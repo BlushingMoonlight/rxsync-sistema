@@ -532,7 +532,7 @@ Conferido com o banco-modelo dos cenários, a pasta `n8n/` e os arquivos do site
   - `central_recuperacao` (códigos de recuperação do app autenticador, que saiu no `sql/083`, DEC-186);
   - `conferencias_sql` (gravada só pelos SQL 023 e 026, lida só à mão);
   - `avisos_teste_recebidos` (gravada pelo 27, ninguém lê);
-  - `nichos` e `feriados_regras` (ninguém grava pelo sistema; só SQL ou Adminer; são lidas).
+  - `nichos` e `feriados_regras` (ninguém grava pelo sistema; só SQL num PR ou o terminal do Postgres; são lidas).
 - **Funções:**
   - as do app autenticador que ainda são chamadas pela entrada da Central (`rx_totp_codigo`, `rx_central_totp_ok`,
     `rx_central_totp_ativo`, `rx_central_totp_abrir`, `rx_central_recuperacao_usar`): sem efeito desde o `sql/083`

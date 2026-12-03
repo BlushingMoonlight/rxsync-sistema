@@ -24,7 +24,7 @@ flowchart LR
     CL[Clientes<br/>20 a 25]
     FI[Financeiro<br/>30 e 31]
     API[API e envios<br/>26 a 28]
-    ADM[Equipe RXSync<br/>no Adminer]
+    ADM[Equipe RXSync<br/>no terminal do Postgres]
     SI[Sistema 00 a 03<br/>e Site 40]
   end
   subgraph T[Grupos de tabelas]
@@ -58,7 +58,7 @@ flowchart LR
 | Financeiro (30 e 31) | Clínica | Dados do Asaas, pagamentos, atraso, suspensão, reativação e cancelamento no `cadastro`. O 31 apaga tudo da clínica 15 dias depois do fim do contrato (`rx_clinica_apagar`). |
 | Sistema (00 a 03) e Site (40) | Sistema e site | O 00 roda os SQL novos e anota em `deploy_sql`. O 40 grava o mini teste do site em `mini_teste` e `avisos_internos_dia`. O 03 também apaga, todo dia, o que passou do prazo em Pacientes e em API e avisos (seção 10). |
 | Sistema (01 a 05) e Site (41) | Central RXSync | O 01 anota as falhas e o 02 os avisos (com o texto, 90 dias, DEC-179 e DEC-184); o 41 guarda os pedidos de demonstração; o 04 cuida da entrada, das sessões, do registro e das edições (inclusive as da aba Clientes, que gravam no `cadastro` pela `rx_tabela_atualizar`, em `recursos_liberados`, `aceites_registro`, `combinados_comerciais` e na fila `central_pedidos_asaas`); o 05 tira a foto do dia e anota o WhatsApp e o GitHub; o 31 executa a fila e grava `asaas_fotos`. Detalhe em [central](central.md). |
-| Equipe RXSync (Adminer) | Clínica e API e avisos | Plano Enterprise, franquia, `nichos`, chaves da API (`rx_api_chave_criar`) e destino dos avisos (`rx_aviso_destino_definir`). |
+| Equipe RXSync (terminal do Postgres) | Clínica e API e avisos | Plano Enterprise, franquia, `nichos`, chaves da API (`rx_api_chave_criar`) e destino dos avisos (`rx_aviso_destino_definir`). |
 | Agenda | API e avisos | Não aparece no desenho: o gatilho de `agendamentos` põe na fila `avisos_saida` cada consulta marcada, remarcada ou cancelada (só clínica com destino ligado). |
 
 ## 2. Agenda da clínica
@@ -224,7 +224,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | Link de pagamento (DEC-091, DEC-092) | `pagamento_link` (link geral, só https), `pagamento_texto` (frase que vai junto, até 300 letras), `pagamento_no_lembrete` (`SIM` = o lembrete leva o link), `pagamento_valor_padrao` (valor da consulta sem tipo, para o Asaas da clínica; `sql/038`) | 24 (`sql/037`, `038`) |
 | Pesquisa e relacionamento | `pesquisa_ativa`, `pesquisa_horas`, `pesquisa_nota_minima`, `link_avaliacao_google`, `retorno_prazo_dias`, `reativacao_dias`, `relac_limite_dia` | 24 |
 | Assistente do dono | `assistente_dono_ativa`, `dono_whatsapp`, `dono_pode_editar`, `briefing_horario`, `briefing_dias` | 24 |
-| Só a equipe RXSync | `dono_limite_dia` (vazio = 60), `franquia_mensagens` (vazio = 5.000), `limitar_franquia`, `limite_info_extra` (vazio = pelo plano), `envio_limite_dia` (vazio = 50/200; `sql/029`), `interna` (`SIM` = clínica de teste interna, `sql/005`) | Central (04) ou Adminer |
+| Só a equipe RXSync | `dono_limite_dia` (vazio = 60), `franquia_mensagens` (vazio = 5.000), `limitar_franquia`, `limite_info_extra` (vazio = pelo plano), `envio_limite_dia` (vazio = 50/200; `sql/029`), `interna` (`SIM` = clínica de teste interna, `sql/005`) | Central (04) ou SQL num PR ou o terminal do Postgres |
 | Cobrança | `asaas_cliente_id`, `asaas_assinatura_id`, `asaas_taxa_id`, `asaas_link`, `asaas_valor`, `asaas_cobranca_em`, `asaas_taxa_em`, `asaas_ultimo_pagamento`, `inadimplencia_aviso`, `suspenso_em`, `suspensao_motivo` (`equipe`, `inadimplencia` ou vazio = inadimplência; `sql/029`), `cancelar_em`, `asaas_cancelar_falta` (o Asaas não confirmou o cancelamento; o 31 tenta de novo todo dia e só apaga os dados depois, `sql/053`, DEC-120) | 30, 31; 24 (`cancelar_em` e troca de valor); 25; Central (04) |
 | Teste e exclusão | `trial_aviso`, `parado_aviso`, `expurgo_em`, `expurgo_aviso` | 25, 31 |
 
@@ -239,7 +239,7 @@ exportar os dados.
 |---|---|---|---|---|---|
 | `cadastro` | Uma linha por clínica: contrato, etapa, configuração da assistente e cobrança; as colunas `origem_clique` (`sql/073`) e `origem_campanha` (`sql/086`) saíram no `sql/112` (DEC-224); desde o `sql/108`, se a clínica paga por Pix combinado fora do Asaas (`pagamento_fora_asaas`, DEC-223: o 31 não manda atraso nem suspende, e o painel não mostra cobranças) | historico/11 (+ 005, 006, 008, 009, 010, 017, 020, 073, 086, 108) | 20 a 25, 30, 31 | quase todos os workflows | a linha nunca sai (menos a da clínica de teste excluída pela Central, que o 31 tira depois do "apagar_dados", `sql/086`): no fim fica com `status = 'Dados apagados'` e os dados de operação limpos (25 e 31); **5 anos depois do fim, os dados pessoais saem** (03, `rx_cadastro_cinco_anos`, `sql/065`, DEC-168) e ficam o código, as datas, o plano e o aceite |
 | `faq` | Perguntas e respostas da clínica | historico/11 | 22 (insere), 23 (liga), 25 e 31 (esvaziam); 24 (a clínica edita no painel, `rx_faq_salvar`, `sql/076`) | 10, 23, 24, 25, 31 | esvaziada no fim (25 e 31), a linha fica |
-| `nichos` | Roteiro e termos por tipo de negócio | historico/11 | ninguém (Adminer) | 10 | — |
+| `nichos` | Roteiro e termos por tipo de negócio | historico/11 | ninguém (SQL num PR ou o terminal do Postgres) | 10 | — |
 | `agendamentos` | Consultas e bloqueios; desde o `sql/037`, também se está paga (`pago_em`, `pago_origem`, `pago_herdado_de`) e quando a IA mandou o link de pagamento; desde o `sql/044`, a reserva do envio pedido pela equipe (`pagamento_link_reservado_em`, trava contra envio duplo, DEC-099); desde o `sql/039`, de qual importação veio e se o lembrete está desligado; desde o `sql/054`, as falhas seguidas do lembrete (`lembrete_tentativas`, até 3, DEC-123); desde o `sql/075` (S4), o "Chegou" ou "Faltou" marcado pela equipe (`comparecimento`, `comparecimento_em`) e o motivo do cancelamento (`motivo_cancelamento`, `motivo_cancelamento_outro`) | historico/01, 07, 09 (+ 007, 010, 013, 021, 037, 039, 075) | 10, 11, 12, 24; 03 corta o trecho da pré-consulta do briefing | 03, 10, 11, 12, 13, 14, 24, 26 | fim do teste ou do contrato (`rx_clinica_apagar`); exclusão no painel |
 | `grade_horarios` | Grade da clínica | historico/02 | 12, 22, 24 | 10, 24; `rx_na_grade` | fim do teste ou do contrato |
 | `fila_espera` | Lista de espera | historico/03 (+ 010, 015, 016) | 10, 11 | 10, 11, 24 | fim do teste ou do contrato; exclusão do paciente |
@@ -278,13 +278,13 @@ exportar os dados.
 | `relacionamento_envios` | Registro dos avisos de relacionamento | 020 | 14; 10 (convite do Google na resposta) | 10, 14 | 03 (400 dias); fim do teste ou do contrato |
 | `uso_mensagens` | Mensagens por clínica e dia | historico/04, 05 | 10, 11, 13, 14, 28 | 10, 13, 24 | fim do teste ou do contrato |
 | `clinica_ultimo_envio` | Hora do último envio iniciado pela clínica | 022 | 14 e 28 (pelas funções) | as mesmas funções | fim do teste ou do contrato |
-| `api_chaves` | Chaves da API | 019 | Adminer; 26 (último uso) | 26 (`rx_api_autorizar`) | fim do teste ou do contrato |
+| `api_chaves` | Chaves da API | 019 | SQL num PR ou o terminal do Postgres; Central; 26 (último uso) | 26 (`rx_api_autorizar`) | fim do teste ou do contrato |
 | `api_uso` | Registro de cada chamada da API | 019 | 26 | 26 (limites) | 03 (90 dias); fim do teste ou do contrato |
 | `api_envios` | Pedidos de mensagem pela API | 022 | 26 (pedido), 28 (resultado) | 26, 28 | 03 (90 dias); fim do teste ou do contrato |
-| `avisos_destinos` | Endereço e segredo dos avisos | 021 | Adminer | 27; `rx_aviso_ligado` | fim do teste ou do contrato |
+| `avisos_destinos` | Endereço e segredo dos avisos | 021 | SQL num PR ou o terminal do Postgres; Central | 27; `rx_aviso_ligado` | fim do teste ou do contrato |
 | `avisos_saida` | Fila dos avisos de eventos | 021 | gatilho da agenda; 10, 28 e 24 (pelas funções); 27 (resultado) | 27 | 03 (30 dias); fim do teste ou do contrato |
 | `avisos_teste_recebidos` | O que o receptor de teste recebeu | 021 | 27 | ninguém | 03 (7 dias) |
-| `config_segredos` | Segredos do sistema | historico/09 e `instalacao/` | ninguém (só SQL e Adminer) | 00 (pela função), 02, 10 (`rx_chatwoot_assinatura`, sem devolver o segredo), 12, 23 | — |
+| `config_segredos` | Segredos do sistema | historico/09 e `instalacao/` | ninguém (só SQL num PR ou o terminal do Postgres) | 00 (pela função), 02, 10 (`rx_chatwoot_assinatura`, sem devolver o segredo), 12, 23 | — |
 | `deploy_sql` | SQL já aplicados | `instalacao/` | 00 (`rx_aplicar_sql`) | 00 | — |
 | `conferencias_sql` | Contagens de conferência | 023 | só os SQL 023 e 026 | ninguém (consulta à mão) | — |
 | `mini_teste` | Testes do site | historico/08, 059 | 40 (`rx_mini_teste_criar`, `rx_mini_teste_reservar`) | 40, 04 (Central › Crescimento, desde o `sql/059`) | 40 (90 dias, a cada teste novo) e 03 (`rx_limpeza_prazos`, `sql/062`) |
@@ -400,10 +400,10 @@ exportar os dados.
 | `rx_pagamento_asaas_aviso`, `rx_pagamento_asaas_confirmar` | Aviso do Asaas: confere o token (não grava nada) e, depois de reler o pagamento, marca paga, valor diferente, duplicado ou estorno (o estorno só desmarca a consulta quando nenhum outro link dela continua pago ou duplicado, `sql/088`) | 038 (+ 053, 088) | 32 |
 | `rx_pagamento_asaas_rotina`, `rx_pagamento_asaas_desativados` | Rotina de 15 minutos: links a desativar e a criar antes do lembrete | 038 | 32 |
 | `rx_aceite_documento_imutavel` | Gatilho que impede mudar ou apagar `aceites_documentos` | 038 | gatilho |
-| `rx_api_chave_criar`, `rx_api_chave_revogar` | Cria e revoga chave da API | 019 (+ 029: `rx_plano_enterprise`) | equipe no Adminer; Central |
+| `rx_api_chave_criar`, `rx_api_chave_revogar` | Cria e revoga chave da API | 019 (+ 029: `rx_plano_enterprise`) | equipe no terminal do Postgres; Central |
 | `rx_api_autorizar` | Confere a chave, o plano e os limites e registra o uso | 019 (+ 029: `rx_plano_enterprise`) | 26 |
 | `rx_hmac_sha256` | Assinatura HMAC-SHA256 sem extensão | 021 | 27 |
-| `rx_aviso_destino_definir`, `rx_aviso_destino_desligar` | Liga e desliga o destino dos avisos | 021 | equipe no Adminer |
+| `rx_aviso_destino_definir`, `rx_aviso_destino_desligar` | Liga e desliga o destino dos avisos | 021 | equipe no terminal do Postgres; Central |
 | `rx_aviso_ligado` | A clínica pode receber avisos agora? | 021 (+ 029: `rx_plano_enterprise`) | 27; `rx_aviso_registrar`; gatilho |
 | `rx_aviso_registrar` | Põe um aviso na fila, nunca dá erro | 021 | 10, 28; `rx_paciente_juntar`, `rx_paciente_excluir` |
 | `rx_aviso_iso`, `rx_aviso_consulta` | Data no fuso da clínica e dados mínimos da consulta para o aviso | 021 | gatilho; `rx_api_mensagem` |

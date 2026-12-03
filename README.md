@@ -115,7 +115,7 @@ segura a porta. O roteiro fica para quando ele quiser trocar (a sugestão é a c
 acesso sair:
 
 1. Gere um token novo com pelo menos 40 letras e números (o gerador de senhas do iPad serve).
-2. No Adminer, rode: `UPDATE config_segredos SET valor = 'TOKEN_NOVO' WHERE nome = 'deploy_token';`
+2. No terminal do Postgres (Dokploy, projeto RXSync, serviço `rxsync-n8nwithpostgres-4goxva`, o contêiner `rxsync-pg`, aba de terminal, com `psql -U rxsync_n8n -d rxsync`), rode: `UPDATE config_segredos SET valor = 'TOKEN_NOVO' WHERE nome = 'deploy_token';`
 3. No GitHub: `rxsync-sistema` › Settings › Secrets and variables › Actions › `DEPLOY_TOKEN` › Update, com o mesmo valor.
 4. Confira: Actions › "Publicar no banco e no n8n" › Run workflow (sem marcar "todos"). Tem que ficar verde.
 
@@ -128,7 +128,7 @@ O webhook da conta do Chatwoot assina cada mensagem que manda ao workflow 10 (DE
 banco, com o segredo guardado em `config_segredos`. O segredo **nunca** vai para o n8n, para o GitHub ou para o chat.
 
 1. No Chatwoot: Settings › Integrations › Webhooks › o webhook do `/webhook/chatwoot` › editar › copie o segredo.
-2. No Adminer, na aba SQL, cole o segredo no lugar de `COLE_AQUI` e rode:
+2. No terminal do Postgres (Dokploy, projeto RXSync, serviço `rxsync-n8nwithpostgres-4goxva`, o contêiner `rxsync-pg`, aba de terminal, com `psql -U rxsync_n8n -d rxsync`), cole o segredo no lugar de `COLE_AQUI` e rode:
    `INSERT INTO config_segredos (nome, valor) VALUES ('chatwoot_webhook_segredo', 'COLE_AQUI') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor;`
 3. Confira, sem mostrar o segredo: `SELECT nome, length(valor) FROM config_segredos WHERE nome LIKE 'chatwoot_webhook%';`
 4. **Modo:** começa em `observar` (confere e conta, não recusa). Contagem do dia:
@@ -151,7 +151,7 @@ assinatura no banco, com o segredo em `config_segredos`, como o do Chatwoot. O s
 GitHub ou para o chat.
 
 1. No Resend: Webhooks › o webhook do `/webhook/email-recebido` › **Signing secret** › copie (começa com `whsec_`).
-2. No Adminer, na aba SQL, cole o segredo no lugar de `COLE_AQUI` e rode:
+2. No terminal do Postgres (Dokploy, projeto RXSync, serviço `rxsync-n8nwithpostgres-4goxva`, o contêiner `rxsync-pg`, aba de terminal, com `psql -U rxsync_n8n -d rxsync`), cole o segredo no lugar de `COLE_AQUI` e rode:
    `INSERT INTO config_segredos (nome, valor) VALUES ('resend_webhook_segredo', 'COLE_AQUI') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor;`
 3. Confira, sem mostrar o segredo: `SELECT nome, length(valor) FROM config_segredos WHERE nome LIKE 'resend_webhook%';`
 4. **Modo:** começa em `observar` (confere, conta e avisa na Central 1 vez por dia, mas segue). Contagem do dia:

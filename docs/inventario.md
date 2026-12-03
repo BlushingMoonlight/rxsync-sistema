@@ -134,17 +134,15 @@ e com os Termos v6 (cláusula 6.2 e Anexo II, item 9).
 | n8n | `rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io` (o endereço automático do modelo "n8n with Postgres", Fase 4, DEC-233; o anterior, `rxsync-n8n-e38038-…`, saiu na janela da trilha 2 e não pode ser usado; `n8n.rxsync.com.br` é de um n8n antigo e não pode ser usado) | Hostinger, São Paulo (Dokploy) | sim (webhooks e editor, com login) | Jean |
 | Postgres do modelo (`rxsync-pg`, dentro do `rxsync-n8nwithpostgres-4goxva`) | sem endereço público | Hostinger, São Paulo (Dokploy) | **não** | Jean. Os bancos `rxsync` (o produto, do usuário `rxsync_n8n`, desde a trilha 2) e o do próprio n8n (ADR 0012) |
 | Postgres do atendimento (`atendimento-pg`) | sem endereço público | Hostinger, São Paulo (Dokploy) | **não** | Jean. Os bancos `chatwoot` e `evolution`, cada um do seu usuário, desde a trilha 3 (04/12/2026, DEC-233 e DEC-244); a imagem com o `pgvector` |
-| Postgres dedicado antigo (`rxsync-postgres-uuzzsh`) | sem endereço público | Hostinger, São Paulo (Dokploy) | **não** (sem porta externa, conferido em 22/10) | Jean. Fora de uso desde as trilhas 2 e 3, com o banco `rxsync` trancado; sai no fim da Fase 4 (7.2), com o ok do Jean e o snapshot do dia |
 | Cópias dos bancos | — | Hostinger | — | Jean. **Backup manual, feito pelo Jean** (DEC-158, 26/10/2026; #100 fechada) e o snapshot da VPS; sem backup diário automático; a Cláusula 6.5 dos Termos v7 diz que não há rotina diária |
-| Chatwoot | `rxsync-chatwoot-7680ea-187-127-49-110.sslip.io` (o endereço automático do Dokploy, Fase 4, DEC-233; o `app.rxsync.com.br` sai no fim da Fase 4) | Hostinger, São Paulo (Dokploy) | sim (com login) | Jean |
-| Evolution API | `rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io` (os números das clínicas; o endereço automático do Dokploy, Fase 4, DEC-233; o `api.rxsync.com.br` sai no fim da Fase 4) | Hostinger, São Paulo (Dokploy) | sim (com chave) | Jean |
-| Adminer | sem endereço público | Hostinger, São Paulo (Dokploy) | **não** (sem porta externa, conferido em 22/10) | Jean |
+| Chatwoot | `rxsync-chatwoot-7680ea-187-127-49-110.sslip.io` (o endereço automático do Dokploy, Fase 4, DEC-233; o `app.rxsync.com.br` saiu no fim da Fase 4, em 05/12/2026) | Hostinger, São Paulo (Dokploy) | sim (com login) | Jean |
+| Evolution API | `rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io` (os números das clínicas; o endereço automático do Dokploy, Fase 4, DEC-233; o `api.rxsync.com.br` saiu no fim da Fase 4, em 05/12/2026) | Hostinger, São Paulo (Dokploy) | sim (com chave) | Jean |
 | Painel do servidor (Dokploy) | não está no repositório | Hostinger, São Paulo | sim, com dois fatores (conferido em 22/10) | Jean |
 | Conta da Hostinger | — | — | dois fatores ligados (conferido em 22/10) | Jean |
 | Execuções do n8n | — | no próprio n8n | — | `EXECUTIONS_DATA_PRUNE=true` e `EXECUTIONS_DATA_MAX_AGE=168` (7 dias) no Dokploy, conferido em 22/10 (J-39, #98) |
 | Site | GitHub Pages, `rxsync.com.br` | GitHub (exterior) | sim | Jean |
 
-A Fase 4 (ADR 0011 e 0012) muda esta tabela pelo plano `docs/planos/2026-12-01-fase4.md`: as trilhas 1 a 3 estão feitas (o Chatwoot e a Evolution em endereços automáticos, o n8n no modelo "n8n with Postgres" com o banco `rxsync`, e os bancos do Chatwoot e da Evolution no `atendimento-pg`); no fim (7.2), saem o Postgres dedicado antigo e o Adminer.
+A Fase 4 (ADR 0011 e 0012, plano `docs/planos/2026-12-01-fase4.md`) terminou em 05/12/2026: o Chatwoot e a Evolution nos endereços automáticos e com os bancos no `atendimento-pg`, o n8n no modelo "n8n with Postgres" com o banco `rxsync`; o Postgres dedicado antigo, o Adminer, o n8n antigo, os domínios `app.` e `api.` e os registros deles no DNS saíram. A cópia completa do Postgres antigo, testada antes de ele sair, está na pasta `/copias` do `atendimento-pg` (4.8; quanto tempo fica: a Q-F4-18).
 
 **TLS (T-6, SSL Labs, 27/10/2026):** os endereços de então do Chatwoot e da Evolution e o do n8n com nota A, só TLS 1.2
 e 1.3 (sem 1.0 nem 1.1), certificados da Let's Encrypt que renovam sozinhos; HSTS desligado nos três (não é promessa).
@@ -159,7 +157,7 @@ abaixo. Se algum dia precisar mudar, cada linha é editada à mão. **Edite o en
 | Onde | Caminho chamado | Workflow | Onde mudar |
 |---|---|---|---|
 | Segredo `N8N_URL` das Actions | API do n8n, `/webhook/aplicar-sql` e `/webhook/notificar-github` | 00, 02 e publicação | GitHub › `rxsync-sistema` › Settings › Secrets and variables › Actions |
-| Chatwoot (webhook da conta, assinado; DEC-119) | `/webhook/chatwoot` | 10 | Chatwoot › Settings › Integrations › Webhooks. O segredo do formulário fica em `config_segredos` (`chatwoot_webhook_segredo`), colado no Adminer (README, "Segredo do webhook do Chatwoot") |
+| Chatwoot (webhook da conta, assinado; DEC-119) | `/webhook/chatwoot` | 10 | Chatwoot › Settings › Integrations › Webhooks. O segredo do formulário fica em `config_segredos` (`chatwoot_webhook_segredo`), colado no terminal do Postgres (README, "Segredo do webhook do Chatwoot") |
 | Asaas (hoje o sandbox, #66) | `/webhook/asaas`, com o token no cabeçalho | 30 | Asaas › Integrações › Webhooks |
 | Resend (e-mail recebido) | `/webhook/email-recebido` | 41 | Resend › Webhooks |
 | Asaas de cada clínica (DEC-092) | `/webhook/asaas-clinica?c=…`, com o token conferido no banco | 32 | o próprio 32 cadastra e apaga, pela chave da clínica |
@@ -185,7 +183,7 @@ Quem recebe dados da RXSync, de onde, e onde isso está declarado (#104). Detalh
 
 | Fornecedor | O que recebe | Declarado em |
 |---|---|---|
-| Hostinger (São Paulo) | todos os servidores (n8n, Postgres, Chatwoot, Evolution, Adminer; conferido em 22/10, #105) | Política 6; Termos, Anexo II 9 |
+| Hostinger (São Paulo) | todos os servidores (n8n, Postgres, Chatwoot, Evolution; conferido em 22/10, #105; o Adminer saiu no fim da Fase 4) | Política 6; Termos, Anexo II 9 |
 | OpenAI | conversas, áudios, fotos e PDFs (10), assistente de gestão (13), mini teste (40), IA da Central (06, sem o "nunca" da DEC-145) | Política 6 (v18); Anexo II 9 |
 | Meta (WhatsApp, pela Evolution, conexão não oficial) | mensagens | Política 6; Anexo II 9; Termos 10.2 |
 | Resend | e-mails enviados (inclusive o arquivo das conversas no fim do contrato, 31) e recebidos nas caixas da RXSync (41) | Política 6 (v18); Anexo II 9 |

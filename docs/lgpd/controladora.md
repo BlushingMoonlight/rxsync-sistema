@@ -11,8 +11,8 @@ que é este documento.
 - **Fora do Brasil:** marca as transferências internacionais (LGPD, art. 33).
 
 Fornecedores comuns a várias operações:
-- **Hostinger:** hospeda n8n, Postgres, Chatwoot, Evolution e Adminer; Brasil (São Paulo, conferido pelo Jean em 22/10/2026,
-  #105; Postgres e Adminer sem porta aberta na internet).
+- **Hostinger:** hospeda n8n, Postgres, Chatwoot e Evolution; Brasil (São Paulo, conferido pelo Jean em 22/10/2026,
+  #105; Postgres sem porta aberta na internet; o Adminer saiu no fim da Fase 4, em 05/12/2026).
 - **Mensageiro antigo dos avisos internos:** não é mais usado desde 01/11/2026 (DEC-184): os avisos internos ficam na Central RXSync (Avisos, 90 dias,
   DEC-179), no mesmo Postgres. As mensagens antigas que ficaram no chat são apagadas à mão pelo Jean (T-12 na #167).
 - **GitHub:** hospeda o site; fora do Brasil.
