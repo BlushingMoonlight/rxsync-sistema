@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-243**; a DEC-236 fica reservada para o PR da Fase 4 que monta o banco novo),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-244**; a DEC-236 fica reservada para o PR da Fase 4 que monta o banco novo),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -279,6 +279,7 @@ correspondente.
 | [DEC-240](#dec-240) | Redesenho: corpo do site em 18 px (`--t-corpo-site`), a tela Hoje como prova, WCAG 2.2 AA só depois dos testes, depoimento sem número, animação que para; sumário do contrato e arrependimento viram tarefas jurídicas do Jean | vigente | — |
 | [DEC-241](#dec-241) | O card do CFM no site sem "Pronta para", conferido com a resolução | vigente | — |
 | [DEC-242](#dec-242) | A Fase 4 anda de dia: cada passo que só tira o Chatwoot ou a Evolution do ar pelo "Deploy" (1 a 2 minutos) acontece assim que estiver pronto; as janelas maiores seguem à noite (DEC-233); o calendário da seção 10.2 do plano refeito | vigente | — |
+| [DEC-243](#dec-243) | O código do WhatsApp que não vem no Reconectar: o 23 responde "gerando" (nunca um código vazio), o painel espera uns 45 segundos, avisa a RXSync (`qr_nao_veio`, `sql/116`) e diz à clínica o que fazer; a Evolution passa à v2.3.8 pelo Jean (o roteiro na descrição do PR) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -6210,3 +6211,35 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 02/12/2026, junto com o relato da trilha 1.
 - **Mapa:** — (o calendário está na seção 10.2 de `planos/2026-12-01-fase4.md`)
+
+### DEC-243
+**O código do WhatsApp que não vem no Reconectar**
+- **Data:** 02/12/2026.
+- **O que aconteceu:** em 02/12/2026, às 10h30, o WhatsApp da Dra. Regina estava desconectado, e o "Reconectar ou trocar o
+  número" do painel dela deu "Não consegui gerar o código. Tente de novo". Duas causas somadas:
+  - **a nossa:** quando a Evolution ainda não tem o código, o `/instance/connect` responde só `{"count": 0}` (ela gera o
+    código alguns segundos depois); o 23 devolvia ao painel um código vazio, e o painel desistia já na primeira resposta,
+    com "tente de novo" e nada mais. A mesma coisa quando a Evolution dava erro (o "Pegar QR" parava a execução);
+  - **a da Evolution:** o RXSync roda a v2.3.7 (de 05/12/2025). O `{"count": 0}` que não sai disso é um defeito conhecido
+    da Evolution (a issue #2437 do repositório `evolution-foundation/evolution-api`, aberta em 02/2026, sem correção
+    publicada); a correção do laço de reconexão antes do primeiro código (PR #2365, 24/02/2026) entrou só no ramo de
+    desenvolvimento e **não está em nenhuma versão publicada**, nem na v2.3.8. A v2.3.8 (23/11/2026) corrige outra coisa,
+    que pode ter causado a queda dela: desde novembro de 2026 o WhatsApp manda avisos de status que a v2.3.7 não confirma,
+    e a instância cai a cada uns 50 minutos ou fica "open" sem receber mensagens.
+- **Decisão** (pedido do Jean, 02/12/2026, de que o painel diga à clínica o que fazer quando o código não vem):
+  - o 23 responde `"status": "gerando"` enquanto não há código (nunca um código vazio), e o "Pegar QR" segue com o erro,
+    em até 20 segundos, em vez de parar;
+  - o painel continua perguntando a cada 4 segundos e diz "Gerando o código… pode levar até 1 minuto."; depois de uns 45
+    segundos sem nenhum código, ele manda `qr_nao_veio` ao 23, que manda o alerta ao Jean ("Notificar (código não veio)"),
+    e diz à clínica que a RXSync já recebeu um aviso e fala com ela pelo e-mail, que as mensagens dos pacientes continuam
+    chegando no WhatsApp da clínica e que ela pode tocar no botão de novo daqui a alguns minutos. Se o aviso não sair,
+    a tela dá o `contato@rxsync.com.br`. O `qr_nao_veio` é só do dono, como o código (`sql/116`, DEC-115), e só pela sessão do painel (o link de conexão recusa);
+  - a Evolution do RXSync passa à **v2.3.8**, a mesma da Maria Luísa (DEC-048 de lá), pelo Jean, no Dokploy, com o
+    roteiro do PR (a imagem `evoapicloud/evolution-api:v2.3.8`, a volta para a `v2.3.7` se der errado). A 2.4.0 continua
+    fora: pede a ativação num servidor de licença.
+- **Descartado:** o 23 fazer sozinho o "Restart" ou o "Logout" da instância quando o código não vem (mexe na sessão da
+  clínica sem ninguém olhando; fica com o Jean, depois do alerta); trocar a Baileys por uma cópia de terceiros.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** relato do Jean de 02/12/2026; o painel e o workflow 23.
+- **Mapa:** [clientes](mapa/clientes.md), [painel-novo](mapa/painel-novo.md), [funcionalidades](mapa/funcionalidades.md)
