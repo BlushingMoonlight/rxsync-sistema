@@ -466,3 +466,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-221](../decisoes.md#dec-221) · O projeto do Dr. André sai por inteiro (a `demo/drandrepontes/`, o workflow 42, as `demo_*` e a Política v25); o plano Enterprise e a API ficam
 - [DEC-224](../decisoes.md#dec-224) · A prospecção saiu do site: o código `?ref=`, o aviso do clique, a origem do clique e a da campanha no cadastro (o `data-origem` fica só para o Google Analytics); Política v26
 - [DEC-237](../decisoes.md#dec-237) · Os Termos v10 (a BrasilAPI, o sslip.io e o Reservio no Anexo II); a chave `termos_v10` (`sql/115`); um e-mail só com a v9
+- [DEC-241](../decisoes.md#dec-241) · O card do CFM da página inicial sem "Pronta para", conferido com a resolução (a pergunta frequente e o JSON-LD também; o guia foi conferido e ficou como estava)

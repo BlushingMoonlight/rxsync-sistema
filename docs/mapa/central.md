@@ -416,8 +416,10 @@ only light` no `tokens.css`).
    do GitHub de que o pedido veio da Action da `main` (DEC-106). Mesmo assim, a senha nova só se cria com o código que vai
    para o e-mail de cadastro da Central (DEC-186). A Action `central.yml` usa o `DEPLOY_TOKEN` só para mandar os dados do GitHub ao 05. O mesmo
    `DEPLOY_TOKEN` nas três portas fica assim, sem separar nem trocar agora (decisão do Jean de 26/10/2026, DEC-161).
-5. **[pendência, #89]** **Mesma credencial do Postgres de todos os workflows.** As funções `rx_central_*` podem ser chamadas por qualquer
-   workflow. Um usuário próprio do banco para a Central seria mudança de credencial (fora deste pacote).
+5. **[risco aceito, DEC-238]** **Mesma credencial do Postgres de todos os workflows.** As funções `rx_central_*` podem ser chamadas por qualquer
+   workflow; as ações da página (`rx_central`, `rx_central_ia`) conferem a sessão da Central, e as de coleta do 05
+   gravam sem ela. O Jean decidiu manter a credencial única (um usuário do banco só para a
+   Central ficou descartado).
 6. **[risco aceito, DEC-140]** **Regras de assinantes repetidas** (#82): a tela Dinheiro repete em SQL as regras do resumo do 31. Mudou uma,
    muda a outra.
 7. **[pendência, #66]** **Saída do sandbox (#66):** o PR que sair do sandbox muda também `asaas_ambiente` para `producao`.
@@ -537,3 +539,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-224](../decisoes.md#dec-224) · A prospecção saiu: a seção, o grupo Vendas, as ações `prosp_*`, as chaves, os avisos e o sinal de vida; o "Custo de IA (assistente da Central)" com o preço da OpenAI em 2 chaves e a ação `custo_ia_preco_salvar` (nível 1)
 - [DEC-225](../decisoes.md#dec-225) · Sem o nome antigo do mensageiro: a chave do aviso interno se chama `aviso_equipe` (`sql/110`), nos workflows, no verificador e nos cenários
 - [DEC-237](../decisoes.md#dec-237) · Os Termos v10 (a BrasilAPI, o sslip.io e o Reservio no Anexo II); a chave `termos_v10` (`sql/115`); um e-mail só com a v9
+- [DEC-238](../decisoes.md#dec-238) · A credencial única do Postgres nos workflows fica (risco aceito, ponto 5)

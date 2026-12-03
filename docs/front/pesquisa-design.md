@@ -513,7 +513,10 @@ Os critérios que mais pesam no site e no painel do RXSync:
 13. **A borda de campo `#848E93` (3,4:1)** está a 0,4 do mínimo da WCAG 1.4.11; conferir no fundo 2 (`#F7F8F8`), onde
     o contraste cai.
 
-### 5.3 Perguntas abertas para o Jean (cada uma com uma sugestão)
+### 5.3 Perguntas para o Jean (respondidas: DEC-240 e DEC-241)
+
+O Jean aprovou todas as sugestões em 02/12/2026 (DEC-240; o card do CFM, DEC-241, saiu já). A 6 e a 7 viraram tarefas
+jurídicas dele na #167. O texto abaixo fica como registro.
 
 1. **Corpo do site em 16 ou 18 px?** O GOV.UK usa 19 px para todos; o painel precisa de densidade. *Sugestão:* 18 px
    só no texto corrido do site, 16 px no painel; vira um token novo (`--t-corpo-site`).
@@ -562,6 +565,6 @@ As das seções 1 a 4 e os arquivos do repositório citados na seção 0. Nenhum
 
 ## Questões abertas para o Jean
 
-As perguntas da seção 5.3 são, para citar nos PRs e nas Issues, **Q-RD-1 a Q-RD-8** (na mesma ordem; a 9 já tinha
-resposta, DEC-111). Cada uma tem a sugestão ao lado. A resposta vira DEC no PR que a aplicar, como no resto do
-repositório.
+Nenhuma. As perguntas da seção 5.3 (**Q-RD-1 a Q-RD-8**) foram respondidas pelo Jean em 02/12/2026: Q-RD-1 a Q-RD-8 →
+DEC-240 (a Q-RD-4 aplicada pela DEC-241; a Q-RD-6 e a Q-RD-7 viraram tarefas jurídicas do Jean na #167). A 9 já tinha
+resposta (DEC-111).
