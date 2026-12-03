@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-245**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-246**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -6293,4 +6293,26 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente.
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 03/12/2026, às 12h50.
+- **Mapa:** —
+
+### DEC-245
+**A fila do RXSync depois da Fase 4: nenhuma Issue sem etapa**
+- **Data:** 03/12/2026.
+- **Decisão** (o orquestrador com o Jean, 03/12/2026): toda Issue aberta tem uma etapa. A **etapa 0** é a Fase 4, até o PR 7
+  e o fim (plano `planos/2026-12-01-fase4.md`). Depois dela, a fila é, nesta ordem:
+  1. **#220** (P1): a integração com o Reservio;
+  2. **#223**: as telas do Reservio no padrão do painel (depende da #220);
+  3. **#66** (P1): o Asaas fora do sandbox, com os passos do Jean no Asaas;
+  4. **#168**: o roteiro final de testes do Jean, com tudo isso no ar;
+  5. **#94** (P4): a senha própria dos avisos internos (a seção 4);
+  6. **#265**: a padronização dos nomes (os pacotes do 9b, pelo padrão da DEC-239).
+
+  A **#89** (o índice) e a **#167** (as tarefas do Jean) acompanham todas as etapas. A ordem do "plano de zerar"
+  (`planos/2026-11-18-zerar.md`) vale como registro; a ordem de trabalho é esta.
+- **Por quê:** a Fase 4 muda o servidor, o banco e os endereços de tudo; o Reservio (#220) é o que falta para a primeira
+  clínica de verdade, e as telas dele (#223) vêm logo depois; o Asaas (#66) depende dos passos do Jean; o teste final
+  (#168) só faz sentido com tudo isso no ar; a senha dos avisos (#94) e os nomes (#265) não mudam nada para a clínica.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** organização das Issues de 03/12/2026.
 - **Mapa:** —
