@@ -132,7 +132,10 @@ e com os Termos v6 (cláusula 6.2 e Anexo II, item 9).
 | Serviço | Endereço | Onde fica | Aberto na internet | Quem administra |
 |---|---|---|---|---|
 | n8n | `rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io` (o endereço automático do modelo "n8n with Postgres", Fase 4, DEC-233; o anterior, `rxsync-n8n-e38038-…`, saiu na janela da trilha 2 e não pode ser usado; `n8n.rxsync.com.br` é de um n8n antigo e não pode ser usado) | Hostinger, São Paulo (Dokploy) | sim (webhooks e editor, com login) | Jean |
-| Postgres | sem endereço público | Hostinger, São Paulo (Dokploy) | **não** (sem porta externa, conferido em 22/10) | Jean. **Backup manual, feito pelo Jean** (DEC-158, 26/10/2026; #100 fechada): sem backup diário automático; a Cláusula 6.5 dos Termos v7 diz que não há rotina diária |
+| Postgres do modelo (`rxsync-pg`, dentro do `rxsync-n8nwithpostgres-4goxva`) | sem endereço público | Hostinger, São Paulo (Dokploy) | **não** | Jean. Os bancos `rxsync` (o produto, do usuário `rxsync_n8n`, desde a trilha 2) e o do próprio n8n (ADR 0012) |
+| Postgres do atendimento (`atendimento-pg`) | sem endereço público | Hostinger, São Paulo (Dokploy) | **não** | Jean. Os bancos `chatwoot` e `evolution`, cada um do seu usuário, desde a trilha 3 (04/12/2026, DEC-233 e DEC-244); a imagem com o `pgvector` |
+| Postgres dedicado antigo (`rxsync-postgres-uuzzsh`) | sem endereço público | Hostinger, São Paulo (Dokploy) | **não** (sem porta externa, conferido em 22/10) | Jean. Fora de uso desde as trilhas 2 e 3, com o banco `rxsync` trancado; sai no fim da Fase 4 (7.2), com o ok do Jean e o snapshot do dia |
+| Cópias dos bancos | — | Hostinger | — | Jean. **Backup manual, feito pelo Jean** (DEC-158, 26/10/2026; #100 fechada) e o snapshot da VPS; sem backup diário automático; a Cláusula 6.5 dos Termos v7 diz que não há rotina diária |
 | Chatwoot | `rxsync-chatwoot-7680ea-187-127-49-110.sslip.io` (o endereço automático do Dokploy, Fase 4, DEC-233; o `app.rxsync.com.br` sai no fim da Fase 4) | Hostinger, São Paulo (Dokploy) | sim (com login) | Jean |
 | Evolution API | `rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io` (os números das clínicas; o endereço automático do Dokploy, Fase 4, DEC-233; o `api.rxsync.com.br` sai no fim da Fase 4) | Hostinger, São Paulo (Dokploy) | sim (com chave) | Jean |
 | Adminer | sem endereço público | Hostinger, São Paulo (Dokploy) | **não** (sem porta externa, conferido em 22/10) | Jean |
@@ -141,7 +144,7 @@ e com os Termos v6 (cláusula 6.2 e Anexo II, item 9).
 | Execuções do n8n | — | no próprio n8n | — | `EXECUTIONS_DATA_PRUNE=true` e `EXECUTIONS_DATA_MAX_AGE=168` (7 dias) no Dokploy, conferido em 22/10 (J-39, #98) |
 | Site | GitHub Pages, `rxsync.com.br` | GitHub (exterior) | sim | Jean |
 
-A Fase 4 (ADR 0011 e 0012) muda esta tabela pelo plano `docs/planos/2026-12-01-fase4.md`: o n8n no modelo "n8n with Postgres" (o banco `rxsync` no Postgres do modelo), o Chatwoot e a Evolution em endereços automáticos (`sslip.io`) e, no fim, sem o Postgres dedicado e sem o Adminer. Até a execução do plano, vale a tabela acima.
+A Fase 4 (ADR 0011 e 0012) muda esta tabela pelo plano `docs/planos/2026-12-01-fase4.md`: as trilhas 1 a 3 estão feitas (o Chatwoot e a Evolution em endereços automáticos, o n8n no modelo "n8n with Postgres" com o banco `rxsync`, e os bancos do Chatwoot e da Evolution no `atendimento-pg`); no fim (7.2), saem o Postgres dedicado antigo e o Adminer.
 
 **TLS (T-6, SSL Labs, 27/10/2026):** os endereços de então do Chatwoot e da Evolution e o do n8n com nota A, só TLS 1.2
 e 1.3 (sem 1.0 nem 1.1), certificados da Let's Encrypt que renovam sozinhos; HSTS desligado nos três (não é promessa).
