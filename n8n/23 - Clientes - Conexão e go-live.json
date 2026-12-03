@@ -360,6 +360,8 @@
       "name": "Pegar QR",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         -2464,
         528
@@ -377,9 +379,7 @@
           "id": "7RJK1QI2PSCAwlSg",
           "name": "Evolution API"
         }
-      },
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "af5b81b8-a1ad-4692-9fcf-ae03c204f7d3",
