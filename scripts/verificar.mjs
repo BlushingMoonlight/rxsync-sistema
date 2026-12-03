@@ -933,8 +933,8 @@ for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}
     const m = t.match(/PREENCHER-[A-Z]+-[A-Z]+/);
     if (m) erro(`${f}: falta o endereço novo ou a credencial nova (${m[0]}); rode node scripts/fase4_enderecos.mjs com o que o Jean mandou (Fase 4, DEC-233)`);
     // O n8n mudou de endereço na Fase 4 (PR 5, plano 3.4), trocado em tudo, sem redirecionar: o endereço antigo só fica
-    // nos arquivos históricos (decisões, auditorias, planos e SQL já aplicados).
-    if (/^(docs\/(decisoes\.md|auditorias\/|planos\/)|sql\/\d{3}_)/.test(f)) continue;
+    // nos arquivos históricos (decisões, auditorias, planos e o sql/031, já aplicado).
+    if (/^docs\/(decisoes\.md|auditorias\/|planos\/)/.test(f) || f === 'sql/031_prospeccao_base.sql') continue;
     if (/rxsync-n8n-e38038-187-127-49-110/.test(t)) erro(`${f}: cita o endereço antigo do n8n (rxsync-n8n-e38038-…); use https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io (Fase 4, plano 3.4)`);
   }
 }
