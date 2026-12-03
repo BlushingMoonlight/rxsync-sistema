@@ -87,14 +87,17 @@ modelo de PR). DEC-192.
   (risco aceito); o padrão de nomes da #265 (Q-265-1 a 11); as respostas do redesenho (Q-RD-1 a 8) e o card do CFM sem
   "Pronta para"; a Fase 4 anda de dia, com só as janelas longas à noite; o código do WhatsApp que não vem no Reconectar
   (sql/116, a Evolution na v2.3.8).
-- Fase 4 (ADR 0011 e 0012; DEC-233; plano `docs/planos/2026-12-01-fase4.md`), na **ordem 5** do calendário (seção 10.2):
+- Fase 4 (ADR 0011 e 0012; DEC-233; plano `docs/planos/2026-12-01-fase4.md`), no ritmo rápido da DEC-244 (calendário
+  da seção 10.2):
   - **feito:** a trilha 1, em 02/12 (o Chatwoot e a Evolution nos endereços automáticos); os passos A0 a A4 (o n8n novo
     parado no `rxsync-n8nwithpostgres-4goxva`, o Postgres `rxsync-pg`, os bancos e as credenciais temporárias); o PR 4
     (#313, o workflow 07 e a Action "Fase 4"); a ordem 4 em 03/12 (a sobra fora, a montagem e a estrutura nos dois
     bancos, o ensaio 1 com 55 tabelas iguais);
-  - **a seguir:** o ensaio 2, à noite (o roteiro no #319); a janela da trilha 2, com o Merge do PR 5 (#319 e `rxsync`
-    #153, o endereço novo do n8n) dentro dela; o PR 6 depois de 7 dias; a trilha 3 (o Chatwoot e a Evolution num Postgres
-    dedicado novo); o PR 7 e o fim (7.2 e 7.3).
+  - **o calendário:** o ensaio 2 em 03/12, às 21h, e, só com ele 100% limpo, a janela da trilha 2 na mesma noite (das 22h
+    à meia-noite, com o Merge do PR 5, o #319 e o `rxsync` #153, dentro dela; os roteiros na descrição do #319); a
+    trilha 3 em 04/12 (o Chatwoot e a Evolution no Postgres dedicado novo `atendimento-pg`; o roteiro na descrição do PR
+    dela); 3 dias de olho, com o teste de restauração (4.8); no 4º dia depois da trilha 3, o PR 6, o PR 7, o fim (7.2,
+    com o ok do Jean e o snapshot do dia) e o DNS (7.3).
 - A fila depois da Fase 4 (DEC-245; nenhuma Issue sem etapa): 1) #220, o Reservio; 2) #223, as telas do Reservio no padrão
   do painel; 3) #66, o Asaas fora do sandbox, com os passos do Jean; 4) #168, o roteiro final de testes do Jean; 5) #94, a
   senha própria dos avisos internos; 6) #265, a padronização dos nomes. A #89 e a #167 acompanham todas.
