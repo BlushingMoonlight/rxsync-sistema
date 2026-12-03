@@ -281,8 +281,9 @@ correspondente.
 | [DEC-241](#dec-241) | O card do CFM no site sem "Pronta para", conferido com a resolução | vigente | — |
 | [DEC-242](#dec-242) | A Fase 4 anda de dia: cada passo que só tira o Chatwoot ou a Evolution do ar pelo "Deploy" (1 a 2 minutos) acontece assim que estiver pronto; as janelas maiores seguem à noite (DEC-233); o calendário da seção 10.2 do plano refeito | vigente | — |
 | [DEC-243](#dec-243) | O código do WhatsApp que não vem no Reconectar: o 23 responde "gerando" (nunca um código vazio), o painel espera uns 45 segundos, avisa a RXSync (`qr_nao_veio`, `sql/116`) e diz à clínica o que fazer; a Evolution passa à v2.3.8 pelo Jean (o roteiro na descrição do PR) | vigente | — |
->>>>>>> 7155dbc31f854dca6483691d822de2f8521597f2
+| [DEC-244](#dec-244) | O ritmo rápido da Fase 4: o ensaio 2 e a janela da trilha 2 na mesma noite (03/12), a trilha 3 no dia seguinte (04/12) e, sem dias de olho, o fim com a cópia completa testada, os domínios antigos e o DNS em 05/12 | vigente | — |
 | [DEC-245](#dec-245) | A fila do RXSync depois da Fase 4: nenhuma Issue sem etapa (etapa 0, a Fase 4; depois #220, #223, #66, #168, #94 e #265) | vigente | — |
+| [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
 
