@@ -24,7 +24,7 @@ Todos os workflows, menos o 01, têm o 01 como "workflow de erro": quando um nó
 `central_avisos` e só depois manda as notificações e o e-mail dos urgentes; o 01 grava a falha e passa ao 02. Se gravar na
 Central falhar, o e-mail dos urgentes avisa. O simulador prova (`scripts/cenarios/01_*` e `02_*`, com `--falhar`).
 
-Os workflows chamam o 02 e uns aos outros pelo endereço público do n8n, `https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/...`
+Os workflows chamam o 02 e uns aos outros pelo endereço público do n8n, `https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/...`
 (definitivo, DEC-052). A conferência (`verificar.mjs`) recusa workflow com `n8n.rxsync.com.br`, que é de um n8n antigo.
 
 ## Publicação: do GitHub ao n8n e ao banco

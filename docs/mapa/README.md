@@ -45,7 +45,7 @@ flowchart TB
 | GitHub Actions | n8n | Na `main`, publica os SQL novos e os workflows alterados. Todo dia às 6h copia os workflows do n8n de volta para a pasta `n8n/`. |
 | Sistema da clínica Enterprise | n8n | Usa a API (`/webhook/api`) para ler e mudar agenda e configurações e pedir mensagens. Recebe da RXSync os avisos de eventos, assinados. |
 
-**Endereço do n8n:** `https://rxsync-n8n-e38038-187-127-49-110.sslip.io`, em definitivo (DEC-052). Os webhooks ficam em `/webhook/...`. O nome
+**Endereço do n8n:** `https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io` (o endereço automático do modelo "n8n with Postgres", desde a Fase 4, DEC-233; o anterior não pode ser usado). Os webhooks ficam em `/webhook/...`. O nome
 `n8n.rxsync.com.br` é de um n8n antigo e não pode ser usado. Além do site e do GitHub, guardam esse endereço fora do
 repositório: o Chatwoot, o Asaas, o Resend, o segredo `N8N_URL` das Actions e o sistema do cliente Enterprise. Lista:
 [inventário](../inventario.md#quem-chama-o-n8n-de-fora).

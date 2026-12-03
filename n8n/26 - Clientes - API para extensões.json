@@ -247,7 +247,7 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/autoedicao",
+        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/autoedicao",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [

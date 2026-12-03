@@ -131,7 +131,7 @@ e com os Termos v6 (cláusula 6.2 e Anexo II, item 9).
 
 | Serviço | Endereço | Onde fica | Aberto na internet | Quem administra |
 |---|---|---|---|---|
-| n8n | `rxsync-n8n-e38038-187-127-49-110.sslip.io` (definitivo, DEC-052; `n8n.rxsync.com.br` é de um n8n antigo e não pode ser usado) | Hostinger, São Paulo (Dokploy) | sim (webhooks e editor, com login) | Jean |
+| n8n | `rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io` (o endereço automático do modelo "n8n with Postgres", Fase 4, DEC-233; o anterior, `rxsync-n8n-e38038-…`, saiu na janela da trilha 2 e não pode ser usado; `n8n.rxsync.com.br` é de um n8n antigo e não pode ser usado) | Hostinger, São Paulo (Dokploy) | sim (webhooks e editor, com login) | Jean |
 | Postgres | sem endereço público | Hostinger, São Paulo (Dokploy) | **não** (sem porta externa, conferido em 22/10) | Jean. **Backup manual, feito pelo Jean** (DEC-158, 26/10/2026; #100 fechada): sem backup diário automático; a Cláusula 6.5 dos Termos v7 diz que não há rotina diária |
 | Chatwoot | `rxsync-chatwoot-7680ea-187-127-49-110.sslip.io` (o endereço automático do Dokploy, Fase 4, DEC-233; o `app.rxsync.com.br` sai no fim da Fase 4) | Hostinger, São Paulo (Dokploy) | sim (com login) | Jean |
 | Evolution API | `rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io` (os números das clínicas; o endereço automático do Dokploy, Fase 4, DEC-233; o `api.rxsync.com.br` sai no fim da Fase 4) | Hostinger, São Paulo (Dokploy) | sim (com chave) | Jean |
@@ -149,7 +149,7 @@ Prova do Anexo II, item 7 (DEC-169).
 
 ## Quem chama o n8n de fora
 
-O endereço do n8n é `https://rxsync-n8n-e38038-187-127-49-110.sslip.io` (definitivo, DEC-052). Ele fica guardado também fora dos repositórios, nos lugares
+O endereço do n8n é `https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io` (desde a janela da trilha 2 da Fase 4, DEC-233). Ele fica guardado também fora dos repositórios, nos lugares
 abaixo. Se algum dia precisar mudar, cada linha é editada à mão. **Edite o endereço; não crie um webhook novo ao lado**
 (o aviso chegaria duas vezes). Nunca use `n8n.rxsync.com.br`: é de um n8n antigo.
 
