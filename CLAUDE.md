@@ -91,7 +91,7 @@ modelo de PR). DEC-192.
   a trilha 1 em 02/12 (o Chatwoot e a Evolution nos endereços automáticos); a trilha 2 em 03/12 (o n8n no modelo "n8n
   with Postgres", no `rxsync-n8nwithpostgres-a30144-…`, com o banco `rxsync`; #319 e `rxsync` #153); a trilha 3 em 04/12
   (os bancos do Chatwoot e da Evolution no `atendimento-pg`); o fim em 05/12 (a cópia completa do Postgres antigo,
-  testada e apagada no mesmo dia; o PR 6, sem o 07; o PR 7; o Postgres antigo, o Adminer e o n8n antigo fora).
+  testada e apagada no mesmo dia; o PR 6, sem o 07; o PR 7; o Postgres antigo, o Adminer e o n8n de hoje, parado desde a janela, fora).
   **Pendente, sem data:** os domínios antigos (`app.rxsync.com.br` no Chatwoot e `api.rxsync.com.br` na Evolution) e o
   DNS (7.3), porque o registro de acessos do Traefik não é ligado (DEC-244).
 - A fila depois da Fase 4 (DEC-245; nenhuma Issue sem etapa): 1) #220, o Reservio; 2) #223, as telas do Reservio no padrão
