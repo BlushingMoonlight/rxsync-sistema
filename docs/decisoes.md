@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-244**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-245**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -281,6 +281,7 @@ correspondente.
 | [DEC-241](#dec-241) | O card do CFM no site sem "Pronta para", conferido com a resolução | vigente | — |
 | [DEC-242](#dec-242) | A Fase 4 anda de dia: cada passo que só tira o Chatwoot ou a Evolution do ar pelo "Deploy" (1 a 2 minutos) acontece assim que estiver pronto; as janelas maiores seguem à noite (DEC-233); o calendário da seção 10.2 do plano refeito | vigente | — |
 | [DEC-243](#dec-243) | O código do WhatsApp que não vem no Reconectar: o 23 responde "gerando" (nunca um código vazio), o painel espera uns 45 segundos, avisa a RXSync (`qr_nao_veio`, `sql/116`) e diz à clínica o que fazer; a Evolution passa à v2.3.8 pelo Jean (o roteiro na descrição do PR) | vigente | — |
+| [DEC-244](#dec-244) | O ritmo rápido da Fase 4: o ensaio 2 e a janela da trilha 2 na mesma noite (03/12), a trilha 3 no dia seguinte, 3 dias de olho no lugar de 7 e o fim com o DNS no quarto dia | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -6024,7 +6025,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Descartado:** o Chatwoot e a Evolution cada um no seu Postgres, ou no Postgres do modelo, ou no dedicado de hoje
   (opções A a C da Q-F4-2); manter o endereço do n8n; o painel do Dokploy no endereço automático; trazer a Tudech, a
   clínica de teste de hoje ou o histórico de Métricas; avisar a Dra. Regina.
-- **Situação:** vigente. Nada da Fase 4 foi executado ainda.
+- **Situação:** vigente; os "7 dias" de olho e o "uma semana depois" do DNS, substituídos pela DEC-244 (03/12/2026).
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 01/12/2026; #305.
 - **Mapa:** — (o mapa muda nos PRs que executam o plano)
@@ -6272,3 +6273,24 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** relato do Jean de 02/12/2026; o painel e o workflow 23.
 - **Mapa:** [clientes](mapa/clientes.md), [painel-novo](mapa/painel-novo.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-244
+**O ritmo rápido da Fase 4**
+- **Data:** 03/12/2026.
+- **Decisão** (o Jean, 03/12/2026, 12h50; muda o calendário da seção 10.2 do plano `planos/2026-12-01-fase4.md`):
+  - **03/12/2026:** o ensaio 2 às 21h. Se ele sair **100% limpo** (o E3 com as 55 tabelas iguais, o E4 com 1 workflow ligado
+    e o C2 certo), a janela da trilha 2 é na **mesma noite, das 22h à meia-noite**; senão, numa noite seguinte;
+  - **04/12/2026:** a trilha 3 (o ensaio de dia e a janela à noite);
+  - **3 dias de olho** no lugar de 7, para as três trilhas, com o teste de restauração (4.8) num desses dias, em
+    qualquer dia da semana;
+  - **no 4º dia depois da trilha 3:** o fim (7.2, com o ok do Jean e o snapshot do dia) e o DNS (7.3) juntos, depois de
+    conferir no registro de acessos que ninguém chama mais o `app.` e o `api.`. O PR 6 e o PR 7 entram nesse dia, antes
+    da 7.2.
+- **Por quê:** o ensaio 1 e a montagem saíram sem diferença, e cada dia com dois servidores (o n8n antigo e o novo, o
+  Postgres de hoje e o do modelo) é um dia a mais de risco e de custo de atenção. O ensaio 2 continua sendo a trava: a
+  janela só acontece com ele limpo.
+- **Substitui:** os "7 dias" de olho e o "uma semana depois" do DNS, da DEC-233 (o resto da DEC-233 fica).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 03/12/2026, às 12h50.
+- **Mapa:** —
