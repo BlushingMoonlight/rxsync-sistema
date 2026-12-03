@@ -6284,12 +6284,12 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   - **04/12/2026:** a trilha 3 (o ensaio de dia e a janela à noite);
   - **sem dias de olho** (o ajuste do Jean, 03/12/2026, 12h55; antes eram 7, e no primeiro texto desta decisão, 3);
   - **05/12/2026, o dia seguinte à trilha 3: o fim**, nesta ordem: o snapshot da VPS do dia; uma cópia completa do
-    Postgres antigo, guardada fora dele; o teste de restauração (4.8) dessa cópia, que precisa passar; o Merge do PR 6 e
-    do PR 7; e só então a 7.2, com o ok do Jean: saem o Postgres antigo, o Adminer, as credenciais, o papel, os bancos e
+    Postgres antigo, guardada fora dele; o teste de restauração (4.8) dessa cópia, que precisa passar; o Merge do PR 6;
+    e só então a 7.2, com o ok do Jean: saem o Postgres antigo, o Adminer, as credenciais, o papel, os bancos e
     a rede temporários;
   - **no mesmo dia**, depois de conferir no registro de acessos que ninguém chama mais os endereços antigos: saem os
     domínios antigos dos serviços no Dokploy (o `app.rxsync.com.br` no Chatwoot, o `api.rxsync.com.br` na Evolution e o
-    endereço do n8n antigo, com o próprio serviço) e o DNS (7.3). O roteiro do dia está na descrição do PR 7.
+    endereço do n8n antigo, com o próprio serviço) e o DNS (7.3); por último, o Merge do PR 7. O roteiro do dia está na descrição do PR 7.
 - **Por quê:** o ensaio 1 e a montagem saíram sem diferença, e cada dia com dois servidores (o n8n antigo e o novo, o
   Postgres de hoje e o do modelo) é um dia a mais de risco e de custo de atenção. O ensaio 2 continua sendo a trava: a
   janela só acontece com ele limpo; no fim, a trava é a cópia completa testada antes de apagar.
