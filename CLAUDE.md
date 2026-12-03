@@ -87,16 +87,17 @@ modelo de PR). DEC-192.
   (risco aceito); o padrão de nomes da #265 (Q-265-1 a 11); as respostas do redesenho (Q-RD-1 a 8) e o card do CFM sem
   "Pronta para"; a Fase 4 anda de dia, com só as janelas longas à noite; o código do WhatsApp que não vem no Reconectar
   (sql/116, a Evolution na v2.3.8).
-- Fase 4 (ADR 0011 e 0012; DEC-233 e DEC-244; plano `docs/planos/2026-12-01-fase4.md`), **concluída em 05/12/2026**: a trilha 1
-  em 02/12 (o Chatwoot e a Evolution nos endereços automáticos); a trilha 2 em 03/12 (o n8n no modelo "n8n with
-  Postgres", no `rxsync-n8nwithpostgres-a30144-…`, com o banco `rxsync`; #319 e `rxsync` #153); a trilha 3 em 04/12 (os
-  bancos do Chatwoot e da Evolution no `atendimento-pg`); o fim em 05/12 (a cópia completa do Postgres antigo, testada e
-  guardada na pasta `/copias` do `atendimento-pg`; o PR 6, sem o 07; o PR 7; o Postgres antigo, o Adminer, o n8n
-  antigo, os domínios `app.` e `api.` e o DNS fora). Fica aberta a Q-F4-18 (quanto tempo a cópia fica).
+- Fase 4 (ADR 0011 e 0012; DEC-233, DEC-244 e DEC-246; plano `docs/planos/2026-12-01-fase4.md`), **concluída em 05/12/2026**:
+  a trilha 1 em 02/12 (o Chatwoot e a Evolution nos endereços automáticos); a trilha 2 em 03/12 (o n8n no modelo "n8n
+  with Postgres", no `rxsync-n8nwithpostgres-a30144-…`, com o banco `rxsync`; #319 e `rxsync` #153); a trilha 3 em 04/12
+  (os bancos do Chatwoot e da Evolution no `atendimento-pg`); o fim em 05/12 (a cópia completa do Postgres antigo,
+  testada e apagada no mesmo dia; o PR 6, sem o 07; o PR 7; o Postgres antigo, o Adminer e o n8n antigo fora).
+  **Pendente, sem data:** os domínios antigos (`app.rxsync.com.br` no Chatwoot e `api.rxsync.com.br` na Evolution) e o
+  DNS (7.3), porque o registro de acessos do Traefik não é ligado (DEC-244).
 - A fila depois da Fase 4 (DEC-245; nenhuma Issue sem etapa): 1) #220, o Reservio; 2) #223, as telas do Reservio no padrão
   do painel; 3) #66, o Asaas fora do sandbox, com os passos do Jean; 4) #168, o roteiro final de testes do Jean; 5) #94, a
   senha própria dos avisos internos; 6) #265, a padronização dos nomes. A #89 e a #167 acompanham todas.
-- Tarefas do Jean (#167): a resposta da Q-F4-18 (quanto tempo a cópia do Postgres antigo fica); depois, as da fila: a conta de teste do
+- Tarefas do Jean (#167): quando quiser, a data e a conferência da 7.3 da Fase 4 (os domínios antigos e o DNS); as da fila: a conta de teste do
   Reservio (#220 e a parte P da #168), os passos 1 a 5 do Asaas (#66), a senha, o WhatsApp e a chave sandbox do Asaas da
   clínica interna nova (#168), ligar a `termos_v10` e mandar um e-mail só de 30 dias (DEC-237).
 - A fonte de verdade é a #89 (índice) e a #167 (tarefas do Jean); se este trecho divergir delas, valem elas.
