@@ -1,0 +1,44 @@
+name: Fase 4
+
+# Os botões da Fase 4 (DEC-233 e DEC-234; plano docs/planos/2026-12-01-fase4.md, seções 4 e 6.3). Fala com o workflow 07
+# ("Mudança do banco") pelo DEPLOY_TOKEN e pela prova do GitHub (OIDC), como a publicação fala com o 00; o 07 só aceita
+# esta Action rodando na main. Só números e nomes chegam aqui: as linhas das tabelas ficam no n8n. Sai no PR 6 do plano.
+on:
+  workflow_dispatch:
+    inputs:
+      acao:
+        description: 'O que fazer'
+        type: choice
+        options: [sobras, montar, estrutura, copiar, parar]
+      destino:
+        description: 'O banco (para montar, estrutura e copiar)'
+        type: choice
+        options: [ensaio, novo]
+        default: ensaio
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  fase4:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      N8N_URL: ${{ secrets.N8N_URL }}
+      N8N_API_KEY: ${{ secrets.N8N_API_KEY }}
+      DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+      - name: ${{ inputs.acao }} (${{ inputs.destino }})
+        run: node scripts/fase4.mjs "${{ inputs.acao }}" "${{ inputs.destino }}"

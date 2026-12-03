@@ -1,0 +1,1656 @@
+{
+  "id": "F4MudancaBanco07",
+  "name": "07 - Sistema - Mudança do banco",
+  "active": true,
+  "nodes": [
+    {
+      "id": "f2ae1b77-2090-466e-83ed-de1ba849599b",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        -380
+      ],
+      "parameters": {
+        "content": "## 07 - Mudança do banco (Fase 4, temporário)\nDEC-233 e DEC-234; plano `docs/planos/2026-12-01-fase4.md`, seções 4 e 6.3.\n\nSó a Action \"Fase 4\" (`.github/workflows/fase4.yml`) na main chama este workflow, com o DEPLOY_TOKEN e a prova do GitHub (OIDC), como o 00. Ele monta o banco novo pelos arquivos do repositório, copia do banco de hoje (só lendo: a credencial é de leitura) para o novo numa transação só, confere e lista as sobras do Chatwoot e da Evolution. Nenhuma linha de tabela sai do n8n: a resposta leva só números e nomes. Não guarda execuções. Sai no PR 6 do plano.",
+        "height": 300,
+        "width": 420
+      }
+    },
+    {
+      "id": "e8119784-b911-4cce-92ec-3a994394cd43",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -400,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "fase4",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "b3007375-0a49-4996-9df8-182689126e91"
+    },
+    {
+      "id": "4230b5a7-5c88-4106-b266-7e6b2ea50eb2",
+      "name": "Conferir token",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -160,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O token do GitHub (config_segredos.deploy_token do banco de hoje, o secret DEPLOY_TOKEN), como no 00 (DEC-106).\nSELECT EXISTS (SELECT 1 FROM config_segredos WHERE nome = 'deploy_token' AND valor = $1::text AND $1::text <> '') AS ok;",
+        "options": {
+          "queryReplacement": "={{ [ String(($json.headers || {})['x-deploy-token'] || '') ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "fWl5gnsRSPx6XWAC",
+          "name": "Postgres RXSync (antigo, leitura)"
+        }
+      }
+    },
+    {
+      "id": "b13ff96f-c773-499d-943c-5c9463118e93",
+      "name": "Token vale?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        60,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "13995715-ef90-4545-98cb-c9d22acaa6ee",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "4a75ad3e-15ee-424d-b094-14454ef9d9d6",
+      "name": "Buscar chaves do GitHub",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        280,
+        -100
+      ],
+      "parameters": {
+        "url": "https://token.actions.githubusercontent.com/.well-known/jwks",
+        "options": {
+          "timeout": 15000
+        }
+      }
+    },
+    {
+      "id": "f261df74-abd1-47ae-9a02-47044684a992",
+      "name": "Conferir origem",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        -100
+      ],
+      "parameters": {
+        "jsCode": "// Fase 4 (DEC-233): só a Action \"Fase 4\" (fase4.yml) rodando na main deste repositório chama o 07, com a prova OIDC\n// que o GitHub assina (cabeçalho X-GitHub-OIDC), conferida como no 00 (DEC-106, DEC-228): pelo crypto do Node\n// (NODE_FUNCTION_ALLOW_BUILTIN=crypto) ou pelo Web Crypto. Diferente do 00: SEM nenhum dos dois, o 07 recusa (não vale\n// só o token), porque ele lê o banco inteiro e grava no novo.\nconst REPO = 'blushingmoonlight/rxsync-sistema';\nconst PUBLICAR = REPO + '/.github/workflows/fase4.yml@refs/heads/main';\nconst DESTINO = 'rxsync-fase4';\nconst EMISSOR = 'https://token.actions.githubusercontent.com';\nconst h = $('Webhook').first().json.headers || {};\nconst jwt = String(h['x-github-oidc'] || '').trim();\nconst b64 = s => Buffer.from(String(s).replace(/-/g, '+').replace(/_/g, '/'), 'base64');\nlet cripto = null;\ntry { cripto = require('crypto'); } catch (e) { cripto = null; }\nconst temNode = !!(cripto && typeof cripto.verify === 'function' && typeof cripto.createPublicKey === 'function');\nconst subtle = (globalThis.crypto && globalThis.crypto.subtle && typeof globalThis.crypto.subtle.verify === 'function') ? globalThis.crypto.subtle : null;\nlet sha = '';\n\n// Confere a assinatura RS256 com a chave pública (JWK) do GitHub: pelo crypto do Node, ou pelo Web Crypto.\nasync function assinaturaConfere(k, dados, assinatura) {\n  const jwk = { kty: 'RSA', n: k.n, e: k.e };\n  if (temNode) return cripto.verify('RSA-SHA256', dados, cripto.createPublicKey({ key: jwk, format: 'jwk' }), assinatura);\n  const RSA = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' };\n  const chave = await subtle.importKey('jwk', { ...jwk, alg: 'RS256', ext: true }, RSA, false, ['verify']);\n  return subtle.verify(RSA, chave, assinatura, dados);\n}\n\nasync function conferir() {\n  const partes = jwt.split('.');\n  if (partes.length !== 3 || partes.some(p => !/^[A-Za-z0-9_-]+$/.test(p))) return 'veio sem a prova do GitHub (X-GitHub-OIDC)';\n  let cab, cl;\n  try { cab = JSON.parse(b64(partes[0]).toString('utf8')); cl = JSON.parse(b64(partes[1]).toString('utf8')); }\n  catch (e) { return 'prova do GitHub ilegível'; }\n  if (!cab || cab.alg !== 'RS256') return 'prova com assinatura de tipo inesperado';\n  const jwks = $input.first().json || {};\n  const chaves = Array.isArray(jwks.keys) ? jwks.keys : [];\n  if (!chaves.length) return 'não deu para buscar as chaves públicas do GitHub';\n  const k = chaves.find(x => x && x.kty === 'RSA' && x.kid === cab.kid && x.n && x.e);\n  if (!k) return 'prova assinada com uma chave que o GitHub não publica';\n  let confere;\n  try { confere = await assinaturaConfere(k, Buffer.from(partes[0] + '.' + partes[1]), b64(partes[2])); }\n  catch (e) { return 'chave pública do GitHub ilegível'; }\n  if (!confere) return 'assinatura da prova não confere';\n  const agora = Math.floor(Date.now() / 1000);\n  if (cl.iss !== EMISSOR) return 'prova de outro emissor';\n  if (!(Array.isArray(cl.aud) ? cl.aud : [cl.aud]).includes(DESTINO)) return 'prova feita para outro destino';\n  if (!(Number(cl.exp) > agora - 60) || Number(cl.nbf || 0) > agora + 60) return 'prova vencida';\n  if (String(cl.repository || '').toLowerCase() !== REPO) return 'pedido de outro repositório';\n  if (cl.ref !== 'refs/heads/main') return 'pedido fora da main (' + String(cl.ref || '?').slice(0, 80) + ')';\n  if (String(cl.workflow_ref || '').toLowerCase() !== PUBLICAR) return 'pedido de outra Action';\n  sha = String(cl.sha || '').slice(0, 40);\n  return '';\n}\n\n// Por qual método a prova foi conferida (vai na resposta e no resumo da Action \"Publicar\", DEC-232): crypto (o do Node),\n// webcrypto (a reserva) ou so_token (nenhum dos dois; vale só o DEPLOY_TOKEN).\nconst PROVA = temNode ? 'crypto' : (subtle ? 'webcrypto' : 'so_token');\nif (!temNode && !subtle) return [{ json: { ok: false, motivo: 'falta o crypto no n8n (o 07 não aceita só o token)', sha: '', prova: PROVA } }];\nlet motivo;\ntry { motivo = await conferir(); } catch (e) { motivo = 'erro ao conferir a prova do GitHub: ' + String(e.message || e).slice(0, 200); }\nreturn [{ json: { ok: motivo === '', motivo, sha, sem_webcrypto: false, prova: PROVA } }];"
+      }
+    },
+    {
+      "id": "32a2bd46-dc0d-440f-a0d5-4dff9f55fbbf",
+      "name": "Veio da main?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        -100
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8dbf3023-8f73-47d5-860c-b285271e20cf",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "259cd626-47d2-4bbd-a5ea-e99dd07ec510",
+      "name": "Responder recusado",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        200
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, erro: 'Pedido recusado' + ($json.motivo ? ': ' + $json.motivo : ' (token)') + '. Nada rodou.' }) }}",
+        "options": {
+          "responseCode": 403
+        }
+      }
+    },
+    {
+      "id": "48cf1261-1728-4afe-be5f-b76fc041fe0a",
+      "name": "Qual ação?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        940,
+        -100
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "3cdbc88f-d87c-4b50-a2a3-abbb5a2022d1",
+                    "leftValue": "={{ String($('Webhook').first().json.body.acao || '') + ':' + String($('Webhook').first().json.body.destino || '') }}",
+                    "rightValue": "preparar:novo",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "preparar:novo"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "26d1f9cf-c5f5-440d-846e-bf7094f54863",
+                    "leftValue": "={{ String($('Webhook').first().json.body.acao || '') + ':' + String($('Webhook').first().json.body.destino || '') }}",
+                    "rightValue": "preparar:ensaio",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "preparar:ensaio"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "979c5cd7-89e0-4654-912e-2a94d656d645",
+                    "leftValue": "={{ String($('Webhook').first().json.body.acao || '') + ':' + String($('Webhook').first().json.body.destino || '') }}",
+                    "rightValue": "aplicados:novo",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "aplicados:novo"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a44ceccb-dcf0-402b-a70a-398202694d64",
+                    "leftValue": "={{ String($('Webhook').first().json.body.acao || '') + ':' + String($('Webhook').first().json.body.destino || '') }}",
+                    "rightValue": "aplicados:ensaio",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "aplicados:ensaio"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "4ce9e17b-a5e1-4d5f-a282-f89b628f5ad8",
+                    "leftValue": "={{ String($('Webhook').first().json.body.acao || '') + ':' + String($('Webhook').first().json.body.destino || '') }}",
+                    "rightValue": "executar:novo",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "executar:novo"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "d70d915f-af4e-475b-8a3a-fb6deb427c2a",
+                    "leftValue": "={{ String($('Webhook').first().json.body.acao || '') + ':' + String($('Webhook').first().json.body.destino || '') }}",
+                    "rightValue": "executar:ensaio",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "executar:ensaio"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "46cb84a1-703e-4164-92d6-90fcc6af8328",
+                    "leftValue": "={{ String($('Webhook').first().json.body.acao || '') + ':' + String($('Webhook').first().json.body.destino || '') }}",
+                    "rightValue": "copiar:novo",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "copiar:novo"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "61a104e8-bcbb-41ad-a849-d4c8259e4566",
+                    "leftValue": "={{ String($('Webhook').first().json.body.acao || '') + ':' + String($('Webhook').first().json.body.destino || '') }}",
+                    "rightValue": "copiar:ensaio",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "copiar:ensaio"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "0f3d97ec-dda4-4701-943a-a5cdae1c20e3",
+                    "leftValue": "={{ String($('Webhook').first().json.body.acao || '') + ':' + String($('Webhook').first().json.body.destino || '') }}",
+                    "rightValue": "estrutura:novo",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "estrutura:novo"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "945a07e1-190e-4214-b8d5-3fbd45524d09",
+                    "leftValue": "={{ String($('Webhook').first().json.body.acao || '') + ':' + String($('Webhook').first().json.body.destino || '') }}",
+                    "rightValue": "estrutura:ensaio",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "estrutura:ensaio"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "71808287-74ae-4782-ab8c-9746a052c8f6",
+                    "leftValue": "={{ String($('Webhook').first().json.body.acao || '') + ':' + String($('Webhook').first().json.body.destino || '') }}",
+                    "rightValue": "sobras:",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "sobras"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Desconhecida"
+        }
+      }
+    },
+    {
+      "id": "d2bf298d-933c-439f-993c-a430fdcc8556",
+      "name": "Responder",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2600,
+        -100
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify(Object.assign({ ok: true }, $json)) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "79717c41-9c10-466f-8602-bdc78c16e954",
+      "name": "Responder erro",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2600,
+        300
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, erro: String($json.message || ($json.error && typeof $json.error.message === 'string' && $json.error.message) || (typeof $json.error === 'string' && $json.error) || 'erro sem mensagem').slice(0, 600) }) }}",
+        "options": {
+          "responseCode": 500
+        }
+      }
+    },
+    {
+      "id": "3240c422-03a8-4401-b5d2-318988042b18",
+      "name": "Responder ação desconhecida",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1160,
+        900
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, erro: 'Ação desconhecida.' }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      }
+    },
+    {
+      "id": "925c055d-3287-45c7-9434-9f05556e2e4a",
+      "name": "Preparar a montagem (novo)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1200,
+        -700
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "CREATE OR REPLACE FUNCTION rx_fase4(op text, t text, arq text) RETURNS jsonb LANGUAGE plpgsql AS $f$\n-- Fase 4 (DEC-233; plano docs/planos/2026-12-01-fase4.md, seção 4.3): a montagem do banco novo pelo workflow 07.\n-- op 'executar': roda o arquivo t inteiro (ou nada) e, se arq vier (um sql/NNN_*.sql), grava no deploy_sql o nome e o\n-- resumo, como o 00 grava (rx_aplicar_sql), para o 00 do n8n novo ver tudo como já aplicado.\n-- op 'aplicados': a lista do deploy_sql (vazia se a tabela ainda não existe).\nDECLARE r jsonb;\nBEGIN\n  IF op = 'executar' THEN\n    EXECUTE t;\n    IF coalesce(arq, '') <> '' THEN\n      IF arq !~ '^[0-9]{3}_[a-z0-9_]+\\.sql$' THEN RAISE EXCEPTION 'Nome de arquivo inválido: %', arq; END IF;\n      INSERT INTO deploy_sql (arquivo, hash) VALUES (arq, md5(t));\n    END IF;\n    RETURN jsonb_build_object('ok', true);\n  ELSIF op = 'aplicados' THEN\n    IF to_regclass('public.deploy_sql') IS NULL THEN RETURN '[]'::jsonb; END IF;\n    EXECUTE 'SELECT coalesce(jsonb_agg(jsonb_build_object(''arquivo'', arquivo, ''hash'', hash) ORDER BY arquivo), ''[]''::jsonb) FROM deploy_sql' INTO r;\n    RETURN r;\n  END IF;\n  RAISE EXCEPTION 'Operação desconhecida: %', op;\nEND $f$;\n",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "uwhn4FG3cGXMdyiw",
+          "name": "Postgres RXSync (novo)"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "8306828d-bbe0-4861-a2a4-1a31d649c33e",
+      "name": "Ler o que já foi aplicado (novo)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1200,
+        -460
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT rx_fase4('aplicados', '', '') AS aplicados;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "uwhn4FG3cGXMdyiw",
+          "name": "Postgres RXSync (novo)"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "c6ca94ca-20f6-4a8d-acbc-c9313ef6979f",
+      "name": "Aplicar o arquivo (novo)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1200,
+        -220
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Um arquivo inteiro ou nada (dentro da função); o nome, se vier, entra no deploy_sql como o 00 faria.\nSELECT rx_fase4('executar', $1, $2) AS resultado;",
+        "options": {
+          "queryReplacement": "={{ [ String($('Webhook').first().json.body.sql || ''), String($('Webhook').first().json.body.arquivo || '') ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "uwhn4FG3cGXMdyiw",
+          "name": "Postgres RXSync (novo)"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "ba4c8260-a28e-4c3a-b4ed-d54d048c4367",
+      "name": "Preparar a montagem (ensaio)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1200,
+        -580
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "CREATE OR REPLACE FUNCTION rx_fase4(op text, t text, arq text) RETURNS jsonb LANGUAGE plpgsql AS $f$\n-- Fase 4 (DEC-233; plano docs/planos/2026-12-01-fase4.md, seção 4.3): a montagem do banco novo pelo workflow 07.\n-- op 'executar': roda o arquivo t inteiro (ou nada) e, se arq vier (um sql/NNN_*.sql), grava no deploy_sql o nome e o\n-- resumo, como o 00 grava (rx_aplicar_sql), para o 00 do n8n novo ver tudo como já aplicado.\n-- op 'aplicados': a lista do deploy_sql (vazia se a tabela ainda não existe).\nDECLARE r jsonb;\nBEGIN\n  IF op = 'executar' THEN\n    EXECUTE t;\n    IF coalesce(arq, '') <> '' THEN\n      IF arq !~ '^[0-9]{3}_[a-z0-9_]+\\.sql$' THEN RAISE EXCEPTION 'Nome de arquivo inválido: %', arq; END IF;\n      INSERT INTO deploy_sql (arquivo, hash) VALUES (arq, md5(t));\n    END IF;\n    RETURN jsonb_build_object('ok', true);\n  ELSIF op = 'aplicados' THEN\n    IF to_regclass('public.deploy_sql') IS NULL THEN RETURN '[]'::jsonb; END IF;\n    EXECUTE 'SELECT coalesce(jsonb_agg(jsonb_build_object(''arquivo'', arquivo, ''hash'', hash) ORDER BY arquivo), ''[]''::jsonb) FROM deploy_sql' INTO r;\n    RETURN r;\n  END IF;\n  RAISE EXCEPTION 'Operação desconhecida: %', op;\nEND $f$;\n",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "fgbgmbHZfjUvKGeH",
+          "name": "Postgres RXSync (ensaio)"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "e50511f4-5e10-4255-a946-db19366e0586",
+      "name": "Ler o que já foi aplicado (ensaio)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1200,
+        -340
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT rx_fase4('aplicados', '', '') AS aplicados;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "fgbgmbHZfjUvKGeH",
+          "name": "Postgres RXSync (ensaio)"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "4dd5eee0-9adf-4875-b97b-0f032e594f91",
+      "name": "Aplicar o arquivo (ensaio)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1200,
+        -100
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Um arquivo inteiro ou nada (dentro da função); o nome, se vier, entra no deploy_sql como o 00 faria.\nSELECT rx_fase4('executar', $1, $2) AS resultado;",
+        "options": {
+          "queryReplacement": "={{ [ String($('Webhook').first().json.body.sql || ''), String($('Webhook').first().json.body.arquivo || '') ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "fgbgmbHZfjUvKGeH",
+          "name": "Postgres RXSync (ensaio)"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "a1e09406-49d1-4ee0-93b3-a9d24b2165b4",
+      "name": "Ler as tabelas do banco de hoje",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1200,
+        60
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "={{ $('Webhook').first().json.body.tabelas_do_banco }}",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "fWl5gnsRSPx6XWAC",
+          "name": "Postgres RXSync (antigo, leitura)"
+        }
+      },
+      "executeOnce": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "ec875170-4247-488a-a980-d136078d2641",
+      "name": "Separar as leituras",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1420,
+        60
+      ],
+      "parameters": {
+        "jsCode": "// Toda tabela do banco de hoje precisa de uma regra em scripts/fase4/tabelas.mjs (a lista \"todas\" que a Action manda):\n// uma tabela nova sem regra para a cópia aqui, antes de ler qualquer linha.\nconst b = $('Webhook').first().json.body;\nconst semRegra = ($json.tabelas || []).filter(t => !(b.todas || []).includes(t));\nif (semRegra.length) throw new Error('Tabela sem regra em scripts/fase4/tabelas.mjs: ' + semRegra.join(', '));\nreturn (b.leituras || []).map(l => ({ json: { tabela: l.tabela, select: l.select } }));"
+      }
+    },
+    {
+      "id": "435f11aa-263a-4c26-afa3-ff5f31cca857",
+      "name": "Ler cada tabela (banco de hoje)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1640,
+        60
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "={{ $json.select }}",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "fWl5gnsRSPx6XWAC",
+          "name": "Postgres RXSync (antigo, leitura)"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "da9a3bb0-d725-410d-9a73-18b367e140b5",
+      "name": "Ler os contadores (banco de hoje)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1860,
+        60
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "={{ $('Webhook').first().json.body.contadores }}",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "fWl5gnsRSPx6XWAC",
+          "name": "Postgres RXSync (antigo, leitura)"
+        }
+      },
+      "executeOnce": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "130647ed-a84a-4459-b063-43131d6a4a0a",
+      "name": "Ler quem não vem (banco de hoje)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        2080,
+        60
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "={{ $('Webhook').first().json.body.fora }}",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "fWl5gnsRSPx6XWAC",
+          "name": "Postgres RXSync (antigo, leitura)"
+        }
+      },
+      "executeOnce": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "ceb4b98d-f08a-4cdb-9b74-fc85c92eb32b",
+      "name": "Juntar a cópia",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2300,
+        60
+      ],
+      "parameters": {
+        "jsCode": "// Fase 4 (plano, 4.5 e 4.6): o nó \"Juntar a cópia\" do 07. As linhas lidas no banco de hoje (já como texto JSON, para\n// nenhum número grande perder precisão) viram um só pedido de gravação, montado como texto, igual ao montarPedido de\n// scripts/fase4/tabelas.mjs (o fase4_teste.mjs confere). As linhas não saem do n8n: a resposta leva só números.\nconst lidas = $('Ler cada tabela (banco de hoje)').all().map(i => i.json);\nconst todas = $('Webhook').first().json.body.todas || [];\nconst contadores = $('Ler os contadores (banco de hoje)').first().json.contadores || '[]';\nconst nomes = lidas.map(r => r.tabela);\nconst vem = {}, tinha = {};\nfor (const r of lidas) { vem[r.tabela] = Number(r.vem); tinha[r.tabela] = Number(r.tinha); }\nconst esvaziar = todas.filter(t => !nomes.includes(t) && t !== 'deploy_sql');\nconst dados = '{\"tabelas\":{' + lidas.map(r => JSON.stringify(r.tabela) + ':' + r.dados).join(',') + '},\"vem\":' + JSON.stringify(vem)\n  + ',\"contadores\":' + contadores + ',\"esvaziar\":' + JSON.stringify(esvaziar) + '}';\nconst fora = $json.fora || [];\nreturn [{ json: { dados, fora: JSON.stringify(fora), tinha, foraLista: fora } }];\n"
+      }
+    },
+    {
+      "id": "268f867d-07e0-46de-a76c-a14762e7171b",
+      "name": "Para o banco novo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2520,
+        60
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b1c1d2d3-062e-4d96-b272-35132442c446",
+              "leftValue": "={{ $('Webhook').first().json.body.destino === 'novo' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "6826985b-fd57-456d-bb8f-1a4f0efef00d",
+      "name": "Gravar a cópia (novo)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        2740,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Esvazia, grava, acerta os contadores e confere, numa transação só (scripts/fase4/gravar.sql). Se não bater, nada fica.\nSELECT rx_fase4_gravar($1::jsonb, ARRAY(SELECT jsonb_array_elements_text($2::jsonb))) AS resultado;",
+        "options": {
+          "queryReplacement": "={{ [ $json.dados, $json.fora ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "uwhn4FG3cGXMdyiw",
+          "name": "Postgres RXSync (novo)"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "a4ab3813-5be3-487c-b9cf-adcf13a4324e",
+      "name": "Gravar a cópia (ensaio)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        2740,
+        160
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Esvazia, grava, acerta os contadores e confere, numa transação só (scripts/fase4/gravar.sql). Se não bater, nada fica.\nSELECT rx_fase4_gravar($1::jsonb, ARRAY(SELECT jsonb_array_elements_text($2::jsonb))) AS resultado;",
+        "options": {
+          "queryReplacement": "={{ [ $json.dados, $json.fora ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "fgbgmbHZfjUvKGeH",
+          "name": "Postgres RXSync (ensaio)"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "7fcbd538-8148-4bff-8f2c-cd77d9d4afa5",
+      "name": "Montar o relatório da cópia",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2960,
+        60
+      ],
+      "parameters": {
+        "jsCode": "// Só números e nomes: o resultado da gravação, quantas linhas cada tabela tinha e quem não veio.\nconst j = $('Juntar a cópia').first().json;\nconst { leituras } = $('Webhook').first().json.body;\nconst lidas = new Set((leituras || []).map(l => l.tabela));\nconst naoVem = ($('Webhook').first().json.body.todas || []).filter(t => !lidas.has(t));\nreturn [{ json: { resultado: $json.resultado, tinha: j.tinha, fora: j.foraLista, nao_vem: naoVem } }];"
+      }
+    },
+    {
+      "id": "cc3c6209-b904-4509-a219-d556cde6baa0",
+      "name": "Ler a estrutura (banco de hoje)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1200,
+        400
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- A estrutura, só nomes: tabela.coluna:tipo, funções e gatilhos (4.7, item 3).\nSELECT coalesce(json_agg(x ORDER BY x), '[]'::json) AS lista FROM (\n  SELECT 'coluna:' || table_name || '.' || column_name || ':' || data_type AS x FROM information_schema.columns WHERE table_schema = 'public'\n  UNION ALL SELECT 'funcao:' || p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')' FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public'\n  UNION ALL SELECT 'gatilho:' || c.relname || '.' || t.tgname FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public' AND NOT t.tgisinternal\n  UNION ALL SELECT 'indice:' || indexname FROM pg_indexes WHERE schemaname = 'public'\n  UNION ALL SELECT 'contador:' || sequencename FROM pg_sequences WHERE schemaname = 'public'\n  UNION ALL SELECT 'deploy_sql:' || arquivo || ':' || hash FROM deploy_sql\n) y;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "fWl5gnsRSPx6XWAC",
+          "name": "Postgres RXSync (antigo, leitura)"
+        }
+      },
+      "executeOnce": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "7637f2ab-a74f-4adf-95bc-ac6500409fb3",
+      "name": "Estrutura do banco novo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1420,
+        400
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8d683c10-1ac0-46f6-ba3d-50a00aef653a",
+              "leftValue": "={{ $('Webhook').first().json.body.destino === 'novo' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c881f204-00e2-4093-b256-f158fb7171e4",
+      "name": "Ler a estrutura (novo)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1640,
+        340
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- A estrutura, só nomes: tabela.coluna:tipo, funções e gatilhos (4.7, item 3).\nSELECT coalesce(json_agg(x ORDER BY x), '[]'::json) AS lista FROM (\n  SELECT 'coluna:' || table_name || '.' || column_name || ':' || data_type AS x FROM information_schema.columns WHERE table_schema = 'public'\n  UNION ALL SELECT 'funcao:' || p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')' FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public'\n  UNION ALL SELECT 'gatilho:' || c.relname || '.' || t.tgname FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public' AND NOT t.tgisinternal\n  UNION ALL SELECT 'indice:' || indexname FROM pg_indexes WHERE schemaname = 'public'\n  UNION ALL SELECT 'contador:' || sequencename FROM pg_sequences WHERE schemaname = 'public'\n  UNION ALL SELECT 'deploy_sql:' || arquivo || ':' || hash FROM deploy_sql\n) y;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "uwhn4FG3cGXMdyiw",
+          "name": "Postgres RXSync (novo)"
+        }
+      },
+      "executeOnce": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "a1867e42-ed4a-4609-ad47-4f131805cc5e",
+      "name": "Ler a estrutura (ensaio)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1640,
+        500
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- A estrutura, só nomes: tabela.coluna:tipo, funções e gatilhos (4.7, item 3).\nSELECT coalesce(json_agg(x ORDER BY x), '[]'::json) AS lista FROM (\n  SELECT 'coluna:' || table_name || '.' || column_name || ':' || data_type AS x FROM information_schema.columns WHERE table_schema = 'public'\n  UNION ALL SELECT 'funcao:' || p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')' FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public'\n  UNION ALL SELECT 'gatilho:' || c.relname || '.' || t.tgname FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public' AND NOT t.tgisinternal\n  UNION ALL SELECT 'indice:' || indexname FROM pg_indexes WHERE schemaname = 'public'\n  UNION ALL SELECT 'contador:' || sequencename FROM pg_sequences WHERE schemaname = 'public'\n  UNION ALL SELECT 'deploy_sql:' || arquivo || ':' || hash FROM deploy_sql\n) y;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "fgbgmbHZfjUvKGeH",
+          "name": "Postgres RXSync (ensaio)"
+        }
+      },
+      "executeOnce": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "02a505a3-5505-4360-95ea-aba79c3b4371",
+      "name": "Juntar as estruturas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1860,
+        400
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: { antigo: $('Ler a estrutura (banco de hoje)').first().json.lista || [], novo: $json.lista || [] } }];"
+      }
+    },
+    {
+      "id": "444ff724-80ad-4627-8c4e-331145d14c7d",
+      "name": "Ler as caixas do Chatwoot",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        700
+      ],
+      "parameters": {
+        "url": "https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/inboxes",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "t707J3WHA1vwSsiD",
+          "name": "Chatwoot - Admin"
+        }
+      },
+      "executeOnce": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "3b514ddd-b00a-45e2-a3f5-990a37f6593e",
+      "name": "Ler as instâncias da Evolution",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1420,
+        700
+      ],
+      "parameters": {
+        "url": "https://rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io/instance/fetchInstances",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "executeOnce": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "5e6a0664-62d6-47f3-919a-9beeb5bd8d07",
+      "name": "Ler as clínicas (banco de hoje)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1640,
+        700
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT cliente_id, interna, status, inbox_id::text AS inbox_id, inbox_id_whatsapp::text AS inbox_id_whatsapp, inbox_id_teste::text AS inbox_id_teste, instancia_evolution FROM cadastro;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "fWl5gnsRSPx6XWAC",
+          "name": "Postgres RXSync (antigo, leitura)"
+        }
+      },
+      "executeOnce": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "353981d7-51d2-4abc-9c49-05b062c60bb8",
+      "name": "Listar as sobras",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1860,
+        700
+      ],
+      "parameters": {
+        "jsCode": "// Fase 4 (plano, seção 4.9; DEC-233 e DEC-234): as caixas do Chatwoot e as instâncias da Evolution que sobram, comparadas\n// com o cadastro do banco de hoje. Só nomes, números e o código da clínica: nenhuma conversa, nenhum telefone.\n// Sobram: a da Tudech (CLI-903, sempre), a da clínica interna de hoje (nasce uma nova), a de clínica que já saiu e a\n// sem clínica. A caixa do chat do site (canal \"Website\") não é de clínica e fica fora da lista.\nconst clinicas = $input.all().map(i => i.json);\nconst caixas = ($('Ler as caixas do Chatwoot').first().json.payload || []);\nconst instancias = $('Ler as instâncias da Evolution').all().map(i => i.json).flat();\nconst saiu = s => /cancel|exclu|encerr|apagad/i.test(String(s || ''));\nconst motivo = c => !c ? 'sem clínica no cadastro'\n  : c.cliente_id === 'CLI-903' ? 'Tudech (DEC-234): não vem'\n  : c.interna === 'SIM' ? 'clínica interna de hoje (nasce uma nova)'\n  : saiu(c.status) ? 'clínica que saiu (' + c.status + ')' : '';\nconst sobras = [];\nfor (const x of caixas) {\n  if (/WebWidget/i.test(String(x.channel_type || ''))) continue;\n  const id = String(x.id);\n  const c = clinicas.find(k => [k.inbox_id, k.inbox_id_whatsapp, k.inbox_id_teste].includes(id));\n  const m = motivo(c);\n  if (m) sobras.push({ onde: 'Chatwoot (caixa)', nome: String(x.name || '').slice(0, 80), id, cliente_id: c ? c.cliente_id : '', motivo: m });\n}\nfor (const x of instancias) {\n  const nome = String(x.name || x.instanceName || (x.instance && x.instance.instanceName) || '');\n  if (!nome) continue;\n  const c = clinicas.find(k => String(k.instancia_evolution || '') === nome);\n  const m = motivo(c);\n  if (m) sobras.push({ onde: 'Evolution (instância)', nome: nome.slice(0, 80), id: String(x.id || ''), cliente_id: c ? c.cliente_id : '', motivo: m });\n}\nreturn [{ json: { sobras } }];\n"
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Conferir token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir token": {
+      "main": [
+        [
+          {
+            "node": "Token vale?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Token vale?": {
+      "main": [
+        [
+          {
+            "node": "Buscar chaves do GitHub",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder recusado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar chaves do GitHub": {
+      "main": [
+        [
+          {
+            "node": "Conferir origem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir origem": {
+      "main": [
+        [
+          {
+            "node": "Veio da main?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Veio da main?": {
+      "main": [
+        [
+          {
+            "node": "Qual ação?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder recusado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qual ação?": {
+      "main": [
+        [
+          {
+            "node": "Preparar a montagem (novo)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar a montagem (ensaio)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ler o que já foi aplicado (novo)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ler o que já foi aplicado (ensaio)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Aplicar o arquivo (novo)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Aplicar o arquivo (ensaio)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ler as tabelas do banco de hoje",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ler as tabelas do banco de hoje",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ler a estrutura (banco de hoje)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ler a estrutura (banco de hoje)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ler as caixas do Chatwoot",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder ação desconhecida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar a montagem (novo)": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler o que já foi aplicado (novo)": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aplicar o arquivo (novo)": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar a montagem (ensaio)": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler o que já foi aplicado (ensaio)": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aplicar o arquivo (ensaio)": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler as tabelas do banco de hoje": {
+      "main": [
+        [
+          {
+            "node": "Separar as leituras",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar as leituras": {
+      "main": [
+        [
+          {
+            "node": "Ler cada tabela (banco de hoje)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler cada tabela (banco de hoje)": {
+      "main": [
+        [
+          {
+            "node": "Ler os contadores (banco de hoje)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler os contadores (banco de hoje)": {
+      "main": [
+        [
+          {
+            "node": "Ler quem não vem (banco de hoje)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler quem não vem (banco de hoje)": {
+      "main": [
+        [
+          {
+            "node": "Juntar a cópia",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Juntar a cópia": {
+      "main": [
+        [
+          {
+            "node": "Para o banco novo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Para o banco novo?": {
+      "main": [
+        [
+          {
+            "node": "Gravar a cópia (novo)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gravar a cópia (ensaio)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar a cópia (novo)": {
+      "main": [
+        [
+          {
+            "node": "Montar o relatório da cópia",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar a cópia (ensaio)": {
+      "main": [
+        [
+          {
+            "node": "Montar o relatório da cópia",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar o relatório da cópia": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler a estrutura (banco de hoje)": {
+      "main": [
+        [
+          {
+            "node": "Estrutura do banco novo?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Estrutura do banco novo?": {
+      "main": [
+        [
+          {
+            "node": "Ler a estrutura (novo)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ler a estrutura (ensaio)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler a estrutura (novo)": {
+      "main": [
+        [
+          {
+            "node": "Juntar as estruturas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler a estrutura (ensaio)": {
+      "main": [
+        [
+          {
+            "node": "Juntar as estruturas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Juntar as estruturas": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler as caixas do Chatwoot": {
+      "main": [
+        [
+          {
+            "node": "Ler as instâncias da Evolution",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler as instâncias da Evolution": {
+      "main": [
+        [
+          {
+            "node": "Ler as clínicas (banco de hoje)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler as clínicas (banco de hoje)": {
+      "main": [
+        [
+          {
+            "node": "Listar as sobras",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Listar as sobras": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner"
+  }
+}

@@ -35,7 +35,8 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     const cod = String(n.parameters?.jsCode || '').replace(/\/\/.*$/gm, '');
     // Qualquer "require" que não seja exatamente require('crypto') no nó liberado é acusado (também r = require; r('fs')).
     const total = (cod.match(/\brequire\b/g) || []).length, certos = (cod.match(/\brequire\('crypto'\)/g) || []).length;
-    const liberado = /^00 - /.test(w.name) && n.name === 'Conferir origem' && total === certos;
+    // O 07 (Fase 4, DEC-233) confere a mesma prova, do mesmo jeito; sai no PR 6 do plano.
+    const liberado = /^0[07] - /.test(w.name) && n.name === 'Conferir origem' && total === certos;
     if (total && !liberado) erro(`${f}: o nó "${n.name}" usa require; só o "Conferir origem" do 00 usa o require('crypto') (DEC-108, DEC-228)`);
   }
   // Tokens e códigos nunca com Math.random (#92): sorteio no banco (rx_token_28, gen_random_bytes) ou crypto.
@@ -731,6 +732,22 @@ if (/DELETE FROM pacientes_exclusoes/.test(ultimaFuncao('rx_clinica_apagar'))) e
         || !['Responder ok', 'Responder erro'].every(n => resp(n).includes("prova: $('Conferir origem').first().json.prova")))
       erro(`${z.f}: o "Conferir origem" e o "Responder ok"/"Responder erro" precisam devolver a "prova" (crypto, webcrypto ou so_token), que o resumo da publicação mostra (DEC-232)`);
   }
+  // O 07 (Fase 4, DEC-233; temporário, sai no PR 6 do plano): só a Action "Fase 4" na main, com a prova do GitHub (sem
+  // ela, recusa: não vale só o token); nenhuma ação antes do "Veio da main?"; não guarda execuções (as linhas das tabelas
+  // passam pelos nós); a credencial do banco de hoje é a de leitura.
+  const z7 = lidos.find(x => /^07 - /.test(x.w.name));
+  if (z7) {
+    const c7 = (z7.w.nodes.find(n => n.name === 'Conferir origem') || {}).parameters?.jsCode || '';
+    const vem7 = alvo => Object.entries(z7.w.connections || {}).filter(([, v]) => JSON.stringify(v).includes('"node":"' + alvo + '"')).map(([k, v]) => [k, v.main.findIndex(s => (s || []).some(c => c.node === alvo))]);
+    const st7 = z7.w.settings || {};
+    if (!/fase4\.yml@refs\/heads\/main/.test(c7) || !/'rxsync-fase4'/.test(c7) || !/ok: false, motivo: 'falta o crypto/.test(c7) || /sem_webcrypto: true/.test(c7))
+      erro(`${z7.f}: o "Conferir origem" do 07 aceita só a Action fase4.yml na main, com a prova do GitHub, e recusa sem o crypto (DEC-233)`);
+    if (JSON.stringify(vem7('Qual ação?')) !== '[["Veio da main?",0]]') erro(`${z7.f}: o "Qual ação?" do 07 só pode vir do "Veio da main?" (saída verdadeira)`);
+    if (st7.saveDataSuccessExecution !== 'none' || st7.saveDataErrorExecution !== 'none' || st7.saveManualExecutions !== false)
+      erro(`${z7.f}: o 07 não pode guardar execuções (as linhas das tabelas passam pelos nós)`);
+    for (const n of z7.w.nodes) if (/\(banco de hoje\)|^Conferir token$/.test(n.name) && n.type === 'n8n-nodes-base.postgres' && n.credentials?.postgres?.name !== 'Postgres RXSync (antigo, leitura)')
+      erro(`${z7.f}: o nó "${n.name}" lê o banco de hoje só com a credencial "Postgres RXSync (antigo, leitura)"`);
+  }
   const yml = fs.existsSync('.github/workflows/publicar.yml') ? fs.readFileSync('.github/workflows/publicar.yml', 'utf8') : '';
   if (yml && !/^\s*id-token:\s*write\s*$/m.test(yml)) erro('.github/workflows/publicar.yml: falta "id-token: write" (a prova do GitHub para o workflow 00, DEC-106)');
   // Ordem da publicação (revisão do #231, DEC-184 e DEC-186): o SQL vai antes dos workflows (menos o 00, que recebe o SQL) e
@@ -913,8 +930,8 @@ for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}
   for (const f of arquivos) {
     if (FORA.has(f) || !fs.existsSync(f) || fs.statSync(f).size > 5e6) continue;
     const t = fs.readFileSync(f, 'utf8');
-    const m = t.match(/PREENCHER-(CHATWOOT|EVOLUTION|N8N)-NOVO/);
-    if (m) erro(`${f}: falta o endereço novo (${m[0]}); rode node scripts/fase4_enderecos.mjs com o endereço que o Jean mandou (Fase 4, DEC-233)`);
+    const m = t.match(/PREENCHER-[A-Z]+-[A-Z]+/);
+    if (m) erro(`${f}: falta o endereço novo ou a credencial nova (${m[0]}); rode node scripts/fase4_enderecos.mjs com o que o Jean mandou (Fase 4, DEC-233)`);
   }
 }
 console.log(erros ? `${erros} problema(s).` : `Tudo certo (${nomes.size} workflows).`);
