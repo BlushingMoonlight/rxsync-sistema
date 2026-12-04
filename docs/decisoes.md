@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-247**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-251**; a DEC-247 e a DEC-248 são dos PRs da fila, #323 e #324),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -281,9 +281,11 @@ correspondente.
 | [DEC-241](#dec-241) | O card do CFM no site sem "Pronta para", conferido com a resolução | vigente | — |
 | [DEC-242](#dec-242) | A Fase 4 anda de dia: cada passo que só tira o Chatwoot ou a Evolution do ar pelo "Deploy" (1 a 2 minutos) acontece assim que estiver pronto; as janelas maiores seguem à noite (DEC-233); o calendário da seção 10.2 do plano refeito | vigente | — |
 | [DEC-243](#dec-243) | O código do WhatsApp que não vem no Reconectar: o 23 responde "gerando" (nunca um código vazio), o painel espera uns 45 segundos, avisa a RXSync (`qr_nao_veio`, `sql/116`) e diz à clínica o que fazer; a Evolution passa à v2.3.8 pelo Jean (o roteiro na descrição do PR) | vigente | — |
-| [DEC-244](#dec-244) | O ritmo rápido da Fase 4: o ensaio 2 e a janela da trilha 2 na mesma noite (03/12), a trilha 3 no dia seguinte (04/12) e, sem dias de olho, o fim com a cópia completa testada em 05/12; os domínios antigos e o DNS, depois, sem data | vigente | — |
+| [DEC-244](#dec-244) | O ritmo rápido da Fase 4: o ensaio 2 e a janela da trilha 2 na mesma noite (03/12), a trilha 3 no dia seguinte (04/12) e, sem dias de olho, o fim com a cópia completa testada em 05/12; os domínios antigos e o DNS, depois, sem data | vigente; as datas, substituídas pela DEC-249; os domínios e o DNS, pela DEC-250 | — |
 | [DEC-245](#dec-245) | A fila do RXSync depois da Fase 4: nenhuma Issue sem etapa (etapa 0, a Fase 4; depois #220, #223, #66, #168, #94 e #265) | vigente | — |
 | [DEC-246](#dec-246) | A cópia completa do Postgres antigo é apagada logo depois do teste de restauração, no mesmo dia do fim (Q-F4-18) | vigente | — |
+| [DEC-249](#dec-249) | O n8n de hoje usa SQLite: os workflows e as credenciais (criptografadas, com a mesma chave) passam pela linha de comando do n8n; o fuso fica `Europe/Berlin`; o ensaio 2 e a janela em 04/12, a trilha 3 em 05/12 e o fim em 06/12 | vigente | — |
+| [DEC-250](#dec-250) | Os domínios antigos (`app.` e `api.`) e o DNS saem no dia do fim, depois da 7.2, sem o registro de acessos do Traefik: tirar do Dokploy, conferir a Dra. Regina e apagar o DNS; se algo quebrar, o domínio volta | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -6298,7 +6300,8 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   janela só acontece com ele limpo; no fim, a trava é a cópia completa testada antes de apagar.
 - **Substitui:** os "7 dias" de olho e o "uma semana depois" do DNS, da DEC-233 (o resto da DEC-233 fica).
 - **A cópia completa:** a Q-F4-18 foi respondida pelo Jean em 03/12/2026, às 13h20 (apagada logo depois do teste); vira decisão própria no PR da trilha 3 (#321).
-- **Situação:** vigente.
+- **Situação:** vigente; as datas, substituídas pela DEC-249 (o ensaio 2 e a janela em 04/12, a trilha 3 em 05/12 e o fim
+  em 06/12; o ritmo fica o mesmo); os domínios antigos e o DNS "sem data", substituídos pela DEC-250 (saem no dia do fim).
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 03/12/2026, às 12h50, com os ajustes das 12h55 e das 13h20.
 - **Mapa:** —
@@ -6329,11 +6332,62 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 **A cópia completa do Postgres antigo é apagada no mesmo dia do teste**
 - **Data:** 03/12/2026.
 - **Decisão** (o Jean, 03/12/2026, 13h20; responde a Q-F4-18 do plano `planos/2026-12-01-fase4.md`): a cópia completa
-  do Postgres antigo (4.8), feita no dia do fim (05/12/2026) na pasta `/copias` do `atendimento-pg`, é **apagada logo
+  do Postgres antigo (4.8), feita no dia do fim (06/12/2026, DEC-249) na pasta `/copias` do `atendimento-pg`, é **apagada logo
   depois do teste de restauração**, no mesmo dia, antes do fim do dia. Daí em diante, a volta é o snapshot da VPS do dia.
 - **Por quê:** a cópia só existe para provar que o Postgres antigo restaura antes de ele sair. Guardada, ela manteria os
   dados que não vieram, inclusive os da Tudech, que a DEC-234 diz que somem com o Postgres antigo.
 - **Situação:** vigente.
 - **Código antigo:** —
 - **Origem:** resposta do Jean de 03/12/2026, às 13h20.
+
+### DEC-249
+**O n8n de hoje passa pela linha de comando, no mesmo fuso, um dia depois**
+- **Data:** 03/12/2026.
+- **O achado** (o P3 do ensaio 2, 03/12/2026, 21h): o n8n de hoje não usa o Postgres. Ele guarda tudo num SQLite, no
+  volume `n8n_data_2`, e a chave de criptografia fica no arquivo `config` do mesmo volume. Sem `DB_POSTGRESDB_*`, a cópia
+  do banco do n8n por `pg_dump` não serve. O ensaio parou ali, com o snapshot feito e sem parar a clínica.
+- **Decisão** (o Jean, 03/12/2026, 21h25; muda as seções 4.1, 5, 6.3, 7.2 e 10.2 do plano `planos/2026-12-01-fase4.md`):
+  - **A passagem:** os workflows e as credenciais passam pela linha de comando oficial do n8n.
+    - No n8n de hoje, `export:credentials` e `export:workflow`, com `--all --backup` e **sem `--decrypted`**: as
+      credenciais saem criptografadas e nunca são abertas fora do servidor.
+    - O volume de hoje entra só para leitura no n8n novo.
+    - No n8n novo, `import:credentials` e depois `import:workflow`.
+  - **A chave e a versão:** o n8n novo usa a mesma `N8N_ENCRYPTION_KEY` (do Bitwarden, posta no editor do Compose, com
+    cada `$` escrito `$$`) e a versão fixa 2.40.5, a mesma de hoje. Nunca `latest`.
+  - **O que o Jean refaz no n8n novo:** a conta e os dois fatores, a chave da API (o segredo `N8N_API_KEY`), o MCP da
+    instância e o conector do Claude. A linha de comando não os carrega.
+  - **O fuso:** o n8n novo fica com o de hoje, `Europe/Berlin`. Com `America/Sao_Paulo`, o 23 passaria de 0h a 4h e o
+    31 de 4h10 a 8h10 (hora de Brasília), calados. A troca fica para depois da Fase 4, num PR próprio, com a decisão do
+    Jean.
+  - **O calendário anda um dia:** o ensaio 2 e a janela da trilha 2 em 04/12/2026 (às 21h e das 22h à meia-noite), a
+    trilha 3 em 05/12/2026 e o fim em 06/12/2026.
+- **Por quê:**
+  - é o caminho que o próprio n8n documenta para trocar de banco;
+  - as credenciais não saem abertas;
+  - nenhum horário muda calado;
+  - mudar o roteiro, revisar e ensaiar não cabia até a meia-noite de 03/12.
+- **Substitui:** as datas da DEC-244 (o ritmo fica) e, no plano, a cópia do banco `n8n` e o fuso de Brasília da 5.2.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** o achado do ensaio 2 e a resposta do Jean de 03/12/2026, às 21h25.
+- **Mapa:** —
+
+### DEC-250
+**Os domínios antigos e o DNS saem no dia do fim**
+- **Data:** 03/12/2026.
+- **Decisão** (o Jean, 03/12/2026, 15h45; muda a 7.3 e a 10.2 do plano `planos/2026-12-01-fase4.md`): o `app.rxsync.com.br`
+  (Chatwoot), o `api.rxsync.com.br` (Evolution) e os registros `app`, `api` e, se existir, `n8n` do `rxsync.com.br` saem no
+  dia do fim, depois da 7.2 e antes do Merge do PR 7, **sem o registro de acessos do Traefik** (ele continua desligado):
+  1. o Jean tira os dois domínios no Dokploy;
+  2. confere a clínica da Dra. Regina (o teste da 6.5);
+  3. apaga os registros na HostGator.
+
+  Se algo quebrar, o Jean recoloca o domínio (e, se já tiver apagado, recria o registro), e o orquestrador procura quem
+  ainda chamava o endereço antigo.
+- **Por quê:** nada do RXSync chama mais esses endereços (3.4 do plano), e a volta é simples (recolocar). Deixar sem data
+  manteria dois endereços para o mesmo serviço sem prazo.
+- **Substitui:** o "sem data, fora do fim" dos domínios e do DNS, da DEC-244.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** combinado do Jean com o orquestrador de 03/12/2026, às 15h45.
 - **Mapa:** —
