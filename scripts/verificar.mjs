@@ -28,7 +28,7 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     if (p) erro(`${f}: o nó "${n.name}" confere o plano pelo nome (${p}); use os recursos da rx_recursos (sql/029, DEC-063)`);
   }
   // n8n.rxsync.com.br é de um n8n antigo do Jean (DEC-052): nenhum workflow pode chamar esse servidor.
-  for (const t of textos) if (/n8n\.rxsync\.com\.br/i.test(t)) { erro(`${f}: aponta para n8n.rxsync.com.br, o n8n antigo (DEC-052); use https://rxsync-n8n-e38038-187-127-49-110.sslip.io`); break; }
+  for (const t of textos) if (/n8n\.rxsync\.com\.br/i.test(t)) { erro(`${f}: aponta para n8n.rxsync.com.br, o n8n antigo (DEC-052); use https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io`); break; }
   // require no nó Code (DEC-108, DEC-228): o n8n só libera o módulo 'crypto' (NODE_FUNCTION_ALLOW_BUILTIN=crypto no
   // serviço do n8n), e só o "Conferir origem" do 00 o usa, com o Web Crypto de reserva. Nenhum outro nó usa require.
   for (const n of w.nodes) {
@@ -612,7 +612,7 @@ for (const { f, w } of lidos) for (const nome of nomesChamados(w)) {
   for (const { w } of lidos) for (const n of w.nodes) if (/\.webhook$/.test(n.type) && !n.disabled && n.parameters?.path) servidos.set(n.parameters.path, w);
   for (const { f, w } of lidos) {
     if (w.active !== true) continue;
-    for (const n of w.nodes.filter(n => !n.disabled)) for (const m of JSON.stringify(n.parameters || {}).matchAll(/rxsync-n8n-e38038-187-127-49-110\.sslip\.io\/webhook\/([a-z0-9-]+)/g)) {
+    for (const n of w.nodes.filter(n => !n.disabled)) for (const m of JSON.stringify(n.parameters || {}).matchAll(/rxsync-n8nwithpostgres-a30144-187-127-49-110\.sslip\.io\/webhook\/([a-z0-9-]+)/g)) {
       const dono = servidos.get(m[1]);
       if (!dono) erro(`${f}: o nó "${n.name}" chama /webhook/${m[1]}, que nenhum workflow serve`);
       else if (dono.active !== true) erro(`${f}: o nó "${n.name}" chama /webhook/${m[1]}, servido pelo "${dono.name}", que está desligado`);
@@ -932,6 +932,10 @@ for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}
     const t = fs.readFileSync(f, 'utf8');
     const m = t.match(/PREENCHER-[A-Z]+-[A-Z]+/);
     if (m) erro(`${f}: falta o endereço novo ou a credencial nova (${m[0]}); rode node scripts/fase4_enderecos.mjs com o que o Jean mandou (Fase 4, DEC-233)`);
+    // O n8n mudou de endereço na Fase 4 (PR 5, plano 3.4), trocado em tudo, sem redirecionar: o endereço antigo só fica
+    // nos arquivos históricos (decisões, auditorias, planos e o sql/031, já aplicado).
+    if (/^docs\/(decisoes\.md|auditorias\/|planos\/)/.test(f) || f === 'sql/031_prospeccao_base.sql') continue;
+    if (/rxsync-n8n-e38038-187-127-49-110/.test(t)) erro(`${f}: cita o endereço antigo do n8n (rxsync-n8n-e38038-…); use https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io (Fase 4, plano 3.4)`);
   }
 }
 console.log(erros ? `${erros} problema(s).` : `Tudo certo (${nomes.size} workflows).`);

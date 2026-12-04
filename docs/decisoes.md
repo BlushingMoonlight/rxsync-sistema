@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-244**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-251**; a DEC-247 e a DEC-248 são dos PRs da fila, #323 e #324, e a DEC-250 vem no PR 7),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -281,6 +281,8 @@ correspondente.
 | [DEC-241](#dec-241) | O card do CFM no site sem "Pronta para", conferido com a resolução | vigente | — |
 | [DEC-242](#dec-242) | A Fase 4 anda de dia: cada passo que só tira o Chatwoot ou a Evolution do ar pelo "Deploy" (1 a 2 minutos) acontece assim que estiver pronto; as janelas maiores seguem à noite (DEC-233); o calendário da seção 10.2 do plano refeito | vigente | — |
 | [DEC-243](#dec-243) | O código do WhatsApp que não vem no Reconectar: o 23 responde "gerando" (nunca um código vazio), o painel espera uns 45 segundos, avisa a RXSync (`qr_nao_veio`, `sql/116`) e diz à clínica o que fazer; a Evolution passa à v2.3.8 pelo Jean (o roteiro na descrição do PR) | vigente | — |
+| [DEC-244](#dec-244) | O ritmo rápido da Fase 4: o ensaio 2 e a janela da trilha 2 na mesma noite (03/12), a trilha 3 no dia seguinte (04/12) e, sem dias de olho, o fim com a cópia completa testada em 05/12; os domínios antigos e o DNS, depois, sem data | vigente; as datas, substituídas pela DEC-249 | — |
+| [DEC-249](#dec-249) | O n8n de hoje usa SQLite: os workflows e as credenciais (criptografadas, com a mesma chave) passam pela linha de comando do n8n; o fuso fica `Europe/Berlin`; o ensaio 2 e a janela em 04/12, a trilha 3 em 05/12 e o fim em 06/12 | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -6024,7 +6026,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Descartado:** o Chatwoot e a Evolution cada um no seu Postgres, ou no Postgres do modelo, ou no dedicado de hoje
   (opções A a C da Q-F4-2); manter o endereço do n8n; o painel do Dokploy no endereço automático; trazer a Tudech, a
   clínica de teste de hoje ou o histórico de Métricas; avisar a Dra. Regina.
-- **Situação:** vigente. Nada da Fase 4 foi executado ainda.
+- **Situação:** vigente; os "7 dias" de olho e o "uma semana depois" do DNS, substituídos pela DEC-244 (03/12/2026: sem dias de olho, o fim no dia seguinte à trilha 3).
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 01/12/2026; #305.
 - **Mapa:** — (o mapa muda nos PRs que executam o plano)
@@ -6272,3 +6274,63 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** relato do Jean de 02/12/2026; o painel e o workflow 23.
 - **Mapa:** [clientes](mapa/clientes.md), [painel-novo](mapa/painel-novo.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-244
+**O ritmo rápido da Fase 4**
+- **Data:** 03/12/2026.
+- **Decisão** (o Jean, 03/12/2026, 12h50; muda o calendário da seção 10.2 do plano `planos/2026-12-01-fase4.md`):
+  - **03/12/2026:** o ensaio 2 às 21h. Se ele sair **100% limpo** (o E3 com as 55 tabelas iguais, o E4 com 1 workflow ligado
+    e o C2 certo), a janela da trilha 2 é na **mesma noite, das 22h à meia-noite**; senão, numa noite seguinte;
+  - **04/12/2026:** a trilha 3 (o ensaio de dia e a janela à noite);
+  - **sem dias de olho** (o ajuste do Jean, 03/12/2026, 12h55; antes eram 7, e no primeiro texto desta decisão, 3);
+  - **05/12/2026, o dia seguinte à trilha 3: o fim**, nesta ordem: o snapshot da VPS do dia; uma cópia completa do
+    Postgres antigo, guardada fora dele; o teste de restauração (4.8) dessa cópia, que precisa passar; o Merge do PR 6;
+    e só então a 7.2, com o ok do Jean: saem o Postgres antigo, o Adminer, as credenciais, o papel, os bancos e
+    a rede temporários;
+  - na 7.2 sai também o n8n de hoje (`rxsync-n8n-e38038-…`, parado desde a janela), com o próprio serviço; por último, o Merge do PR 7. O roteiro do dia está na
+    descrição do PR 7;
+  - **os domínios antigos (o `app.rxsync.com.br` no Chatwoot e o `api.rxsync.com.br` na Evolution) e o DNS (7.3) ficam
+    para depois, sem data, fora do fim** (o ajuste do Jean, 03/12/2026, 13h20): o registro de acessos do Traefik, que
+    mostraria que ninguém os chama mais, **não é ligado** (o Traefik é de todos os projetos da VPS).
+- **Por quê:** o ensaio 1 e a montagem saíram sem diferença, e cada dia com dois servidores (o n8n antigo e o novo, o
+  Postgres de hoje e o do modelo) é um dia a mais de risco e de custo de atenção. O ensaio 2 continua sendo a trava: a
+  janela só acontece com ele limpo; no fim, a trava é a cópia completa testada antes de apagar.
+- **Substitui:** os "7 dias" de olho e o "uma semana depois" do DNS, da DEC-233 (o resto da DEC-233 fica).
+- **A cópia completa:** a Q-F4-18 foi respondida pelo Jean em 03/12/2026, às 13h20 (apagada logo depois do teste); vira decisão própria no PR da trilha 3 (#321).
+- **Situação:** vigente; as datas, substituídas pela DEC-249 (o ensaio 2 e a janela em 04/12, a trilha 3 em 05/12 e o fim
+  em 06/12; o ritmo fica o mesmo).
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 03/12/2026, às 12h50, com os ajustes das 12h55 e das 13h20.
+- **Mapa:** —
+
+### DEC-249
+**O n8n de hoje passa pela linha de comando, no mesmo fuso, um dia depois**
+- **Data:** 03/12/2026.
+- **O achado** (o P3 do ensaio 2, 03/12/2026, 21h): o n8n de hoje não usa o Postgres. Ele guarda tudo num SQLite, no
+  volume `n8n_data_2`, e a chave de criptografia fica no arquivo `config` do mesmo volume. Sem `DB_POSTGRESDB_*`, a cópia
+  do banco do n8n por `pg_dump` não serve. O ensaio parou ali, com o snapshot feito e sem parar a clínica.
+- **Decisão** (o Jean, 03/12/2026, 21h25; muda as seções 4.1, 5, 6.3, 7.2 e 10.2 do plano `planos/2026-12-01-fase4.md`):
+  - **A passagem:** os workflows e as credenciais passam pela linha de comando oficial do n8n.
+    - No n8n de hoje, `export:credentials` e `export:workflow`, com `--all --backup` e **sem `--decrypted`**: as
+      credenciais saem criptografadas e nunca são abertas fora do servidor.
+    - O volume de hoje entra só para leitura no n8n novo.
+    - No n8n novo, `import:credentials` e depois `import:workflow`.
+  - **A chave e a versão:** o n8n novo usa a mesma `N8N_ENCRYPTION_KEY` (do Bitwarden, posta no editor do Compose, com
+    cada `$` escrito `$$`) e a versão fixa 2.40.5, a mesma de hoje. Nunca `latest`.
+  - **O que o Jean refaz no n8n novo:** a conta e os dois fatores, a chave da API (o segredo `N8N_API_KEY`), o MCP da
+    instância e o conector do Claude. A linha de comando não os carrega.
+  - **O fuso:** o n8n novo fica com o de hoje, `Europe/Berlin`. Com `America/Sao_Paulo`, o 23 passaria de 0h a 4h e o
+    31 de 4h10 a 8h10 (hora de Brasília), calados. A troca fica para depois da Fase 4, num PR próprio, com a decisão do
+    Jean.
+  - **O calendário anda um dia:** o ensaio 2 e a janela da trilha 2 em 04/12/2026 (às 21h e das 22h à meia-noite), a
+    trilha 3 em 05/12/2026 e o fim em 06/12/2026.
+- **Por quê:**
+  - é o caminho que o próprio n8n documenta para trocar de banco;
+  - as credenciais não saem abertas;
+  - nenhum horário muda calado;
+  - mudar o roteiro, revisar e ensaiar não cabia até a meia-noite de 03/12.
+- **Substitui:** as datas da DEC-244 (o ritmo fica) e, no plano, a cópia do banco `n8n` e o fuso de Brasília da 5.2.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** o achado do ensaio 2 e a resposta do Jean de 03/12/2026, às 21h25.
+- **Mapa:** —

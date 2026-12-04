@@ -8,7 +8,7 @@ O Enterprise **nunca** acessa o banco da RXSync: tudo passa por aqui. Workflow *
 ## Endereço e formato
 
 ```
-POST https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/api
+POST https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/api
 Authorization: Bearer rx_<64 letras e números>
 Content-Type: application/json
 
@@ -192,7 +192,7 @@ SELECT evento, origem, status, tentativas, ultimo_status, ultimo_erro, criado_em
 - O endereço e o segredo **nunca** aparecem no painel nem nesta API.
 - A fila é apagada **30 dias** depois do evento (workflow 03).
 - **Receptor de teste** (só para a clínica interna, RX-TESTE-INTERNA):
-  `SELECT rx_aviso_destino_definir('RX-TESTE-INTERNA', 'https://rxsync-n8n-e38038-187-127-49-110.sslip.io/webhook/avisos-teste');`
+  `SELECT rx_aviso_destino_definir('RX-TESTE-INTERNA', 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/avisos-teste');`
   Ele confere a assinatura e guarda o que chegou em `avisos_teste_recebidos` (`assinatura_ok`), apagado em 7 dias.
 - **À prova de falha:** o gatilho da agenda nunca impede gravar uma consulta. Se o registro do aviso falhar, a consulta é
   gravada e o erro fica só no log do banco.
