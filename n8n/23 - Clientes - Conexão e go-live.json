@@ -1982,11 +1982,11 @@
         }
       },
       "retryOnFail": true,
-      "maxTries": 3,
+      "maxTries": 2,
       "waitBetweenTries": 3000,
       "alwaysOutputData": true,
-      "onError": "continueRegularOutput",
-      "notes": "DEC-251: no estado connecting, o /instance/connect só devolve o código guardado (às vezes nenhum, para sempre). A saída (logout) desfaz a sessão travada, e o código novo vem em seguida. Se a Evolution recusar 3 vezes, segue: o painel espera e, sem código, avisa o Jean (qr_nao_veio).",
+      "onError": "continueErrorOutput",
+      "notes": "DEC-251: no estado connecting, o /instance/connect só devolve o código guardado (às vezes nenhum, para sempre). A saída (logout) desfaz a sessão travada, e o código novo vem em seguida. Se a Evolution recusar (a Baileys não sai com a conexão fechada), a saída de erro religa, espera e tenta de novo.",
       "id": "00493b49-b8e4-485c-b7af-02b1d0116668"
     },
     {
@@ -2118,6 +2118,77 @@
         "jsCode": "// DEC-252: junta a cada aviso o motivo da última desconexão que a Evolution guardou (o código da Baileys), pelo nome da\n// instância. Sem resposta, o aviso segue sem o motivo.\nconst avisos = $('Separar avisos (conexão)').all().map(i => i.json);\nconst lidas = $input.all().map(i => i.json).filter(r => r && r.name);\nconst nomes = { 401: 'o WhatsApp desfez o aparelho conectado (loggedOut): só volta lendo o código', 403: 'o WhatsApp recusou o número (forbidden)',\n  402: 'o WhatsApp recusou a conexão (402)', 406: 'o WhatsApp recusou a conexão (406)', 440: 'a mesma sessão foi aberta em outro lugar (connectionReplaced)',\n  500: 'a sessão guardada ficou inválida (badSession)', 515: 'o WhatsApp pediu para reiniciar (restartRequired)', 408: 'a conexão caiu por tempo (408)', 428: 'a conexão foi fechada (428)' };\nreturn avisos.map(a => {\n  const r = lidas.find(x => x.name === a.instancia) || {};\n  const cod = r.disconnectionReasonCode;\n  const quando = r.disconnectionAt ? new Date(r.disconnectionAt).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '';\n  const motivo = cod ? 'Última desconexão guardada pela Evolution: ' + cod + ' (' + (nomes[cod] || 'código da Baileys') + ')' + (quando ? ', em ' + quando : '') + '.' : '';\n  return { json: { ...a, motivo } };\n});"
       },
       "id": "3e64688b-0dde-4b4a-860c-225f34084ced"
+    },
+    {
+      "name": "Religar para desfazer",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -2352,
+        176
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io/instance/restart/{{ $('Achar cliente').first().json.instancia }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "notes": "DEC-251: a saída falhou com a conexão fechada; o \"Restart\" abre a conexão de novo (pela sessão guardada) para a saída funcionar.",
+      "id": "4ce12061-7529-493e-84ad-c4dfe87c5db3"
+    },
+    {
+      "name": "Esperar a conexão abrir",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -2240,
+        176
+      ],
+      "parameters": {
+        "amount": 5,
+        "unit": "seconds"
+      },
+      "webhookId": "6dedc6ab-88e6-4062-955a-46f68d85a2a0",
+      "id": "6da01614-5656-4769-91f8-5a4b83b2bc04"
+    },
+    {
+      "name": "Desfazer de novo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -2128,
+        176
+      ],
+      "parameters": {
+        "method": "DELETE",
+        "url": "=https://rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io/instance/logout/{{ $('Achar cliente').first().json.instancia }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "notes": "DEC-251: a segunda tentativa de desfazer a sessão travada. Se falhar de novo, segue: o painel espera e, sem código, avisa o Jean (qr_nao_veio).",
+      "id": "204b7b69-f3a7-42b0-9057-e358c208cab2"
     }
   ],
   "connections": {
@@ -2966,6 +3037,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Religar para desfazer",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -3007,6 +3085,39 @@
         [
           {
             "node": "Notificar (conexão)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Religar para desfazer": {
+      "main": [
+        [
+          {
+            "node": "Esperar a conexão abrir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar a conexão abrir": {
+      "main": [
+        [
+          {
+            "node": "Desfazer de novo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Desfazer de novo": {
+      "main": [
+        [
+          {
+            "node": "Pegar QR",
             "type": "main",
             "index": 0
           }

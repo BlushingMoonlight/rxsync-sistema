@@ -167,7 +167,7 @@ flowchart TD
   B[A tela do WhatsApp da clínica] -->|toque em Reconectar ou trocar o número| R
   T --> R[O 23 pergunta o estado]
   R -->|open| OK[Já está conectado: a faixa some]
-  R -->|connecting| LO[O 23 desfaz a sessão travada: o logout, até 3 tentativas]
+  R -->|connecting| LO[O 23 desfaz a sessão travada: o logout; se recusar, religa, espera 5 s e tenta de novo]
   R -->|close ou sem instância| Q
   LO --> Q{O painel está no celular da clínica?}
   Q -->|não| QR[O código QR na tela]

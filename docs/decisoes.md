@@ -6347,10 +6347,11 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Decisão** (o Jean, 04/12/2026, 15h05, a Q-WA-1, a Q-WA-3 e a Q-WA-4 do plano):
   - o botão "Reconectar ou trocar o número" mostra o código **direto**, sem tentar religar antes (o Jean prefere assim,
     para não ter erro), e fica com o nome;
-  - com a conexão em `connecting`, o 23 **desfaz a sessão travada** (o logout da Evolution, `DELETE /instance/logout`, até
-    3 tentativas) antes de pedir o código. Só no toque do dono (a ação `qr`), nunca no `status` que o painel pergunta a
-    cada 4 segundos, que apagaria o código na tela. Se a Evolution recusar as 3 vezes, o 23 segue: o painel espera e, sem
-    código, avisa o Jean (o `qr_nao_veio` da DEC-243);
+  - com a conexão em `connecting`, o 23 **desfaz a sessão travada** (o logout da Evolution, `DELETE /instance/logout`)
+    antes de pedir o código. Só no toque do dono (a ação `qr`), nunca no `status` que o painel pergunta a cada 4
+    segundos, que apagaria o código na tela. Se a Evolution recusar a saída (a Baileys não sai com a conexão fechada), o
+    23 religa (o "Restart"), espera 5 segundos e tenta a saída de novo; se falhar outra vez, segue: o painel espera e,
+    sem código, avisa o Jean (o `qr_nao_veio` da DEC-243);
   - com o painel aberto no **celular da clínica** (a tela estreita), o painel pede o **código de números**: o 23 manda o
     número da clínica (o `numero_whatsapp` do cadastro, só com dígitos e o 55) ao `/instance/connect`, e a tela mostra os
     8 caracteres para digitar em Aparelhos conectados, "Conectar com número de telefone". Vale só para o número do

@@ -37,6 +37,7 @@
   ],
   "_nao_espera": [
     "\"ok\":false",
-    "?number="
+    "?number=",
+    "Religar para desfazer"
   ]
 }
