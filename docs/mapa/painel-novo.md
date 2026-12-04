@@ -169,7 +169,7 @@ Os caminhos antigos que o servidor citava e o que ficou (PR da #219):
 
 | Caminho antigo | Quem citava | Agora |
 | --- | --- | --- |
-| Conta › WhatsApp (› Reconectar) | 23, `sql/040`, `042` | Conta › WhatsApp da clínica, botão "Reconectar ou trocar o número" (23 e `sql/079`); sem o código em uns 45 segundos, a tela diz que a RXSync foi avisada (o 23, `qr_nao_veio`, `sql/116`, DEC-243) |
+| Conta › WhatsApp (› Reconectar) | 23, `sql/040`, `042` | Conta › WhatsApp da clínica, botão "Reconectar ou trocar o número" (23 e `sql/079`); sem o código em uns 45 segundos, a tela diz que a RXSync foi avisada (o 23, `qr_nao_veio`, `sql/116`, DEC-243). O código vem direto, também com a conexão travada (o 23 desfaz a sessão antes); no celular da clínica (tela estreita), o código de números, com "Mostrar o código QR" para trocar (DEC-251) |
 | Agenda › Ajustes da agenda › Pagamento | 32, `sql/044` | Agenda › Ajustes da agenda › Receber dos pacientes (32 e `sql/079`) |
 | Agenda › Integração | 12 | Agenda › Ajustes da agenda › Integração e planilhas › Reservio (12) |
 | Central › Marketing (› Leads) e Central › Números de WhatsApp | `sql/031`, `032`, `058` | saíram com a prospecção (DEC-224) |
@@ -516,7 +516,7 @@ travar recurso de outro plano e 21 janelinhas de confirmação do navegador).
 | Sessão vencida (`entrar: true`) | a entrada abre por cima, sem recarregar e sem perder o texto (só na memória) | o pedido refaz depois de entrar | — | precisa de teste novo (entrega 2) |
 | Pausada | faixa; tudo continua editável | Testar avisa que está pausada | normal | `painel_pausa_acessos.mjs` |
 | Atendendo só no teste | faixa "Não está atendendo no WhatsApp · Voltar" (desde o PR E de 27/10/2026, S1, aparece já ao abrir: `conta.atendendo_teste` do 24) | normal | normal | — |
-| WhatsApp desconectado | faixa "WhatsApp desconectado: a assistente não está respondendo. · Reconectar" no alto de todas as telas (DEC-223, `conta.whatsapp_desconectado`); some quando a conexão volta | normal | normal | `painel_whatsapp_pix.mjs` |
+| WhatsApp desconectado | faixa "WhatsApp desconectado: a assistente não está respondendo. · Reconectar" no alto de todas as telas (DEC-223, `conta.whatsapp_desconectado`); o "Reconectar" abre a tela do WhatsApp da clínica já pedindo o código (1 toque, DEC-251); some quando a conexão volta | normal | normal | `painel_whatsapp_pix.mjs` |
 | Link de antes, com `?t=` (DEC-212, DEC-213) | o painel não abre: a entrada normal, sem aviso; o `?t=` não é lido | idem | normal | `painel_entrada.mjs` |
 | Termos atualizados | faixa com "Li e aceito" | normal | normal | — |
 | Teste grátis, falta conectar, suspensa | cartão de estado em Hoje com a ação certa | normal | normal | — |

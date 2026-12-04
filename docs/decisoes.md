@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-251**; a DEC-247 e a DEC-248 são dos PRs da fila, #323 e #324, e a DEC-250 vem no PR 7),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-253**; a DEC-247 e a DEC-248 são dos PRs da fila, #323 e #324, e a DEC-250 vem no PR 7),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -280,9 +280,11 @@ correspondente.
 | [DEC-240](#dec-240) | Redesenho: corpo do site em 18 px (`--t-corpo-site`), a tela Hoje como prova, WCAG 2.2 AA só depois dos testes, depoimento sem número, animação que para; sumário do contrato e arrependimento viram tarefas jurídicas do Jean | vigente | — |
 | [DEC-241](#dec-241) | O card do CFM no site sem "Pronta para", conferido com a resolução | vigente | — |
 | [DEC-242](#dec-242) | A Fase 4 anda de dia: cada passo que só tira o Chatwoot ou a Evolution do ar pelo "Deploy" (1 a 2 minutos) acontece assim que estiver pronto; as janelas maiores seguem à noite (DEC-233); o calendário da seção 10.2 do plano refeito | vigente | — |
-| [DEC-243](#dec-243) | O código do WhatsApp que não vem no Reconectar: o 23 responde "gerando" (nunca um código vazio), o painel espera uns 45 segundos, avisa a RXSync (`qr_nao_veio`, `sql/116`) e diz à clínica o que fazer; a Evolution passa à v2.3.8 pelo Jean (o roteiro na descrição do PR) | vigente | — |
+| [DEC-243](#dec-243) | O código do WhatsApp que não vem no Reconectar: o 23 responde "gerando" (nunca um código vazio), o painel espera uns 45 segundos, avisa a RXSync (`qr_nao_veio`, `sql/116`) e diz à clínica o que fazer; a Evolution passa à v2.3.8 pelo Jean (o roteiro na descrição do PR) | vigente; o "Descartado" (o Restart e o Logout), substituído pelas DEC-251 e DEC-252 | — |
 | [DEC-244](#dec-244) | O ritmo rápido da Fase 4: o ensaio 2 e a janela da trilha 2 na mesma noite (03/12), a trilha 3 no dia seguinte (04/12) e, sem dias de olho, o fim com a cópia completa testada em 05/12; os domínios antigos e o DNS, depois, sem data | vigente; as datas, substituídas pela DEC-249 | — |
 | [DEC-249](#dec-249) | O n8n de hoje usa SQLite: os workflows e as credenciais (criptografadas, com a mesma chave) passam pela linha de comando do n8n; o fuso fica `Europe/Berlin`; o ensaio 2 e a janela em 04/12, a trilha 3 em 05/12 e o fim em 06/12 | vigente | — |
+| [DEC-251](#dec-251) | O "Reconectar ou trocar o número" mostra o código direto, sem religar antes: com a conexão travada (`connecting`), o 23 desfaz a sessão (o logout da Evolution) antes de pedir o código; no celular da clínica, o código de números; o "Reconectar" da faixa já começa | vigente | — |
+| [DEC-252](#dec-252) | A vigia religa sozinha a conexão travada (`connecting`), uma vez por queda (o "Restart" da Evolution), e nunca desconecta ninguém; o alerta da queda traz o motivo guardado pela Evolution | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -6270,7 +6272,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     fora: pede a ativação num servidor de licença.
 - **Descartado:** o 23 fazer sozinho o "Restart" ou o "Logout" da instância quando o código não vem (mexe na sessão da
   clínica sem ninguém olhando; fica com o Jean, depois do alerta); trocar a Baileys por uma cópia de terceiros.
-- **Situação:** vigente.
+- **Situação:** vigente; o "Descartado" (o 23 fazer o "Restart" ou o "Logout"), substituído pela DEC-251 (o logout no toque do dono) e pela DEC-252 (o "Restart" pela vigia).
 - **Código antigo:** —
 - **Origem:** relato do Jean de 02/12/2026; o painel e o workflow 23.
 - **Mapa:** [clientes](mapa/clientes.md), [painel-novo](mapa/painel-novo.md), [funcionalidades](mapa/funcionalidades.md)
@@ -6334,3 +6336,54 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** o achado do ensaio 2 e a resposta do Jean de 03/12/2026, às 21h25.
 - **Mapa:** —
+
+### DEC-251
+**O "Reconectar ou trocar o número" mostra o código direto**
+- **Data:** 04/12/2026.
+- **O que aconteceu:** o WhatsApp da Dra. Regina (CLI-904) cai, e o "Reconectar" sempre pede o código de novo (o
+  diagnóstico no plano `planos/2026-12-04-whatsapp-que-cai.md`, #327). Na Evolution v2.3.7 e v2.3.8, com a conexão travada
+  em `connecting`, o `/instance/connect` só devolve o código guardado e nunca gera outro: às vezes nenhum, para sempre
+  (o `{"count": 0}` da DEC-243).
+- **Decisão** (o Jean, 04/12/2026, 15h05, a Q-WA-1, a Q-WA-3 e a Q-WA-4 do plano):
+  - o botão "Reconectar ou trocar o número" mostra o código **direto**, sem tentar religar antes (o Jean prefere assim,
+    para não ter erro), e fica com o nome;
+  - com a conexão em `connecting`, o 23 **desfaz a sessão travada** (o logout da Evolution, `DELETE /instance/logout`, até
+    3 tentativas) antes de pedir o código. Só no toque do dono (a ação `qr`), nunca no `status` que o painel pergunta a
+    cada 4 segundos, que apagaria o código na tela. Se a Evolution recusar as 3 vezes, o 23 segue: o painel espera e, sem
+    código, avisa o Jean (o `qr_nao_veio` da DEC-243);
+  - com o painel aberto no **celular da clínica** (a tela estreita), o painel pede o **código de números**: o 23 manda o
+    número da clínica (o `numero_whatsapp` do cadastro, só com dígitos e o 55) ao `/instance/connect`, e a tela mostra os
+    8 caracteres para digitar em Aparelhos conectados, "Conectar com número de telefone". Vale só para o número do
+    cadastro: sem ele, ou para trocar de número, o QR em outro aparelho;
+  - o "Reconectar" da faixa "WhatsApp desconectado" já começa a reconectar (1 toque), em vez de só abrir a tela.
+- **Por quê:** o QR é o único caminho quando o WhatsApp desfez o aparelho (`close`) e, com a sessão travada, religar
+  pode não voltar; o código direto é previsível para a clínica. O código de números resolve a dona que só tem o celular
+  da clínica, que não lê o QR da própria tela.
+- **Substitui:** o "Descartado" da DEC-243, na parte do "Logout" (agora só no toque do dono).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** relato da Dra. Regina de 04/12/2026; o plano do #327; o workflow 23 e o painel (`painel/fonte/11_conta.js` e
+  `03_casca.js` do `rxsync`).
+- **Mapa:** [clientes](mapa/clientes.md), [painel-novo](mapa/painel-novo.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-252
+**A vigia religa a conexão travada e diz o motivo da queda**
+- **Data:** 04/12/2026.
+- **Decisão** (o Jean, 04/12/2026, 15h05, a Q-WA-2 do plano `planos/2026-12-04-whatsapp-que-cai.md`):
+  - na queda confirmada (2 checagens seguidas fora, 20 minutos) com a conexão em `connecting`, a vigia do 23 faz o
+    **"Restart"** da instância na Evolution (`POST /instance/restart`): a Evolution fecha a conexão e abre de novo pela
+    sessão guardada, sem desfazer o aparelho. **Uma vez por queda** (a marca `religou` na `estado_workflows`, zerada quando
+    volta), com o alerta "🔁 A vigia religou o WhatsApp travado" ao Jean. Cobre o caso da queda de 28/11/2026, em
+    `connecting` por 3 dias (DEC-223);
+  - a vigia **nunca desconecta** ninguém: o logout é só do toque do dono (DEC-251). Com `close`, não religa (sem sessão,
+    religar não adianta);
+  - o alerta "📵 WhatsApp DESCONECTADO" traz o **motivo** da última desconexão que a Evolution guardou
+    (`/instance/fetchInstances`, só leitura: o código da Baileys, como `401`, o WhatsApp desfez o aparelho, e a data). É o
+    que separa as hipóteses do plano (H1 a H4) sem abrir os registros da Evolution.
+- **Por quê:** o "Restart" não mexe na sessão da clínica; o que a DEC-243 temia ("sem ninguém olhando") era desfazer a
+  sessão, e isso continua proibido para a vigia. O motivo no alerta encurta o diagnóstico da próxima queda.
+- **Substitui:** o "Descartado" da DEC-243, na parte do "Restart" sozinho.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** o plano do #327; o workflow 23.
+- **Mapa:** [clientes](mapa/clientes.md), [funcionalidades](mapa/funcionalidades.md)

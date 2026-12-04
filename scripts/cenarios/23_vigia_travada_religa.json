@@ -1,0 +1,41 @@
+{
+  "_sobre": "Workflow 23 (DEC-252): a vigia confirma a queda com a conexão travada (connecting). Esperado: o \"Restart\" da Evolution (religar pela sessão guardada), o alerta ao Jean de que a vigia religou e a marca religou gravada (uma vez por queda); nenhum logout. (antes: psql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_conexao', 'pag-ess', jsonb_build_object('falhas', 1, 'avisado', false, 'desde', '28/11/2026, 10:00:00'))\")",
+  "inicio": "Mudou a conexão?",
+  "itens": [
+    {
+      "instance": {
+        "state": "connecting"
+      }
+    }
+  ],
+  "fixos": {
+    "Quem vigiar": [
+      {
+        "cliente_id": "pag-ess",
+        "nome": "Clínica Pagamento Essencial",
+        "instancia": "pag-ess",
+        "numero": "5548999990000",
+        "email": "ess@clinica.test",
+        "alerta": "",
+        "representante": "Dra. Ana",
+        "_conexao": {
+          "falhas": 1,
+          "avisado": false,
+          "desde": "28/11/2026, 10:00:00"
+        }
+      }
+    ]
+  },
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Religar a conexão travada",
+    "POST https://rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io/instance/restart/pag-ess",
+    "Notificar (religou)",
+    "A vigia religou o WhatsApp travado",
+    "[{\"religou\":\"true\"}]"
+  ],
+  "_nao_espera": [
+    "instance/logout"
+  ],
+  "_depois_sql": "SELECT valor->>'religou' AS religou FROM estado_workflows WHERE workflow = '23_conexao' AND chave = 'pag-ess'"
+}

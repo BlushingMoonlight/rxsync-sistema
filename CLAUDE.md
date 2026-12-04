@@ -86,4 +86,9 @@ modelo de PR). DEC-192.
 - Fase 4 (ADR 0011 e 0012; DEC-233): o plano está em `docs/planos/2026-12-01-fase4.md`, fechado com as respostas do Jean (o n8n no modelo "n8n with Postgres" num endereço automático novo, trocado em tudo; o banco `rxsync` montado do zero só com o necessário, sem a Tudech; o Chatwoot e a Evolution num Postgres dedicado novo; os endereços automáticos no lugar de `app.` e `api.`; o Postgres dedicado de hoje e o Adminer no fim, com o ok do Jean e o snapshot do dia). Nada foi executado; o primeiro passo é o do Jean (a chave do n8n no Bitwarden), e o calendário está na seção 10 do plano.
 - Fila do Claude: a etapa 6 do plano (#94), a 7, o levantamento da #265, os rótulos do mapa; a #223 depois da #220.
 - Tarefas do Jean (#167): a parte P da #168 (#220), os passos 1 a 5 do Asaas (#66), ligar a `termos_v10` e mandar um e-mail só de 30 dias (os Termos v9 e v10 e a Política v27; a `termos_v9` não precisa ser ligada, DEC-237), os testes da #168 e a lista da camada 6.
+- DEC-251 e DEC-252 (o WhatsApp da Dra. Regina que cai, plano `docs/planos/2026-12-04-whatsapp-que-cai.md`): o
+  "Reconectar ou trocar o número" mostra o código direto (com a conexão travada, o 23 desfaz a sessão antes; no celular da
+  clínica, o código de números; o "Reconectar" da faixa já começa); a vigia religa a conexão travada uma vez por queda,
+  nunca desconecta, e o alerta da queda traz o motivo guardado pela Evolution. Entraram em 04/12/2026, logo depois da
+  janela da trilha 2, antes do resto da Fase 4.
 - A fonte de verdade é a #89 (índice) e a #167 (tarefas do Jean); se este trecho divergir delas, valem elas.
