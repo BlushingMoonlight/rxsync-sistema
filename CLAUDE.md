@@ -62,7 +62,7 @@ modelo de PR). DEC-192.
 - Antes de abrir o PR: `node scripts/verificar.mjs`.
 - O site fica em `BlushingMoonlight/rxsync` (GitHub Pages).
 
-## Onde paramos (em 03/12/2026)
+## Onde paramos (em 06/12/2026)
 
 - DEC-205 e DEC-206: excluir, congelar, renovar e reativar a clínica pela fila do Asaas.
 - DEC-207 a DEC-209: os lugares das assistentes são gerados; caminhos conferidos; o assistente de gestão muda ajuste só por proposta confirmada.
