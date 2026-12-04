@@ -3798,7 +3798,7 @@
     "timeSavedMode": "fixed",
     "errorWorkflow": "lOXNywTs0XXrWmuu",
     "callerPolicy": "workflowsFromAList",
-    "availableInMCP": false,
+    "availableInMCP": true,
     "saveDataSuccessExecution": "none",
     "callerIds": "nzHXgz3qLs7oKgV4"
   }

@@ -670,6 +670,7 @@
   "settings": {
     "errorWorkflow": "lOXNywTs0XXrWmuu",
     "executionOrder": "v1",
-    "saveDataSuccessExecution": "none"
+    "saveDataSuccessExecution": "none",
+    "availableInMCP": true
   }
 }
