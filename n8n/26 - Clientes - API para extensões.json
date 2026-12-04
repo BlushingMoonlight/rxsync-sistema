@@ -588,6 +588,7 @@
     "saveDataSuccessExecution": "none",
     "errorWorkflow": "lOXNywTs0XXrWmuu",
     "executionOrder": "v1",
-    "callerPolicy": "workflowsFromSameOwner"
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": true
   }
 }
