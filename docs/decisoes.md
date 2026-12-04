@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-254**; a DEC-246 vem no #321, a DEC-247 e a DEC-248 são dos PRs da fila, #323 e #324, a DEC-250 vem no PR 7, #322, e a DEC-251 e a DEC-252, no #328),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-256**; a DEC-254 vem no #330, a DEC-247 e a DEC-248 são dos PRs da fila, #323 e #324, a DEC-250 vem no PR 7, #322, e a DEC-251 e a DEC-252, no #328),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -270,7 +270,7 @@ correspondente.
 | [DEC-230](#dec-230) | E-mail recebido: o Jean lê no Resend (o `contato@`, canal da Política para os titulares, inclusive); o 41 continua só com o aviso; ele responde pelo próprio e-mail; nenhuma chave nova no Resend | vigente | — |
 | [DEC-231](#dec-231) | Design pelo caminho do ADR 0004 reescrito (pesquisa → protótipo em HTML → código, bloco v9); a ferramenta de design de terceiros sai de tudo, inclusive o ícone dela da cópia do Lucide do site | vigente | — |
 | [DEC-232](#dec-232) | O resumo da Action "Publicar" diz por qual método o 00 conferiu a prova do GitHub (crypto do Node, Web Crypto ou só o token) | vigente | — |
-| [DEC-233](#dec-233) | Fase 4: as respostas do Jean às Q-F4-1 a Q-F4-16 (a Tudech não vem, o Chatwoot e a Evolution num Postgres dedicado novo, o n8n num endereço novo trocado em tudo, a clínica de teste nova, Métricas do zero, janelas o quanto antes) | vigente | — |
+| [DEC-233](#dec-233) | Fase 4: as respostas do Jean às Q-F4-1 a Q-F4-16 (a Tudech não vem, o Chatwoot e a Evolution num Postgres dedicado novo, o n8n num endereço novo trocado em tudo, a clínica de teste nova, Métricas do zero, janelas o quanto antes) | vigente; o Postgres dedicado novo, substituído pela DEC-255 | — |
 | [DEC-234](#dec-234) | A Tudech (CLI-903) fica "Suspenso", não passa pelo fim de contrato pelo 31 e não vem para o banco novo; some com o Postgres dedicado (Q-F4-17) | vigente | — |
 | [DEC-235](#dec-235) | Fase 4, trilha 1: o Chatwoot e a Evolution nos endereços automáticos do Dokploy (os 12 workflows, os cenários, o site e os documentos) e a Política v27 (o sslip.io também no chat e no WhatsApp) | vigente | — |
 | [DEC-236](#dec-236) | Fase 4: o workflow 07 e a Action "Fase 4" montam, copiam e conferem o banco novo, sem as linhas saírem do n8n; temporários (saem no PR 6) | vigente | — |
@@ -283,8 +283,10 @@ correspondente.
 | [DEC-243](#dec-243) | O código do WhatsApp que não vem no Reconectar: o 23 responde "gerando" (nunca um código vazio), o painel espera uns 45 segundos, avisa a RXSync (`qr_nao_veio`, `sql/116`) e diz à clínica o que fazer; a Evolution passa à v2.3.8 pelo Jean (o roteiro na descrição do PR) | vigente | — |
 | [DEC-244](#dec-244) | O ritmo rápido da Fase 4: o ensaio 2 e a janela da trilha 2 na mesma noite (03/12), a trilha 3 no dia seguinte (04/12) e, sem dias de olho, o fim com a cópia completa testada em 05/12; os domínios antigos e o DNS, depois, sem data | vigente; as datas, substituídas pela DEC-249 | — |
 | [DEC-245](#dec-245) | A fila do RXSync depois da Fase 4: nenhuma Issue sem etapa (etapa 0, a Fase 4; depois #220, #223, #66, #168, #94 e #265) | vigente | — |
+| [DEC-246](#dec-246) | A cópia completa do Postgres antigo é apagada logo depois do teste de restauração, no mesmo dia do fim (Q-F4-18) | vigente | — |
 | [DEC-249](#dec-249) | O n8n de hoje usa SQLite: os workflows e as credenciais (criptografadas, com a mesma chave) passam pela linha de comando do n8n; o fuso fica `Europe/Berlin`; o ensaio 2 e a janela em 04/12, a trilha 3 em 05/12 e o fim em 06/12 | vigente; as datas da trilha 3 e do fim, substituídas pela DEC-253 | — |
-| [DEC-253](#dec-253) | Tudo do RXSync fecha em 04/12/2026: a trilha 3 logo depois da trilha 2 e antes de a Dra. Regina reconectar o WhatsApp (ela lê o código uma vez só), depois o conserto do WhatsApp, o fim, o Asaas e a fila | vigente | — |
+| [DEC-253](#dec-253) | Tudo do RXSync fecha em 04/12/2026: a trilha 3 logo depois da trilha 2 e antes de a Dra. Regina reconectar o WhatsApp (ela lê o código uma vez só), depois o conserto do WhatsApp, o fim, o Asaas e a fila | vigente; a parada do Chatwoot na trilha 3, substituída pela DEC-255 | — |
+| [DEC-255](#dec-255) | A trilha 3 só da Evolution, num Postgres dentro do Compose dela (`rxsync-evolution-pg`); o Chatwoot fica no Postgres do próprio Compose; a importação do Chatwoot sai; a chave geral da Evolution e o Redis trocados no fim | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -6327,6 +6329,18 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Origem:** organização das Issues de 03/12/2026.
 - **Mapa:** —
 
+### DEC-246
+**A cópia completa do Postgres antigo é apagada no mesmo dia do teste**
+- **Data:** 03/12/2026.
+- **Decisão** (o Jean, 03/12/2026, 13h20; responde a Q-F4-18 do plano `planos/2026-12-01-fase4.md`): a cópia completa
+  do Postgres antigo (4.8), feita no dia do fim (04/12/2026, DEC-253) na pasta `/copias` do `rxsync-evolution-pg` (DEC-255), é **apagada logo
+  depois do teste de restauração**, no mesmo dia, antes do fim do dia. Daí em diante, a volta é o snapshot da VPS do dia.
+- **Por quê:** a cópia só existe para provar que o Postgres antigo restaura antes de ele sair. Guardada, ela manteria os
+  dados que não vieram, inclusive os da Tudech, que a DEC-234 diz que somem com o Postgres antigo.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** resposta do Jean de 03/12/2026, às 13h20.
+
 ### DEC-249
 **O n8n de hoje passa pela linha de comando, no mesmo fuso, um dia depois**
 - **Data:** 03/12/2026.
@@ -6381,4 +6395,39 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente.
 - **Código antigo:** —
 - **Origem:** o pedido do Jean ao orquestrador, em 04/12/2026, depois da janela.
+- **Mapa:** —
+
+### DEC-255
+**A trilha 3 só da Evolution, num Postgres dentro do Compose dela, e as chaves trocadas no fim**
+- **Data:** 04/12/2026.
+- **O que aconteceu:** às 20h10, antes de executar a trilha 3, o Jean conferiu no Dokploy: o Chatwoot é um Compose
+  (`rxsync-chatwoot-r9phsz`) com o Postgres dele dentro (o serviço `postgres`, `pgvector/pgvector:pg16`, o volume
+  `chatwoot-postgres-data`) e o Redis dele, e **não usa** o Postgres antigo; a Evolution é um Compose
+  (`evoapicloud/evolution-api:v2.3.8`), com a configuração escrita no próprio Compose, o banco `evolution` no Postgres
+  antigo e o cache no Redis `rxsync-redis-nj5qc1`; e a linha `CHATWOOT_IMPORT_DATABASE_CONNECTION_URI` dela apontava para
+  um banco `chatwoot` no Postgres antigo, que é sobra. Para mostrar isso, colou a configuração inteira numa conversa do
+  Claude, com a chave geral da Evolution, a senha do Postgres antigo e a do Redis.
+- **Decisão** (o Jean, com o orquestrador, 04/12/2026; muda a 4.1, a 4.8, a 6.4 e a 7.2 do plano
+  `planos/2026-12-01-fase4.md`):
+  - o **Chatwoot fica como está**, no Postgres do próprio Compose;
+  - a **Evolution ganha um Postgres dentro do Compose dela**, o `rxsync-evolution-pg` (a imagem `pgvector/pgvector` na
+    mesma versão maior do Postgres antigo, os volumes `rxsync-evolution-pg-dados` e `rxsync-evolution-copias`), no padrão do
+    Chatwoot; o `atendimento-pg` não é criado, e a cópia completa do fim (4.8) e o teste de restauração rodam no `rxsync-evolution-pg`;
+  - a trilha 3 é só da Evolution: parada do começo ao fim, o primeiro "Deploy" sobe só o Postgres novo
+    (`profiles: ["parado"]` na Evolution), a cópia e a contagem `IGUAIS`, e o último "Deploy" a sobe; sem snapshot próprio
+    e sem parar o Chatwoot, porque as instâncias já estavam desconectadas e o banco antigo só é lido;
+  - a linha `CHATWOOT_IMPORT_DATABASE_CONNECTION_URI` sai do Compose: a importação está desligada em todas as instâncias
+    (o 23), e apontá-la ao Postgres do Chatwoot pediria pôr um serviço chamado `postgres` na `dokploy-network`; o banco
+    `chatwoot` antigo sai com o Postgres antigo, depois da cópia completa;
+  - no fim (7.2, passo 6), numa parada só da Evolution: a **chave geral da Evolution** troca (ela manda em todos os
+    WhatsApp, num endereço aberto, e é também a senha do `/notificar`: a credencial "Evolution API" do n8n troca junto), e
+    o **Redis** passa para dentro do Compose da Evolution, com senha nova, e o `rxsync-redis-nj5qc1` sai; a senha do
+    Postgres antigo morre com ele.
+- **Por quê:** cada banco junto do serviço que o usa (ADR 0012, item 2) e um Postgres a menos para cuidar; a troca do banco
+  da Evolution fica numa janela curta, sem tocar no Chatwoot; segredo que passou por uma conversa não fica em uso.
+- **Substitui:** em parte a DEC-233 (Q-F4-2: os dois bancos juntos num Postgres dedicado novo) e a DEC-253 (a parada do
+  Chatwoot na trilha 3).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** a conferência do Jean no Dokploy, em 04/12/2026, às 20h10, levada pelo orquestrador.
 - **Mapa:** —
