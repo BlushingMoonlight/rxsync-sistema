@@ -23,8 +23,12 @@ conectores do n8n RXSync e do Resend não estavam ligados nesta sessão. A seç�
 - O botão de reconectar "não funciona": ela sempre precisa ler o código de novo no celular.
 - Ela achou que desligar o computador derrubava a conexão. **Não derruba:** a conexão fica entre o servidor da RXSync (a
   Evolution) e o celular dela; o computador só mostra o painel.
-- Pelo BACKLOG, ela está desconectada desde 02/12/2026; a Evolution está na v2.3.8 desde 02/12/2026 (DEC-243). Em
-  02/12/2026, às 10h30, ela já estava fora (o relato da DEC-243), antes da trilha 1 e da troca de versão.
+- **A linha do tempo que já está no repositório:**
+  - em 28/11/2026, uma hora depois do go-live, a conexão ficou em `connecting` e não voltou por 3 dias (DEC-223);
+  - em 02/12/2026, às 10h30, ela já estava fora (DEC-243), antes da trilha 1 e da troca de versão;
+  - na noite de 02/12/2026, o Jean testou o próprio número na mesma instância e desconectou; às 23h, foi gerado um
+    código por número para ela (BACKLOG). Os registros desse teste não são uma queda dela;
+  - pelo BACKLOG, ela está desconectada desde 02/12/2026, com a Evolution na v2.3.8 (DEC-243).
 
 ## 2. O que dá para afirmar só pelo código
 
@@ -33,7 +37,7 @@ conectores do n8n RXSync e do Resend não estavam ligados nesta sessão. A seç�
 | O que existe hoje | Onde |
 |---|---|
 | A faixa vermelha "WhatsApp desconectado: a assistente não está respondendo." tem um botão "Reconectar" que **só abre a tela** do WhatsApp da clínica; a clínica precisa tocar de novo, em "Reconectar ou trocar o número" | `rxsync`, `painel/fonte/03_casca.js` |
-| "Reconectar ou trocar o número" faz **um caminho só**: pede o código ao 23 (`qr`), que chama o `/instance/connect` da Evolution, e pergunta a cada 4 segundos (`status`). Sem código em uns 45 segundos, manda `qr_nao_veio` e diz à clínica que a RXSync foi avisada | `rxsync`, `painel/fonte/11_conta.js`; o 23, "Pegar QR" (DEC-243) |
+| "Reconectar ou trocar o número" faz **um caminho só**: pede o código ao 23 (`qr`), que chama o `/instance/connect` da Evolution, e pergunta a cada 4 segundos (`status`). O `status` passa pelo mesmo caminho: se o estado não for `open`, chama o `/instance/connect` de novo. Sem código em uns 45 segundos, manda `qr_nao_veio` e diz à clínica que a RXSync foi avisada | `rxsync`, `painel/fonte/11_conta.js`; o 23, "Pegar QR" (DEC-243) |
 | O 23 **nunca** tenta o reinício da instância (`/instance/restart`) nem a saída (`/instance/logout`): a DEC-243 descartou fazer isso sozinho | o 23; DEC-243, "Descartado" |
 
 O que isso quer dizer, por estado da instância na Evolution:
@@ -47,12 +51,14 @@ O que isso quer dizer, por estado da instância na Evolution:
 ### 2.2 A vigia e a linha do tempo
 
 - A vigia do 23 (a cada 10 minutos) só pergunta o estado (`/instance/connectionState`). Uma queda conta depois de **2
-  checagens seguidas** fora (20 minutos). Quedas mais curtas não aparecem em lugar nenhum.
+  checagens seguidas** fora (20 minutos). Quedas mais curtas não aparecem nos Alertas nem no painel (só nos registros da Evolution).
 - Ela **não vê** o caso "open sem receber mensagens" (o defeito que a v2.3.8 corrigiu, DEC-243).
-- **O 23 não guarda execuções**, nem as que dão certo (`saveDataSuccessExecution: none`). Por isso a linha do tempo
+- **O 23 não guarda execução nenhuma**, nem as que dão certo nem as com erro (`saveDataSuccessExecution` e
+  `saveDataErrorExecution`: `none`). Por isso a linha do tempo
   das quedas **não está no n8n**. Ela está em dois lugares:
   - nos **Alertas da Central**: um par "📵 WhatsApp DESCONECTADO" e "✅ WhatsApp reconectado" por queda de 20 minutos ou mais, com
-    o "Fora do ar desde" e o estado (`close` ou `connecting`). Ficam 90 dias;
+    o "Fora do ar desde" e o estado (`close`, `connecting`, ou `erro` e `desconhecido` quando a Evolution não respondeu).
+    Ficam 90 dias;
   - nos **registros da Evolution**, no Dokploy, com a hora e o código de cada desconexão. Um "Deploy" pode zerar esses
     registros.
 - O estado atual dela fica na `estado_workflows` (workflow `23_conexao`, chave `CLI-904`): `falhas`, `avisado`,
@@ -63,8 +69,8 @@ O que isso quer dizer, por estado da instância na Evolution:
 | Para quem | O que sai | Quando |
 |---|---|---|
 | A clínica, no painel | a faixa vermelha (o 24 lê a marca `clinica` da vigia) | enquanto a queda durar, se a vigia marcou |
-| A clínica, por e-mail | "WhatsApp desconectado — (clínica)", do `contato@rxsync.com.br`, pelo Resend (DEC-223) | **uma vez por queda**. Só sai se o estado for `close` ou `connecting` nas 2 checagens. Não sai numa queda geral (a Evolution sem resposta, ou metade ou mais das clínicas, com pelo menos 3, fora juntas). Só vai se o `email` do cadastro estiver preenchido |
-| O Jean | o alerta em Alertas da Central e a notificação no aparelho (o 02); o e-mail de alerta, só se o `email_alerta` da Central estiver preenchido | em toda queda de 20 minutos ou mais, e na volta |
+| A clínica, por e-mail | "WhatsApp desconectado — (clínica)", do `contato@rxsync.com.br`, pelo Resend (DEC-223) | **uma vez por queda**. Só sai se, na checagem que confirma a queda (a 2ª seguida ou depois), o estado for `close` ou `connecting`. Não sai numa queda geral (a Evolution sem resposta, ou metade ou mais das clínicas, com pelo menos 3, fora juntas). Só vai se o `email` do cadastro estiver preenchido |
+| O Jean | o alerta em Alertas da Central e a notificação no aparelho (o 02); e um e-mail "Alerta na Central", **sem o texto** do alerta, ao e-mail de entrada da Central | em toda queda de 20 minutos ou mais, e na volta |
 
 Dois pontos que podem explicar "ela não recebe aviso":
 
@@ -79,15 +85,18 @@ Dois pontos que podem explicar "ela não recebe aviso":
 
 ## 3. Por que cai: as hipóteses e como conferir cada uma
 
-As hipóteses estão em ordem do mais provável para o menos provável, pelo relato ("sempre precisa ler o código de
-novo"). Ler o código de novo toda vez quer dizer que a sessão **foi desfeita**, e não só interrompida.
+As hipóteses vão da mais provável para a menos provável. O relato ("sempre precisa ler o código de novo") **não basta**
+para separar `close` de `connecting`: hoje o painel só oferece o código, qualquer que seja o estado (seção 2.1). A queda
+de 28/11/2026 foi `connecting` e durou 3 dias (DEC-223). Quem separa os casos é o estado escrito em cada alerta (passo 1
+abaixo).
 
 | # | Hipótese | O que confirma | O que descarta |
 |---|---|---|---|
+| H0 | **A sessão existe (`connecting`), mas o nosso fluxo só oferece o código.** Não é a causa da queda, é a causa de ela não voltar sem ler | o estado `connecting` nos Alertas | o estado `close` nos Alertas |
 | H1 | **O WhatsApp desfaz o aparelho conectado.** As causas: o celular dela fica muitos dias sem internet; o limite de aparelhos conectados (4 além do celular); o WhatsApp reinstalado ou o número trocado de celular; ou a mesma sessão aberta em dois lugares ao mesmo tempo (dois contêineres da Evolution juntos durante um "Deploy") | nos registros da Evolution, `loggedOut`, `401`, `device_removed`, `conflict` ou `replaced`; o estado `close` nos Alertas; no celular dela, o aparelho da RXSync some de "Aparelhos conectados" | o aparelho continua na lista do celular enquanto a Evolution diz `close` |
 | H2 | **A sessão não sobrevive a um reinício da Evolution:** guardada só no Redis sem disco, ou numa pasta sem volume, e não no banco `evolution` | a queda cai na hora de um "Deploy" ou de um reinício do contêiner (o Dokploy mostra); nas variáveis da Evolution, `DATABASE_SAVE_DATA_INSTANCE` desligada, ou o cache no Redis ligado sem volume no Redis | depois de um reinício, a instância volta `open` sozinha |
 | H3 | **Um defeito da versão** (a Evolution v2.3.8 e a Baileys dela) | quedas em ondas (a cada uns 50 minutos, ou em horários parecidos); nos registros, `515`, `408`, `Connection Failure` ou `405`; a versão mostrada pela Evolution não é a 2.3.8 | a versão é a 2.3.8 e as quedas não têm ritmo |
-| H4 | **A versão do WhatsApp Web que a Evolution anuncia está velha.** Isso foi relatado por usuários da Evolution e **não foi conferido** pela RXSync: o código não vem, e a conexão cai logo depois de ler | a variável `CONFIG_SESSION_PHONE_VERSION` existe com um número antigo, ou não existe, e os registros mostram a recusa logo depois da leitura | a conexão dura dias depois de ler o código |
+| H4 | **A versão do WhatsApp Web que a Evolution anuncia está velha.** Relatado por usuários da Evolution e **não conferido** pela RXSync. Na v2.3.8, a versão é buscada sozinha (a variável antiga `CONFIG_SESSION_PHONE_VERSION` não é mais lida) | os registros mostram a recusa logo depois da leitura do código, ou a mensagem de versão rejeitada | a conexão dura dias depois de ler o código |
 
 **Descartado pelo relato:** desligar o computador (seção 1).
 
@@ -101,18 +110,19 @@ novo"). Ler o código de novo toda vez quer dizer que a sessão **foi desfeita**
      `Connection Failure`. Manda **só a hora e a palavra**, nunca a linha inteira: a linha pode ter o número de telefone;
    - em **Environment**, manda só os **nomes** destas variáveis e se cada uma está `true` ou `false`, sem nenhum
      endereço, senha ou chave:
-     - `DATABASE_ENABLED`, `DATABASE_SAVE_DATA_INSTANCE` e `DATABASE_SAVE_DATA_NEW_MESSAGE`;
+     - `DATABASE_SAVE_DATA_INSTANCE` e `DATABASE_SAVE_DATA_NEW_MESSAGE`, e se a `DATABASE_CONNECTION_URI` existe (só
+       se existe, nunca o valor);
      - `CACHE_REDIS_ENABLED`, `CACHE_REDIS_SAVE_INSTANCES` e `CACHE_LOCAL_ENABLED`;
      - `DEL_INSTANCE`;
-     - se existe a `CONFIG_SESSION_PHONE_VERSION`;
+     - se existe a `CONFIG_SESSION_PHONE_VERSION` (se existir, é sobra antiga: a v2.3.8 não a lê);
    - em **Volumes** (ou no Compose), se existe um volume para a pasta das instâncias da Evolution e para o Redis;
    - em **General** (ou no Compose), a imagem: tem de ser `evoapicloud/evolution-api:v2.3.8`;
    - em **Deployments** (ou **Monitoring**), as datas e as horas dos "Deploy" e dos reinícios desde 01/12/2026.
 3. **O orquestrador, pelo conector do Resend** (só leitura): os e-mails com o assunto "WhatsApp desconectado — "
-   desde 01/12/2026, com a hora e o estado da entrega (entregue, aberto, devolvido); e se os alertas chegaram ao e-mail
-   do Jean.
-4. **O orquestrador, pelo conector do n8n RXSync** (só leitura): o detalhe do 23 (que está ligado, e a vigia de 10 minutos); as execuções do 02
-   (Avisos), se ele as guarda, desde 01/12/2026. As do 23 não existem (seção 2.2).
+   desde 01/12/2026, com a hora e o estado da entrega (entregue, aberto, devolvido); e se os e-mails "Alerta na
+   Central" chegaram ao Jean.
+4. **O orquestrador, pelo conector do n8n RXSync** (só leitura): o detalhe do 23 (que está ligado, e a vigia de 10 minutos). Do 02 (Avisos) só existem as
+   execuções com erro (ele não guarda as que dão certo); as do 23 não existem (seção 2.2).
 5. **O Jean, na Central, na ficha da Dra. Regina:** o `status`, se o teste do site está aberto e se o e-mail do
    cadastro está preenchido (o filtro da seção 2.3).
 6. **A Dra. Regina, no celular (o Jean pede):**
@@ -122,24 +132,29 @@ novo"). Ler o código de novo toda vez quer dizer que a sessão **foi desfeita**
 
 **Como ler o resultado:**
 
-- `close` com `401` ou `loggedOut` fora da hora de um "Deploy": H1. O conserto é o do celular (seção 6, passo 3) mais o
+- `close` com `401` ou `loggedOut` fora da hora de um "Deploy": H1. O conserto é o do celular (seção 6, passo 1) mais o
   fluxo novo (seção 5).
 - `close` na hora de um "Deploy" ou de um reinício: H2. O conserto mexe na Evolution: é o plano da seção 7, PR C.
+- `connecting` que não volta sozinho: H0. O conserto é o fluxo novo (seção 5, o reinício antes do código).
 - `connecting` em ondas: H3 ou H4. É a Evolution: plano da seção 7, PR C.
 
 ## 4. A trilha 3 de amanhã (#321) muda algo?
 
 **Muda, e serve de teste.** Na trilha 3 (05/12/2026), a Evolution para e volta com o banco `evolution` copiado no
 Postgres dedicado novo. O plano da Fase 4 conta com "a Evolution reconecta as instâncias sozinha pela sessão guardada"
-e já prevê o código e o aviso de reserva, se a clínica precisar ler de novo.
+(seção 6.2, passo 3) e, na trilha 3 (seção 6.4, passo 4), já prevê o código e o aviso de reserva, se a clínica precisar
+ler de novo.
 
 - **Se a sessão está no banco** (H2 descartada): a cópia leva a sessão, e a Dra. Regina **não** precisa ler o código.
 - **Se a sessão está só no Redis ou numa pasta sem volume** (H2 confirmada): a trilha 3 **derruba** a conexão dela, e
   ela lê o código de novo depois da janela.
 - **Por isso:** a conferência das variáveis (seção 3, passo 2) vem **antes** da janela da trilha 3. Com H2 confirmada, o
   Jean combina com a Dra. Regina a leitura do código logo depois da janela.
-- **Para não abrir a mesma sessão em dois lugares (H1):** a Evolution antiga para **antes** de a nova subir. O orquestrador confere isso no
-  roteiro do #321. Este PR não muda o #321.
+- **Se a sessão estiver no Redis** (`CACHE_REDIS_SAVE_INSTANCES` = `true`), a trilha 3 **não testa** a H2: o Redis
+  não reinicia na janela.
+- **Para não abrir a mesma sessão em dois lugares (H1):** na 6.4, o Jean **para** a Evolution antes de trocar o banco e
+  só depois a sobe, em vez de fazer um "Deploy" direto, que pode subir o contêiner novo com o antigo ainda ligado. O
+  orquestrador confere isso no roteiro do #321. Este PR não muda o #321.
 - **Depois da janela:** o estado dela na Evolution (`open` ou não) é o resultado do teste de H2.
 
 Nada disto muda o ensaio 2 nem a janela da trilha 2 de hoje (04/12/2026): elas mexem no n8n, não na Evolution.
@@ -168,8 +183,8 @@ flowchart TD
 
 | Caso | Hoje | Depois |
 |---|---|---|
-| A sessão ainda existe (`connecting`) | faixa, tela, botão; o código não vem; ela espera 45 s e escreve à RXSync | **1 toque** na faixa; volta sozinha, sem ler |
-| O WhatsApp desfez (`close`) | faixa, tela, botão, ler no celular: **3 toques** e a leitura | **1 toque** na faixa e a leitura |
+| A sessão ainda existe (`connecting`) | faixa e botão (**2 toques**); o código não vem; ela espera 45 s e escreve à RXSync | **1 toque** na faixa; volta sozinha, sem ler |
+| O WhatsApp desfez (`close`) | faixa e botão: **2 toques** e a leitura | **1 toque** na faixa e a leitura |
 
 **O texto do caso `close`**, no lugar do código: a assistente saiu porque o WhatsApp desfez a conexão do aparelho. Para
 voltar, abra o WhatsApp no celular da clínica, toque em Aparelhos conectados, depois em Conectar um aparelho, e leia
@@ -187,8 +202,9 @@ Q-WA-1, seção 8).
 ## 6. O que fazer hoje, sem mexer em produção
 
 1. **O Jean pede à Dra. Regina**, antes de ela ler o código de novo:
-   - no WhatsApp do celular da clínica, em Aparelhos conectados, apagar os aparelhos que ela não usa, inclusive conexões
-     antigas da RXSync;
+   - **primeiro**, dizer ao Jean quais aparelhos aparecem no WhatsApp do celular da clínica, em Aparelhos conectados, e
+     se o da RXSync está lá (seção 3, passo 6);
+   - **só depois**, apagar os que ela não usa, inclusive conexões antigas da RXSync;
    - deixar o WhatsApp atualizado, o celular com internet e o WhatsApp fora da economia de bateria;
    - anotar a hora em que perceber a próxima queda.
 2. **A Dra. Regina lê o código pelo painel** (o botão "Reconectar ou trocar o número" na tela do WhatsApp da clínica).
@@ -214,15 +230,19 @@ fluxo da seção 5.
   É a clínica pedindo, e o 23 nunca faz isso sem um toque.
 - **Q-WA-2.** A vigia de 10 minutos pode **reiniciar** sozinha a instância que está em `connecting` há 2 checagens
   (nunca encerrar a sessão)? **Sugestão:** sim, uma vez por queda e com alerta ao Jean. O reinício não apaga a sessão
-  e pode trazer a assistente de volta sem a clínica perceber.
+  e pode trazer a assistente de volta sem a clínica perceber. Isso substitui a parte "sozinho" do "Descartado" da DEC-243.
 - **Q-WA-3.** O botão da tela continua "Reconectar ou trocar o número"? **Sugestão:** sim. O caminho já é citado nos
   e-mails e nos avisos (DEC-208); o texto do caso `close` explica o código.
+- **Q-WA-4.** Quando o painel está aberto no próprio celular da clínica, não dá para ler o código na mesma tela. O fluxo
+  oferece também o código por número (a Evolution já gerou um em 02/12/2026)? **Sugestão:** sim.
 
 ## 9. Fontes (pesquisa de 04/12/2026)
 
 - A issue #2437 da Evolution (o `{"count": 0}` e os erros `515` e `408`):
   <https://github.com/evolution-foundation/evolution-api/issues/2437>.
-- A conexão, o reinício e a saída da instância, na documentação da Evolution:
+- As variáveis da Evolution v2: <https://doc.evolution-api.com/v2/en/env> e o `env.config.ts` da v2.3.7
+  (<https://raw.githubusercontent.com/EvolutionAPI/evolution-api/2.3.7/src/config/env.config.ts>).
+- A conexão, o reinício e a saída da instância (um espelho de terceiros da documentação da Evolution):
   <https://www.mintlify.com/EvolutionAPI/evolution-api/whatsapp/connections>.
 - A sessão que se perde quando a Evolution reinicia (o cache sem disco):
   <https://dev.to/nuvits/evolution-api-disconnecting-or-no-qr-code-in-docker-ed7>.
