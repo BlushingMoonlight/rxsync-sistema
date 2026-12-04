@@ -690,7 +690,7 @@
             },
             {
               "name": "texto",
-              "value": "=⚠️ Não consegui cobrar pelo Asaas\n\n{{ $('O que fazer?').item.json.nome_exibicao }}\nCliente: {{ $('O que fazer?').item.json.cliente_id }}\nFalta no cadastro: {{ $('O que fazer?').item.json.falta }}\n\nCorrija no cadastro (Adminer) e apague o valor de asaas_cobranca_em para tentar de novo."
+              "value": "=⚠️ Não consegui cobrar pelo Asaas\n\n{{ $('O que fazer?').item.json.nome_exibicao }}\nCliente: {{ $('O que fazer?').item.json.cliente_id }}\nFalta no cadastro: {{ $('O que fazer?').item.json.falta }}\n\nCorrija o cadastro e apague o valor de asaas_cobranca_em para tentar de novo: peça ao orquestrador o comando para o terminal do Postgres no Dokploy."
             }
           ]
         },
@@ -729,7 +729,7 @@
             },
             {
               "name": "texto",
-              "value": "=⚠️ Cobrança no Asaas ficou pela metade\n\n{{ $json.nome_exibicao }}\nCliente: {{ $json.cliente_id }}\n\nComeçou há mais de 1 hora e não terminou. Confira no Asaas o que foi criado. Para tentar de novo, apague no cadastro (Adminer) o valor de asaas_cobranca_em (e de asaas_taxa_em, se for o caso)."
+              "value": "=⚠️ Cobrança no Asaas ficou pela metade\n\n{{ $json.nome_exibicao }}\nCliente: {{ $json.cliente_id }}\n\nComeçou há mais de 1 hora e não terminou. Confira no Asaas o que foi criado. Para tentar de novo, apague no cadastro o valor de asaas_cobranca_em (e de asaas_taxa_em, se for o caso): peça ao orquestrador o comando para o terminal do Postgres no Dokploy."
             }
           ]
         },
