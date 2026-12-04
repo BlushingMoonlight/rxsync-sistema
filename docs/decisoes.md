@@ -6354,7 +6354,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   - nenhum horário muda calado;
   - mudar o roteiro, revisar e ensaiar não cabia até a meia-noite de 03/12.
 - **Substitui:** as datas da DEC-244 (o ritmo fica) e, no plano, a cópia do banco `n8n` e o fuso de Brasília da 5.2.
-- **Situação:** vigente.
+- **Situação:** vigente; as datas da trilha 3 e do fim, substituídas pela DEC-253.
 - **Código antigo:** —
 - **Origem:** o achado do ensaio 2 e a resposta do Jean de 03/12/2026, às 21h25.
 - **Mapa:** —
