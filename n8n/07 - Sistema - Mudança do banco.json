@@ -1651,6 +1651,7 @@
     "errorWorkflow": "lOXNywTs0XXrWmuu",
     "timezone": "America/Sao_Paulo",
     "executionOrder": "v1",
-    "callerPolicy": "workflowsFromSameOwner"
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": true
   }
 }

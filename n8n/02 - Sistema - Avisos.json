@@ -501,6 +501,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate",
     "errorWorkflow": "lOXNywTs0XXrWmuu",
-    "saveDataSuccessExecution": "none"
+    "saveDataSuccessExecution": "none",
+    "availableInMCP": true
   }
 }
