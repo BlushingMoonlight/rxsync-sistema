@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 23 (DEC-223): as 3 clínicas vigiadas ficam fora na mesma checagem (a 2ª de cada uma), em \"connecting\": é queda geral (a Evolution ou a VPS). Esperado: o alerta ao Jean para cada uma, mas nenhum e-mail às clínicas e nenhuma marca \"clinica\" (sem faixa).",
+  "_sobre": "Workflow 23 (DEC-223): as 3 clínicas vigiadas ficam fora na mesma checagem (a 2ª de cada uma), em \"connecting\": é queda geral (a Evolution ou a VPS). Esperado: o alerta ao Jean para cada uma, mas nenhum e-mail às clínicas e nenhuma marca \"clinica\" (sem faixa). A vigia também não religa ninguém (DEC-252): numa queda geral, o problema é da Evolution ou da VPS.",
   "inicio": "Mudou a conexão?",
   "itens": [
     {
@@ -71,7 +71,9 @@
   "_nao_espera": [
     "Avisar a clínica (WhatsApp caiu)",
     "api.resend.com",
-    "\"clinica\":\"true\""
+    "\"clinica\":\"true\"",
+    "instance/restart",
+    "Notificar (religou)"
   ],
   "_depois_sql": "SELECT chave, valor->>'avisado' AS avisado, COALESCE(valor->>'clinica', 'false') AS clinica FROM estado_workflows WHERE workflow = '23_conexao' ORDER BY chave"
 }

@@ -96,8 +96,14 @@ modelo de PR). DEC-192.
     criptografados e com a mesma chave, e o n8n segue no fuso `Europe/Berlin` (DEC-249); a trilha 3 em 04/12, logo depois
     (#321, DEC-253 e DEC-255): o banco da Evolution no `rxsync-evolution-pg`, dentro do Compose dela, copiado com ela parada,
     antes de a Dra. Regina reconectar o WhatsApp (o Chatwoot fica no Postgres do próprio Compose);
-  - **o resto, no mesmo dia (DEC-253):** o conserto do WhatsApp (#328 e `rxsync` #156) e a reconexão; o fim (#322, com o ok
+  - **o resto, no mesmo dia (DEC-253):** a reconexão do WhatsApp da Dra. Regina e da RXSync, com o conserto (#328 e
+    `rxsync` #156); o fim (#322, com o ok
     do Jean e o snapshot do dia); o Asaas fora do sandbox (#323); as telas do Reservio e o roteiro de testes (#324 a #326).
+- DEC-251 e DEC-252 (o WhatsApp da Dra. Regina que cai, plano `docs/planos/2026-12-04-whatsapp-que-cai.md`): o
+  "Reconectar ou trocar o número" mostra o código direto (com a conexão travada, o 23 desfaz a sessão antes; no celular da
+  clínica, o código de números; o "Reconectar" da faixa já começa); a vigia religa a conexão travada uma vez por queda,
+  nunca desconecta, e o alerta da queda traz o motivo guardado pela Evolution. Entraram em 04/12/2026, logo depois da
+  trilha 3 (DEC-253).
 - A fila depois da Fase 4 (DEC-245; nenhuma Issue sem etapa): 1) #220, o Reservio; 2) #223, as telas do Reservio no padrão
   do painel; 3) #66, o Asaas fora do sandbox, com os passos do Jean; 4) #168, o roteiro final de testes do Jean; 5) #94, a
   senha própria dos avisos internos; 6) #265, a padronização dos nomes. A #89 e a #167 acompanham todas.

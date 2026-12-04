@@ -6,15 +6,11 @@
 "Reconectar" não volta sem o código e de se os avisos chegam. Traz também o fluxo novo do reconectar e o plano do
 conserto. Para o Jean, para o orquestrador e para a sessão que for construir.
 
-**Estado:** diagnóstico **pelo código e pela pesquisa**, sem os dados ao vivo; o conserto **não foi construído**. Este PR não
-muda nenhum workflow, SQL, tela nem a Evolution:
-
-- o workflow 23 é mexido pelo #319 (a Fase 4), e mudar o comportamento pede o fluxo aprovado antes (seção 7);
-- o que mexe na Evolution (as variáveis, a versão, o volume) é do Jean, no Dokploy, com o passo a passo, e só depois de
-  conferida a causa (seção 3).
-
-Os dados ao vivo (os registros da Evolution, os alertas, os e-mails, o estado no banco) não puderam ser lidos daqui: os
-conectores do n8n RXSync e do Resend não estavam ligados nesta sessão. A seção 2 diz quem lê cada um e onde.
+**Estado:** **concluído** com o conserto da DEC-251 e da DEC-252 (o Jean respondeu as Q-WA-1 a Q-WA-4 em 04/12/2026,
+às 15h05; seção 8), no par de PRs que entrou em 04/12/2026, logo depois da trilha 3 da Fase 4 (DEC-253: sem esperar o resto dela, porque a Dra. Regina é a única clínica e estava sem WhatsApp): o workflow 23 (`rxsync-sistema`) e o painel
+(`rxsync`). O PR C (a Evolution) só existe se a conferência da seção 3 apontar a causa na Evolution: aí ele para e pede o
+ok do Jean. As seções 1 a 4 e 6 ficam como o registro do diagnóstico de 04/12/2026, feito pelo código e pela pesquisa,
+sem os dados ao vivo (os conectores do n8n RXSync e do Resend não estavam ligados na sessão que o escreveu).
 
 ## 1. O que a clínica vê
 
@@ -140,8 +136,8 @@ abaixo).
 
 ## 4. A trilha 3 de amanhã (#321) muda algo?
 
-**Muda, e serve de teste.** Na trilha 3 (05/12/2026), a Evolution para e volta com o banco `evolution` copiado no
-Postgres dedicado novo. O plano da Fase 4 conta com "a Evolution reconecta as instâncias sozinha pela sessão guardada"
+**Muda, e serve de teste.** Na trilha 3 (04/12/2026, antes da reconexão, DEC-253), a Evolution parou e voltou com o banco `evolution` copiado no
+Postgres dentro do Compose dela, o `rxsync-evolution-pg` (DEC-255). O plano da Fase 4 conta com "a Evolution reconecta as instâncias sozinha pela sessão guardada"
 (seção 6.2, passo 3) e, na trilha 3 (seção 6.4, passo 4), já prevê o código e o aviso de reserva, se a clínica precisar
 ler de novo.
 
@@ -159,45 +155,45 @@ ler de novo.
 
 Nada disto muda o ensaio 2 nem a janela da trilha 2 de hoje (04/12/2026): elas mexem no n8n, não na Evolution.
 
-## 5. O fluxo novo do reconectar (para aprovar antes do design e do código)
+## 5. O fluxo novo do reconectar (aprovado pelo Jean, DEC-251 e DEC-252)
 
 Quem: o dono da conta, no painel; a equipe vê a faixa e o "Avise o dono da conta". O que precisa: voltar a atender no
-WhatsApp, com o menor número de toques, e entender quando o celular precisa ler o código.
+WhatsApp, com o menor número de toques, sempre pelo código (o Jean preferiu o código direto, sem religar antes, para não
+ter erro). A vigia cobre sozinha a conexão travada.
 
 ```mermaid
 flowchart TD
-  F[A faixa: WhatsApp desconectado] -->|toque em Reconectar| R[O 23 pergunta o estado]
-  T[A tela do WhatsApp da clínica] -->|toque em Reconectar ou trocar o número| R
+  F[A faixa: WhatsApp desconectado] -->|toque em Reconectar| T[A tela do WhatsApp da clínica, já pedindo o código]
+  B[A tela do WhatsApp da clínica] -->|toque em Reconectar ou trocar o número| R
+  T --> R[O 23 pergunta o estado]
   R -->|open| OK[Já está conectado: a faixa some]
-  R -->|connecting| RE[O 23 reinicia a instância e espera até uns 30 s]
-  RE -->|voltou open| OK2[Reconectado sem código]
-  RE -->|não voltou| LO[O 23 encerra a sessão velha e pede um código novo]
-  R -->|close ou sem instância| QR[O código na tela, com o texto: o WhatsApp desfez a conexão]
-  LO --> QR
-  QR -->|lido no celular| OK3[Conectado]
-  QR -->|não veio em uns 45 s| NV[O aviso de hoje: qr_nao_veio, a RXSync avisada]
-  RE & LO -->|o 23 grava| AV[Alerta ao Jean: o que o 23 fez e quando]
+  R -->|connecting| LO[O 23 desfaz a sessão travada: o logout; se recusar, religa, espera 5 s e tenta de novo]
+  R -->|close ou sem instância| Q
+  LO --> Q{O painel está no celular da clínica?}
+  Q -->|não| QR[O código QR na tela]
+  Q -->|sim, com o número no cadastro| NU[O código de números, para digitar no WhatsApp]
+  Q -->|sim, sem o número| QR
+  NU -->|Mostrar o código QR| QR
+  QR & NU -->|lido ou digitado no celular| OK3[Conectado]
+  QR & NU -->|não veio em uns 45 s| NV[qr_nao_veio: a RXSync avisada]
+  V[A vigia, a cada 10 min] -->|connecting em 2 checagens| RS[O Restart, uma vez por queda, e o alerta ao Jean]
+  V -->|close em 2 checagens| AL[O alerta ao Jean, com o motivo guardado pela Evolution]
 ```
 
 **Os toques:**
 
-| Caso | Hoje | Depois |
+| Caso | Antes | Depois |
 |---|---|---|
-| A sessão ainda existe (`connecting`) | faixa e botão (**2 toques**); o código não vem; ela espera 45 s e escreve à RXSync | **1 toque** na faixa; volta sozinha, sem ler |
+| A conexão travada (`connecting`) | faixa e botão (**2 toques**); o código não vinha; ela esperava 45 s e escrevia à RXSync | a vigia religa sozinha em até uns 20 minutos (**0 toques**); se não voltar, **1 toque** na faixa e a leitura (o 23 desfaz a sessão antes) |
 | O WhatsApp desfez (`close`) | faixa e botão: **2 toques** e a leitura | **1 toque** na faixa e a leitura |
-
-**O texto do caso `close`**, no lugar do código: a assistente saiu porque o WhatsApp desfez a conexão do aparelho. Para
-voltar, abra o WhatsApp no celular da clínica, toque em Aparelhos conectados, depois em Conectar um aparelho, e leia
-este código. As mensagens dos pacientes continuam chegando no WhatsApp da clínica enquanto isso.
+| O painel no celular da clínica | não dava para ler o código da própria tela | **1 toque** na faixa e o código de números, digitado no WhatsApp |
 
 **O que fica igual:**
 
-- só o dono pede o código;
+- só o dono pede o código; o botão fica "Reconectar ou trocar o número";
 - o link de conexão não mostra código depois do go-live;
-- o `qr_nao_veio` e o alerta ao Jean ficam como estão.
-
-**O que precisa de decisão:** o reinício e a saída pedidos por um toque do dono substituem o "Descartado" da DEC-243 (a
-Q-WA-1, seção 8).
+- o `qr_nao_veio` e o alerta ao Jean;
+- a vigia nunca desconecta ninguém: o logout é só do toque do dono.
 
 ## 6. O que fazer hoje, sem mexer em produção
 
@@ -214,27 +210,22 @@ Q-WA-1, seção 8).
 
 ## 7. O conserto: os PRs e a ordem
 
-Tudo depois da Fase 4 (o #322 no ar), para não mexer no 23 enquanto o #319 está aberto, e depois de o Jean aprovar o
-fluxo da seção 5.
+Entraram em 04/12/2026, logo depois da trilha 3 (DEC-253), com o n8n novo no ar, na ordem do Merge:
 
-| PR | Repositório | O que muda | Depende de |
-|---|---|---|---|
-| A | `rxsync-sistema` | o 23 ganha a ação `reconectar`: o estado, depois o reinício (`connecting`), depois a saída e o código novo, ou o código direto (`close`). Mais o alerta do que o 23 fez, o texto do caso `close`, a DEC nova, o mapa (`clientes.md`, `painel-novo.md`, `funcionalidades.md`) e os cenários | o fluxo aprovado (Q-WA-1); o #322 no ar |
-| B | `rxsync` (site) | o "Reconectar" da faixa já começa a reconectar, sem passar pela tela; o texto do caso `close`; a lista dos caminhos | o PR A no ar (ordem do Merge: A, depois B) |
-| C | `rxsync-sistema` (só o plano) e o Dokploy (o Jean) | só se a seção 3 confirmar H2, H3 ou H4: a variável, o volume ou a versão da Evolution, com o passo a passo e a volta. **É recurso do servidor: para e pergunta ao Jean antes** | a conferência da seção 3 |
+| PR | Repositório | O que mudou |
+|---|---|---|
+| A | `rxsync-sistema` | o 23: "Sessão travada?" e "Desfazer a sessão travada" (o logout só na ação `qr`); o número da clínica no "Pegar QR" e no "Criar instância" quando o painel pede o código de números; a resposta com o `codigo_numeros`, o `final_numero` ou o `sem_numero`; a vigia com o "Religar a conexão travada" e o "Notificar (religou)"; o "Ler motivo da queda" e o "Juntar o motivo" no alerta da queda; a DEC-251 e a DEC-252; o mapa e os cenários |
+| B | `rxsync` (site) | o "Reconectar" da faixa abre a tela já pedindo o código; no celular da clínica, o código de números, com "Mostrar o código QR"; o passo a passo no celular junto do código |
+| C | `rxsync-sistema` (só o plano) e o Dokploy (o Jean) | **não foi feito:** só se a conferência da seção 3 apontar a causa na Evolution (H2, H3 ou H4); é recurso do servidor, e a sessão para e pede o ok do Jean antes |
 
-## 8. Questões abertas para o Jean
+## 8. As respostas do Jean (04/12/2026, 15h05)
 
-- **Q-WA-1.** Quando o dono toca em "Reconectar", o 23 pode reiniciar a instância e, se ela não voltar, encerrar a sessão
-  velha e pedir um código novo? Isso substitui o "Descartado" da DEC-243 só no caso do toque do dono. **Sugestão:** sim.
-  É a clínica pedindo, e o 23 nunca faz isso sem um toque.
-- **Q-WA-2.** A vigia de 10 minutos pode **reiniciar** sozinha a instância que está em `connecting` há 2 checagens
-  (nunca encerrar a sessão)? **Sugestão:** sim, uma vez por queda e com alerta ao Jean. O reinício não apaga a sessão
-  e pode trazer a assistente de volta sem a clínica perceber. Isso substitui a parte "sozinho" do "Descartado" da DEC-243.
-- **Q-WA-3.** O botão da tela continua "Reconectar ou trocar o número"? **Sugestão:** sim. O caminho já é citado nos
-  e-mails e nos avisos (DEC-208); o texto do caso `close` explica o código.
-- **Q-WA-4.** Quando o painel está aberto no próprio celular da clínica, não dá para ler o código na mesma tela. O fluxo
-  oferece também o código por número (a Evolution já gerou um em 02/12/2026)? **Sugestão:** sim.
+- Q-WA-1 → DEC-251: o botão mostra o código direto, sem religar antes; com a conexão em `connecting`, o 23 desfaz a
+  sessão travada antes de pedir o código.
+- Q-WA-2 → DEC-252: sim, a vigia religa sozinha a conexão travada, nunca desconecta ninguém; cobre o caso da queda de
+  28/11/2026.
+- Q-WA-3 → DEC-251: sim, o botão fica "Reconectar ou trocar o número".
+- Q-WA-4 → DEC-251: sim, o código de números quando o painel está no celular da clínica.
 
 ## 9. Fontes (pesquisa de 04/12/2026)
 
