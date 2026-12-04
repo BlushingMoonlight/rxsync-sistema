@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10 (N-53): áudio guardado no Chatwoot da RXSync. Esperado: segue para baixar e transcrever, como antes.",
+  "_sobre": "Workflow 10 (N-53): áudio no endereço antigo do Chatwoot (app.rxsync.com.br), que saiu no fim da Fase 4 (DEC-236, PR 6 do plano). Esperado: o anexo é ignorado; nada é baixado nem vai à OpenAI.",
   "inicio": "Detectar áudio",
   "itens": [
     {}
@@ -23,10 +23,10 @@
     ]
   },
   "_espera": [
-    "\"temAudio\":true",
-    "\"audioUrl\":\"https://app.rxsync.com.br/rails/active_storage/blobs/redirect/abc/audio.ogg\""
+    "\"temAudio\":false",
+    "\"anexoIgnorado\":true"
   ],
   "_nao_espera": [
-    "anexoIgnorado"
+    "\"audioUrl\""
   ]
 }

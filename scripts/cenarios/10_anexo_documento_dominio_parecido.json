@@ -13,7 +13,7 @@
           "attachments": [
             {
               "file_type": "file",
-              "data_url": "https://app.rxsync.com.br.exemplo.test/rails/active_storage/blobs/x/doc.pdf",
+              "data_url": "https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io.exemplo.test/rails/active_storage/blobs/x/doc.pdf",
               "extension": "pdf",
               "file_size": 1000
             }

@@ -82,7 +82,7 @@ modelo de PR). DEC-192.
 - DEC-230: o e-mail recebido continua só com o aviso no 41; o Jean lê no Resend, inclusive o `contato@` (o canal da Política para os titulares), e responde pelo próprio e-mail.
 - DEC-231: bloco v9 (ADR 0004 reescrito): o design segue pesquisa → protótipo em HTML → código; a ferramenta de design de terceiros saiu de tudo.
 - DEC-232: o resumo da Action "Publicar" diz por qual método o 00 conferiu a prova do GitHub (crypto do Node, Web Crypto ou só o token).
-- DEC-234 a DEC-236 (Fase 4): a Tudech (CLI-903) fica "Suspenso" e não vem; o Chatwoot e a Evolution nos endereços automáticos e a Política v27; o workflow 07 e a Action "Fase 4" (temporários) montam, copiam e conferem o banco novo. Os PRs da Fase 4 levam a marca `PREENCHER-…` até o Jean mandar os endereços e as credenciais (`scripts/fase4_enderecos.mjs`).
+- DEC-234 a DEC-236 (Fase 4): a Tudech (CLI-903) fica "Suspenso" e não vem; o Chatwoot e a Evolution nos endereços automáticos e a Política v27; o workflow 07 e a Action "Fase 4" (temporários) montaram, copiaram e conferiram o banco novo e saíram depois da trilha 3, com o 10 aceitando só o endereço novo do Chatwoot.
 - DEC-237 a DEC-243: os Termos v10 com a BrasilAPI, o sslip.io e o Reservio no Anexo II; a credencial única do Postgres fica
   (risco aceito); o padrão de nomes da #265 (Q-265-1 a 11); as respostas do redesenho (Q-RD-1 a 8) e o card do CFM sem
   "Pronta para"; a Fase 4 anda de dia, com só as janelas longas à noite; o código do WhatsApp que não vem no Reconectar
