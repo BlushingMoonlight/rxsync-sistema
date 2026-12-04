@@ -6475,7 +6475,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   - o **Chatwoot fica como está**, no Postgres do próprio Compose;
   - a **Evolution ganha um Postgres dentro do Compose dela**, o `rxsync-evolution-pg` (a imagem `pgvector/pgvector` na
     mesma versão maior do Postgres antigo, os volumes `rxsync-evolution-pg-dados` e `rxsync-evolution-copias`), no padrão do
-    Chatwoot; o `atendimento-pg` não é criado, e a cópia completa do fim (4.8) e o teste de restauração rodam nele;
+    Chatwoot; o `atendimento-pg` não é criado, e a cópia completa do fim (4.8) e o teste de restauração rodam no `rxsync-evolution-pg`;
   - a trilha 3 é só da Evolution: parada do começo ao fim, o primeiro "Deploy" sobe só o Postgres novo
     (`profiles: ["parado"]` na Evolution), a cópia e a contagem `IGUAIS`, e o último "Deploy" a sobe; sem snapshot próprio
     e sem parar o Chatwoot, porque as instâncias já estavam desconectadas e o banco antigo só é lido;
