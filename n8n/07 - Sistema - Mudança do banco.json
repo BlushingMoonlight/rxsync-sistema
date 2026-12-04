@@ -1,5 +1,5 @@
 {
-  "id": "F4MudancaBanco07",
+  "id": "mYo694riR7rpJtfq",
   "name": "07 - Sistema - Mudança do banco",
   "active": true,
   "nodes": [
@@ -21,6 +21,7 @@
     {
       "id": "e8119784-b911-4cce-92ec-3a994394cd43",
       "name": "Webhook",
+      "webhookId": "b3007375-0a49-4996-9df8-182689126e91",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
@@ -32,8 +33,7 @@
         "path": "fase4",
         "responseMode": "responseNode",
         "options": {}
-      },
-      "webhookId": "b3007375-0a49-4996-9df8-182689126e91"
+      }
     },
     {
       "id": "4230b5a7-5c88-4106-b266-7e6b2ea50eb2",
@@ -510,6 +510,7 @@
       "name": "Preparar a montagem (novo)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "onError": "continueErrorOutput",
       "position": [
         1200,
         -700
@@ -524,14 +525,14 @@
           "id": "uwhn4FG3cGXMdyiw",
           "name": "Postgres RXSync (novo)"
         }
-      },
-      "onError": "continueErrorOutput"
+      }
     },
     {
       "id": "8306828d-bbe0-4861-a2a4-1a31d649c33e",
       "name": "Ler o que já foi aplicado (novo)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "onError": "continueErrorOutput",
       "position": [
         1200,
         -460
@@ -546,14 +547,14 @@
           "id": "uwhn4FG3cGXMdyiw",
           "name": "Postgres RXSync (novo)"
         }
-      },
-      "onError": "continueErrorOutput"
+      }
     },
     {
       "id": "c6ca94ca-20f6-4a8d-acbc-c9313ef6979f",
       "name": "Aplicar o arquivo (novo)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "onError": "continueErrorOutput",
       "position": [
         1200,
         -220
@@ -570,14 +571,14 @@
           "id": "uwhn4FG3cGXMdyiw",
           "name": "Postgres RXSync (novo)"
         }
-      },
-      "onError": "continueErrorOutput"
+      }
     },
     {
       "id": "ba4c8260-a28e-4c3a-b4ed-d54d048c4367",
       "name": "Preparar a montagem (ensaio)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "onError": "continueErrorOutput",
       "position": [
         1200,
         -580
@@ -592,14 +593,14 @@
           "id": "fgbgmbHZfjUvKGeH",
           "name": "Postgres RXSync (ensaio)"
         }
-      },
-      "onError": "continueErrorOutput"
+      }
     },
     {
       "id": "e50511f4-5e10-4255-a946-db19366e0586",
       "name": "Ler o que já foi aplicado (ensaio)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "onError": "continueErrorOutput",
       "position": [
         1200,
         -340
@@ -614,14 +615,14 @@
           "id": "fgbgmbHZfjUvKGeH",
           "name": "Postgres RXSync (ensaio)"
         }
-      },
-      "onError": "continueErrorOutput"
+      }
     },
     {
       "id": "4dd5eee0-9adf-4875-b97b-0f032e594f91",
       "name": "Aplicar o arquivo (ensaio)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "onError": "continueErrorOutput",
       "position": [
         1200,
         -100
@@ -638,14 +639,15 @@
           "id": "fgbgmbHZfjUvKGeH",
           "name": "Postgres RXSync (ensaio)"
         }
-      },
-      "onError": "continueErrorOutput"
+      }
     },
     {
       "id": "a1e09406-49d1-4ee0-93b3-a9d24b2165b4",
       "name": "Ler as tabelas do banco de hoje",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "executeOnce": true,
+      "onError": "continueErrorOutput",
       "position": [
         1200,
         60
@@ -660,9 +662,7 @@
           "id": "fWl5gnsRSPx6XWAC",
           "name": "Postgres RXSync (antigo, leitura)"
         }
-      },
-      "executeOnce": true,
-      "onError": "continueErrorOutput"
+      }
     },
     {
       "id": "ec875170-4247-488a-a980-d136078d2641",
@@ -682,6 +682,7 @@
       "name": "Ler cada tabela (banco de hoje)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "onError": "continueErrorOutput",
       "position": [
         1640,
         60
@@ -696,14 +697,15 @@
           "id": "fWl5gnsRSPx6XWAC",
           "name": "Postgres RXSync (antigo, leitura)"
         }
-      },
-      "onError": "continueErrorOutput"
+      }
     },
     {
       "id": "da9a3bb0-d725-410d-9a73-18b367e140b5",
       "name": "Ler os contadores (banco de hoje)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "executeOnce": true,
+      "onError": "continueErrorOutput",
       "position": [
         1860,
         60
@@ -718,15 +720,15 @@
           "id": "fWl5gnsRSPx6XWAC",
           "name": "Postgres RXSync (antigo, leitura)"
         }
-      },
-      "executeOnce": true,
-      "onError": "continueErrorOutput"
+      }
     },
     {
       "id": "130647ed-a84a-4459-b063-43131d6a4a0a",
       "name": "Ler quem não vem (banco de hoje)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "executeOnce": true,
+      "onError": "continueErrorOutput",
       "position": [
         2080,
         60
@@ -741,9 +743,7 @@
           "id": "fWl5gnsRSPx6XWAC",
           "name": "Postgres RXSync (antigo, leitura)"
         }
-      },
-      "executeOnce": true,
-      "onError": "continueErrorOutput"
+      }
     },
     {
       "id": "ceb4b98d-f08a-4cdb-9b74-fc85c92eb32b",
@@ -797,6 +797,7 @@
       "name": "Gravar a cópia (novo)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "onError": "continueErrorOutput",
       "position": [
         2740,
         0
@@ -813,14 +814,14 @@
           "id": "uwhn4FG3cGXMdyiw",
           "name": "Postgres RXSync (novo)"
         }
-      },
-      "onError": "continueErrorOutput"
+      }
     },
     {
       "id": "a4ab3813-5be3-487c-b9cf-adcf13a4324e",
       "name": "Gravar a cópia (ensaio)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "onError": "continueErrorOutput",
       "position": [
         2740,
         160
@@ -837,8 +838,7 @@
           "id": "fgbgmbHZfjUvKGeH",
           "name": "Postgres RXSync (ensaio)"
         }
-      },
-      "onError": "continueErrorOutput"
+      }
     },
     {
       "id": "7fcbd538-8148-4bff-8f2c-cd77d9d4afa5",
@@ -858,6 +858,8 @@
       "name": "Ler a estrutura (banco de hoje)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "executeOnce": true,
+      "onError": "continueErrorOutput",
       "position": [
         1200,
         400
@@ -872,9 +874,7 @@
           "id": "fWl5gnsRSPx6XWAC",
           "name": "Postgres RXSync (antigo, leitura)"
         }
-      },
-      "executeOnce": true,
-      "onError": "continueErrorOutput"
+      }
     },
     {
       "id": "7637f2ab-a74f-4adf-95bc-ac6500409fb3",
@@ -915,6 +915,8 @@
       "name": "Ler a estrutura (novo)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "executeOnce": true,
+      "onError": "continueErrorOutput",
       "position": [
         1640,
         340
@@ -929,15 +931,15 @@
           "id": "uwhn4FG3cGXMdyiw",
           "name": "Postgres RXSync (novo)"
         }
-      },
-      "executeOnce": true,
-      "onError": "continueErrorOutput"
+      }
     },
     {
       "id": "a1867e42-ed4a-4609-ad47-4f131805cc5e",
       "name": "Ler a estrutura (ensaio)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "executeOnce": true,
+      "onError": "continueErrorOutput",
       "position": [
         1640,
         500
@@ -952,9 +954,7 @@
           "id": "fgbgmbHZfjUvKGeH",
           "name": "Postgres RXSync (ensaio)"
         }
-      },
-      "executeOnce": true,
-      "onError": "continueErrorOutput"
+      }
     },
     {
       "id": "02a505a3-5505-4360-95ea-aba79c3b4371",
@@ -974,6 +974,8 @@
       "name": "Ler as caixas do Chatwoot",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "executeOnce": true,
+      "onError": "continueErrorOutput",
       "position": [
         1200,
         700
@@ -991,15 +993,15 @@
           "id": "t707J3WHA1vwSsiD",
           "name": "Chatwoot - Admin"
         }
-      },
-      "executeOnce": true,
-      "onError": "continueErrorOutput"
+      }
     },
     {
       "id": "3b514ddd-b00a-45e2-a3f5-990a37f6593e",
       "name": "Ler as instâncias da Evolution",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "executeOnce": true,
+      "onError": "continueErrorOutput",
       "position": [
         1420,
         700
@@ -1017,15 +1019,15 @@
           "id": "7RJK1QI2PSCAwlSg",
           "name": "Evolution API"
         }
-      },
-      "executeOnce": true,
-      "onError": "continueErrorOutput"
+      }
     },
     {
       "id": "5e6a0664-62d6-47f3-919a-9beeb5bd8d07",
       "name": "Ler as clínicas (banco de hoje)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "executeOnce": true,
+      "onError": "continueErrorOutput",
       "position": [
         1640,
         700
@@ -1040,9 +1042,7 @@
           "id": "fWl5gnsRSPx6XWAC",
           "name": "Postgres RXSync (antigo, leitura)"
         }
-      },
-      "executeOnce": true,
-      "onError": "continueErrorOutput"
+      }
     },
     {
       "id": "353981d7-51d2-4abc-9c49-05b062c60bb8",
