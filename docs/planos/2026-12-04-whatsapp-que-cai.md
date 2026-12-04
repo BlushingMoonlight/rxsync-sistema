@@ -7,7 +7,7 @@
 conserto. Para o Jean, para o orquestrador e para a sessão que for construir.
 
 **Estado:** **concluído** com o conserto da DEC-251 e da DEC-252 (o Jean respondeu as Q-WA-1 a Q-WA-4 em 04/12/2026,
-às 15h05; seção 8), no par de PRs que entrou depois do fim da Fase 4: o workflow 23 (`rxsync-sistema`) e o painel
+às 15h05; seção 8), no par de PRs que entrou em 04/12/2026, logo depois da janela da trilha 2 da Fase 4 (sem esperar o resto dela, porque a Dra. Regina é a única clínica e estava sem WhatsApp): o workflow 23 (`rxsync-sistema`) e o painel
 (`rxsync`). O PR C (a Evolution) só existe se a conferência da seção 3 apontar a causa na Evolution: aí ele para e pede o
 ok do Jean. As seções 1 a 4 e 6 ficam como o registro do diagnóstico de 04/12/2026, feito pelo código e pela pesquisa,
 sem os dados ao vivo (os conectores do n8n RXSync e do Resend não estavam ligados na sessão que o escreveu).
@@ -210,7 +210,7 @@ flowchart TD
 
 ## 7. O conserto: os PRs e a ordem
 
-Entraram depois do fim da Fase 4 (o #322 no ar), na ordem do Merge:
+Entraram em 04/12/2026, logo depois da janela da trilha 2 (com o n8n novo no ar), antes do resto da Fase 4, na ordem do Merge:
 
 | PR | Repositório | O que mudou |
 |---|---|---|
