@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-248**; a DEC-246 entra pelo PR seguinte da Fase 4),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-251**; a DEC-247 e a DEC-248 são dos PRs da fila, #323 e #324, e a DEC-250 vem no PR 7),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -281,9 +281,9 @@ correspondente.
 | [DEC-241](#dec-241) | O card do CFM no site sem "Pronta para", conferido com a resolução | vigente | — |
 | [DEC-242](#dec-242) | A Fase 4 anda de dia: cada passo que só tira o Chatwoot ou a Evolution do ar pelo "Deploy" (1 a 2 minutos) acontece assim que estiver pronto; as janelas maiores seguem à noite (DEC-233); o calendário da seção 10.2 do plano refeito | vigente | — |
 | [DEC-243](#dec-243) | O código do WhatsApp que não vem no Reconectar: o 23 responde "gerando" (nunca um código vazio), o painel espera uns 45 segundos, avisa a RXSync (`qr_nao_veio`, `sql/116`) e diz à clínica o que fazer; a Evolution passa à v2.3.8 pelo Jean (o roteiro na descrição do PR) | vigente | — |
-| [DEC-244](#dec-244) | O ritmo rápido da Fase 4: o ensaio 2 e a janela da trilha 2 na mesma noite (03/12), a trilha 3 no dia seguinte (04/12) e, sem dias de olho, o fim com a cópia completa testada em 05/12; os domínios antigos e o DNS, depois, sem data | vigente; as datas, substituídas pela DEC-247 | — |
+| [DEC-244](#dec-244) | O ritmo rápido da Fase 4: o ensaio 2 e a janela da trilha 2 na mesma noite (03/12), a trilha 3 no dia seguinte (04/12) e, sem dias de olho, o fim com a cópia completa testada em 05/12; os domínios antigos e o DNS, depois, sem data | vigente; as datas, substituídas pela DEC-249 | — |
 | [DEC-245](#dec-245) | A fila do RXSync depois da Fase 4: nenhuma Issue sem etapa (etapa 0, a Fase 4; depois #220, #223, #66, #168, #94 e #265) | vigente | — |
-| [DEC-247](#dec-247) | O n8n de hoje usa SQLite: os workflows e as credenciais (criptografadas, com a mesma chave) passam pela linha de comando do n8n; o fuso fica `Europe/Berlin`; o ensaio 2 e a janela em 04/12, a trilha 3 em 05/12 e o fim em 06/12 | vigente | — |
+| [DEC-249](#dec-249) | O n8n de hoje usa SQLite: os workflows e as credenciais (criptografadas, com a mesma chave) passam pela linha de comando do n8n; o fuso fica `Europe/Berlin`; o ensaio 2 e a janela em 04/12, a trilha 3 em 05/12 e o fim em 06/12 | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -6298,7 +6298,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   janela só acontece com ele limpo; no fim, a trava é a cópia completa testada antes de apagar.
 - **Substitui:** os "7 dias" de olho e o "uma semana depois" do DNS, da DEC-233 (o resto da DEC-233 fica).
 - **A cópia completa:** a Q-F4-18 foi respondida pelo Jean em 03/12/2026, às 13h20 (apagada logo depois do teste); vira decisão própria no PR da trilha 3 (#321).
-- **Situação:** vigente; as datas, substituídas pela DEC-247 (o ensaio 2 e a janela em 04/12, a trilha 3 em 05/12 e o fim
+- **Situação:** vigente; as datas, substituídas pela DEC-249 (o ensaio 2 e a janela em 04/12, a trilha 3 em 05/12 e o fim
   em 06/12; o ritmo fica o mesmo).
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 03/12/2026, às 12h50, com os ajustes das 12h55 e das 13h20.
@@ -6326,7 +6326,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Origem:** organização das Issues de 03/12/2026.
 - **Mapa:** —
 
-### DEC-247
+### DEC-249
 **O n8n de hoje passa pela linha de comando, no mesmo fuso, um dia depois**
 - **Data:** 03/12/2026.
 - **O achado** (o P3 do ensaio 2, 03/12/2026, 21h): o n8n de hoje não usa o Postgres. Ele guarda tudo num SQLite, no

@@ -93,7 +93,7 @@ modelo de PR). DEC-192.
     parado no `rxsync-n8nwithpostgres-4goxva`, o Postgres `rxsync-pg`, os bancos e as credenciais temporárias); o PR 4
     (#313, o workflow 07 e a Action "Fase 4"); a ordem 4 em 03/12 (a sobra fora, a montagem e a estrutura nos dois
     bancos, o ensaio 1 com 55 tabelas iguais);
-  - **o calendário (DEC-247: o ensaio 2 de 03/12 parou no começo, porque o n8n de hoje usa SQLite, e tudo andou um dia):**
+  - **o calendário (DEC-249: o ensaio 2 de 03/12 parou no começo, porque o n8n de hoje usa SQLite, e tudo andou um dia):**
     o ensaio 2 em 04/12, às 21h, e, só com ele 100% limpo, a janela da trilha 2 na mesma noite (das 22h à meia-noite, com
     o Merge do PR 5, o #319 e o `rxsync` #153, dentro dela; o n8n passa pela linha de comando, com as credenciais
     criptografadas e a mesma chave, e fica no fuso de hoje, `Europe/Berlin`; os roteiros na descrição do #319); a
