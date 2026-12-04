@@ -137,7 +137,7 @@ abaixo).
 ## 4. A trilha 3 de amanhã (#321) muda algo?
 
 **Muda, e serve de teste.** Na trilha 3 (04/12/2026, antes da reconexão, DEC-253), a Evolution parou e voltou com o banco `evolution` copiado no
-Postgres dedicado novo. O plano da Fase 4 conta com "a Evolution reconecta as instâncias sozinha pela sessão guardada"
+Postgres dentro do Compose dela, o `rxsync-evolution-pg` (DEC-255). O plano da Fase 4 conta com "a Evolution reconecta as instâncias sozinha pela sessão guardada"
 (seção 6.2, passo 3) e, na trilha 3 (seção 6.4, passo 4), já prevê o código e o aviso de reserva, se a clínica precisar
 ler de novo.
 
