@@ -1,0 +1,44 @@
+{
+  "_sobre": "Workflow 23 (DEC-251): o painel no celular da clínica pede o código de números e a instância ainda não existe na Evolution. Esperado: o \"Criar instância\" com o número da clínica (só dígitos, com o 55). (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"UPDATE cadastro SET numero_whatsapp = '(48) 99999-1234' WHERE cliente_id = 'CLI-CNX-VIVO'; INSERT INTO painel_usuarios (cliente_id, email, senha_hash) VALUES ('CLI-CNX-VIVO', 'viva@clinica.test', 'x'); INSERT INTO painel_sessoes (token_hash, usuario_id, cliente_id, expira_em) SELECT rx_central_sha(repeat('ab', 32)), id, cliente_id, now() + interval '8 hours' FROM painel_usuarios WHERE cliente_id = 'CLI-CNX-VIVO'; INSERT INTO config_segredos (nome, valor) VALUES ('chatwoot_token', 'token-de-teste') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "qr",
+        "numeros": true
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "simular": {
+    "Estado (link)": [
+      {
+        "error": "Not Found"
+      }
+    ],
+    "Criar instância": [
+      {
+        "instance": {
+          "instanceName": "cli-cnx-vivo"
+        },
+        "qrcode": {
+          "pairingCode": "ABCD1234",
+          "base64": "data:image/png;base64,QRTESTE"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "Criar instância",
+    "\"number\":\"5548999991234\""
+  ],
+  "_nao_espera": [
+    "\"ok\":false",
+    "Desfazer a sessão travada"
+  ],
+  "mostrar_corpo_http": true
+}

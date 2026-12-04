@@ -137,8 +137,10 @@ function avaliar(expr, json, input) {
   if (typeof expr !== 'string') return expr;
   const s = expr.startsWith('=') ? expr.slice(1) : expr;
   const roda = c => new Function('$', '$json', '$input', '$fromAI', '$now', 'return (' + c + ');')($, json, input, $fromAI, $now);
+  // Um {{ }} só do começo ao fim devolve o valor (número, lista); com mais de um {{ }} (o texto começa e termina com
+  // chaves, como um aviso), cada um vira texto, como no n8n.
   const m = s.match(/^\{\{([\s\S]*)\}\}$/);
-  return m ? roda(m[1]) : s.replace(/\{\{([\s\S]*?)\}\}/g, (_, c) => String(roda(c)));
+  return m && !/\}\}[\s\S]*\{\{/.test(m[1]) ? roda(m[1]) : s.replace(/\{\{([\s\S]*?)\}\}/g, (_, c) => String(roda(c)));
 }
 function condicao(c, json, input) {
   const v = avaliar(c.leftValue, json, input), r = avaliar(c.rightValue, json, input), op = c.operator.operation;

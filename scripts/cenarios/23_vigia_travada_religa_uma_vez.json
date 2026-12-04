@@ -1,0 +1,40 @@
+{
+  "_sobre": "Workflow 23 (DEC-252): a 3ª checagem seguida com a conexão travada, já religada nesta queda. Esperado: nenhum \"Restart\" de novo e nenhum alerta repetido.",
+  "inicio": "Mudou a conexão?",
+  "itens": [
+    {
+      "instance": {
+        "state": "connecting"
+      }
+    }
+  ],
+  "fixos": {
+    "Quem vigiar": [
+      {
+        "cliente_id": "pag-ess",
+        "nome": "Clínica Pagamento Essencial",
+        "instancia": "pag-ess",
+        "numero": "5548999990000",
+        "email": "ess@clinica.test",
+        "alerta": "",
+        "representante": "Dra. Ana",
+        "_conexao": {
+          "falhas": 2,
+          "avisado": true,
+          "desde": "28/11/2026, 10:00:00",
+          "clinica": true,
+          "religou": true
+        }
+      }
+    ]
+  },
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Gravar estado da conexão"
+  ],
+  "_nao_espera": [
+    "instance/restart",
+    "Notificar (religou)",
+    "Notificar (conexão)"
+  ]
+}

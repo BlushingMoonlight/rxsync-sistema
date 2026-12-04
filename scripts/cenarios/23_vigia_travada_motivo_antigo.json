@@ -1,0 +1,48 @@
+{
+  "_sobre": "Workflow 23 (DEC-252): a queda confirmada com a conexão travada (connecting) e a Evolution guardou um 401. Esperado: o alerta ao Jean com o motivo e a ressalva de que pode ser de uma queda anterior (a Evolution só guarda o código quando não volta sozinha). (antes: psql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_conexao', 'pag-ess', jsonb_build_object('falhas', 1, 'avisado', false, 'desde', '28/11/2026, 10:00:00'))\")",
+  "inicio": "Mudou a conexão?",
+  "itens": [
+    {
+      "instance": {
+        "state": "connecting"
+      }
+    }
+  ],
+  "fixos": {
+    "Quem vigiar": [
+      {
+        "cliente_id": "pag-ess",
+        "nome": "Clínica Pagamento Essencial",
+        "instancia": "pag-ess",
+        "numero": "5548999990000",
+        "email": "ess@clinica.test",
+        "alerta": "",
+        "representante": "Dra. Ana",
+        "_conexao": {
+          "falhas": 1,
+          "avisado": false,
+          "desde": "28/11/2026, 10:00:00"
+        }
+      }
+    ]
+  },
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Notificar (conexão)",
+    "Última desconexão guardada pela Evolution: 401",
+    "pode ser de uma queda anterior"
+  ],
+  "_nao_espera": [
+    "instance/logout"
+  ],
+  "simular": {
+    "Ler motivo da queda": [
+      {
+        "name": "pag-ess",
+        "connectionStatus": "connecting",
+        "disconnectionReasonCode": 401,
+        "disconnectionAt": "2026-11-20T13:00:00.000Z"
+      }
+    ]
+  }
+}

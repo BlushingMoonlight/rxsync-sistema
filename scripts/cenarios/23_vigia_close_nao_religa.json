@@ -1,0 +1,50 @@
+{
+  "_sobre": "Workflow 23 (DEC-252): a queda confirmada com o estado close (o WhatsApp desfez o aparelho). Esperado: o alerta ao Jean com o motivo guardado pela Evolution (401) e nenhum \"Restart\" (sem sessão, religar não adianta; só a leitura do código). (antes: psql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_conexao', 'pag-ess', jsonb_build_object('falhas', 1, 'avisado', false, 'desde', '28/11/2026, 10:00:00'))\")",
+  "inicio": "Mudou a conexão?",
+  "itens": [
+    {
+      "instance": {
+        "state": "close"
+      }
+    }
+  ],
+  "fixos": {
+    "Quem vigiar": [
+      {
+        "cliente_id": "pag-ess",
+        "nome": "Clínica Pagamento Essencial",
+        "instancia": "pag-ess",
+        "numero": "5548999990000",
+        "email": "ess@clinica.test",
+        "alerta": "",
+        "representante": "Dra. Ana",
+        "_conexao": {
+          "falhas": 1,
+          "avisado": false,
+          "desde": "28/11/2026, 10:00:00"
+        }
+      }
+    ]
+  },
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Notificar (conexão)",
+    "Ler motivo da queda",
+    "instance/fetchInstances?instanceName=pag-ess",
+    "Última desconexão guardada pela Evolution: 401 (o WhatsApp desfez o aparelho conectado"
+  ],
+  "_nao_espera": [
+    "instance/restart",
+    "Notificar (religou)"
+  ],
+  "simular": {
+    "Ler motivo da queda": [
+      {
+        "name": "pag-ess",
+        "connectionStatus": "close",
+        "disconnectionReasonCode": 401,
+        "disconnectionAt": "2026-11-28T13:00:00.000Z"
+      }
+    ]
+  }
+}

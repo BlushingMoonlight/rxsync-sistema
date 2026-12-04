@@ -1,0 +1,42 @@
+{
+  "_sobre": "Workflow 23 (DEC-251): o painel pede o código de números, mas a clínica não tem o número no cadastro. Esperado: o /instance/connect sem número e a resposta com o QR e sem_numero (o painel explica e mostra o QR). (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"INSERT INTO painel_usuarios (cliente_id, email, senha_hash) VALUES ('CLI-CNX-VIVO', 'viva@clinica.test', 'x'); INSERT INTO painel_sessoes (token_hash, usuario_id, cliente_id, expira_em) SELECT rx_central_sha(repeat('ab', 32)), id, cliente_id, now() + interval '8 hours' FROM painel_usuarios WHERE cliente_id = 'CLI-CNX-VIVO'\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "qr",
+        "numeros": true
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "simular": {
+    "Estado (link)": [
+      {
+        "instance": {
+          "instanceName": "cli-cnx-vivo",
+          "state": "close"
+        }
+      }
+    ],
+    "Pegar QR": [
+      {
+        "base64": "data:image/png;base64,QRTESTE",
+        "count": 1
+      }
+    ]
+  },
+  "_espera": [
+    "\"sem_numero\":true",
+    "QRTESTE"
+  ],
+  "_nao_espera": [
+    "?number=",
+    "codigo_numeros",
+    "\"ok\":false"
+  ]
+}
