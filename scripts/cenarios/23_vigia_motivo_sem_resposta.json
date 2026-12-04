@@ -1,0 +1,46 @@
+{
+  "_sobre": "Workflow 23 (DEC-252): a queda confirmada (close) e a Evolution não responde à leitura do motivo (404). Esperado: o alerta ao Jean sai sem a linha do motivo. (antes: psql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_conexao', 'pag-ess', jsonb_build_object('falhas', 1, 'avisado', false, 'desde', '28/11/2026, 10:00:00'))\")",
+  "inicio": "Mudou a conexão?",
+  "itens": [
+    {
+      "instance": {
+        "state": "close"
+      }
+    }
+  ],
+  "fixos": {
+    "Quem vigiar": [
+      {
+        "cliente_id": "pag-ess",
+        "nome": "Clínica Pagamento Essencial",
+        "instancia": "pag-ess",
+        "numero": "5548999990000",
+        "email": "ess@clinica.test",
+        "alerta": "",
+        "representante": "Dra. Ana",
+        "_conexao": {
+          "falhas": 1,
+          "avisado": false,
+          "desde": "28/11/2026, 10:00:00"
+        }
+      }
+    ]
+  },
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Notificar (conexão)",
+    "Ler motivo da queda",
+    "A assistente não está recebendo mensagens"
+  ],
+  "_nao_espera": [
+    "Última desconexão"
+  ],
+  "simular": {
+    "Ler motivo da queda": [
+      {
+        "error": "Not Found",
+        "status": 404
+      }
+    ]
+  }
+}

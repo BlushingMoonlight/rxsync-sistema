@@ -169,7 +169,7 @@ Os caminhos antigos que o servidor citava e o que ficou (PR da #219):
 
 | Caminho antigo | Quem citava | Agora |
 | --- | --- | --- |
-| Conta › WhatsApp (› Reconectar) | 23, `sql/040`, `042` | Conta › WhatsApp da clínica, botão "Reconectar ou trocar o número" (23 e `sql/079`); sem o código em uns 45 segundos, a tela diz que a RXSync foi avisada (o 23, `qr_nao_veio`, `sql/116`, DEC-243). O código vem direto, também com a conexão travada (o 23 desfaz a sessão antes); no celular da clínica (tela estreita), o código de números, com "Mostrar o código QR" para trocar (DEC-251) |
+| Conta › WhatsApp (› Reconectar) | 23, `sql/040`, `042` | Conta › WhatsApp da clínica, botão "Reconectar ou trocar o número" (23 e `sql/079`); sem o código em uns 45 segundos, a tela diz que a RXSync foi avisada (o 23, `qr_nao_veio`, `sql/116`, DEC-243). O código vem direto, também com a conexão travada (o 23 desfaz a sessão antes); no celular da clínica (tela estreita), o código de números (8 letras e números, que muda a cada poucos segundos), com "Mostrar o código QR" para trocar (DEC-251) |
 | Agenda › Ajustes da agenda › Pagamento | 32, `sql/044` | Agenda › Ajustes da agenda › Receber dos pacientes (32 e `sql/079`) |
 | Agenda › Integração | 12 | Agenda › Ajustes da agenda › Integração e planilhas › Reservio (12) |
 | Central › Marketing (› Leads) e Central › Números de WhatsApp | `sql/031`, `032`, `058` | saíram com a prospecção (DEC-224) |

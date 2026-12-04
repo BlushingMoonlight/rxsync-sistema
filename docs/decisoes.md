@@ -6348,14 +6348,20 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   - o botão "Reconectar ou trocar o número" mostra o código **direto**, sem tentar religar antes (o Jean prefere assim,
     para não ter erro), e fica com o nome;
   - com a conexão em `connecting`, o 23 **desfaz a sessão travada** (o logout da Evolution, `DELETE /instance/logout`)
-    antes de pedir o código. Só no toque do dono (a ação `qr`), nunca no `status` que o painel pergunta a cada 4
+    antes de pedir o código, e espera 3 segundos (a Evolution apaga a sessão antiga sem esperar, e o código novo não pode
+    nascer antes disso). Só no toque do dono (a ação `qr`), nunca no `status` que o painel pergunta a cada 4
     segundos, que apagaria o código na tela. Se a Evolution recusar a saída (a Baileys não sai com a conexão fechada), o
     23 religa (o "Restart"), espera 5 segundos e tenta a saída de novo; se falhar outra vez, segue: o painel espera e,
-    sem código, avisa o Jean (o `qr_nao_veio` da DEC-243);
+    sem código, avisa o Jean (o `qr_nao_veio` da DEC-243). Se o "Restart" trouxer a conexão de volta, a segunda saída a
+    desfaz mesmo assim: é o "código direto" que o Jean escolheu, e a clínica lê o código. Vale também para o link do
+    onboarding (`conectar.html`), antes do go-live;
   - com o painel aberto no **celular da clínica** (a tela estreita), o painel pede o **código de números**: o 23 manda o
     número da clínica (o `numero_whatsapp` do cadastro, só com dígitos e o 55) ao `/instance/connect`, e a tela mostra os
-    8 caracteres para digitar em Aparelhos conectados, "Conectar com número de telefone". Vale só para o número do
-    cadastro: sem ele, ou para trocar de número, o QR em outro aparelho;
+    8 caracteres (letras e números; o nome "código de números" fica) para digitar em Aparelhos conectados, "Conectar com
+    número de telefone". O código muda a cada QR novo da Evolution (a cada poucos segundos), e a tela diz para digitar o
+    novo se o WhatsApp recusar. Vale só para o número do cadastro: sem ele, ou para trocar de número, o QR em outro
+    aparelho. Um número antigo registrado sem o 9 pode não aceitar o código: o Jean confere com um celular de verdade antes
+    de anunciar;
   - o "Reconectar" da faixa "WhatsApp desconectado" já começa a reconectar (1 toque), em vez de só abrir a tela.
 - **Por quê:** o QR é o único caminho quando o WhatsApp desfez o aparelho (`close`) e, com a sessão travada, religar
   pode não voltar; o código direto é previsível para a clínica. O código de números resolve a dona que só tem o celular
@@ -6375,12 +6381,15 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     **"Restart"** da instância na Evolution (`POST /instance/restart`): a Evolution fecha a conexão e abre de novo pela
     sessão guardada, sem desfazer o aparelho. **Uma vez por queda** (a marca `religou` na `estado_workflows`, zerada quando
     volta), com o alerta "🔁 A vigia religou o WhatsApp travado" ao Jean. Cobre o caso da queda de 28/11/2026, em
-    `connecting` por 3 dias (DEC-223);
+    `connecting` por 3 dias (DEC-223). Numa queda geral (a mesma da DEC-223: metade ou mais das clínicas fora, com pelo
+    menos 3), não religa ninguém: o problema é da Evolution ou da VPS, e o Jean é avisado;
   - a vigia **nunca desconecta** ninguém: o logout é só do toque do dono (DEC-251). Com `close`, não religa (sem sessão,
     religar não adianta);
   - o alerta "📵 WhatsApp DESCONECTADO" traz o **motivo** da última desconexão que a Evolution guardou
-    (`/instance/fetchInstances`, só leitura: o código da Baileys, como `401`, o WhatsApp desfez o aparelho, e a data). É o
-    que separa as hipóteses do plano (H1 a H4) sem abrir os registros da Evolution.
+    (`/instance/fetchInstances`, só leitura: o código da Baileys, como `401`, o WhatsApp desfez o aparelho, e a data). A
+    Evolution v2.3.7 só guarda o código quando não volta a ligar sozinha (401, 403, 402 e 406): ele confirma ou descarta a
+    H1 do plano, mas não separa a H2 a H4, que seguem pelos registros da Evolution. Com a conexão em `connecting`, o
+    código guardado pode ser de uma queda anterior, e o alerta diz isso.
 - **Por quê:** o "Restart" não mexe na sessão da clínica; o que a DEC-243 temia ("sem ninguém olhando") era desfazer a
   sessão, e isso continua proibido para a vigia. O motivo no alerta encurta o diagnóstico da próxima queda.
 - **Substitui:** o "Descartado" da DEC-243, na parte do "Restart" sozinho.

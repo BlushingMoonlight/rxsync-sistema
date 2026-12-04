@@ -32,6 +32,7 @@
   "_espera": [
     "Desfazer a sessão travada",
     "DELETE https://rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io/instance/logout/cli-cnx-vivo",
+    "Esperar a limpeza da sessão",
     "\"status\":\"pendente\"",
     "QRTESTE"
   ],
