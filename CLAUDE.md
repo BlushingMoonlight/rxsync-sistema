@@ -93,7 +93,7 @@ modelo de PR). DEC-192.
   as credenciais vieram do SQLite do n8n antigo pela linha de comando, criptografadas e com a mesma chave, DEC-249; #319
   e `rxsync` #153); a trilha 3 em 04/12, antes de a Dra. Regina reconectar o WhatsApp (os bancos do Chatwoot e da Evolution no `atendimento-pg`); o fim em 04/12 (a
   cópia completa do Postgres antigo, testada e apagada no mesmo dia; o PR 6, sem o 07; o Postgres antigo, o Adminer e o
-  n8n de hoje, parado desde a janela, fora; os domínios antigos `app.` e `api.` e o DNS, DEC-250; por último, o PR 7).
+  n8n antigo, parado desde a janela, fora; os domínios antigos `app.` e `api.` e o DNS, DEC-250; por último, o PR 7).
   O n8n segue no fuso `Europe/Berlin`, o de antes: a troca para o de Brasília fica para um PR próprio, com a decisão do
   Jean (DEC-249).
 - DEC-251 e DEC-252 (o WhatsApp da Dra. Regina que cai, plano `docs/planos/2026-12-04-whatsapp-que-cai.md`): o
