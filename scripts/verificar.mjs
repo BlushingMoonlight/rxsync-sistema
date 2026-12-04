@@ -915,8 +915,8 @@ for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}
     const t = fs.readFileSync(f, 'utf8');
     if (/^docs\/(decisoes\.md|auditorias\/|planos\/)/.test(f) || f === 'sql/031_prospeccao_base.sql') continue;
     // Os domínios antigos do Chatwoot (app.) e da Evolution (api.) saíram de tudo no PR 6 da Fase 4 (DEC-236); o inventário
-    // conta quando saem do DNS (7.3) e o sql/ já aplicado nunca é editado.
-    if (f !== 'docs/inventario.md' && !/^sql\//.test(f) && /\b(app|api)\.rxsync\.com\.br/.test(t))
+    // conta quando saem do DNS (7.3), o sql/ já aplicado nunca é editado e os cenários _antigo conferem que o 10 o recusa.
+    if (f !== 'docs/inventario.md' && !/^sql\//.test(f) && !/^scripts\/cenarios\/.*_antigo\.json$/.test(f) && /\b(app|api)\.rxsync\.com\.br/.test(t))
       erro(`${f}: cita o domínio antigo (app.rxsync.com.br ou api.rxsync.com.br); use o endereço automático do Chatwoot ou da Evolution (Fase 4, DEC-236)`);
     if (/rxsync-n8n-e38038-187-127-49-110/.test(t)) erro(`${f}: cita o endereço antigo do n8n (rxsync-n8n-e38038-…); use https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io (Fase 4, plano 3.4)`);
   }
