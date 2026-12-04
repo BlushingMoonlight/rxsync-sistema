@@ -37,7 +37,7 @@ modelo de PR). DEC-192.
 - `n8n/`: formato da cópia (`id`, `name`, `active`, `nodes`, `connections`, `settings`). Mantenha o `id`. Nunca troque credenciais sem pedido.
 - `sql/`: próximo número livre (`NNN_assunto.sql`; olhe a pasta: em 02/12/2026, o 117). Um arquivo aplicado nunca é editado; para corrigir, crie outro. Sem `BEGIN/COMMIT` (o arquivo inteiro já roda numa transação). Evite `CREATE INDEX CONCURRENTLY`. Do `sql/054` em diante, os dois primeiros comandos são `SET LOCAL lock_timeout = '5s';` e `SET LOCAL statement_timeout = '60s';` (até 5 minutos): o arquivo falha rápido em vez de travar a agenda ou o cadastro (DEC-122; o `verificar.mjs` confere).
 - `sql/historico/`: estrutura do banco até a criação do repositório, idêntica à produção (conferido em 08/10/2026). Ordem e origem de cada tabela no `LEIA-ME.md`. Novos arquivos `sql/` seguem o mesmo modelo: cabeçalho (o que é, quem usa, pode rodar de novo), `IF NOT EXISTS` e um comentário por coluna.
-- Banco (Postgres): o Postgres dedicado do RXSync na VPS segue valendo até a Fase 4, quando os dados vão para o banco `rxsync` do Postgres do modelo "n8n with Postgres" (ADR 0012); a migração segue o plano `docs/planos/2026-12-01-fase4.md`, fechado pela DEC-233; em 03/12/2026 a Fase 4 estava na ordem 5 do calendário (o ensaio 2): a trilha 1 feita, o banco `rxsync` novo montado e conferido no ensaio 1, nada trocado no ar. 76 tabelas, todas da RXSync (contadas em 01/12/2026 no banco-modelo dos cenários, com todos os `sql/` até o 112). O projeto do Dr. André saiu por inteiro (DEC-221, #267, substitui a DEC-153): a `demo/drandrepontes/` do site, o workflow 42 e, no `sql/107`, as 5 tabelas e as 8 funções `demo_*`; o `rxsync-enterprise-evoluir` foi apagado em 30/11/2026. O plano Enterprise e a API (26 a 28, `api_chaves`, `rx_plano_enterprise`) ficam. A prospecção saiu em 01/12/2026 (DEC-224, #295): os workflows 50 a 54 e, no `sql/109`, os trechos dela nas funções da Central; as 27 tabelas `prosp_*`, as 126 funções `rx_prosp_*` e `rx_central_prosp*`, os 3 gatilhos, as 5 sequências `prosp_seq_*` e as colunas `cadastro.origem_clique` e `cadastro.origem_campanha` saíram no `sql/112` (DEC-224), sem guardar os dados. A lista completa, com quem lê e quem grava cada uma, está em `docs/mapa/banco.md` (seção 8).
+- Banco (Postgres): o Postgres dedicado do RXSync na VPS segue valendo até a Fase 4, quando os dados vão para o banco `rxsync` do Postgres do modelo "n8n with Postgres" (ADR 0012); a migração segue o plano `docs/planos/2026-12-01-fase4.md`, fechado pela DEC-233; em 04/12/2026, à tarde, a trilha 2 foi feita: o n8n novo (`rxsync-n8nwithpostgres-a30144-…`) e o banco `rxsync` no ar, o n8n antigo parado e o Postgres dedicado antigo trancado só para leitura e, desde a trilha 3 (no mesmo dia, DEC-253), sem uso: os bancos do Chatwoot e da Evolution foram para o Postgres dedicado novo `atendimento-pg`. Ele sai no fim (#322). 76 tabelas, todas da RXSync (contadas em 01/12/2026 no banco-modelo dos cenários, com todos os `sql/` até o 112). O projeto do Dr. André saiu por inteiro (DEC-221, #267, substitui a DEC-153): a `demo/drandrepontes/` do site, o workflow 42 e, no `sql/107`, as 5 tabelas e as 8 funções `demo_*`; o `rxsync-enterprise-evoluir` foi apagado em 30/11/2026. O plano Enterprise e a API (26 a 28, `api_chaves`, `rx_plano_enterprise`) ficam. A prospecção saiu em 01/12/2026 (DEC-224, #295): os workflows 50 a 54 e, no `sql/109`, os trechos dela nas funções da Central; as 27 tabelas `prosp_*`, as 126 funções `rx_prosp_*` e `rx_central_prosp*`, os 3 gatilhos, as 5 sequências `prosp_seq_*` e as colunas `cadastro.origem_clique` e `cadastro.origem_campanha` saíram no `sql/112` (DEC-224), sem guardar os dados. A lista completa, com quem lê e quem grava cada uma, está em `docs/mapa/banco.md` (seção 8).
   - clínica e site: `cadastro` (antes a planilha), `faq`, `nichos`, `uso_mensagens`, `documentos_recebidos`, `mini_teste`, `avisos_internos_dia`, `conversas_envios` (o envio das conversas no fim do contrato, sql/059, DEC-131), `atendimento_chamados` ("Precisam de você" em Hoje: pedido de pessoa e urgência, 30 dias, sql/067, DEC-171);
   - entrada do painel (sql/042, workflow 29, DEC-097): `painel_usuarios` (dono e equipe, sql/051, DEC-115), `painel_desafios`, `painel_sessoes`, `painel_aparelhos`, `painel_registro`; exclusão da conta (sql/051, DEC-114): `conta_exclusoes`; códigos de uso único entre os workflows 10, 13, 24 e 26 (sql/062, DEC-148): `painel_codigos`. O painel só entra pela sessão (sql/100 e sql/101, DEC-212 e DEC-213): nenhum workflow lê token do pedido, e a `token_autoedicao` do cadastro é só a chave interna da clínica; as propostas de ajuste do assistente de gestão (sql/094, DEC-209): `assistente_propostas`;
   - agenda: `agendamentos`, `grade_horarios`, `fila_espera`, `feriados_regras`, `feriados_config`, `integracoes_agenda`, `integracao_pendencias` (o que a equipe faz à mão no Reservio, sql/078, DEC-173), `medicos`, `tipos_consulta`, `grade_medicos`, `funcoes_medico`, `perguntas_preconsulta`, `respostas_preconsulta`;
@@ -62,7 +62,7 @@ modelo de PR). DEC-192.
 - Antes de abrir o PR: `node scripts/verificar.mjs`.
 - O site fica em `BlushingMoonlight/rxsync` (GitHub Pages).
 
-## Onde paramos (em 03/12/2026)
+## Onde paramos (em 04/12/2026)
 
 - DEC-205 e DEC-206: excluir, congelar, renovar e reativar a clínica pela fila do Asaas.
 - DEC-207 a DEC-209: os lugares das assistentes são gerados; caminhos conferidos; o assistente de gestão muda ajuste só por proposta confirmada.
@@ -87,26 +87,21 @@ modelo de PR). DEC-192.
   (risco aceito); o padrão de nomes da #265 (Q-265-1 a 11); as respostas do redesenho (Q-RD-1 a 8) e o card do CFM sem
   "Pronta para"; a Fase 4 anda de dia, com só as janelas longas à noite; o código do WhatsApp que não vem no Reconectar
   (sql/116, a Evolution na v2.3.8).
-- Fase 4 (ADR 0011 e 0012; DEC-233; plano `docs/planos/2026-12-01-fase4.md`), no ritmo rápido da DEC-244 (calendário
-  da seção 10.2):
-  - **feito:** a trilha 1, em 02/12 (o Chatwoot e a Evolution nos endereços automáticos); os passos A0 a A4 (o n8n novo
-    parado no `rxsync-n8nwithpostgres-4goxva`, o Postgres `rxsync-pg`, os bancos e as credenciais temporárias); o PR 4
-    (#313, o workflow 07 e a Action "Fase 4"); a ordem 4 em 03/12 (a sobra fora, a montagem e a estrutura nos dois
-    bancos, o ensaio 1 com 55 tabelas iguais);
-  - **o calendário (DEC-249: o ensaio 2 de 03/12 parou no começo, porque o n8n de hoje usa SQLite, e tudo andou um dia):**
-    o ensaio 2 em 04/12, às 21h, e, só com ele 100% limpo, a janela da trilha 2 na mesma noite (das 22h à meia-noite, com
-    o Merge do PR 5, o #319 e o `rxsync` #153, dentro dela; o n8n passa pela linha de comando, com as credenciais
-    criptografadas e a mesma chave, e fica no fuso de hoje, `Europe/Berlin`; os roteiros na descrição do #319); a
-    trilha 3 em 05/12 (o Chatwoot e a Evolution no Postgres dedicado novo `atendimento-pg`; o roteiro na descrição do PR
-    dela); sem dias de olho, o fim em 06/12 (o roteiro na descrição do PR 7): o snapshot do dia, a cópia completa do
-    Postgres antigo guardada fora dele, o teste de restauração dela (4.8) e a cópia apagada logo depois (Q-F4-18), o
-    Merge do PR 6, a 7.2 com o ok do Jean (com o n8n antigo) e, por último, o Merge do PR 7. Depois da 7.2 e antes
-    do Merge do PR 7, saem os domínios antigos (`app.` e `api.`) e o DNS (7.3), sem o registro de acessos do Traefik: o
-    Jean tira do Dokploy, confere a Dra. Regina e apaga o DNS; se algo quebrar, recoloca o domínio.
+- Fase 4 (ADR 0011 e 0012; DEC-233; plano `docs/planos/2026-12-01-fase4.md`; o calendário da seção 10.2):
+  - **feito:** a trilha 1, em 02/12 (o Chatwoot e a Evolution nos endereços automáticos); a ordem 4 em 03/12 (a montagem e
+    o ensaio 1); a trilha 2 em 04/12, à tarde, adiantada da noite (#319 e `rxsync` #153): o n8n novo no
+    `rxsync-n8nwithpostgres-a30144-…`, com o banco `rxsync`, os 28 workflows ativos e a prova do GitHub certa; os webhooks
+    do Chatwoot, do Asaas sandbox e do Resend no endereço novo; a Central no banco novo; o n8n antigo parado e o banco
+    antigo trancado só para leitura. Os workflows e as credenciais vieram do SQLite do n8n antigo pela linha de comando,
+    criptografados e com a mesma chave, e o n8n segue no fuso `Europe/Berlin` (DEC-249); a trilha 3 em 04/12, logo depois
+    (#321, DEC-253): os bancos do Chatwoot e da Evolution no `atendimento-pg`, copiados com os dois parados, antes de a Dra.
+    Regina reconectar o WhatsApp;
+  - **o resto, no mesmo dia (DEC-253):** o conserto do WhatsApp (#328 e `rxsync` #156) e a reconexão; o fim (#322, com o ok
+    do Jean e o snapshot do dia); o Asaas fora do sandbox (#323); as telas do Reservio e o roteiro de testes (#324 a #326).
 - A fila depois da Fase 4 (DEC-245; nenhuma Issue sem etapa): 1) #220, o Reservio; 2) #223, as telas do Reservio no padrão
   do painel; 3) #66, o Asaas fora do sandbox, com os passos do Jean; 4) #168, o roteiro final de testes do Jean; 5) #94, a
   senha própria dos avisos internos; 6) #265, a padronização dos nomes. A #89 e a #167 acompanham todas.
-- Tarefas do Jean (#167): os passos da Fase 4 (o ensaio 2, a janela e o fim); depois, as da fila: a conta de teste do
+- Tarefas do Jean (#167): os passos de 04/12 (a reconexão do WhatsApp da Dra. Regina e da RXSync, o fim e o Asaas); depois, as da fila: a conta de teste do
   Reservio (#220 e a parte P da #168), os passos 1 a 5 do Asaas (#66), a senha, o WhatsApp e a chave sandbox do Asaas da
   clínica interna nova (#168), ligar a `termos_v10` e mandar um e-mail só de 30 dias (DEC-237).
 - A fonte de verdade é a #89 (índice) e a #167 (tarefas do Jean); se este trecho divergir delas, valem elas.
