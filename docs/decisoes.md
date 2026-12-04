@@ -6332,7 +6332,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 **A cópia completa do Postgres antigo é apagada no mesmo dia do teste**
 - **Data:** 03/12/2026.
 - **Decisão** (o Jean, 03/12/2026, 13h20; responde a Q-F4-18 do plano `planos/2026-12-01-fase4.md`): a cópia completa
-  do Postgres antigo (4.8), feita no dia do fim (06/12/2026, DEC-249) na pasta `/copias` do `atendimento-pg`, é **apagada logo
+  do Postgres antigo (4.8), feita no dia do fim (04/12/2026, DEC-253) na pasta `/copias` do `atendimento-pg`, é **apagada logo
   depois do teste de restauração**, no mesmo dia, antes do fim do dia. Daí em diante, a volta é o snapshot da VPS do dia.
 - **Por quê:** a cópia só existe para provar que o Postgres antigo restaura antes de ele sair. Guardada, ela manteria os
   dados que não vieram, inclusive os da Tudech, que a DEC-234 diz que somem com o Postgres antigo.
