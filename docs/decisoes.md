@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-251**; a DEC-247 e a DEC-248 são dos PRs da fila, #323 e #324, e a DEC-250 vem no PR 7),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-254**; a DEC-246 vem no #321, a DEC-247 e a DEC-248 são dos PRs da fila, #323 e #324, a DEC-250 vem no PR 7, #322, e a DEC-251 e a DEC-252, no #328),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -282,7 +282,9 @@ correspondente.
 | [DEC-242](#dec-242) | A Fase 4 anda de dia: cada passo que só tira o Chatwoot ou a Evolution do ar pelo "Deploy" (1 a 2 minutos) acontece assim que estiver pronto; as janelas maiores seguem à noite (DEC-233); o calendário da seção 10.2 do plano refeito | vigente | — |
 | [DEC-243](#dec-243) | O código do WhatsApp que não vem no Reconectar: o 23 responde "gerando" (nunca um código vazio), o painel espera uns 45 segundos, avisa a RXSync (`qr_nao_veio`, `sql/116`) e diz à clínica o que fazer; a Evolution passa à v2.3.8 pelo Jean (o roteiro na descrição do PR) | vigente | — |
 | [DEC-244](#dec-244) | O ritmo rápido da Fase 4: o ensaio 2 e a janela da trilha 2 na mesma noite (03/12), a trilha 3 no dia seguinte (04/12) e, sem dias de olho, o fim com a cópia completa testada em 05/12; os domínios antigos e o DNS, depois, sem data | vigente; as datas, substituídas pela DEC-249 | — |
-| [DEC-249](#dec-249) | O n8n de hoje usa SQLite: os workflows e as credenciais (criptografadas, com a mesma chave) passam pela linha de comando do n8n; o fuso fica `Europe/Berlin`; o ensaio 2 e a janela em 04/12, a trilha 3 em 05/12 e o fim em 06/12 | vigente | — |
+| [DEC-245](#dec-245) | A fila do RXSync depois da Fase 4: nenhuma Issue sem etapa (etapa 0, a Fase 4; depois #220, #223, #66, #168, #94 e #265) | vigente | — |
+| [DEC-249](#dec-249) | O n8n de hoje usa SQLite: os workflows e as credenciais (criptografadas, com a mesma chave) passam pela linha de comando do n8n; o fuso fica `Europe/Berlin`; o ensaio 2 e a janela em 04/12, a trilha 3 em 05/12 e o fim em 06/12 | vigente; as datas da trilha 3 e do fim, substituídas pela DEC-253 | — |
+| [DEC-253](#dec-253) | Tudo do RXSync fecha em 04/12/2026: a trilha 3 logo depois da trilha 2 e antes de a Dra. Regina reconectar o WhatsApp (ela lê o código uma vez só), depois o conserto do WhatsApp, o fim, o Asaas e a fila | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -6303,6 +6305,28 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Origem:** decisão do Jean de 03/12/2026, às 12h50, com os ajustes das 12h55 e das 13h20.
 - **Mapa:** —
 
+### DEC-245
+**A fila do RXSync depois da Fase 4: nenhuma Issue sem etapa**
+- **Data:** 03/12/2026.
+- **Decisão** (o orquestrador com o Jean, 03/12/2026): toda Issue aberta tem uma etapa. A **etapa 0** é a Fase 4, até o PR 7
+  e o fim (plano `planos/2026-12-01-fase4.md`). Depois dela, a fila é, nesta ordem:
+  1. **#220** (P1): a integração com o Reservio;
+  2. **#223**: as telas do Reservio no padrão do painel (depende da #220);
+  3. **#66** (P1): o Asaas fora do sandbox, com os passos do Jean no Asaas;
+  4. **#168**: o roteiro final de testes do Jean, com tudo isso no ar;
+  5. **#94** (P4): a senha própria dos avisos internos (a seção 4);
+  6. **#265**: a padronização dos nomes (os pacotes do 9b, pelo padrão da DEC-239).
+
+  A **#89** (o índice) e a **#167** (as tarefas do Jean) acompanham todas as etapas. A ordem do "plano de zerar"
+  (`planos/2026-11-18-zerar.md`) vale como registro; a ordem de trabalho é esta.
+- **Por quê:** a Fase 4 muda o servidor, o banco e os endereços de tudo; o Reservio (#220) é o que falta para a primeira
+  clínica de verdade, e as telas dele (#223) vêm logo depois; o Asaas (#66) depende dos passos do Jean; o teste final
+  (#168) só faz sentido com tudo isso no ar; a senha dos avisos (#94) e os nomes (#265) não mudam nada para a clínica.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** organização das Issues de 03/12/2026.
+- **Mapa:** —
+
 ### DEC-249
 **O n8n de hoje passa pela linha de comando, no mesmo fuso, um dia depois**
 - **Data:** 03/12/2026.
@@ -6330,7 +6354,31 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   - nenhum horário muda calado;
   - mudar o roteiro, revisar e ensaiar não cabia até a meia-noite de 03/12.
 - **Substitui:** as datas da DEC-244 (o ritmo fica) e, no plano, a cópia do banco `n8n` e o fuso de Brasília da 5.2.
-- **Situação:** vigente.
+- **Situação:** vigente; as datas da trilha 3 e do fim, substituídas pela DEC-253.
 - **Código antigo:** —
 - **Origem:** o achado do ensaio 2 e a resposta do Jean de 03/12/2026, às 21h25.
+- **Mapa:** —
+
+### DEC-253
+**Tudo do RXSync fecha em 04/12/2026, com a trilha 3 antes de a Dra. Regina reconectar**
+- **Data:** 04/12/2026.
+- **O que aconteceu:** a janela da trilha 2 terminou em 04/12/2026, à tarde, adiantada da noite (o n8n novo e o banco
+  `rxsync` no ar, os 28 workflows ativos). O WhatsApp da Dra. Regina (CLI-904), a única clínica, e o da RXSync (CLI-000)
+  estavam fora.
+- **Decisão** (o Jean, 04/12/2026; muda a 10.2 do plano `planos/2026-12-01-fase4.md`):
+  - o resto do RXSync fecha no mesmo dia, nesta ordem: a fila (#320); **a trilha 3** (#321); o conserto do WhatsApp
+    (#328 e `rxsync` #156) e a reconexão da Dra. Regina e da RXSync; o fim (#322, com o ok do Jean e o snapshot do dia);
+    o Asaas fora do sandbox (#323, com o ok do Jean e o snapshot); as telas do Reservio e o roteiro de testes (#324 a #326,
+    `rxsync` #154 e #155);
+  - a trilha 3 vai **antes** de a Dra. Regina reconectar: com o WhatsApp já fora, a parada do Chatwoot e da Evolution não
+    tira nada da clínica, e ela lê o código uma vez só, com a Evolution já no banco final;
+  - sem o ensaio separado da trilha 3: a cópia vai com os dois parados, a contagem tem de sair igual em tudo, e a volta é
+    só recolocar a ligação antiga (os bancos antigos não mudam).
+- **Por quê:** a Dra. Regina é a única clínica e estava sem WhatsApp; reconectar antes da trilha 3 arriscaria pedir o
+  código duas vezes no mesmo dia. Deixar a cadeia para os dias seguintes manteria dois Postgres e o n8n antigo sem
+  necessidade.
+- **Substitui:** as datas da trilha 3 (05/12) e do fim (06/12) da DEC-249.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** o pedido do Jean ao orquestrador, em 04/12/2026, depois da janela.
 - **Mapa:** —
