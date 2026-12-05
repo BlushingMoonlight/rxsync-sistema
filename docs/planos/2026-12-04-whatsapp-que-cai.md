@@ -227,7 +227,22 @@ Entraram em 04/12/2026, logo depois da trilha 3 (DEC-253), com o n8n novo no ar,
 - Q-WA-3 → DEC-251: sim, o botão fica "Reconectar ou trocar o número".
 - Q-WA-4 → DEC-251: sim, o código de números quando o painel está no celular da clínica.
 
-## 9. Fontes (pesquisa de 04/12/2026)
+## 9. O que se achou (04/12/2026, à noite; DEC-256)
+
+- Desde as 20h07, a Evolution estava num ciclo de "error in sending keep alive" a cada 60 a 90 segundos, sem abrir a
+  conexão, e a Central mostrava `connecting`. No fim da Fase 4 (#322, passo 12), o `CACHE_REDIS_URI` da Evolution
+  apontava para o `rxsync-redis-nj5qc1`, que **já não existia**. Com o Redis novo dentro do Compose, a conexão da
+  Dra. Regina **voltou sozinha às 22h30, sem ler código**.
+- **A causa provável** das quedas desde 28/11 é esse Redis que faltava: sem ele, a Evolution abre uma conexão nova (o
+  código lido), mas não retoma a sessão que já existe, e toda queda comum vira um `connecting` sem fim (a H0 e a H2 da
+  seção 3 juntas). O `401` gravado às 17h07:32, 30 segundos antes do `open` das 17h08, é a sessão velha fechada quando
+  ela leu um código novo, e não um aparelho tirado pelo WhatsApp.
+- **Descartados:** um logout automático nosso; o contato-robô `123456` do Chatwoot (`CHATWOOT_BOT_CONTACT=false`); uma
+  segunda Evolution ou outro programa no mesmo Redis.
+- **A prova é daqui para a frente:** 7 dias sem queda confirmam. Se ela cair de novo, a vigia (DEC-257, no PR da vigia) grava o motivo, e
+  as próximas suspeitas são a H3 (a Baileys `7.0.0-rc.9` da v2.3.8) e o celular dela (a H1).
+
+## 10. Fontes (pesquisa de 04/12/2026)
 
 - A issue #2437 da Evolution (o `{"count": 0}` e os erros `515` e `408`):
   <https://github.com/evolution-foundation/evolution-api/issues/2437>.
