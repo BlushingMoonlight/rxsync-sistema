@@ -596,6 +596,11 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
   manda ao 02; nada vai à Maria). Quem for mexer nela parte do 127.
 - A chave `maria_eventos` não muda: o `chat.iniciado` entra num SQL próprio, depois do teste com a marca `teste`.
 
+### Os avisos não lidos no início da Central (sql/131, DEC-275)
+
+- Refeita: a `rx_central_tela_inicio` (a do `sql/124`, mais `avisos_nao_lidos`: os `central_avisos` sem `lido_em`, ou
+  zero com a chave `tela_avisos` desligada). Quem for mexer nela parte do 131.
+
 ### O aviso interno com o nome novo (sql/110, DEC-225)
 
 - `sql/110`: 22 funções recriadas só com a troca do nome da chave do texto do aviso interno (do nome antigo, o do mensageiro, para
@@ -676,3 +681,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-266](../decisoes.md#dec-266) · O chat da Maria (`sql/125`): a tabela `chat_pedidos`, a `rx_chat_estado`, a `rx_chat_pedido_gravar` (o limite de 3 por WhatsApp por hora), a `rx_chat_atrasados` e o pedido do chat como lead; a `maria_eventos` não muda
 - [DEC-268](../decisoes.md#dec-268) · `sql/126`: a `rx_lead_fref` (a marca do pedido do chat como `h-CHAT-NNN`) e o teto geral de 30 pedidos do chat por hora na `rx_chat_pedido_gravar`
 - [DEC-269](../decisoes.md#dec-269) · `sql/127`: o índice `chat_pedidos_criado_ix`, a linha `45_teto` da `estado_workflows` e o `avisar` da `rx_chat_pedido_gravar` (o aviso do teto só na Central, no aparelho e no e-mail)
+- [DEC-275](../decisoes.md#dec-275) · `sql/131`: a `rx_central_tela_inicio` com o `avisos_nao_lidos` (o número no botão Avisos da Central)
