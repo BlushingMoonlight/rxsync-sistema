@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-263**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-265**; a DEC-263 vem no PR do cadastro progressivo),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -299,6 +299,7 @@ correspondente.
 | [DEC-260](#dec-260) | O aviso à Maria: a fila `maria_saida`, os gatilhos do cadastro, do mini teste e do pedido de demonstração e o workflow 44, com os 4 tipos ligados no PR 12; nada sai antes da chave do Jean (J-87) | vigente (o lead novo vai sempre com a chave: DEC-261) | — |
 | [DEC-261](#dec-261) | Lead novo nunca fica sem resposta: o e-mail ao Jean na hora (pedido de demonstração, cadastro começado e teste ao vivo) e o lead novo sempre à Maria com a chave dela (`sql/123`) | vigente | — |
 | [DEC-262](#dec-262) | Os Termos v10, v11 e v12 numa versão só, no passo 17 do plano da Maria, com um e-mail de 30 dias e um aceite | vigente | — |
+| [DEC-264](#dec-264) | Os leads na Central: as respostas do Jean às Q-LD-1 a Q-LD-6 (as listas saem do Crescimento; a Maria devolve o que fez num evento só; a primeira mensagem dela conta como "Em conversa"; um lead por pessoa; Leads na barra e no trilho; as metas da medição) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -6813,7 +6814,8 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     até o Jean decidir tirar. A origem vai sem o identificador do clique também à Maria (o `referrer` sem a parte depois do
     "?") e a URL e a chave seguem a mesma regra do lote (https e pelo menos 32 letras);
   - **a visão de leads na Central** (os pedidos, os cadastros parados e os testes ao vivo juntos, com a origem, a data,
-    o estado e o que a Maria já fez) segue o método: fluxograma, encaixe e protótipo, no PR seguinte.
+    o estado e o que a Maria já fez) segue o método: o fluxo, o encaixe e a prancheta estão em
+    [`docs/front/leads.md`](front/leads.md), à espera do ok do Jean (Q-LD-1 a Q-LD-6); o código vem depois.
 - **Por quê:** o lead esfria em horas; o e-mail chega no celular do Jean na hora, sem depender de ele abrir a Central.
 - **Descartado:** pôr os dados no aviso da Central (a regra da DEC-061 continua: as notificações aparecem na tela
   bloqueada); esperar a Maria ligar para avisar o Jean.
@@ -6838,3 +6840,25 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** J-89 da #167, respondida pelo Jean em 04/12/2026.
 - **Mapa:** [banco](mapa/banco.md)
+
+### DEC-264
+**Os leads na Central: as respostas do Jean ao desenho**
+- **Data:** 05/12/2026.
+- **Contexto:** o desenho da visão de leads ([`docs/front/leads.md`](front/leads.md), DEC-261) saiu com as questões
+  Q-LD-1 a Q-LD-6 e as fotos (J-91 da #167).
+- **Decisão** (o Jean, 05/12/2026, todas as sugestões):
+  - **Q-LD-1:** as listas de pedidos de demonstração, testes ao vivo e cadastros parados saem do Crescimento e ficam só
+    em Leads; o Crescimento fica com os números;
+  - **Q-LD-2:** a Maria devolve o que fez com cada lead num evento só, `lead.atualizado`, com o estado; muda a seção 8.4
+    do plano dela, num PR no `marialuisa-sistema`, e o que fala com a Maria nasce desligado;
+  - **Q-LD-3:** a primeira mensagem da Maria conta como "Em conversa" (o lead sai de "Sem resposta");
+  - **Q-LD-4:** a mesma pessoa (o mesmo telefone ou e-mail) é um lead só, com tudo o que fez na linha do tempo;
+  - **Q-LD-5:** "Leads" entra na barra do celular e no trilho do iPad, entre Clientes e Avisos;
+  - **Q-LD-6:** as metas: a mediana até a primeira resposta abaixo de 2 horas no horário comercial e todos os leads
+    respondidos em 24 horas, revistas depois de um mês de dados.
+- **Por quê:** um lugar só para o que precisa de ação, com estado, e a análise separada.
+- **Descartado:** —
+- **Situação:** vigente; o código segue a ordem do desenho, no PR seguinte.
+- **Código antigo:** —
+- **Origem:** J-91 da #167, respondida pelo Jean em 05/12/2026.
+- **Mapa:** [central](mapa/central.md)
