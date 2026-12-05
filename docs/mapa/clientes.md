@@ -235,14 +235,11 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
    juntos. O `verificar.mjs` confere as três desde o PR 1 de 22/10/2026 (DEC-140).
 2. **[anotação]** **Gatilhos sem intervalo escrito.** "De 5 em 5 minutos" (23) e "De hora em hora" (25) não têm o intervalo no
    parâmetro e dependem do padrão do n8n.
-3. **[pendência, #66]** **Asaas no sandbox** em 24 e 25 (ver [README](README.md), ponto 3; #66). Desde o PR B da #191, o endereço vem do
-   banco (`rx_asaas_api()`, `sql/062`, pela chave `asaas_ambiente` da Central): sair do sandbox é virar a chave, sem
-   mexer nos workflows (o 24, o 25, o 30 e o 31 juntos).
-4. **[anotação]** **Plano Enterprise da RXSync:** hoje nenhum sistema de fora está ligado à API: o projeto Enterprise que
+3. **[anotação]** **Plano Enterprise da RXSync:** hoje nenhum sistema de fora está ligado à API: o projeto Enterprise que
    usava a API (o do Dr. André) saiu por inteiro em 30/11/2026 (DEC-221). O plano e a API continuam.
-5. **[risco aceito, DEC-140]** **Regras de cada campo em dois lugares.** O 24 ("Validar e montar") e a `rx_central_validar` (`sql/029`, Central)
+4. **[risco aceito, DEC-140]** **Regras de cada campo em dois lugares.** O 24 ("Validar e montar") e a `rx_central_validar` (`sql/029`, Central)
    têm as mesmas regras; mudou uma, muda a outra (decisão I; #82).
-6. **[anotação]** **Nos 15 dias do fim do contrato, o painel só baixa e sai** (DEC-131, `sql/059`). O 31 continua apagando o
+5. **[anotação]** **Nos 15 dias do fim do contrato, o painel só baixa e sai** (DEC-131, `sql/059`). O 31 continua apagando o
    `token_autoedicao` (os workflows 12, 13, 23, 24 e 32 recusam tudo), e a `rx_painel_aberto` aceita a clínica
    "Cancelado" ou "Teste encerrado" só pelo 29: entrar, criar a senha (sem trocar o token nem pedir os Termos), "Baixar
    meus dados" e "Sair". A tela reduzida do painel está no site desde o `rxsync` #76 (22/10/2026): antes dela, a página
