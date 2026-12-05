@@ -9,8 +9,8 @@ Jean, o código. Este documento é para o Jean (que aprova pelas fotos) e para a
 **Estado:**
 - o fluxo, o encaixe e a prancheta saíram, e o Jean aprovou o desenho em 03/12/2026, sem ajustes (**DEC-248**: as
   respostas das 4 questões estão na seção 4);
-- o código vem no par de PRs seguinte (o painel no `rxsync`; o 12, o 24 e o SQL aqui), com base neste, e entra depois
-  do fim da Fase 4, na ordem da fila (DEC-245).
+- o código saiu: o painel no `rxsync`; o 12, o 24 e o `sql/118` aqui (o mapa e o catálogo junto). Entra depois do fim da
+  Fase 4, na ordem da fila (DEC-245).
 
 **Não há função nova** (a #223 pede isso): tudo o que existe continua, só que no lugar que os moldes e as regras de
 disposição pedem ([`painel-novo.md`](../mapa/painel-novo.md), seção 9; o [método](metodo.md)).
@@ -30,7 +30,7 @@ de hoje (`antes-*`) e as da proposta (`depois-r*`). As fotos de hoje foram tirad
 | A-4 | Reservio | **Dois jeitos de salvar na mesma página:** a chave da integração salva na hora; os serviços, o profissional e os horários esperam o "Salvar". | regra 14 |
 | A-5 | Reservio | **"Para fazer no Reservio" é o que precisa de ação**, mas está numa página de ajuste, a 4 toques de Hoje. É o tipo de coisa que o molde A põe em "Precisa de você". | molde A; regra 7 |
 | A-6 | Reservio | "Sincronizar agora" e "Atualizar a lista de serviços" são dois botões para coisas raras, no meio da página. | regra 7 |
-| A-7 | Reservio | O texto "feito por a equipe" está errado; o certo é "feito pela equipe". | texto |
+| A-7 | Reservio | O texto "feito por a equipe" estava errado; o certo é "feito pela equipe". | texto |
 | A-8 | Conectar ([antes-07](fotos/reservio/antes-07-conectar-teste.png)) | O campo "Plataforma" tem o Reservio, o iClinic, o Doctoralia, o Feegow, o Clinicorp e "Outro" (DEC-197): só o Reservio conecta; os outros mostram o atalho "Link de agendamento do seu sistema". O conectar está num cartão dentro da página, e a tabela do mapa diz que conectar o Reservio é o molde F (passos). | molde F; regra 11 |
 | A-9 | Nova consulta ([antes-08](fotos/reservio/antes-08-nova-consulta-horarios.png)) | **Dois campos de serviço:** o texto livre e o "Serviço do Reservio". **Dois jeitos de escolher o horário:** dia, hora e duração à mão, ou "Ver horários livres no Reservio". A folha precisa de rolagem. | "um jeito só" (P1); molde H |
 | A-10 | Nova consulta, recusa ([antes-09](fotos/reservio/antes-09-nova-consulta-recusa.png)) | Os horários livres aparecem entre o botão e os campos de dia e hora. Os campos continuam com o horário recusado. | molde H |
@@ -75,7 +75,8 @@ Agenda (molde B)
   Nova consulta (folha H)
 -   "Serviço" (texto) e "Serviço do Reservio" → um campo só: "Serviço (do Reservio)"
 -   "Ver horários livres no Reservio", hora e duração à mão → os horários livres aparecem sozinhos (DEC-248)
-    (ficam: médico, tipo, observações e o link de pagamento; "Remarcar" usa a mesma folha)
+    (ficam: médico, tipo, observações e o link de pagamento; "Remarcar" usa a mesma folha, com "Manter" o horário já
+    escolhido, para corrigir o nome, o telefone ou as observações sem mudar o horário, como hoje)
 Agenda › Ajustes da agenda › Integração e planilhas › Reservio
   conectado: página E (antes: página com 5 cartões)
 -   "Para fazer no Reservio" (a lista) → vai para Hoje e para a Agenda; aqui fica só a linha "N para fazer no Reservio"
@@ -161,9 +162,9 @@ serviço marcado, nenhum horário livre no dia) sai nas fotos do painel de verda
 - os textos são os da proposta: o código usa os nomes do dicionário.
 
 **As rodadas** (ADR 0004): a primeira rodada (390 px, claro) passou por 3 revisões independentes; o Jean aprovou sem
-ajustes; a rodada final saiu em 390 e 820 px, claro e escuro. O código vem num par de PRs: um no `rxsync` (o painel e as
+ajustes; a rodada final saiu em 390 e 820 px, claro e escuro. O código saiu num par de PRs: um no `rxsync` (o painel e as
 telas) e um no `rxsync-sistema` (a mensagem do 12, a ação de reabrir do 12 e o SQL dela, o 24, os lugares da
-assistente e a lista dos caminhos). O mapa (`painel-novo.md`, seções 1, 6 e 9; `atendimento.md`) e o catálogo mudam
+assistente e a lista dos caminhos). O mapa (`painel-novo.md`, seções 1, 6 e 9; `atendimento.md`) e o catálogo mudaram
 nesse par.
 
 ## 4. As questões, respondidas pelo Jean em 03/12/2026 (DEC-248)

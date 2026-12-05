@@ -6371,7 +6371,8 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente.
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 03/12/2026, sobre o desenho do #324 e do `rxsync` #154.
-- **Mapa:** o par de PRs do código atualiza o `painel-novo.md` e o `atendimento.md`.
+- **Aplicação:** o painel (Hoje, a Agenda, a Nova consulta e a página do Reservio), o 12 (`pendencia_reabrir` e o texto do aviso, que manda olhar Hoje), o 24 (a trava `reservio_servico`, só para o painel; corrigir o nome, o telefone ou as observações sem mudar o início e o fim da consulta não pede o serviço, pelo "Manter" da Remarcar) e o `sql/118` (`rx_integracao_pendencia_reabrir` e `rx_agenda_reservio_exige`).
+- **Mapa:** `painel-novo.md` (itens 17a, 24, 29 e 66 a 68), `atendimento.md` (seção 12), `jornadas.md`, `funcionalidades.md` (3.34) e `camadas.md` (P05).
 
 ### DEC-249
 **O n8n de hoje passa pela linha de comando, no mesmo fuso, um dia depois**

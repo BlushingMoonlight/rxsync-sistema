@@ -69,7 +69,7 @@ flowchart LR
 | Reservio | 12 → `agendamentos` | A cada 2 min, o que mudou lá entra aqui (`origem_externa = 'reservio'`; a primeira leitura traz todas as reservas). Com o Reservio conectado (DEC-173), a assistente oferece os horários livres do Reservio na hora, só dos serviços que a clínica marcou, e cria a reserva lá antes de confirmar; a equipe, o assistente de gestão e a API passam pelo 24 → 12 e a reserva é criada na hora. |
 | `agendamentos` | `avisos_saida` → 27 | Gatilho: `agendou`, `remarcou`, `cancelou` (só para clínica Enterprise com destino ligado). |
 | Consulta cancelada | 11 → paciente da fila | Vira vaga oferecida a quem espera (fora do Essencial). |
-| Cancelar, remarcar (a reserva antiga) ou bloquear numa clínica com Reservio | 12 → `integracao_pendencias` → WhatsApp de alertas (ou Central › Avisos) e painel | A API do Reservio não faz: vira pendência com quem fez (paciente, equipe, assistente de gestão, API), aparece em Agenda › Ajustes da agenda › Integração e planilhas › Reservio com "Já fiz" e some sozinha quando a reserva volta cancelada do Reservio. |
+| Cancelar, remarcar (a reserva antiga) ou bloquear numa clínica com Reservio | 12 → `integracao_pendencias` → WhatsApp de alertas (ou Central › Avisos) e painel | A API do Reservio não faz: vira pendência com quem fez (paciente, equipe, assistente de gestão, API), aparece em Hoje ("Precisa de você") e no "Filtro" da Agenda com "Já fiz" (DEC-248) e some sozinha quando a reserva volta cancelada do Reservio. |
 
 ## 3. Lembretes, fila de espera e mensagens automáticas
 
