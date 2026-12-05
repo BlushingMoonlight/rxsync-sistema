@@ -1,0 +1,80 @@
+{
+  "_sobre": "Workflow 10 (DEC-272, sql/128, P1 de 05/12/2026): a pessoa manda a foto de um exame, sem texto. Esperado: nada vai para a IA; sai só \"Recebi, vou deixar para a equipe ver.\", o \"Precisam de você\" abre (um chamado) e a equipe é avisada. (antes: psql -f scripts/cenarios/10_mensagem_nova_dados.sql)",
+  "inicio": "Só arquivo?",
+  "itens": [
+    {
+      "payload": []
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "event": "message_created",
+          "message_type": "incoming",
+          "id": 9101,
+          "content": "",
+          "source_id": "WAID:3EB0AAA111",
+          "account": {
+            "id": 1
+          },
+          "inbox": {
+            "id": 7701
+          },
+          "conversation": {
+            "id": 5101,
+            "inbox_id": 7701,
+            "meta": {
+              "assignee": null,
+              "sender": {
+                "phone_number": "+5547999990001",
+                "identifier": "5547999990001@s.whatsapp.net",
+                "name": "Paciente Teste"
+              }
+            }
+          },
+          "sender": {
+            "phone_number": "+5547999990001",
+            "identifier": "5547999990001@s.whatsapp.net",
+            "name": "Paciente Teste"
+          }
+        }
+      }
+    ],
+    "Ler cadastro": [
+      {
+        "cliente_id": "msg-nova",
+        "inbox_id_teste": ""
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "",
+        "_so_arquivo": true,
+        "_arquivo": true
+      }
+    ],
+    "Verificar silêncio humano": [
+      {
+        "payload": [],
+        "_pendente": {
+          "texto": false,
+          "arquivo": false
+        }
+      }
+    ]
+  },
+  "ate": "Achar pacientes",
+  "_espera": [
+    "Primeiro arquivo? [saída 0]",
+    "Mandar o recebi? [saída 0]",
+    "Enviar recebi no Chatwoot",
+    "conversations/5101/messages",
+    "Notificar (arquivo para a equipe)",
+    "Banco depois: [{\"chamados\":1}]"
+  ],
+  "_depois_sql": "SELECT count(*)::int AS chamados FROM atendimento_chamados WHERE cliente_id = 'msg-nova' AND conversa_id = 5101 AND resolvido_em IS NULL",
+  "_nao_espera": [
+    "Achar pacientes"
+  ]
+}

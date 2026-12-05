@@ -1,0 +1,74 @@
+{
+  "_sobre": "Workflow 10 (DEC-272, sql/128, P1 de 05/12/2026): mensagem só de texto, sem arquivo nenhum. Esperado: vai direto para a IA, sem chamado. (antes: psql -f scripts/cenarios/10_mensagem_nova_dados.sql)",
+  "inicio": "Só arquivo?",
+  "itens": [
+    {
+      "payload": []
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "event": "message_created",
+          "message_type": "incoming",
+          "id": 9101,
+          "content": "Segue o exame, a doutora pode ver?",
+          "source_id": "WAID:3EB0AAA111",
+          "account": {
+            "id": 1
+          },
+          "inbox": {
+            "id": 7701
+          },
+          "conversation": {
+            "id": 5101,
+            "inbox_id": 7701,
+            "meta": {
+              "assignee": null,
+              "sender": {
+                "phone_number": "+5547999990001",
+                "identifier": "5547999990001@s.whatsapp.net",
+                "name": "Paciente Teste"
+              }
+            }
+          },
+          "sender": {
+            "phone_number": "+5547999990001",
+            "identifier": "5547999990001@s.whatsapp.net",
+            "name": "Paciente Teste"
+          }
+        }
+      }
+    ],
+    "Ler cadastro": [
+      {
+        "cliente_id": "msg-nova",
+        "inbox_id_teste": ""
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "Tem horário amanhã?"
+      }
+    ],
+    "Verificar silêncio humano": [
+      {
+        "payload": [],
+        "_pendente": {
+          "texto": false,
+          "arquivo": false
+        }
+      }
+    ]
+  },
+  "ate": "Achar pacientes",
+  "_espera": [
+    "Só arquivo? [saída 1] → Achar pacientes",
+    "Banco depois: [{\"chamados\":0}]"
+  ],
+  "_depois_sql": "SELECT count(*)::int AS chamados FROM atendimento_chamados WHERE cliente_id = 'msg-nova' AND conversa_id = 5101 AND resolvido_em IS NULL",
+  "_nao_espera": [
+    "Arquivo para a equipe"
+  ]
+}

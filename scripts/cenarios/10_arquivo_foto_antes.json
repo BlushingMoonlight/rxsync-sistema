@@ -1,0 +1,77 @@
+{
+  "_sobre": "Workflow 10 (DEC-272, sql/128, P1 de 05/12/2026): a pessoa mandou a foto e logo depois escreveu \"a doutora pode ver?\"; a execução da foto parou (só a última mensagem responde). Esperado: a execução do texto abre o \"Precisa de você\" e a IA responde ao texto. O aviso à equipe sai pela saída 0 do \"Chamado aberto agora?\" (o caso do primeiro arquivo mostra o envio). (antes: psql -f scripts/cenarios/10_mensagem_nova_dados.sql)",
+  "inicio": "Só arquivo?",
+  "itens": [
+    {
+      "payload": []
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "event": "message_created",
+          "message_type": "incoming",
+          "id": 9101,
+          "content": "Segue o exame, a doutora pode ver?",
+          "source_id": "WAID:3EB0AAA111",
+          "account": {
+            "id": 1
+          },
+          "inbox": {
+            "id": 7701
+          },
+          "conversation": {
+            "id": 5101,
+            "inbox_id": 7701,
+            "meta": {
+              "assignee": null,
+              "sender": {
+                "phone_number": "+5547999990001",
+                "identifier": "5547999990001@s.whatsapp.net",
+                "name": "Paciente Teste"
+              }
+            }
+          },
+          "sender": {
+            "phone_number": "+5547999990001",
+            "identifier": "5547999990001@s.whatsapp.net",
+            "name": "Paciente Teste"
+          }
+        }
+      }
+    ],
+    "Ler cadastro": [
+      {
+        "cliente_id": "msg-nova",
+        "inbox_id_teste": ""
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "a doutora pode ver?"
+      }
+    ],
+    "Verificar silêncio humano": [
+      {
+        "payload": [],
+        "_pendente": {
+          "texto": false,
+          "arquivo": true
+        }
+      }
+    ]
+  },
+  "ate": "Achar pacientes",
+  "_espera": [
+    "Só arquivo? [saída 0]",
+    "Mandar o recebi? [saída 1]",
+    "Achar pacientes",
+    "Chamado aberto agora? [saída 0]",
+    "Banco depois: [{\"chamados\":1}]"
+  ],
+  "_depois_sql": "SELECT count(*)::int AS chamados FROM atendimento_chamados WHERE cliente_id = 'msg-nova' AND conversa_id = 5101 AND resolvido_em IS NULL",
+  "_nao_espera": [
+    "Enviar recebi no Chatwoot"
+  ]
+}

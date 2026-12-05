@@ -1,0 +1,66 @@
+{
+  "_sobre": "Workflow 10 (DEC-272, P1 de 05/12/2026): o \"Verificar silêncio humano\" marca o que a pessoa mandou antes desta mensagem, nos últimos 10 minutos, sem resposta: a foto chegou logo antes do texto: fica como arquivo pendente.",
+  "inicio": "Verificar silêncio humano",
+  "itens": [
+    {
+      "payload": [
+        {
+          "id": 8001,
+          "message_type": 1,
+          "private": false,
+          "created_at": "@EPOCHH-20@",
+          "content": "Olá, como posso ajudar?",
+          "sender": {
+            "type": "user",
+            "name": "Assistente RXSync"
+          }
+        },
+        {
+          "id": 9100,
+          "message_type": 0,
+          "private": false,
+          "created_at": "@EPOCHH-0@",
+          "content": "",
+          "attachments": [
+            {
+              "file_type": "file"
+            }
+          ]
+        },
+        {
+          "id": 9101,
+          "message_type": 0,
+          "private": false,
+          "created_at": "@EPOCHH-0@",
+          "content": "a doutora pode ver?"
+        }
+      ]
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "id": 9101,
+          "inbox": {
+            "id": 7701
+          },
+          "conversation": {
+            "id": 5101
+          }
+        }
+      }
+    ],
+    "Ler cadastro": [
+      {
+        "cliente_id": "msg-nova",
+        "pausa_humano_horas": "",
+        "inbox_id_teste": ""
+      }
+    ]
+  },
+  "ate": "Verificar silêncio humano",
+  "_espera": [
+    "\"_pendente\":{\"texto\":false,\"arquivo\":true}"
+  ]
+}
