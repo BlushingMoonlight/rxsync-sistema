@@ -77,7 +77,7 @@ O `rxsync-enterprise-evoluir`, do projeto do Dr. André, foi apagado em 30/11/20
   | OpenAI account | IA dos pacientes, do assistente de gestão, da Central e do mini teste | 06, 10, 13, 40 |
   | Resend | e-mails | 01, 02, 04, 20 a 25, 29, 30, 31, 41 |
   | a do mensageiro antigo dos avisos (o nome está na DEC-062) | sem uso desde a DEC-184 (nenhum nó de mensageiro); o Jean apaga | — |
-  | Asaas Sandbox | Asaas da RXSync (sandbox até a #66) | 24, 25, 30, 31 |
+  | Asaas Sandbox | Asaas da RXSync (a chave de produção desde o `sql/128`, DEC-272; o nome ficou, o Jean pode renomear para "Asaas") | 24, 25, 30, 31 |
   | Asaas webhook | confere o cabeçalho do aviso do Asaas | 30 |
   | SerpAPI account | sem uso desde a DEC-224 (a prospecção saiu em 01/12/2026); o Jean apaga | — |
 

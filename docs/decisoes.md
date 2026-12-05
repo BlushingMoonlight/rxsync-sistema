@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-272**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-273**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -222,7 +222,7 @@ correspondente.
 | [DEC-182](#dec-182) | Implantação completa: serviço opcional de R$ 999 nos dois planos, cobrado junto com a primeira cobrança, com 1 ano de suporte no WhatsApp; substitui a DEC-164 | vigente | #225 |
 | [DEC-183](#dec-183) | Consentimento separado para e-mails de novidades e promoções na contratação (caixa desmarcada), gravado e visível na Central | vigente; o lugar da caixa (Conta, fora do cadastro), substituído em parte pela DEC-270 | #225 |
 | [DEC-184](#dec-184) | Nada mais vai ao Telegram: os workflows 01, 02 e 04 sem nós de Telegram; os avisos (inclusive os da AVX) vão à central de avisos | vigente (completada pela DEC-230 no e-mail recebido) | #225 |
-| [DEC-185](#dec-185) | Asaas da RXSync na produção: adiada, continua no sandbox até o Jean decidir; pronto: o 30 não cobra a clínica de teste da cobrança na produção; nota fiscal desligada até o código do contador | adiada | #66 |
+| [DEC-185](#dec-185) | Asaas da RXSync na produção: o que ficou pronto para a troca (aplicada pela DEC-272, `sql/128`): o 30 não cobra a clínica de teste da cobrança na produção; nota fiscal desligada até o código do contador | vigente (aplicada pela DEC-272) | #66 |
 | [DEC-186](#dec-186) | Entrada da Central pelo código no e-mail de cadastro (workflow 04, "Mandar código por e-mail"); o app autenticador sai; trava do e-mail no `sql/083`; substitui a DEC-180 | vigente | #225 |
 | [DEC-187](#dec-187) | Depois da auditoria de fluxo e design: "Precisa de você" em tudo o que se vê; o painel fica em 400 KB e a FAQ vai para um arquivo à parte; "Cobrar a Implantação completa" sai do plano; o workflow 02 passa a se chamar "02 - Sistema - Avisos" | vigente | auditoria de 01/11/2026 |
 | [DEC-188](#dec-188) | Pix fora do Asaas: `cobranca_inicio` (primeiro vencimento combinado), `implantacao_paga_em`, `asaas_sem_avisos` no 30; a clínica da Dra. Regina Biasoli; a receita mensal conta quem já pagou em implantação (muda a DEC-146) | vigente, menos o vencimento (dia 15) e o atraso depois do go-live (substituídos pela DEC-223) | — |
@@ -308,6 +308,7 @@ correspondente.
 | [DEC-269](#dec-269) | O teto geral do chat avisa o Jean uma vez por hora, só na Central, no aparelho e no e-mail (pelo 02; não pela Maria, decisão do Jean), e o índice da contagem por hora (`sql/127`) | vigente | — |
 | [DEC-270](#dec-270) | As Q-CP1-1 a Q-CP1-7 do cadastro progressivo respondidas pelo Jean com as sugestões: o e-mail e o código sem senha, só o código no começo, o WhatsApp da clínica, um aceite só e a caixa de novidades em Conta, o mínimo numa tela, a primeira cobrança no fim do teste e a recusa sem confirmar o número | vigente | — |
 | [DEC-271](#dec-271) | Os 29 achados do ajuste fino (AF-1 a AF-29) aprovados pelo Jean como sugeridos: o AF-28 fica como está; o AF-1 e o AF-27 só junto com a troca do Asaas para a produção; o AF-29 só se o bloqueio for semanal | vigente | — |
+| [DEC-272](#dec-272) | O Asaas da RXSync sai do sandbox (cumpre a DEC-185), o último PR da fila, quando o token de produção saiu: o `sql/128` passa a chave a `producao`, limpa os números do sandbox das clínicas de teste, põe a CLI-904 (Pix combinado) para a assinatura de produção nascer em 15/01/2027 e avisa quem sobrar com número do sandbox | vigente | #66 |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -4561,7 +4562,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Mapa:** [central](mapa/central.md), [sistema](mapa/sistema.md)
 
 ### DEC-185
-**Asaas da RXSync na produção (adiada)**
+**Asaas da RXSync na produção (adiada até a DEC-272)**
 - **Data:** 01/11/2026.
 - **Decisão:** **o Asaas continua no sandbox até o Jean decidir** (decisão do Jean de 01/11/2026). O que fica pronto para o
   dia da troca:
@@ -4581,7 +4582,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Por quê:** decisão do Jean (31/10/2026, #225, item 16; D7) e o adiamento de 01/11/2026. O código do endereço está
   pronto desde o `sql/062`.
 - **Descartado:** apagar os números do sandbox de todas as clínicas (cobraria de novo quem já é cliente sem o Jean ver).
-- **Situação:** adiada. A #66 continua aberta.
+- **Situação:** vigente, aplicada pela DEC-272 (`sql/128`), que a cumpre como escrita aqui, mais a clínica do Pix combinado.
 - **Código antigo:** —
 - **Origem:** #225, #66.
 - **Mapa:** [financeiro](mapa/financeiro.md)
@@ -7115,3 +7116,42 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** a resposta do Jean de 05/12/2026, trazida pelo orquestrador.
 - **Mapa:** [central](mapa/central.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-272
+**O Asaas da RXSync sai do sandbox**
+- **Data:** 03/12/2026 (escrita); entra em 05/12/2026 ou depois, quando a conta de produção do Asaas liberar o token
+  (a ativação pediu a selfie do Jean). Até lá, o sistema seguiu no sandbox como se fosse a produção, e esta troca ficou
+  como o último PR da fila.
+- **Decisão** (o Jean, 03/12/2026: a fila da DEC-245, com a #66 na terceira posição; cumpre a DEC-185):
+  - **o PR da troca é o `sql/128`**, num arquivo só, que entra no Merge junto com a chave de produção colada pelo Jean na
+    credencial "Asaas Sandbox" do n8n:
+    - a `central_config.asaas_ambiente` passa a `producao` (os 6 nós que falam com o Asaas da RXSync seguem a
+      `rx_asaas_api()`, `sql/062`);
+    - um pedido da fila do Asaas ainda pendente ou "enviando", criado no sandbox, vira "falhou" ("sandbox: não enviado na
+      troca"), em vez de ir à produção;
+    - as clínicas de teste (internas) e a clínica de teste da cobrança ficam sem os números do sandbox e sem a foto do
+      Asaas; a de teste da cobrança passa a interna, e a `cobranca_teste_cliente` fica vazia;
+    - **a CLI-904 (Pix combinado, DEC-223 e DEC-227)** fica sem os números do sandbox, com `cobranca_inicio` =
+      2027-01-15: o workflow 30 cria o cliente e a assinatura na produção com a primeira cobrança nessa data, sem avisos
+      do Asaas (`pagamento_fora_asaas`). As marcas do Pix, a `implantacao_paga_em` e o último pagamento (a receita
+      mensal) não mudam;
+    - um aviso em Financeiro com o resumo e, se sobrar clínica de verdade com número do sandbox, quantas (sem nome; nada
+      apagado nelas, DEC-185);
+  - rodar de novo, já na produção, não faz nada (nunca apaga número da produção);
+  - os passos do Jean (a conta de produção, a chave, o webhook, as conferências no banco e o teste de R$ 5) estão na
+    descrição do PR e na #66; ele pode adiantar já a conta, a chave (guardada só no n8n, na hora do Merge) e o webhook
+    de produção, este com o endereço novo do n8n (`rxsync-n8nwithpostgres-a30144-…/webhook/asaas`, DEC-233).
+- **Por quê:** a DEC-185 deixou a troca pronta e adiada até o Jean decidir; a fila da DEC-245 a traz de volta. A CLI-904
+  continua no Pix combinado (DEC-223) e a assinatura de produção serve de controle, como no sandbox (DEC-188): o Jean
+  marca o Pix recebido na Central ("recebido em dinheiro").
+- **Descartado:** apagar os números do sandbox de todas as clínicas (DEC-185); tirar o `asaas_sem_avisos` da CLI-904 (o
+  passo a passo de 14/11 sugeria; desde a DEC-223 ela paga por Pix combinado, e o Asaas não deve cobrá-la por e-mail).
+- **Risco aceito:** a chave e o endereço precisam bater; entre colar a chave e o Merge, as chamadas ao Asaas falham (o
+  Jean cola a chave logo antes do Merge).
+- **Situação:** vigente. O AF-1 e o AF-27 do ajuste fino (DEC-271) entram no PR do `rxsync` logo depois do Merge
+  deste; até ele, a Central ainda mostra "ligue só depois do teste no sandbox". A data da CLI-904 (15/01/2027) está
+  fixa no `sql/128`: se o Merge passar de 15/01/2027, a data é revista antes (o 30 ignora o `cobranca_inicio` que já
+  passou).
+- **Código antigo:** —
+- **Origem:** #66, DEC-185, DEC-245.
+- **Mapa:** [financeiro](mapa/financeiro.md)

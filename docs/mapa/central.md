@@ -303,11 +303,11 @@ ele só liga o que estava desligado, uma vez só, e nunca desliga nada.
 | `tela_funil_completo`, `tela_sistema_github`, `tela_registro`, `tela_chaves_api`, `tela_cliente_completa`, `tela_cliente_asaas` | SIM (`sql/030`) | 2 e 4 | sim (um toque) |
 | `editar_assistente`, `editar_configuracoes`, `editar_recursos`, `editar_limites`, `editar_onboarding`, `editar_links`, `liberar_recursos` | SIM (`sql/030`) | 3 e 4 | sim (um toque) |
 | `tela_cliente_sensivel` | NAO | 4 | sim (um toque) |
-| `editar_plano`, `editar_preco`, `editar_cobranca`, `editar_teste`, `editar_situacao`, `editar_empresa` | NAO, até o teste no sandbox | 4 | sim (um toque) |
+| `editar_plano`, `editar_preco`, `editar_cobranca`, `editar_teste`, `editar_situacao`, `editar_empresa` | NAO, até o teste de R$ 5 na produção (#66) | 4 | sim (um toque) |
 | `editar_chaves_api`, `editar_avisos_eventos` | NAO | 3 | sim (um toque) |
 | `tela_agregados_pacientes` | NAO | 2 | **não**: só por SQL num PR, depois da análise jurídica (DEC-057); a Central recusa (cenário `04_ligar_chave_agregados`) |
 | `cobranca_teste_cliente` | vazio | 4 | não pela "ligar_chave": só por `cobranca_teste_definir` |
-| `asaas_ambiente` | sandbox | — | não: só por SQL. Desde o `sql/062` (#66, preparo), é dela que vem o endereço do Asaas da RXSync (`rx_asaas_api`, nos workflows 24, 25, 30 e 31); a troca para `producao` vai junto com a chave de produção (J-03) |
+| `asaas_ambiente` | `producao` (desde o `sql/128`, DEC-272) | — | não: só por SQL. Desde o `sql/062` (#66, preparo), é dela que vem o endereço do Asaas da RXSync (`rx_asaas_api`, nos workflows 24, 25, 30 e 31); o `sql/128` passou de `sandbox` a `producao`, junto com a chave de produção |
 | `termos_v7` | NAO (`sql/063`) | 2 | nível 3 ("Termos v7" e a senha das últimas 12 horas). Ligue no dia em que mandar o e-mail de 30 dias às clínicas: na primeira vez, a data da troca é gravada; daí em diante, contrato novo só grava a v7, e quem já é cliente tem 30 dias (depois, o aceite tácito da v7). Desligar ou religar depois não muda a data nem volta a v6 (DEC-150). **Ligada pelo Adminer em 24/10/2026** (a Central ainda não mostrava a janela; consertado no `rxsync` #80); o e-mail de 30 dias saiu no mesmo dia |
 | `assistente_politica` | **SIM** (`sql/061`: a Política v18 declara a IA da Central, DEC-144) | 6 | **não**: só por SQL num PR |
 | `tela_assistente` | NAO (`sql/061`) | 6 | ligar = nível 2 e só com `assistente_politica` = SIM (DEC-145, J-38); desligar = um toque. Desligada, a IA da Central recusa tudo |
@@ -438,7 +438,8 @@ only light` no `tokens.css`).
    Central ficou descartado).
 6. **[risco aceito, DEC-140]** **Regras de assinantes repetidas** (#82): a tela Dinheiro repete em SQL as regras do resumo do 31. Mudou uma,
    muda a outra.
-7. **[pendência, #66]** **Saída do sandbox (#66):** o PR que sair do sandbox muda também `asaas_ambiente` para `producao`.
+7. ~~**Saída do sandbox (#66)**~~: resolvida no `sql/128` (DEC-272), que passou `asaas_ambiente` a `producao`. O número
+   fica, porque outros documentos citam os pontos seguintes pelo número.
 8. **[risco aceito, DEC-186]** **Na troca de senha, o e-mail é um fator só** (DEC-186, risco aceito): quem entrar no e-mail de cadastro da Central
    consegue criar uma senha nova e entrar. Seguram: a verificação em duas etapas da própria conta de e-mail, os limites
    de "Esqueci a senha", o aviso na central de avisos e o fim de todas as sessões.
@@ -563,3 +564,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-268](../decisoes.md#dec-268) · O pedido do chat com o mesmo `h-CHAT-NNN` no endereço e nas marcas do "Já respondi" e do "Encerrar o lead" (`sql/126`)
 - [DEC-269](../decisoes.md#dec-269) · O aviso do teto geral do chat em Alertas, um por hora (tipo `chat_teto`, pelo 02)
 - [DEC-271](../decisoes.md#dec-271) · O ajuste fino da Central e do painel: os 29 achados aprovados; o AF-1 e o AF-27 só com a troca do Asaas
+- [DEC-272](../decisoes.md#dec-272) · O Asaas da RXSync fora do sandbox (`sql/128`): a `asaas_ambiente` em `producao`; as edições de dinheiro seguem desligadas até o teste de R$ 5

@@ -28,7 +28,7 @@ flowchart LR
 | Origem | Destino | O que passa |
 |---|---|---|
 | Relógio, `contratar.html` ou 24 | 30 ("Quem cobrar") | Escolhe quem cobrar: **contrato** (aceite de contratação ainda nas etapas iniciais; o relógio só pega depois de 10 min, para não duplicar com o disparo do site); **teste** (depois do aviso de fim do teste ou do teste encerrado, até 15 dias); **taxa** (implantação do contrato mensal, 7 dias depois do go-live, fora dos 7 dias de arrependimento). Pula a clínica interna e quem tem os dados apagados. |
-| `cadastro` | 30 ("Ler cadastros") | Nunca as clínicas internas. Na produção (quando a chave `asaas_ambiente` virar `producao`), também nunca a clínica de teste da cobrança (`cobranca_teste_cliente`): nenhuma clínica de teste é cobrada de verdade. No sandbox, ela continua sendo cobrada, que é para isso que ela existe (DEC-185, adiada; cenários `30_teste_cobranca_*`). |
+| `cadastro` | 30 ("Ler cadastros") | Nunca as clínicas internas. Na produção (a chave `asaas_ambiente` em `producao` desde o `sql/128`, DEC-272), também nunca a clínica de teste da cobrança (`cobranca_teste_cliente`, vazia desde a troca): nenhuma clínica de teste é cobrada de verdade. No sandbox, ela era cobrada, que é para isso que ela existia (DEC-185; cenários `30_teste_cobranca_*`). |
 | `cadastro` | 30 ("Quem cobrar") | **Pix fora do Asaas (DEC-188, `sql/084`):** `cobranca_inicio` é o primeiro vencimento combinado (o 30 cria a assinatura com ele mesmo em implantação, se ainda não houver assinatura e a data não passou); `implantacao_paga_em` impede a taxa; `asaas_sem_avisos` = SIM cria o cliente com `notificationDisabled` (ou desliga no que já existe: "Desligar avisos do cliente?" › "Desligar avisos do Asaas" › "Seguir com a cobrança") e não manda o e-mail do link ("Mandar e-mail do link?"). Cenários `30_pix_*`. |
 | 30 | `cadastro` | Lê a `data_aceite` nos dois formatos (`AAAA-MM-DD HH:MM:SS` desde a DEC-105, ou `dd/mm/aaaa, hh:mm` antes). Antes de começar marca `asaas_cobranca_em` (ou `asaas_taxa_em`), para nunca criar duas vezes. Começou e não terminou em 1 hora: avisa uma vez ("cobrança incompleta"). |
 | 30 | Asaas | Procura o cliente pelo CPF/CNPJ ou cria; cria a assinatura (mensal ou anual, descrição "RXSync — Plano ..."); a Implantação completa, quando contratada, vai junto na primeira cobrança, no contrato e no teste (DEC-182; o tipo **taxa** só pega quem ficou do jeito antigo); lê o link da primeira cobrança. O e-mail da primeira mensalidade mostra as duas cobranças, com o botão "Pagar a Implantação completa" (pente fino da camada 4, T-02; cenário `30_contrato_email_com_implantacao`). Nota fiscal (NFS-e) desligada. |
@@ -170,24 +170,17 @@ O `verificar.mjs` confere todo e-mail (600 px, fonte, logo, cores da lista, sem 
 
 Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendência, #NN]; as listas do que já saiu não levam. Os preços em vários lugares (#79) e a leitura do cadastro inteiro (#83) saíram em 18/10/2026.
 
-1. **[pendência, #66]** **Ainda no sandbox do Asaas** (#66). Desde o PR B da #191, o endereço não está mais escrito nos nós: o 24, o 25, o
-   30 e o 31 leem `rx_asaas_api()` (`sql/062`) junto com o cadastro, e a função responde pela chave `asaas_ambiente`
-   da Central (`producao` = `api.asaas.com`; qualquer outro valor = sandbox). O `verificar.mjs` recusa um nó desses
-   workflows que escreva o endereço do Asaas sem ler `_asaas_api`. Falta trocar a credencial "Asaas Sandbox" pela de
-   produção e o token do aviso; a nota "Sair do sandbox" do 30 tem a ordem. **Decisão do Jean (01/11/2026, DEC-185,
-   adiada):** continua no sandbox até ele decidir; o PR da troca é só o SQL de ligar a produção (os passos estão no item
-   16 do `docs/planos/2026-10-31-testes-do-jean.md`).
-2. **[pendência, #66]** **Nota fiscal desligada.** `NFSE.ativo` está desligado em "Quem cobrar" e "Entender evento"; ligar exige mexer nos
+1. **[pendência, #66]** **Nota fiscal desligada.** `NFSE.ativo` está desligado em "Quem cobrar" e "Entender evento"; ligar exige mexer nos
    dois.
-3. **[pendência, #66]** **Nome do aviso de dinheiro ainda não visto.** O 30 aceita `PAYMENT_RECEIVED_IN_CASH` pelo nome exato; se o Asaas
-   mandar outro nome no teste do sandbox, nada é marcado como pago pelo aviso (o `PAYMENT_RECEIVED`, se vier, continua
+2. **[pendência, #66]** **Nome do aviso de dinheiro ainda não visto.** O 30 aceita `PAYMENT_RECEIVED_IN_CASH` pelo nome exato; se o Asaas
+   mandar outro nome no teste de R$ 5 da produção (DEC-272), nada é marcado como pago pelo aviso (o `PAYMENT_RECEIVED`, se vier, continua
    marcando como antes). Conferir no teste antes de ligar `editar_cobranca`.
-4. **[anotação]** **Foto de até 20 cobranças.** A foto lê as 20 últimas cobranças de cada clínica; cobrança mais antiga não aparece na
+3. **[anotação]** **Foto de até 20 cobranças.** A foto lê as 20 últimas cobranças de cada clínica; cobrança mais antiga não aparece na
    Central.
-5. **[anotação]** **Aviso do Asaas da clínica fica lá depois do fim do contrato.** O `rx_clinica_apagar` apaga a chave; sem ela, o 32
+4. **[anotação]** **Aviso do Asaas da clínica fica lá depois do fim do contrato.** O `rx_clinica_apagar` apaga a chave; sem ela, o 32
    não consegue apagar o aviso no Asaas da clínica. Os avisos que chegarem são recusados (401). A clínica pode apagar em
    Asaas › Integrações › Webhooks.
-6. **[anotação]** **Link do Asaas criado com o valor do momento.** Se a clínica muda o valor do tipo depois de o link ser criado, o
+5. **[anotação]** **Link do Asaas criado com o valor do momento.** Se a clínica muda o valor do tipo depois de o link ser criado, o
     link antigo continua com o valor antigo até a rotina ou a próxima consulta (o `rx_pagamento_dados` só reaproveita o
     link com o mesmo valor).
 
@@ -240,8 +233,9 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-150](../decisoes.md#dec-150) · Termos v7 no banco antes do site: a chave `termos_v7` (nível 3, data gravada uma vez) e as duas regras (contrato novo × quem já é cliente)
 - [DEC-156](../decisoes.md#dec-156) · Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor (os e-mails no visual novo: entrega 5)
 - [DEC-182](../decisoes.md#dec-182) · Implantação completa opcional (R$ 999, nos dois planos), cobrada junto com a primeira cobrança; o 30 só cria a cobrança avulsa de quem contratou (`valor_setup`), com o nome "Implantação completa"; o `/link-pagamento` devolve também o link do formulário depois do pagamento, com a chave de uso único da página (`rx_contratacao_link`, `sql/083`)
-- [DEC-185](../decisoes.md#dec-185) · Asaas da RXSync na produção: **adiada** (continua no sandbox); pronto para o dia da troca: o 30 não cobra a clínica de teste da cobrança na produção
-- [DEC-188](../decisoes.md#dec-188) · Pix fora do Asaas: primeiro vencimento combinado, Implantação paga, sem avisos no sandbox; a receita mensal conta quem já pagou em implantação
+- [DEC-185](../decisoes.md#dec-185) · Asaas da RXSync na produção: o que ficou pronto para o dia da troca (o 30 não cobra a clínica de teste da cobrança na produção); aplicada pela DEC-272
+- [DEC-272](../decisoes.md#dec-272) · O Asaas da RXSync sai do sandbox (`sql/128`): a chave em `producao`, as clínicas de teste sem os números do sandbox, a CLI-904 com a assinatura de produção a partir de 15/01/2027 e o aviso de quem sobrar
+- [DEC-188](../decisoes.md#dec-188) · Pix fora do Asaas: primeiro vencimento combinado, Implantação paga, sem avisos do Asaas; a receita mensal conta quem já pagou em implantação
 - [DEC-197](../decisoes.md#dec-197) · "Ajustes da agenda"; "Como a clínica recebe" com o link de cada tipo; token e ID do negócio juntos no Reservio; a lista de plataformas
 - [DEC-205](../decisoes.md#dec-205) · Excluir a clínica de verdade na hora só a pedido dela; sem o pedido, encerra hoje e desconecta na hora; a Central chama o 31 na hora
 - [DEC-206](../decisoes.md#dec-206) · Congelar, renovar e reativar; a lista sem as que saíram; o cadastro numa folha só; conversas, agenda e pacientes por e-mail
