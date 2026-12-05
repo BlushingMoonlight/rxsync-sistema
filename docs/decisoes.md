@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-258**; a DEC-257 vem no PR da vigia do WhatsApp, a DEC-254 no #330, e a DEC-247 e a DEC-248 são dos PRs da fila, #323 e #324),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-258**; a DEC-257 vem no PR da vigia do WhatsApp, a DEC-254 no #330),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -284,6 +284,7 @@ correspondente.
 | [DEC-244](#dec-244) | O ritmo rápido da Fase 4: o ensaio 2 e a janela da trilha 2 na mesma noite (03/12), a trilha 3 no dia seguinte (04/12) e, sem dias de olho, o fim com a cópia completa testada em 05/12; os domínios antigos e o DNS, depois, sem data | vigente; as datas, substituídas pela DEC-249 e pela DEC-253; os domínios e o DNS, pela DEC-250 | — |
 | [DEC-245](#dec-245) | A fila do RXSync depois da Fase 4: nenhuma Issue sem etapa (etapa 0, a Fase 4; depois #220, #223, #66, #168, #94 e #265) | vigente | — |
 | [DEC-246](#dec-246) | A cópia completa do Postgres antigo é apagada logo depois do teste de restauração, no mesmo dia do fim (Q-F4-18) | vigente | — |
+| [DEC-248](#dec-248) | As telas do Reservio no padrão do painel (#223): "Ajustes da agenda" sem moldura, como as outras entradas da tela; o que fazer no Reservio em Hoje e no "Filtro" da Agenda, com "Já fiz"; a Nova consulta só com os horários livres do Reservio e o serviço obrigatório; "Sincronizar agora" e "Como funciona" no ⋯ | vigente | — |
 | [DEC-249](#dec-249) | O n8n de hoje usa SQLite: os workflows e as credenciais (criptografadas, com a mesma chave) passam pela linha de comando do n8n; o fuso fica `Europe/Berlin`; o ensaio 2 e a janela em 04/12, a trilha 3 em 05/12 e o fim em 06/12 | vigente; as datas da trilha 3 e do fim, substituídas pela DEC-253; o fuso, pela DEC-256 | — |
 | [DEC-250](#dec-250) | Os domínios antigos (`app.` e `api.`) e o DNS saem no dia do fim, depois da 7.2, sem o registro de acessos do Traefik: tirar do Dokploy, conferir a Dra. Regina e apagar o DNS; se algo quebrar, o domínio volta | vigente | — |
 | [DEC-251](#dec-251) | O "Reconectar ou trocar o número" mostra o código direto, sem religar antes: com a conexão travada (`connecting`), o 23 desfaz a sessão (o logout da Evolution) antes de pedir o código; no celular da clínica, o código de números; o "Reconectar" da faixa já começa | vigente | — |
@@ -6344,6 +6345,33 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente.
 - **Código antigo:** —
 - **Origem:** resposta do Jean de 03/12/2026, às 13h20.
+
+### DEC-248
+**As telas do Reservio no padrão do painel**
+- **Data:** 03/12/2026.
+- **Decisão** (o Jean, 03/12/2026, respostas às Q-223-1 a Q-223-4 do `docs/front/reservio-telas.md`; o desenho aprovado
+  sem ajustes):
+  - **Q-223-1:** a entrada "Ajustes da agenda" segue o padrão fiel do resto do painel, com o mesmo tratamento das outras
+    entradas da mesma tela, sem exceção. Ela era a única com moldura no cabeçalho da Agenda, e a moldura sai; o lugar e
+    o caminho "Agenda › Ajustes da agenda" não mudam;
+  - **Q-223-2:** o que fazer no Reservio (cancelar, bloquear, tirar a reserva antiga, lançar) entra em Hoje, em
+    "Precisa de você", e no "Filtro" da Agenda, com "Já fiz" em cada item; a página do Reservio fica só com a linha de
+    contagem;
+  - **Q-223-3:** com o Reservio conectado, a Nova consulta só oferece os horários livres do Reservio (sem hora à mão nem
+    "Permitir encaixe") e o serviço do Reservio é obrigatório; vale também no servidor (o 24). Com o token recusado, fica
+    a hora à mão; sem resposta do Reservio, a consulta fica e vai na rodada seguinte, como hoje;
+  - **Q-223-4:** "Sincronizar agora" (que passa a fazer também o "Atualizar a lista de serviços") e "Como funciona" ficam
+    no ⋯ da página do Reservio.
+- **Junto, do desenho aprovado:** a página do Reservio com um assunto só e cada campo salvando ao sair; o conectar em 2
+  passos (molde F adaptado); a faixa do token recusado com "Conectar de novo"; o "Já fiz" com "Feito" e "Desfazer"
+  (nível 1), que pede uma ação nova do 12 e um SQL que reabre a tarefa; o "Plataforma" sai da tela do Reservio (os outros
+  sistemas seguem pela linha "Link de agendamento do seu sistema", DEC-197).
+- **Por quê:** as telas do Reservio eram as últimas fora dos moldes e das regras de disposição (`painel-novo.md`, seção 9;
+  a auditoria A-1 a A-12 do documento); resolver um item do que fazer no Reservio cai de 5 toques para 2.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 03/12/2026, sobre o desenho do #324 e do `rxsync` #154.
+- **Mapa:** o par de PRs do código atualiza o `painel-novo.md` e o `atendimento.md`.
 
 ### DEC-249
 **O n8n de hoje passa pela linha de comando, no mesmo fuso, um dia depois**

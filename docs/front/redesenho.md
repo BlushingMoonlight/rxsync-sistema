@@ -121,6 +121,8 @@ Pela ordem da pesquisa (5.4), uma prancheta por vez, cada uma com o OK do Jean a
 6. o painel, Agenda, Pacientes, Assistente e Conta;
 7. os e-mails.
 
+As telas do Reservio (#223) já têm o fluxo e a primeira rodada da prancheta, à parte: [`reservio-telas.md`](reservio-telas.md).
+
 A Central não entra no redesenho público, mas qualquer token ou componente que mudar vale para ela também.
 
 ## 5. Questões abertas para o Jean

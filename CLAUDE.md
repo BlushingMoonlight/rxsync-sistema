@@ -103,6 +103,7 @@ modelo de PR). DEC-192.
   clínica, o código de números; o "Reconectar" da faixa já começa); a vigia religa a conexão travada uma vez por queda,
   nunca desconecta, e o alerta da queda traz o motivo guardado pela Evolution. Entraram em 04/12/2026, logo depois da
   trilha 3 (DEC-253).
+- DEC-248: as telas do Reservio no padrão do painel (#223), aprovadas pelo Jean em 03/12/2026 (`docs/front/reservio-telas.md`); o código vem no par seguinte (#325 e `rxsync` #155).
 - A fila depois da Fase 4 (DEC-245; nenhuma Issue sem etapa): 1) #220, o Reservio; 2) #223, as telas do Reservio no padrão
   do painel; 3) #66, o Asaas fora do sandbox, com os passos do Jean; 4) #168, o roteiro final de testes do Jean; 5) #94, a
   senha própria dos avisos internos; 6) #265, a padronização dos nomes. A #89 e a #167 acompanham todas.
