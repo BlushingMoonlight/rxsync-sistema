@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-259**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-260**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -295,6 +295,7 @@ correspondente.
 | [DEC-256](#dec-256) | O registro do fim da Fase 4 (04/12/2026): o n8n no fuso de Brasília, o Redis antigo da Evolution que já não existia e a causa provável das quedas do WhatsApp da Dra. Regina | vigente | — |
 | [DEC-257](#dec-257) | A vigia do WhatsApp de 5 em 5 minutos, com o alerta aos 10 minutos fora; o aparelho desfeito pelo próprio WhatsApp (401 ou 403) avisado na hora, como "precisa reconectar", ao Jean, à clínica, na faixa do painel e na Central; o 10 ignora o contato-robô; os registros da Evolution sem o conteúdo das mensagens | vigente | — |
 | [DEC-258](#dec-258) | O conhecimento da Maria para a RXSync (`maria/conhecimento.md` e `maria/perguntas.json`), conferido em todo PR, e a Action "Publicar na Maria", desligada até o Jean gravar a chave | vigente | — |
+| [DEC-259](#dec-259) | A caixa do WhatsApp (cadastro, mini teste e pedido de demonstração), a campanha (UTM) no cadastro e o cadastro parado há 12 meses apagado; os Termos v11 vão para o passo 17 | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -6704,3 +6705,43 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** o plano da Maria (passo 9) e o pedido do Jean de 04/12/2026.
 - **Mapa:** [sistema](mapa/sistema.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-259
+**A caixa do WhatsApp, a campanha no cadastro e o cadastro parado há 12 meses**
+- **Data:** 05/12/2026.
+- **Contexto:** o passo 11 do `docs/planos/maria-funcionaria.md` do `marialuisa-sistema` (ADR 0014): antes de a Maria
+  falar com quem deixou o WhatsApp no site, a pessoa precisa ter autorizado, e a Política precisa dizer o que acontece
+  de verdade (seção 11.1 do plano). O plano também fixa 12 meses para o cadastro parado na RXSync.
+- **Decisão:**
+  - **a caixa:** "Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pela assistente virtual dela.", desmarcada e
+    opcional, separada do aceite dos Termos, perto do campo do WhatsApp, no passo 1 do `contratar.html`, no teste ao vivo
+    e no pedido de demonstração da página inicial. O servidor grava o sim ou o não, a hora (Brasília) e o texto aceito:
+    no `cadastro` (`aceite_whatsapp` `SIM`/`NAO`, `aceite_whatsapp_em`, `aceite_whatsapp_texto`, pelo 20; sem o campo no
+    pedido, nada muda, e desmarcada depois de marcada grava `NAO`, com a hora e o texto `NAO`, porque o 20 não grava vazio por cima do que já veio), no `mini_teste` (pelo 40, `rx_mini_teste_criar` com o
+    9º parâmetro) e no `pedidos_demonstracao` (pelo 41, `rx_central_pedido_gravar`); o texto gravado é o do servidor,
+    nunca o que o navegador manda;
+  - **a campanha:** o `cadastro` ganha `utm_source`, `utm_medium` e `utm_campaign` (só letras, números e `. _ - +`, até
+    80; vazio não apaga a que já veio), e o pedido de demonstração, a `origem` (a página de onde veio, até 300). É a
+    origem de cada lead que o plano pede; a frente da Maria vai na `utm_campaign`;
+  - **o cadastro parado há 12 meses:** o lead que nunca aceitou os Termos ("Lead sem aceite", fora as clínicas
+    internas, em maiúsculas ou minúsculas, e sem data de aceite) e ficou 12 meses sem mudar tem os dados pessoais
+    apagados pelo 03 (`rx_cadastro_parado_doze_meses`, pela `rx_limpeza_prazos`), com o status "Dados apagados"; a
+    linha fica, sem nome, telefone nem e-mail, para a contagem. O prazo conta da última mudança no cadastro (o
+    `atualizado_em`), e a Política v28 diz assim ("depois da última mudança no cadastro"; o plano dizia "do último
+    contato", que o banco não registra; o orquestrador leva a diferença ao plano). A linha sem data de mudança (vazia
+    ou da época da planilha) fica; o `sql/121` diz ao ser aplicado quantas saem no primeiro 03 e quantas ficam;
+  - **a Política v28** (seção 11.1 do plano) sai no `rxsync` no mesmo par de PRs, com o texto do plano;
+  - **os Termos v11 vão para o passo 17**, junto com os v12: o texto do suporte "pelo WhatsApp de atendimento, que pode
+    ser respondido primeiro pela assistente virtual" só vale quando a Maria atender o suporte das clínicas, e os v10 ainda
+    não foram ligados (a `termos_v10`, J-tarefa da #167). Trocar de versão duas vezes sem mudança de fato pediria dois
+    e-mails de 30 dias às clínicas. Fica como questão para o Jean (Q-259-1): se ele preferir os v11 agora, entram num PR
+    só deles.
+- **Apaga dado em produção:** o `sql/121` apaga, no primeiro 03 depois do Merge, os dados pessoais dos leads parados há
+  12 meses. Precisa do ok do Jean e do snapshot da Hostinger do dia antes do Merge (DEC-222, ADR 0008).
+- **Por quê:** a Maria só escreve a quem autorizou (LGPD, art. 7º, I e art. 8º), com a prova de quando e do quê; a
+  origem diz o que trouxe cada lead; e o cadastro que não andou não fica guardado sem prazo.
+- **Descartado:** a caixa marcada por padrão (não vale como consentimento); guardar o texto que o navegador manda.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** o plano da Maria (passo 11) e o pedido do Jean de 04/12/2026.
+- **Mapa:** [banco](mapa/banco.md), [site](mapa/site.md), [funcionalidades](mapa/funcionalidades.md)

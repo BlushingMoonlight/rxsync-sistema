@@ -443,6 +443,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 | 7.33 | Action "Sincronizar etiquetas" | `.github/etiquetas.json` | `etiquetas.yml` | Merge | — | ✅ | DEC-007 |
 | 7.34 | Backup do banco | Cópia manual feita pelo Jean, sem rotina diária | — | Jean | — | 🟡 (manual, DEC-158; a Cláusula 6.5 dos Termos v7 diz que não há rotina diária; ver 9.15) | #100 (fechada), DEC-151, DEC-158 |
 | 7.35 | Conhecimento da Maria | `maria/conhecimento.md` e `maria/perguntas.json` conferidos em todo PR; a Action "Publicar na Maria" manda o arquivo e os preços ao n8n dela no Merge | `scripts/maria_conhecimento.mjs`, `maria.yml` | Merge | — | 🟡 (desligada até o Jean gravar a chave) | DEC-258 |
+| 7.36 | Caixa do WhatsApp e origem do lead | A caixa desmarcada "Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pela assistente virtual dela." no cadastro, no teste ao vivo e no pedido de demonstração, com a hora e o texto; a campanha (UTM) no cadastro; o cadastro parado há 12 meses com os dados apagados | 20, 40, 41, 03; `sql/121` | site, todo dia (03) | — | ✅ | DEC-259 |
 
 ### 8. Enterprise (plano Enterprise da RXSync)
 

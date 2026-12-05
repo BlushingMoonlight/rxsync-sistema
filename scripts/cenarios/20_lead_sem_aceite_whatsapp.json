@@ -1,0 +1,27 @@
+{
+  "_sobre": "Workflow 20 (sql/121, DEC-259): o lead com a caixa do WhatsApp desmarcada (o site manda false) grava aceite_whatsapp NAO, com a hora; sem o campo, nada muda (o SIM de antes fica).",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "_evento": "lead",
+        "email": "lead-sem@clinica.test",
+        "razao_social": "Clínica Inventada",
+        "representante_nome": "Pessoa Inventada",
+        "telefone": "(41) 99999-0002",
+        "produto": "RXSync",
+        "plano": "essencial",
+        "aceite_whatsapp": false
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-forwarded-for": "200.100.50.25"
+      }
+    }
+  ],
+  "_espera": [
+    "[{\"aceite_whatsapp\":\"NAO\",\"tem_hora\":true,\"texto\":\"NAO\",\"utm_source\":\"\",\"utm_medium\":\"\",\"utm_campaign\":\"\"}]"
+  ],
+  "_depois_sql": "SELECT aceite_whatsapp, aceite_whatsapp_em <> '' AS tem_hora, aceite_whatsapp_texto AS texto, utm_source, utm_medium, utm_campaign FROM cadastro WHERE email = 'lead-sem@clinica.test'",
+  "seguir": true
+}

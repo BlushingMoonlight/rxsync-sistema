@@ -1,0 +1,34 @@
+{
+  "_sobre": "Workflow 20 (sql/121, DEC-259): o lead que marcou a caixa do WhatsApp grava aceite_whatsapp SIM, a hora e o texto aceito; a origem (utm_*) vem limpa, até 80 letras, sem caractere estranho. O texto que o navegador manda é ignorado: vale o do servidor.",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "_evento": "lead",
+        "email": "lead-aceite@clinica.test",
+        "razao_social": "Clínica Inventada",
+        "representante_nome": "Pessoa Inventada",
+        "telefone": "(41) 99999-0002",
+        "produto": "RXSync",
+        "plano": "essencial",
+        "aceite_whatsapp": true,
+        "aceite_whatsapp_texto": "Texto falso mandado pelo navegador",
+        "utm_source": "google",
+        "utm_medium": "cpc",
+        "utm_campaign": "maria<script>"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-forwarded-for": "200.100.50.25"
+      }
+    }
+  ],
+  "_espera": [
+    "[{\"aceite_whatsapp\":\"SIM\",\"tem_hora\":true,\"texto\":\"Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pela assistente virtual dela.\",\"utm_source\":\"google\",\"utm_medium\":\"cpc\",\"utm_campaign\":\"mariascript\"}]"
+  ],
+  "_depois_sql": "SELECT aceite_whatsapp, aceite_whatsapp_em <> '' AS tem_hora, aceite_whatsapp_texto AS texto, utm_source, utm_medium, utm_campaign FROM cadastro WHERE email = 'lead-aceite@clinica.test'",
+  "seguir": true,
+  "_nao_espera": [
+    "Texto falso"
+  ]
+}
