@@ -309,6 +309,7 @@ correspondente.
 | [DEC-270](#dec-270) | As Q-CP1-1 a Q-CP1-7 do cadastro progressivo respondidas pelo Jean com as sugestões: o e-mail e o código sem senha, só o código no começo, o WhatsApp da clínica, um aceite só e a caixa de novidades em Conta, o mínimo numa tela, a primeira cobrança no fim do teste e a recusa sem confirmar o número | vigente | — |
 | [DEC-271](#dec-271) | Os 29 achados do ajuste fino (AF-1 a AF-29) aprovados pelo Jean como sugeridos: o AF-28 fica como está; o AF-1 e o AF-27 só junto com a troca do Asaas para a produção; o AF-29 só se o bloqueio for semanal | vigente | — |
 | [DEC-272](#dec-272) | A assistente só responde mensagem nova do paciente, uma vez cada (nada do histórico que a reconexão reentrega, do próprio aparelho nem de robô de empresa); fica calada 12 horas depois que a clínica responde; nunca retoma conversa sozinha (a retomada sai para todas); assunto que não é da clínica não vira oferta de consulta; o arquivo que ela não lê vai para a equipe com um "Recebi" só | vigente | — |
+| [DEC-273](#dec-273) | O ajuste fino do painel no código (AF-2, AF-6, AF-9, AF-19, AF-20, AF-21 e AF-28): os nomes do dicionário, os filtros da Agenda no feminino sem o "Ver as canceladas" no ⋯, e o "Organizar" ao lado do título de Pacientes (o AF-28 entra agora, por escolha da sessão, que o Jean deixou decidir); o AF-25 fica para um PR próprio | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -7103,7 +7104,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   - **os 29 entram como o relatório sugere**, em PRs pequenos por tela, cada um com o fluxo e o encaixe (o método) e, onde
     um caminho muda (AF-5, AF-7, AF-20, AF-25, o AF-29 se entrar, e os nomes), a lista dos caminhos regravada e o
     `ia_listas.mjs` no mesmo par;
-  - **o AF-28 fica como está** ("não agora", como o relatório sugere): o "Pacientes › ⋯ › Organizar" não muda;
+  - ~~**o AF-28 fica como está**~~ (substituído pela DEC-273: o AF-28 entrou, com o "Organizar" ao lado do título);
   - **o AF-1 e o AF-27 só junto com a troca do Asaas para a produção** (#66, o último PR da fila): enquanto o Asaas da
     RXSync segue no sandbox, a etiqueta "ligue só depois do teste no sandbox", a nota das edições de dinheiro e a clínica
     de teste da cobrança continuam valendo; os dois entram no PR do `rxsync` logo depois do Merge da troca;
@@ -7164,3 +7165,34 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Origem:** o P1 do Jean de 05/12/2026, pelos prints e por um áudio da Dra. Regina.
 - **Mapa:** [`atendimento.md`](mapa/atendimento.md), [`banco.md`](mapa/banco.md), [`funcionalidades.md`](mapa/funcionalidades.md).
 
+### DEC-273
+**O ajuste fino do painel no código: os nomes, os filtros da Agenda e o "Organizar" de Pacientes**
+- **Data:** 05/12/2026.
+- **Contexto:** a DEC-271 aprovou os 29 achados do ajuste fino (`docs/auditorias/2026-12-05-ajuste-fino.md`) e deixou o
+  AF-28 "não agora". Em 05/12/2026, o Jean pediu o AF-28 "se fizer sentido agora", deixando a escolha para a sessão.
+- **Decisão:** entram no painel, num par de PRs (`rxsync` e este), os achados do painel que só mudam nome, ordem ou um
+  toque:
+  - **AF-2:** em Assistente › O que ela faz, a chave "Fila de espera" passa a "Lista de espera", e em Agenda › Ajustes da
+    agenda › Feriados, "Bloquear feriados" passa a "Não atender em feriados" (o nome do catálogo dos campos);
+  - **AF-6:** na lista do que cada plano tem (Conta › Plano e pagamento), "Agenda por médico e perguntas antes de agendar"
+    e "Informações extras" (o site segue com a exceção da DEC-198);
+  - **AF-9:** os filtros da Agenda no feminino ("Novas", "Próximas", "Passadas", "Canceladas", "Não pagas"), e o "Ver as
+    canceladas" sai do ⋯, porque repete o filtro;
+  - **AF-19:** na consulta, as legendas "Resumo do paciente" e "Respostas às perguntas antes de agendar";
+  - **AF-20:** o título e o botão "Importar a agenda de outro sistema", como na linha que leva até lá;
+  - **AF-21:** na ficha do paciente, os botões "Marcar como não contatar" e "Voltar a contatar" (o filtro e a etiqueta
+    seguem "Não contatar"; a frase do nível 3 do servidor não muda); "Não contatar" entra no dicionário;
+  - **AF-28:** o ⋯ de Pacientes, que tinha um item só, dá lugar a um "Organizar" ao lado do título, sem moldura, como o
+    "Ajustes da agenda" da Agenda: o caminho passa a ser Pacientes › Organizar (1 toque a menos para os duplicados e as
+    importações de pacientes).
+- **Por quê (AF-28):** um ⋯ com um item só é um toque a mais sem nada para escolher; o padrão já existe na Agenda, e a
+  lista dos caminhos e as listas das assistentes são gravadas de novo no mesmo par, então o caminho novo não fica sem
+  conferência.
+- **Fica para depois:** o AF-25 ("Integração e planilhas" como grupo dentro de Ajustes da agenda) muda rotas e o voltar
+  de 4 telas e vai num PR próprio; os achados da Central, num lote próprio; o AF-1 e o AF-27 seguem com a troca do Asaas,
+  e o AF-29 segue condicionado (DEC-271).
+- **Descartado:** manter o ⋯ de Pacientes com um item só.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** o pedido do Jean de 05/12/2026 ("o AF-28 se fizer sentido agora"), trazido pelo orquestrador.
+- **Mapa:** [`painel-novo.md`](mapa/painel-novo.md), [`funcionalidades.md`](mapa/funcionalidades.md).

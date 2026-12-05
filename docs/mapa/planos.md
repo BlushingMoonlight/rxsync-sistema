@@ -54,7 +54,7 @@ flowchart LR
   E[Essencial<br/>R$ 299/mês] -->|tudo do Essencial +| G[Gestão Inteligente<br/>R$ 599/mês]
   G -->|tudo do Gestão +| X[Enterprise<br/>sob consulta]
   E --- E1[Atendimento, agenda,<br/>lembretes, retomada,<br/>urgência, painel,<br/>feriados, Reservio]
-  G --- G1[Fila de espera, documentos,<br/>pesquisa e Google, pacientes,<br/>assistente de gestão, médicos,<br/>pré-consulta, relacionamento]
+  G --- G1[Lista de espera, documentos,<br/>pesquisa e Google, pacientes,<br/>assistente de gestão, médicos,<br/>pré-consulta, relacionamento]
   X --- X1[API, avisos de eventos,<br/>envio de mensagens]
 ```
 

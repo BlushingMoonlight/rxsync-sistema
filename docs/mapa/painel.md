@@ -61,7 +61,7 @@ flowchart LR
 |---|---|---|
 | Abrir a área | `agenda_listar`, `agenda_documentos`, `agenda_chamados` (24) | A faixa de estado, os primeiros passos (só no começo), "Precisa de você" (desde o `sql/067`, S3: primeiro os pacientes que pediram uma pessoa ou tiveram urgência nas últimas 48 horas, com "Abrir no WhatsApp" e "Resolvido", `agenda_chamado_resolver`; desde o `sql/074`, também a hora em que a assistente volta a responder a conversa, `volta_em`, ou "a assistente continua respondendo", e o chamado sai sozinho quando a equipe responde o paciente; depois as consultas novas para ver, as não pagas, com o link de pagamento ligado, e os documentos dos últimos 7 dias), as consultas de hoje (com "confirmou presença" e quem marcou), "Amanhã: N consultas" e 3 números do mês com "Ver resultados". |
 | Estado da assistente (no cabeçalho de todas as telas, tocável, e a faixa abaixo dele) | `abrir` (24, `situacao`, `no_ar`, `dias_restantes`) e 29 `assistente_estado` | Atendendo, pausada, em teste grátis, falta conectar, teste encerrado ou suspensa, com a ação certa (Testar, Conectar, Continuar, Pagar agora). |
-| Consultas novas para ver | — (leva à Agenda, visão Consultas em lista, filtro Novos) | — |
+| Consultas novas para ver | — (leva à Agenda, visão Consultas em lista, filtro Novas) | — |
 | Não pagas | `agenda_listar` com `nao_pagas` | Leva à Agenda em lista, filtro "Não pagas". |
 | Documentos recebidos | — (leva à Agenda, visão Documentos) | — |
 | Abrir uma consulta de hoje | — (leva à Agenda, visão Dia, com a consulta aberta) | — |
@@ -90,9 +90,9 @@ flowchart LR
 ```
 
 A Agenda tem 3 visões do mesmo conteúdo: Consultas, Lista de espera e Documentos. Em Consultas: Lista, Dia, Semana e
-Mês, Anterior, Hoje e Próximo, os filtros Todos, Novos, Próximos, Passados, Cancelados e "Não pagas" (na Lista), o
-filtro por médico (só com a Agenda por médico), "+ Nova consulta" e, no ⋯ Mais, "Bloquear horário", "Exportar para
-Google Agenda, Outlook ou iPhone" e "Ver as canceladas". A consulta abre numa folha (celular) ou ao lado da lista (iPad
+Mês, Anterior, Hoje e Próximo, os filtros Todos, Novas, Próximas, Passadas, Canceladas e "Não pagas" (na Lista), o
+filtro por médico (só com a Agenda por médico), "+ Nova consulta" e, no ⋯ Mais, "Bloquear horário" e "Exportar para
+Google Agenda, Outlook ou iPhone" (as canceladas ficam no filtro Canceladas, DEC-273). A consulta abre numa folha (celular) ou ao lado da lista (iPad
 deitado e computador). **Bloquear horário** é um botão próprio, mas no servidor continua sendo uma consulta com
 `BLOQUEIO` no Serviço (no modo médicos, sem médico bloqueia todos), pelo mesmo `agenda_criar`. Os ajustes ficam em
 Agenda › Ajustes da agenda (um índice com 7 páginas e o "Pedir ajuda para configurar" no fim).
@@ -143,9 +143,9 @@ Agenda › Ajustes da agenda (um índice com 7 páginas e o "Pedir ajuda para co
 | Paciente | Não contatar / voltar a receber | `paciente_nao_contatar` | Voltar a receber exige a frase de confirmação. |
 | Paciente | Juntar com outro paciente | `paciente_listar`, `paciente_juntar` | `rx_paciente_juntar`; aviso `paciente_juntado` para o Enterprise. |
 | Paciente | Excluir (pedido do paciente) | `paciente_excluir` | `rx_paciente_excluir`: recusa com consulta futura; anonimiza as passadas; aviso `paciente_excluido`; desde o `sql/069`, apaga também os chamados de "Precisa de você" do telefone dele (como os documentos: só se nenhum outro paciente usa o telefone). |
-| Pacientes › ⋯ › Organizar › Possíveis duplicados | Ver grupos parecidos | `paciente_duplicados` | Pacientes com o mesmo nome sem acento (até 200 grupos), dizendo se o telefone também é o mesmo. |
-| Pacientes › ⋯ › Organizar › Importar pacientes | Prévia e gravação da planilha (lotes de 500) | `paciente_importar` | O arquivo é lido no aparelho; só nome, telefone, e-mail, nascimento e observação são enviados. |
-| Pacientes › ⋯ › Organizar › Importações | Ver e desfazer (até 7 dias) | `paciente_importacoes`, `paciente_importacao_desfazer` | `importacoes_pacientes`, `rx_importacao_desfazer`. |
+| Pacientes › Organizar › Possíveis duplicados | Ver grupos parecidos | `paciente_duplicados` | Pacientes com o mesmo nome sem acento (até 200 grupos), dizendo se o telefone também é o mesmo. |
+| Pacientes › Organizar › Importar pacientes | Prévia e gravação da planilha (lotes de 500) | `paciente_importar` | O arquivo é lido no aparelho; só nome, telefone, e-mail, nascimento e observação são enviados. |
+| Pacientes › Organizar › Importações | Ver e desfazer (até 7 dias) | `paciente_importacoes`, `paciente_importacao_desfazer` | `importacoes_pacientes`, `rx_importacao_desfazer`. |
 
 ## Assistente
 
