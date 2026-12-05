@@ -330,3 +330,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-156](../decisoes.md#dec-156) · Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor
 - [DEC-204](../decisoes.md#dec-204) · O teste ao vivo da página inicial só com a conversa (a agenda de exemplo fica no servidor do 40)
 - [DEC-237](../decisoes.md#dec-237) · Os Termos v10 (a BrasilAPI, o sslip.io e o Reservio no Anexo II); a chave `termos_v10` (`sql/115`); um e-mail só com a v9
+- [DEC-263](../decisoes.md#dec-263) · O cadastro progressivo (o plano) e a retomada de quem parou: e-mail a todos, WhatsApp da Maria a todos
+- [DEC-265](../decisoes.md#dec-265) · O plano do cadastro progressivo aprovado: só o código no e-mail no começo, o cadastro parado antes da conta apagado em 30 dias, o teste sem cartão

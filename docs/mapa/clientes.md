@@ -305,5 +305,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-251](../decisoes.md#dec-251) · O "Reconectar ou trocar o número" mostra o código direto: com a conexão travada, o 23 desfaz a sessão antes; no celular da clínica, o código de números; o "Reconectar" da faixa já começa
 - [DEC-252](../decisoes.md#dec-252) · A vigia religa a conexão travada uma vez por queda (o "Restart"), nunca desconecta; o alerta da queda traz o motivo guardado pela Evolution
 - [DEC-261](../decisoes.md#dec-261) · O e-mail do cadastro novo ao Jean com o e-mail, o plano, a origem e o link da ficha
+- [DEC-263](../decisoes.md#dec-263) · O cadastro progressivo (o plano) e a retomada de quem parou: e-mail a todos, WhatsApp da Maria a todos
+- [DEC-265](../decisoes.md#dec-265) · O plano do cadastro progressivo aprovado: só o código no e-mail no começo, o cadastro parado antes da conta apagado em 30 dias, o teste sem cartão
 - [DEC-257](../decisoes.md#dec-257) · A vigia de 5 em 5 minutos, o alerta com 10 minutos fora e o aparelho desfeito pelo WhatsApp (401 ou 403) avisado na hora, à clínica e ao Jean, na faixa do painel e na Central
 - [DEC-254](../decisoes.md#dec-254) · O "Lead sem aceite" sem data nem IP de aceite; o cadastro novo por e-mail ao Jean

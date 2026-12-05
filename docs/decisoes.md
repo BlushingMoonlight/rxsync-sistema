@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-265**; a DEC-263 vem no PR do cadastro progressivo),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-266**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -295,11 +295,13 @@ correspondente.
 | [DEC-256](#dec-256) | O registro do fim da Fase 4 (04/12/2026): o n8n no fuso de Brasília, o Redis antigo da Evolution que já não existia e a causa provável das quedas do WhatsApp da Dra. Regina | vigente | — |
 | [DEC-257](#dec-257) | A vigia do WhatsApp de 5 em 5 minutos, com o alerta aos 10 minutos fora; o aparelho desfeito pelo próprio WhatsApp (401 ou 403) avisado na hora, como "precisa reconectar", ao Jean, à clínica, na faixa do painel e na Central; o 10 ignora o contato-robô; os registros da Evolution sem o conteúdo das mensagens | vigente | — |
 | [DEC-258](#dec-258) | O conhecimento da Maria para a RXSync (`maria/conhecimento.md` e `maria/perguntas.json`), conferido em todo PR, e a Action "Publicar na Maria", desligada até o Jean gravar a chave | vigente | — |
-| [DEC-259](#dec-259) | A caixa do WhatsApp (cadastro, mini teste e pedido de demonstração), a campanha (UTM) no cadastro e o cadastro parado há 12 meses apagado; os Termos v11 vão para o passo 17 | vigente (os Termos v11 sozinhos: substituída em parte pela DEC-262) | — |
+| [DEC-259](#dec-259) | A caixa do WhatsApp (cadastro, mini teste e pedido de demonstração), a campanha (UTM) no cadastro e o cadastro parado há 12 meses apagado; os Termos v11 vão para o passo 17 | vigente (os Termos v11 sozinhos: substituída em parte pela DEC-262; o prazo do cadastro parado antes da conta, pela DEC-265) | — |
 | [DEC-260](#dec-260) | O aviso à Maria: a fila `maria_saida`, os gatilhos do cadastro, do mini teste e do pedido de demonstração e o workflow 44, com os 4 tipos ligados no PR 12; nada sai antes da chave do Jean (J-87) | vigente (o lead novo vai sempre com a chave: DEC-261) | — |
 | [DEC-261](#dec-261) | Lead novo nunca fica sem resposta: o e-mail ao Jean na hora (pedido de demonstração, cadastro começado e teste ao vivo) e o lead novo sempre à Maria com a chave dela (`sql/123`) | vigente | — |
 | [DEC-262](#dec-262) | Os Termos v10, v11 e v12 numa versão só, no passo 17 do plano da Maria, com um e-mail de 30 dias e um aceite | vigente | — |
+| [DEC-263](#dec-263) | O cadastro progressivo: o plano (a conta com 4 coisas, o mínimo, conectar, o resto em contexto, o CPF ou CNPJ só no pagar) e a retomada de quem parou (e-mail a todos; WhatsApp da Maria a todos, com o risco de bloqueio aceito) | vigente (o plano, aprovado pela DEC-265) | — |
 | [DEC-264](#dec-264) | Os leads na Central: as respostas do Jean às Q-LD-1 a Q-LD-6 (as listas saem do Crescimento; a Maria devolve o que fez num evento só; a primeira mensagem dela conta como "Em conversa"; um lead por pessoa; Leads na barra e no trilho; as metas da medição) | vigente | — |
+| [DEC-265](#dec-265) | O cadastro progressivo: as respostas do Jean às Q-CP-1 a Q-CP-6 (o fluxo aprovado; só o código no e-mail no começo; o cadastro parado antes da conta apagado em 30 dias; o teste sem cartão; a primeira resposta real; as duas bases na Política) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -6841,6 +6843,34 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Origem:** J-89 da #167, respondida pelo Jean em 04/12/2026.
 - **Mapa:** [banco](mapa/banco.md)
 
+### DEC-263
+**O cadastro progressivo: o plano e a retomada de quem parou**
+- **Data:** 05/12/2026.
+- **Contexto:** o cadastro pede 15 campos em 5 etapas antes de a clínica ver qualquer valor, e o onboarding é um
+  formulário longo antes de conectar o WhatsApp. A pesquisa do orquestrador ("Peça pouco, conecte o WhatsApp
+  primeiro", 04/12/2026) propõe a conta com 4 coisas, o mínimo de 3 perguntas, conectar o WhatsApp e o resto em
+  contexto, com o CPF ou CNPJ e o endereço só no pagar. Pedido do Jean de 04/12/2026.
+- **Decisão:**
+  - **o plano** ([`docs/planos/2026-12-05-cadastro-progressivo.md`](planos/2026-12-05-cadastro-progressivo.md)): o
+    fluxo da seção 2, os 7 PRs da seção 4 e as metas de medição da seção 6 (da pesquisa). Nada de protótipo nem de código
+    antes do ok do Jean ao fluxo (Q-CP-1 a Q-CP-6);
+  - **a retomada (decisão do Jean, 04/12/2026):** **a Maria manda WhatsApp a todos os que pararam, com ou sem a caixa
+    do aceite (DEC-259)**, na cadência que o plano dela já tem (seção 7.6 do `docs/planos/maria-funcionaria.md` do
+    `marialuisa-sistema`: 1 hora, o dia útil seguinte e o 4º dia, no máximo 3 contatos), com o "parar" na hora e para
+    sempre; a Política v28 já diz isso. O Jean **aceita o risco de bloqueio do número da Maria** pelo WhatsApp, cuja
+    política pede que a pessoa tenha confirmado que quer receber mensagens; a pesquisa recomendava só a quem marcou a
+    caixa. A caixa continua e é guardada. **O e-mail vai a todos** pelo legítimo interesse, um só, com o link de volta,
+    junto do 1º contato da Maria (a quem não tem WhatsApp válido, a cadência inteira por e-mail), com o teste de
+    balanceamento em `docs/lgpd/` no PR da retomada (CP-6).
+- **Por quê:** a lista longa de "complete seu perfil" quase ninguém termina (mediana de 10,1% de conclusão, na pesquisa),
+  e a lei pede o mínimo necessário em cada momento (LGPD, art. 6, III); quem para é o lead mais barato de recuperar.
+- **Descartado:** WhatsApp só a quem marcou a caixa (a recomendação da pesquisa; o Jean escolheu o alcance, com o
+  risco); o cartão no teste (o padrão das clínicas no Brasil é sem cartão, Q-CP-4).
+- **Situação:** vigente; o fluxo e os PRs do plano, aprovados pela DEC-265.
+- **Código antigo:** —
+- **Origem:** pedido do Jean de 04/12/2026 e a pesquisa do orquestrador.
+- **Mapa:** [jornadas](mapa/jornadas.md), [clientes](mapa/clientes.md)
+
 ### DEC-264
 **Os leads na Central: as respostas do Jean ao desenho**
 - **Data:** 05/12/2026.
@@ -6862,3 +6892,30 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** J-91 da #167, respondida pelo Jean em 05/12/2026.
 - **Mapa:** [central](mapa/central.md)
+
+### DEC-265
+**O cadastro progressivo: as respostas do Jean ao plano**
+- **Data:** 05/12/2026.
+- **Contexto:** o plano do cadastro progressivo
+  ([`docs/planos/2026-12-05-cadastro-progressivo.md`](planos/2026-12-05-cadastro-progressivo.md), DEC-263) saiu com as
+  questões Q-CP-1 a Q-CP-6 (J-92 da #167).
+- **Decisão** (o Jean, 05/12/2026, todas as sugestões):
+  - **Q-CP-1:** o fluxo da seção 2 do plano: a conta com 4 coisas (o nome, o e-mail, o WhatsApp e o aceite), o mínimo
+    de 3 perguntas, conectar o WhatsApp e, só no pagar, o CPF ou CNPJ e o endereço;
+  - **Q-CP-2:** só o código no e-mail no começo; a entrada pelo Google vem num PR depois do CP-5, com a Política;
+  - **Q-CP-3:** o cadastro que parou antes de criar a conta é apagado 30 dias depois do último contato da retomada; a
+    Política muda junto, no CP-3;
+  - **Q-CP-4:** o teste continua sem cartão;
+  - **Q-CP-5:** a primeira resposta real é a primeira conversa com paciente respondida pela assistente, fora os números
+    da própria clínica;
+  - **Q-CP-6:** as duas bases na Política: a dos procedimentos preliminares do contrato para quem começou o cadastro e o
+    legítimo interesse para o teste ao vivo e o pedido de demonstração, com o teste de balanceamento em `docs/lgpd/`
+    (CP-6).
+- **Por quê:** pedir pouco no começo e o mínimo necessário em cada momento (LGPD, art. 6º, III); um serviço de terceiro
+  a menos até o fluxo novo estar medido.
+- **Descartado:** o Google já no CP-2; os 12 meses da DEC-259 para o cadastro que nem criou a conta; o cartão no teste.
+- **Situação:** vigente; os PRs seguem a ordem do plano, a começar pelo CP-1, que para no ok do Jean às fotos.
+  Substitui em parte a DEC-259 (o prazo do cadastro parado antes da conta, quando o CP-3 entrar).
+- **Código antigo:** —
+- **Origem:** J-92 da #167, respondida pelo Jean em 05/12/2026.
+- **Mapa:** [jornadas](mapa/jornadas.md), [clientes](mapa/clientes.md)
