@@ -245,13 +245,13 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
    da importação; o "Verificar silêncio humano" conta isso como a clínica respondendo agora. O erro é para o lado seguro
    (calar), e a clínica vê a conversa no Chatwoot.
 7. **[risco aceito, DEC-272]** **O carimbo de hora depende da Evolution guardar as mensagens**
-   (`DATABASE_SAVE_DATA_NEW_MESSAGE=true`). Sem o carimbo, a defesa contra o histórico é só a rajada (4 conversas ou mais
+   (`DATABASE_SAVE_DATA_NEW_MESSAGE=true`, conferido `true` pelo Jean em 05/12/2026). Sem o carimbo, a defesa contra o histórico é só a rajada (4 conversas ou mais
    em 3 minutos): uma reconexão que despeja 1 a 3 conversas é respondida, e numa caixa muito movimentada uma mensagem
    nova sem carimbo pode ficar sem resposta. A mensagem de quando o WhatsApp estava fora (mais de 10 minutos) fica sem
    resposta e sem chamado.
 8. **[anotação]** **As retomadas que já esperavam no n8n na hora da publicação** continuam com a cópia antiga do workflow
-   e ainda podem sair (até 24 horas). Por isso, logo depois da publicação do DEC-272, as execuções do 10 em espera são
-   paradas no n8n.
+   e ainda podem sair (até 24 horas). Depois da publicação da DEC-272 (05/12/2026), não havia nenhuma execução do 10 em
+   espera (conferido pelo conector só de leitura e pelo Jean).
 9. **[pendência]** **O painel ainda mostra a pausa curta, o "Não pausar" e o "Retomar conversa parada"**, que deixaram de
    valer (DEC-272): os textos e as opções saem num PR do `rxsync`, com o `painel-novo.md` aqui.
 10. **[pendência]** **Devolver uma conversa à assistente antes das 12 horas**: o painel só tem o "Retomar a assistente"
