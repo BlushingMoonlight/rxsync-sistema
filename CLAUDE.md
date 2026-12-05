@@ -127,6 +127,7 @@ modelo de PR). DEC-192.
   mínimo, conectar, o resto em contexto, o CPF ou CNPJ só no pagar), aprovado pelo Jean em 05/12/2026 (DEC-265: só o código no e-mail no começo, o parado antes da conta apagado em 30 dias, o teste sem cartão; o CP-1 para no ok às fotos); a retomada de quem parou:
   WhatsApp da Maria a todos, na cadência do plano dela, com o risco de bloqueio do número dela aceito pelo Jean, e um
   e-mail a todos.
+- DEC-264 e DEC-266: os desenhos dos leads na Central (`docs/front/leads.md`) e do chat da Maria no site (`docs/front/chat-maria.md`, o passo 15) aprovados pelo Jean em 05/12/2026; o código segue cada desenho, e o que fala com a Maria nasce desligado.
 - DEC-248: as telas do Reservio no padrão do painel (#223), aprovadas pelo Jean em 03/12/2026 (`docs/front/reservio-telas.md`); o código saiu no painel, no 12, no 24 e no `sql/118` (o "Desfazer" do "Já fiz" e a trava do serviço do Reservio).
 - A fila depois da Fase 4 (DEC-245; nenhuma Issue sem etapa): 1) #220, o Reservio; 2) #223, as telas do Reservio no padrão
   do painel; 3) #66, o Asaas fora do sandbox, com os passos do Jean; 4) #168, o roteiro final de testes do Jean; 5) #94, a

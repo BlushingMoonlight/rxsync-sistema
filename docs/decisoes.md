@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-266**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-267**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -302,6 +302,7 @@ correspondente.
 | [DEC-263](#dec-263) | O cadastro progressivo: o plano (a conta com 4 coisas, o mínimo, conectar, o resto em contexto, o CPF ou CNPJ só no pagar) e a retomada de quem parou (e-mail a todos; WhatsApp da Maria a todos, com o risco de bloqueio aceito) | vigente (o plano, aprovado pela DEC-265) | — |
 | [DEC-264](#dec-264) | Os leads na Central: as respostas do Jean às Q-LD-1 a Q-LD-6 (as listas saem do Crescimento; a Maria devolve o que fez num evento só; a primeira mensagem dela conta como "Em conversa"; um lead por pessoa; Leads na barra e no trilho; as metas da medição) | vigente | — |
 | [DEC-265](#dec-265) | O cadastro progressivo: as respostas do Jean às Q-CP-1 a Q-CP-6 (o fluxo aprovado; só o código no e-mail no começo; o cadastro parado antes da conta apagado em 30 dias; o teste sem cartão; a primeira resposta real; as duas bases na Política) | vigente | — |
+| [DEC-266](#dec-266) | O chat da Maria no site, no lugar do Chatwoot (o passo 15): a janela pede a dúvida, o nome, o WhatsApp e a caixa, e a conversa segue no WhatsApp; a reserva na Central; as respostas do Jean às Q-CM-1 a Q-CM-8 | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -6919,3 +6920,42 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** J-92 da #167, respondida pelo Jean em 05/12/2026.
 - **Mapa:** [jornadas](mapa/jornadas.md), [clientes](mapa/clientes.md)
+
+### DEC-266
+**O chat da Maria no site, no lugar do Chatwoot (o passo 15 do plano da Maria)**
+- **Data:** 05/12/2026.
+- **Contexto:** o passo 15 do `docs/planos/maria-funcionaria.md` do `marialuisa-sistema` (seções 7.3, 8 e 11.4; ADR
+  0014): o chat do site sai do Chatwoot e passa à Maria, que responde no WhatsApp; os dois convivem 2 semanas e o
+  Chatwoot sai no passo 16. O fluxo, o encaixe, a pesquisa e a prancheta estão em
+  [`docs/front/chat-maria.md`](front/chat-maria.md), aprovados pelo Jean em 05/12/2026 com todas as sugestões (J-93 da
+  #167).
+- **Decisão:**
+  - **a janela:** um botão só, no canto de hoje, em todas as páginas de venda e de cadastro do site (o contratar, o
+    onboarding e o conectar com a janela na própria página); ela diz no começo que a Maria é uma IA e que a resposta
+    chega no WhatsApp; pede a dúvida, o nome, o WhatsApp e a caixa da DEC-259, aqui obrigatória; nada é guardado no
+    navegador;
+  - **a conversa é no WhatsApp** (o navegador nunca chama a Maria): o novo workflow 45 grava o pedido do chat com a
+    prova da caixa e o `chat.iniciado` na `maria_saida`, na mesma transação, e o 44 entrega; nenhum campo novo na API; o
+    pedido de uma pessoa é uma dúvida como as outras;
+  - **a reserva:** com o `chat.iniciado` fora da `maria_eventos`, ou um esperando há mais de 10 minutos, a janela manda
+    a dúvida à equipe (Central, Avisos, Vendas); sem internet, "Tentar de novo";
+  - **os prazos:** a dúvida e o nome saem quando a Maria recebe (30 dias na reserva); a prova da caixa fica 6 meses;
+  - **as 2 semanas:** o Chatwoot sem botão próprio, só no "Abrir o chat da equipe" e no `?suporte=1`; ligar é, nesta
+    ordem, o touch point `rxsync.chat` na Maria e depois o SQL que põe o `chat.iniciado` na `maria_eventos`; voltar é
+    tirar o `chat.iniciado` da lista;
+  - **a Política** diz o pedido do chat e a reserva no mesmo PR que liga a janela.
+- **Por quê:** um jeito só de perguntar, a qualquer hora, com a resposta de quem conhece o arquivo oficial; o aviso de
+  IA no começo, como pede a regra da Maria de nunca negar; sem script de terceiro no site.
+- **Descartado:** a Maria respondendo dentro do site (o navegador chamaria a Maria, contra o ADR 0014); dois botões nas 2
+  semanas (NN/g: confunde); guardar a conversa no navegador; a caixa opcional no chat (sem ela, não há resposta).
+- **Respostas do Jean** (Q-CM-1 a Q-CM-8, todas as sugestões): "Maria" no título da janela e "a Maria Luísa" na
+  Política; a conversa só no WhatsApp, medida nas 2 semanas; "em poucos minutos"; os prazos acima numa Política nova no
+  passo 15 (ou na v28, se o passo 11 não tiver entrado); até 3 pedidos por WhatsApp por hora, sem guardar o IP, mais o
+  campo-isca, sem captcha de terceiro; até o passo 17, o "Fale com o suporte" da `teste.html` abre a janela e a Maria
+  passa ao Jean quem é cliente; a reserva na Central (Avisos, Vendas) com um e-mail sem dado pessoal ao Jean; a Política
+  e os Termos sem o botão.
+- **Situação:** vigente; o código segue a seção 6 do desenho, nos PRs seguintes, e o que fala com a Maria nasce
+  desligado (o `chat.iniciado` fora da `maria_eventos` até o Jean ligar).
+- **Código antigo:** —
+- **Origem:** o plano da Maria (passo 15), o pedido do Jean de 04/12/2026 e a J-93 da #167, respondida em 05/12/2026.
+- **Mapa:** [site](mapa/site.md), [sistema](mapa/sistema.md), [banco](mapa/banco.md), [central](mapa/central.md), [funcionalidades](mapa/funcionalidades.md)
