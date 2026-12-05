@@ -180,6 +180,7 @@ flowchart LR
 | A caixa da DEC-259 | obrigatória (a resposta só existe pelo WhatsApp); o texto gravado é o do servidor | 400 `caixa` |
 | Os campos | o nome até 80 letras, o WhatsApp com DDD (10 ou 11 números, sem o 55), a dúvida até 1.000, a página do site | 400 `campos` |
 | O limite (Q-CM-5) | até 3 pedidos por WhatsApp por hora, sem guardar o IP | 429 `limite` |
+| O teto geral (DEC-268, `sql/126`) | até 30 pedidos do chat por hora, somando todos | 503 `ocupado` ("Não consegui enviar. Chegaram muitos pedidos agora. Espere alguns minutos e toque em \"Tentar de novo\"") |
 | Gravou | o código, a rota (`maria` ou `equipe`) e os 4 últimos números do WhatsApp | 200 `{ok, rota, final}` |
 | O banco fora | nada foi gravado | 503 `falha` ("Não consegui enviar") |
 
@@ -555,4 +556,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-261](../decisoes.md#dec-261) · O e-mail ao Jean do pedido de demonstração (41) e do teste ao vivo (40); o lead novo sempre à Maria com a chave (`sql/123`)
 - [DEC-260](../decisoes.md#dec-260) · O aviso à Maria: a fila `maria_saida`, os gatilhos do 20, do 40 e do 41 e o workflow 44, ligados no PR 12; nada sai antes da chave do Jean (`sql/122`)
 - [DEC-266](../decisoes.md#dec-266) · O chat da Maria no site (o passo 15, desenho aprovado em `docs/front/chat-maria.md`): a janela pede a dúvida, o nome, o WhatsApp e a caixa, e a conversa segue no WhatsApp; a reserva na Central; o Chatwoot sai no passo 16. O código saiu: o `sql/125`, o 45, o aviso do 44 e a janela (`assets/chat-maria.js`)
+- [DEC-268](../decisoes.md#dec-268) · O teto geral de 30 pedidos do chat por hora (`sql/126`): o 45 responde 503 e o site mostra "Não consegui enviar"; e a página inicial cabe em 1024 px mesmo com a letra de reserva (o menu do topo mais justo de 1024 a 1199 px; o `site_celular.mjs` confere de 820 a 1280 px, com e sem a fonte do site)
 - [DEC-267](../decisoes.md#dec-267) · O e-mail do lead ao Jean com o link do lead na Central e o teto de 30 por dia, com um resumo

@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-268**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-269**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -304,6 +304,7 @@ correspondente.
 | [DEC-265](#dec-265) | O cadastro progressivo: as respostas do Jean às Q-CP-1 a Q-CP-6 (o fluxo aprovado; só o código no e-mail no começo; o cadastro parado antes da conta apagado em 30 dias; o teste sem cartão; a primeira resposta real; as duas bases na Política) | vigente | — |
 | [DEC-266](#dec-266) | O chat da Maria no site, no lugar do Chatwoot (o passo 15): a janela pede a dúvida, o nome, o WhatsApp e a caixa, e a conversa segue no WhatsApp; a reserva na Central; as respostas do Jean às Q-CM-1 a Q-CM-8 | vigente (o código saiu: `sql/125`, o 45, o 44 e a janela no site) | — |
 | [DEC-267](#dec-267) | O código dos leads (`sql/124`, o 04 e a seção Leads da Central) e o teto de 30 e-mails de lead por dia ao Jean, com um resumo quando passa | vigente | — |
+| [DEC-268](#dec-268) | O pedido do chat em Leads com o próprio prefixo (`h-`) também nas marcas, e o teto geral de 30 pedidos do chat por hora (`sql/126`) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -7000,3 +7001,29 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** DEC-264 e o pedido do Jean e do orquestrador de 05/12/2026.
 - **Mapa:** [central](mapa/central.md), [banco](mapa/banco.md), [site](mapa/site.md), [clientes](mapa/clientes.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-268
+**O prefixo do pedido do chat nas marcas dos leads e o teto geral do chat por hora**
+- **Data:** 05/12/2026.
+- **Contexto:** duas pendências que ficaram do código do chat da Maria (DEC-266), pedidas pelo orquestrador em
+  05/12/2026. (1) A `rx_leads` e a `rx_leads_marcas_limpar` montavam a marca do lead com a primeira letra da fonte
+  (`left(fonte,1)`): o pedido do chat (fonte `chat`) ficava `c-CHAT-NNN`, a mesma letra do cadastro, enquanto o endereço
+  da Central e o e-mail ao Jean usam `h-CHAT-NNN`. O "Já respondi" funcionava, mas a marca e o endereço tinham nomes
+  diferentes para o mesmo lead. (2) O limite do chat era só de 3 pedidos por WhatsApp por hora: um robô que trocasse o
+  número a cada pedido passava.
+- **Decisão (`sql/126`):**
+  - a função `rx_lead_fref(fonte, ref)` é o único lugar da letra de cada fonte: `p` (pedido de demonstração), `t`
+    (teste), `h` (chat) e `c` (cadastro); a `rx_leads` e a `rx_leads_marcas_limpar` passam a usá-la, e as marcas
+    `c-CHAT-%` já gravadas viram `h-CHAT-%` (o lead continua no mesmo estado);
+  - a `rx_chat_pedido_gravar` ganha um teto geral: com 30 pedidos do chat gravados na última hora, o próximo volta
+    `ocupado` e não é gravado (uma trava do banco faz a conta valer com dois pedidos ao mesmo tempo); o 45 responde 503,
+    e o site mostra "Não consegui enviar. Chegaram muitos pedidos agora", com "Tentar de novo" (sem pedir para conferir a
+    internet). O limite de 3 por WhatsApp por hora continua.
+- **Por quê:** um nome só por lead evita que uma marca se perca numa mudança futura; 30 por hora é muito mais do que o
+  site recebe num dia e ainda segura um robô antes de encher a fila da Maria e a Central.
+- **Descartado:** um teto por endereço de IP (o webhook do n8n não guarda o IP do visitante, e guardar seria um dado novo
+  na Política); mandar o excesso para a reserva (o robô encheria Vendas no lugar da Maria).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** DEC-266 e o pedido do orquestrador de 05/12/2026.
+- **Mapa:** [banco](mapa/banco.md), [site](mapa/site.md), [central](mapa/central.md), [funcionalidades](mapa/funcionalidades.md)

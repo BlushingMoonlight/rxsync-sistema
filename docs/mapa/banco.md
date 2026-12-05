@@ -572,12 +572,19 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 
 - A tabela `chat_pedidos` (e a sequência `chat_pedidos_seq`, o NNN do `CHAT-NNN`) e as funções `rx_chat_estado` (a Maria
   atende: o `chat.iniciado` na `maria_eventos`, a URL e a chave dela e nenhum esperando há mais de 10 minutos),
-  `rx_chat_pedido_gravar` (confere, o limite de 3 por WhatsApp por hora e, com a Maria atendendo, o `chat.iniciado` na
+  `rx_chat_pedido_gravar` (confere, o limite de 3 por WhatsApp por hora, desde o `sql/126` também 30 por hora no total, e, com a Maria atendendo, o `chat.iniciado` na
   `maria_saida` na mesma transação) e `rx_chat_atrasados` (o 44 avisa uma vez o que a Maria não recebeu em 10 minutos).
 - Refeitas, a partir do 122, do 123 e do 124: a `rx_maria_evento` (o tipo `chat.iniciado`, que segue a `maria_eventos`),
   a `rx_maria_saida_resultado` (a dúvida e o nome saem na entrega), a `rx_leads_fontes` (a fonte `chat`), a
   `rx_lead_resolver` (o `h-` e o código) e a `rx_limpeza_prazos` (os prazos do pedido do chat). Quem for mexer nessas
   cinco parte do 125.
+
+### Os acertos do chat (sql/126, DEC-268)
+
+- Nova: a `rx_lead_fref(fonte, ref)`, a letra de cada fonte no endereço e na marca do lead (`p`, `t`, `h` do chat e `c`).
+- Refeitas, a partir do 124 e do 125: a `rx_leads` e a `rx_leads_marcas_limpar` (a marca do pedido do chat como
+  `h-CHAT-NNN`; as `c-CHAT-%` gravadas foram convertidas) e a `rx_chat_pedido_gravar` (o teto geral de 30 pedidos por
+  hora, o motivo `ocupado`). Quem for mexer nessas três parte do 126.
 - A chave `maria_eventos` não muda: o `chat.iniciado` entra num SQL próprio, depois do teste com a marca `teste`.
 
 ### O aviso interno com o nome novo (sql/110, DEC-225)
@@ -658,3 +665,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-262](../decisoes.md#dec-262) · A chave `termos_v10` não é ligada sozinha: os Termos v10, v11 e v12 saem numa versão só, no passo 17
 - [DEC-260](../decisoes.md#dec-260) · A fila `maria_saida`, os gatilhos `rx_maria_*` no `cadastro`, no `mini_teste` e no `pedidos_demonstracao` e a chave `maria_eventos` (`sql/122`)
 - [DEC-266](../decisoes.md#dec-266) · O chat da Maria (`sql/125`): a tabela `chat_pedidos`, a `rx_chat_estado`, a `rx_chat_pedido_gravar` (o limite de 3 por WhatsApp por hora), a `rx_chat_atrasados` e o pedido do chat como lead; a `maria_eventos` não muda
+- [DEC-268](../decisoes.md#dec-268) · `sql/126`: a `rx_lead_fref` (a marca do pedido do chat como `h-CHAT-NNN`) e o teto geral de 30 pedidos do chat por hora na `rx_chat_pedido_gravar`
