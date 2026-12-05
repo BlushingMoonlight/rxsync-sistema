@@ -6539,8 +6539,8 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     (23h50) têm o fuso de Brasília gravado no workflow e não mudam; os outros rodam a cada 1 a 15 minutos ou de hora em
     hora. Nenhum Code depende do fuso da instância (todos passam o fuso da clínica ou o de Brasília), e as consultas
     que leem hora local devolvem texto (`to_char`), não um horário sem fuso. **Nada rodou fora de hora** entre a janela da
-    trilha 2 e as 22h15: em Berlim, o 23 rodava à 0h e o 31 às 4h10, fora da janela. **Nada a refazer:** o 31 e o 23
-    rodaram de madrugada em 04/12 no n8n antigo e rodam de novo em 05/12, às 8h10 e às 4h;
+    trilha 2 e as 22h15: em Berlim, o 23 rodava à 0h e o 31 às 4h10, fora da janela. **Nada a refazer:** o 23 e o 31
+    rodaram de madrugada em 04/12 no n8n antigo e, a partir de 05/12, rodam às 4h (o 23) e às 8h10 (o 31);
   - **a causa provável das quedas é o Redis que faltava:** com o Redis do `CACHE_REDIS_URI` fora do ar, a Evolution abre
     uma conexão nova (o código lido) mas não consegue retomar uma sessão que já existe: toda queda comum da conexão vira
     um `connecting` sem fim, e a clínica tinha de ler o código de novo. Isso explica o "cai a cada poucas horas e precisa
@@ -6550,7 +6550,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   - **28/11 e 02/12** têm a mesma assinatura (`connecting`, não `close`: a de 28/11 durou 3 dias, DEC-223), o que combina
     com o Redis já faltando desde então. **Não dá para provar a data:** os registros da Evolution não sobrevivem a um
     "Deploy", e o Dokploy não guarda o serviço apagado. A prova é daqui para a frente: **7 dias sem queda** confirmam a
-    causa; a vigia nova (DEC-257) grava o motivo de cada queda;
+    causa; a vigia nova (DEC-257, no PR da vigia, que entra depois deste) grava o motivo de cada queda;
   - **descartados:** um logout automático nosso (só o 31, ao cancelar ou a pedido da Central, e o 23, no toque em
     "Reconectar ou trocar o número" com a conexão travada, chamam o logout); o contato-robô `123456` do Chatwoot
     (`CHATWOOT_BOT_CONTACT=false` no Compose da Evolution, conferido pelo Jean); uma segunda Evolution ou outro programa

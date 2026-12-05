@@ -239,7 +239,7 @@ Entraram em 04/12/2026, logo depois da trilha 3 (DEC-253), com o n8n novo no ar,
   ela leu um código novo, e não um aparelho tirado pelo WhatsApp.
 - **Descartados:** um logout automático nosso; o contato-robô `123456` do Chatwoot (`CHATWOOT_BOT_CONTACT=false`); uma
   segunda Evolution ou outro programa no mesmo Redis.
-- **A prova é daqui para a frente:** 7 dias sem queda confirmam. Se ela cair de novo, a vigia (DEC-257) grava o motivo, e
+- **A prova é daqui para a frente:** 7 dias sem queda confirmam. Se ela cair de novo, a vigia (DEC-257, no PR da vigia) grava o motivo, e
   as próximas suspeitas são a H3 (a Baileys `7.0.0-rc.9` da v2.3.8) e o celular dela (a H1).
 
 ## 10. Fontes (pesquisa de 04/12/2026)

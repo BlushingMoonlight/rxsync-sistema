@@ -95,7 +95,7 @@ modelo de PR). DEC-192.
   cópia completa do Postgres antigo, testada e apagada no mesmo dia; o PR 6, sem o 07; o Postgres antigo, o Adminer e o
   n8n antigo, parado desde a janela, fora; a chave geral da Evolution trocada e o Redis dela dentro do Compose; os domínios antigos `app.` e `api.` e o DNS, DEC-250; por último, o PR 7).
   O n8n roda no fuso de Brasília desde o fim (DEC-256): o 23 dos grupos às 4h e o 31 às 8h10. O Redis antigo da Evolution
-  já não existia no fim, e é a causa provável das quedas do WhatsApp da Dra. Regina desde 28/11 (DEC-256).
+  já não existia no fim; a falta dele é a causa provável das quedas do WhatsApp da Dra. Regina desde 28/11 (DEC-256).
 - DEC-251 e DEC-252 (o WhatsApp da Dra. Regina que cai, plano `docs/planos/2026-12-04-whatsapp-que-cai.md`): o
   "Reconectar ou trocar o número" mostra o código direto (com a conexão travada, o 23 desfaz a sessão antes; no celular da
   clínica, o código de números; o "Reconectar" da faixa já começa); a vigia religa a conexão travada uma vez por queda,
