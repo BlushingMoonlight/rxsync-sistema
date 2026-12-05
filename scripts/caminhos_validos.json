@@ -106,7 +106,7 @@
   "Leads",
   "Mais",
   "Mais › Agregados de pacientes",
-  "Mais › Aparência",
+  "Mais › Ajustes da Central",
   "Mais › API (Enterprise)",
   "Mais › API (Enterprise) › Limites",
   "Mais › API (Enterprise) › Revogar",
@@ -1545,14 +1545,12 @@
    "Ajustes da Central": [
     "Agregados de pacientes",
     "Ajustes da Central",
-    "Aparelhos e registro",
     "API (Enterprise)",
     "Assistente",
     "Assistente (IA da Central)",
     "Atualizar",
     "Avisos",
     "Avisos de eventos",
-    "Botões dos recursos",
     "Buscar clínica, código ou tela⌘K",
     "Chaves da API",
     "Clara",
@@ -1576,10 +1574,11 @@
     "Limites e franquia",
     "Links da clínica",
     "Métricas",
+    "O que ela faz",
     "Plano",
     "Preço especial",
     "Recolher o menu",
-    "Reenviar onboarding",
+    "Reenviar o onboarding",
     "Registro",
     "Sair",
     "Saúde do sistema",
@@ -1674,9 +1673,9 @@
     "Clínica interna",
     "Clínica Sorriso Odontologia Integrada",
     "Clínica Vida",
+    "Clínicas de teste1",
     "Congeladas1",
     "Crescimento",
-    "De teste1",
     "Derma Sul",
     "Em teste1",
     "Financeiro",
@@ -1712,10 +1711,10 @@
     "Clientes",
     "Clínica interna",
     "Clínica Sorriso Odontologia Integrada",
+    "Clínicas de teste1",
     "Cobrança",
     "Congeladas1",
     "Crescimento",
-    "De teste1",
     "Em teste1",
     "Fechar",
     "Financeiro",
@@ -1856,15 +1855,16 @@
    "Mais": [
     "Agregados de pacientes",
     "Ajustes da Central",
-    "Aparência",
     "API (Enterprise)",
     "Assistente",
     "Atualizar",
     "Avisos",
     "Buscar clínica ou tela",
     "Buscar clínica, código ou tela⌘K",
+    "Clara",
     "Clientes",
     "Crescimento",
+    "Escura",
     "Financeiro",
     "Hoje",
     "Leads",
@@ -1886,18 +1886,17 @@
     "Hoje",
     "Leads",
     "Mais",
-    "Sair"
+    "Sair",
+    "Voltar"
    ],
-   "Mais › Aparência": [
+   "Mais › Ajustes da Central": [
     "Agregados de pacientes",
-    "Aparelhos e registro",
     "API (Enterprise)",
     "Assistente",
     "Assistente (IA da Central)",
     "Atualizar",
     "Avisos",
     "Avisos de eventos",
-    "Botões dos recursos",
     "Buscar clínica ou tela",
     "Buscar clínica, código ou tela⌘K",
     "Chaves da API",
@@ -1922,16 +1921,18 @@
     "Links da clínica",
     "Mais",
     "Métricas",
+    "O que ela faz",
     "Plano",
     "Preço especial",
-    "Reenviar onboarding",
+    "Reenviar o onboarding",
     "Registro",
     "Sair",
     "Saúde do sistema",
     "Segurança (aparelhos)",
     "Situação (suspender, pausar, cancelar)",
     "tela_leads",
-    "Uso e limites"
+    "Uso e limites",
+    "Voltar"
    ],
    "Mais › API (Enterprise)": [
     "Assistente",
@@ -1947,7 +1948,8 @@
     "Limites",
     "Mais",
     "Revogar",
-    "Sair"
+    "Sair",
+    "Voltar"
    ],
    "Mais › API (Enterprise) › Limites": [
     "Cancelar",
@@ -1973,7 +1975,8 @@
     "Leads",
     "Mais",
     "Sair",
-    "Ver os leads"
+    "Ver os leads",
+    "Voltar"
    ],
    "Mais › Financeiro": [
     "Assistente",
@@ -1987,7 +1990,8 @@
     "Hoje",
     "Leads",
     "Mais",
-    "Odonto Mais"
+    "Odonto Mais",
+    "Voltar"
    ],
    "Mais › Métricas": [
     "Assistente",
@@ -2001,7 +2005,8 @@
     "Leads",
     "Mais",
     "Mudar o preço",
-    "Sair"
+    "Sair",
+    "Voltar"
    ],
    "Mais › Métricas › Mudar o preço": [
     "Cancelar",
@@ -2024,7 +2029,8 @@
     "Mandar alerta de teste",
     "Registro",
     "Sair",
-    "Sair de todos os aparelhos"
+    "Sair de todos os aparelhos",
+    "Voltar"
    ],
    "Mais › Segurança › Registro": [
     "Aparelhos",
@@ -2041,7 +2047,8 @@
     "Mais",
     "Registro",
     "Sair",
-    "Segurança"
+    "Segurança",
+    "Voltar"
    ],
    "Mais › Uso e limites": [
     "Assistente",
@@ -2056,7 +2063,8 @@
     "Hoje",
     "Leads",
     "Mais",
-    "Sair"
+    "Sair",
+    "Voltar"
    ],
    "Métricas": [
     "Agregados de pacientes",
