@@ -1,0 +1,29 @@
+{
+  "_sobre": "Workflow 44 (sql/122, DEC-260): ligado, o pedido de demonstração entra na fila; o 44 manda à Maria com o cabeçalho x-ml-chave e o envelope, ela responde 202, e o evento fica entregue, sem o corpo; nenhum aviso. (antes: psql -c \"UPDATE central_config SET valor = 'formulario.enviado' WHERE chave = 'maria_eventos'\" -c \"INSERT INTO pedidos_demonstracao (nome, clinica, email, telefone) VALUES ('Pessoa Inventada', 'Clínica Inventada', 'p@exemplo.test', '48900000031')\" -c \"INSERT INTO config_segredos (nome, valor) VALUES ('maria_url', 'https://maria.exemplo.test'), ('maria_eventos_chave', repeat('k', 40))\")",
+  "inicio": "Todo minuto",
+  "itens": [
+    {}
+  ],
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "POST https://maria.exemplo.test/webhook/api/v1/eventos",
+    "x-ml-chave",
+    "\"tipo\":\"formulario.enviado\"",
+    "\"telefone\":\"5548900000031\"",
+    "[{\"tipo\":\"formulario.enviado\",\"estado\":\"entregue\",\"sem_corpo\":true,\"tentativas\":1}]"
+  ],
+  "_nao_espera": [
+    "/webhook/notificar"
+  ],
+  "_depois_sql": "SELECT tipo, estado, corpo IS NULL AS sem_corpo, tentativas FROM maria_saida",
+  "simular": {
+    "Mandar à Maria": [
+      {
+        "statusCode": 202,
+        "body": {
+          "recebido": true
+        }
+      }
+    ]
+  }
+}

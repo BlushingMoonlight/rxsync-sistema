@@ -1,0 +1,17 @@
+{
+  "_sobre": "Workflow 45 (DEC-266): com o chat.iniciado na maria_eventos e a Maria configurada, a janela abre com a Maria: {maria: true}. (antes: psql -c \"UPDATE central_config SET valor = 'chat.iniciado' WHERE chave = 'maria_eventos'\" -c \"INSERT INTO config_segredos (nome, valor) VALUES ('maria_url', 'https://maria.exemplo.test'), ('maria_eventos_chave', repeat('k', 40)) ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor\")",
+  "inicio": "Webhook (chat da Maria)",
+  "itens": [
+    {
+      "body": {
+        "acao": "estado"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "_espera": [
+    "Resposta: {\"maria\":true}"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "_sobre": "Workflow 45 (Q-CM-5): o campo-isca preenchido é robô: a resposta parece de sucesso, mas nada é gravado nem avisado.",
+  "inicio": "Webhook (chat da Maria)",
+  "itens": [
+    {
+      "body": {
+        "acao": "enviar",
+        "nome": "Pessoa Chat",
+        "telefone": "(48) 90000-0701",
+        "duvida": "Funciona com o Reservio?",
+        "aceite_whatsapp": true,
+        "pagina": "/contratar.html?t=segredo",
+        "utm_campaign": "verao",
+        "website": "https://spam.exemplo.test"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "_espera": [
+    "Responder sem gravar",
+    "Resposta: {\"ok\":true,\"rota\":\"equipe\",\"final\":\"0701\"}",
+    "Banco depois: [{\"n\":0}]"
+  ],
+  "_nao_espera": [
+    "Gravar pedido",
+    "Notificar"
+  ],
+  "_depois_sql": "SELECT count(*)::int AS n FROM chat_pedidos"
+}

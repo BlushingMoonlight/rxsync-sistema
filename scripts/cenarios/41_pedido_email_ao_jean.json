@@ -1,0 +1,34 @@
+{
+  "_sobre": "Workflow 41, DEC-261: o pedido de demonstração vai ao Jean por e-mail na hora, com o nome, a clínica, o e-mail, o WhatsApp, o plano de interesse, o sistema de agenda, a origem e o link da Central › Leads; o aviso interno continua sem dados. (antes: psql -c \"UPDATE central_acesso SET usuario = 'jean@exemplo.test' WHERE id = 1\")",
+  "inicio": "Formulário do site",
+  "mostrar_corpo_http": true,
+  "itens": [
+    {
+      "body": {
+        "nome": "Pessoa Pedido",
+        "clinica": "Clínica Pedido",
+        "email": "pedido@exemplo.com",
+        "telefone": "(48) 99999-0001",
+        "software_gestao": "Feegow",
+        "plano_interesse": "Gestão",
+        "origem": "https://rxsync.com.br/?utm_campaign=frente-b"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "_espera": [
+    "Responder formulário → Ler e-mail do Jean (pedido) → Montar e-mail ao Jean (pedido) → Notificar (e-mail do pedido)",
+    "\"to\":[\"jean@exemplo.test\"]",
+    "Pedido de demonstração: Clínica Pedido",
+    "pedido@exemplo.com",
+    "(48) 99999-0001",
+    "plano de interesse: Gestão",
+    "Feegow",
+    "utm_campaign=frente-b",
+    "central/#leads/w-",
+    "Resposta: {\"ok\":true}"
+  ],
+  "seguir": true
+}

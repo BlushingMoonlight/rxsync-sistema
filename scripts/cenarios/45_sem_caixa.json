@@ -1,0 +1,26 @@
+{
+  "_sobre": "Workflow 45 (DEC-266): sem a caixa do WhatsApp, nada é gravado e o site recebe o motivo caixa (400).",
+  "inicio": "Webhook (chat da Maria)",
+  "itens": [
+    {
+      "body": {
+        "acao": "enviar",
+        "nome": "Pessoa Chat",
+        "telefone": "(48) 90000-0701",
+        "duvida": "Funciona com o Reservio?",
+        "aceite_whatsapp": false,
+        "pagina": "/contratar.html?t=segredo",
+        "utm_campaign": "verao"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "_espera": [
+    "É para gravar? [saída 1] → Responder sem gravar",
+    "Resposta: {\"ok\":false,\"motivo\":\"caixa\"}",
+    "Banco depois: [{\"n\":0}]"
+  ],
+  "_depois_sql": "SELECT count(*)::int AS n FROM chat_pedidos"
+}

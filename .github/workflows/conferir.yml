@@ -1,14 +1,31 @@
 name: Conferir pull request
 
+# ADR 0016 do saas-standards (GitHub Actions econômico):
+# - a conferência leve (o job "conferir") roda em todo PR, sem filtro: é a execução sempre presente;
+# - os cenários e testes só rodam quando o PR mexe no que eles testam (sql/, n8n/, scripts/, instalacao/, maria/ ou
+#   as Actions), e só depois de a conferência leve passar (needs); um PR só de docs/ roda só a leve;
+# - um push novo na mesma branch cancela a rodada velha (concurrency);
+# - os testes completos rodam também uma vez por dia na main, às 6h27 (Brasília), logo depois da cópia diária do n8n,
+#   só quando houve Merge nas últimas 24 horas (o commit [backup] da cópia não conta); a falha vira Issue pelo "Aviso dos testes do dia".
 on:
   pull_request:
+  schedule:
+    - cron: '27 9 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: conferir-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   conferir:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      testes: ${{ steps.mudou.outputs.testes }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -17,14 +34,31 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22
+      - name: O que o PR mexe (para os cenários e testes)
+        id: mudou
+        env:
+          EVENTO: ${{ github.event_name }}
+        run: |
+          if [ "$EVENTO" = "pull_request" ]; then
+            # O GitHub testa o PR juntado com a base: o primeiro pai do commit de junção é a base.
+            git diff --name-only HEAD^1 HEAD > /tmp/mudou.txt
+          elif [ "$EVENTO" = "schedule" ] && ! git log --since='24 hours ago' --format=%an | grep -qvx 'rxsync-backup'; then
+            : > /tmp/mudou.txt   # nenhum Merge nas últimas 24 horas (a cópia diária do n8n não conta): nada a testar de novo
+          else
+            echo "tudo" > /tmp/mudou.txt   # o dia com Merge e o botão "Run workflow": todos os testes
+          fi
+          echo "Arquivos:"; cat /tmp/mudou.txt
+          if grep -qE '^(tudo$|sql/|n8n/|scripts/|instalacao/|maria/|\.github/workflows/)' /tmp/mudou.txt; then echo "testes=true" >> "$GITHUB_OUTPUT"; else echo "testes=false" >> "$GITHUB_OUTPUT"; fi
       - run: node scripts/verificar.mjs
 
   # Cenários, testes avulsos de SQL, publicação e assinaturas (scripts/rodar_testes.mjs), num Postgres só deste teste,
   # com dados inventados. Sem nenhum segredo, só leitura do repositório, versões fixas.
   testes:
     name: Cenários e testes
+    needs: conferir
+    if: needs.conferir.outputs.testes == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 15   # levam cerca de 3 minutos
     services:
       postgres:
         image: postgres:16.14@sha256:95206741a5b214807675e14165369d05b93a9cf692223b616d07cca227e74b0b
@@ -43,6 +77,11 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22
+      - name: Guardar o npm
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ~/.npm
+          key: npm-pg-8.23.1-${{ runner.os }}
       - run: psql --version   # o cliente do Postgres já vem na máquina do GitHub
       - run: npm install --no-save --no-package-lock --ignore-scripts pg@8.23.1
       - run: node scripts/rodar_testes.mjs

@@ -50,6 +50,9 @@ O `rxsync-enterprise-evoluir`, do projeto do Dr. André, foi apagado em 30/11/20
   | Segredo `N8N_URL` | segredo das Actions | endereço do n8n |
   | Segredo `N8N_API_KEY` | segredo das Actions | **controle total do n8n** (criar, mudar e ligar workflows; usa todas as credenciais) |
   | Segredo `DEPLOY_TOKEN` | segredo das Actions | aplica SQL no banco pelo `/webhook/aplicar-sql` **só junto da prova do GitHub** (token OIDC da Action `publicar.yml` na `main`, DEC-106) e manda aviso pelo `/notificar-github`; também manda os dados do GitHub à Central (`/webhook/central-github`, Action `central.yml`, DEC-060). Token errado avisa na Central › Avisos. O mesmo token nas três portas fica como está, sem troca agora (decisão do Jean de 26/10/2026, DEC-161); quando quiser trocar: README, "Trocar o DEPLOY_TOKEN" |
+  | Segredo `MARIA_URL` | segredo das Actions | o endereço do n8n da Maria, para a Action "Publicar na Maria" (DEC-258); vazio até o Jean ligar |
+  | Segredo `MARIA_CHAVE_CONHECIMENTO` | segredo das Actions | a chave do conhecimento da RXSync na Maria: só publica o `maria/conhecimento.md` da marca RXSync (a Maria guarda só o SHA-256); vazio até o Jean ligar (DEC-258) |
+  | `config_segredos`: `maria_url` e `maria_eventos_chave` | banco (terminal do Postgres) | o endereço do n8n da Maria e a chave dos eventos da RXSync, para o workflow 44 (DEC-260); vazios até o Jean ligar (J-87); a Maria guarda só o SHA-256 |
 
 - **Actions** (`.github/workflows/`):
 
@@ -58,8 +61,10 @@ O `rxsync-enterprise-evoluir`, do projeto do Dr. André, foi apagado em 30/11/20
   | `publicar.yml` (Publicar no banco e no n8n) | Merge que muda `n8n/` ou `sql/`; à mão | `contents: read`, `id-token: write` (a prova OIDC do 00, DEC-106) | `N8N_URL`, `N8N_API_KEY`, `DEPLOY_TOKEN` |
   | `backup.yml` (Cópia diária do n8n) | 6h e quando muda `.github/backup-agora` | `contents: write` (só ela grava na `main`, como **rxsync-backup**), `actions: read` | `N8N_URL`, `N8N_API_KEY`, `DEPLOY_TOKEN` (aviso) |
   | `central.yml` (Central: dados do GitHub) | a cada 3 horas e depois da publicação e da cópia | `contents`, `actions`, `issues` e `pull-requests`: leitura | `N8N_URL`, `DEPLOY_TOKEN` |
-  | `conferir.yml` (Conferir pull request) | todo PR | `contents: read` | nenhum |
+  | `conferir.yml` (Conferir pull request) | todo PR (a conferência leve sempre; os cenários e testes só quando o PR mexe em `sql/`, `n8n/`, `scripts/`, `instalacao/`, `maria/` ou nas Actions; um push novo cancela a rodada velha) e às 6h27 na `main`, todos os testes, quando houve Merge nas últimas 24 horas (o `[backup]` não conta); à mão (ADR 0016) | `contents: read` | nenhum |
+  | `aviso-testes.yml` (Aviso dos testes do dia) | 9h17; à mão | `contents` e `actions`: leitura; `issues: write` (abre a Issue quando os testes do dia falham aqui ou no `rxsync`, ADR 0016) | nenhum |
   | `etiquetas.yml` (Sincronizar etiquetas) | só pelo botão (Actions › Run workflow) | `contents: read`, `issues: write` | nenhum |
+  | `maria.yml` (Publicar na Maria) | Merge que muda `maria/`; à mão (também depois de mudar o preço) | `contents: read` | `MARIA_URL`, `MARIA_CHAVE_CONHECIMENTO` (sem eles, desligada) |
 
 - **Credenciais do n8n** (o valor fica só no n8n; aqui, o nome e quem usa):
 
@@ -138,7 +143,7 @@ e com os Termos v6 (cláusula 6.2 e Anexo II, item 9).
 | Redis da Evolution (`rxsync-evolution-redis`, dentro do Compose da Evolution) | sem endereço público | Hostinger, São Paulo (Dokploy) | **não** | Jean. Só o cache da Evolution (`CACHE_REDIS_SAVE_INSTANCES=false`), sem volume, com a senha trocada no fim; o Redis avulso de antes (`rxsync-redis-nj5qc1`) saiu (7.2, passo 6, DEC-255) |
 | Cópias dos bancos | — | Hostinger | — | Jean. **Backup manual, feito pelo Jean** (DEC-158, 26/10/2026; #100 fechada) e o snapshot da VPS; sem backup diário automático; a Cláusula 6.5 dos Termos v7 diz que não há rotina diária |
 | Chatwoot | `rxsync-chatwoot-7680ea-187-127-49-110.sslip.io` (o endereço automático do Dokploy, Fase 4, DEC-233; o `app.rxsync.com.br` saiu no fim, com o registro do DNS: plano 7.3, DEC-250) | Hostinger, São Paulo (Dokploy) | sim (com login) | Jean |
-| Evolution API | `rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io` (os números das clínicas; o endereço automático do Dokploy, Fase 4, DEC-233; o `api.rxsync.com.br` saiu no fim, com o registro do DNS: plano 7.3, DEC-250) | Hostinger, São Paulo (Dokploy) | sim (com chave) | Jean |
+| Evolution API | `rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io` (os números das clínicas; o endereço automático do Dokploy, Fase 4, DEC-233; o `api.rxsync.com.br` saiu no fim, com o registro do DNS: plano 7.3, DEC-250) | Hostinger, São Paulo (Dokploy) | sim (com chave) | Jean. Os registros (Logs) só com erros e avisos, sem o conteúdo das mensagens dos pacientes: `LOG_LEVEL=ERROR,WARN`, `LOG_BAILEYS=error` e `LOG_COLOR=false` no Compose (DEC-257). |
 | Painel do servidor (Dokploy) | não está no repositório | Hostinger, São Paulo | sim, com dois fatores (conferido em 22/10) | Jean |
 | Conta da Hostinger | — | — | dois fatores ligados (conferido em 22/10) | Jean |
 | Execuções do n8n | — | no próprio n8n | — | `EXECUTIONS_DATA_PRUNE=true` e `EXECUTIONS_DATA_MAX_AGE=168` (7 dias) no Dokploy, conferido em 22/10 (J-39, #98) |

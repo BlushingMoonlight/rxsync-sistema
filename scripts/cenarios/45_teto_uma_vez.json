@@ -1,0 +1,31 @@
+{
+  "_sobre": "Workflow 45 (DEC-269, sql/127): o teto já avisou nesta hora; o próximo \"ocupado\" (503) não avisa de novo. (antes: psql -c \"DELETE FROM chat_pedidos; UPDATE estado_workflows SET valor = jsonb_build_object('hora', to_char(now() AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') || 'T' || to_char(now() AT TIME ZONE 'America/Sao_Paulo', 'HH24')) WHERE workflow = '45_teto'; INSERT INTO chat_pedidos (codigo, telefone, duvida, aceite_whatsapp) SELECT 'CHAT-T' || g, '489000008' || lpad(g::text, 2, '0'), 'x', true FROM generate_series(1, 30) g\")",
+  "inicio": "Webhook (chat da Maria)",
+  "itens": [
+    {
+      "body": {
+        "acao": "enviar",
+        "nome": "Pessoa Chat",
+        "telefone": "(48) 90000-0990",
+        "duvida": "Funciona com o Reservio?",
+        "aceite_whatsapp": true,
+        "pagina": "/contratar.html?t=segredo",
+        "utm_campaign": "verao"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "seguir": true,
+  "_espera": [
+    "Gravar pedido → Responder pedido → Gravou? [saída 1] → Bateu o teto? [saída 1]",
+    "Resposta: {\"ok\":false,\"motivo\":\"ocupado\"}",
+    "Banco depois: [{\"n\":30}]"
+  ],
+  "_nao_espera": [
+    "Notificar (pedido do chat)",
+    "Notificar (teto do chat)"
+  ],
+  "_depois_sql": "SELECT count(*)::int AS n FROM chat_pedidos"
+}

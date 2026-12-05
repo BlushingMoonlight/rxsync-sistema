@@ -1,0 +1,25 @@
+{
+  "_sobre": "Workflow 24 (DEC-257): a vigia do 23 marcou que o próprio WhatsApp desfez o aparelho (precisa_ler) e avisou a clínica (clinica). Esperado: conta.whatsapp_desconectado e conta.whatsapp_precisa_ler = true (o painel mostra a faixa \"WhatsApp desconectado pelo WhatsApp\"). (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"INSERT INTO painel_usuarios (cliente_id, email, senha_hash) VALUES ('CLI-CNX-VIVO', 'viva@clinica.test', 'x'); INSERT INTO painel_sessoes (token_hash, usuario_id, cliente_id, expira_em) SELECT rx_central_sha(repeat('ab', 32)), id, cliente_id, now() + interval '8 hours' FROM painel_usuarios WHERE cliente_id = 'CLI-CNX-VIVO'; UPDATE cadastro SET data_golive = '2026-10-01', inbox_id_whatsapp = '501', inbox_id_teste = '502', inbox_id = '501' WHERE cliente_id = 'CLI-CNX-VIVO'; INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_conexao', 'CLI-CNX-VIVO', jsonb_build_object('falhas', 2, 'avisado', true, 'desde', '28/11/2026, 10:00:00', 'clinica', true, 'precisa_ler', true))\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "abrir",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "_espera": [
+    "\"ok\":true",
+    "\"whatsapp_desconectado\":true",
+    "\"whatsapp_precisa_ler\":true"
+  ],
+  "_nao_espera": [
+    "\"whatsapp_precisa_ler\":false"
+  ]
+}

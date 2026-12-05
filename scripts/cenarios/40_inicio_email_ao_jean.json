@@ -1,0 +1,31 @@
+{
+  "_sobre": "Workflow 40, DEC-261: o teste ao vivo que começa vai ao Jean por e-mail na hora, com a clínica, a especialidade, quem atende, o WhatsApp, a origem (só a campanha: o identificador do clique não entra no e-mail) e o link da Central › Leads. (antes: psql -c \"UPDATE central_acesso SET usuario = 'jean@exemplo.test' WHERE id = 1\")",
+  "inicio": "Webhook (iniciar)",
+  "mostrar_corpo_http": true,
+  "itens": [
+    {
+      "body": {
+        "especialidade": "pediatria",
+        "clinica": "Clínica <i>Sol</i>",
+        "profissionais": "Dra. Bia Lima",
+        "telefone": "(48) 98888-1234",
+        "pagina": "https://rxsync.com.br/?utm_source=google&utm_campaign=frente-a&gclid=XYZ123"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-forwarded-for": "200.1.2.4"
+      }
+    }
+  ],
+  "_espera": [
+    "\"to\":[\"jean@exemplo.test\"]",
+    "Teste ao vivo começou: Clínica i Sol /i",
+    "(48) 98888-1234",
+    "Dra. Bia Lima",
+    "Origem:</span> /?utm_source=google&amp;utm_campaign=frente-a</p>",
+    "central/#leads/w-",
+    "Notificar (e-mail do teste)"
+  ],
+  "_nao_espera": [],
+  "seguir": true
+}

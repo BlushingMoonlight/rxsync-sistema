@@ -2,6 +2,9 @@ name: "Central: dados do GitHub"
 
 # Central RXSync (tela Sistema): a cada 3 horas e depois de cada publicação ou cópia, manda ao workflow 05 as últimas
 # execuções das Actions e a contagem de Issues e PRs abertos. Usa só o GITHUB_TOKEN (leitura) e os secrets que já existem.
+# Frequência (ADR 0016): de 3 em 3 horas para a tela Sistema não mostrar uma falha de Action com mais de 3 horas de
+# atraso; depois de cada publicação e cópia, para mostrar o resultado na hora. Gasta cerca de 8 minutos por dia pelo
+# horário e 1 por publicação. Dá para passar a de 6 em 6 horas (cerca de 120 minutos a menos por mês): decisão do Jean.
 on:
   schedule:
     - cron: '23 */3 * * *'
@@ -19,6 +22,7 @@ permissions:
 jobs:
   enviar:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5

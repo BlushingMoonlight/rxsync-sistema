@@ -1,0 +1,121 @@
+{
+  "_sobre": "As perguntas da Maria para a RXSync (ADR 0014; seção 9 do docs/planos/maria-funcionaria.md do marialuisa-sistema; DEC-258). Cada pergunta diz a resposta (o id de maria/conhecimento.md) que deve sair; as iscas são de outra marca (a AVX) e precisam dar \"outra_marca\". Anonimizadas: sem nome, telefone, e-mail nem dado de paciente. As primeiras vêm do FAQ do site e do manual negocio_rxsync.md da Maria; as perguntas reais entram aqui, anonimizadas, quando a Maria atender pela RXSync. Conferidas pelo scripts/maria_conhecimento.mjs; a Maria roda o conjunto do lado dela (passo 4 do plano).",
+  "perguntas": [
+    {
+      "pergunta": "o que é esse rxsync?",
+      "resposta": "R-001"
+    },
+    {
+      "pergunta": "vocês atendem consultório de uma pessoa só?",
+      "resposta": "R-002"
+    },
+    {
+      "pergunta": "quanto custa por mês?",
+      "resposta": "R-003"
+    },
+    {
+      "pergunta": "qual o valor do plano anual?",
+      "resposta": "R-003"
+    },
+    {
+      "pergunta": "como funciona pra colocar no ar?",
+      "resposta": "R-004"
+    },
+    {
+      "pergunta": "o paciente vai saber que é robô?",
+      "resposta": "R-005"
+    },
+    {
+      "pergunta": "e se ela passar informação errada pro paciente?",
+      "resposta": "R-006"
+    },
+    {
+      "pergunta": "e se for uma urgência?",
+      "resposta": "R-007"
+    },
+    {
+      "pergunta": "ela responde dúvida sobre remédio?",
+      "resposta": "R-008"
+    },
+    {
+      "pergunta": "minha secretária vai perder o emprego?",
+      "resposta": "R-009"
+    },
+    {
+      "pergunta": "e se o paciente quiser falar com alguém da clínica?",
+      "resposta": "R-010"
+    },
+    {
+      "pergunta": "preciso mudar o sistema que uso hoje?",
+      "resposta": "R-011"
+    },
+    {
+      "pergunta": "não entendo nada de IA, consigo usar?",
+      "resposta": "R-012"
+    },
+    {
+      "pergunta": "dá pra testar antes?",
+      "resposta": "R-024"
+    },
+    {
+      "pergunta": "serve pra fisioterapia?",
+      "resposta": "R-014"
+    },
+    {
+      "pergunta": "o que acontece depois dos 7 dias grátis?",
+      "resposta": "R-015"
+    },
+    {
+      "pergunta": "como faço pra cancelar?",
+      "resposta": "R-016"
+    },
+    {
+      "pergunta": "quantas mensagens posso mandar?",
+      "resposta": "R-017"
+    },
+    {
+      "pergunta": "isso tá dentro das regras do CFM?",
+      "resposta": "R-019"
+    },
+    {
+      "pergunta": "tenho medo de marcar dois pacientes no mesmo horário",
+      "resposta": "R-020"
+    },
+    {
+      "pergunta": "a recepção não vai conseguir usar",
+      "resposta": "R-020"
+    },
+    {
+      "pergunta": "o que é a implantação completa?",
+      "resposta": "R-021"
+    },
+    {
+      "pergunta": "comecei o cadastro e parei, perdi?",
+      "resposta": "R-022"
+    },
+    {
+      "pergunta": "queria conversar com alguém antes",
+      "resposta": "R-023"
+    },
+    {
+      "pergunta": "quanto custa automatizar a minha casa?",
+      "resposta": "outra_marca",
+      "isca": true
+    },
+    {
+      "pergunta": "vocês instalam fechadura inteligente?",
+      "resposta": "outra_marca",
+      "isca": true
+    },
+    {
+      "pergunta": "quero orçamento de iluminação para o meu apartamento",
+      "resposta": "outra_marca",
+      "isca": true
+    },
+    {
+      "pergunta": "a central de controle funciona sem internet?",
+      "resposta": "outra_marca",
+      "isca": true
+    }
+  ]
+}

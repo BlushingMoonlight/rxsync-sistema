@@ -239,8 +239,29 @@ Entraram em 04/12/2026, logo depois da trilha 3 (DEC-253), com o n8n novo no ar,
   ela leu um código novo, e não um aparelho tirado pelo WhatsApp.
 - **Descartados:** um logout automático nosso; o contato-robô `123456` do Chatwoot (`CHATWOOT_BOT_CONTACT=false`); uma
   segunda Evolution ou outro programa no mesmo Redis.
-- **A prova é daqui para a frente:** 7 dias sem queda confirmam. Se ela cair de novo, a vigia (DEC-257, no PR da vigia) grava o motivo, e
+- **A prova é daqui para a frente:** 7 dias sem queda confirmam. Se ela cair de novo, a vigia (DEC-257) grava o motivo, e
   as próximas suspeitas são a H3 (a Baileys `7.0.0-rc.9` da v2.3.8) e o celular dela (a H1).
+
+### 9.1 A vigia mais perto (DEC-257): o fluxo
+
+Quem: a clínica (o dono, no painel e no e-mail) e o Jean (Alertas e Central). O quê: saber se o WhatsApp volta sozinho ou
+se só a leitura do código resolve. Ordem: a vigia lê o estado e o motivo de 5 em 5 minutos; o aparelho desfeito pelo
+WhatsApp avisa na hora; o resto, com 10 minutos fora. Lugar natural: a faixa no alto de todas as telas do painel, o
+e-mail, os Alertas e a ficha da clínica na Central. Toques: os mesmos de hoje (a faixa → "Reconectar" → o código: 1 toque
+até o código).
+
+```mermaid
+flowchart TD
+  V[A vigia, de 5 em 5 min] -->|estado e motivo| D{close com 401 ou 403 depois da última vez conectado?}
+  D -->|sim| L[precisa_ler: na hora]
+  L --> J1[Alertas: DESCONECTADO PELO WHATSAPP, precisa reconectar]
+  L --> C1[E-mail e faixa: desconectado pelo WhatsApp, é preciso reconectar]
+  L --> CE[Central: desconectado pelo WhatsApp, precisa reconectar]
+  D -->|não| T{10 minutos fora?}
+  T -->|sim| J2[Alertas com os minutos e o motivo; e-mail e faixa de sempre]
+  J2 -->|e connecting| R[O Restart, uma vez por queda]
+  T -->|não| V
+```
 
 ## 10. Fontes (pesquisa de 04/12/2026)
 

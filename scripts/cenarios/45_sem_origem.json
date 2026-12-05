@@ -1,0 +1,19 @@
+{
+  "_sobre": "Workflow 45: sem o cabeçalho de origem do site, a resposta é 403 e nada é lido nem gravado.",
+  "inicio": "Webhook (chat da Maria)",
+  "itens": [
+    {
+      "body": {
+        "acao": "estado"
+      },
+      "headers": {}
+    }
+  ],
+  "_espera": [
+    "Responder sem gravar",
+    "Resposta: {\"ok\":false,\"motivo\":\"origem\"}"
+  ],
+  "_nao_espera": [
+    "Ler estado"
+  ]
+}

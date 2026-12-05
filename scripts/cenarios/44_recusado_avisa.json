@@ -1,0 +1,28 @@
+{
+  "_sobre": "Workflow 44 (sql/122, DEC-260): a Maria recusa (409, o mesmo id com outro conteúdo): o evento vira erro, sem o corpo, e a Central recebe o aviso só com o tipo e o código, sem dado pessoal. (antes: psql -c \"UPDATE central_config SET valor = 'formulario.enviado' WHERE chave = 'maria_eventos'\" -c \"INSERT INTO pedidos_demonstracao (nome, clinica, email, telefone) VALUES ('Pessoa Inventada', 'Clínica Inventada', 'p@exemplo.test', '48900000031')\" -c \"INSERT INTO config_segredos (nome, valor) VALUES ('maria_url', 'https://maria.exemplo.test'), ('maria_eventos_chave', repeat('k', 40))\")",
+  "inicio": "Todo minuto",
+  "itens": [
+    {}
+  ],
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "[{\"tipo\":\"formulario.enviado\",\"estado\":\"erro\",\"sem_corpo\":true,\"tentativas\":1}]",
+    "/webhook/notificar",
+    "foi recusado por ela (código 409)"
+  ],
+  "_nao_espera": [
+    "Pessoa Inventada\\\",\\\"categoria",
+    "p@exemplo.test\",\"categoria"
+  ],
+  "_depois_sql": "SELECT tipo, estado, corpo IS NULL AS sem_corpo, tentativas FROM maria_saida",
+  "simular": {
+    "Mandar à Maria": [
+      {
+        "statusCode": 409,
+        "body": {
+          "erro": "evento_id_repetido"
+        }
+      }
+    ]
+  }
+}

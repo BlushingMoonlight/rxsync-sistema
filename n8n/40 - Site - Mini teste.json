@@ -48,7 +48,7 @@
         432
       ],
       "parameters": {
-        "jsCode": "// Mini teste do site: valida o que o visitante preencheu e monta a clínica de exemplo e a agenda do teste.\nconst h = $json.headers || {};\nconst b = $json.body || {};\nconst recusa = mensagem => [{ json: { ok: false, resposta: { ok: false, mensagem } } }];\nconst t = v => String(v == null ? '' : v).replace(/[\\u0000-\\u001f<>]/g, ' ').replace(/\\s+/g, ' ').trim();\n\nif (h['x-rxsync-origem'] !== 'rxsync-site-2026') return recusa('Pedido não reconhecido.');\nif (t(b.empresa_site)) return recusa('Não foi possível começar o teste agora.'); // robô\n\n// Modelos pré-configurados por especialidade. Valores e convênios são de exemplo.\nconst MODELOS = {\n  clinica_geral: { rotulo: 'Clínica geral', principal: 'Consulta clínica geral', servicos: ['Consulta clínica geral: R$ 250 (30 min)', 'Retorno em até 30 dias: sem custo', 'Check-up com pedido de exames: R$ 300'], convenios: ['Unimed', 'Bradesco Saúde', 'SulAmérica'] },\n  pediatria: { rotulo: 'Pediatria', principal: 'Consulta pediátrica', servicos: ['Consulta pediátrica: R$ 320 (40 min)', 'Puericultura (acompanhamento do bebê): R$ 320', 'Retorno em até 15 dias: sem custo'], convenios: ['Unimed', 'Amil'] },\n  cardiologia: { rotulo: 'Cardiologia', principal: 'Consulta cardiológica', servicos: ['Consulta cardiológica: R$ 400 (40 min)', 'Eletrocardiograma: R$ 120', 'Ecocardiograma: R$ 380', 'Teste ergométrico: R$ 350'], convenios: ['Unimed', 'Bradesco Saúde', 'SulAmérica', 'Cassi'] },\n  dermatologia: { rotulo: 'Dermatologia', principal: 'Consulta dermatológica', servicos: ['Consulta dermatológica: R$ 380 (30 min)', 'Mapeamento de pintas: R$ 450', 'Avaliação para toxina botulínica: R$ 200 (abatido no procedimento)', 'Peeling: a partir de R$ 400'], convenios: ['Unimed (só consulta)'] },\n  ginecologia: { rotulo: 'Ginecologia e obstetrícia', principal: 'Consulta ginecológica', servicos: ['Consulta ginecológica: R$ 350 (40 min)', 'Preventivo (papanicolau) junto com a consulta: + R$ 150', 'Consulta de pré-natal: R$ 350', 'Avaliação para DIU: R$ 350'], convenios: ['Unimed', 'Amil', 'Bradesco Saúde'] },\n  ortopedia: { rotulo: 'Ortopedia', principal: 'Consulta ortopédica', servicos: ['Consulta ortopédica: R$ 380 (30 min)', 'Retorno com exames em até 30 dias: sem custo', 'Infiltração: valor passado após avaliação'], convenios: ['Unimed', 'SulAmérica'] },\n  odontologia: { rotulo: 'Odontologia', principal: 'Avaliação odontológica', servicos: ['Avaliação odontológica: gratuita (30 min)', 'Limpeza: R$ 200', 'Restauração: a partir de R$ 180', 'Clareamento: R$ 900', 'Implante: valor passado após avaliação'], convenios: ['OdontoPrev', 'Amil Dental'] },\n  oftalmologia: { rotulo: 'Oftalmologia', principal: 'Consulta oftalmológica', servicos: ['Consulta com exame de vista: R$ 300 (30 min)', 'Mapeamento de retina: R$ 250', 'Adaptação de lente de contato: R$ 150'], convenios: ['Unimed', 'Bradesco Saúde'] },\n  psicologia: { rotulo: 'Psicologia', principal: 'Sessão de psicoterapia', servicos: ['Sessão de psicoterapia: R$ 200 (50 min), presencial ou online', 'Pacote mensal com 4 sessões: R$ 720'], convenios: ['Particular, com recibo para reembolso do plano'] },\n  psiquiatria: { rotulo: 'Psiquiatria', principal: 'Consulta psiquiátrica', servicos: ['Consulta psiquiátrica: R$ 550 (50 min), presencial ou online', 'Retorno: R$ 400'], convenios: ['Particular, com nota para reembolso do plano'] },\n  nutricao: { rotulo: 'Nutrição', principal: 'Consulta nutricional', servicos: ['Consulta nutricional com plano alimentar: R$ 280 (60 min)', 'Retorno: R$ 180', 'Bioimpedância: R$ 80'], convenios: ['Particular'] },\n  endocrinologia: { rotulo: 'Endocrinologia', principal: 'Consulta endocrinológica', servicos: ['Consulta endocrinológica: R$ 420 (40 min)', 'Retorno com exames em até 30 dias: sem custo'], convenios: ['Unimed', 'SulAmérica'] },\n  estetica: { rotulo: 'Estética', principal: 'Avaliação estética', servicos: ['Avaliação estética: gratuita (30 min)', 'Limpeza de pele: R$ 180', 'Toxina botulínica: a partir de R$ 1.100', 'Preenchimento labial: a partir de R$ 1.400', 'Bioestimulador de colágeno: a partir de R$ 2.000'], convenios: ['Particular, em até 10x no cartão'] },\n  fisioterapia: { rotulo: 'Fisioterapia', principal: 'Avaliação fisioterapêutica', servicos: ['Avaliação fisioterapêutica: R$ 150 (50 min)', 'Sessão de fisioterapia: R$ 120', 'Pacote de 10 sessões: R$ 1.000', 'Pilates clínico: R$ 90 a aula'], convenios: ['Unimed (com guia autorizada)'] },\n};\n\nconst esp = t(b.especialidade);\nconst modelo = MODELOS[esp];\nif (!modelo) return recusa('Escolha a especialidade da clínica.');\n\nconst clinica = t(b.clinica).slice(0, 80);\nif (clinica.length < 2) return recusa('Informe o nome da clínica.');\n\nconst profissionais = t(b.profissionais).split(/\\s*(?:,|;|\\/|\\be\\b)\\s*/i)\n  .map(p => p.trim().slice(0, 40)).filter(p => p.length >= 2).slice(0, 3);\nif (!profissionais.length) return recusa('Informe o nome de quem atende, por exemplo: Dra. Ana Souza.');\n\nlet fone = String(b.telefone || '').replace(/\\D/g, '');\nif (fone.length === 10 || fone.length === 11) fone = '55' + fone;\nif (!/^55\\d{10,11}$/.test(fone)) return recusa('Confira o WhatsApp: informe o DDD e o número.');\n\nconst pagina = String(b.pagina || '').slice(0, 300);\nconst ip = String(h['x-forwarded-for'] || h['x-real-ip'] || '').split(',').pop().trim().slice(0, 60);\n\n// Agenda de exemplo: próximos 5 dias úteis, a partir de amanhã, no horário de Brasília.\nconst DIAS_SEM = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];\nconst DIAS_LONGO = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];\nconst hojeSP = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());\nconst [ay, am, ad] = hojeSP.split('-').map(Number);\nconst dias = [];\nfor (let k = 1; dias.length < 5 && k < 15; k++) {\n  const d = new Date(Date.UTC(ay, am - 1, ad + k));\n  const sem = d.getUTCDay();\n  if (sem === 0 || sem === 6) continue;\n  const dd = d.getUTCDate(), mm = d.getUTCMonth() + 1;\n  dias.push({ id: 'd' + (dias.length + 1), data: d.toISOString().slice(0, 10), rotulo: `${DIAS_SEM[sem]}, ${dd}/${mm}`, longo: `${DIAS_LONGO[sem]}, ${String(dd).padStart(2, '0')}/${String(mm).padStart(2, '0')}` });\n}\nconst horas = ['08:00', '09:00', '10:00', '11:00', '14:00', '15:00', '16:00', '17:00'];\n// Cerca de metade dos horários ocupados, deixando pelo menos 3 livres por profissional em cada dia.\nconst ocupados = [];\nfor (const d of dias) {\n  profissionais.forEach((_, p) => {\n    const livresDia = [];\n    const marcados = horas.filter(() => Math.random() < 0.5);\n    for (const hr of horas) (marcados.includes(hr) ? ocupados : livresDia).push(`${d.id}|${hr}|${p}`);\n    while (livresDia.length < 3) {\n      const i = ocupados.findIndex(o => o.startsWith(`${d.id}|`) && o.endsWith(`|${p}`));\n      if (i < 0) break;\n      livresDia.push(ocupados.splice(i, 1)[0]);\n    }\n  });\n}\nconst agenda = { dias, horas, ocupados };\nconst config = { ...modelo, chave: esp, endereco: 'Rua das Flores, 120, sala 304, Centro (endereço de exemplo)', horario: 'segunda a sexta, das 8h às 18h', pagamento: 'Pix, cartão de débito e crédito' };\n\nreturn [{ json: {\n  ok: true,\n  dados: { clinica, especialidade: esp, rotulo: modelo.rotulo, profissionais, telefone: fone, pagina, ip },\n  agenda, config,\n  params: [fone, clinica, esp, JSON.stringify(profissionais), JSON.stringify(config), JSON.stringify(agenda), pagina, ip],\n} }];\n"
+        "jsCode": "// Mini teste do site: valida o que o visitante preencheu e monta a clínica de exemplo e a agenda do teste.\nconst h = $json.headers || {};\nconst b = $json.body || {};\nconst recusa = mensagem => [{ json: { ok: false, resposta: { ok: false, mensagem } } }];\nconst t = v => String(v == null ? '' : v).replace(/[\\u0000-\\u001f<>]/g, ' ').replace(/\\s+/g, ' ').trim();\n\nif (h['x-rxsync-origem'] !== 'rxsync-site-2026') return recusa('Pedido não reconhecido.');\nif (t(b.empresa_site)) return recusa('Não foi possível começar o teste agora.'); // robô\n\n// Modelos pré-configurados por especialidade. Valores e convênios são de exemplo.\nconst MODELOS = {\n  clinica_geral: { rotulo: 'Clínica geral', principal: 'Consulta clínica geral', servicos: ['Consulta clínica geral: R$ 250 (30 min)', 'Retorno em até 30 dias: sem custo', 'Check-up com pedido de exames: R$ 300'], convenios: ['Unimed', 'Bradesco Saúde', 'SulAmérica'] },\n  pediatria: { rotulo: 'Pediatria', principal: 'Consulta pediátrica', servicos: ['Consulta pediátrica: R$ 320 (40 min)', 'Puericultura (acompanhamento do bebê): R$ 320', 'Retorno em até 15 dias: sem custo'], convenios: ['Unimed', 'Amil'] },\n  cardiologia: { rotulo: 'Cardiologia', principal: 'Consulta cardiológica', servicos: ['Consulta cardiológica: R$ 400 (40 min)', 'Eletrocardiograma: R$ 120', 'Ecocardiograma: R$ 380', 'Teste ergométrico: R$ 350'], convenios: ['Unimed', 'Bradesco Saúde', 'SulAmérica', 'Cassi'] },\n  dermatologia: { rotulo: 'Dermatologia', principal: 'Consulta dermatológica', servicos: ['Consulta dermatológica: R$ 380 (30 min)', 'Mapeamento de pintas: R$ 450', 'Avaliação para toxina botulínica: R$ 200 (abatido no procedimento)', 'Peeling: a partir de R$ 400'], convenios: ['Unimed (só consulta)'] },\n  ginecologia: { rotulo: 'Ginecologia e obstetrícia', principal: 'Consulta ginecológica', servicos: ['Consulta ginecológica: R$ 350 (40 min)', 'Preventivo (papanicolau) junto com a consulta: + R$ 150', 'Consulta de pré-natal: R$ 350', 'Avaliação para DIU: R$ 350'], convenios: ['Unimed', 'Amil', 'Bradesco Saúde'] },\n  ortopedia: { rotulo: 'Ortopedia', principal: 'Consulta ortopédica', servicos: ['Consulta ortopédica: R$ 380 (30 min)', 'Retorno com exames em até 30 dias: sem custo', 'Infiltração: valor passado após avaliação'], convenios: ['Unimed', 'SulAmérica'] },\n  odontologia: { rotulo: 'Odontologia', principal: 'Avaliação odontológica', servicos: ['Avaliação odontológica: gratuita (30 min)', 'Limpeza: R$ 200', 'Restauração: a partir de R$ 180', 'Clareamento: R$ 900', 'Implante: valor passado após avaliação'], convenios: ['OdontoPrev', 'Amil Dental'] },\n  oftalmologia: { rotulo: 'Oftalmologia', principal: 'Consulta oftalmológica', servicos: ['Consulta com exame de vista: R$ 300 (30 min)', 'Mapeamento de retina: R$ 250', 'Adaptação de lente de contato: R$ 150'], convenios: ['Unimed', 'Bradesco Saúde'] },\n  psicologia: { rotulo: 'Psicologia', principal: 'Sessão de psicoterapia', servicos: ['Sessão de psicoterapia: R$ 200 (50 min), presencial ou online', 'Pacote mensal com 4 sessões: R$ 720'], convenios: ['Particular, com recibo para reembolso do plano'] },\n  psiquiatria: { rotulo: 'Psiquiatria', principal: 'Consulta psiquiátrica', servicos: ['Consulta psiquiátrica: R$ 550 (50 min), presencial ou online', 'Retorno: R$ 400'], convenios: ['Particular, com nota para reembolso do plano'] },\n  nutricao: { rotulo: 'Nutrição', principal: 'Consulta nutricional', servicos: ['Consulta nutricional com plano alimentar: R$ 280 (60 min)', 'Retorno: R$ 180', 'Bioimpedância: R$ 80'], convenios: ['Particular'] },\n  endocrinologia: { rotulo: 'Endocrinologia', principal: 'Consulta endocrinológica', servicos: ['Consulta endocrinológica: R$ 420 (40 min)', 'Retorno com exames em até 30 dias: sem custo'], convenios: ['Unimed', 'SulAmérica'] },\n  estetica: { rotulo: 'Estética', principal: 'Avaliação estética', servicos: ['Avaliação estética: gratuita (30 min)', 'Limpeza de pele: R$ 180', 'Toxina botulínica: a partir de R$ 1.100', 'Preenchimento labial: a partir de R$ 1.400', 'Bioestimulador de colágeno: a partir de R$ 2.000'], convenios: ['Particular, em até 10x no cartão'] },\n  fisioterapia: { rotulo: 'Fisioterapia', principal: 'Avaliação fisioterapêutica', servicos: ['Avaliação fisioterapêutica: R$ 150 (50 min)', 'Sessão de fisioterapia: R$ 120', 'Pacote de 10 sessões: R$ 1.000', 'Pilates clínico: R$ 90 a aula'], convenios: ['Unimed (com guia autorizada)'] },\n};\n\nconst esp = t(b.especialidade);\nconst modelo = MODELOS[esp];\nif (!modelo) return recusa('Escolha a especialidade da clínica.');\n\nconst clinica = t(b.clinica).slice(0, 80);\nif (clinica.length < 2) return recusa('Informe o nome da clínica.');\n\nconst profissionais = t(b.profissionais).split(/\\s*(?:,|;|\\/|\\be\\b)\\s*/i)\n  .map(p => p.trim().slice(0, 40)).filter(p => p.length >= 2).slice(0, 3);\nif (!profissionais.length) return recusa('Informe o nome de quem atende, por exemplo: Dra. Ana Souza.');\n\nlet fone = String(b.telefone || '').replace(/\\D/g, '');\nif (fone.length === 10 || fone.length === 11) fone = '55' + fone;\nif (!/^55\\d{10,11}$/.test(fone)) return recusa('Confira o WhatsApp: informe o DDD e o número.');\n\nconst pagina = String(b.pagina || '').slice(0, 300);\n// DEC-259 (sql/121): a caixa do WhatsApp, desmarcada e opcional; o texto é o do servidor, não o que o navegador manda.\nconst aceite = b.aceite_whatsapp === true || b.aceite_whatsapp === 'SIM' ? { aceite: 'SIM', texto: 'Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pela assistente virtual dela.' } : {};\nconst ip = String(h['x-forwarded-for'] || h['x-real-ip'] || '').split(',').pop().trim().slice(0, 60);\n\n// Agenda de exemplo: próximos 5 dias úteis, a partir de amanhã, no horário de Brasília.\nconst DIAS_SEM = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];\nconst DIAS_LONGO = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];\nconst hojeSP = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());\nconst [ay, am, ad] = hojeSP.split('-').map(Number);\nconst dias = [];\nfor (let k = 1; dias.length < 5 && k < 15; k++) {\n  const d = new Date(Date.UTC(ay, am - 1, ad + k));\n  const sem = d.getUTCDay();\n  if (sem === 0 || sem === 6) continue;\n  const dd = d.getUTCDate(), mm = d.getUTCMonth() + 1;\n  dias.push({ id: 'd' + (dias.length + 1), data: d.toISOString().slice(0, 10), rotulo: `${DIAS_SEM[sem]}, ${dd}/${mm}`, longo: `${DIAS_LONGO[sem]}, ${String(dd).padStart(2, '0')}/${String(mm).padStart(2, '0')}` });\n}\nconst horas = ['08:00', '09:00', '10:00', '11:00', '14:00', '15:00', '16:00', '17:00'];\n// Cerca de metade dos horários ocupados, deixando pelo menos 3 livres por profissional em cada dia.\nconst ocupados = [];\nfor (const d of dias) {\n  profissionais.forEach((_, p) => {\n    const livresDia = [];\n    const marcados = horas.filter(() => Math.random() < 0.5);\n    for (const hr of horas) (marcados.includes(hr) ? ocupados : livresDia).push(`${d.id}|${hr}|${p}`);\n    while (livresDia.length < 3) {\n      const i = ocupados.findIndex(o => o.startsWith(`${d.id}|`) && o.endsWith(`|${p}`));\n      if (i < 0) break;\n      livresDia.push(ocupados.splice(i, 1)[0]);\n    }\n  });\n}\nconst agenda = { dias, horas, ocupados };\nconst config = { ...modelo, chave: esp, endereco: 'Rua das Flores, 120, sala 304, Centro (endereço de exemplo)', horario: 'segunda a sexta, das 8h às 18h', pagamento: 'Pix, cartão de débito e crédito' };\n\nreturn [{ json: {\n  ok: true,\n  dados: { clinica, especialidade: esp, rotulo: modelo.rotulo, profissionais, telefone: fone, pagina, ip },\n  agenda, config,\n  params: [fone, clinica, esp, JSON.stringify(profissionais), JSON.stringify(config), JSON.stringify(agenda), pagina, ip, JSON.stringify(aceite)],\n} }];\n"
       }
     },
     {
@@ -97,7 +97,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Limites (3 por WhatsApp, 8 por IP, 300 por dia), com trava, e a limpeza de 90 dias (sql/059, W-06).\nSELECT * FROM rx_mini_teste_criar($1::text, $2::text, $3::text, $4::jsonb, $5::jsonb, $6::jsonb, $7::text, $8::text);",
+        "query": "-- Limites (3 por WhatsApp, 8 por IP, 300 por dia), com trava, e a limpeza de 90 dias (sql/059, W-06); a caixa do WhatsApp no 9º (sql/121, DEC-259).\nSELECT * FROM rx_mini_teste_criar($1::text, $2::text, $3::text, $4::jsonb, $5::jsonb, $6::jsonb, $7::text, $8::text, $9::jsonb);",
         "options": {
           "queryReplacement": "={{ $json.params }}"
         }
@@ -134,7 +134,7 @@
         320
       ],
       "parameters": {
-        "jsCode": "// Resposta ao site e aviso interno quando o mini teste começa. O aviso não leva a clínica, os nomes nem o WhatsApp:\n// eles ficam só no banco (90 dias) e aparecem na Central › Crescimento (DEC-134, como o pedido de demonstração, DEC-061).\nconst r = $json;\nconst v = $('Validar cadastro').first().json;\nconst d = v.dados;\nif (!r.id) {\n  const msg = r.por_telefone >= 3\n    ? 'Esse WhatsApp já fez 3 testes hoje. Para continuar testando, comece os 7 dias grátis no WhatsApp da sua clínica.'\n    : 'O teste está com muita procura agora. Tente de novo mais tarde ou comece os 7 dias grátis.';\n  // Teto geral (300 em 24 horas): aviso interno só no primeiro pedido recusado do dia (o banco controla).\n  const teto = r.avisar_teto === true\n    ? `⚠️ Mini teste do site no teto\\n\\nO site já teve ${r.total} testes nas últimas 24 horas (o teto é 300). Novos visitantes estão vendo \"O teste está com muita procura agora\". O teste volta sozinho quando os mais antigos passam de 24 horas.\\n\\nEste aviso vem no máximo 1 vez por dia.`\n    : '';\n  return [{ json: { ok: false, teto, resposta: { ok: false, limite: true, mensagem: msg } } }];\n}\nlet origem = '';\ntry {\n  const u = new URL(d.pagina);\n  const utm = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'gclid'].filter(k => u.searchParams.get(k)).map(k => `${k}=${u.searchParams.get(k)}`.slice(0, 80));\n  origem = utm.length ? utm.join(' · ') : u.pathname;\n} catch (e) { origem = d.pagina || '(não informado)'; }\nconst aviso_equipe = `🧪 Mini teste começou no site\\n\\nEspecialidade: ${d.rotulo}\\nOrigem: ${origem}`\n  + (r.por_telefone > 0 ? `\\nTestes desse número nas últimas 24h: ${r.por_telefone + 1}` : '')\n  + `\\n\\nA clínica e o WhatsApp estão na Central › Crescimento.`;\nreturn [{ json: { ok: true, aviso_equipe, resposta: {\n  ok: true, sessao: r.id, restantes: 5,\n  // A agenda de exemplo fica só no servidor, para a IA escolher os horários; o site mostra só a conversa (DEC-204).\n  clinica: d.clinica, especialidade: d.rotulo,\n} } }];\n"
+        "jsCode": "// Resposta ao site e aviso interno quando o mini teste começa. O aviso não leva a clínica, os nomes nem o WhatsApp:\n// eles ficam só no banco (90 dias) e aparecem na Central › Leads (DEC-134, como o pedido de demonstração, DEC-061).\nconst r = $json;\nconst v = $('Validar cadastro').first().json;\nconst d = v.dados;\nif (!r.id) {\n  const msg = r.por_telefone >= 3\n    ? 'Esse WhatsApp já fez 3 testes hoje. Para continuar testando, comece os 7 dias grátis no WhatsApp da sua clínica.'\n    : 'O teste está com muita procura agora. Tente de novo mais tarde ou comece os 7 dias grátis.';\n  // Teto geral (300 em 24 horas): aviso interno só no primeiro pedido recusado do dia (o banco controla).\n  const teto = r.avisar_teto === true\n    ? `⚠️ Mini teste do site no teto\\n\\nO site já teve ${r.total} testes nas últimas 24 horas (o teto é 300). Novos visitantes estão vendo \"O teste está com muita procura agora\". O teste volta sozinho quando os mais antigos passam de 24 horas.\\n\\nEste aviso vem no máximo 1 vez por dia.`\n    : '';\n  return [{ json: { ok: false, teto, resposta: { ok: false, limite: true, mensagem: msg } } }];\n}\nlet origem = '';\ntry {\n  const u = new URL(d.pagina);\n  const utm = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'gclid'].filter(k => u.searchParams.get(k)).map(k => `${k}=${u.searchParams.get(k)}`.slice(0, 80));\n  origem = utm.length ? utm.join(' · ') : u.pathname;\n} catch (e) { origem = d.pagina || '(não informado)'; }\nconst aviso_equipe = `🧪 Mini teste começou no site\\n\\nEspecialidade: ${d.rotulo}\\nOrigem: ${origem}`\n  + (r.por_telefone > 0 ? `\\nTestes desse número nas últimas 24h: ${r.por_telefone + 1}` : '')\n  + `\\n\\nA clínica e o WhatsApp estão na Central › Leads.`;\nreturn [{ json: { ok: true, aviso_equipe, resposta: {\n  ok: true, sessao: r.id, restantes: 5,\n  // A agenda de exemplo fica só no servidor, para a IA escolher os horários; o site mostra só a conversa (DEC-204).\n  clinica: d.clinica, especialidade: d.rotulo,\n} } }];\n"
       }
     },
     {
@@ -636,7 +636,7 @@
         624
       ],
       "parameters": {
-        "jsCode": "// Devolve a resposta ao site e prepara o aviso interno (sem dados) quando o teste termina.\nconst l = $('Ler resposta').first().json;\nconst ctx = $('Montar conversa').first().json;\nconst s = ctx.sessao;\nconst n = Number($json.n_msgs || s.n_msgs);\nconst restantes = Math.max(0, 5 - n);\nconst ag = $json.agendamento || l.agendamento || null;\nconst resposta = { ok: true, resposta: l.texto, restantes, agendamento: ag, novo_agendamento: !!l.agendamento };\n\nlet aviso_equipe = '';\nif (restantes === 0) {\n  // Sem a clínica, o WhatsApp e a conversa (DEC-134): ficam no banco (90 dias) e na Central › Crescimento.\n  aviso_equipe = `🧪 Mini teste terminou (5 de 5 mensagens)\\n\\n`\n    + `Especialidade: ${(s.config || {}).rotulo || s.especialidade}\\n`\n    + `Agendou no teste: ${ag ? 'sim' : 'não'}\\n\\nA conversa e o WhatsApp estão na Central › Crescimento.`;\n}\nreturn [{ json: { resposta, aviso_equipe, terminou: restantes === 0 } }];\n"
+        "jsCode": "// Devolve a resposta ao site e prepara o aviso interno (sem dados) quando o teste termina.\nconst l = $('Ler resposta').first().json;\nconst ctx = $('Montar conversa').first().json;\nconst s = ctx.sessao;\nconst n = Number($json.n_msgs || s.n_msgs);\nconst restantes = Math.max(0, 5 - n);\nconst ag = $json.agendamento || l.agendamento || null;\nconst resposta = { ok: true, resposta: l.texto, restantes, agendamento: ag, novo_agendamento: !!l.agendamento };\n\nlet aviso_equipe = '';\nif (restantes === 0) {\n  // Sem a clínica, o WhatsApp e a conversa (DEC-134): ficam no banco (90 dias) e na Central › Leads.\n  aviso_equipe = `🧪 Mini teste terminou (5 de 5 mensagens)\\n\\n`\n    + `Especialidade: ${(s.config || {}).rotulo || s.especialidade}\\n`\n    + `Agendou no teste: ${ag ? 'sim' : 'não'}\\n\\nA conversa e o WhatsApp estão na Central › Leads.`;\n}\nreturn [{ json: { resposta, aviso_equipe, terminou: restantes === 0 } }];\n"
       }
     },
     {
@@ -727,6 +727,75 @@
           "name": "Evolution API"
         }
       }
+    },
+    {
+      "id": "1bb7adfc-fb84-4340-bd7e-2277f987a3ec",
+      "name": "Ler e-mail do Jean (teste)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "alwaysOutputData": false,
+      "onError": "continueRegularOutput",
+      "position": [
+        1548,
+        444
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-261: o lead novo vai ao Jean por e-mail na hora; o e-mail dele é o usuário da Central, como no 02 e no 20.\n-- DEC-267 (sql/124): a cota do dia dos e-mails de lead.\nSELECT usuario AS email_jean, rx_lead_email_cota('teste') AS cota FROM central_acesso WHERE id = 1;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "01f1e8c3-2357-40c2-bca8-203582aba490",
+      "name": "Montar e-mail ao Jean (teste)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1768,
+        444
+      ],
+      "parameters": {
+        "jsCode": "// DEC-261 (decisão do Jean de 04/12/2026): cada teste ao vivo que começa vai ao Jean por e-mail na hora, com a clínica,\n// a especialidade, o WhatsApp e a origem. Exceção à regra dos avisos internos sem dado pessoal (DEC-061, DEC-134), como o\n// cadastro novo (DEC-254): só o e-mail do Jean; o aviso da Central continua sem os dados.\nconst para = String(($input.first().json || {}).email_jean || '').trim();\nif (!/^[^\\s@]+@[^\\s@]+$/.test(para)) return [];\nconst cota = ($input.first().json || {}).cota || { mandar: true };\n// DEC-267 (sql/124): até o teto do dia (leads_email_teto), um e-mail por lead; o primeiro depois do teto vira um aviso só, e\n// o resto do dia fica só na Central › Leads.\nif (!cota.mandar && !cota.resumo) return [];\nconst d = $('Validar cadastro').first().json.dados || {};\nconst ac = ($('Validar cadastro').first().json.params || [])[8] || '{}';\nlet aceitou = false; try { aceitou = JSON.parse(ac).aceite === 'SIM'; } catch (e) { }\nconst esc = v => String(v == null ? '' : v).replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst telTxt = t0 => { let t = String(t0 || '').replace(/\\D/g, ''); if (t.length > 11 && t.startsWith('55')) t = t.slice(2);\n  return t.length === 11 ? '(' + t.slice(0, 2) + ') ' + t.slice(2, 7) + '-' + t.slice(7) : t.length === 10 ? '(' + t.slice(0, 2) + ') ' + t.slice(2, 6) + '-' + t.slice(6) : (t || '(sem telefone)'); };\nconst moldura = (titulo, linhas, link, rotulo) => '<div style=\"font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;padding:24px 16px;background:#FFFFFF;color:#15191C;font-size:16px;line-height:1.5\">'\n  + '<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin:0 0 24px\"><tr><td style=\"vertical-align:middle;padding:0 10px 0 0\"><img src=\"https://rxsync.com.br/assets/email/rxsync-email.png\" width=\"32\" height=\"32\" alt=\"\" style=\"display:block;border:0\"></td><td style=\"vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:18px;font-weight:bold;color:#15191C\">RXSync</td></tr></table>'\n  + '<p style=\"margin:0 0 16px\"><strong>' + esc(titulo) + '</strong></p>'\n  + linhas.filter(([, v]) => v).map(([k, v]) => '<p style=\"margin:0 0 8px\"><span style=\"color:#4A545A\">' + esc(k) + ':</span> ' + esc(v) + '</p>').join('')\n  + '<p style=\"margin:16px 0 0\"><a href=\"' + link + '\" style=\"color:#0A5148\">' + esc(rotulo) + '</a></p>'\n  + '<p style=\"margin:16px 0 0;color:#4A545A;font-size:14px\">Responda hoje: lead novo nunca fica sem resposta (DEC-261).</p></div>';\nif (cota.resumo) return [{ json: { para, assunto: 'Mais de ' + cota.teto + ' leads hoje: os próximos só na Central', corpo: moldura('Os leads de hoje passaram de ' + cota.teto + '.',\n  [['O que muda', 'Hoje não vai mais um e-mail por lead: todos ficam na Central, em Leads (filtro Sem resposta).'], ['Amanhã', 'Volta um e-mail por lead, até ' + cota.teto + ' por dia.']],\n  'https://rxsync.com.br/central/#leads', 'Abrir os leads na Central') } }];\nconst semClique = p => { try { const x = new URL(String(p || '')); const q = new URLSearchParams(); for (const k of ['utm_source', 'utm_medium', 'utm_campaign']) if (x.searchParams.get(k)) q.set(k, x.searchParams.get(k)); return x.pathname + (q.toString() ? '?' + q : ''); } catch (e) { return ''; } };\nconst profs = Array.isArray(d.profissionais) ? d.profissionais.join(', ') : String(d.profissionais || '');\nconst linhas = [['Clínica', d.clinica], ['Especialidade', d.rotulo || d.especialidade], ['Quem atende', profs], ['WhatsApp', telTxt(d.telefone)],\n  ['Pediu', 'Teste ao vivo da assistente (página inicial)'], ['Origem', semClique(d.pagina) || 'página inicial'], ['Aceitou o WhatsApp', aceitou ? 'sim' : 'não']];\nreturn [{ json: { para, assunto: 'Teste ao vivo começou: ' + (d.clinica || ''), corpo: moldura('Um teste ao vivo começou no site.', linhas, 'https://rxsync.com.br/central/#leads/w-' + String(d.telefone || '').replace(/\\D/g, ''), 'Abrir o lead na Central') } }];\n"
+      }
+    },
+    {
+      "id": "9236ac01-0e3f-40e2-b401-7071ce6354f7",
+      "name": "Notificar (e-mail do teste)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput",
+      "position": [
+        1988,
+        444
+      ],
+      "notes": "API HTTP do Resend, com a chave na credencial \"Resend\" (Header Auth). Só ao e-mail do Jean (DEC-261).",
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$json.para], subject: $json.assunto, html: $json.corpo }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "go96Vh6kalFyVktS",
+          "name": "Resend"
+        }
+      }
     }
   ],
   "connections": {
@@ -815,6 +884,11 @@
         [
           {
             "node": "Notificar (teste começou)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Ler e-mail do Jean (teste)",
             "type": "main",
             "index": 0
           }
@@ -1012,6 +1086,28 @@
         [
           {
             "node": "Notificar (teto do mini teste)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler e-mail do Jean (teste)": {
+      "main": [
+        [
+          {
+            "node": "Montar e-mail ao Jean (teste)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar e-mail ao Jean (teste)": {
+      "main": [
+        [
+          {
+            "node": "Notificar (e-mail do teste)",
             "type": "main",
             "index": 0
           }

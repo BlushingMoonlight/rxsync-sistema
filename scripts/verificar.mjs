@@ -521,7 +521,16 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     const viaClinicas = new Set([...((no('Executar ação').parameters?.query || '').match(/IN \(([^)]*)\)\s*THEN rx_central_clinicas\(/) || [])[1]?.matchAll(/'([a-z_]+)'/g) || []].map(m => m[1]));
     const tratadasClinicas = new Set([...corpo('rx_central_clinicas').matchAll(/p_acao\s*=\s*'([a-z_]+)'/g), ...[...corpo('rx_central_clinicas').matchAll(/p_acao (?:NOT )?IN \(([^)]*)\)/g)].flatMap(m => [...m[1].matchAll(/'([a-z_]+)'/g)])].map(m => m[1]));
     for (const a of viaClinicas) if (!tratadasClinicas.has(a)) erro(`${f}: o "Executar ação" manda "${a}" à rx_central_clinicas, mas ela não a trata`);
-    for (const a of diretas) if (!tratadas.has(a) && !(viaIa.has(a) && tratadasIa.has(a)) && !viaExtra.has(a) && !viaClinicas.has(a)) erro(`${f}: a ação "${a}" está no Porteiro, mas a função rx_central não a trata`);
+    // sql/124 (DEC-264): os leads vão à rx_central_leads (que confere a sessão e a chave tela_leads). "Já respondi" é nível 0
+    // (com Desfazer) e "Encerrar o lead", nível 1 (o Salvar da folha com o motivo): por isso ficam sem nível na rx_central_niveis.
+    const qExec = no('Executar ação').parameters?.query || '';
+    const antesLeads = qExec.slice(0, Math.max(0, qExec.indexOf('THEN rx_central_leads(')));
+    const viaLeads = new Set(qExec.includes('THEN rx_central_leads(') ? [...(([...antesLeads.matchAll(/WHEN \$1::text IN \(([^)]*)\)/g)].pop() || [])[1] || '').matchAll(/'([a-z_]+)'/g)].map(m => m[1]) : []);
+    const tratadasLeads = new Set([...corpo('rx_central_leads').matchAll(/p_acao\s*=\s*'([a-z_]+)'/g), ...[...corpo('rx_central_leads').matchAll(/p_acao IN \(([^)]*)\)/g)].flatMap(m => [...m[1].matchAll(/'([a-z_]+)'/g)])].map(m => m[1]));
+    for (const a of viaLeads) if (!tratadasLeads.has(a)) erro(`${f}: o "Executar ação" manda "${a}" à rx_central_leads, mas ela não a trata`);
+    if (/^04 - /.test(w.name) && viaLeads.size && !/rg\.evento IN \('lead_marcado', 'lead_encerrado'\)\)\)\s*THEN rx_central_leads\(/.test(no('Executar ação').parameters?.query || ''))
+      erro(`${f}: o desfazer de uma marca de lead precisa ir à rx_central_leads (sql/124)`);
+    for (const a of diretas) if (!tratadas.has(a) && !(viaIa.has(a) && tratadasIa.has(a)) && !viaExtra.has(a) && !viaClinicas.has(a) && !viaLeads.has(a)) erro(`${f}: a ação "${a}" está no Porteiro, mas a função rx_central não a trata`);
     for (const a of mandaCodigo) if (!preparadas.has(a)) erro(`${f}: a ação "${a}" manda código, mas rx_central_preparar não a trata`);
     // Níveis de confirmação (DEC-066, sql/030): toda ação que muda algo tem um nível na rx_central_niveis. Só ficam sem
     // nível as telas (leitura), a entrada e a sessão.
@@ -534,7 +543,7 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
         'cliente', 'dinheiro', 'uso', 'sistema', 'avisos', 'funil', 'sessoes', 'funil_completo', 'registro', 'chaves_api', 'agregados', 'cliente_sensivel']);
       // sql/035 em diante: as leituras da lista fixa rx_central_leituras (a mesma que o banco usa para recusar edição sem nível, DEC-085).
       for (const m of (corpo('rx_central_leituras').match(/ARRAY\[([\s\S]*?)\]/) || [])[1]?.matchAll(/'([a-z_]+)'/g) || []) SEM_NIVEL.add(m[1]);
-      for (const a of diretas) if (!SEM_NIVEL.has(a) && !comNivel.has(a) && !viaIa.has(a) && !viaExtra.has(a)) erro(`${f}: a ação "${a}" muda algo, mas não tem nível de confirmação na rx_central_niveis (DEC-066)`);
+      for (const a of diretas) if (!SEM_NIVEL.has(a) && !comNivel.has(a) && !viaIa.has(a) && !viaExtra.has(a) && !viaLeads.has(a)) erro(`${f}: a ação "${a}" muda algo, mas não tem nível de confirmação na rx_central_niveis (DEC-066)`);
       for (const a of comNivel) if (!diretas.has(a)) erro(`rx_central_niveis: a ação "${a}" tem nível, mas não está no Porteiro do 04`);
       if (!/v_nivel := rx_central_nivel\(p_acao, d\)/.test(disp)) erro('rx_central: o nível de confirmação precisa ser conferido antes das edições (DEC-066)');
     }
@@ -841,11 +850,11 @@ for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}
       if (ultimas.has(m[1]) && ultimas.get(m[1]).tipos === tiposDe(m[2], false)) ultimas.delete(m[1]);
   }
   for (const [nome, u] of ultimas) if (u.corpo.includes('›')) avisar(`sql/${u.x} (${nome}, a versão em vigor)`, u.corpo.split('\n').filter(l => !/^\s*--/.test(l)).join('\n'));
-  // Revisão completa (#219, DEC-208): os documentos atuais (o mapa, o registro da LGPD, o README e o CLAUDE.md) também
+  // Revisão completa (#219, DEC-208): os documentos atuais (o mapa, o registro da LGPD, o roteiro de testes do Jean, o README e o CLAUDE.md) também
   // são conferidos. Os históricos (decisões, plano do front, planos e pentes finos) guardam os caminhos da época: cada
   // um leva a marca "caminhos-antigos: começo" no alto e fica de fora.
   const md = pasta => (fs.existsSync(pasta) ? fs.readdirSync(pasta, { recursive: true }).map(String).filter(x => x.endsWith('.md')).map(x => path.join(pasta, x)) : []);
-  for (const f of [...md('docs/mapa'), ...md('docs/lgpd'), 'README.md', 'CLAUDE.md'].filter(f => fs.existsSync(f))) avisar(f, fs.readFileSync(f, 'utf8'));
+  for (const f of [...md('docs/mapa'), ...md('docs/lgpd'), ...md('docs/testes'), 'README.md', 'CLAUDE.md'].filter(f => fs.existsSync(f))) avisar(f, fs.readFileSync(f, 'utf8'));
   for (const f of ['docs/decisoes.md', 'docs/front/plano.md', ...md('docs/planos'), ...md('docs/pente-fino')].filter(f => fs.existsSync(f)))
     if (!fs.readFileSync(f, 'utf8').split('\n').slice(0, 12).some(l => l.includes('caminhos-antigos: começo'))) erro(`${f}: documento histórico sem a marca "caminhos-antigos: começo" no alto (os caminhos dele são os da época e não são conferidos, DEC-208)`);
   // A descrição do PR (no GitHub): os caminhos que o PR passa ao Jean também existem como toque.
@@ -920,6 +929,13 @@ for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}
       erro(`${f}: cita o domínio antigo (app.rxsync.com.br ou api.rxsync.com.br); use o endereço automático do Chatwoot ou da Evolution (Fase 4, DEC-236)`);
     if (/rxsync-n8n-e38038-187-127-49-110/.test(t)) erro(`${f}: cita o endereço antigo do n8n (rxsync-n8n-e38038-…); use https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io (Fase 4, plano 3.4)`);
   }
+}
+// O conhecimento da Maria (maria/conhecimento.md e maria/perguntas.json, ADR 0014, DEC-258): as mesmas regras que a
+// Maria confere quando recebe e as deste negócio (CFM, revisão em até 6 meses, alto risco só com "travado", perguntas).
+{
+  const mc = await import('./maria_conhecimento.mjs'); const r = mc.conferir();
+  for (const a of r.avisos) console.log(`::warning title=Conhecimento da Maria::${a}`);
+  for (const e of r.erros) erro(e);
 }
 console.log(erros ? `${erros} problema(s).` : `Tudo certo (${nomes.size} workflows).`);
 process.exit(erros ? 1 : 0);

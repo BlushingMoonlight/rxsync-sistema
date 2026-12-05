@@ -3,9 +3,7 @@
   "inicio": "Mudou a conexão?",
   "itens": [
     {
-      "instance": {
-        "state": "connecting"
-      }
+      "data": "[]"
     }
   ],
   "fixos": {
@@ -19,6 +17,13 @@
         "alerta": "",
         "representante": "Dra. Ana",
         "_conexao": null
+      }
+    ],
+    "Estado (vigia)": [
+      {
+        "instance": {
+          "state": "connecting"
+        }
       }
     ]
   },

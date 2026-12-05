@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 41 (DEC-061): pedido de demonstração com o banco fora. Esperado: Notificar (pedido de demonstração) roda antes, só com '📋 Novo pedido de demonstração, veja na Central › Crescimento' (sem nome, clínica, e-mail, WhatsApp nem wa.me); Gravar pedido falha; Notificar (pedido não gravado) avisa sem dados; o visitante recebe {ok: true}.",
+  "_sobre": "Workflow 41 (DEC-061): pedido de demonstração com o banco fora. Esperado: Notificar (pedido de demonstração) roda antes, só com '📋 Novo pedido de demonstração, veja na Central › Leads' (sem nome, clínica, e-mail, WhatsApp nem wa.me); Gravar pedido falha; Notificar (pedido não gravado) avisa sem dados; o visitante recebe {ok: true}.",
   "inicio": "Formulário do site",
   "itens": [
     {
@@ -22,7 +22,7 @@
   "mostrar_corpo_http": true,
   "_espera": [
     "Gravar pedido (central) ✗ FALHOU, seguiu → Gravou? [saída 1] → Notificar (pedido não gravado)",
-    "\"texto\":\"📋 Novo pedido de demonstração, veja na Central › Crescimento\"}",
+    "\"texto\":\"📋 Novo pedido de demonstração, veja na Central › Leads\"}",
     "\"texto\":\"⚠️ O pedido de demonstração anterior não foi guardado",
     "Resposta: {\"ok\":true}"
   ],

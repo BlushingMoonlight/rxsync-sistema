@@ -1,0 +1,26 @@
+{
+  "_sobre": "Workflow 45 (DEC-266): o WhatsApp sem o DDD não passa: motivo campos (400), nada gravado.",
+  "inicio": "Webhook (chat da Maria)",
+  "itens": [
+    {
+      "body": {
+        "acao": "enviar",
+        "nome": "Pessoa Chat",
+        "telefone": "90000-0701",
+        "duvida": "Funciona com o Reservio?",
+        "aceite_whatsapp": true,
+        "pagina": "/contratar.html?t=segredo",
+        "utm_campaign": "verao"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "_espera": [
+    "Responder sem gravar",
+    "Resposta: {\"ok\":false,\"motivo\":\"campos\"}",
+    "Banco depois: [{\"n\":0}]"
+  ],
+  "_depois_sql": "SELECT count(*)::int AS n FROM chat_pedidos"
+}

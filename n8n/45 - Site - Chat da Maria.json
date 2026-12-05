@@ -1,0 +1,649 @@
+{
+  "id": "RXChatDaMaria45",
+  "name": "45 - Site - Chat da Maria",
+  "active": true,
+  "nodes": [
+    {
+      "id": "b8d4e304-c391-4810-a5a4-d469d9122d0a",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -340
+      ],
+      "parameters": {
+        "width": 680,
+        "height": 300,
+        "content": "## 45 - Chat da Maria (sql/125, DEC-266)\nO chat do site (`assets/chat-maria.js` do rxsync). Ação **estado**, ao abrir a janela: `rx_chat_estado()` diz se a Maria atende (o `chat.iniciado` na `maria_eventos`, a Maria configurada e nenhum pedido parado há 10 minutos); senão, a reserva. Ação **enviar**: confere a origem, o campo-isca, a caixa e os campos, e `rx_chat_pedido_gravar` grava (até 3 por WhatsApp por hora e 30 no total, DEC-268) e, com a Maria atendendo, põe o `chat.iniciado` na fila que o 44 manda.\nAviso em Vendas: com a Maria, sem a dúvida; na reserva, com a dúvida (Q-CM-7) e um e-mail ao Jean sem dado pessoal, dentro do teto do dia. Teto geral (DEC-269, sql/127): o primeiro barrado de cada hora vai a Alertas (\"Notificar (teto do chat)\", sem dado pessoal) (a Central, o aparelho e o e-mail do Jean); não vai à Maria. **Não guarda execuções:** o corpo tem nome, telefone e a dúvida."
+      }
+    },
+    {
+      "id": "145d525c-db41-43b0-838c-c2aa3554bd33",
+      "name": "Webhook (chat da Maria)",
+      "webhookId": "893512ab-9745-4c89-88ce-9a0541340214",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -460,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "chat-maria",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://rxsync.com.br,https://www.rxsync.com.br"
+        }
+      }
+    },
+    {
+      "id": "423cf983-0349-456e-8c8b-d2b43a182ddf",
+      "name": "Conferir pedido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// DEC-266 (docs/front/chat-maria.md, seção 6.2): o chat da Maria no site. Duas ações: \"estado\" (ao abrir a janela, sem dado)\n// e \"enviar\" (a dúvida, o nome, o WhatsApp e a caixa). Este workflow não guarda execuções: o corpo tem dado pessoal.\nconst origem = $json.headers?.['x-rxsync-origem'] || '';\nconst b = $json.body || {};\nconst t = (v, max) => String(v == null ? '' : v).replace(/\\s+/g, ' ').trim().slice(0, max);\nif (origem !== 'rxsync-site-2026') return [{ json: { passo: 'recusar', codigo: 403, resposta: { ok: false, motivo: 'origem' } } }];\nconst acao = t(b.acao, 20);\nif (acao === 'estado') return [{ json: { passo: 'estado' } }];\nif (acao !== 'enviar') return [{ json: { passo: 'recusar', codigo: 400, resposta: { ok: false, motivo: 'acao' } } }];\nlet tel = String(b.telefone == null ? '' : b.telefone).replace(/\\D/g, '');\nif (tel.length > 11 && tel.startsWith('55')) tel = tel.slice(2);\n// O campo-isca (Q-CM-5): escondido de quem usa a página; preenchido, é robô. Responde como se tivesse ido, sem gravar nada.\nif (t(b.website, 200)) return [{ json: { passo: 'recusar', codigo: 200, resposta: { ok: true, rota: 'equipe', final: tel.slice(-4) } } }];\n// A caixa da DEC-259 é obrigatória aqui (a resposta só existe pelo WhatsApp); o texto gravado é o do servidor.\nif (!(b.aceite_whatsapp === true || b.aceite_whatsapp === 'SIM')) return [{ json: { passo: 'recusar', codigo: 400, resposta: { ok: false, motivo: 'caixa' } } }];\nconst nome = t(b.nome, 80), duvida = String(b.duvida == null ? '' : b.duvida).trim().slice(0, 1000);\nif (!nome || !duvida || ![10, 11].includes(tel.length)) return [{ json: { passo: 'recusar', codigo: 400, resposta: { ok: false, motivo: 'campos' } } }];\nconst pagina = t(b.pagina, 200).replace(/[?#].*$/, '');\nconst pedido = { nome, telefone: tel, duvida, aceite_whatsapp: 'true', pagina: pagina.startsWith('/') ? pagina : '' };\nfor (const k of ['utm_source', 'utm_medium', 'utm_campaign']) { const v = t(b[k], 80).replace(/[^\\w.+-]/g, ''); if (v) pedido[k] = v; }\nreturn [{ json: { passo: 'enviar', pedido } }];"
+      }
+    },
+    {
+      "id": "bfa5d926-205c-4f91-9f72-39e885064906",
+      "name": "É o estado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -20,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "be445fc6-8a7d-4a23-a3eb-125f65bf07de",
+              "leftValue": "={{ $json.passo === 'estado' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "7b9f85cf-7ad1-4013-85f2-4934efaef409",
+      "name": "Ler estado",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        200,
+        -160
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- sql/125: a Maria atende? Se o banco falhar, a janela abre na reserva (o site também espera só 3 segundos).\nSELECT rx_chat_estado() AS estado;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "1c575c51-13f2-45eb-b1c7-e4a8f3ac8a28",
+      "name": "Responder estado",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        420,
+        -160
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ maria: ($json.estado || {}).maria === true }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "2dcfe0a4-3158-40b0-bd5b-9a2f4b076fe3",
+      "name": "É para gravar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        200,
+        100
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "790bfab7-51ae-481b-ad00-1170bf7e0d59",
+              "leftValue": "={{ $json.passo === 'enviar' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "5ab89b20-eb1e-4fcb-bb33-6335eb3fe657",
+      "name": "Responder sem gravar",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        420,
+        240
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.resposta) }}",
+        "options": {
+          "responseCode": "={{ $json.codigo }}"
+        }
+      }
+    },
+    {
+      "id": "58d5346d-b1b5-41b2-857f-17fd1e6fff5d",
+      "name": "Gravar pedido",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        420,
+        60
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- sql/125, 126 e 127: confere de novo, aplica o limite de 3 por WhatsApp e de 30 no total por hora (o primeiro \"ocupado\"\n-- da hora volta com avisar) e grava; com a Maria atendendo, o chat.iniciado entra\n-- na maria_saida na mesma transação. Se o banco falhar, nada foi gravado e o site mostra \"Não consegui enviar\".\nSELECT rx_chat_pedido_gravar($1::jsonb) AS gravou;",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($('Conferir pedido').first().json.pedido) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "bc8cb71b-520b-4307-9e7a-241c3ecc4a29",
+      "name": "Responder pedido",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        640,
+        60
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ (() => { const r = $json.gravou || {}; return JSON.stringify(r.ok === true ? { ok: true, rota: r.rota, final: r.final } : r.motivo ? { ok: false, motivo: r.motivo } : { ok: false, motivo: 'falha' }); })() }}",
+        "options": {
+          "responseCode": "={{ ($json.gravou || {}).ok === true ? 200 : ['caixa', 'campos'].includes(($json.gravou || {}).motivo) ? 400 : ($json.gravou || {}).motivo === 'limite' ? 429 : 503 }}"
+        }
+      }
+    },
+    {
+      "id": "17d82d36-170a-42ef-b1b1-d5f5a216ddcc",
+      "name": "Gravou?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        860,
+        60
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4749efe3-0459-4c99-9d7b-1d0493d40f21",
+              "leftValue": "={{ ($('Gravar pedido').first().json.gravou || {}).ok === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "53dd84ff-07c9-44b6-90d7-f3131c0626b7",
+      "name": "Notificar (pedido do chat)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1080,
+        40
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "vendas"
+            },
+            {
+              "name": "texto",
+              "value": "={{ (() => { const r = $('Gravar pedido').first().json.gravou || {}; const d = String($('Conferir pedido').first().json.pedido.duvida || '').replace(/\\s+/g, ' ').slice(0, 300);\n  return r.rota === 'maria'\n    ? '💬 Pedido do chat (' + r.codigo + '): a Maria responde no WhatsApp. Veja na Central › Leads'\n    : '💬 Pedido do chat para a equipe (' + r.codigo + '), a Maria está fora: \"' + d + '\". Responda no WhatsApp; o contato está na Central › Leads'; })() }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "id": "d4cb0817-7438-4454-aae4-5cfcb154e73f",
+      "name": "Foi à equipe?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1300,
+        40
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ec516967-4872-41eb-a75f-af042d0df0a8",
+              "leftValue": "={{ ($('Gravar pedido').first().json.gravou || {}).rota === 'equipe' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "fb1e1134-4775-4fad-abb6-ff99d8f78b38",
+      "name": "Ler e-mail do Jean (chat)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        1520,
+        20
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Q-CM-7 (DEC-266): na reserva, o Jean recebe um e-mail sem dado pessoal; a cota do dia dos e-mails de lead (DEC-267).\nSELECT usuario AS email_jean, rx_lead_email_cota('chat') AS cota FROM central_acesso WHERE id = 1;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "e8523dd5-8293-4899-9618-b51b5febe89b",
+      "name": "Montar e-mail ao Jean (chat)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1740,
+        20
+      ],
+      "parameters": {
+        "jsCode": "// Q-CM-7 (DEC-266): na reserva, um e-mail ao Jean sem dado pessoal (nem a dúvida, que é texto de terceiro): o código e o\n// link do lead na Central, onde estão o nome, o WhatsApp e a dúvida. Até o teto do dia dos e-mails de lead (DEC-267).\nconst para = String(($input.first().json || {}).email_jean || '').trim();\nif (!/^[^\\s@]+@[^\\s@]+$/.test(para)) return [];\nconst cota = ($input.first().json || {}).cota || { mandar: true };\nif (!cota.mandar && !cota.resumo) return [];\nconst r = $('Gravar pedido').first().json.gravou || {};\nconst esc = v => String(v == null ? '' : v).replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst moldura = (titulo, linhas, link, rotulo) => '<div style=\"font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;padding:24px 16px;background:#FFFFFF;color:#15191C;font-size:16px;line-height:1.5\">'\n  + '<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin:0 0 24px\"><tr><td style=\"vertical-align:middle;padding:0 10px 0 0\"><img src=\"https://rxsync.com.br/assets/email/rxsync-email.png\" width=\"32\" height=\"32\" alt=\"\" style=\"display:block;border:0\"></td><td style=\"vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:18px;font-weight:bold;color:#15191C\">RXSync</td></tr></table>'\n  + '<p style=\"margin:0 0 16px\"><strong>' + esc(titulo) + '</strong></p>'\n  + linhas.filter(([, v]) => v).map(([k, v]) => '<p style=\"margin:0 0 8px\"><span style=\"color:#4A545A\">' + esc(k) + ':</span> ' + esc(v) + '</p>').join('')\n  + '<p style=\"margin:16px 0 0\"><a href=\"' + link + '\" style=\"color:#0A5148\">' + esc(rotulo) + '</a></p>'\n  + '<p style=\"margin:16px 0 0;color:#4A545A;font-size:14px\">Responda hoje: lead novo nunca fica sem resposta (DEC-261).</p></div>';\nif (cota.resumo) return [{ json: { para, assunto: 'Mais de ' + cota.teto + ' leads hoje: os próximos só na Central', corpo: moldura('Os leads de hoje passaram de ' + cota.teto + '.',\n  [['O que muda', 'Hoje não vai mais um e-mail por lead: todos ficam na Central, em Leads (filtro Sem resposta).'], ['Amanhã', 'Volta um e-mail por lead, até ' + cota.teto + ' por dia.']],\n  'https://rxsync.com.br/central/#leads', 'Abrir os leads na Central') } }];\nreturn [{ json: { para, assunto: 'Pedido do chat para a equipe: ' + r.codigo, corpo: moldura('Pedido novo no chat do site, com a Maria fora.',\n  [['Pedido', r.codigo], ['O que fazer', 'Responder no WhatsApp da pessoa, em horário comercial. O nome, o WhatsApp e a dúvida estão na Central.']],\n  'https://rxsync.com.br/central/#leads/h-' + encodeURIComponent(r.codigo || ''), 'Abrir o lead na Central') } }];"
+      }
+    },
+    {
+      "id": "05f0a5c3-7333-4b1a-bc43-84752a6de26a",
+      "name": "Notificar (e-mail do chat)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput",
+      "position": [
+        1960,
+        20
+      ],
+      "notes": "API HTTP do Resend, com a chave na credencial \"Resend\" (Header Auth). Só ao e-mail do Jean, sem dado pessoal (Q-CM-7).",
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$json.para], subject: $json.assunto, html: $json.corpo }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "go96Vh6kalFyVktS",
+          "name": "Resend"
+        }
+      }
+    },
+    {
+      "id": "1018d669-7579-4c8d-9139-6a4aa5c68052",
+      "name": "Bateu o teto?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1080,
+        240
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1f5bc20-9a3f-49b8-b649-7a0b54e17bf7",
+              "leftValue": "={{ (g => g.motivo === 'ocupado' && g.avisar === true)($('Gravar pedido').first().json.gravou || {}) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "2eaa0c92-af54-4911-8273-773b92603fb8",
+      "name": "Notificar (teto do chat)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1300,
+        240
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "alertas"
+            },
+            {
+              "name": "texto",
+              "value": "={{ (() => { const h = String(($('Gravar pedido').first().json.gravou || {}).hora || '').slice(11, 13);\n  // DEC-269 (sql/127): no máximo um por hora, sem dado pessoal; só na Central, no aparelho e no e-mail (não vai à Maria).\n  return '⚠️ Teto do chat da Maria: 30 pedidos na última hora' + (h ? ' (às ' + h + 'h)' : '') + '. Os próximos pedidos desta hora recebem \"Não consegui enviar\" no site; a contagem volta sozinha. Veja os pedidos na Central › Leads'; })() }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook (chat da Maria)": {
+      "main": [
+        [
+          {
+            "node": "Conferir pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir pedido": {
+      "main": [
+        [
+          {
+            "node": "É o estado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É o estado?": {
+      "main": [
+        [
+          {
+            "node": "Ler estado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "É para gravar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler estado": {
+      "main": [
+        [
+          {
+            "node": "Responder estado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É para gravar?": {
+      "main": [
+        [
+          {
+            "node": "Gravar pedido",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder sem gravar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar pedido": {
+      "main": [
+        [
+          {
+            "node": "Responder pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder pedido": {
+      "main": [
+        [
+          {
+            "node": "Gravou?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravou?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (pedido do chat)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Bateu o teto?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notificar (pedido do chat)": {
+      "main": [
+        [
+          {
+            "node": "Foi à equipe?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Foi à equipe?": {
+      "main": [
+        [
+          {
+            "node": "Ler e-mail do Jean (chat)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler e-mail do Jean (chat)": {
+      "main": [
+        [
+          {
+            "node": "Montar e-mail ao Jean (chat)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar e-mail ao Jean (chat)": {
+      "main": [
+        [
+          {
+            "node": "Notificar (e-mail do chat)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bateu o teto?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (teto do chat)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo",
+    "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false,
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false
+  }
+}

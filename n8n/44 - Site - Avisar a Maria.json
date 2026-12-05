@@ -1,0 +1,340 @@
+{
+  "id": "RXAvisarMaria44",
+  "name": "44 - Site - Avisar a Maria",
+  "active": true,
+  "nodes": [
+    {
+      "id": "4e97ac36-1e76-4ff9-90a9-88b16adf3b33",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -300
+      ],
+      "parameters": {
+        "width": 620,
+        "height": 320,
+        "content": "## 44 - Avisar a Maria (sql/122, DEC-260)\nTodo minuto, manda à Maria (a agente que atende pela RXSync) os avisos que o site gravou na `maria_saida` e grava o resultado: 2xx entregue, 400/401/403/409 erro, o resto tenta de novo com a espera dobrada, até 7 dias.\n**Nasce desligado:** nada entra na fila com a `maria_eventos` vazia (central_config), e nada sai sem a `maria_url` e a `maria_eventos_chave` na `config_segredos` (o Jean cola no terminal do Postgres; nunca no repositório). Não guarda execuções: o corpo tem nome e telefone.\n**O chat atrasado (sql/125, DEC-266):** o pedido do chat da Maria que ela não recebeu em 10 minutos vai a Vendas, com a dúvida e sem o contato, uma vez por pedido."
+      }
+    },
+    {
+      "id": "ce59d378-616b-4741-a26b-36478f1b567d",
+      "name": "Todo minuto",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -460,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "58bc0468-2b46-4741-870b-30612c077841",
+      "name": "Ler a fila",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -240,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- sql/122: os avisos na hora, com a URL e a chave da Maria (da config_segredos). Sem elas, nada volta e o workflow para aqui.\nSELECT evento_id, tipo, url, chave, corpo FROM rx_maria_saida_lote(20);",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "1698bc3b-0210-45e6-93db-8bb883aefff5",
+      "name": "Mandar à Maria",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        -20,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-ml-chave",
+              "value": "={{ $json.chave }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.corpo) }}",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "d2ae9aef-e76f-4b21-b280-56e4b96e8856",
+      "name": "Gravar o resultado",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        200,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- sql/122: 2xx entregue (o corpo sai); 400, 401, 403 e 409 erro; o resto (429, 5xx, sem resposta) tenta de novo.\nSELECT rx_maria_saida_resultado($1::uuid, $2::int) AS estado, $3::text AS tipo, $2::int AS codigo;",
+        "options": {
+          "queryReplacement": "={{ [ $('Ler a fila').item.json.evento_id, Number($json.statusCode) || 0, $('Ler a fila').item.json.tipo ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "57a86dd5-ec61-430c-9cd1-19707c609cb7",
+      "name": "Avisar a falha?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        420,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d403e49a-d885-45a8-9f17-3439e711f13d",
+              "leftValue": "={{ ['erro', 'desistiu'].includes($json.estado) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "6640e581-4572-4461-9423-713a6d777854",
+      "name": "Notificar (aviso à Maria)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        640,
+        -20
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "sistema"
+            },
+            {
+              "name": "texto",
+              "value": "={{ '⚠️ Um aviso à Maria (' + $json.tipo + ') ' + ($json.estado === 'erro' ? 'foi recusado por ela (código ' + $json.codigo + '): confira a chave e o tipo ligado do lado dela.' : 'não foi entregue em 7 dias (último código ' + $json.codigo + ').') + ' Sem dado pessoal aqui; a fila é a maria_saida.' }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "id": "a388ed0a-66c2-4c93-a61a-674d0b2437a7",
+      "name": "Ler chats atrasados",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -240,
+        220
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- sql/125 (DEC-266): o pedido do chat que a Maria não recebeu em 10 minutos, uma vez cada; o código e a dúvida, sem o\n-- contato. Nenhum, nada volta e este ramo para aqui.\nSELECT codigo, duvida FROM rx_chat_atrasados();",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "76a4c0c4-8978-4299-927e-7b09e4385928",
+      "name": "Notificar (chat atrasado)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        -20,
+        220
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "vendas"
+            },
+            {
+              "name": "texto",
+              "value": "={{ '💬 A Maria não recebeu em 10 minutos o pedido do chat ' + $json.codigo + ': \"' + String($json.duvida || '').replace(/\\s+/g, ' ') + '\". Responda no WhatsApp; o contato está na Central › Leads. O chat do site passou à reserva até a fila andar.' }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Todo minuto": {
+      "main": [
+        [
+          {
+            "node": "Ler a fila",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Ler chats atrasados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler a fila": {
+      "main": [
+        [
+          {
+            "node": "Mandar à Maria",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mandar à Maria": {
+      "main": [
+        [
+          {
+            "node": "Gravar o resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar o resultado": {
+      "main": [
+        [
+          {
+            "node": "Avisar a falha?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar a falha?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (aviso à Maria)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Ler chats atrasados": {
+      "main": [
+        [
+          {
+            "node": "Notificar (chat atrasado)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo",
+    "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false,
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false
+  }
+}

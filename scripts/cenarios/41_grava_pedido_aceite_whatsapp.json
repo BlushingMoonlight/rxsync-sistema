@@ -1,0 +1,32 @@
+{
+  "_sobre": "Workflow 41 (sql/121, DEC-259): o pedido de demonstração com a caixa do WhatsApp marcada grava o aceite, a hora, o texto e a origem. O texto que o navegador manda é ignorado: vale o do servidor.",
+  "inicio": "Formulário do site",
+  "itens": [
+    {
+      "body": {
+        "nome": "Teste Central",
+        "clinica": "Clínica Exemplo",
+        "email": "teste@exemplo.com",
+        "telefone": "(48) 99999-0000",
+        "software_gestao": "Nenhum",
+        "plano_interesse": "Gestão",
+        "aceite_whatsapp": true,
+        "aceite_whatsapp_texto": "Texto falso mandado pelo navegador",
+        "origem": "utm_source=instagram"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "_espera": [
+    "Resposta: {\"ok\":true}",
+    "[{\"aceite_whatsapp\":true,\"tem_hora\":true,\"texto\":\"Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pela assistente virtual dela.\",\"origem\":\"utm_source=instagram\"}]"
+  ],
+  "_nao_espera": [
+    "teste@exemplo.com",
+    "wa.me",
+    "Texto falso"
+  ],
+  "_depois_sql": "SELECT aceite_whatsapp, aceite_whatsapp_em IS NOT NULL AS tem_hora, aceite_whatsapp_texto AS texto, origem FROM pedidos_demonstracao"
+}

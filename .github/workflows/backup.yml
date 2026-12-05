@@ -1,5 +1,7 @@
 name: Cópia diária do n8n
 
+# Frequência (ADR 0016): uma vez por dia, às 6h (Brasília), antes do uso do dia. É a cópia que o ADR 0003 pede: o que
+# alguém mudou na tela do n8n volta ao repositório no dia seguinte, no máximo. Gasta menos de 1 minuto por dia.
 on:
   schedule:
     - cron: '0 9 * * *'   # 6h da manhã (Brasília)
@@ -25,6 +27,7 @@ concurrency:
 jobs:
   copiar:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       N8N_URL: ${{ secrets.N8N_URL }}
       N8N_API_KEY: ${{ secrets.N8N_API_KEY }}

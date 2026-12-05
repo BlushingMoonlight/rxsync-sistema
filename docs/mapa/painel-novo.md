@@ -120,9 +120,9 @@ padrão de nomes da #265 (DEC-239).
 | Pausa pedida pela clínica | **Pausada** | Assistente pausada | — | Pausada (pelo painel) | — | 29 `assistente_pausar`, `pausa_painel_*` |
 | Parada por falta de pagamento | **Suspensa** | Assistente suspensa | — | Suspenso | "Assistente suspensa por falta de pagamento" | `status = 'Suspenso'` |
 | A clínica que paga por Pix combinado fora do Asaas (DEC-223) | **Pagamento por Pix combinado com a RXSync** (situação em Conta › Assinatura e WhatsApp › Plano e pagamento; sem cobranças nem "Pagar agora") | — | — | ficha › Cobrança ("Recebi em dinheiro") | não recebe "Pagamento em atraso" nem "Assistente suspensa" | `pagamento_fora_asaas`, 24 `pix_combinado`, `sql/108` |
-| O WhatsApp da clínica caiu depois do go-live (DEC-223) | **WhatsApp desconectado** (faixa: "WhatsApp desconectado: a assistente não está respondendo.", botão "Reconectar") | — | — | Avisos (Alertas): "WhatsApp DESCONECTADO" | "WhatsApp desconectado — (clínica)" | vigia do 23 (`estado_workflows`, marca `clinica`: só estado real, nunca queda geral), 24 `conta.whatsapp_desconectado` |
+| O WhatsApp da clínica caiu depois do go-live (DEC-223) | **WhatsApp desconectado** (faixa: "WhatsApp desconectado: a assistente não está respondendo.", botão "Reconectar"; quando o próprio WhatsApp desfez o aparelho, DEC-257: "WhatsApp desconectado pelo WhatsApp: precisa reconectar para a assistente voltar a responder.") | — | — | Avisos (Alertas): "WhatsApp DESCONECTADO" | "WhatsApp desconectado — (clínica)" | vigia do 23 (`estado_workflows`, marca `clinica`: só estado real, nunca queda geral), 24 `conta.whatsapp_desconectado` e `conta.whatsapp_precisa_ler` (DEC-257) |
 | O perfil | **Conta** | Conta | — | — | "Conta" e o nome da página | — |
-| O que espera a equipe em Hoje (pedido de pessoa, urgência, consultas novas, não pagas, documentos) | **Precisa de você** (título do bloco em Hoje) | — | — | assunto "Precisa de você" (era "Precisam de você" até a DEC-187) | notificação "Um paciente precisa de você" | `agenda_chamados`, `atendimento_chamados`, DEC-171 |
+| O que espera a equipe em Hoje (pedido de pessoa, urgência, consultas novas, não pagas, documentos, o que fazer no Reservio) | **Precisa de você** (título do bloco em Hoje) | — | — | assunto "Precisa de você" (era "Precisam de você" até a DEC-187) | notificação "Um paciente precisa de você" | `agenda_chamados`, `atendimento_chamados`, DEC-171 |
 | Marcar se o paciente veio | **Chegou / Faltou** (na consulta que já começou) | — | — | — | — | `agenda_comparecimento`, `sql/075` |
 | O serviço opcional de R$ 999 (era a taxa de implantação) | **Implantação completa** | taxa de implantação | "Quero a Implantação completa" (opcional) | ficha › Contato "Implantação completa"; ação "Cancelar a cobrança da implantação" | "Implantação completa — RXSync" | `implantacao_completa`, `implantacao_suporte_ate`, DEC-182 |
 | As dicas da primeira vez em cada tela | **Tour**; "Rever o tour" (Conta › Ajuda) | — | — | — | — | `painel_usuarios.tour`, `tour_ler`, `tour_marcar` (29), DEC-178 |
@@ -137,6 +137,9 @@ padrão de nomes da #265 (DEC-239).
 | Quem contrata o RXSync | **clínica** (em tudo o que a clínica lê) | — | clínica | **cliente** só na Central (área "Clientes") e no código | clínica | exceções: `cliente_id` ("o código da clínica"), `cadastro`, "assinante" (o 31); DEC-239 |
 | O aviso ao sistema da clínica (Enterprise) | **aviso de evento** | — | — | aviso de evento | — | as tabelas `avisos_*`; DEC-239 |
 | O resumo de cada consulta e o do dia | **resumo do paciente** e **resumo da agenda** (a legenda "Resumo da conversa" da Agenda passa a "Resumo do paciente" no Pacote D da #265) | — | — | — | — | as colunas `briefing*`; DEC-239 |
+| A janela do site onde o visitante deixa a dúvida para a Maria (a assistente virtual da RXSync, uma IA) | — | — | — (o botão do canto do site) | — | **chat da Maria** (nunca "Assistente" sozinho: "Assistente" é a IA da clínica) | `assets/chat-maria.js`, workflow 45; DEC-266 |
+| O que a RXSync grava quando alguém envia pelo chat da Maria | — | — | — | **pedido do chat** (em Leads, "Chat do site") | "Pedido do chat" | `chat_pedidos`, `CHAT-NNN`, `sql/125`; DEC-266 |
+| O Chatwoot do site, só até o passo 16 | — | — | — | — | **chat da equipe** ("Abrir o chat da equipe") | `?suporte=1`; DEC-266 |
 
 ## 3. Caminhos que o servidor cita
 
@@ -173,7 +176,7 @@ Os caminhos antigos que o servidor citava e o que ficou (PR da #219):
 | Agenda › Ajustes da agenda › Pagamento | 32, `sql/044` | Agenda › Ajustes da agenda › Receber dos pacientes (32 e `sql/079`) |
 | Agenda › Integração | 12 | Agenda › Ajustes da agenda › Integração e planilhas › Reservio (12) |
 | Central › Marketing (› Leads) e Central › Números de WhatsApp | `sql/031`, `032`, `058` | saíram com a prospecção (DEC-224) |
-| Central › Análise › Crescimento | 40, 41 | Central › Crescimento |
+| Central › Análise › Crescimento | 40, 41 | Central › Leads (desde o `sql/124`, DEC-264; antes, Central › Crescimento) |
 | Central › Ajustes | 50, `sql/062` | Central › Ajustes da Central (50 e `sql/079`) |
 | Central › Clientes › a clínica › Reenviar link de conexão | 22 | Central › Clientes › (a clínica), botão Ações, Reenviar o link de conexão |
 | Pacientes › ⋯ › Organizar › Importações | painel | Pacientes › ⋯ › Organizar › Importações |
@@ -216,7 +219,7 @@ Todos saem pelo Resend. A entrega 5 muda só o visual (P12, onda 6) e o texto, c
 | 25 | Seu teste terminou… | fim do teste | — |
 | 25 | Pagamento confirmado — sua assistente voltou ao ar / continua no ar | pagou o teste | — |
 | 25 | Sua assistente ainda não foi ao ar / Seu pedido na RXSync é encerrado em (data) | contratado parado (dias 23 e 30) | — |
-| 23 | WhatsApp desconectado — (clínica) | a vigia confirma a queda (2 checagens seguidas fora do ar, DEC-223); cita Conta › Assinatura e WhatsApp › WhatsApp da clínica e o botão de reconectar | **sim** ("Abrir o WhatsApp da clínica no painel") |
+| 23 | WhatsApp desconectado — (clínica) | a vigia confirma a queda (10 minutos fora do ar, DEC-223 e DEC-257; com o aparelho desfeito pelo WhatsApp, na hora, com o assunto "WhatsApp desconectado pelo WhatsApp: é preciso reconectar — (clínica)"); cita Conta › Assinatura e WhatsApp › WhatsApp da clínica e o botão de reconectar | **sim** ("Abrir o WhatsApp da clínica no painel") |
 | 31 | Pagamento em atraso — RXSync | 5 dias de atraso (nunca para quem paga por Pix combinado, DEC-223) | — |
 | 31 | Assistente suspensa por falta de pagamento — RXSync | 10 dias de atraso (nunca para quem paga por Pix combinado, DEC-223) | — |
 | 31 | Cancelamento concluído — RXSync | dia do `cancelar_em` | **sim** (15 dias para baixar e sair) |
@@ -280,7 +283,7 @@ passo acontece; ⚠ marca um buraco e diz como o rebranding cobre (ou por que fi
 
 **4. Jean: venda → cobrança** (a prospecção saiu em 01/12/2026, DEC-224)
 
-1. [Site] formulário → [Central] Avisos (Vendas) "veja na Central › Crescimento" (era o "Funil" da Central, S8) → [Central] Crescimento, Pedidos → o Jean chama pelo WhatsApp dele.
+1. [Site] formulário → o e-mail do lead ao Jean e [Central] Avisos (Vendas) "veja na Central › Leads" (era o "Funil" e, até o `sql/124`, o Crescimento) → [Central] Leads, o lead → o Jean chama pelo WhatsApp dele e toca em "Já respondi".
 2. Cliente novo: Clientes (filtro Implantação) → ficha, Caminho da clínica → Ações (reenviar onboarding, link de conexão, link
    do painel).
 3. Acompanhamento: Hoje → ficha (Acessos recentes, uso, WhatsApp). ⚠ A ficha usa rótulos diferentes do painel: a
@@ -346,18 +349,19 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 15 | Ver as consultas novas | Hoje › Precisa de você | item → Agenda, filtro Novos | — | `agenda_listar` | equipe | várias/dia |
 | 16 | Ver os documentos recebidos | Hoje › Precisa de você | item → Agenda › Documentos | — | `agenda_documentos` | equipe | semanal |
 | 17 | Ver as não pagas | Hoje › Precisa de você | item → Agenda, filtro Não pagas | — | `agenda_listar` (`nao_pagas`) | equipe | diária |
+| 17a | Ver o que fazer no Reservio (DEC-248) | Hoje › Precisa de você | item → Agenda, filtro Para fazer no Reservio | — | 12 `status` (`pendencias`) | equipe | semanal |
 | 18 | Ver resultados | Hoje (números do mês) | link → Resultados | — | `indicadores` | dono | semanal |
 | 19 | Trocar o período (7/30/90) | Resultados | escolha · no lugar | — | `indicadores` (`dias`) | dono | mensal |
 | 20 | Ler as avaliações | Resultados › Avaliações | lista | — | `agenda_avaliacoes` | dono | mensal |
 | 21 | Trocar a visão (Lista, Dia, Semana, Mês) | Agenda | botões lado a lado | — | — (no aparelho) | equipe | diária |
 | 22 | Anterior, Hoje, Próximo | Agenda | 3 botões | — | `agenda_listar` (`de`, `ate`) | equipe | várias/dia |
 | 23 | Filtrar por médico | Agenda (só no modo médicos) | lista → folha | — | — (filtra no aparelho) | equipe | diária |
-| 24 | Filtros Todos, Novos, Próximos, Passados, Cancelados, Não pagas | Agenda | filtros com contagem | — | `agenda_listar` | equipe | várias/dia |
-| 25 | Nova consulta | Agenda (fixo embaixo no celular) | botão principal → folha | 1 | `agenda_criar` | equipe | várias/dia |
+| 24 | Filtros Todos, Novos, Próximos, Passados, Cancelados, Não pagas e, com o Reservio, Para fazer no Reservio (DEC-248) | Agenda | filtros com contagem | — | `agenda_listar`; 12 `status` | equipe | várias/dia |
+| 25 | Nova consulta | Agenda (fixo embaixo no celular) | botão principal → folha | 1 | `agenda_criar` (o fim vai com os milissegundos do navegador; o 24 aceita desde 03/12/2026, antes recusava com `erro: dados`) | equipe | várias/dia |
 | 26 | Bloquear horário | Agenda › ⋯ Mais | botão → folha | 1 | `agenda_criar` (`servico = BLOQUEIO`) | equipe, dono | semanal |
 | 27 | Abrir uma consulta | Agenda | linha ou calendário → folha ou ao lado | — | (dados do `agenda_listar`) | equipe | várias/dia |
 | 28 | Editar ou remarcar | Consulta | formulário · no lugar | 1 | `agenda_editar` | equipe | diária |
-| 29 | Permitir encaixe | Consulta | caixa (depois do erro "conflito" ou "fora da grade") | — | `agenda_criar` / `agenda_editar` | equipe | semanal |
+| 29 | Permitir encaixe | Consulta | caixa (depois do erro "conflito" ou "fora da grade"; não aparece com o Reservio conectado, DEC-248) | — | `agenda_criar` / `agenda_editar` | equipe | semanal |
 | 30 | Escolher médico e tipo | Consulta | lista de escolha | — | (lista do `agenda_medicos_listar`) | equipe | várias/dia (modo médicos) |
 | 31 | Enviar o link ao criar | Nova consulta | caixa desmarcada | — | `agenda_criar` (`enviar_link`) | equipe | diária (com pagamento) |
 | 32 | Enviar link agora | Consulta | botão | 2 | `agenda_pagamento_enviar` | equipe | diária (com pagamento) |
@@ -396,13 +400,13 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 63 | Conectar o Asaas (chave + aceite) | idem › Asaas da clínica | formulário (molde F) | 1 com aceite | 32 `conectar` | só o dono | uma vez |
 | 64 | Desconectar o Asaas | idem | botão de perigo → janela | 2 | 32 `desconectar` | só o dono | rara |
 | 65 | Situação do Asaas | idem | leitura | — | 32 `situacao` | dono, equipe | rara |
-| 66 | Conectar o Reservio | Agenda › Ajustes da agenda › Integração e planilhas › Reservio | formulário (molde F): plataforma, token e ID do negócio (opcional) desde o começo; "token aceito, falta o negócio" em tom neutro (`token_ok`); fora o Reservio (iClinic, Doctoralia, Feegow, Clinicorp, Outro), sem token, leva a "Link de agendamento do seu sistema" (DEC-197); na clínica de teste, com a confirmação "esta conta é só de teste" (R-12); token recusado: "Conectar de novo" (R-08) | 1 | 12 `conectar` (`status` ao abrir) | dono | uma vez |
-| 67 | Serviços que a assistente oferece (marcar, "quando usar", convênio), profissional, horários de lá | idem | formulário | 1 | 12 `configurar`, `atualizar_opcoes` (DEC-173) | dono | rara |
-| 67a | Para fazer no Reservio: "Já fiz" | idem (no alto, com a contagem também no índice de Integração e planilhas) | lista com botão | 0 | 12 `pendencia_resolver` | dono, equipe | semanal |
-| 67b | Nova consulta e Remarcar com o Reservio: serviço do Reservio e "Ver horários livres no Reservio" | folha da consulta | escolha + lista de horários | 0 | 12 `horarios`; o 24 leva ao Reservio na hora | dono, equipe | diária |
-| 68 | Sincronizar agora / Atualizar a lista | idem | botões | — | 12 `sincronizar`, `atualizar_opcoes` | dono | rara |
+| 66 | Conectar o Reservio | Agenda › Ajustes da agenda › Integração e planilhas › Reservio | 2 passos (molde F adaptado, DEC-248): o token e o ID do negócio (opcional), com "Conectar", que testa o token; depois os serviços que a assistente oferece, com "Concluir" (os marcados antes continuam marcados); "token aceito, falta o negócio" em tom neutro (`token_ok`); os outros sistemas ficam na linha "Link de agendamento do seu sistema" (o campo "Plataforma" saiu); na clínica de teste, com a confirmação "esta conta é só de teste" (R-12); token recusado: a faixa com "Conectar de novo" (R-08) | 1 | 12 `conectar` e `configurar` (`status` ao abrir) | dono | uma vez |
+| 67 | Serviços que a assistente oferece (marcar, "quando usar", convênio), profissional, horários de lá | idem | página do molde E: cada campo salva ao sair, sem "Salvar" (DEC-248); com mais de 3 serviços marcados, os campos de cada um ficam recolhidos | 1 | 12 `configurar` (DEC-173) | dono | rara |
+| 67a | Para fazer no Reservio: "Já fiz" e "Desfazer" | Hoje › "Precisa de você" (a linha "N para fazer no Reservio") e o "Filtro" da Agenda; a página do Reservio e o índice de Integração e planilhas só contam (DEC-248) | lista com botão; mensagem rápida "Feito" com "Desfazer" | 1 | 12 `pendencia_resolver`, `pendencia_reabrir` | dono, equipe | semanal |
+| 67b | Nova consulta e Remarcar com o Reservio: "Serviço (do Reservio)", obrigatório, e os horários livres, que aparecem sozinhos com o serviço e o dia; sem hora à mão (DEC-248; com o token recusado, a folha de sempre). Na Remarcar, "Manter" o horário vem escolhido: corrige o nome, o telefone ou as observações sem ir ao Reservio; trocar o médico ou o tipo pede um horário livre | folha da consulta | escolha + lista de horários | 0 | 12 `horarios`; o 24 recusa sem o serviço (`reservio_servico`), menos na edição que mantém o início e o fim, e leva ao Reservio na hora | dono, equipe | diária |
+| 68 | Sincronizar agora (também atualiza a lista dos serviços) e Como funciona | Reservio › ⋯ Mais (DEC-248) | itens do ⋯ | — | 12 `sincronizar`, `atualizar_opcoes` | dono | rara |
 | 69 | Desconectar o Reservio | idem | botão de perigo → janela | 2 | 12 `desconectar` (encerra as pendências) | dono | rara |
-| 70 | Integração com o Reservio | idem (topo do cartão) | liga/desliga | 0 | `salvar` (`func_reservio`) | dono | uma vez |
+| 70 | Integração com o Reservio | idem (topo da página) | liga/desliga | 0 | `salvar` (`func_reservio`) | dono | uma vez |
 | 71 | Enviar link de agendamento + o link | idem › Link do seu sistema | liga/desliga + campo | 0 / salva ao sair | `salvar` (`link_agendamento_ativo`, `link_agendamento`) | dono | uma vez |
 | 72 | Importar agenda (4 passos) | idem › Importar agenda | molde F | "Importar N": 2 | `agenda_importar` | dono | uma vez |
 | 73 | Desfazer importação da agenda | idem › Importações | botão de perigo → janela | 2 | `agenda_importacoes`, `agenda_importacao_desfazer` | dono | rara |
@@ -799,7 +803,7 @@ para a entrada (estado "Sessão vencida"). O formato completo de cada resposta e
 | Perguntas antes de agendar | `agenda_preconsulta_listar`, `agenda_pergunta_salvar`, `agenda_pergunta_ativo` | as perguntas (texto, vale para, obrigatória, ordem, ativa) |
 | Feriados | `agenda_feriados_ver`, `agenda_feriados_salvar` | estado, cidade, facultativos, "Atendo" e "Não atender" (`assets/municipios/` para a lista) |
 | Receber dos pacientes | `salvar`; 32 `situacao`, `conectar`, `desconectar`; `agenda_medicos_listar` e `agenda_tipo_salvar` (os tipos) | os campos `func_pagamento_link`, `pagamento_link`, `pagamento_texto`, `pagamento_valor_padrao`, `pagamento_no_lembrete`; a situação do Asaas (a chave nunca volta) |
-| Integração e planilhas | 12 `status`, `conectar`, `configurar`, `atualizar_opcoes`, `sincronizar`, `desconectar`; `agenda_importar`, `agenda_importacoes`, `agenda_importacao_desfazer` | a situação do Reservio, os serviços e profissionais; o relatório da importação (o arquivo é lido no aparelho) |
+| Integração e planilhas | 12 `status`, `conectar`, `configurar`, `atualizar_opcoes`, `sincronizar`, `desconectar`, `pendencia_resolver`, `pendencia_reabrir` (também em Hoje e na Agenda, DEC-248); `agenda_importar`, `agenda_importacoes`, `agenda_importacao_desfazer` | a situação do Reservio, os serviços e profissionais; o relatório da importação (o arquivo é lido no aparelho) |
 | Pacientes e Paciente | `paciente_listar`, `paciente_ver`, `paciente_salvar`, `paciente_juntar`, `paciente_nao_contatar`, `paciente_excluir`, `paciente_duplicados`, `paciente_importar`, `paciente_importacoes`, `paciente_importacao_desfazer` | a lista paginada (50 por vez) e a ficha: `nome`, `telefone`, `email`, `data_nascimento`, `observacao`, código, consultas futuras e passadas, "não contatar", de onde veio |
 | Assistente (páginas) | `salvar` (campo a campo, ao sair) | `ok`, `mensagem` (o motivo quando recusa, por exemplo recurso do Gestão) |
 | Assistente › Perguntas frequentes (S2, `sql/076`) | 24 `faq_listar`; `faq_salvar` (`itens`: a lista inteira, cada uma com `id` quando já existe, `pergunta` e `resposta`) | `itens`, `antigas` (as sem o marcador, que só a RXSync muda), `limite` (20), `limite_pergunta` (200), `limite_resposta` (800); ao salvar, `ok` ou `mensagem` |
@@ -964,6 +968,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-171](../decisoes.md#dec-171) · "Atendendo só no teste" ao abrir o painel e "Precisam de você" em Hoje (pedido de pessoa e urgência), com prazo de 30 dias
 - [DEC-197](../decisoes.md#dec-197) · Pedidos da Dra. Regina: "Ajustes da agenda" no lugar de "Horários"; "Como a clínica recebe" com o link de cada tipo num lugar só; token e ID do negócio juntos ao conectar o Reservio; a lista de plataformas com o link de agendamento
 - [DEC-173](../decisoes.md#dec-173) · Reservio manda nos horários: serviços marcados, horários e reserva na hora, equipe pelo mesmo caminho, pendências
+- [DEC-248](../decisoes.md#dec-248) · As telas do Reservio no padrão do painel: "Ajustes da agenda" sem moldura; o que fazer no Reservio em Hoje e no "Filtro" da Agenda, com "Já fiz" e "Desfazer"; a Nova consulta só com os horários livres e o serviço do Reservio obrigatório; a página no molde E, com o raro no ⋯; o conectar em 2 passos
 - [DEC-187](../decisoes.md#dec-187) · Depois da auditoria de fluxo e design: "Precisa de você", o painel em 400 KB com a FAQ à parte, sem "Cobrar a Implantação completa", o 02 renomeado
 - [DEC-212](../decisoes.md#dec-212) · O fim do link do painel com token (`?t=`); os nomes novos das duas ações da Central
 - [DEC-213](../decisoes.md#dec-213) · O painel antigo sai por inteiro (a página de passagem, o aviso do `?t=` e as assinaturas antigas das funções)

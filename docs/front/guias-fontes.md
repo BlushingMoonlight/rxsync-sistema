@@ -1,7 +1,7 @@
-# Guias do site: fontes do lote 1
+# Guias do site: fontes dos lotes 1 e 2
 
-Pesquisa de fontes dos 6 primeiros guias da [lista de trabalho](guias.md) (DEC-172), feita em 28/10/2026 antes de
-escrever os textos. Os guias só usam o que está aqui. Uma fonte nova entra primeiro aqui, com as mesmas regras.
+Pesquisa de fontes dos 12 guias da [lista de trabalho](guias.md) (DEC-172): a do lote 1 (guias 1 a 6) feita em
+28/10/2026 e a do lote 2 (guias 7 a 12) em 05/12/2026, sempre antes de escrever os textos. Os guias só usam o que está aqui. Uma fonte nova entra primeiro aqui, com as mesmas regras.
 
 **Como foi feita:**
 - Ordem de força: (a) ciência (revisões sistemáticas e metanálises, depois estudos com amostra e método claros);
@@ -12,6 +12,9 @@ escrever os textos. Os guias só usam o que está aqui. Uma fonte nova entra pri
   é o que se cita. O site do Planalto também recusou (página de "Acesso negado"), e a LGPD foi lida no texto oficial
   da Câmara dos Deputados.
 - Página que não abriu fica em "Não conferidas", no fim, e não é usada.
+- No lote 2, o site do IBGE (agência de notícias e Educa) e o do Diário Oficial recusaram o acesso automático (403,
+  desafio de JavaScript, sem resposta). O número do Censo foi lido na notícia que o reproduz (F-45), e as resoluções da
+  ANPD, no site da própria ANPD (F-26, F-27).
 - Cada fonte tem um código (F-01, F-02...). As seções dos guias citam os códigos.
 
 **Regra para os textos (DEC-111):** todo número vai com a fonte no mesmo trecho, com o link, e com o limite quando ele
@@ -136,6 +139,29 @@ Questionnaire to Assess the Stress Perceived by the Doctor". Rev Bras Ginecol Ob
   stress perceived by the doctor was shown."
 - Limite: amostra pequena; o objetivo do estudo era validar um questionário, não medir o estresse dos médicos em geral.
 
+**F-12. Radford A e outros. "Robust Speech Recognition via Large-Scale Weak Supervision". arXiv, 06/12/2022 (ICML
+2023).**
+- Link: <https://arxiv.org/abs/2212.04356> (texto completo em <https://arxiv.org/html/2212.04356>).
+- O que diz: o artigo do Whisper, o modelo de transcrição de áudio que a RXSync usa; treinado com 680 mil horas de
+  áudio, em várias línguas, inclusive o português.
+- Citações: "When scaled to 680,000 hours of multilingual and multitask supervision, the resulting models generalize
+  well to standard benchmarks". Na seção de limites, os erros que restam incluem "not transcribing the first or last few
+  words of an audio segment, or complete hallucination where the model will output a transcript entirely unrelated to
+  the actual audio".
+- Limite: escrito pela empresa que fez o modelo (OpenAI); os testes são em bases públicas de áudio, não em áudio de
+  WhatsApp nem de clínica. Serve para dizer que a transcrição automática existe e funciona bem na maior parte, e que pode
+  errar; **sem número de acerto no guia** (as taxas do artigo são de bases de teste e não valem para o áudio do paciente).
+
+**F-13. Oikonomidi T e outros. "Predictive model-based interventions to reduce outpatient no-shows: a rapid systematic
+review". JAMIA, 2023.**
+- Link: <https://europepmc.org/article/MED/36508503> (DOI 10.1093/jamia/ocac242).
+- O que diz: revisão sistemática rápida de 7 ensaios randomizados e 1 não randomizado sobre ações dirigidas aos
+  pacientes com mais chance de faltar (lembrete, ligação, encaixe a mais na agenda).
+- Citações: "There was high certainty evidence that predictive model-based text message reminders reduced no-shows" e
+  "The effect of predictive model-based overbooking was uncertain."
+- Limite: só ações guiadas por um modelo de previsão de falta, fora do Brasil; não dá um número para o encaixe. Serve
+  para dizer que a prova de que marcar a mais na agenda ajuda é incerta, e que o lembrete tem prova forte.
+
 ### Textos oficiais
 
 **F-20. Parecer CFM nº 14/2017 (uso do WhatsApp entre médicos e pacientes).**
@@ -229,7 +255,55 @@ Questionnaire to Assess the Stress Perceived by the Doctor". Rev Bras Ginecol Ob
     dados pessoais".
 - Limite: a lei não fala de WhatsApp; o que ela pede é proporção e segurança. Nenhum guia do lote 1 é sobre LGPD (esse é
   o guia 9); os guias 1 e 4 só a citam para dizer que dado de saúde é sensível.
-- ANPD: nenhum guia da ANPD foi usado neste lote; o guia 9 (LGPD) vai precisar.
+- ANPD: nenhum guia da ANPD foi usado no lote 1; o lote 2 usa F-25 a F-27.
+- Trechos acrescentados no lote 2 (lidos de novo no texto da Câmara em 05/12/2026):
+  - Art. 5º, VI e VII: controlador é a quem "competem as decisões referentes ao tratamento"; operador é quem "realiza o
+    tratamento de dados pessoais em nome do controlador".
+  - Art. 9º: o titular tem direito a informação clara sobre a finalidade, a forma e a duração do tratamento e a
+    identificação do controlador.
+  - Art. 18: o titular pode pedir confirmação, acesso, correção e eliminação dos dados desnecessários.
+  - Art. 37: controlador e operador mantêm registro das operações de tratamento.
+  - Art. 39: "O operador deverá realizar o tratamento segundo as instruções fornecidas pelo controlador".
+  - Art. 48: o controlador comunica à autoridade e ao titular o incidente de segurança "que possa acarretar risco ou dano
+    relevante aos titulares".
+  - O art. 5º, VIII, com a redação da Lei nº 15.352/2026, já chama a ANPD de "Agência Nacional de Proteção de Dados"; as
+    resoluções de antes (F-26, F-27) dizem "Autoridade". Os guias escrevem só "ANPD".
+
+**F-25. ANPD. "Guia Orientativo sobre Segurança da Informação para Agentes de Tratamento de Pequeno Porte", versão 1.0,
+outubro de 2021.**
+- Link: <https://www.gov.br/anpd/pt-br/centrais-de-conteudo/materiais-educativos-e-publicacoes/anonimizado___guia_orientat-_seg_da_inf_p_atpp.pdf>
+  (lido no PDF em 05/12/2026; o arquivo traz também a nota técnica e a aprovação de 2021).
+- O que diz: medidas administrativas e técnicas sugeridas a pequenas empresas, sem força de regra.
+- Trechos:
+  - Item 42: não permitir "o compartilhamento de contas ou de senhas entre funcionários, visto que isso é um vetor
+    crítico de vulnerabilidade".
+  - Item 44: usar, de preferência, a autenticação de dois fatores para acessar sistemas com dados pessoais.
+  - Item 53: celulares e laptops com o mesmo controle de acesso dos outros equipamentos; se não der, não usar para fins
+    da empresa.
+  - Item 54: separar os aparelhos de uso pessoal dos de uso da empresa e poder apagar os dados a distância em caso de
+    perda ou roubo.
+  - Itens 39 a 41: controle de acesso (quem entra, o que pode fazer, registro do que fez).
+- Limite: guia de boas práticas, não obriga; de 2021; não fala de WhatsApp pelo nome (fala de celular, senha e conta).
+
+**F-26. Resolução CD/ANPD nº 2, de 27/01/2022 (agentes de tratamento de pequeno porte).**
+- Link: <https://www.gov.br/anpd/pt-br/acesso-a-informacao/institucional/atos-normativos/regulamentacoes_anpd/resolucao-cd-anpd-no-2-de-27-de-janeiro-de-2022>
+  (texto compilado no site da ANPD, alterado pela Resolução nº 15/2024; lido em 05/12/2026).
+- Trechos:
+  - Art. 3º, I, e art. 4º: o tratamento de alto risco tira o regime simplificado; um dos critérios específicos de alto
+    risco é a "utilização de dados pessoais sensíveis" (art. 4º, II, "d"), que precisa vir junto de um critério geral
+    (larga escala ou afetar significativamente direitos).
+  - Art. 14: prazo em dobro para o pequeno agente, entre outros, nos pedidos dos titulares e na comunicação de incidente.
+- Limite: dizer se um consultório é ou não de alto risco depende do caso (larga escala, etc.); o guia não decide isso,
+  só avisa que dado de saúde é um dos critérios.
+
+**F-27. ANPD. "ANPD aprova o Regulamento de Comunicação de Incidente de Segurança". 26/04/2024.**
+- Link: <https://www.gov.br/anpd/pt-br/assuntos/noticias/anpd-aprova-o-regulamento-de-comunicacao-de-incidente-de-seguranca>
+  (notícia oficial da ANPD sobre a Resolução CD/ANPD nº 15/2024).
+- Citações: o controlador deve comunicar a ANPD e o titular sobre incidentes "que possam ocasionar risco ou dano
+  relevante", ligado, entre outros, ao "envolvimento de dados pessoais sensíveis"; e manter "o registro dos incidentes
+  de segurança com dados pessoais por ao menos cinco anos".
+- Limite: o prazo em dias está no texto da resolução, que não abriu (o Diário Oficial não respondeu); **o guia não dá o
+  prazo em dias**, só manda ver a página de comunicação de incidente da ANPD.
 
 ### Pesquisas brasileiras
 
@@ -305,6 +379,14 @@ appointments". 04/01/2016.**
   categoria b como relato oficial de um ensaio, mas o artigo científico não foi aberto). No consultório particular, a
   ideia que se aproveita é a de **dizer a consequência concreta** ("a vaga fica parada"), não copiar a frase.
 
+**F-45. Correio Braziliense. "Alfabetizados no país são 93%, mostra Censo". Maio de 2024.**
+- Link: <https://www.correiobraziliense.com.br/brasil/2024/05/6859829-alfabetizados-no-pais-sao-93-mostra-censo.html>
+- O que diz: reproduz o "Alfabetização: Resultados do Universo", do Censo 2022 do IBGE.
+- Números citáveis: "há 11,4 milhões de pessoas com 15 anos ou mais que não sabem ler ou escrever um bilhete simples — o
+  equivalente a 7% da população"; "20,3% das pessoas com 65 anos ou mais eram analfabetas".
+- Limite: notícia (o site do IBGE recusou o acesso automático); o número é do IBGE, e o guia diz isso. É contexto de por
+  que o áudio existe, nunca dado de paciente de clínica.
+
 ### Não conferidas (não usar)
 - Revisão integrativa sobre absenteísmo da Revista da Escola de Enfermagem da USP (SciELO): o site pediu um desafio de
   JavaScript e devolveu 403.
@@ -314,6 +396,11 @@ appointments". 04/01/2016.**
   (Research Square, 2024): abriu, mas é pré-publicação sem revisão e só com estudos observacionais; fica fora.
 - Blogs de fornecedores ("o paciente que não recebe resposta em 10 minutos procura outra clínica", "faltas caem até
   30%", "reduz de 5,9% para 1,8%"): sem estudo por trás na página; não usar nem como contexto.
+- Lote 2: a notícia do IBGE sobre o Censo 2022 (agência de notícias e Educa IBGE, 403 e desafio de JavaScript); a
+  Resolução CD/ANPD nº 15/2024 no Diário Oficial (sem resposta) e na LegisWeb (texto só para assinantes); a matéria da
+  Agência Brasil sobre o Censo (404).
+- Lote 2: preços de secretária remota e de "secretária virtual" em sites de quem vende o serviço: sem método; o guia 7
+  não dá preço de nenhum dos dois.
 
 ## Guia 1. O paciente que chama no WhatsApp e não é respondido
 
@@ -560,5 +647,201 @@ Mensagens automáticas (3.47); a saudação e a resposta fora do horário em Jei
 em Urgência e equipe (3.46); as perguntas frequentes da assistente em O que ela sabe › Perguntas frequentes (3.63, até
 20). A RXSync não tem uma biblioteca de "respostas prontas" para a equipe clicar: o guia não pode dizer que tem.
 
+## Guia 7. Secretária virtual: IA ou pessoa remota?
+
+Endereço: `/guias/secretaria-virtual/` (o planejado era `secretaria-virtual-ia-ou-remota`, que passaria de 25 letras e
+apareceria cortado na origem do clique) · pesquisa-alvo: "secretária virtual para consultório" · tema: atendimento.
+
+**Perguntas que o guia responde** (do Google: "secretária virtual" é usado para as duas coisas, a pessoa que atende de
+longe e o atendimento automático):
+1. O que é uma secretária virtual: pessoa remota ou IA?
+2. O que cada uma faz e o que não faz (horário, volume, conversa difícil, urgência)?
+3. O que muda no sigilo e na LGPD em cada caso?
+4. O que a IA não pode fazer pelo CFM?
+5. Dá para usar as duas juntas?
+6. Como decidir?
+
+**Fontes:** F-21 (o que a IA precisa: avisar, sem diagnóstico, baixo risco no agendamento), F-23 art. 73 e 85 (sigilo;
+quem vê o prontuário), F-24 art. 5º VI e VII, art. 39 (controlador e operador: quem trata dado em nome da clínica segue
+as instruções dela), F-09 (demora e facilidade de falar com a clínica), F-20 (WhatsApp permitido, com sigilo).
+
+**Pode afirmar:**
+- As duas tratam dado de paciente em nome da clínica, e a clínica dá as instruções (F-24, art. 39).
+- O médico não pode deixar quem não tem dever de sigilo mexer no prontuário (F-23, art. 85); o contrato com a pessoa
+  remota ou com a empresa de IA precisa tratar disso.
+- A IA precisa se apresentar, não comunica diagnóstico e, no agendamento, é exemplo de baixo risco (F-21).
+- A demora para responder piorou a nota de facilidade de falar com a clínica num estudo dos EUA (F-09, com o limite).
+
+**Não pode afirmar:**
+- Preço de qualquer uma das duas, nem "custa X% menos".
+- Que a IA substitui a secretária (linguagem do CFM no site) ou que a pessoa remota é sempre mais segura.
+- Número de mensagens que cada uma dá conta.
+
+**O que a RXSync faz:** é a opção de IA: a assistente se apresenta como assistente virtual na primeira mensagem (4.36),
+passa a conversa para a equipe no pedido de pessoa e na urgência (4.18, o transbordo que os Termos dizem que não se
+desliga), fica quieta quando a equipe responde (4.06) e pode ser pausada (3.53). A clínica é a controladora e a RXSync,
+a operadora (Termos). **A RXSync não oferece pessoa remota**: o guia não pode dizer que oferece.
+
+## Guia 8. Pacientes que mandam áudio
+
+Endereço: `/guias/paciente-manda-audio/` · pesquisa-alvo: "paciente manda áudio no WhatsApp da clínica" · tema:
+atendimento.
+
+**Perguntas que o guia responde:**
+1. Por que tanto paciente manda áudio?
+2. O que a recepção faz com o áudio (ouvir, responder por escrito, confirmar o que entendeu)?
+3. Pode pedir para o paciente escrever?
+4. E o áudio com assunto de saúde?
+5. A transcrição automática ajuda? Ela erra?
+
+**Fontes:** F-30 (o áudio é usado por 80% dos usuários de WhatsApp; texto, 57%), F-45 (7% das pessoas de 15 anos ou
+mais não sabem ler e escrever um bilhete simples; 20,3% dos de 65 anos ou mais, Censo 2022 do IBGE, pela notícia), F-12
+(transcrição automática: funciona e pode errar), F-20 (o que for relevante vai ao prontuário; orientação vai ao
+consultório), F-24 art. 5º II e art. 6º III (dado de saúde é sensível; só o necessário).
+
+**Pode afirmar:**
+- O áudio é a função do WhatsApp que mais gente usa na pesquisa da Opinion Box (F-30, com o limite).
+- Há brasileiros que não leem nem escrevem (F-45, com a fonte do IBGE); pedir que todo mundo escreva deixa gente de fora.
+- A transcrição automática pode cortar palavras ou escrever algo que não foi dito (F-12); por isso, a clínica confirma
+  por escrito o que entendeu (dia, hora, nome).
+
+**Não pode afirmar:**
+- Taxa de acerto da transcrição em português ou em áudio de WhatsApp.
+- Que o paciente que manda áudio é mais velho ou tem menos estudo (F-45 é da população, não de paciente).
+- Nada sobre o conteúdo clínico do áudio (sintoma, remédio); o guia só diz que isso vai para o médico.
+
+**O que a RXSync faz:** a assistente transcreve o áudio do paciente (Whisper, no workflow 10) e responde por escrito, em
+todos os planos (4.03; Termos: "Transcrição automática de áudios recebidos dos pacientes"). Fotos e PDFs ficam no
+Gestão (4.04). A assistente não responde nada clínico e passa para a equipe na urgência (4.18; Termos).
+
+## Guia 9. LGPD e dados de pacientes no WhatsApp da recepção
+
+Endereço: `/guias/lgpd-whatsapp-recepcao/` · pesquisa-alvo: "LGPD WhatsApp clínica dados de pacientes" · tema: regras.
+
+**Perguntas que o guia responde:**
+1. A clínica pode usar o WhatsApp com pacientes pela LGPD?
+2. Precisa de consentimento para falar com o paciente?
+3. O que pedir e o que não pedir pelo WhatsApp?
+4. Celular da recepção: conta, senha, aparelho pessoal, perda.
+5. Quem mais vê as conversas (fornecedores) e o que o contrato precisa ter?
+6. O paciente pede para apagar ou ver os dados: e agora?
+7. E se vazar?
+
+**Fontes:** F-24 (art. 5º II, VI e VII; art. 6º III e VII; art. 9º; art. 11 II "f"; art. 18; art. 37; art. 39; art. 46;
+art. 48), F-25 (segurança para pequeno porte: conta e senha não se dividem, dois fatores, aparelho da empresa, apagar a
+distância), F-26 (dado sensível é critério de alto risco; prazo em dobro para o pequeno agente), F-27 (incidente com
+dado sensível se comunica; registro por cinco anos), F-20 (WhatsApp permitido, com sigilo), F-23 art. 73 (sigilo).
+
+**Pode afirmar:**
+- Dado de saúde é sensível, e a lei permite tratá-lo sem consentimento quando indispensável para a tutela da saúde, em
+  procedimento de profissionais ou serviços de saúde (F-24, art. 11, II, "f"); o resto (como lembrete de rotina) precisa
+  de outra base, e o guia manda confirmar com quem cuida da LGPD da clínica.
+- Pedir só o necessário (F-24, art. 6º, III).
+- A ANPD sugere não dividir conta e senha, usar dois fatores e separar o aparelho da empresa do pessoal (F-25).
+- O fornecedor que trata os dados em nome da clínica é operador e segue as instruções dela (F-24, art. 39).
+- Incidente que possa trazer risco ou dano relevante é comunicado à ANPD e ao paciente (F-24, art. 48; F-27).
+
+**Não pode afirmar:**
+- O prazo do incidente em dias (o texto da resolução não abriu).
+- Que a clínica "está de acordo com a LGPD" por usar uma ferramenta; nem que é ou não de alto risco (depende, F-26).
+- Que o consentimento é sempre necessário, ou nunca.
+- Nada sobre WhatsApp oficial ou não oficial.
+
+**O que a RXSync faz:** a clínica é a controladora e a RXSync, a operadora, com os suboperadores listados no Anexo II dos
+Termos; a assistente se apresenta e indica a política de privacidade da clínica, quando ela informa (4.36); quem entra no
+painel tem a própria conta (o dono e até 3 pessoas da equipe, cada uma com o seu convite, 3.06); a clínica baixa agenda e pacientes em planilha (3.08) e, no fim
+do contrato, recebe as conversas, a agenda e os pacientes por e-mail (2.17); o SAIR para os envios de relacionamento
+(4.17). Prazo de guarda das conversas da clínica: **não citar** no guia (está nos Termos; a tabela da Política com "6
+meses" é das conversas com a assistente da própria RXSync).
+
+## Guia 10. Calculadora de faltas
+
+Endereço: `/guias/calculadora-faltas/` · pesquisa-alvo: "calcular prejuízo de faltas no consultório" · tema: agenda.
+
+**Perguntas que o guia responde:**
+1. Como contar a taxa de falta da agenda?
+2. Quanto a clínica deixa de receber com as faltas?
+3. E as mensagens sem resposta: como contar?
+4. O que entra e o que não entra na conta (vaga reaproveitada, retorno sem cobrança, convênio)?
+5. Depois da conta: o que fazer?
+
+**Fontes:** a conta usa os números da própria agenda da clínica (o guia não dá uma taxa "do consultório brasileiro"); o
+exemplo da tabela é inventado e diz isso. Para o que fazer depois: F-01 e F-02 (lembrete reduz falta), F-06 (lista de
+espera preenche parte das vagas), F-32 (16% dos profissionais citam a falta como desafio; não é taxa).
+
+**Pode afirmar:**
+- A fórmula (faltas ÷ consultas marcadas; faltas × valor médio) é aritmética, não estudo.
+- Lembrete reduz faltas (F-01, F-02); lista de espera reaproveita parte das vagas (F-06), com os limites.
+
+**Não pode afirmar:**
+- Taxa média de falta de consultório no Brasil.
+- "Quanto a clínica vai ganhar" com qualquer ferramenta.
+- Exemplo que pareça dado real.
+
+**O que a RXSync faz:** lembrete e confirmação (4.13 e a mensagem automática), lista de espera no Gestão (4.14, 4.26).
+A equipe marca "Chegou" ou "Faltou" na consulta, e o painel mostra a taxa de faltas em Resultados (3.17b): é de
+onde sai o primeiro número da conta. O guia não promete um número de resultado.
+
+## Guia 11. Lista de espera e encaixe
+
+Endereço: `/guias/lista-de-espera-e-encaixe/` · pesquisa-alvo: "lista de espera de consultas e encaixe" · tema: agenda.
+
+**Perguntas que o guia responde:**
+1. Lista de espera e encaixe são a mesma coisa?
+2. Como montar a lista (quem entra, que dados, ordem)?
+3. Quando uma vaga abre, como oferecer sem bagunça (uma pessoa por vez, prazo para responder)?
+4. Encaixe: quando faz sentido e o risco (atraso, consulta corrida)?
+5. Marcar a mais contando com a falta funciona?
+
+**Fontes:** F-06 (lista automática: 38,8% das vagas oferecidas preenchidas nos sistemas de melhor resultado; falta de
+3,1% contra 6,6%), F-13 (o efeito de marcar a mais na agenda é incerto), F-08 (marcar perto da data reduziu a falta em 10
+de 16 estudos), F-24 art. 6º III (só o necessário na lista).
+
+**Pode afirmar:**
+- A lista automática preencheu parte das vagas e quem entrou por ela faltou menos, nos EUA (F-06, com o limite).
+- A prova de que marcar a mais (overbooking) reduz o problema é incerta (F-13).
+- Marcar perto da data ajudou na maioria dos estudos de acesso aberto (F-08).
+
+**Não pode afirmar:**
+- Que a lista "zera as vagas vazias" ou um número para o consultório brasileiro.
+- Regra de encaixe por tipo de consulta (é decisão do médico).
+
+**O que a RXSync faz:** no Gestão, a assistente põe o paciente na lista de espera, que a equipe vê na Agenda, na visão
+Lista de espera (3.30, 4.14), e, quando uma vaga abre, oferece a uma pessoa da lista por vez, com 1 hora para responder
+(4.26). **A RXSync não faz encaixe** (não marca duas consultas no mesmo horário): o guia não pode dizer que faz.
+
+## Guia 12. Como escolher um sistema de atendimento pelo WhatsApp
+
+Endereço: `/guias/escolher-sistema-whatsapp/` (o planejado era `escolher-sistema-atendimento-whatsapp`, que apareceria
+cortado na origem do clique) · pesquisa-alvo: "sistema de atendimento pelo WhatsApp para clínica" · tema: atendimento.
+
+**Perguntas que o guia responde** (uma lista de conferência):
+1. Ele se apresenta como atendimento automático?
+2. Passa para uma pessoa quando o paciente pede ou na urgência? Dá para desligar isso?
+3. Fica longe de diagnóstico e tratamento?
+4. Marca na agenda que a clínica já usa?
+5. Quem é o controlador e quem é o operador; onde ficam os dados; quem são os suboperadores?
+6. Dá para levar os dados embora e apagar?
+7. Cada pessoa da equipe tem a própria conta?
+8. Dá para testar antes de pagar?
+
+**Fontes:** F-21 (avisar, sem diagnóstico, respeitar a recusa, avaliar o risco), F-24 (art. 5º VI e VII, art. 18, art.
+39, art. 46), F-25 (conta própria, dois fatores), F-20 (sigilo), F-09 (resposta e facilidade de contato), F-07 (marcar
+sozinho é vantagem em relação ao telefone).
+
+**Pode afirmar:** cada item da lista com a regra de trás (F-21, F-24, F-25).
+
+**Não pode afirmar:**
+- Comparação com concorrentes por nome, ranking ou "o mais completo".
+- Nada sobre API oficial, não oficial, coexistência ou risco de bloqueio (assunto a evitar).
+
+**O que a RXSync faz:** se apresenta (4.36); transbordo no pedido de pessoa e na urgência, que não se desliga (4.18,
+Termos); sem diagnóstico (Termos); agenda própria e sincronização com o Reservio (4.32); controladora e operadora com os
+suboperadores no Anexo II (Termos); "Baixar meus dados" (3.08) e as conversas no fim do contrato (2.17); o dono e até
+3 pessoas da equipe com contas próprias (3.06); teste grátis de 7 dias (a chamada do site).
+
 ## Histórico
 - 28/10/2026: dossiê do lote 1 (guias 1 a 6), antes dos textos.
+- 05/12/2026: dossiê do lote 2 (guias 7 a 12), antes dos textos: F-12, F-13, F-25 a F-27 e F-45 novas; F-24 com os
+  artigos de controlador, operador, direitos do titular e incidente. Os endereços dos guias 7 e 12 ficaram mais curtos,
+  para a origem do clique caber inteira.

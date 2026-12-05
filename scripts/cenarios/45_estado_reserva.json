@@ -1,0 +1,18 @@
+{
+  "_sobre": "Workflow 45 (DEC-266): ao abrir a janela, com o chat.iniciado fora da maria_eventos (como o sql/125 nasce), o estado é a reserva: {maria: false}.",
+  "inicio": "Webhook (chat da Maria)",
+  "itens": [
+    {
+      "body": {
+        "acao": "estado"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "_espera": [
+    "É o estado? [saída 0] → Ler estado → Responder estado",
+    "Resposta: {\"maria\":false}"
+  ]
+}

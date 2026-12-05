@@ -1,11 +1,9 @@
 {
-  "_sobre": "Workflow 23 (DEC-252): a queda confirmada com o estado close (o WhatsApp desfez o aparelho). Esperado: o alerta ao Jean com o motivo guardado pela Evolution (401) e nenhum \"Restart\" (sem sessão, religar não adianta; só a leitura do código). (antes: psql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_conexao', 'pag-ess', jsonb_build_object('falhas', 1, 'avisado', false, 'desde', '28/11/2026, 10:00:00'))\")",
+  "_sobre": "Workflow 23 (DEC-252): a queda confirmada com o estado close (o WhatsApp desfez o aparelho). O 401 é desta queda (a data no futuro, para ficar depois do começo dela em qualquer dia em que o cenário rode; o 401 de uma queda antiga está no 23_vigia_401_estado_antigo). Esperado: o alerta ao Jean com o motivo guardado pela Evolution (401) e nenhum \"Restart\" (sem sessão, religar não adianta; só a leitura do código). (antes: psql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_conexao', 'pag-ess', jsonb_build_object('falhas', 1, 'avisado', false, 'desde', '28/11/2026, 10:00:00'))\")",
   "inicio": "Mudou a conexão?",
   "itens": [
     {
-      "instance": {
-        "state": "close"
-      }
+      "data": "[{\"name\": \"pag-ess\", \"connectionStatus\": \"close\", \"disconnectionReasonCode\": 401, \"disconnectionAt\": \"2099-11-28T13:00:00.000Z\"}]"
     }
   ],
   "fixos": {
@@ -24,6 +22,13 @@
           "desde": "28/11/2026, 10:00:00"
         }
       }
+    ],
+    "Estado (vigia)": [
+      {
+        "instance": {
+          "state": "close"
+        }
+      }
     ]
   },
   "mostrar_corpo_http": true,
@@ -31,7 +36,8 @@
     "Notificar (conexão)",
     "Ler motivo da queda",
     "instance/fetchInstances?instanceName=pag-ess",
-    "Última desconexão guardada pela Evolution: 401 (o WhatsApp desfez o aparelho conectado"
+    "Última desconexão guardada pela Evolution: 401 (o WhatsApp desfez o aparelho conectado",
+    "DESCONECTADO PELO WHATSAPP: precisa reconectar"
   ],
   "_nao_espera": [
     "instance/restart",
@@ -43,7 +49,7 @@
         "name": "pag-ess",
         "connectionStatus": "close",
         "disconnectionReasonCode": 401,
-        "disconnectionAt": "2026-11-28T13:00:00.000Z"
+        "disconnectionAt": "2099-11-28T13:00:00.000Z"
       }
     ]
   }

@@ -1,0 +1,56 @@
+{
+  "_sobre": "Workflow 23 (DEC-257, o revisor): o estado gravado antes da DEC-257 (sem aberto_em nem inicio), a clínica em close, e um 401 de uma queda antiga, que a Evolution não apaga ao reconectar. Esperado: sem a marca precisa_ler (o 401 é de antes do começo desta queda, com 10 minutos de folga), sem o e-mail \"é preciso reconectar\"; a queda segue a contagem comum. (antes: psql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_conexao', 'pag-ess', jsonb_build_object('falhas', 1, 'avisado', false, 'desde', '28/11/2026, 10:00:00'))\")",
+  "inicio": "Mudou a conexão?",
+  "itens": [
+    {
+      "data": "[{\"name\": \"pag-ess\", \"connectionStatus\": \"close\", \"disconnectionReasonCode\": 401, \"disconnectionAt\": \"2026-11-28T13:00:00.000Z\"}]"
+    }
+  ],
+  "fixos": {
+    "Quem vigiar": [
+      {
+        "cliente_id": "pag-ess",
+        "nome": "Clínica Pagamento Essencial",
+        "instancia": "pag-ess",
+        "numero": "5548999990000",
+        "email": "ess@clinica.test",
+        "alerta": "",
+        "representante": "Dra. Ana",
+        "_conexao": {
+          "falhas": 1,
+          "avisado": false,
+          "desde": "28/11/2026, 10:00:00"
+        }
+      }
+    ],
+    "Estado (vigia)": [
+      {
+        "instance": {
+          "state": "close"
+        }
+      }
+    ]
+  },
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Banco depois:",
+    "\"falhas\":2",
+    "WhatsApp DESCONECTADO"
+  ],
+  "_nao_espera": [
+    "\"precisa_ler\":true",
+    "DESCONECTADO PELO WHATSAPP",
+    "é preciso reconectar"
+  ],
+  "simular": {
+    "Ler motivo da queda": [
+      {
+        "name": "pag-ess",
+        "connectionStatus": "close",
+        "disconnectionReasonCode": 401,
+        "disconnectionAt": "2026-11-28T13:00:00.000Z"
+      }
+    ]
+  },
+  "_depois_sql": "SELECT valor FROM estado_workflows WHERE workflow = '23_conexao' AND chave = 'pag-ess'"
+}

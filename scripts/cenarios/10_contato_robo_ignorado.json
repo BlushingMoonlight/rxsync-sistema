@@ -1,0 +1,51 @@
+{
+  "_sobre": "Workflow 10 (DEC-257): mensagem do contato-robô da Evolution no Chatwoot (o 123456, que a Evolution usa para os avisos de conexão), assinada certo. Esperado: para em \"Mensagem nova do paciente?\" (saída 1): a assistente nunca responde a ele (uma resposta com \"iniciar\" ou \"desconectar\" seria lida pela Evolution como comando). (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('chatwoot_webhook_segredo', 'segredo-de-teste')\" -c \"UPDATE config_segredos SET valor = 'recusar' WHERE nome = 'chatwoot_webhook_modo'\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "event": "message_created",
+        "message_type": "incoming",
+        "id": 9001,
+        "content": "Conexão desfeita",
+        "account": {
+          "id": 1
+        },
+        "inbox": {
+          "id": 77
+        },
+        "conversation": {
+          "id": 5001,
+          "meta": {
+            "assignee": null,
+            "sender": {
+              "phone_number": "+123456",
+              "identifier": "",
+              "name": "EvolutionAPI"
+            }
+          }
+        },
+        "sender": {
+          "phone_number": "+123456",
+          "identifier": "",
+          "name": "EvolutionAPI"
+        },
+        "attachments": []
+      },
+      "headers": {
+        "content-type": "application/json"
+      },
+      "_corpo_cru": "{\"event\":\"message_created\",\"message_type\":\"incoming\",\"id\":9001,\"content\":\"Conex\\u00e3o desfeita\",\"account\":{\"id\":1},\"inbox\":{\"id\":77},\"conversation\":{\"id\":5001,\"meta\":{\"assignee\":null,\"sender\":{\"phone_number\":\"+123456\",\"identifier\":\"\",\"name\":\"EvolutionAPI\"}}},\"sender\":{\"phone_number\":\"+123456\",\"identifier\":\"\",\"name\":\"EvolutionAPI\"},\"attachments\":[]}",
+      "_assinar": "segredo-de-teste"
+    }
+  ],
+  "ate": "Mensagem nova do paciente?",
+  "_espera": [
+    "Seguir? [saída 0]",
+    "Mensagem nova do paciente? [saída 1]"
+  ],
+  "_nao_espera": [
+    "Mensagem nova do paciente? [saída 0]",
+    "Notificar (assinatura do Chatwoot)"
+  ]
+}

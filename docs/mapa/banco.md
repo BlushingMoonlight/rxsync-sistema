@@ -195,7 +195,7 @@ erDiagram
 | `nichos` | `cadastro` | Roteiro e termos padrão por tipo de negócio, lidos pela IA (workflow 10) pelo `tipo_negocio` da clínica. |
 | `cadastro` | `uso_mensagens` | Uma linha por clínica por dia: mensagens recebidas, enviadas e perguntas ao assistente do dono (`dono`). |
 | `cadastro` | `documentos_recebidos` | Fotos e PDFs que a IA leu (só dados administrativos), com conversa e telefone. |
-| — | `config_segredos` | Segredos guardados só no banco: `deploy_token` (publicação; fica como está, DEC-161), `chave_integracao` (criptografa o token do Reservio e a chave do Asaas da clínica; fica no banco, decisão do Jean de 26/10/2026, DEC-161), `chatwoot_token` (criar o WhatsApp no go-live), `chatwoot_webhook_segredo` (confere a assinatura do webhook do Chatwoot no banco, sem sair dele; colado pelo Jean, DEC-119) e `chatwoot_webhook_modo` (`observar` ou `recusar`, `sql/052`). |
+| — | `config_segredos` | Segredos guardados só no banco: `deploy_token` (publicação; fica como está, DEC-161), `chave_integracao` (criptografa o token do Reservio e a chave do Asaas da clínica; fica no banco, decisão do Jean de 26/10/2026, DEC-161), `chatwoot_token` (criar o WhatsApp no go-live), `chatwoot_webhook_segredo` (confere a assinatura do webhook do Chatwoot no banco, sem sair dele; colado pelo Jean, DEC-119) e `chatwoot_webhook_modo` (`observar` ou `recusar`, `sql/052`); `maria_url` e `maria_eventos_chave` (o aviso à Maria pelo 44, colados pelo Jean quando ligar, `sql/122`, DEC-260). |
 | — | `deploy_sql` | Quais arquivos de `sql/` já rodaram e o hash de cada um. |
 | — | `conferencias_sql` | Contagens antes e depois de SQL que mexem em dados (hoje `023` e `026`), sem dado de paciente. |
 | — | `mini_teste` | Cada teste da assistente feito na página inicial do site. Desde o `sql/059`, `chamadas_ia` conta as chamadas à OpenAI (até 8 por teste, W-01). |
@@ -227,6 +227,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | Só a equipe RXSync | `dono_limite_dia` (vazio = 60), `franquia_mensagens` (vazio = 5.000), `limitar_franquia`, `limite_info_extra` (vazio = pelo plano), `envio_limite_dia` (vazio = 50/200; `sql/029`), `interna` (`SIM` = clínica de teste interna, `sql/005`) | Central (04) ou SQL num PR ou o terminal do Postgres |
 | Cobrança | `asaas_cliente_id`, `asaas_assinatura_id`, `asaas_taxa_id`, `asaas_link`, `asaas_valor`, `asaas_cobranca_em`, `asaas_taxa_em`, `asaas_ultimo_pagamento`, `inadimplencia_aviso`, `suspenso_em`, `suspensao_motivo` (`equipe`, `inadimplencia` ou vazio = inadimplência; `sql/029`), `cancelar_em`, `asaas_cancelar_falta` (o Asaas não confirmou o cancelamento; o 31 tenta de novo todo dia e só apaga os dados depois, `sql/053`, DEC-120) | 30, 31; 24 (`cancelar_em` e troca de valor); 25; Central (04) |
 | Teste e exclusão | `trial_aviso`, `parado_aviso`, `expurgo_em`, `expurgo_aviso` | 25, 31 |
+| Contato pelo WhatsApp e origem (`sql/121`, DEC-259) | `aceite_whatsapp` (`SIM`/`NAO`), `aceite_whatsapp_em`, `aceite_whatsapp_texto` (a caixa desmarcada do site); `utm_source`, `utm_medium`, `utm_campaign` (a campanha que trouxe a pessoa) | 20 (site) |
 
 ## 8. Todas as tabelas
 
@@ -252,7 +253,7 @@ exportar os dados.
 | `painel_sessoes` | Sessões do painel (só o SHA-256), 8 horas, 2 sem uso, e como entraram | 042 | 29; Central (`link_painel_novo` encerra) | 12, 13, 23, 24, 32 (`rx_painel_token`) | 30 dias depois do fim (03 e 29) |
 | `painel_aparelhos` | "Lembrar este aparelho": SHA-256 da lembrança atual e da anterior (folga de 24 horas), tipo de aparelho, prazos e último IP | 042 | 29; Central (`link_painel_novo` desativa) | 29 | 30 dias depois de vencer ou ser desativado (03 e 29) |
 | `precos` | Os preços oficiais (#79): mensal, anual em 12x e à vista de cada plano e a taxa de implantação | 046 | SQL novo (mudança de preço) | 20, 24, Central e 52 (pelas funções) | — |
-| `estado_workflows` | O que o 13 (resumo do dia já enviado) e o 23 (estado da conexão de cada clínica; desde a DEC-223, a marca `clinica`, que o 24 lê para o painel mostrar a faixa "WhatsApp desconectado" precisam lembrar entre uma rodada e outra (#84); o 00, o aviso do dia sem Web Crypto (`00_aviso`, DEC-108); e, desde o `sql/052`, a contagem do dia das assinaturas do webhook do Chatwoot (`10_assinatura`: ok e cada motivo, DEC-119); e, desde o `sql/054`, a retomada já reservada de cada conversa (`10_retomada`, conversa:mensagem, 3 dias, DEC-123) | 046 (+ 052) | 13, 23 e 10 (`rx_chatwoot_assinatura`) | 13, 23 e 10 | 13: 3 dias; 23: quem sai da vigia; 10: 30 dias |
+| `estado_workflows` | O que o 13 (resumo do dia já enviado) e o 23 (estado da conexão de cada clínica; desde a DEC-223, a marca `clinica`; desde a DEC-257, `inicio`, `aberto_em` e a marca `precisa_ler`, que o 24 e a `rx_central_whatsapp_gravar` leem, que o 24 lê para o painel mostrar a faixa "WhatsApp desconectado" precisam lembrar entre uma rodada e outra (#84); o 00, o aviso do dia sem Web Crypto (`00_aviso`, DEC-108); e, desde o `sql/052`, a contagem do dia das assinaturas do webhook do Chatwoot (`10_assinatura`: ok e cada motivo, DEC-119); e, desde o `sql/054`, a retomada já reservada de cada conversa (`10_retomada`, conversa:mensagem, 3 dias, DEC-123) | 046 (+ 052) | 13, 23 e 10 (`rx_chatwoot_assinatura`) | 13, 23 e 10 | 13: 3 dias; 23: quem sai da vigia; 10: 30 dias |
 | `painel_registro` | Registro das entradas no painel (entradas, erradas, bloqueios, códigos, senhas, aparelhos), sem senha, código ou lembrança; desde o `sql/045` (#102), também as ações do painel (`evento = 'acao'`: só o nome da ação, por onde veio, a pessoa e, desde o `sql/051`, o papel dela, o IP e o navegador; nenhum dado de paciente); desde o `sql/051`, a equipe (`equipe_convite`, `equipe_removida`, `termos_ciente`), a exclusão da conta (`conta_exclusao_pedida`, `conta_exclusao_confirmada`) e `dados_exportados` | 042 | 29; 24, 12, 23 e 32 (`rx_painel_acao`) | 29 (limites e bloqueio por IP) | 12 meses (03 e 29) |
 | `importacoes_agenda` | Importações da agenda por planilha (só contagens), com a escolha do lembrete e a importação de pacientes ligada | 039 | 24 (`rx_agenda_importar`) | 24 | fim do teste ou do contrato |
 | `integracoes_pagamento` | Asaas DA CLÍNICA (DEC-092): chave cifrada com `chave_integracao`, ambiente, nome da conta, código do aviso, código público e resumo sha256 do token | 038 | 32 (pelas funções) | 32 (pelas funções); `rx_pagamento_dados` | fim do teste ou do contrato; desconectar no painel |
@@ -287,7 +288,7 @@ exportar os dados.
 | `config_segredos` | Segredos do sistema | historico/09 e `instalacao/` | ninguém (só SQL num PR ou o terminal do Postgres) | 00 (pela função), 02, 10 (`rx_chatwoot_assinatura`, sem devolver o segredo), 12, 23 | — |
 | `deploy_sql` | SQL já aplicados | `instalacao/` | 00 (`rx_aplicar_sql`) | 00 | — |
 | `conferencias_sql` | Contagens de conferência | 023 | só os SQL 023 e 026 | ninguém (consulta à mão) | — |
-| `mini_teste` | Testes do site | historico/08, 059 | 40 (`rx_mini_teste_criar`, `rx_mini_teste_reservar`) | 40, 04 (Central › Crescimento, desde o `sql/059`) | 40 (90 dias, a cada teste novo) e 03 (`rx_limpeza_prazos`, `sql/062`) |
+| `mini_teste` | Testes do site; desde o `sql/121`, a caixa do WhatsApp (`aceite_whatsapp`, a hora e o texto) | historico/08, 059, 121 | 40 (`rx_mini_teste_criar`, `rx_mini_teste_reservar`) | 40, 04 (Central › Leads, desde o `sql/124`; antes, Crescimento) | 40 (90 dias, a cada teste novo) e 03 (`rx_limpeza_prazos`, `sql/062`) |
 | `avisos_internos_dia` | Aviso interno já mandado hoje | 024 | 40 | 40 | — |
 | `central_acesso` | Usuário (e-mail do administrador), senha (bcrypt) e quando ela mudou (uma linha) | 027 (+ 028) | 04; o usuário só por SQL num PR | 04 | nunca; `rx_central_reiniciar` (SQL num PR) apaga a senha |
 | `central_desafios` | Desafio (só o SHA-256) + código de 6 dígitos mandado ao e-mail de cadastro (só o bcrypt; DEC-186), 10 minutos | 027 (+ 028) | 04 | 04 | 03 (1 dia depois de vencer) |
@@ -299,8 +300,11 @@ exportar os dados.
 | `central_config` | Chaves de ligar e desligar telas e edições da Central; desde o `sql/109` (DEC-224), também o preço do token da OpenAI do "Custo de IA (assistente da Central)" de Métricas (`preco_mil_tokens_entrada` e `preco_mil_tokens_saida`, só por SQL; mudam pela ação `custo_ia_preco_salvar`, nível 1) | 027 | 04 (com "CONFIRMAR"; as "só por SQL" não); SQL num PR | 04 | — |
 | `central_avisos` | Avisos do 02: categoria, tipo, clínica e, desde o `sql/082` (DEC-179), o texto | 027 (+ 082) | 02 | 04, 05 | 03 (90 dias) |
 | `central_falhas` | Falhas do 01: workflow, nó e número da execução, sem a mensagem | 027 | 01 | 04 | 03 (90 dias) |
-| `pedidos_demonstracao` | Pedidos de demonstração do formulário do site | 027 | 41 | 04 | 03 (180 dias, Política v9) |
-| `central_whatsapp` | Estado do WhatsApp de cada clínica no ar | 027 | 05 | 04, 05 | 05 (sai quem deixou de ser vigiado) |
+| `pedidos_demonstracao` | Pedidos de demonstração do formulário do site; desde o `sql/121`, a caixa do WhatsApp (`aceite_whatsapp`, a hora e o texto) e a `origem` | 027, 121 | 41 | 04 | 03 (180 dias, Política v9) |
+| `maria_saida` | Os avisos do site à Maria, com reenvio (DEC-260) | 122 | gatilhos do `cadastro`, do `mini_teste` e do `pedidos_demonstracao` (`rx_maria_evento`, refeita no `sql/123`: o lead novo sempre com a chave, DEC-261, e no `sql/125`: o `chat.iniciado`); 45 (`rx_chat_pedido_gravar`); 44 (`rx_maria_saida_resultado`) | 44 (`rx_maria_saida_lote`) | o 44: o corpo sai ao terminar; a linha, 30 dias depois |
+| `leads_marcas` | As marcas do Jean nos leads: o "Já respondi" (em conversa) e o "Encerrar o lead" (o motivo), com o "Desfazer" (DEC-264, DEC-267) | 124 | 04 (`rx_central_leads`) | 04 (`rx_leads`) | 03 (`rx_leads_marcas_limpar`: 12 meses, ou antes quando o lead sai) |
+| `chat_pedidos` | O pedido do chat da Maria no site: a dúvida, o nome, o WhatsApp só com dígitos, a prova da caixa, a página e a campanha e a rota (`maria` ou `equipe`) (DEC-266) | 125 | 45 (`rx_chat_pedido_gravar`); 44 (`rx_maria_saida_resultado`: a entrega; `rx_chat_atrasados`: o aviso do atraso) | 04 (`rx_leads_fontes`, a fonte `chat`); 45 (`rx_chat_estado`, o limite) | 03 (`rx_limpeza_prazos`: a dúvida e o nome quando entregues ou em 30 dias; a linha em 6 meses) |
+| `central_whatsapp` | Estado do WhatsApp de cada clínica no ar; o `motivo` (`whatsapp`: o próprio WhatsApp desfez o aparelho, pela marca da vigia do 23, DEC-257) | 027, 120 | 05 | 04, 05 | 05 (sai quem deixou de ser vigiado) |
 | `central_github` | Última foto das Actions e Issues (uma linha) | 027 | 05 | 04 | — |
 | `indicadores_dia` | Foto diária dos números (sem dado pessoal) | 027 | 05 | 04 | 03 (25 meses) |
 | `recursos_liberados` | Recurso do Gestão liberado para uma clínica (motivo, quem, quando, fim opcional, revogação) | 029 | 04 | `rx_recursos` (10, 11, 13, 14, 24 e funções), 04 | 03, quando a clínica fica com os dados apagados |
@@ -428,7 +432,7 @@ exportar os dados.
 | `rx_central_tela_*` | Uma por tela (início, clientes, ficha, dinheiro, uso, sistema, avisos, funil, sessões, funil completo, registro, chaves da API, agregados) | 027 (ficha + 029) | `rx_central` |
 | `rx_central_editar` | Edições da fase 3 (limites, onboarding, chaves da API, avisos de eventos, desfazer) | 027 | `rx_central` |
 | `rx_central_aviso_gravar`, `rx_central_falha_gravar`, `rx_central_pedido_gravar` | Gravações do 02, do 01 e do 41 | 027 | 02, 01, 41 |
-| `rx_central_whatsapp_gravar`, `rx_central_github_gravar`, `rx_central_foto_dia` | Coleta | 027 | 05 |
+| `rx_central_whatsapp_gravar`, `rx_central_github_gravar`, `rx_central_foto_dia` | Coleta (a `rx_central_whatsapp_gravar` de novo no 120, com o motivo) | 027, 120 | 05 |
 | `rx_central_limpar` | Prazos da Central (de 056 a 101, também chamava a `rx_demonstracao_limpar`; sem ela desde o `sql/102`, DEC-214) | 027 (+ 028, 029, 041, 048, 056, 102) | 03 |
 | `rx_central_reiniciar` | Desbloqueio de emergência (apaga a senha; "Criar senha" de novo pelo código no e-mail de cadastro) | 027 (+ 028) | só um SQL novo num PR |
 | `rx_plano` | O plano pela regra única (DEC-102, #75): `essencial`, `gestao` ou `enterprise`; vazio ou desconhecido = `essencial` | 046 | `rx_plano_essencial`, `rx_plano_enterprise`, `rx_recursos`, `rx_preco_oficial`; 24 e 30 |
@@ -479,6 +483,10 @@ ligado; qualquer erro dentro deles vira só um aviso no log, e a consulta é gra
 | Central: registro de acessos e edições | 12 meses | 03 (`rx_central_limpar`) |
 | Central: avisos (com o texto, DEC-179) e falhas (sem a mensagem) | 90 dias | 03 |
 | Pedidos de demonstração | 180 dias (Política v9, seção 8) | 03 |
+| As marcas dos leads (`leads_marcas`) | 12 meses, ou antes quando o pedido, o teste e o cadastro da pessoa já saíram | 03 (`rx_leads_marcas_limpar`, pela `rx_limpeza_prazos`, `sql/124`) |
+| O pedido do chat da Maria (`chat_pedidos`) | a dúvida e o nome quando a Maria recebe (na hora, pela `rx_maria_saida_resultado`) ou, na reserva, 30 dias depois; a linha, com o telefone e a prova da caixa, 6 meses depois (Política v28, Q-CM-4) | 44 (a entrega) e 03 (`rx_limpeza_prazos`, `sql/125`) |
+| Avisos à Maria (`maria_saida`) | o corpo (nome, telefone, e-mail), assim que entregue, recusado ou desistido (até 7 dias); a linha, 30 dias depois | 44 (`rx_maria_saida_lote`, `sql/122`) |
+| Cadastro iniciado e não concluído ("Lead sem aceite", fora as internas): os dados pessoais e o aceite do WhatsApp | 12 meses sem mudar (Política v28) | 03 (`rx_limpeza_prazos` → `rx_cadastro_parado_doze_meses`, `sql/121`, DEC-259) |
 | Chamados de "Precisam de você" (`atendimento_chamados`) | 30 dias, e na hora em que a clínica fica com os dados apagados; os do paciente, na exclusão a pedido dele (`sql/069`) | 03 (`rx_limpeza_prazos`, `sql/067`) |
 | Indicadores diários da Central | 25 meses | 03 |
 | Pedidos da Central ao Asaas | 12 meses | 03 |
@@ -549,6 +557,42 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
   avisos `prosp_*` da `central_avisos` e as linhas `prosp_*` do `central_registro`, sem CASCADE e sem exportar os dados,
   com a conferência no fim. Ficam 76 tabelas e 307 funções (fora as 36 do `pgcrypto`). Os contatos saem também das
   cópias da Hostinger em até 20 dias depois do Merge do sql/112.
+
+### Os leads (sql/124, DEC-264 e DEC-267)
+
+- A tabela `leads_marcas` (a marca guarda as fontes do lead, `p-`, `t-` e `c-` com o código, e vale enquanto uma delas existir, mesmo que o lead ganhe ou perca uma fonte) e as funções `rx_lead_chave` (o telefone só com dígitos, com o 55, ou o e-mail),
+  `rx_lead_origem` (a página e a campanha, sem o identificador do clique), `rx_lead_quando`, `rx_leads_fontes` (o pedido,
+  o teste e o cadastro parado, juntados pela pessoa), `rx_leads` (o estado de cada lead), `rx_lead_resolver`,
+  `rx_lead_item`, `rx_central_leads` (a seção Leads, pelo 04), `rx_lead_email_cota` (o teto de e-mails de lead ao Jean:
+  a chave `leads_email_teto`, 30 por dia, contada em `estado_workflows`) e `rx_leads_marcas_limpar`.
+- Refeitas: a `rx_central_tela_inicio` (a de antes virou `rx_central_tela_inicio_base`, e a nova soma os leads), a
+  `rx_central_tela_funil` (sem as listas, com a medição dos leads) e a `rx_limpeza_prazos` (com as marcas).
+
+### O chat da Maria (sql/125, DEC-266)
+
+- A tabela `chat_pedidos` (e a sequência `chat_pedidos_seq`, o NNN do `CHAT-NNN`) e as funções `rx_chat_estado` (a Maria
+  atende: o `chat.iniciado` na `maria_eventos`, a URL e a chave dela e nenhum esperando há mais de 10 minutos),
+  `rx_chat_pedido_gravar` (confere, o limite de 3 por WhatsApp por hora, desde o `sql/126` também 30 por hora no total, e, com a Maria atendendo, o `chat.iniciado` na
+  `maria_saida` na mesma transação) e `rx_chat_atrasados` (o 44 avisa uma vez o que a Maria não recebeu em 10 minutos).
+- Refeitas, a partir do 122, do 123 e do 124: a `rx_maria_evento` (o tipo `chat.iniciado`, que segue a `maria_eventos`),
+  a `rx_maria_saida_resultado` (a dúvida e o nome saem na entrega), a `rx_leads_fontes` (a fonte `chat`), a
+  `rx_lead_resolver` (o `h-` e o código) e a `rx_limpeza_prazos` (os prazos do pedido do chat). Quem for mexer nessas
+  cinco parte do 125.
+
+### Os acertos do chat (sql/126, DEC-268)
+
+- Nova: a `rx_lead_fref(fonte, ref)`, a letra de cada fonte no endereço e na marca do lead (`p`, `t`, `h` do chat e `c`).
+- Refeitas, a partir do 124 e do 125: a `rx_leads` e a `rx_leads_marcas_limpar` (a marca do pedido do chat como
+  `h-CHAT-NNN`; as `c-CHAT-%` gravadas foram convertidas) e a `rx_chat_pedido_gravar` (o teto geral de 30 pedidos por
+  hora, o motivo `ocupado`). Quem for mexer nessas três parte do 126.
+
+### O aviso do teto do chat (sql/127, DEC-269)
+
+- Novo: o índice `chat_pedidos_criado_ix` (`criado_em`), para a contagem da última hora; e a linha `45_teto` / `ultimo`
+  da `estado_workflows` (a última hora em que o teto avisou).
+- Refeita: a `rx_chat_pedido_gravar` (a partir do 126: o primeiro "ocupado" de cada hora volta com `avisar`, que o 45
+  manda ao 02; nada vai à Maria). Quem for mexer nela parte do 127.
+- A chave `maria_eventos` não muda: o `chat.iniciado` entra num SQL próprio, depois do teste com a marca `teste`.
 
 ### O aviso interno com o nome novo (sql/110, DEC-225)
 
@@ -623,3 +667,10 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-224](../decisoes.md#dec-224) · A prospecção saiu por inteiro: o `sql/109` recria 15 funções da Central sem ela e passa o preço do token da OpenAI a 2 chaves da `central_config`; o `sql/112` (o último PR) apagou as 27 tabelas `prosp_*`, as funções, os 3 gatilhos, as sequências, as origens do cadastro, as 8 chaves, os avisos e o registro dela
 - [DEC-225](../decisoes.md#dec-225) · Sem o nome antigo do mensageiro: a chave do aviso interno se chama `aviso_equipe` (`sql/110`), nos workflows, no verificador e nos cenários
 - [DEC-237](../decisoes.md#dec-237) · Os Termos v10 (a BrasilAPI, o sslip.io e o Reservio no Anexo II); a chave `termos_v10` (`sql/115`); um e-mail só com a v9
+- [DEC-259](../decisoes.md#dec-259) · A caixa do WhatsApp no `cadastro`, no `mini_teste` e no `pedidos_demonstracao`, a campanha (`utm_*`) no cadastro e o cadastro parado há 12 meses com os dados pessoais apagados pelo 03 (`sql/121`)
+- [DEC-261](../decisoes.md#dec-261) · A `rx_maria_evento` de novo (`sql/123`): o lead novo entra na `maria_saida` sempre que a chave da Maria existir
+- [DEC-262](../decisoes.md#dec-262) · A chave `termos_v10` não é ligada sozinha: os Termos v10, v11 e v12 saem numa versão só, no passo 17
+- [DEC-260](../decisoes.md#dec-260) · A fila `maria_saida`, os gatilhos `rx_maria_*` no `cadastro`, no `mini_teste` e no `pedidos_demonstracao` e a chave `maria_eventos` (`sql/122`)
+- [DEC-266](../decisoes.md#dec-266) · O chat da Maria (`sql/125`): a tabela `chat_pedidos`, a `rx_chat_estado`, a `rx_chat_pedido_gravar` (o limite de 3 por WhatsApp por hora), a `rx_chat_atrasados` e o pedido do chat como lead; a `maria_eventos` não muda
+- [DEC-268](../decisoes.md#dec-268) · `sql/126`: a `rx_lead_fref` (a marca do pedido do chat como `h-CHAT-NNN`) e o teto geral de 30 pedidos do chat por hora na `rx_chat_pedido_gravar`
+- [DEC-269](../decisoes.md#dec-269) · `sql/127`: o índice `chat_pedidos_criado_ix`, a linha `45_teto` da `estado_workflows` e o `avisar` da `rx_chat_pedido_gravar` (o aviso do teto só na Central, no aparelho e no e-mail)

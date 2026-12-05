@@ -1,0 +1,29 @@
+{
+  "_sobre": "Workflow 40 (sql/121, DEC-259): o mini teste com a caixa do WhatsApp marcada grava o aceite, a hora e o texto no mini_teste.",
+  "_espera": [
+    "[{\"aceite_whatsapp\":true,\"tem_hora\":true,\"texto\":\"Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pela assistente virtual dela.\"}]"
+  ],
+  "_nao_espera": [
+    "wa.me"
+  ],
+  "_depois_sql": "SELECT aceite_whatsapp, aceite_whatsapp_em IS NOT NULL AS tem_hora, aceite_whatsapp_texto AS texto FROM mini_teste",
+  "inicio": "Webhook (iniciar)",
+  "itens": [
+    {
+      "body": {
+        "especialidade": "cardiologia",
+        "clinica": "Clínica Coração Feliz",
+        "profissionais": "Dra. Ana Souza",
+        "telefone": "(11) 98765-4321",
+        "pagina": "https://rxsync.com.br/?utm_source=google",
+        "aceite_whatsapp": true,
+        "aceite_whatsapp_texto": "Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pela assistente virtual dela."
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-forwarded-for": "200.1.2.3"
+      }
+    }
+  ],
+  "seguir": true
+}

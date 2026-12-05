@@ -69,7 +69,7 @@ flowchart LR
 | Reservio | 12 → `agendamentos` | A cada 2 min, o que mudou lá entra aqui (`origem_externa = 'reservio'`; a primeira leitura traz todas as reservas). Com o Reservio conectado (DEC-173), a assistente oferece os horários livres do Reservio na hora, só dos serviços que a clínica marcou, e cria a reserva lá antes de confirmar; a equipe, o assistente de gestão e a API passam pelo 24 → 12 e a reserva é criada na hora. |
 | `agendamentos` | `avisos_saida` → 27 | Gatilho: `agendou`, `remarcou`, `cancelou` (só para clínica Enterprise com destino ligado). |
 | Consulta cancelada | 11 → paciente da fila | Vira vaga oferecida a quem espera (fora do Essencial). |
-| Cancelar, remarcar (a reserva antiga) ou bloquear numa clínica com Reservio | 12 → `integracao_pendencias` → WhatsApp de alertas (ou Central › Avisos) e painel | A API do Reservio não faz: vira pendência com quem fez (paciente, equipe, assistente de gestão, API), aparece em Agenda › Ajustes da agenda › Integração e planilhas › Reservio com "Já fiz" e some sozinha quando a reserva volta cancelada do Reservio. |
+| Cancelar, remarcar (a reserva antiga) ou bloquear numa clínica com Reservio | 12 → `integracao_pendencias` → WhatsApp de alertas (ou Central › Avisos) e painel | A API do Reservio não faz: vira pendência com quem fez (paciente, equipe, assistente de gestão, API), aparece em Hoje ("Precisa de você") e no "Filtro" da Agenda com "Já fiz" (DEC-248) e some sozinha quando a reserva volta cancelada do Reservio. |
 
 ## 3. Lembretes, fila de espera e mensagens automáticas
 
@@ -272,7 +272,7 @@ flowchart LR
 | Origem | Destino | O que passa |
 |---|---|---|
 | `index.html` | 40 | Mini teste: 5 mensagens só na conversa (a agenda de exemplo fica no servidor, DEC-204); o lead vai para Vendas. |
-| `index.html` | 41 | Pedido de demonstração; Vendas recebe só "veja na Central", sem dados (DEC-061); os dados ficam em Central › Crescimento. |
+| `index.html` | 41 | Pedido de demonstração; Vendas recebe só "veja na Central", sem dados (DEC-061); os dados ficam em Central › Leads (desde o `sql/124`). |
 | E-mail para a RXSync | Resend → 41 | Vai para Suporte. |
 | Painel sem senha | 29 `senha_pedir` | A clínica entra com e-mail, senha e código (DEC-097); quem ainda não tem senha toca em "Criar senha" e recebe o código no e-mail. O `reenviar` do 24 saiu no `sql/100` (DEC-212). |
 
@@ -330,3 +330,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-156](../decisoes.md#dec-156) · Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor
 - [DEC-204](../decisoes.md#dec-204) · O teste ao vivo da página inicial só com a conversa (a agenda de exemplo fica no servidor do 40)
 - [DEC-237](../decisoes.md#dec-237) · Os Termos v10 (a BrasilAPI, o sslip.io e o Reservio no Anexo II); a chave `termos_v10` (`sql/115`); um e-mail só com a v9
+- [DEC-263](../decisoes.md#dec-263) · O cadastro progressivo (o plano) e a retomada de quem parou: e-mail a todos, WhatsApp da Maria a todos
+- [DEC-265](../decisoes.md#dec-265) · O plano do cadastro progressivo aprovado: só o código no e-mail no começo, o cadastro parado antes da conta apagado em 30 dias, o teste sem cartão

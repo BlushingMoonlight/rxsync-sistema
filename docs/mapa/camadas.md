@@ -67,6 +67,7 @@ Credenciais (pelo nome, como estão nos nós): `Postgres RXSync` (233 nós), `Ev
 | 32 | Financeiro - Pagamento das consultas | 33 | /pagamento-clinica; chamado por outro workflow; /asaas-clinica; a cada 15 min | Postgres RXSync, Evolution API | P08 | 25 |
 | 40 | Site - Mini teste | 31 | /mini-teste-iniciar; /mini-teste-mensagem | Postgres RXSync, Evolution API, OpenAI account | P01 | 4 |
 | 41 | Site - E-mail e formulário | 22 | /email-recebido; /formulario-site | Resend, Evolution API, Postgres RXSync | P01 | 11 |
+| 44 | Site - Avisar a Maria | 7 | a cada 1 min | Postgres RXSync, Evolution API | P01 | 3 |
 
 **Teste:** cada workflow tem cenários no simulador (`scripts/cenarios/NN_*.json`, `node scripts/rodar_cenarios.mjs NN`), que
 rodam o workflow de verdade com os serviços de fora fingidos. **Sem teste:** o comportamento contra os serviços de verdade
@@ -118,7 +119,7 @@ A lista sai do banco-modelo (`select proname from pg_proc where pronamespace = '
 | P02 Onboarding e WhatsApp | 6 | `rx_conexao_achar`, `rx_conexao_pedir`, `rx_conexao_prazo`, `rx_onboarding_preparar`, `rx_tabela_inserir`, `rx_token_28` |
 | P03 Atendimento pela IA | 11 | `rx_cadastro_pausa_limpar`, `rx_chamado_registrar`, `rx_chamado_resolver`, `rx_chamado_respondido`, `rx_chamados_painel`, `rx_chatwoot_assinatura`, `rx_faq_painel`, `rx_faq_salvar`, `rx_json_seguro`, `rx_pausa_minutos`, `rx_retomada_reservar` |
 | P04 Agenda | 13 | `feriado_nome`, `pascoa`, `rx_agenda_cancelamento_desfazer`, `rx_agenda_importacao_desfazer`, `rx_agenda_importacoes`, `rx_agenda_importar`, `rx_agenda_regras`, `rx_agenda_remarcar`, `rx_medico_agenda`, `rx_modo_medicos`, `rx_na_grade`, `rx_ocupado`, `rx_ts_ou_nulo` |
-| P05 Reservio e link | 7 | `rx_agenda_ligar_reserva`, `rx_integracao_negocio_unico`, `rx_integracao_pendencia_resolver`, `rx_integracao_pendencias`, `rx_paciente_achar_criar`, `rx_reservio_estado`, `rx_reservio_info` |
+| P05 Reservio e link | 9 | `rx_agenda_ligar_reserva`, `rx_agenda_reservio_exige` (sql/118), `rx_integracao_negocio_unico`, `rx_integracao_pendencia_reabrir` (sql/118), `rx_integracao_pendencia_resolver`, `rx_integracao_pendencias`, `rx_paciente_achar_criar`, `rx_reservio_estado`, `rx_reservio_info` |
 | P06 Pacientes | 10 | `rx_data_segura`, `rx_importacao_desfazer`, `rx_marcar_conversou`, `rx_novo_paciente_id`, `rx_paciente_importar`, `rx_paciente_juntar`, `rx_paciente_painel`, `rx_tel_chave`, `rx_tel_conversou_em`, `rx_texto_busca` |
 | P07 Lembretes | 1 | `rx_lembrete_falhou` |
 | P08 Pagamento das consultas | 24 | `rx_agenda_pago`, `rx_link_https`, `rx_pagamento_a_enviar`, `rx_pagamento_asaas_ambiente`, `rx_pagamento_asaas_aviso`, `rx_pagamento_asaas_conectar`, `rx_pagamento_asaas_confirmar`, `rx_pagamento_asaas_desativados`, `rx_pagamento_asaas_desconectar`, `rx_pagamento_asaas_erro`, `rx_pagamento_asaas_links`, `rx_pagamento_asaas_painel`, `rx_pagamento_asaas_preparar`, `rx_pagamento_asaas_rotina`, `rx_pagamento_asaas_situacao`, `rx_pagamento_dados`, `rx_pagamento_equipe`, `rx_pagamento_equipe_marcar`, `rx_pagamento_equipe_soltar`, `rx_pagamento_herdar`, `rx_pagamento_link`, `rx_pagamento_mensagem`, `rx_pagamento_reservar`, `rx_valor_dinheiro` |
@@ -236,7 +237,7 @@ olhou os 34 e-mails no Gmail e no Outlook. **Sem teste:** o texto das mensagens 
 
 | Peça | Onde | Pacote |
 | --- | --- | --- |
-| Actions daqui: `publicar.yml` (SQL e workflows na `main`), `backup.yml` (a cópia do n8n e o `backup-agora`), `conferir.yml` (verificar e testes no PR), `central.yml` (coleta do GitHub para a Central), `etiquetas.yml` (etiquetas das Issues) | `.github/workflows/` | P17 (o `central.yml` alimenta o P13) |
+| Actions daqui: `publicar.yml` (SQL e workflows na `main`), `backup.yml` (a cópia do n8n e o `backup-agora`), `conferir.yml` (verificar em todo PR, testes só quando o PR mexe no que eles testam e uma vez por dia na `main`, ADR 0016), `aviso-testes.yml` (a Issue quando os testes do dia falham, aqui ou no site), `central.yml` (coleta do GitHub para a Central), `etiquetas.yml` (etiquetas das Issues) | `.github/workflows/` | P17 (o `central.yml` alimenta o P13) |
 | Action do site: `conferir.yml` (verificar_site, testes de tela no Chrome, testes do painel no Safari) | `rxsync/.github/workflows/` | P17 |
 | Modelos e arquivos: `pull_request_template.md` (os dois), `ISSUE_TEMPLATE/pendencia.md` e `config.yml`, `etiquetas.json`, `backup-agora` | `.github/` | P17 |
 | Scripts daqui (20, mais o molde `ia_conferir_caminhos.js` e a lista `ajustes_assistente.json`) | `aplicar_sql.mjs`, `backup_n8n.mjs`, `caminhos_conferir.mjs`, `central_github.mjs`, `conferir_publicacao.mjs`, `etiquetas.mjs`, `ia_listas.mjs`, `n8n_00.mjs`, `n8n_api.mjs`, `publicacao.mjs`, `publicar_n8n.mjs`, `rodar_cenarios.mjs`, `rodar_testes.mjs`, `simular_workflow.mjs`, `testar_assinaturas.mjs`, `testar_publicacao.mjs`, `trava_email_teste.mjs`, `vapid_teste.mjs`, `verificar.mjs`, `historico/recursos_antes_depois.mjs` | P17 |

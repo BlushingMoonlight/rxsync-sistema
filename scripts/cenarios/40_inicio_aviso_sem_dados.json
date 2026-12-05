@@ -1,15 +1,14 @@
 {
-  "_sobre": "Workflow 40 · mini teste (sql/059, DEC-134). O teste começa: o aviso interno (Vendas) leva só a especialidade e a origem, sem a clínica, os nomes nem o WhatsApp (W-02, #158); esses dados ficam no banco (90 dias) e aparecem na Central › Crescimento. A clínica e os nomes voltam só para a tela do próprio visitante.",
+  "_sobre": "Workflow 40 · mini teste (sql/059, DEC-134). O teste começa: o aviso interno (Vendas) leva só a especialidade e a origem, sem a clínica, os nomes nem o WhatsApp (W-02, #158); esses dados ficam no banco (90 dias) e aparecem na Central › Leads. A clínica e os nomes voltam só para a tela do próprio visitante. Desde a DEC-261, a clínica e o WhatsApp vão também, na hora, só no e-mail ao Jean (cenário 40_inicio_email_ao_jean); o aviso acima continua sem eles.",
   "_espera": [
-    "\"texto\":\"🧪 Mini teste começou no site\\n\\nEspecialidade: Cardiologia\\nOrigem: utm_source=google\\n\\nA clínica e o WhatsApp estão na Central › Crescimento.\"}",
+    "\"texto\":\"🧪 Mini teste começou no site\\n\\nEspecialidade: Cardiologia\\nOrigem: utm_source=google\\n\\nA clínica e o WhatsApp estão na Central › Leads.\"}",
     "\"na_central\":true"
   ],
   "_nao_espera": [
-    "98765-4321",
     "wa.me"
   ],
   "mostrar_corpo_http": true,
-  "_depois_sql": "SELECT (rx_central_tela_funil()->'mini_testes'->0->>'telefone') = '5511987654321' AS na_central",
+  "_depois_sql": "SELECT EXISTS (SELECT 1 FROM rx_leads_fontes() f WHERE f.fonte = 'teste' AND f.telefone = '5511987654321') AS na_central",
   "inicio": "Webhook (iniciar)",
   "itens": [
     {
