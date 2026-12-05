@@ -66,4 +66,4 @@ Observações:
 - 28/10/2026: fontes do lote 1 (guias 1 a 6) em [guias-fontes.md](guias-fontes.md); os 6 guias em PR no `rxsync` (#95 a #100, nessa ordem de Merge), com `rascunho: não`. O guia de exemplo sai com o #95, que também liga a página Guias e o link "Guias". Depois do Merge, a situação de cada um vira "publicado em 28/10/2026" e os endereços ficam fixos.
 - 05/12/2026: fontes do lote 2 (guias 7 a 12) em [guias-fontes.md](guias-fontes.md); os 6 guias no `rxsync`, um PR por
   guia e em pilha (#168 a #173, com `rascunho: sim`), e o #174 trocou os 6 para `rascunho: não` e os pôs no sitemap e
-  na página Guias; publicados em 05/12/2026. Os endereços dos guias 7 e 12 ficaram mais curtos (origem do clique).
+  na página Guias; publicados em 05/12/2026, com o ok do Jean aos 6 textos. Os endereços dos guias 7 e 12 ficaram mais curtos (origem do clique).

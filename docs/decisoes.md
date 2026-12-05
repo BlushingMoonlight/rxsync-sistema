@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-270**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-272**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -220,7 +220,7 @@ correspondente.
 | [DEC-180](#dec-180) | Entrada da Central pelo app autenticador (TOTP no banco, app Senhas do iPad) e 10 códigos de recuperação; o código pelo Telegram só até a ativação; substitui a DEC-062 | substituída por DEC-186 | #225 |
 | [DEC-181](#dec-181) | Notificações no aparelho sem conteúdo (VAPID em JavaScript puro no 02, sem Web Crypto): Central (assuntos escolhidos) e painel (só "Precisam de você") | vigente | #225 |
 | [DEC-182](#dec-182) | Implantação completa: serviço opcional de R$ 999 nos dois planos, cobrado junto com a primeira cobrança, com 1 ano de suporte no WhatsApp; substitui a DEC-164 | vigente | #225 |
-| [DEC-183](#dec-183) | Consentimento separado para e-mails de novidades e promoções na contratação (caixa desmarcada), gravado e visível na Central | vigente | #225 |
+| [DEC-183](#dec-183) | Consentimento separado para e-mails de novidades e promoções na contratação (caixa desmarcada), gravado e visível na Central | vigente; o lugar da caixa (Conta, fora do cadastro), substituído em parte pela DEC-270 | #225 |
 | [DEC-184](#dec-184) | Nada mais vai ao Telegram: os workflows 01, 02 e 04 sem nós de Telegram; os avisos (inclusive os da AVX) vão à central de avisos | vigente (completada pela DEC-230 no e-mail recebido) | #225 |
 | [DEC-185](#dec-185) | Asaas da RXSync na produção: adiada, continua no sandbox até o Jean decidir; pronto: o 30 não cobra a clínica de teste da cobrança na produção; nota fiscal desligada até o código do contador | adiada | #66 |
 | [DEC-186](#dec-186) | Entrada da Central pelo código no e-mail de cadastro (workflow 04, "Mandar código por e-mail"); o app autenticador sai; trava do e-mail no `sql/083`; substitui a DEC-180 | vigente | #225 |
@@ -306,6 +306,8 @@ correspondente.
 | [DEC-267](#dec-267) | O código dos leads (`sql/124`, o 04 e a seção Leads da Central) e o teto de 30 e-mails de lead por dia ao Jean, com um resumo quando passa | vigente | — |
 | [DEC-268](#dec-268) | O pedido do chat em Leads com o próprio prefixo (`h-`) também nas marcas, e o teto geral de 30 pedidos do chat por hora (`sql/126`) | vigente | — |
 | [DEC-269](#dec-269) | O teto geral do chat avisa o Jean uma vez por hora, só na Central, no aparelho e no e-mail (pelo 02; não pela Maria, decisão do Jean), e o índice da contagem por hora (`sql/127`) | vigente | — |
+| [DEC-270](#dec-270) | As Q-CP1-1 a Q-CP1-7 do cadastro progressivo respondidas pelo Jean com as sugestões: o e-mail e o código sem senha, só o código no começo, o WhatsApp da clínica, um aceite só e a caixa de novidades em Conta, o mínimo numa tela, a primeira cobrança no fim do teste e a recusa sem confirmar o número | vigente | — |
+| [DEC-271](#dec-271) | Os 29 achados do ajuste fino (AF-1 a AF-29) aprovados pelo Jean como sugeridos: o AF-28 fica como está; o AF-1 e o AF-27 só junto com a troca do Asaas para a produção; o AF-29 só se o bloqueio for semanal | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -4526,7 +4528,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Por quê:** decisão do Jean (31/10/2026, #225, item 14). LGPD, consentimento livre, informado e destacado (art. 8º;
   conferir no texto oficial).
 - **Descartado:** a caixa já marcada; o aceite junto com os Termos.
-- **Situação:** vigente.
+- **Situação:** vigente; a caixa sai do cadastro e vai para Conta, desmarcada, com o CP-2 (substituída em parte pela DEC-270).
 - **Código antigo:** —
 - **Origem:** #225.
 - **Mapa:** [clientes](mapa/clientes.md)
@@ -6747,11 +6749,11 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     e-mails de 30 dias às clínicas. Fica como questão para o Jean (Q-259-1): se ele preferir os v11 agora, entram num PR
     só deles.
 - **Apaga dado em produção:** o `sql/121` apaga, no primeiro 03 depois do Merge, os dados pessoais dos leads parados há
-  12 meses. Precisa do ok do Jean e do snapshot da Hostinger do dia antes do Merge (DEC-222, ADR 0008).
+  12 meses. O Jean deu o ok em 05/12/2026; o Merge espera só o snapshot da Hostinger do dia (DEC-222, ADR 0008).
 - **Por quê:** a Maria só escreve a quem autorizou (LGPD, art. 7º, I e art. 8º), com a prova de quando e do quê; a
   origem diz o que trouxe cada lead; e o cadastro que não andou não fica guardado sem prazo.
 - **Descartado:** a caixa marcada por padrão (não vale como consentimento); guardar o texto que o navegador manda.
-- **Situação:** vigente. Os Termos v11 não saem sozinhos: juntos com a v10 e a v12, no passo 17 (substituída em parte pela DEC-262).
+- **Situação:** vigente. Os Termos v11 não saem sozinhos: juntos com a v10 e a v12, no passo 17 (substituída em parte pela DEC-262). A Política v28 saiu no `rxsync` (#166) com o ok do Jean de 05/12/2026.
 - **Código antigo:** —
 - **Origem:** o plano da Maria (passo 11) e o pedido do Jean de 04/12/2026.
 - **Mapa:** [banco](mapa/banco.md), [site](mapa/site.md), [funcionalidades](mapa/funcionalidades.md)
@@ -6790,7 +6792,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   o 44 tenta de novo.
 - **Descartado:** chamar a Maria direto do 20, do 40 e do 41 (o visitante esperaria a resposta dela, e a falha dela
   viraria falha do site).
-- **Situação:** vigente. O lead novo (`ficha.iniciada`, `mini_teste.concluido` e `formulario.enviado`) não depende mais da `maria_eventos`: vai sempre que a URL e a chave da Maria existirem (DEC-261, `sql/123`).
+- **Situação:** vigente. O lead novo (`ficha.iniciada`, `mini_teste.concluido` e `formulario.enviado`) não depende mais da `maria_eventos`: vai sempre que a URL e a chave da Maria existirem (DEC-261, `sql/123`). Com os 4 tipos na lista desde o PR 12, o lead também entra na fila antes da URL e da chave (J-87): fica guardado até 7 dias e, se o Jean colar os segredos nesse meio-tempo, segue para a Maria; depois, o 44 desiste sem aviso, como em toda falha da fila. A descrição da chave, regravada pelo `sql/123`, ainda diz "ficha.concluida e os futuros" e é acertada no próximo SQL que mexer nela.
 - **Código antigo:** —
 - **Origem:** o plano da Maria (passo 12) e o pedido do Jean de 04/12/2026.
 - **Mapa:** [site](mapa/site.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
@@ -6919,7 +6921,8 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Por quê:** pedir pouco no começo e o mínimo necessário em cada momento (LGPD, art. 6º, III); um serviço de terceiro
   a menos até o fluxo novo estar medido.
 - **Descartado:** o Google já no CP-2; os 12 meses da DEC-259 para o cadastro que nem criou a conta; o cartão no teste.
-- **Situação:** vigente; os PRs seguem a ordem do plano, a começar pelo CP-1, que para no ok do Jean às fotos.
+- **Situação:** vigente; os PRs seguem a ordem do plano. O CP-1 saiu, e o Jean aprovou as fotos e as Q-CP1-1 a Q-CP1-7
+  em 05/12/2026 (DEC-270); o CP-2 segue.
   Substitui em parte a DEC-259 (o prazo do cadastro parado antes da conta, quando o CP-3 entrar).
 - **Código antigo:** —
 - **Origem:** J-92 da #167, respondida pelo Jean em 05/12/2026.
@@ -7059,3 +7062,56 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** DEC-268, o pedido do orquestrador e a decisão do Jean (o aviso não vai pela Maria), de 05/12/2026.
 - **Mapa:** [site](mapa/site.md), [banco](mapa/banco.md), [central](mapa/central.md), [sistema](mapa/sistema.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-270
+**As questões do CP-1 do cadastro progressivo, respondidas com as sugestões**
+- **Data:** 05/12/2026.
+- **Contexto:** o CP-1 (a pesquisa de design e a prancheta, `docs/front/cadastro-progressivo.md`, #344) parou no ok do
+  Jean às fotos, com 7 questões (seção 7 de lá). O Jean respondeu todas com as sugestões, em 05/12/2026.
+- **Decisão:**
+  - **Q-CP1-1:** sem senha na criação, a clínica entra no painel pelo e-mail e pelo código, sem senha, com "Lembrar este
+    aparelho" como hoje; criar uma senha fica opcional, numa linha nova em Conta;
+  - **Q-CP1-2:** o e-mail leva só o código no começo; o link que confirma sozinho fica para um PR depois, se o código
+    pedido e não usado for alto;
+  - **Q-CP1-3:** o WhatsApp do D1 é o da clínica (o que a assistente vai atender e o da trava de um teste por número); o
+    celular do dono entra em contexto, nos contatos;
+  - **Q-CP1-4:** o D1 tem um aceite só (os Termos, o Acordo de Tratamento de Dados do Anexo II e a Política, com a versão
+    de cada um na prova do aceite), e a caixa dos e-mails de novidades sai do cadastro e vai para Conta, desmarcada
+    (substitui em parte a DEC-183: o lugar da caixa);
+  - **Q-CP1-5:** o mínimo (D3) é uma tela com as 3 perguntas;
+  - **Q-CP1-6:** quem escolhe o plano e paga antes do fim do teste tem a primeira cobrança no fim dos 7 dias, e o D6 diz a
+    data antes do botão;
+  - **Q-CP1-7:** o WhatsApp que já fez um teste recebe só "Não deu para começar um teste novo com este WhatsApp", sem
+    confirmar que o número é de cliente; o texto final entra no CP-2.
+- **Por quê:** as sugestões vieram da pesquisa do CP-1 (seção 4 de lá) e mantêm o fluxo aprovado na DEC-265.
+- **Descartado:** a senha obrigatória na criação; o link no primeiro e-mail; uma pergunta por tela no mínimo; a cobrança
+  na hora para quem paga antes do fim do teste.
+- **Situação:** vigente. Substitui em parte a DEC-183 (a caixa de novidades sai do cadastro e vai para Conta, quando o
+  CP-2 entrar).
+- **Código antigo:** —
+- **Origem:** a resposta do Jean de 05/12/2026, trazida pelo orquestrador.
+- **Mapa:** [funcionalidades](mapa/funcionalidades.md), [clientes](mapa/clientes.md)
+
+### DEC-271
+**O ajuste fino da Central e do painel: os 29 achados aprovados**
+- **Data:** 05/12/2026.
+- **Contexto:** o relatório `docs/auditorias/2026-12-05-ajuste-fino.md` (#345) conferiu a Central e o painel contra o
+  método e trouxe 29 achados (AF-1 a AF-29), quase todos nome, ordem ou um toque a menos. O Jean aprovou todos como
+  sugeridos, em 05/12/2026.
+- **Decisão:**
+  - **os 29 entram como o relatório sugere**, em PRs pequenos por tela, cada um com o fluxo e o encaixe (o método) e, onde
+    um caminho muda (AF-5, AF-7, AF-20, AF-25, o AF-29 se entrar, e os nomes), a lista dos caminhos regravada e o
+    `ia_listas.mjs` no mesmo par;
+  - **o AF-28 fica como está** ("não agora", como o relatório sugere): o "Pacientes › ⋯ › Organizar" não muda;
+  - **o AF-1 e o AF-27 só junto com a troca do Asaas para a produção** (#66, o último PR da fila): enquanto o Asaas da
+    RXSync segue no sandbox, a etiqueta "ligue só depois do teste no sandbox", a nota das edições de dinheiro e a clínica
+    de teste da cobrança continuam valendo; os dois entram no PR do `rxsync` logo depois do Merge da troca;
+  - **o AF-29** ("Bloquear horário" ao lado de "Nova consulta") só entra se o uso mostrar o bloqueio toda semana; até lá,
+    fica no ⋯, como o relatório condiciona;
+  - na ação do servidor `cobranca_teste_definir` (AF-27), nada muda até o Jean decidir.
+- **Por quê:** são ajustes sem revolução, que tiram nomes duplicados e toques a mais.
+- **Descartado:** aplicar o AF-1 e o AF-27 já (o Asaas segue no sandbox, e os dois textos passariam a mentir).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** a resposta do Jean de 05/12/2026, trazida pelo orquestrador.
+- **Mapa:** [central](mapa/central.md), [funcionalidades](mapa/funcionalidades.md)

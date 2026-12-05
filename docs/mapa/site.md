@@ -147,7 +147,8 @@ flowchart LR
 - **O lead novo vai sempre com a chave (DEC-261, `sql/123`):** com a `maria_url` e a `maria_eventos_chave` na
   `config_segredos`, a `ficha.iniciada`, o `mini_teste.concluido` e o `formulario.enviado` entram na fila sem depender
   da `maria_eventos`; sem elas, segue a lista e nada sai. A `maria_eventos` (central_config) vale só para a `ficha.concluida`
-  e os tipos futuros (vazia = não entram).
+  e os tipos futuros (vazia = não entram). Desde o PR 12 (DEC-260), ela tem os 4 tipos: a `ficha.concluida` entra; o
+  `chat.iniciado` fica fora até o SQL próprio dele.
 - Um evento por tipo e código; a clínica interna não entra; o aviso nunca derruba a gravação (falhou, fica só o aviso
   no registro do Postgres).
 - O 44 não guarda execuções (o corpo tem nome, telefone e e-mail). O corpo sai assim que termina; a linha, 30 dias depois.

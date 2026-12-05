@@ -30,7 +30,7 @@ Nunca escreva token, senha ou dado de paciente na #168 nem aqui. Nos testes, use
   clínica descartável (item 3) não conecta o WhatsApp: sem ir ao ar, o teste não gera cobrança. Se conectar (parte O),
   faça a exclusão (parte E7) antes do fim do teste.
 - **O formulário da AVX saiu do RXSync** (DEC-229): a parte L perdeu o passo 2.
-- **Política v27 e Termos v10** (parte F).
+- **Política v28 e Termos v10** (parte F).
 - **A prospecção saiu** (DEC-224): o cartão de Métricas passa a se chamar "Custo de IA (assistente da Central)" (parte K).
 
 ## O terminal do Postgres (no lugar do Adminer)
@@ -149,7 +149,7 @@ Cada comando termina com `;`. Para sair, `\q`. Onde o roteiro diz "Terminal:", r
 2. Pelo iPad, toque em "Começar 7 dias grátis" no Essencial e no Gestão.
    → O contratar.html mostra as mesmas listas dos cartões. O botão do chat abre o chat numa aba nova, na página inicial.
 3. https://rxsync.com.br/privacidade.html
-   → No topo, a Política v27 ("Versão 2026-12-v27").
+   → No topo, a Política v28 ("Versão 2026-12-v28").
 4. https://rxsync.com.br/termos/2026-12-v10.html
    → O topo mostra a versão, as datas e "O que mudou". No contratar, a caixa diz "versão 2026-12-v10".
 

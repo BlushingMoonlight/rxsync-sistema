@@ -128,6 +128,8 @@ modelo de PR). DEC-192.
   WhatsApp da Maria a todos, na cadência do plano dela, com o risco de bloqueio do número dela aceito pelo Jean, e um
   e-mail a todos.
 - DEC-264 e DEC-266: os desenhos dos leads na Central (`docs/front/leads.md`) e do chat da Maria no site (`docs/front/chat-maria.md`, o passo 15) aprovados pelo Jean em 05/12/2026; o código segue cada desenho, e o que fala com a Maria nasce desligado.
+- DEC-270 e DEC-271 (05/12/2026): as Q-CP1-1 a Q-CP1-7 do cadastro progressivo e os 29 achados do ajuste fino
+  (`docs/auditorias/2026-12-05-ajuste-fino.md`) aprovados com as sugestões; o AF-1 e o AF-27 só com a troca do Asaas.
 - DEC-248: as telas do Reservio no padrão do painel (#223), aprovadas pelo Jean em 03/12/2026 (`docs/front/reservio-telas.md`); o código saiu no painel, no 12, no 24 e no `sql/118` (o "Desfazer" do "Já fiz" e a trava do serviço do Reservio).
 - A fila depois da Fase 4 (DEC-245; nenhuma Issue sem etapa): 1) #220, o Reservio; 2) #223, as telas do Reservio no padrão
   do painel; 3) #66, o Asaas fora do sandbox, com os passos do Jean; 4) #168, o roteiro final de testes do Jean; 5) #94, a
@@ -135,7 +137,7 @@ modelo de PR). DEC-192.
 - Detalhe das tarefas do Jean no RXSync (#167; a lista única é a saas-standards#2, ADR 0015, que só o orquestrador
   escreve): a #167 tem o passo a passo de cada J-NN. Tarefa nova entra na #167 com o passo a passo e vai ao orquestrador
   para a lista única; feita, sai das duas (a #167 foi auditada em 05/12/2026). As da fila: a conta de teste do Reservio
-  (#220 e a parte P da #168), os passos do Asaas que seguem na #66 (o teste de R$ 5 e a nota fiscal), a senha, o WhatsApp
+  (#220 e a parte P da #168), os passos do Asaas da #66, quando o token de produção sair (o Asaas segue no sandbox como se fosse a produção; a troca é o último PR), a senha, o WhatsApp
   e a chave sandbox do Asaas da clínica interna nova (#168). Os Termos novos (a v10, a v11 e a v12 juntas) e o e-mail de 30 dias saem no passo 17 do plano da
   Maria (DEC-262).
 - A fonte de verdade é a #89 (índice); as tarefas do Jean ficam na saas-standards#2, com o detalhe do RXSync na #167; se este trecho divergir delas, valem elas.

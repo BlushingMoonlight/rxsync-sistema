@@ -562,3 +562,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-266](../decisoes.md#dec-266) · O chat da Maria: o pedido do chat em Avisos (Vendas, com a dúvida na reserva) e como lead ("Chat do site", `#leads/h-CHAT-NNN`, `sql/125`)
 - [DEC-268](../decisoes.md#dec-268) · O pedido do chat com o mesmo `h-CHAT-NNN` no endereço e nas marcas do "Já respondi" e do "Encerrar o lead" (`sql/126`)
 - [DEC-269](../decisoes.md#dec-269) · O aviso do teto geral do chat em Alertas, um por hora (tipo `chat_teto`, pelo 02)
+- [DEC-271](../decisoes.md#dec-271) · O ajuste fino da Central e do painel: os 29 achados aprovados; o AF-1 e o AF-27 só com a troca do Asaas

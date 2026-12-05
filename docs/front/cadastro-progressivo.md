@@ -8,7 +8,8 @@ conectar o WhatsApp, o painel no dia 1 e o pagar. O caminho é o do ADR 0004 do 
 [método](metodo.md): o fluxo já aprovado no plano, o encaixe e a pesquisa de design (este documento), a prancheta em HTML
 e, só com o ok do Jean, o código. É para o Jean (que aprova pelas fotos) e para as sessões dos PRs CP-2 a CP-5.
 
-**Estado:** a pesquisa e a prancheta saíram e esperam o ok do Jean pelas fotos (as questões da seção 7). O fluxo é o da
+**Estado:** a pesquisa e a prancheta saíram, e o Jean aprovou as fotos e respondeu as questões da seção 7 com as
+sugestões em 05/12/2026 (DEC-270). O fluxo é o da
 seção 2 do plano, aprovado pelo Jean com todas as sugestões das Q-CP-1 a Q-CP-6: só o código no e-mail no começo (o
 Google fica para um PR depois); o cadastro parado antes da conta é apagado 30 dias depois do último contato da retomada;
 o teste continua sem cartão; a primeira resposta real é a primeira conversa com paciente respondida pela assistente,
@@ -168,7 +169,7 @@ lateral do painel, que não muda; o QR do D4 é uma ilustração. As fotos de 82
 - O `conectar.html` e o `onboarding.html` de hoje ficam para as clínicas que já estão no meio do fluxo antigo, até o
   CP-5 dizer quando saem.
 
-## 7. Questões abertas para o Jean
+## 7. Questões do Jean (respondidas em 05/12/2026 com as sugestões, DEC-270)
 
 - **Q-CP1-1:** sem senha na criação, como a clínica entra no painel depois? Hoje a entrada é o e-mail, a senha e o
   código (DEC-097). Sugestão: **o e-mail e o código, sem senha**, com "Lembrar este aparelho" como hoje; criar uma senha
@@ -182,7 +183,7 @@ lateral do painel, que não muda; o QR do D4 é uma ilustração. As fotos de 82
 - **Q-CP1-4:** o D1 tem um aceite só, juntando os Termos, o Acordo de Tratamento de Dados (Anexo II) e a Política, e a
   caixa dos e-mails de novidades (DEC-183) sai do cadastro? O aceite só já está no fluxo aprovado (DEC-265); a parte
   nova é a caixa de novidades, que, se sair, vira DEC nova no lugar da DEC-183. Sugestão: **sim às duas** (a prova do aceite guarda a versão
-  dos dois documentos; a de novidades vai para Conta, desmarcada).
+  de cada um dos três; a de novidades vai para Conta, desmarcada).
 - **Q-CP1-5:** o mínimo (D3) é uma tela com as 3 perguntas ou uma pergunta por tela? Sugestão: **uma tela** (3 campos
   curtos cabem em menos de 2 telas de rolagem no celular; uma por tela somaria 2 toques).
 - **Q-CP1-6:** quem toca em "Escolher o plano" e paga antes do fim do teste: a primeira cobrança vence na hora ou no fim

@@ -4,7 +4,9 @@
 
 **O que é:** a conferência do fluxograma, da árvore e das telas da Central RXSync e do painel da clínica contra as regras
 do [método](../front/metodo.md), pedida pelo Jean como "ajuste fino": o que dá para juntar, simplificar, renomear ou
-tirar, sem revolução. É para o Jean, que aprova item por item, e para a sessão que vai aplicar os itens aprovados.
+tirar, sem revolução. É para o Jean, que aprova item por item, e para a sessão que vai aplicar os itens aprovados. O Jean aprovou os 29 como
+sugeridos em 05/12/2026 (DEC-271): o AF-28 fica como está, o AF-29 só se o bloqueio for semanal, e o AF-1 e o AF-27 só
+junto com a troca do Asaas para a produção.
 
 **Data:** 05/12/2026 (horário de Brasília).
 
@@ -81,7 +83,7 @@ arquivo ou na lista dos caminhos, "G" mexe no servidor. Onde está escrito "regr
 
 | # | Ajuste | Onde (tela, com o caminho como "Seção › Tela") | Regra do método | Ganho (toques, clareza) | Risco | Esforço (P/M/G) |
 | --- | --- | --- | --- | --- | --- | --- |
-| AF-1 | Tirar os textos do sandbox que ficaram depois da DEC-247: a etiqueta "ligue só depois do teste no sandbox" (sempre visível) e a nota "As edições de dinheiro estão desligadas até o teste no sandbox." (vai no mesmo PR do AF-27) | Central › Ajustes da Central (grupo "Dinheiro, situação e empresa", `07_admin.js`, `TELAS.ajustes`); Central › Clientes › (a clínica) › Cobrança (`05_clientes.js`, fim de `abaCobranca`) | 10 | clareza: o Asaas está em produção desde o `sql/117`; o texto manda esperar algo que já aconteceu | baixo | P |
+| AF-1 | Tirar os textos do sandbox quando o Asaas sair dele (a troca, #66, o último PR da fila; DEC-271): a etiqueta "ligue só depois do teste no sandbox" (sempre visível) e a nota "As edições de dinheiro estão desligadas até o teste no sandbox." (vai no mesmo PR do AF-27) | Central › Ajustes da Central (grupo "Dinheiro, situação e empresa", `07_admin.js`, `TELAS.ajustes`); Central › Clientes › (a clínica) › Cobrança (`05_clientes.js`, fim de `abaCobranca`) | 10 | clareza: depois da troca, o texto mandaria esperar algo que já aconteceu | baixo | P |
 | AF-2 | A chave da lista de espera passa de "Fila de espera" a "Lista de espera"; a dos feriados, de "Bloquear feriados" a "Não atender em feriados" (o catálogo dos campos) | Painel › Assistente › O que ela faz (`04_campos_dados.js`, `func_fila` e `func_feriados`) | 10 e dicionário | clareza: a Lista de espera manda "Ligar em Assistente › O que ela faz", e lá a chave tem outro nome; o catálogo é também o que o assistente de gestão cita | baixo (regravar a lista e o `ia_listas.mjs`) | P |
 | AF-3 | Um nome só para a clínica interna: "clínica de teste" (o dicionário). Hoje a mesma ficha mostra "clínica interna" no alto e "clínica de teste" em Entrada no painel; a lista mostra "interna"; o filtro "De teste" fica ao lado de "Em teste" (teste grátis). Filtro novo: "Clínicas de teste" | Central › Clientes (filtros e etiqueta da linha) e Central › Clientes › (a clínica) (etiqueta do alto, nota da aba Cobrança) (`05_clientes.js`: `FILTROS_CLI`, `ficha`, `abaCobranca`) | 10 e dicionário | clareza: "De teste" e "Em teste" lado a lado são duas coisas diferentes | baixo (regravar a lista: o botão "De teste1") | P |
 | AF-4 | Reordenar o menu Ações da ficha: primeiro o de todo dia (Editar o cadastro, os três Reenviar, Enviar os dados ao e-mail do cadastro), depois a situação leve (Pausar ou Retomar, Reativar, Renovar o congelamento), e só depois, separados por uma linha, os perigosos (Suspender, Congelar, Agendar o cancelamento, Encerrar todos os acessos) e, no fim, como hoje, "É uma clínica de teste" e "Excluir a clínica" | Central › Clientes › (a clínica) › Ações (`05_clientes.js`, `menuAcoes`) | 4 | o reenvio, o pedido mais comum, sobe da 6ª para a 2ª linha; nenhum perigoso fica entre dois reenvios | baixo (os nomes não mudam; os caminhos ficam) | P |
@@ -107,7 +109,7 @@ arquivo ou na lista dos caminhos, "G" mexe no servidor. Onde está escrito "regr
 | AF-24 | O número de avisos não lidos no botão Avisos (barra, trilho e menu), como Hoje já tem; e o "Mais" do celular mostra o número da Saúde do sistema, que hoje só aparece no menu do computador | Central, barra de baixo e trilho (`03_casca.js`, `montarNav`; `04_hoje.js`, `est.contadores`) | 2 | o Jean sabe que há aviso sem tocar | baixo; precisa do total de não lidos na resposta do `inicio` (o `avisos_ver` já conta) | M |
 | AF-25 | "Integração e planilhas" vira um grupo com título dentro de Ajustes da agenda (como "Assinatura e WhatsApp" na Conta), com as 4 linhas (Reservio, Link de agendamento do seu sistema, Importar a agenda de outro sistema, Importações da agenda). O caminho escrito "Agenda › Ajustes da agenda › Integração e planilhas › Reservio" continua valendo, porque o título do grupo pode aparecer no meio (convenção da seção 3 do mapa) | Painel › Agenda › Ajustes da agenda (`08_horarios.js`, o índice e as rotas `agenda/horarios/integracao/…`) | 6 | 1 toque a menos para as 4 telas; fecha a exceção do 4º nível registrada no `reservio-telas.md` sem mudar nenhum caminho citado | médio: rotas, voltar das 4 telas, testes do Reservio e da importação | M |
 | AF-26 | Em Saúde do sistema, a faixa do alto já diz "WhatsApp fora" e "falhas em 7 dias"; os dois números iguais logo abaixo saem (ficam o último aviso recebido e a última foto do dia) | Central › Saúde do sistema (`06_telas.js`, `TELAS.sistema`) | 2 e 20 | clareza | baixo | P |
-| AF-27 | A "clínica de teste da cobrança" (o item de Ações, a etiqueta "teste da cobrança", a chave em Ajustes e o aviso da Visão geral) só aparece com a chave `cobranca_teste_cliente` preenchida, que o `sql/117` esvaziou com o fim do sandbox (DEC-247); por isso hoje não aparece. Vai no mesmo PR do AF-1 (a mesma sobra do sandbox). Sugestão: tirar da tela e do mapa; a ação do servidor (`cobranca_teste_definir`) fica até o Jean decidir | Central › Clientes › (a clínica) › Ações e › Visão geral; Central › Ajustes da Central (`05_clientes.js`, `menuAcoes`, `COBRANCA_TESTE`) | 4 (o raro e o que não se usa mais longe); 10 (mais um "teste") | menos código e menos um sentido para "teste" | médio: o teste de alcance liga o sandbox e grava "Usar como clínica de teste da cobrança" na lista | M |
+| AF-27 | A "clínica de teste da cobrança" (o item de Ações, a etiqueta "teste da cobrança", a chave em Ajustes e o aviso da Visão geral) só aparece com a chave `cobranca_teste_cliente` preenchida, que o SQL da troca do Asaas para a produção esvazia (#66); depois dela, não aparece mais (DEC-271: entra junto com a troca). Vai no mesmo PR do AF-1 (a mesma sobra do sandbox). Sugestão: tirar da tela e do mapa; a ação do servidor (`cobranca_teste_definir`) fica até o Jean decidir | Central › Clientes › (a clínica) › Ações e › Visão geral; Central › Ajustes da Central (`05_clientes.js`, `menuAcoes`, `COBRANCA_TESTE`) | 4 (o raro e o que não se usa mais longe); 10 (mais um "teste") | menos código e menos um sentido para "teste" | médio: o teste de alcance liga o sandbox e grava "Usar como clínica de teste da cobrança" na lista | M |
 | AF-28 | O ⋯ de Pacientes tem um item só ("Organizar: duplicados e importação"). Ele vira um botão discreto "Organizar" ao lado do título, como o "Ajustes da agenda" da Agenda | Painel › Pacientes (`09_pacientes.js`, `cabTela`) | 6 e 7 | 1 toque a menos para duplicados e importação | médio: muda o caminho "Pacientes › ⋯ › Organizar" que o mapa e a assistente citam (regravar a lista e o `ia_listas.mjs`) | P |
 | AF-29 | Se as clínicas bloqueiam horário toda semana, "Bloquear horário" sai do ⋯ e vira um botão secundário ao lado de "Nova consulta" | Painel › Agenda › ⋯ › Bloquear horário (`07_agenda.js`) | 7 | 1 toque a menos, só se for semanal | médio: dois botões no cabeçalho da Agenda; muda um caminho citado ("Agenda › ⋯ Mais › Bloquear horário", em O que mudou no painel) | P |
 
@@ -115,8 +117,8 @@ arquivo ou na lista dos caminhos, "G" mexe no servidor. Onde está escrito "regr
 
 **AF-1 (os textos do sandbox).** Em Ajustes da Central, o grupo "Dinheiro, situação e empresa" mostra sempre a etiqueta
 "ligue só depois do teste no sandbox"; na aba Cobrança da ficha, com as edições de dinheiro desligadas, a nota diz que
-elas estão desligadas "até o teste no sandbox". O Asaas saiu do sandbox pelo `sql/117` (DEC-247). Hoje os dois textos
-pedem ao Jean para esperar algo que já passou. Muda: a etiqueta sai, e a nota passa a "As edições de dinheiro estão
+elas estão desligadas "até o teste no sandbox". Quando o Asaas sair do sandbox (a troca, #66, o último PR da fila), os
+dois textos vão pedir ao Jean para esperar algo que já passou; por isso o AF-1 entra junto com a troca (DEC-271). Muda: a etiqueta sai, e a nota passa a "As edições de dinheiro estão
 desligadas. Ligue em Ajustes da Central › Dinheiro, situação e empresa." Os avisos condicionais "Asaas no sandbox" de
 Hoje e Financeiro ficam: só aparecem se o ambiente voltar ao sandbox.
 
@@ -164,8 +166,8 @@ Assinatura e WhatsApp › Plano e pagamento" e "Conta › Plano e pagamento", qu
 resposta precisa mudar. O cuidado é o "‹ Voltar" das 4 telas, que passa a levar a Ajustes da agenda.
 
 **AF-27 (a clínica de teste da cobrança).** Era a forma de testar plano, cobrança e situação no sandbox com as chaves
-desligadas. Com o Asaas em produção, o item de Ações só aparece se `asaas_ambiente` for `sandbox`, o que não acontece
-mais. Fica código morto na tela e mais um sentido para a palavra "teste". É o item de maior risco da lista porque o
+desligadas. Depois da troca do Asaas para a produção (#66), o item de Ações só aparece se `asaas_ambiente` for `sandbox`,
+o que não vai acontecer mais. Fica código morto na tela e mais um sentido para a palavra "teste". É o item de maior risco da lista porque o
 teste de alcance liga o sandbox para chegar a ele, e o caminho está gravado na lista. Por isso a sugestão é tirar só a
 tela, num PR com o mapa, e deixar a ação do servidor para outra decisão.
 
@@ -203,7 +205,7 @@ Conferido e certo (para não refazer):
 
 O Jean pode responder item por item na tabela. A sugestão de cada um:
 
-- **AF-1:** aprova? Sugestão: **sim** (texto que ficou velho com a DEC-247).
+- **AF-1:** aprova? Sugestão: **sim** (texto que fica velho com a troca do Asaas, #66). Aprovado, junto com a troca (DEC-271).
 - **AF-2:** aprova? Sugestão: **sim** (o painel manda ligar algo que lá tem outro nome).
 - **AF-3:** aprova? Sugestão: **sim** ("De teste" ao lado de "Em teste" confunde).
 - **AF-4:** aprova? Sugestão: **sim** (só a ordem muda; os nomes e as confirmações ficam).

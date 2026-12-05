@@ -12,8 +12,8 @@ da seção 6 vêm de lá.
 
 **Estado:** o fluxo e o plano saíram (DEC-263) e o Jean aprovou todas as sugestões em 05/12/2026 (DEC-265, seção 8).
 A retomada de quem parou é a decisão dele de 04/12/2026 (seção 5, DEC-263). O CP-1 (a pesquisa de
-design e a prancheta, [`docs/front/cadastro-progressivo.md`](../front/cadastro-progressivo.md)) saiu e espera o ok do Jean
-às fotos (Q-CP1-1 a Q-CP1-7); o CP-2 começa depois dele.
+design e a prancheta, [`docs/front/cadastro-progressivo.md`](../front/cadastro-progressivo.md)) saiu, e o Jean aprovou
+as fotos e as Q-CP1-1 a Q-CP1-7 com as sugestões em 05/12/2026 (DEC-270); o CP-2 segue.
 
 ## 1. Hoje
 
