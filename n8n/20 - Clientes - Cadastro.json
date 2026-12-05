@@ -513,13 +513,13 @@
     {
       "id": "71a8f79e-7a3c-44a0-8035-f1da043c33ab",
       "name": "Avisar o Jean do cadastro?",
+      "notes": "DEC-254: o cadastro novo (o lead da etapa 1, da primeira vez, e todo aceite de quem ainda está na fase inicial) manda e-mail ao Jean com o nome, o telefone, o código e o passo.",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
         1452,
         560
       ],
-      "notes": "DEC-254: o cadastro novo (o lead da etapa 1, da primeira vez, e todo aceite de quem ainda está na fase inicial) manda e-mail ao Jean com o nome, o telefone, o código e o passo.",
       "parameters": {
         "conditions": {
           "options": {
@@ -549,14 +549,15 @@
     {
       "id": "0fb1c05e-1b48-4aa4-b8e3-38e8c044dafd",
       "name": "Ler e-mail do Jean",
+      "notes": "O mesmo endereço dos alertas da Central (o 02 lê daqui).",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
       "retryOnFail": true,
+      "onError": "continueRegularOutput",
       "position": [
         1676,
         560
       ],
-      "notes": "O mesmo endereço dos alertas da Central (o 02 lê daqui).",
       "parameters": {
         "operation": "executeQuery",
         "query": "-- DEC-254: o e-mail do Jean é o usuário da Central, como no 02.\n-- DEC-267 (sql/124): a cota do dia dos e-mails de lead (o aceite, cliente novo, não conta).\nSELECT usuario AS email_jean, rx_lead_email_cota($1::text) AS cota FROM central_acesso WHERE id = 1;",
@@ -569,8 +570,7 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "69e47c6b-8aae-4627-b7ce-5a64c368696d",
@@ -588,16 +588,17 @@
     {
       "id": "40cedaec-ba99-46bb-b0cf-4fa62c5f0f52",
       "name": "Notificar (e-mail do cadastro)",
+      "notes": "API HTTP do Resend, com a chave na credencial \"Resend\" (Header Auth). Só ao e-mail do Jean (DEC-254).",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "retryOnFail": true,
       "maxTries": 3,
       "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput",
       "position": [
         2124,
         560
       ],
-      "notes": "API HTTP do Resend, com a chave na credencial \"Resend\" (Header Auth). Só ao e-mail do Jean (DEC-254).",
       "parameters": {
         "method": "POST",
         "url": "https://api.resend.com/emails",
@@ -615,8 +616,7 @@
           "id": "go96Vh6kalFyVktS",
           "name": "Resend"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     }
   ],
   "connections": {

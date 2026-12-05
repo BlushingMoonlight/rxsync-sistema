@@ -1,5 +1,5 @@
 {
-  "id": "RXChatDaMaria45",
+  "id": "4n6iaWwtiqAC8MbA",
   "name": "45 - Site - Chat da Maria",
   "active": true,
   "nodes": [
@@ -364,6 +364,7 @@
     {
       "id": "05f0a5c3-7333-4b1a-bc43-84752a6de26a",
       "name": "Notificar (e-mail do chat)",
+      "notes": "API HTTP do Resend, com a chave na credencial \"Resend\" (Header Auth). Só ao e-mail do Jean, sem dado pessoal (Q-CM-7).",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "retryOnFail": true,
@@ -374,7 +375,6 @@
         1960,
         20
       ],
-      "notes": "API HTTP do Resend, com a chave na credencial \"Resend\" (Header Auth). Só ao e-mail do Jean, sem dado pessoal (Q-CM-7).",
       "parameters": {
         "method": "POST",
         "url": "https://api.resend.com/emails",
@@ -637,13 +637,13 @@
     }
   },
   "settings": {
-    "executionOrder": "v1",
-    "timezone": "America/Sao_Paulo",
-    "errorWorkflow": "lOXNywTs0XXrWmuu",
-    "callerPolicy": "workflowsFromSameOwner",
-    "availableInMCP": false,
-    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
     "saveDataErrorExecution": "none",
-    "saveManualExecutions": false
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
   }
 }

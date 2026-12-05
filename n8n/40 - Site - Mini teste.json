@@ -767,6 +767,7 @@
     {
       "id": "9236ac01-0e3f-40e2-b401-7071ce6354f7",
       "name": "Notificar (e-mail do teste)",
+      "notes": "API HTTP do Resend, com a chave na credencial \"Resend\" (Header Auth). Só ao e-mail do Jean (DEC-261).",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "retryOnFail": true,
@@ -777,7 +778,6 @@
         1988,
         444
       ],
-      "notes": "API HTTP do Resend, com a chave na credencial \"Resend\" (Header Auth). Só ao e-mail do Jean (DEC-261).",
       "parameters": {
         "method": "POST",
         "url": "https://api.resend.com/emails",

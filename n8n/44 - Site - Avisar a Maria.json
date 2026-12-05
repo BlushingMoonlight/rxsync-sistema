@@ -1,5 +1,5 @@
 {
-  "id": "RXAvisarMaria44",
+  "id": "oxm0Yt9WQ4YtIEJM",
   "name": "44 - Site - Avisar a Maria",
   "active": true,
   "nodes": [
@@ -328,13 +328,13 @@
     }
   },
   "settings": {
-    "executionOrder": "v1",
-    "timezone": "America/Sao_Paulo",
-    "errorWorkflow": "lOXNywTs0XXrWmuu",
-    "callerPolicy": "workflowsFromSameOwner",
-    "availableInMCP": false,
-    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
     "saveDataErrorExecution": "none",
-    "saveManualExecutions": false
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
   }
 }

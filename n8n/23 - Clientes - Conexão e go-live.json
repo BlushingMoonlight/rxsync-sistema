@@ -1926,6 +1926,7 @@
       }
     },
     {
+      "id": "93bfb3a0-5082-4b99-9a05-d429006f2d95",
       "name": "Sessão travada?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
@@ -1955,13 +1956,19 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "93bfb3a0-5082-4b99-9a05-d429006f2d95"
+      }
     },
     {
+      "id": "00493b49-b8e4-485c-b7af-02b1d0116668",
       "name": "Desfazer a sessão travada",
+      "notes": "DEC-251: no estado connecting, o /instance/connect só devolve o código guardado (às vezes nenhum, para sempre). A saída (logout) desfaz a sessão travada, e o código novo vem em seguida. Se a Evolution recusar (a Baileys não sai com a conexão fechada), a saída de erro religa, espera e tenta de novo.",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput",
       "position": [
         -2464,
         320
@@ -1980,16 +1987,10 @@
           "id": "7RJK1QI2PSCAwlSg",
           "name": "Evolution API"
         }
-      },
-      "retryOnFail": true,
-      "maxTries": 2,
-      "waitBetweenTries": 3000,
-      "alwaysOutputData": true,
-      "onError": "continueErrorOutput",
-      "notes": "DEC-251: no estado connecting, o /instance/connect só devolve o código guardado (às vezes nenhum, para sempre). A saída (logout) desfaz a sessão travada, e o código novo vem em seguida. Se a Evolution recusar (a Baileys não sai com a conexão fechada), a saída de erro religa, espera e tenta de novo.",
-      "id": "00493b49-b8e4-485c-b7af-02b1d0116668"
+      }
     },
     {
+      "id": "e816a584-5bb0-44ae-ab76-1ffaab58a2cf",
       "name": "Separar quem religar",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1999,13 +2000,16 @@
       ],
       "parameters": {
         "jsCode": "// DEC-252: um item por clínica com a conexão travada (connecting) na queda confirmada, uma vez por queda.\nreturn ($('Mudou a conexão?').first().json.religar || []).map(a => ({ json: a }));"
-      },
-      "id": "e816a584-5bb0-44ae-ab76-1ffaab58a2cf"
+      }
     },
     {
+      "id": "b64269c9-705b-4b7f-aaa2-3fff2a891a85",
       "name": "Religar a conexão travada",
+      "notes": "DEC-252: o \"Restart\" da Evolution fecha a conexão e abre de novo pela sessão guardada; não desfaz o aparelho conectado.",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         -1568,
         2648
@@ -2029,16 +2033,14 @@
           "id": "7RJK1QI2PSCAwlSg",
           "name": "Evolution API"
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput",
-      "notes": "DEC-252: o \"Restart\" da Evolution fecha a conexão e abre de novo pela sessão guardada; não desfaz o aparelho conectado.",
-      "id": "b64269c9-705b-4b7f-aaa2-3fff2a891a85"
+      }
     },
     {
+      "id": "54e88536-9bc1-4856-ad6b-4dea79ff1982",
       "name": "Notificar (religou)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
       "position": [
         -1344,
         2648
@@ -2070,14 +2072,16 @@
           "id": "7RJK1QI2PSCAwlSg",
           "name": "Evolution API"
         }
-      },
-      "onError": "continueRegularOutput",
-      "id": "54e88536-9bc1-4856-ad6b-4dea79ff1982"
+      }
     },
     {
+      "id": "5d7415c7-a522-4787-bea8-59c4ad797c57",
       "name": "Ler motivo da queda",
+      "notes": "DEC-252: a Evolution guarda o código da última desconexão que ela não religa sozinha (401, o WhatsApp desfez o aparelho; 403; 402; 406). Só leitura.",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         -1568,
         2048
@@ -2100,13 +2104,10 @@
           "id": "7RJK1QI2PSCAwlSg",
           "name": "Evolution API"
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput",
-      "notes": "DEC-252: a Evolution guarda o código da última desconexão que ela não religa sozinha (401, o WhatsApp desfez o aparelho; 403; 402; 406). Só leitura.",
-      "id": "5d7415c7-a522-4787-bea8-59c4ad797c57"
+      }
     },
     {
+      "id": "3e64688b-0dde-4b4a-860c-225f34084ced",
       "name": "Juntar o motivo",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -2116,13 +2117,16 @@
       ],
       "parameters": {
         "jsCode": "// DEC-252: junta a cada aviso o motivo da última desconexão que a Evolution guardou (o código da Baileys), pelo nome da\n// instância. Sem resposta, o aviso segue sem o motivo.\nconst avisos = $('Separar avisos (conexão)').all().map(i => i.json);\nconst lidas = $input.all().map(i => i.json).filter(r => r && r.name);\n// Na v2.3.7, a Evolution só guarda o código quando não volta a ligar sozinha (401, 403, 402 e 406). Com a conexão travada\n// (connecting), o código guardado pode ser de uma queda anterior: o alerta diz isso.\nconst nomes = { 401: 'o WhatsApp desfez o aparelho conectado (loggedOut): só volta lendo o código', 403: 'o WhatsApp recusou o número (forbidden)',\n  402: 'o WhatsApp recusou a conexão (402)', 406: 'o WhatsApp recusou a conexão (406)' };\nreturn avisos.map(a => {\n  const r = lidas.find(x => x.name === a.instancia) || {};\n  const cod = r.disconnectionReasonCode;\n  const quando = r.disconnectionAt ? new Date(r.disconnectionAt).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '';\n  const motivo = cod ? 'Última desconexão guardada pela Evolution: ' + cod + ' (' + (nomes[cod] || 'código da Baileys') + ')' + (quando ? ', em ' + quando : '') + (a.estado === 'close' ? '' : ', pode ser de uma queda anterior') + '.' : '';\n  return { json: { ...a, motivo } };\n});"
-      },
-      "id": "3e64688b-0dde-4b4a-860c-225f34084ced"
+      }
     },
     {
+      "id": "4ce12061-7529-493e-84ad-c4dfe87c5db3",
       "name": "Religar para desfazer",
+      "notes": "DEC-251: a saída falhou com a conexão fechada; o \"Restart\" abre a conexão de novo (pela sessão guardada) para a saída funcionar.",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         -2352,
         176
@@ -2141,14 +2145,12 @@
           "id": "7RJK1QI2PSCAwlSg",
           "name": "Evolution API"
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput",
-      "notes": "DEC-251: a saída falhou com a conexão fechada; o \"Restart\" abre a conexão de novo (pela sessão guardada) para a saída funcionar.",
-      "id": "4ce12061-7529-493e-84ad-c4dfe87c5db3"
+      }
     },
     {
+      "id": "6da01614-5656-4769-91f8-5a4b83b2bc04",
       "name": "Esperar a conexão abrir",
+      "webhookId": "6dedc6ab-88e6-4062-955a-46f68d85a2a0",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
@@ -2158,14 +2160,16 @@
       "parameters": {
         "amount": 5,
         "unit": "seconds"
-      },
-      "webhookId": "6dedc6ab-88e6-4062-955a-46f68d85a2a0",
-      "id": "6da01614-5656-4769-91f8-5a4b83b2bc04"
+      }
     },
     {
+      "id": "204b7b69-f3a7-42b0-9057-e358c208cab2",
       "name": "Desfazer de novo",
+      "notes": "DEC-251: a segunda tentativa de desfazer a sessão travada. Se falhar de novo, segue: o painel espera e, sem código, avisa o Jean (qr_nao_veio).",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         -2128,
         176
@@ -2184,14 +2188,13 @@
           "id": "7RJK1QI2PSCAwlSg",
           "name": "Evolution API"
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput",
-      "notes": "DEC-251: a segunda tentativa de desfazer a sessão travada. Se falhar de novo, segue: o painel espera e, sem código, avisa o Jean (qr_nao_veio).",
-      "id": "204b7b69-f3a7-42b0-9057-e358c208cab2"
+      }
     },
     {
+      "id": "b4c08281-e2c6-434c-8984-9464abbb24b2",
       "name": "Esperar a limpeza da sessão",
+      "webhookId": "59e40436-7413-4518-8e27-168afb2e8e8b",
+      "notes": "DEC-251: depois da saída, a Evolution apaga a sessão antiga sem esperar; o código novo só é pedido depois, para a sessão nova não ser apagada junto.",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
@@ -2201,12 +2204,20 @@
       "parameters": {
         "amount": 3,
         "unit": "seconds"
-      },
-      "webhookId": "59e40436-7413-4518-8e27-168afb2e8e8b",
-      "id": "b4c08281-e2c6-434c-8984-9464abbb24b2",
-      "notes": "DEC-251: depois da saída, a Evolution apaga a sessão antiga sem esperar; o código novo só é pedido depois, para a sessão nova não ser apagada junto."
+      }
     },
     {
+      "id": "fcacb8da-52bb-4f08-8af5-8ba3b29f9d22",
+      "name": "Ler motivo (vigia)",
+      "notes": "DEC-257: o motivo da última desconexão guardado pela Evolution (o código da Baileys e a hora), a cada rodada, como texto (um item por clínica). O \"Mudou a conexão?\" separa o aparelho desfeito pelo WhatsApp (401 ou 403 depois da última vez conectado) da conexão travada.",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        -2244,
+        2408
+      ],
       "parameters": {
         "url": "=https://rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io/instance/fetchInstances?instanceName={{ $('Quem vigiar').item.json.instancia }}",
         "authentication": "genericCredentialType",
@@ -2222,23 +2233,12 @@
           "timeout": 10000
         }
       },
-      "name": "Ler motivo (vigia)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        -2244,
-        2408
-      ],
-      "id": "fcacb8da-52bb-4f08-8af5-8ba3b29f9d22",
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
           "name": "Evolution API"
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput",
-      "notes": "DEC-257: o motivo da última desconexão guardado pela Evolution (o código da Baileys e a hora), a cada rodada, como texto (um item por clínica). O \"Mudou a conexão?\" separa o aparelho desfeito pelo WhatsApp (401 ou 403 depois da última vez conectado) da conexão travada."
+      }
     }
   ],
   "connections": {
