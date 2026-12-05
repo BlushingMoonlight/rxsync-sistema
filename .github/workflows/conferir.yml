@@ -9,6 +9,8 @@ name: Conferir pull request
 #   só quando houve Merge nas últimas 24 horas (o commit [backup] da cópia não conta); a falha vira Issue pelo "Aviso dos testes do dia".
 on:
   pull_request:
+    # ADR 0016, item 13: "edited" só para a troca de base (o Merge do topo da pilha muda a base para a main).
+    types: [opened, synchronize, reopened, ready_for_review, edited]
   schedule:
     - cron: '27 9 * * *'
   workflow_dispatch:
@@ -22,6 +24,8 @@ concurrency:
 
 jobs:
   conferir:
+    # Editar só o título ou a descrição do PR não roda nada; trocar a base, sim.
+    if: github.event.action != 'edited' || github.event.changes.base != null
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -56,7 +60,11 @@ jobs:
   testes:
     name: Cenários e testes
     needs: conferir
-    if: needs.conferir.outputs.testes == 'true'
+    # ADR 0016, item 13: os testes pesados só no PR que vai para a main e não é rascunho (numa pilha, só o topo,
+    # depois que o Merge muda a base dele para a main); os PRs do meio da pilha rodam só a conferência leve.
+    if: >-
+      needs.conferir.outputs.testes == 'true'
+      && (github.event_name != 'pull_request' || (github.event.pull_request.base.ref == 'main' && github.event.pull_request.draft == false))
     runs-on: ubuntu-latest
     timeout-minutes: 15   # levam cerca de 3 minutos
     services:
