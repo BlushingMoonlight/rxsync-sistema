@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-273**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-274**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -307,7 +307,7 @@ correspondente.
 | [DEC-268](#dec-268) | O pedido do chat em Leads com o próprio prefixo (`h-`) também nas marcas, e o teto geral de 30 pedidos do chat por hora (`sql/126`) | vigente | — |
 | [DEC-269](#dec-269) | O teto geral do chat avisa o Jean uma vez por hora, só na Central, no aparelho e no e-mail (pelo 02; não pela Maria, decisão do Jean), e o índice da contagem por hora (`sql/127`) | vigente | — |
 | [DEC-270](#dec-270) | As Q-CP1-1 a Q-CP1-7 do cadastro progressivo respondidas pelo Jean com as sugestões: o e-mail e o código sem senha, só o código no começo, o WhatsApp da clínica, um aceite só e a caixa de novidades em Conta, o mínimo numa tela, a primeira cobrança no fim do teste e a recusa sem confirmar o número | vigente | — |
-| [DEC-271](#dec-271) | Os 29 achados do ajuste fino (AF-1 a AF-29) aprovados pelo Jean como sugeridos: o AF-28 fica como está; o AF-1 e o AF-27 só junto com a troca do Asaas para a produção; o AF-29 só se o bloqueio for semanal | vigente | — |
+| [DEC-271](#dec-271) | Os 29 achados do ajuste fino (AF-1 a AF-29) aprovados pelo Jean como sugeridos: o AF-28 fica como está (substituído pela DEC-273); o AF-1 e o AF-27 só junto com a troca do Asaas para a produção; o AF-29 só se o bloqueio for semanal | vigente (o AF-28, substituído em parte pela DEC-273) | — |
 | [DEC-272](#dec-272) | A assistente só responde mensagem nova do paciente, uma vez cada (nada do histórico que a reconexão reentrega, do próprio aparelho nem de robô de empresa); fica calada 12 horas depois que a clínica responde; nunca retoma conversa sozinha (a retomada sai para todas); assunto que não é da clínica não vira oferta de consulta; o arquivo que ela não lê vai para a equipe com um "Recebi" só | vigente | — |
 | [DEC-273](#dec-273) | O ajuste fino do painel no código (AF-2, AF-6, AF-9, AF-19, AF-20, AF-21 e AF-28): os nomes do dicionário, os filtros da Agenda no feminino sem o "Ver as canceladas" no ⋯, e o "Organizar" ao lado do título de Pacientes (o AF-28 entra agora, por escolha da sessão, que o Jean deixou decidir); o AF-25 fica para um PR próprio | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
@@ -7113,7 +7113,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   - na ação do servidor `cobranca_teste_definir` (AF-27), nada muda até o Jean decidir.
 - **Por quê:** são ajustes sem revolução, que tiram nomes duplicados e toques a mais.
 - **Descartado:** aplicar o AF-1 e o AF-27 já (o Asaas segue no sandbox, e os dois textos passariam a mentir).
-- **Situação:** vigente.
+- **Situação:** vigente (o AF-28, substituído em parte pela DEC-273).
 - **Código antigo:** —
 - **Origem:** a resposta do Jean de 05/12/2026, trazida pelo orquestrador.
 - **Mapa:** [central](mapa/central.md), [funcionalidades](mapa/funcionalidades.md)

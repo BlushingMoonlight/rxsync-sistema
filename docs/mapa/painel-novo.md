@@ -100,7 +100,7 @@ padrão de nomes da #265 (DEC-239).
 | Botão que abre o teste | **Testar a assistente** | Testar | — | — | — | 23 `testar`, `teste.html` |
 | Conversa de exemplo do site | **Teste a assistente agora** (mini teste) | — | — | Crescimento (bloco Mini testes) | Central › Avisos (Vendas, DEC-184) | workflow 40, `mini_teste` |
 | Clínica interna da RXSync | **clínica de teste** | — | — | clínica de teste da cobrança | — | `interna` |
-| Lista de quem espera vaga | **Lista de espera** | Espera; "Fila de espera" (Funções) | — | Lista de espera | — | `fila_espera`, `func_fila`, `agenda_fila` |
+| Lista de quem espera vaga | **Lista de espera** | Espera; "Fila de espera" (Funções, até a DEC-273) | — | Lista de espera | — | `fila_espera`, `func_fila`, `agenda_fila` |
 | Histórico de entradas no painel | **Acessos recentes** | Acessos recentes | — | **Acessos recentes** (era "Histórico do painel" até a entrega 5) | "Novo acesso ao painel" | `acessos_recentes`, `cliente_painel_historico` |
 | Oferecer horários colados | **Agrupar pacientes** | Agrupar pacientes | — | Agrupar pacientes (era "Empilhamento" até a entrega 5) | — | `func_empilhamento` |
 | Marcar uma consulta pela equipe | **Nova consulta** | Nova (Agenda), Lançar consulta (Hoje) | — | — | — | `agenda_criar` |
@@ -115,7 +115,7 @@ padrão de nomes da #265 (DEC-239).
 | As funções ligáveis da assistente | **O que ela faz** | Funções da assistente | — | Plano e recursos › botões `func_*` | — | os `func_*` |
 | Agenda separada por médico | **Agenda por médico** | Agenda por médico | site e `contratar.html`: "Agenda por profissional" (**exceção**, DEC-198: o site fala também com dentista, psicólogo e fisioterapeuta) | Agenda por médico | — | `func_medicos`, `rx_modo_medicos` |
 | Perguntas da pré-consulta | **Perguntas antes de agendar** | idem | site e `contratar.html` desde a DEC-198 (antes "Perguntas antes de marcar") | Perguntas antes de agendar (em Agregados, era "Pré-consulta" até a entrega 5) | Termos: "pré-consulta" | `func_preconsulta`, `perguntas_preconsulta` |
-| Feriados (1 chave desde o `sql/072`, S12) | **Não atender em feriados** (um controle, que grava o `func_feriados`) | "Bloquear feriados" (Funções) e "Não atender" (Feriados) | — | — | — | `func_feriados` (o `feriados_config` guarda a cidade, os facultativos e as exceções) |
+| Feriados (1 chave desde o `sql/072`, S12) | **Não atender em feriados** (um controle, que grava o `func_feriados`) | "Bloquear feriados" (Funções, até a DEC-273) e "Não atender" (Feriados) | — | — | — | `func_feriados` (o `feriados_config` guarda a cidade, os facultativos e as exceções) |
 | Lembretes (2 controles no banco) | **Lembretes de consulta** (um controle) | "Lembretes de consulta" (Funções) e os horários (Mensagens automáticas) | — | — | — | `func_lembretes` + `lembrete_horarios` |
 | Pausa pedida pela clínica | **Pausada** | Assistente pausada | — | Pausada (pelo painel) | — | 29 `assistente_pausar`, `pausa_painel_*` |
 | Parada por falta de pagamento | **Suspensa** | Assistente suspensa | — | Suspenso | "Assistente suspensa por falta de pagamento" | `status = 'Suspenso'` |
@@ -140,7 +140,7 @@ padrão de nomes da #265 (DEC-239).
 | A janela do site onde o visitante deixa a dúvida para a Maria (a assistente virtual da RXSync, uma IA) | — | — | — (o botão do canto do site) | — | **chat da Maria** (nunca "Assistente" sozinho: "Assistente" é a IA da clínica) | `assets/chat-maria.js`, workflow 45; DEC-266 |
 | O que a RXSync grava quando alguém envia pelo chat da Maria | — | — | — | **pedido do chat** (em Leads, "Chat do site") | "Pedido do chat" | `chat_pedidos`, `CHAT-NNN`, `sql/125`; DEC-266 |
 | O Chatwoot do site, só até o passo 16 | — | — | — | — | **chat da equipe** ("Abrir o chat da equipe") | `?suporte=1`; DEC-266 |
-| O paciente que pediu para não receber o que a clínica inicia (retorno, convite para voltar, convite do Google) | **Não contatar** (filtro e etiqueta; botões "Marcar como não contatar" e "Voltar a contatar", DEC-273) | "Não quer receber avisos" e "Voltar a enviar avisos" (botões da ficha) | — | — | — | `paciente_nao_contatar`, `pacientes.nao_contatar_em` |
+| O paciente que pediu para não receber o que a clínica inicia (retorno, convite para voltar, convite do Google) | **Não contatar** (filtro e etiqueta; botões "Marcar como não contatar" e "Voltar a contatar", DEC-273) | — (antes da DEC-273, os botões "Não quer receber avisos" e "Voltar a enviar avisos") | — | — | — | `paciente_nao_contatar`, `pacientes.nao_contatar_em` |
 
 ## 3. Caminhos que o servidor cita
 
@@ -373,7 +373,7 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 36 | Cancelar consulta | Consulta (fim) | botão de perigo → janela, com "Motivo (opcional)" (S4, `sql/075`: "O paciente pediu", "A clínica precisou desmarcar", "Marcada por engano" ou "Outro motivo", com até 100 letras); a cancelada mostra o motivo; na cancelada, "Desfazer o cancelamento" (S13, `sql/066`, nível 2) | 2 | `agenda_cancelar`, `agenda_cancelar_desfazer` | equipe | diária |
 | 36b | "Chegou" e "Faltou" (S4, `sql/075`) | Consulta que já começou | botões "Chegou" e "Faltou"; marcado, "Desmarcar" (com "Desfazer" no aviso rápido) | 0 | `agenda_comparecimento` | equipe | várias/dia |
 | 37 | Excluir uma cancelada | Consulta (canceladas) | botão de perigo → janela | 2 | `agenda_excluir` | equipe | rara |
-| 38 | Excluir todas as canceladas | Agenda, filtro Cancelados | ação em lote → janela | 2 (quantidade no botão) | `agenda_excluir` de cada cancelada que a lista mostra (desde o pente fino da camada 3, I-04; antes, `agenda_excluir_cancelados` apagava todas as da clínica, também as de outro médico e as de fora da lista) | equipe | rara |
+| 38 | Excluir todas as canceladas | Agenda, filtro Canceladas | ação em lote → janela | 2 (quantidade no botão) | `agenda_excluir` de cada cancelada que a lista mostra (desde o pente fino da camada 3, I-04; antes, `agenda_excluir_cancelados` apagava todas as da clínica, também as de outro médico e as de fora da lista) | equipe | rara |
 | 39 | Exportar para Google, Outlook ou iPhone | Agenda › ⋯ Mais | botão → arquivo | — | `agenda_listar` (o arquivo é montado no aparelho) | dono | rara |
 | 40 | Ver e excluir documentos | Agenda › Documentos | lista + excluir | excluir: 2 | `agenda_documentos`, `agenda_documento_excluir` | equipe | semanal |
 | 41 | Ver a lista de espera | Agenda › Lista de espera | lista (só leitura) | — | `agenda_fila` | equipe | semanal |
@@ -591,7 +591,7 @@ de mim → o conteúdo → o resto → o que é perigoso, no fim.
 | Tela nova | Molde | Ordem dos blocos | Vem de |
 | --- | --- | --- | --- |
 | Hoje | A | faixa de estado · primeiros passos (só no começo; com o cartão de estado, sem repetir o WhatsApp; com a linha de instalar ou de notificações) · precisa de você (não pagas, não vistas, documentos) · consultas de hoje · amanhã em uma linha · 3 números do mês + "Ver resultados" · "Neste aparelho" (instalar ou notificações, quando não há primeiros passos; [auditoria de 01/11/2026](../auditorias/2026-11-01-fluxo-e-design.md), FD-01) | Hoje |
-| Agenda | B | visão (Dia, Semana) e data na mesma fileira · filtro por médico (só com médicos) · lista ou calendário · "+ Nova consulta" fixo · botão "Ajustes da agenda" ao lado do ⋯ (antes "Horários", DEC-197; #219: antes só pela lupa; não é uma quarta aba porque as abas são visões do mesmo conteúdo, regra 5) · ⋯ Mais: Bloquear horário, Exportar, Canceladas | aba Consultas da Agenda |
+| Agenda | B | visão (Dia, Semana) e data na mesma fileira · filtro por médico (só com médicos) · lista ou calendário · "+ Nova consulta" fixo · botão "Ajustes da agenda" ao lado do ⋯ (antes "Horários", DEC-197; #219: antes só pela lupa; não é uma quarta aba porque as abas são visões do mesmo conteúdo, regra 5) · ⋯ Mais: Bloquear horário, Exportar (as canceladas no filtro Canceladas, DEC-273) | aba Consultas da Agenda |
 | Consulta | C (folha no celular) | paciente, hora e estado · Paga, Enviar link, Remarcar · dados, perguntas antes de agendar, observações · abrir no WhatsApp · Cancelar (no fim) | linha da agenda |
 | Agenda › Lista de espera | B (visão da Agenda) | lista da fila | aba Espera |
 | Agenda › Documentos | B (visão da Agenda) | lista dos documentos | aba Documentos |
@@ -603,7 +603,7 @@ de mim → o conteúdo → o resto → o que é perigoso, no fim.
 | Feriados | E | chave "Não atender em feriados" · estado e cidade · facultativos · exceções | parte da aba Horários |
 | Receber dos pacientes | E | chave do link · "Como a clínica recebe": Meus links de pagamento ou Asaas da clínica (o estado do Asaas; escolher o Asaas abre o conectar em F, voltar aos links desconecta, nível 2) · só no Asaas: a situação e o valor da consulta · link geral, frase, no lembrete · por tipo de consulta (com agenda por médico): o link ou "usa o link geral" (no Asaas, o valor), um toque abre "Editar tipo de consulta"; o médico que recebe no consultório (DEC-197) | Pagamento e Asaas |
 | Integração e planilhas | D | Reservio (F) · Link do seu sistema (E) · Importar agenda (F) · Importações (B) | aba Integração |
-| Pacientes | B | busca · filtros na mesma fileira · lista · "+ Novo paciente" fixo · ⋯ Mais: Organizar | Pacientes |
+| Pacientes | B | busca · filtros na mesma fileira · lista · "+ Novo paciente" fixo · botão "Organizar" ao lado do título (DEC-273; antes, no ⋯) | Pacientes |
 | Paciente | C | nome, telefone, código · consultas · não contatar · juntar · excluir (no fim) | ficha |
 | Pacientes › Organizar | D | Possíveis duplicados · Importar pacientes (F) · Importações (B) | links de Pacientes |
 | Assistente | D | estado (Atendendo · Pausar · Testar) no topo · O que ela sabe (Sua clínica, Valores, Informações extras, Perguntas frequentes, editáveis desde o `sql/076`) · Como ela fala (Jeito de conversar, Mensagens automáticas, Limites) · O que ela pode fazer (Urgência e equipe, O que ela faz) | Assistente |
@@ -851,7 +851,7 @@ stateDiagram-v2
 
 | Marca | Coluna | Quem muda | Na tela |
 | --- | --- | --- | --- |
-| Estado | `status` (`confirmado`, `cancelado`) | IA, equipe, Reservio; a equipe desfaz o cancelamento (`sql/066`) | Cancelada só no filtro Cancelados |
+| Estado | `status` (`confirmado`, `cancelado`) | IA, equipe, Reservio; a equipe desfaz o cancelamento (`sql/066`) | Cancelada só no filtro Canceladas |
 | Vista | `visto` | equipe (abrir a consulta; "Marcar como não vista" desmarca, desde o `sql/066`) | "Nova" em Hoje e no filtro Novas até abrir |
 | Paga | `pago_em`, `pago_origem` | equipe (toque) ou o Asaas da clínica | selo "Paga" / "Não paga" na linha |
 | Presença confirmada | `presenca_confirmada` | o paciente, pelo lembrete | "confirmou presença" na linha |

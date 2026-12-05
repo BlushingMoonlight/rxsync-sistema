@@ -564,3 +564,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-269](../decisoes.md#dec-269) · O aviso do teto geral do chat em Alertas, um por hora (tipo `chat_teto`, pelo 02)
 - [DEC-271](../decisoes.md#dec-271) · O ajuste fino da Central e do painel: os 29 achados aprovados; o AF-1 e o AF-27 só com a troca do Asaas
 - [DEC-272](../decisoes.md#dec-272) · A retomada da conversa parada saiu: a ficha não edita mais o `followup_horas` e o assistente da Central (06) não cita mais "Retomar conversa parada" (`sql/129`)
+- [DEC-273](../decisoes.md#dec-273) · O assistente da Central (06) com os nomes novos do painel: Pacientes › Organizar, "Lista de espera", "Não atender em feriados" (`sql/130`)
