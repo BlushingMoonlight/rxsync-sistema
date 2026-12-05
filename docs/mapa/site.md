@@ -444,8 +444,8 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 
 **PR A da #191 (`rxsync` #78, Merge em 23/10/2026):** o código da prospecção fora do Google Analytics (N-36, código; a prospecção saiu com a DEC-224);
 a regra de segurança do navegador (CSP) no painel, a primeira página depois da Central (N-39; o `scripts/csp.mjs` grava a
-regra e o `verificar_site.mjs` confere; detalhe no [painel](painel.md)); os testes de tela no GitHub em todo PR do site
-(trabalho "Testes de tela" do `conferir.yml`: 19 testes, com o n8n simulado, N-37), com o `painel_entrada.mjs` esperando
+regra e o `verificar_site.mjs` confere; detalhe no [painel](painel.md)); os testes de tela no GitHub nos PRs do site que mexem em tela, estilo ou
+script (e todos uma vez por dia na `main` quando houve Merge, ADR 0016; trabalho "Testes de tela" do `conferir.yml`: 19 testes, com o n8n simulado, N-37), com o `painel_entrada.mjs` esperando
 por condição (N-61) e os testes novos da contratação e do painel › Pacientes (N-70); na demonstração por link (que saiu na DEC-214), o
 "Abrir Água" passou a abrir a folha depois da troca de aba; README com todas as pastas (N-48), `sitemap.xml` com as datas de 22/10 (N-67) e os
 comentários sem número de achado (N-51; o `verificar_site.mjs` recusa). As outras páginas ganharam a CSP no PR C (`rxsync` #79).

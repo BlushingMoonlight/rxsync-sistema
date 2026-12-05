@@ -1,0 +1,69 @@
+name: Aviso dos testes do dia
+
+# ADR 0016: os testes completos rodam uma vez por dia na main quando houve Merge (o "Conferir pull request" daqui, às
+# 6h27, e o do site, rxsync, às 6h17). Às 9h17 (Brasília), com folga para o site (até cerca de 1 hora) e para o atraso
+# das rodadas agendadas do GitHub, este workflow olha a última
+# rodada do dia de cada um e, se falhou, abre uma Issue aqui (o rxsync é público e não tem Issues). Se já houver uma
+# Issue aberta com o mesmo título, comenta nela em vez de abrir outra. Gasta menos de 1 minuto por dia.
+on:
+  schedule:
+    - cron: '17 12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  issues: write
+
+concurrency:
+  group: aviso-testes
+  cancel-in-progress: false
+
+jobs:
+  avisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Conferir as rodadas do dia e avisar a falha
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AQUI: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          desde=$(date -u -d '6 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          for repo in "$AQUI" "BlushingMoonlight/rxsync"; do
+            # A rodada agendada de hoje do "Conferir pull request" (o rxsync é público: o GITHUB_TOKEN lê as Actions dele).
+            linha=$(gh api "repos/$repo/actions/workflows/conferir.yml/runs?event=schedule&branch=main&per_page=1" \
+              --jq ".workflow_runs[] | select(.created_at >= \"$desde\") | [.conclusion // .status, .html_url] | @tsv")
+            if [ -z "$linha" ]; then echo "$repo: sem rodada agendada hoje."; continue; fi
+            resultado=$(cut -f1 <<< "$linha"); link=$(cut -f2 <<< "$linha")
+            echo "$repo: $resultado ($link)"
+            case "$resultado" in
+              queued|in_progress|waiting|pending|requested) echo "::warning title=Testes do dia::$repo ainda rodando ($link); não deu para conferir hoje"; continue ;;
+              failure|timed_out|cancelled|startup_failure) ;;
+              *) continue ;;
+            esac
+            nome=${repo#BlushingMoonlight/}
+            titulo="P2 · Os testes do dia falharam na main do $nome"
+            corpo="## O problema
+          Os testes completos do dia na main do \`$nome\` falharam ($(TZ=America/Sao_Paulo date '+%d/%m/%Y')): $link
+
+          ## Onde
+          - Actions › Conferir pull request (a rodada agendada, ADR 0016)
+
+          ## Por que importa
+          - BOA PRÁTICA: um teste que o filtro por arquivos deixou de rodar num PR pegou o problema só na main.
+
+          ## O que decidir antes
+          Nada: abrir o PR que corrige. Ponha esta Issue no índice da #89.
+
+          ---
+          _Aberta pelo workflow \"Aviso dos testes do dia\"._"
+            numero=$(gh api "repos/$AQUI/issues?state=open&per_page=100" --jq "[.[] | select(.title == \"$titulo\") | .number][0] // empty")
+            if [ -n "$numero" ]; then
+              gh api "repos/$AQUI/issues/$numero/comments" -f body="Falhou de novo em $(TZ=America/Sao_Paulo date '+%d/%m/%Y'): $link" > /dev/null
+              echo "Comentado na #$numero."
+            else
+              gh api "repos/$AQUI/issues" -f title="$titulo" -f body="$corpo" -f 'labels[]=P2 alta' -f 'labels[]=bug' -f 'labels[]=sistema' --jq '"Aberta a #\(.number)."'
+            fi
+          done

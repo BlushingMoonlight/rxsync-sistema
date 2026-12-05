@@ -237,7 +237,7 @@ olhou os 34 e-mails no Gmail e no Outlook. **Sem teste:** o texto das mensagens 
 
 | Peça | Onde | Pacote |
 | --- | --- | --- |
-| Actions daqui: `publicar.yml` (SQL e workflows na `main`), `backup.yml` (a cópia do n8n e o `backup-agora`), `conferir.yml` (verificar e testes no PR), `central.yml` (coleta do GitHub para a Central), `etiquetas.yml` (etiquetas das Issues) | `.github/workflows/` | P17 (o `central.yml` alimenta o P13) |
+| Actions daqui: `publicar.yml` (SQL e workflows na `main`), `backup.yml` (a cópia do n8n e o `backup-agora`), `conferir.yml` (verificar em todo PR, testes só quando o PR mexe no que eles testam e uma vez por dia na `main`, ADR 0016), `aviso-testes.yml` (a Issue quando os testes do dia falham, aqui ou no site), `central.yml` (coleta do GitHub para a Central), `etiquetas.yml` (etiquetas das Issues) | `.github/workflows/` | P17 (o `central.yml` alimenta o P13) |
 | Action do site: `conferir.yml` (verificar_site, testes de tela no Chrome, testes do painel no Safari) | `rxsync/.github/workflows/` | P17 |
 | Modelos e arquivos: `pull_request_template.md` (os dois), `ISSUE_TEMPLATE/pendencia.md` e `config.yml`, `etiquetas.json`, `backup-agora` | `.github/` | P17 |
 | Scripts daqui (20, mais o molde `ia_conferir_caminhos.js` e a lista `ajustes_assistente.json`) | `aplicar_sql.mjs`, `backup_n8n.mjs`, `caminhos_conferir.mjs`, `central_github.mjs`, `conferir_publicacao.mjs`, `etiquetas.mjs`, `ia_listas.mjs`, `n8n_00.mjs`, `n8n_api.mjs`, `publicacao.mjs`, `publicar_n8n.mjs`, `rodar_cenarios.mjs`, `rodar_testes.mjs`, `simular_workflow.mjs`, `testar_assinaturas.mjs`, `testar_publicacao.mjs`, `trava_email_teste.mjs`, `vapid_teste.mjs`, `verificar.mjs`, `historico/recursos_antes_depois.mjs` | P17 |
