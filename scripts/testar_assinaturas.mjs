@@ -57,18 +57,5 @@ const r0 = await rodar(ORIGEM, { 'Receber do GitHub': { headers: { 'x-github-oid
 ok(r0.ok === true && r0.sem_webcrypto === true, '00: não trava (vale o token; o aviso diário sai pelo ramo "Sem Web Crypto?")');
 ok(r0.prova === 'so_token', '00: diz que valeu só o token (so_token, DEC-232)');
 
-// ---------------------------------------------------------------- 07 (Fase 4, DEC-233): a mesma prova, só da Action fase4.yml
-const ORIGEM07 = codigo('07 - Sistema - Mudança do banco.json', 'Conferir origem');
-const base07 = { ...base, aud: 'rxsync-fase4', workflow_ref: 'BlushingMoonlight/rxsync-sistema/.github/workflows/fase4.yml@refs/heads/main' };
-const o7 = (jwt, wc = false, node = true) => rodar(ORIGEM07, { 'Webhook': { headers: jwt ? { 'x-github-oidc': jwt } : {} } }, { keys: [jwk] }, wc, node);
-console.log('— 07 (Fase 4)');
-let r7 = await o7(jws(base07)); ok(r7.ok === true && r7.prova === 'crypto', '07: prova válida da Action "Fase 4" na main é aceita (crypto do Node)');
-r7 = await o7(jws(base07), true, false); ok(r7.ok === true && r7.prova === 'webcrypto', '07: aceita também pelo Web Crypto');
-r7 = await o7(jws(base)); ok(!r7.ok, '07: a prova da Action "Publicar" (outro destino e outra Action) é recusada');
-r7 = await o7(jws({ ...base07, workflow_ref: base.workflow_ref })); ok(!r7.ok && r7.motivo === 'pedido de outra Action', '07: prova de outra Action é recusada');
-r7 = await o7(jws({ ...base07, ref: 'refs/heads/teste' })); ok(!r7.ok && /fora da main/.test(r7.motivo), '07: prova de outro ramo é recusada');
-r7 = await o7(null); ok(!r7.ok, '07: pedido sem a prova é recusado');
-r7 = await o7(jws(base07), false, false); ok(!r7.ok && /falta o crypto/.test(r7.motivo), '07: sem o crypto e sem o Web Crypto, recusa (não vale só o token)');
-
 console.log(falhas ? `${falhas} falha(s).` : 'Tudo certo: a conferência do 00 funciona com o crypto do Node, com o Web Crypto e, sem os dois, não trava.');
 process.exit(falhas ? 1 : 0);

@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10 (N-53, Fase 4, DEC-233): áudio guardado no Chatwoot, no endereço automático novo. Esperado: segue para baixar e transcrever, como no endereço de hoje.",
+  "_sobre": "Workflow 10 (N-53): áudio guardado no Chatwoot (o endereço automático do Dokploy). Esperado: segue para baixar e transcrever.",
   "inicio": "Detectar áudio",
   "itens": [
     {}

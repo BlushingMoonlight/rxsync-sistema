@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10 (N-53): áudio com endereço que não é do Chatwoot da RXSync (outra porta: https://app.rxsync.com.br:8443/rails/active_storage/blobs/x/audio.ogg). Esperado: o anexo é ignorado; nada é baixado nem vai à OpenAI.",
+  "_sobre": "Workflow 10 (N-53): áudio com endereço que não é do Chatwoot da RXSync (outra porta: https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io:8443/rails/active_storage/blobs/x/audio.ogg). Esperado: o anexo é ignorado; nada é baixado nem vai à OpenAI.",
   "inicio": "Detectar áudio",
   "itens": [
     {}
@@ -13,7 +13,7 @@
           "attachments": [
             {
               "file_type": "audio",
-              "data_url": "https://app.rxsync.com.br:8443/rails/active_storage/blobs/x/audio.ogg",
+              "data_url": "https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io:8443/rails/active_storage/blobs/x/audio.ogg",
               "extension": "ogg",
               "file_size": 1000
             }
