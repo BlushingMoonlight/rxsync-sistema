@@ -11,8 +11,9 @@ de qualquer protótipo, e para as sessões que vão fazer cada PR.
 da seção 6 vêm de lá.
 
 **Estado:** o fluxo e o plano saíram (DEC-263) e o Jean aprovou todas as sugestões em 05/12/2026 (DEC-265, seção 8).
-A retomada de quem parou é a decisão dele de 04/12/2026 (seção 5, DEC-263). O próximo passo é o CP-1 (a pesquisa de
-design e a prancheta), que para no ok do Jean às fotos.
+A retomada de quem parou é a decisão dele de 04/12/2026 (seção 5, DEC-263). O CP-1 (a pesquisa de
+design e a prancheta, [`docs/front/cadastro-progressivo.md`](../front/cadastro-progressivo.md)) saiu e espera o ok do Jean
+às fotos (Q-CP1-1 a Q-CP1-7); o CP-2 começa depois dele.
 
 ## 1. Hoje
 
@@ -57,7 +58,7 @@ flowchart TD
 | Dado | Hoje | Depois | Por quê |
 | --- | --- | --- | --- |
 | Nome, e-mail, WhatsApp | etapa 2 | criar a conta | o mínimo para a conta e para a assistente |
-| Senha | não há (o painel entra por código) | não há: código no e-mail (o Google num PR depois, Q-CP-2) | a senha é o campo mais abandonado (pesquisa, Zuko) |
+| Senha | não há na criação (como a clínica entra depois é a Q-CP1-1; hoje, e-mail, senha e código, DEC-097) | não há: código no e-mail (o Google num PR depois, Q-CP-2) | a senha é o campo mais abandonado (pesquisa, Zuko) |
 | Aceite dos Termos e da Política | etapa 4 | criar a conta, caixa desmarcada | a prova do aceite é de quem coleta (LGPD, art. 8, §2); a `aceites_documentos` e a `aceites_registro` guardam a versão, a hora, o IP e o navegador |
 | Caixa do WhatsApp (DEC-259) | etapa 2 | criar a conta | a mesma caixa, opcional e desmarcada |
 | Plano e ciclo | etapa 1 | pagar | o teste começa com tudo liberado (o Gestão, DEC-166) |
