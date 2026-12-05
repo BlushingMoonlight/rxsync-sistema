@@ -1,0 +1,44 @@
+name: Publicar na Maria
+
+# O conhecimento da Maria (maria/conhecimento.md, ADR 0014, DEC-258): no Merge, manda o arquivo inteiro e os preços
+# oficiais ao n8n dela (POST /webhook/api/v1/conhecimento, o workflow 91 do marialuisa-sistema). Nasce desligada: sem os
+# segredos MARIA_URL e MARIA_CHAVE_CONHECIMENTO (o Jean grava quando ligar), só diz que está desligada. Os preços vêm da
+# cópia pública do site (scripts/precos_oficiais.json do rxsync), a mesma que o verificar_site.mjs confere nas páginas.
+on:
+  push:
+    branches: [main]
+    paths: ['maria/**', 'scripts/maria_conhecimento.mjs']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicar-maria
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      MARIA_URL: ${{ secrets.MARIA_URL }}
+      MARIA_CHAVE_CONHECIMENTO: ${{ secrets.MARIA_CHAVE_CONHECIMENTO }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          repository: BlushingMoonlight/rxsync
+          path: _site
+          sparse-checkout: scripts/precos_oficiais.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+      - name: Conferir o conhecimento
+        run: node scripts/maria_conhecimento.mjs
+      - name: Publicar na Maria
+        run: node scripts/maria_conhecimento.mjs --publicar _site/scripts/precos_oficiais.json

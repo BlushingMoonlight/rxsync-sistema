@@ -921,5 +921,12 @@ for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}
     if (/rxsync-n8n-e38038-187-127-49-110/.test(t)) erro(`${f}: cita o endereço antigo do n8n (rxsync-n8n-e38038-…); use https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io (Fase 4, plano 3.4)`);
   }
 }
+// O conhecimento da Maria (maria/conhecimento.md e maria/perguntas.json, ADR 0014, DEC-258): as mesmas regras que a
+// Maria confere quando recebe e as deste negócio (CFM, revisão em até 6 meses, alto risco só com "travado", perguntas).
+{
+  const mc = await import('./maria_conhecimento.mjs'); const r = mc.conferir();
+  for (const a of r.avisos) console.log(`::warning title=Conhecimento da Maria::${a}`);
+  for (const e of r.erros) erro(e);
+}
 console.log(erros ? `${erros} problema(s).` : `Tudo certo (${nomes.size} workflows).`);
 process.exit(erros ? 1 : 0);

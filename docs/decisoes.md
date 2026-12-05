@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-258**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-259**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -294,6 +294,7 @@ correspondente.
 | [DEC-255](#dec-255) | A trilha 3 só da Evolution, num Postgres dentro do Compose dela (`rxsync-evolution-pg`); o Chatwoot fica no Postgres do próprio Compose; a importação do Chatwoot sai; a chave geral da Evolution e o Redis trocados no fim | vigente | — |
 | [DEC-256](#dec-256) | O registro do fim da Fase 4 (04/12/2026): o n8n no fuso de Brasília, o Redis antigo da Evolution que já não existia e a causa provável das quedas do WhatsApp da Dra. Regina | vigente | — |
 | [DEC-257](#dec-257) | A vigia do WhatsApp de 5 em 5 minutos, com o alerta aos 10 minutos fora; o aparelho desfeito pelo próprio WhatsApp (401 ou 403) avisado na hora, como "precisa reconectar", ao Jean, à clínica, na faixa do painel e na Central; o 10 ignora o contato-robô; os registros da Evolution sem o conteúdo das mensagens | vigente | — |
+| [DEC-258](#dec-258) | O conhecimento da Maria para a RXSync (`maria/conhecimento.md` e `maria/perguntas.json`), conferido em todo PR, e a Action "Publicar na Maria", desligada até o Jean gravar a chave | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -6663,3 +6664,43 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** o diagnóstico do WhatsApp da Dra. Regina, em 04/12/2026, à noite (DEC-256), e o pedido do Jean.
 - **Mapa:** [clientes](mapa/clientes.md), [central](mapa/central.md), [atendimento](mapa/atendimento.md), [banco](mapa/banco.md), [painel novo](mapa/painel-novo.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-258
+**O conhecimento da Maria para a RXSync: o arquivo padrão, as perguntas, a conferência e a publicação, desligada**
+- **Data:** 05/12/2026.
+- **Contexto:** a Maria, a agente do Jean, passa a atender também pela RXSync (ADR 0014 do `saas-standards`; o passo 9
+  do `docs/planos/maria-funcionaria.md` do `marialuisa-sistema`). O lado dela (a API, o workflow 91 que recebe o
+  conhecimento) entrou desligado na onda 1 de lá (DEC-256 do `marialuisa-sistema`).
+- **Decisão:**
+  - **o arquivo:** `maria/conhecimento.md`, no modelo `templates/maria-conhecimento.md` do `saas-standards`: a marca, o
+    jeito (venda direta pelo link; até 2 perguntas; a reunião com o Jean quando a pessoa pede ou nos sinais do manual),
+    os marcadores de preço, 24 respostas (as 19 do FAQ do site, com o mesmo texto, 4 do manual `negocio_rxsync.md` da
+    Maria, entre elas a da agenda duplicada: "com a agenda conectada, só oferece os horários que estão livres nela. A
+    recepção acompanha tudo e continua marcando também", e a R-024, o teste dito fora da página), o que ela nunca diz e o modelo `cobranca-atrasada`, de alto
+    risco, com o texto ainda não aprovado (o Jean aprova no passo 17 do plano, antes de ligar a cobrança);
+  - **preço só por marcador** (`{{preco:essencial.mensal}}` e os outros 6 da tabela `precos`), que vira o valor com o
+    "R$"; os números vêm da cópia do site (`scripts/precos_oficiais.json` do `rxsync`) no Merge;
+  - **"site: só"**, uma extensão do modelo: a resposta vai ao FAQ do site, mas a Maria não a usa na conversa. Vale para
+    o risco do número (R-018), que o site explica e a Maria não comenta (DEC-245 do `marialuisa-sistema`). O orquestrador
+    leva a extensão ao modelo do `saas-standards`. Vale também para o "aqui na página" do teste (R-013), que na conversa
+    é a R-024. O bloco "site: só" não vai à Maria: a Action tira antes de publicar, e as perguntas não apontam para ele;
+  - **o FAQ do site** sai das respostas com "site: sim" ou "site: só": o assunto é a pergunta do site, com o mesmo texto,
+    e o `node scripts/maria_conhecimento.mjs --faq` grava o FAQ pronto (com os preços) para a cópia do `rxsync` (o passo 10).
+    O plano dizia "por um script no repositório do site"; como o arquivo é privado, o JSON sai daqui e a cópia vai para lá,
+    como a lista dos caminhos (o orquestrador leva a diferença ao plano);
+  - **as perguntas:** `maria/perguntas.json`, 24 perguntas que apontam para a resposta certa e 4 iscas da AVX, que dão
+    "outra_marca"; as reais entram anonimizadas quando a Maria atender pela RXSync;
+  - **a conferência:** o `scripts/maria_conhecimento.mjs`, pelo `verificar.mjs` em todo PR, com as regras que a Maria
+    confere ao receber (seções, um assunto e um id por resposta, nada de "R$" nem desconto, marcador que existe) e as
+    deste negócio (as palavras do CFM, a revisão em até 6 meses, o modelo de alto risco só com "travado" no título do PR,
+    as perguntas);
+  - **a publicação:** a Action "Publicar na Maria" (`maria.yml`), no Merge que muda `maria/`, manda o arquivo e os preços
+    ao workflow 91 da Maria e tenta até 3 vezes. **Mudou o preço** (um SQL aqui e a cópia do site): depois do Merge do
+    `rxsync`, roda-se a "Publicar na Maria" pelo "Run workflow", para a Maria ficar com o preço novo. **Nasce desligada:** sem os segredos `MARIA_URL` e
+    `MARIA_CHAVE_CONHECIMENTO`, só diz que está desligada. A chave nunca entra no repositório; o Jean grava quando ligar
+    o conhecimento da RXSync (J-87).
+- **Por quê:** uma fonte só para o que a Maria diz e para o FAQ do site, conferida antes do Merge, sem preço escrito à mão.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** o plano da Maria (passo 9) e o pedido do Jean de 04/12/2026.
+- **Mapa:** [sistema](mapa/sistema.md), [funcionalidades](mapa/funcionalidades.md)

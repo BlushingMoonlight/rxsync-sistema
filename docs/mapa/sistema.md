@@ -117,6 +117,25 @@ flowchart LR
 | workflow 03 | `cadastro` | Pela `rx_limpeza_prazos` → `rx_cadastro_cinco_anos` (`sql/065`, #190, DEC-168): 5 anos depois do fim do contrato ou do teste (`expurgo_em` − 15 dias), saem os dados pessoais da clínica (lista na `rx_cadastro_campos_pessoais`); ficam o código, as datas, o plano e o aceite, com a cópia fixa em `aceites_registro` feita antes, se faltar. Nunca a clínica interna. |
 | workflow 03 | Chatwoot (contatos) | Contatos sem nenhuma conversa que sobraram das clínicas que já saíram e do chat do site (N-33, DEC-149, `sql/062`): uma leva por dia (até 20 páginas de 15). Com a chave `chatwoot_contatos_antigos` em NAO (como começa), só conta e manda à Central (Avisos, Clientes) quantos poderiam sair e quantos ficam pelas proteções; ligada pelo Jean, avisa e só começa a apagar no dia seguinte. Nunca sai o telefone de paciente de outra clínica, de dono, de equipe ou de número de clínica (`rx_chatwoot_contatos_filtrar`). |
 
+## A Maria: o conhecimento da RXSync (DEC-258)
+
+A Maria, a agente do Jean, atende também pela RXSync (ADR 0014 do `saas-standards`; o plano é o
+`docs/planos/maria-funcionaria.md` do `marialuisa-sistema`). O que ela pode dizer sobre a RXSync mora aqui, no
+`maria/conhecimento.md` (o modelo do `saas-standards`), com as perguntas de teste em `maria/perguntas.json`.
+
+```mermaid
+flowchart LR
+  PR[PR que muda maria/] -->|verificar.mjs| CONF[scripts/maria_conhecimento.mjs]
+  PR -->|Merge| ACT[Action Publicar na Maria]
+  SITE[(precos_oficiais.json do rxsync)] --> ACT
+  ACT -->|POST /webhook/api/v1/conhecimento, x-ml-chave| ML[n8n da Maria: workflow 91]
+```
+
+| Origem | Destino | O que passa |
+|---|---|---|
+| `maria/conhecimento.md` e `maria/perguntas.json` | `scripts/maria_conhecimento.mjs` (pelo `verificar.mjs`, em todo PR) | As seções do modelo; preço só por marcador; nada de "R$" nem desconto; as palavras do CFM; revisão em até 6 meses; o modelo de alto risco só com "travado" no título do PR; as perguntas apontam para respostas que existem e as iscas dão "outra_marca". |
+| Merge que muda `maria/` | Action `maria.yml` → n8n da Maria (o workflow 91) | O arquivo inteiro (sem o comentário do começo), o commit e os preços oficiais em número (da cópia do site). Os blocos "site: só" ficam de fora. Sem os segredos `MARIA_URL` e `MARIA_CHAVE_CONHECIMENTO`, a Action diz que está desligada e não manda nada. Mudou o preço: depois do Merge do `rxsync`, "Run workflow" na Action. |
+
 ## Pontos de atenção
 
 Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendência, #NN]; as listas do que já saiu não levam.
@@ -206,3 +225,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-184](../decisoes.md#dec-184) · Nenhum workflow tem nó de mensageiro; o 02 grava tudo na Central e o 01 manda por e-mail a falha do próprio 02; o `sql/083` para (e nada do PR vai ao ar) se a Central não tiver um e-mail de cadastro válido; o código de entrada vai a esse e-mail (DEC-186)
 - [DEC-224](../decisoes.md#dec-224) · A prospecção saiu: os workflows 50 a 54, os tipos de aviso dela no 02 e os nós do 04 que chamavam o 52 e o 54; a publicação arquiva no n8n o workflow que saiu da pasta
 - [DEC-225](../decisoes.md#dec-225) · Sem o nome antigo do mensageiro: a chave do aviso interno se chama `aviso_equipe` (`sql/110`), nos workflows, no verificador e nos cenários
+- [DEC-258](../decisoes.md#dec-258) · O conhecimento da Maria (`maria/`), a conferência no `verificar.mjs` e a Action "Publicar na Maria", desligada até o Jean gravar a chave

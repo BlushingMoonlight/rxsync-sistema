@@ -50,6 +50,8 @@ O `rxsync-enterprise-evoluir`, do projeto do Dr. André, foi apagado em 30/11/20
   | Segredo `N8N_URL` | segredo das Actions | endereço do n8n |
   | Segredo `N8N_API_KEY` | segredo das Actions | **controle total do n8n** (criar, mudar e ligar workflows; usa todas as credenciais) |
   | Segredo `DEPLOY_TOKEN` | segredo das Actions | aplica SQL no banco pelo `/webhook/aplicar-sql` **só junto da prova do GitHub** (token OIDC da Action `publicar.yml` na `main`, DEC-106) e manda aviso pelo `/notificar-github`; também manda os dados do GitHub à Central (`/webhook/central-github`, Action `central.yml`, DEC-060). Token errado avisa na Central › Avisos. O mesmo token nas três portas fica como está, sem troca agora (decisão do Jean de 26/10/2026, DEC-161); quando quiser trocar: README, "Trocar o DEPLOY_TOKEN" |
+  | Segredo `MARIA_URL` | segredo das Actions | o endereço do n8n da Maria, para a Action "Publicar na Maria" (DEC-258); vazio até o Jean ligar |
+  | Segredo `MARIA_CHAVE_CONHECIMENTO` | segredo das Actions | a chave do conhecimento da RXSync na Maria: só publica o `maria/conhecimento.md` da marca RXSync (a Maria guarda só o SHA-256); vazio até o Jean ligar (DEC-258) |
 
 - **Actions** (`.github/workflows/`):
 
@@ -60,6 +62,7 @@ O `rxsync-enterprise-evoluir`, do projeto do Dr. André, foi apagado em 30/11/20
   | `central.yml` (Central: dados do GitHub) | a cada 3 horas e depois da publicação e da cópia | `contents`, `actions`, `issues` e `pull-requests`: leitura | `N8N_URL`, `DEPLOY_TOKEN` |
   | `conferir.yml` (Conferir pull request) | todo PR | `contents: read` | nenhum |
   | `etiquetas.yml` (Sincronizar etiquetas) | só pelo botão (Actions › Run workflow) | `contents: read`, `issues: write` | nenhum |
+  | `maria.yml` (Publicar na Maria) | Merge que muda `maria/`; à mão (também depois de mudar o preço) | `contents: read` | `MARIA_URL`, `MARIA_CHAVE_CONHECIMENTO` (sem eles, desligada) |
 
 - **Credenciais do n8n** (o valor fica só no n8n; aqui, o nome e quem usa):
 
