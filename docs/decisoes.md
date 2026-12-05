@@ -7272,7 +7272,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     v11 do plano); e a nova 5.2.1, as mensagens da assistente da RXSync ao responsável pela conta durante o contrato (a
     v12 do plano), que não substituem as comunicações da 21.4;
   - **a Política v29**: a finalidade nova (as mensagens da assistente ao responsável pela conta, com os dados que a
-    RXSync manda a ela e a execução do contrato como base), o suporte respondido primeiro por ela e o "pare" que ela
+    RXSync manda a ela; a base é a execução do contrato na implantação, no fim do teste, na conexão e na mensalidade em atraso, e o legítimo interesse no acompanhamento do uso e no pedido de cancelamento), o suporte respondido primeiro por ela e o "pare" que ela
     avisa à RXSync, que deixa de mandar os avisos sem apagar o cadastro (seções 3 e 5);
   - **os números:** a versão única é a **v11** dos Termos e a **v29** da Política, os próximos números (o plano da Maria
     as chamava de v12 e v30, contando com versões no meio que a DEC-262 juntou); o PR 16, que tira o Chatwoot, passa a
