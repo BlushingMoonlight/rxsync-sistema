@@ -262,7 +262,7 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| Equipe RXSync | Central (ou o Adminer, com a chave da Central desligada) | Cria a chave (`chave_api_criar` → `rx_api_chave_criar`) e liga o destino dos avisos (`aviso_destino_definir` → `rx_aviso_destino_definir`), com a chave inteira e o segredo só na tela, uma vez (DEC-066). |
+| Equipe RXSync | Central (ou o terminal do Postgres, com a chave da Central desligada) | Cria a chave (`chave_api_criar` → `rx_api_chave_criar`) e liga o destino dos avisos (`aviso_destino_definir` → `rx_aviso_destino_definir`), com a chave inteira e o segredo só na tela, uma vez (DEC-066). |
 | Sistema da clínica | 26 | Consulta paciente; lê e muda agenda e configurações (pelo 24); pede mensagens. |
 | 28 | Paciente | Envia o que foi pedido, com limites e intervalo, só para quem já tem conversa. |
 | 27 | Sistema da clínica | Avisos assinados: agenda, encaminhado, mensagem da equipe, resultado dos envios, paciente juntado ou excluído. |

@@ -1,4 +1,4 @@
--- Rodar UMA vez no Adminer. Prepara o Postgres para receber os SQL que vêm do GitHub.
+-- Rodar UMA vez: aplicado pelo 07 na montagem do banco `rxsync` (Fase 4) ou no terminal do Postgres. Prepara o Postgres para receber os SQL que vêm do GitHub.
 -- Cada arquivo da pasta sql/ roda uma única vez, inteiro ou nada (se der erro, nada fica pela metade).
 -- Troque TROQUE_PELO_TOKEN pelo mesmo valor do secret DEPLOY_TOKEN do GitHub.
 

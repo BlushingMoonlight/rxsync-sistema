@@ -4,7 +4,7 @@
 
 ## O que conferir
 
-<!-- Passos que o Jean faz no iPad depois do Merge (aba Actions, Adminer, painel). -->
+<!-- Passos que o Jean faz no iPad depois do Merge (aba Actions, terminal do Postgres, painel). -->
 1.
 
 ## Fluxo e design

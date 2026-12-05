@@ -66,7 +66,7 @@ O `rxsync-enterprise-evoluir`, do projeto do Dr. André, foi apagado em 30/11/20
   | Credencial | Para quê | Workflows |
   |---|---|---|
   | Postgres RXSync | o banco | todos (00 a 41) |
-  | Evolution API | a chave geral da Evolution **e** a senha do cabeçalho do `/notificar` e dos webhooks internos (#94, seção 4) | chamam a Evolution de verdade: 05, 10, 12, 13, 23, 25 e 31; como senha: 00 a 04, 06, 11, 20 a 22, 24, 27, 29, 30, 32, 40 e 41 (conferido nos arquivos de `n8n/` em 01/12/2026) |
+  | Evolution API | a chave geral da Evolution **e** a senha do cabeçalho do `/notificar` e dos webhooks internos (#94, seção 4); trocada no fim da Fase 4, em 04/12/2026, junto com a `AUTHENTICATION_API_KEY` da Evolution (DEC-255) | chamam a Evolution de verdade: 05, 10, 12, 13, 23, 25 e 31; como senha: 00 a 04, 06, 11, 20 a 22, 24, 27, 29, 30, 32, 40 e 41 (conferido nos arquivos de `n8n/` em 01/12/2026) |
   | Chatwoot - Bot Assistente RXSync | mensagens da IA e dos lembretes | 10, 11, 13, 14, 24, 28 |
   | Chatwoot - Admin | caixas, contatos, relatórios, envios da API | 23, 25, 28, 31 |
   | OpenAI account | IA dos pacientes, do assistente de gestão, da Central e do mini teste | 06, 10, 13, 40 |
@@ -133,20 +133,18 @@ e com os Termos v6 (cláusula 6.2 e Anexo II, item 9).
 |---|---|---|---|---|
 | n8n | `rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io` (o endereço automático do modelo "n8n with Postgres", Fase 4, DEC-233; o anterior, `rxsync-n8n-e38038-…`, saiu na janela da trilha 2 e não pode ser usado; `n8n.rxsync.com.br` é de um n8n antigo e não pode ser usado) | Hostinger, São Paulo (Dokploy) | sim (webhooks e editor, com login) | Jean |
 | Postgres do modelo (`rxsync-pg`, dentro do `rxsync-n8nwithpostgres-4goxva`) | sem endereço público | Hostinger, São Paulo (Dokploy) | **não** | Jean. Os bancos `rxsync` (o produto, do usuário `rxsync_n8n`, desde a trilha 2) e o do próprio n8n (ADR 0012) |
-| Postgres da Evolution (`rxsync-evolution-pg`, dentro do Compose da Evolution) | sem endereço público | Hostinger, São Paulo (Dokploy) | **não** | Jean. O banco `evolution`, do usuário `evolution`, desde a trilha 3 (04/12/2026, DEC-255); a imagem `pgvector/pgvector` na versão maior do Postgres antigo; o volume `/copias` (a cópia completa do fim, 4.8). Na `dokploy-network` só até o fim (7.2) |
+| Postgres da Evolution (`rxsync-evolution-pg`, dentro do Compose da Evolution) | sem endereço público | Hostinger, São Paulo (Dokploy) | **não** | Jean. O banco `evolution`, do usuário `evolution`, desde a trilha 3 (04/12/2026, DEC-255); a imagem `pgvector/pgvector` na versão maior do Postgres antigo; o volume `/copias`, vazio desde o fim (a cópia completa foi testada e apagada no mesmo dia, 4.8, DEC-246). Só na rede do próprio Compose desde o fim (7.2) |
 | Postgres do Chatwoot (`postgres`, dentro do Compose `rxsync-chatwoot-r9phsz`) | sem endereço público | Hostinger, São Paulo (Dokploy) | **não** | Jean. O banco `chatwoot`, com o `pgvector` (`pgvector/pgvector:pg16`, o volume `chatwoot-postgres-data`); o Chatwoot tem também o Redis dele no mesmo Compose |
-| Redis da Evolution (`rxsync-redis-nj5qc1`) | sem endereço público | Hostinger, São Paulo (Dokploy) | **não** | Jean. Só o cache da Evolution (`CACHE_REDIS_SAVE_INSTANCES=false`); no fim (7.2, passo 6), passa para dentro do Compose da Evolution, com senha nova, e este sai (DEC-255) |
-| Postgres dedicado antigo (`rxsync-postgres-uuzzsh`) | sem endereço público | Hostinger, São Paulo (Dokploy) | **não** (sem porta externa, conferido em 22/10) | Jean. Fora de uso desde as trilhas 2 e 3, com o banco `rxsync` trancado e o `chatwoot`, uma sobra sem uso (DEC-255); sai no fim da Fase 4 (7.2), com o ok do Jean e o snapshot do dia |
+| Redis da Evolution (`rxsync-evolution-redis`, dentro do Compose da Evolution) | sem endereço público | Hostinger, São Paulo (Dokploy) | **não** | Jean. Só o cache da Evolution (`CACHE_REDIS_SAVE_INSTANCES=false`), sem volume, com a senha trocada no fim; o Redis avulso de antes (`rxsync-redis-nj5qc1`) saiu (7.2, passo 6, DEC-255) |
 | Cópias dos bancos | — | Hostinger | — | Jean. **Backup manual, feito pelo Jean** (DEC-158, 26/10/2026; #100 fechada) e o snapshot da VPS; sem backup diário automático; a Cláusula 6.5 dos Termos v7 diz que não há rotina diária |
-| Chatwoot | `rxsync-chatwoot-7680ea-187-127-49-110.sslip.io` (o endereço automático do Dokploy, Fase 4, DEC-233; o `app.rxsync.com.br` sai no fim da Fase 4) | Hostinger, São Paulo (Dokploy) | sim (com login) | Jean |
-| Evolution API | `rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io` (os números das clínicas; o endereço automático do Dokploy, Fase 4, DEC-233; o `api.rxsync.com.br` sai no fim da Fase 4) | Hostinger, São Paulo (Dokploy) | sim (com chave) | Jean |
-| Adminer | sem endereço público | Hostinger, São Paulo (Dokploy) | **não** (sem porta externa, conferido em 22/10) | Jean |
+| Chatwoot | `rxsync-chatwoot-7680ea-187-127-49-110.sslip.io` (o endereço automático do Dokploy, Fase 4, DEC-233; o `app.rxsync.com.br` saiu no fim, com o registro do DNS: plano 7.3, DEC-250) | Hostinger, São Paulo (Dokploy) | sim (com login) | Jean |
+| Evolution API | `rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io` (os números das clínicas; o endereço automático do Dokploy, Fase 4, DEC-233; o `api.rxsync.com.br` saiu no fim, com o registro do DNS: plano 7.3, DEC-250) | Hostinger, São Paulo (Dokploy) | sim (com chave) | Jean |
 | Painel do servidor (Dokploy) | não está no repositório | Hostinger, São Paulo | sim, com dois fatores (conferido em 22/10) | Jean |
 | Conta da Hostinger | — | — | dois fatores ligados (conferido em 22/10) | Jean |
 | Execuções do n8n | — | no próprio n8n | — | `EXECUTIONS_DATA_PRUNE=true` e `EXECUTIONS_DATA_MAX_AGE=168` (7 dias) no Dokploy, conferido em 22/10 (J-39, #98) |
 | Site | GitHub Pages, `rxsync.com.br` | GitHub (exterior) | sim | Jean |
 
-A Fase 4 (ADR 0011 e 0012) muda esta tabela pelo plano `docs/planos/2026-12-01-fase4.md`: as trilhas 1 a 3 estão feitas (o Chatwoot e a Evolution em endereços automáticos, o n8n no modelo "n8n with Postgres" com o banco `rxsync`, e o banco da Evolution no Postgres do Compose dela, `rxsync-evolution-pg`; o Chatwoot já tinha o dele); no fim (7.2), saem o Postgres dedicado antigo, o Adminer e o Redis avulso da Evolution, e a chave geral da Evolution troca (DEC-255).
+A Fase 4 (ADR 0011 e 0012, plano `docs/planos/2026-12-01-fase4.md`) terminou em 04/12/2026 (DEC-249 e DEC-253): o Chatwoot e a Evolution nos endereços automáticos, o banco da Evolution no Postgres do Compose dela (`rxsync-evolution-pg`; o Chatwoot já tinha o dele, DEC-255), o n8n no modelo "n8n with Postgres" com o banco `rxsync`; o Postgres dedicado antigo, o Adminer, o n8n antigo e o Redis avulso da Evolution saíram, e a chave geral da Evolution foi trocada (DEC-255). A cópia completa do Postgres antigo foi testada e apagada no mesmo dia (4.8, DEC-246). Os domínios `app.` e `api.` e os registros deles no DNS saíram no mesmo dia, depois da 7.2, conferidos pela clínica da Dra. Regina, sem o registro de acessos do Traefik (7.3, DEC-250).
 
 **TLS (T-6, SSL Labs, 27/10/2026):** os endereços de então do Chatwoot e da Evolution e o do n8n com nota A, só TLS 1.2
 e 1.3 (sem 1.0 nem 1.1), certificados da Let's Encrypt que renovam sozinhos; HSTS desligado nos três (não é promessa).
@@ -161,7 +159,7 @@ abaixo. Se algum dia precisar mudar, cada linha é editada à mão. **Edite o en
 | Onde | Caminho chamado | Workflow | Onde mudar |
 |---|---|---|---|
 | Segredo `N8N_URL` das Actions | API do n8n, `/webhook/aplicar-sql` e `/webhook/notificar-github` | 00, 02 e publicação | GitHub › `rxsync-sistema` › Settings › Secrets and variables › Actions |
-| Chatwoot (webhook da conta, assinado; DEC-119) | `/webhook/chatwoot` | 10 | Chatwoot › Settings › Integrations › Webhooks. O segredo do formulário fica em `config_segredos` (`chatwoot_webhook_segredo`), colado no Adminer (README, "Segredo do webhook do Chatwoot") |
+| Chatwoot (webhook da conta, assinado; DEC-119) | `/webhook/chatwoot` | 10 | Chatwoot › Settings › Integrations › Webhooks. O segredo do formulário fica em `config_segredos` (`chatwoot_webhook_segredo`), colado no terminal do Postgres (README, "Segredo do webhook do Chatwoot") |
 | Asaas (hoje o sandbox, #66) | `/webhook/asaas`, com o token no cabeçalho | 30 | Asaas › Integrações › Webhooks |
 | Resend (e-mail recebido) | `/webhook/email-recebido` | 41 | Resend › Webhooks |
 | Asaas de cada clínica (DEC-092) | `/webhook/asaas-clinica?c=…`, com o token conferido no banco | 32 | o próprio 32 cadastra e apaga, pela chave da clínica |
@@ -187,7 +185,7 @@ Quem recebe dados da RXSync, de onde, e onde isso está declarado (#104). Detalh
 
 | Fornecedor | O que recebe | Declarado em |
 |---|---|---|
-| Hostinger (São Paulo) | todos os servidores (n8n, Postgres, Chatwoot, Evolution, Adminer; conferido em 22/10, #105) | Política 6; Termos, Anexo II 9 |
+| Hostinger (São Paulo) | todos os servidores (n8n, Postgres, Chatwoot, Evolution; conferido em 22/10, #105; o Adminer saiu no fim da Fase 4) | Política 6; Termos, Anexo II 9 |
 | OpenAI | conversas, áudios, fotos e PDFs (10), assistente de gestão (13), mini teste (40), IA da Central (06, sem o "nunca" da DEC-145) | Política 6 (v18); Anexo II 9 |
 | Meta (WhatsApp, pela Evolution, conexão não oficial) | mensagens | Política 6; Anexo II 9; Termos 10.2 |
 | Resend | e-mails enviados (inclusive o arquivo das conversas no fim do contrato, 31) e recebidos nas caixas da RXSync (41) | Política 6 (v18); Anexo II 9 |

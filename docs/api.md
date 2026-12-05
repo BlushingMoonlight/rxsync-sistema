@@ -23,7 +23,7 @@ Content-Type: application/json
 - Só para clínica com plano **Enterprise** e cadastro **ativo**. No máximo **2 chaves ativas** por clínica (para trocar sem parar).
 - A chave inteira aparece **uma única vez**, na criação. O banco guarda só a versão embaralhada (SHA-256) e o começo da chave (`rx_` + 7 letras) para reconhecer qual é qual.
 - Cada chave só enxerga **a própria clínica**: o cliente vem sempre da chave, nunca do pedido.
-- Criar e revogar (equipe da RXSync): pela **Central** (API (Enterprise), no grupo Sistema, e ficha da clínica; chave `editar_chaves_api`; criar é nível 2, revogar é nível 3, e a chave inteira aparece uma vez só na tela, DEC-066). Com a chave da Central desligada, ainda dá pelo Adminer:
+- Criar e revogar (equipe da RXSync): pela **Central** (API (Enterprise), no grupo Sistema, e ficha da clínica; chave `editar_chaves_api`; criar é nível 2, revogar é nível 3, e a chave inteira aparece uma vez só na tela, DEC-066). Com a chave da Central desligada, ainda dá no terminal do Postgres (Dokploy, projeto RXSync, serviço `rxsync-n8nwithpostgres-4goxva`, o contêiner `rxsync-pg`, aba de terminal, com `psql -U rxsync_n8n -d rxsync`):
   ```sql
   SELECT rx_api_chave_criar('CLIENTE-ID', 'Painel Enterprise');   -- devolve a chave inteira (guarde agora)
   SELECT rx_api_chave_revogar('rx_1234567');                      -- pelo começo da chave; devolve quantas revogou
@@ -178,7 +178,7 @@ function avisoValido(corpoCru, cabecalho, segredo) {
 
 ### Ligar, trocar e desligar (equipe da RXSync)
 
-Pela **Central** (ficha da clínica, chave `editar_avisos_eventos`, nível 2; o segredo aparece uma vez só na tela). Com a chave desligada, ainda dá pelo Adminer:
+Pela **Central** (ficha da clínica, chave `editar_avisos_eventos`, nível 2; o segredo aparece uma vez só na tela). Com a chave desligada, ainda dá no terminal do Postgres (Dokploy, projeto RXSync, serviço `rxsync-n8nwithpostgres-4goxva`, o contêiner `rxsync-pg`, aba de terminal, com `psql -U rxsync_n8n -d rxsync`):
 
 ```sql
 SELECT rx_aviso_destino_definir('CLIENTE-ID', 'https://sistema-da-clinica/avisos');  -- devolve o segredo (whsec_...), uma vez só

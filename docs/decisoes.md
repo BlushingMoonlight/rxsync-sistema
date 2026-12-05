@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-256**; a DEC-254 vem no #330, a DEC-247 e a DEC-248 são dos PRs da fila, #323 e #324, e a DEC-250 vem no PR 7, #322),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-256**; a DEC-254 vem no #330, e a DEC-247 e a DEC-248 são dos PRs da fila, #323 e #324),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -281,10 +281,11 @@ correspondente.
 | [DEC-241](#dec-241) | O card do CFM no site sem "Pronta para", conferido com a resolução | vigente | — |
 | [DEC-242](#dec-242) | A Fase 4 anda de dia: cada passo que só tira o Chatwoot ou a Evolution do ar pelo "Deploy" (1 a 2 minutos) acontece assim que estiver pronto; as janelas maiores seguem à noite (DEC-233); o calendário da seção 10.2 do plano refeito | vigente | — |
 | [DEC-243](#dec-243) | O código do WhatsApp que não vem no Reconectar: o 23 responde "gerando" (nunca um código vazio), o painel espera uns 45 segundos, avisa a RXSync (`qr_nao_veio`, `sql/116`) e diz à clínica o que fazer; a Evolution passa à v2.3.8 pelo Jean (o roteiro na descrição do PR) | vigente; o "Descartado" (o Restart e o Logout), substituído pelas DEC-251 e DEC-252 | — |
-| [DEC-244](#dec-244) | O ritmo rápido da Fase 4: o ensaio 2 e a janela da trilha 2 na mesma noite (03/12), a trilha 3 no dia seguinte (04/12) e, sem dias de olho, o fim com a cópia completa testada em 05/12; os domínios antigos e o DNS, depois, sem data | vigente; as datas, substituídas pela DEC-249 | — |
+| [DEC-244](#dec-244) | O ritmo rápido da Fase 4: o ensaio 2 e a janela da trilha 2 na mesma noite (03/12), a trilha 3 no dia seguinte (04/12) e, sem dias de olho, o fim com a cópia completa testada em 05/12; os domínios antigos e o DNS, depois, sem data | vigente; as datas, substituídas pela DEC-249 e pela DEC-253; os domínios e o DNS, pela DEC-250 | — |
 | [DEC-245](#dec-245) | A fila do RXSync depois da Fase 4: nenhuma Issue sem etapa (etapa 0, a Fase 4; depois #220, #223, #66, #168, #94 e #265) | vigente | — |
 | [DEC-246](#dec-246) | A cópia completa do Postgres antigo é apagada logo depois do teste de restauração, no mesmo dia do fim (Q-F4-18) | vigente | — |
 | [DEC-249](#dec-249) | O n8n de hoje usa SQLite: os workflows e as credenciais (criptografadas, com a mesma chave) passam pela linha de comando do n8n; o fuso fica `Europe/Berlin`; o ensaio 2 e a janela em 04/12, a trilha 3 em 05/12 e o fim em 06/12 | vigente; as datas da trilha 3 e do fim, substituídas pela DEC-253 | — |
+| [DEC-250](#dec-250) | Os domínios antigos (`app.` e `api.`) e o DNS saem no dia do fim, depois da 7.2, sem o registro de acessos do Traefik: tirar do Dokploy, conferir a Dra. Regina e apagar o DNS; se algo quebrar, o domínio volta | vigente | — |
 | [DEC-251](#dec-251) | O "Reconectar ou trocar o número" mostra o código direto, sem religar antes: com a conexão travada (`connecting`), o 23 desfaz a sessão (o logout da Evolution) antes de pedir o código; no celular da clínica, o código de números; o "Reconectar" da faixa já começa | vigente | — |
 | [DEC-252](#dec-252) | A vigia religa sozinha a conexão travada (`connecting`), uma vez por queda (o "Restart" da Evolution), e nunca desconecta ninguém; o alerta da queda traz o motivo guardado pela Evolution | vigente | — |
 | [DEC-253](#dec-253) | Tudo do RXSync fecha em 04/12/2026: a trilha 3 logo depois da trilha 2 e antes de a Dra. Regina reconectar o WhatsApp (ela lê o código uma vez só), depois o conserto do WhatsApp, o fim, o Asaas e a fila | vigente; a parada do Chatwoot na trilha 3, substituída pela DEC-255 | — |
@@ -6304,7 +6305,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Substitui:** os "7 dias" de olho e o "uma semana depois" do DNS, da DEC-233 (o resto da DEC-233 fica).
 - **A cópia completa:** a Q-F4-18 foi respondida pelo Jean em 03/12/2026, às 13h20 (apagada logo depois do teste); vira decisão própria no PR da trilha 3 (#321).
 - **Situação:** vigente; as datas, substituídas pela DEC-249 (o ensaio 2 e a janela em 04/12, a trilha 3 em 05/12 e o fim
-  em 06/12; o ritmo fica o mesmo).
+  em 06/12; o ritmo fica o mesmo) e, depois, pela DEC-253 (a trilha 3 e o fim em 04/12/2026); os domínios antigos e o DNS "sem data", substituídos pela DEC-250 (saem no dia do fim).
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 03/12/2026, às 12h50, com os ajustes das 12h55 e das 13h20.
 - **Mapa:** —
@@ -6373,6 +6374,26 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente; as datas da trilha 3 e do fim, substituídas pela DEC-253.
 - **Código antigo:** —
 - **Origem:** o achado do ensaio 2 e a resposta do Jean de 03/12/2026, às 21h25.
+- **Mapa:** —
+
+### DEC-250
+**Os domínios antigos e o DNS saem no dia do fim**
+- **Data:** 03/12/2026.
+- **Decisão** (o Jean, 03/12/2026, 15h45; muda a 7.3 e a 10.2 do plano `planos/2026-12-01-fase4.md`): o `app.rxsync.com.br`
+  (Chatwoot), o `api.rxsync.com.br` (Evolution) e os registros `app`, `api` e, se existir, `n8n` do `rxsync.com.br` saem no
+  dia do fim, depois da 7.2 e antes do Merge do PR 7, **sem o registro de acessos do Traefik** (ele continua desligado):
+  1. o Jean tira os dois domínios no Dokploy;
+  2. confere a clínica da Dra. Regina (o teste da 6.5);
+  3. apaga os registros na HostGator.
+
+  Se algo quebrar, o Jean recoloca o domínio (e, se já tiver apagado, recria o registro), e o orquestrador procura quem
+  ainda chamava o endereço antigo.
+- **Por quê:** nada do RXSync chama mais esses endereços (3.4 do plano), e a volta é simples (recolocar). Deixar sem data
+  manteria dois endereços para o mesmo serviço sem prazo.
+- **Substitui:** o "sem data, fora do fim" dos domínios e do DNS, da DEC-244.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** combinado do Jean com o orquestrador de 03/12/2026, às 15h45.
 - **Mapa:** —
 
 ### DEC-251
