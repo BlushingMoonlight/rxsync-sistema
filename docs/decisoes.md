@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-256**; a DEC-254 vem no #330, e a DEC-247 e a DEC-248 são dos PRs da fila, #323 e #324),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-258**; a DEC-257 vem no PR da vigia do WhatsApp, a DEC-254 no #330, e a DEC-247 e a DEC-248 são dos PRs da fila, #323 e #324),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -284,12 +284,13 @@ correspondente.
 | [DEC-244](#dec-244) | O ritmo rápido da Fase 4: o ensaio 2 e a janela da trilha 2 na mesma noite (03/12), a trilha 3 no dia seguinte (04/12) e, sem dias de olho, o fim com a cópia completa testada em 05/12; os domínios antigos e o DNS, depois, sem data | vigente; as datas, substituídas pela DEC-249 e pela DEC-253; os domínios e o DNS, pela DEC-250 | — |
 | [DEC-245](#dec-245) | A fila do RXSync depois da Fase 4: nenhuma Issue sem etapa (etapa 0, a Fase 4; depois #220, #223, #66, #168, #94 e #265) | vigente | — |
 | [DEC-246](#dec-246) | A cópia completa do Postgres antigo é apagada logo depois do teste de restauração, no mesmo dia do fim (Q-F4-18) | vigente | — |
-| [DEC-249](#dec-249) | O n8n de hoje usa SQLite: os workflows e as credenciais (criptografadas, com a mesma chave) passam pela linha de comando do n8n; o fuso fica `Europe/Berlin`; o ensaio 2 e a janela em 04/12, a trilha 3 em 05/12 e o fim em 06/12 | vigente; as datas da trilha 3 e do fim, substituídas pela DEC-253 | — |
+| [DEC-249](#dec-249) | O n8n de hoje usa SQLite: os workflows e as credenciais (criptografadas, com a mesma chave) passam pela linha de comando do n8n; o fuso fica `Europe/Berlin`; o ensaio 2 e a janela em 04/12, a trilha 3 em 05/12 e o fim em 06/12 | vigente; as datas da trilha 3 e do fim, substituídas pela DEC-253; o fuso, pela DEC-256 | — |
 | [DEC-250](#dec-250) | Os domínios antigos (`app.` e `api.`) e o DNS saem no dia do fim, depois da 7.2, sem o registro de acessos do Traefik: tirar do Dokploy, conferir a Dra. Regina e apagar o DNS; se algo quebrar, o domínio volta | vigente | — |
 | [DEC-251](#dec-251) | O "Reconectar ou trocar o número" mostra o código direto, sem religar antes: com a conexão travada (`connecting`), o 23 desfaz a sessão (o logout da Evolution) antes de pedir o código; no celular da clínica, o código de números; o "Reconectar" da faixa já começa | vigente | — |
 | [DEC-252](#dec-252) | A vigia religa sozinha a conexão travada (`connecting`), uma vez por queda (o "Restart" da Evolution), e nunca desconecta ninguém; o alerta da queda traz o motivo guardado pela Evolution | vigente | — |
 | [DEC-253](#dec-253) | Tudo do RXSync fecha em 04/12/2026: a trilha 3 logo depois da trilha 2 e antes de a Dra. Regina reconectar o WhatsApp (ela lê o código uma vez só), depois o conserto do WhatsApp, o fim, o Asaas e a fila | vigente; a parada do Chatwoot na trilha 3, substituída pela DEC-255 | — |
 | [DEC-255](#dec-255) | A trilha 3 só da Evolution, num Postgres dentro do Compose dela (`rxsync-evolution-pg`); o Chatwoot fica no Postgres do próprio Compose; a importação do Chatwoot sai; a chave geral da Evolution e o Redis trocados no fim | vigente | — |
+| [DEC-256](#dec-256) | O registro do fim da Fase 4 (04/12/2026): o n8n no fuso de Brasília, o Redis antigo da Evolution que já não existia e a causa provável das quedas do WhatsApp da Dra. Regina | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -6371,7 +6372,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   - nenhum horário muda calado;
   - mudar o roteiro, revisar e ensaiar não cabia até a meia-noite de 03/12.
 - **Substitui:** as datas da DEC-244 (o ritmo fica) e, no plano, a cópia do banco `n8n` e o fuso de Brasília da 5.2.
-- **Situação:** vigente; as datas da trilha 3 e do fim, substituídas pela DEC-253.
+- **Situação:** vigente; as datas da trilha 3 e do fim, substituídas pela DEC-253; o fuso, pela DEC-256.
 - **Código antigo:** —
 - **Origem:** o achado do ensaio 2 e a resposta do Jean de 03/12/2026, às 21h25.
 - **Mapa:** —
@@ -6514,4 +6515,55 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente.
 - **Código antigo:** —
 - **Origem:** a conferência do Jean no Dokploy, em 04/12/2026, às 20h10, levada pelo orquestrador.
+- **Mapa:** —
+
+### DEC-256
+**O fim da Fase 4: o fuso de Brasília, o Redis que já não existia e a causa provável das quedas da Dra. Regina**
+- **Data:** 04/12/2026.
+- **O que aconteceu** (o fim, #322, passos 8 a 13, feitos pelo Jean em 04/12/2026, à noite; o passo 14, o Bitwarden, fica
+  com ele, J-85):
+  - **o Redis:** no passo 12, o `CACHE_REDIS_URI` da Evolution apontava para o `rxsync-redis-nj5qc1`, que **já não
+    existia** (nenhum contêiner, em nenhum estado, nem no projeto do RXSync). O Redis novo, `rxsync-evolution-redis`,
+    entrou dentro do Compose da Evolution, com senha nova e sem disco; o passo 6 do 7.2 (o Delete do Redis antigo) não
+    teve o que apagar;
+  - **o fuso:** no Compose do n8n, o Jean pôs `GENERIC_TIMEZONE=America/Sao_Paulo` e `TZ=America/Sao_Paulo` (antes,
+    `Europe/Berlin`, sem `TZ`), junto com a saída do volume `n8n_hoje`, da `dokploy-network` e do apelido
+    `rxsync-pg-modelo`;
+  - **a Dra. Regina:** desde as 20h07 ela dizia que "fica desconectando"; a Evolution estava num ciclo de "error in sending
+    keep alive" a cada 60 a 90 segundos, sem nunca abrir a conexão, e a Central mostrava `connecting`. Às 22h30, logo
+    depois do passo 12, **a conexão voltou sozinha, sem ler código**, com as mensagens entrando.
+- **Decisão:**
+  - **o fuso de Brasília fica** (decisão do Jean, aplicada no fim). Conferido no `n8n/` em 04/12/2026: só dois horários
+    seguiam o fuso da instância e mudam, para melhor: o 23 "Uma vez por dia (grupos)" passa da 0h às **4h**, e o 31
+    "Todo dia às 8h10" passa das 4h10 às **8h10**, a hora que o nome e o mapa sempre disseram. O 03 (3h13) e o 05
+    (23h50) têm o fuso de Brasília gravado no workflow e não mudam; os outros rodam a cada 1 a 15 minutos ou de hora em
+    hora. Nenhum Code depende do fuso da instância (todos passam o fuso da clínica ou o de Brasília), e as consultas
+    que leem hora local devolvem texto (`to_char`), não um horário sem fuso. **Nada rodou fora de hora** entre a janela da
+    trilha 2 e as 22h15: em Berlim, o 23 rodava à 0h e o 31 às 4h10, fora da janela. **Nada a refazer:** o 31 e o 23
+    rodaram de madrugada em 04/12 no n8n antigo e rodam de novo em 05/12, às 8h10 e às 4h;
+  - **a causa provável das quedas é o Redis que faltava:** com o Redis do `CACHE_REDIS_URI` fora do ar, a Evolution abre
+    uma conexão nova (o código lido) mas não consegue retomar uma sessão que já existe: toda queda comum da conexão vira
+    um `connecting` sem fim, e a clínica tinha de ler o código de novo. Isso explica o "cai a cada poucas horas e precisa
+    ler o código" e a volta sem código às 22h30. O `401` gravado às 17h07:32 vem 30 segundos antes do `open` das 17h08
+    (as duas horas no relógio da Evolution): é a sessão velha fechada quando ela leu um código novo, e não um aparelho
+    tirado pelo WhatsApp;
+  - **28/11 e 02/12** têm a mesma assinatura (`connecting`, não `close`: a de 28/11 durou 3 dias, DEC-223), o que combina
+    com o Redis já faltando desde então. **Não dá para provar a data:** os registros da Evolution não sobrevivem a um
+    "Deploy", e o Dokploy não guarda o serviço apagado. A prova é daqui para a frente: **7 dias sem queda** confirmam a
+    causa; a vigia nova (DEC-257) grava o motivo de cada queda;
+  - **descartados:** um logout automático nosso (só o 31, ao cancelar ou a pedido da Central, e o 23, no toque em
+    "Reconectar ou trocar o número" com a conexão travada, chamam o logout); o contato-robô `123456` do Chatwoot
+    (`CHATWOOT_BOT_CONTACT=false` no Compose da Evolution, conferido pelo Jean); uma segunda Evolution ou outro programa
+    no mesmo Redis (só há uma Evolution no projeto do RXSync, e o Redis antigo não existia);
+  - **se ela cair de novo, a próxima suspeita** é a Baileys `7.0.0-rc.9` da Evolution v2.3.8 (há relatos de `401
+    device_removed` sem ninguém tirar o aparelho; a v2.3.8 ainda é a versão estável da Evolution, e a 2.4.0, com a Baileys
+    `rc13`, não saiu) e o celular dela (o número num só celular, o app atualizado, os aparelhos conectados bem abaixo de
+    4, o WhatsApp sem economia de bateria).
+- **Por quê:** o fuso de Brasília é o das clínicas e o que os documentos sempre disseram; registrar o Redis que faltava e a
+  causa provável evita repetir a busca na próxima queda.
+- **Substitui:** o fuso da DEC-249 (`Europe/Berlin`).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** o fim da Fase 4, feito pelo Jean em 04/12/2026, à noite, e o diagnóstico do WhatsApp da Dra. Regina na
+  mesma noite, levados pelo orquestrador.
 - **Mapa:** —

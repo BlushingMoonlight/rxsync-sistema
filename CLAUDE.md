@@ -87,15 +87,15 @@ modelo de PR). DEC-192.
   (risco aceito); o padrão de nomes da #265 (Q-265-1 a 11); as respostas do redesenho (Q-RD-1 a 8) e o card do CFM sem
   "Pronta para"; a Fase 4 anda de dia, com só as janelas longas à noite; o código do WhatsApp que não vem no Reconectar
   (sql/116, a Evolution na v2.3.8).
-- Fase 4 (ADR 0011 e 0012; DEC-233, DEC-244, DEC-246, DEC-249, DEC-250, DEC-253 e DEC-255; plano `docs/planos/2026-12-01-fase4.md`),
+- Fase 4 (ADR 0011 e 0012; DEC-233, DEC-244, DEC-246, DEC-249, DEC-250, DEC-253, DEC-255 e DEC-256; plano `docs/planos/2026-12-01-fase4.md`),
   **concluída em 04/12/2026**, toda no mesmo dia a partir da trilha 2 (DEC-253): a trilha 1 em 02/12 (o Chatwoot e a Evolution nos endereços automáticos); a trilha 2 em
   04/12 (o n8n no modelo "n8n with Postgres", no `rxsync-n8nwithpostgres-a30144-…`, com o banco `rxsync`; os workflows e
   as credenciais vieram do SQLite do n8n antigo pela linha de comando, criptografadas e com a mesma chave, DEC-249; #319
   e `rxsync` #153); a trilha 3 em 04/12, antes de a Dra. Regina reconectar o WhatsApp (só a Evolution, no `rxsync-evolution-pg`, dentro do Compose dela; o Chatwoot já tinha o Postgres dele); o fim em 04/12 (a
   cópia completa do Postgres antigo, testada e apagada no mesmo dia; o PR 6, sem o 07; o Postgres antigo, o Adminer e o
   n8n antigo, parado desde a janela, fora; a chave geral da Evolution trocada e o Redis dela dentro do Compose; os domínios antigos `app.` e `api.` e o DNS, DEC-250; por último, o PR 7).
-  O n8n segue no fuso `Europe/Berlin`, o de antes: a troca para o de Brasília fica para um PR próprio, com a decisão do
-  Jean (DEC-249).
+  O n8n roda no fuso de Brasília desde o fim (DEC-256): o 23 dos grupos às 4h e o 31 às 8h10. O Redis antigo da Evolution
+  já não existia no fim, e é a causa provável das quedas do WhatsApp da Dra. Regina desde 28/11 (DEC-256).
 - DEC-251 e DEC-252 (o WhatsApp da Dra. Regina que cai, plano `docs/planos/2026-12-04-whatsapp-que-cai.md`): o
   "Reconectar ou trocar o número" mostra o código direto (com a conexão travada, o 23 desfaz a sessão antes; no celular da
   clínica, o código de números; o "Reconectar" da faixa já começa); a vigia religa a conexão travada uma vez por queda,
