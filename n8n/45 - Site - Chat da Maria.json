@@ -15,7 +15,7 @@
       "parameters": {
         "width": 680,
         "height": 300,
-        "content": "## 45 - Chat da Maria (sql/125, DEC-266)\nO chat do site (`assets/chat-maria.js` do rxsync). Ação **estado**, ao abrir a janela: `rx_chat_estado()` diz se a Maria atende (o `chat.iniciado` na `maria_eventos`, a Maria configurada e nenhum pedido parado há 10 minutos); senão, a reserva. Ação **enviar**: confere a origem, o campo-isca, a caixa e os campos, e `rx_chat_pedido_gravar` grava (até 3 por WhatsApp por hora) e, com a Maria atendendo, põe o `chat.iniciado` na fila que o 44 manda.\nAviso em Vendas: com a Maria, sem a dúvida; na reserva, com a dúvida (Q-CM-7) e um e-mail ao Jean sem dado pessoal, dentro do teto do dia. **Não guarda execuções:** o corpo tem nome, telefone e a dúvida."
+        "content": "## 45 - Chat da Maria (sql/125, DEC-266)\nO chat do site (`assets/chat-maria.js` do rxsync). Ação **estado**, ao abrir a janela: `rx_chat_estado()` diz se a Maria atende (o `chat.iniciado` na `maria_eventos`, a Maria configurada e nenhum pedido parado há 10 minutos); senão, a reserva. Ação **enviar**: confere a origem, o campo-isca, a caixa e os campos, e `rx_chat_pedido_gravar` grava (até 3 por WhatsApp por hora e 30 no total, DEC-268) e, com a Maria atendendo, põe o `chat.iniciado` na fila que o 44 manda.\nAviso em Vendas: com a Maria, sem a dúvida; na reserva, com a dúvida (Q-CM-7) e um e-mail ao Jean sem dado pessoal, dentro do teto do dia. Teto geral (DEC-269, sql/127): o primeiro barrado de cada hora vai a Alertas (\"Notificar (teto do chat)\", sem dado pessoal) (a Central, o aparelho e o e-mail do Jean); não vai à Maria. **Não guarda execuções:** o corpo tem nome, telefone e a dúvida."
       }
     },
     {
@@ -188,7 +188,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- sql/125: confere de novo, aplica o limite de 3 por WhatsApp por hora e grava; com a Maria atendendo, o chat.iniciado entra\n-- na maria_saida na mesma transação. Se o banco falhar, nada foi gravado e o site mostra \"Não consegui enviar\".\nSELECT rx_chat_pedido_gravar($1::jsonb) AS gravou;",
+        "query": "-- sql/125, 126 e 127: confere de novo, aplica o limite de 3 por WhatsApp e de 30 no total por hora (o primeiro \"ocupado\"\n-- da hora volta com avisar) e grava; com a Maria atendendo, o chat.iniciado entra\n-- na maria_saida na mesma transação. Se o banco falhar, nada foi gravado e o site mostra \"Não consegui enviar\".\nSELECT rx_chat_pedido_gravar($1::jsonb) AS gravou;",
         "options": {
           "queryReplacement": "={{ [ JSON.stringify($('Conferir pedido').first().json.pedido) ] }}"
         }
@@ -393,6 +393,80 @@
           "name": "Resend"
         }
       }
+    },
+    {
+      "id": "1018d669-7579-4c8d-9139-6a4aa5c68052",
+      "name": "Bateu o teto?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1080,
+        240
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1f5bc20-9a3f-49b8-b649-7a0b54e17bf7",
+              "leftValue": "={{ (g => g.motivo === 'ocupado' && g.avisar === true)($('Gravar pedido').first().json.gravou || {}) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "2eaa0c92-af54-4911-8273-773b92603fb8",
+      "name": "Notificar (teto do chat)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1300,
+        240
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "alertas"
+            },
+            {
+              "name": "texto",
+              "value": "={{ (() => { const h = String(($('Gravar pedido').first().json.gravou || {}).hora || '').slice(11, 13);\n  // DEC-269 (sql/127): no máximo um por hora, sem dado pessoal; só na Central, no aparelho e no e-mail (não vai à Maria).\n  return '⚠️ Teto do chat da Maria: 30 pedidos na última hora' + (h ? ' (às ' + h + 'h)' : '') + '. Os próximos pedidos desta hora recebem \"Não consegui enviar\" no site; a contagem volta sozinha. Veja os pedidos na Central › Leads'; })() }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
     }
   ],
   "connections": {
@@ -495,6 +569,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Bateu o teto?",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -540,6 +621,18 @@
             "index": 0
           }
         ]
+      ]
+    },
+    "Bateu o teto?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (teto do chat)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
       ]
     }
   },

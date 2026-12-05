@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-269**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-270**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -305,6 +305,7 @@ correspondente.
 | [DEC-266](#dec-266) | O chat da Maria no site, no lugar do Chatwoot (o passo 15): a janela pede a dúvida, o nome, o WhatsApp e a caixa, e a conversa segue no WhatsApp; a reserva na Central; as respostas do Jean às Q-CM-1 a Q-CM-8 | vigente (o código saiu: `sql/125`, o 45, o 44 e a janela no site) | — |
 | [DEC-267](#dec-267) | O código dos leads (`sql/124`, o 04 e a seção Leads da Central) e o teto de 30 e-mails de lead por dia ao Jean, com um resumo quando passa | vigente | — |
 | [DEC-268](#dec-268) | O pedido do chat em Leads com o próprio prefixo (`h-`) também nas marcas, e o teto geral de 30 pedidos do chat por hora (`sql/126`) | vigente | — |
+| [DEC-269](#dec-269) | O teto geral do chat avisa o Jean uma vez por hora, só na Central, no aparelho e no e-mail (pelo 02; não pela Maria, decisão do Jean), e o índice da contagem por hora (`sql/127`) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -7027,3 +7028,34 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** DEC-266 e o pedido do orquestrador de 05/12/2026.
 - **Mapa:** [banco](mapa/banco.md), [site](mapa/site.md), [central](mapa/central.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-269
+**O aviso do teto geral do chat ao Jean e o índice da contagem por hora**
+- **Data:** 05/12/2026.
+- **Contexto:** o teto geral de 30 pedidos do chat por hora (DEC-268) barrava sem ninguém saber: uma pessoa de verdade podia
+  receber "Não consegui enviar" sem o Jean ficar sabendo. O orquestrador pediu, em 05/12/2026, que a Maria avise o Jean
+  no WhatsApp na hora, como os leads (um aviso por hora no máximo, sem dado pessoal), com um registro na Central, e o
+  índice da contagem por hora que a revisão da DEC-268 sugeriu.
+- **Decisão (`sql/127`, o 45 e o 02; o Jean, 05/12/2026):**
+  - **uma vez por hora:** a linha `45_teto` da `estado_workflows` guarda a última hora (de Brasília) em que o teto avisou;
+    só o primeiro "ocupado" de cada hora do relógio volta com `avisar` da `rx_chat_pedido_gravar` (a contagem do teto é a
+    da última hora corrida: num ataque que cruza a virada da hora, chegam dois avisos com poucos minutos entre eles); se a
+    linha sumir, o primeiro aviso a recria;
+  - **a Central e o aparelho, já:** com o `avisar`, o 45 manda ao 02, em Alertas, "Teto do chat da Maria: 30 pedidos na
+    última hora (às HHh)…", sem nome, telefone nem dúvida. O 02 grava em Central › Avisos (o tipo `chat_teto`), manda a
+    notificação aos aparelhos do Jean e, por ser alerta, o e-mail sem o texto;
+  - **não vai ao WhatsApp pela Maria:** o Jean decidiu em 05/12/2026 não abrir a exceção. A Maria só manda ao WhatsApp
+    dele o que vem de uma pessoa (um lead, uma pergunta, um pedido); o teto do chat não vem de ninguém e fica só na
+    Central, no aparelho e no e-mail. Nada muda no `marialuisa-sistema`;
+  - **o índice `chat_pedidos_criado_ix`** (`criado_em`): a contagem da última hora deixa de ler a tabela inteira; sem
+    CONCURRENTLY (o arquivo roda numa transação, e a tabela é pequena).
+- **Por quê:** o Jean precisa saber na hora quando pessoas de verdade podem estar sendo barradas; uma vez por hora basta
+  para agir e não vira enxurrada num ataque. A Central, o aparelho e o e-mail já chegam a ele na hora.
+- **Descartado:** um aviso a cada pedido barrado (encheria a Central num ataque); o aviso pela Maria no WhatsApp do Jean
+  (pedido do orquestrador em 05/12/2026; o Jean decidiu não abrir a exceção, porque a Maria só manda ao WhatsApp dele o
+  que vem de uma pessoa); o WhatsApp da RXSync direto ao Jean (os avisos internos saíram do WhatsApp e do Telegram,
+  DEC-179).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** DEC-268, o pedido do orquestrador e a decisão do Jean (o aviso não vai pela Maria), de 05/12/2026.
+- **Mapa:** [site](mapa/site.md), [banco](mapa/banco.md), [central](mapa/central.md), [sistema](mapa/sistema.md), [funcionalidades](mapa/funcionalidades.md)

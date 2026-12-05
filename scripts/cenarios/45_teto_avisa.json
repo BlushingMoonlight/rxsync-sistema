@@ -1,0 +1,30 @@
+{
+  "_sobre": "Workflow 45 (DEC-269, sql/127): com 30 pedidos do chat na última hora, o próximo volta \"ocupado\" (503) e, por ser o primeiro da hora, avisa a Central (alertas, sem dado pessoal). (antes: psql -c \"DELETE FROM chat_pedidos; UPDATE estado_workflows SET valor = '{}' WHERE workflow = '45_teto'; INSERT INTO chat_pedidos (codigo, telefone, duvida, aceite_whatsapp) SELECT 'CHAT-T' || g, '489000008' || lpad(g::text, 2, '0'), 'x', true FROM generate_series(1, 30) g\")",
+  "inicio": "Webhook (chat da Maria)",
+  "itens": [
+    {
+      "body": {
+        "acao": "enviar",
+        "nome": "Pessoa Chat",
+        "telefone": "(48) 90000-0990",
+        "duvida": "Funciona com o Reservio?",
+        "aceite_whatsapp": true,
+        "pagina": "/contratar.html?t=segredo",
+        "utm_campaign": "verao"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "seguir": true,
+  "_espera": [
+    "Gravar pedido → Responder pedido → Gravou? [saída 1] → Bateu o teto? [saída 0] → Notificar (teto do chat)",
+    "Resposta: {\"ok\":false,\"motivo\":\"ocupado\"}",
+    "Banco depois: [{\"n\":30}]"
+  ],
+  "_nao_espera": [
+    "Notificar (pedido do chat)"
+  ],
+  "_depois_sql": "SELECT count(*)::int AS n FROM chat_pedidos"
+}
