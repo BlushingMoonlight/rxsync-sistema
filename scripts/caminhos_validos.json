@@ -642,6 +642,9 @@
     "Valores, convênios e regras"
    ],
    "Assistente › O que ela pode fazer › Urgência e equipe": [
+    "12 horas (padrão)",
+    "24 horas",
+    "48 horas",
     "Agenda",
     "Assistente",
     "Assistente de gestão",
@@ -784,6 +787,9 @@
     "Valores, convênios e regras"
    ],
    "Assistente › Urgência e equipe": [
+    "12 horas (padrão)",
+    "24 horas",
+    "48 horas",
     "Agenda",
     "Assistente",
     "Assistente de gestão",
@@ -2443,44 +2449,8 @@
    "lugar": "Assistente › Urgência e equipe",
    "opcoes": [
     [
-     "5m",
-     "5 minutos"
-    ],
-    [
-     "10m",
-     "10 minutos"
-    ],
-    [
-     "15m",
-     "15 minutos"
-    ],
-    [
-     "30m",
-     "30 minutos"
-    ],
-    [
-     "45m",
-     "45 minutos"
-    ],
-    [
-     "1",
-     "1 hora"
-    ],
-    [
      "",
-     "2 horas (padrão)"
-    ],
-    [
-     "4",
-     "4 horas"
-    ],
-    [
-     "8",
-     "8 horas"
-    ],
-    [
-     "12",
-     "12 horas"
+     "12 horas (padrão)"
     ],
     [
      "24",
@@ -2489,10 +2459,6 @@
     [
      "48",
      "48 horas"
-    ],
-    [
-     "nao",
-     "Não pausar"
     ]
    ]
   },
@@ -2530,46 +2496,6 @@
    "padrao": [
     "24",
     "2"
-   ]
-  },
-  {
-   "chave": "followup_horas",
-   "nome": "Retomar conversa parada",
-   "tipo": "select",
-   "lugar": "Assistente › Mensagens automáticas",
-   "opcoes": [
-    [
-     "",
-     "3 horas (padrão)"
-    ],
-    [
-     "1",
-     "1 hora"
-    ],
-    [
-     "2",
-     "2 horas"
-    ],
-    [
-     "4",
-     "4 horas"
-    ],
-    [
-     "6",
-     "6 horas"
-    ],
-    [
-     "12",
-     "12 horas"
-    ],
-    [
-     "24",
-     "24 horas"
-    ],
-    [
-     "nao",
-     "Não retomar"
-    ]
    ]
   },
   {
