@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-261**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-263**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -274,7 +274,7 @@ correspondente.
 | [DEC-234](#dec-234) | A Tudech (CLI-903) fica "Suspenso", não passa pelo fim de contrato pelo 31 e não vem para o banco novo; some com o Postgres dedicado (Q-F4-17) | vigente | — |
 | [DEC-235](#dec-235) | Fase 4, trilha 1: o Chatwoot e a Evolution nos endereços automáticos do Dokploy (os 12 workflows, os cenários, o site e os documentos) e a Política v27 (o sslip.io também no chat e no WhatsApp) | vigente | — |
 | [DEC-236](#dec-236) | Fase 4: o workflow 07 e a Action "Fase 4" montam, copiam e conferem o banco novo, sem as linhas saírem do n8n; temporários (saem no PR 6) | vigente | — |
-| [DEC-237](#dec-237) | Os Termos v10 com a Fase 4 (a BrasilAPI, o sslip.io e o Reservio no Anexo II; `sql/115`, a chave `termos_v10`; um e-mail só com a v9) | vigente | — |
+| [DEC-237](#dec-237) | Os Termos v10 com a Fase 4 (a BrasilAPI, o sslip.io e o Reservio no Anexo II; `sql/115`, a chave `termos_v10`; um e-mail só com a v9) | vigente (a chave e o e-mail: substituídos em parte pela DEC-262) | — |
 | [DEC-238](#dec-238) | A credencial única do Postgres nos workflows fica (risco aceito; ponto 5 da Central) | vigente | — |
 | [DEC-239](#dec-239) | O padrão de nomes da #265: a seção 3 do relatório, as 6 linhas do dicionário, `cliente_id` e `/webhook/autoedicao` como exceção, os pacotes B a D depois da Fase 4 | vigente | D-09 |
 | [DEC-240](#dec-240) | Redesenho: corpo do site em 18 px (`--t-corpo-site`), a tela Hoje como prova, WCAG 2.2 AA só depois dos testes, depoimento sem número, animação que para; sumário do contrato e arrependimento viram tarefas jurídicas do Jean | vigente | — |
@@ -295,8 +295,10 @@ correspondente.
 | [DEC-256](#dec-256) | O registro do fim da Fase 4 (04/12/2026): o n8n no fuso de Brasília, o Redis antigo da Evolution que já não existia e a causa provável das quedas do WhatsApp da Dra. Regina | vigente | — |
 | [DEC-257](#dec-257) | A vigia do WhatsApp de 5 em 5 minutos, com o alerta aos 10 minutos fora; o aparelho desfeito pelo próprio WhatsApp (401 ou 403) avisado na hora, como "precisa reconectar", ao Jean, à clínica, na faixa do painel e na Central; o 10 ignora o contato-robô; os registros da Evolution sem o conteúdo das mensagens | vigente | — |
 | [DEC-258](#dec-258) | O conhecimento da Maria para a RXSync (`maria/conhecimento.md` e `maria/perguntas.json`), conferido em todo PR, e a Action "Publicar na Maria", desligada até o Jean gravar a chave | vigente | — |
-| [DEC-259](#dec-259) | A caixa do WhatsApp (cadastro, mini teste e pedido de demonstração), a campanha (UTM) no cadastro e o cadastro parado há 12 meses apagado; os Termos v11 vão para o passo 17 | vigente | — |
-| [DEC-260](#dec-260) | O aviso à Maria: a fila `maria_saida`, os gatilhos do cadastro, do mini teste e do pedido de demonstração e o workflow 44, com os 4 tipos ligados no PR 12; nada sai antes da chave do Jean (J-87) | vigente | — |
+| [DEC-259](#dec-259) | A caixa do WhatsApp (cadastro, mini teste e pedido de demonstração), a campanha (UTM) no cadastro e o cadastro parado há 12 meses apagado; os Termos v11 vão para o passo 17 | vigente (os Termos v11 sozinhos: substituída em parte pela DEC-262) | — |
+| [DEC-260](#dec-260) | O aviso à Maria: a fila `maria_saida`, os gatilhos do cadastro, do mini teste e do pedido de demonstração e o workflow 44, com os 4 tipos ligados no PR 12; nada sai antes da chave do Jean (J-87) | vigente (o lead novo vai sempre com a chave: DEC-261) | — |
+| [DEC-261](#dec-261) | Lead novo nunca fica sem resposta: o e-mail ao Jean na hora (pedido de demonstração, cadastro começado e teste ao vivo) e o lead novo sempre à Maria com a chave dela (`sql/123`) | vigente | — |
+| [DEC-262](#dec-262) | Os Termos v10, v11 e v12 numa versão só, no passo 17 do plano da Maria, com um e-mail de 30 dias e um aceite | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -6141,7 +6143,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   Fase 4 põe o chat e o WhatsApp também no `sslip.io` (DEC-235). Decisão do Jean.
 - **Descartado:** dois e-mails (um da v9, outro da v10); ligar a `termos_v9` antes da `termos_v10`; esperar o fim da
   Fase 4 para os Termos.
-- **Situação:** vigente. A chave `termos_v10` fica desligada até o Jean mandar o e-mail.
+- **Situação:** vigente. A chave `termos_v10` fica desligada até o Jean mandar o e-mail; a chave e o e-mail foram substituídos em parte pela DEC-262 (a v10 não é ligada sozinha: sai junto com a v11 e a v12, no passo 17).
 - **Código antigo:** —
 - **Origem:** J-76 da #167, ponto 2; #312.
 - **Mapa:** [banco](mapa/banco.md), [central](mapa/central.md), [painel](mapa/painel.md), [site](mapa/site.md), [jornadas](mapa/jornadas.md), [funcionalidades](mapa/funcionalidades.md)
@@ -6742,7 +6744,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Por quê:** a Maria só escreve a quem autorizou (LGPD, art. 7º, I e art. 8º), com a prova de quando e do quê; a
   origem diz o que trouxe cada lead; e o cadastro que não andou não fica guardado sem prazo.
 - **Descartado:** a caixa marcada por padrão (não vale como consentimento); guardar o texto que o navegador manda.
-- **Situação:** vigente.
+- **Situação:** vigente. Os Termos v11 não saem sozinhos: juntos com a v10 e a v12, no passo 17 (substituída em parte pela DEC-262).
 - **Código antigo:** —
 - **Origem:** o plano da Maria (passo 11) e o pedido do Jean de 04/12/2026.
 - **Mapa:** [banco](mapa/banco.md), [site](mapa/site.md), [funcionalidades](mapa/funcionalidades.md)
@@ -6781,7 +6783,58 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   o 44 tenta de novo.
 - **Descartado:** chamar a Maria direto do 20, do 40 e do 41 (o visitante esperaria a resposta dela, e a falha dela
   viraria falha do site).
-- **Situação:** vigente.
+- **Situação:** vigente. O lead novo (`ficha.iniciada`, `mini_teste.concluido` e `formulario.enviado`) não depende mais da `maria_eventos`: vai sempre que a URL e a chave da Maria existirem (DEC-261, `sql/123`).
 - **Código antigo:** —
 - **Origem:** o plano da Maria (passo 12) e o pedido do Jean de 04/12/2026.
 - **Mapa:** [site](mapa/site.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-261
+**Lead novo nunca fica sem resposta: o e-mail ao Jean na hora e o lead sempre à Maria**
+- **Data:** 05/12/2026.
+- **Contexto:** dois pedidos de demonstração (13/11 e 03/12/2026) ficaram semanas sem contato, porque só apareciam na
+  Central (Crescimento) e o aviso interno não trazia os dados (DEC-061). Decisão do Jean de 04/12/2026, 23h33:
+  prioridade máxima.
+- **Decisão:**
+  - **a ponte, até a Maria ligar:** cada pedido de demonstração (o 41), cada cadastro começado (o 20, o lead da etapa 1;
+    o e-mail da DEC-254 já saía) e cada teste ao vivo que começa (o 40) manda na hora um e-mail ao Jean, pelo Resend, ao
+    endereço dos alertas da Central (`central_acesso`), com o nome, a clínica, o e-mail, o WhatsApp, a origem (só a
+    campanha, `utm_source`, `utm_medium` e `utm_campaign`: o identificador do clique não entra), o que a pessoa pediu
+    (o plano e o ciclo; o plano de interesse e o sistema de agenda; a especialidade e quem atende), a caixa do WhatsApp
+    (DEC-259) e o link: a ficha (`central/#clientes/<código>`) no cadastro, a Central › Crescimento no pedido e no teste.
+    É a mesma exceção da DEC-254 à regra dos avisos internos sem dado pessoal: só o e-mail do Jean leva os dados; os
+    avisos da Central e as notificações nos aparelhos continuam sem eles. O pedido fora do limite de 30 por hora não
+    manda e-mail (o aviso de abuso já sai). O e-mail sai depois da resposta ao visitante, com "continuar se falhar", e
+    os três workflows não guardam as execuções que dão certo;
+  - **quando a Maria ligar:** o `sql/123` muda a trava da `rx_maria_evento`: o cadastro começado (`ficha.iniciada`), o
+    pedido de demonstração (`formulario.enviado`) e o teste ao vivo (`mini_teste.concluido`) entram na fila sempre que a
+    `maria_url` e a `maria_eventos_chave` estiverem na `config_segredos`, sem depender da lista `maria_eventos`, que
+    passa a valer só para o aceite (`ficha.concluida`) e para os tipos futuros. O lado da Maria avisa o Jean na hora a
+    cada lead novo (no plano dela, no `marialuisa-sistema`). O e-mail ao Jean continua mesmo depois de a Maria ligar,
+    até o Jean decidir tirar. A origem vai sem o identificador do clique também à Maria (o `referrer` sem a parte depois do
+    "?") e a URL e a chave seguem a mesma regra do lote (https e pelo menos 32 letras);
+  - **a visão de leads na Central** (os pedidos, os cadastros parados e os testes ao vivo juntos, com a origem, a data,
+    o estado e o que a Maria já fez) segue o método: fluxograma, encaixe e protótipo, no PR seguinte.
+- **Por quê:** o lead esfria em horas; o e-mail chega no celular do Jean na hora, sem depender de ele abrir a Central.
+- **Descartado:** pôr os dados no aviso da Central (a regra da DEC-061 continua: as notificações aparecem na tela
+  bloqueada); esperar a Maria ligar para avisar o Jean.
+- **Situação:** vigente. Substitui em parte a DEC-260 (a ordem de ligar o lead novo pela `maria_eventos`).
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 04/12/2026, 23h33.
+- **Mapa:** [site](mapa/site.md), [clientes](mapa/clientes.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-262
+**Os Termos v10, v11 e v12 numa versão só, no passo 17**
+- **Data:** 05/12/2026.
+- **Contexto:** a DEC-237 deixou a chave `termos_v10` para o Jean ligar com um e-mail de 30 dias às clínicas; a DEC-259
+  propôs os Termos v11 (o suporte pela assistente) para o passo 17 do plano da Maria, junto com a v12 (a cobrança da
+  assistente). Três versões em sequência seriam três e-mails e três aceites (J-89 da #167).
+- **Decisão** (o Jean, resposta à J-89, 04/12/2026): o que a v10, a v11 e a v12 mudam sai **numa versão só**, no passo
+  17 do plano da Maria, com **um e-mail só de 30 dias** às clínicas e **um aceite só**. A chave `termos_v10` não é
+  ligada sozinha: o PR do passo 17 junta os textos, cria a versão e a chave dela e diz como ligar. Até lá, as clínicas
+  de hoje seguem na versão que aceitaram, e o contrato novo segue a regra da DEC-237.
+- **Por quê:** um aviso e um aceite incomodam menos a clínica e dão menos trabalho ao Jean.
+- **Descartado:** ligar a `termos_v10` agora e a v11 e a v12 depois.
+- **Situação:** vigente. Substitui em parte a DEC-237 (a chave e o e-mail) e a DEC-259 (os Termos v11 sozinhos).
+- **Código antigo:** —
+- **Origem:** J-89 da #167, respondida pelo Jean em 04/12/2026.
+- **Mapa:** [banco](mapa/banco.md)

@@ -77,6 +77,7 @@ flowchart LR
   M --> IA[OpenAI]
   IA --> MT
   I & M --> TG[02 Vendas e Alertas]
+  I -->|DEC-261| EJ[Resend: e-mail ao Jean]
 ```
 
 | Origem | Destino | O que passa |
@@ -84,6 +85,7 @@ flowchart LR
 | `index.html` | 40 (`/mini-teste-iniciar`) | Especialidade (modelo pronto: serviços, valores e convênios de exemplo), nome da clínica, até 3 profissionais, WhatsApp, página de origem. Precisa do cabeçalho `x-rxsync-origem`, que só filtra robôs simples (está no código público; W-07): a proteção são os limites no banco. |
 | 40 | `mini_teste` | Cria o teste com uma agenda de exemplo, que fica só no servidor, para a IA (desde a DEC-204, a resposta ao site leva só a sessão, a clínica e a especialidade; `rx_mini_teste_criar`, desde o `sql/059`: os limites conferidos com uma trava, W-06). Limites: 3 testes por WhatsApp e 8 por IP em 24 h, 300 no total por dia. Apaga testes com mais de 90 dias. |
 | 40 | `avisos_internos_dia` e 02 | Bateu o teto de 300: aviso em Alertas, uma vez por dia. Teste começou e terminou: só a especialidade, a origem e se agendou, em Vendas; a clínica, o WhatsApp e a conversa ficam na Central › Crescimento (desde o `sql/059`, DEC-134). |
+| 40 | Resend (ao Jean) | Desde a DEC-261: o teste que começa manda na hora um e-mail ao endereço dos alertas da Central (`central_acesso`), com a clínica, a especialidade, quem atende, o WhatsApp, a origem (só a campanha, sem o identificador do clique), a caixa do WhatsApp e o link da Central › Crescimento. Sai depois da resposta ao visitante, com "continuar se falhar". Só este e-mail interno leva os dados. |
 | `index.html` | 40 (`/mini-teste-mensagem`) | Código da sessão e a mensagem. Reserva 1 das 5 mensagens (teste de até 6 horas, uma mensagem por vez) e, desde o `sql/059`, 1 das 8 chamadas à IA do teste (`rx_mini_teste_reservar`; W-01, DEC-135). |
 | 40 | OpenAI → `mini_teste` | A IA responde e, se marcar, devolve o agendamento; desde a DEC-204 o site não tem mais a agenda de exemplo e só conta o agendamento para a medição (a consulta aparece na resposta da assistente). Falhou: devolve a mensagem gasta (a chamada continua contando: com 8, o teste para). Na 5ª mensagem, o aviso (sem dados) vai para Vendas. |
 
@@ -98,6 +100,7 @@ flowchart LR
   P --> VEN[02 Vendas<br/>só o aviso, sem dados]
   VEN --> PD[(pedidos_demonstracao<br/>180 dias)]
   PD -. não gravou .-> VEN2[02 Vendas<br/>pedido não guardado]
+  PD -->|DEC-261| EJ[Resend: e-mail ao Jean]
 ```
 
 | Origem | Destino | O que passa |
@@ -107,11 +110,12 @@ flowchart LR
 | `index.html` | 41 (`/formulario-site`) | Pedido de demonstração (plano escolhido, contato). Recusado sem o cabeçalho do site, que só filtra robôs simples (W-07); a proteção é o limite de 30 por hora no banco. |
 | 41 | 02 | Só "📋 Novo pedido de demonstração, veja na Central › Crescimento" (era o "Funil" da Central até o PR B de 27/10/2026, S8), em Vendas: sem nome, clínica, e-mail, WhatsApp nem `wa.me` (DEC-061). |
 | 41 | banco | Desde o `sql/059` (W-04, DEC-135): antes do aviso, `rx_central_pedido_conferir` confere o limite de 30 pedidos por hora. Fora dele: o pedido não é gravado e o "não foi guardado" sai no máximo uma vez por hora; banco fora: avisa do mesmo jeito. |
+| 41 | Resend (ao Jean) | Desde a DEC-261: depois da resposta ao formulário, o pedido manda na hora um e-mail ao endereço dos alertas da Central (`central_acesso`), com o nome, a clínica, o e-mail, o WhatsApp, o plano de interesse, o sistema de agenda, a origem (só a campanha), a caixa do WhatsApp e o link da Central › Crescimento. Fora do limite de 30 por hora, não sai. Só este e-mail interno leva os dados. |
 | 41 | `pedidos_demonstracao` | **Depois** do aviso (02), com "continuar se falhar": nome, clínica, e-mail, WhatsApp (só dígitos), sistema e plano. No máximo 30 por hora. Apagado em 180 dias pelo 03 (Política v9, seção 8; DEC-053). Aparece na Central (Crescimento, bloco Pedidos). |
 | 41 | 02 | Se a gravação falhou (banco fora) ou o limite já estava cheio: "⚠️ … não foi guardado", sem dados (o do limite, no máximo uma vez por hora). |
 | 41 | execuções do n8n | O 41 não guarda execuções que dão certo (DEC-061); os pedidos e e-mails não ficam mais nelas. |
 
-## 44: o aviso à Maria (sql/122, DEC-260)
+## 44: o aviso à Maria (sql/122 e sql/123, DEC-260 e DEC-261)
 
 O site grava primeiro e avisa a Maria depois, por uma fila com reenvio (seções 8.3 a 8.6 do plano da Maria, no
 `marialuisa-sistema`). Os gatilhos do banco põem o evento na `maria_saida` na mesma gravação do 20, do 40 e do 41; o 44
@@ -136,9 +140,10 @@ flowchart LR
 | `mini_teste.concluido` | a 5ª mensagem, ou de 6 a 12 horas depois de começar com pelo menos 1 mensagem | o id do teste |
 | `formulario.enviado` | o pedido de demonstração gravado | o id do pedido |
 
-- **Ligado no PR 12, solto pela chave do Jean:** a `maria_eventos` (central_config) entra com os 4 tipos; sem a
-  `maria_url` e a `maria_eventos_chave` na `config_segredos` (J-87), nada sai. Do lado da Maria, as entradas
-  `rxsync.ficha`, `rxsync.demonstracao` e `rxsync.mini_teste` ligam no mesmo par (DEC-280 do `marialuisa-sistema`).
+- **O lead novo vai sempre com a chave (DEC-261, `sql/123`):** com a `maria_url` e a `maria_eventos_chave` na
+  `config_segredos`, a `ficha.iniciada`, o `mini_teste.concluido` e o `formulario.enviado` entram na fila sem depender
+  da `maria_eventos`; sem elas, segue a lista e nada sai. A `maria_eventos` (central_config) vale só para a `ficha.concluida`
+  e os tipos futuros (vazia = não entram).
 - Um evento por tipo e código; a clínica interna não entra; o aviso nunca derruba a gravação (falhou, fica só o aviso
   no registro do Postgres).
 - O 44 não guarda execuções (o corpo tem nome, telefone e e-mail). O corpo sai assim que termina; a linha, 30 dias depois.
@@ -501,4 +506,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-237](../decisoes.md#dec-237) · Os Termos v10 (a BrasilAPI, o sslip.io e o Reservio no Anexo II); a chave `termos_v10` (`sql/115`); um e-mail só com a v9
 - [DEC-241](../decisoes.md#dec-241) · O card do CFM da página inicial sem "Pronta para", conferido com a resolução (a pergunta frequente e o JSON-LD também; o guia foi conferido e ficou como estava)
 - [DEC-259](../decisoes.md#dec-259) · A caixa do WhatsApp (desmarcada, opcional) no passo 1 do contratar, no teste ao vivo e no pedido de demonstração; a campanha (`utm_source`, `utm_medium`, `utm_campaign`) volta ao cadastro, pelo 20; a origem no pedido de demonstração, pelo 41; Política v28
+- [DEC-261](../decisoes.md#dec-261) · O e-mail ao Jean do pedido de demonstração (41) e do teste ao vivo (40); o lead novo sempre à Maria com a chave (`sql/123`)
 - [DEC-260](../decisoes.md#dec-260) · O aviso à Maria: a fila `maria_saida`, os gatilhos do 20, do 40 e do 41 e o workflow 44, ligados no PR 12; nada sai antes da chave do Jean (`sql/122`)

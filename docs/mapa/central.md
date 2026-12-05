@@ -358,7 +358,7 @@ flowchart LR
 | 02 | Resend | "É urgente?" (`alertas` e `falhas`) → "Mandar e-mail do alerta": só o assunto, a clínica e o link para Avisos, sem o texto |
 | 04 | `rx_central_extra` | `avisos_ver`, `avisos_lidos`, `aviso_apagar`, `avisos_apagar_lidos` (nível 2), `aviso_teste`, `totp_estado`, `totp_iniciar` e `totp_codigos_novos` (pedem a senha), `totp_ativar`, `push_chave`, `push_inscrever`, `push_sair` e `push_resumo` (sem sessão, só com a chave da inscrição) |
 | 04 | `rx_central_termos_v9` | `ligar_chave` da `termos_v9` (nível 3, "Termos v9", e a senha de novo depois de 12 horas; grava a data uma vez, `sql/105`, DEC-219) |
-| 04 | `rx_central_termos_v10` | `ligar_chave` da `termos_v10` (nível 3, "Termos v10", e a senha de novo depois de 12 horas; grava a data uma vez, `sql/115`, DEC-237) |
+| 04 | `rx_central_termos_v10` | `ligar_chave` da `termos_v10` (nível 3, "Termos v10", e a senha de novo depois de 12 horas; grava a data uma vez, `sql/115`, DEC-237) | Desde a DEC-262, a chave não é ligada sozinha: a v10 sai junto com a v11 e a v12, no passo 17 do plano da Maria.
 | 04 | 02 | "Notificar (aviso na Central)": o aviso de entrada, segurança e chaves vai à Central, assunto `entradas` |
 | 04 (banco) | entrada | Desde o `sql/083` (DEC-186), sem app autenticador: "entrar" e "Esqueci a senha" sorteiam o código e o 04 o manda ao e-mail de cadastro da Central (`rx_central_codigo_email`). As funções do app (`sql/082`) ficam sem uso; `rx_central_totp_ativo()` é sempre falso. |
 

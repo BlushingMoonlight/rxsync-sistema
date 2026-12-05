@@ -727,6 +727,75 @@
           "name": "Evolution API"
         }
       }
+    },
+    {
+      "id": "1bb7adfc-fb84-4340-bd7e-2277f987a3ec",
+      "name": "Ler e-mail do Jean (teste)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "alwaysOutputData": false,
+      "onError": "continueRegularOutput",
+      "position": [
+        1548,
+        444
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-261: o lead novo vai ao Jean por e-mail na hora; o e-mail dele é o usuário da Central, como no 02 e no 20.\nSELECT usuario AS email_jean FROM central_acesso WHERE id = 1;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "01f1e8c3-2357-40c2-bca8-203582aba490",
+      "name": "Montar e-mail ao Jean (teste)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1768,
+        444
+      ],
+      "parameters": {
+        "jsCode": "// DEC-261 (decisão do Jean de 04/12/2026): cada teste ao vivo que começa vai ao Jean por e-mail na hora, com a clínica,\n// a especialidade, o WhatsApp e a origem. Exceção à regra dos avisos internos sem dado pessoal (DEC-061, DEC-134), como o\n// cadastro novo (DEC-254): só o e-mail do Jean; o aviso da Central continua sem os dados.\nconst para = String(($input.first().json || {}).email_jean || '').trim();\nif (!/^[^\\s@]+@[^\\s@]+$/.test(para)) return [];\nconst d = $('Validar cadastro').first().json.dados || {};\nconst ac = ($('Validar cadastro').first().json.params || [])[8] || '{}';\nlet aceitou = false; try { aceitou = JSON.parse(ac).aceite === 'SIM'; } catch (e) { }\nconst esc = v => String(v == null ? '' : v).replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst telTxt = t0 => { let t = String(t0 || '').replace(/\\D/g, ''); if (t.length > 11 && t.startsWith('55')) t = t.slice(2);\n  return t.length === 11 ? '(' + t.slice(0, 2) + ') ' + t.slice(2, 7) + '-' + t.slice(7) : t.length === 10 ? '(' + t.slice(0, 2) + ') ' + t.slice(2, 6) + '-' + t.slice(6) : (t || '(sem telefone)'); };\nconst moldura = (titulo, linhas, link, rotulo) => '<div style=\"font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;padding:24px 16px;background:#FFFFFF;color:#15191C;font-size:16px;line-height:1.5\">'\n  + '<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin:0 0 24px\"><tr><td style=\"vertical-align:middle;padding:0 10px 0 0\"><img src=\"https://rxsync.com.br/assets/email/rxsync-email.png\" width=\"32\" height=\"32\" alt=\"\" style=\"display:block;border:0\"></td><td style=\"vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:18px;font-weight:bold;color:#15191C\">RXSync</td></tr></table>'\n  + '<p style=\"margin:0 0 16px\"><strong>' + esc(titulo) + '</strong></p>'\n  + linhas.filter(([, v]) => v).map(([k, v]) => '<p style=\"margin:0 0 8px\"><span style=\"color:#4A545A\">' + esc(k) + ':</span> ' + esc(v) + '</p>').join('')\n  + '<p style=\"margin:16px 0 0\"><a href=\"' + link + '\" style=\"color:#0A5148\">' + esc(rotulo) + '</a></p>'\n  + '<p style=\"margin:16px 0 0;color:#4A545A;font-size:14px\">Responda hoje: lead novo nunca fica sem resposta (DEC-261).</p></div>';\nconst semClique = p => { try { const x = new URL(String(p || '')); const q = new URLSearchParams(); for (const k of ['utm_source', 'utm_medium', 'utm_campaign']) if (x.searchParams.get(k)) q.set(k, x.searchParams.get(k)); return x.pathname + (q.toString() ? '?' + q : ''); } catch (e) { return ''; } };\nconst profs = Array.isArray(d.profissionais) ? d.profissionais.join(', ') : String(d.profissionais || '');\nconst linhas = [['Clínica', d.clinica], ['Especialidade', d.rotulo || d.especialidade], ['Quem atende', profs], ['WhatsApp', telTxt(d.telefone)],\n  ['Pediu', 'Teste ao vivo da assistente (página inicial)'], ['Origem', semClique(d.pagina) || 'página inicial'], ['Aceitou o WhatsApp', aceitou ? 'sim' : 'não']];\nreturn [{ json: { para, assunto: 'Teste ao vivo começou: ' + (d.clinica || ''), corpo: moldura('Um teste ao vivo começou no site.', linhas, 'https://rxsync.com.br/central/#crescimento', 'Abrir na Central (Crescimento)') } }];\n"
+      }
+    },
+    {
+      "id": "9236ac01-0e3f-40e2-b401-7071ce6354f7",
+      "name": "Notificar (e-mail do teste)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput",
+      "position": [
+        1988,
+        444
+      ],
+      "notes": "API HTTP do Resend, com a chave na credencial \"Resend\" (Header Auth). Só ao e-mail do Jean (DEC-261).",
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$json.para], subject: $json.assunto, html: $json.corpo }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "go96Vh6kalFyVktS",
+          "name": "Resend"
+        }
+      }
     }
   ],
   "connections": {
@@ -815,6 +884,11 @@
         [
           {
             "node": "Notificar (teste começou)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Ler e-mail do Jean (teste)",
             "type": "main",
             "index": 0
           }
@@ -1012,6 +1086,28 @@
         [
           {
             "node": "Notificar (teto do mini teste)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler e-mail do Jean (teste)": {
+      "main": [
+        [
+          {
+            "node": "Montar e-mail ao Jean (teste)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar e-mail ao Jean (teste)": {
+      "main": [
+        [
+          {
+            "node": "Notificar (e-mail do teste)",
             "type": "main",
             "index": 0
           }

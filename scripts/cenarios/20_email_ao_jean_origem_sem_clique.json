@@ -1,0 +1,36 @@
+{
+  "_sobre": "Workflow 20, DEC-261: o e-mail ao Jean do cadastro leva o plano, a origem sem o identificador do clique (gclid) e o link da ficha na Central. (antes: psql -c \"UPDATE central_acesso SET usuario = 'jean@exemplo.test' WHERE id = 1; SELECT rx_cadastro_novo(jsonb_build_object('email', 'origem@clinica.test', 'razao_social', 'Clínica Origem', 'status', 'Lead sem aceite', 'ativo', 'NAO'))\")",
+  "inicio": "Webhook",
+  "mostrar_corpo_http": true,
+  "itens": [
+    {
+      "body": {
+        "_evento": "aceite",
+        "modalidade": "teste",
+        "email": "origem@clinica.test",
+        "razao_social": "Clínica Origem",
+        "representante_nome": "Pessoa Origem",
+        "representante_cpf": "52998224725",
+        "telefone": "41999990003",
+        "produto": "RXSync",
+        "plano": "essencial",
+        "versao_termos": "v10",
+        "_tempo_preenchimento_s": 60,
+        "_origem": "https://rxsync.com.br/?gclid=XYZ987&utm_campaign=x"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-forwarded-for": "200.100.50.25"
+      }
+    }
+  ],
+  "_espera": [
+    "Pediu:</span> Essencial",
+    "Origem:</span> https://rxsync.com.br/?utm_campaign=x</p>",
+    "central/#clientes/CLI-0"
+  ],
+  "seguir": true,
+  "_nao_espera": [
+    "XYZ987"
+  ]
+}
