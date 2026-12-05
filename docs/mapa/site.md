@@ -11,6 +11,7 @@ workflows que atendem só o site. O painel da clínica (`/painel/`, DEC-156) tem
 flowchart LR
   IDX[index.html] -->|mini teste| W40[40]
   IDX -->|formulário| W41[41]
+  IDX -->|chat da Maria| W45[45]
   IDX -->|Contratar| CON[contratar.html]
   CON -->|cadastro| W20[20]
   CON -->|cobrança e link| W30[30]
@@ -42,7 +43,8 @@ flowchart LR
 | `404.html` (DEC-156, entrega 4) | quem abre um endereço que não existe | — | A página "não encontrada" do GitHub Pages, no visual do Âncora, com "Ir para a página inicial" e "Entrar no painel da clínica". Nada roda. |
 | `privacidade.html`, `termos/2026-10-v1..v7.html` | — | — | Estáticas. Hoje: Política v27 (DEC-235: o sslip.io também no chat e no WhatsApp; antes, a v26 da DEC-224, sem a prospecção; antes, a v25 da DEC-221, sem a demonstração sob medida, e a v24 da DEC-219) e Termos v9 (DEC-219). Desde o PR C da #191: Política v19 e Termos v7 (DEC-151: sem promessa de backup diário nem de atualização periódica, a Cláusula 6.5 diz que não há rotina de backup e que o Cliente será avisado se passar a haver; sai também o "ambiente de produção separado do de testes" do Anexo II, item 7; Resend no Anexo II; o clique e o código da prospecção, que saiu na v26; "menor privilégio" e bases transitórias como são hoje). Antes: Política na versão 2026-10-v18, publicada em 22/10/2026 e vigente em 23/10/2026 (DEC-143 e DEC-144: pausa e acessos do painel, demonstração sob medida, IA da Central, aviso interno sem dados de pacientes salvo o aviso de urgência que não chega, fornecedores, prazos novos, fim do contrato, e as promessas sem prova fora; a v17, DEC-125: a demonstração por link, seções 3, 3.2, 6, 8 e 9; a v16, DEC-117: fontes no próprio site e a equipe no painel; a v15, DEC-113: o Google Analytics só com o aceite do aviso de cookies e o chat só no toque, seções 3 e 9; a v14, DEC-093: a importação da agenda, seções 4.1 e 8, que estava num ramo antigo e entrou no Lote C; a v13, da DEC-097: entrada do painel com e-mail, senha e código, o armazenamento no aparelho, seções 3, 3.1, 6, 8, 9 e 10; a v12 trouxe o Asaas da clínica, DEC-092; a v11, o link de pagamento, DEC-091). Termos da época: v6 (DEC-113: a equipe responde pelo mesmo número, Cláusula 10.3 e Anexo IV; importação de pacientes disponível, Anexo I; dois fatores como são hoje, Anexo II, item 7), que vale na hora para novas contratações e, para quem já é cliente, em 20/11/2026 ou antes, no aceite pela tela "Termos atualizados" do painel, na criação da senha ou ao conectar o Asaas (`aceites_documentos`); as anteriores (v1 a v5) ficam para quem aceitou antes. |
 | `central/` | Jean | 04 (`/central`) | Central RXSync, o painel do administrador: uma página só (`central/index.html`), com as fontes do próprio site (Inter, `assets/fontes/`; a pasta `central/fontes/` saiu na entrega 5), as cores do `assets/ancora/tokens.css`, o `manifest.webmanifest` branco (Tela de Início do iPad) e nenhum script de terceiros nem Google Analytics; a regra de segurança (`<meta>`) é conferida por `scripts/central_csp.mjs`. Entrada: e-mail + senha + código no e-mail de cadastro (DEC-186; antes, o mensageiro da DEC-062). Seções (DEC-068): Hoje, Clientes, Financeiro e Saúde do sistema (Operação); Crescimento, Métricas, Uso e limites, Avisos e Agregados (Análise); Segurança, API (Enterprise) e Ajustes da Central (Administração); e o assistente da Central. Os nomes antigos (Início, Dinheiro, Funil, Sessões, Chaves) saíram. A aba Clientes completa (fase 4, DEC-063 a DEC-065, PR #43) está publicada: cada bloco da ficha só aparece com a sua chave ligada, e os dados sensíveis (CPF, CNPJ, faturamento, aceite) ficam numa tela à parte (`#sensivel/...`), nunca no armazenamento do navegador. Redesenho aprovado (DEC-068): seções, navegação e sistema de design em [central-design.md](central-design.md); a página está no ar, montada de `central/fonte/` pelo `central_montar.mjs`, no visual claro desde a entrega 5 do novo front (DEC-156). Ver [central.md](central.md). |
-| `index.html`, `contratar.html`, `onboarding.html`, `conectar.html` | visitante | Chatwoot | Chat de suporte da própria RXSync (widget do Chatwoot). Desde a DEC-112, o widget não carrega sozinho: um botão leve (`assets/consentimento.js`) carrega o chat só quando a pessoa toca nele ou quando abre o link de suporte (`?suporte=1`). Desde o `rxsync` #79 (DEC-152), no `contratar.html`, no `onboarding.html` e no `conectar.html` (`data-chat-fora` na tag do `consentimento.js`), o botão abre o chat numa aba nova, na página inicial (`/?suporte=1`): o widget do Chatwoot põe `<style>` e `style=` na página, e só o `index.html` e o `teste.html` têm estilos livres na regra de segurança. Os estilos do aviso de cookies e do botão ficam em `assets/css/consentimento.css`. |
+| `index.html`, `contratar.html`, `onboarding.html`, `conectar.html`, `assistente-whatsapp-clinica/`, `painel-da-clinica/` | visitante | 45 (`/chat-maria`) | O chat da Maria (DEC-266, passo 15): o botão do canto abre a janela na própria página (`assets/chat-maria.js` e `assets/css/chat-maria.css`, carregados pelo `consentimento.js`); ao abrir, a ação `estado` (até 3 segundos; sem resposta, a reserva); a dúvida, o nome, o WhatsApp e a caixa da DEC-259 (aqui obrigatória) vão na ação `enviar` (até 10 segundos; sem resposta, "Não consegui enviar" e "Tentar de novo"), com a página sem a query e a campanha da aba. Nada fica no navegador. O Google Analytics, só depois do "Aceitar": `abrir_chat` e `enviar_chat`, sem dado. Ver "45: o chat da Maria". |
+| `index.html` (o widget) e, nas outras páginas, `/?suporte=1` numa aba nova | visitante | Chatwoot | O chat da equipe, só até o passo 16: pelo "Abrir o chat da equipe" da reserva e do pedido de uma pessoa, e pelo `?suporte=1` (o "Fale com o suporte" da `teste.html` também; no passo 16, ele e o `?suporte=1` passam à janela da Maria, Q-CM-6). Antes do chat da Maria (DEC-266), era o chat de suporte da própria RXSync (widget do Chatwoot). Desde a DEC-112, o widget não carrega sozinho: um botão leve (`assets/consentimento.js`) carrega o chat só quando a pessoa toca nele ou quando abre o link de suporte (`?suporte=1`). Desde o `rxsync` #79 (DEC-152), no `contratar.html`, no `onboarding.html` e no `conectar.html` (`data-chat-fora` na tag do `consentimento.js`), o botão abre o chat numa aba nova, na página inicial (`/?suporte=1`): o widget do Chatwoot põe `<style>` e `style=` na página, e só o `index.html` e o `teste.html` têm estilos livres na regra de segurança. Os estilos do aviso de cookies e do botão ficam em `assets/css/consentimento.css`. |
 | `index.html`, `contratar.html`, `onboarding.html` | visitante | Google Analytics | Visitas e eventos: na página inicial, `click_cta`, `iniciar_teste`, `click_cta_plano`, `trocar_ciclo`, `click_cta_form`, `abrir_chat_demo`, `generate_lead` (só o formulário), `usar_calculadora`, `scroll_depth` e os `mini_teste_*`; no `contratar.html`, `begin_checkout`, `checkout_etapa_*`, `sign_up` (a conversão principal do Google Ads, DEC-191), `purchase`, `link_pagamento_exibido` e `pagamento_confirmado_na_pagina`. O `scroll_depth` mede outra página desde a revisão de texto de 03/11/2026 (DEC-198: a página ficou cerca de 6% mais baixa no celular). Desde a DEC-112, só depois de "Aceitar" no aviso de cookies (`assets/consentimento.js`, escolha em `localStorage`, `rx_cookies`); antes disso, ou com "Só os necessários", o script do Google não carrega e os eventos são descartados. "Preferências de cookies" no rodapé reabre o aviso. Desde a DEC-191: **Consent Mode básico** (`consent default` negado; o "Aceitar" libera só `analytics_storage`, `ad_storage` e `ad_user_data`, antes do `config`; `ad_personalization` sempre negado, sem remarketing); o aviso de cookies cita o Google Analytics e o Google Ads (medir as visitas e os anúncios); Política v21 (Google Ads só para medir os anúncios); os eventos recomendados junto dos de sempre (`begin_checkout` ao sair do passo 1 do contratar, `sign_up` no teste criado, a conversão principal do Google Ads, `purchase` no pagamento confirmado na página, com o código da contratação, e `generate_lead` só no formulário; o mini teste ficou só com `mini_teste_inicio`); o gclid e as UTMs de chegada ficam na aba (`rx_chegada`) e vão na primeira página vista depois do "Aceitar" (a origem curta que ia ao 20 na contratação saiu com a DEC-224). Teste: `scripts/anuncio_analytics.mjs`. "Preferências de cookies" (`data-cookies`, aberto pelo `consentimento.js`) no rodapé das cinco páginas com Google Analytics: a inicial, a do painel, a do anúncio, o `contratar.html` (um rodapé só com o botão) e o `onboarding.html` (ao lado da Política), conferido pelo `verificar_site.mjs` (DEC-200). |
 | `assistente-whatsapp-clinica/` (DEC-191) | quem chega pelo anúncio | `contratar.html?plano=…&ciclo=…` | A página do anúncio: título "Secretária virtual no WhatsApp para clínicas", uma chamada só ("Testar 7 dias grátis, sem cartão"), 3 provas, as Dúvidas, "Ver os planos" e "Converse com ela agora" (o teste ao vivo da página inicial). `noindex`, fora do `sitemap.xml` (o `verificar_site.mjs` confere), canônica na página inicial, Google Analytics só com o "Aceitar" e o chat numa aba nova. O arquivo de verificação do Search Console (`google….html`, propriedade "Prefixo do URL") fica na raiz; o `verificar_site.mjs` aceita só a linha do Google e trava quando uma página do sitemap muda sem o `lastmod` (DEC-210; antes só avisava). |
 | `painel-da-clinica/` (DEC-199, DEC-200) | quem está decidindo | `contratar.html?plano=…&ciclo=…`; `/#planos`; `/#contato` | A página do painel: abertura ("A agenda, os pacientes e a assistente da clínica, num lugar só.", a Hoje no celular e, do iPad em diante, a Agenda ao lado), o assistente de gestão (chat em texto que se escreve sozinho, com o toque em "Confirmar", o cartão "O que mudou" e o resumo da agenda no WhatsApp; para com "reduzir movimento"), um dia na clínica, a clínica inteira, a tabela dos planos (sem preço) e a chamada final. Os prints vêm do próprio painel (`scripts/painel_prints.mjs`, a "Clínica Exemplo" inventada: nomes abreviados, e-mails `@clinica.exemplo`, telefones mascarados), em WebP 1x e 2x, carregados sob demanda; o `verificar_site.mjs` confere os arquivos, o texto alternativo e o tamanho, e avisa quando o painel mudou depois dos prints (`prints.json`). Indexada, no `sitemap.xml`. Desde a DEC-200: o topo e o rodapé do site são os dos guias, montados pelo `scripts/guias_montar.mjs` a partir do `guias/_fonte/molde.html` (entre as marcas "topo do site" e "rodapé do site"; o "Começar grátis" do topo; o rodapé com "Preferências de cookies"), o `guias.css`, os dados estruturados (Organization, WebPage e o caminho Início › Painel da clínica, sem FAQ) e o `scroll_depth` (25, 50, 75 e 90%, só depois do "Aceitar"). Links: o rodapé e o menu do celular da página inicial, o rodapé e o menu do celular dos guias e da página Guias (no computador não cabe: 1.078 px em 1024 e 1.215 px no topo de 1.160 px em 1280). A seção da página inicial vem depois. |
@@ -63,7 +65,8 @@ Jean ter o código, e as fontes (Figtree e Inter) servidas do próprio site, sem
 |---|---|---|---|---|---|---|
 | 40 | Site - Mini teste | webhooks `POST /mini-teste-iniciar` e `POST /mini-teste-mensagem` (`index.html`) | `mini_teste`, `avisos_internos_dia` | `mini_teste`, `avisos_internos_dia` | 02 | OpenAI |
 | 41 | Site - E-mail e formulário | webhooks `POST /email-recebido` (Resend), `POST /formulario-site` (`index.html`) | `config_segredos` (pela função da assinatura) | `pedidos_demonstracao` (`rx_central_pedido_gravar`) | 02 | Resend |
-| 44 | Site - Avisar a Maria | todo minuto | `maria_saida`, `config_segredos` (`rx_maria_saida_lote`) | `maria_saida` (`rx_maria_saida_resultado`) | 02 (só falha, sem dado pessoal) | a API da Maria (`/webhook/api/v1/eventos`), desligada até o Jean ligar (DEC-260) |
+| 44 | Site - Avisar a Maria | todo minuto | `maria_saida`, `config_segredos` (`rx_maria_saida_lote`); `chat_pedidos` (`rx_chat_atrasados`, `sql/125`) | `maria_saida` (`rx_maria_saida_resultado`, que também apaga a dúvida do pedido do chat entregue) | 02 (a falha, sem dado pessoal; o pedido do chat não entregue em 10 minutos, em Vendas, com a dúvida e sem o contato) | a API da Maria (`/webhook/api/v1/eventos`), desligada até o Jean ligar (DEC-260) |
+| 45 | Site - Chat da Maria | webhook `POST /chat-maria` (a janela do chat em `assets/chat-maria.js`) | `central_config`, `config_segredos`, `maria_saida` (`rx_chat_estado`); `central_acesso` (o e-mail do Jean) | `chat_pedidos` e, com a Maria atendendo, `maria_saida` (`rx_chat_pedido_gravar`, `sql/125`) | 02 (Vendas: com a Maria, sem a dúvida; na reserva, com a dúvida, Q-CM-7) | Resend (na reserva, um e-mail ao Jean sem dado pessoal, dentro do teto do dia, DEC-267) |
 O 42 (Site - Datalog da demo) existia só pela demonstração do Dr. André e saiu com ela (DEC-221, #267).
 
 ## 40: mini teste da assistente
@@ -139,6 +142,7 @@ flowchart LR
 | `ficha.concluida` | a `data_aceite` preenchida (o aceite dos Termos) | `cliente_id` |
 | `mini_teste.concluido` | a 5ª mensagem, ou de 6 a 12 horas depois de começar com pelo menos 1 mensagem | o id do teste |
 | `formulario.enviado` | o pedido de demonstração gravado | o id do pedido |
+| `chat.iniciado` | o pedido do chat da Maria gravado com a rota `maria` (45, `sql/125`); fora da `maria_eventos` até o Jean ligar | o código `CHAT-NNN` |
 
 - **O lead novo vai sempre com a chave (DEC-261, `sql/123`):** com a `maria_url` e a `maria_eventos_chave` na
   `config_segredos`, a `ficha.iniciada`, o `mini_teste.concluido` e o `formulario.enviado` entram na fila sem depender
@@ -147,6 +151,43 @@ flowchart LR
 - Um evento por tipo e código; a clínica interna não entra; o aviso nunca derruba a gravação (falhou, fica só o aviso
   no registro do Postgres).
 - O 44 não guarda execuções (o corpo tem nome, telefone e e-mail). O corpo sai assim que termina; a linha, 30 dias depois.
+- **O chat da Maria (DEC-266, `sql/125`):** o tipo `chat.iniciado` (a `ref_externa` é o código `CHAT-NNN`) segue a
+  `maria_eventos` e nasce fora dela. Entregue, a dúvida e o nome saem do pedido do chat na hora. Não entregue em 10
+  minutos, o 44 avisa Vendas uma vez (`rx_chat_atrasados`), com a dúvida e sem o contato, e a janela passa à reserva
+  enquanto houver um esperando.
+
+## 45: o chat da Maria (sql/125, DEC-266)
+
+O desenho está em [`docs/front/chat-maria.md`](../front/chat-maria.md). O navegador nunca chama a Maria: a conversa é
+no WhatsApp, e o site só entrega o pedido.
+
+```mermaid
+flowchart LR
+  J[janela do chat] -->|estado, ao abrir| E{rx_chat_estado}
+  E -->|maria: true| JM[a janela da Maria]
+  E -->|maria: false, ou 3 s sem resposta| JR[a reserva: Enviar para a equipe]
+  JM -->|enviar| G[rx_chat_pedido_gravar]
+  JR -->|enviar| G
+  G -->|rota maria| F[(maria_saida: chat.iniciado)] -->|44| M[Maria, no WhatsApp]
+  G -->|rota equipe| V[Central › Avisos, Vendas, com a dúvida] --> EM[e-mail ao Jean, sem dado pessoal]
+  G --> L[Central › Leads: o pedido do chat, h-CHAT-NNN]
+```
+
+| Passo | O que confere | Resposta ao site |
+|---|---|---|
+| Origem | o cabeçalho `x-rxsync-origem` | 403 `origem` |
+| Campo-isca (`website`, escondido) | preenchido = robô: nada é gravado nem avisado | 200, como se tivesse ido |
+| A caixa da DEC-259 | obrigatória (a resposta só existe pelo WhatsApp); o texto gravado é o do servidor | 400 `caixa` |
+| Os campos | o nome até 80 letras, o WhatsApp com DDD (10 ou 11 números, sem o 55), a dúvida até 1.000, a página do site | 400 `campos` |
+| O limite (Q-CM-5) | até 3 pedidos por WhatsApp por hora, sem guardar o IP | 429 `limite` |
+| Gravou | o código, a rota (`maria` ou `equipe`) e os 4 últimos números do WhatsApp | 200 `{ok, rota, final}` |
+| O banco fora | nada foi gravado | 503 `falha` ("Não consegui enviar") |
+
+- **A rota:** `maria` com o `chat.iniciado` na `maria_eventos`, a URL e a chave da Maria e nenhum `chat.iniciado`
+  esperando há mais de 10 minutos; senão, `equipe`. Se o evento não entrar na fila, o pedido vai à equipe.
+- **Os prazos (Q-CM-4, Política v28):** a dúvida e o nome saem quando a Maria recebe (na reserva, em 30 dias); a linha,
+  com o telefone e a prova da caixa, em 6 meses (`rx_limpeza_prazos`, o 03).
+- O 45 não guarda execuções (o corpo tem o nome, o telefone e a dúvida).
 
 ## Visual e identidade (DEC-156, entrega 4 do novo front)
 
@@ -368,8 +409,8 @@ site (a lista das páginas e o que cada uma pode chamar, com o motivo).
 | `conectar.html` | o n8n; o QR (`data:`) | o link de conexão |
 | `conta-excluir.html` | o n8n | a confirmação da exclusão |
 | `index.html` | o n8n, o Google Analytics, o chat (`rxsync-chatwoot-7680ea-187-127-49-110.sslip.io`: script, janela, `wss`, imagens); estilos livres | o teste ao vivo, o formulário, a medição e o chat; o widget do Chatwoot põe os próprios estilos |
-| `teste.html` | o chat (`rxsync-chatwoot-7680ea-187-127-49-110.sslip.io`); estilos livres | o mesmo do chat |
-| (no `contratar`, `onboarding` e `conectar`) | sem o chat | o botão do chat abre `/?suporte=1` numa aba nova (`data-chat-fora`) |
+| `teste.html` | o chat (`rxsync-chatwoot-7680ea-187-127-49-110.sslip.io`); estilos livres | o mesmo do chat (o "Fale com o suporte" segue em `/?suporte=1`, o chat da equipe, até o passo 16, seção 2.6 do desenho) |
+| (no `contratar`, `onboarding`, `conectar`, `assistente-whatsapp-clinica/` e `painel-da-clinica/`) | sem o Chatwoot; o chat da Maria pelo n8n que já está no `connect-src` | a janela da Maria na própria página (DEC-266); o "Abrir o chat da equipe" abre `/?suporte=1` numa aba nova, até o passo 16 |
 | `privacidade.html` | nada | estática |
 | `termos/2026-10-v7.html`, `termos/2026-11-v8.html` | só o script da própria página (o preenchimento dos dados de quem contrata) | o quadro do `contratar.html` |
 | `404.html` | nada (só o estilo, as fontes e o ícone do site) | a página "não encontrada" |
@@ -508,5 +549,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-259](../decisoes.md#dec-259) · A caixa do WhatsApp (desmarcada, opcional) no passo 1 do contratar, no teste ao vivo e no pedido de demonstração; a campanha (`utm_source`, `utm_medium`, `utm_campaign`) volta ao cadastro, pelo 20; a origem no pedido de demonstração, pelo 41; Política v28
 - [DEC-261](../decisoes.md#dec-261) · O e-mail ao Jean do pedido de demonstração (41) e do teste ao vivo (40); o lead novo sempre à Maria com a chave (`sql/123`)
 - [DEC-260](../decisoes.md#dec-260) · O aviso à Maria: a fila `maria_saida`, os gatilhos do 20, do 40 e do 41 e o workflow 44, ligados no PR 12; nada sai antes da chave do Jean (`sql/122`)
-- [DEC-266](../decisoes.md#dec-266) · O chat da Maria no site (o passo 15, desenho aprovado em `docs/front/chat-maria.md`): a janela pede a dúvida, o nome, o WhatsApp e a caixa, e a conversa segue no WhatsApp; a reserva na Central; o Chatwoot sai no passo 16
+- [DEC-266](../decisoes.md#dec-266) · O chat da Maria no site (o passo 15, desenho aprovado em `docs/front/chat-maria.md`): a janela pede a dúvida, o nome, o WhatsApp e a caixa, e a conversa segue no WhatsApp; a reserva na Central; o Chatwoot sai no passo 16. O código saiu: o `sql/125`, o 45, o aviso do 44 e a janela (`assets/chat-maria.js`)
 - [DEC-267](../decisoes.md#dec-267) · O e-mail do lead ao Jean com o link do lead na Central e o teto de 30 por dia, com um resumo

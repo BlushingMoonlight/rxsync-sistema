@@ -1,0 +1,40 @@
+{
+  "_sobre": "Workflow 45 (DEC-266, Q-CM-7): na reserva, o pedido é gravado com a rota equipe (o telefone só com dígitos, a página sem o ?t=), o visitante recebe o final do WhatsApp, Vendas recebe a dúvida sem o nome nem o telefone e o Jean um e-mail sem dado pessoal, com o link do lead. (antes: psql -c \"UPDATE central_acesso SET usuario = 'jean@exemplo.test' WHERE id = 1\")",
+  "inicio": "Webhook (chat da Maria)",
+  "itens": [
+    {
+      "body": {
+        "acao": "enviar",
+        "nome": "Pessoa Chat",
+        "telefone": "(48) 90000-0701",
+        "duvida": "Funciona com o Reservio?",
+        "aceite_whatsapp": true,
+        "pagina": "/contratar.html?t=segredo",
+        "utm_campaign": "verao"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "seguir": true,
+  "_espera": [
+    "Gravar pedido → Responder pedido → Gravou? [saída 0] → Notificar (pedido do chat) (simulado) → Foi à equipe? [saída 0] → Ler e-mail do Jean (chat) → Montar e-mail ao Jean (chat) → Notificar (e-mail do chat)",
+    "Resposta: {\"ok\":true,\"rota\":\"equipe\",\"final\":\"0701\"}",
+    "Pedido do chat para a equipe (CHAT-",
+    "Funciona com o Reservio?",
+    "\"to\":[\"jean@exemplo.test\"]",
+    "central/#leads/h-CHAT-",
+    "Banco depois: [{\"telefone\":\"48900000701\",\"pagina\":\"/contratar.html\",\"rota\":\"equipe\",\"aceite_whatsapp\":true,\"na_fila\":0}]"
+  ],
+  "_nao_espera": [
+    "Pessoa Chat\\\",\\\"",
+    "Pessoa Chat\",\"categoria",
+    "90000-0701",
+    "48900000701\",\"categoria",
+    "Pessoa Chat</",
+    "segredo\""
+  ],
+  "_depois_sql": "SELECT telefone, pagina, rota, aceite_whatsapp, (SELECT count(*)::int FROM maria_saida) AS na_fila FROM chat_pedidos"
+}

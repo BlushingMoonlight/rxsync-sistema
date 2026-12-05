@@ -302,7 +302,7 @@ correspondente.
 | [DEC-263](#dec-263) | O cadastro progressivo: o plano (a conta com 4 coisas, o mínimo, conectar, o resto em contexto, o CPF ou CNPJ só no pagar) e a retomada de quem parou (e-mail a todos; WhatsApp da Maria a todos, com o risco de bloqueio aceito) | vigente (o plano, aprovado pela DEC-265) | — |
 | [DEC-264](#dec-264) | Os leads na Central: as respostas do Jean às Q-LD-1 a Q-LD-6 (as listas saem do Crescimento; a Maria devolve o que fez num evento só; a primeira mensagem dela conta como "Em conversa"; um lead por pessoa; Leads na barra e no trilho; as metas da medição) | vigente (o código saiu com a DEC-267) | — |
 | [DEC-265](#dec-265) | O cadastro progressivo: as respostas do Jean às Q-CP-1 a Q-CP-6 (o fluxo aprovado; só o código no e-mail no começo; o cadastro parado antes da conta apagado em 30 dias; o teste sem cartão; a primeira resposta real; as duas bases na Política) | vigente | — |
-| [DEC-266](#dec-266) | O chat da Maria no site, no lugar do Chatwoot (o passo 15): a janela pede a dúvida, o nome, o WhatsApp e a caixa, e a conversa segue no WhatsApp; a reserva na Central; as respostas do Jean às Q-CM-1 a Q-CM-8 | vigente | — |
+| [DEC-266](#dec-266) | O chat da Maria no site, no lugar do Chatwoot (o passo 15): a janela pede a dúvida, o nome, o WhatsApp e a caixa, e a conversa segue no WhatsApp; a reserva na Central; as respostas do Jean às Q-CM-1 a Q-CM-8 | vigente (o código saiu: `sql/125`, o 45, o 44 e a janela no site) | — |
 | [DEC-267](#dec-267) | O código dos leads (`sql/124`, o 04 e a seção Leads da Central) e o teto de 30 e-mails de lead por dia ao Jean, com um resumo quando passa | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
@@ -6956,8 +6956,12 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   campo-isca, sem captcha de terceiro; até o passo 17, o "Fale com o suporte" da `teste.html` abre a janela e a Maria
   passa ao Jean quem é cliente; a reserva na Central (Avisos, Vendas) com um e-mail sem dado pessoal ao Jean; a Política
   e os Termos sem o botão.
-- **Situação:** vigente; o código segue a seção 6 do desenho, nos PRs seguintes, e o que fala com a Maria nasce
-  desligado (o `chat.iniciado` fora da `maria_eventos` até o Jean ligar).
+- **Situação:** vigente; o código saiu pela seção 6 do desenho: o `sql/125` (a tabela `chat_pedidos`, a
+  `rx_chat_estado`, a `rx_chat_pedido_gravar` com o limite de 3 por WhatsApp por hora, a `rx_chat_atrasados`, o pedido do
+  chat como lead na Central, com o código `h-CHAT-NNN`, e os prazos na `rx_limpeza_prazos`), o workflow 45 ("Site - Chat
+  da Maria", sem guardar execuções, com o campo-isca), o 44 com o aviso do pedido não entregue em 10 minutos, e no
+  `rxsync` a janela (`assets/chat-maria.js`), a CSP e a Política v28 com o pedido do chat. O que fala com a Maria nasce
+  desligado: o `chat.iniciado` fica fora da `maria_eventos` até o Jean ligar, num SQL próprio (seção 2.6 do desenho).
 - **Código antigo:** —
 - **Origem:** o plano da Maria (passo 15), o pedido do Jean de 04/12/2026 e a J-93 da #167, respondida em 05/12/2026.
 - **Mapa:** [site](mapa/site.md), [sistema](mapa/sistema.md), [banco](mapa/banco.md), [central](mapa/central.md), [funcionalidades](mapa/funcionalidades.md)

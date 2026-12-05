@@ -137,6 +137,9 @@ padrão de nomes da #265 (DEC-239).
 | Quem contrata o RXSync | **clínica** (em tudo o que a clínica lê) | — | clínica | **cliente** só na Central (área "Clientes") e no código | clínica | exceções: `cliente_id` ("o código da clínica"), `cadastro`, "assinante" (o 31); DEC-239 |
 | O aviso ao sistema da clínica (Enterprise) | **aviso de evento** | — | — | aviso de evento | — | as tabelas `avisos_*`; DEC-239 |
 | O resumo de cada consulta e o do dia | **resumo do paciente** e **resumo da agenda** (a legenda "Resumo da conversa" da Agenda passa a "Resumo do paciente" no Pacote D da #265) | — | — | — | — | as colunas `briefing*`; DEC-239 |
+| A janela do site onde o visitante deixa a dúvida para a Maria (a assistente virtual da RXSync, uma IA) | — | — | — (o botão do canto do site) | — | **chat da Maria** (nunca "Assistente" sozinho: "Assistente" é a IA da clínica) | `assets/chat-maria.js`, workflow 45; DEC-266 |
+| O que a RXSync grava quando alguém envia pelo chat da Maria | — | — | — | **pedido do chat** (em Leads, "Chat do site") | "Pedido do chat" | `chat_pedidos`, `CHAT-NNN`, `sql/125`; DEC-266 |
+| O Chatwoot do site, só até o passo 16 | — | — | — | — | **chat da equipe** ("Abrir o chat da equipe") | `?suporte=1`; DEC-266 |
 
 ## 3. Caminhos que o servidor cita
 

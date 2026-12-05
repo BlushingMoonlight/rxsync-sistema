@@ -87,6 +87,7 @@ flowchart LR
 | 06 | 01 | Falha da OpenAI ou do banco: o nó **Parar com alerta (assistente)** leva só o tipo do erro (ex.: "openai 500", só letras e números), nunca a pergunta. |
 | 04 | página | Só `resposta` (o `aviso_equipe`, o código, o token e o `email_clinica` nunca voltam para a página). Cabeçalho `Cache-Control: no-store`. |
 | 41 | central de avisos (02) e banco | O aviso de Vendas é só "📋 Novo pedido de demonstração, veja na Central › Leads" (era o "Funil" da Central até o PR B de 27/10/2026, S8, e o Crescimento até o `sql/124`); os dados (nome, clínica, e-mail, WhatsApp, sistema, plano) ficam só em `pedidos_demonstracao` e aparecem em Central › Leads (desde o `sql/124`, DEC-264). Se a gravação falhar, um segundo aviso sem dados diz que o pedido não foi guardado (DEC-061). |
+| 45 | central de avisos (02) | O pedido do chat da Maria (DEC-266, Q-CM-7), em Vendas: com a Maria atendendo, só "💬 Pedido do chat (CHAT-NNN): a Maria responde no WhatsApp. Veja na Central › Leads"; na reserva, com a dúvida (até 300 letras) e sem o nome nem o telefone, que ficam no lead. O 44 avisa também, uma vez, o pedido que a Maria não recebeu em 10 minutos, com a dúvida. |
 | 01, 02, 41 | banco | O 02 grava o aviso com o texto (`rx_central_aviso_gravar`, DEC-179) e depois manda as notificações e, se for urgente, o e-mail; as falhas do próprio 02 vão por e-mail pelo 01 (DEC-184; cenários `01_*`, `02_*` e `41_*`). |
 | 05 | Evolution | `GET /instance/connectionState/{instância}` das clínicas no ar, a cada 10 minutos (as mesmas que o 23 vigia). Só leitura; o 23 continua avisando quando cai. Desde o `sql/120` (DEC-257), a `rx_central_whatsapp_gravar` grava também o `motivo` (`whatsapp` quando a vigia do 23 marcou `precisa_ler` e o WhatsApp está fora agora), e a ficha da clínica mostra "desconectado pelo WhatsApp, precisa reconectar". |
 | Action `central.yml` | 05 | A cada 3 horas e depois de cada publicação ou cópia: últimas execuções das Actions, Issues abertas por prioridade (títulos só das P1) e PRs abertos. Usa o `GITHUB_TOKEN` da própria Action (só leitura) e o `DEPLOY_TOKEN` (como o aviso do 02). |
@@ -161,8 +162,10 @@ flowchart LR
 - **Mais:** no celular, primeiro Operação (Financeiro); depois Análise, Sistema e Conta
   (Aparência e Sair). As listas ficam em `central/fonte/03_casca.js` (`SECOES`, `TRILHO` e `BARRA`).
 - **A seção da prospecção e o grupo Vendas saíram** em 01/12/2026 (DEC-224).
-- **Leads (`sql/124`, DEC-264, DEC-267):** um lead por pessoa (o pedido de demonstração, o teste ao vivo e o cadastro
-  parado antes do aceite, juntados pelo telefone ou pelo e-mail). As visões Sem resposta (o mais antigo primeiro), Em
+- **Leads (`sql/124`, DEC-264, DEC-267):** um lead por pessoa (o pedido de demonstração, o teste ao vivo, o cadastro
+  parado antes do aceite e, desde o `sql/125`, o pedido do chat da Maria, juntados pelo telefone ou pelo e-mail). O
+  pedido do chat aparece como "Chat do site", com a dúvida enquanto a Maria não recebe (na reserva, até 30 dias), e o
+  endereço `#leads/h-CHAT-NNN` leva ao lead (o link do e-mail ao Jean, DEC-266). As visões Sem resposta (o mais antigo primeiro), Em
   conversa e Encerrados (`#leads`, `#leads/conversa`, `#leads/encerrados`) e o lead em `#leads/<id>` (quem, o que
   pediu, a linha do tempo com o que a Maria recebeu e as marcas, "Abrir a ficha" no cadastro e, no fim, "Encerrar o
   lead" com o motivo). No item: "WhatsApp" e "Já respondi" (um toque, com "Desfazer"). O Hoje mostra os leads sem
@@ -555,3 +558,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-257](../decisoes.md#dec-257) · A ficha mostra "desconectado pelo WhatsApp, precisa reconectar" (`central_whatsapp.motivo`, `sql/120`)
 - [DEC-264](../decisoes.md#dec-264) · Os leads (desenho aprovado, `docs/front/leads.md`): a seção Leads em Operação, na barra e no trilho; as listas saem do Crescimento; um lead por pessoa; a Maria devolve `lead.atualizado`
 - [DEC-267](../decisoes.md#dec-267) · O código dos leads (`sql/124`, o 04, a seção Leads) e o teto de 30 e-mails de lead por dia ao Jean, com um resumo quando passa
+- [DEC-266](../decisoes.md#dec-266) · O chat da Maria: o pedido do chat em Avisos (Vendas, com a dúvida na reserva) e como lead ("Chat do site", `#leads/h-CHAT-NNN`, `sql/125`)

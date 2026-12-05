@@ -301,8 +301,9 @@ exportar os dados.
 | `central_avisos` | Avisos do 02: categoria, tipo, clínica e, desde o `sql/082` (DEC-179), o texto | 027 (+ 082) | 02 | 04, 05 | 03 (90 dias) |
 | `central_falhas` | Falhas do 01: workflow, nó e número da execução, sem a mensagem | 027 | 01 | 04 | 03 (90 dias) |
 | `pedidos_demonstracao` | Pedidos de demonstração do formulário do site; desde o `sql/121`, a caixa do WhatsApp (`aceite_whatsapp`, a hora e o texto) e a `origem` | 027, 121 | 41 | 04 | 03 (180 dias, Política v9) |
-| `maria_saida` | Os avisos do site à Maria, com reenvio (DEC-260) | 122 | gatilhos do `cadastro`, do `mini_teste` e do `pedidos_demonstracao` (`rx_maria_evento`, refeita no `sql/123`: o lead novo sempre com a chave, DEC-261); 44 (`rx_maria_saida_resultado`) | 44 (`rx_maria_saida_lote`) | o 44: o corpo sai ao terminar; a linha, 30 dias depois |
+| `maria_saida` | Os avisos do site à Maria, com reenvio (DEC-260) | 122 | gatilhos do `cadastro`, do `mini_teste` e do `pedidos_demonstracao` (`rx_maria_evento`, refeita no `sql/123`: o lead novo sempre com a chave, DEC-261, e no `sql/125`: o `chat.iniciado`); 45 (`rx_chat_pedido_gravar`); 44 (`rx_maria_saida_resultado`) | 44 (`rx_maria_saida_lote`) | o 44: o corpo sai ao terminar; a linha, 30 dias depois |
 | `leads_marcas` | As marcas do Jean nos leads: o "Já respondi" (em conversa) e o "Encerrar o lead" (o motivo), com o "Desfazer" (DEC-264, DEC-267) | 124 | 04 (`rx_central_leads`) | 04 (`rx_leads`) | 03 (`rx_leads_marcas_limpar`: 12 meses, ou antes quando o lead sai) |
+| `chat_pedidos` | O pedido do chat da Maria no site: a dúvida, o nome, o WhatsApp só com dígitos, a prova da caixa, a página e a campanha e a rota (`maria` ou `equipe`) (DEC-266) | 125 | 45 (`rx_chat_pedido_gravar`); 44 (`rx_maria_saida_resultado`: a entrega; `rx_chat_atrasados`: o aviso do atraso) | 04 (`rx_leads_fontes`, a fonte `chat`); 45 (`rx_chat_estado`, o limite) | 03 (`rx_limpeza_prazos`: a dúvida e o nome quando entregues ou em 30 dias; a linha em 6 meses) |
 | `central_whatsapp` | Estado do WhatsApp de cada clínica no ar; o `motivo` (`whatsapp`: o próprio WhatsApp desfez o aparelho, pela marca da vigia do 23, DEC-257) | 027, 120 | 05 | 04, 05 | 05 (sai quem deixou de ser vigiado) |
 | `central_github` | Última foto das Actions e Issues (uma linha) | 027 | 05 | 04 | — |
 | `indicadores_dia` | Foto diária dos números (sem dado pessoal) | 027 | 05 | 04 | 03 (25 meses) |
@@ -483,6 +484,7 @@ ligado; qualquer erro dentro deles vira só um aviso no log, e a consulta é gra
 | Central: avisos (com o texto, DEC-179) e falhas (sem a mensagem) | 90 dias | 03 |
 | Pedidos de demonstração | 180 dias (Política v9, seção 8) | 03 |
 | As marcas dos leads (`leads_marcas`) | 12 meses, ou antes quando o pedido, o teste e o cadastro da pessoa já saíram | 03 (`rx_leads_marcas_limpar`, pela `rx_limpeza_prazos`, `sql/124`) |
+| O pedido do chat da Maria (`chat_pedidos`) | a dúvida e o nome quando a Maria recebe (na hora, pela `rx_maria_saida_resultado`) ou, na reserva, 30 dias depois; a linha, com o telefone e a prova da caixa, 6 meses depois (Política v28, Q-CM-4) | 44 (a entrega) e 03 (`rx_limpeza_prazos`, `sql/125`) |
 | Avisos à Maria (`maria_saida`) | o corpo (nome, telefone, e-mail), assim que entregue, recusado ou desistido (até 7 dias); a linha, 30 dias depois | 44 (`rx_maria_saida_lote`, `sql/122`) |
 | Cadastro iniciado e não concluído ("Lead sem aceite", fora as internas): os dados pessoais e o aceite do WhatsApp | 12 meses sem mudar (Política v28) | 03 (`rx_limpeza_prazos` → `rx_cadastro_parado_doze_meses`, `sql/121`, DEC-259) |
 | Chamados de "Precisam de você" (`atendimento_chamados`) | 30 dias, e na hora em que a clínica fica com os dados apagados; os do paciente, na exclusão a pedido dele (`sql/069`) | 03 (`rx_limpeza_prazos`, `sql/067`) |
@@ -566,6 +568,18 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 - Refeitas: a `rx_central_tela_inicio` (a de antes virou `rx_central_tela_inicio_base`, e a nova soma os leads), a
   `rx_central_tela_funil` (sem as listas, com a medição dos leads) e a `rx_limpeza_prazos` (com as marcas).
 
+### O chat da Maria (sql/125, DEC-266)
+
+- A tabela `chat_pedidos` (e a sequência `chat_pedidos_seq`, o NNN do `CHAT-NNN`) e as funções `rx_chat_estado` (a Maria
+  atende: o `chat.iniciado` na `maria_eventos`, a URL e a chave dela e nenhum esperando há mais de 10 minutos),
+  `rx_chat_pedido_gravar` (confere, o limite de 3 por WhatsApp por hora e, com a Maria atendendo, o `chat.iniciado` na
+  `maria_saida` na mesma transação) e `rx_chat_atrasados` (o 44 avisa uma vez o que a Maria não recebeu em 10 minutos).
+- Refeitas, a partir do 122, do 123 e do 124: a `rx_maria_evento` (o tipo `chat.iniciado`, que segue a `maria_eventos`),
+  a `rx_maria_saida_resultado` (a dúvida e o nome saem na entrega), a `rx_leads_fontes` (a fonte `chat`), a
+  `rx_lead_resolver` (o `h-` e o código) e a `rx_limpeza_prazos` (os prazos do pedido do chat). Quem for mexer nessas
+  cinco parte do 125.
+- A chave `maria_eventos` não muda: o `chat.iniciado` entra num SQL próprio, depois do teste com a marca `teste`.
+
 ### O aviso interno com o nome novo (sql/110, DEC-225)
 
 - `sql/110`: 22 funções recriadas só com a troca do nome da chave do texto do aviso interno (do nome antigo, o do mensageiro, para
@@ -643,3 +657,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-261](../decisoes.md#dec-261) · A `rx_maria_evento` de novo (`sql/123`): o lead novo entra na `maria_saida` sempre que a chave da Maria existir
 - [DEC-262](../decisoes.md#dec-262) · A chave `termos_v10` não é ligada sozinha: os Termos v10, v11 e v12 saem numa versão só, no passo 17
 - [DEC-260](../decisoes.md#dec-260) · A fila `maria_saida`, os gatilhos `rx_maria_*` no `cadastro`, no `mini_teste` e no `pedidos_demonstracao` e a chave `maria_eventos` (`sql/122`)
+- [DEC-266](../decisoes.md#dec-266) · O chat da Maria (`sql/125`): a tabela `chat_pedidos`, a `rx_chat_estado`, a `rx_chat_pedido_gravar` (o limite de 3 por WhatsApp por hora), a `rx_chat_atrasados` e o pedido do chat como lead; a `maria_eventos` não muda

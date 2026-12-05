@@ -14,8 +14,8 @@
       ],
       "parameters": {
         "width": 620,
-        "height": 260,
-        "content": "## 44 - Avisar a Maria (sql/122, DEC-260)\nTodo minuto, manda à Maria (a agente que atende pela RXSync) os avisos que o site gravou na `maria_saida` e grava o resultado: 2xx entregue, 400/401/403/409 erro, o resto tenta de novo com a espera dobrada, até 7 dias.\n**Nasce desligado:** nada entra na fila com a `maria_eventos` vazia (central_config), e nada sai sem a `maria_url` e a `maria_eventos_chave` na `config_segredos` (o Jean cola no terminal do Postgres; nunca no repositório). Não guarda execuções: o corpo tem nome e telefone."
+        "height": 320,
+        "content": "## 44 - Avisar a Maria (sql/122, DEC-260)\nTodo minuto, manda à Maria (a agente que atende pela RXSync) os avisos que o site gravou na `maria_saida` e grava o resultado: 2xx entregue, 400/401/403/409 erro, o resto tenta de novo com a espera dobrada, até 7 dias.\n**Nasce desligado:** nada entra na fila com a `maria_eventos` vazia (central_config), e nada sai sem a `maria_url` e a `maria_eventos_chave` na `config_segredos` (o Jean cola no terminal do Postgres; nunca no repositório). Não guarda execuções: o corpo tem nome e telefone.\n**O chat atrasado (sql/125, DEC-266):** o pedido do chat da Maria que ela não recebeu em 10 minutos vai a Vendas, com a dúvida e sem o contato, uma vez por pedido."
       }
     },
     {
@@ -191,6 +191,66 @@
           "name": "Evolution API"
         }
       }
+    },
+    {
+      "id": "a388ed0a-66c2-4c93-a61a-674d0b2437a7",
+      "name": "Ler chats atrasados",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -240,
+        220
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- sql/125 (DEC-266): o pedido do chat que a Maria não recebeu em 10 minutos, uma vez cada; o código e a dúvida, sem o\n-- contato. Nenhum, nada volta e este ramo para aqui.\nSELECT codigo, duvida FROM rx_chat_atrasados();",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "76a4c0c4-8978-4299-927e-7b09e4385928",
+      "name": "Notificar (chat atrasado)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        -20,
+        220
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "vendas"
+            },
+            {
+              "name": "texto",
+              "value": "={{ '💬 A Maria não recebeu em 10 minutos o pedido do chat ' + $json.codigo + ': \"' + String($json.duvida || '').replace(/\\s+/g, ' ') + '\". Responda no WhatsApp; o contato está na Central › Leads. O chat do site passou à reserva até a fila andar.' }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
     }
   ],
   "connections": {
@@ -199,6 +259,11 @@
         [
           {
             "node": "Ler a fila",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Ler chats atrasados",
             "type": "main",
             "index": 0
           }
@@ -248,6 +313,17 @@
           }
         ],
         []
+      ]
+    },
+    "Ler chats atrasados": {
+      "main": [
+        [
+          {
+            "node": "Notificar (chat atrasado)",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },

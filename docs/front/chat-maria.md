@@ -8,8 +8,10 @@ Maria (`docs/planos/maria-funcionaria.md` do `marialuisa-sistema`, seções 7.3,
 prancheta em HTML e, só com o ok do Jean, o código. **Para quem:** o Jean, que aprova pelas fotos e responde as questões
 da seção 7, e a sessão que vai escrever o código depois.
 
-**Estado:** o Jean aprovou todas as sugestões em 05/12/2026 ([DEC-266](../decisoes.md#dec-266), seção 7); o código vem
-nos PRs seguintes, pela seção 6.
+**Estado:** o Jean aprovou todas as sugestões em 05/12/2026 ([DEC-266](../decisoes.md#dec-266), seção 7); o código
+saiu pela seção 6: o `sql/125`, o workflow 45, o aviso do 44 e, no `rxsync`, a janela, a CSP e a Política v28 com o pedido
+do chat. A janela nasce na reserva: o `chat.iniciado` só entra na `maria_eventos` num SQL próprio, depois do teste com a
+marca `teste` (seção 2.6).
 
 **A prancheta:** `_pranchetas/chat-maria.html` no `rxsync`. A pasta começa com "_", então o GitHub Pages não a publica
 (o mesmo padrão da [prancheta do Reservio](reservio-telas.md)). As fotos são feitas pelo `scripts/prancheta_fotos.mjs`

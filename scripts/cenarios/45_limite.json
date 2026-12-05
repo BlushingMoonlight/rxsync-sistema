@@ -1,0 +1,30 @@
+{
+  "_sobre": "Workflow 45 (Q-CM-5): o quarto pedido do mesmo WhatsApp na mesma hora é recusado com o motivo limite (429), sem aviso. (antes: psql -c \"INSERT INTO chat_pedidos (codigo, telefone, duvida, aceite_whatsapp) SELECT 'CHAT-L' || g, '48900000701', 'x', true FROM generate_series(1, 3) g\")",
+  "inicio": "Webhook (chat da Maria)",
+  "itens": [
+    {
+      "body": {
+        "acao": "enviar",
+        "nome": "Pessoa Chat",
+        "telefone": "(48) 90000-0701",
+        "duvida": "Funciona com o Reservio?",
+        "aceite_whatsapp": true,
+        "pagina": "/contratar.html?t=segredo",
+        "utm_campaign": "verao"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "seguir": true,
+  "_espera": [
+    "Gravar pedido → Responder pedido → Gravou? [saída 1]",
+    "Resposta: {\"ok\":false,\"motivo\":\"limite\"}",
+    "Banco depois: [{\"n\":3}]"
+  ],
+  "_nao_espera": [
+    "Notificar (pedido do chat)"
+  ],
+  "_depois_sql": "SELECT count(*)::int AS n FROM chat_pedidos"
+}

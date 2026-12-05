@@ -1,0 +1,31 @@
+{
+  "_sobre": "Workflow 45: com o banco fora, nada foi gravado: o site recebe o motivo falha (e mostra \"Não consegui enviar\") e nenhum aviso sai.",
+  "inicio": "Webhook (chat da Maria)",
+  "itens": [
+    {
+      "body": {
+        "acao": "enviar",
+        "nome": "Pessoa Chat",
+        "telefone": "(48) 90000-0701",
+        "duvida": "Funciona com o Reservio?",
+        "aceite_whatsapp": true,
+        "pagina": "/contratar.html?t=segredo",
+        "utm_campaign": "verao"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "falhar": [
+    "Gravar pedido"
+  ],
+  "seguir": true,
+  "_espera": [
+    "Gravar pedido ✗ FALHOU, seguiu → Responder pedido → Gravou? [saída 1]",
+    "Resposta: {\"ok\":false,\"motivo\":\"falha\"}"
+  ],
+  "_nao_espera": [
+    "Notificar (pedido do chat)"
+  ]
+}
