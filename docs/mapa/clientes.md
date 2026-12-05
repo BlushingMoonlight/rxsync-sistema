@@ -59,7 +59,7 @@ stateDiagram-v2
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| Lead sem aceite | Aceite registrado / Em teste | 20: o aceite grava `_aceite_termos`, `versao_termos` (pela regra do contrato novo do banco, `aceitas_contrato` da `rx_termos_vigente`, DEC-150: a versão que a pessoa viu, se valer; depois da troca para a v7, a v6 recebe 409 "Os Termos mudaram. Recarregue a página" e nada é gravado; versão inventada vira a vigente), IP e data (`data_aceite` como `AAAA-MM-DD HH:MM:SS`, Brasília, desde a DEC-105; e-mail e aviso mostram `dd/mm/aaaa às hh:mm`). `modalidade` = `contratado` ou `teste`. `ativo` começa `NAO`. |
+| Lead sem aceite | Aceite registrado / Em teste | 20: o aceite grava `_aceite_termos`, `versao_termos` (pela regra do contrato novo do banco, `aceitas_contrato` da `rx_termos_vigente`, DEC-150: a versão que a pessoa viu, se valer; depois da troca para a v7, a v6 recebe 409 "Os Termos mudaram. Recarregue a página" e nada é gravado; versão inventada vira a vigente), IP e data (`data_aceite` como `AAAA-MM-DD HH:MM:SS`, Brasília, desde a DEC-105; e-mail e aviso mostram `dd/mm/aaaa às hh:mm`), só no aceite: o lead não tem data nem IP de aceite (DEC-254, `sql/119`). `modalidade` = `contratado` ou `teste`. `ativo` começa `NAO`. |
 | Aceite registrado | Pago | 30: o Asaas confirma o primeiro pagamento (o valor é conferido). Pela Central, "recebido em dinheiro" vai ao Asaas (fila do 31) e o 30 marca quando o aviso chega (DEC-064). |
 | Pago / Em teste | Aguardando dados | 21: gera o `token_onboarding` (28 caracteres sorteados no banco, `rx_token_28` no "Ler cadastros", #92; vale 7 dias) e manda o link do `onboarding.html` por e-mail. |
 | Aguardando dados | Em implantação | 22: grava o conteúdo da assistente, a grade e a FAQ, cria `instancia_evolution` e `token_conexao` (28 caracteres sorteados no banco, nó "Sortear token de conexão", `rx_token_28`; antes `Math.random`) e manda o link do `conectar.html`, que vale **7 dias** (o gatilho `rx_conexao_prazo` do `sql/040` dá o prazo, DEC-094). |
@@ -80,7 +80,7 @@ stateDiagram-v2
 ```mermaid
 flowchart LR
   C([contratar.html]) -->|lead e aceite| W20[20 Cadastro]
-  W20 -->|comprovante| MAIL[Resend]
+  W20 -->|comprovante e o e-mail do cadastro novo ao Jean| MAIL[Resend]
   W21[21 a cada 10 min] -->|link do onboarding| MAIL
   O([onboarding.html]) -->|abrir e salvar| W22[22 Receber onboarding]
   W22 -->|link de conexão| MAIL
@@ -96,6 +96,7 @@ flowchart LR
 | `contratar.html` | 20 (`/cadastro`) | O lead (etapa 1) e o aceite (`_evento`). Desde a DEC-101 (#70), não há mais a checagem pública do e-mail: pedido com `acao` é recusado; o e-mail repetido é tratado no próprio cadastro. Precisa do cabeçalho `x-rxsync-origem`, do campo-armadilha vazio e de pelo menos 15 s de preenchimento no aceite. |
 | 20 | `cadastro` | A linha é achada pelo e-mail (o `cliente_id` do navegador só vale se o e-mail bater). Linha nova recebe `CLI-` + o próximo número, escolhido no banco com trava (`rx_cadastro_novo`, `sql/045`, #72): dois cadastros ao mesmo tempo recebem códigos diferentes e o INSERT nunca sobrescreve; o nó "Código da clínica" leva o código gravado para a resposta e os e-mails. Plano e preço saem do servidor (`Essencial` 299 / `Gestao` 599 por mês; anual em 12x ou à vista; a Implantação completa de 999 é opcional, nos dois planos e nas duas modalidades, DEC-182). Campos sensíveis nunca vêm do navegador; linha que já passou da fase inicial não é alterada. |
 | 20 | Resend e 02 | Comprovante da contratação ou do teste e aviso em Vendas (com alerta de CPF/CNPJ que já testou ou documento inválido). |
+| 20 | Resend (ao Jean) | Desde a DEC-254: o cadastro novo (o lead da etapa 1, da primeira vez, e o aceite de quem está na fase inicial) manda um e-mail ao endereço dos alertas da Central (`central_acesso`), com o nome, o telefone, o código e o passo. Só este e-mail interno leva dado pessoal. |
 | 21 | `cadastro` e Resend | Para `status` Pago ou Em teste, sem token: `token_onboarding`, `onboarding_status = 'Enviado'`, `onboarding_expira` (+7 dias), `status = 'Aguardando dados'` e e-mail. Pula a clínica interna. |
 | `onboarding.html` | 22 (`/onboarding`) | `abrir` devolve nome, tipo de negócio e plano; `salvar` manda o formulário. O token é de uso único. |
 | 22 | `cadastro`, `grade_horarios`, `faq` | Conteúdo da assistente e aprovação do responsável técnico; a grade (várias faixas por dia); a FAQ com o marcador `onb-CLI-xxx-N`. |
@@ -302,3 +303,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-243](../decisoes.md#dec-243) · O código do WhatsApp que não vem no Reconectar: o 23 responde "gerando", o painel espera uns 45 segundos, avisa a RXSync (`qr_nao_veio`, `sql/116`) e diz à clínica o que fazer
 - [DEC-251](../decisoes.md#dec-251) · O "Reconectar ou trocar o número" mostra o código direto: com a conexão travada, o 23 desfaz a sessão antes; no celular da clínica, o código de números; o "Reconectar" da faixa já começa
 - [DEC-252](../decisoes.md#dec-252) · A vigia religa a conexão travada uma vez por queda (o "Restart"), nunca desconecta; o alerta da queda traz o motivo guardado pela Evolution
+- [DEC-254](../decisoes.md#dec-254) · O "Lead sem aceite" sem data nem IP de aceite; o cadastro novo por e-mail ao Jean

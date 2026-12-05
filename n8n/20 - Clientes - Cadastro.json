@@ -33,7 +33,7 @@
         192
       ],
       "parameters": {
-        "jsCode": "const b = $input.first().json.body || {};\nconst h = $input.first().json.headers || {};\n\n// Descarta chamadas que não vieram do site\nif (h['x-rxsync-origem'] !== 'rxsync-site-2026') {\n  throw new Error('Origem não autorizada');\n}\n\n// A checagem de e-mail (checar_email) saiu (#70, opção a do Jean): ela dizia a qualquer um se um e-mail já era cliente.\n// O e-mail repetido é tratado no próprio cadastro (\"Montar linha\" acha a linha pelo e-mail e não deixa sobrescrever\n// quem já avançou).\nif (b.acao) {\n  throw new Error('Ação não aceita');\n}\n\n// A armadilha invisível vale sempre: humano nenhum preenche esse campo\nif (b._armadilha) {\n  throw new Error('Armadilha preenchida');\n}\n\n// O tempo mínimo só vale no aceite. O lead é enviado logo após a etapa 1,\n// então ele não tem esse campo e seria barrado indevidamente.\nif (b._evento !== 'lead' && (b._tempo_preenchimento_s || 0) < 15) {\n  throw new Error('Preenchimento rápido demais');\n}\n\nconst ip = (h['x-forwarded-for'] || h['x-real-ip'] || '').split(',').pop().trim();\n\n// Data do aceite (DEC-105, #86): \"AAAA-MM-DD HH:MM:SS\" no horário de Brasília, como as outras datas do cadastro.\n// Os e-mails e o aviso interno mostram dd/mm/aaaa.\nconst partes = {};\nfor (const x of new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit',\n  hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date())) partes[x.type] = x.value;\n\nreturn [{\n  json: Object.assign({}, b, {\n    ip_aceite: ip,\n    data_aceite: `${partes.year}-${partes.month}-${partes.day} ${partes.hour}:${partes.minute}:${partes.second}`\n  })\n}];"
+        "jsCode": "const b = $input.first().json.body || {};\nconst h = $input.first().json.headers || {};\n\n// Descarta chamadas que não vieram do site\nif (h['x-rxsync-origem'] !== 'rxsync-site-2026') {\n  throw new Error('Origem não autorizada');\n}\n\n// A checagem de e-mail (checar_email) saiu (#70, opção a do Jean): ela dizia a qualquer um se um e-mail já era cliente.\n// O e-mail repetido é tratado no próprio cadastro (\"Montar linha\" acha a linha pelo e-mail e não deixa sobrescrever\n// quem já avançou).\nif (b.acao) {\n  throw new Error('Ação não aceita');\n}\n\n// A armadilha invisível vale sempre: humano nenhum preenche esse campo\nif (b._armadilha) {\n  throw new Error('Armadilha preenchida');\n}\n\n// O tempo mínimo só vale no aceite. O lead é enviado logo após a etapa 1,\n// então ele não tem esse campo e seria barrado indevidamente.\nif (b._evento !== 'lead' && (b._tempo_preenchimento_s || 0) < 15) {\n  throw new Error('Preenchimento rápido demais');\n}\n\nconst ip = (h['x-forwarded-for'] || h['x-real-ip'] || '').split(',').pop().trim();\n\n// Data do aceite (DEC-105, #86): \"AAAA-MM-DD HH:MM:SS\" no horário de Brasília, como as outras datas do cadastro.\n// Os e-mails e o aviso interno mostram dd/mm/aaaa.\nconst partes = {};\nfor (const x of new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit',\n  hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date())) partes[x.type] = x.value;\n\n// A data e o IP do aceite só existem no aceite de verdade (DEC-254): o lead da etapa 1 não aceitou os Termos, e o que o\n// navegador mandar com esses nomes nunca é gravado.\nconst saida = Object.assign({}, b);\ndelete saida.ip_aceite;\ndelete saida.data_aceite;\nif (b._evento !== 'lead') {\n  saida.ip_aceite = ip;\n  saida.data_aceite = `${partes.year}-${partes.month}-${partes.day} ${partes.hour}:${partes.minute}:${partes.second}`;\n}\nreturn [{ json: saida }];"
       }
     },
     {
@@ -509,6 +509,112 @@
           "name": "Postgres RXSync"
         }
       }
+    },
+    {
+      "id": "71a8f79e-7a3c-44a0-8035-f1da043c33ab",
+      "name": "Avisar o Jean do cadastro?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1452,
+        560
+      ],
+      "notes": "DEC-254: o cadastro novo (o lead da etapa 1, da primeira vez, e todo aceite de quem ainda está na fase inicial) manda e-mail ao Jean com o nome, o telefone, o código e o passo.",
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "avisar-jean",
+              "leftValue": "={{ !$('Montar linha').first().json._ja_avancou && ($('Montar linha').first().json.evento === 'aceite' || $('Montar linha').first().json.acao === 'criar') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "0fb1c05e-1b48-4aa4-b8e3-38e8c044dafd",
+      "name": "Ler e-mail do Jean",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "retryOnFail": true,
+      "position": [
+        1676,
+        560
+      ],
+      "notes": "O mesmo endereço dos alertas da Central (o 02 lê daqui).",
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-254: o e-mail do Jean é o usuário da Central, como no 02.\nSELECT usuario AS email_jean FROM central_acesso WHERE id = 1;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "69e47c6b-8aae-4627-b7ce-5a64c368696d",
+      "name": "Montar e-mail ao Jean",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1900,
+        560
+      ],
+      "parameters": {
+        "jsCode": "// DEC-254 (a DEC-247 do plano da Maria): o cadastro novo vai ao Jean por e-mail, com o nome, o telefone, o código e o\n// passo em que parou. É a exceção à regra dos avisos internos sem dado pessoal (DEC-061, DEC-134): só o e-mail do Jean,\n// nunca a Central nem as notificações nos aparelhos. O que veio do site é escapado antes de entrar no HTML.\nconst para = String(($input.first().json || {}).email_jean || '').trim();\nif (!/^[^\\s@]+@[^\\s@]+$/.test(para)) return [];\nconst m = $('Montar linha').first().json;\nconst codigo = String($('Código da clínica').first().json.cliente_id || '');\nconst esc = v => String(v == null ? '' : v).replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst nome = m.representante_nome || m._nome_fantasia || m.razao_social || '(sem nome)';\nconst tel0 = String(m.telefone || '').replace(/\\D/g, '');\nconst tel = tel0.length > 11 && tel0.startsWith('55') ? tel0.slice(2) : tel0;\nconst telTxt = tel.length === 11 ? '(' + tel.slice(0, 2) + ') ' + tel.slice(2, 7) + '-' + tel.slice(7)\n  : tel.length === 10 ? '(' + tel.slice(0, 2) + ') ' + tel.slice(2, 6) + '-' + tel.slice(6) : (tel || '(sem telefone)');\nconst passo = m.evento === 'aceite'\n  ? (m.modalidade === 'teste' ? 'Aceitou os Termos e começou o teste grátis de 7 dias (status Em teste).' : 'Aceitou os Termos e contratou (status Aceite registrado).')\n  : 'Parou depois da primeira etapa do cadastro, sem aceitar os Termos (status Lead sem aceite).';\nconst empresa = m._nome_fantasia || m.razao_social || '';\nconst linhas = [\n  ['Nome', nome], ['Telefone', telTxt], ['Código', codigo], ['Passo', passo],\n  ...(empresa && empresa !== nome ? [['Clínica', empresa]] : []),\n  ...(m._cidade ? [['Cidade', m._cidade + (m._uf ? '/' + m._uf : '')]] : [])\n];\nconst corpo = '<div style=\"font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;padding:24px 16px;background:#FFFFFF;color:#15191C;font-size:16px;line-height:1.5\">'\n  + '<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin:0 0 24px\"><tr><td style=\"vertical-align:middle;padding:0 10px 0 0\"><img src=\"https://rxsync.com.br/assets/email/rxsync-email.png\" width=\"32\" height=\"32\" alt=\"\" style=\"display:block;border:0\"></td><td style=\"vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:18px;font-weight:bold;color:#15191C\">RXSync</td></tr></table>'\n  + '<p style=\"margin:0 0 16px\"><strong>' + (m.evento === 'aceite' ? 'Cadastro concluído no site.' : 'Cadastro novo no site, ainda sem o aceite.') + '</strong></p>'\n  + linhas.map(([k, v]) => '<p style=\"margin:0 0 8px\"><span style=\"color:#4A545A\">' + esc(k) + ':</span> ' + esc(v) + '</p>').join('')\n  + '<p style=\"margin:16px 0 0\"><a href=\"https://rxsync.com.br/central/\" style=\"color:#0A5148\">Abrir a Central</a></p></div>';\nconst assunto = (m.evento === 'aceite' ? 'Cadastro concluído: ' : 'Cadastro novo: ') + codigo;\nreturn [{ json: { para, assunto, corpo } }];"
+      }
+    },
+    {
+      "id": "40cedaec-ba99-46bb-b0cf-4fa62c5f0f52",
+      "name": "Notificar (e-mail do cadastro)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "position": [
+        2124,
+        560
+      ],
+      "notes": "API HTTP do Resend, com a chave na credencial \"Resend\" (Header Auth). Só ao e-mail do Jean (DEC-254).",
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$json.para], subject: $json.assunto, html: $json.corpo }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "go96Vh6kalFyVktS",
+          "name": "Resend"
+        }
+      },
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -710,6 +816,11 @@
             "node": "É aceite?",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Avisar o Jean do cadastro?",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -737,6 +848,40 @@
         [
           {
             "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar o Jean do cadastro?": {
+      "main": [
+        [
+          {
+            "node": "Ler e-mail do Jean",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Ler e-mail do Jean": {
+      "main": [
+        [
+          {
+            "node": "Montar e-mail ao Jean",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar e-mail ao Jean": {
+      "main": [
+        [
+          {
+            "node": "Notificar (e-mail do cadastro)",
             "type": "main",
             "index": 0
           }

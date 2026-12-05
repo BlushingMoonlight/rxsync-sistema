@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-258**; a DEC-257 vem no PR da vigia do WhatsApp, a DEC-254 no #330),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-258**; a DEC-257 vem no PR da vigia do WhatsApp),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -101,7 +101,7 @@ correspondente.
 | [DEC-120](#dec-120) | Asaas da RXSync: ciclo mantido depois da cobrança, cancelamento conferido, atraso por clínica, aviso respondido depois de gravar | vigente | #154 |
 | [DEC-121](#dec-121) | A clínica que volta recomeça limpa; o contratado que para antes do go-live tem destino | vigente | #159, #73 |
 | [DEC-129](#dec-129) | Telegram em HTML com o texto escapado em todos os bots (01, 02 e 04); o 02 não guarda as execuções que dão certo | vigente (a parte do Telegram saiu na DEC-184; o 02 continua sem guardar as execuções que dão certo) | #179, #98 (parte) |
-| [DEC-134](#dec-134) | Dados pessoais fora do Telegram e os prazos que faltavam (limpezas que avisam, equipe, exclusões, chat do site, demo e execuções do n8n) | vigente | — |
+| [DEC-134](#dec-134) | Dados pessoais fora do Telegram e os prazos que faltavam (limpezas que avisam, equipe, exclusões, chat do site, demo e execuções do n8n) | vigente (em parte substituída pela DEC-254) | — |
 | [DEC-135](#dec-135) | Site: teto de chamadas à IA no mini teste, limites com trava, aviso do formulário só dentro do limite e limites do registro da demonstração | vigente | — |
 | [DEC-136](#dec-136) | Painel: pausar e retomar a assistente (dono e equipe) e os acessos recentes; a Central vê o histórico com o IP | vigente | #183, #184 |
 | [DEC-137](#dec-137) | Painel: o fim do link antigo (`?t=`) por uma chave na Central, `painel_link_antigo` | substituída por DEC-212 (o `?t=` e a chave saíram no `sql/100`; antes, em parte, pela DEC-159; corrigida pela DEC-148) | #139 |
@@ -159,7 +159,7 @@ correspondente.
 | [DEC-058](#dec-058) | Bloqueio por tentativas erradas na Central | vigente | — |
 | [DEC-059](#dec-059) | Aviso de toda entrada na Central no Telegram | substituída por DEC-184 | — |
 | [DEC-060](#dec-060) | Coleta da Central sem credencial nova (GitHub pela Action, WhatsApp pelo 05) | vigente | — |
-| [DEC-061](#dec-061) | Pedido de demonstração: Telegram sem dados; o 41 não guarda execuções que dão certo | vigente (completada pela DEC-129: o 02 também) | — |
+| [DEC-061](#dec-061) | Pedido de demonstração: Telegram sem dados; o 41 não guarda execuções que dão certo | vigente (completada pela DEC-129: o 02 também; em parte substituída pela DEC-254) | — |
 | [DEC-062](#dec-062) | Entrada na Central simplificada: e-mail + senha + código no Telegram particular | substituída por DEC-180 | — |
 | [DEC-063](#dec-063) | Recursos por clínica: o plano + liberações (rx_recursos); Enterprise não se libera | vigente (completada pela DEC-102 e pela DEC-166: o teste grátis libera o Gestão) | — |
 | [DEC-102](#dec-102) | Plano numa regra só (rx_plano): vazio ou desconhecido é Essencial; descer desliga os botões do Gestão | vigente | #75 |
@@ -290,6 +290,7 @@ correspondente.
 | [DEC-251](#dec-251) | O "Reconectar ou trocar o número" mostra o código direto, sem religar antes: com a conexão travada (`connecting`), o 23 desfaz a sessão (o logout da Evolution) antes de pedir o código; no celular da clínica, o código de números; o "Reconectar" da faixa já começa | vigente | — |
 | [DEC-252](#dec-252) | A vigia religa sozinha a conexão travada (`connecting`), uma vez por queda (o "Restart" da Evolution), e nunca desconecta ninguém; o alerta da queda traz o motivo guardado pela Evolution | vigente | — |
 | [DEC-253](#dec-253) | Tudo do RXSync fecha em 04/12/2026: a trilha 3 logo depois da trilha 2 e antes de a Dra. Regina reconectar o WhatsApp (ela lê o código uma vez só), depois o conserto do WhatsApp, o fim, o Asaas e a fila | vigente; a parada do Chatwoot na trilha 3, substituída pela DEC-255 | — |
+| [DEC-254](#dec-254) | O "Lead sem aceite" não tem data nem IP de aceite (o 20 grava os dois só no aceite; o `sql/119` limpa os que ficaram); o cadastro novo, lead e aceite, vai ao Jean por e-mail com o nome, o telefone, o código e o passo | vigente | — |
 | [DEC-255](#dec-255) | A trilha 3 só da Evolution, num Postgres dentro do Compose dela (`rxsync-evolution-pg`); o Chatwoot fica no Postgres do próprio Compose; a importação do Chatwoot sai; a chave geral da Evolution e o Redis trocados no fim | vigente | — |
 | [DEC-256](#dec-256) | O registro do fim da Fase 4 (04/12/2026): o n8n no fuso de Brasília, o Redis antigo da Evolution que já não existia e a causa provável das quedas do WhatsApp da Dra. Regina | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
@@ -6510,6 +6511,35 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** o pedido do Jean ao orquestrador, em 04/12/2026, depois da janela.
 - **Mapa:** —
+
+### DEC-254
+**O "Lead sem aceite" sem data nem IP de aceite, e o cadastro novo por e-mail ao Jean**
+- **Data:** 04/12/2026.
+- **O que aconteceu:** o nó "Preparar" do workflow 20 gravava `data_aceite` e `ip_aceite` em toda chamada, inclusive no
+  lead da etapa 1. A Central mostrava, na mesma clínica, "Lead sem aceite" na etiqueta (o `status`, certo) e "Aceite
+  dos Termos ✓" no "Caminho da clínica" (a `data_aceite`, errado); o mesmo erro aparecia no "Registro do aceite" da
+  ficha e na contagem do funil. E o lead da etapa 1 não avisava ninguém: o Jean só sabia do cadastro no aceite, pela
+  Central.
+- **Decisão** (o Jean, 04/12/2026, no plano da Maria do `marialuisa-sistema`, passo 0.2, e na decisão 247 de lá):
+  - o 20 grava a data e o IP do aceite **só no aceite de verdade**; o que o navegador mandar com esses nomes no lead
+    nunca é gravado;
+  - o `sql/119` apaga a data e o IP que ficaram nas linhas que continuam "Lead sem aceite" (apaga dado em produção: com
+    o ok do Jean e o snapshot do dia); a `aceites_registro` não muda;
+  - o cadastro novo (o lead da etapa 1, da primeira vez, e todo aceite de quem ainda está na fase inicial) manda um
+    e-mail ao Jean, ao mesmo endereço dos alertas da Central, com o nome, o telefone, o código e o passo em que parou.
+    É a exceção à regra dos e-mails internos sem dado pessoal (DEC-061, DEC-134), só neste e-mail; a Central (que já
+    mostra o aviso de venda do aceite) e as notificações nos aparelhos continuam como estão. O lead que reabre uma
+    linha "Dados apagados" é uma atualização, não um cadastro novo: só o aceite dele avisa;
+- **Por quê:** a ficha não pode dizer que alguém aceitou os Termos sem ter aceitado; e o lead parado só vira conversa
+  se o Jean souber dele na hora, com o nome e o telefone (depois, a Maria também avisa no WhatsApp, pelo plano dela).
+- **Substitui:** em parte, a DEC-061 e a DEC-134 (só este e-mail interno leva o nome e o telefone do lead).
+- **Pendência:** a cópia fixa do aceite (`aceites_registro`), feita pela Central ao editar a empresa (`sql/110`), também
+  é feita para um lead; fazer a cópia só com `data_aceite` preenchida fica para um SQL próprio. As cópias de lead que já
+  existem não mudam (o `sql/119` só conta).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** o plano `docs/planos/maria-funcionaria.md` do `marialuisa-sistema` (seção 13.4 e 13.5); o workflow 20; o `sql/119`.
+- **Mapa:** [clientes](mapa/clientes.md), [funcionalidades](mapa/funcionalidades.md)
 
 ### DEC-255
 **A trilha 3 só da Evolution, num Postgres dentro do Compose dela, e as chaves trocadas no fim**

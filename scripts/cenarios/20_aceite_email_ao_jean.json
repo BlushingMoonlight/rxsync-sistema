@@ -1,0 +1,35 @@
+{
+  "_sobre": "Workflow 20, o aceite grava a data e o IP do aceite e manda o e-mail ao Jean com o passo do aceite (DEC-254). Um nome com sinal de HTML chega escapado. (antes: psql -c \"UPDATE central_acesso SET usuario = 'jean@exemplo.test' WHERE id = 1; SELECT rx_cadastro_novo(jsonb_build_object('email', 'aceite@clinica.test', 'razao_social', 'Clínica Aceite', 'status', 'Lead sem aceite', 'ativo', 'NAO'))\")",
+  "inicio": "Webhook",
+  "mostrar_corpo_http": true,
+  "itens": [
+    {
+      "body": {
+        "_evento": "aceite",
+        "modalidade": "teste",
+        "email": "aceite@clinica.test",
+        "razao_social": "Clínica Aceite",
+        "representante_nome": "Pessoa <b>Inventada</b>",
+        "representante_cpf": "52998224725",
+        "telefone": "41999990003",
+        "produto": "RXSync",
+        "plano": "essencial",
+        "versao_termos": "v10",
+        "_tempo_preenchimento_s": 60
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-forwarded-for": "200.100.50.25"
+      }
+    }
+  ],
+  "_espera": [
+    "Cadastro concluído: CLI-001",
+    "começou o teste grátis",
+    "Pessoa &lt;b&gt;Inventada&lt;/b&gt;",
+    "(41) 99999-0003",
+    "[{\"status\":\"Em teste\",\"tem_data\":true,\"ip_aceite\":\"200.100.50.25\"}]"
+  ],
+  "_depois_sql": "SELECT status, data_aceite <> '' AS tem_data, ip_aceite FROM cadastro WHERE email = 'aceite@clinica.test'",
+  "seguir": true
+}

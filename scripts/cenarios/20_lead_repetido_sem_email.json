@@ -1,0 +1,29 @@
+{
+  "_sobre": "Workflow 20, o mesmo lead pela segunda vez (DEC-254): a linha já existe na fase inicial, então o e-mail ao Jean não sai de novo; só o primeiro lead e o aceite avisam. (antes: psql -c \"UPDATE central_acesso SET usuario = 'jean@exemplo.test' WHERE id = 1; SELECT rx_cadastro_novo(jsonb_build_object('email', 'lead@clinica.test', 'razao_social', 'Clínica Inventada', 'status', 'Lead sem aceite', 'ativo', 'NAO'))\")",
+  "inicio": "Webhook",
+  "mostrar_corpo_http": true,
+  "itens": [
+    {
+      "body": {
+        "_evento": "lead",
+        "email": "lead@clinica.test",
+        "razao_social": "Clínica Inventada",
+        "telefone": "(41) 99999-0002",
+        "produto": "RXSync",
+        "plano": "essencial"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-forwarded-for": "200.100.50.25"
+      }
+    }
+  ],
+  "_espera": [
+    "\"cliente_id\":\"CLI-001\""
+  ],
+  "_nao_espera": [
+    "Cadastro novo:",
+    "Notificar (e-mail do cadastro)"
+  ],
+  "seguir": true
+}

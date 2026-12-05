@@ -100,7 +100,7 @@ Fornecedores comuns a várias operações:
 - **Finalidade:** identificar o contratante, firmar e executar o contrato, provar o aceite, impedir mais de um teste
   grátis.
 - **Base legal (Política diz):** art. 7º, V; art. 7º, VI; art. 7º, IX (fraude e abuso).
-- **Onde fica:** tabela `cadastro` (workflow 20); a Central (Avisos, aviso de venda); Resend (comprovante); execução do n8n com erro,
+- **Onde fica:** tabela `cadastro` (workflow 20); a Central (Avisos, aviso de venda); Resend (comprovante e, desde a DEC-254, o e-mail ao Jean do cadastro novo, com o nome, o telefone, o código e o passo); execução do n8n com erro,
   por 7 dias (desde o #185, nenhum workflow grava as que dão certo; #98).
 - **Prazo:** Política: durante o contrato e, depois, em regra 5 anos. Código: o `cadastro` **nunca é apagado**
   (`rx_clinica_apagar` apaga o resto e mantém o cadastro). Desde o `sql/065` (DEC-168, decidido sem advogado em
