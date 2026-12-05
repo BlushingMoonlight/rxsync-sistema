@@ -136,9 +136,9 @@ flowchart LR
 | `mini_teste.concluido` | a 5ª mensagem, ou de 6 a 12 horas depois de começar com pelo menos 1 mensagem | o id do teste |
 | `formulario.enviado` | o pedido de demonstração gravado | o id do pedido |
 
-- **Desligado em dois lugares:** a `maria_eventos` (central_config) vazia não deixa nada entrar na fila; sem a
-  `maria_url` e a `maria_eventos_chave` na `config_segredos`, nada sai. Liga na ordem do plano: a chave e a
-  `ficha.iniciada` e a `ficha.concluida`; dois dias depois, o `mini_teste.concluido` e o `formulario.enviado`.
+- **Ligado no PR 12, solto pela chave do Jean:** a `maria_eventos` (central_config) entra com os 4 tipos; sem a
+  `maria_url` e a `maria_eventos_chave` na `config_segredos` (J-87), nada sai. Do lado da Maria, as entradas
+  `rxsync.ficha`, `rxsync.demonstracao` e `rxsync.mini_teste` ligam no mesmo par (DEC-280 do `marialuisa-sistema`).
 - Um evento por tipo e código; a clínica interna não entra; o aviso nunca derruba a gravação (falhou, fica só o aviso
   no registro do Postgres).
 - O 44 não guarda execuções (o corpo tem nome, telefone e e-mail). O corpo sai assim que termina; a linha, 30 dias depois.
@@ -501,4 +501,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-237](../decisoes.md#dec-237) · Os Termos v10 (a BrasilAPI, o sslip.io e o Reservio no Anexo II); a chave `termos_v10` (`sql/115`); um e-mail só com a v9
 - [DEC-241](../decisoes.md#dec-241) · O card do CFM da página inicial sem "Pronta para", conferido com a resolução (a pergunta frequente e o JSON-LD também; o guia foi conferido e ficou como estava)
 - [DEC-259](../decisoes.md#dec-259) · A caixa do WhatsApp (desmarcada, opcional) no passo 1 do contratar, no teste ao vivo e no pedido de demonstração; a campanha (`utm_source`, `utm_medium`, `utm_campaign`) volta ao cadastro, pelo 20; a origem no pedido de demonstração, pelo 41; Política v28
-- [DEC-260](../decisoes.md#dec-260) · O aviso à Maria: a fila `maria_saida`, os gatilhos do 20, do 40 e do 41 e o workflow 44, desligados até o Jean ligar (`sql/122`)
+- [DEC-260](../decisoes.md#dec-260) · O aviso à Maria: a fila `maria_saida`, os gatilhos do 20, do 40 e do 41 e o workflow 44, ligados no PR 12; nada sai antes da chave do Jean (`sql/122`)

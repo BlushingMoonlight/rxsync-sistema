@@ -8,9 +8,11 @@ SET LOCAL statement_timeout = '60s';
 -- em que grava o próprio dado, e de onde o workflow 44 ("Site - Avisar a Maria") manda e reenvia.
 -- Quem usa: os gatilhos do cadastro (o 20), do mini_teste (o 40) e do pedidos_demonstracao (o 41) gravam; o 44 lê e
 -- grava o resultado.
--- NASCE DESLIGADO: nada entra na fila enquanto a chave maria_eventos da central_config estiver vazia (a lista dos
--- tipos ligados), e nada sai enquanto a URL e a chave da Maria não estiverem na config_segredos (o Jean cola no
--- terminal do Postgres quando ligar; nunca no repositório). Pode rodar de novo: sim.
+-- O PR 12 DO PLANO LIGA: a chave maria_eventos da central_config (a lista dos tipos que entram na fila) nasce com os
+-- 4 tipos (a ficha iniciada e concluída, o mini teste e o pedido de demonstração), porque as entradas do lado da Maria
+-- ligam no mesmo par (marialuisa-sistema, DEC-281). Nada sai enquanto a URL e a chave da Maria não estiverem na
+-- config_segredos (o Jean cola no terminal do Postgres, J-87; nunca no repositório). Pode rodar de novo: sim (a lista
+-- só é preenchida se estiver vazia).
 -- =====================================================================================================================
 
 -- ============================================================ 1) a fila
@@ -45,8 +47,10 @@ COMMENT ON COLUMN maria_saida.ultimo_codigo IS 'O último código HTTP da Maria 
 
 -- ============================================================ 2) a lista dos tipos ligados (vazia = desligado)
 INSERT INTO central_config (chave, valor, descricao, fase, so_por_sql) VALUES
-  ('maria_eventos', '', 'Os tipos de aviso à Maria que o site grava na fila, separados por vírgula (ficha.iniciada, ficha.concluida, mini_teste.concluido, formulario.enviado). Vazio = nada entra na fila. Liga por SQL num PR, na ordem do plano da Maria (sql/122, DEC-260)', 2, true)
+  ('maria_eventos', 'ficha.iniciada,ficha.concluida,mini_teste.concluido,formulario.enviado', 'Os tipos de aviso à Maria que o site grava na fila, separados por vírgula (ficha.iniciada, ficha.concluida, mini_teste.concluido, formulario.enviado). Vazio = nada entra na fila. Muda por SQL num PR, na ordem do plano da Maria (sql/122, DEC-260)', 2, true)
 ON CONFLICT (chave) DO NOTHING;
+-- O PR 12 liga os 4 tipos (DEC-260); quem já tinha a chave vazia passa a tê-los, e uma lista já mexida fica como está.
+UPDATE central_config SET valor = 'ficha.iniciada,ficha.concluida,mini_teste.concluido,formulario.enviado' WHERE chave = 'maria_eventos' AND btrim(COALESCE(valor, '')) = '';
 
 -- ============================================================ 3) montar e gravar um evento
 -- O telefone vai só com dígitos e com o 55 na frente; o texto do aceite, pela versão; o nome da pessoa, o e-mail e o

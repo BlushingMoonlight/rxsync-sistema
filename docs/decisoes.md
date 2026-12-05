@@ -296,7 +296,7 @@ correspondente.
 | [DEC-257](#dec-257) | A vigia do WhatsApp de 5 em 5 minutos, com o alerta aos 10 minutos fora; o aparelho desfeito pelo próprio WhatsApp (401 ou 403) avisado na hora, como "precisa reconectar", ao Jean, à clínica, na faixa do painel e na Central; o 10 ignora o contato-robô; os registros da Evolution sem o conteúdo das mensagens | vigente | — |
 | [DEC-258](#dec-258) | O conhecimento da Maria para a RXSync (`maria/conhecimento.md` e `maria/perguntas.json`), conferido em todo PR, e a Action "Publicar na Maria", desligada até o Jean gravar a chave | vigente | — |
 | [DEC-259](#dec-259) | A caixa do WhatsApp (cadastro, mini teste e pedido de demonstração), a campanha (UTM) no cadastro e o cadastro parado há 12 meses apagado; os Termos v11 vão para o passo 17 | vigente | — |
-| [DEC-260](#dec-260) | O aviso à Maria: a fila `maria_saida`, os gatilhos do cadastro, do mini teste e do pedido de demonstração e o workflow 44, desligados até o Jean ligar | vigente | — |
+| [DEC-260](#dec-260) | O aviso à Maria: a fila `maria_saida`, os gatilhos do cadastro, do mini teste e do pedido de demonstração e o workflow 44, com os 4 tipos ligados no PR 12; nada sai antes da chave do Jean (J-87) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -6748,7 +6748,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Mapa:** [banco](mapa/banco.md), [site](mapa/site.md), [funcionalidades](mapa/funcionalidades.md)
 
 ### DEC-260
-**O aviso à Maria: a fila, os gatilhos e o workflow 44, desligados**
+**O aviso à Maria: a fila, os gatilhos e o workflow 44, ligados no PR 12**
 - **Data:** 05/12/2026.
 - **Contexto:** o passo 12 do `docs/planos/maria-funcionaria.md` do `marialuisa-sistema` (seções 8.3 a 8.6, ADR 0014):
   o site grava primeiro e avisa a Maria depois, por uma fila com reenvio, para ela retomar o cadastro parado, falar com
@@ -6767,10 +6767,12 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     até 7 dias (o vencido vai a uma última tentativa, que decide a desistência); erro e desistência avisam a Central
     (Sistema) só com o tipo e o código, sem dado pessoal; sem a chave, o vencido desiste sem aviso, porque nada foi
     tentado; o 44 não guarda execuções, nem as manuais;
-  - **nasce desligado, em dois lugares:** a chave `maria_eventos` da `central_config` (a lista dos tipos que entram na
-    fila) nasce vazia e só muda por SQL num PR, na ordem do plano (a `ficha.iniciada` e a `ficha.concluida`; dois dias
-    depois, o `mini_teste.concluido` e o `formulario.enviado`); a `maria_url` e a `maria_eventos_chave` ficam na
-    `config_segredos`, coladas pelo Jean no terminal do Postgres quando ligar (J-87), nunca no repositório. A chave
+  - **o PR 12 liga, e a chave do Jean solta:** a chave `maria_eventos` da `central_config` (a lista dos tipos que entram
+    na fila, só por SQL num PR) entra com os 4 tipos (`ficha.iniciada`, `ficha.concluida`, `mini_teste.concluido` e
+    `formulario.enviado`), no mesmo par em que a Maria liga as entradas `rxsync.ficha`, `rxsync.demonstracao` e
+    `rxsync.mini_teste` (DEC-281 do `marialuisa-sistema`; pedido do orquestrador de 05/12/2026, no lugar do "a ficha
+    primeiro e as outras dois dias depois" do plano); a `maria_url` e a `maria_eventos_chave` ficam na `config_segredos`,
+    coladas pelo Jean no terminal do Postgres (J-87), nunca no repositório: sem elas, nada sai. A chave
     fica no banco, e não numa credencial do n8n, porque o arquivo do workflow precisa do id de uma credencial que ainda
     não existe; o banco já guarda os outros segredos do sistema (DEC-161);
   - **prazos:** o corpo (nome, telefone e e-mail) sai assim que o evento termina; a linha, 30 dias depois. A Política v28

@@ -117,7 +117,7 @@ modelo de PR). DEC-192.
   a campanha (UTM) no cadastro e o cadastro parado há 12 meses apagado pelo 03 (`sql/121`); Política v28 no site; os
   Termos v11 propostos para o passo 17 (questão para o Jean).
 - DEC-260 (passo 12 do plano da Maria): a fila `maria_saida` (sql/122), os gatilhos do cadastro, do mini teste e do
-  pedido de demonstração e o workflow 44, desligados até o Jean ligar (a `maria_eventos` e os segredos, J-87).
+  pedido de demonstração e o workflow 44, com os 4 tipos ligados na `maria_eventos`; nada sai antes dos segredos (J-87).
 - DEC-248: as telas do Reservio no padrão do painel (#223), aprovadas pelo Jean em 03/12/2026 (`docs/front/reservio-telas.md`); o código saiu no painel, no 12, no 24 e no `sql/118` (o "Desfazer" do "Já fiz" e a trava do serviço do Reservio).
 - A fila depois da Fase 4 (DEC-245; nenhuma Issue sem etapa): 1) #220, o Reservio; 2) #223, as telas do Reservio no padrão
   do painel; 3) #66, o Asaas fora do sandbox, com os passos do Jean; 4) #168, o roteiro final de testes do Jean; 5) #94, a
