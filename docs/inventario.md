@@ -52,6 +52,7 @@ O `rxsync-enterprise-evoluir`, do projeto do Dr. André, foi apagado em 30/11/20
   | Segredo `DEPLOY_TOKEN` | segredo das Actions | aplica SQL no banco pelo `/webhook/aplicar-sql` **só junto da prova do GitHub** (token OIDC da Action `publicar.yml` na `main`, DEC-106) e manda aviso pelo `/notificar-github`; também manda os dados do GitHub à Central (`/webhook/central-github`, Action `central.yml`, DEC-060). Token errado avisa na Central › Avisos. O mesmo token nas três portas fica como está, sem troca agora (decisão do Jean de 26/10/2026, DEC-161); quando quiser trocar: README, "Trocar o DEPLOY_TOKEN" |
   | Segredo `MARIA_URL` | segredo das Actions | o endereço do n8n da Maria, para a Action "Publicar na Maria" (DEC-258); vazio até o Jean ligar |
   | Segredo `MARIA_CHAVE_CONHECIMENTO` | segredo das Actions | a chave do conhecimento da RXSync na Maria: só publica o `maria/conhecimento.md` da marca RXSync (a Maria guarda só o SHA-256); vazio até o Jean ligar (DEC-258) |
+  | `config_segredos`: `maria_url` e `maria_eventos_chave` | banco (terminal do Postgres) | o endereço do n8n da Maria e a chave dos eventos da RXSync, para o workflow 44 (DEC-260); vazios até o Jean ligar (J-87); a Maria guarda só o SHA-256 |
 
 - **Actions** (`.github/workflows/`):
 

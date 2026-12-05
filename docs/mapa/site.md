@@ -63,6 +63,7 @@ Jean ter o código, e as fontes (Figtree e Inter) servidas do próprio site, sem
 |---|---|---|---|---|---|---|
 | 40 | Site - Mini teste | webhooks `POST /mini-teste-iniciar` e `POST /mini-teste-mensagem` (`index.html`) | `mini_teste`, `avisos_internos_dia` | `mini_teste`, `avisos_internos_dia` | 02 | OpenAI |
 | 41 | Site - E-mail e formulário | webhooks `POST /email-recebido` (Resend), `POST /formulario-site` (`index.html`) | `config_segredos` (pela função da assinatura) | `pedidos_demonstracao` (`rx_central_pedido_gravar`) | 02 | Resend |
+| 44 | Site - Avisar a Maria | todo minuto | `maria_saida`, `config_segredos` (`rx_maria_saida_lote`) | `maria_saida` (`rx_maria_saida_resultado`) | 02 (só falha, sem dado pessoal) | a API da Maria (`/webhook/api/v1/eventos`), desligada até o Jean ligar (DEC-260) |
 O 42 (Site - Datalog da demo) existia só pela demonstração do Dr. André e saiu com ela (DEC-221, #267).
 
 ## 40: mini teste da assistente
@@ -109,6 +110,38 @@ flowchart LR
 | 41 | `pedidos_demonstracao` | **Depois** do aviso (02), com "continuar se falhar": nome, clínica, e-mail, WhatsApp (só dígitos), sistema e plano. No máximo 30 por hora. Apagado em 180 dias pelo 03 (Política v9, seção 8; DEC-053). Aparece na Central (Crescimento, bloco Pedidos). |
 | 41 | 02 | Se a gravação falhou (banco fora) ou o limite já estava cheio: "⚠️ … não foi guardado", sem dados (o do limite, no máximo uma vez por hora). |
 | 41 | execuções do n8n | O 41 não guarda execuções que dão certo (DEC-061); os pedidos e e-mails não ficam mais nelas. |
+
+## 44: o aviso à Maria (sql/122, DEC-260)
+
+O site grava primeiro e avisa a Maria depois, por uma fila com reenvio (seções 8.3 a 8.6 do plano da Maria, no
+`marialuisa-sistema`). Os gatilhos do banco põem o evento na `maria_saida` na mesma gravação do 20, do 40 e do 41; o 44
+manda todo minuto.
+
+```mermaid
+flowchart LR
+  C20[20: lead / aceite] -->|gatilho| F[(maria_saida)]
+  C40[40: 5ª mensagem<br/>ou 6 horas] -->|gatilho / lote| F
+  C41[41: pedido de demonstração] -->|gatilho| F
+  F -->|todo minuto, só com a URL e a chave| W[44]
+  W -->|x-ml-chave| M[Maria: /webhook/api/v1/eventos]
+  M -->|2xx| E[entregue: o corpo sai]
+  M -->|400 401 403 409| R[erro: aviso na Central, sem dado pessoal]
+  M -->|429, 5xx, sem resposta| P[de novo: 1, 2, 4... min até 24 h; 7 dias e desiste]
+```
+
+| Tipo | Quando entra | `ref_externa` |
+|---|---|---|
+| `ficha.iniciada` | o lead novo do contratar (o passo do contato) | `cliente_id` |
+| `ficha.concluida` | a `data_aceite` preenchida (o aceite dos Termos) | `cliente_id` |
+| `mini_teste.concluido` | a 5ª mensagem, ou de 6 a 12 horas depois de começar com pelo menos 1 mensagem | o id do teste |
+| `formulario.enviado` | o pedido de demonstração gravado | o id do pedido |
+
+- **Desligado em dois lugares:** a `maria_eventos` (central_config) vazia não deixa nada entrar na fila; sem a
+  `maria_url` e a `maria_eventos_chave` na `config_segredos`, nada sai. Liga na ordem do plano: a chave e a
+  `ficha.iniciada` e a `ficha.concluida`; dois dias depois, o `mini_teste.concluido` e o `formulario.enviado`.
+- Um evento por tipo e código; a clínica interna não entra; o aviso nunca derruba a gravação (falhou, fica só o aviso
+  no registro do Postgres).
+- O 44 não guarda execuções (o corpo tem nome, telefone e e-mail). O corpo sai assim que termina; a linha, 30 dias depois.
 
 ## Visual e identidade (DEC-156, entrega 4 do novo front)
 
@@ -468,3 +501,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-237](../decisoes.md#dec-237) · Os Termos v10 (a BrasilAPI, o sslip.io e o Reservio no Anexo II); a chave `termos_v10` (`sql/115`); um e-mail só com a v9
 - [DEC-241](../decisoes.md#dec-241) · O card do CFM da página inicial sem "Pronta para", conferido com a resolução (a pergunta frequente e o JSON-LD também; o guia foi conferido e ficou como estava)
 - [DEC-259](../decisoes.md#dec-259) · A caixa do WhatsApp (desmarcada, opcional) no passo 1 do contratar, no teste ao vivo e no pedido de demonstração; a campanha (`utm_source`, `utm_medium`, `utm_campaign`) volta ao cadastro, pelo 20; a origem no pedido de demonstração, pelo 41; Política v28
+- [DEC-260](../decisoes.md#dec-260) · O aviso à Maria: a fila `maria_saida`, os gatilhos do 20, do 40 e do 41 e o workflow 44, desligados até o Jean ligar (`sql/122`)

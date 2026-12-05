@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-260**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-261**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -296,6 +296,7 @@ correspondente.
 | [DEC-257](#dec-257) | A vigia do WhatsApp de 5 em 5 minutos, com o alerta aos 10 minutos fora; o aparelho desfeito pelo próprio WhatsApp (401 ou 403) avisado na hora, como "precisa reconectar", ao Jean, à clínica, na faixa do painel e na Central; o 10 ignora o contato-robô; os registros da Evolution sem o conteúdo das mensagens | vigente | — |
 | [DEC-258](#dec-258) | O conhecimento da Maria para a RXSync (`maria/conhecimento.md` e `maria/perguntas.json`), conferido em todo PR, e a Action "Publicar na Maria", desligada até o Jean gravar a chave | vigente | — |
 | [DEC-259](#dec-259) | A caixa do WhatsApp (cadastro, mini teste e pedido de demonstração), a campanha (UTM) no cadastro e o cadastro parado há 12 meses apagado; os Termos v11 vão para o passo 17 | vigente | — |
+| [DEC-260](#dec-260) | O aviso à Maria: a fila `maria_saida`, os gatilhos do cadastro, do mini teste e do pedido de demonstração e o workflow 44, desligados até o Jean ligar | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -6745,3 +6746,40 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** o plano da Maria (passo 11) e o pedido do Jean de 04/12/2026.
 - **Mapa:** [banco](mapa/banco.md), [site](mapa/site.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-260
+**O aviso à Maria: a fila, os gatilhos e o workflow 44, desligados**
+- **Data:** 05/12/2026.
+- **Contexto:** o passo 12 do `docs/planos/maria-funcionaria.md` do `marialuisa-sistema` (seções 8.3 a 8.6, ADR 0014):
+  o site grava primeiro e avisa a Maria depois, por uma fila com reenvio, para ela retomar o cadastro parado, falar com
+  quem fez o teste ao vivo e com quem pediu a demonstração.
+- **Decisão:**
+  - **a fila:** a tabela `maria_saida` (`sql/122`), com o envelope da seção 8.3 (o `evento_id` gerado aqui e o mesmo em
+    todo reenvio, o telefone com o 55, a caixa do WhatsApp da DEC-259, a campanha), um evento por tipo e código;
+  - **quem grava:** gatilhos do banco na mesma gravação do 20 (o lead novo vira `ficha.iniciada`; a `data_aceite`
+    preenchida, `ficha.concluida`), do 40 (a 5ª mensagem vira `mini_teste.concluido`; o teste que acaba pelo tempo, 6
+    horas depois com pelo menos 1 mensagem e até 12 horas, entra pelo lote do 44, para não chamar quem testou há dias) e do 41 (o pedido vira `formulario.enviado`). O
+    gatilho em vez de um nó em cada workflow: o aviso entra na mesma transação do dado, sem passo a mais no caminho do
+    visitante, e nunca derruba a gravação. A clínica interna não entra;
+  - **quem manda:** o workflow 44 "Site - Avisar a Maria", todo minuto (no lugar do "tenta uma vez na hora" do plano: a
+    espera é de até 1 minuto, e o envio fica num lugar só), com o cabeçalho `x-ml-chave`; 2xx entregue (o corpo sai),
+    400, 401, 403 e 409 erro (sem tentar de novo), o resto com a espera dobrada (1, 2, 4... minutos, até 24 horas), por
+    até 7 dias (o vencido vai a uma última tentativa, que decide a desistência); erro e desistência avisam a Central
+    (Sistema) só com o tipo e o código, sem dado pessoal; sem a chave, o vencido desiste sem aviso, porque nada foi
+    tentado; o 44 não guarda execuções, nem as manuais;
+  - **nasce desligado, em dois lugares:** a chave `maria_eventos` da `central_config` (a lista dos tipos que entram na
+    fila) nasce vazia e só muda por SQL num PR, na ordem do plano (a `ficha.iniciada` e a `ficha.concluida`; dois dias
+    depois, o `mini_teste.concluido` e o `formulario.enviado`); a `maria_url` e a `maria_eventos_chave` ficam na
+    `config_segredos`, coladas pelo Jean no terminal do Postgres quando ligar (J-87), nunca no repositório. A chave
+    fica no banco, e não numa credencial do n8n, porque o arquivo do workflow precisa do id de uma credencial que ainda
+    não existe; o banco já guarda os outros segredos do sistema (DEC-161);
+  - **prazos:** o corpo (nome, telefone e e-mail) sai assim que o evento termina; a linha, 30 dias depois. A Política v28
+    (DEC-259) já diz que a assistente recebe esses dados.
+- **Por quê:** a Maria recebe o lead na hora certa sem o site depender dela: se ela estiver fora, o site grava igual e
+  o 44 tenta de novo.
+- **Descartado:** chamar a Maria direto do 20, do 40 e do 41 (o visitante esperaria a resposta dela, e a falha dela
+  viraria falha do site).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** o plano da Maria (passo 12) e o pedido do Jean de 04/12/2026.
+- **Mapa:** [site](mapa/site.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
