@@ -173,7 +173,7 @@ Os caminhos antigos que o servidor citava e o que ficou (PR da #219):
 | Agenda › Ajustes da agenda › Pagamento | 32, `sql/044` | Agenda › Ajustes da agenda › Receber dos pacientes (32 e `sql/079`) |
 | Agenda › Integração | 12 | Agenda › Ajustes da agenda › Integração e planilhas › Reservio (12) |
 | Central › Marketing (› Leads) e Central › Números de WhatsApp | `sql/031`, `032`, `058` | saíram com a prospecção (DEC-224) |
-| Central › Análise › Crescimento | 40, 41 | Central › Crescimento |
+| Central › Análise › Crescimento | 40, 41 | Central › Leads (desde o `sql/124`, DEC-264; antes, Central › Crescimento) |
 | Central › Ajustes | 50, `sql/062` | Central › Ajustes da Central (50 e `sql/079`) |
 | Central › Clientes › a clínica › Reenviar link de conexão | 22 | Central › Clientes › (a clínica), botão Ações, Reenviar o link de conexão |
 | Pacientes › ⋯ › Organizar › Importações | painel | Pacientes › ⋯ › Organizar › Importações |
@@ -280,7 +280,7 @@ passo acontece; ⚠ marca um buraco e diz como o rebranding cobre (ou por que fi
 
 **4. Jean: venda → cobrança** (a prospecção saiu em 01/12/2026, DEC-224)
 
-1. [Site] formulário → [Central] Avisos (Vendas) "veja na Central › Crescimento" (era o "Funil" da Central, S8) → [Central] Crescimento, Pedidos → o Jean chama pelo WhatsApp dele.
+1. [Site] formulário → o e-mail do lead ao Jean e [Central] Avisos (Vendas) "veja na Central › Leads" (era o "Funil" e, até o `sql/124`, o Crescimento) → [Central] Leads, o lead → o Jean chama pelo WhatsApp dele e toca em "Já respondi".
 2. Cliente novo: Clientes (filtro Implantação) → ficha, Caminho da clínica → Ações (reenviar onboarding, link de conexão, link
    do painel).
 3. Acompanhamento: Hoje → ficha (Acessos recentes, uso, WhatsApp). ⚠ A ficha usa rótulos diferentes do painel: a

@@ -1,0 +1,33 @@
+{
+  "_sobre": "Workflow 41, DEC-267: passou do teto de e-mails de lead do dia (aqui, 1): o primeiro que passa manda um e-mail só, sem os dados do lead, dizendo que os próximos ficam só na Central › Leads. (antes: psql -c \"UPDATE central_acesso SET usuario = 'jean@exemplo.test' WHERE id = 1\" -c \"UPDATE central_config SET valor = '1' WHERE chave = 'leads_email_teto'\" -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('leads', 'email_dia', jsonb_build_object('dia', to_char(now() AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD'), 'n', 1)) ON CONFLICT (workflow, chave) DO UPDATE SET valor = EXCLUDED.valor\")",
+  "inicio": "Formulário do site",
+  "mostrar_corpo_http": true,
+  "itens": [
+    {
+      "body": {
+        "nome": "Pessoa Pedido",
+        "clinica": "Clínica Pedido",
+        "email": "pedido@exemplo.com",
+        "telefone": "(48) 99999-0001",
+        "software_gestao": "Feegow",
+        "plano_interesse": "Gestão",
+        "origem": "https://rxsync.com.br/?utm_campaign=frente-b"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "_espera": [
+    "Montar e-mail ao Jean (pedido) → Notificar (e-mail do pedido)",
+    "\"to\":[\"jean@exemplo.test\"]",
+    "Mais de 1",
+    "central/#leads",
+    "Resposta: {\"ok\":true}"
+  ],
+  "seguir": true,
+  "_nao_espera": [
+    "pedido@exemplo.com",
+    "(48) 99999-0001"
+  ]
+}

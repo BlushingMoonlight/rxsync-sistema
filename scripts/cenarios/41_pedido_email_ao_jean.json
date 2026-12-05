@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 41, DEC-261: o pedido de demonstração vai ao Jean por e-mail na hora, com o nome, a clínica, o e-mail, o WhatsApp, o plano de interesse, o sistema de agenda, a origem e o link da Central › Crescimento; o aviso interno continua sem dados. (antes: psql -c \"UPDATE central_acesso SET usuario = 'jean@exemplo.test' WHERE id = 1\")",
+  "_sobre": "Workflow 41, DEC-261: o pedido de demonstração vai ao Jean por e-mail na hora, com o nome, a clínica, o e-mail, o WhatsApp, o plano de interesse, o sistema de agenda, a origem e o link da Central › Leads; o aviso interno continua sem dados. (antes: psql -c \"UPDATE central_acesso SET usuario = 'jean@exemplo.test' WHERE id = 1\")",
   "inicio": "Formulário do site",
   "mostrar_corpo_http": true,
   "itens": [
@@ -27,7 +27,7 @@
     "plano de interesse: Gestão",
     "Feegow",
     "utm_campaign=frente-b",
-    "central/#crescimento",
+    "central/#leads/w-",
     "Resposta: {\"ok\":true}"
   ],
   "seguir": true

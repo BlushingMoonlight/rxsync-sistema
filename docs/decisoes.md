@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-267**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-268**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -300,9 +300,10 @@ correspondente.
 | [DEC-261](#dec-261) | Lead novo nunca fica sem resposta: o e-mail ao Jean na hora (pedido de demonstração, cadastro começado e teste ao vivo) e o lead novo sempre à Maria com a chave dela (`sql/123`) | vigente | — |
 | [DEC-262](#dec-262) | Os Termos v10, v11 e v12 numa versão só, no passo 17 do plano da Maria, com um e-mail de 30 dias e um aceite | vigente | — |
 | [DEC-263](#dec-263) | O cadastro progressivo: o plano (a conta com 4 coisas, o mínimo, conectar, o resto em contexto, o CPF ou CNPJ só no pagar) e a retomada de quem parou (e-mail a todos; WhatsApp da Maria a todos, com o risco de bloqueio aceito) | vigente (o plano, aprovado pela DEC-265) | — |
-| [DEC-264](#dec-264) | Os leads na Central: as respostas do Jean às Q-LD-1 a Q-LD-6 (as listas saem do Crescimento; a Maria devolve o que fez num evento só; a primeira mensagem dela conta como "Em conversa"; um lead por pessoa; Leads na barra e no trilho; as metas da medição) | vigente | — |
+| [DEC-264](#dec-264) | Os leads na Central: as respostas do Jean às Q-LD-1 a Q-LD-6 (as listas saem do Crescimento; a Maria devolve o que fez num evento só; a primeira mensagem dela conta como "Em conversa"; um lead por pessoa; Leads na barra e no trilho; as metas da medição) | vigente (o código saiu com a DEC-267) | — |
 | [DEC-265](#dec-265) | O cadastro progressivo: as respostas do Jean às Q-CP-1 a Q-CP-6 (o fluxo aprovado; só o código no e-mail no começo; o cadastro parado antes da conta apagado em 30 dias; o teste sem cartão; a primeira resposta real; as duas bases na Política) | vigente | — |
 | [DEC-266](#dec-266) | O chat da Maria no site, no lugar do Chatwoot (o passo 15): a janela pede a dúvida, o nome, o WhatsApp e a caixa, e a conversa segue no WhatsApp; a reserva na Central; as respostas do Jean às Q-CM-1 a Q-CM-8 | vigente | — |
+| [DEC-267](#dec-267) | O código dos leads (`sql/124`, o 04 e a seção Leads da Central) e o teto de 30 e-mails de lead por dia ao Jean, com um resumo quando passa | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -6889,7 +6890,8 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     respondidos em 24 horas, revistas depois de um mês de dados.
 - **Por quê:** um lugar só para o que precisa de ação, com estado, e a análise separada.
 - **Descartado:** —
-- **Situação:** vigente; o código segue a ordem do desenho, no PR seguinte.
+- **Situação:** vigente; o código saiu com a DEC-267 (`sql/124`, o 04 e a seção Leads da Central). O `lead.atualizado`
+  da Maria (Q-LD-2) espera o PR no `marialuisa-sistema` e nasce desligado.
 - **Código antigo:** —
 - **Origem:** J-91 da #167, respondida pelo Jean em 05/12/2026.
 - **Mapa:** [central](mapa/central.md)
@@ -6959,3 +6961,38 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** o plano da Maria (passo 15), o pedido do Jean de 04/12/2026 e a J-93 da #167, respondida em 05/12/2026.
 - **Mapa:** [site](mapa/site.md), [sistema](mapa/sistema.md), [banco](mapa/banco.md), [central](mapa/central.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-267
+**O código dos leads e o teto de e-mails de lead ao Jean**
+- **Data:** 05/12/2026.
+- **Contexto:** o desenho dos leads aprovado (DEC-264) e o pedido do Jean e do orquestrador de 05/12/2026: "não espere um
+  abuso; ponha um teto de e-mails por dia ao Jean, com um resumo quando passar do teto". Hoje, cada pedido de
+  demonstração, cadastro começado e teste ao vivo manda um e-mail ao Jean na hora (DEC-261), sem limite: um robô que
+  enchesse o formulário encheria a caixa dele.
+- **Decisão:**
+  - **o banco (`sql/124`):** a tabela `leads_marcas` (o "Já respondi" e o "Encerrar o lead", com quem, quando e o
+    "Desfazer"; some com o lead), as funções `rx_leads_fontes()` e `rx_leads()` (um lead por pessoa, juntado pelo
+    telefone ou pelo e-mail, com o estado: sem resposta, em conversa ou encerrado; vira cliente sozinho quando o mesmo
+    telefone ou e-mail aceita os Termos; a marca vale até a pessoa voltar pelo site, menos "pediu para parar") e a
+    `rx_central_leads` (a lista, o lead com a linha do tempo da `maria_saida`, marcar, encerrar e desfazer). A chave
+    `tela_leads` nasce ligada. O Hoje ganha os leads sem resposta (atenção depois de 24 horas) no lugar da linha dos
+    pedidos de demonstração, e o Crescimento fica com os números e a medição dos leads (o total, os respondidos em 24
+    horas, a mediana até a resposta, os que viraram cliente e por origem);
+  - **o 04:** as ações `leads`, `lead`, `lead_marcar` e `lead_encerrar` (nível 1; o "Já respondi" sem janela, com
+    "Desfazer") e o `desfazer` delas vão à `rx_central_leads`; a IA da Central não as usa;
+  - **a Central (`rxsync`):** a seção Leads entre Clientes e Financeiro, na barra do celular e no trilho do iPad, com
+    as visões Sem resposta, Em conversa e Encerrados e o lead em `#leads/<id>`; o e-mail do lead leva direto a ele
+    (`#leads/w-<telefone>` no pedido e no teste, `#leads/c-<código>` no cadastro);
+  - **o teto (chave `leads_email_teto`, 30 por dia, no dia de Brasília):** o 20, o 40 e o 41 perguntam à
+    `rx_lead_email_cota` antes de mandar. Até o teto, o e-mail de cada lead; no primeiro que passa, um e-mail só, "Mais
+    de 30 leads hoje: os próximos só na Central", com o link para Leads; depois, nada até o dia seguinte. O lead
+    continua guardado, na Central e na fila da Maria; o teto é só do e-mail. O aceite dos Termos (o cliente novo) não
+    conta e sempre sai.
+- **Por quê:** o e-mail é a garantia de que o lead não fica sem resposta (DEC-261), mas não pode virar o canal de um
+  abuso; 30 por dia é mais do que o dobro do maior dia até hoje, e a Central mostra todos.
+- **Descartado:** esperar um abuso para limitar (o pedido foi o contrário); o teto por tipo de lead (um só é mais simples
+  de ler e de mudar); cortar o lead acima do teto (o dado é de uma pessoa de verdade até prova em contrário).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** DEC-264 e o pedido do Jean e do orquestrador de 05/12/2026.
+- **Mapa:** [central](mapa/central.md), [banco](mapa/banco.md), [site](mapa/site.md), [clientes](mapa/clientes.md), [funcionalidades](mapa/funcionalidades.md)

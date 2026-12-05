@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 40, DEC-261: o teste ao vivo que começa vai ao Jean por e-mail na hora, com a clínica, a especialidade, quem atende, o WhatsApp, a origem (só a campanha: o identificador do clique não entra no e-mail) e o link da Central › Crescimento. (antes: psql -c \"UPDATE central_acesso SET usuario = 'jean@exemplo.test' WHERE id = 1\")",
+  "_sobre": "Workflow 40, DEC-261: o teste ao vivo que começa vai ao Jean por e-mail na hora, com a clínica, a especialidade, quem atende, o WhatsApp, a origem (só a campanha: o identificador do clique não entra no e-mail) e o link da Central › Leads. (antes: psql -c \"UPDATE central_acesso SET usuario = 'jean@exemplo.test' WHERE id = 1\")",
   "inicio": "Webhook (iniciar)",
   "mostrar_corpo_http": true,
   "itens": [
@@ -23,7 +23,7 @@
     "(48) 98888-1234",
     "Dra. Bia Lima",
     "Origem:</span> /?utm_source=google&amp;utm_campaign=frente-a</p>",
-    "central/#crescimento",
+    "central/#leads/w-",
     "Notificar (e-mail do teste)"
   ],
   "_nao_espera": [],

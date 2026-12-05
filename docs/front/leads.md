@@ -8,7 +8,8 @@ mais fica sem resposta"). O caminho é o do ADR 0004 do `saas-standards` e do [m
 para a sessão que vai escrever o código.
 
 **Estado:** o fluxo, o encaixe e a prancheta saíram e o Jean aprovou todas as sugestões em 05/12/2026 (DEC-264, seção
-6); o código vem no PR seguinte. O e-mail ao Jean a
+6), e o código saiu com a DEC-267 (`sql/124`, o 04 e a seção Leads da Central), com o teto de 30 e-mails de lead por
+dia ao Jean. O `lead.atualizado` da Maria (Q-LD-2) espera o PR no `marialuisa-sistema` e nasce desligado. O e-mail ao Jean a
 cada lead novo (o 20, o 40 e o 41) e o lead novo sempre à Maria com a chave dela (`sql/123`) já saíram com a DEC-261;
 esta visão não muda nenhum dos dois.
 
@@ -108,7 +109,7 @@ de conferir, não o único aviso.
 
 | Onde | O quê |
 | --- | --- |
-| SQL (novo) | a tabela `leads_marcas` (o tipo e o código do lead, o estado, o motivo, quando, por quem; 12 meses), a `rx_central_tela_leads(visao)` (junta os três, pela pessoa, com o estado e a linha do tempo da `maria_saida`) e a `rx_central_lead_marcar` (nível 0, com desfazer); o `inicio` ganha `leads_sem_resposta` e `leads_24h` |
+| SQL (novo) | a tabela `leads_marcas` (o tipo e o código do lead, o estado, o motivo, quando, por quem; 12 meses), a `rx_leads()` (junta os três, pela pessoa, com o estado) e a `rx_central_leads` (a lista, o lead com a linha do tempo da `maria_saida`, o "Já respondi" num toque com desfazer e o encerrar; no código, DEC-267); o `inicio` ganha `leads_sem_resposta` e `leads_24h` |
 | Workflow 04 | as ações `leads`, `lead` e `lead_marcar` (e `lead_encerrar`, nível 1) |
 | Central (`rxsync`) | a seção "Leads" (`03_casca.js`), a tela (`06_telas.js`), o Hoje (`04_hoje.js`) e o Crescimento sem as listas; a lista de caminhos (`painel_alcance.mjs --gravar`) e os testes da Central |
 | Mapa | `central.md` (a árvore e as ações), `banco.md` (a tabela e as funções), `funcionalidades.md` |

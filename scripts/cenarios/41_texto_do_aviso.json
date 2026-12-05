@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 41: o texto do aviso interno (campo mensagem) é só '📋 Novo pedido de demonstração, veja na Central › Crescimento'; os dados vão só no campo pedido (para o banco).",
+  "_sobre": "Workflow 41: o texto do aviso interno (campo mensagem) é só '📋 Novo pedido de demonstração, veja na Central › Leads'; os dados vão só no campo pedido (para o banco).",
   "inicio": "Formulário do site",
   "itens": [
     {
@@ -18,7 +18,7 @@
   ],
   "ate": "Montar pedido de demonstração",
   "_espera": [
-    "\"mensagem\":\"📋 Novo pedido de demonstração, veja na Central › Crescimento\"}",
+    "\"mensagem\":\"📋 Novo pedido de demonstração, veja na Central › Leads\"}",
     "\"pedido\":{\"nome\":\"Teste Central\""
   ]
 }

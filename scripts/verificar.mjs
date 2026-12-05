@@ -521,7 +521,16 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     const viaClinicas = new Set([...((no('Executar ação').parameters?.query || '').match(/IN \(([^)]*)\)\s*THEN rx_central_clinicas\(/) || [])[1]?.matchAll(/'([a-z_]+)'/g) || []].map(m => m[1]));
     const tratadasClinicas = new Set([...corpo('rx_central_clinicas').matchAll(/p_acao\s*=\s*'([a-z_]+)'/g), ...[...corpo('rx_central_clinicas').matchAll(/p_acao (?:NOT )?IN \(([^)]*)\)/g)].flatMap(m => [...m[1].matchAll(/'([a-z_]+)'/g)])].map(m => m[1]));
     for (const a of viaClinicas) if (!tratadasClinicas.has(a)) erro(`${f}: o "Executar ação" manda "${a}" à rx_central_clinicas, mas ela não a trata`);
-    for (const a of diretas) if (!tratadas.has(a) && !(viaIa.has(a) && tratadasIa.has(a)) && !viaExtra.has(a) && !viaClinicas.has(a)) erro(`${f}: a ação "${a}" está no Porteiro, mas a função rx_central não a trata`);
+    // sql/124 (DEC-264): os leads vão à rx_central_leads (que confere a sessão e a chave tela_leads). "Já respondi" é nível 0
+    // (com Desfazer) e "Encerrar o lead", nível 1 (o Salvar da folha com o motivo): por isso ficam sem nível na rx_central_niveis.
+    const qExec = no('Executar ação').parameters?.query || '';
+    const antesLeads = qExec.slice(0, Math.max(0, qExec.indexOf('THEN rx_central_leads(')));
+    const viaLeads = new Set(qExec.includes('THEN rx_central_leads(') ? [...(([...antesLeads.matchAll(/WHEN \$1::text IN \(([^)]*)\)/g)].pop() || [])[1] || '').matchAll(/'([a-z_]+)'/g)].map(m => m[1]) : []);
+    const tratadasLeads = new Set([...corpo('rx_central_leads').matchAll(/p_acao\s*=\s*'([a-z_]+)'/g), ...[...corpo('rx_central_leads').matchAll(/p_acao IN \(([^)]*)\)/g)].flatMap(m => [...m[1].matchAll(/'([a-z_]+)'/g)])].map(m => m[1]));
+    for (const a of viaLeads) if (!tratadasLeads.has(a)) erro(`${f}: o "Executar ação" manda "${a}" à rx_central_leads, mas ela não a trata`);
+    if (/^04 - /.test(w.name) && viaLeads.size && !/rg\.evento IN \('lead_marcado', 'lead_encerrado'\)\)\)\s*THEN rx_central_leads\(/.test(no('Executar ação').parameters?.query || ''))
+      erro(`${f}: o desfazer de uma marca de lead precisa ir à rx_central_leads (sql/124)`);
+    for (const a of diretas) if (!tratadas.has(a) && !(viaIa.has(a) && tratadasIa.has(a)) && !viaExtra.has(a) && !viaClinicas.has(a) && !viaLeads.has(a)) erro(`${f}: a ação "${a}" está no Porteiro, mas a função rx_central não a trata`);
     for (const a of mandaCodigo) if (!preparadas.has(a)) erro(`${f}: a ação "${a}" manda código, mas rx_central_preparar não a trata`);
     // Níveis de confirmação (DEC-066, sql/030): toda ação que muda algo tem um nível na rx_central_niveis. Só ficam sem
     // nível as telas (leitura), a entrada e a sessão.
@@ -534,7 +543,7 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
         'cliente', 'dinheiro', 'uso', 'sistema', 'avisos', 'funil', 'sessoes', 'funil_completo', 'registro', 'chaves_api', 'agregados', 'cliente_sensivel']);
       // sql/035 em diante: as leituras da lista fixa rx_central_leituras (a mesma que o banco usa para recusar edição sem nível, DEC-085).
       for (const m of (corpo('rx_central_leituras').match(/ARRAY\[([\s\S]*?)\]/) || [])[1]?.matchAll(/'([a-z_]+)'/g) || []) SEM_NIVEL.add(m[1]);
-      for (const a of diretas) if (!SEM_NIVEL.has(a) && !comNivel.has(a) && !viaIa.has(a) && !viaExtra.has(a)) erro(`${f}: a ação "${a}" muda algo, mas não tem nível de confirmação na rx_central_niveis (DEC-066)`);
+      for (const a of diretas) if (!SEM_NIVEL.has(a) && !comNivel.has(a) && !viaIa.has(a) && !viaExtra.has(a) && !viaLeads.has(a)) erro(`${f}: a ação "${a}" muda algo, mas não tem nível de confirmação na rx_central_niveis (DEC-066)`);
       for (const a of comNivel) if (!diretas.has(a)) erro(`rx_central_niveis: a ação "${a}" tem nível, mas não está no Porteiro do 04`);
       if (!/v_nivel := rx_central_nivel\(p_acao, d\)/.test(disp)) erro('rx_central: o nível de confirmação precisa ser conferido antes das edições (DEC-066)');
     }

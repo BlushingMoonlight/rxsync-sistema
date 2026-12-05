@@ -272,7 +272,7 @@ flowchart LR
 | Origem | Destino | O que passa |
 |---|---|---|
 | `index.html` | 40 | Mini teste: 5 mensagens só na conversa (a agenda de exemplo fica no servidor, DEC-204); o lead vai para Vendas. |
-| `index.html` | 41 | Pedido de demonstração; Vendas recebe só "veja na Central", sem dados (DEC-061); os dados ficam em Central › Crescimento. |
+| `index.html` | 41 | Pedido de demonstração; Vendas recebe só "veja na Central", sem dados (DEC-061); os dados ficam em Central › Leads (desde o `sql/124`). |
 | E-mail para a RXSync | Resend → 41 | Vai para Suporte. |
 | Painel sem senha | 29 `senha_pedir` | A clínica entra com e-mail, senha e código (DEC-097); quem ainda não tem senha toca em "Criar senha" e recebe o código no e-mail. O `reenviar` do 24 saiu no `sql/100` (DEC-212). |
 

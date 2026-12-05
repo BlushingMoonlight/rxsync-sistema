@@ -86,7 +86,7 @@ flowchart LR
 | 06 | 04 (resposta) e 02 (Alertas) | **"Conferir caminhos da resposta" (DEC-207, `sql/094`):** antes do "Devolver à Central", cada caminho escrito na resposta é conferido com a lista dos caminhos de toque da Central e do painel da clínica (embutida no nó pelo `scripts/ia_listas.mjs`); o que não existe é trocado pelo lugar certo ou por 'procure "…" na busca da Central'. Com troca, sai um aviso por dia (`rx_central_ia_caminho_aviso`, "Notificar (caminho inventado)"), só com o número de trocas, sem a pergunta e sem a resposta. As regras do 06 (`rx_central_ia_prompt`) trazem os lugares da Central e os do painel da clínica, com o que fica em cada um, gerados da mesma lista. |
 | 06 | 01 | Falha da OpenAI ou do banco: o nó **Parar com alerta (assistente)** leva só o tipo do erro (ex.: "openai 500", só letras e números), nunca a pergunta. |
 | 04 | página | Só `resposta` (o `aviso_equipe`, o código, o token e o `email_clinica` nunca voltam para a página). Cabeçalho `Cache-Control: no-store`. |
-| 41 | central de avisos (02) e banco | O aviso de Vendas é só "📋 Novo pedido de demonstração, veja na Central › Crescimento" (era o "Funil" da Central até o PR B de 27/10/2026, S8); os dados (nome, clínica, e-mail, WhatsApp, sistema, plano) ficam só em `pedidos_demonstracao` e aparecem em Análise › Crescimento. Se a gravação falhar, um segundo aviso sem dados diz que o pedido não foi guardado (DEC-061). |
+| 41 | central de avisos (02) e banco | O aviso de Vendas é só "📋 Novo pedido de demonstração, veja na Central › Leads" (era o "Funil" da Central até o PR B de 27/10/2026, S8, e o Crescimento até o `sql/124`); os dados (nome, clínica, e-mail, WhatsApp, sistema, plano) ficam só em `pedidos_demonstracao` e aparecem em Central › Leads (desde o `sql/124`, DEC-264). Se a gravação falhar, um segundo aviso sem dados diz que o pedido não foi guardado (DEC-061). |
 | 01, 02, 41 | banco | O 02 grava o aviso com o texto (`rx_central_aviso_gravar`, DEC-179) e depois manda as notificações e, se for urgente, o e-mail; as falhas do próprio 02 vão por e-mail pelo 01 (DEC-184; cenários `01_*`, `02_*` e `41_*`). |
 | 05 | Evolution | `GET /instance/connectionState/{instância}` das clínicas no ar, a cada 10 minutos (as mesmas que o 23 vigia). Só leitura; o 23 continua avisando quando cai. Desde o `sql/120` (DEC-257), a `rx_central_whatsapp_gravar` grava também o `motivo` (`whatsapp` quando a vigia do 23 marcou `precisa_ler` e o WhatsApp está fora agora), e a ficha da clínica mostra "desconectado pelo WhatsApp, precisa reconectar". |
 | Action `central.yml` | 05 | A cada 3 horas e depois de cada publicação ou cópia: últimas execuções das Actions, Issues abertas por prioridade (títulos só das P1) e PRs abertos. Usa o `GITHUB_TOKEN` da própria Action (só leitura) e o `DEPLOY_TOKEN` (como o aviso do 02). |
@@ -153,14 +153,21 @@ flowchart LR
 
 ## Árvore (DEC-191, 02/11/2026)
 
-- **Menu lateral (computador e iPad deitado, a partir de 1024 px):** Operação (Hoje, Clientes, Financeiro, Avisos),
+- **Menu lateral (computador e iPad deitado, a partir de 1024 px):** Operação (Hoje, Clientes, Leads, Financeiro, Avisos),
   Análise (Crescimento, Métricas, Uso e limites, Agregados de
   pacientes) e Sistema (Saúde do sistema, Segurança, API, Ajustes da Central).
-- **iPad em pé (trilho, 768 a 1023 px):** Hoje, Clientes, Avisos, Financeiro e Mais.
-- **Celular (barra de baixo, até 767 px):** Hoje, Clientes, Avisos e Mais.
+- **iPad em pé (trilho, 768 a 1023 px):** Hoje, Clientes, Leads, Avisos, Financeiro e Mais.
+- **Celular (barra de baixo, até 767 px):** Hoje, Clientes, Leads, Avisos e Mais.
 - **Mais:** no celular, primeiro Operação (Financeiro); depois Análise, Sistema e Conta
   (Aparência e Sair). As listas ficam em `central/fonte/03_casca.js` (`SECOES`, `TRILHO` e `BARRA`).
 - **A seção da prospecção e o grupo Vendas saíram** em 01/12/2026 (DEC-224).
+- **Leads (`sql/124`, DEC-264, DEC-267):** um lead por pessoa (o pedido de demonstração, o teste ao vivo e o cadastro
+  parado antes do aceite, juntados pelo telefone ou pelo e-mail). As visões Sem resposta (o mais antigo primeiro), Em
+  conversa e Encerrados (`#leads`, `#leads/conversa`, `#leads/encerrados`) e o lead em `#leads/<id>` (quem, o que
+  pediu, a linha do tempo com o que a Maria recebeu e as marcas, "Abrir a ficha" no cadastro e, no fim, "Encerrar o
+  lead" com o motivo). No item: "WhatsApp" e "Já respondi" (um toque, com "Desfazer"). O Hoje mostra os leads sem
+  resposta (atenção depois de 24 horas) e o número na seção; o Crescimento ficou só com os números e a medição dos
+  leads (as listas saíram, Q-LD-1).
 - **Caminho no topo (iPad e computador):** começa pelo grupo do menu (Operação, Análise, Sistema). Até o pente
   fino da camada 3 (I-08), Segurança, API e Ajustes diziam "Administração"
   e Avisos dizia "Análise"; o `rxsync/scripts/central_caminho.mjs` confere.
@@ -194,14 +201,17 @@ manda a página para a tela de entrada; `desligada: true` + `chave` dizem que a 
 | `aparelho_esquecer` | sim | `id` | — (aviso na central de avisos) |
 | `senha_reconfirmar` | sim | `senha` | — (a senha passa a contar como digitada agora, para o nível 3) |
 | `encerrar_sessao` | sim | `id` | — |
-| `inicio` | sim | — | `dados`: `pendencias`, `numeros`, `funil_30d`, `ultimos_avisos` |
+| `inicio` | sim | — | `dados`: `pendencias` (desde o `sql/124`, com `leads_sem_resposta`, `leads_24h` e `leads_mais_antigo`), `numeros`, `funil_30d`, `ultimos_avisos` |
 | `clientes` | sim | — | `dados.clientes` |
 | `cliente` | sim | `cliente_id` | `cliente` (ficha; sem token, CPF, CNPJ, chave ou segredo; `pacientes` só com a chave de agregados ligada; desde o `sql/061`, `pausa_painel` (quando e o papel de quem pausou pelo painel, sem o e-mail) e `conversas_envios` (os 5 últimos pedidos: data, situação, mensagens e erro), N-23, DEC-147) |
 | `dinheiro` | sim | — | `dados` (mesmas regras do resumo do 31; atraso detalhado só na central de avisos, porque vem do Asaas) |
 | `uso` | sim | — | `dados.clinicas`, `dados.total_30d` |
 | `sistema` | sim | — | `dados` (falhas, SQL aplicados, último aviso, WhatsApp, integrações, avisos de eventos; `github` só com `tela_sistema_github`) |
 | `avisos` | sim | `categoria`?, `cliente_id`? | `dados.avisos` (200 últimos), `dados.por_categoria_7d` |
-| `funil` | sim | — | `dados` (30 dias por dia, totais, 50 últimos pedidos de demonstração e, desde o `sql/059`, os 50 últimos mini testes de 90 dias, com a clínica, o WhatsApp e a conversa, que saíram do aviso interno, DEC-134) |
+| `funil` | sim | — | `dados` (30 dias por dia, totais e, desde o `sql/124`, `leads`: o total, os respondidos em 24 horas, a mediana até a resposta, os que viraram cliente e por origem; as listas de pedidos e de mini testes passaram à ação `leads`, DEC-264) |
+| `leads` (`sql/124`, `tela_leads`) | sim | `visao` (`sem_resposta`, `conversa` ou `encerrados`) | `dados.contagem`, `dados.leads` (até 100; sem a conversa do teste) |
+| `lead` | sim | `id` (o lead, `w-<telefone>` ou `p-`, `t-`, `c-` com a referência) | `dados` (o lead, `fontes_detalhe` e `linha`); fica no registro (`viu_lead`) |
+| `lead_marcar`, `lead_encerrar` | sim | `id`; no encerrar, `motivo` (`nao_quis`, `parou`, `sem_retorno`); nível 1 | `registro_id`, `pode_desfazer`; o `desfazer` com o `registro_id` volta a marca |
 | `sessoes` | sim | — | `dados.sessoes`, `dados.senha_trocada_em`, `dados.aparelhos` (lembrados, sem a lembrança) e `dados.aparelho_esta` |
 | `funil_completo` | sim | — | `dados` (90 dias, origem e especialidade do mini teste, origem dos cadastros, conversão, tempo até o go-live, parados, onboarding vencido) |
 | `registro` | sim | — | `dados.registro` (300 últimos) |
@@ -285,6 +295,7 @@ ele só liga o que estava desligado, uma vez só, e nunca desliga nada.
 | Chave | Padrão | Fase | Liga pela Central? |
 |---|---|---|---|
 | `tela_inicio`, `tela_clientes`, `tela_dinheiro`, `tela_uso`, `tela_sistema`, `tela_avisos`, `tela_funil`, `tela_sessoes` | SIM | 1 | sim (um toque) |
+| `tela_leads` | SIM (`sql/124`) | — | sim (um toque) |
 | `tela_funil_completo`, `tela_sistema_github`, `tela_registro`, `tela_chaves_api`, `tela_cliente_completa`, `tela_cliente_asaas` | SIM (`sql/030`) | 2 e 4 | sim (um toque) |
 | `editar_assistente`, `editar_configuracoes`, `editar_recursos`, `editar_limites`, `editar_onboarding`, `editar_links`, `liberar_recursos` | SIM (`sql/030`) | 3 e 4 | sim (um toque) |
 | `tela_cliente_sensivel` | NAO | 4 | sim (um toque) |
@@ -325,6 +336,7 @@ O 02 reconhece o tipo pelo começo do aviso (lista fixa no nó **Resumir aviso (
 | `conversas_envios` (`sql/059`) | 12 meses (só a situação e a contagem) | 03 (`rx_limpeza_prazos`) |
 | `central_avisos`, `central_falhas` | 90 dias | 03 |
 | `pedidos_demonstracao` | 180 dias (Política v9, seção 8) | 03 |
+| `leads_marcas` (o "Já respondi" e o "Encerrar o lead", `sql/124`) | 12 meses, ou antes quando o lead sai | 03 (`rx_leads_marcas_limpar`, pela `rx_limpeza_prazos`) |
 | `indicadores_dia` | 25 meses | 03 |
 | `central_sessoes` | 30 dias depois do fim (entrada e saída ficam no registro) | 03 |
 | `central_desafios` (desafio + código) | 1 dia depois de vencer | 03 |
@@ -542,3 +554,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-238](../decisoes.md#dec-238) · A credencial única do Postgres nos workflows fica (risco aceito, ponto 5)
 - [DEC-257](../decisoes.md#dec-257) · A ficha mostra "desconectado pelo WhatsApp, precisa reconectar" (`central_whatsapp.motivo`, `sql/120`)
 - [DEC-264](../decisoes.md#dec-264) · Os leads (desenho aprovado, `docs/front/leads.md`): a seção Leads em Operação, na barra e no trilho; as listas saem do Crescimento; um lead por pessoa; a Maria devolve `lead.atualizado`
+- [DEC-267](../decisoes.md#dec-267) · O código dos leads (`sql/124`, o 04, a seção Leads) e o teto de 30 e-mails de lead por dia ao Jean, com um resumo quando passa
