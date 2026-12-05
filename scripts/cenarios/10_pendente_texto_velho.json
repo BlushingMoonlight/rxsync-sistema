@@ -1,0 +1,66 @@
+{
+  "_sobre": "Workflow 10 (DEC-272, P1 de 05/12/2026): o \"Verificar silêncio humano\" marca o que a pessoa mandou antes desta mensagem, nos últimos 10 minutos, sem resposta: um texto de 2 horas atrás (o histórico da reconexão) não conta: a foto fica só no \"Recebi\".",
+  "inicio": "Verificar silêncio humano",
+  "itens": [
+    {
+      "payload": [
+        {
+          "id": 8001,
+          "message_type": 1,
+          "private": false,
+          "created_at": "@EPOCHH-20@",
+          "content": "Olá, como posso ajudar?",
+          "sender": {
+            "type": "user",
+            "name": "Assistente RXSync"
+          }
+        },
+        {
+          "id": 9000,
+          "message_type": 0,
+          "private": false,
+          "created_at": "@EPOCHH-2@",
+          "content": "mensagem de 2 horas atrás que veio na reconexão"
+        },
+        {
+          "id": 9101,
+          "message_type": 0,
+          "private": false,
+          "created_at": "@EPOCHH-0@",
+          "content": "",
+          "attachments": [
+            {
+              "file_type": "image"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "id": 9101,
+          "inbox": {
+            "id": 7701
+          },
+          "conversation": {
+            "id": 5101
+          }
+        }
+      }
+    ],
+    "Ler cadastro": [
+      {
+        "cliente_id": "msg-nova",
+        "pausa_humano_horas": "",
+        "inbox_id_teste": ""
+      }
+    ]
+  },
+  "ate": "Verificar silêncio humano",
+  "_espera": [
+    "\"_pendente\":{\"texto\":false,\"arquivo\":false}"
+  ]
+}

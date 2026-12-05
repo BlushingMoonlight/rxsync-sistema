@@ -1,0 +1,23 @@
+{
+  "_sobre": "Workflow 10 (DEC-272, P1 de 05/12/2026): a assistente nunca retoma assunto sozinha. Mesmo com o \"Retomar conversa\" de 3 horas no painel, o follow-up não começa. Esperado: \"Follow-up ligado?\" pela saída 1.",
+  "inicio": "Follow-up ligado?",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "msg-nova",
+        "followup_horas": "3"
+      }
+    ]
+  },
+  "ate": "Esperar retorno",
+  "_espera": [
+    "Follow-up ligado? [saída 1]"
+  ],
+  "_nao_espera": [
+    "Follow-up ligado? [saída 0]",
+    "Esperar retorno"
+  ]
+}

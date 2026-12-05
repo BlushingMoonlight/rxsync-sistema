@@ -26,7 +26,9 @@ flowchart TB
   ASS -->|não, modo recusar| PARA[Para aqui<br/>e avisa 1 vez por dia]
   F -->|sim| ANX[Áudio vira texto<br/>foto ou PDF é lido]
   ANX --> ESP[Espera um instante<br/>e junta mensagens]
-  ESP --> CAD[Ler cadastro<br/>pela caixa do WhatsApp]
+  ESP --> NOVA{Mensagem nova,<br/>uma vez só?<br/>DEC-272}
+  NOVA -->|repetida, do histórico,<br/>do aparelho ou robô| PARA2[Para aqui:<br/>não responde]
+  NOVA -->|sim| CAD[Ler cadastro<br/>pela caixa do WhatsApp]
   CAD --> DONO{Número do dono?}
   DONO -->|sim, DDD + 8| CONF{Telefone confere<br/>na conversa do Chatwoot?}
   CONF -->|sim| W13[Workflow 13]
@@ -36,9 +38,11 @@ flowchart TB
   FR -->|sim| EQ{Número da equipe?}
   EQ -->|sim| AV[Aviso mensagem_equipe]
   EQ -->|não| SIL{Equipe falou<br/>há pouco?}
-  SIL -->|não| IA[Agente IA<br/>com ferramentas]
+  SIL -->|não| ARQ{Só um arquivo<br/>que ela não lê?}
+  ARQ -->|sim, 1ª vez na conversa| REC[Recebi, vou deixar<br/>para a equipe ver<br/>+ Precisam de você]
+  ARQ -->|não| IA[Agente IA<br/>com ferramentas]
+  IA -->|não é para a clínica| CALA[Não responde]
   IA --> ENV[Enviar no Chatwoot<br/>e contar uso]
-  ENV --> FUP[Retomada horas depois<br/>se a pessoa sumiu]
   ENV --> PAG[Link de pagamento<br/>das consultas marcadas]
 ```
 
@@ -49,14 +53,17 @@ flowchart TB
 | 10 | Chatwoot | Mensagem do número do dono (DDD + 8, DEC-034): antes do 13, o "Confirmar dono no Chatwoot" lê a conversa (credencial do bot) e confere o telefone de lá com o `dono_whatsapp` (A-01). Não bateu: no modo recusar, segue como paciente; no modo observar, segue para o 13 e avisa (1 vez por dia). |
 | 10 | OpenAI | Áudio é transcrito (`whisper-1`). Foto ou PDF de até 8 MB é lido (`gpt-4o-mini`, nó "Preparar leitura") só fora do Essencial e com `func_documentos` ligado; o resultado vira nota interna na conversa e linha em `documentos_recebidos`. A conversa com o paciente usa o `gpt-5.6-luna` ("Modelo OpenAI" e "Modelo OpenAI (follow-up)"), o mesmo do 13. Desde o PR B da #191, o 10 só baixa anexo do endereço exato do Chatwoot (desde o PR 6 da Fase 4, só o automático do Dokploy, `https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/`, sem usuário, senha nem outra porta); anexo de outro endereço é ignorado (N-53; DEC-236). |
 | 10 | Chatwoot | Relê a conversa depois de uma espera curta: se chegou mensagem mais nova, esta execução para e a próxima responde ao conjunto. |
+| 10 "Reservar mensagem" | `estado_workflows` (`10_mensagem`) | **Só mensagem nova, uma vez cada** (DEC-272, `sql/128`): `rx_mensagem_reservar` reserva a caixa + o id da mensagem no WhatsApp (`WAID:...`, o mesmo em toda reentrega) ou, sem ele, o id do Chatwoot, pela chave única. Já reservada (a Evolution que reentrega na reconexão, o Chatwoot que avisa de novo, duas execuções juntas): para aqui. Reservas de mais de 7 dias saem. |
+| 10 "Buscar mensagem na Evolution" | Evolution API | **O carimbo de hora do WhatsApp** (DEC-272): o 10 busca a mensagem pelo id (`/chat/findMessages`, pela instância da clínica) e o "Mensagem é nova?" para a mensagem mais velha que 10 minutos (o histórico que a reconexão despeja, com a hora de agora no Chatwoot), a do próprio aparelho (`fromMe`) e o menu automático de empresa (banco, operadora). Sem o carimbo (a Evolution não guardou a mensagem), para só quando a caixa recebeu mensagens de 4 conversas ou mais em 3 minutos (a reconexão); fora disso, segue. |
 | 10 | `cadastro` | Acha a clínica pelo `inbox_id` da conversa com `ativo = 'SIM'`. Sem linha, a IA não responde. |
 | 10 | 13 | Mensagem de um número de `dono_whatsapp` (fora do Essencial, assistente ligado) vai ao assistente do dono com as últimas 12 mensagens; a resposta volta para a mesma conversa. |
 | 10 | `pacientes` | `rx_marcar_conversou`: todo paciente desse telefone ganha `conversou_em` (vale mesmo se a IA ficar quieta depois). |
 | 10 | `uso_mensagens` | Soma do mês contra `franquia_mensagens` (vazio = 5.000). A IA só para se `limitar_franquia = 'SIM'`; passa de 80% e de 100% avisa a RXSync (Alertas). |
 | 10 | `avisos_saida` | Mensagem de número em `numeros_sem_ia` ou do `whatsapp_alerta`: a IA não responde e registra `mensagem_equipe` (só clínica com destino de avisos ligado). |
-| 10 | Chatwoot | "Silêncio humano": se a equipe respondeu há menos de `pausa_humano_horas` (vazio = 2 h), a IA fica quieta. |
+| 10 | Chatwoot | "Silêncio humano" (DEC-272): se a equipe respondeu (pelo celular da clínica ou pelo Chatwoot) há menos de 12 horas, a IA fica quieta naquela conversa. O `pausa_humano_horas` do painel só aumenta a pausa (mais de 12 horas); o "Não pausar" não vale mais para isso. Ainda não há como devolver uma conversa à assistente antes das 12 horas (ponto 10 abaixo). |
+| 10 "Arquivo para a equipe" | `estado_workflows` (`10_arquivo`), `atendimento_chamados`, `/notificar` | **Foto, PDF, áudio sem fala e arquivo que ela não lê** (DEC-272, `sql/128`): sem texto junto, a primeira vez da conversa em 24 horas sai só "Recebi, vou deixar para a equipe ver.", abre o "Precisa de você" em Hoje (`rx_arquivo_para_equipe` → `rx_chamado_registrar`) e avisa a clínica; os seguintes, nada. Com texto junto, ou com um texto da pessoa sem resposta nos 10 minutos antes (o texto e a foto logo depois: só a última mensagem responde), a IA responde ao texto, sem o "Recebi" fixo e sem pedir que a pessoa escreva o arquivo. A foto que chegou logo antes do texto também abre o chamado. O ambiente de teste não abre chamado, e o chamado já aberto na conversa (uma urgência, por exemplo) fica como está, sem outro aviso. O plano Gestão com a leitura ligada lê a foto e o PDF como antes. |
 | 10 | OpenAI | O agente recebe: cadastro, nicho, FAQ (só a da clínica, filtrada no banco pelo "Buscar FAQ": marcador `onb-<cliente>-` e caixas dela; #83), histórico (10 últimas), pacientes do telefone, médicos e tipos, e decide usar as ferramentas abaixo. |
-| 10 | Chatwoot | Antes de enviar, confere de novo se ainda é a última mensagem; envia, soma o uso e, se `followup_horas` não for "não", agenda uma retomada (1 a 24 h, das 9h às 20h, só se a pessoa não marcou nada nem pediu para parar, com a mesma regra do "parar" do 11 e do 14). Antes de redigir, a retomada reserva a conversa e a última mensagem da IA (`rx_retomada_reservar`, `estado_workflows` `10_retomada`): várias retomadas da mesma conversa acordando juntas às 9:05 viram uma só; antes de enviar, confere de novo que ninguém escreveu (DEC-123). |
+| 10 | Chatwoot | Antes de enviar, confere de novo se ainda é a última mensagem e se a IA não devolveu `[SEM_RESPOSTA]` (a mensagem não é para a clínica: assunto pessoal, banco, fornecedor, propaganda; DEC-272); envia e soma o uso. **A retomada está desligada para todas as clínicas** (DEC-272: a assistente nunca começa conversa nem retoma assunto sozinha; o "Follow-up ligado?" segue sempre pela saída do "não", e o `followup_horas` não vale). O que vale quando ela voltar: se `followup_horas` não for "não", agenda uma retomada (1 a 24 h, das 9h às 20h, só se a pessoa não marcou nada nem pediu para parar, com a mesma regra do "parar" do 11 e do 14). Antes de redigir, a retomada reserva a conversa e a última mensagem da IA (`rx_retomada_reservar`, `estado_workflows` `10_retomada`): várias retomadas da mesma conversa acordando juntas às 9:05 viram uma só; antes de enviar, confere de novo que ninguém escreveu (DEC-123). |
 | 10 "Consultas para pagar" | `agendamentos`, `cadastro`, `tipos_consulta`, `funcoes_medico` | Link de pagamento (DEC-091, todos os planos, `func_pagamento_link` desligado por padrão). Depois de enviar a resposta, `rx_pagamento_a_enviar` pega as consultas que a IA marcou nesta conversa nos últimos 30 minutos e que ainda não receberam o link; antes, herda o "paga" na remarcação (`rx_pagamento_herdar`: mesmo paciente, antiga cancelada pela IA na mesma conversa, um candidato de cada lado). O link é o do tipo (modo médicos), senão o geral; médico com "paga no consultório" não recebe. Com o Asaas da clínica conectado e a consulta com valor (DEC-092), a consulta vem no modo `asaas` e o "Tem cobrança do Asaas?" chama o workflow 32 ("Gerar cobranças no Asaas (32)"), que cria o link e devolve a lista; se o 32 falhar, os links fixos saem assim mesmo. |
 | 10 "Montar mensagem de pagamento" → "Enviar link de pagamento" → "Marcar link enviado" | Chatwoot, `agendamentos`, `uso_mensagens` | Uma mensagem por consulta, com texto fixo (dia, hora, link, o valor quando é do Asaas e a frase `pagamento_texto`), feita só com o que veio do banco, nunca do Agente IA. Só marca `pagamento_link_enviado_em` (e conta 1 enviada) se o Chatwoot aceitou a mensagem. O prompt ganha a seção PAGAMENTO (não escrever link, valores nem dizer que recebeu) só com o botão ligado. |
 
@@ -233,6 +240,22 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
    mensagem nova para o paciente que não é nota interna nem da credencial da assistente ("Assistente RXSync"). Uma
    mensagem da API Enterprise (workflow 28, pela credencial "Chatwoot - Admin") também conta: fecha o chamado, como já
    faz a assistente ficar quieta.
+6. **[risco aceito, DEC-272]** **Depois de uma reconexão, conversas podem ficar 12 horas caladas.** A Evolution reentrega
+   também as mensagens antigas do próprio aparelho da clínica, que entram no Chatwoot como resposta da equipe com a hora
+   da importação; o "Verificar silêncio humano" conta isso como a clínica respondendo agora. O erro é para o lado seguro
+   (calar), e a clínica vê a conversa no Chatwoot.
+7. **[risco aceito, DEC-272]** **O carimbo de hora depende da Evolution guardar as mensagens**
+   (`DATABASE_SAVE_DATA_NEW_MESSAGE=true`). Sem o carimbo, a defesa contra o histórico é só a rajada (4 conversas ou mais
+   em 3 minutos): uma reconexão que despeja 1 a 3 conversas é respondida, e numa caixa muito movimentada uma mensagem
+   nova sem carimbo pode ficar sem resposta. A mensagem de quando o WhatsApp estava fora (mais de 10 minutos) fica sem
+   resposta e sem chamado.
+8. **[anotação]** **As retomadas que já esperavam no n8n na hora da publicação** continuam com a cópia antiga do workflow
+   e ainda podem sair (até 24 horas). Por isso, logo depois da publicação do DEC-272, as execuções do 10 em espera são
+   paradas no n8n.
+9. **[pendência]** **O painel ainda mostra a pausa curta, o "Não pausar" e o "Retomar conversa parada"**, que deixaram de
+   valer (DEC-272): os textos e as opções saem num PR do `rxsync`, com o `painel-novo.md` aqui.
+10. **[pendência]** **Devolver uma conversa à assistente antes das 12 horas**: o painel só tem o "Retomar a assistente"
+   geral; falta um "Devolver à assistente" por conversa (fluxo primeiro).
 
 **Auditoria "pente fino" de 19/10/2026** (cruzamentos de 20 e 21/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118):
 - #155 e #156 resolvidas no pacote 3 (DEC-122 e DEC-123). A regra do "parar" é a mesma no 10, no 11 e no 14 e o
@@ -285,3 +308,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-220](../decisoes.md#dec-220) · "Números que ela não responde" com até 3000 letras (antes, 300): painel, Central (`sql/106`) e workflows 13, 22 e 24; o 10 lê a lista longa (cenários com 200 números)
 - [DEC-248](../decisoes.md#dec-248) · as telas do Reservio no padrão do painel: o que fazer no Reservio em Hoje e no "Filtro" da Agenda, com "Já fiz" e "Desfazer" (`pendencia_reabrir`, `sql/118`); a Nova consulta só com os horários livres e o serviço do Reservio obrigatório (`rx_agenda_reservio_exige`, no 24)
 - [DEC-257](../decisoes.md#dec-257) · O 10 ignora o contato-robô da Evolution no Chatwoot (`123456`)
+- [DEC-272](../decisoes.md#dec-272) · Só mensagem nova, uma vez cada; 12 horas caladas depois da clínica; sem retomada; o arquivo vai para a equipe

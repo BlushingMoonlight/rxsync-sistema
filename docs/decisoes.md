@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-272**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-273**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -308,6 +308,7 @@ correspondente.
 | [DEC-269](#dec-269) | O teto geral do chat avisa o Jean uma vez por hora, só na Central, no aparelho e no e-mail (pelo 02; não pela Maria, decisão do Jean), e o índice da contagem por hora (`sql/127`) | vigente | — |
 | [DEC-270](#dec-270) | As Q-CP1-1 a Q-CP1-7 do cadastro progressivo respondidas pelo Jean com as sugestões: o e-mail e o código sem senha, só o código no começo, o WhatsApp da clínica, um aceite só e a caixa de novidades em Conta, o mínimo numa tela, a primeira cobrança no fim do teste e a recusa sem confirmar o número | vigente | — |
 | [DEC-271](#dec-271) | Os 29 achados do ajuste fino (AF-1 a AF-29) aprovados pelo Jean como sugeridos: o AF-28 fica como está; o AF-1 e o AF-27 só junto com a troca do Asaas para a produção; o AF-29 só se o bloqueio for semanal | vigente | — |
+| [DEC-272](#dec-272) | A assistente só responde mensagem nova do paciente, uma vez cada (nada do histórico que a reconexão reentrega, do próprio aparelho nem de robô de empresa); fica calada 12 horas depois que a clínica responde; nunca retoma conversa sozinha (a retomada sai para todas); assunto que não é da clínica não vira oferta de consulta; o arquivo que ela não lê vai para a equipe com um "Recebi" só | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -7115,3 +7116,51 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** a resposta do Jean de 05/12/2026, trazida pelo orquestrador.
 - **Mapa:** [central](mapa/central.md), [funcionalidades](mapa/funcionalidades.md)
+### DEC-272
+**Só mensagem nova, uma vez cada; 12 horas caladas depois da clínica; sem retomada; o arquivo vai para a equipe**
+- **Data:** 05/12/2026.
+- **O que aconteceu** (P1, a Dra. Regina, CLI-904, em 04/12/2026 à noite, depois da volta do WhatsApp): na reconexão, a
+  Evolution reentregou ao Chatwoot mensagens antigas, que entraram como novas, com a hora da importação; o workflow 10
+  respondeu a elas (inclusive a números que não escreviam havia dias: um robô de banco, uma conta comercial). Respondeu
+  também a mesma mensagem 2 e 3 vezes (o 10 não lembrava das mensagens já respondidas, e a reentrega vira outra mensagem
+  no Chatwoot), com o "não consigo abrir esse tipo de arquivo" a cada foto. E mandou mensagem, horas depois, a uma pessoa
+  com quem a Dra. tinha conversado pelo celular sobre um assunto pessoal: a pausa depois da resposta da clínica era de 2
+  horas (e o "Não pausar" desligava), e a retomada automática (`followup_horas`, padrão 3 horas) "voltava ao assunto"
+  para marcar. O n8n só guarda as execuções com erro, então não dá para ler mensagem por mensagem; a única execução
+  guardada da noite (uma conversa de robô de banco criada no Chatwoot às 22h25 e respondida 9 segundos depois) bate com
+  a reentrega.
+- **Decisão** (`sql/128`, workflow 10):
+  - **só mensagem nova, uma vez cada:** o 10 reserva cada mensagem no banco (`rx_mensagem_reservar`, a caixa + o id da
+    mensagem no WhatsApp, `estado_workflows` `10_mensagem`, chave única) e para na segunda chegada da mesma; depois,
+    busca na Evolution o carimbo de hora do WhatsApp e não responde mensagem mais velha que 10 minutos, a do próprio
+    aparelho nem o menu automático de empresa; sem o carimbo, para só quando a caixa recebe mensagens de 4 conversas ou
+    mais em 3 minutos (a reconexão);
+  - **12 horas caladas:** quando a clínica responde (pelo celular ou pelo Chatwoot), a assistente fica calada naquela
+    conversa por pelo menos 12 horas depois da última mensagem da clínica; o `pausa_humano_horas` só aumenta, e o "Não
+    pausar" não vale para isso; devolver uma conversa antes das 12 horas fica para um "Devolver à assistente" por
+    conversa no painel (fluxo primeiro);
+  - **nunca começa nem retoma conversa:** a retomada automática sai para todas as clínicas (o `followup_horas` fica sem
+    efeito); a assistente só responde mensagem nova do paciente;
+  - **assunto que não é da clínica:** a IA devolve `[SEM_RESPOSTA]` (assunto pessoal, banco, fornecedor, propaganda,
+    robô) e nada sai; nunca oferece consulta a quem não pediu;
+  - **foto, PDF, áudio sem fala e arquivo que ela não lê:** sem texto junto, sai só "Recebi, vou deixar para a equipe
+    ver.", uma vez por conversa em 24 horas, e abre o "Precisa de você" em Hoje (`rx_arquivo_para_equipe`); com texto
+    junto, ou com um texto da pessoa sem resposta nos 10 minutos antes, a IA responde ao texto, sem pedir que a pessoa
+    escreva o arquivo; a foto logo antes do texto também abre o chamado; o chamado já aberto na conversa fica como está,
+    sem outro aviso. O plano Gestão com a leitura ligada lê a foto e o PDF como antes.
+- **Riscos aceitos:** depois de uma reconexão, a Evolution reentrega também as mensagens antigas do aparelho da clínica,
+  e a conversa pode ficar 12 horas calada (o erro para o lado seguro); sem o carimbo de hora na Evolution
+  (`DATABASE_SAVE_DATA_NEW_MESSAGE`), a defesa contra o histórico é só a rajada; a mensagem de quando o WhatsApp estava
+  fora fica sem resposta. As retomadas que já esperavam no n8n na publicação são paradas à mão.
+- **Por quê:** a assistente falou com pacientes reais sobre mensagens velhas, repetiu respostas e entrou numa conversa
+  pessoal da Dra.; cada trava fecha uma das causas, e o dedupe no banco vale mesmo com execuções em paralelo.
+- **Descartado:** confiar só na hora do Chatwoot (na reentrega, ela é a hora da importação); ligar o
+  `chatwootImportMessages` (traria o histórico para o Chatwoot como antigo, mas a Evolution ainda reentrega pelo
+  `messages.upsert`).
+- **Substitui:** a pausa de 2 horas e o "Não pausar" do silêncio humano (o `pausa_humano_horas` no "Verificar silêncio humano" do 10) e a retomada automática da DEC-123
+  (a reserva dela segue no 10, sem uso).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** o P1 do Jean de 05/12/2026, pelos prints e por um áudio da Dra. Regina.
+- **Mapa:** [`atendimento.md`](mapa/atendimento.md), [`banco.md`](mapa/banco.md), [`funcionalidades.md`](mapa/funcionalidades.md).
+
