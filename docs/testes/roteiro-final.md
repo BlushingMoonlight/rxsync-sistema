@@ -157,15 +157,15 @@ Cada comando termina com `;`. Para sair, `\q`. Onde o roteiro diz "Terminal:", r
 
 A importação de pacientes por planilha (item 211) está no ar desde o rxsync#38. É a primeira tela que recebe dados de pacientes em lote: um erro aqui cria dezenas de cadastros errados de uma vez. A #76 (texto errado no aviso da Observação) foi resolvida no rxsync#59; o passo 2 já mostra o texto certo.
 
-**Onde:** painel (`rxsync.com.br/painel/`): **Pacientes › Mais › Organizar: duplicados e importação › Importar pacientes** e **Pacientes › Mais › Organizar: duplicados e importação › Importações** (não confundir com **Agenda › Ajustes da agenda › Integração e planilhas › Importações da agenda**, da DEC-093). Servidor: workflow 24 → `rx_paciente_painel` → `rx_paciente_importar` e `rx_importacao_desfazer` (`sql/026`); tabela `importacoes_pacientes`. Mapa: [painel.md · Pacientes](https://github.com/BlushingMoonlight/rxsync-sistema/blob/main/docs/mapa/painel.md#pacientes) e [jornada 7](https://github.com/BlushingMoonlight/rxsync-sistema/blob/main/docs/mapa/jornadas.md#7-pacientes-cadastro-e-importação).
+**Onde:** painel (`rxsync.com.br/painel/`): **Pacientes › Organizar › Importar pacientes** e **Pacientes › Organizar › Importações** (não confundir com **Agenda › Ajustes da agenda › Integração e planilhas › Importações da agenda**, da DEC-093). Servidor: workflow 24 → `rx_paciente_painel` → `rx_paciente_importar` e `rx_importacao_desfazer` (`sql/026`); tabela `importacoes_pacientes`. Mapa: [painel.md · Pacientes](https://github.com/BlushingMoonlight/rxsync-sistema/blob/main/docs/mapa/painel.md#pacientes) e [jornada 7](https://github.com/BlushingMoonlight/rxsync-sistema/blob/main/docs/mapa/jornadas.md#7-pacientes-cadastro-e-importação).
 
 - [ ] **1. Planilha de teste:** no Numbers, uma planilha com 3 pacientes de teste e as colunas Nome, Telefone, Data de nascimento, Observação e CPF. Exportar como CSV (⋯ › Exportar › CSV).
-- [ ] **2. Importar:** entrar no painel de uma clínica **Gestão** (de preferência a RX-TESTE-INTERNA) com o e-mail e a senha (DEC-097); se a clínica de teste ainda não tem senha, usar o botão **Criar senha**. Depois, **Pacientes › Mais › Organizar: duplicados e importação › Importar pacientes** e escolher o arquivo.
+- [ ] **2. Importar:** entrar no painel de uma clínica **Gestão** (de preferência a RX-TESTE-INTERNA) com o e-mail e a senha (DEC-097); se a clínica de teste ainda não tem senha, usar o botão **Criar senha**. Depois, **Pacientes › Organizar › Importar pacientes** e escolher o arquivo.
   - Na etapa Colunas, **Observação começa em "Não importar"**, e CPF e Observação aparecem em "Ficam só no aparelho".
   - Escolher a coluna Observação: aparece o aviso amarelo.
   - Ver a prévia (com a contagem de observações), marcar a caixa e importar.
 - [ ] **3. Conferir o resultado:** "Ver pacientes importados" mostra os 3 com "Importado da planilha", e a ficha diz "Ainda não conversou no WhatsApp…".
-- [ ] **4. Desfazer:** em **Pacientes › Mais › Organizar: duplicados e importação › Importações**, tocar em **Desfazer**; os 3 somem da lista.
+- [ ] **4. Desfazer:** em **Pacientes › Organizar › Importações**, tocar em **Desfazer**; os 3 somem da lista.
 - [ ] **5. No terminal:** `SELECT * FROM importacoes_pacientes ORDER BY id DESC LIMIT 5;`. A importação aparece com `desfeita_em` preenchido.
 
 **Pronta quando:** os 5 passos passaram no iPad, e o resultado foi anotado aqui (o que deu certo e o que estranhou). Se algo der errado: `rxsync` (tela) ou `rxsync-sistema` (servidor).
@@ -258,9 +258,9 @@ O código do Projeto 1 fechou em 11/10/2026 sem o teste final (DEC-049). As Part
   FROM cadastro WHERE cliente_id = 'RX-TESTE-INTERNA';
   ```
   ✅ `plano` = Gestao e `ativo` = SIM.
-- [ ] **0.2 Enterprise, receptor de teste e pausa de 5 minutos:**
+- [ ] **0.2 Enterprise e receptor de teste:**
   ```sql
-  UPDATE cadastro SET plano = 'Enterprise', pausa_humano_horas = '5m' WHERE cliente_id = 'RX-TESTE-INTERNA';
+  UPDATE cadastro SET plano = 'Enterprise' WHERE cliente_id = 'RX-TESTE-INTERNA';
   SELECT rx_aviso_destino_definir('RX-TESTE-INTERNA', 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/avisos-teste');
   ```
   ✅ "UPDATE 1" e um texto `whsec_...`. Não precisa guardar.
@@ -275,7 +275,7 @@ O código do Projeto 1 fechou em 11/10/2026 sem o teste final (DEC-049). As Part
   2. Rode de novo, igual. ✅ Volta o mesmo `envio_id`, com `"repetido": true`.
   3. Espere de 1 a 4 minutos. ✅ Chega exatamente o texto, sem rodapé.
   4. Mande `acao` = `mensagem_consultar`, `dados` = { `chave`: `parteA-1` }. ✅ `"status": "enviada"`, com `enviado_em`.
-  5. Responda "ok" no WhatsApp. ✅ A assistente **não** responde (pausa de 5 minutos).
+  5. Responda "ok" no WhatsApp. ✅ A assistente **não** responde: depois de uma mensagem da clínica, ela fica calada naquela conversa por 12 horas (DEC-272).
 - [ ] **2. Avisos de eventos.** No painel, em Agenda: marque uma consulta para "Teste Aviso", telefone `11900000000`, num dia útil; depois mude o horário; depois cancele. Espere 2 minutos e rode:
   ```sql
   SELECT evento, origem, status, tentativas, ultimo_status, ultimo_erro, criado_em FROM avisos_saida WHERE cliente_id = 'RX-TESTE-INTERNA' ORDER BY id DESC LIMIT 10;
@@ -289,7 +289,7 @@ O código do Projeto 1 fechou em 11/10/2026 sem o teste final (DEC-049). As Part
   ```
   Se a lista vier vazia, crie no painel a pergunta "Qual o motivo da consulta?" (geral, obrigatória).
 
-  Depois dos 5 minutos da pausa:
+  Daqui em diante, use **outro celular** (o do passo 1 fica com a assistente calada por 12 horas, DEC-272):
   1. Mande "Oi, quero marcar uma consulta". ✅ Ela chama você pelo nome, não pede o telefone e faz as perguntas antes de confirmar.
   2. Marque um horário num dia útil.
   3. Peça "quero marcar também para a minha mãe". ✅ Ela pergunta qual telefone usar. Responda "deixa para depois".
@@ -303,7 +303,7 @@ O código do Projeto 1 fechou em 11/10/2026 sem o teste final (DEC-049). As Part
   ✅ Seu telefone, seu código P-, resumo preenchido, `respostas` ≥ 1, e `agendou · ia` no `avisos_saida`.
 - [ ] **4. Botões das funções (Assistente › O que ela faz):**
   1. Desligue **Resumo do paciente** e peça outra consulta. ✅ O `briefing` fica vazio.
-  2. Desligue **Fila de espera** (o nome do botão em O que ela faz) e peça a lista de espera. ✅ Ela diz que não tem lista de espera.
+  2. Desligue **Lista de espera** (o nome do botão em O que ela faz) e peça a lista de espera. ✅ Ela diz que não tem lista de espera.
   3. Desligue **Agendamento pela assistente** e peça para marcar. ✅ Ela orienta a falar com a clínica, com resposta natural, sem citar erro nem "desligado".
   4. Religue os três.
   5. Peça para **remarcar** a consulta. ✅ É a mesma consulta que muda de horário (DEC-104), e aparece `remarcou · ia` no `avisos_saida`.

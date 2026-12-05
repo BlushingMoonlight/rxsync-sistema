@@ -161,7 +161,9 @@ flowchart LR
 - **iPad em pé (trilho, 768 a 1023 px):** Hoje, Clientes, Leads, Avisos, Financeiro e Mais.
 - **Celular (barra de baixo, até 767 px):** Hoje, Clientes, Leads, Avisos e Mais.
 - **Mais:** no celular, primeiro Operação (Financeiro); depois Análise, Sistema e Conta
-  (Aparência e Sair). As listas ficam em `central/fonte/03_casca.js` (`SECOES`, `TRILHO` e `BARRA`).
+  (a linha "Aparência" com "Clara" e "Escura", um toque, e Sair; DEC-274). Toda seção aberta pelo Mais no celular tem
+  "‹ Voltar" para o Mais (DEC-274). O botão Avisos mostra o número de avisos não lidos (o `avisos_nao_lidos` do `inicio`,
+  `sql/131`), e o "Mais" a soma dos números das seções que ficaram nele (DEC-275). As listas ficam em `central/fonte/03_casca.js` (`SECOES`, `TRILHO` e `BARRA`).
 - **A seção da prospecção e o grupo Vendas saíram** em 01/12/2026 (DEC-224).
 - **Leads (`sql/124`, DEC-264, DEC-267):** um lead por pessoa (o pedido de demonstração, o teste ao vivo, o cadastro
   parado antes do aceite e, desde o `sql/125`, o pedido do chat da Maria, juntados pelo telefone ou pelo e-mail). O
@@ -563,3 +565,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-268](../decisoes.md#dec-268) · O pedido do chat com o mesmo `h-CHAT-NNN` no endereço e nas marcas do "Já respondi" e do "Encerrar o lead" (`sql/126`)
 - [DEC-269](../decisoes.md#dec-269) · O aviso do teto geral do chat em Alertas, um por hora (tipo `chat_teto`, pelo 02)
 - [DEC-271](../decisoes.md#dec-271) · O ajuste fino da Central e do painel: os 29 achados aprovados; o AF-1 e o AF-27 só com a troca do Asaas
+- [DEC-272](../decisoes.md#dec-272) · A retomada da conversa parada saiu: a ficha não edita mais o `followup_horas` e o assistente da Central (06) não cita mais "Retomar conversa parada" (`sql/129`)
+- [DEC-273](../decisoes.md#dec-273) · O assistente da Central (06) com os nomes novos do painel: Pacientes › Organizar, "Lista de espera", "Não atender em feriados" (`sql/130`)
+- [DEC-274](../decisoes.md#dec-274) · O ajuste fino da Central: os rótulos dos campos da ficha lidos do catálogo do painel, "O que ela faz", "Clínicas de teste", o menu Ações reordenado, o "‹ Voltar" para o Mais, a aparência no Mais, "Receita do mês" e "ir ao ar", sem números repetidos
+- [DEC-275](../decisoes.md#dec-275) · O número de avisos não lidos no botão Avisos (barra, trilho e menu), pelo `avisos_nao_lidos` do `inicio` (`sql/131`), e no "Mais" a soma das seções que ficaram nele

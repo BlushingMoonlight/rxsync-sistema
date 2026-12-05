@@ -21,6 +21,7 @@
   "Agenda › Ajustes da agenda › Regras da agenda",
   "Agenda › Documentos",
   "Agenda › Documentos › Nova consulta",
+  "Agenda › Filtro: Não pagas (2)",
   "Agenda › Lista de espera",
   "Agenda › Lista de espera › Nova consulta",
   "Agenda › Mais",
@@ -78,15 +79,13 @@
   "Hoje › Últimos 30 dias › Ver resultados",
   "Hoje › Ver resultados",
   "Pacientes",
-  "Pacientes › Mais",
-  "Pacientes › Mais › Organizar: duplicados e importação",
-  "Pacientes › Mais › Organizar: duplicados e importação › Importações",
-  "Pacientes › Mais › Organizar: duplicados e importação › Importar pacientes",
-  "Pacientes › Mais › Organizar: duplicados e importação › Possíveis duplicados",
   "Pacientes › Maria Souza",
   "Pacientes › Maria Souza › Editar",
-  "Pacientes › Maria Souza › Não quer receber avisos",
-  "Pacientes › Novo paciente"
+  "Pacientes › Novo paciente",
+  "Pacientes › Organizar",
+  "Pacientes › Organizar › Importações",
+  "Pacientes › Organizar › Importar pacientes",
+  "Pacientes › Organizar › Possíveis duplicados"
  ],
  "central": [
   "Agregados de pacientes",
@@ -107,7 +106,7 @@
   "Leads",
   "Mais",
   "Mais › Agregados de pacientes",
-  "Mais › Aparência",
+  "Mais › Ajustes da Central",
   "Mais › API (Enterprise)",
   "Mais › API (Enterprise) › Limites",
   "Mais › API (Enterprise) › Revogar",
@@ -134,7 +133,7 @@
     "Assistente",
     "Assistente de gestão",
     "Buscar",
-    "Cancelados (0)",
+    "Canceladas (0)",
     "Consultas",
     "Conta",
     "Dia",
@@ -150,11 +149,11 @@
     "Não paga",
     "Não pagas (2)",
     "Nova consulta",
-    "Novos (0)",
+    "Novas (0)",
     "Pacientes",
     "Paga",
-    "Passados (0)",
-    "Próximos (2)",
+    "Passadas (0)",
+    "Próximas (2)",
     "Semana"
    ],
    "Agenda › Ajustes da agenda": [
@@ -223,7 +222,7 @@
     "Buscar",
     "Conta",
     "Hoje",
-    "Importar a agenda",
+    "Importar a agenda de outro sistema",
     "Integração e planilhas",
     "Pacientes"
    ],
@@ -359,6 +358,14 @@
     "Fechar",
     "Salvar"
    ],
+   "Agenda › Filtro: Não pagas (2)": [
+    "Canceladas (0)",
+    "Fechar",
+    "Não pagas (2)",
+    "Novas (0)",
+    "Passadas (0)",
+    "Próximas (2)"
+   ],
    "Agenda › Lista de espera": [
     "Agenda",
     "Ajustes da agenda",
@@ -382,8 +389,7 @@
    "Agenda › Mais": [
     "Bloquear horário",
     "Exportar para Google Agenda, Outlook ou iPhone",
-    "Fechar",
-    "Ver as canceladas"
+    "Fechar"
    ],
    "Agenda › Mais › Bloquear horário": [
     "Bloquear",
@@ -578,7 +584,6 @@
     "Conta",
     "Convidar quem sumiu",
     "Enviar link de agendamento",
-    "Fila de espera",
     "Hoje",
     "Informações extras",
     "Integração com o Reservio",
@@ -586,6 +591,7 @@
     "Leitura de fotos e PDFs",
     "Lembretes de consulta",
     "Limites",
+    "Lista de espera",
     "Mandar o link de pagamento",
     "Mensagens automáticas",
     "Não atender em feriados",
@@ -616,7 +622,6 @@
     "Conta",
     "Convidar quem sumiu",
     "Enviar link de agendamento",
-    "Fila de espera",
     "Hoje",
     "Informações extras",
     "Integração com o Reservio",
@@ -624,6 +629,7 @@
     "Leitura de fotos e PDFs",
     "Lembretes de consulta",
     "Limites",
+    "Lista de espera",
     "Mandar o link de pagamento",
     "Mensagens automáticas",
     "Não atender em feriados",
@@ -642,6 +648,9 @@
     "Valores, convênios e regras"
    ],
    "Assistente › O que ela pode fazer › Urgência e equipe": [
+    "12 horas (padrão)",
+    "24 horas",
+    "48 horas",
     "Agenda",
     "Assistente",
     "Assistente de gestão",
@@ -784,6 +793,9 @@
     "Valores, convênios e regras"
    ],
    "Assistente › Urgência e equipe": [
+    "12 horas (padrão)",
+    "24 horas",
+    "48 horas",
     "Agenda",
     "Assistente",
     "Assistente de gestão",
@@ -900,7 +912,7 @@
     "Hoje › Ver resultados",
     "O que mudou no painel",
     "Pacientes",
-    "Pacientes › ⋯ › Organizar",
+    "Pacientes › Organizar",
     "Plano e pagamento",
     "Política de Privacidade",
     "Rever o tour",
@@ -1181,7 +1193,7 @@
     "Hoje › Ver resultados",
     "O que mudou no painel",
     "Pacientes",
-    "Pacientes › ⋯ › Organizar",
+    "Pacientes › Organizar",
     "Plano e pagamento",
     "Política de Privacidade",
     "Rever o tour",
@@ -1380,7 +1392,7 @@
     "Assistente",
     "Assistente de gestão",
     "Buscar",
-    "Cancelados (0)",
+    "Canceladas (0)",
     "Consultas",
     "Conta",
     "Dia",
@@ -1396,11 +1408,11 @@
     "Não paga",
     "Não pagas (2)",
     "Nova consulta",
-    "Novos (0)",
+    "Novas (0)",
     "Pacientes",
     "Paga",
-    "Passados (0)",
-    "Próximos (2)",
+    "Passadas (0)",
+    "Próximas (2)",
     "Semana"
    ],
    "Hoje › Últimos 30 dias › Ver resultados": [
@@ -1436,55 +1448,8 @@
     "Buscar",
     "Conta",
     "Hoje",
-    "Mais",
     "Maria Souza",
     "Novo paciente",
-    "Pacientes"
-   ],
-   "Pacientes › Mais": [
-    "Fechar",
-    "Organizar: duplicados e importação"
-   ],
-   "Pacientes › Mais › Organizar: duplicados e importação": [
-    "Agenda",
-    "Assistente",
-    "Assistente de gestão",
-    "Buscar",
-    "Conta",
-    "Hoje",
-    "Importações",
-    "Importar pacientes",
-    "Pacientes",
-    "Possíveis duplicados"
-   ],
-   "Pacientes › Mais › Organizar: duplicados e importação › Importações": [
-    "Agenda",
-    "Assistente",
-    "Assistente de gestão",
-    "Buscar",
-    "Conta",
-    "Hoje",
-    "Importar pacientes",
-    "Organizar",
-    "Pacientes"
-   ],
-   "Pacientes › Mais › Organizar: duplicados e importação › Importar pacientes": [
-    "Agenda",
-    "Assistente",
-    "Assistente de gestão",
-    "Buscar",
-    "Conta",
-    "Hoje",
-    "Organizar",
-    "Pacientes"
-   ],
-   "Pacientes › Mais › Organizar: duplicados e importação › Possíveis duplicados": [
-    "Agenda",
-    "Assistente",
-    "Assistente de gestão",
-    "Buscar",
-    "Conta",
-    "Hoje",
     "Organizar",
     "Pacientes"
    ],
@@ -1498,7 +1463,7 @@
     "Excluir paciente",
     "Hoje",
     "Juntar com outro",
-    "Não quer receber avisos",
+    "Marcar como não contatar",
     "Pacientes",
     "WhatsApp"
    ],
@@ -1507,14 +1472,53 @@
     "Fechar",
     "Salvar"
    ],
-   "Pacientes › Maria Souza › Não quer receber avisos": [
-    "Cancelar",
-    "Marcar"
-   ],
    "Pacientes › Novo paciente": [
     "Cadastrar paciente",
     "Cancelar",
     "Fechar"
+   ],
+   "Pacientes › Organizar": [
+    "Agenda",
+    "Assistente",
+    "Assistente de gestão",
+    "Buscar",
+    "Conta",
+    "Hoje",
+    "Importações",
+    "Importar pacientes",
+    "Pacientes",
+    "Possíveis duplicados"
+   ],
+   "Pacientes › Organizar › Importações": [
+    "Agenda",
+    "Assistente",
+    "Assistente de gestão",
+    "Buscar",
+    "Conta",
+    "Hoje",
+    "Importar pacientes",
+    "Organizar",
+    "Pacientes"
+   ],
+   "Pacientes › Organizar › Importar pacientes": [
+    "Agenda",
+    "Assistente",
+    "Assistente de gestão",
+    "Buscar",
+    "Conta",
+    "Hoje",
+    "Organizar",
+    "Pacientes"
+   ],
+   "Pacientes › Organizar › Possíveis duplicados": [
+    "Agenda",
+    "Assistente",
+    "Assistente de gestão",
+    "Buscar",
+    "Conta",
+    "Hoje",
+    "Organizar",
+    "Pacientes"
    ]
   },
   "central": {
@@ -1541,14 +1545,12 @@
    "Ajustes da Central": [
     "Agregados de pacientes",
     "Ajustes da Central",
-    "Aparelhos e registro",
     "API (Enterprise)",
     "Assistente",
     "Assistente (IA da Central)",
     "Atualizar",
     "Avisos",
     "Avisos de eventos",
-    "Botões dos recursos",
     "Buscar clínica, código ou tela⌘K",
     "Chaves da API",
     "Clara",
@@ -1572,10 +1574,11 @@
     "Limites e franquia",
     "Links da clínica",
     "Métricas",
+    "O que ela faz",
     "Plano",
     "Preço especial",
     "Recolher o menu",
-    "Reenviar onboarding",
+    "Reenviar o onboarding",
     "Registro",
     "Sair",
     "Saúde do sistema",
@@ -1670,9 +1673,9 @@
     "Clínica interna",
     "Clínica Sorriso Odontologia Integrada",
     "Clínica Vida",
+    "Clínicas de teste1",
     "Congeladas1",
     "Crescimento",
-    "De teste1",
     "Derma Sul",
     "Em teste1",
     "Financeiro",
@@ -1708,10 +1711,10 @@
     "Clientes",
     "Clínica interna",
     "Clínica Sorriso Odontologia Integrada",
+    "Clínicas de teste1",
     "Cobrança",
     "Congeladas1",
     "Crescimento",
-    "De teste1",
     "Em teste1",
     "Fechar",
     "Financeiro",
@@ -1852,15 +1855,16 @@
    "Mais": [
     "Agregados de pacientes",
     "Ajustes da Central",
-    "Aparência",
     "API (Enterprise)",
     "Assistente",
     "Atualizar",
     "Avisos",
     "Buscar clínica ou tela",
     "Buscar clínica, código ou tela⌘K",
+    "Clara",
     "Clientes",
     "Crescimento",
+    "Escura",
     "Financeiro",
     "Hoje",
     "Leads",
@@ -1882,18 +1886,17 @@
     "Hoje",
     "Leads",
     "Mais",
-    "Sair"
+    "Sair",
+    "Voltar"
    ],
-   "Mais › Aparência": [
+   "Mais › Ajustes da Central": [
     "Agregados de pacientes",
-    "Aparelhos e registro",
     "API (Enterprise)",
     "Assistente",
     "Assistente (IA da Central)",
     "Atualizar",
     "Avisos",
     "Avisos de eventos",
-    "Botões dos recursos",
     "Buscar clínica ou tela",
     "Buscar clínica, código ou tela⌘K",
     "Chaves da API",
@@ -1918,16 +1921,18 @@
     "Links da clínica",
     "Mais",
     "Métricas",
+    "O que ela faz",
     "Plano",
     "Preço especial",
-    "Reenviar onboarding",
+    "Reenviar o onboarding",
     "Registro",
     "Sair",
     "Saúde do sistema",
     "Segurança (aparelhos)",
     "Situação (suspender, pausar, cancelar)",
     "tela_leads",
-    "Uso e limites"
+    "Uso e limites",
+    "Voltar"
    ],
    "Mais › API (Enterprise)": [
     "Assistente",
@@ -1943,7 +1948,8 @@
     "Limites",
     "Mais",
     "Revogar",
-    "Sair"
+    "Sair",
+    "Voltar"
    ],
    "Mais › API (Enterprise) › Limites": [
     "Cancelar",
@@ -1969,7 +1975,8 @@
     "Leads",
     "Mais",
     "Sair",
-    "Ver os leads"
+    "Ver os leads",
+    "Voltar"
    ],
    "Mais › Financeiro": [
     "Assistente",
@@ -1983,7 +1990,8 @@
     "Hoje",
     "Leads",
     "Mais",
-    "Odonto Mais"
+    "Odonto Mais",
+    "Voltar"
    ],
    "Mais › Métricas": [
     "Assistente",
@@ -1997,7 +2005,8 @@
     "Leads",
     "Mais",
     "Mudar o preço",
-    "Sair"
+    "Sair",
+    "Voltar"
    ],
    "Mais › Métricas › Mudar o preço": [
     "Cancelar",
@@ -2020,7 +2029,8 @@
     "Mandar alerta de teste",
     "Registro",
     "Sair",
-    "Sair de todos os aparelhos"
+    "Sair de todos os aparelhos",
+    "Voltar"
    ],
    "Mais › Segurança › Registro": [
     "Aparelhos",
@@ -2037,7 +2047,8 @@
     "Mais",
     "Registro",
     "Sair",
-    "Segurança"
+    "Segurança",
+    "Voltar"
    ],
    "Mais › Uso e limites": [
     "Assistente",
@@ -2052,7 +2063,8 @@
     "Hoje",
     "Leads",
     "Mais",
-    "Sair"
+    "Sair",
+    "Voltar"
    ],
    "Métricas": [
     "Agregados de pacientes",
@@ -2251,10 +2263,10 @@
    "Hoje",
    "Hoje › Ver resultados",
    "Pacientes",
-   "Pacientes › Mais › Organizar: duplicados e importação",
-   "Pacientes › Mais › Organizar: duplicados e importação › Importações",
-   "Pacientes › Mais › Organizar: duplicados e importação › Importar pacientes",
-   "Pacientes › Mais › Organizar: duplicados e importação › Possíveis duplicados"
+   "Pacientes › Organizar",
+   "Pacientes › Organizar › Importações",
+   "Pacientes › Organizar › Importar pacientes",
+   "Pacientes › Organizar › Possíveis duplicados"
   ],
   "central": [
    "Agregados de pacientes",
@@ -2443,44 +2455,8 @@
    "lugar": "Assistente › Urgência e equipe",
    "opcoes": [
     [
-     "5m",
-     "5 minutos"
-    ],
-    [
-     "10m",
-     "10 minutos"
-    ],
-    [
-     "15m",
-     "15 minutos"
-    ],
-    [
-     "30m",
-     "30 minutos"
-    ],
-    [
-     "45m",
-     "45 minutos"
-    ],
-    [
-     "1",
-     "1 hora"
-    ],
-    [
      "",
-     "2 horas (padrão)"
-    ],
-    [
-     "4",
-     "4 horas"
-    ],
-    [
-     "8",
-     "8 horas"
-    ],
-    [
-     "12",
-     "12 horas"
+     "12 horas (padrão)"
     ],
     [
      "24",
@@ -2489,10 +2465,6 @@
     [
      "48",
      "48 horas"
-    ],
-    [
-     "nao",
-     "Não pausar"
     ]
    ]
   },
@@ -2530,46 +2502,6 @@
    "padrao": [
     "24",
     "2"
-   ]
-  },
-  {
-   "chave": "followup_horas",
-   "nome": "Retomar conversa parada",
-   "tipo": "select",
-   "lugar": "Assistente › Mensagens automáticas",
-   "opcoes": [
-    [
-     "",
-     "3 horas (padrão)"
-    ],
-    [
-     "1",
-     "1 hora"
-    ],
-    [
-     "2",
-     "2 horas"
-    ],
-    [
-     "4",
-     "4 horas"
-    ],
-    [
-     "6",
-     "6 horas"
-    ],
-    [
-     "12",
-     "12 horas"
-    ],
-    [
-     "24",
-     "24 horas"
-    ],
-    [
-     "nao",
-     "Não retomar"
-    ]
    ]
   },
   {
@@ -2974,14 +2906,14 @@
   },
   {
    "chave": "func_fila",
-   "nome": "Fila de espera",
+   "nome": "Lista de espera",
    "tipo": "switch",
    "lugar": "Assistente › O que ela faz",
    "recurso": "fila"
   },
   {
    "chave": "func_feriados",
-   "nome": "Bloquear feriados",
+   "nome": "Não atender em feriados",
    "tipo": "switch",
    "lugar": "Agenda › Ajustes da agenda › Feriados"
   },

@@ -6,8 +6,8 @@
 // (e-mails e respostas do servidor). Este arquivo é igual nos dois repositórios.
 // Como confere: a partir de cada "›", volta até o nome da área e anda pela lista, um pedaço por vez; em cada pedaço, vale
 // o nome mais comprido entre os que existem ali (o texto pode seguir com ponto, vírgula ou outras palavras). O botão ⋯
-// pode ser escrito "⋯", "⋯ Mais" ou "Mais"; um item do ⋯ pode ser escrito só até os dois-pontos ("Organizar" vale por
-// "Organizar: duplicados e importação"); um pedaço entre parênteses vale por qualquer nome daquele lugar ("Clientes ›
+// pode ser escrito "⋯", "⋯ Mais" ou "Mais"; um item do ⋯ pode ser escrito só até os dois-pontos (um item "Nome: detalhe"
+// vale escrito "Nome"); um pedaço entre parênteses vale por qualquer nome daquele lugar ("Clientes ›
 // (a clínica) › …"); um pedaço entre aspas no fim é o nome de um botão daquela tela ("Segurança › "Sair de todos os
 // aparelhos""). Com os botões gravados (a lista "botoes" do caminhos_validos.json), esse nome é conferido: tem de ser um
 // botão, um link, uma aba ou uma chave daquela tela (maiúsculas, o ponto final e as reticências não contam).

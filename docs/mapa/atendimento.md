@@ -60,7 +60,7 @@ flowchart TB
 | 10 | `pacientes` | `rx_marcar_conversou`: todo paciente desse telefone ganha `conversou_em` (vale mesmo se a IA ficar quieta depois). |
 | 10 | `uso_mensagens` | Soma do mês contra `franquia_mensagens` (vazio = 5.000). A IA só para se `limitar_franquia = 'SIM'`; passa de 80% e de 100% avisa a RXSync (Alertas). |
 | 10 | `avisos_saida` | Mensagem de número em `numeros_sem_ia` ou do `whatsapp_alerta`: a IA não responde e registra `mensagem_equipe` (só clínica com destino de avisos ligado). |
-| 10 | Chatwoot | "Silêncio humano" (DEC-272): se a equipe respondeu (pelo celular da clínica ou pelo Chatwoot) há menos de 12 horas, a IA fica quieta naquela conversa. O `pausa_humano_horas` do painel só aumenta a pausa (mais de 12 horas); o "Não pausar" não vale mais para isso. Ainda não há como devolver uma conversa à assistente antes das 12 horas (ponto 10 abaixo). |
+| 10 | Chatwoot | "Silêncio humano" (DEC-272): se a equipe respondeu (pelo celular da clínica ou pelo Chatwoot) há menos de 12 horas, a IA fica quieta naquela conversa. O `pausa_humano_horas` do painel só aumenta a pausa (mais de 12 horas); o "Não pausar" não vale mais para isso. Ainda não há como devolver uma conversa à assistente antes das 12 horas (ponto 9 abaixo). No painel, a pausa é de 12 (padrão), 24 ou 48 horas. Quando é a própria assistente que chama a equipe (pedido de pessoa ou urgência), ela fica calada pelo tempo da pausa escolhida, e no padrão (vazio) são 2 horas, como antes. |
 | 10 "Arquivo para a equipe" | `estado_workflows` (`10_arquivo`), `atendimento_chamados`, `/notificar` | **Foto, PDF, áudio sem fala e arquivo que ela não lê** (DEC-272, `sql/128`): sem texto junto, a primeira vez da conversa em 24 horas sai só "Recebi, vou deixar para a equipe ver.", abre o "Precisa de você" em Hoje (`rx_arquivo_para_equipe` → `rx_chamado_registrar`) e avisa a clínica; os seguintes, nada. Com texto junto, ou com um texto da pessoa sem resposta nos 10 minutos antes (o texto e a foto logo depois: só a última mensagem responde), a IA responde ao texto, sem o "Recebi" fixo e sem pedir que a pessoa escreva o arquivo. A foto que chegou logo antes do texto também abre o chamado. O ambiente de teste não abre chamado, e o chamado já aberto na conversa (uma urgência, por exemplo) fica como está, sem outro aviso. O plano Gestão com a leitura ligada lê a foto e o PDF como antes. |
 | 10 | OpenAI | O agente recebe: cadastro, nicho, FAQ (só a da clínica, filtrada no banco pelo "Buscar FAQ": marcador `onb-<cliente>-` e caixas dela; #83), histórico (10 últimas), pacientes do telefone, médicos e tipos, e decide usar as ferramentas abaixo. |
 | 10 | Chatwoot | Antes de enviar, confere de novo se ainda é a última mensagem e se a IA não devolveu `[SEM_RESPOSTA]` (a mensagem não é para a clínica: assunto pessoal, banco, fornecedor, propaganda; DEC-272); envia e soma o uso. **A retomada está desligada para todas as clínicas** (DEC-272: a assistente nunca começa conversa nem retoma assunto sozinha; o "Follow-up ligado?" segue sempre pela saída do "não", e o `followup_horas` não vale). O que vale quando ela voltar: se `followup_horas` não for "não", agenda uma retomada (1 a 24 h, das 9h às 20h, só se a pessoa não marcou nada nem pediu para parar, com a mesma regra do "parar" do 11 e do 14). Antes de redigir, a retomada reserva a conversa e a última mensagem da IA (`rx_retomada_reservar`, `estado_workflows` `10_retomada`): várias retomadas da mesma conversa acordando juntas às 9:05 viram uma só; antes de enviar, confere de novo que ninguém escreveu (DEC-123). |
@@ -245,16 +245,14 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
    da importação; o "Verificar silêncio humano" conta isso como a clínica respondendo agora. O erro é para o lado seguro
    (calar), e a clínica vê a conversa no Chatwoot.
 7. **[risco aceito, DEC-272]** **O carimbo de hora depende da Evolution guardar as mensagens**
-   (`DATABASE_SAVE_DATA_NEW_MESSAGE=true`). Sem o carimbo, a defesa contra o histórico é só a rajada (4 conversas ou mais
+   (`DATABASE_SAVE_DATA_NEW_MESSAGE=true`, conferido `true` pelo Jean em 05/12/2026). Sem o carimbo, a defesa contra o histórico é só a rajada (4 conversas ou mais
    em 3 minutos): uma reconexão que despeja 1 a 3 conversas é respondida, e numa caixa muito movimentada uma mensagem
    nova sem carimbo pode ficar sem resposta. A mensagem de quando o WhatsApp estava fora (mais de 10 minutos) fica sem
    resposta e sem chamado.
 8. **[anotação]** **As retomadas que já esperavam no n8n na hora da publicação** continuam com a cópia antiga do workflow
-   e ainda podem sair (até 24 horas). Por isso, logo depois da publicação do DEC-272, as execuções do 10 em espera são
-   paradas no n8n.
-9. **[pendência]** **O painel ainda mostra a pausa curta, o "Não pausar" e o "Retomar conversa parada"**, que deixaram de
-   valer (DEC-272): os textos e as opções saem num PR do `rxsync`, com o `painel-novo.md` aqui.
-10. **[pendência]** **Devolver uma conversa à assistente antes das 12 horas**: o painel só tem o "Retomar a assistente"
+   e ainda podem sair (até 24 horas). Depois da publicação da DEC-272 (05/12/2026), não havia nenhuma execução do 10 em
+   espera (conferido pelo conector só de leitura e pelo Jean).
+9. **[pendência]** **Devolver uma conversa à assistente antes das 12 horas**: o painel só tem o "Retomar a assistente"
    geral; falta um "Devolver à assistente" por conversa (fluxo primeiro).
 
 **Auditoria "pente fino" de 19/10/2026** (cruzamentos de 20 e 21/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118):
