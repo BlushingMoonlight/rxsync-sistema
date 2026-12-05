@@ -841,11 +841,11 @@ for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}
       if (ultimas.has(m[1]) && ultimas.get(m[1]).tipos === tiposDe(m[2], false)) ultimas.delete(m[1]);
   }
   for (const [nome, u] of ultimas) if (u.corpo.includes('›')) avisar(`sql/${u.x} (${nome}, a versão em vigor)`, u.corpo.split('\n').filter(l => !/^\s*--/.test(l)).join('\n'));
-  // Revisão completa (#219, DEC-208): os documentos atuais (o mapa, o registro da LGPD, o README e o CLAUDE.md) também
+  // Revisão completa (#219, DEC-208): os documentos atuais (o mapa, o registro da LGPD, o roteiro de testes do Jean, o README e o CLAUDE.md) também
   // são conferidos. Os históricos (decisões, plano do front, planos e pentes finos) guardam os caminhos da época: cada
   // um leva a marca "caminhos-antigos: começo" no alto e fica de fora.
   const md = pasta => (fs.existsSync(pasta) ? fs.readdirSync(pasta, { recursive: true }).map(String).filter(x => x.endsWith('.md')).map(x => path.join(pasta, x)) : []);
-  for (const f of [...md('docs/mapa'), ...md('docs/lgpd'), 'README.md', 'CLAUDE.md'].filter(f => fs.existsSync(f))) avisar(f, fs.readFileSync(f, 'utf8'));
+  for (const f of [...md('docs/mapa'), ...md('docs/lgpd'), ...md('docs/testes'), 'README.md', 'CLAUDE.md'].filter(f => fs.existsSync(f))) avisar(f, fs.readFileSync(f, 'utf8'));
   for (const f of ['docs/decisoes.md', 'docs/front/plano.md', ...md('docs/planos'), ...md('docs/pente-fino')].filter(f => fs.existsSync(f)))
     if (!fs.readFileSync(f, 'utf8').split('\n').slice(0, 12).some(l => l.includes('caminhos-antigos: começo'))) erro(`${f}: documento histórico sem a marca "caminhos-antigos: começo" no alto (os caminhos dele são os da época e não são conferidos, DEC-208)`);
   // A descrição do PR (no GitHub): os caminhos que o PR passa ao Jean também existem como toque.
