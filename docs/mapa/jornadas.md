@@ -93,7 +93,7 @@ flowchart LR
 | 11 | Paciente | Pesquisa de satisfação (fora do Essencial, ligada no painel), 1 por paciente a cada 30 dias. A nota volta pelo 10; nota baixa avisa a equipe; convite do Google para qualquer nota (1 a cada 365 dias). |
 | 14 | Paciente | Só para quem já conversou com a clínica, fora do Essencial, dia útil das 9h às 18h, 1 por clínica a cada 10 min: convite do Google para quem não respondeu a pesquisa, retorno vencido e convite para quem sumiu. "SAIR" (ou o `nao_contatar` da IA) para tudo. |
 | 11 | Paciente da fila | Oferta da vaga com prazo; aceitou (`aceitar_vaga`) marca a consulta; recusou volta para a fila; venceu, a vaga vai para o próximo e a pessoa é avisada; a oferta que não saiu também passa ao próximo (DEC-123). |
-| 10 | Paciente | Retomada: se a pessoa parou de responder e não marcou nada, uma mensagem redigida pela IA depois de `followup_horas` (das 9h às 20h); uma só por mensagem da IA, mesmo com várias retomadas acordando juntas (DEC-123). |
+| 10 | Paciente | Retomada: saiu (DEC-272). A assistente nunca puxa conversa parada sozinha; só responde mensagem nova do paciente. |
 | Todos | `uso_mensagens` | Cada mensagem enviada conta na franquia do mês. |
 
 ## 4. Contratação, onboarding, go-live e cobrança da clínica (contratado)

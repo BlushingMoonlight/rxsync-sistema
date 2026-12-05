@@ -258,9 +258,9 @@ O código do Projeto 1 fechou em 11/10/2026 sem o teste final (DEC-049). As Part
   FROM cadastro WHERE cliente_id = 'RX-TESTE-INTERNA';
   ```
   ✅ `plano` = Gestao e `ativo` = SIM.
-- [ ] **0.2 Enterprise, receptor de teste e pausa de 5 minutos:**
+- [ ] **0.2 Enterprise e receptor de teste:**
   ```sql
-  UPDATE cadastro SET plano = 'Enterprise', pausa_humano_horas = '5m' WHERE cliente_id = 'RX-TESTE-INTERNA';
+  UPDATE cadastro SET plano = 'Enterprise' WHERE cliente_id = 'RX-TESTE-INTERNA';
   SELECT rx_aviso_destino_definir('RX-TESTE-INTERNA', 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/avisos-teste');
   ```
   ✅ "UPDATE 1" e um texto `whsec_...`. Não precisa guardar.
@@ -275,7 +275,7 @@ O código do Projeto 1 fechou em 11/10/2026 sem o teste final (DEC-049). As Part
   2. Rode de novo, igual. ✅ Volta o mesmo `envio_id`, com `"repetido": true`.
   3. Espere de 1 a 4 minutos. ✅ Chega exatamente o texto, sem rodapé.
   4. Mande `acao` = `mensagem_consultar`, `dados` = { `chave`: `parteA-1` }. ✅ `"status": "enviada"`, com `enviado_em`.
-  5. Responda "ok" no WhatsApp. ✅ A assistente **não** responde (pausa de 5 minutos).
+  5. Responda "ok" no WhatsApp. ✅ A assistente **não** responde: depois de uma mensagem da clínica, ela fica calada naquela conversa por 12 horas (DEC-272).
 - [ ] **2. Avisos de eventos.** No painel, em Agenda: marque uma consulta para "Teste Aviso", telefone `11900000000`, num dia útil; depois mude o horário; depois cancele. Espere 2 minutos e rode:
   ```sql
   SELECT evento, origem, status, tentativas, ultimo_status, ultimo_erro, criado_em FROM avisos_saida WHERE cliente_id = 'RX-TESTE-INTERNA' ORDER BY id DESC LIMIT 10;
@@ -289,7 +289,7 @@ O código do Projeto 1 fechou em 11/10/2026 sem o teste final (DEC-049). As Part
   ```
   Se a lista vier vazia, crie no painel a pergunta "Qual o motivo da consulta?" (geral, obrigatória).
 
-  Depois dos 5 minutos da pausa:
+  Daqui em diante, use **outro celular** (o do passo 1 fica com a assistente calada por 12 horas, DEC-272):
   1. Mande "Oi, quero marcar uma consulta". ✅ Ela chama você pelo nome, não pede o telefone e faz as perguntas antes de confirmar.
   2. Marque um horário num dia útil.
   3. Peça "quero marcar também para a minha mãe". ✅ Ela pergunta qual telefone usar. Responda "deixa para depois".

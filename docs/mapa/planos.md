@@ -69,7 +69,7 @@ flowchart LR
 |---|---|---|---|---|
 | Atendimento por IA, respostas sobre a clínica, passagem para humano, autoedição | sim | sim | sim | — (sempre ligado) |
 | Agendamento direto, briefing, lembretes, feriados, Reservio, regras de linguagem | sim (liga/desliga) | sim | sim | botões `func_*` no 10, 11 e 12 |
-| Retomada de conversa parada (follow-up) | sim | sim | sim | `followup_horas` no 10 |
+| Retomada de conversa parada (follow-up) | não | não | não | saiu para todas (DEC-272): a assistente só responde mensagem nova do paciente |
 | Código do paciente e histórico | sim | sim | sim | 10, 12, 24 (sempre) |
 | Link de pagamento geral e marcação de "paga" (DEC-091) | sim (botão, desligado) | sim | sim | `func_pagamento_link`: `rx_pagamento_link` (`sql/037`), 10, 11, 24 |
 | Cobrança pelo Asaas da clínica, link por consulta (DEC-092) | sim (valor padrão) | sim (valor por tipo no modo médicos) | sim | `rx_pagamento_dados` (`sql/038`), workflow 32 |

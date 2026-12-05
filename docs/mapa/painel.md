@@ -160,7 +160,7 @@ fazer** (Urgência e equipe, O que ela faz).
 | Como ela fala › Jeito de conversar | `saudacao`, `tom_de_voz`, `horario_funcionamento`, `horario_humano`, `mensagem_fora_horario`, `link_privacidade` | `salvar` |
 | O que ela sabe › Valores, convênios e regras | `politica_precos`, `formas_pagamento`, `convenios_parcerias`, `politica_agendamento` | `salvar` |
 | O que ela pode fazer › Urgência e equipe | `gatilhos_urgencia`, `resposta_urgencia`, `telefone_urgencia`, `gatilhos_escalonamento`, `whatsapp_alerta`, `pausa_humano_horas` | `salvar` |
-| Como ela fala › Mensagens automáticas | `lembrete_horarios`, `followup_horas`, `pesquisa_ativa`, `pesquisa_horas`, `link_avaliacao_google` | `salvar` |
+| Como ela fala › Mensagens automáticas | `lembrete_horarios`, `pesquisa_ativa`, `pesquisa_horas`, `link_avaliacao_google` | `salvar` |
 | O que ela pode fazer › O que ela faz | os `func_*`, cada um com o estado; os que têm o que configurar levam à página deles (a chave fica lá): `func_empilhamento` em Agenda › Ajustes da agenda › Regras da agenda, `func_pagamento_link` em Ajustes da agenda › Receber dos pacientes, `func_medicos` em Ajustes da agenda › Médicos e tipos, `func_preconsulta` em Perguntas antes de agendar, `func_feriados` em Feriados; `retorno_prazo_dias`, `reativacao_dias`, `relac_limite_dia` | `salvar` (o 24 recusa ligar o que é do Gestão quando o recurso não vale para a clínica pela `rx_recursos`) |
 | Como ela fala › Limites | `restricoes`, `nunca_dizer`, `numeros_sem_ia` (até 3.000 letras desde a DEC-220; o 24 guarda só os dígitos, separados por vírgula) | `salvar` |
 | O que ela sabe › Informações extras | `catalogo_de_vendas` (500 / 2.000 / 10.000 letras, pelo plano, ou o `limite_info_extra` da clínica) | `salvar` |
