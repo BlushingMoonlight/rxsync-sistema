@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-258**; a DEC-257 vem no PR da vigia do WhatsApp),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-258**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -260,7 +260,7 @@ correspondente.
 | [DEC-220](#dec-220) | "Números que ela não responde" com até 3000 letras (antes, 300), no painel, na Central (`sql/106`) e nos workflows 13, 22 e 24 | vigente | — |
 | [DEC-221](#dec-221) | O projeto do Dr. André sai por inteiro (`demo/drandrepontes/`, workflow 42, tabelas e funções `demo_*`, Política v25; o repositório `rxsync-enterprise-evoluir` é apagado); o plano Enterprise e a API ficam | vigente | — |
 | [DEC-222](#dec-222) | O repositório adota o `saas-standards` (bloco v6 no `CLAUDE.md`, `.gitignore` do modelo); o Merge passa a ser do orquestrador, com a CI verde; PR que apaga dado em produção, só com o ok do Jean | vigente | — |
-| [DEC-223](#dec-223) | Pix fora do Asaas sem atraso nem suspensão (`pagamento_fora_asaas`, `sql/108`; vencimento todo dia 15) e o WhatsApp que cai: faixa no painel e e-mail à clínica | vigente (a marca muda pela Central: DEC-226) | — |
+| [DEC-223](#dec-223) | Pix fora do Asaas sem atraso nem suspensão (`pagamento_fora_asaas`, `sql/108`; vencimento todo dia 15) e o WhatsApp que cai: faixa no painel e e-mail à clínica | vigente (a marca muda pela Central: DEC-226); as 2 checagens, pela DEC-257 | — |
 | [DEC-224](#dec-224) | A prospecção sai do RXSync sem sobrar nada: workflows 50 a 54, tabelas `prosp_*`, Central, assistente, site, Política v26, verificadores e documentos; o preço do token da IA fica em Métricas | vigente (concluída) | — |
 | [DEC-225](#dec-225) | Sem Telegram em nenhum lugar: a chave do aviso interno passa a se chamar `aviso_equipe` (`sql/110`, workflows, verificador, cenários e documentos) | vigente | — |
 | [DEC-226](#dec-226) | O Pix combinado fora do Asaas marcado e desmarcado pela Central (ficha › Cobrança, nível 3, `sql/111`) | vigente | — |
@@ -288,11 +288,12 @@ correspondente.
 | [DEC-249](#dec-249) | O n8n de hoje usa SQLite: os workflows e as credenciais (criptografadas, com a mesma chave) passam pela linha de comando do n8n; o fuso fica `Europe/Berlin`; o ensaio 2 e a janela em 04/12, a trilha 3 em 05/12 e o fim em 06/12 | vigente; as datas da trilha 3 e do fim, substituídas pela DEC-253; o fuso, pela DEC-256 | — |
 | [DEC-250](#dec-250) | Os domínios antigos (`app.` e `api.`) e o DNS saem no dia do fim, depois da 7.2, sem o registro de acessos do Traefik: tirar do Dokploy, conferir a Dra. Regina e apagar o DNS; se algo quebrar, o domínio volta | vigente | — |
 | [DEC-251](#dec-251) | O "Reconectar ou trocar o número" mostra o código direto, sem religar antes: com a conexão travada (`connecting`), o 23 desfaz a sessão (o logout da Evolution) antes de pedir o código; no celular da clínica, o código de números; o "Reconectar" da faixa já começa | vigente | — |
-| [DEC-252](#dec-252) | A vigia religa sozinha a conexão travada (`connecting`), uma vez por queda (o "Restart" da Evolution), e nunca desconecta ninguém; o alerta da queda traz o motivo guardado pela Evolution | vigente | — |
+| [DEC-252](#dec-252) | A vigia religa sozinha a conexão travada (`connecting`), uma vez por queda (o "Restart" da Evolution), e nunca desconecta ninguém; o alerta da queda traz o motivo guardado pela Evolution | vigente; as 2 checagens, pela DEC-257 | — |
 | [DEC-253](#dec-253) | Tudo do RXSync fecha em 04/12/2026: a trilha 3 logo depois da trilha 2 e antes de a Dra. Regina reconectar o WhatsApp (ela lê o código uma vez só), depois o conserto do WhatsApp, o fim, o Asaas e a fila | vigente; a parada do Chatwoot na trilha 3, substituída pela DEC-255 | — |
 | [DEC-254](#dec-254) | O "Lead sem aceite" não tem data nem IP de aceite (o 20 grava os dois só no aceite; o `sql/119` limpa os que ficaram); o cadastro novo, lead e aceite, vai ao Jean por e-mail com o nome, o telefone, o código e o passo | vigente | — |
 | [DEC-255](#dec-255) | A trilha 3 só da Evolution, num Postgres dentro do Compose dela (`rxsync-evolution-pg`); o Chatwoot fica no Postgres do próprio Compose; a importação do Chatwoot sai; a chave geral da Evolution e o Redis trocados no fim | vigente | — |
 | [DEC-256](#dec-256) | O registro do fim da Fase 4 (04/12/2026): o n8n no fuso de Brasília, o Redis antigo da Evolution que já não existia e a causa provável das quedas do WhatsApp da Dra. Regina | vigente | — |
+| [DEC-257](#dec-257) | A vigia do WhatsApp de 5 em 5 minutos, com o alerta aos 10 minutos fora; o aparelho desfeito pelo próprio WhatsApp (401 ou 403) avisado na hora, como "precisa reconectar", ao Jean, à clínica, na faixa do painel e na Central; o 10 ignora o contato-robô; os registros da Evolution sem o conteúdo das mensagens | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -5725,7 +5726,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Por quê:** pedido do Jean (01/12/2026), depois do que aconteceu com a primeira clínica de verdade.
 - **Descartado:** usar a `asaas_sem_avisos` para o Pix; mexer na configuração global da Evolution ou reiniciá-la; avisar a
   clínica também quando a conexão volta (a faixa sumir basta).
-- **Situação:** vigente. Muda em parte a DEC-188 (o vencimento passa a todo dia 15; o atraso depois do go-live não gera o
+- **Situação:** vigente; as "2 checagens seguidas" da vigia, substituídas pela DEC-257. Muda em parte a DEC-188 (o vencimento passa a todo dia 15; o atraso depois do go-live não gera o
   aviso de suspensão nem a suspensão para quem paga por Pix combinado).
 - **Código antigo:** —
 - **Origem:** pedido do Jean de 01/12/2026; a clínica CLI-904.
@@ -6483,7 +6484,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Por quê:** o "Restart" não mexe na sessão da clínica; o que a DEC-243 temia ("sem ninguém olhando") era desfazer a
   sessão, e isso continua proibido para a vigia. O motivo no alerta encurta o diagnóstico da próxima queda.
 - **Substitui:** o "Descartado" da DEC-243, na parte do "Restart" sozinho.
-- **Situação:** vigente.
+- **Situação:** vigente; as "2 checagens seguidas" (20 minutos), substituídas pela DEC-257 (10 minutos, com 3 checagens de 5 em 5).
 - **Código antigo:** —
 - **Origem:** o plano do #327; o workflow 23.
 - **Mapa:** [clientes](mapa/clientes.md), [funcionalidades](mapa/funcionalidades.md)
@@ -6609,7 +6610,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   - **28/11 e 02/12** têm a mesma assinatura (`connecting`, não `close`: a de 28/11 durou 3 dias, DEC-223), o que combina
     com o Redis já faltando desde então. **Não dá para provar a data:** os registros da Evolution não sobrevivem a um
     "Deploy", e o Dokploy não guarda o serviço apagado. A prova é daqui para a frente: **7 dias sem queda** confirmam a
-    causa; a vigia nova (DEC-257, no PR da vigia, que entra depois deste) grava o motivo de cada queda;
+    causa; a vigia nova (DEC-257) grava o motivo de cada queda;
   - **descartados:** um logout automático nosso (só o 31, ao cancelar ou a pedido da Central, e o 23, no toque em
     "Reconectar ou trocar o número" com a conexão travada, chamam o logout); o contato-robô `123456` do Chatwoot
     (`CHATWOOT_BOT_CONTACT=false` no Compose da Evolution, conferido pelo Jean); uma segunda Evolution ou outro programa
@@ -6626,3 +6627,39 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Origem:** o fim da Fase 4, feito pelo Jean em 04/12/2026, à noite, e o diagnóstico do WhatsApp da Dra. Regina na
   mesma noite, levados pelo orquestrador.
 - **Mapa:** —
+
+### DEC-257
+**A vigia do WhatsApp mais perto: 10 minutos, o aparelho desfeito pelo WhatsApp na hora, e os registros da Evolution sem as mensagens**
+- **Data:** 04/12/2026.
+- **O que aconteceu:** no WhatsApp da Dra. Regina (DEC-256), a Central mostrava só "desconectado", sem dizer se a
+  clínica precisava ler o código de novo; o alerta ao Jean só saía com 2 checagens de 10 minutos (até 20 minutos fora) e
+  uma vez por queda; e os registros (Logs) da Evolution mostravam o conteúdo das mensagens dos pacientes, que é dado de
+  saúde.
+- **Decisão** (o Jean, 04/12/2026, levada pelo orquestrador):
+  - **a vigia do 23 roda de 5 em 5 minutos** e confirma a queda com **10 minutos fora do ar** (3 checagens seguidas). O
+    alerta ao Jean diz há quantos minutos está fora e traz o motivo guardado pela Evolution (DEC-252). A conexão travada
+    (`connecting`) é religada uma vez por queda, como antes;
+  - **o aparelho desfeito pelo próprio WhatsApp:** a cada rodada, a vigia lê o motivo guardado pela Evolution; com o
+    estado `close` e um 401 ou 403 guardado depois da última vez em que a clínica estava conectada, é a marca
+    `precisa_ler`. Ela avisa **na hora**, sem esperar os 10 minutos, e nunca religa (não adianta):
+    - o Jean, nos Alertas: "WhatsApp DESCONECTADO PELO WHATSAPP: precisa reconectar";
+    - a clínica, por e-mail: "WhatsApp desconectado pelo WhatsApp: é preciso reconectar — (clínica)", também quando
+      ela já tinha recebido o e-mail comum da mesma queda;
+    - a faixa do painel: "WhatsApp desconectado pelo WhatsApp: precisa reconectar para a assistente voltar a responder."
+      (o 24 manda `conta.whatsapp_precisa_ler`);
+    - a Central, na ficha: "desconectado pelo WhatsApp, precisa reconectar" (a coluna `central_whatsapp.motivo`, gravada
+      pelo 05 a partir da marca da vigia, `sql/120`);
+  - **o 10 ignora o contato-robô da Evolution no Chatwoot** (o `123456`): a Evolution lê como comando o que sai na
+    conversa dele ("iniciar" abre uma conexão; "desconectar" faz o logout). Hoje o contato-robô está desligado
+    (`CHATWOOT_BOT_CONTACT=false`), e a trava fica de graça;
+  - **os registros da Evolution sem o conteúdo das mensagens:** no Compose da Evolution, `LOG_LEVEL=ERROR,WARN`,
+    `LOG_BAILEYS=error` e `LOG_COLOR=false` (o padrão da v2.3.8 liga todos os níveis, inclusive os que mostram as
+    mensagens). Os erros de conexão, como o "error in sending keep alive", continuam aparecendo. O Jean muda no Compose
+    (J-86).
+- **Por quê:** a clínica e o Jean precisam saber logo quando só a leitura do código resolve; 20 minutos sem resposta é
+  tempo demais para a primeira clínica de verdade; e dado de saúde não fica em registro de servidor.
+- **Substitui:** a regra das "2 checagens seguidas" da DEC-223 e da DEC-252 (a vigia de 10 em 10 minutos).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** o diagnóstico do WhatsApp da Dra. Regina, em 04/12/2026, à noite (DEC-256), e o pedido do Jean.
+- **Mapa:** [clientes](mapa/clientes.md), [central](mapa/central.md), [atendimento](mapa/atendimento.md), [banco](mapa/banco.md), [painel novo](mapa/painel-novo.md), [funcionalidades](mapa/funcionalidades.md)

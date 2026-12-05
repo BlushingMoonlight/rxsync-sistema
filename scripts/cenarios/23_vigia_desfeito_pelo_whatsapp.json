@@ -1,0 +1,58 @@
+{
+  "_sobre": "Workflow 23 (DEC-257): a primeira checagem fora do ar, com o estado close e um 401 guardado pela Evolution depois da última vez conectado (o aberto_em). Esperado: na hora, sem esperar os 10 minutos, o alerta ao Jean \"DESCONECTADO PELO WHATSAPP: precisa reconectar\" e o e-mail à clínica \"WhatsApp desconectado pelo WhatsApp: é preciso reconectar\", sem religar; no banco, a marca precisa_ler. (antes: psql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_conexao', 'pag-ess', jsonb_build_object('falhas', 0, 'avisado', false, 'desde', '', 'aberto_em', '2026-11-28T12:00:00.000Z'))\")",
+  "inicio": "Mudou a conexão?",
+  "itens": [
+    {
+      "data": "[{\"name\": \"pag-ess\", \"connectionStatus\": \"close\", \"disconnectionReasonCode\": 401, \"disconnectionAt\": \"2026-11-28T13:00:00.000Z\"}]"
+    }
+  ],
+  "fixos": {
+    "Quem vigiar": [
+      {
+        "cliente_id": "pag-ess",
+        "nome": "Clínica Pagamento Essencial",
+        "instancia": "pag-ess",
+        "numero": "5548999990000",
+        "email": "ess@clinica.test",
+        "alerta": "",
+        "representante": "Dra. Ana",
+        "_conexao": {
+          "falhas": 0,
+          "avisado": false,
+          "desde": "",
+          "aberto_em": "2026-11-28T12:00:00.000Z"
+        }
+      }
+    ],
+    "Estado (vigia)": [
+      {
+        "instance": {
+          "state": "close"
+        }
+      }
+    ]
+  },
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "DESCONECTADO PELO WHATSAPP: precisa reconectar",
+    "O próprio WhatsApp desfez o aparelho conectado",
+    "WhatsApp desconectado pelo WhatsApp: é preciso reconectar",
+    "Banco depois:",
+    "\"precisa_ler\":true"
+  ],
+  "_nao_espera": [
+    "instance/restart",
+    "Notificar (religou)"
+  ],
+  "simular": {
+    "Ler motivo da queda": [
+      {
+        "name": "pag-ess",
+        "connectionStatus": "close",
+        "disconnectionReasonCode": 401,
+        "disconnectionAt": "2026-11-28T13:00:00.000Z"
+      }
+    ]
+  },
+  "_depois_sql": "SELECT valor FROM estado_workflows WHERE workflow = '23_conexao' AND chave = 'pag-ess'"
+}

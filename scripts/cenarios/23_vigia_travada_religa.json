@@ -3,9 +3,7 @@
   "inicio": "Mudou a conexão?",
   "itens": [
     {
-      "instance": {
-        "state": "connecting"
-      }
+      "data": "[]"
     }
   ],
   "fixos": {
@@ -22,6 +20,13 @@
           "falhas": 1,
           "avisado": false,
           "desde": "28/11/2026, 10:00:00"
+        }
+      }
+    ],
+    "Estado (vigia)": [
+      {
+        "instance": {
+          "state": "connecting"
         }
       }
     ]

@@ -16,7 +16,8 @@
   ],
   "_espera": [
     "\"ok\":true",
-    "\"whatsapp_desconectado\":true"
+    "\"whatsapp_desconectado\":true",
+    "\"whatsapp_precisa_ler\":false"
   ],
   "_nao_espera": [
     "\"whatsapp_desconectado\":false"
