@@ -153,7 +153,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  F[contratar.html<br/>etapa 3] -->|mostra preenchido| T[termos/2026-12-v10.html]
+  F[contratar.html<br/>etapa 3] -->|mostra preenchido| T[termos/2026-12-v11.html]
   F -->|aceite| W20[20]
   W20 --> CAD[(cadastro: versao_termos,<br/>data_aceite, ip_aceite,<br/>aceite_dpa, _aceite_termos)]
   W20 --> MAIL[Comprovante com o link<br/>da versão aceita]
@@ -162,8 +162,8 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| `contratar.html` | `termos/2026-12-v10.html` | Os termos vigentes (v10 desde o Merge do #312, DEC-237; antes, a v9, DEC-219, a v8, DEC-182, e a v7, DEC-150) aparecem preenchidos com os dados digitados. |
-| `contratar.html` | 20 | `versao_termos = '2026-12-v10'`, `aceite_dpa = 'SIM'`, `_aceite_termos`; o 20 grava a versão pela regra do contrato novo (`rx_termos_vigente`, DEC-150), a data (horário de Brasília) e o IP do cabeçalho. |
+| `contratar.html` | `termos/2026-12-v11.html` | Os termos vigentes (v11 desde o Merge do par da DEC-276; antes, a v10, DEC-237; antes, a v9, DEC-219, a v8, DEC-182, e a v7, DEC-150) aparecem preenchidos com os dados digitados. |
+| `contratar.html` | 20 | `versao_termos = '2026-12-v11'`, `aceite_dpa = 'SIM'`, `_aceite_termos`; o 20 grava a versão pela regra do contrato novo (`rx_termos_vigente`, DEC-150), a data (horário de Brasília) e o IP do cabeçalho. |
 | 20 | Clínica | E-mail-comprovante com o link da versão aceita. |
 | `onboarding.html` | 22 | Aprovação do conteúdo pelo responsável técnico (nome e conselho), com data e hora (cláusula 9.2). |
 
@@ -330,5 +330,6 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-156](../decisoes.md#dec-156) · Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor
 - [DEC-204](../decisoes.md#dec-204) · O teste ao vivo da página inicial só com a conversa (a agenda de exemplo fica no servidor do 40)
 - [DEC-237](../decisoes.md#dec-237) · Os Termos v10 (a BrasilAPI, o sslip.io e o Reservio no Anexo II); a chave `termos_v10` (`sql/115`); um e-mail só com a v9
+- [DEC-276](../decisoes.md#dec-276) · Os Termos v11 na contratação (`versao_termos = '2026-12-v11'`); a chave `termos_v11` (`sql/132`)
 - [DEC-263](../decisoes.md#dec-263) · O cadastro progressivo (o plano) e a retomada de quem parou: e-mail a todos, WhatsApp da Maria a todos
 - [DEC-265](../decisoes.md#dec-265) · O plano do cadastro progressivo aprovado: só o código no e-mail no começo, o cadastro parado antes da conta apagado em 30 dias, o teste sem cartão

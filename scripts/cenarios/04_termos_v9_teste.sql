@@ -25,9 +25,9 @@ INSERT INTO aceites_documentos (cliente_id, documento, versao, contexto, ip, use
   ('CLI-T9-V7', 'termos', '2026-10-v7', 'contratacao', '10.0.0.1', 'teste');
 
 -- 1) chaves desligadas
-SELECT pg_temp.ok(rx_termos_vigente()->>'versao' = '2026-10-v7', 'com as chaves desligadas, quem já é cliente segue na v7');
-SELECT pg_temp.ok(rx_termos_vigente()->'aceitas_contrato' ? '2026-11-v9', 'a v9 vale nos contratos novos desde já');
-SELECT pg_temp.ok(rx_termos_vigente()->'aceitas' @> '["2026-11-v8", "2026-11-v9"]', 'a senha do painel aceita a v8 e a v9 de quem contratou nelas');
+SELECT pg_temp.ok(rx_termos_vigente_v10()->>'versao' = '2026-10-v7', 'com as chaves desligadas, quem já é cliente segue na v7');
+SELECT pg_temp.ok(rx_termos_vigente_v10()->'aceitas_contrato' ? '2026-11-v9', 'a v9 vale nos contratos novos desde já');
+SELECT pg_temp.ok(rx_termos_vigente_v10()->'aceitas' @> '["2026-11-v8", "2026-11-v9"]', 'a senha do painel aceita a v8 e a v9 de quem contratou nelas');
 SELECT pg_temp.ok((rx_painel_termos('CLI-T9-V9', '10.0.0.1', 'teste')->>'pendente')::boolean IS FALSE, 'quem contratou na v9 não fica pendente nem ganha o aceite tácito da v7: sem pendência');
 SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM aceites_documentos WHERE cliente_id = 'CLI-T9-V9' AND versao = '2026-10-v7'), 'quem contratou na v9 não fica pendente nem ganha o aceite tácito da v7: sem o aceite tácito da v7');
 SELECT pg_temp.ok((rx_painel_termos('CLI-T9-V8', '10.0.0.1', 'teste')->>'pendente')::boolean IS FALSE, 'quem contratou na v8 também não: sem pendência');
@@ -46,17 +46,17 @@ UPDATE central_sessoes SET senha_em = now() - interval '13 hours';
 SELECT pg_temp.ok((pg_temp.chave('SIM', 'CONFIRMAR', 'Termos v9')->>'pedir_senha')::boolean IS TRUE AND pg_temp.data() IS NULL, 'senha velha: pede a senha de novo');
 UPDATE central_sessoes SET senha_em = now();
 SELECT pg_temp.ok((pg_temp.chave('SIM', 'CONFIRMAR', 'termos V9')->>'ok')::boolean AND pg_temp.data() IS NOT NULL, 'ligar com o nível 3 grava a data');
-SELECT pg_temp.ok(rx_termos_vigente()->>'versao' = '2026-11-v9' AND rx_termos_vigente()->'aceitas_contrato' = '["2026-11-v9", "2026-12-v10"]', 'depois de ligar, a v9 vale e o contrato novo só aceita a v9 (e a v10, que vale nos contratos novos desde o sql/115)');
+SELECT pg_temp.ok(rx_termos_vigente_v10()->>'versao' = '2026-11-v9' AND rx_termos_vigente_v10()->'aceitas_contrato' = '["2026-11-v9", "2026-12-v10"]', 'depois de ligar, a v9 vale e o contrato novo só aceita a v9 (e a v10, que vale nos contratos novos desde o sql/115)');
 CREATE TEMP TABLE t_data AS SELECT pg_temp.data() AS em;
-SELECT pg_temp.ok((pg_temp.chave('NAO', '', '')->>'ok')::boolean AND pg_temp.data() = (SELECT em FROM t_data) AND rx_termos_vigente()->>'versao' = '2026-11-v9', 'desligar não muda a data nem volta a versão anterior');
+SELECT pg_temp.ok((pg_temp.chave('NAO', '', '')->>'ok')::boolean AND pg_temp.data() = (SELECT em FROM t_data) AND rx_termos_vigente_v10()->>'versao' = '2026-11-v9', 'desligar não muda a data nem volta a versão anterior');
 SELECT pg_temp.ok((pg_temp.chave('SIM', 'CONFIRMAR', 'Termos v9')->>'ok')::boolean AND pg_temp.data() = (SELECT em FROM t_data), 'religar não muda a data');
 SELECT pg_temp.ok((rx_central_termos_v9('ligar_chave', repeat('1', 64), '{"chave": "termos_v8", "valor": "SIM"}', '', '')->'resposta'->>'ok')::boolean IS FALSE, 'só a termos_v9 passa por aqui');
 
 -- 3) os 30 dias de quem já é cliente
-SELECT pg_temp.ok(rx_termos_vigente()->'aceitas' @> '["2026-10-v7", "2026-11-v8", "2026-11-v9"]', 'nos 30 dias, quem já é cliente pode estar na v7, na v8 ou na v9');
+SELECT pg_temp.ok(rx_termos_vigente_v10()->'aceitas' @> '["2026-10-v7", "2026-11-v8", "2026-11-v9"]', 'nos 30 dias, quem já é cliente pode estar na v7, na v8 ou na v9');
 SELECT pg_temp.ok((rx_painel_termos('CLI-T9-V7', '10.0.0.1', 'teste')->>'pendente')::boolean IS TRUE, 'nos 30 dias, quem está na v7 vê a faixa dos Termos v9');
 UPDATE estado_workflows SET valor = jsonb_build_object('em', now() - interval '31 days') WHERE workflow = 'termos' AND chave = 'v9_ligada_em';
-SELECT pg_temp.ok(rx_termos_vigente()->'aceitas' = '["2026-11-v9", "2026-12-v10"]', 'dia 31: só a v9 (e a v10 de quem contratou nela, sql/115)');
+SELECT pg_temp.ok(rx_termos_vigente_v10()->'aceitas' = '["2026-11-v9", "2026-12-v10"]', 'dia 31: só a v9 (e a v10 de quem contratou nela, sql/115)');
 SELECT pg_temp.ok((rx_painel_termos('CLI-T9-V7', '10.0.0.1', 'teste')->>'tacito')::boolean IS TRUE, 'dia 31: quem está na v7 passa à v9 pelo uso');
 SELECT pg_temp.ok(EXISTS (SELECT 1 FROM aceites_documentos WHERE cliente_id = 'CLI-T9-V7' AND versao = '2026-11-v9' AND contexto = 'uso_apos_vigencia'), 'dia 31: o aceite tácito gravado é o da v9');
 

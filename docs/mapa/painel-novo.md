@@ -232,7 +232,7 @@ Todos saem pelo Resend. A entrega 5 muda só o visual (P12, onda 6) e o texto, c
 | 04 (banco) | Código de entrada na Central: (código) | entrar, criar ou trocar a senha da Central (DEC-186) | — |
 | 30 | Implantação completa — RXSync | quem marcou a Implantação completa, junto com a primeira cobrança (DEC-182; antes, "Taxa de implantação") | — |
 | 25 | Conecte o WhatsApp hoje e comece o teste · Seu teste: o que a assistente fez ontem (e os outros da jornada do teste) | jornada do dia 0 ao dia 5 do teste grátis (DEC-166, `sql/068`) | — |
-| banco (`termos_v10`) | Aviso dos Termos v10 (30 dias) | quando o Jean liga a chave `termos_v10` (DEC-237; antes, a `termos_v9` e a `termos_v8`) | — |
+| banco (`termos_v11`) | Aviso dos Termos v11 (30 dias) | quando o Jean liga a chave `termos_v11` (DEC-276; antes, a `termos_v10`, a `termos_v9` e a `termos_v8`) | — |
 
 Regras da onda 6 (P12): fonte do sistema (Arial ou Helvetica), cores escritas em cada elemento, 600 px de largura,
 fundo branco, logo em PNG, botão feito com tabela na cor da marca `#0A5148`, corpo de 16 px, sem SVG, sombra ou fundo

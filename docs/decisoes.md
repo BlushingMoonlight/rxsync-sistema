@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-276**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-277**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -298,7 +298,7 @@ correspondente.
 | [DEC-259](#dec-259) | A caixa do WhatsApp (cadastro, mini teste e pedido de demonstração), a campanha (UTM) no cadastro e o cadastro parado há 12 meses apagado; os Termos v11 vão para o passo 17 | vigente (os Termos v11 sozinhos: substituída em parte pela DEC-262; o prazo do cadastro parado antes da conta, pela DEC-265) | — |
 | [DEC-260](#dec-260) | O aviso à Maria: a fila `maria_saida`, os gatilhos do cadastro, do mini teste e do pedido de demonstração e o workflow 44, com os 4 tipos ligados no PR 12; nada sai antes da chave do Jean (J-87) | vigente (o lead novo vai sempre com a chave: DEC-261) | — |
 | [DEC-261](#dec-261) | Lead novo nunca fica sem resposta: o e-mail ao Jean na hora (pedido de demonstração, cadastro começado e teste ao vivo) e o lead novo sempre à Maria com a chave dela (`sql/123`) | vigente | — |
-| [DEC-262](#dec-262) | Os Termos v10, v11 e v12 numa versão só, no passo 17 do plano da Maria, com um e-mail de 30 dias e um aceite | vigente | — |
+| [DEC-262](#dec-262) | Os Termos v10, v11 e v12 numa versão só, no passo 17 do plano da Maria, com um e-mail de 30 dias e um aceite | vigente (saiu como os Termos v11, DEC-276) | — |
 | [DEC-263](#dec-263) | O cadastro progressivo: o plano (a conta com 4 coisas, o mínimo, conectar, o resto em contexto, o CPF ou CNPJ só no pagar) e a retomada de quem parou (e-mail a todos; WhatsApp da Maria a todos, com o risco de bloqueio aceito) | vigente (o plano, aprovado pela DEC-265) | — |
 | [DEC-264](#dec-264) | Os leads na Central: as respostas do Jean às Q-LD-1 a Q-LD-6 (as listas saem do Crescimento; a Maria devolve o que fez num evento só; a primeira mensagem dela conta como "Em conversa"; um lead por pessoa; Leads na barra e no trilho; as metas da medição) | vigente (o código saiu com a DEC-267) | — |
 | [DEC-265](#dec-265) | O cadastro progressivo: as respostas do Jean às Q-CP-1 a Q-CP-6 (o fluxo aprovado; só o código no e-mail no começo; o cadastro parado antes da conta apagado em 30 dias; o teste sem cartão; a primeira resposta real; as duas bases na Política) | vigente | — |
@@ -312,6 +312,7 @@ correspondente.
 | [DEC-273](#dec-273) | O ajuste fino do painel no código (AF-2, AF-6, AF-9, AF-19, AF-20, AF-21 e AF-28): os nomes do dicionário, os filtros da Agenda no feminino sem o "Ver as canceladas" no ⋯, e o "Organizar" ao lado do título de Pacientes (o AF-28 entra agora, por escolha da sessão, que o Jean deixou decidir); o AF-25 fica para um PR próprio | vigente | — |
 | [DEC-274](#dec-274) | O ajuste fino da Central no código (AF-3 a AF-5, AF-7, AF-8, AF-10 a AF-18, AF-22, AF-23 e AF-26): os nomes do painel na ficha, a ordem do menu Ações, o "‹ Voltar" para o Mais, a aparência no Mais, as notas com o nome da chave, sem números repetidos; o AF-24 saiu com a DEC-275 | vigente | — |
 | [DEC-275](#dec-275) | O número de avisos não lidos no botão Avisos (barra, trilho e menu) e no "Mais" o total das seções que ficaram nele (AF-24, `sql/131`) | vigente | — |
+| [DEC-276](#dec-276) | Os Termos v11 e a Política v29: a versão única da DEC-262, sem a retomada (DEC-272), com a pausa de 12, 24 ou 48 horas, o suporte pelo WhatsApp de atendimento e as mensagens da assistente da RXSync ao responsável pela conta; a chave `termos_v11` (`sql/132`) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -6848,7 +6849,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   de hoje seguem na versão que aceitaram, e o contrato novo segue a regra da DEC-237.
 - **Por quê:** um aviso e um aceite incomodam menos a clínica e dão menos trabalho ao Jean.
 - **Descartado:** ligar a `termos_v10` agora e a v11 e a v12 depois.
-- **Situação:** vigente. Substitui em parte a DEC-237 (a chave e o e-mail) e a DEC-259 (os Termos v11 sozinhos).
+- **Situação:** vigente; a versão única saiu como os Termos v11 (DEC-276). Substitui em parte a DEC-237 (a chave e o e-mail) e a DEC-259 (os Termos v11 sozinhos).
 - **Código antigo:** —
 - **Origem:** J-89 da #167, respondida pelo Jean em 04/12/2026.
 - **Mapa:** [banco](mapa/banco.md)
@@ -7252,3 +7253,41 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** a aprovação do Jean de 05/12/2026 (DEC-271).
 - **Mapa:** [`central.md`](mapa/central.md), [`banco.md`](mapa/banco.md).
+
+### DEC-276
+**Os Termos v11 e a Política v29: a versão única, sem a retomada**
+- **Data:** 05/12/2026.
+- **Contexto:** a DEC-262 juntou numa versão só o que a v10, a v11 e a v12 dos Termos mudam (um e-mail de 30 dias e um
+  aceite); a DEC-272 tirou a retomada da conversa parada e fixou a pausa de pelo menos 12 horas depois da resposta da
+  clínica, e os Termos ainda prometiam a retomada e a pausa de 2 horas, que podia ser desligada. O pedido do Jean de
+  05/12/2026 junta também o texto que o plano da Maria guardava para a Política v30 e os Termos v12 (as mensagens dela ao
+  responsável pela conta, o PR 17), para ele aprovar uma vez só.
+- **Decisão:**
+  - **os Termos v11** (`termos/2026-12-v11.html`; a v10 continua publicada, como as anteriores): sai a retomada
+    (Definições, 7.9, 10.5, Anexo I e Anexo II, item 2); a pausa depois da resposta da equipe é de 12, 24 ou 48 horas
+    (padrão: 12) e não pode ser desligada (Definições, 10.3 e Anexo I); o Anexo I diz o que a assistente responde (só
+    mensagem nova, uma vez; nada de mensagem antiga reentregue, do próprio aparelho, automática de empresa nem de assunto
+    que não é da clínica; o arquivo que ela não lê recebe só um aviso e vai à equipe); o suporte é pelo WhatsApp de
+    atendimento da RXSync, que a assistente da RXSync pode responder primeiro, só para dúvidas de uso (5.2 e Anexo I, a
+    v11 do plano); e a nova 5.2.1, as mensagens da assistente da RXSync ao responsável pela conta durante o contrato (a
+    v12 do plano), que não substituem as comunicações da 21.4;
+  - **a Política v29**: a finalidade nova (as mensagens da assistente ao responsável pela conta, com os dados que a
+    RXSync manda a ela e a execução do contrato como base), o suporte respondido primeiro por ela e o "pare" que ela
+    avisa à RXSync, que deixa de mandar os avisos sem apagar o cadastro (seções 3 e 5);
+  - **os números:** a versão única é a **v11** dos Termos e a **v29** da Política, os próximos números (o plano da Maria
+    as chamava de v12 e v30, contando com versões no meio que a DEC-262 juntou); o PR 16, que tira o Chatwoot, passa a
+    ser a Política v30;
+  - **a chave `termos_v11`** (`sql/132`, como a `termos_v10` do `sql/115`): a v11 vale nos contratos novos desde o Merge
+    e, para quem já é cliente, 30 dias depois de o Jean ligar a chave, no dia do e-mail às clínicas, em qualquer versão
+    anterior; a `termos_v10` não precisa ser ligada; o workflow 04 manda o "ligar_chave" da `termos_v11` à
+    `rx_central_termos_v11`;
+  - **o site:** todos os links dos Termos (a página inicial, o contratar, o painel, os guias, a Política) passam à v11.
+- **Por quê:** os Termos precisam dizer o que o sistema faz de verdade (a retomada saiu e a pausa mudou), e um e-mail e um
+  aceite incomodam menos a clínica.
+- **Descartado:** publicar como v12 e v30 (deixaria um buraco na numeração e no histórico); uma versão só para a retomada
+  e outra para as mensagens da assistente (dois e-mails).
+- **Situação:** vigente. As mensagens da assistente ao responsável só saem quando o Jean ligar os eventos do PR 17.
+- **Código antigo:** —
+- **Origem:** o pedido do Jean de 05/12/2026, trazido pelo orquestrador (DEC-262, DEC-272).
+- **Mapa:** [`site.md`](mapa/site.md), [`banco.md`](mapa/banco.md), [`central.md`](mapa/central.md),
+  [`funcionalidades.md`](mapa/funcionalidades.md), [`jornadas.md`](mapa/jornadas.md), [`painel.md`](mapa/painel.md).
