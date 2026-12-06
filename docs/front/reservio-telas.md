@@ -55,7 +55,7 @@ de hoje (`antes-*`) e as da proposta (`depois-r*`). As fotos de hoje foram tirad
   ainda no campo. Se o token tiver mais de um negócio, o passo 1 pede o ID (o `escolher_negocio` de hoje) antes do
   passo 2. Se houver um serviço só, ele já vem marcado e o passo 2 é só o "Concluir".
 - **Os outros sistemas (iClinic, Doctoralia e os outros):** o link de agendamento deles já tem a linha "Link de
-  agendamento do seu sistema" no índice de Integração e planilhas. Da tela do Reservio saem só o campo "Plataforma" e o
+  agendamento do seu sistema" no grupo Integração e planilhas de Ajustes da agenda (desde o AF-25, DEC-277). Da tela do Reservio saem só o campo "Plataforma" e o
   atalho para essa linha.
 - **Token recusado:** uma faixa no alto da página do Reservio diz o que houve e tem "Conectar de novo". A linha "N para
   fazer no Reservio" e "Desconectar do Reservio" continuam (funcionam com o token parado). Ao conectar de novo o mesmo
@@ -95,9 +95,9 @@ Agenda › Ajustes da agenda › Integração e planilhas › Reservio
 | --- | --- | --- | --- |
 | Resolver um item do que fazer no Reservio | toda semana | 5 (Agenda › Ajustes da agenda › Integração e planilhas › Reservio › "Já fiz") | **2** (a linha em "Precisa de você" › "Já fiz") |
 | Marcar uma consulta com o Reservio, a partir da folha aberta | todo dia | serviço do Reservio, dia, "Ver horários livres", horário, Salvar | serviço, dia, horário, Salvar (**1 a menos**, e um campo a menos) |
-| Mudar o "quando usar" de um serviço | raro | 4 até a página, mais o campo e "Salvar" | 4 até a página, mais o campo (salva sozinho ao sair) |
+| Mudar o "quando usar" de um serviço | raro | 4 até a página, mais o campo e "Salvar" | 3 até a página (desde o AF-25, DEC-277), mais o campo (salva sozinho ao sair) |
 | Conectar | uma vez | um formulário com 3 campos (Plataforma, token, ID do negócio) e "Conectar"; depois os serviços e "Salvar" na mesma página | passo 1 (2 campos e "Conectar"), passo 2 (os serviços e "Concluir") |
-| Token recusado: conectar de novo | raro | 4 até a página, mais "Conectar de novo" | igual, com a faixa no alto |
+| Token recusado: conectar de novo | raro | 4 até a página, mais "Conectar de novo" | 3 até a página (desde o AF-25, DEC-277), com a faixa no alto |
 
 **Os níveis:**
 - a página do Reservio ficava no 4º nível, um a mais que a regra 10 pede; desde o AF-25 (DEC-277), "Integração e
