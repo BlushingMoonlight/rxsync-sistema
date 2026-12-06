@@ -70,7 +70,7 @@ Jean ter o código, e as fontes (Figtree e Inter) servidas do próprio site, sem
 | 44 | Site - Avisar a Maria | todo minuto | `maria_saida`, `config_segredos` (`rx_maria_saida_lote`); `chat_pedidos` (`rx_chat_atrasados`, `sql/125`) | `maria_saida` (`rx_maria_saida_resultado`, que também apaga a dúvida do pedido do chat entregue) | 02 (a falha, sem dado pessoal; o pedido do chat não entregue em 10 minutos, em Vendas, com a dúvida e sem o contato) | a API da Maria (`/webhook/api/v1/eventos`), desligada até o Jean ligar (DEC-260) |
 | 45 | Site - Chat da Maria | webhook `POST /chat-maria` (a janela do chat em `assets/chat-maria.js`) | `central_config`, `config_segredos`, `maria_saida` (`rx_chat_estado`); `central_acesso` (o e-mail do Jean) | `chat_pedidos` e, com a Maria atendendo, `maria_saida` (`rx_chat_pedido_gravar`, `sql/125`) | 02 (Vendas: com a Maria, sem a dúvida; na reserva, com a dúvida, Q-CM-7) | Resend (na reserva, um e-mail ao Jean sem dado pessoal, dentro do teto do dia, DEC-267) |
 | 46 | Site - Pessoa que saiu da Maria | webhook `POST /maria/saida` (a Maria, com o cabeçalho `x-ml-chave`) | `config_segredos` (o SHA-256 da chave), `cadastro`, `mini_teste`, `pedidos_demonstracao`, `chat_pedidos` (o telefone de quem tem o código) | `maria_saiu_recebidos`, `maria_bloqueados`, `maria_saida` (o que ia à pessoa desiste) (`rx_maria_pessoa_saiu`, `sql/134`) | — | — (nasce desligado: 503 até o Jean gerar a chave, DEC-278) |
-O 42 (Site - Datalog da demo) existia só pela demonstração do Dr. André e saiu com ela (DEC-221, #267).
+O 42 (Site - Datalog da demo) existia só pela demonstração do antigo cliente Enterprise e saiu com ela (DEC-221, #267).
 
 ## 40: mini teste da assistente
 
@@ -481,7 +481,7 @@ site (a lista das páginas e o que cada uma pode chamar, com o motivo).
 
 Também no PR C: o `t` do onboarding sai do endereço de origem que vai ao Google Analytics (como o `ref`). A trava
 "nenhuma página sem regra" do `verificar_site.mjs` vale para todas as páginas, sem exceção desde a DEC-221 (antes, as 14
-páginas da `demo/drandrepontes/` ficavam de fora, na lista `ANTIGA_PAGINAS`). A fonte da Central
+páginas da demonstração por link do antigo cliente Enterprise ficavam de fora, na lista `ANTIGA_PAGINAS`). A fonte da Central
 (`central/fonte/pagina.html`) precisa da regra `default-src 'none'`, que o `central_montar.mjs` troca pela de verdade.
 
 ## Pontos de atenção
@@ -511,7 +511,7 @@ comentários sem número de achado (N-51; o `verificar_site.mjs` recusa). As out
 
 **PR 2 da ordem de 22/10/2026 (`rxsync` #76, Merge em 22/10/2026, 20h44):** a Política v18 (DEC-143 e DEC-144), as
 telas do painel (pausa, acessos e fim do contrato, ver [painel](painel.md)) e da Central (enviar conversas, histórico do
-painel, mini testes e "fora da saúde", ver [central](central.md)), o aviso curto na demonstração do Dr. André, o
+painel, mini testes e "fora da saúde", ver [central](central.md)), o aviso curto na demonstração do antigo cliente Enterprise, o
 tratamento do `ok: false` do registro dela, o Chart.js no próprio site e os textos do W-07 e do W-08. O
 `verificar_site.mjs` passa a acusar script de CDN fora da `demo/` e a conferir a versão da Política e as promessas que
 saíram dela.
@@ -565,7 +565,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-092](../decisoes.md#dec-092) · Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31
 - [DEC-093](../decisoes.md#dec-093) · Importação da agenda por planilha, no molde da DEC-040
 - [DEC-089](../decisoes.md#dec-089) · Demonstração: Pacote V1 pós-reunião na página do escopo, sem mudar o escopo
-- [DEC-090](../decisoes.md#dec-090) · Demonstração do Dr. André: nome AG Melhor Versão e identidade visual dele
+- [DEC-090](../decisoes.md#dec-090) · Demonstração do antigo cliente Enterprise: nome antigo cliente Enterprise e identidade visual dele
 - [DEC-094](../decisoes.md#dec-094) · Link de conexão do WhatsApp com prazo; limite no "reenviar" do painel
 - [DEC-097](../decisoes.md#dec-097) · Entrada do painel com e-mail e senha; o link antigo para quando a clínica cria a senha
 - [DEC-101](../decisoes.md#dec-101) · Sem checagem pública de e-mail na contratação
@@ -580,9 +580,9 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-144](../decisoes.md#dec-144) · Política v18 também declara a IA da Central, tira o backup da seção 8 e cita o recebimento de e-mails
 - [DEC-150](../decisoes.md#dec-150) · Termos v7 no banco antes do site: a chave `termos_v7` (nível 3, data gravada uma vez) e as duas regras (contrato novo × quem já é cliente)
 - [DEC-151](../decisoes.md#dec-151) · Política v19 e Termos v7: sem promessa de backup diário nem de atualização periódica
-- [DEC-152](../decisoes.md#dec-152) · CSP em todas as páginas do site; estilos livres só no chat e nos Termos v1 a v6; a demonstração do Dr. André fica de fora
+- [DEC-152](../decisoes.md#dec-152) · CSP em todas as páginas do site; estilos livres só no chat e nos Termos v1 a v6; a demonstração do antigo cliente Enterprise fica de fora
 - [DEC-154](../decisoes.md#dec-154) · E-mail recebido: o aviso interno leva só o aviso e o domínio do remetente; o e-mail se lê no Resend (substituída por DEC-184)
-- [DEC-153](../decisoes.md#dec-153) · O projeto do Dr. André não muda mais (o repositório vai ser excluído) (substituída por DEC-221)
+- [DEC-153](../decisoes.md#dec-153) · O projeto do antigo cliente Enterprise não muda mais (o repositório vai ser excluído) (substituída por DEC-221)
 - [DEC-160](../decisoes.md#dec-160) · Resend: a recusa do `/email-recebido` foi abandonada; o 41 fica em `observar`
 - [DEC-164](../decisoes.md#dec-164) · Taxa de implantação de R$ 999 mantida e explicada no site
 - [DEC-165](../decisoes.md#dec-165) · Plano Gestão: o selo continua "Recomendado"
@@ -601,7 +601,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-213](../decisoes.md#dec-213) · O painel antigo sai por inteiro (a página de passagem, o aviso do `?t=` e as assinaturas antigas das funções)
 - [DEC-214](../decisoes.md#dec-214) · As demonstrações por link saem do sistema inteiro: `demo/clinica/`, o workflow 43 e a Política v23
 - [DEC-219](../decisoes.md#dec-219) · Termos v9 e Política v24 (aplicam a DEC-195, a DEC-216 e a DEC-218); a chave `termos_v9` (`sql/105`); quem contratou numa versão mais nova que a de quem já é cliente segue nela
-- [DEC-221](../decisoes.md#dec-221) · O projeto do Dr. André sai por inteiro (a `demo/drandrepontes/`, o workflow 42, as `demo_*` e a Política v25); o plano Enterprise e a API ficam
+- [DEC-221](../decisoes.md#dec-221) · O projeto do antigo cliente Enterprise sai por inteiro (a demonstração por link do antigo cliente Enterprise, o workflow 42, as `demo_*` e a Política v25); o plano Enterprise e a API ficam
 - [DEC-224](../decisoes.md#dec-224) · A prospecção saiu do site: o código `?ref=`, o aviso do clique, a origem do clique e a da campanha no cadastro (o `data-origem` fica só para o Google Analytics); Política v26
 - [DEC-237](../decisoes.md#dec-237) · Os Termos v10 (a BrasilAPI, o sslip.io e o Reservio no Anexo II); a chave `termos_v10` (`sql/115`); um e-mail só com a v9
 - [DEC-276](../decisoes.md#dec-276) · Os Termos v11 e a Política v29: a versão única da DEC-262, sem a retomada, com o suporte e as mensagens da assistente da RXSync; o link de todas as páginas na v11

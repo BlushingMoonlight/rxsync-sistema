@@ -65,7 +65,7 @@ Essencial (DEC-102).
 | 1.14 | ~~Demonstração por link~~ | Saiu no `sql/102` (DEC-214): `demo/clinica/`, o workflow 43 e as tabelas `demonstrac*` não existem mais; um link antigo cai na página "não encontrada" | — | — | — | — | DEC-214 |
 | 1.15 | ~~Manual, fluxogramas e tutorial da demonstração~~ | Saiu com a 1.14 (DEC-214) | — | — | — | — | DEC-214 |
 | 1.16 | ~~IA simulada da demonstração~~ | Saiu com a 1.14 (DEC-214) | — | — | — | — | DEC-214 |
-| 1.17 | ~~Demonstração do Dr. André (AG Melhor Versão)~~ | Saiu pela DEC-221 (#267): a `demo/drandrepontes/` do site, o workflow 42 e as tabelas e funções `demo_*` (`sql/107`) | — | — | — | saiu | DEC-221 · #267 |
+| 1.17 | ~~Demonstração do antigo cliente Enterprise ~~ | Saiu pela DEC-221 (#267): a demonstração por link do antigo cliente Enterprise do site, o workflow 42 e as tabelas e funções `demo_*` (`sql/107`) | — | — | — | saiu | DEC-221 · #267 |
 | 1.18 | Teste da assistente no site (`teste.html`) | Chat com a caixa de teste da clínica, antes ou durante o teste grátis | `teste.html?token=` › Chatwoot › 10 | clínica | todos | ✅ | — |
 | 1.19 | SEO e GEO | Título, descrição, dados estruturados (desde a DEC-210, uma oferta por preço, conferida com o `precos_oficiais.json`), `sitemap.xml` com o `lastmod` conferido, `noindex` nas páginas privadas; o `robots.txt` com os buscadores, as buscas dos assistentes de IA e os robôs de treino pelo nome (Bytespider barrado) e as páginas de uso fora; as Dúvidas com "O que é a RXSync?", "Para quem é?", "Quanto custa?" e "Como funciona?"; sem `llms.txt`. O Bing, as 8 perguntas do mês e o canal "IA" do Analytics: `docs/geo.md` | `index.html`, `sitemap.xml`, `robots.txt` | buscadores e assistentes de IA | — | 🟡 (a meta do Search Console está comentada) | DEC-117, DEC-210 · #167 (J-25) |
 | 1.20 | Fontes e bibliotecas no próprio site | Figtree, Inter, Tailwind gerado, Lucide; nada de CDN | `assets/fontes`, `assets/vendor` | — | — | ✅ | DEC-117 · (#93 fechada) |
@@ -613,7 +613,7 @@ Comparei o catálogo com os Termos v6, a Política v18, o site, o mapa e as Issu
 | B2 | ~~Dados do paciente no aviso interno (12) e do mini teste (40)~~ | 12, 40 | tirados (PR 1 de 22/10, DEC-134) | #158 (S-01, W-02) | feito |
 | B3 | **[pendência, #89]** Suboperadores fora da lista: BrasilAPI, sslip.io, SerpAPI (no Anexo II; saiu com a prospecção, DEC-224), Reservio | Termos Anexo II 9; Política 6 | listados na Política v18 (`rxsync` #76); o Anexo II dos Termos (v9) ainda não lista BrasilAPI, sslip.io e Reservio: fica para os Termos v10 | #104 (fechada) | P4 |
 | B4 | ~~`pacientes_exclusoes` sem prazo~~ | banco | 5 anos depois do fim do contrato (PR 1 de 22/10, DEC-134); a v18 diz | #158 (S-07) | feito no sistema |
-| B5 | ~~Datalog do Dr. André sem prazo~~ | 42, `demo_*` | prazo de 90 dias e IP resumido (PR 1 de 22/10, DEC-134); aviso na demo e Política v18 (`rxsync` #76) | #99 | feito |
+| B5 | ~~Datalog do antigo cliente Enterprise sem prazo~~ | 42, `demo_*` | prazo de 90 dias e IP resumido (PR 1 de 22/10, DEC-134); aviso na demo e Política v18 (`rxsync` #76) | #99 | feito |
 | B6 | ~~Equipe removida e convite vencido para sempre~~ | `painel_usuarios` | 30 e 7 dias (PR 1 de 22/10, DEC-134) | #158 (N-03) | feito |
 | B7 | ~~Formulário da AVX dentro da RXSync~~ | — | — | saiu (DEC-229) | — |
 | B8 | ~~A IA da Central vai mandar dados de clientes à OpenAI~~ | workflow 06 (PR 3) | declarada na Política v18, seções 3, 5, 6 e 8 (DEC-144) | #89 | feito |
@@ -687,8 +687,8 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-154](../decisoes.md#dec-154) · E-mail recebido: o aviso interno leva só o aviso e o domínio do remetente; o e-mail se lê no Resend (substituída por DEC-184)
 - [DEC-150](../decisoes.md#dec-150) · Termos v7 no banco antes do site: a chave `termos_v7` (nível 3, data gravada uma vez) e as duas regras (contrato novo × quem já é cliente)
 - [DEC-151](../decisoes.md#dec-151) · Política v19 e Termos v7: sem promessa de backup diário nem de atualização periódica
-- [DEC-152](../decisoes.md#dec-152) · CSP em todas as páginas do site; estilos livres só no chat e nos Termos v1 a v6; a demonstração do Dr. André fica de fora
-- [DEC-153](../decisoes.md#dec-153) · O projeto do Dr. André não muda mais (o repositório vai ser excluído) (substituída por DEC-221)
+- [DEC-152](../decisoes.md#dec-152) · CSP em todas as páginas do site; estilos livres só no chat e nos Termos v1 a v6; a demonstração do antigo cliente Enterprise fica de fora
+- [DEC-153](../decisoes.md#dec-153) · O projeto do antigo cliente Enterprise não muda mais (o repositório vai ser excluído) (substituída por DEC-221)
 - [DEC-156](../decisoes.md#dec-156) · Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor
 - [DEC-157](../decisoes.md#dec-157) · A assistente se apresenta pela frase da clínica; sem texto fixo de emergência (o S6 não será feito)
 - [DEC-158](../decisoes.md#dec-158) · Backup do banco: manual, feito pelo Jean
@@ -714,7 +714,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-203](../decisoes.md#dec-203) · A moldura comum e a escala dos celulares, o "R$" fixo no painel e a entrada igual no painel e na Central
 - [DEC-212](../decisoes.md#dec-212) · O fim do link do painel com token (`?t=`)
 - [DEC-213](../decisoes.md#dec-213) · O painel antigo sai por inteiro (a página de passagem, o aviso do `?t=` e as assinaturas antigas das funções)
-- [DEC-221](../decisoes.md#dec-221) · O projeto do Dr. André sai por inteiro; o plano Enterprise e a API ficam
+- [DEC-221](../decisoes.md#dec-221) · O projeto do antigo cliente Enterprise sai por inteiro; o plano Enterprise e a API ficam
 - [DEC-223](../decisoes.md#dec-223) · Pix fora do Asaas sem atraso nem suspensão (`pagamento_fora_asaas`, `sql/108`; vencimento todo dia 15) e o WhatsApp que cai: faixa no painel e e-mail à clínica
 - [DEC-226](../decisoes.md#dec-226) · O Pix combinado fora do Asaas marcado e desmarcado pela Central (ficha › Cobrança, nível 3, `sql/111`)
 - [DEC-224](../decisoes.md#dec-224) · A prospecção saiu (1.11, 6.39 a 6.48, 7.10 a 7.14, 7.25, 9.10, C-43 a C-46); o "Custo de IA (assistente da Central)" com o preço da OpenAI em 2 chaves e a ação `custo_ia_preco_salvar`; Política v26

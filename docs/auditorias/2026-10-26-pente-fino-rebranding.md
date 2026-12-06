@@ -9,7 +9,7 @@ front (DEC-156, plano concluído em 26/10/2026). O pedido incluía:
 
 **O que ficou de fora:**
 - o n8n e o banco, que não foram analisados;
-- o projeto do Dr. André (DEC-153);
+- o projeto do antigo cliente Enterprise (DEC-153);
 - o texto da Política e dos Termos, que não foi mudado (só a lista no fim, para o Jean decidir).
 
 **Base:**

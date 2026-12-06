@@ -1,4 +1,5 @@
--- Teste do sql/084 (DEC-188): a clínica da Dra. Regina Biasoli, que pagou por Pix fora do Asaas em 14/10/2026. Num banco
+-- Teste do sql/084 (DEC-188): a clínica CLI-904, que pagou por Pix fora do Asaas em 14/10/2026. Num banco
+-- (O nome na linha do INSERT precisa ficar: o sql/084, já aplicado, acha a clínica por ele.)
 -- LOCAL com instalacao/, sql/historico/ e sql/ aplicados (o banco-modelo dos cenários serve). Tudo roda numa transação
 -- desfeita no fim. Os dados são de teste (o nome bate com o que o arquivo procura; os números do Asaas são inventados).
 -- Confere: o cadastro (Implantação completa com suporte até 14/10/2027, último pagamento 14/10/2026, primeiro vencimento

@@ -119,8 +119,8 @@ correspondente.
 | [DEC-149](#dec-149) | Contatos do Chatwoot: saem com a clínica que sai, menos os protegidos; os que sobraram de antes, só com o "pode" do Jean | vigente | N-33 |
 | [DEC-150](#dec-150) | Termos v7 no banco antes do site: a chave `termos_v7` (nível 3, data gravada uma vez) e as duas regras (contrato novo × quem já é cliente) | vigente | — |
 | [DEC-151](#dec-151) | Política v19 e Termos v7: sem promessa de backup diário nem de atualização periódica; o resto do texto como está | vigente | N-38, N-72 |
-| [DEC-152](#dec-152) | CSP em todas as páginas do site; estilos livres só no chat e nos Termos v1 a v6; a demonstração do Dr. André fica de fora | vigente | N-39 |
-| [DEC-153](#dec-153) | O projeto do Dr. André não muda mais (o repositório vai ser excluído) | substituída por DEC-221 | — |
+| [DEC-152](#dec-152) | CSP em todas as páginas do site; estilos livres só no chat e nos Termos v1 a v6; a demonstração do antigo cliente Enterprise fica de fora | vigente | N-39 |
+| [DEC-153](#dec-153) | O projeto do antigo cliente Enterprise não muda mais (o repositório vai ser excluído) | substituída por DEC-221 | — |
 | [DEC-154](#dec-154) | E-mail recebido: o Telegram leva só o aviso e o domínio do remetente; o e-mail se lê no Resend | substituída por DEC-184 | N-34 |
 | [DEC-155](#dec-155) | Cenário do simulador sem resultado esperado reprova; os que estavam assim ganharam o que conferir | vigente | — |
 | [DEC-158](#dec-158) | Backup do banco: manual, feito pelo Jean | vigente | J-04 |
@@ -192,7 +192,7 @@ correspondente.
 | [DEC-087](#dec-087) | Central: sinal de vida do 52 e do 53 e o disparo segurado | substituída por DEC-224 (a prospecção saiu) | — |
 | [DEC-088](#dec-088) | Públicos na prospecção: a busca e os contatos saem do conjunto, como no Meta Ads | substituída por DEC-224 (a prospecção saiu) | — |
 | [DEC-089](#dec-089) | Demonstração: Pacote V1 pós-reunião na página do escopo, sem mudar o escopo | vigente | — |
-| [DEC-090](#dec-090) | Demonstração do Dr. André: nome AG Melhor Versão e identidade visual dele | vigente | — |
+| [DEC-090](#dec-090) | Demonstração do antigo cliente Enterprise: nome antigo cliente Enterprise e identidade visual dele | vigente | — |
 | [DEC-096](#dec-096) | Prompt da prospecção inteiro: ver, editar o texto da campanha, testar a conversa e trava de preço | substituída por DEC-224 (a prospecção saiu) | — |
 | [DEC-098](#dec-098) | Revisar conversas e "Sugerir melhorias" da prospecção, com a chave travada até o balanceamento assinado | substituída por DEC-224 (a prospecção saiu) | — |
 | [DEC-110](#dec-110) | Prompt da prospecção com a implantação de R$ 999 e a regra do teste grátis | substituída por DEC-224 (a prospecção saiu) | — |
@@ -225,7 +225,7 @@ correspondente.
 | [DEC-185](#dec-185) | Asaas da RXSync na produção: adiada, continua no sandbox até o Jean decidir; pronto: o 30 não cobra a clínica de teste da cobrança na produção; nota fiscal desligada até o código do contador | adiada | #66 |
 | [DEC-186](#dec-186) | Entrada da Central pelo código no e-mail de cadastro (workflow 04, "Mandar código por e-mail"); o app autenticador sai; trava do e-mail no `sql/083`; substitui a DEC-180 | vigente | #225 |
 | [DEC-187](#dec-187) | Depois da auditoria de fluxo e design: "Precisa de você" em tudo o que se vê; o painel fica em 400 KB e a FAQ vai para um arquivo à parte; "Cobrar a Implantação completa" sai do plano; o workflow 02 passa a se chamar "02 - Sistema - Avisos" | vigente | auditoria de 01/11/2026 |
-| [DEC-188](#dec-188) | Pix fora do Asaas: `cobranca_inicio` (primeiro vencimento combinado), `implantacao_paga_em`, `asaas_sem_avisos` no 30; a clínica da Dra. Regina Biasoli; a receita mensal conta quem já pagou em implantação (muda a DEC-146) | vigente, menos o vencimento (dia 15) e o atraso depois do go-live (substituídos pela DEC-223) | — |
+| [DEC-188](#dec-188) | Pix fora do Asaas: `cobranca_inicio` (primeiro vencimento combinado), `implantacao_paga_em`, `asaas_sem_avisos` no 30; a clínica da CLI-904; a receita mensal conta quem já pagou em implantação (muda a DEC-146) | vigente, menos o vencimento (dia 15) e o atraso depois do go-live (substituídos pela DEC-223) | — |
 | [DEC-189](#dec-189) | Busca de públicos: paginação pela SerpAPI (`serpapi_pagination.next`), telefone fixo conferido no WhatsApp (até 15 por número por dia) e o modelo "Médicos" | substituída por DEC-224 (a prospecção saiu) | — |
 | [DEC-190](#dec-190) | Excluir a clínica pela Central (de teste: na hora; de verdade: encerra hoje e os dados saem em 15 dias), marcar como teste só quem nunca pagou, o e-mail de entrada do dono e a origem da campanha | vigente | — |
 | [DEC-191](#dec-191) | A árvore nova da Central (Vendas; barras do iPad e do celular), o tour do painel por tarefa, a demonstração com a faixa branca, o Consent Mode básico, os eventos recomendados (sign_up principal) e a página do anúncio com noindex | vigente (em parte: DEC-211) | — |
@@ -251,27 +251,27 @@ correspondente.
 | [DEC-211](#dec-211) | A prospecção mais simples: sai o que não funciona, o raro sai da tela e fica no banco, um prompt por campanha, a campanha em 5 passos com "Ligar a campanha" e a Prospecção sem abas, com "Retomar" | substituída por DEC-224, menos o preço da OpenAI preenchido em Métricas, que fica (`sql/109`) | — |
 | [DEC-212](#dec-212) | O fim do link do painel com token (`?t=`): só a sessão abre o painel; saem a chave `painel_link_antigo`, o `reenviar` do 24, o `senha_pedir_link` e a `rx_email_painel_novo`; as ações da Central passam a "Reenviar o endereço do painel" e "Encerrar todos os acessos" | vigente | J-23 |
 | [DEC-213](#dec-213) | O painel antigo sai por inteiro: a página `autoedicao.html`, o aviso do `?t=` e as assinaturas antigas das funções (`sql/101`) | vigente | J-23 |
-| [DEC-214](#dec-214) | As demonstrações por link saem do sistema inteiro (`demo/clinica/`, Central › Demonstrações, workflow 43 e `sql/102`); o formulário "Pedir demonstração" e a demonstração do Dr. André ficam | vigente | — |
+| [DEC-214](#dec-214) | As demonstrações por link saem do sistema inteiro (`demo/clinica/`, Central › Demonstrações, workflow 43 e `sql/102`); o formulário "Pedir demonstração" e a demonstração do antigo cliente Enterprise ficam | vigente | — |
 | [DEC-215](#dec-215) | Reativar a clínica do plano anual à vista até o vencimento sugerido (`sql/103`); os relatórios do pente fino podem ganhar uma seção de retomada (exceção à DEC-118) | vigente | — |
 | [DEC-216](#dec-216) | Termos e Política: o Resend com a agenda e os pacientes, e o "Sugerir melhorias" fora da Política, acertados na próxima versão de cada um | vigente (aplicada pela DEC-219) | — |
 | [DEC-217](#dec-217) | Os testes do painel no Safari, no GitHub, com o limite de 45 minutos (como o Chrome) | vigente | — |
 | [DEC-218](#dec-218) | Política e Termos: a seção 3.1 da Política sem o "Sugerir melhorias" e o Anexo I, 3.1, dos Termos sem a "isenção da Taxa de Implantação", acertados na próxima versão de cada um | vigente (aplicada pela DEC-219) | — |
 | [DEC-219](#dec-219) | Os Termos v9 e a Política v24 (aplicam a DEC-195, a DEC-216, a DEC-218 e o J-50; fecham a #257), a chave `termos_v9` e as versões novas aceitas no painel enquanto a chave não é ligada (`sql/105`) | vigente | — |
 | [DEC-220](#dec-220) | "Números que ela não responde" com até 3000 letras (antes, 300), no painel, na Central (`sql/106`) e nos workflows 13, 22 e 24 | vigente | — |
-| [DEC-221](#dec-221) | O projeto do Dr. André sai por inteiro (`demo/drandrepontes/`, workflow 42, tabelas e funções `demo_*`, Política v25; o repositório `rxsync-enterprise-evoluir` é apagado); o plano Enterprise e a API ficam | vigente | — |
+| [DEC-221](#dec-221) | O projeto do antigo cliente Enterprise sai por inteiro (a demonstração por link do antigo cliente Enterprise, workflow 42, tabelas e funções `demo_*`, Política v25; o repositório do antigo cliente Enterprise é apagado); o plano Enterprise e a API ficam | vigente | — |
 | [DEC-222](#dec-222) | O repositório adota o `saas-standards` (bloco v6 no `CLAUDE.md`, `.gitignore` do modelo); o Merge passa a ser do orquestrador, com a CI verde; PR que apaga dado em produção, só com o ok do Jean | vigente | — |
 | [DEC-223](#dec-223) | Pix fora do Asaas sem atraso nem suspensão (`pagamento_fora_asaas`, `sql/108`; vencimento todo dia 15) e o WhatsApp que cai: faixa no painel e e-mail à clínica | vigente (a marca muda pela Central: DEC-226); as 2 checagens, pela DEC-257 | — |
 | [DEC-224](#dec-224) | A prospecção sai do RXSync sem sobrar nada: workflows 50 a 54, tabelas `prosp_*`, Central, assistente, site, Política v26, verificadores e documentos; o preço do token da IA fica em Métricas | vigente (concluída) | — |
 | [DEC-225](#dec-225) | Sem Telegram em nenhum lugar: a chave do aviso interno passa a se chamar `aviso_equipe` (`sql/110`, workflows, verificador, cenários e documentos) | vigente | — |
 | [DEC-226](#dec-226) | O Pix combinado fora do Asaas marcado e desmarcado pela Central (ficha › Cobrança, nível 3, `sql/111`) | vigente | — |
-| [DEC-227](#dec-227) | A Dra. Regina (CLI-904) fica: sem cobrança em 15/12/2026, a próxima em 15/01/2027, sem cancelamento; o plano não muda (`sql/113`) | vigente | — |
+| [DEC-227](#dec-227) | A clínica CLI-904 fica: sem cobrança em 15/12/2026, a próxima em 15/01/2027, sem cancelamento; o plano não muda (`sql/113`) | vigente | — |
 | [DEC-228](#dec-228) | A prova do GitHub no 00 pelo crypto do Node (`NODE_FUNCTION_ALLOW_BUILTIN=crypto` no Compose do n8n), com o Web Crypto e o token como reserva | vigente (o método no resumo da publicação: DEC-232) | — |
 | [DEC-229](#dec-229) | O formulário da AVX sai do RXSync: nada no 41 nem no 02; os avisos dela e o assunto AVX saíram da Central no `sql/114` (ADR 0011) | vigente | — |
 | [DEC-230](#dec-230) | E-mail recebido: o Jean lê no Resend (o `contato@`, canal da Política para os titulares, inclusive); o 41 continua só com o aviso; ele responde pelo próprio e-mail; nenhuma chave nova no Resend | vigente | — |
 | [DEC-231](#dec-231) | Design pelo caminho do ADR 0004 reescrito (pesquisa → protótipo em HTML → código, bloco v9); a ferramenta de design de terceiros sai de tudo, inclusive o ícone dela da cópia do Lucide do site | vigente | — |
 | [DEC-232](#dec-232) | O resumo da Action "Publicar" diz por qual método o 00 conferiu a prova do GitHub (crypto do Node, Web Crypto ou só o token) | vigente | — |
-| [DEC-233](#dec-233) | Fase 4: as respostas do Jean às Q-F4-1 a Q-F4-16 (a Tudech não vem, o Chatwoot e a Evolution num Postgres dedicado novo, o n8n num endereço novo trocado em tudo, a clínica de teste nova, Métricas do zero, janelas o quanto antes) | vigente; o Postgres dedicado novo, substituído pela DEC-255 | — |
-| [DEC-234](#dec-234) | A Tudech (CLI-903) fica "Suspenso", não passa pelo fim de contrato pelo 31 e não vem para o banco novo; some com o Postgres dedicado (Q-F4-17) | vigente | — |
+| [DEC-233](#dec-233) | Fase 4: as respostas do Jean às Q-F4-1 a Q-F4-16 (a CLI-903 não vem, o Chatwoot e a Evolution num Postgres dedicado novo, o n8n num endereço novo trocado em tudo, a clínica de teste nova, Métricas do zero, janelas o quanto antes) | vigente; o Postgres dedicado novo, substituído pela DEC-255 | — |
+| [DEC-234](#dec-234) | A clínica CLI-903 fica "Suspenso", não passa pelo fim de contrato pelo 31 e não vem para o banco novo; some com o Postgres dedicado (Q-F4-17) | vigente | — |
 | [DEC-235](#dec-235) | Fase 4, trilha 1: o Chatwoot e a Evolution nos endereços automáticos do Dokploy (os 12 workflows, os cenários, o site e os documentos) e a Política v27 (o sslip.io também no chat e no WhatsApp) | vigente | — |
 | [DEC-236](#dec-236) | Fase 4: o workflow 07 e a Action "Fase 4" montam, copiam e conferem o banco novo, sem as linhas saírem do n8n; temporários (saem no PR 6) | vigente | — |
 | [DEC-237](#dec-237) | Os Termos v10 com a Fase 4 (a BrasilAPI, o sslip.io e o Reservio no Anexo II; `sql/115`, a chave `termos_v10`; um e-mail só com a v9) | vigente (a chave e o e-mail: substituídos em parte pela DEC-262) | — |
@@ -286,13 +286,13 @@ correspondente.
 | [DEC-246](#dec-246) | A cópia completa do Postgres antigo é apagada logo depois do teste de restauração, no mesmo dia do fim (Q-F4-18) | vigente | — |
 | [DEC-248](#dec-248) | As telas do Reservio no padrão do painel (#223): "Ajustes da agenda" sem moldura, como as outras entradas da tela; o que fazer no Reservio em Hoje e no "Filtro" da Agenda, com "Já fiz"; a Nova consulta só com os horários livres do Reservio e o serviço obrigatório; "Sincronizar agora" e "Como funciona" no ⋯ | vigente | — |
 | [DEC-249](#dec-249) | O n8n de hoje usa SQLite: os workflows e as credenciais (criptografadas, com a mesma chave) passam pela linha de comando do n8n; o fuso fica `Europe/Berlin`; o ensaio 2 e a janela em 04/12, a trilha 3 em 05/12 e o fim em 06/12 | vigente; as datas da trilha 3 e do fim, substituídas pela DEC-253; o fuso, pela DEC-256 | — |
-| [DEC-250](#dec-250) | Os domínios antigos (`app.` e `api.`) e o DNS saem no dia do fim, depois da 7.2, sem o registro de acessos do Traefik: tirar do Dokploy, conferir a Dra. Regina e apagar o DNS; se algo quebrar, o domínio volta | vigente | — |
+| [DEC-250](#dec-250) | Os domínios antigos (`app.` e `api.`) e o DNS saem no dia do fim, depois da 7.2, sem o registro de acessos do Traefik: tirar do Dokploy, conferir a clínica CLI-904 e apagar o DNS; se algo quebrar, o domínio volta | vigente | — |
 | [DEC-251](#dec-251) | O "Reconectar ou trocar o número" mostra o código direto, sem religar antes: com a conexão travada (`connecting`), o 23 desfaz a sessão (o logout da Evolution) antes de pedir o código; no celular da clínica, o código de números; o "Reconectar" da faixa já começa | vigente | — |
 | [DEC-252](#dec-252) | A vigia religa sozinha a conexão travada (`connecting`), uma vez por queda (o "Restart" da Evolution), e nunca desconecta ninguém; o alerta da queda traz o motivo guardado pela Evolution | vigente; as 2 checagens, pela DEC-257 | — |
-| [DEC-253](#dec-253) | Tudo do RXSync fecha em 04/12/2026: a trilha 3 logo depois da trilha 2 e antes de a Dra. Regina reconectar o WhatsApp (ela lê o código uma vez só), depois o conserto do WhatsApp, o fim, o Asaas e a fila | vigente; a parada do Chatwoot na trilha 3, substituída pela DEC-255 | — |
+| [DEC-253](#dec-253) | Tudo do RXSync fecha em 04/12/2026: a trilha 3 logo depois da trilha 2 e antes de a clínica CLI-904 reconectar o WhatsApp (ela lê o código uma vez só), depois o conserto do WhatsApp, o fim, o Asaas e a fila | vigente; a parada do Chatwoot na trilha 3, substituída pela DEC-255 | — |
 | [DEC-254](#dec-254) | O "Lead sem aceite" não tem data nem IP de aceite (o 20 grava os dois só no aceite; o `sql/119` limpa os que ficaram); o cadastro novo, lead e aceite, vai ao Jean por e-mail com o nome, o telefone, o código e o passo | vigente | — |
 | [DEC-255](#dec-255) | A trilha 3 só da Evolution, num Postgres dentro do Compose dela (`rxsync-evolution-pg`); o Chatwoot fica no Postgres do próprio Compose; a importação do Chatwoot sai; a chave geral da Evolution e o Redis trocados no fim | vigente | — |
-| [DEC-256](#dec-256) | O registro do fim da Fase 4 (04/12/2026): o n8n no fuso de Brasília, o Redis antigo da Evolution que já não existia e a causa provável das quedas do WhatsApp da Dra. Regina | vigente | — |
+| [DEC-256](#dec-256) | O registro do fim da Fase 4 (04/12/2026): o n8n no fuso de Brasília, o Redis antigo da Evolution que já não existia e a causa provável das quedas do WhatsApp da clínica CLI-904 | vigente | — |
 | [DEC-257](#dec-257) | A vigia do WhatsApp de 5 em 5 minutos, com o alerta aos 10 minutos fora; o aparelho desfeito pelo próprio WhatsApp (401 ou 403) avisado na hora, como "precisa reconectar", ao Jean, à clínica, na faixa do painel e na Central; o 10 ignora o contato-robô; os registros da Evolution sem o conteúdo das mensagens | vigente | — |
 | [DEC-258](#dec-258) | O conhecimento da Maria para a RXSync (`maria/conhecimento.md` e `maria/perguntas.json`), conferido em todo PR, e a Action "Publicar na Maria", desligada até o Jean gravar a chave | vigente | — |
 | [DEC-259](#dec-259) | A caixa do WhatsApp (cadastro, mini teste e pedido de demonstração), a campanha (UTM) no cadastro e o cadastro parado há 12 meses apagado; os Termos v11 vão para o passo 17 | vigente (os Termos v11 sozinhos: substituída em parte pela DEC-262; o prazo do cadastro parado antes da conta, pela DEC-265) | — |
@@ -478,7 +478,7 @@ Onde foi parar cada código usado antes deste registro.
 ### DEC-009
 **A demonstração do Enterprise continua no site público**
 - **Data:** 14/10/2026.
-- **Decisão:** a pasta `demo/drandrepontes/` do `rxsync` continua no ar.
+- **Decisão:** a pasta da demonstração por link do antigo cliente Enterprise do `rxsync` continua no ar.
 - **Por quê:** não registrado.
 - **Descartado:** tirar a demo do site público.
 - **Situação:** vigente. O que fica exposto está na #106; o registro de uso, na #99.
@@ -637,10 +637,10 @@ Onde foi parar cada código usado antes deste registro.
   - o item 27 sai do Projeto 1 e fica para quando um cliente pedir; o número 27 não é reaproveitado;
   - mesmo assim, as consultas que vêm do Reservio passam a ganhar `paciente_id`, novas e antigas (P1 dos "pequenos");
   - escopo do Projeto 1 versão 3 e um PR só de documentos no Enterprise (P5 dos "pequenos").
-- **Por quê:** o Dr. André não usa Reservio.
+- **Por quê:** o antigo cliente Enterprise não usa Reservio.
 - **Descartado:** fazer o item 27 agora.
 - **Situação:** vigente (a ocupação por profissional do Reservio entrou pela DEC-173). Confirmada pelo Jean em 14/10/2026. O conflito vinha do corpo da #15, desatualizado, que
-  ainda diz "27 Reservio por médico ⏸️ em espera (Dr. André)"; o comentário de 11/10 (21:04) e o
+  ainda diz "27 Reservio por médico ⏸️ em espera (antigo cliente Enterprise)"; o comentário de 11/10 (21:04) e o
   `docs/projeto-1-gestao-inteligente.md` (versões 3 a 5) já diziam que ele saiu.
 - **Código antigo:** P1 e P5 (pequenos, 11/10).
 - **Origem:** #15 (corpo e comentário de 11/10); `docs/projeto-1-gestao-inteligente.md`, item 27 e histórico;
@@ -1238,7 +1238,7 @@ Onde foi parar cada código usado antes deste registro.
 **Datalog da demonstração: temporário e separado**
 - **Data:** 12/10/2026.
 - **Decisão:**
-  - o registro de uso da demonstração do Dr. André fica em tabelas e funções com o prefixo `demo_` (`sql/025`) e num
+  - o registro de uso da demonstração do antigo cliente Enterprise fica em tabelas e funções com o prefixo `demo_` (`sql/025`) e num
     workflow separado (42), sem tocar em nenhum outro;
   - a chave de leitura é sorteada no banco; os webhooks só aceitam a origem `https://rxsync.com.br` (um filtro de robôs
     simples: a origem não prova nada, W-07; a proteção são os limites no banco, `sql/059`);
@@ -2221,7 +2221,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 **Demonstração: Pacote V1 pós-reunião na página do escopo, sem mudar o escopo**
 - **Data:** 16/10/2026.
 - **Decisão:**
-  - a página "Escopo do projeto" da demonstração do Dr. André ganha o botão "Aplicar Pacote V1 · pós-reunião", visível a
+  - a página "Escopo do projeto" da demonstração do antigo cliente Enterprise ganha o botão "Aplicar Pacote V1 · pós-reunião", visível a
     todos os usuários: deixa todos os itens em "incluir" e os 41 do pacote em "tirar" (caixinhas e anotações ficam), com o
     motivo de cada corte, um aviso no topo ("com ajustes" quando ele muda alguma marcação) e o pacote no resumo copiado,
     no resumo em PDF e no "Salvar e enviar". "Limpar marcações" volta ao escopo completo;
@@ -2229,7 +2229,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     motivos vêm do projeto Enterprise (gerador do `dados.js`, sem valores); os valores seguem a cortina de sempre;
   - o `/demo-salvar` (workflow 42) recebe o pacote dentro de `marcacoes` e de `total`, que a `demo_salvar` já guarda
     inteiros: nenhuma mudança no 42 nem no SQL.
-- **Por quê:** mostrar ao Dr. André o pacote sugerido depois da reunião de 13/10/2026, com os valores recalculados, e
+- **Por quê:** mostrar ao antigo cliente Enterprise o pacote sugerido depois da reunião de 13/10/2026, com os valores recalculados, e
   deixar comparar com o escopo completo.
 - **Descartado:** um campo `pacote` solto no envio (a `demo_salvar` não guarda campos fora dos quatro que conhece).
 - **Situação:** vigente. Site no PR do `rxsync` de 16/10/2026.
@@ -2238,26 +2238,26 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Mapa:** [site](mapa/site.md)
 
 ### DEC-090
-**Demonstração do Dr. André: nome AG Melhor Versão e identidade visual dele**
+**Demonstração do antigo cliente Enterprise: nome antigo cliente Enterprise e identidade visual dele**
 - **Data:** 16/10/2026.
 - **Decisão:**
-  - o cliente do projeto Enterprise passa a ser chamado **AG Melhor Versão** em todo texto atual (site, documentos do
-    `rxsync-enterprise-evoluir` e deste repositório). "Clínica Evoluir" só fica nas entradas antigas do histórico e em
-    nomes técnicos que quebrariam links ou dados salvos: o repositório `rxsync-enterprise-evoluir`, a pasta
-    `demo/drandrepontes`, as chaves de armazenamento, os webhooks e as tabelas `demo_*`;
+  - o cliente do projeto Enterprise passa a ser chamado **antigo cliente Enterprise** em todo texto atual (site, documentos do
+    repositório do antigo cliente Enterprise e deste repositório). "antigo cliente Enterprise" só fica nas entradas antigas do histórico e em
+    nomes técnicos que quebrariam links ou dados salvos: o repositório do antigo cliente Enterprise, a pasta
+    a demonstração por link do antigo cliente Enterprise, as chaves de armazenamento, os webhooks e as tabelas `demo_*`;
   - a demonstração inteira (app do paciente, painel, home, escopo, resumo em PDF, fluxo e questionário) segue a
-    identidade dos prints e do logo enviados pelo Dr. André: estilo padrão "AG claro" (id `clean-claro`) e "AG escuro"
-    (id `clean-escuro`), com Couro e Cyber como opção. Logo em `demo/drandrepontes/comum/marca/` e ilustrações próprias em
+    identidade dos prints e do logo enviados pelo antigo cliente Enterprise: estilo padrão "AG claro" (id `clean-claro`) e "AG escuro"
+    (id `clean-escuro`), com Couro e Cyber como opção. Logo em `demonstração por link do antigo cliente Enterprise/comum/marca/` e ilustrações próprias em
     SVG em `comum/ilustracoes.js` (os desenhos dos prints não foram copiados);
   - o app do paciente passa a ter 3 abas (Início, Evolução e Equipe); Picadinha e Perfil abrem pelo Início. As regras
     fixas continuam: o app não calcula dose, o paciente registra só o peso, e os contatos levam ao WhatsApp da clínica
     por área;
   - nada muda no n8n nem no banco: o workflow 42 e as tabelas `demo_*` recebem os mesmos dados.
-- **Por quê:** pedido do Dr. André, para o sistema ficar com a cara da marca dele.
+- **Por quê:** pedido do antigo cliente Enterprise, para o sistema ficar com a cara da marca dele.
 - **Descartado:** renomear o repositório e a pasta do site (quebraria links e marcações salvas).
-- **Situação:** vigente. Site no PR do `rxsync` de 16/10/2026; documentos no PR do `rxsync-enterprise-evoluir`.
+- **Situação:** vigente. Site no PR do `rxsync` de 16/10/2026; documentos no PR do repositório do antigo cliente Enterprise.
 - **Código antigo:** —
-- **Origem:** pedido do Dr. André, repassado pelo Jean (16/10/2026).
+- **Origem:** pedido do antigo cliente Enterprise, repassado pelo Jean (16/10/2026).
 - **Mapa:** [site](mapa/site.md)
 
 ### DEC-096
@@ -2379,7 +2379,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     fora deste pacote;
   - "paga" não entra na API nem nos avisos do Enterprise, por enquanto;
   - a mensagem do link conta 1 mensagem enviada na franquia e só é marcada como enviada quando o Chatwoot a aceita.
-- **Por quê:** pedido de uma clínica do Essencial (Dra. Regina): a secretária gerava à mão um link da maquininha para
+- **Por quê:** pedido de uma clínica do Essencial (clínica CLI-904): a secretária gerava à mão um link da maquininha para
   cada paciente.
 - **Descartado:** o link dentro da resposta da IA (o modelo poderia mudar o endereço); mandar o link para consultas
   marcadas por fora sem a clínica pedir; cancelar sozinho consulta não paga.
@@ -2708,7 +2708,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     (todas as consultas, com situação e "paga") e os pacientes, em páginas de 2.000 linhas, CSV montado no aparelho. O
     histórico de conversas continua **a pedido**, em até 15 dias do encerramento (cláusula 19.2), gerado pela equipe; a
     #67 fica aberta só para a ferramenta das conversas.
-- **Por quê:** pedido da Dra. Regina (exclusão pelo painel) e o pacote final de 20/10/2026: confirmar por e-mail evita o
+- **Por quê:** pedido da clínica CLI-904 (exclusão pelo painel) e o pacote final de 20/10/2026: confirmar por e-mail evita o
   cancelamento sem querer ou por quem não é o dono, e deixa prova do pedido.
 - **Descartado:** cancelar direto no botão, como antes; mudar a cláusula 18.1 (v7 dos Termos logo depois da v6);
   exportar as conversas do Chatwoot neste pacote (opção b da pergunta 6); guardar a prova "pelo prazo do cadastro", que
@@ -2722,7 +2722,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 **Equipe no painel: até 3 pessoas, e o que só o dono faz, conferido no banco**
 - **Data:** 20/10/2026.
 - **Decisão:**
-  - **em todos os planos** (ajuste 2 do Jean; a Dra. Regina está no Essencial): o dono convida **até 3 pessoas** (papel
+  - **em todos os planos** (ajuste 2 do Jean; a clínica CLI-904 está no Essencial): o dono convida **até 3 pessoas** (papel
     `equipe`) em Conta › Equipe (pergunta 8). O convite é a pessoa na lista, ainda sem senha, por **7 dias**: ela cria a
     senha pelo "Criar senha" do painel, com o código no e-mail dela (o mesmo caminho do dono), e marca que leu os Termos
     (registro `termos_ciente`; não é o aceite da clínica, que é do dono). O dono remove: as sessões e os aparelhos
@@ -2744,7 +2744,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     `painel_registro`. Pelo link antigo, o papel é dono (o link só vale antes da primeira senha do dono, e só o dono
     convida);
   - o assistente de gestão pelo WhatsApp continua só nos números autorizados (`dono_whatsapp`, que só o dono muda).
-- **Por quê:** a secretária da Dra. Regina precisa do painel sem usar a senha do dono; a lista fechada no banco segue o
+- **Por quê:** a secretária da clínica CLI-904 precisa do painel sem usar a senha do dono; a lista fechada no banco segue o
   molde dos níveis da Central (DEC-066, DEC-085).
 - **Descartado:** uma pessoa em mais de uma clínica (exige escolher a clínica na entrada; fica para quando houver o
   caso); conferir só na tela; liberar a Equipe só a partir de um plano.
@@ -3055,11 +3055,11 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   - **banco fora do ar:** o workflow 43 responde na hora `{ok:false, motivo:"indisponivel"}` (a página mostra "A demonstração
     está fora do ar por alguns minutos. Tente de novo daqui a pouco.") e o alerta do workflow 01 sai no máximo 1 vez por
     hora, com a contagem na memória do workflow (o mesmo limitador do 50, DEC-124). Pedido do Jean na revisão do PR 1;
-  - **separada da demonstração do Dr. André** (DEC-050, DEC-089, DEC-090): o `sql/025`, as tabelas `demo_*` e o workflow
+  - **separada da demonstração do antigo cliente Enterprise** (DEC-050, DEC-089, DEC-090): o `sql/025`, as tabelas `demo_*` e o workflow
     42 não mudam.
 - **Por quê:** pedido do Jean (21/10/2026): mandar a cada clínica uma demonstração com o nome dela e saber, sem
   perguntar, se ela abriu e o que interessou.
-- **Descartado:** reaproveitar o datalog do Dr. André (temporário, de uma pessoa só e sem prazo, DEC-050); código no
+- **Descartado:** reaproveitar o datalog do antigo cliente Enterprise (temporário, de uma pessoa só e sem prazo, DEC-050); código no
   endereço (`?c=`), que iria para os registros do servidor e para quem recebe o link encaminhado com a prévia do
   WhatsApp; prévia do WhatsApp com o nome da clínica (o site é estático e não monta a prévia por link); o nome do médico
   no Telegram; botão "Chamar no WhatsApp agora" na demonstração; logo da clínica; consentimento como base legal (o
@@ -3306,7 +3306,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     da remoção, e o convite vencido, 7 dias depois de vencer (N-03, decidido em 20/10); `pacientes_exclusoes`, 5 anos
     depois do fim do contrato, como a `conta_exclusoes` (S-07); as conversas do chat do site (caixa do site no Chatwoot da
     RXSync), 180 dias depois da última mensagem (N-12);
-  - **demonstração do Dr. André (#99)**: o registro (`demo_*`) é apagado 90 dias depois do último uso de cada aparelho; o
+  - **demonstração do antigo cliente Enterprise (#99)**: o registro (`demo_*`) é apagado 90 dias depois do último uso de cada aparelho; o
     IP é guardado só resumido (os dois primeiros blocos, o que diz a região, não a pessoa), e os IPs antigos foram
     resumidos; a entrada da demonstração mostra um aviso curto (PR 2, no site);
   - **execuções do n8n (#98)**: o 00, 01, 02, 03, 20, 21, 22, 25, 30 e 31 deixam de guardar as execuções que dão certo
@@ -3505,7 +3505,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     frase de saída (DEC-132); "quem já recebeu": 13 meses;
   - **prazos novos ou ajustados** (DEC-131, DEC-134): pedidos de exclusão do titular (`pacientes_exclusoes`) e da conta,
     5 anos depois do fim do contrato; quem sai da equipe do painel, 30 dias; convite vencido, 7 dias; chat do site, 180
-    dias depois da última mensagem; registro da demonstração do Dr. André, 90 dias depois do último uso, com o IP só
+    dias depois da última mensagem; registro da demonstração do antigo cliente Enterprise, 90 dias depois do último uso, com o IP só
     resumido; execuções do n8n com erro, 7 dias (as que dão certo não ficam); conversas no fim do contrato, enviadas a
     pedido ao e-mail do cadastro; painel aberto 15 dias depois do fim só para baixar os dados;
   - **Telegram**: sem dado de paciente nem do mini teste (DEC-134);
@@ -3540,7 +3540,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   - **Resend** (N-22): também recebe os e-mails enviados às caixas da RXSync (workflow 41);
   - **Telegram** (N-21): a exceção da DEC-123 (nome, telefone e motivo do paciente quando o aviso de urgência não chega à
     clínica) fica escrita na seção 6 e no e-mail aos clientes (J-35);
-  - **demonstração do projeto sob medida** (a do Dr. André): descrita sem o nome do cliente (seções 3, 8 e 9).
+  - **demonstração do projeto sob medida** (a do antigo cliente Enterprise): descrita sem o nome do cliente (seções 3, 8 e 9).
 - **Por quê:** cruzamento de 22/10/2026 (N-19 a N-22): a v18 precisava cobrir a IA da Central antes de ela ligar (#186,
   seção 3) e só dizer o que existe.
 - **Descartado:** uma v19 só para a IA da Central (a v18 já estava aberta).
@@ -3755,7 +3755,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 ---
 
 ### DEC-152
-**CSP em todas as páginas do site; estilos livres só no chat e nos Termos v1 a v6; a demonstração do Dr. André fica de fora**
+**CSP em todas as páginas do site; estilos livres só no chat e nos Termos v1 a v6; a demonstração do antigo cliente Enterprise fica de fora**
 - **Data:** 24/10/2026.
 - **Decisão (PR C da #191):** toda página publicada tem a regra de segurança do navegador (CSP), um commit e um teste
   por página; o `verificar_site.mjs` recusa página sem regra. Exceções escritas:
@@ -3765,9 +3765,9 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   - os Termos v1 a v6: só a regra, sem converter os `style=` (scripts presos ao resumo e ao próprio site; estilos
     livres); o texto fica idêntico, letra por letra, e nada guarda o resumo desses arquivos;
   - `central/fonte/pagina.html`: `default-src 'none'`;
-  - a demonstração do Dr. André (`demo/drandrepontes/`): fora da trava, porque não muda mais (DEC-153).
+  - a demonstração do antigo cliente Enterprise (a demonstração por link do antigo cliente Enterprise): fora da trava, porque não muda mais (DEC-153).
 - **Por quê:** decisões do Jean de 23 e 24/10/2026 e pontos do revisor.
-- **Descartado:** um PR extra só de CSP; trocar os 702 `style=` da demonstração do Dr. André.
+- **Descartado:** um PR extra só de CSP; trocar os 702 `style=` da demonstração do antigo cliente Enterprise.
 - **Situação:** vigente. Completa a DEC-068 (a CSP da Central).
 - **Código antigo:** N-39
 - **Origem:** plano do PR C da #191 (24/10/2026).
@@ -3776,11 +3776,11 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 ---
 
 ### DEC-153
-**O projeto do Dr. André não muda mais (o repositório vai ser excluído)**
+**O projeto do antigo cliente Enterprise não muda mais (o repositório vai ser excluído)**
 - **Data:** 24/10/2026.
-- **Decisão:** nada ligado ao projeto do Dr. André muda daqui em diante:
-  - no `rxsync-enterprise-evoluir`, nenhum PR, commit nem edição de Issue; o repositório vai ser excluído em breve;
-  - no site, a demonstração dele (`demo/drandrepontes/`) não muda;
+- **Decisão:** nada ligado ao projeto do antigo cliente Enterprise muda daqui em diante:
+  - no repositório do antigo cliente Enterprise, nenhum PR, commit nem edição de Issue; o repositório vai ser excluído em breve;
+  - no site, a demonstração dele (a demonstração por link do antigo cliente Enterprise) não muda;
   - no sistema, o workflow 42 e as tabelas `demo_*` não mudam;
   - continuam normais: a API do plano Enterprise (workflows 26 a 28) e os itens 210 e 211 do Projeto 1.
 - **Por quê:** decisão do Jean de 24/10/2026.
@@ -3833,7 +3833,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   - **escopo:** rebranding de todo o front, em ondas: o painel da clínica, o site (início, planos, privacidade, Termos
     vigentes e SEO), a entrada e a saída da clínica (contratar, onboarding, conectar, teste da assistente, excluir a
     conta), a Central, a demonstração por link (menos o app do paciente dentro dela) e os e-mails do n8n (só visual e
-    texto). Fica de fora tudo do projeto do Dr. André (DEC-153) e as mensagens ao paciente no WhatsApp;
+    texto). Fica de fora tudo do projeto do antigo cliente Enterprise (DEC-153) e as mensagens ao paciente no WhatsApp;
   - **nada novo:** muda a cara e a organização do que existe; no máximo botões ou organizações simples (o botão
     "Bloquear horário", que usa o mesmo `agenda_criar`; os primeiros passos em Hoje; Agenda › Horários em páginas).
     Ficam para depois (opcional): a busca por ações e campos, o "próximo horário livre", as estimativas em Resultados e
@@ -4654,7 +4654,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 **Pagamento por Pix fora do Asaas: primeiro vencimento combinado, Implantação paga, sem avisos no sandbox e a receita de quem já pagou**
 - **Data:** 01/11/2026.
 - **Decisão:**
-  - **o caso:** a clínica da Dra. Regina Biasoli pagou por Pix, fora do Asaas, em 14/10/2026, R$ 299,00 (a 1ª mensalidade
+  - **o caso:** a clínica da CLI-904 pagou por Pix, fora do Asaas, em 14/10/2026, R$ 299,00 (a 1ª mensalidade
     do Essencial mensal) e R$ 999,00 (a Implantação completa, com suporte de 14/10/2026 a 14/10/2027). As mensalidades
     vencem todo dia 18, a primeira em 18/11/2026 (substituído pela DEC-223: todo dia 15). Ela está "Em implantação" e a situação não muda;
   - **três colunas no cadastro, para qualquer clínica** (`sql/084`):
@@ -4907,7 +4907,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Mapa:** [painel novo](mapa/painel-novo.md), [central](mapa/central.md)
 
 ### DEC-197
-**Pedidos da Dra. Regina: "Ajustes da agenda", o link de cada tipo em "Receber dos pacientes", o Reservio com token e ID juntos e a lista de plataformas**
+**Pedidos da clínica CLI-904: "Ajustes da agenda", o link de cada tipo em "Receber dos pacientes", o Reservio com token e ID juntos e a lista de plataformas**
 - **Data:** 03/11/2026.
 - **Decisão:**
   - **o nome:** o botão "Horários" da Agenda e a página dele passam a se chamar **"Ajustes da agenda"** (o nome do conceito
@@ -4928,7 +4928,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     integração funciona com o Reservio". Só o Reservio conecta por token; os outros não pedem token nem ID: o painel diz
     que a assistente pode enviar o link de agendamento do sistema e leva a "Link de agendamento do seu sistema". Nenhuma
     integração nova; a lista dos outros fica só no painel.
-- **Por quê:** a Dra. Regina não achava o link por tipo (ficava em Médicos e tipos › o médico › o tipo), "Horários" se
+- **Por quê:** a clínica CLI-904 não achava o link por tipo (ficava em Médicos e tipos › o médico › o tipo), "Horários" se
   confundia com "Horários de atendimento", o ID do negócio só aparecia depois de um erro vermelho, e a lista dava a entender
   que só o Reservio servia.
 - **Descartado:** gravar a escolha do Asaas numa coluna nova (opção B: o estado gravado podia dizer uma coisa e o servidor
@@ -4937,7 +4937,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   já acha pelo token).
 - **Situação:** vigente.
 - **Código antigo:** —
-- **Origem:** pedidos do Jean de 03/11/2026 (Dra. Regina), itens 1 a 4; plano aprovado no chat.
+- **Origem:** pedidos do Jean de 03/11/2026 (clínica CLI-904), itens 1 a 4; plano aprovado no chat.
 - **Mapa:** [painel novo](mapa/painel-novo.md), [atendimento](mapa/atendimento.md), [financeiro](mapa/financeiro.md), [funcionalidades](mapa/funcionalidades.md)
 
 ### DEC-198
@@ -5498,7 +5498,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   - **a ordem do Merge:** o site primeiro e o sistema depois, ao contrário da DEC-003. Numa remoção, o site deixa de
     chamar o `/demonstracao` e as ações `dem_*` antes de o banco apagar o que elas usam;
   - **o que fica, porque é outra função:** o formulário "Pedir demonstração" (workflow 41, `pedidos_demonstracao`, o
-    motivo "pediu demonstração" que tira o contato da prospecção) e a demonstração do Dr. André (`demo/drandrepontes/`,
+    motivo "pediu demonstração" que tira o contato da prospecção) e a demonstração do antigo cliente Enterprise (a demonstração por link do antigo cliente Enterprise,
     workflow 42, `demo_*`; #267).
 - **Por quê:** pedido do Jean (#266): a função não é mais usada; cada peça no ar era superfície a mais (um webhook
   público, 5 tabelas com uso registrado) e texto a mais na Política.
@@ -5660,11 +5660,11 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 ---
 
 ### DEC-221
-**O projeto do Dr. André sai por inteiro (o plano Enterprise e a API ficam)**
+**O projeto do antigo cliente Enterprise sai por inteiro (o plano Enterprise e a API ficam)**
 - **Data:** 30/11/2026.
-- **Decisão:** o projeto do Dr. André (a demonstração sob medida da AG Melhor Versão) sai por inteiro, pelo plano da
+- **Decisão:** o projeto do antigo cliente Enterprise (a demonstração sob medida do antigo cliente Enterprise) sai por inteiro, pelo plano da
   #267, em 3 pares de PRs:
-  - **par 1** (este): no `rxsync`, saem a pasta `demo/drandrepontes/` e o teste `scripts/demo_registro.mjs`, as exceções
+  - **par 1** (este): no `rxsync`, saem a pasta da demonstração por link do antigo cliente Enterprise e o teste `scripts/demo_registro.mjs`, as exceções
     dela no `verificar_site.mjs` e, como a pasta `demo/` fica vazia (a parte A saiu na DEC-214), o `Disallow: /demo/` do
     `robots.txt`; entra a Política v25, sem a demonstração sob medida (seções 3, 8 e 9), **sem novo aceite** (só deixa de
     existir um tratamento). Aqui, o mapa, a LGPD e os documentos;
@@ -5672,13 +5672,13 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   - **par 3**: um SQL novo recria a `rx_limpeza_prazos` sem a `demo_limpar` e apaga as 8 funções e as 5 tabelas `demo_*`.
 
   **Nada é guardado:** os dados das tabelas `demo_*` (escopos salvos, respostas do questionário e registro de uso) são
-  apagados sem exportar, e o repositório `rxsync-enterprise-evoluir` é **apagado direto**, sem arquivar (decisões do
+  apagados sem exportar, e o repositório do antigo cliente Enterprise é **apagado direto**, sem arquivar (decisões do
   Jean de 30/11/2026, que mudam as de 13/11/2026 na #267). A numeração dos itens passa a morar só no
   `docs/projeto-1-gestao-inteligente.md` (o próximo número livre é o 212).
 
   **Ficam** (são do plano, não do projeto): o plano Enterprise, a API para extensões (workflows 26 a 28, `api_chaves`,
   `rx_plano_enterprise`, Central › API (Enterprise)) e os itens 210 e 211 do Projeto 1.
-- **Por quê:** decisão do Jean de 30/11/2026 (o Dr. André não fechou); peça sem uso no ar é superfície a mais (3
+- **Por quê:** decisão do Jean de 30/11/2026 (o antigo cliente Enterprise não fechou); peça sem uso no ar é superfície a mais (3
   webhooks públicos e 5 tabelas no banco de produção).
 - **Descartado:** arquivar o repositório (decisão de 13/11/2026 na #267) e arquivar por 30 dias antes de apagar (o
   padrão de desativação do `saas-standards`): o Jean preferiu apagar direto; guardar os escopos e as respostas do
@@ -5713,7 +5713,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 **Pix fora do Asaas sem atraso nem suspensão (vencimento todo dia 15) e o WhatsApp que cai avisado à clínica na hora**
 - **Data:** 01/12/2026.
 - **Decisão:**
-  - **o caso:** a primeira clínica de verdade, o Consultório da Dra. Regina Biasoli (CLI-904, Essencial mensal, paga por
+  - **o caso:** a primeira clínica de verdade, o Consultório CLI-904 (Essencial mensal, paga por
     Pix fora do Asaas desde a DEC-188), foi ao ar em 28/11/2026, 09:06. Uma hora depois o WhatsApp dela ficou em
     "connecting" e não voltou; a vigia do 23 avisou só o Jean, e os pacientes ficaram 3 dias sem resposta. Em 29/11 o 31
     tratou como atraso de verdade a mensalidade de 18/11 do sandbox e mandou à clínica "Pagamento em atraso", com a
@@ -5777,7 +5777,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 **A prospecção sai do RXSync sem sobrar nada**
 - **Data:** 01/12/2026.
 - **Decisão** (decisão do Jean de 01/12/2026, #295): o sistema de prospecção (o módulo Marketing, que procurava clínicas e
-  mandava mensagem a quem não é cliente) sai inteiro, como saiu o projeto do Dr. André (DEC-221). A prospecção de
+  mandava mensagem a quem não é cliente) sai inteiro, como saiu o projeto do antigo cliente Enterprise (DEC-221). A prospecção de
   clientes passa a ser da Maria Luísa (`marialuisa-sistema`), que nasce do zero e não copia nada daqui.
   - **workflows:** saem o 50 (busca de leads), o 51 (disparo), o 52 (respostas e IA, com os webhooks
     `/prospeccao-whatsapp` e `/prospeccao-clique`), o 53 (rotinas e medição) e o 54 (números de WhatsApp). Saem também
@@ -5885,10 +5885,10 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Mapa:** [central](mapa/central.md), [funcionalidades](mapa/funcionalidades.md)
 
 ### DEC-227
-**A Dra. Regina fica: 30 dias sem cobrança e não cancela mais**
+**A clínica CLI-904 fica: 30 dias sem cobrança e não cancela mais**
 - **Data:** 01/12/2026.
 - **Decisão** (o Jean, 01/12/2026; registrada no `BACKLOG.md` do `saas-standards`):
-  - a clínica da Dra. Regina Biasoli (CLI-904, a primeira clínica de verdade, Essencial mensal, Pix combinado fora do
+  - a clínica CLI-904 (a primeira clínica de verdade, Essencial mensal, Pix combinado fora do
     Asaas, DEC-223) aceitou em 01/12/2026 a proposta para ficar, depois dos 3 dias com o WhatsApp fora do ar (DEC-223):
     **30 dias sem cobrança** e ela **não cancela mais**. O plano não muda;
   - a mensalidade de **15/12/2026 não é cobrada**; a próxima é em **15/01/2027**, e o vencimento continua todo dia 15;
@@ -5981,7 +5981,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   - **responder:** o Jean responde pelo próprio e-mail. O "Responder" na Central fica fora, por ora;
   - **sem chave nova no Resend:** nada passa a ler o texto dos e-mails recebidos além do que o 41 já faz para confirmar o
     remetente (a Q-EM-3 deixou de existir);
-  - a Dra. Regina (CLI-904): o Jean pergunta a ela para que endereço escreveu (Q-EM-4).
+  - a clínica CLI-904: o Jean pergunta a ela para que endereço escreveu (Q-EM-4).
 - **Por quê:** decisão do Jean (respostas às Q-EM-1 a Q-EM-4).
 - **Descartado:** o e-mail inteiro na Central › Avisos; a cópia para o e-mail do Jean; os dois (Q-EM-1, opções A a C).
 - **Situação:** vigente. Completa a DEC-184 na parte do e-mail recebido (nada muda no 41).
@@ -6032,7 +6032,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Data:** 01/12/2026.
 - **Decisão** (o Jean, 01/12/2026, respostas às Q-F4-1 a Q-F4-16 de `docs/planos/2026-12-01-fase4.md`; o plano, na
   segunda versão, aplica cada uma):
-  - **a Clínica Pediátrica Tudech** teve o contrato encerrado: não vem para o banco `rxsync` novo, em nada, e some quando o
+  - **a clínica CLI-903** teve o contrato encerrado: não vem para o banco `rxsync` novo, em nada, e some quando o
     Postgres dedicado de hoje sair. A sessão confere se o fim de contrato dos Termos (o aviso, os 15 dias, as conversas)
     já aconteceu (seção 4.10 do plano); não aconteceu, e a DEC-234 decidiu que não acontece (Q-F4-1 e Q-F4-17);
   - **os bancos:** o Postgres dedicado de hoje (`rxsync-postgres-uuzzsh`) sai; **um Postgres dedicado novo, no projeto
@@ -6047,7 +6047,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   - **o histórico de Métricas** (`indicadores_dia`) não vem (Q-F4-5); **nasce uma clínica de teste nova**, a que a montagem
     cria (Q-F4-6); **só o Jean** entra no Chatwoot (Q-F4-7); as sobras no Chatwoot e na Evolution, a sessão levanta (Q-F4-8;
     a lista completa sai pelo 07 antes do ensaio 1);
-  - **a Dra. Regina não é avisada** das janelas (Q-F4-9); a clínica cuida do QR, se for pedido, e das mensagens paradas,
+  - **a clínica CLI-904 não é avisada** das janelas (Q-F4-9); a clínica cuida do QR, se for pedido, e das mensagens paradas,
     pelo próprio WhatsApp; o Jean tem pronto um aviso curto de reserva, só para o caso do QR (Q-F4-11 e Q-F4-13);
   - **a `N8N_ENCRYPTION_KEY`** não está fora da VPS: o Jean a lê no Dokploy e a guarda no Bitwarden antes de tudo (Q-F4-10).
     A versão do n8n de hoje foi conferida: 2.40.5, a mesma dos outros três;
@@ -6059,18 +6059,18 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     trilha 3.
 - **Por quê:** decisão do Jean (ADR 0011 e 0012).
 - **Descartado:** o Chatwoot e a Evolution cada um no seu Postgres, ou no Postgres do modelo, ou no dedicado de hoje
-  (opções A a C da Q-F4-2); manter o endereço do n8n; o painel do Dokploy no endereço automático; trazer a Tudech, a
-  clínica de teste de hoje ou o histórico de Métricas; avisar a Dra. Regina.
+  (opções A a C da Q-F4-2); manter o endereço do n8n; o painel do Dokploy no endereço automático; trazer a CLI-903, a
+  clínica de teste de hoje ou o histórico de Métricas; avisar a clínica CLI-904.
 - **Situação:** vigente; os "7 dias" de olho e o "uma semana depois" do DNS, substituídos pela DEC-244 (03/12/2026: sem dias de olho, o fim no dia seguinte à trilha 3).
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 01/12/2026; #305.
 - **Mapa:** — (o mapa muda nos PRs que executam o plano)
 
 ### DEC-234
-**A Tudech fica "Suspenso" e não vem para o banco novo, sem o fim de contrato pelo 31**
+**A CLI-903 fica "Suspenso" e não vem para o banco novo, sem o fim de contrato pelo 31**
 - **Data:** 02/12/2026.
 - **Decisão** (o Jean, 02/12/2026, resposta à Q-F4-17 do plano da Fase 4):
-  - a Clínica Pediátrica Tudech (CLI-903) **não passa pelo "Excluir a clínica"** da Central nem pelo fim de contrato do
+  - a clínica CLI-903 **não passa pelo "Excluir a clínica"** da Central nem pelo fim de contrato do
     workflow 31 (o e-mail "Encerramento da assinatura", os 15 dias para baixar os dados, o envio das conversas e o
     "Cancelamento concluído");
   - ela fica **"Suspenso"**, como está, e **não vem** para o banco `rxsync` novo, em nenhuma tabela; as caixas dela no
@@ -6080,7 +6080,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Nota:** os Termos de Uso previam, no fim do contrato, o aviso do encerramento e os 15 dias para a clínica baixar os
   dados (DEC-114, DEC-131 e DEC-205). **O Jean, ciente disso, decidiu assim.**
 - **Por quê:** decisão do Jean.
-- **Descartado:** o fim de contrato pelo 31 antes da janela (atrasaria a Fase 4 em até 15 dias); trazer a Tudech só
+- **Descartado:** o fim de contrato pelo 31 antes da janela (atrasaria a Fase 4 em até 15 dias); trazer a CLI-903 só
   enquanto os 15 dias corressem (opções (a) e (b) da Q-F4-17).
 - **Situação:** vigente. Completa a DEC-233 (Q-F4-1).
 - **Código antigo:** —
@@ -6264,7 +6264,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Decisão** (o Jean, 02/12/2026): cada passo da Fase 4 acontece assim que estiver pronto, de dia, aceitando que o
   Chatwoot ou a Evolution fiquem de 1 a 2 minutos fora em cada "Deploy". Foi o que aconteceu com a trilha 1 inteira, em
   02/12/2026, por volta das 18h30: o Merge do #311, do #312 e do `rxsync` #150, o `FRONTEND_URL` e o `SERVER_URL` novos
-  e o "Webhook URL" da caixa da Dra. Regina no Chatwoot (a caixa "RXSync", a do site, não tem webhook). Os passos 1 e 2
+  e o "Webhook URL" da caixa da clínica CLI-904 no Chatwoot (a caixa "RXSync", a do site, não tem webhook). Os passos 1 e 2
   do roteiro não precisaram: os domínios novos já respondiam com HTTPS. O mesmo vale daqui em diante para os passos de
   preparação da trilha 2 (A1 a A7, a montagem e o ensaio 1) e da trilha 3 (o Postgres dedicado novo e o ensaio dela).
 - **O que continua à noite (DEC-233):** as janelas em que a assistente fica parada por mais que um "Deploy": o ensaio 2
@@ -6281,7 +6281,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 ### DEC-243
 **O código do WhatsApp que não vem no Reconectar**
 - **Data:** 02/12/2026.
-- **O que aconteceu:** em 02/12/2026, às 10h30, o WhatsApp da Dra. Regina estava desconectado, e o "Reconectar ou trocar o
+- **O que aconteceu:** em 02/12/2026, às 10h30, o WhatsApp da clínica CLI-904 estava desconectado, e o "Reconectar ou trocar o
   número" do painel dela deu "Não consegui gerar o código. Tente de novo". Duas causas somadas:
   - **a nossa:** quando a Evolution ainda não tem o código, o `/instance/connect` responde só `{"count": 0}` (ela gera o
     código alguns segundos depois); o 23 devolvia ao painel um código vazio, e o painel desistia já na primeira resposta,
@@ -6367,7 +6367,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   do Postgres antigo (4.8), feita no dia do fim (04/12/2026, DEC-253) na pasta `/copias` do `rxsync-evolution-pg` (DEC-255), é **apagada logo
   depois do teste de restauração**, no mesmo dia, antes do fim do dia. Daí em diante, a volta é o snapshot da VPS do dia.
 - **Por quê:** a cópia só existe para provar que o Postgres antigo restaura antes de ele sair. Guardada, ela manteria os
-  dados que não vieram, inclusive os da Tudech, que a DEC-234 diz que somem com o Postgres antigo.
+  dados que não vieram, inclusive os da CLI-903, que a DEC-234 diz que somem com o Postgres antigo.
 - **Situação:** vigente.
 - **Código antigo:** —
 - **Origem:** resposta do Jean de 03/12/2026, às 13h20.
@@ -6439,7 +6439,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   (Chatwoot), o `api.rxsync.com.br` (Evolution) e os registros `app`, `api` e, se existir, `n8n` do `rxsync.com.br` saem no
   dia do fim, depois da 7.2 e antes do Merge do PR 7, **sem o registro de acessos do Traefik** (ele continua desligado):
   1. o Jean tira os dois domínios no Dokploy;
-  2. confere a clínica da Dra. Regina (o teste da 6.5);
+  2. confere a clínica da clínica CLI-904 (o teste da 6.5);
   3. apaga os registros na HostGator.
 
   Se algo quebrar, o Jean recoloca o domínio (e, se já tiver apagado, recria o registro), e o orquestrador procura quem
@@ -6455,7 +6455,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 ### DEC-251
 **O "Reconectar ou trocar o número" mostra o código direto**
 - **Data:** 04/12/2026.
-- **O que aconteceu:** o WhatsApp da Dra. Regina (CLI-904) cai, e o "Reconectar" sempre pede o código de novo (o
+- **O que aconteceu:** o WhatsApp da clínica CLI-904 cai, e o "Reconectar" sempre pede o código de novo (o
   diagnóstico no plano `planos/2026-12-04-whatsapp-que-cai.md`, #327). Na Evolution v2.3.7 e v2.3.8, com a conexão travada
   em `connecting`, o `/instance/connect` só devolve o código guardado e nunca gera outro: às vezes nenhum, para sempre
   (o `{"count": 0}` da DEC-243).
@@ -6484,7 +6484,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Substitui:** o "Descartado" da DEC-243, na parte do "Logout" (agora só no toque do dono).
 - **Situação:** vigente.
 - **Código antigo:** —
-- **Origem:** relato da Dra. Regina de 04/12/2026; o plano do #327; o workflow 23 e o painel (`painel/fonte/11_conta.js` e
+- **Origem:** relato da clínica CLI-904 de 04/12/2026; o plano do #327; o workflow 23 e o painel (`painel/fonte/11_conta.js` e
   `03_casca.js` do `rxsync`).
 - **Mapa:** [clientes](mapa/clientes.md), [painel-novo](mapa/painel-novo.md), [funcionalidades](mapa/funcionalidades.md)
 
@@ -6514,21 +6514,21 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Mapa:** [clientes](mapa/clientes.md), [funcionalidades](mapa/funcionalidades.md)
 
 ### DEC-253
-**Tudo do RXSync fecha em 04/12/2026, com a trilha 3 antes de a Dra. Regina reconectar**
+**Tudo do RXSync fecha em 04/12/2026, com a trilha 3 antes de a clínica CLI-904 reconectar**
 - **Data:** 04/12/2026.
 - **O que aconteceu:** a janela da trilha 2 terminou em 04/12/2026, à tarde, adiantada da noite (o n8n novo e o banco
-  `rxsync` no ar, os 28 workflows ativos). O WhatsApp da Dra. Regina (CLI-904), a única clínica, e o da RXSync (CLI-000)
+  `rxsync` no ar, os 28 workflows ativos). O WhatsApp da clínica CLI-904, a única clínica, e o da RXSync (CLI-000)
   estavam fora.
 - **Decisão** (o Jean, 04/12/2026; muda a 10.2 do plano `planos/2026-12-01-fase4.md`):
   - o resto do RXSync fecha no mesmo dia, nesta ordem: a fila (#320); **a trilha 3** (#321); o conserto do WhatsApp
-    (#328 e `rxsync` #156) e a reconexão da Dra. Regina e da RXSync; o fim (#322, com o ok do Jean e o snapshot do dia);
+    (#328 e `rxsync` #156) e a reconexão da clínica CLI-904 e da RXSync; o fim (#322, com o ok do Jean e o snapshot do dia);
     o Asaas fora do sandbox (#323, com o ok do Jean e o snapshot); as telas do Reservio e o roteiro de testes (#324 a #326,
     `rxsync` #154 e #155);
-  - a trilha 3 vai **antes** de a Dra. Regina reconectar: com o WhatsApp já fora, a parada do Chatwoot e da Evolution não
+  - a trilha 3 vai **antes** de a clínica CLI-904 reconectar: com o WhatsApp já fora, a parada do Chatwoot e da Evolution não
     tira nada da clínica, e ela lê o código uma vez só, com a Evolution já no banco final;
   - sem o ensaio separado da trilha 3: a cópia vai com os dois parados, a contagem tem de sair igual em tudo, e a volta é
     só recolocar a ligação antiga (os bancos antigos não mudam).
-- **Por quê:** a Dra. Regina é a única clínica e estava sem WhatsApp; reconectar antes da trilha 3 arriscaria pedir o
+- **Por quê:** a clínica CLI-904 é a única clínica e estava sem WhatsApp; reconectar antes da trilha 3 arriscaria pedir o
   código duas vezes no mesmo dia. Deixar a cadeia para os dias seguintes manteria dois Postgres e o n8n antigo sem
   necessidade.
 - **Substitui:** as datas da trilha 3 (05/12) e do fim (06/12) da DEC-249.
@@ -6602,7 +6602,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Mapa:** —
 
 ### DEC-256
-**O fim da Fase 4: o fuso de Brasília, o Redis que já não existia e a causa provável das quedas da Dra. Regina**
+**O fim da Fase 4: o fuso de Brasília, o Redis que já não existia e a causa provável das quedas da clínica CLI-904**
 - **Data:** 04/12/2026.
 - **O que aconteceu** (o fim, #322, passos 8 a 13, feitos pelo Jean em 04/12/2026, à noite; o passo 14, o Bitwarden, fica
   com ele, J-85):
@@ -6613,7 +6613,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   - **o fuso:** no Compose do n8n, o Jean pôs `GENERIC_TIMEZONE=America/Sao_Paulo` e `TZ=America/Sao_Paulo` (antes,
     `Europe/Berlin`, sem `TZ`), junto com a saída do volume `n8n_hoje`, da `dokploy-network` e do apelido
     `rxsync-pg-modelo`;
-  - **a Dra. Regina:** desde as 20h07 ela dizia que "fica desconectando"; a Evolution estava num ciclo de "error in sending
+  - **a clínica CLI-904:** desde as 20h07 ela dizia que "fica desconectando"; a Evolution estava num ciclo de "error in sending
     keep alive" a cada 60 a 90 segundos, sem nunca abrir a conexão, e a Central mostrava `connecting`. Às 22h30, logo
     depois do passo 12, **a conexão voltou sozinha, sem ler código**, com as mensagens entrando.
 - **Decisão:**
@@ -6648,14 +6648,14 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Substitui:** o fuso da DEC-249 (`Europe/Berlin`).
 - **Situação:** vigente.
 - **Código antigo:** —
-- **Origem:** o fim da Fase 4, feito pelo Jean em 04/12/2026, à noite, e o diagnóstico do WhatsApp da Dra. Regina na
+- **Origem:** o fim da Fase 4, feito pelo Jean em 04/12/2026, à noite, e o diagnóstico do WhatsApp da clínica CLI-904 na
   mesma noite, levados pelo orquestrador.
 - **Mapa:** —
 
 ### DEC-257
 **A vigia do WhatsApp mais perto: 10 minutos, o aparelho desfeito pelo WhatsApp na hora, e os registros da Evolution sem as mensagens**
 - **Data:** 04/12/2026.
-- **O que aconteceu:** no WhatsApp da Dra. Regina (DEC-256), a Central mostrava só "desconectado", sem dizer se a
+- **O que aconteceu:** no WhatsApp da clínica CLI-904 (DEC-256), a Central mostrava só "desconectado", sem dizer se a
   clínica precisava ler o código de novo; o alerta ao Jean só saía com 2 checagens de 10 minutos (até 20 minutos fora) e
   uma vez por queda; e os registros (Logs) da Evolution mostravam o conteúdo das mensagens dos pacientes, que é dado de
   saúde.
@@ -6685,7 +6685,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Substitui:** a regra das "2 checagens seguidas" da DEC-223 e da DEC-252 (a vigia de 10 em 10 minutos).
 - **Situação:** vigente.
 - **Código antigo:** —
-- **Origem:** o diagnóstico do WhatsApp da Dra. Regina, em 04/12/2026, à noite (DEC-256), e o pedido do Jean.
+- **Origem:** o diagnóstico do WhatsApp da clínica CLI-904, em 04/12/2026, à noite (DEC-256), e o pedido do Jean.
 - **Mapa:** [clientes](mapa/clientes.md), [central](mapa/central.md), [atendimento](mapa/atendimento.md), [banco](mapa/banco.md), [painel novo](mapa/painel-novo.md), [funcionalidades](mapa/funcionalidades.md)
 
 ### DEC-258
@@ -7128,7 +7128,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 ### DEC-272
 **Só mensagem nova, uma vez cada; 12 horas caladas depois da clínica; sem retomada; o arquivo vai para a equipe**
 - **Data:** 05/12/2026.
-- **O que aconteceu** (P1, a Dra. Regina, CLI-904, em 04/12/2026 à noite, depois da volta do WhatsApp): na reconexão, a
+- **O que aconteceu** (P1, a clínica CLI-904, CLI-904, em 04/12/2026 à noite, depois da volta do WhatsApp): na reconexão, a
   Evolution reentregou ao Chatwoot mensagens antigas, que entraram como novas, com a hora da importação; o workflow 10
   respondeu a elas (inclusive a números que não escreviam havia dias: um robô de banco, uma conta comercial). Respondeu
   também a mesma mensagem 2 e 3 vezes (o 10 não lembrava das mensagens já respondidas, e a reentrega vira outra mensagem
@@ -7170,7 +7170,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   (a reserva dela segue no 10, sem uso).
 - **Situação:** vigente.
 - **Código antigo:** —
-- **Origem:** o P1 do Jean de 05/12/2026, pelos prints e por um áudio da Dra. Regina.
+- **Origem:** o P1 do Jean de 05/12/2026, pelos prints e por um áudio da clínica CLI-904.
 - **Mapa:** [`atendimento.md`](mapa/atendimento.md), [`banco.md`](mapa/banco.md), [`funcionalidades.md`](mapa/funcionalidades.md).
 
 ### DEC-273

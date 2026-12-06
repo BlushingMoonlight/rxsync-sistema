@@ -6,8 +6,8 @@ nada. Os prompts do pente fino de cada camada estão em [`docs/pente-fino/`](../
 
 **Conferido em 02/11/2026 e recontado em 18/11/2026** (retomada do pente fino, depois do `sql/102`, da DEC-214 e do
 fim do workflow 43) com o banco-modelo dos cenários (`node scripts/rodar_cenarios.mjs --modelo`), a pasta
-`n8n/`, os arquivos do `rxsync` e os scripts daqui (os SQL e os cenários, recontados em 30/11/2026). **Fora do escopo** (o projeto do Dr. André, que saiu em 30/11/2026
-pela DEC-221, #267): o workflow 42, as 5 tabelas `demo_*`, as 8 funções `demo_*` (no `sql/107`) e a pasta `demo/drandrepontes/` do site.
+`n8n/`, os arquivos do `rxsync` e os scripts daqui (os SQL e os cenários, recontados em 30/11/2026). **Fora do escopo** (o projeto do antigo cliente Enterprise, que saiu em 30/11/2026
+pela DEC-221, #267): o workflow 42, as 5 tabelas `demo_*`, as 8 funções `demo_*` (no `sql/107`) e a pasta da demonstração por link do antigo cliente Enterprise do site.
 **A prospecção saiu em 01/12/2026** (DEC-224, #295; o n8n, os cenários e as credenciais recontados nesse dia): os
 workflows 50 a 54, a seção da Central e o pacote P14. As 27 tabelas `prosp_*`, as 126 funções, os 3 gatilhos e as 5
 sequências dela saíram no `sql/112` (o último PR do trabalho; banco recontado em 01/12/2026 com todos os `sql/` até o 112).
@@ -304,7 +304,7 @@ arruma a superfície, sem mudar código nem a estrutura. O prompt é o [`docs/pe
 | Banco | feito no `sql/104` (camada 8): saíram `rx_planilha_*`, `rx_central_faceid_*`, `rx_central_aparelho_chave`, `rx_base32`, `rx_central_totp_cifrar`, `rx_clinica_teste_apagar_ja` e `rx_recursos_cliente`; ficam `central_aparelhos`, `central_recuperacao`, `rx_central_totp_ok`, `rx_central_totp_ativo`, `rx_central_totp_abrir`, `rx_totp_codigo` e `rx_central_recuperacao_usar` (ainda chamadas pela entrada da Central) | 2 |
 | Superfície | os índices (`docs/mapa/README.md`, `docs/auditorias/LEIA-ME.md`), links quebrados, os README e CLAUDE.md, as Issues já resolvidas (fechadas com o PR que resolveu; índice da #89) e as etiquetas sem uso | 7 e 5 |
 
-**Nunca sai:** os Termos e a Política antigos, as decisões antigas e os relatórios de auditoria. O projeto do Dr. André
+**Nunca sai:** os Termos e a Política antigos, as decisões antigas e os relatórios de auditoria. O projeto do antigo cliente Enterprise
 saiu pela própria Issue (#267, DEC-221, 30/11/2026), não por estas camadas.
 
 ## Conferência
@@ -316,7 +316,7 @@ saiu pela própria Issue (#267, DEC-221, 30/11/2026), não por estas camadas.
 | Funções | 307 | 307 (camada 2) | — (as 8 `demo_*` saíram no `sql/107`, DEC-221; as 126 da prospecção, no `sql/112`, DEC-224) |
 | Gatilhos | 11 | 11 (camada 2) | — (os 3 da prospecção saíram no `sql/112`, DEC-224) |
 | SQL | 124 | 124 (camada 2) | — |
-| Páginas do site | 31 | 31 (camada 3; os Termos e a Política também na 7) | — (a `demo/drandrepontes/` saiu, DEC-221) |
+| Páginas do site | 31 | 31 (camada 3; os Termos e a Política também na 7) | — (a demonstração por link do antigo cliente Enterprise saiu, DEC-221) |
 | Telas do painel | 45 | 45 (camada 3) | — |
 | Telas da Central | 17 | 17 (camada 3) | — |
 | Actions | 6 | 6 (camada 5) | — |

@@ -196,7 +196,7 @@ As telas de hoje, no `rxsync` (GitHub Pages, HTML, CSS e JavaScript puro):
 | Site | `index.html` (161 KB), `contratar`, `teste`, `onboarding`, `conectar`, `conta-excluir`, `privacidade`, `termos/` | visitante e clínica nova | Funciona, mas cada página tem seu próprio CSS |
 | Demonstração por link | `demo/clinica/` | médico em negociação | Recente (DEC-125); simula o app e a Central |
 
-**Fora do escopo:** tudo do Enterprise da Clínica Evoluir (`demo/drandrepontes/`, repositório `rxsync-enterprise-evoluir`, workflow 42, tabelas `demo_*`). Não muda mais (DEC-153).
+**Fora do escopo:** tudo do antigo cliente Enterprise (a demonstração por link do antigo cliente Enterprise, repositório do antigo cliente Enterprise, workflow 42, tabelas `demo_*`). Não muda mais (DEC-153).
 
 ## Mapa do produto
 
@@ -247,7 +247,7 @@ O redesenho deve partir de **cinco pessoas**, não de 269 botões. Cada uma faz 
 - **Celular primeiro**, alvos de 44 px, ação principal embaixo; iPad e computador usam a barra lateral da Central.
 - **Poucos PRs, em português**, e cada PR do site atualiza o mapa num PR do `rxsync-sistema`.
 - **Começa e termina.**
-- **Fora do escopo, por escrito:** o app do paciente que aparece dentro da demonstração por link, as mensagens ao paciente no WhatsApp (só texto, pela Issue do servidor) e tudo do Enterprise da Clínica Evoluir. Os e-mails entram na onda 6.
+- **Fora do escopo, por escrito:** o app do paciente que aparece dentro da demonstração por link, as mensagens ao paciente no WhatsApp (só texto, pela Issue do servidor) e tudo do antigo cliente Enterprise. Os e-mails entram na onda 6.
 
 **Regras novas das decisões de 25/10:**
 
@@ -1622,7 +1622,7 @@ Recebida em 25/10/2026. **O site é decidido no celular e na primeira tela:** 79
 ## O que muda para a RXSync (cruzado com as outras pesquisas)
 
 - **Tirar uma frase que a P7 sugeriu:** "você aprova o que a IA responde" não é verdade na RXSync (a IA responde e marca sozinha). Usar "a IA passa a conversa para a equipe quando o paciente pede uma pessoa".
-- **Depoimentos:** a P7 sugere a Luciana e a Dra. Regina com nome e foto, mas a P9 diz que depoimento de médico sobre a RXSync é o ponto mais delicado da Resolução 2.454 e precisa de advogado. Hoje o bloco de depoimentos do site está escondido de propósito, "até ter depoimentos reais com autorização por escrito". Continua escondido até o advogado validar.
+- **Depoimentos:** a P7 sugere duas clínicas clientes com nome e foto, mas a P9 diz que depoimento de médico sobre a RXSync é o ponto mais delicado da Resolução 2.454 e precisa de advogado. Hoje o bloco de depoimentos do site está escondido de propósito, "até ter depoimentos reais com autorização por escrito". Continua escondido até o advogado validar.
 - **Planos:** o anual já sai por 10 vezes o mensal (R$ 2.990 e R$ 5.990), ou seja, já é "2 meses grátis": falta só escrever isso.
 - **Upgrade no painel:** as 6 regras abaixo entram no manual de montagem (regra 10), com uma mudança: o aviso do recurso de outro plano some por 30 dias depois de "Agora não".
 - **"Durante o teste, liberar tudo"** é decisão do Jean (hoje o teste usa o plano escolhido).

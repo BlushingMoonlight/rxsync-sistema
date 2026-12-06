@@ -182,7 +182,7 @@ Fornecedores comuns a várias operações:
 > A página saiu do site e da Política (v25, 30/11/2026), o workflow 42 saiu e o `sql/107` apagou as tabelas `demo_*`, sem
 > exportar os dados. O tratamento não existe mais; o registro abaixo fica como histórico.
 
-- **Titulares:** quem usa a demonstração do projeto Enterprise (o Dr. André, convidados e a equipe).
+- **Titulares:** quem usa a demonstração do projeto Enterprise (o antigo cliente Enterprise, convidados e a equipe).
 - **Dados:** usuário escolhido, aparelho, IP, navegador, sessões, telas, toques, escopos salvos, respostas do
   questionário, perguntas digitadas nos chats.
 - **Finalidade:** acompanhar o uso da proposta. Descrito na Política da v18 à v24 (seções 3, 8 e 9; #99 fechada).

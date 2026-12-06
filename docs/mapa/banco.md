@@ -232,7 +232,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 
 ## 8. Todas as tabelas
 
-As 5 tabelas temporárias da demonstração do Dr. André (`demo_config`, `demo_dispositivos`, `demo_escopo`, `demo_eventos` e
+As 5 tabelas temporárias da demonstração do antigo cliente Enterprise (`demo_config`, `demo_dispositivos`, `demo_escopo`, `demo_eventos` e
 `demo_respostas`, do `sql/025`) e as 8 funções `demo_*` saíram no `sql/107` (DEC-221, #267), sem exportar os dados. Ficam as 77
 tabelas abaixo (a `conta_codigos` entrou no `sql/136`, DEC-280), todas da RXSync. As 27 tabelas da prospecção (`prosp_*`) saíram no `sql/112` (DEC-224, #295), sem
 exportar os dados.
@@ -697,7 +697,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-215](../decisoes.md#dec-215) · `sql/103`: a `rx_central_clinicas` de novo, com o vencimento do anual à vista até o sugerido
 - [DEC-219](../decisoes.md#dec-219) · Termos v9 e Política v24 (aplicam a DEC-195, a DEC-216 e a DEC-218); a chave `termos_v9` (`sql/105`); quem contratou numa versão mais nova que a de quem já é cliente segue nela
 - [DEC-220](../decisoes.md#dec-220) · "Números que ela não responde" com até 3000 letras (antes, 300): painel, Central (`sql/106`) e workflows 13, 22 e 24; o 10 lê a lista longa (cenários com 200 números)
-- [DEC-221](../decisoes.md#dec-221) · O projeto do Dr. André sai por inteiro: o `sql/107` recria a `rx_limpeza_prazos` sem a `demo_limpar` e apaga as 8 funções e as 5 tabelas `demo_*` (sem CASCADE, com conferência no fim)
+- [DEC-221](../decisoes.md#dec-221) · O projeto do antigo cliente Enterprise sai por inteiro: o `sql/107` recria a `rx_limpeza_prazos` sem a `demo_limpar` e apaga as 8 funções e as 5 tabelas `demo_*` (sem CASCADE, com conferência no fim)
 - [DEC-223](../decisoes.md#dec-223) · Pix fora do Asaas: a coluna `cadastro.pagamento_fora_asaas` (`sql/108`) e a CLI-904 marcada, sem o aviso de atraso de 29/11
 - [DEC-226](../decisoes.md#dec-226) · O Pix combinado marcado e desmarcado pela Central: o 04 grava `cadastro.pagamento_fora_asaas` pela `rx_central_pix_combinado` (`sql/111`)
 - [DEC-224](../decisoes.md#dec-224) · A prospecção saiu por inteiro: o `sql/109` recria 15 funções da Central sem ela e passa o preço do token da OpenAI a 2 chaves da `central_config`; o `sql/112` (o último PR) apagou as 27 tabelas `prosp_*`, as funções, os 3 gatilhos, as sequências, as origens do cadastro, as 8 chaves, os avisos e o registro dela

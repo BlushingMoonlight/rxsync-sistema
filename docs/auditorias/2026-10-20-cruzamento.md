@@ -350,7 +350,7 @@ O Jean aceitou as 7 recomendações em 20/10/2026. As conferências que ele pedi
 2. **#91 sobe para P1 agora, antes do pacote?** Recomendo **sim**. Pergunta junto: o Chatwoot da RXSync manda um token no webhook (dá para pôr um segredo na URL ou no cabeçalho)? Isso decide a correção.
 3. **DEC-118 para as auditorias?** Recomendo **sim, curta**: as auditorias ficam em `docs/auditorias/`, cada achado vira linha numa Issue de grupo (não uma Issue por achado), e depois de cada pacote o cruzamento é refeito.
 4. **#159 separada da Issue "Clientes" da auditoria?** Recomendo **sim**: C-01, C-02 e N-01 têm a mesma raiz (`data_golive` que não é limpo) e uma correção só.
-5. **A equipe usa o chat do painel (N-02)?** Recomendo **sim, com a mesma lista "todos/dono" e o registro da pessoa**. O assistente do painel faz o mesmo que a tela; tirar o chat da secretária é pior para a Dra. Regina.
+5. **A equipe usa o chat do painel (N-02)?** Recomendo **sim, com a mesma lista "todos/dono" e o registro da pessoa**. O assistente do painel faz o mesmo que a tela; tirar o chat da secretária é pior para a clínica CLI-904.
 6. **Quanto tempo fica quem saiu da equipe (N-03)?** Recomendo **apagar a linha 30 dias depois da remoção**, e o convite vencido em 7 dias. O `painel_registro` guarda só o `usuario_id`, então a prova de "quem fez" fica pelo prazo do registro. Precisa de uma linha na Política (v17), junto com S-07.
 7. **#87 entra no roteiro final como parte G?** Recomendo **sim**: é o mesmo tipo de teste no iPad e tem só 5 passos.
 

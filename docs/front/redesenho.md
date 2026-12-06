@@ -87,7 +87,7 @@ redesenho. Os avisos internos ficam na Central (DEC-184), e o e-mail recebido co
 
 | O quê | Desde | O que muda no redesenho |
 |---|---|---|
-| O projeto do Dr. André e as demonstrações por link saíram | DEC-214 e DEC-221 | nada a desenhar para eles |
+| O projeto do antigo cliente Enterprise e as demonstrações por link saíram | DEC-214 e DEC-221 | nada a desenhar para eles |
 | A prospecção saiu (o rastreio `?ref=` da contratação também) | DEC-224 | a contratação não lê origem de campanha |
 | O formulário da AVX saiu do RXSync | DEC-229 | nada no site do RXSync |
 | O chat do site e o WhatsApp vão para endereços automáticos (Fase 4, trilha 1) | plano da Fase 4, 6.2 (DEC-235, no PR 3 da Fase 4) | as regras de segurança das páginas mudam; o desenho não |

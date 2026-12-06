@@ -53,7 +53,7 @@ depois do #100), #105 (só o inventário, idem) e #139 (J-23 e o item 2).
 | **N-28** | — | A Política v18 foi publicada em 22/10 (20h44) com a vigência em 23/10. Não é erro: o e-mail do J-35 diz a data | `privacidade.html` | só registro |
 
 **Áreas que mudaram e não têm achado:** o painel (pausa, acessos e fim do contrato), a Central (enviar conversas,
-histórico do painel, mini testes, "fora da saúde") e a demonstração do Dr. André (aviso e `ok:false`), todas com teste no
+histórico do painel, mini testes, "fora da saúde") e a demonstração do antigo cliente Enterprise (aviso e `ok:false`), todas com teste no
 `rxsync` (17 testes verdes no #76).
 
 ## 3. Decisões do Jean
