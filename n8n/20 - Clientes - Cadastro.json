@@ -660,22 +660,22 @@
       "notes": "DEC-280 (sql/136): criar a conta (conta_pedir) e confirmar o código (conta_confirmar). O banco confere tudo e monta os e-mails; o código só vai no e-mail.",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
       "position": [
         448,
         800
       ],
-      "onError": "continueRegularOutput",
-      "credentials": {
-        "postgres": {
-          "id": "y4Xsufqpm5xfLr96",
-          "name": "Postgres RXSync"
-        }
-      },
       "parameters": {
         "operation": "executeQuery",
         "query": "-- DEC-280 (sql/136): o cadastro progressivo. A função confere os campos, o aceite, a regra de um teste por WhatsApp e o\n-- código, grava o lead e a conta e devolve a resposta da página e os e-mails (o código só vai no e-mail, nunca na resposta).\nSELECT rx_conta($1::text, $2::jsonb, $3::text, $4::text) AS r;",
         "options": {
           "queryReplacement": "={{ [ $json.acao, JSON.stringify($json.dados), $json.ip, $json.nav ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
         }
       }
     },
@@ -720,17 +720,11 @@
       "notes": "API HTTP do Resend, com a chave na credencial \"Resend\" (Header Auth). Só para o e-mail que o banco devolveu (o código, a conta criada ou \"este e-mail já tem cadastro\").",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
       "position": [
         896,
         704
       ],
-      "onError": "continueRegularOutput",
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "go96Vh6kalFyVktS",
-          "name": "Resend"
-        }
-      },
       "parameters": {
         "method": "POST",
         "url": "https://api.resend.com/emails",
@@ -742,6 +736,12 @@
         "options": {
           "timeout": 20000
         }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "go96Vh6kalFyVktS",
+          "name": "Resend"
+        }
       }
     },
     {
@@ -750,22 +750,22 @@
       "notes": "O e-mail do código não saiu: o código é cancelado e a página recebe uma mensagem (rx_conta_envio).",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
       "position": [
         1120,
         704
       ],
-      "onError": "continueRegularOutput",
-      "credentials": {
-        "postgres": {
-          "id": "y4Xsufqpm5xfLr96",
-          "name": "Postgres RXSync"
-        }
-      },
       "parameters": {
         "operation": "executeQuery",
         "query": "-- O código só vale se o e-mail saiu (sql/136).\nSELECT rx_conta_envio(NULLIF($1::text, '')::bigint, $2::boolean) AS r;",
         "options": {
           "queryReplacement": "={{ [ String(($('Executar conta').first().json.r || {}).codigo_id || ''), !$json.error ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
         }
       }
     },
@@ -848,20 +848,14 @@
       "notes": "API HTTP do Resend, com a chave na credencial \"Resend\" (Header Auth). Só ao e-mail do Jean, que o banco devolveu (DEC-254).",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [
-        1792,
-        896
-      ],
       "retryOnFail": true,
       "maxTries": 3,
       "waitBetweenTries": 3000,
       "onError": "continueRegularOutput",
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "go96Vh6kalFyVktS",
-          "name": "Resend"
-        }
-      },
+      "position": [
+        1792,
+        896
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://api.resend.com/emails",
@@ -872,6 +866,12 @@
         "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$json.email_jean.para], subject: $json.email_jean.assunto, html: $json.email_jean.html }) }}",
         "options": {
           "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "go96Vh6kalFyVktS",
+          "name": "Resend"
         }
       }
     },
@@ -915,17 +915,11 @@
       "name": "Notificar (conta nova)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
       "position": [
         1792,
         1088
       ],
-      "onError": "continueRegularOutput",
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
-        }
-      },
       "parameters": {
         "method": "POST",
         "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
@@ -946,6 +940,12 @@
         },
         "options": {
           "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
         }
       }
     }
@@ -1344,7 +1344,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": true,
     "saveDataSuccessExecution": "none",
-    "saveDataErrorExecution": "none",
-    "saveManualExecutions": false
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none"
   }
 }

@@ -2832,6 +2832,16 @@
       }
     },
     {
+      "id": "643ed3c0-92ac-41fe-b652-897f75ddf2cb",
+      "name": "Reservar mensagem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        -560,
+        640
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- DEC-272 (sql/128): cada mensagem do paciente é reservada uma vez só (caixa + id do WhatsApp, o \"WAID\", o mesmo em toda\n-- reentrega da Evolution; sem ele, o id do Chatwoot desta mensagem). A segunda chegada da mesma mensagem para em \"Mensagem inédita?\".\n-- Devolve também a instância da Evolution (para o carimbo de hora) e a rajada (conversas da caixa nos últimos 3 minutos).\n-- Nunca dá erro.\nSELECT rx_mensagem_reservar($1::text, $2::text, $3::text) AS r;",
@@ -2839,24 +2849,22 @@
           "queryReplacement": "={{ [ String($('Webhook').first().json.body.inbox?.id ?? ''), (() => { const b = $('Webhook').first().json.body || {}; const s = String(b.source_id || '').trim(); return s || (b.id != null ? 'cw:' + b.id : ''); })(), String($('Webhook').first().json.body.conversation?.id ?? '') ] }}"
         }
       },
-      "id": "643ed3c0-92ac-41fe-b652-897f75ddf2cb",
-      "name": "Reservar mensagem",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        -560,
-        640
-      ],
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true
+      }
     },
     {
+      "id": "026966be-5388-4a20-8926-a41ea385c294",
+      "name": "Mensagem inédita?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -336,
+        640
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -2881,17 +2889,17 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "id": "026966be-5388-4a20-8926-a41ea385c294",
-      "name": "Mensagem inédita?",
+      }
+    },
+    {
+      "id": "74527e7b-d7e4-48d6-9000-045890a74dd6",
+      "name": "Veio do WhatsApp?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        -336,
+        -112,
         640
-      ]
-    },
-    {
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -2916,17 +2924,18 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "id": "74527e7b-d7e4-48d6-9000-045890a74dd6",
-      "name": "Veio do WhatsApp?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        -112,
-        640
-      ]
+      }
     },
     {
+      "id": "26fd50b6-7d5d-4801-8f0c-6a4db861ebe7",
+      "name": "Buscar mensagem na Evolution",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        112,
+        560
+      ],
       "parameters": {
         "method": "POST",
         "url": "=https://rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io/chat/findMessages/{{ encodeURIComponent(String((($('Reservar mensagem').first().json || {}).r || {}).instancia || '')) }}",
@@ -2944,26 +2953,14 @@
           "timeout": 8000
         }
       },
-      "id": "26fd50b6-7d5d-4801-8f0c-6a4db861ebe7",
-      "name": "Buscar mensagem na Evolution",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        112,
-        560
-      ],
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
           "name": "Evolution API"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// DEC-272 (sql/128, P1 de 05/12/2026): a assistente só responde mensagem NOVA do paciente.\n// Na reconexão, a Evolution reentrega o histórico, e o Chatwoot cria cada mensagem velha como se chegasse agora (com a hora\n// de agora). O carimbo de verdade é o do WhatsApp (messageTimestamp), que a Evolution guarda: busca pelo id (\"WAID\").\n//   - mandada pelo próprio aparelho da clínica (fromMe): não responde;\n//   - mais velha que 10 minutos: não responde (histórico, reentrega, mensagem de quando o WhatsApp estava fora);\n//   - sem o carimbo (a Evolution não achou) e a caixa recebendo mensagem de 4 conversas ou mais em 3 minutos: é a\n//     reconexão despejando o histórico; não responde;\n//   - menu ou botões de robô de empresa (banco, operadora): não é paciente; não responde.\nconst b = $('Webhook').first().json.body || {};\nconst r = (($('Reservar mensagem').first() || { json: {} }).json || {}).r || {};\nconst agora = Math.floor(Date.now() / 1000);\nconst VELHA_SEG = 10 * 60;\n\nconst texto = String(b.content || '');\nif (/^\\s*\\*\\*(List Menu|Buttons?|Template|Interactive)[^*\\n]*:?\\*\\*/i.test(texto)) return [];\n\nlet ev = null;\ntry { ev = $('Buscar mensagem na Evolution').first().json; } catch (e) { ev = null; }\nconst waid = String(b.source_id || '').replace(/^WAID:/, '').trim();\nconst lista = ev ? ((ev.messages && ev.messages.records) || ev.records || (Array.isArray(ev) ? ev : [])) : [];\nconst rec = (Array.isArray(lista) ? lista : []).find(m => m && m.key && String(m.key.id) === waid) || null;\n\nif (rec && rec.key && (rec.key.fromMe === true || String(rec.key.fromMe) === 'true')) return [];\nconst bruto = rec ? (rec.messageTimestamp && typeof rec.messageTimestamp === 'object' ? rec.messageTimestamp.low : rec.messageTimestamp) : null;\nlet carimbo = Number(bruto);\nif (Number.isFinite(carimbo) && carimbo > 1e12) carimbo = Math.floor(carimbo / 1000);\nif (rec && Number.isFinite(carimbo) && carimbo > 0) {\n  if (agora - carimbo > VELHA_SEG) return [];\n} else if (waid && Number(r.rajada) >= 4) {\n  return [];\n}\nreturn [{ json: { nova: true, carimbo: Number.isFinite(carimbo) && carimbo > 0 ? carimbo : null }, pairedItem: { item: 0 } }];\n"
-      },
       "id": "a7a3a9f2-2876-4677-b358-2821c8d8d501",
       "name": "Mensagem é nova?",
       "type": "n8n-nodes-base.code",
@@ -2971,9 +2968,20 @@
       "position": [
         336,
         640
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// DEC-272 (sql/128, P1 de 05/12/2026): a assistente só responde mensagem NOVA do paciente.\n// Na reconexão, a Evolution reentrega o histórico, e o Chatwoot cria cada mensagem velha como se chegasse agora (com a hora\n// de agora). O carimbo de verdade é o do WhatsApp (messageTimestamp), que a Evolution guarda: busca pelo id (\"WAID\").\n//   - mandada pelo próprio aparelho da clínica (fromMe): não responde;\n//   - mais velha que 10 minutos: não responde (histórico, reentrega, mensagem de quando o WhatsApp estava fora);\n//   - sem o carimbo (a Evolution não achou) e a caixa recebendo mensagem de 4 conversas ou mais em 3 minutos: é a\n//     reconexão despejando o histórico; não responde;\n//   - menu ou botões de robô de empresa (banco, operadora): não é paciente; não responde.\nconst b = $('Webhook').first().json.body || {};\nconst r = (($('Reservar mensagem').first() || { json: {} }).json || {}).r || {};\nconst agora = Math.floor(Date.now() / 1000);\nconst VELHA_SEG = 10 * 60;\n\nconst texto = String(b.content || '');\nif (/^\\s*\\*\\*(List Menu|Buttons?|Template|Interactive)[^*\\n]*:?\\*\\*/i.test(texto)) return [];\n\nlet ev = null;\ntry { ev = $('Buscar mensagem na Evolution').first().json; } catch (e) { ev = null; }\nconst waid = String(b.source_id || '').replace(/^WAID:/, '').trim();\nconst lista = ev ? ((ev.messages && ev.messages.records) || ev.records || (Array.isArray(ev) ? ev : [])) : [];\nconst rec = (Array.isArray(lista) ? lista : []).find(m => m && m.key && String(m.key.id) === waid) || null;\n\nif (rec && rec.key && (rec.key.fromMe === true || String(rec.key.fromMe) === 'true')) return [];\nconst bruto = rec ? (rec.messageTimestamp && typeof rec.messageTimestamp === 'object' ? rec.messageTimestamp.low : rec.messageTimestamp) : null;\nlet carimbo = Number(bruto);\nif (Number.isFinite(carimbo) && carimbo > 1e12) carimbo = Math.floor(carimbo / 1000);\nif (rec && Number.isFinite(carimbo) && carimbo > 0) {\n  if (agora - carimbo > VELHA_SEG) return [];\n} else if (waid && Number(r.rajada) >= 4) {\n  return [];\n}\nreturn [{ json: { nova: true, carimbo: Number.isFinite(carimbo) && carimbo > 0 ? carimbo : null }, pairedItem: { item: 0 } }];\n"
+      }
     },
     {
+      "id": "55e61153-6e45-4720-a2f8-39a4b9a66ec7",
+      "name": "Só arquivo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1232,
+        640
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -2998,17 +3006,19 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "id": "55e61153-6e45-4720-a2f8-39a4b9a66ec7",
-      "name": "Só arquivo?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        1232,
-        640
-      ]
+      }
     },
     {
+      "id": "0ffed80a-8df6-41d4-be06-382dff1d48f6",
+      "name": "Arquivo para a equipe",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        1456,
+        640
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- DEC-272 (sql/128): o arquivo que a assistente não lê. Devolve {primeira, chamado}: primeira = a primeira vez da conversa em\n-- 24 horas (o \"Recebi\"); chamado = abriu agora o \"Precisa de você\" em Hoje (o aviso à equipe; o ambiente de teste e a\n-- conversa que já tem um chamado aberto não abrem). Nunca dá erro.\nSELECT rx_arquivo_para_equipe($1::text, NULLIF($2::text, '')::bigint, NULLIF($3::text, '')::bigint, $4::text, $5::text, $6::boolean) AS r;",
@@ -3016,24 +3026,22 @@
           "queryReplacement": "={{ [ $('Ler cadastro').first().json.cliente_id, String($('Webhook').first().json.body.conversation?.id ?? ''), String($('Webhook').first().json.body.account?.id ?? ''), String($('Webhook').first().json.body.conversation?.meta?.sender?.name || $('Webhook').first().json.body.sender?.name || ''), String($('Webhook').first().json.body.conversation?.meta?.sender?.phone_number || $('Webhook').first().json.body.sender?.phone_number || ''), (() => { const b = $('Webhook').first().json.body || {}; const inb = String((b.inbox && b.inbox.id) || (b.conversation && b.conversation.inbox_id) || ''); const t = String($('Ler cadastro').first().json.inbox_id_teste || ''); return (!!inb && inb === t) || /^teste\\b/i.test(String((b.inbox && b.inbox.name) || '')); })() ] }}"
         }
       },
-      "id": "0ffed80a-8df6-41d4-be06-382dff1d48f6",
-      "name": "Arquivo para a equipe",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        1456,
-        640
-      ],
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true
+      }
     },
     {
+      "id": "c21f649e-393c-404f-ad0d-332a0de13a4b",
+      "name": "Primeiro arquivo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1680,
+        640
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -3058,17 +3066,17 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "id": "c21f649e-393c-404f-ad0d-332a0de13a4b",
-      "name": "Primeiro arquivo?",
+      }
+    },
+    {
+      "id": "26259c30-681c-443e-b790-a47f52f9b859",
+      "name": "Mandar o recebi?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1680,
-        640
-      ]
-    },
-    {
+        1904,
+        560
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -3093,17 +3101,17 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "id": "26259c30-681c-443e-b790-a47f52f9b859",
-      "name": "Mandar o recebi?",
+      }
+    },
+    {
+      "id": "c87ebf45-f440-42c4-92ce-25ef1f4ae85d",
+      "name": "Responder o texto?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
         1904,
-        560
-      ]
-    },
-    {
+        720
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -3128,17 +3136,18 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "id": "c87ebf45-f440-42c4-92ce-25ef1f4ae85d",
-      "name": "Responder o texto?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        1904,
-        720
-      ]
+      }
     },
     {
+      "id": "f667a79c-fece-4415-9acb-a1a07a08f1db",
+      "name": "Enviar recebi no Chatwoot",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        2128,
+        480
+      ],
       "parameters": {
         "method": "POST",
         "url": "=https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/{{ $('Webhook').first().json.body.account.id }}/conversations/{{ $('Webhook').first().json.body.conversation.id }}/messages",
@@ -3161,23 +3170,23 @@
           "timeout": 15000
         }
       },
-      "id": "f667a79c-fece-4415-9acb-a1a07a08f1db",
-      "name": "Enviar recebi no Chatwoot",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        2128,
-        480
-      ],
       "credentials": {
         "httpHeaderAuth": {
           "id": "B9FHiff3DGB4kklv",
           "name": "Chatwoot - Bot Assistente RXSync"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
+      "id": "57966ece-8dab-4b5b-8c71-d0cea9fd5082",
+      "name": "Notificar (arquivo para a equipe)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1904,
+        800
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
@@ -3204,25 +3213,18 @@
           "timeout": 15000
         }
       },
-      "id": "57966ece-8dab-4b5b-8c71-d0cea9fd5082",
-      "name": "Notificar (arquivo para a equipe)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        1904,
-        800
-      ],
       "credentials": {
         "httpHeaderAuth": {
           "id": "7RJK1QI2PSCAwlSg",
           "name": "Evolution API"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "ddc95d30-d7cf-47b5-911b-1ad7216492e5",
       "name": "Chamado aberto agora?",
+      "notesInFlow": false,
+      "notes": "DEC-272: avisa a equipe só quando o \"Precisa de você\" abriu agora (não no ambiente de teste nem com um chamado já aberto na conversa).",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
@@ -3253,9 +3255,7 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "notes": "DEC-272: avisa a equipe só quando o \"Precisa de você\" abriu agora (não no ambiente de teste nem com um chamado já aberto na conversa).",
-      "notesInFlow": false
+      }
     },
     {
       "id": "b33d8b79-6f40-4377-ac88-c74bbbcd33d7",
@@ -3347,13 +3347,13 @@
     {
       "id": "fa83579a-70fa-4252-9d43-d7596569a559",
       "name": "Esperar entre os balões",
+      "webhookId": "7415f283-7ad2-4f03-b0d4-b0c09b87d889",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
         4160,
         400
       ],
-      "webhookId": "7415f283-7ad2-4f03-b0d4-b0c09b87d889",
       "parameters": {
         "amount": 2,
         "unit": "seconds"

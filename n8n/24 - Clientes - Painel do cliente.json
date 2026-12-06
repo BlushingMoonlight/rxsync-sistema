@@ -2307,13 +2307,6 @@
       }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "-- DEC-283 (sql/137): a rx_conta_pagar confere de novo quem pede (só o dono, pela sessão) e a conta (em teste, sem plano),\n-- e grava o plano, o valor da tabela precos e os dados da cobrança. Recusa = {ok: false, mensagem}; nada é gravado.\nSELECT rx_conta_pagar($1::text, $2::jsonb) AS r;",
-        "options": {
-          "queryReplacement": "={{ [ String($('Porteiro').first().json.sessao || ''), JSON.stringify($('Preparar assinatura').first().json.dados || {}) ] }}"
-        }
-      },
       "id": "32ad6c1b-46ed-4fab-8b34-1bf333e90306",
       "name": "Gravar plano e dados da cobrança",
       "type": "n8n-nodes-base.postgres",
@@ -2322,6 +2315,13 @@
         672,
         2352
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-283 (sql/137): a rx_conta_pagar confere de novo quem pede (só o dono, pela sessão) e a conta (em teste, sem plano),\n-- e grava o plano, o valor da tabela precos e os dados da cobrança. Recusa = {ok: false, mensagem}; nada é gravado.\nSELECT rx_conta_pagar($1::text, $2::jsonb) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ String($('Porteiro').first().json.sessao || ''), JSON.stringify($('Preparar assinatura').first().json.dados || {}) ] }}"
+        }
+      },
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -2330,6 +2330,14 @@
       }
     },
     {
+      "id": "db9353f9-2212-4b1b-b9ba-1e0d35e45f35",
+      "name": "Plano gravado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        2352
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -2353,22 +2361,9 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "db9353f9-2212-4b1b-b9ba-1e0d35e45f35",
-      "name": "Plano gravado?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        896,
-        2352
-      ]
+      }
     },
     {
-      "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ JSON.stringify($json.r || { ok: false, mensagem: 'Não deu para escolher o plano agora. Tente de novo.' }) }}",
-        "options": {}
-      },
       "id": "c193e862-c20e-4e1b-bee1-0e3c2716ee5b",
       "name": "Responder plano recusado",
       "type": "n8n-nodes-base.respondToWebhook",
@@ -2376,7 +2371,12 @@
       "position": [
         1120,
         2448
-      ]
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.r || { ok: false, mensagem: 'Não deu para escolher o plano agora. Tente de novo.' }) }}",
+        "options": {}
+      }
     }
   ],
   "connections": {
