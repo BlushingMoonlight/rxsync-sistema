@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-287**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-288**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -323,6 +323,7 @@ correspondente.
 | [DEC-284](#dec-284) | As respostas do Jean de 06/12/2026: as Q-RN-1 a Q-RN-3 da assistente das clínicas (DEC-282) e as Q-CP4-1 a Q-CP4-5 do pagar (DEC-283) ficam com as sugestões | vigente | — |
 | [DEC-285](#dec-285) | O CP-3 do cadastro progressivo: o contratar só cria a conta (o D1 e o D2), o painel abre no primeiro acesso ("Sobre a clínica" e "Conectar o WhatsApp", `sql/138`), os links sem o plano e a Política v30 | vigente | — |
 | [DEC-286](#dec-286) | Os Termos v12 (a resposta do Jean à Q-CP3-10): o contratar novo como ele é (1.1 sem CPF nem CNPJ e com o aceite único, 1.3 o registro que o código guarda, 4.13 um teste por WhatsApp, o painel também só com um código no e-mail; o topo, 1.2, 1.6, 4.5, 4.9, 4.11 e 7.8 sem o contratar anterior); a chave `termos_v12` (`sql/139`) e o e-mail de 30 dias às clínicas | vigente | — |
+| [DEC-287](#dec-287) | O desenho do programa de indicação (a linha 17c do plano da Maria): o código e o link por clínica, os 15% na primeira mensalidade, o mês grátis depois do pagamento e dos 7 dias, a Central, o painel e a Maria, para o Jean aprovar; o código só depois do ok | vigente (o código espera o ok do Jean) | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -7823,3 +7824,65 @@ pergunta repetida; a retomada sai do 10**
   [`painel-novo.md`](mapa/painel-novo.md), [`central.md`](mapa/central.md), [`banco.md`](mapa/banco.md),
   [`funcionalidades.md`](mapa/funcionalidades.md), [`pacotes.md`](mapa/pacotes.md); o plano
   [`2026-12-05-cadastro-progressivo.md`](planos/2026-12-05-cadastro-progressivo.md).
+
+### DEC-287
+- **Contexto:** a linha 17c do plano da Maria (`docs/planos/maria-funcionaria.md` do `marialuisa-sistema`, seção 7.14,
+  DEC-249 de lá): quem indica ganha 1 mês grátis quando o indicado paga a primeira mensalidade, acumulando sem limite;
+  quem é indicado ganha 15% no primeiro mês. É dinheiro (alto risco), e o plano pede o ok do Jean no PR.
+- **Decisão:** o desenho do programa de indicação sai para o Jean aprovar, em
+  [`front/indicacao.md`](front/indicacao.md), com a prancheta (`_pranchetas/indicacao-painel.html` e
+  `_pranchetas/indicacao-central.html` no `rxsync`) e as fotos em `front/fotos/indicacao/`. **O código só depois do ok
+  do Jean** às fotos e às questões Q-IND-1 a Q-IND-13. O que o desenho propõe:
+  - **o código e o link por clínica pagante**, sorteados no banco (`cadastro.indicacao_codigo`), e o link do contratar
+    com `?indicacao=`; sem consulta pública do código;
+  - **o cadastro pelo link** no contratar novo do CP-3: o código vai no `conta_pedir` do 20 (`rx_conta_pedir`) e fica
+    no lead; a indicação nasce no `conta_confirmar`, numa tabela nova `indicacoes`;
+  - **os 15% só na primeira mensalidade**, pelo 30: a assinatura é criada como hoje e o valor da primeira cobrança muda
+    no Asaas (`PUT /payments/{id}`), porque o Asaas não tem desconto só na primeira cobrança (o `discount` da assinatura
+    é desconto de pontualidade, em todas as cobranças); o "Entender evento" passa a esperar o valor com desconto;
+  - **o mês grátis** 7 dias depois do pagamento confirmado do indicado, se ele não desistiu, pelo 31: a próxima
+    mensalidade pendente de quem indicou é removida no Asaas (`DELETE /payments/{id}`) pela fila
+    `central_pedidos_asaas`, porque o Asaas não tem crédito do cliente; acumula, um mês por cobrança;
+  - **a autoindicação** (o mesmo CPF ou CNPJ, WhatsApp, e-mail ou cliente do Asaas) vai para conferir, sem desconto nem
+    mês até o Jean dizer "Vale" ou "Não vale" na Central;
+  - **o painel** (só o dono): "Indicar uma clínica" em Conta, com o link, os meses e cada indicação, e o mês grátis em
+    Plano e pagamento; **a Central**: o Hoje, o bloco "Indicações" no Financeiro, a lista com os filtros, a indicação e o
+    bloco na ficha › Cobrança;
+  - **a Maria** fica sabendo do mês ganho pela `maria_saida` (`mensagem.pedido`, modelo `indicacao-mes-ganho`), pelo
+    44; o código dela nunca entra aqui;
+  - **tudo nasce desligado** (a chave `indicacao_ligada`), e as regras entram nos Termos v13 e na Política seguinte antes
+    de ligar.
+- **Por quê:** o dinheiro só sai de regra gravada e conferida (trava 85 do plano da Maria); o Asaas não tem desconto da
+  primeira cobrança nem crédito, então a regra fica no n8n, e o prêmio só depois do prazo de desistência é o que os
+  programas de indicação fazem contra fraude (seção 7 do desenho).
+- **Descartado:** o `discount` da assinatura (vale em toda cobrança e só com pagamento antecipado); mudar o valor da
+  assinatura e voltar depois (pega as pendentes com o `updatePendingPayments`); zerar a cobrança (sem valor zero na
+  documentação); a assinatura começando no mês 2 com uma cobrança avulsa de 85% (fica de reserva, se o sandbox mostrar
+  problema); rejeitar a autoindicação sozinho (há o mesmo dono com duas clínicas).
+- **Questões abertas para o Jean** (o código segue a sugestão de cada uma; o detalhe está na seção 9 do desenho):
+  - Q-IND-1: autoindicação (o mesmo CPF ou CNPJ, WhatsApp, e-mail ou cliente do Asaas). Sugestão: vai para conferir;
+    o Jean diz "Vale" ou "Não vale", e o "Vale" só desfaz até a primeira cobrança do indicado;
+  - Q-IND-2: a desistência nos 7 dias não gera o mês. Sugestão: os 7 dias contam do pagamento confirmado; quem cancela
+    depois não tira o mês já ganho;
+  - Q-IND-3: o anual ganha mais um mês no fim. Sugestão: à vista, a próxima anuidade vence 1 mês depois por mês ganho;
+    em 12x, a próxima parcela não sai;
+  - Q-IND-4: os 15% no Asaas. Sugestão: o valor da primeira cobrança muda depois de criar a assinatura; no anual à
+    vista, 15% de 1/12 da anuidade; nunca na Implantação completa;
+  - Q-IND-5: o mês grátis no Asaas. Sugestão: remover a próxima mensalidade pendente que vence daqui a 3 dias ou mais;
+  - Q-IND-6: quem pode indicar. Sugestão: só a clínica que já pagou a primeira mensalidade, não interna, não cancelada
+    nem suspensa; a do Pix combinado pode, e o mês dela vai para conferir;
+  - Q-IND-7: o que a clínica que indicou vê. Sugestão: o nome da indicada só depois que ela paga;
+  - Q-IND-8: o contratar pelo link. Sugestão: só a linha da indicação, sem o nome de quem indicou e sem consulta do
+    código;
+  - Q-IND-9: os meses a usar ao cancelar. Sugestão: acabam com o contrato, sem virar dinheiro;
+  - Q-IND-10: volume. Sugestão: sem limite, com um alerta para conferir acima de 3 indicações pagas em 30 dias;
+  - Q-IND-11: os Termos e a Política. Sugestão: os Termos v13 (os v12 são os do contratar novo) e a Política seguinte à
+    vigente, com o aviso de 30 dias como na DEC-262; a indicação só liga depois;
+  - Q-IND-12: o prazo de guarda. Sugestão: 5 anos depois do fim do contrato de quem indicou;
+  - Q-IND-13: o link. Sugestão: direto ao contratar, com a página das regras ligada.
+- **Situação:** vigente. O desenho saiu; o código espera o ok do Jean, em PRs pequenos (o banco e a Central desligados; o
+  30 e o 31 no sandbox; o painel, o contratar, os Termos e a Política; ligar; o touch point da Maria).
+- **Código antigo:** —
+- **Origem:** o plano da Maria (seção 7.14 e linha 17c, DEC-249 do `marialuisa-sistema`) e a ordem do orquestrador.
+- **Mapa:** o desenho [`front/indicacao.md`](front/indicacao.md) e a linha 2.26 de
+  [`funcionalidades.md`](mapa/funcionalidades.md).
