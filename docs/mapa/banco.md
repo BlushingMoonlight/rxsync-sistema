@@ -627,7 +627,7 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 
 - Saiu a `rx_retomada_reservar` (`sql/054`), sem uso desde a DEC-282 (a retomada saiu do 10); as linhas `10_retomada`
   da `estado_workflows` ficam. Fica de propósito, sem quem chame, a `rx_central_reiniciar` (o desbloqueio de
-  emergência, só por SQL num PR). O `sql/140` fica para o PR que tira o Chatwoot do site (DEC-288).
+  emergência, só por SQL num PR). O `sql/140` é o da Política v31 (DEC-288).
 
 ### Os Termos v12 (sql/139, DEC-286)
 
