@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 32 (DEC-150): 31 dias depois da troca (já vale a v7 para todos), conectar com a v7 passa. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -f scripts/cenarios/32_asaas_dados.sql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('termos', 'v7_ligada_em', jsonb_build_object('em', now() - interval '31 days')) ON CONFLICT (workflow, chave) DO UPDATE SET valor = EXCLUDED.valor\")",
+  "_sobre": "Workflow 32 (DEC-150, DEC-290): a clínica aceitou a v11 e o aviso da v12 saiu há 31 dias: para ela vale só a v12. Conectar com a v11 marcada (página antiga) é recusado com o pedido de recarregar; nada é chamado no Asaas. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -f scripts/cenarios/32_asaas_dados.sql -c \"UPDATE cadastro SET versao_termos = '2026-12-v11' WHERE cliente_id = 'pag-ess'\" -c \"INSERT INTO termos_avisos (cliente_id, versao, email, versao_antes, enviado_em, vale_em, resend_id) VALUES ('pag-ess', '2026-12-v12', 'pag@clinica.test', '2026-12-v11', now() - interval '31 days', (now() AT TIME ZONE 'America/Sao_Paulo')::date - 31 + 30, 'email-simulado')\")",
   "_sessao": "pag-ess",
   "inicio": "Webhook (painel)",
   "itens": [
@@ -9,7 +9,7 @@
         "dados": {
           "chave": "$aact_hmlg_SOMENTEFORMATODECENARIOyyyyyyyy",
           "aceite_termos": true,
-          "versao_termos": "2026-10-v7"
+          "versao_termos": "2026-12-v11"
         }
       },
       "headers": {
@@ -28,7 +28,7 @@
           "dados": {
             "chave": "$aact_hmlg_SOMENTEFORMATODECENARIOyyyyyyyy",
             "aceite_termos": true,
-            "versao_termos": "2026-10-v7"
+            "versao_termos": "2026-12-v11"
           }
         },
         "headers": {
@@ -41,14 +41,13 @@
     ]
   },
   "_espera": [
-    "Asaas conectado à conta Consultório Teste",
-    "GET https://api-sandbox.asaas.com/v3/myAccount/commercialInfo/",
-    "POST https://api-sandbox.asaas.com/v3/webhooks",
-    "\"ambiente\":\"sandbox\",\"conta_nome\":\"Consultório Teste\",\"webhook_id\":\"wh_novo\",\"hash\":64,\"aceite\":\"2026-10-v7\",\"ip\":\"200.100.50.25\""
+    "Os Termos mudaram. Recarregue a página para ver a versão nova (2026-12-v12)."
   ],
   "_nao_espera": [
     "$aact_",
-    "12345678000199"
+    "12345678000199",
+    "Asaas conectado",
+    "POST https://api-sandbox.asaas.com/v3/webhooks"
   ],
   "http": {
     "GET /myAccount/commercialInfo/": {
@@ -66,6 +65,5 @@
         "url": "https://exemplo"
       }
     }
-  },
-  "_depois_sql": "SELECT ambiente, conta_nome, webhook_id, length(webhook_token_hash) AS hash, (SELECT versao FROM aceites_documentos WHERE cliente_id = 'pag-ess') AS aceite, (SELECT ip FROM aceites_documentos WHERE cliente_id = 'pag-ess') AS ip FROM integracoes_pagamento WHERE cliente_id = 'pag-ess'"
+  }
 }

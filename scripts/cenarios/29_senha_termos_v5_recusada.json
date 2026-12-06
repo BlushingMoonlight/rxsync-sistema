@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 29 (sql/060, #169, DEC-142): criar a senha aceitando a v5 dos Termos é recusado (só a v6 vale desde este PR). (antes: psql -f scripts/cenarios/29_painel_dados.sql)",
+  "_sobre": "Workflow 29 (sql/060, #169, DEC-142): criar a senha aceitando a v5 dos Termos é recusado (vale a versão mais nova publicada, hoje a v12, sql/142). (antes: psql -f scripts/cenarios/29_painel_dados.sql)",
   "inicio": "Webhook",
   "itens": [
     {
@@ -42,7 +42,7 @@
   "_espera": [
     "\"ok\":false",
     "\"termos\":true",
-    "versão 2026-10-v6"
+    "versão 2026-12-v12"
   ],
   "_nao_espera": [
     "\"sessao\":\""

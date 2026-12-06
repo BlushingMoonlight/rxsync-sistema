@@ -135,7 +135,7 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| Painel | 32 (`/pagamento-clinica`) | `situacao`, `conectar` (a chave, o "li e concordo" dos Termos v4 e a versão) e `desconectar`. A clínica vem do `token_autoedicao`, pela `rx_pagamento_asaas_painel`. A chave nunca volta ao navegador. |
+| Painel | 32 (`/pagamento-clinica`) | `situacao`, `conectar` (a chave, o "li e concordo" dos Termos e a versão, conferida pela regra da clínica, `rx_termos_vigente_clinica`, DEC-290) e `desconectar`. A clínica vem do `token_autoedicao`, pela `rx_pagamento_asaas_painel`. A chave nunca volta ao navegador. |
 | 32 "Falar com o Asaas" | Asaas da clínica | O único nó que chama o Asaas, com a lista fechada: `GET /myAccount/commercialInfo/` (só o nome da conta segue), `POST /paymentLinks`, `DELETE /paymentLinks/{id}`, `GET /payments/{id}`, `POST /webhooks`, `DELETE /webhooks/{id}`. O endereço (produção ou sandbox) sai do começo da chave. |
 | 32 (conectar) | `integracoes_pagamento`, `aceites_documentos` | Chave cifrada (`chave_integracao`), nome da conta, código do aviso, código público sorteado e o resumo sha256 do token; o aceite dos Termos v4 com IP e navegador. |
 | 24 | 32 (sub-workflow) | Desde a DEC-099, o link pedido pela equipe (nova consulta com a opção marcada, "Enviar link agora" ou o sim do dono ao assistente): o 24 manda `{cliente_id, lista: [{id, modo: 'asaas'}]}` pelo mesmo caminho do 10 e relê o link no banco (`rx_pagamento_equipe`). O 32 aceita só o 10 e o 24 (`callerIds`; o `verificar.mjs` confere). |
@@ -251,3 +251,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-227](../decisoes.md#dec-227) · A clínica CLI-904 fica: sem cobrança em 15/12/2026, a próxima em 15/01/2027, sem cancelamento (`sql/113`)
 - [DEC-279](../decisoes.md#dec-279) · O 31 põe a mensalidade em atraso na fila da Maria (`cobranca.atrasada`, `sql/135`), desligado
 - [DEC-283](../decisoes.md#dec-283) · O pagar da conta em teste sem plano (`sql/137`): a `rx_conta_pagar` grava o plano, o valor da tabela `precos` e os dados de quem paga, e o 24 pede a cobrança ao 30 como no "pagar o teste"; o 30 não muda
+- [DEC-290](../decisoes.md#dec-290) · O conectar do Asaas confere a versão dos Termos pela regra da clínica (`rx_termos_vigente_clinica`), não mais pela geral

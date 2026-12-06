@@ -310,7 +310,9 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 3. **[anotação]** **Termos atualizados (DEC-113, `sql/050`).** Desde a v6, o painel pergunta ao abrir (`termos_estado`) e mostra "Termos
    atualizados" a quem ainda não aceitou; o aceite vai para `aceites_documentos` com data, IP e navegador. Antes da
    vigência (20/11/2026) dá para deixar para depois; depois dela, o uso grava o aceite tácito (cláusula 20.4). Quem não
-   abre o painel só tem o aceite tácito registrado quando abrir: o e-mail do Jean continua sendo o aviso de 30 dias.
+   abre o painel só tem o aceite tácito registrado quando abrir. Desde a DEC-290 (`sql/142`), o aviso de 30 dias é o
+   e-mail que o 25 manda sozinho a cada clínica com conta, a partir da publicação, e a data de cada uma é a desse envio
+   mais 30 dias (`termos_avisos`); antes, era o e-mail do Jean, com a chave ligada na Central no mesmo dia.
 4. **[anotação]** **Quem cuida do que na cobrança do teste.** A cobrança do teste é criada pelo 30 a partir do aviso do 25, o pagamento
    é marcado pelo 30 e a religação é do 25 (de hora em hora): entre pagar e voltar ao ar pode passar até 1 hora.
 5. **[risco aceito, DEC-140]** **Duas formas de achar o paciente.** Agenda e IA (nome com acento) e Pacientes do painel (sem acento) podem criar dois
@@ -344,6 +346,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-237](../decisoes.md#dec-237) · Os Termos v10 (a BrasilAPI, o sslip.io e o Reservio no Anexo II); a chave `termos_v10` (`sql/115`); um e-mail só com a v9
 - [DEC-276](../decisoes.md#dec-276) · Os Termos v11 na contratação (`versao_termos = '2026-12-v11'`); a chave `termos_v11` (`sql/132`)
 - [DEC-286](../decisoes.md#dec-286) · Os Termos v12 no criar a conta (`versao_termos = '2026-12-v12'`; 1.1, 1.3 e 4.13 como o código faz); a chave `termos_v12` (`sql/139`)
+- [DEC-290](../decisoes.md#dec-290) · Os Termos sem chave: quem contrata aceita a versão mais nova na hora; quem já é cliente passa a ela 30 dias depois do aviso automático do 25
 - [DEC-263](../decisoes.md#dec-263) · O cadastro progressivo (o plano) e a retomada de quem parou: e-mail a todos, WhatsApp da Maria a todos
 - [DEC-265](../decisoes.md#dec-265) · O plano do cadastro progressivo aprovado: só o código no e-mail no começo, o cadastro parado antes da conta apagado em 30 dias, o teste sem cartão
 - [DEC-280](../decisoes.md#dec-280) · O cadastro progressivo no servidor (`sql/136`): a conta pelo código do e-mail, sem senha e sem plano; um teste por WhatsApp; o mínimo no lugar do onboarding

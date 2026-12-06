@@ -12,7 +12,7 @@ CREATE FUNCTION pg_temp.ok(p boolean, p_msg text) RETURNS void LANGUAGE plpgsql 
 BEGIN IF NOT COALESCE(p, false) THEN RAISE EXCEPTION 'ERRO: %', p_msg; END IF; RAISE NOTICE 'ok: %', p_msg; END $$;
 CREATE FUNCTION pg_temp.pedir(p_email text, p_tel text, p_politica text) RETURNS jsonb LANGUAGE sql AS $$
   SELECT rx_conta('conta_pedir', jsonb_build_object('nome', 'Pessoa Inventada', 'email', p_email, 'whatsapp', p_tel, 'aceite', true,
-    'versao_termos', '2026-12-v11', 'versao_politica', p_politica), '9.9.8.' || right(p_tel, 1), 'iPhone · Safari');
+    'versao_termos', '2026-12-v12', 'versao_politica', p_politica), '9.9.8.' || right(p_tel, 1), 'iPhone · Safari');
 $$;
 CREATE FUNCTION pg_temp.politica(p_email text) RETURNS text LANGUAGE sql AS $$
   SELECT aceite->>'versao_politica' FROM conta_codigos WHERE email_hash = rx_central_sha(p_email) ORDER BY id DESC LIMIT 1;
@@ -41,13 +41,13 @@ SELECT pg_temp.ok(pg_temp.politica('pxx@clinica-t138.test') = '2026-12-v30' AND 
 -- 2) O primeiro acesso. N (conta nova, antes do mínimo), W (conta nova, depois do mínimo), L (conta nova no ar),
 -- A (cadastro antigo em implantação, no conectar), T (cadastro antigo em teste).
 INSERT INTO cadastro (cliente_id, email, status, ativo, modalidade, plano, token_autoedicao, data_golive, onboarding_status, data_aceite, versao_termos)
-VALUES ('CLI-T138P-N', 'n@clinica-t138.test', 'Em teste', 'NAO', 'teste', '', 'T138PNabcdefghijkmnopqrstu', '', 'Minimo', '2026-12-06 09:00:00', '2026-12-v11'),
-       ('CLI-T138P-W', 'w@clinica-t138.test', 'Em implantação', 'NAO', 'teste', '', 'T138PWabcdefghijkmnopqrstu', '', 'Concluido', '2026-12-06 09:00:00', '2026-12-v11'),
-       ('CLI-T138P-L', 'l@clinica-t138.test', 'Ativo', 'SIM', 'teste', '', 'T138PLabcdefghijkmnopqrstu', '2026-12-06 10:00:00', 'Concluido', '2026-12-06 09:00:00', '2026-12-v11'),
-       ('CLI-T138P-A', 'a@clinica-t138.test', 'Em implantação', 'NAO', 'contratado', 'Essencial', 'T138PAabcdefghijkmnopqrstu', '', 'Concluido', '2026-11-20 09:00:00', '2026-12-v11'),
-       ('CLI-T138P-T', 't@clinica-t138.test', 'Em teste', 'NAO', 'teste', 'Gestao', 'T138PTabcdefghijkmnopqrstu', '', 'Enviado', '2026-11-20 09:00:00', '2026-12-v11');
+VALUES ('CLI-T138P-N', 'n@clinica-t138.test', 'Em teste', 'NAO', 'teste', '', 'T138PNabcdefghijkmnopqrstu', '', 'Minimo', '2026-12-06 09:00:00', '2026-12-v12'),
+       ('CLI-T138P-W', 'w@clinica-t138.test', 'Em implantação', 'NAO', 'teste', '', 'T138PWabcdefghijkmnopqrstu', '', 'Concluido', '2026-12-06 09:00:00', '2026-12-v12'),
+       ('CLI-T138P-L', 'l@clinica-t138.test', 'Ativo', 'SIM', 'teste', '', 'T138PLabcdefghijkmnopqrstu', '2026-12-06 10:00:00', 'Concluido', '2026-12-06 09:00:00', '2026-12-v12'),
+       ('CLI-T138P-A', 'a@clinica-t138.test', 'Em implantação', 'NAO', 'contratado', 'Essencial', 'T138PAabcdefghijkmnopqrstu', '', 'Concluido', '2026-11-20 09:00:00', '2026-12-v12'),
+       ('CLI-T138P-T', 't@clinica-t138.test', 'Em teste', 'NAO', 'teste', 'Gestao', 'T138PTabcdefghijkmnopqrstu', '', 'Enviado', '2026-11-20 09:00:00', '2026-12-v12');
 INSERT INTO aceites_documentos (cliente_id, documento, versao, contexto, ip, user_agent, aceito_em)
-SELECT x, 'termos', '2026-12-v11', 'cadastro_conta', '9.9.8.7', 'teste', now() FROM unnest(ARRAY['CLI-T138P-N', 'CLI-T138P-W', 'CLI-T138P-L']) x;
+SELECT x, 'termos', '2026-12-v12', 'cadastro_conta', '9.9.8.7', 'teste', now() FROM unnest(ARRAY['CLI-T138P-N', 'CLI-T138P-W', 'CLI-T138P-L']) x;
 SELECT pg_temp.ok(rx_painel_primeiro('CLI-T138P-N') = 'clinica', 'a conta nova antes do mínimo vai a "Sobre a clínica"');
 SELECT pg_temp.ok(rx_painel_primeiro('CLI-T138P-W') = 'whatsapp', 'a conta nova depois do mínimo vai a "Conectar o WhatsApp"');
 SELECT pg_temp.ok(rx_painel_primeiro('CLI-T138P-L') = '', 'a conta nova no ar vê o painel de sempre');

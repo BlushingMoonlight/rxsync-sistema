@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 20 (N-62): a contratação manda uma versão dos Termos que não existe (2099-01-v99). Esperado: o cadastro grava a versão vigente no banco (rx_termos_vigente, a 2026-10-v6), não a do navegador, e o link dos Termos no e-mail aponta para ela.",
+  "_sobre": "Workflow 20 (N-62): a contratação manda uma versão dos Termos que não existe (2099-01-v99). Esperado: o cadastro grava a versão vigente no banco (rx_termos_vigente, a 2026-12-v12), não a do navegador, e o link dos Termos no e-mail aponta para ela.",
   "inicio": "Webhook",
   "itens": [
     {
@@ -27,8 +27,8 @@
   ],
   "ate": "Montar linha",
   "_espera": [
-    "\"versao_termos\":\"2026-10-v6\"",
-    "termos/2026-10-v6.html"
+    "\"versao_termos\":\"2026-12-v12\"",
+    "termos/2026-12-v12.html"
   ],
   "_nao_espera": [
     "2099-01-v99"

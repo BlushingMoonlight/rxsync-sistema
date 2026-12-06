@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 32 (DEC-150): 10 dias depois da troca, conectar com a v7 marcada passa e grava o aceite da v7. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -f scripts/cenarios/32_asaas_dados.sql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('termos', 'v7_ligada_em', jsonb_build_object('em', now() - interval '10 days')) ON CONFLICT (workflow, chave) DO UPDATE SET valor = EXCLUDED.valor\")",
+  "_sobre": "Workflow 32 (DEC-290): conectar com a versão mais nova (a v12) passa e grava o aceite dela, sem chave nenhuma. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -f scripts/cenarios/32_asaas_dados.sql)",
   "_sessao": "pag-ess",
   "inicio": "Webhook (painel)",
   "itens": [
@@ -9,7 +9,7 @@
         "dados": {
           "chave": "$aact_hmlg_SOMENTEFORMATODECENARIOyyyyyyyy",
           "aceite_termos": true,
-          "versao_termos": "2026-10-v7"
+          "versao_termos": "2026-12-v12"
         }
       },
       "headers": {
@@ -28,7 +28,7 @@
           "dados": {
             "chave": "$aact_hmlg_SOMENTEFORMATODECENARIOyyyyyyyy",
             "aceite_termos": true,
-            "versao_termos": "2026-10-v7"
+            "versao_termos": "2026-12-v12"
           }
         },
         "headers": {
@@ -44,7 +44,7 @@
     "Asaas conectado à conta Consultório Teste",
     "GET https://api-sandbox.asaas.com/v3/myAccount/commercialInfo/",
     "POST https://api-sandbox.asaas.com/v3/webhooks",
-    "\"ambiente\":\"sandbox\",\"conta_nome\":\"Consultório Teste\",\"webhook_id\":\"wh_novo\",\"hash\":64,\"aceite\":\"2026-10-v7\",\"ip\":\"200.100.50.25\""
+    "\"ambiente\":\"sandbox\",\"conta_nome\":\"Consultório Teste\",\"webhook_id\":\"wh_novo\",\"hash\":64,\"aceite\":\"2026-12-v12\",\"ip\":\"200.100.50.25\""
   ],
   "_nao_espera": [
     "$aact_",
