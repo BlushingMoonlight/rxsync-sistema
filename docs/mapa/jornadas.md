@@ -147,7 +147,7 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| `contratar.html` | 20 | Botão "7 dias grátis": `modalidade = 'teste'`, `status = 'Em teste'`. Avisa se o CPF/CNPJ já testou (cláusula 4.13). |
+| `contratar.html` | 20 | Botão "7 dias grátis": `modalidade = 'teste'`, `status = 'Em teste'`. Avisa se o CPF/CNPJ já testou (cláusula 4.13 até a v11; desde a v12, DEC-286, a 4.13 conta um teste por WhatsApp, como o criar a conta). |
 | Criar a conta (a tela do CP-3) | 20 `conta_pedir` e `conta_confirmar` | O cadastro progressivo (DEC-280, `sql/136`): o nome, o e-mail, o WhatsApp e o aceite; o código no e-mail; a conta nasce "Em teste", sem plano e sem senha, com a sessão do painel. Um teste por WhatsApp (no lugar do "CPF/CNPJ que já testou"); o CPF ou CNPJ só no pagar (CP-4). |
 | Painel | 29 `conta_minimo` | O mínimo (o nome da clínica, o que atende, o endereço e os horários) no lugar do 21 e do 22: a conta passa a "Em implantação" e segue para conectar; daí o 23 como no teste de hoje. |
 | 21, 22, 23 | Clínica | Igual ao contratado, mas sem pagar antes. O teste conta a partir do go-live (`trial_fim`). |
@@ -158,9 +158,13 @@ flowchart LR
 
 ## 6. Aceite dos termos
 
+Desde a DEC-285, o aceite é o do criar a conta: uma caixa única dos Termos (com o Anexo II) e da Política, e a conta nasce
+depois do código no e-mail. Desde a DEC-286, a versão é a v12, que descreve esse caminho (cláusulas 1.1, 1.3 e 4.13).
+O diagrama e as duas primeiras linhas da tabela são o caminho anterior, de quem está no meio do cadastro antigo.
+
 ```mermaid
 flowchart LR
-  F[contratar.html<br/>etapa 3] -->|mostra preenchido| T[termos/2026-12-v11.html]
+  F[contratar.html<br/>etapa 3] -->|mostra preenchido| T[termos/2026-12-v12.html]
   F -->|aceite| W20[20]
   W20 --> CAD[(cadastro: versao_termos,<br/>data_aceite, ip_aceite,<br/>aceite_dpa, _aceite_termos)]
   W20 --> MAIL[Comprovante com o link<br/>da versão aceita]
@@ -169,8 +173,9 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| `contratar.html` | `termos/2026-12-v11.html` | Os termos vigentes (v11 desde o Merge do par da DEC-276; antes, a v10, DEC-237; antes, a v9, DEC-219, a v8, DEC-182, e a v7, DEC-150) aparecem preenchidos com os dados digitados. |
+| `contratar.html` | `termos/2026-12-v12.html` | Os termos vigentes (v12 desde o Merge do par da DEC-286; antes, a v11, DEC-276; antes, a v10, DEC-237; antes, a v9, DEC-219, a v8, DEC-182, e a v7, DEC-150) aparecem preenchidos com os dados digitados. |
 | `contratar.html` | 20 | `versao_termos = '2026-12-v11'`, `aceite_dpa = 'SIM'`, `_aceite_termos`; o 20 grava a versão pela regra do contrato novo (`rx_termos_vigente`, DEC-150), a data (horário de Brasília) e o IP do cabeçalho. |
+| Criar a conta (`contratar.html`, DEC-285) | 20 `conta_pedir` e `conta_confirmar` | `versao_termos = '2026-12-v12'` e a versão da Política; a `rx_conta_pedir` grava a versão da página se ela está nas aceitas do contrato novo (`rx_termos_vigente`, `sql/139`) e, senão, a vigente; o `conta_confirmar` cria a conta com o nome e o WhatsApp do pedido daquele código (`sql/139`), grava no `cadastro` o nome, o e-mail, o WhatsApp, a data, o IP e a versão, e na `aceites_documentos` (`cadastro_conta`) os Termos, o Anexo II (`dpa`, a mesma versão) e a Política, com o nome, o e-mail, o WhatsApp, a hora, o IP e o navegador. Sem CPF, CNPJ nem razão social (cláusula 1.3 dos Termos v12, DEC-286). |
 | 20 | Clínica | E-mail-comprovante com o link da versão aceita. |
 | `onboarding.html` | 22 | Aprovação do conteúdo pelo responsável técnico (nome e conselho), com data e hora (cláusula 9.2). |
 
@@ -338,6 +343,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-204](../decisoes.md#dec-204) · O teste ao vivo da página inicial só com a conversa (a agenda de exemplo fica no servidor do 40)
 - [DEC-237](../decisoes.md#dec-237) · Os Termos v10 (a BrasilAPI, o sslip.io e o Reservio no Anexo II); a chave `termos_v10` (`sql/115`); um e-mail só com a v9
 - [DEC-276](../decisoes.md#dec-276) · Os Termos v11 na contratação (`versao_termos = '2026-12-v11'`); a chave `termos_v11` (`sql/132`)
+- [DEC-286](../decisoes.md#dec-286) · Os Termos v12 no criar a conta (`versao_termos = '2026-12-v12'`; 1.1, 1.3 e 4.13 como o código faz); a chave `termos_v12` (`sql/139`)
 - [DEC-263](../decisoes.md#dec-263) · O cadastro progressivo (o plano) e a retomada de quem parou: e-mail a todos, WhatsApp da Maria a todos
 - [DEC-265](../decisoes.md#dec-265) · O plano do cadastro progressivo aprovado: só o código no e-mail no começo, o cadastro parado antes da conta apagado em 30 dias, o teste sem cartão
 - [DEC-280](../decisoes.md#dec-280) · O cadastro progressivo no servidor (`sql/136`): a conta pelo código do e-mail, sem senha e sem plano; um teste por WhatsApp; o mínimo no lugar do onboarding

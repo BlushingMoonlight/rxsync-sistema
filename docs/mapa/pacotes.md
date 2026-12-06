@@ -58,7 +58,7 @@ Peso = o que acontece se quebrar.
 
 **Peças:**
 - **Site:** `index.html`, `contratar.html`, `teste.html`, `assistente-whatsapp-clinica/`, `404.html`, `privacidade.html`,
-  `termos/2026-10-v1` a `v7`, `2026-11-v8`, `2026-11-v9`, `2026-12-v10` e `2026-12-v11`, `guias/` (a página Guias, o molde `guias/_fonte/molde.html` e os 6 guias
+  `termos/2026-10-v1` a `v7`, `2026-11-v8`, `2026-11-v9`, `2026-12-v10`, `2026-12-v11` e `2026-12-v12`, `guias/` (a página Guias, o molde `guias/_fonte/molde.html` e os 6 guias
   publicados), o arquivo do Search Console `google2b7c7f402d3f3d85.html` e `assets/consentimento.js` (aviso de cookies,
   Consent Mode, chegada pelo anúncio, chat sob demanda).
 - **Workflows:** 20 (Cadastro), 40 (Mini teste), 41 (E-mail e formulário).
@@ -117,7 +117,7 @@ site de verdade (o Chatwoot é simulado) e o envio real ao Google.
   equipe, Limites, O que ela faz, Perguntas frequentes) e Agenda › Documentos (`agenda/documentos`).
 - **Workflow:** 10 (IA de atendimento).
 - **Banco:** `nichos`, `documentos_recebidos`, `atendimento_chamados`, `uso_mensagens`; funções `rx_chamado_*`,
-  `rx_marcar_conversou`, `rx_json_seguro`, `rx_retomada_reservar`, `rx_chatwoot_assinatura`, `rx_faq_painel`,
+  `rx_marcar_conversou`, `rx_json_seguro`, `rx_chatwoot_assinatura`, `rx_faq_painel`,
   `rx_faq_salvar`, `rx_pausa_minutos`.
 - **Integrações:** Evolution API, Chatwoot, OpenAI.
 

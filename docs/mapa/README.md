@@ -15,10 +15,10 @@ e os planos. Serve para planejar coisas novas e achar bugs.
 flowchart TB
   PAC([Paciente no WhatsApp]) --> EVO[Evolution API<br/>WhatsApp da clínica]
   EVO <--> CW[Chatwoot<br/>conversas]
-  CW -->|mensagem nova| N8N{{n8n<br/>27 workflows}}
+  CW -->|mensagem nova| N8N{{n8n<br/>30 workflows}}
   N8N -->|resposta e avisos| CW
   SITE[Site e painel<br/>GitHub Pages] -->|webhooks| N8N
-  N8N <--> PG[(Postgres<br/>76 tabelas)]
+  N8N <--> PG[(Postgres<br/>82 tabelas)]
   N8N --> IA[OpenAI]
   N8N --> MAIL[Resend<br/>e-mail]
   N8N <--> ASA[Asaas<br/>cobrança]

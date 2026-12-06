@@ -7,9 +7,10 @@
 código**. Este documento junta o fluxo de hoje, atualizado, e aponta para a pesquisa
 ([`pesquisa-design.md`](pesquisa-design.md)). Para o Jean (que aprova) e para a sessão que vai desenhar as pranchetas.
 
-**Estado:** o fluxo e a pesquisa saíram. **Nada de tela, código nem prancheta mudou.** As pranchetas em HTML ficam para
-depois da Fase 4 (o plano `docs/planos/2026-12-01-fase4.md`), porque a Fase 4 troca os endereços do n8n e do chat que
-as páginas usam. As perguntas da pesquisa (Q-RD-1 a Q-RD-8) foram respondidas pelo Jean em 02/12/2026 (DEC-240;
+**Estado:** o fluxo e a pesquisa saíram. **Nada de tela, código nem prancheta mudou por este documento.** As pranchetas
+em HTML ficaram para depois da Fase 4 (o plano `docs/planos/2026-12-01-fase4.md`), porque a Fase 4 trocava os endereços
+do n8n e do chat que as páginas usam; a Fase 4 terminou em 04/12/2026, e a prancheta do contratar saiu pelo cadastro
+progressivo (`docs/front/cadastro-progressivo.md`, DEC-270). As do resto do site e do painel continuam por fazer. As perguntas da pesquisa (Q-RD-1 a Q-RD-8) foram respondidas pelo Jean em 02/12/2026 (DEC-240;
 o card do CFM saiu já, DEC-241).
 
 **As respostas do Jean** estão na DEC-240 e na DEC-241.

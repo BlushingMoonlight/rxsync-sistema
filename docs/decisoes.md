@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-286**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-290**; a DEC-288 é do PR que tira o Chatwoot do site),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -322,6 +322,9 @@ correspondente.
 | [DEC-283](#dec-283) | O pagar do cadastro progressivo (o CP-4, `sql/137`): a conta em teste sem plano escolhe o plano e passa os dados de quem paga em Conta › Plano e pagamento › "Escolher o plano"; o valor da tabela `precos`; a cobrança pelo mesmo pedido ao 30 do "pagar o teste"; o caminho de hoje igual | vigente | — |
 | [DEC-284](#dec-284) | As respostas do Jean de 06/12/2026: as Q-RN-1 a Q-RN-3 da assistente das clínicas (DEC-282) e as Q-CP4-1 a Q-CP4-5 do pagar (DEC-283) ficam com as sugestões | vigente | — |
 | [DEC-285](#dec-285) | O CP-3 do cadastro progressivo: o contratar só cria a conta (o D1 e o D2), o painel abre no primeiro acesso ("Sobre a clínica" e "Conectar o WhatsApp", `sql/138`), os links sem o plano e a Política v30 | vigente | — |
+| [DEC-286](#dec-286) | Os Termos v12 (a resposta do Jean à Q-CP3-10): o contratar novo como ele é (1.1 sem CPF nem CNPJ e com o aceite único, 1.3 o registro que o código guarda, 4.13 um teste por WhatsApp, o painel também só com um código no e-mail; o topo, 1.2, 1.6, 4.5, 4.9, 4.11 e 7.8 sem o contratar anterior); a chave `termos_v12` (`sql/139`) e o e-mail de 30 dias às clínicas | vigente | — |
+| [DEC-287](#dec-287) | O desenho do programa de indicação (a linha 17c do plano da Maria): o código e o link por clínica, os 15% na primeira mensalidade, o mês grátis depois do pagamento e dos 7 dias, a Central, o painel e a Maria, para o Jean aprovar; o código só depois do ok | vigente (o código espera o ok do Jean) | — |
+| [DEC-289](#dec-289) | O fechamento da pilha do cadastro progressivo: o mapa, o índice (#89) e o "Onde paramos" em dia; o pente fino do código (sai a `rx_retomada_reservar`, `sql/141`; o 140 fica para a DEC-288) e o que ficou listado para depois | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -7705,7 +7708,7 @@ pergunta repetida; a retomada sai do 10**
     antiga aberta ainda chama);
   - **não mudam:** a lógica dos workflows do n8n (o 20, o 23 e o 29 já tinham as ações; no 30 mudam só as notas), o
     `conectar.html`, o `onboarding.html` e o pagar; o 20 continua aceitando o caminho anterior de uma página antiga
-    aberta; os Termos (a Q-CP3-10).
+    aberta; os Termos (a Q-CP3-10, respondida na [DEC-286](#dec-286): os Termos v12).
 - **Por quê:** é o fluxo aprovado (D1 a D4, DEC-270): 4 coisas para criar a conta e o resto em contexto; o passo do
   primeiro acesso decidido pelo banco, para o navegador não decidir o que a conta já fez.
 - **Descartado:** manter o contratar antigo ao lado do novo (dois caminhos para a mesma coisa); o D3 e o D4 como telas
@@ -7732,17 +7735,231 @@ pergunta repetida; a retomada sai do 10**
   - Q-CP3-8: o PR que tira o Chatwoot (a DEC-276 o chamava de Política v30) passa a ser a Política v31. Sugestão: fica;
   - Q-CP3-9: a ficha da Central não mostra em que passo do primeiro acesso a conta está. Sugestão: entra no CP-5, com
     os pedidos do painel.
-  - **Q-CP3-10 (os Termos v11 e o contratar novo; o PR do site do CP-3 só entra depois de o Jean responder a esta
-    questão):** o D1 grava o aceite da v11, mas a v11 foi escrita para o contratar anterior em 4 pontos: a cláusula 1.1
+  - **Q-CP3-10 (os Termos v11 e o contratar novo; respondida na [DEC-286](#dec-286)):** o D1 grava o aceite da v11, mas a v11 foi escrita para o contratar anterior em 4 pontos: a cláusula 1.1
     fecha o contrato com o CPF ou CNPJ e duas caixas; a 1.3 guarda a razão social, o CNPJ e o nome e o CPF de quem
     aceitou; a 4.13 conta um teste por CNPJ ou CPF (o cadastro progressivo conta um por WhatsApp, DEC-280); e o Anexo II,
     na segurança, diz que a entrada é "e-mail, senha e código" (a conta nova entra só com o código no e-mail). Os Termos
     não mudam neste PR. Sugestão: os Termos v12 com essas 4 partes ajustadas, num PR próprio, com o texto para o Jean
     revisar, e o aviso de 30 dias aos clientes atuais, como na DEC-262; até lá, o aceite fica registrado como o da v11.
-- **Situação:** vigente. O plano e o desenho marcam o CP-3 como "saiu". O PR do site do CP-3 entra no Merge só depois
-  da resposta do Jean à Q-CP3-10.
+- **Respondidas:**
+  - Q-CP3-10 → [DEC-286](#dec-286)
+- **Situação:** vigente. O plano e o desenho marcam o CP-3 como "saiu". O PR do site do CP-3 entra no Merge junto com
+  o par dos Termos v12 ([DEC-286](#dec-286)), a resposta do Jean à Q-CP3-10.
 - **Código antigo:** —
 - **Origem:** o plano do cadastro progressivo (DEC-265), os desenhos D1 a D4 (DEC-270) e a ordem do orquestrador (o
   CP-3).
 - **Mapa:** [`site.md`](mapa/site.md), [`painel-novo.md`](mapa/painel-novo.md), [`clientes.md`](mapa/clientes.md),
   [`jornadas.md`](mapa/jornadas.md), [`banco.md`](mapa/banco.md), [`funcionalidades.md`](mapa/funcionalidades.md).
+
+### DEC-286
+- **Contexto:** a resposta do Jean à Q-CP3-10 ([DEC-285](#dec-285)), em 06/12/2026, trazida pelo orquestrador. O
+  contratar novo (o CP-3) grava o aceite dos Termos v11, mas a v11 foi escrita para o contratar anterior: a cláusula 1.1
+  fecha o contrato com o CPF ou CNPJ e duas caixas; a 1.3 guarda a razão social, o CNPJ e o CPF de quem aceitou; a 4.13
+  conta um teste por CNPJ ou CPF; e o painel, nas Definições e nos Anexos I e II, abre só com o e-mail, a senha e o
+  código.
+- **Decisão:** os **Termos v12** (`termos/2026-12-v12.html`, publicados em 06/12/2026; a v11 continua publicada, como as
+  anteriores; se o Merge sair outro dia, a data no topo da v12 e no "O que mudou" passa a ser a do Merge, e quem dá o
+  Merge confere) descrevem o contratar novo como ele é, mudando só o necessário:
+  - **1.1 (como se contrata):** a contratação se fecha com o nome de quem contrata, o e-mail e o WhatsApp da clínica, a
+    caixa de aceite única (os Termos, com o Anexo II, e a Política) e a confirmação do e-mail pelo código de uso único;
+    sem CPF, CNPJ, endereço nem pagamento nesse momento: os dados de quem paga entram pelo painel, ao escolher o plano
+    ([DEC-283](#dec-283)); o aceite fecha a contratação, "que começa no Teste Gratuito" (saiu "seja na contratação
+    direta, seja na modalidade de Teste Gratuito": a página só cria a conta no Teste);
+  - **1.3 (o registro do aceite):** o nome, o e-mail e o WhatsApp informados, a data e a hora, o IP, o navegador e a
+    versão dos Termos e do Anexo II, sem a razão social, o CNPJ nem o CPF de quem aceitou. Para isso ser verdade, o
+    código muda no `sql/139`: a `aceites_documentos` ganha as colunas `nome`, `email` e `whatsapp` (só no contexto
+    `cadastro_conta`, com uma restrição); a `rx_conta_pedir` (copiada do `sql/138`) guarda os três no aceite do
+    `conta_codigos`; a `rx_conta_confirmar` (copiada do `sql/136`) grava esses mesmos na `aceites_documentos` e cria a
+    conta com o nome e o WhatsApp do pedido daquele código. Antes, cada pedido reescrevia o nome e o telefone do lead,
+    e confirmar o primeiro código criava a conta com os dados do segundo pedido;
+  - **4.13 (um teste):** um teste por número de WhatsApp, como a `rx_conta_whatsapp_usado` faz ([DEC-280](#dec-280)): o
+    número que já testou ou já é de um cliente não recebe um teste novo, e o e-mail que já tem conta não abre outra;
+  - **o painel sem senha** (Definições, Anexo I e Anexo II, item 7): o painel abre com o e-mail, a senha e o código, ou
+    só com um código de uso único no e-mail (o `entrar_email`, [DEC-280](#dec-280)); a conta criada pelo contratar não
+    tem senha;
+  - **a BrasilAPI** (Anexo II, item 9): a busca do CEP e do CNPJ passa da página de contratação ao painel, ao escolher o
+    plano, como a Política v30 já diz (consequência da 1.1);
+  - **a versão e a data** no topo, com o "O que mudou" em relação à v11 e o resumo da v11 para quem está numa versão
+    anterior;
+  - **o que muda para cada um:** o `contratar.html` (o `conta_pedir`) e o painel (a primeira senha) gravam a v12; quem
+    contratar a partir do Merge aceita a v12 na hora; as clínicas que já têm conta recebem o e-mail de 30 dias, pelo
+    mesmo mecanismo da [DEC-262](#dec-262) e da [DEC-276](#dec-276): a chave **`termos_v12`** (`sql/139`, como a
+    `termos_v11` do `sql/132`), que o Jean liga na Central no dia do e-mail (nível 3, "Termos v12"); a v12 vale nos
+    contratos novos desde o Merge (com a v11 ainda aceita de quem abriu a página antes, até a chave ser ligada) e, para
+    quem já é cliente, 30 dias depois da chave, em qualquer versão anterior; a `termos_v11` não precisa ser ligada; o
+    workflow 04 manda o "ligar_chave" da `termos_v12` à `rx_central_termos_v12`; na Central, a `termos_v8` a
+    `termos_v12` ficam sem o "Desfazer" depois de ligadas, como a `termos_v7` (desligar não desfaz a troca);
+  - **o e-mail de 30 dias:** nenhum workflow manda esse e-mail (na v10 e na v11 também não). É **tarefa do Jean**: mandar
+    o e-mail às clínicas que já têm conta e ligar a chave `termos_v12` na Central **no mesmo dia**; o texto pronto vai
+    na descrição do PR;
+  - **a Política** continua a v30 (ela já descrevia o contratar novo, [DEC-285](#dec-285)); só o link dos Termos passa
+    à v12, anotado no histórico da v30, como foi feito na v27 com a v10. A v31 continua prometida ao PR que tira o
+    Chatwoot;
+  - **o site:** todos os links dos Termos (a página inicial, o contratar, o painel, os guias, a página de preços e a do
+    painel da clínica, a Política) e o endereço fixo `/termos/` passam à v12.
+  - **o que dependia do contratar anterior** (a mesma ordem do Jean, "descrever o contratar novo como ele é"; o Jean
+    aprova o texto no PR): o topo diz que o Cliente é o identificado no cadastro e, para a cobrança, no painel, que o
+    representante é quem aceita e que o plano é o escolhido no painel (saiu o trecho da página que preenchia esses
+    campos com os dados do endereço); a 1.2 obriga a clínica, o profissional ou a pessoa jurídica que contrata,
+    inclusive a indicada depois no painel; a 1.6 traz no e-mail a data do aceite e o link da versão, e o plano e os
+    valores ficam no painel e na cobrança; a 4.5 abre o painel pelo e-mail, com um código de uso único ou com a senha
+    que o Cliente criar; a 4.9 e a 4.11 dizem que a conta criada começa no Teste, que o plano, a modalidade e a forma
+    de pagamento são escolhidos no painel depois do go-live ([DEC-283](#dec-283), Q-CP4-2) e que, antes do fim do
+    Teste, a RXSync avisa que é preciso escolher o plano; a 7.8 pede também o sigilo do acesso ao e-mail, porque a
+    conta sem senha entra pelo código enviado a ele.
+- **Por quê:** os Termos precisam dizer o que o sistema faz de verdade, e o aceite do contratar novo precisa valer como
+  prova do que a pessoa viu.
+- **Descartado:** seguir gravando a v11 no contratar novo; escrever cláusula nova além do que o contratar novo exige; uma
+  Política v31 só para o link.
+- **Questões abertas para o Jean:**
+  - Q-T12-1 (a Implantação Completa na conta nova): a v11 dizia, na 4.5, que ela é "contratada na adesão" e, na 4.11,
+    que ela já foi feita e usada durante o Teste; na conta nova, ela só é escolhida no "Escolher o plano", depois do
+    go-live. Sugestão, já escrita na v12 para o Jean aprovar no PR: a 4.5 diz que ela é contratada ao escolher o plano
+    no painel e que cobre a revisão e o ajuste do que a clínica já configurou no primeiro acesso, mais o resto do que a
+    4.5 já descrevia; a 4.11 diz que ela é devida na continuidade, junto com a Primeira Mensalidade, e que os trabalhos
+    são feitos a partir dessa contratação (sem a frase de que a implantação já foi concluída no Teste).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** a resposta do Jean à Q-CP3-10, de 06/12/2026, trazida pelo orquestrador.
+- **Mapa:** [`site.md`](mapa/site.md), [`jornadas.md`](mapa/jornadas.md), [`painel.md`](mapa/painel.md),
+  [`painel-novo.md`](mapa/painel-novo.md), [`central.md`](mapa/central.md), [`banco.md`](mapa/banco.md),
+  [`funcionalidades.md`](mapa/funcionalidades.md), [`pacotes.md`](mapa/pacotes.md); o plano
+  [`2026-12-05-cadastro-progressivo.md`](planos/2026-12-05-cadastro-progressivo.md).
+
+### DEC-287
+- **Contexto:** a linha 17c do plano da Maria (`docs/planos/maria-funcionaria.md` do `marialuisa-sistema`, seção 7.14,
+  DEC-249 de lá): quem indica ganha 1 mês grátis quando o indicado paga a primeira mensalidade, acumulando sem limite;
+  quem é indicado ganha 15% no primeiro mês. É dinheiro (alto risco), e o plano pede o ok do Jean no PR.
+- **Decisão:** o desenho do programa de indicação sai para o Jean aprovar, em
+  [`front/indicacao.md`](front/indicacao.md), com a prancheta (`_pranchetas/indicacao-painel.html` e
+  `_pranchetas/indicacao-central.html` no `rxsync`) e as fotos em `front/fotos/indicacao/`. **O código só depois do ok
+  do Jean** às fotos e das respostas às questões Q-IND-1 a Q-IND-19; nenhuma sugestão vale como decidida antes disso. O
+  que o desenho propõe:
+  - **o código e o link por clínica pagante**, sorteados no banco (`cadastro.indicacao_codigo`), e o link do contratar
+    com `?indicacao=`; sem consulta pública do código;
+  - **o cadastro pelo link** no contratar novo do CP-3: o código vai no `conta_pedir` do 20 (`rx_conta_pedir`) e fica
+    no lead; a indicação nasce no `conta_confirmar`, numa tabela nova `indicacoes`;
+  - **os 15% só na primeira mensalidade**, pelo 30: a assinatura é criada como hoje e o valor da primeira cobrança muda
+    no Asaas, por um tipo novo da fila (`desconto_primeira`), porque o Asaas não tem desconto só na primeira cobrança (o
+    `discount` da assinatura é desconto de pontualidade, em todas as cobranças). O valor com desconto fica só na
+    `indicacoes` (`valor_primeira`), **nunca no `cadastro.asaas_valor`**: o "Decidir" do 31 compara esse campo com o
+    `valor_mensal` e pediria o `atualizar_valor` (com `updatePendingPayments`), que desfaria o desconto; o mesmo vale para
+    a troca de plano antes do primeiro pagamento, depois da qual o 31 pede o desconto de novo. O "Entender evento" do 30
+    lê o esperado da `indicacoes`. A fila aceita hoje `GET`, `POST` e `DELETE`; o `mudar_vencimento` usa
+    `POST /payments/{id}` só com o `dueDate`, e a documentação descreve o `PUT` com campos obrigatórios: os dois ficam
+    para conferir no sandbox. A `rx_indicacao_desconto` recusa o desconto que já existe (a assinatura recriada ao
+    congelar e reativar ou ao trocar o ciclo);
+  - **o mês grátis** 7 dias depois do pagamento confirmado do indicado, se ele não desistiu, pelo 31, com o
+    `GET /payments/{id}` do pagamento do indicado na hora (os `REFUND_*` e `CHARGEBACK_*`): a próxima mensalidade
+    pendente **da assinatura** de quem indicou (a `asaas_assinatura_id` dela e `taxa = false`, como no `sql/113`; nunca
+    pelo `asaas_cliente_id`, que é o mesmo para as clínicas do mesmo CNPJ) é removida no Asaas (`DELETE /payments/{id}`,
+    com um `GET` logo antes) pela fila `central_pedidos_asaas`, porque o Asaas não tem crédito do cliente; o índice
+    único parcial da fila e o estado "Usando" evitam dois pedidos para a mesma cobrança; acumula, um mês por cobrança;
+  - **a autoindicação** (o mesmo CPF ou CNPJ, WhatsApp, e-mail ou cliente do Asaas) vai para conferir, sem desconto nem
+    mês até o Jean dizer "Vale" ou "Não vale" na Central; "Para conferir" nunca vira "Não valeu" sozinha, e uma falha
+    técnica (a mudança de valor, o `GET` ou o `DELETE` recusados) também vai para conferir, sem tirar o mês de quem
+    indicou;
+  - **o painel** (só o dono): "Indicar uma clínica" em Conta, com o link, os meses e cada indicação, e o mês grátis em
+    Plano e pagamento; **a Central**: o Hoje, o bloco "Indicações" no Financeiro, a lista com os filtros, a indicação e o
+    bloco na ficha › Cobrança;
+  - **a Maria** fica sabendo do mês ganho pela `maria_saida` (`mensagem.pedido`, modelo `indicacao-mes-ganho`), pelo
+    44; o código dela nunca entra aqui;
+  - **tudo nasce desligado** (a chave `indicacao_ligada`), e as regras entram nos Termos v13 e na Política seguinte antes
+    de ligar.
+- **Por quê:** o dinheiro só sai de regra gravada e conferida (trava 85 do plano da Maria); o Asaas não tem desconto da
+  primeira cobrança nem crédito, então a regra fica no n8n, e o prêmio só depois do prazo de desistência é o que os
+  programas de indicação fazem contra fraude (seção 7 do desenho).
+- **Descartado:** o `discount` da assinatura (vale em toda cobrança e só com pagamento antecipado); mudar o valor da
+  assinatura e voltar depois (pega as pendentes com o `updatePendingPayments`); zerar a cobrança (sem valor zero na
+  documentação); a assinatura começando no mês 2 com uma cobrança avulsa de 85% (fica de reserva, se o sandbox mostrar
+  problema); rejeitar a autoindicação sozinho (há o mesmo dono com duas clínicas).
+- **Questões abertas para o Jean** (o código espera as respostas; o detalhe está na seção 9 do desenho):
+  - Q-IND-1: autoindicação (o mesmo CPF ou CNPJ, WhatsApp, e-mail ou cliente do Asaas). Sugestão: vai para conferir,
+    e só o Jean decide; o "Vale" antes do pagamento aplica os 15% na cobrança em aberto; depois de o indicado pagar o
+    valor cheio, não devolve nada a ele e só libera o mês de quem indicou; o "Vale" se desfaz até a primeira cobrança
+    ser paga;
+  - Q-IND-2: a desistência nos 7 dias não gera o mês. Hoje o 30 conta o arrependimento da `data_aceite`. Sugestão: para
+    a indicação, os 7 dias contam do pagamento confirmado; quem cancela depois não tira o mês já ganho;
+  - Q-IND-3: o anual ganha mais um mês no fim. Sugestão: à vista, a próxima anuidade vence 1 mês depois por mês ganho;
+    em 12x, a próxima parcela não sai;
+  - Q-IND-4: os 15% no Asaas. Sugestão: o valor da primeira cobrança muda depois de criar a assinatura; no anual à
+    vista, 15% de 1/12 da anuidade; nunca na Implantação completa;
+  - Q-IND-5: o mês grátis no Asaas. Sugestão: remover a próxima mensalidade pendente que vence daqui a 3 dias ou mais;
+  - Q-IND-6: quem pode indicar. Sugestão: só a clínica que já pagou a primeira mensalidade, não interna, não cancelada
+    nem suspensa; a do Pix combinado pode, e o mês dela vai para conferir;
+  - Q-IND-7: o que a clínica que indicou vê (a prancheta mostra o nome, a data do pagamento e o estado da indicada).
+    Sugestão: o nome e a data só depois que ela paga; antes, "Uma clínica em teste";
+  - Q-IND-8: o contratar pelo link. Sugestão: só a linha da indicação, sem o nome de quem indicou e sem consulta do
+    código;
+  - Q-IND-9: os meses a usar ao cancelar. Sugestão: acabam com o contrato, sem virar dinheiro;
+  - Q-IND-10: volume. Sugestão: sem limite, com um alerta para conferir acima de 3 indicações pagas em 30 dias;
+  - Q-IND-11: os Termos e a Política. Sugestão: os Termos v13 (os v12 são os do contratar novo) e a Política seguinte à
+    vigente, com o aviso de 30 dias como na DEC-262; a indicação só liga depois;
+  - Q-IND-12: o prazo de guarda. Sugestão: 5 anos depois do fim do contrato de quem indicou;
+  - Q-IND-13: o link. Sugestão: direto ao contratar, com a página das regras ligada;
+  - Q-IND-14: estorno ou chargeback depois do mês lançado. Sugestão: os 7 dias também no cartão; depois, o mês fica, a
+    cobrança removida não é restaurada, e o Jean decide caso a caso;
+  - Q-IND-15: a cobrança removida que foi paga. Sugestão: vira pagamento antecipado da próxima mensalidade, e o mês
+    continua;
+  - Q-IND-16: o lead com dois códigos. Sugestão: fica o primeiro;
+  - Q-IND-17: o código. Sugestão: 6 letras e números, sorteados no banco;
+  - Q-IND-18: o IP. Sugestão: não usar, para não guardar dado novo;
+  - Q-IND-19: o valor divergente (`pago_verificar`). Sugestão: segue o caminho de hoje, e a indicação espera o Jean
+    marcar o pagamento.
+- **Situação:** vigente. O desenho saiu; o código espera o ok do Jean, em PRs pequenos (o banco e a Central desligados; o
+  30 e o 31 no sandbox; o painel, o contratar, os Termos e a Política; ligar; o touch point da Maria).
+- **Código antigo:** —
+- **Origem:** o plano da Maria (seção 7.14 e linha 17c, DEC-249 do `marialuisa-sistema`) e a ordem do orquestrador.
+- **Mapa:** o desenho [`front/indicacao.md`](front/indicacao.md) e a linha 2.26 de
+  [`funcionalidades.md`](mapa/funcionalidades.md).
+
+### DEC-289
+**O fechamento da pilha do cadastro progressivo: o mapa, o índice e o pente fino**
+- **Data:** 06/12/2026.
+- **Contexto:** o fim da pilha que trouxe a Rúbia (DEC-282), o CP-4 (DEC-283), o CP-3 (DEC-285), os Termos v12
+  (DEC-286) e o desenho da indicação (DEC-287). A ordem do orquestrador: o mapa, o índice (#89) e o "Onde paramos" do
+  `CLAUDE.md` batendo com o código, e um pente fino de código morto, configurações sem uso e documentos velhos, tirando
+  só o que tem certeza de não ser usado.
+- **Decisão:**
+  - **saiu do banco:** a `rx_retomada_reservar` (`sql/054`), no `sql/141`, sem CASCADE. Desde a DEC-282 (a retomada saiu
+    do 10), nenhum workflow, nenhuma função em vigor, nenhum gatilho e nenhuma página do site a chama; só o teste avulso
+    `10_agenda_regras_teste.sql` a usava, e o trecho dele saiu junto. As linhas `10_retomada` da `estado_workflows`
+    ficam (nenhum dado sai). A busca: as 371 funções do banco-modelo (fora as do `pgcrypto`), cada uma procurada nos
+    workflows (fora as notas), nas outras funções, nos gatilhos, nas dependências do banco, nas Actions e no site, com o
+    que é alcançável a partir delas; sobraram só a `rx_retomada_reservar` e a `rx_central_reiniciar`;
+  - **ficam de propósito, sem quem chame:** a `rx_central_reiniciar` (o desbloqueio de emergência, só por SQL num PR,
+    DEC-062, como no `sql/104`) e a `rx_maria_saida_chave_nova` (o Jean roda no terminal do Postgres quando for ligar a
+    Maria, DEC-278); as ações `assinatura_cancelar` e `conexao_pedir` do 24, que o painel não chama (anotações D9 e D10
+    do catálogo: de propósito, e mudar o 24 não é indispensável); o caminho do contratar anterior no 20, no 21, no 22, no
+    23 e no 30 (o `onboarding.html`, o `conectar.html` e o link de pagamento dos e-mails já mandados, DEC-281, até o
+    CP-5); o `scripts/historico/recursos_antes_depois.mjs` (a prova da DEC-063, guardada como registro);
+  - **o `sql/140` fica para o PR que tira o Chatwoot do site (DEC-288)**, que vem depois desta pilha; por isso este
+    fechamento usa o 141, e o próximo livre passa a ser o 142;
+  - **o mapa em dia:** a tabela de todas as tabelas do `banco.md` com as 82 de hoje (faltavam a `atendimento_chamados` e
+    a `painel_codigos`, que estavam só na seção 6) e o README do mapa com 30 workflows e 82 tabelas; no `site.md`, os
+    eventos do Google Analytics do contratar (só o `begin_checkout` e o `sign_up`), o molde F (o contratar com 2
+    passos), a regra do navegador do contratar (sem a BrasilAPI nem o quadro dos Termos) e a das versões dos Termos; no
+    catálogo, as linhas 1.09, 2.01, 2.04 a 2.06 e 2.19 a 2.21 no estado de depois do CP-3; a `rx_retomada_reservar` fora
+    do `pacotes.md` e do `camadas.md`;
+  - **documentos velhos:** o CP-1 marcado como "saiu" no plano do cadastro progressivo; o `front/redesenho.md` sem o
+    "ficam para depois da Fase 4" (a Fase 4 terminou; a prancheta do contratar saiu pelo cadastro progressivo); o
+    `front/reservio-telas.md` com a #223 fechada; o "Onde paramos" do `CLAUDE.md` resumido até esta decisão, com o
+    próximo SQL livre e as 82 tabelas;
+  - **no site (`rxsync`, o PR par):** a página `precos/` na lista do `README.md` e o link dos Termos v12 na prancheta da
+    indicação (o `verificar_site.mjs` avisava da v11); nenhum arquivo do site saiu: os scripts sem citação são os testes
+    de tela que o `testes_tela.mjs` acha sozinho, e os `assets/municipios/` são lidos pelo painel;
+  - **ficou para depois (listado, sem tirar):** a linha `prosp_hmac` da `config_segredos` (sobra da prospecção, que
+    nenhuma função lê desde o `sql/112`; tirar é apagar dado, e só com o ok do Jean); a coluna `followup_horas` do
+    `cadastro` (sem efeito desde a DEC-282; o 24, o 25, o 26 e o 31 ainda a leem ou copiam, e coluna não sai); a caixa
+    dos e-mails de novidades em Conta (DEC-270), que saiu com o contratar anterior e ainda não tem lugar novo (o
+    catálogo, linha 2.20); o `sql/128` do #323 (o Asaas fora do sandbox), que precisa de outro número no dia do Merge,
+    porque o 128 já é o da assistente (DEC-272).
+- **Por quê:** o fechamento deixa o mapa, o índice e o `CLAUDE.md` iguais ao código, para a próxima sessão partir de um
+  retrato certo; o pente fino só tira o que tem prova de não ser usado, e o resto fica escrito para alguém decidir.
+- **Descartado:** tirar as ações `assinatura_cancelar` e `conexao_pedir` do 24 (mudaria um workflow sem necessidade);
+  apagar a linha `prosp_hmac` neste PR (apaga dado em produção sem o ok do Jean); usar o `sql/140` (é do PR do Chatwoot).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** a ordem do orquestrador de 06/12/2026 (o fechamento).
+- **Mapa:** [`banco.md`](mapa/banco.md), [`README.md`](mapa/README.md), [`site.md`](mapa/site.md),
+  [`funcionalidades.md`](mapa/funcionalidades.md), [`pacotes.md`](mapa/pacotes.md), [`camadas.md`](mapa/camadas.md).
